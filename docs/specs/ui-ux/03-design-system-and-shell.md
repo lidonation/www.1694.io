@@ -4,8 +4,8 @@
 | --- | --- |
 | Ticket | [#237](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/237) |
 | Status | **In progress, draft.** Foundation colours approved by Darlington on 15 November 2026. Components and shell (sections 3 and 4) are drafted and not yet reviewed. The home and Learn pages are not yet designed |
-| Depends on | [`01-redesign-brief.md`](01-redesign-brief.md) (decisions D1–D8), [`02-brand-and-logo.md`](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/merge_requests/520) (identity, typeface) |
-| Penpot | File [1694.io 2.0](https://penpot.2lovelaces.io/?screen=workspace&team-id=d80f2735-27cc-8194-8008-648e6a3bb597&project-id=c3a5d485-2367-8175-8008-649c955fd040&file-id=567e025f-9099-812e-8008-f346ae1e37b3) (`567e025f-9099-812e-8008-f346ae1e37b3`), revision 9, pages `05 Foundations`, `06 Components`, `07 Shell` |
+| Depends on | [`01-redesign-brief.md`](01-redesign-brief.md) (decisions D1–D8), [`02-brand-and-logo.md`](02-brand-and-logo.md) (identity, typeface) |
+| Penpot | File [1694.io 2.0](https://penpot.2lovelaces.io/?screen=workspace&team-id=d80f2735-27cc-8194-8008-648e6a3bb597&project-id=c3a5d485-2367-8175-8008-649c955fd040&file-id=567e025f-9099-812e-8008-f346ae1e37b3) (`567e025f-9099-812e-8008-f346ae1e37b3`), revision 28, pages `05 Foundations`, `06 Components`, `07 Shell` |
 | Tokens | [`assets/tokens.json`](assets/tokens.json) |
 
 Design-only. The token map in section 2.5 describes how the proposed system relates to the existing code; changing the code is later work.
@@ -141,19 +141,19 @@ Drawn on Penpot page `06 Components`, once per theme. Every state listed is draw
 
 | Component | Variants and states | Rules |
 | --- | --- | --- |
-| Button | Primary, secondary, text; default, hover, focus, disabled | 40 px tall, pill. One primary button per view. A button that opens another site says so in its label and carries the ↗ mark, with the destination and network named beneath |
+| Button | Primary, secondary, text; default, hover, focus, disabled; primary also pending ("Waiting for wallet…"), drawn in a muted action colour so that only disabled is grey | 40 px tall, pill. A text button has no fill at rest. One primary button per view. A button that opens another site says so in its label and carries the ↗ mark, with the destination and network named beneath |
 | Form field | Default, focus, error, disabled | Label above, always visible. Error text sits under the field and says how to fix it; the outline thickens as well as changing colour |
 | Search | Default | Pill, placeholder names what can be searched |
 | Filter chip | Applied | Shows the filter and its value, with a remove control |
 | Tabs | Selected, unselected | Selected is marked by weight and an underline, not colour alone |
 | Status badge | Success, danger, neutral, warning, info | Always a word plus a mark. Used for Active, Retired, Not claimed, stale data, data source, "You delegate to this DRep" |
-| Network label | Mainnet, Preview | Text pill beside the logo, as defined in the brand spec |
+| Network label | Mainnet, Preview | Text pill, as defined in the brand spec. Shown in the wallet dropdown and the confirmation modal, not in the header |
 | Alert | Info, warning, danger, success | Title plus one sentence. Carries source and freshness messages |
-| Table | Header, row, row with missing name | IDs and figures in the mono face. A missing name reads "No name provided" in secondary text |
+| Table | Header with the sorted column marked; hovered row, row with the longest values, row with a missing name | IDs and figures in the mono face; figures right-aligned. Long names truncate at the column edge. Hover uses `state-hover`, its own step, so it cannot be confused with a selected item. A missing name reads "No name provided" in secondary text |
 | Pagination | Previous, pages, current, next | 40 px targets, with a text summary of page and page size |
-| Menu | Default, selected item | 44 px rows |
-| Modal | Confirmation | Title as a question, what changes, the network, primary action, cancel |
-| Loading, empty, error | Skeleton, empty with a way forward, error with retry | Every data view uses these three |
+| Menu | Default, selected item | 44 px rows. The selected item carries a check mark. Outlined in `border.control`, since the outline is what separates a floating menu from the page |
+| Modal | Confirmation: first delegation on mainnet; replacing a DRep on preview; waiting for the wallet | Title as a question, what changes, the full DRep ID, who the wallet delegates to now (and, when replacing, a sentence saying whose delegation is replaced), the network shown with the network label, a note that the wallet shows the fee, primary action, cancel, close. While the wallet is open the primary button is pending and a line says that Cancel closes the window and nothing is sent until the wallet approves |
+| Loading, empty, error | Skeleton with a text label, empty with a way forward, error with retry | Every data view uses these three. Loading always carries words ("Loading DReps…"), not shapes alone |
 
 Focus is a 2 px ring in `focus.ring`, offset 2 px, on every interactive component.
 
@@ -163,23 +163,26 @@ Drawn on Penpot page `07 Shell`, once per theme.
 
 | Part | What is drawn |
 | --- | --- |
-| Header, 1280 px | Logo, network label, DReps · Proposals · Learn, language switch, theme switch, wallet, notifications. Signed out on mainnet; signed in on preview with an unread count |
-| Header, 768 px | Logo, network label, Connect wallet, menu button |
-| Header, 375 px | Logo, network label, menu button |
-| Mobile menu, 375 px | Navigation in 48 px rows, language, theme, Connect wallet, external links |
+| Header, 1280 px | Logo on the left; DReps · Proposals · Learn centred in the space between; four icon-only buttons on the right: language, theme, notifications, wallet. Each opens a dropdown under it. The wallet icon takes the primary colour once a wallet is connected, and shows a spinner while connecting. Notifications show the unread count |
+| Header, 768 px | As 1280 px: logo, centred navigation, the same four icons |
+| Header, 375 px | Logo, notifications, wallet, menu button. Language and theme are in the menu |
+| Mobile menu, 375 px | Signed out: navigation in 48 px rows with the current section marked, language, theme, Connect wallet, external links. Signed in: notifications with the unread count, navigation, the connected wallet, account items, Disconnect, language, theme |
 | Language menu | English, Deutsch, Kiswahili, Tiếng Việt, 日本語, 简体中文, each in its own name |
-| Account menu | My DRep profile, Claim or edit profile, Write a note, My voter page, Disconnect. Replaces the owner side bar (D8) |
-| Notification drawer | Signed in with read and unread items, all read, signed out |
+| Wallet dropdown | Not connected: "Connect a wallet" with the wallets found, a Network row with the network label, and a link for newcomers. Connected: the wallet and the network label at the top; My DRep profile, Claim or edit profile, Write a note, My voter page; Disconnect set apart below a divider. Replaces the owner side bar (D8) |
+| Theme menu | Light, Dark, Match system, with the current choice marked |
+| Keyboard | A "Skip to content" link as the first Tab stop, and a navigation item shown with the focus ring. Order: skip link, logo, navigation, language, theme, notifications, wallet |
+| Notifications dropdown | Signed in with read and unread items (each with its subject, time and epoch), all read, loading, could not load with retry, signed out. Close in the header; "Mark all read" as a text button in a footer row |
 | Breadcrumbs | Links, with the current page as plain text |
 | Header in six languages | The 1280 px header with navigation and wallet labels in each language |
-| Footer, 1280 and 375 px | Stacked logo, Explore, Elsewhere (external, marked ↗), Project. Dark in both themes |
+| Footer, 1280 and 375 px | Stacked logo with a one-line description, Explore, Elsewhere (external, marked ↗), Project. Dark in both themes, on the dark `surface.sunken` with a `border.subtle` outline so it stays distinct from a dark page |
 
 Behaviour:
 
 - The selected navigation item is marked by an underline and weight.
 - The header switches to the menu button below 1024 px.
 - The language and theme switches show the current choice as text. A first visit follows the browser language and the system theme; the choice then persists. An unsupported language falls back to English.
-- Unread notifications are marked with the word "Unread" and a bar, not by tint alone.
+- Unread notifications are marked with the word "Unread", a dot and a bold subject, with no tint. The sunken tint is kept for structure (table header, loading placeholders) and for the selected menu item. A coloured stripe is used for alert severity only.
+- Icon-only buttons (Language, Theme, Notifications, Wallet, Menu, Close) carry a name for assistive technology and a tooltip.
 
 Open points:
 
@@ -194,12 +197,12 @@ Open points:
 | Foundations — colour roles | `9085d7ce-0f18-4189-aafb-79a3d72ab1dc` |
 | Foundations — type scale | `68886f90-d1a7-4844-8546-e76203ea78a0` |
 | Foundations — spacing, radius and grid | `b12675e5-c8fe-4149-a370-f65e2f97ca27` |
-| Components — light | `1fe48323-f060-48c7-aec6-b3a7c03a322b` |
-| Components — dark | `33c28c06-f2ea-4248-8437-7272958566a6` |
-| Shell — light | `9c4b5da1-e587-4dd5-8c84-f2c32939ed84` |
-| Shell — dark | `e9389c79-b17f-481d-b4d1-a6440c63dfb6` |
+| Components — light | `00052dec-92c9-4b2b-a024-2d568ca79b97` |
+| Components — dark | `83ce6760-20a6-4398-ab74-3a9ff5497560` |
+| Shell — light | `eb2b67a5-80bf-428e-aa03-564fc374cfb8` |
+| Shell — dark | `c82dfce7-16bc-4401-9ff3-aaf80aabf194` |
 
-Page ids: `05 Foundations` `7ea5c827-a84b-421a-8f26-4df44445b5c9`, `06 Components` `2a7d01f3-dbd4-4552-bca6-e97e9a501ff3`, `07 Shell` `5699e559-4090-40a6-927e-6df463291b18`.
+Page ids: `05 Foundations` `7ea5c827-a84b-421a-8f26-4df44445b5c9`, `06 Components` `726e3c8f-bec8-4f36-9050-9c6bbd221728`, `07 Shell` `b3089c9e-fe89-4d61-938d-2f3ff13e6c7e`.
 
 The component and shell boards are drawn shapes, not yet reusable Penpot components with variants; converting them is still to do.
 
@@ -207,14 +210,23 @@ The boards document the values. They are not yet Penpot colour styles, typograph
 
 ## 6. What has and has not been checked
 
+Design-file audit of 16 November 2026, on Penpot revision 28, covering every board except page `03 Logo directions`.
+
 | Check | Result |
 | --- | --- |
-| Contrast of every text, control and status role in both themes | Calculated from the hex values; all meet their targets |
-| Ada sign fallback | Noto Sans checked against the font file |
-| Penpot boards written | Confirmed through the Penpot API: 3 boards, 313 objects |
-| Colours judged by eye | Approved by Darlington from the foundation sheets, 15 November 2026 |
-| Component and shell boards written | Confirmed through the Penpot API: 4 boards, 1,012 objects |
-| Header fits at 1280 px in all six languages | Estimated from character counts: at least 340 px spare in every language. Not measured with the real fonts |
-| Component and shell boards reviewed by eye | **Not done** |
-| Penpot boards viewed as rendered | **Not done** |
-| Type scale tested with real Japanese, Chinese and Vietnamese text in layouts | **Not done**; belongs with the shell and components |
+| Boards rendered by Penpot's own renderer and reviewed by eye | Done for all 18 boards. 35 findings were logged and fixed, apart from the 16 px favicon below |
+| Independent design critique (impeccable, design review only) | Run on the rendered boards three times by a reviewer that had not seen the fixes: 25 of 40 on the usability heuristics at first, 28 after the first round of fixes. Its five priority issues (table, signed-in mobile, delegation confirm, mixed meanings of shapes, notification drawer) are fixed in the file. Deferred to the tickets that own them: copy-ID, avatar and metric card (#239, #240); select, checkbox, radio, textarea, tooltip, toast and stepper (#238, #240, #242) |
+| File structure | Pass, no errors |
+| Containment, target size, overlap and contrast | Pass: 14,716 checks, none failed, of which 1,481 are contrast samples |
+| Text fits its box, measured with the real fonts | Pass: 1,278 of 1,278 |
+| Tokens | Pass: 87 tokens, no duplicate or broken references |
+| States and flows | 33 states declared and covered on paper. Nothing was clicked: the file has no prototype links |
+| Foundation colours judged by eye | Approved by Darlington, 15 November 2026 |
+| Components and shell approved | **Not yet.** Reviewed by the assistant, not yet by Darlington |
+| Translations | Header labels checked by a second model, not by native speakers: none wrong; Chinese "Learn" changed to 学习; German "Vorschläge" kept because the section also holds informal proposals; Swahili "pochi" for wallet needs a native reviewer. Members of the community will review the translations (Darlington, 16 November 2026). All other copy is working copy |
+| Control size on phones | Accepted by Darlington on 16 November 2026: controls are 40 px tall at 375 px, above the 24 px WCAG 2.2 AA minimum and below the 44 px platform guideline |
+| Favicon at 16 px | Settled. The stacked numerals were not legible at that size, so the 16 px favicon is "16" on the ledger rule; see `02-brand-and-logo.md` |
+| Header | Redrawn on 16 November 2026 to Darlington's direction: icon-only buttons on the right, navigation centred. Not yet tested with users: a first-time visitor has to recognise the wallet icon to connect. The network label was moved out of the header into the wallet dropdown at his request, so on the preview site nothing in the header says it is a test network |
+| Icon set | Lucide (ISC licence), chosen by Darlington on 16 November 2026. Header icons, menu, close, chevron and check use it at 20 px and 16 px |
+
+These checks cover the boards that exist. The home page, the Learn pages and the screens in #238–#245 are not designed yet.
