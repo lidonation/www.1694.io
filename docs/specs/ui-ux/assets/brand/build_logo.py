@@ -7,7 +7,7 @@ from fontTools.varLib.instancer import instantiateVariableFont
 from fontTools.pens.basePen import BasePen
 from PIL import Image
 def inst(f,ax): return instantiateVariableFont(TTFont('fonts/'+f),ax)
-FONTS={'serif':inst('SourceSerif4.ttf',{'wght':600,'opsz':60}),'sans':inst('SourceSans3.ttf',{'wght':400})}
+FONTS={'serif':inst('SourceSerif4.ttf',{'wght':600,'opsz':60}),'sans':inst('SourceSans3.ttf',{'wght':400}),'serifbold':inst('SourceSerif4.ttf',{'wght':700,'opsz':60})}
 class P(BasePen):
     def __init__(s,gs,k,dx): super().__init__(gs); s.k=k; s.dx=dx; s.c=[]
     def t(s,p): return [round(s.dx+p[0]*s.k,3),round(-p[1]*s.k,3)]
@@ -45,6 +45,11 @@ def symbol(D):
     return [['r',0,0,D,D,'tile',0.18*D],['p',shift(s,x,y),'ontile'],['r',x,y+h+gap,w*0.45,bar,'taccent',0],['r',x+w*0.45,y+h+gap+bar*0.27,w*0.55,bar*0.46,'ontile',0]],D,D
 def symbol_small(D):
     s,w,h=stack(0.70*D); return [['r',0,0,D,D,'tile',0.18*D],['p',shift(s,(D-w)/2,(D-h)/2),'ontile']],D,D
+def favicon16(D):
+    """The 16 px favicon mark: "16" in bold on the ledger rule. The stacked numerals cannot be read at this size."""
+    n,_=run('16','serifbold',100); n,w,h=tight(n); k=0.42*D/h; n=[[s[0]]+[round(v*k,3) for v in s[1:]] for s in n]; w*=k
+    rx=0.16*D; rw=0.68*D; ry=0.76*D; t=max(0.10*D,1.5)
+    return [['r',0,0,D,D,'tile',0.18*D],['p',shift(n,(D-w)/2,0.19*D),'ontile'],['r',rx,ry,rw*0.45,t,'taccent',0],['r',rx+rw*0.45,ry+t*0.22,rw*0.55,t*0.56,'ontile',0]],D,D
 PAL={'light':dict(ink='#0B1430',brand='#0033AD',accent='#FF640A',bg='#FFFFFF',tile='#0033AD',ontile='#FFFFFF',taccent='#FF640A'),
      'dark':dict(ink='#EEF1F8',brand='#8FB0FF',accent='#FF8A47',bg='#0B1020',tile='#0033AD',ontile='#FFFFFF',taccent='#FF640A'),
      'black':dict(ink='#000000',brand='#000000',accent='#000000',bg='#FFFFFF',tile='#000000',ontile='#FFFFFF',taccent='#FFFFFF'),
@@ -71,10 +76,11 @@ def out(name,s,widths=()):
     for w in widths: subprocess.run(['rsvg-convert','-w',str(w),f'brand/{name}.svg','-o',f'brand/{name}-{w}.png'],check=True)
 for pal in ('light','dark','black','white'):
     out(f'1694-wordmark-{pal}',svg(word(200),pal),(800,400)); out(f'1694-stacked-{pal}',svg(stacked(200),pal),(600,)) 
-out('1694-symbol',svg(symbol(512),'light'),(512,192,180,96,48)); out('1694-symbol-small',svg(symbol_small(512),'light'),(32,24,16))
+out('1694-symbol',svg(symbol(512),'light'),(512,192,180,96,48)); out('1694-symbol-small',svg(symbol_small(512),'light'),(32,24))
+out('1694-favicon-16',svg(favicon16(16),'light')); subprocess.run(['rsvg-convert','-w','16','brand/1694-favicon-16.svg','-o','brand/1694-favicon-16.png'],check=True)
 out('1694-symbol-black',svg(symbol(512),None,'#000000'),(512,)); out('1694-symbol-white',svg(symbol(512),None,'#FFFFFF'),(512,))
 out('1694-symbol-small-black',svg(symbol_small(512),None,'#000000')); out('1694-symbol-small-white',svg(symbol_small(512),None,'#FFFFFF'))
-Image.open('brand/1694-symbol-small-32.png').save('brand/favicon.ico',sizes=[(16,16),(24,24),(32,32)],append_images=[Image.open('brand/1694-symbol-small-24.png'),Image.open('brand/1694-symbol-small-16.png')])
+Image.open('brand/1694-symbol-small-32.png').save('brand/favicon.ico',sizes=[(16,16),(24,24),(32,32)],append_images=[Image.open('brand/1694-symbol-small-24.png'),Image.open('brand/1694-favicon-16.png')])
 # ---------------- Penpot boards
 boards=[]; G='#C7CDD1'; INK='#0B1430'; MUTE='#5B667A'
 def scalex(m,k): return [(['p',[[s[0]]+[round(v*k,3) if i%2==0 else v for i,v in enumerate(s[1:])] for s in p[1]],p[2]] if p[0]=='p' else ['r',p[1]*k,p[2],p[3]*k,p[4],p[5],p[6]]) for p in m]
@@ -106,7 +112,7 @@ text(it,310,364,250,'Stacked, dark'); centre(it,stacked(66),310,384,250,230,'dar
 text(it,580,364,180,'Symbol, 48 px and up'); centre(it,symbol(120),580,384,180,230,'light','symbol',stroke=G)
 text(it,780,364,180,'Small symbol, under 48 px'); centre(it,symbol_small(120),780,384,180,230,'light','symbol small',stroke=G)
 text(it,980,364,180,'Favicon at 32, 24, 16 px'); panel(it,980,384,180,230,'#FFFFFF',G)
-for D,x in ((32,1004),(24,1056),(16,1100)): place(it,symbol_small(D)[0],x,499-D/2,'light','favicon %d'%D)
+for D,x in ((32,1004),(24,1056),(16,1100)): place(it,(favicon16 if D==16 else symbol_small)(D)[0],x,499-D/2,'light','favicon %d'%D)
 text(it,40,634,300,'One colour, black'); centre(it,word(52),40,654,540,106,'black','wordmark black',stroke=G)
 text(it,620,634,300,'One colour, white'); centre(it,word(52),620,654,540,106,'white','wordmark white')
 # 2 clear space, min size
@@ -118,7 +124,7 @@ text(it,720,134,400,'Minimum sizes, shown at actual size'); panel(it,720,154,440
 place(it,mw,744,184,'light','wordmark min'); text(it,900,188,250,'Wordmark: %d px tall'%round(mh))
 place(it,sm,744,236,'light','stacked min'); text(it,900,250,250,'Stacked: %d px tall'%round(sh))
 place(it,symbol(48)[0],744,316,'light','symbol min'); text(it,900,332,250,'Symbol: 48 px')
-place(it,symbol_small(16)[0],744,392,'light','small symbol min'); text(it,900,392,250,'Small symbol: 16 px')
+place(it,favicon16(16)[0],744,392,'light','small symbol min'); text(it,900,392,250,'Small symbol: 24 px. Favicon mark: 16 px')
 # 3 colour, type, network
 it=board('Ledger — colour, type and network label',600,'Each colour has a light and a dark value. The network is a text label beside the logo and never part of it.')
 for n,(nm,l,dk) in enumerate((('Ink','#0B1430','#EEF1F8'),('Brand blue','#0033AD','#8FB0FF'),('Accent orange','#FF640A','#FF8A47'),('Surface','#FFFFFF','#0B1020'))):
@@ -148,7 +154,7 @@ panel(it,40,402,375,1,G,r=0,name='rule')
 for k,l in enumerate(('DReps','Proposals','Learn','Language: English','Theme: Light')): text(it,60,424+k*52,300,l,17,'600' if k<3 else '400',INK); panel(it,60,460+k*52,335,1,'#E6E9F0',r=0,name='rule')
 text(it,455,322,300,'Footer'); panel(it,455,342,705,230,'#0B1020',name='footer'); m,w,h=stacked(44); place(it,m,487,342+(230-h)/2,'dark','stacked')
 text(it,640,384,480,'DReps      Proposals      Learn',14,'600','#EEF1F8'); text(it,640,424,480,'GovTool ↗    Cardano ↗    Intersect ↗    Catalyst Explorer ↗',13,'400','#9AA6BD'); text(it,640,506,480,'A Lido Nation community project',12,'400','#9AA6BD')
-text(it,455,592,300,'Browser tab and app icon'); panel(it,455,612,705,140,'#DDE2EC',name='browser'); panel(it,479,636,250,40,'#FFFFFF',r=8,name='tab'); place(it,symbol_small(16)[0],493,648,'light','favicon 16'); text(it,519,646,200,'DReps · 1694.io',13,'400',INK)
+text(it,455,592,300,'Browser tab and app icon'); panel(it,455,612,705,140,'#DDE2EC',name='browser'); panel(it,479,636,250,40,'#FFFFFF',r=8,name='tab'); place(it,favicon16(16)[0],493,648,'light','favicon 16'); text(it,519,646,200,'DReps · 1694.io',13,'400',INK)
 place(it,symbol(96)[0],1032,634,'light','app icon 96')
 json.dump(dict(page='04 Logo family (Ledger)',boards=boards),open('layout.json','w'))
 FF={'sans':'Source Sans 3, DejaVu Sans, sans-serif','serif':'Source Serif 4, DejaVu Serif, serif','mono':'Source Code Pro, DejaVu Sans Mono, monospace'}
