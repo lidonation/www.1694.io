@@ -3,7 +3,7 @@
 Design specification for [#238](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/238). Design only: nothing here changes application code. Where this document proposes behaviour the site does not have today, it says so, and section 11 lists every such point as a decision for implementation.
 
 - Penpot file "1694.io 2.0", page `13 Wallet and account`, revision 362.
-- Builds on [03 — design system and shell](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/36c597bb6f413f4ca6006d61f8223ea467233eb8/docs/specs/ui-ux/03-design-system-and-shell.md) and the [redesign brief](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/36c597bb6f413f4ca6006d61f8223ea467233eb8/docs/specs/ui-ux/01-redesign-brief.md) (decisions D3 and D8), both still in merge request !527.
+- Builds on [03 — design system and shell](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/36c597bb6f413f4ca6006d61f8223ea467233eb8/docs/specs/ui-ux/03-design-system-and-shell.md) and the [redesign brief](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/36c597bb6f413f4ca6006d61f8223ea467233eb8/docs/specs/ui-ux/01-redesign-brief.md) (decisions D3 and D8), both merged to `dev` in !527.
 - Code baseline: `dev` at `a7105a56850a`, read on 17 November 2026.
 - Status: drafted. Darlington answered the five open points on 17 November 2026 (section 14); the page as a whole still awaits his review. No independent design review yet.
 
