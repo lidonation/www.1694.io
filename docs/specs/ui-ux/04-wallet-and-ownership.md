@@ -2,10 +2,10 @@
 
 Design specification for [#238](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/238). Design only: nothing here changes application code. Where this document proposes behaviour the site does not have today, it says so, and section 11 lists every such point as a decision for implementation.
 
-- Penpot file "1694.io 2.0", page `13 Wallet and account`, revision 318.
+- Penpot file "1694.io 2.0", page `13 Wallet and account`, revision 362.
 - Builds on [03 — design system and shell](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/36c597bb6f413f4ca6006d61f8223ea467233eb8/docs/specs/ui-ux/03-design-system-and-shell.md) and the [redesign brief](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/36c597bb6f413f4ca6006d61f8223ea467233eb8/docs/specs/ui-ux/01-redesign-brief.md) (decisions D3 and D8), both still in merge request !527.
 - Code baseline: `dev` at `a7105a56850a`, read on 17 November 2026.
-- Status: drafted, awaiting Darlington's review. No independent design review yet.
+- Status: drafted. Darlington answered the five open points on 17 November 2026 (section 14); the page as a whole still awaits his review. No independent design review yet.
 
 ## 1. What exists today
 
@@ -40,7 +40,7 @@ A fourth badge, "Saved on GovTool" (info), marks the two steps whose result is s
 
 - A raised card, 480 px wide from 768 px, centred over the scrim (`overlay-scrim` at 55%). Below 768 px it is the screen width less 16 px each side, and its buttons stack full width with the main action first.
 - Title in `heading.4`, a 40 px close button, then the badge row, the body, and the actions: one primary button and at most one text button.
-- A modal that needs an answer (Session ended, Unsaved changes) has no close button. Escape and the scrim do nothing there.
+- A modal that needs an answer (Session ended, Signed out: account changed, Unsaved changes) has no close button. Escape and the scrim do nothing there.
 - Waiting on the wallet is the pending button "Waiting for wallet…" beside Cancel. Cancel always says what it leaves unchanged on the next screen.
 - Focus moves to the modal's title on open, stays inside it, and returns to the control that opened it on close. Changes of state inside an open modal (waiting, declined, failed) are announced. These are requirements for the build; Penpot cannot show them.
 - The modals are compositions of library parts (Button, Badge, Network label, Alert, Field, Icon button). No new library component was needed. Three small patterns are new and are candidates for the library when they are built: the row button used for wallets and signing methods, the three-step bar of the login file flow, and the progress list of a submitted transaction.
@@ -78,6 +78,7 @@ Flow "Sign in with a login file" in View mode. The create steps keep the three e
 | State | Board family | What is drawn |
 | --- | --- | --- |
 | Session ended | `Session ended` | "Your session has ended", that what was being written is kept on this device, Sign in again and Not now |
+| Account changed in the wallet | `Signed out: account changed` | "You have been signed out", an information alert naming the address that was signed in and why the site signs out, that nothing was sent, Sign in and Not now |
 | Unsaved changes | `Unsaved changes` | "Leave without saving?", what is lost, Keep editing (primary) and Leave without saving |
 
 Rules:
@@ -85,6 +86,7 @@ Rules:
 - After signing in from any of these, the person returns to the page and control they came from, with their draft intact.
 - Signing in is offered at the moment it is needed (Delegate, Claim profile, Write a note), and the interrupted action continues after it. It is never a detour through the home page.
 - A draft note or a half-filled profile step survives an ended session, a wrong-network error and a declined signature.
+- When the account changes in the wallet while someone is signed in, they are signed out at once and told why (decided by Darlington, 17 November 2026). Whether a draft is kept for the previous account is for implementation to settle; the board makes no promise about it.
 
 ## 7. Ownership
 
@@ -160,7 +162,7 @@ The account menu opens from the wallet button in the header and replaces the own
 | Several profiles | A "Your profiles" list with the current one checked, long names truncated; then the owner entries for the current profile |
 | Signed in with a login file | "Signed in with a login file" in place of the wallet name |
 
-"Sign out" replaces "Disconnect" on these boards because it also applies to a login file. The shell boards of #237 still say Disconnect; align them when this is approved.
+"Sign out" replaces "Disconnect" everywhere because it also applies to a login file (decided by Darlington, 17 November 2026). The wallet dropdown and mobile menu on the shell boards of #237 were changed to match in revision 362.
 
 ## 11. Decisions for implementation
 
@@ -177,17 +179,17 @@ Each is a change from today's behaviour that this design assumes. None is made b
 | 7 | The stake key deposit is stated before signing | Not stated |
 | 8 | The ownership band has checking and unavailable states | The hook exposes them; no agreed presentation |
 | 9 | The account menu carries the owner's entry points | Owner side bar with dead links |
-| 10 | A change of account in the wallet while signed in | Not designed here. Needs a decision: sign out, or ask |
+| 10 | A change of account in the wallet signs the person out and says why | Not handled |
 
 The existing signature-logic ticket [#14](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/14) is the technical reference for 1, 2 and 4.
 
 ## 12. Coverage and exceptions
 
-205 boards on page `13 Wallet and account`.
+208 boards on page `13 Wallet and account`.
 
 | What | Boards |
 | --- | --- |
-| 37 modal states, each at 1280 px light, 375 px light and 1280 px dark | 111 |
+| 38 modal states, each at 1280 px light, 375 px light and 1280 px dark | 114 |
 | The five default states (choose a wallet, delegation confirm, delegation submitted, session ended, unsaved changes) also at 768 px light and 375 px dark | 10 |
 | Those five in German, Swahili, Vietnamese, Japanese and Chinese at 1280 and 375 px light, and in Japanese at 1280 px dark | 55 |
 | Signed-in notice at 1280 and 375 px light and 1280 px dark | 3 |
@@ -195,11 +197,11 @@ The existing signature-logic ticket [#14](https://gitlab.2lovelaces.io/voltaire/
 | Ownership states: 1280, 768 and 375 px light, 1280 and 375 px dark | 5 |
 | Permissions: the same five | 5 |
 
-Exceptions to the brief's coverage rules, for Darlington to accept or reject:
+Exceptions to the brief's coverage rules, accepted by Darlington on 17 November 2026:
 
 - 768 px is drawn for five default states and the three sheets only. The modal is the same 480 px card at 768 and 1280 px, so the other states would be identical.
 - 375 px dark is drawn for the same five default states and the three sheets.
-- Six languages are drawn for five modals (choose a wallet, delegation confirm, delegation submitted, session ended, unsaved changes) and the account menu. The login file steps, the GovTool steps, the ownership band, the permissions table and all error states are English only.
+- Six languages are drawn for five modals (choose a wallet, delegation confirm, delegation submitted, session ended, unsaved changes) and the account menu. The signed-out notice for a changed account, the login file steps, the GovTool steps, the ownership band, the permissions table and all error states are English only.
 - All translated strings are drafts by the assistant and have not been read by a native speaker.
 - The page behind a modal is not drawn; each board shows the modal over the scrim.
 
@@ -211,20 +213,21 @@ Exceptions to the brief's coverage rules, for Darlington to accept or reject:
 | Flows | "Sign in with a browser wallet", "Sign in with a login file", "Delegate to a DRep"; open the file in View mode |
 | Board names | `<state> — <width> — <theme>` with a language suffix on the translated boards |
 
-The prototype links join the 1280 px light boards of this page. 50 click targets. Not every error board can be reached by clicking: a control has one destination, so each recovery state is reached from one place and the rest are opened from the board list.
+The prototype links join the 1280 px light boards of this page. 51 click targets. Not every error board can be reached by clicking: a control has one destination, so each recovery state is reached from one place and the rest are opened from the board list.
 
 ## 14. What has and has not been checked
 
-Checked on 17 November 2026 on Penpot revision 318.
+Checked on 17 November 2026. The full set of checks ran on Penpot revision 318. Revision 362 added the three `Signed out: account changed` boards and changed "Disconnect" to "Sign out" on the shell boards; what was re-run for it is said in each row.
 
 | Check | Result |
 | --- | --- |
-| Boards rendered by Penpot's own renderer | All 205 boards of this page. The assistant looked at about twenty of them closely, in both themes and three of the languages; not every board was read |
-| Structure | The structural audit and Penpot's own file validation report no errors |
-| Containment, target size, overlap and contrast | Pass for the whole file: 77,810 checks, none failed, of which 15,321 are contrast samples |
-| Text fits its box | Pass, measured two ways: from the font files (14,007 texts in the whole file) and in Penpot's render of this page (no text taller or wider than its box) |
-| Library | 771 component copies on this page; no broken colour, text-style or component reference. 99% of fills and strokes are library colours and 97% of text is a library text style |
-| Prototype | 18 click targets across the three flows were clicked in Penpot's viewer and all landed on the right board. The other 32 were checked by structure only (the destination exists) |
+| Boards rendered by Penpot's own renderer | At revision 318, all 205 boards then on this page; the assistant looked at about twenty of them closely, in both themes and three of the languages, and not every board was read. At revision 362, the three new boards and the two shell boards were rendered and the new boards looked at |
+| Structure | Penpot's own file validation reports no errors at revision 362. The structural audit passed at revision 318 and was not re-run |
+| Containment, target size, overlap and contrast | Pass for the whole file on the build written as revision 362: 77,899 checks, none failed, of which 15,339 are contrast samples |
+| Text fits its box | Pass from the font files for the whole file (14,025 texts) on the build written as revision 362. Measured in Penpot's render at revision 318 only: no text taller or wider than its box |
+| Library | At revision 318: 771 component copies on this page; no broken colour, text-style or component reference; 99% of fills and strokes are library colours and 97% of text is a library text style. Not re-run |
+| Prototype | At revision 318, 18 click targets across the three flows were clicked in Penpot's viewer and all landed on the right board. The other 33, including the new Sign in link, were checked by structure only (the destination exists) |
+| Wording | At revision 362 no text on any page reads "Disconnect", apart from the archived logo page, which was not searched |
 
 Not checked, or not possible in Penpot:
 
@@ -234,11 +237,10 @@ Not checked, or not possible in Penpot:
 - The sign-in and delegation copy describes what the wallet and the chain do. It was written from the code paths in section 1 and has not been tried against a real wallet on Preview.
 - The permission rows for reactions, comments and notifications were not traced through the backend (section 8).
 
-Open points for Darlington:
+Decisions by Darlington, 17 November 2026:
 
-1. Accept or reject the coverage exceptions in section 12.
-2. "Sign out" in place of "Disconnect" (section 10).
-3. The keep-me-signed-in period. The checkbox says two weeks; the code beside it also names 24 hours. The boards say two weeks.
-4. What should happen when the account changes in the wallet while signed in (section 11, point 10).
-5. Whether a connected non-owner should see "Claim a DRep profile" in the account menu, as drawn.
-
+1. The coverage exceptions in section 12 are accepted.
+2. "Sign out", not "Disconnect" (section 10).
+3. The keep-me-signed-in period is two weeks. The code beside the checkbox also names 24 hours; that is for implementation to reconcile.
+4. A change of account in the wallet while signed in signs the person out (section 6).
+5. A signed-in person who owns no DRep sees "Claim a DRep profile" in the account menu, as drawn.
