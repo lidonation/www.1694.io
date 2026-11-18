@@ -1,0 +1,274 @@
+# 06 — Profiles and metadata
+
+Design specification for [#240](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/240). **Design only:** this document does not implement or validate the application.
+
+| | |
+| --- | --- |
+| Target | Branch from and merge into **`release/2.0.0`**, not `dev` |
+| Source inspected | Working tree on `docs/240-profiles`, HEAD `2b89f27916449428753ee29063a2b3d14768fb54`, 18 November 2026 |
+| Dependencies | [01 — brief](01-redesign-brief.md), [02 — brand](02-brand-and-logo.md), [03 — system and shell](03-design-system-and-shell.md), [04 — wallet and ownership](04-wallet-and-ownership.md), [05 — discovery](05-drep-discovery.md) |
+| Approved decisions | Two steps: **Edit → Review and publish**. Details and links share the Edit page. Ownership verification reuses #238, not a third editing step. A profile Notes tab is approved; its content belongs to #242 |
+| Design source | Penpot `1694.io 2.0`, publication read-back **revision 641**, pages 15 Profiles and 12 Prototype; references and evidence below |
+
+Historical baselines in specs 01–05 describe what was read at the time; they do not change this release target. Requirements below are proposed build behaviour unless explicitly identified as existing. Pending evidence is not a pass.
+
+## 1. Scope and boundaries
+
+A visitor can understand a DRep's identity, self-published position and voting record, inspect delegators, and reach a voter page. An owner can edit, review and publish metadata without navigating four numbered pages. The public profile remains readable throughout ownership or metadata failures.
+
+- **#240:** public DRep profile, owner controls and metadata workflow, Delegators, voter overview and delegation history.
+- **#238:** connect/sign in, ownership checks and proof, network/account/session interruptions, transaction-signing machinery and delegation. Reuse its states and language; do not invent another verification wizard here.
+- **#241:** Timeline, Votes and voter Impact. This document specifies their navigation entry points only, not their content or metrics redesign.
+- **#242:** profile Notes content, read permissions and writing/editing notes. Adding the tab does not make restricted notes public. The global `/dreps/notes` feed remains deferred under the brief.
+- No new social following, private profile metadata, grants, project/team profiles or script-wallet signing support is implied.
+
+## 2. Current implementation: facts and gaps
+
+Paths below are relative to `frontend/src/` unless otherwise stated.
+
+| Area | What the inspected source does | Design implication |
+| --- | --- | --- |
+| Profile route | `app/[locale]/dreps/[drepid]/page.tsx` uses `useGetSingleDRepQuery` and `DynamicDRepProfileCard`; layout handles a 404 and renders profile tabs | Preserve deep links; distinguish not found from service failure |
+| Tabs | `components/atoms/DrepTabGroup.tsx` has Profile, Timeline, Votes, Delegators; it writes a last-tab local-storage key | Notes is new. URL must decide the selected tab; shared links must not silently open a remembered tab |
+| Identity and details | `DynamicDRepProfileCard.tsx` uses embedded metadata or `useGetDRepMetadataQuery`; reads `givenName` with `dRepName` fallback, renders status, voting power, live stake, delegation count, references and metadata | Missing metadata is not a missing DRep. Keep chain data available |
+| Ownership | Profile/layout check the claimed-profile context; the card considers scripted and automatic options claimed for presentation | This is not sufficient proof of permission. Use spec 04's explicit ownership states; script-based does not mean identity verified |
+| Participation | The card uses `useGetDRepParticipationQuery` for total actions, participation and non-participation, then computes percentages | Do not relabel it as last-six-epoch turnout from the directory. Denominator/window must be established; zero/missing denominator is not 0% participation |
+| Editing | `UpdateProfile.tsx` collects name, bio, email, payment address, objectives, qualifications, motivations and image. Its schema requires a non-empty name, but email/address are optional strings and image is `z.any()` | Stronger validation is a build requirement, not existing assurance |
+| Existing steps | `UpdateProfileStep2.tsx` handles ownership signatures/witness checks; `UpdateProfileStep3.tsx` edits references; `UpdateProfileStep4.tsx` reviews metadata and opens submission | Collapse navigation, not the security checks. References move into Edit; proof reuses #238 |
+| Local draft | `metadataJsonLd` and `metadataJsonHash` in IndexedDB, plus local-storage `isUpdating`; the layout attaches a before-unload warning | These keys are not scoped by account, DRep or network. A warning is not evidence of autosaving every keystroke |
+| Image upload | `UpdateProfile.tsx` uploads a changed file via `postAddAttachmentToIPFS` while saving profile details, before the final metadata transaction | Existing “saved locally” language can conceal an external upload. Proposed flow must make uploads explicit |
+| Hosting/submission | `SubmitMetadataModal.tsx` offers Self Host (default) or Host on IPFS, downloads JSON, calls `postMetadata` for self-host validation, builds a certificate and invokes `signAndSubmitTransaction` | Hosting, signing, sending and confirmation need separate truthful states |
+| Validation gap | `handleValidation` throws when `status` is truthy, but a response with `valid: false` and no status does not explicitly prevent certificate construction | Publishing must require a positive validation result; do not claim the current UI enforces this |
+| Completion | Step 4 routes directly to success if `isUpdating` is absent; successful callback clears draft and may include a hash | “No changes”, submitted, confirmed and indexed must not share an unconditional success claim |
+| Delegators | `DRepDelegators.tsx` reads `page`, `sort`, `order`; sorts by power/epoch and links stake addresses to voter pages | Keep these controls and URL state; empty and failed fetch are distinct |
+| Voter overview | `VoterWalletStats.tsx` and `VoterDelegationHistory.tsx` show stake/delegation and history. History labels its first row Current and links transactions to Cexplorer | Do not infer current delegation solely from array position without a data contract |
+| Voter fetch | `useGetVoterDataByIdentityQuery.ts` exposes data/loading but not query error to its consumer | Designed retry/error states need hook/API integration |
+
+Other reusable source: `components/atoms/MetadataViewer.tsx`, `MetadataEditor.tsx`, `ProfileUploadCard.tsx`, `ProfileSubmitArea.tsx`, `components/organisms/NewProfile.tsx`, `lib/metadataProcessor.ts`, `lib/indexedDb.ts`, `hooks/useGetDRepDelegators.ts`, and `components/voters/VoterDashboardTabs.tsx`.
+
+## 3. Route mapping and navigation
+
+Routes are shown without their locale prefix. Preserve the active locale and network in actual navigation. Dynamic segment names are implementation names, not literal path text.
+
+| Existing route | Proposed use |
+| --- | --- |
+| `/dreps/[drepid]` | Profile overview; canonical public destination |
+| `/dreps/[drepid]/delegators` | Delegators, with page/sort/order in URL |
+| `/dreps/[drepid]/timeline`, `/votes` | Retain, owned by #241 |
+| No profile-specific Notes route today | Add `/dreps/[drepid]/notes` with #242; do not point the tab at the global feed |
+| `/voters/[voterId]` | Voter overview and delegation history |
+| `/voters/[voterId]/impact` | Retain, owned by #241 |
+| `/dreps/workflow/profile/new` | Claim/start entry; reuse ownership flow, then open Edit with the selected DRep |
+| `/dreps/workflow/profile/update/step1` | Retain as the Edit route for this redesign; details and references together |
+| `/dreps/workflow/profile/update/step2` | Compatibility entry to #238 proof only when required, otherwise Edit; never a visible numbered editing step |
+| `/dreps/workflow/profile/update/step3` | Compatibility entry to Edit, focused on Links |
+| `/dreps/workflow/profile/update/step4` | Retain as Review and publish; recheck prerequisites before opening |
+| `/dreps/workflow/profile/success` | Result/recovery view; render from known operation state, never from route or hash query alone |
+
+Route reuse avoids unnecessary URL churn; the displayed progress has exactly two steps even while legacy paths exist. Direct entry without a selected DRep/draft must offer recovery to the appropriate profile or Edit, not publish an empty payload. Do not place draft contents, signature material or tokens in URLs.
+
+Profile navigation: **Profile · Timeline · Votes · Delegators · Notes**. Timeline/Votes/Notes destinations need their owning implementations before being presented as working links. Voter navigation: **Overview · Impact**. These are navigation links with `aria-current`, not in-page widgets pretending to change the URL.
+
+“Back to DReps” restores the directory URL (search, sort, filters, page) when available, as in spec 05. On a directly opened profile it falls back to the directory. The browser Back button must still work. Delegator → voter → DRep is a real navigable path, not a modal trap.
+
+## 4. Public DRep profile
+
+### 4.1 Hierarchy and provenance
+
+1. Breadcrumb/back link, identity (name or explicit missing-name fallback), avatar fallback and copyable ID.
+2. Text badges for Active/Inactive, Retired, Script-based or Automatic option as applicable; “Your DRep” when known. Claim status is separate from registration/activity and is not an endorsement of claims or competence.
+3. Primary delegation action, following spec 04. If already delegated, say so rather than inviting a duplicate action. A retired DRep uses the existing agreed warning/“Delegate anyway” path, not a silently disabled action.
+4. Voting power, live stake, delegator count and participation, each with a clear definition and unavailable state. Link delegator count to Delegators and voting record to Votes. Never turn missing values into zero.
+5. DRep-authored bio, objectives, motivations and qualifications. Preserve author language; translating the UI does not translate the author's statement. Long content wraps and remains readable; links must not overflow the page.
+6. Links and metadata provenance: chain-sourced identity/status/figures distinguished from DRep-supplied name/statements/references. An external metadata-file link is offered only when a valid source URL is available. Copy the whole ID, not the ellipsized display.
+
+Use CIP-129 for the primary public ID consistent with discovery; retain an explicitly labelled legacy representation where needed. Do not confuse an automatic option's label with a human DRep name. Claiming is not available for automatic options. Script-based profiles remain readable; do not promise a general script-owner edit flow that has not been implemented.
+
+### 4.2 Ownership band
+
+Place the spec 04 ownership band near the profile actions, separate from public content. Visitor, Checking, Not owner, Owner/not claimed, Owner/claimed and Unavailable keep that specification's semantics. **Checking and Unavailable show no owner action**, not a guessed enabled Edit button. Owner/claimed has Edit profile and Write a note; the latter belongs to #242. Owner/not claimed has Claim profile. Recheck permissions at every write boundary, not merely when the button is drawn.
+
+Only the matched owner sees a draft/resume notice. Public visitors always see published metadata, never browser draft contents. Discard affects the local draft only and asks for confirmation; it is not a profile deletion action.
+
+## 5. Delegators and voter overview
+
+- Delegators show stake address, voting power/stake under an accurately defined label, delegation epoch and a voter-profile link. Preserve power and epoch sorting and pagination. Sorting resets to page one; browser navigation restores the URL state. Counts are stake addresses/records, not a claim about unique humans.
+- At narrow widths use stacked, labelled rows/cards rather than an unreadable squeezed table. The address copy action and profile link remain separate targets.
+- Voter overview shows public chain identity, stake, delegation status/current target and available history. “Your voter page” is an authenticated shortcut under #238; it does not imply that public chain history at a shared voter URL is secret.
+- Distinguish a DRep target, Always abstain and Always no confidence. Do not manufacture a person-profile link for an automatic option or treat it as no delegation.
+- History shows target, date, epoch and transaction link; identify the current target from an authoritative field/contract, not an assumed first result. Explain external explorer destinations and use the current network.
+- Do not expose off-chain email, login identity, account labels or restricted notes through voter or delegator rows. No voter-edit/claim workflow is introduced here.
+
+## 6. Owner workflow: two steps
+
+### 6.1 Edit
+
+Title: **Edit profile** (or **Create profile** on initial claim), with selected DRep ID and visible draft state. Progress reads **1 Edit → 2 Review and publish**.
+
+One page contains:
+
+- **Details:** name (required), image, objectives, motivations and qualifications. Email and payment address are under Advanced; an existing bio and other extra fields remain preserved and editable through the JSON-LD editor. Mark optional fields explicitly. Do not silently fill and publish the connected payment address merely because the existing code supplies a default.
+- **Links:** repeatable label and URL pairs with Add link/Remove link. Adding/removing does not navigate to another step. Avoid silently collapsing duplicate labels into an object and losing a reference; show a useful validation message or preserve distinct entries.
+- **Advanced metadata:** preserve existing unknown supported fields on round trip. Keep raw JSON editing secondary, with parsing/schema errors and a warning about interoperability; do not silently drop extra fields or certify GovTool compatibility.
+- **Actions:** Review changes (primary), Save draft and Cancel/back as secondary actions. Save draft is not publish. After edits, review must show the latest saved values, not a stale hash or prior upload.
+
+Proposed validation: trim and require a nonblank name; validate optional email and payment-address syntax/network when present; validate URL schemes and render links safely; enforce documented schema/file limits at both client and server. Exact length, image MIME/size and metadata URL limits must be established against the supported backend/wallet/CIP contract before implementation. Do not invent limits from board dimensions or call current optional-string validation sufficient. Invalid input stays on Edit with an error summary and messages linked to each field.
+
+### 6.2 Review and publish
+
+Readable change summary first, not a wall of JSON. Show the selected DRep, network, every changed public field/link (including optional contact/payment and advanced values), and a Back to editing link that returns without losing work. Clearly identify unchanged fields; the downloadable complete metadata and the advanced editor expose the full document. The sample board illustrates changed objectives and a website, with the name retained for context. Changes after review invalidate the prepared file/hash and hosting validation.
+
+Explain the consequences before upload/signing:
+
+- Profile metadata is public. Names, statements, email, payment address and links included here may be copied by others.
+- Hosting a file is not an on-chain update. IPFS content may remain retrievable after a draft is discarded or an anchor is replaced; do not promise deletion.
+- Updating the on-chain anchor requires a transaction and a network fee. It does not delegate stake or cast a governance vote. Ownership proof is a separate no-fee signature under #238.
+
+Present the existing two hosting choices without concealing them:
+
+| Choice | Required behaviour |
+| --- | --- |
+| Self host | Download the exact prepared file, enter its public URL, validate availability and matching content/hash. An explicit successful validation is required; failed, invalid and unavailable are separate outcomes |
+| Host on IPFS | Explain that 1694.io uploads the file to configured IPFS hosting; show uploading, failed/retry and ready states. Never label upload-only completion “Profile published” |
+
+No irreversible upload should be a hidden effect of Save draft. If the implementation cannot keep an image local until the explicit upload stage, disclose the upload before it happens and adjust the draft copy; this is a known difference from today's code. Image blobs/metadata must remain tied to the reviewed version.
+
+Final primary action: **Continue to signing**. It starts the shared transaction flow; do not add another numbered page. Show “Transaction · network fee”, the network, target DRep and metadata destination/hash. The wallet shows the actual fee before approval; a design sample is not a fee quote. Login-file/hardware paths use supported #238 signing/upload options, not a pretend browser-wallet button.
+
+## 7. Drafts, privacy and interrupted work
+
+These are proposed safeguards; existing global storage keys do not provide them.
+
+- Scope a draft to account identity, DRep, network and schema version, with a timestamp and explicit saved/unsaved state. A local draft stays on this browser/device, is not a cloud backup, and can be lost when browser storage is cleared.
+- Save draft reports success only after persistence succeeds. Storage denied/full/unavailable keeps the form intact, reports that saving failed, and offers a safe metadata download where possible. Do not say “Saved” on a failed write.
+- Restore only a matching draft after identity checks. On wallet/account/network change, stop writes and follow #238. An old-account draft must not appear in the new account's form; retention of old-account drafts still needs an explicit policy (spec 04 leaves this open).
+- Leaving with unsaved changes offers Stay or Leave/discard unsaved edits; saving locally and publishing remain distinct. Session expiry or declined proof must not erase a valid matching draft.
+- Detect a changed published base version before publishing a stale local draft; offer review against current metadata rather than silently overwriting someone else's update. This requires a version/hash contract.
+- Never store private signing keys in drafts or include authentication tokens/signatures in downloadable draft exports. Signed metadata has its own format; do not conflate it with login credentials.
+- Clearing a draft does not undo an upload, submitted transaction or confirmed chain update.
+
+## 8. Submission and recovery state machine
+
+The UI must record enough operation state to distinguish pre-send failure from an uncertain post-send outcome. A query-string hash alone is not proof of confirmation. Repeated clicks must not start duplicate uploads or submissions.
+
+| State | Message and next action | Draft/operation rule |
+| --- | --- | --- |
+| No changes | “No changes to publish”; Back to profile/Edit | Do not sign a transaction or claim a new publication |
+| Preparing/validating | Explain whether preparing file, uploading or checking URL | Lock duplicate actions, retain form; do not imply transaction sent |
+| Hosting failed / hash mismatch | Explain the failing stage; Retry hosting/check URL or Edit | No certificate submission until positively validated |
+| Ownership/session/network blocked | Shared #238 recovery and return to Review | Preserve matching work; recheck prerequisites afterward |
+| Waiting for wallet | “Waiting for wallet…”; cancellation semantics from #238 | Nothing is sent merely by opening the wallet |
+| Declined / cancelled before send | “Nothing was submitted”; retry or Edit | Keep draft and invalidate stale transaction data when necessary |
+| Build/sign failure | Actionable failure without raw secret-bearing errors | Keep draft; rebuild from current reviewed metadata |
+| Submitted | Transaction hash, network-aware explorer link, “Waiting for confirmation” | Persist transaction identity; do not offer blind resubmit |
+| Confirmation unknown / timeout | “We could not confirm this transaction yet”; Check status | Do not label failed; reconcile original hash before retry |
+| Confirmed, profile not refreshed | “Transaction confirmed. Profile details are still updating”; View profile/Refresh | Preserve confirmed receipt; do not invite a duplicate update |
+| Published/indexed | “Profile updated”; View profile | Retire the matching draft only; do not delete unrelated drafts |
+| Confirmed rejection / expiry | Explain verified outcome and offer return to Review/rebuild | Revalidate source, network, ownership and prepared content before retry |
+
+A reload after send resumes status checking using the original operation identity. If the current implementation cannot persist/reconcile this, show the limitation and transaction receipt, not a “retry” that blindly sends again. The exact confirmation/indexing sources and retention period need implementation design; they were not proven by this source inspection.
+
+## 9. State matrix
+
+This is required behavioural coverage, **not a claim that every row has a rendered board or test**.
+
+| Surface | States | Key assertion |
+| --- | --- | --- |
+| Public profile | Loading; loaded; not found; request failed | Failure is not 404 and not empty |
+| Metadata | Present; absent; failed to fetch; malformed; long content; broken image | Chain identity remains available; retry only when meaningful |
+| DRep kind/status | Active; inactive; retired; scripted; automatic option | No false person/claim/participation controls on options |
+| Ownership | Visitor; checking; not owner; owner/not claimed; owner/claimed; unavailable | Follow spec 04; no permission guessed from claim chip |
+| Delegation | Not delegated here; your DRep; unknown current delegation | Shared confirmation flow, no guessed “Your DRep” |
+| Delegators | Loading; populated; empty; error; paging/sorting | URL state preserved; empty differs from failed |
+| Voter | Loading; delegated; undelegated; automatic option; empty history; error/not found | No fabricated current target or zero balance |
+| Edit | New; existing; restored draft; dirty; saved; invalid; storage failure; changed account | No cross-profile draft leak |
+| Review | Unchanged; ready; self-host invalid/unavailable; IPFS uploading/failed; stale base | Review exactly what will be published |
+| Submission | Every row in section 8 | No duplicate transaction and no premature success |
+
+Freshness, if exposed, follows spec 05's agreed threshold (over 24 hours since successful update or two or more epochs behind). Do not display an invented timestamp, label missing metadata as stale, or apply an unsupported freshness check without an API timestamp/epoch.
+
+## 10. Responsive, accessibility and localisation
+
+Use spec 03's semantic colour/type/spacing roles and shared components, with spec 02's brand; do not introduce one-off theme colours. Support light and dark. Reference widths are 1280, 768 and 375 px, with no page-level horizontal overflow. The eventual board coverage must be reported separately from this requirement.
+
+- Desktop identity/sidebar and content can sit side by side; narrow layouts stack identity, actions, figures, navigation and content in reading order. Long translated names, IDs, URLs and owner notices must not obscure actions.
+- At mobile widths, offer a labelled section selector or accessible scrollable navigation with all five destinations reachable. Selection changes route; keyboard users can reach every destination. Do not hide Notes behind an undiscoverable clipped row.
+- Edit remains one page on every width. Field labels/errors stay visible; links do not become a new mobile wizard. Stack action buttons; sticky actions, if used, must not cover fields, errors or the mobile keyboard.
+- Semantic headings, table headers where tables are used, labelled controls, field/error associations and error-summary focus. Focus follows route changes and returns sensibly after closing shared dialogs. Use spec 03's visible focus ring and target sizes.
+- Copy announces “Copied” without moving focus; errors announce failure and allow manual selection. Loading, save/upload progress and transaction status have live text; never rely on spinner/colour alone. Avoid repeatedly announcing unchanged polling results.
+- Numeric text uses locale formatting and units. Dates use the selected locale, not hardcoded `en-US`. Full identifiers remain accessible and selectable, with distinct copy/open controls.
+- Six-language UI follows the project scope. Long author statements are not auto-translated. Translation samples are not native-speaker approval. Keyboard, screen-reader, zoom/reflow and reduced-motion behaviour require browser testing; Penpot cannot establish them.
+
+## 11. Acceptance criteria for implementation
+
+1. Existing public profile/delegator/voter deep links remain reachable with locale preserved; proposed Notes routes are implemented with #242, and browser navigation restores directory/list state.
+2. All public profile states in section 9 are distinguishable. Missing/failed metadata never replaces available chain identity with “not found”. Scripted/automatic options are handled without misleading owner or participation claims.
+3. Exactly two visible editing steps exist. Links and details share Edit; ownership proof uses #238 without a third wizard step. Legacy step URLs resolve safely.
+4. Every field/reference survives Edit → Review → Edit and a successful local save/restore. Unknown metadata fields are retained or an explicit incompatibility is reported, never silently dropped.
+5. Public and local-draft content never mix. Account/DRep/network changes, session expiry, storage failure and reload are tested. No upload is concealed behind “Save draft”.
+6. Review accurately shows public content, target/network, hosting choice and fee consequences. Self-host submission requires positive matching validation; edited content invalidates earlier validation/hash.
+7. No-change, upload-ready, signed, submitted, confirmed and indexed are separate outcomes. Wallet decline preserves work. Unknown confirmation resumes checking the original transaction instead of blindly submitting again.
+8. Restricted Notes remain governed by #242/#238, and voter/delegator screens add no private account information.
+9. Desktop/mobile light/dark checks cover long content, empty/error states, both hosting choices and submission recovery. Keyboard-only, screen-reader status/error handling and zoom/reflow are tested in the built UI.
+10. Claims in release notes and the handoff match actual test evidence. Static source inspection, design rendering and a simulated prototype are not live wallet/IPFS/chain validation.
+
+## 12. Evidence and open limitations
+
+### Design coverage and prototype limits
+
+Page **15 Profiles** contains **185 boards**: the 111 public-profile boards from revision 560 plus 74 owner-workflow boards. Owner core Edit and Review have 1280 light/dark, 768 light and 375 light/dark variants. The other owner states have 1280 and 375 light variants. Owner UI localisation and non-core dark states are not drawn; public pages retain the previous language samples.
+
+The owner slice includes first claim, validation, restored draft, denied access, failed metadata loading, advanced/JSON-LD editing, unchecked/matching/mismatching self-host URLs, claim results, draft storage failure, leave protection, image error, signing-method choice, upload failure, wallet decline, offline signing, submitted/timeout/failure/confirmed outcomes, no changes, conflict and expired session.
+
+Page **12 Prototype** contains **83 boards** after replacing the DRep placeholder. Separate flows start at an owner profile and a claimable profile. Notes/Timeline/Votes deliberately lead to clearly marked future-ticket placeholders. Native inputs, file downloads, field entry, anchor scrolling, wallet actions and network status are not implemented by the Penpot prototype. Clicking a pending/status control advances an **illustrative simulation**, not a real operation. The offline branch omits the conditional hosting preparation animation: implementation must finish upload or URL validation before building any unsigned transaction.
+
+Structural checks resolve all 1,291 interaction targets across generated pages and assert nine connected journeys: edit/publish, claim, self-host validation, save, leave/cancel, offline sign, delegator-to-voter, decline/recover and Notes entry. This is graph validation, not browser click execution or a live transaction.
+
+### Published source and reproducible checks
+
+Publication read-back is **revision 641**, captured by the guarded writer on 18 November 2026. No second clear or blind writer retry was performed. This is the captured publication revision, not a guarantee the shared file has not subsequently changed.
+
+- [Profiles boards](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=db24d758-99a3-5fdc-b6ad-82a139451c84).
+- [Connected prototype boards](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=6777a122-d2ec-582c-86e2-35ba65969e18). Start at **Your DRep profile** (`0b33c263-0063-5c44-8436-3a2962a99cb7`) or **Claim your DRep profile** (`358c7cd1-0980-5546-8ed1-7ad1ca5e597a`).
+
+| Check | Result and scope |
+| --- | --- |
+| Publication integrity | Pass: signatures (type, name, rounded geometry, text and first fill) match the final generated payload on all 15 generated pages. This is not a full byte-for-byte object comparison. Legacy page 03 was preserved. |
+| Interaction read-back | Pass: every one of 1,291 interactions equals the generated source; destination resolution and nine connected paths pass against revision 641. Structure only. |
+| Offline geometry | Pass: generator audit reports 188,071 containment/minimum-size/non-overlap/contrast checks, zero failures; documented exclusions remain. Not browser accessibility. |
+| Offline text fitting | Pass: font-based generator checks report 35,484 text nodes, zero failures. Not Penpot-native layout proof. |
+| Final native renders and validator | Pass for the sampled slice at revision 642: eight Edit/Review variants and five recovery states rendered and inspected. Native `debug.validate()` returns `{}`; `debug.validate_schema()` returns the validated file without exception. See recheck evidence below. |
+| Browser prototype journeys | Pass: ten actual hotspot transitions at revision 642, including the seven-transition owner publish simulation and leave, self-host entry and wallet-decline alternatives. Fields, keyboard behaviour, downloads and external services remain untested. |
+
+Representative page-15 source boards for native recheck:
+
+| Screen | 1280 light / dark | 375 light / dark |
+| --- | --- | --- |
+| Edit profile | `171cef19-2ce7-5eac-ac69-20f3e29b1a13` / `2e5862a8-cb59-551e-bae2-41af723a8837` | `aafd269c-79a9-56ca-9024-79713c3aa386` / `b13fa7df-5e69-5a0b-9457-af65fd65620d` |
+| Review and publish | `bfa1a979-2c7f-57f9-9a14-6823fe07ff27` / `7e907b79-fcff-5be1-ab2e-c7dd4b6ac104` | `cc897a5b-b6af-59ea-9537-ceacbb56dd07` / `6da6b62a-e7d5-5371-b1df-c11d6bad0b76` |
+
+Durable evidence in this design conversation's Files: publication read-back `5505baef234c4baf8b14dd2e4699ea2c`; final payload `cad49d2d8d4840d48fe721d180e33bd0`; guarded writer `507f20a0d4194a8ab356c88277a37d1b`. These identifiers do not grant access; request the artifacts from the design conversation if needed. The continuation verified signatures and interaction data from that captured read-back. Native recheck method: render named boards with Penpot's own `render.html`, wait for fonts, inspect actual screenshots, compare text bounds using `renderfit.py`, then run workspace `debug.validate()` and `debug.validate_schema()`. Do not run the writer again to validate.
+
+No independent visual reviewer or native-speaker approval is claimed. Sampled rendered critique is complete; browser accessibility and implementation parity remain unverified.
+
+This specification was grounded in frontend source inspection; no wallet transaction, IPFS upload, live API validation, native-speaker review or browser accessibility test was performed for it. Public profile generator samples are illustrative, not live DRep figures. In particular:
+
+- Participation denominator/time window, live-stake versus voting-power interpretation, history ordering/current-target contract and any derived voter counts/date summaries need confirmation against API semantics. Do not claim new six-epoch metrics are already supported.
+- Freshness timestamps, positive metadata validation, scoped draft storage, conflict detection, transaction reconciliation and indexing completion may require backend/shared-client work; the frontend inspection does not prove those contracts exist.
+- The design proposes JPG/PNG up to 5 MB; this is a product limit, not verified server behaviour. Exact metadata/text/URL limits and a safe URL-fetch/validation policy must be established before build acceptance. UI validation alone is not a security boundary.
+- Old-account draft retention remains open under #238; this spec requires isolation, not a new retention promise.
+- Script-based ownership/publishing support, hosting durability and hash/format interoperability have not been validated. Do not advertise guarantees from static screens.
+- Notes content and Timeline/Votes/Impact detail remain with #242/#241. Their tab approval does not mean their screens have been designed or implemented here.
+
+### Native verification completed — 18 November 2026
+
+Initial live read was revision **641**. Opening the native workspace was followed by revision **642**; the cause was not independently established (possibly native normalization). No design writer or explicit shape update was executed. Final API read remains **642**. Do not mislabel the later checks as revision 641.
+
+- **Visual pass, sampled scope:** Edit profile and Review and publish at 1280/375, light/dark (eight boards), rendered through native `render.html` after `document.fonts.ready`. All eight revision-642 PNGs are pixel-identical to their inspected revision-641 counterparts. Hierarchy, field spacing, wrapping, primary/secondary actions, warning placement and footer continuity were inspected. No blocking visual defects found. A seemingly truncated dark-mobile footer was rechecked by cropping the actual 375×2019 image: the complete footer is present; no design correction was needed.
+- **Recovery visual pass:** 375 light validation errors, self-hosted file mismatch, conflict, declined signing and confirmation timeout (five boards, revision 642). Errors remain adjacent to fields, mismatch visibly disables continuation, and transaction outcomes distinguish not sent from not yet confirmed. Other recovery sizes/themes were not visually retested here.
+- **Native validator pass:** `debug.validate()` → `{}`; `debug.validate_schema()` returned the file without exception at revision 642. The token-auth browser logged notification-WebSocket authentication failures and a 401 resource; live collaboration is not verified. These did not prevent file rendering, validation or viewer navigation.
+- **Executed prototype pass:** native viewer clicks on current `hotspot:` rectangles, with board-relative coordinates converted to the displayed SVG and destination confirmed from the current header. `Your DRep profile → Edit profile → Review and publish → Profile update: choose → upload → wallet → submitted → success` passed seven transitions. Three separate alternatives passed: Edit→leave, Review→check your URL, wallet→declined. Ten transitions total; these are illustrative prototype navigation, **not** wallet signing, IPFS upload, on-chain execution or application validation. Not all nine structural journeys were browser-executed.
+
+Durable evidence (conversation Files; IDs do not grant access): eight current native screenshots and text-bound captures `23f1579fc6df410d8b8ab1faab45bb91`; five recovery screenshots/text-bound captures `b728d8ca458644dbbc85ed1ac97a6ecd`; final live read-back, validator output and reproducible click method/results `444ca344975a4dd98e72fb9e32bb01d7`. Initial revision-641 screenshot archive: `6717ab2d74324e1aacac0e54c1419b81`.
+
+Reproduction: use the current API grant, not a password login; intercept native `/api/` requests with token auth. Native viewer now redirects to `?screen=viewer`; wait for the actual header and visible board SVG before clicking. Determine board index from reversed root shape order rather than hardcoding a historical index. Never replay publication to check it. `/impeccable-design` was unavailable; the Lido design rendered-critique workflow was used instead.
