@@ -11,19 +11,23 @@ export const ConnectedWalletCard = () => {
   const { isMobile, screenWidth } = useScreenDimension();
   return (
     <Box
-      display="flex"
-      flexDirection="row"
-      alignItems="center"
-      justifyContent="space-between"
       className="divide-x-2 divide-white text-white"
+      sx={{
+        display: 'flex',
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+      }}
     >
-      <Box alignItems="center" display="flex" className="px-1">
+      <Box className="px-1" sx={{ alignItems: 'center', display: 'flex' }}>
         {screenWidth >= 1024 ? (
           <Typography
-            fontSize="0.75rem"
-            fontWeight={300}
-            marginRight="0.125rem"
             className="mr-1 text-xs tracking-wide"
+            sx={{
+              fontSize: '0.75rem',
+              fontWeight: 300,
+              marginRight: '0.125rem',
+            }}
           >
             Wallet:
           </Typography>
@@ -34,46 +38,44 @@ export const ConnectedWalletCard = () => {
         )}
         {stakeKeyBech32 ? (
           <Typography
-            fontWeight={600}
-            fontSize="0.75rem"
             className="text-xs tracking-wide text-gray-300 uppercase"
+            sx={{ fontWeight: 600, fontSize: '0.75rem' }}
           >
             {shortenAddress(stakeKeyBech32, 5)}
           </Typography>
         ) : (
           <Typography
-            fontWeight={600}
-            fontSize="0.75rem"
             className="text-xs tracking-wide text-gray-300 uppercase"
+            sx={{ fontWeight: 600, fontSize: '0.75rem' }}
           >
             --
           </Typography>
         )}
       </Box>
-      <Box alignItems="center" display="flex" className="px-1">
+      <Box className="px-1" sx={{ alignItems: 'center', display: 'flex' }}>
         {screenWidth >= 1024 && (
           <Typography
-            fontWeight={300}
-            fontSize="0.75rem"
-            marginRight="0.25rem"
             className="mr-1 text-xs tracking-wide"
+            sx={{
+              fontWeight: 300,
+              fontSize: '0.75rem',
+              marginRight: '0.25rem',
+            }}
           >
             Voting Power:
           </Typography>
         )}
         {balance ? (
           <Typography
-            fontWeight={600}
-            fontSize="0.75rem"
             className="text-xs tracking-wide text-gray-300"
+            sx={{ fontWeight: 600, fontSize: '0.75rem' }}
           >
             ₳ {formattedAda(balance, 2)}
           </Typography>
         ) : (
           <Typography
-            fontWeight={600}
-            fontSize="0.75rem"
             className="text-xs tracking-wide text-gray-300 uppercase"
+            sx={{ fontWeight: 600, fontSize: '0.75rem' }}
           >
             --
           </Typography>

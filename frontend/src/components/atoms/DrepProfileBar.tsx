@@ -87,13 +87,11 @@ const DRepProfileBar = ({
             </Box>
             <Grid
               container
-              direction="column"
-              rowGap={4}
-              mt={6}
               className="text-center"
+              sx={{ flexDirection: 'column', rowGap: 4, mt: 6 }}
             >
               {utilityLinks.map((link, index) => (
-                <Grid item key={index + link.title}>
+                <Grid key={index + link.title}>
                   <Link
                     href={link.link}
                     className={`${active === index && 'bg-blue-100'} ml-5 flex flex-row items-center justify-start gap-3 rounded-3xl px-3 py-3 hover:bg-blue-50`}

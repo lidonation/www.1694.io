@@ -2,16 +2,16 @@
 import { QUERY_KEYS } from '@/constants/queryKeys';
 import { getBudgetDiscussionPollVotes } from '@/services/requests/getBudgetDiscussionPollVotes';
 import { getDRepVotingPowerList } from '@/services/requests/getDRepVotingPowerList';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 
 /**
  * Custom hook to fetch poll votes and drep voting power
  * @returns {Object} Object containing voting data
  */
 export const usePollVotes = (pollID: string) => {
-  return useQuery(
-    [QUERY_KEYS.pollVotesKey, pollID],
-    async () => {
+  return useQuery({
+    queryKey: [QUERY_KEYS.pollVotesKey, pollID],
+    queryFn: async () => {
       // Step 1: Fetch all votes (both YES and NO)
       const yesVotes = await getBudgetDiscussionPollVotes(pollID, true);
 
@@ -76,9 +76,7 @@ export const usePollVotes = (pollID: string) => {
         noDrepCount: noDrepIds.length,
       };
     },
-    {
-      enabled: typeof window !== 'undefined' && !!pollID,
-      refetchOnWindowFocus: false,
-    },
-  );
+    enabled: !!pollID,
+    refetchOnWindowFocus: false,
+  });
 };

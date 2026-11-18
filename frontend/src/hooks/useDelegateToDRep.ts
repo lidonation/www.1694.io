@@ -3,7 +3,7 @@ import { useCallback, useState } from 'react';
 import { CertificatesBuilder } from '@emurgo/cardano-serialization-lib-asmjs';
 import { useGlobalNotifications } from '@/context/globalNotificationContext';
 import { useGetSingleDRepQuery } from './useGetSingleDRepQuery';
-import { useQueryClient } from 'react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/constants/queryKeys';
 import { useWallet, ModalType, useModals } from '@/context/globalContext';
 import { pollTransaction } from '@/lib';
@@ -84,9 +84,9 @@ export const useDelegateTodRep = () => {
           'Successfully delegated to DRep. Changes may take a few minutes to reflect.',
         );
       }
-      queryClient.invalidateQueries(
-        QUERY_KEYS.getAdaHolderCurrentDelegationKey,
-      );
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.getAdaHolderCurrentDelegationKey],
+      });
     } catch (error: any) {
       console.error(error);
       addErrorAlert(error?.message || 'Something went wrong while delegating');

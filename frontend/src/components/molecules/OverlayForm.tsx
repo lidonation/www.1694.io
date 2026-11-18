@@ -1,4 +1,4 @@
-import { MDXEditorMethods } from '@mdxeditor/editor';
+import type { MarkdownEditorHandle } from '@/models/editor';
 import { FC } from 'react';
 import MultipartDataForm from './MultipartDataForm';
 import ProposalActionForm from './ProposalActionForm';
@@ -6,7 +6,7 @@ import ProposalActionForm from './ProposalActionForm';
 const OverlayForm: FC<{
   activeForm: string;
   onClose: () => void;
-  editor?: MDXEditorMethods;
+  editor?: MarkdownEditorHandle;
   setImagePayload?: (payload: any) => void;
   setLinkPayload?: (payload: any) => void;
   setProposalHashPayload?: (payload: any) => void;

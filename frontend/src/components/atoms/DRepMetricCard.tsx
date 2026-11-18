@@ -3,6 +3,7 @@ import { shortNumberWithAnnotation } from '@/lib';
 import { Skeleton } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { AnimatedCounter } from './AnimatedCounter';
+import { useIsClient } from '@/hooks/useIsClient';
 
 export const AnimatedOdometer = ({
   value,
@@ -13,11 +14,10 @@ export const AnimatedOdometer = ({
   isLoading = false,
   format = '(,ddd).dd',
 }) => {
-  const [isClientLoaded, setIsClientLoaded] = useState(false);
+  const isClientLoaded = useIsClient();
   const [displayValue, setDisplayValue] = useState(0);
 
   useEffect(() => {
-    setIsClientLoaded(true);
     if (!isLoading) {
       setTimeout(() => {
         setDisplayValue(value);

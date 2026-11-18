@@ -4,7 +4,6 @@ import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
   useMemo,
   useState,
 } from 'react';
@@ -168,16 +167,16 @@ function GlobalNotificationsProvider({ children }: ProviderProps) {
     ],
   );
 
-  useEffect(() => {
-    if (notifsPack.length && !messageInfo) {
-      // Set a new snack when we don't have an active one
-      setState({ open: true, messageInfo: notifsPack[0] });
-      setNotifsPack((prev) => prev.slice(1));
-    } else if (notifsPack.length && messageInfo && open) {
-      // Close an active snack when a new one is added
-      setState((prev) => ({ ...prev, open: false }));
-    }
-  }, [notifsPack, messageInfo, open]);
+  // Advance the snackbar queue during render (each branch makes its own
+  // condition false, so this settles in one extra render).
+  if (notifsPack.length && !messageInfo) {
+    // Set a new snack when we don't have an active one
+    setState({ open: true, messageInfo: notifsPack[0] });
+    setNotifsPack(notifsPack.slice(1));
+  } else if (notifsPack.length && messageInfo && open) {
+    // Close an active snack when a new one is added
+    setState((prev) => ({ ...prev, open: false }));
+  }
 
   const handleClose = (
     _event: React.SyntheticEvent | Event,
@@ -202,9 +201,9 @@ function GlobalNotificationsProvider({ children }: ProviderProps) {
           open={open}
           autoHideDuration={messageInfo.autoHideDuration}
           onClose={handleClose}
-          TransitionProps={{ onExited: handleExited }}
           anchorOrigin={defaultPosition}
           sx={{ bottom: 8 }}
+          slotProps={{ transition: { onExited: handleExited } }}
         >
           <Alert
             data-testid={`alert-${messageInfo.severity}`}

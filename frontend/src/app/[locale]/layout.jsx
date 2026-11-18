@@ -1,8 +1,8 @@
 import { locales } from '@/constants';
-import { AppRouterCacheProvider } from '@mui/material-nextjs/v13-appRouter';
+import { AppRouterCacheProvider } from '@mui/material-nextjs/v16-appRouter';
 import { AppContextProvider } from '@/context/context';
 import { NextIntlClientProvider } from 'next-intl';
-import { unstable_setRequestLocale } from 'next-intl/server';
+import { setRequestLocale } from 'next-intl/server';
 import { Poppins } from 'next/font/google';
 import { notFound } from 'next/navigation';
 import '@/assets/styles/globals.css';
@@ -36,7 +36,7 @@ export const metadata = {
 async function RootLayout({ children, params }) {
   // Root layout component, sets up locale, loads messages, and wraps the app with providers.
   const { locale } = await params;
-  unstable_setRequestLocale(locale);
+  setRequestLocale(locale);
   if (!locales.variants.includes(locale)) notFound();
 
   let messages;

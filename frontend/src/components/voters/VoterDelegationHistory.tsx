@@ -106,8 +106,7 @@ const VoterDelegationHistory: React.FC<VoterDelegationHistoryProps> = ({
                 <TableCell>
                   <Typography
                     variant="subtitle1"
-                    fontWeight="bold"
-                    sx={{ textWrap: 'nowrap' }}
+                    sx={{ fontWeight: 'bold', textWrap: 'nowrap' }}
                   >
                     {index === 0 && 'Current'} DRep
                   </Typography>
@@ -171,7 +170,7 @@ const VoterDelegationHistory: React.FC<VoterDelegationHistoryProps> = ({
                     textWrap: 'nowrap',
                   }}
                 >
-                  <Typography variant="subtitle1" fontWeight="bold">
+                  <Typography variant="subtitle1" sx={{ fontWeight: 'bold' }}>
                     Related Tx
                   </Typography>
                   <Link
@@ -206,7 +205,7 @@ const VoterDelegationHistory: React.FC<VoterDelegationHistoryProps> = ({
                     textWrap: 'nowrap',
                   }}
                 >
-                  <Typography variant="subtitle1" fontWeight="bold">
+                  <Typography variant="subtitle1" sx={{ fontWeight: 'bold' }}>
                     Date of Delegation
                   </Typography>
                   <Typography>
@@ -220,7 +219,7 @@ const VoterDelegationHistory: React.FC<VoterDelegationHistoryProps> = ({
                   </Typography>
                 </TableCell>
                 <TableCell>
-                  <Typography variant="subtitle1" fontWeight="bold">
+                  <Typography variant="subtitle1" sx={{ fontWeight: 'bold' }}>
                     Epoch
                   </Typography>
                   <Typography>{item.delegation_epoch}</Typography>

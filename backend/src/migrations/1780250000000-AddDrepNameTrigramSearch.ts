@@ -1,8 +1,6 @@
 import { MigrationInterface, QueryRunner } from 'typeorm';
 
-export class AddDrepNameTrigramSearch1780250000000
-  implements MigrationInterface
-{
+export class AddDrepNameTrigramSearch1780250000000 implements MigrationInterface {
   async up(queryRunner: QueryRunner): Promise<void> {
     // pg_trgm is a trusted extension (PG13+), so the app role can create it.
     await queryRunner.query(`CREATE EXTENSION IF NOT EXISTS pg_trgm`);

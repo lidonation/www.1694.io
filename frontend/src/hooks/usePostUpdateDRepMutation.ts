@@ -1,10 +1,11 @@
 'use client';
 import { drepInput } from '@/models/drep';
 import { postUpdateDRep } from '@/services/requests/postUpdateDRep';
-import { useMutation } from 'react-query';
+import { useMutation } from '@tanstack/react-query';
 
 export const usePostUpdateDrepMutation = () => {
-  return useMutation(({ drepId, drep }: { drepId: number; drep: drepInput }) =>
-    postUpdateDRep(drepId, drep),
-  );
+  return useMutation({
+    mutationFn: ({ drepId, drep }: { drepId: number; drep: drepInput }) =>
+      postUpdateDRep(drepId, drep),
+  });
 };

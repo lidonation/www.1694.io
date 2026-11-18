@@ -75,6 +75,27 @@ import SaveJwtModal from '@/components/molecules/SaveJwtTokenModal';
 import { ExternalOAuthMetadata, OAuthProviderType } from '@/models/oauth';
 import { useOAuth } from '@/hooks/useOAuth';
 
+function walletFromAccount(accountInfo): WalletState {
+  return {
+    address: accountInfo.address,
+    addressBech32: accountInfo.addressBech32,
+    stakeKey: accountInfo.stakeKey || null,
+    stakeKeyBech32: accountInfo.stakeKeyBech32 || null,
+    isConnected: true,
+    balance: accountInfo.balance || null,
+    isDRep: accountInfo.dRepInfo?.isDRep || false,
+    dRepId: accountInfo.dRepInfo?.dRepId || null,
+    dRepIdBech32: accountInfo.dRepInfo?.dRepIdBech32 || null,
+    dRepKeyHash: accountInfo.dRepInfo?.dRepKeyHash || null,
+    dRepDelegatedTo: accountInfo.dRepInfo?.delegatedTo || null,
+    dRepDelegatedToVotingPower: accountInfo.dRepInfo?.votingPower || null,
+    isConnecting: false,
+    error: null,
+    registeredStakeKeysListState: accountInfo.registeredStakeKeysListState,
+    walletBeingConnected: null,
+  };
+}
+
 export type StepStatus = 'success' | 'active' | 'pending' | 'update';
 
 type ClaimOption = 'yes' | 'no';
@@ -391,8 +412,25 @@ export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
     isConnecting: false,
     error: null,
   });
+  const [wallet, setWallet] = useState<WalletState>({
+    address: null,
+    addressBech32: null,
+    stakeKey: null,
+    stakeKeyBech32: null,
+    isConnected: false,
+    balance: null,
+    isDRep: false,
+    dRepId: null,
+    registeredStakeKeysListState: null,
+    dRepIdBech32: null,
+    dRepKeyHash: null,
+    dRepDelegatedTo: null,
+    dRepDelegatedToVotingPower: null,
+    isConnecting: false,
+    error: null,
+  });
   const { claimedProfiles, isClaimedProfilesLoading } =
-    useGetVoterClaimedProfilesQuery(walletRef.current?.dRepIdBech32);
+    useGetVoterClaimedProfilesQuery(wallet.dRepIdBech32);
   const [currentLocale, setCurrentLocale] = useState<string | null>('en');
   const [latestEpoch, setLatestEpoch] = useState<number | undefined>(undefined);
   const [firstEpoch, setFirstEpoch] = useState<number | undefined>(undefined);
@@ -411,7 +449,7 @@ export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
     walletBeingConnected,
   } = useAuth();
 
-  const { oAuthProviders } = useOAuth(walletRef.current?.stakeKeyBech32);
+  const { oAuthProviders } = useOAuth(wallet.stakeKeyBech32);
 
   const updateTxnModalState = useCallback(
     (options: Partial<TransactionHandler>) => {
@@ -435,46 +473,24 @@ export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
     updateTxnModalState,
   });
 
-  const [wallet, setWallet] = useState<WalletState>({
-    address: null,
-    addressBech32: null,
-    stakeKey: null,
-    stakeKeyBech32: null,
-    isConnected: false,
-    balance: null,
-    isDRep: false,
-    dRepId: null,
-    registeredStakeKeysListState: null,
-    dRepIdBech32: null,
-    dRepKeyHash: null,
-    dRepDelegatedTo: null,
-    dRepDelegatedToVotingPower: null,
-    isConnecting: false,
-    error: null,
-  });
-
-  useEffect(() => {
-    if (isAuthenticated && !isAuthenticating && accountInfo) {
-      let walletState: WalletState = {
-        address: accountInfo.address,
-        addressBech32: accountInfo.addressBech32,
-        stakeKey: accountInfo.stakeKey || null,
-        stakeKeyBech32: accountInfo.stakeKeyBech32 || null,
-        isConnected: true,
-        balance: accountInfo.balance || null,
-        isDRep: accountInfo.dRepInfo?.isDRep || false,
-        dRepId: accountInfo.dRepInfo?.dRepId || null,
-        dRepIdBech32: accountInfo.dRepInfo?.dRepIdBech32 || null,
-        dRepKeyHash: accountInfo.dRepInfo?.dRepKeyHash || null,
-        dRepDelegatedTo: accountInfo.dRepInfo?.delegatedTo || null,
-        dRepDelegatedToVotingPower: accountInfo.dRepInfo?.votingPower || null,
-        isConnecting: false,
-        error: null,
-        registeredStakeKeysListState: accountInfo.registeredStakeKeysListState,
-        walletBeingConnected: null,
-      };
-      walletRef.current = walletState;
-      setWallet(walletState);
+  // Mirror the auth state into the wallet during render (no extra effect pass).
+  const authSnapshot = [
+    isAuthenticated,
+    accountInfo,
+    isAuthenticating,
+    authError,
+    walletBeingConnected,
+  ];
+  const [syncedAuth, setSyncedAuth] = useState<unknown[] | null>(null);
+  const isWalletAuthenticated =
+    isAuthenticated && !isAuthenticating && !!accountInfo;
+  if (
+    !syncedAuth ||
+    authSnapshot.some((value, index) => !Object.is(value, syncedAuth[index]))
+  ) {
+    setSyncedAuth(authSnapshot);
+    if (isWalletAuthenticated) {
+      setWallet(walletFromAccount(accountInfo));
     } else {
       setWallet((prevWallet) => ({
         ...prevWallet,
@@ -483,13 +499,11 @@ export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
         walletBeingConnected,
       }));
     }
-  }, [
-    isAuthenticated,
-    accountInfo,
-    isAuthenticating,
-    authError,
-    walletBeingConnected,
-  ]);
+  }
+  // Functions that need the latest connected wallet read it from this ref.
+  useEffect(() => {
+    if (isWalletAuthenticated) walletRef.current = wallet;
+  }, [wallet, isWalletAuthenticated]);
 
   useEffect(() => {
     const getLatestEpoch = async () => {
@@ -513,40 +527,18 @@ export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
     getLatestEpoch();
   }, []);
 
-  useEffect(() => {
-    //auto set the drep to be claimed from local storage
-    if (hasInitializedUpdateDataRef.current) return;
-    const dRepIdToClaimBech32 = getItemFromLocalStorage(
-      DREP_ID_CLAIM_LS_KEY,
-    ) as string;
-    const isOnUpdatePage = pathname.includes(
-      `/${currentLocale}/dreps/workflow/profile/update`,
-    );
-    if (
-      dRepIdToClaimBech32 &&
-      getItemFromLocalStorage('isUpdating') &&
-      isOnUpdatePage &&
-      walletRef.current.isConnected
-    ) {
-      drepIdBeingClaimedRef.current = dRepIdToClaimBech32;
-      setUserInfo({
-        dRepClaimInfo: {
-          dRepIDToClaimBech32: dRepIdToClaimBech32,
-          isCurrentlyClaiming: 'yes',
-        },
-      });
-      hasInitializedUpdateDataRef.current = true;
-    }
-  }, [pathname, walletRef.current.isConnected]);
-
-  useEffect(() => {
-    if (claimedProfiles && !isClaimedProfilesLoading) {
-      setUser((prevUser) => ({
-        ...prevUser,
-        dRepProfilesClaimed: claimedProfiles,
-      }));
-    }
-  }, [claimedProfiles, isClaimedProfilesLoading]);
+  const [syncedClaimedProfiles, setSyncedClaimedProfiles] = useState(null);
+  if (
+    claimedProfiles &&
+    !isClaimedProfilesLoading &&
+    claimedProfiles !== syncedClaimedProfiles
+  ) {
+    setSyncedClaimedProfiles(claimedProfiles);
+    setUser((prevUser) => ({
+      ...prevUser,
+      dRepProfilesClaimed: claimedProfiles,
+    }));
+  }
 
   useEffect(() => {
     if (oAuthProviders && oAuthProviders.length > 0) {
@@ -1117,6 +1109,32 @@ export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
       return deepMerge(prevUser, userInfo);
     });
   };
+
+  useEffect(() => {
+    //auto set the drep to be claimed from local storage
+    if (hasInitializedUpdateDataRef.current) return;
+    const dRepIdToClaimBech32 = getItemFromLocalStorage(
+      DREP_ID_CLAIM_LS_KEY,
+    ) as string;
+    const isOnUpdatePage = pathname.includes(
+      `/${currentLocale}/dreps/workflow/profile/update`,
+    );
+    if (
+      dRepIdToClaimBech32 &&
+      getItemFromLocalStorage('isUpdating') &&
+      isOnUpdatePage &&
+      walletRef.current.isConnected
+    ) {
+      drepIdBeingClaimedRef.current = dRepIdToClaimBech32;
+      setUserInfo({
+        dRepClaimInfo: {
+          dRepIDToClaimBech32: dRepIdToClaimBech32,
+          isCurrentlyClaiming: 'yes',
+        },
+      });
+      hasInitializedUpdateDataRef.current = true;
+    }
+  }, [pathname, wallet.isConnected]);
 
   const handleSetCurrentLocale = useCallback((locale: string) => {
     setCurrentLocale(locale);

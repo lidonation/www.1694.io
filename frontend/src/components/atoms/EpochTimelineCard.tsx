@@ -1,7 +1,7 @@
 'use client';
-import React from 'react';
+import React, { useState } from 'react';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
-import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
+import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutlined';
 
 type EpochTimelineCardProps = {
   epoch: any;
@@ -36,7 +36,8 @@ const EpochTimelineCard = ({
         }
       : null;
 
-  const now = Date.now();
+  // Captured once per mount: render stays pure and the card does not re-tick.
+  const [now] = useState(() => Date.now());
   const isCurrent = dates && now >= dates.startTimeMs && now <= dates.endTimeMs;
   const progress = isCurrent
     ? ((now - dates.startTimeMs) / dates.duration) * 100

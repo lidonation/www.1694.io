@@ -144,11 +144,13 @@ function GovToolUserNameModal({
           value={username || ''}
           onChange={(e) => handleUsernameChange(e)}
           required
-          inputProps={{
-            'data-testid': 'username-input',
-          }}
           error={Boolean(usernameError)}
           helperText={usernameError}
+          slotProps={{
+            htmlInput: {
+              'data-testid': 'username-input',
+            },
+          }}
         />
         <Button
           data-testid="proceed-button"

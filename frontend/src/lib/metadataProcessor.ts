@@ -7,9 +7,9 @@ import {
 import { generateJsonld } from './generateJSONLD';
 import { blake2bHex } from 'blakejs';
 import { getExternalMetadata } from '@/services/requests/postExternalMetadataUrl';
-import { v4 as uuidv4 } from 'uuid';
 import { getItemFromLocalStorage, setItemToLocalStorage } from './localStorage';
 import { renderJsonLdValue } from './utils';
+import { createRowId } from './createRowId';
 type StandardReference = typeof CIP_100 | typeof CIP_108 | typeof CIP_119;
 
 type MetadataConfig = {
@@ -78,12 +78,16 @@ export const renderJSONLDToJSONArr = (jsonld: any) => {
   const modifiedJsonArr = Object.entries(jsonld.body).map(
     ([key, value]: any[]) => {
       const valueString = renderJsonLdValue(value);
-      return { id: uuidv4(), key: key, value: valueString };
+      return {
+        id: createRowId(),
+        key: key,
+        value: valueString,
+      };
     },
   );
   if (jsonld?.body?.image) {
     const imageJson = {
-      id: uuidv4(),
+      id: createRowId(),
       key: 'image',
       value: {
         contentUrl: jsonld.body.image.contentUrl,
@@ -99,7 +103,7 @@ export const renderJSONLDToJSONArr = (jsonld: any) => {
   if (jsonld?.body?.references) {
     const referencesJson = jsonld.body.references.map((ref) => {
       return {
-        id: uuidv4(),
+        id: createRowId(),
         key: ref.label?.['@value'] || ref.label,
         value: ref.uri?.['@value'] || ref.uri,
       };

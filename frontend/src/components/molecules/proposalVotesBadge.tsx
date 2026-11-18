@@ -46,7 +46,7 @@ export default function ProposalVotesBadge({
 
   return icon ? (
     <Box className="mt-2 flex flex-col items-center">
-      <Typography variant="subtitle2" fontWeight="semi-bold">
+      <Typography variant="subtitle2" sx={{ fontWeight: 'semi-bold' }}>
         Voted
       </Typography>
       {icon}

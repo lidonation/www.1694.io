@@ -795,7 +795,7 @@ export class DRepRepository extends Repository<VoltaireDrep> {
       canonicalIds.length > 0 ? canonicalIds[canonicalIds.length - 1] : voterId;
     const drepData = await this.voltaireDb.getRepository(Drep).findOne({
       where: { drepId: lookupId },
-      select: ['delegationVoteCount'],
+      select: { delegationVoteCount: true },
     });
 
     const totalProposals = await this.voltaireDb
@@ -1118,7 +1118,7 @@ export class DRepRepository extends Repository<VoltaireDrep> {
     // 1. Try direct lookup
     const directMatch = await this.voltaireDb.getRepository(Drep).findOne({
       where: { drepId: ILike(voterId.trim()) },
-      select: ['drepId'],
+      select: { drepId: true },
     });
     if (directMatch) return directMatch.drepId;
 

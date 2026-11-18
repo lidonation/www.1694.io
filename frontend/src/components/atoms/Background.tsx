@@ -13,7 +13,7 @@ export const Background = ({
 }) => {
   const { isMobile } = useScreenDimension();
 
-  const BackgroundContent = () => (
+  const content = (
     <>
       <img
         height={isMobile ? 600 : 'auto'}
@@ -45,7 +45,7 @@ export const Background = ({
 
   return (
     <Suspense fallback={<div style={{ minHeight: '100vh' }} />}>
-      <BackgroundContent />
+      {content}
     </Suspense>
   );
 };

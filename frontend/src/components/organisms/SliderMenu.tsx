@@ -26,11 +26,11 @@ export const SliderMenu = ({ isOpen, handleClose }: SliderMenuProps) => {
   const { openModal } = useModals();
   const { screenWidth } = useScreenDimension();
   const pathname = usePathname();
-  const [activeLink, setActiveLink] = useState(null);
+  const activeLink = pathname;
   const [currentPath] = useState(pathname);
 
+  // Navigating away closes the open menu.
   useEffect(() => {
-    setActiveLink(pathname);
     if (isOpen && pathname !== currentPath) {
       handleClose();
     }
@@ -69,12 +69,10 @@ export const SliderMenu = ({ isOpen, handleClose }: SliderMenuProps) => {
             </Box>
             <Grid
               container
-              direction="column"
-              rowGap={4}
-              mt={6}
               className="flex flex-col items-center text-center"
+              sx={{ flexDirection: 'column', rowGap: 4, mt: 6 }}
             >
-              <Grid item>
+              <Grid>
                 {!isConnected ? (
                   <WalletConnectButton
                     test_name={'mobile-menu'}
@@ -87,7 +85,7 @@ export const SliderMenu = ({ isOpen, handleClose }: SliderMenuProps) => {
                   <WalletInfoCard test_name={'mobile-menu'} />
                 )}
               </Grid>
-              <Grid item>
+              <Grid>
                 <Link
                   href="/"
                   data-testid="mobile-nav-cip-link"
@@ -98,7 +96,7 @@ export const SliderMenu = ({ isOpen, handleClose }: SliderMenuProps) => {
                   CIP
                 </Link>
               </Grid>
-              <Grid item>
+              <Grid>
                 <Link
                   href={'/proposals'}
                   className={`${
@@ -110,10 +108,10 @@ export const SliderMenu = ({ isOpen, handleClose }: SliderMenuProps) => {
                   Proposals
                 </Link>
               </Grid>
-              <Grid item>
+              <Grid>
                 <DRepMenu />
               </Grid>
-              <Grid item>
+              <Grid>
                 <VoltaireMenu />
               </Grid>
               {/* <Grid item>

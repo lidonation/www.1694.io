@@ -1,5 +1,5 @@
 import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
-import { JwtService } from '@nestjs/jwt';
+import { JwtService, type JwtSignOptions } from '@nestjs/jwt';
 import { GovtoolsOAuthProvider } from './providers/govtools-oauth.provider';
 import {
   CreateOAuthDto,
@@ -32,7 +32,7 @@ export class AuthService {
     private readonly queueService: QueueService,
   ) {}
 
-  private async signJWT(payload: JwtPayload, tte: number | string) {
+  private async signJWT(payload: JwtPayload, tte: JwtSignOptions['expiresIn']) {
     return this.jwtService.signAsync(payload, {
       expiresIn: tte,
     });

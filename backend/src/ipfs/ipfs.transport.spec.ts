@@ -1,7 +1,6 @@
 import { HttpService } from '@nestjs/axios';
 import { ConfigService } from '@nestjs/config';
 import { Logger } from '@nestjs/common';
-import axios from 'axios';
 import { createServer, IncomingMessage, ServerResponse } from 'node:http';
 import { AddressInfo } from 'node:net';
 import { IpfsService } from './ipfs.service';
@@ -12,6 +11,7 @@ describe('IPFS HTTP transport', () => {
   it.each([200, 401, 503, 307])(
     'preserves multipart bytes and isolates authentication when cluster returns %s',
     async (status) => {
+      const { default: axios } = await import('axios');
       const calls: Array<{
         path: string;
         auth?: string;
@@ -89,9 +89,12 @@ describe('IPFS HTTP transport', () => {
           `Basic ${Buffer.from('voltaire:test-password').toString('base64')}`,
         );
         expect(calls[0].project).toBeUndefined();
-        const multipart = await new globalThis.Response(calls[0].body, {
-          headers: { 'content-type': calls[0].contentType || '' },
-        }).formData();
+        const multipart = await new globalThis.Response(
+          new Uint8Array(calls[0].body),
+          {
+            headers: { 'content-type': calls[0].contentType || '' },
+          },
+        ).formData();
         const file = multipart.get('file') as File;
         expect(file.name).toBe('binary.dat');
         expect(Buffer.from(await file.arrayBuffer())).toEqual(
@@ -104,9 +107,12 @@ describe('IPFS HTTP transport', () => {
           expect(calls[1].path).toBe('/bf/ipfs/add');
           expect(calls[1].auth).toBeUndefined();
           expect(calls[1].project).toBe('bf-key');
-          const fallbackForm = await new globalThis.Response(calls[1].body, {
-            headers: { 'content-type': calls[1].contentType || '' },
-          }).formData();
+          const fallbackForm = await new globalThis.Response(
+            new Uint8Array(calls[1].body),
+            {
+              headers: { 'content-type': calls[1].contentType || '' },
+            },
+          ).formData();
           expect(
             Buffer.from(await (fallbackForm.get('file') as File).arrayBuffer()),
           ).toEqual(Buffer.from(bytes));

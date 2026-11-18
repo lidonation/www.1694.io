@@ -11,6 +11,7 @@ changes.
 ## [UNRELEASED] — 2.0.0
 
 ### Added
+
 - UI SDK (`@ui-sdk/react`, `@ui-sdk/core` 0.1.0-beta.10) for accessible UI behaviours in the 2.0 redesign, with its agent skill referenced from AGENTS.md and CLAUDE.md and Jest configured to load it.
 - Semantic light/dark design tokens are generated from one source; existing colour utilities remain available as aliases, with namespaced spacing and a 1200 px content utility (#246).
 - Budget Proposals identifies its 2025 archive, shows the newest record date, and warns when the upstream dataset is stale (issue #226).
@@ -23,6 +24,7 @@ changes.
   branch and merge request pipeline.
 
 ### Fixed
+
 - IPFS uploads, pins, status and unpins use authenticated Contabo cluster REST instead of retired Kubo RPC; gateway reads use the canonical deployment setting and retain Blockfrost fallbacks (#244). Deployment checks reject obsolete Kubo settings and preserved Secrets discard them.
 - GitHub mirroring starts correctly on Docker runners and fetches full Git history
   before syncing the public `main` and `dev` branches.
@@ -40,6 +42,9 @@ changes.
   frontend Secret with an empty, unused public Google API value.
 
 ### Changed
+
+- Prepare the release 2 dependency baseline across frontend, API and queue, using current registry versions and Node 26.13.1 LTS. TypeScript stays at the newest parser-supported 6.0.3; existing state/ref code is updated so the strict React Compiler lint rules pass without being relaxed. Disabled queries no longer report loading.
+- Migrate Next/next-intl/MUI/query APIs, native scroll pagination and BullMQ job schedulers. Remove unused editor, monitoring, cookie, scroll, seeding and build-tool packages; preserve the live Markdown editor and Cardano witness encoding. Existing BullMQ 5 repeat schedules require the guarded pre-upgrade conversion in the [upgrade notes](docs/dependency-upgrades-2.0.md).
 - Backend and queue on-chain calls use the internal Cardano API gateway's
   Blockfrost-compatible interface, with separate preview/mainnet routing and
   gateway credentials. Legacy local configuration, fallback, freshness guards
@@ -47,6 +52,7 @@ changes.
   fail at startup rather than silently selecting fallback traffic.
 
 ### Removed
+
 -
 
 ## [v1.0.0](https://github.com/lidonation/www.1694.io/releases/tag/v1.0.0) 2026-08-14

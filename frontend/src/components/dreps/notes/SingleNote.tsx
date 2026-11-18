@@ -1,5 +1,5 @@
 'use client';
-import React, { memo, useEffect, useMemo, useState } from 'react';
+import React, { memo, useMemo, useState } from 'react';
 import { Chip, Typography } from '@mui/material';
 import Button from '@/components/atoms/Button';
 import { postAddReaction } from '@/services/requests/postAddReaction';
@@ -14,6 +14,7 @@ import { processContent } from '@/lib/ContentProcessor/processContent';
 import MarkdownEditor from '@/components/atoms/MarkdownEditor';
 import DisplayParsedContent from '@/components/atoms/DisplayParsedContent';
 import { ModalType, useModals } from '@/context/globalContext';
+import { summarizeReactions } from '@/lib/reactions';
 
 const SingleNote = ({
   note,
@@ -26,18 +27,28 @@ const SingleNote = ({
 }) => {
   const { openModal } = useModals();
 
-  // Initial reaction state from the note prop
-  const initialReactions = {
-    like: 0,
-    thumbsup: 0,
-    thumbsdown: 0,
-    rocket: 0,
-  };
-  // Count initial reactions
   const [performReload, setPerformReload] = useState(false);
   const [currentComments, setCurrentComments] = useState(note?.comments || []);
-  const [reactions, setReactions] = useState(initialReactions);
-  const [userReactions, setUserReactions] = useState({});
+  const [reactions, setReactions] = useState(
+    () => summarizeReactions(note.reactions, currentVoter).counts,
+  );
+  const [userReactions, setUserReactions] = useState(
+    () => summarizeReactions(note.reactions, currentVoter).mine,
+  );
+  // Re-sync the optimistic reaction state when the server data or voter changes.
+  const [reactionSource, setReactionSource] = useState({
+    reactions: note.reactions,
+    voter: currentVoter,
+  });
+  if (
+    reactionSource.reactions !== note.reactions ||
+    reactionSource.voter !== currentVoter
+  ) {
+    const summary = summarizeReactions(note.reactions, currentVoter);
+    setReactionSource({ reactions: note.reactions, voter: currentVoter });
+    setReactions(summary.counts);
+    setUserReactions(summary.mine);
+  }
   const [isCommenting, setIsCommenting] = useState(false);
   const [showResponses, setShowResponses] = useState(false);
   const [latestComment, setLatestComment] = useState<number | null>(null);
@@ -63,36 +74,13 @@ const SingleNote = ({
       comment: '',
     },
   });
-  // Update user reactions whenever currentVoter changes
-  useEffect(() => {
-    const updatedUserReactions = note.reactions.reduce((acc, reaction) => {
-      if (reaction.voter === currentVoter) {
-        acc[reaction.type] = true;
-      }
-      return acc;
-    }, {});
 
-    const updatedReactionsCount = {
-      like: note.reactions.filter((reaction) => reaction.type === 'like')
-        .length,
-      thumbsup: note.reactions.filter(
-        (reaction) => reaction.type === 'thumbsup',
-      ).length,
-      thumbsdown: note.reactions.filter(
-        (reaction) => reaction.type === 'thumbsdown',
-      ).length,
-      rocket: note.reactions.filter((reaction) => reaction.type === 'rocket')
-        .length,
-    };
-    setUserReactions(updatedUserReactions);
-    setReactions(updatedReactionsCount);
-  }, [currentVoter, note.reactions]);
-
-  useEffect(() => {
-    if (Note && !isNoteLoading) {
-      setCurrentComments(Note.comments);
-    }
-  }, [Note, isNoteLoading]);
+  // Adopt freshly loaded comments once per loaded note result.
+  const [syncedNote, setSyncedNote] = useState(null);
+  if (Note && !isNoteLoading && Note !== syncedNote) {
+    setSyncedNote(Note);
+    setCurrentComments(Note.comments);
+  }
 
   const handleOpenLoginModal = () => {
     openModal(ModalType.LOGIN);

@@ -1,6 +1,5 @@
 'use client';
-import React, { useState, useEffect } from 'react';
-import { v4 as uuidv4 } from 'uuid';
+import React, { useState } from 'react';
 import { ModalWrapper } from './modal/ModalWrapper';
 import { HtmlTooltip } from './HoverChip';
 import Button from './Button';
@@ -15,6 +14,7 @@ import {
 import { setItemToLocalStorage } from '@/lib';
 import { setItemToIndexedDB } from '@/lib/indexedDb';
 import { useWallet } from '@/context/globalContext';
+import { createRowId } from '@/lib/createRowId';
 
 const IMMUTABLE_KEYS = ['givenName'];
 const HIDDEN_KEYS = ['references', 'image'];
@@ -30,40 +30,28 @@ const MetadataEditor = ({
   const [isSigningData, setIsSigningData] = useState(false);
   const [errors, setErrors] = useState({});
   const { addErrorAlert, addSuccessAlert } = useGlobalNotifications();
-  useEffect(() => {
+  // Reset the editable rows whenever a different initial document arrives
+  // (adjusted during render; the first render sees undefined !== null/value).
+  const [loadedMetadata, setLoadedMetadata] = useState(undefined);
+  if (loadedMetadata !== initialMetadata) {
+    setLoadedMetadata(initialMetadata);
     if (initialMetadata === null) {
-      const defaultMetadata = IMMUTABLE_KEYS.reduce((acc, key) => {
-        acc.push({ id: uuidv4(), key, value: '' });
-        return acc;
-      }, []);
-      setMetadata(defaultMetadata);
+      setMetadata(
+        IMMUTABLE_KEYS.map((key) => ({ id: createRowId(), key, value: '' })),
+      );
       setReferences([]);
     } else {
       const referencesData = initialMetadata.find(
         (item) => item.key === 'references',
       );
-      const imageData = initialMetadata.find((item) => item.key === 'image');
-      if (referencesData) {
-        try {
-          setReferences(referencesData.value);
-        } catch (error) {
-          console.error('Error parsing references:', error);
-          setReferences([]);
-        }
-      }
-      if (imageData) {
-        try {
-          setImageData(imageData.value);
-        } catch (error) {
-          console.error('Error parsing image:', error);
-          setImageData(null);
-        }
-      }
+      const initialImage = initialMetadata.find((item) => item.key === 'image');
+      if (referencesData) setReferences(referencesData.value);
+      if (initialImage) setImageData(initialImage.value);
       setMetadata(
         initialMetadata.filter((item) => !HIDDEN_KEYS.includes(item.key)),
       );
     }
-  }, [initialMetadata]);
+  }
 
   const handleChange = (id, field, value) => {
     setMetadata(
@@ -78,7 +66,7 @@ const MetadataEditor = ({
   };
 
   const handleAddNew = () => {
-    const newItem = { id: uuidv4(), key: '', value: '' };
+    const newItem = { id: createRowId(), key: '', value: '' };
     setMetadata([...metadata, newItem]);
   };
 
@@ -93,7 +81,7 @@ const MetadataEditor = ({
   };
 
   const handleAddReference = () => {
-    setReferences([...references, { id: uuidv4(), key: '', value: '' }]);
+    setReferences([...references, { id: createRowId(), key: '', value: '' }]);
   };
 
   const handleReferenceChange = (id, field, value) => {

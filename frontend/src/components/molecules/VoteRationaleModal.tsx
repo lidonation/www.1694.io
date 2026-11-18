@@ -8,7 +8,7 @@ import {
 } from '@mui/material';
 import { ModalContents, ModalHeader, ModalWrapper } from '../atoms';
 import { useGetExternalMetadata } from '@/hooks/useGetExternalMetadata';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Button from '../atoms/Button';
 import { useGlobalNotifications } from '@/context/globalNotificationContext';
 import SubmitMetadataModal from '../atoms/SubmitMetadataModal';
@@ -39,8 +39,6 @@ export function VoteRationaleModal({
   rationaleUrl,
   extraData,
 }: VoteRationaleModalProps) {
-  const [rationaleData, setRationaleData] =
-    useState<RationaleDataVariants | null>(null);
   const [jsonld, setJsonld] = useState<any>(null);
   const [jsonHash, setJsonHash] = useState(null);
   const [rationaleInput, setRationaleInput] = useState('');
@@ -53,11 +51,7 @@ export function VoteRationaleModal({
     mode === 'view' && open,
   );
 
-  useEffect(() => {
-    if (metadata) {
-      setRationaleData(metadata.body);
-    }
-  }, [metadata]);
+  const rationaleData: RationaleDataVariants | null = metadata?.body ?? null;
 
   const handleSuccessfulSubmit = (resultHash?: string) => {
     setIsSubmittingMetadata(false);
@@ -92,11 +86,13 @@ export function VoteRationaleModal({
     if (mode === 'edit') {
       return (
         <Box
-          display="flex"
-          flexDirection="column"
-          gap={3}
-          minHeight={200}
-          sx={{ width: '100%' }}
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 3,
+            minHeight: 200,
+            width: '100%',
+          }}
         >
           <TextField
             multiline
@@ -118,7 +114,7 @@ export function VoteRationaleModal({
             Note: Confirming means resubmitting your vote(same choice) with this
             rationale
           </Typography>
-          <Box display="flex" justifyContent="flex-end" gap={2}>
+          <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2 }}>
             <Button
               variant="outlined"
               bgcolor="transparent"
@@ -142,10 +138,12 @@ export function VoteRationaleModal({
     if (isMetadataLoading) {
       return (
         <Box
-          display="flex"
-          justifyContent="center"
-          alignItems="center"
-          minHeight={200}
+          sx={{
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            minHeight: 200,
+          }}
         >
           <CircularProgress color="primary" />
         </Box>
@@ -170,7 +168,7 @@ export function VoteRationaleModal({
     }
 
     return (
-      <Box display="flex" flexDirection="column">
+      <Box sx={{ display: 'flex', flexDirection: 'column' }}>
         <Box
           sx={{
             display: 'flex',

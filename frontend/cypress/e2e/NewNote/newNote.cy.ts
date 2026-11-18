@@ -2,9 +2,11 @@ describe('Create new note if wallet is connected', () => {
   let noteId;
   it('should create a new note', () => {
     //check if backend is running
-    cy.request(Cypress.env('backendUrl') + '/notes/all').should((response) => {
-      expect(response.status).to.eq(200);
-    });
+    cy.request(Cypress.expose('backendUrl') + '/notes/all').should(
+      (response) => {
+        expect(response.status).to.eq(200);
+      },
+    );
 
     // Load the page ps. remove localhost:300 if testing via cli
     cy.visit('/en/dreps/workflow/notes/new');
@@ -35,7 +37,7 @@ describe('Create new note if wallet is connected', () => {
     );
     cy.get('input[value="everyone"]').click();
     cy.get('input[value="everyone"]').should('be.checked');
-    cy.intercept('POST', Cypress.env('backendUrl') + '/notes/new').as(
+    cy.intercept('POST', Cypress.expose('backendUrl') + '/notes/new').as(
       'add-note',
     );
     cy.get('[data-testid=post-submit-button]').click();
@@ -83,7 +85,7 @@ describe('Create new note if wallet is connected', () => {
     cy.get('input[value="myself"]').should('be.checked');
     cy.intercept(
       'POST',
-      Cypress.env('backendUrl') + `/notes/${noteId}/update`,
+      Cypress.expose('backendUrl') + `/notes/${noteId}/update`,
     ).as('update-note');
     cy.get('[data-testid=post-submit-button]').click();
     cy.wait('@update-note').then(({ response }) => {

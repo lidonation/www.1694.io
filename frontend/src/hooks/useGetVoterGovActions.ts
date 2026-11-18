@@ -1,5 +1,5 @@
 'use client';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import { getVoterGovActions } from '@/services/requests/getVoterGovActions';
 import { QUERY_KEYS } from '@/constants/queryKeys';
 import { VoterGovActions } from '../../types/api';
@@ -11,7 +11,7 @@ export const useGetVoterGovActionsQuery = (
   const { data, isLoading } = useQuery<VoterGovActions>({
     queryKey: [QUERY_KEYS.getVoterGovActions, voterIdentity, page],
     queryFn: async () => await getVoterGovActions(voterIdentity, page),
-    enabled: typeof window !== 'undefined' && !!voterIdentity,
+    enabled: !!voterIdentity,
     refetchOnWindowFocus: false,
   });
 

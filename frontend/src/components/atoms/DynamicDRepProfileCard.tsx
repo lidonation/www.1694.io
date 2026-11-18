@@ -96,7 +96,7 @@ const DynamicDRepProfileCard: React.FC<DynamicDRepProfileCardProps> = ({
   const displayName = name
     ? renderJsonLdValue(name)
     : drep?.type === 'voting_option'
-      ? votingOptionLabel(drep?.view) ?? drep?.view
+      ? (votingOptionLabel(drep?.view) ?? drep?.view)
       : convertString(drep?.view, isMobile);
 
   const handleDelegate = () => {

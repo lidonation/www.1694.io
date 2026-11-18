@@ -1,5 +1,5 @@
 'use client';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import { getExternalMetadataByUrl } from '@/services/requests/getExternalMetadataByUrl';
 
 export const useGetExternalMetadata = (url: string, enabled?: boolean) => {
@@ -8,8 +8,7 @@ export const useGetExternalMetadata = (url: string, enabled?: boolean) => {
     queryFn: async () => {
       return getExternalMetadataByUrl(url);
     },
-    enabled:
-      typeof window !== 'undefined' && (enabled ? enabled && !!url : !!url),
+    enabled: enabled ? enabled && !!url : !!url,
     refetchOnWindowFocus: false,
   });
 

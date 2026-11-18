@@ -5,6 +5,7 @@ import { usePathname as useNextPathname } from 'next/navigation';
 import MenuDropDown from '@/components/atoms/MenuDropDown';
 
 jest.mock('next/navigation', () => ({
+  ...jest.requireActual('next/navigation'),
   __esModule: true,
   usePathname: jest.fn(),
   useParams: () => ({ locale: 'de' }),

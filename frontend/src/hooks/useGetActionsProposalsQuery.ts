@@ -1,6 +1,6 @@
 'use client';
 import { QUERY_KEYS } from '@/constants/queryKeys';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import { getActionsProposals } from '@/services/requests/getActionsProposals';
 
 export const useGetActionsProposalsQuery = (
@@ -33,9 +33,8 @@ export const useGetActionsProposalsQuery = (
         sortBy,
         sortOrder,
       ),
-    enabled: typeof window !== 'undefined',
     refetchOnWindowFocus: false,
-    keepPreviousData: true,
+    placeholderData: (previousData) => previousData,
   });
 
   return {

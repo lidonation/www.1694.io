@@ -151,7 +151,9 @@ export class MiscellaneousService {
       const response = await this.httpService.axiosRef.get(assetUrl, {
         responseType: 'stream',
       });
-      res.setHeader('Content-Type', response.headers['content-type']);
+      const contentType = response.headers['content-type'];
+      if (typeof contentType === 'string')
+        res.setHeader('Content-Type', contentType);
       return response.data.pipe(res);
     } catch (error) {
       console.error('Error fetching media:', error);

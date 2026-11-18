@@ -105,20 +105,22 @@ const ProposalSort: React.FC<ProposalSortProps> = ({
 
       <Popover
         open={showSort}
-        anchorEl={buttonRef.current}
+        anchorEl={() => buttonRef.current}
         onClose={() => setShowSort(false)}
         anchorOrigin={{
           vertical: 'bottom',
           horizontal: 'left',
         }}
-        PaperProps={{
-          sx: {
-            mt: 1,
-            width: { xs: '90vw', sm: 300 },
-            bgcolor: '#f1f3fe',
-            borderRadius: 2,
-            boxShadow: 4,
-            p: { xs: 2, sm: 2 },
+        slotProps={{
+          paper: {
+            sx: {
+              mt: 1,
+              width: { xs: '90vw', sm: 300 },
+              bgcolor: '#f1f3fe',
+              borderRadius: 2,
+              boxShadow: 4,
+              p: { xs: 2, sm: 2 },
+            },
           },
         }}
       >
@@ -189,7 +191,7 @@ const ProposalSort: React.FC<ProposalSortProps> = ({
         ))}
 
         {hasActiveSort && (
-          <Box display="flex" justifyContent="flex-end" mt={2}>
+          <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
             <Button
               variant="contained"
               size="small"

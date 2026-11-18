@@ -1,5 +1,5 @@
 'use client';
-import { useMutation, useQuery, useQueryClient } from 'react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   CreateOAuthDto,
   OAuthProviderType,
@@ -24,39 +24,39 @@ const OAUTH_KEYS = {
 };
 
 export const useGetOAuthProviders = (stakeKeyBech32?: string) => {
-  return useQuery(
-    OAUTH_KEYS.providers(stakeKeyBech32),
-    () => getOAuthProviders({ stakeKeyBech32: stakeKeyBech32! }),
-    {
-      enabled: typeof window !== 'undefined' && !!stakeKeyBech32,
-    },
-  );
+  return useQuery({
+    queryKey: OAUTH_KEYS.providers(stakeKeyBech32),
+    queryFn: () => getOAuthProviders({ stakeKeyBech32: stakeKeyBech32! }),
+    enabled: !!stakeKeyBech32,
+  });
 };
 
 export const useGetOAuthProvider = (
   stakeKeyBech32: string,
   provider: OAuthProviderType,
 ) => {
-  return useQuery(
-    OAUTH_KEYS.provider(stakeKeyBech32, provider),
-    () => getOAuthProvider({ stakeKeyBech32, provider }),
-    {
-      enabled: typeof window !== 'undefined' && !!stakeKeyBech32 && !!provider,
-    },
-  );
+  return useQuery({
+    queryKey: OAUTH_KEYS.provider(stakeKeyBech32, provider),
+    queryFn: () => getOAuthProvider({ stakeKeyBech32, provider }),
+    enabled: !!stakeKeyBech32 && !!provider,
+  });
 };
 
 export const useCreateOAuth = () => {
   const queryClient = useQueryClient();
 
-  return useMutation((payload: CreateOAuthDto) => createOAuth(payload), {
+  return useMutation({
+    mutationFn: (payload: CreateOAuthDto) => createOAuth(payload),
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries(
-        OAUTH_KEYS.providers(variables.stakeKeyBech32),
-      );
-      queryClient.invalidateQueries(
-        OAUTH_KEYS.provider(variables.stakeKeyBech32, variables.provider),
-      );
+      queryClient.invalidateQueries({
+        queryKey: OAUTH_KEYS.providers(variables.stakeKeyBech32),
+      });
+      queryClient.invalidateQueries({
+        queryKey: OAUTH_KEYS.provider(
+          variables.stakeKeyBech32,
+          variables.provider,
+        ),
+      });
     },
     onError: (error) => {
       console.error('Error creating OAuth:', error);
@@ -68,62 +68,58 @@ export const useCreateOAuth = () => {
 export const useUpdateOAuth = () => {
   const queryClient = useQueryClient();
 
-  return useMutation(
-    (payload: {
+  return useMutation({
+    mutationFn: (payload: {
       data: UpdateOAuthDto;
       stakeKeyBech32: string;
       providerId: number;
     }) => updateOAuth(payload.data),
-    {
-      onSuccess: (_, variables) => {
-        queryClient.invalidateQueries(
-          OAUTH_KEYS.providers(variables.stakeKeyBech32),
-        );
-        if (variables.data.provider) {
-          queryClient.invalidateQueries(
-            OAUTH_KEYS.provider(
-              variables.stakeKeyBech32,
-              variables.data.provider,
-            ),
-          );
-        }
-      },
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({
+        queryKey: OAUTH_KEYS.providers(variables.stakeKeyBech32),
+      });
+      if (variables.data.provider) {
+        queryClient.invalidateQueries({
+          queryKey: OAUTH_KEYS.provider(
+            variables.stakeKeyBech32,
+            variables.data.provider,
+          ),
+        });
+      }
     },
-  );
+  });
 };
 
 export const useDeleteOAuth = () => {
   const queryClient = useQueryClient();
 
-  return useMutation(
-    ({
+  return useMutation({
+    mutationFn: ({
       stakeKeyBech32,
       providerId,
     }: {
       stakeKeyBech32: string;
       providerId: number;
     }) => deleteOAuth({ stakeKeyBech32, providerId }),
-    {
-      onSuccess: (_, variables) => {
-        queryClient.invalidateQueries(
-          OAUTH_KEYS.providers(variables.stakeKeyBech32),
-        );
-      },
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({
+        queryKey: OAUTH_KEYS.providers(variables.stakeKeyBech32),
+      });
     },
-  );
+  });
 };
 
 export const useOAuth = (stakeKeyBech32?: string) => {
   const { data: oAuthProviders, isLoading: isLoadingOAuthProviders } =
     useGetOAuthProviders(stakeKeyBech32);
 
-  const { mutateAsync: createOAuthAsync, isLoading: isCreatingOAuth } =
+  const { mutateAsync: createOAuthAsync, isPending: isCreatingOAuth } =
     useCreateOAuth();
 
-  const { mutateAsync: updateOAuthAsync, isLoading: isUpdatingOAuth } =
+  const { mutateAsync: updateOAuthAsync, isPending: isUpdatingOAuth } =
     useUpdateOAuth();
 
-  const { mutateAsync: deleteOAuthAsync, isLoading: isDeletingOAuth } =
+  const { mutateAsync: deleteOAuthAsync, isPending: isDeletingOAuth } =
     useDeleteOAuth();
 
   const handleUpdateOAuth = async (

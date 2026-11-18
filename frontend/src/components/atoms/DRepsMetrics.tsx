@@ -1,28 +1,28 @@
 'use client';
 import { TableContainer } from '@mui/material';
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { MetricCard } from './DRepMetricCard';
 import { useGetMetricsQuery } from '@/hooks/useGetMetricsQuery';
 
+const EMPTY_METRICS = {
+  totalRegisteredDReps: 0,
+  totalActiveDReps: 0,
+  totalGovernanceActions: 0,
+  totalVotingPower: 0,
+  totalRegisteredStakeAddresses: 0,
+  totalLiveStake: 0,
+  totalProposals: 0,
+};
+
 const DRepsMetrics = () => {
-  const [metrics, setMetrics] = useState({
-    totalRegisteredDReps: 0,
-    totalActiveDReps: 0,
-    totalGovernanceActions: 0,
-    totalVotingPower: 0,
-    totalRegisteredStakeAddresses: 0,
-    totalLiveStake: 0,
-    totalProposals: 0,
-  });
   const { metrics: fetchedMetrics, isMetricsLoading } = useGetMetricsQuery();
-  useEffect(() => {
-    if (!isMetricsLoading && fetchedMetrics) {
-      setMetrics({
-        ...fetchedMetrics,
-        totalProposals: fetchedMetrics.totalProposals ?? 0,
-      });
-    }
-  }, [isMetricsLoading, fetchedMetrics]);
+  const metrics =
+    !isMetricsLoading && fetchedMetrics
+      ? {
+          ...fetchedMetrics,
+          totalProposals: fetchedMetrics.totalProposals ?? 0,
+        }
+      : EMPTY_METRICS;
 
   return (
     <TableContainer

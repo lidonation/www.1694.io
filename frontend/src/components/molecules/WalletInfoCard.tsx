@@ -57,13 +57,15 @@ export const WalletInfoCard = ({ test_name }: WalletInfoCardProps) => {
         className="relative cursor-pointer rounded-3xl bg-gray-800"
       >
         <Box
-          display="flex"
-          flexDirection="row"
-          alignItems="center"
-          justifyContent="space-between"
           className="p-1.5"
           onClick={() => {
             setShowDetails(!showDetails);
+          }}
+          sx={{
+            display: 'flex',
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
           }}
         >
           <ConnectedWalletCard />

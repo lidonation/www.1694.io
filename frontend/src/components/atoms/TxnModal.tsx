@@ -59,6 +59,13 @@ const CardanoTxModal = ({
       ? 0
       : 60; //usually expired
   const [timeLeft, setTimeLeft] = useState(ETA * 60);
+  // Restart the countdown when the transaction type changes (adjusted during
+  // render rather than in an effect, so no stale frame is shown).
+  const [timerTxType, setTimerTxType] = useState(txType);
+  if (timerTxType !== txType) {
+    setTimerTxType(txType);
+    setTimeLeft(ETA * 60);
+  }
   const { addErrorAlert } = useGlobalNotifications();
   const [signedTxFile, setSignedTxFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -78,10 +85,6 @@ const CardanoTxModal = ({
     }
     return () => clearInterval(timer);
   }, [step, timeLeft]);
-
-  useEffect(() => {
-    setTimeLeft(ETA * 60);
-  }, [ETA, txType]);
 
   const renderPreppingContent = () => (
     <>
@@ -271,7 +274,7 @@ const CardanoTxModal = ({
               : 'Choose Signed Transaction File'}
           </Button>
           {signedTxFile && (
-            <Typography variant="caption" display="block">
+            <Typography variant="caption" sx={{ display: 'block' }}>
               Selected file: {signedTxFile.name}
             </Typography>
           )}

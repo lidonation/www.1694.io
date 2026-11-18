@@ -1,8 +1,6 @@
 import { MigrationInterface, QueryRunner } from 'typeorm';
 
-export class MigrateDRepMetadataToJSON1764661687000
-  implements MigrationInterface
-{
+export class MigrateDRepMetadataToJSON1764661687000 implements MigrationInterface {
   public async up(queryRunner: QueryRunner): Promise<void> {
     // Add the new metadata column
     await queryRunner.query(`ALTER TABLE "dreps" ADD COLUMN "metadata" jsonb`);

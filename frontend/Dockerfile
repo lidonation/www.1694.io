@@ -1,4 +1,4 @@
-FROM node:22-alpine AS base
+FROM node:26.13.1-alpine AS base
 
 FROM base as dependencies
 # The desktop test runner is not used by the production image build. Keep

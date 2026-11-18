@@ -1,8 +1,6 @@
 import { MigrationInterface, QueryRunner } from 'typeorm';
 
-export class MakeExpirationEpochNullable1764661685000
-  implements MigrationInterface
-{
+export class MakeExpirationEpochNullable1764661685000 implements MigrationInterface {
   name = 'MakeExpirationEpochNullable1764661685000';
 
   public async up(queryRunner: QueryRunner): Promise<void> {

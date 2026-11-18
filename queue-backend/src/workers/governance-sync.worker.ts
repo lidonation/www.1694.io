@@ -319,7 +319,7 @@ export class GovernanceSyncWorker extends WorkerHost {
                 }));
               for (let i = 0; i < undelegationEvents.length; i += chunkSize) {
                 await timelineRepo.upsert(
-                  undelegationEvents.slice(i, i + chunkSize) as any,
+                  undelegationEvents.slice(i, i + chunkSize),
                   {
                     conflictPaths: ['txHash', 'txIndex'],
                     skipUpdateIfNoValuesChanged: true,
@@ -666,7 +666,7 @@ export class GovernanceSyncWorker extends WorkerHost {
       'https://gateway.pinata.cloud/ipfs/',
     ];
 
-    let urlsToTry: string[] = [];
+    let urlsToTry: string[];
     if (url.startsWith('ipfs://')) {
       const ipfsHash = url.replace('ipfs://', '');
       urlsToTry = gateways.map((g) => `${g}${ipfsHash}`);

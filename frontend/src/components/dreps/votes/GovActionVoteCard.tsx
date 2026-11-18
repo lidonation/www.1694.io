@@ -15,9 +15,9 @@ import { Alert, Tooltip } from '@mui/material';
 import { useState } from 'react';
 import { useGetExternalMetadata } from '@/hooks/useGetExternalMetadata';
 import {
-  CheckCircleOutline,
+  CheckCircleOutlined as CheckCircleOutline,
   HighlightOff,
-  RemoveCircleOutline,
+  RemoveCircleOutlined as RemoveCircleOutline,
   KeyboardArrowDown,
   KeyboardArrowUp,
 } from '@mui/icons-material';
@@ -228,9 +228,9 @@ export const GovActionVoteCard = ({ action }) => {
     hashQueryString: action?.gov_action_proposal_id,
     isRequired: !Boolean(
       action?.proposal?.title ||
-        action?.proposal?.abstract ||
-        action?.metadata?.body?.title ||
-        action?.title,
+      action?.proposal?.abstract ||
+      action?.metadata?.body?.title ||
+      action?.title,
     ),
   });
 

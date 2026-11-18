@@ -2,7 +2,7 @@
 import { QUERY_KEYS } from '@/constants/queryKeys';
 import { dRepPhraseProcessor } from '@/lib';
 import { getDReps } from '@/services';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 
 export const useGetDRepsQuery = (
   s?: string,
@@ -40,7 +40,6 @@ export const useGetDRepsQuery = (
       );
     },
     refetchOnWindowFocus: false,
-    enabled: typeof window !== 'undefined',
   });
 
   return { DReps: data, isDRepsLoading: isLoading, isError };

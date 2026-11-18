@@ -106,9 +106,4 @@ export type Registration = {
 };
 
 export type TimelineItem =
-  | Epoch
-  | DrepVote
-  | Delegation
-  | Registration
-  | DRepNote
-  | DRepClaimProfile;
+  Epoch | DrepVote | Delegation | Registration | DRepNote | DRepClaimProfile;

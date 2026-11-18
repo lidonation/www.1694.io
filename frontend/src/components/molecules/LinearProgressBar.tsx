@@ -34,10 +34,8 @@ const LinearProgressBar = ({
   if (isLoading) {
     return (
       <Box
-        width="100%"
-        height={height}
-        sx={{ borderRadius: borderRadius }}
         className="animate-pulse bg-gray-300"
+        sx={{ width: '100%', height: height, borderRadius: borderRadius }}
       />
     );
   }

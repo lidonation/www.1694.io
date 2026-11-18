@@ -22,11 +22,11 @@ import {
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import Button from '../atoms/Button';
 import DotIcon from '../atoms/svgs/DotIcon';
+import { useIsClient } from '@/hooks/useIsClient';
 
 export default function DRepListFilters() {
   const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
-  const [isFiltering, setIsFiltering] = useState(false);
-  const [isInitializing, setIsInitializing] = useState(true);
+  const isInitializing = !useIsClient();
 
   const searchParams = useSearchParams();
   const pathName = usePathname();
@@ -40,11 +40,11 @@ export default function DRepListFilters() {
       FILTER_KEYS.map((key) => [key, searchParams.get(key) || '']),
     );
 
-  useEffect(() => {
-    const filters = getFiltersFromSearchParams();
-    const hasActiveFilters = Object.values(filters).some(Boolean);
+  const isFiltering = Object.values(getFiltersFromSearchParams()).some(Boolean);
 
-    if (!hasActiveFilters) {
+  // With no filters in the URL, restore the reader's saved filters.
+  useEffect(() => {
+    if (!isFiltering) {
       const savedFilters = getItemFromLocalStorage(DREP_FILTERS_LS_KEY);
       if (savedFilters) {
         FILTER_KEYS.forEach((key) => {
@@ -55,9 +55,6 @@ export default function DRepListFilters() {
         replace(`${pathName}?${params.toString()}`);
       }
     }
-
-    setIsFiltering(hasActiveFilters);
-    setIsInitializing(false);
   }, [searchParams.toString()]);
 
   const handleChange = (
@@ -87,7 +84,6 @@ export default function DRepListFilters() {
 
     setItemToLocalStorage(DREP_FILTERS_LS_KEY, updatedFilters);
 
-    setIsFiltering(true);
     replace(`${pathName}?${params.toString()}`);
   };
 

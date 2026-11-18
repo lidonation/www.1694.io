@@ -10,10 +10,12 @@ export function ModalContents({ children }: Props) {
 
   return (
     <Box
-      display="flex"
-      flexDirection="column"
-      alignItems="center"
-      px={isMobile ? 0 : 3}
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        px: isMobile ? 0 : 3,
+      }}
     >
       {children}
     </Box>

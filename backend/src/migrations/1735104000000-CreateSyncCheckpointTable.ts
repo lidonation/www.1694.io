@@ -1,8 +1,6 @@
 import { MigrationInterface, QueryRunner } from 'typeorm';
 
-export class CreateSyncCheckpointTable1735104000000
-  implements MigrationInterface
-{
+export class CreateSyncCheckpointTable1735104000000 implements MigrationInterface {
   name = 'CreateSyncCheckpointTable1735104000000';
 
   public async up(queryRunner: QueryRunner): Promise<void> {

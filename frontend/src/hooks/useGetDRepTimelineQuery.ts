@@ -1,8 +1,8 @@
 'use client';
 import { QUERY_KEYS } from '@/constants/queryKeys';
-import { useQuery } from 'react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getDRepTimeline } from '@/services/requests/getDRepTimeline';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useGlobalNotifications } from '@/context/globalNotificationContext';
 import { convertDrepPhraseToCIP105, formatNumberTimeToReadable } from '@/lib';
 import { useWallet } from '@/context/globalContext';
@@ -62,17 +62,20 @@ export const useGetDRepTimelineQuery = (
     };
   }, [filterValues, stakeKey, stakeKeyBech32, idOrVoterId]);
 
+  const queryClient = useQueryClient();
+  const queryCache = queryClient.getQueryCache();
+  const queryKey = [
+    QUERY_KEYS.getDRepTimelineKey,
+    idOrVoterId,
+    cursor,
+    filterValues,
+    stakeKey,
+    stakeKeyBech32,
+    minItems,
+    loadDirection,
+  ];
   const { isLoading } = useQuery({
-    queryKey: [
-      QUERY_KEYS.getDRepTimelineKey,
-      idOrVoterId,
-      cursor,
-      filterValues,
-      stakeKey,
-      stakeKeyBech32,
-      minItems,
-      loadDirection,
-    ],
+    queryKey,
     queryFn: async () => {
       const cip105Id = convertDrepPhraseToCIP105(idOrVoterId as string);
       return await getDRepTimeline(
@@ -87,10 +90,16 @@ export const useGetDRepTimelineQuery = (
         loadDirection,
       );
     },
-    enabled:
-      typeof window !== 'undefined' && !!idOrVoterId && filterValues !== null,
+    enabled: !!idOrVoterId && filterValues !== null,
     refetchOnWindowFocus: false,
-    onSuccess: (newData) => {
+  });
+
+  const onTimelineData = useEffectEvent(
+    (
+      newData: Awaited<ReturnType<typeof getDRepTimeline>>,
+      updatedQuery: ReturnType<typeof queryCache.getAll>[number],
+    ) => {
+      if (queryCache.find({ queryKey, exact: true }) !== updatedQuery) return;
       const incomingEpochs = newData?.epochs || [];
 
       if (incomingEpochs.length === 0 && isInitialLoad) {
@@ -127,9 +136,10 @@ export const useGetDRepTimelineQuery = (
               acc.push(epoch);
             } else {
               // Merge items into existing epoch if it's already there
-              const existingEpoch = acc.find(
+              const existingIndex = acc.findIndex(
                 (e) => e.epochNo === epoch.epochNo,
               );
+              const existingEpoch = acc[existingIndex];
               if (existingEpoch) {
                 const allItems =
                   loadDirection === 'newer'
@@ -138,11 +148,12 @@ export const useGetDRepTimelineQuery = (
 
                 // Deduplicate items by ID
                 const seenItems = new Set();
-                existingEpoch.items = allItems.filter((item) => {
+                const items = allItems.filter((item) => {
                   if (seenItems.has(item.id)) return false;
                   seenItems.add(item.id);
                   return true;
                 });
+                acc[existingIndex] = { ...existingEpoch, items };
               }
             }
             return acc;
@@ -151,7 +162,21 @@ export const useGetDRepTimelineQuery = (
       });
       setIsInitialLoad(false);
     },
-  });
+  );
+  // Subscribe to the external cache instead of setting React state inside an effect.
+  useEffect(
+    () =>
+      queryCache.subscribe((event) => {
+        if (
+          event.type === 'updated' &&
+          event.action.type === 'success' &&
+          event.query.queryKey[0] === QUERY_KEYS.getDRepTimelineKey
+        ) {
+          onTimelineData(event.query.state.data, event.query);
+        }
+      }),
+    [queryCache],
+  );
 
   return {
     DRepActivity: epochs, // Map epochs to activity for existing components to start with

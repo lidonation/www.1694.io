@@ -1,6 +1,6 @@
 'use client';
 import SetupProgressBar from '@/components/atoms/SetupProgressBar';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 import { useGlobalNotifications } from '@/context/globalNotificationContext';
 import BreadCrumbs from '@/components/molecules/BreadCrumbs';
@@ -16,7 +16,8 @@ const Layout = ({ children }: Props) => {
     currentLocale,
     setUserInfo,
   } = useWallet();
-  const [isMounted, setIsMounted] = useState(false);
+  // Only the first workflow render starts the claim; a ref avoids a re-render.
+  const hasStartedClaim = useRef(false);
   const { openModal, closeModal } = useModals();
   const pathname = usePathname();
 
@@ -38,7 +39,7 @@ const Layout = ({ children }: Props) => {
       pathname.includes(`/${currentLocale}/dreps/workflow/profile/update`);
 
     switch (true) {
-      case isInDrepWorkflow && !isMounted:
+      case isInDrepWorkflow && !hasStartedClaim.current:
         setTimeout(() => {
           setUserInfo({
             dRepClaimInfo: {
@@ -57,7 +58,7 @@ const Layout = ({ children }: Props) => {
       default:
         break;
     }
-    setIsMounted(true);
+    hasStartedClaim.current = true;
   }, [pathname, currentLocale]);
 
   useEffect(() => {

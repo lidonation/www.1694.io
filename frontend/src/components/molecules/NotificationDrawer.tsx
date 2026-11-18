@@ -98,13 +98,9 @@ export default function NotificationDrawer() {
       </Badge>
       <Menu
         id="notification-drawer"
-        MenuListProps={{
-          'aria-labelledby': 'notification-dropdown',
-        }}
         anchorEl={anchorEl}
         open={open}
         onClose={handleClose}
-        TransitionComponent={Grow}
         anchorOrigin={{
           vertical: 'bottom',
           horizontal: 'left',
@@ -124,6 +120,12 @@ export default function NotificationDrawer() {
           },
           '.MuiMenu-list': { padding: 1 },
         }}
+        slotProps={{
+          list: {
+            'aria-labelledby': 'notification-dropdown',
+          },
+        }}
+        slots={{ transition: Grow }}
       >
         {/* Header */}
         <MenuItem

@@ -74,7 +74,7 @@ const page = () => {
     <div className="min-h-screen">
       <div className="flex flex-col gap-3 bg-white px-6 py-4">
         <Box className="flex flex-col gap-6">
-          <Typography variant="h4" fontWeight="bold">
+          <Typography variant="h4" sx={{ fontWeight: 'bold' }}>
             Your DReps' Governance Contributions{' '}
           </Typography>
           <Typography className="px-2 leading-relaxed">

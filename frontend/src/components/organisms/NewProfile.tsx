@@ -24,7 +24,7 @@ import { Typography } from '@mui/material';
 import { drepInput } from '@/models/drep';
 import { ProfileWorkflowStepKey } from '@/lib/enums';
 import { ModalType, useModals, useWallet } from '@/context/globalContext';
-import { useQueryClient } from 'react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/constants/queryKeys';
 
 const FormSchema = z.object({
@@ -348,7 +348,9 @@ const NewProfile = () => {
         },
       });
       setItemToLocalStorage('signatures', { signature, key });
-      queryClient.invalidateQueries(QUERY_KEYS.getVoterClaimedProfilesKey);
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.getVoterClaimedProfilesKey],
+      });
       router.push(`/dreps/workflow/profile/update/step2`);
     } catch (error) {
       addErrorAlert('Error Creating DRep Profile!');

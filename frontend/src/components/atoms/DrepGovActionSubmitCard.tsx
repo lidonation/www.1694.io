@@ -9,7 +9,7 @@ import {
 } from '@/lib/governanceThresholds';
 import GovernanceMetaRow from '@/components/atoms/GovernanceMetaRow';
 import Link from 'next/link';
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 
 const TYPE_CONFIG: Record<
   string,
@@ -84,25 +84,19 @@ const DrepGovActionSubmitCard = ({
   hash?: string;
   item?: any;
 }) => {
-  const [cardData, setCardData] = useState(item);
-  const [actionType, setActionType] = useState(actionTypeParam);
-
   const { Proposals, isProposalsLoading } = useGetProposalsQuery({
     hashQueryString: hash,
   });
   const { epochParams } = useEpochParamsQuery();
   const { latestEpoch } = useWallet();
 
-  useEffect(() => {
-    if (Proposals?.[0]) {
-      setCardData(Proposals[0]);
-      setActionType(
-        Proposals[0].governanceType ||
-          Proposals[0].description?.tag?.toLowerCase() ||
-          '',
-      );
-    }
-  }, [Proposals]);
+  const fetchedProposal = Proposals?.[0];
+  const cardData = fetchedProposal ?? item;
+  const actionType = fetchedProposal
+    ? fetchedProposal.governanceType ||
+      fetchedProposal.description?.tag?.toLowerCase() ||
+      ''
+    : actionTypeParam;
 
   const typeCfg = getTypeConfig(actionType);
 

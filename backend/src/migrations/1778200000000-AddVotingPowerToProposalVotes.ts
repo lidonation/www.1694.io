@@ -1,8 +1,6 @@
 import { MigrationInterface, QueryRunner } from 'typeorm';
 
-export class AddVotingPowerToProposalVotes1778200000000
-  implements MigrationInterface
-{
+export class AddVotingPowerToProposalVotes1778200000000 implements MigrationInterface {
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(`
       ALTER TABLE "proposal_votes"

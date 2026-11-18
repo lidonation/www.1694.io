@@ -93,7 +93,7 @@ export class CardanoRepository {
   async getDrepDelegators(drepHashId: number) {
     const drep = await this.dataSource.getRepository(Drep).findOne({
       where: { voltaireDrepId: drepHashId },
-      select: ['drepId'],
+      select: { drepId: true },
     });
 
     if (!drep) {

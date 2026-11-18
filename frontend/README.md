@@ -17,7 +17,8 @@ This document contains instructions for setting up and running the frontend part
 
 Before starting, please ensure you have the following:
 
-- Node.js and npm - Latest versions. You can download them from [here](https://nodejs.org/en/download/).
+- Node **26.13.1 LTS** and Yarn **1.22.22**. Install with `yarn install --frozen-lockfile`; do not create a second package-manager lockfile.
+- See [release 2 upgrade notes](../docs/dependency-upgrades-2.0.md) for the compiler compatibility exception, strict lint patterns and verification commands.
 - Docker and Docker Compose installed (for Docker environment) - [Download link](https://docs.docker.com/get-started/)
 
 ## Running locally

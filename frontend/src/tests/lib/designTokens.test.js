@@ -1,12 +1,36 @@
 /** @jest-environment node */
+const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const postcss = require('postcss');
-const tailwind = require('@tailwindcss/postcss');
 const { generateTokens } = require('../../../scripts/generate-tokens.cjs');
 const tokens = require('../../../../docs/specs/ui-ux/assets/tokens.json');
 const styles = path.resolve(__dirname, '../../../src/assets/styles');
 const output = path.join(styles, 'tokens.css');
+
+// @tailwindcss/node registers Node module hooks, which Jest refuses inside its
+// sandbox, so compile in a plain Node process exactly as the build does.
+function compileTailwind(css, base, from) {
+  const script = `
+    const postcss = require('postcss');
+    const tailwind = require('@tailwindcss/postcss');
+    let input = '';
+    process.stdin.on('data', (chunk) => (input += chunk));
+    process.stdin.on('end', async () => {
+      const result = await postcss([tailwind({ base: process.argv[1] })]).process(
+        input,
+        { from: process.argv[2] },
+      );
+      process.stdout.write(result.css);
+    });
+  `;
+  return execFileSync(process.execPath, ['-e', script, base, from], {
+    cwd: base,
+    input: css,
+    encoding: 'utf8',
+    maxBuffer: 64 * 1024 * 1024,
+  });
+}
 
 function declarations(css, selector) {
   const values = {};
@@ -155,7 +179,7 @@ test('existing legacy badge text remains readable on its paired background in bo
   }
 });
 
-test('Tailwind compiles semantic utilities, theme-local aliases and non-breaking layout steps', async () => {
+test('Tailwind compiles semantic utilities, theme-local aliases and non-breaking layout steps', () => {
   const candidates = [
     'bg-surface-raised',
     'text-text-secondary',
@@ -169,10 +193,11 @@ test('Tailwind compiles semantic utilities, theme-local aliases and non-breaking
     'shell:flex',
   ];
   const css = `@import 'tailwindcss';\n${generateTokens(tokens)}\n@source inline("${candidates.join(' ')}");`;
-  const result = await postcss([
-    tailwind({ base: path.resolve(__dirname, '../../..') }),
-  ]).process(css, { from: path.join(styles, 'test.css') });
-  const compiled = result.css;
+  const compiled = compileTailwind(
+    css,
+    path.resolve(__dirname, '../../..'),
+    path.join(styles, 'test.css'),
+  );
   const emitted = declarations(compiled, ':root, :host');
   for (const [name, reference] of Object.entries(tokens.legacyColor)) {
     const role = reference.match(/^\{color\.(.+)\}$/)[1];

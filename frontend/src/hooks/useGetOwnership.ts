@@ -1,7 +1,7 @@
 'use client';
 import { convertDrepPhraseToCIP105Legacy, isCip105 } from '@/lib';
 import { verifyOwnership } from '@/services/requests/verifyOwnership';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 
 interface UseGetOwnershipProps {
   drepId: string;
@@ -27,7 +27,7 @@ export const useGetOwnership = ({ drepId, voterId }: UseGetOwnershipProps) => {
         voterId: convertedVoterId,
       });
     },
-    enabled: typeof window !== 'undefined' && !!drepId && !!voterId,
+    enabled: !!drepId && !!voterId,
     refetchOnWindowFocus: false,
   });
 

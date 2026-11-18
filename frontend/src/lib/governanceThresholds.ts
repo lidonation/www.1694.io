@@ -116,11 +116,7 @@ export function getThresholdsForType(
 }
 
 export type LifecycleStatus =
-  | 'ratified'
-  | 'enacted'
-  | 'expired'
-  | 'dropped'
-  | 'active';
+  'ratified' | 'enacted' | 'expired' | 'dropped' | 'active';
 
 export function getLifecycleStatus(
   action: {

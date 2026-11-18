@@ -1,5 +1,5 @@
 'use client';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import getEpochParams from '@/services/requests/getEpochParams';
 import { QUERY_KEYS } from '@/constants/queryKeys';
 import { EpochParams } from '@/lib/governanceThresholds';
