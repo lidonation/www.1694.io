@@ -60,12 +60,7 @@ As per the DeepLearning.AI methodology, you must use a strict SDD workflow. No u
 
 ## Frontend UI behaviours (ui-sdk)
 
-For keyboard, focus, selection, dismissal, popups and their ARIA in `frontend/`, use [UI SDK](https://github.com/vercel-labs/ui) (`@ui-sdk/react` and `@ui-sdk/core`, pinned to the same beta version). Before any frontend UI work, read the agent skill that ships with the installed version: `frontend/node_modules/@ui-sdk/core/skills/ui-sdk/SKILL.md` (run `yarn install` in `frontend` first), then `frontend/node_modules/@ui-sdk/react/docs/llms.txt` for the component index.
-
-- Import from component entries, such as `@ui-sdk/react/switch`, never a package root or `internal/*`.
-- Style with the design tokens and `data-slot` / state attributes. Do not import `@ui-sdk/core/web.css`; the 2.0 design supplies the look.
-- New UI uses ui-sdk instead of MUI or a hand-rolled `role=` widget. Existing MUI screens move over in their own redesign tickets.
-- Tests run in Jest (`yarn test`); `jest.config.js` already transforms `@ui-sdk`. The skill's Vitest setup does not apply here.
+Frontend UI work uses UI SDK. Follow the "Frontend UI behaviours (ui-sdk)" section of [AGENTS.md](AGENTS.md) before writing any component.
 
 <!-- gitnexus:start -->
 # GitNexus — Code Intelligence
