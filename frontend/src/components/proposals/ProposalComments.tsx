@@ -1,9 +1,12 @@
 'use client';
-import { ChatBubbleOutline, Send } from '@mui/icons-material';
+import {
+  ChatBubbleOutlined as ChatBubbleOutline,
+  Send,
+} from '@mui/icons-material';
 import { Box, Button, CircularProgress, Typography } from '@mui/material';
 import React, { memo, useEffect, useRef, useState } from 'react';
 import { useGlobalNotifications } from '@/context/globalNotificationContext';
-import { useQueryClient } from 'react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { deleteDataFromSession, formatNumberTimeToReadable } from '@/lib';
 import MarkdownParser from '../atoms/MarkdownParser';
 import { postProposalComment } from '@/services/requests/postProposalComment';

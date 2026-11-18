@@ -1,12 +1,12 @@
 'use client';
-import { useEffect, useState, useRef, useCallback } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import SingleNote from './SingleNote';
 import NotesPageHeader from './NotesPageHeader';
 import { CircularProgress, List, Skeleton } from '@mui/material';
 import { useGetNotesQuery } from '@/hooks/useGetNotesQuery';
 import _ from 'lodash';
-import useInfiniteScroll from 'react-easy-infinite-scroll-hook';
+import { usePagedScroll } from '@/hooks/usePagedScroll';
 import { useWallet } from '@/context/globalContext';
 const LoaderComponent = () => {
   return Array.from({ length: 4 }).map((_, index) => (
@@ -31,11 +31,13 @@ function NotesPage() {
   const [dominantNoteId, setDominantNoteId] = useState<number | undefined>(
     undefined,
   );
-  const [currentNoteId, setCurrentNoteId] = useState<number | undefined>(
-    undefined,
-  );
+  const [currentNoteId, setCurrentNoteId] = useState<number | undefined>(() => {
+    const urlNote = searchParams.get('note');
+    return urlNote ? Number(urlNote) : undefined;
+  });
   const [request, setRequest] = useState<'before' | 'after'>('before');
-  const [prevScrollTop, setPrevScrollTop] = useState(0);
+  const prevScrollTop = useRef(0);
+  const lastDominantCheck = useRef(0);
   const [scrollDirection, setScrollDirection] = useState(null);
   const [allNotes, setAllNotes] = useState<any[]>([]);
   const [isPreviousDataUp, setIsPreviousDataUp] = useState(false);
@@ -49,130 +51,111 @@ function NotesPage() {
     currentNote: currentNoteId,
     request: request,
   });
-  useEffect(() => {
-    if (allNotes && allNotes.length > 0) {
-      const topMostNote = allNotes[0];
-      if (!dominantNoteId) {
-        setDominantNoteId(topMostNote.note_id);
-        updateURL(topMostNote.note_id.toString());
-      }
-    }
-  }, [allNotes, dominantNoteId]);
-
-  useEffect(() => {
-    if (Notes) {
-      setAllNotes((prevNotes) => {
-        // Create a Map to store unique notes, with note_id as the key
-        const uniqueNotesMap = new Map(
-          [...prevNotes, ...Notes].map((note) => [note.note_id, note]),
-        );
-
-        // Convert the Map values back to an array
-        const uniqueNotes = Array.from(uniqueNotesMap.values());
-        uniqueNotes.sort((a, b) => b.note_id - a.note_id);
-        // Sort notes by note_id in descending order (assuming higher IDs are more recent)
-        return uniqueNotes;
-      });
-
-      if (scrollDirection === 'down') {
-        setlastBatchDown(Notes);
-        setIsPreviousDataDown(_.isEqual(Notes, lastBatchDown));
-        setHasMoreBelow(Notes.length > 1);
-      } else if (scrollDirection === 'up') {
-        setlastBatchUp(Notes);
-        setIsPreviousDataUp(_.isEqual(Notes, lastBatchUp));
-        setHasMoreAbove(Notes.length > 1);
-      }
-    }
-  }, [Notes]);
-  const ref = useInfiniteScroll({
-    next: async (scrollDirection) => fetchMoreData(),
-    rowCount: allNotes.length,
-    hasMore: { down: hasMoreBelow, up: hasMoreAbove },
-    onScroll: (event) => {
-      handleScroll(event);
-      updateDominantNote();
-    },
-  });
-  useEffect(() => {
-    const urlNote = searchParams.get('note');
-    if (urlNote) {
-      setCurrentNoteId(Number(urlNote));
-    }
-  }, []);
-  const updateDominantNote = useCallback(
-    _.debounce(
-      () => {
-        if (allNotes && allNotes.length > 0) {
-          const windowHeight = window.innerHeight;
-          let maxVisibleArea = 0;
-          let dominantNote = allNotes[0];
-
-          allNotes.forEach((note) => {
-            const element = noteRefs.current[note.note_id];
-            if (element) {
-              const rect = element.getBoundingClientRect();
-              const visibleHeight =
-                Math.min(rect.bottom, windowHeight) - Math.max(rect.top, 0);
-              if (visibleHeight > maxVisibleArea) {
-                maxVisibleArea = visibleHeight;
-                dominantNote = note;
-              }
-            }
-          });
-
-          if (dominantNote.note_id !== dominantNoteId) {
-            setDominantNoteId(dominantNote.note_id);
-            updateURL(dominantNote.note_id.toString());
-          }
-        }
-      },
-      100,
-      { leading: true, trailing: false },
-    ),
-    [allNotes, dominantNoteId],
-  );
-  const handleScroll = useCallback(
-    (event) => {
-      const currentScrollTop = event.scrollTop;
-      const isScrollingDown = currentScrollTop > prevScrollTop;
-      setScrollDirection(isScrollingDown ? 'down' : 'up');
-      setPrevScrollTop(currentScrollTop);
-    },
-    [prevScrollTop],
-  );
 
   const updateURL = (noteId?: string) => {
     const params = new URLSearchParams(searchParams.toString());
     if (noteId) params.set('note', noteId);
     router.replace(`?${params.toString()}`, { scroll: false });
   };
-  const fetchMoreDataDown = useCallback(() => {
+
+  // Merge each new batch once, during render (placeholder data keeps the same
+  // reference while the next batch loads, so a batch is never merged twice).
+  const [mergedBatch, setMergedBatch] = useState(null);
+  if (Notes && Notes !== mergedBatch) {
+    setMergedBatch(Notes);
+    setAllNotes((prevNotes) => {
+      // Unique notes by note_id, most recent (highest id) first.
+      const uniqueNotesMap = new Map(
+        [...prevNotes, ...Notes].map((note) => [note.note_id, note]),
+      );
+      return Array.from(uniqueNotesMap.values()).sort(
+        (a, b) => b.note_id - a.note_id,
+      );
+    });
+    if (scrollDirection === 'down') {
+      setlastBatchDown(Notes);
+      setIsPreviousDataDown(_.isEqual(Notes, lastBatchDown));
+      setHasMoreBelow(Notes.length > 1);
+    } else if (scrollDirection === 'up') {
+      setlastBatchUp(Notes);
+      setIsPreviousDataUp(_.isEqual(Notes, lastBatchUp));
+      setHasMoreAbove(Notes.length > 1);
+    }
+  }
+
+  // Until the reader scrolls, the top-most note is the dominant one.
+  const topNoteId = allNotes[0]?.note_id;
+  const activeNoteId = dominantNoteId ?? topNoteId;
+  useEffect(() => {
+    if (dominantNoteId === undefined && topNoteId !== undefined)
+      updateURL(topNoteId.toString());
+  }, [topNoteId, dominantNoteId]);
+
+  // Leading-edge debounce (100 ms) of the visible-area check, run from scroll.
+  const updateDominantNote = () => {
+    const now = Date.now();
+    const quiet = now - lastDominantCheck.current >= 100;
+    lastDominantCheck.current = now;
+    if (!quiet || allNotes.length === 0) return;
+    const windowHeight = window.innerHeight;
+    let maxVisibleArea = 0;
+    let dominantNote = allNotes[0];
+    allNotes.forEach((note) => {
+      const element = noteRefs.current[note.note_id];
+      if (element) {
+        const rect = element.getBoundingClientRect();
+        const visibleHeight =
+          Math.min(rect.bottom, windowHeight) - Math.max(rect.top, 0);
+        if (visibleHeight > maxVisibleArea) {
+          maxVisibleArea = visibleHeight;
+          dominantNote = note;
+        }
+      }
+    });
+    if (dominantNote.note_id !== activeNoteId) {
+      setDominantNoteId(dominantNote.note_id);
+      updateURL(dominantNote.note_id.toString());
+    }
+  };
+
+  const handleScroll = (element: HTMLElement) => {
+    const currentScrollTop = element.scrollTop;
+    setScrollDirection(
+      currentScrollTop > prevScrollTop.current ? 'down' : 'up',
+    );
+    prevScrollTop.current = currentScrollTop;
+  };
+
+  const fetchMoreDataDown = () => {
     if (!isNotesFetching && !isPreviousDataDown && allNotes.length > 0) {
       setCurrentNoteId(allNotes[allNotes.length - 1].note_id);
       setRequest('before');
     }
-  }, [isNotesFetching, allNotes]);
+  };
 
-  const fetchMoreDataUp = useCallback(() => {
-    if (!isNotesFetching && !isPreviousDataUp) {
+  const fetchMoreDataUp = () => {
+    if (!isNotesFetching && !isPreviousDataUp && allNotes.length > 0) {
       setCurrentNoteId(allNotes[0].note_id);
       setRequest('after');
     }
-  }, [isNotesFetching, allNotes]);
-  const fetchMoreData = useCallback(() => {
-    if (scrollDirection === 'down') {
-      fetchMoreDataDown();
-    } else if (scrollDirection === 'up') {
-      fetchMoreDataUp();
-    }
-  }, [scrollDirection]);
+  };
+
+  const ref = usePagedScroll<HTMLUListElement>({
+    next: (direction) =>
+      direction === 'down' ? fetchMoreDataDown() : fetchMoreDataUp(),
+    rowCount: allNotes.length,
+    hasMore: { down: hasMoreBelow, up: hasMoreAbove },
+    onScroll: (element) => {
+      handleScroll(element);
+      updateDominantNote();
+    },
+  });
   return (
     <div className="flex h-screen flex-col gap-5 bg-white/50 px-5 py-10">
       <NotesPageHeader />
       <List
         id="scrollableDiv"
-        ref={ref as any}
+        ref={ref}
         style={{
           height: 2000,
           overflow: 'auto',

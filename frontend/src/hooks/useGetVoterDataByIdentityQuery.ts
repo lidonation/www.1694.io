@@ -1,6 +1,6 @@
 'use client';
 import { getVoterDataByIdentity } from '@/services/requests/getVoterDataByIdentity';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import { VoterData } from '../../types/api';
 
 export const useVoterDataByIdentityQuery = (
@@ -9,7 +9,7 @@ export const useVoterDataByIdentityQuery = (
   const { data, isLoading } = useQuery({
     queryKey: ['voters', voterIdentity],
     queryFn: async () => await getVoterDataByIdentity({ voterIdentity }),
-    enabled: typeof window !== 'undefined' && !!voterIdentity,
+    enabled: !!voterIdentity,
     refetchOnWindowFocus: false,
   });
 

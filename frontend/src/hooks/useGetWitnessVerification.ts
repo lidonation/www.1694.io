@@ -3,17 +3,22 @@ import {
   verifyWitnessSet,
   WitnessSetPayloadRequest,
 } from '@/services/requests/verifyWitnessSet';
-import { useMutation } from 'react-query';
+import { useMutation } from '@tanstack/react-query';
 
 export const useVerifyTransactionWitness = () => {
-  const { data, isLoading, isError, mutateAsync } = useMutation(
-    async ({ witnessSet, address }: WitnessSetPayloadRequest) => {
+  const {
+    data,
+    isPending: isLoading,
+    isError,
+    mutateAsync,
+  } = useMutation({
+    mutationFn: async ({ witnessSet, address }: WitnessSetPayloadRequest) => {
       return await verifyWitnessSet({
         witnessSet,
         address,
       });
     },
-  );
+  });
 
   return {
     isWitnessVerifying: isLoading,

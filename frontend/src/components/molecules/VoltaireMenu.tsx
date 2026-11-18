@@ -85,13 +85,9 @@ export default function VoltaireMenu() {
       {!!menuItems && (
         <Menu
           id="voltaire-menu"
-          MenuListProps={{
-            'aria-labelledby': 'voltaire-dropdown',
-          }}
           anchorEl={anchorEl}
           open={open}
           onClose={handleClose}
-          TransitionComponent={Grow}
           anchorOrigin={{
             vertical: 'bottom',
             horizontal: 'center',
@@ -108,6 +104,12 @@ export default function VoltaireMenu() {
             },
             '.MuiMenu-list': { padding: 0 },
           }}
+          slotProps={{
+            list: {
+              'aria-labelledby': 'voltaire-dropdown',
+            },
+          }}
+          slots={{ transition: Grow }}
         >
           <Box className="relative grid grid-cols-1 sm:grid-cols-2">
             {menuItems.map((item, index) => (

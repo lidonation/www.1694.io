@@ -2,7 +2,7 @@
 import { QUERY_KEYS } from '@/constants/queryKeys';
 import { currentDelegation } from '../../types/api';
 import { getAdaHolderCurrentDelegation } from '@/services/requests/getAdaHolderCurrentDelegation';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 
 export const useGetAdaHolderCurrentDelegationQuery = (
   stakeKey: string | undefined,
@@ -10,7 +10,7 @@ export const useGetAdaHolderCurrentDelegationQuery = (
   const { data, isLoading } = useQuery<currentDelegation>({
     queryKey: [QUERY_KEYS.getAdaHolderCurrentDelegationKey],
     queryFn: async () => await getAdaHolderCurrentDelegation(stakeKey),
-    enabled: typeof window !== 'undefined' && !!stakeKey,
+    enabled: !!stakeKey,
     refetchOnWindowFocus: false,
   });
 

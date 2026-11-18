@@ -250,12 +250,17 @@ export function LoginFileFlowModal({
       case 0:
         return (
           <Box sx={{ mt: 3 }}>
-            <Typography variant="body1" paragraph>
+            <Typography variant="body1" component="p" sx={{ mb: 2 }}>
               We're going to help you generate a verification file using the
               cardano-signer cli tool.
             </Typography>
 
-            <Typography variant="body2" color="text.secondary" paragraph>
+            <Typography
+              variant="body2"
+              color="text.secondary"
+              component="p"
+              sx={{ mb: 2 }}
+            >
               Once created and signed the file using CIP-08, you will be able to
               reuse the file in the future to login to 1694 and participate in
               Cardano governance.
@@ -281,11 +286,11 @@ export function LoginFileFlowModal({
       case 1:
         return (
           <Box sx={{ mt: 3 }}>
-            <Typography variant="body1" paragraph>
+            <Typography variant="body1" component="p" sx={{ mb: 2 }}>
               Now you need to sign the verification file using your command-line
               wallet tool. You need the following pre-requisites:
             </Typography>
-            <Typography variant="body2" paragraph>
+            <Typography variant="body2" component="p" sx={{ mb: 2 }}>
               1.{' '}
               <a
                 href="https://github.com/gitmachtl/cardano-signer"
@@ -357,11 +362,11 @@ export function LoginFileFlowModal({
       case 2:
         return (
           <Box sx={{ mt: 3 }}>
-            <Typography variant="body1" paragraph>
+            <Typography variant="body1" component="p" sx={{ mb: 2 }}>
               Great job! Your signed file has been verified successfully.
             </Typography>
 
-            <Typography variant="body2" paragraph>
+            <Typography variant="body2" component="p" sx={{ mb: 2 }}>
               Now you can download your login file which will allow you to
               authenticate without connecting your wallet in the future.
             </Typography>
@@ -452,7 +457,7 @@ export function LoginFileFlowModal({
               borderRadius: 1,
             }}
           >
-            <Typography variant="body2" fontWeight="medium">
+            <Typography variant="body2" sx={{ fontWeight: 'medium' }}>
               {error}
             </Typography>
           </Box>

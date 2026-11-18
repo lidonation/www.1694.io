@@ -1,6 +1,5 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import { v4 as uuidv4 } from 'uuid';
 import { useGlobalNotifications } from '@/context/globalNotificationContext';
 import ProfileSubmitArea from '../atoms/ProfileSubmitArea';
 import { getItemFromLocalStorage, setItemToLocalStorage } from '@/lib';
@@ -15,6 +14,7 @@ import Button from '../atoms/Button';
 import CopyToClipboard from '../atoms/CopyToClipboard';
 import { ProfileWorkflowStepKey } from '@/lib/enums';
 import { useWallet } from '@/context/globalContext';
+import { createRowId } from '@/lib/createRowId';
 
 const UpdateProfileStep3 = () => {
   const {
@@ -90,7 +90,10 @@ const UpdateProfileStep3 = () => {
   }, [dRepToBeClaimedJsonLd]);
 
   const handleAddReference = () => {
-    setReferencesArr([...referencesArr, { id: uuidv4(), key: '', value: '' }]);
+    setReferencesArr([
+      ...referencesArr,
+      { id: createRowId(), key: '', value: '' },
+    ]);
   };
 
   const handleReferenceChange = (id, field, value) => {
@@ -146,7 +149,8 @@ const UpdateProfileStep3 = () => {
           profile.voterDRepBech32 == dRepIdBech32 &&
           profile.claimedDRepBech32 == dRepIDToClaimBech32,
       );
-      let toBeSubmittedMetadataJsonLd = dRepToBeClaimedJsonLd;
+      // Copy: the context value must not be mutated while preparing a submit.
+      const toBeSubmittedMetadataJsonLd = { ...dRepToBeClaimedJsonLd };
       const signatures = {
         signature: currentClaimedProfile.voterSignature,
         vkey: currentClaimedProfile.voterSignatureKey,

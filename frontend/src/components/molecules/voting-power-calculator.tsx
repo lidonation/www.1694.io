@@ -64,15 +64,17 @@ const VotingPowerCalculator = () => {
             value={adaAmount}
             onChange={(e) => setAdaAmount(e.target.value)}
             placeholder="e.g. 10,000"
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">₳</InputAdornment>
-              ),
-            }}
             sx={{
               '& .MuiOutlinedInput-root': {
                 borderRadius: '12px',
                 backgroundColor: 'white',
+              },
+            }}
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">₳</InputAdornment>
+                ),
               },
             }}
           />

@@ -26,7 +26,7 @@ const VoterWalletStats = ({
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3, px: 3 }}>
-      <Typography variant="h4" fontWeight="bold">
+      <Typography variant="h4" sx={{ fontWeight: 'bold' }}>
         Delegation information
       </Typography>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', px: 1 }}>
@@ -73,7 +73,7 @@ const VoterWalletStats = ({
           )}
         </Box>
         <Box>
-          <Typography variant="h6" fontWeight="bold">
+          <Typography variant="h6" sx={{ fontWeight: 'bold' }}>
             Status
           </Typography>
           {isVoterDataLoading ? (

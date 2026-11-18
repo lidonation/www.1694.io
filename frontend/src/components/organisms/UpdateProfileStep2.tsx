@@ -19,7 +19,7 @@ import { drepInput } from '@/models/drep';
 import { ProfileWorkflowStepKey } from '@/lib/enums';
 import { ModalType, useModals, useWallet } from '@/context/globalContext';
 import { userLogin } from '@/services/requests/userLogin';
-import { useQueryClient } from 'react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/constants/queryKeys';
 
 const FormSchema = z.object({
@@ -163,7 +163,9 @@ const UpdateProfileStep2 = () => {
       };
       //TODO: refacfor signature logic
       await userLogin(loginData);
-      queryClient.invalidateQueries(QUERY_KEYS.getVoterClaimedProfilesKey);
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.getVoterClaimedProfilesKey],
+      });
       addChangesSavedAlert();
     } catch (error) {
       console.log(error);
@@ -171,32 +173,25 @@ const UpdateProfileStep2 = () => {
     }
   };
 
+  // Load an existing claim's signature into local state once per claim.
+  const [syncedClaim, setSyncedClaim] = useState(null);
+  if (hasClaimedProfile && hasClaimedProfile !== syncedClaim) {
+    setSyncedClaim(hasClaimedProfile);
+    const saved = {
+      signature: hasClaimedProfile.voterSignature,
+      key: hasClaimedProfile.voterSignatureKey,
+    };
+    if (hasClaimedProfile.voterSignatureType === 'drep')
+      setSignatures((prev) => ({ ...prev, verification: saved }));
+    else if (hasClaimedProfile.voterSignatureType === 'signer')
+      setSignatures((prev) => ({ ...prev, current: saved }));
+  }
+
   useEffect(() => {
     if (hasClaimedProfile) {
-      switch (hasClaimedProfile.voterSignatureType) {
-        case 'drep':
-          setSignatures((prev) => ({
-            ...prev,
-            verification: {
-              signature: hasClaimedProfile.voterSignature,
-              key: hasClaimedProfile.voterSignatureKey,
-            },
-          }));
-          setValue('verificationSignature', hasClaimedProfile.voterSignature);
-          setValue('verificationKey', hasClaimedProfile.voterSignatureKey);
-          break;
-        case 'signer':
-          setSignatures((prev) => ({
-            ...prev,
-            current: {
-              signature: hasClaimedProfile.voterSignature,
-              key: hasClaimedProfile.voterSignatureKey,
-            },
-          }));
-          break;
-        default:
-          //do nothing
-          break;
+      if (hasClaimedProfile.voterSignatureType === 'drep') {
+        setValue('verificationSignature', hasClaimedProfile.voterSignature);
+        setValue('verificationKey', hasClaimedProfile.voterSignatureKey);
       }
       setUserInfo({
         dRepClaimProgress: {
@@ -248,7 +243,7 @@ const UpdateProfileStep2 = () => {
             </CopyToClipboard>
           </div>
         )}
-        <Typography variant="body1" paragraph={true}>
+        <Typography variant="body1" component="p" sx={{ mb: 2 }}>
           Signatures below will be able to login and manage this profile. <br />
           Support for additional signatures coming soon.
         </Typography>

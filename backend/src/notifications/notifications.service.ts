@@ -8,14 +8,15 @@ import { SynctimeRepository } from 'src/repository/voltaire/synctime.repository'
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 
-type NotificationEvent = //for reference
+type NotificationEvent =
+  //for reference
 
-    | 'note_creation'
-    | 'voting'
-    | 'comment_on_note'
-    | 'reply_to_comment'
-    | 'reaction_to_note'
-    | 'reaction_to_comment';
+  | 'note_creation'
+  | 'voting'
+  | 'comment_on_note'
+  | 'reply_to_comment'
+  | 'reaction_to_note'
+  | 'reaction_to_comment';
 
 @Injectable()
 export class NotificationsService {

@@ -157,20 +157,22 @@ const ProposalFilter: React.FC<ProposalFilterProps> = ({
 
       <Popover
         open={showFilter}
-        anchorEl={buttonRef.current}
+        anchorEl={() => buttonRef.current}
         onClose={() => setShowFilter(false)}
         anchorOrigin={{
           vertical: 'bottom',
           horizontal: 'left',
         }}
-        PaperProps={{
-          sx: {
-            mt: 1,
-            width: { xs: '90vw', sm: 300 },
-            bgcolor: '#f1f3fe',
-            borderRadius: 2,
-            boxShadow: 4,
-            p: { xs: 2, sm: 2 },
+        slotProps={{
+          paper: {
+            sx: {
+              mt: 1,
+              width: { xs: '90vw', sm: 300 },
+              bgcolor: '#f1f3fe',
+              borderRadius: 2,
+              boxShadow: 4,
+              p: { xs: 2, sm: 2 },
+            },
           },
         }}
       >
@@ -185,7 +187,7 @@ const ProposalFilter: React.FC<ProposalFilterProps> = ({
           Filter by Category
         </Typography>
 
-        <Box mt={1}>
+        <Box sx={{ mt: 1 }}>
           <FormGroup>
             {categoryOptions.map((option) => (
               <FormControlLabel
@@ -216,7 +218,7 @@ const ProposalFilter: React.FC<ProposalFilterProps> = ({
           Filter by Committee
         </Typography>
 
-        <Box mt={1}>
+        <Box sx={{ mt: 1 }}>
           <FormGroup>
             {committeeOptions.map((option) => (
               <FormControlLabel
@@ -236,7 +238,7 @@ const ProposalFilter: React.FC<ProposalFilterProps> = ({
         </Box>
 
         {hasActiveFilters && (
-          <Box display="flex" justifyContent="flex-end" mt={2}>
+          <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
             <Button
               variant="contained"
               size="small"

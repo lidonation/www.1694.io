@@ -1,6 +1,6 @@
 /** Dedicated local database ONLY: QUOTA_TEST_DB_URL=postgres://postgres@127.0.0.1:55439/postgres yarn ts-node test/quota.integration.ts */
 import 'reflect-metadata';
-import * as assert from 'node:assert/strict';
+import assert from 'node:assert/strict';
 import { DataSource } from 'typeorm';
 import { ConfigService } from '@nestjs/config';
 import {
@@ -37,7 +37,7 @@ async function main() {
   try {
     const runner = db.createQueryRunner();
     await runner.connect();
-    await new CardanoRequestBudget1793611800000().up(runner as any);
+    await new CardanoRequestBudget1793611800000().up(runner);
     await runner.release();
     const config = (limit: number, batch = limit) =>
       new ConfigService({

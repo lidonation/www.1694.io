@@ -1,5 +1,5 @@
 'use client';
-import React, { memo, useEffect, useState } from 'react';
+import React, { memo, useMemo } from 'react';
 import DrepTimelineWaterfall from './DrepTimelineWaterfall';
 import Link from 'next/link';
 import Button from '../atoms/Button';
@@ -26,8 +26,12 @@ import { useWallet } from '@/context/globalContext';
 
 const DRepTimeline = ({ drep }: { drep: any }) => {
   const { drepid } = useParams();
-  const [filterValues, setFilterValues] = useState<string[] | undefined>(
-    undefined,
+  const searchParams = useSearchParams();
+  const category = searchParams?.get('category');
+  // Stable identity per URL value: the timeline hook resets paging on change.
+  const filterValues = useMemo<string[] | undefined>(
+    () => (category ? category.split(',') : undefined),
+    [category],
   );
   const {
     epochs,
@@ -56,25 +60,7 @@ const DRepTimeline = ({ drep }: { drep: any }) => {
       convertDrepPhraseToCIP105Legacy(drepid.toString()),
   );
 
-  const searchParams = useSearchParams();
   const { isMobile } = useScreenDimension();
-  const params = new URLSearchParams(searchParams.toString());
-
-  useEffect(() => {
-    if (searchParams) {
-      if (params.get('category')) {
-        const itemFilters = params.get('category');
-        const activeItems = itemFilters.split(',');
-        if (JSON.stringify(activeItems) !== JSON.stringify(filterValues)) {
-          setFilterValues(activeItems);
-        }
-      } else {
-        if (filterValues !== undefined) {
-          setFilterValues(undefined);
-        }
-      }
-    }
-  }, [searchParams]);
 
   const loadMoreData = () => {
     if (!hasNextPage || isDRepActivityLoading || !nextCursor) return;
@@ -134,8 +120,9 @@ const DRepTimeline = ({ drep }: { drep: any }) => {
                 {!hasPrevPage && epochs.length > 0 && (
                   <Typography
                     variant="body1"
-                    paragraph={true}
+                    component="p"
                     className="text-gray-500"
+                    sx={{ mb: 2 }}
                   >
                     You're all caught up!
                   </Typography>
@@ -143,8 +130,9 @@ const DRepTimeline = ({ drep }: { drep: any }) => {
                 {epochs.length > 0 && (
                   <Typography
                     variant="body1"
-                    paragraph={true}
+                    component="p"
                     className="text-sm"
+                    sx={{ mb: 2 }}
                   >
                     Showing results from{' '}
                     <span className="font-semibold">

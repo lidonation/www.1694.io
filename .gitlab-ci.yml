@@ -33,7 +33,7 @@ cache:
     - ./node_modules
 
 services:
-  - name: docker:dind
+  - name: docker:27.5.1-dind
     alias: docker
     command: ["--tls=false"]
 
@@ -59,7 +59,7 @@ services:
 
 build_frontend:
   stage: build
-  image: docker:27-cli
+  image: docker:27.5.1-cli
   retry: 1
   script:
     - |
@@ -82,7 +82,7 @@ build_frontend:
 # Compile the same credential-free images for preview and production.
 build_backend:
   stage: build
-  image: docker:27-cli
+  image: docker:27.5.1-cli
   retry: 1
   script:
     - |
@@ -101,7 +101,7 @@ build_backend:
 
 build_queue_backend:
   stage: build
-  image: docker:27-cli
+  image: docker:27.5.1-cli
   retry: 1
   script:
     - |
@@ -363,7 +363,7 @@ mirror_to_github:
   tags: [lido-ci]   # portable: cluster runner or a Mac docker runner, whichever is free
   stage: test
   image:
-    name: alpine/git:latest
+    name: alpine/git:2.49.1
     entrypoint: [""]
   variables:
     GIT_DEPTH: "0"
@@ -443,7 +443,7 @@ test_cardano_quota:
   stage: test
   needs: []
   dependencies: []
-  image: node:22-bookworm
+  image: node:26.13.1-bookworm
   services:
     - name: postgres:17
       alias: postgres
@@ -460,6 +460,7 @@ test_cardano_quota:
   script:
     - yarn --cwd backend install --frozen-lockfile --ignore-scripts
     - yarn --cwd queue-backend install --frozen-lockfile --ignore-scripts
+    - node --test --test-concurrency=6 ci/tests/scheduler-migration.test.mjs
     - yarn --cwd backend test --maxWorkers=6
     - yarn --cwd backend tsc --project tsconfig.prod.json --noEmit
     - yarn --cwd queue-backend test --maxWorkers=6

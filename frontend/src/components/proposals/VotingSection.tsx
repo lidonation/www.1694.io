@@ -1,11 +1,11 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import ThumbUpIcon from '@mui/icons-material/ThumbUp';
 import ThumbDownIcon from '@mui/icons-material/ThumbDown';
 import { Box, Button, CircularProgress } from '@mui/material';
 import { deleteDataFromSession } from '@/lib';
 import { postProposalVote } from '@/services/requests/postProposalVote';
-import { useQueryClient } from 'react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { useGlobalNotifications } from '@/context/globalNotificationContext';
 import { useGetUserProposalVoteQuery } from '@/hooks/useGetUserProposalVoteQuery';
 import { useWallet } from '@/context/globalContext';
@@ -31,13 +31,16 @@ export default function VotingSection({ poll }: VoteSectionProps) {
 
   const { pollVote } = useGetUserProposalVoteQuery(poll?.[0]?.id, dRepId);
 
-  useEffect(() => {
-    if (pollVote?.data?.[0]) {
-      const existingVote = pollVote.data[0];
+  // Adopt the reader's saved vote once per loaded result.
+  const [syncedPollVote, setSyncedPollVote] = useState(null);
+  if (pollVote !== syncedPollVote) {
+    setSyncedPollVote(pollVote);
+    const existingVote = pollVote?.data?.[0];
+    if (existingVote) {
       setVote(existingVote.attributes.vote_result ? 'yes' : 'no');
       setHasVoted(true);
     }
-  }, [pollVote]);
+  }
 
   const handleSubmit = async () => {
     if (!vote) return;

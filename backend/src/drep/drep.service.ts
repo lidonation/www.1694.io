@@ -6,7 +6,6 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { createDrepDto, ValidateMetadataDTO } from 'src/dto';
-import { faker } from '@faker-js/faker';
 import * as blake from 'blakejs';
 import { HttpService } from '@nestjs/axios';
 import {
@@ -687,20 +686,6 @@ export class DrepService {
         return of([]);
       }),
     );
-  }
-
-  async populateFakeDRepData() {
-    const dreps = await this.drepRepository.getAllDReps({});
-    // Seeding
-    const modified = dreps.data.map((drep) => {
-      return {
-        ...drep,
-        name: faker.person.fullName(),
-        bio: faker.lorem.sentences(2),
-      };
-    });
-    await this.drepRepository.insertMany(modified);
-    return modified;
   }
 
   async registerDrep(drepDto: createDrepDto) {

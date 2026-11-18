@@ -27,7 +27,7 @@ const CustomAutocomplete = ({
             freeSolo
             value={field.value || []}
             onChange={(event, newValue) => field.onChange(newValue)}
-            renderTags={(value, getTagProps) =>
+            renderValue={(value, getTagProps) =>
               value.map((option, index) => {
                 const { key, ...tagProps } = getTagProps({ index });
                 return (

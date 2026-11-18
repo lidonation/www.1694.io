@@ -22,9 +22,9 @@ import { shortNumber } from '@/lib/utils';
 import GovernanceLifecycleBadge from './GovernanceLifecycleBadge';
 import { ProposalContentOverlay } from './ProposalContentOverlay';
 import {
-  CheckCircleOutline,
+  CheckCircleOutlined as CheckCircleOutline,
   HighlightOff,
-  RemoveCircleOutline,
+  RemoveCircleOutlined as RemoveCircleOutline,
   MenuBookOutlined,
 } from '@mui/icons-material';
 

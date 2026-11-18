@@ -5,15 +5,12 @@ import {
   ButtonProps as MUIButtonProps,
 } from '@mui/material';
 
-export interface ButtonProps
-  extends Omit<MUIButtonProps, 'size' | 'onClick' | 'className'> {
+export interface ButtonProps extends Omit<
+  MUIButtonProps,
+  'size' | 'onClick' | 'className'
+> {
   size?:
-    | 'extraLarge'
-    | 'large'
-    | 'medium'
-    | 'small'
-    | 'extraSmall'
-    | 'smallest';
+    'extraLarge' | 'large' | 'medium' | 'small' | 'extraSmall' | 'smallest';
   variant?: 'text' | 'outlined' | 'contained';
   color?:
     | 'inherit'

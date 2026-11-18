@@ -1,5 +1,5 @@
 'use client';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/constants/queryKeys';
 import { getDRepGovActionsVotes } from '@/services/requests/getDRepGovActionsVotes';
 import { convertDrepPhraseToCIP105 } from '@/lib';
@@ -15,7 +15,7 @@ export const useGetDRepGovActionsVotesQuery = (
       const cip105Id = convertDrepPhraseToCIP105(voterId);
       return await getDRepGovActionsVotes(cip105Id, page, perPage);
     },
-    enabled: typeof window !== 'undefined' && !!voterId,
+    enabled: !!voterId,
     refetchOnWindowFocus: false,
   });
 

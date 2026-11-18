@@ -1,7 +1,7 @@
 'use client';
 import { QUERY_KEYS } from '@/constants/queryKeys';
 import { getNotes } from '@/services/requests/getNotes';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import { StakeKeys } from '../../types/commonTypes';
 import { useWallet } from '@/context/globalContext';
 
@@ -17,12 +17,17 @@ export const useGetNotesQuery = ({
     wallet: { stakeKey, stakeKeyBech32 },
   } = useWallet();
   const stakeKeys: StakeKeys = { stakeKey, stakeKeyBech32 };
-  const { data, isLoading, refetch, isFetching, isPreviousData } = useQuery({
+  const {
+    data,
+    isLoading,
+    refetch,
+    isFetching,
+    isPlaceholderData: isPreviousData,
+  } = useQuery({
     queryKey: [QUERY_KEYS.getNotesKey, stakeKeys, currentNote, request],
     queryFn: async () => await getNotes(stakeKeys, currentNote, request),
     refetchOnWindowFocus: false,
-    enabled: typeof window !== 'undefined',
-    keepPreviousData: true,
+    placeholderData: (previousData) => previousData,
   });
   return {
     Notes: data,

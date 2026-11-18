@@ -8,7 +8,7 @@ import {
   lovelaceToAda,
   shortNumber,
 } from '@/lib';
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { Box, IconButton, Skeleton, Tooltip, Typography } from '@mui/material';
 import Pagination from '../molecules/Pagination';
 import { useSearchParams } from 'next/navigation';
@@ -32,17 +32,11 @@ const ViewProfileAction = ({ toStakeKey }: { toStakeKey: string }) => {
 };
 
 const DRepDelegators = ({ voterId }: { voterId: string }) => {
-  const [currentPage, setCurrentPage] = useState(1);
-  const [sort, setSort] = useState(undefined);
-  const [order, setOrder] = useState(undefined);
   const { isMobile, screenWidth } = useScreenDimension();
   const searchParams = useSearchParams();
-
-  useEffect(() => {
-    setCurrentPage(Number(searchParams.get('page') || 1));
-    setSort(searchParams.get('sort') || null);
-    setOrder(searchParams.get('order') || null);
-  }, [searchParams]);
+  const currentPage = Number(searchParams.get('page') || 1);
+  const sort = searchParams.get('sort') || null;
+  const order = searchParams.get('order') || null;
 
   const { Delegators, isDelegatorsLoading } = useGetDRepDelegatorsQuery(
     voterId,

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Offline image-build boundaries; all credentials and Docker commands are dummy."""
 from pathlib import Path
+import json
 import re
 import shutil
 import subprocess
@@ -20,6 +21,22 @@ Loader.add_constructor('!reference', lambda loader, node: loader.construct_seque
 
 
 class ImageBuilds(unittest.TestCase):
+    def test_node_images_and_ci_match_package_runtime_contracts(self):
+        versions = set()
+        for component in ('frontend', 'backend', 'queue-backend'):
+            manifest = json.loads((ROOT / component / 'package.json').read_text())
+            match = re.match(r'>=(\d+\.\d+\.\d+) <(\d+)$', manifest['engines']['node'])
+            self.assertIsNotNone(match, component)
+            if component != 'frontend':
+                self.assertEqual(manifest['scripts']['start:prod'], 'node dist/src/main.js')
+            version = match.group(1)
+            versions.add(version)
+            self.assertEqual(int(match.group(2)), int(version.split('.')[0]) + 1)
+            self.assertIn(f'FROM node:{version}-alpine AS base', (ROOT / component / 'Dockerfile').read_text())
+        self.assertEqual(len(versions), 1)
+        config = yaml.load((ROOT / '.gitlab-ci.yml').read_text(), Loader=Loader)
+        self.assertEqual(config['test_cardano_quota']['image'], f'node:{versions.pop()}-bookworm')
+
     def test_backend_builds_without_runtime_file_variables(self):
         config = yaml.load((ROOT / '.gitlab-ci.yml').read_text(), Loader=Loader)
         for job, component in [('build_backend', 'backend'), ('build_queue_backend', 'queue-backend')]:

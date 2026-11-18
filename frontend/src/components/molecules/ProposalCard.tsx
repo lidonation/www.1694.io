@@ -84,9 +84,11 @@ function ProposalCard({ proposal }: { proposal: any }) {
           }}
         >
           <Box
-            display="flex"
-            justifyContent="space-between"
-            alignItems="flex-start"
+            sx={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'flex-start',
+            }}
           >
             <Box>
               <Link
@@ -97,9 +99,8 @@ function ProposalCard({ proposal }: { proposal: any }) {
                 <Typography
                   component="a"
                   variant="h6"
-                  fontWeight="bold"
-                  display="block"
                   style={{ textDecoration: 'none', color: 'inherit' }}
+                  sx={{ fontWeight: 'bold', display: 'block' }}
                 >
                   {proposal?.proposalName || 'Untitled Proposal'}
                 </Typography>
@@ -108,7 +109,7 @@ function ProposalCard({ proposal }: { proposal: any }) {
                 component="span"
                 variant="caption"
                 color="text.secondary"
-                display="block"
+                sx={{ display: 'block' }}
               >
                 @{username}
               </Typography>
@@ -133,7 +134,7 @@ function ProposalCard({ proposal }: { proposal: any }) {
               <Typography
                 component="p"
                 variant="subtitle2"
-                fontWeight="semi-bold"
+                sx={{ fontWeight: 'semi-bold' }}
               >
                 Budget Category
               </Typography>
@@ -154,7 +155,7 @@ function ProposalCard({ proposal }: { proposal: any }) {
             <Typography
               component="p"
               variant="subtitle2"
-              fontWeight="semi-bold"
+              sx={{ fontWeight: 'semi-bold' }}
             >
               Committee
             </Typography>
@@ -167,7 +168,7 @@ function ProposalCard({ proposal }: { proposal: any }) {
             <Typography
               component="p"
               variant="subtitle2"
-              fontWeight="semi-bold"
+              sx={{ fontWeight: 'semi-bold' }}
             >
               Budget Requested
             </Typography>
@@ -186,7 +187,7 @@ function ProposalCard({ proposal }: { proposal: any }) {
               <Typography
                 component="p"
                 variant="subtitle2"
-                fontWeight="semi-bold"
+                sx={{ fontWeight: 'semi-bold' }}
               >
                 Proposal Benefit
               </Typography>
@@ -220,7 +221,7 @@ function ProposalCard({ proposal }: { proposal: any }) {
                   <Typography
                     component="p"
                     variant="subtitle2"
-                    fontWeight="semi-bold"
+                    sx={{ fontWeight: 'semi-bold' }}
                   >
                     Unknown
                   </Typography>
@@ -232,7 +233,7 @@ function ProposalCard({ proposal }: { proposal: any }) {
                   component="p"
                   className="rounded-t-lg bg-gray-100 p-1"
                   variant="subtitle2"
-                  fontWeight="semi-bold"
+                  sx={{ fontWeight: 'semi-bold' }}
                 >
                   Catalyst Participation:
                 </Typography>
@@ -302,14 +303,14 @@ function ProposalCard({ proposal }: { proposal: any }) {
           alignItems: 'center',
         }}
       >
-        <Box display="flex" alignItems="center" gap={1}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <InfoIcon fontSize="small" color="action" />
           <Typography component="span" variant="caption" color="text.secondary">
             {proposedDate}
           </Typography>
         </Box>
 
-        <Box display="flex" alignItems="center" gap={2}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
           <Tooltip title="Comments">
             <span>
               <IconButton size="small" disabled>
@@ -344,7 +345,7 @@ function ProposalCard({ proposal }: { proposal: any }) {
           },
         }}
       >
-        <Stack spacing={1} px={1} py={0.5}>
+        <Stack spacing={1} sx={{ px: 1, py: 0.5 }}>
           <Typography component="div" variant="subtitle2">
             Share Link
           </Typography>

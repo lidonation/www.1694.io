@@ -1,5 +1,6 @@
 'use client';
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { summarizeReactions } from '@/lib/reactions';
 import { Typography } from '@mui/material';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -35,16 +36,40 @@ const Comment: React.FC<CommentProps> = ({
   latestComment,
 }) => {
   const [isReplying, setIsReplying] = useState(false);
-  const [userCommentReactions, setUserReactions] = useState({});
-  const [reactionCommentCounts, setReactionCounts] = useState({});
-  const [isHighlighted, setIsHighlighted] = useState(false);
+  const [userCommentReactions, setUserReactions] = useState(
+    () => summarizeReactions(comment.reactions, currentVoter).mine,
+  );
+  const [reactionCommentCounts, setReactionCounts] = useState<
+    Record<string, number>
+  >(() => summarizeReactions(comment.reactions, currentVoter).counts);
+  // Re-sync the optimistic reaction state when the server data or voter changes.
+  const [reactionSource, setReactionSource] = useState({
+    reactions: comment.reactions,
+    voter: currentVoter,
+  });
+  if (
+    reactionSource.reactions !== comment.reactions ||
+    reactionSource.voter !== currentVoter
+  ) {
+    const { mine, counts } = summarizeReactions(
+      comment.reactions,
+      currentVoter,
+    );
+    setReactionSource({ reactions: comment.reactions, voter: currentVoter });
+    setUserReactions(mine);
+    setReactionCounts(counts);
+  }
+  // currentLatestComment starts as latestComment and is only ever cleared.
+  const [isHighlighted, setIsHighlighted] = useState(!!latestComment);
   const [currentLatestComment, setCurrentLatestComment] =
     useState(latestComment);
-  const [commentContent, setCommentContent] = useState(null);
+  const commentContent = useMemo(
+    () => processContent(comment.content),
+    [comment.content],
+  );
 
   useEffect(() => {
     if (currentLatestComment) {
-      setIsHighlighted(true);
       const timer = setTimeout(() => {
         setIsHighlighted(false);
         setCurrentLatestComment(null);
@@ -71,34 +96,6 @@ const Comment: React.FC<CommentProps> = ({
   });
 
   type InputType = z.infer<typeof FormSchema>;
-
-  useEffect(() => {
-    const updatedUserReactions = comment.reactions.reduce((acc, reaction) => {
-      if (reaction.voter === currentVoter) {
-        acc[reaction.type] = true;
-      }
-      return acc;
-    }, {});
-    setUserReactions(updatedUserReactions);
-    const initialReactionsCount = {
-      like: comment.reactions.filter((reaction) => reaction.type === 'like')
-        .length,
-      thumbsup: comment.reactions.filter(
-        (reaction) => reaction.type === 'thumbsup',
-      ).length,
-      thumbsdown: comment.reactions.filter(
-        (reaction) => reaction.type === 'thumbsdown',
-      ).length,
-      rocket: comment.reactions.filter((reaction) => reaction.type === 'rocket')
-        .length,
-    };
-    setReactionCounts(initialReactionsCount);
-  }, [comment.reactions, currentVoter]);
-
-  useEffect(() => {
-    const content = () => processContent(comment.content);
-    setCommentContent(content);
-  }, [comment.content]);
 
   const reactionIcons = {
     like: '/svgs/reactions/heart.svg',

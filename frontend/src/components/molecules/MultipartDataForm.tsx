@@ -5,13 +5,13 @@ import { HtmlTooltip } from '../atoms/HoverChip';
 import { urls } from '@/constants';
 import axiosInstance from '@/services/axiosInstance';
 import { CircularProgress } from '@mui/material';
-import { MDXEditorMethods } from '@mdxeditor/editor';
+import type { MarkdownEditorHandle } from '@/models/editor';
 interface MultipartDataFormProps {
   activeForm: string;
   setImagePayload?: (payload: any) => void;
   setLinkPayload?: (payload: any) => void;
   nullify: () => void;
-  editor?: MDXEditorMethods | any; // any type of editor
+  editor?: MarkdownEditorHandle; // any type of editor
 }
 const MultipartDataForm = ({
   activeForm,

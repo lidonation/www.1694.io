@@ -1,7 +1,7 @@
 import { InjectQueue } from '@nestjs/bullmq';
 import { Injectable } from '@nestjs/common';
 import { QueueJob, Queues } from './queue.types';
-import { Job, Queue } from 'bullmq';
+import { Job, Queue, type JobsOptions } from 'bullmq';
 
 @Injectable()
 export class QueueService {
@@ -14,12 +14,12 @@ export class QueueService {
    * Adds a job to the specified queue.
    * @param queue The queue to which the job should be added.
    * @param data The data to be processed by the job.
-   * @param options Optional job options including repeat patterns
+   * @param options Optional options for this one-off job
    */
   async addToQueue<T>(
     queue: Queues,
     jobPayload: QueueJob<T>,
-    options?: { repeat?: { pattern: string } },
+    options?: JobsOptions,
   ) {
     if (queue === Queues.DREP_CLAIM) {
       return await this.drepClaimQueue.add(

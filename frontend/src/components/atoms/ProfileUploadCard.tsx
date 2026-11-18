@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import Button from './Button';
 import { useGlobalNotifications } from '@/context/globalNotificationContext';
 interface ProfileUploadCardProps {
@@ -28,15 +28,12 @@ const ProfileUploadCard = ({
     onChange,
     ...rest
   } = registerUrl('profileUrl');
-  useEffect(() => {
-    if (currentProfileUrl) {
-      const cleanedUrl = decodeURIComponent(currentProfileUrl).replace(
-        /^"|"$/g,
-        '',
-      );
-      setPreview(cleanedUrl);
-    }
-  }, [currentProfileUrl]);
+  // Show the saved image whenever a different saved URL arrives.
+  const [shownProfileUrl, setShownProfileUrl] = useState<string | undefined>();
+  if (currentProfileUrl && currentProfileUrl !== shownProfileUrl) {
+    setShownProfileUrl(currentProfileUrl);
+    setPreview(decodeURIComponent(currentProfileUrl).replace(/^"|"$/g, ''));
+  }
   const preventDefault = (e) => {
     e.preventDefault();
     e.stopPropagation();

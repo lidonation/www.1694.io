@@ -38,9 +38,8 @@ export const DelegatedTo = ({ className }: DelegatedToProps) => {
     >
       <Box className="flex w-full justify-start">
         <Typography
-          fontSize="0.85rem"
-          fontWeight={500}
           className="w-auto rounded-3xl bg-gray-800 px-2 py-1"
+          sx={{ fontSize: '0.85rem', fontWeight: 500 }}
         >
           {!!currentDelegation?.drep_view ? 'Delegating' : 'Not Delegating'}
         </Typography>
@@ -49,12 +48,12 @@ export const DelegatedTo = ({ className }: DelegatedToProps) => {
         {currentDelegation && dRep && (
           <>
             <Box>
-              <Typography fontSize="0.85rem" fontWeight={600}>
+              <Typography sx={{ fontSize: '0.85rem', fontWeight: 600 }}>
                 Delegated
               </Typography>
               <Box className="flex items-center overflow-hidden text-gray-300">
                 <Link href={`/dreps/${cip129Identifier}`}>
-                  <Typography fontSize="0.75rem" fontWeight={600}>
+                  <Typography sx={{ fontSize: '0.75rem', fontWeight: 600 }}>
                     (CIP-129) {shortenAddress(cip129Identifier, 12)}
                   </Typography>
                 </Link>
@@ -77,7 +76,7 @@ export const DelegatedTo = ({ className }: DelegatedToProps) => {
               </Box>
               <Box className="flex items-center overflow-hidden text-gray-300">
                 <Link href={`/dreps/${currentDelegation?.drep_view}`}>
-                  <Typography fontSize="0.75rem" fontWeight={600}>
+                  <Typography sx={{ fontSize: '0.75rem', fontWeight: 600 }}>
                     (Legacy) {shortenAddress(currentDelegation?.drep_view, 12)}
                   </Typography>
                 </Link>
@@ -103,14 +102,13 @@ export const DelegatedTo = ({ className }: DelegatedToProps) => {
               </Box>
             </Box>
             <Box>
-              <Typography fontSize="0.85rem" fontWeight={600}>
+              <Typography sx={{ fontSize: '0.85rem', fontWeight: 600 }}>
                 Voting Power
               </Typography>
 
               <Typography
-                fontSize="0.75rem"
-                fontWeight={600}
                 className="overflow-hidden text-gray-300"
+                sx={{ fontSize: '0.75rem', fontWeight: 600 }}
               >
                 ₳ {formattedAda(dRep?.voting_power, 2)}
               </Typography>
@@ -121,9 +119,8 @@ export const DelegatedTo = ({ className }: DelegatedToProps) => {
           <Box className="space-y-2">
             <Box className="space-y-1">
               <Typography
-                fontSize="0.75rem"
-                fontWeight={600}
                 className="w-full tracking-wide text-wrap text-gray-300"
+                sx={{ fontSize: '0.75rem', fontWeight: 600 }}
               >
                 You have not yet delegated to a DRep, consider selecting one on
                 the GovTool website.

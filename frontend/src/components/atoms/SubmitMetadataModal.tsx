@@ -58,26 +58,13 @@ const SubmitMetadataModal = ({
   const { addErrorAlert, addSuccessAlert } = useGlobalNotifications();
   const [metadataUrl, setMetadataUrl] = useState('');
   const [isSubmittingToIPFS, setIsSubmittingToIPFS] = useState(false);
-  const [isDirectOwner, setIsDirectOwner] = useState(false);
-
-  useEffect(() => {
-    switch (true) {
-      case isCurrentlyClaiming === 'yes':
-        setIsDirectOwner(
-          isCurrentOwnerOfDRepToClaim && activeWallet === AuthMethod.HOT_WALLET,
-        );
-        break;
-      case !!extraData?.voteUpdate:
-        setIsDirectOwner(
-          extraData.voteUpdate.isOwner &&
-            activeWallet === AuthMethod.HOT_WALLET,
-        );
-        break;
-      default:
-        setIsDirectOwner(activeWallet === AuthMethod.HOT_WALLET);
-        break;
-    }
-  }, [isCurrentlyClaiming, activeWallet, isCurrentOwnerOfDRepToClaim]);
+  const isHotWallet = activeWallet === AuthMethod.HOT_WALLET;
+  const isDirectOwner =
+    isCurrentlyClaiming === 'yes'
+      ? !!isCurrentOwnerOfDRepToClaim && isHotWallet
+      : extraData?.voteUpdate
+        ? !!extraData.voteUpdate.isOwner && isHotWallet
+        : isHotWallet;
 
   useEffect(() => {
     const initiateMetadata = async () => {

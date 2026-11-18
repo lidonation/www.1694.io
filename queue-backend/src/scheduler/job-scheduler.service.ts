@@ -1,7 +1,8 @@
 import { Injectable, OnModuleInit, Logger } from '@nestjs/common';
 import { InjectQueue } from '@nestjs/bullmq';
 import { Queue } from 'bullmq';
-import { Queues, JobTypes } from '../queue.types';
+import { Queues } from '../queue.types';
+import schedules from './recurring-jobs.json';
 
 @Injectable()
 export class JobSchedulerService implements OnModuleInit {
@@ -26,68 +27,31 @@ export class JobSchedulerService implements OnModuleInit {
 
   async scheduleRecurringJobs() {
     try {
-      // Stake Sync - Hourly
-      await this.stakeSyncQueue.add(
-        JobTypes.STAKE_SYNC,
-        {},
-        {
-          repeat: { pattern: '0 * * * *' },
-          jobId: 'stake-sync-recurring', // Static ID to prevent duplicates
-        },
-      );
-      this.logger.log('Scheduled recurring stake sync job (Hourly)');
-
-      // Governance Sync - Daily at midnight
-      await this.governanceSyncQueue.add(
-        JobTypes.GOVERNANCE_SYNC,
-        {},
-        {
-          repeat: { pattern: '0 0 * * *' },
-          jobId: 'governance-sync-recurring', // Static ID to prevent duplicates
-        },
-      );
-      this.logger.log(
-        'Scheduled recurring governance sync job (Daily at midnight)',
-      );
-
-      // Proposals Sync - Every 6 hours
-      await this.proposalsSyncQueue.add(
-        JobTypes.PROPOSALS_SYNC,
-        { forceRefresh: false },
-        {
-          repeat: { pattern: '0 */6 * * *' },
-          jobId: 'proposals-sync-recurring',
-          removeOnComplete: 5,
-          removeOnFail: 5,
-        },
-      );
-      this.logger.log('Scheduled recurring proposals sync job (Every 6 hours)');
-
-      // DRep Votes Sync - Weekly (Sunday at midnight)
-      await this.drepVotesSyncQueue.add(
-        JobTypes.DREP_VOTES_SYNC,
-        { forceRefresh: false },
-        {
-          repeat: { pattern: '0 0 * * 0' },
-          jobId: 'drep-votes-sync-recurring',
-        },
-      );
-      this.logger.log('Scheduled recurring DRep votes sync job (Weekly)');
-
-      // Timeline Watcher - Every minute
-      await this.timelineWatcherQueue.add(
-        JobTypes.TIMELINE_WATCHER,
-        {},
-        {
-          repeat: { pattern: '*/1 * * * *' },
-          jobId: 'timeline-watcher-recurring',
-        },
-      );
-      this.logger.log(
-        'Scheduled recurring timeline watcher job (Every minute)',
-      );
+      const queues: Record<string, Queue> = {
+        [Queues.STAKE_SYNC]: this.stakeSyncQueue,
+        [Queues.GOVERNANCE_SYNC]: this.governanceSyncQueue,
+        [Queues.PROPOSALS_SYNC]: this.proposalsSyncQueue,
+        [Queues.DREP_VOTES_SYNC]: this.drepVotesSyncQueue,
+        [Queues.TIMELINE_WATCHER]: this.timelineWatcherQueue,
+      };
+      for (const job of schedules) {
+        const queue = queues[job.queue];
+        if (!queue) throw new Error(`Unknown recurring queue: ${job.queue}`);
+        await queue.upsertJobScheduler(
+          job.id,
+          { pattern: job.pattern },
+          {
+            name: job.name,
+            data: job.data,
+            opts: job.opts,
+          },
+        );
+        this.logger.log(`Scheduled recurring job ${job.id} (${job.pattern})`);
+      }
     } catch (error) {
-      this.logger.error(`Failed to schedule recurring jobs: ${error.message}`);
+      this.logger.error(
+        `Failed to schedule recurring jobs: ${error instanceof Error ? error.message : 'unknown scheduler error'}`,
+      );
     }
   }
 }

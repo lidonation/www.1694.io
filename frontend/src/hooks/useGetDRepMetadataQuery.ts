@@ -1,6 +1,6 @@
 'use client';
 import { QUERY_KEYS } from '@/constants/queryKeys';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import { getDRepMetadata } from '@/services/requests/getDRepMetadata';
 import { convertDrepPhraseToCIP105 } from '@/lib';
 
@@ -11,7 +11,7 @@ export const useGetDRepMetadataQuery = (voterId: string) => {
       const cip105Id = convertDrepPhraseToCIP105(voterId);
       return await getDRepMetadata(cip105Id);
     },
-    enabled: typeof window !== 'undefined' && !!voterId,
+    enabled: !!voterId,
     retry: 2,
     refetchOnWindowFocus: false,
   });

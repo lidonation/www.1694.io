@@ -14,13 +14,20 @@
     "moduleResolution": "bundler",
     "resolveJsonModule": true,
     "isolatedModules": true,
-    "jsx": "preserve",
+    "jsx": "react-jsx",
     "plugins": [
       {
         "name": "next"
       }
     ],
-    "target": "ES2017"
+    "target": "ES2017",
+    "types": [
+      "node",
+      "jest",
+      "@testing-library/jest-dom",
+      "next",
+      "next/image-types/global"
+    ]
   },
   "include": [
     "next-env.d.ts",
@@ -33,5 +40,5 @@
     "src/app/[locale]/page.js",
     ".next/dev/types/**/*.ts"
   ],
-  "exclude": ["node_modules"]
+  "exclude": ["node_modules", "cypress", "cypress.config.ts"]
 }

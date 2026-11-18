@@ -92,11 +92,13 @@ export const WalletOptionButton: FC<WalletOption> = ({ ...props }) => {
       <div className="h-6 w-6" />
       {walletBeingConnected === name && (
         <Box
-          position="absolute"
-          left={0}
-          right={0}
-          display="flex"
-          justifyContent="center"
+          sx={{
+            position: 'absolute',
+            left: 0,
+            right: 0,
+            display: 'flex',
+            justifyContent: 'center',
+          }}
         >
           <CircularProgress size={26} />
         </Box>

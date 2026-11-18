@@ -9,11 +9,15 @@ interface Props {
 export function ModalHeader({ children, sx }: Props) {
   return (
     <Typography
-      marginBottom="8px"
-      fontSize="28px"
-      fontWeight="500"
-      textAlign="center"
-      sx={sx}
+      sx={[
+        {
+          marginBottom: '8px',
+          fontSize: '28px',
+          fontWeight: '500',
+          textAlign: 'center',
+        },
+        ...(Array.isArray(sx) ? sx : [sx]),
+      ]}
     >
       {children}
     </Typography>

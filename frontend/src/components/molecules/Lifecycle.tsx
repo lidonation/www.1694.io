@@ -16,7 +16,7 @@ import {
   Forum as DeliberationIcon,
   HowToVote as VotingIcon,
   Gavel as RatificationIcon,
-  PlayCircleOutline as EnactmentIcon,
+  PlayCircleOutlined as EnactmentIcon,
 } from '@mui/icons-material';
 
 import { StepConnector, stepConnectorClasses, styled } from '@mui/material';
@@ -46,7 +46,7 @@ const ColorlibConnector = styled(StepConnector)(({ theme }) => ({
     borderRadius: 1,
   },
   // Vertical orientation styling
-  [`& .${stepConnectorClasses.lineVertical}`]: {
+  [`& .${stepConnectorClasses.vertical} .${stepConnectorClasses.line}`]: {
     width: 3,
     minHeight: 30,
     border: 0,
@@ -125,14 +125,16 @@ const GovernanceLifecycle = () => {
           {steps.map((step, index) => (
             <Step key={step.label} active={true} completed={false}>
               <StepLabel
-                StepIconComponent={() => (
-                  <div
-                    className="flex h-12 w-12 items-center justify-center rounded-2xl shadow-lg transition-transform hover:scale-110"
-                    style={{ backgroundColor: step.color, color: 'white' }}
-                  >
-                    <step.icon />
-                  </div>
-                )}
+                slots={{
+                  stepIcon: () => (
+                    <div
+                      className="flex h-12 w-12 items-center justify-center rounded-2xl shadow-lg transition-transform hover:scale-110"
+                      style={{ backgroundColor: step.color, color: 'white' }}
+                    >
+                      <step.icon />
+                    </div>
+                  ),
+                }}
               >
                 <div
                   className={`${!isMobile ? 'mt-6 text-center' : 'ml-6 py-1 text-left'}`}

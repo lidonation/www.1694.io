@@ -176,8 +176,8 @@ body {
 }
 
 .dual-bg {
-  background-image: url('/img/doublecoin-top.png'),
-    url('/img/doublecoin-bottom.png');
+  background-image:
+    url('/img/doublecoin-top.png'), url('/img/doublecoin-bottom.png');
   background-position:
     top right,
     bottom right;

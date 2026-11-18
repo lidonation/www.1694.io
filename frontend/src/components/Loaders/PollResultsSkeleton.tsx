@@ -17,9 +17,9 @@ const PollResultsSkeleton = () => {
       />
 
       <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-        <Stack direction="row" spacing={1} alignItems="center">
+        <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
           <Box>
-            <Stack direction="row" spacing={1} alignItems="center">
+            <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
               <Skeleton variant="text" width={30} />
               <Skeleton variant="text" width={120} />
               <Skeleton variant="text" width={60} sx={{ opacity: 0.7 }} />
@@ -27,9 +27,9 @@ const PollResultsSkeleton = () => {
           </Box>
         </Stack>
 
-        <Stack direction="row" spacing={1} alignItems="center">
+        <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
           <Box>
-            <Stack direction="row" spacing={1} alignItems="center">
+            <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
               <Skeleton variant="text" width={30} />
               <Skeleton variant="text" width={120} />
               <Skeleton variant="text" width={60} sx={{ opacity: 0.7 }} />
@@ -38,7 +38,7 @@ const PollResultsSkeleton = () => {
         </Stack>
       </Box>
 
-      <Box display="flex" justifyContent="center" className="p-4">
+      <Box className="p-4" sx={{ display: 'flex', justifyContent: 'center' }}>
         <Skeleton
           variant="rectangular"
           width={180}

@@ -347,7 +347,7 @@ export class ProposalsSyncWorker extends WorkerHost {
       'https://gateway.pinata.cloud/ipfs/',
     ];
 
-    let urlsToTry: string[] = [];
+    let urlsToTry: string[];
     if (url.startsWith('ipfs://')) {
       const ipfsHash = url.replace('ipfs://', '');
       urlsToTry = gateways.map((g) => `${g}${ipfsHash}`);

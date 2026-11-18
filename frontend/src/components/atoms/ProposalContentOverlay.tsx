@@ -12,9 +12,9 @@ import {
 import { TransitionProps } from '@mui/material/transitions';
 import {
   Close,
-  CheckCircleOutline,
+  CheckCircleOutlined as CheckCircleOutline,
   HighlightOff,
-  RemoveCircleOutline,
+  RemoveCircleOutlined as RemoveCircleOutline,
 } from '@mui/icons-material';
 import MarkdownParser from './MarkdownParser';
 import GovernanceLifecycleBadge from './GovernanceLifecycleBadge';
@@ -352,24 +352,26 @@ export const ProposalContentOverlay = ({
       fullScreen={isMobile}
       maxWidth="sm"
       fullWidth
-      TransitionComponent={isMobile ? SlideUp : undefined}
-      PaperProps={{
-        sx: {
-          borderRadius: isMobile ? '16px 16px 0 0' : '16px',
-          ...(isMobile && {
-            position: 'fixed',
-            bottom: 0,
-            left: 0,
-            right: 0,
-            top: 'auto',
-            margin: 0,
-            maxHeight: '92vh',
-          }),
-          overflow: 'hidden',
-          display: 'flex',
-          flexDirection: 'column',
+      slotProps={{
+        paper: {
+          sx: {
+            borderRadius: isMobile ? '16px 16px 0 0' : '16px',
+            ...(isMobile && {
+              position: 'fixed',
+              bottom: 0,
+              left: 0,
+              right: 0,
+              top: 'auto',
+              margin: 0,
+              maxHeight: '92vh',
+            }),
+            overflow: 'hidden',
+            display: 'flex',
+            flexDirection: 'column',
+          },
         },
       }}
+      slots={{ transition: isMobile ? SlideUp : undefined }}
     >
       {/* ── Header: title prominent + close; vote badge row below ── */}
       <div className="border-b border-gray-100 px-5 pt-4 pb-3">

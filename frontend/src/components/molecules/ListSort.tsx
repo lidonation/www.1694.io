@@ -1,6 +1,6 @@
 'use client';
 
-import React, { MouseEvent, useEffect, useState } from 'react';
+import React, { MouseEvent, useEffect, useRef, useState } from 'react';
 import Popover from '@mui/material/Popover';
 import {
   Box,
@@ -34,8 +34,7 @@ type ListSortProps = {
 
 export default function ListSort({ tableType, sortOptions }: ListSortProps) {
   const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
-  const [isFiltering, setIsFiltering] = useState(false);
-  const [isInitializing, setIsInitializing] = useState(true);
+  const hasRestoredSort = useRef(false);
 
   const searchParams = useSearchParams();
   const pathName = usePathname();
@@ -43,31 +42,26 @@ export default function ListSort({ tableType, sortOptions }: ListSortProps) {
   const params = new URLSearchParams(searchParams.toString());
   const sort = searchParams.get('sort');
   const order = searchParams.get('order');
+  const isFiltering = !!(sort && order);
 
+  // First run: restore the saved sort when the URL has none (and do not
+  // overwrite it before the URL catches up). Later runs persist the URL sort.
   useEffect(() => {
-    if (!sort && !order) {
-      const savedSort = getItemFromLocalStorage(DREP_SORT_LS_KEY);
+    if (!hasRestoredSort.current) {
+      hasRestoredSort.current = true;
+      const savedSort =
+        !sort && !order && getItemFromLocalStorage(DREP_SORT_LS_KEY);
       if (savedSort?.sort && savedSort?.order) {
         params.set('sort', savedSort.sort);
         params.set('order', savedSort.order);
         replace(`${pathName}?${params.toString()}`);
+        return;
       }
     }
-
-    setIsFiltering(!!sortValue());
-    setIsInitializing(false);
-  }, []);
-
-  useEffect(() => {
-    if (isInitializing) return;
     sort && order
       ? setItemToLocalStorage(DREP_SORT_LS_KEY, { sort, order })
       : removeItemFromLocalStorage(DREP_SORT_LS_KEY);
-  }, [sort, order, isInitializing]);
-
-  useEffect(() => {
-    setIsFiltering(!!sortValue());
-  }, [searchParams]);
+  }, [sort, order]);
 
   const setSorts = (event: React.ChangeEvent<HTMLInputElement>) => {
     const value = event.target.value;
@@ -80,7 +74,6 @@ export default function ListSort({ tableType, sortOptions }: ListSortProps) {
       params.delete('sort');
       params.delete('order');
     }
-    setIsFiltering(true);
     replace(`${pathName}?${params.toString()}`);
   };
 
@@ -106,7 +99,6 @@ export default function ListSort({ tableType, sortOptions }: ListSortProps) {
   const resetSort = () => {
     params.delete('sort');
     params.delete('order');
-    setIsFiltering(false);
     replace(`${pathName}?${params.toString()}`);
   };
 

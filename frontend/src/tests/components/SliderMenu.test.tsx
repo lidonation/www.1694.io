@@ -5,6 +5,7 @@ import { usePathname as useNextPathname } from 'next/navigation';
 import { SliderMenu } from '@/components/organisms/SliderMenu';
 
 jest.mock('next/navigation', () => ({
+  ...jest.requireActual('next/navigation'),
   __esModule: true,
   usePathname: jest.fn(),
   useParams: () => ({ locale: 'de' }),

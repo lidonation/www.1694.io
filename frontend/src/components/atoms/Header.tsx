@@ -1,5 +1,5 @@
 'use client';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import WalletConnectButton from '@/components/molecules/WalletConnectButton';
 import { WalletInfoCard } from '@/components/molecules';
 import { Link } from '@/navigation';
@@ -17,15 +17,11 @@ const Header = () => {
     wallet: { isConnected, isConnecting },
   } = useWallet();
   const { openModal } = useModals();
-  const [networkName, setNetworkName] = useState('');
+  const networkName = CONFIGURED_NETWORK_NAME;
   const { isMobile } = useScreenDimension();
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
   const pathname = usePathname();
-  const [activeLink, setActiveLink] = useState(null);
-
-  useEffect(() => {
-    setNetworkName(CONFIGURED_NETWORK_NAME);
-  }, [CONFIGURED_NETWORK_NAME]);
+  const activeLink = pathname;
 
   const renderLogoOnNetworkChange = useCallback(() => {
     // Production domains always serve Cardano mainnet. The build-time
@@ -54,11 +50,6 @@ const Header = () => {
     // Default to voltaire logo
     return '/img/logos/voltaire-black.png';
   }, [networkName]);
-
-  useEffect(() => {
-    // Setting the active link based on the current pathname
-    setActiveLink(pathname);
-  }, [pathname]);
 
   //add event listener to the window to check if the screen is mobile
   return (

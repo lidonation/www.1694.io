@@ -1,7 +1,7 @@
 'use client';
 import React from 'react';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
-import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutline';
+import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutlined';
 import ProposalIdentityLoader from '../Loaders/ProposalIdentityLoader';
 import Link from 'next/link';
 import { Box } from '@mui/material';
