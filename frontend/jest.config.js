@@ -9,6 +9,8 @@ module.exports = {
   },
   testEnvironment: 'jsdom',
   setupFilesAfterEnv: ['<rootDir>/jest.setup.js'],
+  // ui-sdk ships ES modules only, so Babel must transform it like app code.
+  transformIgnorePatterns: ['/node_modules/(?!@ui-sdk/)'],
   transform: {
     '^.+\\.(js|jsx|ts|tsx)$': [
       'babel-jest',

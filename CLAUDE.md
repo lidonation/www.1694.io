@@ -58,6 +58,10 @@ As per the DeepLearning.AI methodology, you must use a strict SDD workflow. No u
    - Implement the minimum code required to make them pass.
 4. **Roadmap**: Help the user keep `docs/roadmap.md` updated as features move from backlog to completion.
 
+## Frontend UI behaviours (ui-sdk)
+
+Frontend UI work uses UI SDK. Follow the "Frontend UI behaviours (ui-sdk)" section of [AGENTS.md](AGENTS.md) before writing any component.
+
 <!-- gitnexus:start -->
 # GitNexus — Code Intelligence
 
