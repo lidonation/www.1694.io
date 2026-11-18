@@ -131,3 +131,22 @@ The `frontend` folder of a Next.js project using App Router contains several imp
 ```
 
 ```
+
+## Design tokens
+
+[`tokens.json`](../docs/specs/ui-ux/assets/tokens.json) is the source of truth for semantic colours, spacing, radius, breakpoints and the content cap. Regenerate and commit the CSS after changing tokens:
+
+```sh
+cd frontend
+node scripts/generate-tokens.cjs
+node scripts/generate-tokens.cjs --check
+yarn test --maxWorkers=6
+```
+
+Builds consume committed `src/assets/styles/tokens.css`; no generator runs during a build. The Jest drift test checks that the source and generated file agree.
+
+New code uses role utilities only: `bg-surface-raised`, `text-text-secondary`, `bg-action-primary`, `text-action-on-primary`, `border-border-control`, `ring-focus-ring` and `bg-status-warning-bg`. Do not add hex values or numbered palettes. Alpha roles (`bg-overlay-scrim`, `bg-state-hover`) include their source opacity. Light is the default; `[data-theme="dark"]` overrides the role values. Theme switching is a separate ticket.
+
+Use `p-space-1` through `p-space-9` (4, 8, 12, 16, 24, 32, 48, 64, 96 px), `gap-space-5`, `rounded-small`, `rounded-medium`, `rounded-large`, `rounded-pill` and `max-w-content` (1200 px). Spacing is namespaced deliberately: existing `p-5` stays at Tailwind's default 20 px. Breakpoint variants are `mobile:` (375 px reference), `tablet:` (768 px), `shell:` (1024 px), and `desktop:` (1280 px reference); emitted rem values follow Tailwind's breakpoint ordering at the standard 16 px initial font size. Existing `md:` and `lg:` remain unchanged.
+
+Legacy custom `--color-*` names are retained as aliases in the token file's `legacyColor` map. They pick up the nearest semantic role in both themes; this is a compatibility bridge, not a full dark-mode conversion of old screens (literal colours and MUI are unchanged). Font tokens and typography migration belong to ticket 0.2.
