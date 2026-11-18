@@ -1,6 +1,7 @@
 @layer ui-sdk;
 
 @import 'tailwindcss';
+@import './tokens.css';
 
 @theme {
   --breakpoint-3xl: 1840px;
@@ -13,54 +14,6 @@
   --spacing-3\/4: 75%;
 
   --font-primary: var(--font-poppins);
-
-  --color-primary-100: #d6e2ff;
-  --color-primary-200: #809cde;
-  --color-primary-300: #0033ad;
-  --color-primary-400: #001f68;
-  --color-primary-500: #001445;
-
-  --color-secondary-100: #ffefe6;
-  --color-secondary-200: #ffc19d;
-  --color-secondary-300: #ff640a;
-  --color-secondary-400: #993c06;
-  --color-secondary-500: #4c1e03;
-
-  --color-destructive-100: #f1f2f3;
-  --color-destructive-200: #c7cdd1;
-  --color-destructive-300: #73828c;
-  --color-destructive-400: #2e3438;
-  --color-destructive-500: #0b0d0e;
-
-  --color-complementary-100: #e2f2f6;
-  --color-complementary-200: #a0d3e0;
-  --color-complementary-300: #1c94b2;
-  --color-complementary-400: #082c35;
-  --color-complementary-500: #030f12;
-
-  --color-general-100: #ffefe6;
-  --color-general-200: #ffc19d;
-  --color-general-300: #ff640a;
-  --color-general-400: #993c06;
-  --color-general-500: #4c1e03;
-
-  --color-extra-200: #ffc19d;
-  --color-extra-300: #ff640a;
-  --color-extra-400: #993c06;
-  --color-extra-500: #4c1e03;
-
-  --color-bar: #6685ce;
-  --color-bar_back: #f7f9ff;
-  --color-shadow_1: #2f62dc;
-  --color-shadow_2: #00123d;
-  --color-stroke: #265573;
-  --color-menu_select: #c2eff2;
-  --color-active: #002379;
-  --color-titles: #242232;
-  --color-extra_red: #ff4d4d;
-  --color-extra_yellow: #ffc14c;
-  --color-extra_gray: #f3f5ff;
-  --color-success: #6fdf8e;
 }
 
 /*
@@ -86,7 +39,7 @@ html {
 }
 
 body {
-  @apply relative bg-linear-to-b from-[#E9EFFF] to-[#FFFFFF];
+  @apply bg-surface-page relative;
 }
 
 .base_container {

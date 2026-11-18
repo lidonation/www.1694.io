@@ -8,10 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 As a minor extension, we also keep a semantic version for the `UNRELEASED`
 changes.
 
-## [UNRELEASED]
+## [UNRELEASED] — 2.0.0
 
 ### Added
 - UI SDK (`@ui-sdk/react`, `@ui-sdk/core` 0.1.0-beta.10) for accessible UI behaviours in the 2.0 redesign, with its agent skill referenced from AGENTS.md and CLAUDE.md and Jest configured to load it.
+- Semantic light/dark design tokens are generated from one source; existing colour utilities remain available as aliases, with namespaced spacing and a 1200 px content utility (#246).
 - Budget Proposals identifies its 2025 archive, shows the newest record date, and warns when the upstream dataset is stale (issue #226).
 - Preview, production and governance indexer deploys give the backend and queue pods the four
   IPFS cluster settings (`IPFS_CLUSTER_API_URL`, `IPFS_CLUSTER_API_USER`,
