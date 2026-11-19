@@ -6,6 +6,7 @@ Design specification for [#238](https://gitlab.2lovelaces.io/voltaire/www.1694.i
 - Builds on [03 — design system and shell](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/36c597bb6f413f4ca6006d61f8223ea467233eb8/docs/specs/ui-ux/03-design-system-and-shell.md) and the [redesign brief](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/36c597bb6f413f4ca6006d61f8223ea467233eb8/docs/specs/ui-ux/01-redesign-brief.md) (decisions D3 and D8), both merged to `dev` in !527.
 - Code baseline: `dev` at `a7105a56850a`, read on 17 November 2026.
 - Status: drafted. Darlington answered the five open points on 17 November 2026 (section 14); the page as a whole still awaits his review. No independent design review yet.
+- Amended on 19 November 2026, with [spec 07](07-activity-and-governance.md): site preferences (section 15), a Preferences entry in every account menu and a fifth, not-signed-in variant (section 10). Penpot revision 768. Sections 1 to 14 otherwise describe revision 362.
 
 ## 1. What exists today
 
@@ -153,7 +154,7 @@ The same states serve every other transaction on the site (claiming and editing 
 | Username | `GovTool username` and `: invalid`, `: saving`, `: failed` | "Saved on GovTool" badge. Why a username is needed and that it is public. The field with its rule under it. Save username, Not now. Invalid input disables Save and says what is allowed |
 | Keep the sign-in | `GovTool sign-in: keep`, `: saving`, `: failed` | What is kept and why. "Yes, keep me signed in" and "No, ask me each time" |
 
-The account menu opens from the wallet button in the header and replaces the owner side bar (decision D8). Four variants on the `Account menu` boards:
+The account menu opens from the wallet button in the header and replaces the owner side bar (decision D8). Five variants on the `Account menu` boards; the fifth and the Preferences row were added on 19 November 2026 (section 15):
 
 | Variant | Contents |
 | --- | --- |
@@ -161,6 +162,9 @@ The account menu opens from the wallet button in the header and replaces the own
 | DRep owner | The same head; My DRep profile, Edit profile, Write a note, My voter page; Sign out |
 | Several profiles | A "Your profiles" list with the current one checked, long names truncated; then the owner entries for the current profile |
 | Signed in with a login file | "Signed in with a login file" in place of the wallet name |
+| Not signed in | "No wallet connected", the network label, Connect wallet, and Preferences. A proposal: see section 15.1 |
+
+Every signed-in variant has a **Preferences** row in its own group between the account entries and Sign out.
 
 "Sign out" replaces "Disconnect" everywhere because it also applies to a login file (decided by Darlington, 17 November 2026). The wallet dropdown and mobile menu on the shell boards of #237 were changed to match in revision 362.
 
@@ -244,3 +248,127 @@ Decisions by Darlington, 17 November 2026:
 3. The keep-me-signed-in period is two weeks. The code beside the checkbox also names 24 hours; that is for implementation to reconcile.
 4. A change of account in the wallet while signed in signs the person out (section 6).
 5. A signed-in person who owns no DRep sees "Claim a DRep profile" in the account menu, as drawn.
+
+## 15. Site preferences
+
+Added on 19 November 2026 at Darlington's request: "in the wallet dropdown menu, users should be able to set the site preferences which will be persisted to local storage. explorer preferences, and 4 to 5 others that make sense." Design only. Boards `Preferences`, `Preferences: saved`, `Preferences: could not save` and `Preferences: reset to defaults` on page `13 Wallet and account`, each at 1280 and 375 px in light and dark; flow "Set preferences" in View mode. Penpot revision 768.
+
+### 15.1 Where it opens from
+
+- **Signed in:** a Preferences row in the account menu, in every variant, above Sign out.
+- **Not signed in (proposal, to confirm):** the account menu sits behind the wallet button, so a visitor without a wallet would have no way in. Spec 03 already gives the wallet button a dropdown when no wallet is connected. The proposal is that this dropdown carries a Preferences row under Connect wallet, drawn as the fifth `Account menu` variant. The alternative is a Preferences link in the footer, which is easier to find for someone who never looks at the wallet button but puts a setting far from the controls it relates to. Both can coexist. Darlington to choose.
+- **Below 1024 px** the header's menu holds Language and Theme (spec 03). A Preferences row belongs in that menu beside them, signed in or not. It is specified here and not drawn: the shell boards on page `07 Shell` (wallet dropdown, mobile menu) were not changed, pending the answer above.
+- Preferences is a dialog, not a route. It has the modal anatomy of section 3, 560 px wide from 768 px. Closing it returns focus to the row that opened it. No URL changes, so nothing about a preference can be shared or bookmarked by accident.
+
+### 15.2 The six preferences
+
+| Preference | Choices (default first) | What it changes | Grounded in |
+| --- | --- | --- | --- |
+| Block explorer | **Cardanoscan**, Cexplorer, AdaStat | Every "View transaction", address and DRep explorer link on the site, on mainnet and preview | Five call sites build `${urls.cexplorerUrl}/tx/{hash}` by hand today; the #238 build tickets and Darlington's answer on #241 set Cardanoscan as the default |
+| Theme | **System**, Light, Dark | The colour theme | Spec 03's theme menu (Light, Dark, Match system) |
+| Language | The browser's language if supported, otherwise **English**; six languages | The interface language | Spec 03's language menu; `[locale]` is part of every route |
+| Ada amounts | **Full** (₳ 2,960,000.00), Short (₳ 2.96M) | How amounts in lists and tables are written | `lib/utils.ts` has `formatAsCurrency` (full) and `shortNumber` (K, M, B) and pages choose between them case by case |
+| Dates | **Date** (8 July 2026), Time since (3 days ago) | How dates in lists are written | The timeline and the source line already mix both; `formatNumberTimeToReadable` hard-codes `en-US` |
+| Time of day | **UTC** (14:02 UTC), My time zone (17:02, zone named) | Times on votes and transactions | Timeline vote times are drawn in UTC |
+
+Each choice is a group of toggle chips (the `Toggle chip` library component: the chosen one has a check mark and a heavier outline), or the Select button for Language because six chips do not fit. Ada amounts, Dates and Time of day show a one-line example of the current choice under the chips.
+
+Rules for the formatting preferences:
+
+- **Ada amounts.** Full writes amounts in lists, tables and dialogs out. Headline figures that the designs abbreviate (voting power on a profile, the home page figures) stay abbreviated. Short abbreviates lists and tables too. In both, the exact amount is available on focus and hover and to assistive technology. Anything the person is about to sign (a deposit, a fee, a delegation summary) is always written in full, whatever the preference.
+- **Dates.** The epoch is always shown beside the date in either style. With "Time since", the exact date and time are in the element's machine-readable value and on focus and hover.
+- **Time of day.** "My time zone" names the zone or offset beside the time, so a screenshot is never ambiguous.
+- Numbers, dates and the names of months follow the active language in every case.
+
+Considered and left out:
+
+| Candidate | Why not |
+| --- | --- |
+| Timeline default filters, default sort, rows per page | Specs 05 (decision 6), 06 (section 2) and 07 (section 3) say the URL alone decides what a page shows. A stored default would make the same link open differently for different people |
+| Remembered tab | The same rule. `DREP_LAST_TAB_*` in local storage is to be removed, not promoted to a preference |
+| DRep IDs shortened or in full | The copy button already gives the whole ID (spec 05, section 8), and full IDs do not fit a 375 px row |
+| Opening external links in the same tab | Spec 07's handoff rule is a new tab, so that 1694.io stays where it was |
+| Notifications, the two-week session | Kept by the server or the session, not by the browser's preferences |
+
+### 15.3 Theme and Language: one setting, two places
+
+The header keeps its language and theme buttons (spec 03). They are not removed and not duplicated: the header button and the row in Preferences read and write **the same stored value**, so changing one changes the other at once. Preferences says so under each ("The same setting as the theme button in the header").
+
+| | Header | Preferences |
+| --- | --- | --- |
+| Theme | Quick switch from 768 px; in the menu below | The same three choices |
+| Language | Quick switch from 768 px; in the menu below | The same six languages |
+| The other four | Not in the header | Only here |
+
+Language has one more rule. The language is part of every page address, and **a page address that names a language always wins**. Choosing a language in either place navigates to the same page in that language. The stored choice is used only when someone arrives at an address with no language in it.
+
+### 15.4 Behaviour and storage
+
+- **No Save button.** A choice applies at once and is written at once. A status line confirms it: "Saved on this device". Done closes the dialog.
+- **Reset to defaults** puts all six back, removes the stored entry and says "Reset to defaults · saved on this device", with Undo while the dialog stays open.
+- **On this device only.** One versioned entry in the browser's local storage for the site, for example `1694.preferences` holding `{ "v": 1, "explorer": "cardanoscan", … }`. Only values that differ from the defaults need to be stored. An unknown key or value is ignored and its default used.
+- **Per browser, not per account.** Preferences are not linked to a wallet, a stake address or a DRep. Signing in, signing out or switching account does not change them, and signing out does not clear them. Another browser or device starts from the defaults. The mainnet and preview sites are different origins and keep separate preferences.
+- **Nothing is sent to the server.** Preferences are not added to API requests, not stored with the session and not reported. The dialog says so in its first line. Two points need care, and both are flagged for implementation: the theme must be applied before first paint from local storage by an inline script, not from a cookie; and the language of a bare address is chosen on the server today (`proxy.js` redirects every address without a language to `/en`), where local storage cannot be read. Remembering the language for such an address therefore needs either a redirect in the browser or a cookie, and a cookie is sent to the server. That choice is open (15.7).
+- **Storage unavailable** (blocked by the browser, private mode, storage full): the choices still apply on the open tab, kept in memory, until it is closed. The dialog shows a warning, "We could not save your preferences", says why and for how long the choices hold, and offers Try again. Nothing else on the site depends on preferences being saved, and no page shows an error because of it.
+- **Other tabs** of the site pick up a change when it is written.
+- **Server-rendered pages** are produced with the defaults, since the server cannot read local storage. Preferences are applied in the browser without a visible flash of the wrong theme, and explorer links are complete before they can be followed.
+- Preferences never hold a filter, a sort order, a page number or a tab.
+
+### 15.5 Explorer links
+
+One function builds every explorer URL from the kind of link, the identifier, the site's network and the preference. No component concatenates one.
+
+| Explorer | Transaction | Stake address | DRep | Preview host |
+| --- | --- | --- | --- | --- |
+| Cardanoscan (default) | `cardanoscan.io/transaction/{hash}` | `cardanoscan.io/stakekey/{address}` | `cardanoscan.io/drep/{id}` | `preview.cardanoscan.io` |
+| Cexplorer | `cexplorer.io/tx/{hash}` | `cexplorer.io/stake/{address}` | `cexplorer.io/drep/{id}` | `preview.cexplorer.io` |
+| AdaStat | `adastat.net/transactions/{hash}` | `adastat.net/accounts/{address}` | `adastat.net/dreps/{id}` | `preview.adastat.net` |
+
+Only the Cexplorer transaction pattern is in the code today. The other patterns and the preview hosts were written from memory of those sites and could not be fetched while this was written (the explorers refuse automated requests). **Verify each one before it ships**, and make them configuration, not constants. If an explorer has no page for a kind of link on a network, that link falls back to the default explorer and does not break.
+
+The link text stays "View transaction ↗" whatever the preference; its accessible name includes the explorer ("View transaction on Cardanoscan, opens in a new tab"). AdaStat as the second link on a governance action (spec 07, section 8) is separate from this preference and does not change with it.
+
+### 15.6 States, accessibility and coverage
+
+| State | Board family | What is drawn |
+| --- | --- | --- |
+| Defaults | `Preferences` | The six groups at their defaults; Done, Reset to defaults |
+| Saved | `Preferences: saved` | Cexplorer and Short chosen; "Saved on this device" |
+| Could not save | `Preferences: could not save` | The same choices; the warning with Try again |
+| Reset | `Preferences: reset to defaults` | Defaults again; "Reset to defaults · saved on this device" and Undo |
+| Entry | `Account menu` | The Preferences row in the four signed-in variants and the not-signed-in variant |
+
+- Each chip group is a radio group with a visible label: arrow keys move the choice, Tab moves between groups. The Language select is labelled. Chips are 36 px tall with 8 px between them; rows in the menu are 44 px.
+- "Saved on this device", the reset message and the warning are announced politely, once per change. Focus stays on the control that was used.
+- The chosen chip is marked by a check and outline weight, not by colour alone.
+- At 375 px the dialog is the screen width less 16 px each side, chips wrap, and Done is full width above Reset to defaults.
+- 16 new boards (four states at 1280 and 375 px, light and dark). The 16 `Account menu` boards were redrawn with the new row and variant, including the five translated languages. The Preferences dialog itself is drawn in English only; "Preferences" in the menu is translated, as an unreviewed draft.
+
+### 15.7 For Darlington to confirm
+
+1. How a visitor who is not signed in reaches Preferences: the wallet button's dropdown as drawn, a footer link, or both (15.1).
+2. Whether remembering the language for an address that names none may use a cookie (15.4). If not, the language is chosen in the browser after the page loads, or not remembered.
+3. The defaults, in particular UTC for the time of day and Full for ada amounts.
+4. AdaStat as a third explorer choice, alongside its role as the second link on governance actions.
+
+### 15.8 Acceptance criteria for implementation
+
+1. Preferences opens from the account menu when signed in and by the agreed route when not, at every width.
+2. Changing the block explorer changes every transaction, address and DRep explorer link on the site, on both networks, with no link left pointing at a hard-coded explorer.
+3. Theme and Language in Preferences and in the header always show the same value. A URL that names a language is never overridden.
+4. Every preference survives a reload and a sign-out, differs between two browsers, and is absent from every request the site makes.
+5. With storage blocked, choices apply for the tab, the warning is shown, and no page fails.
+6. Reset restores all six defaults and removes the stored entry.
+7. No preference stores or restores a filter, sort order, page or tab.
+8. Amounts being signed are written in full whatever the Ada amounts preference.
+
+### 15.9 What has and has not been checked
+
+Checked on 19 November 2026 at Penpot revision 768, together with the #241 boards; the full table is in [spec 07, section 14](07-activity-and-governance.md#14-evidence-and-open-limitations).
+
+- Geometry, target size, overlap, contrast and text fit pass for the whole file with no failures, the 16 preferences boards and 16 account menu boards included.
+- All 16 preferences boards and five account menu boards were rendered by Penpot; three preferences boards and one account menu board were looked at closely.
+- Clicked in Penpot's viewer: account menu to Preferences, a choice to Saved, Saved to Reset, and Done back to the menu at 375 px dark. The other 56 preference links were checked by structure only.
+- Board ids (1280 px light): Account menu `a65ed77d-1058-53a9-b06d-4793ea3a523d`, Preferences `8d316351-ed2f-56c2-a2f7-804d36ac6205`, saved `2dd44404-ca11-5016-ac1c-f6f054d45653`, could not save `4450359b-382c-5c9c-acdf-bed7647e1aa5`, reset `7f957076-7004-53a2-abb5-b49ca2487c91`.
+
+Not checked: the explorer URL patterns (15.5); any behaviour of local storage, which a design file cannot run; the shell boards on page 07, which still show the menu without a Preferences row; translations of the dialog, which is English only; no independent design review.

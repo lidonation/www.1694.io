@@ -9,6 +9,7 @@ Design specification for [#240](https://gitlab.2lovelaces.io/voltaire/www.1694.i
 | Dependencies | [01 — brief](01-redesign-brief.md), [02 — brand](02-brand-and-logo.md), [03 — system and shell](03-design-system-and-shell.md), [04 — wallet and ownership](04-wallet-and-ownership.md), [05 — discovery](05-drep-discovery.md) |
 | Approved decisions | Two steps: **Edit → Review and publish**. Details and links share the Edit page. Ownership verification reuses #238, not a third editing step. A profile Notes tab is approved; its content belongs to #242 |
 | Design source | Penpot `1694.io 2.0`, publication read-back **revision 641**, pages 15 Profiles and 12 Prototype; references and evidence below |
+| Amended | 19 November 2026, with [spec 07](07-activity-and-governance.md): section 13. Voter tab label on the boards, default explorer, and the page 15 prototype links. Penpot revision 768 |
 
 Historical baselines in specs 01–05 describe what was read at the time; they do not change this release target. Requirements below are proposed build behaviour unless explicitly identified as existing. Pending evidence is not a pass.
 
@@ -41,7 +42,7 @@ Paths below are relative to `frontend/src/` unless otherwise stated.
 | Validation gap | `handleValidation` throws when `status` is truthy, but a response with `valid: false` and no status does not explicitly prevent certificate construction | Publishing must require a positive validation result; do not claim the current UI enforces this |
 | Completion | Step 4 routes directly to success if `isUpdating` is absent; successful callback clears draft and may include a hash | “No changes”, submitted, confirmed and indexed must not share an unconditional success claim |
 | Delegators | `DRepDelegators.tsx` reads `page`, `sort`, `order`; sorts by power/epoch and links stake addresses to voter pages | Keep these controls and URL state; empty and failed fetch are distinct |
-| Voter overview | `VoterWalletStats.tsx` and `VoterDelegationHistory.tsx` show stake/delegation and history. History labels its first row Current and links transactions to Cexplorer | Do not infer current delegation solely from array position without a data contract |
+| Voter overview | `VoterWalletStats.tsx` and `VoterDelegationHistory.tsx` show stake/delegation and history. History labels its first row Current and links transactions to Cexplorer. `VoterDashboardTabs.tsx` labels the tabs Profile and Impact | Do not infer current delegation solely from array position without a data contract. Tabs read Overview and Impact. Transactions open in the reader's chosen explorer, Cardanoscan by default (spec 04, section 15) |
 | Voter fetch | `useGetVoterDataByIdentityQuery.ts` exposes data/loading but not query error to its consumer | Designed retry/error states need hook/API integration |
 
 Other reusable source: `components/atoms/MetadataViewer.tsx`, `MetadataEditor.tsx`, `ProfileUploadCard.tsx`, `ProfileSubmitArea.tsx`, `components/organisms/NewProfile.tsx`, `lib/metadataProcessor.ts`, `lib/indexedDb.ts`, `hooks/useGetDRepDelegators.ts`, and `components/voters/VoterDashboardTabs.tsx`.
@@ -67,7 +68,7 @@ Routes are shown without their locale prefix. Preserve the active locale and net
 
 Route reuse avoids unnecessary URL churn; the displayed progress has exactly two steps even while legacy paths exist. Direct entry without a selected DRep/draft must offer recovery to the appropriate profile or Edit, not publish an empty payload. Do not place draft contents, signature material or tokens in URLs.
 
-Profile navigation: **Profile · Timeline · Votes · Delegators · Notes**. Timeline/Votes/Notes destinations need their owning implementations before being presented as working links. Voter navigation: **Overview · Impact**. These are navigation links with `aria-current`, not in-page widgets pretending to change the URL.
+Profile navigation: **Profile · Timeline · Votes · Delegators · Notes**. Timeline/Votes/Notes destinations need their owning implementations before being presented as working links. Voter navigation: **Overview · Impact** (confirmed by Darlington on 19 November 2026; the page 15 voter boards read "Profile · Impact" until revision 722 and now match this document). These are navigation links with `aria-current`, not in-page widgets pretending to change the URL.
 
 “Back to DReps” restores the directory URL (search, sort, filters, page) when available, as in spec 05. On a directly opened profile it falls back to the directory. The browser Back button must still work. Delegator → voter → DRep is a real navigable path, not a modal trap.
 
@@ -96,7 +97,7 @@ Only the matched owner sees a draft/resume notice. Public visitors always see pu
 - At narrow widths use stacked, labelled rows/cards rather than an unreadable squeezed table. The address copy action and profile link remain separate targets.
 - Voter overview shows public chain identity, stake, delegation status/current target and available history. “Your voter page” is an authenticated shortcut under #238; it does not imply that public chain history at a shared voter URL is secret.
 - Distinguish a DRep target, Always abstain and Always no confidence. Do not manufacture a person-profile link for an automatic option or treat it as no delegation.
-- History shows target, date, epoch and transaction link; identify the current target from an authoritative field/contract, not an assumed first result. Explain external explorer destinations and use the current network.
+- History shows target, date, epoch and transaction link; identify the current target from an authoritative field/contract, not an assumed first result. Explain external explorer destinations and use the current network. The explorer is the reader's preference, Cardanoscan by default ([spec 04, section 15](04-wallet-and-ownership.md#15-site-preferences)); the boards say "Transactions open in Cardanoscan."
 - Do not expose off-chain email, login identity, account labels or restricted notes through voter or delegator rows. No voter-edit/claim workflow is introduced here.
 
 ## 6. Owner workflow: two steps
@@ -272,3 +273,16 @@ Initial live read was revision **641**. Opening the native workspace was followe
 Durable evidence (conversation Files; IDs do not grant access): eight current native screenshots and text-bound captures `23f1579fc6df410d8b8ab1faab45bb91`; five recovery screenshots/text-bound captures `b728d8ca458644dbbc85ed1ac97a6ecd`; final live read-back, validator output and reproducible click method/results `444ca344975a4dd98e72fb9e32bb01d7`. Initial revision-641 screenshot archive: `6717ab2d74324e1aacac0e54c1419b81`.
 
 Reproduction: use the current API grant, not a password login; intercept native `/api/` requests with token auth. Native viewer now redirects to `?screen=viewer`; wait for the actual header and visible board SVG before clicking. Determine board index from reversed root shape order rather than hardcoding a historical index. Never replay publication to check it. `/impeccable-design` was unavailable; the Lido design rendered-critique workflow was used instead.
+
+## 13. Amendments, 19 November 2026
+
+Made with [spec 07](07-activity-and-governance.md) after Darlington's review of #241. Sections 1 to 12 describe revision 641 except where they are marked.
+
+| Change | Before | Now, at Penpot revision 768 |
+| --- | --- | --- |
+| Voter tab label | The page 15 voter boards, and the Impact boards on page 16, read "Profile · Impact" while section 3 said "Overview · Impact" | Boards and document both read **Overview · Impact**, in all six languages (translations are unreviewed drafts). 28 voter boards on page 15 redrawn |
+| Explorer wording | "Transactions open in Cexplorer." under the delegation history | "Transactions open in Cardanoscan.", the default of the block explorer preference |
+| Timeline and Votes tabs | Placeholders owned by #241 | Designed on page 16 (spec 07). The two placeholder boards on page 15 were already retired at revision 681 |
+| Prototype links on page 15 | 106 links pointed at boards on page 12 (Delegate, the breadcrumb to the directory, the Timeline, Votes and Notes tabs, Write a note, Switch account). Penpot's viewer does not follow a link to another page: it lands on the last board of the current page | 6 were pointed at the Notes placeholder on page 15 (1280 px light); the other 100 were removed. Page 15 now has 318 links to its own boards and 40 Back links, and none to another page. The journey across screens is on page 12, unchanged |
+
+Section 12's count of interaction records (1,291, at revision 641) predates these changes and the #241 boards. At revision 768 the guarded writer's read-back resolves every link destination in the file, with none broken; the figures are in spec 07, section 14.

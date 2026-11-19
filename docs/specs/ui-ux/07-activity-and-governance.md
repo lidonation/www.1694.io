@@ -1,0 +1,371 @@
+# 07 — Activity, governance context and GovTool handoffs
+
+Design specification for [#241](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/241). **Design only:** this document does not implement or validate the application.
+
+| | |
+| --- | --- |
+| Target | Branch from and merge into **`release/2.0.0`** |
+| Source inspected | `release/2.0.0` at `9cb4b8a787a892185c55c44238a005fe338fc5f7`, read on 19 November 2026 |
+| Dependencies | [01 — brief](01-redesign-brief.md), [03 — system and shell](03-design-system-and-shell.md), [04 — wallet, ownership and preferences](04-wallet-and-ownership.md), [05 — discovery](05-drep-discovery.md), [06 — profiles](06-profiles-and-metadata.md) |
+| Decisions | Darlington reviewed the boards on 19 November 2026 and answered the eight open questions; they are recorded in section 12. Two of the answers were read in the way stated there and still need his confirmation |
+| Design source | Penpot `1694.io 2.0`, read back at **revision 768**, pages `16 Activity and governance`, `15 Profiles`, `13 Wallet and account` and `12 Prototype`; references and evidence in section 14 |
+
+Paths are relative to `frontend/src/` unless stated. Requirements are proposed build behaviour unless explicitly identified as existing. Sample figures on the boards (votes, tallies, thresholds, dates) are illustrations, not data.
+
+## 1. Scope and boundaries
+
+A visitor can read what a DRep did, epoch by epoch, check a voting record against the governance actions it belongs to, and see what a delegation counted in. Each governance action is described by one reference card wherever it appears, and every link that leaves 1694.io says where it goes.
+
+- **#241 (this document):** the Timeline and Votes tabs of a DRep profile, the Impact tab of a voter page, the governance reference card, the tally shown for each voting group, the external handoff pattern, and the owner's entry points for adding a vote rationale or turning a note into one.
+- **#240:** the profile and voter frames these tabs sit in (spec 06). This document changes one label there: the voter tabs read **Overview · Impact** (section 3).
+- **#238:** signing in, ownership and the transaction states. Publishing a rationale ends in a transaction and reuses those states; it does not define new ones.
+- **#242:** notes: reading, writing, visibility, the Notes tab and the note editor. This document draws a note only as a timeline entry and as the source of a rationale (section 9).
+- **#245:** budget proposal pages. They reuse the handoff rules in section 8.
+- Site preferences, including the block explorer every "View transaction" link follows, are specified in [spec 04, section 15](04-wallet-and-ownership.md#15-site-preferences).
+- Voting itself stays on GovTool. Nothing here lets a DRep cast a first vote on 1694.io.
+
+## 2. Current implementation: facts and gaps
+
+| Area | What the inspected source does | Design implication |
+| --- | --- | --- |
+| Timeline route | `app/[locale]/dreps/[drepid]/timeline/page.tsx`; `components/molecules/DrepTimeline.tsx` groups activity by epoch and loads further epochs with a cursor (`hasNextPage`, `nextCursor`) | Keep the epoch grouping and the load-more model; say how much each load adds and where the record starts |
+| Timeline filters | `components/molecules/DRepTimeLineFilters.tsx` offers Voting Activity, Delegations and Notes behind a filter icon and writes `?category=va,d,n` | Keep the URL parameter. The three choices become visible toggle chips; the URL alone decides what is shown |
+| Delegation entries | `components/molecules/BundledDelegations.tsx` groups delegation changes; single entries link the address to its voter page | Keep bundling for busy days; state joined, left and net stake in words |
+| Transaction links | `DrepTimelineDesktop.tsx`, `DrepTimelineMobile.tsx`, `DrepDelegatorCard.tsx`, `voters/VoterDelegationHistory.tsx` and the profile success page build `${urls.cexplorerUrl}/tx/{hash}` from `NEXT_PUBLIC_BASE_URL_EXPLORER` | One explorer link builder for the whole site. Default becomes Cardanoscan and the reader's preference decides (section 8, spec 04 section 15) |
+| Governance action links | `components/atoms/ViewExternalGovAction.tsx` shows "View Action on: Govtool · ADASTAT" as small text links to `{govToolUrl}/governance_actions/{id}#{index}` and `{adaStatUrl}/governances/{hash}{index}` | Keep both destinations. Each link names its destination, ends with ↗ and opens a new tab |
+| Votes route | `app/[locale]/dreps/[drepid]/votes/page.tsx` titles the page "Voting History", reads `?page=` and asks `useGetDRepGovActionsVotesQuery` for 10 items a page; empty reads "No governance actions found related to this DRep." | Five per page (decided). Loading, empty, nothing-matches and failed become four different states |
+| Vote card | `components/dreps/votes/GovActionVoteCard.tsx` shows the action, the vote and a collapsed "Details & Rationale"; a failed fetch reads "Failed to load vote rationale." | The reference card of section 7. A missing rationale file does not hide the vote |
+| Actions not voted on | Not established: the votes query was not traced to the backend, and nothing in the page lists an action the DRep did not vote on | Listing them needs the set of actions the DRep could have voted on. **New API data** (section 12) |
+| Tallies | Not shown beside a DRep's vote today | Per-group tallies and thresholds are **new API data** (section 7.2) |
+| Rationale | `components/molecules/VoteRationaleModal.tsx` has a view and an edit mode. Edit is one text field and the note "Confirming means resubmitting your vote(same choice) with this rationale"; it builds CIP-100 metadata and opens `SubmitMetadataModal`. `components/atoms/DrepVoteTimelineCard.tsx` shows "Add Rationale" to the vote's owner | Rationale stays on 1694.io (decided). The steps become explicit: source, text, review, transaction. A note can be the source (section 9) |
+| Voter impact | `app/[locale]/voters/[voterId]/impact/page.tsx` pages through `useGetVoterGovActionsQuery` and reuses `DrepVoteTimelineCard` | The same reference card, with the DRep who cast the vote named on it |
+| Voter tabs | `components/voters/VoterDashboardTabs.tsx` labels them Profile and Impact | **Overview · Impact** (decided): a voter page is not a profile |
+| Remembered tab | `components/atoms/DrepTabGroup.tsx` writes the last tab to local storage (see spec 06) | The URL alone decides the tab. Preferences never store a tab or a filter |
+
+## 3. Route mapping and navigation
+
+Routes are shown without their locale prefix. The locale and the site's network are preserved in every internal link.
+
+| Route | Use | State carried in the URL |
+| --- | --- | --- |
+| `/dreps/[drepid]/timeline` | Timeline tab | `category` (any of `va`, `d`, `n`; none means all three), and the cursor of the oldest epoch loaded when a link to older activity is shared |
+| `/dreps/[drepid]/votes` | Votes tab | `page`, and the three filters: vote, action type, status. Parameter names are for the build to settle; they must be in the URL so a filtered list can be shared and Back restores it |
+| `/voters/[voterId]/impact` | Voter Impact tab | `page`, and the DRep filter |
+| `/voters/[voterId]` | Voter Overview tab (spec 06) | — |
+
+- Profile tabs: **Profile · Timeline · Votes · Delegators · Notes** (spec 06). Voter tabs: **Overview · Impact**. Spec 06 section 3 already names them this way; the page 15 voter boards read "Profile" until revision 722 and now match. Below 768 px the two voter tabs stay a tab row; the five profile tabs become the "Section" select of spec 06.
+- A tab is a link with `aria-current`. Opening a shared URL shows the tab, filters and page in that URL, never a remembered one.
+- Changing a filter resets `page` to 1. "Rationale and tally" on a timeline vote opens the Votes tab at that action.
+- No new routes are added by this ticket. The rationale steps are dialogs over the Votes or Timeline tab.
+
+## 4. Timeline
+
+Boards `Timeline …` on page 16.
+
+1. **Source line.** A badge names the chain and network ("Source: Cardano mainnet"), followed by the epoch and when the record was last updated. On the preview site the badge reads "preview testnet" and the Preview label sits beside it.
+2. **Filters.** "Show" and three toggle chips: Votes, Delegations, Notes. A chip that is on carries a check mark and a heavier outline, so it does not depend on colour. All three are on by default.
+3. **Epoch groups, newest first.** Each group has the epoch number, its date range, "Current epoch" where it applies, and the count of events. Epochs with nothing in them collapse to one line ("Epochs 592 to 591 · no activity").
+4. **Entries.** From 768 px the date sits in a left column beside a rail; below, it sits above each entry.
+
+| Entry | Origin label | What is shown |
+| --- | --- | --- |
+| Vote | "Vote · on chain", with the time in UTC or local time per the reader's preference | The compact reference card (section 7.3) |
+| Note | "Note · written by the DRep, not on chain" | Title, the first lines, "Read note". Tinted and barred so it cannot be taken for a chain record. **Kept as drawn** (decided). The owner also sees "Use as vote rationale" (section 9) |
+| Delegation | "Delegation · on chain" | "New delegator" or "Delegator left", the stake address, the amount with its sign, "Voter page" |
+| Several delegations in a day | "Delegation · on chain" | "14 delegation changes", joined, left and net stake, "Show all 14" |
+| Profile | "Profile · on chain" for registration and metadata updates, with "View transaction ↗"; "Profile · 1694.io record, not on chain" for a claim | One line each |
+
+5. **Older activity.** "Load older activity" adds up to 20 events and says which epochs are showing. At the first epoch the list ends with "Start of the record. This DRep registered in epoch 507." A link shared from further back offers "Load newer activity" and "Back to latest".
+6. **Reading this timeline.** A side card (below the list under 1024 px) says which entries are chain records, which are the DRep's own words, and where governance action titles and links come from.
+
+Notes on the timeline follow #242's visibility rules: a note the reader may not see is not listed and not counted. That filtering is #242's to specify.
+
+## 5. Votes
+
+Boards `Votes …` on page 16.
+
+1. **Source line**, as on the timeline.
+2. **Voting record.** One sentence ("41 votes on 46 governance actions"), one bar, and four counted labels: Yes, No, Abstain, Did not vote. A side card from 1024 px, above the list below.
+3. **Filters.** Three selects: Vote (All votes, Yes, No, Abstain, Did not vote), Action type, Status. They sit in a row from 768 px and stack below.
+4. **The list.** One full reference card (section 7) per governance action, newest first, **five per page** (decided), with the Pagination component ("Page 1 of 10 · 5 per page"; Previous and Next only below 768 px).
+5. **Where this comes from.** A side card: votes and action IDs from the chain; titles and rationales from each action's and each vote's own metadata, shown as published; tallies and thresholds per voting group; where an action opens.
+
+### 5.1 Governance actions the DRep did not vote on
+
+Decided on 19 November 2026: they are listed, in the same list and order as the votes, so the record shows what was missed as well as what was cast.
+
+- A not-voted row carries the label **"Did not vote"** as an outlined badge with a hollow mark. Every other vote badge is filled. The label and its shape tell the rows apart; colour is never the only signal.
+- The row is drawn in a muted greyscale treatment: sunken card, secondary text, grey badges and grey tally bars in which No is an outline. Voted rows stay at full strength. Links keep the link colour so they still read as links.
+- It has no date of its own, no rationale block and the line "This DRep did not vote on this action." The type, status, ID, tallies and links are the same as on any card.
+- **Interpretation to confirm.** Darlington's words were "List them and maybe greyscale treatment of the voted on ones". Read literally, that greys the voted rows. The boards grey the not-voted rows instead, on the reasoning that the votes are the record and should carry the emphasis. The generator has one switch (`MUTE_ROWS` in `activity.py`: `notvoted`, `voted` or none) and the treatment is symmetrical, so reversing it is a rebuild, not a redesign.
+- The count line and the pager count governance actions (46), not votes (41).
+- A not-voted row appears only for an action the DRep could have voted on: the action was open while the DRep was registered and active. An action that expired before registration is not a missed vote. This rule and the data for it are in section 12.
+- The voter Impact list does not show not-voted rows: a vote that was not cast counted nobody's delegation.
+
+### 5.2 The owner
+
+The profile's owner sees a band above the filters: "Voting happens on GovTool", with "Open GovTool ↗". On a vote of theirs that has no rationale, while the action is still open, the card offers **Add rationale** (section 9).
+
+## 6. Voter Impact
+
+Boards `Impact …` on page 16, inside the voter frame of spec 06 with **Impact** selected.
+
+- Heading "Votes this delegation counted in" ("Votes your delegation counted in" on your own page) and one sentence saying what that means: governance actions voted on by the DReps this address delegated to, while it was delegated to them.
+- A DRep filter and the count ("37 governance actions · 3 DReps"); a "By DRep" summary card with the current DRep marked.
+- The same full reference card, with the DRep who cast the vote named and linked on it and "While delegated to …" under the name. Rationale is not repeated here; it is on that DRep's Votes tab.
+- Delegated to an automatic option: a band explains that the stake is counted as Abstain (or No confidence) on every action and that nobody casts those votes; cards read "Counted as Abstain".
+- Never delegated, no votes counted yet, loading, failed, stale and reference-missing are separate states (section 10).
+
+## 7. The governance reference card
+
+One card describes a governance action wherever it appears. It is a composition of library parts (Badge, Link, Button), not a single component, because its content varies too much for one variant set. Sheet `Governance reference and handoff` on page 16 draws every form.
+
+### 7.1 Full card (Votes, Impact)
+
+In reading order: the labels (vote, type of action, status of the action) with the vote's date and epoch; the action's title; its ID, shortened, with a copy button that copies the whole ID; the tallies (7.2); the rationale, or its absence; the links out.
+
+| Label | Values |
+| --- | --- |
+| Vote | Voted Yes, Voted No, Abstained, Counted as Abstain (automatic option), Did not vote |
+| Status of the action | Voting open until epoch N, Ratified, Enacted, Expired, Dropped, Status unknown |
+| Type of action | Treasury withdrawal, Parameter change, Hard fork, Committee update, New constitution, No confidence, Info action, Type unknown |
+
+Every label is a word with a mark. Yes, No and Abstain differ by mark shape as well as colour.
+
+### 7.2 Tallies: one row per voting group that votes on that type of action
+
+Decided on 19 November 2026: the card shows the tally of DReps, stake pools and the Constitutional Committee, but **only the groups that vote on that type of action**, each against its own threshold. A group that does not vote on it is left out. It is never drawn as an empty or zero bar.
+
+| Type of action | DReps | Stake pools | Constitutional Committee |
+| --- | --- | --- | --- |
+| Motion of no confidence | Counted | Counted | Does not vote |
+| Committee update (members, threshold or terms) | Counted | Counted | Does not vote |
+| New constitution or guardrails script | Counted | Does not vote | Counted |
+| Hard fork | Counted | Counted | Counted |
+| Parameter change (network, economic, technical or governance group) | Counted | Does not vote | Counted |
+| Parameter change touching a security-relevant parameter | Counted | Counted | Counted |
+| Treasury withdrawal | Counted | Does not vote | Counted |
+| Info action | Counted | Counted | Counted |
+
+The table is the ratification table of CIP-1694 (section "Ratification", thresholds P1–P6 and Q1–Q5), read from the copy of the CIP in the repository's design sources on 19 November 2026.
+
+- **Each row** is the group's name, one sentence ("58.4% Yes · 6.1% No · threshold 67%"), then a bar with the threshold marked on it. The sentence comes first so the figures do not depend on reading the bar.
+- **DReps and stake pools** are tallied by stake, as percentages. **The committee** is tallied by member: "5 of 7 members Yes · 1 No · threshold 67%".
+- **Heading:** "Tally so far" while voting is open, "Final tally" once it has closed.
+- **Info actions** cannot be ratified (CIP-1694 sets their thresholds to 100%), so their rows read "no threshold for info actions" and carry no threshold mark.
+- **Security group.** CIP-1694 lists ten security-relevant parameters: `maxBlockBodySize`, `maxTxSize`, `maxBlockHeaderSize`, `maxValueSize`, `maxBlockExecutionUnits`, `txFeePerByte`, `txFeeFixed`, `utxoCostPerByte`, `govActionDeposit`, `minFeeRefScriptCostPerByte`. A parameter change touching any of them shows the stake pool row as well. The client must not guess this from the title; the API says so.
+- **Bootstrap phase.** CIP-1694 allowed only parameter changes (committee alone), hard forks (committee and stake pools) and info actions before DRep voting began. For an action decided in that phase the committee and stake pool rows are shown and the DRep row reads "Not counted: this action was decided in the bootstrap phase, before DRep votes counted." No DRep bar is drawn.
+- **Thresholds are data.** The numbers on the boards (67%, 75%, 51%) are samples. The real ones are protocol parameters, and the committee's is set by the constitution and committee state at the time. A threshold the API cannot supply is shown as "threshold unavailable", not as zero and not as a guess.
+
+Assumptions made here, for a governance-literate check before the build: that how the denominators treat abstentions, automatic options, inactive DReps and non-voting pools is the API's to compute and the card shows the resulting percentages as given; that the bootstrap rule is applied by the ledger era or protocol version in which the action was ratified or expired, not by the date it is viewed; and that "committee update in a state of no confidence" (a different threshold, the same voters) needs no separate row in the table above.
+
+### 7.3 Compact card (Timeline)
+
+The labels, the title in at most two lines (three below 768 px), the ID, the first two lines of the rationale in quotation marks if there is one, "View on GovTool ↗" and "Rationale and tally", which opens the Votes tab at that action. No tally on the timeline.
+
+### 7.4 When the reference is incomplete
+
+| Case | What the card shows |
+| --- | --- |
+| Metadata could not be read | "Title unavailable" in place of the title, one sentence saying the ID, type and vote still come from the chain, and the ID. Tallies and links stay |
+| The vote refers to an action the source does not have | "Governance action not found", one sentence, and "View the vote transaction ↗" in place of the GovTool link |
+| Type or status unknown | "Type unknown" and "Status unknown" labels, never a blank |
+| Rationale file could not be loaded | "The rationale file could not be loaded.", Try again, "Open the rationale file ↗". The vote and tallies stay |
+| No rationale | "No rationale published." |
+| Date of the vote unknown | "Date unknown" in the date position, in the warning colour with the words |
+
+A page with any of these also shows one warning alert at the top saying what is missing and that the votes themselves are complete.
+
+## 8. External handoffs
+
+1694.io shows what a DRep did. Reading the full action, voting, registering and discussing happen on GovTool.
+
+| Link | On the mainnet site | On the preview site | Where it appears |
+| --- | --- | --- | --- |
+| View on GovTool ↗ | `gov.tools/governance_actions/{id}#{index}` | `preview.gov.tools/governance_actions/{id}#{index}` | Timeline, Votes, Impact |
+| Vote on GovTool ↗ / Open GovTool ↗ | the same action, or GovTool's home | the same on `preview.gov.tools` | Votes, for the owner |
+| Proposal discussion ↗ | `gov.tools/proposal_discussion` | `preview.gov.tools/proposal_discussion` | Budget proposals (#245) |
+| Register on GovTool ↗ | `gov.tools/register_drep` | `preview.gov.tools/register_drep` | Home, About DReps |
+| AdaStat ↗ | `adastat.net/governances/{id}` | `preview.adastat.net/governances/{id}` | Votes, Impact |
+| View transaction ↗ | `cardanoscan.io/transaction/{hash}` by default | `preview.cardanoscan.io/transaction/{hash}` by default | Timeline, Delegators, Voter, transaction dialogs |
+
+Rules:
+
+1. An external link names its destination and ends with ↗. Colour alone never marks it.
+2. It opens in a new tab with `rel="noopener noreferrer"`. 1694.io stays where it was, so closing the tab is the way back.
+3. The destination follows the network of the site: mainnet to `gov.tools`, preview to `preview.gov.tools`. A preview page never links to mainnet, and the other way round.
+4. On the preview site the source badge reads "preview testnet" and the Preview label sits beside it.
+5. There is no confirmation step before leaving: nothing is signed or sent by following a link.
+6. **AdaStat stays** as the second link on a governance action. This reads Darlington's answer "Yes, keep adalink" as "keep AdaStat"; AdaLink is a different project. To confirm.
+7. **Transactions open in Cardanoscan by default** (decided: "go with the ticket"; the #238 build tickets already say so). "View transaction", address and DRep explorer links all follow the reader's block explorer preference: Cardanoscan, Cexplorer or AdaStat (spec 04, section 15). One function builds every such URL from the link kind, the identifier, the site's network and the preference. No component concatenates an explorer URL itself. The handoff sheet and the page 15 voter boards read Cexplorer until revision 722 and now read Cardanoscan.
+8. The link text does not name the explorer ("View transaction ↗"), so it stays true whatever the preference. Its accessible name does: "View transaction on Cardanoscan, opens in a new tab".
+9. The GovTool and AdaStat hosts come from configuration (`NEXT_PUBLIC_BASE_URL_GOVTOOL`, `NEXT_PUBLIC_BASE_URL_ADASTAT` today). The explorer hosts and path patterns for both networks become configuration too.
+
+## 9. Rationale: adding one, and turning a note into one
+
+Decided on 19 November 2026: "Keep rationale on 1694.io. Lets also allow them to turn a note into a rationale." Boards `Rationale: …` on page 16; flows "Add a rationale to a vote" and "Turn a note into a rationale" in View mode.
+
+A **note** is stored by 1694.io, can be shared with everyone or with delegators only, and can be edited or deleted. A **rationale** is a metadata file referenced by the vote's on-chain anchor: public, readable by anyone, and not withdrawable. Publishing one sends the vote again with the same choice and the anchor attached, in a new transaction with a network fee (this is what the existing code does). The design never lets that difference pass unremarked.
+
+| Step | Board | What is drawn |
+| --- | --- | --- |
+| Entry from a vote | `Votes: owner` | **Add rationale** on a vote of the owner's that has none, while the action is open |
+| Entry from a note | `Timeline: owner` | **Use as vote rationale** on a note entry, beside "Read note" |
+| Choose a source | `Rationale: choose a source` | The vote it belongs to; two row buttons: "Write a new rationale", "Use one of your notes"; Cancel |
+| Write | `Rationale: write` | The vote; a text area; "Plain text or Markdown. It is shown in the language you write it in."; Review, Back |
+| Choose a note | `Rationale: choose a note` | The vote; the owner's notes, newest first, as radio rows with date and visibility; that the text is copied and the note stays as it is; Continue, Back |
+| Choose a vote | `Rationale: choose a vote` | Reached from a note. The note's title; the owner's votes on open actions that have no rationale, as radio rows; Continue, Cancel |
+| Review | `Rationale: review` | "Transaction · network fee" and the network label; the vote; the text with "from your note …" and Edit text; a warning: **"A rationale is public and cannot be withdrawn"**, with what happens to the note; that publishing sends the vote again in a new transaction; Publish with my vote, Back |
+| Review, note not public | `Rationale: review, note not public` | The warning becomes "This note is for delegators only. As a rationale, its text becomes public"; a checkbox "I understand that this text will be public."; Publish stays disabled until it is ticked |
+| Published | `Rationale: published` | Success: "Anchored on Mainnet with your Yes vote"; the transaction and "View transaction ↗"; that the note has not changed; View the vote, Close |
+
+Rules:
+
+- The text is **copied** from the note. Afterwards the two are independent: editing or deleting the note does not change the rationale, and the review step says so.
+- Between Review and Published the flow is: host the metadata file, sign, submit, confirm. Those states (preparing the file, waiting for the wallet, declined, submitted, not confirmed in time, failed, signing offline for a login-file session) are the transaction states of spec 04 section 9 and the hosting states of spec 06 sections 6.2 and 8. They are reused, not redrawn here. Declining in the wallet returns to Review with the text intact.
+- If the action closes between opening the dialog and publishing, Review says the vote can no longer be re-sent and offers nothing to sign.
+- "Choose a vote" with nothing to choose says why (no open vote without a rationale) and offers Close. This state is specified here and not drawn.
+- A rationale that already exists is shown, not edited in place. Replacing a published rationale is another re-sent vote; whether to offer it is listed as an open point (section 14).
+- Only the profile's owner, as established by spec 04's ownership states, sees either entry point. Ownership is checked again when the dialog opens and before signing.
+
+**Dependency on #242.** The entry point on a note, the list of the owner's notes, their titles, dates and visibility, and the route "under Notes" all rely on the note model that #242 specifies. This ticket draws only the note entry on the timeline and the three dialogs that read a note. Build tickets for the note-to-rationale path are blocked by #242's note API and list; "Write a new rationale" is not.
+
+## 10. State matrix
+
+Required behavioural coverage. A row is drawn on page 16 unless it says otherwise.
+
+| Surface | States | Key assertion |
+| --- | --- | --- |
+| Timeline | Default; owner; votes only (filtered); nothing matches; no activity; loading; loading older activity; start of the record; could not load; stale data; details missing; long content | Empty, filtered-to-nothing and failed are three different messages. The profile frame stays usable when the timeline fails |
+| Votes | Default; rationale open; nothing matches; no votes; loading; could not load; stale data; reference missing; long content; owner; preview network | A not-voted row is never shown as an abstention. A failed rationale fetch does not hide the vote |
+| Impact | Default; your own page; automatic option; no votes counted; never delegated; loading; could not load; stale data; reference missing | Never delegated and nothing counted yet are different |
+| Reference card | Full; compact; title unavailable; action not found; not voted; bootstrap-phase action; every label | Section 7.4. Tallies only for the groups that vote |
+| Tally row | Open; final; info action without threshold; DRep votes not counted (bootstrap); threshold unavailable (specified, not drawn) | No zero bar for a group that does not vote |
+| Rationale | Choose a source; write; choose a note; choose a vote; review; review with a note that is not public; published. Nothing to choose, action closed meanwhile, and the transaction states: specified, not drawn here | Public and permanent is stated before anything is signed |
+| External link | Mainnet; preview; explorer preference applied | A preview page never links to mainnet |
+
+Freshness follows spec 05 section 7.1: data is called stale when the last successful update is more than 24 hours old or two or more epochs behind. Stale pages keep their content and say when the record was last updated, with "Check again".
+
+## 11. Responsive, accessibility and localisation
+
+Use spec 03's roles and components. Light and dark. Reference widths 1280, 768 and 375 px with no page-level horizontal scroll.
+
+- From 1024 px the list and the side cards sit side by side; below, the summary card moves above the list and the source card below it. From 768 px the timeline has a date column and rail; below, dates sit above entries.
+- Filters: chips wrap; selects sit in a row from 768 px and stack below. The pager shows page numbers from 768 px and Previous, "Page 1 of 10", Next below.
+- Tally rows put the group name beside the sentence from 768 px and above it below. The bar never exceeds the card.
+- Long titles wrap; the compact card truncates after two or three lines with the full title available to assistive technology. IDs are shortened in display and copied whole. Rationale text is the author's: it is not translated and wraps without breaking the page.
+- Chips are a group of toggle buttons with `aria-pressed`; selects are labelled; the pager is a `nav` with the current page marked. Tabs are links with `aria-current`.
+- A tally row has a text alternative carrying the group, both percentages and the threshold; the bar is decorative beside it. The threshold mark is not the only way the threshold is given.
+- Vote, status and type are words with marks. "Did not vote" differs by outline and hollow mark, not only by grey. The muted treatment keeps text at 4.5:1 or better against its surface (checked on the boards for both themes).
+- Loading older activity announces how many events were added and leaves focus where it was. Filter changes announce the new count. Copy announces "Copied".
+- The rationale dialogs follow spec 04 section 3: focus moves into the dialog, stays there, and returns to the control that opened it. Radio rows are a radio group. The disabled Publish button says what is needed.
+- Dates and numbers use the active locale and the reader's preferences for date style, time zone and ada amounts (spec 04, section 15). Epoch numbers are always shown beside dates. CJK text carrying Latin words needs room for one more line than a character count predicts.
+- Six UI languages are drawn for the three default screens. The new tally labels and the Overview tab are translated on those boards; the rationale dialogs, the handoff sheet and every error state are English only. All translations are unreviewed drafts.
+- Keyboard order, focus, announcements and zoom are requirements here and cannot be executed in a design file.
+
+## 12. Decisions and the data they need
+
+Darlington's answers of 19 November 2026 to the questions in the #241 report:
+
+| # | Question | Answer | Applied as |
+| --- | --- | --- | --- |
+| 1 | Notes on the timeline | Keep them as drawn | No change |
+| 2 | Actions the DRep did not vote on | "List them and maybe greyscale treatment of the voted on ones" | Listed; not-voted rows muted, voted rows full strength. **Interpretation, to confirm** (section 5.1) |
+| 3 | Votes per page | Five | No change to the boards; the code's 10 becomes 5 |
+| 4 | Where rationale lives | "Keep rationale on 1694.io. Lets also allow them to turn a note into a rationale" | Section 9 |
+| 5 | Second external link | "Yes, keep adalink" | Read as: keep AdaStat. **Assumption, to confirm** (section 8) |
+| 6 | Explorer for transactions | "go with the ticket" | Cardanoscan by default; a preference decides (section 8) |
+| 7 | Tally scope | "add tally for other voting groups but only if they allowed to vote on the specific action type" | Section 7.2 |
+| 8 | Voter tab label | "go with the most useful one and update the spec" | Overview · Impact; page 15 boards and spec 06 agree |
+
+What the API must supply that the inspected frontend does not show it receiving. None of it is built by this ticket.
+
+| # | Data | Needed for |
+| --- | --- | --- |
+| 1 | For a DRep: the governance actions it could have voted on and did not, with the rule applied (open while the DRep was registered and active), pageable together with its votes and filterable by "Did not vote" | Section 5.1 |
+| 2 | Per governance action: yes and no tallies and the threshold in force for DReps (stake), stake pools (stake) and the committee (members seated, yes, no), and which groups vote on it | Section 7.2 |
+| 3 | Whether a parameter change touches a security-relevant parameter | The stake pool row |
+| 4 | Whether an action was decided in the bootstrap phase | The DRep row |
+| 5 | Totals for the voting record: Yes, No, Abstain, Did not vote, and the number of actions | Section 5 |
+| 6 | Server-side filters for vote, action type and status, and five items a page | Section 5 |
+| 7 | The owner's notes with title, date and visibility; the owner's votes on open actions without a rationale | Section 9, with #242 |
+| 8 | The time of the last successful update and its epoch | The source line and the stale state |
+
+## 13. Acceptance criteria for implementation
+
+1. Timeline, Votes and Impact keep their routes. Tab, filters and page come from the URL only; nothing is restored from storage.
+2. The Votes list shows five governance actions a page, including those not voted on. A not-voted row reads "Did not vote" in words, is distinguishable without colour, and is never counted as a vote or an abstention.
+3. A card shows a tally row for exactly the groups in section 7.2's table for its type of action, each with its own threshold. Info actions show no threshold. A bootstrap-phase action shows the DRep row as not counted. No group is drawn at zero because it does not vote.
+4. Every case in section 7.4 renders without hiding the vote.
+5. Every external link names its destination, ends with ↗, opens a new tab and stays on the site's network. No preview page links to mainnet.
+6. "View transaction", address and DRep explorer links are built in one place, default to Cardanoscan, and follow the stored preference on both networks.
+7. Adding a rationale shows the vote, the text, that it is public and permanent, and that it is a transaction, before the wallet is asked to sign. From a note that is not public, Publish is disabled until the acknowledgement is ticked. Declining in the wallet keeps the text.
+8. Turning a note into a rationale leaves the note unchanged, and the result says so.
+9. Loading, empty, nothing-matches, failed and stale are distinct on all three screens, and a failure in one tab leaves the profile or voter frame usable.
+10. The voter tabs read Overview and Impact in all six languages.
+11. Desktop and mobile, light and dark, keyboard-only and screen-reader checks are run on the built pages. Design renders and a simulated prototype are not evidence of them.
+
+## 14. Evidence and open limitations
+
+### Penpot source
+
+| What | Where |
+| --- | --- |
+| File | `1694.io 2.0`, `567e025f-9099-812e-8008-f346ae1e37b3`, read back at revision **768** on 19 November 2026 |
+| Page `16 Activity and governance` | `f50c718d-933a-517e-8668-9d0c7e74a4a8`, 167 boards |
+| Page `15 Profiles` | `db24d758-99a3-5fdc-b6ad-82a139451c84` (voter boards: tab label and explorer wording; links to other pages removed) |
+| Page `13 Wallet and account` | `7c27a93d-babd-5bb7-9874-eae83a13726c` (account menu and preferences, spec 04) |
+| Page `12 Prototype` | `6777a122-d2ec-582c-86e2-35ba65969e18`, the journey across screens |
+| Board names | `<state> — <width> — <theme>`, with a language suffix on translated boards |
+
+Boards changed or added for the 19 November answers:
+
+| Board family (page 16) | Board id of the 1280 px light board | What changed |
+| --- | --- | --- |
+| `Votes` (and every Votes state) | `2ff14fc6-e30f-5a93-8f31-98faf880ba2f` | A not-voted row in the list; tally rows for each voting group; the count line counts actions; ten pages of five |
+| `Votes: owner` | `37674da5-4867-5b89-a134-f4d408b28b86` | Add rationale opens the new dialogs |
+| `Timeline: owner` | `4672b0dd-f191-50e4-b894-a7d80a6859c7` | "Use as vote rationale" on a note entry |
+| `Impact` (and every Impact state) | `e8b7d3df-b0f1-5b8c-88cd-fd07b165a88b` | Tally rows for each voting group; tabs read Overview · Impact |
+| `Governance reference and handoff` | `25c054ff-2f22-582d-a1dd-125810defe07` | Not-voted and bootstrap-phase cards; the table of who votes on what; the "Did not vote" label; Cardanoscan; the explorer rule |
+| `Rationale: choose a source` | `7d82fd56-6f67-5ae9-ae46-c9da63d54903` | New |
+| `Rationale: write` | `a3b27633-a6f8-5627-af3f-66b703f243d5` | New |
+| `Rationale: choose a note` | `2940fab5-ccb9-56c9-9455-993a64f2d4d3` | New |
+| `Rationale: choose a vote` | `41547bed-82d3-55d6-8f74-ed03d9ca0288` | New |
+| `Rationale: review` | `87c0fc3e-0a58-5c44-86bb-7b97ac552320` | New |
+| `Rationale: review, note not public` | `edbafd7c-7903-5eb4-84b6-1ba58b051c3c` | New |
+| `Rationale: published` | `bf6ef13e-13f3-5f45-98cc-7e9e2530bf7d` | New |
+
+Coverage on page 16: Timeline 12 states, Votes 11, Impact 9, each at 1280 px light, 375 px light and 1280 px dark, the main states also at 768 px light and 375 px dark; the three default screens in five more languages at 1280 and 375 px and one dark board each; the reference and handoff sheet at five sizes; the seven rationale dialogs at 1280 px light, 375 px light and 1280 px dark.
+
+### Prototype
+
+Penpot's viewer does not follow a link to a board on another page: it lands on the last board of the current page (clicked at revision 704; not clicked again at 722 before the links were removed). So every link on pages 13 to 16 stays on its own page, and the journey across screens is on page 12. At revision 722 page 15 still carried 106 links to page 12 boards, added for #240; pages 13 and 14 had none. At revision 768 those are gone: links from a profile's Notes tab were pointed at the Notes placeholder on page 15 where one exists at that size, and the rest (Delegate, the breadcrumb to the directory, the Timeline and Votes tabs, Switch account) were removed from page 15. Page 15 now has 318 links to its own boards and 40 Back links; page 13 has 111 links, page 14 has 26, page 16 has 382 links and 630 external links, and page 12 has 659 links, 153 external links and 39 Back links. No link on any page points at a board on another page.
+
+### Checks
+
+Checked on 19 November 2026. The boards were written as revision 765 and one board (the 768 px handoff sheet, whose table became cards) was corrected as revision 768. Opening the file in Penpot's editor to validate it moved the counter from 765 to 766 without changing a board.
+
+| Check | Result |
+| --- | --- |
+| Write and read-back | The guarded writer changed only boards that differed (pages 00, 12, 13, 15, 16), cleared no page and found no hand edits. A fresh read of revision 768 matches the build on all 910 generated boards; no broken component, shape or link reference; 10,068 component copies; the library's 42 variant sets untouched |
+| Structure | Penpot's own validation in the editor returns no errors at revision 768; the schema check returned the file. The offline structural audit reports 0 errors and 0 warnings over 117,134 objects |
+| Containment, target size, overlap and contrast | Pass for the whole file on the build written as revision 768: 295,340 checks, none failed, of which 60,188 are contrast samples. The muted not-voted rows are included |
+| Text fits its box | From the font files, whole file: 55,737 texts, none failed. In Penpot's own render: 64 boards, 4,372 text blocks, none taller or wider than its box |
+| Rendered by Penpot | 64 boards at revision 765 to 768: the Votes default at all five sizes and in Japanese, Votes owner and reference missing, Timeline owner at 1280 and 375 px, Impact, the handoff sheet at all five sizes, all 21 rationale boards, the 16 preferences boards, the account menu at five sizes, the voter page at four, the Read me. The assistant looked closely at about fifteen of them (Votes light and dark, the handoff sheet at 768 px, Timeline owner at 375 px, two rationale boards, three preferences boards, the account menu at 375 px, the voter page); the rest were rendered and measured, not read |
+| Prototype targets | All 1,496 links with a destination resolve to a board on their own page; 783 external links; 79 Back links |
+| Clicked in Penpot's viewer | 22 attempted at revision 765, 21 landed where the file says: five on page 13 (including menu to Preferences, a choice to Saved, Reset), two on page 14, four on page 15 (including the two repointed Notes links), seven on page 16 (Add rationale through to Published; note to Choose a vote; one GovTool link), three on page 12. The 22nd, an AdaStat link, was not executed: the test browser timed out before the click. Not a finding about the link |
+| Library | 46 colour styles, 51 text styles, 164 components in 42 variant sets, no broken reference |
+
+Evidence is kept in the conversation's Files: generators `7d0590e7d87a47ebb33fcca68bb09123`, the build `83fc396f0170405a8edb62bad02b6e10`, the read-back of revision 768 `e91f26cb03a84c7bafabbb58481471cb`, renders and audit reports `c0fb2b922e37410ba5ac096449368863`.
+
+### Not checked, and open
+
+- No independent design review of this page or of the 19 November changes.
+- Translations are unreviewed drafts. The rationale dialogs, the handoff sheet and the error states are English only.
+- No board at 320 px; no zoom or reflow test. Keyboard order, focus and announcements are written requirements.
+- The tally rules were read from the CIP text, not from the ledger or from live governance data. The assumptions in section 7.2 need a governance-literate check.
+- The explorer path patterns for Cexplorer and AdaStat, and the preview hosts of all three explorers, were written from memory of those sites and not fetched (they refuse automated requests). Verify each before it ships.
+- The votes API was not traced to the backend; section 12's data list is what the design needs, not a finding about what exists.
+- Replacing or correcting a rationale that is already published is not designed.
+- The transaction and hosting states between Review and Published are reused from specs 04 and 06 and were not redrawn with rationale wording.
+- Two answers await Darlington's confirmation: the reading of the greyscale treatment (section 5.1) and AdaStat (section 8).
