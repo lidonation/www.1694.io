@@ -9,7 +9,7 @@ Design specification for [#240](https://gitlab.2lovelaces.io/voltaire/www.1694.i
 | Dependencies | [01 — brief](01-redesign-brief.md), [02 — brand](02-brand-and-logo.md), [03 — system and shell](03-design-system-and-shell.md), [04 — wallet and ownership](04-wallet-and-ownership.md), [05 — discovery](05-drep-discovery.md) |
 | Approved decisions | Two steps: **Edit → Review and publish**. Details and links share the Edit page. Ownership verification reuses #238, not a third editing step. A profile Notes tab is approved; its content belongs to #242 |
 | Design source | Penpot `1694.io 2.0`, publication read-back **revision 641**, pages 15 Profiles and 12 Prototype; references and evidence below |
-| Amended | 19 November 2026, with [spec 07](07-activity-and-governance.md): section 13. Voter tab label on the boards, default explorer, and the page 15 prototype links. Penpot revision 768 |
+| Amended | 19 November 2026, with [spec 07](07-activity-and-governance.md): section 13. Voter tab label on the boards, default explorer, and the page 15 prototype links. Penpot revision 768. Again on 19 November 2026, with [spec 08](08-notes-and-publishing.md): section 14. The Notes tab is designed; five Notes boards on page 15. Penpot revision 824 |
 
 Historical baselines in specs 01–05 describe what was read at the time; they do not change this release target. Requirements below are proposed build behaviour unless explicitly identified as existing. Pending evidence is not a pass.
 
@@ -286,3 +286,17 @@ Made with [spec 07](07-activity-and-governance.md) after Darlington's review of 
 | Prototype links on page 15 | 106 links pointed at boards on page 12 (Delegate, the breadcrumb to the directory, the Timeline, Votes and Notes tabs, Write a note, Switch account). Penpot's viewer does not follow a link to another page: it lands on the last board of the current page | 6 were pointed at the Notes placeholder on page 15 (1280 px light); the other 100 were removed. Page 15 now has 318 links to its own boards and 40 Back links, and none to another page. The journey across screens is on page 12, unchanged |
 
 Section 12's count of interaction records (1,291, at revision 641) predates these changes and the #241 boards. At revision 768 the guarded writer's read-back resolves every link destination in the file, with none broken; the figures are in spec 07, section 14.
+
+## 14. Amendments for Notes, 19 November 2026
+
+Made with [spec 08](08-notes-and-publishing.md) for [#242](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/242). Sections 1 to 13 are unchanged except where this table says so. Spec 08 has not been reviewed by Darlington yet; its open decisions are listed in its section 13.
+
+| Topic | Sections 1 to 13 say | Now |
+| --- | --- | --- |
+| Notes tab content | Approved as a tab; content, read permissions and writing belong to #242 (sections 1 and 12). The tab led to a placeholder | Designed on Penpot page `17 Notes` and specified in spec 08. Adding the tab still does not make restricted notes public: who can read what is spec 08, section 4 |
+| Notes boards on page 15 | One Notes placeholder board at 1280 px light, the target of six prototype links (section 13) | Five `Notes` boards inside the profile frame, at 1280 px light and dark, 768 px light, and 375 px light and dark, added at revision 811 and unchanged at 824. The 1280 px light board is `ab6f92c3-8213-5d61-b2f5-dcbc777d2071`. Each profile's Notes tab links to the board of its own size. They link to the Profile and Delegators tabs of page 15; the other states of the tab are on page 17 |
+| Routes (section 3) | Add `/dreps/[drepid]/notes` with #242 | Also `/dreps/[drepid]/notes/[noteid]` for one note. Writing stays at `/dreps/workflow/notes/new` and `/dreps/workflow/notes/[noteid]/update` (spec 08, section 3; the route choice is its assumption 9) |
+| Write a note (section 4.2) | On the Owner, claimed band; "belongs to #242" | Opens the editor of spec 08, section 7. Nothing in it is a transaction, and the band on the owner's Notes tab says so: "Changes to profile details end in a transaction. Notes do not." On the page 15 owner boards the button has no prototype link, because the editor is on pages 12 and 17 and Penpot's viewer does not follow a link to another page |
+| Restricted notes (sections 5 and 11, criterion 8) | "Governed by #242/#238" | Governed by spec 08, section 4, decided on the server from the signed-in session. Voter and delegator rows still expose none of it |
+| Prototype (section 12) | Notes "deliberately lead to clearly marked future-ticket placeholders" | On page 12 the `Notes (planned)` board is replaced by `Notes`, with `Note`, `Your notes`, `Write a note` and `Note published` beside it. Counts of boards and links in section 12 predate this; current figures are in spec 08, section 16 |
+

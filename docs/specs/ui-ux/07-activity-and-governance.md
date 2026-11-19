@@ -9,6 +9,7 @@ Design specification for [#241](https://gitlab.2lovelaces.io/voltaire/www.1694.i
 | Dependencies | [01 — brief](01-redesign-brief.md), [03 — system and shell](03-design-system-and-shell.md), [04 — wallet, ownership and preferences](04-wallet-and-ownership.md), [05 — discovery](05-drep-discovery.md), [06 — profiles](06-profiles-and-metadata.md) |
 | Decisions | Darlington reviewed the boards on 19 November 2026 and answered the eight open questions; they are recorded in section 12. Two of the answers were read in the way stated there and still need his confirmation |
 | Design source | Penpot `1694.io 2.0`, read back at **revision 768**, pages `16 Activity and governance`, `15 Profiles`, `13 Wallet and account` and `12 Prototype`; references and evidence in section 14 |
+| Amended | 19 November 2026, with [spec 08](08-notes-and-publishing.md): section 15. Where a note on the timeline leads, who may see it, and the note side of the rationale path. No board on page 16 changed |
 
 Paths are relative to `frontend/src/` unless stated. Requirements are proposed build behaviour unless explicitly identified as existing. Sample figures on the boards (votes, tallies, thresholds, dates) are illustrations, not data.
 
@@ -78,7 +79,7 @@ Boards `Timeline …` on page 16.
 5. **Older activity.** "Load older activity" adds up to 20 events and says which epochs are showing. At the first epoch the list ends with "Start of the record. This DRep registered in epoch 507." A link shared from further back offers "Load newer activity" and "Back to latest".
 6. **Reading this timeline.** A side card (below the list under 1024 px) says which entries are chain records, which are the DRep's own words, and where governance action titles and links come from.
 
-Notes on the timeline follow #242's visibility rules: a note the reader may not see is not listed and not counted. That filtering is #242's to specify.
+Notes on the timeline follow #242's visibility rules: a note the reader may not see is not listed and not counted. That filtering is specified in [spec 08, section 4](08-notes-and-publishing.md#4-who-can-read-what) and is decided on the server from the signed-in session (section 15 below).
 
 ## 5. Votes
 
@@ -228,7 +229,7 @@ Rules:
 - A rationale that already exists is shown, not edited in place. Replacing a published rationale is another re-sent vote; whether to offer it is listed as an open point (section 14).
 - Only the profile's owner, as established by spec 04's ownership states, sees either entry point. Ownership is checked again when the dialog opens and before signing.
 
-**Dependency on #242.** The entry point on a note, the list of the owner's notes, their titles, dates and visibility, and the route "under Notes" all rely on the note model that #242 specifies. This ticket draws only the note entry on the timeline and the three dialogs that read a note. Build tickets for the note-to-rationale path are blocked by #242's note API and list; "Write a new rationale" is not.
+**Dependency on #242.** The entry point on a note, the list of the owner's notes, their titles, dates and visibility, and the route "under Notes" all rely on the note model that #242 specifies. This ticket draws only the note entry on the timeline and the three dialogs that read a note. Build tickets for the note-to-rationale path are blocked by #242's note API and list; "Write a new rationale" is not. The note model is now specified in [spec 08](08-notes-and-publishing.md); section 15 below records what it settles here.
 
 ## 10. State matrix
 
@@ -369,3 +370,20 @@ Evidence is kept in the conversation's Files: generators `7d0590e7d87a47ebb33fcc
 - Replacing or correcting a rationale that is already published is not designed.
 - The transaction and hosting states between Review and Published are reused from specs 04 and 06 and were not redrawn with rationale wording.
 - Two answers await Darlington's confirmation: the reading of the greyscale treatment (section 5.1) and AdaStat (section 8).
+
+## 15. Amendments for Notes, 19 November 2026
+
+Made with [spec 08](08-notes-and-publishing.md) for [#242](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/242). Sections 1 to 14 describe revision 768; no board on page 16 was changed for this. Spec 08's defaults are assumptions awaiting Darlington's review (its section 13), so the rows below that depend on them are provisional in the same way.
+
+| Topic | Sections 1 to 14 say | With spec 08 |
+| --- | --- | --- |
+| Which notes the timeline shows | "A note the reader may not see is not listed and not counted" (section 4), with the rule left to #242 | The matrix of spec 08, section 4. Signed out: notes shared with everyone only. Delegators-only notes for wallets that delegate to the DRep when the timeline is loaded. Only-you notes for the owner alone. Counts and the Notes chip use the same set |
+| How the timeline learns who is reading | Not addressed | **Build requirement.** `GET /dreps/:voterId/activity` takes the reader's stake key from the query string today and uses it, unverified, to decide which restricted notes to return (spec 08, section 2.1, finding S1; read in the source at `5f7bbef8`, not reproduced). The reader must come from the authenticated session only. This applies to the timeline build ticket as much as to the notes ones |
+| "Read note" on a note entry | The entry is drawn; its destination was #242's | Opens the note's page, `/dreps/[drepid]/notes/[noteid]` (spec 08, section 3). The page-16 boards keep their link to the page-16 placeholder state; the journey across screens is on page 12 |
+| "Use as vote rationale" | One entry point: a note entry on the owner's timeline (section 9) | A second entry point: **Manage this note** on the note's page (spec 08, section 6.5). Both open `Rationale: choose a vote` |
+| Kinds of note | "Shared with everyone or with delegators only" (section 9) | A third kind, **Only you**, is the owner's private draft (spec 08, sections 4 and 8). It is not on the timeline for anyone but the owner and is not offered as a rationale source: the button is absent on an only-you note, and `Rationale: choose a note` lists notes shared with everyone or with delegators. Whether a private draft should also be usable is open (spec 08, section 13, item 12) |
+| After a note has become a rationale | "Turning a note into a rationale leaves the note unchanged" | Also the other way round: editing or deleting the note later does not change the rationale, which is on chain. The delete dialog says so (spec 08, section 9) |
+| Data for the rationale dialogs | Section 12, item 7: the owner's notes with title, date and visibility | Supplied by the note API of spec 08, section 14, item 11, to the owner's session only |
+
+Not changed: a rationale goes on chain with the vote and a note does not. Nothing in spec 08 sends a note to the chain.
+
