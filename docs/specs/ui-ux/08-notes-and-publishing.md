@@ -7,8 +7,8 @@ Design specification for [#242](https://gitlab.2lovelaces.io/voltaire/www.1694.i
 | Target | Branch from and merge into **`release/2.0.0`** |
 | Source inspected | `release/2.0.0` at `5f7bbef861ab74c5bafd3a5fadd12ad9da9a6a87`, read on 19 November 2026. Code links below are pinned to that commit |
 | Dependencies | [01 — brief](01-redesign-brief.md), [03 — system and shell](03-design-system-and-shell.md), [04 — wallet, ownership and preferences](04-wallet-and-ownership.md), [06 — profiles](06-profiles-and-metadata.md), [07 — activity and governance](07-activity-and-governance.md) |
-| Decisions | Darlington has **not yet reviewed** these boards. Nine open decisions were taken at the default described in section 13 so that the work could be reviewed in one pass; each can be overturned there. One instruction is already his: the visibility faults found in the source "should be fixed with the new tickets" (19 November 2026), so section 2.1 states them as build requirements |
-| Design source | Penpot `1694.io 2.0`, read back at **revision 824**, page `17 Notes`, with five boards on `15 Profiles` and five on `12 Prototype`; references and evidence in section 16 |
+| Decisions | Darlington reviewed the boards and this document on 19 November 2026 and merged it ([!535](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/merge_requests/535)). He then answered three questions, and section 13 records the result: landing on the note after publishing and the deferral of moderation are **decided**; the Notes tab loads **ten notes a page** and shows them in **two columns on large desktop**; **an only-you note can be the source of a rationale**. He then settled the last open point of that review: **responses support Markdown** ("Yes, markdown in responses"; section 6.3). The same day he **confirmed the large-desktop width of 1536 px and extended it to every page** ("1536px is godd"; "Yes, every page should get 1536"; sections 5.4, 12.1 and 13.1, and spec 03, section 2.4). Seven defaults he was shown and did not speak to stand as merged. One earlier instruction is his: the visibility faults found in the source "should be fixed with the new tickets", so section 2.1 states them as build requirements |
+| Design source | Penpot `1694.io 2.0`, read back at **revision 865** (the 1536 px boards of section 12.1 at **revision 880**), page `17 Notes`, with five boards on `15 Profiles`, five on `12 Prototype` and the rationale dialogs on `16 Activity and governance`; references and evidence in section 16 |
 
 Paths are relative to the repository root. Requirements are proposed build behaviour unless explicitly identified as existing. Names, counts, dates and note text on the boards are illustrations, not data.
 
@@ -21,7 +21,7 @@ A reader can open a DRep's notes, read one comfortably at any length, and see wh
 - **#241:** the note as a timeline entry and the dialogs that turn a note into a vote rationale (spec 07, section 9). This document supplies the note model, the owner's list and the visibility rules those rely on (section 10).
 - **#238:** signing in, ownership states, session end and the permission matrix (spec 04, sections 6 to 8). Reused, not redrawn, except for the wording of the session-ended dialog when a note is being written.
 - **Not in this ticket** (brief, decision D5 and section 8): the standalone feed at `/dreps/notes` stays reachable by URL, unlinked and unchanged; no direct messages, recommendation feed, following or project updates; DRep-written text is not translated.
-- **Deferred, and said so on purpose** (section 13, items 7 and 10): the DRep removing someone else's response, reporting a note or a response, and any moderation queue. The ticket asks for "the existing moderation/correction route … confirmed in the audit": the inspected source has none (section 2.1, S7), so none is drawn as if it existed.
+- **Deferred, confirmed by Darlington on 19 November 2026** (section 13, item 7): the DRep removing someone else's response, reporting a note or a response, and any moderation queue. The ticket asks for "the existing moderation/correction route … confirmed in the audit": the inspected source has none (section 2.1, S10), so none is drawn as if it existed.
 - No application code, API or migration is changed by this ticket, and no build tickets are filed with it.
 
 ## 2. Current implementation: facts and gaps
@@ -32,7 +32,7 @@ Read in the source at the pinned commit. Nothing in this section was reproduced 
 | --- | --- | --- |
 | Where notes are read | As entries on the timeline ([`DrepTimelineDesktop.tsx`][f-tld], [`DrepTimelineMobile.tsx`][f-tlm]) and in the unlinked feed `/dreps/notes` ([`NotesPage.tsx`][f-np]), which loads 20 at a time in both scroll directions. Both render the whole note with its responses inline through [`SingleNote.tsx`][f-sn] | There is no page for one note and no Notes tab. Both are **new routes** (section 3). The feed stays as it is |
 | Reactions | Four kinds: like, thumbs up, thumbs down, rocket ([`reactions.ts`][f-rx], [`SingleNote.tsx` L204–216][f-sn-icons]); a signed-out reader who reacts is shown the sign-in modal | Keep the four, in that order. Each is a toggle button with its count |
-| Responses | [`Comment.tsx`][f-cm] nests replies with no depth limit, 20 px further in at each level; a response is written in the Markdown editor. [`postRemoveComment.ts`][f-prc] exists with the comment "may come in handy later" and no caller | Replies are drawn one level deep. A reader removing their own response is **new in the interface** |
+| Responses | [`Comment.tsx`][f-cm] nests replies with no depth limit, 20 px further in at each level; a response is written in the Markdown editor, shown through the same renderer as a note (S13), and has no length limit. [`postRemoveComment.ts`][f-prc] exists with the comment "may come in handy later" and no caller | Replies are drawn one level deep. A reader removing their own response is **new in the interface**. Responses keep Markdown, in a smaller set of elements than a note and behind a sanitiser (section 6.3) |
 | Writing | [`NewNoteForm.tsx`][f-nnf] and [`NewNotePostForm.tsx`][f-nnpf]: title (3 to 255 characters), tags, Markdown text (at least 10 characters) with Write and Preview, visibility. On success it shows a toast and goes to `/dreps/workflow/notes/{id}/update` | Keep the fields and limits. After publishing the owner lands on the note, not on the edit form (section 13, item 4) |
 | Visibility choice | [`PostVisiblityInput.tsx`][f-pvi] offers `everyone`, `delegators`, `myself` | Keep the three values. Each choice says in a sentence who can read the note |
 | Files and links | The editor toolbar uploads PNG, PDF, WebP and JPEG through `POST /attachments/add`, states a 10 MB limit, and inserts Markdown; a link is inserted as Markdown ([`MultipartDataForm.tsx`][f-mdf]). The script's type list also allows `image/svg` and omits GIF, while the file picker accepts `.gif` | Attachments and links are listed under the text as their own rows. One list of types, enforced on the server: PNG, JPG, GIF, WebP, PDF; no SVG |
@@ -64,7 +64,9 @@ Each finding was re-read in the code on 19 November 2026. None was exercised aga
 | S11 | **Attachments are open.** `POST /attachments/add` has no guard, and `GET /attachments/:attachmentName` serves any file by name ([`attachment.controller.ts` L21–59][b-ac]) | Uploading needs the owner's session. A file attached to a restricted note is served only to a reader who may read that note. Type and size are checked on the server |
 | S12 | **The tag field has two names.** The DTO declares `note_tag` ([`createNoteDto.ts`][b-dto]); the forms send `tag`, which is the entity's column name. No `ValidationPipe` was found in `backend/src`, so the DTO's rules are not applied to the request | One name. Title length, text length, visibility value and tag shape are validated on the server as well as in the form |
 
-S1 to S7 and S11 are access-control faults in what is deployed today, not only gaps against this design. They are written here so the build tickets carry them; whether any needs fixing ahead of the 2.0 build is Darlington's call (section 16, open limitations).
+| S13 | **Note and response text reaches the page as unsanitised HTML.** Both are passed through `marked.parse` and inserted with `dangerouslySetInnerHTML` ([`DisplayParsedContent.tsx` L11–15][f-dpc]; the note at [`SingleNote.tsx` L199–223][f-sn-md], a response at [`Comment.tsx` L66–69][f-cm-md] and L197). `marked` passes raw HTML through, and no sanitising library is listed in [`frontend/package.json`][f-pkg]. Before that step [`processContent.ts`][f-pc] rewrites Markdown itself: an image written as `![text](address)` becomes an `<img>` loaded from that address on any host ([`imageProcessor.ts`][f-ip]), and links to YouTube, Vimeo, a PDF or a governance action become embedded players and cards. The same happens in the editor's Preview ([`MarkdownEditor.tsx`][f-me]). A response has no upper length: the form asks for one character ([`Comment.tsx` L83][f-cm-zod]), the controller takes `comment` from the body unchecked ([`comments.controller.ts` L15–47][b-cc]) and the column is an unbounded string ([`comment.entity.ts` L12–13][b-ce]). With S6, anyone can post such a response without signing in | Note and response text is rendered through one allow-list renderer and sanitiser; raw HTML is never rendered; a response gets no image, no embedded content and a length limit, all enforced on the server as well (section 6.3, "Formatting in a response"; section 14, item 12) |
+
+S1 to S7 and S11 are access-control faults in what is deployed today, not only gaps against this design. S13 is of the same weight: with S6 it lets a visitor who is not signed in place markup on a DRep's note. They are written here so the build tickets carry them; whether any needs fixing ahead of the 2.0 build is Darlington's call (section 16, open limitations).
 
 ## 3. Route mapping and navigation
 
@@ -81,7 +83,7 @@ Routes are shown without their locale prefix. The locale and the site's network 
 
 - Profile tabs stay **Profile · Timeline · Votes · Delegators · Notes** (spec 06). Notes is a link with `aria-current`; below 768 px it is an entry of the "Section" select.
 - The note's page shows breadcrumbs from 768 px (Home › DReps › the DRep › Notes › the title, shortened) and a single **All notes** back link below that width. Back in the browser returns to the list at the position it was left, with the notes already loaded still loaded.
-- The list keeps what it has loaded in the URL only as far as the build needs to restore it on Back; a shared link to the Notes tab opens the newest notes.
+- **Paging is in the URL**, as on the Votes tab and the directory: `?page=n` means the first *n* pages of ten are loaded, so reload, Back and a shared link restore the same list. Without the parameter the tab opens the newest ten. **Show older notes** raises it by one without adding a history entry for each load. A value beyond the last page shows everything there is.
 - The owner's filter on the Notes tab (section 5.3) is in the URL so that a filtered list survives reload and Back. The parameter name is for the build to settle.
 - A note's address never contains its title. It is the same address for every reader; what it shows depends on who is reading (section 6.4).
 - The editor routes are reached only from **Write a note** and **Edit**. Opening one directly without the right to use it shows the states of section 7.6, never an empty form that fails on submit.
@@ -116,7 +118,7 @@ Boards `Notes …` on page 17, and `Notes` on page 15 inside the profile frame.
 
 1. **Source line.** "Notes are written by this DRep on 1694.io. They are not on chain." It is the first thing under the tab row.
 2. **Note cards, newest first.** Each card: the date, and "Edited" with its date when the note was changed; the title as a link; the first lines of the text; "Files: n · Links: n" when there are any; tags; the four reaction counts; the number of responses; **Read note**. A card for a restricted note carries its badge (**Delegators only**, **Only you**) beside the date.
-3. **Count and loading.** "Showing 4 of 12" and **Show older notes**. Loading older notes keeps the list and the button's place, and says "Loading older notes…". The boards show four to six notes for space; the build loads ten at a time, the timeline's existing minimum, unless Darlington sets another number.
+3. **Count and loading.** "Showing 10 of 12" and **Show older notes**. **A page is ten notes** (decided, section 13, item 10): the first load and each Show older notes add ten, or what is left. Loading older notes keeps the list and the button's place, and says "Loading older notes…". The 1536 px boards show a full page of ten; the boards at 1280, 768 and 375 px show four to six notes for space and read "Showing 4 of 12".
 4. **About notes** (side card from 1024 px, below the list otherwise): the count; Written by: the DRep, on 1694.io; On chain: No, a note can be edited or deleted; Sharing: each note is for everyone or for delegators only; Language: shown as written, not translated.
 5. **What the reader is not shown.** One sentence in that card, by reader:
 
@@ -143,9 +145,32 @@ Boards `Notes: owner`, `Notes: owner, none yet`, `Notes: owner, note deleted`.
 
 - The ownership band of spec 04 sits above the tabs: "You manage this profile. Changes to profile details end in a transaction. Notes do not." with **Edit profile** and **Write a note**. Write a note is repeated beside the count.
 - **Show:** three toggle chips with counts, "Everyone · 12", "Delegators only · 2", "Only you · 1", all on by default. Under them: "You see every note you have written. Other people see a note only if its sharing allows it: everyone, or wallets that delegate to you."
-- Every card has **Edit** and **Delete**. An only-you card says "Only you can see this note, so nobody can respond to it." in place of reactions and responses.
+- Every card has **Edit**, **Use as vote rationale** and **Delete**, an only-you card included (section 10). An only-you card says "Only you can see this note, so nobody can respond to it." in place of reactions and responses.
 - None yet: "You have not written a note yet", what a note is for, that it is not on chain and can be edited or deleted, and Write a note.
 - After a delete the list returns with "Note deleted. “*title*” has been removed. Nobody can open it any more." and the counts already reduced.
+
+### 5.4 Large desktop: two columns
+
+Decided by Darlington on 19 November 2026: "two columns on large desktop". This is read as the **list of notes on the Notes tab**. A note's text keeps its single reading column at every width: it does not read better in two. When he then extended 1536 px to every page, the page for one note and the editor each gained a second pane beside that column; that is section 12.1. Boards `Notes`, `Notes: owner`, `Notes: loading` and `Notes: long content` at 1536 px light, and `Notes` at 1536 px dark.
+
+| Viewport | Layout of the list |
+| --- | --- |
+| Below 1024 px | One column; About notes after the list |
+| 1024 to 1535 px, including the 1280 px reference | One column of cards beside About notes. **1280 px stays one column**: the list column is 852 px there, and two cards of 414 px would wrap most titles to three lines and tags to several rows |
+| From 1536 px | **Two columns** of equal width with a 24 px gutter and 24 px between rows, beside About notes (300 px). At 1536 px the page margin is 48 px, the content 1440 px, the list 1092 px and each card 534 px |
+
+The 1536 px width was **proposed here and is now decided**: no specification or token defined a width above 1280 px, and content was capped at 1200 px. Darlington confirmed it on 19 November 2026 and extended it to every page, so the header, the profile frame and the footer are 1440 px wide on all five tabs (spec 03, section 2.4; section 13.1, item 13a).
+
+Rules:
+
+1. **Order is row by row.** The newest note is top left, the second top right, the third starts the second row. The notes stay one list in the document in date order and the columns come from a CSS grid, so reading order, keyboard order and screen-reader order are the visual order. No masonry or column-first filling: either would put the third note under the first and break that.
+2. **Unequal heights.** The two cards of a row take the height of the taller one. Inside a card the rule, the reaction and response counts and the links sit at the bottom, so those lines align across the row; the spare space is between the text or tags and the rule. Rows are as tall as their content needs and are not equalised with each other.
+3. **An odd number of notes** leaves the last card in the left column at its own height, with the right cell empty. A page of ten fills five rows; an odd count comes only from the end of the list or the owner's filter.
+4. **Above and below the grid**, at the full width of the list column: the source line, the count, the owner's Write a note button and Show chips, the sentence about what the reader is or is not shown, the Note deleted banner, and Show older notes with "Showing 10 of 12".
+5. **Loading** (`Notes: loading` at 1536 px): placeholders in the same two columns, three rows of two, with "Loading notes…". **Loading older notes**: the new placeholders are appended as whole rows under the cards already there; nothing above them moves. Specified, not drawn at this width.
+6. **None yet and could not load** are one panel, not a grid, at most 720 px wide, as at 1280 px. Specified, not drawn at this width.
+7. **Long content** (`Notes: long content` at 1536 px): the title is cut after three lines and the excerpt after three, as in one column; tags wrap inside the card; a long card makes its row taller and its neighbour takes that height (rule 2). Nothing is narrowed or shortened further because of the second column.
+8. Show older notes adds ten, which is five full rows, and moves focus to the first new card (section 12).
 
 ## 6. One note
 
@@ -155,7 +180,7 @@ Boards `Note …` on page 17.
 
 In order: the line "Note · written by the DRep, not on chain"; the title; the date and "Edited" date; the author row (avatar, name, DRep ID shortened, **View profile**); the text; **Attachments**; **Links**; **Tags**; reactions; responses.
 
-- The text is the author's Markdown, rendered: headings, paragraphs, lists, emphasis, links. It is shown in the language it was written in. Markup that could run script is never rendered; links written by the author open in a new tab and are marked ↗.
+- The text is the author's Markdown, rendered: headings, paragraphs, lists, emphasis, links. It is shown in the language it was written in. Markup that could run script is never rendered; links written by the author open in a new tab and are marked ↗. The rules on raw HTML, sanitising and links are the ones written for responses in section 6.3; a note differs only in the elements it allows (it adds headings) and in having attachments. An image belongs to a note as an attachment stored by 1694.io (section 7.1): an image address written into the Markdown is not loaded, which is not what the code does today (S13).
 - An image attachment is shown in the page with its caption; any other file is a row with its name, type and size and **Download**. Each link is its text with ↗ and the host it leads to underneath, so the destination is visible before the click (the handoff rule of spec 07, section 8).
 - **Who can read this** (side card from 1024 px; below the text otherwise): the badge and one sentence. Everyone: "Everyone, signed in or not." Delegators only: "Wallets that delegate to *Name* when they open it, after signing in. Nobody else sees its title or text." Only you: "Only you. It is a private draft: nobody else can open it, and it is not on your Timeline."
 - Long content (`Note: long content`): a three-line title, an unbroken address that wraps inside the column, a file name shortened in the middle with the full name available to assistive technology, counts above a thousand.
@@ -173,7 +198,40 @@ Four toggle buttons, each an icon with its count: like, thumbs up, thumbs down, 
 - Sending (`Note: sending a response`): the box is locked and reads "Sending…". Failed (`Note: response not sent`): "Your response was not sent. Your text is still in the box. Check your connection and try again." with Try again. The text is never cleared by a failure.
 - None yet (`Note: no responses yet`): "Nobody has responded yet." Could not load (`Note: responses could not load`): "We could not load the responses. The note itself is complete." with Try again; the note stays readable.
 - **Remove** appears on the reader's own responses only. The dialog `Note: remove a response` quotes the response, says "It is removed for everyone, with any replies to it. This cannot be undone.", and offers Remove response and Cancel.
-- The existing editor lets a response be written in Markdown. The boards draw a plain text box; whether responses keep Markdown is for the build ticket to state, and if they do the same rendering rules as section 6.1 apply.
+- A response is written in Markdown and shown formatted (below). The five English `Note` boards (the default state at 1280, 768 and 375 px) and `Note` on the prototype page show one: strong emphasis, a list of two points and a link.
+
+#### Formatting in a response
+
+Decided by Darlington on 19 November 2026: "Yes, markdown in responses" (section 13, item 11). He decided that responses have it; the set of elements, the limits and the wording below are this document's, chosen to match what a note's text already allows (section 6.1) and to close S13.
+
+A response is stored as the Markdown the reader typed and is shown rendered. It allows a **smaller set than a note**:
+
+| Element | In a note (section 6.1) | In a response |
+| --- | --- | --- |
+| Paragraphs and line breaks | Yes | Yes |
+| Strong and emphasis (`**bold**`, `*italic*`) | Yes | Yes |
+| Links, `[text](https://…)` and a bare `https://` address | Yes | Yes |
+| Bulleted and numbered lists | Yes | Yes, one level; a nested list is flattened into its parent |
+| Headings | Yes, starting at `h2` (section 12) | **No** |
+| Images | No: an image is an attachment (section 7.1) | **No**. A response has no attachments |
+| Block quotes, code, tables, rules | Not in section 6.1 | **No** |
+| Raw HTML | Never rendered | Never rendered |
+| Players, cards or frames made from a link | Not in section 6.1 | **No**: a link stays a link |
+
+Why smaller. A response is written by any signed-in wallet onto a page that belongs to someone else. A heading inside it would enter that page's outline between "Responses" and the next response; an image would let a stranger put a picture, or a request to a server of their choosing, on a DRep's note. Emphasis, links and lists are what a reply in a discussion needs, and they are what the existing box already offers a reader who knows Markdown. Notes and responses use **one renderer with two allow-lists**, so there is one place to test.
+
+1. **Outside the set means shown as typed.** Anything the list above does not allow is displayed as the characters the reader wrote, never interpreted and never silently dropped: `## Summary` appears as "## Summary", `<b>no</b>` as "&lt;b&gt;no&lt;/b&gt;", `![chart](https://…)` as that text. The reader can see what happened and nothing runs.
+2. **Sanitised output.** After rendering, the result passes an allow-list sanitiser: the elements `p`, `br`, `strong`, `em`, `a`, `ul`, `ol`, `li`, and on `a` only `href` plus the attributes the site adds itself. No `style`, `class`, `id` or event attribute written by a reader survives. The sanitiser is the last step before the page, so a fault in the Markdown parser cannot let markup through.
+3. **Links are rendered safely.** Only `https://` destinations become links, the rule the note's Add a link dialog already states (section 7.1); `javascript:`, `data:`, `http:` and every other scheme stay text. A link opens in a new tab, carries `rel="noopener noreferrer nofollow ugc"`, and is marked ↗, in the text and in its accessible name ("opens in a new tab"). The full destination is available on hover and on focus before the click.
+4. **No scripts and no embedded content.** No `script`, `iframe`, `object`, `embed`, `img`, `video`, `audio`, `svg` or form element is ever produced from a response. A link to a video, a PDF or a governance action is a link; today's renderer turns each into a player or a card (S13).
+5. **No image is loaded from another host**, in a response or in a note's text. Reading a note makes no request to an address a writer chose until the reader follows a link.
+6. **Length.** A response is at least one character that is not white space (existing) and at most **2,000 characters of Markdown source (check)**. The code has no upper limit today (S13) and nobody has decided one; 2,000 is this document's proposal, about three hundred words, for the build ticket to confirm. From 1,800 characters a counter appears under the box ("1,812 / 2,000"); over the limit **Send response** is disabled and the line reads "Shorten your response to 2,000 characters. It has 2,140."
+7. **The hint.** Under the box, tied to it as its description: "Markdown: \*\*bold\*\*, \*italic\*, lists and \[links\](https://…). Images and HTML are not shown." Then the line about who can read the response. Drawn on every board that has the box.
+8. **Preview.** Once the box has text, **Preview** appears beside **Send response**. It replaces the box with the response as it will be shown, through the same renderer and sanitiser as the list; the control then reads **Edit** and Send response stays where it is. Nothing is sent by previewing. A response cannot be edited after it is sent, only removed, which is why the preview is kept from the existing editor. The Preview link is drawn; the preview itself is specified and not drawn.
+9. **The same text elsewhere.** The remove dialog quotes the response as plain text with the formatting marks removed. A notification about a response never carries its text (existing: it names the writer only).
+10. **Semantics.** A list is a list, strong and emphasis are `strong` and `em`, and a reply's formatting follows the same rules as a response's.
+11. **Responses stored before the build** are shown through the same rules. One that holds a heading, an image or HTML shows those as typed from then on. Stored text is not rewritten.
+12. **The server decides** (section 2.1; section 14, items 7 and 12). A response is accepted only from a session that may read the note, with the writer taken from the session (S6). The server applies the length limit and stores the source; no route returns response or note text as HTML that has not been through the sanitiser, so a client that renders nothing itself is still safe. The same checks answer a request made outside the interface.
 
 ### 6.4 When the note cannot be shown
 
@@ -192,8 +250,8 @@ After signing in from the first row, the reader returns to the same address and 
 Boards `Note: owner`, `Note: only you`, `Note: just published`, `Note: changes saved`.
 
 - **Who can read this** gains **Change who can read it**, which opens Edit at the sharing choice.
-- **Manage this note**: **Edit note**; **Use as vote rationale** with "A rationale is public and permanent. The note itself stays as it is." (section 10); and **Delete note**, set apart below a rule. Below 1024 px Edit note and Delete note are also links under the author row.
-- An only-you note has no reactions or responses and says why: "Only you can see this note, so there are no reactions or responses. Share it with everyone or with delegators to publish it." Its Manage card offers Edit note and Delete note, with "Share it with everyone or with delegators when it is ready." in place of the rationale button.
+- **Manage this note**: **Edit note**; **Use as vote rationale** with "A rationale is public and permanent. The note itself stays as it is." (section 10); and **Delete note**, set apart below a rule. On an only-you note the sentence reads "A rationale is public and permanent, even when it is made from a note only you can see. The note itself stays private." Below 1024 px Edit note and Delete note are also links under the author row.
+- An only-you note has no reactions or responses and says why: "Only you can see this note, so there are no reactions or responses. Share it with everyone or with delegators to publish it." Its Manage card offers the same three actions as any other note (decided 19 November 2026; until revision 824 the rationale button was absent here).
 - **Note published** (success banner): "It is shared with everyone and is on your Timeline and Notes tab. Your delegators have been notified." The second and third sentences follow the sharing chosen.
 - **Changes saved**: "Readers see the new text straight away. The note is marked as edited, with today's date."
 
@@ -234,7 +292,7 @@ Board `Write a note: problems to fix`. Checking happens when Publish is pressed,
 ### 7.3 Publishing
 
 1. **Publish note** (`Write a note: publishing`): the form is locked, the button reads "Publishing…", and a line says "Publishing your note…". A second press does nothing; a note is never created twice.
-2. **Published**: the owner lands on the note's page with the Note published banner (section 6.5). This replaces today's move to the edit form (section 13, item 4). The device draft is cleared only now.
+2. **Published**: the owner lands on the note's page with the Note published banner (section 6.5). This replaces today's move to the edit form (decided by Darlington, 19 November 2026; section 13, item 4). The device draft is cleared only now.
 3. **Could not publish** (`Write a note: could not publish`): "We could not publish your note. Nothing was lost: your text, attachments and sharing choice are still here. The notes service did not respond." with Try again. A slow answer stays in Publishing; it becomes a failure only on an error or a stated time limit, and then says the note may or may not have been published and offers to check, so that a retry cannot create a duplicate.
 4. Publishing with **Only me** saves the note for the owner alone. The button still reads Publish note on the boards; the success banner then says it is visible only to you and not on the Timeline. A clearer button label for this case ("Save for only me") is a copy question for review.
 
@@ -307,9 +365,10 @@ Spec 07, section 9 owns the rationale dialogs. The difference it draws is repeat
 What this document adds to spec 07:
 
 - **Entry points.** "Use as vote rationale" is on a timeline note entry (spec 07) and in **Manage this note** on the note's page (section 6.5). Both open spec 07's `Rationale: choose a vote`.
-- **The owner's list.** `Rationale: choose a note` lists the owner's notes shared with everyone or with delegators, newest first, with title, date and sharing. Only-you notes are not offered there or on the note itself: the boards omit the button on an only-you note. Whether a private draft should also be usable as a source is a small open point (section 16).
+- **The owner's list.** `Rationale: choose a note` lists **all** the owner's notes, newest first, with title, date and sharing: everyone, delegators only, and only you.
+- **An only-you note can be the source of a rationale** (decided by Darlington, 19 November 2026: "an only-you note can be a rationale"). It is listed in `Rationale: choose a note` as "Only you can see it", and Use as vote rationale is on its card and its page. The review step is `Rationale: review, note only you` (spec 07, section 9): "Only you can see this note. As a rationale, its text becomes public", that the text is anchored on chain and cannot be withdrawn, that the note itself stays private, and the same acknowledgement as for a delegators-only note, without which Publish stays disabled. Publishing changes nothing about the note: it stays only-you, stays off everyone else's lists, and its address stays unavailable to everyone else (section 4, rule 6). The rationale does not name or link the note.
 - **Nothing links back automatically.** Turning a note into a rationale copies its text at that moment. The note is unchanged, stays editable and deletable, and keeps its sharing. Editing or deleting it afterwards does not change the rationale, and the Delete dialog says so.
-- **A delegators-only note becomes public text as a rationale.** Spec 07's `Rationale: review, note not public` requires an acknowledgement. The note itself stays delegators-only.
+- **A delegators-only note becomes public text as a rationale.** Spec 07's `Rationale: review, note not public` requires an acknowledgement. The note itself stays delegators-only. The same pattern serves the only-you note above; a note shared with everyone needs no acknowledgement beyond the standing warning.
 - **A note does not go on chain by being published**, whatever its sharing. Darlington's direction of 19 November, "Rationales goes directly on chain", is about rationales; nothing in this document sends a note to the chain.
 
 ## 11. State matrix
@@ -318,16 +377,16 @@ Required behavioural coverage. A row is drawn on page 17 unless it says otherwis
 
 | Surface | States | Key assertion |
 | --- | --- | --- |
-| Notes tab (11) | Default (signed out); delegator; signed in, not a delegator; owner; none yet; owner, none yet; loading; loading older notes; could not load; long content; owner, note deleted | Not listed means not counted. A failure leaves the profile frame usable. Empty does not reveal whether restricted notes exist |
+| Notes tab (11; four of them also at 1536 px) | Default (signed out); delegator; signed in, not a delegator; owner; none yet; owner, none yet; loading; loading older notes; could not load; long content; owner, note deleted | Not listed means not counted. A failure leaves the profile frame usable. Empty does not reveal whether restricted notes exist |
 | One note (17) | Default (signed out); signed in; owner; delegators only; only you; for delegators, signed out; for delegators, not a delegator; not available; loading; could not load; no responses yet; responses could not load; sending a response; response not sent; long content; just published; changes saved | A restricted note's title and text never reach a reader who may not see them. A failed response keeps its text |
 | Editor (14) | Write a note; draft; preview; problems to fix; attaching a file; file not attached; publishing; could not publish; draft restored; signed out; no DRep profile; Edit note; Edit note: sharing more widely; Edit note: saving | Nothing typed is lost by a failure, a sign-out or a refused file. Not on chain is said before publishing |
 | Dialogs (7) | Add a link; leave without publishing; delete; could not delete; session ended; share with everyone; remove a response | The safe choice is the one focus starts on for delete, remove and share |
-| Specified, not drawn | Reaction failed to save; delegation could not be checked; narrowing the sharing; note changed elsewhere while editing; Edit opened by a non-owner; storage refused for the device draft; published only for me (banner wording); rate limits | Each has its words in sections 4 to 9 |
+| Specified, not drawn | Reaction failed to save; delegation could not be checked; narrowing the sharing; note changed elsewhere while editing; Edit opened by a non-owner; storage refused for the device draft; published only for me (banner wording); rate limits; a response in Preview; a response over the length limit; emphasis in italics and a numbered list in a response | Each has its words in sections 4 to 9 |
 | Reused | Sign-in, account changed, wrong network, ownership Checking and Unavailable | Spec 04, sections 4 to 7 |
 
 ## 12. Responsive, accessibility and localisation
 
-Use spec 03's roles and components. Light and dark. Reference widths 1280, 768 and 375 px with no page-level horizontal scroll.
+Use spec 03's roles and components. Light and dark. Reference widths 1280, 768 and 375 px with no page-level horizontal scroll, and the large-desktop width of 1536 px: the Notes tab's list has two columns there (section 5.4), and the note, the editor and the dialogs are section 12.1.
 
 - From 1024 px the list or the note sits beside its side cards; below, About notes follows the list, and on a note Who can read this and Manage this note follow the text, before reactions. The reading column is at most 720 px wide.
 - Breadcrumbs from 768 px; a back link below. The five profile tabs become the "Section" select below 768 px (spec 06).
@@ -335,40 +394,72 @@ Use spec 03's roles and components. Light and dark. Reference widths 1280, 768 a
 - Reaction buttons wrap to a second row rather than shrink. They are drawn 36 px tall; text links such as Reply, Remove and Read note carry a 44 px hit area; no control is smaller than 24 px, which is the size the boards were checked against.
 - Titles, addresses and file names wrap or shorten inside their column; a shortened value is available whole to assistive technology and to copy.
 - **Headings.** The note's title is the page's `h1`; headings inside the author's Markdown start at `h2` whatever level the author wrote. Responses is an `h2`.
-- **Lists.** The notes are a list of articles, each labelled by its title. "Showing 4 of 12" is text, not only a position. Loading older notes announces how many were added and leaves focus on the first new one.
+- **Lists.** The notes are a list of articles, each labelled by its title. "Showing 10 of 12" is text, not only a position. Loading older notes announces how many were added and leaves focus on the first new one. In two columns the list is still one list in date order: the columns are layout only, and focus and reading order go row by row (section 5.4, rule 1).
 - **Sharing badges** are words with an icon, never colour alone. A reaction's pressed state is `aria-pressed`, and its accessible name carries the kind and the count ("Like, 12").
 - **Editor.** Every field has a visible label and its hint and error tied to it. The character counter is announced at intervals and at the limit, not on every key. Write and Preview are tabs. The sharing choice is a radio group whose options include their sentence. The error summary receives focus and links to each field. A locked form says why (Publishing…, Saving…).
 - **Dialogs** follow spec 04, section 3: focus moves in, stays in, and returns to the control that opened it; Escape cancels except while a request is in flight.
+- **Responses.** The box's hint is its description. A formatted response exposes its list as a list and its links with "opens in a new tab"; text shown as typed because it is outside the allowed set is read as plain text.
 - **Status.** Note published, Changes saved, Note deleted, Draft restored and "Your response was not sent" are announced without moving focus; errors that block the task take focus.
 - Author-written text is marked with its language when known, and is never passed through interface translation. Dates, numbers and times follow the active locale and the reader's preferences (spec 04, section 15).
 - Six UI languages are drawn for the default state of the Notes tab, the note and the editor, at 1280 and 375 px, with one dark board each. Every other state and all seven dialogs are English only. All translations are unreviewed drafts.
 - Keyboard order, focus, announcements, zoom and 320 px reflow are requirements here and cannot be executed in a design file.
 
-## 13. Assumptions awaiting Darlington
+### 12.1 At 1536 px: the note, the editor and the dialogs
 
-Darlington was away when this was written. So that one review can settle everything, each open decision was taken at the default below and built into the boards and this document. **None is a decision of his yet.** Overturning one changes what the right-hand column lists.
+Decided by Darlington on 19 November 2026: the large-desktop tier of 1536 px applies to every page (spec 03, section 2.4). The Notes tab is section 5.4. Checks for these boards are in section 16.
+
+| Screen | What the width is for | Rule at 1536 px | Board |
+| --- | --- | --- | --- |
+| One note | **A second column for the conversation** | Left, 720 px at the margin: the note as at 1280 px, from its label and title to its attachments, links and tags. The text column does not widen. Right, 560 px at the right margin, starting level with the label: Who can read this, then Manage this note for the owner, then the reactions, "Responses (n)", the responses, Show more, and the reply box or Sign in to respond. A reader has the text and what people said about it side by side, and the page is about a third shorter | [`Note — 1536 — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=e56525ae-f41f-5d22-a4da-5367b508198b&board-id=61169a81-9351-52f4-a780-f9f536959758), [`Note: owner — 1536 — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=e56525ae-f41f-5d22-a4da-5367b508198b&board-id=1d667787-3722-5950-94bf-092a0a208564) |
+| Write a note, Edit note | **The preview beside the text** | Left, 720 px: the form as at 1280 px, without the Write and Preview tabs; the toolbar stays above the text box. Right, 560 px: "Preview", the text as readers will see it, updated as the owner types, its caption, then Before you publish (Before you save when editing). With nothing written the pane says "Nothing to preview yet. What you write appears here as readers will see it." | [`Write a note — 1536 — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=e56525ae-f41f-5d22-a4da-5367b508198b&board-id=c8034424-1067-5c87-9fcb-1be1617dd136) (empty), [`Write a note: draft — 1536 — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=e56525ae-f41f-5d22-a4da-5367b508198b&board-id=6aa4df45-4595-5fb2-be4f-b0ea3c8cc678) (with text) |
+| Dialogs | Nothing | 520 px, centred (spec 04, section 3.1). All seven | [`Note: delete — 1536 — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=e56525ae-f41f-5d22-a4da-5367b508198b&board-id=9518b9d1-97a1-57bb-a459-575c5a3fc613) |
+
+Rules:
+
+1. **Source order.** On a note: the note, then Who can read this and Manage, then reactions, responses and the reply box, which is the order of the narrow layout (section 12, first item). In the editor: the form, then the preview, then Before you publish. Tab order goes down the left column and then the right.
+2. **The preview pane replaces the Preview tab from 1536 px.** Below it the tabs stay. It is the same renderer and the same sanitising as the tab (S13); it is labelled, is not editable, and is not announced on every keystroke: assistive technology reads it on demand.
+3. A response's text column is 560 px less its indent, about 85 characters of 14 px text; a reply is indented as at 1280 px.
+4. Long content: a long title wraps in the left column; a long response wraps in the right one. Neither column scrolls on its own; the page scrolls.
+
+States, written and not drawn at 1536 px: signed in (the reply box at the foot of the right column, with its hint and Preview), delegators only, sending a response, response not sent (the alert in the right column), no responses yet, responses could not load (the panel in the right column; the note stays readable on the left), long content, just published and changes saved (the banner above the note, 720 px). A note only its author sees has no reactions or responses: the right column holds Who can read this, Manage this note and the sentence that says so. The pages that show no note (for delegators and signed out, for delegators and not a delegator, not available, loading, could not load) are one column at most 720 px wide, as at 1280 px. Editor: draft, problems to fix (the summary and the field errors in the left column), attaching a file, file not attached, publishing and saving (both panes locked), could not publish, draft restored, sharing more widely; signed out and no DRep profile are a single panel with no preview pane.
+
+## 13. Decisions, standing defaults and what is still open
+
+This section was written as "Assumptions awaiting Darlington": he was away, and nine decisions were taken at a default so that one review could settle everything. He reviewed and merged the document on 19 November 2026 and then answered three questions ("1. that's fine 2. ok 3. Lets select a page size, two columns on large desktop and yes, an only-you note can be a rationale"). Later the same day he answered the one point those answers had not covered, item 11: "Yes, markdown in responses". The numbering of the items is unchanged so that earlier references still hold.
+
+### 13.1 Decided by Darlington, 19 November 2026
+
+| # | Decision | Decided | Where it is written |
+| --- | --- | --- | --- |
+| 4 | Where does the owner land after publishing? | On the note, with the "Note published" banner ("that's fine"). This departs from today's behaviour and from the brief's journey line ("saved, redirected to edit"), which described the code rather than a decision | Section 7.3 item 2, section 6.5, criterion 9 |
+| 7 | Who may remove a response, and is there a report or moderation route? | A reader removes their own response. The DRep removing others' responses, reporting, and any moderation queue are **deferred and out of scope** ("ok"). The ticket's "existing moderation/correction route" does not exist in the source (S10), and this document does not draw one | Section 1, section 6.3, criterion 7 |
+| 10 | Page size of the Notes tab | **Ten** ("Lets select a page size"; the number was left to this document). Ten is the timeline's minimum per load in today's code (`minItems = 10`), which is how a DRep's notes are listed today (the standalone feed takes 20); it is even, so a page fills five rows of two with no gap at 1536 px; and it sits between the five of the Votes tab, whose cards are much taller, and the 24 of the directory, whose rows are much shorter. Paging stays in the URL | Section 3, section 5.1 item 3, section 14 item 3, criterion 17 |
+| 11 | Markdown in responses | **Yes** ("Yes, markdown in responses"). Responses keep Markdown, as the existing box allows. What he decided is that they have it. The set of elements (paragraphs, strong and emphasis, links, lists of one level; no headings, images, raw HTML or embedded content), the sanitising and link rules, the hint and Preview in the box, and the proposed limit of 2,000 characters, which is marked "(check)", are this document's and are open to his correction | Section 6.3 "Formatting in a response", section 6.1, S13, section 14 item 12, criterion 19 |
+| 12 | Using an only-you note as a rationale source | **Yes** ("an only-you note can be a rationale"). The note stays private; the rationale text becomes public and on chain, behind the acknowledgement already used for delegators-only notes | Sections 5.3, 6.5 and 10; spec 07, sections 9 and 15; criterion 18 |
+| 13 | Two columns on large desktop | **Yes**, read as the list on the Notes tab, from 1536 px; one column below, 1280 px included | Section 5.4, section 12, criterion 17 |
+| 13a | The large-desktop width itself | **1536 px, for every page** ("1536px is godd", then "Yes, every page should get 1536"): page margin 48 px, content up to 1440 px, 12 columns, 24 px gutters. It was this document's proposal and stood under 13.3 until he confirmed it. A 1440 px laptop keeps the 1280 px layout. The tier is now part of the system: spec 03, section 2.4, with the layout of every screen at this width in specs 03 to 08 | Sections 5.4 and 12.1; spec 03, section 2.4 |
+
+### 13.2 Defaults that stand as merged
+
+Darlington was shown these with the rest and merged the document without changing them. He has not spoken to them one by one, so they are recorded as standing defaults, not as his decisions. Overturning one changes what the right-hand column lists.
 
 | # | Decision | Default taken | If he decides otherwise |
 | --- | --- | --- | --- |
 | 1 | Does a signed-out visitor learn that delegators-only notes may exist? | Yes, as drawn: a general sentence on every DRep's Notes tab, with no count and no titles, and Sign in | Remove the sentence and the Sign in action from About notes on the signed-out Notes boards of pages 15 and 17; section 5.1 item 5 and the first row of section 4 |
 | 2 | What does a direct link to a delegators-only note show someone who may not read it? | As drawn: it confirms the note is for delegators, with the author, and shows no title or text | If existence must not be confirmed: both `Note: for delegators …` boards go, every such address answers `Note: not available`, and rule 7 of section 4 and the first two rows of section 6.4 are removed. Signing in from a shared link then has no prompt |
 | 3 | What is a draft? | "Only me" is the private draft; unsent text is also kept on the device and restored; no separate draft on the server | A server-side draft needs a draft state on the note, a Save draft button, a Drafts filter, and a decision on whether Only me remains as a fourth meaning. Sections 7.1, 7.3 item 4 and 8, and the editor boards |
-| 4 | Where does the owner land after publishing? | On the note, with a "Note published" banner | Staying on the edit form (today's behaviour) or returning to the Notes tab: section 7.3 item 2, the flow "Write and publish a note" and the Publishing link on page 17 and page 12 |
 | 5 | What does Delete do? | A hard delete, with the note's responses, reactions and attachments. A rationale already made from it is untouched because it is on chain | A soft delete (hidden, restorable for a time) needs a restore path, a retention period and different dialog wording: section 9 and both delete boards |
 | 6 | Widening a delegators-only note that has responses | Warning at the choice and a confirmation dialog, as drawn | If widening is not allowed once there are responses: the Everyone option is disabled with its reason and the dialog goes. If no confirmation is wanted: the dialog goes and the warning stays. Section 7.4 |
-| 7 | Who may remove a response, and is there a report or moderation route? | A reader removes their own response. The DRep removing others' responses, reporting, and any moderation queue are **deferred and out of scope**. The ticket's "existing moderation/correction route" does not exist in the source (S10) | Owner removal adds a Remove control and a dialog on others' responses and an audit question (is the removal visible?). Reporting adds a control on every note and response and a place for reports to go; that is a product decision and separate tickets |
 | 8 | How unique must a title be? | Unique among one DRep's notes, not across the site | Keeping global uniqueness: the error must explain that another DRep has used the title, which reveals other people's titles, including restricted ones. No uniqueness at all: the duplicate error goes from section 7.2 |
 | 9 | Routes | Reading at `/dreps/[drepid]/notes` and `/dreps/[drepid]/notes/[noteid]`; writing stays at `/dreps/workflow/notes/new` and `/dreps/workflow/notes/[noteid]/update` | Moving the editor under the profile (`/dreps/[drepid]/notes/new`, `…/[noteid]/edit`) needs redirects from the two workflow routes: section 3 only. No board changes |
 
-Three further points came up while writing and are not among the nine. They are listed so they are seen, not decided:
+### 13.3 Still open
 
-| # | Point | What the boards assume |
-| --- | --- | --- |
-| 10 | Page size of the Notes tab | Ten per load; the boards show fewer |
-| 11 | Markdown in responses | A plain text box is drawn; the existing code allows Markdown |
-| 12 | Using an only-you note as a rationale source | Not offered |
+| # | Point | What the boards assume | What it needs |
+| --- | --- | --- | --- |
+| | Nothing | Item 13a, the large-desktop width, was decided on 19 November 2026 and moved to 13.1 | |
 
-Where the ticket, the brief and the merged specs were checked against these defaults: none contradicts items 1 to 3 or 5 to 9. Item 4 departs from the behaviour the ticket describes ("redirects to an update route after creation") and from the brief's journey line ("saved, redirected to edit"); both describe today's code rather than record a decision, so the default stands and is flagged here.
+Where the ticket, the brief and the merged specs were checked against the standing defaults: none contradicts items 1 to 3, 5, 6, 8 or 9.
 
 ## 14. What the build needs from the API
 
@@ -378,7 +469,7 @@ None of it is built by this ticket. Each line is a consequence of sections 2.1 t
 | --- | --- | --- |
 | 1 | The reader's identity, delegation and ownership taken from the session on every notes, responses, reactions, attachments and timeline route. No stake key accepted from the client for that purpose | Section 4; S1, S5, S6, S7 |
 | 2 | One visibility rule shared by the list, the single note, the timeline, counts, responses, reactions, attachments and notifications | Section 4; S2, S3, S11 |
-| 3 | A DRep's notes, newest first, cursor-paged, with the total the reader may see, and for the owner the three counts by sharing and a filter | Section 5 |
+| 3 | A DRep's notes, newest first, **ten a page**, cursor-paged, with the total the reader may see, and for the owner the three counts by sharing and a filter. The interface's `?page=n` (section 3) is a count of pages loaded, not an offset the server trusts for visibility | Section 5 |
 | 4 | One note by id, with distinct answers for readable, "for delegators" (carrying the author and nothing else) and not available | Section 6.4 |
 | 5 | Create and update bound to the session's DRep; update and delete limited to the owner; only editable fields accepted; server-side validation; title unique per DRep | Section 7; S4, S5, S9, S12 |
 | 6 | Delete a note with its responses, reactions and attachments | Section 9; S8 |
@@ -386,7 +477,8 @@ None of it is built by this ticket. Each line is a consequence of sections 2.1 t
 | 8 | Uploads limited to the owner, checked for type and size, tied to a note, and removed when unused | Sections 7.1 and 8; S11 |
 | 9 | A notification to delegators on first publication only, including when an only-me note is first shared | Section 7.4 |
 | 10 | Protection against a note being created twice by a retried request | Section 7.3 |
-| 11 | The owner's notes with title, date and sharing for the rationale dialogs | Section 10; spec 07, section 12, item 7 |
+| 11 | The owner's notes with title, date and sharing for the rationale dialogs, **only-you notes included**, to the owner's session only | Section 10; spec 07, section 12, item 7 |
+| 12 | Response and note text stored as Markdown source and never returned as HTML that has not passed the allow-list sanitiser; a response limited in length on the server, 2,000 characters (check); no image address or embedded content resolved by the server for a response | Sections 6.1 and 6.3; S13 |
 
 ## 15. Acceptance criteria for implementation
 
@@ -406,6 +498,9 @@ None of it is built by this ticket. Each line is a consequence of sections 2.1 t
 14. Loading, empty, failed and not-available are distinct on the tab and on the note; a failure of notes or of responses leaves the rest of the page usable.
 15. Desktop and mobile, light and dark, six languages for the interface, keyboard-only and screen-reader checks are run on the built pages. Design renders and a simulated prototype are not evidence of them.
 16. Authorisation tests are run against the built API for criteria 1 to 7. The prototype and this document's code reading are not evidence of them.
+17. The Notes tab loads ten notes at first and ten more with each Show older notes; `?page=n` restores the same list on reload, Back and a shared link. From 1536 px the cards are in two columns filled row by row, the two cards of a row are the same height with their bottom lines aligned, and Tab and a screen reader meet the notes in date order. Below 1536 px there is one column.
+18. The owner can use any of their notes as a rationale source, an only-you note included. From a note that is not shared with everyone, Publish is disabled until the acknowledgement is ticked. After publishing from an only-you note, the note is still only-you, no request has changed it, its address is still unavailable to everyone else, and the rationale text is readable by a signed-out visitor.
+19. A response written with bold, italics, a link and a list is shown with them. A response that contains raw HTML, a script, an image, a frame, a heading or a `javascript:` link shows those as the characters typed: nothing runs, no request goes to another host, and no element outside the allow-list of section 6.3 is in the page. This holds for a response sent to the API directly and for one stored before the build. Its links are `https://` only, open in a new tab with ↗ and carry `rel="noopener noreferrer nofollow ugc"`. The server refuses a response over the length limit with the form's message. The box shows the hint, and Preview shows exactly what Send then publishes. Tested on the built API and pages; design renders are not evidence of it.
 
 ## 16. Evidence and open limitations
 
@@ -413,9 +508,10 @@ None of it is built by this ticket. Each line is a consequence of sections 2.1 t
 
 | What | Where |
 | --- | --- |
-| File | `1694.io 2.0`, `567e025f-9099-812e-8008-f346ae1e37b3`, read back at revision **824** on 19 November 2026 |
-| Page `17 Notes` | [`e56525ae-f41f-5d22-a4da-5367b508198b`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=e56525ae-f41f-5d22-a4da-5367b508198b), 194 boards in 49 states |
+| File | `1694.io 2.0`, `567e025f-9099-812e-8008-f346ae1e37b3`, written and read back at revision **865** on 19 November 2026 (849 for the review answers, 865 for Markdown in responses). The file still read 865 after Penpot's validator had been run in the editor |
+| Page `17 Notes` | [`e56525ae-f41f-5d22-a4da-5367b508198b`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=e56525ae-f41f-5d22-a4da-5367b508198b), 199 boards in 49 states: the 194 of revision 824 and five `Notes` boards at 1536 px |
 | Page `15 Profiles` | `db24d758-99a3-5fdc-b6ad-82a139451c84`: five `Notes` boards in the profile frame replace the placeholder |
+| Page `16 Activity and governance` | `f50c718d-933a-517e-8668-9d0c7e74a4a8`: the rationale dialogs of spec 07. `Rationale: choose a note` changed and `Rationale: review, note only you` added at revision 849 |
 | Page `12 Prototype` | `6777a122-d2ec-582c-86e2-35ba65969e18`: `Notes`, `Note`, `Your notes`, `Write a note`, `Note published` |
 | Board names | `<state> — <width> — <theme>`, with a language suffix on translated boards |
 | Flows in View mode (page 17) | "Read a DRep's notes", "Write and publish a note", "Edit or delete a note", "Open a note that is for delegators" |
@@ -461,6 +557,22 @@ Board ids of the 1280 px light board of each state on page 17:
 
 Coverage on page 17: every state at 1280 px light, 375 px light and 1280 px dark; `Notes`, `Notes: owner`, `Note`, `Note: signed in`, `Note: owner`, `Write a note: draft` and `Write a note: problems to fix` also at 768 px light and 375 px dark; the default of the Notes tab, the note and the editor in five more languages at 1280 and 375 px, with one dark board each.
 
+Boards added or changed for Darlington's answers of 19 November 2026 (revision 849):
+
+| Board | Id | What |
+| --- | --- | --- |
+| `Notes — 1536 — light` | `9a81f8c1-587c-5ee4-886f-6192f635f0eb` | New. Two columns, ten of twelve notes |
+| `Notes — 1536 — dark` | `adb5db61-87d4-59e1-a8cb-7d8426093d8e` | New |
+| `Notes: owner — 1536 — light` | `cad81295-038a-559f-95ff-b9d78e0c1cec` | New. Ten of fifteen; a delegators-only and an only-you card in one row show unequal heights |
+| `Notes: loading — 1536 — light` | `d0a4194a-f2fc-5b0c-a908-a4d5bbe135c9` | New. Six placeholders in three rows |
+| `Notes: long content — 1536 — light` | `52f5d254-a206-5fcb-9186-be386cc0af32` | New. A three-line title and six tags beside a short card |
+| `Notes: owner` (five boards), `Your notes` on page 12 | 1280 px light as before | The only-you card gains Use as vote rationale |
+| `Note: only you` (three boards) | 1280 px light `a65bc718-ee5d-51b7-804b-72407047228d` | Manage this note gains Use as vote rationale and its sentence |
+| `Rationale: choose a note` (three boards, page 16) | 1280 px light `2940fab5-ccb9-56c9-9455-993a64f2d4d3` | A fourth row, the only-you note |
+| `Rationale: review, note only you` (three boards, page 16) | 1280 px light [`e8467a36-cf1b-522d-b296-2a7d6ec728e1`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=f50c718d-933a-517e-8668-9d0c7e74a4a8&board-id=e8467a36-cf1b-522d-b296-2a7d6ec728e1) | New |
+
+The 1536 px boards are last on page 17. They carry no prototype links: no other screen is drawn at that width to link to.
+
 ### One correction made while writing this document (revision 811 to 824)
 
 Reading the boards back for this document found a drawing error: the three `Note: delegators only` boards (1280 px light, 1280 px dark, 375 px light) were headed "Responses (3)", drew four, and ended in the link "Show -1 more responses". The generator subtracted a fixed four from the total. It now draws no more responses than the heading counts, counting replies, and no "Show more" link when all are shown.
@@ -470,24 +582,48 @@ Reading the boards back for this document found a drawing error: the three `Note
 - The three boards lost their fourth response and with it the "Remove" link to the remove-a-response dialog, so page 17 now has 699 links where revision 811 had 702. That dialog is still reached from `Note: signed in` and the other signed-in states.
 - Result: revision 824, written and read back; the read-back matches the build on every board; no broken component, shape or link reference.
 
+### What changed for the review answers (revision 824 to 849)
+
+- Before writing, the live file was read at revision 824 and compared with the verified read-back of 824 object by object with text layout data removed: 0 of 146,443 objects differed; pages, components, colours, text styles and flows were the same. Nobody had edited it by hand.
+- The guarded writer changed five pages and nothing else. **Page 17:** 5 boards added; 11 changed in content (five `Notes: owner`, three `Notes: owner, note deleted`, three `Note: only you`); 172 moved on the canvas with identical content, because a changed board's height moves the rows below it (each compared relative to its board: type, name, position, size, text and fill of every object). **Page 16:** 3 boards added, 6 changed (`Rationale: choose a source`, `Rationale: choose a note`), 12 moved. **Page 12:** `Your notes`. **Page 00:** Read me. **Page 11 Library:** five variants added (Header and Footer at the wide width, light and dark); no component removed or changed.
+- The sample only-you note is now titled "Draft: my position on the ledger audit" (it was "… on the committee update"), so that it reads as a plausible source for the vote the rationale boards show.
+- Result: revision 849, written in 170 seconds and read back; the read-back matches the build on every board; no broken component, shape, main-instance or link reference.
+
+### What changed for Markdown in responses (revision 849 to 865)
+
+- Before writing, the live file was read at revision 849 and compared with the verified read-back of 849 object by object with text layout data removed: 0 of 148,324 objects differed; page order and names, components, colours, text styles and flows were the same. Nobody had edited it by hand.
+- The guarded writer changed two pages and nothing else. **Page 17:** no board added or removed; 30 changed in content; 121 moved on the canvas with identical content, because the changed boards are taller (each compared relative to its own board: type, name, position, size, text, fill and number of links of every object); 48 untouched. **Page 12:** `Note` and `Note published`. No library component was added, removed or changed.
+- **The formatted response.** On the five English `Note` boards (1280 px light and dark, 768 px light, 375 px light and dark) and on `Note` on page 12, the second response reads "I reached the opposite conclusion and **voted no.** Two reasons:", then a list of two points, then "The detail is in my own note ↗" as a link with an external-link hotspot. The language boards keep the plain response.
+- **The response box.** On the 25 boards of page 17 that draw it (`Note: signed in`, `Note: owner`, `Note: delegators only`, `Note: sending a response`, `Note: response not sent`, `Note: just published`, `Note: changes saved`) and on `Note published` on page 12: the hint line under the box, and **Preview** beside Send response where the box holds text and nothing is being sent. The sample text in the box now carries Markdown marks (`**written reply**`) to show that the box holds source.
+- Emphasis is drawn as strong only. The generator has no italic face, and a text run in the file is one object per style, placed from the font files.
+- Result: revision 865, written in 218 seconds and read back; the read-back matches the build on every board; no broken component, shape, main-instance or link reference.
+
 ### Checks
 
-Two columns, because most of the checking was done at revision 811 and only part of it was repeated after the correction.
+The third column was run on revision 849 and the fourth on revision 865, both on 19 November 2026. The second column is what the document carried when it was merged.
 
-| Check | At revision 811 (19 November 2026, carried forward) | Repeated for this document at revision 824 |
-| --- | --- | --- |
-| Boards exist as cited | — | Yes: 194 boards in 49 states on page 17, read from the file; every id in the tables above was taken from that read |
-| Write and read-back | 779 to 811 verified, 0 broken references | 812 to 824 verified, 0 broken references; 11,722 component copies, 2,246 links with a destination in the whole file |
-| Containment, target size, overlap and contrast | Whole file: 370,588 checks, none failed | **Not repeated for the whole file.** On the 3 corrected boards: every object inside its board (167, 167 and 150 objects) |
-| Text fits its box, from the font files | Whole file: 70,535 texts, none failed | The 3 corrected boards: 86, 86 and 73 texts, none failed. The other 191 boards are unchanged apart from position |
-| Structure | Offline structural audit: 0 errors, 0 warnings over 146,500 objects. Penpot's own validation in the editor: no errors | **Not repeated** |
-| Rendered by Penpot | All 194 boards of page 17 and 18 others; 15,544 text blocks, none taller or wider than its box | 5 boards: the 3 corrected ones, `Notes: delegator` at 1280 px light and `Note: for delegators, signed out` at 375 px light. The assistant looked at the responses area of two of them (1280 px light, 375 px light): three responses under "Responses (3)", no "Show more" link |
-| Prototype targets | 702 links and 39 external links on page 17, all resolving, none to another page | 699 links and 39 external links on page 17, all resolving to a board on page 17; 4 flows |
-| Clicked in Penpot's viewer | 17 attempted: 15 landed where the file says (9 on page 17, 2 on page 15, 4 on page 12); 1 not run (the test browser crashed before the click on the title field of Write a note); 1 has no link by design | **Not repeated** |
-| Library | 170 components in 42 variant sets, no broken reference | No component added, removed or changed by the write |
-| Source findings (section 2.1) | Read at `5f7bbef8` | Each re-read in the code at the same commit, which is still the head of `release/2.0.0`; S5, S7, S11 and the second half of S12 were added in this pass |
+| Check | As merged (revisions 811 and 824) | At revision 849 | At revision 865 |
+| --- | --- | --- | --- |
+| Boards exist as cited | 194 boards in 49 states on page 17 | 199 boards in 49 states on page 17 (116 at 1280 px, 71 at 375, 7 at 768, 5 at 1536); 170 boards on page 16; every id cited was read from the file | 199 boards in 49 states on page 17, unchanged in number and in id; 91 boards on page 12 |
+| Write and read-back | 812 to 824 verified, 0 broken references | 824 to 849 verified, 0 broken references; 11,803 component copies, 2,261 links with a destination in the whole file | 849 to 865 verified, 0 broken references; 11,811 component copies, 2,261 links with a destination in the whole file |
+| Containment, target size, overlap and contrast | Whole file at 811: 370,588 checks, none failed. Not repeated at 824 | **Whole file, on the file as read back: 375,317 checks, none failed** (containment 121,538; minimum size 121,538; non-overlap 54,761; contrast 77,480) | **Whole file, on the file as read back: 375,597 checks, none failed** (containment 121,642; minimum size 121,642; non-overlap 54,761; contrast 77,552) |
+| Text fits its box, from the font files | Whole file at 811: 70,535 texts, none failed | **Whole file: 71,439 texts, none failed** | **Whole file: 71,511 texts, none failed** |
+| Structure | At 811: 0 errors, 0 warnings over 146,500 objects; Penpot's validation: no errors. Not repeated at 824 | **Offline structural audit: 0 errors, 0 warnings over 148,324 objects in 18 pages. Penpot's own `debug.validate()` in the editor: no errors.** Its second routine, `debug.validate_schema()`, reports "invalid file data" with the value `nil`: in this Penpot version (2.19.2) the routine is handed no file at all, so it says nothing about this file either way. Earlier passes did not record that routine | **Offline structural audit: 0 errors, 0 warnings over 148,436 objects in 18 pages. `debug.validate()` in the editor: no errors.** `debug.validate_schema()` behaves as at 849 and says nothing about the file |
+| Rendered by Penpot | All 194 boards at 811; 5 boards at 824 | **27 boards: every board added or changed in content** (the five at 1536 px, five `Notes: owner`, three `Notes: owner, note deleted`, three `Note: only you`, three `Rationale: choose a source`, three `Rationale: choose a note`, three `Rationale: review, note only you`, `Your notes`, Read me). 2,506 text blocks, none taller or wider than its box. The assistant looked at seven of them: the three light boards and the dark board of the Notes tab at 1536 px in part, the foot of `Notes: owner` at 1536 px, `Rationale: choose a note` and `Note: only you` at 1280 px light. The 184 boards that only moved were not rendered again | **32 boards: every board changed in content** (30 on page 17, 2 on page 12). 2,999 text blocks, none taller or wider than its box, the separately placed bold and link runs included. The assistant looked at three: the responses on `Note` at 375 px light and at 1280 px dark, and the response box on `Note: signed in` at 375 px light. The 121 boards that only moved were not rendered again |
+| Prototype targets | 699 links and 39 external links on page 17 | 699 links and 39 external links on page 17 and 397 links on page 16, all resolving to a board on their own page; no link in the file points to another page; 4 flows on page 17 and 5 on page 16, each starting on an existing board | 699 links and 44 external links on page 17 (five more: the link in the formatted response), 697 links and 156 external links on page 12; all 2,261 links in the file resolve to a board on their own page; flows unchanged. **Preview** has a hotspot and no destination, because the preview is not drawn |
+| Clicked in Penpot's viewer | 17 attempted at 811, 15 landed; not repeated at 824 | **6 clicked, 6 landed where the file says.** Five on page 16: `Rationale: choose a source` to `Rationale: choose a note`; the only-you row there to `Rationale: review, note only you`; its acknowledgement to `Rationale: review`; Back to `Rationale: choose a note`; Edit text at 375 px to the write step. One on page 17: the only-you card on `Notes: owner` to `Note: only you`. (This cell said three when the document was committed; the other three landed afterwards.) Six more in the list were not run: each click took about five minutes on that pass. No click was made on a 1536 px board; they have no links | **4 clicked, 4 landed where the file says**, at 1280 px light: on page 17 `Note: signed in`, Send response, to `Note: sending a response`; `Note`, back, to `Notes`; `Note: sending a response` to `Note: signed in`; on page 12 `Note`, back, to `Notes`. The link inside the formatted response was not clicked |
+| Library | 170 components in 42 variant sets | 175 components in 42 variant sets, no broken reference | 175 components in 42 variant sets, no broken reference; unchanged |
+| Source findings (section 2.1) | Read at `5f7bbef8` | Not re-read. `release/2.0.0` has since gained only the merge of this document | S13 read at the head of this branch, where `frontend/` and `backend/` are identical to `5f7bbef8`. S1 to S12 not re-read |
 
-Evidence is kept in the conversation's Files: evidence for revision 811 `99fbe25e2035498eb64a36b3f75dd8df` (CHECKS-242.md, audit reports, contact sheets); the read-back of revision 811 `3edade15823f416e953a2962ecaf9b78`; the read-back of revision 824 `19b195bb66fd4f60a5c5296588061448`. Generators with the correction and the working notes `fab517cd2d7a461796334d151b0ce7ae`; the build written as 824 `5235a6aeb3154c56b5abe01c516d9662`; the five renders at 824 `ad4bacb9eb664d96944b1f3107aa69a3`.
+Evidence is kept in the conversation's Files: evidence for revision 811 `99fbe25e2035498eb64a36b3f75dd8df`; read-backs of revision 811 `3edade15823f416e953a2962ecaf9b78`, 824 `19b195bb66fd4f60a5c5296588061448` and 849 `09213682a9904f0a85d1c2fc95db1be8`; the 27 renders at 849 `3de00bcada934eec91444d04fd0d9e75`; generators, the build written as 849 and the audit reports: generators and working notes `63fb4fcf20434a66b50f4c6f5498a0f7`, build `37c54d94427c4f9daa9d44f119e83893`, audit reports `3e76da933402434b94e4471fa08b499d`. For revision 865: read-back `3e453ad33f934bc1841749337c6e95f3`, build `8232d296391f424db52d42744bae4226`, audit reports `0f502df84665401ba5f3e5802f02e4cb`, the 32 renders `f98b06d8f8e24a5c9be65f22d31ec3c9`, generators and working notes `768549cecfe24ba6926f8b76866a555d`.
+
+### The 1536 px tier on every page (revision 865 to 880)
+
+- Darlington decided the width and extended it to every page. Page 17 gained five boards (`Note`, `Note: owner`, `Write a note`, `Write a note: draft`, `Note: delete`, each at 1536 px light) and three of its five existing 1536 px boards (`Notes`, `Notes: owner`, `Notes: long content`) changed: they now carry prototype links to the 1536 px `Note`, `Note: owner`, `Write a note` and `Note: delete` boards. Page 15 gained `Notes` at 1536 px light and dark in the profile frame. No other board of pages 15 or 17 changed or moved. Page 17 has 204 boards.
+- Checked on 19 November 2026 on the file as written and read back at revision **880**. Before writing, the live file read 865 and matched the verified read-back of 865 on every board (the guarded writer compares each live board with it and stops on a difference; none). The writer added 44 boards, changed 7 (the Read me, the Foundations grid board, both Shell boards, and three Notes tab boards at 1536 px that gained links) in content, moved none, cleared no page, and read the file back: it matches the build on every board, with no broken component, shape, main-instance or link reference (12,314 component copies, 2,374 links with a destination in the whole file). Whole file: containment, target size, overlap and contrast **394,227 checks, none failed** (contrast 80,937); text fit from the font files **74,618 texts, none failed**; offline structural audit 0 errors, 0 warnings over 154,858 objects; library 181 components in 42 variant sets, no broken reference (six added: the wide Header variants these boards use; none changed or removed). Penpot's own validation in the editor: `debug.validate()` returned no errors at revision 880. Opening the editor for it moved the counter to 881; a fresh read of 881 equals the read-back of 880 on all 154,858 objects once text layout data is removed, with the same pages, components, colours, text styles and flows. Rendered by Penpot's own renderer: **all 53 boards added or changed** (the 49 boards at 1536 px in the file, both Shell boards, the Foundations grid board, the Read me), 4,371 text blocks, none taller or wider than its box. The assistant looked at 12 of them closely and 21 at reduced size; the other 20 were seen only as local previews in a fallback font while drawing, or not by eye (the dark Shell board, the Read me). Prototype: 147 links on the 1536 px boards, every one to a board on its own page; 10 of them clicked in Penpot's viewer, 10 landed where the file says (three on page 15, two on page 16, five on page 17; two failed on a first run with a browser error before the click and landed when run again). The other 137 were checked by structure only. The 1536 px boards of pages 08, 09, 10, 13 and 14 carry no links: nothing they lead to is drawn at this width.
+- Of this page's new boards, `Note` and `Write a note: draft` are among the twelve looked at closely.
+- Not checked: no independent design review of any 1536 px board, and Darlington has not seen them; only the default state is drawn, in English (the state rules above are written, not drawn); no board between 1280 and 1536 px or above 1536 px; keyboard order across the new columns is a written requirement.
+- Evidence is kept in the conversation's Files: generators and working notes `93df7ccfe0144dacad3f5daf8f423cb2`, the build written as 880 `f8f454ae6db946029b5da8aafd933c9f`, the read-back of 880 `d1d1c03d027b44fcafdce963893a9dd5`, the read of 881 `ac8e789082ee4e6bb1cd052a0b6ad2cd`, audit reports and the 53 renders `93bd830b65d841e39b10c2a7d7ae5c6c`.
 
 ### Not checked, and open
 
@@ -496,14 +632,20 @@ Evidence is kept in the conversation's Files: evidence for revision 811 `99fbe25
 - **No board at 320 px; no 200% zoom or reflow test.** Keyboard order, focus and announcements are written requirements.
 - **No behaviour of any API was exercised**: not the notes routes, uploads, notifications or delegation lookups. Section 2.1 is a reading of the code. Nothing there was reproduced against a running service, and no attempt was made to read a restricted note on a deployed site.
 - **The findings in section 2.1 describe what is deployed today.** Whether S1 to S7 and S11 wait for the 2.0 build or are fixed sooner on the current site is not decided here.
-- The whole-file geometry, contrast and structure audits and Penpot's validator were not re-run after the correction; the click test was not re-run. The one click that did not run at 811 (the title field of Write a note) is still not run.
-- Nine decisions are assumptions (section 13). Three more points are listed there undecided.
+- **No independent review of the 1536 px boards or of the only-you review step.** The same assistant drew and checked them. Darlington has not seen them.
+- **The 1536 px width is decided** (section 13.1, item 13a) and every screen now has its default state at it (section 12.1; specs 03 to 07). `Notes: none yet`, `Notes: could not load`, `Notes: loading older notes`, the delegator and non-delegator views and the six languages are not drawn at 1536 px; their behaviour is written in section 5.4. An odd number of cards is specified and not drawn.
+- The boards at 1280, 768 and 375 px still show four to six notes and "Showing 4 of 12"; only the 1536 px boards show a page of ten.
+- The two only-you entry points on page 17 (the card's link and the Manage button) have no prototype link: the rationale dialogs are on page 16 and Penpot's viewer does not follow a link to another page.
+- Seven defaults stand as merged without a word from Darlington on each (section 13.2).
+- **Markdown in responses: what Darlington decided is that responses have it.** The set of elements, the sanitising and link rules, the hint, Preview and the 2,000-character limit are this document's and he has not seen them. The limit is a "(check)". No independent review of the changed boards.
+- Not drawn for Markdown in responses: the preview itself, a response over the limit, italics, a numbered list, text outside the allowed set shown as typed, and a formatted reply. The formatted response is on the English default boards only; the language boards and the other states show plain responses.
+- No renderer or sanitiser was run. S13 is a reading of the code; no markup was posted to any deployed site.
 - Specified and not drawn: the states in the "Specified, not drawn" row of section 11.
 - The mark tying a reply to its parent response is an 8 px stub on the boards; it should run the height of the reply. Cosmetic, left for the next write.
 - Links at 768 px light and 375 px dark exist only between the states drawn at those sizes. `Send response` at 375 px dark has no link because the sending state is not drawn there.
 - On page 15, "Write a note" on the owner profile boards has no link: the editor is on pages 12 and 17, and Penpot's viewer does not follow a link to another page.
 - The delegation rule (rule 1 of section 4) was written from the design intent; how current the delegation record used by the server is was not traced.
-- Build ticket [#335](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/335) still carries a "(check)" to be pointed at the ticket that delivers the owner's notes list. No build tickets were filed or changed with this document.
+- Build ticket [#335](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/335) was reworded on 19 November 2026 so that an only-you note is a rationale source. It still carries a "(check)" to be pointed at the ticket that delivers the owner's notes list. No build tickets were filed with this document.
 
 [f-tld]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/5f7bbef861ab74c5bafd3a5fadd12ad9da9a6a87/frontend/src/components/molecules/DrepTimelineDesktop.tsx#L155
 [f-tlm]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/5f7bbef861ab74c5bafd3a5fadd12ad9da9a6a87/frontend/src/components/molecules/DrepTimelineMobile.tsx
@@ -520,6 +662,14 @@ Evidence is kept in the conversation's Files: evidence for revision 811 `99fbe25
 [f-mdf]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/5f7bbef861ab74c5bafd3a5fadd12ad9da9a6a87/frontend/src/components/molecules/MultipartDataForm.tsx#L62-69
 [f-unf]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/5f7bbef861ab74c5bafd3a5fadd12ad9da9a6a87/frontend/src/components/organisms/UpdateNoteForm.tsx#L51-79
 [f-up]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/5f7bbef861ab74c5bafd3a5fadd12ad9da9a6a87/frontend/src/app/%5Blocale%5D/dreps/workflow/notes/%5Bnoteid%5D/update/page.tsx#L22-36
+[f-dpc]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/5f7bbef861ab74c5bafd3a5fadd12ad9da9a6a87/frontend/src/components/atoms/DisplayParsedContent.tsx#L11-15
+[f-sn-md]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/5f7bbef861ab74c5bafd3a5fadd12ad9da9a6a87/frontend/src/components/dreps/notes/SingleNote.tsx#L199-223
+[f-cm-md]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/5f7bbef861ab74c5bafd3a5fadd12ad9da9a6a87/frontend/src/components/dreps/notes/Comment.tsx#L66-69
+[f-cm-zod]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/5f7bbef861ab74c5bafd3a5fadd12ad9da9a6a87/frontend/src/components/dreps/notes/Comment.tsx#L83
+[f-pkg]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/5f7bbef861ab74c5bafd3a5fadd12ad9da9a6a87/frontend/package.json#L42
+[f-pc]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/5f7bbef861ab74c5bafd3a5fadd12ad9da9a6a87/frontend/src/lib/ContentProcessor/processContent.ts
+[f-ip]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/5f7bbef861ab74c5bafd3a5fadd12ad9da9a6a87/frontend/src/lib/ContentProcessor/imageProcessor.ts
+[b-ce]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/5f7bbef861ab74c5bafd3a5fadd12ad9da9a6a87/backend/src/entities/comment.entity.ts#L12-13
 [f-me]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/5f7bbef861ab74c5bafd3a5fadd12ad9da9a6a87/frontend/src/components/atoms/MarkdownEditor.tsx
 [f-teo]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/5f7bbef861ab74c5bafd3a5fadd12ad9da9a6a87/frontend/src/components/molecules/TextEditOptions.tsx
 [f-ugn]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/5f7bbef861ab74c5bafd3a5fadd12ad9da9a6a87/frontend/src/hooks/useGetNotesQuery.ts#L16-19

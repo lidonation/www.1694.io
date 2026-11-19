@@ -102,11 +102,37 @@ Changing any control updates the list without a full page load and announces the
 
 | Width | List | Columns |
 | --- | --- | --- |
-| From 1024 px | Table, 68 px rows | DRep, Status, Voting power, Live stake, Delegators, Votes |
+| From 1536 px | Table, 68 px rows | DRep, Status, Voting power, **Share of power**, Live stake, **Change**, Delegators, Votes (section 6.1) |
+| 1024 to 1535 px | Table, 68 px rows | DRep, Status, Voting power, Live stake, Delegators, Votes |
 | 768 to 1023 px | Table, 92 px rows | DRep with status under the ID, Voting power, Delegators. Live stake and votes are on the profile |
 | Below 768 px | One card per DRep | Picture, name, ID with copy, status, then Voting power, Live stake, Delegators and Votes as label and value pairs |
 
 Nothing scrolls sideways at any width.
+
+### 6.1 At 1536 px
+
+Decided by Darlington on 19 November 2026: the large-desktop tier of 1536 px applies to every page (spec 03, section 2.4). Boards [`Directory — 1536 — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=ca2ad5dd-7fbf-50fd-a44f-84646ad92298&board-id=9fe4e4e3-78ad-5292-a214-0b363a2a7171) and [`Directory — 1536 — dark`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=ca2ad5dd-7fbf-50fd-a44f-84646ad92298&board-id=8d247333-10cf-55cf-a871-c73d9fafba14).
+
+**What the width is for: two more columns of the table, and room for long names.** Neither needs data the page does not already have.
+
+| Part | Rule at 1536 px |
+| --- | --- |
+| Title, lead, What is a DRep? | At the 48 px margin; the lead keeps its measure |
+| Governance figures | Three columns, as from 1024 px, each a third of the 1440 px content. No sixth figure is added |
+| Search, filters, Sort by | Unchanged: search at the left, Sort by at the right edge of the content, the filter row under the search |
+| DRep column | 484 px for the name instead of 404 px, so fewer names are cut. Still one line with an ellipsis |
+| **Share of power** (new column) | The row's voting power as a percentage of all voting power, the Governance Outlook total, automatic options included: 44.7% for Always abstain, 3.19% for the first DRep. Two decimals below 10%, one from 10%, "<0.01%" for a share that rounds to nothing, "0%" for none. Right-aligned, mono. Derived in the browser from the row's voting power and the total already shown above the list; it sorts as Voting power does, so its heading is not a sort button |
+| **Change** (new column) | The live stake change that sits under the live stake below 1536 px, in a column of its own: "+1.25%", "-0.4%", and a dash when it rounds to zero. Sign first; colour repeats the sign. Not a sort button: the API has no sort by change |
+| Voting power, Live stake, Delegators, Votes | As at 1280 px. With the change in its own column every figure of a row is on one line |
+| Rows, pages | 68 px rows and 24 a page, unchanged |
+| Order of columns | DRep, Status, Voting power, Share of power, Live stake, Change, Delegators, Votes. Each new column stands right of the figure it explains |
+| Assistive technology | Both are ordinary columns with a heading cell. Share of power is announced as a percentage of all voting power |
+
+States at 1536 px, written and not drawn: first load and loading the next page show a placeholder in all eight columns; search results, filters applied, filters open, sort open, no matches, could not load, stale data, names unavailable, ID copied, full ID shown and your DRep marked are the 1280 px states in the wider table. The filter panel and the sort menu keep their widths.
+
+To confirm at build time: the denominator of Share of power is the total the Outlook shows (delegated to DReps plus the two automatic options). If the directory should instead show the share among DReps only, the automatic rows show a dash.
+
+Checks for these boards are in spec 03, section 11.1 (revision 880).
 
 ## 7. States
 

@@ -206,7 +206,7 @@ Rules:
 
 Decided on 19 November 2026: "Keep rationale on 1694.io. Lets also allow them to turn a note into a rationale." Boards `Rationale: …` on page 16; flows "Add a rationale to a vote" and "Turn a note into a rationale" in View mode.
 
-A **note** is stored by 1694.io, can be shared with everyone or with delegators only, and can be edited or deleted. A **rationale** is a metadata file referenced by the vote's on-chain anchor: public, readable by anyone, and not withdrawable. Publishing one sends the vote again with the same choice and the anchor attached, in a new transaction with a network fee (this is what the existing code does). The design never lets that difference pass unremarked.
+A **note** is stored by 1694.io, can be shared with everyone, with delegators only, or kept for its author alone, and can be edited or deleted. A **rationale** is a metadata file referenced by the vote's on-chain anchor: public, readable by anyone, and not withdrawable. Publishing one sends the vote again with the same choice and the anchor attached, in a new transaction with a network fee (this is what the existing code does). The design never lets that difference pass unremarked.
 
 | Step | Board | What is drawn |
 | --- | --- | --- |
@@ -214,10 +214,11 @@ A **note** is stored by 1694.io, can be shared with everyone or with delegators 
 | Entry from a note | `Timeline: owner` | **Use as vote rationale** on a note entry, beside "Read note" |
 | Choose a source | `Rationale: choose a source` | The vote it belongs to; two row buttons: "Write a new rationale", "Use one of your notes"; Cancel |
 | Write | `Rationale: write` | The vote; a text area; "Plain text or Markdown. It is shown in the language you write it in."; Review, Back |
-| Choose a note | `Rationale: choose a note` | The vote; the owner's notes, newest first, as radio rows with date and visibility; that the text is copied and the note stays as it is; Continue, Back |
+| Choose a note | `Rationale: choose a note` | The vote; **all** the owner's notes, newest first, as radio rows with date and visibility ("Shared with everyone", "Shared with delegators only", "Only you can see it"); that the list includes notes only the owner can see; that the text is copied and the note stays as it is; Continue, Back |
 | Choose a vote | `Rationale: choose a vote` | Reached from a note. The note's title; the owner's votes on open actions that have no rationale, as radio rows; Continue, Cancel |
 | Review | `Rationale: review` | "Transaction · network fee" and the network label; the vote; the text with "from your note …" and Edit text; a warning: **"A rationale is public and cannot be withdrawn"**, with what happens to the note; that publishing sends the vote again in a new transaction; Publish with my vote, Back |
 | Review, note not public | `Rationale: review, note not public` | The warning becomes "This note is for delegators only. As a rationale, its text becomes public"; a checkbox "I understand that this text will be public."; Publish stays disabled until it is ticked |
+| Review, note only you | `Rationale: review, note only you` | The same acknowledgement pattern. The warning reads "Only you can see this note. As a rationale, its text becomes public", with: "A rationale is published as a metadata file and anchored on chain with your vote. Anyone can read it, and it cannot be withdrawn. The note itself stays private: only you can see it."; the checkbox "I understand that this text will be public."; Publish stays disabled until it is ticked. Added at revision 849 (decided 19 November 2026; section 15) |
 | Published | `Rationale: published` | Success: "Anchored on Mainnet with your Yes vote"; the transaction and "View transaction ↗"; that the note has not changed; View the vote, Close |
 
 Rules:
@@ -242,7 +243,7 @@ Required behavioural coverage. A row is drawn on page 16 unless it says otherwis
 | Impact | Default; your own page; automatic option; no votes counted; never delegated; loading; could not load; stale data; reference missing | Never delegated and nothing counted yet are different |
 | Reference card | Full; compact; title unavailable; action not found; not voted; bootstrap-phase action; every label | Section 7.4. Tallies only for the groups that vote |
 | Tally row | Open; final; info action without threshold; DRep votes not counted (bootstrap); threshold unavailable (specified, not drawn) | No zero bar for a group that does not vote |
-| Rationale | Choose a source; write; choose a note; choose a vote; review; review with a note that is not public; published. Nothing to choose, action closed meanwhile, and the transaction states: specified, not drawn here | Public and permanent is stated before anything is signed |
+| Rationale | Choose a source; write; choose a note; choose a vote; review; review with a note that is not public; review with a note only its author can see; published. Nothing to choose, action closed meanwhile, and the transaction states: specified, not drawn here | Public and permanent is stated before anything is signed |
 | External link | Mainnet; preview; explorer preference applied | A preview page never links to mainnet |
 
 Freshness follows spec 05 section 7.1: data is called stale when the last successful update is more than 24 hours old or two or more epochs behind. Stale pages keep their content and say when the record was last updated, with "Check again".
@@ -263,6 +264,30 @@ Use spec 03's roles and components. Light and dark. Reference widths 1280, 768 a
 - Dates and numbers use the active locale and the reader's preferences for date style, time zone and ada amounts (spec 04, section 15). Epoch numbers are always shown beside dates. CJK text carrying Latin words needs room for one more line than a character count predicts.
 - Six UI languages are drawn for the three default screens. The new tally labels and the Overview tab are translated on those boards; the rationale dialogs, the handoff sheet and every error state are English only. All translations are unreviewed drafts.
 - Keyboard order, focus, announcements and zoom are requirements here and cannot be executed in a design file.
+
+### 11.1 At 1536 px
+
+Decided by Darlington on 19 November 2026: the large-desktop tier of 1536 px applies to every page (spec 03, section 2.4). Checks for these boards are in spec 03, section 11.1 (revision 880).
+
+On all three screens the main column is 1092 px and the side column stays 300 px with a 48 px gap, the same split as the Notes tab (spec 08, section 5.4), so the side cards do not move when a reader changes tab. A card 1092 px wide whose text stops at 640 or 720 px would be half empty, so **the width is used inside the card**.
+
+| Screen | What the width is for | Rule at 1536 px | Board |
+| --- | --- | --- | --- |
+| Votes | **The tally beside the action** | A full card (section 7.1) has two columns. Left, 556 px: the badges, the title, the action ID with copy, the rationale box or "No rationale published", and the links. Right, 440 px, level with the title: the tally, one row per voting group, sentence first and bar second (section 7.2). The date and epoch stay at the top right corner. A card with no tally (reference missing, action not found) keeps one column. Five a page, unchanged; the list is about a fifth shorter | [`Votes — 1536 — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=f50c718d-933a-517e-8668-9d0c7e74a4a8&board-id=687a443e-fd0a-568a-8c3d-d0cff258d1f5) |
+| Impact | The same card | As Votes, with the DRep who voted and "While delegated to …" in the left column | [`Impact — 1536 — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=f50c718d-933a-517e-8668-9d0c7e74a4a8&board-id=2c21b553-906b-5302-b8af-d0a8ef958148) |
+| Timeline | **The DRep's words beside the action** | A compact card (section 7.3) has two equal columns when it has words to show. Vote: badges across the top, then title, action ID and links on the left, and the rationale excerpt on the right, up to four lines instead of two. Note: title and Read note on the left, the excerpt on the right, up to four lines instead of two. A vote with no rationale, and the delegation and profile rows, keep one column. The date column, the rail and the epoch headings are unchanged | [`Timeline — 1536 — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=f50c718d-933a-517e-8668-9d0c7e74a4a8&board-id=8430f50c-1292-580d-81e2-ccee8be1edf9), [`Timeline — 1536 — dark`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=f50c718d-933a-517e-8668-9d0c7e74a4a8&board-id=2b484253-c636-5ab1-aa48-4278d916bfd4) |
+| Side column | Nothing new | Reading this timeline; Voting record and Where this comes from; By DRep and Where this comes from: as at 1280 px, 300 px wide | the same boards |
+| Rationale dialogs | Nothing | 560 px, centred (spec 04, section 3.1) | [`Rationale: choose a source — 1536 — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=f50c718d-933a-517e-8668-9d0c7e74a4a8&board-id=8c4d9e13-545f-5fb2-8cf0-0605aaed97fc) |
+| Governance reference and handoff | Not drawn | A specification sheet, not a screen. The two-column forms of the cards are on the boards above | |
+
+Rules:
+
+1. Source order inside a card is unchanged: status, title, ID, voter, tally, rationale, links. The tally column is placed with CSS and is read after the title and ID. On the timeline the excerpt keeps its place after the ID.
+2. The split depends on the card's own width, not the viewport: below about 1000 px of card (full) or 800 px (compact) the card is one column. A container query or the 1536 px breakpoint both give the drawn result.
+3. The rationale box, when opened to its full text, stays in the left column and grows downward; the tally stays where it is.
+4. Long titles wrap inside the left column; nothing is cut that 1280 px shows.
+
+States, written and not drawn at 1536 px: owner (the band above the list at most 760 px; Add rationale and "Use as vote rationale" in the left column), rationale open, votes only, nothing matches, no activity or no votes, loading (placeholder cards of one column), loading older activity, start of the record, could not load, stale data, details or reference missing (the alert at most 760 px), long content, preview network, your own page, automatic option, never delegated. Panels stay at most 720 px wide.
 
 ## 12. Decisions and the data they need
 
@@ -334,6 +359,7 @@ Boards changed or added for the 19 November answers:
 | `Rationale: choose a vote` | `41547bed-82d3-55d6-8f74-ed03d9ca0288` | New |
 | `Rationale: review` | `87c0fc3e-0a58-5c44-86bb-7b97ac552320` | New |
 | `Rationale: review, note not public` | `edbafd7c-7903-5eb4-84b6-1ba58b051c3c` | New |
+| `Rationale: review, note only you` | `e8467a36-cf1b-522d-b296-2a7d6ec728e1` | New at revision 849 (section 15) |
 | `Rationale: published` | `bf6ef13e-13f3-5f45-98cc-7e9e2530bf7d` | New |
 
 Coverage on page 16: Timeline 12 states, Votes 11, Impact 9, each at 1280 px light, 375 px light and 1280 px dark, the main states also at 768 px light and 375 px dark; the three default screens in five more languages at 1280 and 375 px and one dark board each; the reference and handoff sheet at five sizes; the seven rationale dialogs at 1280 px light, 375 px light and 1280 px dark.
@@ -373,7 +399,7 @@ Evidence is kept in the conversation's Files: generators `7d0590e7d87a47ebb33fcc
 
 ## 15. Amendments for Notes, 19 November 2026
 
-Made with [spec 08](08-notes-and-publishing.md) for [#242](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/242). Sections 1 to 14 describe revision 768; no board on page 16 was changed for this. Spec 08's defaults are assumptions awaiting Darlington's review (its section 13), so the rows below that depend on them are provisional in the same way.
+Made with [spec 08](08-notes-and-publishing.md) for [#242](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/242). Sections 1 to 14 describe revision 768, apart from the three places in sections 9, 10 and 13 that now name the only-you review step. Darlington reviewed and merged spec 08 on 19 November 2026 and decided that an only-you note can be the source of a rationale; that changed page 16 at revision 849, as the last two rows say. Which of spec 08's points are his decisions and which are standing defaults is in its section 13.
 
 | Topic | Sections 1 to 14 say | With spec 08 |
 | --- | --- | --- |
@@ -381,7 +407,8 @@ Made with [spec 08](08-notes-and-publishing.md) for [#242](https://gitlab.2lovel
 | How the timeline learns who is reading | Not addressed | **Build requirement.** `GET /dreps/:voterId/activity` takes the reader's stake key from the query string today and uses it, unverified, to decide which restricted notes to return (spec 08, section 2.1, finding S1; read in the source at `5f7bbef8`, not reproduced). The reader must come from the authenticated session only. This applies to the timeline build ticket as much as to the notes ones |
 | "Read note" on a note entry | The entry is drawn; its destination was #242's | Opens the note's page, `/dreps/[drepid]/notes/[noteid]` (spec 08, section 3). The page-16 boards keep their link to the page-16 placeholder state; the journey across screens is on page 12 |
 | "Use as vote rationale" | One entry point: a note entry on the owner's timeline (section 9) | A second entry point: **Manage this note** on the note's page (spec 08, section 6.5). Both open `Rationale: choose a vote` |
-| Kinds of note | "Shared with everyone or with delegators only" (section 9) | A third kind, **Only you**, is the owner's private draft (spec 08, sections 4 and 8). It is not on the timeline for anyone but the owner and is not offered as a rationale source: the button is absent on an only-you note, and `Rationale: choose a note` lists notes shared with everyone or with delegators. Whether a private draft should also be usable is open (spec 08, section 13, item 12) |
+| Kinds of note | "Shared with everyone or with delegators only" (section 9) | A third kind, **Only you**, is the owner's private draft (spec 08, sections 4 and 8). It is not on the timeline for anyone but the owner. **It can be the source of a rationale** (Darlington, 19 November 2026: "an only-you note can be a rationale"): Use as vote rationale is on the owner's only-you notes like any other, `Rationale: choose a note` lists them marked "Only you can see it", and the review step is `Rationale: review, note only you`, with the acknowledgement of `Rationale: review, note not public`. The note stays private; only the copied text becomes public and is anchored on chain. As first merged, this row said an only-you note was not offered |
+| Page 16 boards at revision 849 | 21 rationale boards in seven states | 24 in eight: `Rationale: review, note only you` added at 1280 px light, 375 px light and 1280 px dark. `Rationale: choose a note` gained a fourth row, the only-you note, and its introduction says the list includes notes only the owner can see; `Rationale: choose a source` now counts "4 notes". Twelve other rationale boards moved down on the canvas with identical content. Page 16 has 170 boards. New links: the only-you row to the new review step, and from it Back, the acknowledgement, Edit text and close. Nothing else on page 16 changed |
 | After a note has become a rationale | "Turning a note into a rationale leaves the note unchanged" | Also the other way round: editing or deleting the note later does not change the rationale, which is on chain. The delete dialog says so (spec 08, section 9) |
 | Data for the rationale dialogs | Section 12, item 7: the owner's notes with title, date and visibility | Supplied by the note API of spec 08, section 14, item 11, to the owner's session only |
 
