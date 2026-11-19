@@ -21,6 +21,7 @@ Design-only. The token map in section 2.5 describes how the proposed system rela
 | Learn › About DReps and Learn › CIP-1694 | Drawn at the three widths in both themes, with their states, section 6 |
 | Not found, unknown DRep ID, section loading, could not load | Drawn, section 7 |
 | Six languages | Every screen's default state at 1280 and 375 px in light, and one dark board in Japanese or Chinese, sections 5 to 7 |
+| Large desktop, 1536 px | **Decided by Darlington on 19 November 2026, for every page.** The grid is section 2.4; the shell, home, Learn and system pages at this width are sections 4.1, 5.1, 6.4 and 7.1; checks in section 11.1 |
 | Shared library: colour styles, text styles, components with variants | Built and published, section 8 |
 
 ## 2. Foundations
@@ -103,8 +104,38 @@ Spacing scale, in px: 4, 8, 12, 16, 24, 32, 48, 64, 96.
 | Mobile, 375 px | 4 | 16 px | 16 px |
 | Tablet, 768 px | 8 | 32 px | 24 px |
 | Desktop, 1280 px | 12 | 40 px | 24 px |
+| Large desktop, 1536 px (**decided**, see below) | 12 | 48 px | 24 px |
 
-Content is capped at 1200 px. Layouts reflow between these widths with CSS; nothing depends on detecting a device, which is how the current header and timeline switch today.
+Content is capped at 1200 px below 1536 px and at 1440 px from 1536 px. Layouts reflow between these widths with CSS; nothing depends on detecting a device, which is how the current header and timeline switch today.
+
+**Decided by Darlington on 19 November 2026: the large-desktop tier is 1536 px, and it applies to every page.** His words: "1536px is godd", then "Yes, every page should get 1536". The tier was proposed with [spec 08](08-notes-and-publishing.md), section 5.4, when he asked for the list of notes in two columns on large desktop and no width above 1280 px existed.
+
+| | |
+| --- | --- |
+| Starts at | A viewport of 1536 px. 1536 continues the series already in use (768, 1024 and 1280 px are Tailwind's `md`, `lg` and `xl`; 1536 px is its `2xl`), so the build needs no custom breakpoint |
+| Grid | 12 columns, 48 px margins, 24 px gutters; content up to 1440 px, centred. One column is 98 px |
+| Below it | From 1280 to 1535 px the page keeps the 1280 px layout and the 1200 px cap, so a 1440 px laptop gets the desktop layout with wider margins |
+| Above it | Content stays 1440 px wide and centred; only the margins grow. Nothing is drawn above 1536 px |
+
+Rules that hold on every page at this tier. Each screen's own rule is in an "At 1536 px" subsection: sections 4.1, 5.1, 6.4 and 7.1 here, and specs [04](04-wallet-and-ownership.md) (3.1), [05](05-drep-discovery.md) (6.1), [06](06-profiles-and-metadata.md) (10.1), [07](07-activity-and-governance.md) (11.1) and [08](08-notes-and-publishing.md) (5.4 and 12.1).
+
+1. **The 1280 px layout is not stretched.** Each screen says what the extra 240 px are for: more columns of a table, a side column, two columns of cards, a second pane, or margins round a column that keeps its measure.
+2. **Running text is never wider than at 1280 px.** A reading column stays at most 720 px. Measured on the boards, that column sets 16 px body text at about 95 to 108 characters a line, at 1280 and at 1536 px alike. That is longer than the 65 to 75 characters usually aimed for; this tier does not make it longer and does not shorten it, because a narrower column at 1536 px than at 1280 px would make the text reflow narrower as the window widens. Bringing the measure into that range (a column of about 520 px, or larger body type) is a change to the 1280 px design and is listed as open in section 11.
+3. **Dialogs, menus and dropdowns do not grow.** They keep the widths of specs 03 and 04 and stay centred or anchored as before.
+4. **Reading order is source order.** A side column or second pane comes after the main column in the document, so keyboard and screen-reader order are left column first, then right. Where cards stand in two columns they fill row by row.
+5. **Other states inherit.** At 1536 px the default state of every screen is drawn in English and light, and in dark for the main screen of each Penpot page. Loading, empty, error, stale, signed-in and owner states and the five other languages take the same layout; where a state would lay out differently it is said in the subsection.
+
+Penpot: the grid is on [`Foundations — spacing, radius and grid`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=7ea5c827-a84b-421a-8f26-4df44445b5c9&board-id=b12675e5-c8fe-4149-a370-f65e2f97ca27) on page `05 Foundations`. The 1536 px boards are the last boards on each page and their names end in `— 1536 — light` or `— 1536 — dark`.
+
+**Tokens.** The entries for the tier are:
+
+```json
+"breakpoint": { "wide": { "$type": "dimension", "$value": "1536px",
+  "$extensions": { "io.1694.grid": { "columns": 12, "margin": "48px", "gutter": "24px" } } } },
+"layout": { "content-wide": { "$type": "dimension", "$value": "1440px" } }
+```
+
+They are in the design-side copy of the token file that the Penpot generator reads. **[`assets/tokens.json`](assets/tokens.json) in this repository is not changed by this document, on purpose:** `frontend/src/tests/lib/designTokens.test.js` asserts that the committed `frontend/src/assets/styles/tokens.css` is exactly what `frontend/scripts/generate-tokens.cjs` produces from that file, and the generator writes one CSS variable for every breakpoint and layout entry. Adding the two entries here without regenerating the CSS would fail that test on `release/2.0.0`, and regenerating it is application code, which a design document does not touch. The two entries and the regenerated CSS belong in one build change (proposed with this document as a small ticket after [#246](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/246)).
 
 ### 2.5 Map to the existing code
 
@@ -197,6 +228,18 @@ Open points:
 - **Copy.** All text on these boards is working copy. The German, Swahili, Vietnamese, Japanese and Chinese text is draft translation awaiting community review.
 - **Footer wording.** The footer line and the "Project" links are placeholders to be confirmed.
 
+### 4.1 At 1536 px
+
+Boards [`Shell — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=b3089c9e-fe89-4d61-938d-2f3ff13e6c7e&board-id=eb2b67a5-80bf-428e-aa03-564fc374cfb8) and [`Shell — dark`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=b3089c9e-fe89-4d61-938d-2f3ff13e6c7e&board-id=c82dfce7-16bc-4401-9ff3-aaf80aabf194): each gains a last section, "Large desktop, 1536 px", with the header signed out and signed in and the footer. The two boards were widened from 1360 to 1616 px to hold it, and the dark board moved right on the canvas.
+
+| Part | Rule at 1536 px |
+| --- | --- |
+| Header | The same parts and the same 72 px height. The logo starts and the wallet button ends at the 48 px margin, so the bar's content is 1440 px wide. The navigation stays centred in the space between the logo and the icons; it does not spread. Nothing is added to the bar |
+| Dropdowns and menus | Language, theme, notifications, wallet and the Learn menu keep their widths and stay anchored to their control. Not redrawn at this width |
+| Footer | The same four blocks, each a quarter of the 1440 px content (the 1280 px footer divides 1200 px the same way); the closing line runs the full width |
+| Breadcrumbs | Start at the 48 px margin |
+| Below 1024 px | Not affected: the mobile menu is a narrow-width part |
+
 ## 5. Home
 
 Penpot page `08 Home`. Route `/`. One board per width, theme, state and language, each at its real width. Changed on 17 November 2026 to Darlington's direction: title, Governance Outlook, order of the regions, seven activity rows with delegations, GovTool branding.
@@ -226,6 +269,22 @@ States:
 | Connected, owner | Header shows the connected wallet and the unread count; the DRep band changes as above |
 
 All figures on the boards are sample values.
+
+### 5.1 At 1536 px
+
+Boards [`Home — 1536 — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=b74846ca-74d3-5ca1-809b-77dd6cf50c45&board-id=f4602ac9-9ff7-581d-951d-118cd58289b6) and [`Home — 1536 — dark`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=b74846ca-74d3-5ca1-809b-77dd6cf50c45&board-id=13ed6c46-9e8c-5b39-81e3-a07f1f9d654d).
+
+**What the width is for: a side column.** Recent activity keeps the list and Learn and GovTool move beside it, so the page is one screen shorter and the feed is not stretched.
+
+| Region | Rule at 1536 px |
+| --- | --- |
+| Opening and Governance Outlook | As at 1280 px: seven columns and five columns of the 12. The title and sentence keep their measure (the sentence at most 620 px); the search field does not grow past 460 px |
+| DRep band | Full width, as at 1280 px, above the two columns |
+| Recent activity | Columns 1 to 8 (952 px). Rows as at 1280 px: badge, who and on what, time and arrow |
+| Learn | Columns 9 to 12 (464 px), starting level with Recent activity: the heading, then the About DReps and CIP-1694 cards stacked instead of side by side |
+| On GovTool | Under the Learn cards in the same side column, in its stacked form: mark and title, sentence, full-width button, caption (the form used below 768 px) |
+| Order | Source order is unchanged: band, recent activity, Learn, GovTool. The side column is read after the activity list |
+| States | Loading, error and stale change the Outlook and the activity card in place, as at 1280 px; the side column does not depend on data. Connected and owner change only the band. Not drawn at this width |
 
 ## 6. Learn
 
@@ -273,6 +332,21 @@ Not drawn, to settle when the reader is built against the real document: images 
 
 They are not designed. In the prototype each is a placeholder board marked "Page to build later". None has a ticket yet.
 
+### 6.4 At 1536 px
+
+Boards [`About DReps — 1536 — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=ca3cd1cc-cca9-5ba7-8c55-c8c508615f69&board-id=3a62e164-f692-5303-b95a-3f9cce467861), [`About DReps — 1536 — dark`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=ca3cd1cc-cca9-5ba7-8c55-c8c508615f69&board-id=6b67bf3f-144c-5763-93b2-ae3c778661a8) and [`CIP-1694 — 1536 — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=ca3cd1cc-cca9-5ba7-8c55-c8c508615f69&board-id=34cf273e-aeff-5efc-90d3-b3155a88ba41).
+
+**What the width is for: margins round the reading column, and on the CIP page a place for where the text comes from.** Both pages are long text, so nothing is widened.
+
+| Part | Rule at 1536 px |
+| --- | --- |
+| Contents rail | Stays at the 48 px margin, 256 px wide, as at 1280 px |
+| Reading column | Keeps its 720 px and is centred in the page (it starts at 408 px), instead of starting right after the rail. Headings, text, tables, the numbered steps, alerts and buttons all stay inside it |
+| About DReps, right of the text | Empty. The page's actions (Browse all DReps, Register on GovTool) stay in their sections |
+| CIP-1694, right of the text | A card, 296 px wide, level with the title: the source badge, the status badge, the status and dates line, Read on GitHub, and "Opens github.com in a new tab". At 1280 px these sit under the subtitle; at 1536 px they leave the column, so the document starts sooner. The card comes after the title and subtitle in source order |
+| CIP-1694 states | Loading: the rail and the column show their placeholders as at 1280 px and there is no card until the document has loaded. Could not load: the alert, Try again and Read on GitHub stay in the reading column and there is no card. Not drawn at this width |
+| About DReps states | Connected and owner change the fourth section only. Not drawn at this width |
+
 ## 7. System pages
 
 Penpot page `10 System pages`.
@@ -283,6 +357,12 @@ Penpot page `10 System pages`.
 | Unknown DRep ID | "No DRep with this ID", the full ID, the network it was looked up on, and a search field already holding the ID |
 | Section loading | The shell stays; breadcrumb, title and content are placeholders; a text says what is loading |
 | Could not load | "We could not load this page", that the wallet and settings are not affected, Try again and Go to home |
+
+### 7.1 At 1536 px
+
+Boards [`Not found — 1536 — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=e5f38e01-6f6f-5d70-a9f5-6ad493f23ade&board-id=021eb875-999c-5bed-9147-4d553aba477f), [`Not found — 1536 — dark`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=e5f38e01-6f6f-5d70-a9f5-6ad493f23ade&board-id=70be33db-1809-5896-b05e-d9f80c000402), [`Unknown DRep ID — 1536 — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=e5f38e01-6f6f-5d70-a9f5-6ad493f23ade&board-id=787147dc-5319-51b2-a521-fb6ff29b84b2), [`Section loading — 1536 — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=e5f38e01-6f6f-5d70-a9f5-6ad493f23ade&board-id=cdaaae2f-0b70-59b4-ad8b-650c4c1a5aa7) and [`Could not load — 1536 — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=e5f38e01-6f6f-5d70-a9f5-6ad493f23ade&board-id=d8aee45e-5712-5ebe-bfd5-da5e165f48ad).
+
+**What the width is for: nothing; the message keeps its measure.** A system page is one short message and one or two actions. The block stays at the 48 px margin with the measure it has at 1280 px (640 px); it is not centred and not enlarged, so it sits where the page's own heading would. Section loading keeps three placeholder cards across the 1440 px content, since it stands in for a page whose layout is not known yet.
 
 ## 8. Shared library
 
@@ -330,7 +410,7 @@ Penpot page `12 Prototype`. Penpot can only link boards that are on the same pag
 | `11 Library` | `f88dc44e-ac54-5c7e-9668-f12a7034e4b5` |
 | `12 Prototype` | `6777a122-d2ec-582c-86e2-35ba65969e18` |
 
-Boards on pages 08 to 10 are named `Screen — width — theme — state or language`, for example `Home — 375 — light — stale`. There are 27 home boards, 42 Learn boards and 27 system boards.
+Boards on pages 08 to 10 are named `Screen — width — theme — state or language`, for example `Home — 375 — light — stale`. There are 29 home boards, 45 Learn boards and 32 system boards: the 27, 42 and 27 of revision 234 and, since revision 880, two, three and five at 1536 px (sections 5.1, 6.4 and 7.1).
 
 Coverage against section 7 of the brief:
 
@@ -367,6 +447,8 @@ Open, for Darlington or the tickets that follow:
 
 | Item | Why it is open |
 | --- | --- |
+| Line length of the reading column | 720 px sets body text at about 95 to 108 characters a line at 1280 and 1536 px. The usual target is 65 to 75. Not changed by the 1536 px tier (section 2.4, rule 2); narrowing it is a decision about the 1280 px design |
+| `assets/tokens.json` does not carry the 1536 px tier yet | It has to change together with the generated `tokens.css` (section 2.4), in a build ticket |
 | The header menu under Learn | New on these boards. With no Learn index page it needs a menu or a page. Drawn as a menu with a chevron |
 | Navigation below 1024 px | With Analytics and Pulse added, five items no longer fit beside the icons at 768 px, so the navigation moves into the menu button below 1024 px |
 | Analytics, Pulse and Learn › Constitution | Linked from the header, home and CIP page but not designed and without tickets (section 6.3) |
@@ -381,3 +463,11 @@ Open, for Darlington or the tickets that follow:
 | Real interaction | Not tested: hover, focus order, dropdown behaviour and the wallet flow are specified, not run |
 
 These checks cover pages 00 to 11 of the Penpot file. The screens in #238–#245 are not designed yet.
+
+### 11.1 The 1536 px tier, checked at revision 880
+
+Checked on 19 November 2026 on the file as written and read back at revision **880**. Before writing, the live file read 865 and matched the verified read-back of 865 on every board (the guarded writer compares each live board with it and stops on a difference; none). The writer added 44 boards, changed 7 (the Read me, the Foundations grid board, both Shell boards, and three Notes tab boards at 1536 px that gained links) in content, moved none, cleared no page, and read the file back: it matches the build on every board, with no broken component, shape, main-instance or link reference (12,314 component copies, 2,374 links with a destination in the whole file). Whole file: containment, target size, overlap and contrast **394,227 checks, none failed** (contrast 80,937); text fit from the font files **74,618 texts, none failed**; offline structural audit 0 errors, 0 warnings over 154,858 objects; library 181 components in 42 variant sets, no broken reference (six added: the wide Header variants these boards use; none changed or removed). Penpot's own validation in the editor: `debug.validate()` returned no errors at revision 880. Opening the editor for it moved the counter to 881; a fresh read of 881 equals the read-back of 880 on all 154,858 objects once text layout data is removed, with the same pages, components, colours, text styles and flows. Rendered by Penpot's own renderer: **all 53 boards added or changed** (the 49 boards at 1536 px in the file, both Shell boards, the Foundations grid board, the Read me), 4,371 text blocks, none taller or wider than its box. The assistant looked at 12 of them closely and 21 at reduced size; the other 20 were seen only as local previews in a fallback font while drawing, or not by eye (the dark Shell board, the Read me). Prototype: 147 links on the 1536 px boards, every one to a board on its own page; 10 of them clicked in Penpot's viewer, 10 landed where the file says (three on page 15, two on page 16, five on page 17; two failed on a first run with a browser error before the click and landed when run again). The other 137 were checked by structure only. The 1536 px boards of pages 08, 09, 10, 13 and 14 carry no links: nothing they lead to is drawn at this width.
+
+Not checked: no independent design review of any 1536 px board, and Darlington has not seen them; only the default state is drawn, in English (the state rules above are written, not drawn); no board between 1280 and 1536 px or above 1536 px; keyboard order across the new columns is a written requirement.
+
+Evidence is kept in the conversation's Files: generators and working notes `93df7ccfe0144dacad3f5daf8f423cb2`, the build written as 880 `f8f454ae6db946029b5da8aafd933c9f`, the read-back of 880 `d1d1c03d027b44fcafdce963893a9dd5`, the read of 881 `ac8e789082ee4e6bb1cd052a0b6ad2cd`, audit reports and the 53 renders `93bd830b65d841e39b10c2a7d7ae5c6c`.

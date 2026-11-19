@@ -46,6 +46,28 @@ A fourth badge, "Saved on GovTool" (info), marks the two steps whose result is s
 - Focus moves to the modal's title on open, stays inside it, and returns to the control that opened it on close. Changes of state inside an open modal (waiting, declined, failed) are announced. These are requirements for the build; Penpot cannot show them.
 - The modals are compositions of library parts (Button, Badge, Network label, Alert, Field, Icon button). No new library component was needed. Three small patterns are new and are candidates for the library when they are built: the row button used for wallets and signing methods, the three-step bar of the login file flow, and the progress list of a submitted transaction.
 
+### 3.1 At 1536 px
+
+Decided by Darlington on 19 November 2026: the large-desktop tier of 1536 px applies to every page (spec 03, section 2.4).
+
+**What the width is for on this page: nothing. A dialog does not grow.** It keeps its width (480 px; Preferences 560 px, section 15) and stays centred; the scrim covers the wider viewport. A 480 px dialog already sets its text at about 60 to 75 characters a line, and a wider one would only lengthen the lines and move the buttons away from the text.
+
+| Part | Rule at 1536 px | Board at 1536 px, light |
+| --- | --- | --- |
+| Sign in, both tabs | 480 px, centred | [`Sign in: choose a wallet — 1536 — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=7c27a93d-babd-5bb7-9874-eae83a13726c&board-id=2e5c5241-6e07-5605-a469-4870fdf84744) (also [`Sign in: choose a wallet — 1536 — dark`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=7c27a93d-babd-5bb7-9874-eae83a13726c&board-id=b84e20d2-56e1-56b7-9523-5dc81cfd40c0)), [`Login file: sign in — 1536 — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=7c27a93d-babd-5bb7-9874-eae83a13726c&board-id=0fb0e253-dfae-5779-a95e-1f34424fe957), [`Login file: create, step 1 — 1536 — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=7c27a93d-babd-5bb7-9874-eae83a13726c&board-id=9eeba434-e943-52a8-8f5f-699bc559e83b) |
+| Session ended, Signed out: account changed, Unsaved changes | 480 px, centred, no close button, as before | [`Session ended — 1536 — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=7c27a93d-babd-5bb7-9874-eae83a13726c&board-id=7c3be276-a1c0-5880-be72-09f14b665dfe), [`Signed out: account changed — 1536 — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=7c27a93d-babd-5bb7-9874-eae83a13726c&board-id=fa0fa24c-a60f-541d-b07a-92ba84b276c8), [`Unsaved changes — 1536 — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=7c27a93d-babd-5bb7-9874-eae83a13726c&board-id=9a287a35-d63c-5d1e-b9a9-40f3c444f072) |
+| Not registered as a DRep, GovTool username, GovTool sign-in | 480 px, centred | [`Not registered as a DRep — 1536 — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=7c27a93d-babd-5bb7-9874-eae83a13726c&board-id=cc3fb366-2e95-56fa-a60f-db25c09b8d90), [`GovTool username — 1536 — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=7c27a93d-babd-5bb7-9874-eae83a13726c&board-id=642d235f-bde5-5d66-88cd-e8392ef54f59), [`GovTool sign-in: keep — 1536 — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=7c27a93d-babd-5bb7-9874-eae83a13726c&board-id=2f9d17b7-fb0e-5f01-9f38-3a8e88445cff) |
+| Delegation | 480 px, centred, for every step | [`Delegate: confirm — 1536 — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=7c27a93d-babd-5bb7-9874-eae83a13726c&board-id=07f3d73a-a758-5450-b8c3-caaa3ec6464d) |
+| Preferences | 560 px, centred | [`Preferences — 1536 — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=7c27a93d-babd-5bb7-9874-eae83a13726c&board-id=3d146a67-40be-5f64-bd35-745a535a8a33) |
+| Signed-in notice | The notice keeps its 560 px and sits at the 48 px margin, under the header | [`Signed in: notice — 1536 — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=7c27a93d-babd-5bb7-9874-eae83a13726c&board-id=b8ce8ede-cd8a-5887-bb60-2c345ae89868) |
+| Account menu | The dropdown keeps its width and stays anchored to the wallet button, whose right edge is at the 48 px margin. Not redrawn | |
+| Ownership band | Inside the profile frame, as at 1280 px (spec 06). Not redrawn here | |
+| Who can do what | A reference table, not a screen. Not redrawn | |
+
+Every other state of each dialog is the same card with other content, so it is not drawn at 1536 px. The three sheets (`Account menu`, `Ownership states`, `Permissions`) are specification sheets and have no 1536 px board.
+
+Checks for these boards are in spec 03, section 11.1 (revision 880).
+
 ## 4. Sign in with a browser wallet
 
 Flow "Sign in with a browser wallet" in View mode.
@@ -189,7 +211,7 @@ The existing signature-logic ticket [#14](https://gitlab.2lovelaces.io/voltaire/
 
 ## 12. Coverage and exceptions
 
-208 boards on page `13 Wallet and account`.
+208 boards on page `13 Wallet and account` when this section was written; 237 at revision 880, with the 16 Preferences boards of section 15 and the 13 boards at 1536 px of section 3.1.
 
 | What | Boards |
 | --- | --- |
