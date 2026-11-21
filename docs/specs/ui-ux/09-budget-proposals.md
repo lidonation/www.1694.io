@@ -1,0 +1,1043 @@
+# 09 — Budget proposals: groups, cycles, polls and what reached the chain
+
+Design specification for [#245](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/245). **Design only:** this document does not implement or validate the application.
+
+| | |
+| --- | --- |
+| Target | Branch from and merge into **`release/2.0.0`** |
+| Source inspected | `release/2.0.0` at `40888d98c3229823b4d87eb37dcdc0a028833bfd`, read on 19 November 2026. Code links below are pinned to that commit |
+| Research | Four funding groups read from public sources on **19 November 2026** (chain tip epoch 668): Cardano mainnet through a public chain API, each group's own site and documents, the metadata of the governance actions, and a public API over Intersect's treasury and vendor contracts. Every figure in this document that is called real comes from that read and is marked verified, reported or unknown in the research dataset. Nothing was filled in |
+| Dependencies | [01 — brief](01-redesign-brief.md), [03 — system and shell](03-design-system-and-shell.md), [04 — wallet, ownership and preferences](04-wallet-and-ownership.md), [07 — activity and governance](07-activity-and-governance.md) (governance reference card and tally, sections 7.1 to 7.3; external handoffs, section 8) |
+| Decisions | Darlington, 19 and 20 November 2026: the review answers of the first pass (section 16.1) and the decisions for this pass (section 16.2) and those that followed it on 20 November 2026 (section 16.2a), each dated. Section 16.2b records the decision on Cardano Builder DAO's figures (both sources, each labelled) with the figures it rests on; section 16.3 lists what is open |
+| Design source | Penpot `1694.io 2.0`, written and read back at **revision 1467**, page `18 Budget proposals` (321 boards) with 19 boards on `12 Prototype`; references and evidence in section 19 |
+
+Paths are relative to the repository root. Requirements are proposed build behaviour unless explicitly identified as existing.
+
+**Real and sample data on the boards.** Every board of page 18 ends with a design note that says which it carries. *Real record*: the group, cycle figures, mandate action, proposals and awards are what the public sources showed on 19 November 2026. *Sample data*: the open cycle, and on the interaction-state boards the proposal cards, poll shares, comments, people and usernames, are invented for the design. No budget cycle was open on the read date, so an open cycle can only be shown with sample data.
+
+## 1. Scope and boundaries
+
+A reader can see which group's funding process they are looking at, how that group decides, what it asked the chain for and what the chain answered, what was awarded and what has been paid, and what came back to the treasury. A reader can tell a figure that is measured from one that the organisation has not published. Where a group's mechanism is a DRep poll, a signed-in DRep can answer it after reviewing what will be published, and can change or withdraw that answer while the poll is open; a signed-in ada holder can comment.
+
+- **#245 (this document):** the off-chain proposals list and the proposal page; the group and cycle model; the four summary cards and the cycle figures; the mandate action card in its two forms; the on-chain cards of a proposal; the decision widget per group; the DRep poll, its response flow with change and withdraw, and eighteen dialogs; comments and their Markdown rules; the "not published" stub; the Proposals menu in the header and the new footer links.
+- **Separate design tickets, linked from here as placeholders:** the on-chain governance actions list and the page of one action ([#361](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/361)); the MBOs & Groups directory and the page per group ([#362](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/362)); Cardano Entities, with the flow by which an organisation links its wallet ([#364](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/364)). ADA Handle is another ticket and is not drawn here.
+- **#238:** signing in, session end and the permission matrix (spec 04). Reused, not redrawn.
+- **#241:** the governance reference card, the tally per voting body and the external handoff pattern (spec 07). Reused.
+- **Not in this ticket:** creating or editing a proposal, voting on a governance action, moderation of comments, translating text written by proposers and commenters.
+- **Not 1694.io's to decide:** a group's steps, its cycle names and dates, and how it decides. The page shows them in the group's own words.
+- No application code, API or migration is changed by this ticket, and no build tickets are filed with it. The security findings of section 2.1 are tracked in tickets filed separately on 19 November 2026 and are referenced, not restated, here.
+
+## 2. Current implementation: facts and gaps
+
+Read in the source at the pinned commit. Nothing in this section was reproduced against a running service.
+
+| Area | What the inspected source does | Design implication |
+| --- | --- | --- |
+| Routes | The list is [`/proposals`][f-page] and a proposal is [`/proposals/[proposalid]`][f-detail] | They become `/cardano-governance-proposals` and `/cardano-governance-proposals/{id}`, and the old ones redirect (section 3) |
+| List data | [`GET /actions-proposals`][b-ctl-list] takes `page`, `pageSize` (12), `s`, `sortBy`, `sortOrder`, `category`, `committee` and relays to Catalyst Explorer's `/cardano/budget-proposals` ([service][b-svc-list]) | Twelve a page is kept. There is **no cycle and no group** in the request or the response (S6) |
+| URL state | The page reads `search`, `page`, `categories`, `committees`, `sort` and `order` from the URL ([`page.tsx` L26–L41][f-page-params]) | The names are kept. `group` and `cycle` are added |
+| Filters and sort | [`ProposalFilter.tsx`][f-filter] and [`ProposalSort.tsx`][f-sort] also write the choice to local storage and restore it on a later visit (S8) | The URL alone decides (section 3) |
+| Freshness | [`GET /actions-proposals/freshness`][b-ctl-fresh] reports the newest record and whether it is older than 90 days; the page shows "Data may be stale" whenever it is ([`page.tsx` L122–L130][f-page-stale]) | A closed cycle never receives a new record, so the warning is permanent there (S7). It is shown only while a cycle is open (section 6.4) |
+| Poll result | The browser fetches the Yes and the No responses from GovTool, 1,000 a side at most, then the voting power of every DRep in them, and adds them up; the head counts it shows beside them are not capped ([`usePollVotes.ts`][f-pollvotes], [`getBudgetDiscussionPollVotes.ts`][f-pollreq]) | The API returns the tally (S5), frozen at the close from a snapshot (section 13) |
+| Responding | [`VotingSection.tsx`][f-voting] decides in the browser whether the reader is a DRep and posts `drep_id` and `drep_voting_power` taken from wallet state; [`POST /actions-proposals/poll/votes`][b-ctl-vote] relays the body to GovTool | Eligibility, DRep id and voting power come from the server (S2, S3). A review step precedes publishing (section 12) |
+| Comments | [`ProposalComments.tsx`][f-comments] posts through [`POST /actions-proposals/:id/comments`][b-ctl-comment], which relays the body; replies nest; a 2,500-character counter is shown | One level of replies, the destination said at the point of action, and the counter replaced by the Markdown rules of section 14.2 |
+| GovTool sign-in | The GovTool token is kept in session storage as `pdfUserJwt` and added as `Authorization` to **every** non-GET request the site makes ([`axiosInstance.ts` L19–L25][f-axios]); a copy is stored by the API | S1 and S4 |
+| Intersect | The word appears as a list figure (proposals that name Intersect to administer their funds) and Intersect's logo ships in the repository ([`VoltaireMenu.tsx` L46][f-menu], `frontend/public/img/logos/intersect-logo.png`) | The figure is a property of a proposal. It is a different thing from the group that runs the cycle (section 4) |
+
+### 2.1 Source findings that become build requirements
+
+Each was re-read in the source at the pinned commit on 19 November 2026. They are requirements on the build, not on the drawings. Scope lives in the tickets named in the last column; this table only says what the design relies on.
+
+| # | Finding in the inspected source | What the design relies on | Ticket |
+| --- | --- | --- | --- |
+| S1 | The API keeps a copy of a reader's GovTool sign-in. How the routes that serve it identify the caller was re-read and is described in #357, which is confidential until the live site is fixed; it is not repeated in this public document | A saved GovTool sign-in is reachable only by the signed-in account it belongs to | #357 (hotfix, targets `dev`), [#360][t360] for 2.0 |
+| S2 | The comment and poll-response routes ([`actions-proposals.controller.ts` L63–L80][b-ctl-post]) carry no guard and relay whatever body arrives, typed `any`, with the caller's `Authorization` header ([service L247–L327][b-svc-post]) | Only a signed-in 1694.io session can publish; the body is checked | [#359][t359]; #358 (hotfix, targets `dev`) for what is logged and relayed |
+| S3 | The DRep id and the voting power of a poll response are sent by the browser ([`VotingSection.tsx` L53–L69][f-voting-post]), and whether the reader may respond is decided in the browser from wallet state (`isDRep`) | "Responding as" in the review dialog and the weight of a response are facts from the server. A holder who is not a DRep is told so by the API, not by the page | [#359][t359] |
+| S4 | The GovTool token sits in session storage and is attached to every non-GET request, whatever its destination on the API ([`axiosInstance.ts` L19–L25][f-axios]) | The GovTool sign-in is held by the server, or sent only to the two calls that need it | [#360][t360] |
+| S5 | Poll shares are computed in the browser from two calls of at most 1,000 responses each ([`getBudgetDiscussionPollVotes.ts` L9][f-pollreq]) and a third for voting power ([`usePollVotes.ts` L14–L70][f-pollvotes]). A poll with more than 1,000 responses on one side is silently under-counted, and two readers can see different shares | One tally per poll from the API, with the number of responses, the power on each side, and which power was used: live, or the snapshot at the close (section 13). **Decided 20 November 2026: tallies are computed by the server** | To file: section 17.3 |
+| S6 | No cycle exists in the data: the list request has no such parameter, and the proposal record carries none | Section 4 is a data requirement before it is a screen | To file: section 17.3 |
+| S7 | The stale warning depends only on the age of the newest record (90 days), so it shows for good once a cycle has closed | Stale is a state of an open cycle only; a closed cycle says its record is final | To file: section 17.3 |
+| S8 | Filters and sort are restored from local storage (`proposal_filters`, `proposal_sort`) when the URL does not carry them | A link shows the same list to everyone: the URL alone decides | To file: section 17.3 |
+| S9 | The stale line is hard-coded English in [`page.tsx`][f-page-stale]; the CSV is assembled in the browser ([`ProposalDownloadButton.tsx`][f-dl]); the list API calls search `s` while the page calls it `search`; the poll calls go from the browser straight to GovTool's API host rather than through the 1694.io API | Smaller items for the build tickets: one name per parameter, translated strings, a download that covers the whole filtered cycle, and one origin for reads | To file: section 17.3 |
+
+#357 and #358 are confidential because they describe the live site, and this repository is public. This document names the area and the requirement and leaves the detail to them. S2 to S4 are stated at the level of the public tickets #359 and #360.
+
+
+## 3. Routes and URL parameters
+
+| Route | Purpose |
+| --- | --- |
+| `/cardano-governance-proposals` | **Off chain.** The list for one group and one of its cycles. This document |
+| `/cardano-governance-proposals/{id}` | One proposal or award. This document |
+| `/cardano-governance-actions` | **On chain.** The list of governance actions. Design ticket #361; a labelled placeholder in the prototype |
+| `/cardano-governance-actions/{governance action id}` | One governance action. Where "View the action" leads. #361; placeholder |
+| `/cardano-mbos-groups` | **MBOs & Groups.** Footer link only. #362; placeholder |
+| `/cardano-funded-entities` | **Cardano Entities.** Footer link only. #364; placeholder |
+
+Today's routes are `/proposals` and `/proposals/{id}` (section 2). Both redirect permanently to `/cardano-governance-proposals` and `/cardano-governance-proposals/{id}` and keep their parameters. No route and no parameter uses the word "administrator".
+
+Parameters of the list:
+
+| Parameter | Values | Default when absent | Notes |
+| --- | --- | --- | --- |
+| `group` | the slug of a group: `intersect`, `pragma`, `cardano-builder-dao`, `alphagrowth` | `intersect` | Decides which cycles, filters, steps, decision widget and funding model apply. The word is **group**, not administrator |
+| `cycle` | the group's own slug for one of its cycles: `2025-cardano-budget`, `round-1`, `cardano-prime` | that group's newest cycle that has records | Never assumed to be a year and never parsed as a date; cycles sort by the position the group gives them. Example: `?group=intersect&cycle=2025-cardano-budget` |
+| `search` | text | none | Shared by every group |
+| `sort`, `order` | as today | `updatedAt`, `desc` | Shared. Choices that depend on a poll appear only where the group's mechanism is a DRep poll |
+| `page` | 1 and up | 1 | Twelve a page |
+| `onchain` | `linked`, `not-linked` | none | Shared: whether the proposal is linked to a governance action |
+| the group's own filters | as the group record defines them | none | **Group-specific.** `categories` and `committees` are Intersect's. Another group brings its own, or none |
+
+Rules:
+
+1. **The URL alone decides.** Group, cycle, search, filters, sort and page are read from the address and from nowhere else. Nothing is restored from local storage (S8).
+2. Changing any control rewrites the address without adding a history entry for each keystroke; changing group, cycle, a filter, the search or the sort returns to page 1.
+3. **Changing cycle** keeps the group, the search, the sort and the filters.
+4. **Changing group** resets the cycle to that group's default and drops every group-specific filter. Search, sort and `onchain` are kept.
+5. **An unknown `group`** falls back to `intersect`. The address is replaced with the corrected one and a notice says so (`Proposals: unknown group in the address`).
+6. **An unknown `cycle`** for the chosen group falls back to that group's default with the same kind of notice.
+7. **A filter the chosen group does not have** is dropped from the address with a notice that names it. Not drawn in this pass.
+8. The proposal page takes no parameters. Its group and cycle come from the record and are shown in the breadcrumb and the first two badges.
+9. Canonical and shared links always carry `group` and `cycle`.
+
+## 4. Groups
+
+### 4.1 What a group is
+
+A group is an organisation that runs a funding process with Cardano treasury funds. It is of one **kind**: a member-based organisation (MBO), a DAO, or another group (an association, a company running a programme). Four are drawn, each with its real record:
+
+| Group | Slug | Kind | Funding model | Cycles as the group names them | Decision mechanism | Mandate action |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Intersect** | `intersect` | MBO | Each proposal on chain | "2025 Cardano Budget", "Cardano Budget 2026" | DRep poll | 2025: the Budget Info Action `e14de8d9…#0` |
+| **PRAGMA** | `pragma` | MBO | Each proposal on chain | "Amaru Treasury Withdrawal 2025", "… 2026" (the titles of the withdrawals) | Its project's maintainer committee; no poll | 2025: the Info action `bd488931…#0` |
+| **Cardano Builder DAO** | `cardano-builder-dao` | DAO | Lump sum, then its own distribution | "Round 1", "Round 2" | Vote of the DAO's members | The lump-sum withdrawal `8ad3d454…#26` |
+| **AlphaGrowth** | `alphagrowth` | Company running a programme | Lump sum, then its own distribution | "Cardano PRIME" | A five-member Operating Group | The lump-sum withdrawal `529dccaa…#0` |
+
+- **PRAGMA's kind is MBO** (Darlington, 20 November 2026: "PRAGMA is technically an MBO. Lets store it as that"). It is stored as an MBO and carries the same badge as Intersect, "Member-based organisation"; the first sentence of its group card says "a member-based organisation (MBO) for open-source Cardano software". The first pass stored it as an association.
+- **Names.** "PRAGMA" stands alone; Amaru is one of its projects and is named in the proposals, not in the group name. PRAGMA says of itself that it does not receive or administer project funding: the group card says so, and names the Amaru maintainer committee as the administrator of the funds. "Cardano Builder DAO" is the name on the group's own site, `buildingoncardano.io`, which also uses "CB DAO"; Darlington confirmed on 19 November 2026 that "builder dao" and buildingoncardano.io are the same. The programme page of AlphaGrowth is `alphagrowth.io/cardano-prime/`.
+- **Two funding models, two layouts.** Where each proposal goes on chain (Intersect, PRAGMA) a row of the list is a proposal with its own governance action. Where the group took a lump sum (Cardano Builder DAO, AlphaGrowth) a row is an award inside the group's own process, and the one governance action is the group's. The cards and charts mean different things in each (sections 6 and 7).
+
+### 4.2 The group record: everything below is data, not code
+
+| Field | What it holds | Example |
+| --- | --- | --- |
+| slug, name, kind | The URL value, the display name, MBO / DAO / Group with a display label | `intersect`, "Intersect", "Member-based organisation" |
+| funding model | `per-proposal` or `lump-sum` | decides the card set and the row type |
+| logo | An official file, with its source, the date it was fetched and the permission to show it; light and dark treatment; the name is always written beside it | section 4.4 |
+| participation link | Label and URL of where to take part, optional | "Take part at Intersect ↗" |
+| filters | The list of filters this group offers: key for the URL, label, values | Intersect: Category, Committee. The others: none |
+| funding steps | Ordered steps in the group's own words, each marked on chain, off chain, DAO contract or mixed | Intersect 2025: ten steps, from "Budget Proposal Submissions" to "Completion, or sweep back to the Cardano treasury" |
+| cycles | Per cycle: slug, the group's own label, position in the group's order, state (not started, open, closed, ongoing), dates where the group published them, and **the mandate action**, optional | "Round 1", closed |
+| decision mechanism | Kind (DRep poll, DAO member vote, committee, operating group, none published), title, how it decides, what counts as passed, where the decision is recorded | section 9 |
+| sources | Where each part of the record was read, and when | shown in the group card and in "Where this comes from" |
+
+Steps and cycle labels can differ from one cycle of a group to the next (Intersect's 2026 process has eight steps with other names and a 67% poll threshold where 2025 had over 50%), so steps and the poll threshold are held **per cycle**.
+
+### 4.3 The group card on the list
+
+The first card under the page title (`card / group and cycle`):
+
+1. The group's logo, its name, and its kind as a badge.
+2. One paragraph in plain words: who runs this process, how the money moves, and that 1694.io shows the record and does not run the process.
+3. The **participation button** where the group has one. It is the only primary button on the page. Intersect: "Take part at Intersect ↗", to `https://hydra-voting.intersectmbo.org/` (found by research on 19 November 2026; it loads; its 2026 round is closed; **confirm at build**). Cardano Builder DAO: "Member portal on Clarity ↗". PRAGMA and AlphaGrowth have no application page and show no button.
+4. Under a rule: **Group**, a menu of the four groups; **Cycle**, a menu of the chosen group's cycles in the group's order, newest first, each with its state; the state badge.
+5. One sentence on what that state means, the dates line where dates are published, the sources badge and the read date.
+
+The Group control is a menu, not a radio filter (decision 10, section 16.2): it switches the whole page, so it sits with the cycle and not among the filters. The filter rail, the filter menus and the filter sheet no longer hold it.
+
+### 4.4 Logos
+
+Permission to show the logos of all four groups was confirmed by Darlington on 19 November 2026. On 20 November 2026 he asked for the two that stood as labelled slots to be taken from the groups' own sites ("Lets pull the logos from their website", decision 24). Rule: **the official file, whole and unaltered**; never recoloured, cropped, redrawn or shown larger than the file. The group's name is always written beside the logo and is the text fallback and the accessible name.
+
+All four are drawn. Each sits on a tile 40 px high with an 8 px radius, to the left of the group's name.
+
+| Group | File and source URL | Fetched | Format and size | On the boards | Light and dark |
+| --- | --- | --- | --- | --- | --- |
+| PRAGMA | The mark, `https://pragma.io/favicon.svg`; the same shape the site carries inline as `#logo-mark` | 19 November 2026; read again on 20 November 2026, the same bytes | SVG (vector), viewBox 161 × 120, 258 bytes, one colour `#81D1A6` | Drawn as a path from the file, 32.2 × 24 px on a 48 × 40 tile | Fixed dark tile in both themes |
+| AlphaGrowth | The white lockup, `https://alphagrowth.io/branding/header-logo-9b1f283b891757f2d8096e01bed5fd37.svg`, from the press kit at `https://alphagrowth.io/branding` (lockup, wordmark, symbol; colours and spacing stated) | 19 November 2026; read again on 20 November 2026, the same bytes | SVG (vector), viewBox 147 × 20, 9,214 bytes, white | Drawn as paths from the file, 102.9 × 14 px on a 127 × 40 tile | Fixed dark tile in both themes |
+| Intersect | `https://intersectmbo.org/wp-content/uploads/2026/01/Logo-1.png` (white), the logo in the site header; and `https://intersectmbo.org/wp-content/uploads/2026/01/Logo.png` (blue, `#3052F5`), the same drawing from the same folder of the site | 20 November 2026 | PNG with transparency, 135 × 47 px each; 1,404 and 1,897 bytes | The file itself, placed as an image at 80.4 × 28 px on a 96 × 40 tile (shown smaller than the file) | **Dark theme:** the white file on the dark tile. **Light theme:** the blue file on a light tile (the light theme's `surface.sunken` with its `border.subtle`). The site's own two versions; no plate is needed |
+| Cardano Builder DAO | The lockup `https://buildingoncardano.io/images/cbdaoLogo.webp` and the icon `https://buildingoncardano.io/images/cbdaoIcon.webp`, the two images the site carries | 20 November 2026 | WebP with transparency; lockup 3,196 × 1,160 px, 41,062 bytes; icon 4,329 × 3,462 px, 88,338 bytes. Both white | The file itself, placed as an image. From 768 px: the lockup at 110 × 39.9 px, which fills a 110 × 40 tile (the file carries its own clear space). Below 768 px: the icon at 50 × 40 px on a 50 × 40 tile, so that the name fits beside it | **Neutral plate.** The site publishes white files only (its pages are dark), so both sit on the fixed dark tile in both themes |
+
+- **The dark tile** is the dark theme's `surface.sunken` with its `border.subtle`, in both themes, like the footer logo. It is the neutral plate for every file that is drawn for a dark ground: PRAGMA, AlphaGrowth and Cardano Builder DAO. On the light theme it reads as a dark chip beside the name; on the dark theme it is one step darker than the card.
+- **Looked for and not found.** Intersect: no vector file and no larger bitmap. The site has no brand or press page (`/brand`, `/brand-assets`, `/press` and `/media-kit` answer "not found"), its favicon `favicon-intersect.svg` wraps a 32 × 32 px bitmap, the header's image has no larger `srcset` entry, the home page carries no inline SVG of the logo, and the 25 pages read all show the same PNG. Cardano Builder DAO: no SVG or PNG of either image, no brand page, and a 256 × 256 px `favicon.ico` that is smaller than the icon file.
+- **Unaltered, and checked.** The four bitmap files stored in the design file were read back from Penpot and are byte for byte the files on the two sites (SHA-256: `Logo-1.png` `dfab3ccd…51e924`, `Logo.png` `0b12d182…e14f368`, `cbdaoLogo.webp` `722f2c14…85ca69`, `cbdaoIcon.webp` `e0790f7a…7755bd`). Each is placed whole, in its own proportions, at less than its pixel size.
+- **Decided** (Darlington, 20 November 2026, decision 26): the logos "look great". Intersect's blue `Logo.png` on the light theme stays as drawn. For the record: the site serves the file, but none of the 25 pages read links to it; the header uses the white file.
+- **For the build:** ship the same files, give the image an empty `alt` when the name stands beside it, and keep the name as text. **Recommended before launch:** ask Intersect and Cardano Builder DAO for a vector file each; a 135 × 47 px bitmap is soft on a high-density screen at this size. Not a blocker for the design.
+
+## 5. Navigation: the Proposals menu and the footer
+
+This ticket carries the navigation change (decision 2, section 16.2).
+
+- **Header, from 1024 px.** The home icon before the first item stays as spec 03 has it. "Proposals" becomes a menu, with a chevron like Learn: **Off chain** (this page) and **On chain** (governance actions, #361). The current page is ticked in the menu and "Proposals" stays marked as the current section on both.
+- **Below 1024 px** (drawn at 375 and 768 px, light and dark: `Proposals: navigation menu open`). The menu lists the **top navigation items first**: DReps, Proposals (opened to Off chain and On chain as indented rows), Analytics, Pulse, Learn. **Below them, and visibly secondary**, under the small label "More on 1694.io", come the footer-only links MBOs & Groups and Cardano Entities: smaller, regular weight, secondary colour, no rules between them. They are 44 px targets all the same. Spec 03 puts Home first in this menu (its section 4); that row is spec 03's and is not redrawn here.
+- **Footer.** Explore gains **Off-chain proposals** and **On-chain actions** as links of their own, in place of the single "Proposals", and two links that exist **only in the footer**: **MBOs & Groups** (#362) and **Cardano Entities** (#364). The footer's wording for the first two is **"Off-chain proposals"** and **"On-chain actions"**, as drawn (confirmed by Darlington, 20 November 2026). The header menu keeps "Off chain" and "On chain", because there they stand under the word Proposals.
+- **Breadcrumb.** Home / Proposals / Off chain. "Proposals" is a level with no page of its own and is plain text.
+- In the prototype On chain, MBOs & Groups, Cardano Entities and the page of one governance action are **labelled placeholders** that say which ticket designs them.
+
+**Drawn on page 18 and on the budget boards of the prototype only.** The other pages of the design file still carry the header and footer of spec 03. The board `Navigation: today and with the Proposals menu` shows the two side by side. Rolling the new header and footer out to every page is one whole-file pass and is **owed** (section 16.4). In the library the new forms are variants of the existing Header and Footer components: Header `current` takes the values "second, Proposals menu" and "none, Proposals menu" and `dropdown` the value "proposals"; Footer `width` takes "…, 2.0 links".
+
+## 6. Proposals list
+
+### 6.1 Regions, in order
+
+1. Breadcrumb, title "Budget proposals", one sentence of introduction.
+2. The **group card** (section 4.3).
+3. The **mandate action**, in short (section 8.1). A cycle with no mandate action shows nothing here: no empty card.
+4. The **four summary cards** (section 6.2).
+5. **Cycle figures**: the charts the record supports (section 7). Open from 768 px; below 768 px closed behind "Show the cycle figures" so the list is reached sooner.
+6. Toolbar: search by name, sort, the filter "On chain" (linked to an action, or not), then the group's own filters.
+7. The count and **Download CSV**. For Intersect's 2025 cycle the count says how many proposals have an on-chain record and, in a second line, how many of those submitted did not reach the chain and are not imported yet.
+8. Cards, twelve a page (section 6.3).
+9. Pager.
+
+The summary cards and the cycle figures describe the **cycle**. They do not follow the search and filters; the count does. (The first pass had four figures that followed the filters; they are replaced.)
+
+### 6.2 The four summary cards
+
+Confirmed by Darlington (decision 5). **The cards describe the whole cycle and do not follow the search and filters** (confirmed 20 November 2026, as drawn). Three sets, because an open cycle has no chain record yet and a lump-sum group has no governance per proposal. Each card has a label, one figure, a sentence, and where it helps a bar with a legend in the order of the bar. Where the group publishes a figure of its own for the card's metric, the card shows the figure per source instead of one figure (section 6.2a).
+
+| | Open cycle, per-proposal group | Closed cycle, per-proposal group | Lump-sum group |
+| --- | --- | --- | --- |
+| 1 | **Proposals submitted**, and ada requested | **Reached the chain**: X of Y proposals became governance actions | **Lump sum received**, with the governance action's date and its vote per voting body |
+| 2 | **Step now** on the group's own step list, and time left | **Governance outcome**: enacted, not ratified, in voting | **Awards made**, of applications |
+| 3 | **Poll so far**: proposals above the threshold | **Awarded and distributed**: paid, scheduled, paused, cancelled, and what is in no matched contract | **Distributed, of the lump sum** |
+| 4 | **Requested against the limit** in force | **Returned to treasury** | **Returned to treasury** |
+
+Real figures on the boards, read 19 November 2026:
+
+| Group, cycle | Card 1 | Card 2 | Card 3 | Card 4 |
+| --- | --- | --- | --- | --- |
+| Intersect, 2025 Cardano Budget | 39 of 194 | 37 enacted, 2 not ratified, 0 in voting | ₳ 215.56M paid to vendors of ₳ 270.53M awarded; scheduled 0.99M, paused 14.30M, cancelled 28.02M, in no matched contract 11.66M | ₳ 23,063,600 in 2 transactions |
+| PRAGMA, Amaru Treasury Withdrawal 2025 | 1 of 1 | 1 enacted | ₳ 1,500,000 awarded; paid out **not published**; returned 920,400, still at the scope addresses 122 | ₳ 920,400 in 5 transactions |
+| Cardano Builder DAO, Round 1 (the chain's figures; the group's own are in section 16.2b) | ₳ 12,000,000, enacted 17 August 2025; DReps 71.4% yes, committee 7 of 7 | 20 payments in the Round 1 transaction | ₳ 5,541,336 in Round 1; Round 2 ₳ 5,682,679; ₳ 775,985 in neither round | ₳ 0 in the two distribution transactions |
+| AlphaGrowth, Cardano PRIME | ₳ 120,000,000, enacted 17 August 2026; DReps 80.1% yes, committee 6 of 7 | **not published** | ₳ 118.80M released to the programme; what reached recipients **not published** | ₳ 0 from the Intersect treasury contract |
+
+Rules:
+
+- **Cardano Builder DAO's own figures do not agree with the chain.** The row above is the chain's. The cards show both, each with its source (decided 20 November 2026; sections 6.2a and 16.2b). Its cards are titled "Lump sum received", "Awards made in Round 1", "Distributed in Round 1" and "Returned to treasury".
+- **Returned to treasury always shows a number.** It is 0 when the chain shows none, and the card says what was scanned ("None in the two distribution transactions. Other transactions of the DAO were not scanned").
+- **A figure that is not public is never a zero** (section 10).
+- The open-cycle cards are drawn with sample data. Cards 1 to 3 depend on the group's submission and polling tool; card 4 needs the limit in force, which is free text on chain and has to be curated.
+- Loading shows skeletons in the four cards; a failed source shows "—" in each, never a stale number.
+
+### 6.2a Figures by source: the chain and a group's own report
+
+Decided by Darlington on 20 November 2026 for Cardano Builder DAO ("lets go with Version A for the builder dao figures", decision 25). **The rule is general: it holds for every group and every metric, not for Cardano Builder DAO only.**
+
+1. **Where a group publishes its own figure for a metric and it is shown beside the chain figure, each figure is labelled with its source and the date it was read.** As drawn: "On chain · read 19 November 2026" and "Cardano Builder DAO's own report · read 19 November 2026". A figure from a second place of the group's is named for that place ("Cardano Builder DAO's KPI dashboard · read …"). The date is the date 1694.io read the source, not the date of the figure.
+2. **The chain figure is the primary one.** It comes first. In a summary card it is the large figure and the group's own is one size smaller; the card's bar and legend are drawn from the chain. Sorting, totals and the download use the chain figure.
+3. **A difference is stated in words, not by colour alone.** One short line under the two figures, in the text colour and in bold: "The two differ by ₳ 1." Where both agree and that is worth saying, the line says so ("Both say 20"). Where two of the group's own places disagree with each other, the line says that as well ("These do not agree, and the group's pages do not explain why"). No red or green, no icon that stands alone.
+4. **Where the group publishes none, only the chain figure shows.** A group with no figures of its own (Intersect, PRAGMA and AlphaGrowth today) keeps the cards of section 6.2: one figure, no source rows, no empty row for the group.
+5. **A group that does report figures, but none that 1694.io holds for this metric,** has the row with the words **"No figure in the research"** (in the build: "No figure from the group"). Never a zero, never a dash, never a guess. This is different from the "Not published" stub of section 10, which stands for a figure that exists and that nobody has published.
+6. **A quoted figure stays a quotation.** Where the group's figure is a phrase and not a number ("11.1 M ADA across 34 proposals"), it is shown in quotation marks as the group wrote it, and is not converted.
+7. **A figure that only the group can know is marked as the group's own** in the sentence beside it (voting members, funding requests, participation), since there is no chain figure to set beside it.
+
+Where it is drawn, for Cardano Builder DAO (figures in section 16.2b):
+
+| Place | What it shows |
+| --- | --- |
+| The four summary cards | Per card: the chain figure with its sentence, then the group's own figure or "No figure in the research", then the line where they differ or agree |
+| Cycle figures | The two charts, then a row of three cards headed "Paid to members: the chain and the group's own report": Round 1, Round 2 and both rounds, one line per source. In one card every figure stands at the right of its source, or every figure stands under its source; the two arrangements are not mixed |
+| Award cards on the list | One figure each, the chain's. A line above the cards says so: "The amount on each card is read from the chain. The research has no figure from the group for a single award, so each card shows one figure." |
+| Proposal page, "Awarded and distributed" | The award's bar, then this award, Round 1, Round 2 and both rounds, each per source |
+| Proposal page, "DAO member vote" | Voting members 38, requesting 27, funded 20, participation 83%, with the sentence that the first, second and fourth are the DAO's own figures |
+| "Where this comes from" | A row "Round totals" (the two distribution transactions) and a row "The group's own figures": its website, its KPI dashboard and the track record written into its second withdrawal request, with the read date |
+
+For the build: the group record carries, per metric, zero or more reported figures, each with the source's name, its URL, the value as published and the date read. The label keeps the date read on one line (no-break spaces), so the year is never left alone on a line. The accessible name of a figure includes its source: "On chain, read 19 November 2026: 5,541,336 ada".
+
+### 6.3 The proposal card
+
+Decision 6: the status follows the group's own funding steps, and the card says whether it is linked to an on-chain action.
+
+- **Status badge:** the furthest of the group's steps the proposal reached, in the group's words: "Milestone payments in progress", "Contract completed", "Closed with cancellations", "Not ratified", "Funded".
+- **On-chain line**, with a link icon: "On chain · Treasury withdrawal · Enacted" with the short action id and the DRep yes share; or "Not on chain" in secondary text with another icon. The two differ by icon and by words, not by colour. Where the proposal is on chain the line is the card's one link to the action and follows the rule for a one-link place (section 8.3). An award of a lump-sum group reads "On chain through the group's lump-sum action. Paid in the Round 1 transaction, 29 September 2025."
+- Title (the proposer's words, two lines), vendor where the contract names one, amount requested.
+- **Paid of awarded** as a bar with the two amounts written out, where the group's payments are public; the stub of section 10 where they are not; "Nothing was awarded" where the action was not ratified.
+- **Only where the mechanism is a DRep poll, and the poll's result is held:** the poll bar with Yes and No shares, the number of DReps who responded, "poll open", "You responded".
+- View proposal. The whole card and the link open the proposal.
+- An award of Cardano Builder DAO shows the recipient's address, the amount, and the stub for the recipient's name.
+
+AlphaGrowth has published no awards. Its list is one panel that says so, carries the stub, and links to the programme's own record.
+
+### 6.4 States
+
+| State (board family) | What the reader sees | Data on the board |
+| --- | --- | --- |
+| `Proposals` | Intersect, 2025 Cardano Budget, closed | Real |
+| `Proposals: PRAGMA`, `Proposals: Cardano Builder DAO`, `Proposals: AlphaGrowth` | The same page for each group | Real |
+| `Proposals: group menu open` | The four groups | Real |
+| `Proposals: PRAGMA, cycle menu open` | Cycle labels that are not years | Real |
+| `Proposals: cycle menu open` | Intersect's cycles, with the sample open cycle | Mixed |
+| `Proposals: navigation menu open` | The Proposals menu; below 1024 px the menu sheet | Real |
+| `Proposals: another governance action view chosen` | The second link beside "View the action", and the cards' one link going to the chosen site (section 8.3) | Real |
+| `Proposals: cycle figures open` | Below 768 px, the figures opened | Real |
+| `Proposals: Cardano Builder DAO, cycle figures open` | Below 768 px, the figures of a group with figures of its own opened: the two charts and the three by-source cards (section 6.2a). "Show the cycle figures" on the group's 375 px list leads here | Real |
+| `Proposals: unknown group in the address` | Section 3, rule 5 | Real |
+| `Proposals: open cycle`, `signed in as a DRep`, `stale data`, `cycle with no records yet` | An open cycle: open badge, the four open-cycle cards, no mandate card, poll on the cards | Sample |
+| `Proposals: search results`, `filters applied`, `filters open`, `sort open`, `first load`, `loading the next page`, `no matches`, `source unavailable`, `preparing the download`, `closed cycle, snapshot pending` | The interaction states of the first pass, on Intersect's closed cycle | Mixed: real cycle figures, sample proposal cards |
+
+## 7. Cycle figures: charts
+
+Each chart answers one question, writes its numbers beside the marks, and has **"Show as a table"**, which gives the same data as a table. Parts of a bar differ by fill and outline as well as by colour (solid, grey, outlined, light, ringed), and the legend lists them in the order of the bar.
+
+| Chart | Question | Drawn with real data for | Data it needs |
+| --- | --- | --- | --- |
+| On chain versus not | How many proposals became governance actions | Intersect 2025 (39 of 194), as summary card 1 | Count of off-chain proposals; count of linked actions |
+| Through the group's steps | Where proposals dropped out | Intersect 2025: 194 submitted, 40 passed the poll, 39 in the Budget Info Action, 39 withdrawals submitted, 37 enacted. Cardano Builder DAO Round 1: 38 voting members, 27 requesting, 20 funded | A count at each step |
+| Awarded versus distributed | How much of what was withdrawn has been paid | Intersect 2025 per cycle (card 3) and per proposal; Cardano Builder DAO per round | Enacted withdrawal amounts; milestone states per vendor contract, or the distribution transactions |
+| Vote per voting body | How DReps, the Constitutional Committee and stake pools voted | Every mandate action and every on-chain proposal | The tally per action |
+| Withdrawals over time | When money moved | Intersect 2025, ada withdrawn by vendors per month, August 2025 to November 2026, ₳ 215.56M in sixteen months; Cardano Builder DAO, two rounds | Time and amount of each milestone withdrawal |
+| Returned to treasury | How much came back | Intersect (per cycle), PRAGMA (per withdrawal), 0 for the two lump-sum groups | Transactions that carry a treasury donation and spend from the group's addresses |
+| By scope of work | Where a split withdrawal went | PRAGMA: five scopes, awarded and returned | The withdrawal's addresses and their returns |
+| Releases, and planned split | What has left the contract; what the group said it would spend on | AlphaGrowth: three milestones; the split it proposed in June 2026, marked as reported, with "Actual spending is not published" | The vendor contract; the group's proposal |
+
+Wording rules:
+
+- Say **"voting body"**, not "voting group": DReps, the Constitutional Committee, stake pools. "Group" means the funding group everywhere in this document.
+- **The stake pool bar is shown only where stake pools vote on that type of action.** They vote on Info actions and not on treasury withdrawals; a withdrawal's tally says so in a sentence instead of showing an empty bar.
+- Shares are of active stake as the ledger counts them: **stake that did not vote counts as No**. The tally says so, and gives the votes cast as numbers.
+- Monthly columns carry their figure above each column in millions of ada; below 480 px of card width the same data is a list of rows.
+- A chart with no data for a group is left out, not drawn empty.
+- **A chart is drawn from the chain's figures.** Where the group publishes figures of its own for what a chart shows, they follow the charts as cards by source (section 6.2a), not as a second set of bars.
+
+## 8. The mandate action and the on-chain cards
+
+### 8.1 Mandate action, in short, on the list
+
+Decision 7. The mandate action is the on-chain Info or Treasury action that gave the group its mandate or its funds for the selected cycle. On the list it is one card (`card / mandate action`): the label "Mandate action", the type and status badges, the action's title as written on chain, its short id, one line with the vote of each voting body, one line of meaning ("An info action is not enacted. The vote is a signal." or "Enacted in epoch 577 · ₳ 12,000,000 withdrawn"), and **View the action**.
+
+### 8.2 Mandate action, in full, on the proposal page
+
+The same component, expanded (`Mandate action` in the side column): badges, title and id, the **tally of each voting body against its threshold** as spec 07 draws it (a sentence first, the bar second, the threshold marked), the sentence about stake that did not vote, the epochs and dates of submission and of the end, the amount withdrawn where there is one, and **View the action**. It reuses the governance reference card and the tally rules of spec 07, sections 7.1 to 7.3; nothing about the tally is new here.
+
+**No mandate action: nothing is shown.** The sample open cycle has none, and neither its list nor its proposals carry the card.
+
+### 8.3 The link rule for governance actions
+
+Darlington, 19 November 2026: "When the user selects our view, we only show our link. If they select either of the two, we show both our link (first), then their select pages that shows link."
+
+The reader has a preference, **governance action view**: 1694.io (default), GovTool or AdaStat. It is a site preference and belongs to spec 04; the setting is shown in Preferences now (spec 04, section 15.10, amended in !541, not here). Until the 1694.io governance action page of #361 exists, that section's rule applies: no link to 1694.io is shown and the external links stand in. The boards here draw the state after that page exists.
+
+| Preference | Where there is room for two links | Where there is room for one |
+| --- | --- | --- |
+| 1694.io | **View the action** only, to `/cardano-governance-actions/{governance action id}` | The 1694.io link |
+| GovTool or AdaStat | **View the action** first, then "Open on GovTool ↗" or "Open on AdaStat ↗" | **The chosen site's link only** (GovTool ↗ or AdaStat ↗) |
+
+A place with room for one link follows the reader's selection; it is not always ours (tickets #324 and #361 are the record). The one-link place on these pages is the on-chain line of a proposal card: "On chain · Treasury withdrawal · Enacted →" by default, "… · GovTool ↗" when GovTool is chosen. Confirmed by Darlington on 20 November 2026: the proposal card is a one-link place and follows the reader's chosen view.
+
+Drawn: the default on every board; GovTool chosen, with both forms of the rule, on `Proposals: another governance action view chosen` and `Proposal: on chain, another governance action view chosen`.
+
+**Things only GovTool can do** (voting on an action, submitting one) link to GovTool as a branded, prominent call to action, as spec 07's handoff does. Nothing on these two pages is of that kind, so no new GovTool call to action is drawn here; the action page of #361 is where it belongs.
+
+### 8.4 The proposal page of an on-chain proposal
+
+Decision 8. One board family per group: `Proposal: on chain, Intersect`, `Proposal: on chain, PRAGMA`, `Proposal: award, Cardano Builder DAO`, `Proposal: programme, AlphaGrowth`.
+
+1. **Breadcrumb:** Home / Proposals / Off chain / the group / the title. **Badges:** group, cycle, status. Title as written on chain. One line: vendor and vendor contract, or who administers the funds. **View the action** (section 8.3) and Copy link.
+2. **Three facts:** requested, awarded, paid. A fact that is not public is the stub.
+3. **Funding steps:** the group's own steps in order, each marked on chain, off chain or DAO contract, with how far this proposal got: reached, at this step, not reached. A line says whose words the step names are.
+4. **On-chain identity:** the governance action id as transaction hash and index; the CIP-129 id; the action type; the metadata anchor and its hash; each withdrawal address with its amount and whether it is a script address; the deposit. Each id has a copy button and is never cut: long values break into equal lines. An award of a lump-sum group has no action of its own: the card says so and gives the recipient address, the distribution transaction and the group's lump-sum action.
+5. **Governance outcome:** type and outcome badges; the epochs and dates of submission, ratification and enactment; the tally per voting body with thresholds (67% of DRep stake, two thirds of the committee for a withdrawal); the votes cast as numbers.
+6. **Awarded and distributed:** a bar and legend with paid, scheduled, paused, cancelled and what is in no matched contract; the contract it was read from; and the sentence that the link from the action to the contract was matched, not stated by either source. For a group that publishes figures of its own, the award and the round totals follow, each per source (section 6.2a).
+7. **Returned to treasury.** See the rules below.
+8. **Side column:** the decision widget (section 9), the mandate action in full, "Where this comes from" with the read date.
+
+Rules:
+
+- **Stablecoin milestones.** Where a vendor contract pays in a stablecoin, "awarded in ada, paid in ada" does not hold. Progress is then shown as **milestones completed** (3 of 12), and the amounts are in the milestone list. The rule is stated on the Intersect board; a board with a stablecoin contract is **not drawn**, because the research dataset holds no milestone counts for those contracts.
+- **Returns on a single Intersect proposal read "Not attributable to one proposal".** Intersect sweeps returns from one contract shared by every proposal it administers, so the chain does not say which proposal a return came from; the card gives the cycle's figure instead. **A true 0** is shown only where the chain shows none for that record (the two lump-sum groups), and the card says what was scanned. PRAGMA's return is measured per withdrawal: ₳ 920,400.
+- The body of an off-chain proposal (problem statement, benefit, cost breakdown, supporting links, comments) is the first pass's design and stays as drawn on the sample boards (section 11). It is shown where the group's tool provides it; no real off-chain proposal text was imported, so the real boards do not carry it.
+
+## 9. The decision widget, matched to the group
+
+Decision 4. The first card of the side column says how this group decided, in one form per mechanism. It is defined per group, as data.
+
+| Group | Title | What it shows |
+| --- | --- | --- |
+| Intersect | **DRep poll** | The poll as drawn in section 12. On the real 2025 board: "Passed the poll", how many proposals were in the poll and how many passed, when it closed, the responding stake; the Yes and No shares of this proposal are marked "Not imported yet", because the poll ran on Intersect's own tool and its result per proposal was not read |
+| PRAGMA | **How PRAGMA's project decided** | A statement: no poll and no application window; the Amaru maintainer committee wrote the budget and administers the funds; how a payment is approved. PRAGMA's five members are named |
+| Cardano Builder DAO | **DAO member vote** | One member, one vote; 51% of all members to release a round. Voting members, members requesting funds, funded, participation, with a line that says which figures are the DAO's own. Votes for one award: not published. A link to the vote on the DAO's portal |
+| AlphaGrowth | **Operating Group decision** | Who decides and how; "Decisions so far: not published" |
+
+**Poll-only things appear only where the mechanism is a DRep poll:** the response card, Review response, change and withdraw, the eighteen dialogs, "responses by DRep", DRep eligibility, the poll bar and "poll open" on list cards, "You responded", and any poll figure, sort choice or filter. A group with no mechanism, or with nothing public about it, shows a statement of how it decides. Never an empty card.
+
+## 10. A figure that is not published
+
+Darlington, 19 November 2026: "we can stub and show a cta for them to link their wallet for transparency".
+
+- Where a figure exists but the organisation has not published it, the page shows an outlined badge **"Not published"** in place of the figure and the link **"Link the organisation's wallet"**. The link leads to the Entities claim flow (a placeholder here; its own ticket).
+- **Never a zero, never a dash, never an estimate.** A zero means the chain shows none.
+- Where the gap is ours and not theirs (a result that exists in a group's tool and was not imported) the badge reads **"Not imported yet"** and carries no wallet link.
+- Drawn: paid out, for PRAGMA; awards, payments to recipients and decisions, for AlphaGrowth; the recipient's name and the amount asked for, on each Cardano Builder DAO award.
+- The stub is one component with one sentence of explanation beside it. Its accessible name includes what is missing: "Paid out: not published".
+
+## 11. The off-chain proposal page (first pass, kept)
+
+The page of a proposal as the group's tool holds it, drawn in the first pass for Intersect and kept. Its boards carry sample proposals.
+
+1. **Breadcrumb:** Home / Proposals / Off chain / the group / the proposal's name, from 768 px (as section 8.4). **Badges:** the group, the cycle, the cycle's state, the category.
+2. Title, proposer, committee, last edited, **Open on GovTool ↗**, Copy link.
+3. Three facts: budget requested in ada, in US dollars at the rate the proposer used, contract type.
+4. The body in a 720 px measure: problem statement, proposal benefit, cost breakdown as a table with a total, supporting links (external), who is proposing. Text is the proposer's and is shown in the language it was written in; a long address breaks rather than widening the page (`Proposal: long content`).
+5. Side column from 1024 px, in this order: the response card and the **DRep poll** card (section 12), the **mandate action in full** (section 8.2) when the cycle has one, the Catalyst record, **Where this comes from**. Below 1024 px the response and poll cards come first, before the body.
+6. **DRep poll card:** state badge, the question, the bar, Yes and No each with share, number of DReps and voting power, a sentence with the total, "Shares are by voting power, not by head count", the snapshot sentence of section 13, and "See each DRep’s response" (`Proposal: responses by DRep`).
+7. Comments (section 14.2).
+
+A proposal that is linked to a governance action carries the cards of section 8.4 on the same page: funding steps, on-chain identity, governance outcome, awarded and distributed, returned to treasury. On the boards the two halves are drawn on separate families, because real on-chain records and real off-chain proposal text were not both in hand for the same proposal (section 17.2).
+
+States: `Proposal`, `open cycle`, `signed in, not a DRep`, `signed in as a DRep`, `response chosen`, `response published`, `changing your response`, `response changed`, `response withdrawn`, `closed cycle, your response`, `responses by DRep`, `no poll`, `poll results unavailable`, `closed cycle, snapshot pending`, `comment drafted`, `publishing a comment`, `comment not published`, `comment published`, `replying`, `no comments yet`, `loading`, `could not load`, `stale data` (open cycle only), `long content`.
+
+## 12. Poll response (DRep poll only)
+
+Everything in this section applies only under a group whose decision mechanism is a DRep poll (section 9). Today that is Intersect.
+
+### 12.1 Responding
+
+1. The response card shows the question and two choices, each with what it means: "Yes: include it in the next Cardano budget", "No: do not include it". Under them: where the response goes, under which DRep id, on which network, that it is public, and the voting power it counts with. **Review response** is disabled until a choice is made.
+2. **`Poll response: review`**: "Publish your poll response". Rows: proposal, cycle ("Intersect · Open cycle (sample)" on the boards), your response, responding as (name and DRep id, from the server), published to (GovTool), network. Then: "This is a signed message, not a transaction: there is no fee and nothing goes on chain. While the poll is open you can change or withdraw your response. Only the latest one counts." **Publish response**, Back.
+3. **`waiting for wallet`**: only when a GovTool sign-in is needed: two signatures, stake key then DRep key, shown as steps; neither is a transaction. Cancel leads to `signature declined`.
+4. **`publishing`**: the same summary, no way to send twice.
+5. **`published`**: what was published and where, and that it can be changed or withdrawn while the poll is open; See the poll result; Close.
+6. **`not published`**: GovTool did not accept it; nothing was sent; the choice is kept; Try again.
+7. **`signature declined`**, **`GovTool sign-in ended`**: recoverable, the choice is kept.
+8. **`poll has closed`**: the cycle closed while the dialog was open; nothing was published; See the final result.
+
+### 12.2 Changing or withdrawing a response
+
+Decided by Darlington on 19 November 2026: while the poll is open, a DRep who responded can **change** the response or **withdraw** it. This replaces the first review's "a response is final" (section 16.1, item 4). The word "final" is no longer used on any open-poll state; it is used only once the poll is closed.
+
+| State | Board family | What the DRep sees |
+| --- | --- | --- |
+| Responded | `Proposal: response published` | "You responded Yes", when and as which DRep, then: "While the poll is open you can change or withdraw your response. When Intersect closes the poll, the response that stands then is the one counted." **Change my response** (secondary), **Withdraw my response** (text button) |
+| Changing | `Proposal: changing your response`, then `Poll response: review a change` | The response card becomes "Change your response": the current response is named, the two choices are offered with the current one labelled "Your current response", **Review change** and Cancel. The dialog is the review dialog with the title "Change your poll response", the sentence "The new response replaces your earlier one: only the latest response counts, with your voting power", and one more row, **Replaces** ("Yes, published 3 June 2027"). **Publish change**, Back |
+| Changed | `Poll response: change published`, then `Proposal: response changed` | "You now respond No. It replaced your earlier response, Yes." The proposal then shows "You responded No", "Changed on … It replaced your earlier response, Yes", and the same two buttons |
+| Withdrawing | `Poll response: withdraw`, `Poll response: withdrawing` | A confirmation: "Withdraw your poll response?" It says the response will be removed from GovTool, will no longer be counted, that the DRep's voting power leaves the tally, and that they can respond again while the poll is open. **Withdraw response**, **Keep my response**. Then a pending step that cannot be dismissed |
+| Withdrawn | `Poll response: withdrawn`, then `Proposal: response withdrawn` | "You have no response on this poll." The proposal shows the response card again ("Respond to the poll") under a notice "Response withdrawn … You can respond again while the poll is open" |
+| Declined, or not published | `Poll response: change, signature declined`, `change not published`, `not withdrawn` | Nothing changed. The earlier response **still stands and is still counted**, and the dialog says so. The new choice is kept on the page; Try again |
+| Poll closed meanwhile | `Poll response: poll closed before the change`, `poll closed before the withdrawal` | "This poll has closed. Your response was not changed (or withdrawn). Your earlier response, Yes, stands and is part of the result." See the result |
+| Poll closed | `Proposal: closed cycle, your response` | Neither button is offered. "The poll is closed, so this response is final: it can no longer be changed or withdrawn." |
+
+Rules:
+
+1. Change and withdraw are offered **only while the poll is open and only to the DRep who owns the response**. Ownership is the same test as for the wallet tickets and is re-checked by the server on every request ([#359][t359]).
+2. **Only the latest response counts.** A change replaces the earlier response; it is not a second response. A withdrawn response is not counted and is not listed under "responses by DRep".
+3. **Voting power always comes from the server**, on a change as on a first response. The browser never sends it (S3).
+4. A change needs the same review step as a first response. A withdrawal needs a confirmation. Both are signed messages, not transactions.
+5. After a withdrawal the DRep can respond again; that is a first response and goes through section 12.1.
+6. The list card follows: "You responded No" after a change, "You have not responded" after a withdrawal.
+7. The live tally updates after either. A reader who has the page open sees the new tally on the next read; no claim is made that it is instant.
+
+**Basis, and what is to confirm.** GovTool's published source lets the owner of a poll response change it or delete it until the proposal is submitted for a vote. **What Intersect's deployed service accepts was not tested** and is to be confirmed with Intersect before the response tickets are built (section 16.3, item 2). If the deployed service refuses one of the two, that control is not offered and the sentence under the response says so; the rest of this section stands.
+
+The dialogs follow spec 03's modal: focus moves in, is trapped, Escape and the close button do what Back, Close or Keep my response does, and focus returns to the control that opened it. A pending step cannot be dismissed into an unknown state: while publishing or withdrawing, Close is not offered. Dialogs do not grow with the viewport.
+
+## 13. The snapshot rule
+
+Decided: "Needs a snapshot" (section 16.1, item 3). It is the rule for the DRep poll; another mechanism states its own rule for when a result is final.
+
+1. **While a cycle is open**, shares are computed from the responses that stand and each responding DRep's voting power read live. The poll card says "Counted so far; the poll is still open" and "Voting power is read live while the cycle is open; once Intersect closes it, the result is counted from a snapshot taken at the close."
+2. **At the close**, the voting power of every DRep is frozen from a **snapshot taken at the close**. The result of every poll in the cycle is computed once, from the responses that stand at the close and that snapshot, and stored. It does not change afterwards, whatever happens to delegation.
+3. **A closed cycle says so:** the group card reads "Intersect budget cycle 2025 is closed and its record is final. … Poll results use the voting-power snapshot taken at the close." The poll card carries "Closed · final result"; "Where this comes from" names the snapshot.
+4. **Before a snapshot exists** for a closed cycle (`Proposals: closed cycle, snapshot pending`, `Proposal: closed cycle, snapshot pending`): no shares and no bar are shown. The group card says the snapshot has not been recorded; each card says "Final shares pending" with the number of DReps who responded; the poll card is labelled "Closed · result pending". Live voting power is never shown as the result of a closed cycle.
+5. The stale warning never appears on a closed cycle.
+
+**Tallies are computed by the server** (decided by Darlington, 20 November 2026). Today the browser fetches at most 1,000 Yes and 1,000 No responses and sums the voting power of the DReps in them, while the head counts it shows are not capped (S5): a poll with more than 1,000 responses on a side is under-counted in power and not in heads, and two readers can see different shares. The API returns one tally per poll: responses and voting power on each side, the total, the threshold of the cycle, whether the tally is live or final, and the snapshot it used.
+
+Data requirement: per cycle, the snapshot's reference (the epoch or the block it was taken at, and when); per poll, the stored tally (responses and power on each side, total, and per DRep: response, power and share). The snapshot must be taken by the service at the close, because the voting power of a past moment cannot be assumed to be reconstructable later from the sources used today. Whether it can be rebuilt for cycles that closed before this ships is open (section 16.3, item 8).
+
+## 14. Who can do what, and comments
+
+### 14.1 Who can do what
+
+| | Visitor (signed out) | Signed-in holder, not a DRep | Signed-in DRep |
+| --- | --- | --- | --- |
+| Read the list, a proposal, the decision widget, comments | Yes | Yes | Yes |
+| Download the CSV | Yes | Yes | Yes |
+| Comment and reply, open cycle | No: "Sign in to comment" | Yes, as their GovTool username | Yes, marked DRep |
+| Respond to a poll, open cycle, DRep-poll group | No: "Are you a DRep? Sign in with the wallet that holds your DRep key" | No: told why, and that they can still comment | Yes, after the review dialog |
+| Change or withdraw their response, open poll | n/a | n/a | Yes, their own only (section 12.2) |
+| Anything in a closed cycle | Read only | Read only | Read only; their response is shown and is final |
+
+- A reader who cannot act is told why and what they can do instead. A control that would fail is not offered.
+- Who is a DRep, which DRep, and with what voting power are answers from the server (S3). The page does not decide.
+- Commenting and responding need a GovTool sign-in in addition to the 1694.io session. The first time, the wallet is asked for it inside the flow (`Poll response: waiting for wallet`); when it has ended, `Poll response: GovTool sign-in ended` asks again without losing the choice.
+
+### 14.2 Comments
+
+- Comments are **inline** on the proposal page, newest first, with **one level of replies**. A reply to a reply is posted as a reply to the same parent.
+- Each comment shows the GovTool username, a DRep badge when the author is one, "You" on the reader's own, the date, the text. Five are shown, then "Show n more comments".
+- The box says, before the reader publishes: "Published to GovTool as @username, on Mainnet. It appears here and on every site that reads GovTool. **It cannot be edited or removed from 1694.io.**" The username is the signed-in reader's own.
+- `publishing a comment` (the box is read-only), `comment not published` (the text is still in the box; Try again), `comment published` (a confirmation, and the comment first in the list), `replying` (the box under the parent, with Cancel).
+- **Closed cycle:** comments are shown as they stood at the close; no box, no Reply.
+- **Signed out:** "Sign in to comment", with where comments go.
+
+**Markdown in comments** (decided by Darlington, 19 and 20 November 2026). A comment takes the same Markdown as the body of a note (spec 08):
+
+1. Headings, strong and emphasised text, links, images, block quotes, code, and lists, **nested lists included**.
+2. **No character limit is shown to the writer.** The 2,500-character counter of the first pass is removed. The technical ceiling is 50,000 characters, the same as a note body and a response; a text over it is refused with a message that names the ceiling, and the text is kept in the box.
+3. **Images are shown only when they are 1694.io uploads served through the 1694.io API.** An image from any other host is not loaded; its alternative text is shown as a link label instead. No image is fetched from a third party by the reader's browser.
+4. **User headings start at h4, by rank** (Darlington, 20 November 2026). The shallowest heading level the author uses in that text becomes h4, the next level used becomes h5, and anything deeper is h6. A comment that uses only `##` and `####` therefore renders them as h4 and h5; a comment that uses `#`, `##` and `###` renders h4, h5 and h6. The page's own outline stops at h3 (section 15.3), so a comment can never add a section to the page. Sizes: `prose-h4` 18/26, `prose-h5` 16/24, `prose-h6` 14/20 (font size / line height, px).
+5. No HTML from a comment is trusted. Links open as external links (section 15.1).
+6. **"Add an image"** (Darlington, 20 November 2026): the comment box carries the same control, with the same rules, as the response box of a note (spec 08; [#365](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/365)): images only, uploaded to 1694.io and served through the 1694.io API, inserted into the text as Markdown. **Specified, not drawn:** the boards were written and verified before this decision and show the box without the control.
+7. The hint under the box reads: "Markdown: headings, **bold**, *italic*, lists (nested too), [links](https://…) and images. Images show only when they are 1694.io uploads." That is the wording on the boards.
+8. **Decided hint, one line (Darlington, 20 November 2026: "ok"):** `Markdown works here: headings, bold, italic, lists and links. Use "Add an image" for pictures.` It is the same line as under the response box of a note (spec 08), names the control instead of explaining the upload rule, and replaces the drawn hint of item 7 when "Add an image" is drawn ([#367](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/367)); until then the boards still show the wording of item 7.
+
+To confirm (section 16.3, item 14): comments are published to GovTool and read by other sites. Whether GovTool accepts 50,000 characters, and how another site renders Markdown and an image that only 1694.io serves, were not tested.
+
+## 15. Handoffs, responsive behaviour, accessibility and localisation
+
+### 15.1 External handoffs
+
+The pattern is spec 07, section 8: the link names its destination and ends with ↗, opens in a new tab with `rel="noopener noreferrer"`, follows the network of the site, and needs no confirmation.
+
+| Link | Destination | Where |
+| --- | --- | --- |
+| **Take part at Intersect ↗** (primary button) | `https://hydra-voting.intersectmbo.org/`, named by Intersect as the place for submission and voting in its 2026 process. It loaded on 19 November 2026; its 2026 round is closed and no page for a later round was found. **Confirm at build** | List, group card |
+| **Member portal on Clarity ↗** (primary button) | Cardano Builder DAO's member portal, as linked from its site | List, group card |
+| Open the DAO's vote on Clarity ↗ | the DAO's governance page on its portal | Proposal, decision widget |
+| Open on GovTool ↗ / Open on AdaStat ↗ | the same governance action there, only when the reader chose that view (section 8.3) | Beside View the action; alone on a proposal card's on-chain line |
+| Open on GovTool ↗ | the proposal's discussion on `gov.tools`, or `preview.gov.tools` on the preview site | Off-chain proposal |
+| Supporting links ↗ | as given by the proposer; `https` only | Off-chain proposal |
+| View on Catalyst Explorer ↗ | the proposer's record on Catalyst Explorer | Off-chain proposal |
+
+Every URL comes from the group record or configuration, never from a string in a component. Internal links that are placeholders today: View the action, On chain, MBOs & Groups, Cardano Entities, Link the organisation's wallet.
+
+### 15.2 Responsive, accessibility, localisation
+
+- Widths drawn: 375, 768, 1280 and 1536 px, light and dark. Dialogs do not grow.
+- **Summary cards:** four in a row from 1280 px, two by two from 768 px, stacked below.
+- **Cycle figures:** two charts side by side from 1024 px, stacked below; closed by default below 768 px.
+- **Columns of proposal cards:** one below 768 px, two from 768 px, three at 1280 px and at 1536 px.
+- **Filters:** a sheet below 1024 px, opened by a Filters button that carries the number applied; menus in a row from 1024 px; a rail 304 px wide at 1536 px with "On chain" first and then the group's own filters. The Group and Cycle menus are in the group card at every width.
+- **Proposal page:** one column below 1024 px, with the decision widget first; main column and a 300 px side column from 1024 px; a 416 px side column at 1536 px.
+- At 375 px the first proposal card starts well down the page (group card, mandate action, four cards). This is the cost of saying whose process it is and what it produced before listing it, and is recorded as a trade-off.
+- Targets are at least 44 px high where they stand alone; checkbox rows are 36 px with the whole row as the target.
+- The Group and Cycle menus are listboxes whose options read the name and, for a cycle, its state. Badges carry text; a state is never colour alone.
+- **Charts** have a text alternative (the figures beside the marks and "Show as a table") and do not rely on colour (section 7). The stub and the on-chain line of a card use an icon and words.
+- Long identifiers break into lines and are never truncated on the proposal page; on a card the short form is used.
+- Dates follow the reader's preferences (spec 04, section 15). Amounts are in ada with the ₳ sign and grouped digits; the short form in millions is used only beside a bar, with the full figure in the detail.
+- **Localisation.** The page's own wording is translated. A group's name, its cycle labels, its step names, and titles, comments, categories and committees are shown as written. The default list (Intersect, real record), the off-chain proposal (with the Markdown hint in English) and the review dialog are drawn in German, Swahili, Vietnamese, Japanese and Chinese at 1280 and 375 px, with the new group card, mandate card, summary cards and cycle figures. The translations are unreviewed drafts. The boards of the three other groups, the on-chain proposal pages, the decision widgets other than the poll, the open-cycle summary cards, the change and withdraw states and dialogs, the mobile menu and the placeholders are in **English only**.
+- Not drawn: 320 px, 200% zoom, right-to-left.
+
+### 15.3 Heading outline
+
+Decided by Darlington, 19 November 2026, and stated for the whole site in spec 03 (amendment in !541, section 2.2.1): exactly one h1 per page, the page title; sections are h2; sub-sections are h3; **the page's own markup stops at h3**. A label inside a card ("Final tally", "Tally so far", "DReps", "Stake pools", "Recipient") is text, not a heading. A dialog's title is an h2 and never adds an h1. User Markdown starts at h4, by rank (section 14.2); the skip from h2 or h3 to h4 is allowed inside user content only.
+
+**Proposals list** (`/cardano-governance-proposals`)
+
+| Level | Heading | Notes |
+| --- | --- | --- |
+| h1 | Budget proposals | The page title |
+| h2 | The group's name, for example "Intersect" | The group card. Group and Cycle are labelled controls, not headings |
+| h2 | Mandate action | The action's on-chain title under it is text |
+| h2 | Cycle summary | Not visible; names the region of the four cards |
+| h3 | Each card's label: "Reached the chain", "Governance outcome", "Awarded and distributed", "Returned to treasury" (or the open-cycle and lump-sum sets) | |
+| h2 | Cycle figures | |
+| h3 | Each chart's title: "Through the group's steps", "Ada withdrawn by vendors, by month" | |
+| h2 | Filters | At 1536 px the rail; in the sheet it is the sheet's title (a dialog title, h2) |
+| h2 | Proposals | Not visible; the count line ("39 proposals with an on-chain record") follows it as text |
+| h3 | Each proposal's or award's title | |
+
+**Off-chain proposal page** (`/cardano-governance-proposals/{id}`)
+
+| Level | Heading | Notes |
+| --- | --- | --- |
+| h1 | The proposal's title | |
+| h2 | Problem statement; Proposal benefit; Cost breakdown; Supporting links; Who is proposing | Fixed fields of the proposal. Markdown inside a field starts at h4 |
+| h2 | Comments (n) | A comment has no heading of its own; Markdown inside it starts at h4 |
+| h2 | Respond to the poll, or Your response, or Change your response | Side column; first in the reading order below 1024 px |
+| h2 | DRep poll (the decision widget's title for the group) | "Tally so far" and the Yes and No rows are text |
+| h2 | Mandate action | "Final tally", "DReps", "Stake pools", "Constitutional committee" are text |
+| h2 | Catalyst record | |
+| h2 | Where this comes from | |
+
+**On-chain proposal or award page**
+
+| Level | Heading | Notes |
+| --- | --- | --- |
+| h1 | The action's or the award's title | |
+| h2 | Funding steps; On-chain identity; Governance outcome; Awarded and distributed; Returned to treasury | Step names are list items |
+| h2 | The decision widget's title: "DRep poll", "How PRAGMA's project decided", "DAO member vote", "Operating Group decision" | |
+| h2 | Mandate action | |
+| h2 | Where this comes from | |
+
+**Dialogs:** the title of each poll-response dialog and of the filter sheet is an h2. **Placeholders** carry an h1 (the page's name) and nothing below it.
+
+At 1536 px the table of contents on the off-chain proposal page is a navigation landmark with a label, not a heading.
+
+**Type styles.** The rename of the shared heading styles to size-based names (`title-2xl` … `title-sm`, `prose-h4` … `prose-h6`) is a separate, later pass over the whole design file; **no style was renamed here**. These boards use the shared styles `heading-1`, `heading-3`, `heading-4`, `body`, `body-strong`, `body-small`, `label`, `caption`, `caption-strong`, `mono`, `mono-large` and `mono-small`, with their Japanese and Chinese counterparts on the translated boards. Where the outline above and a style's old name disagree (a card title drawn in `heading-4` that is an h2 in the markup, a proposal card title in `heading-4` that is an h3), the outline is the requirement: level and size are independent.
+
+
+## 16. Decisions and what is still open
+
+### 16.1 Decided by Darlington, 19 November 2026, first review
+
+| # | Question | Decision, in his words where it matters | Where |
+| --- | --- | --- | --- |
+| 1 | The cycle model | Cycles are the organisation's own; it sets when they open and close; the top of the page explains that and links to participation with a primary button. (His first wording said "administrator" and `?administrator=intersect`; superseded by decision 1 of section 16.2.) | Sections 3, 4 |
+| 2 | Stale warning only while a cycle is open; a closed cycle says its record is final | "ok" | Sections 6.4, 13 |
+| 3 | Results of a closed cycle | "Needs a snapshot" | Section 13 |
+| 4 | A poll response is final, with a review step | "ok, let note this in the ticket". **Superseded** the same day by change and withdraw (section 16.2, item 13); the review step stays | Section 12 |
+| 5 | The explanations for holders and visitors | ok | Section 14.1 |
+| 6 | List layout: 12 a page; three columns at 1280 and 1536, two at 768, a filter rail at 1536 | ok | Sections 6.1, 15.2 |
+| 7 | Comments inline, one level of replies, cannot be edited or removed from 1694.io | ok | Section 14.2 |
+| 8 | Filters | "note filters are unique to mbos, intersect for example are the only ones currently that has a 'committee' filter" | Sections 3, 4.2 |
+| 9 | Cycle labels | "some group funding cycles have version numbers instead of years, like builder dao, lets account for that." Research found Cardano Builder DAO names its cycles "Round 1" and "Round 2"; the labels are the group's own whatever their form | Sections 3, 4 |
+| 10 | The DRep poll card | "the drep poll only apply to intersect for now, other groups have their own, sometimes dao, or commitee, this widget will need to be matched to the group" | Section 9 |
+
+### 16.2 Decided by Darlington, 19 and 20 November 2026, for this pass
+
+Decided on 19 November 2026 unless a row says otherwise.
+
+| # | Decision | Where |
+| --- | --- | --- |
+| 1 | **Naming.** The filter and the concept are "Group"; the URL is `?group=<slug>&cycle=<slug>`, never "administrator". Routes: `/cardano-governance-proposals` (off chain; `/proposals` and `/proposals/{id}` redirect), `/cardano-governance-actions` and `/cardano-governance-actions/{governance action id}` (on chain), `/cardano-mbos-groups`, `/cardano-funded-entities`. Display names: Intersect, PRAGMA, Cardano Builder DAO, AlphaGrowth | Sections 3, 4 |
+| 2 | **Navigation.** "Proposals" in the header becomes a menu with Off chain and On chain; the footer has both as links, plus the footer-only links MBOs & Groups and Cardano Entities ("This will only be a footer link no top"). The mobile menu shows the top navigation items first and the footer-only links below in a quieter treatment. On chain (#361), MBOs & Groups (#362) and Entities (#364) are separate design tickets | Section 5 |
+| 3 | A **group defines, as data**: its kind (MBO, DAO or Group), its filters, its funding steps, its cycles with its own labels and order, its decision mechanism, its mandate action and its funding model | Section 4.2 |
+| 4 | **Decision widget** matched to the group; poll-only things only where the mechanism is a DRep poll | Section 9 |
+| 5 | **Four summary cards** with metrics and charts, in three sets; charts with a text alternative and not by colour alone; "voting body"; the stake pool bar only where stake pools vote; returned to treasury shown as 0 when the chain shows none | Sections 6.2, 7 |
+| 6 | **Proposal card:** status from the group's own steps; whether it links to an on-chain action | Section 6.3 |
+| 7 | **Mandate action:** a short card on the list, the full card on the proposal page with "View the action"; nothing when there is none. **The link rule:** 1694.io chosen shows our link only; otherwise ours first, then the chosen one; a place with room for one link shows the chosen view's link (corrected 20 November 2026 to match #324 and #361). Things only GovTool can do link to GovTool as a branded, prominent call to action | Section 8 |
+| 8 | **On-chain proposal page:** identity, governance outcome, awarded versus distributed, returns; stablecoin milestones as milestones completed; a single Intersect proposal's returns "not attributable" | Section 8.4 |
+| 9 | **Not public:** "we can stub and show a cta for them to link their wallet for transparency" | Section 10 |
+| 10 | **Prototype:** a Group menu switching between the four groups with their real data ("now we should have 4 ... so maybe a dropdown makes more sense"); Intersect's 2025 closed cycle with real figures; an open cycle only with sample data marked as sample | Sections 4.3, 19 |
+| 11 | Intersect's participation button links to `https://hydra-voting.intersectmbo.org/` (confirm at build); the invented second administrator and its "v2" cycle are removed | Sections 4.3, 15.1 |
+| 12 | **Logos.** Permission to show the logos of all four groups; official files, unaltered, with a light and dark treatment, a text fallback and the source recorded | Section 4.4 |
+| 13 | **Change and withdraw.** While the poll is open a DRep who responded can "Change my response" or "Withdraw my response"; once closed neither is offered and the response is final. "Final" is removed from open-poll wording | Section 12.2 |
+| 14 | **Comments take the same Markdown as a note body:** headings, images, no character limit shown (technical ceiling 50,000); images only from 1694.io uploads served through our API; user headings start at h4. **Nested lists are allowed** (20 November 2026: "yes, allow nested list"). 20 November 2026 also: the comment box gets "Add an image", the same control and rules as the response box; heading renumbering is a ranking (shallowest level used becomes h4, the next h5, deeper h6); sizes prose-h4 18/26, prose-h5 16/24, prose-h6 14/20 | Section 14.2 |
+| 15 | **Heading outline:** one h1 per page, sections h2, sub-sections h3, markup stops at h3, dialog titles h2, user Markdown from h4. The rename of the type styles is a separate later pass | Section 15.3 |
+| 16 | **Poll tallies are computed by the server** (20 November 2026) | Section 13 |
+| 17 | Signed-in DRep ownership on comments and poll responses uses the same ownership test as the wallet tickets, re-checked on every request | Sections 12.2, 14.1; [#359][t359] |
+| 18 | An organisation that is both a group and an entity has two records | Sections 4, 10 |
+| 19 | ADA Handle, the Entities pages, the governance action pages and the group pages are other tickets and are not drawn here | Section 1 |
+
+### 16.2a Decided by Darlington, 20 November 2026, after the pass
+
+| # | Decision | Where |
+| --- | --- | --- |
+| 20 | **PRAGMA's kind is MBO.** "PRAGMA is technically an MBO. Lets store it as that." Stored as an MBO; the badge reads "Member-based organisation", as Intersect's does. Drawn on the ten boards that show PRAGMA's group card (revision 1338) | Section 4.1 |
+| 21 | **Footer wording** for the two proposal links is "Off-chain proposals" and "On-chain actions", as drawn | Section 5 |
+| 22 | **The summary cards do not follow the search and filters**, as drawn | Section 6.2 |
+| 23 | **The proposal card is a one-link place** and follows the reader's chosen governance action view, as drawn | Section 8.3 |
+| 24 | **Logos from the groups' own sites.** "Lets pull the logos from their website." The labelled slots for Intersect and Cardano Builder DAO are replaced by the official files, unaltered, on every board that shows them (revision 1395) | Section 4.4 |
+| 25 | **Cardano Builder DAO's figures: both sources.** "These looks great, lets go with Version A for the builder dao figures." Each summary card shows the chain figure and the group's own reported figure, each labelled with its source, with a line where they differ; the by-source cards per round stand under the charts; the proposal page lists the award and the round totals per source. Written as a general rule for every group. Drawn on the 13 Cardano Builder DAO boards of page 18 and the 2 of page 12; the 16 comparison boards are deleted (revision 1467) | Sections 6.2a and 16.2b |
+| 26 | **The logos stay as drawn**, the blue Intersect file on the light theme included: they "look great" | Section 4.4 |
+
+### 16.2b Decided: Cardano Builder DAO's figures, both sources (Version A)
+
+Cardano Builder DAO's own published figures disagree with the chain. Darlington, 20 November 2026, first: "Lets see what both looks like". Two versions were drawn side by side on page 18: Version A with both figures, each with its source, and Version B with the chain's figures only. **Decided by Darlington on 20 November 2026: "These looks great, lets go with Version A for the builder dao figures".** The rule that follows from it is written for every group in section 6.2a.
+
+- **What was done (revision 1395 to 1467).** The `Proposals: Cardano Builder DAO` and `Proposal: award, Cardano Builder DAO` boards are redrawn to Version A at every size and theme they exist in, and on page 12. The 16 comparison boards, both versions, and their bands are deleted; no board outside them linked to them. Version B is not kept anywhere.
+- **Against the comparison boards, three things differ,** each from the general rule: the group's label carries its read date; in a summary card the chain figure is the large one and the group's own is one size smaller; and in a by-source card the figures are all at the right or all under their source.
+- **Below 768 px** the cycle figures stay closed behind "Show the cycle figures", as on every list (section 6.1). The state `Proposals: Cardano Builder DAO, cycle figures open` is added at 375 px, light and dark, so that the by-source cards are drawn at that width; the link on the 375 px list leads to it.
+
+The figures, all from the research of 19 November 2026 (dataset fields in brackets). Nothing else from the group is used; where the research holds no figure from the group, the board says so.
+
+| Metric | On chain | The group's own report |
+| --- | --- | --- |
+| Lump sum received | ₳ 12,000,000, treasury withdrawal `8ad3d454…#26`, enacted 17 August 2025 | No figure in the research |
+| Awards made in Round 1 | 20 payments in the Round 1 transaction | 20 companies funded, of 27 funding requests (requests are not on chain) |
+| Distributed in Round 1 (29 September 2025) | ₳ 5,541,336 | ₳ 5,541,335. The two differ by ₳ 1 (`cycles[0].aggregates._note`) |
+| Distributed in Round 2 (18 March 2026) | ₳ 5,682,679 in 14 payments | 14 companies funded; no amount in the research |
+| Both rounds | ₳ 11,224,015 in 34 payments | "11.1 M ADA across 34 proposals"; its KPI dashboard header: "29 projects, 18 funded" (`aggregates_all_cycles.source_disagreement`). These do not agree and the group's pages do not explain why |
+| Not in either round | ₳ 775,985 of the lump sum | Not shown per source: the research has no figure from the group |
+| Returned to treasury | ₳ 0 in the two distribution transactions; other transactions not scanned | No figure in the research |
+| One award (Award 1 of 20) | ₳ 1,130,608 | No figure in the research for a single award |
+| Voting members, members requesting funds, participation | Not on chain | 38, 27 and 83% (shown in the steps chart and the decision widget, marked as the DAO's own) |
+
+Board ids, English (the only language these boards exist in):
+
+| Board | Page | Size and theme | Id |
+| --- | --- | --- | --- |
+| Proposals list | `18 Budget proposals` | 1280 light | `5e86f3c8-84d5-5262-ab64-9b3a2aecd65b` |
+| Proposals list | `18 Budget proposals` | 375 light | `3b6b3086-1487-54d9-8391-fdcae341e6ea` |
+| Proposals list | `18 Budget proposals` | 1280 dark | `ee2922aa-1ed3-540a-bcb0-7de7873db2ce` |
+| Proposals list | `18 Budget proposals` | 768 light | `62be7638-e4fb-5557-a94c-808c285227ef` |
+| Proposals list | `18 Budget proposals` | 375 dark | `1683afe9-b745-5af2-ad94-f637c46d15d9` |
+| Proposal page (award) | `18 Budget proposals` | 1280 light | `3635066b-58a8-50d9-adc0-0b39fc6984a8` |
+| Proposal page (award) | `18 Budget proposals` | 375 light | `2d9e556c-efbc-5ef8-9adf-ca3233b77f0b` |
+| Proposal page (award) | `18 Budget proposals` | 1280 dark | `ca812325-c296-5ab2-8713-0f96e2e480ff` |
+| Proposal page (award) | `18 Budget proposals` | 768 light | `b44da97c-1ec3-5684-9383-c0bfb2feb387` |
+| Proposal page (award) | `18 Budget proposals` | 375 dark | `6f505955-03d2-54c9-accb-482b0bdb1c72` |
+| Proposals list | `18 Budget proposals` | 1536 light | `de01bd19-77e0-5a58-bd04-3f121d32adfd` |
+| Proposals list, cycle figures open | `18 Budget proposals` | 375 light | `c9e075db-4707-542f-bb04-b11af31ca9f6` |
+| Proposals list, cycle figures open | `18 Budget proposals` | 375 dark | `7f61e523-df7b-5357-af0b-dca131c10488` |
+| Proposals list | `12 Prototype` | 1280 light | `31bea85e-14b9-5da8-8918-9bfbd91343e0` |
+| Proposal page (award) | `12 Prototype` | 1280 light | `1619cced-cd95-5200-87d1-c121fda6394e` |
+
+Deleted at revision 1431: the boards named `Compare A, both sources: …` and `Compare B, chain only: …` (ids `8806054c…`, `b923dedf…`, `46faf22c…`, `4d90e1c2…`, `09d7a31c…`, `e050e832…`, `de9d1df3…`, `aa14d39b…`, `e4064a12…`, `624d3ff9…`, `d3080aa2…`, `6504abb0…`, `0ded4bfd…`, `1e551fa9…`, `49c58f44…`, `71e8b9ef…`). Their pictures at revision 1338 remain in the evidence of that revision.
+
+### 16.3 To confirm
+
+| # | Open check | Who |
+| --- | --- | --- |
+| 1 | The URL of Intersect's participation page when its next round opens | Build |
+| 2 | **What Intersect's deployed poll service accepts for change and delete.** GovTool's published source lets the owner change or delete a response until the proposal is submitted for a vote; the deployed behaviour was not tested | Build, with Intersect, before the response tickets |
+| 3 | **PRAGMA as the group name** when PRAGMA says it does not administer project funding and the withdrawals are Amaru's. The group card says so in words. Whether the group should instead be the Amaru maintainer committee under PRAGMA | Darlington |
+| 4 | **The slugs:** `cardano-builder-dao` (the research dataset used `building-on-cardano`), `alphagrowth`, and the cycle slugs. Assumed here | Darlington |
+| 5 | **AlphaGrowth's one "proposal"** is the programme itself, since no award is published. Whether the list should instead stay empty until awards exist | Darlington |
+| 6 | **A vector logo file from Intersect and from Cardano Builder DAO before launch: recommended**, not required by the design (section 4.4). The request goes out from a person at Lido Nation. (The blue Intersect file on the light theme, the other half of this item, was decided on 20 November 2026: decision 26) | Darlington |
+| 7 | Where cycles, their dates, steps and the assignment of a proposal to a cycle are read from (section 17) | Build |
+| 8 | Whether a snapshot can be produced for cycles that closed before this ships; until then they show `snapshot pending` | Build |
+| 9 | The 90-day stale threshold, kept from today's code | Darlington |
+| 10 | Translations of all strings on these boards | Community reviewers |
+| 11 | Whether a cycle without dates can be "open" or "closed" at all, and so whether polls and the snapshot rule apply to it. PRAGMA and AlphaGrowth have no windows; their cycles read "Closed" and "Ongoing" from the state of the withdrawal | Darlington |
+| 14 | Comments go to GovTool: whether it accepts 50,000 characters, and how other sites that read GovTool show Markdown and an image only 1694.io serves (section 14.2) | Build, with Intersect |
+| 16 | Whether a withdrawn response leaves a public trace ("withdrew on …") under "responses by DRep". Drawn: it does not | Darlington |
+
+Items 12, 13, 15 and 17 of this list were settled or moved on 20 November 2026: 13, 15 and 17 are decided (section 16.2a) and 12, Cardano Builder DAO's figures, was decided later the same day (decision 25, section 16.2b). The other items keep their numbers.
+
+### 16.4 Amendments owed to other specs
+
+Not made in this merge request. Specs 03, 04, 07 and 08 are being amended in !541 for the decisions of 19 and 20 November 2026; this document was written to agree with it and does not edit those files. What #245 still needs from them:
+
+| Spec | Amendment |
+| --- | --- |
+| [03](03-design-system-and-shell.md), sections 4.1 to 4.3 and the sitemap | Header: "Proposals" as a menu (Off chain, On chain) from 1024 px, and as an opening row in the mobile menu. Footer: Off-chain proposals, On-chain actions, MBOs & Groups, Cardano Entities. The mobile menu: navigation first, footer-only links below and quieter. The routes of section 3 in the sitemap. Library: the Header and Footer variants of section 5. **And the whole-file pass** that puts the new header and footer on every page of the design file |
+| [04](04-wallet-and-ownership.md), section 15 (site preferences) | The preference **Governance action view**: 1694.io (default), GovTool, AdaStat, with the link rule of section 8.3 in both its forms |
+| [07](07-activity-and-governance.md), sections 7 and 8 | "Voting body" in place of "voting group" in the tally's wording; the governance reference card's links follow the rule of section 8.3; the handoff table gains the rows of section 15.1 |
+| [08](08-notes-and-publishing.md) | The Markdown rules of a note body are the reference for comments here (section 14.2): if they change there, they change here |
+| Design file, every page | The rename of the shared heading styles to size-based names, and the whole-file pass for the header and footer |
+
+## 17. Data requirements and gaps
+
+### 17.1 What each part needs and where it can come from
+
+| Need | Where it can come from | Gap |
+| --- | --- | --- |
+| Governance actions, votes, outcomes, withdrawal addresses, anchors | Chain data; 1694.io already indexes governance actions | None |
+| **Group and cycle of an action** | Nothing on chain states it. For Intersect, the withdrawal pays into one of its two treasury contract addresses and the metadata names the budget | **A curated table: group, cycle, action ids, mandate action.** The research dataset is a first version |
+| **Action to vendor contract** | Not a field anywhere. Project codes in contract labels, and titles | **A curated mapping**, or one supplied by Intersect. 66 contracts were matched by hand in the research; two enacted 2025 withdrawals have no contract visible |
+| **Awarded versus distributed** | Awarded: the enacted withdrawal. Distributed: milestone states of the vendor contracts | **Own indexer or a third-party contracts API.** The research read a public API over Intersect's contracts that publishes no terms; an own indexer of the contract script hashes is the durable route. To decide before build |
+| Returned to treasury | The treasury donation field of transactions that spend from the group's addresses | Per group and per cycle, not per proposal, for Intersect (section 8.4) |
+| **Off-chain proposals** that never reached the chain, the amount first asked for, the vendor, the poll result per proposal | The group's own tool (for Intersect: GovTool and its polling tool in 2025, its voting app in 2026; for Cardano Builder DAO: its portal) | **Not read.** Needs each tool's API or an export. Without it the list holds only what reached the chain, and "on chain versus not" is two totals |
+| Group record: steps, cycle labels, dates, mechanism, participation link, logo | The group's own documents | Curated, with the source and read date kept |
+| Cardano Builder DAO recipient names and applications | Its portal and dashboard | Addresses and amounts only |
+| AlphaGrowth awards and payments | Its promised disbursement records and reports | Nothing published |
+| PRAGMA payments | The Amaru treasury journal, or the scope addresses indexed | Not totalled |
+| Open-cycle data | The group's live tool | No cycle was open; needs a live source when one opens. A closed cycle is stored as a snapshot (section 13) |
+| The limit a cycle's requests are measured against | Free text in Info actions | Curated |
+
+### 17.2 What the boards could not show for lack of data
+
+- Intersect 2025: the 155 proposals that did not reach the chain, and the Yes and No shares of the poll per proposal.
+- A proposal with both halves real: on-chain record and off-chain text.
+- A real open cycle. A stablecoin contract with its milestone counts.
+- What chain data alone cannot give: who the vendor is as a structured field, what was first asked for, why a milestone was paused or cancelled, delivery against milestones, fiat value, fees kept by an administrator, and payments made after funds leave a contract.
+
+### 17.3 What the build needs from the API
+
+Tickets that exist are named; the rest is to be filed after review.
+
+1. A signed-in 1694.io session on the comment and poll-response routes, the DRep and its voting power taken from the server, checked bodies, and an eligibility answer the page can show: [#359][t359].
+2. The GovTool sign-in held by the server or sent only to the calls that need it: [#360][t360]; on the live site, #357 and #358.
+3. Groups and their records (section 4.2); `group` and `cycle` on the list request; the group and cycle of each proposal; the filters each group offers.
+4. Per cycle: the summary figures of section 6.2 and the series of section 7, each with its source and whether it is measured, reported by the group, or not published.
+5. Per proposal: status on the group's steps, the linked governance action if any, and the payment figures of section 8.4.
+6. The mandate action of a cycle, and the tally per voting body for any action.
+7. **One tally per poll computed by the server**, live or final, and the snapshot at the close (section 13). The browser no longer sums responses.
+8. Freshness per cycle, reported only for an open cycle. A download that returns the whole filtered cycle.
+9. The URL as the only source of list state; the local-storage keys removed. Every string through the translation files.
+10. Change and withdraw of a poll response, owner only, refused once the poll is closed, with the voting power taken by the server (section 12.2).
+11. Comment bodies as Markdown with the rules of section 14.2: the 50,000-character ceiling, images only from 1694.io uploads (and the upload route behind "Add an image"), headings ranked to start at h4, no HTML.
+
+## 18. Acceptance criteria for implementation
+
+1. `/cardano-governance-proposals` with no parameters shows Intersect's newest cycle with records to every reader, and the address gains `group=intersect&cycle={slug}` without a new history entry. `/proposals` redirects there.
+2. The Group menu lists every group; choosing one changes the group card, the cycles, the filters, the step names, the summary card set, the decision widget and the row type, with nothing about any one group written into a component.
+3. A cycle label that is not a year works everywhere a year does: menu, card, breadcrumb, badge, address.
+4. The header's Proposals item opens a menu with Off chain and On chain; the footer has both, and MBOs & Groups and Cardano Entities appear in the footer and nowhere in the header. Below 1024 px the menu lists the navigation items first and those two below them in the quieter style.
+5. The four summary cards are the set for the group's funding model and the cycle's state, and each figure names what it counts.
+6. **Returned to treasury is a number in every case**, 0 included, with what was scanned. **No figure that is not published is shown as 0 or as a dash**: it is the stub, with the wallet link.
+7. Every chart has its figures as text and a table of the same data, and can be read in greyscale.
+8. The stake pool bar appears on Info actions and not on treasury withdrawals, and the tally says that stake which did not vote counts as No.
+9. A proposal card shows a status that is one of the group's own steps, and says in words whether it is linked to an on-chain action.
+10. The mandate card appears on the list and the proposal page when the cycle has a mandate action and is absent, with no empty card, when it has none.
+11. With the governance action view set to 1694.io there is one link to an action; set to GovTool or AdaStat there are two, ours first; where only one fits, it is the chosen view's.
+12. The on-chain proposal page shows both forms of the action id, the anchor and its hash, every withdrawal address, and the tally per voting body with thresholds. No identifier is truncated.
+13. A single Intersect proposal's returns read "Not attributable to one proposal" with the cycle's figure; a 0 is shown only where the chain shows none for that record.
+14. The response card, the review dialog and "responses by DRep" cannot be reached under a group whose mechanism is not a DRep poll.
+15. On a closed cycle with a snapshot, every poll share shown is the stored final tally; without a snapshot, no share or bar is shown anywhere. The stale warning cannot be produced on a closed cycle.
+16. A reader who is not a DRep cannot reach the review dialog, and is told why by text that comes from the server's answer. Nothing is published before **Publish response**. While the poll is open the owner can change the response (it replaces the earlier one; one response per DRep is ever counted) or withdraw it and respond again; once the poll is closed both are refused by the API and neither control is shown. No open-poll state uses the word "final".
+17. A comment cannot be published without a session; the box states the username, the network and that it cannot be edited or removed from 1694.io, before the button. Replies are one level deep. No character counter is shown; a text over 50,000 characters is refused with the text kept. The shallowest heading level used in a comment renders as h4, the next as h5, deeper as h6; an image from another host is not loaded; "Add an image" accepts images only and stores them as 1694.io uploads.
+18. Twelve cards a page; one, two and three columns at 375, 768 and 1280 px; three columns beside a 304 px rail at 1536 px.
+19. Keyboard: every control is reachable in reading order; menus and dialogs trap and return focus; each filter group is exposed as a group with a name.
+20. Both themes meet the contrast floor of spec 03 for text, controls and chart marks.
+21. Each page has exactly one h1; no page markup is deeper than h3; a dialog title is an h2 (section 15.3).
+22. Poll shares come from the API's tally; the browser makes no call that sums DRep voting power.
+
+## 19. Evidence and open limitations
+
+### 19.1 Penpot source
+
+File `1694.io 2.0`, id `567e025f-9099-812e-8008-f346ae1e37b3`, **revision 1467**, written on 20 November 2026 with the guarded incremental writer and read back. The pass itself ended at revision 1330; the comparison boards and PRAGMA's kind were written afterwards as 1330 to 1338 (section 19.2a), and the logo files as 1340 to 1395 (section 19.2b), and Cardano Builder DAO's figures by source as 1395 to 1467 (section 19.2c). The write changed pages `18 Budget proposals`, `12 Prototype` (the seven budget boards and twelve new ones) and `11 Library` (containers moved for 25 new variants; no component removed or changed). No board of any other page was touched.
+
+Page `18 Budget proposals` (id `63991c06-1433-5ee7-8328-a4302f4af798`): **321 boards in 78 families.** The table lists the 77 families of the pass; the family `Proposals: Cardano Builder DAO, cycle figures open` (2 boards, 375 light and dark) was added at revision 1467, and the four comparison families of revision 1338 were deleted then. Every Cardano Builder DAO board id is in section 16.2b. The id is that of the family's first board; every board's id is in the read-back.
+
+| Family | Boards | Sizes and themes | Id of the first board |
+| --- | --- | --- | --- |
+| `Proposals` | 18 | 1280 light, 375 light, 1280 dark, 768 light, 375 dark, 1280 light de, 375 light de, 1280 light sw, 375 light sw, 1280 light vi, 375 light vi, 1280 light ja, 375 light ja, 1280 light zh, 375 light zh, 1280 dark ja, 1536 light, 1536 dark | `d48f70c8-bb87-581a-bd94-ddb210489e47` |
+| `Proposals: open cycle` | 5 | 1280 light, 375 light, 1280 dark, 768 light, 375 dark | `4bd00ade-d9aa-53e9-b4ae-16103899d6d5` |
+| `Proposals: cycle menu open` | 3 | 1280 light, 375 light, 1280 dark | `85c62c73-cca0-5529-b284-24a8d6c2605c` |
+| `Proposals: search results` | 3 | 1280 light, 375 light, 1280 dark | `aaf1e303-4575-55be-bcf4-6012627a4e38` |
+| `Proposals: filters applied` | 6 | 1280 light, 375 light, 1280 dark, 768 light, 375 dark, 1536 light | `b17c9ef1-bdfb-5c26-a348-6214b5b1041a` |
+| `Proposals: filters open` | 3 | 1280 light, 375 light, 1280 dark | `6bfd5484-4972-5dd4-bb2e-496f003e9b12` |
+| `Proposals: sort open` | 3 | 1280 light, 375 light, 1280 dark | `91c6eccc-59ea-5869-88e0-6f901dc8a2ec` |
+| `Proposals: signed in as a DRep` | 3 | 1280 light, 375 light, 1280 dark | `c5e201db-14a2-5c7f-9fb6-66d8489c12ca` |
+| `Proposals: first load` | 3 | 1280 light, 375 light, 1280 dark | `fa64dce0-a489-508b-b8c4-f72477981e87` |
+| `Proposals: loading the next page` | 3 | 1280 light, 375 light, 1280 dark | `2bfdec8d-fdd4-5b29-a324-90496dcd989b` |
+| `Proposals: no matches` | 5 | 1280 light, 375 light, 1280 dark, 768 light, 375 dark | `7c8979ba-b4af-5e32-b4db-5f4130298c6a` |
+| `Proposals: source unavailable` | 3 | 1280 light, 375 light, 1280 dark | `56490e40-098c-5415-bf53-1c271c5cd6e9` |
+| `Proposals: stale data` | 3 | 1280 light, 375 light, 1280 dark | `057e37c2-14c2-569b-ada7-40b023f0851d` |
+| `Proposals: cycle with no records yet` | 3 | 1280 light, 375 light, 1280 dark | `4310d97c-62ce-5ab9-9e11-17962c6d63a1` |
+| `Proposals: preparing the download` | 3 | 1280 light, 375 light, 1280 dark | `d4dccd11-736a-5668-8636-df218f1013c8` |
+| `Proposals: closed cycle, snapshot pending` | 3 | 1280 light, 375 light, 1280 dark | `a2969652-6d8b-55cb-be1b-f61a7bb04482` |
+| `Proposals: group menu open` | 3 | 1280 light, 375 light, 1280 dark | `44d39576-ae50-5af4-9d02-a3d3583cc8cc` |
+| `Proposals: unknown group in the address` | 3 | 1280 light, 375 light, 1280 dark | `ea210a83-f99a-54e3-a21b-3dc5ca54662a` |
+| `Proposals: PRAGMA` | 6 | 1280 light, 375 light, 1280 dark, 768 light, 375 dark, 1536 light | `257448da-303f-57a0-bbb2-42393640af29` |
+| `Proposals: Cardano Builder DAO` | 6 | 1280 light, 375 light, 1280 dark, 768 light, 375 dark, 1536 light | `5e86f3c8-84d5-5262-ab64-9b3a2aecd65b` |
+| `Proposals: AlphaGrowth` | 6 | 1280 light, 375 light, 1280 dark, 768 light, 375 dark, 1536 light | `592031c7-2288-53a8-a584-c71da2476d37` |
+| `Proposals: navigation menu open` | 6 | 1280 light, 1280 dark, 375 light, 375 dark, 768 light, 768 dark | `091f8fb5-447e-507d-b57c-aa9756a8ede7` |
+| `Proposals: PRAGMA, cycle menu open` | 3 | 1280 light, 375 light, 1280 dark | `525b594f-1c90-5d33-9819-4a6ff39f9d55` |
+| `Proposals: cycle figures open` | 1 | 375 light | `df904d5f-e799-5bd3-a128-2ea16920f5e9` |
+| `Proposals: Cardano Builder DAO, cycle figures open` (added at revision 1431) | 2 | 375 light, 375 dark | `c9e075db-4707-542f-bb04-b11af31ca9f6` |
+| `Proposals: another governance action view chosen` | 3 | 1280 light, 375 light, 1280 dark | `49932d8c-9fd5-5c48-b189-3f5ef32aa956` |
+| `Proposal` | 18 | 1280 light, 375 light, 1280 dark, 768 light, 375 dark, 1280 light de, 375 light de, 1280 light sw, 375 light sw, 1280 light vi, 375 light vi, 1280 light ja, 375 light ja, 1280 light zh, 375 light zh, 1280 dark zh, 1536 light, 1536 dark | `31879019-4a55-5b5f-b421-9e76bb972154` |
+| `Proposal: open cycle` | 3 | 1280 light, 375 light, 1280 dark | `be1fdd40-b0bc-5c11-8e18-c92a3c0eef20` |
+| `Proposal: signed in, not a DRep` | 3 | 1280 light, 375 light, 1280 dark | `5b2adc94-12de-5892-b41d-ffb5225191ce` |
+| `Proposal: signed in as a DRep` | 5 | 1280 light, 375 light, 1280 dark, 768 light, 375 dark | `89baa414-53b6-5393-8486-b47fbc06e8bd` |
+| `Proposal: response chosen` | 4 | 1280 light, 375 light, 1280 dark, 1536 light | `5b6a17cc-f8b7-5702-969c-4d1d6e3b576a` |
+| `Proposal: response published` | 5 | 1280 light, 375 light, 1280 dark, 768 light, 375 dark | `8be4a8ab-d1eb-54ec-be9e-fd22aac73ef5` |
+| `Proposal: changing your response` | 5 | 1280 light, 375 light, 1280 dark, 768 light, 375 dark | `880edf5f-316b-5a07-8264-fc12b2e7df1b` |
+| `Proposal: response changed` | 3 | 1280 light, 375 light, 1280 dark | `d7a35745-a9d4-5dec-a469-c4ce8bd94712` |
+| `Proposal: response withdrawn` | 5 | 1280 light, 375 light, 1280 dark, 768 light, 375 dark | `5a49e607-b8ba-587e-a5be-689f9564afa4` |
+| `Proposal: closed cycle, your response` | 3 | 1280 light, 375 light, 1280 dark | `44b1a9db-743f-5c76-a21c-2f524021a13f` |
+| `Proposal: responses by DRep` | 3 | 1280 light, 375 light, 1280 dark | `f6313733-de3f-553c-ba4e-c9f1a99556a4` |
+| `Proposal: no poll` | 3 | 1280 light, 375 light, 1280 dark | `46f9e96b-940a-582e-a2e4-b6b9bab70146` |
+| `Proposal: poll results unavailable` | 3 | 1280 light, 375 light, 1280 dark | `a73002ae-bdd6-565f-ab48-8bf011071d59` |
+| `Proposal: comment drafted` | 3 | 1280 light, 375 light, 1280 dark | `48208c13-671e-53e0-a764-697791acab09` |
+| `Proposal: publishing a comment` | 3 | 1280 light, 375 light, 1280 dark | `326d4335-2d19-55da-b488-b30b4ff1e7a4` |
+| `Proposal: comment not published` | 3 | 1280 light, 375 light, 1280 dark | `203aa4aa-4919-531a-a037-4a95920ba1ab` |
+| `Proposal: comment published` | 3 | 1280 light, 375 light, 1280 dark | `5c8008ab-89f4-5be6-803a-cda9934c17ae` |
+| `Proposal: replying` | 3 | 1280 light, 375 light, 1280 dark | `33170eb5-8b67-5aea-b9b1-cac02eb9f15e` |
+| `Proposal: no comments yet` | 3 | 1280 light, 375 light, 1280 dark | `02fdda4a-c1c6-5e37-9ce4-6c5eb7edccc4` |
+| `Proposal: loading` | 3 | 1280 light, 375 light, 1280 dark | `5c279157-0fb0-518c-8c9c-03d6606067c2` |
+| `Proposal: could not load` | 3 | 1280 light, 375 light, 1280 dark | `9f2c618f-b7af-5b58-8a22-24b239be7ca9` |
+| `Proposal: stale data` | 3 | 1280 light, 375 light, 1280 dark | `e9725100-dd4a-5ff4-a816-eddaefa6e5e3` |
+| `Proposal: long content` | 3 | 1280 light, 375 light, 1280 dark | `a0e88816-9a28-5b7e-8541-93a26eb17b39` |
+| `Proposal: closed cycle, snapshot pending` | 3 | 1280 light, 375 light, 1280 dark | `a6458cc1-d131-57c4-a93a-3c95724e50e5` |
+| `Poll response: review` | 15 | 1280 light, 375 light, 1280 dark, 1280 light de, 375 light de, 1280 light sw, 375 light sw, 1280 light vi, 375 light vi, 1280 light ja, 375 light ja, 1280 light zh, 375 light zh, 1280 dark de, 1536 light | `59e8869a-a85e-5b2c-a027-fc4837e4bd15` |
+| `Poll response: waiting for wallet` | 3 | 1280 light, 375 light, 1280 dark | `f979a093-8811-56cd-becd-a58b734f6901` |
+| `Poll response: publishing` | 3 | 1280 light, 375 light, 1280 dark | `db3a3186-0bc0-56b9-b469-1532dce0124c` |
+| `Poll response: published` | 3 | 1280 light, 375 light, 1280 dark | `8255ab36-b8e6-5c3e-9212-23cbd5ccc49a` |
+| `Poll response: not published` | 3 | 1280 light, 375 light, 1280 dark | `040890ac-7554-5cf6-8047-4ed34fa2d50d` |
+| `Poll response: signature declined` | 3 | 1280 light, 375 light, 1280 dark | `9d0e0095-ec60-5b09-b905-9a37173408f1` |
+| `Poll response: GovTool sign-in ended` | 3 | 1280 light, 375 light, 1280 dark | `30845a60-4d61-5d3d-acc5-8c67d686e699` |
+| `Poll response: poll has closed` | 3 | 1280 light, 375 light, 1280 dark | `f44e5765-0db0-50cb-842e-9753230a73f6` |
+| `Poll response: review a change` | 3 | 1280 light, 375 light, 1280 dark | `483eb31b-ef8b-5309-ab25-ce2510c784ed` |
+| `Poll response: change published` | 3 | 1280 light, 375 light, 1280 dark | `f74c1d9f-98cf-5f14-aaf4-9b442955cbfb` |
+| `Poll response: change not published` | 3 | 1280 light, 375 light, 1280 dark | `223f8c40-0632-5891-8ef0-0dc650922118` |
+| `Poll response: change, signature declined` | 3 | 1280 light, 375 light, 1280 dark | `c158dfa9-cc32-5e59-9122-54e0f574b141` |
+| `Poll response: poll closed before the change` | 3 | 1280 light, 375 light, 1280 dark | `c6aad931-0c79-542c-b330-0dd132a5c9e6` |
+| `Poll response: withdraw` | 3 | 1280 light, 375 light, 1280 dark | `c681c2b2-fdc6-5bcb-b6b6-a4536ae5b6fc` |
+| `Poll response: withdrawing` | 3 | 1280 light, 375 light, 1280 dark | `e001a233-7368-5902-8124-f2933b9eb31b` |
+| `Poll response: withdrawn` | 3 | 1280 light, 375 light, 1280 dark | `bd2b03b4-b590-57af-9e30-4d37b9c29f74` |
+| `Poll response: not withdrawn` | 3 | 1280 light, 375 light, 1280 dark | `69ebd28e-96ff-5a05-9a95-7b298afc0f20` |
+| `Poll response: poll closed before the withdrawal` | 3 | 1280 light, 375 light, 1280 dark | `9474011f-1abf-51a5-a873-6ab7e22586f8` |
+| `Proposal: on chain, Intersect` | 5 | 1280 light, 375 light, 1280 dark, 768 light, 375 dark | `993532da-c4e9-5ac4-88a5-f706d27ec9be` |
+| `Proposal: on chain, PRAGMA` | 5 | 1280 light, 375 light, 1280 dark, 768 light, 375 dark | `3fa50579-53b6-5f36-aa68-7c82ae3eb528` |
+| `Proposal: award, Cardano Builder DAO` | 5 | 1280 light, 375 light, 1280 dark, 768 light, 375 dark | `3635066b-58a8-50d9-adc0-0b39fc6984a8` |
+| `Proposal: programme, AlphaGrowth` | 5 | 1280 light, 375 light, 1280 dark, 768 light, 375 dark | `b7f02faf-f3a5-5b72-8825-b014b099276f` |
+| `Proposal: on chain, another governance action view chosen` | 2 | 1280 light, 375 light | `d43bfe2a-3556-523a-81aa-f82234fe19ae` |
+| `Governance actions: on chain (to design)` | 6 | 1280 light, 375 light, 1280 dark, 768 light, 375 dark, 768 dark | `29117e37-d826-519e-9a79-c08a6fffba47` |
+| `Governance action (to design)` | 6 | 1280 light, 375 light, 1280 dark, 768 light, 375 dark, 768 dark | `d046a1b8-a478-5ca2-bf71-6b7c1b3c8c34` |
+| `MBOs and groups (to design)` | 6 | 1280 light, 375 light, 1280 dark, 768 light, 375 dark, 768 dark | `b12efadb-7f87-5ee6-9f78-8a76867877f3` |
+| `Entities (to design)` | 6 | 1280 light, 375 light, 1280 dark, 768 light, 375 dark, 768 dark | `0f7068e7-e636-5dca-b177-6f10f465b884` |
+| `Navigation: today and with the Proposals menu` | 4 | 1280 light, 1280 dark, 1536 light, 1536 dark | `289189f4-95ad-594d-b5b4-542396d44d6c` |
+
+Page `12 Prototype`: 114 boards, of which these 19 belong to this ticket (1280 px, light).
+
+| Board | Id |
+| --- | --- |
+| `Proposals` | `d01be85a-a509-5879-a7fa-c18231f9edf6` |
+| `Proposal` | `16c8ff79-e2f9-5ca7-9312-f440b93cea35` |
+| `Proposals: open cycle` | `79778185-fa01-5cae-98c5-9c48543609f5` |
+| `Proposal: respond` | `65e34c6b-8ab2-58c0-9b4a-e9381004093e` |
+| `Proposal: responded` | `523edbba-8a20-50c4-a6ad-78bb7d4aaafd` |
+| `Poll response: review` | `a03bdb87-75d8-550a-83bb-96c583959053` |
+| `Poll response: published` | `614041cd-feea-5bf3-8a2c-b08912ca6826` |
+| `Proposals: PRAGMA` | `9c064cc1-0e5c-5d8a-a71d-16da61edf562` |
+| `Proposal: on chain, PRAGMA` | `e156fdbc-57cd-59e0-bd52-4c633cdc548d` |
+| `Proposals: Cardano Builder DAO` | `31bea85e-14b9-5da8-8918-9bfbd91343e0` |
+| `Proposal: award, Cardano Builder DAO` | `1619cced-cd95-5200-87d1-c121fda6394e` |
+| `Proposals: AlphaGrowth` | `7bc90e73-cc1e-5f7e-94b9-0a4ac276d1da` |
+| `Proposal: programme, AlphaGrowth` | `e783876a-7eb1-596f-8c82-b2fc9509b657` |
+| `Proposals: group menu open` | `3c6c39ab-9a8e-5f4d-a82e-b8f3c16f3829` |
+| `Proposals: navigation menu open` | `eea0a50b-0362-5f71-8e38-90c87455af0d` |
+| `Governance actions: on chain (to design)` | `23894fb7-ea97-55c4-af8f-f82a025c86ce` |
+| `Governance action (to design)` | `5e1984bb-6e74-570e-ae14-898b4b59b3b8` |
+| `MBOs and groups (to design)` | `a5ec5b78-946a-53f0-940a-f86a25c3c77e` |
+| `Entities (to design)` | `c05d0f2a-d0e6-57d4-88f6-d8db82aea5b5` |
+
+Flows on page 18 (nine): Browse a closed cycle and read a proposal; Switch to the open cycle; Respond to a poll as a DRep; Comment on a proposal; Recover when the source is unavailable; Switch between the four groups; Read an on-chain proposal and its mandate action; Open the Proposals menu; Change or withdraw a poll response.
+
+Links: page 18 holds 2,620 board links and 482 external links, page 12 holds 1,169 and 167. Every board link leads to a board on its own page. At revision 1338 the writer counted 5,899 links with a board as destination in the whole file (5,601 at revision 1330); the 298 added were on the comparison boards. At revision 1467 it counts 5,631: the comparison boards and their links are gone, and the two new boards carry theirs. Counted on the read-back at 1467: page 18 holds 2,650 links that navigate and 484 external links; page 12 holds 1,112 and 167.
+
+### 19.2 What changed in this pass (revision 1240 to 1330)
+
+- **Page 18:** 209 boards became 319. 130 added, 189 replaced, 20 deleted. Deleted: the boards of the invented second administrator and its "v2" cycle, and the administrator filter states. Every remaining board was replaced, because the header (Proposals menu), the footer (new links), the group card and the wording changed on all of them.
+- **Added families:** the three other groups' lists; the group menu; the navigation menu at 1280 px and the mobile menu at 375 and 768 px, light and dark; the on-chain proposal page for each of the four groups; another governance action view chosen (list and proposal); cycle figures open; PRAGMA's cycle menu; unknown group in the address; `Proposal: changing your response`, `response changed`, `response withdrawn`; ten dialogs for changing and withdrawing a response; four placeholders at six sizes; `Navigation: today and with the Proposals menu`.
+- **Changed on the kept families:** "Group" in place of "administrator" everywhere; the group card with the Group and Cycle menus; the mandate action card; the four summary cards and the cycle figures in place of the first pass's four figures; status from the group's steps and the on-chain line on every card; Intersect's participation link; "final" removed from every open-poll state; Change my response and Withdraw my response on `Proposal: response published`; the comment box hint (Markdown, no counter).
+- **Page 12:** the seven budget boards replaced; twelve added at the end (three group lists, three proposals, the group menu, the navigation menu, four placeholders). No other board of the prototype moved.
+- **Page 11 Library:** 25 variants added to the existing Header and Footer component sets (212 components in 42 sets); 18 containers replaced to hold them. No component was removed or changed.
+- **Removed from the design:** the sample second administrator, the "v2" sample cycle, and the sample-group cards that showed Intersect's poll bar.
+
+### 19.2a What changed after the pass (revision 1330 to 1338)
+
+- **Page 18:** 319 boards became 335. 16 added last on the page, in two rows: the comparison families `Compare: Cardano Builder DAO figures, list` and `… proposal page`, each with Version A and Version B at 1280 and 375 px, light and dark. No existing board moved. (These 16 boards were deleted at revision 1431, once the choice was made: section 19.2c.)
+- **PRAGMA's kind:** nine boards of page 18 replaced (`Proposals: PRAGMA` at six sizes and themes, `Proposals: PRAGMA, cycle menu open` at three) and one of page 12 (`Proposals: PRAGMA`): the badge reads "Member-based organisation" and the first sentence of the card says "member-based organisation (MBO)".
+- No component, colour or text style was added, removed or changed. No other page was touched.
+
+### 19.2b The logo files (revision 1340 to 1395)
+
+- **Between 1338 and 1340** the file was opened in Penpot's editor, which stored text positions on pages 08 and 18 (revisions 1339 and 1340). No board, text or colour changed: every board still equalled the verified base.
+- **Four image files** were added to the file's media: Intersect's `Logo-1.png` and `Logo.png`, Cardano Builder DAO's `cbdaoLogo.webp` and `cbdaoIcon.webp` (section 4.4).
+- **Page 18:** 95 boards now carry a logo file where the labelled slot stood: 81 with Intersect's (every `Proposals…` list of Intersect, at every size, theme and language drawn) and 14 with Cardano Builder DAO's (`Proposals: Cardano Builder DAO` at six sizes and themes and the eight comparison lists). The tile is wider than the slot was, so the name and the badge beside it moved right; on four lists at 375 px (German, Swahili, Vietnamese, Japanese) the badge moved to its own line and the board grew by 32 px. The 226 boards in the rows below moved down 32 px with no change in content. 321 boards were rewritten in all; the page still holds 335.
+- **Page 12:** the five boards that show a group card: `Proposals`, `Proposals: open cycle`, `Proposals: group menu open`, `Proposals: navigation menu open` (Intersect) and `Proposals: Cardano Builder DAO`.
+- No component, colour or text style was added, removed or changed. No other page was touched. The logo is an image fill on a rectangle; it is not a library component.
+- **How it was written:** one board of page 12 first (1340 to 1342), rendered to see that Penpot draws the file; then the rest (1342 to 1395).
+
+### 19.2c Cardano Builder DAO's figures by source (revision 1395 to 1467)
+
+Two writes with the guarded incremental writer, both read back and verified board by board.
+
+- **1395 to 1431, the decision drawn. Page 18:** 335 boards became 321. **11 changed in content:** `Proposals: Cardano Builder DAO` at 1280 light and dark, 375 light and dark, 768 light and 1536 light; `Proposal: award, Cardano Builder DAO` at 1280 light and dark, 375 light and dark and 768 light. **2 added,** last on the page: `Proposals: Cardano Builder DAO, cycle figures open` at 375 light and dark. **16 deleted:** the comparison boards. **241 moved only:** the redrawn lists are taller, so the rows below them moved down; each of those boards equals revision 1395 relative to its own origin, links included. **Page 12:** 2 changed: `Proposals: Cardano Builder DAO` and `Proposal: award, Cardano Builder DAO`.
+- **1431 to 1467, one finding from the first renders put right.** At 768 px the three by-source cards stood in three columns too narrow for a source label with its date: the label broke over three lines. From 768 to 1023 px the three cards now stack, each line with its figure at the right. The chain label keeps its date on one line as the group's label does. The same 13 boards of page 18 and 2 of page 12 changed in content (the label text); 241 boards moved only, as the 768 px list grew by 168 px.
+- **No link pointed at a comparison board from any other board** (checked on revision 1395 before the first write: 132 links into them, all from the comparison boards themselves; no flow started on one).
+- **Links:** "Show the cycle figures" on the 375 px Cardano Builder DAO list, light and dark, now opens that group's own figures board. Before, the light one led to Intersect's `Proposals: cycle figures open` and the dark one had no link.
+- **During the second write** the server answered the read-back with a gateway error after all 34 parts had been acknowledged. The writer was run again: it found no board different from the build, read the file back and verified it at revision 1467.
+- No component, colour or text style was added or changed. No other page was touched.
+
+### 19.3 Research
+
+Findings page and dataset of 19 November 2026 (four groups; 109 treasury withdrawals and 36 Info actions on the network at epoch 668). The dataset marks every value verified, reported, derived, matched or unknown. Sources that could not be read are listed in it: the groups' own JavaScript tools (Intersect's polling and voting apps, GovTool's budget discussion, Cardano Builder DAO's portal), Intersect's delivery assurance reports, and the documents the governance actions anchor to.
+
+### 19.4 Checks
+
+Run on **revision 1330**: the read-back of the file as it stands after the writes of 20 November 2026 (1240 to 1297, the pass; 1297 to 1299, two boards corrected; 1300 to 1330, three boards corrected and the 233 boards below them on page 18 moved down 48 px with no change in content). The build and the read-back are equal on every board.
+
+| Check | Scope | Result |
+| --- | --- | --- |
+| Writer's own verification | Whole file | 1,525 boards; 0 boards different from the build; 0 broken component, shape or destination references; 17,913 component instances; 5,601 board links. Only pages 11, 12 and 18 differ from the verified base of revision 1240 |
+| Geometry and contrast audit | Whole file (pages 00 to 18, page 03 excluded as before) | 618,484 checks, **0 failed**: containment 205,766; minimum size 205,766; non-overlap 78,858; contrast 128,094 |
+| Text fit with the real fonts | Whole file | 119,729 text blocks, **0 failed** |
+| Structure (`penpot_audit`) | Whole file | 0 errors, 0 warnings on 247,762 objects |
+| Library report | Whole file | 212 components in 42 sets, 46 colours, 51 text styles; 0 findings |
+| Links | Whole file | 5,601 links to a board, every one on its own page; 80 "back" actions; 1,392 external links; 0 dead, 0 to another page |
+| Penpot's validator | Whole file, in the editor | `debug.validate()` returned `{}`: no errors, at revision 1330 |
+| Native renders (Penpot's own renderer) | Every new or changed board: 319 on page 18 and 19 on page 12 | **338 of 338 rendered** at revision 1297; the five boards corrected afterwards rendered again at 1299 and 1330. The 233 boards that only moved were compared with the earlier revision relative to their own origin, links included, and are equal, so their renders stand |
+| Rendered text against its box | The same 338 boards, 34,582 text blocks | **None wider than its box. 5 taller by 2 px**: the page title of `Proposal: on chain, Intersect` (four boards) and of the prototype's `Proposal`, a 36 px serif title that contains the ₳ sign, which the title face does not have; the fallback glyph makes the line 2 px taller. Nothing overlaps. 3 boxes are one line taller than their text (a caption on `Proposal: on chain, Intersect` at 375 px): an empty line, not an overflow |
+| Looked at, as rendered by Penpot | 15 boards across the four groups, four widths, both themes and three languages | Listed below |
+| Clicks in Penpot's viewer | 37 distinct links, on pages 18 and 12, at revisions 1299 and 1330 | **36 of 36 landed** on the destination recorded in the file. Page 18: the Group menu to each of the four groups and back (1280 px; Cardano Builder DAO also at 375 px); a card to the proposal for Intersect, PRAGMA and Cardano Builder DAO; the Proposals menu and its On chain item; the mobile menu's MBOs & Groups (375 px) and Cardano Entities (768 px, dark); Take part at Intersect (opens the external page); View the action on the mandate card (PRAGMA list); Change my response (1280 and 375 px), Review change, Publish change, See the poll result; Withdraw my response, Withdraw response, the pending step, Close; Keep my response (375 px). Page 12: Home to Proposals, the Group menu to each group and back, cards to proposals, the Proposals menu and On chain. **One click could not be run:** View the action on `Proposals — 1280 — light`; headless Chromium's tab crashed on that board on each of three attempts (the viewer of a page with 319 boards crashes it about one time in three). The same link landed from the PRAGMA list, and the link on the Intersect board resolves in the file |
+
+**Found and corrected by the renders:** on the Swahili list at 375 px the new on-chain line wrapped to a second line in Penpot's render where the layout had allowed one (three cards). The line is now given the second line where it only just fits; the Swahili and Japanese lists at 375 px were rewritten (1297 to 1299) and rendered again with no block outside its box. On `Proposals: another governance action view chosen` the cards' on-chain line still showed the 1694.io form although GovTool was the chosen view; the three boards were rewritten (1300 to 1330) and rendered again: the line reads "… · GovTool ↗", and no block is outside its box.
+
+**Boards looked at as rendered:** `Proposals` at 1536 dark and at 1280 light in Japanese; `Proposals: PRAGMA` 1280 dark; `Proposals: AlphaGrowth` 768 light; `Proposals: Cardano Builder DAO` 375 dark; `Proposals` 375 light in Swahili; `Proposal: on chain, Intersect` 1280 light; `Proposal: response published` 375 dark; `Proposal: changing your response` 1280 light; `Proposal: comment drafted` 375 light and the comment box with its hint at 1280 light; the cards of `Proposals: another governance action view chosen` 1280 light at revision 1330; `Poll response: withdraw` 1280 dark; `Proposals: navigation menu open` at 375 light and 768 dark. Before the write, from the generator's own preview: `Proposal: response changed`, `Proposal: response withdrawn` and six of the new dialogs at 1280 light.
+
+Evidence is kept in the project's Files store: the read-back of revision 1330, the generator as written, the audit reports and the 338 renders with their text measurements.
+
+**Checks after the comparison boards, at revision 1338** (read-back of the file as written):
+
+| Check | Scope | Result |
+| --- | --- | --- |
+| Writer's own verification | Whole file | 1,541 boards; 0 boards different from the build; 0 broken component, shape or destination references; 18,361 component instances; 5,899 links counted by the writer. Only pages 12 and 18 differ from the verified base of revision 1330 |
+| Geometry and contrast audit | Whole file (page 03 excluded as before) | 631,764 checks, **0 failed**: containment 210,616; minimum size 210,616; non-overlap 79,510; contrast 131,022 |
+| Text fit with the real fonts | Whole file | 122,553 text blocks, **0 failed** |
+| Structure (`penpot_audit`) | Whole file | 0 errors, 0 warnings on 253,548 objects |
+| Library report | Whole file | 0 findings; no component, colour or text style added or changed |
+| Links | Whole file | 5,899 links with a board as destination, 0 dead; the 5,881 that navigate all stay on their own page; 80 "back" actions; 1,408 external links. Each comparison list links to the proposal page of its own version, and back |
+| Penpot's validator | Whole file, in the editor | `debug.validate()` returned `{}` at revision 1338 |
+| Native renders (Penpot's own renderer) | The 26 new or changed boards: 16 comparison boards, 9 PRAGMA boards on page 18, 1 on page 12 | **26 of 26 rendered** at revision 1338 |
+| Rendered text against its box | The same 26 boards, 3,833 text blocks | **None wider or taller than its box**; no box a line taller than its text |
+| Looked at, as rendered by Penpot | All 26 | The 16 comparison boards whole (the eight light ones at reading size, the eight dark ones reduced, with the summary cards and the by-source cards of the 1280 dark list at full size); the group card of each of the 10 PRAGMA boards |
+| Clicks in Penpot's viewer | 8 links | **7 of 7 run landed**: Version A list to its proposal page and back by the breadcrumb (1280 light); Version B list to its proposal page (375 light); View the action from the Version B list; the DAO's vote on Clarity from the Version A proposal page (375 light, opens the external page); a PRAGMA card to its proposal on page 18 and on page 12. **1 not run:** the breadcrumb on the Version B proposal page at 1280 dark (the browser tab crashed three times before the click, as page 18 has done on earlier passes); the same link is in the file and passed the link check |
+
+**Checks after the logo files, at revision 1395** (read-back of the file as written; 20 November 2026):
+
+| Check | Scope | Result |
+| --- | --- | --- |
+| Writer's own verification | Whole file | 1,541 boards; 0 boards different from the build; 0 broken component, shape or destination references; 18,361 component instances; 5,899 links counted by the writer. Only pages 12 and 18 differ from the verified base of revision 1338. No labelled logo slot is left in the file; 100 image fills, all on a logo |
+| Changed in content, or moved only | The 326 rewritten boards, each compared with revision 1338 relative to its own origin, links included | Page 18: **95 changed, 226 moved only**. Page 12: 5 changed |
+| The files in Penpot are the official files | The four image files, read back from Penpot | **Byte for byte equal** to the files fetched from the two sites (SHA-256) |
+| Geometry and contrast audit | Whole file (page 03 excluded as before) | 631,664 checks, **0 failed**: containment 210,616; minimum size 210,616; non-overlap 79,510; contrast 130,922 (100 fewer than at 1338: the word "logo" in the 100 slots is gone) |
+| Text fit with the real fonts | Whole file | 122,453 text blocks, **0 failed** |
+| Structure (`penpot_audit`) | Whole file | 0 errors, 0 warnings on 253,548 objects |
+| Library report | Whole file | 0 findings; no component, colour or text style added or changed |
+| Links | Whole file | 5,881 that navigate, 0 dead, all on their own page; 80 "back" actions; 18 overlay toggles; 1,408 external links. The same counts as at revision 1338 |
+| Penpot's validator | Whole file, in the editor | `debug.validate()` returned `{}` at revision 1395 |
+| Native renders (Penpot's own renderer) | The 100 boards that carry a logo file (95 on page 18, 5 on page 12) | **100 of 100 rendered** at revision 1395, each with its image file loaded and decoded before the picture was taken. The 226 boards that only moved are equal to revision 1338 relative to their own origin, so their renders stand |
+| Rendered text against its box | The same 100 boards, 16,356 text blocks | **None wider or taller than its box**; no box a line taller than its text |
+| The logo, as rendered by Penpot | The group card of all 100 boards at actual size, and one board of each of the ten combinations of file, width and theme at twice the size | The logo is present and whole on all 100 (measured as well: every tile holds the logo's pixels). Readable on both themes at 375, 768, 1280 and 1536 px. Intersect's lettering is about 10 px high at this size and soft, as a 135 × 47 px file must be |
+
+**Found by the first renders:** 54 of the 100 pictures were taken before the browser had fetched the image file, so the tile was empty in the picture. The file was not at fault. The render script now loads and decodes every image before the picture is taken, and all 100 were rendered again.
+
+**Checks after Cardano Builder DAO's figures by source, at revision 1467** (read-back of the file as written; 20 November 2026):
+
+| Check | Scope | Result |
+| --- | --- | --- |
+| Writer's own verification | Whole file | 1,527 boards; 0 boards different from the build; 0 broken component, shape or destination references; 17,965 component instances; 5,631 links counted by the writer. Only pages 12 and 18 differ from the verified base of revision 1395. No comparison board or band is left; no text on any board says "Version A" or "Version B" |
+| Changed in content, or moved only | The rewritten boards of each write, each compared with the revision before relative to its own origin, links included | 1395 to 1431: page 18 **11 changed, 2 added, 16 deleted, 241 moved only**; page 12 2 changed. 1431 to 1467: page 18 **13 changed, 241 moved only**; page 12 2 changed |
+| Geometry and contrast audit | Whole file (page 03 excluded as before) | 621,015 checks, **0 failed**: containment 206,683; minimum size 206,683; non-overlap 78,930; contrast 128,719. Fewer than at 1395 because 16 boards are gone |
+| Text fit with the real fonts | Whole file | 120,338 text blocks, **0 failed** |
+| Structure (`penpot_audit`) | Whole file | 0 errors, 0 warnings on 248,777 objects |
+| Library report | Whole file | 0 findings; no component, colour or text style added or changed |
+| Links | Whole file | 5,613 that navigate, **0 dead**, all on their own page (page 18: 2,650; page 12: 1,112); 80 "back" actions; 18 overlay toggles; 1,394 external links; no flow starts on a missing board. 94 image fills, all on a logo |
+| Penpot's validator | Whole file, in the editor | `debug.validate()` returned `{}` at revision 1467; the file still read 1467 afterwards |
+| Native renders (Penpot's own renderer) | The 15 new or changed boards: 13 on page 18, 2 on page 12 | **15 of 15 rendered** at revision 1467, each with its logo file loaded and decoded before the picture was taken. The 241 boards that only moved equal revision 1395 relative to their own origin, so their renders stand |
+| Rendered text against its box | The same 15 boards, 2,924 text blocks | **None wider or taller than its box**; no box a line taller than its text. The no-break spaces in the source labels wrap in Penpot as the layout predicts |
+| Looked at, as rendered by Penpot | A set across sizes, themes and both pages | At revision 1467: the list at 768 light (by-source cards and award cards), the list at 375 dark (group card with its logo, summary cards) and the page-12 list (group card to by-source cards). At revision 1431, in parts that did not change afterwards but for the no-break spaces in the chain label: the list at 1280 light (group card to award cards), at 1280 dark (group card to charts) and at 1536 light (group card to by-source cards); `cycle figures open` at 375 light, whole; the proposal page at 1280 light (governance outcome to footer) and at 375 dark, whole. **Not looked at by eye:** the proposal page at 768 light and at 1280 dark, `cycle figures open` at 375 dark, the list at 375 light below the summary cards, and the page-12 proposal page; they were rendered and measured |
+| Clicks in Penpot's viewer | 15 links: through the Group menu to Cardano Builder DAO and into its proposal page, on page 12 and on page 18 | **14 of 14 run landed** on the destination recorded in the file. Page 12: `Proposals` to the group menu, the menu to Cardano Builder DAO, an award card to the proposal page, the breadcrumb back. Page 18 at 1280 light: the same four; at 1280 dark the award card; at 375 light the menu to Cardano Builder DAO, "Show the cycle figures" to the group's own figures board, an award card there to the proposal page; at 375 dark "Show the cycle figures"; at 768 light the award card. Five of the 14 landed only on a second or later try, because the browser tab crashed before the click, as page 18 has done on earlier passes. **1 not run:** "Open the DAO's vote on Clarity" on the proposal page at 375 light (the tab crashed three times before the click); the link is unchanged from revision 1395 and passed the link check |
+
+### 19.5 Not checked, and open
+
+- **The logos were looked at** on 100 of the 100 boards that carry a file (section 19.4); the rest were rendered and measured. They were not checked on a high-density screen: Penpot's renderer draws at one device pixel per px.
+- **The Cardano Builder DAO boards are English only**, as before: lists at 1280 light and dark, 375 light and dark, 768 light and 1536 light; the proposal page at 1280 light and dark, 375 light and dark and 768 light; no 768 or 1536 dark, no translation. The source labels ("On chain · read …", "… own report · read …") and "No figure in the research" have no translated drafts yet.
+- **Figures by source are drawn for one group.** The rule of section 6.2a is general, but only Cardano Builder DAO has figures of its own in the research. A group with a figure for every metric, or with a difference larger than a rounding, is not drawn.
+- **Round 1 only has a list**, the cycle the Cardano Builder DAO boards show. Round 2's figures appear in the by-source cards and on the proposal page, not as a list of their own.
+- **Which of the group's pages states each of its figures** is not recorded in the research beyond what section 16.2b quotes; the boards say "Cardano Builder DAO's own report" and name the KPI dashboard where the research names it. The build needs the URL per figure (section 6.2a).
+- **One read date for both sources.** The chain and the group's pages were read on the same day, so every label carries 19 November 2026. Two different dates in one card are not drawn.
+- **One click not run, and five boards or parts not looked at by eye,** at revision 1467 (section 19.4).
+- **Not looked at one by one:** the other 322 of the 338 rendered boards. They were rendered and measured, not inspected by eye.
+- **The 2 px title** above is left as it is: it comes from a glyph the title face lacks. The build should make sure the ₳ sign is in the title font or its fallback is metric-matched.
+- **Languages.** The change and withdraw states, the ten new dialogs, the mobile menu, the three other groups, the on-chain proposal pages and the placeholders are in English only. The Markdown hint under the comment box is in English on every board. All translations are unreviewed drafts.
+- **Not drawn:** a filter the chosen group does not have being dropped with a notice (section 3, rule 7); an unknown cycle falling back (rule 6; the unknown group is drawn); a board with a stablecoin contract; a rendered comment that uses Markdown headings, nested lists or an image; the "Add an image" control in the comment box (decided 20 November 2026 after the boards were verified; specified in section 14.2); the "Not imported yet" poll shares filled in; a mandate action that only GovTool can act on; AdaStat chosen as the governance action view (GovTool is drawn); the new header and footer on the pages other than 18 and the budget boards of 12.
+- **Change and withdraw in the prototype** are linked on page 18 at every drawn size; the page-12 prototype keeps the first response only.
+- **Not tested:** what Intersect's deployed poll service accepts for change and delete; whether GovTool accepts long Markdown comments; the participation URL beyond loading it once on 19 November 2026.
+- **Not checked:** 320 px, 200% zoom, right-to-left, keyboard order and screen-reader output (a design file cannot show them); contrast is checked on the drawn pairs only.
+- A second hotspot named `group` lies over the first on the list boards (same destination). Harmless in the viewer; to tidy in the next generator pass.
+- The validator session in the editor moves the file's counter by one with no change to any board, as on earlier passes: the file can read one revision above the last write.
+- **During the last write** the Penpot server answered one request with a gateway error and the write stopped with 236 boards of page 18 removed and 7 put back. The writer was run again and completed; the read-back at 1330 equals the build on every board. For a few minutes page 18 was incomplete.
+
+[f-page]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/40888d98c3229823b4d87eb37dcdc0a028833bfd/frontend/src/app/%5Blocale%5D/proposals/page.tsx
+[f-page-params]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/40888d98c3229823b4d87eb37dcdc0a028833bfd/frontend/src/app/%5Blocale%5D/proposals/page.tsx#L26-41
+[f-page-stale]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/40888d98c3229823b4d87eb37dcdc0a028833bfd/frontend/src/app/%5Blocale%5D/proposals/page.tsx#L122-130
+[f-detail]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/40888d98c3229823b4d87eb37dcdc0a028833bfd/frontend/src/app/%5Blocale%5D/proposals/%5Bproposalid%5D/page.tsx
+[f-filter]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/40888d98c3229823b4d87eb37dcdc0a028833bfd/frontend/src/components/molecules/ProposalFilter.tsx#L100-123
+[f-sort]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/40888d98c3229823b4d87eb37dcdc0a028833bfd/frontend/src/components/molecules/ProposalSort.tsx#L56-69
+[f-pollvotes]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/40888d98c3229823b4d87eb37dcdc0a028833bfd/frontend/src/hooks/usePollVotes.ts#L14-70
+[f-pollreq]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/40888d98c3229823b4d87eb37dcdc0a028833bfd/frontend/src/services/requests/getBudgetDiscussionPollVotes.ts#L9
+[f-voting]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/40888d98c3229823b4d87eb37dcdc0a028833bfd/frontend/src/components/proposals/VotingSection.tsx
+[f-voting-post]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/40888d98c3229823b4d87eb37dcdc0a028833bfd/frontend/src/components/proposals/VotingSection.tsx#L53-69
+[f-comments]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/40888d98c3229823b4d87eb37dcdc0a028833bfd/frontend/src/components/proposals/ProposalComments.tsx
+[f-axios]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/40888d98c3229823b4d87eb37dcdc0a028833bfd/frontend/src/services/axiosInstance.ts#L19-25
+[f-menu]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/40888d98c3229823b4d87eb37dcdc0a028833bfd/frontend/src/components/molecules/VoltaireMenu.tsx#L46
+[f-dl]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/40888d98c3229823b4d87eb37dcdc0a028833bfd/frontend/src/components/molecules/ProposalDownloadButton.tsx
+[b-ctl-list]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/40888d98c3229823b4d87eb37dcdc0a028833bfd/backend/src/actions-proposals/actions-proposals.controller.ts#L17-36
+[b-ctl-fresh]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/40888d98c3229823b4d87eb37dcdc0a028833bfd/backend/src/actions-proposals/actions-proposals.controller.ts#L38-46
+[b-ctl-comment]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/40888d98c3229823b4d87eb37dcdc0a028833bfd/backend/src/actions-proposals/actions-proposals.controller.ts#L63-72
+[b-ctl-vote]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/40888d98c3229823b4d87eb37dcdc0a028833bfd/backend/src/actions-proposals/actions-proposals.controller.ts#L74-80
+[b-ctl-post]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/40888d98c3229823b4d87eb37dcdc0a028833bfd/backend/src/actions-proposals/actions-proposals.controller.ts#L63-80
+[b-svc-list]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/40888d98c3229823b4d87eb37dcdc0a028833bfd/backend/src/actions-proposals/actions-proposals.service.ts#L58-129
+[b-svc-post]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/40888d98c3229823b4d87eb37dcdc0a028833bfd/backend/src/actions-proposals/actions-proposals.service.ts#L247-327
+[t359]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/359
+[t360]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/360
