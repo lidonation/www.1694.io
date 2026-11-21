@@ -196,6 +196,18 @@ Drawn on Penpot page `06 Components`, once per theme. Every state listed is draw
 
 Focus is a 2 px ring in `focus.ring`, offset 2 px, on every interactive component.
 
+### 3.1 Info bubble
+
+Asked for by Darlington on 19 November 2026: "We probably need to introduce the idea of a global info bubble for use around the site to explain things, like our new sum of budget their past dreps aproved vs not approved." One component, used wherever a figure or a term needs a sentence or two that would crowd the page. First used on the treasury cards of spec 06, section 15.4 and spec 07, section 16.4; boards [`Impact: explanation open — 1280 — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=f50c718d-933a-517e-8668-9d0c7e74a4a8&board-id=bdec75ef-f7bc-55fb-954f-8111803b5b3d) and [`Profile: explanation open — 1280 — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=db24d758-99a3-5fdc-b6ad-82a139451c84&board-id=88d1fe23-9740-59f3-9b95-ea82a2d692e3). Drawn at Penpot revision **1240**. It is drawn on those boards and is not yet a variant in the shared library (section 8): add it there with the next library pass.
+
+1. **The button.** The Lucide `info` icon, 18 px, secondary text colour, in a 24 px button with a 44 px target, at the end of the heading or label it explains. Its accessible name says what it explains ("About these amounts"), not "Info".
+2. **The bubble.** A panel at most 320 px wide, anchored under the button and kept inside the viewport: a short title, one to four sentences of plain text, and Close. Raised surface, control border, 8 px radius. No links out, no form controls, no images.
+3. **Behaviour.** It opens on click, tap, Enter or Space, never on hover alone, so it works by touch and by keyboard. It closes on Close, Escape, a click outside, or a second press of the button; Close and Escape return focus to the button. An outside click keeps focus on the clicked control; opening another bubble keeps focus in the newly opened interaction. The button carries `aria-expanded` and `aria-controls` referencing the panel ID; the panel is labelled by its title. Opening moves focus into the panel so its explanation and Close button are reachable; focus is not trapped. One bubble is open at a time.
+4. **What belongs in it.** A definition or a counting rule. Anything a reader needs in order to act, a warning, or an error is on the page, not in a bubble.
+5. Below 768 px the panel takes the width of its card.
+6. Build it once on the UI SDK popover and reuse it; the text comes from the message files.
+
+
 ## 4. Shell
 
 Drawn on Penpot page `07 Shell`, once per theme.
@@ -228,6 +240,17 @@ Open points:
 - **Copy.** All text on these boards is working copy. The German, Swahili, Vietnamese, Japanese and Chinese text is draft translation awaiting community review.
 - **Footer wording.** The footer line and the "Project" links are placeholders to be confirmed.
 
+### 4.0 Home icon in the navigation
+
+Asked for by Darlington on 19 November 2026: "Lets add a home icon to the top menu for people that may not know they can click the logo". Drawn at Penpot revision **1240** on every board with the desktop header, and on both Shell boards.
+
+1. From 1024 px the navigation starts with a home icon (Lucide `house`, 20 px, 44 px target) before DReps. It is a link to the home page with the accessible name "Home". The logo stays a link to the home page as well.
+2. On the home page the icon is the current item: primary text colour and the 3 px underline of the other items, with `aria-current="page"`. Elsewhere it is in the secondary text colour, like the other items.
+3. Below 1024 px the header has no navigation row. **Home** is the first entry of the mobile menu, as a word, above DReps. Specified, not drawn: the mobile menu boards are unchanged.
+4. The centred navigation is 52 px wider; the narrowest free space beside it at 1280 px is 201 px a side (Swahili).
+5. On the boards the icon is drawn from straight segments to match Lucide's `house`; the build uses the icon set (UI Build 0.5).
+
+
 ### 4.1 At 1536 px
 
 Boards [`Shell — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=b3089c9e-fe89-4d61-938d-2f3ff13e6c7e&board-id=eb2b67a5-80bf-428e-aa03-564fc374cfb8) and [`Shell — dark`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=b3089c9e-fe89-4d61-938d-2f3ff13e6c7e&board-id=c82dfce7-16bc-4401-9ff3-aaf80aabf194): each gains a last section, "Large desktop, 1536 px", with the header signed out and signed in and the footer. The two boards were widened from 1360 to 1616 px to hold it, and the dark board moved right on the canvas.
@@ -252,7 +275,7 @@ Job: tell a visitor what 1694.io is and get them to a DRep. Primary action: sear
 | Governance Outlook | Four items on ruled lines, then the source, the epoch and time of the last update, and a View analytics button that goes to `/analytics` | Beside the opening at 1280 px, under it below 1024 px. A figure that does not fit beside its label goes on the line under it |
 | – Active / registered DReps | "812 / 1,204" with one bar showing the active share and its percentage | |
 | – Voting power | The total, one stacked bar, and three figures: delegated to DReps, always abstain, always no confidence | Amounts are shortened to two decimals with a unit (₳ 5.21B, ₳ 212.46M). Each part has a square mark in its bar colour and its percentage, so colour is not the only cue |
-| – Live / total governance actions | "7 / 63" | No chart |
+| – Live / total governance actions | "7 / 63" | No chart. **The live number is coloured and pulses faintly** (section 5.2) |
 | – Withdrawn / In Treasury | "₳ 312.40M / ₳ 1.68B" | No chart |
 | DRep band | Visitor: "Are you a DRep?" with Claim your profile. Connected: who you delegate to, with View their timeline and Change DRep. Owner: your profile's status, with Edit your profile and Write a note | One band, three variants; never two at once. Sits above recent activity |
 | Recent activity | The seven latest votes, notes and delegations. Each row: what happened (badge), who, on what, when. Ends with See all activity, which goes to `/cardano-governance-pulse` | A vote names the governance action as a link that opens GovTool, which the section says once. A note shows its title in quotes. A delegation shows the amount and the delegator's stake address. Names wrap to two lines before they truncate. On phones the badge leads the row |
@@ -269,6 +292,17 @@ States:
 | Connected, owner | Header shows the connected wallet and the unread count; the DRep band changes as above |
 
 All figures on the boards are sample values.
+
+### 5.2 The live count
+
+Asked for by Darlington on 19 November 2026: "on the home page, the total live should be colored and faintly pulsing". Board [`Home — 1280 — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=b74846ca-74d3-5ca1-809b-77dd6cf50c45&board-id=ca8a8388-65d7-5b43-8123-28a9b7fb36d1), revision **1240**.
+
+1. In "Live / total governance actions", the live number (the 7 of "7 / 63") is in the success colour and semibold, with an 8 px dot of the same colour before it. The slash and the total stay in the primary text colour.
+2. **The pulse** cannot be drawn in Penpot; the board shows the dot with a soft halo. In the build the dot's halo fades between about 0 and 18% opacity and the number between 100% and about 70%, once every two seconds, eased, for two cycles (four seconds) on initial arrival, then stays static. Data refreshes do not restart it. Nothing moves or changes size, so nothing shifts around it.
+3. With `prefers-reduced-motion: reduce` there is no pulse: the colour and the dot stay.
+4. The pulse runs only when the live count is above zero and the figures are fresh. With 0 live, in the loading, failed and stale states, the number is in the primary text colour with no dot.
+5. Colour is not the only signal: the label already says which number is live. The pulse is decoration and is not announced.
+
 
 ### 5.1 At 1536 px
 
