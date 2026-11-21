@@ -368,17 +368,6 @@ States:
 
 All figures on the boards are sample values.
 
-### 5.2 The live count
-
-Asked for by Darlington on 19 November 2026: "on the home page, the total live should be colored and faintly pulsing". Board [`Home — 1280 — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=b74846ca-74d3-5ca1-809b-77dd6cf50c45&board-id=ca8a8388-65d7-5b43-8123-28a9b7fb36d1), revision **1240**.
-
-1. In "Live / total governance actions", the live number (the 7 of "7 / 63") is in the success colour and semibold, with an 8 px dot of the same colour before it. The slash and the total stay in the primary text colour.
-2. **The pulse** cannot be drawn in Penpot; the board shows the dot with a soft halo. In the build the dot's halo fades between about 0 and 18% opacity and the number between 100% and about 70%, once every two seconds, eased, for two cycles (four seconds) on initial arrival, then stays static. Data refreshes do not restart it. Nothing moves or changes size, so nothing shifts around it.
-3. With `prefers-reduced-motion: reduce` there is no pulse: the colour and the dot stay.
-4. The pulse runs only when the live count is above zero and the figures are fresh. With 0 live, in the loading, failed and stale states, the number is in the primary text colour with no dot.
-5. Colour is not the only signal: the label already says which number is live. The pulse is decoration and is not announced.
-
-
 ### 5.1 At 1536 px
 
 Boards [`Home — 1536 — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=b74846ca-74d3-5ca1-809b-77dd6cf50c45&board-id=f4602ac9-9ff7-581d-951d-118cd58289b6) and [`Home — 1536 — dark`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=b74846ca-74d3-5ca1-809b-77dd6cf50c45&board-id=13ed6c46-9e8c-5b39-81e3-a07f1f9d654d).
@@ -394,6 +383,16 @@ Boards [`Home — 1536 — light`](https://penpot.2lovelaces.io/#/workspace?team
 | On GovTool | Under the Learn cards in the same side column, in its stacked form: mark and title, sentence, full-width button, caption (the form used below 768 px) |
 | Order | Source order is unchanged: band, recent activity, Learn, GovTool. The side column is read after the activity list |
 | States | Loading, error and stale change the Outlook and the activity card in place, as at 1280 px; the side column does not depend on data. Connected and owner change only the band. Not drawn at this width |
+
+### 5.2 The live count
+
+Asked for by Darlington on 19 November 2026: "on the home page, the total live should be colored and faintly pulsing". Board [`Home — 1280 — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=b74846ca-74d3-5ca1-809b-77dd6cf50c45&board-id=ca8a8388-65d7-5b43-8123-28a9b7fb36d1), revision **1240**.
+
+1. In "Live / total governance actions", the live number (the 7 of "7 / 63") is in the success colour and semibold, with an 8 px dot of the same colour before it. The slash and the total stay in the primary text colour.
+2. **The pulse** cannot be drawn in Penpot; the board shows the dot with a soft halo. In the build the dot's halo fades between about 0 and 18% opacity and the number between 100% and about 70%, once every two seconds, eased, for two cycles (four seconds) on initial arrival, then stays static. Data refreshes do not restart it. Nothing moves or changes size, so nothing shifts around it.
+3. With `prefers-reduced-motion: reduce` there is no pulse: the colour and the dot stay.
+4. The pulse runs only when the live count is above zero and the figures are fresh. With 0 live, in the loading, failed and stale states, the number is in the primary text colour with no dot.
+5. Colour is not the only signal: the label already says which number is live. The pulse is decoration and is not announced.
 
 ### 5.3 Decisions by Darlington, 21 November 2026
 

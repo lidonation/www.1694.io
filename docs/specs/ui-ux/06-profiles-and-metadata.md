@@ -434,7 +434,7 @@ Asked: the participation window is every action that closed while the DRep was r
    - **Treasury withdrawals that passed** (section 15.4): enacted withdrawals that were open for voting while the DRep was registered, by the rule decided earlier on 21 November 2026.
    - **Voting power, live stake, delegators**, their shares and their changes (section 15.1): not participation figures.
 5. **The Votes tab's summary uses the same window.** The Votes tab's voting record ("41 votes on 46 governance actions", with Yes, No, Abstain and Did not vote; spec 07, section 5) counts the same two things. Its summary sentence and its four counts take this window and count closed actions only, so they equal the profile's participation figures. The list below the summary still lists open actions the DRep can vote on; they are not in the count. Decided 21 November 2026 by Q under Darlington's delegation ("Please make all decisions going forward and close all loops on your own"); it follows his "scoped numbers to their since registration" (section 16, row Q4).
-6. An existing check is not closed by this decision: how a DRep that retired and registered again is treated, and how "active" is decided for the not-voted rows of the Votes tab (spec 07, section 5.1).
+6. **Registered is what counts, not "active"; a DRep that retired and registered again has one record.** Decided 21 November 2026 by Q under Darlington's delegation ("Please make all decisions going forward and close all loops on your own"): for the not-voted rows of the Votes tab (spec 07, section 5.1) and for this window, an action is one the DRep could have voted on when it was open for voting during a period in which the DRep was registered, whether or not the chain marks the DRep inactive, since an inactive DRep can still vote. A DRep that retired and registered again has one record covering every period it was registered. A governance action that was open only while it was retired is not a missed vote and is in no count. It follows his "scoped numbers to their since registration" (section 16, row Q5). This item was an open check until this decision.
 
 #### 15.7.2 Voting power and live stake
 
@@ -463,7 +463,7 @@ Five questions put to Darlington on 21 November 2026, each with his answer in hi
 | 20 | Automatic options: Profile and Delegators tabs only? | "Profile and Delegators and timeline since it shows the delegation history" | **DECIDED** | 16.4; [UI Build 7.6](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/306) |
 | 21 | Metadata check route: requires sign-in? | "yes" | **DECIDED** | 16.5; [UI Build 7.1](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/301) |
 
-Four points these sections left as checks for him were closed by Q under Darlington's delegation on 21 November 2026. He wrote: "Please make all decisions going forward and close all loops on your own". These rows are Q's decisions under that delegation, not his words.
+Five points these sections left as checks for him were closed by Q under Darlington's delegation on 21 November 2026. He wrote: "Please make all decisions going forward and close all loops on your own". These rows are Q's decisions under that delegation, not his words.
 
 | # | Point | Decided | Rule |
 | --- | --- | --- | --- |
@@ -471,6 +471,7 @@ Four points these sections left as checks for him were closed by Q under Darling
 | Q2 | The last line of an automatic option's Timeline | Decided 21 November 2026 by Q under Darlington's delegation ("Please make all decisions going forward and close all loops on your own"): "Start of the record. The first delegation to this option was in epoch <N>." | 16.4, item 6 |
 | Q3 | The Votes or Notes address for an automatic option | Decided 21 November 2026 by Q under Darlington's delegation ("Please make all decisions going forward and close all loops on your own"): it redirects to the option's Profile tab | 16.4, item 7 |
 | Q4 | Whether the Votes tab's summary takes the since-registration window | Decided 21 November 2026 by Q under Darlington's delegation ("Please make all decisions going forward and close all loops on your own"): yes, closed actions only, so it equals the profile's participation figures; open actions stay in the list and out of the count. Follows his "scoped numbers to their since registration" | 15.7.1, item 5; spec 07, section 5 |
+| Q5 | How "active" is decided for the not-voted rows of the Votes tab, and how a DRep that retired and registered again is treated | Decided 21 November 2026 by Q under Darlington's delegation ("Please make all decisions going forward and close all loops on your own"): what counts is being registered, not "active". A DRep that retired and registered again has one record covering every period it was registered; a governance action that was open only while it was retired is not a missed vote | 15.7.1, item 6; spec 07, section 5.1 |
 
 ### 16.1 Limits for the picture, the text and the links
 
