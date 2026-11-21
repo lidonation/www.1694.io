@@ -245,7 +245,7 @@ Focus is a 2 px ring in `focus.ring`, offset 2 px, on every interactive componen
 
 Asked for by Darlington on 19 November 2026: "We probably need to introduce the idea of a global info bubble for use around the site to explain things, like our new sum of budget their past dreps aproved vs not approved." One component, used wherever a figure or a term needs a sentence or two that would crowd the page. First used on the treasury cards of spec 06, section 15.4 and spec 07, section 16.4; boards [`Impact: explanation open — 1280 — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=f50c718d-933a-517e-8668-9d0c7e74a4a8&board-id=bdec75ef-f7bc-55fb-954f-8111803b5b3d) and [`Profile: explanation open — 1280 — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=db24d758-99a3-5fdc-b6ad-82a139451c84&board-id=88d1fe23-9740-59f3-9b95-ea82a2d692e3). Drawn at Penpot revision **1240**. It is drawn on those boards and is not yet a variant in the shared library (section 8): add it there with the next library pass.
 
-1. **The button.** The Lucide `info` icon, 18 px, secondary text colour, in a 24 px button with a 44 px target, at the end of the heading or label it explains. Its accessible name says what it explains ("About these amounts"), not "Info".
+1. **The button.** The Lucide `info` icon, **20 px**, secondary text colour, in a 24 px button with a 44 px target, at the end of the heading or label it explains. **Decided by Darlington, 21 November 2026**: "Lets try 20", asked whether this one icon could be 18 px. The icon is 20 px, one of the three sizes of the Icon component, which stay 16, 20 and 24 px with no exception for this icon; "try" means the size may be looked at again once it has been seen on a page. The 24 px button and the 44 px target do not change: a 20 px icon leaves 2 px a side in the button, and the target already meets the 44 px rule. The boards draw it at 18 px and are redrawn at 20 under [#367](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/367). Its accessible name says what it explains ("About these amounts"), not "Info".
 2. **The bubble.** A panel at most 320 px wide, anchored under the button and kept inside the viewport: a short title, one to four sentences of plain text, and Close. Raised surface, control border, 8 px radius. No links out, no form controls, no images.
 3. **Behaviour.** It opens on click, tap, Enter or Space, never on hover alone, so it works by touch and by keyboard. It closes on Close, Escape, a click outside, or a second press of the button; Close and Escape return focus to the button. An outside click keeps focus on the clicked control; opening another bubble keeps focus in the newly opened interaction. The button carries `aria-expanded` and `aria-controls` referencing the panel ID; the panel is labelled by its title. Opening moves focus into the panel so its explanation and Close button are reachable; focus is not trapped. One bubble is open at a time.
 4. **What belongs in it.** A definition or a counting rule. Anything a reader needs in order to act, a warning, or an error is on the page, not in a bubble.
@@ -262,9 +262,9 @@ Drawn on Penpot page `07 Shell`, once per theme.
 | Header, 1280 px | Logo on the left; DReps · Proposals · Analytics · Pulse · Learn centred in the space between, Learn with a chevron because it opens a menu of its pages (About DReps, CIP-1694, Constitution); four icon-only buttons on the right: language, theme, notifications, wallet. Each opens a dropdown under it. The wallet icon takes the primary colour once a wallet is connected, and shows a spinner while connecting. Notifications show the unread count |
 | Header, 768 px | As 1280 px: logo, centred navigation, the same four icons |
 | Header, 375 px | Logo, notifications, wallet, menu button. Language and theme are in the menu |
-| Mobile menu, 375 px | Signed out: navigation in 48 px rows with the current section marked (DReps, Proposals, Analytics, Pulse and the three Learn pages, each on its own row), language, theme, Connect wallet, external links. Signed in: notifications with the unread count, navigation, the connected wallet, account items, Sign out, language, theme |
+| Mobile menu, 375 px | Signed out: navigation in 48 px rows with the current section marked (DReps, Proposals, Analytics, Pulse and the three Learn pages, each on its own row), language, theme, Connect wallet, external links. Signed in: notifications with the unread count, navigation, the connected wallet, account items, Sign out / switch wallet, language, theme |
 | Language menu | English, Deutsch, Kiswahili, Tiếng Việt, 日本語, 简体中文, each in its own name |
-| Wallet dropdown | Not connected: "Connect a wallet" with the wallets found, a Network row with the network label, and a link for newcomers. Connected: the wallet and the network label at the top; My DRep profile, Claim or edit profile, Write a note, My voter page; Sign out set apart below a divider. Replaces the owner side bar (D8) |
+| Wallet dropdown | Not connected: the network label and one **Connect wallet** button. Connected: the wallet and the network label at the top; My DRep profile, Claim or edit profile, Write a note, My voter page; **Sign out / switch wallet** set apart below a divider. Replaces the owner side bar (D8). Both changed by the decision of 21 November 2026 (section 4.3); the boards still show the wallets found, the link for newcomers and "Sign out" |
 | Theme menu | Light, Dark, Match system, with the current choice marked |
 | Keyboard | A "Skip to content" link as the first Tab stop, and a navigation item shown with the focus ring. Order: skip link, logo, navigation, language, theme, notifications, wallet |
 | Notifications dropdown | Signed in with read and unread items (each with its subject, time and epoch), all read, loading, could not load with retry, signed out. Close in the header; "Mark all read" as a text button in a footer row |
@@ -272,7 +272,7 @@ Drawn on Penpot page `07 Shell`, once per theme.
 | Header in six languages | The 1280 px header with the navigation labels in each language |
 | Footer, 1280 and 375 px | Stacked logo with a one-line description, Explore, Elsewhere (external, marked ↗), Project. Dark in both themes, on the dark `surface.sunken` with a `border.subtle` outline so it stays distinct from a dark page |
 
-The navigation rows of this table are superseded by the decisions of 19 and 20 November 2026 in section 4.2; the boards are being redrawn under [#245](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/245).
+The navigation rows of this table are superseded by the decisions of 19 and 20 November 2026 in section 4.2; the boards are being redrawn under [#245](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/245). The Wallet dropdown row and the sign-out row of the Mobile menu row are written as decided on 21 November 2026 (section 4.3); the boards are not redrawn yet.
 
 Behaviour:
 
@@ -324,6 +324,20 @@ Boards [`Shell — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f
 
 The header and mobile menu rows of the table in section 4 describe the boards as drawn before these decisions; where they differ, this section governs.
 
+### 4.3 Wallet dropdown: one Connect wallet button, and "Sign out / switch wallet"
+
+**Decided by Darlington, 21 November 2026**, asked whether the signed-out wallet dropdown should hold one "Connect wallet" button and the network label: "One connect button, signout should in the in the connected wallet / user preference dropdown, Should say signout/switch wallet."
+
+| Part | Decided |
+| --- | --- |
+| Signed out | The wallet button's dropdown holds the network label and **one Connect wallet button**. It does not list the wallets found and has no link for newcomers: Connect wallet opens the sign-in dialog, which lists the wallets and has the state for a browser with none ([spec 04](04-wallet-and-ownership.md), section 4). The Preferences row under the button stays, as drawn ([spec 04](04-wallet-and-ownership.md), section 15.1). There is no sign-out row here |
+| Signed in | The last row of the connected wallet and preferences dropdown reads exactly **Sign out / switch wallet**, set apart below a divider. It replaces "Sign out", which replaced "Disconnect" on 17 November 2026 |
+| What the row does | It ends the session and returns the header to the signed-out state. From there Connect wallet signs in with another wallet. That is the whole of "switch wallet": there is no separate switch flow ([spec 04](04-wallet-and-ownership.md), section 10) |
+| Mobile menu | The signed-in menu's sign-out row carries the same label, "Sign out / switch wallet". Signed out, the menu has the one Connect wallet action it already had |
+| Boards | The wallet dropdown and mobile menu on page `07 Shell` and the `Account menu` boards of page `13 Wallet and account` still read "Sign out", and the signed-out dropdown still lists wallets. Redrawn under [#367](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/367) |
+
+Build tickets: [#257](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/257) (the dropdown), [#258](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/258) (the mobile menu) and [#281](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/281) (the account menu variants).
+
 ## 5. Home
 
 Penpot page `08 Home`. Route `/`. One board per width, theme, state and language, each at its real width. Changed on 17 November 2026 to Darlington's direction: title, Governance Outlook, order of the regions, seven activity rows with delegations, GovTool branding.
@@ -332,7 +346,7 @@ Job: tell a visitor what 1694.io is and get them to a DRep. Primary action: sear
 
 | Region | What is drawn | Rules |
 | --- | --- | --- |
-| Opening | Title "Cardano Voltaire Governance & Treasury Explorer", the page's `h1`, in `title-2xl`, one sentence, search field with a Search button, and two links: Browse all DReps, What is a DRep? | Search is the only primary button in the page body. The same field and button stack at 375 px. The title is also the line under the logo in the footer |
+| Opening | Title "Cardano Voltaire Governance & Treasury Explorer", the page's `h1`, in `title-2xl`, one sentence, search field with a Search button, and two links: Browse all DReps, What is a DRep? | Search is the only primary button in the page body (**confirmed by Darlington, 21 November 2026**: "Yes, search stays the only primary"). The same field and button stack at 375 px. The title is also the line under the logo in the footer |
 | Governance Outlook | Four items on ruled lines, then the source, the epoch and time of the last update, and a View analytics button that goes to `/analytics` | Beside the opening at 1280 px, under it below 1024 px. A figure that does not fit beside its label goes on the line under it |
 | – Active / registered DReps | "812 / 1,204" with one bar showing the active share and its percentage | |
 | – Voting power | The total, one stacked bar, and three figures: delegated to DReps, always abstain, always no confidence | Amounts are shortened to two decimals with a unit (₳ 5.21B, ₳ 212.46M). Each part has a square mark in its bar colour and its percentage, so colour is not the only cue |
@@ -341,7 +355,7 @@ Job: tell a visitor what 1694.io is and get them to a DRep. Primary action: sear
 | DRep band | Visitor: "Are you a DRep?" with Claim your profile. Connected: who you delegate to, with View their timeline and Change DRep. Owner: your profile's status, with Edit your profile and Write a note | One band, three variants; never two at once. Sits above recent activity |
 | Recent activity | The seven latest votes, notes and delegations. Each row: what happened (badge), who, on what, when. Ends with See all activity, which goes to `/cardano-governance-pulse` | A vote names the governance action as a link that opens GovTool, which the section says once. A note shows its title in quotes. A delegation shows the amount and the delegator's stake address. Names wrap to two lines before they truncate. On phones the badge leads the row |
 | Learn | Two cards: About DReps, CIP-1694 | The CIP card says it is a long read in English |
-| On GovTool | GovTool's mark and blue palette, what happens there, and a button that opens it | External: the label carries ↗ and a caption names the site and network. The mark is GovTool's `AppLogo.svg` from the IntersectMBO/govtool repository (Apache-2.0); its colours are GovTool's, not library colours |
+| On GovTool | GovTool's mark and blue palette, what happens there, and a **secondary** button that opens it | The button is secondary, with the external-link arrow ↗, so that Search stays the page's only primary button (**decided by Darlington, 21 November 2026**: "Yes, search stays the only primary"). A board that draws it as a primary button is redrawn under [#367](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/367). External: the label carries ↗ and a caption names the site and network. The mark is GovTool's `AppLogo.svg` from the IntersectMBO/govtool repository (Apache-2.0); its colours are GovTool's, not library colours |
 
 States:
 
@@ -406,7 +420,7 @@ The CIP text is shown in its original language in every locale. Links to the old
 | Head | Title and subtitle, source and status badges, the document's status and creation date, when the source last changed and at which commit, Read on GitHub (external) |
 | Contents | The real headings: Abstract, Motivation, Specification with its five parts, Rationale, Path to Active, Acknowledgements, Copyright, then Ongoing workstreams and History of the conversation |
 | Body | Every second- and third-level heading of the source (33), each with its opening paragraph taken from the source. Under Governance actions: the seven action types as a table, the ratification table (four columns; label and value pairs below 768 px) and a code block. The full text is not drawn; the boards show the structure and the kinds of content |
-| Ongoing workstreams | Seven groups, each a list of items with a status badge and one line of detail: Constitution, Constitutional committee, Hard forks, Leios and the guardrails, Treasury and budget, Research funded by the treasury, Governance proposals in the CIP process. The Constitution group links to a Learn › Constitution page |
+| Ongoing workstreams | Seven groups, each a list of items with a status badge and one line of detail: Constitution, Constitutional committee, Hard forks, Leios and the guardrails, Treasury and budget, Research funded by the treasury, Governance proposals in the CIP process. The Constitution group links to the Learn › Constitution page at `/learn/cardano-governance-constitution` (section 6.3) |
 | History of the conversation | The discussion is closed. One paragraph says where it took place (pull request 380, opened 17 November 2022, merged 30 June 2023, last comment 1 July 2024) and that all 753 comments are kept on the site; then the comments in order, a button for the next 20, and a link to the original pull request (external) |
 | Loading | Title stays; contents and body are placeholders; "Loading CIP-1694…" |
 | Error | "We could not load CIP-1694", the reason, Try again and Read on GitHub |
@@ -423,7 +437,9 @@ Not drawn, to settle when the reader is built against the real document: images 
 | --- | --- | --- |
 | Analytics | `/analytics` | Header, mobile menu, footer, View analytics on the home page |
 | Pulse | `/cardano-governance-pulse` | Header, mobile menu, footer, See all activity on the home page |
-| Learn › Constitution | not set | Learn menu, Read the constitution on the CIP-1694 page |
+| Learn › Constitution | `/learn/cardano-governance-constitution` | Learn menu, the mobile menu's "Learn · Constitution" row, Read the constitution on the CIP-1694 page |
+
+The Constitution route was **decided by Darlington on 21 November 2026**: "Yes, /learn/cardano-governance-constitution." He was asked about `/learn/constitution`, the route the build tickets had assumed; the path he gave is the route. No other route changes with it: the CIP reader stays at `/learn/cip-1694` and About DReps at `/dreps`. The footer has no Constitution link. The placeholder route is built by [#260](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/260) and the page is designed in [#274](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/274).
 
 They are not designed. In the prototype each is a placeholder board marked "Page to build later". None has a ticket yet.
 
@@ -558,6 +574,17 @@ Open, for Darlington or the tickets that follow:
 | Real interaction | Not tested: hover, focus order, dropdown behaviour and the wallet flow are specified, not run |
 
 These checks cover pages 00 to 11 of the Penpot file. The screens in #238–#245 are not designed yet.
+
+### 11.0 Decisions by Darlington, 21 November 2026
+
+Each was a point this document or its build tickets had left open. None of them is drawn yet; the boards are redrawn under [#367](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/367).
+
+| # | Asked | His answer | Written in |
+| --- | --- | --- | --- |
+| 1 | Whether the info bubble's icon alone may be 18 px, when the Icon component allows 16, 20 or 24 | "Lets try 20" | Section 3.1, item 1: 20 px; the Icon component keeps its three sizes; to be looked at again once seen |
+| 2 | Whether the signed-out wallet dropdown holds one "Connect wallet" button and the network label | "One connect button, signout should in the in the connected wallet / user preference dropdown, Should say signout/switch wallet." | Section 4.3; [spec 04](04-wallet-and-ownership.md), section 10: the row reads "Sign out / switch wallet" |
+| 3 | Whether the GovTool button on the home page is secondary with an external-link arrow, Search staying the only primary button | "Yes, search stays the only primary" | Section 5, the Opening and On GovTool rows |
+| 4 | The Constitution route, asked as `/learn/constitution` | "Yes, /learn/cardano-governance-constitution." | Section 6.3: `/learn/cardano-governance-constitution` |
 
 ### 11.1 The 1536 px tier, checked at revision 880
 
