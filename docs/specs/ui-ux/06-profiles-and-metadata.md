@@ -376,7 +376,7 @@ Darlington: "the sum of budget approved vs needs to also go on the single drep p
 
 1. **The chart is a ring in three parts**, with the total in its centre. A ring was chosen over the alternatives because the three parts are shares of one total and there are only three of them; with more parts, or parts of similar size, a bar would be clearer. Every part has its amount, its count and its share as text beside it, so nothing is read from the ring alone.
 2. Only **enacted** withdrawals count. One that expired, was dropped, or is still open is in no part. "Passed" on the card means enacted.
-3. Only withdrawals open for voting while the DRep was registered count.
+3. Only withdrawals open for voting while the DRep was registered count. Each is counted once, in full, by the DRep's last vote in force at the epoch boundary where it was ratified; how the same card is counted for a voter's address is in [spec 07, section 16.4, item 2](07-activity-and-governance.md#164-voter-impact-votes-by-type-of-action-and-treasury-withdrawals-that-passed) (decided 21 November 2026).
 4. Colours are those of the vote badges; the labels carry the meaning.
 5. A DRep with no enacted withdrawal in the record: the card says "No treasury withdrawal has passed while this DRep was registered." and shows no ring. Not shown for an automatic option, a retired DRep or while loading. These three cases are specified, not drawn.
 6. The amounts on the boards are invented sample data.
