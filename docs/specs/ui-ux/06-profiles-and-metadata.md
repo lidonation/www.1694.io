@@ -33,7 +33,7 @@ Paths below are relative to `frontend/src/` unless otherwise stated.
 | Tabs | `components/atoms/DrepTabGroup.tsx` has Profile, Timeline, Votes, Delegators; it writes a last-tab local-storage key | Notes is new. URL must decide the selected tab; shared links must not silently open a remembered tab |
 | Identity and details | `DynamicDRepProfileCard.tsx` uses embedded metadata or `useGetDRepMetadataQuery`; reads `givenName` with `dRepName` fallback, renders status, voting power, live stake, delegation count, references and metadata | Missing metadata is not a missing DRep. Keep chain data available |
 | Ownership | Profile/layout check the claimed-profile context; the card considers scripted and automatic options claimed for presentation | This is not sufficient proof of permission. Use spec 04's explicit ownership states; script-based does not mean identity verified |
-| Participation | The card uses `useGetDRepParticipationQuery` for total actions, participation and non-participation, then computes percentages | Do not relabel it as last-six-epoch turnout from the directory. Denominator/window must be established; zero/missing denominator is not 0% participation |
+| Participation | The card uses `useGetDRepParticipationQuery` for total actions, participation and non-participation, then computes percentages | Do not relabel it as last-six-epoch turnout from the directory. The window was **decided on 21 November 2026** (section 15.7.1): every governance action that closed while the DRep was registered, labelled "since registration". Zero/missing denominator is not 0% participation |
 | Editing | `UpdateProfile.tsx` collects name, bio, email, payment address, objectives, qualifications, motivations and image. Its schema requires a non-empty name, but email/address are optional strings and image is `z.any()` | Stronger validation is a build requirement, not existing assurance |
 | Existing steps | `UpdateProfileStep2.tsx` handles ownership signatures/witness checks; `UpdateProfileStep3.tsx` edits references; `UpdateProfileStep4.tsx` reviews metadata and opens submission | Collapse navigation, not the security checks. References move into Edit; proof reuses #238 |
 | Local draft | `metadataJsonLd` and `metadataJsonHash` in IndexedDB, plus local-storage `isUpdating`; the layout attaches a before-unload warning | These keys are not scoped by account, DRep or network. A warning is not evidence of autosaving every keystroke |
@@ -81,7 +81,7 @@ Profile navigation: **Profile · Timeline · Votes · Delegators · Notes**. Tim
 1. Breadcrumb/back link, identity (name or explicit missing-name fallback), avatar fallback and copyable ID.
 2. Text badges for Active/Inactive, Retired, Script-based or Automatic option as applicable; “Your DRep” when known. Claim status is separate from registration/activity and is not an endorsement of claims or competence.
 3. Primary delegation action, following spec 04. If already delegated, say so rather than inviting a duplicate action. A retired DRep uses the existing agreed warning/“Delegate anyway” path, not a silently disabled action.
-4. Voting power, live stake, delegator count and participation, each with a clear definition and unavailable state. Link delegator count to Delegators and voting record to Votes. Never turn missing values into zero.
+4. Voting power, live stake, delegator count and participation, each with a clear definition and unavailable state. The definitions of voting power and live stake, and the window of participation, were decided on 21 November 2026 (section 15.7). Link delegator count to Delegators and voting record to Votes. Never turn missing values into zero.
 5. DRep-authored bio, objectives, motivations and qualifications. Preserve author language; translating the UI does not translate the author's statement. Long content wraps and remains readable; links must not overflow the page.
 6. Links and metadata provenance: chain-sourced identity/status/figures distinguished from DRep-supplied name/statements/references. An external metadata-file link is offered only when a valid source URL is available. Copy the whole ID, not the ellipsized display.
 
@@ -276,7 +276,7 @@ No independent visual reviewer or native-speaker approval is claimed. Sampled re
 
 This specification was grounded in frontend source inspection; no wallet transaction, IPFS upload, live API validation, native-speaker review or browser accessibility test was performed for it. Public profile generator samples are illustrative, not live DRep figures. In particular:
 
-- Participation denominator/time window, live-stake versus voting-power interpretation, history ordering/current-target contract and any derived voter counts/date summaries need confirmation against API semantics. Do not claim new six-epoch metrics are already supported.
+- The participation window and the meaning of live stake and voting power were decided on 21 November 2026 (section 15.7) and are no longer open. Still open: **(check: builder)** that the API's voting power and live stake fields hold what section 15.7.2 defines; and the history ordering/current-target contract and any derived voter counts/date summaries, which need confirmation against API semantics. Do not claim new six-epoch metrics are already supported.
 - Freshness timestamps, positive metadata validation, scoped draft storage, conflict detection, transaction reconciliation and indexing completion may require backend/shared-client work; the frontend inspection does not prove those contracts exist.
 - JPG or PNG up to 5 MB and the text and link lengths of section 16.1 are decided product limits (21 November 2026), not verified server behaviour; the server enforces them in [UI Build 7.2](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/302). The fields for which neither CIP-119 nor GovTool states a limit are named in section 16.1 and left to the builder. The metadata check is for signed-in people (section 16.5). UI validation alone is not a security boundary.
 - Old-account draft retention remains open under #238; this spec requires isolation, not a new retention promise. Drafts from before 2.0 are a separate matter and are decided: discarded (section 16.2).
@@ -346,14 +346,14 @@ Darlington: "Voting powers and delegators should percentage of total governance 
 | Down | A down arrow and "−0.6%" | Danger |
 
 1. Direction is carried by the arrow, the sign and the words as well as the colour. The accessible text is a sentence, for example "Voting power up 0.42% since the previous epoch".
-2. **Proposed, open to correction:** the change is the figure's own change since the previous epoch boundary, relative (312.40M against 311.09M is +0.42%), not the change of its share in percentage points. A change that rounds to 0.00% is "No change".
+2. **Decided by Darlington, 21 November 2026** (asked: relative to the DRep's own previous value? "Yes"; section 15.7.3): the change is the figure's own change since the previous epoch boundary, relative (312.40M against 311.09M is +0.42%), not the change of its share in percentage points. A change that rounds to 0.00% is "No change".
 3. Shares use two decimals, "<0.01%" below that, "0%" for none.
 4. When the total or the previous epoch's figure is missing, that line is left out; nothing is shown as 0. A zero total has no defined share: omit the share line rather than divide by zero. A zero previous value and positive current value has no defined relative percentage: omit the change line, keeping the current amount visible. Two known zero values mean "No change". Test zero-to-zero, zero-to-positive, positive-to-zero, and missing values separately.
 5. Below 768 px the four figures stay two by two; the row is 24 px taller at every width.
 
 ### 15.2 Participation: a bar
 
-Darlington: "Lets add a chart for this metric". Under "89%" and "41 of 46 actions" a single bar, at most 200 px wide, filled to the same share. It is decoration for assistive technology: the percentage and "41 of 46 actions" are the content. The definition of the figure is unchanged (section 2; UI Build 7.3). An automatic option has no Participation figure and no bar.
+Darlington: "Lets add a chart for this metric". Under "89%" and "41 of 46 actions" a single bar, at most 200 px wide, filled to the same share. It is decoration for assistive technology: the percentage and "41 of 46 actions" are the content. The figure is defined in section 15.7.1 (decided 21 November 2026): actions voted on, of the governance actions that closed while the DRep was registered, labelled "since registration"; the bar shows that same share. An automatic option has no Participation figure and no bar.
 
 ### 15.3 Delegators: how long
 
@@ -398,6 +398,51 @@ Darlington: "Lets merge a couple of these uncharted number". The header of the v
 "DReps delegated to" is no longer a figure of its own: its number is the "3 DReps in all" of the second figure. An address that never delegated shows "—" and no lines under it. The charts that take the freed space are on the Impact tab (spec 07, section 16.4).
 
 Darlington: "instead of saying no name here we can use the abbreviated drep id". On the voter page a DRep with no name is shown by its abbreviated DRep ID in the monospace face, in the place of the name, in By DRep on the Impact tab and in Delegation history on the Overview; the ID is then not repeated under it. "No name provided" stays on the DRep's own profile and in the directory, where the ID is already beside it.
+
+### 15.7 Decisions by Darlington, 21 November 2026: the participation window, voting power and live stake, and the change
+
+Three answers on the profile's key figures. Each is given with the question put to him and his words. None changes a board except the label of 15.7.1, which the boards do not carry yet. This subsection stands before 15.6 so that the checks stay last.
+
+#### 15.7.1 Participation: since registration
+
+Asked: the participation window is every action that closed while the DRep was registered, labelled "since registration"? Answer: **"Yes and scoped numbers to their since registration"**.
+
+1. **The window.** A governance action is in the window when it closed (was ratified, dropped or expired) while the DRep was registered. An action that closed before the DRep registered is not in it, and neither is an action still open for voting.
+2. **The label.** The figure says "since registration" wherever it is shown, so it is not read as the directory's six-epoch turnout.
+3. **Every participation number on the profile uses this one window.** These are:
+
+| Figure on the profile | Scoped to the window as |
+| --- | --- |
+| Actions eligible (the "46" of "41 of 46 actions") | The governance actions that closed while the DRep was registered |
+| Votes cast, as counted for participation (the "41") | Of those actions, the ones the DRep voted on (Yes, No or Abstain). A vote on an action that is still open is not counted here until the action closes |
+| Participation rate ("89%") | The second divided by the first |
+| Actions not voted on (the difference, 5) | Actions in the window with no vote from the DRep |
+| The Participation bar (section 15.2) | Filled to the same share |
+| The window text beside the figure | "since registration" |
+| The "Not available" form | No action closed while the DRep was registered: the figure is not available and is never shown as 0% |
+
+4. **Not changed by this decision**, because each has its own stated window or rule:
+   - **DRep turnout** on the directory (spec 05, section 3.1): the actions that closed in the last 6 epochs, measured by voting power, under its own label.
+   - **Votes by epoch** and **Delegation changes** in Activity in numbers on the Timeline (spec 07, section 16.1): the last six epochs, as labelled. **Votes cast** and **Votes with a rationale** on the same card count all votes in the record; a DRep's record begins at registration, so they already are since registration, and they include votes on actions still open.
+   - **Treasury withdrawals that passed** (section 15.4): enacted withdrawals that were open for voting while the DRep was registered, by the rule decided earlier on 21 November 2026.
+   - **Voting power, live stake, delegators**, their shares and their changes (section 15.1): not participation figures.
+5. **(check: Darlington)** The Votes tab's voting record ("41 votes on 46 governance actions", with Yes, No, Abstain and Did not vote; spec 07, section 5) counts the same two things, and its list also carries actions that are still open. Whether its totals take this window, so the tab and the profile always show the same pair of numbers, or count every action listed, has not been asked. Until it is answered the two must not contradict each other: where they differ, each says what it counts.
+6. An existing check is not closed by this decision: how a DRep that retired and registered again is treated, and how "active" is decided for the not-voted rows of the Votes tab (spec 07, section 5.1).
+
+#### 15.7.2 Voting power and live stake
+
+Asked: voting power is stake counted at the last epoch boundary; live stake is stake delegated now; a builder confirms the API matches? Answer: **"Yes, this is correct"**.
+
+| Figure | Definition (decided) |
+| --- | --- |
+| Voting power | The stake delegated to the DRep as counted at the last epoch boundary |
+| Live stake | The stake delegated to the DRep now |
+
+These are the one-line definitions shown with the two figures on the profile and, for the same columns, in the directory (spec 05). **(check: builder)** that the API's fields hold these two things; if either does not, the field is corrected or the page does not show the definition until it does.
+
+#### 15.7.3 The change is relative to the DRep's own previous value
+
+Asked: the change figure is relative to the DRep's own previous value? Answer: **"Yes"**. Section 15.1, item 2 is decided as written: the change of voting power, live stake and delegators is the figure's own change since the previous epoch boundary, as a percentage of its previous value. It is not the change of the DRep's share of the total. The cases of a zero or missing previous value are in section 15.1, item 4.
 
 ### 15.6 Checks, 19 November 2026
 

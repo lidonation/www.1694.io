@@ -353,7 +353,7 @@ Job: tell a visitor what 1694.io is and get them to a DRep. Primary action: sear
 | – Live / total governance actions | "7 / 63" | No chart. **The live number is coloured and pulses faintly** (section 5.2) |
 | – Withdrawn / In Treasury | "₳ 312.40M / ₳ 1.68B" | No chart |
 | DRep band | Visitor: "Are you a DRep?" with Claim your profile. Connected: who you delegate to, with View their timeline and Change DRep. Owner: your profile's status, with Edit your profile and Write a note | One band, three variants; never two at once. Sits above recent activity |
-| Recent activity | The seven latest votes, notes and delegations. Each row: what happened (badge), who, on what, when. Ends with See all activity, which goes to `/cardano-governance-pulse` | A vote names the governance action as a link that opens GovTool, which the section says once. A note shows its title in quotes. A delegation shows the amount and the delegator's stake address. Names wrap to two lines before they truncate. On phones the badge leads the row |
+| Recent activity | The seven latest votes, notes and delegations. Each row: what happened (badge), who, on what, when. Ends with See all activity, which goes to `/cardano-governance-pulse` | A vote names the governance action as a link that opens GovTool, which the section says once. A note shows its title in quotes. A delegation shows the amount and the delegator's stake address. **Delegations under ₳ 500 are not shown here** (decided 21 November 2026; section 5.3, row 1). Names wrap to two lines before they truncate. On phones the badge leads the row |
 | Learn | Two cards: About DReps, CIP-1694 | The CIP card says it is a long read in English |
 | On GovTool | GovTool's mark and blue palette, what happens there, and a **secondary** button that opens it | The button is secondary, with the external-link arrow ↗, so that Search stays the page's only primary button (**decided by Darlington, 21 November 2026**: "Yes, search stays the only primary"). A board that draws it as a primary button is redrawn under [#367](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/367). External: the label carries ↗ and a caption names the site and network. The mark is GovTool's `AppLogo.svg` from the IntersectMBO/govtool repository (Apache-2.0); its colours are GovTool's, not library colours |
 
@@ -363,7 +363,7 @@ States:
 | --- | --- |
 | Loading | Figures, bars and rows are placeholders that mirror the real layout; each block says what is loading |
 | Error | The Outlook shows dashes and "We could not load the governance outlook" with Try again. Recent activity shows its own message and Try again. The rest of the page stays usable and says so |
-| Stale | The source stays; a "Data may be stale" badge, one sentence, the epoch and time of the last update, and Check again. Row times agree with that update |
+| Stale | The source stays; a "Data may be stale" badge, one sentence, the epoch and time of the last update, and Check again. Row times agree with that update. **When it shows:** the directory's rule, more than 24 hours since the last successful update or two or more epochs behind ([spec 05, section 7.1](05-drep-discovery.md#71-when-data-is-called-stale); decided 21 November 2026; section 5.3, row 2) |
 | Connected, owner | Header shows the connected wallet and the unread count; the DRep band changes as above |
 
 All figures on the boards are sample values.
@@ -394,6 +394,17 @@ Boards [`Home — 1536 — light`](https://penpot.2lovelaces.io/#/workspace?team
 | On GovTool | Under the Learn cards in the same side column, in its stacked form: mark and title, sentence, full-width button, caption (the form used below 768 px) |
 | Order | Source order is unchanged: band, recent activity, Learn, GovTool. The side column is read after the activity list |
 | States | Loading, error and stale change the Outlook and the activity card in place, as at 1280 px; the side column does not depend on data. Connected and owner change only the band. Not drawn at this width |
+
+### 5.3 Decisions by Darlington, 21 November 2026
+
+Each row is the question put to him and his answer in his words. Neither changes a board: both are rules for the data the page shows.
+
+| # | Question | Answer | Applied as |
+| --- | --- | --- | --- |
+| 1 | Small delegations: hide those under ₳ 1,000 on home, and group them on Pulse? | "Maybe under 500, and use group them on pulse" | **Decided: ₳ 500.** Recent activity on the home page leaves out a delegation whose amount is under ₳ 500; one of ₳ 500 or more is shown. Votes and notes are not affected. The Pulse page (`/cardano-governance-pulse`, section 6.3) leaves nothing out: it shows delegations under ₳ 500 grouped, not as rows of their own. How the group is drawn belongs to the Pulse design ([#273](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/273)). His answer began with "maybe", so the value is kept in one constant that is easy to change; the activity endpoint takes the minimum as a query parameter ([#262](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/262)) |
+| 2 | Stale data on home: the directory's rule, over 24 hours or two or more epochs behind? | "Yes, the directly's rule" (the directory's rule) | **Decided.** The home page calls its data stale by the rule of [spec 05, section 7.1](05-drep-discovery.md#71-when-data-is-called-stale): the last successful update is more than 24 hours old, or the data's epoch is two or more behind the chain's. One shared rule and one pair of constants for both pages. It applies to the Governance Outlook and to the live count of section 5.2 |
+
+**Two floors, not one.** The ₳ 500 of row 1 is the floor for a delegation to appear in Recent activity on the home page. It is a different rule from the stake-change floor on a DRep's timeline, where a delegator's change of stake is an entry only at 1% or more **and** ₳ 1,000 or more ([spec 07, section 16.2, item 4](07-activity-and-governance.md#162-delegation-entries); decided the same day). They are separate constants and neither replaces the other.
 
 ## 6. Learn
 
@@ -440,6 +451,8 @@ Not drawn, to settle when the reader is built against the real document: images 
 | Learn › Constitution | `/learn/cardano-governance-constitution` | Learn menu, the mobile menu's "Learn · Constitution" row, Read the constitution on the CIP-1694 page |
 
 The Constitution route was **decided by Darlington on 21 November 2026**: "Yes, /learn/cardano-governance-constitution." He was asked about `/learn/constitution`, the route the build tickets had assumed; the path he gave is the route. No other route changes with it: the CIP reader stays at `/learn/cip-1694` and About DReps at `/dreps`. The footer has no Constitution link. The placeholder route is built by [#260](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/260) and the page is designed in [#274](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/274).
+
+One rule is decided for Pulse ahead of its design (21 November 2026; section 5.3, row 1): delegations under ₳ 500, which the home page leaves out, are shown on Pulse grouped.
 
 They are not designed. In the prototype each is a placeholder board marked "Page to build later". None has a ticket yet.
 
