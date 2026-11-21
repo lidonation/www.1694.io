@@ -55,7 +55,7 @@ Five figures, chosen by Darlington on 18 November 2026. The first two repeat the
 | Active / registered DReps | Both counts, a bar and the active share | Served by the metrics API |
 | Voting power | The total, one stacked bar, and three rows: delegated to DReps, always abstain, always no confidence, each with its share and amount | The total is served. The three-way split is the one planned for the home page ([#261](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/261)) |
 | Voting power concentration | The share of the voting power delegated to DReps that the largest 10, 25, 50 and 100 DReps hold, as four bars. The two automatic options are left out, since they are not DReps | **Not served.** It can be computed from the per-DRep voting power the list already holds |
-| Registered stake addresses | One count | Served by the metrics API |
+| Addresses delegating to DReps | One count: the distinct stake addresses that delegate to a DRep. **Label decided 21 November 2026** (section 15, row 1); it was "Registered stake addresses", which the number never measured | Served by the metrics API. The existing query is kept; only the label changes |
 | DRep turnout | The share of active DRep voting power that voted, averaged over the governance actions that closed in the last 6 epochs. Measured by voting power, not by head count, because voting power is what an action's threshold counts | **Not served.** Needs each closed action's votes joined to voting power; the query was not traced |
 
 Layout: three columns from 1024 px, two columns from 768 px. Below 768 px only the first figure and the voting power total show, with "Show all figures" to open the rest (`Directory: all figures`), so the list stays within reach of the first screen.
@@ -150,7 +150,7 @@ Checks for these boards are in spec 03, section 11.1 (revision 880).
 | No matches | `Directory: no matches` | "No DReps match", a sentence naming the query and what to try, and Clear filters. The applied filters stay visible above |
 | Could not load | `Directory: could not load` | "We could not load the DReps", that the search and filters are kept, and Try again. The figures show dashes. The header, title and footer still work |
 | Stale data | `Directory: stale data` | The rows stay. A "Data may be stale" badge beside the source, one sentence, the epoch and time of the last update, and Check again. When it shows is in section 7.1 |
-| Names unavailable | `Directory: names unavailable` | A warning that names and pictures could not be loaded while IDs, status and figures are current. Rows show "Name not loaded" and the ID |
+| Names unavailable | `Directory: names unavailable` | A warning that names and pictures could not be loaded while IDs, status and figures are current. Rows show "Name not loaded" and the ID. **When the warning shows** (decided 21 November 2026; section 15, row 2): when at least half of the rows on the page are unavailable. Below that, only the rows are marked |
 | ID copied | `Directory: ID copied` | A "Copied" badge replaces the copy button on that row for two seconds, and is announced |
 | Your DRep marked | `Directory: your DRep marked` | Signed in. The row of the DRep the person delegates to carries the theme in section 4 |
 | Your DRep on another page | `Directory: your DRep on another page` | Signed in, and the DRep is not among the rows shown. A tinted note above the list names them, with "Open their profile" |
@@ -164,7 +164,7 @@ Decided by Darlington on 18 November 2026: two epochs (ten days) as the outer li
 - the last successful update is more than 24 hours old, or
 - the list's epoch is two or more behind the chain's.
 
-The reason: voting power, active status and delegator counts change at every epoch boundary, so a list ten days old can be wrong for two boundaries before anything says so. How often the data updates was not confirmed, so 24 hours is a starting figure to adjust in implementation. The 24-hour rule catches a stopped update within a day, and does not fire at an epoch boundary while the update catches up. The same rule would serve the home page. Either rule needs the update time and epoch in the response (section 10, point 12).
+The reason: voting power, active status and delegator counts change at every epoch boundary, so a list ten days old can be wrong for two boundaries before anything says so. How often the data updates was not confirmed, so 24 hours is a starting figure to adjust in implementation. The 24-hour rule catches a stopped update within a day, and does not fire at an epoch boundary while the update catches up. The home page uses the same rule (decided 21 November 2026; section 15, row 3, and [spec 03, section 5.3](03-design-system-and-shell.md#53-decisions-by-darlington-21-november-2026)). Either rule needs the update time and epoch in the response (section 10, point 12).
 
 ## 8. Copying and reading an ID
 
@@ -272,8 +272,20 @@ Not checked, or not possible in Penpot:
 | --- | --- |
 | Automatic options in the list | Kept, with their own theme so they stand out (section 4) |
 | Re-applying saved filters and sort | Stopped. The URL alone decides (section 10, point 6) |
-| Figures above the list | Active / registered and the voting power breakdown repeated from the home page, plus voting power concentration (top 10, 25, 50, 100), registered stake addresses and one figure on DRep voting (section 3.1) |
+| Figures above the list | Active / registered and the voting power breakdown repeated from the home page, plus voting power concentration (top 10, 25, 50, 100), registered stake addresses (labelled "Addresses delegating to DReps" since 21 November 2026; section 15, row 1) and one figure on DRep voting (section 3.1) |
 | Marking the signed-in person's DRep | Yes, clearly but not heavily (section 4) |
 | Prototype | Wired in full, across pages (section 12) |
 | Stale threshold | More than 24 hours since the last successful update, or two or more epochs behind (section 7.1) |
 | Fifth figure | DRep turnout over the actions that closed in the last 6 epochs (section 3.1) |
+
+## 15. Decisions by Darlington, 21 November 2026
+
+Each row is the question put to him and his answer in his words.
+
+| # | Question | Answer | Applied as |
+| --- | --- | --- | --- |
+| 1 | Addresses figure: keep the query and label it "Addresses delegating to DReps"? | "yes" | **Decided.** The fourth figure of section 3.1 keeps its number and is labelled **"Addresses delegating to DReps"**. The existing query counts the distinct stake addresses that delegate to a DRep, which is not the number of registered stake addresses, so the label changes and the query does not. The boards on page 14 still read "Registered stake addresses" until they are next redrawn; the build uses the decided label, in all six languages |
+| 2 | "Names could not be loaded" warning: shown when at least half the rows on the page are unavailable? | "Yes" | **Decided.** The page-level warning of the Names unavailable state (section 7) shows when at least half of the rows on the page shown have metadata that could not be loaded. With fewer, there is no page-level warning and each such row shows "Name not loaded" on its own. Half counts: 5 of 10 rows shows the warning, 4 of 10 does not |
+| 3 | Stale data on home: the directory's rule, over 24 hours or two or more epochs behind? | "Yes, the directly's rule" (the directory's rule) | **Decided.** The home page uses the rule of section 7.1 unchanged. One shared rule and one pair of constants for both pages ([spec 03, section 5.3](03-design-system-and-shell.md#53-decisions-by-darlington-21-november-2026)) |
+
+Decided the same day for the profile and repeated here because the directory shows the same two columns: **voting power** is the stake counted at the last epoch boundary, and **live stake** is the stake delegated now ([spec 06, section 15.7.2](06-profiles-and-metadata.md#1572-voting-power-and-live-stake)). **DRep turnout** (section 3.1) keeps its own window, the governance actions that closed in the last 6 epochs, and its own label; the "since registration" window decided for a DRep's participation on its profile ([spec 06, section 15.7.1](06-profiles-and-metadata.md#1571-participation-since-registration)) does not change it.
