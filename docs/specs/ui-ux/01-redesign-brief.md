@@ -129,7 +129,7 @@ Severity: **High** blocks a primary job or misleads; **Medium** causes friction;
 
 Header: **logo · DReps · Proposals · Learn · network label · language · theme · wallet / account · notifications**. External links move to the footer.
 
-One URL changes: the CIP reader moves from `/` to `/learn/cip-1694`. Links to the old in-page anchors (`/#summary`, `/#specifications` and so on) need a redirect, which is an implementation requirement to carry into the handoff. The standalone notes feed at `/dreps/notes` is left as it is and is not linked.
+One URL changes: the CIP reader moves from `/` to `/learn/cip-1694`. Links to the old in-page anchors (`/#summary`, `/#specifications` and so on) need a redirect, which is an implementation requirement to carry into the handoff. The standalone notes feed at `/dreps/notes` is linked from the footer only and gets a designed page (decided by Darlington, 21 November 2026: "linked and design page, link goes in the footer only"; [spec 08, section 3.1](08-notes-and-publishing.md#31-the-global-notes-page-drepsnotes)).
 
 ## 5. Journeys
 
