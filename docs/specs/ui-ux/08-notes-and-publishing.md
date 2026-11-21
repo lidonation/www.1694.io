@@ -7,8 +7,8 @@ Design specification for [#242](https://gitlab.2lovelaces.io/voltaire/www.1694.i
 | Target | Branch from and merge into **`release/2.0.0`** |
 | Source inspected | `release/2.0.0` at `5f7bbef861ab74c5bafd3a5fadd12ad9da9a6a87`, read on 19 November 2026. Code links below are pinned to that commit |
 | Dependencies | [01 — brief](01-redesign-brief.md), [03 — system and shell](03-design-system-and-shell.md), [04 — wallet, ownership and preferences](04-wallet-and-ownership.md), [06 — profiles](06-profiles-and-metadata.md), [07 — activity and governance](07-activity-and-governance.md) |
-| Decisions | Darlington reviewed the boards and this document on 19 November 2026 and merged it ([!535](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/merge_requests/535)). He then answered three questions, and section 13 records the result: landing on the note after publishing and the deferral of moderation are **decided**; the Notes tab loads **ten notes a page** and shows them in **two columns on large desktop**; **an only-you note can be the source of a rationale**. He then settled the last open point of that review: **responses support Markdown** ("Yes, markdown in responses"; section 6.3). The same day he **confirmed the large-desktop width of 1536 px and extended it to every page** ("1536px is godd"; "Yes, every page should get 1536"; sections 5.4, 12.1 and 13.1, and spec 03, section 2.4). Seven defaults he was shown and did not speak to stand as merged. One earlier instruction is his: the visibility faults found in the source "should be fixed with the new tickets", so section 2.1 states them as build requirements |
-| Design source | Penpot `1694.io 2.0`, read back at **revision 865** (the 1536 px boards of section 12.1 at **revision 880**), page `17 Notes`, with five boards on `15 Profiles`, five on `12 Prototype` and the rationale dialogs on `16 Activity and governance`; references and evidence in section 16 |
+| Decisions | Darlington reviewed the boards and this document on 19 November 2026 and merged it ([!535](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/merge_requests/535)). He then answered three questions, and section 13 records the result: landing on the note after publishing and the deferral of moderation are **decided**; the Notes tab loads **ten notes a page** and shows them in **two columns on large desktop**; **an only-you note can be the source of a rationale**. He then settled the last open point of that review: **responses support Markdown** ("Yes, markdown in responses"; section 6.3). The same day he **confirmed the large-desktop width of 1536 px and extended it to every page** ("1536px is godd"; "Yes, every page should get 1536"; sections 5.4, 12.1 and 13.1, and spec 03, section 2.4). Seven defaults he was shown and did not speak to stand as merged. One earlier instruction is his: the visibility faults found in the source "should be fixed with the new tickets", so section 2.1 states them as build requirements. Later that day he asked for the side column of the Notes tab to change: **About notes closed by default, the column kept in view while the list scrolls, and three or four figures about the notes with charts under it** (section 5.5; section 13.1, item 14) |
+| Design source | Penpot `1694.io 2.0`, read back at **revision 865** (the 1536 px boards of section 12.1 at **revision 880**), page `17 Notes`, with five boards on `15 Profiles`, five on `12 Prototype` and the rationale dialogs on `16 Activity and governance`; references and evidence in section 16. The side column of section 5.5 was written at **revision 951**, and its open state on page 12 at **revision 958** |
 
 Paths are relative to the repository root. Requirements are proposed build behaviour unless explicitly identified as existing. Names, counts, dates and note text on the boards are illustrations, not data.
 
@@ -119,8 +119,8 @@ Boards `Notes …` on page 17, and `Notes` on page 15 inside the profile frame.
 1. **Source line.** "Notes are written by this DRep on 1694.io. They are not on chain." It is the first thing under the tab row.
 2. **Note cards, newest first.** Each card: the date, and "Edited" with its date when the note was changed; the title as a link; the first lines of the text; "Files: n · Links: n" when there are any; tags; the four reaction counts; the number of responses; **Read note**. A card for a restricted note carries its badge (**Delegators only**, **Only you**) beside the date.
 3. **Count and loading.** "Showing 10 of 12" and **Show older notes**. **A page is ten notes** (decided, section 13, item 10): the first load and each Show older notes add ten, or what is left. Loading older notes keeps the list and the button's place, and says "Loading older notes…". The 1536 px boards show a full page of ten; the boards at 1280, 768 and 375 px show four to six notes for space and read "Showing 4 of 12".
-4. **About notes** (side card from 1024 px, below the list otherwise): the count; Written by: the DRep, on 1694.io; On chain: No, a note can be edited or deleted; Sharing: each note is for everyone or for delegators only; Language: shown as written, not translated.
-5. **What the reader is not shown.** One sentence in that card, by reader:
+4. **The side column** (beside the list from 1024 px, after the list otherwise; section 5.5). First **About notes**, closed by default: opened, it says Written by: the DRep, on 1694.io; On chain: No, a note can be edited or deleted; Sharing: each note is for everyone or for delegators only; Language: shown as written, not translated. Under it **Notes in numbers**: four figures about the notes this reader can read.
+5. **What the reader is not shown.** One sentence above the list, under the count, by reader. It is not inside About notes, which is closed by default:
 
 | Reader | Sentence | Action |
 | --- | --- | --- |
@@ -155,9 +155,9 @@ Decided by Darlington on 19 November 2026: "two columns on large desktop". This 
 
 | Viewport | Layout of the list |
 | --- | --- |
-| Below 1024 px | One column; About notes after the list |
-| 1024 to 1535 px, including the 1280 px reference | One column of cards beside About notes. **1280 px stays one column**: the list column is 852 px there, and two cards of 414 px would wrap most titles to three lines and tags to several rows |
-| From 1536 px | **Two columns** of equal width with a 24 px gutter and 24 px between rows, beside About notes (300 px). At 1536 px the page margin is 48 px, the content 1440 px, the list 1092 px and each card 534 px |
+| Below 1024 px | One column; the side column (About notes, then Notes in numbers) after the list |
+| 1024 to 1535 px, including the 1280 px reference | One column of cards beside the side column (300 px; section 5.5). **1280 px stays one column**: the list column is 852 px there, and two cards of 414 px would wrap most titles to three lines and tags to several rows |
+| From 1536 px | **Two columns** of equal width with a 24 px gutter and 24 px between rows, beside the side column (300 px, as below 1536 px; section 5.5). At 1536 px the page margin is 48 px, the content 1440 px, the list 1092 px and each card 534 px |
 
 The 1536 px width was **proposed here and is now decided**: no specification or token defined a width above 1280 px, and content was capped at 1200 px. Darlington confirmed it on 19 November 2026 and extended it to every page, so the header, the profile frame and the footer are 1440 px wide on all five tabs (spec 03, section 2.4; section 13.1, item 13a).
 
@@ -171,6 +171,49 @@ Rules:
 6. **None yet and could not load** are one panel, not a grid, at most 720 px wide, as at 1280 px. Specified, not drawn at this width.
 7. **Long content** (`Notes: long content` at 1536 px): the title is cut after three lines and the excerpt after three, as in one column; tags wrap inside the card; a long card makes its row taller and its neighbour takes that height (rule 2). Nothing is narrowed or shortened further because of the second column.
 8. Show older notes adds ten, which is five full rows, and moves focus to the first new card (section 12).
+
+### 5.5 The side column: About notes closed, kept in view, and Notes in numbers
+
+Decided by Darlington on 19 November 2026: "collapse the About Note section by default, make it a stick aside. Below it lets add metrics with charts where it makes sense about notes aggregate numbers, 3 or 4." Every `Notes` board on pages 12, 15 and 17 now carries this column. Two states were added to show it: [`Notes: About notes open — 1280 — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=e56525ae-f41f-5d22-a4da-5367b508198b&board-id=523236ad-bf26-5f4d-a9b7-4cd71de1bb7d) (also at 375 px light and 1280 px dark) and [`Notes: scrolled, side column in view — 1280 — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=e56525ae-f41f-5d22-a4da-5367b508198b&board-id=1a189291-d658-5a62-9997-beaa074326a2) (also at 1536 px light).
+
+**About notes is closed by default.**
+
+1. The card shows its heading and a chevron. The whole heading row is one button, at least 44 px high, with its open or closed state exposed to assistive technology (`aria-expanded`); Enter and Space work on it.
+2. Opened, it shows the four lines it always had: Written by, On chain, Sharing, Language. Opening it pushes Notes in numbers down; nothing is covered.
+3. It is closed each time the tab is opened, for every reader, the owner included. The choice is not remembered.
+4. The sentence about what the reader is or is not shown (section 5.1, item 5) is above the list, so closing this card hides nothing a reader needs in order to understand the list.
+
+**The column stays in view** from 1024 px.
+
+1. While the list scrolls, the column holds 24 px below the top of the window. The site header is not fixed, so nothing else is allowed for.
+2. It stays inside the shared list-and-side-column area: it starts level with the first line under the tab row and stops at the bottom of that area, so it does not ride over the footer. The area is at least as tall as the taller of the list and the side column. With a short list there may be no distance over which to hold the column; ordinary page scrolling must still reach its last line.
+3. **A window shorter than the column.** With About notes closed the column is about 830 px tall, taller than many laptop windows; with it open, about 1,080 px. In that case the column scrolls with the page until its last line is 24 px above the bottom of the window and holds there, and scrolling back up brings its top into view again. Every part of it can be reached. It has no scrollbar of its own. Use the column's rendered height, not the illustrative heights above, and re-evaluate when About notes opens or closes, the figures load, the language changes, or the window is resized or zoomed. The 24 px top hold applies only when the whole column fits with the top and bottom clearances.
+4. Below 1024 px nothing is held in place: About notes, closed, then Notes in numbers follow the list, at most 560 px wide.
+5. In the document the list comes first and the column after it, at every width. Holding the column in view changes no reading or keyboard order, and moves no focus.
+
+**Notes in numbers.** One card, four figures, each with the plainest chart that fits it.
+
+| Figure | Number | Chart |
+| --- | --- | --- |
+| Notes published | The total readable by this reader before the owner's Show chips are applied; it matches the list total when all chips are on | Six columns, one for each of the last six calendar months (UTC), the current month last. Each column has its number above it and its month under it. A month with no note keeps its place, with 0 |
+| Reactions | All reactions on those notes. Reactions on responses are not counted | Four bars, one for each kind in the order the cards use (heart, thumbs up, thumbs down, rocket), each with its number. The longest bar is the largest kind |
+| Responses | All responses on those notes, replies included | One bar: "Notes with a response", with "11 of 12". Under it "Average per note": the total responses (replies included) divided by all readable notes, including those with no response and the owner's only-you notes, to one decimal |
+| Most used tags | None | Up to four tags by the number of notes that carry them, each with that number. Ties are in alphabetical order. A long tag is cut with an ellipsis and its full text is available to assistive technology and on hover |
+
+Rules:
+
+1. **Not listed means not counted.** Every figure covers exactly the notes this reader may read before the owner's Show chips are applied (section 4): on the boards 12 signed out or not a delegator, 14 for a delegator, 15 for the owner. The card says "Counts cover the notes you can read."; for the owner, "Counts cover every note you have written." No figure may let a reader work out that restricted notes exist.
+2. An only-you note counts for its owner in Notes published and in the tags, and has no reactions or responses.
+3. The figures are for all the notes of that set. They do not follow how many are loaded, nor the owner's Show chips. A filtered list total may therefore differ from Notes published. If the chips leave no matching notes but readable notes still exist, keep the side column and its unfiltered figures; this is not the no-notes state of rule 7.
+4. **Nothing is read from a chart alone.** Every bar and column has its number as text beside it. The charts are decoration for assistive technology: the numbers and their labels are the content, in the order of the table. One colour for the bars on a neutral track; no meaning is carried by colour. No tooltip, no animation, nothing to click: a tag here is not a link, because there is no list of notes by tag.
+5. Numbers and month names follow the reader's language. Tags are what the DRep typed and are not translated.
+6. With no tags at all, the Most used tags block is left out. A kind of reaction with none shows 0 and an empty track.
+7. The card loads with the list. While the notes load, when there are none, and when they could not load, the side column is not shown, as before. If the list loads and the figures do not, the card says "The figures could not be loaded." and the list is unaffected. That last case is specified, not drawn.
+8. The figures on the boards are invented sample data.
+9. All figures use the same current readable set. Deleted notes and removed responses do not contribute; a note with only removed responses has no response for this count. The monthly chart groups notes by their original publication date, not their edit date, into UTC month boundaries; the total is all-time and need not equal the six columns' sum. Count each note at most once per tag. If the readable set becomes empty, hide the column as in rule 7 rather than dividing by zero.
+
+At 1536 px the column keeps its 300 px beside the two columns of cards (section 5.4).
+
 
 ## 6. One note
 
@@ -389,7 +432,7 @@ Required behavioural coverage. A row is drawn on page 17 unless it says otherwis
 
 Use spec 03's roles and components. Light and dark. Reference widths 1280, 768 and 375 px with no page-level horizontal scroll, and the large-desktop width of 1536 px: the Notes tab's list has two columns there (section 5.4), and the note, the editor and the dialogs are section 12.1.
 
-- From 1024 px the list or the note sits beside its side cards; below, About notes follows the list, and on a note Who can read this and Manage this note follow the text, before reactions. The reading column is at most 720 px wide.
+- From 1024 px the list or the note sits beside its side cards; below, About notes and Notes in numbers follow the list, and on a note Who can read this and Manage this note follow the text, before reactions. The reading column is at most 720 px wide.
 - Breadcrumbs from 768 px; a back link below. The five profile tabs become the "Section" select below 768 px (spec 06).
 - Buttons in a dialog and the editor's Publish and Cancel are full width and stacked at 375 px, primary first. Dialogs are sheets within the viewport and scroll inside themselves when tall.
 - Reaction buttons wrap to a second row rather than shrink. They are drawn 36 px tall; text links such as Reply, Remove and Read note carry a 44 px hit area; no control is smaller than 24 px, which is the size the boards were checked against.
@@ -439,6 +482,7 @@ This section was written as "Assumptions awaiting Darlington": he was away, and 
 | 12 | Using an only-you note as a rationale source | **Yes** ("an only-you note can be a rationale"). The note stays private; the rationale text becomes public and on chain, behind the acknowledgement already used for delegators-only notes | Sections 5.3, 6.5 and 10; spec 07, sections 9 and 15; criterion 18 |
 | 13 | Two columns on large desktop | **Yes**, read as the list on the Notes tab, from 1536 px; one column below, 1280 px included | Section 5.4, section 12, criterion 17 |
 | 13a | The large-desktop width itself | **1536 px, for every page** ("1536px is godd", then "Yes, every page should get 1536"): page margin 48 px, content up to 1440 px, 12 columns, 24 px gutters. It was this document's proposal and stood under 13.3 until he confirmed it. A 1440 px laptop keeps the 1280 px layout. The tier is now part of the system: spec 03, section 2.4, with the layout of every screen at this width in specs 03 to 08 | Sections 5.4 and 12.1; spec 03, section 2.4 |
+| 14 | The side column of the Notes tab | **About notes closed by default; the column kept in view while the list scrolls; three or four figures about the notes, with charts where they help** ("collapse the About Note section by default, make it a stick aside. Below it lets add metrics with charts where it makes sense about notes aggregate numbers, 3 or 4"). What he decided is those three things. Which four figures, the chart for each, that they count only what the reader may read, the 24 px offset and the rule for a window shorter than the column are this document's and are open to his correction | Section 5.5; section 14, item 13; criterion 20 |
 
 ### 13.2 Defaults that stand as merged
 
@@ -504,6 +548,7 @@ None of it is built by this ticket. Each line is a consequence of sections 2.1 t
 | 10 | Protection against a note being created twice by a retried request | Section 7.3 |
 | 11 | The owner's notes with title, date and sharing for the rationale dialogs, **only-you notes included**, to the owner's session only | Section 10; spec 07, section 12, item 7 |
 | 12 | Response and note text stored as Markdown source and never returned as HTML that has not passed the allow-list sanitiser; a technical ceiling of 50,000 characters for a response and for a note's text, and of 256 KB for a request body on the response and reaction routes, with no product limit (decided 20 November 2026; the 2,000-character proposal is withdrawn); no image address fetched and no embedded content resolved by the server | Sections 6.1 and 6.3; S13 |
+| 13 | Figures for one DRep's notes over the set this reader may see, by the same visibility rule as item 2: the total; the number published in each of the last six calendar months; reactions on those notes by kind; the number of responses, replies included, and of notes with at least one; the four most used tags with the number of notes for each. Part of the first page of the list or a route of its own | Section 5.5 |
 
 ## 15. Acceptance criteria for implementation
 
@@ -526,6 +571,7 @@ None of it is built by this ticket. Each line is a consequence of sections 2.1 t
 17. The Notes tab loads ten notes at first and ten more with each Show older notes; `?page=n` restores the same list on reload, Back and a shared link. From 1536 px the cards are in two columns filled row by row, the two cards of a row are the same height with their bottom lines aligned, and Tab and a screen reader meet the notes in date order. Below 1536 px there is one column.
 18. The owner can use any of their notes as a rationale source, an only-you note included. From a note that is not shared with everyone, Publish is disabled until the acknowledgement is ticked. After publishing from an only-you note, the note is still only-you, no request has changed it, its address is still unavailable to everyone else, and the rationale text is readable by a signed-out visitor.
 19. A response written with bold, italics, a link, a nested list, a heading and an uploaded image is shown with them: its headings are `h4` to `h6` and never `h1` to `h3`, and its image is loaded from the 1694.io API only. A response that contains raw HTML, a script, a frame, a `javascript:` link or an image address on another host shows those as the characters typed: nothing runs, no request goes to another host, and no element outside the allow-list of section 6.3 is in the page. The same holds for a note's text, for text sent to the API directly and for text stored before the build. Its links are `https://` only, open in a new tab with ↗ and carry `rel="noopener noreferrer nofollow ugc"`. The box shows no character limit and no counter; a response of 50,000 characters is accepted, and the server refuses one over 50,000 characters, or a request body over 256 KB, with a plain message. The box shows the hint, and Preview shows exactly what Send then publishes. Tested on the built API and pages; design renders are not evidence of it.
+20. About notes is closed when the Notes tab opens, and opens and closes from the keyboard with its state announced. From 1024 px the side column stays in view while the list scrolls, never covers the footer, and in a window shorter than the column every part of it can still be reached by scrolling. Notes in numbers shows its four figures counted over exactly the notes that reader may read: signed out, a delegator and the owner of the profile on the boards see 12, 14 and 15, and supplying a stake key changes no figure. Every bar and column has its number as text. With the owner's chips hiding some or all readable notes, the figures stay unchanged and visible, while the list shows the filtered result. Test a one-note list and a tall column, opening About notes while scrolled, resizing and zooming: its last line remains reachable and the footer is never covered. For three readable notes with 0, 1 and 2 responses (one a reply), show 2 of 3 and an average of 1.0; remove responses and verify both figures update. Test a UTC month boundary, an edited old note, a repeated tag, no tags, all-zero reactions and deletion of the last readable note.
 
 ## 16. Evidence and open limitations
 
@@ -591,6 +637,11 @@ Boards added or changed for Darlington's answers of 19 November 2026 (revision 8
 | `Notes: owner — 1536 — light` | `cad81295-038a-559f-95ff-b9d78e0c1cec` | New. Ten of fifteen; a delegators-only and an only-you card in one row show unequal heights |
 | `Notes: loading — 1536 — light` | `d0a4194a-f2fc-5b0c-a908-a4d5bbe135c9` | New. Six placeholders in three rows |
 | `Notes: long content — 1536 — light` | `52f5d254-a206-5fcb-9186-be386cc0af32` | New. A three-line title and six tags beside a short card |
+| `Notes: About notes open — 1280 — light` | `523236ad-bf26-5f4d-a9b7-4cd71de1bb7d` | New at revision 951. The four lines of About notes, with Notes in numbers pushed down |
+| `Notes: About notes open — 375 — light` | `e499592b-48e8-588b-96bb-63a2141ce488` | New at revision 951 |
+| `Notes: About notes open — 1280 — dark` | `105c22fd-b54d-529d-92a2-bf29ea07bdea` | New at revision 951 |
+| `Notes: scrolled, side column in view — 1280 — light` | `1a189291-d658-5a62-9997-beaa074326a2` | New at revision 951. A slice of the page part-way down the list: no header, no footer, the side column 24 px from the top |
+| `Notes: scrolled, side column in view — 1536 — light` | `044a6375-93e9-5463-8f85-ffb41c4f206c` | New at revision 951. The same beside two columns of cards |
 | `Notes: owner` (five boards), `Your notes` on page 12 | 1280 px light as before | The only-you card gains Use as vote rationale |
 | `Note: only you` (three boards) | 1280 px light `a65bc718-ee5d-51b7-804b-72407047228d` | Manage this note gains Use as vote rationale and its sentence |
 | `Rationale: choose a note` (three boards, page 16) | 1280 px light `2940fab5-ccb9-56c9-9455-993a64f2d4d3` | A fourth row, the only-you note |
@@ -649,6 +700,15 @@ Evidence is kept in the conversation's Files: evidence for revision 811 `99fbe25
 - Of this page's new boards, `Note` and `Write a note: draft` are among the twelve looked at closely.
 - Not checked: no independent design review of any 1536 px board, and Darlington has not seen them; only the default state is drawn, in English (the state rules above are written, not drawn); no board between 1280 and 1536 px or above 1536 px; keyboard order across the new columns is a written requirement.
 - Evidence is kept in the conversation's Files: generators and working notes `93df7ccfe0144dacad3f5daf8f423cb2`, the build written as 880 `f8f454ae6db946029b5da8aafd933c9f`, the read-back of 880 `d1d1c03d027b44fcafdce963893a9dd5`, the read of 881 `ac8e789082ee4e6bb1cd052a0b6ad2cd`, audit reports and the 53 renders `93bd830b65d841e39b10c2a7d7ae5c6c`.
+
+### The side column of the Notes tab (revision 921 to 951)
+
+- Darlington asked for About notes to be closed by default, for the side column to stay in view, and for three or four figures with charts under it (section 5.5). The generator draws the column once, so every Notes tab board that shows the list changed: 40 on page 17 (the boards for loading, none yet and could not load have no side column and only moved), the seven `Notes` boards on page 15, and `Notes` and `Your notes` on page 12. Page 17 gained five boards (table above) and has 209. On page 17 the heading row of About notes links to the open state of the same width and theme and back, where that board exists (24 links). At **revision 958** the prototype on page 12 gained `Notes: About notes open` (board `533f4430-93a5-51c5-b00b-823f58fb5cf3`, 1280 px light, last on the page): About notes on `Notes` opens it and the same row closes it, and its tabs, breadcrumb, Delegate and note links lead where those of `Notes` do (17 links). That write added one board and replaced one, read back verified with no broken reference (3,244 links in the file); the whole-file checks below were not repeated on it.
+- Checked on 19 November 2026. Before writing, the live file read 921 and passed the guarded writer's comparison with the read-back of 921 on every board. The writer added 5 boards and replaced 220 on pages 12, 15 and 17 (most of page 17 only moved: the 375 px boards grew, so the rows under them shifted), added, changed or removed no component, and read the file back at **951**: it matches the build on every board, with no broken component, shape, main-instance or link reference (14,865 component copies, 3,227 links with a destination in the whole file).
+- On the build that was written, whole file: containment, target size, overlap and contrast **482,803 checks, none failed** (contrast 100,920); text fit from the font files **93,472 texts, none failed**.
+- Rendered by Penpot's own renderer at 951: **30 boards** (26 on page 17, among them the five new ones, the default at seven sizes and themes, the owner, a delegator, long content, and the default in five languages; two on page 15; two on page 12). The assistant looked at six of them: the side column on `Notes` at 1280 px light and at 375 px light, on `Notes — 1280 — light — ja`, on `Notes: long content` at 1280 px, on `Notes: About notes open` at 1280 px dark, and the whole of `Notes: scrolled, side column in view` at 1280 px. The measurement of each rendered text block against its box did not produce usable numbers on this run, so text fit rests on the font-file check above and on those six renders.
+- Not checked: Penpot's own validation in the editor and the offline structural audit were not run on 951; no link was clicked in the viewer; no independent design review, and Darlington has not seen the boards. The figures-could-not-load case, the column in a window shorter than itself, and the owner's and other languages' wording of "Counts cover…" beyond the default boards are written, not drawn. The ten new interface strings are unreviewed drafts in the five other languages.
+
 
 ### Not checked, and open
 
