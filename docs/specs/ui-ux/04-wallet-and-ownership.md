@@ -5,7 +5,7 @@ Design specification for [#238](https://gitlab.2lovelaces.io/voltaire/www.1694.i
 - Penpot file "1694.io 2.0", page `13 Wallet and account`, revision 362.
 - Builds on [03 — design system and shell](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/36c597bb6f413f4ca6006d61f8223ea467233eb8/docs/specs/ui-ux/03-design-system-and-shell.md) and the [redesign brief](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/36c597bb6f413f4ca6006d61f8223ea467233eb8/docs/specs/ui-ux/01-redesign-brief.md) (decisions D3 and D8), both merged to `dev` in !527.
 - Code baseline: `dev` at `a7105a56850a`, read on 17 November 2026.
-- Status: drafted. Darlington answered the five open points on 17 November 2026 (section 14); the page as a whole still awaits his review. No independent design review yet.
+- Status: drafted. Darlington answered the five open points on 17 November 2026 (section 14); **Action: Darlington:** review the page as a whole. No independent design review yet.
 - Amended on 19 November 2026, with [spec 07](07-activity-and-governance.md): site preferences (section 15), a Preferences entry in every account menu and a fifth, not-signed-in variant (section 10). Penpot revision 768. Sections 1 to 14 otherwise describe revision 362.
 
 ## 1. What exists today
@@ -183,14 +183,14 @@ The account menu opens from the wallet button in the header and replaces the own
 | Signed in, no DRep | Address, "Connected with" the wallet, network label; My voter page, Claim a DRep profile; Sign out / switch wallet |
 | DRep owner | The same head; My DRep profile, Edit profile, Write a note, My voter page; Sign out / switch wallet |
 | Several profiles | A "Your profiles" list with the current one checked, long names truncated; then the owner entries for the current profile |
-| Signed in with a login file | "Signed in with a login file" in place of the wallet name |
+| Signed in with a login file | "Signed in with a login file" in place of the wallet name; the last row reads **Sign out**, since there is no wallet to switch (below) |
 | Not signed in | "No wallet connected", the network label, one Connect wallet button, and Preferences. **Decided by Darlington, 21 November 2026** ("One connect button"; and of the Preferences row, "as drawn"): section 15.1 and spec 03, section 4.3 |
 
-Every signed-in variant has a **Preferences** row in its own group between the account entries and the last row, Sign out / switch wallet.
+Every signed-in variant has a **Preferences** row in its own group between the account entries and the last row: Sign out / switch wallet, or Sign out for a session signed in with a login file.
 
 "Sign out" replaced "Disconnect" everywhere because it also applies to a login file (decided by Darlington, 17 November 2026). The wallet dropdown and mobile menu on the shell boards of #237 were changed to match in revision 362.
 
-**The last row reads "Sign out / switch wallet" (decided by Darlington, 21 November 2026):** "One connect button, signout should in the in the connected wallet / user preference dropdown, Should say signout/switch wallet." The label is exactly **Sign out / switch wallet**, in every signed-in variant and in the mobile menu, and it replaces "Sign out". That includes the variant signed in with a login file, where no wallet is involved: his answer made no exception and this document makes none **(check: Darlington, if the login-file variant should read differently)**. "Disconnect" stays unused. What the row does is unchanged: it ends the session and returns the person to the signed-out state, where the wallet button's dropdown holds one Connect wallet button ([spec 03](03-design-system-and-shell.md), section 4.3); connecting from there with another wallet is how a wallet is switched. This document has no separate switch-wallet flow and this decision does not add one. Two neighbouring rules stay as they are: a change of account inside the wallet signs the person out and says why (section 6), and choosing another profile in "Your profiles" changes the profile, not the session. The `Account menu` boards and the shell boards still read "Sign out"; they are redrawn under [#367](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/367).
+**The last row reads "Sign out / switch wallet" (decided by Darlington, 21 November 2026):** "One connect button, signout should in the in the connected wallet / user preference dropdown, Should say signout/switch wallet." The label is exactly **Sign out / switch wallet**, in every variant signed in with a wallet and in the mobile menu, and it replaces "Sign out" there. **A session signed in with a login file ends its menu with "Sign out"**, in the account menu and in the mobile menu, since there is no wallet to switch: decided 21 November 2026 by Q under Darlington's delegation ("Please make all decisions going forward and close all loops on your own"); section 11, row 11. His answer was given for the connected wallet and named no login file. "Disconnect" stays unused. What the row does is unchanged: it ends the session and returns the person to the signed-out state, where the wallet button's dropdown holds one Connect wallet button ([spec 03](03-design-system-and-shell.md), section 4.3); connecting from there with another wallet is how a wallet is switched. This document has no separate switch-wallet flow and this decision does not add one. Two neighbouring rules stay as they are: a change of account inside the wallet signs the person out and says why (section 6), and choosing another profile in "Your profiles" changes the profile, not the session. The `Account menu` boards and the shell boards still read "Sign out"; they are redrawn under [#367](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/367).
 
 ## 11. Decisions for implementation
 
@@ -268,7 +268,7 @@ Not checked, or not possible in Penpot:
 Decisions by Darlington, 17 November 2026:
 
 1. The coverage exceptions in section 12 are accepted.
-2. "Sign out", not "Disconnect" (section 10). Since 21 November 2026 the row reads "Sign out / switch wallet" (row 6 below).
+2. "Sign out", not "Disconnect" (section 10). Since 21 November 2026 the row reads "Sign out / switch wallet" (row 6 below), and "Sign out" for a session signed in with a login file (row 11 below).
 3. The keep-me-signed-in period is two weeks. The code beside the checkbox also names 24 hours; that is for implementation to reconcile.
 4. A change of account in the wallet while signed in signs the person out (section 6).
 5. A signed-in person who owns no DRep sees "Claim a DRep profile" in the account menu, as drawn.
@@ -282,6 +282,13 @@ Decisions by Darlington, 21 November 2026:
 | 8 | Language: no cookie, the language picked in the browser after load | "Yes, no cookie, browser default or url path" | Sections 15.3 and 15.4 |
 | 9 | The defaults: full ada amounts, date, UTC | "Defaults it is" | Section 15.2 |
 | 10 | AdaStat as the third explorer, and whether "keep adalink" meant AdaStat | "AdaStat, adalink was a typo" | Sections 15.2 and 15.5; spec 07, section 8, rule 6 |
+
+Decisions by Q under Darlington's delegation, 21 November 2026. He wrote: "Please make all decisions going forward and close all loops on your own". These rows are Q's decisions under that delegation, not his words.
+
+| # | Point | Decided | Written in |
+| --- | --- | --- | --- |
+| 11 | The last row of the menu for a session signed in with a login file | Decided 21 November 2026 by Q under Darlington's delegation ("Please make all decisions going forward and close all loops on your own"): a session signed in with a wallet ends its menu with "Sign out / switch wallet" (his words, row 6); a session signed in with a login file ends with "Sign out", since there is no wallet to switch | Section 10; spec 03, section 4.3 |
+| 12 | The order in which the language is chosen | Decided 21 November 2026 by Q under Darlington's delegation ("Please make all decisions going forward and close all loops on your own"): the URL path, then the stored choice, then the browser's default when it is a supported language, then English; no cookie. How it is done stays **(check: builder)** | Section 15.3 |
 
 ## 15. Site preferences
 
@@ -348,7 +355,7 @@ Language has one more rule. The language is part of every page address, and **a 
 3. Otherwise **the browser's default language**, when it is one of the six.
 4. Otherwise English.
 
-His words name the URL path and the browser default; step 2 is the rule this section already had, kept between them. No cookie is set or read for the language at any step. How an address with no language reaches the right one without a cookie is for the build **(check: builder)**: today the server sends every such address to `/en` without looking at the browser's language (section 15.4), so either the server reads the browser's language from the request and the browser then applies a stored choice, or the browser does both after load.
+His words name the URL path and the browser default; step 2 is the rule this section already had, kept between them. **The order of the four steps is settled:** decided 21 November 2026 by Q under Darlington's delegation ("Please make all decisions going forward and close all loops on your own"); section 11, row 12. No cookie is set or read for the language at any step. How an address with no language reaches the right one without a cookie is for the build **(check: builder)**: today the server sends every such address to `/en` without looking at the browser's language (section 15.4), so either the server reads the browser's language from the request and the browser then applies a stored choice, or the browser does both after load.
 
 ### 15.4 Behaviour and storage
 

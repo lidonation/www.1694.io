@@ -399,9 +399,16 @@ Darlington: "Lets merge a couple of these uncharted number". The header of the v
 
 Darlington: "instead of saying no name here we can use the abbreviated drep id". On the voter page a DRep with no name is shown by its abbreviated DRep ID in the monospace face, in the place of the name, in By DRep on the Impact tab and in Delegation history on the Overview; the ID is then not repeated under it. "No name provided" stays on the DRep's own profile and in the directory, where the ID is already beside it.
 
+### 15.6 Checks, 19 November 2026
+
+- Written with the guarded writer in three steps, each read back and equal to its build on every board with no broken component, shape, main-instance or link reference: 998 to 1083 (pages 12, 15, 16, 17: the Timeline side column, the key figures, the delegation entries, Delegating since), 1083 to 1202 (the whole file: the home icon in the header, the home page's live count, the voter page, the treasury cards, the info bubble) and 1202 to **1240** (pages 12, 15, 16: the treasury ring enlarged after its total touched the ring in Penpot's render). No component was added, removed or changed. The file has 15,970 component copies and 3,906 links with a destination. Another conversation was working on page 18 in the same file; each write was built on its latest generator and planned no change to its content.
+- On the build written as 1202, whole file: containment, target size, overlap and contrast **541,697 checks, none failed** (contrast 113,415); text fit from the font files **105,605 texts, none failed**. Not repeated on the build written as 1240, which differs only in the size of the ring.
+- Rendered by Penpot's own renderer at 1202: **31 boards** (Timeline at five sizes, themes and languages, its three new states, Impact and its open bubble, Profile and its open bubble, Delegators at four widths, Voter, Home, and a page 18 board for the header), 4,910 text blocks, none taller or wider than its box. The assistant looked at four: `Impact` and `Profile` at 1280 px light, the key figures on `Timeline` at 375 px light, and the header of `Proposals` at 1280 px light. The ring was not rendered again after it was enlarged.
+- Not checked: Penpot's own validation in the editor and the offline structural audit; no independent design review, and Darlington has not seen the boards. All figures on the boards are invented sample data.
+
 ### 15.7 Decisions by Darlington, 21 November 2026: the participation window, voting power and live stake, and the change
 
-Three answers on the profile's key figures. Each is given with the question put to him and his words. None changes a board except the label of 15.7.1, which the boards do not carry yet. This subsection stands before 15.6 so that the checks stay last.
+Three answers on the profile's key figures. Each is given with the question put to him and his words. None changes a board except the label of 15.7.1, which the boards do not carry yet.
 
 #### 15.7.1 Participation: since registration
 
@@ -426,7 +433,7 @@ Asked: the participation window is every action that closed while the DRep was r
    - **Votes by epoch** and **Delegation changes** in Activity in numbers on the Timeline (spec 07, section 16.1): the last six epochs, as labelled. **Votes cast** and **Votes with a rationale** on the same card count all votes in the record; a DRep's record begins at registration, so they already are since registration, and they include votes on actions still open.
    - **Treasury withdrawals that passed** (section 15.4): enacted withdrawals that were open for voting while the DRep was registered, by the rule decided earlier on 21 November 2026.
    - **Voting power, live stake, delegators**, their shares and their changes (section 15.1): not participation figures.
-5. **(check: Darlington)** The Votes tab's voting record ("41 votes on 46 governance actions", with Yes, No, Abstain and Did not vote; spec 07, section 5) counts the same two things, and its list also carries actions that are still open. Whether its totals take this window, so the tab and the profile always show the same pair of numbers, or count every action listed, has not been asked. Until it is answered the two must not contradict each other: where they differ, each says what it counts.
+5. **The Votes tab's summary uses the same window.** The Votes tab's voting record ("41 votes on 46 governance actions", with Yes, No, Abstain and Did not vote; spec 07, section 5) counts the same two things. Its summary sentence and its four counts take this window and count closed actions only, so they equal the profile's participation figures. The list below the summary still lists open actions the DRep can vote on; they are not in the count. Decided 21 November 2026 by Q under Darlington's delegation ("Please make all decisions going forward and close all loops on your own"); it follows his "scoped numbers to their since registration" (section 16, row Q4).
 6. An existing check is not closed by this decision: how a DRep that retired and registered again is treated, and how "active" is decided for the not-voted rows of the Votes tab (spec 07, section 5.1).
 
 #### 15.7.2 Voting power and live stake
@@ -444,13 +451,6 @@ These are the one-line definitions shown with the two figures on the profile and
 
 Asked: the change figure is relative to the DRep's own previous value? Answer: **"Yes"**. Section 15.1, item 2 is decided as written: the change of voting power, live stake and delegators is the figure's own change since the previous epoch boundary, as a percentage of its previous value. It is not the change of the DRep's share of the total. The cases of a zero or missing previous value are in section 15.1, item 4.
 
-### 15.6 Checks, 19 November 2026
-
-- Written with the guarded writer in three steps, each read back and equal to its build on every board with no broken component, shape, main-instance or link reference: 998 to 1083 (pages 12, 15, 16, 17: the Timeline side column, the key figures, the delegation entries, Delegating since), 1083 to 1202 (the whole file: the home icon in the header, the home page's live count, the voter page, the treasury cards, the info bubble) and 1202 to **1240** (pages 12, 15, 16: the treasury ring enlarged after its total touched the ring in Penpot's render). No component was added, removed or changed. The file has 15,970 component copies and 3,906 links with a destination. Another conversation was working on page 18 in the same file; each write was built on its latest generator and planned no change to its content.
-- On the build written as 1202, whole file: containment, target size, overlap and contrast **541,697 checks, none failed** (contrast 113,415); text fit from the font files **105,605 texts, none failed**. Not repeated on the build written as 1240, which differs only in the size of the ring.
-- Rendered by Penpot's own renderer at 1202: **31 boards** (Timeline at five sizes, themes and languages, its three new states, Impact and its open bubble, Profile and its open bubble, Delegators at four widths, Voter, Home, and a page 18 board for the header), 4,910 text blocks, none taller or wider than its box. The assistant looked at four: `Impact` and `Profile` at 1280 px light, the key figures on `Timeline` at 375 px light, and the header of `Proposals` at 1280 px light. The ring was not rendered again after it was enlarged.
-- Not checked: Penpot's own validation in the editor and the offline structural audit; no independent design review, and Darlington has not seen the boards. All figures on the boards are invented sample data.
-
 ## 16. Decisions, 21 November 2026: limits, old drafts, the picture, automatic options and the metadata check
 
 Five questions put to Darlington on 21 November 2026, each with his answer in his own words. Each is **DECIDED**. Sections 1 to 15 are unchanged except where they now point here (sections 3, 6.1, 6.2, 7 and 12). Nothing here is built, and nothing here is drawn except where a board is named.
@@ -462,6 +462,15 @@ Five questions put to Darlington on 21 November 2026, each with his answer in hi
 | 19 | Picture when self-hosting: 1694.io uploads it to IPFS in both cases, and says so before it happens? | "Yes" | **DECIDED** | 16.3; [UI Build 7.15](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/315) |
 | 20 | Automatic options: Profile and Delegators tabs only? | "Profile and Delegators and timeline since it shows the delegation history" | **DECIDED** | 16.4; [UI Build 7.6](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/306) |
 | 21 | Metadata check route: requires sign-in? | "yes" | **DECIDED** | 16.5; [UI Build 7.1](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/301) |
+
+Four points these sections left as checks for him were closed by Q under Darlington's delegation on 21 November 2026. He wrote: "Please make all decisions going forward and close all loops on your own". These rows are Q's decisions under that delegation, not his words.
+
+| # | Point | Decided | Rule |
+| --- | --- | --- | --- |
+| Q1 | The wording of the notice before a new picture is uploaded | Decided 21 November 2026 by Q under Darlington's delegation ("Please make all decisions going forward and close all loops on your own"): accepted as proposed, "1694.io will upload your new picture to IPFS when you continue. It will be public, and it may stay retrievable after you change it." | 16.3, item 2 |
+| Q2 | The last line of an automatic option's Timeline | Decided 21 November 2026 by Q under Darlington's delegation ("Please make all decisions going forward and close all loops on your own"): "Start of the record. The first delegation to this option was in epoch <N>." | 16.4, item 6 |
+| Q3 | The Votes or Notes address for an automatic option | Decided 21 November 2026 by Q under Darlington's delegation ("Please make all decisions going forward and close all loops on your own"): it redirects to the option's Profile tab | 16.4, item 7 |
+| Q4 | Whether the Votes tab's summary takes the since-registration window | Decided 21 November 2026 by Q under Darlington's delegation ("Please make all decisions going forward and close all loops on your own"): yes, closed actions only, so it equals the profile's participation figures; open actions stay in the list and out of the count. Follows his "scoped numbers to their since registration" | 15.7.1, item 5; spec 07, section 5 |
 
 ### 16.1 Limits for the picture, the text and the links
 
@@ -506,7 +515,7 @@ Unpublished drafts saved by the site before 2.0 are **discarded, not migrated**.
 **1694.io uploads a new picture to IPFS under both hosting choices, and says so before it happens.** The metadata names the picture by its address and its hash, so the picture has to be hosted before the file can be prepared. A self-hosting owner hosts the metadata file only; they are not asked for a picture address.
 
 1. The notice is on Review and publish, with the hosting choice, whenever the draft holds a new picture. It is shown before the action that starts the upload: before the upload under Host on IPFS, and before the prepared file can be downloaded under Self host.
-2. Proposed wording, one line: "1694.io will upload your new picture to IPFS when you continue. It will be public, and it may stay retrievable after you change it." **(check: Darlington, wording)**. The spec had no wording for this notice.
+2. The wording, one line: "1694.io will upload your new picture to IPFS when you continue. It will be public, and it may stay retrievable after you change it." Accepted as proposed: decided 21 November 2026 by Q under Darlington's delegation ("Please make all decisions going forward and close all loops on your own") (section 16, row Q1). The spec had no wording for this notice.
 3. A picture that has not changed is not uploaded again, and the notice is not shown.
 4. Save draft still uploads nothing (section 7). The picture is uploaded once, at this step; a retry reuses a picture that already uploaded.
 5. If the picture cannot be uploaded, the image error state is shown and no file is prepared, under either choice.
@@ -550,8 +559,8 @@ The profile of an automatic option (Always abstain, Always no confidence) has **
 
 4. Loading, no activity, could not load and stale data are the states of spec 07, section 10. The sentences that say "this DRep" name the option.
 5. Spec 07, section 16.4, item 4 is unchanged: the voter page of an address on an automatic option shows neither Impact card.
-6. **(check: Darlington)** The last line of the list. A DRep's reads "Start of the record. This DRep registered in epoch 507."; an automatic option was never registered. Proposed: "Start of the record. The first delegation to this option was in epoch 507."
-7. **(check: Darlington)** What the address of the Votes or Notes tab does for an automatic option, when someone types it or follows an old link. Proposed: it opens the option's Profile tab.
+6. The last line of the list. A DRep's reads "Start of the record. This DRep registered in epoch 507."; an automatic option was never registered, so its Timeline ends: "Start of the record. The first delegation to this option was in epoch <N>." Decided 21 November 2026 by Q under Darlington's delegation ("Please make all decisions going forward and close all loops on your own") (section 16, row Q2).
+7. The address of the Votes or Notes tab for an automatic option, when someone types it or follows an old link, redirects to the option's Profile tab. Decided 21 November 2026 by Q under Darlington's delegation ("Please make all decisions going forward and close all loops on your own") (section 16, row Q3).
 8. **(check: builder)** That the timeline API can supply delegations to and away from the two automatic options, with stake changes. Whether a delegation to an automatic option is recorded was not established when the backend was read ([UI Build 8.4](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/322)); the events themselves belong to [UI Build 8.3](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/321).
 
 Written, not drawn: no board shows the Timeline of an automatic option, or the frame with three tabs. Drawing them is in [#367](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/367).
