@@ -1,5 +1,5 @@
 import { HttpService } from '@nestjs/axios';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { lastValueFrom } from 'rxjs';
 export interface RefreshTokenRequest {
@@ -37,9 +37,10 @@ export class GovtoolsOAuthProvider {
       );
 
       return response.data;
-    } catch (error) {
-      console.error('Error refreshing token:', error);
-      throw new Error(`Failed to refresh token: ${error.message}`);
+    } catch {
+      Logger.error('GovTool token refresh failed', GovtoolsOAuthProvider.name);
     }
+    // The original error can contain both credentials, including in its cause.
+    throw new Error('Failed to refresh token');
   }
 }

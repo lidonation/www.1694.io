@@ -2,12 +2,21 @@ import { HttpService } from '@nestjs/axios';
 import {
   BadGatewayException,
   Injectable,
+  HttpException,
   Logger,
   NotFoundException,
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { catchError, firstValueFrom } from 'rxjs';
+import { InjectDataSource } from '@nestjs/typeorm';
+import { DataSource } from 'typeorm';
+import { JwtService } from '@nestjs/jwt';
+import { Drep } from '../entities/governance/drep.entity';
+import {
+  ProposalCommentRequest,
+  ProposalVoteRequest,
+} from './dto/proposal-relay.dto';
 
 type UpstreamError = {
   response?: {
@@ -26,6 +35,8 @@ export class ActionsProposalsService {
   constructor(
     private configService: ConfigService,
     private httpService: HttpService,
+    @InjectDataSource() private readonly dataSource: DataSource,
+    private readonly jwtService: JwtService,
   ) {
     this.BASE_URL = this.configService.get<string>('PDF_BASE_URL') || '';
     this.CX_BASE_URL = this.configService.get<string>('METRICS_BASE_URL') || '';
@@ -42,14 +53,20 @@ export class ActionsProposalsService {
     }
   }
 
-  private mapUpstreamError(error: unknown, context: string): never {
+  private mapUpstreamError(
+    error: unknown,
+    context: string,
+    includeDetail = true,
+  ): never {
     const upstreamError: UpstreamError =
       typeof error === 'object' && error !== null ? error : {};
     const status = upstreamError.response?.status;
     const upstreamBody = upstreamError.response?.data;
     this.logger.error(
-      `${context} upstream=${this.BASE_URL || '(PDF_BASE_URL unset)'} status=${status ?? upstreamError.code ?? 'no-response'} detail=${this.formatLogDetail(upstreamBody ?? upstreamError.message ?? error)}`,
+      `${context} upstream=${this.BASE_URL || '(PDF_BASE_URL unset)'} status=${typeof status === 'number' ? status : 'no-response'}${includeDetail ? ` detail=${this.formatLogDetail(upstreamBody ?? upstreamError.message ?? error)}` : ''}`,
     );
+    if (status === 400 || status === 401 || status === 403)
+      throw new HttpException(`${context} rejected`, status);
     if (status === 404) throw new NotFoundException(`${context} not found`);
     if (typeof status === 'number')
       throw new BadGatewayException(`${context} upstream error`);
@@ -199,12 +216,7 @@ export class ActionsProposalsService {
       );
       return data;
     } catch (error) {
-      if (
-        error instanceof NotFoundException ||
-        error instanceof BadGatewayException ||
-        error instanceof ServiceUnavailableException
-      )
-        throw error;
+      if (error instanceof HttpException) throw error;
       this.mapUpstreamError(error, `Proposal ${id}`);
     }
   }
@@ -234,38 +246,36 @@ export class ActionsProposalsService {
       );
       return data;
     } catch (error) {
-      if (
-        error instanceof NotFoundException ||
-        error instanceof BadGatewayException ||
-        error instanceof ServiceUnavailableException
-      )
-        throw error;
+      if (error instanceof HttpException) throw error;
       this.mapUpstreamError(error, `Comments for proposal ${id}`);
     }
   }
 
-  async createComment(commentData: any, authorization: string): Promise<any> {
+  async createComment(
+    commentData: ProposalCommentRequest,
+    authorization: string,
+  ): Promise<unknown> {
+    const { bd_proposal_id, comment_text, comment_parent_id } =
+      commentData.data;
+    const payload = {
+      data: {
+        bd_proposal_id,
+        comment_text,
+        ...(comment_parent_id !== undefined && { comment_parent_id }),
+      },
+    };
     try {
-      const url = `${this.BASE_URL}/comments`;
       const { data } = await firstValueFrom(
-        this.httpService
-          .post(url, commentData, {
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: authorization,
-            },
-          })
-          .pipe(
-            catchError((error) => {
-              console.error('Error creating comment:', error);
-              throw error;
-            }),
-          ),
+        this.httpService.post<unknown>(`${this.BASE_URL}/comments`, payload, {
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: authorization,
+          },
+        }),
       );
       return data;
     } catch (error) {
-      console.error('Error creating comment:', error);
-      throw error;
+      this.mapUpstreamError(error, 'Proposal comment', false);
     }
   }
 
@@ -291,38 +301,54 @@ export class ActionsProposalsService {
       );
       return data;
     } catch (error) {
-      if (
-        error instanceof NotFoundException ||
-        error instanceof BadGatewayException ||
-        error instanceof ServiceUnavailableException
-      )
-        throw error;
+      if (error instanceof HttpException) throw error;
       this.mapUpstreamError(error, `Poll for proposal ${id}`);
     }
   }
 
-  async createVote(voteData: any, authorization: string): Promise<any> {
+  async createVote(
+    voteData: ProposalVoteRequest,
+    authorization: string,
+  ): Promise<unknown> {
+    // This claim selects local data only. GovTool verifies the forwarded token.
+    const token = authorization.trim().split(/\s+/)[1];
+    const claims: unknown = token ? this.jwtService.decode(token) : null;
+    const drepId =
+      typeof claims === 'object' &&
+      claims !== null &&
+      'dRepID' in claims &&
+      typeof claims.dRepID === 'string'
+        ? claims.dRepID
+        : undefined;
+    const drep = drepId
+      ? await this.dataSource.getRepository(Drep).findOne({
+          where: [{ drepId }, { hex: drepId }],
+          select: { votingPowerAda: true },
+        })
+      : null;
+    const payload = {
+      data: {
+        bd_poll_id: voteData.data.bd_poll_id,
+        vote_result: voteData.data.vote_result,
+        drep_voting_power: drep?.votingPowerAda ?? '0',
+      },
+    };
     try {
-      const url = `${this.BASE_URL}/bd-poll-votes`;
       const { data } = await firstValueFrom(
-        this.httpService
-          .post(url, voteData, {
+        this.httpService.post<unknown>(
+          `${this.BASE_URL}/bd-poll-votes`,
+          payload,
+          {
             headers: {
               'Content-Type': 'application/json',
               Authorization: authorization,
             },
-          })
-          .pipe(
-            catchError((error) => {
-              console.error('Error creating vote:', error);
-              throw error;
-            }),
-          ),
+          },
+        ),
       );
       return data;
     } catch (error) {
-      console.error('Error creating vote:', error);
-      throw error;
+      this.mapUpstreamError(error, 'Proposal poll response', false);
     }
   }
 }

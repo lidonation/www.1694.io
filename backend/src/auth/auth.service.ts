@@ -305,9 +305,9 @@ export class AuthService {
         provider: savedOAuth.provider,
       };
     } catch (error) {
-      console.error('Error adding OAuth provider:', error);
+      Logger.error('Error adding OAuth provider', AuthService.name);
       throw new HttpException(
-        error.message || 'Error adding OAuth provider',
+        'Error adding OAuth provider',
         HttpStatus.INTERNAL_SERVER_ERROR,
       );
     }
