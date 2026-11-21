@@ -115,7 +115,8 @@ Severity: **High** blocks a primary job or misleads; **Medium** causes friction;
 │   └── Proposal                 /proposals/[id]
 ├── Learn
 │   ├── About DReps              /dreps                kept, linked from the directory (#232)
-│   └── CIP-1694                 /learn/cip-1694       moved from / (D1)
+│   ├── CIP-1694                 /learn/cip-1694       moved from / (D1)
+│   └── Constitution             /learn/cardano-governance-constitution   route decided 21 November 2026; page designed in #274
 ├── Voter                        /voters/[id]          reached from delegator lists and the wallet menu
 │   └── Impact                   /voters/[id]/impact
 ├── Account (wallet menu)
