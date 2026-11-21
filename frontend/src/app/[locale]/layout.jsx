@@ -3,20 +3,12 @@ import { AppRouterCacheProvider } from '@mui/material-nextjs/v16-appRouter';
 import { AppContextProvider } from '@/context/context';
 import { NextIntlClientProvider } from 'next-intl';
 import { setRequestLocale } from 'next-intl/server';
-import { Poppins } from 'next/font/google';
+import { getFontVariables } from '@/assets/fonts';
 import { notFound } from 'next/navigation';
 import '@/assets/styles/globals.css';
 import { ThemeProvider } from '@mui/material';
 import theme from '@/assets/theme';
 import ClientAnalyticsWrapper from '@/components/analytics/ClientAnalyticsWrapper';
-
-const poppins = Poppins({
-  weight: ['400'],
-  style: ['normal'],
-  subsets: ['latin'],
-  display: 'swap',
-  variable: '--font-poppins',
-});
 
 export function generateStaticParams() {
   // Generate static params for each locale, used in static generation methods.
@@ -39,6 +31,8 @@ async function RootLayout({ children, params }) {
   setRequestLocale(locale);
   if (!locales.variants.includes(locale)) notFound();
 
+  const fontVariables = await getFontVariables(locale);
+
   let messages;
   try {
     messages = (await import(`../../../messages/${locale}.json`)).default;
@@ -48,7 +42,7 @@ async function RootLayout({ children, params }) {
 
   return (
     // Set the document language
-    <html lang={locale} className={poppins.variable}>
+    <html lang={locale} className={fontVariables}>
       {/* Apply font class and suppress hydration warning. */}
       <body suppressHydrationWarning={true}>
         <NextIntlClientProvider locale={locale} messages={messages}>

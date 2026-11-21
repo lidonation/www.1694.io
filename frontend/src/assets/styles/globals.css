@@ -2,6 +2,7 @@
 
 @import 'tailwindcss';
 @import './tokens.css';
+@import './typography.css';
 
 @theme {
   --breakpoint-3xl: 1840px;
@@ -12,8 +13,6 @@
   --spacing-1\/4: 25%;
   --spacing-2\/3: 66.666667%;
   --spacing-3\/4: 75%;
-
-  --font-primary: var(--font-poppins);
 }
 
 /*

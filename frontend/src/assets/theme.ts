@@ -57,11 +57,11 @@ const theme = createTheme({
     },
   },
   typography: {
-    fontFamily: 'var(--font-poppins)',
+    fontFamily: 'var(--font-family-sans)',
     fontWeightLight: 400,
     fontWeightRegular: 400,
-    fontWeightMedium: 400,
-    fontWeightBold: 400,
+    fontWeightMedium: 600,
+    fontWeightBold: 600,
   },
 });
 

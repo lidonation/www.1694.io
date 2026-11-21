@@ -150,4 +150,26 @@ New code uses role utilities only: `bg-surface-raised`, `text-text-secondary`, `
 
 Use `p-space-1` through `p-space-9` (4, 8, 12, 16, 24, 32, 48, 64, 96 px), `gap-space-5`, `rounded-small`, `rounded-medium`, `rounded-large`, `rounded-pill` and `max-w-content` (1200 px). Spacing is namespaced deliberately: existing `p-5` stays at Tailwind's default 20 px. Breakpoint variants are `mobile:` (375 px reference), `tablet:` (768 px), `shell:` (1024 px), and `desktop:` (1280 px reference); emitted rem values follow Tailwind's breakpoint ordering at the standard 16 px initial font size. Existing `md:` and `lg:` remain unchanged.
 
-Legacy custom `--color-*` names are retained as aliases in the token file's `legacyColor` map. They pick up the nearest semantic role in both themes; this is a compatibility bridge, not a full dark-mode conversion of old screens (literal colours and MUI are unchanged). Font tokens and typography migration belong to ticket 0.2.
+Legacy custom `--color-*` names are retained as aliases in the token file's `legacyColor` map. They pick up the nearest semantic role in both themes; this is a compatibility bridge, not a full dark-mode conversion of old screens (literal colours and MUI are unchanged). Typography is generated separately as described below.
+
+## Typography
+
+The nineteen roles in `tokens.json` generate `src/assets/styles/typography.css`:
+
+```sh
+node scripts/generate-typography.cjs
+node scripts/generate-typography.cjs --check
+yarn test --maxWorkers=6
+```
+
+Commit the generated CSS and its reviewed Jest snapshot alongside a token change. Builds consume the committed output without running a generator. Sizes are rem values relative to the standard 16 px root, with mobile first and desktop sizes from the 768 px tablet breakpoint.
+
+Apply one `type-*` utility for family, size, line height and weight together: `type-title-2xl`, `type-title-xl`, `type-title-lg`, `type-title-md`, `type-title-sm`, `type-title-xl-mono`, `type-body-large`, `type-body`, `type-body-small`, `type-body-strong`, `type-label`, `type-caption`, `type-caption-strong`, `type-mono`, `type-mono-large`, `type-mono-small`, and `type-prose-h4` through `type-prose-h6`. Responsive/state variants work normally, for example `tablet:type-title-lg`. A title style never sets the semantic heading level. The three prose utilities are for user-written Markdown only; its renderer and the page heading hierarchy are separate tickets.
+
+Source Serif 4, Source Sans 3 and Source Code Pro are self-hosted by `next/font` in normal weights 400 and 600 with `display: swap`. `font-primary` remains an alias of the sans stack; MUI regular is 400 and medium/bold are 600. Sans and mono include self-hosted Noto Sans for the ada sign. Automatic system-font fallbacks are disabled so they cannot intercept that glyph before Noto Sans.
+
+`getFontVariables(locale)` adds the Noto Serif/Sans JP pair only for `ja`, or the SC pair only for `zh`. These faces have preloading disabled; font binaries are requested only when the matching variable classes and language are applied and the glyphs are used. Next may include their font-face CSS definitions in the shared layout stylesheet, but English and German do not activate or download CJK fonts. Enabling the additional locales and their messages belongs to #251; until then apply the locale classes and `lang` manually to verify them.
+
+Japanese/Chinese bodies and `type-body*` running text have 1.7 line height; labels and other roles keep their scale. Table figures and mono roles use tabular numerals. Use `tabular-nums` on amounts rendered in other type roles. `font-size-adjust: from-font` normalizes fallback x-height where supported; older browsers retain the normal family fallback.
+
+Browser regressions are in `cypress/e2e/Typography/fonts.cy.ts`. Run against a production build with `yarn cypress run --browser chrome --config baseUrl=http://localhost:3000 --spec cypress/e2e/Typography/fonts.cy.ts`. The CJK tests locate Next’s generated variable classes in the served CSS, apply the matching classes and document language, then check font loading and body/label leading. For an ada-glyph check, inspect a `type-mono` span containing only ₳ in Chromium’s Rendered Fonts panel: it must name Noto Sans. The CI browser job remains disabled until #366; do not treat it as a merge gate.
