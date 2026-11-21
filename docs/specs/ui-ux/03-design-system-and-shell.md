@@ -293,7 +293,7 @@ Asked for by Darlington on 19 November 2026: "Lets add a home icon to the top me
 
 1. From 1024 px the navigation starts with a home icon (Lucide `house`, 20 px, 44 px target) before DReps. It is a link to the home page with the accessible name "Home". The logo stays a link to the home page as well.
 2. On the home page the icon is the current item: primary text colour and the 3 px underline of the other items, with `aria-current="page"`. Elsewhere it is in the secondary text colour, like the other items.
-3. Below 1024 px the header has no navigation row. **Home** is the first entry of the mobile menu, as a word, above DReps. Specified, not drawn: the mobile menu boards are unchanged.
+3. Below 1024 px the header has no navigation row. **Home** is the first row of the mobile menu, above DReps, with the home icon (the same Lucide `house`) and the text "Home" (**decided by Darlington, 21 November 2026**: "On mobile lets add the icon and text 'Home'"; this replaces "as a word"). Its accessible name is "Home", said once, and it is the current row on the home page. Specified, not drawn: the mobile menu boards are redrawn with the row under [#367](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/367).
 4. The centred navigation is 52 px wider; the narrowest free space beside it at 1280 px is 201 px a side (Swahili).
 5. On the boards the icon is drawn from straight segments to match Lucide's `house`; the build uses the icon set (UI Build 0.5).
 
@@ -312,15 +312,15 @@ Boards [`Shell — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f
 
 ### 4.2 Navigation: Proposals as a menu, footer links and the mobile menu
 
-**Decided by Darlington, 19 and 20 November 2026.** The design is owned by [#245](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/245), which makes the shell change once; its boards are being drawn now, so nothing in this section is drawn on page `07 Shell` yet. Build tickets [#256](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/256) (header) and [#258](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/258) (mobile menu) follow it.
+**Decided by Darlington, 19, 20 and 21 November 2026.** The design is owned by [#245](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/245), which makes the shell change once; its boards are being drawn now, so nothing in this section is drawn on page `07 Shell` yet. Build tickets [#256](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/256) (header) and [#258](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/258) (mobile menu) follow it.
 
 | Part | Decided |
 | --- | --- |
 | Top navigation | **Proposals is a menu** ("#245 should carry Proposals as a menu") with two items: **Off chain** and **On chain**. The other items are unchanged |
 | Off chain | `/cardano-governance-proposals`, the budget proposals list. The old `/proposals` redirects to it, and an old `/proposals/<id>` to the matching proposal page ("yes redirect") |
 | On chain | `/cardano-governance-actions`, the governance action list ([#361](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/361)). One governance action is at `/cardano-governance-actions/<governance action id>` |
-| Footer | Two links, labelled **Off-chain proposals** (`/cardano-governance-proposals`) and **On-chain actions** (`/cardano-governance-actions`) ("Off-chain proposal and on-chain actions works", 20 November 2026); the menu items under Proposals in the top navigation stay "Off chain" and "On chain". Plus two **footer-only** links that are never in the header: **MBOs & Groups** (`/cardano-mbos-groups`) and **Cardano Entities** (`/cardano-funded-entities`) |
-| Mobile menu | The top navigation items first, then the footer-only links (MBOs & Groups, Cardano Entities) below them in a visually secondary treatment ("mobile menu carry the footer menus but below the top menus and different treatment for top menus") |
+| Footer | Two links, labelled **Off-chain proposals** (`/cardano-governance-proposals`) and **On-chain actions** (`/cardano-governance-actions`) ("Off-chain proposal and on-chain actions works", 20 November 2026); the menu items under Proposals in the top navigation stay "Off chain" and "On chain". Plus two **footer-only** links that are never in the header: **MBOs & Groups** (`/cardano-mbos-groups`) and **Cardano Entities** (`/cardano-funded-entities`). In the Explore column, **Notes** (`/dreps/notes`): the global Notes page, with notes from all DReps ([spec 08](08-notes-and-publishing.md), section 3.1). It is linked from the footer and from nowhere else (**decided 21 November 2026**: "linked and design page, link goes in the footer only"); the label "Notes" and its place in Explore are this document's. Its design is owed: [UI/UX 20](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/392) |
+| Mobile menu | **Home** first, with the home icon and the text "Home" (section 4.0, item 3; decided 21 November 2026). Then the top navigation items, then the footer-only links (MBOs & Groups, Cardano Entities) below them in a visually secondary treatment ("mobile menu carry the footer menus but below the top menus and different treatment for top menus"). **Notes is not one of them**: its link is in the footer only, so neither the header nor the mobile menu has an entry for it |
 
 The header and mobile menu rows of the table in section 4 describe the boards as drawn before these decisions; where they differ, this section governs.
 

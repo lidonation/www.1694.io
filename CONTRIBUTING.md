@@ -19,6 +19,11 @@ This document contains guidelines to help you get started and how to make sure y
 >   `main` is what the production pipeline (`production` job in
 >   `.gitlab-ci.yml`) deploys to www.1694.io — it is promoted by maintainers,
 >   never committed to directly.
+> - **Which branch to start from:** all new `release/2.0.0` work branches from
+>   `release/2.0.0` and merges back into it. Fixes for the currently live site
+>   target `dev`. `dev` is the Preview site; `main` is mainnet, the production
+>   site, so a fix merged into `dev` reaches production only when `dev` is
+>   promoted to `main`.
 > - **Issues / tickets:** use the
 >   [GitLab issues](https://git.2lovelaces.io/voltaire/www.1694.io/-/issues),
 >   not GitHub issues.
