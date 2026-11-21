@@ -17,7 +17,7 @@ Paths are relative to `frontend/src/` unless stated. Requirements are proposed b
 
 A visitor can read what a DRep did, epoch by epoch, check a voting record against the governance actions it belongs to, and see what a delegation counted in. Each governance action is described by one reference card wherever it appears, and every link that leaves 1694.io says where it goes.
 
-- **#241 (this document):** the Timeline and Votes tabs of a DRep profile, the Impact tab of a voter page, the governance reference card, the tally shown for each voting group, the external handoff pattern, and the owner's entry points for adding a vote rationale or turning a note into one.
+- **#241 (this document):** the Timeline and Votes tabs of a DRep profile, the Impact tab of a voter page, the governance reference card, the tally shown for each voting body, the external handoff pattern, and the owner's entry points for adding a vote rationale or turning a note into one.
 - **#240:** the profile and voter frames these tabs sit in (spec 06). This document changes one label there: the voter tabs read **Overview · Impact** (section 3).
 - **#238:** signing in, ownership and the transaction states. Publishing a rationale ends in a transaction and reuses those states; it does not define new ones.
 - **#242:** notes: reading, writing, visibility, the Notes tab and the note editor. This document draws a note only as a timeline entry and as the source of a rationale (section 9).
@@ -89,7 +89,7 @@ Boards `Votes …` on page 16.
 2. **Voting record.** One sentence ("41 votes on 46 governance actions"), one bar, and four counted labels: Yes, No, Abstain, Did not vote. A side card from 1024 px, above the list below.
 3. **Filters.** Three selects: Vote (All votes, Yes, No, Abstain, Did not vote), Action type, Status. They sit in a row from 768 px and stack below.
 4. **The list.** One full reference card (section 7) per governance action, newest first, **five per page** (decided), with the Pagination component ("Page 1 of 10 · 5 per page"; Previous and Next only below 768 px).
-5. **Where this comes from.** A side card: votes and action IDs from the chain; titles and rationales from each action's and each vote's own metadata, shown as published; tallies and thresholds per voting group; where an action opens.
+5. **Where this comes from.** A side card: votes and action IDs from the chain; titles and rationales from each action's and each vote's own metadata, shown as published; tallies and thresholds per voting body; where an action opens.
 
 ### 5.1 Governance actions the DRep did not vote on
 
@@ -133,7 +133,7 @@ In reading order: the labels (vote, type of action, status of the action) with t
 
 Every label is a word with a mark. Yes, No and Abstain differ by mark shape as well as colour.
 
-### 7.2 Tallies: one row per voting group that votes on that type of action
+### 7.2 Tallies: one row per voting body that votes on that type of action
 
 Decided on 19 November 2026: the card shows the tally of DReps, stake pools and the Constitutional Committee, but **only the groups that vote on that type of action**, each against its own threshold. A group that does not vote on it is left out. It is never drawn as an empty or zero bar.
 
@@ -273,7 +273,7 @@ On all three screens the main column is 1092 px and the side column stays 300 px
 
 | Screen | What the width is for | Rule at 1536 px | Board |
 | --- | --- | --- | --- |
-| Votes | **The tally beside the action** | A full card (section 7.1) has two columns. Left, 556 px: the badges, the title, the action ID with copy, the rationale box or "No rationale published", and the links. Right, 440 px, level with the title: the tally, one row per voting group, sentence first and bar second (section 7.2). The date and epoch stay at the top right corner. A card with no tally (reference missing, action not found) keeps one column. Five a page, unchanged; the list is about a fifth shorter | [`Votes — 1536 — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=f50c718d-933a-517e-8668-9d0c7e74a4a8&board-id=687a443e-fd0a-568a-8c3d-d0cff258d1f5) |
+| Votes | **The tally beside the action** | A full card (section 7.1) has two columns. Left, 556 px: the badges, the title, the action ID with copy, the rationale box or "No rationale published", and the links. Right, 440 px, level with the title: the tally, one row per voting body, sentence first and bar second (section 7.2). The date and epoch stay at the top right corner. A card with no tally (reference missing, action not found) keeps one column. Five a page, unchanged; the list is about a fifth shorter | [`Votes — 1536 — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=f50c718d-933a-517e-8668-9d0c7e74a4a8&board-id=687a443e-fd0a-568a-8c3d-d0cff258d1f5) |
 | Impact | The same card | As Votes, with the DRep who voted and "While delegated to …" in the left column | [`Impact — 1536 — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=f50c718d-933a-517e-8668-9d0c7e74a4a8&board-id=2c21b553-906b-5302-b8af-d0a8ef958148) |
 | Timeline | **The DRep's words beside the action** | A compact card (section 7.3) has two equal columns when it has words to show. Vote: badges across the top, then title, action ID and links on the left, and the rationale excerpt on the right, up to four lines instead of two. Note: title and Read note on the left, the excerpt on the right, up to four lines instead of two. A vote with no rationale, and the delegation and profile rows, keep one column. The date column, the rail and the epoch headings are unchanged | [`Timeline — 1536 — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=f50c718d-933a-517e-8668-9d0c7e74a4a8&board-id=8430f50c-1292-580d-81e2-ccee8be1edf9), [`Timeline — 1536 — dark`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=f50c718d-933a-517e-8668-9d0c7e74a4a8&board-id=2b484253-c636-5ab1-aa48-4278d916bfd4) |
 | Side column | Nothing new | Reading this timeline; Voting record and Where this comes from; By DRep and Where this comes from: as at 1280 px, 300 px wide | the same boards |
@@ -348,10 +348,10 @@ Boards changed or added for the 19 November answers:
 
 | Board family (page 16) | Board id of the 1280 px light board | What changed |
 | --- | --- | --- |
-| `Votes` (and every Votes state) | `2ff14fc6-e30f-5a93-8f31-98faf880ba2f` | A not-voted row in the list; tally rows for each voting group; the count line counts actions; ten pages of five |
+| `Votes` (and every Votes state) | `2ff14fc6-e30f-5a93-8f31-98faf880ba2f` | A not-voted row in the list; tally rows for each voting body; the count line counts actions; ten pages of five |
 | `Votes: owner` | `37674da5-4867-5b89-a134-f4d408b28b86` | Add rationale opens the new dialogs |
 | `Timeline: owner` | `4672b0dd-f191-50e4-b894-a7d80a6859c7` | "Use as vote rationale" on a note entry |
-| `Impact` (and every Impact state) | `e8b7d3df-b0f1-5b8c-88cd-fd07b165a88b` | Tally rows for each voting group; tabs read Overview · Impact |
+| `Impact` (and every Impact state) | `e8b7d3df-b0f1-5b8c-88cd-fd07b165a88b` | Tally rows for each voting body; tabs read Overview · Impact |
 | `Governance reference and handoff` | `25c054ff-2f22-582d-a1dd-125810defe07` | Not-voted and bootstrap-phase cards; the table of who votes on what; the "Did not vote" label; Cardanoscan; the explorer rule |
 | `Rationale: choose a source` | `7d82fd56-6f67-5ae9-ae46-c9da63d54903` | New |
 | `Rationale: write` | `a3b27633-a6f8-5627-af3f-66b703f243d5` | New |
