@@ -36,13 +36,15 @@ The page is titled "DReps", not "Available DReps", and opens with one sentence o
 Top to bottom, on `Directory — 1280 — light`:
 
 1. Header with DReps selected, and the breadcrumb Home / DReps.
-2. Title, lead sentence and the "What is a DRep?" link.
+2. Title ("DReps", the page's `h1`, in `title-xl`), lead sentence and the "What is a DRep?" link.
 3. The governance figures (section 3.1), then the source badge and "Epoch N · updated M minutes ago".
 4. Search, with Sort by on the right.
 5. Filters.
 6. The result count ("1,204 DReps", "37 DReps match", "2 DReps match “lovelace”").
 7. The list, then pagination with "Page 1 of 51 · 24 per page".
 8. Footer.
+
+Headings follow spec 03, section 2.2.1, which holds the outline of this page: one `h1`, then `h2` for the governance figures, the filters and the results, then `h3` for a DRep card's name below 1024 px.
 
 ### 3.1 Governance figures
 
@@ -130,7 +132,7 @@ Decided by Darlington on 19 November 2026: the large-desktop tier of 1536 px app
 
 States at 1536 px, written and not drawn: first load and loading the next page show a placeholder in all eight columns; search results, filters applied, filters open, sort open, no matches, could not load, stale data, names unavailable, ID copied, full ID shown and your DRep marked are the 1280 px states in the wider table. The filter panel and the sort menu keep their widths.
 
-To confirm at build time: the denominator of Share of power is the total the Outlook shows (delegated to DReps plus the two automatic options). If the directory should instead show the share among DReps only, the automatic rows show a dash.
+**Decided by Darlington, 20 November 2026 ("drep and automatic options"):** Share of power is a share of total voting power including the automatic options, that is, delegated to DReps plus Always abstain and Always no confidence, the total the Governance Outlook shows. Build ticket [#356](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/356).
 
 Checks for these boards are in spec 03, section 11.1 (revision 880).
 

@@ -40,7 +40,7 @@ A fourth badge, "Saved on GovTool" (info), marks the two steps whose result is s
 ## 3. Modal anatomy
 
 - A raised card, 480 px wide from 768 px, centred over the scrim (`overlay-scrim` at 55%). Below 768 px it is the screen width less 16 px each side, and its buttons stack full width with the main action first.
-- Title in `heading.4`, a 40 px close button, then the badge row, the body, and the actions: one primary button and at most one text button.
+- The title is the dialog's `h2`, in `title-sm`, and names the dialog; a dialog never adds an `h1` (spec 03, section 2.2.1; decided 20 November 2026). Then a 40 px close button, the badge row, the body, and the actions: one primary button and at most one text button.
 - A modal that needs an answer (Session ended, Signed out: account changed, Unsaved changes) has no close button. Escape and the scrim do nothing there.
 - Waiting on the wallet is the pending button "Waiting for wallet…" beside Cancel. Cancel always says what it leaves unchanged on the next screen.
 - Focus moves to the modal's title on open, stays inside it, and returns to the control that opened it on close. Changes of state inside an open modal (waiting, declined, failed) are announced. These are requirements for the build; Penpot cannot show them.
@@ -279,14 +279,17 @@ Added on 19 November 2026 at Darlington's request: "in the wallet dropdown menu,
 
 - **Signed in:** a Preferences row in the account menu, in every variant, above Sign out.
 - **Not signed in (proposal, to confirm):** the account menu sits behind the wallet button, so a visitor without a wallet would have no way in. Spec 03 already gives the wallet button a dropdown when no wallet is connected. The proposal is that this dropdown carries a Preferences row under Connect wallet, drawn as the fifth `Account menu` variant. The alternative is a Preferences link in the footer, which is easier to find for someone who never looks at the wallet button but puts a setting far from the controls it relates to. Both can coexist. Darlington to choose.
-- **Below 1024 px** the header's menu holds Language and Theme (spec 03). A Preferences row belongs in that menu beside them, signed in or not. It is specified here and not drawn: the shell boards on page `07 Shell` (wallet dropdown, mobile menu) were not changed, pending the answer above.
+- **Below 1024 px** the header's menu holds Language and Theme (spec 03). A Preferences row belongs in that menu beside them, signed in or not. It is specified here and not drawn: the shell boards on page `07 Shell` (wallet dropdown, mobile menu) were not changed, pending the answer above. The order of that menu was decided on 20 November 2026: the top navigation items first, then the footer-only links below them in a secondary treatment (spec 03, section 4.2).
 - Preferences is a dialog, not a route. It has the modal anatomy of section 3, 560 px wide from 768 px. Closing it returns focus to the row that opened it. No URL changes, so nothing about a preference can be shared or bookmarked by accident.
 
-### 15.2 The six preferences
+### 15.2 The six preferences, and a seventh
+
+A seventh preference, **Governance action view**, was decided on 19 and 20 November 2026 and is the second row of the table; its rules are section 15.10. The boards draw six groups.
 
 | Preference | Choices (default first) | What it changes | Grounded in |
 | --- | --- | --- | --- |
 | Block explorer | **Cardanoscan**, Cexplorer, AdaStat | Every "View transaction", address and DRep explorer link on the site, on mainnet and preview | Five call sites build `${urls.cexplorerUrl}/tx/{hash}` by hand today; the #238 build tickets and Darlington's answer on #241 set Cardanoscan as the default |
+| Governance action view | **1694.io**, GovTool, AdaStat | Which links a governance action carries, and in what order (section 15.10). It never changes a transaction, stake address or DRep link | Decided by Darlington, 19 and 20 November 2026 ([#361](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/361)); not drawn |
 | Theme | **System**, Light, Dark | The colour theme | Spec 03's theme menu (Light, Dark, Match system) |
 | Language | The browser's language if supported, otherwise **English**; six languages | The interface language | Spec 03's language menu; `[locale]` is part of every route |
 | Ada amounts | **Full** (₳ 2,960,000.00), Short (₳ 2.96M) | How amounts in lists and tables are written | `lib/utils.ts` has `formatAsCurrency` (full) and `shortNumber` (K, M, B) and pages choose between them case by case |
@@ -320,14 +323,14 @@ The header keeps its language and theme buttons (spec 03). They are not removed 
 | --- | --- | --- |
 | Theme | Quick switch from 768 px; in the menu below | The same three choices |
 | Language | Quick switch from 768 px; in the menu below | The same six languages |
-| The other four | Not in the header | Only here |
+| The other five | Not in the header | Only here |
 
 Language has one more rule. The language is part of every page address, and **a page address that names a language always wins**. Choosing a language in either place navigates to the same page in that language. The stored choice is used only when someone arrives at an address with no language in it.
 
 ### 15.4 Behaviour and storage
 
 - **No Save button.** A choice applies at once and is written at once. A status line confirms it: "Saved on this device". Done closes the dialog.
-- **Reset to defaults** puts all six back, removes the stored entry and says "Reset to defaults · saved on this device", with Undo while the dialog stays open.
+- **Reset to defaults** puts all seven back, removes the stored entry and says "Reset to defaults · saved on this device", with Undo while the dialog stays open.
 - **On this device only.** One versioned entry in the browser's local storage for the site, for example `1694.preferences` holding `{ "v": 1, "explorer": "cardanoscan", … }`. Only values that differ from the defaults need to be stored. An unknown key or value is ignored and its default used.
 - **Per browser, not per account.** Preferences are not linked to a wallet, a stake address or a DRep. Signing in, signing out or switching account does not change them, and signing out does not clear them. Another browser or device starts from the defaults. The mainnet and preview sites are different origins and keep separate preferences.
 - **Nothing is sent to the server.** Preferences are not added to API requests, not stored with the session and not reported. The dialog says so in its first line. Two points need care, and both are flagged for implementation: the theme must be applied before first paint from local storage by an inline script, not from a cookie; and the language of a bare address is chosen on the server today (`proxy.js` redirects every address without a language to `/en`), where local storage cannot be read. Remembering the language for such an address therefore needs either a redirect in the browser or a cookie, and a cookie is sent to the server. That choice is open (15.7).
@@ -348,7 +351,7 @@ One function builds every explorer URL from the kind of link, the identifier, th
 
 Only the Cexplorer transaction pattern is in the code today. The other patterns and the preview hosts were written from memory of those sites and could not be fetched while this was written (the explorers refuse automated requests). **Verify each one before it ships**, and make them configuration, not constants. If an explorer has no page for a kind of link on a network, that link falls back to the default explorer and does not break.
 
-The link text stays "View transaction ↗" whatever the preference; its accessible name includes the explorer ("View transaction on Cardanoscan, opens in a new tab"). AdaStat as the second link on a governance action (spec 07, section 8) is separate from this preference and does not change with it.
+The link text stays "View transaction ↗" whatever the preference; its accessible name includes the explorer ("View transaction on Cardanoscan, opens in a new tab"). Governance action links are separate from this preference and do not change with it: they follow the Governance action view preference (section 15.10; spec 07, section 8).
 
 ### 15.6 States, accessibility and coverage
 
@@ -380,9 +383,11 @@ The link text stays "View transaction ↗" whatever the preference; its accessib
 3. Theme and Language in Preferences and in the header always show the same value. A URL that names a language is never overridden.
 4. Every preference survives a reload and a sign-out, differs between two browsers, and is absent from every request the site makes.
 5. With storage blocked, choices apply for the tab, the warning is shown, and no page fails.
-6. Reset restores all six defaults and removes the stored entry.
+6. Reset restores all seven defaults and removes the stored entry.
 7. No preference stores or restores a filter, sort order, page or tab.
 8. Amounts being signed are written in full whatever the Ada amounts preference.
+9. The Governance action view group is shown and saves its choice whether or not the 1694.io governance action page exists. Until that page exists, every value gives GovTool then AdaStat and no link to 1694.io; once it exists the saved choice applies without asking again.
+10. With the page available: 1694.io chosen gives the 1694.io link alone; GovTool or AdaStat chosen gives the 1694.io link first and then the chosen one; the external view that was not chosen is never shown. Changing this preference leaves every explorer link unchanged, and the reverse.
 
 ### 15.9 What has and has not been checked
 
@@ -394,3 +399,19 @@ Checked on 19 November 2026 at Penpot revision 768, together with the #241 board
 - Board ids (1280 px light): Account menu `a65ed77d-1058-53a9-b06d-4793ea3a523d`, Preferences `8d316351-ed2f-56c2-a2f7-804d36ac6205`, saved `2dd44404-ca11-5016-ac1c-f6f054d45653`, could not save `4450359b-382c-5c9c-acdf-bed7647e1aa5`, reset `7f957076-7004-53a2-abb5-b49ca2487c91`.
 
 Not checked: the explorer URL patterns (15.5); any behaviour of local storage, which a design file cannot run; the shell boards on page 07, which still show the menu without a Preferences row; translations of the dialog, which is English only; no independent design review.
+
+### 15.10 Governance action view
+
+**Decided by Darlington, 19 and 20 November 2026.** 1694.io is getting its own governance action page, designed in [#361](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/361), and the reader chooses where a governance action opens. His words: "Since we're adding our own gov actions view, we will need to add our own link next to adastat and govtool. When the user selects our view, we only show our link. If they select either of the two, we show both our link (first), then their select pages that shows link. On pages that do we can go with their selection." Build tickets [#323](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/323) (the stored value), [#324](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/324) (the links), [#325](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/325) (the control) and [#327](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/327) (the reference card).
+
+1. **The preference.** A seventh group, Governance action view, with three choices: **1694.io** (default), GovTool and AdaStat. It is a chip group built like Block explorer and sits directly after it unless the boards come to say otherwise. It saves, announces "Saved on this device" and resets like the other groups, and every rule of section 15.4 applies to it.
+2. **Shown now** ("Governance action view setting: we can show them now", 20 November 2026; this replaces the earlier decision to hide it until the page is live). The group is visible and its choice is saved whether or not the 1694.io page exists.
+3. **Separate from Block explorer.** Its own stored value, default and list. Changing one never changes the other, although AdaStat is a choice in both.
+4. **Where links are shown as a set** (the governance reference card and the handoffs of spec 07, sections 7 and 8): with 1694.io chosen, only the 1694.io link. With GovTool or AdaStat chosen, the 1694.io link first, then the chosen one. The external view that was not chosen is not shown.
+5. **Where a place shows one link only** (the compact card on the Timeline), it follows the reader's selection: the 1694.io link when 1694.io is chosen, which is the default, otherwise the chosen external link.
+6. **On the governance action page itself the 1694.io link is left out.** Nothing is shown with 1694.io chosen; only the chosen external link with GovTool or AdaStat chosen.
+7. **Until the 1694.io page exists**, links keep GovTool then AdaStat for every saved value, a one-link place keeps GovTool, and no link to 1694.io is made. The line under the group's label says so; suggested wording, to confirm: "Your choice is saved. Until the 1694.io action page is available, action links use GovTool and AdaStat." When the page becomes available the saved choice applies without being asked for again.
+8. **Not governed by the preference: things only GovTool can do**, such as voting, registering as a DRep and proposal discussion. They link to GovTool whatever is chosen, as a branded, prominent call to action where feasible ("These should usually be branded and prominent CTA when feasible"). The look of that call to action is not drawn yet (#361).
+9. **The 1694.io link** goes to `/cardano-governance-actions/<governance action id>`. It is a link inside the site: same tab, no ↗. Its label is not designed yet (#361).
+
+Not drawn: the seventh group, the line under it, and the GovTool call to action. The Preferences boards show six groups.
