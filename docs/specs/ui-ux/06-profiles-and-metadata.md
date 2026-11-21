@@ -20,7 +20,7 @@ A visitor can understand a DRep's identity, self-published position and voting r
 - **#240:** public DRep profile, owner controls and metadata workflow, Delegators, voter overview and delegation history.
 - **#238:** connect/sign in, ownership checks and proof, network/account/session interruptions, transaction-signing machinery and delegation. Reuse its states and language; do not invent another verification wizard here.
 - **#241:** Timeline, Votes and voter Impact. This document specifies their navigation entry points only, not their content or metrics redesign.
-- **#242:** profile Notes content, read permissions and writing/editing notes. Adding the tab does not make restricted notes public. The global `/dreps/notes` feed remains deferred under the brief.
+- **#242:** profile Notes content, read permissions and writing/editing notes. Adding the tab does not make restricted notes public. The global `/dreps/notes` feed was deferred under the brief (decision D5); since 21 November 2026 [spec 08](08-notes-and-publishing.md), section 3.1, governs it: Darlington decided it is a linked and designed page, linked from the footer only.
 - No new social following, private profile metadata, grants, project/team profiles or script-wallet signing support is implied.
 
 ## 2. Current implementation: facts and gaps
