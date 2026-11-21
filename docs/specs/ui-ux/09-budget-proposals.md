@@ -60,7 +60,7 @@ Each was re-read in the source at the pinned commit on 19 November 2026. They ar
 | S8 | Filters and sort are restored from local storage (`proposal_filters`, `proposal_sort`) when the URL does not carry them | A link shows the same list to everyone: the URL alone decides | To file: section 17.3 |
 | S9 | The stale line is hard-coded English in [`page.tsx`][f-page-stale]; the CSV is assembled in the browser ([`ProposalDownloadButton.tsx`][f-dl]); the list API calls search `s` while the page calls it `search`; the poll calls go from the browser straight to GovTool's API host rather than through the 1694.io API | Smaller items for the build tickets: one name per parameter, translated strings, a download that covers the whole filtered cycle, and one origin for reads | To file: section 17.3 |
 
-#357 to #360 are not public, and this repository is. For S1 to S4 this document states the requirement only: the detail is tracked in those tickets and returns here once the fixes are released.
+#357 to #360 are not public, and this repository is. For S1 to S4, and for the three rows of section 2 that name those tickets, this section states requirements only. The detail of findings S1 to S4 is kept in those tickets and is restored here once the fixes are released. Earlier revisions of this file and of the related merge requests, which carried that detail, remain in the repository's history and in merge request history: history is not rewritten (decided 21 November 2026; section 16.3b). The remedy is the fix: #357 and #358 as hotfixes on the live site, and #359 and #360 for 2.0.
 
 
 ## 3. Routes and URL parameters
@@ -873,6 +873,7 @@ He wrote: "Please make all decisions going forward and close all loops on your o
 | --- | --- | --- | --- |
 | 43 | Whether a link between an entity and a wallet has to be proved again, and after how long | Decided 21 November 2026 by Q under Darlington's delegation ("Please make all decisions going forward and close all loops on your own"): accepted as section 10.1, requirement 11 states it. A link not proved again within 12 months reads "Last confirmed" with its date until it is | Section 10.1, requirement 11; #364 |
 | 44 | The stablecoin figures on the boards (section 8.4; section 17.2): sample figures or real ones | Decided 21 November 2026 by Q under Darlington's delegation ("Please make all decisions going forward and close all loops on your own"): they stay sample figures, labelled as sample on the boards, because the research dataset holds no milestone counts for these contracts. Real counts replace them only when a real contract's counts are supplied | Sections 8.4 and 17.2; boards in #367 |
+| 45 | What is done about the earlier description versions of merged merge requests that carried the detail of the findings of section 2.1 | Decided 21 November 2026 by Q under Darlington's delegation ("Please make all decisions going forward and close all loops on your own"): earlier description versions of merged merge requests are left as they are, on the same basis as the git history; removing them needs a signed-in Owner browser session and would not remove the text from the repository history | Sections 2 and 2.1 |
 
 ### 16.3 To confirm
 
