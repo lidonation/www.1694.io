@@ -81,6 +81,8 @@ Boards `Timeline …` on page 16.
 
 Notes on the timeline follow #242's visibility rules: a note the reader may not see is not listed and not counted. That filtering is specified in [spec 08, section 4](08-notes-and-publishing.md#4-who-can-read-what) and is decided on the server from the signed-in session (section 15 below).
 
+The Timeline of an automatic option (Always abstain, Always no confidence) shows delegation entries only: no votes, notes or profile entries, and no Show chips (decided by Darlington, 21 November 2026). What it shows and leaves out is in [spec 06, section 16.4](06-profiles-and-metadata.md#164-automatic-options-three-tabs-and-what-the-timeline-shows).
+
 ## 5. Votes
 
 Boards `Votes …` on page 16.
