@@ -6,8 +6,8 @@ import { setRequestLocale } from 'next-intl/server';
 import { getFontVariables } from '@/assets/fonts';
 import { notFound } from 'next/navigation';
 import '@/assets/styles/globals.css';
-import { ThemeProvider } from '@mui/material';
-import theme from '@/assets/theme';
+import { AppThemeProvider } from '@/components/providers/AppThemeProvider';
+import { ThemeInitScript } from '@/components/providers/ThemeInitScript';
 import ClientAnalyticsWrapper from '@/components/analytics/ClientAnalyticsWrapper';
 
 export function generateStaticParams() {
@@ -42,17 +42,22 @@ async function RootLayout({ children, params }) {
 
   return (
     // Set the document language
-    <html lang={locale} className={fontVariables}>
+    <html lang={locale} className={fontVariables} suppressHydrationWarning>
+      <head>
+        <meta name="emotion-insertion-point" content="" />
+        <meta name="color-scheme" content="light dark" />
+        <ThemeInitScript />
+      </head>
       {/* Apply font class and suppress hydration warning. */}
       <body suppressHydrationWarning={true}>
         <NextIntlClientProvider locale={locale} messages={messages}>
           <AppRouterCacheProvider>
-            <ThemeProvider theme={theme}>
+            <AppThemeProvider>
               <AppContextProvider>
                 {children}
                 <ClientAnalyticsWrapper />
               </AppContextProvider>
-            </ThemeProvider>
+            </AppThemeProvider>
           </AppRouterCacheProvider>
         </NextIntlClientProvider>
       </body>

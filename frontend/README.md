@@ -173,3 +173,48 @@ Source Serif 4, Source Sans 3 and Source Code Pro are self-hosted by `next/font`
 Japanese/Chinese bodies and `type-body*` running text have 1.7 line height; labels and other roles keep their scale. Table figures and mono roles use tabular numerals. Use `tabular-nums` on amounts rendered in other type roles. `font-size-adjust: from-font` normalizes fallback x-height where supported; older browsers retain the normal family fallback.
 
 Browser regressions are in `cypress/e2e/Typography/fonts.cy.ts`. Run against a production build with `yarn cypress run --browser chrome --config baseUrl=http://localhost:3000 --spec cypress/e2e/Typography/fonts.cy.ts`. The CJK tests locate Next’s generated variable classes in the served CSS, apply the matching classes and document language, then check font loading and body/label leading. For an ada-glyph check, inspect a `type-mono` span containing only ₳ in Chromium’s Rendered Fonts panel: it must name Noto Sans. The CI browser job remains disabled until #366; do not treat it as a merge gate.
+
+## Device theme
+
+`useTheme` from `@/hooks/useTheme` exposes `theme` (`light`, `dark` or
+`system`), `resolvedTheme`, `setTheme`, `isSaved` and `retry`. All consumers
+share one tab-local store. The header theme control and the later Preferences
+dialog must call this hook rather than creating their own state or storage.
+The visible control belongs to the header build ticket, not this foundation.
+
+The only persisted value is the optional `theme` field in the version-1
+`1694.preferences` local-storage entry. System removes that field, preserving
+sibling preferences, and removes the entry if only `v` remains. Invalid JSON,
+unknown versions and invalid theme values fall back to System. No cookie,
+request field or account/session state is used. Storage failures leave the
+choice active in memory for this tab; `isSaved` is false and `retry()` attempts
+the same choice again. Successful writes synchronize other open tabs.
+
+The locale layout inserts `themeInitScript` into the head through Next's
+`useServerInsertedHTML`, before the body is parsed. This keeps the fixed inline
+bootstrap outside client reconciliation, including under browser test injection.
+It resolves the stored choice before first paint. The client store then follows
+OS changes while System is selected. Keep the bootstrap self-contained: it is
+serialized as inline JavaScript and must not reference imported helpers. Keep
+Emotion's explicit insertion-point meta in this head: otherwise client module
+initialization can insert an extra meta before the bootstrap and break hydration.
+
+MUI has one CSS-variable palette whose values reference the generated role
+variables. It neither owns `data-theme` nor persists a second preference. Keep
+`storageManager={null}` and `colorSchemeNode={null}` on `AppThemeProvider`.
+MUI's native-color support permits CSS variables in its derived colors. Alert
+and other legacy component colors are explicitly mapped to roles so light-mode
+color derivations do not darken readable text in dark mode.
+
+Run `yarn test --maxWorkers=6`, `yarn typecheck`, `yarn lint`, `yarn format`
+and `yarn build`. With the built site running locally, use Chromium for the
+OS-emulation browser regression:
+
+```sh
+yarn cypress run --browser chrome --config baseUrl=http://127.0.0.1:3000 \
+  --spec cypress/e2e/Theme/theme.cy.ts
+```
+
+The browser test delays external scripts, samples the initial animation frames,
+checks a stored dark choice across reload and emulates live OS changes in
+System mode. Listing data is stubbed, not fetched from a deployed backend.

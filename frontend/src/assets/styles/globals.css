@@ -35,10 +35,47 @@
 
 html {
   @apply font-primary;
+  color-scheme: light dark;
+  background-color: var(--surface-page);
+  color: var(--text-primary);
+}
+
+html[data-theme='light'] {
+  color-scheme: light;
+}
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+  /* Retained screens still pair Tailwind neutrals with MUI text. */
+  --color-white: var(--surface-raised);
+  --color-black: var(--text-primary);
+  --color-gray-50: var(--surface-sunken);
+  --color-gray-100: var(--surface-sunken);
+  --color-gray-200: var(--border-subtle);
+  --color-gray-300: var(--border-control);
+  --color-gray-400: var(--text-secondary);
+  --color-gray-500: var(--text-secondary);
+  --color-gray-600: var(--text-secondary);
+  --color-gray-700: var(--text-primary);
+  --color-gray-800: var(--text-primary);
+  --color-gray-900: var(--text-primary);
+  --color-gray-950: var(--text-primary);
+  --color-blue-50: var(--surface-sunken);
+  --color-blue-800: var(--action-primary);
+}
+
+html[data-theme='dark'] .bg-gray-800,
+html[data-theme='dark'] .bg-zinc-800 {
+  background-color: var(--surface-sunken);
+  color: var(--text-primary);
+}
+
+html[data-theme='dark'] .bg-zinc-800 .text-white {
+  color: var(--text-primary);
 }
 
 body {
-  @apply bg-surface-page relative;
+  @apply bg-surface-page text-text-primary relative;
 }
 
 .base_container {
