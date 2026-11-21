@@ -70,6 +70,8 @@ Route reuse avoids unnecessary URL churn; the displayed progress has exactly two
 
 Profile navigation: **Profile · Timeline · Votes · Delegators · Notes**. Timeline/Votes/Notes destinations need their owning implementations before being presented as working links. Voter navigation: **Overview · Impact** (confirmed by Darlington on 19 November 2026; the page 15 voter boards read "Profile · Impact" until revision 722 and now match this document). These are navigation links with `aria-current`, not in-page widgets pretending to change the URL. Because each tab is its own page, the DRep's name is the `h1` on all five profile tabs and the shortened stake address, in `title-xl-mono`, is the `h1` on both voter tabs; the tab's name is an `h2` that is not drawn, and the tab's content is a section named by it (spec 03, section 2.2.1; decided 20 November 2026).
 
+**An automatic option has three of the five** (decided by Darlington, 21 November 2026; section 16.4): **Profile · Timeline · Delegators**, in the frame's own order. Votes and Notes are not offered for Always abstain or Always no confidence.
+
 “Back to DReps” restores the directory URL (search, sort, filters, page) when available, as in spec 05. On a directly opened profile it falls back to the directory. The browser Back button must still work. Delegator → voter → DRep is a real navigable path, not a modal trap.
 
 ## 4. Public DRep profile
@@ -113,7 +115,7 @@ One page contains:
 - **Advanced metadata:** preserve existing unknown supported fields on round trip. Keep raw JSON editing secondary, with parsing/schema errors and a warning about interoperability; do not silently drop extra fields or certify GovTool compatibility.
 - **Actions:** Review changes (primary), Save draft and Cancel/back as secondary actions. Save draft is not publish. After edits, review must show the latest saved values, not a stale hash or prior upload.
 
-Proposed validation: trim and require a nonblank name; validate optional email and payment-address syntax/network when present; validate URL schemes and render links safely; enforce documented schema/file limits at both client and server. Exact length, image MIME/size and metadata URL limits must be established against the supported backend/wallet/CIP contract before implementation. Do not invent limits from board dimensions or call current optional-string validation sufficient. Invalid input stays on Edit with an error summary and messages linked to each field.
+Proposed validation: trim and require a nonblank name; validate optional email and payment-address syntax/network when present; validate URL schemes and render links safely; enforce documented schema/file limits at both client and server. The limits are decided (Darlington, 21 November 2026) and listed field by field in section 16.1: the picture is JPG or PNG up to 5 MB, and the text and link lengths are what CIP-119 and GovTool accept. Do not take limits from board dimensions or call current optional-string validation sufficient. Invalid input stays on Edit with an error summary and messages linked to each field.
 
 ### 6.2 Review and publish
 
@@ -129,10 +131,12 @@ Present the existing two hosting choices without concealing them:
 
 | Choice | Required behaviour |
 | --- | --- |
-| Self host | Download the exact prepared file, enter its public URL, validate availability and matching content/hash. An explicit successful validation is required; failed, invalid and unavailable are separate outcomes |
+| Self host | Download the exact prepared file, enter its public URL, validate availability and matching content/hash. An explicit successful validation is required; failed, invalid and unavailable are separate outcomes. The check is made for a signed-in person only (decided 21 November 2026; section 16.5) |
 | Host on IPFS | Explain that 1694.io uploads the file to configured IPFS hosting; show uploading, failed/retry and ready states. Never label upload-only completion “Profile published” |
 
 No irreversible upload should be a hidden effect of Save draft. If the implementation cannot keep an image local until the explicit upload stage, disclose the upload before it happens and adjust the draft copy; this is a known difference from today's code. Image blobs/metadata must remain tied to the reviewed version.
+
+**The picture, under both choices** (decided by Darlington, 21 November 2026; section 16.3). A new picture is uploaded to IPFS by 1694.io whether the metadata file is hosted on IPFS or self-hosted, and the page says so before the upload happens. A self-hosting owner hosts the metadata file only.
 
 Final primary action: **Continue to signing**. It starts the shared transaction flow; do not add another numbered page. Show “Transaction · network fee”, the network, target DRep and metadata destination/hash. The wallet shows the actual fee before approval; a design sample is not a fee quote. Login-file/hardware paths use supported #238 signing/upload options, not a pretend browser-wallet button.
 
@@ -143,6 +147,7 @@ These are proposed safeguards; existing global storage keys do not provide them.
 - Scope a draft to account identity, DRep, network and schema version, with a timestamp and explicit saved/unsaved state. A local draft stays on this browser/device, is not a cloud backup, and can be lost when browser storage is cleared.
 - Save draft reports success only after persistence succeeds. Storage denied/full/unavailable keeps the form intact, reports that saving failed, and offers a safe metadata download where possible. Do not say “Saved” on a failed write.
 - Restore only a matching draft after identity checks. On wallet/account/network change, stop writes and follow #238. An old-account draft must not appear in the new account's form; retention of old-account drafts still needs an explicit policy (spec 04 leaves this open).
+- Drafts from before 2.0 are discarded, not migrated (decided by Darlington, 21 November 2026; section 16.2). They carry no account, DRep or network, so they cannot be given to anyone safely.
 - Leaving with unsaved changes offers Stay or Leave/discard unsaved edits; saving locally and publishing remain distinct. Session expiry or declined proof must not erase a valid matching draft.
 - Detect a changed published base version before publishing a stale local draft; offer review against current metadata rather than silently overwriting someone else's update. This requires a version/hash contract.
 - Never store private signing keys in drafts or include authentication tokens/signatures in downloadable draft exports. Signed metadata has its own format; do not conflate it with login credentials.
@@ -273,8 +278,8 @@ This specification was grounded in frontend source inspection; no wallet transac
 
 - Participation denominator/time window, live-stake versus voting-power interpretation, history ordering/current-target contract and any derived voter counts/date summaries need confirmation against API semantics. Do not claim new six-epoch metrics are already supported.
 - Freshness timestamps, positive metadata validation, scoped draft storage, conflict detection, transaction reconciliation and indexing completion may require backend/shared-client work; the frontend inspection does not prove those contracts exist.
-- The design proposes JPG/PNG up to 5 MB; this is a product limit, not verified server behaviour. Exact metadata/text/URL limits and a safe URL-fetch/validation policy must be established before build acceptance. UI validation alone is not a security boundary.
-- Old-account draft retention remains open under #238; this spec requires isolation, not a new retention promise.
+- JPG or PNG up to 5 MB and the text and link lengths of section 16.1 are decided product limits (21 November 2026), not verified server behaviour; the server enforces them in [UI Build 7.2](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/302). The fields for which neither CIP-119 nor GovTool states a limit are named in section 16.1 and left to the builder. The metadata check is for signed-in people (section 16.5). UI validation alone is not a security boundary.
+- Old-account draft retention remains open under #238; this spec requires isolation, not a new retention promise. Drafts from before 2.0 are a separate matter and are decided: discarded (section 16.2).
 - Script-based ownership/publishing support, hosting durability and hash/format interoperability have not been validated. Do not advertise guarantees from static screens.
 - Notes content and Timeline/Votes/Impact detail remain with #242/#241. Their tab approval does not mean their screens have been designed or implemented here.
 
@@ -400,3 +405,116 @@ Darlington: "instead of saying no name here we can use the abbreviated drep id".
 - On the build written as 1202, whole file: containment, target size, overlap and contrast **541,697 checks, none failed** (contrast 113,415); text fit from the font files **105,605 texts, none failed**. Not repeated on the build written as 1240, which differs only in the size of the ring.
 - Rendered by Penpot's own renderer at 1202: **31 boards** (Timeline at five sizes, themes and languages, its three new states, Impact and its open bubble, Profile and its open bubble, Delegators at four widths, Voter, Home, and a page 18 board for the header), 4,910 text blocks, none taller or wider than its box. The assistant looked at four: `Impact` and `Profile` at 1280 px light, the key figures on `Timeline` at 375 px light, and the header of `Proposals` at 1280 px light. The ring was not rendered again after it was enlarged.
 - Not checked: Penpot's own validation in the editor and the offline structural audit; no independent design review, and Darlington has not seen the boards. All figures on the boards are invented sample data.
+
+## 16. Decisions, 21 November 2026: limits, old drafts, the picture, automatic options and the metadata check
+
+Five questions put to Darlington on 21 November 2026, each with his answer in his own words. Each is **DECIDED**. Sections 1 to 15 are unchanged except where they now point here (sections 3, 6.1, 6.2, 7 and 12). Nothing here is built, and nothing here is drawn except where a board is named.
+
+| # | Question | Darlington | Status | Rule |
+| --- | --- | --- | --- | --- |
+| 17 | Image and field limits: JPG or PNG up to 5 MB; text and link lengths taken from what CIP-119 and GovTool accept? | "Yes" | **DECIDED** | 16.1; [UI Build 7.2](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/302) |
+| 18 | Old drafts: discard unpublished drafts from before 2.0, since they can't be tied to an account? | "Yes" | **DECIDED** | 16.2; [UI Build 7.10](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/310) |
+| 19 | Picture when self-hosting: 1694.io uploads it to IPFS in both cases, and says so before it happens? | "Yes" | **DECIDED** | 16.3; [UI Build 7.15](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/315) |
+| 20 | Automatic options: Profile and Delegators tabs only? | "Profile and Delegators and timeline since it shows the delegation history" | **DECIDED** | 16.4; [UI Build 7.6](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/306) |
+| 21 | Metadata check route: requires sign-in? | "yes" | **DECIDED** | 16.5; [UI Build 7.1](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/301) |
+
+### 16.1 Limits for the picture, the text and the links
+
+The picture is **JPG or PNG, up to 5 MB**. The text and link lengths are those CIP-119 and GovTool accept, read on 21 November 2026 from their published sources:
+
+- CIP-119: [the standard's text](https://github.com/cardano-foundation/CIPs/blob/c45413f9a292faceca8e4595f7183af97db06480/CIP-0119/README.md?plain=1#L66-L141).
+- GovTool: [the DRep form's field rules](https://github.com/IntersectMBO/govtool/blob/24bee4c9bd3216dde31ac1272ad03b182a4b073b/govtool/frontend/src/consts/dRepActions/fields.ts#L10-L82), [the number of links](https://github.com/IntersectMBO/govtool/blob/24bee4c9bd3216dde31ac1272ad03b182a4b073b/govtool/frontend/src/components/molecules/DRepDataForm.tsx#L19) and [the length of the address the file is stored at](https://github.com/IntersectMBO/govtool/blob/24bee4c9bd3216dde31ac1272ad03b182a4b073b/govtool/frontend/src/utils/isValidFormat.ts#L31-L40).
+- The ledger, for the anchor only: [`url = text .size (0 .. 128)`](https://github.com/IntersectMBO/cardano-ledger/blob/9ef91412eec246062fa811513bc7e3f5d472c0fb/eras/conway/impl/cddl/data/conway.cddl#L496).
+
+| Field | CIP-119 states | GovTool's form accepts | Limit for 1694.io |
+| --- | --- | --- | --- |
+| Name (`givenName`) | Compulsory. "Limited to 80 characters" | Required, at most 80 characters | Required, **80 characters** |
+| Objectives | "a maximum of 1000 characters" | At most 1000 characters | **1000 characters** |
+| Motivations | "a maximum of 1000 characters" | At most 1000 characters | **1000 characters** |
+| Qualifications | "a maximum of 1000 characters" | At most 1000 characters | **1000 characters** |
+| Picture (`image`) | A base64 image or the address of an image with its SHA-256 hash. No file type and no size is stated | An address or base64 text, checked by pattern. GovTool takes no file, so it has no file size limit | **JPG or PNG, up to 5 MB** (Darlington's decision; a limit on the file 1694.io takes, since neither source states one) |
+| Link label | Should not be blank. No length is stated | At most 80 characters | **80 characters** |
+| Link address (`uri`) | Exactly one for each link. No length is stated | Checked by pattern only. No length limit | No limit stated in either source. **(check: builder)** |
+| Number of links | No limit is stated | 7 of each kind of reference (Link, Identity) | **7** in the Links list. If Identity links become a list of their own, 7 there too |
+| Payment address | A Bech32 payment address for the same network. No length is stated | A valid receiving address (or an ADA Handle). No length limit | Form and network are checked (section 6.1); no length limit is needed beyond a valid address |
+| Email | Not a CIP-119 property | Not in GovTool's form | No limit stated in either source. **(check: builder)** |
+| Bio and other extra fields kept through the JSON-LD editor | Not CIP-119 properties | Not in GovTool's form | No limit stated in either source. **(check: builder)** |
+| Address of a self-hosted metadata file (the anchor) | Not stated in CIP-119 | At most 128 bytes | **128 bytes**, which is also the most the ledger accepts for an anchor |
+| Size of the whole metadata file | No limit is stated | No limit is stated | No limit stated in either source. **(check: builder)** |
+
+1. The server is the boundary: it enforces every limit above, and the Edit page reads the same values so both say the same thing (UI Build 7.2). The client checks are for the person's convenience (UI Build 7.11).
+2. A value marked "(check: builder)" has no number in either source. The builder proposes one in the build merge request and records it here; until then that field is not held to an invented number.
+3. GovTool counts a length the way the browser's form does. **(check: builder)** that 1694.io counts the same way on the client and on the server, so a statement of 1000 characters in any script is accepted by both or refused by both.
+4. A published profile that is already over a limit stays readable. The limits apply to what is saved and published from now on; the Edit page reports the field that is over and does not shorten it silently.
+5. Limits are not taken from how much text fits on a board.
+
+### 16.2 Drafts from before 2.0
+
+Unpublished drafts saved by the site before 2.0 are **discarded, not migrated**. They are kept under fixed names that carry no account, DRep or network (section 2, "Local draft"), so there is no safe way to say whose they are.
+
+1. On the first load after the release the old draft entries are removed, once, with no prompt. Nothing published is touched: the on-chain anchor and the hosted metadata file are as they were.
+2. The person is not told that a draft was restored, because none is. The Edit page opens from the published metadata.
+3. This is about drafts from before 2.0 only. What happens to the draft of an account that has signed out, under the new store, is unchanged: it stays isolated from every other account, and whether it is kept for that account's return is still open under #238 (section 7; section 12).
+
+### 16.3 The picture, when the file is self-hosted
+
+**1694.io uploads a new picture to IPFS under both hosting choices, and says so before it happens.** The metadata names the picture by its address and its hash, so the picture has to be hosted before the file can be prepared. A self-hosting owner hosts the metadata file only; they are not asked for a picture address.
+
+1. The notice is on Review and publish, with the hosting choice, whenever the draft holds a new picture. It is shown before the action that starts the upload: before the upload under Host on IPFS, and before the prepared file can be downloaded under Self host.
+2. Proposed wording, one line: "1694.io will upload your new picture to IPFS when you continue. It will be public, and it may stay retrievable after you change it." **(check: Darlington, wording)**. The spec had no wording for this notice.
+3. A picture that has not changed is not uploaded again, and the notice is not shown.
+4. Save draft still uploads nothing (section 7). The picture is uploaded once, at this step; a retry reuses a picture that already uploaded.
+5. If the picture cannot be uploaded, the image error state is shown and no file is prepared, under either choice.
+6. The picture's limits are those of section 16.1.
+
+Written, not drawn: the notice is not on the `Review and publish` boards.
+
+### 16.4 Automatic options: three tabs, and what the Timeline shows
+
+The profile of an automatic option (Always abstain, Always no confidence) has **three tabs: Profile, Delegators and Timeline**. It has no Votes tab and no Notes tab.
+
+| Tab | A DRep | An automatic option |
+| --- | --- | --- |
+| Profile | Shown | Shown, as on board `Profile: automatic option` |
+| Timeline | Shown | **Shown: the delegation history only** |
+| Votes | Shown | Not shown |
+| Delegators | Shown | Shown |
+| Notes | Shown | Not shown |
+
+1. The three are links in the frame's own order, Profile · Timeline · Delegators, and the section selector below 768 px has the same three entries. The option's name is the `h1` on all three.
+2. **What the Timeline shows.** The delegation entries of [spec 07, section 16.2](07-activity-and-governance.md#162-delegation-entries), with the option in the place of the DRep:
+
+| Shown | As |
+| --- | --- |
+| A wallet starts delegating to the option | "New delegator", its stake with +, and "Came from *name*" (a DRep's name or abbreviated ID, or the other automatic option) or "First delegation" |
+| A wallet stops delegating to the option | "Delegator left", its stake with −, and "Moved to *name*" by the same rule, or "Stopped delegating" |
+| A delegator's stake grew or shrank | "Delegated stake increased" or "Delegated stake decreased", the change with its sign and "Now ₳ …", for a change that passes the threshold of spec 07, section 16.2, item 4 |
+| Several delegation changes in a day | The bundle, with its counts and "Show all" |
+| Around the entries | The source line; epoch groups, newest first, with empty epochs collapsed; "Load older activity"; the side column with Reading this timeline and, in Activity in numbers, **Delegation changes** only |
+
+3. **What it leaves out**, because none of it exists for an automatic option:
+
+| Left out | Why |
+| --- | --- |
+| Vote entries and the compact reference card | Nobody casts a vote for an automatic option. Its stake is counted as Abstain or No confidence on every action, which is not an event |
+| Note entries, and "Use as vote rationale" | An automatic option has no owner and writes nothing |
+| Profile entries: registration, metadata update, claim | An automatic option is not registered, has no metadata and cannot be claimed |
+| The Show chips (Votes, Delegations, Notes) | There is one kind of entry, so there is nothing to filter. "Nothing matches" cannot occur |
+| In Activity in numbers: Votes cast, Votes by epoch, Votes with a rationale | There are no votes |
+| The owner's band and controls | There is no owner |
+
+4. Loading, no activity, could not load and stale data are the states of spec 07, section 10. The sentences that say "this DRep" name the option.
+5. Spec 07, section 16.4, item 4 is unchanged: the voter page of an address on an automatic option shows neither Impact card.
+6. **(check: Darlington)** The last line of the list. A DRep's reads "Start of the record. This DRep registered in epoch 507."; an automatic option was never registered. Proposed: "Start of the record. The first delegation to this option was in epoch 507."
+7. **(check: Darlington)** What the address of the Votes or Notes tab does for an automatic option, when someone types it or follows an old link. Proposed: it opens the option's Profile tab.
+8. **(check: builder)** That the timeline API can supply delegations to and away from the two automatic options, with stake changes. Whether a delegation to an automatic option is recorded was not established when the backend was read ([UI Build 8.4](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/322)); the events themselves belong to [UI Build 8.3](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/321).
+
+Written, not drawn: no board shows the Timeline of an automatic option, or the frame with three tabs. Drawing them is in [#367](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/367).
+
+### 16.5 The metadata check requires sign-in
+
+The check that a self-hosted metadata file is reachable and matches (section 6.2, Self host) is made **only for a signed-in person**.
+
+1. A request without a session is refused, and no address is fetched for it.
+2. Both places that use the check are already signed-in owner flows: the hosting step of the profile update (UI Build 7.15) and the hosting step of a vote rationale, which reuses it (UI Build 8.16). Nothing signed out needs it.
+3. If the session ends while the person is on Review and publish, the page follows the shared recovery of #238 (section 8, "Ownership/session/network blocked") and returns to Review with the address still filled in. It is not reported as "could not reach the URL", and Continue to signing stays disabled until a check has matched.
