@@ -23,6 +23,7 @@ import {
 export const usePdfTokenManager = () => {
   const {
     signMessage,
+    setUserInfo,
     wallet: { stakeKeyBech32 },
     user: { externalLogins },
   } = useWallet();
@@ -74,6 +75,28 @@ export const usePdfTokenManager = () => {
       }
     }
 
+    const forgetSavedLogin = () => {
+      deleteDataFromSession('pdfUserJwt');
+      deleteDataFromSession('pdfUserRefreshToken');
+      setUserInfo({
+        externalLogins: { [OAuthProviderType.GOVTOOLS]: undefined },
+      });
+    };
+    if (externalLogins?.[OAuthProviderType.GOVTOOLS]?.jwt) {
+      try {
+        await getOAuthProvider({
+          stakeKeyBech32,
+          provider: OAuthProviderType.GOVTOOLS,
+        });
+      } catch (error) {
+        if (error?.response?.status === 404) {
+          forgetSavedLogin();
+          return { tokenExists: false };
+        }
+        throw error;
+      }
+    }
+
     // Token exists, check if it's expired or about to expire
     try {
       const decodedJwt = decodeJWT() as GovToolsJwtPayload;
@@ -109,8 +132,9 @@ export const usePdfTokenManager = () => {
             }
             return { tokenExists: true, tokenRefreshed: true };
           } catch (refreshError) {
-            addErrorAlert('Error refreshing token:', refreshError);
-            deleteDataFromSession('pdfUserJwt');
+            forgetSavedLogin();
+            if (refreshError?.response?.status !== 404)
+              addErrorAlert('Error refreshing token:', refreshError);
             return { tokenExists: false, refreshFailed: true };
           }
         }

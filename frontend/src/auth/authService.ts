@@ -13,6 +13,7 @@ import {
 } from '../../types/auth';
 import { CardanoApiWallet } from '@/models/wallet';
 import { userLogin } from '@/services/requests/userLogin';
+import { getSessionToken } from './session';
 import { LOGIN_TOKEN_1694 } from '@/constants/storage';
 
 /**
@@ -122,14 +123,7 @@ export class AuthenticationService {
 
   async reconnect(): Promise<AuthResult> {
     const lastProvider = getItemFromLocalStorage(ACTIVE_PROVIDER_LS_KEY);
-    const { decodeToken } = await import('@/lib');
-    const existingToken = getItemFromLocalStorage(LOGIN_TOKEN_1694);
-    let isTokenValid = false;
-
-    if (existingToken) {
-      const { isExpired } = decodeToken(existingToken);
-      isTokenValid = !isExpired;
-    }
+    const isTokenValid = !!getSessionToken();
 
     if (lastProvider && this.providers[lastProvider]) {
       const provider = this.providers[lastProvider];
@@ -139,26 +133,27 @@ export class AuthenticationService {
           const result = await provider.reconnect({ silent: isTokenValid });
 
           if (result.success) {
-            this.setActiveProvider(lastProvider);
-            if (result.walletApi) {
-              this.walletApi = result.walletApi;
-            }
-
-            if (!isTokenValid && result.accountInfo?.loginCredentials) {
+            if (!isTokenValid) {
+              if (!result.accountInfo?.loginCredentials) {
+                throw new Error('Please sign in again');
+              }
               const loginRes = await this.login({
                 signature: result.accountInfo.loginCredentials.signature!,
                 signatureKey: result.accountInfo.loginCredentials.key!,
                 stakeKey: result.accountInfo.stakeKeyBech32!,
                 method: lastProvider as AuthMethod,
               });
-              if (loginRes.success) {
-                setItemToLocalStorage(
-                  LOGIN_TOKEN_1694,
-                  loginRes.response.access_token,
-                );
-              }
+              if (!loginRes.success) throw new Error('Please sign in again');
+              setItemToLocalStorage(
+                LOGIN_TOKEN_1694,
+                loginRes.response.access_token,
+              );
             }
 
+            this.setActiveProvider(lastProvider);
+            if (result.walletApi) {
+              this.walletApi = result.walletApi;
+            }
             return result;
           }
         } catch (error) {
