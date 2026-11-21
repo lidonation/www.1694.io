@@ -399,7 +399,9 @@ The link text stays "View transaction ↗" whatever the preference; its accessib
 - At 375 px the dialog is the screen width less 16 px each side, chips wrap, and Done is full width above Reset to defaults.
 - 16 new boards (four states at 1280 and 375 px, light and dark). The 16 `Account menu` boards were redrawn with the new row and variant, including the five translated languages. The Preferences dialog itself is drawn in English only; "Preferences" in the menu is translated, as an unreviewed draft.
 
-### 15.7 For Darlington to confirm
+<a id="157-for-darlington-to-confirm"></a>
+
+### 15.7 Confirmed by Darlington, 21 November 2026
 
 Nothing is left to confirm. The four points this section listed were answered by Darlington on 21 November 2026:
 

@@ -435,7 +435,7 @@ Decision 8. One board family per group: `Proposal: on chain, Intersect`, `Propos
 
 Rules:
 
-- **Stablecoin milestones.** Where a vendor contract pays in a stablecoin, "awarded in ada, paid in ada" does not hold. Progress is then shown as **milestones completed** (3 of 12), and the amounts are in the milestone list. The rule is stated on the Intersect board; a board with a stablecoin contract is **not drawn**, because the research dataset holds no milestone counts for those contracts.
+- **Stablecoin milestones.** Where a vendor contract pays in a stablecoin, "awarded in ada, paid in ada" does not hold. Progress is then shown as **milestones completed** (3 of 12), and the amounts are in the milestone list. The rule is stated on the Intersect board; a board with a stablecoin contract is **not drawn**, because the research dataset holds no milestone counts for those contracts. When it is drawn (#367), its figures stay sample figures, labelled as sample on the board; real counts replace them only when a real contract's counts are supplied (decided 21 November 2026 by Q under Darlington's delegation ("Please make all decisions going forward and close all loops on your own"); section 16.3b, decision 44).
 - **Returns on a single Intersect proposal read "Not attributable to one proposal".** Intersect sweeps returns from one contract shared by every proposal it administers, so the chain does not say which proposal a return came from; the card gives the cycle's figure instead. **A true 0** is shown only where the chain shows none for that record (the two lump-sum groups), and the card says what was scanned. PRAGMA's return is measured per withdrawal: ₳ 920,400.
 - The body of an off-chain proposal (problem statement, benefit, cost breakdown, supporting links, comments) is the first pass's design and stays as drawn on the sample boards (section 11). It is shown where the group's tool provides it; no real off-chain proposal text was imported, so the real boards do not carry it.
 
@@ -867,11 +867,12 @@ Two answers, each in his words. Decision 41 closes item 26 of section 16.3, whic
 
 ### 16.3b Decided by Q under Darlington's delegation, 21 November 2026
 
-He wrote: "Please make all decisions going forward and close all loops on your own". This row is Q's decision under that delegation, not his words.
+He wrote: "Please make all decisions going forward and close all loops on your own". These rows are Q's decisions under that delegation, not his words.
 
 | # | Point | Decided | Where |
 | --- | --- | --- | --- |
 | 43 | Whether a link between an entity and a wallet has to be proved again, and after how long | Decided 21 November 2026 by Q under Darlington's delegation ("Please make all decisions going forward and close all loops on your own"): accepted as section 10.1, requirement 11 states it. A link not proved again within 12 months reads "Last confirmed" with its date until it is | Section 10.1, requirement 11; #364 |
+| 44 | The stablecoin figures on the boards (section 8.4; section 17.2): sample figures or real ones | Decided 21 November 2026 by Q under Darlington's delegation ("Please make all decisions going forward and close all loops on your own"): they stay sample figures, labelled as sample on the boards, because the research dataset holds no milestone counts for these contracts. Real counts replace them only when a real contract's counts are supplied | Sections 8.4 and 17.2; boards in #367 |
 
 ### 16.3 To confirm
 
@@ -929,7 +930,7 @@ Not made in this merge request. Specs 03, 04, 07 and 08 are being amended in !54
 
 - Intersect 2025: the 155 proposals that did not reach the chain, and the Yes and No shares of the poll per proposal.
 - A proposal with both halves real: on-chain record and off-chain text.
-- A real open cycle. A stablecoin contract with its milestone counts.
+- A real open cycle. A stablecoin contract with its milestone counts. The stablecoin figures on the boards stay sample figures, labelled as sample (section 16.3b, decision 44).
 - What chain data alone cannot give: who the vendor is as a structured field, what was first asked for, why a milestone was paused or cancelled, delivery against milestones, fiat value, fees kept by an administrator, and payments made after funds leave a contract.
 
 ### 17.3 What the build needs from the API
