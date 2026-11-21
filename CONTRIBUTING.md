@@ -224,15 +224,15 @@ During development, on every PR;
 
 #### React
 
-Please see [React Style Guide](./docs/style-guides/react/).
+Please see React Style Guide.
 
 #### CSS in Javascript
 
-Please see [CSS in Javascript Style Guide](./docs/style-guides/css-in-js/).
+Please see CSS in Javascript Style Guide.
 
 #### CSS / SASS
 
-Please see [CSS / SASS Style Guide](./docs/style-guides/css-sass/).
+Please see CSS / SASS Style Guide.
 
 #### Haskell
 

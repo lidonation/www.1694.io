@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Ticket | [#237](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/237) |
-| Status | **Ready for review.** Everything the ticket asks for is drawn and checked on Penpot revision 234. Foundation colours, header, icon set and favicon were approved or directed by Darlington on 15 and 16 November 2026. Awaiting his review: components, shell, home, the two Learn pages, the system pages and the shared library |
+| Status | **Ready for review.** Everything the ticket asks for is drawn and checked on Penpot revision 234. Foundation colours, header, icon set and favicon were approved or directed by Darlington on 15 and 16 November 2026. **Action: Darlington:** review components, shell, home, the two Learn pages, the system pages and the shared library |
 | Depends on | [`01-redesign-brief.md`](01-redesign-brief.md) (decisions D1–D8), [`02-brand-and-logo.md`](02-brand-and-logo.md) (identity, typeface) |
 | Penpot | File [1694.io 2.0](https://penpot.2lovelaces.io/?screen=workspace&team-id=d80f2735-27cc-8194-8008-648e6a3bb597&project-id=c3a5d485-2367-8175-8008-649c955fd040&file-id=567e025f-9099-812e-8008-f346ae1e37b3) (`567e025f-9099-812e-8008-f346ae1e37b3`), revision 234, pages `05 Foundations` to `12 Prototype`. The file is published as a shared library |
 | Tokens | [`assets/tokens.json`](assets/tokens.json) |
@@ -285,7 +285,7 @@ Behaviour:
 Open points:
 
 - **Copy.** All text on these boards is working copy. The German, Swahili, Vietnamese, Japanese and Chinese text is draft translation awaiting community review.
-- **Footer wording.** The footer line and the "Project" links are placeholders to be confirmed.
+- **Footer wording.** Decided 21 November 2026 by Q under Darlington's delegation ("Please make all decisions going forward and close all loops on your own"): the line under the logo is the home page title, as section 5 states and as drawn; the footer's links are those of section 4.2; the "Project" links stay as drawn, and one whose destination does not exist when the footer is built is left out instead of linking to a placeholder (section 11.0a, row 5).
 
 ### 4.0 Home icon in the navigation
 
@@ -331,9 +331,9 @@ The header and mobile menu rows of the table in section 4 describe the boards as
 | Part | Decided |
 | --- | --- |
 | Signed out | The wallet button's dropdown holds the network label and **one Connect wallet button**. It does not list the wallets found and has no link for newcomers: Connect wallet opens the sign-in dialog, which lists the wallets and has the state for a browser with none ([spec 04](04-wallet-and-ownership.md), section 4). The Preferences row under the button stays, as drawn ([spec 04](04-wallet-and-ownership.md), section 15.1). There is no sign-out row here |
-| Signed in | The last row of the connected wallet and preferences dropdown reads exactly **Sign out / switch wallet**, set apart below a divider. It replaces "Sign out", which replaced "Disconnect" on 17 November 2026 |
+| Signed in | The last row of the connected wallet and preferences dropdown reads exactly **Sign out / switch wallet**, set apart below a divider. It replaces "Sign out", which replaced "Disconnect" on 17 November 2026. **A session signed in with a login file keeps "Sign out"**, since there is no wallet to switch (decided 21 November 2026 by Q under Darlington's delegation ("Please make all decisions going forward and close all loops on your own"); [spec 04](04-wallet-and-ownership.md), section 10; section 11.0a, row 1) |
 | What the row does | It ends the session and returns the header to the signed-out state. From there Connect wallet signs in with another wallet. That is the whole of "switch wallet": there is no separate switch flow ([spec 04](04-wallet-and-ownership.md), section 10) |
-| Mobile menu | The signed-in menu's sign-out row carries the same label, "Sign out / switch wallet". Signed out, the menu has the one Connect wallet action it already had |
+| Mobile menu | The signed-in menu's sign-out row carries the same label, "Sign out / switch wallet", and "Sign out" for a login file. Signed out, the menu has the one Connect wallet action it already had |
 | Boards | The wallet dropdown and mobile menu on page `07 Shell` and the `Account menu` boards of page `13 Wallet and account` still read "Sign out", and the signed-out dropdown still lists wallets. Redrawn under [#367](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/367) |
 
 Build tickets: [#257](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/257) (the dropdown), [#258](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/258) (the mobile menu) and [#281](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/281) (the account menu variants).
@@ -347,13 +347,13 @@ Job: tell a visitor what 1694.io is and get them to a DRep. Primary action: sear
 | Region | What is drawn | Rules |
 | --- | --- | --- |
 | Opening | Title "Cardano Voltaire Governance & Treasury Explorer", the page's `h1`, in `title-2xl`, one sentence, search field with a Search button, and two links: Browse all DReps, What is a DRep? | Search is the only primary button in the page body (**confirmed by Darlington, 21 November 2026**: "Yes, search stays the only primary"). The same field and button stack at 375 px. The title is also the line under the logo in the footer |
-| Governance Outlook | Four items on ruled lines, then the source, the epoch and time of the last update, and a View analytics button that goes to `/analytics` | Beside the opening at 1280 px, under it below 1024 px. A figure that does not fit beside its label goes on the line under it |
+| Governance Outlook | Four items on ruled lines, then the source, the epoch and time of the last update, and a View analytics button that goes to `/analytics`, the Treasury tab of Analytics (section 6.3) | Beside the opening at 1280 px, under it below 1024 px. A figure that does not fit beside its label goes on the line under it |
 | – Active / registered DReps | "812 / 1,204" with one bar showing the active share and its percentage | |
 | – Voting power | The total, one stacked bar, and three figures: delegated to DReps, always abstain, always no confidence | Amounts are shortened to two decimals with a unit (₳ 5.21B, ₳ 212.46M). Each part has a square mark in its bar colour and its percentage, so colour is not the only cue |
 | – Live / total governance actions | "7 / 63" | No chart. **The live number is coloured and pulses faintly** (section 5.2) |
 | – Withdrawn / In Treasury | "₳ 312.40M / ₳ 1.68B" | No chart |
 | DRep band | Visitor: "Are you a DRep?" with Claim your profile. Connected: who you delegate to, with View their timeline and Change DRep. Owner: your profile's status, with Edit your profile and Write a note | One band, three variants; never two at once. Sits above recent activity |
-| Recent activity | The seven latest votes, notes and delegations. Each row: what happened (badge), who, on what, when. Ends with See all activity, which goes to `/cardano-governance-pulse` | A vote names the governance action as a link that opens GovTool, which the section says once. A note shows its title in quotes. A delegation shows the amount and the delegator's stake address. **Delegations under ₳ 500 are not shown here** (decided 21 November 2026; section 5.3, row 1). Names wrap to two lines before they truncate. On phones the badge leads the row |
+| Recent activity | The seven latest votes, notes and delegations. Each row: what happened (badge), who, on what, when. Ends with See all activity, which goes to `/cardano-governance-pulse`, the live Pulse page (section 6.3; design in [#273](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/273)) | A vote names the governance action as a link that opens GovTool, which the section says once. A note shows its title in quotes. A delegation shows the amount and the delegator's stake address. **Delegations under ₳ 500 are not shown here** (decided 21 November 2026; section 5.3, row 1). Names wrap to two lines before they truncate. On phones the badge leads the row |
 | Learn | Two cards: About DReps, CIP-1694 | The CIP card says it is a long read in English |
 | On GovTool | GovTool's mark and blue palette, what happens there, and a **secondary** button that opens it | The button is secondary, with the external-link arrow ↗, so that Search stays the page's only primary button (**decided by Darlington, 21 November 2026**: "Yes, search stays the only primary"). A board that draws it as a primary button is redrawn under [#367](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/367). External: the label carries ↗ and a caption names the site and network. The mark is GovTool's `AppLogo.svg` from the IntersectMBO/govtool repository (Apache-2.0); its colours are GovTool's, not library colours |
 
@@ -436,7 +436,7 @@ The CIP text is shown in its original language in every locale. Links to the old
 | Loading | Title stays; contents and body are placeholders; "Loading CIP-1694…" |
 | Error | "We could not load CIP-1694", the reason, Try again and Read on GitHub |
 
-Where the workstream content comes from: governance actions from the Koios `proposal_list` endpoint and pull requests from `cardano-foundation/CIPs`, both read on 17 November 2026; the constitution's versions from `IntersectMBO/cardano-constitution`. One item is marked "Not found": we could not find a published amendment to the constitution's guardrails for the Leios parameters. The list is editorial content and needs an owner and a way to keep it current when it is built.
+Where the workstream content comes from: governance actions from the Koios `proposal_list` endpoint and pull requests from `cardano-foundation/CIPs`, both read on 17 November 2026; the constitution's versions from `IntersectMBO/cardano-constitution`. One item is marked "Not found": we could not find a published amendment to the constitution's guardrails for the Leios parameters. **The list has no owner at Lido Nation (decided by Darlington, 21 November 2026):** "Ongoing workstream can belong be awarded or carried by any group within cardano... None of them are currently attached to lido". Each item names the group that carries it. How the list is kept current is left to implementation.
 
 Ongoing workstreams and History of the conversation are in English on every language board; they are not translated yet.
 
@@ -454,7 +454,23 @@ The Constitution route was **decided by Darlington on 21 November 2026**: "Yes, 
 
 One rule is decided for Pulse ahead of its design (21 November 2026; section 5.3, row 1): delegations under ₳ 500, which the home page leaves out, are shown on Pulse grouped.
 
-They are not designed. In the prototype each is a placeholder board marked "Page to build later". None has a ticket yet.
+They are not designed yet. In the prototype each is a placeholder board marked "Page to build later". Each has a design ticket: Analytics [#272](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/272), Pulse [#273](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/273), Constitution [#274](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/274). The decisions below were taken ahead of those designs on 21 November 2026; the ones marked Q are Q's under Darlington's delegation, not his words (section 11.0a).
+
+**Analytics is a tabbed page (decided by Darlington, 21 November 2026):** "tabs for each set in this order: treasury, drep, governance actions". The tabs, in order:
+
+| Tab | Route | Decided by |
+| --- | --- | --- |
+| Treasury | `/analytics` | Darlington (the tab and its place); Q (the route) |
+| DReps | `/analytics/dreps` | Darlington (the tab and its place); Q (the route) |
+| Governance actions | `/analytics/governance-actions` | Darlington (the tab and its place); Q (the route) |
+| Voting bodies | `/analytics/voting-bodies` | Q |
+| Delegation | `/analytics/delegation` | Q |
+
+Voting bodies and Delegation as the fourth and fifth tabs, and the five routes: decided 21 November 2026 by Q under Darlington's delegation ("Please make all decisions going forward and close all loops on your own"). With them: per-DRep rankings stay in the directory ([spec 05](05-drep-discovery.md)), and budget proposals are not a tab, because they have their own pages ([spec 09](09-budget-proposals.md)). Each tab is its own address and the URL alone decides the tab. View analytics on the home page lands on Treasury.
+
+**Pulse is live (decided by Darlington, 21 November 2026):** "Automatic and live/realtime as events come in newest on top, endless scrolling on both ends with browser supported urls". The newest event is on top, the list scrolls without end towards older and newer events, and a position in it has an address. Two points are Q's: new events arrive automatically only while the reader is at the top of the list, so nothing moves under a reader who has scrolled down; and the position is addressed as `?at=<anchor>` on the route above, `/cardano-governance-pulse?at=<anchor>` (decided 21 November 2026 by Q under Darlington's delegation ("Please make all decisions going forward and close all loops on your own")).
+
+**The Constitution page compares versions (decided by Darlington, 21 November 2026):** asked whether comparing versions is out of scope for the first version, "Lets include it". The comparison is part of the Constitution page, under `/learn/cardano-governance-constitution`, and `/learn/cip-1694` keeps its address (decided 21 November 2026 by Q under Darlington's delegation ("Please make all decisions going forward and close all loops on your own")).
 
 ### 6.4 At 1536 px
 
@@ -560,23 +576,23 @@ Checked on 17 November 2026 on Penpot revision 234, covering every board except 
 | States and flows | 50 states declared and covered on paper. The prototype on page 12 was clicked in Penpot's viewer for the home board and the Learn menu (section 9); the other boards' targets were checked by structure only (every destination exists) |
 | Foundation colours judged by eye | Approved by Darlington, 15 November 2026 |
 | Library | 1,561 component copies on pages 06 to 10, all pointing at a main component; no broken colour, text-style or component reference (section 8) |
-| Approval | **Not yet.** Components, shell, home, Learn, system pages and library are reviewed by the assistant and an independent reviewer, not yet by Darlington |
+| Approval | **Not yet.** Components, shell, home, Learn, system pages and library are reviewed by the assistant and an independent reviewer, not yet by Darlington. **Action: Darlington:** review them |
 | Translations | Draft, by the assistant. A second model checked every string in the five languages and its corrections were applied (34 strings). Not checked by native speakers; members of the community will review them (Darlington, 16 November 2026). Swahili governance terms and "pochi" for wallet need that review most |
 | Control size on phones | Accepted by Darlington on 16 November 2026: controls are 40 px tall at 375 px, above the 24 px WCAG 2.2 AA minimum and below the 44 px platform guideline |
 | Favicon at 16 px | Settled. The stacked numerals were not legible at that size, so the 16 px favicon is "16" on the ledger rule; see `02-brand-and-logo.md` |
 | Header | Redrawn on 16 November 2026 to Darlington's direction: icon-only buttons on the right, navigation centred. Not yet tested with users: a first-time visitor has to recognise the wallet icon to connect. The network label was moved out of the header into the wallet dropdown at his request, so on the preview site nothing in the header says it is a test network |
 | Icon set | Lucide (ISC licence), chosen by Darlington on 16 November 2026. Header icons, menu, close, chevron and check use it at 20 px and 16 px |
 
-Open, for Darlington or the tickets that follow:
+Open, for the tickets that follow. Nothing in this table waits on a decision by Darlington:
 
 | Item | Why it is open |
 | --- | --- |
-| Line length of the reading column | 720 px sets body text at about 95 to 108 characters a line at 1280 and 1536 px. The usual target is 65 to 75. Not changed by the 1536 px tier (section 2.4, rule 2); narrowing it is a decision about the 1280 px design |
+| Line length of the reading column | **Decided, not open (Darlington, 20 November 2026: "Reading width Yes as drawn").** The reading column stays 720 px, which sets body text at about 95 to 108 characters a line at 1280 and 1536 px; the usual target is 65 to 75. Not changed by the 1536 px tier (section 2.4, rule 2) |
 | `assets/tokens.json` does not carry the 1536 px tier yet | It has to change together with the generated `tokens.css` (section 2.4), in a build ticket |
 | The header menu under Learn | New on these boards. With no Learn index page it needs a menu or a page. Drawn as a menu with a chevron |
 | Navigation below 1024 px | With Analytics and Pulse added, five items no longer fit beside the icons at 768 px, so the navigation moves into the menu button below 1024 px |
-| Analytics, Pulse and Learn › Constitution | Linked from the header, home and CIP page but not designed and without tickets (section 6.3) |
-| Ongoing workstreams content | Compiled by the assistant from public sources on 17 November 2026; needs a check by someone who follows governance, and an owner |
+| Analytics, Pulse and Learn › Constitution | Linked from the header, home and CIP page and not designed yet. Design tickets: [#272](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/272), [#273](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/273), [#274](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/274). What is already decided for each is in section 6.3 |
+| Ongoing workstreams content | Compiled by the assistant from public sources on 17 November 2026; needs a check by someone who follows governance. It has no owner at Lido Nation: each item names the group that carries it, and upkeep is left to implementation (decided 21 November 2026; section 6.2) |
 | Comments shown on the CIP page | Three real comments from the pull request are quoted on the boards as samples |
 | Navigation is centred between the logo and the icons, so it sits about 54 px left of the page centre | His instruction; the reviewer noticed it on sparse pages |
 | "Active DReps" is not explained on the home page | It is defined on the directory, ticket #239 |
@@ -598,6 +614,27 @@ Each was a point this document or its build tickets had left open. None of them 
 | 2 | Whether the signed-out wallet dropdown holds one "Connect wallet" button and the network label | "One connect button, signout should in the in the connected wallet / user preference dropdown, Should say signout/switch wallet." | Section 4.3; [spec 04](04-wallet-and-ownership.md), section 10: the row reads "Sign out / switch wallet" |
 | 3 | Whether the GovTool button on the home page is secondary with an external-link arrow, Search staying the only primary button | "Yes, search stays the only primary" | Section 5, the Opening and On GovTool rows |
 | 4 | The Constitution route, asked as `/learn/constitution` | "Yes, /learn/cardano-governance-constitution." | Section 6.3: `/learn/cardano-governance-constitution` |
+
+### 11.0a Decisions of 21 November 2026 on Analytics, Pulse, the workstreams and the Constitution, and Q's decisions
+
+Decided by Darlington, 21 November 2026, in his words:
+
+| # | Asked | His answer | Written in |
+| --- | --- | --- | --- |
+| 5 | What the Analytics page shows | "tabs for each set in this order: treasury, drep, governance actions" | Section 6.3: a tabbed page, those three tabs first |
+| 6 | Whether Pulse updates on request or automatically | "Automatic and live/realtime as events come in newest on top, endless scrolling on both ends with browser supported urls" | Section 6.3 |
+| 7 | Who owns the Ongoing workstreams list | "Ongoing workstream can belong be awarded or carried by any group within cardano... None of them are currently attached to lido" | Section 6.2: no Lido Nation owner; each item names the group that carries it; upkeep left to implementation |
+| 8 | Whether comparing versions of the constitution is out of scope | "Lets include it" | Section 6.3 |
+
+Decisions by Q under Darlington's delegation, 21 November 2026. He wrote: "Please make all decisions going forward and close all loops on your own". These rows are Q's decisions under that delegation, not his words.
+
+| # | Point | Decided | Written in |
+| --- | --- | --- | --- |
+| 1 | The sign-out row for a session signed in with a login file | Decided 21 November 2026 by Q under Darlington's delegation ("Please make all decisions going forward and close all loops on your own"): "Sign out", since there is no wallet to switch; a session signed in with a wallet keeps "Sign out / switch wallet" (his words) | Section 4.3; [spec 04](04-wallet-and-ownership.md), section 10 |
+| 2 | Analytics: the fourth and fifth tabs, and the routes | Decided 21 November 2026 by Q under Darlington's delegation ("Please make all decisions going forward and close all loops on your own"): Voting bodies, then Delegation; routes `/analytics`, `/analytics/dreps`, `/analytics/governance-actions`, `/analytics/voting-bodies`, `/analytics/delegation`; per-DRep rankings stay in the directory; budget proposals are not a tab | Section 6.3 |
+| 3 | Pulse: when new events arrive, and the address of a position | Decided 21 November 2026 by Q under Darlington's delegation ("Please make all decisions going forward and close all loops on your own"): new events arrive automatically only while the reader is at the top; a position is `?at=<anchor>` on `/cardano-governance-pulse` | Section 6.3 |
+| 4 | Where the constitution's version comparison lives, and the CIP reader's address | Decided 21 November 2026 by Q under Darlington's delegation ("Please make all decisions going forward and close all loops on your own"): under `/learn/cardano-governance-constitution`; `/learn/cip-1694` keeps its address | Section 6.3 |
+| 5 | Footer wording | Decided 21 November 2026 by Q under Darlington's delegation ("Please make all decisions going forward and close all loops on your own"): the line under the logo is the home page title, as drawn; the "Project" links stay as drawn, and one with no destination at build is left out | Section 4, open points |
 
 ### 11.1 The 1536 px tier, checked at revision 880
 
