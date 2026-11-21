@@ -7,7 +7,7 @@ Design specification for [#241](https://gitlab.2lovelaces.io/voltaire/www.1694.i
 | Target | Branch from and merge into **`release/2.0.0`** |
 | Source inspected | `release/2.0.0` at `9cb4b8a787a892185c55c44238a005fe338fc5f7`, read on 19 November 2026 |
 | Dependencies | [01 — brief](01-redesign-brief.md), [03 — system and shell](03-design-system-and-shell.md), [04 — wallet, ownership and preferences](04-wallet-and-ownership.md), [05 — discovery](05-drep-discovery.md), [06 — profiles](06-profiles-and-metadata.md) |
-| Decisions | Darlington reviewed the boards on 19 November 2026 and answered the eight open questions; they are recorded in section 12. Two of the answers were read in the way stated there: which rows are muted was settled on 21 November 2026 (section 5.1), and AdaStat (section 8) still needs his confirmation |
+| Decisions | Darlington reviewed the boards on 19 November 2026 and answered the eight open questions; they are recorded in section 12. Two of the answers were read in the way stated there: which rows are muted was settled on 21 November 2026 (section 5.1), and row 5 of section 12 says where the other, AdaStat, stands |
 | Design source | Penpot `1694.io 2.0`, read back at **revision 768**, pages `16 Activity and governance`, `15 Profiles`, `13 Wallet and account` and `12 Prototype`; references and evidence in section 14 |
 | Amended | 19 November 2026, with [spec 08](08-notes-and-publishing.md): section 15. Where a note on the timeline leads, who may see it, and the note side of the rationale path. No board on page 16 changed |
 
