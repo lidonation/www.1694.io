@@ -40,7 +40,7 @@ Every page under `frontend/src/app/[locale]/`. Decision is a proposal: **Redesig
 | 5 | `/dreps/[id]/timeline` | Activity by epoch; filters for voting activity, delegations and notes; separate mobile and desktop renderers | **Redesign** | #241 |
 | 6 | `/dreps/[id]/votes` | Vote cards with links out to GovTool and AdaStat | **Redesign** | #241 |
 | 7 | `/dreps/[id]/delegators` | Delegator cards linking to voter pages | **Redesign** | #240 |
-| 8 | `/dreps/notes` | Feed of notes, loads in both scroll directions | **Defer** (D5). Stays reachable by URL, unlinked and unchanged this phase; notes are designed on the timeline | — |
+| 8 | `/dreps/notes` | Feed of notes, loads in both scroll directions | **Defer** (D5). Stays reachable by URL, unlinked and unchanged this phase; notes are designed on the timeline. **Superseded for this route on 21 November 2026:** Darlington decided it is a linked and designed page, linked from the footer only; [spec 08](08-notes-and-publishing.md), section 3.1, now governs | — |
 | 9 | `/dreps/workflow/notes/new` | New note form: text, link, file, visibility | **Redesign** | #242 |
 | 10 | `/dreps/workflow/notes/[id]/update` | Edit note; the new-note form redirects here after creation | **Redesign** | #242 |
 | 11 | `/dreps/workflow/profile/new` | Claim / start profile; resolves the DRep ID and routes to the update steps | **Redesign** | #238, #240 |
@@ -225,7 +225,7 @@ Answered by Darlington on 15 November 2026.
 | D2 | The budget proposals section | Kept as a live section in primary navigation. The record will be updated for later rounds and prepared for the 2027 cycle |
 | D3 | Delegation | Stays on 1694.io as a local transaction and is designed properly |
 | D4 | Languages | Full coverage in English, Japanese, Swahili, Chinese, German and Vietnamese |
-| D5 | Where notes live | On the DRep timeline only for now. The standalone feed waits until there are enough notes |
+| D5 | Where notes live | On the DRep timeline only for now. The standalone feed waits until there are enough notes. **Superseded for the standalone feed on 21 November 2026:** it is a linked and designed page, linked from the footer only; [spec 08](08-notes-and-publishing.md), section 3.1, now governs |
 | D6 | Brand direction in section 6 | Approved as the starting point for #236 |
 | D7 | Themes | Light and dark, both in this phase |
 | D8 | Owner side bar | Replaced by the account menu and in-page owner actions |
@@ -251,7 +251,7 @@ Raised by the decisions above; settled by Darlington on 15 November 2026.
 - **#239 Directory** — heading and metrics, search, filters, sort, table and narrow-screen list, pagination, every state in the matrix.
 - **#240 Profiles and editing** — DRep profile, delegators, voter profile, claim, edit steps, review, success.
 - **#241 Activity and GovTool** — timeline, votes, voter impact, governance reference card, external handoff pattern.
-- **#242 Notes** — note card on the timeline, note detail, reactions and comments, new and edit note, visibility, attachments. The standalone feed is deferred.
+- **#242 Notes** — note card on the timeline, note detail, reactions and comments, new and edit note, visibility, attachments. The standalone feed was deferred here; since 21 November 2026 it is a linked and designed page ([spec 08](08-notes-and-publishing.md), section 3.1).
 - **#245 Budget proposals** — list with cycle selector, metrics, search, filters, sort and download; proposal page with comments, poll results and poll response; open and closed cycles.
 - **#243 Validation and handoff** — assembled prototype for the three journeys plus the budget proposals journey, render review at 375 / 768 / 1280 in both themes and six languages as set out in section 7, spec index.
 
