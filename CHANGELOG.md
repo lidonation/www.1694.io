@@ -12,6 +12,8 @@ changes.
 
 ### Added
 
+- Self-hosted Source typography replaces Poppins, with nineteen generated responsive type roles, locale-selected Japanese/Chinese faces, tabular figures and a known ada-sign fallback (#247).
+
 - UI SDK (`@ui-sdk/react`, `@ui-sdk/core` 0.1.0-beta.10) for accessible UI behaviours in the 2.0 redesign, with its agent skill referenced from AGENTS.md and CLAUDE.md and Jest configured to load it.
 - Semantic light/dark design tokens are generated from one source; existing colour utilities remain available as aliases, with namespaced spacing and a 1200 px content utility (#246).
 - Budget Proposals identifies its 2025 archive, shows the newest record date, and warns when the upstream dataset is stale (issue #226).

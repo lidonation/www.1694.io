@@ -1,0 +1,223 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`committed type utilities are reproducible and match the approved scale snapshot 1`] = `
+"/* Generated from docs/specs/ui-ux/assets/tokens.json. Do not edit. */
+:root {
+  --font-family-serif: var(--font-source-serif), serif;
+  --font-family-sans:
+    var(--font-source-sans), var(--font-noto-sans), sans-serif;
+  --font-family-mono: var(--font-source-code), var(--font-noto-sans), monospace;
+}
+
+:root:lang(ja) {
+  --font-family-serif:
+    var(--font-noto-serif-jp), var(--font-source-serif), serif;
+  --font-family-sans:
+    var(--font-noto-sans-jp), var(--font-source-sans), var(--font-noto-sans),
+    sans-serif;
+  --font-family-mono:
+    var(--font-source-code), var(--font-noto-sans-jp), var(--font-noto-sans),
+    monospace;
+}
+
+:root:lang(zh) {
+  --font-family-serif:
+    var(--font-noto-serif-sc), var(--font-source-serif), serif;
+  --font-family-sans:
+    var(--font-noto-sans-sc), var(--font-source-sans), var(--font-noto-sans),
+    sans-serif;
+  --font-family-mono:
+    var(--font-source-code), var(--font-noto-sans-sc), var(--font-noto-sans),
+    monospace;
+}
+
+@theme inline {
+  --font-sans: var(--font-family-sans);
+  --font-serif: var(--font-family-serif);
+  --font-mono: var(--font-family-mono);
+  --font-primary: var(--font-family-sans);
+}
+
+@layer base {
+  html {
+    font-size-adjust: from-font;
+  }
+  body:lang(ja),
+  body:lang(zh) {
+    line-height: 1.7;
+  }
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@utility type-title-2xl {
+  font-family: var(--font-family-serif);
+  font-size: 2.125rem;
+  line-height: 1.1764705882352942;
+  font-weight: 600;
+  @media (min-width: 48rem) {
+    font-size: 3rem;
+    line-height: 1.1666666666666667;
+  }
+}
+
+@utility type-title-xl {
+  font-family: var(--font-family-serif);
+  font-size: 1.75rem;
+  line-height: 1.2857142857142858;
+  font-weight: 600;
+  @media (min-width: 48rem) {
+    font-size: 2.25rem;
+    line-height: 1.2222222222222223;
+  }
+}
+
+@utility type-title-lg {
+  font-family: var(--font-family-serif);
+  font-size: 1.5rem;
+  line-height: 1.3333333333333333;
+  font-weight: 600;
+  @media (min-width: 48rem) {
+    font-size: 1.75rem;
+    line-height: 1.2857142857142858;
+  }
+}
+
+@utility type-title-md {
+  font-family: var(--font-family-sans);
+  font-size: 1.25rem;
+  line-height: 1.4;
+  font-weight: 600;
+  @media (min-width: 48rem) {
+    font-size: 1.375rem;
+    line-height: 1.3636363636363635;
+  }
+}
+
+@utility type-title-sm {
+  font-family: var(--font-family-sans);
+  font-size: 1.125rem;
+  line-height: 1.4444444444444444;
+  font-weight: 600;
+}
+
+@utility type-body-large {
+  font-family: var(--font-family-sans);
+  font-size: 1.125rem;
+  line-height: 1.5555555555555556;
+  font-weight: 400;
+  &:where(:lang(ja), :lang(zh)) {
+    line-height: 1.7;
+  }
+}
+
+@utility type-body {
+  font-family: var(--font-family-sans);
+  font-size: 1rem;
+  line-height: 1.5;
+  font-weight: 400;
+  &:where(:lang(ja), :lang(zh)) {
+    line-height: 1.7;
+  }
+}
+
+@utility type-body-small {
+  font-family: var(--font-family-sans);
+  font-size: 0.875rem;
+  line-height: 1.4285714285714286;
+  font-weight: 400;
+  &:where(:lang(ja), :lang(zh)) {
+    line-height: 1.7;
+  }
+}
+
+@utility type-label {
+  font-family: var(--font-family-sans);
+  font-size: 0.875rem;
+  line-height: 1.4285714285714286;
+  font-weight: 600;
+}
+
+@utility type-caption {
+  font-family: var(--font-family-sans);
+  font-size: 0.75rem;
+  line-height: 1.3333333333333333;
+  font-weight: 400;
+}
+
+@utility type-mono {
+  font-family: var(--font-family-mono);
+  font-size: 0.875rem;
+  line-height: 1.4285714285714286;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+@utility type-body-strong {
+  font-family: var(--font-family-sans);
+  font-size: 1rem;
+  line-height: 1.5;
+  font-weight: 600;
+  &:where(:lang(ja), :lang(zh)) {
+    line-height: 1.7;
+  }
+}
+
+@utility type-caption-strong {
+  font-family: var(--font-family-sans);
+  font-size: 0.75rem;
+  line-height: 1.3333333333333333;
+  font-weight: 600;
+}
+
+@utility type-mono-large {
+  font-family: var(--font-family-mono);
+  font-size: 1.125rem;
+  line-height: 1.4444444444444444;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+@utility type-mono-small {
+  font-family: var(--font-family-mono);
+  font-size: 0.75rem;
+  line-height: 1.3333333333333333;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+@utility type-title-xl-mono {
+  font-family: var(--font-family-mono);
+  font-size: 1.75rem;
+  line-height: 1.2857142857142858;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  @media (min-width: 48rem) {
+    font-size: 2.25rem;
+    line-height: 1.2222222222222223;
+  }
+}
+
+@utility type-prose-h4 {
+  font-family: var(--font-family-sans);
+  font-size: 1.125rem;
+  line-height: 1.4444444444444444;
+  font-weight: 600;
+}
+
+@utility type-prose-h5 {
+  font-family: var(--font-family-sans);
+  font-size: 1rem;
+  line-height: 1.5;
+  font-weight: 600;
+}
+
+@utility type-prose-h6 {
+  font-family: var(--font-family-sans);
+  font-size: 0.875rem;
+  line-height: 1.4285714285714286;
+  font-weight: 600;
+}
+"
+`;
