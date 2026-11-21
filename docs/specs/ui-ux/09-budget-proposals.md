@@ -39,9 +39,9 @@ Read in the source at the pinned commit. Nothing in this section was reproduced 
 | Filters and sort | [`ProposalFilter.tsx`][f-filter] and [`ProposalSort.tsx`][f-sort] also write the choice to local storage and restore it on a later visit (S8) | The URL alone decides (section 3) |
 | Freshness | [`GET /actions-proposals/freshness`][b-ctl-fresh] reports the newest record and whether it is older than 90 days; the page shows "Data may be stale" whenever it is ([`page.tsx` L122–L130][f-page-stale]) | A closed cycle never receives a new record, so the warning is permanent there (S7). It is shown only while a cycle is open (section 6.4) |
 | Poll result | The browser fetches the Yes and the No responses from GovTool, 1,000 a side at most, then the voting power of every DRep in them, and adds them up; the head counts it shows beside them are not capped ([`usePollVotes.ts`][f-pollvotes], [`getBudgetDiscussionPollVotes.ts`][f-pollreq]) | The API returns the tally (S5), frozen at the close from a snapshot (section 13) |
-| Responding | [`VotingSection.tsx`][f-voting] decides in the browser whether the reader is a DRep and posts `drep_id` and `drep_voting_power` taken from wallet state; [`POST /actions-proposals/poll/votes`][b-ctl-vote] relays the body to GovTool | Eligibility, DRep id and voting power come from the server (S2, S3). A review step precedes publishing (section 12) |
-| Comments | [`ProposalComments.tsx`][f-comments] posts through [`POST /actions-proposals/:id/comments`][b-ctl-comment], which relays the body; replies nest; a 2,500-character counter is shown | One level of replies, the destination said at the point of action, and the counter replaced by the Markdown rules of section 14.2 |
-| GovTool sign-in | The GovTool token is kept in session storage as `pdfUserJwt` and added as `Authorization` to **every** non-GET request the site makes ([`axiosInstance.ts` L19–L25][f-axios]); a copy is stored by the API | S1 and S4 |
+| Responding | [`VotingSection.tsx`][f-voting] shows the poll and takes the response. Where eligibility, the DRep id and the voting power come from is tracked in #359 (not public) | Eligibility, DRep id and voting power come from the server (S2, S3). A review step precedes publishing (section 12) |
+| Comments | [`ProposalComments.tsx`][f-comments] posts a comment or a reply; replies nest; a 2,500-character counter is shown. What the API does with a comment is tracked in #358 and #359 (not public) | One level of replies, the destination said at the point of action, and the counter replaced by the Markdown rules of section 14.2 |
+| GovTool sign-in | Commenting and responding need a GovTool sign-in. How it is held is tracked in #357 and #360 (not public) | S1 and S4 |
 | Intersect | The word appears as a list figure (proposals that name Intersect to administer their funds) and Intersect's logo ships in the repository ([`VoltaireMenu.tsx` L46][f-menu], `frontend/public/img/logos/intersect-logo.png`) | The figure is a property of a proposal. It is a different thing from the group that runs the cycle (section 4) |
 
 ### 2.1 Source findings that become build requirements
@@ -50,17 +50,17 @@ Each was re-read in the source at the pinned commit on 19 November 2026. They ar
 
 | # | Finding in the inspected source | What the design relies on | Ticket |
 | --- | --- | --- | --- |
-| S1 | The API keeps a copy of a reader's GovTool sign-in. How the routes that serve it identify the caller was re-read and is described in #357, which is confidential until the live site is fixed; it is not repeated in this public document | A saved GovTool sign-in is reachable only by the signed-in account it belongs to | #357 (hotfix, targets `dev`), [#360][t360] for 2.0 |
-| S2 | The comment and poll-response routes ([`actions-proposals.controller.ts` L63–L80][b-ctl-post]) carry no guard and relay whatever body arrives, typed `any`, with the caller's `Authorization` header ([service L247–L327][b-svc-post]) | Only a signed-in 1694.io session can publish; the body is checked | [#359][t359]; #358 (hotfix, targets `dev`) for what is logged and relayed |
-| S3 | The DRep id and the voting power of a poll response are sent by the browser ([`VotingSection.tsx` L53–L69][f-voting-post]), and whether the reader may respond is decided in the browser from wallet state (`isDRep`) | "Responding as" in the review dialog and the weight of a response are facts from the server. A holder who is not a DRep is told so by the API, not by the page | [#359][t359] |
-| S4 | The GovTool token sits in session storage and is attached to every non-GET request, whatever its destination on the API ([`axiosInstance.ts` L19–L25][f-axios]) | The GovTool sign-in is held by the server, or sent only to the two calls that need it | [#360][t360] |
+| S1 | Saved GovTool sign-ins. Detail in #357 (not public) | A saved GovTool sign-in is reachable only by the signed-in account it belongs to | #357 (hotfix, targets `dev`), [#360][t360] for 2.0 |
+| S2 | The comment and poll-response routes. Detail in #358 and #359 (not public) | Only a signed-in 1694.io session can publish; the body is checked | [#359][t359]; #358 (hotfix, targets `dev`) |
+| S3 | The DRep id, the voting power and the eligibility of a poll response. Detail in #359 (not public) | "Responding as" in the review dialog and the weight of a response are facts from the server. A holder who is not a DRep is told so by the API, not by the page | [#359][t359] |
+| S4 | The GovTool sign-in in the browser. Detail in #360 (not public) | The GovTool sign-in is held by the server | [#360][t360] |
 | S5 | Poll shares are computed in the browser from two calls of at most 1,000 responses each ([`getBudgetDiscussionPollVotes.ts` L9][f-pollreq]) and a third for voting power ([`usePollVotes.ts` L14–L70][f-pollvotes]). A poll with more than 1,000 responses on one side is silently under-counted, and two readers can see different shares | One tally per poll from the API, with the number of responses, the power on each side, and which power was used: live, or the snapshot at the close (section 13). **Decided 20 November 2026: tallies are computed by the server** | To file: section 17.3 |
 | S6 | No cycle exists in the data: the list request has no such parameter, and the proposal record carries none | Section 4 is a data requirement before it is a screen | To file: section 17.3 |
 | S7 | The stale warning depends only on the age of the newest record (90 days), so it shows for good once a cycle has closed | Stale is a state of an open cycle only; a closed cycle says its record is final | To file: section 17.3 |
 | S8 | Filters and sort are restored from local storage (`proposal_filters`, `proposal_sort`) when the URL does not carry them | A link shows the same list to everyone: the URL alone decides | To file: section 17.3 |
 | S9 | The stale line is hard-coded English in [`page.tsx`][f-page-stale]; the CSV is assembled in the browser ([`ProposalDownloadButton.tsx`][f-dl]); the list API calls search `s` while the page calls it `search`; the poll calls go from the browser straight to GovTool's API host rather than through the 1694.io API | Smaller items for the build tickets: one name per parameter, translated strings, a download that covers the whole filtered cycle, and one origin for reads | To file: section 17.3 |
 
-#357 and #358 are confidential because they describe the live site, and this repository is public. This document names the area and the requirement and leaves the detail to them. S2 to S4 are stated at the level of the public tickets #359 and #360.
+#357 to #360 are not public, and this repository is. For S1 to S4 this document states the requirement only: the detail is tracked in those tickets and returns here once the fixes are released.
 
 
 ## 3. Routes and URL parameters
@@ -730,7 +730,7 @@ Not made in this merge request. Specs 03, 04, 07 and 08 are being amended in !54
 Tickets that exist are named; the rest is to be filed after review.
 
 1. A signed-in 1694.io session on the comment and poll-response routes, the DRep and its voting power taken from the server, checked bodies, and an eligibility answer the page can show: [#359][t359].
-2. The GovTool sign-in held by the server or sent only to the calls that need it: [#360][t360]; on the live site, #357 and #358.
+2. The GovTool sign-in held by the server: [#360][t360]; on the live site, #357 and #358.
 3. Groups and their records (section 4.2); `group` and `cycle` on the list request; the group and cycle of each proposal; the filters each group offers.
 4. Per cycle: the summary figures of section 6.2 and the series of section 7, each with its source and whether it is measured, reported by the group, or not published.
 5. Per proposal: status on the group's steps, the linked governance action if any, and the payment figures of section 8.4.
@@ -1027,17 +1027,11 @@ Evidence is kept in the project's Files store: the read-back of revision 1330, t
 [f-pollvotes]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/40888d98c3229823b4d87eb37dcdc0a028833bfd/frontend/src/hooks/usePollVotes.ts#L14-70
 [f-pollreq]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/40888d98c3229823b4d87eb37dcdc0a028833bfd/frontend/src/services/requests/getBudgetDiscussionPollVotes.ts#L9
 [f-voting]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/40888d98c3229823b4d87eb37dcdc0a028833bfd/frontend/src/components/proposals/VotingSection.tsx
-[f-voting-post]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/40888d98c3229823b4d87eb37dcdc0a028833bfd/frontend/src/components/proposals/VotingSection.tsx#L53-69
 [f-comments]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/40888d98c3229823b4d87eb37dcdc0a028833bfd/frontend/src/components/proposals/ProposalComments.tsx
-[f-axios]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/40888d98c3229823b4d87eb37dcdc0a028833bfd/frontend/src/services/axiosInstance.ts#L19-25
 [f-menu]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/40888d98c3229823b4d87eb37dcdc0a028833bfd/frontend/src/components/molecules/VoltaireMenu.tsx#L46
 [f-dl]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/40888d98c3229823b4d87eb37dcdc0a028833bfd/frontend/src/components/molecules/ProposalDownloadButton.tsx
 [b-ctl-list]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/40888d98c3229823b4d87eb37dcdc0a028833bfd/backend/src/actions-proposals/actions-proposals.controller.ts#L17-36
 [b-ctl-fresh]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/40888d98c3229823b4d87eb37dcdc0a028833bfd/backend/src/actions-proposals/actions-proposals.controller.ts#L38-46
-[b-ctl-comment]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/40888d98c3229823b4d87eb37dcdc0a028833bfd/backend/src/actions-proposals/actions-proposals.controller.ts#L63-72
-[b-ctl-vote]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/40888d98c3229823b4d87eb37dcdc0a028833bfd/backend/src/actions-proposals/actions-proposals.controller.ts#L74-80
-[b-ctl-post]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/40888d98c3229823b4d87eb37dcdc0a028833bfd/backend/src/actions-proposals/actions-proposals.controller.ts#L63-80
 [b-svc-list]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/40888d98c3229823b4d87eb37dcdc0a028833bfd/backend/src/actions-proposals/actions-proposals.service.ts#L58-129
-[b-svc-post]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/40888d98c3229823b4d87eb37dcdc0a028833bfd/backend/src/actions-proposals/actions-proposals.service.ts#L247-327
 [t359]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/359
 [t360]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/360
