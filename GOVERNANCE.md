@@ -118,8 +118,10 @@ Consequences for contributors:
   sync. A maintainer will review your PR on GitHub, then apply the change to the
   canonical repository with authorship preserved, and it will appear on the
   mirror on the following sync.
-- `dev` is the integration branch and the default branch. `main` tracks what is
-  deployed to production. Feature branches target `dev`.
+- `dev` is the integration branch and is deployed to the Preview site. `main`
+  is the default branch and is mainnet, the production site. All new
+  `release/2.0.0` work branches from `release/2.0.0` and merges back into it.
+  Fixes for the currently live site target `dev`.
 
 ## Releases
 

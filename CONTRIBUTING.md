@@ -131,8 +131,9 @@ Once it's filed:
 New here? Start with the [README](./README.md) (Getting started / Running
 locally) to get the stack running in Docker, then pick a ticket from the
 GitLab issue tracker, create a [well-named branch](#branch-naming) from
-`dev`, and open a merge request back into `dev` (see
-[Developer workflow](#developer-workflow)).
+the branch the work belongs to (`release/2.0.0` for new `release/2.0.0` work,
+`dev` for a fix to the currently live site), and open a merge request back
+into that same branch (see [Developer workflow](#developer-workflow)).
 
 ## Working Conventions
 
@@ -199,7 +200,8 @@ Once merged to main, please delete the branch.
 
 **Tip:** In GitLab, use the MR's Merge button (merge commit) to merge.
 If a branch is outdated, rebase it onto the target branch locally
-(`git pull --rebase origin dev`) and force-push your branch — do not merge
+(`git pull --rebase origin dev`, or `origin release/2.0.0` for
+`release/2.0.0` work) and force-push your branch — do not merge
 the target branch into your feature branch.
 
 #### Rationale
@@ -243,14 +245,20 @@ TODO
 <!-- CHANGE TO HOW THE PROJECT NEEDS -->
 
 - Choose ticket/issue to work on from the project, move ticket from `todo` to `in progress`.
-- Create [well named](#branch-naming) branch from `dev`, add changes, then make a merge request back to the `dev` branch.
+- Create a [well named](#branch-naming) branch from the branch the work belongs to, add changes, then make a merge request back to that same branch: all new `release/2.0.0` work branches from `release/2.0.0` and merges back into it; fixes for the currently live site branch from `dev` and target `dev`.
 - If the changes are not ready for review then feel free to create a draft PR, and link this to the ticket/issue.
 - Developers should review each other's merge requests.
-- Unit tests are run on each merge request to `dev`.
-- Once tests pass and peer review is done the branch can be merged into `dev` by author and then deployed to the dev environment (manually for now).
+- Unit tests are run on each merge request.
+- Once tests pass and peer review is done the branch can be merged into its target branch by author. `dev` is the Preview site and `main` is mainnet, the production site: a fix merged into `dev` is deployed to Preview (manually for now) and reaches production only when `dev` is promoted to `main`.
 - The ticket status can then be moved ticket to `in QA` making sure that the MR/branch has been added to the ticket/issue as a comment.
 
 ### QA Workflow
+
+> **Note (21 November 2026):** the steps below, and the PO and Tech Lead
+> workflows after them, name `test` and `staging` branches and environments.
+> This repository has no `test` or `staging` branch: its long-lived branches
+> are `dev` (the Preview site), `main` (mainnet, the production site) and
+> `release/2.0.0`. Read these steps with that in mind until they are rewritten.
 
 - Choose ticket from `in QA`.
 - Merge in the ticket's changes from `dev` branch into `test` branch.
