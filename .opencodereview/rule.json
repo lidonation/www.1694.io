@@ -1,0 +1,48 @@
+{
+  "include": [
+    "docs/**/*.md",
+    "*.md"
+  ],
+  "rules": [
+    {
+      "path": "docs/specs/ui-ux/assets/tokens.json",
+      "rule": "- This is the design-side token source. frontend/src/tests/lib/designTokens.test.js asserts that frontend/src/assets/styles/tokens.css is exactly what frontend/scripts/generate-tokens.cjs produces from this file, so a change here must ship with the regenerated tokens.css in the same change (a build change, not a design document).\n- No duplicate token names and no reference to a token that does not exist."
+    },
+    {
+      "path": "docs/specs/ui-ux/**/*.md",
+      "rule": "UI/UX specs are design-only documents: they propose and must not change application code.\n- Keep the header table (Ticket, Status, Code baseline, Design source) and update Status and Code baseline when the content changes.\n- A decision is recorded with its date and who made it, and the sections it amends are updated to match; flag a spec that contradicts another spec in docs/specs/ui-ux/ or an earlier recorded decision.\n- Token, type-style and breakpoint names must match assets/tokens.json; a proposed token not yet in that file is marked as proposed.\n- Links to work items, other specs and the Penpot file must resolve; section references (\"section 2.4\") must point at a section that exists.\n- New UI behaviour (keyboard, focus, popups, ARIA) is specified in terms of ui-sdk components, not MUI or a hand-rolled role= widget."
+    },
+    {
+      "path": "docs/**/*.md",
+      "rule": "- Never include secret values, tokens, connection strings or private keys; name the Secret or variable instead.\n- Commands and file paths must match the repository as it is (Makefile targets, scripts, chart values).\n- Links must resolve."
+    },
+    {
+      "path": "frontend/src/assets/styles/tokens.css",
+      "rule": "Generated file: it must equal what frontend/scripts/generate-tokens.cjs produces from docs/specs/ui-ux/assets/tokens.json. A hand edit is a finding; the change belongs in tokens.json plus a regeneration."
+    },
+    {
+      "path": "frontend/**",
+      "merge_system_rule": true,
+      "rule": "- Keyboard, focus, selection, dismissal, popups and their ARIA use ui-sdk, imported from component entries (for example @ui-sdk/react/switch), never a package root or internal/*.\n- Do not import @ui-sdk/core/web.css; style with the design tokens and data-slot / state attributes.\n- New UI must not add MUI or a hand-rolled role= widget; existing MUI screens move only in their own redesign tickets.\n- Tests run in Jest (yarn test) with native ES modules; do not add a Vitest setup."
+    },
+    {
+      "path": "backend/src/migrations/**",
+      "rule": "- Migrations are append-only: never edit or delete one that is already on release/2.0.0 or main; add a new timestamped file.\n- Every migration has a working down().\n- Large tables (DReps, proposals, votes, stake) need index creation and backfills that do not lock the table for the whole run."
+    },
+    {
+      "path": "{backend,queue-backend}/**",
+      "merge_system_rule": true,
+      "rule": "- Chain data goes through BlockfrostService and its fallback; no direct Blockfrost client calls.\n- Prefer incremental (delta) syncs over full refreshes, to protect the API quota.\n- /backend serves API consumers; heavy indexing and persistence belong in /queue-backend.\n- Logging stays sparse: no logs inside per-item loops; log for milestones, warn for non-critical issues, error for failures.\n- No TODO / future-work placeholders and no obvious or step-numbered comments.\n- A behaviour change needs a test written from the spec's test cases."
+    },
+    {
+      "path": "chart/**",
+      "merge_system_rule": true,
+      "rule": "- Any template or default-values change bumps version in chart/Chart.yaml.\n- A new or renamed value is added to chart/values.schema.json and covered by the matching ci/tests chart test.\n- Images are pinned to a concrete tag or digest, never latest.\n- Secrets come from existing Secrets or CI variables; never inline credentials in values files."
+    },
+    {
+      "path": "{.gitlab-ci.yml,ci/**}",
+      "merge_system_rule": true,
+      "rule": "- A new ci/ script gets a ci/tests/*.test.* file, wired into .gitlab-ci.yml next to the existing tests.\n- Images pinned to a concrete version, never latest.\n- Secrets come from masked CI variables; never echo them or write them to artifacts."
+    }
+  ]
+}
