@@ -1,3 +1,5 @@
+import * as Cardano from '@emurgo/cardano-serialization-lib-nodejs';
+import { SESSION_VERSION, OAuthResponse } from './session.contract';
 import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { GovtoolsOAuthProvider } from './providers/govtools-oauth.provider';
@@ -154,26 +156,42 @@ export class AuthService {
    * Verify signatures from login files
    */
   private async verifyLoginFileSignature(loginDto: UnifiedLoginDto) {
-    if (!loginDto.address) {
-      throw new HttpException(
-        'Address is required for login file verification',
-        HttpStatus.BAD_REQUEST,
-      );
-    }
-
     try {
-      // Use utility function with address validation
-      return await verifySignature({
+      const result = await verifySignature({
         signatures: {
           vkey: loginDto.signatureKey,
           signature: loginDto.signature,
         },
-        address: loginDto.address,
+        address: loginDto.address || loginDto.stakeKey,
       });
-    } catch (error) {
-      console.error('Login file verification failed:', error);
+      if (!result.payloadResultMatch) return result;
+
+      const address = loginDto.address
+        ? Cardano.Address.from_hex(result.addressHex)
+        : Cardano.Address.from_bech32(loginDto.stakeKey);
+      const reward = Cardano.RewardAddress.from_address(address);
+      const base = Cardano.BaseAddress.from_address(address);
+      const credential = reward?.payment_cred() ?? base?.stake_cred();
+      const signerHash = Cardano.PublicKey.from_hex(result.publicKeyHex).hash();
+      // A payment key alone cannot prove control of a base address's stake key.
+      if (
+        !credential?.to_keyhash() ||
+        credential.to_keyhash().to_hex() !== signerHash.to_hex()
+      ) {
+        throw new Error('Signing key does not control the stake credential');
+      }
+      const stakeKey = Cardano.RewardAddress.new(
+        address.network_id(),
+        credential,
+      )
+        .to_address()
+        .to_bech32();
+      if (stakeKey !== loginDto.stakeKey)
+        throw new Error('Stake address does not match the signing key');
+      return result;
+    } catch {
       throw new HttpException(
-        `Login file signature verification failed: ${error.message}`,
+        'Login file signature verification failed',
         HttpStatus.UNAUTHORIZED,
       );
     }
@@ -236,6 +254,7 @@ export class AuthService {
       );
 
     const jwtPayload: JwtPayload = {
+      sessionVersion: SESSION_VERSION,
       sub: signatureRecord?.id,
       stakeKey: loginDto.stakeKey,
       signatureKey: loginDto.signatureKey,
@@ -295,7 +314,8 @@ export class AuthService {
   }
 
   async getOAuthProvidersByStakeKeyBech32(stakeKeyBech32: string) {
-    return this.oAuthRepository.findByStakeKey(stakeKeyBech32);
+    const providers = await this.oAuthRepository.findByStakeKey(stakeKeyBech32);
+    return providers.map((provider) => this.toOAuthResponse(provider));
   }
 
   async getOAuthProviderCheck(
@@ -322,14 +342,7 @@ export class AuthService {
     if (!oAuthProvider) {
       throw new HttpException('OAuth provider not found', HttpStatus.NOT_FOUND);
     }
-    return {
-      id: oAuthProvider.id,
-      provider: oAuthProvider.provider,
-      stakeKeyBech32: oAuthProvider.stakeKeyBech32,
-      accessToken: oAuthProvider.accessToken,
-      createdAt: oAuthProvider.createdAt,
-      updatedAt: oAuthProvider.updatedAt,
-    };
+    return this.toOAuthResponse(oAuthProvider);
   }
 
   async refreshOAuthProvider({
@@ -381,14 +394,7 @@ export class AuthService {
           },
         );
 
-        return {
-          id: updatedOAuth.id,
-          provider: updatedOAuth.provider,
-          stakeKeyBech32: updatedOAuth.stakeKeyBech32,
-          accessToken: updatedOAuth.accessToken,
-          createdAt: updatedOAuth.createdAt,
-          updatedAt: updatedOAuth.updatedAt,
-        };
+        return this.toOAuthResponse(updatedOAuth);
       }
       default:
         throw new HttpException(
@@ -414,17 +420,21 @@ export class AuthService {
     }
     const updatedOAuth = await this.oAuthRepository.updateOAuth(
       existingOAuth[0].id,
-      updateOAuthPayload,
+      Object.fromEntries(
+        Object.entries(updateOAuthPayload).filter(
+          ([key, value]) =>
+            [
+              'provider',
+              'accessToken',
+              'refreshToken',
+              'expiresAt',
+              'providerUserId',
+            ].includes(key) && value !== undefined,
+        ),
+      ),
     );
 
-    return {
-      id: updatedOAuth.id,
-      provider: updatedOAuth.provider,
-      stakeKeyBech32: updatedOAuth.stakeKeyBech32,
-      accessToken: updatedOAuth.accessToken,
-      createdAt: updatedOAuth.createdAt,
-      updatedAt: updatedOAuth.updatedAt,
-    };
+    return this.toOAuthResponse(updatedOAuth);
   }
 
   async deleteOAuthProvider(stakeKeyBech32: string, providerId: number) {
@@ -451,5 +461,23 @@ export class AuthService {
     }
     await this.oAuthRepository.deleteOAuth(existingOAuth.id);
     return { message: 'OAuth provider deleted successfully' };
+  }
+  private toOAuthResponse(provider: OAuthResponse): OAuthResponse {
+    const {
+      id,
+      provider: name,
+      stakeKeyBech32,
+      accessToken,
+      createdAt,
+      updatedAt,
+    } = provider;
+    return {
+      id,
+      provider: name,
+      stakeKeyBech32,
+      accessToken,
+      createdAt,
+      updatedAt,
+    };
   }
 }

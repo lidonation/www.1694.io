@@ -61,7 +61,7 @@ export const createOAuth = async (payload: CreateOAuthDto) => {
 };
 
 export const updateOAuth = async (payload: UpdateOAuthDto) => {
-  const response = await axiosInstance.put('auth/oauth/update', payload);
+  const response = await axiosInstance.post('auth/oauth/update', payload);
 
   return response.data;
 };

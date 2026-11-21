@@ -1,4 +1,6 @@
 'use client';
+import { useAuth } from '@/context/authContext';
+import { getSessionToken } from '@/auth/session';
 import { useMutation, useQuery, useQueryClient } from 'react-query';
 import {
   CreateOAuthDto,
@@ -24,24 +26,34 @@ const OAUTH_KEYS = {
 };
 
 export const useGetOAuthProviders = (stakeKeyBech32?: string) => {
-  return useQuery(
+  const { isAuthenticated } = useAuth();
+  const enabled = isAuthenticated && !!stakeKeyBech32 && !!getSessionToken();
+  const query = useQuery(
     OAUTH_KEYS.providers(stakeKeyBech32),
     () => getOAuthProviders({ stakeKeyBech32: stakeKeyBech32! }),
     {
-      enabled: typeof window !== 'undefined' && !!stakeKeyBech32,
+      enabled,
+      retry: false,
     },
   );
+  return { ...query, data: enabled ? query.data : undefined };
 };
 
 export const useGetOAuthProvider = (
   stakeKeyBech32: string,
   provider: OAuthProviderType,
 ) => {
+  const { isAuthenticated } = useAuth();
   return useQuery(
     OAUTH_KEYS.provider(stakeKeyBech32, provider),
     () => getOAuthProvider({ stakeKeyBech32, provider }),
     {
-      enabled: typeof window !== 'undefined' && !!stakeKeyBech32 && !!provider,
+      enabled:
+        isAuthenticated &&
+        !!getSessionToken() &&
+        !!stakeKeyBech32 &&
+        !!provider,
+      retry: false,
     },
   );
 };
