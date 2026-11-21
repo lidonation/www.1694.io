@@ -318,3 +318,85 @@ Made with [spec 08](08-notes-and-publishing.md) for [#242](https://gitlab.2lovel
 | Restricted notes (sections 5 and 11, criterion 8) | "Governed by #242/#238" | Governed by spec 08, section 4, decided on the server from the signed-in session. Voter and delegator rows still expose none of it |
 | Prototype (section 12) | Notes "deliberately lead to clearly marked future-ticket placeholders" | On page 12 the `Notes (planned)` board is replaced by `Notes`, with `Note`, `Your notes`, `Write a note` and `Note published` beside it. Counts of boards and links in section 12 predate this; current figures are in spec 08, section 16 |
 
+## 15. Amendments, 19 November 2026: key figures and Delegating since
+
+Asked for by Darlington on 19 November 2026. Drawn at Penpot revision **1240** on every board that carries the profile frame (pages 12, 15, 16 and 17), for example [`Profile — 1280 — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=db24d758-99a3-5fdc-b6ad-82a139451c84&board-id=1f0464b5-5f11-50e1-938b-cc41b16f6db4). Nothing here is built.
+
+### 15.1 Voting power and Delegators: share of the total, and the change
+
+Darlington: "Voting powers and delegators should percentage of total governance numbers with a second percentage increase or decrease with color up, no change, down".
+
+| Figure | Value | Second line | Third line |
+| --- | --- | --- | --- |
+| Voting power | ₳ 312.40M | "3.19% of total": this DRep's voting power as a share of all voting power delegated to DReps and automatic options, the total the directory's share column already uses (spec 05) | The change |
+| Live stake | ₳ 316.31M | The change (as before, now with its arrow) | — |
+| Delegators | 12,481 | "0.95% of total": this DRep's delegators as a share of all stake addresses that delegate to a DRep or an automatic option | The change |
+
+**The change** is one percentage with three forms:
+
+| | Shown | Colour |
+| --- | --- | --- |
+| Up | An up arrow and "+0.42%" | Success |
+| No change | A dash and "No change" | Secondary text |
+| Down | A down arrow and "−0.6%" | Danger |
+
+1. Direction is carried by the arrow, the sign and the words as well as the colour. The accessible text is a sentence, for example "Voting power up 0.42% since the previous epoch".
+2. **Proposed, open to correction:** the change is the figure's own change since the previous epoch boundary, relative (312.40M against 311.09M is +0.42%), not the change of its share in percentage points. A change that rounds to 0.00% is "No change".
+3. Shares use two decimals, "<0.01%" below that, "0%" for none.
+4. When the total or the previous epoch's figure is missing, that line is left out; nothing is shown as 0. A zero total has no defined share: omit the share line rather than divide by zero. A zero previous value and positive current value has no defined relative percentage: omit the change line, keeping the current amount visible. Two known zero values mean "No change". Test zero-to-zero, zero-to-positive, positive-to-zero, and missing values separately.
+5. Below 768 px the four figures stay two by two; the row is 24 px taller at every width.
+
+### 15.2 Participation: a bar
+
+Darlington: "Lets add a chart for this metric". Under "89%" and "41 of 46 actions" a single bar, at most 200 px wide, filled to the same share. It is decoration for assistive technology: the percentage and "41 of 46 actions" are the content. The definition of the figure is unchanged (section 2; UI Build 7.3). An automatic option has no Participation figure and no bar.
+
+### 15.3 Delegators: how long
+
+Darlington: "In the Delegating Since column lets also add number of epochs." Board [`Delegators — 1280 — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=db24d758-99a3-5fdc-b6ad-82a139451c84&board-id=5ca14a4b-4455-5fbd-86d1-0da98b951705).
+
+| Width | Delegating since |
+| --- | --- |
+| From 1024 px | "Epoch 571 · 14 March 2026 · 23 epochs" |
+| 768 to 1023 px | "Epoch 571 · 23 epochs" |
+| Below 768 px (cards) | A third line: "Delegating for", "23 epochs" |
+| From 1536 px | In the Epoch column: "571 · 23 epochs" |
+
+The number is the current epoch minus the epoch of the delegation; a delegation made in the current epoch reads "0 epochs". It needs the current epoch with the list, nothing else. Sorting is unchanged: Newest first and Oldest first already order by it.
+
+### 15.4 Profile tab: treasury withdrawals that passed
+
+Darlington: "the sum of budget approved vs needs to also go on the single drep pages". A card in the side column under Voting record, on the default, owner and "your DRep" profiles; board [`Profile: explanation open — 1280 — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=db24d758-99a3-5fdc-b6ad-82a139451c84&board-id=88d1fe23-9740-59f3-9b95-ea82a2d692e3) shows it with its info bubble open (spec 03, section 3.1).
+
+| Part | Amount | Meaning |
+| --- | --- | --- |
+| Voted Yes | ₳ 412.60M, "11 withdrawals · 83%" | Treasury withdrawals that were enacted and that this DRep voted Yes on: spending the DRep approved |
+| Voted No | ₳ 64.15M, "3 withdrawals · 13%" | Enacted withdrawals the DRep voted No on: spending that passed against the DRep's vote |
+| Abstained or did not vote | ₳ 18.30M, "2 withdrawals · 4%" | Enacted withdrawals the DRep abstained on or did not vote on while registered |
+| Total passed | ₳ 495.05M | The sum of the three |
+
+1. **The chart is a ring in three parts**, with the total in its centre. A ring was chosen over the alternatives because the three parts are shares of one total and there are only three of them; with more parts, or parts of similar size, a bar would be clearer. Every part has its amount, its count and its share as text beside it, so nothing is read from the ring alone.
+2. Only **enacted** withdrawals count. One that expired, was dropped, or is still open is in no part. "Passed" on the card means enacted.
+3. Only withdrawals open for voting while the DRep was registered count.
+4. Colours are those of the vote badges; the labels carry the meaning.
+5. A DRep with no enacted withdrawal in the record: the card says "No treasury withdrawal has passed while this DRep was registered." and shows no ring. Not shown for an automatic option, a retired DRep or while loading. These three cases are specified, not drawn.
+6. The amounts on the boards are invented sample data.
+
+### 15.5 Voter page: fewer plain figures, and no "No name provided"
+
+Darlington: "Lets merge a couple of these uncharted number". The header of the voter page had three figures with no chart; it has two. Board [`Voter — 1280 — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=db24d758-99a3-5fdc-b6ad-82a139451c84&board-id=359d0064-ca98-57ff-ab67-cdd95479598f).
+
+| Figure | Value | Under it |
+| --- | --- | --- |
+| Live stake | ₳ 2,960,000.00 | — |
+| Delegating since | Epoch 571 | "14 March 2026", then "23 epochs · 3 DReps in all" |
+
+"DReps delegated to" is no longer a figure of its own: its number is the "3 DReps in all" of the second figure. An address that never delegated shows "—" and no lines under it. The charts that take the freed space are on the Impact tab (spec 07, section 16.4).
+
+Darlington: "instead of saying no name here we can use the abbreviated drep id". On the voter page a DRep with no name is shown by its abbreviated DRep ID in the monospace face, in the place of the name, in By DRep on the Impact tab and in Delegation history on the Overview; the ID is then not repeated under it. "No name provided" stays on the DRep's own profile and in the directory, where the ID is already beside it.
+
+### 15.6 Checks, 19 November 2026
+
+- Written with the guarded writer in three steps, each read back and equal to its build on every board with no broken component, shape, main-instance or link reference: 998 to 1083 (pages 12, 15, 16, 17: the Timeline side column, the key figures, the delegation entries, Delegating since), 1083 to 1202 (the whole file: the home icon in the header, the home page's live count, the voter page, the treasury cards, the info bubble) and 1202 to **1240** (pages 12, 15, 16: the treasury ring enlarged after its total touched the ring in Penpot's render). No component was added, removed or changed. The file has 15,970 component copies and 3,906 links with a destination. Another conversation was working on page 18 in the same file; each write was built on its latest generator and planned no change to its content.
+- On the build written as 1202, whole file: containment, target size, overlap and contrast **541,697 checks, none failed** (contrast 113,415); text fit from the font files **105,605 texts, none failed**. Not repeated on the build written as 1240, which differs only in the size of the ring.
+- Rendered by Penpot's own renderer at 1202: **31 boards** (Timeline at five sizes, themes and languages, its three new states, Impact and its open bubble, Profile and its open bubble, Delegators at four widths, Voter, Home, and a page 18 board for the header), 4,910 text blocks, none taller or wider than its box. The assistant looked at four: `Impact` and `Profile` at 1280 px light, the key figures on `Timeline` at 375 px light, and the header of `Proposals` at 1280 px light. The ring was not rendered again after it was enlarged.
+- Not checked: Penpot's own validation in the editor and the offline structural audit; no independent design review, and Darlington has not seen the boards. All figures on the boards are invented sample data.

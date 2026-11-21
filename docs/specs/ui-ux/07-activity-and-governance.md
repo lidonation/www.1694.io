@@ -72,12 +72,12 @@ Boards `Timeline …` on page 16.
 | --- | --- | --- |
 | Vote | "Vote · on chain", with the time in UTC or local time per the reader's preference | The compact reference card (section 7.3) |
 | Note | "Note · written by the DRep, not on chain" | Title, the first lines, "Read note". Tinted and barred so it cannot be taken for a chain record. **Kept as drawn** (decided). The owner also sees "Use as vote rationale" (section 9) |
-| Delegation | "Delegation · on chain" | "New delegator" or "Delegator left", the stake address, the amount with its sign, "Voter page" |
-| Several delegations in a day | "Delegation · on chain" | "14 delegation changes", joined, left and net stake, "Show all 14" |
+| Delegation | "Delegation · on chain" | "New delegator", "Delegator left", "Delegated stake increased" or "Delegated stake decreased"; the stake address; the amount with its sign; one line saying where from, where to, or the stake now (section 16.2); "Voter page" |
+| Several delegations in a day | "Delegation · on chain" | "14 delegation changes", joined, left, net stake and how many changed stake, "Show all 14", which opens the rows in place (section 16.2) |
 | Profile | "Profile · on chain" for registration and metadata updates, with "View transaction ↗"; "Profile · 1694.io record, not on chain" for a claim | One line each |
 
 5. **Older activity.** "Load older activity" adds up to 20 events and says which epochs are showing. At the first epoch the list ends with "Start of the record. This DRep registered in epoch 507." A link shared from further back offers "Load newer activity" and "Back to latest".
-6. **Reading this timeline.** A side card (below the list under 1024 px) says which entries are chain records, which are the DRep's own words, and where governance action titles and links come from.
+6. **The side column** (beside the list from 1024 px, after it otherwise; section 16.1). First **Reading this timeline**, closed by default: opened, it says which entries are chain records, which are the DRep's own words, and where governance action titles and links come from. Under it **Activity in numbers**.
 
 Notes on the timeline follow #242's visibility rules: a note the reader may not see is not listed and not counted. That filtering is specified in [spec 08, section 4](08-notes-and-publishing.md#4-who-can-read-what) and is decided on the server from the signed-in session (section 15 below).
 
@@ -414,3 +414,88 @@ Made with [spec 08](08-notes-and-publishing.md) for [#242](https://gitlab.2lovel
 
 Not changed: a rationale goes on chain with the vote and a note does not. Nothing in spec 08 sends a note to the chain.
 
+
+
+## 16. Amendments, 19 November 2026: the side column and delegation entries
+
+Asked for by Darlington on 19 November 2026, after the same change to the Notes tab (spec 08, section 5.5). Drawn at Penpot revision **1240**. Nothing here is built.
+
+### 16.1 The side column: Reading this timeline closed, kept in view, and Activity in numbers
+
+Darlington: "lets give timeline the same treatment". Every `Timeline` board that shows the list carries the column. New states: [`Timeline: Reading this timeline open — 1280 — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=f50c718d-933a-517e-8668-9d0c7e74a4a8&board-id=a701a3c6-2089-5a73-af28-db43c7431e77) (also 375 px light and 1280 px dark) and [`Timeline: scrolled, side column in view — 1280 — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=f50c718d-933a-517e-8668-9d0c7e74a4a8&board-id=1f3757c5-31ad-5c59-ae40-2d1e5de81b6c) (also 1536 px light).
+
+1. **Reading this timeline is closed by default.** A heading row with a chevron; the whole row is one button at least 44 px high with `aria-expanded`; Enter and Space work on it. Opened, it shows its three entries and pushes Activity in numbers down. It is closed on every visit and the choice is not stored.
+2. **The column stays in view** from 1024 px: 24 px below the top of the window while the list scrolls, inside the list's area, never over the footer. The column is about 760 px tall closed. In a window shorter than the column it scrolls with the page until its last line is 24 px above the bottom of the window and holds there; scrolling up brings its top back. No scrollbar of its own. Below 1024 px it follows the list and is not held. The list comes first in the document at every width.
+3. **Activity in numbers**, one card, four figures:
+
+| Figure | Number | Chart |
+| --- | --- | --- |
+| Votes cast | All votes in the record | Three bars: Yes, No, Abstain, each with its label and number. The colours are those of the vote badges; the label carries the meaning |
+| Votes by epoch | None | Six columns, one for each of the last six epochs, the current one last, each with its number above and its epoch under it; an epoch with none keeps its place with 0 |
+| Votes with a rationale | "33 of 41" | One bar |
+| Delegation changes | None | Last six epochs: two bars, Joined and Left, counted in stake addresses, each with its number; under them "Net voting power" with its sign |
+
+4. Every figure comes from the chain record and none depends on who is reading. The card says "From this DRep's on-chain record. Notes are not counted.", so no note, restricted or not, enters a figure.
+5. The figures are for the whole record or the stated six epochs. They do not follow the Show chips or how much of the timeline is loaded.
+6. Nothing is read from a chart alone: every bar and column has its number as text. The bars are decoration for assistive technology. No tooltip, no animation, nothing to click.
+7. Loading, could not load, no activity and nothing matches show no side column, as before. Stale data: the figures are as old as the record and the stale banner covers them. If the list loads and the figures do not, the card says "The figures could not be loaded." (specified, not drawn).
+8. Which four figures and which chart for each are this document's proposal.
+
+At 1536 px the column keeps its 300 px (section 11.1).
+
+### 16.2 Delegation entries
+
+Darlington: "The expanded delegation should show: when stake was increased or decrease; Joining (new delegation) and where they came from; Leaving and the drep they are switching to (name if we know it, or abbreaviated id)". Boards [`Timeline: delegation changes open — 1280 — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=f50c718d-933a-517e-8668-9d0c7e74a4a8&board-id=6a8c0181-a704-504f-879b-7d8bbef70114) (also 375 px light and 1280 px dark), and the single entries on every `Timeline` board.
+
+| Entry | Title, or label in an opened bundle | Amount | Third line |
+| --- | --- | --- | --- |
+| A wallet starts delegating to this DRep | "New delegator" / "Joined" | Its stake, with + | "Came from *name*" when it delegated to another DRep before; the DRep's name when the site knows it, otherwise the abbreviated DRep ID; "Came from Always abstain" or "Always no confidence" for an automatic option; "First delegation" when it delegated to nobody before |
+| A wallet stops delegating to this DRep | "Delegator left" / "Left" | Its stake, with − | "Moved to *name*", by the same rule; "Stopped delegating" when it now delegates to nobody |
+| A delegator's stake grew | "Delegated stake increased" / "Stake increased" | The change, with + | "Now ₳ …", the stake after the change |
+| A delegator's stake shrank | "Delegated stake decreased" / "Stake decreased" | The change, with − | "Now ₳ …" |
+
+1. A DRep named in the third line is a link to that DRep's profile. The stake address is a link to the voter page in an opened bundle; a single entry keeps its "Voter page" link.
+2. **The bundle.** Its summary gains the count of stake changes: "9 joined · 3 left · net +₳ 1,214,880.42 · 2 changed stake". "Show all 14" opens the rows in place, largest amount first, ten at a time, with "Show 4 more" and "Show fewer". Each row: an arrow and its label, the stake address, the signed amount, and the third line. The arrow repeats what the label and the sign say. Opening moves no focus; the rows are a list. The disclosure button has `aria-expanded` and `aria-controls` referencing the list. If "Show fewer" removes the focused control or row, return focus to the surviving disclosure button.
+3. Stake changes are filtered by the Delegations chip and counted in the bundle, but **not** in "Delegation changes" of section 16.1, which counts joining and leaving.
+4. **Open: when a stake change is worth an entry.** A delegator's stake moves a little every epoch with rewards. Proposed: an entry only when the stake at the epoch boundary differs from the previous epoch's by at least 1% and at least ₳ 1,000 (check with Darlington); the amount is the difference between the two epochs, and the entry is dated at the boundary.
+5. Not known: when the previous or next DRep cannot be determined, the third line is left out rather than guessed.
+
+### 16.4 Voter Impact: votes by type of action, and treasury withdrawals that passed
+
+Darlington: "add charts for each gov action type with their collective drep votes (yes, no, abstain, no vote). Then lets total treasury budget approved (this is the sum of all proposals they voted yes on that pass), not approved (sum of all proposals they voted no on that passed). I would like to see what a pie chart looks like but if that doesn't make sense or not clear you can select a different chart". Boards [`Impact — 1280 — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=f50c718d-933a-517e-8668-9d0c7e74a4a8&board-id=e8b7d3df-b0f1-5b8c-88cd-fd07b165a88b) and [`Impact: explanation open — 1280 — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=f50c718d-933a-517e-8668-9d0c7e74a4a8&board-id=bdec75ef-f7bc-55fb-954f-8111803b5b3d) (also 375 px light and 1280 px dark).
+
+**Votes by type of action**, a card above the list, under the DRep filter. One row for each of the seven types of governance action: the type, a bar in four parts (Yes, No, Abstain, No vote), the four numbers each with its key, and the number of actions of that type. "No vote" is an action that was open while the address delegated to a DRep who did not vote on it. A type with no action in the period keeps its row with zeros. Below 768 px the bar and the numbers go under the type. The rows follow the DRep filter. The numbers on the board add up to the count above the list: 37 votes, and 5 actions not voted on.
+
+**Treasury withdrawals that passed**, a card in the side column under By DRep (after the first card below 1024 px). It is the card of spec 06, section 15.4, counted for the address: each enacted withdrawal goes to the part named by how the DRep the address delegated to **at the time of the vote** voted.
+
+| Part | On the board |
+| --- | --- |
+| DReps voted Yes | ₳ 148.20M, "6 withdrawals · 83%" |
+| DReps voted No | ₳ 21.85M, "2 withdrawals · 12%" |
+| Abstained or no vote | ₳ 9.40M, "1 withdrawal · 5%" |
+| Total passed | ₳ 179.45M |
+
+1. **The pie was drawn as a ring** and is kept: three shares of one total read clearly, and every amount is text beside it. The seven types of action are bars and not seven pies, because comparing seven pies of four slices is harder than comparing seven bars on one scale.
+2. Only enacted withdrawals count, and only those voted on while the address was delegated. The card follows the DRep filter.
+3. The card has an info bubble (spec 03, section 3.1) that says what the amounts mean, since "approved" here is the DReps' vote and not the address's own.
+4. An address on an automatic option, one that never delegated, and the loading and failed states show neither card.
+
+### 16.3 What these need from the API, and acceptance
+
+| # | Needed | For |
+| --- | --- | --- |
+| 13 | Figures for one DRep from the chain record: votes by choice; votes in each of the last six epochs; the number of votes with a rationale; stake addresses that joined and left in the last six epochs and the net voting power | 16.1 |
+| 14 | On each delegation event: for a joining wallet the DRep or automatic option it delegated to before, or that there was none; for a leaving wallet the one it delegates to now, or that there is none; each with the DRep's ID and its name when known | 16.2 |
+| 15 | Stake-change events per delegator and epoch above the threshold of 16.2, item 4, with the change and the stake after it; counted in the bundle summary | 16.2 |
+| 16 | For a voter and an optional DRep filter: for each type of governance action the number of Yes, No and Abstain votes cast by the DReps the address delegated to at the time, and of actions open then that the DRep did not vote on | 16.4 |
+| 17 | For a voter (by the DRep delegated to at the time of each vote) and for a DRep: the sum and the count of enacted treasury withdrawals by that vote: Yes, No, abstained or not voted | 16.4; spec 06, section 15.4 |
+
+Acceptance, added to section 13:
+
+- Reading this timeline is closed on arrival and opens and closes from the keyboard with its state announced. From 1024 px the side column stays in view while the list scrolls, never covers the footer, and can be reached in full in a window shorter than itself.
+- Activity in numbers shows four figures that agree with the record (votes by choice add up to Votes cast; the figure for the current epoch equals all recorded votes in that epoch, not just the currently loaded or filtered rows), are the same for every reader, and each have their number as text.
+- A joining entry names where the wallet came from or says "First delegation"; a leaving entry names where it went or says "Stopped delegating"; a known DRep ID is linked, using its name when available and otherwise its abbreviated ID. If the previous or next delegation is unknown, omit the third line; do not label missing history as "First delegation" or "Stopped delegating". A stake change shows the signed change and the stake now.
+- "Show all n" opens the rows in place ten at a time and "Show fewer" closes them.
+- Votes by type of action has a row for each of the seven types whose four numbers add up to its total, follows the DRep filter, and agrees with the list. The treasury card counts only enacted withdrawals; its three amounts add up to Total passed; a withdrawal that expired or is still open is in none of them; the info bubble opens and closes from the keyboard.
+
+Checks for these boards are in spec 06, section 15.6. Not checked: no independent design review; Darlington has not seen the boards; the figures-could-not-load case and the short-window behaviour are written, not drawn; the new strings are unreviewed drafts in the five other languages, and the labels of the opened bundle are English only.
