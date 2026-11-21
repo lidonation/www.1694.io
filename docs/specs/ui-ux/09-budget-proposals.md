@@ -8,7 +8,7 @@ Design specification for [#245](https://gitlab.2lovelaces.io/voltaire/www.1694.i
 | Source inspected | `release/2.0.0` at `40888d98c3229823b4d87eb37dcdc0a028833bfd`, read on 19 November 2026. Code links below are pinned to that commit |
 | Research | Four funding groups read from public sources on **19 November 2026** (chain tip epoch 668): Cardano mainnet through a public chain API, each group's own site and documents, the metadata of the governance actions, and a public API over Intersect's treasury and vendor contracts. Every figure in this document that is called real comes from that read and is marked verified, reported or unknown in the research dataset. Nothing was filled in |
 | Dependencies | [01 — brief](01-redesign-brief.md), [03 — system and shell](03-design-system-and-shell.md), [04 — wallet, ownership and preferences](04-wallet-and-ownership.md), [07 — activity and governance](07-activity-and-governance.md) (governance reference card and tally, sections 7.1 to 7.3; external handoffs, section 8) |
-| Decisions | Darlington, 19 and 20 November 2026: the review answers of the first pass (section 16.1) and the decisions for this pass (section 16.2) and those that followed it on 20 November 2026 (section 16.2a), each dated. Section 16.2b records the decision on Cardano Builder DAO's figures (both sources, each labelled) with the figures it rests on; section 16.3 lists what is open |
+| Decisions | Darlington, 19 and 20 November 2026: the review answers of the first pass (section 16.1) and the decisions for this pass (section 16.2) and those that followed it on 20 November 2026 (section 16.2a), each dated; eight answers of 21 November 2026 on groups, cycles and data (section 16.2c). Section 16.2b records the decision on Cardano Builder DAO's figures (both sources, each labelled) with the figures it rests on; section 16.3 lists what is open |
 | Design source | Penpot `1694.io 2.0`, written and read back at **revision 1467**, page `18 Budget proposals` (321 boards) with 19 boards on `12 Prototype`; references and evidence in section 19 |
 
 Paths are relative to the repository root. Requirements are proposed build behaviour unless explicitly identified as existing.
@@ -37,7 +37,7 @@ Read in the source at the pinned commit. Nothing in this section was reproduced 
 | List data | [`GET /actions-proposals`][b-ctl-list] takes `page`, `pageSize` (12), `s`, `sortBy`, `sortOrder`, `category`, `committee` and relays to Catalyst Explorer's `/cardano/budget-proposals` ([service][b-svc-list]) | Twelve a page is kept. There is **no cycle and no group** in the request or the response (S6) |
 | URL state | The page reads `search`, `page`, `categories`, `committees`, `sort` and `order` from the URL ([`page.tsx` L26–L41][f-page-params]) | The names are kept. `group` and `cycle` are added |
 | Filters and sort | [`ProposalFilter.tsx`][f-filter] and [`ProposalSort.tsx`][f-sort] also write the choice to local storage and restore it on a later visit (S8) | The URL alone decides (section 3) |
-| Freshness | [`GET /actions-proposals/freshness`][b-ctl-fresh] reports the newest record and whether it is older than 90 days; the page shows "Data may be stale" whenever it is ([`page.tsx` L122–L130][f-page-stale]) | A closed cycle never receives a new record, so the warning is permanent there (S7). It is shown only while a cycle is open (section 6.4) |
+| Freshness | [`GET /actions-proposals/freshness`][b-ctl-fresh] reports the newest record and whether it is older than a fixed age; the page shows "Data may be stale" whenever it is ([`page.tsx` L122–L130][f-page-stale]) | A closed cycle never receives a new record, so the warning is permanent there (S7). It is shown only while a cycle is open, and never from the age of the data alone (sections 6.4 and 6.5) |
 | Poll result | The browser fetches the Yes and the No responses from GovTool, 1,000 a side at most, then the voting power of every DRep in them, and adds them up; the head counts it shows beside them are not capped ([`usePollVotes.ts`][f-pollvotes], [`getBudgetDiscussionPollVotes.ts`][f-pollreq]) | The API returns the tally (S5), frozen at the close from a snapshot (section 13) |
 | Responding | [`VotingSection.tsx`][f-voting] shows the poll and takes the response. Where eligibility, the DRep id and the voting power come from is tracked in #359 (not public) | Eligibility, DRep id and voting power come from the server (S2, S3). A review step precedes publishing (section 12) |
 | Comments | [`ProposalComments.tsx`][f-comments] posts a comment or a reply; replies nest; a 2,500-character counter is shown. What the API does with a comment is tracked in #358 and #359 (not public) | One level of replies, the destination said at the point of action, and the counter replaced by the Markdown rules of section 14.2 |
@@ -56,7 +56,7 @@ Each was re-read in the source at the pinned commit on 19 November 2026. They ar
 | S4 | The GovTool sign-in in the browser. Detail in #360 (not public) | The GovTool sign-in is held by the server | [#360][t360] |
 | S5 | Poll shares are computed in the browser from two calls of at most 1,000 responses each ([`getBudgetDiscussionPollVotes.ts` L9][f-pollreq]) and a third for voting power ([`usePollVotes.ts` L14–L70][f-pollvotes]). A poll with more than 1,000 responses on one side is silently under-counted, and two readers can see different shares | One tally per poll from the API, with the number of responses, the power on each side, and which power was used: live, or the snapshot at the close (section 13). **Decided 20 November 2026: tallies are computed by the server** | To file: section 17.3 |
 | S6 | No cycle exists in the data: the list request has no such parameter, and the proposal record carries none | Section 4 is a data requirement before it is a screen | To file: section 17.3 |
-| S7 | The stale warning depends only on the age of the newest record (90 days), so it shows for good once a cycle has closed | Stale is a state of an open cycle only; a closed cycle says its record is final | To file: section 17.3 |
+| S7 | The stale warning depends only on the age of the newest record (a fixed threshold in today's code), so it shows for good once a cycle has closed | Stale is a state of an open cycle only, and is not computed from age (section 6.5); a closed cycle says its record is final | To file: section 17.3 |
 | S8 | Filters and sort are restored from local storage (`proposal_filters`, `proposal_sort`) when the URL does not carry them | A link shows the same list to everyone: the URL alone decides | To file: section 17.3 |
 | S9 | The stale line is hard-coded English in [`page.tsx`][f-page-stale]; the CSV is assembled in the browser ([`ProposalDownloadButton.tsx`][f-dl]); the list API calls search `s` while the page calls it `search`; the poll calls go from the browser straight to GovTool's API host rather than through the 1694.io API | Smaller items for the build tickets: one name per parameter, translated strings, a download that covers the whole filtered cycle, and one origin for reads | To file: section 17.3 |
 
@@ -100,6 +100,8 @@ Rules:
 8. The proposal page takes no parameters. Its group and cycle come from the record and are shown in the breadcrumb and the first two badges.
 9. Canonical and shared links always carry `group` and `cycle`.
 
+**The slugs are decided** (Darlington, 21 November 2026, asked whether the group and cycle slugs stand as drawn: "This is fine"; decision 30). Groups: `intersect`, `pragma`, `cardano-builder-dao`, `alphagrowth`. Cycles: `2025-cardano-budget` (Intersect, "2025 Cardano Budget"), `round-1` (Cardano Builder DAO, "Round 1"), `cardano-prime` (AlphaGrowth, "Cardano PRIME"). The research dataset's own keys (`building-on-cardano`, `alpha-growth`, `intersect-2025`, `cbdao-round-1`) are not used in an address. The other cycles named in section 4.1 had no slug written before this decision; formed the same way from the group's own label they are `cardano-budget-2026`, `round-2`, `amaru-treasury-withdrawal-2025` and `amaru-treasury-withdrawal-2026` **(check: Darlington, these four were not among the slugs he was shown)**. If the outcome of section 4.1a changes which organisation is the group, that group's slug is set with it.
+
 ## 4. Groups
 
 ### 4.1 What a group is
@@ -117,6 +119,26 @@ A group is an organisation that runs a funding process with Cardano treasury fun
 - **Names.** "PRAGMA" stands alone; Amaru is one of its projects and is named in the proposals, not in the group name. PRAGMA says of itself that it does not receive or administer project funding: the group card says so, and names the Amaru maintainer committee as the administrator of the funds. "Cardano Builder DAO" is the name on the group's own site, `buildingoncardano.io`, which also uses "CB DAO"; Darlington confirmed on 19 November 2026 that "builder dao" and buildingoncardano.io are the same. The programme page of AlphaGrowth is `alphagrowth.io/cardano-prime/`.
 - **Two funding models, two layouts.** Where each proposal goes on chain (Intersect, PRAGMA) a row of the list is a proposal with its own governance action. Where the group took a lump sum (Cardano Builder DAO, AlphaGrowth) a row is an award inside the group's own process, and the one governance action is the group's. The cards and charts mean different things in each (sections 6 and 7).
 
+### 4.1a Which organisation is the group, and the link to the other one
+
+Decided by Darlington, 21 November 2026, asked whether the group is PRAGMA or the Amaru maintainer committee: "Lets go with the one the put the thing on chain. Then link the Amaru group" (decision 27).
+
+1. **The group is the organisation that submitted the governance action on chain.** This holds for every group, not for this one case.
+2. **The other organisation is shown as a link** from the group card (section 4.3) and, once it exists, from the group's page (#362). It is not a second group and has no list of its own.
+3. **Where the link goes:** to the other organisation's page on 1694.io if it has one (a group page of #362 or an entity page of #364), otherwise to its own site, as an external handoff (section 15.1).
+4. **What the link is labelled:** the relation in plain words, then the organisation's name, for example "Funds administered by: Amaru maintainer committee ↗" or "A project of: PRAGMA ↗" **(check: Darlington, the wording of these labels is proposed here and was not part of his answer)**.
+
+**Which one submitted the actions: what the chain shows** (read on 21 November 2026 from the public chain API of the research, for the three actions: the Info action `bd488931…#0`, the 2025 withdrawal `60ed6ab4…#0` and the 2026 withdrawal `2f2fc253…#0`).
+
+| Evidence | What it shows |
+| --- | --- |
+| The submitting transaction | Carries no name. The Info action was paid for from a script address and a key address; the two withdrawals from key addresses. No address is published as PRAGMA's or as the committee's in the research |
+| The deposit return address | A script stake address on all three (`stake179vw36…` on the two 2025 actions, `stake17yyule…` on the 2026 one). The chain does not say whose script it is |
+| The authors of the anchor metadata | Four signed authors on each action, all individuals. The 2026 anchor names its four authors as the scope owners "who constitute the maintainer committee" of Amaru; the 2025 anchors are signed by four contributors of the same project. **No anchor lists PRAGMA as an author** |
+| The text of the anchors | Titles: "Amaru Treasury Withdrawal 2025" and "… 2026". "Amaru is a multi-entity effort that currently sits under PRAGMA"; "The Amaru maintainer committee will ensure direct budget administration"; the framework it follows is PRAGMA's |
+
+**Outcome: (check: builder, from the chain).** No field on chain names an organisation, so the chain alone does not settle it. What it does carry points to the **Amaru maintainer committee** as the submitter (the signed authors and the text) and to PRAGMA as the organisation it sits under. That is the opposite of what is drawn, and it meets two earlier decisions: the group is drawn and stored as "PRAGMA", and PRAGMA's kind is MBO (decision 20). So the outcome is **also (check: Darlington)**: if the committee is confirmed as the submitter, the group becomes the Amaru maintainer committee with PRAGMA as its link, and its display name, kind and slug have to be set, because decision 20 was made for PRAGMA. **Until both checks are closed the build keeps "PRAGMA" as drawn**, kind MBO, slug `pragma`, with the link to the Amaru maintainer committee at `https://amaru.global/about/` (the address the anchors give for the project's contributors; confirm at build). In the other outcome the link is to PRAGMA at `https://pragma.io/`.
+
 ### 4.2 The group record: everything below is data, not code
 
 | Field | What it holds | Example |
@@ -127,7 +149,8 @@ A group is an organisation that runs a funding process with Cardano treasury fun
 | participation link | Label and URL of where to take part, optional | "Take part at Intersect ↗" |
 | filters | The list of filters this group offers: key for the URL, label, values | Intersect: Category, Committee. The others: none |
 | funding steps | Ordered steps in the group's own words, each marked on chain, off chain, DAO contract or mixed | Intersect 2025: ten steps, from "Budget Proposal Submissions" to "Completion, or sweep back to the Cardano treasury" |
-| cycles | Per cycle: slug, the group's own label, position in the group's order, state (not started, open, closed, ongoing), dates where the group published them, and **the mandate action**, optional | "Round 1", closed |
+| related organisation | Optional: the other organisation of section 4.1a, with its name, the relation in words (the link's label) and the address the link goes to | "Amaru maintainer committee" |
+| cycles | Per cycle: slug, the group's own label, position in the group's order, state (not started, open, closed, ongoing), **a start date and an end date, both required** (section 4.5), a stale flag set by hand (section 6.5), and **the mandate action**, optional | "Round 1", closed |
 | decision mechanism | Kind (DRep poll, DAO member vote, committee, operating group, none published), title, how it decides, what counts as passed, where the decision is recorded | section 9 |
 | sources | Where each part of the record was read, and when | shown in the group card and in "Where this comes from" |
 
@@ -141,7 +164,8 @@ The first card under the page title (`card / group and cycle`):
 2. One paragraph in plain words: who runs this process, how the money moves, and that 1694.io shows the record and does not run the process.
 3. The **participation button** where the group has one. It is the only primary button on the page. Intersect: "Take part at Intersect ↗", to `https://hydra-voting.intersectmbo.org/` (found by research on 19 November 2026; it loads; its 2026 round is closed; **confirm at build**). Cardano Builder DAO: "Member portal on Clarity ↗". PRAGMA and AlphaGrowth have no application page and show no button.
 4. Under a rule: **Group**, a menu of the four groups; **Cycle**, a menu of the chosen group's cycles in the group's order, newest first, each with its state; the state badge.
-5. One sentence on what that state means, the dates line where dates are published, the sources badge and the read date.
+5. One sentence on what that state means, the dates line (every cycle has a start and an end date, section 4.5), the sources badge and the read date.
+6. **The link to the related organisation**, where the group record has one (section 4.1a): a text link, not a button, under the paragraph of item 2. Specified on 21 November 2026 and not drawn.
 
 The Group control is a menu, not a radio filter (decision 10, section 16.2): it switches the whole page, so it sits with the cycle and not among the filters. The filter rail, the filter menus and the filter sheet no longer hold it.
 
@@ -163,6 +187,28 @@ All four are drawn. Each sits on a tile 40 px high with an 8 px radius, to the l
 - **Unaltered, and checked.** The four bitmap files stored in the design file were read back from Penpot and are byte for byte the files on the two sites (SHA-256: `Logo-1.png` `dfab3ccd…51e924`, `Logo.png` `0b12d182…e14f368`, `cbdaoLogo.webp` `722f2c14…85ca69`, `cbdaoIcon.webp` `e0790f7a…7755bd`). Each is placed whole, in its own proportions, at less than its pixel size.
 - **Decided** (Darlington, 20 November 2026, decision 26): the logos "look great". Intersect's blue `Logo.png` on the light theme stays as drawn. For the record: the site serves the file, but none of the 25 pages read links to it; the header uses the white file.
 - **For the build:** ship the same files, give the image an empty `alt` when the name stands beside it, and keep the name as text. **Recommended before launch:** ask Intersect and Cardano Builder DAO for a vector file each; a 135 × 47 px bitmap is soft on a high-density screen at this size. Not a blocker for the design.
+
+### 4.5 A cycle has a start date and an end date
+
+Decided by Darlington, 21 November 2026, asked whether a cycle without dates can be open or closed: "it should not be possible to add a cycle without dates" (decision 31).
+
+1. **A start date and an end date are required on every cycle record.** The data layer refuses a cycle without both, and so does every path that adds one: the seed, a migration, and any admin screen built later.
+2. So the earlier question, whether a cycle without dates can be "open" or "closed", does not arise: there is no such cycle.
+3. **A date is not invented.** Where a group has published no date for a cycle, the cycle cannot be added until a date is supplied, and which date to use is **(check: Darlington)** per cycle below.
+
+What the research of 19 November 2026 holds for each real cycle:
+
+| Group, cycle | Dates the group published | What else the research holds | Status |
+| --- | --- | --- | --- |
+| Intersect, 2025 Cardano Budget | **Start: not settled.** Intersect's archived process page says submissions ran "Throughout March and up until April 24th"; its Budget Info Action says "Between 1 April - 5 May 2025". End: the DRep poll closed on 5 May 2025 | | Needs a start date **(check: Darlington)** |
+| Intersect, Cardano Budget 2026 | Submissions opened 16 April 2026; the DRep poll closed 12 June 2026; audited results 19 June 2026 | | Has published dates. Which of the last two is the end date: **(check: builder)** |
+| PRAGMA, Amaru Treasury Withdrawal 2025 | **None.** No submission window | On chain: Info action submitted 6 May 2025; withdrawal submitted 25 June 2025 and enacted in epoch 571 (18 July 2025) | Needs both dates **(check: Darlington)** |
+| PRAGMA, Amaru Treasury Withdrawal 2026 | No window. The withdrawal's own text says the budget covers January to December 2026 | On chain: withdrawal submitted 23 February 2026 and enacted in epoch 621 (25 March 2026) | Needs both dates, or the budget year taken as the dates **(check: Darlington)** |
+| Cardano Builder DAO, Round 1 | **Months only:** membership approval July 2025, funding polls August 2025, distribution September 2025 | The distribution transaction is dated 29 September 2025 | Needs a start day **(check: Darlington)** |
+| Cardano Builder DAO, Round 2 | **Months only:** January, February and March 2026 | The distribution transaction is dated 18 March 2026 | Needs a start day **(check: Darlington)** |
+| AlphaGrowth, Cardano PRIME | **No start date:** "12 months", with phases given in programme months | On chain: withdrawal enacted 17 August 2026; the last milestone of its contract matures 29 August 2027 | Needs both dates **(check: Darlington)** |
+
+Two more records of the research have no dates and are not drawn as cycles: Intersect's withdrawals "administered outside the annual budget process" (a label of the research, 26 actions submitted one by one) and Cardano Builder DAO's second withdrawal request, which was not funded. Under this rule neither can be added as a cycle as it stands.
 
 ## 5. Navigation: the Proposals menu and the footer
 
@@ -228,7 +274,7 @@ Decided by Darlington on 20 November 2026 for Cardano Builder DAO ("lets go with
 2. **The chain figure is the primary one.** It comes first. In a summary card it is the large figure and the group's own is one size smaller; the card's bar and legend are drawn from the chain. Sorting, totals and the download use the chain figure.
 3. **A difference is stated in words, not by colour alone.** One short line under the two figures, in the text colour and in bold: "The two differ by ₳ 1." Where both agree and that is worth saying, the line says so ("Both say 20"). Where two of the group's own places disagree with each other, the line says that as well ("These do not agree, and the group's pages do not explain why"). No red or green, no icon that stands alone.
 4. **Where the group publishes none, only the chain figure shows.** A group with no figures of its own (Intersect, PRAGMA and AlphaGrowth today) keeps the cards of section 6.2: one figure, no source rows, no empty row for the group.
-5. **A group that does report figures, but none that 1694.io holds for this metric,** has the row with the words **"No figure in the research"** (in the build: "No figure from the group"). Never a zero, never a dash, never a guess. This is different from the "Not published" stub of section 10, which stands for a figure that exists and that nobody has published.
+5. **A group that does report figures, but none that 1694.io holds for this metric,** has the row with the words **"No figure from the group"** (decided by Darlington, 21 November 2026, asked whether to keep this wording: "Yes, keep it"; decision 29). The boards say "No figure in the research": that is board-only text, not a visitor's wording, and is corrected on the boards in #367. Never a zero, never a dash, never a guess. This is different from the "Not published" stub of section 10, which stands for a figure that exists and that nobody has published.
 6. **A quoted figure stays a quotation.** Where the group's figure is a phrase and not a number ("11.1 M ADA across 34 proposals"), it is shown in quotation marks as the group wrote it, and is not converted.
 7. **A figure that only the group can know is marked as the group's own** in the sentence beside it (voting members, funding requests, participation), since there is no chain figure to set beside it.
 
@@ -236,7 +282,7 @@ Where it is drawn, for Cardano Builder DAO (figures in section 16.2b):
 
 | Place | What it shows |
 | --- | --- |
-| The four summary cards | Per card: the chain figure with its sentence, then the group's own figure or "No figure in the research", then the line where they differ or agree |
+| The four summary cards | Per card: the chain figure with its sentence, then the group's own figure or "No figure from the group" (on the boards still "No figure in the research"), then the line where they differ or agree |
 | Cycle figures | The two charts, then a row of three cards headed "Paid to members: the chain and the group's own report": Round 1, Round 2 and both rounds, one line per source. In one card every figure stands at the right of its source, or every figure stands under its source; the two arrangements are not mixed |
 | Award cards on the list | One figure each, the chain's. A line above the cards says so: "The amount on each card is read from the chain. The research has no figure from the group for a single award, so each card shows one figure." |
 | Proposal page, "Awarded and distributed" | The award's bar, then this award, Round 1, Round 2 and both rounds, each per source |
@@ -257,7 +303,7 @@ Decision 6: the status follows the group's own funding steps, and the card says 
 - View proposal. The whole card and the link open the proposal.
 - An award of Cardano Builder DAO shows the recipient's address, the amount, and the stub for the recipient's name.
 
-AlphaGrowth has published no awards. Its list is one panel that says so, carries the stub, and links to the programme's own record.
+AlphaGrowth has published no awards. Its list is one panel that says so, carries the stub, and links to the programme's own record. **Decided for now** (Darlington, 21 November 2026, asked whether AlphaGrowth shows one entry, the programme itself: "This is fine for now, we will revisit how to get data when that information exists."; decision 33). It is revisited when AlphaGrowth publishes awards or payments: how that data is read is decided then.
 
 ### 6.4 States
 
@@ -275,6 +321,16 @@ AlphaGrowth has published no awards. Its list is one panel that says so, carries
 | `Proposals: unknown group in the address` | Section 3, rule 5 | Real |
 | `Proposals: open cycle`, `signed in as a DRep`, `stale data`, `cycle with no records yet` | An open cycle: open badge, the four open-cycle cards, no mandate card, poll on the cards | Sample |
 | `Proposals: search results`, `filters applied`, `filters open`, `sort open`, `first load`, `loading the next page`, `no matches`, `source unavailable`, `preparing the download`, `closed cycle, snapshot pending` | The interaction states of the first pass, on Intersect's closed cycle | Mixed: real cycle figures, sample proposal cards |
+
+### 6.5 When a cycle's data is called stale
+
+Decided by Darlington, 21 November 2026, asked about the stale threshold for an open cycle's data: "stale threshold should be a manual flip for off chain data. Only make sense when we can compare staleness with onchain information" (decision 32).
+
+1. **No age threshold.** Data is never called stale because of its age alone. The fixed threshold of today's code (finding S7) is removed and no other number of days replaces it.
+2. **Off-chain data: a flag set by hand.** For what is read from a group's own tool or documents, "stale" is a flag on the cycle record in the curated data (section 4.2). A person sets it and clears it; nothing sets it automatically. Who sets it, and by what mechanism (an edit to the curated data and a re-run of the seed, or an admin control), is **(check: builder)**.
+3. **Automatic only against the chain.** A stale state is set automatically only for a figure that can be compared with on-chain information, and it is the comparison that sets it, not time passed. Which figures can be compared, and with which on-chain record, is for the build to list **(check: builder)**.
+4. **Open cycles only.** Unchanged from the first review (section 16.1, item 2): a closed cycle says its record is final and is never called stale, flag or no flag (section 13, rule 5).
+5. The warning itself is as drawn (`Proposals: stale data`, `Proposal: stale data`): the date of the newest record and the source.
 
 ## 7. Cycle figures: charts
 
@@ -420,12 +476,19 @@ Decided by Darlington on 19 November 2026: while the poll is open, a DRep who re
 Rules:
 
 1. Change and withdraw are offered **only while the poll is open and only to the DRep who owns the response**. Ownership is the same test as for the wallet tickets and is re-checked by the server on every request ([#359][t359]).
-2. **Only the latest response counts.** A change replaces the earlier response; it is not a second response. A withdrawn response is not counted and is not listed under "responses by DRep".
+2. **Only the latest response counts.** A change replaces the earlier response; it is not a second response. A withdrawn response is not counted. Whether it is still listed under "responses by DRep" is open (see "A withdrawn response" below).
 3. **Voting power always comes from the server**, on a change as on a first response. The browser never sends it (S3).
 4. A change needs the same review step as a first response. A withdrawal needs a confirmation. Both are signed messages, not transactions.
 5. After a withdrawal the DRep can respond again; that is a first response and goes through section 12.1.
 6. The list card follows: "You responded No" after a change, "You have not responded" after a withdrawal.
 7. The live tally updates after either. A reader who has the page open sees the new tally on the next read; no claim is made that it is instant.
+
+**A withdrawn response: the rule, and what is still open.** Decided by Darlington, 21 November 2026, asked whether a withdrawn response leaves no public trace: "If it's on chain we should show it and show the withdrawn status." (decision 28).
+
+- **The rule: a response that exists on chain stays visible, with the status "Withdrawn".** It is still not counted.
+- **A response to Intersect's DRep poll is not on chain.** It is a record held by GovTool's proposal discussion service: the page reads and writes it over that service's API, responding, changing and withdrawing are signed messages and not transactions (rule 4), and a withdrawal removes the record from GovTool. Read in the source at `release/2.0.0` on 21 November 2026.
+- **So the condition of the rule is not met for this poll, and what to show for a withdrawn response here is open (check: Darlington).** The two options: (a) no trace, as drawn: the response is no longer listed; or (b) the response stays listed with the status "Withdrawn", shown from 1694.io's own record, since GovTool no longer holds it. Neither is chosen here.
+- A poll whose responses are on chain, should a group run one, follows the rule: "Withdrawn" is shown.
 
 **Basis, and what is to confirm.** GovTool's published source lets the owner of a poll response change it or delete it until the proposal is submitted for a vote. **What Intersect's deployed service accepts was not tested** and is to be confirmed with Intersect before the response tickets are built (section 16.3, item 2). If the deployed service refuses one of the two, that control is not offered and the sentence under the response says so; the rest of this section stands.
 
@@ -439,7 +502,7 @@ Decided: "Needs a snapshot" (section 16.1, item 3). It is the rule for the DRep 
 2. **At the close**, the voting power of every DRep is frozen from a **snapshot taken at the close**. The result of every poll in the cycle is computed once, from the responses that stand at the close and that snapshot, and stored. It does not change afterwards, whatever happens to delegation.
 3. **A closed cycle says so:** the group card reads "Intersect budget cycle 2025 is closed and its record is final. … Poll results use the voting-power snapshot taken at the close." The poll card carries "Closed · final result"; "Where this comes from" names the snapshot.
 4. **Before a snapshot exists** for a closed cycle (`Proposals: closed cycle, snapshot pending`, `Proposal: closed cycle, snapshot pending`): no shares and no bar are shown. The group card says the snapshot has not been recorded; each card says "Final shares pending" with the number of DReps who responded; the poll card is labelled "Closed · result pending". Live voting power is never shown as the result of a closed cycle.
-5. The stale warning never appears on a closed cycle.
+5. The stale warning never appears on a closed cycle. On an open cycle it is not set by age (section 6.5).
 
 **Tallies are computed by the server** (decided by Darlington, 20 November 2026). Today the browser fetches at most 1,000 Yes and 1,000 No responses and sums the voting power of the DReps in them, while the head counts it shows are not capped (S5): a poll with more than 1,000 responses on a side is under-counted in power and not in heads, and two readers can see different shares. The API returns one tally per poll: responses and voting power on each side, the total, the threshold of the cycle, whether the tally is live or final, and the snapshot it used.
 
@@ -494,6 +557,7 @@ The pattern is spec 07, section 8: the link names its destination and ends with 
 | --- | --- | --- |
 | **Take part at Intersect ↗** (primary button) | `https://hydra-voting.intersectmbo.org/`, named by Intersect as the place for submission and voting in its 2026 process. It loaded on 19 November 2026; its 2026 round is closed and no page for a later round was found. **Confirm at build** | List, group card |
 | **Member portal on Clarity ↗** (primary button) | Cardano Builder DAO's member portal, as linked from its site | List, group card |
+| The related organisation ↗ (label in section 4.1a) | the other organisation's own site, unless it has a page on 1694.io, in which case the link is internal | List, group card |
 | Open the DAO's vote on Clarity ↗ | the DAO's governance page on its portal | Proposal, decision widget |
 | Open on GovTool ↗ / Open on AdaStat ↗ | the same governance action there, only when the reader chose that view (section 8.3) | Beside View the action; alone on a proposal card's on-chain line |
 | Open on GovTool ↗ | the proposal's discussion on `gov.tools`, or `preview.gov.tools` on the preview site | Off-chain proposal |
@@ -575,7 +639,7 @@ At 1536 px the table of contents on the off-chain proposal page is a navigation 
 | # | Question | Decision, in his words where it matters | Where |
 | --- | --- | --- | --- |
 | 1 | The cycle model | Cycles are the organisation's own; it sets when they open and close; the top of the page explains that and links to participation with a primary button. (His first wording said "administrator" and `?administrator=intersect`; superseded by decision 1 of section 16.2.) | Sections 3, 4 |
-| 2 | Stale warning only while a cycle is open; a closed cycle says its record is final | "ok" | Sections 6.4, 13 |
+| 2 | Stale warning only while a cycle is open; a closed cycle says its record is final. What sets the warning on an open cycle was decided on 21 November 2026 (decision 32) | "ok" | Sections 6.4, 6.5, 13 |
 | 3 | Results of a closed cycle | "Needs a snapshot" | Section 13 |
 | 4 | A poll response is final, with a review step | "ok, let note this in the ticket". **Superseded** the same day by change and withdraw (section 16.2, item 13); the review step stays | Section 12 |
 | 5 | The explanations for holders and visitors | ok | Section 14.1 |
@@ -667,25 +731,43 @@ Board ids, English (the only language these boards exist in):
 
 Deleted at revision 1431: the boards named `Compare A, both sources: …` and `Compare B, chain only: …` (ids `8806054c…`, `b923dedf…`, `46faf22c…`, `4d90e1c2…`, `09d7a31c…`, `e050e832…`, `de9d1df3…`, `aa14d39b…`, `e4064a12…`, `624d3ff9…`, `d3080aa2…`, `6504abb0…`, `0ded4bfd…`, `1e551fa9…`, `49c58f44…`, `71e8b9ef…`). Their pictures at revision 1338 remain in the evidence of that revision.
 
+### 16.2c Decided by Darlington, 21 November 2026: groups, cycles and data
+
+Eight questions put to him on 21 November 2026, each with his answer in his words. Where an answer left something to establish, the row says what is still a check.
+
+| # | Question | His answer | What it means | Where |
+| --- | --- | --- | --- | --- |
+| 27 | PRAGMA or the Amaru maintainer committee as the group? | "Lets go with the one the put the thing on chain. Then link the Amaru group" | **DECIDED:** the group is the organisation that submitted the governance action on chain; the other organisation is a link from the group card and page. Which one submitted is **(check: builder, from the chain)** and **(check: Darlington)**, because what the chain carries points to the Amaru maintainer committee while "PRAGMA" is drawn and stored as an MBO (decision 20). The link's label is **(check: Darlington)** | Section 4.1a |
+| 28 | Does a withdrawn poll response leave no public trace? | "If it's on chain we should show it and show the withdrawn status." | **DECIDED:** a response that exists on chain stays visible with the status "Withdrawn". Intersect's poll responses are held off chain by GovTool's service, so the condition is not met there and what to show is **open (check: Darlington)**: no trace, or "Withdrawn" from 1694.io's own record | Section 12.2 |
+| 29 | Where a group reports no figure for a metric, keep "No figure from the group"? | "Yes, keep it" | **DECIDED.** The boards' "No figure in the research" is board-only and is corrected in #367 | Section 6.2a, rule 5 |
+| 30 | Group and cycle slugs as drawn, for example `cardano-builder-dao`? | "This is fine" | **DECIDED:** `intersect`, `pragma`, `cardano-builder-dao`, `alphagrowth`; `2025-cardano-budget`, `round-1`, `cardano-prime`. Four cycle slugs that were not written before are **(check: Darlington)** | Section 3 |
+| 31 | Can a cycle without dates be open or closed? | "it should not be possible to add a cycle without dates" | **DECIDED:** a start date and an end date are required on a cycle record; the data layer and every path that adds a cycle refuse one without them. For six real cycles a date is missing or not settled; which date to use is **(check: Darlington)** | Section 4.5 |
+| 32 | The age threshold, kept from today's code, for calling an open cycle's data stale? | "stale threshold should be a manual flip for off chain data. Only make sense when we can compare staleness with onchain information" | **DECIDED:** no age threshold. For off-chain data "stale" is a flag set by hand on the cycle record; an automatic stale state applies only where a figure can be compared with on-chain information. The mechanism of the flag, and the list of comparable figures, are **(check: builder)** | Section 6.5 |
+| 33 | AlphaGrowth shows one entry, the programme itself? | "This is fine for now, we will revisit how to get data when that information exists." | **DECIDED for now.** Revisited when AlphaGrowth publishes awards or payments | Section 6.3 |
+| 34 | Vendor contracts: a third-party API first, an own indexer later if needed? | "Yes, I agree" | **DECIDED.** Which API is **(check: builder)** | Section 17.1 |
+
 ### 16.3 To confirm
 
 | # | Open check | Who |
 | --- | --- | --- |
 | 1 | The URL of Intersect's participation page when its next round opens | Build |
 | 2 | **What Intersect's deployed poll service accepts for change and delete.** GovTool's published source lets the owner change or delete a response until the proposal is submitted for a vote; the deployed behaviour was not tested | Build, with Intersect, before the response tickets |
-| 3 | **PRAGMA as the group name** when PRAGMA says it does not administer project funding and the withdrawals are Amaru's. The group card says so in words. Whether the group should instead be the Amaru maintainer committee under PRAGMA | Darlington |
-| 4 | **The slugs:** `cardano-builder-dao` (the research dataset used `building-on-cardano`), `alphagrowth`, and the cycle slugs. Assumed here | Darlington |
-| 5 | **AlphaGrowth's one "proposal"** is the programme itself, since no award is published. Whether the list should instead stay empty until awards exist | Darlington |
 | 6 | **A vector logo file from Intersect and from Cardano Builder DAO before launch: recommended**, not required by the design (section 4.4). The request goes out from a person at Lido Nation. (The blue Intersect file on the light theme, the other half of this item, was decided on 20 November 2026: decision 26) | Darlington |
 | 7 | Where cycles, their dates, steps and the assignment of a proposal to a cycle are read from (section 17) | Build |
 | 8 | Whether a snapshot can be produced for cycles that closed before this ships; until then they show `snapshot pending` | Build |
-| 9 | The 90-day stale threshold, kept from today's code | Darlington |
 | 10 | Translations of all strings on these boards | Community reviewers |
-| 11 | Whether a cycle without dates can be "open" or "closed" at all, and so whether polls and the snapshot rule apply to it. PRAGMA and AlphaGrowth have no windows; their cycles read "Closed" and "Ongoing" from the state of the withdrawal | Darlington |
 | 14 | Comments go to GovTool: whether it accepts 50,000 characters, and how other sites that read GovTool show Markdown and an image only 1694.io serves (section 14.2) | Build, with Intersect |
-| 16 | Whether a withdrawn response leaves a public trace ("withdrew on …") under "responses by DRep". Drawn: it does not | Darlington |
+| 18 | **Which organisation submitted the three Amaru actions** on chain, PRAGMA or the Amaru maintainer committee. The chain names no organisation; the signed authors and the text point to the committee (section 4.1a). If it is the committee: its display name, kind and slug as a group | Build, from the chain; then Darlington |
+| 19 | **The label of the link to the related organisation** on the group card ("Funds administered by: …", "A project of: …"), proposed in section 4.1a | Darlington |
+| 20 | **Four cycle slugs not written before 21 November 2026:** `cardano-budget-2026`, `round-2`, `amaru-treasury-withdrawal-2025`, `amaru-treasury-withdrawal-2026` (section 3) | Darlington |
+| 21 | **Which dates to use for the cycles that lack a published one:** Intersect 2025 (start), both of PRAGMA's, both of Cardano Builder DAO's rounds (start day), AlphaGrowth's programme (section 4.5). No date is invented | Darlington |
+| 22 | Which of Intersect's 2026 dates is the cycle's end date: the close of the poll or the audited results (section 4.5) | Build |
+| 23 | **The stale flag:** who sets it and by what mechanism; and which figures can be compared with on-chain information for an automatic stale state (section 6.5) | Build |
+| 24 | **A withdrawn response to an off-chain poll:** no trace, or "Withdrawn" shown from 1694.io's own record (section 12.2). The rule for a response that is on chain is decided | Darlington |
+| 25 | **Which third-party contracts API** is read for vendor contracts (section 17.1) | Build |
+| 26 | The sentence above Cardano Builder DAO's award cards on the boards also says "The research has no figure from the group …" (section 6.2a). It was not part of the answer on "No figure from the group"; whether a visitor should read "the research" there | Darlington |
 
-Items 12, 13, 15 and 17 of this list were settled or moved on 20 November 2026: 13, 15 and 17 are decided (section 16.2a) and 12, Cardano Builder DAO's figures, was decided later the same day (decision 25, section 16.2b). The other items keep their numbers.
+Items 12, 13, 15 and 17 of this list were settled or moved on 20 November 2026: 13, 15 and 17 are decided (section 16.2a) and 12, Cardano Builder DAO's figures, was decided later the same day (decision 25, section 16.2b). Items 3, 4, 5, 9, 11 and 16 were decided on 21 November 2026 (section 16.2c, decisions 27 to 33); what each left to establish is carried as items 18 to 24. The other items keep their numbers.
 
 ### 16.4 Amendments owed to other specs
 
@@ -708,10 +790,10 @@ Not made in this merge request. Specs 03, 04, 07 and 08 are being amended in !54
 | Governance actions, votes, outcomes, withdrawal addresses, anchors | Chain data; 1694.io already indexes governance actions | None |
 | **Group and cycle of an action** | Nothing on chain states it. For Intersect, the withdrawal pays into one of its two treasury contract addresses and the metadata names the budget | **A curated table: group, cycle, action ids, mandate action.** The research dataset is a first version |
 | **Action to vendor contract** | Not a field anywhere. Project codes in contract labels, and titles | **A curated mapping**, or one supplied by Intersect. 66 contracts were matched by hand in the research; two enacted 2025 withdrawals have no contract visible |
-| **Awarded versus distributed** | Awarded: the enacted withdrawal. Distributed: milestone states of the vendor contracts | **Own indexer or a third-party contracts API.** The research read a public API over Intersect's contracts that publishes no terms; an own indexer of the contract script hashes is the durable route. To decide before build |
+| **Awarded versus distributed** | Awarded: the enacted withdrawal. Distributed: milestone states of the vendor contracts | **Decided, 21 November 2026 ("Yes, I agree", decision 34): a third-party contracts API first, an own indexer of the contract script hashes later if it is needed.** Which API is **(check: builder)**: the research read a public API over Intersect's contracts that publishes no terms, so its terms, limits and upkeep are to be checked before it is relied on. The read sits behind one interface, so an own indexer can replace it |
 | Returned to treasury | The treasury donation field of transactions that spend from the group's addresses | Per group and per cycle, not per proposal, for Intersect (section 8.4) |
 | **Off-chain proposals** that never reached the chain, the amount first asked for, the vendor, the poll result per proposal | The group's own tool (for Intersect: GovTool and its polling tool in 2025, its voting app in 2026; for Cardano Builder DAO: its portal) | **Not read.** Needs each tool's API or an export. Without it the list holds only what reached the chain, and "on chain versus not" is two totals |
-| Group record: steps, cycle labels, dates, mechanism, participation link, logo | The group's own documents | Curated, with the source and read date kept |
+| Group record: steps, cycle labels, dates, mechanism, participation link, logo | The group's own documents | Curated, with the source and read date kept. **Seven cycles lack a published start or end date, or which to use is not settled** (section 4.5) |
 | Cardano Builder DAO recipient names and applications | Its portal and dashboard | Addresses and amounts only |
 | AlphaGrowth awards and payments | Its promised disbursement records and reports | Nothing published |
 | PRAGMA payments | The Amaru treasury journal, or the scope addresses indexed | Not totalled |
@@ -731,12 +813,12 @@ Tickets that exist are named; the rest is to be filed after review.
 
 1. A signed-in 1694.io session on the comment and poll-response routes, the DRep and its voting power taken from the server, checked bodies, and an eligibility answer the page can show: [#359][t359].
 2. The GovTool sign-in held by the server: [#360][t360]; on the live site, #357 and #358.
-3. Groups and their records (section 4.2); `group` and `cycle` on the list request; the group and cycle of each proposal; the filters each group offers.
+3. Groups and their records (section 4.2), a cycle refused without its start and end dates (section 4.5); `group` and `cycle` on the list request; the group and cycle of each proposal; the filters each group offers.
 4. Per cycle: the summary figures of section 6.2 and the series of section 7, each with its source and whether it is measured, reported by the group, or not published.
 5. Per proposal: status on the group's steps, the linked governance action if any, and the payment figures of section 8.4.
 6. The mandate action of a cycle, and the tally per voting body for any action.
 7. **One tally per poll computed by the server**, live or final, and the snapshot at the close (section 13). The browser no longer sums responses.
-8. Freshness per cycle, reported only for an open cycle. A download that returns the whole filtered cycle.
+8. The stale state per cycle, reported only for an open cycle: the flag set by hand for off-chain data and the on-chain comparison where one is possible, with no age threshold (section 6.5). A download that returns the whole filtered cycle.
 9. The URL as the only source of list state; the local-storage keys removed. Every string through the translation files.
 10. Change and withdraw of a poll response, owner only, refused once the poll is closed, with the voting power taken by the server (section 12.2).
 11. Comment bodies as Markdown with the rules of section 14.2: the 50,000-character ceiling, images only from 1694.io uploads (and the upload route behind "Add an image"), headings ranked to start at h4, no HTML.
@@ -757,7 +839,7 @@ Tickets that exist are named; the rest is to be filed after review.
 12. The on-chain proposal page shows both forms of the action id, the anchor and its hash, every withdrawal address, and the tally per voting body with thresholds. No identifier is truncated.
 13. A single Intersect proposal's returns read "Not attributable to one proposal" with the cycle's figure; a 0 is shown only where the chain shows none for that record.
 14. The response card, the review dialog and "responses by DRep" cannot be reached under a group whose mechanism is not a DRep poll.
-15. On a closed cycle with a snapshot, every poll share shown is the stored final tally; without a snapshot, no share or bar is shown anywhere. The stale warning cannot be produced on a closed cycle.
+15. On a closed cycle with a snapshot, every poll share shown is the stored final tally; without a snapshot, no share or bar is shown anywhere. The stale warning cannot be produced on a closed cycle, and on an open cycle it is never produced by the age of the data alone: only by the flag set by hand or by a comparison with the chain (section 6.5).
 16. A reader who is not a DRep cannot reach the review dialog, and is told why by text that comes from the server's answer. Nothing is published before **Publish response**. While the poll is open the owner can change the response (it replaces the earlier one; one response per DRep is ever counted) or withdraw it and respond again; once the poll is closed both are refused by the API and neither control is shown. No open-poll state uses the word "final".
 17. A comment cannot be published without a session; the box states the username, the network and that it cannot be edited or removed from 1694.io, before the button. Replies are one level deep. No character counter is shown; a text over 50,000 characters is refused with the text kept. The shallowest heading level used in a comment renders as h4, the next as h5, deeper as h6; an image from another host is not loaded; "Add an image" accepts images only and stores them as 1694.io uploads.
 18. Twelve cards a page; one, two and three columns at 375, 768 and 1280 px; three columns beside a 304 px rail at 1536 px.
@@ -765,6 +847,9 @@ Tickets that exist are named; the rest is to be filed after review.
 20. Both themes meet the contrast floor of spec 03 for text, controls and chart marks.
 21. Each page has exactly one h1; no page markup is deeper than h3; a dialog title is an h2 (section 15.3).
 22. Poll shares come from the API's tally; the browser makes no call that sums DRep voting power.
+23. A cycle cannot be stored without a start date and an end date: the data layer and the seed both refuse it, and say which is missing (section 4.5).
+24. Where a group reports figures but none for a metric, the row reads "No figure from the group"; "No figure in the research" appears nowhere on the built site.
+25. Where the group record names a related organisation, the group card carries the link to it; where it names none, nothing is shown (section 4.1a).
 
 ## 19. Evidence and open limitations
 
@@ -1002,6 +1087,7 @@ Evidence is kept in the project's Files store: the read-back of revision 1330, t
 
 - **The logos were looked at** on 100 of the 100 boards that carry a file (section 19.4); the rest were rendered and measured. They were not checked on a high-density screen: Penpot's renderer draws at one device pixel per px.
 - **The Cardano Builder DAO boards are English only**, as before: lists at 1280 light and dark, 375 light and dark, 768 light and 1536 light; the proposal page at 1280 light and dark, 375 light and dark and 768 light; no 768 or 1536 dark, no translation. The source labels ("On chain · read …", "… own report · read …") and "No figure in the research" have no translated drafts yet.
+- **Specified on 21 November 2026 and not drawn:** the link to the related organisation on the group card (section 4.1a) and the status "Withdrawn" under "responses by DRep" (section 12.2; drawn only if that question is answered so). The boards also still say "No figure in the research" (section 6.2a, rule 5). The stale boards need no change: only what sets the state changed (section 6.5).
 - **Figures by source are drawn for one group.** The rule of section 6.2a is general, but only Cardano Builder DAO has figures of its own in the research. A group with a figure for every metric, or with a difference larger than a rounding, is not drawn.
 - **Round 1 only has a list**, the cycle the Cardano Builder DAO boards show. Round 2's figures appear in the by-source cards and on the proposal page, not as a list of their own.
 - **Which of the group's pages states each of its figures** is not recorded in the research beyond what section 16.2b quotes; the boards say "Cardano Builder DAO's own report" and name the KPI dashboard where the research names it. The build needs the URL per figure (section 6.2a).
