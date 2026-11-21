@@ -64,11 +64,11 @@ Status is never shown by colour alone: every badge and alert carries a word, and
 
 | Style | Face | Weight | Desktop size / line | Mobile size / line | Use |
 | --- | --- | --- | --- | --- | --- |
-| `display` | Source Serif 4 | 600 | 48 / 56 | 34 / 40 | Home hero only |
-| `heading.1` | Source Serif 4 | 600 | 36 / 44 | 28 / 36 | Page title |
-| `heading.2` | Source Serif 4 | 600 | 28 / 36 | 24 / 32 | Section title |
-| `heading.3` | Source Sans 3 | 600 | 22 / 30 | 20 / 28 | Card and panel title |
-| `heading.4` | Source Sans 3 | 600 | 18 / 26 | 18 / 26 | Sub-heading, table group |
+| `title-2xl` | Source Serif 4 | 600 | 48 / 56 | 34 / 40 | Was `display`. Typically the `h1` of the home page |
+| `title-xl` | Source Serif 4 | 600 | 36 / 44 | 28 / 36 | Was `heading.1`. Typically the `h1` of every other page |
+| `title-lg` | Source Serif 4 | 600 | 28 / 36 | 24 / 32 | Was `heading.2`. Typically an `h2` on reading pages (home, Learn) |
+| `title-md` | Source Sans 3 | 600 | 22 / 30 | 20 / 28 | Was `heading.3`. Typically an `h2` on application pages and an `h3` in long documents |
+| `title-sm` | Source Sans 3 | 600 | 18 / 26 | 18 / 26 | Was `heading.4`. Typically the `h2` of a side card or a dialog and the `h3` of a card in a list |
 | `body.large` | Source Sans 3 | 400 | 18 / 28 | 18 / 28 | Lead paragraph |
 | `body` | Source Sans 3 | 400 | 16 / 24 | 16 / 24 | Default text |
 | `body.small` | Source Sans 3 | 400 | 14 / 20 | 14 / 20 | Tables, secondary text |
@@ -79,12 +79,57 @@ Status is never shown by colour alone: every badge and alert carries a word, and
 | `caption.strong` | Source Sans 3 | 600 | 12 / 16 | 12 / 16 | Badges, network label. Added with the library |
 | `mono.large` | Source Code Pro | 400 | 18 / 26 | 18 / 26 | Headline figures in the register panel. Added with the home page |
 | `mono.small` | Source Code Pro | 400 | 12 / 16 | 12 / 16 | IDs in dense panels. Added with the library |
+| `title-xl-mono` | Source Code Pro | 400 | 36 / 44 | 28 / 36 | The `h1` of a voter page: the shortened stake address. Added on 20 November 2026. The boards draw this text at these sizes without a library style. The weight is 400 (decided by Darlington, 20 November 2026) |
+| `prose-h4` | Source Sans 3 | 600 | 18 / 26 | 18 / 26 | An `h4` inside user-written Markdown only. Added on 20 November 2026. The sizes of the three prose styles, 18 / 26, 16 / 24 and 14 / 20 px (size / line height), were decided by Darlington, 20 November 2026 |
+| `prose-h5` | Source Sans 3 | 600 | 16 / 24 | 16 / 24 | An `h5` inside user-written Markdown only |
+| `prose-h6` | Source Sans 3 | 600 | 14 / 20 | 14 / 20 | An `h6` inside user-written Markdown only |
 
 - 12 px is the smallest size used anywhere.
 - Japanese and Simplified Chinese use Noto Serif JP / SC for the serif styles and Noto Sans JP / SC for the rest, at the same sizes, with the line height of running text raised to 1.7. One-line interface labels keep the scale's line height.
 - When the library was built, every text on pages 06 to 10 was moved onto this scale. Sizes that had crept in (11, 13, 15, 17 and 19 px) are gone.
 - **Ada sign.** The Source faces do not contain ₳ (U+20B3). Noto Sans does (checked against the font file) and is the named fallback in the sans and mono stacks, so the sign renders from a known face rather than whatever the device supplies.
 - Figures in tables and amounts use tabular numerals.
+- **Title styles are named by size, not by level** (decided by Darlington, 20 November 2026). `display` and `heading.1` to `heading.4` became `title-2xl`, `title-xl`, `title-lg`, `title-md` and `title-sm`, so that no style name reads as a heading level. The Use column above is guidance on size; the level of a heading is set by section 2.2.1 and never by its style. The three `prose-` styles are named by level on purpose: user-written Markdown only ever produces `h4`, `h5` and `h6` (section 2.2.1, rule 7). [`assets/tokens.json`](assets/tokens.json) carries the new keys. The Penpot text styles and the board generator still carry the old names until the next design pass.
+
+#### 2.2.1 Heading levels (required)
+
+**Decided by Darlington, 20 November 2026:** "lets audit tokens for all on page headers to stick with a single H1 per page, then H2, then H3, in the hierarchy". This section is the rule for every page of the site; specs 04 to 08 point here. Build tickets [#255](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/255) (the rule and its automated check), [#247](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/247) (type styles) and [#243](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/243) (validation of every designed screen).
+
+1. **Exactly one `h1` per page**, in every state: loading, empty, error and restricted. The shared layout adds none; each page supplies its own.
+2. **Then `h2`, then `h3`.** No level is skipped going down.
+3. **Page markup stops at `h3`.** A label inside a card ("Tally so far", "Final tally") names a group and is not a heading. The CIP-1694 page is the one exception: it shows a published document whose own fourth level stays `h4`.
+4. **Dialog titles are `h2`.** A dialog never adds an `h1`; it is labelled by its title (`aria-labelledby`) and the page behind it is inert. Step titles inside a multi-step dialog are `h3`. A menu or popover that has a title (Notifications, Filters) uses an `h2` for it.
+5. **Tabbed pages.** The profile and voter tabs are links to routes. The DRep's name, or on a voter page the stake address, is the `h1` on every tab, and the tab's name is an `h2` that is present for assistive technology and not drawn. The document title carries both ("Votes · Ada Lovelace").
+6. **The voter page's `h1`** is the shortened stake address in `title-xl-mono`, with the full address as its accessible name.
+7. **User-written Markdown starts at `h4`** (note bodies and responses; spec 08, sections 6.3 and 12). The levels are a ranking, counted per text (decided by Darlington, 20 November 2026): the shallowest level the author uses in that text becomes `h4`, the next level used becomes `h5`, and everything deeper is `h6`. A text with `#` and `###` and nothing between therefore gives `h4` and `h5`; a text that uses only `##` gives `h4`. Each note text and each response is counted on its own. `h1` to `h3` never come from Markdown. A page may therefore step from its `h1` or `h2` straight to an author's `h4`: **this skip is allowed inside user content only**, and nowhere in page markup.
+8. **The level is semantic and independent of the type token.** A style sets how a heading looks and never decides its element: an `h2` may be drawn in `title-lg`, `title-md` or `title-sm`, and a large style is not a reason for a higher level.
+9. A side column is an `aside` whose cards are headings at the level of the main column's sections, placed in the document where the spec puts them below 1024 px. Where a heading row opens and closes a card, the heading contains the button; the button does not replace the heading. Footer column titles (Explore, Elsewhere, Project) label navigation regions and are not headings.
+
+**Outline per page.** Taken from the heading audit of 20 November 2026. The style is in brackets; "sr" means present for assistive technology and not drawn.
+
+| Page | `h1` | `h2` | `h3` |
+| --- | --- | --- | --- |
+| Home `/` | Cardano Voltaire Governance & Treasury Explorer (`title-2xl`) | Governance Outlook (`title-sm`); Are you a DRep? / Your delegation / Your profile (`title-sm`); Recent activity (`title-lg`); Learn (`title-lg`); On GovTool (`title-sm`) | Under Learn: About DReps, CIP-1694 (`title-md`). Activity rows are list items |
+| About DReps `/dreps` | About DReps (`title-xl`) | The five sections (`title-lg`) | None. Step numerals are not headings |
+| CIP-1694 `/learn/cip-1694` | CIP-1694 (`title-xl`) | The source's second level (`title-lg`), plus Ongoing workstreams and History of the conversation | The source's third level (`title-md`). The source's fourth level stays `h4` (`title-sm`): rule 3 |
+| Not found, unknown DRep ID, could not load | Page not found / No DRep with this ID / We could not load this page | None | None |
+| Loading states | The real title as soon as it is known; until then an sr `h1` naming what is loading | | |
+| Directory `/dreps/list` (spec 05) | DReps (`title-xl`) | Governance figures (sr); Filters (visible on the rail at 1536 px and as the sheet's title below 1024 px, otherwise sr); Results (sr; the count is status text) | Below 1024 px each DRep card's name; "No DReps match" |
+| DRep profile, Profile tab (spec 06) | The DRep's name, from the layout, the same on all five tabs (`title-xl`) | Is this your profile? (ownership band, `title-sm`); Profile (sr, the tab's name) | Objectives, Motivations, Qualifications (`title-md`); side: Voting record, Treasury withdrawals that passed, Links, Where this comes from (`title-sm`). Text written by the DRep: `h4` down |
+| Timeline tab (spec 07) | The DRep's name | Timeline (sr) | Each epoch group, "Epoch 594" (`title-sm`); side: Reading this timeline, Activity in numbers. Entries are list items with a linked title |
+| Votes tab (spec 07) | The DRep's name | Votes (sr) | Each governance action's title (`title-sm`); side: Voting record, Where this comes from. "Tally so far" is a group label |
+| Delegators tab (spec 06) | The DRep's name | Delegators (sr) | None; a table with header cells |
+| Notes tab (spec 08) | The DRep's name | Notes (sr) | Each note card's title, containing its link (`title-sm`); side: About notes, Notes in numbers |
+| Voter overview `/voters/[voterId]` (spec 06) | The stake address, shortened, the full value in its accessible name (`title-xl-mono`) | This is your voter page (own page only); Overview (sr) | Delegates to, Delegation history (`title-md`) |
+| Voter Impact (spec 07) | The stake address | Votes this delegation counted in (visible, `title-md`; it names the tab) | Votes by type of action, By DRep, Treasury withdrawals that passed, Where this comes from, each action card's title (`title-sm`) |
+| Single note (spec 08) | The note's title (`title-xl`, 28 px at 375 px as on every other page). When the reader may not read it: "This note is for delegators", never the title | Attachments, Links, Tags (when present); Responses (8) (`title-md`); side: Who can read this, Manage this note (`title-sm`) | None from the page. Note text: the author's headings, `h4` to `h6`. Each response is an article named by its writer, not a heading; headings inside a response are `h4` to `h6` |
+| Write a note, Edit note (spec 08) | Write a note / Edit note | Problems to fix (the error summary, which takes focus); Before you publish / Before you save (side, `title-sm`) | None. Fields are labels. Preview is a tab panel named by its tab; inside it the title is styled text, not a second `h1`, and the text renders `h4` down |
+| Edit profile, Review and publish (spec 06) | Edit profile / Create profile; Review and publish | Identity, Your statement, Links, Advanced metadata; Check your changes, Where to host the metadata (`title-md`); side: Public by design (`title-sm`) | None |
+| Budget proposals list and proposal page ([spec 09](09-budget-proposals.md), which states its own outline) | Budget proposals; on a proposal page the proposal's name | List: Intersect budget cycles (`title-sm`), Cycle figures (sr), Filters, Proposals (sr, with the count). Proposal: its body sections and Comments (`title-md`); side cards (`title-sm`) | List: each proposal card's title (`title-sm`). Proposal: none from the page; the proposer's text and comments are `h4` down |
+| Dialogs, all (spec 04, section 3) | None | The dialog's title (`title-sm`) | Step titles inside a multi-step dialog (login file steps 1 to 3) |
+| Menus and popovers (account, notifications, filters sheet) | None | Their title, if they have one | |
+
+Not verified against the boards: how Attachments, Links and Tags are drawn on the note boards (they are not in a title style today). The boards need no new headings drawn for this rule, since the tab headings are not drawn; the layer names and style links follow in the design pass.
 
 ### 2.3 Spacing and radius
 
@@ -227,6 +272,8 @@ Drawn on Penpot page `07 Shell`, once per theme.
 | Header in six languages | The 1280 px header with the navigation labels in each language |
 | Footer, 1280 and 375 px | Stacked logo with a one-line description, Explore, Elsewhere (external, marked ↗), Project. Dark in both themes, on the dark `surface.sunken` with a `border.subtle` outline so it stays distinct from a dark page |
 
+The navigation rows of this table are superseded by the decisions of 19 and 20 November 2026 in section 4.2; the boards are being redrawn under [#245](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/245).
+
 Behaviour:
 
 - The selected navigation item is marked by an underline and weight.
@@ -263,6 +310,20 @@ Boards [`Shell — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f
 | Breadcrumbs | Start at the 48 px margin |
 | Below 1024 px | Not affected: the mobile menu is a narrow-width part |
 
+### 4.2 Navigation: Proposals as a menu, footer links and the mobile menu
+
+**Decided by Darlington, 19 and 20 November 2026.** The design is owned by [#245](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/245), which makes the shell change once; its boards are being drawn now, so nothing in this section is drawn on page `07 Shell` yet. Build tickets [#256](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/256) (header) and [#258](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/258) (mobile menu) follow it.
+
+| Part | Decided |
+| --- | --- |
+| Top navigation | **Proposals is a menu** ("#245 should carry Proposals as a menu") with two items: **Off chain** and **On chain**. The other items are unchanged |
+| Off chain | `/cardano-governance-proposals`, the budget proposals list. The old `/proposals` redirects to it, and an old `/proposals/<id>` to the matching proposal page ("yes redirect") |
+| On chain | `/cardano-governance-actions`, the governance action list ([#361](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/361)). One governance action is at `/cardano-governance-actions/<governance action id>` |
+| Footer | Two links, labelled **Off-chain proposals** (`/cardano-governance-proposals`) and **On-chain actions** (`/cardano-governance-actions`) ("Off-chain proposal and on-chain actions works", 20 November 2026); the menu items under Proposals in the top navigation stay "Off chain" and "On chain". Plus two **footer-only** links that are never in the header: **MBOs & Groups** (`/cardano-mbos-groups`) and **Cardano Entities** (`/cardano-funded-entities`) |
+| Mobile menu | The top navigation items first, then the footer-only links (MBOs & Groups, Cardano Entities) below them in a visually secondary treatment ("mobile menu carry the footer menus but below the top menus and different treatment for top menus") |
+
+The header and mobile menu rows of the table in section 4 describe the boards as drawn before these decisions; where they differ, this section governs.
+
 ## 5. Home
 
 Penpot page `08 Home`. Route `/`. One board per width, theme, state and language, each at its real width. Changed on 17 November 2026 to Darlington's direction: title, Governance Outlook, order of the regions, seven activity rows with delegations, GovTool branding.
@@ -271,7 +332,7 @@ Job: tell a visitor what 1694.io is and get them to a DRep. Primary action: sear
 
 | Region | What is drawn | Rules |
 | --- | --- | --- |
-| Opening | Title "Cardano Voltaire Governance & Treasury Explorer" in `display`, one sentence, search field with a Search button, and two links: Browse all DReps, What is a DRep? | Search is the only primary button in the page body. The same field and button stack at 375 px. The title is also the line under the logo in the footer |
+| Opening | Title "Cardano Voltaire Governance & Treasury Explorer", the page's `h1`, in `title-2xl`, one sentence, search field with a Search button, and two links: Browse all DReps, What is a DRep? | Search is the only primary button in the page body. The same field and button stack at 375 px. The title is also the line under the logo in the footer |
 | Governance Outlook | Four items on ruled lines, then the source, the epoch and time of the last update, and a View analytics button that goes to `/analytics` | Beside the opening at 1280 px, under it below 1024 px. A figure that does not fit beside its label goes on the line under it |
 | – Active / registered DReps | "812 / 1,204" with one bar showing the active share and its percentage | |
 | – Voting power | The total, one stacked bar, and three figures: delegated to DReps, always abstain, always no confidence | Amounts are shortened to two decimals with a unit (₳ 5.21B, ₳ 212.46M). Each part has a square mark in its bar colour and its percentage, so colour is not the only cue |

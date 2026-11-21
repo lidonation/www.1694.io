@@ -55,7 +55,7 @@ Routes are shown without their locale prefix. The locale and the site's network 
 | `/voters/[voterId]` | Voter Overview tab (spec 06) | — |
 
 - Profile tabs: **Profile · Timeline · Votes · Delegators · Notes** (spec 06). Voter tabs: **Overview · Impact**. Spec 06 section 3 already names them this way; the page 15 voter boards read "Profile" until revision 722 and now match. Below 768 px the two voter tabs stay a tab row; the five profile tabs become the "Section" select of spec 06.
-- A tab is a link with `aria-current`. Opening a shared URL shows the tab, filters and page in that URL, never a remembered one.
+- A tab is a link with `aria-current`, so each tab is its own page: the DRep's name (on a voter page the shortened stake address) is the `h1` on every tab, and the tab's name is an `h2` that is not drawn (spec 03, section 2.2.1; decided 20 November 2026). Opening a shared URL shows the tab, filters and page in that URL, never a remembered one.
 - Changing a filter resets `page` to 1. "Rationale and tally" on a timeline vote opens the Votes tab at that action.
 - No new routes are added by this ticket. The rationale steps are dialogs over the Votes or Timeline tab.
 
@@ -65,7 +65,7 @@ Boards `Timeline …` on page 16.
 
 1. **Source line.** A badge names the chain and network ("Source: Cardano mainnet"), followed by the epoch and when the record was last updated. On the preview site the badge reads "preview testnet" and the Preview label sits beside it.
 2. **Filters.** "Show" and three toggle chips: Votes, Delegations, Notes. A chip that is on carries a check mark and a heavier outline, so it does not depend on colour. All three are on by default.
-3. **Epoch groups, newest first.** Each group has the epoch number, its date range, "Current epoch" where it applies, and the count of events. Epochs with nothing in them collapse to one line ("Epochs 592 to 591 · no activity").
+3. **Epoch groups, newest first.** Each group has the epoch number (an `h3`), its date range, "Current epoch" where it applies, and the count of events. Epochs with nothing in them collapse to one line ("Epochs 592 to 591 · no activity").
 4. **Entries.** From 768 px the date sits in a left column beside a rail; below, it sits above each entry.
 
 | Entry | Origin label | What is shown |
@@ -111,7 +111,7 @@ The profile's owner sees a band above the filters: "Voting happens on GovTool", 
 
 Boards `Impact …` on page 16, inside the voter frame of spec 06 with **Impact** selected.
 
-- Heading "Votes this delegation counted in" ("Votes your delegation counted in" on your own page) and one sentence saying what that means: governance actions voted on by the DReps this address delegated to, while it was delegated to them.
+- An `h2`, "Votes this delegation counted in" ("Votes your delegation counted in" on your own page), which names the tab, and one sentence saying what that means: governance actions voted on by the DReps this address delegated to, while it was delegated to them.
 - A DRep filter and the count ("37 governance actions · 3 DReps"); a "By DRep" summary card with the current DRep marked.
 - The same full reference card, with the DRep who cast the vote named and linked on it and "While delegated to …" under the name. Rationale is not repeated here; it is on that DRep's Votes tab.
 - Delegated to an automatic option: a band explains that the stake is counted as Abstain (or No confidence) on every action and that nobody casts those votes; cards read "Counted as Abstain".
@@ -152,7 +152,7 @@ The table is the ratification table of CIP-1694 (section "Ratification", thresho
 
 - **Each row** is the group's name, one sentence ("58.4% Yes · 6.1% No · threshold 67%"), then a bar with the threshold marked on it. The sentence comes first so the figures do not depend on reading the bar.
 - **DReps and stake pools** are tallied by stake, as percentages. **The committee** is tallied by member: "5 of 7 members Yes · 1 No · threshold 67%".
-- **Heading:** "Tally so far" while voting is open, "Final tally" once it has closed.
+- **Label:** "Tally so far" while voting is open, "Final tally" once it has closed. It names the group of rows and is not a heading element: page markup stops at `h3` (spec 03, section 2.2.1).
 - **Info actions** cannot be ratified (CIP-1694 sets their thresholds to 100%), so their rows read "no threshold for info actions" and carry no threshold mark.
 - **Security group.** CIP-1694 lists ten security-relevant parameters: `maxBlockBodySize`, `maxTxSize`, `maxBlockHeaderSize`, `maxValueSize`, `maxBlockExecutionUnits`, `txFeePerByte`, `txFeeFixed`, `utxoCostPerByte`, `govActionDeposit`, `minFeeRefScriptCostPerByte`. A parameter change touching any of them shows the stake pool row as well. The client must not guess this from the title; the API says so.
 - **Bootstrap phase.** CIP-1694 allowed only parameter changes (committee alone), hard forks (committee and stake pools) and info actions before DRep voting began. For an action decided in that phase the committee and stake pool rows are shown and the DRep row reads "Not counted: this action was decided in the bootstrap phase, before DRep votes counted." No DRep bar is drawn.
@@ -162,7 +162,7 @@ Assumptions made here, for a governance-literate check before the build: that ho
 
 ### 7.3 Compact card (Timeline)
 
-The labels, the title in at most two lines (three below 768 px), the ID, the first two lines of the rationale in quotation marks if there is one, "View on GovTool ↗" and "Rationale and tally", which opens the Votes tab at that action. No tally on the timeline.
+The labels, the title in at most two lines (three below 768 px), the ID, the first two lines of the rationale in quotation marks if there is one, "View on GovTool ↗" and "Rationale and tally", which opens the Votes tab at that action. No tally on the timeline. This card has room for one link out, which follows rule 10 of section 8.
 
 ### 7.4 When the reference is incomplete
 
@@ -188,6 +188,7 @@ A page with any of these also shows one warning alert at the top saying what is 
 | Proposal discussion ↗ | `gov.tools/proposal_discussion` | `preview.gov.tools/proposal_discussion` | Budget proposals (#245) |
 | Register on GovTool ↗ | `gov.tools/register_drep` | `preview.gov.tools/register_drep` | Home, About DReps |
 | AdaStat ↗ | `adastat.net/governances/{id}` | `preview.adastat.net/governances/{id}` | Votes, Impact |
+| The governance action on 1694.io (decided 20 November 2026; label not designed yet, [#361](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/361)) | `/cardano-governance-actions/<governance action id>`, inside the site: same tab, no ↗ | The same path on the preview site | Wherever a governance action is linked, once that page exists (rule 10) |
 | View transaction ↗ | `cardanoscan.io/transaction/{hash}` by default | `preview.cardanoscan.io/transaction/{hash}` by default | Timeline, Delegators, Voter, transaction dialogs |
 
 Rules:
@@ -197,10 +198,14 @@ Rules:
 3. The destination follows the network of the site: mainnet to `gov.tools`, preview to `preview.gov.tools`. A preview page never links to mainnet, and the other way round.
 4. On the preview site the source badge reads "preview testnet" and the Preview label sits beside it.
 5. There is no confirmation step before leaving: nothing is signed or sent by following a link.
-6. **AdaStat stays** as the second link on a governance action. This reads Darlington's answer "Yes, keep adalink" as "keep AdaStat"; AdaLink is a different project. To confirm.
+6. **AdaStat stays** as the second link on a governance action until the 1694.io governance action page exists; from then on rule 10 decides. This reads Darlington's answer "Yes, keep adalink" as "keep AdaStat"; AdaLink is a different project. To confirm.
 7. **Transactions open in Cardanoscan by default** (decided: "go with the ticket"; the #238 build tickets already say so). "View transaction", address and DRep explorer links all follow the reader's block explorer preference: Cardanoscan, Cexplorer or AdaStat (spec 04, section 15). One function builds every such URL from the link kind, the identifier, the site's network and the preference. No component concatenates an explorer URL itself. The handoff sheet and the page 15 voter boards read Cexplorer until revision 722 and now read Cardanoscan.
 8. The link text does not name the explorer ("View transaction ↗"), so it stays true whatever the preference. Its accessible name does: "View transaction on Cardanoscan, opens in a new tab".
 9. The GovTool and AdaStat hosts come from configuration (`NEXT_PUBLIC_BASE_URL_GOVTOOL`, `NEXT_PUBLIC_BASE_URL_ADASTAT` today). The explorer hosts and path patterns for both networks become configuration too.
+10. **Governance action links follow the reader's Governance action view preference** (decided by Darlington, 19 and 20 November 2026; spec 04, section 15.10; build tickets [#324](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/324) and [#327](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/327)). The choices are 1694.io (default), GovTool and AdaStat. With 1694.io chosen, only the 1694.io link is shown. With GovTool or AdaStat chosen, the 1694.io link comes first, then the chosen one; the external view that was not chosen is not shown. A place with room for one link (the compact card, section 7.3) follows the reader's selection: the 1694.io link by default, otherwise the chosen external link. One function returns the links in order, and no component decides which to show.
+11. **On the governance action page itself the 1694.io link is left out** (decided 19 November 2026).
+12. **Until the 1694.io governance action page exists**, links keep GovTool then AdaStat as in the table above, for every value of the preference, and a one-link place keeps GovTool. The preference is shown and saved meanwhile (decided 20 November 2026).
+13. **Things only GovTool can do** (voting, registering as a DRep, GovTool's home, proposal discussion) are not governed by the preference. They link to GovTool as a branded, prominent call to action where feasible (decided 19 November 2026: "These should usually be branded and prominent CTA when feasible"). The look of that call to action is not drawn yet (#361).
 
 ## 9. Rationale: adding one, and turning a note into one
 
