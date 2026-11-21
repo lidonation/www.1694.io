@@ -202,7 +202,7 @@ Rules:
 3. The destination follows the network of the site: mainnet to `gov.tools`, preview to `preview.gov.tools`. A preview page never links to mainnet, and the other way round.
 4. On the preview site the source badge reads "preview testnet" and the Preview label sits beside it.
 5. There is no confirmation step before leaving: nothing is signed or sent by following a link.
-6. **AdaStat stays** as the second link on a governance action until the 1694.io governance action page exists; from then on rule 10 decides. This reads Darlington's answer "Yes, keep adalink" as "keep AdaStat"; AdaLink is a different project. To confirm.
+6. **AdaStat stays** as the second link on a governance action until the 1694.io governance action page exists; from then on rule 10 decides. Darlington's first answer was "Yes, keep adalink", which this document read as "keep AdaStat"; AdaLink is a different project. **Confirmed by Darlington, 21 November 2026**: "AdaStat, adalink was a typo". AdaStat is also the third block explorer (rule 7; spec 04, section 15.5).
 7. **Transactions open in Cardanoscan by default** (decided: "go with the ticket"; the #238 build tickets already say so). "View transaction", address and DRep explorer links all follow the reader's block explorer preference: Cardanoscan, Cexplorer or AdaStat (spec 04, section 15). One function builds every such URL from the link kind, the identifier, the site's network and the preference. No component concatenates an explorer URL itself. The handoff sheet and the page 15 voter boards read Cexplorer until revision 722 and now read Cardanoscan.
 8. The link text does not name the explorer ("View transaction ↗"), so it stays true whatever the preference. Its accessible name does: "View transaction on Cardanoscan, opens in a new tab".
 9. The GovTool and AdaStat hosts come from configuration (`NEXT_PUBLIC_BASE_URL_GOVTOOL`, `NEXT_PUBLIC_BASE_URL_ADASTAT` today). The explorer hosts and path patterns for both networks become configuration too.
@@ -308,7 +308,7 @@ Darlington's answers of 19 November 2026 to the questions in the #241 report, an
 | 2 | Actions the DRep did not vote on | "List them and maybe greyscale treatment of the voted on ones" | Listed; not-voted rows muted, voted rows full strength. **Decided, 21 November 2026.** Asked whether to mute the not-voted rows, as drawn: "I was suggesting greyscale as a way to achieve a muted state, but you can make a recommendation." Recorded as the assistant's recommendation under that go-ahead, not his wording: the not-voted rows are the muted ones, with `text.secondary` and `border.subtle` on `surface.sunken` and no greyscale filter, and text still at 4.5:1 or better (section 5.1) |
 | 3 | Votes per page | Five | No change to the boards; the code's 10 becomes 5 |
 | 4 | Where rationale lives | "Keep rationale on 1694.io. Lets also allow them to turn a note into a rationale" | Section 9 |
-| 5 | Second external link | "Yes, keep adalink" | Read as: keep AdaStat. **Assumption, to confirm** (section 8) |
+| 5 | Second external link | "Yes, keep adalink"; then, on 21 November 2026, "AdaStat, adalink was a typo" | **Decided: AdaStat.** It is the second link on a governance action and the third block explorer (section 8, rule 6; spec 04, section 15.5) |
 | 6 | Explorer for transactions | "go with the ticket" | Cardanoscan by default; a preference decides (section 8) |
 | 7 | Tally scope | "add tally for other voting groups but only if they allowed to vote on the specific action type" | Section 7.2 |
 | 8 | Voter tab label | "go with the most useful one and update the spec" | Overview · Impact; page 15 boards and spec 06 agree |
@@ -405,7 +405,7 @@ Evidence is kept in the conversation's Files: generators `7d0590e7d87a47ebb33fcc
 - The votes API was not traced to the backend; section 12's data list is what the design needs, not a finding about what exists.
 - Replacing or correcting a rationale that is already published is not designed.
 - The transaction and hosting states between Review and Published are reused from specs 04 and 06 and were not redrawn with rationale wording.
-- One answer awaits Darlington's confirmation: AdaStat (section 8). Which rows are muted was settled on 21 November 2026 (section 5.1).
+- No answer awaits Darlington's confirmation: which rows are muted (section 5.1) and AdaStat (section 8) were both settled on 21 November 2026.
 
 ## 15. Amendments for Notes, 19 November 2026
 

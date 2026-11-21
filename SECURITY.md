@@ -2,7 +2,9 @@
 
 ## Supported versions
 
-The project is developed on the `dev` branch and deployed from `main`. Security
+Fixes for the currently live site are made on the `dev` branch (the Preview
+site) and deployed to production from `main` (mainnet); new `release/2.0.0`
+work is developed on the `release/2.0.0` branch. Security
 fixes are applied to the latest release; there are no long-term support branches.
 
 | Version | Supported |

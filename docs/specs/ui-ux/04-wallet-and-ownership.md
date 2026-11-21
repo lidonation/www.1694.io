@@ -180,15 +180,17 @@ The account menu opens from the wallet button in the header and replaces the own
 
 | Variant | Contents |
 | --- | --- |
-| Signed in, no DRep | Address, "Connected with" the wallet, network label; My voter page, Claim a DRep profile; Sign out |
-| DRep owner | The same head; My DRep profile, Edit profile, Write a note, My voter page; Sign out |
+| Signed in, no DRep | Address, "Connected with" the wallet, network label; My voter page, Claim a DRep profile; Sign out / switch wallet |
+| DRep owner | The same head; My DRep profile, Edit profile, Write a note, My voter page; Sign out / switch wallet |
 | Several profiles | A "Your profiles" list with the current one checked, long names truncated; then the owner entries for the current profile |
 | Signed in with a login file | "Signed in with a login file" in place of the wallet name |
-| Not signed in | "No wallet connected", the network label, Connect wallet, and Preferences. A proposal: see section 15.1 |
+| Not signed in | "No wallet connected", the network label, one Connect wallet button, and Preferences. **Decided by Darlington, 21 November 2026** ("One connect button"; and of the Preferences row, "as drawn"): section 15.1 and spec 03, section 4.3 |
 
-Every signed-in variant has a **Preferences** row in its own group between the account entries and Sign out.
+Every signed-in variant has a **Preferences** row in its own group between the account entries and the last row, Sign out / switch wallet.
 
-"Sign out" replaces "Disconnect" everywhere because it also applies to a login file (decided by Darlington, 17 November 2026). The wallet dropdown and mobile menu on the shell boards of #237 were changed to match in revision 362.
+"Sign out" replaced "Disconnect" everywhere because it also applies to a login file (decided by Darlington, 17 November 2026). The wallet dropdown and mobile menu on the shell boards of #237 were changed to match in revision 362.
+
+**The last row reads "Sign out / switch wallet" (decided by Darlington, 21 November 2026):** "One connect button, signout should in the in the connected wallet / user preference dropdown, Should say signout/switch wallet." The label is exactly **Sign out / switch wallet**, in every signed-in variant and in the mobile menu, and it replaces "Sign out". That includes the variant signed in with a login file, where no wallet is involved: his answer made no exception and this document makes none **(check: Darlington, if the login-file variant should read differently)**. "Disconnect" stays unused. What the row does is unchanged: it ends the session and returns the person to the signed-out state, where the wallet button's dropdown holds one Connect wallet button ([spec 03](03-design-system-and-shell.md), section 4.3); connecting from there with another wallet is how a wallet is switched. This document has no separate switch-wallet flow and this decision does not add one. Two neighbouring rules stay as they are: a change of account inside the wallet signs the person out and says why (section 6), and choosing another profile in "Your profiles" changes the profile, not the session. The `Account menu` boards and the shell boards still read "Sign out"; they are redrawn under [#367](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/367).
 
 ## 11. Decisions for implementation
 
@@ -266,10 +268,20 @@ Not checked, or not possible in Penpot:
 Decisions by Darlington, 17 November 2026:
 
 1. The coverage exceptions in section 12 are accepted.
-2. "Sign out", not "Disconnect" (section 10).
+2. "Sign out", not "Disconnect" (section 10). Since 21 November 2026 the row reads "Sign out / switch wallet" (row 6 below).
 3. The keep-me-signed-in period is two weeks. The code beside the checkbox also names 24 hours; that is for implementation to reconcile.
 4. A change of account in the wallet while signed in signs the person out (section 6).
 5. A signed-in person who owns no DRep sees "Claim a DRep profile" in the account menu, as drawn.
+
+Decisions by Darlington, 21 November 2026:
+
+| # | Asked | His answer | Written in |
+| --- | --- | --- | --- |
+| 6 | Whether the signed-out wallet dropdown holds one "Connect wallet" button and the network label | "One connect button, signout should in the in the connected wallet / user preference dropdown, Should say signout/switch wallet." | Section 10: the last row of the account menu reads "Sign out / switch wallet"; the signed-out dropdown has one Connect wallet button (spec 03, section 4.3) |
+| 7 | How someone who is not signed in reaches Preferences: the dropdown row as drawn, with no footer link yet | "as drawn" | Section 15.1 |
+| 8 | Language: no cookie, the language picked in the browser after load | "Yes, no cookie, browser default or url path" | Sections 15.3 and 15.4 |
+| 9 | The defaults: full ada amounts, date, UTC | "Defaults it is" | Section 15.2 |
+| 10 | AdaStat as the third explorer, and whether "keep adalink" meant AdaStat | "AdaStat, adalink was a typo" | Sections 15.2 and 15.5; spec 07, section 8, rule 6 |
 
 ## 15. Site preferences
 
@@ -277,9 +289,9 @@ Added on 19 November 2026 at Darlington's request: "in the wallet dropdown menu,
 
 ### 15.1 Where it opens from
 
-- **Signed in:** a Preferences row in the account menu, in every variant, above Sign out.
-- **Not signed in (proposal, to confirm):** the account menu sits behind the wallet button, so a visitor without a wallet would have no way in. Spec 03 already gives the wallet button a dropdown when no wallet is connected. The proposal is that this dropdown carries a Preferences row under Connect wallet, drawn as the fifth `Account menu` variant. The alternative is a Preferences link in the footer, which is easier to find for someone who never looks at the wallet button but puts a setting far from the controls it relates to. Both can coexist. Darlington to choose.
-- **Below 1024 px** the header's menu holds Language and Theme (spec 03). A Preferences row belongs in that menu beside them, signed in or not. It is specified here and not drawn: the shell boards on page `07 Shell` (wallet dropdown, mobile menu) were not changed, pending the answer above. The order of that menu was decided on 20 November 2026: the top navigation items first, then the footer-only links below them in a secondary treatment (spec 03, section 4.2).
+- **Signed in:** a Preferences row in the account menu, in every variant, above Sign out / switch wallet.
+- **Not signed in (decided by Darlington, 21 November 2026: "as drawn"):** the account menu sits behind the wallet button, so a visitor without a wallet would have no way in. Spec 03 gives the wallet button a dropdown when no wallet is connected, and that dropdown carries a Preferences row under the Connect wallet button, as drawn in the fifth `Account menu` variant. There is no Preferences link in the footer for now; the alternative considered, a footer link, was not taken and can be added later without changing this row.
+- **Below 1024 px** the header's menu holds Language and Theme (spec 03). A Preferences row belongs in that menu beside them, signed in or not. It is specified here and not drawn: the shell boards on page `07 Shell` (wallet dropdown, mobile menu) were not changed; they are redrawn under [#367](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/367). The order of that menu was decided on 20 November 2026: the top navigation items first, then the footer-only links below them in a secondary treatment (spec 03, section 4.2).
 - Preferences is a dialog, not a route. It has the modal anatomy of section 3, 560 px wide from 768 px. Closing it returns focus to the row that opened it. No URL changes, so nothing about a preference can be shared or bookmarked by accident.
 
 ### 15.2 The six preferences, and a seventh
@@ -288,13 +300,15 @@ A seventh preference, **Governance action view**, was decided on 19 and 20 Novem
 
 | Preference | Choices (default first) | What it changes | Grounded in |
 | --- | --- | --- | --- |
-| Block explorer | **Cardanoscan**, Cexplorer, AdaStat | Every "View transaction", address and DRep explorer link on the site, on mainnet and preview | Five call sites build `${urls.cexplorerUrl}/tx/{hash}` by hand today; the #238 build tickets and Darlington's answer on #241 set Cardanoscan as the default |
+| Block explorer | **Cardanoscan**, Cexplorer, AdaStat | Every "View transaction", address and DRep explorer link on the site, on mainnet and preview | Five call sites build `${urls.cexplorerUrl}/tx/{hash}` by hand today; the #238 build tickets and Darlington's answer on #241 set Cardanoscan as the default. AdaStat as the third choice: **decided 21 November 2026**, "AdaStat, adalink was a typo" |
 | Governance action view | **1694.io**, GovTool, AdaStat | Which links a governance action carries, and in what order (section 15.10). It never changes a transaction, stake address or DRep link | Decided by Darlington, 19 and 20 November 2026 ([#361](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/361)); not drawn |
 | Theme | **System**, Light, Dark | The colour theme | Spec 03's theme menu (Light, Dark, Match system) |
 | Language | The browser's language if supported, otherwise **English**; six languages | The interface language | Spec 03's language menu; `[locale]` is part of every route |
 | Ada amounts | **Full** (₳ 2,960,000.00), Short (₳ 2.96M) | How amounts in lists and tables are written | `lib/utils.ts` has `formatAsCurrency` (full) and `shortNumber` (K, M, B) and pages choose between them case by case |
 | Dates | **Date** (8 July 2026), Time since (3 days ago) | How dates in lists are written | The timeline and the source line already mix both; `formatNumberTimeToReadable` hard-codes `en-US` |
 | Time of day | **UTC** (14:02 UTC), My time zone (17:02, zone named) | Times on votes and transactions | Timeline vote times are drawn in UTC |
+
+**The defaults are decided** (Darlington, 21 November 2026: "Defaults it is", asked about full ada amounts, date and UTC): Ada amounts **Full**, Dates **Date**, Time of day **UTC**, with the other defaults as the table gives them.
 
 Each choice is a group of toggle chips (the `Toggle chip` library component: the chosen one has a check mark and a heavier outline), or the Select button for Language because six chips do not fit. Ada amounts, Dates and Time of day show a one-line example of the current choice under the chips.
 
@@ -327,13 +341,22 @@ The header keeps its language and theme buttons (spec 03). They are not removed 
 
 Language has one more rule. The language is part of every page address, and **a page address that names a language always wins**. Choosing a language in either place navigates to the same page in that language. The stored choice is used only when someone arrives at an address with no language in it.
 
+**No language cookie (decided by Darlington, 21 November 2026):** "Yes, no cookie, browser default or url path", asked whether the language is picked in the browser after load with no cookie. The order is:
+
+1. **The URL path**, when the address names a language. It always wins.
+2. Otherwise **the stored choice**, if the reader has made one. It is in local storage (section 15.4), so only the browser can read it.
+3. Otherwise **the browser's default language**, when it is one of the six.
+4. Otherwise English.
+
+His words name the URL path and the browser default; step 2 is the rule this section already had, kept between them. No cookie is set or read for the language at any step. How an address with no language reaches the right one without a cookie is for the build **(check: builder)**: today the server sends every such address to `/en` without looking at the browser's language (section 15.4), so either the server reads the browser's language from the request and the browser then applies a stored choice, or the browser does both after load.
+
 ### 15.4 Behaviour and storage
 
 - **No Save button.** A choice applies at once and is written at once. A status line confirms it: "Saved on this device". Done closes the dialog.
 - **Reset to defaults** puts all seven back, removes the stored entry and says "Reset to defaults · saved on this device", with Undo while the dialog stays open.
 - **On this device only.** One versioned entry in the browser's local storage for the site, for example `1694.preferences` holding `{ "v": 1, "explorer": "cardanoscan", … }`. Only values that differ from the defaults need to be stored. An unknown key or value is ignored and its default used.
 - **Per browser, not per account.** Preferences are not linked to a wallet, a stake address or a DRep. Signing in, signing out or switching account does not change them, and signing out does not clear them. Another browser or device starts from the defaults. The mainnet and preview sites are different origins and keep separate preferences.
-- **Nothing is sent to the server.** Preferences are not added to API requests, not stored with the session and not reported. The dialog says so in its first line. Two points need care, and both are flagged for implementation: the theme must be applied before first paint from local storage by an inline script, not from a cookie; and the language of a bare address is chosen on the server today (`proxy.js` redirects every address without a language to `/en`), where local storage cannot be read. Remembering the language for such an address therefore needs either a redirect in the browser or a cookie, and a cookie is sent to the server. That choice is open (15.7).
+- **Nothing is sent to the server.** Preferences are not added to API requests, not stored with the session and not reported. The dialog says so in its first line. Two points need care, and both are flagged for implementation: the theme must be applied before first paint from local storage by an inline script, not from a cookie; and the language of a bare address is chosen on the server today (`proxy.js` redirects every address without a language to `/en`), where local storage cannot be read. Remembering the language for such an address therefore needs either a redirect in the browser or a cookie, and a cookie is sent to the server. **Decided on 21 November 2026: no cookie** ("Yes, no cookie, browser default or url path"); the order is in section 15.3 and the mechanism is the builder's to settle.
 - **Storage unavailable** (blocked by the browser, private mode, storage full): the choices still apply on the open tab, kept in memory, until it is closed. The dialog shows a warning, "We could not save your preferences", says why and for how long the choices hold, and offers Try again. Nothing else on the site depends on preferences being saved, and no page shows an error because of it.
 - **Other tabs** of the site pick up a change when it is written.
 - **Server-rendered pages** are produced with the defaults, since the server cannot read local storage. Preferences are applied in the browser without a visible flash of the wrong theme, and explorer links are complete before they can be followed.
@@ -349,7 +372,7 @@ One function builds every explorer URL from the kind of link, the identifier, th
 | Cexplorer | `cexplorer.io/tx/{hash}` | `cexplorer.io/stake/{address}` | `cexplorer.io/drep/{id}` | `preview.cexplorer.io` |
 | AdaStat | `adastat.net/transactions/{hash}` | `adastat.net/accounts/{address}` | `adastat.net/dreps/{id}` | `preview.adastat.net` |
 
-Only the Cexplorer transaction pattern is in the code today. The other patterns and the preview hosts were written from memory of those sites and could not be fetched while this was written (the explorers refuse automated requests). **Verify each one before it ships**, and make them configuration, not constants. If an explorer has no page for a kind of link on a network, that link falls back to the default explorer and does not break.
+AdaStat is the third explorer (**decided by Darlington, 21 November 2026**: "AdaStat, adalink was a typo"). Only the Cexplorer transaction pattern is in the code today. The other patterns and the preview hosts were written from memory of those sites and could not be fetched while this was written (the explorers refuse automated requests). **Verify each one before it ships**, and make them configuration, not constants. If an explorer has no page for a kind of link on a network, that link falls back to the default explorer and does not break.
 
 The link text stays "View transaction ↗" whatever the preference; its accessible name includes the explorer ("View transaction on Cardanoscan, opens in a new tab"). Governance action links are separate from this preference and do not change with it: they follow the Governance action view preference (section 15.10; spec 07, section 8).
 
@@ -371,16 +394,20 @@ The link text stays "View transaction ↗" whatever the preference; its accessib
 
 ### 15.7 For Darlington to confirm
 
-1. How a visitor who is not signed in reaches Preferences: the wallet button's dropdown as drawn, a footer link, or both (15.1).
-2. Whether remembering the language for an address that names none may use a cookie (15.4). If not, the language is chosen in the browser after the page loads, or not remembered.
-3. The defaults, in particular UTC for the time of day and Full for ada amounts.
-4. AdaStat as a third explorer choice, alongside its role as the second link on governance actions.
+Nothing is left to confirm. The four points this section listed were answered by Darlington on 21 November 2026:
+
+| Point | His answer | Decided |
+| --- | --- | --- |
+| How a visitor who is not signed in reaches Preferences | "as drawn" | The Preferences row in the wallet button's dropdown, as drawn; no footer link for now (15.1) |
+| Whether remembering the language may use a cookie | "Yes, no cookie, browser default or url path" | No language cookie. The URL path, then the stored choice, then the browser's default language, then English (15.3) |
+| The defaults | "Defaults it is" | Full ada amounts, Date, UTC, and the other defaults of the table in 15.2 |
+| AdaStat as a third explorer choice | "AdaStat, adalink was a typo" | AdaStat is the third block explorer and the second link on governance actions; AdaLink was never meant (15.2, 15.5; spec 07, section 8) |
 
 ### 15.8 Acceptance criteria for implementation
 
-1. Preferences opens from the account menu when signed in and by the agreed route when not, at every width.
+1. Preferences opens from the account menu when signed in and from the Preferences row of the wallet button's dropdown when not, at every width. There is no Preferences link in the footer.
 2. Changing the block explorer changes every transaction, address and DRep explorer link on the site, on both networks, with no link left pointing at a hard-coded explorer.
-3. Theme and Language in Preferences and in the header always show the same value. A URL that names a language is never overridden.
+3. Theme and Language in Preferences and in the header always show the same value. A URL that names a language is never overridden. No cookie holds the language: an address that names none gets the stored choice, otherwise the browser's default language if it is one of the six, otherwise English.
 4. Every preference survives a reload and a sign-out, differs between two browsers, and is absent from every request the site makes.
 5. With storage blocked, choices apply for the tab, the warning is shown, and no page fails.
 6. Reset restores all seven defaults and removes the stored entry.
