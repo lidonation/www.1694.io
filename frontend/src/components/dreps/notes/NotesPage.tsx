@@ -5,9 +5,9 @@ import SingleNote from './SingleNote';
 import NotesPageHeader from './NotesPageHeader';
 import { CircularProgress, List, Skeleton } from '@mui/material';
 import { useGetNotesQuery } from '@/hooks/useGetNotesQuery';
-import _ from 'lodash';
 import { usePagedScroll } from '@/hooks/usePagedScroll';
 import { useWallet } from '@/context/globalContext';
+import { isJsonEqual } from '@/lib/isJsonEqual';
 const LoaderComponent = () => {
   return Array.from({ length: 4 }).map((_, index) => (
     <div
@@ -74,11 +74,11 @@ function NotesPage() {
     });
     if (scrollDirection === 'down') {
       setlastBatchDown(Notes);
-      setIsPreviousDataDown(_.isEqual(Notes, lastBatchDown));
+      setIsPreviousDataDown(isJsonEqual(Notes, lastBatchDown));
       setHasMoreBelow(Notes.length > 1);
     } else if (scrollDirection === 'up') {
       setlastBatchUp(Notes);
-      setIsPreviousDataUp(_.isEqual(Notes, lastBatchUp));
+      setIsPreviousDataUp(isJsonEqual(Notes, lastBatchUp));
       setHasMoreAbove(Notes.length > 1);
     }
   }

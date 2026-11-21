@@ -9,7 +9,6 @@ import {
   useRouter,
   useSearchParams,
 } from 'next/navigation';
-import _ from 'lodash';
 import { useGetDRepTimelineQuery } from '@/hooks/useGetDRepTimelineQuery';
 import DRepTimelineLoader from '../Loaders/DRepTimelineLoader';
 import ReloadIcon from '../atoms/svgs/ReloadIcon';

@@ -6,7 +6,7 @@ module.exports = createJestConfig({
     '^@/(.*)$': '<rootDir>/src/$1',
     '^@emurgo/cardano-serialization-lib-asmjs$':
       '<rootDir>/src/tests/__mocks__/cardanoSerializationLibMock.ts',
-    '\\.(css|less|scss|sass)$': 'identity-obj-proxy',
+    '\\.css$': 'identity-obj-proxy',
     '\\.(svg)$': '<rootDir>/src/tests/__mocks__/fileMock.ts',
   },
   modulePathIgnorePatterns: ['<rootDir>/.next/'],

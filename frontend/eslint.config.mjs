@@ -1,6 +1,7 @@
 import { defineConfig, globalIgnores } from 'eslint/config';
 import nextVitals from 'eslint-config-next/core-web-vitals';
 import prettier from 'eslint-plugin-prettier/recommended';
+import emotionBan from './eslint.emotion-ban.mjs';
 
 export default defineConfig([
   ...nextVitals,
@@ -16,6 +17,7 @@ export default defineConfig([
       'react/display-name': 'warn',
     },
   },
+  ...emotionBan,
   globalIgnores([
     '.next/**',
     'out/**',

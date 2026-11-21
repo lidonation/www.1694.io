@@ -6,6 +6,8 @@ Darlington requested on 18 November 2026: target `release/2.0.0`, update all pac
 
 The registry's `latest` distribution tags were audited on that date. Experimental/nightly versions are not selected. An upstream `latest` tag that is itself a beta (MUI Lab) is recorded rather than silently replaced with an unrelated API.
 
+> **Amended 21 November 2026** by [`07-release2-stack-decisions.md`](07-release2-stack-decisions.md): pnpm replaces Yarn 1 and Vitest replaces Jest (S8, S9); the frontend serialization library is replaced by Mesh (S7); the backend moves to Zod (S10).
+
 ## Requirements
 
 - **R1:** Branch from and open one MR into `release/2.0.0`; no merge, deployment, or manual remote CI action.
