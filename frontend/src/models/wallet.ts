@@ -1,4 +1,4 @@
-import { TransactionUnspentOutput } from '@emurgo/cardano-serialization-lib-asmjs';
+import type { UtxoSummary } from '@/lib/cardano/transaction';
 
 declare global {
   interface Window {
@@ -122,11 +122,4 @@ export type MessageBodyAfterSign = {
   COSE_Key_hex: string;
 };
 
-export type Utxos = {
-  txid: any;
-  txindx: number;
-  amount: string;
-  str: string;
-  multiAssetStr: string;
-  TransactionUnspentOutput: TransactionUnspentOutput;
-}[];
+export type Utxos = UtxoSummary[];

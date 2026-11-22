@@ -60,6 +60,8 @@ changes.
 
 ### Removed
 
+- Frontend `@emurgo/cardano-serialization-lib-asmjs`, its test double and module mapping. MeshSDK 1.9.1 (`@meshsdk/transaction`, `@meshsdk/core-cst`, `@meshsdk/common`) now builds DRep delegation, stake registration, DRep update/retirement and vote transactions and assembles wallet witnesses; address, reward-address and key-hash helpers use `bech32`/`blakejs`. Mesh's transaction code loads only when a transaction is prepared, so the home page's first-load JavaScript drops from 13.1 MB (3.2 MB gzip) to 1.5 MB (0.48 MB gzip). The Webpack WebAssembly/Node-fallback configuration is removed; builds are identical without it. Unit tests pin the certificate, vote, witness and address encodings to fixtures generated from the CSL code. Intentional differences: stake registration uses the `stake_registration` certificate (implicit key deposit) instead of Conway `reg_cert`, the fee is no longer padded by 4 bytes, `drep_script1…` delegation targets now work, backend-sourced UTxOs keep their native assets so token-carrying outputs are not spent, and the transaction modal shows the transaction id instead of the start of its CBOR. The backend keeps `@emurgo/cardano-serialization-lib-nodejs`.
+
 - `react-copy-to-clipboard`, `lodash` and the unused Sass setup; `framer-motion` is replaced by its renamed package `motion` (#398).
 
 ## [v1.0.0](https://github.com/lidonation/www.1694.io/releases/tag/v1.0.0) 2026-08-14

@@ -1,6 +1,6 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import { Address } from '@emurgo/cardano-serialization-lib-asmjs';
+import { addressHexToBech32 } from '@/lib/cardano/address';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { SubmitHandler, useForm } from 'react-hook-form';
@@ -320,9 +320,7 @@ const NewProfile = () => {
       }
       //we are confident that the DRep being claimed is the same as the user's DRep ID
       if (isCurrentOwnerOfDRepToClaim) {
-        const stakeAddress = Address.from_bytes(
-          Buffer.from(stakeKey, 'hex') as any,
-        ).to_bech32();
+        const stakeAddress = addressHexToBech32(stakeKey);
         const formData: drepInput = {
           signatures: [{ signature, key, type: 'drep' }],
           stake_addr: stakeAddress,

@@ -19,11 +19,7 @@ import { getNetworkFlag } from '@/lib/helpers';
 import { CONFIGURED_NETWORK_ID } from '@/constants';
 import { MessageBodyAfterSign } from '@/models/wallet';
 import { useVerifyLoginFileSignatures } from '@/hooks/useVerifyLoginFileSignatures';
-import {
-  Credential,
-  PublicKey,
-  RewardAddress,
-} from '@emurgo/cardano-serialization-lib-asmjs';
+import { rewardAddressFromStakePublicKey } from '@/lib/cardano/address';
 import { Check } from '@mui/icons-material';
 
 const StyledStepLabel = styled(StepLabel)(({ theme }) => ({
@@ -182,12 +178,10 @@ export function LoginFileFlowModal({
         vkey: content.COSE_Key_hex,
       });
 
-      const stakeKeyHex = RewardAddress.new(
+      const stakeKeyHex = rewardAddressFromStakePublicKey(
         CONFIGURED_NETWORK_ID,
-        Credential.from_keyhash(
-          PublicKey.from_bytes(Buffer.from(res.publicKey, 'hex') as any).hash(),
-        ),
-      ).to_address();
+        res.publicKey,
+      );
 
       const loginFileContent = {
         signatures: {
@@ -195,9 +189,9 @@ export function LoginFileFlowModal({
           vkey: content.COSE_Key_hex,
         },
         stakeKeyPub: res.publicKey,
-        stakeKeyHex: stakeKeyHex.to_hex(),
-        stakeKeyBech32: stakeKeyHex.to_bech32(),
-        networkId: stakeKeyHex.network_id(),
+        stakeKeyHex: stakeKeyHex.hex,
+        stakeKeyBech32: stakeKeyHex.bech32,
+        networkId: stakeKeyHex.networkId,
       };
 
       const loginFileName = '1694-login.signed';

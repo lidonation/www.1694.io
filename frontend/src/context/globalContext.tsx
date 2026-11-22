@@ -11,26 +11,18 @@ import React, {
 } from 'react';
 import { useAuth } from './authContext';
 import { AuthMethod } from '../../types/auth';
+import type { MeshTxBuilder } from '@meshsdk/transaction';
 import {
-  BigNum,
-  Certificate,
-  Credential,
-  DRep,
-  DRepDeregistration,
-  DRepUpdate,
-  Ed25519KeyHash,
-  GovernanceActionId,
-  LinearFee,
-  ScriptHash,
-  StakeRegistration,
-  TransactionBuilder,
-  TransactionBuilderConfigBuilder,
-  TransactionHash,
-  VoteDelegation,
-  Voter,
-  VotingBuilder,
-  VotingProcedure,
-} from '@emurgo/cardano-serialization-lib-asmjs';
+  drepDeregistrationCertificate,
+  drepUpdateCertificate,
+  drepVote,
+  GovernanceCertificate,
+  GovernanceTxParts,
+  GovernanceVote,
+  stakeRegistrationCertificate,
+  voteDelegationCertificate,
+} from '@/lib/cardano/governance';
+import { toKeyHashHex } from '@/lib/cardano/address';
 import {
   TxnTypes,
   useTransactionHandler,
@@ -49,7 +41,6 @@ import {
   setEpochParams,
   setItemToLocalStorage,
 } from '@/lib';
-import { AutomatedVotingOptionDelegationId } from '@/models/enums';
 import { generateAnchor } from '@/lib/generateAnchor';
 import getEpochParams from '@/services/requests/getEpochParams';
 import getFirstEpoch from '@/services/requests/getFIrstEpoch';
@@ -110,7 +101,8 @@ interface WalletState {
   balance: string | null;
   isDRep: boolean;
   dRepId: string | null;
-  dRepKeyHash: Ed25519KeyHash | null;
+  /** DRep key hash, hex. */
+  dRepKeyHash: string | null;
   dRepIdBech32: string | null;
   dRepDelegatedTo?: string | null;
   dRepDelegatedToVotingPower?: string | null;
@@ -187,8 +179,9 @@ interface WalletContextType {
     disableDownload?: boolean;
     autoLogin?: boolean;
   }) => Promise<any>;
-  initTransactionBuilder: () => Promise<TransactionBuilder>;
-  buildCredentialFromBech32Key: (key: string) => Promise<Credential>;
+  initTransactionBuilder: () => Promise<MeshTxBuilder>;
+  /** Validates a key hash (hex) and returns it normalised. */
+  buildCredentialFromBech32Key: (key: string) => Promise<string>;
   buildVote: (
     voteChoice: string,
     txHash: string,
@@ -196,18 +189,20 @@ interface WalletContextType {
     voterId: string,
     cip95MetadataURL?: string,
     cip95MetadataHash?: string,
-  ) => Promise<VotingBuilder>;
-  buildStakeKeyRegCert: () => Promise<Certificate>;
-  buildVoteDelegationCert: (target: string) => Promise<Certificate>;
-  buildDRepRetirementCert: (voterDeposit: string) => Promise<Certificate>;
+  ) => Promise<GovernanceVote>;
+  buildStakeKeyRegCert: () => Promise<GovernanceCertificate>;
+  buildVoteDelegationCert: (target: string) => Promise<GovernanceCertificate>;
+  buildDRepRetirementCert: (
+    voterDeposit: string,
+  ) => Promise<GovernanceCertificate>;
   buildDRepUpdateCert: (
     drepToUpdate: string,
     cip95MetadataURL?: string,
     cip95MetadataHash?: string,
-  ) => Promise<Certificate>;
+  ) => Promise<GovernanceCertificate>;
   signAndSubmitTransaction: (
     type: TxnTypes,
-    certBuilder?: Certificate | VotingBuilder,
+    certBuilder?: GovernanceTxParts,
     options?: {
       disableSigning?: boolean;
       disableDownload?: boolean;
@@ -672,26 +667,9 @@ export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
       protocolParams = await setEpochParams();
     }
 
-    const txBuilder = TransactionBuilder.new(
-      TransactionBuilderConfigBuilder.new()
-        .fee_algo(
-          LinearFee.new(
-            BigNum.from_str(String(protocolParams.min_fee_a)),
-            BigNum.from_str(String(protocolParams.min_fee_b)),
-          ),
-        )
-        .pool_deposit(BigNum.from_str(protocolParams.pool_deposit))
-        .key_deposit(BigNum.from_str(protocolParams.key_deposit))
-        .coins_per_utxo_byte(
-          BigNum.from_str(String(protocolParams.coins_per_utxo_size)),
-        )
-        .max_value_size(protocolParams.max_val_size)
-        .max_tx_size(protocolParams.max_tx_size)
-        .prefer_pure_change(true)
-        .build(),
-    );
-
-    return txBuilder;
+    // Loaded on demand: Mesh's builder and Cardano core are several MB.
+    const { createMeshTxBuilder } = await import('@/lib/cardano/transaction');
+    return createMeshTxBuilder(protocolParams);
   };
 
   const getAddressToDeriveUtxosFrom = () => {
@@ -742,8 +720,7 @@ export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
 
   const buildCredentialFromBech32Key = useCallback(async (key: string) => {
     try {
-      const keyHash = Ed25519KeyHash.from_hex(key);
-      return Credential.from_keyhash(keyHash);
+      return toKeyHashHex(key);
     } catch (e) {
       console.error(e);
       throw e;
@@ -758,45 +735,21 @@ export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
       voterId: string, //in bech32
       cip95MetadataURL?: string,
       cip95MetadataHash?: string,
-    ): Promise<VotingBuilder> => {
+    ): Promise<GovernanceVote> => {
       try {
         // Get wallet's DRep credential
         const dRepId = fromBech32ToHex(voterId);
-        const dRepCredential = await buildCredentialFromBech32Key(dRepId);
-        // Vote credential
-        const voter = Voter.new_drep_credential(dRepCredential);
-        const govActionId = GovernanceActionId.new(
-          // placeholder
-          TransactionHash.from_hex(txHash),
-          index,
-        );
-
-        let votingChoice;
-        voteChoice = voteChoice.toLowerCase();
-        if (voteChoice === 'yes') {
-          votingChoice = 1;
-        } else if (voteChoice === 'no') {
-          votingChoice = 0;
-        } else {
-          votingChoice = 2;
-        }
-
-        let votingProcedure;
-        if (cip95MetadataURL && cip95MetadataHash) {
-          const anchor = generateAnchor(cip95MetadataURL, cip95MetadataHash);
-          // Create cert object using one Ada as the deposit
-          votingProcedure = VotingProcedure.new_with_anchor(
-            votingChoice,
-            anchor,
-          );
-        } else {
-          votingProcedure = VotingProcedure.new(votingChoice);
-        }
-
-        const votingBuilder = VotingBuilder.new();
-        votingBuilder.add(voter, govActionId, votingProcedure);
-
-        return votingBuilder;
+        const dRepKeyHashHex = await buildCredentialFromBech32Key(dRepId);
+        return drepVote({
+          drepKeyHashHex: dRepKeyHashHex,
+          govActionTxHash: txHash,
+          govActionIndex: index,
+          choice: voteChoice,
+          anchor:
+            cip95MetadataURL && cip95MetadataHash
+              ? generateAnchor(cip95MetadataURL, cip95MetadataHash)
+              : undefined,
+        });
       } catch (e) {
         console.error(e);
         throw e;
@@ -805,57 +758,28 @@ export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
     [],
   );
 
-  const buildStakeKeyRegCert = useCallback(async (): Promise<Certificate> => {
-    try {
-      if (!wallet.stakeKey) {
-        throw new Error('No stake key selected');
-      }
-      const stakeKeyHash = Ed25519KeyHash.from_hex(
-        wallet.stakeKey.substring(2),
-      );
-      const epochParams = await getEpochParams();
-      const stakeCred = Credential.from_keyhash(stakeKeyHash);
-      const stakeKeyRegCert = StakeRegistration.new_with_explicit_deposit(
-        stakeCred,
-        BigNum.from_str(`${epochParams.key_deposit}`),
-      );
-      return Certificate.new_stake_registration(stakeKeyRegCert);
-    } catch (e) {
-      console.error(e);
-      throw e;
-    }
-  }, [wallet.stakeKey]);
-
-  const buildVoteDelegationCert = useCallback(
-    async (target: string): Promise<Certificate> => {
+  const buildStakeKeyRegCert =
+    useCallback(async (): Promise<GovernanceCertificate> => {
       try {
-        // Build Vote Delegation Certificate
         if (!wallet.stakeKey) {
           throw new Error('No stake key selected');
         }
-        // Remove network tag from stake key hash
-        const stakeKeyHash = Ed25519KeyHash.from_hex(
-          wallet.stakeKey.substring(2),
-        );
-        const stakeCred = Credential.from_keyhash(stakeKeyHash);
+        // The key deposit comes from the protocol parameters the transaction
+        // is built with, as the ledger requires.
+        return stakeRegistrationCertificate(wallet.stakeKey);
+      } catch (e) {
+        console.error(e);
+        throw e;
+      }
+    }, [wallet.stakeKey]);
 
-        // Create correct DRep
-        let targetDRep;
-        if (target === AutomatedVotingOptionDelegationId.abstain) {
-          targetDRep = DRep.new_always_abstain();
-        } else if (target === AutomatedVotingOptionDelegationId.no_confidence) {
-          targetDRep = DRep.new_always_no_confidence();
-        } else if (target.includes('drep1')) {
-          targetDRep = DRep.new_key_hash(Ed25519KeyHash.from_bech32(target));
-        } else if (target.includes('drep_script1')) {
-          targetDRep = DRep.new_script_hash(ScriptHash.from_hex(target));
-        } else {
-          targetDRep = DRep.new_key_hash(Ed25519KeyHash.from_hex(target));
+  const buildVoteDelegationCert = useCallback(
+    async (target: string): Promise<GovernanceCertificate> => {
+      try {
+        if (!wallet.stakeKey) {
+          throw new Error('No stake key selected');
         }
-        // Create cert object
-        const voteDelegationCert = VoteDelegation.new(stakeCred, targetDRep);
-        // add cert to tbuilder
-        return Certificate.new_vote_delegation(voteDelegationCert);
+        return voteDelegationCertificate(wallet.stakeKey, target);
       } catch (e) {
         console.error(e);
         throw e;
@@ -865,18 +789,10 @@ export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
   );
 
   const buildDRepRetirementCert = useCallback(
-    async (voterDeposit: string): Promise<Certificate> => {
+    async (voterDeposit: string): Promise<GovernanceCertificate> => {
       try {
         // Get wallet's DRep key
-        const dRepKeyHash = Ed25519KeyHash.from_hex(wallet.dRepId);
-        const dRepCred = Credential.from_keyhash(dRepKeyHash);
-
-        const dRepRetirementCert = DRepDeregistration.new(
-          dRepCred,
-          BigNum.from_str(voterDeposit),
-        );
-
-        return Certificate.new_drep_deregistration(dRepRetirementCert);
+        return drepDeregistrationCertificate(wallet.dRepId, voterDeposit);
       } catch (e) {
         console.error(e);
         throw e;
@@ -889,23 +805,14 @@ export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
     drepToUpdate: string,
     cip95MetadataURL?: string,
     cip95MetadataHash?: string,
-  ): Promise<Certificate> => {
+  ): Promise<GovernanceCertificate> => {
     try {
-      const dRepToUpdateKeyHash = Ed25519KeyHash.from_hex(
+      return drepUpdateCertificate(
         dRepPhraseProcessor(drepToUpdate),
+        cip95MetadataURL && cip95MetadataHash
+          ? generateAnchor(cip95MetadataURL, cip95MetadataHash)
+          : undefined,
       );
-      const dRepCred = Credential.from_keyhash(dRepToUpdateKeyHash);
-
-      let dRepUpdateCert;
-      // If there is an anchor
-      if (cip95MetadataURL && cip95MetadataHash) {
-        const anchor = generateAnchor(cip95MetadataURL, cip95MetadataHash);
-        // Create cert object using one Ada as the deposit
-        dRepUpdateCert = DRepUpdate.new_with_anchor(dRepCred, anchor);
-      } else {
-        dRepUpdateCert = DRepUpdate.new(dRepCred);
-      }
-      return Certificate.new_drep_update(dRepUpdateCert);
     } catch (e) {
       console.error(e);
       throw e;
@@ -914,7 +821,7 @@ export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
 
   const signAndSubmitTransaction = async (
     type: TxnTypes,
-    certBuilder?: Certificate | VotingBuilder,
+    certBuilder?: GovernanceTxParts,
     options?: {
       disableSigning?: boolean;
       disableDownload?: boolean;

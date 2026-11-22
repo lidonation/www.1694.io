@@ -1,5 +1,4 @@
 import { CardanoApiWallet } from '@/models/wallet';
-import { Ed25519KeyHash } from '@emurgo/cardano-serialization-lib-asmjs';
 
 export interface AuthResult {
   success: boolean;
@@ -23,7 +22,8 @@ export interface AccountInfo {
     isDRep: boolean;
     dRepId: string | null;
     dRepIdBech32?: string | null;
-    dRepKeyHash?: Ed25519KeyHash | null;
+    /** DRep key hash, hex. */
+    dRepKeyHash?: string | null;
     votingPower?: string;
     delegatedTo?: string;
     delegatedToVotingPower?: string;

@@ -10,7 +10,7 @@ import { formHexToBech32, fromBech32ToHex, isCip105 } from './getDrepId';
 import getEpochParams from '@/services/requests/getEpochParams';
 import { setItemToLocalStorage } from './localStorage';
 import { checkTxExists } from '@/services/requests/checkTxExists';
-import { Address } from '@emurgo/cardano-serialization-lib-asmjs';
+import { addressHexToBech32 } from './cardano/address';
 
 export const sumTestExample = (a, b) => {
   return a + b;
@@ -524,11 +524,7 @@ export const convertAddressToBech32 = (address: string) => {
   };
 
   try {
-    // Attempt to use cardano-serialization-lib if available
-    if (typeof Address !== 'undefined') {
-      return Address.from_bytes(hexToBytes(address)).to_bech32();
-    }
-    throw new Error('Address class not found');
+    return addressHexToBech32(address);
   } catch (error) {
     console.warn('[Utils] Address conversion fallback triggered for:', address);
 

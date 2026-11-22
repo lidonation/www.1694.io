@@ -1,6 +1,6 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import { Address } from '@emurgo/cardano-serialization-lib-asmjs';
+import { addressHexToBech32 } from '@/lib/cardano/address';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { SubmitHandler, useForm } from 'react-hook-form';
@@ -55,9 +55,7 @@ const UpdateNoteForm = ({ noteId, initialValues }) => {
         return;
       }
       setIsLoading(true);
-      const stakeAddress = Address.from_bytes(
-        Buffer.from(stakeKey, 'hex') as any,
-      ).to_bech32();
+      const stakeAddress = addressHexToBech32(stakeKey);
       const { postTag, postText, postTitle, postVisibility } = data;
       const updatedNote = {
         title: postTitle,
