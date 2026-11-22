@@ -1,3 +1,12 @@
+import {
+  describe,
+  it,
+  expect,
+  beforeAll,
+  afterAll,
+  beforeEach,
+  vi,
+} from 'vitest';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { MiscellaneousController } from './miscellaneous.controller';
@@ -10,9 +19,9 @@ import {
 describe('MiscellaneousController request validation', () => {
   let app: INestApplication;
   const miscService = {
-    checkTxExists: jest.fn(async () => true),
-    fetchExternalMetadata: jest.fn(async () => ({})),
-    submitTx: jest.fn(async () => 'txhash'),
+    checkTxExists: vi.fn(async () => true),
+    fetchExternalMetadata: vi.fn(async () => ({})),
+    submitTx: vi.fn(async () => 'txhash'),
   };
   const http = () => request(app.getHttpServer());
 
@@ -22,7 +31,7 @@ describe('MiscellaneousController request validation', () => {
     ]);
   });
   afterAll(() => app.close());
-  beforeEach(() => jest.clearAllMocks());
+  beforeEach(() => vi.clearAllMocks());
 
   it('POST /misc/submit-tx accepts signed CBOR hex', async () => {
     await http().post('/misc/submit-tx').send({ tx: '84a400' }).expect(201);

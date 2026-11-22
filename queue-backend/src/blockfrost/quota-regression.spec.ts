@@ -1,3 +1,4 @@
+import { describe, it, expect, vi } from 'vitest';
 import { ConfigService } from '@nestjs/config';
 import { HttpService } from '@nestjs/axios';
 import { of, throwError } from 'rxjs';
@@ -11,14 +12,14 @@ const settings = {
   BLOCKFROST_NETWORK_PROJECT_ID_FALLBACK: 'fallback-secret',
 };
 function setup(independent = false, gatewayMode = true) {
-  const http = { get: jest.fn(), post: jest.fn() };
+  const http = { get: vi.fn(), post: vi.fn() };
   const blocked = new Map<string, ProviderDeferred>();
   const budget = {
     scope: (route: string) => (independent ? route : 'shared'),
-    acquire: jest.fn(async (scope: string) => {
+    acquire: vi.fn(async (scope: string) => {
       if (blocked.has(scope)) throw blocked.get(scope);
     }),
-    failure: jest.fn(async (scope: string, error: any) => {
+    failure: vi.fn(async (scope: string, error: any) => {
       const status = error.response?.status || 503;
       if (status === 404)
         return Object.assign(new Error('not found'), { status });
@@ -98,47 +99,47 @@ describe('quota-aware physical dispatch', () => {
     },
   );
   it('bounds transient retries and charges every attempt', async () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     try {
       const { service, http, budget } = setup();
       http.get.mockReturnValue(
         throwError(() => ({ response: { status: 503 } })),
       );
       const result = service.getLatestEpoch().catch((e) => e);
-      await jest.runAllTimersAsync();
+      await vi.runAllTimersAsync();
       expect(await result).toBeInstanceOf(ProviderDeferred);
       expect(http.get).toHaveBeenCalledTimes(3);
       expect(budget.acquire).toHaveBeenCalledTimes(3);
     } finally {
-      jest.useRealTimers();
+      vi.useRealTimers();
     }
   });
   it('never treats a malformed list response as an empty delegation snapshot', async () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     try {
       const { service, http } = setup();
       http.get.mockReturnValue(of({ data: null }));
       const result = service
         .getDRepDelegators('private-wallet')
         .catch((e) => e);
-      await jest.runAllTimersAsync();
+      await vi.runAllTimersAsync();
       expect(await result).toBeInstanceOf(ProviderDeferred);
       expect(http.get).toHaveBeenCalledTimes(3);
     } finally {
-      jest.useRealTimers();
+      vi.useRealTimers();
     }
   });
   it('rejects malformed DRep amounts before caching or writing defaults', async () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     try {
       const { service, http } = setup();
       http.get.mockReturnValue(of({ data: { amount: '' } }));
       const result = service.getDRepInfo('private-wallet').catch((e) => e);
-      await jest.runAllTimersAsync();
+      await vi.runAllTimersAsync();
       expect(await result).toBeInstanceOf(ProviderDeferred);
       expect(http.get).toHaveBeenCalledTimes(3);
     } finally {
-      jest.useRealTimers();
+      vi.useRealTimers();
     }
   });
   it('parses Retry-After seconds/dates and rejects malformed values', () => {

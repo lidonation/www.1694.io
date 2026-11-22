@@ -115,11 +115,11 @@ quota reset.
 ## Local verification commands
 
 ```sh
-(cd queue-backend && yarn test --maxWorkers=6 && yarn build)
-(cd backend && yarn test --maxWorkers=6 && yarn tsc --project tsconfig.prod.json --noEmit)
+(cd queue-backend && pnpm test --maxWorkers=6 && pnpm build)
+(cd backend && pnpm test --maxWorkers=6 && pnpm exec tsc --project tsconfig.prod.json --noEmit)
 # Dedicated temporary local Postgres and Redis only:
-(cd queue-backend && QUOTA_TEST_DB_URL=postgres://postgres@127.0.0.1:55439/postgres yarn ts-node test/quota.integration.ts)
-(cd queue-backend && QUOTA_TEST_REDIS_PORT=56439 yarn ts-node test/quota-bullmq.integration.ts)
+(cd queue-backend && QUOTA_TEST_DB_URL=postgres://postgres@127.0.0.1:55439/postgres pnpm exec ts-node test/quota.integration.ts)
+(cd queue-backend && QUOTA_TEST_REDIS_PORT=56439 pnpm exec ts-node test/quota-bullmq.integration.ts)
 ```
 
 Integration tests create/drop only a uniquely named schema and uniquely named BullMQ

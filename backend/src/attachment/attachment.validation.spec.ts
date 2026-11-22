@@ -1,3 +1,12 @@
+import {
+  describe,
+  it,
+  expect,
+  beforeAll,
+  afterAll,
+  beforeEach,
+  vi,
+} from 'vitest';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { AttachmentController } from './attachment.controller';
@@ -10,10 +19,10 @@ import {
 describe('AttachmentController request validation', () => {
   let app: INestApplication;
   const attachmentService = {
-    getSingleAttachmentByName: jest.fn(async () => null),
-    insertAttachment: jest.fn(async () => ({ name: 'a.png' })),
-    getAttachmentFromIPFS: jest.fn(async (_hash, res) => res.send('ok')),
-    uploadAttachmentToIPFS: jest.fn(async () => ({ cid: 'bafy' })),
+    getSingleAttachmentByName: vi.fn(async () => null),
+    insertAttachment: vi.fn(async () => ({ name: 'a.png' })),
+    getAttachmentFromIPFS: vi.fn(async (_hash, res) => res.send('ok')),
+    uploadAttachmentToIPFS: vi.fn(async () => ({ cid: 'bafy' })),
   };
   const http = () => request(app.getHttpServer());
   const png = Buffer.from('89504e47', 'hex');
@@ -24,7 +33,7 @@ describe('AttachmentController request validation', () => {
     ]);
   });
   afterAll(() => app.close());
-  beforeEach(() => jest.clearAllMocks());
+  beforeEach(() => vi.clearAllMocks());
 
   it('POST /attachments/add accepts the note editor upload (parentId "null")', async () => {
     await http()

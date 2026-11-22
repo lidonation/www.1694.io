@@ -1,3 +1,4 @@
+import { describe, test, expect, beforeEach, vi, type Mock } from 'vitest';
 import { Test, TestingModule } from '@nestjs/testing';
 import { ActionsProposalsService } from './actions-proposals.service';
 import { HttpService } from '@nestjs/axios';
@@ -9,7 +10,7 @@ import {
 } from '@nestjs/common';
 import { of, throwError } from 'rxjs';
 
-function buildService(cxUrl: string, http: { get: jest.Mock }) {
+function buildService(cxUrl: string, http: { get: Mock }) {
   return Test.createTestingModule({
     providers: [
       ActionsProposalsService,
@@ -30,10 +31,10 @@ function buildService(cxUrl: string, http: { get: jest.Mock }) {
 }
 
 describe('ActionsProposalsService upstream mapping (issues 226, 227)', () => {
-  let http: { get: jest.Mock };
+  let http: { get: Mock };
 
   beforeEach(() => {
-    http = { get: jest.fn() };
+    http = { get: vi.fn() };
   });
 
   test('findOne maps upstream 404 to 404', async () => {

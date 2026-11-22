@@ -1,3 +1,4 @@
+import { test, expect } from 'vitest';
 import { createRowId } from '@/lib/createRowId';
 
 test('creates distinct row ids without crypto.randomUUID (plain-HTTP pages)', () => {

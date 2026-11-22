@@ -77,3 +77,4 @@ npm run job:trigger:all
 - Jobs are queued using BullMQ and processed asynchronously
 - The `--force` flag performs a full refresh
 - Use force refresh sparingly to avoid API rate limits
+- Runtime images ship npm but not pnpm, so these package scripts chain with `npm run`. Locally, `pnpm run <script>` runs the same scripts.

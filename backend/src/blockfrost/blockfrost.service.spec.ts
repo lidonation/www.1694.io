@@ -1,3 +1,4 @@
+import { describe, it, expect, vi } from 'vitest';
 import { HttpService } from '@nestjs/axios';
 import { HttpException } from '@nestjs/common';
 import { RequestBudget, ProviderDeferred } from './request-budget';
@@ -19,14 +20,14 @@ const settings = {
 
 function setup(overrides: Record<string, string> = {}, independent = false) {
   const config = new ConfigService({ ...settings, ...overrides });
-  const http = { get: jest.fn(), post: jest.fn() };
+  const http = { get: vi.fn(), post: vi.fn() };
   const classifier = new RequestBudget(config, {
-    query: jest.fn().mockResolvedValue([]),
+    query: vi.fn().mockResolvedValue([]),
   } as any);
   const budget = {
-    scope: jest.fn((route: string) => (independent ? route : 'shared')),
-    acquire: jest.fn(async () => undefined),
-    failure: jest.fn((scope: string, error: unknown) =>
+    scope: vi.fn((route: string) => (independent ? route : 'shared')),
+    acquire: vi.fn(async () => undefined),
+    failure: vi.fn((scope: string, error: unknown) =>
       classifier.failure(scope, error),
     ),
   };
@@ -161,7 +162,7 @@ describe('Cardano gateway routing', () => {
   ] as const)(
     'keeps gateway %s failures within the gateway even with independent legacy scopes',
     async (_name, error, status, reason, attempts) => {
-      jest.useFakeTimers();
+      vi.useFakeTimers();
       try {
         const { service, http, budget } = setup({}, true);
         http.get.mockImplementation((url: string) =>
@@ -170,7 +171,7 @@ describe('Cardano gateway routing', () => {
             : of({ data: { epoch: 999 } }),
         );
         const result = service.getLatestEpoch().catch((e: unknown) => e);
-        await jest.runAllTimersAsync();
+        await vi.runAllTimersAsync();
         const failure = await result;
         expect(failure).toBeInstanceOf(HttpException);
         expect(failure).toMatchObject({ status });
@@ -190,7 +191,7 @@ describe('Cardano gateway routing', () => {
           budget.scope.mock.calls.every(([route]) => route === 'primary'),
         ).toBe(true);
       } finally {
-        jest.useRealTimers();
+        vi.useRealTimers();
       }
     },
   );

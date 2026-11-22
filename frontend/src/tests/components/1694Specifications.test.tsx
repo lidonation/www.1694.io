@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest';
 import React from 'react';
 import { render, within } from '@testing-library/react';
 import CIPSpecifications from '@/components/1694.io/1694Specifications';

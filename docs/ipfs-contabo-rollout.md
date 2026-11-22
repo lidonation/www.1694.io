@@ -85,8 +85,8 @@ cluster outage; it is not evidence that content is replicated on our cluster.
 
 ## Local verification
 
-From `backend`: `yarn test --maxWorkers=6`, `yarn build`, `yarn lint` and
-`yarn prettier --check 'src/ipfs/*.ts'`.
+From `backend`: `pnpm test --maxWorkers=6`, `pnpm build`, `pnpm lint` and
+`pnpm exec prettier --check 'src/ipfs/*.ts'`.
 From the root: run `ci/tests/check-ipfs-settings.test.sh`,
 `ci/tests/chart-ipfs.test.sh`, `ci/tests/ci-config-ipfs.test.sh` with `sh`, plus
 `python3 ci/tests/cardano-fallback.test.py` for preserved-Secret cleanup.

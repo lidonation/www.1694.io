@@ -1,3 +1,4 @@
+import { test, expect, beforeEach, afterEach, vi } from 'vitest';
 import { act, renderHook, cleanup } from '@testing-library/react';
 import { initializeTheme } from '@/lib/theme/bootstrap';
 import { useTheme } from '@/hooks/useTheme';
@@ -12,7 +13,7 @@ beforeEach(() => {
   document.head.innerHTML = '<meta name="color-scheme" content="light dark">';
   Object.defineProperty(window, 'matchMedia', {
     configurable: true,
-    value: jest.fn(() => ({
+    value: vi.fn(() => ({
       get matches() {
         return dark;
       },
@@ -26,7 +27,7 @@ beforeEach(() => {
   });
 });
 afterEach(() => {
-  jest.restoreAllMocks();
+  vi.restoreAllMocks();
   const reset = renderHook(useTheme);
   act(() => reset.result.current.setTheme('system'));
   cleanup();
@@ -58,8 +59,8 @@ test.each([
 
 test('blocked storage reads still resolve OS dark without a cookie', () => {
   dark = true;
-  const cookie = jest.spyOn(Document.prototype, 'cookie', 'set');
-  jest.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+  const cookie = vi.spyOn(Document.prototype, 'cookie', 'set');
+  vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
     throw new Error('blocked');
   });
   bootstrap();
@@ -119,8 +120,8 @@ test('stored choice wins; System removes only theme, preserving sibling preferen
 });
 
 test('blocked writes keep the choice for the tab across remount and retry later', () => {
-  const cookie = jest.spyOn(Document.prototype, 'cookie', 'set');
-  const writes = jest
+  const cookie = vi.spyOn(Document.prototype, 'cookie', 'set');
+  const writes = vi
     .spyOn(Storage.prototype, 'setItem')
     .mockImplementation(() => {
       throw new Error('quota');

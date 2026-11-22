@@ -1,3 +1,4 @@
+import { test, expect } from 'vitest';
 import { summarizeReactions } from '@/lib/reactions';
 
 test('counts each reaction type and marks the current voter’s own reactions', () => {

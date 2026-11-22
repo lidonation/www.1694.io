@@ -1,3 +1,12 @@
+import {
+  describe,
+  it,
+  expect,
+  beforeAll,
+  afterAll,
+  beforeEach,
+  vi,
+} from 'vitest';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { AuthController } from './auth.controller';
@@ -7,25 +16,24 @@ import {
   expectValidationError,
 } from '../../test/helpers/validation-test-app';
 
-jest.mock('src/utils/cardano-utils', () => ({
-  verifySignature: jest.fn(() => ({ payloadResultMatch: true })),
-  verifySignatureFromLoginFile: jest.fn(() => ({ payloadResultMatch: true })),
-  verifyTxWitness: jest.fn(() => ({ publicKeyMatch: true })),
+vi.mock('src/utils/cardano-utils', () => ({
+  verifySignature: vi.fn(() => ({ payloadResultMatch: true })),
+  verifySignatureFromLoginFile: vi.fn(() => ({ payloadResultMatch: true })),
+  verifyTxWitness: vi.fn(() => ({ publicKeyMatch: true })),
 }));
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const cardanoUtils = require('src/utils/cardano-utils');
+import * as cardanoUtils from 'src/utils/cardano-utils';
 
 describe('AuthController request validation', () => {
   let app: INestApplication;
   const authService = {
-    unifiedLogin: jest.fn(async () => ({ access_token: 't' })),
-    getOAuthProvidersByStakeKeyBech32: jest.fn(async () => []),
-    getOAuthProviderBy: jest.fn(async () => ({})),
-    getOAuthProviderCheck: jest.fn(async () => ({ hasProvider: true })),
-    addOAuthProvider: jest.fn(async () => ({ id: 1 })),
-    refreshOAuthProvider: jest.fn(async () => ({})),
-    updateOAuthProvider: jest.fn(async () => ({})),
-    deleteOAuthProvider: jest.fn(async () => ({})),
+    unifiedLogin: vi.fn(async () => ({ access_token: 't' })),
+    getOAuthProvidersByStakeKeyBech32: vi.fn(async () => []),
+    getOAuthProviderBy: vi.fn(async () => ({})),
+    getOAuthProviderCheck: vi.fn(async () => ({ hasProvider: true })),
+    addOAuthProvider: vi.fn(async () => ({ id: 1 })),
+    refreshOAuthProvider: vi.fn(async () => ({})),
+    updateOAuthProvider: vi.fn(async () => ({})),
+    deleteOAuthProvider: vi.fn(async () => ({})),
   };
   const http = () => request(app.getHttpServer());
 
@@ -35,7 +43,7 @@ describe('AuthController request validation', () => {
     ]);
   });
   afterAll(() => app.close());
-  beforeEach(() => jest.clearAllMocks());
+  beforeEach(() => vi.clearAllMocks());
 
   describe('POST /auth/login', () => {
     const login = {

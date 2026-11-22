@@ -1,3 +1,12 @@
+import {
+  describe,
+  it,
+  expect,
+  beforeEach,
+  afterEach,
+  vi,
+  type MockInstance,
+} from 'vitest';
 import { HttpService } from '@nestjs/axios';
 import { HttpException, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -26,18 +35,26 @@ const ok = (data: unknown) => of({ data } as AxiosResponse<unknown>);
 function setup(overrides: Record<string, string> = {}) {
   const config = { ...settings, ...overrides };
   const http = {
-    get: jest.fn<
-      Observable<AxiosResponse<unknown>>,
-      [string, AxiosRequestConfig?]
+    get: vi.fn<
+      (
+        url: string,
+        config?: AxiosRequestConfig,
+      ) => Observable<AxiosResponse<unknown>>
     >(),
-    post: jest.fn<
-      Observable<AxiosResponse<unknown>>,
-      [string, unknown?, AxiosRequestConfig?]
+    post: vi.fn<
+      (
+        url: string,
+        data?: unknown,
+        config?: AxiosRequestConfig,
+      ) => Observable<AxiosResponse<unknown>>
     >(),
-    delete: jest.fn<
-      Observable<AxiosResponse<unknown>>,
-      [string, AxiosRequestConfig?]
-    >(),
+    delete:
+      vi.fn<
+        (
+          url: string,
+          config?: AxiosRequestConfig,
+        ) => Observable<AxiosResponse<unknown>>
+      >(),
   };
   const service = new IpfsService(
     new ConfigService(config),
@@ -47,11 +64,13 @@ function setup(overrides: Record<string, string> = {}) {
 }
 
 describe('Contabo IPFS contract', () => {
-  let warn: jest.SpyInstance;
+  let warn: MockInstance;
   beforeEach(() => {
-    warn = jest.spyOn(Logger.prototype, 'warn').mockImplementation();
+    warn = vi
+      .spyOn(Logger.prototype, 'warn')
+      .mockImplementation(() => undefined);
   });
-  afterEach(() => jest.restoreAllMocks());
+  afterEach(() => vi.restoreAllMocks());
 
   it('reads through the gateway without cluster credentials or Kubo RPC', async () => {
     const { service, http } = setup({
@@ -291,14 +310,14 @@ describe('Contabo IPFS contract', () => {
 
   it('streams gateway content and falls back without forwarding cluster auth', async () => {
     const { service, http } = setup();
-    const pipe = jest.fn().mockReturnValue('streamed');
+    const pipe = vi.fn().mockReturnValue('streamed');
     http.get.mockReturnValueOnce(fail()).mockReturnValueOnce(
       of({
         data: { pipe },
         headers: { 'content-type': 'text/plain' },
       } as unknown as AxiosResponse<unknown>),
     );
-    const res = { setHeader: jest.fn() };
+    const res = { setHeader: vi.fn() };
     expect(
       await service.getAttachmentFromIPFS(cid, res as unknown as Response),
     ).toBe('streamed');

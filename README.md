@@ -21,7 +21,7 @@ This document serves as a comprehensive guide for setting up the full stack of o
 
 ## Prerequisites
 
-- Node **26.13.1 LTS** and Yarn **1.22.22** for local commands. Use the checked-in Yarn lockfiles (`yarn install --frozen-lockfile`).
+- Node **26.13.1 LTS** and pnpm **12.21.0** for local commands (`npm install -g pnpm@12.21.0`; each package pins it in `packageManager`). Install each package from its checked-in lockfile with `pnpm install --frozen-lockfile`. Tests run on Vitest (`pnpm test`).
 - Release 2 dependency status, strict lint patterns and pre-deployment scheduler conversion: [upgrade notes](docs/dependency-upgrades-2.0.md).
 
 - Docker installed - [Download link](https://docs.docker.com/engine/install/).

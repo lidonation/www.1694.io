@@ -1,3 +1,4 @@
+import { describe, it, expect, vi } from 'vitest';
 import { HttpService } from '@nestjs/axios';
 import { ConfigService } from '@nestjs/config';
 import { Logger } from '@nestjs/common';
@@ -60,7 +61,9 @@ describe('IPFS HTTP transport', () => {
           response.writeHead(202).end('{}');
         } else response.writeHead(404).end('{}');
       }
-      const warn = jest.spyOn(Logger.prototype, 'warn').mockImplementation();
+      const warn = vi
+        .spyOn(Logger.prototype, 'warn')
+        .mockImplementation(() => undefined);
       await new Promise<void>((resolve) =>
         server.listen(0, '127.0.0.1', resolve),
       );

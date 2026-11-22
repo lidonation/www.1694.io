@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest';
 import { Global, Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { HttpModule } from '@nestjs/axios';

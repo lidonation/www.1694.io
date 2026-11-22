@@ -1,7 +1,8 @@
+import { describe, test, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import VoteResultsCard from '@/components/proposals/VoteResultsCard';
 
-jest.mock('@/hooks/usePollVotes', () => ({
+vi.mock('@/hooks/usePollVotes', () => ({
   usePollVotes: () => ({ data: undefined, isLoading: false }),
 }));
 

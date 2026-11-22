@@ -1,3 +1,12 @@
+import {
+  describe,
+  it,
+  expect,
+  beforeAll,
+  afterAll,
+  beforeEach,
+  vi,
+} from 'vitest';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { CommentsController } from './comments.controller';
@@ -10,9 +19,9 @@ import {
 describe('CommentsController request validation', () => {
   let app: INestApplication;
   const commentsService = {
-    getComments: jest.fn(async () => []),
-    insertComment: jest.fn(async () => ({ id: 1 })),
-    removeComment: jest.fn(async () => ({})),
+    getComments: vi.fn(async () => []),
+    insertComment: vi.fn(async () => ({ id: 1 })),
+    removeComment: vi.fn(async () => ({})),
   };
   const http = () => request(app.getHttpServer());
 
@@ -22,7 +31,7 @@ describe('CommentsController request validation', () => {
     ]);
   });
   afterAll(() => app.close());
-  beforeEach(() => jest.clearAllMocks());
+  beforeEach(() => vi.clearAllMocks());
 
   it('GET /comments/:parentId/:parentEntity parses the id', async () => {
     await http().get('/comments/12/note').expect(200);

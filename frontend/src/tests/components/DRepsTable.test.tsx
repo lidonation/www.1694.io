@@ -1,3 +1,4 @@
+import { describe, test, expect, vi } from 'vitest';
 import React from 'react';
 import { render, screen, within } from '@testing-library/react';
 import DRepsTable from '@/components/molecules/DRepsTable';
@@ -43,27 +44,27 @@ const mockDReps = {
   totalItems: 3,
 };
 
-jest.mock('@/hooks/useGetDRepsQuery', () => ({
+vi.mock('@/hooks/useGetDRepsQuery', () => ({
   useGetDRepsQuery: () => ({
     DReps: mockDReps,
     isDRepsLoading: false,
     isError: false,
   }),
 }));
-jest.mock('@/hooks', () => ({
+vi.mock('@/hooks', () => ({
   useScreenDimension: () => ({ isMobile: false }),
 }));
-jest.mock('@/context/globalNotificationContext', () => ({
-  useGlobalNotifications: () => ({ addSuccessAlert: jest.fn() }),
+vi.mock('@/context/globalNotificationContext', () => ({
+  useGlobalNotifications: () => ({ addSuccessAlert: vi.fn() }),
 }));
-jest.mock('@/lib/lastDrepTabNavigation', () => ({
-  useDRepNavigator: () => jest.fn(),
+vi.mock('@/lib/lastDrepTabNavigation', () => ({
+  useDRepNavigator: () => vi.fn(),
 }));
-jest.mock('@/components/molecules/DRepLogo', () => ({
+vi.mock('@/components/molecules/DRepLogo', () => ({
   __esModule: true,
   default: () => <span data-testid="drep-logo" />,
 }));
-jest.mock('@/components/molecules/Pagination', () => ({
+vi.mock('@/components/molecules/Pagination', () => ({
   __esModule: true,
   default: () => <div data-testid="pagination" />,
 }));

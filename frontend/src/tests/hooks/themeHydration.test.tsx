@@ -1,3 +1,4 @@
+import { test, expect, vi } from 'vitest';
 import { act } from '@testing-library/react';
 import { renderToString } from 'react-dom/server.node';
 import { hydrateRoot } from 'react-dom/client';
@@ -10,10 +11,10 @@ function Probe() {
 }
 
 test('hydrating defaults reconciles a stored dark choice without a mismatch', async () => {
-  window.matchMedia = jest.fn().mockReturnValue({
+  window.matchMedia = vi.fn().mockReturnValue({
     matches: false,
-    addEventListener: jest.fn(),
-    removeEventListener: jest.fn(),
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
   });
   localStorage.setItem('1694.preferences', '{"v":1,"theme":"dark"}');
   const container = document.createElement('div');
@@ -21,7 +22,7 @@ test('hydrating defaults reconciles a stored dark choice without a mismatch', as
   document.body.appendChild(container);
   expect(container.textContent).toBe('system');
   initializeTheme();
-  const recoverable = jest.fn();
+  const recoverable = vi.fn();
   let root: ReturnType<typeof hydrateRoot>;
   await act(async () => {
     root = hydrateRoot(container, <Probe />, {

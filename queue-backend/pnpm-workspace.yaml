@@ -1,0 +1,5 @@
+# Standalone package settings: queue-backend keeps its own lockfile and is not
+# part of a shared workspace. pnpm runs dependency lifecycle scripts only for
+# packages approved here; any other build script fails the install.
+allowBuilds:
+  msgpackr-extract: true

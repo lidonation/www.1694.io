@@ -1,3 +1,4 @@
+import { expect } from 'vitest';
 import { INestApplication, Provider, Type } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { JwtAuthGuard } from 'src/auth/guards/jwt.guard';

@@ -403,12 +403,12 @@ mirror_to_github:
 #       - frontend/build
 #   script:
 #     - cd frontend
-#     - yarn install --frozen-lockfile
+#     - pnpm install --frozen-lockfile
 #     # start the server in the background
-#     - yarn run build
-#     - yarn run start
+#     - pnpm run build
+#     - pnpm run start
 #     # run Cypress tests in parallel
-#     - npx cypress run
+#     - pnpm exec cypress run
 #   artifacts:
 #     when: on_failure
 #     paths:
@@ -458,15 +458,17 @@ test_cardano_quota:
   cache: {}
   before_script: []
   script:
-    - yarn --cwd backend install --frozen-lockfile --ignore-scripts
-    - yarn --cwd queue-backend install --frozen-lockfile --ignore-scripts
+    # Same version as "packageManager" in package.json; Node 26 ships no Corepack.
+    - npm install -g pnpm@12.21.0
+    - pnpm --dir backend install --frozen-lockfile --ignore-scripts
+    - pnpm --dir queue-backend install --frozen-lockfile --ignore-scripts
     - node --test --test-concurrency=6 ci/tests/scheduler-migration.test.mjs
-    - yarn --cwd backend test --maxWorkers=6
-    - yarn --cwd backend tsc --project tsconfig.prod.json --noEmit
-    - yarn --cwd queue-backend test --maxWorkers=6
-    - yarn --cwd queue-backend build
-    - yarn --cwd queue-backend ts-node test/quota.integration.ts
-    - yarn --cwd queue-backend ts-node test/quota-bullmq.integration.ts
+    - pnpm --dir backend test --maxWorkers=6
+    - pnpm --dir backend exec tsc --project tsconfig.prod.json --noEmit
+    - pnpm --dir queue-backend test --maxWorkers=6
+    - pnpm --dir queue-backend build
+    - pnpm --dir queue-backend exec ts-node test/quota.integration.ts
+    - pnpm --dir queue-backend exec ts-node test/quota-bullmq.integration.ts
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'

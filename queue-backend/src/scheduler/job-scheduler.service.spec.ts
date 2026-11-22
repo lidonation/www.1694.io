@@ -1,3 +1,4 @@
+import { describe, it, expect, vi } from 'vitest';
 import { Test } from '@nestjs/testing';
 import { getQueueToken } from '@nestjs/bullmq';
 import { JobSchedulerService } from './job-scheduler.service';
@@ -13,8 +14,8 @@ describe('recurring scheduler compatibility', () => {
       Queues.TIMELINE_WATCHER,
     ];
     const mocks = queues.map(() => ({
-      add: jest.fn(),
-      upsertJobScheduler: jest.fn().mockResolvedValue({ id: 'fixture' }),
+      add: vi.fn(),
+      upsertJobScheduler: vi.fn().mockResolvedValue({ id: 'fixture' }),
     }));
     const module = await Test.createTestingModule({
       providers: [

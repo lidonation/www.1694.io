@@ -1,3 +1,4 @@
+import { describe, it, expect, vi } from 'vitest';
 import * as syncRun from '../blockfrost/sync-run';
 import { DrepDelegator } from '../entities/governance/drep-delegator.entity';
 import { ProposalsSyncWorker } from './proposals-sync.worker';
@@ -15,7 +16,7 @@ describe('worker quota safety', () => {
       402,
     );
     const api = {
-      getDRepDelegators: jest
+      getDRepDelegators: vi
         .fn()
         .mockResolvedValueOnce(
           Array.from({ length: 100 }, (_, i) => ({
@@ -26,12 +27,12 @@ describe('worker quota safety', () => {
         .mockRejectedValue(error),
     };
     const db = {
-      getRepository: jest.fn((type) =>
+      getRepository: vi.fn((type) =>
         type === Drep
           ? { find: async () => [{ drepId: 'a' }, { drepId: 'b' }] }
           : {},
       ),
-      transaction: jest.fn(),
+      transaction: vi.fn(),
     };
     const worker = new GovernanceSyncWorker(api as any, {} as any, db as any);
     await expect(worker['syncDRepDelegators']()).rejects.toBe(error);
@@ -41,13 +42,13 @@ describe('worker quota safety', () => {
   it('preserves existing detail fields when detail/metadata are absent', async () => {
     const missing = Object.assign(new Error('missing'), { status: 404 });
     const api = {
-      getAllDRepsWithPagination: jest
+      getAllDRepsWithPagination: vi
         .fn()
         .mockResolvedValue([{ drep_id: 'a', hex: 'a' }]),
-      getDRepInfo: jest.fn().mockRejectedValue(missing),
-      getDRepMetadata: jest.fn().mockRejectedValue(missing),
+      getDRepInfo: vi.fn().mockRejectedValue(missing),
+      getDRepMetadata: vi.fn().mockRejectedValue(missing),
     };
-    const repo = { upsert: jest.fn() };
+    const repo = { upsert: vi.fn() };
     const worker = new GovernanceSyncWorker(
       api as any,
       {} as any,
@@ -86,15 +87,15 @@ describe('worker quota safety', () => {
   it.each([false, true])(
     'only reconciles deletions from a complete same-day snapshot (multi-day=%s)',
     async (multiDay) => {
-      const clock = jest
+      const clock = vi
         .spyOn(syncRun, 'multiDaySnapshot')
         .mockReturnValue(multiDay);
       try {
-        const execute = jest.fn();
+        const execute = vi.fn();
         const builder = {
-          delete: jest.fn(),
-          where: jest.fn(),
-          andWhere: jest.fn(),
+          delete: vi.fn(),
+          where: vi.fn(),
+          andWhere: vi.fn(),
           execute,
         };
         builder.delete.mockReturnValue(builder);
@@ -106,7 +107,7 @@ describe('worker quota safety', () => {
         };
         const manager = {
           getRepository: (type: unknown) =>
-            type === DrepDelegator ? repo : { upsert: jest.fn() },
+            type === DrepDelegator ? repo : { upsert: vi.fn() },
         };
         const db = {
           getRepository: (type: unknown) =>
@@ -156,7 +157,7 @@ describe('worker quota safety', () => {
       Date.now() + 86400000,
       402,
     );
-    const upsert = jest.fn();
+    const upsert = vi.fn();
     const worker = new GovernanceSyncWorker(
       {
         getAllDRepsWithPagination: async () => [{ drep_id: 'a', hex: 'a' }],
@@ -173,7 +174,7 @@ describe('worker quota safety', () => {
   });
   it('keeps existing delegations when the entity is authoritatively missing', async () => {
     const missing = Object.assign(new Error('not found'), { status: 404 });
-    const transaction = jest.fn();
+    const transaction = vi.fn();
     const db = {
       getRepository: (type: unknown) =>
         type === Drep ? { find: async () => [{ drepId: 'a' }] } : {},

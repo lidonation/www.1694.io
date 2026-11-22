@@ -1,17 +1,18 @@
+import { test, expect, vi } from 'vitest';
 import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { useForm } from 'react-hook-form';
 import MarkdownEditor from '@/components/atoms/MarkdownEditor';
 
-jest.mock('@/context/globalContext', () => ({
+vi.mock('@/context/globalContext', () => ({
   useWallet: () => ({ wallet: { isConnected: true } }),
 }));
-jest.mock('@/hooks', () => ({
+vi.mock('@/hooks', () => ({
   useScreenDimension: () => ({ isMobile: false }),
 }));
-jest.mock('@/services/axiosInstance', () => ({
+vi.mock('@/services/axiosInstance', () => ({
   __esModule: true,
-  default: { get: jest.fn(), post: jest.fn() },
+  default: { get: vi.fn(), post: vi.fn() },
 }));
 
 function EditorHarness() {

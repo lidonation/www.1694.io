@@ -1,3 +1,12 @@
+import {
+  describe,
+  it,
+  expect,
+  beforeAll,
+  afterAll,
+  beforeEach,
+  vi,
+} from 'vitest';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { NotificationsController } from './notifications.controller';
@@ -10,10 +19,10 @@ import {
 describe('NotificationsController request validation', () => {
   let app: INestApplication;
   const notificationService = {
-    getNotifications: jest.fn(async () => []),
-    createNotification: jest.fn(async () => ({})),
-    markNotificationAsRead: jest.fn(async () => ({})),
-    markNotificationAsUnread: jest.fn(async () => ({})),
+    getNotifications: vi.fn(async () => []),
+    createNotification: vi.fn(async () => ({})),
+    markNotificationAsRead: vi.fn(async () => ({})),
+    markNotificationAsUnread: vi.fn(async () => ({})),
   };
   const http = () => request(app.getHttpServer());
   const content = { title: 'Hi', message: 'New note', type: 'info' };
@@ -24,7 +33,7 @@ describe('NotificationsController request validation', () => {
     ]);
   });
   afterAll(() => app.close());
-  beforeEach(() => jest.clearAllMocks());
+  beforeEach(() => vi.clearAllMocks());
 
   it('GET /notifications/:recipientId/all validates the id', async () => {
     await http().get('/notifications/3/all').expect(200);

@@ -1,15 +1,16 @@
-/** @jest-environment node */
+/** @vitest-environment node */
+import { test, expect, vi } from 'vitest';
 import React from 'react';
 import { renderToString } from 'react-dom/server';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useGetMetricsQuery } from '@/hooks/useGetMetricsQuery';
 import { useGetAdaHolderCurrentDelegationQuery } from '@/hooks/useGetAdaHolderCurrentDelegationQuery';
 
-jest.mock('@/services/requests/getGeneralMetrics', () => ({
-  getMetrics: jest.fn(),
+vi.mock('@/services/requests/getGeneralMetrics', () => ({
+  getMetrics: vi.fn(),
 }));
-jest.mock('@/services/requests/getAdaHolderCurrentDelegation', () => ({
-  getAdaHolderCurrentDelegation: jest.fn(),
+vi.mock('@/services/requests/getAdaHolderCurrentDelegation', () => ({
+  getAdaHolderCurrentDelegation: vi.fn(),
 }));
 
 function Probe({ stakeKey }: { stakeKey?: string }) {

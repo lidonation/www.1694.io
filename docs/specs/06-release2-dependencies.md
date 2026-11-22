@@ -19,14 +19,14 @@ The registry's `latest` distribution tags were audited on that date. Experimenta
 ## Shared compatibility contract
 
 - Runtime: Node **26.13.1 LTS**, tested locally and pinned in application images and Node-based CI checks. No database/Redis or deployed infrastructure upgrades.
-- Package manager: Yarn **1.22.22** remains the existing, current npm distribution; the three independent lockfiles stay independent.
+- Package manager: pnpm **12.21.0**, pinned in each `packageManager` (with its sha512) and installed as that exact release in images and CI. Each package keeps its own `pnpm-lock.yaml` and a settings-only `pnpm-workspace.yaml` (no shared workspace; see the amendment below). Yarn 1 is no longer used.
 - Compiler exception: TypeScript **6.0.3** is the newest release supported by the current TypeScript ESLint parser (`>=4.8.4 <6.1.0`). Registry `latest` is 7.0.2; forcing it would violate the parser's supported peer range. Revisit this explicit exception when the parser supports 7.
 - Frontend query cache: migrate legacy `react-query` to `@tanstack/react-query`. Existing query keys and public hook result names remain unchanged. Preserve previous-page placeholder behaviour and mutation invalidation. Migrate removed query callbacks without losing timeline merging/notifications.
 - Framework changes: adopt current Next/React, next-intl, MUI and Nest integration APIs. Preserve English/German routing, standalone frontend output, and runtime public-environment substitution.
 - Cardano: upgrade Mesh and serialization libraries; preserve transaction/witness encoding and signature verification. Do not submit transactions or connect to production services for verification.
 - Backend validation: Zod 4 is the single validation library; `joi`, `class-validator` and `class-transformer` are removed and request input is validated per argument. Rules, error shape and the endpoint table: [backend request validation](backend-request-validation.md).
 - Database: update TypeORM/pg and adapt code/configuration if required; introduce no schema migration or data reset.
-- Tests: retain test coverage and meaningful lint/type rules. Isolate Jest and Cypress ambient types instead of suppressing their conflicts. Replace obsolete test transforms only with equivalent supported coverage.
+- Tests: retain test coverage and meaningful lint/type rules. Vitest APIs are imported explicitly (no injected globals) and Cypress types stay in their own project, instead of suppressing their conflicts. Replace obsolete test transforms only with equivalent supported coverage.
 
 ## Slices
 
@@ -37,7 +37,7 @@ The registry's `latest` distribution tags were audited on that date. Experimenta
 
 ## Guidance provenance
 
-Read root/package READMEs, CONTRIBUTING.md, AGENTS.md, CLAUDE.md, manifests, lockfiles, compiler/lint/Jest/Next/Nest configs, Dockerfiles, CI jobs, the checked-in UI/rebuild specs and roadmap. The referenced `.claude/docs/project-constitution.md`, `.claude/docs/specs/` and style-guide directories are absent; this checked-in spec follows the existing `docs/specs/` convention instead. The user's release target overrides the contribution guide's generic `dev` target. No issue number was supplied for this separate modernization request; do not associate it with the earlier token ticket.
+Read root/package READMEs, CONTRIBUTING.md, AGENTS.md, CLAUDE.md, manifests, lockfiles, compiler/lint/test-runner/Next/Nest configs, Dockerfiles, CI jobs, the checked-in UI/rebuild specs and roadmap. The referenced `.claude/docs/project-constitution.md`, `.claude/docs/specs/` and style-guide directories are absent; this checked-in spec follows the existing `docs/specs/` convention instead. The user's release target overrides the contribution guide's generic `dev` target. No issue number was supplied for this separate modernization request; do not associate it with the earlier token ticket.
 
 ## Rollout
 
@@ -50,3 +50,13 @@ The live note forms use `MarkdownEditor` (textarea, Markdown preview and attachm
 ## BullMQ scheduler transition contract
 
 `queue-backend/src/scheduler/recurring-jobs.json` is the single definition of the five pre-existing schedules, their stable IDs, names, cron patterns, payloads and retention. The runtime uses BullMQ 6 `upsertJobScheduler`. Before deploying 6 over an existing 5 installation, stop the old workers and use the dry-run-first migration helper against the old 5 library to convert only the exact legacy repeat keys. Never purge Redis or unrelated jobs. This operational transition is required; no deployed Redis is touched by this change.
+
+## Amendment: pnpm and Vitest (21 November 2026)
+
+Darlington decided for release/2.0.0 to move all three packages from Yarn 1 Classic to pnpm and from Jest to Vitest, in one change.
+
+- **Independent packages, not a workspace.** Each image builds one package from its own directory with its own lockfile, and the packages share no source except the queue integration test's import of one backend migration. A workspace would tie three deploy units to one lockfile and a root build context for no shared code, so each package keeps its own lockfile; its `pnpm-workspace.yaml` only carries settings.
+- **Strict `node_modules`.** No `shamefully-hoist` or `public-hoist-pattern`. Imports that worked only through Yarn's hoisting are declared: backend `express`, `body-parser`, `dotenv` (runtime imports; `express` is also emitted by decorator metadata) and `@types/body-parser`; frontend `katex` (its stylesheet is imported directly). `katex` is pinned to 0.16.22, the version `rehype-katex@7` renders with (`^0.16.0`), so markup and stylesheet match; npm `latest` 0.19.x is outside that range. A type-only `@mui/system` import now comes from `@mui/material/styles`, which re-exports it.
+- **Build scripts.** pnpm 12 runs dependency lifecycle scripts only for packages approved in `allowBuilds` (the pnpm 11+ replacement for `onlyBuiltDependencies`, which pnpm 12 ignores) and fails the install on any unreviewed one. Approved: `msgpackr-extract` (services); `@parcel/watcher`, `@swc/core`, `cypress` (frontend). Denied: `chacha-native`, whose optional native build already failed under Yarn on Node 26; `chacha` falls back to its JavaScript implementation, as before.
+- **Runtime-portable scripts.** Production images contain npm but not pnpm, so package scripts that call other scripts keep `npm run` (with `--` before arguments) and work in a pod.
+- **Vitest.** Vitest 5 with Vite 8, whose Oxc transform emits the decorator metadata Nest's dependency injection needs (no SWC plugin). The frontend uses jsdom and the ui-sdk skill's setup; Next-specific transforms are replaced by aliases for `@/`, SVG and the CSL test double, Oxc JSX for `.js` files, and inlining `next-intl` so its extensionless `next/navigation` import resolves. Test counts are unchanged from the Jest baseline.

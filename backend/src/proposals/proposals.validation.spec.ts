@@ -1,3 +1,4 @@
+import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { ProposalsController } from './proposals.controller';
@@ -14,8 +15,8 @@ import {
 describe('ProposalsController request validation', () => {
   let app: INestApplication;
   const service = {
-    getProposalByQuery: jest.fn(async () => []),
-    getProposalById: jest.fn(async () => ({})),
+    getProposalByQuery: vi.fn(async () => []),
+    getProposalById: vi.fn(async () => ({})),
   };
   const http = () => request(app.getHttpServer());
 
@@ -41,8 +42,8 @@ describe('ProposalsController request validation', () => {
 describe('VoterController request validation', () => {
   let app: INestApplication;
   const service = {
-    getVoter: jest.fn(async () => ({})),
-    getGovActions: jest.fn(async () => ({})),
+    getVoter: vi.fn(async () => ({})),
+    getGovActions: vi.fn(async () => ({})),
   };
   const http = () => request(app.getHttpServer());
 
@@ -75,8 +76,8 @@ describe('VoterController request validation', () => {
 describe('MetricsController request validation', () => {
   let app: INestApplication;
   const service = {
-    getProposalMetrics: jest.fn(async () => ({})),
-    getCatalystParticipation: jest.fn(async () => ({})),
+    getProposalMetrics: vi.fn(async () => ({})),
+    getCatalystParticipation: vi.fn(async () => ({})),
   };
   const http = () => request(app.getHttpServer());
 

@@ -1,8 +1,8 @@
-import { expect, test } from '@jest/globals';
+import { test, expect } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { Switch, SwitchThumb } from '@ui-sdk/react/switch';
 
-test('ui-sdk components load in Jest and handle a switch toggle', () => {
+test('ui-sdk components load in Vitest and handle a switch toggle', () => {
   render(
     <label data-slot="label">
       Show retired DReps

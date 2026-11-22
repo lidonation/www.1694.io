@@ -1,4 +1,5 @@
-/** @jest-environment node */
+/** @vitest-environment node */
+import { test, expect } from 'vitest';
 import { renderToString } from 'react-dom/server';
 import { useTheme } from '@/hooks/useTheme';
 

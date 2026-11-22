@@ -1,4 +1,5 @@
-/** @jest-environment node */
+/** @vitest-environment node */
+import { test, expect } from 'vitest';
 const fs = require('node:fs');
 const path = require('node:path');
 const ts = require('typescript');

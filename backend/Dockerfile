@@ -1,9 +1,14 @@
 FROM node:26.13.1-alpine AS base
 
+FROM base AS pnpm
+# Same version as "packageManager" in package.json. Node 26 images ship no
+# Corepack, so install the pinned release directly.
+RUN npm install -g pnpm@12.21.0
+
 ###################
 # BUILD DEPENDENCIES
 ###################
-FROM base As dependencies
+FROM pnpm AS dependencies
 
 RUN apk add --no-cache libc6-compat postgresql-client
 
@@ -11,41 +16,34 @@ ENV NODE_ENV build
 
 WORKDIR /usr/src/app
 
-COPY backend/package.json backend/yarn.lock* backend/package-lock.json* backend/pnpm-lock.yaml* ./
+COPY backend/package.json backend/pnpm-lock.yaml backend/pnpm-workspace.yaml ./
 
-RUN \
-  if [ -f yarn.lock ]; then yarn --frozen-lockfile; \
-  elif [ -f package-lock.json ]; then npm ci; \
-  elif [ -f pnpm-lock.yaml ]; then corepack enable pnpm && pnpm i --frozen-lockfile; \
-  else echo "Lockfile not found." && exit 1; \
-  fi
+RUN pnpm install --frozen-lockfile
 
 
 #######################
 # BUILD FOR PRODUCTION
 #######################
-FROM base As build
+FROM pnpm AS build
 
 WORKDIR /usr/src/app
 
 ENV NODE_ENV build
 
 COPY --chown=node:node ./backend/package.json ./
-COPY --chown=node:node ./backend/yarn.lock ./
+COPY --chown=node:node ./backend/pnpm-lock.yaml ./backend/pnpm-workspace.yaml ./
 
 COPY --chown=node:node --from=dependencies /usr/src/app/node_modules ./node_modules
 
 COPY --chown=node:node ./backend .
 
-RUN npx tsc --project tsconfig.prod.json
-
-RUN yarn cache clean
+RUN pnpm run build:prod
 
 
 ###################
 # PRODUCTION RUNTIME
 ###################
-FROM base As production
+FROM base AS production
 
 RUN apk add --no-cache postgresql-client
 

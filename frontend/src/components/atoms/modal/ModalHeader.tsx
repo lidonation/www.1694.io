@@ -1,6 +1,6 @@
 'use client';
 import Typography from '@mui/material/Typography';
-import type { SxProps } from '@mui/system';
+import type { SxProps } from '@mui/material/styles';
 interface Props {
   children: React.ReactNode;
   sx?: SxProps;

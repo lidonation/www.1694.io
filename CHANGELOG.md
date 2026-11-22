@@ -15,7 +15,7 @@ changes.
 - Release 2.0 stack decisions (spec 07, #398): Tailwind with the design tokens is the only styling system, and a lint rule stops new Emotion styling, MUI Lab and MUI X.
 - Self-hosted Source typography replaces Poppins, with nineteen generated responsive type roles, locale-selected Japanese/Chinese faces, tabular figures and a known ada-sign fallback (#247).
 
-- UI SDK (`@ui-sdk/react`, `@ui-sdk/core` 0.1.0-beta.10) for accessible UI behaviours in the 2.0 redesign, with its agent skill referenced from AGENTS.md and CLAUDE.md and Jest configured to load it.
+- UI SDK (`@ui-sdk/react`, `@ui-sdk/core` 0.1.0-beta.10) for accessible UI behaviours in the 2.0 redesign, with its agent skill referenced from AGENTS.md and CLAUDE.md and the test setup following that skill.
 - Semantic light/dark design tokens are generated from one source; existing colour utilities remain available as aliases, with namespaced spacing and a 1200 px content utility (#246).
 - Budget Proposals identifies its 2025 archive, shows the newest record date, and warns when the upstream dataset is stale (issue #226).
 - Preview, production and governance indexer deploys give the backend and queue pods the four
@@ -50,6 +50,8 @@ changes.
 - Backend validates request input with Zod 4. Every controller body, query and route parameter is checked, and bad input gets a `400` with `message` and `issues`. Undeclared body keys are stripped. Environment values are checked at boot. `joi`, `class-validator` and `class-transformer` are removed ([spec](docs/specs/backend-request-validation.md)).
 - Prepare the release 2 dependency baseline across frontend, API and queue, using current registry versions and Node 26.13.1 LTS. TypeScript stays at the newest parser-supported 6.0.3; existing state/ref code is updated so the strict React Compiler lint rules pass without being relaxed. Disabled queries no longer report loading.
 - Migrate Next/next-intl/MUI/query APIs, native scroll pagination and BullMQ job schedulers. Remove unused editor, monitoring, cookie, scroll, seeding and build-tool packages; preserve the live Markdown editor and Cardano witness encoding. Existing BullMQ 5 repeat schedules require the guarded pre-upgrade conversion in the [upgrade notes](docs/dependency-upgrades-2.0.md).
+- Frontend, API and queue install with pnpm 12.21.0 instead of Yarn 1, each from its own `pnpm-lock.yaml`; images, CI and local commands use the same pinned version. Packages the code imported only through hoisting are now declared (`express`, `body-parser`, `dotenv`, `katex`), and dependency build scripts run only where `pnpm-workspace.yaml` approves them.
+- Tests run on Vitest 5 instead of Jest in all three packages, including the Nest e2e configurations; every existing test and snapshot is kept. The frontend setup follows the ui-sdk agent skill (jsdom, strict mode, jsdom stubs). `ts-jest`, `jest-environment-jsdom`, `identity-obj-proxy` and the Jest type packages are removed.
 - Backend and queue on-chain calls use the internal Cardano API gateway's
   Blockfrost-compatible interface, with separate preview/mainnet routing and
   gateway credentials. Legacy local configuration, fallback, freshness guards
@@ -123,8 +125,8 @@ versions are measured against.
   of discarding it; deliberate fire-and-forget calls are explicitly voided with
   a rejection handler.
 - **Frontend test suite could not run.** A test targeted modules that no longer
-  exist and has been removed, and the ESM-only Cardano serialization library is
-  now mapped to a test double so Jest can resolve it.
+  exist and has been removed, and the large asm.js Cardano serialization
+  library is mapped to a test double.
 
 ### Changed
 

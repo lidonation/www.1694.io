@@ -37,6 +37,29 @@ class ImageBuilds(unittest.TestCase):
         config = yaml.load((ROOT / '.gitlab-ci.yml').read_text(), Loader=Loader)
         self.assertEqual(config['test_cardano_quota']['image'], f'node:{versions.pop()}-bookworm')
 
+    def test_images_and_ci_install_the_pinned_pnpm_with_frozen_lockfiles(self):
+        pins = set()
+        for component in ('frontend', 'backend', 'queue-backend'):
+            manifest = json.loads((ROOT / component / 'package.json').read_text())
+            match = re.fullmatch(r'pnpm@(\d+\.\d+\.\d+)\+sha512\.[0-9a-f]{128}', manifest['packageManager'])
+            self.assertIsNotNone(match, component)
+            version = match.group(1)
+            pins.add(version)
+            self.assertTrue((ROOT / component / 'pnpm-lock.yaml').is_file(), component)
+            self.assertFalse((ROOT / component / 'yarn.lock').exists(), component)
+            for dockerfile in ('Dockerfile', 'Dockerfile.dev'):
+                text = (ROOT / component / dockerfile).read_text()
+                with self.subTest(component=component, dockerfile=dockerfile):
+                    self.assertEqual(re.findall(r'npm install -g pnpm@(\S+)', text), [version])
+                    self.assertIn('pnpm install --frozen-lockfile', text)
+                    self.assertIn('pnpm-workspace.yaml', text)
+                    self.assertNotRegex(text, r'\byarn\b|corepack')
+        self.assertEqual(len(pins), 1)
+        config = yaml.load((ROOT / '.gitlab-ci.yml').read_text(), Loader=Loader)
+        script = '\n'.join(config['test_cardano_quota']['script'])
+        self.assertIn(f'npm install -g pnpm@{pins.pop()}', script)
+        self.assertNotRegex(script, r'\byarn\b')
+
     def test_backend_builds_without_runtime_file_variables(self):
         config = yaml.load((ROOT / '.gitlab-ci.yml').read_text(), Loader=Loader)
         for job, component in [('build_backend', 'backend'), ('build_queue_backend', 'queue-backend')]:
@@ -79,9 +102,9 @@ class ImageBuilds(unittest.TestCase):
 
     def test_frontend_image_skips_only_the_unused_cypress_binary(self):
         stages = re.split(r'(?im)^FROM\s+', (ROOT / 'frontend/Dockerfile').read_text())[1:]
-        dependencies = next(stage for stage in stages if re.match(r'base\s+as\s+dependencies\b', stage, re.I))
+        dependencies = next(stage for stage in stages if re.match(r'pnpm\s+as\s+dependencies\b', stage, re.I))
         self.assertRegex(dependencies, r'(?m)^ENV CYPRESS_INSTALL_BINARY=0\s*$')
-        self.assertLess(dependencies.index('CYPRESS_INSTALL_BINARY'), dependencies.index('if [ -f yarn.lock ]'))
+        self.assertLess(dependencies.index('CYPRESS_INSTALL_BINARY'), dependencies.index('pnpm install'))
         self.assertIn('--frozen-lockfile', dependencies)
         self.assertNotIn('--ignore-scripts', dependencies)
         for stage in stages:
@@ -99,6 +122,23 @@ class ImageBuilds(unittest.TestCase):
             self.assertEqual(config[job]['rules'][0]['when'], 'manual')
             self.assertIn('ci/check-cardano-settings.sh', str(config[job]['script']))
             self.assertIn('.check_ipfs_settings', str(config[job]['script']))
+
+
+class GithubPnpmCache(unittest.TestCase):
+    def test_cache_uses_store_path_and_package_lockfile(self):
+        job = yaml.safe_load((ROOT / '.github/workflows/ci.yml').read_text())['jobs']['test']
+        self.assertGreater(job['timeout-minutes'], 0)
+        steps = job['steps']
+        store = next(step for step in steps if step.get('id') == 'pnpm-store')
+        self.assertIn('pnpm store path', store['run'])
+        cache = next(step for step in steps if step.get('uses', '').startswith('actions/cache@'))
+        self.assertRegex(cache['uses'], r'^actions/cache@[0-9a-f]{40}$')
+        self.assertEqual(cache['with']['path'], '${{ steps.pnpm-store.outputs.path }}')
+        self.assertIn('matrix.app', cache['with']['key'])
+        self.assertIn('pnpm-lock.yaml', cache['with']['key'])
+        install = next(step for step in steps if step.get('run') == 'pnpm install --frozen-lockfile')
+        self.assertLess(steps.index(store), steps.index(cache))
+        self.assertLess(steps.index(cache), steps.index(install))
 
 
 if __name__ == '__main__':

@@ -16,6 +16,7 @@ concurrency:
 jobs:
   test:
     name: lint / test / build (${{ matrix.app }})
+    timeout-minutes: 30
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -34,17 +35,28 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: 20
-          cache: yarn
-          cache-dependency-path: ${{ matrix.app }}/yarn.lock
+          node-version: 26.13.1
+      # Same version as "packageManager" in package.json; Node 26 ships no Corepack.
+      - name: Set up pnpm
+        run: npm install -g pnpm@12.21.0
+      - name: Locate pnpm store
+        id: pnpm-store
+        run: echo "path=$(pnpm store path)" >> "$GITHUB_OUTPUT"
+      - name: Cache pnpm store
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: ${{ runner.os }}-pnpm-12.21.0-${{ matrix.app }}-${{ hashFiles(format('{0}/pnpm-lock.yaml', matrix.app)) }}
+          restore-keys: |
+            ${{ runner.os }}-pnpm-12.21.0-${{ matrix.app }}-
       - name: Install dependencies
-        run: yarn install --frozen-lockfile
+        run: pnpm install --frozen-lockfile
       # `lint` is deliberately the non-mutating form. `lint:fix` exists for local
       # use; running --fix in CI would rewrite the checkout and always pass.
       - name: Lint
-        run: yarn lint
+        run: pnpm lint
       - name: Test with coverage
-        run: yarn test:cov
+        run: pnpm test:cov
       - name: Upload coverage
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -53,7 +65,7 @@ jobs:
           path: ${{ matrix.app }}/coverage
           if-no-files-found: warn
       - name: Build
-        run: yarn build
+        run: pnpm build
 
   sbom:
     name: SBOM

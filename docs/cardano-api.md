@@ -112,7 +112,7 @@ secret access was performed for this refactor.
    `project_id` sent is the gateway key. Do not log the credential.
 4. Exercise gateway failures with controlled fixtures, not real provider calls.
    Confirm HTTP 402/429/5xx and transport failures never attempt a direct provider;
-   the retained Jest tests exercise exhaustion and stale epoch denial offline.
+   the retained unit tests exercise exhaustion and stale epoch denial offline.
    Do not replay real transactions merely to test submission.
 5. Trigger manual `app-preview` with `DEPLOY_WEBSITE=true`, inspect API health
    and one incremental worker sync, then use the normal reviewed promotion and
@@ -121,8 +121,8 @@ secret access was performed for this refactor.
 Local deterministic checks (no credentials or external chain calls):
 
 ```sh
-(cd backend && yarn test --maxWorkers=6 && yarn build)
-(cd queue-backend && yarn test --maxWorkers=6 && yarn build)
+(cd backend && pnpm test --maxWorkers=6 && pnpm build)
+(cd queue-backend && pnpm test --maxWorkers=6 && pnpm build)
 sh ci/tests/chart-cardano-api.test.sh
 ```
 

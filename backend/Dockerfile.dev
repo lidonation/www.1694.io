@@ -1,14 +1,16 @@
-FROM node:20-alpine
+FROM node:26.13.1-alpine
+
+# Same version as "packageManager" in package.json; Node 26 ships no Corepack.
+RUN npm install -g pnpm@12.21.0
 
 WORKDIR /app
 
-COPY package*.json ./
-COPY yarn.lock ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 
-RUN yarn install --frozen-lockfile
+RUN pnpm install --frozen-lockfile
 
 COPY . .
 
 EXPOSE 8080
 
-CMD ["npx", "nest", "start", "--watch"]
+CMD ["pnpm", "exec", "nest", "start", "--watch"]

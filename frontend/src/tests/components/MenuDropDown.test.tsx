@@ -1,21 +1,29 @@
+import {
+  describe,
+  it,
+  expect,
+  beforeEach,
+  vi,
+  type MockedFunction,
+} from 'vitest';
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { usePathname as useNextPathname } from 'next/navigation';
 import MenuDropDown from '@/components/atoms/MenuDropDown';
 
-jest.mock('next/navigation', () => ({
-  ...jest.requireActual('next/navigation'),
+vi.mock('next/navigation', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   __esModule: true,
-  usePathname: jest.fn(),
+  usePathname: vi.fn(),
   useParams: () => ({ locale: 'de' }),
 }));
 
-jest.mock('@/constants', () => ({
+vi.mock('@/constants', () => ({
   locales: { variants: ['en', 'de'] },
 }));
 
-const mockUsePathname = useNextPathname as jest.MockedFunction<
+const mockUsePathname = useNextPathname as MockedFunction<
   typeof useNextPathname
 >;
 
