@@ -1,5 +1,12 @@
 import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
 import { MiscellaneousService } from './miscellaneous.service';
+import { ZodValidationPipe } from 'src/common/validation';
+import {
+  metadataQuerySchema,
+  miscRouteParam,
+  submitTxSchema,
+} from './miscellaneous.schemas';
+import type { SubmitTxInput } from './miscellaneous.schemas';
 
 @Controller('misc')
 export class MiscellaneousController {
@@ -11,16 +18,20 @@ export class MiscellaneousController {
   }
 
   @Get('tx/:hash/exists')
-  getTx(@Param('hash') hash: string) {
+  getTx(@Param('hash', new ZodValidationPipe(miscRouteParam)) hash: string) {
     return this.miscService.checkTxExists(hash);
   }
 
   @Get('address/:address/utxos')
-  getAddressUtxos(@Param('address') address: string) {
+  getAddressUtxos(
+    @Param('address', new ZodValidationPipe(miscRouteParam)) address: string,
+  ) {
     return this.miscService.getAddressUtxos(address);
   }
   @Get('stake-addr/:address/payment')
-  getRelatedPaymentAddrFromStakeAddr(@Param('address') address: string) {
+  getRelatedPaymentAddrFromStakeAddr(
+    @Param('address', new ZodValidationPipe(miscRouteParam)) address: string,
+  ) {
     return this.miscService.getAddressesRelatedToStakeAddress(address);
   }
   @Get('/metrics')
@@ -29,17 +40,22 @@ export class MiscellaneousController {
   }
 
   @Get('/proposal/:hash/metadata')
-  getProposal(@Param('hash') hash: string) {
+  getProposal(
+    @Param('hash', new ZodValidationPipe(miscRouteParam)) hash: string,
+  ) {
     return this.miscService.getProposalMetadataByHash(hash);
   }
 
   @Get('metadata')
-  getMetadata(@Query('url') url: string) {
+  getMetadata(
+    @Query(new ZodValidationPipe(metadataQuerySchema))
+    { url }: { url?: string },
+  ) {
     if (!url) return null;
     return this.miscService.fetchExternalMetadata(url);
   }
   @Post('submit-tx')
-  submitTx(@Body('tx') tx: string) {
+  submitTx(@Body(new ZodValidationPipe(submitTxSchema)) { tx }: SubmitTxInput) {
     return this.miscService.submitTx(tx);
   }
 }

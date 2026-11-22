@@ -1,0 +1,63 @@
+import { z } from 'zod';
+
+/** Empty values (`FOO=` in a .env file) count as unset. */
+const unsetIfEmpty = <T extends z.ZodType>(schema: T) =>
+  z.preprocess(
+    (value) => (value === '' ? undefined : value),
+    schema.optional(),
+  );
+
+const port = unsetIfEmpty(
+  z
+    .string()
+    .regex(/^\d+$/, 'Expected a port number')
+    .refine((value) => Number(value) >= 1 && Number(value) <= 65535, {
+      message: 'Expected a port between 1 and 65535',
+    }),
+);
+const url = unsetIfEmpty(z.url());
+const text = unsetIfEmpty(z.string().min(1));
+
+/**
+ * Environment read by the backend. Every key stays optional (each has a
+ * default or a guarded fallback in code), but a value that is set must be
+ * well formed, so a typo fails at boot instead of at first use. Values are
+ * only checked, never converted: ConfigService keeps returning the strings
+ * it returned before. Unknown keys pass through.
+ */
+export const envSchema = z.looseObject({
+  NODE_ENV: text,
+  PORT: port,
+  DATABASE_HOST: text,
+  DATABASE_PORT: port,
+  DATABASE_USERNAME: text,
+  DATABASE_PASSWORD: z.string().optional(),
+  DATABASE_NAME: text,
+  REDIS_HOST: text,
+  REDIS_PORT: port,
+  REDIS_PASSWORD: z.string().optional(),
+  JWT_SECRET: text,
+  PDF_BASE_URL: url,
+  METRICS_BASE_URL: url,
+  BLOCKFROST_NETWORK_URL: url,
+  BLOCKFROST_NETWORK_URL_FALLBACK: url,
+  BLOCKFROST_IPFS_URL: url,
+  BLOCKFROST_IPFS_URL_FALLBACK: url,
+  IPFS_GATEWAY_URL: url,
+  IPFS_CLUSTER_API_URL: url,
+  IPFS_KUBO_GATEWAY_URL: url,
+});
+
+/** `ConfigModule.forRoot({ validate })` hook. Throws on a malformed value. */
+export const validateEnv = (
+  config: Record<string, unknown>,
+): Record<string, unknown> => {
+  const result = envSchema.safeParse(config);
+  if (!result.success) {
+    const problems = result.error.issues
+      .map((issue) => `${issue.path.join('.')}: ${issue.message}`)
+      .join('; ');
+    throw new Error(`Invalid environment configuration: ${problems}`);
+  }
+  return config;
+};

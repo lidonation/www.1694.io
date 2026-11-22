@@ -1,4 +1,4 @@
-> Runtime: Node 26.13.1 LTS, Yarn 1.22.22. See [release 2 dependency/rollout notes](../docs/dependency-upgrades-2.0.md). `yarn typecheck` checks application, unit/integration tests and scripts; `yarn test --maxWorkers=6` runs the unit suite.
+> Runtime: Node 26.13.1 LTS, Yarn 1.22.22. Request validation: Zod, see [backend request validation](../docs/specs/backend-request-validation.md). See [release 2 dependency/rollout notes](../docs/dependency-upgrades-2.0.md). `yarn typecheck` checks application, unit/integration tests and scripts; `yarn test --maxWorkers=6` runs the unit suite.
 
 <p align="center">
   <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="200" alt="Nest Logo" /></a>

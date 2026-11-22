@@ -21,12 +21,14 @@ import { RepositoryModule } from './repository/repository.module';
 import { IpfsModule } from './ipfs/ipfs.module';
 import { GovernanceModule } from './governance/governance.module';
 import { JwtModule } from '@nestjs/jwt';
+import { validateEnv } from './common/validation/env.schema';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: ['.env', '.env.development', '.env.production'],
+      validate: validateEnv,
     }),
     HttpModule.register({
       timeout: 60000,

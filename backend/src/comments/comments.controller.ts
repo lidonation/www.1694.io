@@ -1,25 +1,34 @@
 import { Body, Controller, Get, Param, Post } from '@nestjs/common';
 import { CommentsService } from './comments.service';
+import { ZodValidationPipe } from 'src/common/validation';
+import {
+  addCommentSchema,
+  commentParentParamsSchema,
+  removeCommentSchema,
+} from './comments.schemas';
+import type {
+  AddCommentInput,
+  CommentParentParams,
+  RemoveCommentInput,
+} from './comments.schemas';
 
 @Controller('comments')
 export class CommentsController {
   constructor(private commentsService: CommentsService) {}
   @Get(':parentId/:parentEntity')
   async getComments(
-    @Param('parentId') parentId: number,
-    @Param('parentEntity') parentEntity: string,
+    @Param(new ZodValidationPipe(commentParentParamsSchema))
+    { parentId, parentEntity }: CommentParentParams,
   ) {
     return this.commentsService.getComments(parentId, parentEntity);
   }
 
   @Post(':parentId/:parentEntity/add')
   async insertComment(
-    @Param('parentId') parentId: number,
-    @Param('parentEntity') parentEntity: string,
-    @Body('comment') comment: string,
-    @Body('voter') voter: string,
-    @Body('rootEntity') rootEntity: string,
-    @Body('rootEntityId') rootEntityId: number,
+    @Param(new ZodValidationPipe(commentParentParamsSchema))
+    { parentId, parentEntity }: CommentParentParams,
+    @Body(new ZodValidationPipe(addCommentSchema))
+    { comment, voter, rootEntity, rootEntityId }: AddCommentInput,
   ) {
     return this.commentsService.insertComment(
       parentId,
@@ -33,10 +42,10 @@ export class CommentsController {
 
   @Post(':parentId/:parentEntity/remove')
   async removeComment(
-    @Param('parentId') parentId: number,
-    @Param('parentEntity') parentEntity: string,
-    @Body('comment') comment: string,
-    @Body('voter') voter: string,
+    @Param(new ZodValidationPipe(commentParentParamsSchema))
+    { parentId, parentEntity }: CommentParentParams,
+    @Body(new ZodValidationPipe(removeCommentSchema))
+    { comment, voter }: RemoveCommentInput,
   ) {
     return this.commentsService.removeComment(
       parentId,

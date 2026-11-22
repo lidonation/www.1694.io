@@ -1,0 +1,271 @@
+import { INestApplication } from '@nestjs/common';
+import request from 'supertest';
+import { AuthController } from './auth.controller';
+import { AuthService } from './auth.service';
+import {
+  createValidationTestApp,
+  expectValidationError,
+} from '../../test/helpers/validation-test-app';
+
+jest.mock('src/utils/cardano-utils', () => ({
+  verifySignature: jest.fn(() => ({ payloadResultMatch: true })),
+  verifySignatureFromLoginFile: jest.fn(() => ({ payloadResultMatch: true })),
+  verifyTxWitness: jest.fn(() => ({ publicKeyMatch: true })),
+}));
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const cardanoUtils = require('src/utils/cardano-utils');
+
+describe('AuthController request validation', () => {
+  let app: INestApplication;
+  const authService = {
+    unifiedLogin: jest.fn(async () => ({ access_token: 't' })),
+    getOAuthProvidersByStakeKeyBech32: jest.fn(async () => []),
+    getOAuthProviderBy: jest.fn(async () => ({})),
+    getOAuthProviderCheck: jest.fn(async () => ({ hasProvider: true })),
+    addOAuthProvider: jest.fn(async () => ({ id: 1 })),
+    refreshOAuthProvider: jest.fn(async () => ({})),
+    updateOAuthProvider: jest.fn(async () => ({})),
+    deleteOAuthProvider: jest.fn(async () => ({})),
+  };
+  const http = () => request(app.getHttpServer());
+
+  beforeAll(async () => {
+    app = await createValidationTestApp(AuthController, [
+      { provide: AuthService, useValue: authService },
+    ]);
+  });
+  afterAll(() => app.close());
+  beforeEach(() => jest.clearAllMocks());
+
+  describe('POST /auth/login', () => {
+    const login = {
+      stakeKey: 'stake_test1uq',
+      signature: '845846a2',
+      signatureKey: 'a4010103272006',
+      method: 'hot_wallet',
+    };
+
+    it('accepts the frontend payload and strips unknown keys', async () => {
+      await http()
+        .post('/auth/login')
+        .send({ ...login, extra: 'x' })
+        .expect(201);
+      expect(authService.unifiedLogin).toHaveBeenCalledWith(login);
+    });
+
+    it('accepts the login-file method with an address', async () => {
+      await http()
+        .post('/auth/login')
+        .send({ ...login, method: 'login_file', address: 'addr_test1' })
+        .expect(201);
+    });
+
+    it.each([
+      ['method', { ...login, method: 'password' }],
+      ['signature', { ...login, signature: '' }],
+      ['stakeKey', { ...login, stakeKey: undefined }],
+    ])('rejects a bad %s', async (path, body) => {
+      const res = await http().post('/auth/login').send(body).expect(400);
+      expectValidationError(res.body, 'body', path);
+      expect(authService.unifiedLogin).not.toHaveBeenCalled();
+    });
+
+    it('rejects a missing body', async () => {
+      const res = await http().post('/auth/login').expect(400);
+      expect(res.body.statusCode).toBe(400);
+    });
+  });
+
+  describe('signature and witness verification', () => {
+    const pair = { signature: '84', vkey: 'a4' };
+
+    it('POST /auth/signatures/verify accepts { signatures, address }', async () => {
+      await http()
+        .post('/auth/signatures/verify')
+        .send({ signatures: pair, address: 'drep1x' })
+        .expect(201);
+      expect(cardanoUtils.verifySignature).toHaveBeenCalledWith({
+        signatures: pair,
+        address: 'drep1x',
+      });
+    });
+
+    it('POST /auth/signatures/verify rejects a missing vkey', async () => {
+      const res = await http()
+        .post('/auth/signatures/verify')
+        .send({ signatures: { signature: '84' }, address: 'drep1x' })
+        .expect(400);
+      expectValidationError(res.body, 'body', 'signatures.vkey');
+    });
+
+    it.each(['/auth/login/verify-sigs', '/auth/login/link-sigs-to-drep'])(
+      'POST %s accepts { payload: { signature, vkey } }',
+      async (url) => {
+        await http().post(url).send({ payload: pair }).expect(201);
+        expect(cardanoUtils.verifySignatureFromLoginFile).toHaveBeenCalledWith(
+          pair,
+        );
+      },
+    );
+
+    it.each(['/auth/login/verify-sigs', '/auth/login/link-sigs-to-drep'])(
+      'POST %s rejects a bare pair without the payload wrapper',
+      async (url) => {
+        const res = await http().post(url).send(pair).expect(400);
+        expectValidationError(res.body, 'body', 'payload');
+      },
+    );
+
+    it('POST /auth/witnesses/verify accepts { witnessSet, address }', async () => {
+      await http()
+        .post('/auth/witnesses/verify')
+        .send({ witnessSet: pair, address: 'addr1' })
+        .expect(201);
+    });
+
+    it('POST /auth/witnesses/verify rejects a missing address', async () => {
+      const res = await http()
+        .post('/auth/witnesses/verify')
+        .send({ witnessSet: pair })
+        .expect(400);
+      expectValidationError(res.body, 'body', 'address');
+    });
+  });
+
+  describe('OAuth queries', () => {
+    it('GET /auth/oauth/providers requires stakeKeyBech32', async () => {
+      await http()
+        .get('/auth/oauth/providers')
+        .query({ stakeKeyBech32: 'stake1u' })
+        .expect(200);
+      expect(
+        authService.getOAuthProvidersByStakeKeyBech32,
+      ).toHaveBeenCalledWith('stake1u');
+      const res = await http().get('/auth/oauth/providers').expect(400);
+      expectValidationError(res.body, 'query', 'stakeKeyBech32');
+    });
+
+    it.each(['/auth/oauth/provider', '/auth/oauth/provider/check'])(
+      'GET %s validates provider',
+      async (url) => {
+        await http()
+          .get(url)
+          .query({ stakeKeyBech32: 'stake1u', provider: 'govtools' })
+          .expect(200);
+        const res = await http()
+          .get(url)
+          .query({ stakeKeyBech32: 'stake1u', provider: 'github' })
+          .expect(400);
+        expectValidationError(res.body, 'query', 'provider');
+      },
+    );
+
+    it('DELETE /auth/oauth/delete coerces providerId', async () => {
+      await http()
+        .delete('/auth/oauth/delete')
+        .query({ stakeKeyBech32: 'stake1u', providerId: 7 })
+        .expect(200);
+      expect(authService.deleteOAuthProvider).toHaveBeenCalledWith(
+        'stake1u',
+        7,
+      );
+      const res = await http()
+        .delete('/auth/oauth/delete')
+        .query({ stakeKeyBech32: 'stake1u', providerId: 'x' })
+        .expect(400);
+      expectValidationError(res.body, 'query', 'providerId');
+    });
+  });
+
+  describe('OAuth bodies', () => {
+    const create = {
+      provider: 'govtools',
+      accessToken: 'jwt',
+      stakeKeyBech32: 'stake1u',
+      metadata: { keyType: 'drep' },
+      expiresAt: '2026-12-01T00:00:00.000Z',
+    };
+
+    it('POST /auth/oauth/add accepts the frontend payload (object metadata, ISO date, null refresh token)', async () => {
+      await http()
+        .post('/auth/oauth/add')
+        .send({ ...create, refreshToken: null, id: 99 })
+        .expect(201);
+      expect(authService.addOAuthProvider).toHaveBeenCalledWith({
+        ...create,
+        refreshToken: null,
+        expiresAt: new Date(create.expiresAt),
+      });
+    });
+
+    it.each([
+      ['provider', { ...create, provider: 'x' }],
+      ['accessToken', { ...create, accessToken: '' }],
+      ['stakeKeyBech32', { ...create, stakeKeyBech32: undefined }],
+      ['expiresAt', { ...create, expiresAt: 'soon' }],
+      ['metadata', { ...create, metadata: '{"keyType":"drep"}' }],
+    ])('POST /auth/oauth/add rejects a bad %s', async (path, body) => {
+      const res = await http().post('/auth/oauth/add').send(body).expect(400);
+      expectValidationError(res.body, 'body', path);
+      expect(authService.addOAuthProvider).not.toHaveBeenCalled();
+    });
+
+    it.each(['/auth/oauth/add', '/auth/oauth/update'])(
+      'POST %s rejects epoch milliseconds outside the Date range',
+      async (url) => {
+        const res = await http()
+          .post(url)
+          .send({ ...create, expiresAt: 8640000000000001 })
+          .expect(400);
+        expectValidationError(res.body, 'body', 'expiresAt');
+        expect(authService.addOAuthProvider).not.toHaveBeenCalled();
+        expect(authService.updateOAuthProvider).not.toHaveBeenCalled();
+      },
+    );
+
+    it.each([0, 1796083200000, null])(
+      'preserves a valid epoch expiry or explicit null: %p',
+      async (expiresAt) => {
+        await http()
+          .post('/auth/oauth/add')
+          .send({ ...create, expiresAt })
+          .expect(201);
+        expect(authService.addOAuthProvider).toHaveBeenCalledWith({
+          ...create,
+          expiresAt: expiresAt === null ? null : new Date(expiresAt),
+        });
+      },
+    );
+
+    it('POST /auth/oauth/update accepts a partial update and strips id', async () => {
+      await http()
+        .post('/auth/oauth/update')
+        .send({ stakeKeyBech32: 'stake1u', accessToken: 'new', id: 1 })
+        .expect(201);
+      expect(authService.updateOAuthProvider).toHaveBeenCalledWith({
+        stakeKeyBech32: 'stake1u',
+        accessToken: 'new',
+      });
+    });
+
+    it('POST /auth/oauth/update requires stakeKeyBech32', async () => {
+      const res = await http()
+        .post('/auth/oauth/update')
+        .send({ accessToken: 'new' })
+        .expect(400);
+      expectValidationError(res.body, 'body', 'stakeKeyBech32');
+    });
+
+    it('POST /auth/oauth/refresh validates both fields', async () => {
+      await http()
+        .post('/auth/oauth/refresh')
+        .send({ stakeKeyBech32: 'stake1u', provider: 'govtools' })
+        .expect(201);
+      const res = await http()
+        .post('/auth/oauth/refresh')
+        .send({ stakeKeyBech32: 'stake1u' })
+        .expect(400);
+      expectValidationError(res.body, 'body', 'provider');
+    });
+  });
+});

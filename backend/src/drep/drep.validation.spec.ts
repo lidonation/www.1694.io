@@ -1,0 +1,306 @@
+import { INestApplication } from '@nestjs/common';
+import request from 'supertest';
+import { of } from 'rxjs';
+import { DrepController } from './drep.controller';
+import { DrepService } from './drep.service';
+import { VoterService } from 'src/voter/voter.service';
+import { MiscellaneousService } from 'src/miscellaneous/miscellaneous.service';
+import {
+  createValidationTestApp,
+  expectValidationError,
+} from '../../test/helpers/validation-test-app';
+
+describe('DrepController request validation', () => {
+  let app: INestApplication;
+  const drepService = {
+    getAllDReps: jest.fn(async () => ({})),
+    verifyOwnership: jest.fn(async () => ({ result: true })),
+    getSingleDrepViaID: jest.fn(async () => ({})),
+    getSingleDrepViaVoterID: jest.fn(async () => ({})),
+    getVoltaireDRepViaVoterID: jest.fn(async () => ({ id: 1 })),
+    getDrepTimelineWithMinItems: jest.fn(() => of([])),
+    registerDrep: jest.fn(async () => ({})),
+    updateDrepInfo: jest.fn(async () => ({})),
+    validateMetadata: jest.fn(async () => ({ valid: true })),
+    saveMetadata: jest.fn(async () => ({})),
+    getDrepDelegatorsWithVotingPower: jest.fn(async () => ({})),
+    getDRepVotedGovActions: jest.fn(async () => ({})),
+    getStats: jest.fn(async () => ({})),
+  };
+  const voterService = {
+    getAdaHolderCurrentDelegation: jest.fn(async () => null),
+  };
+  const miscService = {
+    getMedia: jest.fn(async (res) => res.json({ ok: true })),
+  };
+  const http = () => request(app.getHttpServer());
+
+  beforeAll(async () => {
+    app = await createValidationTestApp(DrepController, [
+      { provide: DrepService, useValue: drepService },
+      { provide: VoterService, useValue: voterService },
+      { provide: MiscellaneousService, useValue: miscService },
+    ]);
+  });
+  afterAll(() => app.close());
+  beforeEach(() => jest.clearAllMocks());
+
+  describe('GET /dreps', () => {
+    it('applies the defaults of the former DefaultValuePipe/ParseIntPipe', async () => {
+      await http().get('/dreps').expect(200);
+      expect(drepService.getAllDReps).toHaveBeenCalledWith(
+        '',
+        1,
+        24,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        false,
+        undefined,
+      );
+    });
+
+    it('passes the list page filters through', async () => {
+      await http()
+        .get('/dreps')
+        .query({
+          s: 'ada',
+          page: '2',
+          sort: 'voting_power',
+          order: 'desc',
+          onChainStatus: 'active',
+          campaignStatus: 'claimed',
+          includeRetired: 'true',
+          type: 'has_script',
+          unknown: 'dropped',
+        })
+        .expect(200);
+      expect(drepService.getAllDReps).toHaveBeenCalledWith(
+        'ada',
+        2,
+        24,
+        'voting_power',
+        'desc',
+        'active',
+        'claimed',
+        true,
+        'has_script',
+      );
+    });
+
+    it.each([
+      ['page', { page: 'two' }],
+      ['page', { page: '0' }],
+      ['perPage', { perPage: '500' }],
+    ])('rejects a bad %s', async (path, query) => {
+      const res = await http().get('/dreps').query(query).expect(400);
+      expectValidationError(res.body, 'query', path);
+    });
+  });
+
+  it('GET /dreps/verify-ownership requires both ids', async () => {
+    await http()
+      .get('/dreps/verify-ownership')
+      .query({ voterId: 'stake1u', drepId: 'drep1x' })
+      .expect(200);
+    const res = await http()
+      .get('/dreps/verify-ownership')
+      .query({ voterId: 'stake1u' })
+      .expect(400);
+    expectValidationError(res.body, 'query', 'drepId');
+  });
+
+  it('GET /dreps/media requires assetUrl', async () => {
+    await http()
+      .get('/dreps/media')
+      .query({ assetUrl: 'ipfs://bafy' })
+      .expect(200);
+    const res = await http().get('/dreps/media').expect(400);
+    expectValidationError(res.body, 'query', 'assetUrl');
+  });
+
+  it('GET /dreps/:id/drep parses the numeric id', async () => {
+    await http().get('/dreps/9/drep').expect(200);
+    expect(drepService.getSingleDrepViaID).toHaveBeenCalledWith(9);
+    const res = await http().get('/dreps/x/drep').expect(400);
+    expectValidationError(res.body, 'param', 'id');
+  });
+
+  describe('GET /dreps/:voterId/activity', () => {
+    it('accepts what getDRepTimeline sends, literal "undefined" included', async () => {
+      await http()
+        .get(
+          '/dreps/drep1x/activity?stakeKey=undefined&stakeKeyBech32=undefined&endTimeCursor=undefined&startTimeCursor=undefined&cursor=undefined&minItems=20&loadDirection=older&filterValues=va&filterValues=d',
+        )
+        .expect(200);
+      expect(voterService.getAdaHolderCurrentDelegation).not.toHaveBeenCalled();
+      expect(drepService.getDrepTimelineWithMinItems).toHaveBeenCalledWith(
+        expect.objectContaining({
+          voterId: 'drep1x',
+          stakeKeyBech32: undefined,
+          cursor: undefined,
+          endTimeCursor: undefined,
+          filterValues: ['va', 'd'],
+          minItems: 20,
+          recursionDepth: 0,
+          maxRecursionDepth: 3,
+          loadDirection: 'older',
+        }),
+      );
+    });
+
+    it('parses cursors and a single filter value', async () => {
+      await http()
+        .get('/dreps/drep1x/activity')
+        .query({
+          stakeKey: 'e0ab',
+          endTimeCursor: '1732200000000',
+          filterValues: 'n',
+          loadDirection: 'newer',
+        })
+        .expect(200);
+      expect(voterService.getAdaHolderCurrentDelegation).toHaveBeenCalledWith(
+        'e0ab',
+      );
+      expect(drepService.getDrepTimelineWithMinItems).toHaveBeenCalledWith(
+        expect.objectContaining({
+          endTimeCursor: 1732200000000,
+          filterValues: ['n'],
+          loadDirection: 'newer',
+          minItems: 10,
+        }),
+      );
+    });
+
+    it.each([
+      ['endTimeCursor', { endTimeCursor: 'yesterday' }],
+      ['minItems', { minItems: '1000' }],
+      ['maxRecursionDepth', { maxRecursionDepth: '50' }],
+      ['loadDirection', { loadDirection: 'sideways' }],
+    ])('rejects a bad %s', async (path, query) => {
+      const res = await http()
+        .get('/dreps/drep1x/activity')
+        .query(query)
+        .expect(400);
+      expectValidationError(res.body, 'query', path);
+      expect(drepService.getDrepTimelineWithMinItems).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('POST /dreps/new and /dreps/:id/update', () => {
+    // What NewProfile.tsx / UpdateProfileStep2.tsx send.
+    const drep = {
+      signatures: [{ signature: '845846', key: 'a40101', type: 'drep' }],
+      stake_addr: 'stake_test1uq',
+      voter_id: 'drep1voter',
+      drep_bech32: 'drep1claim',
+    };
+
+    it('accepts the frontend payload', async () => {
+      await http().post('/dreps/new').send(drep).expect(201);
+      expect(drepService.registerDrep).toHaveBeenCalledWith(drep);
+    });
+
+    it('strips unknown keys on update', async () => {
+      await http()
+        .post('/dreps/3/update')
+        .send({ ...drep, deletedAt: '2020-01-01' })
+        .expect(201);
+      expect(drepService.updateDrepInfo).toHaveBeenCalledWith(3, drep);
+    });
+
+    it.each([
+      ['signatures', { ...drep, signatures: [] }],
+      [
+        'signatures.0.type',
+        { ...drep, signatures: [{ ...drep.signatures[0], type: 'owner' }] },
+      ],
+      [
+        'signatures.0.key',
+        { ...drep, signatures: [{ signature: 'x', type: 'drep' }] },
+      ],
+      ['voter_id', { ...drep, voter_id: 5 }],
+    ])('rejects a bad %s', async (path, body) => {
+      const res = await http().post('/dreps/new').send(body).expect(400);
+      expectValidationError(res.body, 'body', path);
+      expect(drepService.registerDrep).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('metadata', () => {
+    it('POST /dreps/metadata/validate accepts { hash, url } and an optional standard', async () => {
+      await http()
+        .post('/dreps/metadata/validate')
+        .send({ hash: 'ab', url: 'https://example.org/m.jsonld' })
+        .expect(201);
+      expect(drepService.validateMetadata).toHaveBeenCalledWith({
+        hash: 'ab',
+        url: 'https://example.org/m.jsonld',
+      });
+      await http()
+        .post('/dreps/metadata/validate')
+        .send({ hash: 'ab', url: 'u', standard: 'CIP119' })
+        .expect(201);
+    });
+
+    it('POST /dreps/metadata/validate rejects a missing hash or unknown standard', async () => {
+      const res = await http()
+        .post('/dreps/metadata/validate')
+        .send({ url: 'u' })
+        .expect(400);
+      expectValidationError(res.body, 'body', 'hash');
+      const bad = await http()
+        .post('/dreps/metadata/validate')
+        .send({ hash: 'ab', url: 'u', standard: 'CIP999' })
+        .expect(400);
+      expectValidationError(bad.body, 'body', 'standard');
+    });
+
+    it('POST /dreps/metadata/save keeps the JSON-LD document verbatim', async () => {
+      const metadata = {
+        '@context': { CIP100: 'x' },
+        body: { givenName: { '@value': 'Ada' } },
+      };
+      await http().post('/dreps/metadata/save').send({ metadata }).expect(201);
+      expect(drepService.saveMetadata).toHaveBeenCalledWith(metadata);
+    });
+
+    it('POST /dreps/metadata/save rejects a missing or non-object document', async () => {
+      for (const body of [{}, { metadata: 'x' }, { metadata: [1] }]) {
+        const res = await http()
+          .post('/dreps/metadata/save')
+          .send(body)
+          .expect(400);
+        expectValidationError(res.body, 'body', 'metadata');
+      }
+    });
+  });
+
+  it.each([
+    ['delegators', 24],
+    ['gov-actions-votes', 6],
+  ])('GET /dreps/:voterId/%s defaults perPage to %i', async (path, perPage) => {
+    await http().get(`/dreps/drep1x/${path}`).expect(200);
+    const method =
+      path === 'delegators'
+        ? drepService.getDrepDelegatorsWithVotingPower
+        : drepService.getDRepVotedGovActions;
+    expect(method).toHaveBeenCalledWith(
+      'drep1x',
+      1,
+      perPage,
+      ...(path === 'delegators' ? [undefined, undefined] : []),
+    );
+    const res = await http()
+      .get(`/dreps/drep1x/${path}`)
+      .query({ page: '1.5' })
+      .expect(400);
+    expectValidationError(res.body, 'query', 'page');
+  });
+
+  it('GET /dreps/:voterId/stats passes the id through', async () => {
+    await http().get('/dreps/drep1x/stats').expect(200);
+    expect(drepService.getStats).toHaveBeenCalledWith('drep1x');
+  });
+});

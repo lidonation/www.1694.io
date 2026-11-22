@@ -25,7 +25,8 @@ export const validateMetadataStandard = async (
     if (data?.body) data.body = await normalizeJSONld(data?.body);
     if (data?.hashAlgorithm)
       data.hashAlgorithm = renderValue(data?.hashAlgorithm);
-    await cipStandardSchema[standard]?.validateAsync(data);
+    const result = cipStandardSchema[standard]?.safeParse(data);
+    if (result && !result.success) throw result.error;
   } catch (error) {
     Logger.error(LoggerMessage.METADATA_VALIDATION_ERROR, error);
     throw MetadataValidationStatus.INCORRECT_FORMAT;

@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Get,
@@ -14,13 +15,36 @@ import { AttachmentService } from './attachment.service';
 import { Response } from 'express';
 import { Attachment } from 'src/entities/attachment.entity';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { ZodValidationPipe } from 'src/common/validation';
+import { addAttachmentSchema, attachmentNameParam } from './attachment.schemas';
+import type { AddAttachmentInput } from './attachment.schemas';
+
+const requireFile = (attachment?: Express.Multer.File) => {
+  if (!attachment) {
+    throw new BadRequestException({
+      statusCode: 400,
+      error: 'Bad Request',
+      message: 'Invalid request body: attachment: a file is required',
+      issues: [
+        {
+          location: 'body',
+          path: 'attachment',
+          code: 'invalid_type',
+          message: 'A file is required',
+        },
+      ],
+    });
+  }
+  return attachment;
+};
 
 @Controller('attachments')
 export class AttachmentController {
   constructor(private attachmentService: AttachmentService) {}
   @Get(':attachmentName')
   async getAttachment(
-    @Param('attachmentName') name: string,
+    @Param('attachmentName', new ZodValidationPipe(attachmentNameParam))
+    name: string,
     @Res() res: Response,
   ): Promise<StreamableFile | any> {
     //pipe the attachment
@@ -48,19 +72,21 @@ export class AttachmentController {
   @UseInterceptors(FileInterceptor('attachment'))
   async addAttachment(
     @UploadedFile() attachment: Express.Multer.File,
-    @Body('parentId') parentId: number,
-    @Body('parentEntity') parentEntity: string,
+    @Body(new ZodValidationPipe(addAttachmentSchema))
+    { parentId, parentEntity }: AddAttachmentInput,
   ) {
+    const file = requireFile(attachment);
     return this.attachmentService.insertAttachment(
-      attachment,
-      attachment.mimetype,
+      file,
+      file.mimetype,
       parentId,
       parentEntity,
     );
   }
   @Get('ipfs/:ipfsHash')
   async getAttachmentByIpfsHash(
-    @Param('ipfsHash') ipfsHash: string,
+    @Param('ipfsHash', new ZodValidationPipe(attachmentNameParam))
+    ipfsHash: string,
     @Res() res: Response,
   ) {
     return this.attachmentService.getAttachmentFromIPFS(ipfsHash, res);
@@ -69,8 +95,9 @@ export class AttachmentController {
   @UseInterceptors(FileInterceptor('attachment'))
   async uploadAttachmentToIpfs(
     @UploadedFile()
-    attachment: Express.Multer.File,
+    upload: Express.Multer.File,
   ) {
+    const attachment = requireFile(upload);
     const attachmentFormData = new FormData();
     // Check if attachment is a File or has a buffer
     if (attachment instanceof File) {

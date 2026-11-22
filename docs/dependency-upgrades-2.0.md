@@ -40,7 +40,7 @@ The strict frontend preset's **52 React Compiler errors** in existing state/ref 
 
 Tiptap was referenced only by an unused editor prop. The only runtime MDX consumer, `PostTextareaInput`, had no callers; live note forms use `MarkdownEditor`, whose formatting, preview and attachment links have a retained regression test. Optional attachment editor methods now use a small vendor-free interface. Sentry was never initialized. The cookie and extra scroll stack had no consumers. The fake-data seeder had no callers/controller endpoint. Babel is replaced by Next's supported Jest adapter; unused compiler/debug adapters are removed.
 
-Keep runtime-loaded packages even without explicit source imports: PostgreSQL, Nest's Express adapter, reflect-metadata, class-transformer, Emotion peers and BullMQ's now-optional **ioredis** driver. The real Redis integration caught that driver requirement; it is declared in both services.
+Keep runtime-loaded packages even without explicit source imports: PostgreSQL, Nest's Express adapter, reflect-metadata, Emotion peers and BullMQ's now-optional **ioredis** driver. The real Redis integration caught that driver requirement; it is declared in both services. `class-transformer` is not among them: Nest only loads it for `ValidationPipe` and `ClassSerializerInterceptor`, which the backend does not use. Request validation is Zod ([backend request validation](specs/backend-request-validation.md)).
 
 ## Verification commands
 

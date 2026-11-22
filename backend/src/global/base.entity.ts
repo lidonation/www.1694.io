@@ -1,4 +1,3 @@
-import { IsDateString, IsOptional } from 'class-validator';
 import {
   CreateDateColumn,
   DeleteDateColumn,
@@ -26,8 +25,6 @@ export abstract class Model {
  * All entities that extend this class will have soft-delete capability.
  */
 export abstract class SoftDeletableBaseEntity extends Model {
-  @IsOptional()
-  @IsDateString()
   // Soft delete column that records the date/time when the entity was soft-deleted
   @DeleteDateColumn() // Indicates that this column is used for soft-delete
   deletedAt?: Date;

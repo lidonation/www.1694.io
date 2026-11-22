@@ -7,7 +7,11 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
-import { createNoteDto } from 'src/dto';
+import { createNoteSchema } from 'src/dto';
+import type { createNoteDto } from 'src/dto';
+import { ZodValidationPipe } from 'src/common/validation';
+import { getAllNotesQuerySchema, noteIdParamsSchema } from './note.schemas';
+import type { GetAllNotesQuery } from './note.schemas';
 import { NoteService } from './note.service';
 import { VoterService } from 'src/voter/voter.service';
 import { JwtAuthGuard } from 'src/auth/guards/jwt.guard';
@@ -20,9 +24,8 @@ export class NoteController {
   ) {}
   @Get('/all')
   async getAllNotes(
-    @Query('stakeKeys') stakeKeys?: any,
-    @Query('currentNoteCursor') currentNote?: number,
-    @Query('request') request?: string,
+    @Query(new ZodValidationPipe(getAllNotesQuerySchema))
+    { stakeKeys, currentNoteCursor: currentNote, request }: GetAllNotesQuery,
   ) {
     const { stakeKey, stakeKeyBech32 } = stakeKeys || {};
 
@@ -41,19 +44,26 @@ export class NoteController {
     );
   }
   @Get('/:id/single')
-  getSingleNote(@Param('id') noteId: string) {
+  getSingleNote(
+    @Param('id', new ZodValidationPipe(noteIdParamsSchema.shape.id))
+    noteId: string,
+  ) {
     return this.noteService.getSingleNote(noteId);
   }
 
   @UseGuards(JwtAuthGuard)
   @Post('/new')
-  addNote(@Body() note: createNoteDto) {
+  addNote(@Body(new ZodValidationPipe(createNoteSchema)) note: createNoteDto) {
     return this.noteService.registerNote(note);
   }
 
   @UseGuards(JwtAuthGuard)
   @Post('/:id/update')
-  updateNote(@Param('id') noteId: string, @Body() note: createNoteDto) {
+  updateNote(
+    @Param('id', new ZodValidationPipe(noteIdParamsSchema.shape.id))
+    noteId: string,
+    @Body(new ZodValidationPipe(createNoteSchema)) note: createNoteDto,
+  ) {
     return this.noteService.updateNoteInfo(noteId, note);
   }
 }

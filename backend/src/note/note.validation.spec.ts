@@ -1,0 +1,134 @@
+import { INestApplication } from '@nestjs/common';
+import request from 'supertest';
+import { NoteController } from './note.controller';
+import { NoteService } from './note.service';
+import { VoterService } from 'src/voter/voter.service';
+import {
+  createValidationTestApp,
+  expectValidationError,
+} from '../../test/helpers/validation-test-app';
+
+describe('NoteController request validation', () => {
+  let app: INestApplication;
+  const noteService = {
+    getAllNotes: jest.fn(async () => []),
+    getSingleNote: jest.fn(async () => ({})),
+    registerNote: jest.fn(async () => ({ noteAdded: 1 })),
+    updateNoteInfo: jest.fn(async () => ({})),
+  };
+  const voterService = {
+    getAdaHolderCurrentDelegation: jest.fn(async () => ({ drep_id: 'd' })),
+  };
+  const http = () => request(app.getHttpServer());
+
+  // What NewNoteForm / UpdateNoteForm send.
+  const note = {
+    title: 'Why I voted yes',
+    tag: ['treasury'],
+    content: '<p>Because</p>',
+    visibility: 'everyone',
+    stake_addr: 'stake_test1uq',
+    drep: 'drep1xyz',
+  };
+
+  beforeAll(async () => {
+    app = await createValidationTestApp(NoteController, [
+      { provide: NoteService, useValue: noteService },
+      { provide: VoterService, useValue: voterService },
+    ]);
+  });
+  afterAll(() => app.close());
+  beforeEach(() => jest.clearAllMocks());
+
+  describe('GET /notes/all', () => {
+    it('reads stakeKeys as axios serialises them (bracket keys)', async () => {
+      await http()
+        .get(
+          '/notes/all?stakeKeys%5BstakeKey%5D=e0abc&stakeKeys%5BstakeKeyBech32%5D=stake1u&currentNoteCursor=12',
+        )
+        .expect(200);
+      expect(voterService.getAdaHolderCurrentDelegation).toHaveBeenCalledWith(
+        'e0abc',
+      );
+      expect(noteService.getAllNotes).toHaveBeenCalledWith(
+        'stake1u',
+        { drep_id: 'd' },
+        12,
+        undefined,
+      );
+    });
+
+    it('works with no query at all', async () => {
+      await http().get('/notes/all').expect(200);
+      expect(voterService.getAdaHolderCurrentDelegation).not.toHaveBeenCalled();
+      expect(noteService.getAllNotes).toHaveBeenCalledWith(
+        undefined,
+        null,
+        undefined,
+        undefined,
+      );
+    });
+
+    it('rejects a non-numeric cursor', async () => {
+      const res = await http()
+        .get('/notes/all')
+        .query({ currentNoteCursor: 'abc' })
+        .expect(400);
+      expectValidationError(res.body, 'query', 'currentNoteCursor');
+    });
+  });
+
+  it('GET /notes/:id/single validates the id', async () => {
+    await http().get('/notes/5/single').expect(200);
+    expect(noteService.getSingleNote).toHaveBeenCalledWith('5');
+    const res = await http().get('/notes/abc/single').expect(400);
+    expectValidationError(res.body, 'param', 'id');
+  });
+
+  describe('POST /notes/new', () => {
+    it('accepts the frontend payload and strips unknown keys', async () => {
+      await http()
+        .post('/notes/new')
+        .send({ ...note, id: 3, author: 9 })
+        .expect(201);
+      expect(noteService.registerNote).toHaveBeenCalledWith(note);
+    });
+
+    it('accepts a note without tags', async () => {
+      const { tag, ...untagged } = note;
+      expect(tag).toBeDefined();
+      await http().post('/notes/new').send(untagged).expect(201);
+    });
+
+    it.each([
+      ['title', { ...note, title: '   ' }],
+      ['content', { ...note, content: '' }],
+      ['visibility', { ...note, visibility: 'public' }],
+      ['tag', { ...note, tag: 'treasury' }],
+      ['drep', { ...note, drep: undefined }],
+      ['stake_addr', { ...note, stake_addr: 42 }],
+    ])('rejects a bad %s', async (path, body) => {
+      const res = await http().post('/notes/new').send(body).expect(400);
+      expectValidationError(res.body, 'body', path);
+      expect(noteService.registerNote).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('POST /notes/:id/update', () => {
+    it('accepts the frontend payload', async () => {
+      await http().post('/notes/4/update').send(note).expect(201);
+      expect(noteService.updateNoteInfo).toHaveBeenCalledWith('4', note);
+    });
+
+    it('rejects a bad id or body', async () => {
+      const bad = await http().post('/notes/0/update').send(note).expect(400);
+      expectValidationError(bad.body, 'param', 'id');
+      const res = await http()
+        .post('/notes/4/update')
+        .send({ ...note, visibility: undefined })
+        .expect(400);
+      expectValidationError(res.body, 'body', 'visibility');
+      expect(noteService.updateNoteInfo).not.toHaveBeenCalled();
+    });
+  });
+});
