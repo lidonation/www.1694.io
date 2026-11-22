@@ -28,6 +28,7 @@ changes.
 
 ### Fixed
 
+- `GET /notes/all` reads the stake keys the frontend sends again (Express 5's query parser had flattened them), so connected users see their `delegators`/`myself` notes. `GET /auth/oauth/providers` requires `stakeKeyBech32`.
 - IPFS uploads, pins, status and unpins use authenticated Contabo cluster REST instead of retired Kubo RPC; gateway reads use the canonical deployment setting and retain Blockfrost fallbacks (#244). Deployment checks reject obsolete Kubo settings and preserved Secrets discard them.
 - GitHub mirroring starts correctly on Docker runners and fetches full Git history
   before syncing the public `main` and `dev` branches.
@@ -46,6 +47,7 @@ changes.
 
 ### Changed
 
+- Backend validates request input with Zod 4. Every controller body, query and route parameter is checked, and bad input gets a `400` with `message` and `issues`. Undeclared body keys are stripped. Environment values are checked at boot. `joi`, `class-validator` and `class-transformer` are removed ([spec](docs/specs/backend-request-validation.md)).
 - Prepare the release 2 dependency baseline across frontend, API and queue, using current registry versions and Node 26.13.1 LTS. TypeScript stays at the newest parser-supported 6.0.3; existing state/ref code is updated so the strict React Compiler lint rules pass without being relaxed. Disabled queries no longer report loading.
 - Migrate Next/next-intl/MUI/query APIs, native scroll pagination and BullMQ job schedulers. Remove unused editor, monitoring, cookie, scroll, seeding and build-tool packages; preserve the live Markdown editor and Cardano witness encoding. Existing BullMQ 5 repeat schedules require the guarded pre-upgrade conversion in the [upgrade notes](docs/dependency-upgrades-2.0.md).
 - Backend and queue on-chain calls use the internal Cardano API gateway's

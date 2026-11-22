@@ -2,7 +2,6 @@ import * as CardanoWasm from '@emurgo/cardano-serialization-lib-nodejs';
 import * as blakejs from 'blakejs';
 import { bech32 } from 'bech32';
 import * as cbor from 'cbor';
-import { string } from 'joi';
 
 export interface AddressInfo {
   addr: string;

@@ -1,0 +1,103 @@
+import { INestApplication } from '@nestjs/common';
+import request from 'supertest';
+import { ProposalsController } from './proposals.controller';
+import { ProposalsService } from './proposals.service';
+import { VoterController } from 'src/voter/voter.controller';
+import { VoterService } from 'src/voter/voter.service';
+import { MetricsController } from 'src/proposal-metrics/metrics-controller';
+import { MetricsService } from 'src/proposal-metrics/metrics-service';
+import {
+  createValidationTestApp,
+  expectValidationError,
+} from '../../test/helpers/validation-test-app';
+
+describe('ProposalsController request validation', () => {
+  let app: INestApplication;
+  const service = {
+    getProposalByQuery: jest.fn(async () => []),
+    getProposalById: jest.fn(async () => ({})),
+  };
+  const http = () => request(app.getHttpServer());
+
+  beforeAll(async () => {
+    app = await createValidationTestApp(ProposalsController, [
+      { provide: ProposalsService, useValue: service },
+    ]);
+  });
+  afterAll(() => app.close());
+
+  it('GET /proposals accepts a query string, empty included', async () => {
+    await http().get('/proposals').query({ query: 'abcd#0' }).expect(200);
+    expect(service.getProposalByQuery).toHaveBeenCalledWith('abcd#0');
+    await http().get('/proposals?query=').expect(200);
+  });
+
+  it('GET /proposals rejects a missing query', async () => {
+    const res = await http().get('/proposals').expect(400);
+    expectValidationError(res.body, 'query', 'query');
+  });
+});
+
+describe('VoterController request validation', () => {
+  let app: INestApplication;
+  const service = {
+    getVoter: jest.fn(async () => ({})),
+    getGovActions: jest.fn(async () => ({})),
+  };
+  const http = () => request(app.getHttpServer());
+
+  beforeAll(async () => {
+    app = await createValidationTestApp(VoterController, [
+      { provide: VoterService, useValue: service },
+    ]);
+  });
+  afterAll(() => app.close());
+
+  it('GET /voters/:id/governance-actions defaults paging', async () => {
+    await http().get('/voters/stake1u/governance-actions').expect(200);
+    expect(service.getGovActions).toHaveBeenCalledWith('stake1u', 1, 6);
+    await http()
+      .get('/voters/stake1u/governance-actions')
+      .query({ page: 3 })
+      .expect(200);
+    expect(service.getGovActions).toHaveBeenLastCalledWith('stake1u', 3, 6);
+  });
+
+  it('GET /voters/:id/governance-actions rejects a bad page', async () => {
+    const res = await http()
+      .get('/voters/stake1u/governance-actions')
+      .query({ page: '-1' })
+      .expect(400);
+    expectValidationError(res.body, 'query', 'page');
+  });
+});
+
+describe('MetricsController request validation', () => {
+  let app: INestApplication;
+  const service = {
+    getProposalMetrics: jest.fn(async () => ({})),
+    getCatalystParticipation: jest.fn(async () => ({})),
+  };
+  const http = () => request(app.getHttpServer());
+
+  beforeAll(async () => {
+    app = await createValidationTestApp(MetricsController, [
+      { provide: MetricsService, useValue: service },
+    ]);
+  });
+  afterAll(() => app.close());
+
+  it('GET /metrics passes the comma lists through', async () => {
+    await http().get('/metrics?s=x&category=a%2Cb').expect(200);
+    expect(service.getProposalMetrics).toHaveBeenCalledWith(
+      'x',
+      'a,b',
+      undefined,
+    );
+  });
+
+  it('GET /metrics rejects a repeated category', async () => {
+    const res = await http().get('/metrics?category=a&category=b').expect(400);
+    expectValidationError(res.body, 'query', 'category');
+  });
+});

@@ -8,6 +8,17 @@ import {
   Query,
 } from '@nestjs/common';
 import { ActionsProposalsService } from './actions-proposals.service';
+import { ZodValidationPipe } from 'src/common/validation';
+import {
+  actionsProposalIdParam,
+  freshnessThresholdSchema,
+  listActionsProposalsQuerySchema,
+  proxiedRecordSchema,
+} from './actions-proposals.schemas';
+import type {
+  ListActionsProposalsQuery,
+  ProxiedRecordInput,
+} from './actions-proposals.schemas';
 
 @Controller('actions-proposals')
 export class ActionsProposalsController {
@@ -16,13 +27,16 @@ export class ActionsProposalsController {
   ) {}
   @Get('')
   findAll(
-    @Query('page') page: number = 1,
-    @Query('pageSize') pageSize: number = 12,
-    @Query('s') search: string = '',
-    @Query('sortBy') sortBy?: string,
-    @Query('sortOrder') sortOrder: 'asc' | 'desc' = 'asc',
-    @Query('category') category?: string,
-    @Query('committee') committee?: string,
+    @Query(new ZodValidationPipe(listActionsProposalsQuerySchema))
+    {
+      page,
+      pageSize,
+      s: search,
+      sortBy,
+      sortOrder,
+      category,
+      committee,
+    }: ListActionsProposalsQuery,
   ) {
     return this.actionsProposalsService.findAll({
       page,
@@ -36,7 +50,10 @@ export class ActionsProposalsController {
   }
 
   @Get('freshness')
-  getFreshness(@Query('thresholdDays') thresholdDays?: string) {
+  getFreshness(
+    @Query('thresholdDays', new ZodValidationPipe(freshnessThresholdSchema))
+    thresholdDays?: string,
+  ) {
     const parsed = thresholdDays ? Number(thresholdDays) : 90;
     const days =
       Number.isFinite(parsed) && parsed > 0
@@ -46,23 +63,30 @@ export class ActionsProposalsController {
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
+  findOne(
+    @Param('id', new ZodValidationPipe(actionsProposalIdParam)) id: string,
+  ) {
     return this.actionsProposalsService.findOne(id);
   }
 
   @Get(':id/comments')
-  findComments(@Param('id') id: string) {
+  findComments(
+    @Param('id', new ZodValidationPipe(actionsProposalIdParam)) id: string,
+  ) {
     return this.actionsProposalsService.findComments(id);
   }
 
   @Get(':id/polls')
-  findPoll(@Param('id') id: string) {
+  findPoll(
+    @Param('id', new ZodValidationPipe(actionsProposalIdParam)) id: string,
+  ) {
     return this.actionsProposalsService.findPoll(id);
   }
 
   @Post(':id/comments')
   createComment(
-    @Body() commentData: any,
+    @Body(new ZodValidationPipe(proxiedRecordSchema))
+    commentData: ProxiedRecordInput,
     @Headers('authorization') authorization: string,
   ) {
     return this.actionsProposalsService.createComment(
@@ -73,7 +97,8 @@ export class ActionsProposalsController {
 
   @Post('/poll/votes')
   createVote(
-    @Body() voteData: any,
+    @Body(new ZodValidationPipe(proxiedRecordSchema))
+    voteData: ProxiedRecordInput,
     @Headers('authorization') authorization: string,
   ) {
     return this.actionsProposalsService.createVote(voteData, authorization);

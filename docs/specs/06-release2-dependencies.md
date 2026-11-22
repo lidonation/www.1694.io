@@ -24,6 +24,7 @@ The registry's `latest` distribution tags were audited on that date. Experimenta
 - Frontend query cache: migrate legacy `react-query` to `@tanstack/react-query`. Existing query keys and public hook result names remain unchanged. Preserve previous-page placeholder behaviour and mutation invalidation. Migrate removed query callbacks without losing timeline merging/notifications.
 - Framework changes: adopt current Next/React, next-intl, MUI and Nest integration APIs. Preserve English/German routing, standalone frontend output, and runtime public-environment substitution.
 - Cardano: upgrade Mesh and serialization libraries; preserve transaction/witness encoding and signature verification. Do not submit transactions or connect to production services for verification.
+- Backend validation: Zod 4 is the single validation library; `joi`, `class-validator` and `class-transformer` are removed and request input is validated per argument. Rules, error shape and the endpoint table: [backend request validation](backend-request-validation.md).
 - Database: update TypeORM/pg and adapt code/configuration if required; introduce no schema migration or data reset.
 - Tests: retain test coverage and meaningful lint/type rules. Isolate Jest and Cypress ambient types instead of suppressing their conflicts. Replace obsolete test transforms only with equivalent supported coverage.
 
