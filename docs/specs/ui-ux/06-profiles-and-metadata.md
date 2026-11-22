@@ -4,12 +4,14 @@ Design specification for [#240](https://gitlab.2lovelaces.io/voltaire/www.1694.i
 
 | | |
 | --- | --- |
+| Status | Ready for documentation review; design approval and the recorded open checks remain pending |
+| Review baseline | Documentation review: 22 November 2026. Design-pass evidence checked against the revision-1736 read-back; existing application-code baselines below remain historical and were not revalidated by this docs-only pass. Design approval and the open checks remain pending. |
 | Target | Branch from and merge into **`release/2.0.0`**, not `dev` |
-| Source inspected | Working tree on `docs/240-profiles`, HEAD `2b89f27916449428753ee29063a2b3d14768fb54`, 18 November 2026 |
+| Code baseline (historical) | Working tree on `docs/240-profiles`, HEAD `2b89f27916449428753ee29063a2b3d14768fb54`, 18 November 2026 |
 | Dependencies | [01 — brief](01-redesign-brief.md), [02 — brand](02-brand-and-logo.md), [03 — system and shell](03-design-system-and-shell.md), [04 — wallet and ownership](04-wallet-and-ownership.md), [05 — discovery](05-drep-discovery.md) |
 | Approved decisions | Two steps: **Edit → Review and publish**. Details and links share the Edit page. Ownership verification reuses #238, not a third editing step. A profile Notes tab is approved; its content belongs to #242 |
 | Design source | Penpot `1694.io 2.0`, publication read-back **revision 641**, pages 15 Profiles and 12 Prototype; references and evidence below |
-| Amended | 19 November 2026, with [spec 07](07-activity-and-governance.md): section 13. Voter tab label on the boards, default explorer, and the page 15 prototype links. Penpot revision 768. Again on 19 November 2026, with [spec 08](08-notes-and-publishing.md): section 14. The Notes tab is designed; five Notes boards on page 15. Penpot revision 824 |
+| Amended | 19 November 2026, with [spec 07](07-activity-and-governance.md): section 13. Voter tab label on the boards, default explorer, and the page 15 prototype links. Penpot revision 768. Again on 19 November 2026, with [spec 08](08-notes-and-publishing.md): section 14. The Notes tab is designed; five Notes boards on page 15. Penpot revision 824. On 21 November 2026, design pass [#367](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/367): the automatic option's three tabs, its Delegators and its Timeline, and the notice before a new picture is uploaded are drawn; 43 boards added on page 15. Penpot revision **1693**. Section 16.6 |
 
 Historical baselines in specs 01–05 describe what was read at the time; they do not change this release target. Requirements below are proposed build behaviour unless explicitly identified as existing. Pending evidence is not a pass.
 
@@ -220,7 +222,7 @@ Decided by Darlington on 19 November 2026: the large-desktop tier of 1536 px app
 | Profile update dialogs | Nothing | 480 px, centred (spec 04, section 3.1) | [`Profile update: claim — 1536 — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=db24d758-99a3-5fdc-b6ad-82a139451c84&board-id=e2faeb69-12f9-58c6-ac6a-0b856cbcb8b5) |
 | Notes tab in the profile frame | Two columns of notes | Spec 08, section 5.4 | [`Notes — 1536 — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=db24d758-99a3-5fdc-b6ad-82a139451c84&board-id=8b3fad5d-594e-5cc3-a695-7ed46a4630ab), [`Notes — 1536 — dark`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=db24d758-99a3-5fdc-b6ad-82a139451c84&board-id=1f36896c-939b-5410-9955-ce03d1ff328e) |
 
-States, written and not drawn at 1536 px: not claimed, no details published, details could not load, retired, script-based, automatic option, your DRep, owner and long content are the 1280 px states in this layout; the ownership band stays in the profile frame, above the two areas; loading shows its placeholders in the statement column and the first card column. Delegators none, loading and could not load, and Voter your own page, never delegated, loading and could not load, are single panels at most 720 px wide, as at 1280 px. The first claim, validation, restored draft, access denied, advanced metadata and JSON-LD editor keep the form width.
+States, written and not drawn at 1536 px: not claimed, no details published, details could not load, retired, script-based, your DRep, owner and long content are the 1280 px states in this layout (the automatic option is drawn at 1536 px since revision 1693: section 16.6); the ownership band stays in the profile frame, above the two areas; loading shows its placeholders in the statement column and the first card column. Delegators none, loading and could not load, and Voter your own page, never delegated, loading and could not load, are single panels at most 720 px wide, as at 1280 px. The first claim, validation, restored draft, access denied, advanced metadata and JSON-LD editor keep the form width.
 
 ## 11. Acceptance criteria for implementation
 
@@ -522,7 +524,7 @@ Unpublished drafts saved by the site before 2.0 are **discarded, not migrated**.
 5. If the picture cannot be uploaded, the image error state is shown and no file is prepared, under either choice.
 6. The picture's limits are those of section 16.1.
 
-Written, not drawn: the notice is not on the `Review and publish` boards.
+Drawn at revision 1693 ([#367](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/367)): the notice is on `Review: new picture`, under Host on IPFS, and on `Review: new picture, self-hosted file`, under Self host, with the wording of item 2 character for character, on all 14 boards (section 16.6). The notice is on those two families only; the `Review and publish` boards were not changed.
 
 ### 16.4 Automatic options: three tabs, and what the Timeline shows
 
@@ -564,7 +566,7 @@ The profile of an automatic option (Always abstain, Always no confidence) has **
 7. The address of the Votes or Notes tab for an automatic option, when someone types it or follows an old link, redirects to the option's Profile tab. Decided 21 November 2026 by Q under Darlington's delegation ("Please make all decisions going forward and close all loops on your own") (section 16, row Q3).
 8. **(check: builder)** That the timeline API can supply delegations to and away from the two automatic options, with stake changes. Whether a delegation to an automatic option is recorded was not established when the backend was read ([UI Build 8.4](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/322)); the events themselves belong to [UI Build 8.3](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/321).
 
-Written, not drawn: no board shows the Timeline of an automatic option, or the frame with three tabs. Drawing them is in [#367](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/367).
+Drawn at revision 1693 ([#367](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/367)) for Always abstain: the frame with three tabs on `Profile: automatic option`, `Delegators: automatic option` and `Timeline: automatic option`, the section selector at 375 px with the same three entries on `Profile: automatic option, sections open`, and the last line of item 6 on `Timeline: automatic option, start of the record` (section 16.6). Always no confidence is not drawn.
 
 ### 16.5 The metadata check requires sign-in
 
@@ -573,3 +575,43 @@ The check that a self-hosted metadata file is reachable and matches (section 6.2
 1. A request without a session is refused, and no address is fetched for it.
 2. Both places that use the check are already signed-in owner flows: the hosting step of the profile update (UI Build 7.15) and the hosting step of a vote rationale, which reuses it (UI Build 8.16). Nothing signed out needs it.
 3. If the session ends while the person is on Review and publish, the page follows the shared recovery of #238 (section 8, "Ownership/session/network blocked") and returns to Review with the address still filled in. It is not reported as "could not reach the URL", and Continue to signing stays disabled until a check has matched.
+
+### 16.6 Drawn at revision 1693: the automatic option and the picture notice
+
+Drawn under [#367](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/367) on 21 November 2026. File `1694.io 2.0`, id `567e025f-9099-812e-8008-f346ae1e37b3`, **revision 1693**, written with the guarded writer and read back. Page `15 Profiles` (id `db24d758-99a3-5fdc-b6ad-82a139451c84`) holds **242 boards in 64 families** (199 before): 43 added, none removed.
+
+| Family | Boards | Sizes and themes | Id of the first board | In this pass |
+| --- | --- | --- | --- | --- |
+| `Profile: automatic option` | 8 | 1280 light, 375 light, 1280 dark, 768 light, 768 dark, 375 dark, 1536 light, 1536 dark | `1d2f52b2-24b1-54e7-923d-7619a9194557` | 3 changed (1280 light, 375 light, 1280 dark), 5 added |
+| `Profile: automatic option, sections open` | 2 | 375 light, 375 dark | `64d15878-96ba-58fe-a54f-d49d0b25a4bf` | New |
+| `Delegators: automatic option` | 8 | 1280 light, 768 light, 375 light, 1280 dark, 768 dark, 375 dark, 1536 light, 1536 dark | `6db6acd9-4009-5aac-a7cb-fbdad5630102` | New |
+| `Timeline: automatic option` | 8 | 1280 light, 768 light, 375 light, 1280 dark, 768 dark, 375 dark, 1536 light, 1536 dark | `ca56ec21-9e9b-5591-b1b6-7f639cfa1aa8` | New |
+| `Timeline: automatic option, start of the record` | 6 | 1280 light, 768 light, 375 light, 1280 dark, 768 dark, 375 dark | `6529520c-b2a2-51fe-bb9d-7ab9d9611bd2` | New |
+| `Review: new picture` | 7 | 1280 light, 768 light, 375 light, 1280 dark, 768 dark, 375 dark, 1536 light | `efe3132c-88cf-580f-9c1c-898bd31ee998` | New |
+| `Review: new picture, self-hosted file` | 7 | 1280 light, 768 light, 375 light, 1280 dark, 768 dark, 375 dark, 1536 light | `287188dc-b2ab-5f93-813c-d6a05e03c8a9` | New |
+
+The id is that of the family's first board; every board's id is in the read-back of revision 1693. The Timeline boards of an automatic option are on page 15 with the rest of its profile, not on page `16 Activity and governance`.
+
+1. **Three tabs.** Every board of the automatic option carries Profile, Timeline and Delegators, in that order, and at 375 px the section selector holds the same three (section 16.4, item 1).
+2. **The Timeline** shows delegation entries only: no Show chips, no vote, note or profile entry, and Delegation changes as the one figure of Activity in numbers (section 16.4, items 2 and 3). `Timeline: automatic option, start of the record` ends with "Start of the record. The first delegation to this option was in epoch 507." (item 6, with a sample epoch).
+3. **The notice before a picture is uploaded** is on both Review families, with the wording of section 16.3, item 2.
+4. **Also changed on this page by the same pass:** the voter page's `h1` is linked to `title-xl-mono` and went from weight 600 to 400; the info bubble's icon is 20 px; the header, footer and mobile menu are those of [spec 03](03-design-system-and-shell.md), section 4.2 (spec 03, section 11.2).
+
+**Wording the pass wrote where no section gave one.** Decided 21 November 2026 by Q under Darlington's delegation ("Please make all decisions going forward and close all loops on your own"); these are Q's decisions, not his words, and working copy like the rest of the boards:
+
+| Where | As drawn |
+| --- | --- |
+| The source line of the option's Timeline | "From the on-chain record of delegations to Always abstain." |
+| The one row of the Timeline's legend | "Delegations" |
+| The picture's row under Check your changes, on the two Review families | "Profile image", "Previously: no image", "ada-lovelace.jpg", "JPG · 1.8 MB · not uploaded yet" |
+
+**Not drawn, and open:**
+
+- **Always no confidence** has no board; the three tabs and the Timeline are drawn for Always abstain only.
+- **Not changed, and to correct:** the option's "Where this comes from" card on `Profile: automatic option` still reads "ID, status, voting power and votes", although an automatic option casts no votes (section 16.4, item 3).
+- **Library gap:** on the dark `Review: new picture, self-hosted file` boards the helper under the Metadata URL field is loose text, not part of a Field component.
+- The states of section 16.4, item 4 (loading, no activity, could not load, stale data) are not drawn for the option's Timeline.
+- The new boards are English only.
+- No independent design review, and Darlington has not seen these boards.
+
+**Checks.** The build as written passed the whole-file audits with no failure, and the writer verified the read-back against the build ([spec 03](03-design-system-and-shell.md), section 11.2). The checks on the read-back, Penpot's validator, the native renders and the two prototype clicks are in [spec 09](09-budget-proposals.md), section 19.4a: none failed, 1,221 of 1,221 new or changed boards rendered, and both clicks landed. The pass ended at revision 1736 after two further writes, which changed no board of this document (spec 09, section 19.2d).
