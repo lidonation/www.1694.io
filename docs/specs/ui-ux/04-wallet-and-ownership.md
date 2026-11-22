@@ -4,9 +4,12 @@ Design specification for [#238](https://gitlab.2lovelaces.io/voltaire/www.1694.i
 
 - Penpot file "1694.io 2.0", page `13 Wallet and account`, revision 362.
 - Builds on [03 — design system and shell](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/36c597bb6f413f4ca6006d61f8223ea467233eb8/docs/specs/ui-ux/03-design-system-and-shell.md) and the [redesign brief](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/36c597bb6f413f4ca6006d61f8223ea467233eb8/docs/specs/ui-ux/01-redesign-brief.md) (decisions D3 and D8), both merged to `dev` in !527.
-- Code baseline: `dev` at `a7105a56850a`, read on 17 November 2026.
-- Status: drafted. Darlington answered the five open points on 17 November 2026 (section 14); **Action: Darlington:** review the page as a whole. No independent design review yet.
+- Code baseline (historical): `dev` at `a7105a56850a`, read on 17 November 2026. No application-code revalidation in the docs-only #367 pass.
+- Status: ready for documentation review; design approval pending. Darlington answered the five open points on 17 November 2026 (section 14); **Action: Darlington:** review the page as a whole. No independent design review yet.
 - Amended on 19 November 2026, with [spec 07](07-activity-and-governance.md): site preferences (section 15), a Preferences entry in every account menu and a fifth, not-signed-in variant (section 10). Penpot revision 768. Sections 1 to 14 otherwise describe revision 362.
+- Amended on 21 November 2026, design pass [#367](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/367): the seventh preference, Governance action view, is drawn in the Preferences dialog; "Sign out / switch wallet" and the signed-out wallet dropdown are drawn. Penpot revision **1693**. Section 15.11.
+
+- Documentation review: 22 November 2026. Design-pass evidence checked against the revision-1736 read-back; existing application-code baselines below remain historical and were not revalidated by this docs-only pass. Design approval and the open checks remain pending.
 
 ## 1. What exists today
 
@@ -190,7 +193,7 @@ Every signed-in variant has a **Preferences** row in its own group between the a
 
 "Sign out" replaced "Disconnect" everywhere because it also applies to a login file (decided by Darlington, 17 November 2026). The wallet dropdown and mobile menu on the shell boards of #237 were changed to match in revision 362.
 
-**The last row reads "Sign out / switch wallet" (decided by Darlington, 21 November 2026):** "One connect button, signout should in the in the connected wallet / user preference dropdown, Should say signout/switch wallet." The label is exactly **Sign out / switch wallet**, in every variant signed in with a wallet and in the mobile menu, and it replaces "Sign out" there. **A session signed in with a login file ends its menu with "Sign out"**, in the account menu and in the mobile menu, since there is no wallet to switch: decided 21 November 2026 by Q under Darlington's delegation ("Please make all decisions going forward and close all loops on your own"); section 11, row 11. His answer was given for the connected wallet and named no login file. "Disconnect" stays unused. What the row does is unchanged: it ends the session and returns the person to the signed-out state, where the wallet button's dropdown holds one Connect wallet button ([spec 03](03-design-system-and-shell.md), section 4.3); connecting from there with another wallet is how a wallet is switched. This document has no separate switch-wallet flow and this decision does not add one. Two neighbouring rules stay as they are: a change of account inside the wallet signs the person out and says why (section 6), and choosing another profile in "Your profiles" changes the profile, not the session. The `Account menu` boards and the shell boards still read "Sign out"; they are redrawn under [#367](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/367).
+**The last row reads "Sign out / switch wallet" (decided by Darlington, 21 November 2026):** "One connect button, signout should in the in the connected wallet / user preference dropdown, Should say signout/switch wallet." The label is exactly **Sign out / switch wallet**, in every variant signed in with a wallet and in the mobile menu, and it replaces "Sign out" there. **A session signed in with a login file ends its menu with "Sign out"**, in the account menu and in the mobile menu, since there is no wallet to switch: decided 21 November 2026 by Q under Darlington's delegation ("Please make all decisions going forward and close all loops on your own"); section 11, row 11. His answer was given for the connected wallet and named no login file. "Disconnect" stays unused. What the row does is unchanged: it ends the session and returns the person to the signed-out state, where the wallet button's dropdown holds one Connect wallet button ([spec 03](03-design-system-and-shell.md), section 4.3); connecting from there with another wallet is how a wallet is switched. This document has no separate switch-wallet flow and this decision does not add one. Two neighbouring rules stay as they are: a change of account inside the wallet signs the person out and says why (section 6), and choosing another profile in "Your profiles" changes the profile, not the session. Drawn at revision 1693 ([#367](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/367)): the three wallet variants on all 16 `Account menu` boards, the translated ones included, and the connected wallet dropdown and the signed-in mobile menu on the shell boards of page `07 Shell` end with "Sign out / switch wallet"; the login-file variant keeps "Sign out" (section 15.11; [spec 03](03-design-system-and-shell.md), section 4.3, for the widths measured in German and Swahili).
 
 ## 11. Decisions for implementation
 
@@ -292,23 +295,23 @@ Decisions by Q under Darlington's delegation, 21 November 2026. He wrote: "Pleas
 
 ## 15. Site preferences
 
-Added on 19 November 2026 at Darlington's request: "in the wallet dropdown menu, users should be able to set the site preferences which will be persisted to local storage. explorer preferences, and 4 to 5 others that make sense." Design only. Boards `Preferences`, `Preferences: saved`, `Preferences: could not save` and `Preferences: reset to defaults` on page `13 Wallet and account`, each at 1280 and 375 px in light and dark; flow "Set preferences" in View mode. Penpot revision 768.
+Added on 19 November 2026 at Darlington's request: "in the wallet dropdown menu, users should be able to set the site preferences which will be persisted to local storage. explorer preferences, and 4 to 5 others that make sense." Design only. Boards `Preferences`, `Preferences: saved`, `Preferences: could not save` and `Preferences: reset to defaults` on page `13 Wallet and account`, each at 1280 and 375 px in light and dark; flow "Set preferences" in View mode. Penpot revision 768; redrawn with the seventh group at revision 1693 (section 15.11).
 
 ### 15.1 Where it opens from
 
 - **Signed in:** a Preferences row in the account menu, in every variant, above Sign out / switch wallet.
 - **Not signed in (decided by Darlington, 21 November 2026: "as drawn"):** the account menu sits behind the wallet button, so a visitor without a wallet would have no way in. Spec 03 gives the wallet button a dropdown when no wallet is connected, and that dropdown carries a Preferences row under the Connect wallet button, as drawn in the fifth `Account menu` variant. There is no Preferences link in the footer for now; the alternative considered, a footer link, was not taken and can be added later without changing this row.
-- **Below 1024 px** the header's menu holds Language and Theme (spec 03). A Preferences row belongs in that menu beside them, signed in or not. It is specified here and not drawn: the shell boards on page `07 Shell` (wallet dropdown, mobile menu) were not changed; they are redrawn under [#367](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/367). The order of that menu was decided on 20 November 2026: the top navigation items first, then the footer-only links below them in a secondary treatment (spec 03, section 4.2).
+- **Below 1024 px** the header's menu holds Language and Theme (spec 03). A Preferences row belongs in that menu beside them, signed in or not. It is drawn since revision 1693 ([#367](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/367)): on both Shell boards of page `07 Shell` the signed-out and the signed-in mobile menu each carry a Preferences row, and so does the signed-out wallet dropdown (read from the read-back of revision 1693). The order of that menu was decided on 20 November 2026: the top navigation items first, then the footer-only links below them in a secondary treatment (spec 03, section 4.2).
 - Preferences is a dialog, not a route. It has the modal anatomy of section 3, 560 px wide from 768 px. Closing it returns focus to the row that opened it. No URL changes, so nothing about a preference can be shared or bookmarked by accident.
 
 ### 15.2 The six preferences, and a seventh
 
-A seventh preference, **Governance action view**, was decided on 19 and 20 November 2026 and is the second row of the table; its rules are section 15.10. The boards draw six groups.
+A seventh preference, **Governance action view**, was decided on 19 and 20 November 2026 and is the second row of the table; its rules are section 15.10. The boards draw seven groups since revision 1693 (section 15.11); they drew six until then.
 
 | Preference | Choices (default first) | What it changes | Grounded in |
 | --- | --- | --- | --- |
 | Block explorer | **Cardanoscan**, Cexplorer, AdaStat | Every "View transaction", address and DRep explorer link on the site, on mainnet and preview | Five call sites build `${urls.cexplorerUrl}/tx/{hash}` by hand today; the #238 build tickets and Darlington's answer on #241 set Cardanoscan as the default. AdaStat as the third choice: **decided 21 November 2026**, "AdaStat, adalink was a typo" |
-| Governance action view | **1694.io**, GovTool, AdaStat | Which links a governance action carries, and in what order (section 15.10). It never changes a transaction, stake address or DRep link | Decided by Darlington, 19 and 20 November 2026 ([#361](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/361)); not drawn |
+| Governance action view | **1694.io**, GovTool, AdaStat | Which links a governance action carries, and in what order (section 15.10). It never changes a transaction, stake address or DRep link | Decided by Darlington, 19 and 20 November 2026 ([#361](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/361)); drawn at revision 1693 (section 15.11) |
 | Theme | **System**, Light, Dark | The colour theme | Spec 03's theme menu (Light, Dark, Match system) |
 | Language | The browser's language if supported, otherwise **English**; six languages | The interface language | Spec 03's language menu; `[locale]` is part of every route |
 | Ada amounts | **Full** (₳ 2,960,000.00), Short (₳ 2.96M) | How amounts in lists and tables are written | `lib/utils.ts` has `formatAsCurrency` (full) and `shortNumber` (K, M, B) and pages choose between them case by case |
@@ -387,7 +390,7 @@ The link text stays "View transaction ↗" whatever the preference; its accessib
 
 | State | Board family | What is drawn |
 | --- | --- | --- |
-| Defaults | `Preferences` | The six groups at their defaults; Done, Reset to defaults |
+| Defaults | `Preferences` | The seven groups at their defaults (six until revision 1693); Done, Reset to defaults |
 | Saved | `Preferences: saved` | Cexplorer and Short chosen; "Saved on this device" |
 | Could not save | `Preferences: could not save` | The same choices; the warning with Try again |
 | Reset | `Preferences: reset to defaults` | Defaults again; "Reset to defaults · saved on this device" and Undo |
@@ -434,20 +437,49 @@ Checked on 19 November 2026 at Penpot revision 768, together with the #241 board
 - Clicked in Penpot's viewer: account menu to Preferences, a choice to Saved, Saved to Reset, and Done back to the menu at 375 px dark. The other 56 preference links were checked by structure only.
 - Board ids (1280 px light): Account menu `a65ed77d-1058-53a9-b06d-4793ea3a523d`, Preferences `8d316351-ed2f-56c2-a2f7-804d36ac6205`, saved `2dd44404-ca11-5016-ac1c-f6f054d45653`, could not save `4450359b-382c-5c9c-acdf-bed7647e1aa5`, reset `7f957076-7004-53a2-abb5-b49ca2487c91`.
 
-Not checked: the explorer URL patterns (15.5); any behaviour of local storage, which a design file cannot run; the shell boards on page 07, which still show the menu without a Preferences row; translations of the dialog, which is English only; no independent design review.
+Not checked: the explorer URL patterns (15.5); any behaviour of local storage, which a design file cannot run; the shell boards on page 07, which showed the menu without a Preferences row until revision 1693 (section 15.1); translations of the dialog, which is English only; no independent design review.
 
 ### 15.10 Governance action view
 
 **Decided by Darlington, 19 and 20 November 2026.** 1694.io is getting its own governance action page, designed in [#361](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/361), and the reader chooses where a governance action opens. His words: "Since we're adding our own gov actions view, we will need to add our own link next to adastat and govtool. When the user selects our view, we only show our link. If they select either of the two, we show both our link (first), then their select pages that shows link. On pages that do we can go with their selection." Build tickets [#323](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/323) (the stored value), [#324](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/324) (the links), [#325](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/325) (the control) and [#327](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/327) (the reference card).
 
-1. **The preference.** A seventh group, Governance action view, with three choices: **1694.io** (default), GovTool and AdaStat. It is a chip group built like Block explorer and sits directly after it unless the boards come to say otherwise. It saves, announces "Saved on this device" and resets like the other groups, and every rule of section 15.4 applies to it.
+1. **The preference.** A seventh group, Governance action view, with three choices: **1694.io** (default), GovTool and AdaStat. It is a chip group built like Block explorer and sits directly after it, as drawn at revision 1693 (section 15.11). It saves, announces "Saved on this device" and resets like the other groups, and every rule of section 15.4 applies to it.
 2. **Shown now** ("Governance action view setting: we can show them now", 20 November 2026; this replaces the earlier decision to hide it until the page is live). The group is visible and its choice is saved whether or not the 1694.io page exists.
 3. **Separate from Block explorer.** Its own stored value, default and list. Changing one never changes the other, although AdaStat is a choice in both.
 4. **Where links are shown as a set** (the governance reference card and the handoffs of spec 07, sections 7 and 8): with 1694.io chosen, only the 1694.io link. With GovTool or AdaStat chosen, the 1694.io link first, then the chosen one. The external view that was not chosen is not shown.
 5. **Where a place shows one link only** (the compact card on the Timeline), it follows the reader's selection: the 1694.io link when 1694.io is chosen, which is the default, otherwise the chosen external link.
 6. **On the governance action page itself the 1694.io link is left out.** Nothing is shown with 1694.io chosen; only the chosen external link with GovTool or AdaStat chosen.
 7. **Until the 1694.io page exists**, links keep GovTool then AdaStat for every saved value, a one-link place keeps GovTool, and no link to 1694.io is made. The line under the group's label says so, and **stays showing until the page exists** (**decided by Darlington, 21 November 2026**: "Lets keep it showing"): "Your choice is saved. Until the 1694.io action page is available, action links use GovTool and AdaStat." It is shown for each of the three saved values and is removed in the same change that makes the page available. When the page becomes available the saved choice applies without being asked for again.
-8. **Not governed by the preference: things only GovTool can do**, such as voting, registering as a DRep and proposal discussion. They link to GovTool whatever is chosen, as a branded, prominent call to action where feasible ("These should usually be branded and prominent CTA when feasible"). The look of that call to action is not drawn yet (#361).
+8. **Not governed by the preference: things only GovTool can do**, such as voting, registering as a DRep and proposal discussion. They link to GovTool whatever is chosen, as a branded, prominent call to action where feasible ("These should usually be branded and prominent CTA when feasible"). Its look is drawn since revision 1693 on the budget boards, for a mandate action in voting ([spec 09](09-budget-proposals.md), section 8.3); the call to action on the governance action page itself belongs to #361.
 9. **The 1694.io link** goes to `/cardano-governance-actions/<governance action id>`. It is a link inside the site: same tab, no ↗. Its label is not designed yet (#361).
 
-Not drawn: the seventh group, the line under it, and the GovTool call to action. The Preferences boards show six groups.
+Drawn at revision 1693: the seventh group and the line under it (section 15.11), and the GovTool call to action on the budget boards ([spec 09](09-budget-proposals.md), section 8.3). Not drawn: a Preferences board with GovTool or AdaStat selected, and the call to action of rule 8 inside the dialog.
+
+### 15.11 Drawn at revision 1693: Governance action view, and the sign-out row
+
+Drawn under [#367](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/367) on 21 November 2026. File `1694.io 2.0`, id `567e025f-9099-812e-8008-f346ae1e37b3`, **revision 1693**, written with the guarded writer and read back; page `13 Wallet and account` (id `7c27a93d-babd-5bb7-9874-eae83a13726c`) holds 237 boards, as before: none was added and none removed.
+
+1. **Governance action view** is the seventh group of the Preferences dialog, directly after Block explorer: the chips 1694.io, GovTool and AdaStat, with 1694.io selected as the default.
+2. **The line under its label** is that of section 15.10, rule 7, character for character: "Your choice is saved. Until the 1694.io action page is available, action links use GovTool and AdaStat." It is on all 17 boards.
+3. **17 boards changed:** `Preferences`, `Preferences: saved`, `Preferences: could not save` and `Preferences: reset to defaults` at 1280 and 375 px in light and dark, and `Preferences — 1536 — light`. The 375 px boards are the mobile form of the dialog and carry the same group.
+4. **The sign-out row.** The three wallet variants on all 16 `Account menu` boards end with "Sign out / switch wallet"; the login-file variant keeps "Sign out" (section 10).
+
+| Family | Boards | Sizes and themes, with each board's id |
+| --- | --- | --- |
+| `Preferences` | 5 | 1280 light `8d316351-ed2f-56c2-a2f7-804d36ac6205`; 375 light `ddc0a607-baa3-5836-a4e1-e660253465ad`; 1280 dark `b17995dc-d6a0-5d7c-851c-2e6cbbb0aa36`; 375 dark `87f242fb-7f2c-52a6-bcd9-ad32eb5c9389`; 1536 light `3d146a67-40be-5f64-bd35-745a535a8a33` |
+| `Preferences: saved` | 4 | 1280 light `2dd44404-ca11-5016-ac1c-f6f054d45653`; 375 light `07aedfe0-d1b1-55ee-864e-596c31ed607e`; 1280 dark `60baafdc-80b4-5f7e-87c3-176cf485ad97`; 375 dark `8cefcc38-87aa-5c0d-ae61-607ead1f8dcc` |
+| `Preferences: could not save` | 4 | 1280 light `4450359b-382c-5c9c-acdf-bed7647e1aa5`; 375 light `837367ef-040d-5722-9944-5112b09e86a8`; 1280 dark `f91cd1ee-e784-51a9-a480-ecac122426f6`; 375 dark `f900c113-ef1f-5682-baec-c5c643bb6e2c` |
+| `Preferences: reset to defaults` | 4 | 1280 light `7f957076-7004-53a2-abb5-b49ca2487c91`; 375 light `ab1535cd-d8a2-58be-bf85-727b6029778d`; 1280 dark `5387266a-cd58-5ead-a486-af65f65764ef`; 375 dark `0b9e3707-52e3-5312-815b-85a9045d1332` |
+| `Account menu` | 16 | The first board, 1280 light, is `a65ed77d-1058-53a9-b06d-4793ea3a523d`; the others (768 light, 375 light, 1280 and 375 dark, the five languages at 1280 and 375 light, and Chinese at 1280 dark) are in the read-back |
+
+The ids are those the boards had before the pass: each board was replaced in place.
+
+**Not drawn, and open:**
+
+- No board shows the dialog with GovTool or AdaStat selected in the new group. The two choices in use are drawn on the budget boards ([spec 09](09-budget-proposals.md), section 8.3).
+- The GovTool call to action of section 15.10, rule 8, is not drawn in the dialog.
+- The Preferences dialog is still English only: there are no translated Preferences boards, so the new label and line have no translation drawn.
+- The line of item 2 comes off the boards when the 1694.io governance action page is live (#361).
+- No independent design review, and Darlington has not seen these boards.
+
+**Checks.** The build as written passed the whole-file audits with no failure, and the writer verified the read-back against the build ([spec 03](03-design-system-and-shell.md), section 11.2). The checks on the read-back, Penpot's validator, the native renders and the two prototype clicks are in [spec 09](09-budget-proposals.md), section 19.4a: none failed, 1,221 of 1,221 new or changed boards rendered, and both clicks landed. The pass ended at revision 1736 after two further writes, which changed no board of this document (spec 09, section 19.2d).
