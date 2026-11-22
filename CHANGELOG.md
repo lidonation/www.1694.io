@@ -12,6 +12,7 @@ changes.
 
 ### Added
 
+- Release 2.0 stack decisions (spec 07, #398): Tailwind with the design tokens is the only styling system, and a lint rule stops new Emotion styling, MUI Lab and MUI X.
 - Self-hosted Source typography replaces Poppins, with nineteen generated responsive type roles, locale-selected Japanese/Chinese faces, tabular figures and a known ada-sign fallback (#247).
 
 - UI SDK (`@ui-sdk/react`, `@ui-sdk/core` 0.1.0-beta.10) for accessible UI behaviours in the 2.0 redesign, with its agent skill referenced from AGENTS.md and CLAUDE.md and Jest configured to load it.
@@ -55,7 +56,7 @@ changes.
 
 ### Removed
 
--
+- `react-copy-to-clipboard`, `lodash` and the unused Sass setup; `framer-motion` is replaced by its renamed package `motion` (#398).
 
 ## [v1.0.0](https://github.com/lidonation/www.1694.io/releases/tag/v1.0.0) 2026-08-14
 
