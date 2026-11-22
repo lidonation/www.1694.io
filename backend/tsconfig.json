@@ -20,7 +20,7 @@
       "src/*": ["./src/*"]
     },
     "moduleResolution": "Node16",
-    "types": ["node", "jest", "express", "multer"],
+    "types": ["node", "express", "multer"],
     "strict": false,
     "rootDir": "."
   }

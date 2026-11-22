@@ -1,3 +1,4 @@
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { Test, TestingModule } from '@nestjs/testing';
 import {
   GovernanceService,
@@ -50,15 +51,15 @@ describe('GovernanceService Grouping Logic', () => {
         {
           provide: getRepositoryToken(DrepTimelineEvent),
           useValue: {
-            createQueryBuilder: jest.fn().mockReturnValue({
-              leftJoin: jest.fn().mockReturnThis(),
-              addSelect: jest.fn().mockReturnThis(),
-              where: jest.fn().mockReturnThis(),
-              andWhere: jest.fn().mockReturnThis(),
-              orderBy: jest.fn().mockReturnThis(),
-              addOrderBy: jest.fn().mockReturnThis(),
-              take: jest.fn().mockReturnThis(),
-              getRawAndEntities: jest.fn().mockResolvedValue({
+            createQueryBuilder: vi.fn().mockReturnValue({
+              leftJoin: vi.fn().mockReturnThis(),
+              addSelect: vi.fn().mockReturnThis(),
+              where: vi.fn().mockReturnThis(),
+              andWhere: vi.fn().mockReturnThis(),
+              orderBy: vi.fn().mockReturnThis(),
+              addOrderBy: vi.fn().mockReturnThis(),
+              take: vi.fn().mockReturnThis(),
+              getRawAndEntities: vi.fn().mockResolvedValue({
                 entities: mockEntities,
                 raw: [],
               }),
@@ -68,32 +69,32 @@ describe('GovernanceService Grouping Logic', () => {
         {
           provide: getDataSourceToken('default'),
           useValue: {
-            getRepository: jest.fn().mockReturnValue({
-              createQueryBuilder: jest.fn().mockReturnValue({
-                leftJoin: jest.fn().mockReturnThis(),
-                addSelect: jest.fn().mockReturnThis(),
-                where: jest.fn().mockReturnThis(),
-                andWhere: jest.fn().mockReturnThis(),
-                orderBy: jest.fn().mockReturnThis(),
-                addOrderBy: jest.fn().mockReturnThis(),
-                take: jest.fn().mockReturnThis(),
-                getRawAndEntities: jest.fn().mockResolvedValue({
+            getRepository: vi.fn().mockReturnValue({
+              createQueryBuilder: vi.fn().mockReturnValue({
+                leftJoin: vi.fn().mockReturnThis(),
+                addSelect: vi.fn().mockReturnThis(),
+                where: vi.fn().mockReturnThis(),
+                andWhere: vi.fn().mockReturnThis(),
+                orderBy: vi.fn().mockReturnThis(),
+                addOrderBy: vi.fn().mockReturnThis(),
+                take: vi.fn().mockReturnThis(),
+                getRawAndEntities: vi.fn().mockResolvedValue({
                   entities: mockEntities,
                   raw: [],
                 }),
               }),
             }),
-            query: jest.fn().mockResolvedValue([]),
+            query: vi.fn().mockResolvedValue([]),
           },
         },
         {
           provide: ConfigService,
-          useValue: { get: jest.fn((_key: string, def?: string) => def) },
+          useValue: { get: vi.fn((_key: string, def?: string) => def) },
         },
         {
           provide: BlockfrostService,
           useValue: {
-            getLatestBlock: jest.fn().mockResolvedValue({ epoch: 609 }),
+            getLatestBlock: vi.fn().mockResolvedValue({ epoch: 609 }),
           },
         },
       ],

@@ -23,7 +23,7 @@
     {
       "path": "frontend/**",
       "merge_system_rule": true,
-      "rule": "- Keyboard, focus, selection, dismissal, popups and their ARIA use ui-sdk, imported from component entries (for example @ui-sdk/react/switch), never a package root or internal/*.\n- Do not import @ui-sdk/core/web.css; style with the design tokens and data-slot / state attributes.\n- New UI must not add MUI or a hand-rolled role= widget; existing MUI screens move only in their own redesign tickets.\n- Tests run in Jest (yarn test) with native ES modules; do not add a Vitest setup."
+      "rule": "- Keyboard, focus, selection, dismissal, popups and their ARIA use ui-sdk, imported from component entries (for example @ui-sdk/react/switch), never a package root or internal/*.\n- Do not import @ui-sdk/core/web.css; style with the design tokens and data-slot / state attributes.\n- New UI must not add MUI or a hand-rolled role= widget; existing MUI screens move only in their own redesign tickets.\n- Tests run in Vitest (pnpm test) with the ui-sdk skill's setup in frontend/src/tests/setup.ts; import test APIs from vitest."
     },
     {
       "path": "backend/src/migrations/**",

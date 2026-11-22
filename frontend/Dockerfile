@@ -1,25 +1,23 @@
 FROM node:26.13.1-alpine AS base
 
-FROM base as dependencies
+FROM base AS pnpm
+# Same version as "packageManager" in package.json. Node 26 images ship no
+# Corepack, so install the pinned release directly.
+RUN npm install -g pnpm@12.21.0
+
+FROM pnpm AS dependencies
 # The desktop test runner is not used by the production image build. Keep
 # dependency lifecycle scripts, but avoid its large external binary download.
 ENV CYPRESS_INSTALL_BINARY=0
 RUN apk add --no-cache libc6-compat
 WORKDIR /app
 
-COPY frontend/package.json frontend/yarn.lock* frontend/package-lock.json* frontend/pnpm-lock.yaml* ./
+COPY frontend/package.json frontend/pnpm-lock.yaml frontend/pnpm-workspace.yaml ./
 
-# --network-timeout: registry.yarnpkg.com regularly takes longer than yarn's 30s
-# default to serve @mui/icons-material's ~20MB tarball (ESOCKETTIMEDOUT).
-RUN \
-  if [ -f yarn.lock ]; then yarn --frozen-lockfile --network-timeout 600000; \
-  elif [ -f package-lock.json ]; then npm ci; \
-  elif [ -f pnpm-lock.yaml ]; then corepack enable pnpm && pnpm i --frozen-lockfile; \
-  else echo "Lockfile not found." && exit 1; \
-  fi
+RUN pnpm install --frozen-lockfile
 
 
-FROM base as builder
+FROM pnpm AS builder
 
 WORKDIR /app
 
@@ -31,14 +29,9 @@ ENV NEXT_TELEMETRY_DISABLED=1
 # container): "JavaScript heap out of memory".
 ENV NODE_OPTIONS=--max-old-space-size=6144
 
-RUN \
-  if [ -f yarn.lock ]; then yarn run build; \
-  elif [ -f package-lock.json ]; then npm run build; \
-  elif [ -f pnpm-lock.yaml ]; then corepack enable pnpm && pnpm run build; \
-  else echo "Lockfile not found." && exit 1; \
-  fi
+RUN pnpm run build
 
-FROM base as runner
+FROM base AS runner
 
 WORKDIR /app
 

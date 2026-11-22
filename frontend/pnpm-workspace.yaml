@@ -1,0 +1,11 @@
+# Standalone package settings: frontend keeps its own lockfile and is not part
+# of a shared workspace. pnpm runs dependency lifecycle scripts only for
+# packages approved here; any other build script fails the install.
+allowBuilds:
+  '@parcel/watcher': true
+  '@swc/core': true
+  # Downloads the Cypress binary; set CYPRESS_INSTALL_BINARY=0 to skip it.
+  cypress: true
+  # Optional native speed-up for `chacha` (via Mesh/cardano-sdk). Its node-gyp
+  # build fails on Node 26, and `chacha` falls back to its JavaScript version.
+  chacha-native: false

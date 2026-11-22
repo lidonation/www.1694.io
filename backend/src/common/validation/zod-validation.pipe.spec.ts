@@ -1,3 +1,4 @@
+import { describe, it, test, expect } from 'vitest';
 import { BadRequestException } from '@nestjs/common';
 import { z } from 'zod';
 import { ZodValidationPipe } from './zod-validation.pipe';

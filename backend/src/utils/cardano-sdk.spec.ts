@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest';
 import * as CSL from '@emurgo/cardano-serialization-lib-nodejs';
 
 describe('Cardano serialization SDK compatibility', () => {

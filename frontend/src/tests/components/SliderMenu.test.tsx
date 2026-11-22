@@ -1,72 +1,76 @@
+import {
+  describe,
+  it,
+  expect,
+  beforeEach,
+  vi,
+  type MockedFunction,
+} from 'vitest';
 import React from 'react';
 import { render, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { usePathname as useNextPathname } from 'next/navigation';
 import { SliderMenu } from '@/components/organisms/SliderMenu';
 
-jest.mock('next/navigation', () => ({
-  ...jest.requireActual('next/navigation'),
+vi.mock('next/navigation', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   __esModule: true,
-  usePathname: jest.fn(),
+  usePathname: vi.fn(),
   useParams: () => ({ locale: 'de' }),
 }));
 
-jest.mock('@/hooks', () => ({
+vi.mock('@/hooks', () => ({
   useScreenDimension: () => ({ isMobile: true, screenWidth: 390 }),
 }));
 
-jest.mock('@/services/axiosInstance', () => ({
+vi.mock('@/services/axiosInstance', () => ({
   __esModule: true,
   default: {
-    get: jest.fn(),
-    post: jest.fn(),
-    interceptors: { request: { use: jest.fn() }, response: { use: jest.fn() } },
+    get: vi.fn(),
+    post: vi.fn(),
+    interceptors: { request: { use: vi.fn() }, response: { use: vi.fn() } },
   },
 }));
 
-jest.mock('@/context/globalContext', () => ({
+vi.mock('@/context/globalContext', () => ({
   __esModule: true,
   useWallet: () => ({
     wallet: { isConnected: false, isConnecting: false },
   }),
-  useModals: () => ({ openModal: jest.fn() }),
+  useModals: () => ({ openModal: vi.fn() }),
   ModalType: { LOGIN: 'LOGIN' },
 }));
 
-jest.mock('@/components/molecules', () => ({
+vi.mock('@/components/molecules', () => ({
   __esModule: true,
   WalletInfoCard: () => <div />,
 }));
 
-jest.mock(
-  '@/components/molecules/WalletInfoCard',
-  () => ({
-    __esModule: true,
-    WalletInfoCard: () => <div />,
-  }),
-  { virtual: true },
-);
+vi.mock('@/components/molecules/WalletInfoCard', () => ({
+  __esModule: true,
+  WalletInfoCard: () => <div />,
+}));
 
-jest.mock('@/components/molecules/WalletConnectButton', () => ({
+vi.mock('@/components/molecules/WalletConnectButton', () => ({
   __esModule: true,
   default: () => <button>Connect Wallet</button>,
 }));
 
-jest.mock('@/components/molecules/VoltaireMenu', () => ({
+vi.mock('@/components/molecules/VoltaireMenu', () => ({
   __esModule: true,
   default: () => <div />,
 }));
 
-jest.mock('@/components/molecules/DRepMenu', () => ({
+vi.mock('@/components/molecules/DRepMenu', () => ({
   __esModule: true,
   default: () => <div />,
 }));
 
-jest.mock('@/constants', () => ({
+vi.mock('@/constants', () => ({
   locales: { variants: ['en', 'de'] },
 }));
 
-const mockUsePathname = useNextPathname as jest.MockedFunction<
+const mockUsePathname = useNextPathname as MockedFunction<
   typeof useNextPathname
 >;
 

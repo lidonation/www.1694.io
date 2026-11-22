@@ -1,4 +1,5 @@
-/** @jest-environment node */
+/** @vitest-environment node */
+import { test, expect } from 'vitest';
 const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -8,8 +9,8 @@ const tokens = require('../../../../docs/specs/ui-ux/assets/tokens.json');
 const styles = path.resolve(__dirname, '../../../src/assets/styles');
 const output = path.join(styles, 'tokens.css');
 
-// @tailwindcss/node registers Node module hooks, which Jest refuses inside its
-// sandbox, so compile in a plain Node process exactly as the build does.
+// @tailwindcss/node registers Node module hooks, so compile in a plain Node
+// process, outside the test runner's module loader, exactly as the build does.
 function compileTailwind(css, base, from) {
   const script = `
     const postcss = require('postcss');

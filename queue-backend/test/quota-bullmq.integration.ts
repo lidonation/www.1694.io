@@ -1,4 +1,4 @@
-/** Dedicated loopback Redis ONLY: QUOTA_TEST_REDIS_PORT=56439 yarn ts-node test/quota-bullmq.integration.ts */
+/** Dedicated loopback Redis ONLY: QUOTA_TEST_REDIS_PORT=56439 pnpm exec ts-node test/quota-bullmq.integration.ts */
 import assert from 'node:assert/strict';
 import { Queue, QueueEvents, Worker } from 'bullmq';
 import { ProviderDeferred } from '../src/blockfrost/request-budget';

@@ -1,3 +1,12 @@
+import {
+  describe,
+  it,
+  expect,
+  beforeAll,
+  afterAll,
+  beforeEach,
+  vi,
+} from 'vitest';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { ReactionsController } from './reactions.controller';
@@ -10,8 +19,8 @@ import {
 describe('ReactionsController request validation', () => {
   let app: INestApplication;
   const reactionsService = {
-    insertReaction: jest.fn(async () => ({})),
-    removeReaction: jest.fn(async () => ({})),
+    insertReaction: vi.fn(async () => ({})),
+    removeReaction: vi.fn(async () => ({})),
   };
   const http = () => request(app.getHttpServer());
   const reaction = {
@@ -27,7 +36,7 @@ describe('ReactionsController request validation', () => {
     ]);
   });
   afterAll(() => app.close());
-  beforeEach(() => jest.clearAllMocks());
+  beforeEach(() => vi.clearAllMocks());
 
   it.each(['add', 'remove'])(
     'POST /reactions/%s accepts the frontend payload',

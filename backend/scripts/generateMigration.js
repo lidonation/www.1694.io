@@ -15,7 +15,7 @@ if (!migrationName) {
 }
 
 try {
-  execSync(`yarn run typeorm migration:generate -d src/typeorm.config.ts ./src/migrations/${migrationName}`, 
+  execSync(`npm run typeorm -- migration:generate -d src/typeorm.config.ts ./src/migrations/${migrationName}`, 
     { stdio: 'inherit' }
   );
 } catch (error) {

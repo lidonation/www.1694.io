@@ -1,3 +1,4 @@
+import { test, expect, afterEach, vi } from 'vitest';
 import { QUERY_KEYS } from '@/constants/queryKeys';
 import { useGetSingleDRepQuery } from '@/hooks/useGetSingleDRepQuery';
 import { useGetAdaHolderCurrentDelegationQuery } from '@/hooks/useGetAdaHolderCurrentDelegationQuery';
@@ -17,30 +18,30 @@ import {
 import { getNotes } from '@/services/requests/getNotes';
 import { getDRepTimeline } from '@/services/requests/getDRepTimeline';
 
-jest.mock('@/context/globalContext', () => ({
+vi.mock('@/context/globalContext', () => ({
   useWallet: () => ({
     wallet: { stakeKey: 'key', stakeKeyBech32: 'stake_test' },
   }),
 }));
-jest.mock('@/context/globalNotificationContext', () => ({
-  useGlobalNotifications: () => ({ addWarningAlert: jest.fn() }),
+vi.mock('@/context/globalNotificationContext', () => ({
+  useGlobalNotifications: () => ({ addWarningAlert: vi.fn() }),
 }));
-jest.mock('@/lib', () => ({
+vi.mock('@/lib', () => ({
   convertDrepPhraseToCIP105: (id: string) => id,
-  formatNumberTimeToReadable: jest.fn(),
+  formatNumberTimeToReadable: vi.fn(),
 }));
-jest.mock('@/services/requests/oAuthQueries', () => ({
-  getOAuthProviders: jest.fn(),
-  getOAuthProvider: jest.fn(),
-  createOAuth: jest.fn(),
-  updateOAuth: jest.fn(),
-  deleteOAuth: jest.fn(),
-  getCheckOAuthProvider: jest.fn(),
-  initiateRefreshOAuth: jest.fn(),
+vi.mock('@/services/requests/oAuthQueries', () => ({
+  getOAuthProviders: vi.fn(),
+  getOAuthProvider: vi.fn(),
+  createOAuth: vi.fn(),
+  updateOAuth: vi.fn(),
+  deleteOAuth: vi.fn(),
+  getCheckOAuthProvider: vi.fn(),
+  initiateRefreshOAuth: vi.fn(),
 }));
-jest.mock('@/services/requests/getNotes', () => ({ getNotes: jest.fn() }));
-jest.mock('@/services/requests/getDRepTimeline', () => ({
-  getDRepTimeline: jest.fn(),
+vi.mock('@/services/requests/getNotes', () => ({ getNotes: vi.fn() }));
+vi.mock('@/services/requests/getDRepTimeline', () => ({
+  getDRepTimeline: vi.fn(),
 }));
 
 const clients: QueryClient[] = [];
@@ -58,15 +59,15 @@ function harness() {
 }
 afterEach(() => {
   clients.splice(0).forEach((client) => client.clear());
-  jest.resetAllMocks();
+  vi.resetAllMocks();
 });
 
 test('OAuth retains its public loading flag and invalidates the same provider keys', async () => {
   const { client, wrapper } = harness();
-  const invalidation = jest.spyOn(client, 'invalidateQueries');
-  jest.mocked(getOAuthProviders).mockResolvedValue([]);
+  const invalidation = vi.spyOn(client, 'invalidateQueries');
+  vi.mocked(getOAuthProviders).mockResolvedValue([]);
   let resolveCreate: (value: unknown) => void = () => {};
-  jest.mocked(createOAuth).mockReturnValue(
+  vi.mocked(createOAuth).mockReturnValue(
     new Promise((resolve) => {
       resolveCreate = resolve;
     }),
@@ -101,7 +102,7 @@ test('OAuth retains its public loading flag and invalidates the same provider ke
 test('an enabled query reports loading until its first result arrives', async () => {
   const { wrapper } = harness();
   let resolveDelegation: (value: unknown) => void = () => {};
-  jest.mocked(getAdaHolderCurrentDelegation).mockReturnValue(
+  vi.mocked(getAdaHolderCurrentDelegation).mockReturnValue(
     new Promise((resolve) => {
       resolveDelegation = resolve;
     }),
@@ -124,8 +125,7 @@ test('note pagination retains the previous batch until the next batch resolves',
   const { wrapper } = harness();
   const first = [{ note_id: 3 }];
   let resolveNext: (value: unknown) => void = () => {};
-  jest
-    .mocked(getNotes)
+  vi.mocked(getNotes)
     .mockResolvedValueOnce(first)
     .mockReturnValueOnce(
       new Promise((resolve) => {
@@ -149,8 +149,7 @@ test('note pagination retains the previous batch until the next batch resolves',
 
 test('timeline pages still merge and deduplicate epochs/items after query callback removal', async () => {
   const { wrapper, client } = harness();
-  jest
-    .mocked(getDRepTimeline)
+  vi.mocked(getDRepTimeline)
     .mockResolvedValueOnce({
       epochs: [
         Object.freeze({ epochNo: 10, items: Object.freeze([{ id: 'a' }]) }),
@@ -207,9 +206,9 @@ test('disabled profile/delegation queries are not loading and do not fetch', () 
   expect(getAdaHolderCurrentDelegation).not.toHaveBeenCalled();
 });
 
-jest.mock('@/services/requests/getSingleDrepViaVoterId', () => ({
-  getSingleDRepViaVoterId: jest.fn(),
+vi.mock('@/services/requests/getSingleDrepViaVoterId', () => ({
+  getSingleDRepViaVoterId: vi.fn(),
 }));
-jest.mock('@/services/requests/getAdaHolderCurrentDelegation', () => ({
-  getAdaHolderCurrentDelegation: jest.fn(),
+vi.mock('@/services/requests/getAdaHolderCurrentDelegation', () => ({
+  getAdaHolderCurrentDelegation: vi.fn(),
 }));

@@ -1,8 +1,9 @@
+import { describe, test, expect, vi } from 'vitest';
 import { act, render, screen } from '@testing-library/react';
 import DRepListPage from '@/app/[locale]/dreps/list/page';
 import React from 'react';
 
-jest.mock('@/navigation', () => {
+vi.mock('@/navigation', () => {
   const React = require('react');
   const NextLink = require('next/link').default;
   const MockLink = React.forwardRef(({ href, ...rest }, ref) => (
@@ -14,37 +15,37 @@ jest.mock('@/navigation', () => {
     __esModule: true,
     Link: MockLink,
     usePathname: () => '/dreps/list',
-    useRouter: () => ({ replace: jest.fn() }),
+    useRouter: () => ({ replace: vi.fn() }),
   };
 });
 
-jest.mock('next/navigation', () => ({
+vi.mock('next/navigation', () => ({
   usePathname: () => '/de/dreps/list',
   useSearchParams: () => ({ toString: () => '' }),
-  useRouter: () => ({ replace: jest.fn() }),
+  useRouter: () => ({ replace: vi.fn() }),
 }));
 
-jest.mock('@/components/atoms/DRepsMetrics', () => ({
+vi.mock('@/components/atoms/DRepsMetrics', () => ({
   __esModule: true,
   default: () => <div data-testid="dreps-metrics" />,
 }));
 
-jest.mock('@/components/atoms/DRepTableSearch', () => ({
+vi.mock('@/components/atoms/DRepTableSearch', () => ({
   __esModule: true,
   default: () => <div data-testid="drep-table-search" />,
 }));
 
-jest.mock('@/components/atoms/DRepFilterChips', () => ({
+vi.mock('@/components/atoms/DRepFilterChips', () => ({
   __esModule: true,
   default: () => <div data-testid="drep-filter-chips" />,
 }));
 
-jest.mock('@/components/molecules/DRepsTable', () => ({
+vi.mock('@/components/molecules/DRepsTable', () => ({
   __esModule: true,
   default: () => <div data-testid="dreps-table" />,
 }));
 
-jest.mock('@/components/molecules/BreadCrumbs', () => ({
+vi.mock('@/components/molecules/BreadCrumbs', () => ({
   __esModule: true,
   default: () => <div data-testid="breadcrumbs" />,
 }));

@@ -1,3 +1,4 @@
+import { test, expect } from 'vitest';
 import React from 'react';
 import { act, render, renderHook, screen } from '@testing-library/react';
 import { useScreenDimension } from '@/hooks/useScreenDimension';

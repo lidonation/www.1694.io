@@ -1,9 +1,10 @@
+import { describe, it, expect, vi } from 'vitest';
 import { MiscellaneousService } from './miscellaneous.service';
 import { TOTAL_LIVE_STAKE_SQL } from 'src/governance/drep-stake.util';
 
 describe('MiscellaneousService.getMetrics', () => {
   it('reports total live stake from delegators, separately from voting power', async () => {
-    const query = jest.fn(async (sql: string) => {
+    const query = vi.fn(async (sql: string) => {
       if (sql === TOTAL_LIVE_STAKE_SQL)
         return [{ total_lovelace: '45000000000123456' }];
       if (sql.includes('voting_power_ada')) return [{ total: '44000000000.5' }];

@@ -17,7 +17,7 @@ This document contains instructions for setting up and running the frontend part
 
 Before starting, please ensure you have the following:
 
-- Node **26.13.1 LTS** and Yarn **1.22.22**. Install with `yarn install --frozen-lockfile`; do not create a second package-manager lockfile.
+- Node **26.13.1 LTS** and pnpm **12.21.0** (`npm install -g pnpm@12.21.0`). Install with `pnpm install --frozen-lockfile`; do not create a second package-manager lockfile. Dependency build scripts run only for packages approved under `allowBuilds` in `pnpm-workspace.yaml`.
 - See [release 2 upgrade notes](../docs/dependency-upgrades-2.0.md) for the compiler compatibility exception, strict lint patterns and verification commands.
 - Docker and Docker Compose installed (for Docker environment) - [Download link](https://docs.docker.com/get-started/)
 
@@ -31,7 +31,7 @@ Follow these steps to set up and run your Next.js project in development mode on
 
 2. **Install dependencies:**
 
-   - Next.js projects have dependencies that need to be installed before you can start development. Use npm or yarn to install these dependencies: `npm install` or if you prefer yarn: `yarn install`. This command reads the `package.json` file in your project directory and installs all the required packages listed under dependencies and devDependencies.
+   - Next.js projects have dependencies that need to be installed before you can start development. Install them with pnpm: `pnpm install`. This command reads the `package.json` file in your project directory and installs all the required packages listed under dependencies and devDependencies.
 
 3. **Configure environment variables:**
 
@@ -44,7 +44,7 @@ Follow these steps to set up and run your Next.js project in development mode on
 
 4. **Start the frontend in development mode:**
 
-   - With the dependencies installed, you can now start the Next.js application in development mode. Development mode enables features like hot reloading, which automatically updates your application as you make changes to the code: `npm run dev` or with yarn `yarn dev`
+   - With the dependencies installed, you can now start the Next.js application in development mode. Development mode enables features like hot reloading, which automatically updates your application as you make changes to the code: `pnpm dev`
    - This command starts the Next.js development server. You'll see output in the terminal indicating the server is running, typically along with the URL where you can view your application, usually `http://localhost:3000`.
    - Once the development server is running, open a web browser and go to `http://localhost:3000`. You should see your Next.js application running. Any changes you make to your React components will automatically refresh the page.
 
@@ -52,25 +52,25 @@ Follow these steps to set up and run your Next.js project in development mode on
 
    - If you need to simulate a production environment on your local machine, you can build and start your Next.js application in production mode. This mode includes optimizations like minification, asset optimization, server-side rendering, and static site generation, depending on your application's configuration. Running in production mode is an excellent way to test the performance and behavior of your application before deploying it.
    - Building the Application for Production:
-     - First, build your Next.js application by running: `npm run build` or if you prefer yarn then `yarn build`. This command prepares your application for production by compiling and optimizing it. The output is stored in the `.next` directory, containing the production build artifacts.
-     - Starting the Application in Production Mode: Once the build is complete, you can serve your application in production mode using npm command `npm start` or if you prefer yarn `yarn start`.
+     - First, build your Next.js application by running: `pnpm build`. This command prepares your application for production by compiling and optimizing it. The output is stored in the `.next` directory, containing the production build artifacts.
+     - Starting the Application in Production Mode: Once the build is complete, you can serve your application in production mode using `pnpm start`.
      - This step is optional and primarily for pre-deployment testing. For actual deployments, consider using a hosting solution or server environment tailored for Next.js applications.
 
 ## Testing
 
-For maintaining high code quality and ensuring that new changes do not break existing functionality, our Next.js project uses Jest as the testing framework.
+For maintaining high code quality and ensuring that new changes do not break existing functionality, our Next.js project uses Vitest with jsdom as the testing framework. `vitest.config.mts` holds the `@/` alias, the test doubles and the setup file (`src/tests/setup.ts`), which follows the ui-sdk agent skill's test setup: jest-dom matchers, ui-sdk strict mode, jsdom stubs and cleanup. Import `describe`, `test`, `expect` and `vi` from `vitest`; no test globals are injected.
 
 ### Test Structure
 
 The tests are organized within the `src/tests` directory and are structured to reflect the components and utilities of the project:
 
-- `components`: Contains Jest test files for Next.js components. Each component has a corresponding `.test.js` file that contains tests specific to that component's functionality.
+- `components`: Contains test files for Next.js components. Each component has a corresponding `.test.js` file that contains tests specific to that component's functionality.
 
-- `utils`: Includes Jest test files for utility functions used throughout the application. Each utility function has a corresponding `.test.js` file.
+- `utils`: Includes test files for utility functions used throughout the application. Each utility function has a corresponding `.test.js` file.
 
 ### Running Tests
 
-To run the tests, we have a script defined in `package.json`. You can execute the tests by running the following command in your terminal: `npm run test`
+To run the tests, we have a script defined in `package.json`. You can execute the tests by running the following command in your terminal: `pnpm test` (`pnpm test:cov` adds coverage)
 
 ## Running using docker compose
 
@@ -141,10 +141,10 @@ The `frontend` folder of a Next.js project using App Router contains several imp
 cd frontend
 node scripts/generate-tokens.cjs
 node scripts/generate-tokens.cjs --check
-yarn test --maxWorkers=6
+pnpm test --maxWorkers=6
 ```
 
-Builds consume committed `src/assets/styles/tokens.css`; no generator runs during a build. The Jest drift test checks that the source and generated file agree.
+Builds consume committed `src/assets/styles/tokens.css`; no generator runs during a build. The Vitest drift test checks that the source and generated file agree.
 
 Tailwind 4 and these generated files are the only styling system: there is no Sass, and new code adds no Emotion styling (`sx`, `css`, `styled`, `@emotion/*`). Lint enforces this; see [spec 07](../docs/specs/07-release2-stack-decisions.md).
 
@@ -161,10 +161,10 @@ The nineteen roles in `tokens.json` generate `src/assets/styles/typography.css`:
 ```sh
 node scripts/generate-typography.cjs
 node scripts/generate-typography.cjs --check
-yarn test --maxWorkers=6
+pnpm test --maxWorkers=6
 ```
 
-Commit the generated CSS and its reviewed Jest snapshot alongside a token change. Builds consume the committed output without running a generator. Sizes are rem values relative to the standard 16 px root, with mobile first and desktop sizes from the 768 px tablet breakpoint.
+Commit the generated CSS and its reviewed Vitest snapshot alongside a token change. Builds consume the committed output without running a generator. Sizes are rem values relative to the standard 16 px root, with mobile first and desktop sizes from the 768 px tablet breakpoint.
 
 Apply one `type-*` utility for family, size, line height and weight together: `type-title-2xl`, `type-title-xl`, `type-title-lg`, `type-title-md`, `type-title-sm`, `type-title-xl-mono`, `type-body-large`, `type-body`, `type-body-small`, `type-body-strong`, `type-label`, `type-caption`, `type-caption-strong`, `type-mono`, `type-mono-large`, `type-mono-small`, and `type-prose-h4` through `type-prose-h6`. Responsive/state variants work normally, for example `tablet:type-title-lg`. A title style never sets the semantic heading level. The three prose utilities are for user-written Markdown only; its renderer and the page heading hierarchy are separate tickets.
 
@@ -174,7 +174,7 @@ Source Serif 4, Source Sans 3 and Source Code Pro are self-hosted by `next/font`
 
 Japanese/Chinese bodies and `type-body*` running text have 1.7 line height; labels and other roles keep their scale. Table figures and mono roles use tabular numerals. Use `tabular-nums` on amounts rendered in other type roles. `font-size-adjust: from-font` normalizes fallback x-height where supported; older browsers retain the normal family fallback.
 
-Browser regressions are in `cypress/e2e/Typography/fonts.cy.ts`. Run against a production build with `yarn cypress run --browser chrome --config baseUrl=http://localhost:3000 --spec cypress/e2e/Typography/fonts.cy.ts`. The CJK tests locate Next’s generated variable classes in the served CSS, apply the matching classes and document language, then check font loading and body/label leading. For an ada-glyph check, inspect a `type-mono` span containing only ₳ in Chromium’s Rendered Fonts panel: it must name Noto Sans. The CI browser job remains disabled until #366; do not treat it as a merge gate.
+Browser regressions are in `cypress/e2e/Typography/fonts.cy.ts`. Run against a production build with `pnpm exec cypress run --browser chrome --config baseUrl=http://localhost:3000 --spec cypress/e2e/Typography/fonts.cy.ts`. The CJK tests locate Next’s generated variable classes in the served CSS, apply the matching classes and document language, then check font loading and body/label leading. For an ada-glyph check, inspect a `type-mono` span containing only ₳ in Chromium’s Rendered Fonts panel: it must name Noto Sans. The CI browser job remains disabled until #366; do not treat it as a merge gate.
 
 ## Device theme
 
@@ -208,12 +208,12 @@ MUI's native-color support permits CSS variables in its derived colors. Alert
 and other legacy component colors are explicitly mapped to roles so light-mode
 color derivations do not darken readable text in dark mode.
 
-Run `yarn test --maxWorkers=6`, `yarn typecheck`, `yarn lint`, `yarn format`
-and `yarn build`. With the built site running locally, use Chromium for the
+Run `pnpm test --maxWorkers=6`, `pnpm typecheck`, `pnpm lint`, `pnpm format`
+and `pnpm build`. With the built site running locally, use Chromium for the
 OS-emulation browser regression:
 
 ```sh
-yarn cypress run --browser chrome --config baseUrl=http://127.0.0.1:3000 \
+pnpm exec cypress run --browser chrome --config baseUrl=http://127.0.0.1:3000 \
   --spec cypress/e2e/Theme/theme.cy.ts
 ```
 

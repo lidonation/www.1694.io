@@ -1,3 +1,4 @@
+import { describe, it, test, expect } from 'vitest';
 import { cipStandardSchema, cip100MetadataSchema } from './cipMetadataSchema';
 import { MetadataStandard, MetadataValidationStatus } from '../types';
 import { validateMetadataStandard } from '../validateMetadataStandard';

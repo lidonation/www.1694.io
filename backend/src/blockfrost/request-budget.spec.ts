@@ -1,8 +1,9 @@
+import { describe, it, expect, vi } from 'vitest';
 import { ConfigService } from '@nestjs/config';
 import { RequestBudget, ProviderDeferred } from './request-budget';
 
 function setup(settings: Record<string, string> = {}) {
-  const db = { query: jest.fn().mockResolvedValue([]), transaction: jest.fn() };
+  const db = { query: vi.fn().mockResolvedValue([]), transaction: vi.fn() };
   return {
     db,
     budget: new RequestBudget(new ConfigService(settings), db as any),

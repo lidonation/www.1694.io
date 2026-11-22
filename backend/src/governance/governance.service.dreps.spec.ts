@@ -1,3 +1,4 @@
+import { describe, it, expect, beforeEach, vi, type Mock } from 'vitest';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getDataSourceToken, getRepositoryToken } from '@nestjs/typeorm';
 import { ConfigService } from '@nestjs/config';
@@ -65,10 +66,10 @@ const delegators = [
 
 describe('GovernanceService DRep list', () => {
   let service: GovernanceService;
-  let query: jest.Mock;
+  let query: Mock;
 
   beforeEach(async () => {
-    query = jest.fn(async (sql: string) => {
+    query = vi.fn(async (sql: string) => {
       if (sql.includes('FROM proposal_votes')) return [];
       if (sql.includes('FROM drep_delegators') && !sql.includes('$1'))
         return delegators;
@@ -76,8 +77,8 @@ describe('GovernanceService DRep list', () => {
       return [];
     });
     const qb = {
-      andWhere: jest.fn().mockReturnThis(),
-      getMany: jest.fn().mockResolvedValue(allDreps),
+      andWhere: vi.fn().mockReturnThis(),
+      getMany: vi.fn().mockResolvedValue(allDreps),
     };
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -86,9 +87,9 @@ describe('GovernanceService DRep list', () => {
         {
           provide: getDataSourceToken('default'),
           useValue: {
-            getRepository: jest.fn().mockReturnValue({
-              createQueryBuilder: jest.fn().mockReturnValue(qb),
-              findOne: jest.fn(async ({ where }) =>
+            getRepository: vi.fn().mockReturnValue({
+              createQueryBuilder: vi.fn().mockReturnValue(qb),
+              findOne: vi.fn(async ({ where }) =>
                 allDreps.find((d) => d.drepId === where.drepId),
               ),
             }),
@@ -97,7 +98,7 @@ describe('GovernanceService DRep list', () => {
         },
         {
           provide: ConfigService,
-          useValue: { get: jest.fn((_key: string, def?: string) => def) },
+          useValue: { get: vi.fn((_key: string, def?: string) => def) },
         },
         { provide: BlockfrostService, useValue: {} },
       ],

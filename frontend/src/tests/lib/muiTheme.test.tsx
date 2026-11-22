@@ -1,13 +1,14 @@
+import { test, expect, beforeEach, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { Button, TextField, Paper, Alert, Tooltip } from '@mui/material';
 import { AppThemeProvider } from '@/components/providers/AppThemeProvider';
 import theme from '@/assets/theme';
 
 beforeEach(() => {
-  window.matchMedia = jest.fn().mockReturnValue({
+  window.matchMedia = vi.fn().mockReturnValue({
     matches: false,
-    addEventListener: jest.fn(),
-    removeEventListener: jest.fn(),
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
   });
 });
 
@@ -32,7 +33,7 @@ test('MUI aliases semantic roles with native CSS color support and no second sch
 test('mounted MUI controls do not override the stored theme or create MUI preferences', () => {
   localStorage.setItem('1694.preferences', '{"v":1,"theme":"dark"}');
   document.documentElement.dataset.theme = 'dark';
-  const writes = jest.spyOn(Storage.prototype, 'setItem');
+  const writes = vi.spyOn(Storage.prototype, 'setItem');
   render(
     <AppThemeProvider>
       <Paper>

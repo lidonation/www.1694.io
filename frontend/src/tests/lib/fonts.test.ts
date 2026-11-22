@@ -1,13 +1,14 @@
+import { test, expect, vi } from 'vitest';
 import { getFontVariables } from '@/assets/fonts';
 import theme from '@/assets/theme';
 
-jest.mock('@/assets/fonts/base', () => ({
+vi.mock('@/assets/fonts/base', () => ({
   baseFontVariables: 'source-serif source-sans source-code noto-sans',
 }));
-jest.mock('@/assets/fonts/ja', () => ({
+vi.mock('@/assets/fonts/ja', () => ({
   fontVariables: 'noto-serif-jp noto-sans-jp',
 }));
-jest.mock('@/assets/fonts/zh', () => ({
+vi.mock('@/assets/fonts/zh', () => ({
   fontVariables: 'noto-serif-sc noto-sans-sc',
 }));
 

@@ -1,3 +1,12 @@
+import {
+  describe,
+  it,
+  expect,
+  beforeAll,
+  afterAll,
+  beforeEach,
+  vi,
+} from 'vitest';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { of } from 'rxjs';
@@ -13,25 +22,25 @@ import {
 describe('DrepController request validation', () => {
   let app: INestApplication;
   const drepService = {
-    getAllDReps: jest.fn(async () => ({})),
-    verifyOwnership: jest.fn(async () => ({ result: true })),
-    getSingleDrepViaID: jest.fn(async () => ({})),
-    getSingleDrepViaVoterID: jest.fn(async () => ({})),
-    getVoltaireDRepViaVoterID: jest.fn(async () => ({ id: 1 })),
-    getDrepTimelineWithMinItems: jest.fn(() => of([])),
-    registerDrep: jest.fn(async () => ({})),
-    updateDrepInfo: jest.fn(async () => ({})),
-    validateMetadata: jest.fn(async () => ({ valid: true })),
-    saveMetadata: jest.fn(async () => ({})),
-    getDrepDelegatorsWithVotingPower: jest.fn(async () => ({})),
-    getDRepVotedGovActions: jest.fn(async () => ({})),
-    getStats: jest.fn(async () => ({})),
+    getAllDReps: vi.fn(async () => ({})),
+    verifyOwnership: vi.fn(async () => ({ result: true })),
+    getSingleDrepViaID: vi.fn(async () => ({})),
+    getSingleDrepViaVoterID: vi.fn(async () => ({})),
+    getVoltaireDRepViaVoterID: vi.fn(async () => ({ id: 1 })),
+    getDrepTimelineWithMinItems: vi.fn(() => of([])),
+    registerDrep: vi.fn(async () => ({})),
+    updateDrepInfo: vi.fn(async () => ({})),
+    validateMetadata: vi.fn(async () => ({ valid: true })),
+    saveMetadata: vi.fn(async () => ({})),
+    getDrepDelegatorsWithVotingPower: vi.fn(async () => ({})),
+    getDRepVotedGovActions: vi.fn(async () => ({})),
+    getStats: vi.fn(async () => ({})),
   };
   const voterService = {
-    getAdaHolderCurrentDelegation: jest.fn(async () => null),
+    getAdaHolderCurrentDelegation: vi.fn(async () => null),
   };
   const miscService = {
-    getMedia: jest.fn(async (res) => res.json({ ok: true })),
+    getMedia: vi.fn(async (res) => res.json({ ok: true })),
   };
   const http = () => request(app.getHttpServer());
 
@@ -43,7 +52,7 @@ describe('DrepController request validation', () => {
     ]);
   });
   afterAll(() => app.close());
-  beforeEach(() => jest.clearAllMocks());
+  beforeEach(() => vi.clearAllMocks());
 
   describe('GET /dreps', () => {
     it('applies the defaults of the former DefaultValuePipe/ParseIntPipe', async () => {

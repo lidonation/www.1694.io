@@ -1,4 +1,5 @@
-jest.mock('../blockfrost/sync-run', () => ({
+import { describe, it, expect, beforeEach, vi, type Mock } from 'vitest';
+vi.mock('../blockfrost/sync-run', () => ({
   batchDatabase: (db: unknown) => db,
   runBatch: (
     _db: unknown,
@@ -21,55 +22,53 @@ describe('TimelineWatcherWorker', () => {
   let mockDataSource: any;
   let mockSyncStateRepo: any;
   let mockTimelineRepo: any;
-  let insertValues: jest.Mock;
-  let insertExecute: jest.Mock;
-  let rawQuery: jest.Mock;
+  let insertValues: Mock;
+  let insertExecute: Mock;
+  let rawQuery: Mock;
   let mockQueue: any;
 
   const mockJob = {} as Job;
 
   beforeEach(async () => {
     mockSyncStateRepo = {
-      findOne: jest.fn().mockResolvedValue({ lastProcessedId: '0' }),
-      create: jest.fn(),
-      save: jest.fn(),
+      findOne: vi.fn().mockResolvedValue({ lastProcessedId: '0' }),
+      create: vi.fn(),
+      save: vi.fn(),
     };
 
     mockTimelineRepo = {
-      find: jest.fn(),
+      find: vi.fn(),
     };
 
-    insertExecute = jest
-      .fn()
-      .mockResolvedValue({ identifiers: [{ id: '999' }] });
-    insertValues = jest.fn().mockReturnValue({
-      orIgnore: jest.fn().mockReturnValue({ execute: insertExecute }),
+    insertExecute = vi.fn().mockResolvedValue({ identifiers: [{ id: '999' }] });
+    insertValues = vi.fn().mockReturnValue({
+      orIgnore: vi.fn().mockReturnValue({ execute: insertExecute }),
     });
-    rawQuery = jest.fn().mockResolvedValue([]);
+    rawQuery = vi.fn().mockResolvedValue([]);
 
     mockDataSource = {
       transaction: (work: () => Promise<unknown>) => work(),
-      getRepository: jest.fn((entity) => {
+      getRepository: vi.fn((entity) => {
         if (entity.name === 'SyncState') return mockSyncStateRepo;
         if (entity.name === 'DrepTimelineEvent') return mockTimelineRepo;
         return {};
       }),
       query: rawQuery,
-      createQueryBuilder: jest.fn().mockReturnValue({
-        insert: jest.fn().mockReturnValue({
-          into: jest.fn().mockReturnValue({ values: insertValues }),
+      createQueryBuilder: vi.fn().mockReturnValue({
+        insert: vi.fn().mockReturnValue({
+          into: vi.fn().mockReturnValue({ values: insertValues }),
         }),
-        update: jest.fn().mockReturnValue({
-          set: jest.fn().mockReturnValue({
-            where: jest
+        update: vi.fn().mockReturnValue({
+          set: vi.fn().mockReturnValue({
+            where: vi
               .fn()
-              .mockReturnValue({ execute: jest.fn().mockResolvedValue({}) }),
+              .mockReturnValue({ execute: vi.fn().mockResolvedValue({}) }),
           }),
         }),
       }),
     };
 
-    mockQueue = { add: jest.fn() };
+    mockQueue = { add: vi.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -77,7 +76,7 @@ describe('TimelineWatcherWorker', () => {
         { provide: getDataSourceToken('default'), useValue: mockDataSource },
         {
           provide: BlockfrostService,
-          useValue: { getStakeAddressInfo: jest.fn().mockResolvedValue(null) },
+          useValue: { getStakeAddressInfo: vi.fn().mockResolvedValue(null) },
         },
         { provide: `BullQueue_${Queues.GOVERNANCE_SYNC}`, useValue: mockQueue },
         { provide: `BullQueue_${Queues.PROPOSALS_SYNC}`, useValue: mockQueue },
@@ -204,7 +203,7 @@ describe('TimelineWatcherWorker', () => {
       ]);
       rawQuery.mockResolvedValue([{ drep_id: 'drepA' }]);
 
-      const orIgnore = jest.fn().mockReturnValue({ execute: insertExecute });
+      const orIgnore = vi.fn().mockReturnValue({ execute: insertExecute });
       insertValues.mockReturnValue({ orIgnore });
 
       await worker.process(mockJob);

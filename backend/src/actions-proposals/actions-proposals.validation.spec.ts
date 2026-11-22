@@ -1,3 +1,12 @@
+import {
+  describe,
+  it,
+  expect,
+  beforeAll,
+  afterAll,
+  beforeEach,
+  vi,
+} from 'vitest';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { ActionsProposalsController } from './actions-proposals.controller';
@@ -10,11 +19,11 @@ import {
 describe('ActionsProposalsController request validation', () => {
   let app: INestApplication;
   const service = {
-    findAll: jest.fn(async () => ({})),
-    getDatasetFreshness: jest.fn(async () => ({})),
-    findOne: jest.fn(async () => ({})),
-    createComment: jest.fn(async () => ({})),
-    createVote: jest.fn(async () => ({})),
+    findAll: vi.fn(async () => ({})),
+    getDatasetFreshness: vi.fn(async () => ({})),
+    findOne: vi.fn(async () => ({})),
+    createComment: vi.fn(async () => ({})),
+    createVote: vi.fn(async () => ({})),
   };
   const http = () => request(app.getHttpServer());
 
@@ -24,7 +33,7 @@ describe('ActionsProposalsController request validation', () => {
     ]);
   });
   afterAll(() => app.close());
-  beforeEach(() => jest.clearAllMocks());
+  beforeEach(() => vi.clearAllMocks());
 
   it('GET /actions-proposals parses what getActionsProposals sends', async () => {
     await http()

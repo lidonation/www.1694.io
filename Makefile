@@ -1,14 +1,14 @@
 .PHONY: backend-install
 backend-install:
-	docker-compose run --rm backend yarn install
+	docker-compose run --rm backend pnpm install
 
 .PHONY: queue-backend-install
 queue-backend-install:
-	docker-compose run --rm queue-backend yarn install
+	docker-compose run --rm queue-backend pnpm install
 
 .PHONY: frontend-install
 frontend-install:
-	docker-compose run --rm frontend yarn install
+	docker-compose run --rm frontend pnpm install
 
 .PHONY: restart
 restart:
@@ -34,19 +34,19 @@ status:
 
 .PHONY: migrate
 migrate:
-	docker-compose exec backend yarn run migrate:up
+	docker-compose exec backend pnpm run migrate:up
 
 .PHONY: migrate-revert
 migrate-revert:
-	docker-compose exec backend yarn run migrate:down
+	docker-compose exec backend pnpm run migrate:down
 
 .PHONY: watch
 watch:
-	docker-compose up -d && docker-compose exec frontend yarn run dev
+	docker-compose up -d && docker-compose exec frontend pnpm run dev
 
 .PHONY: build
 build:
-	docker-compose exec frontend yarn run build
+	docker-compose exec frontend pnpm run build
 
 .PHONY: sh-backend
 sh-backend:
@@ -61,7 +61,7 @@ generate-migration:
 		echo "Error: MIGRATION_NAME is required. Usage: make generate-migration MIGRATION_NAME=YourMigrationName"; \
 		exit 1; \
 	fi
-	docker-compose exec backend npx ts-node ./node_modules/.bin/typeorm migration:generate -d ./src/typeorm.config.ts ./src/migrations/$(MIGRATION_NAME)
+	docker-compose exec backend pnpm run typeorm migration:generate -d ./src/typeorm.config.ts ./src/migrations/$(MIGRATION_NAME)
 
 .PHONY: sh-cardano
 sh-cardano:
@@ -73,16 +73,16 @@ sh-frontend:
 
 .PHONY: test-backend
 test-backend:
-	docker-compose exec backend yarn run test
+	docker-compose exec backend pnpm run test
 
 .PHONY test-backend-e2e:
 test-backend-e2e:
-	docker-compose exec backend yarn run test:e2e
+	docker-compose exec backend pnpm run test:e2e
 
 .PHONY: frontend-clean
 frontend-clean:
 	rm -rf frontend/node_modules 2>/dev/null || true
-	docker-compose exec frontend yarn cache clean
+	docker-compose exec frontend pnpm store prune
 
 .PHONY: rm
 rm:
@@ -141,47 +141,47 @@ governance-indexer-status:
 .PHONY: sync-governance
 sync-governance:
 	@echo "🔄 Triggering governance sync..."
-	docker-compose exec queue-backend npm run job:trigger:governance
+	docker-compose exec queue-backend pnpm run job:trigger:governance
 
 .PHONY: sync-governance-force
 sync-governance-force:
 	@echo "🔄 Triggering governance sync (force refresh)..."
-	docker-compose exec queue-backend npm run job:trigger:governance-force
+	docker-compose exec queue-backend pnpm run job:trigger:governance-force
 
 .PHONY: sync-proposals
 sync-proposals:
 	@echo "🔄 Triggering proposals sync..."
-	docker-compose exec queue-backend npm run job:trigger:proposals
+	docker-compose exec queue-backend pnpm run job:trigger:proposals
 
 .PHONY: sync-proposals-force
 sync-proposals-force:
 	@echo "🔄 Triggering proposals sync (force refresh)..."
-	docker-compose exec queue-backend npm run job:trigger:proposals-force
+	docker-compose exec queue-backend pnpm run job:trigger:proposals-force
 
 .PHONY: sync-drep-votes
 sync-drep-votes:
 	@echo "🔄 Triggering DRep votes sync..."
-	docker-compose exec queue-backend npm run job:trigger:drep-votes
+	docker-compose exec queue-backend pnpm run job:trigger:drep-votes
 
 .PHONY: sync-drep-votes-force
 sync-drep-votes-force:
 	@echo "🔄 Triggering DRep votes sync (force refresh)..."
-	docker-compose exec queue-backend npm run job:trigger:drep-votes-force
+	docker-compose exec queue-backend pnpm run job:trigger:drep-votes-force
 
 .PHONY: sync-stake
 sync-stake:
 	@echo "🔄 Triggering stake sync..."
-	docker-compose exec queue-backend npm run job:trigger:stake
+	docker-compose exec queue-backend pnpm run job:trigger:stake
 
 .PHONY: sync-all
 sync-all:
 	@echo "🚀 Running all sync jobs in sequence..."
-	docker-compose exec queue-backend npm run job:trigger:all
+	docker-compose exec queue-backend pnpm run job:trigger:all
 
 .PHONY: sync-all-force
 sync-all-force:
 	@echo "🚀 Running all sync jobs in sequence (force refresh)..."
-	docker-compose exec queue-backend npm run job:trigger:all-force
+	docker-compose exec queue-backend pnpm run job:trigger:all-force
 
 .PHONY: clean-db-and-sync
 clean-db-and-sync:

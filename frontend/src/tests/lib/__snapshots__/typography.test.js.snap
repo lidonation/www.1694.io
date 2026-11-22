@@ -1,4 +1,4 @@
-// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`committed type utilities are reproducible and match the approved scale snapshot 1`] = `
 "/* Generated from docs/specs/ui-ux/assets/tokens.json. Do not edit. */

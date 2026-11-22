@@ -31,7 +31,7 @@ not deployment targets: public quotas make them unsuitable for indexing.
 
 ## Test cases
 
-Retained Jest coverage in each backend package proves primary selection with
+Retained unit-test coverage in each backend package proves primary selection with
 both old and new configuration present, authenticated governance/UTXO/epoch/
 transaction paths, fallback, invalid partial configuration and legacy mode.
 Queue tests also prove freshness denial for lagging/invalid primaries and IPFS

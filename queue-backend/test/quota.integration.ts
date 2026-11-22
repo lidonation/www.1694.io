@@ -1,4 +1,4 @@
-/** Dedicated local database ONLY: QUOTA_TEST_DB_URL=postgres://postgres@127.0.0.1:55439/postgres yarn ts-node test/quota.integration.ts */
+/** Dedicated local database ONLY: QUOTA_TEST_DB_URL=postgres://postgres@127.0.0.1:55439/postgres pnpm exec ts-node test/quota.integration.ts */
 import 'reflect-metadata';
 import assert from 'node:assert/strict';
 import { DataSource } from 'typeorm';

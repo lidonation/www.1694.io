@@ -1,4 +1,5 @@
-/** @jest-environment node */
+/** @vitest-environment node */
+import { test, expect } from 'vitest';
 const tokens = require('../../../../docs/specs/ui-ux/assets/tokens.json');
 
 const roles = [

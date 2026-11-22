@@ -1,10 +1,11 @@
+import { test, expect, vi } from 'vitest';
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { usePagedScroll } from '@/hooks/usePagedScroll';
 
 test('native scroll pagination preserves both directions and suppresses duplicate edge requests', () => {
-  const next = jest.fn();
-  const onScroll = jest.fn();
+  const next = vi.fn();
+  const onScroll = vi.fn();
   function Scroller({ rows, down = true }: { rows: number; down?: boolean }) {
     const ref = usePagedScroll<HTMLDivElement>({
       next,

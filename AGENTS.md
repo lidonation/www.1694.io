@@ -1,12 +1,12 @@
 ## Frontend UI behaviours (ui-sdk)
 
-For keyboard, focus, selection, dismissal, popups and their ARIA in `frontend/`, use [UI SDK](https://github.com/vercel-labs/ui) (`@ui-sdk/react` and `@ui-sdk/core`, pinned to the same beta version). Before any frontend UI work, read the agent skill that ships with the installed version: `frontend/node_modules/@ui-sdk/core/skills/ui-sdk/SKILL.md` (run `yarn install` in `frontend` first), then `frontend/node_modules/@ui-sdk/react/docs/llms.txt` for the component index.
+For keyboard, focus, selection, dismissal, popups and their ARIA in `frontend/`, use [UI SDK](https://github.com/vercel-labs/ui) (`@ui-sdk/react` and `@ui-sdk/core`, pinned to the same beta version). Before any frontend UI work, read the agent skill that ships with the installed version: `frontend/node_modules/@ui-sdk/core/skills/ui-sdk/SKILL.md` (run `pnpm install` in `frontend` first), then `frontend/node_modules/@ui-sdk/react/docs/llms.txt` for the component index.
 
 - Import from component entries, such as `@ui-sdk/react/switch`, never a package root or `internal/*`.
 - Style with the design tokens and `data-slot` / state attributes. Do not import `@ui-sdk/core/web.css`; the 2.0 design supplies the look.
 - New UI uses ui-sdk instead of MUI or a hand-rolled `role=` widget. Existing MUI screens move over in their own redesign tickets.
+- Tests run in Vitest (`pnpm test`) with the skill's test setup: jsdom, `css: false`, and `src/tests/setup.ts` for jest-dom matchers, `__UI_SDK_STRICT__`, the jsdom stubs and cleanup. Import `test`, `expect` and `vi` from `vitest`; no globals are injected.
 - Release 2.0 stack rules are in [`docs/specs/07-release2-stack-decisions.md`](docs/specs/07-release2-stack-decisions.md): no MUI X or new MUI Lab; Tailwind with the design tokens is the only styling system (no Sass); no new Emotion styling (`sx`, `css`, `styled`, `@emotion/*`), enforced by `frontend/eslint.emotion-ban.mjs`. Never add a file to `frontend/eslint.emotion-legacy.mjs`; remove a file when you redesign it.
-- Tests run in Jest (`yarn test`); Jest loads `@ui-sdk` as native ES modules (the test script runs Node with `--experimental-vm-modules`), so it needs no transform. The skill's Vitest setup does not apply here.
 
 <!-- gitnexus:start -->
 # GitNexus — Code Intelligence

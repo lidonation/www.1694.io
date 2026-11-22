@@ -1,3 +1,4 @@
+import { describe, it, expect, vi } from 'vitest';
 import { NotFoundException } from '@nestjs/common';
 import { DrepService } from './drep.service';
 
@@ -5,12 +6,12 @@ describe('DRep detail Blockfrost fallback', () => {
   it('does not report voting power as live stake', async () => {
     const service = Object.assign(Object.create(DrepService.prototype), {
       drepRepository: {
-        getSingleDrepViaVoterID: jest
+        getSingleDrepViaVoterID: vi
           .fn()
           .mockRejectedValue(new NotFoundException()),
       },
       blockfrostService: {
-        getDRepInfo: jest.fn().mockResolvedValue({
+        getDRepInfo: vi.fn().mockResolvedValue({
           drep_id: 'drep1new',
           hex: 'ab'.repeat(28),
           amount: '5000000',
@@ -19,7 +20,7 @@ describe('DRep detail Blockfrost fallback', () => {
           has_script: false,
           active_epoch: 500,
         }),
-        getDRepMetadata: jest.fn().mockRejectedValue(new Error('none')),
+        getDRepMetadata: vi.fn().mockRejectedValue(new Error('none')),
       },
     }) as DrepService;
 

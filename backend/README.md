@@ -1,4 +1,4 @@
-> Runtime: Node 26.13.1 LTS, Yarn 1.22.22. Request validation: Zod, see [backend request validation](../docs/specs/backend-request-validation.md). See [release 2 dependency/rollout notes](../docs/dependency-upgrades-2.0.md). `yarn typecheck` checks application, unit/integration tests and scripts; `yarn test --maxWorkers=6` runs the unit suite.
+> Runtime: Node 26.13.1 LTS, pnpm 12.21.0 (`pnpm install --frozen-lockfile`). Request validation: Zod, see [backend request validation](../docs/specs/backend-request-validation.md). See [release 2 dependency/rollout notes](../docs/dependency-upgrades-2.0.md). `pnpm typecheck` checks application, unit/integration tests and scripts; `pnpm test --maxWorkers=6` runs the Vitest unit suite.
 
 <p align="center">
   <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="200" alt="Nest Logo" /></a>
@@ -31,33 +31,33 @@
 ## Installation
 
 ```bash
-$ npm install
+$ pnpm install
 ```
 
 ## Running the app
 
 ```bash
 # development
-$ npm run start
+$ pnpm run start
 
 # watch mode
-$ npm run start:dev
+$ pnpm run start:dev
 
 # production mode
-$ npm run start:prod
+$ pnpm run start:prod
 ```
 
 ## Test
 
 ```bash
 # unit tests
-$ npm run test
+$ pnpm run test
 
 # e2e tests
-$ npm run test:e2e
+$ pnpm run test:e2e
 
 # test coverage
-$ npm run test:cov
+$ pnpm run test:cov
 ```
 
 ## Support

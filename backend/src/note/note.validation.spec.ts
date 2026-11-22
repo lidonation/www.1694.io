@@ -1,3 +1,12 @@
+import {
+  describe,
+  it,
+  expect,
+  beforeAll,
+  afterAll,
+  beforeEach,
+  vi,
+} from 'vitest';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { NoteController } from './note.controller';
@@ -11,13 +20,13 @@ import {
 describe('NoteController request validation', () => {
   let app: INestApplication;
   const noteService = {
-    getAllNotes: jest.fn(async () => []),
-    getSingleNote: jest.fn(async () => ({})),
-    registerNote: jest.fn(async () => ({ noteAdded: 1 })),
-    updateNoteInfo: jest.fn(async () => ({})),
+    getAllNotes: vi.fn(async () => []),
+    getSingleNote: vi.fn(async () => ({})),
+    registerNote: vi.fn(async () => ({ noteAdded: 1 })),
+    updateNoteInfo: vi.fn(async () => ({})),
   };
   const voterService = {
-    getAdaHolderCurrentDelegation: jest.fn(async () => ({ drep_id: 'd' })),
+    getAdaHolderCurrentDelegation: vi.fn(async () => ({ drep_id: 'd' })),
   };
   const http = () => request(app.getHttpServer());
 
@@ -38,7 +47,7 @@ describe('NoteController request validation', () => {
     ]);
   });
   afterAll(() => app.close());
-  beforeEach(() => jest.clearAllMocks());
+  beforeEach(() => vi.clearAllMocks());
 
   describe('GET /notes/all', () => {
     it('reads stakeKeys as axios serialises them (bracket keys)', async () => {
