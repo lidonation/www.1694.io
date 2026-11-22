@@ -24,12 +24,6 @@ export default defineConfig({
     alias: [
       { find: /^@\/(.*)$/, replacement: `${fromRoot('./src')}/$1` },
       {
-        find: /^@emurgo\/cardano-serialization-lib-asmjs$/,
-        replacement: fromRoot(
-          './src/tests/__mocks__/cardanoSerializationLibMock.ts',
-        ),
-      },
-      {
         find: /^.+\.svg$/,
         replacement: fromRoot('./src/tests/__mocks__/fileMock.ts'),
       },

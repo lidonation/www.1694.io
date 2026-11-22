@@ -17,11 +17,10 @@ import {
   setFileToIndexedDB,
 } from '@/lib/indexedDb';
 import {
-  Address,
-  Credential,
-  Ed25519KeyHash,
-  RewardAddress,
-} from '@emurgo/cardano-serialization-lib-asmjs';
+  addressBech32ToHex,
+  networkIdFromRewardAddress,
+  toKeyHashHex,
+} from '@/lib/cardano/address';
 import { CONFIGURED_NETWORK_ID } from '@/constants';
 
 /**
@@ -121,7 +120,7 @@ export class LoginFileProvider implements AuthenticationProvider {
         this.accountInfo = {
           address:
             relatedAddresses.length > 0
-              ? Address.from_bech32(relatedAddresses[0]).to_hex()
+              ? addressBech32ToHex(relatedAddresses[0])
               : null,
           addressBech32:
             relatedAddresses.length > 0 ? relatedAddresses[0] : null,
@@ -135,9 +134,7 @@ export class LoginFileProvider implements AuthenticationProvider {
             dRepId: profileData?.isDrep ? profileData?.selfDRepRaw : '',
             dRepIdBech32: profileData?.isDrep ? profileData?.selfDRepView : '',
             dRepKeyHash: profileData?.isDrep
-              ? this.buildCredentialFromBech32Key(
-                  profileData?.selfDRepRaw,
-                ).to_keyhash()
+              ? this.buildCredentialFromBech32Key(profileData?.selfDRepRaw)
               : null,
             delegatedTo: profileData?.isDrep
               ? profileData?.selfDRepView
@@ -186,10 +183,10 @@ export class LoginFileProvider implements AuthenticationProvider {
     return this.connected && this.loginCredentials !== null;
   }
 
-  private buildCredentialFromBech32Key(key: string) {
+  /** Validated DRep key hash (hex). */
+  private buildCredentialFromBech32Key(key: string): string {
     try {
-      const keyHash = Ed25519KeyHash.from_hex(key);
-      return Credential.from_keyhash(keyHash);
+      return toKeyHashHex(key);
     } catch (e) {
       console.error(e);
       throw e;
@@ -198,10 +195,7 @@ export class LoginFileProvider implements AuthenticationProvider {
 
   private extractNetworkIdFromStakeBech32(key: string) {
     try {
-      const networkId = RewardAddress.from_address(
-        Address.from_bech32(key),
-      ).network_id();
-      return networkId;
+      return networkIdFromRewardAddress(key);
     } catch (e) {
       console.error(e);
       throw e;

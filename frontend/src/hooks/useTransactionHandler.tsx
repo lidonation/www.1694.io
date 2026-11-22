@@ -8,26 +8,15 @@ import {
   TxBody,
   Utxos,
 } from '@/models/wallet';
-import {
-  Address,
-  BigNum,
-  Certificate,
-  CertificatesBuilder,
-  ChangeConfig,
-  LinearFee,
-  Transaction,
-  TransactionBuilder,
-  TransactionBuilderConfigBuilder,
-  TransactionHash,
-  TransactionInput,
-  TransactionOutput,
-  TransactionUnspentOutput,
-  TransactionUnspentOutputs,
-  TransactionWitnessSet,
-  Value,
-  VotingBuilder,
-} from '@emurgo/cardano-serialization-lib-asmjs';
+import type { MeshTxBuilder } from '@meshsdk/transaction';
 import { useCallback, useEffect, useState } from 'react';
+import type { UTxO } from '@meshsdk/common';
+import { DEFAULT_TXN_TTL } from '@/lib/cardano/constants';
+import { isAdaOnlyUtxo } from '@/lib/cardano/utxo';
+import {
+  GovernanceTxParts,
+  toGovernanceTxPartList,
+} from '@/lib/cardano/governance';
 import { getItemFromLocalStorage } from '@/lib';
 import { getAddressUtxos } from '@/services/requests/getAddressUtxos';
 import { usePostSubmitTransaction } from './usePostSubmitTransaction';
@@ -93,14 +82,15 @@ interface HandleTransactionParams {
    * The key(s) **required** to sign the message with, if applicable. Currently only used for message signing.
    */
   requiredSigningKeys?: RequiredSigningKey[];
-  txBuilder?: TransactionBuilder;
-  certBuilder?: Certificate | VotingBuilder;
+  txBuilder?: MeshTxBuilder;
+  /** Certificates and/or votes to include, in order. */
+  certBuilder?: GovernanceTxParts;
 }
 
 interface PendingTransaction {
   type: TxnTypes;
-  txBuilder?: any;
-  certBuilder?: any;
+  txBuilder?: MeshTxBuilder;
+  certBuilder?: GovernanceTxParts;
   /**
    * The key to sign the message or transaction with.
    */
@@ -109,7 +99,8 @@ interface PendingTransaction {
    * The key(s) **required** to sign the message with, if applicable. Currently only used for message signing.
    */
   requiredSigningKeys?: RequiredSigningKey[];
-  transaction?: Transaction;
+  /** Unsigned transaction, CBOR hex. */
+  transaction?: string;
   message?: string;
   objectToSign?: ObjectToSignType;
 }
@@ -153,31 +144,35 @@ export interface TransactionHandler {
     enabledApi: CardanoApiWallet,
     options?: GetUtxosOptions,
   ) => Promise<Utxos | undefined>;
-  getTxUnspentOutputs: (utxos: Utxos) => Promise<TransactionUnspentOutputs>;
+  getTxUnspentOutputs: (utxos: Utxos) => Promise<UTxO[]>;
   prepExpiredTxn: (
-    txBuilder: TransactionBuilder,
+    txBuilder: MeshTxBuilder,
     walletApi: CardanoApiWallet,
-  ) => Promise<{ transaction: Transaction }>;
+  ) => Promise<{ transaction: string }>;
   buildFinalTx: (
     walletApi: CardanoApiWallet,
-    certBuilder?: Certificate | VotingBuilder,
+    certBuilder?: GovernanceTxParts,
     options?: { deriveUtxosFrom?: string },
-  ) => Promise<{ transaction: Transaction }>;
+  ) => Promise<{ transaction: string }>;
   prepareTxBody: (
     pendingTx: PendingTransaction,
     walletApi: CardanoApiWallet,
     options?: { deriveUtxosFrom?: string },
   ) => Promise<{
-    transaction?: Transaction;
+    transaction?: string;
     signingKey?: string;
     message?: string;
   }>;
-  filterUtxosByTokenType: (
-    utxos: TransactionUnspentOutputs,
-  ) => TransactionUnspentOutputs;
+  filterUtxosByTokenType: (utxos: UTxO[]) => UTxO[];
 }
 
-export const DEFAULT_TXN_TTL = 60 * 60; // 60 minutes
+export { DEFAULT_TXN_TTL };
+
+/**
+ * Mesh's transaction builder and Cardano core are several MB; load them only
+ * when a transaction is actually prepared, signed or read.
+ */
+const loadCardanoTx = () => import('@/lib/cardano/transaction');
 export function useTransactionHandler({
   walletState,
   updateTxnModalState,
@@ -224,149 +219,58 @@ export function useTransactionHandler({
     enabledApi?: CardanoApiWallet,
     options?: GetUtxosOptions,
   ): Promise<Utxos | undefined> => {
-    let rawUtxos;
-
     try {
+      let utxos: UTxO[];
       if (options?.external && options?.address) {
-        const blockfrostUtxos = await getAddressUtxos(options.address);
-
-        rawUtxos = blockfrostUtxos.map((utxo) => {
-          const transactionInput = TransactionInput.new(
-            TransactionHash.from_bytes(
-              new Uint8Array(Buffer.from(utxo.tx_hash, 'hex')),
-            ),
-            utxo.output_index,
-          );
-
-          const outputAddress = Address.from_bech32(utxo.address);
-          const outputAmount = Value.new(
-            BigNum.from_str(
-              utxo.amount.find((a) => a.unit === 'lovelace')?.quantity || '0',
-            ),
-          );
-
-          const output = TransactionOutput.new(outputAddress, outputAmount);
-
-          const bytes = TransactionUnspentOutput.new(
-            transactionInput,
-            output,
-          ).to_bytes();
-          return Buffer.from(bytes).toString('hex');
-        });
+        const [{ utxoFromStandardized }, backendUtxos] = await Promise.all([
+          loadCardanoTx(),
+          getAddressUtxos(options.address),
+        ]);
+        utxos = backendUtxos.map(utxoFromStandardized);
       } else {
         if (!enabledApi) {
           throw new Error('No wallet API provided to get UTXOs');
         }
         // Get UTXOs from connected wallet
-        rawUtxos = await enabledApi.getUtxos();
+        const [{ utxoFromCbor }, rawUtxos] = await Promise.all([
+          loadCardanoTx(),
+          enabledApi.getUtxos(),
+        ]);
+        utxos = (rawUtxos ?? []).map(utxoFromCbor);
       }
 
-      let Utxos = [];
-      for (const rawUtxo of rawUtxos) {
-        const utxo = TransactionUnspentOutput.from_bytes(
-          Buffer.from(rawUtxo, 'hex') as any,
-        );
-        const input = utxo.input();
-        const txid = Buffer.from(input.transaction_id().to_bytes()).toString(
-          'hex',
-        );
-        const txindx = input.index();
-        const output = utxo.output();
-        const amount = output.amount().coin().to_str();
-        const multiasset = output.amount().multiasset();
-        let multiAssetStr = '';
-
-        if (multiasset) {
-          const keys = multiasset.keys();
-          const N = keys.len();
-
-          for (let i = 0; i < N; i++) {
-            const policyId = keys.get(i);
-            const policyIdHex = Buffer.from(policyId.to_bytes()).toString(
-              'hex',
-            );
-            const assets = multiasset.get(policyId);
-            if (assets) {
-              const assetNames = assets.keys();
-              const K = assetNames.len();
-
-              for (let j = 0; j < K; j++) {
-                const assetName = assetNames.get(j);
-                const assetNameString = Buffer.from(
-                  assetName.name(),
-                ).toString();
-                const assetNameHex = Buffer.from(assetName.name()).toString(
-                  'hex',
-                );
-                const multiassetAmt = multiasset.get_asset(policyId, assetName);
-                multiAssetStr += `+ ${multiassetAmt.to_str()} + ${policyIdHex}.${assetNameHex} (${assetNameString})`;
-              }
-            }
-          }
-        }
-
-        const obj = {
-          txid,
-          txindx,
-          amount,
-          str: `${txid} #${txindx} = ${amount}`,
-          multiAssetStr,
-          TransactionUnspentOutput: utxo,
-        };
-        Utxos.push(obj);
-      }
-      return Utxos;
+      const { summarizeUtxo } = await loadCardanoTx();
+      return utxos.map(summarizeUtxo);
     } catch (err) {
       console.error('Error getting UTXOs:', err);
       throw err;
     }
   };
 
-  const getTxUnspentOutputs = useCallback(async (utxos: Utxos) => {
-    let txOutputs = TransactionUnspentOutputs.new();
-    for (const utxo of utxos) {
-      txOutputs.add(utxo.TransactionUnspentOutput);
-    }
-    return txOutputs;
-  }, []);
+  const getTxUnspentOutputs = useCallback(
+    async (utxos: Utxos) => utxos.map(({ utxo }) => utxo),
+    [],
+  );
 
   const prepExpiredTxn = async (
-    txBuilder: TransactionBuilder,
+    txBuilder: MeshTxBuilder,
     walletApi: CardanoApiWallet,
     options?: { deriveUtxosFrom?: string },
   ) => {
     try {
-      const shelleyOutputAddress = Address.from_bech32(walletState.usedAddress);
-      const shelleyChangeAddress = Address.from_bech32(
-        options?.deriveUtxosFrom || walletState.changeAddress,
-      );
-
-      txBuilder.add_output(
-        TransactionOutput.new(
-          shelleyOutputAddress,
-          Value.new(BigNum.from_str('1000000')),
-        ),
-      );
-
       const utxos = await getUtxos(walletApi, {
         address: options?.deriveUtxosFrom,
         external: Boolean(options?.deriveUtxosFrom),
       });
       if (!utxos?.length) throw new Error('No UTXOs available');
 
-      const txUnspentOutputs = await getTxUnspentOutputs(utxos);
-      txBuilder.add_inputs_from(txUnspentOutputs, 1);
-      txBuilder.add_change_if_needed(shelleyChangeAddress);
-
-      txBuilder.set_ttl_bignum(BigNum.from_str('1'));
-
-      const txBody = txBuilder.build();
-      const transactionWitnessSet = TransactionWitnessSet.new();
-
-      const transaction = Transaction.new(
-        txBody,
-        TransactionWitnessSet.from_bytes(transactionWitnessSet.to_bytes()),
-      );
+      const { buildExpiredLoginTransaction } = await loadCardanoTx();
+      const transaction = await buildExpiredLoginTransaction({
+        builder: txBuilder,
+        utxos: await getTxUnspentOutputs(utxos),
+        outputAddress: walletState.usedAddress,
+        changeAddress: options?.deriveUtxosFrom || walletState.changeAddress,
+      });
 
       return { transaction };
     } catch (error) {
@@ -375,33 +279,13 @@ export function useTransactionHandler({
     }
   };
 
-  const filterUtxosByTokenType = (
-    utxos: TransactionUnspentOutputs,
-  ): TransactionUnspentOutputs => {
-    const utxosArray = Array.from({ length: utxos.len() }, (_, i) =>
-      utxos.get(i),
-    );
-
-    // Filter UTXOs to only include those without any native tokens/NFTs
-    const nativeTokenUtxos = utxosArray.filter((utxo) => {
-      const value = utxo.output().amount();
-      const multiAsset = value.multiasset();
-
-      // If no multiasset (only ADA), include it
-      if (!multiAsset) return true;
-
-      // If has any tokens, exclude it
-      return false;
-    });
-
-    const result = TransactionUnspentOutputs.new();
-    nativeTokenUtxos.forEach((utxo) => result.add(utxo));
-    return result;
-  };
+  const filterUtxosByTokenType = (utxos: UTxO[]): UTxO[] =>
+    // Only ADA-only UTxOs are spent, so no native tokens/NFTs are moved.
+    utxos.filter(isAdaOnlyUtxo);
 
   const buildFinalTx = async (
     walletApi: CardanoApiWallet,
-    certBuilder?: any,
+    certBuilder?: GovernanceTxParts,
     options?: { deriveUtxosFrom?: string },
   ) => {
     try {
@@ -414,92 +298,21 @@ export function useTransactionHandler({
       ) as Protocol;
       if (!protocolParams) throw new Error('No protocol params found');
 
-      const shelleyChangeAddress = Address.from_bech32(
-        options?.deriveUtxosFrom || walletState.changeAddress,
-      );
-
       const utxos = await getUtxos(walletApi, {
         address: options?.deriveUtxosFrom,
         external: Boolean(options?.deriveUtxosFrom),
       });
       if (!utxos?.length) throw new Error('No UTXOs available');
 
-      const txUnspentOutputs = await getTxUnspentOutputs(utxos);
-
-      const currentNetworkTime = Date.now() / 1000;
-      const mainnetShelleyStart = 1591566291; // UNIX timestamp
-      const estimatedMainnetSlot =
-        Math.floor(currentNetworkTime - mainnetShelleyStart) + 4492800; // Byron slots offset
-      const currentSlot = estimatedMainnetSlot; // Fallback estimate
-      const ttl = currentSlot + DEFAULT_TXN_TTL * 10; // Generous 10x TTL
-
-      const finalTxBuilder = TransactionBuilder.new(
-        TransactionBuilderConfigBuilder.new()
-          .fee_algo(
-            LinearFee.new(
-              BigNum.from_str(String(protocolParams.min_fee_a)),
-              BigNum.from_str(String(protocolParams.min_fee_b)),
-            ),
-          )
-          .pool_deposit(BigNum.from_str(protocolParams.pool_deposit))
-          .key_deposit(BigNum.from_str(protocolParams.key_deposit))
-          .coins_per_utxo_byte(
-            BigNum.from_str(String(protocolParams.coins_per_utxo_size)),
-          )
-          .max_value_size(protocolParams.max_val_size)
-          .max_tx_size(protocolParams.max_tx_size)
-          .prefer_pure_change(true)
-          .build(),
-      );
-
-      if (certBuilder) {
-        let newCertBuilder;
-        switch (true) {
-          case certBuilder instanceof Certificate:
-            newCertBuilder = (() => {
-              const builder = CertificatesBuilder.new();
-              builder.add(certBuilder);
-              return builder;
-            })();
-            break;
-          case certBuilder instanceof VotingBuilder:
-            finalTxBuilder.set_voting_builder(certBuilder);
-            break;
-          default:
-            newCertBuilder = certBuilder;
-        }
-        if (newCertBuilder) {
-          finalTxBuilder.set_certs_builder(newCertBuilder);
-        }
-      }
-      finalTxBuilder.set_ttl_bignum(BigNum.from_str(ttl.toString()));
-
-      //attempt to use only ADA UTXOs for building the transaction
-      const nativeTokenUtxos = filterUtxosByTokenType(txUnspentOutputs);
-      const changeConfig = ChangeConfig.new(shelleyChangeAddress);
-      // Use UTxO selection strategy 3
-      try {
-        finalTxBuilder.add_inputs_from_and_change(
-          nativeTokenUtxos,
-          3,
-          changeConfig,
-        );
-      } catch (e) {
-        console.error(e);
-        // Use UTxO selection strategy 2 if strategy 3 fails
-        finalTxBuilder.add_inputs_from_and_change(
-          nativeTokenUtxos,
-          2,
-          changeConfig,
-        );
-      }
-
-      const finalTx = finalTxBuilder.build_tx();
-      const transactionWitnessSet = TransactionWitnessSet.new();
-      const transaction = Transaction.new(
-        finalTx.body(),
-        TransactionWitnessSet.from_bytes(transactionWitnessSet.to_bytes()),
-      );
+      const { buildGovernanceTransaction, estimateTtlSlot } =
+        await loadCardanoTx();
+      const transaction = await buildGovernanceTransaction({
+        protocol: protocolParams,
+        utxos: filterUtxosByTokenType(await getTxUnspentOutputs(utxos)),
+        changeAddress: options?.deriveUtxosFrom || walletState.changeAddress,
+        parts: toGovernanceTxPartList(certBuilder),
+        ttlSlot: estimateTtlSlot(),
+      });
 
       return { transaction };
     } catch (error) {
@@ -513,7 +326,7 @@ export function useTransactionHandler({
     walletApi: CardanoApiWallet,
     options?: { deriveUtxosFrom?: string },
   ): Promise<{
-    transaction?: Transaction;
+    transaction?: string;
     signingKey?: string;
     message?: string;
   }> => {
@@ -630,27 +443,18 @@ export function useTransactionHandler({
       }
 
       try {
-        const transactionWitnessSet = TransactionWitnessSet.new();
-        const txHex = pendingTx.transaction.to_hex();
-        const txVkeyWitnessesHex = await walletApi.signTx(txHex, true);
-        const txVkeyWitnesses = TransactionWitnessSet.from_bytes(
-          Buffer.from(txVkeyWitnessesHex, 'hex') as any,
+        const txVkeyWitnessesHex = await walletApi.signTx(
+          pendingTx.transaction,
+          true,
         );
-
-        if (!txVkeyWitnesses.vkeys()) {
-          throw new Error('No vkey witnesses returned from wallet');
-        }
-
-        transactionWitnessSet.set_vkeys(txVkeyWitnesses.vkeys());
-
-        const signedTx = Transaction.new(
-          pendingTx.transaction.body(),
-          transactionWitnessSet,
+        const { assembleSignedTransaction, firstVkeyWitness } =
+          await loadCardanoTx();
+        const signedTx = assembleSignedTransaction(
+          pendingTx.transaction,
+          txVkeyWitnessesHex,
         );
         if (pendingTx.type === 'loginViaExpiredTxnSigning') {
-          const { signature, vkey } = JSON.parse(
-            signedTx.witness_set().vkeys().get(0).to_json(),
-          );
+          const { signature, vkey } = firstVkeyWitness(signedTx);
 
           if (txnModalState.resolve) {
             txnModalState.resolve({ signature, vkey });
@@ -664,7 +468,7 @@ export function useTransactionHandler({
           pendingTx.type === 'submitMetadataTxn'
         ) {
           //submit transaction after signing
-          const txHash = await walletApi.submitTx(signedTx.to_hex());
+          const txHash = await walletApi.submitTx(signedTx);
           if (txnModalState.resolve) {
             txnModalState.resolve({ resultHash: txHash });
           }
@@ -704,7 +508,7 @@ export function useTransactionHandler({
           if (!pendingTx?.transaction) {
             throw new Error('Transaction not prepared');
           }
-          cborHex = pendingTx.transaction.to_hex();
+          cborHex = pendingTx.transaction;
           cliFormat = {
             type: 'Unwitnessed Tx ConwayEra',
             description: 'Ledger Cddl Format',
@@ -715,9 +519,7 @@ export function useTransactionHandler({
           throw new Error('Invalid object to sign');
       }
 
-      const txJson = pendingTx.transaction
-        ? pendingTx.transaction.to_json()
-        : null;
+      const txCborHex = pendingTx.transaction ?? null;
 
       const blob = new Blob([JSON.stringify(cliFormat, null, 2)], {
         type:
@@ -738,13 +540,16 @@ export function useTransactionHandler({
       document.body.removeChild(a);
       window.URL.revokeObjectURL(url);
 
+      const txHash = pendingTx?.transaction
+        ? (await loadCardanoTx()).transactionId(pendingTx.transaction)
+        : '';
       setTxnModalState((prev) => ({
         ...prev,
         fileToDownload: fileName,
-        txHash: pendingTx?.transaction ? pendingTx.transaction.to_hex() : '',
+        txHash,
       }));
 
-      return txJson;
+      return txCborHex;
     } catch (error) {
       console.error('Download unsigned transaction failed:', error);
       throw error;
@@ -764,12 +569,11 @@ export function useTransactionHandler({
       } = txnModalState;
       const fileContent = await signedTxFile.text();
       const content = JSON.parse(fileContent) as BodyAfterSign;
-      let signedTx: Transaction;
+      const { firstVkeyWitness, parseTransactionCbor } = await loadCardanoTx();
+      let signedTx: string;
 
       if (objectToSign === 'transaction') {
-        signedTx = Transaction.from_hex(
-          Buffer.from((content as TxBody).cborHex, 'hex').toString('hex'),
-        );
+        signedTx = parseTransactionCbor((content as TxBody).cborHex);
       }
 
       if (txnModalState.resolve) {
@@ -806,8 +610,7 @@ export function useTransactionHandler({
                 });
                 break;
               case 'transaction':
-                const { signature, vkey } =
-                  signedTx.to_js_value().witness_set.vkeys[0];
+                const { signature, vkey } = firstVkeyWitness(signedTx);
                 txnModalState.resolve({ signature, key: vkey });
                 break;
               default:
@@ -815,7 +618,7 @@ export function useTransactionHandler({
             }
             break;
           case 'loginViaExpiredTxnSigning':
-            txnModalState.resolve(signedTx.to_js_value().witness_set.vkeys[0]);
+            txnModalState.resolve(firstVkeyWitness(signedTx));
             break;
           case 'delegationTxn':
           case 'submitMetadataTxn':
@@ -880,21 +683,19 @@ export function useTransactionHandler({
     }
   };
 
-  const handleSubmitTxToCardano = async (signedTx: Transaction) => {
+  const handleSubmitTxToCardano = async (signedTx: string) => {
     if (!signedTx) {
       throw new Error('No signed transaction provided');
     }
     try {
       if (txnModalState.currentWalletApi) {
-        const txHash = await txnModalState.currentWalletApi.submitTx(
-          signedTx.to_hex(),
-        );
+        const txHash = await txnModalState.currentWalletApi.submitTx(signedTx);
         return txHash as string;
       }
 
       //if walletApi is not available, use the mutateAsync function
       const txHash = await mutateAsync({
-        tx: signedTx.to_hex(),
+        tx: signedTx,
       });
       return txHash as string;
     } catch (err) {

@@ -187,15 +187,21 @@ importers:
       '@emotion/styled':
         specifier: 11.14.1
         version: 11.14.1(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1)
-      '@emurgo/cardano-serialization-lib-asmjs':
-        specifier: 17.0.0
-        version: 17.0.0
       '@hookform/resolvers':
         specifier: 7.0.7
         version: 7.0.7(react-hook-form@7.92.0(@types/react@19.3.0)(react@19.3.1))(zod@4.6.7)
+      '@meshsdk/common':
+        specifier: 1.9.1
+        version: 1.9.1
       '@meshsdk/core':
         specifier: 1.9.1
         version: 1.9.1(@bufbuild/protobuf@1.10.1)(@harmoniclabs/bytestring@1.0.0)(@harmoniclabs/crypto@0.3.2)(debug@4.4.3(supports-color@8.1.1))(rxjs@7.8.2)(supports-color@8.1.1)
+      '@meshsdk/core-cst':
+        specifier: 1.9.1
+        version: 1.9.1(@harmoniclabs/bytestring@1.0.0)(@harmoniclabs/crypto@0.3.2)(rxjs@7.8.2)
+      '@meshsdk/transaction':
+        specifier: 1.9.1
+        version: 1.9.1(@harmoniclabs/bytestring@1.0.0)(@harmoniclabs/crypto@0.3.2)(rxjs@7.8.2)
       '@mui/icons-material':
         specifier: 9.5.0
         version: 9.5.0(@mui/material@9.5.0(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.1)(supports-color@8.1.1))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(react@19.3.1)
@@ -633,9 +639,6 @@ packages:
 
   '@emurgo/cardano-message-signing-nodejs@1.1.0':
     resolution: {integrity: sha512-PQRc8K8wZshEdmQenNUzVtiI8oJNF/1uAnBhidee5C4o1l2mDLOW+ur46HWHIFKQ6x8mSJTllcjMscHgzju0gQ==}
-
-  '@emurgo/cardano-serialization-lib-asmjs@17.0.0':
-    resolution: {integrity: sha512-u8GUsf+tFTj77p+Ke451Y9t1z9U3ynoZsfoS5FWjskH/Q/TFNXH9LEyVQRtYKkfDbaoF0Er/pHiLE2w4LP36oQ==}
 
   '@eslint-community/eslint-utils@4.10.1':
     resolution: {integrity: sha512-cuadcxVFE8sDK6iWJbs8Sn0av2Nrh2QSGQhVlBW9AaAHqHwjWsZHT8LJ4hFGPh7ASBV2deFdM7H/DPjulmh8rg==}
@@ -5275,8 +5278,6 @@ snapshots:
   '@emotion/weak-memoize@0.4.0': {}
 
   '@emurgo/cardano-message-signing-nodejs@1.1.0': {}
-
-  '@emurgo/cardano-serialization-lib-asmjs@17.0.0': {}
 
   '@eslint-community/eslint-utils@4.10.1(eslint@10.15.0(jiti@2.7.0)(supports-color@8.1.1))':
     dependencies:

@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useState } from 'react';
-import { CertificatesBuilder } from '@emurgo/cardano-serialization-lib-asmjs';
+import type { GovernanceCertificate } from '@/lib/cardano/governance';
 import { useGlobalNotifications } from '@/context/globalNotificationContext';
 import { useGetSingleDRepQuery } from './useGetSingleDRepQuery';
 import { useQueryClient } from '@tanstack/react-query';
@@ -40,26 +40,27 @@ export const useDelegateTodRep = () => {
         throw new Error('Cannot get deposit amount for sole voter');
       }
 
-      const certBuilder = CertificatesBuilder.new();
+      // Order matters and is kept: retire own DRep, register stake, delegate.
+      const certificates: GovernanceCertificate[] = [];
 
       if (dRep?.is_registered_as_sole_voter) {
         const retirementCert = await buildDRepRetirementCert(
           dRep?.deposit?.toString(),
         );
-        certBuilder.add(retirementCert);
+        certificates.push(retirementCert);
       }
 
       if (!registeredStakeKeysListState.length) {
         const stakeKeyRegCert = await buildStakeKeyRegCert();
-        certBuilder.add(stakeKeyRegCert);
+        certificates.push(stakeKeyRegCert);
       }
 
       const voteDelegationCert = await buildVoteDelegationCert(dRepId);
-      certBuilder.add(voteDelegationCert);
+      certificates.push(voteDelegationCert);
 
       const txResult = await signAndSubmitTransaction(
         'delegationTxn',
-        certBuilder as any,
+        certificates,
         {
           disableDownload: activeWallet === AuthMethod.HOT_WALLET,
           disableSigning: activeWallet === AuthMethod.LOGIN_FILE,

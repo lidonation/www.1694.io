@@ -6,36 +6,40 @@ Target: `release/2.0.0`. Audit date: **18 November 2026**. All **152 direct decl
 
 The strict frontend preset's **52 React Compiler errors** in existing state/ref code are fixed; lint passes with no rule relaxed. Passing production builds do not substitute for lint (Next 16 no longer runs it in builds). Wallet-extension signing and live-service smoke tests still need human preview QA; no deployment or production service access was performed.
 
+After the audit, the frontend replaced `@emurgo/cardano-serialization-lib-asmjs` with the Mesh packages `@meshsdk/core-cst`, `@meshsdk/transaction` and `@meshsdk/common` 1.9.1 (npm `latest` on 21 November 2026), which `@meshsdk/core` already installed; the counts above predate that change.
+
 ## Version baseline
 
-| Package                                   | Selected version |
-| ----------------------------------------- | ---------------- |
-| `next`                                    | `16.4.6`         |
-| `react`                                   | `19.3.1`         |
-| `@mui/material`                           | `9.5.0`          |
-| `next-intl`                               | `4.15.1`         |
-| `@tanstack/react-query`                   | `5.108.0`        |
-| `@meshsdk/core`                           | `1.9.1`          |
-| `@emurgo/cardano-serialization-lib-asmjs` | `17.0.0`         |
-| `@nestjs/core`                            | `12.5.1`         |
-| `typeorm`                                 | `1.1.3`          |
-| `bullmq`                                  | `6.7.7`          |
-| `ioredis`                                 | `6.0.0`          |
-| `vitest`                                  | `5.1.1`          |
-| `vite` (test transform only)              | `8.3.8`          |
-| `eslint`                                  | `10.15.0`        |
-| `typescript`                              | `6.0.3`          |
+| Package                      | Selected version |
+| ---------------------------- | ---------------- |
+| `next`                       | `16.4.6`         |
+| `react`                      | `19.3.1`         |
+| `@mui/material`              | `9.5.0`          |
+| `next-intl`                  | `4.15.1`         |
+| `@tanstack/react-query`      | `5.108.0`        |
+| `@meshsdk/core`              | `1.9.1`          |
+| `@meshsdk/core-cst`          | `1.9.1`          |
+| `@meshsdk/transaction`       | `1.9.1`          |
+| `@meshsdk/common`            | `1.9.1`          |
+| `@nestjs/core`               | `12.5.1`         |
+| `typeorm`                    | `1.1.3`          |
+| `bullmq`                     | `6.7.7`          |
+| `ioredis`                    | `6.0.0`          |
+| `vitest`                     | `5.1.1`          |
+| `vite` (test transform only) | `8.3.8`          |
+| `eslint`                     | `10.15.0`        |
+| `typescript`                 | `6.0.3`          |
 
 - Runtime and Node-based CI: **Node 26.13.1 LTS**, with pnpm 12.21.0 (pinned in each `packageManager`; images and CI run `npm install -g pnpm@12.21.0` because Node 26 ships no Corepack). Docker/CI versions are checked against the manifests. Existing Docker 27 tooling is pinned to concrete 27.5.1 tags; other infrastructure versions are not upgraded.
 - **Compiler exception:** npm latest is TypeScript 7.0.2, but the current TypeScript ESLint parser supports `>=4.8.4 <6.1.0`. 6.0.3 is the newest supported release; do not force 7 or disable type-aware parsing. Re-audit when the parser supports 7.
 - MUI Lab's official `latest` remains a beta; its package is retained for the active timeline components, aligned with MUI 9.
-- Next retains Webpack for existing Cardano/WASM integration. Use `next build --webpack`; this is not a Turbopack migration. The current `proxy.js` convention, asynchronous locale configuration and MUI slots/system styles preserve the existing routes/layouts.
+- Next keeps `next build --webpack`; this is not a Turbopack migration. The frontend serialization library has been replaced by MeshSDK, and the Webpack WebAssembly configuration it needed is removed (see spec 06). The current `proxy.js` convention, asynchronous locale configuration and MUI slots/system styles preserve the existing routes/layouts.
 - Tests run on Vitest 5 (replacing Jest 30, ts-jest and Next's Jest adapter). ESM-only dependencies load natively. Vite 8's Oxc transform emits Nest's decorator metadata from each service's tsconfig. Vitest APIs are imported explicitly, so no runner globals are typed; Cypress types are checked in their own project, not suppressed. See [spec 06's pnpm/Vitest amendment](specs/06-release2-dependencies.md#amendment-pnpm-and-vitest-21-november-2026) for the strict-install declarations and build-script approvals.
 - Explicit `strict: false` in the services preserves their pre-upgrade compiler default; no existing strict flag is relaxed. Full `typecheck` includes tests/scripts, while production builds exclude them. Queue build output remains `dist/src/main.js`; the wider development root permits the quota integration's shared backend migration import.
 
 ## Removal audit
 
-- **frontend**: `@babel/core`, `@babel/preset-env`, `@mdxeditor/editor`, `@sentry/nextjs`, `@tiptap/core`, `@tiptap/extension-blockquote`, `@tiptap/extension-bold`, `@tiptap/extension-bullet-list`, `@tiptap/extension-code`, `@tiptap/extension-code-block`, `@tiptap/extension-heading`, `@tiptap/extension-highlight`, `@tiptap/extension-image`, `@tiptap/extension-italic`, `@tiptap/extension-link`, `@tiptap/extension-list-item`, `@tiptap/extension-ordered-list`, `@tiptap/extension-strike`, `@tiptap/extension-superscript`, `@tiptap/extension-table`, `@tiptap/extension-table-cell`, `@tiptap/extension-table-header`, `@tiptap/extension-table-row`, `@tiptap/extension-text-style`, `@tiptap/pm`, `@tiptap/react`, `@tiptap/starter-kit`, `@types/js-cookie`, `autoprefixer`, `babel-jest`, `js-cookie`, `react-easy-infinite-scroll-hook`, `react-infinite-scroll-component`, `react-query`.
+- **frontend**: `@babel/core`, `@babel/preset-env`, `@emurgo/cardano-serialization-lib-asmjs` (replaced by MeshSDK), `@mdxeditor/editor`, `@sentry/nextjs`, `@tiptap/core`, `@tiptap/extension-blockquote`, `@tiptap/extension-bold`, `@tiptap/extension-bullet-list`, `@tiptap/extension-code`, `@tiptap/extension-code-block`, `@tiptap/extension-heading`, `@tiptap/extension-highlight`, `@tiptap/extension-image`, `@tiptap/extension-italic`, `@tiptap/extension-link`, `@tiptap/extension-list-item`, `@tiptap/extension-ordered-list`, `@tiptap/extension-strike`, `@tiptap/extension-superscript`, `@tiptap/extension-table`, `@tiptap/extension-table-cell`, `@tiptap/extension-table-header`, `@tiptap/extension-table-row`, `@tiptap/extension-text-style`, `@tiptap/pm`, `@tiptap/react`, `@tiptap/starter-kit`, `@types/js-cookie`, `autoprefixer`, `babel-jest`, `js-cookie`, `react-easy-infinite-scroll-hook`, `react-infinite-scroll-component`, `react-query`.
 - **backend**: `@faker-js/faker`, `@nestjs/mapped-types`, `source-map-support`, `ts-loader`.
 - **queue-backend**: `@eslint/eslintrc`, `@swc/cli`, `@swc/core`, `source-map-support`, `ts-loader`.
 
