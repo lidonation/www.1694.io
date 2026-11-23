@@ -1,3 +1,6 @@
+import { Note } from 'src/entities/note.entity';
+import { NoteReader } from 'src/note/note-reader.contract';
+import { noteVisibility } from 'src/note/note-visibility';
 import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource, SelectQueryBuilder } from 'typeorm';
@@ -263,6 +266,7 @@ export class GovernanceService {
   async getDRepTimeline(
     voterId: string,
     options: {
+      reader?: NoteReader;
       cursor?: string;
       filterValues?: string[];
       minItems?: number;
@@ -329,7 +333,13 @@ export class GovernanceService {
         options.filterValues,
       ),
       this.fetchVotesInRange(voterId, startTime, endTime, options.filterValues),
-      this.fetchNotesInRange(voterId, startTime, endTime, options.filterValues),
+      this.fetchNotesInRange(
+        voterId,
+        startTime,
+        endTime,
+        options.filterValues,
+        options.reader ?? { delegatedDrepIds: [] },
+      ),
     ]);
 
     // Batch-load delegator voting power for events missing total_stake in metadata
@@ -676,6 +686,7 @@ export class GovernanceService {
     startTime: Date,
     endTime: Date,
     filterValues?: string[],
+    reader: NoteReader = { delegatedDrepIds: [] },
   ) {
     if (
       filterValues &&
@@ -683,16 +694,22 @@ export class GovernanceService {
       !filterValues.includes('note')
     )
       return [];
-    const query = `
-        SELECT n.* FROM note n
-        LEFT JOIN signature s ON s."drepId" = n."drepId"
-        WHERE (s.drep_bech32 = $1 OR s."voterId" = $1) AND n.\"updatedAt\" >= $2 AND n.\"updatedAt\" < $3
-    `;
-    return await this.governanceDataSource.query(query, [
-      voterId,
-      startTime,
-      endTime,
-    ]);
+    const query = this.governanceDataSource
+      .getRepository(Note)
+      .createQueryBuilder('note')
+      .select('note.*')
+      .where(
+        `EXISTS (
+        SELECT 1 FROM signature s WHERE s."drepId" = note."drepId"
+        AND (s.drep_bech32 = :voterId OR s."voterId" = :voterId)
+      )`,
+        { voterId },
+      )
+      .andWhere('note.updatedAt >= :startTime AND note.updatedAt < :endTime', {
+        startTime,
+        endTime,
+      });
+    return query.andWhere(noteVisibility(reader, query)).getRawMany();
   }
 
   private getEpochNo(timestamp: number): number {

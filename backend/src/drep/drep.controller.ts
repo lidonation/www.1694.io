@@ -3,21 +3,27 @@ import {
   Controller,
   DefaultValuePipe,
   Get,
+  Header,
   Param,
   ParseIntPipe,
   Post,
   Query,
+  Req,
   Res,
   UseGuards,
 } from '@nestjs/common';
 import { createDrepDto, ValidateMetadataDTO } from 'src/dto';
 import { DrepService } from './drep.service';
 import { VoterService } from 'src/voter/voter.service';
-import { Delegation } from 'src/common/types';
 import { lastValueFrom } from 'rxjs';
-import { Response } from 'express';
+import { Request, Response } from 'express';
 import { MiscellaneousService } from 'src/miscellaneous/miscellaneous.service';
 import { JwtAuthGuard } from 'src/auth/guards/jwt.guard';
+
+import { OptionalSessionGuard } from 'src/auth/guards/optional-session.guard';
+import { SessionUser } from 'src/auth/session.contract';
+import { NoteReader } from 'src/note/note-reader.contract';
+import { delegatedDrepIds } from 'src/note/note-visibility';
 
 @Controller('dreps')
 export class DrepController {
@@ -80,11 +86,12 @@ export class DrepController {
     return this.drepService.getSingleDrepViaVoterID(voterId);
   }
 
+  @Header('Cache-Control', 'private, no-store')
+  @UseGuards(OptionalSessionGuard)
   @Get(':voterId/activity')
   async getDrepActivity(
     @Param('voterId') voterId: string,
-    @Query('stakeKey') stakeKey?: string,
-    @Query('stakeKeyBech32') stakeKeyBech32?: string,
+    @Req() req: Request & { user?: SessionUser },
     @Query('cursor') cursor?: string,
     @Query('endTimeCursor') endTimeCursor?: number,
     @Query('startTimeCursor') startTimeCursor?: number,
@@ -94,21 +101,27 @@ export class DrepController {
     @Query('maxRecursionDepth') maxRecursionDepth: number = 3,
     @Query('loadDirection') loadDirection: string = 'older',
   ) {
-    let delegation: Delegation = null;
-    const dRep = await this.drepService.getVoltaireDRepViaVoterID(voterId);
-
-    if (stakeKey) {
-      delegation =
-        await this.voterService.getAdaHolderCurrentDelegation(stakeKey);
+    let reader: NoteReader = { delegatedDrepIds: [] };
+    if (req.user?.stakeKey) {
+      try {
+        const delegation =
+          await this.voterService.getAdaHolderCurrentDelegation(
+            req.user.stakeKey,
+          );
+        reader = {
+          stakeKey: req.user.stakeKey,
+          delegatedDrepIds: delegatedDrepIds(delegation?.drep_view),
+        };
+      } catch {
+        // Use the anonymous reader when the current lookup is unavailable.
+      }
     }
 
     const drepTimeline = await lastValueFrom(
       this.drepService.getDrepTimelineWithMinItems({
-        dRep,
         voterId,
-        stakeKeyBech32,
+        reader,
         cursor,
-        delegation,
         endTimeCursor,
         startTimeCursor,
         filterValues,
