@@ -2,9 +2,10 @@
 import { QUERY_KEYS } from '@/constants/queryKeys';
 import { useQuery } from 'react-query';
 import { getDRepTimeline } from '@/services/requests/getDRepTimeline';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useGlobalNotifications } from '@/context/globalNotificationContext';
-import { convertDrepPhraseToCIP105, formatNumberTimeToReadable } from '@/lib';
+import { convertDrepPhraseToCIP105 } from '@/lib';
+import { useNoteReaderKey } from './useNoteReaderKey';
 import { useWallet } from '@/context/globalContext';
 
 export const useGetDRepTimelineQuery = (
@@ -19,12 +20,20 @@ export const useGetDRepTimelineQuery = (
   } = useWallet();
   const { addWarningAlert } = useGlobalNotifications();
 
-  const queryParamsRef = useRef({
+  const readerKey = useNoteReaderKey();
+  const scope = JSON.stringify([
+    readerKey,
     filterValues,
     stakeKey,
     stakeKeyBech32,
     idOrVoterId,
-  });
+  ]);
+  const [queryScope, setQueryScope] = useState(scope);
+  const currentScopeRef = useRef(scope);
+  const scopeChanged = queryScope !== scope;
+  useLayoutEffect(() => {
+    currentScopeRef.current = scope;
+  }, [scope]);
 
   const [loadDirection, setLoadDirection] = useState<'older' | 'newer'>(
     'older',
@@ -36,35 +45,23 @@ export const useGetDRepTimelineQuery = (
   const [prevCursor, setPrevCursor] = useState<string | null>(null);
 
   useEffect(() => {
-    const prevQueryParams = queryParamsRef.current;
-
-    const paramsHaveChanged =
-      JSON.stringify(prevQueryParams.filterValues) !==
-        JSON.stringify(filterValues) ||
-      prevQueryParams.stakeKey !== stakeKey ||
-      prevQueryParams.stakeKeyBech32 !== stakeKeyBech32 ||
-      JSON.stringify(prevQueryParams.idOrVoterId) !==
-        JSON.stringify(idOrVoterId);
-
-    if (paramsHaveChanged) {
+    if (queryScope !== scope) {
+      setQueryScope(scope);
       setEpochs([]);
       setIsInitialLoad(true);
       setCursor(undefined);
+      setLoadDirection('older');
       setHasNextPage(true);
       setHasPrevPage(false);
+      setNextCursor(null);
+      setPrevCursor(null);
     }
-
-    queryParamsRef.current = {
-      filterValues,
-      stakeKey,
-      stakeKeyBech32,
-      idOrVoterId,
-    };
-  }, [filterValues, stakeKey, stakeKeyBech32, idOrVoterId]);
+  }, [scope, queryScope]);
 
   const { isLoading } = useQuery({
     queryKey: [
       QUERY_KEYS.getDRepTimelineKey,
+      readerKey,
       idOrVoterId,
       cursor,
       filterValues,
@@ -75,7 +72,7 @@ export const useGetDRepTimelineQuery = (
     ],
     queryFn: async () => {
       const cip105Id = convertDrepPhraseToCIP105(idOrVoterId as string);
-      return await getDRepTimeline(
+      const data = await getDRepTimeline(
         cip105Id,
         stakeKey,
         stakeKeyBech32,
@@ -86,11 +83,18 @@ export const useGetDRepTimelineQuery = (
         minItems,
         loadDirection,
       );
+      return { data, scope };
     },
     enabled:
-      typeof window !== 'undefined' && !!idOrVoterId && filterValues !== null,
+      typeof window !== 'undefined' &&
+      !!idOrVoterId &&
+      filterValues !== null &&
+      !scopeChanged,
     refetchOnWindowFocus: false,
-    onSuccess: (newData) => {
+    keepPreviousData: false,
+    cacheTime: 0,
+    onSuccess: ({ data: newData, scope: responseScope }) => {
+      if (responseScope !== currentScopeRef.current) return;
       const incomingEpochs = newData?.epochs || [];
 
       if (incomingEpochs.length === 0 && isInitialLoad) {
@@ -154,14 +158,14 @@ export const useGetDRepTimelineQuery = (
   });
 
   return {
-    DRepActivity: epochs, // Map epochs to activity for existing components to start with
-    epochs,
+    DRepActivity: scopeChanged ? [] : epochs, // Map epochs to activity for existing components to start with
+    epochs: scopeChanged ? [] : epochs,
     isDRepActivityLoading: isLoading,
-    isInitialLoad: isInitialLoad,
-    hasNextPage,
-    hasPrevPage,
-    nextCursor,
-    prevCursor,
+    isInitialLoad: scopeChanged || isInitialLoad,
+    hasNextPage: scopeChanged || hasNextPage,
+    hasPrevPage: !scopeChanged && hasPrevPage,
+    nextCursor: scopeChanged ? null : nextCursor,
+    prevCursor: scopeChanged ? null : prevCursor,
     setCursor,
     setLoadDirection,
     loadDirection,

@@ -57,11 +57,15 @@ it.each(['https://govtool.example/users/edit', '//govtool.example/users/edit'])(
   },
 );
 
-it('attaches the session to all three note-reading calls and omits it after sign-out', async () => {
+it('attaches the session to notes and timeline calls and omits it after sign-out', async () => {
   const { getNotes } = await import('@/services/requests/getNotes');
   const { getSingleNote } = await import('@/services/requests/getSingleNote');
   const { getComments } = await import('@/services/requests/getComments');
+  const { getDRepTimeline } = await import(
+    '@/services/requests/getDRepTimeline'
+  );
   const read = async () => {
+    await getDRepTimeline('drep');
     await getNotes({ stakeKey: 'stake', stakeKeyBech32: 'stake-bech32' });
     await getSingleNote(1);
     await getComments(1, 'note');
