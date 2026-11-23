@@ -1,3 +1,4 @@
+import { NoteReader } from 'src/note/note-reader.contract';
 import {
   HttpException,
   HttpStatus,
@@ -401,14 +402,27 @@ export class DrepService {
 
   getDrepTimelineWithMinItems({
     voterId,
+    reader = { delegatedDrepIds: [] },
     cursor,
     filterValues,
     minItems = 10,
     loadDirection = 'older',
-  }: any): Observable<TimelineResponse> {
+  }: {
+    voterId: string;
+    reader?: NoteReader;
+    cursor?: string;
+    filterValues?: string[];
+    minItems?: number;
+    loadDirection?: string;
+    endTimeCursor?: number;
+    startTimeCursor?: number;
+    recursionDepth?: number;
+    maxRecursionDepth?: number;
+  }): Observable<TimelineResponse> {
     // Directly expose the structured epoch grouping from governance service
     return from(
       this.governanceService.getDRepTimeline(voterId, {
+        reader,
         cursor,
         filterValues,
         minItems,

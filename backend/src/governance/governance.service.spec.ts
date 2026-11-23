@@ -70,6 +70,8 @@ describe('GovernanceService Grouping Logic', () => {
           useValue: {
             getRepository: jest.fn().mockReturnValue({
               createQueryBuilder: jest.fn().mockReturnValue({
+                select: jest.fn().mockReturnThis(),
+                getRawMany: jest.fn().mockResolvedValue([]),
                 leftJoin: jest.fn().mockReturnThis(),
                 addSelect: jest.fn().mockReturnThis(),
                 where: jest.fn().mockReturnThis(),

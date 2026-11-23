@@ -8,11 +8,15 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { of, throwError } from 'rxjs';
+import { JwtService } from '@nestjs/jwt';
+import { getDataSourceToken } from '@nestjs/typeorm';
 
 function buildService(cxUrl: string, http: { get: jest.Mock }) {
   return Test.createTestingModule({
     providers: [
       ActionsProposalsService,
+      JwtService,
+      { provide: getDataSourceToken(), useValue: {} },
       { provide: HttpService, useValue: http },
       {
         provide: ConfigService,

@@ -6,8 +6,20 @@ import {
   Param,
   Post,
   Query,
+  UseGuards,
+  ValidationPipe,
 } from '@nestjs/common';
 import { ActionsProposalsService } from './actions-proposals.service';
+import {
+  ProposalCommentRequest,
+  ProposalVoteRequest,
+} from './dto/proposal-relay.dto';
+import { GovtoolAuthorizationGuard } from './govtool-authorization.guard';
+
+const relayValidation = new ValidationPipe({
+  transform: true,
+  whitelist: true,
+});
 
 @Controller('actions-proposals')
 export class ActionsProposalsController {
@@ -61,8 +73,9 @@ export class ActionsProposalsController {
   }
 
   @Post(':id/comments')
+  @UseGuards(GovtoolAuthorizationGuard)
   createComment(
-    @Body() commentData: any,
+    @Body(relayValidation) commentData: ProposalCommentRequest,
     @Headers('authorization') authorization: string,
   ) {
     return this.actionsProposalsService.createComment(
@@ -72,8 +85,9 @@ export class ActionsProposalsController {
   }
 
   @Post('/poll/votes')
+  @UseGuards(GovtoolAuthorizationGuard)
   createVote(
-    @Body() voteData: any,
+    @Body(relayValidation) voteData: ProposalVoteRequest,
     @Headers('authorization') authorization: string,
   ) {
     return this.actionsProposalsService.createVote(voteData, authorization);

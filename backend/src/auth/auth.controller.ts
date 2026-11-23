@@ -6,6 +6,9 @@ import {
   HttpException,
   Post,
   Query,
+  Req,
+  UseGuards,
+  ParseIntPipe,
 } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import {
@@ -20,6 +23,12 @@ import {
   verifySignatureFromLoginFile,
   verifyTxWitness,
 } from 'src/utils/cardano-utils';
+
+import { StoredProviderGuard } from './guards/stored-provider.guard';
+import { SessionUser } from './session.contract';
+import { Request } from 'express';
+
+type SessionRequest = Request & { user: SessionUser };
 
 @Controller('auth')
 export class AuthController {
@@ -73,61 +82,98 @@ export class AuthController {
   }
 
   @Get('oauth/providers')
-  async getOAuthProviders(
-    @Query('stakeKeyBech32')
-    stakeKeyBech32: string,
-  ) {
-    return this.authService.getOAuthProvidersByStakeKeyBech32(stakeKeyBech32);
+  @UseGuards(StoredProviderGuard)
+  async getOAuthProviders(@Req() request: SessionRequest) {
+    return this.authService.getOAuthProvidersByStakeKeyBech32(
+      request.user.stakeKey,
+    );
   }
 
   @Get('oauth/provider')
+  @UseGuards(StoredProviderGuard)
   async getOAuthProvider(
-    @Query('stakeKeyBech32')
-    stakeKeyBech32: string,
-    @Query('provider')
-    provider: OAuthProviderType,
+    @Req() request: SessionRequest,
+    @Query('provider') provider: OAuthProviderType,
   ) {
-    return this.authService.getOAuthProviderBy(provider, stakeKeyBech32);
+    return this.authService.getOAuthProviderBy(provider, request.user.stakeKey);
   }
 
   @Get('oauth/provider/check')
+  @UseGuards(StoredProviderGuard)
   async getOAuthProviderCheck(
-    @Query('stakeKeyBech32')
-    stakeKeyBech32: string,
-    @Query('provider')
-    provider: OAuthProviderType,
+    @Req() request: SessionRequest,
+    @Query('provider') provider: OAuthProviderType,
   ) {
-    return this.authService.getOAuthProviderCheck(stakeKeyBech32, provider);
+    return this.authService.getOAuthProviderCheck(
+      request.user.stakeKey,
+      provider,
+    );
   }
 
   @Post('oauth/add')
-  async addOAuthProvider(@Body() addOAuthPayload: CreateOAuthDto) {
-    return this.authService.addOAuthProvider(addOAuthPayload);
+  @UseGuards(StoredProviderGuard)
+  async addOAuthProvider(
+    @Req() request: SessionRequest,
+    @Body() payload: CreateOAuthDto,
+  ) {
+    const {
+      provider,
+      accessToken,
+      refreshToken,
+      expiresAt,
+      metadata,
+      providerUserId,
+    } = payload;
+    return this.authService.addOAuthProvider({
+      provider,
+      accessToken,
+      refreshToken,
+      expiresAt,
+      metadata,
+      providerUserId,
+      stakeKeyBech32: request.user.stakeKey,
+    });
   }
 
   @Post('oauth/refresh')
+  @UseGuards(StoredProviderGuard)
   async initiateRefreshOAuth(
-    @Body()
-    refreshOAuthPayload: {
-      stakeKeyBech32: string;
-      provider: OAuthProviderType;
-    },
+    @Req() request: SessionRequest,
+    @Body('provider') provider: OAuthProviderType,
   ) {
-    return this.authService.refreshOAuthProvider(refreshOAuthPayload);
+    return this.authService.refreshOAuthProvider({
+      provider,
+      stakeKeyBech32: request.user.stakeKey,
+    });
   }
 
   @Post('oauth/update')
-  async updateOAuthProvider(@Body() updateOAuthPayload: UpdateOAuthDto) {
-    return this.authService.updateOAuthProvider(updateOAuthPayload);
+  @UseGuards(StoredProviderGuard)
+  async updateOAuthProvider(
+    @Req() request: SessionRequest,
+    @Body() payload: UpdateOAuthDto,
+  ) {
+    const { provider, accessToken, refreshToken, expiresAt, providerUserId } =
+      payload;
+    return this.authService.updateOAuthProvider({
+      provider,
+      accessToken,
+      refreshToken,
+      expiresAt,
+      providerUserId,
+      stakeKeyBech32: request.user.stakeKey,
+    });
   }
 
   @Delete('oauth/delete')
+  @UseGuards(StoredProviderGuard)
   async deleteOAuthProvider(
-    @Query('stakeKeyBech32')
-    stakeKeyBech32: string,
-    @Query('providerId')
-    providerId: number,
+    @Req() request: SessionRequest,
+    @Query('providerId', ParseIntPipe) providerId: number,
   ) {
-    return this.authService.deleteOAuthProvider(stakeKeyBech32, providerId);
+    return this.authService.deleteOAuthProvider(
+      request.user.stakeKey,
+      providerId,
+    );
   }
 }

@@ -83,6 +83,7 @@ export class UnifiedLoginDto {
 }
 
 export class JwtPayload {
+  sessionVersion?: number;
   sub?: number; // signature.id
   stakeKey: string;
   voterId?: string;

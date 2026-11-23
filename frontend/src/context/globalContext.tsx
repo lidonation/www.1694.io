@@ -73,6 +73,7 @@ import { ClaimedProfile, SingleDRep } from '../../types/api';
 import { getSingleDRepViaVoterId } from '@/services/requests/getSingleDrepViaVoterId';
 import SaveJwtModal from '@/components/molecules/SaveJwtTokenModal';
 import { ExternalOAuthMetadata, OAuthProviderType } from '@/models/oauth';
+import { syncSavedGovToolSession } from '@/lib/savedGovTool';
 import { useOAuth } from '@/hooks/useOAuth';
 
 export type StepStatus = 'success' | 'active' | 'pending' | 'update';
@@ -549,29 +550,15 @@ export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
   }, [claimedProfiles, isClaimedProfilesLoading]);
 
   useEffect(() => {
-    if (oAuthProviders && oAuthProviders.length > 0) {
-      oAuthProviders.forEach((provider) => {
-        switch (provider.provider) {
-          case OAuthProviderType.GOVTOOLS:
-            if (provider.accessToken) {
-              setUser((prevUser) => ({
-                ...prevUser,
-                externalLogins: {
-                  ...prevUser.externalLogins,
-                  [OAuthProviderType.GOVTOOLS]: {
-                    jwt: provider.accessToken,
-                    expiresAt: provider.expiresAt,
-                    metadata: provider.metadata,
-                  },
-                },
-              }));
-            }
-            break;
-          default:
-            break;
-        }
-      });
-    }
+    if (!oAuthProviders) return;
+    const govtools = syncSavedGovToolSession(oAuthProviders);
+    setUser((prev) => ({
+      ...prev,
+      externalLogins: {
+        ...prev.externalLogins,
+        [OAuthProviderType.GOVTOOLS]: govtools,
+      },
+    }));
   }, [oAuthProviders]);
 
   /**
