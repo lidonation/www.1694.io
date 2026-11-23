@@ -6,14 +6,23 @@ import {
   Param,
   Post,
   Res,
-  StreamableFile,
   UploadedFile,
   UseInterceptors,
 } from '@nestjs/common';
 import { AttachmentService } from './attachment.service';
 import { Response } from 'express';
-import { Attachment } from 'src/entities/attachment.entity';
+import { AttachmentTypeName } from 'src/entities/attachment.entity';
 import { FileInterceptor } from '@nestjs/platform-express';
+
+const mediaTypes: Record<AttachmentTypeName, string> = {
+  [AttachmentTypeName.PNG]: 'image/png',
+  [AttachmentTypeName.JPG]: 'image/jpeg',
+  [AttachmentTypeName.GIF]: 'image/gif',
+  [AttachmentTypeName.SVG]: 'image/svg+xml',
+  [AttachmentTypeName.WEBP]: 'image/webp',
+  [AttachmentTypeName.PDF]: 'application/pdf',
+  [AttachmentTypeName.Link]: 'application/octet-stream',
+};
 
 @Controller('attachments')
 export class AttachmentController {
@@ -22,8 +31,7 @@ export class AttachmentController {
   async getAttachment(
     @Param('attachmentName') name: string,
     @Res() res: Response,
-  ): Promise<StreamableFile | any> {
-    //pipe the attachment
+  ): Promise<Response> {
     const attachment =
       await this.attachmentService.getSingleAttachmentByName(name);
     if (!attachment) {
@@ -31,15 +39,15 @@ export class AttachmentController {
         .status(HttpStatus.NOT_FOUND)
         .json({ message: 'Attachment not found' });
     }
-    res.setHeader('Content-Type', attachment.attachmentType);
-    //set inline for images, otherwise download eg pdf
-    // if (attachment.attachmentType.includes('pdf')) {
-    //   res.setHeader(
-    //     'Content-Disposition',
-    //     `attachment; filename=${attachment.name}`,
-    //   );
-    // } else {
-    // }
+    res.setHeader('Content-Type', mediaTypes[attachment.attachmentType]);
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    if (attachment.attachmentType === AttachmentTypeName.SVG) {
+      // SVG uploads are untrusted documents when opened directly, not just images.
+      res.setHeader(
+        'Content-Security-Policy',
+        "sandbox; default-src 'none'; style-src 'unsafe-inline'; img-src data:",
+      );
+    }
     res.setHeader('Content-Disposition', `inline; filename=${attachment.name}`);
     return res.send(attachment.url);
   }

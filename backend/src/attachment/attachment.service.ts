@@ -1,6 +1,9 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { Jimp, JimpMime } from 'jimp';
+import { randomBytes } from 'node:crypto';
+import { extname } from 'node:path';
 import {
+  Attachment,
   AttachmentParentEntityType,
   AttachmentTypeName,
 } from 'src/entities/attachment.entity';
@@ -88,36 +91,17 @@ export class AttachmentService {
     mimeType: string,
     parentId: number,
     parentEntity: string,
-  ) {
-    try {
-      const newAttachment = {
-        url: attachment.buffer,
-        name: attachment.originalname,
-        parententity: this.parseEntityType(parentEntity),
-        parentid: !String(parentId).includes('null') ? parentId : undefined,
-        attachmentType: await this.parseMimeType(mimeType),
-      };
-
-      return await this.attachmentRepository.createAttachment(newAttachment);
-    } catch (error) {
-      //duplicate key value violates unique constraint
-      if (error.code === '23505') {
-        try {
-          const existingAttachment = await this.attachmentRepository.findOne({
-            where: {
-              name: attachment.originalname,
-            },
-          });
-          return existingAttachment;
-        } catch (findError) {
-          console.log('Error finding existing attachment:', findError);
-          throw findError;
-        }
-      } else {
-        console.log('Error inserting attachment:', error);
-        throw error;
-      }
-    }
+  ): Promise<Pick<Attachment, 'name' | 'attachmentType'>> {
+    const extension = extname(attachment.originalname).toLowerCase();
+    const name = `${randomBytes(16).toString('hex')}${/^\.[a-z0-9]+$/.test(extension) ? extension : ''}`;
+    const saved = await this.attachmentRepository.createAttachment({
+      url: attachment.buffer,
+      name,
+      parententity: this.parseEntityType(parentEntity),
+      parentid: !String(parentId).includes('null') ? parentId : undefined,
+      attachmentType: await this.parseMimeType(mimeType),
+    });
+    return { name: saved.name, attachmentType: saved.attachmentType };
   }
 
   async getSingleAttachment(attachmentId: number) {
