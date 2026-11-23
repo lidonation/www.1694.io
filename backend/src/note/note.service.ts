@@ -1,5 +1,6 @@
 import { HttpException, Injectable, NotFoundException } from '@nestjs/common';
 import { VoterService } from 'src/voter/voter.service';
+import { NoteUpdate } from './note-update.contract';
 import { NoteReader } from './note-reader.contract';
 import { delegatedDrepIds, noteReadId } from './note-visibility';
 import { createNoteDto } from 'src/dto';
@@ -125,24 +126,26 @@ export class NoteService {
     }
   }
 
-  async updateNoteInfo(noteId: string, note: createNoteDto) {
-    const numifiedNoteId = Number(noteId);
-    const foundNote = await this.noteRepository.findById(numifiedNoteId);
+  async updateNoteInfo(noteId: string, note: NoteUpdate, stakeKey: string) {
+    const id = noteReadId(noteId);
+    const foundNote =
+      id && stakeKey && (await this.noteRepository.findOwnedById(id, stakeKey));
     if (!foundNote) {
       throw new NotFoundException('Note to be updated not found!');
     }
-    const isPresent = await this.drepRepository.getSingleDrepViaVoterID(
-      note.drep,
-    );
-    if (isPresent) {
-      const modifiedNote = { ...note, drep: isPresent.drep_id };
-      // Iterate through the properties of the note object
-      Object.keys(modifiedNote).forEach((key) => {
-        foundNote[key] = modifiedNote[key];
-      });
-      return await this.noteRepository.save(foundNote);
-    } else {
-      return new NotFoundException('DRep associated with note not found!');
+    if (note.drep !== undefined) {
+      const drep = (await this.drepRepository.getSingleDrepViaVoterID(
+        note.drep,
+      )) as { drep_id?: number } | null;
+      if (!drep || drep.drep_id !== foundNote.drep?.id) {
+        throw new NotFoundException('DRep associated with note not found!');
+      }
     }
+    for (const field of ['title', 'content', 'tag', 'visibility'] as const) {
+      if (Object.prototype.hasOwnProperty.call(note, field)) {
+        Object.assign(foundNote, { [field]: note[field] });
+      }
+    }
+    return this.noteRepository.save(foundNote);
   }
 }
