@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { Typography, Box, IconButton, Checkbox } from '@mui/material';
 import { formatDistanceToNow } from 'date-fns';
 import { Notification } from '../../../types/commonTypes';
-import * as marked from 'marked';
+import { renderMarkdown } from '@/lib/renderMarkdown';
 import HoverChip from './HoverChip';
 
 interface NotificationItemProps {
@@ -53,7 +53,7 @@ const NotificationItem: React.FC<NotificationItemProps> = ({
         <p
           className="parsed-content text-xs text-gray-600"
           dangerouslySetInnerHTML={{
-            __html: marked.parse(notification.message),
+            __html: renderMarkdown(notification.message),
           }}
         ></p>
         <Typography variant="caption" className="text-gray-400">

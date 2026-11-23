@@ -1,16 +1,16 @@
 import React from 'react';
-import * as marked from 'marked';
+import { renderMarkdown } from '@/lib/renderMarkdown';
 
 const DisplayParsedContent = ({ content }) => {
   return (
-    <div>
+    <div className="parsed-content">
       {content.map((item, index) => {
         if (typeof item === 'string') {
           return (
             <p
               className="parsed-content w-full break-words"
               key={index}
-              dangerouslySetInnerHTML={{ __html: marked.parse(item) }}
+              dangerouslySetInnerHTML={{ __html: renderMarkdown(item) }}
             ></p>
           );
         } else if (React.isValidElement(item)) {
