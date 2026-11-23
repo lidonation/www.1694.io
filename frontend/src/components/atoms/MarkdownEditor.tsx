@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import TextEditOptions from '../molecules/TextEditOptions';
 import { Controller } from 'react-hook-form';
 import { Typography } from '@mui/material';
-import { marked } from 'marked';
+import { renderMarkdown } from '@/lib/renderMarkdown';
 import { processContent } from '@/lib/ContentProcessor/processContent';
 import { useWallet } from '@/context/globalContext';
 
@@ -70,7 +70,7 @@ const MarkdownEditor = ({ control, errors, name }: MarkdownEditorProps) => {
                         <Typography
                           key={index}
                           dangerouslySetInnerHTML={{
-                            __html: marked.parse(item),
+                            __html: renderMarkdown(item),
                           }}
                         />
                       );
