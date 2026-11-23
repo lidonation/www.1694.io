@@ -2,6 +2,8 @@ import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { Note } from 'src/entities/note.entity';
 import { DataSource, Repository } from 'typeorm';
+import { NoteReader } from 'src/note/note-reader.contract';
+import { noteVisibility } from 'src/note/note-visibility';
 
 @Injectable()
 export class NoteRepository extends Repository<Note> {
@@ -32,56 +34,39 @@ export class NoteRepository extends Repository<Note> {
   }
 
   async getNotesWithVisibility(
-    delegation?,
-    stakeKeyBech32?: string,
+    reader: NoteReader,
     currentNote?: number,
     request?: string,
   ) {
     const queryBuilder = this.createQueryBuilder('note')
       .leftJoinAndSelect('note.drep', 'drep')
-      .leftJoin('drep.signatures', 'signature')
       .orderBy('note.createdAt', 'DESC')
       .limit(20);
 
-    queryBuilder.where('note.visibility = :everyone', {
-      everyone: 'everyone',
-    });
+    queryBuilder.where(noteVisibility(reader, queryBuilder));
 
-    if (currentNote) {
+    if (Number.isSafeInteger(Number(currentNote)) && Number(currentNote) >= 0) {
       if (request === 'before') {
-        queryBuilder.where('note.id <= :currentNote', {
+        queryBuilder.andWhere('note.id <= :currentNote', {
           currentNote: Number(currentNote),
         });
       } else if (request === 'after') {
-        queryBuilder.where('note.id <= :currentNote', {
+        queryBuilder.andWhere('note.id <= :currentNote', {
           currentNote: Number(currentNote) + 20,
         });
       }
     }
+    return queryBuilder.getRawMany<{
+      note_id: number;
+      [key: string]: unknown;
+    }>();
+  }
 
-    // 'delegators' visibility
-    if (delegation) {
-      queryBuilder.orWhere(
-        'note.visibility = :delegators AND signature.voterId = :drepVoterId',
-        {
-          delegators: 'delegators',
-          drepVoterId: delegation.drep_view,
-        },
-      );
-    }
-
-    // 'myself' visibility
-    if (stakeKeyBech32) {
-      queryBuilder.orWhere(
-        'note.visibility = :myself AND signature.stakeKey = :stakeKeyBech32',
-        {
-          myself: 'myself',
-          stakeKeyBech32: stakeKeyBech32,
-        },
-      );
-    }
-
-    return queryBuilder.getRawMany();
+  async findReadableById(id: number, reader: NoteReader) {
+    const query = this.createQueryBuilder('note').where('note.id = :id', {
+      id,
+    });
+    return query.andWhere(noteVisibility(reader, query)).getOne();
   }
 
   async findById(id: number) {

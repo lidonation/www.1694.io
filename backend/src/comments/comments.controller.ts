@@ -1,15 +1,34 @@
-import { Body, Controller, Get, Param, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Header,
+  Param,
+  Post,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
+import { Request } from 'express';
+import { SessionUser } from 'src/auth/session.contract';
+import { OptionalSessionGuard } from 'src/auth/guards/optional-session.guard';
 import { CommentsService } from './comments.service';
 
 @Controller('comments')
 export class CommentsController {
   constructor(private commentsService: CommentsService) {}
+  @Header('Cache-Control', 'private, no-store')
+  @UseGuards(OptionalSessionGuard)
   @Get(':parentId/:parentEntity')
   async getComments(
     @Param('parentId') parentId: number,
     @Param('parentEntity') parentEntity: string,
+    @Req() req: Request & { user?: SessionUser },
   ) {
-    return this.commentsService.getComments(parentId, parentEntity);
+    return this.commentsService.getComments(
+      parentId,
+      parentEntity,
+      req.user?.stakeKey,
+    );
   }
 
   @Post(':parentId/:parentEntity/add')

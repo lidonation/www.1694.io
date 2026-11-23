@@ -7,6 +7,7 @@ import { VoterModule } from 'src/voter/voter.module';
 @Module({
   imports: [VoterModule],
   controllers: [NoteController],
+  exports: [NoteService],
   providers: [NoteService, NotificationsService],
 })
 export class NoteModule {}

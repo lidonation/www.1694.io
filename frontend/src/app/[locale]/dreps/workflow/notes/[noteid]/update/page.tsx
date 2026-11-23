@@ -3,8 +3,9 @@ import BreadCrumbs from '@/components/molecules/BreadCrumbs';
 import ViewDraftsButton from '@/components/molecules/ViewDraftsButton';
 import UpdateNoteForm from '@/components/organisms/UpdateNoteForm';
 import { ModalType, useModals, useWallet } from '@/context/globalContext';
-import { getSingleNote } from '@/services/requests/getSingleNote';
-import React, { useEffect, useState, use } from 'react';
+import { useGetSingleNoteQuery } from '@/hooks/useGetSingleNoteQuery';
+import { notFound } from 'next/navigation';
+import React, { useEffect, use } from 'react';
 
 interface PageProps {
   params: Promise<{ noteid: number }>;
@@ -16,28 +17,17 @@ const page = ({ params }: PageProps) => {
     wallet: { isConnected },
   } = useWallet();
   const { openModal, closeModal } = useModals();
-  const [initialValues, setInitialValues] = useState(null);
+  const { Note: initialValues, isNoteNotFound } = useGetSingleNoteQuery(noteid);
 
-  //displays or hides modal only if in form page
   useEffect(() => {
-    const fetchNoteAndCheckLogin = async () => {
-      try {
-        if (!isConnected) {
-          openModal(ModalType.LOGIN, {
-            hideCloseButton: true,
-          });
-        }
-        const note = await getSingleNote(noteid);
-        setInitialValues(note);
-      } catch (error) {
-        console.log(error);
-      }
-    };
-    fetchNoteAndCheckLogin();
+    if (isConnected || !initialValues) return;
+    openModal(ModalType.LOGIN, { hideCloseButton: true });
     return () => {
+      closeModal(ModalType.LOGIN);
       closeModal(ModalType.WALLET_LIST);
     };
-  }, []);
+  }, [isConnected, initialValues, openModal, closeModal]);
+  if (isNoteNotFound) notFound();
   return (
     <div>
       <BreadCrumbs
@@ -66,7 +56,9 @@ const page = ({ params }: PageProps) => {
                 <ViewDraftsButton isUpdating={true} />
               </div>
             </div>
-            <UpdateNoteForm noteId={noteid} initialValues={initialValues} />
+            {initialValues && (
+              <UpdateNoteForm noteId={noteid} initialValues={initialValues} />
+            )}
           </div>
         </div>
       </div>
