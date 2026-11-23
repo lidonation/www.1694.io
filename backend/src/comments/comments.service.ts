@@ -1,4 +1,6 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { NoteService } from 'src/note/note.service';
+import { noteReadId } from 'src/note/note-visibility';
 import { CommentParentEntityType } from 'src/entities/comment.entity';
 import { NotificationsService } from 'src/notifications/notifications.service';
 import { CommentRepository } from 'src/repository/voltaire/comment.repository';
@@ -12,9 +14,24 @@ export class CommentsService {
     private readonly noteRepository: NoteRepository,
     private readonly signatureRepository: SignatureRepository,
     private readonly notificationsService: NotificationsService,
+    private readonly noteService: NoteService,
   ) {}
 
-  async getComments(parentId: number, parentEntity: string) {
+  async getComments(parentId: number, parentEntity: string, stakeKey?: string) {
+    let id = noteReadId(parentId);
+    let entity = parentEntity;
+    const visited = new Set<number>();
+    while (id && entity === 'comment') {
+      if (visited.has(id)) throw new NotFoundException('Note not found!');
+      visited.add(id);
+      const parent = await this.commentRepository.findById(id);
+      if (!parent) throw new NotFoundException('Note not found!');
+      id = noteReadId(parent.parentId);
+      entity = parent.parentEntity;
+    }
+    if (!id || entity !== 'note')
+      throw new NotFoundException('Note not found!');
+    await this.noteService.assertReadableNote(id, stakeKey);
     return await this.commentRepository.getCommentsWithReactionsAndReplies(
       parentId,
       parentEntity,

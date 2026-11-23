@@ -1,5 +1,7 @@
 import { HttpException, Injectable, NotFoundException } from '@nestjs/common';
-import { Delegation } from 'src/common/types';
+import { VoterService } from 'src/voter/voter.service';
+import { NoteReader } from './note-reader.contract';
+import { delegatedDrepIds, noteReadId } from './note-visibility';
 import { createNoteDto } from 'src/dto';
 import { NotificationsService } from 'src/notifications/notifications.service';
 import { CommentRepository } from 'src/repository/voltaire/comment.repository';
@@ -17,25 +19,22 @@ export class NoteService {
     private readonly reactionsRepository: ReactionRepository,
     private readonly commentRepository: CommentRepository,
     private readonly notificationsService: NotificationsService,
+    private readonly voterService: VoterService,
   ) {}
 
   async getAllNotes(
     stakeKeyBech32?: string,
-    delegation?: Delegation,
     currentNote?: number,
     request?: string,
   ) {
-    let allNotes = await this.noteRepository.getNotesWithVisibility(
-      delegation,
-      stakeKeyBech32,
+    const allNotes = await this.noteRepository.getNotesWithVisibility(
+      await this.getReader(stakeKeyBech32),
       currentNote,
       request,
     );
 
-    // Used Promise.all to ensure all asynchronous operations complete
-    allNotes = await Promise.all(
+    return Promise.all(
       allNotes.map(async (note) => {
-        // Get reactions and comments
         const reactions = await this.reactionsRepository.findByParent(
           note.note_id,
           'note',
@@ -45,20 +44,39 @@ export class NoteService {
             note.note_id,
             'note',
           );
-        // Add reactions and comments to the note
-        return { ...note, reactions: reactions, comments: comments };
+        return { ...note, reactions, comments };
       }),
     );
-
-    return allNotes;
   }
 
-  async getSingleNote(noteId: string) {
-    const numifiedNoteId = Number(noteId);
-    const note = await this.noteRepository.findById(numifiedNoteId);
-    if (!note) {
-      throw new NotFoundException('Note not found!');
+  async assertReadableNote(noteId: string | number, stakeKey?: string) {
+    const id = noteReadId(noteId);
+    const note =
+      id &&
+      (await this.noteRepository.findReadableById(
+        id,
+        await this.getReader(stakeKey),
+      ));
+    if (!note) throw new NotFoundException('Note not found!');
+    return note;
+  }
+
+  private async getReader(stakeKey?: string): Promise<NoteReader> {
+    if (!stakeKey) return { delegatedDrepIds: [] };
+    try {
+      const delegation =
+        await this.voterService.getAdaHolderCurrentDelegation(stakeKey);
+      return {
+        stakeKey,
+        delegatedDrepIds: delegatedDrepIds(delegation?.drep_view),
+      };
+    } catch {
+      return { stakeKey, delegatedDrepIds: [] };
     }
+  }
+
+  async getSingleNote(noteId: string, stakeKey?: string) {
+    const note = await this.assertReadableNote(noteId, stakeKey);
     const reactions = await this.reactionsRepository.findByParent(
       note.id,
       'note',

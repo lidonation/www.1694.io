@@ -56,3 +56,24 @@ it.each(['https://govtool.example/users/edit', '//govtool.example/users/edit'])(
     ).toBeUndefined();
   },
 );
+
+it('attaches the session to all three note-reading calls and omits it after sign-out', async () => {
+  const { getNotes } = await import('@/services/requests/getNotes');
+  const { getSingleNote } = await import('@/services/requests/getSingleNote');
+  const { getComments } = await import('@/services/requests/getComments');
+  const read = async () => {
+    await getNotes({ stakeKey: 'stake', stakeKeyBech32: 'stake-bech32' });
+    await getSingleNote(1);
+    await getComments(1, 'note');
+  };
+  const token = session();
+  localStorage.setItem(LOGIN_TOKEN_1694, JSON.stringify(token));
+  await read();
+  for (const [config] of adapter.mock.calls)
+    expect(config.headers['Authorization-1694']).toBe(`Bearer ${token}`);
+  adapter.mockClear();
+  localStorage.clear();
+  await read();
+  for (const [config] of adapter.mock.calls)
+    expect(config.headers['Authorization-1694']).toBeUndefined();
+});

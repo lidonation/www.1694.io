@@ -41,7 +41,7 @@ const SingleNote = ({
   const [isCommenting, setIsCommenting] = useState(false);
   const [showResponses, setShowResponses] = useState(false);
   const [latestComment, setLatestComment] = useState<number | null>(null);
-  const { Note, isNoteLoading } = useGetSingleNoteQuery(
+  const { Note, isNoteLoading, isNoteNotFound } = useGetSingleNoteQuery(
     note?.note_id,
     performReload,
   );
@@ -226,6 +226,8 @@ const SingleNote = ({
     thumbsdown: '/svgs/reactions/thumb-down-filled.svg',
     rocket: '/svgs/reactions/rocket-filled.svg',
   };
+  if (isNoteNotFound) return <p>Note not found.</p>;
+
   return (
     <div className="flex flex-col gap-3 rounded-xl bg-white/70 shadow-md">
       <div className="flex flex-col gap-3 p-5">

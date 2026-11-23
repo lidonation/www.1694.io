@@ -7,6 +7,7 @@ import { CircularProgress, List, Skeleton } from '@mui/material';
 import { useGetNotesQuery } from '@/hooks/useGetNotesQuery';
 import _ from 'lodash';
 import useInfiniteScroll from 'react-easy-infinite-scroll-hook';
+import { useNoteReaderKey } from '@/hooks/useNoteReaderKey';
 import { useWallet } from '@/context/globalContext';
 const LoaderComponent = () => {
   return Array.from({ length: 4 }).map((_, index) => (
@@ -214,4 +215,9 @@ function NotesPage() {
   );
 }
 
-export default NotesPage;
+function ReaderNotesPage() {
+  const readerKey = useNoteReaderKey();
+  return <NotesPage key={readerKey} />;
+}
+
+export default ReaderNotesPage;
