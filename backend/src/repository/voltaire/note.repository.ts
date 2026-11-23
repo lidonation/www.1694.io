@@ -3,7 +3,7 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { Note } from 'src/entities/note.entity';
 import { DataSource, Repository } from 'typeorm';
 import { NoteReader } from 'src/note/note-reader.contract';
-import { noteVisibility } from 'src/note/note-visibility';
+import { noteOwnerQuery, noteVisibility } from 'src/note/note-visibility';
 
 @Injectable()
 export class NoteRepository extends Repository<Note> {
@@ -67,6 +67,17 @@ export class NoteRepository extends Repository<Note> {
       id,
     });
     return query.andWhere(noteVisibility(reader, query)).getOne();
+  }
+
+  async findOwnedById(id: number, stakeKey: string) {
+    const query = this.createQueryBuilder('note')
+      .leftJoinAndSelect('note.drep', 'drep')
+      .where('note.id = :id', { id });
+    const owner = noteOwnerQuery(stakeKey, query);
+    return query
+      .andWhere(`EXISTS ${owner.getQuery()}`)
+      .setParameters(owner.getParameters())
+      .getOne();
   }
 
   async findById(id: number) {

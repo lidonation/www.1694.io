@@ -10,6 +10,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { createNoteDto } from 'src/dto';
+import { NoteUpdate } from './note-update.contract';
 import { NoteService } from './note.service';
 import { Request } from 'express';
 import { SessionUser } from 'src/auth/session.contract';
@@ -51,7 +52,11 @@ export class NoteController {
 
   @UseGuards(JwtAuthGuard)
   @Post('/:id/update')
-  updateNote(@Param('id') noteId: string, @Body() note: createNoteDto) {
-    return this.noteService.updateNoteInfo(noteId, note);
+  updateNote(
+    @Param('id') noteId: string,
+    @Body() note: NoteUpdate,
+    @Req() req: Request & { user: SessionUser },
+  ) {
+    return this.noteService.updateNoteInfo(noteId, note, req.user.stakeKey);
   }
 }

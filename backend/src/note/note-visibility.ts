@@ -38,6 +38,20 @@ export function delegatedDrepIds(id?: string): string[] {
   }
 }
 
+export function noteOwnerQuery(
+  stakeKey: string,
+  builder: SelectQueryBuilder<Note>,
+) {
+  return builder
+    .subQuery()
+    .select('1')
+    .from(Signature, 'reader_signature')
+    .where('reader_signature.drep = note.drep')
+    .andWhere('reader_signature.stakeKey = :readerStakeKey', {
+      readerStakeKey: stakeKey,
+    });
+}
+
 export function noteVisibility(
   reader: NoteReader,
   builder: SelectQueryBuilder<Note>,
@@ -51,10 +65,7 @@ export function noteVisibility(
       .from(Signature, 'reader_signature')
       .where('reader_signature.drep = note.drep');
     query.orWhere(
-      `note.visibility IN (:...restricted) AND EXISTS ${signature
-        .clone()
-        .andWhere('reader_signature.stakeKey = :readerStakeKey')
-        .getQuery()}`,
+      `note.visibility IN (:...restricted) AND EXISTS ${noteOwnerQuery(reader.stakeKey, builder).getQuery()}`,
       { restricted: ['delegators', 'myself'], readerStakeKey: reader.stakeKey },
     );
     if (reader.delegatedDrepIds.length) {
