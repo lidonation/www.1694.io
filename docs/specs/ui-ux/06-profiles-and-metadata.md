@@ -608,10 +608,10 @@ The id is that of the family's first board; every board's id is in the read-back
 **Not drawn, and open:**
 
 - **Always no confidence** has no board; the three tabs and the Timeline are drawn for Always abstain only.
-- **Not changed, and to correct:** the option's "Where this comes from" card on `Profile: automatic option` still reads "ID, status, voting power and votes", although an automatic option casts no votes (section 16.4, item 3).
-- **Library gap:** on the dark `Review: new picture, self-hosted file` boards the helper under the Metadata URL field is loose text, not part of a Field component.
+- **#406 corrected, revision 1933:** the automatic option source card no longer says "and votes"; an automatic option casts no votes. See [the #406 completion record](406-design-cleanup-completion.md).
+- **#406 component repair, revision 1933:** the Metadata URL helper on the dark `Review: new picture, self-hosted file` boards is parented into its Field component.
 - The states of section 16.4, item 4 (loading, no activity, could not load, stale data) are not drawn for the option's Timeline.
-- The new boards are English only.
+- The earlier pass left these source families English only; the scoped #406 drafts now address that gap. #406 has published 870 unreviewed language-draft boards (174 scoped #367 sources × five languages) at the existing source widths/themes on new review pages 20–24. Native rendering and changed-board text fit have passed after the revision-1933 footer correction; final whole-file checks and the native validator gate remain pending. These review boards intentionally have no prototype interactions; community language review remains open. See [the #406 completion record](406-design-cleanup-completion.md).
 - No independent design review, and Darlington has not seen these boards.
 
 **Checks.** The build as written passed the whole-file audits with no failure, and the writer verified the read-back against the build ([spec 03](03-design-system-and-shell.md), section 11.2). The checks on the read-back, Penpot's validator, the native renders and the two prototype clicks are in [spec 09](09-budget-proposals.md), section 19.4a: none failed, 1,221 of 1,221 new or changed boards rendered, and both clicks landed. The pass ended at revision 1736 after two further writes, which changed no board of this document (spec 09, section 19.2d).
