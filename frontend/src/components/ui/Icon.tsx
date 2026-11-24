@@ -1,0 +1,55 @@
+import {
+  ArrowDown,
+  ArrowUpRight,
+  Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Circle,
+  CircleAlert,
+  CircleCheck,
+  CircleX,
+  Info,
+  LoaderCircle,
+  Search,
+  TriangleAlert,
+  X,
+  type LucideIcon,
+} from 'lucide-react';
+import type { IconName, IconProps } from './icon.types';
+
+export type { IconName, IconProps, IconSize } from './icon.types';
+
+const icons = {
+  'arrow-down': ArrowDown,
+  'arrow-up-right': ArrowUpRight,
+  check: Check,
+  'chevron-down': ChevronDown,
+  'chevron-left': ChevronLeft,
+  'chevron-right': ChevronRight,
+  circle: Circle,
+  'circle-alert': CircleAlert,
+  'circle-check': CircleCheck,
+  'circle-x': CircleX,
+  info: Info,
+  'loader-circle': LoaderCircle,
+  search: Search,
+  'triangle-alert': TriangleAlert,
+  x: X,
+} satisfies Record<IconName, LucideIcon>;
+
+export function Icon({ name, size, label }: IconProps) {
+  const Glyph = icons[name];
+  const accessibleLabel = label?.trim() || undefined;
+
+  return (
+    <Glyph
+      size={size}
+      className="shrink-0"
+      focusable="false"
+      role={accessibleLabel ? 'img' : undefined}
+      aria-label={accessibleLabel}
+      aria-hidden={accessibleLabel ? undefined : true}
+    />
+  );
+}
