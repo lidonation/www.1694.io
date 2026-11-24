@@ -23,6 +23,12 @@ const groups = [
   'Search field',
   'Select button',
   'Filter chip',
+  'Tabs',
+  'Breadcrumbs',
+  'Menu',
+  'Pagination',
+  'Table',
+  'Modal',
 ];
 
 function pageExtensions(nodeEnv: 'development' | 'production' | 'test') {

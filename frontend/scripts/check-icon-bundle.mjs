@@ -38,6 +38,7 @@ assert.deepEqual(
   [
     'arrow-down.mjs',
     'arrow-right.mjs',
+    'arrow-up.mjs',
     'arrow-up-right.mjs',
     'check.mjs',
     'chevron-down.mjs',

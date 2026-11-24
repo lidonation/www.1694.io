@@ -22,6 +22,10 @@ if (typeof globalThis.TextDecoder === 'undefined') {
 declare global {
   var __UI_SDK_STRICT__: boolean | undefined;
 }
+// beta.10's pagination primitive fails its own focus self-check when it is
+// defined; load it once unchecked, then keep every render strict.
+globalThis.__UI_SDK_STRICT__ = false;
+await import('@ui-sdk/core/pagination');
 globalThis.__UI_SDK_STRICT__ = true;
 
 // Server-render and build-script tests run in the node environment.

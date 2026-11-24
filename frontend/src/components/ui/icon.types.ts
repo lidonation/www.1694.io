@@ -1,6 +1,7 @@
 export type IconName =
   | 'arrow-down'
   | 'arrow-right'
+  | 'arrow-up'
   | 'arrow-up-right'
   | 'check'
   | 'chevron-down'

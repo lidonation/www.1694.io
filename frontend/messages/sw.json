@@ -22,6 +22,12 @@
   },
   "ui": {
     "opensInNewTab": "hufunguka kwenye kichupo kipya",
-    "removeFilter": "Ondoa kichujio: {filter}"
+    "removeFilter": "Ondoa kichujio: {filter}",
+    "breadcrumb": "Njia ya ukurasa",
+    "pagination": "Kurasa",
+    "previous": "Iliyotangulia",
+    "next": "Inayofuata",
+    "pageSummary": "Ukurasa {page} kati ya {pageCount} · {pageSize} kwa kila ukurasa",
+    "noNameProvided": "Hakuna jina lililotolewa"
   }
 }

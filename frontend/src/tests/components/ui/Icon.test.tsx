@@ -43,6 +43,7 @@ test.each([16, 20, 24] as const)(
 test.each([
   'arrow-down',
   'arrow-right',
+  'arrow-up',
   'arrow-up-right',
   'check',
   'chevron-down',

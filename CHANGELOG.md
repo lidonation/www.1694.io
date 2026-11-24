@@ -12,6 +12,7 @@ changes.
 
 ### Added
 
+- Shared Tabs, Breadcrumbs, Menu, Pagination, Table (with a label/value list below 768 px) and the Modal frame under `frontend/src/components/ui/`, on UI SDK and the token utilities, with keyboard, focus, axe and heading tests, shown on `/en/dev/components` (#254).
 - Themed accessible Ledger wordmark, stacked and size-aware symbol components, updated header/footer marks, approved favicon and 180/192/512 px app icons with Next metadata and a web manifest (#249).
 
 - Shared 2.0 controls under `frontend/src/components/ui/` — Button (primary, secondary, text, with pending), Icon button, Link, Field, Search field, Select button and Filter chip — on UI SDK and the token utilities, with axe-checked tests and a development-only `/en/dev/components` page that production builds leave out (#252).

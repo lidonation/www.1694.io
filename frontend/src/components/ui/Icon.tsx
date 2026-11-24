@@ -1,6 +1,7 @@
 import {
   ArrowDown,
   ArrowRight,
+  ArrowUp,
   ArrowUpRight,
   Check,
   ChevronDown,
@@ -24,6 +25,7 @@ export type { IconName, IconProps, IconSize } from './icon.types';
 const icons = {
   'arrow-down': ArrowDown,
   'arrow-right': ArrowRight,
+  'arrow-up': ArrowUp,
   'arrow-up-right': ArrowUpRight,
   check: Check,
   'chevron-down': ChevronDown,

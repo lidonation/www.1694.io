@@ -6,6 +6,7 @@ import { Field } from '@/components/ui/Field';
 import { FilterChip } from '@/components/ui/FilterChip';
 import { IconButton } from '@/components/ui/IconButton';
 import { Link } from '@/components/ui/Link';
+import { NavigationGallery } from './NavigationGallery';
 import { SearchField } from '@/components/ui/SearchField';
 import { SelectButton } from '@/components/ui/SelectButton';
 
@@ -47,7 +48,7 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function Gallery() {
+function Gallery({ theme }: { theme: string }) {
   return (
     <>
       <Group title="Button: primary">
@@ -281,6 +282,7 @@ function Gallery() {
           <FilterChip label="Type: Registered" onRemove={noop} disabled />
         </State>
       </Group>
+      <NavigationGallery theme={theme} />
     </>
   );
 }
@@ -306,7 +308,7 @@ export function ComponentGallery() {
           <h2 id={`theme-${theme.id}`} className="type-title-md">
             {theme.name}
           </h2>
-          <Gallery />
+          <Gallery theme={theme.name} />
         </section>
       ))}
     </main>

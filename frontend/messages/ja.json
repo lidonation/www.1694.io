@@ -22,6 +22,12 @@
   },
   "ui": {
     "opensInNewTab": "新しいタブで開きます",
-    "removeFilter": "フィルターを解除: {filter}"
+    "removeFilter": "フィルターを解除: {filter}",
+    "breadcrumb": "パンくずリスト",
+    "pagination": "ページ送り",
+    "previous": "前へ",
+    "next": "次へ",
+    "pageSummary": "{pageCount} ページ中 {page} ページ目 · 1 ページ {pageSize} 件",
+    "noNameProvided": "名前がありません"
   }
 }
