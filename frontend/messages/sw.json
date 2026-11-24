@@ -1,0 +1,23 @@
+{
+  "Index": {
+    "title": "1694.io"
+  },
+  "shell": {
+    "home": "Mwanzo"
+  },
+  "home": {
+    "title": "1694.io"
+  },
+  "learn": {
+    "cip1694": "CIP-1694"
+  },
+  "system": {
+    "notFound": "Ukurasa haujapatikana"
+  },
+  "common": {
+    "loading": "Inapakia…",
+    "close": "Funga",
+    "messageUnavailable": "Maandishi haya hayapatikani.",
+    "continueInEnglish": "Endelea kwa Kiingereza"
+  }
+}

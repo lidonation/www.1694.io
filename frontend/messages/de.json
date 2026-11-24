@@ -1,5 +1,23 @@
 {
   "Index": {
     "title": "1694.io"
+  },
+  "shell": {
+    "home": "Startseite"
+  },
+  "home": {
+    "title": "1694.io"
+  },
+  "learn": {
+    "cip1694": "CIP-1694"
+  },
+  "system": {
+    "notFound": "Seite nicht gefunden"
+  },
+  "common": {
+    "loading": "Wird geladen…",
+    "close": "Schließen",
+    "messageUnavailable": "Dieser Text ist nicht verfügbar.",
+    "continueInEnglish": "Auf Englisch fortfahren"
   }
 }
