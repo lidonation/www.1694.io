@@ -1,3 +1,4 @@
+import { setTimeout as delay } from "node:timers/promises";
 import assert from "node:assert/strict";
 import {
   mkdtemp,
@@ -155,3 +156,89 @@ test("quarantine rejects stale, duplicate, unexplained and all-excluded entries"
     await rm(root, { recursive: true, force: true });
   }
 });
+
+const feedbackRunner = new URL(
+  "../../frontend/scripts/test-feedback-browser.mjs",
+  import.meta.url,
+);
+
+for (const signal of ["SIGINT", "SIGTERM"]) {
+  test(
+    `${signal} stops the detached feedback server`,
+    { timeout: 15000 },
+    async () => {
+      const dir = await mkdtemp(join(tmpdir(), "feedback-runner-"));
+      let runner;
+      let pid;
+      try {
+        await mkdir(join(dir, "node_modules/next/dist/bin"), {
+          recursive: true,
+        });
+        await mkdir(join(dir, "node_modules/cypress"), { recursive: true });
+        await writeFile(
+          join(dir, "runner.mjs"),
+          await readFile(feedbackRunner),
+        );
+        await writeFile(
+          join(dir, "node_modules/next/dist/bin/next.js"),
+          `
+const fs = require('node:fs');
+const port = Number(process.argv[process.argv.indexOf('--port') + 1]);
+require('node:http').createServer((req, res) => res.end('ready')).listen(port, '127.0.0.1', () => {
+  fs.writeFileSync(process.env.SERVER_RECORD, JSON.stringify({ pid: process.pid, port }));
+});
+`,
+        );
+        await writeFile(
+          join(dir, "node_modules/cypress/index.js"),
+          `
+exports.run = async () => {
+  require('node:fs').writeFileSync(process.env.BROWSER_RECORD, 'running');
+  await new Promise(() => {});
+};
+`,
+        );
+        runner = spawn(process.execPath, [join(dir, "runner.mjs")], {
+          env: {
+            ...process.env,
+            SERVER_RECORD: join(dir, "server.json"),
+            BROWSER_RECORD: join(dir, "browser"),
+          },
+          stdio: "ignore",
+        });
+        const exited = once(runner, "exit");
+        for (let i = 0; i < 100; i++) {
+          if (
+            (await readFile(join(dir, "browser"), "utf8").catch(() => "")) ===
+            "running"
+          )
+            break;
+          await delay(50);
+        }
+        const record = JSON.parse(
+          await readFile(join(dir, "server.json"), "utf8"),
+        );
+        pid = record.pid;
+        assert.equal(await readFile(join(dir, "browser"), "utf8"), "running");
+        runner.kill(signal);
+        const [code, exitSignal] = await exited;
+        assert.ok(code !== 0 || exitSignal, "interrupted run must fail");
+        await delay(200);
+        await assert.rejects(
+          fetch(`http://127.0.0.1:${record.port}`, {
+            signal: AbortSignal.timeout(1000),
+          }),
+          "server must not survive cancellation",
+        );
+      } finally {
+        runner?.kill("SIGKILL");
+        if (pid) {
+          try {
+            process.kill(-pid, "SIGKILL");
+          } catch {}
+        }
+        await rm(dir, { recursive: true, force: true });
+      }
+    },
+  );
+}

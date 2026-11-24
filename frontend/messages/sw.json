@@ -29,5 +29,15 @@
     "next": "Inayofuata",
     "pageSummary": "Ukurasa {page} kati ya {pageCount} · {pageSize} kwa kila ukurasa",
     "noNameProvided": "Hakuna jina lililotolewa"
+  },
+  "feedback": {
+    "mainnet": "Mainnet",
+    "preview": "Preview",
+    "aboutAmounts": "Kuhusu kiasi hiki",
+    "amountsTitle": "Kiasi kilichoidhinishwa",
+    "amountsDescription": "Ni mapendekezo ya hazina yaliyotekelezwa pekee yanayohesabiwa.",
+    "aboutVotes": "Kuhusu kura hizi",
+    "votesTitle": "Kura zilizorekodiwa",
+    "votesDescription": "Ni kura za kwenye mnyororo pekee zinazohesabiwa."
   }
 }

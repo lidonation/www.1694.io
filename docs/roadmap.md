@@ -30,6 +30,8 @@ This document tracks the iterative loops of Spec-Driven Development for the 1694
 - **Governance Indexer Stabilization**: Fixed rollback loops and corrected Preview epoch anchors.
 - **Apex Domain Routing**: Implemented Traefik Middleware redirect from `1694.io` to `www.1694.io`.
 
+- #253: shared status/feedback primitives and the info bubble implemented with UI SDK; gallery, accessibility, focus and responsive browser checks added. Awaiting MR review and release integration.
+
 ## Ledger brand foundation (#249)
 
 Implemented for release 2.0 review: shared logo components, header/footer logo

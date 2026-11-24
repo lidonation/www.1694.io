@@ -29,5 +29,15 @@
     "next": "Tiếp",
     "pageSummary": "Trang {page}/{pageCount} · {pageSize} mục mỗi trang",
     "noNameProvided": "Chưa có tên"
+  },
+  "feedback": {
+    "mainnet": "Mainnet",
+    "preview": "Preview",
+    "aboutAmounts": "Về các khoản này",
+    "amountsTitle": "Khoản đã phê duyệt",
+    "amountsDescription": "Chỉ tính các đề xuất ngân quỹ đã được thực thi.",
+    "aboutVotes": "Về các phiếu này",
+    "votesTitle": "Phiếu đã ghi nhận",
+    "votesDescription": "Chỉ tính các phiếu trên chuỗi."
   }
 }

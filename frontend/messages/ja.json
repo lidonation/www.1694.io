@@ -29,5 +29,15 @@
     "next": "次へ",
     "pageSummary": "{pageCount} ページ中 {page} ページ目 · 1 ページ {pageSize} 件",
     "noNameProvided": "名前がありません"
+  },
+  "feedback": {
+    "mainnet": "Mainnet",
+    "preview": "Preview",
+    "aboutAmounts": "これらの金額について",
+    "amountsTitle": "承認された金額",
+    "amountsDescription": "施行済みのトレジャリー提案のみを集計します。",
+    "aboutVotes": "これらの投票について",
+    "votesTitle": "記録された投票",
+    "votesDescription": "オンチェーンの投票のみを集計します。"
   }
 }

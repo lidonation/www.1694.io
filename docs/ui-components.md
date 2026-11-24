@@ -79,3 +79,15 @@ keyboard activation, disabled behaviour, pending `aria-busy`, the field error
 being announced, and an axe-core pass for every state (colour contrast is left
 to the browser, since jsdom has no layout). `src/tests/app/devComponentsPage.test.tsx`
 checks the page and its production exclusion.
+
+## Status and explanations (#253)
+
+`Badge` accepts `neutral`, `info`, `success`, `warning` or `danger` and a translated word. Its 8 px mark is a dot for neutral/success and a square otherwise. `NetworkLabel` accepts `mainnet` or `preview`; it is for the wallet dropdown and confirmation modal, never the logo or header. `Alert` accepts the four non-neutral kinds, a translated title and one sentence; danger is an alert live region, the others are status regions. Every edge has the status-coloured hairline.
+
+`StatePanel` takes a title, one or two sentences and an optional tuple of zero, one or two shared `Button` prop objects. It has a heading, not an extra page landmark. Choose at most one primary action. `LoadingPlaceholder` takes a visible translated `label` and decorative `Skeleton` children with layout-specific height/width utilities. Match the real layout. The blocks are static in every motion preference, use `border-subtle` and never replace loading words.
+
+`InfoBubble` takes translated `label`, `title` and plain-string children, plus `cardRef` pointing to the enclosing card. Keep the content to a definition/counting rule, one to four sentences. Required actions, warnings and errors stay on the page. The example copy lives in the six `feedback` message namespaces; consuming screens supply their own message keys.
+
+The 20 px shared info icon sits in a 24 px visual button with an expanded 44 px hit area. Leave 10 px clear around its visual box so adjacent targets do not overlap. UI SDK owns activation, nonmodal focus entry, Escape/outside dismissal and title/ID wiring. A document-scoped registry closes any other info bubble, including one opened through the SDK bridge. Close/Escape restore trigger focus; outside presses preserve the clicked control's focus. `cardRef` is measured with ResizeObserver for card-width panels below 768 px, capped to the viewport with 16 px gutters; from 768 px the width is 320 px. Placement can flip when there is insufficient space beneath the button. Do not put links, inputs or images in the explanation.
+
+Both themes and all feedback kinds are on `/en/dev/components`, which remains excluded from production. For the local-only Cypress suite, run `pnpm exec cypress install` once, then `pnpm test:feedback-browser`. It starts and stops its own loopback development server. Set `CYPRESS_BROWSER=chrome` or an executable path to use Chrome instead of Electron. It does not run remote CI or deploy. The production Chrome suite remains separate; its dev-page test expects a 404.
