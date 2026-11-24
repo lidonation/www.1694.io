@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Offline guard for the browser job's selection and failure contract."""
+import ast
 import json
 from pathlib import Path
 import re
@@ -50,7 +51,20 @@ class BrowserCI(unittest.TestCase):
             for rule in self.job['rules']:
                 expr = rule['if']
                 expr = re.sub(r'\$([A-Z_]+)', lambda m: repr(values[m[1]]), expr)
-                if eval(expr.replace('&&', ' and ').replace('||', ' or '), {'__builtins__': {}}):
+                def evaluate(node):
+                    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+                        return node.value
+                    if isinstance(node, ast.Compare) and len(node.ops) == 1 and isinstance(node.ops[0], ast.Eq):
+                        return evaluate(node.left) == evaluate(node.comparators[0])
+                    if isinstance(node, ast.BoolOp):
+                        results = [evaluate(value) for value in node.values]
+                        if isinstance(node.op, ast.And):
+                            return all(results)
+                        if isinstance(node.op, ast.Or):
+                            return any(results)
+                    raise AssertionError('Unsupported browser CI rule')
+                tree = ast.parse(expr.replace('&&', ' and ').replace('||', ' or '), mode='eval')
+                if evaluate(tree.body):
                     return rule.get('when', 'on_success') == 'on_success' and not rule.get('allow_failure', False)
             return False
         for source in ('merge_request_event', 'push', 'web', 'schedule', 'pipeline'):
