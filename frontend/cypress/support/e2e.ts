@@ -18,3 +18,40 @@ import './commands';
 
 // Alternatively you can use CommonJS syntax:
 // require('./commands')
+
+// Registered before per-spec intercepts, so those can override these fixtures.
+// Any unstubbed API call fails instead of silently reaching a real service.
+beforeEach(() => {
+  const backend = Cypress.expose('backendUrl') as string;
+  cy.intercept(`${backend}/**`, (request) => {
+    throw new Error(`Unstubbed API request: ${request.method} ${request.url}`);
+  });
+  cy.intercept('GET', `${backend}/dreps?*`, {
+    fixture: 'drepresexample.json',
+  });
+  cy.intercept('GET', `${backend}/dreps/epochs/latest/parameters`, {
+    epoch: 400,
+    gov_action_lifetime: 6,
+  });
+  cy.intercept('GET', `${backend}/misc/epochs/first`, {
+    no: 1,
+    start_time: '2022-10-25T00:00:00Z',
+  });
+  cy.intercept('GET', `${backend}/metrics*`, {
+    totalProposals: 1,
+    totalAda: 1000,
+    meanUsdToAdaConversionRate: 1,
+    medianUsdToAdaConversionRate: 1,
+    modeUsdToAdaConversionRate: 1,
+    intersectNamedAdministrator: 0,
+  });
+  cy.intercept('GET', `${backend}/misc/metrics`, {
+    totalRegisteredDReps: 1,
+    totalLiveStake: 1000000,
+    totalActiveDReps: 1,
+    totalGovernanceActions: 7,
+    totalVotingPower: 1000000,
+    totalRegisteredStakeAddresses: 1,
+    totalProposals: 1,
+  });
+});
