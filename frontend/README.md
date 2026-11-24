@@ -220,3 +220,31 @@ pnpm exec cypress run --browser chrome --config baseUrl=http://127.0.0.1:3000 \
 The browser test delays external scripts, samples the initial animation frames,
 checks a stored dark choice across reload and emulates live OS changes in
 System mode. Listing data is stubbed, not fetched from a deployed backend.
+
+## Icons
+
+New UI uses `Icon` from `@/components/ui/Icon`, backed by named Lucide imports.
+Existing screens keep their icons until their redesign ticket. Pass an explicit
+`size` of `16`, `20` or `24`; the info bubble uses `20`, never `18`.
+
+```tsx
+import { Icon } from '@/components/ui/Icon';
+
+<Icon name="info" size={20} label="About these amounts" />
+<button aria-label="Close"><Icon name="x" size={20} /></button>
+```
+
+A nonblank `label` exposes an image with that accessible name. Omit it when the
+icon is decorative or its containing control already supplies the name. Labels
+come from the caller's translated messages. Icons never receive focus. Colour
+inherits from the surrounding text role; stroke width stays at Lucide's default.
+There are no colour, stroke, style, class or arbitrary SVG props.
+
+`IconName` is the finite registry in `components/ui/icon.types.ts`. Add a named
+import and registry entry in `Icon.tsx` when a redesigned component needs another
+symbol; do not use wildcard imports, dynamic loaders or the whole Lucide catalogue.
+Update the registry test and production bundle expectation with it.
+`pnpm test:icons-bundle` builds the actual component with production tree shaking,
+asserts exactly which Lucide icon modules survive, and prints its minified size
+(React is external). Run it alongside `pnpm test --maxWorkers=6` and
+`pnpm typecheck`, which also verifies the rejected 18 px and styling props.

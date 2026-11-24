@@ -1,0 +1,24 @@
+export type IconName =
+  | 'arrow-down'
+  | 'arrow-up-right'
+  | 'check'
+  | 'chevron-down'
+  | 'chevron-left'
+  | 'chevron-right'
+  | 'circle'
+  | 'circle-alert'
+  | 'circle-check'
+  | 'circle-x'
+  | 'info'
+  | 'loader-circle'
+  | 'search'
+  | 'triangle-alert'
+  | 'x';
+
+export type IconSize = 16 | 20 | 24;
+
+export type IconProps = {
+  name: IconName;
+  size: IconSize;
+  label?: string;
+};

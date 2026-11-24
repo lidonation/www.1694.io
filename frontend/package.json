@@ -12,7 +12,8 @@
     "format:fix": "prettier --write --ignore-path .gitignore --ignore-path .prettierignore .",
     "lint:fix": "eslint . --fix",
     "test:cov": "vitest run --coverage",
-    "typecheck": "tsc --noEmit && tsc --project cypress/tsconfig.json --noEmit"
+    "typecheck": "tsc --noEmit && tsc --project cypress/tsconfig.json --noEmit",
+    "test:icons-bundle": "node scripts/check-icon-bundle.mjs"
   },
   "dependencies": {
     "@emotion/cache": "11.14.0",
@@ -40,6 +41,7 @@
     "jwt-decode": "4.0.0",
     "katex": "0.16.22",
     "lightningcss": "1.33.0",
+    "lucide-react": "1.77.0",
     "marked": "18.2.1",
     "motion": "14.14.0",
     "next": "16.4.6",

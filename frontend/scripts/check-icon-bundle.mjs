@@ -1,0 +1,59 @@
+import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
+import { build } from 'vite';
+
+const result = await build({
+  configFile: false,
+  logLevel: 'error',
+  build: {
+    write: false,
+    minify: true,
+    lib: {
+      entry: fileURLToPath(
+        new URL('../src/components/ui/Icon.tsx', import.meta.url),
+      ),
+      formats: ['es'],
+    },
+    rollupOptions: {
+      external: ['react', 'react/jsx-runtime'],
+    },
+  },
+});
+
+const chunks = (Array.isArray(result) ? result : [result]).flatMap((bundle) =>
+  bundle.output.filter((output) => output.type === 'chunk'),
+);
+const includedIcons = chunks.flatMap((chunk) =>
+  Object.entries(chunk.modules)
+    .filter(
+      ([id, module]) =>
+        id.includes('/lucide-react/dist/esm/icons/') &&
+        module.renderedLength > 0,
+    )
+    .map(([id]) => id.split('/').at(-1)),
+);
+
+assert.deepEqual(
+  includedIcons.sort(),
+  [
+    'arrow-down.mjs',
+    'arrow-up-right.mjs',
+    'check.mjs',
+    'chevron-down.mjs',
+    'chevron-left.mjs',
+    'chevron-right.mjs',
+    'circle.mjs',
+    'circle-exclamation-point.mjs',
+    'circle-check.mjs',
+    'circle-x.mjs',
+    'info.mjs',
+    'loader-circle.mjs',
+    'search.mjs',
+    'triangle-exclamation-point.mjs',
+    'x.mjs',
+  ].sort(),
+  'The production bundle must contain only the registered Lucide icons',
+);
+console.log(
+  `Icon production bundle: ${includedIcons.length} named icons; ${chunks.reduce((sum, chunk) => sum + Buffer.byteLength(chunk.code), 0)} bytes (React external).`,
+);

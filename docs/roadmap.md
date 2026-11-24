@@ -6,6 +6,8 @@ This document tracks the iterative loops of Spec-Driven Development for the 1694
 
 ### In Progress
 
+- **Shared Lucide icons (#250)**: A typed `Icon` component with 16/20/24 px sizes, accessible labels and inherited colour is implemented for new UI. Existing screens migrate in their redesign tickets; pending merge into `release/2.0.0`.
+
 - **Release 2 dependency refresh (Draft)**: Current direct dependencies, Node 26 LTS, modern framework/query APIs and scheduler conversion are prepared. TypeScript 7 awaits parser support. Strict React Compiler lint passes; wallet signing and queue preview QA remain. See [upgrade notes](dependency-upgrades-2.0.md).
 - **Design token bootstrap (#246)**: Semantic CSS roles, legacy colour aliases and non-breaking spacing/radius/layout utilities implemented with reproducibility and Tailwind compilation tests. Awaiting merge and manual visual rollout checks.
 - **Contabo IPFS migration (#244)**: Authenticated cluster REST transport, gateway reads and obsolete-setting deploy guards implemented. Dedicated credentials, Blockfrost rotation and preview/production rollout with three-peer verification remain operator prerequisites. See `docs/specs/05-contabo-ipfs.md` and `docs/ipfs-contabo-rollout.md`.
