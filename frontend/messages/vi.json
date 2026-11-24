@@ -22,6 +22,12 @@
   },
   "ui": {
     "opensInNewTab": "mở trong thẻ mới",
-    "removeFilter": "Bỏ bộ lọc: {filter}"
+    "removeFilter": "Bỏ bộ lọc: {filter}",
+    "breadcrumb": "Đường dẫn",
+    "pagination": "Phân trang",
+    "previous": "Trước",
+    "next": "Tiếp",
+    "pageSummary": "Trang {page}/{pageCount} · {pageSize} mục mỗi trang",
+    "noNameProvided": "Chưa có tên"
   }
 }

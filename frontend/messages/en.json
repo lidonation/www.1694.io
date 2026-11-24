@@ -22,6 +22,12 @@
   },
   "ui": {
     "opensInNewTab": "opens in a new tab",
-    "removeFilter": "Remove filter: {filter}"
+    "removeFilter": "Remove filter: {filter}",
+    "breadcrumb": "Breadcrumb",
+    "pagination": "Pagination",
+    "previous": "Previous",
+    "next": "Next",
+    "pageSummary": "Page {page} of {pageCount} · {pageSize} per page",
+    "noNameProvided": "No name provided"
   }
 }

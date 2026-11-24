@@ -19,6 +19,27 @@ their screens are redesigned.
 | `SelectButton` | `@ui-sdk/react/select`            | Pill showing the value; hidden `label`; the list follows the library menu (44 px rows, check on the chosen row)                                                                                                                                                                                                                           |
 | `FilterChip`   | `@ui-sdk/react/button`            | One button showing the filter and its value; its name says it removes it                                                                                                                                                                                                                                                                  |
 
+### Navigation and data components
+
+[Issue #254](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/254)
+adds the heavier shared parts. Types are in `navigation.types.ts`. The old
+`TabGroup`, `BreadCrumbs`, `MenuDropDown`, `Pagination` and `atoms/modal` stay
+until their screens are redesigned.
+
+| Component     | Built on                   | Notes                                                                                                                                                                                                                                                                                                                                                                                      |
+| ------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Tabs`        | `@ui-sdk/react/tabs`       | Named tab list over a subtle rule. Selected is bold with a 3 px action underline, never colour alone; a hidden bold copy keeps widths steady. Arrow keys, Home and End                                                                                                                                                                                                                     |
+| `Breadcrumbs` | next-intl `Link`           | Ordered list in a named `nav`. A level without `href` (such as Learn) is plain text; the last level is the current page (`aria-current`) and truncates. Optional `label` when a page shows two trails                                                                                                                                                                                      |
+| `Menu`        | `@ui-sdk/react/menu`       | Base for the Learn, language, theme and wallet menus. Opens under the trigger aligned to its right edge; Escape and an outside press close it and focus returns to the trigger; arrows, Home and End move. 44 px rows outlined in `border.control`. With `selected` and `onSelect` it is a choice menu whose selected row carries a check; otherwise items run `onSelect` or follow `href` |
+| `Pagination`  | `@ui-sdk/react/pagination` | 40 px targets, the current page filled, and a text summary ("Page 2 of 12 · 20 per page"). Buttons, or links with `getHref`                                                                                                                                                                                                                                                                |
+| `Table`       | `table` and a list         | IDs and figures with `mono`, figures with `align: 'end'`, long text with `truncate`, the sorted column with `sort` (`aria-sort` and an arrow), sortable headers as buttons with `onSortChange`, hover in `state-hover`, and a per-column `fallback` such as "No name provided". Below 768 px the rows render as cards of label and value pairs                                             |
+| `Modal`       | `@ui-sdk/react/dialog`     | The frame every dialog builds on: 352 px panel over the scrim, an `h2` title in `title-sm` that labels the dialog and is its only heading (never an `h1`), the close icon button, a scrolling body and an `actions` row. Focus is trapped, Escape closes, focus returns and page scroll is locked                                                                                          |
+
+UI SDK 0.1.0-beta.10 defines its pagination primitive with a link part that
+fails the library's own focus self-check, which throws under the strict test
+mode. `src/tests/setup.ts` loads that one module with strict mode off and turns
+it back on for every render; remove those lines when the library is upgraded.
+
 Every control draws a 2 px `focus-ring` outline offset by 2 px on keyboard focus.
 Disabled controls leave the tab order, except the icon button.
 Strings the controls supply themselves are in the `ui` message namespace.
