@@ -1,0 +1,1759 @@
+{
+  "revision": 1856,
+  "boards": [
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "0d8080a9-e09c-5146-8eb8-a7dbd8b7e214",
+      "name": "Global Notes: delegator — 1280 — light",
+      "width": 1280,
+      "height": 5032
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "a4a385ea-bef5-5268-9f78-cdc3b295c360",
+      "name": "Global Notes: loading older notes, owner — 1280 — dark",
+      "width": 1280,
+      "height": 4976
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "daec84a9-af39-5c99-acd2-5c86723e1757",
+      "name": "Global Notes: long content — 375 — dark",
+      "width": 375,
+      "height": 5762
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "b27d84ae-7ac0-526c-89b2-2f38851cc078",
+      "name": "Global Notes: signed out — 375 — dark",
+      "width": 375,
+      "height": 5508
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "e7249349-abd2-5233-a78b-666a95509a92",
+      "name": "Global Notes: loading older notes, owner — 768 — dark",
+      "width": 768,
+      "height": 5000
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "01dcf29a-244f-514b-8fcf-fd86bbc20274",
+      "name": "Global Notes: long content — 768 — dark",
+      "width": 768,
+      "height": 5224
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "c52331c6-2343-5860-8ad1-e3c7f0e38b82",
+      "name": "Global Notes: loading older notes — 1280 — light",
+      "width": 1280,
+      "height": 5100
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "09a063ff-6baa-5d43-887e-8d913bc9504e",
+      "name": "Global Notes: signed out — 375 — light",
+      "width": 375,
+      "height": 5508
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "25836d9e-582b-5d73-92ad-d461aef68b4f",
+      "name": "Global Notes: loading older notes, delegator — 375 — dark",
+      "width": 375,
+      "height": 5550
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "51c065b2-b304-5879-b009-f37b788774d4",
+      "name": "Global Notes: signed out — 768 — dark",
+      "width": 768,
+      "height": 5124
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "9b2e67bd-6626-55e4-85ef-1e0c93f090f0",
+      "name": "Global Notes: loading older notes, owner — 1536 — light",
+      "width": 1536,
+      "height": 3232
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "5d7c4a97-41f6-5f76-b5b5-994d4b0a8da9",
+      "name": "Global Notes: loading older notes, delegator — 768 — light",
+      "width": 768,
+      "height": 5056
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "a61bdc04-da0c-58dd-9e3a-3278a1936544",
+      "name": "Global Notes: none yet — 1280 — dark",
+      "width": 1280,
+      "height": 967
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "05abd25c-64b7-536d-8cee-cead5c8127bb",
+      "name": "Global Notes: delegator — 375 — light",
+      "width": 375,
+      "height": 5550
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "473e4e7f-4757-5123-8418-1fb5674c31ce",
+      "name": "Global Notes: could not load — 768 — dark",
+      "width": 768,
+      "height": 1011
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "3cf17e50-d78e-58b9-8662-9a390b460557",
+      "name": "Global Notes: signed out — 1280 — dark — ja",
+      "width": 1280,
+      "height": 5153
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "ac1662ce-9062-5268-9962-c4d4c02a9dd5",
+      "name": "Global Notes: delegator — 1536 — dark",
+      "width": 1536,
+      "height": 3172
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "a7e845d2-8921-5dc0-bec8-5c1592f43e40",
+      "name": "Global Notes: signed out — 375 — light — sw",
+      "width": 375,
+      "height": 5508
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "4cabb1cc-0071-5842-baf8-30c3078b9faa",
+      "name": "Global Notes: none yet — 375 — light",
+      "width": 375,
+      "height": 1227
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "b10072df-4b32-5c16-abaa-59a57659f0eb",
+      "name": "Global Notes: owner — 1280 — light",
+      "width": 1280,
+      "height": 4976
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "fa9bc1e2-970b-526a-939d-e649c3bb6189",
+      "name": "Global Notes: signed out — 1280 — dark",
+      "width": 1280,
+      "height": 5100
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "a538a2b7-cfb4-59ae-a25f-36984652bfc9",
+      "name": "Global Notes: signed in — 1536 — dark",
+      "width": 1536,
+      "height": 3172
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "6d9e17f0-632c-5565-b819-779ceb599160",
+      "name": "Global Notes: signed out — 375 — light — zh",
+      "width": 375,
+      "height": 5504
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "7c9ffb23-0052-52df-92e5-9d2c02a0a1d9",
+      "name": "Global Notes: loading older notes — 768 — dark",
+      "width": 768,
+      "height": 5124
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "614096d4-f2bc-57da-80b4-c53fd1e57218",
+      "name": "Global Notes: loading older notes, signed in — 1280 — light",
+      "width": 1280,
+      "height": 5052
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "46e8e526-da65-585f-ba6c-69c9d35ca41a",
+      "name": "Global Notes: signed in — 1280 — light",
+      "width": 1280,
+      "height": 5052
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "3cba1236-1c5e-5215-8ded-e35b777aa692",
+      "name": "Global Notes: none yet — 375 — dark",
+      "width": 375,
+      "height": 1227
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "81bf516c-7e8f-516a-b989-d814cb07da98",
+      "name": "Global Notes: long content — 768 — light",
+      "width": 768,
+      "height": 5224
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "07fdd0a1-8903-5093-b576-485f4067afa7",
+      "name": "Global Notes: loading — 1280 — light",
+      "width": 1280,
+      "height": 1346
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "219df103-ff63-51a9-be36-d83340087cf2",
+      "name": "Global Notes: signed out — 1280 — light — sw",
+      "width": 1280,
+      "height": 5100
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "2e8efd57-5630-5e20-975d-958d64a1a251",
+      "name": "Global Notes: loading — 1280 — dark",
+      "width": 1280,
+      "height": 1346
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "673877ca-7908-5ebe-8079-26f3406db74c",
+      "name": "Global Notes: signed out — 375 — light — de",
+      "width": 375,
+      "height": 5524
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "15b0ec13-31e4-53fe-a1a9-968a6b2771ac",
+      "name": "Global Notes: loading older notes, signed in — 375 — dark",
+      "width": 375,
+      "height": 5460
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "2b3a2d05-5b4d-5d15-ad90-647e29d43082",
+      "name": "Global Notes: loading — 1536 — dark",
+      "width": 1536,
+      "height": 1346
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "8901e36f-b593-5a8f-b3d6-50a7788ea84b",
+      "name": "Global Notes: signed out — 1280 — light",
+      "width": 1280,
+      "height": 5100
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "249e7811-cfe9-50ad-922d-613e6f82ecae",
+      "name": "Global Notes: delegator — 768 — light",
+      "width": 768,
+      "height": 5056
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "910b1af2-e594-52ce-a6f6-e54152b16af1",
+      "name": "Global Notes: loading older notes, signed in — 768 — light",
+      "width": 768,
+      "height": 5076
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "58a5e032-0d8e-5b8e-b0cb-2891a4ebd881",
+      "name": "Global Notes: delegator — 768 — dark",
+      "width": 768,
+      "height": 5056
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "8383ff03-bf25-5d0b-85cd-4a597ead3e3c",
+      "name": "Global Notes: signed out — 1280 — light — ja",
+      "width": 1280,
+      "height": 5153
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "882de0ca-41f0-5221-889e-7b919cd7f5b4",
+      "name": "Global Notes: none yet — 1536 — light",
+      "width": 1536,
+      "height": 967
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "5a2aa6dd-26ed-558b-9104-c829512883d0",
+      "name": "Global Notes: loading — 1536 — light",
+      "width": 1536,
+      "height": 1346
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "5b607fa5-1e27-5cd4-812b-e3fb5386d685",
+      "name": "Global Notes: delegator — 1536 — light",
+      "width": 1536,
+      "height": 3172
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "b6fcc025-debb-5563-8765-cfa5810836d3",
+      "name": "Global Notes: loading older notes, owner — 1280 — light",
+      "width": 1280,
+      "height": 4976
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "44a8187b-af55-5eef-b8a1-3a19ae433e9d",
+      "name": "Global Notes: signed out — 1280 — light — zh",
+      "width": 1280,
+      "height": 5153
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "92fd5a5d-1d32-524c-a760-f3bb4f0a283a",
+      "name": "Global Notes: signed in — 375 — light",
+      "width": 375,
+      "height": 5460
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "ea49e4c5-35f1-53d3-8e16-c48ec0552a69",
+      "name": "Global Notes: could not load — 1536 — dark",
+      "width": 1536,
+      "height": 987
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "d1fe6f2f-c2a8-5310-a860-c315e6516618",
+      "name": "Global Notes: none yet — 1280 — light",
+      "width": 1280,
+      "height": 967
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "4833d168-175c-528d-bbdc-cd5c102007eb",
+      "name": "Global Notes: delegator — 1280 — dark",
+      "width": 1280,
+      "height": 5032
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "45aa2179-c12d-5571-96e2-e3a45dd4759e",
+      "name": "Global Notes: owner — 375 — light",
+      "width": 375,
+      "height": 5576
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "e0e0eecf-d38d-55cc-b7db-1e6bbb6673fa",
+      "name": "Global Notes: signed out — 1280 — light — vi",
+      "width": 1280,
+      "height": 5100
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "a0409ee6-62e9-53a4-ab68-ae95353450a5",
+      "name": "Global Notes: long content — 1536 — dark",
+      "width": 1536,
+      "height": 3306
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "224d3e38-1e04-5d83-9f58-fd4b4ce8b942",
+      "name": "Global Notes: loading older notes, owner — 375 — dark",
+      "width": 375,
+      "height": 5576
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "ec53e422-1b05-577c-95f7-66af84d130e2",
+      "name": "Global Notes: loading older notes — 1280 — dark",
+      "width": 1280,
+      "height": 5100
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "85186f34-44e3-579e-92b1-3f1706e7598e",
+      "name": "Global Notes: loading — 375 — light",
+      "width": 375,
+      "height": 1588
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "250660e5-5cf4-5fe8-ab13-a015ec04e34c",
+      "name": "Global Notes: could not load — 375 — dark",
+      "width": 375,
+      "height": 1227
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "bb407166-2c9d-58f2-aab8-7ca86d1d51c8",
+      "name": "Global Notes: owner — 1536 — light",
+      "width": 1536,
+      "height": 3232
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "58b2c6fe-283f-5f2e-8121-88ae5d6ba36a",
+      "name": "Global Notes: loading — 768 — light",
+      "width": 768,
+      "height": 1370
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "f555310d-34f3-5aec-99c3-4df833f2c94d",
+      "name": "Global Notes: loading older notes — 768 — light",
+      "width": 768,
+      "height": 5124
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "7cc8e05a-4f04-5650-b804-775561c9aaeb",
+      "name": "Global Notes: loading older notes, owner — 1536 — dark",
+      "width": 1536,
+      "height": 3232
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "215aaed0-70a0-5763-af2f-6f1b1aec66bd",
+      "name": "Global Notes: could not load — 1280 — dark",
+      "width": 1280,
+      "height": 987
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "d8ce2055-7d5e-53ac-b824-744326c4e78f",
+      "name": "Global Notes: loading older notes, signed in — 768 — dark",
+      "width": 768,
+      "height": 5076
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "c80bc6d8-1286-5efb-9343-68ef5b6f94f9",
+      "name": "Global Notes: loading older notes — 1536 — light",
+      "width": 1536,
+      "height": 3220
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "3de05580-641f-55b6-ba52-6925e4eee4c6",
+      "name": "Global Notes: owner — 1280 — dark",
+      "width": 1280,
+      "height": 4976
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "e06a88dd-d2f8-5466-bcbc-8234c08733d9",
+      "name": "Global Notes: could not load — 1280 — light",
+      "width": 1280,
+      "height": 987
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "6a199cec-2ff7-5856-8dbf-af024936618e",
+      "name": "Global Notes: loading older notes, delegator — 1280 — light",
+      "width": 1280,
+      "height": 5032
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "0483aee9-14eb-5c02-a363-ca86575c16bb",
+      "name": "Global Notes: owner — 768 — light",
+      "width": 768,
+      "height": 5000
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "37c57be9-db2c-51d2-829d-b4df1999d6d3",
+      "name": "Global Notes: loading older notes — 375 — dark",
+      "width": 375,
+      "height": 5508
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "66c01a55-0c25-5727-bf0d-ae4a6308468f",
+      "name": "Global Notes: signed in — 1280 — dark",
+      "width": 1280,
+      "height": 5052
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "d4a710bc-6c08-5c69-bf08-5754d5ac5276",
+      "name": "Global Notes: signed in — 375 — dark",
+      "width": 375,
+      "height": 5460
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "d16acfa4-bad3-5025-a9a3-3b597b8bc2af",
+      "name": "Global Notes: signed out — 375 — light — vi",
+      "width": 375,
+      "height": 5508
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "15dee9e9-a6c9-5b58-a7e9-b5d8fb23bc5e",
+      "name": "Global Notes: long content — 1280 — light",
+      "width": 1280,
+      "height": 5226
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "f9f9b504-0e40-5d78-8eaa-7c448e547b0f",
+      "name": "Global Notes: signed out — 1536 — light",
+      "width": 1536,
+      "height": 3220
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "422fd1db-c565-5e35-beb3-2ccd01eebc94",
+      "name": "Global Notes: loading older notes, owner — 375 — light",
+      "width": 375,
+      "height": 5576
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "5d2a9a9a-09cd-5126-97d6-9499579ef33d",
+      "name": "Global Notes: loading older notes, signed in — 1536 — light",
+      "width": 1536,
+      "height": 3172
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "ad4d8215-c3e7-5c71-9c61-9ddccafb5780",
+      "name": "Global Notes: owner — 768 — dark",
+      "width": 768,
+      "height": 5000
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "ba4db8c9-68ba-57e1-beb4-05419d62ca31",
+      "name": "Global Notes: loading older notes, delegator — 1536 — light",
+      "width": 1536,
+      "height": 3172
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "bd2147d9-c92b-5969-b364-8d3f4b079b37",
+      "name": "Global Notes: loading older notes — 375 — light",
+      "width": 375,
+      "height": 5508
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "7698c2d9-a807-586f-8736-39417269354e",
+      "name": "Global Notes: signed in — 768 — dark",
+      "width": 768,
+      "height": 5076
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "1e45812b-95d9-521c-bf83-01681a18b906",
+      "name": "Global Notes: long content — 1280 — dark",
+      "width": 1280,
+      "height": 5226
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "76a3dc1f-2549-5242-8327-4d4be8dc20ef",
+      "name": "Global Notes: loading — 768 — dark",
+      "width": 768,
+      "height": 1370
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "388f164e-c328-57a2-9771-a5ee27723878",
+      "name": "Global Notes: signed in — 1536 — light",
+      "width": 1536,
+      "height": 3172
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "cbc567b5-aa6b-58df-9921-59d6c5139206",
+      "name": "Global Notes: loading older notes, delegator — 768 — dark",
+      "width": 768,
+      "height": 5056
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "250d828d-8dd2-5c69-a04a-2825d2c6bbdb",
+      "name": "Global Notes: loading older notes, signed in — 1536 — dark",
+      "width": 1536,
+      "height": 3172
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "52096ba7-3370-54c1-92c9-17ac4dbce5b0",
+      "name": "Global Notes: delegator — 375 — dark",
+      "width": 375,
+      "height": 5550
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "d4f4f724-787b-572a-9f1e-07d0927a2d04",
+      "name": "Global Notes: long content — 375 — light",
+      "width": 375,
+      "height": 5762
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "5d218cd9-6e36-568e-b6ab-14882a1a0c05",
+      "name": "Global Notes: could not load — 1536 — light",
+      "width": 1536,
+      "height": 987
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "a2c36146-1209-5bb8-b3d9-67799dca5e5d",
+      "name": "Global Notes: could not load — 375 — light",
+      "width": 375,
+      "height": 1227
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "85b26a7b-0a7d-5ca0-b37f-d9b4a280b0b5",
+      "name": "Global Notes: loading older notes, delegator — 1280 — dark",
+      "width": 1280,
+      "height": 5032
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "c06d93d0-fa74-5c9c-8d36-68794fa6ffee",
+      "name": "Global Notes: signed out — 1280 — light — de",
+      "width": 1280,
+      "height": 5100
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "eac2b2db-6a59-5b26-9f30-9a66b24b7e00",
+      "name": "Global Notes: signed out — 375 — dark — ja",
+      "width": 375,
+      "height": 5548
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "c4e709cf-8d6d-59f9-a70e-976a51f11ec7",
+      "name": "Global Notes: signed out — 768 — light",
+      "width": 768,
+      "height": 5124
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "4a2cfa1e-4b78-59a2-8eb8-b0979f3e1130",
+      "name": "Global Notes: loading older notes, signed in — 375 — light",
+      "width": 375,
+      "height": 5460
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "19656650-66ff-5aa1-a6c6-5da4f98e0bce",
+      "name": "Global Notes: loading older notes — 1536 — dark",
+      "width": 1536,
+      "height": 3220
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "170e6f68-30af-5496-8d47-c1326f8ac210",
+      "name": "Global Notes: long content — 1536 — light",
+      "width": 1536,
+      "height": 3306
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "f7c972cd-a15c-5af6-b552-c1c8ef38dcef",
+      "name": "Global Notes: owner — 1536 — dark",
+      "width": 1536,
+      "height": 3232
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "e36b448f-1d82-5ea3-87e8-202f4e93ebdf",
+      "name": "Global Notes: signed out — 1536 — dark",
+      "width": 1536,
+      "height": 3220
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "30f31bc2-ec19-5e41-abfb-ff3aadf6e905",
+      "name": "Global Notes: could not load — 768 — light",
+      "width": 768,
+      "height": 1011
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "5ee46892-ad89-5f86-94ac-524ea639aea7",
+      "name": "Global Notes: loading older notes, delegator — 1536 — dark",
+      "width": 1536,
+      "height": 3172
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "e3a21aa2-9745-5018-ae38-e2ae8c4d682a",
+      "name": "Global Notes: signed out — 375 — light — ja",
+      "width": 375,
+      "height": 5548
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "12215f18-8a08-5e42-ba8f-b2d078d3b1d4",
+      "name": "Global Notes: owner — 375 — dark",
+      "width": 375,
+      "height": 5576
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "89db945d-7b62-5548-8255-887c44887fd7",
+      "name": "Global Notes: loading older notes, owner — 768 — light",
+      "width": 768,
+      "height": 5000
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "8784f3a6-991b-5b92-a3c7-4510d822afda",
+      "name": "Global Notes: none yet — 768 — light",
+      "width": 768,
+      "height": 991
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "0966aff4-70a4-5fe7-b8cf-b7b88c2178d5",
+      "name": "Global Notes: none yet — 768 — dark",
+      "width": 768,
+      "height": 991
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "d0f887a9-86d7-55c9-b86f-cdc52d3fec5b",
+      "name": "Global Notes: none yet — 1536 — dark",
+      "width": 1536,
+      "height": 967
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "1117187b-ea64-50dd-bb73-b053c6dc286a",
+      "name": "Global Notes: signed in — 768 — light",
+      "width": 768,
+      "height": 5076
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "e7a32406-568e-524a-9178-04ad884c5bbe",
+      "name": "Global Notes: loading older notes, delegator — 375 — light",
+      "width": 375,
+      "height": 5550
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "06c35dfb-1a50-576c-a3a5-0228c790e9e0",
+      "name": "Global Notes: loading older notes, signed in — 1280 — dark",
+      "width": 1280,
+      "height": 5052
+    },
+    {
+      "page": "17 Notes",
+      "pageId": "e56525ae-f41f-5d22-a4da-5367b508198b",
+      "id": "79e40820-c84d-588e-9ec6-bd9eaad69b6f",
+      "name": "Global Notes: loading — 375 — dark",
+      "width": 375,
+      "height": 1588
+    },
+    {
+      "page": "12 Prototype",
+      "pageId": "6777a122-d2ec-582c-86e2-35ba65969e18",
+      "id": "031afb76-4285-5d41-a774-d75cf3f7306a",
+      "name": "Global Notes: loading older notes — 1280 — light",
+      "width": 1280,
+      "height": 5100
+    },
+    {
+      "page": "12 Prototype",
+      "pageId": "6777a122-d2ec-582c-86e2-35ba65969e18",
+      "id": "8dc4963b-7f42-5da6-84d9-68d229cd3aae",
+      "name": "Global Notes / note / Open call notes",
+      "width": 1280,
+      "height": 2655
+    },
+    {
+      "page": "12 Prototype",
+      "pageId": "6777a122-d2ec-582c-86e2-35ba65969e18",
+      "id": "c4b3350f-ecf9-5489-bcd1-ec7061f648b4",
+      "name": "Global Notes / note / Audit scope",
+      "width": 1280,
+      "height": 2655
+    },
+    {
+      "page": "12 Prototype",
+      "pageId": "6777a122-d2ec-582c-86e2-35ba65969e18",
+      "id": "eff4a82f-9ff8-5952-ace2-0b5151f4f5c9",
+      "name": "Global Notes: loading older notes, owner — 1280 — light",
+      "width": 1280,
+      "height": 4976
+    },
+    {
+      "page": "12 Prototype",
+      "pageId": "6777a122-d2ec-582c-86e2-35ba65969e18",
+      "id": "51032ba0-ce5e-5fc6-827e-1b46f76f81e6",
+      "name": "Global Notes / note / Committee update",
+      "width": 1280,
+      "height": 2655
+    },
+    {
+      "page": "12 Prototype",
+      "pageId": "6777a122-d2ec-582c-86e2-35ba65969e18",
+      "id": "e9b8c408-592e-57a0-8fb4-2681a12e0b81",
+      "name": "Global Notes: loading older notes, signed in — 1280 — light",
+      "width": 1280,
+      "height": 5052
+    },
+    {
+      "page": "12 Prototype",
+      "pageId": "6777a122-d2ec-582c-86e2-35ba65969e18",
+      "id": "3f1b7df2-49ff-5371-b6c1-3a5ee8589b16",
+      "name": "Global Notes: owner — 1280 — light",
+      "width": 1280,
+      "height": 4976
+    },
+    {
+      "page": "12 Prototype",
+      "pageId": "6777a122-d2ec-582c-86e2-35ba65969e18",
+      "id": "962b7341-2431-51fa-bdfa-9df6f2da23a3",
+      "name": "Global Notes / author / Ada Lovelace",
+      "width": 1280,
+      "height": 2535
+    },
+    {
+      "page": "12 Prototype",
+      "pageId": "6777a122-d2ec-582c-86e2-35ba65969e18",
+      "id": "72e7053b-4af0-5ef8-818f-83eb75b5f9c6",
+      "name": "Global Notes / note / Delegator briefing",
+      "width": 1280,
+      "height": 2593
+    },
+    {
+      "page": "12 Prototype",
+      "pageId": "6777a122-d2ec-582c-86e2-35ba65969e18",
+      "id": "6a00af24-a337-5254-9dd8-6bb19cfb0231",
+      "name": "Global Notes: signed out — 1280 — light",
+      "width": 1280,
+      "height": 5100
+    },
+    {
+      "page": "12 Prototype",
+      "pageId": "6777a122-d2ec-582c-86e2-35ba65969e18",
+      "id": "97b7dc18-cf50-51af-a56b-69218ec24e66",
+      "name": "Global Notes / note / Treasury review",
+      "width": 1280,
+      "height": 2655
+    },
+    {
+      "page": "12 Prototype",
+      "pageId": "6777a122-d2ec-582c-86e2-35ba65969e18",
+      "id": "d9b926dd-824c-539b-afb1-133fe16c7248",
+      "name": "Global Notes / note / June voting summary",
+      "width": 1280,
+      "height": 2655
+    },
+    {
+      "page": "12 Prototype",
+      "pageId": "6777a122-d2ec-582c-86e2-35ba65969e18",
+      "id": "5aa2966a-9cb2-5ba3-a646-6615cd8b3fcf",
+      "name": "Global Notes / author / Grace Hopper",
+      "width": 1280,
+      "height": 2535
+    },
+    {
+      "page": "12 Prototype",
+      "pageId": "6777a122-d2ec-582c-86e2-35ba65969e18",
+      "id": "106044d7-3eb9-5455-b349-2753839d8924",
+      "name": "Global Notes: delegator — 1280 — light",
+      "width": 1280,
+      "height": 5032
+    },
+    {
+      "page": "12 Prototype",
+      "pageId": "6777a122-d2ec-582c-86e2-35ba65969e18",
+      "id": "95e7825c-1030-59b8-b46e-747409e76a86",
+      "name": "Global Notes: signed in — 1280 — light",
+      "width": 1280,
+      "height": 5052
+    },
+    {
+      "page": "12 Prototype",
+      "pageId": "6777a122-d2ec-582c-86e2-35ba65969e18",
+      "id": "f9609d49-c92a-5f6b-a671-46777b27f08d",
+      "name": "Global Notes: loading older notes, delegator — 1280 — light",
+      "width": 1280,
+      "height": 5032
+    },
+    {
+      "page": "12 Prototype",
+      "pageId": "6777a122-d2ec-582c-86e2-35ba65969e18",
+      "id": "2898cb89-ce5d-5532-b185-eb7b7d293cd8",
+      "name": "Global Notes: could not load — 1280 — light",
+      "width": 1280,
+      "height": 987
+    },
+    {
+      "page": "12 Prototype",
+      "pageId": "6777a122-d2ec-582c-86e2-35ba65969e18",
+      "id": "2922f473-25e5-5b30-a864-9fd84e7cb5c3",
+      "name": "Global Notes / note / Next steps",
+      "width": 1280,
+      "height": 2655
+    },
+    {
+      "page": "12 Prototype",
+      "pageId": "6777a122-d2ec-582c-86e2-35ba65969e18",
+      "id": "a011fbd2-b4b3-59a3-a16c-ff2f1e8caf27",
+      "name": "Global Notes / note / Budget priorities",
+      "width": 1280,
+      "height": 2655
+    },
+    {
+      "page": "12 Prototype",
+      "pageId": "6777a122-d2ec-582c-86e2-35ba65969e18",
+      "id": "5562696e-2b0f-5a14-998f-0399872b4499",
+      "name": "Global Notes / note / Audit follow-up for delegators",
+      "width": 1280,
+      "height": 2593
+    },
+    {
+      "page": "12 Prototype",
+      "pageId": "6777a122-d2ec-582c-86e2-35ba65969e18",
+      "id": "62851e34-dfcb-5227-b36e-3c9d0206be74",
+      "name": "Global Notes / author / Governance Research Collective — East Africa and Great Lakes Regional Working Group",
+      "width": 1280,
+      "height": 2535
+    },
+    {
+      "page": "12 Prototype",
+      "pageId": "6777a122-d2ec-582c-86e2-35ba65969e18",
+      "id": "b10917c2-844f-5554-8936-2c129d9149df",
+      "name": "Global Notes / note / My voting approach",
+      "width": 1280,
+      "height": 2655
+    },
+    {
+      "page": "12 Prototype",
+      "pageId": "6777a122-d2ec-582c-86e2-35ba65969e18",
+      "id": "2ea8fb17-76d1-5a84-93d7-ffadc8972482",
+      "name": "Global Notes / note / Community feedback",
+      "width": 1280,
+      "height": 2655
+    },
+    {
+      "page": "12 Prototype",
+      "pageId": "6777a122-d2ec-582c-86e2-35ba65969e18",
+      "id": "5e1ddb49-c030-59c8-8f62-42aa128738f5",
+      "name": "Global Notes / note / Governance education",
+      "width": 1280,
+      "height": 2655
+    },
+    {
+      "page": "12 Prototype",
+      "pageId": "6777a122-d2ec-582c-86e2-35ba65969e18",
+      "id": "d34fe14a-afeb-52ac-8631-93ee9293bf36",
+      "name": "Global Notes / author / Unnamed DRep",
+      "width": 1280,
+      "height": 2535
+    },
+    {
+      "page": "12 Prototype",
+      "pageId": "6777a122-d2ec-582c-86e2-35ba65969e18",
+      "id": "bb35ee22-ba81-5454-99d7-6f36fc1e27ff",
+      "name": "Global Notes / note / Private committee draft",
+      "width": 1280,
+      "height": 1158
+    }
+  ],
+  "missingChildren": [],
+  "sourceRevision": 1765,
+  "prototypeStatus": "Footer to global list executed successfully. Subsequent viewer canvas stalls; remaining interactions blocked, not passed.",
+  "components": [
+    {
+      "type": "add-component",
+      "id": "35f4b74a-6d82-5550-8eb9-45e66fc57864",
+      "name": "Note card",
+      "path": "Notes / shared list / Notes — 375 — light",
+      "mainInstanceId": "d92fb20b-e35b-5c87-bd85-c6dfa3cf1575",
+      "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5"
+    },
+    {
+      "type": "add-component",
+      "id": "f329cf3c-ed56-5f12-bb5f-5eb945970cd8",
+      "name": "Note card",
+      "path": "Notes / shared list / Notes — 375 — light",
+      "mainInstanceId": "d8432fec-3374-5f4c-8871-3b260c04463b",
+      "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5"
+    },
+    {
+      "type": "add-component",
+      "id": "19ab732c-07f5-543e-9c31-742c269fb9ed",
+      "name": "Note card",
+      "path": "Notes / shared list / Notes: delegator — 375 — light",
+      "mainInstanceId": "ca2d4ea4-c6f0-5825-a587-5d02e897e77e",
+      "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5"
+    },
+    {
+      "type": "add-component",
+      "id": "e2d94f7a-a6f9-5a82-b100-281394ec9b6d",
+      "name": "Note card",
+      "path": "Notes / shared list / Notes: owner — 375 — light",
+      "mainInstanceId": "86edad20-e1b1-5c8c-afb3-db8c855f40d0",
+      "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5"
+    },
+    {
+      "type": "add-component",
+      "id": "e4bc7143-bf6f-5e03-b505-5952437e57ad",
+      "name": "Note card",
+      "path": "Notes / shared list / Notes: long content — 375 — light",
+      "mainInstanceId": "f6af18c0-88c8-52f1-81d2-42450388ea9f",
+      "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5"
+    },
+    {
+      "type": "add-component",
+      "id": "498afc39-3fec-5820-9d07-78ddcd88ec69",
+      "name": "Note card",
+      "path": "Notes / shared list / Notes — 375 — dark",
+      "mainInstanceId": "d6d26ccf-d5b6-5feb-a631-c29eebd4c462",
+      "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5"
+    },
+    {
+      "type": "add-component",
+      "id": "e056676a-1a76-5b8d-950f-f15e8a529c70",
+      "name": "Note card",
+      "path": "Notes / shared list / Notes — 375 — dark",
+      "mainInstanceId": "2b35ce12-1231-5faf-b15b-fa507b0547c6",
+      "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5"
+    },
+    {
+      "type": "add-component",
+      "id": "7841b098-54f5-5e27-b0fa-ebef8fb97c8e",
+      "name": "Note card",
+      "path": "Notes / shared list / Notes: owner — 375 — dark",
+      "mainInstanceId": "d3d1427d-cf29-5aa0-a6c2-bc2f04b58730",
+      "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5"
+    },
+    {
+      "type": "add-component",
+      "id": "a6438f71-1121-5663-bf64-77dddfbd637f",
+      "name": "Note card",
+      "path": "Notes / shared list / Notes — 768 — light",
+      "mainInstanceId": "1f8da89a-df2c-5c34-bdb1-accfdb3391be",
+      "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5"
+    },
+    {
+      "type": "add-component",
+      "id": "d26135c5-d660-5ece-a33b-29edc2061126",
+      "name": "Note card",
+      "path": "Notes / shared list / Notes — 768 — light",
+      "mainInstanceId": "7cf7c148-b3ff-5f75-b406-cece16fc4db0",
+      "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5"
+    },
+    {
+      "type": "add-component",
+      "id": "4504ee86-a3ab-50a0-bd4a-46f4c67da993",
+      "name": "Note card",
+      "path": "Notes / shared list / Notes: owner — 768 — light",
+      "mainInstanceId": "c0e638b0-f937-532a-b791-f1eb8fb6f1a2",
+      "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5"
+    },
+    {
+      "type": "add-component",
+      "id": "5775dd3d-80bc-5c1f-b913-d96645d9b6a8",
+      "name": "Note card",
+      "path": "Notes / shared list / Notes: owner — 768 — light",
+      "mainInstanceId": "3df17b48-150b-5539-a2c9-b3f13ad72003",
+      "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5"
+    },
+    {
+      "type": "add-component",
+      "id": "4ec937e1-8adb-5b14-90a5-231adb607c5d",
+      "name": "Note card",
+      "path": "Notes / shared list / Notes — 1280 — light",
+      "mainInstanceId": "a22ddf4f-fce0-5e60-b4d9-bd6d07e8bb6b",
+      "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5"
+    },
+    {
+      "type": "add-component",
+      "id": "99dc0a5d-3d12-5eb4-83c3-f8d0bd4886b8",
+      "name": "Note card",
+      "path": "Notes / shared list / Notes — 1280 — light",
+      "mainInstanceId": "766a6bdd-a337-572c-8423-3c3fd041d345",
+      "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5"
+    },
+    {
+      "type": "add-component",
+      "id": "ec4661b2-0c3d-5a1b-b2f1-4aa054ee61f6",
+      "name": "Note card",
+      "path": "Notes / shared list / Notes: delegator — 1280 — light",
+      "mainInstanceId": "fe97263c-71f9-5ff9-bd4a-9ded55190e9b",
+      "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5"
+    },
+    {
+      "type": "add-component",
+      "id": "2033b497-ee59-59d0-923c-8818c605312c",
+      "name": "Note card",
+      "path": "Notes / shared list / Notes: owner — 1280 — light",
+      "mainInstanceId": "3e89a95f-273b-5c42-8dd4-868109b7af02",
+      "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5"
+    },
+    {
+      "type": "add-component",
+      "id": "b2926366-20bf-563c-ba02-5a5d101c7e09",
+      "name": "Note card",
+      "path": "Notes / shared list / Notes: long content — 1280 — light",
+      "mainInstanceId": "dda38521-863f-55e9-8f9f-9f94baa69566",
+      "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5"
+    },
+    {
+      "type": "add-component",
+      "id": "7c0efafa-6607-511c-8697-10e41af27bf1",
+      "name": "Note card",
+      "path": "Notes / shared list / Notes — 1280 — dark",
+      "mainInstanceId": "975eada1-317a-5a42-840e-3e5bedac1224",
+      "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5"
+    },
+    {
+      "type": "add-component",
+      "id": "3adc72ea-aeaf-526e-b1af-6cb010ce5360",
+      "name": "Note card",
+      "path": "Notes / shared list / Notes — 1280 — dark",
+      "mainInstanceId": "2ef32326-32cc-51e9-8359-dee6b33ce4ab",
+      "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5"
+    },
+    {
+      "type": "add-component",
+      "id": "e2b4d05b-2b9c-5fdb-ae36-f88c3e7d8ae9",
+      "name": "Note card",
+      "path": "Notes / shared list / Notes: delegator — 1280 — dark",
+      "mainInstanceId": "42cc1820-670b-53a5-811e-5b50da5cc643",
+      "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5"
+    },
+    {
+      "type": "add-component",
+      "id": "fe8d54d6-5118-5d78-8ce4-369d8d468f2a",
+      "name": "Note card",
+      "path": "Notes / shared list / Notes: owner — 1280 — dark",
+      "mainInstanceId": "56a03fde-d159-5282-9140-fb58bbbb9761",
+      "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5"
+    },
+    {
+      "type": "add-component",
+      "id": "25a61bd7-b8cf-5d1e-9f76-a9b0f819ec43",
+      "name": "Note card",
+      "path": "Notes / shared list / Notes: long content — 1280 — dark",
+      "mainInstanceId": "beda7f5e-b98d-5c32-b39c-e157d12db6bb",
+      "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5"
+    },
+    {
+      "type": "add-component",
+      "id": "ef764329-833f-5183-b5b3-330fbaf7e1a4",
+      "name": "Note card",
+      "path": "Notes / shared list / Notes — 1536 — light",
+      "mainInstanceId": "101b9028-8a63-572e-96f7-18fbd298e0e7",
+      "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5"
+    },
+    {
+      "type": "add-component",
+      "id": "d0ab1600-41ca-5dc2-8f56-d98283d4d157",
+      "name": "Note card",
+      "path": "Notes / shared list / Notes — 1536 — light",
+      "mainInstanceId": "da16385a-8d31-5cde-a5e5-9143f29500fd",
+      "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5"
+    },
+    {
+      "type": "add-component",
+      "id": "84e02e7b-d26c-5adc-965a-8562ac92c0ba",
+      "name": "Note card",
+      "path": "Notes / shared list / Notes: owner — 1536 — light",
+      "mainInstanceId": "e70f5053-6883-5228-ba22-bebb4623a833",
+      "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5"
+    },
+    {
+      "type": "add-component",
+      "id": "289e5875-d615-5397-87e0-7597d02942aa",
+      "name": "Note card",
+      "path": "Notes / shared list / Notes: owner — 1536 — light",
+      "mainInstanceId": "214f39cd-3f87-50c8-854c-bf150539acd7",
+      "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5"
+    },
+    {
+      "type": "add-component",
+      "id": "f3532f38-bac7-5497-872a-a94311088515",
+      "name": "Note card",
+      "path": "Notes / shared list / Notes: long content — 1536 — light",
+      "mainInstanceId": "59317677-b340-56f3-8709-78d2eb460afd",
+      "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5"
+    },
+    {
+      "type": "add-component",
+      "id": "daef6f30-0b06-5e18-a4a4-677607393a9b",
+      "name": "Note card",
+      "path": "Notes / shared list / Notes — 1536 — dark",
+      "mainInstanceId": "d22c7563-e3b9-5978-a881-0e3c63eb7f98",
+      "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5"
+    },
+    {
+      "type": "add-component",
+      "id": "3bda2ee2-16ae-5771-a876-a605e36cac1f",
+      "name": "Note card",
+      "path": "Notes / shared list / Notes — 1536 — dark",
+      "mainInstanceId": "99709127-5cdf-5b65-a76f-d7b1d102b8fa",
+      "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5"
+    },
+    {
+      "type": "add-component",
+      "id": "3e6d1762-bb77-5763-8291-f2ec179ed647",
+      "name": "Note card",
+      "path": "Notes / shared list / Notes — 375 — light — de",
+      "mainInstanceId": "433c76c5-761e-54d9-bc30-10c2281b71cd",
+      "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5"
+    },
+    {
+      "type": "add-component",
+      "id": "a8711eb5-aeb6-50ea-af76-b2487fdf5ff7",
+      "name": "Note card",
+      "path": "Notes / shared list / Notes — 375 — light — de",
+      "mainInstanceId": "3db27811-9f6b-5bd3-9e97-b9d5c0e48b6f",
+      "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5"
+    },
+    {
+      "type": "add-component",
+      "id": "ffe29d80-23ff-5552-9cd3-b5755cd7e194",
+      "name": "Note card",
+      "path": "Notes / shared list / Notes — 1280 — light — de",
+      "mainInstanceId": "a960c355-f374-5905-a99d-8ee70dfbba3e",
+      "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5"
+    },
+    {
+      "type": "add-component",
+      "id": "9882229f-52b1-5aa7-bbc7-db05cf4d55cc",
+      "name": "Note card",
+      "path": "Notes / shared list / Notes — 1280 — light — de",
+      "mainInstanceId": "c624f691-0381-56a0-adc9-41e4a359da8b",
+      "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5"
+    },
+    {
+      "type": "add-component",
+      "id": "0b13c4c1-1add-5799-9bc6-0cede30311aa",
+      "name": "Note card",
+      "path": "Notes / shared list / Notes — 375 — light — ja",
+      "mainInstanceId": "0474925c-3b34-5f06-b431-fe21ca1d8ca7",
+      "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5"
+    },
+    {
+      "type": "add-component",
+      "id": "091474de-c829-5717-a0bb-b89d6d5844a3",
+      "name": "Note card",
+      "path": "Notes / shared list / Notes — 375 — light — ja",
+      "mainInstanceId": "04664ed6-c88b-5bc0-a499-e33a09f52522",
+      "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5"
+    },
+    {
+      "type": "add-component",
+      "id": "f46c7f1e-3493-5048-a8ca-28eedb51b44e",
+      "name": "Note card",
+      "path": "Notes / shared list / Notes — 1280 — light — ja",
+      "mainInstanceId": "a5fee35d-f9b8-5cf8-a00c-323002641080",
+      "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5"
+    },
+    {
+      "type": "add-component",
+      "id": "e737e0d9-8f8a-54e0-825f-73cc2be9a97c",
+      "name": "Note card",
+      "path": "Notes / shared list / Notes — 1280 — light — ja",
+      "mainInstanceId": "b360650a-132e-5dac-92f3-ffc66b536e23",
+      "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5"
+    },
+    {
+      "type": "add-component",
+      "id": "953546e2-80c5-5a59-a42b-8b9be4fb816e",
+      "name": "Note card",
+      "path": "Notes / shared list / Notes — 375 — light — sw",
+      "mainInstanceId": "04ce6cc1-1c99-5188-ad7e-b016f1344d0d",
+      "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5"
+    },
+    {
+      "type": "add-component",
+      "id": "883dbb27-2d3e-548a-a234-c1409ae07299",
+      "name": "Note card",
+      "path": "Notes / shared list / Notes — 375 — light — sw",
+      "mainInstanceId": "0f78a471-3af0-569a-a174-04451e201f18",
+      "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5"
+    },
+    {
+      "type": "add-component",
+      "id": "d089fea8-2818-54d8-9ffe-dd199eac72ee",
+      "name": "Note card",
+      "path": "Notes / shared list / Notes — 1280 — light — sw",
+      "mainInstanceId": "60b314e8-3b0a-5505-8f2a-d74145472959",
+      "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5"
+    },
+    {
+      "type": "add-component",
+      "id": "0c620ce9-f376-50c3-aa3d-e65ea580a061",
+      "name": "Note card",
+      "path": "Notes / shared list / Notes — 1280 — light — sw",
+      "mainInstanceId": "8b927f57-af89-5643-91d7-a6b9cd092cb4",
+      "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5"
+    },
+    {
+      "type": "add-component",
+      "id": "a2a33d27-ce2c-5f53-aae9-0a1c9f174d1b",
+      "name": "Note card",
+      "path": "Notes / shared list / Notes — 375 — light — vi",
+      "mainInstanceId": "f1b14e85-49ac-5089-87bf-86f253c10e13",
+      "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5"
+    },
+    {
+      "type": "add-component",
+      "id": "e2c88e29-48a0-535f-8f2d-24f8f78f07fc",
+      "name": "Note card",
+      "path": "Notes / shared list / Notes — 375 — light — vi",
+      "mainInstanceId": "7707432b-d60a-5089-9634-b4911d674434",
+      "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5"
+    },
+    {
+      "type": "add-component",
+      "id": "ce657723-6b32-5503-a162-15a6c2edf62d",
+      "name": "Note card",
+      "path": "Notes / shared list / Notes — 1280 — light — vi",
+      "mainInstanceId": "13372d93-bee7-5687-9afb-9a5a8d1a6b56",
+      "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5"
+    },
+    {
+      "type": "add-component",
+      "id": "65c69f0e-c148-5fab-a3fa-2c831d6068f1",
+      "name": "Note card",
+      "path": "Notes / shared list / Notes — 1280 — light — vi",
+      "mainInstanceId": "e9bc1891-6517-5cab-800f-5c415dfc2cd5",
+      "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5"
+    },
+    {
+      "type": "add-component",
+      "id": "f6850e17-e1bc-5d94-b74a-97d881cc9d09",
+      "name": "Note card",
+      "path": "Notes / shared list / Notes — 375 — light — zh",
+      "mainInstanceId": "e8b3304f-3225-509b-b8bb-eb69832f3634",
+      "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5"
+    },
+    {
+      "type": "add-component",
+      "id": "ff6052ed-947d-59c0-b93e-a23729a35d7d",
+      "name": "Note card",
+      "path": "Notes / shared list / Notes — 375 — light — zh",
+      "mainInstanceId": "8e508962-b90d-5ae4-9904-c90185d01bd3",
+      "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5"
+    },
+    {
+      "type": "add-component",
+      "id": "ad5169f2-da57-525b-a6b9-1773a969acbf",
+      "name": "Note card",
+      "path": "Notes / shared list / Notes — 1280 — light — zh",
+      "mainInstanceId": "f13753ae-5d92-5125-9512-a25ee2910624",
+      "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5"
+    },
+    {
+      "type": "add-component",
+      "id": "d33353b0-2299-5d3b-8218-3206404d8a6c",
+      "name": "Note card",
+      "path": "Notes / shared list / Notes — 1280 — light — zh",
+      "mainInstanceId": "b18e069c-7f50-5ba8-a338-a116bbde71af",
+      "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5"
+    },
+    {
+      "type": "add-component",
+      "id": "fafef080-69c3-50a8-9503-cfb1e4523c8a",
+      "name": "Note card",
+      "path": "Notes / shared list / Notes — 1280 — dark — ja",
+      "mainInstanceId": "e2886bf6-9fc1-510f-a433-979312b5a086",
+      "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5"
+    },
+    {
+      "type": "add-component",
+      "id": "5cc8af4d-45e2-54e3-b5a3-3ae4869cdba7",
+      "name": "Note card",
+      "path": "Notes / shared list / Notes — 1280 — dark — ja",
+      "mainInstanceId": "a2542c7d-22e6-52cc-8496-e913d1786b41",
+      "mainInstancePage": "f88dc44e-ac54-5c7e-9668-f12a7034e4b5"
+    }
+  ],
+  "interfaceCopy": {
+    "en": [
+      "Notes",
+      "Notes written by DReps on 1694.io. They are not on chain.",
+      "Some notes may be shared with delegators only. Sign in to see the ones shared with you.",
+      "Notes shared with delegators only are shown and counted here only for the DReps you delegate to. They are marked.",
+      "Sign in",
+      "Showing {n} of {total}",
+      "Show older notes",
+      "Write a note",
+      "No notes yet",
+      "There are no notes you can read yet. Come back later.",
+      "We could not load the notes",
+      "Try again",
+      "Loading notes…",
+      "Loading older notes…",
+      "Home",
+      "Read note",
+      "Delegators only",
+      "Only you"
+    ],
+    "de": [
+      "Notizen",
+      "Notizen von DReps auf 1694.io. Sie sind nicht on-chain.",
+      "Manche Notizen sind nur für Delegierende. Melde dich an, um die für dich freigegebenen zu sehen.",
+      "Notizen nur für Delegierende werden hier nur für die DReps angezeigt und gezählt, an die du delegierst. Sie sind gekennzeichnet.",
+      "Anmelden",
+      "{n} von {total} angezeigt",
+      "Ältere Notizen anzeigen",
+      "Notiz schreiben",
+      "Noch keine Notizen",
+      "Es gibt noch keine Notizen, die du lesen kannst. Schau später wieder vorbei.",
+      "Die Notizen konnten nicht geladen werden",
+      "Erneut versuchen",
+      "Notizen werden geladen…",
+      "Ältere Notizen werden geladen…",
+      "Startseite",
+      "Notiz lesen",
+      "Nur Delegierende",
+      "Nur du"
+    ],
+    "ja": [
+      "ノート",
+      "1694.io 上で DRep が書いたノートです。オンチェーンではありません。",
+      "委任者限定のノートがある場合があります。サインインすると、あなたに共有されたノートが表示されます。",
+      "委任者限定のノートは、あなたが委任している DRep のものだけがここに表示され、件数に含まれます。対象のノートには印が付きます。",
+      "サインイン",
+      "{n} 件を表示中（全 {total} 件）",
+      "以前のノートを表示",
+      "ノートを書く",
+      "ノートはまだありません",
+      "閲覧できるノートはまだありません。後でもう一度ご確認ください。",
+      "ノートを読み込めませんでした",
+      "再試行",
+      "ノートを読み込み中…",
+      "以前のノートを読み込み中…",
+      "ホーム",
+      "ノートを読む",
+      "委任者のみ",
+      "自分のみ"
+    ],
+    "sw": [
+      "Maelezo",
+      "Maelezo ya DReps kwenye 1694.io. Hayako kwenye mnyororo.",
+      "Baadhi ya maelezo huenda ni ya wakabidhi pekee. Ingia ili kuona yale uliyoshirikishwa.",
+      "Maelezo ya wakabidhi pekee yanaonyeshwa na kuhesabiwa hapa kwa DReps unaowakabidhi tu. Yamewekewa alama.",
+      "Ingia",
+      "Yanaonyeshwa {n} kati ya {total}",
+      "Onyesha maelezo ya zamani",
+      "Andika maelezo",
+      "Hakuna maelezo bado",
+      "Hakuna maelezo unayoweza kusoma bado. Rudi baadaye.",
+      "Hatukuweza kupakia maelezo",
+      "Jaribu tena",
+      "Inapakia maelezo…",
+      "Inapakia maelezo ya zamani…",
+      "Mwanzo",
+      "Soma maelezo",
+      "Wakabidhi pekee",
+      "Wewe pekee"
+    ],
+    "vi": [
+      "Ghi chú",
+      "Ghi chú do các DRep viết trên 1694.io. Chúng không nằm trên chuỗi.",
+      "Một số ghi chú có thể chỉ dành cho người ủy quyền. Đăng nhập để xem những ghi chú được chia sẻ với bạn.",
+      "Ghi chú dành riêng cho người ủy quyền chỉ được hiển thị và tính ở đây đối với các DRep bạn ủy quyền. Chúng được đánh dấu.",
+      "Đăng nhập",
+      "Đang hiện {n} trên {total}",
+      "Hiện ghi chú cũ hơn",
+      "Viết ghi chú",
+      "Chưa có ghi chú",
+      "Chưa có ghi chú nào bạn có thể đọc. Hãy quay lại sau.",
+      "Không thể tải ghi chú",
+      "Thử lại",
+      "Đang tải ghi chú…",
+      "Đang tải ghi chú cũ hơn…",
+      "Trang chủ",
+      "Đọc ghi chú",
+      "Chỉ người ủy quyền",
+      "Chỉ mình bạn"
+    ],
+    "zh": [
+      "笔记",
+      "DRep 在 1694.io 上撰写的笔记，不在链上。",
+      "部分笔记可能仅对委托人开放。登录以查看与你共享的笔记。",
+      "仅限委托人的笔记只会在你委托的 DRep 范围内显示并计数，且会有标记。",
+      "登录",
+      "已显示 {n} 条，共 {total} 条",
+      "显示更早的笔记",
+      "撰写笔记",
+      "暂无笔记",
+      "目前没有你可以阅读的笔记，请稍后再来。",
+      "无法加载笔记",
+      "重试",
+      "正在加载笔记…",
+      "正在加载更早的笔记…",
+      "首页",
+      "阅读笔记",
+      "仅限委托人",
+      "仅自己"
+    ]
+  },
+  "fixture": {
+    "records": [
+      {
+        "id": "p1",
+        "v": "e",
+        "title": "Budget priorities",
+        "a": 0,
+        "day": 24
+      },
+      {
+        "id": "d1",
+        "v": "d",
+        "title": "Delegator briefing",
+        "a": 0,
+        "day": 23
+      },
+      {
+        "id": "m1",
+        "v": "m",
+        "title": "Private committee draft",
+        "a": 0,
+        "day": 22
+      },
+      {
+        "id": "p2",
+        "v": "e",
+        "title": "Audit scope",
+        "a": 1,
+        "day": 21
+      },
+      {
+        "id": "p3",
+        "v": "e",
+        "title": "Committee update",
+        "a": 2,
+        "day": 20
+      },
+      {
+        "id": "d2",
+        "v": "d",
+        "title": "Audit follow-up for delegators",
+        "a": 0,
+        "day": 19
+      },
+      {
+        "id": "p4",
+        "v": "e",
+        "title": "Open call notes",
+        "a": 3,
+        "day": 18
+      },
+      {
+        "id": "p5",
+        "v": "e",
+        "title": "Treasury review",
+        "a": 0,
+        "day": 17
+      },
+      {
+        "id": "p6",
+        "v": "e",
+        "title": "June voting summary",
+        "a": 1,
+        "day": 16
+      },
+      {
+        "id": "p7",
+        "v": "e",
+        "title": "Next steps",
+        "a": 2,
+        "day": 15
+      },
+      {
+        "id": "p8",
+        "v": "e",
+        "title": "Community feedback",
+        "a": 3,
+        "day": 14
+      },
+      {
+        "id": "p9",
+        "v": "e",
+        "title": "My voting approach",
+        "a": 0,
+        "day": 13
+      },
+      {
+        "id": "p10",
+        "v": "e",
+        "title": "Governance education",
+        "a": 1,
+        "day": 12
+      }
+    ],
+    "authors": [
+      "Ada Lovelace",
+      "Grace Hopper",
+      "drep1y9a…7j4z",
+      "Governance Research Collective — East Africa and Great Lakes Regional Working Group"
+    ],
+    "ids": [
+      "drep1y2x7w0qk…k9qf4",
+      "drep1q8f…9n2k",
+      "drep1y9a…7j4z",
+      "drep1z4c…6v8m"
+    ],
+    "profiles": {
+      "0": "962b7341-2431-51fa-bdfa-9df6f2da23a3",
+      "1": "5aa2966a-9cb2-5ba3-a646-6615cd8b3fcf",
+      "2": "d34fe14a-afeb-52ac-8631-93ee9293bf36",
+      "3": "62851e34-dfcb-5227-b36e-3c9d0206be74"
+    },
+    "details": {
+      "p1": "a011fbd2-b4b3-59a3-a16c-ff2f1e8caf27",
+      "d1": "72e7053b-4af0-5ef8-818f-83eb75b5f9c6",
+      "m1": "bb35ee22-ba81-5454-99d7-6f36fc1e27ff",
+      "p2": "c4b3350f-ecf9-5489-bcd1-ec7061f648b4",
+      "p3": "51032ba0-ce5e-5fc6-827e-1b46f76f81e6",
+      "d2": "5562696e-2b0f-5a14-998f-0399872b4499",
+      "p4": "8dc4963b-7f42-5da6-84d9-68d229cd3aae",
+      "p5": "97b7dc18-cf50-51af-a56b-69218ec24e66",
+      "p6": "d9b926dd-824c-539b-afb1-133fe16c7248",
+      "p7": "2922f473-25e5-5b30-a864-9fd84e7cb5c3",
+      "p8": "2ea8fb17-76d1-5a84-93d7-ffadc8972482",
+      "p9": "b10917c2-844f-5554-8936-2c129d9149df",
+      "p10": "5e1ddb49-c030-59c8-8f62-42aa128738f5"
+    }
+  },
+  "evidence": {
+    "nativeRendererExports": 43,
+    "renderRevision": 1850,
+    "renderArchives": [
+      "4f7539e2f8f240c197426d22a8ba0eb7",
+      "a30733b4b8b44c9a9d9ec3822426ab59",
+      "aa96637806d54cca8e6135834683ad74"
+    ],
+    "missingCoverage": "Final header/date polish and reader-preserving loading variants not all re-rendered. Prototype interactions beyond footer entry blocked by native viewer canvas stall. Production accessibility and implementation parity not run. Locale copy unapproved.",
+    "reportFileId": "8b59d7ba8bd6429b89eee08a693db86c"
+  },
+  "adapterNotes": [
+    "Penpot API get-file plus update-file was the editing adapter; native render.html supplied screenshots, and native viewer click attempts supplied the blocked behaviour result.",
+    "When cloning current API shapes, translate absolute SVG path strings as well as geometry and clear cached text positionData; moving only x/y leaves text and icons at their previous coordinates.",
+    "Generic mod-obj values do not coerce nested UUID references or path strings as add-obj does. Full-object replacement must preserve child order. Deleting a frame cascades to descendants: replace its entire subtree, not only the frame.",
+    "update-file acknowledgements may carry the preceding revision. Read back before retrying after a timeout; do not blindly repeat writes.",
+    "Original full source snapshot: Files 6dec24188b59471d97f6bbdbd5f01309. Revision 1852 reduced source snapshot: Files a64118e77ae94d2d8e1794e21cd61b64. Latest live Penpot is authoritative.",
+    "The current native viewer stall is unresolved. Do not reproduce speculative component detachment or relocation experiments; those experiments on the global entry board were reverted."
+  ]
+}
