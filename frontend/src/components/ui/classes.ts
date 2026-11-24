@@ -1,0 +1,21 @@
+export const cx = (...parts: (string | false | null | undefined)[]) =>
+  parts.filter(Boolean).join(' ');
+
+export const focusRing =
+  'ui-focus:outline-2 ui-focus:outline-offset-2 ui-focus:outline-focus-ring';
+
+// Shared by the secondary button, icon button, select button and filter chip.
+export const outlinedControl = cx(
+  'border border-border-control bg-surface-raised text-text-primary',
+  'ui-hover:bg-surface-sunken',
+  'data-disabled:border-transparent data-disabled:bg-border-subtle data-disabled:text-text-secondary',
+  focusRing,
+);
+
+// Radius and padding are left to each field so no two utilities compete.
+export const inputBase = cx(
+  'type-body h-10 w-full min-w-0 border border-border-control bg-surface-raised text-text-primary placeholder:text-text-secondary',
+  'aria-invalid:border-status-danger aria-invalid:ring-1 aria-invalid:ring-status-danger aria-invalid:ring-inset',
+  'data-disabled:cursor-not-allowed data-disabled:bg-surface-sunken data-disabled:text-text-secondary',
+  focusRing,
+);

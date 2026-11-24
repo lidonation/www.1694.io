@@ -12,6 +12,7 @@ changes.
 
 ### Added
 
+- Shared 2.0 controls under `frontend/src/components/ui/` — Button (primary, secondary, text, with pending), Icon button, Link, Field, Search field, Select button and Filter chip — on UI SDK and the token utilities, with axe-checked tests and a development-only `/en/dev/components` page that production builds leave out (#252).
 - Frontend formatting, lint, application/Cypress type checks and Vitest run in the isolated `test_frontend` CI job for release/2.0.0 merge requests and pushes (#368); rules also cover dev after its separate rollout.
 - Six locale routes (English, German, Japanese, Swahili, Simplified Chinese and Vietnamese), cookie-free browser language selection for bare addresses, English-first message namespaces and shared next-intl number/date/ada formats (#251). Existing screen copy is unchanged.
 - Restore production Chrome browser CI for release/2.0.0 and dev events, with deterministic API fixtures, explicit ticket-linked wallet quarantines, failure artifacts and offline CI guards (#366). The dev branch still needs its separate port.

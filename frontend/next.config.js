@@ -1,6 +1,14 @@
 const withNextIntl = require('next-intl/plugin')();
 const nextConfig = {
   output: 'standalone',
+  // `*.dev.tsx` routes, like /dev/components, are left out of production builds.
+  pageExtensions: [
+    'tsx',
+    'ts',
+    'jsx',
+    'js',
+    ...(process.env.NODE_ENV === 'production' ? [] : ['dev.tsx']),
+  ],
   reactStrictMode: true,
   serverExternalPackages: [
     '@tailwindcss/postcss',

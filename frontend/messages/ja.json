@@ -19,5 +19,9 @@
     "close": "閉じる",
     "messageUnavailable": "このテキストは利用できません。",
     "continueInEnglish": "英語で続ける"
+  },
+  "ui": {
+    "opensInNewTab": "新しいタブで開きます",
+    "removeFilter": "フィルターを解除: {filter}"
   }
 }

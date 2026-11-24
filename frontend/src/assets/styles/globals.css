@@ -4,6 +4,27 @@
 @import './tokens.css';
 @import './typography.css';
 
+/* `data-preview` draws one state on /dev/components to compare with the boards. */
+@custom-variant ui-hover {
+  &:where(:not(:disabled, [data-disabled], [aria-disabled='true'])) {
+    @media (hover: hover) {
+      &:hover {
+        @slot;
+      }
+    }
+    &[data-preview='hover'] {
+      @slot;
+    }
+  }
+}
+
+@custom-variant ui-focus {
+  &:focus-visible,
+  &[data-preview='focus'] {
+    @slot;
+  }
+}
+
 @theme {
   --breakpoint-3xl: 1840px;
   --breakpoint-4xl: 2160px;

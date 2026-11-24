@@ -19,5 +19,9 @@
     "close": "关闭",
     "messageUnavailable": "此文本暂不可用。",
     "continueInEnglish": "使用英语继续"
+  },
+  "ui": {
+    "opensInNewTab": "在新标签页中打开",
+    "removeFilter": "移除筛选条件：{filter}"
   }
 }
