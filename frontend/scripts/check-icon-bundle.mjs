@@ -37,6 +37,7 @@ assert.deepEqual(
   includedIcons.sort(),
   [
     'arrow-down.mjs',
+    'arrow-right.mjs',
     'arrow-up-right.mjs',
     'check.mjs',
     'chevron-down.mjs',

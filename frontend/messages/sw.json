@@ -19,5 +19,9 @@
     "close": "Funga",
     "messageUnavailable": "Maandishi haya hayapatikani.",
     "continueInEnglish": "Endelea kwa Kiingereza"
+  },
+  "ui": {
+    "opensInNewTab": "hufunguka kwenye kichupo kipya",
+    "removeFilter": "Ondoa kichujio: {filter}"
   }
 }

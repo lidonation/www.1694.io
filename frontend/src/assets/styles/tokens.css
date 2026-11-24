@@ -1,5 +1,6 @@
 /* Generated from docs/specs/ui-ux/assets/tokens.json. Do not edit. */
-:root {
+:root,
+[data-theme='light'] {
   --surface-page: #f6f7fb;
   --surface-raised: #ffffff;
   --surface-sunken: #edf0f7;

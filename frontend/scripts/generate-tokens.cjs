@@ -60,7 +60,8 @@ function generateTokens(tokens) {
   }
   return [
     '/* Generated from docs/specs/ui-ux/assets/tokens.json. Do not edit. */',
-    ':root {',
+    ':root,',
+    "[data-theme='light'] {",
     ...modes.light,
     '}',
     '',

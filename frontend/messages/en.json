@@ -19,5 +19,9 @@
     "close": "Close",
     "messageUnavailable": "This text is unavailable.",
     "continueInEnglish": "Continue in English"
+  },
+  "ui": {
+    "opensInNewTab": "opens in a new tab",
+    "removeFilter": "Remove filter: {filter}"
   }
 }

@@ -33,6 +33,8 @@ function compileTailwind(css, base, from) {
   });
 }
 
+const lightScope = ":root,\n[data-theme='light']";
+
 function declarations(css, selector) {
   const values = {};
   postcss.parse(css).walkRules(selector, (rule) => {
@@ -47,7 +49,7 @@ test('committed CSS is exactly reproducible from the token source', () => {
 
 test('every role has both modes, including the alpha roles', () => {
   const css = generateTokens(tokens);
-  const light = declarations(css, ':root');
+  const light = declarations(css, lightScope);
   const dark = declarations(css, "[data-theme='dark']");
   for (const [role, token] of Object.entries(tokens.color)) {
     const modes = token.$extensions['io.1694.mode'];
@@ -109,7 +111,7 @@ test('retains every pre-redesign custom color name with a resolving role alias',
   ];
   expect(Object.keys(tokens.legacyColor).sort()).toEqual(legacy.sort());
   const css = generateTokens(tokens);
-  const values = declarations(css, ':root');
+  const values = declarations(css, lightScope);
   const theme = postcss.parse(css).nodes.find((node) => node.name === 'theme');
   const aliases = Object.fromEntries(
     theme.nodes.map((node) => [node.prop, node.value]),
@@ -230,3 +232,16 @@ test('Tailwind compiles semantic utilities, theme-local aliases and non-breaking
     /gradient|bg-linear/,
   );
 }, 30000);
+
+test('an explicitly light subtree restores the light roles inside a dark page', () => {
+  const css = generateTokens(tokens);
+  const rules = [];
+  postcss.parse(css).walkRules((rule) => rules.push(rule.selectors));
+  expect(rules).toContainEqual([':root', "[data-theme='light']"]);
+  const light = declarations(css, lightScope);
+  for (const [role, token] of Object.entries(tokens.color)) {
+    expect(light[`--${role}`]).toContain(
+      token.$extensions['io.1694.mode'].light.toLowerCase(),
+    );
+  }
+});

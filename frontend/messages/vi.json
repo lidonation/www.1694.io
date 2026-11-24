@@ -19,5 +19,9 @@
     "close": "Đóng",
     "messageUnavailable": "Văn bản này hiện không có sẵn.",
     "continueInEnglish": "Tiếp tục bằng tiếng Anh"
+  },
+  "ui": {
+    "opensInNewTab": "mở trong thẻ mới",
+    "removeFilter": "Bỏ bộ lọc: {filter}"
   }
 }
