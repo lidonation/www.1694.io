@@ -72,6 +72,30 @@ The tests are organized within the `src/tests` directory and are structured to r
 
 To run the tests, we have a script defined in `package.json`. You can execute the tests by running the following command in your terminal: `pnpm test` (`pnpm test:cov` adds coverage)
 
+From the repository root, run the same frontend checks as CI:
+
+```sh
+CYPRESS_INSTALL_BINARY=0 pnpm --dir frontend install --frozen-lockfile
+pnpm --dir frontend format
+pnpm --dir frontend lint
+pnpm --dir frontend typecheck
+pnpm --dir frontend test --maxWorkers=6
+```
+
+`test_frontend` runs these checks automatically on merge requests targeting
+`release/2.0.0` or `dev`, and pushes to those branches, **once its definition is
+present on that branch**. This MR adds it to `release/2.0.0`; rollout to `dev`
+requires a separate MR adapted to its older Yarn/Jest scripts. The job installs
+once, caches the pnpm store by lockfile and build-approval settings, skips the
+Cypress desktop download and times out after 20 minutes. Lint errors fail the job;
+warnings do not. `typecheck` checks both the application and Cypress projects;
+this is not a Cypress browser run (tracked by #366).
+
+The job is not `allow_failure`, but it does not prevent merging while the
+project's "Pipelines must succeed" setting is off. This change does not alter
+that setting. The offline guard is `python3 ci/tests/frontend-checks.test.py`;
+see [the CI contract](../docs/specs/frontend-ci-checks.md).
+
 ## Running using docker compose
 
 Docker Compose facilitates the running of multi-container Docker applications. By using a `docker-compose.yaml` file, you can configure your application’s services, networks, and volumes in a single file, then start all services with a single command.
