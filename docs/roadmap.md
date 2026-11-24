@@ -6,6 +6,7 @@ This document tracks the iterative loops of Spec-Driven Development for the 1694
 
 ### In Progress
 
+- **Frontend CI checks (#368)**: `test_frontend` runs formatting, lint, application/Cypress type checks and Vitest on release/2.0.0 merge requests and pushes after merge. The dev rollout needs a separate MR adapted to its older toolchain; no project merge setting is changed. See [CI contract](specs/frontend-ci-checks.md).
 - **Shared Lucide icons (#250)**: A typed `Icon` component with 16/20/24 px sizes, accessible labels and inherited colour is implemented for new UI. Existing screens migrate in their redesign tickets; pending merge into `release/2.0.0`.
 
 - **Release 2 dependency refresh (Draft)**: Current direct dependencies, Node 26 LTS, modern framework/query APIs and scheduler conversion are prepared. TypeScript 7 awaits parser support. Strict React Compiler lint passes; wallet signing and queue preview QA remain. See [upgrade notes](dependency-upgrades-2.0.md).

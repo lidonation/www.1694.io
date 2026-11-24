@@ -12,6 +12,8 @@ changes.
 
 ### Added
 
+- Frontend formatting, lint, application/Cypress type checks and Vitest run in the isolated `test_frontend` CI job for release/2.0.0 merge requests and pushes (#368); rules also cover dev after its separate rollout.
+
 - Release 2.0 stack decisions (spec 07, #398): Tailwind with the design tokens is the only styling system, and a lint rule stops new Emotion styling, MUI Lab and MUI X.
 - Self-hosted Source typography replaces Poppins, with nineteen generated responsive type roles, locale-selected Japanese/Chinese faces, tabular figures and a known ada-sign fallback (#247).
 
