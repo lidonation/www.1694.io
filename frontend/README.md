@@ -272,3 +272,98 @@ Update the registry test and production bundle expectation with it.
 asserts exactly which Lucide icon modules survive, and prints its minified size
 (React is external). Run it alongside `pnpm test --maxWorkers=6` and
 `pnpm typecheck`, which also verifies the rejected 18 px and styling props.
+
+## Production browser tests (CI job `ui-chrome-tests`)
+
+Use Node 26.13.1, pnpm 12.21.0 and an installed Chrome. From this directory:
+
+```sh
+pnpm install --frozen-lockfile
+pnpm exec cypress install
+node ../ci/run-browser-tests.mjs
+```
+
+The runner builds production assets, starts Next on `127.0.0.1:3000`, waits up to
+60 seconds for an HTTP success on `/en`, runs `cypress run --browser chrome`, and
+stops its process group on success, failure or interruption. It refuses an occupied
+port. No database, backend, seed data, chain access or wallet is required. Public
+build values default to the examples in the runner; no production secrets are used.
+Browser API calls use fixtures registered before spec-specific intercepts. An
+unstubbed API request fails the test, rather than reaching a real service.
+
+To use another local port or public API origin, pass matching build/test URLs:
+
+```sh
+CYPRESS_BASE_URL=http://127.0.0.1:3100 \
+CYPRESS_BACKEND_URL=http://127.0.0.1:8100 \
+NEXT_PUBLIC_BASE_URL_API=http://127.0.0.1:8100 \
+node ../ci/run-browser-tests.mjs
+```
+
+The runner rejects mismatched API URLs. For an already-built Compose application,
+`pnpm exec cypress run --browser chrome` keeps the original defaults
+`http://frontend:3000` and `http://backend:8000`. Set `CYPRESS_BASE_URL` and
+`CYPRESS_BACKEND_URL` to override those defaults; the latter must match the API URL
+baked into that build. These values are public URLs, never credentials.
+
+### Selection and evidence
+
+The job runs on `merge_request_event` targeting `release/2.0.0` or `dev`, and on
+pushes to those two branches only. It has a 20-minute timeout, no Docker-in-Docker
+or deployment dependencies, a frozen pnpm install, lockfile-keyed pnpm/Cypress
+caches and a fully versioned Cypress/Node/Chrome image. The tags select the
+Linux Kubernetes runner, not an ARM Mac runner. Failed runs retain videos and
+screenshots for one week. The job is **not** allowed to fail, but the project's
+**Pipelines must succeed** setting remains off by decision: a failed pipeline
+still permits merging, so the person merging must read it.
+
+The definition is delivered to `release/2.0.0` first. A separate branch-compatible
+port into `dev` is still required; a rule mentioning `dev` does not install the
+job on that branch. Frontend formatting, lint, typecheck and Vitest run separately
+in `test_frontend` (#368); see [Running tests](#running-tests).
+
+### Quarantine
+
+[`cypress/quarantine.json`](cypress/quarantine.json) is the only exclusion list.
+Use exact spec paths, a concrete reason and the restoring work-item URL. Do not
+add scattered `it.skip` or suppress uncaught exceptions. Removing a quarantine
+requires running that whole spec successfully and completing its restoring ticket.
+The config prints every discovered file as `ACTIVE` or `QUARANTINED` with reason
+and ticket. Missing/duplicate entries, missing reasons/tickets and an entirely
+quarantined suite are errors. New spec files are active by default.
+
+The initial list has three files: `NewNote/newNote.cy.ts` (#355), wallet with an
+extension (#287), and wallet without an extension (#287). The last also needs
+its obsolete modal selector aligned to the new wallet screen. No assertion in
+these files has been weakened. All other specs, including typography, theme and locale checks, run in the job.
+With the locale foundation (#251), the active inventory is eight specs and
+30 tests; new specs remain active by default.
+
+### Verification and runtime
+
+Baseline at `5e62e40c` on 24 November 2026: 10 specs, 24 tests, 20 passed, four
+failed in 41 seconds. The two NewNote tests require a backend/wallet and both
+wallet connection specs fail at the old modal selector. After fixtures and
+quarantine: seven specs, 20 tests passing. Production build plus suite measured
+203.9 seconds locally (Node 26.13.1, Cypress 16.3.0, Chrome 158.0.8127.88). The
+suite itself took 23 seconds. This excludes dependency installation/image pull;
+the CI image pins Chrome 157.0.8103.50. CI-runner runtime and image startup are
+not claimed as verified. The target is under ten minutes end to end.
+
+Start splitting into balanced independent jobs when the active suite reaches
+50 specs or warm-cache total runtime exceeds eight minutes on three consecutive
+merge requests, whichever occurs first. Keep the ten-minute target, one shared
+quarantine list and complete inventory logging in every split job.
+
+Offline checks from the repository root:
+
+```sh
+python3 ci/tests/browser-ci.test.py
+node --test ci/tests/browser-runner.test.mjs
+```
+
+They are wired into existing CI test jobs. A temporary broken assertion in
+`drepNavList.cy.ts` failed locally and generated two screenshots and a video;
+the assertion was restored. The operator still needs to verify the pinned image
+starts on the runner, measure full CI duration, check target/event selection and
+confirm a red remote run exposes its artifacts. Do not deploy to verify this job.

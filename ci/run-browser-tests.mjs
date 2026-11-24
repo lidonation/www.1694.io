@@ -1,0 +1,139 @@
+import { spawn } from "node:child_process";
+import { once } from "node:events";
+import { setTimeout as delay } from "node:timers/promises";
+import { fileURLToPath } from "node:url";
+
+const frontend = fileURLToPath(new URL("../frontend/", import.meta.url));
+const started = Date.now();
+const env = {
+  NEXT_TELEMETRY_DISABLED: "1",
+  NODE_OPTIONS: "--max-old-space-size=6144",
+  NEXT_PUBLIC_BASE_URL_GOVTOOL: "https://sanchogov.tools",
+  NEXT_PUBLIC_BASE_URL_EXPLORER: "https://sancho.cexplorer.io",
+  NEXT_PUBLIC_SPROUT_ENVIRONMENT_ID: "browser-tests",
+  NEXT_PUBLIC_FATHOM_ENVIRONMENT_ID: "browser-tests",
+  NEXT_PUBLIC_NETWORK_ID: "0",
+  NEXT_PUBLIC_NETWORK_MODE: "testnet",
+  NEXT_PUBLIC_IPFS_GATEWAY: "https://ipfs.io",
+  NEXT_PUBLIC_PDF_BASE_URL: "https://pdf.example.invalid",
+  NEXT_PUBLIC_BASE_URL_GOVTOOL_API: "https://be.preview.gov.tools",
+  ...process.env,
+};
+env.CYPRESS_BASE_URL ||= "http://127.0.0.1:3000";
+env.CYPRESS_BACKEND_URL ||= "http://127.0.0.1:8000";
+env.NEXT_PUBLIC_BASE_URL_API ||= env.CYPRESS_BACKEND_URL;
+
+let server;
+let current;
+const signals = new AbortController();
+for (const signal of ["SIGINT", "SIGTERM"]) {
+  process.on(signal, () => signals.abort(new Error(`Received ${signal}`)));
+}
+
+function launch(args) {
+  const child = spawn("pnpm", args, {
+    cwd: frontend,
+    env,
+    stdio: "inherit",
+    detached: true,
+  });
+  // A handled error is still propagated by the exit promise, without an
+  // unhandled EventEmitter error if the executable cannot be started.
+  child.on("error", () => {});
+  return child;
+}
+
+async function stop(child) {
+  if (!child?.pid) return;
+  const exited = once(child, "exit").catch(() => {});
+  try {
+    process.kill(-child.pid, "SIGTERM");
+  } catch {
+    return;
+  }
+  await Promise.race([exited, delay(3000)]);
+  try {
+    process.kill(-child.pid, "SIGKILL");
+  } catch {
+    /* already stopped */
+  }
+}
+
+async function command(args) {
+  current = launch(args);
+  try {
+    const [code, signal] = await once(current, "exit", {
+      signal: signals.signal,
+    });
+    if (code !== 0)
+      throw new Error(`pnpm ${args.join(" ")} failed (${signal || code})`);
+  } finally {
+    await stop(current);
+    current = undefined;
+  }
+}
+
+try {
+  if (env.NEXT_PUBLIC_BASE_URL_API !== env.CYPRESS_BACKEND_URL) {
+    throw new Error("NEXT_PUBLIC_BASE_URL_API must equal CYPRESS_BACKEND_URL");
+  }
+  const url = new URL(env.CYPRESS_BASE_URL);
+  if (
+    url.protocol !== "http:" ||
+    !["localhost", "127.0.0.1"].includes(url.hostname) ||
+    url.pathname !== "/"
+  ) {
+    throw new Error("CYPRESS_BASE_URL must be an HTTP loopback origin");
+  }
+  // Never accidentally test an unrelated server already occupying the port.
+  const { createServer } = await import("node:net");
+  const probe = createServer();
+  probe.listen(Number(url.port || 80), url.hostname);
+  await once(probe, "listening");
+  await new Promise((resolve) => probe.close(resolve));
+  await command(["build"]);
+  server = launch([
+    "start",
+    "--hostname",
+    url.hostname,
+    "--port",
+    url.port || "80",
+  ]);
+  let startupError;
+  server.on("error", (error) => {
+    startupError = error;
+  });
+  const deadline = Date.now() + 60000;
+  while (true) {
+    signals.signal.throwIfAborted();
+    if (
+      startupError ||
+      server.exitCode !== null ||
+      server.signalCode !== null
+    ) {
+      throw startupError || new Error("Frontend exited before readiness");
+    }
+    if (Date.now() >= deadline)
+      throw new Error("Frontend readiness timed out after 60s");
+    try {
+      const response = await fetch(new URL("/en", url), {
+        signal: AbortSignal.timeout(2000),
+      });
+      await response.body?.cancel();
+      if (response.ok) break;
+    } catch {
+      /* retry until deadline, not forever */
+    }
+    await delay(250, undefined, { signal: signals.signal });
+  }
+  await command(["exec", "cypress", "run", "--browser", "chrome"]);
+} catch (error) {
+  console.error(error.message);
+  process.exitCode = 1;
+} finally {
+  await stop(current);
+  await stop(server);
+  console.log(
+    `Browser build + suite: ${((Date.now() - started) / 1000).toFixed(1)}s`,
+  );
+}

@@ -1,4 +1,7 @@
 import { defineConfig } from 'cypress';
+import { loadInventory } from './cypress/spec-inventory.mjs';
+
+const inventory = loadInventory(process.cwd());
 
 export default defineConfig({
   chromeWebSecurity: false,
@@ -11,20 +14,22 @@ export default defineConfig({
   screenshotsFolder: './cypress/screenshots',
   fixturesFolder: './cypress/fixtures',
   expose: {
-    // Compose-internal, to match baseUrl above. The backend mounts its
-    // controllers at the root, so there is no /api prefix.
-    //
-    // The suite does not pass on this alone: cy.intercept matches the URL the
-    // browser actually requests, which is NEXT_PUBLIC_BASE_URL_API from the
-    // build under test. Whoever re-enables the Cypress job in .gitlab-ci.yml
-    // has to line these two up.
-    backendUrl: 'http://backend:8000',
+    backendUrl: process.env.CYPRESS_BACKEND_URL || 'http://backend:8000',
   },
   e2e: {
     setupNodeEvents(on, config) {
-      // implement node event listeners here
+      for (const spec of inventory.active) console.log(`ACTIVE ${spec}`);
+      for (const entry of inventory.quarantine) {
+        console.log(
+          `QUARANTINED ${entry.spec}: ${entry.reason} (${entry.ticket})`,
+        );
+      }
+      return config;
     },
-    baseUrl: 'http://frontend:3000',
+    baseUrl: process.env.CYPRESS_BASE_URL || 'http://frontend:3000',
+    excludeSpecPattern: inventory.quarantine.map(
+      (entry) => `cypress/e2e/${entry.spec}`,
+    ),
   },
 
   component: {

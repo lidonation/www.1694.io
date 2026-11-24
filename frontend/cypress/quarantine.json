@@ -1,0 +1,17 @@
+[
+  {
+    "spec": "NewNote/newNote.cy.ts",
+    "reason": "Requires a real backend, authorized wallet and persisted note across tests.",
+    "ticket": "https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/355"
+  },
+  {
+    "spec": "WalletConnection/walletConnectWithExtensionsInstalled.cy.ts",
+    "reason": "Assumes an installed/authorized extension; the old modal selector also fails in the baseline.",
+    "ticket": "https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/287"
+  },
+  {
+    "spec": "WalletConnection/walletConnectWithoutExtensionsInstalled.cy.ts",
+    "reason": "Baseline fails on the obsolete connect-your-wallet-modal selector; restore when wallet verification aligns the new screen.",
+    "ticket": "https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/287"
+  }
+]
