@@ -29,6 +29,7 @@ const groups = [
   'Pagination',
   'Table',
   'Modal',
+  'Status and feedback',
 ];
 
 function pageExtensions(nodeEnv: 'development' | 'production' | 'test') {

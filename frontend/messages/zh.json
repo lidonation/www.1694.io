@@ -29,5 +29,15 @@
     "next": "下一页",
     "pageSummary": "第 {page} 页，共 {pageCount} 页 · 每页 {pageSize} 条",
     "noNameProvided": "未提供名称"
+  },
+  "feedback": {
+    "mainnet": "Mainnet",
+    "preview": "Preview",
+    "aboutAmounts": "关于这些金额",
+    "amountsTitle": "已批准金额",
+    "amountsDescription": "仅统计已实施的国库提案。",
+    "aboutVotes": "关于这些投票",
+    "votesTitle": "已记录投票",
+    "votesDescription": "仅统计链上投票。"
   }
 }

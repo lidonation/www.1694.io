@@ -29,5 +29,15 @@
     "next": "Next",
     "pageSummary": "Page {page} of {pageCount} · {pageSize} per page",
     "noNameProvided": "No name provided"
+  },
+  "feedback": {
+    "mainnet": "Mainnet",
+    "preview": "Preview",
+    "aboutAmounts": "About these amounts",
+    "amountsTitle": "Approved amounts",
+    "amountsDescription": "Only enacted treasury proposals are counted.",
+    "aboutVotes": "About these votes",
+    "votesTitle": "Recorded votes",
+    "votesDescription": "Only on-chain votes are counted."
   }
 }

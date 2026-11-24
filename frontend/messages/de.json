@@ -29,5 +29,15 @@
     "next": "Weiter",
     "pageSummary": "Seite {page} von {pageCount} · {pageSize} pro Seite",
     "noNameProvided": "Kein Name angegeben"
+  },
+  "feedback": {
+    "mainnet": "Mainnet",
+    "preview": "Preview",
+    "aboutAmounts": "Über diese Beträge",
+    "amountsTitle": "Genehmigte Beträge",
+    "amountsDescription": "Es werden nur umgesetzte Treasury-Vorschläge gezählt.",
+    "aboutVotes": "Über diese Stimmen",
+    "votesTitle": "Erfasste Stimmen",
+    "votesDescription": "Es werden nur On-Chain-Stimmen gezählt."
   }
 }

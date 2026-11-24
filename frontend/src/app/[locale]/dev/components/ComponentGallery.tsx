@@ -1,6 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { FeedbackGallery } from './FeedbackGallery';
 import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
 import { FilterChip } from '@/components/ui/FilterChip';
@@ -309,6 +310,7 @@ export function ComponentGallery() {
             {theme.name}
           </h2>
           <Gallery theme={theme.name} />
+          <FeedbackGallery />
         </section>
       ))}
     </main>
