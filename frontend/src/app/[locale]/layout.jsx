@@ -1,8 +1,8 @@
-import { locales } from '@/constants';
+import { locales, isLocale } from '@/constants/locales';
 import { AppRouterCacheProvider } from '@mui/material-nextjs/v16-appRouter';
 import { AppContextProvider } from '@/context/context';
-import { NextIntlClientProvider } from 'next-intl';
-import { setRequestLocale } from 'next-intl/server';
+import { IntlProvider } from '@/components/providers/IntlProvider';
+import { getMessages, setRequestLocale } from 'next-intl/server';
 import { getFontVariables } from '@/assets/fonts';
 import { notFound } from 'next/navigation';
 import '@/assets/styles/globals.css';
@@ -29,16 +29,11 @@ async function RootLayout({ children, params }) {
   // Root layout component, sets up locale, loads messages, and wraps the app with providers.
   const { locale } = await params;
   setRequestLocale(locale);
-  if (!locales.variants.includes(locale)) notFound();
+  if (!isLocale(locale)) notFound();
 
   const fontVariables = await getFontVariables(locale);
 
-  let messages;
-  try {
-    messages = (await import(`../../../messages/${locale}.json`)).default;
-  } catch (error) {
-    notFound();
-  }
+  const messages = await getMessages();
 
   return (
     // Set the document language
@@ -50,7 +45,7 @@ async function RootLayout({ children, params }) {
       </head>
       {/* Apply font class and suppress hydration warning. */}
       <body suppressHydrationWarning={true}>
-        <NextIntlClientProvider locale={locale} messages={messages}>
+        <IntlProvider locale={locale} messages={messages} timeZone="UTC">
           <AppRouterCacheProvider>
             <AppThemeProvider>
               <AppContextProvider>
@@ -59,7 +54,7 @@ async function RootLayout({ children, params }) {
               </AppContextProvider>
             </AppThemeProvider>
           </AppRouterCacheProvider>
-        </NextIntlClientProvider>
+        </IntlProvider>
       </body>
     </html>
   );

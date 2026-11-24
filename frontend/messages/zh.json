@@ -1,0 +1,23 @@
+{
+  "Index": {
+    "title": "1694.io"
+  },
+  "shell": {
+    "home": "首页"
+  },
+  "home": {
+    "title": "1694.io"
+  },
+  "learn": {
+    "cip1694": "CIP-1694"
+  },
+  "system": {
+    "notFound": "未找到页面"
+  },
+  "common": {
+    "loading": "正在加载…",
+    "close": "关闭",
+    "messageUnavailable": "此文本暂不可用。",
+    "continueInEnglish": "使用英语继续"
+  }
+}

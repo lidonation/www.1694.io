@@ -8,6 +8,7 @@ This document tracks the iterative loops of Spec-Driven Development for the 1694
 
 - **Frontend CI checks (#368)**: `test_frontend` runs formatting, lint, application/Cypress type checks and Vitest on release/2.0.0 merge requests and pushes after merge. The dev rollout needs a separate MR adapted to its older toolchain; no project merge setting is changed. See [CI contract](specs/frontend-ci-checks.md).
 - **Shared Lucide icons (#250)**: A typed `Icon` component with 16/20/24 px sizes, accessible labels and inherited colour is implemented for new UI. Existing screens migrate in their redesign tickets; pending merge into `release/2.0.0`.
+- **Localization foundation (#251)**: Six locale routes, cookie-free URL/stored/browser language precedence, English message fallback and shared next-intl formats implemented. Awaiting merge and release smoke checks; screen translations and the complete preferences store remain in their own tickets. See [localization contract](localization.md).
 
 - **Release 2 dependency refresh (Draft)**: Current direct dependencies, Node 26 LTS, modern framework/query APIs and scheduler conversion are prepared. TypeScript 7 awaits parser support. Strict React Compiler lint passes; wallet signing and queue preview QA remain. See [upgrade notes](dependency-upgrades-2.0.md).
 - **Design token bootstrap (#246)**: Semantic CSS roles, legacy colour aliases and non-breaking spacing/radius/layout utilities implemented with reproducibility and Tailwind compilation tests. Awaiting merge and manual visual rollout checks.

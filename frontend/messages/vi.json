@@ -1,0 +1,23 @@
+{
+  "Index": {
+    "title": "1694.io"
+  },
+  "shell": {
+    "home": "Trang chủ"
+  },
+  "home": {
+    "title": "1694.io"
+  },
+  "learn": {
+    "cip1694": "CIP-1694"
+  },
+  "system": {
+    "notFound": "Không tìm thấy trang"
+  },
+  "common": {
+    "loading": "Đang tải…",
+    "close": "Đóng",
+    "messageUnavailable": "Văn bản này hiện không có sẵn.",
+    "continueInEnglish": "Tiếp tục bằng tiếng Anh"
+  }
+}
