@@ -1,5 +1,5 @@
 'use client';
-import React, { useCallback, useState } from 'react';
+import React, { useState } from 'react';
 import WalletConnectButton from '@/components/molecules/WalletConnectButton';
 import { WalletInfoCard } from '@/components/molecules';
 import { Link } from '@/navigation';
@@ -9,7 +9,7 @@ import VoltaireMenu from '../molecules/VoltaireMenu';
 import DRepMenu from '../molecules/DRepMenu';
 import { SliderMenu } from '../organisms/SliderMenu';
 import NotificationDrawer from '@/components/molecules/NotificationDrawer';
-import { CONFIGURED_NETWORK_NAME } from '@/constants';
+import { Logo } from '@/components/ui/Logo';
 import { ModalType, useModals, useWallet } from '@/context/globalContext';
 
 const Header = () => {
@@ -17,50 +17,16 @@ const Header = () => {
     wallet: { isConnected, isConnecting },
   } = useWallet();
   const { openModal } = useModals();
-  const networkName = CONFIGURED_NETWORK_NAME;
   const { isMobile } = useScreenDimension();
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
   const pathname = usePathname();
   const activeLink = pathname;
 
-  const renderLogoOnNetworkChange = useCallback(() => {
-    // Production domains always serve Cardano mainnet. The build-time
-    // NEXT_PUBLIC_NETWORK_MODE value can go stale (e.g. sanchonet left over
-    // from the testnet era), so the canonical production hosts override it:
-    // the header must never advertise a testnet on the mainnet site.
-    // (Preview/test hosts such as preview.1694.io keep env-based branding.)
-    if (typeof window !== 'undefined') {
-      const host = window.location.hostname.toLowerCase();
-      if (host === '1694.io' || host === 'www.1694.io') {
-        return '/img/logos/mainnet-black.png';
-      }
-    }
-    if (networkName) {
-      switch (networkName) {
-        case 'sanchonet':
-          return '/img/logos/sancho-black.png';
-        case 'mainnet':
-          return '/img/logos/mainnet-black.png';
-        case 'preview':
-          return '/img/logos/preview-black.png';
-        default:
-          return '/img/logos/mainnet-black.png';
-      }
-    }
-    // Default to voltaire logo
-    return '/img/logos/voltaire-black.png';
-  }, [networkName]);
-
-  //add event listener to the window to check if the screen is mobile
   return (
-    <header className="w-full bg-white/50">
+    <header className="bg-surface-raised/50 w-full">
       <div className="base_container flex shrink-0 flex-row items-center justify-between py-6">
         <Link href="/">
-          <img
-            src={renderLogoOnNetworkChange()}
-            alt="1694 logo"
-            width={isMobile ? 100 : 150}
-          />
+          <Logo size={isMobile ? 24 : 32} />
         </Link>
         <div className="flex shrink-0 items-center gap-3 text-sm font-bold text-nowrap">
           {!isMobile && (

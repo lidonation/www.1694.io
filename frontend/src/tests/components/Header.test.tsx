@@ -93,6 +93,13 @@ const renderHeader = () =>
   );
 
 describe('Header CIP nav entry', () => {
+  it('uses the network-independent Ledger wordmark for the home link', () => {
+    renderHeader();
+    const logo = screen.getByRole('img', { name: '1694.io' });
+    expect(logo.tagName.toLowerCase()).toBe('svg');
+    expect(logo.closest('a')).toHaveAttribute('href', '/de');
+    expect(screen.queryByAltText('1694 logo')).not.toBeInTheDocument();
+  });
   beforeEach(() => {
     mockUsePathname.mockReturnValue('/de');
   });

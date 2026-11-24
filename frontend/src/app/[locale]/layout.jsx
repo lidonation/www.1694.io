@@ -8,6 +8,7 @@ import { notFound } from 'next/navigation';
 import '@/assets/styles/globals.css';
 import { AppThemeProvider } from '@/components/providers/AppThemeProvider';
 import { ThemeInitScript } from '@/components/providers/ThemeInitScript';
+import { brandMetadata } from '@/lib/brandMetadata';
 import ClientAnalyticsWrapper from '@/components/analytics/ClientAnalyticsWrapper';
 
 export function generateStaticParams() {
@@ -17,6 +18,7 @@ export function generateStaticParams() {
 
 // Define common metadata for the application.
 export const metadata = {
+  ...brandMetadata,
   title: {
     default: '1694.io',
     template: '%s | 1694.io',
