@@ -2,18 +2,14 @@
 import Link from 'next/link';
 import React from 'react';
 import { urls } from '@/constants';
+import { Logo } from '@/components/ui/Logo';
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
   return (
     <div className="w-full flex-col items-center justify-center bg-zinc-800 py-2 text-white">
       <div className="mb-12 flex items-center justify-center p-5">
-        <img
-          src="/img/logos/govtool-white.png"
-          alt="1694 logo"
-          width={'300px'}
-          height={'77px'}
-        />
+        <Logo variant="stacked" size={64} theme="dark" />
       </div>
       <div className="mb-16 flex flex-wrap items-center justify-center gap-4 px-4 font-bold text-neutral-300 lg:flex-nowrap">
         <Link target="_blank" href={urls.govToolUrl}>
