@@ -98,6 +98,6 @@
     "markReadItem": "Đánh dấu {title} đã đọc",
     "markUnreadItem": "Đánh dấu {title} chưa đọc",
     "updateError": "Không thể cập nhật thông báo. Hãy thử lại.",
-    "sessionUnavailable": "Phiên thông báo không khả dụng. Hãy đăng xuất và kết nối lại."
+    "sessionUnavailable": "Thông báo không khả dụng cho phiên này."
   }
 }

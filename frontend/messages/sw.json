@@ -98,6 +98,6 @@
     "markReadItem": "Weka {title} imesomwa",
     "markUnreadItem": "Weka {title} haijasomwa",
     "updateError": "Hatukuweza kusasisha arifa. Jaribu tena.",
-    "sessionUnavailable": "Kipindi chako cha arifa hakipatikani. Ondoka na uunganishe tena."
+    "sessionUnavailable": "Arifa hazipatikani kwa kipindi hiki."
   }
 }

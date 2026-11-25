@@ -98,6 +98,6 @@
     "markReadItem": "Mark {title} as read",
     "markUnreadItem": "Mark {title} as unread",
     "updateError": "We could not update notifications. Try again.",
-    "sessionUnavailable": "Your notification session is unavailable. Sign out and connect again."
+    "sessionUnavailable": "Notifications are unavailable for this session."
   }
 }

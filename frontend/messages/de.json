@@ -98,6 +98,6 @@
     "markReadItem": "{title} als gelesen markieren",
     "markUnreadItem": "{title} als ungelesen markieren",
     "updateError": "Benachrichtigungen konnten nicht aktualisiert werden. Versuche es erneut.",
-    "sessionUnavailable": "Deine Benachrichtigungssitzung ist nicht verfügbar. Melde dich ab und verbinde dich erneut."
+    "sessionUnavailable": "Benachrichtigungen sind für diese Sitzung nicht verfügbar."
   }
 }

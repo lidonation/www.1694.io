@@ -98,6 +98,6 @@
     "markReadItem": "{title}を既読にする",
     "markUnreadItem": "{title}を未読にする",
     "updateError": "通知を更新できませんでした。再試行してください。",
-    "sessionUnavailable": "通知セッションを利用できません。サインアウトして再接続してください。"
+    "sessionUnavailable": "このセッションでは通知を利用できません。"
   }
 }

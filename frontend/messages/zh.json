@@ -98,6 +98,6 @@
     "markReadItem": "将 {title} 标为已读",
     "markUnreadItem": "将 {title} 标为未读",
     "updateError": "无法更新通知，请重试。",
-    "sessionUnavailable": "通知会话不可用，请退出后重新连接。"
+    "sessionUnavailable": "此会话无法使用通知。"
   }
 }

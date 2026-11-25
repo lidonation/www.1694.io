@@ -210,7 +210,7 @@ test('a connected session without recipient identity cannot query an arbitrary i
   renderUi(<NotificationDrawer />);
   const panel = await open();
   expect(within(panel).getByRole('alert')).toHaveTextContent(
-    'Your notification session is unavailable. Sign out and connect again.',
+    'Notifications are unavailable for this session.',
   );
   expect(
     within(panel).queryByRole('button', { name: 'Connect wallet' }),
