@@ -36,7 +36,10 @@ const base = z.object({
     .transform((value) => value === 'true')
     .default(false),
   loadDirection: z.enum(['older', 'newer']).default('older'),
-  cursor: cursor.optional(),
+  cursor: z.preprocess(
+    (value) => (value === '' ? undefined : value),
+    cursor.optional(),
+  ),
   at: cursor.optional(),
 });
 export const activityQuerySchema = base.refine(

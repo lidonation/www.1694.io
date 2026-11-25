@@ -2,6 +2,8 @@
 export const HOME_DELEGATION_MIN_ADA = 500;
 export const ACTIVITY_LIMIT = 100;
 export const ACTIVITY_CACHE_MS = 15_000;
+export const ACTIVITY_CACHE_ENTRIES = 64;
+export const ACTIVITY_EPOCH_DURATION_MS = 432_000_000;
 
 export type ActivityKind = 'vote' | 'note' | 'delegation' | 'delegation_group';
 export interface ActivityPosition {

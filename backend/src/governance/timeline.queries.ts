@@ -13,9 +13,12 @@ export function timelineVotesSql(predicate: string): string {
         LEFT JOIN proposal_metadata m ON p.id = m.proposal_id
  WHERE ${predicate}`;
 }
-export function timelineNotesSql(predicate: string): string {
+export function timelineNotesSql(
+  predicate: string,
+  joinSignature = true,
+): string {
   return `
         SELECT n.* FROM note n
-        LEFT JOIN signature s ON s."drepId" = n."drepId"
+        ${joinSignature ? 'LEFT JOIN signature s ON s."drepId" = n."drepId"' : ''}
  WHERE ${predicate}`;
 }

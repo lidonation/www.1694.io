@@ -6,7 +6,7 @@ import { activitySourceSql, activityRowSql } from './activity.sql';
 import { decodeActivityCursor, encodeActivityCursor } from './activity.cursor';
 import { activityScope } from './activity.schemas';
 import type { ActivityQuery } from './activity.schemas';
-import { ACTIVITY_CACHE_MS } from './activity.types';
+import { ACTIVITY_CACHE_MS, ACTIVITY_CACHE_ENTRIES } from './activity.types';
 import type {
   ActivityItem,
   ActivityPage,
@@ -64,11 +64,13 @@ export class ActivityService {
     const newer = head || (!!token && query.loadDirection === 'newer');
     const anchorKey = '(a.time,a.kind,a.id)';
     const includeAnchor = query.at !== undefined;
-    const eligible = head
-      ? `(f.first_time,f.first_kind,f.first_id) > ${requested} AND (f.first_time,f.first_kind,f.first_id) <= (SELECT time,kind,id FROM head_bound)`
-      : !position
-        ? 'true'
-        : `${key('f')} ${newer ? '>' : '<'} ${anchorKey} OR (${key('f')} = ${anchorKey} AND (${includeAnchor} OR ${anchorKey} <> ${requested}))`;
+    let eligible = 'true';
+    if (head) {
+      eligible = `(f.first_time,f.first_kind,f.first_id) > ${requested} AND (f.first_time,f.first_kind,f.first_id) <= (SELECT time,kind,id FROM head_bound)`;
+    } else if (position) {
+      eligible = `${key('f')} ${newer ? '>' : '<'} ${anchorKey} OR (${key('f')} = ${anchorKey} AND (${includeAnchor} OR ${anchorKey} <> ${requested}))`;
+    }
+    // Head windows are bounded in raw events, so updating one group cannot lose arrivals.
     const sql = `${activitySourceSql(this.source, head)},
       anchor AS (SELECT * FROM feed WHERE ${key('feed')} >= ${requested} ORDER BY time,kind,id LIMIT 1),
       head_batch AS (SELECT * FROM filtered WHERE ${key('filtered')} > ${requested} ORDER BY time,kind,id LIMIT $7),
@@ -112,8 +114,9 @@ export class ActivityService {
       updatedGroups: row.updated_groups.map(withCursor),
       count: Number(row.count),
       relocated: row.relocated,
-      nextCursor: row.has_older ? (items.at(-1)?.cursor ?? null) : null,
-      prevCursor: row.has_newer ? (items[0]?.cursor ?? null) : null,
+      nextCursor:
+        !head && row.has_older ? (items.at(-1)?.cursor ?? null) : null,
+      prevCursor: !head && row.has_newer ? (items[0]?.cursor ?? null) : null,
       headCursor: watermark
         ? encodeActivityCursor(watermark, `head:${scope}`)
         : null,
@@ -121,7 +124,7 @@ export class ActivityService {
     if (cacheable) {
       for (const [id, entry] of this.cache)
         if (entry.expires <= Date.now()) this.cache.delete(id);
-      if (this.cache.size >= 64) {
+      if (this.cache.size >= ACTIVITY_CACHE_ENTRIES) {
         for (const oldest of this.cache.keys()) {
           this.cache.delete(oldest);
           break;

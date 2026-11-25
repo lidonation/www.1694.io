@@ -285,8 +285,51 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
       ),
     ).toEqual([]);
   });
+  it('keeps head polling off historical vote rows with the rollout index', async () => {
+    await source.query(
+      `INSERT INTO proposal_votes SELECT n,'action1','drep1','drep','abstain','2020-01-01T00:00:00Z'::timestamptz+n*interval '1 microsecond' FROM generate_series(1000,20999) n`,
+    );
+    await source.query(
+      `CREATE INDEX idx_activity_head_test ON proposal_votes (block_time DESC,id DESC) WHERE voter_role='drep' AND block_time IS NOT NULL`,
+    );
+    await source.query('ANALYZE proposal_votes');
+    const initial = await feed();
+    const spy = vi.spyOn(source, 'query');
+    expect(await head(initial.headCursor)).toMatchObject({
+      items: [],
+      count: 0,
+    });
+    expect(spy).toHaveBeenCalledTimes(1);
+    const [sql, parameters] = spy.mock.calls[0];
+    interface PlanNode {
+      'Relation Name'?: string;
+      'Node Type': string;
+      'Actual Rows': number;
+      'Rows Removed by Filter'?: number;
+      Plans?: PlanNode[];
+    }
+    const plan = await source.query<{ 'QUERY PLAN': { Plan: PlanNode }[] }[]>(
+      `EXPLAIN (ANALYZE,FORMAT JSON) ${sql}`,
+      parameters,
+    );
+    const scans: PlanNode[] = [];
+    const walk = (node: PlanNode) => {
+      if (node['Relation Name'] === 'proposal_votes') scans.push(node);
+      for (const child of node.Plans ?? []) walk(child);
+    };
+    walk(plan[0]['QUERY PLAN'][0].Plan);
+    expect(scans.length).toBeGreaterThan(0);
+    expect(
+      scans.every(
+        (scan) =>
+          scan['Node Type'].includes('Index') &&
+          scan['Actual Rows'] + (scan['Rows Removed by Filter'] ?? 0) <= 1,
+      ),
+    ).toBe(true);
+  });
   it('validates and clamps over HTTP and rejects cursors from another view', async () => {
     const http = () => request(app.getHttpServer() as Server);
+    await http().get('/misc/activity?limit=7&cursor=').expect(200);
     const response = await http().get('/misc/activity?limit=999').expect(200);
     expect((response.body as ActivityPage).items).toHaveLength(6);
     await source.query(

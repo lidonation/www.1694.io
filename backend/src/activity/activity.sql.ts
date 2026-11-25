@@ -4,7 +4,10 @@ import {
   timelineNotesSql,
   timelineVotesSql,
 } from '../governance/timeline.queries';
-import { HOME_DELEGATION_MIN_ADA } from './activity.types';
+import {
+  HOME_DELEGATION_MIN_ADA,
+  ACTIVITY_EPOCH_DURATION_MS,
+} from './activity.types';
 
 /** One union over the timeline's own sources, with no network/indexer calls. */
 export function activitySourceSql(source: DataSource, head = false): string {
@@ -27,12 +30,12 @@ export function activitySourceSql(source: DataSource, head = false): string {
     )
     .getQuery();
   return `WITH votes AS (${timelineVotesSql(`v.voter_role = 'drep' AND v.block_time IS NOT NULL${head ? ` AND v.block_time >= ${since}` : ''}`)}),
-  notes AS (${timelineNotesSql(`n.visibility = 'everyone' AND n."deletedAt" IS NULL${head ? ` AND n."createdAt" >= ${since}` : ''}`)}),
+  notes AS (${timelineNotesSql(`n.visibility = 'everyone' AND n."deletedAt" IS NULL${head ? ` AND n."createdAt" >= ${since}` : ''}`, false)}),
   delegations AS (${delegations}),
   raw_events AS (
     SELECT (extract(epoch FROM v.block_time) * 1000000)::bigint AS time,
       'vote'::text COLLATE "C" AS kind, v.id::text COLLATE "C" AS id, v.block_time AS timestamp,
-      floor((extract(epoch FROM v.block_time)*1000 - $1::numeric)/432000000)::integer AS epoch,
+      floor((extract(epoch FROM v.block_time)*1000 - $1::numeric)/${ACTIVITY_EPOCH_DURATION_MS})::integer AS epoch,
       v.voter AS drep_id,
       jsonb_build_object('vote',lower(v.vote),'action',jsonb_build_object('id',v.proposal_id,'title',v.title,'type',v.governance_type)) AS payload,
       NULL::numeric AS amount
@@ -41,7 +44,7 @@ export function activitySourceSql(source: DataSource, head = false): string {
     SELECT (extract(epoch FROM n."createdAt") * 1000000)::bigint,
       'note', n.id::text, n."createdAt", NULL::integer,
       identity.drep_id, jsonb_build_object('title',n.title), NULL::numeric
-    FROM (SELECT DISTINCT ON (id) * FROM notes ORDER BY id) n
+    FROM notes n
     JOIN LATERAL (SELECT COALESCE(NULLIF(s."voterId",''),NULLIF(s.drep_bech32,'')) AS drep_id
       FROM signature s WHERE s."drepId"=n."drepId"
         AND COALESCE(NULLIF(s."voterId",''),NULLIF(s.drep_bech32,'')) IS NOT NULL
@@ -60,15 +63,14 @@ export function activitySourceSql(source: DataSource, head = false): string {
       min(timestamp) AS timestamp, NULL::integer AS epoch, NULL::text AS drep_id,
       jsonb_build_object('count',count(*),'day',to_char(timestamp AT TIME ZONE 'UTC','YYYY-MM-DD')) AS payload,
       sum(amount) AS amount,
-      (array_agg(id ORDER BY time ASC, id COLLATE "C" ASC))[1] AS first_id,
-      max(time) AS last_time, (array_agg(id ORDER BY time DESC, id COLLATE "C" DESC))[1] AS last_id
+      (array_agg(id ORDER BY time ASC, id COLLATE "C" ASC))[1] AS first_id
     FROM filtered WHERE kind='delegation' AND amount < ${HOME_DELEGATION_MIN_ADA * 1_000_000}
     GROUP BY to_char(timestamp AT TIME ZONE 'UTC','YYYY-MM-DD')
   ), feed AS (
-    SELECT time,kind,id,timestamp,epoch,drep_id,payload,amount,time AS first_time,kind AS first_kind,id AS first_id,time AS last_time,kind AS last_kind,id AS last_id
+    SELECT time,kind,id,timestamp,epoch,drep_id,payload,amount,time AS first_time,kind AS first_kind,id AS first_id
     FROM filtered WHERE NOT ($3::boolean AND kind='delegation' AND COALESCE(amount < ${HOME_DELEGATION_MIN_ADA * 1_000_000},false))
     UNION ALL
-    SELECT time,kind,id,timestamp,epoch,drep_id,payload,amount,time,'delegation',first_id,last_time,'delegation',last_id FROM groups WHERE $3::boolean
+    SELECT time,kind,id,timestamp,epoch,drep_id,payload,amount,time,'delegation',first_id FROM groups WHERE $3::boolean
   )`;
 }
 
