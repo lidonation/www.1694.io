@@ -14,7 +14,15 @@ describe('DRep nav opens the list, list links back to overview (issue 232)', () 
 
   it('routes the mobile DReps nav entry to the list page', () => {
     cy.viewport('iphone-x');
-    cy.visit('/en/dreps');
+    cy.visit('/en/dreps', {
+      onBeforeLoad(win) {
+        win.localStorage.setItem(
+          '1694.preferences',
+          JSON.stringify({ v: 1, theme: 'dark' }),
+        );
+      },
+    });
+    cy.get('header button[aria-label="Theme: Dark"]').should('exist');
 
     cy.get('.header-mobile-trigger button').should('be.visible').click();
     cy.get('[data-testid="nav-dreps-link"]')
