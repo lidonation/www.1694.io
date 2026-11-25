@@ -2,7 +2,7 @@
 
 import { Button as UiButton } from '@ui-sdk/react/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@ui-sdk/react/tooltip';
-import { cx, outlinedControl } from './classes';
+import { cx, outlinedControl, tooltipContent } from './classes';
 import type { IconButtonProps } from './controls.types';
 import { Icon } from './Icon';
 
@@ -31,7 +31,7 @@ export function IconButton({
       <TooltipContent
         side={tooltipSide}
         sideOffset={8}
-        className="type-caption rounded-small border-border-control bg-surface-raised text-text-primary max-w-60 border px-2 py-1"
+        className={tooltipContent}
       >
         {label}
       </TooltipContent>

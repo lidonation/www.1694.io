@@ -3,7 +3,6 @@ import { NextIntlClientProvider } from 'next-intl';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { createAgent } from '@ui-sdk/react/agent';
 import { expectNoAxeViolations } from './ui/helpers';
-import type { HeaderTrigger } from '@/components/layout/header.types';
 import { Header } from '@/components/atoms/Header';
 import messages from '../../../messages/en.json';
 
@@ -29,6 +28,7 @@ vi.mock('next/navigation', async (original) => ({
 vi.mock('@/context/globalContext', () => ({
   useWallet: () => ({
     wallet: { isConnected: state.connected, isConnecting: state.connecting },
+    user: { dRepProfilesClaimed: [] },
   }),
   useModals: () => ({ openModal: state.openModal }),
   ModalType: { LOGIN: 'LOGIN' },
@@ -40,13 +40,15 @@ vi.mock('@/hooks/useTheme', () => ({
     setTheme: state.setTheme,
   }),
 }));
-vi.mock('@/components/molecules/WalletInfoCard', () => ({
-  WalletInfoCard: ({ renderTrigger }: { renderTrigger?: HeaderTrigger }) =>
-    renderTrigger?.({ onClick: vi.fn(), 'aria-expanded': false }),
+vi.mock('@/hooks/useGetOwnership', () => ({
+  useGetOwnership: () => ({
+    ownership: null,
+    isOwnershipLoading: false,
+    isError: false,
+  }),
 }));
 vi.mock('@/components/molecules/NotificationDrawer', () => ({
-  default: ({ renderTrigger }: { renderTrigger?: HeaderTrigger }) =>
-    renderTrigger?.({ onClick: vi.fn(), 'aria-expanded': false }),
+  default: () => <button>Notifications</button>,
 }));
 vi.mock('@/components/organisms/SliderMenu', () => ({
   SliderMenu: () => <div>Mobile menu</div>,
@@ -222,6 +224,10 @@ describe('shared header', () => {
       await screen.findByRole('button', { name: 'Notifications' }),
     ).toBeInTheDocument();
     fireEvent.click(await screen.findByRole('button', { name: 'Wallet' }));
+    expect(state.openModal).not.toHaveBeenCalled();
+    fireEvent.click(
+      await screen.findByRole('menuitem', { name: 'Connect wallet' }),
+    );
     expect(state.openModal).toHaveBeenCalledWith('LOGIN');
     fireEvent.click(await screen.findByRole('button', { name: 'Menu' }));
     expect(screen.getByText('Mobile menu')).toBeInTheDocument();
@@ -296,11 +302,10 @@ test.each(['{bad json', '{"v":2,"theme":"dark"}', '[]'])(
 test('connecting disables the wallet action and exposes its progress name', () => {
   state.connecting = true;
   view();
-  expect(screen.getByRole('button', { name: 'Connecting…' })).toHaveAttribute(
-    'aria-disabled',
-    'true',
-  );
-  fireEvent.click(screen.getByRole('button', { name: 'Connecting…' }));
+  expect(
+    screen.getByRole('button', { name: 'Connecting wallet' }),
+  ).toHaveAttribute('aria-disabled', 'true');
+  fireEvent.click(screen.getByRole('button', { name: 'Connecting wallet' }));
   expect(state.openModal).not.toHaveBeenCalled();
 });
 

@@ -1,160 +1,257 @@
 'use client';
-import Image from 'next/image';
-import React, { useState } from 'react';
-import type { HeaderTrigger } from '@/components/layout/header.types';
-import Menu from '@mui/material/Menu';
-import MenuItem from '@mui/material/MenuItem';
-import Grow from '@mui/material/Grow';
-import { Box, Badge, Divider } from '@mui/material';
+
+import { useState } from 'react';
+import { useFormatter, useNow, useTranslations } from 'next-intl';
+import ReactMarkdown from 'react-markdown';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTitle,
+  PopoverTrigger,
+  PopoverClose,
+} from '@ui-sdk/react/popover';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@ui-sdk/react/tooltip';
+import { Icon } from '@/components/ui/Icon';
+import { tooltipContent } from '@/components/ui/classes';
+import { Button } from '@/components/ui/Button';
 import { useGetUserNotificationQuery } from '@/hooks/useGetUserNotificationQuery';
-import Typography from '@mui/material/Typography';
-import NotificationItem from '../atoms/SingleNotification';
 import {
   postMarkNotificationAsRead,
   postMarkNotificationAsUnread,
 } from '@/services/requests/postNotificationRequests';
-import { useWallet } from '@/context/globalContext';
+import { ModalType, useModals, useWallet } from '@/context/globalContext';
+import { useGlobalNotifications } from '@/context/globalNotificationContext';
+import type { Notification } from '../../../types/commonTypes';
 
-export default function NotificationDrawer({
-  renderTrigger,
-}: {
-  renderTrigger?: HeaderTrigger;
-}) {
-  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+export default function NotificationDrawer() {
   const {
+    wallet: { isConnected },
     user: {
       signatureData: { currentSignatureId },
     },
   } = useWallet();
-  const open = Boolean(anchorEl);
-  const handleClick = (event: React.MouseEvent<HTMLElement>) => {
-    setAnchorEl(event.currentTarget);
-  };
-
-  const handleClose = () => {
-    setAnchorEl(null);
-  };
-
-  const { notifications: allNotifications = [], refetch } =
-    useGetUserNotificationQuery({
-      recipientId: currentSignatureId,
-    });
-
-  const inboxNotifications = allNotifications.filter(
-    (n) => !n.isRead && !n.isArchived,
+  const recipientId = isConnected ? currentSignatureId || '' : '';
+  return (
+    <NotificationDropdown
+      key={`${isConnected}:${recipientId}`}
+      recipientId={recipientId}
+      signedIn={isConnected}
+    />
   );
+}
 
-  const handleMarkAsRead = async (id: number) => {
-    await postMarkNotificationAsRead({ notificationId: String(id) });
-    refetch();
-  };
-  const handleMarkAsUnread = async (id: number) => {
-    await postMarkNotificationAsUnread({ notificationId: String(id) });
-    refetch();
-  };
+function NotificationDropdown({
+  recipientId,
+  signedIn,
+}: {
+  recipientId: string;
+  signedIn: boolean;
+}) {
+  const t = useTranslations('notificationMenu');
+  const format = useFormatter();
+  const now = useNow({ updateInterval: 60000 });
+  const { openModal } = useModals();
+  const { addErrorAlert } = useGlobalNotifications();
+  const [pending, setPending] = useState(false);
+  const [updateError, setUpdateError] = useState(false);
+  const {
+    notifications = [],
+    loading,
+    isError,
+    refetch,
+  } = useGetUserNotificationQuery({ recipientId });
+  const items = notifications.filter((n) => !n.isArchived);
+  const unread = items.filter((n) => !n.isRead);
+  const count =
+    signedIn && Boolean(recipientId) && !loading && !isError
+      ? unread.length
+      : 0;
+  const label = count ? t('triggerUnread', { count }) : t('title');
 
-  const renderNotifications = (notifications: any[]) => {
-    if (notifications.length === 0) {
-      return (
-        <MenuItem disableRipple className="pointer-events-none">
-          <Box className="text-complementary-500 mb-4 flex flex-col py-2 text-wrap">
-            {currentSignatureId ? (
-              <>
-                <Typography variant="subtitle2" className="font-bold">
-                  Mempool Clear
-                </Typography>
-                <Typography variant="body1">
-                  You&apos;re all caught up.
-                </Typography>
-              </>
-            ) : (
-              <Typography variant="body1">
-                Please login to view notifications
-              </Typography>
-            )}
-          </Box>
-        </MenuItem>
+  async function mark(ids: number[], read: boolean) {
+    if (pending || !signedIn || !recipientId) return;
+    setPending(true);
+    setUpdateError(false);
+    try {
+      const request = read
+        ? postMarkNotificationAsRead
+        : postMarkNotificationAsUnread;
+      const results = await Promise.allSettled(
+        ids.map((id) => request({ notificationId: String(id) })),
       );
+      await refetch();
+      if (results.some((result) => result.status === 'rejected'))
+        throw new Error('Notification update failed');
+    } catch {
+      setUpdateError(true);
+      addErrorAlert(t('updateError'));
+    } finally {
+      setPending(false);
     }
-    return notifications.map((item) => (
-      <NotificationItem
+  }
+
+  function notification(item: Notification) {
+    const date = new Date(item.createdAt);
+    return (
+      <li
         key={item.id}
-        notification={item}
-        onMarkAsRead={handleMarkAsRead}
-        onMarkAsUnread={handleMarkAsUnread}
-      />
-    ));
-  };
+        className="border-border-subtle border-b px-4 py-3 last:border-0"
+      >
+        <p className="type-body-strong break-words">{item.title}</p>
+        <div className="type-body text-text-secondary break-words [&_a]:underline">
+          <ReactMarkdown>{item.message}</ReactMarkdown>
+        </div>
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+          <span className="type-caption text-text-secondary">
+            {!Number.isNaN(date.getTime()) && (
+              <time dateTime={date.toISOString()}>
+                {format.relativeTime(date, now)}
+              </time>
+            )}
+            {!item.isRead && <> · {t('unread')}</>}
+          </span>
+          <Button
+            variant="text"
+            disabled={pending}
+            aria-label={t(item.isRead ? 'markUnreadItem' : 'markReadItem', {
+              title: item.title,
+            })}
+            onClick={() => mark([item.id], !item.isRead)}
+          >
+            {t(item.isRead ? 'markUnread' : 'markRead')}
+          </Button>
+        </div>
+      </li>
+    );
+  }
+
+  function caughtUp() {
+    return (
+      <div className="border-border-subtle border-b px-4 py-6 last:border-0">
+        <p className="type-body-strong">{t('empty')}</p>
+        <p className="type-body text-text-secondary mt-2">{t('emptyDetail')}</p>
+      </div>
+    );
+  }
+
+  function contents() {
+    if (!signedIn)
+      return (
+        <div className="px-4 py-6">
+          <p className="type-body mb-4">{t('signedOut')}</p>
+          <PopoverClose
+            render={
+              <Button onClick={() => openModal(ModalType.LOGIN)}>
+                {t('connect')}
+              </Button>
+            }
+          >
+            {t('connect')}
+          </PopoverClose>
+        </div>
+      );
+    if (!recipientId)
+      return (
+        <p role="alert" className="type-body px-4 py-6">
+          {t('sessionUnavailable')}
+        </p>
+      );
+    if (loading)
+      return (
+        <p role="status" className="type-body px-4 py-6">
+          {t('loading')}
+        </p>
+      );
+    if (isError)
+      return (
+        <div className="px-4 py-6">
+          <p role="alert" className="type-body-strong">
+            {t('error')}
+          </p>
+          <p className="type-body text-text-secondary mt-2 mb-4">
+            {t('errorDetail')}
+          </p>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              void refetch();
+            }}
+          >
+            {t('retry')}
+          </Button>
+        </div>
+      );
+    if (items.length === 0) return caughtUp();
+    // All read still lists read items, so each keeps its Mark as unread action.
+    return (
+      <>
+        {unread.length === 0 && caughtUp()}
+        <ul aria-label={t('title')}>{items.map(notification)}</ul>
+        {updateError && (
+          <p role="alert" className="type-caption text-status-danger px-4 py-2">
+            {t('updateError')}
+          </p>
+        )}
+        {unread.length > 0 && (
+          <div className="border-border-subtle border-t p-2">
+            <Button
+              variant="text"
+              disabled={pending}
+              aria-busy={pending || undefined}
+              onClick={() =>
+                mark(
+                  unread.map((n) => n.id),
+                  true,
+                )
+              }
+            >
+              {t('markAll')}
+            </Button>
+          </div>
+        )}
+      </>
+    );
+  }
 
   return (
-    <div>
-      <Badge
-        className="cursor-pointer"
-        badgeContent={inboxNotifications.length || 0}
-        color="warning"
-        max={10}
-      >
-        {renderTrigger ? (
-          renderTrigger({
-            onClick: handleClick,
-            'aria-expanded': open,
-            'aria-controls': open ? 'notification-drawer' : undefined,
-          })
-        ) : (
-          <Image
-            width={24}
-            height={24}
-            src="/svgs/bell.svg"
-            id="notification-dropdown"
-            aria-controls={open ? 'notification-drawer' : undefined}
-            aria-haspopup="true"
-            alt="Notifs"
-            onClick={handleClick}
-            aria-expanded={open ? 'true' : undefined}
-          />
-        )}
-      </Badge>
-      <Menu
-        id="notification-drawer"
-        anchorEl={anchorEl}
-        open={open}
-        onClose={handleClose}
-        anchorOrigin={{
-          vertical: 'bottom',
-          horizontal: 'left',
-        }}
-        transformOrigin={{
-          vertical: 'top',
-          horizontal: 'center',
-        }}
-        sx={{
-          '.MuiPaper-root': {
-            borderRadius: '0 0 1rem 1rem',
-            boxShadow: '1px 2px 11px 0 rgba(0, 18, 61, 0.37)',
-            bgcolor: '#F3F5FF',
-            maxHeight: '80vh',
-            width: '20rem',
-            overflow: 'auto',
-          },
-          '.MuiMenu-list': { padding: 1 },
-        }}
-        slotProps={{
-          list: {
-            'aria-labelledby': 'notification-dropdown',
-          },
-        }}
-        slots={{ transition: Grow }}
-      >
-        {/* Header */}
-        <MenuItem
-          disabled
-          className="flex w-full items-center justify-between p-1"
+    <Popover>
+      <Tooltip type="label">
+        <TooltipTrigger
+          render={
+            <PopoverTrigger
+              className="header-icon-button relative"
+              aria-label={label}
+              data-testid="header-notifications-button"
+            />
+          }
         >
-          <Typography variant="h6">Notifications</Typography>
-        </MenuItem>
-        <Divider />
-        {renderNotifications(allNotifications)}
-      </Menu>
-    </div>
+          <Icon name="bell" size={20} />
+          {count > 0 && (
+            <span
+              aria-hidden="true"
+              className="bg-action-primary text-action-on-primary type-caption-strong absolute -top-1 -right-1 flex min-h-5 min-w-5 items-center justify-center rounded-full px-1"
+            >
+              {count > 99 ? '99+' : count}
+            </span>
+          )}
+        </TooltipTrigger>
+        <TooltipContent side="bottom" sideOffset={8} className={tooltipContent}>
+          {label}
+        </TooltipContent>
+      </Tooltip>
+      <PopoverContent
+        side="bottom"
+        align="end"
+        sideOffset={8}
+        collisionPadding={16}
+        finalFocus="trigger"
+        className="border-border-control bg-surface-raised text-text-primary rounded-medium z-50 max-h-[var(--available-height,80vh)] w-80 max-w-[calc(100vw-2rem)] overflow-y-auto border shadow-lg"
+      >
+        <PopoverTitle className="type-body-strong border-border-subtle border-b px-4 py-3">
+          {t('title')}
+        </PopoverTitle>
+        {contents()}
+      </PopoverContent>
+    </Popover>
   );
 }

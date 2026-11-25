@@ -20,13 +20,12 @@ import {
 } from '@ui-sdk/react/menu';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@ui-sdk/react/tooltip';
 import { Link, usePathname, useRouter } from '@/navigation';
-import { WalletInfoCard } from '@/components/molecules/WalletInfoCard';
+import { WalletDropdown } from '@/components/molecules/WalletDropdown';
 import NotificationDrawer from '@/components/molecules/NotificationDrawer';
 import { SliderMenu } from '@/components/organisms/SliderMenu';
 import { Logo } from '@/components/ui/Logo';
 import { Icon } from '@/components/ui/Icon';
 import { IconButton } from '@/components/ui/IconButton';
-import { ModalType, useModals, useWallet } from '@/context/globalContext';
 import { useTheme } from '@/hooks/useTheme';
 import { locales } from '@/constants/locales';
 import { PREFERENCES_KEY, type ThemePreference } from '@/lib/theme/types';
@@ -51,10 +50,6 @@ const Header = () => {
   const locale = useLocale();
   const pathname = usePathname();
   const router = useRouter();
-  const {
-    wallet: { isConnected, isConnecting },
-  } = useWallet();
-  const { openModal } = useModals();
   const { theme, setTheme, isSaved, retry } = useTheme();
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
   const active = (path: string) =>
@@ -243,40 +238,8 @@ const Header = () => {
         <div className="header-actions">
           <div className="header-preference">{choiceMenu('language')}</div>
           <div className="header-preference">{choiceMenu('theme')}</div>
-          <NotificationDrawer
-            renderTrigger={(props) => (
-              <IconButton
-                {...props}
-                icon="bell"
-                label={t('notifications')}
-                tooltipSide="bottom"
-              />
-            )}
-          />
-          {isConnected ? (
-            <WalletInfoCard
-              test_name="header"
-              renderTrigger={(props) => (
-                <span className="header-wallet-connected">
-                  <IconButton
-                    {...props}
-                    icon="wallet"
-                    label={t('wallet')}
-                    tooltipSide="bottom"
-                  />
-                </span>
-              )}
-            />
-          ) : (
-            <IconButton
-              icon={isConnecting ? 'loader-circle' : 'wallet'}
-              label={isConnecting ? t('connecting') : t('wallet')}
-              tooltipSide="bottom"
-              disabled={isConnecting}
-              data-testid="header-connect-wallet-button"
-              onClick={() => openModal(ModalType.LOGIN)}
-            />
-          )}
+          <NotificationDrawer />
+          <WalletDropdown />
           <div className="header-mobile-trigger">
             <IconButton
               icon="menu"
