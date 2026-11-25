@@ -105,6 +105,23 @@ test.each([
     expect(state.refetch).toHaveBeenCalledTimes(1);
   }
 });
+test('an all-read inbox keeps read items reachable so they can be marked unread', async () => {
+  state.notifications = [item(1, true), item(2, false, true)];
+  renderUi(<NotificationDrawer />);
+  const panel = await open();
+  expect(within(panel).getByText('You’re all caught up')).toBeVisible();
+  expect(within(panel).getByText('Vote 1')).toBeVisible();
+  expect(within(panel).queryByText('Vote 2')).not.toBeInTheDocument();
+  expect(
+    within(panel).queryByRole('button', { name: 'Mark all read' }),
+  ).not.toBeInTheDocument();
+  await act(async () => {
+    fireEvent.click(
+      within(panel).getByRole('button', { name: 'Mark Vote 1 as unread' }),
+    );
+  });
+  expect(state.unread).toHaveBeenCalledWith({ notificationId: '1' });
+});
 test.each([[], [item(1, true)], [item(1, false, true)]])(
   'empty, all-read and archived-only inboxes show the designed empty state',
   async (...args) => {

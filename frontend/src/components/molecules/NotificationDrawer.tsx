@@ -124,6 +124,15 @@ function NotificationDropdown({
     );
   }
 
+  function caughtUp() {
+    return (
+      <div className="border-border-subtle border-b px-4 py-6 last:border-0">
+        <p className="type-body-strong">{t('empty')}</p>
+        <p className="type-body text-text-secondary mt-2">{t('emptyDetail')}</p>
+      </div>
+    );
+  }
+
   function contents() {
     if (!signedIn)
       return (
@@ -171,38 +180,34 @@ function NotificationDropdown({
           </Button>
         </div>
       );
-    if (unread.length === 0)
-      return (
-        <div className="px-4 py-6">
-          <p className="type-body-strong">{t('empty')}</p>
-          <p className="type-body text-text-secondary mt-2">
-            {t('emptyDetail')}
-          </p>
-        </div>
-      );
+    if (items.length === 0) return caughtUp();
+    // All read still lists read items, so each keeps its Mark as unread action.
     return (
       <>
+        {unread.length === 0 && caughtUp()}
         <ul aria-label={t('title')}>{items.map(notification)}</ul>
         {updateError && (
           <p role="alert" className="type-caption text-status-danger px-4 py-2">
             {t('updateError')}
           </p>
         )}
-        <div className="border-border-subtle border-t p-2">
-          <Button
-            variant="text"
-            disabled={pending}
-            aria-busy={pending || undefined}
-            onClick={() =>
-              mark(
-                unread.map((n) => n.id),
-                true,
-              )
-            }
-          >
-            {t('markAll')}
-          </Button>
-        </div>
+        {unread.length > 0 && (
+          <div className="border-border-subtle border-t p-2">
+            <Button
+              variant="text"
+              disabled={pending}
+              aria-busy={pending || undefined}
+              onClick={() =>
+                mark(
+                  unread.map((n) => n.id),
+                  true,
+                )
+              }
+            >
+              {t('markAll')}
+            </Button>
+          </div>
+        )}
       </>
     );
   }
@@ -229,11 +234,7 @@ function NotificationDropdown({
             </span>
           )}
         </TooltipTrigger>
-        <TooltipContent
-          side="bottom"
-          sideOffset={8}
-          className="bg-surface-raised border-border-control type-caption rounded-small border px-2 py-1"
-        >
+        <TooltipContent side="bottom" sideOffset={8} className="bg-surface-raised border-border-control type-caption rounded-small border px-2 py-1">
           {label}
         </TooltipContent>
       </Tooltip>
