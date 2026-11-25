@@ -476,9 +476,9 @@ The ids are those the boards had before the pass: each board was replaced in pla
 
 **Not drawn, and open:**
 
-- No board shows the dialog with GovTool or AdaStat selected in the new group. The two choices in use are drawn on the budget boards ([spec 09](09-budget-proposals.md), section 8.3).
-- The GovTool call to action of section 15.10, rule 8, is not drawn in the dialog.
-- The Preferences dialog is still English only: there are no translated Preferences boards, so the new label and line have no translation drawn.
+- **#406 drawn, revision 1933:** GovTool-selected and AdaStat-selected Preferences dialogs are drawn at 375, 768, 1280 and 1536 px, in both themes; see [the #406 completion record](406-design-cleanup-completion.md).
+- **#406 drawn, revision 1933:** the dialog includes the branded GovTool call to action of section 15.10, rule 8.
+- The 44 new #406 state boards, including Preferences, remain English; only the scoped #367 families are translated. #406 has published 870 unreviewed language-draft boards (174 scoped #367 sources × five languages) at the existing source widths/themes on new review pages 20–24. Native rendering and changed-board text fit have passed after the revision-1933 footer correction; final whole-file checks and the native validator gate remain pending. These review boards intentionally have no prototype interactions; community language review remains open. See [the #406 completion record](406-design-cleanup-completion.md).
 - The line of item 2 comes off the boards when the 1694.io governance action page is live (#361).
 - No independent design review, and Darlington has not seen these boards.
 
