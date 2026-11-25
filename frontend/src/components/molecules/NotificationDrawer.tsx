@@ -12,6 +12,7 @@ import {
 } from '@ui-sdk/react/popover';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@ui-sdk/react/tooltip';
 import { Icon } from '@/components/ui/Icon';
+import { tooltipContent } from '@/components/ui/classes';
 import { Button } from '@/components/ui/Button';
 import { useGetUserNotificationQuery } from '@/hooks/useGetUserNotificationQuery';
 import {
@@ -234,7 +235,7 @@ function NotificationDropdown({
             </span>
           )}
         </TooltipTrigger>
-        <TooltipContent side="bottom" sideOffset={8} className="bg-surface-raised border-border-control type-caption rounded-small border px-2 py-1">
+        <TooltipContent side="bottom" sideOffset={8} className={tooltipContent}>
           {label}
         </TooltipContent>
       </Tooltip>

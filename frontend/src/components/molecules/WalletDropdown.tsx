@@ -12,6 +12,7 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from '@ui-sdk/react/tooltip';
 import { accountDestinations as routes } from '@/components/layout/header.types';
 import { Icon } from '@/components/ui/Icon';
+import { tooltipContent } from '@/components/ui/classes';
 import { NetworkLabel } from '@/components/ui/NetworkLabel';
 import { Link } from '@/navigation';
 import { ModalType, useModals, useWallet } from '@/context/globalContext';
@@ -124,7 +125,7 @@ export function WalletDropdown() {
             )}
           </span>
         </TooltipTrigger>
-        <TooltipContent side="bottom" sideOffset={8} className="bg-surface-raised border-border-control type-caption rounded-small border px-2 py-1">
+        <TooltipContent side="bottom" sideOffset={8} className={tooltipContent}>
           {label}
         </TooltipContent>
       </Tooltip>
