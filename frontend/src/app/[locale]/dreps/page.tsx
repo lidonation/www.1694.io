@@ -1,5 +1,4 @@
 'use client';
-import { Background } from '@/components/atoms/Background';
 import BreadCrumbs from '@/components/molecules/BreadCrumbs';
 import DRepInfo from '@/components/organisms/DRepInfo';
 import DRepIntro from '@/components/organisms/DRepIntro';
@@ -19,7 +18,7 @@ const page = ({ params }: PageProps) => {
     setCurrentLocale(locale);
   }, [locale]);
   return (
-    <Background>
+    <>
       <BreadCrumbs
         crumbs={[
           {
@@ -39,7 +38,7 @@ const page = ({ params }: PageProps) => {
       <section>
         <GovernanceActionsCard />
       </section>
-    </Background>
+    </>
   );
 };
 

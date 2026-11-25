@@ -290,15 +290,15 @@ function Gallery({ theme }: { theme: string }) {
 
 export function ComponentGallery() {
   return (
-    <main className="min-h-screen">
-      <header className="bg-surface-page px-4 pt-8 pb-4 md:px-10">
+    <div className="min-h-screen">
+      <div className="bg-surface-page px-4 pt-8 pb-4 md:px-10">
         <h1 className="type-title-xl">Components</h1>
         <p className="type-body text-text-secondary mt-2 max-w-180">
           Development only. Every shared control and state from the library, in
           both themes, to compare with the Components boards. Hover and focus
           are drawn; the controls also respond to the pointer and keyboard.
         </p>
-      </header>
+      </div>
       {themes.map((theme) => (
         <section
           key={theme.id}
@@ -313,6 +313,6 @@ export function ComponentGallery() {
           <FeedbackGallery />
         </section>
       ))}
-    </main>
+    </div>
   );
 }

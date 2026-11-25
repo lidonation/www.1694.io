@@ -245,3 +245,15 @@ test('an explicitly light subtree restores the light roles inside a dark page', 
     );
   }
 });
+
+test('exports the decided wide grid and content cap', () => {
+  expect(tokens.breakpoint.wide.$value).toBe('1536px');
+  expect(tokens.breakpoint.wide.$extensions['io.1694.grid']).toEqual({
+    columns: 12,
+    margin: '48px',
+    gutter: '24px',
+  });
+  expect(tokens.layout['content-wide'].$value).toBe('1440px');
+  expect(generateTokens(tokens)).toContain('--breakpoint-wide: 96rem;');
+  expect(generateTokens(tokens)).toContain('--container-content-wide: 1440px;');
+});

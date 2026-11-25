@@ -134,5 +134,7 @@
   --breakpoint-tablet: 48rem;
   --breakpoint-desktop: 80rem;
   --breakpoint-shell: 64rem;
+  --breakpoint-wide: 96rem;
   --container-content: 1200px;
+  --container-content-wide: 1440px;
 }
