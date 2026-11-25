@@ -207,11 +207,13 @@ test('notification panel is named, agent-operable and has no automated accessibi
 
 test('a connected session without recipient identity cannot query an arbitrary inbox or be shown as signed out', async () => {
   state.recipient = '';
+  state.notifications = [item(1)];
   renderUi(<NotificationDrawer />);
   const panel = await open();
   expect(within(panel).getByRole('alert')).toHaveTextContent(
     'Notifications are unavailable for this session.',
   );
+  expect(screen.getByRole('button', { name: 'Notifications' })).toBeVisible();
   expect(
     within(panel).queryByRole('button', { name: 'Connect wallet' }),
   ).not.toBeInTheDocument();

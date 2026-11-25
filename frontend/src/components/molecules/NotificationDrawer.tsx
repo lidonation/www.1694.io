@@ -61,7 +61,10 @@ function NotificationDropdown({
   } = useGetUserNotificationQuery({ recipientId });
   const items = notifications.filter((n) => !n.isArchived);
   const unread = items.filter((n) => !n.isRead);
-  const count = signedIn && !loading && !isError ? unread.length : 0;
+  const count =
+    signedIn && Boolean(recipientId) && !loading && !isError
+      ? unread.length
+      : 0;
   const label = count ? t('triggerUnread', { count }) : t('title');
 
   async function mark(ids: number[], read: boolean) {
