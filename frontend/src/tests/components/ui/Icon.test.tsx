@@ -41,6 +41,14 @@ test.each([16, 20, 24] as const)(
 );
 
 test.each([
+  'bell',
+  'house',
+  'languages',
+  'menu',
+  'monitor',
+  'moon',
+  'sun',
+  'wallet',
   'arrow-down',
   'arrow-right',
   'arrow-up',

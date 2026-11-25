@@ -3,7 +3,29 @@
     "title": "1694.io"
   },
   "shell": {
-    "home": "Trang chủ"
+    "home": "Trang chủ",
+    "navigation": "Điều hướng chính",
+    "dreps": "DReps",
+    "proposals": "Đề xuất",
+    "analytics": "Phân tích",
+    "pulse": "Pulse",
+    "learn": "Tìm hiểu",
+    "offChain": "Ngoài chuỗi",
+    "onChain": "Trên chuỗi",
+    "aboutDreps": "Về DReps",
+    "cip1694": "CIP-1694",
+    "constitution": "Hiến pháp",
+    "language": "Ngôn ngữ",
+    "theme": "Giao diện",
+    "light": "Sáng",
+    "dark": "Tối",
+    "system": "Hệ thống",
+    "notifications": "Thông báo",
+    "wallet": "Ví",
+    "menu": "Menu",
+    "connecting": "Đang kết nối…",
+    "themeNotSaved": "Không thể lưu giao diện.",
+    "retry": "Thử lại"
   },
   "home": {
     "title": "1694.io"

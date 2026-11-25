@@ -3,7 +3,29 @@
     "title": "1694.io"
   },
   "shell": {
-    "home": "Mwanzo"
+    "home": "Mwanzo",
+    "navigation": "Urambazaji mkuu",
+    "dreps": "DReps",
+    "proposals": "Mapendekezo",
+    "analytics": "Takwimu",
+    "pulse": "Pulse",
+    "learn": "Jifunze",
+    "offChain": "Nje ya mnyororo",
+    "onChain": "Kwenye mnyororo",
+    "aboutDreps": "Kuhusu DReps",
+    "cip1694": "CIP-1694",
+    "constitution": "Katiba",
+    "language": "Lugha",
+    "theme": "Mandhari",
+    "light": "Mwanga",
+    "dark": "Giza",
+    "system": "Mfumo",
+    "notifications": "Arifa",
+    "wallet": "Pochi",
+    "menu": "Menyu",
+    "connecting": "Inaunganisha…",
+    "themeNotSaved": "Mandhari hayakuhifadhiwa.",
+    "retry": "Jaribu tena"
   },
   "home": {
     "title": "1694.io"

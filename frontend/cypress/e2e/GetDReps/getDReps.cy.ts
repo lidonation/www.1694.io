@@ -9,7 +9,7 @@ describe('DRep listing after the dependency upgrade', () => {
         const view = response.body.data[0].view;
         cy.get(`[data-testid="drep-id-${view}"]`).should('be.visible');
       });
-      cy.get('[data-testid="nav-cip-link"]').should(
+      cy.get('header nav a[aria-label]').should(
         'have.attr',
         'href',
         `/${locale}`,

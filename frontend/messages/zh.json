@@ -3,7 +3,29 @@
     "title": "1694.io"
   },
   "shell": {
-    "home": "首页"
+    "home": "首页",
+    "navigation": "主导航",
+    "dreps": "DRep",
+    "proposals": "提案",
+    "analytics": "分析",
+    "pulse": "动态",
+    "learn": "学习",
+    "offChain": "链下",
+    "onChain": "链上",
+    "aboutDreps": "关于DRep",
+    "cip1694": "CIP-1694",
+    "constitution": "宪法",
+    "language": "语言",
+    "theme": "主题",
+    "light": "浅色",
+    "dark": "深色",
+    "system": "跟随系统",
+    "notifications": "通知",
+    "wallet": "钱包",
+    "menu": "菜单",
+    "connecting": "正在连接…",
+    "themeNotSaved": "无法保存主题。",
+    "retry": "重试"
   },
   "home": {
     "title": "1694.io"

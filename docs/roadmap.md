@@ -6,6 +6,8 @@ This document tracks the iterative loops of Spec-Driven Development for the 1694
 
 ### In Progress
 
+- **Header navigation (#256)**: Responsive desktop navigation, Home icon, Proposals/Learn menus and six-language language/theme switches implemented locally. Mobile drawer contents (#258), notification/wallet redesign (#257) and new destination pages (#260) remain separate. See [header contract](header-navigation.md).
+
 - **Shared locale shell (#255)**: Header/footer/main ownership, skip link, responsive grid and shell route checks merged in !591. Later-ticket heading dependencies remain outstanding; not complete. See [shell contract](shared-shell.md).
 
 - **Frontend CI checks (#368)**: `test_frontend` runs formatting, lint, application/Cypress type checks and Vitest on release/2.0.0 merge requests and pushes after merge. The dev rollout needs a separate MR adapted to its older toolchain; no project merge setting is changed. See [CI contract](specs/frontend-ci-checks.md).

@@ -3,7 +3,29 @@
     "title": "1694.io"
   },
   "shell": {
-    "home": "Startseite"
+    "home": "Startseite",
+    "navigation": "Hauptnavigation",
+    "dreps": "DReps",
+    "proposals": "Vorschläge",
+    "analytics": "Analysen",
+    "pulse": "Pulse",
+    "learn": "Lernen",
+    "offChain": "Off chain",
+    "onChain": "On chain",
+    "aboutDreps": "Über DReps",
+    "cip1694": "CIP-1694",
+    "constitution": "Verfassung",
+    "language": "Sprache",
+    "theme": "Design",
+    "light": "Hell",
+    "dark": "Dunkel",
+    "system": "System",
+    "notifications": "Benachrichtigungen",
+    "wallet": "Wallet",
+    "menu": "Menü",
+    "connecting": "Verbindung wird hergestellt…",
+    "themeNotSaved": "Das Design konnte nicht gespeichert werden.",
+    "retry": "Erneut versuchen"
   },
   "home": {
     "title": "1694.io"

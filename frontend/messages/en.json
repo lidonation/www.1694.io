@@ -3,7 +3,29 @@
     "title": "1694.io"
   },
   "shell": {
-    "home": "Home"
+    "home": "Home",
+    "navigation": "Main navigation",
+    "dreps": "DReps",
+    "proposals": "Proposals",
+    "analytics": "Analytics",
+    "pulse": "Pulse",
+    "learn": "Learn",
+    "offChain": "Off chain",
+    "onChain": "On chain",
+    "aboutDreps": "About DReps",
+    "cip1694": "CIP-1694",
+    "constitution": "Constitution",
+    "language": "Language",
+    "theme": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System",
+    "notifications": "Notifications",
+    "wallet": "Wallet",
+    "menu": "Menu",
+    "connecting": "Connecting…",
+    "themeNotSaved": "Theme could not be saved.",
+    "retry": "Retry"
   },
   "home": {
     "title": "1694.io"

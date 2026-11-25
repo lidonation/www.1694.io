@@ -1,8 +1,9 @@
-describe('CIP top-nav entry', () => {
+describe('Home top-nav entry', () => {
   for (const locale of ['en', 'de']) {
     it(`navigates to the CIP-1694 content without leaving ${locale}`, () => {
+      cy.viewport(1280, 900);
       cy.visit(`/${locale}/dreps`);
-      cy.get('[data-testid=nav-cip-link]')
+      cy.get('header nav a[aria-label]')
         .should('have.attr', 'href', `/${locale}`)
         .click();
       cy.location('pathname').should('eq', `/${locale}`);

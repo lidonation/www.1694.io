@@ -12,6 +12,8 @@ changes.
 
 ### Added
 
+- Responsive shared header with localized Home/DReps/Proposals/Analytics/Pulse/Learn navigation, keyboard menus and persistent language/theme switches. Existing wallet and notification contents remain behind named icon triggers (#256).
+
 - Shared locale shell, skip-to-content link and responsive content grid, including the 1536 px tier; page, loading and locale not-found content share one header, main and footer (#255).
 
 - Shared Tabs, Breadcrumbs, Menu, Pagination, Table (with a label/value list below 768 px) and the Modal frame under `frontend/src/components/ui/`, on UI SDK and the token utilities, with keyboard, focus, axe and heading tests, shown on `/en/dev/components` (#254).
