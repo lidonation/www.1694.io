@@ -1,6 +1,6 @@
 const LOVELACE_PER_ADA = BigInt(1_000_000);
 
-const VOTING_OPTION_IDS = new Set([
+export const VOTING_OPTION_IDS: ReadonlySet<string> = new Set([
   'drep_always_abstain',
   'drep_always_no_confidence',
 ]);

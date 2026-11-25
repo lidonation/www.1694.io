@@ -1,8 +1,13 @@
-import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import { BlockfrostService } from 'src/blockfrost/blockfrost.service';
-import { BlockfrostBlockRes, Metrics } from 'src/common/types';
+import { KoiosService } from 'src/koios/koios.service';
+import {
+  BlockfrostBlockRes,
+  Metrics,
+  GovernanceTreasury,
+} from 'src/common/types';
 
 import { BlockfrostUTXO, DbSyncUTXO, StandardizedUTXO } from './misc.types';
 import { catchError, firstValueFrom } from 'rxjs';
@@ -12,10 +17,24 @@ import { IpfsService } from 'src/ipfs/ipfs.service';
 import {
   sumLovelaceAsAda,
   TOTAL_LIVE_STAKE_SQL,
+  VOTING_OPTION_IDS,
 } from 'src/governance/drep-stake.util';
+import {
+  ENACTED_WITHDRAWALS_SQL,
+  LIVE_PROPOSALS_SQL,
+  OUTLOOK_STAKE_SQL,
+  getStakeFreshness,
+  getVotingPower,
+  sumEnactedWithdrawals,
+  StakeSnapshotRow,
+} from './governance-outlook';
 
 @Injectable()
 export class MiscellaneousService {
+  private readonly logger = new Logger(MiscellaneousService.name);
+  private metricsCache?: { value: Metrics; expiresAt: number };
+  private metricsInFlight?: Promise<Metrics>;
+  private readonly METRICS_CACHE_MS = 60_000;
   private readonly IPFS_GATEWAYS = ['ipfs.io', 'dweb.link'];
   constructor(
     @InjectDataSource('default')
@@ -23,6 +42,7 @@ export class MiscellaneousService {
     private blockfrostService: BlockfrostService,
     private ipfsService: IpfsService,
     private httpService: HttpService,
+    private koiosService: KoiosService,
   ) {}
   async getFirstEpoch() {
     try {
@@ -244,48 +264,133 @@ export class MiscellaneousService {
   }
 
   async getMetrics(): Promise<Metrics> {
+    if (this.metricsCache && Date.now() < this.metricsCache.expiresAt) {
+      return this.metricsCache.value;
+    }
+    if (this.metricsInFlight === undefined) {
+      this.metricsInFlight = this.loadMetrics()
+        .then((value) => {
+          this.metricsCache = {
+            value,
+            expiresAt: Date.now() + this.METRICS_CACHE_MS,
+          };
+          return value;
+        })
+        .finally(() => {
+          this.metricsInFlight = undefined;
+        });
+    }
+    return this.metricsInFlight;
+  }
+
+  private async loadMetrics(): Promise<Metrics> {
     try {
-      // Use enhanced dreps table and other local tables for metrics
       const [
         totalRegisteredDReps,
         totalActiveDReps,
         totalVotingPower,
         totalLiveStake,
         totalDelegators,
-        totalProposals,
+        snapshots,
+        chainEpoch,
       ] = await Promise.all([
-        this.voltaireDb.query('SELECT COUNT(*) as count FROM dreps'),
-        this.voltaireDb.query(
+        this.voltaireDb.query<Array<{ count: string }>>(
+          'SELECT COUNT(*) as count FROM dreps',
+        ),
+        this.voltaireDb.query<Array<{ count: string }>>(
           'SELECT COUNT(*) as count FROM dreps WHERE active = true AND retired = false',
         ),
-        this.voltaireDb.query(
+        this.voltaireDb.query<Array<{ total: string | null }>>(
           'SELECT SUM(COALESCE(voting_power_ada::numeric, 0)) as total FROM dreps WHERE active = true',
         ),
-        this.voltaireDb.query(TOTAL_LIVE_STAKE_SQL),
-        this.voltaireDb.query(
+        this.voltaireDb.query<Array<{ total_lovelace: string }>>(
+          TOTAL_LIVE_STAKE_SQL,
+        ),
+        this.voltaireDb.query<Array<{ count: string }>>(
           'SELECT COUNT(DISTINCT stake_address) as count FROM drep_delegators',
         ),
-        this.voltaireDb.query('SELECT COUNT(*) as count FROM proposals'),
+        this.voltaireDb.query<StakeSnapshotRow[]>(OUTLOOK_STAKE_SQL, [
+          [...VOTING_OPTION_IDS],
+        ]),
+        this.getMetricsChainEpoch(),
       ]);
-
-      const metrics: Metrics = {
+      const [proposalCounts, treasury] = await Promise.all([
+        this.voltaireDb.query<Array<{ count: string; total_count: string }>>(
+          LIVE_PROPOSALS_SQL,
+          [chainEpoch],
+        ),
+        this.getMetricsTreasury(chainEpoch),
+      ]);
+      return {
         totalRegisteredDReps: parseInt(totalRegisteredDReps[0]?.count || '0'),
         totalActiveDReps: parseInt(totalActiveDReps[0]?.count || '0'),
-        // Live stake is what delegators hold now; voting power is the epoch snapshot.
         totalLiveStake: sumLovelaceAsAda([totalLiveStake[0]?.total_lovelace]),
-        totalProposals: parseInt(totalProposals[0]?.count || '0'),
-        totalVotingPower: parseFloat(totalVotingPower[0]?.total || '0'), // Already in ADA from enhanced table
+        totalProposals: parseInt(proposalCounts[0]?.total_count || '0'),
+        totalVotingPower: parseFloat(totalVotingPower[0]?.total || '0'),
         totalRegisteredStakeAddresses: parseInt(
           totalDelegators[0]?.count || '0',
         ),
+        votingPower: getVotingPower(snapshots),
+        liveProposals:
+          chainEpoch === null
+            ? null
+            : parseInt(proposalCounts[0]?.count || '0'),
+        treasury,
+        chainEpoch,
+        ...getStakeFreshness(snapshots),
       };
-
-      return metrics;
     } catch (error) {
+      // Nest does not log HttpExceptions, so record the cause here.
+      this.logger.error('Failed to load governance metrics', error);
       throw new HttpException(
-        error?.message || error || 'An error occured',
-        500,
+        'Failed to load governance metrics',
+        HttpStatus.INTERNAL_SERVER_ERROR,
+        { cause: error },
       );
+    }
+  }
+
+  private async getMetricsChainEpoch(): Promise<number | null> {
+    try {
+      const latest: unknown = await this.blockfrostService.getLatestEpoch();
+      const epoch =
+        latest && typeof latest === 'object' && 'epoch' in latest
+          ? latest.epoch
+          : null;
+      return typeof epoch === 'number' &&
+        Number.isSafeInteger(epoch) &&
+        epoch >= 0
+        ? epoch
+        : null;
+    } catch (error) {
+      this.logger.warn(`Chain epoch unavailable for metrics: ${error}`);
+      return null;
+    }
+  }
+
+  private async getMetricsTreasury(
+    chainEpoch: number | null,
+  ): Promise<GovernanceTreasury> {
+    const unavailable: GovernanceTreasury = {
+      withdrawn: null,
+      balance: null,
+      epoch: null,
+    };
+    // Unset KOIOS_TREASURY_URL is the documented way to leave treasury off.
+    if (chainEpoch === null || !this.koiosService.isConfigured())
+      return unavailable;
+    try {
+      const [balance, withdrawals] = await Promise.all([
+        this.koiosService.getTreasuryBalance(chainEpoch),
+        this.voltaireDb.query<Array<{ governance_description: unknown }>>(
+          ENACTED_WITHDRAWALS_SQL,
+          [chainEpoch],
+        ),
+      ]);
+      return { ...balance, withdrawn: sumEnactedWithdrawals(withdrawals) };
+    } catch (error) {
+      this.logger.warn(`Treasury unavailable for metrics: ${error}`);
+      return unavailable;
     }
   }
 
