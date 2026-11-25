@@ -16,8 +16,34 @@ Source: [work item 262](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work
 
 `GET misc/activity`: `limit`, `minDelegationAda` (nonnegative decimal, at most six places), `loadDirection=older|newer`, `cursor` (exclusive paging) or `at` (inclusive anchored opening), `groupSmallDelegations=true|false`.
 
-`GET misc/activity/head`: same filters and limit, required `cursor` (a `headCursor`, or raw item cursor to start). Head always bypasses the first-page cache. Consumers replace matching IDs in `updatedGroups`, and must drain paginated new items before advancing to `headCursor` when count exceeds limit.
+`GET misc/activity/head`: same filters and limit, required `cursor` (a `headCursor`, or raw item cursor to start). Head always bypasses the first-page cache. Consumers replace matching IDs in `updatedGroups`. Head advances through at most `limit` underlying raw events per response. Keep polling the returned `headCursor` to drain a backlog, including responses that only update a group. `count` is the full number of new feed rows beyond the supplied watermark, not the number of raw group members.
 
 Pages contain `items`, `nextCursor` (oldest returned), `prevCursor` (newest returned), `relocated`, `count`, `updatedGroups`, `headCursor`. Boundary cursors are null when no rows remain in that direction. The cursor encodes filter/group scope to reject mixing views. Grouped head checks use raw-event watermarks and group change detection; anchor cursors and head watermarks are distinct tokens.
 
 No UI, no watcher changes, no per-DRep privacy or stake-change redesign, no deployment or remote CI triggering. Backfilled events older than a watermark require reloading that period; polling reports event-time changes, not ingestion-time changes. Group identity stays the UTC date; historical backfill may change its earliest-member position, which uses the same missing-anchor relocation as withdrawn events.
+
+## Operator indexes
+
+Before enabling the endpoint on a populated database, an operator runs from the repository root:
+
+```sh
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f backend/scripts/activity-indexes.sql
+```
+
+`DATABASE_URL` is the operator's existing application-database connection variable, not a new application setting. This script creates three partial time indexes concurrently and is idempotent. Do not use a transaction or `--single-transaction`. The application's existing TypeORM runner wraps all migrations in one transaction, which cannot build concurrent indexes safely; its policy is unchanged. If an interrupted build left an invalid index, inspect `pg_index.indisvalid`, drop that index concurrently, then rerun. Confirm all three are valid before rollout. Rollback, if needed:
+
+```sh
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f backend/scripts/activity-indexes-down.sql
+```
+
+The endpoint does not write data or need schema-column changes. No operator command was run against a remote database during implementation.
+
+## Verification
+
+Use Node 26.13.1 and pnpm 12.21.0. Backend unit, lint, types and build run with the package scripts. For PostgreSQL/HTTP coverage, set `ACTIVITY_TEST_DATABASE_URL` to a disposable PostgreSQL database and run from `backend/`:
+
+```sh
+pnpm exec vitest run --config test/vitest-e2e.config.mts test/activity.e2e-spec.ts --maxWorkers=1
+```
+
+Fixtures use TEMP tables on one pooled connection; no shared tables are truncated or changed. The old `test/app.e2e-spec.ts` and fully commented-out `test/drep-claim.e2e-spec.ts` have independent baseline failures, recorded in the implementation report.

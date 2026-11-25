@@ -1,3 +1,8 @@
+import {
+  timelineEventsQuery,
+  timelineVotesSql,
+  timelineNotesSql,
+} from './timeline.queries';
 import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource, SelectQueryBuilder } from 'typeorm';
@@ -611,9 +616,7 @@ export class GovernanceService {
     endTime: Date,
     filterValues?: string[],
   ) {
-    const queryBuilder = this.governanceDataSource
-      .getRepository(DrepTimelineEvent)
-      .createQueryBuilder('event')
+    const queryBuilder = timelineEventsQuery(this.governanceDataSource)
       .addSelect('event.id', 'event_id')
       .leftJoin(
         'proposals',
@@ -657,13 +660,9 @@ export class GovernanceService {
       !filterValues.includes('voting_activity')
     )
       return [];
-    const query = `
-        SELECT v.*, p.governance_type, p.tx_hash as proposal_tx_hash, p.expiration_epoch, p.ratified_epoch, p.enacted_epoch, p.dropped_epoch, p.expired_epoch, m.hash as proposal_anchor_hash, m.json_metadata->'body'->>'title' as title, m.json_metadata->'body'->>'abstract' as abstract
-        FROM proposal_votes v
-        LEFT JOIN proposals p ON p.id = v.proposal_id
-        LEFT JOIN proposal_metadata m ON p.id = m.proposal_id
-        WHERE v.voter = $1 AND v.block_time >= $2 AND v.block_time < $3
-    `;
+    const query = timelineVotesSql(
+      `v.voter = $1 AND v.block_time >= $2 AND v.block_time < $3`,
+    );
     return await this.governanceDataSource.query(query, [
       voterId,
       startTime,
@@ -683,11 +682,9 @@ export class GovernanceService {
       !filterValues.includes('note')
     )
       return [];
-    const query = `
-        SELECT n.* FROM note n
-        LEFT JOIN signature s ON s."drepId" = n."drepId"
-        WHERE (s.drep_bech32 = $1 OR s."voterId" = $1) AND n.\"updatedAt\" >= $2 AND n.\"updatedAt\" < $3
-    `;
+    const query = timelineNotesSql(
+      `(s.drep_bech32 = $1 OR s."voterId" = $1) AND n.\"updatedAt\" >= $2 AND n.\"updatedAt\" < $3`,
+    );
     return await this.governanceDataSource.query(query, [
       voterId,
       startTime,

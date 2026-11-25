@@ -6,6 +6,8 @@ This document tracks the iterative loops of Spec-Driven Development for the 1694
 
 ### In Progress
 
+- **Site-wide activity API (#262)**: Mixed public feed, bidirectional microsecond cursors, anchored opening, uncached polling head and opt-in UTC-day delegation groups implemented locally. Publication and concurrent operator index setup are pending; existing full-backend e2e failures remain. See [API contract](specs/site-wide-activity.md).
+
 - **Shared footer (#259)**: Dark, localized Explore/Elsewhere/Project footer submitted in [!595](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/merge_requests/595), with responsive and contrast coverage. Notes remains disabled pending #338 and #410. Not yet merged. See [footer contract](footer.md).
 
 - **Header navigation (#256)**: Responsive desktop navigation, Home icon, Proposals/Learn menus and six-language language/theme switches implemented locally. Mobile drawer contents (#258), notification/wallet redesign (#257) and new destination pages (#260) remain separate. See [header contract](header-navigation.md).
