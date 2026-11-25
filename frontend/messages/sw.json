@@ -25,7 +25,26 @@
     "menu": "Menyu",
     "connecting": "Inaunganisha…",
     "themeNotSaved": "Mandhari hayakuhifadhiwa.",
-    "retry": "Jaribu tena"
+    "retry": "Jaribu tena",
+    "more": "Zaidi kwenye 1694.io",
+    "mbos": "MBO na Vikundi",
+    "entities": "Mashirika ya Cardano",
+    "connectWallet": "Unganisha pochi",
+    "elsewhere": "Kwingineko",
+    "connected": "Imeunganishwa",
+    "myProfile": "Wasifu wangu wa DRep",
+    "editProfile": "Hariri wasifu",
+    "writeNote": "Andika dokezo",
+    "myVoterPage": "Ukurasa wangu wa mpiga kura",
+    "claimProfile": "Dai wasifu wa DRep",
+    "signOutSwitch": "Ondoka / badilisha pochi",
+    "signOut": "Ondoka",
+    "signOutFailed": "Imeshindikana kutoka. Jaribu tena.",
+    "unreadCount": "{count} hazijasomwa",
+    "unread": "Haijasomwa",
+    "notificationsLoading": "Inapakia arifa…",
+    "notificationsEmpty": "Umesoma zote.",
+    "notificationsFailed": "Imeshindikana kupakia arifa."
   },
   "home": {
     "title": "1694.io"

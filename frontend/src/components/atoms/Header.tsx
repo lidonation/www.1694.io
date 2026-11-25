@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import {
   NavigationMenu,
@@ -19,7 +18,7 @@ import {
   MenuItemIndicator,
 } from '@ui-sdk/react/menu';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@ui-sdk/react/tooltip';
-import { Link, usePathname, useRouter } from '@/navigation';
+import { Link, usePathname } from '@/navigation';
 import { WalletDropdown } from '@/components/molecules/WalletDropdown';
 import NotificationDrawer from '@/components/molecules/NotificationDrawer';
 import { SliderMenu } from '@/components/organisms/SliderMenu';
@@ -28,17 +27,10 @@ import { Icon } from '@/components/ui/Icon';
 import { IconButton } from '@/components/ui/IconButton';
 import { useTheme } from '@/hooks/useTheme';
 import { locales } from '@/constants/locales';
-import { PREFERENCES_KEY, type ThemePreference } from '@/lib/theme/types';
+import type { ThemePreference } from '@/lib/theme/types';
+import { languageNames, useShellLanguage } from '@/hooks/useShellLanguage';
 import { headerDestinations as routes } from '@/components/layout/header.types';
 
-const languageNames = {
-  en: 'English',
-  de: 'Deutsch',
-  ja: '日本語',
-  sw: 'Kiswahili',
-  zh: '简体中文',
-  vi: 'Tiếng Việt',
-};
 const themeIcons = { light: 'sun', dark: 'moon', system: 'monitor' } as const;
 const rowClass =
   'type-body text-text-primary hover:bg-state-hover ui-focus:outline-focus-ring data-highlighted:bg-state-hover flex min-h-11 items-center justify-between gap-4 rounded-small px-4 py-2 no-underline ui-focus:outline-2 ui-focus:-outline-offset-2';
@@ -49,34 +41,12 @@ const Header = () => {
   const t = useTranslations('shell');
   const locale = useLocale();
   const pathname = usePathname();
-  const router = useRouter();
+  const changeLanguage = useShellLanguage();
   const { theme, setTheme, isSaved, retry } = useTheme();
-  const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
   const active = (path: string) =>
     pathname === path || (path !== '/' && pathname.startsWith(`${path}/`));
   const proposalsActive = active(routes.offChain) || active(routes.onChain);
   const learnActive = pathname === routes.aboutDreps || active('/learn');
-
-  function changeLanguage(value: string) {
-    if (!locales.variants.some((language) => language === value)) return;
-    let preferences: Record<string, unknown> = { v: 1 };
-    try {
-      const stored = JSON.parse(
-        localStorage.getItem(PREFERENCES_KEY) || 'null',
-      );
-      if (stored?.v === 1 && !Array.isArray(stored)) preferences = stored;
-    } catch {}
-    try {
-      localStorage.setItem(
-        PREFERENCES_KEY,
-        JSON.stringify({ ...preferences, language: value }),
-      );
-    } catch {}
-    router.replace(
-      `${pathname}${window.location.search}${window.location.hash}`,
-      { locale: value },
-    );
-  }
 
   function navLink(key: 'home' | 'dreps' | 'analytics' | 'pulse') {
     const href = routes[key];
@@ -241,13 +211,7 @@ const Header = () => {
           <NotificationDrawer />
           <WalletDropdown />
           <div className="header-mobile-trigger">
-            <IconButton
-              icon="menu"
-              label={t('menu')}
-              tooltipSide="bottom"
-              aria-expanded={isMobileDrawerOpen}
-              onClick={() => setIsMobileDrawerOpen(true)}
-            />
+            <SliderMenu />
           </div>
         </div>
       </div>
@@ -258,12 +222,6 @@ const Header = () => {
             {t('retry')}
           </button>
         </div>
-      )}
-      {isMobileDrawerOpen && (
-        <SliderMenu
-          isOpen={isMobileDrawerOpen}
-          handleClose={() => setIsMobileDrawerOpen(false)}
-        />
       )}
     </header>
   );

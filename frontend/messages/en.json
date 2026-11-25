@@ -25,7 +25,26 @@
     "menu": "Menu",
     "connecting": "Connecting…",
     "themeNotSaved": "Theme could not be saved.",
-    "retry": "Retry"
+    "retry": "Retry",
+    "more": "More on 1694.io",
+    "mbos": "MBOs & Groups",
+    "entities": "Cardano Entities",
+    "connectWallet": "Connect wallet",
+    "elsewhere": "Elsewhere",
+    "connected": "Connected",
+    "myProfile": "My DRep profile",
+    "editProfile": "Edit profile",
+    "writeNote": "Write a note",
+    "myVoterPage": "My voter page",
+    "claimProfile": "Claim a DRep profile",
+    "signOutSwitch": "Sign out / switch wallet",
+    "signOut": "Sign out",
+    "signOutFailed": "Could not sign out. Try again.",
+    "unreadCount": "{count} unread",
+    "unread": "Unread",
+    "notificationsLoading": "Loading notifications…",
+    "notificationsEmpty": "You’re all caught up.",
+    "notificationsFailed": "Could not load notifications."
   },
   "home": {
     "title": "1694.io"

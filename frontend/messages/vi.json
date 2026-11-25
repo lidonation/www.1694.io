@@ -25,7 +25,26 @@
     "menu": "Menu",
     "connecting": "Đang kết nối…",
     "themeNotSaved": "Không thể lưu giao diện.",
-    "retry": "Thử lại"
+    "retry": "Thử lại",
+    "more": "Thêm trên 1694.io",
+    "mbos": "MBO và Nhóm",
+    "entities": "Các tổ chức Cardano",
+    "connectWallet": "Kết nối ví",
+    "elsewhere": "Liên kết ngoài",
+    "connected": "Đã kết nối",
+    "myProfile": "Hồ sơ DRep của tôi",
+    "editProfile": "Sửa hồ sơ",
+    "writeNote": "Viết ghi chú",
+    "myVoterPage": "Trang cử tri của tôi",
+    "claimProfile": "Nhận hồ sơ DRep",
+    "signOutSwitch": "Đăng xuất / đổi ví",
+    "signOut": "Đăng xuất",
+    "signOutFailed": "Không thể đăng xuất. Hãy thử lại.",
+    "unreadCount": "{count} chưa đọc",
+    "unread": "Chưa đọc",
+    "notificationsLoading": "Đang tải thông báo…",
+    "notificationsEmpty": "Bạn đã đọc hết.",
+    "notificationsFailed": "Không thể tải thông báo."
   },
   "home": {
     "title": "1694.io"

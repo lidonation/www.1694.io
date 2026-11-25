@@ -218,7 +218,7 @@ describe('shared header', () => {
       expect(state.setTheme).toHaveBeenCalledWith(label.toLowerCase());
     },
   );
-  test('names the control placeholders and opens the existing login and mobile menu', async () => {
+  test('retains notification and wallet triggers and mounts the mobile menu', async () => {
     view();
     expect(
       await screen.findByRole('button', { name: 'Notifications' }),
@@ -229,7 +229,6 @@ describe('shared header', () => {
       await screen.findByRole('menuitem', { name: 'Connect wallet' }),
     );
     expect(state.openModal).toHaveBeenCalledWith('LOGIN');
-    fireEvent.click(await screen.findByRole('button', { name: 'Menu' }));
     expect(screen.getByText('Mobile menu')).toBeInTheDocument();
   });
 });
