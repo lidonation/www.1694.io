@@ -1,22 +1,9 @@
 'use client';
 import React, { useState, useEffect } from 'react';
+import { cipSections as sections } from '@/lib/cip1694/sections';
 
 const TableOfContents = () => {
   const [activeId, setActiveId] = useState<string>('');
-
-  const sections = [
-    { id: 'intro', label: 'Intro' },
-    { id: 'lifecycle', label: 'Lifecycle' },
-    { id: 'summary', label: 'Summary' },
-    { id: 'motivation', label: 'Motivation' },
-    { id: 'specifications', label: 'Specifications' },
-    { id: 'dreps', label: 'DReps' },
-    { id: 'governance-actions', label: 'Gov Actions' },
-    { id: 'rationale', label: 'Rationale' },
-    { id: 'changelog', label: 'Changelog' },
-    { id: 'path-to-active', label: 'Active Path' },
-    { id: 'acknowledgments', label: 'Credits' },
-  ];
 
   useEffect(() => {
     const observer = new IntersectionObserver(

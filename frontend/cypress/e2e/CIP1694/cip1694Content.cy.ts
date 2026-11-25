@@ -1,6 +1,6 @@
 describe('CIP-1694 governance content', () => {
   it('shows the ratified Constitution and implemented governance milestones', () => {
-    cy.visit('/en');
+    cy.visit('/en/learn/cip-1694');
 
     cy.get('#the-cardano-constitution')
       .should('be.visible')

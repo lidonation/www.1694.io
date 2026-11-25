@@ -47,7 +47,9 @@
     "notificationsFailed": "通知を読み込めませんでした。"
   },
   "home": {
-    "title": "1694.io"
+    "title": "1694.io",
+    "comingLater": "新しいホームページは今後公開予定です。CIP-1694 は引き続きご覧いただけます。",
+    "readCip": "CIP-1694 を読む"
   },
   "learn": {
     "cip1694": "CIP-1694"
@@ -136,5 +138,12 @@
     "entities": "Cardanoの組織",
     "sourceCode": "ソースコード",
     "independence": "独立した公開記録です。GovToolとは提携していません。"
+  },
+  "comingLater": {
+    "badge": "今後公開予定のページ",
+    "home": "ホームに戻る",
+    "analytics": "ガバナンスの概要にある数値を示すグラフ。",
+    "pulse": "投票、ノート、委任のすべてのアクティビティ。",
+    "constitution": "現行の憲法、その歴史とガードレール。"
   }
 }

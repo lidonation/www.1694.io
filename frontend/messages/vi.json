@@ -47,7 +47,9 @@
     "notificationsFailed": "Không thể tải thông báo."
   },
   "home": {
-    "title": "1694.io"
+    "title": "1694.io",
+    "comingLater": "Trang chủ mới sẽ ra mắt sau. Bạn vẫn có thể đọc CIP-1694.",
+    "readCip": "Đọc CIP-1694"
   },
   "learn": {
     "cip1694": "CIP-1694"
@@ -136,5 +138,12 @@
     "entities": "Tổ chức Cardano",
     "sourceCode": "Mã nguồn",
     "independence": "Hồ sơ công khai độc lập. Không liên kết với GovTool."
+  },
+  "comingLater": {
+    "badge": "Trang sẽ được xây dựng sau",
+    "home": "Về trang chủ",
+    "analytics": "Biểu đồ giải thích các số liệu tổng quan quản trị.",
+    "pulse": "Toàn bộ hoạt động: bỏ phiếu, ghi chú và ủy quyền.",
+    "constitution": "Hiến pháp hiện hành, lịch sử và các giới hạn của hiến pháp."
   }
 }

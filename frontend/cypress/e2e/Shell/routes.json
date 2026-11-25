@@ -1,5 +1,7 @@
 [
   "[...rest]/page.tsx",
+  "analytics/page.tsx",
+  "cardano-governance-pulse/page.tsx",
   "dreps/[drepid]/delegators/page.tsx",
   "dreps/[drepid]/page.tsx",
   "dreps/[drepid]/timeline/page.tsx",
@@ -15,6 +17,8 @@
   "dreps/workflow/profile/update/step2/page.tsx",
   "dreps/workflow/profile/update/step3/page.tsx",
   "dreps/workflow/profile/update/step4/page.tsx",
+  "learn/cardano-governance-constitution/page.tsx",
+  "learn/cip-1694/page.tsx",
   "page.tsx",
   "proposals/[proposalid]/page.tsx",
   "proposals/page.tsx",

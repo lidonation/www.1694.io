@@ -47,7 +47,9 @@
     "notificationsFailed": "无法加载通知。"
   },
   "home": {
-    "title": "1694.io"
+    "title": "1694.io",
+    "comingLater": "新主页将在稍后推出。您仍可阅读 CIP-1694。",
+    "readCip": "阅读 CIP-1694"
   },
   "learn": {
     "cip1694": "CIP-1694"
@@ -136,5 +138,12 @@
     "entities": "Cardano组织",
     "sourceCode": "源代码",
     "independence": "独立的公共记录。与GovTool无关联。"
+  },
+  "comingLater": {
+    "badge": "页面将在稍后构建",
+    "home": "返回主页",
+    "analytics": "治理概览数据背后的图表。",
+    "pulse": "完整的活动记录：投票、笔记和委托。",
+    "constitution": "现行宪法、其历史及护栏规则。"
   }
 }
