@@ -25,7 +25,26 @@
     "menu": "Menü",
     "connecting": "Verbindung wird hergestellt…",
     "themeNotSaved": "Das Design konnte nicht gespeichert werden.",
-    "retry": "Erneut versuchen"
+    "retry": "Erneut versuchen",
+    "more": "Mehr auf 1694.io",
+    "mbos": "MBOs & Gruppen",
+    "entities": "Cardano-Organisationen",
+    "connectWallet": "Wallet verbinden",
+    "elsewhere": "Anderswo",
+    "connected": "Verbunden",
+    "myProfile": "Mein DRep-Profil",
+    "editProfile": "Profil bearbeiten",
+    "writeNote": "Notiz schreiben",
+    "myVoterPage": "Meine Wählerseite",
+    "claimProfile": "DRep-Profil beanspruchen",
+    "signOutSwitch": "Abmelden / Wallet wechseln",
+    "signOut": "Abmelden",
+    "signOutFailed": "Abmelden fehlgeschlagen. Erneut versuchen.",
+    "unreadCount": "{count} ungelesen",
+    "unread": "Ungelesen",
+    "notificationsLoading": "Benachrichtigungen werden geladen…",
+    "notificationsEmpty": "Alles gelesen.",
+    "notificationsFailed": "Benachrichtigungen konnten nicht geladen werden."
   },
   "home": {
     "title": "1694.io"

@@ -60,7 +60,6 @@ export default [
   'src/components/organisms/GovtoolUserNameModal.tsx',
   'src/components/organisms/LoginFileFlowModal.tsx',
   'src/components/organisms/NotDRepErrorModal.tsx',
-  'src/components/organisms/SliderMenu.tsx',
   'src/components/organisms/UpdateProfileStep2.tsx',
   'src/components/organisms/UserLoginModal.tsx',
   'src/components/organisms/WalletList.tsx',

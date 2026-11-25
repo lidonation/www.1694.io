@@ -25,10 +25,10 @@ describe('DRep nav opens the list, list links back to overview (issue 232)', () 
     cy.get('header button[aria-label="Theme: Dark"]').should('exist');
 
     cy.get('.header-mobile-trigger button').should('be.visible').click();
-    cy.get('[data-testid="nav-dreps-link"]')
+    cy.get('[role="dialog"] nav a[href="/en/dreps/list"]')
       .should('be.visible')
       .and('have.attr', 'href', '/en/dreps/list');
-    cy.get('[data-testid="nav-dreps-link"]').click();
+    cy.get('[role="dialog"] nav a[href="/en/dreps/list"]').click();
 
     cy.location('pathname').should('eq', '/en/dreps/list');
   });
