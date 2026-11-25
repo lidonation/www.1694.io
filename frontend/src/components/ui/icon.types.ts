@@ -1,4 +1,12 @@
 export type IconName =
+  | 'bell'
+  | 'house'
+  | 'languages'
+  | 'menu'
+  | 'monitor'
+  | 'moon'
+  | 'sun'
+  | 'wallet'
   | 'arrow-down'
   | 'arrow-right'
   | 'arrow-up'

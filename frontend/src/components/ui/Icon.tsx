@@ -1,4 +1,12 @@
 import {
+  Bell,
+  House,
+  Languages,
+  Menu,
+  Monitor,
+  Moon,
+  Sun,
+  Wallet,
   ArrowDown,
   ArrowRight,
   ArrowUp,
@@ -23,6 +31,14 @@ import type { IconName, IconProps } from './icon.types';
 export type { IconName, IconProps, IconSize } from './icon.types';
 
 const icons = {
+  bell: Bell,
+  house: House,
+  languages: Languages,
+  menu: Menu,
+  monitor: Monitor,
+  moon: Moon,
+  sun: Sun,
+  wallet: Wallet,
   'arrow-down': ArrowDown,
   'arrow-right': ArrowRight,
   'arrow-up': ArrowUp,

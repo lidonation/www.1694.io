@@ -1,5 +1,7 @@
 'use client';
+import Image from 'next/image';
 import React, { useState } from 'react';
+import type { HeaderTrigger } from '@/components/layout/header.types';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import Grow from '@mui/material/Grow';
@@ -13,7 +15,11 @@ import {
 } from '@/services/requests/postNotificationRequests';
 import { useWallet } from '@/context/globalContext';
 
-export default function NotificationDrawer() {
+export default function NotificationDrawer({
+  renderTrigger,
+}: {
+  renderTrigger?: HeaderTrigger;
+}) {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const {
     user: {
@@ -57,7 +63,9 @@ export default function NotificationDrawer() {
                 <Typography variant="subtitle2" className="font-bold">
                   Mempool Clear
                 </Typography>
-                <Typography variant="body1">You're all caught up.</Typography>
+                <Typography variant="body1">
+                  You&apos;re all caught up.
+                </Typography>
               </>
             ) : (
               <Typography variant="body1">
@@ -86,15 +94,25 @@ export default function NotificationDrawer() {
         color="warning"
         max={10}
       >
-        <img
-          src="/svgs/bell.svg"
-          id="notification-dropdown"
-          aria-controls={open ? 'notification-drawer' : undefined}
-          aria-haspopup="true"
-          alt="Notifs"
-          onClick={handleClick}
-          aria-expanded={open ? 'true' : undefined}
-        />
+        {renderTrigger ? (
+          renderTrigger({
+            onClick: handleClick,
+            'aria-expanded': open,
+            'aria-controls': open ? 'notification-drawer' : undefined,
+          })
+        ) : (
+          <Image
+            width={24}
+            height={24}
+            src="/svgs/bell.svg"
+            id="notification-dropdown"
+            aria-controls={open ? 'notification-drawer' : undefined}
+            aria-haspopup="true"
+            alt="Notifs"
+            onClick={handleClick}
+            aria-expanded={open ? 'true' : undefined}
+          />
+        )}
       </Badge>
       <Menu
         id="notification-drawer"

@@ -36,6 +36,14 @@ const includedIcons = chunks.flatMap((chunk) =>
 assert.deepEqual(
   includedIcons.sort(),
   [
+    'bell.mjs',
+    'house.mjs',
+    'languages.mjs',
+    'menu.mjs',
+    'monitor.mjs',
+    'moon.mjs',
+    'sun.mjs',
+    'wallet.mjs',
     'arrow-down.mjs',
     'arrow-right.mjs',
     'arrow-up.mjs',

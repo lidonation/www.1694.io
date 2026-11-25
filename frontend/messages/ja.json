@@ -3,7 +3,29 @@
     "title": "1694.io"
   },
   "shell": {
-    "home": "ホーム"
+    "home": "ホーム",
+    "navigation": "メインナビゲーション",
+    "dreps": "DRep",
+    "proposals": "提案",
+    "analytics": "分析",
+    "pulse": "パルス",
+    "learn": "学ぶ",
+    "offChain": "オフチェーン",
+    "onChain": "オンチェーン",
+    "aboutDreps": "DRepについて",
+    "cip1694": "CIP-1694",
+    "constitution": "憲法",
+    "language": "言語",
+    "theme": "テーマ",
+    "light": "ライト",
+    "dark": "ダーク",
+    "system": "システム",
+    "notifications": "通知",
+    "wallet": "ウォレット",
+    "menu": "メニュー",
+    "connecting": "接続中…",
+    "themeNotSaved": "テーマを保存できませんでした。",
+    "retry": "再試行"
   },
   "home": {
     "title": "1694.io"

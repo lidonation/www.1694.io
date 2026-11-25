@@ -1,12 +1,13 @@
 describe('DRep nav opens the list, list links back to overview (issue 232)', () => {
   it('routes the desktop DReps nav entry to the list page', () => {
+    cy.viewport(1280, 900);
     cy.visit('/en/dreps');
 
-    cy.get('header [data-testid="nav-dreps-link"]')
+    cy.get('header nav a[href="/en/dreps/list"]')
       .should('be.visible')
       .and('contain.text', 'DReps')
       .and('have.attr', 'href', '/en/dreps/list');
-    cy.get('header [data-testid="nav-dreps-link"]').click();
+    cy.get('header nav a[href="/en/dreps/list"]').click();
 
     cy.location('pathname').should('eq', '/en/dreps/list');
   });
@@ -15,7 +16,7 @@ describe('DRep nav opens the list, list links back to overview (issue 232)', () 
     cy.viewport('iphone-x');
     cy.visit('/en/dreps');
 
-    cy.get('header img[alt="Drawer"]').should('be.visible').click();
+    cy.get('.header-mobile-trigger button').should('be.visible').click();
     cy.get('[data-testid="nav-dreps-link"]')
       .should('be.visible')
       .and('have.attr', 'href', '/en/dreps/list');

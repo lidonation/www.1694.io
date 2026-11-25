@@ -426,3 +426,109 @@ table.dreps-table .drep_always_no_confidence > td {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
+
+.header-bar {
+  display: flex;
+  height: 71px;
+  align-items: center;
+  gap: 16px;
+}
+.header-logo {
+  flex-shrink: 0;
+  border-radius: var(--radius-small);
+}
+.header-navigation {
+  display: none;
+  min-width: 0;
+  flex: 1;
+  justify-content: center;
+}
+.header-nav-item {
+  position: relative;
+  display: flex;
+  min-width: 44px;
+  height: 71px;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding-inline: 4px;
+  color: var(--text-secondary);
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.header-nav-item[aria-current='page'] {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+.header-nav-item[aria-current='page']::after {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--action-primary);
+  content: '';
+}
+.header-nav-item:hover,
+.header-nav-item[data-open] {
+  background: var(--state-hover);
+}
+.header-logo:focus-visible,
+.header-nav-item:focus-visible,
+.header-icon-button:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+.header-actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+.header-actions .size-10,
+.header-icon-button {
+  display: inline-flex;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+}
+.header-icon-button {
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+.header-icon-button:hover {
+  background: var(--state-hover);
+}
+.header-preference {
+  display: none;
+}
+@media (min-width: 768px) {
+  .header-preference {
+    display: block;
+  }
+}
+@media (min-width: 1024px) {
+  .header-navigation {
+    display: flex;
+  }
+  .header-mobile-trigger {
+    display: none;
+  }
+}
+@media (forced-colors: active) {
+  .header-nav-item[aria-current='page']::after {
+    background: Highlight;
+  }
+}
+
+.header-wallet-connected .size-10 {
+  color: var(--action-primary);
+}
+.header-actions .lucide-loader-circle {
+  @apply motion-safe:animate-spin;
+}

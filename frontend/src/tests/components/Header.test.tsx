@@ -1,130 +1,334 @@
-import {
-  describe,
-  it,
-  expect,
-  beforeEach,
-  vi,
-  type MockedFunction,
-} from 'vitest';
-import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
-import { usePathname as useNextPathname } from 'next/navigation';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { createAgent } from '@ui-sdk/react/agent';
+import { expectNoAxeViolations } from './ui/helpers';
+import type { HeaderTrigger } from '@/components/layout/header.types';
 import { Header } from '@/components/atoms/Header';
+import messages from '../../../messages/en.json';
 
-vi.mock('next/navigation', async (importOriginal) => ({
-  ...(await importOriginal<object>()),
-  __esModule: true,
-  usePathname: vi.fn(),
-  useParams: () => ({ locale: 'de' }),
+const state = vi.hoisted(() => ({
+  path: '/en',
+  theme: 'system',
+  connected: false,
+  connecting: false,
+  replace: vi.fn(),
+  openModal: vi.fn(),
+  setTheme: vi.fn(),
 }));
-
-vi.mock('@/hooks', () => ({
-  useScreenDimension: () => ({ isMobile: false, screenWidth: 1280 }),
-}));
-
-vi.mock('@/services/axiosInstance', () => ({
-  __esModule: true,
-  default: {
-    get: vi.fn(),
-    post: vi.fn(),
-    interceptors: { request: { use: vi.fn() }, response: { use: vi.fn() } },
-  },
-}));
-
-vi.mock('@/context/globalContext', () => ({
-  __esModule: true,
-  useWallet: () => ({
-    wallet: { isConnected: false, isConnecting: false },
+vi.mock('next/navigation', async (original) => ({
+  ...(await original<object>()),
+  usePathname: () => state.path,
+  useParams: () => ({ locale: 'en' }),
+  useRouter: () => ({
+    replace: state.replace,
+    push: vi.fn(),
+    prefetch: vi.fn(),
   }),
-  useModals: () => ({ openModal: vi.fn() }),
+}));
+vi.mock('@/context/globalContext', () => ({
+  useWallet: () => ({
+    wallet: { isConnected: state.connected, isConnecting: state.connecting },
+  }),
+  useModals: () => ({ openModal: state.openModal }),
   ModalType: { LOGIN: 'LOGIN' },
 }));
-
-vi.mock('@/components/molecules', () => ({
-  __esModule: true,
-  WalletInfoCard: () => <div />,
+vi.mock('@/hooks/useTheme', () => ({
+  useTheme: () => ({
+    theme: state.theme,
+    isSaved: true,
+    setTheme: state.setTheme,
+  }),
 }));
-
 vi.mock('@/components/molecules/WalletInfoCard', () => ({
-  __esModule: true,
-  WalletInfoCard: () => <div />,
+  WalletInfoCard: ({ renderTrigger }: { renderTrigger?: HeaderTrigger }) =>
+    renderTrigger?.({ onClick: vi.fn(), 'aria-expanded': false }),
 }));
-
-vi.mock('@/components/molecules/WalletConnectButton', () => ({
-  __esModule: true,
-  default: () => <button>Connect Wallet</button>,
-}));
-
 vi.mock('@/components/molecules/NotificationDrawer', () => ({
-  __esModule: true,
-  default: () => <div />,
+  default: ({ renderTrigger }: { renderTrigger?: HeaderTrigger }) =>
+    renderTrigger?.({ onClick: vi.fn(), 'aria-expanded': false }),
 }));
-
-vi.mock('@/components/molecules/VoltaireMenu', () => ({
-  __esModule: true,
-  default: () => <div />,
-}));
-
-vi.mock('@/components/molecules/DRepMenu', () => ({
-  __esModule: true,
-  default: () => <div />,
-}));
-
 vi.mock('@/components/organisms/SliderMenu', () => ({
-  __esModule: true,
-  SliderMenu: () => <div />,
+  SliderMenu: () => <div>Mobile menu</div>,
 }));
 
-vi.mock('@/constants', () => ({
-  CONFIGURED_NETWORK_NAME: 'mainnet',
-  locales: { variants: ['en', 'de'] },
-}));
+const agent = createAgent();
 
-const mockUsePathname = useNextPathname as MockedFunction<
-  typeof useNextPathname
->;
-
-const renderHeader = () =>
-  render(
-    <NextIntlClientProvider locale="de" messages={{}}>
+function view() {
+  return render(
+    <NextIntlClientProvider locale="en" messages={messages}>
       <Header />
     </NextIntlClientProvider>,
   );
-
-describe('Header CIP nav entry', () => {
-  it('uses the network-independent Ledger wordmark for the home link', () => {
-    renderHeader();
-    const logo = screen.getByRole('img', { name: '1694.io' });
-    expect(logo.tagName.toLowerCase()).toBe('svg');
-    expect(logo.closest('a')).toHaveAttribute('href', '/de');
-    expect(screen.queryByAltText('1694 logo')).not.toBeInTheDocument();
+}
+async function key(name: string) {
+  act(() => {
+    fireEvent.keyDown(document.activeElement!, { key: name });
   });
-  beforeEach(() => {
-    mockUsePathname.mockReturnValue('/de');
+  await act(() => new Promise((resolve) => setTimeout(resolve, 30)));
+}
+async function open(name: string) {
+  const trigger = screen.getByRole('button', { name });
+  act(() => trigger.focus());
+  fireEvent.click(trigger);
+  await act(() => new Promise((resolve) => setTimeout(resolve, 30)));
+  return trigger;
+}
+beforeEach(() => {
+  vi.clearAllMocks();
+  state.theme = 'system';
+  state.path = '/en';
+  state.connected = false;
+  state.connecting = false;
+  window.history.replaceState(null, '', '/en');
+  localStorage.clear();
+});
+describe('shared header', () => {
+  test('links the wordmark and first navigation icon to localized home', () => {
+    view();
+    const nav = screen.getByRole('navigation');
+    const first = within(nav).getAllByRole('link')[0];
+    expect(first).toHaveAccessibleName('Home');
+    expect(first).toHaveAttribute('href', '/en');
+    expect(first).toHaveAttribute('aria-current', 'page');
+    expect(
+      screen.getByRole('img', { name: '1694.io' }).closest('a'),
+    ).toHaveAttribute('href', '/en');
+    expect(within(nav).getByRole('link', { name: 'DReps' })).toHaveAttribute(
+      'href',
+      '/en/dreps/list',
+    );
+    expect(
+      within(nav).getByRole('link', { name: 'Analytics' }),
+    ).toHaveAttribute('href', '/en/analytics');
+    expect(within(nav).getByRole('link', { name: 'Pulse' })).toHaveAttribute(
+      'href',
+      '/en/cardano-governance-pulse',
+    );
   });
-
-  it('renders a locale-qualified CIP link, never a bare /', () => {
-    renderHeader();
-    const cip = screen.getByTestId('nav-cip-link');
-    expect(cip).toHaveAttribute('href', '/de');
-    expect(cip.getAttribute('href')).not.toBe('/');
+  test.each([
+    '/cardano-governance-proposals',
+    '/cardano-governance-proposals/42',
+    '/cardano-governance-actions',
+    '/cardano-governance-actions/id',
+  ])('marks Proposals current on %s', (path) => {
+    state.path = `/en${path}`;
+    view();
+    expect(screen.getByRole('button', { name: 'Proposals' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    expect(screen.getByRole('link', { name: 'Home' })).not.toHaveAttribute(
+      'aria-current',
+    );
   });
-
-  it('keeps every internal link inside the active locale', () => {
-    renderHeader();
-    const links = screen
-      .getAllByRole('link')
-      .map((a) => a.getAttribute('href') ?? '');
-    const internal = links.filter((href) => href.startsWith('/'));
-    expect(internal.length).toBeGreaterThan(0);
-    internal.forEach((href) => {
-      expect(href.startsWith('/de')).toBe(true);
+  test('does not match prefix collisions', () => {
+    state.path = '/en/cardano-governance-actions-extra';
+    view();
+    expect(
+      screen.getByRole('button', { name: 'Proposals' }),
+    ).not.toHaveAttribute('aria-current');
+  });
+  test.each([
+    [
+      'Proposals',
+      [
+        ['Off chain', '/cardano-governance-proposals'],
+        ['On chain', '/cardano-governance-actions'],
+      ],
+    ],
+    [
+      'Learn',
+      [
+        ['About DReps', '/dreps'],
+        ['CIP-1694', '/learn/cip-1694'],
+        ['Constitution', '/learn/cardano-governance-constitution'],
+      ],
+    ],
+  ] as const)(
+    '%s opens localized links and Escape restores its trigger',
+    async (name, items) => {
+      view();
+      const trigger = await open(name);
+      expect(trigger).toHaveAttribute('aria-expanded', 'true');
+      for (const [label, href] of items)
+        expect(screen.getByRole('link', { name: label })).toHaveAttribute(
+          'href',
+          `/en${href}`,
+        );
+      for (const a of screen.getAllByRole('link'))
+        expect(a.getAttribute('href')).not.toMatch(
+          /^\/en\/(proposals|dreps\/notes|cardano-mbos-groups|cardano-funded-entities)(\/|$)/,
+        );
+      await key('Escape');
+      expect(trigger).toHaveAttribute('aria-expanded', 'false');
+      expect(trigger).toHaveFocus();
+    },
+  );
+  test('offers native language names and preserves path, query, hash and other preferences', async () => {
+    state.path = '/en/dreps/list';
+    window.history.replaceState(null, '', '/en/dreps/list?page=2#votes');
+    localStorage.setItem(
+      '1694.preferences',
+      JSON.stringify({ v: 1, theme: 'dark', other: 7 }),
+    );
+    view();
+    await open('Language: English');
+    for (const label of [
+      'English',
+      'Deutsch',
+      '日本語',
+      'Kiswahili',
+      '简体中文',
+      'Tiếng Việt',
+    ])
+      expect(
+        screen.getByRole('menuitemradio', { name: label }),
+      ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('menuitemradio', { name: 'Deutsch' }));
+    expect(state.replace.mock.calls[0][0]).toBe('/de/dreps/list?page=2#votes');
+    expect(JSON.parse(localStorage.getItem('1694.preferences')!)).toEqual({
+      v: 1,
+      theme: 'dark',
+      other: 7,
+      language: 'de',
     });
   });
-
-  it('marks CIP active on the /de locale root', () => {
-    renderHeader();
-    expect(screen.getByTestId('nav-cip-link')).toHaveClass('text-orange-500');
+  test('still switches language when storage is unavailable', async () => {
+    const spy = vi
+      .spyOn(Storage.prototype, 'setItem')
+      .mockImplementation(() => {
+        throw new Error('denied');
+      });
+    view();
+    await open('Language: English');
+    fireEvent.click(screen.getByRole('menuitemradio', { name: 'Deutsch' }));
+    expect(state.replace).toHaveBeenCalled();
+    spy.mockRestore();
   });
+  test.each(['Light', 'Dark', 'System'])(
+    'sets %s through the shared theme hook',
+    async (label) => {
+      state.theme = label === 'System' ? 'light' : 'system';
+      view();
+      await open(`Theme: ${label === 'System' ? 'Light' : 'System'}`);
+      fireEvent.click(screen.getByRole('menuitemradio', { name: label }));
+      expect(state.setTheme).toHaveBeenCalledWith(label.toLowerCase());
+    },
+  );
+  test('names the control placeholders and opens the existing login and mobile menu', async () => {
+    view();
+    expect(
+      await screen.findByRole('button', { name: 'Notifications' }),
+    ).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole('button', { name: 'Wallet' }));
+    expect(state.openModal).toHaveBeenCalledWith('LOGIN');
+    fireEvent.click(await screen.findByRole('button', { name: 'Menu' }));
+    expect(screen.getByText('Mobile menu')).toBeInTheDocument();
+  });
+});
+
+test('the named control bridge opens language and theme choices', async () => {
+  view();
+  let result;
+  await act(async () => {
+    result = await agent.act({
+      steps: [
+        {
+          ref: agent
+            .snapshot()
+            .find(
+              (entry) =>
+                entry.component === 'menu' &&
+                entry.label === 'Language: English',
+            )!.ref,
+          action: 'open',
+        },
+      ],
+    });
+  });
+  expect(result, JSON.stringify(result)).toMatchObject({ ok: true });
+  expect(
+    screen.getByRole('menuitemradio', { name: 'Deutsch' }),
+  ).toBeInTheDocument();
+  await key('Escape');
+  await act(async () => {
+    result = await agent.act({
+      steps: [
+        {
+          ref: agent
+            .snapshot()
+            .find(
+              (entry) =>
+                entry.component === 'menu' && entry.label === 'Theme: System',
+            )!.ref,
+          action: 'open',
+        },
+      ],
+    });
+  });
+  expect(result, JSON.stringify(result)).toMatchObject({ ok: true });
+  expect(
+    screen.getByRole('menuitemradio', { name: 'Dark' }),
+  ).toBeInTheDocument();
+});
+test('the header and open navigation panel have no automated accessibility violations', async () => {
+  const { container } = view();
+  await expectNoAxeViolations(container);
+  await open('Learn');
+  await expectNoAxeViolations(container);
+});
+
+test.each(['{bad json', '{"v":2,"theme":"dark"}', '[]'])(
+  'replaces invalid preference data when choosing language: %s',
+  async (stored) => {
+    localStorage.setItem('1694.preferences', stored);
+    view();
+    await open('Language: English');
+    fireEvent.click(screen.getByRole('menuitemradio', { name: 'Deutsch' }));
+    expect(JSON.parse(localStorage.getItem('1694.preferences')!)).toEqual({
+      v: 1,
+      language: 'de',
+    });
+  },
+);
+
+test('connecting disables the wallet action and exposes its progress name', () => {
+  state.connecting = true;
+  view();
+  expect(screen.getByRole('button', { name: 'Connecting…' })).toHaveAttribute(
+    'aria-disabled',
+    'true',
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Connecting…' }));
+  expect(state.openModal).not.toHaveBeenCalled();
+});
+
+test.each(['/dreps/list', '/dreps/example', '/dreps/notes'])(
+  'does not mark the About DReps overview current on %s',
+  async (path) => {
+    state.path = `/en${path}`;
+    view();
+    await open('Learn');
+    expect(
+      screen.getByRole('link', { name: 'About DReps' }),
+    ).not.toHaveAttribute('aria-current');
+    expect(screen.getByRole('link', { name: 'DReps' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+  },
+);
+
+test('marks only the Learn overview link current on the DReps overview', async () => {
+  state.path = '/en/dreps';
+  view();
+  await open('Learn');
+  expect(screen.getByRole('link', { name: 'About DReps' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+  expect(screen.getByRole('link', { name: 'DReps' })).not.toHaveAttribute(
+    'aria-current',
+  );
 });
