@@ -1,0 +1,23 @@
+# Site-wide recent activity API (#262)
+
+Source: [work item 262](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/262), Home in UI spec 03 section 5, and Pulse design work item 273. The historical `.claude/docs` constitution and template referenced by CLAUDE.md are absent; current release specs govern.
+
+## Requirements
+
+- R1: One public read-only feed of DRep votes, public notes and incoming delegations, newest first; payloads carry DRep ID/name (null if unavailable), appropriate action/note/delegation fields, timestamp and epoch where applicable.
+- R2: Reuse timeline query construction. Never emit non-DRep votes, non-public or deleted notes, duplicate notes from multiple signatures, or full note content.
+- R3: Optional minimum ada applies only to delegations, inclusively; absent means all. Home floor is one named 500 constant, separate from profile stake-change thresholds. Amounts are decimal strings; missing historical amount stays unknown, not current stake.
+- R4: Versioned opaque per-item cursors preserve PostgreSQL microseconds and a deterministic kind/ID tiebreak. Older/newer keyset pages are adjacent, returned newest first. `at` includes its anchor; a well-formed missing anchor relocates to the nearest later item and flags it. No later item means an empty relocated response. Malformed or incompatible cursors return 400.
+- R5: Default limit 7, cap 100; invalid input is 400 through Zod. First pages cache for 15 seconds, independently by normalized limit/minimum/group mode, bounded to 64 entries. Anchor, cursor and head requests bypass this cache.
+- R6: `GET misc/activity/head?cursor=…` returns bounded newer items and their full count; no change means empty/zero. Polling is the live transport (no SSE/websocket).
+- R7: `groupSmallDelegations=true` opts into server grouping below the Home floor, one group per UTC day across DReps. Default is raw events, including every delegation. A group's position is its earliest member and its identity is the UTC day; later members update the summary without moving the anchor. Head returns changed existing groups separately in `updatedGroups`, excluded from its new-row count. `headCursor` tracks the latest underlying event, not the group position. A group can be anchored with its normal item cursor. Groups never span day boundaries.
+
+## Contract
+
+`GET misc/activity`: `limit`, `minDelegationAda` (nonnegative decimal, at most six places), `loadDirection=older|newer`, `cursor` (exclusive paging) or `at` (inclusive anchored opening), `groupSmallDelegations=true|false`.
+
+`GET misc/activity/head`: same filters and limit, required `cursor` (a `headCursor`, or raw item cursor to start). Head always bypasses the first-page cache. Consumers replace matching IDs in `updatedGroups`, and must drain paginated new items before advancing to `headCursor` when count exceeds limit.
+
+Pages contain `items`, `nextCursor` (oldest returned), `prevCursor` (newest returned), `relocated`, `count`, `updatedGroups`, `headCursor`. Boundary cursors are null when no rows remain in that direction. The cursor encodes filter/group scope to reject mixing views. Grouped head checks use raw-event watermarks and group change detection; anchor cursors and head watermarks are distinct tokens.
+
+No UI, no watcher changes, no per-DRep privacy or stake-change redesign, no deployment or remote CI triggering. Backfilled events older than a watermark require reloading that period; polling reports event-time changes, not ingestion-time changes. Group identity stays the UTC date; historical backfill may change its earliest-member position, which uses the same missing-anchor relocation as withdrawn events.
