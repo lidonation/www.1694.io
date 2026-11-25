@@ -21,7 +21,7 @@ import { setItemToLocalStorage } from '@/lib';
 import { AuthMethod } from '../../../types/auth';
 
 const rowClass =
-  'type-body text-text-primary data-highlighted:bg-state-hover ui-focus:outline-focus-ring flex min-h-11 w-full cursor-pointer items-center rounded-small px-4 py-2 text-start no-underline ui-focus:outline-2 ui-focus:-outline-offset-2';
+  'type-body ui-focus:outline-focus-ring flex min-h-11 w-full cursor-pointer items-center rounded-small px-4 py-2 text-start no-underline ui-focus:outline-2 ui-focus:-outline-offset-2';
 
 export function WalletDropdown() {
   const t = useTranslations('walletMenu');
@@ -69,7 +69,7 @@ export function WalletDropdown() {
               }
             : undefined
         }
-        className={rowClass}
+        className={`${rowClass} data-highlighted:bg-state-hover`}
       >
         {text}
       </MenuItem>
@@ -164,7 +164,7 @@ export function WalletDropdown() {
         {!isConnected ? (
           <MenuItem
             value="connect"
-            className={`${rowClass} bg-action-primary text-action-on-primary justify-center`}
+            className={`${rowClass} bg-action-primary text-action-on-primary data-highlighted:bg-action-primary-hover justify-center`}
             data-testid="header-connect-wallet-button"
           >
             {t('connect')}
@@ -203,7 +203,7 @@ export function WalletDropdown() {
             )}
             <MenuItem
               value="signout"
-              className={`${rowClass} text-status-danger`}
+              className={`${rowClass} text-status-danger data-highlighted:bg-state-hover`}
             >
               {fileSession ? t('signOut') : t('switchWallet')}
             </MenuItem>

@@ -3,7 +3,6 @@ import { NextIntlClientProvider } from 'next-intl';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { createAgent } from '@ui-sdk/react/agent';
 import { expectNoAxeViolations } from './ui/helpers';
-import type { HeaderTrigger } from '@/components/layout/header.types';
 import { Header } from '@/components/atoms/Header';
 import messages from '../../../messages/en.json';
 
@@ -49,8 +48,7 @@ vi.mock('@/hooks/useGetOwnership', () => ({
   }),
 }));
 vi.mock('@/components/molecules/NotificationDrawer', () => ({
-  default: ({ renderTrigger }: { renderTrigger?: HeaderTrigger }) =>
-    renderTrigger?.({ onClick: vi.fn(), 'aria-expanded': false }),
+  default: () => <button>Notifications</button>,
 }));
 vi.mock('@/components/organisms/SliderMenu', () => ({
   SliderMenu: () => <div>Mobile menu</div>,

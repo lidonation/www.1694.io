@@ -79,5 +79,25 @@
     "signOut": "Sign out",
     "signingOut": "Signing out",
     "signoutError": "We could not sign you out. Try again."
+  },
+  "notificationMenu": {
+    "title": "Notifications",
+    "triggerUnread": "Notifications, {count} unread",
+    "signedOut": "Connect your wallet to see notifications.",
+    "connect": "Connect wallet",
+    "loading": "Loading notifications…",
+    "error": "We could not load notifications",
+    "errorDetail": "The data source did not respond.",
+    "retry": "Try again",
+    "empty": "You’re all caught up",
+    "emptyDetail": "New votes and notes from the DRep you delegate to appear here.",
+    "unread": "Unread",
+    "markAll": "Mark all read",
+    "markRead": "Mark as read",
+    "markUnread": "Mark as unread",
+    "markReadItem": "Mark {title} as read",
+    "markUnreadItem": "Mark {title} as unread",
+    "updateError": "We could not update notifications. Try again.",
+    "sessionUnavailable": "Your notification session is unavailable. Sign out and connect again."
   }
 }

@@ -26,7 +26,9 @@ function assertLayout(width: number) {
   cy.get('.header-preference').should(
     width >= 768 ? 'be.visible' : 'not.be.visible',
   );
-  cy.get('.header-actions .size-10')
+  cy.get(
+    '[data-testid=header-wallet-button], [data-testid=header-notifications-button], .header-mobile-trigger button',
+  )
     .filter(':visible')
     .should('have.length', width >= 1024 ? 2 : 3);
 }
@@ -183,9 +185,12 @@ describe('release 2 header', () => {
       },
     });
     cy.get('header button[aria-label="Theme: Dark"]').should('exist');
-    cy.get('.header-actions .size-10').filter(':visible').first().click();
-    cy.contains('Please login to view notifications').should('be.visible');
+    cy.get('[data-testid=header-notifications-button]').click();
+    cy.contains('Connect your wallet to see notifications.').should(
+      'be.visible',
+    );
     cy.press(Cypress.Keyboard.Keys.ESC);
+    cy.get('[data-testid="header-wallet-button"]').click();
     cy.get('[data-testid="header-connect-wallet-button"]').click();
     cy.get('[data-testid="login-modal"]').should('be.visible');
   });

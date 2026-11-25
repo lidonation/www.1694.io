@@ -28,3 +28,40 @@ may expose owner actions. Never infer ownership from connection or claim presenc
 UI SDK popover because its content includes a list and independent actions, not a
 composite menu. The wallet actions use a UI SDK menu. The query adds `isError`
 without changing its key, enabled condition, fetch function, or other return fields.
+
+## Verification and integration limits
+
+The target remained `813a22cf3926f27b802b933cb834515ca62a6b89` at the final
+read-only GitLab check. #256 is already merged; no dependency branch merge was
+needed. No authentication, session storage, notification endpoint or backend
+behavior was changed.
+
+The current GlobalProvider initializes `user.signatureData.currentSignatureId`
+to null and has no assignment that populates it. A connected session without this
+identity gets an explicit session-unavailable notice, never a request with a guessed
+recipient or a misleading Connect action. Live signed-in notification delivery is
+blocked on this existing data/auth integration; query-state tests use explicit
+recipient fixtures. Do not mark #257 complete on these tests alone.
+
+Preferences is not rendered until #325 supplies a functional dialog. #281 owns
+multiple-profile selection and the full account-menu variants. The legacy
+SliderMenu and WalletInfoCard remain mounted by mobile navigation; #258 owns that
+replacement. No deletion is safe yet. The two existing WalletConnection browser
+specs remain in the baseline quarantine for obsolete modal selectors and a real
+wallet requirement (#287); no real-wallet connection is claimed here.
+
+Unit verification: `pnpm exec vitest run --maxWorkers=6` (503 tests), `pnpm format`,
+`pnpm lint` (348 pre-existing warnings, no errors), `pnpm typecheck`, `pnpm build`,
+and `pnpm test:icons-bundle`. NotificationDropdown tests supersede the obsolete
+notification presentation test in HeaderControls; the legacy wallet test remains.
+Browser coverage lives in `cypress/e2e/Header/dropdowns.cy.ts` and the existing
+header suite. Enter uses trusted CDP text events because Cypress 16.3.0's
+`cy.press(ENTER)` emits keydown/up without the text event needed for a native click.
+This test-harness correction adds no product keyboard handlers. Screenshots use
+viewport capture to avoid capturing the entire long CIP page.
+
+Copy in German, Japanese, Swahili, Vietnamese and Chinese is draft translation,
+not community-approved copy. Penpot structure and copy were inspected through its
+API; full rendered design-to-implementation parity and real signed-in browser
+states are not claimed. Remote CI is not checked. Manual app-preview and main-only
+production promotions remain untouched; no deployment is part of this work.

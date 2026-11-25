@@ -79,5 +79,25 @@
     "signOut": "退出",
     "signingOut": "正在退出",
     "signoutError": "无法退出，请重试。"
+  },
+  "notificationMenu": {
+    "title": "通知",
+    "triggerUnread": "通知，{count} 条未读",
+    "signedOut": "连接钱包以查看通知。",
+    "connect": "连接钱包",
+    "loading": "正在加载通知…",
+    "error": "无法加载通知",
+    "errorDetail": "数据源未响应。",
+    "retry": "重试",
+    "empty": "已查看所有通知",
+    "emptyDetail": "您委托的 DRep 的新投票和笔记将在此显示。",
+    "unread": "未读",
+    "markAll": "全部标为已读",
+    "markRead": "标为已读",
+    "markUnread": "标为未读",
+    "markReadItem": "将 {title} 标为已读",
+    "markUnreadItem": "将 {title} 标为未读",
+    "updateError": "无法更新通知，请重试。",
+    "sessionUnavailable": "通知会话不可用，请退出后重新连接。"
   }
 }

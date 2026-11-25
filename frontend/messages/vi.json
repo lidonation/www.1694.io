@@ -79,5 +79,25 @@
     "signOut": "Đăng xuất",
     "signingOut": "Đang đăng xuất",
     "signoutError": "Không thể đăng xuất. Hãy thử lại."
+  },
+  "notificationMenu": {
+    "title": "Thông báo",
+    "triggerUnread": "Thông báo, {count} chưa đọc",
+    "signedOut": "Kết nối ví để xem thông báo.",
+    "connect": "Kết nối ví",
+    "loading": "Đang tải thông báo…",
+    "error": "Không thể tải thông báo",
+    "errorDetail": "Nguồn dữ liệu không phản hồi.",
+    "retry": "Thử lại",
+    "empty": "Bạn đã xem hết thông báo",
+    "emptyDetail": "Phiếu bầu và ghi chú mới từ DRep bạn ủy quyền sẽ xuất hiện ở đây.",
+    "unread": "Chưa đọc",
+    "markAll": "Đánh dấu tất cả đã đọc",
+    "markRead": "Đánh dấu đã đọc",
+    "markUnread": "Đánh dấu chưa đọc",
+    "markReadItem": "Đánh dấu {title} đã đọc",
+    "markUnreadItem": "Đánh dấu {title} chưa đọc",
+    "updateError": "Không thể cập nhật thông báo. Hãy thử lại.",
+    "sessionUnavailable": "Phiên thông báo không khả dụng. Hãy đăng xuất và kết nối lại."
   }
 }

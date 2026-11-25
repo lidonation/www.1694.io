@@ -238,16 +238,7 @@ const Header = () => {
         <div className="header-actions">
           <div className="header-preference">{choiceMenu('language')}</div>
           <div className="header-preference">{choiceMenu('theme')}</div>
-          <NotificationDrawer
-            renderTrigger={(props) => (
-              <IconButton
-                {...props}
-                icon="bell"
-                label={t('notifications')}
-                tooltipSide="bottom"
-              />
-            )}
-          />
+          <NotificationDrawer />
           <WalletDropdown />
           <div className="header-mobile-trigger">
             <IconButton

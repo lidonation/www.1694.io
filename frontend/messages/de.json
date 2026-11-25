@@ -79,5 +79,25 @@
     "signOut": "Abmelden",
     "signingOut": "Abmeldung läuft",
     "signoutError": "Abmelden fehlgeschlagen. Versuche es erneut."
+  },
+  "notificationMenu": {
+    "title": "Benachrichtigungen",
+    "triggerUnread": "Benachrichtigungen, {count} ungelesen",
+    "signedOut": "Verbinde deine Wallet, um Benachrichtigungen zu sehen.",
+    "connect": "Wallet verbinden",
+    "loading": "Benachrichtigungen werden geladen…",
+    "error": "Benachrichtigungen konnten nicht geladen werden",
+    "errorDetail": "Die Datenquelle hat nicht geantwortet.",
+    "retry": "Erneut versuchen",
+    "empty": "Du bist auf dem neuesten Stand",
+    "emptyDetail": "Neue Stimmen und Notizen deines DReps erscheinen hier.",
+    "unread": "Ungelesen",
+    "markAll": "Alle als gelesen markieren",
+    "markRead": "Als gelesen markieren",
+    "markUnread": "Als ungelesen markieren",
+    "markReadItem": "{title} als gelesen markieren",
+    "markUnreadItem": "{title} als ungelesen markieren",
+    "updateError": "Benachrichtigungen konnten nicht aktualisiert werden. Versuche es erneut.",
+    "sessionUnavailable": "Deine Benachrichtigungssitzung ist nicht verfügbar. Melde dich ab und verbinde dich erneut."
   }
 }

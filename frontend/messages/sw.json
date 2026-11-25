@@ -79,5 +79,25 @@
     "signOut": "Ondoka",
     "signingOut": "Inaondoka",
     "signoutError": "Hatukuweza kukuondoa. Jaribu tena."
+  },
+  "notificationMenu": {
+    "title": "Arifa",
+    "triggerUnread": "Arifa, {count} hazijasomwa",
+    "signedOut": "Unganisha pochi yako ili kuona arifa.",
+    "connect": "Unganisha pochi",
+    "loading": "Inapakia arifa…",
+    "error": "Hatukuweza kupakia arifa",
+    "errorDetail": "Chanzo cha data hakikujibu.",
+    "retry": "Jaribu tena",
+    "empty": "Hakuna arifa mpya",
+    "emptyDetail": "Kura na madokezo mapya ya DRep unayemkabidhi yataonekana hapa.",
+    "unread": "Haijasomwa",
+    "markAll": "Weka zote zimesomwa",
+    "markRead": "Weka imesomwa",
+    "markUnread": "Weka haijasomwa",
+    "markReadItem": "Weka {title} imesomwa",
+    "markUnreadItem": "Weka {title} haijasomwa",
+    "updateError": "Hatukuweza kusasisha arifa. Jaribu tena.",
+    "sessionUnavailable": "Kipindi chako cha arifa hakipatikani. Ondoka na uunganishe tena."
   }
 }
