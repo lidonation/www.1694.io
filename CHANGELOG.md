@@ -12,6 +12,10 @@ changes.
 
 ### Added
 
+- CIP-1694 reader at `/learn/cip-1694`, legacy home-section bookmark redirects, and localized noindex placeholders for Analytics, Pulse and Learn Constitution (#260).
+
+- Additive Governance Outlook metrics with alias-deduplicated voting power, lifecycle-aware live actions, enacted treasury withdrawals, optional network-explicit Koios treasury balance and stored snapshot freshness. Existing metrics remain compatible (#261).
+
 - Responsive shared header with localized Home/DReps/Proposals/Analytics/Pulse/Learn navigation, keyboard menus and persistent language/theme switches. Existing wallet and notification contents remain behind named icon triggers (#256).
 
 - Shared locale shell, skip-to-content link and responsive content grid, including the 1536 px tier; page, loading and locale not-found content share one header, main and footer (#255).

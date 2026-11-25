@@ -25,10 +25,31 @@
     "menu": "菜单",
     "connecting": "正在连接…",
     "themeNotSaved": "无法保存主题。",
-    "retry": "重试"
+    "retry": "重试",
+    "more": "更多 1694.io 内容",
+    "mbos": "MBO 和团体",
+    "entities": "Cardano 实体",
+    "connectWallet": "连接钱包",
+    "elsewhere": "外部链接",
+    "connected": "已连接",
+    "myProfile": "我的 DRep 资料",
+    "editProfile": "编辑资料",
+    "writeNote": "撰写笔记",
+    "myVoterPage": "我的投票者页面",
+    "claimProfile": "认领 DRep 资料",
+    "signOutSwitch": "退出 / 切换钱包",
+    "signOut": "退出",
+    "signOutFailed": "无法退出。请重试。",
+    "unreadCount": "{count} 条未读",
+    "unread": "未读",
+    "notificationsLoading": "正在加载通知…",
+    "notificationsEmpty": "没有未读通知。",
+    "notificationsFailed": "无法加载通知。"
   },
   "home": {
-    "title": "1694.io"
+    "title": "1694.io",
+    "comingLater": "新主页将在稍后推出。您仍可阅读 CIP-1694。",
+    "readCip": "阅读 CIP-1694"
   },
   "learn": {
     "cip1694": "CIP-1694"
@@ -117,5 +138,12 @@
     "entities": "Cardano组织",
     "sourceCode": "源代码",
     "independence": "独立的公共记录。与GovTool无关联。"
+  },
+  "comingLater": {
+    "badge": "页面将在稍后构建",
+    "home": "返回主页",
+    "analytics": "治理概览数据背后的图表。",
+    "pulse": "完整的活动记录：投票、笔记和委托。",
+    "constitution": "现行宪法、其历史及护栏规则。"
   }
 }

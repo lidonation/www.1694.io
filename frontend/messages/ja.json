@@ -25,10 +25,31 @@
     "menu": "メニュー",
     "connecting": "接続中…",
     "themeNotSaved": "テーマを保存できませんでした。",
-    "retry": "再試行"
+    "retry": "再試行",
+    "more": "1694.io のその他",
+    "mbos": "MBO とグループ",
+    "entities": "Cardano エンティティ",
+    "connectWallet": "ウォレットを接続",
+    "elsewhere": "外部リンク",
+    "connected": "接続済み",
+    "myProfile": "自分の DRep プロフィール",
+    "editProfile": "プロフィールを編集",
+    "writeNote": "ノートを書く",
+    "myVoterPage": "自分の投票者ページ",
+    "claimProfile": "DRep プロフィールを申請",
+    "signOutSwitch": "サインアウト / ウォレット切替",
+    "signOut": "サインアウト",
+    "signOutFailed": "サインアウトできませんでした。再試行してください。",
+    "unreadCount": "未読 {count} 件",
+    "unread": "未読",
+    "notificationsLoading": "通知を読み込み中…",
+    "notificationsEmpty": "未読の通知はありません。",
+    "notificationsFailed": "通知を読み込めませんでした。"
   },
   "home": {
-    "title": "1694.io"
+    "title": "1694.io",
+    "comingLater": "新しいホームページは今後公開予定です。CIP-1694 は引き続きご覧いただけます。",
+    "readCip": "CIP-1694 を読む"
   },
   "learn": {
     "cip1694": "CIP-1694"
@@ -117,5 +138,12 @@
     "entities": "Cardanoの組織",
     "sourceCode": "ソースコード",
     "independence": "独立した公開記録です。GovToolとは提携していません。"
+  },
+  "comingLater": {
+    "badge": "今後公開予定のページ",
+    "home": "ホームに戻る",
+    "analytics": "ガバナンスの概要にある数値を示すグラフ。",
+    "pulse": "投票、ノート、委任のすべてのアクティビティ。",
+    "constitution": "現行の憲法、その歴史とガードレール。"
   }
 }

@@ -1,5 +1,10 @@
 import type { Metadata } from 'next';
 
+export const siteName = '1694.io';
+
+/** Branded document title, matching the locale layout's title template. */
+export const siteTitle = (title: string) => `${title} | ${siteName}`;
+
 export const brandMetadata = {
   manifest: '/manifest.webmanifest',
   icons: {

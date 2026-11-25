@@ -8,6 +8,10 @@ This document tracks the iterative loops of Spec-Driven Development for the 1694
 
 - **Site-wide activity API (#262)**: Mixed public feed, bidirectional microsecond cursors, anchored opening, uncached polling head and opt-in UTC-day delegation groups implemented locally. Publication and concurrent operator index setup are pending; existing full-backend e2e failures remain. See [API contract](specs/site-wide-activity.md).
 
+- **Reader and placeholder routes (#260)**: CIP reader relocated without redesign, known home fragments forwarded, and three localized coming-later routes implemented for release review. Home remains minimal until its redesign lands; reader redesign stays #266. See [route contract](reader-routes.md).
+
+- **Governance Outlook API (#261)**: Additive metrics, stored stake provenance, lifecycle counts and optional Koios treasury source submitted in [!599](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/merge_requests/599) and verified locally. Indexer-owner source confirmation and deployed same-epoch/lag checks remain. Not yet merged. See [API contract](specs/governance-outlook-metrics.md).
+
 - **Shared footer (#259)**: Dark, localized Explore/Elsewhere/Project footer submitted in [!595](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/merge_requests/595), with responsive and contrast coverage. Notes remains disabled pending #338 and #410. Not yet merged. See [footer contract](footer.md).
 
 - **Header navigation (#256)**: Responsive desktop navigation, Home icon, Proposals/Learn menus and six-language language/theme switches implemented locally. Mobile drawer contents (#258), notification/wallet redesign (#257) and new destination pages (#260) remain separate. See [header contract](header-navigation.md).
