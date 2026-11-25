@@ -13,6 +13,9 @@ the exact 1440/1536 px references without a reserved scrollbar. Legacy reading
 and form wrappers keep a 1200 px cap inside the wide grid, rather than
 stretching paragraphs. Header/footer redesigns remain #256 and #259.
 
+The five route loading boundaries re-export `RouteLoading`, preserving one
+shared loading heading and decorative spinner without duplicating shell markup.
+
 The native skip link is the first focusable item, offscreen until focused. It
 targets the programmatically focusable main (`tabIndex={-1}`), without client
 handlers. The catch-all route calls `notFound()` inside the locale shell; its
@@ -31,7 +34,9 @@ wallets are used. Existing browser quarantines remain unchanged.
 
 `cy.assertHeadingHierarchy(documentContent?)` checks page heading order,
 marked user-content regions, and dialog title/label contracts. Unit tests cover
-both passing and violating documents. The live not-found route uses it now.
+both passing and violating documents, including CSS-hidden headings and
+independently scoped nested dialogs and user-content regions. Visually hidden
+(`sr-only`) headings remain in the outline. The live not-found route uses it now.
 It is **not yet a site-wide conformance gate**: current pages still lack h1s,
 the existing profile has four tabs rather than the five named in #255, and
 user Markdown mapping belongs to #344. Page redesigns #304/#309/#333 and

@@ -2,8 +2,25 @@ const headingSelector = 'h1,h2,h3,h4,h5,h6';
 const dialogSelector = 'dialog,[role="dialog"],[role="alertdialog"]';
 const hiddenSelector = '[hidden],[aria-hidden="true"]';
 const level = (heading: Element) => Number(heading.tagName.slice(1));
-const exposed = (element: Element) =>
-  !element.closest(hiddenSelector) && !element.closest('dialog:not([open])');
+const exposed = (element: Element) => {
+  if (element.closest(hiddenSelector) || element.closest('dialog:not([open])'))
+    return false;
+  const view = element.ownerDocument.defaultView;
+  if (!view) return true;
+  // Visibility can be restored by a child; display/content-visibility cannot.
+  const visibility = view.getComputedStyle(element).visibility;
+  if (visibility === 'hidden' || visibility === 'collapse') return false;
+  for (
+    let ancestor: Element | null = element;
+    ancestor;
+    ancestor = ancestor.parentElement
+  ) {
+    const style = view.getComputedStyle(ancestor);
+    if (style.display === 'none' || style.contentVisibility === 'hidden')
+      return false;
+  }
+  return true;
+};
 
 export function headingViolations(
   root: Document | Element,
@@ -29,10 +46,10 @@ export function headingViolations(
   }
   for (const region of Array.from(
     root.querySelectorAll('[data-user-content]'),
-  ).filter(exposed)) {
-    const headings = Array.from(
-      region.querySelectorAll(headingSelector),
-    ).filter(exposed);
+  )) {
+    const headings = all.filter(
+      (heading) => heading.closest('[data-user-content]') === region,
+    );
     let previous = 3;
     for (const heading of headings) {
       const current = level(heading);
@@ -46,9 +63,13 @@ export function headingViolations(
   for (const dialog of Array.from(root.querySelectorAll(dialogSelector)).filter(
     exposed,
   )) {
-    const titles = dialog.querySelectorAll('h2');
+    const headings = all.filter(
+      (heading) => heading.closest(dialogSelector) === dialog,
+    );
+    const titles = headings.filter((heading) => level(heading) === 2);
     if (titles.length !== 1) errors.push('Dialog must have exactly one h2');
-    if (dialog.querySelector('h1')) errors.push('Dialog must not have an h1');
+    if (headings.some((heading) => level(heading) === 1))
+      errors.push('Dialog must not have an h1');
     const ids = (dialog.getAttribute('aria-labelledby') || '').split(/\s+/);
     if (!titles[0]?.id || !ids.includes(titles[0].id))
       errors.push('Dialog must be labelled by its h2');
