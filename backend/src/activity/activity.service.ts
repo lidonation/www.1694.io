@@ -2,7 +2,11 @@ import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { ConfigService } from '@nestjs/config';
 import { DataSource } from 'typeorm';
-import { activitySourceSql, activityRowSql } from './activity.sql';
+import {
+  activitySourceSql,
+  activityRowSql,
+  activityLatestSql,
+} from './activity.sql';
 import { decodeActivityCursor, encodeActivityCursor } from './activity.cursor';
 import { activityScope } from './activity.schemas';
 import type { ActivityQuery } from './activity.schemas';
@@ -31,6 +35,8 @@ export class ActivityService {
     string,
     { expires: number; value: ActivityPage }
   >();
+  /** Concurrent first-page misses share one query instead of each reading the database. */
+  private readonly pending = new Map<string, Promise<ActivityPage>>();
   constructor(
     @InjectDataSource('default') private readonly source: DataSource,
     private readonly config: ConfigService,
@@ -60,7 +66,42 @@ export class ActivityService {
       const cached = this.cache.get(cacheKey);
       if (cached && cached.expires > Date.now())
         return structuredClone(cached.value);
+      const load =
+        this.pending.get(cacheKey) ??
+        this.load(query, head, scope, position).finally(() =>
+          this.pending.delete(cacheKey),
+        );
+      this.pending.set(cacheKey, load);
+      const page = await load;
+      this.remember(cacheKey, page);
+      return structuredClone(page);
     }
+    return this.load(query, head, scope, position);
+  }
+
+  private remember(cacheKey: string, page: ActivityPage) {
+    if ((this.cache.get(cacheKey)?.expires ?? 0) > Date.now()) return;
+    for (const [id, entry] of this.cache)
+      if (entry.expires <= Date.now()) this.cache.delete(id);
+    if (this.cache.size >= ACTIVITY_CACHE_ENTRIES) {
+      for (const oldest of this.cache.keys()) {
+        this.cache.delete(oldest);
+        break;
+      }
+    }
+    this.cache.set(cacheKey, {
+      expires: Date.now() + ACTIVITY_CACHE_MS,
+      value: structuredClone(page),
+    });
+  }
+
+  private async load(
+    query: ActivityQuery,
+    head: boolean,
+    scope: string,
+    position: ActivityPosition | undefined,
+  ): Promise<ActivityPage> {
+    const token = query.cursor ?? query.at;
     const newer = head || (!!token && query.loadDirection === 'newer');
     const anchorKey = '(a.time,a.kind,a.id)';
     const includeAnchor = query.at !== undefined;
@@ -71,7 +112,14 @@ export class ActivityService {
       eligible = `${key('f')} ${newer ? '>' : '<'} ${anchorKey} OR (${key('f')} = ${anchorKey} AND (${includeAnchor} OR ${anchorKey} <> ${requested}))`;
     }
     // Head windows are bounded in raw events, so updating one group cannot lose arrivals.
-    const sql = `${activitySourceSql(this.source, head)},
+    // Pages read a bounded window: their rows, the anchor and one row past each edge.
+    const window = {
+      grouped: query.groupSmallDelegations,
+      position: !!position,
+      older: newer ? 2 : query.limit + 1,
+      newer: newer ? query.limit + 2 : position ? 2 : null,
+    };
+    const sql = `${activitySourceSql(this.source, head, window)},
       anchor AS (SELECT * FROM feed WHERE ${key('feed')} >= ${requested} ORDER BY time,kind,id LIMIT 1),
       head_batch AS (SELECT * FROM filtered WHERE ${key('filtered')} > ${requested} ORDER BY time,kind,id LIMIT $7),
       head_bound AS (SELECT * FROM head_batch ORDER BY time DESC,kind DESC,id DESC LIMIT 1),
@@ -89,7 +137,7 @@ export class ActivityService {
         ${!!position && !head} AND NOT EXISTS (SELECT 1 FROM feed WHERE ${key('feed')} = ${requested}) AS relocated,
         EXISTS (SELECT 1 FROM feed f, oldest o WHERE ${key('f')} < ${key('o')}) AS has_older,
         EXISTS (SELECT 1 FROM feed f, newest n WHERE ${key('f')} > ${key('n')}) AS has_newer,
-        (SELECT jsonb_build_object('time',time::text,'kind',kind,'id',id) FROM ${head ? 'head_bound' : 'filtered ORDER BY time DESC,kind DESC,id DESC LIMIT 1'}) AS head`;
+        (SELECT jsonb_build_object('time',time::text,'kind',kind,'id',id) FROM ${head ? 'head_bound' : `(${activityLatestSql(this.source)}) latest`}) AS head`;
     const rows = await this.source.query<QueryResult[]>(sql, [
       this.config.get<string>('CARDANO_EPOCH_ANCHOR_MS', '1506203091000'),
       query.minDelegationAda ?? null,
@@ -121,20 +169,6 @@ export class ActivityService {
         ? encodeActivityCursor(watermark, `head:${scope}`)
         : null,
     };
-    if (cacheable) {
-      for (const [id, entry] of this.cache)
-        if (entry.expires <= Date.now()) this.cache.delete(id);
-      if (this.cache.size >= ACTIVITY_CACHE_ENTRIES) {
-        for (const oldest of this.cache.keys()) {
-          this.cache.delete(oldest);
-          break;
-        }
-      }
-      this.cache.set(cacheKey, {
-        expires: Date.now() + ACTIVITY_CACHE_MS,
-        value: structuredClone(page),
-      });
-    }
     return page;
   }
 }

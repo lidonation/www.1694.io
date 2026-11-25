@@ -20,6 +20,8 @@ Source: [work item 262](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work
 
 Pages contain `items`, `nextCursor` (oldest returned), `prevCursor` (newest returned), `relocated`, `count`, `updatedGroups`, `headCursor`. Boundary cursors are null when no rows remain in that direction. Head responses use only `headCursor` for continuation; their `nextCursor` and `prevCursor` are null. An empty `cursor=` opens the first page; head still requires a nonempty cursor. The cursor encodes filter/group scope to reject mixing views. Grouped head checks use raw-event watermarks and group change detection; anchor cursors and head watermarks are distinct tokens.
 
+Every request reads a bounded slice of history. Head reads only events after its watermark. Other pages first probe each source through its index for the rows they need: the page, its anchor and one extra row on each side. A source's window never widens another source's window. Grouped pages also walk whole UTC days of small delegations, one index probe per day. Cost grows with `limit` and per-day delegation volume, not with total history. The newest-event watermark in `headCursor` comes from one index probe per source.
+
 No UI, no watcher changes, no per-DRep privacy or stake-change redesign, no deployment or remote CI triggering. Backfilled events older than a watermark require reloading that period; polling reports event-time changes, not ingestion-time changes. Group identity stays the UTC date; historical backfill may change its earliest-member position, which uses the same missing-anchor relocation as withdrawn events.
 
 ## Operator indexes
@@ -30,7 +32,7 @@ Before enabling the endpoint on a populated database, an operator runs from the 
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f backend/scripts/activity-indexes.sql
 ```
 
-`DATABASE_URL` is the operator's existing application-database connection variable, not a new application setting. This script creates three partial time indexes concurrently and is idempotent. Do not use a transaction or `--single-transaction`. The application's existing TypeORM runner wraps all migrations in one transaction, which cannot build concurrent indexes safely; its policy is unchanged. If an interrupted build left an invalid index, inspect `pg_index.indisvalid`, drop that index concurrently, then rerun. Confirm all three are valid before rollout. Rollback, if needed:
+`DATABASE_URL` is the operator's existing application-database connection variable, not a new application setting. This script concurrently creates the three partial time indexes used by head polling, page windows and the newest-event watermark. It is idempotent. Do not use a transaction or `--single-transaction`. The application's existing TypeORM runner wraps all migrations in one transaction, which cannot build concurrent indexes safely; its policy is unchanged. If an interrupted build left an invalid index, inspect `pg_index.indisvalid`, drop that index concurrently, then rerun. Confirm all three are valid before rollout. Rollback, if needed:
 
 ```sh
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f backend/scripts/activity-indexes-down.sql

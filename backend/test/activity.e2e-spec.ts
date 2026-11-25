@@ -262,6 +262,11 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
     clock.mockReturnValue(16000);
     await feed();
     expect(spy).toHaveBeenCalledTimes(4);
+    clock.mockReturnValue(32000);
+    const burst = await Promise.all([feed(), feed(), feed()]);
+    expect(spy).toHaveBeenCalledTimes(5);
+    burst[0].items.length = 0;
+    expect(burst[1].items).toHaveLength(6);
   });
   it('creates idempotent concurrent partial head-query indexes and reverses them', async () => {
     const run = async (file: string) => {
@@ -326,6 +331,98 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
           scan['Actual Rows'] + (scan['Rows Removed by Filter'] ?? 0) <= 1,
       ),
     ).toBe(true);
+  });
+  it('pages every cursor exactly like the full feed in each view and direction', async () => {
+    await source.query(`
+      INSERT INTO proposal_votes SELECT n,'action1','drep'||(n%2+1),'drep','yes','2026-11-22T10:00:00Z'::timestamptz+(n/3)*interval '7 hours' FROM generate_series(20,31) n;
+      INSERT INTO note SELECT n,1,'N'||n,'secret body','everyone','2026-11-22T10:00:00Z'::timestamptz+(n/2)*interval '9 hours',now(),null FROM generate_series(20,25) n;
+      INSERT INTO drep_timeline_event SELECT n,'delegation','2026-11-22T10:00:00Z'::timestamptz+(n/3)*interval '5 hours',650,'drep'||(n%2+1),'stake'||n,
+        CASE WHEN n%7=0 THEN '{}'::jsonb ELSE jsonb_build_object('total_stake',((n%4)*300000000)::text) END FROM generate_series(20,45) n;
+    `);
+    for (const view of [
+      {},
+      { minDelegationAda: '300' },
+      { groupSmallDelegations: 'true' },
+      { groupSmallDelegations: 'true', minDelegationAda: '1' },
+    ]) {
+      const all = (await feed({ ...view, limit: '100' })).items;
+      expect(all.length).toBeGreaterThan(20);
+      const at = (i: number) => all.slice(i, i + 3).map((item) => item.cursor);
+      for (let i = 0; i < all.length; i++) {
+        const cursor = all[i].cursor;
+        const older = await feed({ ...view, limit: '3', cursor });
+        expect(older.items.map((item) => item.cursor)).toEqual(at(i + 1));
+        expect(older.nextCursor !== null).toBe(i + 4 < all.length);
+        expect(older.prevCursor !== null).toBe(older.items.length > 0);
+        const newer = await feed({
+          ...view,
+          limit: '3',
+          cursor,
+          loadDirection: 'newer',
+        });
+        expect(newer.items.map((item) => item.cursor)).toEqual(
+          all.slice(Math.max(0, i - 3), i).map((item) => item.cursor),
+        );
+        expect(newer.prevCursor !== null).toBe(i > 3);
+        expect(newer.nextCursor !== null).toBe(i > 0);
+        const anchored = await feed({ ...view, limit: '3', at: cursor });
+        expect(anchored.items.map((item) => item.cursor)).toEqual(at(i));
+        expect(anchored.headCursor).toBe(
+          (await feed({ ...view, limit: '3' })).headCursor,
+        );
+      }
+    }
+  }, 60_000);
+  it('keeps cursor pages off historical rows with the rollout indexes', async () => {
+    await source.query(`
+      INSERT INTO proposal_votes SELECT n,'action1','drep1','drep','abstain','2020-01-01T00:00:00Z'::timestamptz+n*interval '1 second' FROM generate_series(1000,20999) n;
+      INSERT INTO drep_timeline_event SELECT n,'delegation','2020-01-01T00:00:00Z'::timestamptz+n*interval '10 minutes',650,'drep1','stake'||n,jsonb_build_object('total_stake',(n%3*400000000)::text) FROM generate_series(1000,20999) n;
+      CREATE INDEX idx_activity_votes_test ON proposal_votes (block_time DESC,id DESC) WHERE voter_role='drep' AND block_time IS NOT NULL;
+      CREATE INDEX idx_activity_delegations_test ON drep_timeline_event (timestamp DESC,id DESC) WHERE event_type='delegation' AND drep_id IS NOT NULL;
+      ANALYZE proposal_votes; ANALYZE drep_timeline_event;
+    `);
+    interface PlanNode {
+      'Relation Name'?: string;
+      'Node Type': string;
+      'Actual Rows': number;
+      'Actual Loops': number;
+      'Rows Removed by Filter'?: number;
+      Plans?: PlanNode[];
+    }
+    for (const view of [{}, { groupSmallDelegations: 'true' }]) {
+      const page = await feed({ ...view, limit: '100' });
+      const middle = page.items[50].cursor;
+      for (const input of [
+        {},
+        { cursor: middle },
+        { cursor: middle, loadDirection: 'newer' },
+        { at: middle },
+      ]) {
+        const spy = vi.spyOn(source, 'query');
+        await feed({ ...view, ...input });
+        const [sql, parameters] = spy.mock.calls[0];
+        spy.mockRestore();
+        const plan = await source.query<
+          { 'QUERY PLAN': { Plan: PlanNode }[] }[]
+        >(`EXPLAIN (ANALYZE,FORMAT JSON) ${sql}`, parameters);
+        let touched = 0;
+        const walk = (node: PlanNode) => {
+          if (
+            node['Relation Name'] === 'proposal_votes' ||
+            node['Relation Name'] === 'drep_timeline_event'
+          ) {
+            expect(node['Node Type']).toMatch(/Index|Bitmap Heap/);
+            touched +=
+              (node['Actual Rows'] + (node['Rows Removed by Filter'] ?? 0)) *
+              node['Actual Loops'];
+          }
+          for (const child of node.Plans ?? []) walk(child);
+        };
+        walk(plan[0]['QUERY PLAN'][0].Plan);
+        // Raw pages read a few rows per source; grouped pages read whole UTC days (144 rows each here).
+        expect(touched).toBeLessThan(4000);
+      }
+    }
   });
   it('validates and clamps over HTTP and rejects cursors from another view', async () => {
     const http = () => request(app.getHttpServer() as Server);
