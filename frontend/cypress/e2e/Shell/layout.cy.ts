@@ -1,4 +1,5 @@
 import routes from './routes.json';
+import { headingViolations } from '../../support/headingHierarchy';
 
 const drep = 'drep1y2200we9c904un36tzaearntzzl63snffuul9qsk0te4utqfkke0w';
 const voter =
@@ -114,4 +115,25 @@ describe('reference grid without a reserved classic scrollbar', () => {
       });
     });
   }
+});
+
+describe('heading checker browser visibility', () => {
+  it('uses computed visibility without dropping screen-reader-only headings', () => {
+    cy.visit('/en/no-such-shell-route', { failOnStatusCode: false });
+    cy.document().then((doc) => {
+      const root = doc.createElement('div');
+      root.innerHTML =
+        '<h1>Page</h1><h2 class="sr-only">Section</h2><h3>Detail</h3><div class="hidden"><h5>Hidden</h5></div>';
+      doc.body.append(root);
+      try {
+        expect(headingViolations(root)).to.deep.equal([]);
+        root.querySelector('h2')!.className = 'hidden';
+        expect(headingViolations(root)).to.include(
+          'Skipped page heading level: h1 to h3',
+        );
+      } finally {
+        root.remove();
+      }
+    });
+  });
 });

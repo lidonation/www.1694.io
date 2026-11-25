@@ -4,7 +4,12 @@ import { headingViolations } from '../../../cypress/support/headingHierarchy';
 function check(html: string, documentContent = false) {
   const root = document.createElement('div');
   root.innerHTML = html;
-  return headingViolations(root, documentContent);
+  document.body.append(root);
+  try {
+    return headingViolations(root, documentContent);
+  } finally {
+    root.remove();
+  }
 }
 
 test('accepts semantic order, including an undrawn tab h2', () => {
@@ -74,4 +79,69 @@ test('ignores closed native dialogs and their titles', () => {
   expect(
     check('<h1>Page</h1><dialog open><h1>Open dialog</h1></dialog>'),
   ).not.toEqual([]);
+});
+
+test.each(['display:none', 'visibility:hidden', 'content-visibility:hidden'])(
+  'ignores headings in CSS-hidden subtrees (%s)',
+  (style) => {
+    expect(
+      check(`<h1>Page</h1><div style="${style}"><h4>Hidden</h4></div>`),
+    ).toEqual([]);
+  },
+);
+
+test('does not let a CSS-hidden heading fill a missing level', () => {
+  expect(
+    check('<h1>Page</h1><h2 style="display:none">Hidden</h2><h3>Skipped</h3>'),
+  ).toContain('Skipped page heading level: h1 to h3');
+});
+
+test('retains visually hidden headings and visible children overriding visibility', () => {
+  expect(
+    check(
+      '<h1>Page</h1><div style="visibility:hidden"><h2 style="visibility:visible">Visible child</h2></div><h3>Details</h3>',
+    ),
+  ).toEqual([]);
+});
+
+test('rejects a dialog whose only title is hidden', () => {
+  expect(
+    check(
+      '<h1>Page</h1><div role="dialog" aria-labelledby="title"><h2 id="title" hidden>Hidden title</h2></div>',
+    ),
+  ).toContain('Dialog must have exactly one h2');
+});
+
+test('checks each nested dialog against its own title', () => {
+  expect(
+    check(
+      '<h1>Page</h1><div role="dialog" aria-labelledby="outer"><h2 id="outer">Outer</h2><div role="dialog" aria-labelledby="inner"><h2 id="inner">Inner</h2></div></div>',
+    ),
+  ).toEqual([]);
+  expect(
+    check(
+      '<h1>Page</h1><div role="dialog" aria-labelledby="inner"><div role="dialog" aria-labelledby="inner"><h2 id="inner">Inner</h2></div></div>',
+    ),
+  ).toContain('Dialog must have exactly one h2');
+});
+
+test('checks nested user-content regions independently', () => {
+  expect(
+    check(
+      '<h1>Page</h1><div data-user-content><h4>Outer</h4><div data-user-content><h4>Inner</h4><h5>Inner detail</h5></div><h5>Outer detail</h5></div>',
+    ),
+  ).toEqual([]);
+  expect(
+    check(
+      '<h1>Page</h1><div data-user-content><h4>Outer</h4><div data-user-content><h4>Inner</h4><h5>Inner detail</h5></div><h6>Skipped outer</h6></div>',
+    ),
+  ).toContain('Skipped user heading level: h4 to h6');
+});
+
+test('checks user headings that restore visibility inside a hidden region', () => {
+  expect(
+    check(
+      '<h1>Page</h1><div data-user-content style="visibility:hidden"><h2 style="visibility:visible">Wrong rank</h2></div>',
+    ),
+  ).toContain('User content must use h4 to h6');
 });

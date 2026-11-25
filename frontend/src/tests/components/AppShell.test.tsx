@@ -2,6 +2,7 @@ import React from 'react';
 import { render, screen } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import { AppShell } from '@/components/layout/AppShell';
+import { RouteLoading } from '@/components/layout/RouteLoading';
 import { Container } from '@/components/layout/Container';
 
 vi.mock('@/components/atoms/Header', () => ({
@@ -59,6 +60,7 @@ test.each([
   'keeps one shell and one heading around the %s loading fallback',
   async (_, load) => {
     const { default: Loading } = await load();
+    expect(Loading).toBe(RouteLoading);
     render(
       <AppShell>
         <Loading />
