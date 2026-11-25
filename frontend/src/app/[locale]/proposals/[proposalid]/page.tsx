@@ -68,7 +68,7 @@ function ProposalDetailPage() {
         </Box>
       )}
       <section className="base_container flex h-full min-h-screen w-full py-4">
-        <main className="w-full space-y-6">
+        <div className="w-full space-y-6">
           {!isProposalUnavailable && (
             <ProposalIdentity
               proposal={proposal}
@@ -111,7 +111,7 @@ function ProposalDetailPage() {
               <ProposalComments proposal={proposal} />
             </>
           )}
-        </main>
+        </div>
       </section>
     </Box>
   );

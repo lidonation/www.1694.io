@@ -1,3 +1,4 @@
+import { AppShell } from '@/components/layout/AppShell';
 import { locales, isLocale } from '@/constants/locales';
 import { AppRouterCacheProvider } from '@mui/material-nextjs/v16-appRouter';
 import { AppContextProvider } from '@/context/context';
@@ -51,7 +52,7 @@ async function RootLayout({ children, params }) {
           <AppRouterCacheProvider>
             <AppThemeProvider>
               <AppContextProvider>
-                {children}
+                <AppShell>{children}</AppShell>
                 <ClientAnalyticsWrapper />
               </AppContextProvider>
             </AppThemeProvider>

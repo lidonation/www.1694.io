@@ -1,7 +1,4 @@
 'use client';
-import { Background } from '@/components/atoms/Background';
-import Footer from '@/components/atoms/Footer';
-import { Header } from '@/components/atoms/Header';
 import BreadCrumbs from '@/components/molecules/BreadCrumbs';
 import VoterDashboardTabs from '@/components/voters/VoterDashboardTabs';
 import { Box } from '@mui/material';
@@ -11,8 +8,7 @@ import React from 'react';
 const layout = ({ children }: { children: React.ReactNode }) => {
   const { voterId } = useParams();
   return (
-    <Background>
-      <Header />
+    <>
       <BreadCrumbs
         crumbs={[
           {
@@ -27,8 +23,7 @@ const layout = ({ children }: { children: React.ReactNode }) => {
         </Box>
         {children}
       </Box>
-      <Footer />
-    </Background>
+    </>
   );
 };
 

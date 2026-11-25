@@ -6,6 +6,7 @@ vi.mock('@/constants', () => ({ urls: { govToolUrl: 'https://gov.tools' } }));
 
 test('footer uses the stacked Ledger mark on its fixed dark background', () => {
   render(<Footer />);
+  expect(screen.getByRole('contentinfo')).toBeInTheDocument();
   const logo = screen.getByRole('img', { name: '1694.io' });
   expect(logo).toHaveAttribute('viewBox', '0 0 325.64 338.092');
   expect(logo.parentElement).toHaveAttribute('data-theme', 'dark');

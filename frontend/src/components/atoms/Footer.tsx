@@ -7,7 +7,7 @@ import { Logo } from '@/components/ui/Logo';
 const Footer = () => {
   const currentYear = new Date().getFullYear();
   return (
-    <div className="w-full flex-col items-center justify-center bg-zinc-800 py-2 text-white">
+    <footer className="w-full flex-col items-center justify-center bg-zinc-800 py-2 text-white">
       <div className="mb-12 flex items-center justify-center p-5">
         <Logo variant="stacked" size={64} theme="dark" />
       </div>
@@ -51,7 +51,7 @@ const Footer = () => {
       <div className="text-center text-sm text-white">
         &copy; {currentYear} A LIDO Nation Community Project
       </div>
-    </div>
+    </footer>
   );
 };
 

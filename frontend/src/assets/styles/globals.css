@@ -368,3 +368,61 @@ table.dreps-table .drep_always_no_confidence > td {
     border-right: 0;
   }
 }
+
+.shell-container {
+  --shell-margin: 16px;
+  width: calc(100% - 2 * var(--shell-margin));
+  max-width: var(--container-content);
+  margin-inline: auto;
+  min-width: 0;
+}
+
+/* Keep legacy reading and form measure inside the wider shared grid. */
+.shell-container :is(.base_container, .form_container) {
+  width: 100%;
+  max-width: var(--container-content);
+}
+
+@media (min-width: 48rem) {
+  .shell-container {
+    --shell-margin: 32px;
+  }
+}
+
+@media (min-width: 64rem) {
+  .shell-container {
+    --shell-margin: 40px;
+  }
+}
+
+@media (min-width: 96rem) {
+  .shell-container {
+    --shell-margin: 48px;
+    max-width: var(--container-content-wide);
+  }
+}
+
+.shell-skip-link {
+  position: fixed;
+  inset-block-start: 16px;
+  inset-inline-start: 16px;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 137px;
+  min-height: 40px;
+  padding-inline: 16px;
+  border-radius: var(--radius-small);
+  background: var(--action-primary);
+  color: var(--action-on-primary);
+  font-size: 14px;
+  font-weight: 600;
+  transform: translateY(calc(-100% - 16px));
+}
+
+.shell-skip-link:focus {
+  transform: none;
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}

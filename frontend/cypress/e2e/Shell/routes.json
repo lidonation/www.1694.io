@@ -1,0 +1,23 @@
+[
+  "[...rest]/page.tsx",
+  "dreps/[drepid]/delegators/page.tsx",
+  "dreps/[drepid]/page.tsx",
+  "dreps/[drepid]/timeline/page.tsx",
+  "dreps/[drepid]/votes/page.tsx",
+  "dreps/list/page.tsx",
+  "dreps/notes/page.tsx",
+  "dreps/page.tsx",
+  "dreps/workflow/notes/[noteid]/update/page.tsx",
+  "dreps/workflow/notes/new/page.tsx",
+  "dreps/workflow/profile/new/page.tsx",
+  "dreps/workflow/profile/success/page.tsx",
+  "dreps/workflow/profile/update/step1/page.tsx",
+  "dreps/workflow/profile/update/step2/page.tsx",
+  "dreps/workflow/profile/update/step3/page.tsx",
+  "dreps/workflow/profile/update/step4/page.tsx",
+  "page.tsx",
+  "proposals/[proposalid]/page.tsx",
+  "proposals/page.tsx",
+  "voters/[voterId]/impact/page.tsx",
+  "voters/[voterId]/page.tsx"
+]
