@@ -31,6 +31,7 @@ describe('validateEnv', () => {
     ['REDIS_PORT', 'tcp://10.0.0.1:6379'],
     ['PDF_BASE_URL', 'not a url'],
     ['BLOCKFROST_NETWORK_URL', 'example.org/api'],
+    ['KOIOS_TREASURY_URL', 'not a url'],
   ])('rejects a malformed %s', (key, value) => {
     expect(() => validateEnv({ [key]: value })).toThrow(
       new RegExp(`Invalid environment configuration: ${key}:`),

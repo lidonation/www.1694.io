@@ -39,6 +39,7 @@ export const envSchema = z.looseObject({
   JWT_SECRET: text,
   PDF_BASE_URL: url,
   METRICS_BASE_URL: url,
+  KOIOS_TREASURY_URL: url,
   BLOCKFROST_NETWORK_URL: url,
   BLOCKFROST_NETWORK_URL_FALLBACK: url,
   BLOCKFROST_IPFS_URL: url,

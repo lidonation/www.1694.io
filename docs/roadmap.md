@@ -6,6 +6,8 @@ This document tracks the iterative loops of Spec-Driven Development for the 1694
 
 ### In Progress
 
+- **Governance Outlook API (#261)**: Additive metrics, stored stake provenance, lifecycle counts and optional Koios treasury source submitted in [!599](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/merge_requests/599) and verified locally. Indexer-owner source confirmation and deployed same-epoch/lag checks remain. Not yet merged. See [API contract](specs/governance-outlook-metrics.md).
+
 - **Shared footer (#259)**: Dark, localized Explore/Elsewhere/Project footer submitted in [!595](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/merge_requests/595), with responsive and contrast coverage. Notes remains disabled pending #338 and #410. Not yet merged. See [footer contract](footer.md).
 
 - **Header navigation (#256)**: Responsive desktop navigation, Home icon, Proposals/Learn menus and six-language language/theme switches implemented locally. Mobile drawer contents (#258), notification/wallet redesign (#257) and new destination pages (#260) remain separate. See [header contract](header-navigation.md).

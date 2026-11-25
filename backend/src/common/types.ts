@@ -241,11 +241,39 @@ export interface TimelineFilters {
   includeRegistration: boolean;
 }
 
-export type Metrics = {
+export type GovernanceVotingPower = {
+  delegatedToDReps: number;
+  alwaysAbstain: number;
+  alwaysNoConfidence: number;
+  total: number;
+};
+
+export type GovernanceTreasury = {
+  withdrawn: number | null;
+  balance: number | null;
+  /** Epoch of the Koios treasury balance, independent of the stake snapshot. */
+  epoch: number | null;
+};
+
+export type StakeFreshness = {
+  /** Oldest represented stake snapshot; null when provenance is incomplete. */
+  epoch: number | null;
+  updatedAt: string | null;
+};
+
+export type GovernanceOutlookMetrics = StakeFreshness & {
   totalRegisteredDReps: number;
   totalLiveStake: number;
   totalActiveDReps: number;
   totalProposals: number; // Renamed from totalGovernanceActions
   totalVotingPower: number;
+  /** Distinct addresses in drep_delegators, not all registered stake addresses. */
   totalRegisteredStakeAddresses: number;
+  votingPower: GovernanceVotingPower;
+  liveProposals: number | null;
+  treasury: GovernanceTreasury;
+  chainEpoch: number | null;
 };
+
+/** The response remains additive for legacy callers. */
+export type Metrics = GovernanceOutlookMetrics;

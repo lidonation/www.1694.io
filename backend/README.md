@@ -1,3 +1,21 @@
+## Governance Outlook metrics
+
+`GET /misc/metrics` keeps the existing six metrics and adds `votingPower`,
+`liveProposals`, `treasury`, `epoch`, `updatedAt` and `chainEpoch`.
+Amounts are full ada numbers. The split is alias-deduplicated; legacy
+`totalVotingPower` retains its original scope, so use `votingPower.total` for
+its bar. Null freshness or treasury values mean unknown, never current or zero.
+
+`KOIOS_TREASURY_URL` is optional and must be the HTTPS native Koios API base for
+the same network as the configured Cardano gateway (`src/koios`). Unset leaves treasury unavailable.
+The balance is requested at `chainEpoch`; no gateway credentials go to Koios.
+Responses are cached and concurrent requests coalesced for 60 seconds.
+
+See the [contract and rollout checks](../docs/specs/governance-outlook-metrics.md).
+To run SQL and HTTP integration tests, point `METRICS_TEST_DATABASE_URL` at a
+local disposable PostgreSQL database and run `pnpm test --maxWorkers=6`.
+Fixtures are session-local temporary tables. Never use production for local tests.
+
 > Runtime: Node 26.13.1 LTS, pnpm 12.21.0 (`pnpm install --frozen-lockfile`). Request validation: Zod, see [backend request validation](../docs/specs/backend-request-validation.md). See [release 2 dependency/rollout notes](../docs/dependency-upgrades-2.0.md). `pnpm typecheck` checks application, unit/integration tests and scripts; `pnpm test --maxWorkers=6` runs the Vitest unit suite.
 
 <p align="center">
