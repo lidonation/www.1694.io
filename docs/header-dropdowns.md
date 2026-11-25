@@ -43,17 +43,23 @@ recipient or a misleading Connect action. Live signed-in notification delivery i
 blocked on this existing data/auth integration; query-state tests use explicit
 recipient fixtures. Do not mark #257 complete on these tests alone.
 
+An all-read inbox shows the caught-up message above its read items, so each
+keeps Mark as unread; Mark all read appears only while something is unread.
+
 Preferences is not rendered until #325 supplies a functional dialog. #281 owns
 multiple-profile selection and the full account-menu variants. The legacy
 SliderMenu and WalletInfoCard remain mounted by mobile navigation; #258 owns that
-replacement. No deletion is safe yet. The two existing WalletConnection browser
+replacement, so neither is deleted. Only their header-specific paths go: the
+`renderTrigger` slot and `HeaderTrigger` types, and the orphaned
+`SingleNotification` item. The two existing WalletConnection browser
 specs remain in the baseline quarantine for obsolete modal selectors and a real
 wallet requirement (#287); no real-wallet connection is claimed here.
 
 Unit verification: `pnpm exec vitest run --maxWorkers=6` (503 tests), `pnpm format`,
 `pnpm lint` (348 pre-existing warnings, no errors), `pnpm typecheck`, `pnpm build`,
 and `pnpm test:icons-bundle`. NotificationDropdown tests supersede the obsolete
-notification presentation test in HeaderControls; the legacy wallet test remains.
+notification presentation test in HeaderControls, which now covers the legacy
+mobile wallet card.
 Browser coverage lives in `cypress/e2e/Header/dropdowns.cy.ts` and the existing
 header suite. Enter uses trusted CDP text events because Cypress 16.3.0's
 `cy.press(ENTER)` emits keydown/up without the text event needed for a native click.

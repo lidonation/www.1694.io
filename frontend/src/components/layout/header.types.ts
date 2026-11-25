@@ -1,13 +1,3 @@
-import type { MouseEventHandler, ReactNode } from 'react';
-
-export type HeaderTriggerProps = {
-  onClick: MouseEventHandler<HTMLButtonElement>;
-  'aria-expanded': boolean;
-  'aria-controls'?: string;
-};
-
-export type HeaderTrigger = (props: HeaderTriggerProps) => ReactNode;
-
 export const headerDestinations = {
   home: '/',
   dreps: '/dreps/list',
