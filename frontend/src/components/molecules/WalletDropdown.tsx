@@ -54,21 +54,23 @@ export function WalletDropdown() {
     }
   }
 
-  function destination(value: string, text: string, href: string) {
+  // Same draft hand-off as the profile card's Edit action.
+  function startProfileEdit() {
+    setUserInfo({ dRepClaimInfo: { dRepIDToClaimBech32: profileId } });
+    setItemToLocalStorage('isUpdating', true);
+  }
+
+  function destination(
+    value: string,
+    text: string,
+    href: string,
+    onSelect?: () => void,
+  ) {
     return (
       <MenuItem
         value={value}
         render={<Link href={href} />}
-        onSelect={
-          value === 'edit'
-            ? () => {
-                setUserInfo({
-                  dRepClaimInfo: { dRepIDToClaimBech32: profileId },
-                });
-                setItemToLocalStorage('isUpdating', true);
-              }
-            : undefined
-        }
+        onSelect={onSelect}
         className={`${rowClass} data-highlighted:bg-state-hover`}
       >
         {text}
@@ -81,6 +83,7 @@ export function WalletDropdown() {
       pendingAnnouncement={t('signingOut')}
       onOpenChange={(open, details) => {
         if (open && isConnecting) details.cancel();
+        else if (open) setSignoutError(false);
       }}
       onAction={(value) => {
         if (value === 'connect') return openModal(ModalType.LOGIN);
@@ -121,11 +124,7 @@ export function WalletDropdown() {
             )}
           </span>
         </TooltipTrigger>
-        <TooltipContent
-          side="bottom"
-          sideOffset={8}
-          className="bg-surface-raised border-border-control type-caption rounded-small border px-2 py-1"
-        >
+        <TooltipContent side="bottom" sideOffset={8} className="bg-surface-raised border-border-control type-caption rounded-small border px-2 py-1">
           {label}
         </TooltipContent>
       </Tooltip>
@@ -178,7 +177,12 @@ export function WalletDropdown() {
                   t('myProfile'),
                   routes.profile(profileId),
                 )}
-                {destination('edit', t('editProfile'), routes.edit)}
+                {destination(
+                  'edit',
+                  t('editProfile'),
+                  routes.edit,
+                  startProfileEdit,
+                )}
                 {destination('note', t('writeNote'), routes.note)}
               </>
             )}

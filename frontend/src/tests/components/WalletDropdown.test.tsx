@@ -181,6 +181,24 @@ test('failed signout is visible and can be retried', async () => {
   });
   expect(state.disconnect).toHaveBeenCalledTimes(2);
 });
+test('a failed signout notice clears when the menu is reopened', async () => {
+  state.connected = true;
+  state.disconnect.mockRejectedValueOnce(new Error('offline'));
+  renderUi(<WalletDropdown />);
+  await open();
+  await act(async () => {
+    fireEvent.click(
+      screen.getByRole('menuitem', { name: 'Sign out / switch wallet' }),
+    );
+  });
+  expect(await screen.findByRole('alert')).toBeVisible();
+  fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' });
+  expect(
+    await screen.findByRole('button', { name: /^Wallet/ }),
+  ).toHaveAttribute('aria-expanded', 'false');
+  await open();
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+});
 test('agent can open and operate the named wallet menu', async () => {
   renderUi(<WalletDropdown />);
   await act(async () => {
