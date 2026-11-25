@@ -47,7 +47,9 @@
     "notificationsFailed": "Could not load notifications."
   },
   "home": {
-    "title": "1694.io"
+    "title": "1694.io",
+    "comingLater": "The new home page is coming later. You can still read CIP-1694.",
+    "readCip": "Read CIP-1694"
   },
   "learn": {
     "cip1694": "CIP-1694"
@@ -136,5 +138,12 @@
     "entities": "Cardano Entities",
     "sourceCode": "Source code",
     "independence": "An independent public record. Not affiliated with GovTool."
+  },
+  "comingLater": {
+    "badge": "Page to build later",
+    "home": "Go to home",
+    "analytics": "Charts behind the Governance Outlook figures.",
+    "pulse": "The full activity feed: votes, notes and delegations.",
+    "constitution": "The constitution in force, its history and its guardrails."
   }
 }

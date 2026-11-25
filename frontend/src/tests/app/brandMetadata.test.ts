@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import manifest from '@/app/manifest';
-import { brandMetadata } from '@/lib/brandMetadata';
+import { brandMetadata, siteName, siteTitle } from '@/lib/brandMetadata';
 
 test('manifest has same-origin launch scope and the approved install icons', () => {
   const data = manifest();
@@ -79,4 +79,10 @@ test('Next layout uses the icon/manifest metadata with no stale file override', 
     '...brandMetadata',
   );
   expect(existsSync('src/app/favicon.ico')).toBe(false);
+});
+
+test('one site name feeds the manifest and every branded page title', () => {
+  expect(siteName).toBe('1694.io');
+  expect(siteTitle('Home')).toBe('Home | 1694.io');
+  expect(siteTitle('%s')).toBe('%s | 1694.io');
 });

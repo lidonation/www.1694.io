@@ -47,7 +47,9 @@
     "notificationsFailed": "Benachrichtigungen konnten nicht geladen werden."
   },
   "home": {
-    "title": "1694.io"
+    "title": "1694.io",
+    "comingLater": "Die neue Startseite folgt später. CIP-1694 können Sie weiterhin lesen.",
+    "readCip": "CIP-1694 lesen"
   },
   "learn": {
     "cip1694": "CIP-1694"
@@ -136,5 +138,12 @@
     "entities": "Cardano-Organisationen",
     "sourceCode": "Quellcode",
     "independence": "Ein unabhängiges öffentliches Verzeichnis. Nicht mit GovTool verbunden."
+  },
+  "comingLater": {
+    "badge": "Diese Seite folgt später",
+    "home": "Zur Startseite",
+    "analytics": "Diagramme zu den Zahlen des Governance-Ausblicks.",
+    "pulse": "Der vollständige Aktivitätsverlauf: Abstimmungen, Notizen und Delegationen.",
+    "constitution": "Die geltende Verfassung, ihre Geschichte und ihre Leitplanken."
   }
 }

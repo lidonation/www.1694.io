@@ -47,7 +47,9 @@
     "notificationsFailed": "Imeshindikana kupakia arifa."
   },
   "home": {
-    "title": "1694.io"
+    "title": "1694.io",
+    "comingLater": "Ukurasa mpya wa mwanzo unakuja baadaye. Bado unaweza kusoma CIP-1694.",
+    "readCip": "Soma CIP-1694"
   },
   "learn": {
     "cip1694": "CIP-1694"
@@ -136,5 +138,12 @@
     "entities": "Mashirika ya Cardano",
     "sourceCode": "Msimbo chanzo",
     "independence": "Rekodi huru ya umma. Haihusiani na GovTool."
+  },
+  "comingLater": {
+    "badge": "Ukurasa utajengwa baadaye",
+    "home": "Nenda mwanzo",
+    "analytics": "Chati zinazoeleza takwimu za muhtasari wa utawala.",
+    "pulse": "Mtiririko kamili wa shughuli: kura, madokezo na ukabidhi.",
+    "constitution": "Katiba inayotumika, historia yake na mipaka yake."
   }
 }

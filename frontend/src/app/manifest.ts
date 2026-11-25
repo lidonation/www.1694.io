@@ -1,10 +1,11 @@
 import type { MetadataRoute } from 'next';
+import { siteName } from '@/lib/brandMetadata';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: '/',
-    name: '1694.io',
-    short_name: '1694.io',
+    name: siteName,
+    short_name: siteName,
     description: 'The independent public record of Cardano representatives.',
     start_url: '/',
     scope: '/',
