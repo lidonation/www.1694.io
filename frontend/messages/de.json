@@ -61,5 +61,23 @@
     "aboutVotes": "Über diese Stimmen",
     "votesTitle": "Erfasste Stimmen",
     "votesDescription": "Es werden nur On-Chain-Stimmen gezählt."
+  },
+  "walletMenu": {
+    "wallet": "Wallet",
+    "walletConnected": "Wallet, verbunden",
+    "connecting": "Wallet wird verbunden",
+    "noWallet": "Keine Wallet verbunden",
+    "connected": "Verbunden",
+    "loginFile": "Mit einer Anmeldedatei angemeldet",
+    "connect": "Wallet verbinden",
+    "myProfile": "Mein DRep-Profil",
+    "editProfile": "Profil bearbeiten",
+    "writeNote": "Notiz schreiben",
+    "myVoter": "Meine Wählerseite",
+    "claimProfile": "DRep-Profil beanspruchen",
+    "switchWallet": "Abmelden / Wallet wechseln",
+    "signOut": "Abmelden",
+    "signingOut": "Abmeldung läuft",
+    "signoutError": "Abmelden fehlgeschlagen. Versuche es erneut."
   }
 }

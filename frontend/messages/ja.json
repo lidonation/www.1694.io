@@ -61,5 +61,23 @@
     "aboutVotes": "これらの投票について",
     "votesTitle": "記録された投票",
     "votesDescription": "オンチェーンの投票のみを集計します。"
+  },
+  "walletMenu": {
+    "wallet": "ウォレット",
+    "walletConnected": "ウォレット、接続済み",
+    "connecting": "ウォレットに接続中",
+    "noWallet": "ウォレット未接続",
+    "connected": "接続済み",
+    "loginFile": "ログインファイルでサインイン中",
+    "connect": "ウォレットを接続",
+    "myProfile": "自分のDRepプロフィール",
+    "editProfile": "プロフィールを編集",
+    "writeNote": "ノートを書く",
+    "myVoter": "自分の投票者ページ",
+    "claimProfile": "DRepプロフィールを取得",
+    "switchWallet": "サインアウト / ウォレット切替",
+    "signOut": "サインアウト",
+    "signingOut": "サインアウト中",
+    "signoutError": "サインアウトできませんでした。再試行してください。"
   }
 }

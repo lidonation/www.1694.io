@@ -61,5 +61,23 @@
     "aboutVotes": "About these votes",
     "votesTitle": "Recorded votes",
     "votesDescription": "Only on-chain votes are counted."
+  },
+  "walletMenu": {
+    "wallet": "Wallet",
+    "walletConnected": "Wallet, connected",
+    "connecting": "Connecting wallet",
+    "noWallet": "No wallet connected",
+    "connected": "Connected",
+    "loginFile": "Signed in with a login file",
+    "connect": "Connect wallet",
+    "myProfile": "My DRep profile",
+    "editProfile": "Edit profile",
+    "writeNote": "Write a note",
+    "myVoter": "My voter page",
+    "claimProfile": "Claim a DRep profile",
+    "switchWallet": "Sign out / switch wallet",
+    "signOut": "Sign out",
+    "signingOut": "Signing out",
+    "signoutError": "We could not sign you out. Try again."
   }
 }

@@ -61,5 +61,23 @@
     "aboutVotes": "关于这些投票",
     "votesTitle": "已记录投票",
     "votesDescription": "仅统计链上投票。"
+  },
+  "walletMenu": {
+    "wallet": "钱包",
+    "walletConnected": "钱包，已连接",
+    "connecting": "正在连接钱包",
+    "noWallet": "未连接钱包",
+    "connected": "已连接",
+    "loginFile": "使用登录文件登录",
+    "connect": "连接钱包",
+    "myProfile": "我的 DRep 资料",
+    "editProfile": "编辑资料",
+    "writeNote": "撰写笔记",
+    "myVoter": "我的投票者页面",
+    "claimProfile": "认领 DRep 资料",
+    "switchWallet": "退出 / 切换钱包",
+    "signOut": "退出",
+    "signingOut": "正在退出",
+    "signoutError": "无法退出，请重试。"
   }
 }

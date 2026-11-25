@@ -61,5 +61,23 @@
     "aboutVotes": "Kuhusu kura hizi",
     "votesTitle": "Kura zilizorekodiwa",
     "votesDescription": "Ni kura za kwenye mnyororo pekee zinazohesabiwa."
+  },
+  "walletMenu": {
+    "wallet": "Pochi",
+    "walletConnected": "Pochi imeunganishwa",
+    "connecting": "Inaunganisha pochi",
+    "noWallet": "Hakuna pochi iliyounganishwa",
+    "connected": "Imeunganishwa",
+    "loginFile": "Umeingia kwa faili ya kuingia",
+    "connect": "Unganisha pochi",
+    "myProfile": "Wasifu wangu wa DRep",
+    "editProfile": "Hariri wasifu",
+    "writeNote": "Andika dokezo",
+    "myVoter": "Ukurasa wangu wa mpiga kura",
+    "claimProfile": "Dai wasifu wa DRep",
+    "switchWallet": "Ondoka / badilisha pochi",
+    "signOut": "Ondoka",
+    "signingOut": "Inaondoka",
+    "signoutError": "Hatukuweza kukuondoa. Jaribu tena."
   }
 }

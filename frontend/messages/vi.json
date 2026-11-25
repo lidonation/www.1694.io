@@ -61,5 +61,23 @@
     "aboutVotes": "Về các phiếu này",
     "votesTitle": "Phiếu đã ghi nhận",
     "votesDescription": "Chỉ tính các phiếu trên chuỗi."
+  },
+  "walletMenu": {
+    "wallet": "Ví",
+    "walletConnected": "Ví đã kết nối",
+    "connecting": "Đang kết nối ví",
+    "noWallet": "Chưa kết nối ví",
+    "connected": "Đã kết nối",
+    "loginFile": "Đăng nhập bằng tệp",
+    "connect": "Kết nối ví",
+    "myProfile": "Hồ sơ DRep của tôi",
+    "editProfile": "Sửa hồ sơ",
+    "writeNote": "Viết ghi chú",
+    "myVoter": "Trang cử tri của tôi",
+    "claimProfile": "Nhận hồ sơ DRep",
+    "switchWallet": "Đăng xuất / đổi ví",
+    "signOut": "Đăng xuất",
+    "signingOut": "Đang đăng xuất",
+    "signoutError": "Không thể đăng xuất. Hãy thử lại."
   }
 }
