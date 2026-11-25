@@ -112,7 +112,10 @@ Severity: **High** blocks a primary job or misleads; **Medium** causes friction;
 │       ├── Votes                /dreps/[id]/votes
 │       └── Delegators           /dreps/[id]/delegators
 ├── Proposals                    /proposals            budget proposals by cycle (D2)
-│   └── Proposal                 /proposals/[id]
+│   ├── Proposal                 /proposals/[id]
+│   └── On chain                 /cardano-governance-actions            governance actions (#361, spec 14); Off chain is /cardano-governance-proposals (spec 09)
+│       └── Governance action    /cardano-governance-actions/[id]
+│           └── Votes            /cardano-governance-actions/[id]/votes   who voted, and how (spec 14, section 5.10)
 ├── Learn
 │   ├── About DReps              /dreps                kept, linked from the directory (#232)
 │   ├── CIP-1694                 /learn/cip-1694       moved from / (D1)
@@ -207,6 +210,7 @@ State columns: **L** loading · **E** empty · **Er** error / source unavailable
 | Voter impact | #241 | ✓ | ✓ | ✓ | ✓ | – | – | — |
 | GovTool handoff | #241 | – | – | – | – | – | – | mainnet / preview destination; external marker |
 | Budget proposals list and detail | #245 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | cycle selector; closed cycle (read-only results) vs open cycle; stale warning; poll vote and comment as a DRep |
+| Governance actions list and governance action page | #361 | ✓ | ✓ | ✓ | ✓ | – | – | each of the seven types; each status; which voting bodies vote; no votes yet; anchor unreachable or hash mismatch; treasury figures (a return of 0, not attributable, not published, milestones); mandate and cycle label (a year, a round name, a version number); who voted and how; the link set under each governance action view; also drawn at 1536 px ([spec 14](14-governance-actions.md), section 7) |
 | Note on the timeline, note detail | #242 | ✓ | ✓ | ✓ | – | – | ✓ | visibility: everyone / delegators only / myself; reactions; comments |
 | New / edit note | #242 | ✓ | – | ✓ | – | ✓ | ✓ | validation; link and file attachment; unsaved changes; redirect after create |
 
