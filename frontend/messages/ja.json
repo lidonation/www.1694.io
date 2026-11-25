@@ -99,5 +99,23 @@
     "markUnreadItem": "{title}を未読にする",
     "updateError": "通知を更新できませんでした。再試行してください。",
     "sessionUnavailable": "このセッションでは通知を利用できません。"
+  },
+  "footer": {
+    "siteLine": "Cardano Voltaire ガバナンス＆トレジャリー・エクスプローラー",
+    "explore": "探索",
+    "elsewhere": "外部サイト",
+    "project": "プロジェクト",
+    "dreps": "DRep",
+    "offChain": "オフチェーン提案",
+    "onChain": "オンチェーンアクション",
+    "analytics": "分析",
+    "pulse": "パルス",
+    "aboutDreps": "DRepについて",
+    "cip1694": "CIP-1694",
+    "notes": "ノート",
+    "mbos": "MBOとグループ",
+    "entities": "Cardanoの組織",
+    "sourceCode": "ソースコード",
+    "independence": "独立した公開記録です。GovToolとは提携していません。"
   }
 }

@@ -99,5 +99,23 @@
     "markUnreadItem": "Mark {title} as unread",
     "updateError": "We could not update notifications. Try again.",
     "sessionUnavailable": "Notifications are unavailable for this session."
+  },
+  "footer": {
+    "siteLine": "Cardano Voltaire Governance & Treasury Explorer",
+    "explore": "Explore",
+    "elsewhere": "Elsewhere",
+    "project": "Project",
+    "dreps": "DReps",
+    "offChain": "Off-chain proposals",
+    "onChain": "On-chain actions",
+    "analytics": "Analytics",
+    "pulse": "Pulse",
+    "aboutDreps": "About DReps",
+    "cip1694": "CIP-1694",
+    "notes": "Notes",
+    "mbos": "MBOs & Groups",
+    "entities": "Cardano Entities",
+    "sourceCode": "Source code",
+    "independence": "An independent public record. Not affiliated with GovTool."
   }
 }

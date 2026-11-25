@@ -99,5 +99,23 @@
     "markUnreadItem": "{title} als ungelesen markieren",
     "updateError": "Benachrichtigungen konnten nicht aktualisiert werden. Versuche es erneut.",
     "sessionUnavailable": "Benachrichtigungen sind für diese Sitzung nicht verfügbar."
+  },
+  "footer": {
+    "siteLine": "Cardano Voltaire Governance- & Treasury-Explorer",
+    "explore": "Entdecken",
+    "elsewhere": "Anderswo",
+    "project": "Projekt",
+    "dreps": "DReps",
+    "offChain": "Off-Chain-Vorschläge",
+    "onChain": "On-Chain-Aktionen",
+    "analytics": "Analysen",
+    "pulse": "Puls",
+    "aboutDreps": "Über DReps",
+    "cip1694": "CIP-1694",
+    "notes": "Notizen",
+    "mbos": "MBOs & Gruppen",
+    "entities": "Cardano-Organisationen",
+    "sourceCode": "Quellcode",
+    "independence": "Ein unabhängiges öffentliches Verzeichnis. Nicht mit GovTool verbunden."
   }
 }

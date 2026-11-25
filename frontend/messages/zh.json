@@ -99,5 +99,23 @@
     "markUnreadItem": "将 {title} 标为未读",
     "updateError": "无法更新通知，请重试。",
     "sessionUnavailable": "此会话无法使用通知。"
+  },
+  "footer": {
+    "siteLine": "Cardano Voltaire 治理与国库浏览器",
+    "explore": "探索",
+    "elsewhere": "其他网站",
+    "project": "项目",
+    "dreps": "DRep",
+    "offChain": "链下提案",
+    "onChain": "链上行动",
+    "analytics": "分析",
+    "pulse": "动态",
+    "aboutDreps": "关于DRep",
+    "cip1694": "CIP-1694",
+    "notes": "笔记",
+    "mbos": "MBO与群组",
+    "entities": "Cardano组织",
+    "sourceCode": "源代码",
+    "independence": "独立的公共记录。与GovTool无关联。"
   }
 }
