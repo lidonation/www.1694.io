@@ -73,7 +73,12 @@ describe('device theme before first paint', () => {
     cy.get('[class~="bg-white"]')
       .first()
       .should('have.css', 'background-color', 'rgb(20, 27, 49)');
-    cy.contains('©').should('have.css', 'color', 'rgb(238, 241, 248)');
+    cy.get('footer').should('have.attr', 'data-theme', 'dark');
+    cy.get('.footer-independence').should(
+      'have.css',
+      'color',
+      'rgb(163, 174, 196)',
+    );
     cy.on('window:before:load', trackFrames);
     cy.reload();
     assertDarkFrames();
@@ -162,6 +167,11 @@ describe('device theme before first paint', () => {
       'color',
       'rgb(238, 241, 248)',
     );
-    cy.contains('©').should('have.css', 'color', 'rgb(238, 241, 248)');
+    cy.get('footer').should('have.attr', 'data-theme', 'dark');
+    cy.get('.footer-independence').should(
+      'have.css',
+      'color',
+      'rgb(163, 174, 196)',
+    );
   });
 });
