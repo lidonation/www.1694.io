@@ -1,3 +1,5 @@
+import { ActivityController } from '../activity/activity.controller';
+import { ActivityService } from '../activity/activity.service';
 import { Module } from '@nestjs/common';
 import { MiscellaneousController } from './miscellaneous.controller';
 import { MiscellaneousService } from './miscellaneous.service';
@@ -7,7 +9,7 @@ import { IpfsService } from 'src/ipfs/ipfs.service';
 
 @Module({
   imports: [BlockfrostModule, KoiosModule],
-  controllers: [MiscellaneousController],
-  providers: [MiscellaneousService, IpfsService],
+  controllers: [MiscellaneousController, ActivityController],
+  providers: [MiscellaneousService, IpfsService, ActivityService],
 })
 export class MiscellaneousModule {}
