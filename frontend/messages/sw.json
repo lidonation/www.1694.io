@@ -61,5 +61,23 @@
     "aboutVotes": "Kuhusu kura hizi",
     "votesTitle": "Kura zilizorekodiwa",
     "votesDescription": "Ni kura za kwenye mnyororo pekee zinazohesabiwa."
+  },
+  "footer": {
+    "siteLine": "Kichunguzi cha Utawala na Hazina cha Cardano Voltaire",
+    "explore": "Gundua",
+    "elsewhere": "Kwingineko",
+    "project": "Mradi",
+    "dreps": "DReps",
+    "offChain": "Mapendekezo nje ya mnyororo",
+    "onChain": "Hatua kwenye mnyororo",
+    "analytics": "Uchanganuzi",
+    "pulse": "Mapigo",
+    "aboutDreps": "Kuhusu DReps",
+    "cip1694": "CIP-1694",
+    "notes": "Madokezo",
+    "mbos": "MBO na Vikundi",
+    "entities": "Mashirika ya Cardano",
+    "sourceCode": "Msimbo chanzo",
+    "independence": "Rekodi huru ya umma. Haihusiani na GovTool."
   }
 }

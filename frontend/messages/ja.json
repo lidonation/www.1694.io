@@ -61,5 +61,23 @@
     "aboutVotes": "これらの投票について",
     "votesTitle": "記録された投票",
     "votesDescription": "オンチェーンの投票のみを集計します。"
+  },
+  "footer": {
+    "siteLine": "Cardano Voltaire ガバナンス＆トレジャリー・エクスプローラー",
+    "explore": "探索",
+    "elsewhere": "外部サイト",
+    "project": "プロジェクト",
+    "dreps": "DRep",
+    "offChain": "オフチェーン提案",
+    "onChain": "オンチェーンアクション",
+    "analytics": "分析",
+    "pulse": "パルス",
+    "aboutDreps": "DRepについて",
+    "cip1694": "CIP-1694",
+    "notes": "ノート",
+    "mbos": "MBOとグループ",
+    "entities": "Cardanoの組織",
+    "sourceCode": "ソースコード",
+    "independence": "独立した公開記録です。GovToolとは提携していません。"
   }
 }

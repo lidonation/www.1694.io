@@ -61,5 +61,23 @@
     "aboutVotes": "Về các phiếu này",
     "votesTitle": "Phiếu đã ghi nhận",
     "votesDescription": "Chỉ tính các phiếu trên chuỗi."
+  },
+  "footer": {
+    "siteLine": "Trình khám phá Quản trị & Ngân quỹ Cardano Voltaire",
+    "explore": "Khám phá",
+    "elsewhere": "Nơi khác",
+    "project": "Dự án",
+    "dreps": "DReps",
+    "offChain": "Đề xuất ngoài chuỗi",
+    "onChain": "Hành động trên chuỗi",
+    "analytics": "Phân tích",
+    "pulse": "Nhịp đập",
+    "aboutDreps": "Về DReps",
+    "cip1694": "CIP-1694",
+    "notes": "Ghi chú",
+    "mbos": "MBO & Nhóm",
+    "entities": "Tổ chức Cardano",
+    "sourceCode": "Mã nguồn",
+    "independence": "Hồ sơ công khai độc lập. Không liên kết với GovTool."
   }
 }
