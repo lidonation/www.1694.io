@@ -71,8 +71,8 @@ Each was re-read in the source at the pinned commit on 19 November 2026. They ar
 | --- | --- |
 | `/cardano-governance-proposals` | **Off chain.** The list for one group and one of its cycles. This document |
 | `/cardano-governance-proposals/{id}` | One proposal or award. This document |
-| `/cardano-governance-actions` | **On chain.** The list of governance actions. Design ticket #361; a labelled placeholder in the prototype |
-| `/cardano-governance-actions/{governance action id}` | One governance action. Where "View the action" leads. #361; placeholder |
+| `/cardano-governance-actions` | **On chain.** The list of governance actions. Designed in [spec 14](14-governance-actions.md) (#361, Penpot page `25 Governance actions`); on page 12 of the prototype the placeholder was replaced by the designed list on 25 November 2026; the placeholders of page 18 stand |
+| `/cardano-governance-actions/{governance action id}` | One governance action. Where "View the action" leads. Designed in [spec 14](14-governance-actions.md) (#361); on page 12 of the prototype the placeholder was replaced by the designed page on 25 November 2026 |
 | `/cardano-mbos-groups` | **MBOs & Groups.** Footer link only. #362; placeholder |
 | `/cardano-funded-entities` | **Cardano Entities.** Footer link only. #364; placeholder |
 
