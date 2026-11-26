@@ -1,0 +1,13 @@
+{
+  "boards": 79,
+  "objects": 6783,
+  "danglingTargets": [],
+  "sourceReused": [
+    "Header",
+    "Footer",
+    "Home entry",
+    "Off-chain entry",
+    "Mandate detail"
+  ],
+  "newCompositionStatus": "draft; card and metric component promotion pending"
+}

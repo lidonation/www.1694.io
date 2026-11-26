@@ -624,3 +624,12 @@ Generator: `ga.py`, executed from the file's generator after `budget.py`, and `p
 | [04 — wallet and ownership](04-wallet-and-ownership.md) section 15.10 | Rule 7: the sentences that replace the line once the page is live (section 6.2 here). Rule 9: the label is "View the action" |
 | [07 — activity and governance](07-activity-and-governance.md) section 8 | The table row for the 1694.io link names its label and points here; rule 13's last sentence points to section 5.2 here |
 | [09 — budget proposals](09-budget-proposals.md) section 3 | The two routes are no longer "placeholder" in the design: they are designed here. On page 12 the two placeholders were replaced by the designed pages on 25 November 2026, and on page 18 the twelve on 26 November 2026; the twenty translated placeholders of page 19 were replaced on 26 November 2026 |
+
+
+## Currency glyph repair — 26 November 2026
+
+Darlington reported missing ADA symbols on the governance-action designs. The text already used a dedicated Noto Sans run for U+20B3 (`₳`); the site’s Source Sans/Serif/Code fonts do not contain this glyph. The served Noto Sans font does contain a non-empty glyph. Inspection found stale text-layout `positionData` with compressed advances; clearing this cache restored the symbol in native Penpot renders without changing text, amounts, font choice or links.
+
+A first six-node check on the desktop action list was written at revision 2129 and rendered before expanding the repair. Revisions 2130–2136 cleared cached positions on **1,752 further currency text objects on page 25** and **124 on page 12** (**1,882 total including the six-node check**). Governance-action copies on pages 18 and 19 had no cached currency positions requiring removal. Read-back confirmed unchanged text/content/links, other objects and layer order. Native mobile-dark action-list and desktop-light action-detail renders show the repaired symbols. This is a design-source repair, not a production application change or a claim of file-wide font correctness.
+
+Method: read the live page; select only currency-bearing text under the governance-action boards; remove `positionData`; replace each text object under the same ID, parent and layer index in a guarded change batch; verify untargeted object hashes and ordering. Never delete the `₳` characters or silently replace the numeric values. Renderer evidence is indexed with the [#362 evidence](evidence/362/index.json), which was being prepared when this regression was reported.

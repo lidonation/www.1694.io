@@ -1463,3 +1463,8 @@ The second write, which added page `19 Budget proposals: languages`, and the thi
 [b-svc-list]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/40888d98c3229823b4d87eb37dcdc0a028833bfd/backend/src/actions-proposals/actions-proposals.service.ts#L58-129
 [t359]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/359
 [t360]: https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/360
+
+
+### Related recipient scope — #362, 26 November 2026
+
+[Spec 15 section 12](15-mbos-and-groups.md#12-approved-recipient-expansion--26-november-2026-revision-2160) adds ordinary own-project recipients, administrators and combined roles to MBOs & Groups. This does not replace S09 process/cycle/decision semantics. A recipient is not automatically an S09 funding-process owner. Keep treasury origin, approval process, administrator and recipient as separate associations to one canonical award; never count an upstream allocation and downstream award twice as recipient income. Recipient proposal/payment/delivery summaries link to established records, not new voting widgets. TxPipe is an explicitly unverified design example; fictional combined-role figures are not research. Catalyst remains future support. No application integration is asserted by this cross-reference.
