@@ -29,7 +29,7 @@ The overhaul covers the service that exists today: DRep identity and discovery, 
 
 ### 3.1 Route inventory
 
-Every page under `frontend/src/app/[locale]/`. Decision is a proposal: **Redesign** (keep the function, redraw it), **Retain** (keep as is, restyle through the shared system only), **Archive** (keep reachable, read-only, out of primary navigation), **Defer** (not in this phase).
+Original audit: every page under `frontend/src/app/[locale]/`; later planned routes are explicitly labelled below and are not claims of implementation. Decision is a proposal: **Redesign** (keep the function, redraw it), **Retain** (keep as is, restyle through the shared system only), **Archive** (keep reachable, read-only, out of primary navigation), **Defer** (not in this phase).
 
 | # | Route | What it is today | Proposed decision | Ticket |
 | --- | --- | --- | --- | --- |
@@ -51,6 +51,8 @@ Every page under `frontend/src/app/[locale]/`. Decision is a proposal: **Redesig
 | 16 | `/voters/[id]` | Voter wallet stats and delegation history | **Redesign** in the profile family | #240 |
 | 17 | `/voters/[id]/impact` | Governance actions the voter's delegation contributed to | **Redesign** in the profile family | #241 |
 | 18 | Not found, loading | Plain 404 that prints the URL; skeleton loaders | **Redesign** in the shell | #237 |
+| 19 | `/cardano-mbos-groups` | Planned footer destination in spec 09; not an existing route in the original audit | **Design**, [spec 15](15-mbos-and-groups.md): five-entry directory with proposed kind/name controls; four funding processes, PRAGMA has none. Design/render evidence pending | #362 |
+| 20 | `/cardano-mbos-groups/<slug>` | New proposed detail route, not an existing implementation | **Design**, [spec 15](15-mbos-and-groups.md): sourced identity/relationships and date-gated process records; separate from entity ownership/claims (#364). Design/render evidence pending | #362 |
 
 Overlays, which are not routes but need designs:
 
