@@ -1,6 +1,28 @@
 import { CardanoApiWallet } from '@/models/wallet';
 
+export type WalletAuthStep = 'connecting' | 'signing' | 'verifying';
+
+export interface WalletAuthProgress {
+  step: WalletAuthStep;
+  stakeAddress?: string;
+}
+
+export type WalletAuthOutcome =
+  | { kind: 'declined'; step: WalletAuthStep }
+  | { kind: 'wrong_network'; walletNetwork: number; expectedNetwork: number }
+  | { kind: 'verification_failed' }
+  | { kind: 'failed' }
+  | { kind: 'cancelled' };
+
+export interface WalletConnectOptions {
+  walletName: string;
+  silent?: boolean;
+  signal?: AbortSignal;
+  onProgress?: (progress: WalletAuthProgress) => void;
+}
+
 export interface AuthResult {
+  outcome?: WalletAuthOutcome;
   success: boolean;
   accountInfo?: AccountInfo;
   walletApi?: CardanoApiWallet;

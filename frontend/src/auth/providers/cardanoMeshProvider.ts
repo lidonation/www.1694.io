@@ -1,7 +1,10 @@
+import type { BrowserWallet } from '@meshsdk/core';
 import {
   AuthenticationProvider,
   AccountInfo,
   AuthResult,
+  WalletConnectOptions,
+  WalletAuthStep,
 } from '../../../types/auth';
 import { CardanoApiWallet } from '@/models/wallet';
 import {
@@ -16,44 +19,95 @@ import { CONFIGURED_NETWORK_ID } from '@/constants';
 import { getDRepRegStatus } from '@/services/requests/getDRepRegStatus';
 
 export class CardanoMeshProvider implements AuthenticationProvider {
-  private wallet: any | null = null;
-  private walletName: string | null = null;
   private connected: boolean = false;
   private accountInfo: AccountInfo | null = null;
+  private connectionAttempt = 0;
 
   supportsMessageSigning = true;
   supportsColdWallet = false;
 
-  async connect(walletName: string, params?: any): Promise<AuthResult> {
+  async connect(
+    input: string | WalletConnectOptions,
+    params?: Pick<WalletConnectOptions, 'silent' | 'signal' | 'onProgress'>,
+  ): Promise<AuthResult> {
+    const options: WalletConnectOptions =
+      typeof input === 'string' ? { walletName: input, ...params } : input;
+    const { walletName, signal, onProgress } = options;
+    const attempt = ++this.connectionAttempt;
+    let step: WalletAuthStep = 'connecting';
+    const checkCancelled = () => {
+      signal?.throwIfAborted();
+      if (attempt !== this.connectionAttempt)
+        throw new Error('Superseded connection');
+    };
+    const isDeclined = (error: unknown) => {
+      let code =
+        error && typeof error === 'object' && 'code' in error
+          ? error.code
+          : undefined;
+      // Mesh wraps CIP-30 enable errors in this exact envelope, losing the code property.
+      if (error instanceof Error) {
+        const wrapped = error.message.match(
+          /^\[BrowserWallet\] An error occurred during enable: (.+)\.$/,
+        );
+        if (wrapped) {
+          try {
+            code = JSON.parse(wrapped[1])?.code;
+          } catch {}
+        }
+      }
+      return code === -3 || (step === 'signing' && code === 3);
+    };
     try {
+      checkCancelled();
+      onProgress?.({ step });
       if (typeof window === 'undefined') {
         throw new Error('Connection must be initiated from the browser');
       }
 
       const { BrowserWallet } = await import('@meshsdk/core');
 
+      let wallet: BrowserWallet;
       try {
-        this.wallet = await BrowserWallet.enable(walletName, [{ cip: 95 }]);
+        wallet = await BrowserWallet.enable(walletName, [{ cip: 95 }]);
       } catch (e) {
-        this.wallet = await BrowserWallet.enable(walletName);
+        if (isDeclined(e)) throw e;
+        checkCancelled();
+        wallet = await BrowserWallet.enable(walletName);
       }
 
-      if (!this.wallet) {
+      checkCancelled();
+      if (!wallet) {
         throw new Error(`Failed to enable wallet: ${walletName}`);
       }
-      this.walletName = walletName;
-
-      const network = await this.wallet.getNetworkId();
+      const network = await wallet.getNetworkId();
+      checkCancelled();
 
       if (network !== CONFIGURED_NETWORK_ID) {
-        const networkName =
-          CONFIGURED_NETWORK_ID === 1 ? 'Mainnet' : 'Testnet/Preview';
-        throw new Error(
-          `Wallet network mismatch. Please switch your wallet to ${networkName}.`,
-        );
+        await this.disconnect();
+        return {
+          success: false,
+          outcome: {
+            kind: 'wrong_network',
+            walletNetwork: network,
+            expectedNetwork: CONFIGURED_NETWORK_ID,
+          },
+        };
       }
 
-      const info = await this.fetchAccountInfo(params);
+      const info = await this.fetchAccountInfo(wallet, walletName, {
+        ...options,
+        onSigning: (stakeAddress: string) => {
+          checkCancelled();
+          step = 'signing';
+          onProgress?.({ step, stakeAddress });
+        },
+      });
+      checkCancelled();
+      const walletApi = (await window.cardano[
+        walletName
+      ].enable()) as CardanoApiWallet;
+      checkCancelled();
       this.accountInfo = info;
       this.connected = true;
 
@@ -62,11 +116,12 @@ export class CardanoMeshProvider implements AuthenticationProvider {
       return {
         success: true,
         accountInfo: info,
-        walletApi: (await window.cardano[
-          walletName
-        ].enable()) as CardanoApiWallet,
+        walletApi,
       };
     } catch (error) {
+      if (attempt === this.connectionAttempt) await this.disconnect();
+      if (signal?.aborted || attempt !== this.connectionAttempt)
+        return { success: false, outcome: { kind: 'cancelled' } };
       const errorMessage =
         error instanceof Error
           ? error.message
@@ -76,6 +131,9 @@ export class CardanoMeshProvider implements AuthenticationProvider {
 
       return {
         success: false,
+        outcome: isDeclined(error)
+          ? { kind: 'declined', step }
+          : { kind: 'failed' },
         error:
           errorMessage === 'undefined'
             ? 'Unknown wallet error (connection rejected or timed out)'
@@ -93,8 +151,6 @@ export class CardanoMeshProvider implements AuthenticationProvider {
   }
 
   async disconnect(): Promise<void> {
-    this.wallet = null;
-    this.walletName = null;
     this.connected = false;
     this.accountInfo = null;
     removeItemFromLocalStorage(`${WALLET_LS_KEY}_name`);
@@ -110,13 +166,17 @@ export class CardanoMeshProvider implements AuthenticationProvider {
     return this.accountInfo;
   }
 
-  private async fetchAccountInfo(params?: any): Promise<AccountInfo> {
-    if (!this.wallet) throw new Error('Wallet not enabled');
-
+  private async fetchAccountInfo(
+    wallet: BrowserWallet,
+    walletName: string,
+    params: WalletConnectOptions & {
+      onSigning: (stakeAddress: string) => void;
+    },
+  ): Promise<AccountInfo> {
     const { convertAddressToBech32 } = await import('@/lib');
 
     // Use the low-level wallet API for signing to avoid Bech32 issues in high-level SDKs
-    const walletApi = await window.cardano[this.walletName!].enable();
+    const walletApi = await window.cardano[walletName].enable();
 
     const rawAddress = await walletApi.getChangeAddress();
 
@@ -131,7 +191,7 @@ export class CardanoMeshProvider implements AuthenticationProvider {
       throw new Error(`Invalid change address: ${String(e)}`);
     }
 
-    const balance = await this.wallet.getLovelace();
+    const balance = await wallet.getLovelace();
     const hexRewardAddresses = await walletApi.getRewardAddresses();
 
     if (!hexRewardAddresses || hexRewardAddresses.length === 0) {
@@ -172,6 +232,8 @@ export class CardanoMeshProvider implements AuthenticationProvider {
       const message = 'Please verify your identity';
       const payloadHex = Buffer.from(message).toString('hex');
 
+      params?.signal?.throwIfAborted();
+      params?.onSigning?.(stakeKeyBech32);
       // Sign using the low-level API with the hex address
       const signedData = await walletApi.signData(stakeKeyHex, payloadHex);
       loginCredentials = {

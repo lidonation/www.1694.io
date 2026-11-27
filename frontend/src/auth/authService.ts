@@ -15,11 +15,37 @@ import { CardanoApiWallet } from '@/models/wallet';
 import { userLogin } from '@/services/requests/userLogin';
 import { LOGIN_TOKEN_1694 } from '@/constants/storage';
 
+function awaitAuthOperation<T>(
+  operation: Promise<T>,
+  signal?: AbortSignal,
+): Promise<T | undefined> {
+  if (!signal) return operation;
+  return new Promise((resolve, reject) => {
+    const abort = () => {
+      signal.removeEventListener('abort', abort);
+      resolve(undefined);
+    };
+    signal.addEventListener('abort', abort, { once: true });
+    operation.then(
+      (result) => {
+        signal.removeEventListener('abort', abort);
+        resolve(result);
+      },
+      (error) => {
+        signal.removeEventListener('abort', abort);
+        reject(error);
+      },
+    );
+    if (signal.aborted) abort();
+  });
+}
+
 /**
  * Service that coordinates different authentication providers
  */
 export class AuthenticationService {
   private providers: Record<string, AuthenticationProvider> = {};
+  private authenticationAttempt = 0;
   private activeProvider: AuthMethod | null = null;
   private walletApi: CardanoApiWallet | undefined = undefined;
 
@@ -52,19 +78,39 @@ export class AuthenticationService {
       return { success: false, error: `Provider ${providerName} not found` };
     }
 
+    const attempt = ++this.authenticationAttempt;
+    const cancelled = () =>
+      params?.signal?.aborted || attempt !== this.authenticationAttempt;
     try {
-      const result = await provider.connect(params);
-      if (!result.success) {
-        throw new Error(result?.error || 'An error occured');
+      const result = await awaitAuthOperation(
+        provider.connect(params),
+        params?.signal,
+      );
+      if (!result || cancelled()) {
+        if (attempt === this.authenticationAttempt) await provider.disconnect();
+        return { success: false, outcome: { kind: 'cancelled' } };
       }
-      const loginRes = await this.login({
-        signature: result.accountInfo.loginCredentials.signature,
-        signatureKey: result.accountInfo.loginCredentials.key,
-        stakeKey: result.accountInfo.stakeKeyBech32,
-        method: providerName as AuthMethod,
+      if (!result.success) return result;
+      params?.onProgress?.({
+        step: 'verifying',
+        stakeAddress: result.accountInfo?.stakeKeyBech32,
       });
+      const loginRes = await awaitAuthOperation(
+        this.login({
+          signature: result.accountInfo.loginCredentials.signature,
+          signatureKey: result.accountInfo.loginCredentials.key,
+          stakeKey: result.accountInfo.stakeKeyBech32,
+          method: providerName as AuthMethod,
+        }),
+        params?.signal,
+      );
+      if (!loginRes || cancelled()) {
+        if (attempt === this.authenticationAttempt) await provider.disconnect();
+        return { success: false, outcome: { kind: 'cancelled' } };
+      }
       if (!loginRes.success) {
-        throw new Error(loginRes?.error || 'An error occured');
+        await provider.disconnect();
+        return { success: false, outcome: { kind: 'verification_failed' } };
       }
       setItemToLocalStorage(LOGIN_TOKEN_1694, loginRes.response.access_token);
       this.setActiveProvider(providerName);

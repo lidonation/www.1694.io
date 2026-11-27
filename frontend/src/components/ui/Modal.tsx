@@ -8,6 +8,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@ui-sdk/react/dialog';
+import { useEffect, useRef } from 'react';
+import { cx } from './classes';
 import { useTranslations } from 'next-intl';
 import { IconButton } from './IconButton';
 import type { ModalProps } from './navigation.types';
@@ -15,6 +17,9 @@ import type { ModalProps } from './navigation.types';
 export type { ModalProps } from './navigation.types';
 
 export function Modal({
+  size = 'default',
+  focusTitle = false,
+  hideCloseButton = false,
   open,
   defaultOpen,
   onOpenChange,
@@ -24,6 +29,19 @@ export function Modal({
   actions,
 }: ModalProps) {
   const t = useTranslations('common');
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (!focusTitle || open === false) return;
+    const heading = titleRef.current;
+    const dialog = heading?.closest('[role="dialog"]');
+    if (
+      heading &&
+      dialog &&
+      !dialog.contains(heading.ownerDocument.activeElement)
+    ) {
+      heading.focus({ preventScroll: true });
+    }
+  }, [focusTitle, open, title]);
   return (
     <Dialog
       open={open}
@@ -32,16 +50,39 @@ export function Modal({
     >
       {trigger ? <DialogTrigger render={trigger} /> : null}
       <DialogBackdrop className="bg-overlay-scrim fixed inset-0" />
-      <DialogContent className="rounded-large border-border-subtle bg-surface-raised text-text-primary fixed inset-0 m-auto grid h-fit max-h-[calc(100dvh-24px)] w-[calc(100%-24px)] max-w-88 grid-rows-[auto_minmax(0,1fr)_auto] border">
+      <DialogContent
+        initialFocus={focusTitle ? () => titleRef.current : undefined}
+        className={cx(
+          'rounded-large border-border-subtle bg-surface-raised text-text-primary fixed inset-0 m-auto grid h-fit max-h-[calc(100dvh-24px)] grid-rows-[auto_minmax(0,1fr)_auto] border',
+          size === 'wallet'
+            ? 'w-[calc(100%-32px)] max-w-none md:max-w-120'
+            : 'w-[calc(100%-24px)] max-w-88',
+        )}
+      >
         <div className="flex items-start justify-between gap-4 ps-6 pe-3 pt-3">
-          <DialogTitle className="type-title-sm pt-3">{title}</DialogTitle>
-          <DialogClose render={<IconButton icon="x" label={t('close')} />} />
+          <DialogTitle
+            ref={titleRef}
+            tabIndex={focusTitle ? -1 : undefined}
+            className="type-title-sm pt-3"
+          >
+            {title}
+          </DialogTitle>
+          {!hideCloseButton && (
+            <DialogClose render={<IconButton icon="x" label={t('close')} />} />
+          )}
         </div>
         <div className="type-body-small overflow-y-auto px-6 pt-3">
           {children}
         </div>
         {actions ? (
-          <div className="flex flex-wrap items-center gap-3 px-6 pt-8 pb-5">
+          <div
+            className={cx(
+              'flex gap-3 px-6 pt-8 pb-5',
+              size === 'wallet'
+                ? 'flex-col items-stretch md:flex-row md:items-center [&>*]:w-full md:[&>*]:w-auto'
+                : 'flex-wrap items-center',
+            )}
+          >
             {actions}
           </div>
         ) : (

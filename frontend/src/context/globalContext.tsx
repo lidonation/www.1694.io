@@ -1,4 +1,5 @@
 'use client';
+import type { AuthResult } from '../../types/auth';
 import React, {
   createContext,
   useContext,
@@ -46,7 +47,7 @@ import getEpochParams from '@/services/requests/getEpochParams';
 import getFirstEpoch from '@/services/requests/getFIrstEpoch';
 import { getItemFromIndexedDB } from '@/lib/indexedDb';
 import { ProfileWorkflowStepKey } from '@/lib/enums';
-import { ChooseWalletModal } from '@/components/organisms';
+import { SignedInNotice } from '@/components/organisms/SignedInNotice';
 import { UserLoginModal } from '@/components/organisms/UserLoginModal';
 import {
   ActionModal,
@@ -156,13 +157,7 @@ interface WalletContextType {
   firstEpoch?: number;
   walletApi?: CardanoApiWallet;
   activeWallet: AuthMethod | null;
-  connectWallet: (
-    method: string,
-    params?: any,
-  ) => Promise<{
-    success: boolean;
-    error?: string;
-  }>;
+  connectWallet: (method: string, params?: any) => Promise<AuthResult>;
   signMessage: (
     message: string,
     signingKey?: string,
@@ -214,7 +209,6 @@ interface WalletContextType {
 }
 
 export enum ModalType {
-  WALLET_LIST = 'walletList',
   LOGIN = 'login',
   USERNAME = 'username',
   DREP_ERROR = 'drepError',
@@ -224,9 +218,6 @@ export enum ModalType {
 }
 
 export type ModalProps = {
-  [ModalType.WALLET_LIST]: {
-    hideCloseButton?: boolean;
-  };
   [ModalType.LOGIN]: {
     hideCloseButton?: boolean;
   };
@@ -249,11 +240,6 @@ export type ModalProps = {
 };
 
 interface ModalContextState {
-  walletListModal: {
-    isOpen: boolean;
-    hideCloseButton: boolean;
-  };
-
   loginModal: {
     isOpen: boolean;
     hideCloseButton: boolean;
@@ -296,10 +282,6 @@ interface ModalContextActions {
 interface ModalContextType extends ModalContextState, ModalContextActions {}
 
 const defaultModalState: ModalContextState = {
-  walletListModal: {
-    isOpen: false,
-    hideCloseButton: false,
-  },
   loginModal: {
     isOpen: false,
     hideCloseButton: false,
@@ -353,6 +335,7 @@ interface GlobalProviderProps {
 const GlobalContext = createContext<GlobalContextType | undefined>(undefined);
 
 export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
+  const [signedInAddress, setSignedInAddress] = useState<string | null>(null);
   const pathname = usePathname();
   const [user, setUser] = useState<UserInfo>({
     dRepClaimInfo: {
@@ -570,10 +553,7 @@ export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
   const connectWallet = async (
     method: string,
     params?: any,
-  ): Promise<{
-    success: boolean;
-    error?: string;
-  }> => {
+  ): Promise<AuthResult> => {
     try {
       return await authenticate(method, params);
     } catch (error) {
@@ -1051,17 +1031,6 @@ export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
     <T extends ModalType>(type: T, props?: ModalProps[T]) => {
       setModalState((prev) => {
         switch (type) {
-          case ModalType.WALLET_LIST:
-            return {
-              ...prev,
-              walletListModal: {
-                isOpen: true,
-                hideCloseButton:
-                  (props as ModalProps[ModalType.WALLET_LIST])
-                    ?.hideCloseButton || false,
-              },
-            };
-
           case ModalType.LOGIN:
             return {
               ...prev,
@@ -1143,15 +1112,6 @@ export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
   const closeModal = useCallback((type: ModalType) => {
     setModalState((prev) => {
       switch (type) {
-        case ModalType.WALLET_LIST:
-          return {
-            ...prev,
-            walletListModal: {
-              ...prev.walletListModal,
-              isOpen: false,
-            },
-          };
-
         case ModalType.LOGIN:
           return {
             ...prev,
@@ -1269,33 +1229,18 @@ export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
       value={{ ...walletContextValue, ...modalContextValue }}
     >
       {children}
-      {modalState.walletListModal.isOpen && (
-        <div className="blur-container fixed top-0 left-0 z-50 flex h-screen w-full items-center justify-center">
-          <ChooseWalletModal
-            open={modalState.walletListModal.isOpen}
-            hideCloseButton={modalState.walletListModal.hideCloseButton}
-            onClose={() => closeModal(ModalType.WALLET_LIST)}
-          />
-        </div>
+      {signedInAddress && isAuthenticated && (
+        <SignedInNotice
+          address={signedInAddress}
+          onDismiss={() => setSignedInAddress(null)}
+        />
       )}
-
       {modalState.loginModal.isOpen && (
-        <div className="blur-container fixed top-0 left-0 z-50 flex h-screen w-full items-center justify-center">
-          <UserLoginModal
-            hideCloseButton={modalState.loginModal.hideCloseButton}
-            onClose={() => {
-              closeModal(ModalType.LOGIN);
-              if (modalState.walletListModal.isOpen) {
-                closeModal(ModalType.WALLET_LIST);
-              }
-            }}
-            handleHotWalletLogin={() => {
-              openModal(ModalType.WALLET_LIST, {
-                hideCloseButton: false,
-              });
-            }}
-          />
-        </div>
+        <UserLoginModal
+          hideCloseButton={modalState.loginModal.hideCloseButton}
+          onClose={() => closeModal(ModalType.LOGIN)}
+          onSignedIn={setSignedInAddress}
+        />
       )}
 
       {modalState.usernameModal.isOpen && (
