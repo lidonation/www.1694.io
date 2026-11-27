@@ -9,7 +9,7 @@ import {
   Utxos,
 } from '@/models/wallet';
 import type { MeshTxBuilder } from '@meshsdk/transaction';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { UTxO } from '@meshsdk/common';
 import { DEFAULT_TXN_TTL } from '@/lib/cardano/constants';
 import { isAdaOnlyUtxo } from '@/lib/cardano/utxo';
@@ -22,6 +22,14 @@ import { getAddressUtxos } from '@/services/requests/getAddressUtxos';
 import { usePostSubmitTransaction } from './usePostSubmitTransaction';
 import { useVerifySignatures } from './useVerifySignatures';
 import { AxiosError } from 'axios';
+
+import type { TransactionReview } from '../../types/transactionReview';
+import {
+  TRANSACTION_CANCELLED,
+  assertTransactionWallet,
+  liveStakeAddress,
+} from '@/lib/transactionReview';
+import { CONFIGURED_NETWORK_ID } from '@/constants';
 
 interface GetUtxosOptions {
   address?: string;
@@ -58,6 +66,7 @@ export interface TxnModalState {
   isOpen: boolean;
   currentWalletApi?: CardanoApiWallet;
   isPrepping: boolean;
+  expiresAt?: number;
   fileToDownload?: string;
   pendingTx: PendingTransaction | null;
   txHash?: string;
@@ -88,6 +97,7 @@ interface HandleTransactionParams {
 }
 
 interface PendingTransaction {
+  review?: TransactionReview;
   type: TxnTypes;
   txBuilder?: MeshTxBuilder;
   certBuilder?: GovernanceTxParts;
@@ -129,6 +139,7 @@ export interface TransactionHandler {
       disableSigning?: boolean;
       disableDownload?: boolean;
       deriveUtxosFrom?: string;
+      review?: TransactionReview;
       objectToSign?: ObjectToSignType;
       message?: string;
     },
@@ -152,7 +163,7 @@ export interface TransactionHandler {
   buildFinalTx: (
     walletApi: CardanoApiWallet,
     certBuilder?: GovernanceTxParts,
-    options?: { deriveUtxosFrom?: string },
+    options?: { deriveUtxosFrom?: string; protocolParams?: Protocol },
   ) => Promise<{ transaction: string }>;
   prepareTxBody: (
     pendingTx: PendingTransaction,
@@ -177,6 +188,8 @@ export function useTransactionHandler({
   walletState,
   updateTxnModalState,
 }: TransactionHandlerProps) {
+  const generation = useRef(0);
+  const signing = useRef(false);
   const [txnModalState, setTxnModalState] = useState<TxnModalState>({
     isOpen: false,
     isPrepping: false,
@@ -286,16 +299,16 @@ export function useTransactionHandler({
   const buildFinalTx = async (
     walletApi: CardanoApiWallet,
     certBuilder?: GovernanceTxParts,
-    options?: { deriveUtxosFrom?: string },
+    options?: { deriveUtxosFrom?: string; protocolParams?: Protocol },
   ) => {
     try {
       if (!walletState.usedAddress || !walletState.changeAddress) {
         throw new Error('Wallet addresses not available');
       }
 
-      const protocolParams = getItemFromLocalStorage(
-        'protocolParams',
-      ) as Protocol;
+      const protocolParams =
+        options?.protocolParams ??
+        (getItemFromLocalStorage('protocolParams') as Protocol);
       if (!protocolParams) throw new Error('No protocol params found');
 
       const utxos = await getUtxos(walletApi, {
@@ -348,7 +361,11 @@ export function useTransactionHandler({
         const { transaction } = await buildFinalTx(
           walletApi,
           pendingTx.certBuilder,
-          options,
+          {
+            ...options,
+            // Build with the parameters the person reviewed (deposit shown).
+            protocolParams: pendingTx.review?.protocolParams,
+          },
         );
 
         return { transaction };
@@ -366,6 +383,7 @@ export function useTransactionHandler({
     walletApi: CardanoApiWallet,
     options?: { deriveUtxosFrom?: string },
   ): Promise<any> => {
+    const attempt = ++generation.current;
     try {
       setTxnModalState((prev) => ({
         ...prev,
@@ -377,17 +395,21 @@ export function useTransactionHandler({
       }));
 
       const preparedTx = await prepareTxBody(pendingTx, walletApi, options);
+      if (attempt !== generation.current)
+        throw new Error(TRANSACTION_CANCELLED);
 
       return new Promise((resolve, reject) => {
         setTxnModalState((prev) => ({
           ...prev,
           isPrepping: false,
+          expiresAt: Date.now() + DEFAULT_TXN_TTL * 1000,
           pendingTx: { ...pendingTx, ...preparedTx },
           resolve,
           reject,
         }));
       });
     } catch (error) {
+      if (attempt !== generation.current) throw error;
       setTxnModalState((prev) => ({
         ...prev,
         isOpen: false, // close modal on error
@@ -399,9 +421,14 @@ export function useTransactionHandler({
     }
   };
 
+  const isExpired = () =>
+    txnModalState.expiresAt !== undefined &&
+    Date.now() >= txnModalState.expiresAt;
+
   const closeTxnModal = () => {
+    generation.current++;
     if (txnModalState.reject) {
-      txnModalState.reject(new Error('Transaction cancelled'));
+      txnModalState.reject(new Error(TRANSACTION_CANCELLED));
     }
     setTxnModalState({
       isOpen: false,
@@ -416,9 +443,23 @@ export function useTransactionHandler({
   };
 
   const handleWalletSign = async (walletApi: any) => {
+    if (signing.current) return;
+    signing.current = true;
+    const attempt = generation.current;
     setIsLoading(true);
     try {
       const { pendingTx } = txnModalState;
+      if (pendingTx.review) {
+        await assertTransactionWallet(
+          walletApi,
+          pendingTx.review.expectedStakeAddress,
+          liveStakeAddress,
+          CONFIGURED_NETWORK_ID,
+        );
+        if (attempt !== generation.current)
+          throw new Error(TRANSACTION_CANCELLED);
+        if (isExpired()) throw new Error('transactionExpired');
+      }
 
       if (pendingTx.type === 'loginViaMessageSigning') {
         const messageToSign = pendingTx.message || `Verify DRep`;
@@ -447,6 +488,8 @@ export function useTransactionHandler({
           pendingTx.transaction,
           true,
         );
+        if (attempt !== generation.current)
+          throw new Error(TRANSACTION_CANCELLED);
         const { assembleSignedTransaction, firstVkeyWitness } =
           await loadCardanoTx();
         const signedTx = assembleSignedTransaction(
@@ -467,7 +510,18 @@ export function useTransactionHandler({
           pendingTx.type === 'delegationTxn' ||
           pendingTx.type === 'submitMetadataTxn'
         ) {
-          //submit transaction after signing
+          if (pendingTx.review) {
+            await assertTransactionWallet(
+              walletApi,
+              pendingTx.review.expectedStakeAddress,
+              liveStakeAddress,
+              CONFIGURED_NETWORK_ID,
+            );
+            if (attempt !== generation.current)
+              throw new Error(TRANSACTION_CANCELLED);
+            // The wallet prompt may stay open past the reviewed TTL.
+            if (isExpired()) throw new Error('transactionExpired');
+          }
           const txHash = await walletApi.submitTx(signedTx);
           if (txnModalState.resolve) {
             txnModalState.resolve({ resultHash: txHash });
@@ -479,13 +533,14 @@ export function useTransactionHandler({
         console.error('Wallet signing failed:', error);
         throw error;
       } finally {
-        setIsLoading(false);
+        if (attempt === generation.current) setIsLoading(false);
       }
     } catch (error) {
       console.error('Wallet signing failed:', error);
       throw error;
     } finally {
-      setIsLoading(false);
+      signing.current = false;
+      if (attempt === generation.current) setIsLoading(false);
     }
   };
 
@@ -562,6 +617,9 @@ export function useTransactionHandler({
     signedTxFile: File,
     walletApi: any,
   ) => {
+    if (signing.current) return;
+    signing.current = true;
+    const attempt = generation.current;
     setIsLoading(true);
     try {
       const {
@@ -623,6 +681,22 @@ export function useTransactionHandler({
           case 'delegationTxn':
           case 'submitMetadataTxn':
             try {
+              const review = txnModalState.pendingTx.review;
+              if (review) {
+                if ((await liveStakeAddress()) !== review.expectedStakeAddress)
+                  throw new Error('sessionChanged');
+                if (attempt !== generation.current)
+                  throw new Error(TRANSACTION_CANCELLED);
+                if (isExpired()) throw new Error('transactionExpired');
+                const { transactionId } = await loadCardanoTx();
+                if (
+                  transactionId(signedTx) !==
+                  transactionId(txnModalState.pendingTx.transaction)
+                )
+                  throw new Error('signedTransactionMismatch');
+                if (attempt !== generation.current)
+                  throw new Error(TRANSACTION_CANCELLED);
+              }
               const txHash = await handleSubmitTxToCardano(signedTx);
               txnModalState.resolve({ resultHash: txHash });
             } catch (error) {
@@ -666,6 +740,7 @@ export function useTransactionHandler({
       closeTxnModal();
       return signedTx;
     } catch (error) {
+      if (attempt !== generation.current) throw error;
       console.error('Submit signed transaction failed:', error);
       // Add error state to modal
       setTxnModalState((prev) => ({
@@ -679,7 +754,8 @@ export function useTransactionHandler({
       }));
       throw error;
     } finally {
-      setIsLoading(false);
+      signing.current = false;
+      if (attempt === generation.current) setIsLoading(false);
     }
   };
 
@@ -714,6 +790,7 @@ export function useTransactionHandler({
       disableSigning?: boolean;
       disableDownload?: boolean;
       deriveUtxosFrom?: string;
+      review?: TransactionReview;
       objectToSign?: ObjectToSignType;
       message?: string;
     },
@@ -732,6 +809,7 @@ export function useTransactionHandler({
           objectToSign,
           message: options?.message,
           ...params,
+          review: options?.review,
         },
         walletApi,
         { deriveUtxosFrom: options?.deriveUtxosFrom },
