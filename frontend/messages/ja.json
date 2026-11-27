@@ -145,5 +145,26 @@
     "analytics": "ガバナンスの概要にある数値を示すグラフ。",
     "pulse": "投票、ノート、委任のすべてのアクティビティ。",
     "constitution": "現行の憲法、その歴史とガードレール。"
+  },
+  "cipReader": {
+    "home": "ホーム",
+    "learn": "学ぶ",
+    "subtitle": "オンチェーンの分散型ガバナンスへの第一歩",
+    "source": "ソースの詳細",
+    "sourceBadge": "Cardano改善提案",
+    "status": "状態",
+    "created": "作成日",
+    "changed": "ソースの最終変更",
+    "commit": "コミット",
+    "fetched": "最終取得",
+    "github": "GitHubで読む",
+    "newTab": "github.comを新しいタブで開きます",
+    "contents": "目次",
+    "loading": "CIP-1694を読み込み中…",
+    "errorTitle": "CIP-1694を読み込めませんでした",
+    "errorReason": "ソースに接続できず、保存済みのコピーもありません。もう一度お試しください。",
+    "retry": "再試行",
+    "savedTitle": "保存済みのコピーを表示しています",
+    "savedReason": "ソースを更新できませんでした。文書は引き続き閲覧できます。最終取得日時はソースの詳細に表示されます。"
   }
 }

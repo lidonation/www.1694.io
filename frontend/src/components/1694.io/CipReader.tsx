@@ -1,75 +1,149 @@
-'use client';
-import CIPInfo from '@/components/1694.io/1694Info';
-import { useEffect, useState } from 'react';
-import CIPIntro from '@/components/1694.io/1694Intro';
-import CIPMotivationInfo from '@/components/1694.io/1694MotivationInfo';
-import ConversationsCard from '@/components/1694.io/ConversationsCard';
-import CIPSpecifications from '@/components/1694.io/1694Specifications';
-import CIPDRepInfo from '@/components/1694.io/1694DRepInfo';
-import CIPGovernanceActions from '@/components/1694.io/1694GovernanceActions';
-import CIPRationale from '@/components/1694.io/1694Rationale';
-import CIPChangelog from '@/components/1694.io/1694Changelog';
-import CIPPathtoactive from '@/components/1694.io/1694Pathtoactive';
-import CIPAcknowledgments from '@/components/1694.io/1694Acknowledgments';
+// Server component: the document is parsed and rendered on the server only.
+import { useTranslations } from 'next-intl';
+import { Alert } from '@/components/ui/Alert';
+import { Badge } from '@/components/ui/Badge';
+import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
+import { Button } from '@/components/ui/Button';
+import { Link } from '@/components/ui/Link';
+import {
+  LoadingPlaceholder,
+  Skeleton,
+} from '@/components/ui/LoadingPlaceholder';
 import TableOfContents from '@/components/molecules/table-of-contents';
-import CopyRight from '@/components/1694.io/CopyRight';
-import ScrollToTop from '@/components/atoms/ScrollToTop';
-import GovernanceLifecycle from '@/components/molecules/Lifecycle';
+import { CipMarkdown } from '@/components/learn/CipMarkdown';
+import { CipRetryButton } from '@/components/1694.io/CipRetryButton';
+import {
+  CIP_SOURCE,
+  contentsHeadings,
+  getHeadings,
+} from '@/lib/cip1694/markdown';
+import type { CipReaderState } from '@/lib/cip1694/types';
+import '@/components/learn/cip-reader.css';
 
-const CipReader = () => {
-  const [comments, setComments] = useState(null);
-  useEffect(() => {
-    fetch(
-      'https://api.github.com/repos/cardano-foundation/CIPs/issues/380/comments',
-    )
-      .then((res) => res.json())
-      .then((value) => setComments(Array.isArray(value) ? value : []))
-      .catch((error) => console.error('Error fetching CIP comments:', error));
-  }, []);
+function timestamp(value: string) {
+  return value.slice(0, 16).replace('T', ' ') + ' UTC';
+}
 
+export default function CipReader({
+  state,
+}: {
+  state: CipReaderState | { kind: 'loading' };
+}) {
+  const t = useTranslations('cipReader');
+  const document = state.kind === 'ready' ? state.document : null;
   return (
-    <div className="w-full bg-[url(/img/1694-asset-1.png)] bg-auto bg-right-top bg-no-repeat">
-      <TableOfContents />
-      {/* Disabled till further notice */}
-      {/* <TranslationBlock/> */}
-      <ScrollToTop />
-      <div id="intro">
-        <CIPIntro />
+    <div className="cip-reader">
+      <header className="cip-head flex flex-col gap-4">
+        <Breadcrumbs
+          items={[
+            { label: t('home'), href: '/' },
+            { label: t('learn') },
+            { label: 'CIP-1694' },
+          ]}
+        />
+        <h1 className="type-title-xl text-text-primary">CIP-1694</h1>
+        <p
+          className="type-body-large text-text-secondary"
+          lang={document ? 'en' : undefined}
+        >
+          {document?.title ?? t('subtitle')}
+        </p>
+      </header>
+      {document ? (
+        <aside
+          className="cip-source flex flex-col gap-4"
+          data-cip-source
+          aria-label={t('source')}
+        >
+          <div className="flex flex-wrap gap-2">
+            <Badge kind="neutral">{t('sourceBadge')}</Badge>
+            <Badge kind={document.status === 'Active' ? 'success' : 'neutral'}>
+              {document.status}
+            </Badge>
+          </div>
+          <dl className="type-body-small">
+            <dt className="text-text-secondary">{t('status')}</dt>
+            <dd lang="en">{document.status}</dd>
+            <dt className="text-text-secondary">{t('created')}</dt>
+            <dd>
+              <time dateTime={document.created}>{document.created}</time>
+            </dd>
+            <dt className="text-text-secondary">{t('changed')}</dt>
+            <dd>
+              <time dateTime={document.changedAt}>
+                {timestamp(document.changedAt)}
+              </time>
+            </dd>
+            <dt className="text-text-secondary">{t('commit')}</dt>
+            <dd>
+              <a
+                className="text-action-primary underline"
+                href={`https://github.com/cardano-foundation/CIPs/commit/${document.commit}`}
+              >
+                <code>{document.commit.slice(0, 7)}</code>
+              </a>
+            </dd>
+            <dt className="text-text-secondary">{t('fetched')}</dt>
+            <dd>
+              <time dateTime={document.fetchedAt}>
+                {timestamp(document.fetchedAt)}
+              </time>
+            </dd>
+          </dl>
+          <Link href={CIP_SOURCE} external>
+            {t('github')}
+          </Link>
+          <p className="type-caption text-text-secondary">{t('newTab')}</p>
+        </aside>
+      ) : null}
+      {document ? (
+        <TableOfContents
+          headings={contentsHeadings(getHeadings(document.markdown))}
+          label={t('contents')}
+        />
+      ) : null}
+      {state.kind === 'loading' ? (
+        <div className="cip-contents" aria-hidden="true">
+          <Skeleton className="h-64 w-full" />
+        </div>
+      ) : null}
+      <div className="cip-body type-body text-text-primary">
+        {state.kind === 'loading' ? (
+          <LoadingPlaceholder label={t('loading')}>
+            <Skeleton className="h-32 w-full" />
+            <Skeleton className="h-6 w-2/3" />
+            <Skeleton className="h-80 w-full" />
+          </LoadingPlaceholder>
+        ) : null}
+        {state.kind === 'error' ? (
+          <div className="flex flex-col items-start gap-4">
+            <Alert kind="danger" title={t('errorTitle')}>
+              {t('errorReason')}
+            </Alert>
+            <div className="flex flex-wrap gap-3">
+              <CipRetryButton label={t('retry')} />
+              <Button href={CIP_SOURCE} external variant="secondary">
+                {t('github')}
+              </Button>
+            </div>
+          </div>
+        ) : null}
+        {state.kind === 'ready' ? (
+          <>
+            {state.stale ? (
+              <div className="mb-6">
+                <Alert kind="warning" title={t('savedTitle')}>
+                  {t('savedReason')}
+                </Alert>
+              </div>
+            ) : null}
+            <CipMarkdown
+              markdown={state.document.markdown}
+              commit={state.document.commit}
+            />
+          </>
+        ) : null}
       </div>
-      <div id="lifecycle" className="base_container py-12">
-        <GovernanceLifecycle />
-      </div>
-      <div id="summary">
-        <CIPInfo />
-      </div>
-      <div id="motivation">
-        <CIPMotivationInfo />
-      </div>
-      <ConversationsCard conversations={comments} />
-      <div id="specifications">
-        <CIPSpecifications />
-      </div>
-      <div id="dreps">
-        <CIPDRepInfo />
-      </div>
-      <div id="governance-actions">
-        <CIPGovernanceActions />
-      </div>
-      <div id="rationale">
-        <CIPRationale />
-      </div>
-      <div id="changelog">
-        <CIPChangelog />
-      </div>
-      <div id="path-to-active">
-        <CIPPathtoactive />
-      </div>
-      <div id="acknowledgments">
-        <CIPAcknowledgments />
-      </div>
-      <CopyRight />
     </div>
   );
-};
-
-export default CipReader;
+}

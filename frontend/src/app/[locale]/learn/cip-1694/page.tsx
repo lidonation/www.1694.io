@@ -1,6 +1,9 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import CipReader from '@/components/1694.io/CipReader';
+import { loadCip } from '@/lib/cip1694/source';
+
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({
   params,
@@ -12,6 +15,6 @@ export async function generateMetadata({
   return { title: t('cip1694') };
 }
 
-export default function Page() {
-  return <CipReader />;
+export default async function Page() {
+  return <CipReader state={await loadCip()} />;
 }

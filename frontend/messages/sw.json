@@ -145,5 +145,26 @@
     "analytics": "Chati zinazoeleza takwimu za muhtasari wa utawala.",
     "pulse": "Mtiririko kamili wa shughuli: kura, madokezo na ukabidhi.",
     "constitution": "Katiba inayotumika, historia yake na mipaka yake."
+  },
+  "cipReader": {
+    "home": "Nyumbani",
+    "learn": "Jifunze",
+    "subtitle": "Hatua ya Kwanza Kuelekea Utawala Uliogatuliwa Kwenye Mnyororo",
+    "source": "Maelezo ya chanzo",
+    "sourceBadge": "Pendekezo la Uboreshaji wa Cardano",
+    "status": "Hali",
+    "created": "Iliundwa",
+    "changed": "Chanzo kilibadilishwa mwisho",
+    "commit": "Commit",
+    "fetched": "Ilipakuliwa mwisho",
+    "github": "Soma kwenye GitHub",
+    "newTab": "Hufungua github.com katika kichupo kipya",
+    "contents": "Yaliyomo",
+    "loading": "Inapakia CIP-1694…",
+    "errorTitle": "Hatukuweza kupakia CIP-1694",
+    "errorReason": "Chanzo hakipatikani na hakuna nakala iliyohifadhiwa. Tafadhali jaribu tena.",
+    "retry": "Jaribu tena",
+    "savedTitle": "Inaonyesha nakala iliyohifadhiwa",
+    "savedReason": "Chanzo hakikuweza kusasishwa. Hati bado inapatikana; muda wa mwisho wa kuipakua unaonyeshwa katika maelezo ya chanzo."
   }
 }

@@ -145,5 +145,26 @@
     "analytics": "治理概览数据背后的图表。",
     "pulse": "完整的活动记录：投票、笔记和委托。",
     "constitution": "现行宪法、其历史及护栏规则。"
+  },
+  "cipReader": {
+    "home": "首页",
+    "learn": "学习",
+    "subtitle": "迈向链上去中心化治理的第一步",
+    "source": "来源详情",
+    "sourceBadge": "Cardano改进提案",
+    "status": "状态",
+    "created": "创建日期",
+    "changed": "来源最后修改",
+    "commit": "提交",
+    "fetched": "最后获取",
+    "github": "在GitHub上阅读",
+    "newTab": "在新标签页中打开github.com",
+    "contents": "目录",
+    "loading": "正在加载CIP-1694…",
+    "errorTitle": "无法加载CIP-1694",
+    "errorReason": "来源暂时不可用，且没有已保存的副本。请重试。",
+    "retry": "重试",
+    "savedTitle": "正在显示已保存的副本",
+    "savedReason": "无法刷新来源。文档仍可阅读；最后获取时间显示在来源详情中。"
   }
 }

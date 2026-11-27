@@ -145,5 +145,26 @@
     "analytics": "Charts behind the Governance Outlook figures.",
     "pulse": "The full activity feed: votes, notes and delegations.",
     "constitution": "The constitution in force, its history and its guardrails."
+  },
+  "cipReader": {
+    "home": "Home",
+    "learn": "Learn",
+    "subtitle": "A First Step Towards On-Chain Decentralized Governance",
+    "source": "Source details",
+    "sourceBadge": "Cardano Improvement Proposal",
+    "status": "Status",
+    "created": "Created",
+    "changed": "Source last changed",
+    "commit": "Commit",
+    "fetched": "Last fetched",
+    "github": "Read on GitHub",
+    "newTab": "Opens github.com in a new tab",
+    "contents": "Contents",
+    "loading": "Loading CIP-1694…",
+    "errorTitle": "We could not load CIP-1694",
+    "errorReason": "The source is unavailable and no saved copy is available. Please try again.",
+    "retry": "Try again",
+    "savedTitle": "Showing a saved copy",
+    "savedReason": "The source could not be refreshed. The document remains available; its last fetch time is shown in the source details."
   }
 }
