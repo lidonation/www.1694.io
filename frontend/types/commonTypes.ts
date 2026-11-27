@@ -57,6 +57,21 @@ export type Notification = {
   recipient: string;
 };
 export type Metrics = {
+  votingPowerConcentration?: {
+    top10: number;
+    top25: number;
+    top50: number;
+    top100: number;
+  };
+  drepTurnout?: {
+    percentage: number | null;
+    actionCount: number;
+    windowEpochs: 6;
+    denominator: 'epoch_snapshot' | 'current' | 'mixed' | 'unavailable';
+    voteCount: number;
+    storedPowerVoteCount: number;
+    missingPowerVoteCount: number;
+  };
   votingPower?: {
     delegatedToDReps: number;
     alwaysAbstain: number;
@@ -77,6 +92,7 @@ export type Metrics = {
   totalActiveDReps: number;
   totalGovernanceActions: number;
   totalVotingPower: number;
+  /** Addresses delegating to DReps (distinct index rows, possibly automatic options). */
   totalRegisteredStakeAddresses: number;
   totalProposals?: number;
 };
