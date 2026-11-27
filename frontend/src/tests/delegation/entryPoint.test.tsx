@@ -1,18 +1,30 @@
-import { act, renderHook } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import messages from '../../../messages/en.json';
 import { AuthMethod } from '../../../types/auth';
+import type { SubmissionOutcome } from '../../../types/transactionOutcome';
 import { useDelegateTodRep } from '@/hooks/useDelegateToDRep';
 const m = vi.hoisted(() => ({
   open: vi.fn<(...args: any[]) => void>(),
   close: vi.fn(),
-  sign: vi.fn(async (..._: any[]) => ({ resultHash: 'hash' })),
+  sign: vi.fn<
+    (
+      type: string,
+      certificates: unknown[],
+      options: unknown,
+    ) => Promise<SubmissionOutcome>
+  >(async () => ({
+    status: 'submitted',
+    hash: 'hash',
+  })),
+  poll: vi.fn(async (_: string) => true),
   stake: vi.fn(async () => ({ kind: 'stakeRegistration' })),
   vote: vi.fn(async () => ({ kind: 'voteDelegation' })),
   active: 'hot_wallet',
+  wallet: {} as Record<string, unknown>,
   alert: vi.fn(),
   retire: vi.fn(async (_: string) => ({ kind: 'drepRetirement' })),
   ownDrep: null as null | {
@@ -21,20 +33,17 @@ const m = vi.hoisted(() => ({
   },
 }));
 vi.mock('@/context/globalContext', () => ({
-  ModalType: { DELEGATION: 'delegation' },
+  ModalType: {
+    DELEGATION: 'delegation',
+    DELEGATION_RESULT: 'delegationResult',
+  },
   useModals: () => ({ openModal: m.open, closeModal: m.close }),
   useWallet: () => ({
     signAndSubmitTransaction: m.sign,
     buildStakeKeyRegCert: m.stake,
     buildVoteDelegationCert: m.vote,
     buildDRepRetirementCert: m.retire,
-    wallet: {
-      isConnected: true,
-      stakeKey: 'hex',
-      stakeKeyBech32: 'stake',
-      addressBech32: 'addr',
-      registeredStakeKeysListState: [],
-    },
+    wallet: m.wallet,
     activeWallet: m.active,
   }),
 }));
@@ -43,16 +52,17 @@ vi.mock('@/context/globalNotificationContext', () => ({
     addSuccessAlert: m.alert,
     addErrorAlert: m.alert,
     addPendingAlert: m.alert,
+    addWarningAlert: m.alert,
   }),
 }));
 vi.mock('@/hooks/useGetSingleDRepQuery', () => ({
   useGetSingleDRepQuery: () => ({ dRep: m.ownDrep }),
 }));
-vi.mock('@/lib', () => ({ pollTransaction: async () => true }));
-function setup() {
+vi.mock('@/lib', () => ({ pollTransaction: m.poll }));
+function setup(client = new QueryClient()) {
   return renderHook(() => useDelegateTodRep(), {
     wrapper: ({ children }: { children: ReactNode }) => (
-      <QueryClientProvider client={new QueryClient()}>
+      <QueryClientProvider client={client}>
         <NextIntlClientProvider locale="en" messages={messages}>
           {children}
         </NextIntlClientProvider>
@@ -63,6 +73,13 @@ function setup() {
 beforeEach(() => {
   vi.clearAllMocks();
   m.active = AuthMethod.HOT_WALLET;
+  m.wallet = {
+    isConnected: true,
+    stakeKey: 'hex',
+    stakeKeyBech32: 'stake',
+    addressBech32: 'addr',
+    registeredStakeKeysListState: [],
+  };
   m.ownDrep = null;
 });
 test('every call opens confirmation, duplicate entry clicks are ignored, and Cancel builds/signs nothing', async () => {
@@ -129,4 +146,125 @@ test('the own-DRep retirement disclosed in review is the one that is built', asy
   });
   expect(m.retire).toHaveBeenCalledWith('500000000');
   expect(m.sign.mock.calls[0][1][0]).toEqual({ kind: 'drepRetirement' });
+});
+test('closing then unmounting keeps polling and reports confirmation with scoped invalidation', async () => {
+  let finish!: (value: boolean) => void;
+  m.poll.mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+  );
+  const client = new QueryClient();
+  const invalidate = vi.spyOn(client, 'invalidateQueries');
+  const h = setup(client);
+  await act(async () => {
+    await h.result.current.delegate('target');
+  });
+  await act(async () => {
+    m.open.mock.calls[0][1].onContinue({
+      expectedStakeAddress: 'stake',
+      summary: null,
+      delegation: { targetName: 'Ada', currentName: 'Grace' },
+    });
+  });
+  expect(invalidate).not.toHaveBeenCalled();
+  const result = m.open.mock.calls.find(
+    ([type]) => type === 'delegationResult',
+  )![1];
+  act(() => result.onClose());
+  h.unmount();
+  await act(async () => {
+    finish(true);
+  });
+  expect(invalidate).toHaveBeenCalledExactlyOnceWith({
+    queryKey: ['getAdaHolderCurrentDelegationKey', 'hex'],
+  });
+  expect(m.alert).toHaveBeenCalledWith(
+    expect.stringContaining('You now delegate to Ada.'),
+    false,
+  );
+});
+test('a timeout reopens the pending hash, and Check again cannot build or submit twice', async () => {
+  m.poll.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+  const client = new QueryClient();
+  const invalidate = vi.spyOn(client, 'invalidateQueries');
+  const h = setup(client);
+  await act(async () => {
+    await h.result.current.delegate('target');
+  });
+  await act(async () => {
+    m.open.mock.calls[0][1].onContinue({
+      expectedStakeAddress: 'stake',
+      summary: null,
+    });
+  });
+  expect(invalidate).not.toHaveBeenCalled();
+  const timedOut = m.open.mock.calls.at(-1)![1];
+  expect(timedOut.outcome).toEqual({ status: 'timedOut', hash: 'hash' });
+  act(() => timedOut.onClose());
+  await act(async () => {
+    await h.result.current.delegate('target');
+  });
+  expect(m.open.mock.calls.at(-1)![1].outcome.status).toBe('timedOut');
+  await act(async () => {
+    timedOut.onCheckAgain();
+    timedOut.onCheckAgain();
+  });
+  await waitFor(() => expect(invalidate).toHaveBeenCalledOnce());
+  expect(m.sign).toHaveBeenCalledOnce();
+  expect(m.poll.mock.calls).toEqual([['hash'], ['hash']]);
+});
+test.each<SubmissionOutcome>([
+  { status: 'declined' },
+  { status: 'rejected', reason: 'refused' },
+  { status: 'failed', reason: 'insufficient funds' },
+])('does not invalidate or poll after $status', async (outcome) => {
+  m.sign.mockResolvedValueOnce(outcome);
+  const client = new QueryClient();
+  const invalidate = vi.spyOn(client, 'invalidateQueries');
+  const h = setup(client);
+  await act(async () => {
+    await h.result.current.delegate('target');
+  });
+  await act(async () => {
+    m.open.mock.calls[0][1].onContinue({
+      expectedStakeAddress: 'stake',
+      summary: null,
+      delegation: { targetName: 'Ada', currentName: 'Grace' },
+    });
+  });
+  expect(m.open.mock.calls.at(-1)![1]).toMatchObject({
+    outcome,
+    targetName: 'Ada',
+    currentName: 'Grace',
+  });
+  expect(invalidate).not.toHaveBeenCalled();
+  expect(m.poll).not.toHaveBeenCalled();
+});
+test('Try again reviews with the wallet session current at retry time', async () => {
+  m.sign.mockResolvedValueOnce({ status: 'declined' });
+  const h = setup();
+  await act(async () => {
+    await h.result.current.delegate('target');
+  });
+  await act(async () => {
+    m.open.mock.calls[0][1].onContinue({
+      expectedStakeAddress: 'stake',
+      summary: null,
+    });
+  });
+  const declined = m.open.mock.calls.at(-1)![1];
+  expect(declined.outcome).toEqual({ status: 'declined' });
+  m.wallet = { ...m.wallet, stakeKey: 'hex2', stakeKeyBech32: 'stake2' };
+  h.rerender();
+  await act(async () => {
+    declined.onRetry();
+  });
+  const retried = m.open.mock.calls.at(-1)!;
+  expect(retried[0]).toBe('delegation');
+  expect(retried[1]).toMatchObject({
+    stakeKey: 'hex2',
+    stakeAddress: 'stake2',
+  });
 });

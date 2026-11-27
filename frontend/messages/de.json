@@ -569,6 +569,46 @@
     "ownRetirementTitle": "Your own DRep registration will be retired",
     "ownRetirementBody": "This transaction also retires {id} and refunds its deposit of ₳ {amount}.",
     "transactionProblem": "Could not finish the transaction",
-    "transactionExpired": "This transaction expired before it was sent. Close this dialog and start again to prepare a new transaction."
+    "transactionExpired": "This transaction expired before it was sent. Close this dialog and start again to prepare a new transaction.",
+    "sending": "Sending to the network…",
+    "sendingBody": "Submission is in progress. Please wait before closing or trying again.",
+    "waitingBody": "Approve or decline in your wallet. Nothing is sent until you approve."
+  },
+  "transactionResult": {
+    "progress": "Transaction progress",
+    "signed": "Signed in your wallet",
+    "sent": "Sent to the network",
+    "waiting": "Waiting for confirmation",
+    "transaction": "Transaction",
+    "viewTransaction": "View transaction",
+    "submittedBody": "This usually takes under a minute. You can close this window; we will tell you when it is confirmed.",
+    "timedOutAlert": "We have not seen this transaction confirmed yet",
+    "timedOutBody": "It may still go through. Check it before trying again, so that you do not send it twice.",
+    "checkAgain": "Check again",
+    "close": "Close",
+    "reason": "Reason given",
+    "unknownReason": "No reason was provided.",
+    "transactionInProgress": "Another transaction is being submitted. Wait for its result before starting a new one."
+  },
+  "delegationResult": {
+    "declinedTitle": "Delegation cancelled",
+    "declinedAlert": "You declined in your wallet",
+    "declinedBody": "Nothing was sent. You still delegate to {name}.",
+    "failedTitle": "The delegation did not go through",
+    "rejectedTitle": "The delegation did not go through",
+    "rejectedAlert": "The network did not accept the transaction",
+    "failedAlert": "Nothing was sent",
+    "failedBody": "Nothing changed. You still delegate to {name}.",
+    "submittedTitle": "Delegation submitted",
+    "confirmedTitle": "You now delegate to {name}",
+    "confirmedAlert": "Confirmed on {network}",
+    "confirmedBody": "The profile and your voter page may take a few minutes to show it.",
+    "timedOutTitle": "Still waiting for confirmation",
+    "tryAgain": "Try again",
+    "timeline": "View their timeline",
+    "confirmedNotice": "You now delegate to {name}. The profile and your voter page may take a few minutes to show it. Transaction: {hash}",
+    "timedOutNotice": "Delegation to {name} is not confirmed yet. It may still go through. Check again before trying again. Transaction: {hash}",
+    "declinedNoCurrent": "Nothing was sent. You are not delegated to a DRep.",
+    "failedNoCurrent": "Nothing changed. You are not delegated to a DRep."
   }
 }
