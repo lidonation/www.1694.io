@@ -18,7 +18,7 @@ import { Link } from '@/navigation';
 import { ModalType, useModals, useWallet } from '@/context/globalContext';
 import { useGetOwnership } from '@/hooks/useGetOwnership';
 import { CONFIGURED_NETWORK_NAME } from '@/constants/urls';
-import { setItemToLocalStorage } from '@/lib';
+import { useStartProfileEdit } from '@/hooks/useStartProfileEdit';
 import { AuthMethod } from '../../../types/auth';
 
 const rowClass =
@@ -26,8 +26,7 @@ const rowClass =
 
 export function WalletDropdown() {
   const t = useTranslations('walletMenu');
-  const { wallet, user, activeWallet, disconnectWallet, setUserInfo } =
-    useWallet();
+  const { wallet, user, activeWallet, disconnectWallet } = useWallet();
   const { openModal } = useModals();
   const [signoutError, setSignoutError] = useState(false);
   const { isConnected, isConnecting, stakeKeyBech32, dRepIdBech32 } = wallet;
@@ -55,11 +54,7 @@ export function WalletDropdown() {
     }
   }
 
-  // Same draft hand-off as the profile card's Edit action.
-  function startProfileEdit() {
-    setUserInfo({ dRepClaimInfo: { dRepIDToClaimBech32: profileId } });
-    setItemToLocalStorage('isUpdating', true);
-  }
+  const startProfileEdit = useStartProfileEdit(profileId);
 
   function destination(
     value: string,

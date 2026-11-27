@@ -1,0 +1,126 @@
+.home-panels {
+  display: grid;
+  gap: var(--spacing-space-8);
+  margin-block-start: var(--spacing-space-8);
+}
+.home-section-title {
+  border-block-start: 1px solid var(--border-subtle);
+  padding-block-start: var(--spacing-space-5);
+  position: relative;
+}
+.home-section-title::before {
+  content: '';
+  position: absolute;
+  inset-block-start: -2px;
+  inset-inline-start: 0;
+  width: 40px;
+  height: 3px;
+  background: var(--action-primary);
+}
+.home-activity-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 16px;
+  gap: var(--spacing-space-2) var(--spacing-space-3);
+  padding: var(--spacing-space-5);
+}
+.home-activity-badge {
+  grid-column: 1 / -1;
+}
+.home-activity-profile {
+  text-decoration: none;
+}
+.home-activity-profile::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.home-activity-row a:not(.home-activity-profile) {
+  position: relative;
+  z-index: 1;
+}
+.home-activity-profile:focus-visible {
+  outline: none;
+}
+.home-activity-row:has(.home-activity-profile:focus-visible) {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -3px;
+}
+.home-activity-row:has(.home-activity-profile:hover) {
+  background: var(--surface-sunken);
+}
+.home-activity-time {
+  grid-column: 1;
+}
+.home-activity-arrow {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: center;
+  color: var(--text-secondary);
+}
+@media (min-width: 48rem) {
+  .home-activity-row {
+    grid-template-columns: 140px minmax(0, 1fr) 128px 16px;
+    gap: var(--spacing-space-4);
+  }
+  .home-activity-badge {
+    grid-column: auto;
+  }
+  .home-activity-time {
+    grid-column: auto;
+  }
+  .home-activity-arrow {
+    grid-column: auto;
+    grid-row: auto;
+  }
+}
+@media (min-width: 96rem) {
+  .home-lower-columns {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--spacing-space-5);
+  }
+  .home-lower-columns > section {
+    grid-column: span 8;
+  }
+  .home-lower-columns > .home-learning {
+    grid-column: span 4;
+  }
+}
+.home-learning {
+  container-type: inline-size;
+}
+.home-learn-link {
+  text-decoration: none;
+  border-radius: var(--radius-large);
+}
+.home-learn-link:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+.home-learn-link:hover article {
+  border-color: var(--border-control);
+}
+.home-govtool {
+  background: #e6ebf7;
+}
+[data-theme='dark'] .home-govtool {
+  background: #001a57;
+}
+.home-govtool-mark {
+  background: #e6ebf7;
+  flex-shrink: 0;
+}
+/* The translated label already ends in ↗; keep the shared new-tab announcement. */
+.home-govtool-action svg {
+  display: none;
+}
+@container (min-width: 40rem) {
+  .home-learn-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .home-govtool {
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 264px);
+    align-items: center;
+  }
+}

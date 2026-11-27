@@ -23,6 +23,8 @@ WORKDIR /app
 
 COPY --from=dependencies /app/node_modules ./node_modules
 COPY ./frontend .
+# Shared, dependency-free feed contract; preserve its repository-relative path.
+COPY backend/src/activity/activity.types.ts /backend/src/activity/activity.types.ts
 
 ENV NEXT_TELEMETRY_DISABLED=1
 # next build exhausts Node's default heap (~2GB in a memory-limited build
