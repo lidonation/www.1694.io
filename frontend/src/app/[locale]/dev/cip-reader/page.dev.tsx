@@ -1,3 +1,5 @@
+import { OngoingWorkstreams } from '@/components/learn/OngoingWorkstreams';
+import { workstreams, carriers } from '@/lib/workstreams/content';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import CipReader from '@/components/1694.io/CipReader';
@@ -30,5 +32,12 @@ export default async function ReaderPreview({
     document.markdown += '\n\n```text\n' + 'long-code-'.repeat(150) + '\n```\n';
     state = { kind: 'ready', document, stale: requested === 'stale' };
   }
-  return <CipReader state={state} />;
+  return (
+    <CipReader
+      state={state}
+      workstreams={
+        <OngoingWorkstreams content={workstreams} carriers={carriers} />
+      }
+    />
+  );
 }

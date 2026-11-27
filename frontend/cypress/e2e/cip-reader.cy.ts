@@ -117,3 +117,72 @@ describe('CIP-1694 reader', () => {
     );
   });
 });
+
+describe('Ongoing workstreams', () => {
+  for (const width of [375, 768, 1280, 1536]) {
+    for (const theme of ['light', 'dark']) {
+      it(`is readable and current in the contents rail at ${width}px in ${theme}`, () => {
+        cy.viewport(width, 900);
+        cy.visit('/en/dev/cip-reader', {
+          onBeforeLoad(win) {
+            win.localStorage.setItem(
+              '1694.preferences',
+              JSON.stringify({ v: 1, theme }),
+            );
+          },
+        });
+        cy.get(
+          'nav[aria-label="Contents"] a[href="#ongoing-workstreams"]',
+        ).click();
+        cy.get('#ongoing-workstreams').should('be.visible');
+        cy.get(
+          'nav[aria-label="Contents"] a[href="#ongoing-workstreams"]',
+        ).should('have.attr', 'aria-current', 'location');
+        cy.get('section[aria-labelledby="ongoing-workstreams"]').within(() => {
+          cy.get('h3').should('have.length', 7);
+          cy.get('article').should('have.length', 42);
+          cy.contains('Compiled on 2026-11-27').should('exist');
+          cy.contains('a', 'Read the constitution').should(
+            'have.attr',
+            'href',
+            '/en/learn/cardano-governance-constitution',
+          );
+          cy.get('article')
+            .first()
+            .within(() => {
+              cy.get('header > span').then(($badge) =>
+                cy.get('h4').then(($title) => {
+                  expect(
+                    $badge[0].getBoundingClientRect().bottom,
+                  ).to.be.at.most($title[0].getBoundingClientRect().top);
+                }),
+              );
+            });
+        });
+        cy.get('#ongoing-workstreams').scrollIntoView({
+          offset: { top: -120, left: 0 },
+        });
+        cy.document().then((doc) =>
+          expect(doc.documentElement.scrollWidth).to.be.at.most(width),
+        );
+        cy.screenshot(`workstreams-${width}-${theme}`, { capture: 'viewport' });
+      });
+    }
+  }
+  it('keeps English content and a localized constitution route in Japanese, even when the document fails', () => {
+    cy.visit('/ja/dev/cip-reader?state=error');
+    cy.get('section[aria-labelledby="ongoing-workstreams"]').should(
+      'have.attr',
+      'lang',
+      'en',
+    );
+    cy.contains('a', 'Read the constitution').should(
+      'have.attr',
+      'href',
+      '/ja/learn/cardano-governance-constitution',
+    );
+    cy.get('nav[aria-label]')
+      .contains('a', 'Ongoing workstreams')
+      .should('have.attr', 'href', '#ongoing-workstreams');
+  });
+});

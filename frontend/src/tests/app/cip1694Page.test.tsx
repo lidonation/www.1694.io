@@ -20,8 +20,10 @@ describe('CIP-1694 page archive loading', () => {
       await import('@/app/[locale]/learn/cip-1694/page');
     const page = (await Page()) as ReactElement<{
       history: ReactElement<{ initial: unknown }>;
+      workstreams: ReactElement;
     }>;
     expect(page.props.history.props.initial).toBeNull();
+    expect(page.props.workstreams).toBeTruthy();
     expect(warn).toHaveBeenCalledWith(
       'CIP-1694 conversation archive unavailable',
       expect.any(Error),

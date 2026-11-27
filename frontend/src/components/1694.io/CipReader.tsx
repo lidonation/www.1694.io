@@ -1,5 +1,6 @@
 // Server component: the document is parsed and rendered on the server only.
 import type { ReactNode } from 'react';
+import { WORKSTREAMS_ID } from '@/lib/workstreams/schema.mjs';
 import { HISTORY_ID } from '@/lib/cip1694/history';
 import { useTranslations } from 'next-intl';
 import { Alert } from '@/components/ui/Alert';
@@ -29,9 +30,11 @@ function timestamp(value: string) {
 export default function CipReader({
   state,
   history,
+  workstreams,
 }: {
   state: CipReaderState | { kind: 'loading' };
   history?: ReactNode;
+  workstreams?: ReactNode;
 }) {
   const t = useTranslations('cipReader');
   const document = state.kind === 'ready' ? state.document : null;
@@ -100,11 +103,14 @@ export default function CipReader({
           <p className="type-caption text-text-secondary">{t('newTab')}</p>
         </aside>
       ) : null}
-      {document || history ? (
+      {document || workstreams || history ? (
         <TableOfContents
           headings={[
             ...(document
               ? contentsHeadings(getHeadings(document.markdown))
+              : []),
+            ...(workstreams
+              ? [{ id: WORKSTREAMS_ID, text: 'Ongoing workstreams', depth: 2 }]
               : []),
             ...(history
               ? [{ id: HISTORY_ID, text: t('history'), depth: 2 }]
@@ -154,6 +160,7 @@ export default function CipReader({
             />
           </>
         ) : null}
+        {workstreams}
         {history}
       </div>
     </div>
