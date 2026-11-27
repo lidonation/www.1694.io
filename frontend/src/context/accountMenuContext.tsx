@@ -16,8 +16,13 @@ export function AccountMenuProvider({ children }: { children: ReactNode }) {
   const accountKey = isConnected
     ? `${activeWallet}:${stakeKeyBech32}:${dRepIdBech32}`
     : '';
-  const [selection, setSelection] = useState({ accountKey, id: '' });
-  if (selection.accountKey !== accountKey) setSelection({ accountKey, id: '' });
+  return <AccountMenuSession key={accountKey}>{children}</AccountMenuSession>;
+}
+
+function AccountMenuSession({ children }: { children: ReactNode }) {
+  const { wallet, activeWallet } = useWallet();
+  const { isConnected, dRepIdBech32, stakeKeyBech32 } = wallet;
+  const [selectedId, setSelectedId] = useState('');
   const { claimedProfiles, isClaimedProfilesLoading, fetchError } =
     useGetVoterClaimedProfilesQuery(
       isConnected ? dRepIdBech32 || undefined : undefined,
@@ -29,11 +34,11 @@ export function AccountMenuProvider({ children }: { children: ReactNode }) {
     Array.isArray(claimedProfiles)
       ? claimedProfiles
       : [];
-  const selected =
-    selection.accountKey === accountKey &&
-    profiles.some((profile) => profile.claimedDRepBech32 === selection.id)
-      ? selection.id
-      : '';
+  const selected = profiles.some(
+    (profile) => profile.claimedDRepBech32 === selectedId,
+  )
+    ? selectedId
+    : '';
   const profileId = isConnected
     ? selected || profiles[0]?.claimedDRepBech32 || dRepIdBech32 || ''
     : '';
@@ -58,9 +63,13 @@ export function AccountMenuProvider({ children }: { children: ReactNode }) {
         loginFile,
         profiles,
         ownership,
+        canClaimProfile:
+          ownership.state === 'owner-unclaimed' ||
+          ownership.state === 'not-owner' ||
+          !profileId,
         selectProfile: (id) => {
           if (profiles.some((profile) => profile.claimedDRepBech32 === id))
-            setSelection({ accountKey, id });
+            setSelectedId(id);
         },
       }}
     >

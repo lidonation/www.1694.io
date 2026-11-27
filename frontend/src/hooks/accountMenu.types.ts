@@ -9,5 +9,6 @@ export interface AccountMenuModel {
   loginFile: boolean;
   profiles: ClaimedProfile[];
   ownership: ProfileOwnership;
+  canClaimProfile: boolean;
   selectProfile: (id: string) => void;
 }
