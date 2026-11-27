@@ -1,0 +1,21 @@
+{
+  "relativeFileLinksChecked": 84,
+  "missing": [],
+  "scope": "File existence only; external URLs and fragment anchors not certified.",
+  "remoteVerified": [
+    "evidence/362/logos-r2156/directory-1280-dark.png",
+    "evidence/362/logos-r2156/directory-1280-light.png",
+    "evidence/362/logos-r2156/directory-375-dark.png",
+    "evidence/362/logos-r2156/directory-375-light.png",
+    "evidence/362/logos-r2156/directory-mbo-1536-dark.png",
+    "evidence/362/logos-r2156/directory-mbo-768-light.png",
+    "evidence/362/logos-r2156/manifest.json",
+    "evidence/362/logos-r2156/verification.json",
+    "evidence/362/recipients-r2160/boards.json",
+    "evidence/362/recipients-r2160/index.json",
+    "evidence/362/recipients-r2160/text-bounds.json",
+    "evidence/362/recipients-r2160/verification.json"
+  ],
+  "remoteBaseline": "d717a1c4690730d15b3b76eb5f62a04a1c045844",
+  "remoteMethod": "GitLab repository-file HEAD requests, all12unique inherited paths returned200"
+}

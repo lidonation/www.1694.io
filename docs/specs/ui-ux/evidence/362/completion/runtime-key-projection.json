@@ -1,0 +1,3664 @@
+{
+  "status": "Proposed deterministic mapping only; not installed or used by application code. Implementation may replace opaque copy IDs with semantic keys while preserving this traceability.",
+  "namespace": "groups.copy",
+  "targetFiles": [
+    "frontend/messages/en.json",
+    "frontend/messages/ja.json",
+    "frontend/messages/sw.json",
+    "frontend/messages/zh.json",
+    "frontend/messages/de.json",
+    "frontend/messages/vi.json"
+  ],
+  "currentApplicationFilesChanged": false,
+  "keyCount": 304,
+  "mapping": [
+    {
+      "designSource": "0",
+      "proposedRuntimeKey": "groups.copy.5feceb66ffc86f38",
+      "en": "0",
+      "translations": {
+        "ja": "0",
+        "sw": "0",
+        "zh": "0",
+        "de": "0",
+        "vi": "0"
+      }
+    },
+    {
+      "designSource": "1 enacted",
+      "proposedRuntimeKey": "groups.copy.3dc7c59cac6c94f5",
+      "en": "1 enacted",
+      "translations": {
+        "ja": "1件施行済み",
+        "sw": "1 imetekelezwa",
+        "zh": "1 项已实施",
+        "de": "1 umgesetzt",
+        "vi": "1 đã thực thi"
+      }
+    },
+    {
+      "designSource": "1 of 1",
+      "proposedRuntimeKey": "groups.copy.1146cccfea111e23",
+      "en": "1 of 1",
+      "translations": {
+        "ja": "1件中1件",
+        "sw": "1 kati ya 1",
+        "zh": "共 1 项中的 1 项",
+        "de": "1 von 1",
+        "vi": "1 trên 1"
+      }
+    },
+    {
+      "designSource": "1.50M ada awarded",
+      "proposedRuntimeKey": "groups.copy.b64e23a0e94a5d36",
+      "en": "1.50M ada awarded",
+      "translations": {
+        "ja": "承認額 1.50M ada",
+        "sw": "1.50M ada zimeidhinishwa",
+        "zh": "获批 1.50M ada",
+        "de": "1,50M ada bewilligt",
+        "vi": "1,50M ada được duyệt"
+      }
+    },
+    {
+      "designSource": "100,000 ada awarded · 60,000 ada paid",
+      "proposedRuntimeKey": "groups.copy.8364e751e515ad8b",
+      "en": "100,000 ada awarded · 60,000 ada paid",
+      "translations": {
+        "ja": "承認額 100,000 ada · 支払額 60,000 ada",
+        "sw": "100,000 ada zimeidhinishwa · 60,000 ada zimelipwa",
+        "zh": "获批 100,000 ada · 已付 60,000 ada",
+        "de": "100.000 ada bewilligt · 60.000 ada gezahlt",
+        "vi": "100.000 ada được duyệt · 60.000 ada đã trả"
+      }
+    },
+    {
+      "designSource": "120M ada received",
+      "proposedRuntimeKey": "groups.copy.ce06f0f0bb5792a9",
+      "en": "120M ada received",
+      "translations": {
+        "ja": "受領額 120M ada",
+        "sw": "120M ada zimepokelewa",
+        "zh": "已收到 120M ada",
+        "de": "120M ada erhalten",
+        "vi": "120M ada đã nhận"
+      }
+    },
+    {
+      "designSource": "12M ada received",
+      "proposedRuntimeKey": "groups.copy.ae6613c6661b360f",
+      "en": "12M ada received",
+      "translations": {
+        "ja": "受領額 12M ada",
+        "sw": "12M ada zimepokelewa",
+        "zh": "已收到 12M ada",
+        "de": "12M ada erhalten",
+        "vi": "12M ada đã nhận"
+      }
+    },
+    {
+      "designSource": "155",
+      "proposedRuntimeKey": "groups.copy.210e3b160c355818",
+      "en": "155",
+      "translations": {
+        "ja": "155",
+        "sw": "155",
+        "zh": "155",
+        "de": "155",
+        "vi": "155"
+      }
+    },
+    {
+      "designSource": "2",
+      "proposedRuntimeKey": "groups.copy.d4735e3a265e16ee",
+      "en": "2",
+      "translations": {
+        "ja": "2",
+        "sw": "2",
+        "zh": "2",
+        "de": "2",
+        "vi": "2"
+      }
+    },
+    {
+      "designSource": "20",
+      "proposedRuntimeKey": "groups.copy.f5ca38f748a1d6ea",
+      "en": "20",
+      "translations": {
+        "ja": "20",
+        "sw": "20",
+        "zh": "20",
+        "de": "20",
+        "vi": "20"
+      }
+    },
+    {
+      "designSource": "20 of 27",
+      "proposedRuntimeKey": "groups.copy.209bf906c15fe53d",
+      "en": "20 of 27",
+      "translations": {
+        "ja": "27件中20件",
+        "sw": "20 kati ya 27",
+        "zh": "共 27 项中的 20 项",
+        "de": "20 von 27",
+        "vi": "20 trên 27"
+      }
+    },
+    {
+      "designSource": "200,000 ada distributed to recipients",
+      "proposedRuntimeKey": "groups.copy.2efae929d7a35cb2",
+      "en": "200,000 ada distributed to recipients",
+      "translations": {
+        "ja": "受領者への分配額 200,000 ada",
+        "sw": "200,000 ada zimesambazwa kwa wapokeaji",
+        "zh": "已向接收方分配 200,000 ada",
+        "de": "200.000 ada an Empfänger ausgezahlt",
+        "vi": "200.000 ada đã phân phối cho các bên nhận"
+      }
+    },
+    {
+      "designSource": "2025 Cardano budget",
+      "proposedRuntimeKey": "groups.copy.2a711dc2f480d105",
+      "en": "2025 Cardano budget",
+      "translations": {
+        "ja": "2025 Cardano budget",
+        "sw": "2025 Cardano budget",
+        "zh": "2025 Cardano budget",
+        "de": "2025 Cardano budget",
+        "vi": "2025 Cardano budget"
+      }
+    },
+    {
+      "designSource": "270.53M ada awarded",
+      "proposedRuntimeKey": "groups.copy.4fa349f57883c910",
+      "en": "270.53M ada awarded",
+      "translations": {
+        "ja": "承認額 270.53M ada",
+        "sw": "270.53M ada zimeidhinishwa",
+        "zh": "获批 270.53M ada",
+        "de": "270,53M ada bewilligt",
+        "vi": "270,53M ada được duyệt"
+      }
+    },
+    {
+      "designSource": "37",
+      "proposedRuntimeKey": "groups.copy.7a61b53701befdae",
+      "en": "37",
+      "translations": {
+        "ja": "37",
+        "sw": "37",
+        "zh": "37",
+        "de": "37",
+        "vi": "37"
+      }
+    },
+    {
+      "designSource": "37 enacted",
+      "proposedRuntimeKey": "groups.copy.9801903d96313b96",
+      "en": "37 enacted",
+      "translations": {
+        "ja": "37件施行済み",
+        "sw": "37 zimetekelezwa",
+        "zh": "37 项已实施",
+        "de": "37 umgesetzt",
+        "vi": "37 đã thực thi"
+      }
+    },
+    {
+      "designSource": "39",
+      "proposedRuntimeKey": "groups.copy.0b918943df0962bc",
+      "en": "39",
+      "translations": {
+        "ja": "39",
+        "sw": "39",
+        "zh": "39",
+        "de": "39",
+        "vi": "39"
+      }
+    },
+    {
+      "designSource": "39 of 194",
+      "proposedRuntimeKey": "groups.copy.4205855aed40428d",
+      "en": "39 of 194",
+      "translations": {
+        "ja": "194件中39件",
+        "sw": "39 kati ya 194",
+        "zh": "共 194 项中的 39 项",
+        "de": "39 von 194",
+        "vi": "39 trên 194"
+      }
+    },
+    {
+      "designSource": "39 of 194 proposals reached the chain; 37 enacted. The remaining off-chain proposals were not all imported in this historical research.",
+      "proposedRuntimeKey": "groups.copy.22a2974b862ee57f",
+      "en": "39 of 194 proposals reached the chain; 37 enacted. The remaining off-chain proposals were not all imported in this historical research.",
+      "translations": {
+        "ja": "194件の提案のうち39件がオンチェーンに進み、37件が施行されました。この過去の調査では、残りのオフチェーン提案はすべて取り込まれているわけではありません。",
+        "sw": "Mapendekezo 39 kati ya 194 yalifika kwenye mnyororo; 37 yalipitishwa. Mapendekezo yaliyobaki nje ya mnyororo hayakuingizwa yote katika utafiti huu wa kihistoria.",
+        "zh": "194 项提案中有 39 项进入链上，37 项已实施。本次历史研究并未导入所有其余链下提案。",
+        "de": "39 von 194 Anträgen gelangten on-chain; 37 wurden vollzogen. Die übrigen Off-Chain-Anträge wurden bei dieser historischen Recherche nicht vollständig importiert.",
+        "vi": "39 trong số 194 đề xuất đã được đưa lên chuỗi; 37 đã có hiệu lực. Các đề xuất ngoài chuỗi còn lại chưa được nhập đầy đủ trong nghiên cứu lịch sử này."
+      }
+    },
+    {
+      "designSource": "500,000 ada programme funding",
+      "proposedRuntimeKey": "groups.copy.31f4b36fc00513f1",
+      "en": "500,000 ada programme funding",
+      "translations": {
+        "ja": "プログラム資金 500,000 ada",
+        "sw": "500,000 ada za ufadhili wa programu",
+        "zh": "计划资金 500,000 ada",
+        "de": "500.000 ada Programmfinanzierung",
+        "vi": "500.000 ada tài trợ chương trình"
+      }
+    },
+    {
+      "designSource": "529dccaa…#0",
+      "proposedRuntimeKey": "groups.copy.f6d4120d1826d1ca",
+      "en": "529dccaa…#0",
+      "translations": {
+        "ja": "529dccaa…#0",
+        "sw": "529dccaa…#0",
+        "zh": "529dccaa…#0",
+        "de": "529dccaa…#0",
+        "vi": "529dccaa…#0"
+      }
+    },
+    {
+      "designSource": "6 entries · Includes a recipient design sample",
+      "proposedRuntimeKey": "groups.copy.a750bc5fa4c120ff",
+      "en": "6 entries · Includes a recipient design sample",
+      "translations": {
+        "ja": "6件 · 受領者のデザイン例を含む",
+        "sw": "Rekodi 6 · Zinajumuisha mfano wa usanifu wa mpokeaji",
+        "zh": "6 个条目 · 包含一个接收方设计示例",
+        "de": "6 Einträge · Enthält ein Empfänger-Designbeispiel",
+        "vi": "6 mục · Bao gồm một mẫu thiết kế bên nhận tài trợ"
+      }
+    },
+    {
+      "designSource": "6 groups · All funding roles",
+      "proposedRuntimeKey": "groups.copy.219f29eb0f48cbcc",
+      "en": "6 groups · All funding roles",
+      "translations": {
+        "ja": "6グループ · すべての資金上の役割",
+        "sw": "Vikundi 6 · Majukumu yote ya ufadhili",
+        "zh": "6 个团体 · 所有资金角色",
+        "de": "6 Gruppen · Alle Finanzierungsrollen",
+        "vi": "6 nhóm · Tất cả vai trò tài trợ"
+      }
+    },
+    {
+      "designSource": "8ad3d454…#26",
+      "proposedRuntimeKey": "groups.copy.4a6508f596caf944",
+      "en": "8ad3d454…#26",
+      "translations": {
+        "ja": "8ad3d454…#26",
+        "sw": "8ad3d454…#26",
+        "zh": "8ad3d454…#26",
+        "de": "8ad3d454…#26",
+        "vi": "8ad3d454…#26"
+      }
+    },
+    {
+      "designSource": "A project of: PRAGMA",
+      "proposedRuntimeKey": "groups.copy.10049bc4c2607f7e",
+      "en": "A project of: PRAGMA",
+      "translations": {
+        "ja": "所属プロジェクト：PRAGMA",
+        "sw": "Mradi wa: PRAGMA",
+        "zh": "所属项目组织：PRAGMA",
+        "de": "Ein Projekt von: PRAGMA",
+        "vi": "Một dự án của: PRAGMA"
+      }
+    },
+    {
+      "designSource": "A project of: PRAGMA →",
+      "proposedRuntimeKey": "groups.copy.83b87677f3dbbd0d",
+      "en": "A project of: PRAGMA →",
+      "translations": {
+        "ja": "PRAGMAのプロジェクト →",
+        "sw": "Mradi wa: PRAGMA →",
+        "zh": "所属项目组织：PRAGMA →",
+        "de": "Ein Projekt von: PRAGMA →",
+        "vi": "Dự án của: PRAGMA →"
+      }
+    },
+    {
+      "designSource": "A proposal decision is not evidence of payment or delivery. Evidence links become available only after a source is attached.",
+      "proposedRuntimeKey": "groups.copy.c8434d31431d63c0",
+      "en": "A proposal decision is not evidence of payment or delivery. Evidence links become available only after a source is attached.",
+      "translations": {
+        "ja": "提案に対する決定は、支払いや実施の証拠ではありません。証拠へのリンクは、出典が添付された後にのみ利用可能になります。",
+        "sw": "Uamuzi kuhusu pendekezo si ushahidi wa malipo au utekelezaji. Viungo vya ushahidi hupatikana tu baada ya kuambatisha chanzo.",
+        "zh": "提案决策不能证明已付款或已交付。只有附上来源后，证据链接才可用。",
+        "de": "Eine Antragsentscheidung belegt weder Zahlung noch Umsetzung. Beleglinks werden erst verfügbar, wenn eine Quelle hinzugefügt wurde.",
+        "vi": "Quyết định về đề xuất không phải là bằng chứng thanh toán hoặc triển khai. Liên kết bằng chứng chỉ xuất hiện sau khi đính kèm nguồn."
+      }
+    },
+    {
+      "designSource": "About DReps",
+      "proposedRuntimeKey": "groups.copy.c4109a3c2f5a82b2",
+      "en": "About DReps",
+      "translations": {
+        "ja": "DRepについて",
+        "sw": "Kuhusu DReps",
+        "zh": "关于DRep",
+        "de": "Über DReps",
+        "vi": "Về DRep"
+      }
+    },
+    {
+      "designSource": "Administered for others",
+      "proposedRuntimeKey": "groups.copy.7fbe3680763c1a05",
+      "en": "Administered for others",
+      "translations": {
+        "ja": "他者のために管理",
+        "sw": "Zinazosimamiwa kwa wengine",
+        "zh": "为他人管理的资金",
+        "de": "Für andere verwaltet",
+        "vi": "Quản lý cho bên khác"
+      }
+    },
+    {
+      "designSource": "Administrator  ·  Example Administrator",
+      "proposedRuntimeKey": "groups.copy.8ee993fa3c4873e3",
+      "en": "Administrator  ·  Example Administrator",
+      "translations": {
+        "ja": "管理者  ·  Example Administrator",
+        "sw": "Msimamizi  ·  Example Administrator",
+        "zh": "管理方  ·  Example Administrator",
+        "de": "Verwalter  ·  Example Administrator",
+        "vi": "Bên quản lý  ·  Example Administrator"
+      }
+    },
+    {
+      "designSource": "All MBOs & Groups →",
+      "proposedRuntimeKey": "groups.copy.87a5e3f0fec13537",
+      "en": "All MBOs & Groups →",
+      "translations": {
+        "ja": "すべてのMBO・グループ →",
+        "sw": "MBO na Vikundi vyote →",
+        "zh": "所有 MBO 与团体 →",
+        "de": "Alle MBOs & Gruppen →",
+        "vi": "Tất cả MBO & Nhóm →"
+      }
+    },
+    {
+      "designSource": "All kinds",
+      "proposedRuntimeKey": "groups.copy.ddd0c2108e40c8b8",
+      "en": "All kinds",
+      "translations": {
+        "ja": "すべての種類",
+        "sw": "Aina zote",
+        "zh": "所有类型",
+        "de": "Alle Arten",
+        "vi": "Tất cả loại"
+      }
+    },
+    {
+      "designSource": "All names, awards and figures on this screen are invented to explain two roles. They are not TxPipe or another real team’s funding.",
+      "proposedRuntimeKey": "groups.copy.183d57d4b949301b",
+      "en": "All names, awards and figures on this screen are invented to explain two roles. They are not TxPipe or another real team’s funding.",
+      "translations": {
+        "ja": "この画面の名称、助成、数値はすべて、2つの役割を説明するための架空のものです。TxPipeや他の実在するチームの資金ではありません。",
+        "sw": "Majina, ruzuku na takwimu zote kwenye skrini hii zimebuniwa ili kueleza majukumu mawili. Si ufadhili wa TxPipe wala wa timu nyingine halisi.",
+        "zh": "本屏幕上的所有名称、资助和数字均为虚构，用于解释两种角色。它们并非 TxPipe 或其他真实团队的资助情况。",
+        "de": "Alle Namen, Förderungen und Zahlen auf dieser Seite sind erfunden, um zwei Rollen zu erläutern. Sie stellen keine Finanzierung von TxPipe oder eines anderen realen Teams dar.",
+        "vi": "Mọi tên, khoản tài trợ và số liệu trên màn hình này đều được hư cấu để giải thích hai vai trò. Chúng không phải là nguồn tài trợ của TxPipe hay bất kỳ nhóm có thật nào khác."
+      }
+    },
+    {
+      "designSource": "AlphaGrowth",
+      "proposedRuntimeKey": "groups.copy.c3d32dae830607ce",
+      "en": "AlphaGrowth",
+      "translations": {
+        "ja": "AlphaGrowth",
+        "sw": "AlphaGrowth",
+        "zh": "AlphaGrowth",
+        "de": "AlphaGrowth",
+        "vi": "AlphaGrowth"
+      }
+    },
+    {
+      "designSource": "AlphaGrowth has not published applications or awards.",
+      "proposedRuntimeKey": "groups.copy.bf51ac47c7f1b1b9",
+      "en": "AlphaGrowth has not published applications or awards.",
+      "translations": {
+        "ja": "AlphaGrowthは申請や助成決定を公表していません。",
+        "sw": "AlphaGrowth haijachapisha maombi wala ruzuku zilizotolewa.",
+        "zh": "AlphaGrowth 尚未公布申请或资助结果。",
+        "de": "AlphaGrowth hat keine Anträge oder Förderzusagen veröffentlicht.",
+        "vi": "AlphaGrowth chưa công bố các đơn đăng ký hoặc khoản tài trợ được trao."
+      }
+    },
+    {
+      "designSource": "Amaru",
+      "proposedRuntimeKey": "groups.copy.9f77b971d1581a7f",
+      "en": "Amaru",
+      "translations": {
+        "ja": "Amaru",
+        "sw": "Amaru",
+        "zh": "Amaru",
+        "de": "Amaru",
+        "vi": "Amaru"
+      }
+    },
+    {
+      "designSource": "Amaru treasury withdrawal 2025",
+      "proposedRuntimeKey": "groups.copy.e4bd5f6ef14152af",
+      "en": "Amaru treasury withdrawal 2025",
+      "translations": {
+        "ja": "Amaru treasury withdrawal 2025",
+        "sw": "Amaru treasury withdrawal 2025",
+        "zh": "Amaru treasury withdrawal 2025",
+        "de": "Amaru treasury withdrawal 2025",
+        "vi": "Amaru treasury withdrawal 2025"
+      }
+    },
+    {
+      "designSource": "An independent public record. Not affiliated with GovTool.",
+      "proposedRuntimeKey": "groups.copy.c07268e8cc79a389",
+      "en": "An independent public record. Not affiliated with GovTool.",
+      "translations": {
+        "ja": "独立した公開記録です。GovToolとは提携していません。",
+        "sw": "Rekodi huru ya umma. Haihusiani na GovTool.",
+        "zh": "独立的公开记录。与GovTool无隶属关系。",
+        "de": "Eine unabhängige öffentliche Dokumentation. Nicht mit GovTool verbunden.",
+        "vi": "Hồ sơ công khai độc lập. Không liên kết với GovTool."
+      }
+    },
+    {
+      "designSource": "An info action is not enacted. The vote is a signal.",
+      "proposedRuntimeKey": "groups.copy.8ded858440cac9ca",
+      "en": "An info action is not enacted. The vote is a signal.",
+      "translations": {
+        "ja": "情報アクションは施行されません。投票は意思表示です。",
+        "sw": "Hatua ya taarifa haitekelezwi. Kura inaonyesha msimamo.",
+        "zh": "信息类行动不会实施。投票用于表达意向。",
+        "de": "Eine Info-Aktion wird nicht umgesetzt. Die Abstimmung ist ein Signal.",
+        "vi": "Hành động thông tin không được thực thi. Biểu quyết thể hiện ý kiến."
+      }
+    },
+    {
+      "designSource": "Analytics",
+      "proposedRuntimeKey": "groups.copy.94c116ee118a7299",
+      "en": "Analytics",
+      "translations": {
+        "ja": "分析",
+        "sw": "Uchanganuzi",
+        "zh": "分析",
+        "de": "Analysen",
+        "vi": "Phân tích"
+      }
+    },
+    {
+      "designSource": "Applications → Committee review → DRep poll → Budget mandate → Treasury actions → Milestone payments. A closed cycle keeps its final record; payment records name their own observation date.",
+      "proposedRuntimeKey": "groups.copy.bef64d4d2bed49db",
+      "en": "Applications → Committee review → DRep poll → Budget mandate → Treasury actions → Milestone payments. A closed cycle keeps its final record; payment records name their own observation date.",
+      "translations": {
+        "ja": "申請 → 委員会審査 → DRep投票 → 予算方針の承認 → トレジャリーアクション → マイルストーンに応じた支払い。終了したサイクルは最終記録を保持し、支払記録にはそれぞれの観測日を記載します。",
+        "sw": "Maombi → Mapitio ya kamati → Kura ya maoni ya DRep → Mamlaka ya bajeti → Hatua za hazina → Malipo kwa hatua zilizofikiwa. Mzunguko uliofungwa huhifadhi rekodi yake ya mwisho; rekodi za malipo hutaja tarehe zao za uangalizi.",
+        "zh": "申请 → 委员会审查 → DRep 民意投票 → 预算授权 → 国库行动 → 里程碑付款。已结束的周期保留其最终记录；付款记录注明各自的观察日期。",
+        "de": "Anträge → Ausschussprüfung → DRep-Umfrage → Budgetmandat → Treasury-Aktionen → Meilensteinzahlungen. Ein abgeschlossener Zyklus behält seinen endgültigen Datensatz; Zahlungsdatensätze nennen ihr eigenes Beobachtungsdatum.",
+        "vi": "Hồ sơ đăng ký → Ủy ban xét duyệt → Thăm dò DRep → Ủy nhiệm ngân sách → Hành động ngân quỹ → Thanh toán theo mốc. Chu kỳ đã đóng giữ nguyên hồ sơ cuối cùng; hồ sơ thanh toán ghi ngày quan sát riêng."
+      }
+    },
+    {
+      "designSource": "Approval process  ·  Intersect budget process",
+      "proposedRuntimeKey": "groups.copy.cb108855c0d3c219",
+      "en": "Approval process  ·  Intersect budget process",
+      "translations": {
+        "ja": "承認プロセス  ·  Intersect予算プロセス",
+        "sw": "Mchakato wa idhini  ·  Mchakato wa bajeti wa Intersect",
+        "zh": "批准流程  ·  Intersect 预算流程",
+        "de": "Bewilligungsverfahren  ·  Intersect-Budgetverfahren",
+        "vi": "Quy trình phê duyệt  ·  Quy trình ngân sách Intersect"
+      }
+    },
+    {
+      "designSource": "Approval route: All verified routes",
+      "proposedRuntimeKey": "groups.copy.583e66a310d3b193",
+      "en": "Approval route: All verified routes",
+      "translations": {
+        "ja": "承認経路：検証済みの全経路",
+        "sw": "Njia ya idhini: Njia zote zilizothibitishwa",
+        "zh": "批准途径：所有已核实途径",
+        "de": "Bewilligungsweg: Alle überprüften Wege",
+        "vi": "Quy trình phê duyệt: Tất cả quy trình đã xác minh"
+      }
+    },
+    {
+      "designSource": "Approved award  ·  100,000 ada",
+      "proposedRuntimeKey": "groups.copy.bdec85cfe3f971dc",
+      "en": "Approved award  ·  100,000 ada",
+      "translations": {
+        "ja": "承認済み助成金  ·  100,000 ada",
+        "sw": "Ruzuku iliyoidhinishwa  ·  100,000 ada",
+        "zh": "获批资助  ·  100,000 ada",
+        "de": "Bewilligte Förderung  ·  100.000 ada",
+        "vi": "Khoản tài trợ được duyệt  ·  100.000 ada"
+      }
+    },
+    {
+      "designSource": "Approved awards  ·  Not verified",
+      "proposedRuntimeKey": "groups.copy.677740b3438e7e10",
+      "en": "Approved awards  ·  Not verified",
+      "translations": {
+        "ja": "承認済み助成金  ·  未検証",
+        "sw": "Ruzuku zilizoidhinishwa  ·  Hazijathibitishwa",
+        "zh": "获批资助  ·  未核实",
+        "de": "Bewilligte Fördermittel  ·  Nicht überprüft",
+        "vi": "Khoản tài trợ được duyệt  ·  Chưa xác minh"
+      }
+    },
+    {
+      "designSource": "Award and payment evidence",
+      "proposedRuntimeKey": "groups.copy.f5673a7c88b01a30",
+      "en": "Award and payment evidence",
+      "translations": {
+        "ja": "助成と支払いの証拠",
+        "sw": "Ushahidi wa ruzuku na malipo",
+        "zh": "资助与付款证据",
+        "de": "Belege für Bewilligung und Zahlung",
+        "vi": "Bằng chứng tài trợ và thanh toán"
+      }
+    },
+    {
+      "designSource": "Awarded  ·  Not verified\nPaid to recipient  ·  Not verified",
+      "proposedRuntimeKey": "groups.copy.4e8b1b299a473f24",
+      "en": "Awarded  ·  Not verified\nPaid to recipient  ·  Not verified",
+      "translations": {
+        "ja": "承認額  ·  未検証\n受領者への支払額  ·  未検証",
+        "sw": "Iliyoidhinishwa  ·  Haijathibitishwa\nIliyolipwa kwa mpokeaji  ·  Haijathibitishwa",
+        "zh": "获批金额  ·  未核实\n已付给接收方  ·  未核实",
+        "de": "Bewilligt  ·  Nicht überprüft\nAn Empfänger gezahlt  ·  Nicht überprüft",
+        "vi": "Được duyệt  ·  Chưa xác minh\nĐã trả cho bên nhận  ·  Chưa xác minh"
+      }
+    },
+    {
+      "designSource": "Awarded and distributed",
+      "proposedRuntimeKey": "groups.copy.5c915efe143a4334",
+      "en": "Awarded and distributed",
+      "translations": {
+        "ja": "助成決定・分配済み",
+        "sw": "Ruzuku zilizoidhinishwa na kusambazwa",
+        "zh": "已授予并分发",
+        "de": "Zugesagt und verteilt",
+        "vi": "Đã trao và phân phối"
+      }
+    },
+    {
+      "designSource": "Awarded: Not verified\nReceived: Not verified",
+      "proposedRuntimeKey": "groups.copy.c28572a8d6687512",
+      "en": "Awarded: Not verified\nReceived: Not verified",
+      "translations": {
+        "ja": "承認額：未検証\n受領額：未検証",
+        "sw": "Zilizoidhinishwa: Hazijathibitishwa\nZilizopokelewa: Hazijathibitishwa",
+        "zh": "获批：未核实\n收到：未核实",
+        "de": "Bewilligt: Nicht überprüft\nErhalten: Nicht überprüft",
+        "vi": "Được duyệt: Chưa xác minh\nĐã nhận: Chưa xác minh"
+      }
+    },
+    {
+      "designSource": "Awards made",
+      "proposedRuntimeKey": "groups.copy.e483e0ddf1b73b17",
+      "en": "Awards made",
+      "translations": {
+        "ja": "助成決定済み",
+        "sw": "Ruzuku zilizoidhinishwa",
+        "zh": "已授予资助",
+        "de": "Erteilte Förderzusagen",
+        "vi": "Đã trao tài trợ"
+      }
+    },
+    {
+      "designSource": "Awards made in Round 1",
+      "proposedRuntimeKey": "groups.copy.0fa87d7920fce1c1",
+      "en": "Awards made in Round 1",
+      "translations": {
+        "ja": "Round 1での助成決定",
+        "sw": "Ruzuku zilizoidhinishwa katika Round 1",
+        "zh": "Round 1 已授予的资助",
+        "de": "Förderzusagen in Round 1",
+        "vi": "Tài trợ đã trao trong Round 1"
+      }
+    },
+    {
+      "designSource": "Awards · Not verified\nPayments · Not verified",
+      "proposedRuntimeKey": "groups.copy.81f774c3166ec86f",
+      "en": "Awards · Not verified\nPayments · Not verified",
+      "translations": {
+        "ja": "助成 · 未検証\n支払い · 未検証",
+        "sw": "Tuzo · Haijathibitishwa\nMalipo · Haijathibitishwa",
+        "zh": "资助 · 未核实\n付款 · 未核实",
+        "de": "Förderungen · Nicht verifiziert\nZahlungen · Nicht verifiziert",
+        "vi": "Khoản tài trợ · Chưa xác minh\nThanh toán · Chưa xác minh"
+      }
+    },
+    {
+      "designSource": "Bar: DRep stake voting yes. The line is the 67% threshold.",
+      "proposedRuntimeKey": "groups.copy.f7d0f5e99506303f",
+      "en": "Bar: DRep stake voting yes. The line is the 67% threshold.",
+      "translations": {
+        "ja": "棒：賛成票を投じたDRepのステーク。線は67%の閾値です。",
+        "sw": "Upau: stake ya DRep iliyopiga kura ya ndiyo. Mstari ni kiwango cha 67%.",
+        "zh": "条形：投赞成票的 DRep 质押权重。线表示 67% 的门槛。",
+        "de": "Balken: DRep-Stake mit Ja-Stimme. Die Linie markiert die 67%-Schwelle.",
+        "vi": "Thanh: lượng stake của DRep bỏ phiếu thuận. Đường biểu thị ngưỡng 67%."
+      }
+    },
+    {
+      "designSource": "Bar: chain figures, of the ₳ 12,000,000 lump sum.",
+      "proposedRuntimeKey": "groups.copy.3ac8aadbcdfcdfaf",
+      "en": "Bar: chain figures, of the ₳ 12,000,000 lump sum.",
+      "translations": {
+        "ja": "棒：一括資金₳ 12,000,000に対するオンチェーンの数値。",
+        "sw": "Upau: takwimu za kwenye mnyororo, kati ya jumla ya ₳ 12,000,000.",
+        "zh": "条形：一次性拨款 ₳ 12,000,000 中的链上金额。",
+        "de": "Balken: On-Chain-Werte, bezogen auf die Pauschalsumme von ₳ 12.000.000.",
+        "vi": "Thanh: số liệu trên chuỗi, trong khoản cấp một lần ₳ 12.000.000."
+      }
+    },
+    {
+      "designSource": "Both say 20. Requests are not on chain, so the 27 is the group’s count only.",
+      "proposedRuntimeKey": "groups.copy.33c90e38e2416d4e",
+      "en": "Both say 20. Requests are not on chain, so the 27 is the group’s count only.",
+      "translations": {
+        "ja": "どちらも20件としています。申請はオンチェーンにないため、27件はグループによる集計のみです。",
+        "sw": "Zote zinasema 20. Maombi hayako kwenye mnyororo, kwa hiyo 27 ni hesabu ya kikundi pekee.",
+        "zh": "两者均为 20。申请不在链上，因此 27 仅为该团体的统计。",
+        "de": "Beide nennen 20. Anträge sind nicht on-chain; die 27 stammen daher nur aus der Zählung der Gruppe.",
+        "vi": "Cả hai đều ghi nhận 20. Các yêu cầu không nằm trên chuỗi, nên 27 chỉ là số liệu do nhóm thống kê."
+      }
+    },
+    {
+      "designSource": "CIP-1694",
+      "proposedRuntimeKey": "groups.copy.f13560f8763b3513",
+      "en": "CIP-1694",
+      "translations": {
+        "ja": "CIP-1694",
+        "sw": "CIP-1694",
+        "zh": "CIP-1694",
+        "de": "CIP-1694",
+        "vi": "CIP-1694"
+      }
+    },
+    {
+      "designSource": "Cancelled",
+      "proposedRuntimeKey": "groups.copy.d353a99eb4556847",
+      "en": "Cancelled",
+      "translations": {
+        "ja": "キャンセル済み",
+        "sw": "Imeghairiwa",
+        "zh": "已取消",
+        "de": "Abgebrochen",
+        "vi": "Đã hủy"
+      }
+    },
+    {
+      "designSource": "Cardano Blockchain Ecosystem Budget - 275M ada Administered by Intersect",
+      "proposedRuntimeKey": "groups.copy.2a93add46e540f51",
+      "en": "Cardano Blockchain Ecosystem Budget - 275M ada Administered by Intersect",
+      "translations": {
+        "ja": "Cardano Blockchain Ecosystem Budget - 275M ada Administered by Intersect",
+        "sw": "Cardano Blockchain Ecosystem Budget - 275M ada Administered by Intersect",
+        "zh": "Cardano Blockchain Ecosystem Budget - 275M ada Administered by Intersect",
+        "de": "Cardano Blockchain Ecosystem Budget - 275M ada Administered by Intersect",
+        "vi": "Cardano Blockchain Ecosystem Budget - 275M ada Administered by Intersect"
+      }
+    },
+    {
+      "designSource": "Cardano Blockchain Ecosystem Budget: Amaru Node Development 2025",
+      "proposedRuntimeKey": "groups.copy.7093f6cd37d5e297",
+      "en": "Cardano Blockchain Ecosystem Budget: Amaru Node Development 2025",
+      "translations": {
+        "ja": "Cardano Blockchain Ecosystem Budget: Amaru Node Development 2025",
+        "sw": "Cardano Blockchain Ecosystem Budget: Amaru Node Development 2025",
+        "zh": "Cardano Blockchain Ecosystem Budget: Amaru Node Development 2025",
+        "de": "Cardano Blockchain Ecosystem Budget: Amaru Node Development 2025",
+        "vi": "Cardano Blockchain Ecosystem Budget: Amaru Node Development 2025"
+      }
+    },
+    {
+      "designSource": "Cardano Blockchain Ecosystem Budget: Amaru Node Developmen…",
+      "proposedRuntimeKey": "groups.copy.e63f01f638e68590",
+      "en": "Cardano Blockchain Ecosystem Budget: Amaru Node Developmen…",
+      "translations": {
+        "ja": "Cardano Blockchain Ecosystem Budget: Amaru Node Developmen…",
+        "sw": "Cardano Blockchain Ecosystem Budget: Amaru Node Developmen…",
+        "zh": "Cardano Blockchain Ecosystem Budget: Amaru Node Developmen…",
+        "de": "Cardano Blockchain Ecosystem Budget: Amaru Node Developmen…",
+        "vi": "Cardano Blockchain Ecosystem Budget: Amaru Node Developmen…"
+      }
+    },
+    {
+      "designSource": "Cardano Builder DAO",
+      "proposedRuntimeKey": "groups.copy.dcb1618328234e2a",
+      "en": "Cardano Builder DAO",
+      "translations": {
+        "ja": "Cardano Builder DAO",
+        "sw": "Cardano Builder DAO",
+        "zh": "Cardano Builder DAO",
+        "de": "Cardano Builder DAO",
+        "vi": "Cardano Builder DAO"
+      }
+    },
+    {
+      "designSource": "Cardano Builder DAO’s own report · read 19 November 2026",
+      "proposedRuntimeKey": "groups.copy.8474219e0e93d452",
+      "en": "Cardano Builder DAO’s own report · read 19 November 2026",
+      "translations": {
+        "ja": "Cardano Builder DAOの自己報告 · 閲覧日 19 November 2026",
+        "sw": "Ripoti ya Cardano Builder DAO yenyewe · ilisomwa 19 November 2026",
+        "zh": "Cardano Builder DAO 自行发布的报告 · 查阅于 19 November 2026",
+        "de": "Eigener Bericht von Cardano Builder DAO · abgerufen am 19 November 2026",
+        "vi": "Báo cáo của chính Cardano Builder DAO · đọc ngày 19 November 2026"
+      }
+    },
+    {
+      "designSource": "Cardano Entities",
+      "proposedRuntimeKey": "groups.copy.4ce2e7d6621b8b42",
+      "en": "Cardano Entities",
+      "translations": {
+        "ja": "Cardanoエンティティ",
+        "sw": "Taasisi za Cardano",
+        "zh": "Cardano实体",
+        "de": "Cardano-Entitäten",
+        "vi": "Thực thể Cardano"
+      }
+    },
+    {
+      "designSource": "Cardano Entity profile",
+      "proposedRuntimeKey": "groups.copy.acc6eb2fbdbc8d12",
+      "en": "Cardano Entity profile",
+      "translations": {
+        "ja": "Cardano Entityプロフィール",
+        "sw": "Wasifu wa Cardano Entity",
+        "zh": "Cardano Entity 档案",
+        "de": "Cardano Entity-Profil",
+        "vi": "Hồ sơ Cardano Entity"
+      }
+    },
+    {
+      "designSource": "Cardano Entity profile →",
+      "proposedRuntimeKey": "groups.copy.7975408777fa438b",
+      "en": "Cardano Entity profile →",
+      "translations": {
+        "ja": "Cardano Entityプロフィール →",
+        "sw": "Wasifu wa Cardano Entity →",
+        "zh": "Cardano Entity 档案 →",
+        "de": "Cardano Entity-Profil →",
+        "vi": "Hồ sơ Cardano Entity →"
+      }
+    },
+    {
+      "designSource": "Cardano PRIME",
+      "proposedRuntimeKey": "groups.copy.b2546b6341f1ac83",
+      "en": "Cardano PRIME",
+      "translations": {
+        "ja": "Cardano PRIME",
+        "sw": "Cardano PRIME",
+        "zh": "Cardano PRIME",
+        "de": "Cardano PRIME",
+        "vi": "Cardano PRIME"
+      }
+    },
+    {
+      "designSource": "Cardano Voltaire Governance & Treasury Explorer",
+      "proposedRuntimeKey": "groups.copy.2e6bccd09e796bfb",
+      "en": "Cardano Voltaire Governance & Treasury Explorer",
+      "translations": {
+        "ja": "Cardano Voltaireガバナンス・トレジャリーエクスプローラー",
+        "sw": "Kivinjari cha Utawala na Hazina cha Cardano Voltaire",
+        "zh": "Cardano Voltaire治理与国库浏览器",
+        "de": "Cardano Voltaire Governance- & Treasury-Explorer",
+        "vi": "Trình khám phá Quản trị & Ngân khố Cardano Voltaire"
+      }
+    },
+    {
+      "designSource": "Cardano ↗",
+      "proposedRuntimeKey": "groups.copy.703b7961f3948483",
+      "en": "Cardano ↗",
+      "translations": {
+        "ja": "Cardano ↗",
+        "sw": "Cardano ↗",
+        "zh": "Cardano ↗",
+        "de": "Cardano ↗",
+        "vi": "Cardano ↗"
+      }
+    },
+    {
+      "designSource": "Catalyst Explorer ↗",
+      "proposedRuntimeKey": "groups.copy.ca0ee218d41237d3",
+      "en": "Catalyst Explorer ↗",
+      "translations": {
+        "ja": "Catalyst Explorer ↗",
+        "sw": "Catalyst Explorer ↗",
+        "zh": "Catalyst Explorer ↗",
+        "de": "Catalyst Explorer ↗",
+        "vi": "Catalyst Explorer ↗"
+      }
+    },
+    {
+      "designSource": "Clear filters →",
+      "proposedRuntimeKey": "groups.copy.025d7b06c36fa80c",
+      "en": "Clear filters →",
+      "translations": {
+        "ja": "フィルターを解除 →",
+        "sw": "Ondoa vichujio →",
+        "zh": "清除筛选 →",
+        "de": "Filter zurücksetzen →",
+        "vi": "Xóa bộ lọc →"
+      }
+    },
+    {
+      "designSource": "Closed · 1 April–5 May 2025",
+      "proposedRuntimeKey": "groups.copy.15a276e9adbb11ce",
+      "en": "Closed · 1 April–5 May 2025",
+      "translations": {
+        "ja": "終了 · 2025年4月1日～5月5日",
+        "sw": "Imefungwa · 1 April–5 May 2025",
+        "zh": "已结束 · 2025年4月1日–5月5日",
+        "de": "Abgeschlossen · 1. April–5. Mai 2025",
+        "vi": "Đã đóng · 1 tháng 4–5 tháng 5 năm 2025"
+      }
+    },
+    {
+      "designSource": "Closed · 1 Apr–5 May 2025",
+      "proposedRuntimeKey": "groups.copy.d8e2e28d9bb8b4f7",
+      "en": "Closed · 1 Apr–5 May 2025",
+      "translations": {
+        "ja": "終了 · 2025年4月1日～5月5日",
+        "sw": "Imefungwa · 1 Apr–5 May 2025",
+        "zh": "已结束 · 2025年4月1日–5月5日",
+        "de": "Abgeschlossen · 1. Apr.–5. Mai 2025",
+        "vi": "Đã đóng · 1 tháng 4–5 tháng 5 năm 2025"
+      }
+    },
+    {
+      "designSource": "Counted for the cycle, not for one proposal.",
+      "proposedRuntimeKey": "groups.copy.6fcd2d0130d84b97",
+      "en": "Counted for the cycle, not for one proposal.",
+      "translations": {
+        "ja": "個別の提案ではなく、サイクル全体の集計です。",
+        "sw": "Imehesabiwa kwa mzunguko, si kwa pendekezo moja.",
+        "zh": "按周期统计，而非针对单个提案。",
+        "de": "Für den Zyklus gezählt, nicht für einen einzelnen Vorschlag.",
+        "vi": "Được tính cho cả chu kỳ, không phải cho một đề xuất riêng lẻ."
+      }
+    },
+    {
+      "designSource": "Coverage unknown. Missing amounts are not zero; totals remain unavailable.",
+      "proposedRuntimeKey": "groups.copy.6149a8041b4fb609",
+      "en": "Coverage unknown. Missing amounts are not zero; totals remain unavailable.",
+      "translations": {
+        "ja": "収録範囲は不明です。金額の欠落はゼロを意味しません。合計は表示できません。",
+        "sw": "Ukamilifu wa rekodi haujulikani. Kiasi kisichopatikana si sifuri; jumla bado haipatikani.",
+        "zh": "覆盖范围未知。缺失金额不等于零；总额仍不可用。",
+        "de": "Abdeckung unbekannt. Fehlende Beträge sind nicht null; Gesamtsummen bleiben nicht verfügbar.",
+        "vi": "Chưa rõ mức độ bao phủ dữ liệu. Số tiền bị thiếu không có nghĩa là bằng không; tổng số vẫn chưa có."
+      }
+    },
+    {
+      "designSource": "Current cycle unavailable",
+      "proposedRuntimeKey": "groups.copy.825da1cd15c606bd",
+      "en": "Current cycle unavailable",
+      "translations": {
+        "ja": "現在のサイクルは利用できません",
+        "sw": "Ratiba ya sasa haipatikani",
+        "zh": "当前周期不可用",
+        "de": "Kein aktueller Zyklus verfügbar",
+        "vi": "Chưa có chu kỳ hiện tại"
+      }
+    },
+    {
+      "designSource": "Cycle dates are not yet confirmed",
+      "proposedRuntimeKey": "groups.copy.2e0c04a699db75ea",
+      "en": "Cycle dates are not yet confirmed",
+      "translations": {
+        "ja": "サイクルの日程は未確定です",
+        "sw": "Tarehe za mzunguko bado hazijathibitishwa",
+        "zh": "周期日期尚未确认",
+        "de": "Zyklusdaten sind noch nicht bestätigt",
+        "vi": "Ngày của chu kỳ chưa được xác nhận"
+      }
+    },
+    {
+      "designSource": "Cycles and funding totals: not applicable",
+      "proposedRuntimeKey": "groups.copy.bbd016ba28cb84ad",
+      "en": "Cycles and funding totals: not applicable",
+      "translations": {
+        "ja": "サイクルと資金合計：該当なし",
+        "sw": "Mizunguko na jumla za ufadhili: haitumiki",
+        "zh": "周期与资金总额：不适用",
+        "de": "Zyklen und Finanzierungssummen: nicht zutreffend",
+        "vi": "Chu kỳ và tổng số tài trợ: không áp dụng"
+      }
+    },
+    {
+      "designSource": "DAO",
+      "proposedRuntimeKey": "groups.copy.74421bd4bcec3bc8",
+      "en": "DAO",
+      "translations": {
+        "ja": "DAO",
+        "sw": "DAO",
+        "zh": "DAO",
+        "de": "DAO",
+        "vi": "DAO"
+      }
+    },
+    {
+      "designSource": "DAO · Administrator",
+      "proposedRuntimeKey": "groups.copy.86d25ba1674c097a",
+      "en": "DAO · Administrator",
+      "translations": {
+        "ja": "DAO · 管理者",
+        "sw": "DAO · Msimamizi",
+        "zh": "DAO · 管理方",
+        "de": "DAO · Verwalter",
+        "vi": "DAO · Bên quản lý"
+      }
+    },
+    {
+      "designSource": "DEMO-AWARD-01 · Award decision and payment are separate evidence links. Remaining award: 40,000 ada; not an unpaid debt claim.",
+      "proposedRuntimeKey": "groups.copy.559e039f5cebd6ea",
+      "en": "DEMO-AWARD-01 · Award decision and payment are separate evidence links. Remaining award: 40,000 ada; not an unpaid debt claim.",
+      "translations": {
+        "ja": "DEMO-AWARD-01 · 助成決定と支払いは別々の証拠リンクです。助成残額：40,000 ada。未払い債務を主張するものではありません。",
+        "sw": "DEMO-AWARD-01 · Uamuzi wa ruzuku na malipo vina viungo tofauti vya ushahidi. Ruzuku iliyobaki: 40,000 ada; si dai la deni lisilolipwa.",
+        "zh": "DEMO-AWARD-01 · 资助决定与付款使用独立的证据链接。剩余资助：40,000 ada；不构成未偿债务声明。",
+        "de": "DEMO-AWARD-01 · Bewilligungsentscheidung und Zahlung haben getrennte Beleglinks. Verbleibender Förderbetrag: 40.000 ada; keine Aussage über eine offene Schuld.",
+        "vi": "DEMO-AWARD-01 · Quyết định tài trợ và thanh toán có các liên kết bằng chứng riêng. Khoản tài trợ còn lại: 40.000 ada; không khẳng định đây là khoản nợ chưa trả."
+      }
+    },
+    {
+      "designSource": "DESIGN SAMPLE · Unverified · Not a TxPipe claim",
+      "proposedRuntimeKey": "groups.copy.28a1b3439836c860",
+      "en": "DESIGN SAMPLE · Unverified · Not a TxPipe claim",
+      "translations": {
+        "ja": "デザイン例 · 未検証 · TxPipeに関する事実の主張ではありません",
+        "sw": "MFANO WA USANIFU · Haijathibitishwa · Si dai kuhusu TxPipe",
+        "zh": "设计示例 · 未核实 · 不代表对 TxPipe 的事实声明",
+        "de": "DESIGNBEISPIEL · Nicht überprüft · Keine Aussage über TxPipe",
+        "vi": "MẪU THIẾT KẾ · Chưa xác minh · Không phải thông tin khẳng định về TxPipe"
+      }
+    },
+    {
+      "designSource": "DRep poll, then on-chain treasury actions.",
+      "proposedRuntimeKey": "groups.copy.b62527de6ef6d28d",
+      "en": "DRep poll, then on-chain treasury actions.",
+      "translations": {
+        "ja": "DRep投票の後、オンチェーンのトレジャリーアクションへ。",
+        "sw": "Kura ya maoni ya DRep, kisha hatua za hazina kwenye mnyororo.",
+        "zh": "先进行 DRep 民意投票，再进行链上国库行动。",
+        "de": "DRep-Umfrage, dann On-Chain-Treasury-Aktionen.",
+        "vi": "Thăm dò DRep, sau đó là các hành động ngân quỹ trên chuỗi."
+      }
+    },
+    {
+      "designSource": "DReps",
+      "proposedRuntimeKey": "groups.copy.1a3d0349e1de418a",
+      "en": "DReps",
+      "translations": {
+        "ja": "DRep",
+        "sw": "DReps",
+        "zh": "DRep",
+        "de": "DReps",
+        "vi": "DRep"
+      }
+    },
+    {
+      "designSource": "DReps 65.4% yes · Constitutional committee 6 of 7 members Yes · 0 No · Stake pools 3.4% yes",
+      "proposedRuntimeKey": "groups.copy.86181b55dbccd279",
+      "en": "DReps 65.4% yes · Constitutional committee 6 of 7 members Yes · 0 No · Stake pools 3.4% yes",
+      "translations": {
+        "ja": "DRep 賛成65.4% · 憲法委員会 7名中6名が賛成 · 反対0名 · ステークプール 賛成3.4%",
+        "sw": "DReps 65.4% ndiyo · Kamati ya katiba wanachama 6 kati ya 7 Ndiyo · 0 Hapana · Mabwawa ya stake 3.4% ndiyo",
+        "zh": "DRep 65.4% 赞成 · 宪法委员会 7 名成员中 6 名赞成 · 0 名反对 · 质押池 3.4% 赞成",
+        "de": "DReps 65,4% Ja · Verfassungsausschuss 6 von 7 Mitgliedern Ja · 0 Nein · Stake-Pools 3,4% Ja",
+        "vi": "DRep 65,4% thuận · Ủy ban Hiến pháp 6 trên 7 thành viên thuận · 0 chống · Pool stake 3,4% thuận"
+      }
+    },
+    {
+      "designSource": "DReps 71.4% yes · Constitutional committee 7 of 7 members Yes · 0 No",
+      "proposedRuntimeKey": "groups.copy.e62b465793ea1d18",
+      "en": "DReps 71.4% yes · Constitutional committee 7 of 7 members Yes · 0 No",
+      "translations": {
+        "ja": "DRep 賛成71.4% · 憲法委員会 7名中7名が賛成 · 反対0名",
+        "sw": "DReps 71.4% ndiyo · Kamati ya katiba wanachama 7 kati ya 7 Ndiyo · 0 Hapana",
+        "zh": "DRep 71.4% 赞成 · 宪法委员会 7 名成员中 7 名赞成 · 0 名反对",
+        "de": "DReps 71,4% Ja · Verfassungsausschuss 7 von 7 Mitgliedern Ja · 0 Nein",
+        "vi": "DRep 71,4% thuận · Ủy ban Hiến pháp 7 trên 7 thành viên thuận · 0 chống"
+      }
+    },
+    {
+      "designSource": "DReps 80.1% yes · Constitutional committee 6 of 7 members Yes · 0 No",
+      "proposedRuntimeKey": "groups.copy.46b5f373ebb2cf6d",
+      "en": "DReps 80.1% yes · Constitutional committee 6 of 7 members Yes · 0 No",
+      "translations": {
+        "ja": "DRep 賛成80.1% · 憲法委員会 7名中6名が賛成 · 反対0名",
+        "sw": "DReps 80.1% ndiyo · Kamati ya katiba wanachama 6 kati ya 7 Ndiyo · 0 Hapana",
+        "zh": "DRep 80.1% 赞成 · 宪法委员会 7 名成员中 6 名赞成 · 0 名反对",
+        "de": "DReps 80,1% Ja · Verfassungsausschuss 6 von 7 Mitgliedern Ja · 0 Nein",
+        "vi": "DRep 80,1% thuận · Ủy ban Hiến pháp 6 trên 7 thành viên thuận · 0 chống"
+      }
+    },
+    {
+      "designSource": "DReps 80.4% yes · Constitutional committee 6 of 7 members Yes · 0 No · Stake pools 3.1% yes",
+      "proposedRuntimeKey": "groups.copy.6953fa238b1463ce",
+      "en": "DReps 80.4% yes · Constitutional committee 6 of 7 members Yes · 0 No · Stake pools 3.1% yes",
+      "translations": {
+        "ja": "DRep 賛成80.4% · 憲法委員会 7名中6名が賛成 · 反対0名 · ステークプール 賛成3.1%",
+        "sw": "DReps 80.4% ndiyo · Kamati ya katiba wanachama 6 kati ya 7 Ndiyo · 0 Hapana · Mabwawa ya stake 3.1% ndiyo",
+        "zh": "DRep 80.4% 赞成 · 宪法委员会 7 名成员中 6 名赞成 · 0 名反对 · 质押池 3.1% 赞成",
+        "de": "DReps 80,4% Ja · Verfassungsausschuss 6 von 7 Mitgliedern Ja · 0 Nein · Stake-Pools 3,1% Ja",
+        "vi": "DRep 80,4% thuận · Ủy ban Hiến pháp 6 trên 7 thành viên thuận · 0 chống · Pool stake 3,1% thuận"
+      }
+    },
+    {
+      "designSource": "DReps answered an off-chain poll, weighted by stake. In 2025 the threshold was over 50%. This poll is not the on-chain vote on a treasury action.",
+      "proposedRuntimeKey": "groups.copy.6e149a754bc46025",
+      "en": "DReps answered an off-chain poll, weighted by stake. In 2025 the threshold was over 50%. This poll is not the on-chain vote on a treasury action.",
+      "translations": {
+        "ja": "DRepはステークで重み付けされたオフチェーン投票に回答しました。2025年の基準は50%超でした。この投票は、トレジャリーアクションに対するオンチェーン投票ではありません。",
+        "sw": "DRep walijibu kura ya maoni nje ya mnyororo, iliyopimwa kwa uzito wa hisa. Mnamo 2025 kiwango cha kupita kilikuwa zaidi ya 50%. Kura hii ya maoni si kura kwenye mnyororo kuhusu hatua ya hazina.",
+        "zh": "DRep 参与按权益加权的链下民意投票。2025年的门槛为超过50%。此投票不是对国库行动进行的链上投票。",
+        "de": "DReps beantworteten eine nach Stake gewichtete Off-Chain-Umfrage. 2025 lag die Schwelle bei über 50%. Diese Umfrage ist nicht die On-Chain-Abstimmung über eine Treasury-Aktion.",
+        "vi": "Các DRep trả lời một cuộc thăm dò ngoài chuỗi, có trọng số theo lượng stake. Năm 2025, ngưỡng là trên 50%. Cuộc thăm dò này không phải là cuộc bỏ phiếu trên chuỗi về hành động ngân quỹ."
+      }
+    },
+    {
+      "designSource": "Delivery  ·  In progress (reported)",
+      "proposedRuntimeKey": "groups.copy.0b416635ad6a61a2",
+      "en": "Delivery  ·  In progress (reported)",
+      "translations": {
+        "ja": "実施状況  ·  進行中（報告による）",
+        "sw": "Utekelezaji  ·  Unaendelea (imeripotiwa)",
+        "zh": "交付情况  ·  进行中（据报告）",
+        "de": "Umsetzung  ·  In Bearbeitung (gemeldet)",
+        "vi": "Triển khai  ·  Đang thực hiện (theo báo cáo)"
+      }
+    },
+    {
+      "designSource": "Delivery  ·  Not verified\nLast evidence checked  ·  Not available",
+      "proposedRuntimeKey": "groups.copy.5c12028c0484dfa9",
+      "en": "Delivery  ·  Not verified\nLast evidence checked  ·  Not available",
+      "translations": {
+        "ja": "実施状況  ·  未検証\n証拠の最終確認日  ·  情報なし",
+        "sw": "Utekelezaji  ·  Haujathibitishwa\nUhakiki wa mwisho wa ushahidi  ·  Haupatikani",
+        "zh": "交付情况  ·  未核实\n上次核查证据  ·  暂无",
+        "de": "Umsetzung  ·  Nicht überprüft\nLetzte Belegprüfung  ·  Nicht verfügbar",
+        "vi": "Triển khai  ·  Chưa xác minh\nLần kiểm tra bằng chứng gần nhất  ·  Chưa có"
+      }
+    },
+    {
+      "designSource": "Delivery status: All statuses",
+      "proposedRuntimeKey": "groups.copy.cf2ff0b8d791b3f9",
+      "en": "Delivery status: All statuses",
+      "translations": {
+        "ja": "実施状況：すべての状況",
+        "sw": "Hali ya utekelezaji: Hali zote",
+        "zh": "交付状态：所有状态",
+        "de": "Umsetzungsstatus: Alle Status",
+        "vi": "Trạng thái triển khai: Tất cả trạng thái"
+      }
+    },
+    {
+      "designSource": "Design sample · Awards and channels unverified",
+      "proposedRuntimeKey": "groups.copy.e7cf23fe97e1026a",
+      "en": "Design sample · Awards and channels unverified",
+      "translations": {
+        "ja": "デザイン例 · 助成と経路は未検証",
+        "sw": "Mfano wa usanifu · Ruzuku na njia hazijathibitishwa",
+        "zh": "设计示例 · 资助和渠道未核实",
+        "de": "Designbeispiel · Förderungen und Kanäle nicht überprüft",
+        "vi": "Mẫu thiết kế · Khoản tài trợ và kênh tài trợ chưa xác minh"
+      }
+    },
+    {
+      "designSource": "Design sample — not a funding record",
+      "proposedRuntimeKey": "groups.copy.aa309f12c398b6c0",
+      "en": "Design sample — not a funding record",
+      "translations": {
+        "ja": "デザイン例 — 資金記録ではありません",
+        "sw": "Mfano wa usanifu — si rekodi ya ufadhili",
+        "zh": "设计示例 — 非资助记录",
+        "de": "Designbeispiel — kein Fördernachweis",
+        "vi": "Mẫu thiết kế — không phải hồ sơ tài trợ"
+      }
+    },
+    {
+      "designSource": "Design sample. No funding channel or award is asserted for TxPipe.",
+      "proposedRuntimeKey": "groups.copy.8ab1a8872f3d689c",
+      "en": "Design sample. No funding channel or award is asserted for TxPipe.",
+      "translations": {
+        "ja": "デザイン例です。TxPipeの資金経路や助成の存在を示すものではありません。",
+        "sw": "Mfano wa muundo. Hakuna njia ya ufadhili wala tuzo inayodaiwa kwa TxPipe.",
+        "zh": "设计示例。不对TxPipe的资金渠道或资助作出断言。",
+        "de": "Designbeispiel. Für TxPipe wird weder ein Finanzierungskanal noch eine Förderung behauptet.",
+        "vi": "Mẫu thiết kế. Không khẳng định kênh tài trợ hay khoản tài trợ nào cho TxPipe."
+      }
+    },
+    {
+      "designSource": "Direct treasury: administrator may be Not applicable. Builder DAO: distinguish upstream allocation from downstream award. Catalyst: future support only.",
+      "proposedRuntimeKey": "groups.copy.be36ee27819b529a",
+      "en": "Direct treasury: administrator may be Not applicable. Builder DAO: distinguish upstream allocation from downstream award. Catalyst: future support only.",
+      "translations": {
+        "ja": "トレジャリーから直接：管理者が「該当なし」の場合があります。Builder DAO：上流の資金配分と下流の助成を区別してください。Catalyst：今後対応予定のみ。",
+        "sw": "Hazina moja kwa moja: msimamizi anaweza kuwa Haitumiki. Builder DAO: tofautisha mgao wa awali na ruzuku inayofuata. Catalyst: itatumika baadaye tu.",
+        "zh": "国库直接资助：管理方可能为“不适用”。Builder DAO：区分上游拨款与下游资助。Catalyst：仅为未来支持。",
+        "de": "Direkte Treasury-Finanzierung: Verwalter kann „Nicht zutreffend“ sein. Builder DAO: vorgelagerte Zuweisung von nachgelagerter Förderung unterscheiden. Catalyst: nur künftige Unterstützung.",
+        "vi": "Trực tiếp từ ngân quỹ: bên quản lý có thể là Không áp dụng. Builder DAO: phân biệt khoản phân bổ cấp trên với khoản tài trợ cấp dưới. Catalyst: chỉ hỗ trợ trong tương lai."
+      }
+    },
+    {
+      "designSource": "Distributed in Round 1",
+      "proposedRuntimeKey": "groups.copy.146533b9ce507eef",
+      "en": "Distributed in Round 1",
+      "translations": {
+        "ja": "Round 1で分配済み",
+        "sw": "Zilizosambazwa katika Round 1",
+        "zh": "已在 Round 1 分发",
+        "de": "In Round 1 verteilt",
+        "vi": "Đã phân phối trong Round 1"
+      }
+    },
+    {
+      "designSource": "Distribution sources differ",
+      "proposedRuntimeKey": "groups.copy.f6c0f134211c2eb4",
+      "en": "Distribution sources differ",
+      "translations": {
+        "ja": "配分の出典が異なります",
+        "sw": "Vyanzo vya taarifa za ugawaji vinatofautiana",
+        "zh": "分配数据来源不同",
+        "de": "Unterschiedliche Quellen zur Verteilung",
+        "vi": "Nguồn dữ liệu phân phối khác nhau"
+      }
+    },
+    {
+      "designSource": "Do not combine totals",
+      "proposedRuntimeKey": "groups.copy.d8f9c5bf1dc3084e",
+      "en": "Do not combine totals",
+      "translations": {
+        "ja": "合計を合算しないでください",
+        "sw": "Usichanganye jumla",
+        "zh": "请勿合并总额",
+        "de": "Gesamtsummen nicht zusammenführen",
+        "vi": "Không cộng các tổng số"
+      }
+    },
+    {
+      "designSource": "Each proposal, or a bundle of proposals, becomes its own governance action. Off-chain selection and on-chain approval are separate decisions.",
+      "proposedRuntimeKey": "groups.copy.ee7ab3b8c3072940",
+      "en": "Each proposal, or a bundle of proposals, becomes its own governance action. Off-chain selection and on-chain approval are separate decisions.",
+      "translations": {
+        "ja": "各提案、または複数の提案をまとめたものが、それぞれ独立したガバナンスアクションになります。オフチェーンの選定とオンチェーンの承認は別々の決定です。",
+        "sw": "Kila pendekezo, au kifurushi cha mapendekezo, huwa hatua yake yenyewe ya utawala. Uchaguzi nje ya mnyororo na idhini kwenye mnyororo ni maamuzi tofauti.",
+        "zh": "每项提案或一组提案都会成为独立的治理行动。链下遴选和链上批准是不同的决策。",
+        "de": "Jeder Antrag oder ein Bündel von Anträgen wird zu einer eigenen Governance-Aktion. Off-Chain-Auswahl und On-Chain-Bewilligung sind getrennte Entscheidungen.",
+        "vi": "Mỗi đề xuất, hoặc một nhóm đề xuất, trở thành một hành động quản trị riêng. Lựa chọn ngoài chuỗi và phê duyệt trên chuỗi là hai quyết định riêng biệt."
+      }
+    },
+    {
+      "designSource": "Elsewhere",
+      "proposedRuntimeKey": "groups.copy.e3373f2cf1719946",
+      "en": "Elsewhere",
+      "translations": {
+        "ja": "関連サイト",
+        "sw": "Kwingineko",
+        "zh": "其他网站",
+        "de": "Weitere Seiten",
+        "vi": "Liên kết khác"
+      }
+    },
+    {
+      "designSource": "Enacted",
+      "proposedRuntimeKey": "groups.copy.6e78b3435d0b8bbe",
+      "en": "Enacted",
+      "translations": {
+        "ja": "施行済み",
+        "sw": "Imetekelezwa",
+        "zh": "已实施",
+        "de": "Umgesetzt",
+        "vi": "Đã thực thi"
+      }
+    },
+    {
+      "designSource": "Enacted in epoch 577 · ₳ 12,000,000 withdrawn",
+      "proposedRuntimeKey": "groups.copy.698a791302d6a118",
+      "en": "Enacted in epoch 577 · ₳ 12,000,000 withdrawn",
+      "translations": {
+        "ja": "エポック577で施行 · ₳ 12,000,000引き出し済み",
+        "sw": "Imetekelezwa katika epoch 577 · ₳ 12,000,000 zimetolewa",
+        "zh": "于 epoch 577 实施 · 已提取 ₳ 12,000,000",
+        "de": "In Epoche 577 umgesetzt · ₳ 12.000.000 abgehoben",
+        "vi": "Đã thực thi tại epoch 577 · đã rút ₳ 12.000.000"
+      }
+    },
+    {
+      "designSource": "Enacted in epoch 650 · ₳ 120,000,000 withdrawn",
+      "proposedRuntimeKey": "groups.copy.460637e6102d4528",
+      "en": "Enacted in epoch 650 · ₳ 120,000,000 withdrawn",
+      "translations": {
+        "ja": "エポック650で施行 · ₳ 120,000,000引き出し済み",
+        "sw": "Imetekelezwa katika epoch 650 · ₳ 120,000,000 zimetolewa",
+        "zh": "于 epoch 650 实施 · 已提取 ₳ 120,000,000",
+        "de": "In Epoche 650 umgesetzt · ₳ 120.000.000 abgehoben",
+        "vi": "Đã thực thi tại epoch 650 · đã rút ₳ 120.000.000"
+      }
+    },
+    {
+      "designSource": "Example Cooperative",
+      "proposedRuntimeKey": "groups.copy.e8929237e730e3c6",
+      "en": "Example Cooperative",
+      "translations": {
+        "ja": "Example Cooperative",
+        "sw": "Example Cooperative",
+        "zh": "Example Cooperative",
+        "de": "Example Cooperative",
+        "vi": "Example Cooperative"
+      }
+    },
+    {
+      "designSource": "Example own-project award",
+      "proposedRuntimeKey": "groups.copy.baa51e4ff7e33b42",
+      "en": "Example own-project award",
+      "translations": {
+        "ja": "自らのプロジェクトへの助成例",
+        "sw": "Mfano wa ruzuku ya mradi wake yenyewe",
+        "zh": "自有项目资助示例",
+        "de": "Beispiel einer Förderung für ein eigenes Projekt",
+        "vi": "Ví dụ khoản tài trợ cho dự án riêng"
+      }
+    },
+    {
+      "designSource": "Expired",
+      "proposedRuntimeKey": "groups.copy.424a2551d356754c",
+      "en": "Expired",
+      "translations": {
+        "ja": "期限切れ",
+        "sw": "Muda umeisha",
+        "zh": "已过期",
+        "de": "Abgelaufen",
+        "vi": "Đã hết hạn"
+      }
+    },
+    {
+      "designSource": "Explore",
+      "proposedRuntimeKey": "groups.copy.3b73900b8d29f963",
+      "en": "Explore",
+      "translations": {
+        "ja": "探索",
+        "sw": "Gundua",
+        "zh": "探索",
+        "de": "Entdecken",
+        "vi": "Khám phá"
+      }
+    },
+    {
+      "designSource": "Explore AlphaGrowth →",
+      "proposedRuntimeKey": "groups.copy.c2ccb9f89bdc8d41",
+      "en": "Explore AlphaGrowth →",
+      "translations": {
+        "ja": "AlphaGrowthを見る →",
+        "sw": "Gundua AlphaGrowth →",
+        "zh": "探索 AlphaGrowth →",
+        "de": "AlphaGrowth entdecken →",
+        "vi": "Khám phá AlphaGrowth →"
+      }
+    },
+    {
+      "designSource": "Explore Amaru →",
+      "proposedRuntimeKey": "groups.copy.10b00da9f754fa68",
+      "en": "Explore Amaru →",
+      "translations": {
+        "ja": "Amaruを見る →",
+        "sw": "Gundua Amaru →",
+        "zh": "探索 Amaru →",
+        "de": "Amaru entdecken →",
+        "vi": "Khám phá Amaru →"
+      }
+    },
+    {
+      "designSource": "Explore Cardano Builder DAO →",
+      "proposedRuntimeKey": "groups.copy.e75ba3f3179f37f7",
+      "en": "Explore Cardano Builder DAO →",
+      "translations": {
+        "ja": "Cardano Builder DAOを見る →",
+        "sw": "Gundua Cardano Builder DAO →",
+        "zh": "探索 Cardano Builder DAO →",
+        "de": "Cardano Builder DAO entdecken →",
+        "vi": "Khám phá Cardano Builder DAO →"
+      }
+    },
+    {
+      "designSource": "Explore Intersect →",
+      "proposedRuntimeKey": "groups.copy.b4b80d8e3065e1f3",
+      "en": "Explore Intersect →",
+      "translations": {
+        "ja": "Intersectを見る →",
+        "sw": "Gundua Intersect →",
+        "zh": "探索 Intersect →",
+        "de": "Intersect entdecken →",
+        "vi": "Khám phá Intersect →"
+      }
+    },
+    {
+      "designSource": "Explore PRAGMA →",
+      "proposedRuntimeKey": "groups.copy.94cd785f0fb2a6b1",
+      "en": "Explore PRAGMA →",
+      "translations": {
+        "ja": "PRAGMAを見る →",
+        "sw": "Gundua PRAGMA →",
+        "zh": "探索 PRAGMA →",
+        "de": "PRAGMA entdecken →",
+        "vi": "Khám phá PRAGMA →"
+      }
+    },
+    {
+      "designSource": "Explore funding history →",
+      "proposedRuntimeKey": "groups.copy.de98636442d3491e",
+      "en": "Explore funding history →",
+      "translations": {
+        "ja": "資金履歴を見る →",
+        "sw": "Gundua historia ya ufadhili →",
+        "zh": "探索资助历史 →",
+        "de": "Förderhistorie ansehen →",
+        "vi": "Khám phá lịch sử tài trợ →"
+      }
+    },
+    {
+      "designSource": "Explore teams that receive funding and groups that administer it.",
+      "proposedRuntimeKey": "groups.copy.7d00456352dfccad",
+      "en": "Explore teams that receive funding and groups that administer it.",
+      "translations": {
+        "ja": "資金を受領するチームと、資金を管理するグループを探す。",
+        "sw": "Gundua timu zinazopokea ufadhili na vikundi vinavyousimamia.",
+        "zh": "探索获得资金的团队以及管理资金的团体。",
+        "de": "Teams entdecken, die Fördermittel erhalten, und Gruppen, die sie verwalten.",
+        "vi": "Khám phá các nhóm nhận tài trợ và các nhóm quản lý tài trợ."
+      }
+    },
+    {
+      "designSource": "Fictional design sample",
+      "proposedRuntimeKey": "groups.copy.77f9f003d3096a0b",
+      "en": "Fictional design sample",
+      "translations": {
+        "ja": "架空のデザイン例",
+        "sw": "Mfano wa kubuni wa usanifu",
+        "zh": "虚构设计示例",
+        "de": "Fiktives Designbeispiel",
+        "vi": "Mẫu thiết kế giả định"
+      }
+    },
+    {
+      "designSource": "Fictional example · DEMO-AWARD-01",
+      "proposedRuntimeKey": "groups.copy.29fddc260205d786",
+      "en": "Fictional example · DEMO-AWARD-01",
+      "translations": {
+        "ja": "架空の例 · DEMO-AWARD-01",
+        "sw": "Mfano wa kubuni · DEMO-AWARD-01",
+        "zh": "虚构示例 · DEMO-AWARD-01",
+        "de": "Fiktives Beispiel · DEMO-AWARD-01",
+        "vi": "Ví dụ giả định · DEMO-AWARD-01"
+      }
+    },
+    {
+      "designSource": "Figures are historical, source-specific records—not a combined total. Administration can overlap.",
+      "proposedRuntimeKey": "groups.copy.b8f4b13bafafb472",
+      "en": "Figures are historical, source-specific records—not a combined total. Administration can overlap.",
+      "translations": {
+        "ja": "数値は各出典に基づく過去の記録であり、合算された合計ではありません。管理範囲が重なる場合があります。",
+        "sw": "Takwimu ni rekodi za kihistoria zinazotegemea vyanzo maalumu—si jumla iliyounganishwa. Usimamizi unaweza kuingiliana.",
+        "zh": "这些数字是特定来源的历史记录，而非合并总额。管理范围可能重叠。",
+        "de": "Die Zahlen sind historische, quellenspezifische Datensätze — keine gemeinsame Gesamtsumme. Verwaltungszuständigkeiten können sich überschneiden.",
+        "vi": "Các số liệu là hồ sơ lịch sử theo từng nguồn — không phải tổng cộng chung. Vai trò quản lý có thể chồng lấp."
+      }
+    },
+    {
+      "designSource": "Find funding recipients and administrators.",
+      "proposedRuntimeKey": "groups.copy.7bf85f1be38caf90",
+      "en": "Find funding recipients and administrators.",
+      "translations": {
+        "ja": "資金の受領者と管理者を検索します。",
+        "sw": "Tafuta wapokeaji na wasimamizi wa ufadhili.",
+        "zh": "查找资金接收方和管理方。",
+        "de": "Mittelempfänger und Mittelverwalter finden.",
+        "vi": "Tìm bên nhận và bên quản lý vốn."
+      }
+    },
+    {
+      "designSource": "Funding cycle",
+      "proposedRuntimeKey": "groups.copy.247ea6377c6c7a03",
+      "en": "Funding cycle",
+      "translations": {
+        "ja": "資金提供サイクル",
+        "sw": "Mzunguko wa ufadhili",
+        "zh": "资助周期",
+        "de": "Finanzierungszyklus",
+        "vi": "Chu kỳ tài trợ"
+      }
+    },
+    {
+      "designSource": "Funding for own projects",
+      "proposedRuntimeKey": "groups.copy.d42c86222945ed69",
+      "en": "Funding for own projects",
+      "translations": {
+        "ja": "自らのプロジェクトのための資金",
+        "sw": "Ufadhili wa miradi yake yenyewe",
+        "zh": "用于自身项目的资金",
+        "de": "Finanzierung eigener Projekte",
+        "vi": "Vốn cho các dự án của mình"
+      }
+    },
+    {
+      "designSource": "Funding for own work",
+      "proposedRuntimeKey": "groups.copy.2ce1ef8581c2f9bc",
+      "en": "Funding for own work",
+      "translations": {
+        "ja": "自らの活動のための資金",
+        "sw": "Ufadhili wa kazi zake yenyewe",
+        "zh": "用于自身工作的资金",
+        "de": "Finanzierung eigener Arbeit",
+        "vi": "Tài trợ cho công việc của chính nhóm"
+      }
+    },
+    {
+      "designSource": "Funding history",
+      "proposedRuntimeKey": "groups.copy.38eeba2c4cc3b9a0",
+      "en": "Funding history",
+      "translations": {
+        "ja": "資金履歴",
+        "sw": "Historia ya ufadhili",
+        "zh": "资助历史",
+        "de": "Förderhistorie",
+        "vi": "Lịch sử tài trợ"
+      }
+    },
+    {
+      "designSource": "Funding history / Award attribution",
+      "proposedRuntimeKey": "groups.copy.2d3194b2460256d7",
+      "en": "Funding history / Award attribution",
+      "translations": {
+        "ja": "資金履歴 / 助成の帰属",
+        "sw": "Historia ya ufadhili / Uhusishaji wa ruzuku",
+        "zh": "资助历史 / 资助归属",
+        "de": "Förderhistorie / Förderzuordnung",
+        "vi": "Lịch sử tài trợ / Truy xuất khoản tài trợ"
+      }
+    },
+    {
+      "designSource": "Funding process",
+      "proposedRuntimeKey": "groups.copy.ec69b9be9c956178",
+      "en": "Funding process",
+      "translations": {
+        "ja": "資金提供プロセス",
+        "sw": "Mchakato wa ufadhili",
+        "zh": "资助流程",
+        "de": "Finanzierungsverfahren",
+        "vi": "Quy trình tài trợ"
+      }
+    },
+    {
+      "designSource": "Funding summary",
+      "proposedRuntimeKey": "groups.copy.387466b4f862bea7",
+      "en": "Funding summary",
+      "translations": {
+        "ja": "資金の概要",
+        "sw": "Muhtasari wa ufadhili",
+        "zh": "资金概览",
+        "de": "Finanzierungsübersicht",
+        "vi": "Tổng quan tài trợ"
+      }
+    },
+    {
+      "designSource": "GovTool ↗",
+      "proposedRuntimeKey": "groups.copy.c56bbeaa5a5aaeb4",
+      "en": "GovTool ↗",
+      "translations": {
+        "ja": "GovTool ↗",
+        "sw": "GovTool ↗",
+        "zh": "GovTool ↗",
+        "de": "GovTool ↗",
+        "vi": "GovTool ↗"
+      }
+    },
+    {
+      "designSource": "Governance outcome",
+      "proposedRuntimeKey": "groups.copy.4d7db447cff25511",
+      "en": "Governance outcome",
+      "translations": {
+        "ja": "ガバナンスの結果",
+        "sw": "Matokeo ya utawala",
+        "zh": "治理结果",
+        "de": "Governance-Ergebnis",
+        "vi": "Kết quả quản trị"
+      }
+    },
+    {
+      "designSource": "Group",
+      "proposedRuntimeKey": "groups.copy.34ca0e76608842ff",
+      "en": "Group",
+      "translations": {
+        "ja": "グループ",
+        "sw": "Kikundi",
+        "zh": "团体",
+        "de": "Gruppe",
+        "vi": "Nhóm"
+      }
+    },
+    {
+      "designSource": "Group · Administrator",
+      "proposedRuntimeKey": "groups.copy.234e05a02314481a",
+      "en": "Group · Administrator",
+      "translations": {
+        "ja": "グループ · 管理者",
+        "sw": "Kikundi · Msimamizi",
+        "zh": "团体 · 管理方",
+        "de": "Gruppe · Verwalter",
+        "vi": "Nhóm · Bên quản lý"
+      }
+    },
+    {
+      "designSource": "Group · Funding recipient",
+      "proposedRuntimeKey": "groups.copy.6730ad4138c248e6",
+      "en": "Group · Funding recipient",
+      "translations": {
+        "ja": "グループ · 資金受領者",
+        "sw": "Kikundi · Mpokeaji wa ufadhili",
+        "zh": "团体 · 资金接收方",
+        "de": "Gruppe · Fördermittelempfänger",
+        "vi": "Nhóm · Bên nhận tài trợ"
+      }
+    },
+    {
+      "designSource": "Group · Recipient",
+      "proposedRuntimeKey": "groups.copy.261590857be6cd93",
+      "en": "Group · Recipient",
+      "translations": {
+        "ja": "グループ · 受領者",
+        "sw": "Kikundi · Mpokeaji",
+        "zh": "团体 · 接收方",
+        "de": "Gruppe · Empfänger",
+        "vi": "Nhóm · Bên nhận"
+      }
+    },
+    {
+      "designSource": "Group · Recipient + Administrator",
+      "proposedRuntimeKey": "groups.copy.c19bc41ef6c7530e",
+      "en": "Group · Recipient + Administrator",
+      "translations": {
+        "ja": "グループ · 受領者 + 管理者",
+        "sw": "Kikundi · Mpokeaji + Msimamizi",
+        "zh": "团体 · 接收方 + 管理方",
+        "de": "Gruppe · Empfänger + Verwalter",
+        "vi": "Nhóm · Bên nhận + Bên quản lý"
+      }
+    },
+    {
+      "designSource": "Group · Role unverified",
+      "proposedRuntimeKey": "groups.copy.141a5dcd9e4a550b",
+      "en": "Group · Role unverified",
+      "translations": {
+        "ja": "グループ · 役割未検証",
+        "sw": "Kikundi · Jukumu halijathibitishwa",
+        "zh": "团体 · 角色未核实",
+        "de": "Gruppe · Rolle nicht überprüft",
+        "vi": "Nhóm · Vai trò chưa xác minh"
+      }
+    },
+    {
+      "designSource": "Held in the vendor contract",
+      "proposedRuntimeKey": "groups.copy.cca0c6b6100c6fa2",
+      "en": "Held in the vendor contract",
+      "translations": {
+        "ja": "ベンダー契約内で保管",
+        "sw": "Zinahifadhiwa katika mkataba wa mtoa huduma",
+        "zh": "保留在供应商合约中",
+        "de": "Im Anbieter-Vertrag gehalten",
+        "vi": "Được giữ trong hợp đồng nhà cung cấp"
+      }
+    },
+    {
+      "designSource": "Historical funding record",
+      "proposedRuntimeKey": "groups.copy.7a47346fcedfe797",
+      "en": "Historical funding record",
+      "translations": {
+        "ja": "過去の資金記録",
+        "sw": "Rekodi ya kihistoria ya ufadhili",
+        "zh": "历史资金记录",
+        "de": "Historischer Finanzierungsnachweis",
+        "vi": "Hồ sơ tài trợ lịch sử"
+      }
+    },
+    {
+      "designSource": "Historical research names Amaru treasury withdrawal 2025, but does not establish both exact cycle dates. No cycle is published here until its dates and source records are confirmed.",
+      "proposedRuntimeKey": "groups.copy.47823a5f2f294d4f",
+      "en": "Historical research names Amaru treasury withdrawal 2025, but does not establish both exact cycle dates. No cycle is published here until its dates and source records are confirmed.",
+      "translations": {
+        "ja": "過去の調査にはAmaruの2025年トレジャリー出金が記載されていますが、サイクルの正確な開始日と終了日は確認できません。日付と出典記録が確認されるまで、ここにはサイクルを公開しません。",
+        "sw": "Utafiti wa kihistoria unataja utoaji wa hazina wa Amaru wa 2025, lakini hauthibitishi tarehe zote mbili kamili za mzunguko. Hakuna mzunguko unaochapishwa hapa hadi tarehe na rekodi za vyanzo zithibitishwe.",
+        "zh": "历史研究提到了Amaru 2025年国库提款，但未确定周期的准确起止日期。在日期及来源记录得到确认之前，此处不发布该周期。",
+        "de": "Historische Recherchen nennen die Amaru-Treasury-Auszahlung 2025, belegen jedoch nicht beide genauen Zyklusdaten. Hier wird kein Zyklus veröffentlicht, bevor seine Daten und Quellennachweise bestätigt sind.",
+        "vi": "Nghiên cứu lịch sử đề cập lần rút ngân khố Amaru năm 2025 nhưng chưa xác định cả hai ngày bắt đầu và kết thúc chính xác của chu kỳ. Không công bố chu kỳ tại đây cho đến khi xác nhận các ngày và hồ sơ nguồn."
+      }
+    },
+    {
+      "designSource": "Historical research names Cardano PRIME, but does not establish both exact cycle dates. No cycle is published here until its dates and source records are confirmed.",
+      "proposedRuntimeKey": "groups.copy.83f0572ed999d92f",
+      "en": "Historical research names Cardano PRIME, but does not establish both exact cycle dates. No cycle is published here until its dates and source records are confirmed.",
+      "translations": {
+        "ja": "過去の調査にはCardano PRIMEの名称がありますが、サイクルの正確な開始日と終了日は両方とも確定していません。日程と出典記録が確認されるまで、ここではサイクルを公開しません。",
+        "sw": "Utafiti wa kihistoria unataja Cardano PRIME, lakini hauthibitishi tarehe zote mbili kamili za mzunguko. Hakuna mzunguko unaochapishwa hapa hadi tarehe zake na rekodi za vyanzo zithibitishwe.",
+        "zh": "历史研究提及 Cardano PRIME，但未确定周期的准确起止日期。在日期和来源记录得到确认之前，此处不发布周期。",
+        "de": "Die historische Recherche nennt Cardano PRIME, belegt aber nicht beide exakten Zyklusdaten. Hier wird kein Zyklus veröffentlicht, bis seine Daten und Quelldatensätze bestätigt sind.",
+        "vi": "Nghiên cứu lịch sử có nhắc đến Cardano PRIME, nhưng không xác định chính xác cả hai ngày của chu kỳ. Chưa công bố chu kỳ tại đây cho đến khi ngày và hồ sơ nguồn được xác nhận."
+      }
+    },
+    {
+      "designSource": "Historical research names Round 2, but does not establish both exact cycle dates. No cycle is published here until its dates and source records are confirmed.",
+      "proposedRuntimeKey": "groups.copy.d5351e90b852fd7f",
+      "en": "Historical research names Round 2, but does not establish both exact cycle dates. No cycle is published here until its dates and source records are confirmed.",
+      "translations": {
+        "ja": "過去の調査にはラウンド2が記載されていますが、サイクルの正確な開始日と終了日は確認できません。日付と出典記録が確認されるまで、ここにはサイクルを公開しません。",
+        "sw": "Utafiti wa kihistoria unataja Awamu ya 2, lakini hauthibitishi tarehe zote mbili kamili za mzunguko. Hakuna mzunguko unaochapishwa hapa hadi tarehe na rekodi za vyanzo zithibitishwe.",
+        "zh": "历史研究提到了第2轮，但未确定周期的准确起止日期。在日期及来源记录得到确认之前，此处不发布该周期。",
+        "de": "Historische Recherchen nennen Runde 2, belegen jedoch nicht beide genauen Zyklusdaten. Hier wird kein Zyklus veröffentlicht, bevor seine Daten und Quellennachweise bestätigt sind.",
+        "vi": "Nghiên cứu lịch sử đề cập Vòng 2 nhưng chưa xác định cả hai ngày bắt đầu và kết thúc chính xác của chu kỳ. Không công bố chu kỳ tại đây cho đến khi xác nhận các ngày và hồ sơ nguồn."
+      }
+    },
+    {
+      "designSource": "Historical snapshot · Dates unconfirmed\nSource: Cardano mainnet · 19 Nov 2026",
+      "proposedRuntimeKey": "groups.copy.d8ff2fd77647003c",
+      "en": "Historical snapshot · Dates unconfirmed\nSource: Cardano mainnet · 19 Nov 2026",
+      "translations": {
+        "ja": "過去の記録 · 日付未確認\n出典：Cardanoメインネット · 2026年11月19日",
+        "sw": "Rekodi ya kihistoria · Tarehe hazijathibitishwa\nChanzo: Cardano mainnet · 19 Nov 2026",
+        "zh": "历史快照 · 日期未确认\n来源：Cardano 主网 · 2026年11月19日",
+        "de": "Historischer Stand · Daten unbestätigt\nQuelle: Cardano-Mainnet · 19. Nov. 2026",
+        "vi": "Bản ghi lịch sử · Chưa xác minh ngày\nNguồn: Mạng chính Cardano · 19 tháng 11 năm 2026"
+      }
+    },
+    {
+      "designSource": "Historical snapshot · research read 19 November 2026",
+      "proposedRuntimeKey": "groups.copy.724e2244fc82b0dc",
+      "en": "Historical snapshot · research read 19 November 2026",
+      "translations": {
+        "ja": "過去のスナップショット · 調査閲覧日：2026年11月19日",
+        "sw": "Taswira ya kihistoria · utafiti ulisomwa 19 November 2026",
+        "zh": "历史快照 · 研究查阅于2026年11月19日",
+        "de": "Historische Momentaufnahme · Recherche abgerufen am 19. November 2026",
+        "vi": "Ảnh chụp lịch sử · nghiên cứu được đọc ngày 19 tháng 11 năm 2026"
+      }
+    },
+    {
+      "designSource": "Home / MBOs & Groups",
+      "proposedRuntimeKey": "groups.copy.b5b5af2de394650e",
+      "en": "Home / MBOs & Groups",
+      "translations": {
+        "ja": "ホーム / MBO・グループ",
+        "sw": "Mwanzo / MBO na Vikundi",
+        "zh": "首页 / MBO 与团体",
+        "de": "Start / MBOs & Gruppen",
+        "vi": "Trang chủ / Các MBO & Nhóm"
+      }
+    },
+    {
+      "designSource": "Home / MBOs & Groups / AlphaGrowth",
+      "proposedRuntimeKey": "groups.copy.220711a9810e48d4",
+      "en": "Home / MBOs & Groups / AlphaGrowth",
+      "translations": {
+        "ja": "ホーム / MBO・グループ / AlphaGrowth",
+        "sw": "Mwanzo / MBO na Vikundi / AlphaGrowth",
+        "zh": "首页 / MBO 与团体 / AlphaGrowth",
+        "de": "Start / MBOs & Gruppen / AlphaGrowth",
+        "vi": "Trang chủ / Các MBO & Nhóm / AlphaGrowth"
+      }
+    },
+    {
+      "designSource": "Home / MBOs & Groups / Amaru",
+      "proposedRuntimeKey": "groups.copy.f9f66940b9d98ba3",
+      "en": "Home / MBOs & Groups / Amaru",
+      "translations": {
+        "ja": "ホーム / MBO・グループ / Amaru",
+        "sw": "Mwanzo / MBO na Vikundi / Amaru",
+        "zh": "首页 / MBO与团体 / Amaru",
+        "de": "Startseite / MBOs & Gruppen / Amaru",
+        "vi": "Trang chủ / MBO & Nhóm / Amaru"
+      }
+    },
+    {
+      "designSource": "Home / MBOs & Groups / Cardano Builder DAO",
+      "proposedRuntimeKey": "groups.copy.04371a53d9e849a1",
+      "en": "Home / MBOs & Groups / Cardano Builder DAO",
+      "translations": {
+        "ja": "ホーム / MBO・グループ / Cardano Builder DAO",
+        "sw": "Mwanzo / MBO na Vikundi / Cardano Builder DAO",
+        "zh": "首页 / MBO与团体 / Cardano Builder DAO",
+        "de": "Startseite / MBOs & Gruppen / Cardano Builder DAO",
+        "vi": "Trang chủ / MBO & Nhóm / Cardano Builder DAO"
+      }
+    },
+    {
+      "designSource": "Home / MBOs & Groups / Intersect",
+      "proposedRuntimeKey": "groups.copy.7dfff55dddc8b28a",
+      "en": "Home / MBOs & Groups / Intersect",
+      "translations": {
+        "ja": "ホーム / MBO・グループ / Intersect",
+        "sw": "Mwanzo / MBO na Vikundi / Intersect",
+        "zh": "首页 / MBO 与团体 / Intersect",
+        "de": "Start / MBOs & Gruppen / Intersect",
+        "vi": "Trang chủ / Các MBO & Nhóm / Intersect"
+      }
+    },
+    {
+      "designSource": "Home / MBOs & Groups / PRAGMA",
+      "proposedRuntimeKey": "groups.copy.70fa379036e77657",
+      "en": "Home / MBOs & Groups / PRAGMA",
+      "translations": {
+        "ja": "ホーム / MBO・グループ / PRAGMA",
+        "sw": "Mwanzo / MBO na Vikundi / PRAGMA",
+        "zh": "首页 / MBO与团体 / PRAGMA",
+        "de": "Startseite / MBOs & Gruppen / PRAGMA",
+        "vi": "Trang chủ / MBO & Nhóm / PRAGMA"
+      }
+    },
+    {
+      "designSource": "How proposals were decided",
+      "proposedRuntimeKey": "groups.copy.2473f211fb7f5bea",
+      "en": "How proposals were decided",
+      "translations": {
+        "ja": "提案の決定方法",
+        "sw": "Jinsi mapendekezo yalivyoamuliwa",
+        "zh": "提案如何决定",
+        "de": "Wie über Anträge entschieden wurde",
+        "vi": "Cách quyết định các đề xuất"
+      }
+    },
+    {
+      "designSource": "Identity, official links and organisation details →",
+      "proposedRuntimeKey": "groups.copy.96dcf2d925a8d847",
+      "en": "Identity, official links and organisation details →",
+      "translations": {
+        "ja": "基本情報、公式リンク、組織の詳細 →",
+        "sw": "Utambulisho, viungo rasmi na maelezo ya shirika →",
+        "zh": "身份、官方链接和组织详情 →",
+        "de": "Identität, offizielle Links und Organisationsdetails →",
+        "vi": "Danh tính, liên kết chính thức và thông tin tổ chức →"
+      }
+    },
+    {
+      "designSource": "If this organisation also receives one of its own programme awards, link that single award from both views. Count it once in recipient totals; do not count the upstream allocation again.",
+      "proposedRuntimeKey": "groups.copy.ffd31dc413e978fd",
+      "en": "If this organisation also receives one of its own programme awards, link that single award from both views. Count it once in recipient totals; do not count the upstream allocation again.",
+      "translations": {
+        "ja": "この組織が自らのプログラムからも助成を受ける場合は、同一の助成を両方の画面からリンクしてください。受領者の合計には一度だけ計上し、上流の資金配分を再度計上しないでください。",
+        "sw": "Ikiwa shirika hili pia linapokea mojawapo ya ruzuku za programu yake yenyewe, unganisha ruzuku hiyo moja kutoka mionekano yote miwili. Ihesabu mara moja katika jumla za mpokeaji; usihesabu tena mgao wa awali.",
+        "zh": "如果该组织也获得了自身计划的资助，请在两个视图中链接同一笔资助。在接收方总额中仅计入一次；不要再次计入上游拨款。",
+        "de": "Erhält diese Organisation auch eine Förderung aus ihrem eigenen Programm, ist diese einzelne Förderung in beiden Ansichten zu verknüpfen. In den Empfängersummen einmal zählen; die vorgelagerte Zuweisung nicht erneut zählen.",
+        "vi": "Nếu tổ chức này cũng nhận một khoản tài trợ từ chương trình của chính mình, hãy liên kết khoản tài trợ duy nhất đó từ cả hai chế độ xem. Chỉ tính một lần trong tổng số của bên nhận; không tính lại khoản phân bổ ở cấp trên."
+      }
+    },
+    {
+      "designSource": "In voting",
+      "proposedRuntimeKey": "groups.copy.a45c4ace80def6d7",
+      "en": "In voting",
+      "translations": {
+        "ja": "投票中",
+        "sw": "Kura zinaendelea",
+        "zh": "投票中",
+        "de": "In Abstimmung",
+        "vi": "Đang biểu quyết"
+      }
+    },
+    {
+      "designSource": "Independent grants for one project remain separate awards. A split-funded award has explicit allocations whose shares sum to the award, never repeated full amounts.",
+      "proposedRuntimeKey": "groups.copy.e8f75cd09b8ee5c0",
+      "en": "Independent grants for one project remain separate awards. A split-funded award has explicit allocations whose shares sum to the award, never repeated full amounts.",
+      "translations": {
+        "ja": "1つのプロジェクトへの独立した助成金は、それぞれ別の助成として扱います。複数の資金源で賄う助成には、合計が助成額に一致する明示的な配分を設け、全額を重複計上しません。",
+        "sw": "Ruzuku huru kwa mradi mmoja hubaki ruzuku tofauti. Ruzuku inayofadhiliwa kwa pamoja ina mgao ulio wazi ambao sehemu zake zikijumlishwa zinalingana na ruzuku, si kiasi kamili kinachorudiwa.",
+        "zh": "同一项目的独立资助仍分别记录。由多个来源分担的资助应明确列出各份额，其总和等于资助金额，绝不重复计入全额。",
+        "de": "Unabhängige Zuschüsse für ein Projekt bleiben getrennte Förderungen. Eine aufgeteilte Förderung hat ausdrückliche Zuweisungen, deren Anteile die Fördersumme ergeben — niemals wiederholte Gesamtbeträge.",
+        "vi": "Các khoản tài trợ độc lập cho cùng một dự án vẫn là những khoản tài trợ riêng biệt. Khoản tài trợ từ nhiều nguồn có các phân bổ rõ ràng với tổng phần đóng góp bằng khoản tài trợ, không bao giờ lặp lại toàn bộ số tiền."
+      }
+    },
+    {
+      "designSource": "Info action",
+      "proposedRuntimeKey": "groups.copy.c896750a5f59c8d3",
+      "en": "Info action",
+      "translations": {
+        "ja": "情報アクション",
+        "sw": "Hatua ya taarifa",
+        "zh": "信息类行动",
+        "de": "Info-Aktion",
+        "vi": "Hành động thông tin"
+      }
+    },
+    {
+      "designSource": "Intersect",
+      "proposedRuntimeKey": "groups.copy.a069db5bb928c3bd",
+      "en": "Intersect",
+      "translations": {
+        "ja": "Intersect",
+        "sw": "Intersect",
+        "zh": "Intersect",
+        "de": "Intersect",
+        "vi": "Intersect"
+      }
+    },
+    {
+      "designSource": "Intersect ↗",
+      "proposedRuntimeKey": "groups.copy.1da9e0d1a34d0782",
+      "en": "Intersect ↗",
+      "translations": {
+        "ja": "Intersect ↗",
+        "sw": "Intersect ↗",
+        "zh": "Intersect ↗",
+        "de": "Intersect ↗",
+        "vi": "Intersect ↗"
+      }
+    },
+    {
+      "designSource": "Kind: All kinds",
+      "proposedRuntimeKey": "groups.copy.1f5d19149f1ede68",
+      "en": "Kind: All kinds",
+      "translations": {
+        "ja": "種類：すべて",
+        "sw": "Aina: Aina zote",
+        "zh": "类型：所有类型",
+        "de": "Typ: Alle Typen",
+        "vi": "Loại: Tất cả"
+      }
+    },
+    {
+      "designSource": "Learn",
+      "proposedRuntimeKey": "groups.copy.ce78afd0e6a225ec",
+      "en": "Learn",
+      "translations": {
+        "ja": "学ぶ",
+        "sw": "Jifunze",
+        "zh": "学习",
+        "de": "Lernen",
+        "vi": "Tìm hiểu"
+      }
+    },
+    {
+      "designSource": "Left the scope addresses",
+      "proposedRuntimeKey": "groups.copy.b5cf618d81974572",
+      "en": "Left the scope addresses",
+      "translations": {
+        "ja": "対象アドレスから流出",
+        "sw": "Zimetoka kwenye anwani zilizo katika wigo",
+        "zh": "已离开范围内的地址",
+        "de": "Aus den erfassten Adressen abgeflossen",
+        "vi": "Đã rời các địa chỉ trong phạm vi"
+      }
+    },
+    {
+      "designSource": "Lido Nation ↗",
+      "proposedRuntimeKey": "groups.copy.def25c55042eb80a",
+      "en": "Lido Nation ↗",
+      "translations": {
+        "ja": "Lido Nation ↗",
+        "sw": "Lido Nation ↗",
+        "zh": "Lido Nation ↗",
+        "de": "Lido Nation ↗",
+        "vi": "Lido Nation ↗"
+      }
+    },
+    {
+      "designSource": "Lump sum received",
+      "proposedRuntimeKey": "groups.copy.e408779c05aa7b36",
+      "en": "Lump sum received",
+      "translations": {
+        "ja": "一括資金を受領済み",
+        "sw": "Jumla ya fedha imepokelewa",
+        "zh": "已收到一次性拨款",
+        "de": "Pauschalsumme erhalten",
+        "vi": "Đã nhận khoản cấp một lần"
+      }
+    },
+    {
+      "designSource": "Lump sum up front",
+      "proposedRuntimeKey": "groups.copy.ffe70b6df29bb5f6",
+      "en": "Lump sum up front",
+      "translations": {
+        "ja": "一括前払い",
+        "sw": "Mkupuo mapema",
+        "zh": "一次性预付",
+        "de": "Pauschalbetrag im Voraus",
+        "vi": "Cấp trọn gói trước"
+      }
+    },
+    {
+      "designSource": "MBO",
+      "proposedRuntimeKey": "groups.copy.69b348869b2fe085",
+      "en": "MBO",
+      "translations": {
+        "ja": "MBO",
+        "sw": "MBO",
+        "zh": "MBO",
+        "de": "MBO",
+        "vi": "MBO"
+      }
+    },
+    {
+      "designSource": "MBO · Administrator",
+      "proposedRuntimeKey": "groups.copy.6349e4f75ad250e2",
+      "en": "MBO · Administrator",
+      "translations": {
+        "ja": "MBO · 管理者",
+        "sw": "MBO · Msimamizi",
+        "zh": "MBO · 管理方",
+        "de": "MBO · Verwalter",
+        "vi": "MBO · Bên quản lý"
+      }
+    },
+    {
+      "designSource": "MBOs & Groups",
+      "proposedRuntimeKey": "groups.copy.2841a926bf712424",
+      "en": "MBOs & Groups",
+      "translations": {
+        "ja": "MBO・グループ",
+        "sw": "MBO na Vikundi",
+        "zh": "MBO 与团体",
+        "de": "MBOs & Gruppen",
+        "vi": "Các MBO & Nhóm"
+      }
+    },
+    {
+      "designSource": "MBOs & Groups / Example Cooperative",
+      "proposedRuntimeKey": "groups.copy.1921d1a8b6f6f37e",
+      "en": "MBOs & Groups / Example Cooperative",
+      "translations": {
+        "ja": "MBO・グループ / Example Cooperative",
+        "sw": "MBO na Vikundi / Example Cooperative",
+        "zh": "MBO 与团体 / Example Cooperative",
+        "de": "MBOs & Gruppen / Example Cooperative",
+        "vi": "Các MBO & Nhóm / Example Cooperative"
+      }
+    },
+    {
+      "designSource": "MBOs & Groups / TxPipe",
+      "proposedRuntimeKey": "groups.copy.c11870c664666fc0",
+      "en": "MBOs & Groups / TxPipe",
+      "translations": {
+        "ja": "MBO・グループ / TxPipe",
+        "sw": "MBO na Vikundi / TxPipe",
+        "zh": "MBO 与团体 / TxPipe",
+        "de": "MBOs & Gruppen / TxPipe",
+        "vi": "Các MBO & Nhóm / TxPipe"
+      }
+    },
+    {
+      "designSource": "Mandate action",
+      "proposedRuntimeKey": "groups.copy.584710ea2909d720",
+      "en": "Mandate action",
+      "translations": {
+        "ja": "予算方針の承認アクション",
+        "sw": "Hatua ya mamlaka",
+        "zh": "授权行动",
+        "de": "Mandatsaktion",
+        "vi": "Hành động ủy nhiệm"
+      }
+    },
+    {
+      "designSource": "Mixed funding and missing evidence",
+      "proposedRuntimeKey": "groups.copy.b53d4bebafca1807",
+      "en": "Mixed funding and missing evidence",
+      "translations": {
+        "ja": "複数経路の資金と証拠の欠落",
+        "sw": "Ufadhili mchanganyiko na ushahidi unaokosekana",
+        "zh": "混合资金与缺失证据",
+        "de": "Mischfinanzierung und fehlende Belege",
+        "vi": "Tài trợ hỗn hợp và bằng chứng còn thiếu"
+      }
+    },
+    {
+      "designSource": "Multiple labels, not multiple awards",
+      "proposedRuntimeKey": "groups.copy.6224582ad07eb663",
+      "en": "Multiple labels, not multiple awards",
+      "translations": {
+        "ja": "ラベルが複数でも、助成が複数とは限りません",
+        "sw": "Lebo nyingi, si ruzuku nyingi",
+        "zh": "多个标签，不代表多笔资助",
+        "de": "Mehrere Bezeichnungen, nicht mehrere Förderungen",
+        "vi": "Nhiều nhãn, không phải nhiều khoản tài trợ"
+      }
+    },
+    {
+      "designSource": "No figure from the group",
+      "proposedRuntimeKey": "groups.copy.6c76ea7f978d283d",
+      "en": "No figure from the group",
+      "translations": {
+        "ja": "グループからの数値なし",
+        "sw": "Hakuna takwimu kutoka kwa kikundi",
+        "zh": "团体未提供数值",
+        "de": "Keine Angabe der Gruppe",
+        "vi": "Nhóm chưa cung cấp số liệu"
+      }
+    },
+    {
+      "designSource": "No funding process of its own",
+      "proposedRuntimeKey": "groups.copy.1bbb0f6cc2db1124",
+      "en": "No funding process of its own",
+      "translations": {
+        "ja": "独自の資金提供プロセスなし",
+        "sw": "Haina mchakato wake wa ufadhili",
+        "zh": "无独立的资助流程",
+        "de": "Kein eigenes Finanzierungsverfahren",
+        "vi": "Không có quy trình tài trợ riêng"
+      }
+    },
+    {
+      "designSource": "No verified award records loaded",
+      "proposedRuntimeKey": "groups.copy.5d8ec9c41390b730",
+      "en": "No verified award records loaded",
+      "translations": {
+        "ja": "検証済みの助成記録が読み込まれていません",
+        "sw": "Hakuna rekodi za ruzuku zilizothibitishwa zilizopakiwa",
+        "zh": "尚未加载已核实的资助记录",
+        "de": "Keine überprüften Fördernachweise geladen",
+        "vi": "Chưa tải hồ sơ tài trợ đã xác minh nào"
+      }
+    },
+    {
+      "designSource": "None from the Intersect treasury contract.",
+      "proposedRuntimeKey": "groups.copy.8756ac2f4dbc3cb5",
+      "en": "None from the Intersect treasury contract.",
+      "translations": {
+        "ja": "Intersectのトレジャリー契約からはありません。",
+        "sw": "Hakuna kutoka kwenye mkataba wa hazina wa Intersect.",
+        "zh": "没有来自 Intersect 国库合约的记录。",
+        "de": "Keine aus dem Treasury-Vertrag von Intersect.",
+        "vi": "Không có từ hợp đồng ngân quỹ của Intersect."
+      }
+    },
+    {
+      "designSource": "None in the two distribution transactions. Other transactions of the DAO were not scanned.",
+      "proposedRuntimeKey": "groups.copy.83864766e6f1b72b",
+      "en": "None in the two distribution transactions. Other transactions of the DAO were not scanned.",
+      "translations": {
+        "ja": "2件の分配トランザクションにはありません。DAOの他のトランザクションは調査していません。",
+        "sw": "Hakuna katika miamala miwili ya usambazaji. Miamala mingine ya DAO haikuchunguzwa.",
+        "zh": "两笔分发交易中均无记录。未扫描该 DAO 的其他交易。",
+        "de": "Keine in den beiden Verteilungstransaktionen. Andere Transaktionen der DAO wurden nicht geprüft.",
+        "vi": "Không có trong hai giao dịch phân phối. Các giao dịch khác của DAO chưa được rà soát."
+      }
+    },
+    {
+      "designSource": "Not in a matched contract",
+      "proposedRuntimeKey": "groups.copy.c6e0ade0353aed3d",
+      "en": "Not in a matched contract",
+      "translations": {
+        "ja": "照合できた契約内にはありません",
+        "sw": "Haziko katika mkataba uliolinganishwa",
+        "zh": "不在匹配的合约中",
+        "de": "Nicht in einem zugeordneten Vertrag",
+        "vi": "Không nằm trong hợp đồng được đối chiếu"
+      }
+    },
+    {
+      "designSource": "Not in either round",
+      "proposedRuntimeKey": "groups.copy.5357e85cf3d526c7",
+      "en": "Not in either round",
+      "translations": {
+        "ja": "どちらのラウンドにもありません",
+        "sw": "Haziko katika raundi yoyote kati ya hizo mbili",
+        "zh": "两个轮次中均无",
+        "de": "In keiner der beiden Runden",
+        "vi": "Không nằm trong cả hai vòng"
+      }
+    },
+    {
+      "designSource": "Not in the vendor contract",
+      "proposedRuntimeKey": "groups.copy.3abe5a729920ddf1",
+      "en": "Not in the vendor contract",
+      "translations": {
+        "ja": "ベンダー契約内にはありません",
+        "sw": "Haziko katika mkataba wa mtoa huduma",
+        "zh": "不在供应商合约中",
+        "de": "Nicht im Anbieter-Vertrag",
+        "vi": "Không nằm trong hợp đồng nhà cung cấp"
+      }
+    },
+    {
+      "designSource": "Not on chain",
+      "proposedRuntimeKey": "groups.copy.9266c18904ef9e09",
+      "en": "Not on chain",
+      "translations": {
+        "ja": "オンチェーンにありません",
+        "sw": "Haziko kwenye mnyororo",
+        "zh": "不在链上",
+        "de": "Nicht on-chain",
+        "vi": "Không có trên chuỗi"
+      }
+    },
+    {
+      "designSource": "Not published",
+      "proposedRuntimeKey": "groups.copy.c652001687f15923",
+      "en": "Not published",
+      "translations": {
+        "ja": "未公表",
+        "sw": "Haijachapishwa",
+        "zh": "未公布",
+        "de": "Nicht veröffentlicht",
+        "vi": "Chưa công bố"
+      }
+    },
+    {
+      "designSource": "Not published is not zero. Read the source comparison before using this figure.",
+      "proposedRuntimeKey": "groups.copy.fa891d09687dd17f",
+      "en": "Not published is not zero. Read the source comparison before using this figure.",
+      "translations": {
+        "ja": "非公開はゼロを意味しません。この数値を使用する前に出典の比較を確認してください。",
+        "sw": "Kutokuchapishwa si sifuri. Soma ulinganisho wa vyanzo kabla ya kutumia takwimu hii.",
+        "zh": "未公布不等于零。使用此数字前，请阅读来源对比。",
+        "de": "Nicht veröffentlicht bedeutet nicht null. Vor Verwendung dieser Zahl den Quellenvergleich lesen.",
+        "vi": "Chưa công bố không có nghĩa là bằng không. Hãy đọc phần so sánh nguồn trước khi sử dụng số liệu này."
+      }
+    },
+    {
+      "designSource": "Not ratified",
+      "proposedRuntimeKey": "groups.copy.8ab4fe9067b7a5dc",
+      "en": "Not ratified",
+      "translations": {
+        "ja": "未批准",
+        "sw": "Haijapitishwa",
+        "zh": "未批准",
+        "de": "Nicht ratifiziert",
+        "vi": "Chưa được phê chuẩn"
+      }
+    },
+    {
+      "designSource": "Not separately reconciled · Do not substitute the awarded total.",
+      "proposedRuntimeKey": "groups.copy.bff7afb698c60665",
+      "en": "Not separately reconciled · Do not substitute the awarded total.",
+      "translations": {
+        "ja": "個別の照合は未実施 · 承認額の合計で代用しないでください。",
+        "sw": "Hazijapatanishwa kando · Usitumie jumla iliyoidhinishwa badala yake.",
+        "zh": "尚未单独对账 · 请勿用获批总额替代。",
+        "de": "Nicht separat abgeglichen · Nicht durch die bewilligte Gesamtsumme ersetzen.",
+        "vi": "Chưa đối soát riêng · Không thay bằng tổng số được duyệt."
+      }
+    },
+    {
+      "designSource": "Notes",
+      "proposedRuntimeKey": "groups.copy.8a7525b1492fb848",
+      "en": "Notes",
+      "translations": {
+        "ja": "ノート",
+        "sw": "Maelezo",
+        "zh": "笔记",
+        "de": "Notizen",
+        "vi": "Ghi chú"
+      }
+    },
+    {
+      "designSource": "Off chain → On chain",
+      "proposedRuntimeKey": "groups.copy.f5bb2b832880b209",
+      "en": "Off chain → On chain",
+      "translations": {
+        "ja": "オフチェーン → オンチェーン",
+        "sw": "Nje ya mnyororo → Kwenye mnyororo",
+        "zh": "链下 → 链上",
+        "de": "Off-chain → On-chain",
+        "vi": "Ngoài chuỗi → Trên chuỗi"
+      }
+    },
+    {
+      "designSource": "Off-chain proposals",
+      "proposedRuntimeKey": "groups.copy.51135a70b6362709",
+      "en": "Off-chain proposals",
+      "translations": {
+        "ja": "オフチェーン提案",
+        "sw": "Mapendekezo nje ya mnyororo",
+        "zh": "链下提案",
+        "de": "Off-Chain-Vorschläge",
+        "vi": "Đề xuất ngoài chuỗi"
+      }
+    },
+    {
+      "designSource": "On chain",
+      "proposedRuntimeKey": "groups.copy.2070eb05de9b13dd",
+      "en": "On chain",
+      "translations": {
+        "ja": "オンチェーン",
+        "sw": "Kwenye mnyororo",
+        "zh": "链上",
+        "de": "On-chain",
+        "vi": "Trên chuỗi"
+      }
+    },
+    {
+      "designSource": "On chain · read 19 November 2026",
+      "proposedRuntimeKey": "groups.copy.7f06b7ead3a5b2b8",
+      "en": "On chain · read 19 November 2026",
+      "translations": {
+        "ja": "オンチェーン · 閲覧日 19 November 2026",
+        "sw": "Kwenye mnyororo · ilisomwa 19 November 2026",
+        "zh": "链上 · 查阅于 19 November 2026",
+        "de": "On-chain · abgerufen am 19 November 2026",
+        "vi": "Trên chuỗi · đọc ngày 19 November 2026"
+      }
+    },
+    {
+      "designSource": "On-chain actions",
+      "proposedRuntimeKey": "groups.copy.20983bffb31a6203",
+      "en": "On-chain actions",
+      "translations": {
+        "ja": "オンチェーンアクション",
+        "sw": "Hatua kwenye mnyororo",
+        "zh": "链上行动",
+        "de": "On-Chain-Aktionen",
+        "vi": "Hành động trên chuỗi"
+      }
+    },
+    {
+      "designSource": "One award, one record",
+      "proposedRuntimeKey": "groups.copy.5a6e4a8985f87118",
+      "en": "One award, one record",
+      "translations": {
+        "ja": "1つの助成につき1つの記録",
+        "sw": "Ruzuku moja, rekodi moja",
+        "zh": "一笔资助，一条记录",
+        "de": "Eine Förderung, ein Datensatz",
+        "vi": "Một khoản tài trợ, một hồ sơ"
+      }
+    },
+    {
+      "designSource": "One member, one vote.",
+      "proposedRuntimeKey": "groups.copy.bb366c637fd9f860",
+      "en": "One member, one vote.",
+      "translations": {
+        "ja": "会員1人につき1票。",
+        "sw": "Mwanachama mmoja, kura moja.",
+        "zh": "一人一票。",
+        "de": "Ein Mitglied, eine Stimme.",
+        "vi": "Mỗi thành viên một phiếu bầu."
+      }
+    },
+    {
+      "designSource": "One treasury withdrawal funds Cardano PRIME. Its five-member Operating Group decides releases. Releases to the programme do not establish payments to recipients.",
+      "proposedRuntimeKey": "groups.copy.bb5e85867689f792",
+      "en": "One treasury withdrawal funds Cardano PRIME. Its five-member Operating Group decides releases. Releases to the programme do not establish payments to recipients.",
+      "translations": {
+        "ja": "1件のトレジャリー引き出しがCardano PRIMEの資金となります。5名からなる運営グループが資金拠出を決定します。プログラムへの資金拠出は、受領者への支払いを証明するものではありません。",
+        "sw": "Uondoaji mmoja kutoka hazinani hufadhili Cardano PRIME. Operating Group yake yenye wanachama watano huamua utoaji wa fedha. Fedha zinazotolewa kwa programu hazithibitishi malipo kwa wapokeaji.",
+        "zh": "一笔国库提款为 Cardano PRIME 提供资金。其五人运营小组决定拨款。向计划拨款并不能证明已向接收方付款。",
+        "de": "Eine Treasury-Entnahme finanziert Cardano PRIME. Die fünfköpfige Operating Group entscheidet über Mittelfreigaben. Freigaben an das Programm belegen keine Zahlungen an Empfänger.",
+        "vi": "Một khoản rút ngân quỹ tài trợ cho Cardano PRIME. Operating Group gồm năm thành viên quyết định các đợt giải ngân. Giải ngân cho chương trình không chứng minh việc thanh toán cho bên nhận."
+      }
+    },
+    {
+      "designSource": "One treasury withdrawal funds the DAO. Members then vote on applications and funds are distributed off chain.",
+      "proposedRuntimeKey": "groups.copy.d3a63080790f6d63",
+      "en": "One treasury withdrawal funds the DAO. Members then vote on applications and funds are distributed off chain.",
+      "translations": {
+        "ja": "1件のトレジャリー出金でDAOに資金が供給されます。その後、メンバーが申請に投票し、資金はオフチェーンで配分されます。",
+        "sw": "Utoaji mmoja kutoka hazina hufadhili DAO. Kisha wanachama hupigia kura maombi na fedha hugawiwa nje ya mnyororo.",
+        "zh": "一次国库提款为DAO提供资金。随后成员对申请投票，资金在链下分配。",
+        "de": "Eine Treasury-Auszahlung finanziert die DAO. Anschließend stimmen Mitglieder über Anträge ab und die Mittel werden off-chain verteilt.",
+        "vi": "Một lần rút từ ngân khố cấp vốn cho DAO. Sau đó các thành viên bỏ phiếu về các đơn đăng ký và vốn được phân phối ngoài chuỗi."
+      }
+    },
+    {
+      "designSource": "Open-source Cardano software. Related project: Amaru.",
+      "proposedRuntimeKey": "groups.copy.fefd92f550dea8c0",
+      "en": "Open-source Cardano software. Related project: Amaru.",
+      "translations": {
+        "ja": "オープンソースのCardanoソフトウェア。関連プロジェクト：Amaru。",
+        "sw": "Programu huria za Cardano. Mradi unaohusiana: Amaru.",
+        "zh": "开源 Cardano 软件。相关项目：Amaru。",
+        "de": "Open-Source-Software für Cardano. Zugehöriges Projekt: Amaru.",
+        "vi": "Phần mềm Cardano mã nguồn mở. Dự án liên quan: Amaru."
+      }
+    },
+    {
+      "designSource": "Origin  ·  Cardano treasury",
+      "proposedRuntimeKey": "groups.copy.2bdd34b083fa82a9",
+      "en": "Origin  ·  Cardano treasury",
+      "translations": {
+        "ja": "出所  ·  Cardanoトレジャリー",
+        "sw": "Asili  ·  Hazina ya Cardano",
+        "zh": "来源  ·  Cardano 国库",
+        "de": "Herkunft  ·  Cardano-Treasury",
+        "vi": "Nguồn gốc  ·  Ngân quỹ Cardano"
+      }
+    },
+    {
+      "designSource": "Origin / approval process / administrator\nNot verified / Not verified / Not verified",
+      "proposedRuntimeKey": "groups.copy.f33b34725c5c835a",
+      "en": "Origin / approval process / administrator\nNot verified / Not verified / Not verified",
+      "translations": {
+        "ja": "資金の出所 / 承認プロセス / 管理者\n未検証 / 未検証 / 未検証",
+        "sw": "Asili / mchakato wa idhini / msimamizi\nHaijathibitishwa / Haujathibitishwa / Hajathibitishwa",
+        "zh": "来源 / 批准流程 / 管理方\n未核实 / 未核实 / 未核实",
+        "de": "Herkunft / Bewilligungsverfahren / Verwalter\nNicht überprüft / Nicht überprüft / Nicht überprüft",
+        "vi": "Nguồn gốc / quy trình phê duyệt / bên quản lý\nChưa xác minh / Chưa xác minh / Chưa xác minh"
+      }
+    },
+    {
+      "designSource": "Origin: All origins",
+      "proposedRuntimeKey": "groups.copy.2fe9b4b39906fce3",
+      "en": "Origin: All origins",
+      "translations": {
+        "ja": "原資：すべて",
+        "sw": "Asili: Asili zote",
+        "zh": "资金来源：全部",
+        "de": "Herkunft: Alle Herkünfte",
+        "vi": "Nguồn gốc: Tất cả"
+      }
+    },
+    {
+      "designSource": "Other addresses were not scanned.",
+      "proposedRuntimeKey": "groups.copy.ecf71d2be4512bfd",
+      "en": "Other addresses were not scanned.",
+      "translations": {
+        "ja": "他のアドレスは調査していません。",
+        "sw": "Anwani nyingine hazikuchunguzwa.",
+        "zh": "未扫描其他地址。",
+        "de": "Andere Adressen wurden nicht geprüft.",
+        "vi": "Các địa chỉ khác chưa được rà soát."
+      }
+    },
+    {
+      "designSource": "Own projects below; programme money is shown separately. Never add these balances together.",
+      "proposedRuntimeKey": "groups.copy.8d832a50dffee215",
+      "en": "Own projects below; programme money is shown separately. Never add these balances together.",
+      "translations": {
+        "ja": "自らのプロジェクトは以下に、プログラム資金は別に表示します。これらの残高は決して合算しないでください。",
+        "sw": "Miradi yake yenyewe ipo hapa chini; fedha za programu zimeonyeshwa kando. Usijumlishe salio hizi kamwe.",
+        "zh": "下方展示自有项目；计划资金单独展示。切勿将这些余额相加。",
+        "de": "Eigene Projekte unten; Programmmittel werden separat dargestellt. Diese Salden niemals addieren.",
+        "vi": "Các dự án riêng ở bên dưới; tiền chương trình được hiển thị riêng. Không bao giờ cộng các số dư này với nhau."
+      }
+    },
+    {
+      "designSource": "Own-project award attribution →",
+      "proposedRuntimeKey": "groups.copy.dfaedd8e0594e48e",
+      "en": "Own-project award attribution →",
+      "translations": {
+        "ja": "自らのプロジェクトへの助成の帰属 →",
+        "sw": "Uhusishaji wa ruzuku ya mradi wake yenyewe →",
+        "zh": "自有项目资助归属 →",
+        "de": "Zuordnung der Förderung für eigene Projekte →",
+        "vi": "Truy xuất khoản tài trợ cho dự án riêng →"
+      }
+    },
+    {
+      "designSource": "Own-project funding",
+      "proposedRuntimeKey": "groups.copy.9d0025b310220f01",
+      "en": "Own-project funding",
+      "translations": {
+        "ja": "自らのプロジェクトへの資金",
+        "sw": "Ufadhili wa miradi yake yenyewe",
+        "zh": "自有项目资助",
+        "de": "Finanzierung eigener Projekte",
+        "vi": "Tài trợ dự án riêng"
+      }
+    },
+    {
+      "designSource": "PRAGMA",
+      "proposedRuntimeKey": "groups.copy.363b9aed0b7448a7",
+      "en": "PRAGMA",
+      "translations": {
+        "ja": "PRAGMA",
+        "sw": "PRAGMA",
+        "zh": "PRAGMA",
+        "de": "PRAGMA",
+        "vi": "PRAGMA"
+      }
+    },
+    {
+      "designSource": "PRAGMA does not receive, administer or deploy project funding. Its projects have separate funding records.",
+      "proposedRuntimeKey": "groups.copy.3ece64bb1e54e0d8",
+      "en": "PRAGMA does not receive, administer or deploy project funding. Its projects have separate funding records.",
+      "translations": {
+        "ja": "PRAGMAはプロジェクト資金の受領、管理、配分を行いません。各プロジェクトには個別の資金記録があります。",
+        "sw": "PRAGMA haipokei, haisimamii wala haigawi fedha za miradi. Miradi yake ina rekodi tofauti za ufadhili.",
+        "zh": "PRAGMA不接收、管理或拨付项目资金。其项目各有独立的资金记录。",
+        "de": "PRAGMA empfängt, verwaltet oder vergibt keine Projektmittel. Seine Projekte haben separate Finanzierungsnachweise.",
+        "vi": "PRAGMA không nhận, quản lý hay phân bổ vốn dự án. Các dự án của tổ chức có hồ sơ tài trợ riêng."
+      }
+    },
+    {
+      "designSource": "Paid to vendors",
+      "proposedRuntimeKey": "groups.copy.08c46113175d86d1",
+      "en": "Paid to vendors",
+      "translations": {
+        "ja": "ベンダーに支払い済み",
+        "sw": "Zimelipwa kwa watoa huduma",
+        "zh": "已支付给供应商",
+        "de": "An Anbieter ausgezahlt",
+        "vi": "Đã thanh toán cho nhà cung cấp"
+      }
+    },
+    {
+      "designSource": "Paused",
+      "proposedRuntimeKey": "groups.copy.e159b06187d369a0",
+      "en": "Paused",
+      "translations": {
+        "ja": "一時停止中",
+        "sw": "Imesitishwa kwa muda",
+        "zh": "已暂停",
+        "de": "Pausiert",
+        "vi": "Đã tạm dừng"
+      }
+    },
+    {
+      "designSource": "Per proposal on chain",
+      "proposedRuntimeKey": "groups.copy.b18bacfb3fe4a36d",
+      "en": "Per proposal on chain",
+      "translations": {
+        "ja": "提案ごとにオンチェーンで決定",
+        "sw": "Kwa kila pendekezo kwenye mnyororo",
+        "zh": "按提案在链上处理",
+        "de": "Je Antrag on-chain",
+        "vi": "Theo từng đề xuất trên chuỗi"
+      }
+    },
+    {
+      "designSource": "Programme balance is not the group’s own-project income. Payments to recipient teams are child records of this allocation.",
+      "proposedRuntimeKey": "groups.copy.3784e382353904f6",
+      "en": "Programme balance is not the group’s own-project income. Payments to recipient teams are child records of this allocation.",
+      "translations": {
+        "ja": "プログラム残高は、グループ自身のプロジェクト収入ではありません。受領チームへの支払いは、この配分の子レコードです。",
+        "sw": "Salio la programu si mapato ya miradi ya kikundi chenyewe. Malipo kwa timu zinazopokea ni rekodi ndogo chini ya mgao huu.",
+        "zh": "计划余额不是该团体的自有项目收入。向接收团队支付的款项是此笔分配的子记录。",
+        "de": "Der Programmsaldo ist kein Einkommen der Gruppe für eigene Projekte. Zahlungen an Empfängerteams sind untergeordnete Datensätze dieser Zuweisung.",
+        "vi": "Số dư chương trình không phải là thu nhập từ dự án riêng của nhóm. Các khoản trả cho nhóm nhận tài trợ là hồ sơ con của khoản phân bổ này."
+      }
+    },
+    {
+      "designSource": "Programme releases are not recipient payments.",
+      "proposedRuntimeKey": "groups.copy.31a34a1e47891579",
+      "en": "Programme releases are not recipient payments.",
+      "translations": {
+        "ja": "プログラムへの資金拠出は、受領者への支払いではありません。",
+        "sw": "Fedha zinazotolewa kwa programu si malipo kwa wapokeaji.",
+        "zh": "向计划拨款不等于向接收方付款。",
+        "de": "Mittelfreigaben an das Programm sind keine Zahlungen an Empfänger.",
+        "vi": "Giải ngân cho chương trình không phải là thanh toán cho bên nhận."
+      }
+    },
+    {
+      "designSource": "Project",
+      "proposedRuntimeKey": "groups.copy.9859597853197476",
+      "en": "Project",
+      "translations": {
+        "ja": "プロジェクト",
+        "sw": "Mradi",
+        "zh": "项目",
+        "de": "Projekt",
+        "vi": "Dự án"
+      }
+    },
+    {
+      "designSource": "Project Catalyst is future support, not a selectable live funding integration.",
+      "proposedRuntimeKey": "groups.copy.53624e2492c0021c",
+      "en": "Project Catalyst is future support, not a selectable live funding integration.",
+      "translations": {
+        "ja": "Project Catalystは将来対応予定であり、現在選択できる資金連携ではありません。",
+        "sw": "Project Catalyst itasaidiwa baadaye, si muunganisho wa ufadhili unaoweza kuchaguliwa sasa.",
+        "zh": "Project Catalyst是未来支持项，并非当前可选择的资金集成。",
+        "de": "Project Catalyst ist für künftige Unterstützung vorgesehen, nicht als aktuell auswählbare Finanzierungsintegration.",
+        "vi": "Project Catalyst sẽ được hỗ trợ trong tương lai, chưa phải tích hợp tài trợ có thể chọn hiện tại."
+      }
+    },
+    {
+      "designSource": "Project Catalyst · Future support; not included in this history.",
+      "proposedRuntimeKey": "groups.copy.acd41f0bcffcb854",
+      "en": "Project Catalyst · Future support; not included in this history.",
+      "translations": {
+        "ja": "Project Catalyst · 今後対応予定。この履歴には含まれていません。",
+        "sw": "Project Catalyst · Itatumika baadaye; haijajumuishwa katika historia hii.",
+        "zh": "Project Catalyst · 未来支持；未包含在此历史中。",
+        "de": "Project Catalyst · Künftige Unterstützung; nicht in dieser Historie enthalten.",
+        "vi": "Project Catalyst · Sẽ hỗ trợ trong tương lai; chưa có trong lịch sử này."
+      }
+    },
+    {
+      "designSource": "Proposal / project  ·  Not verified",
+      "proposedRuntimeKey": "groups.copy.9e46b376c68525e1",
+      "en": "Proposal / project  ·  Not verified",
+      "translations": {
+        "ja": "提案 / プロジェクト  ·  未検証",
+        "sw": "Pendekezo / mradi  ·  Havijathibitishwa",
+        "zh": "提案 / 项目  ·  未核实",
+        "de": "Antrag / Projekt  ·  Nicht überprüft",
+        "vi": "Đề xuất / dự án  ·  Chưa xác minh"
+      }
+    },
+    {
+      "designSource": "Proposal ID: DEMO-P1\nAward ID: DEMO-AWARD-01\nAllocation ID: DEMO-ALLOCATION-01\nPayment IDs: DEMO-TX1, DEMO-TX2",
+      "proposedRuntimeKey": "groups.copy.009633e4b9ebfb5f",
+      "en": "Proposal ID: DEMO-P1\nAward ID: DEMO-AWARD-01\nAllocation ID: DEMO-ALLOCATION-01\nPayment IDs: DEMO-TX1, DEMO-TX2",
+      "translations": {
+        "ja": "提案ID：DEMO-P1\n助成ID：DEMO-AWARD-01\n配分ID：DEMO-ALLOCATION-01\n支払いID：DEMO-TX1, DEMO-TX2",
+        "sw": "Kitambulisho cha pendekezo: DEMO-P1\nKitambulisho cha ruzuku: DEMO-AWARD-01\nKitambulisho cha mgao: DEMO-ALLOCATION-01\nVitambulisho vya malipo: DEMO-TX1, DEMO-TX2",
+        "zh": "提案 ID：DEMO-P1\n资助 ID：DEMO-AWARD-01\n拨款 ID：DEMO-ALLOCATION-01\n付款 ID：DEMO-TX1, DEMO-TX2",
+        "de": "Antrags-ID: DEMO-P1\nFörderungs-ID: DEMO-AWARD-01\nZuweisungs-ID: DEMO-ALLOCATION-01\nZahlungs-IDs: DEMO-TX1, DEMO-TX2",
+        "vi": "ID đề xuất: DEMO-P1\nID khoản tài trợ: DEMO-AWARD-01\nID phân bổ: DEMO-ALLOCATION-01\nID thanh toán: DEMO-TX1, DEMO-TX2"
+      }
+    },
+    {
+      "designSource": "Proposals",
+      "proposedRuntimeKey": "groups.copy.834cfc1ee23734e1",
+      "en": "Proposals",
+      "translations": {
+        "ja": "提案",
+        "sw": "Mapendekezo",
+        "zh": "提案",
+        "de": "Vorschläge",
+        "vi": "Đề xuất"
+      }
+    },
+    {
+      "designSource": "Pulse",
+      "proposedRuntimeKey": "groups.copy.f7a403c6cdf31e72",
+      "en": "Pulse",
+      "translations": {
+        "ja": "パルス",
+        "sw": "Mapigo",
+        "zh": "动态",
+        "de": "Puls",
+        "vi": "Nhịp đập"
+      }
+    },
+    {
+      "designSource": "Purpose  ·  Own-project delivery",
+      "proposedRuntimeKey": "groups.copy.7c61c6ebc6771d29",
+      "en": "Purpose  ·  Own-project delivery",
+      "translations": {
+        "ja": "目的  ·  自らのプロジェクトの実施",
+        "sw": "Madhumuni  ·  Utekelezaji wa mradi wake yenyewe",
+        "zh": "用途  ·  自有项目交付",
+        "de": "Zweck  ·  Umsetzung eigener Projekte",
+        "vi": "Mục đích  ·  Triển khai dự án riêng"
+      }
+    },
+    {
+      "designSource": "Reached the chain",
+      "proposedRuntimeKey": "groups.copy.dea742b0583b3667",
+      "en": "Reached the chain",
+      "translations": {
+        "ja": "オンチェーンに到達",
+        "sw": "Zimefika kwenye mnyororo",
+        "zh": "已上链",
+        "de": "On-chain angekommen",
+        "vi": "Đã lên chuỗi"
+      }
+    },
+    {
+      "designSource": "Read 19 November 2026 · Cardano mainnet and the group’s published record. This is not a current-cycle total.",
+      "proposedRuntimeKey": "groups.copy.2bf0103d1d46eace",
+      "en": "Read 19 November 2026 · Cardano mainnet and the group’s published record. This is not a current-cycle total.",
+      "translations": {
+        "ja": "閲覧日：2026年11月19日 · Cardanoメインネットとグループの公開記録。現在のサイクルの合計ではありません。",
+        "sw": "Ilisomwa 19 November 2026 · Cardano mainnet na rekodi iliyochapishwa na kikundi. Hii si jumla ya mzunguko wa sasa.",
+        "zh": "查阅于2026年11月19日 · Cardano 主网与该团体公开的记录。这不是当前周期的总额。",
+        "de": "Abgerufen am 19. November 2026 · Cardano-Mainnet und veröffentlichte Aufzeichnungen der Gruppe. Dies ist keine Gesamtsumme für den aktuellen Zyklus.",
+        "vi": "Đọc ngày 19 tháng 11 năm 2026 · Mạng chính Cardano và hồ sơ do nhóm công bố. Đây không phải là tổng số của chu kỳ hiện tại."
+      }
+    },
+    {
+      "designSource": "Received for own work",
+      "proposedRuntimeKey": "groups.copy.faec6175d0cc0125",
+      "en": "Received for own work",
+      "translations": {
+        "ja": "自らの活動のために受領",
+        "sw": "Zilizopokelewa kwa kazi zake yenyewe",
+        "zh": "为自身工作收到的资金",
+        "de": "Für eigene Arbeit erhalten",
+        "vi": "Đã nhận cho công việc của chính nhóm"
+      }
+    },
+    {
+      "designSource": "Received from treasury",
+      "proposedRuntimeKey": "groups.copy.21e70855b431d508",
+      "en": "Received from treasury",
+      "translations": {
+        "ja": "トレジャリーからの受領額",
+        "sw": "Zilizopokelewa kutoka hazinani",
+        "zh": "从国库收到",
+        "de": "Aus der Treasury erhalten",
+        "vi": "Đã nhận từ ngân quỹ"
+      }
+    },
+    {
+      "designSource": "Received payments  ·  Not verified",
+      "proposedRuntimeKey": "groups.copy.87ea43d0e42334a5",
+      "en": "Received payments  ·  Not verified",
+      "translations": {
+        "ja": "受領済み支払い  ·  未検証",
+        "sw": "Malipo yaliyopokelewa  ·  Hayajathibitishwa",
+        "zh": "已收款项  ·  未核实",
+        "de": "Erhaltene Zahlungen  ·  Nicht überprüft",
+        "vi": "Các khoản thanh toán đã nhận  ·  Chưa xác minh"
+      }
+    },
+    {
+      "designSource": "Recipient  ·  Example Cooperative",
+      "proposedRuntimeKey": "groups.copy.4ac500a888181900",
+      "en": "Recipient  ·  Example Cooperative",
+      "translations": {
+        "ja": "受領者  ·  Example Cooperative",
+        "sw": "Mpokeaji  ·  Example Cooperative",
+        "zh": "接收方  ·  Example Cooperative",
+        "de": "Empfänger  ·  Example Cooperative",
+        "vi": "Bên nhận  ·  Example Cooperative"
+      }
+    },
+    {
+      "designSource": "Recipient distributions not verified",
+      "proposedRuntimeKey": "groups.copy.8edf95f8002a71ec",
+      "en": "Recipient distributions not verified",
+      "translations": {
+        "ja": "受領者への分配は未検証",
+        "sw": "Usambazaji kwa wapokeaji haujathibitishwa",
+        "zh": "向接收方的分配未核实",
+        "de": "Auszahlungen an Empfänger nicht überprüft",
+        "vi": "Khoản phân phối cho bên nhận chưa được xác minh"
+      }
+    },
+    {
+      "designSource": "Recipient payments  ·  60,000 ada",
+      "proposedRuntimeKey": "groups.copy.bf5d80141d9da27c",
+      "en": "Recipient payments  ·  60,000 ada",
+      "translations": {
+        "ja": "受領者への支払い  ·  60,000 ada",
+        "sw": "Malipo kwa mpokeaji  ·  60,000 ada",
+        "zh": "向接收方付款  ·  60,000 ada",
+        "de": "Zahlungen an Empfänger  ·  60.000 ada",
+        "vi": "Thanh toán cho bên nhận  ·  60.000 ada"
+      }
+    },
+    {
+      "designSource": "Released to the programme",
+      "proposedRuntimeKey": "groups.copy.40a325d3f1b91f5a",
+      "en": "Released to the programme",
+      "translations": {
+        "ja": "プログラムに放出済み",
+        "sw": "Zimetolewa kwa programu",
+        "zh": "已拨付给项目计划",
+        "de": "An das Programm freigegeben",
+        "vi": "Đã giải ngân cho chương trình"
+      }
+    },
+    {
+      "designSource": "Released, of the lump sum",
+      "proposedRuntimeKey": "groups.copy.f5fb095a77914d52",
+      "en": "Released, of the lump sum",
+      "translations": {
+        "ja": "一括資金のうち放出済み",
+        "sw": "Zilizotolewa, kati ya jumla ya fedha",
+        "zh": "一次性拨款中已拨付的金额",
+        "de": "Freigegeben, bezogen auf die Pauschalsumme",
+        "vi": "Đã giải ngân, trong khoản cấp một lần"
+      }
+    },
+    {
+      "designSource": "Research snapshot: 19 November 2026. Financial attribution is curated; it is not an identity claim or endorsement. Missing records remain explicit.",
+      "proposedRuntimeKey": "groups.copy.d4524be28266368f",
+      "en": "Research snapshot: 19 November 2026. Financial attribution is curated; it is not an identity claim or endorsement. Missing records remain explicit.",
+      "translations": {
+        "ja": "調査時点：2026年11月19日。資金の帰属情報は精査・整理されていますが、同一性の主張や推奨ではありません。欠落している記録は明示したままにします。",
+        "sw": "Taswira ya utafiti: 19 November 2026. Uhusishaji wa kifedha umeandaliwa kwa uangalifu; si dai la utambulisho wala uidhinishaji. Rekodi zinazokosekana zinaendelea kuonyeshwa wazi.",
+        "zh": "研究快照：2026年11月19日。资金归属经过整理；并非身份声明或背书。缺失记录仍明确标注。",
+        "de": "Recherchestand: 19. November 2026. Die finanzielle Zuordnung wird redaktionell gepflegt; sie ist weder eine Identitätsaussage noch eine Empfehlung. Fehlende Datensätze bleiben ausdrücklich gekennzeichnet.",
+        "vi": "Thời điểm nghiên cứu: 19 tháng 11 năm 2026. Việc quy nguồn tài chính được biên tập; không phải là khẳng định danh tính hay sự chứng thực. Hồ sơ còn thiếu vẫn được nêu rõ."
+      }
+    },
+    {
+      "designSource": "Return amounts are attributable to the cycle, not to one Intersect proposal. Stablecoin work is reported as milestones completed; currency amounts stay in the detail.",
+      "proposedRuntimeKey": "groups.copy.533533186d1c75fe",
+      "en": "Return amounts are attributable to the cycle, not to one Intersect proposal. Stablecoin work is reported as milestones completed; currency amounts stay in the detail.",
+      "translations": {
+        "ja": "返還額はサイクルに帰属するものであり、Intersectの単一の提案に帰属するものではありません。ステーブルコイン関連の作業はマイルストーン完了として報告し、通貨額は詳細に記載します。",
+        "sw": "Kiasi kilichorudishwa kinahusishwa na mzunguko, si pendekezo moja la Intersect. Kazi ya stablecoin inaripotiwa kama hatua zilizokamilika; kiasi cha sarafu hubaki katika maelezo ya kina.",
+        "zh": "退还金额归属于该周期，而非某一项 Intersect 提案。稳定币工作按已完成里程碑报告；货币金额保留在详情中。",
+        "de": "Rückzahlungen sind dem Zyklus zuzuordnen, nicht einem einzelnen Intersect-Antrag. Arbeiten an Stablecoins werden als abgeschlossene Meilensteine gemeldet; Währungsbeträge verbleiben in der Detailansicht.",
+        "vi": "Các khoản hoàn trả được quy cho chu kỳ, không phải cho một đề xuất Intersect riêng lẻ. Công việc về stablecoin được báo cáo dưới dạng các mốc đã hoàn thành; số tiền theo từng loại tiền vẫn nằm trong phần chi tiết."
+      }
+    },
+    {
+      "designSource": "Returned to treasury",
+      "proposedRuntimeKey": "groups.copy.e90c7afcb48f6cbb",
+      "en": "Returned to treasury",
+      "translations": {
+        "ja": "トレジャリーへの返還額",
+        "sw": "Zilizorudishwa hazinani",
+        "zh": "已退还国库",
+        "de": "An die Treasury zurückgezahlt",
+        "vi": "Đã hoàn trả ngân quỹ"
+      }
+    },
+    {
+      "designSource": "Role options: All roles, Recipient, Administrator, Both. Kind and funding role are independent.",
+      "proposedRuntimeKey": "groups.copy.311a81c75b81254b",
+      "en": "Role options: All roles, Recipient, Administrator, Both. Kind and funding role are independent.",
+      "translations": {
+        "ja": "役割の選択肢：すべて、受領者、管理者、両方。種類と資金上の役割は独立しています。",
+        "sw": "Chaguo za jukumu: Majukumu yote, Mpokeaji, Msimamizi, Yote mawili. Aina na jukumu la ufadhili ni huru kwa kila kimoja.",
+        "zh": "角色选项：所有角色、接收方、管理方、两者兼任。类型与资金角色相互独立。",
+        "de": "Rollenoptionen: Alle Rollen, Empfänger, Verwalter, Beide. Typ und Finanzierungsrolle sind unabhängig voneinander.",
+        "vi": "Tùy chọn vai trò: Tất cả, Bên nhận, Bên quản lý, Cả hai. Loại và vai trò tài trợ độc lập với nhau."
+      }
+    },
+    {
+      "designSource": "Role: All roles  ·  Recipient / Admin / Both",
+      "proposedRuntimeKey": "groups.copy.65d6cc890b64c4b9",
+      "en": "Role: All roles  ·  Recipient / Admin / Both",
+      "translations": {
+        "ja": "役割：すべての役割  ·  受領者 / 管理者 / 両方",
+        "sw": "Jukumu: Majukumu yote  ·  Mpokeaji / Msimamizi / Yote mawili",
+        "zh": "角色：所有角色  ·  接收方 / 管理方 / 两者兼有",
+        "de": "Rolle: Alle Rollen  ·  Empfänger / Verwalter / Beides",
+        "vi": "Vai trò: Tất cả vai trò  ·  Bên nhận / Bên quản lý / Cả hai"
+      }
+    },
+    {
+      "designSource": "Role: All roles ▾",
+      "proposedRuntimeKey": "groups.copy.336dfc69ec196a50",
+      "en": "Role: All roles ▾",
+      "translations": {
+        "ja": "役割：すべて ▾",
+        "sw": "Jukumu: Majukumu yote ▾",
+        "zh": "角色：所有角色 ▾",
+        "de": "Rolle: Alle Rollen ▾",
+        "vi": "Vai trò: Tất cả ▾"
+      }
+    },
+    {
+      "designSource": "Role: Recipient ✓",
+      "proposedRuntimeKey": "groups.copy.77ed81a478fa25df",
+      "en": "Role: Recipient ✓",
+      "translations": {
+        "ja": "役割：受領者 ✓",
+        "sw": "Jukumu: Mpokeaji ✓",
+        "zh": "角色：接收方 ✓",
+        "de": "Rolle: Empfänger ✓",
+        "vi": "Vai trò: Bên nhận ✓"
+      }
+    },
+    {
+      "designSource": "Round 1",
+      "proposedRuntimeKey": "groups.copy.129acdd50865dd9c",
+      "en": "Round 1",
+      "translations": {
+        "ja": "Round 1",
+        "sw": "Round 1",
+        "zh": "Round 1",
+        "de": "Round 1",
+        "vi": "Round 1"
+      }
+    },
+    {
+      "designSource": "Round 2",
+      "proposedRuntimeKey": "groups.copy.e667b2b2136f6b92",
+      "en": "Round 2",
+      "translations": {
+        "ja": "Round 2",
+        "sw": "Round 2",
+        "zh": "Round 2",
+        "de": "Round 2",
+        "vi": "Round 2"
+      }
+    },
+    {
+      "designSource": "Sample figures here are for different records. Treasury outflow, programme distributions and recipient income are different measures.",
+      "proposedRuntimeKey": "groups.copy.6ca2be6c5ccb2bb7",
+      "en": "Sample figures here are for different records. Treasury outflow, programme distributions and recipient income are different measures.",
+      "translations": {
+        "ja": "ここに示すサンプル数値は、それぞれ異なる記録のものです。トレジャリーからの支出、プログラムによる分配、受領者の収入は異なる指標です。",
+        "sw": "Takwimu za mfano hapa ni za rekodi tofauti. Fedha zinazotoka hazinani, usambazaji wa programu na mapato ya mpokeaji ni vipimo tofauti.",
+        "zh": "此处示例数字对应不同记录。国库流出、计划分配和接收方收入是不同指标。",
+        "de": "Die Beispielzahlen hier beziehen sich auf unterschiedliche Datensätze. Treasury-Abflüsse, Programmauszahlungen und Empfängereinkommen sind unterschiedliche Kennzahlen.",
+        "vi": "Các số liệu mẫu ở đây thuộc những hồ sơ khác nhau. Tiền ra khỏi ngân quỹ, tiền phân phối từ chương trình và thu nhập của bên nhận là những chỉ số khác nhau."
+      }
+    },
+    {
+      "designSource": "Sample result · Not a full inventory",
+      "proposedRuntimeKey": "groups.copy.e3f719fa8d412d9e",
+      "en": "Sample result · Not a full inventory",
+      "translations": {
+        "ja": "サンプル結果 · 全件一覧ではありません",
+        "sw": "Matokeo ya mfano · Si orodha kamili",
+        "zh": "示例结果 · 非完整名录",
+        "de": "Beispielergebnis · Kein vollständiges Verzeichnis",
+        "vi": "Kết quả mẫu · Không phải danh mục đầy đủ"
+      }
+    },
+    {
+      "designSource": "Sample round 1 · 01 Jan–31 Dec 2026\nLump sum up front · Committee decision",
+      "proposedRuntimeKey": "groups.copy.f1e00000331990b1",
+      "en": "Sample round 1 · 01 Jan–31 Dec 2026\nLump sum up front · Committee decision",
+      "translations": {
+        "ja": "サンプル第1ラウンド · 2026年1月1日～12月31日\n一括前払い · 委員会による決定",
+        "sw": "Awamu ya mfano 1 · 01 Jan–31 Dec 2026\nMkupuo mapema · Uamuzi wa kamati",
+        "zh": "示例第 1 轮 · 2026年1月1日–12月31日\n一次性预付 · 委员会决策",
+        "de": "Beispielrunde 1 · 01. Jan.–31. Dez. 2026\nPauschalbetrag im Voraus · Ausschussentscheidung",
+        "vi": "Vòng mẫu 1 · 01 tháng 1–31 tháng 12 năm 2026\nCấp trọn gói trước · Quyết định của ủy ban"
+      }
+    },
+    {
+      "designSource": "Sample source references only; no real transactions or live awards are linked.",
+      "proposedRuntimeKey": "groups.copy.0fed45ecd18322a3",
+      "en": "Sample source references only; no real transactions or live awards are linked.",
+      "translations": {
+        "ja": "サンプルの出典参照のみです。実際のトランザクションや有効な助成へのリンクはありません。",
+        "sw": "Marejeleo ya vyanzo vya mfano tu; hakuna miamala halisi wala ruzuku zinazoendelea zilizounganishwa.",
+        "zh": "仅为示例来源引用；未关联真实交易或有效资助。",
+        "de": "Nur beispielhafte Quellenverweise; keine realen Transaktionen oder aktiven Förderungen verknüpft.",
+        "vi": "Chỉ là tham chiếu nguồn mẫu; không liên kết giao dịch thật hay khoản tài trợ đang hoạt động nào."
+      }
+    },
+    {
+      "designSource": "Sample tooling proposal · In delivery\nOrigin: Cardano treasury\nApproval: Intersect budget process\nAdministrator: Example Administrator",
+      "proposedRuntimeKey": "groups.copy.c9d71da9387eacee",
+      "en": "Sample tooling proposal · In delivery\nOrigin: Cardano treasury\nApproval: Intersect budget process\nAdministrator: Example Administrator",
+      "translations": {
+        "ja": "ツール開発の提案例 · 実施中\n出所：Cardanoトレジャリー\n承認：Intersect予算プロセス\n管理者：Example Administrator",
+        "sw": "Pendekezo la mfano la zana · Linatekelezwa\nAsili: Hazina ya Cardano\nIdhini: Mchakato wa bajeti wa Intersect\nMsimamizi: Example Administrator",
+        "zh": "工具开发提案示例 · 交付中\n来源：Cardano 国库\n批准：Intersect 预算流程\n管理方：Example Administrator",
+        "de": "Beispielantrag für Werkzeuge · In Umsetzung\nHerkunft: Cardano-Treasury\nBewilligung: Intersect-Budgetverfahren\nVerwalter: Example Administrator",
+        "vi": "Đề xuất công cụ mẫu · Đang triển khai\nNguồn gốc: Ngân quỹ Cardano\nPhê duyệt: Quy trình ngân sách Intersect\nBên quản lý: Example Administrator"
+      }
+    },
+    {
+      "designSource": "Scheduled",
+      "proposedRuntimeKey": "groups.copy.4724f344c1c0e4a1",
+      "en": "Scheduled",
+      "translations": {
+        "ja": "予定済み",
+        "sw": "Imepangwa",
+        "zh": "已安排",
+        "de": "Geplant",
+        "vi": "Đã lên lịch"
+      }
+    },
+    {
+      "designSource": "Search names",
+      "proposedRuntimeKey": "groups.copy.1222e5086ea88105",
+      "en": "Search names",
+      "translations": {
+        "ja": "名称を検索",
+        "sw": "Tafuta majina",
+        "zh": "搜索名称",
+        "de": "Namen suchen",
+        "vi": "Tìm theo tên"
+      }
+    },
+    {
+      "designSource": "Search organisations and groups",
+      "proposedRuntimeKey": "groups.copy.cf429ecb05b46db2",
+      "en": "Search organisations and groups",
+      "translations": {
+        "ja": "組織・グループを検索",
+        "sw": "Tafuta vikundi",
+        "zh": "搜索组织和团体",
+        "de": "Organisationen suchen",
+        "vi": "Tìm tổ chức, nhóm"
+      }
+    },
+    {
+      "designSource": "Source code ↗",
+      "proposedRuntimeKey": "groups.copy.ea74acbaf46aa8d9",
+      "en": "Source code ↗",
+      "translations": {
+        "ja": "ソースコード ↗",
+        "sw": "Msimbo chanzo ↗",
+        "zh": "源代码 ↗",
+        "de": "Quellcode ↗",
+        "vi": "Mã nguồn ↗"
+      }
+    },
+    {
+      "designSource": "Source: pragma.io/about · 19 Nov 2026",
+      "proposedRuntimeKey": "groups.copy.f7c8372781e9e6ce",
+      "en": "Source: pragma.io/about · 19 Nov 2026",
+      "translations": {
+        "ja": "出典：pragma.io/about · 2026年11月19日",
+        "sw": "Chanzo: pragma.io/about · 19 Nov 2026",
+        "zh": "来源：pragma.io/about · 2026年11月19日",
+        "de": "Quelle: pragma.io/about · 19. Nov. 2026",
+        "vi": "Nguồn: pragma.io/about · 19 tháng 11 năm 2026"
+      }
+    },
+    {
+      "designSource": "Sources and coverage",
+      "proposedRuntimeKey": "groups.copy.bb1c9c8002afbc3a",
+      "en": "Sources and coverage",
+      "translations": {
+        "ja": "出典と収録範囲",
+        "sw": "Vyanzo na ukamilifu wa rekodi",
+        "zh": "来源与覆盖范围",
+        "de": "Quellen und Abdeckung",
+        "vi": "Nguồn và mức độ bao phủ"
+      }
+    },
+    {
+      "designSource": "Still at the scope addresses",
+      "proposedRuntimeKey": "groups.copy.f8318f66be99576a",
+      "en": "Still at the scope addresses",
+      "translations": {
+        "ja": "対象アドレスに残存",
+        "sw": "Bado ziko kwenye anwani zilizo katika wigo",
+        "zh": "仍在范围内的地址中",
+        "de": "Noch auf den erfassten Adressen",
+        "vi": "Vẫn ở các địa chỉ trong phạm vi"
+      }
+    },
+    {
+      "designSource": "Swept back in February 2026, the whole contingency reserve included.",
+      "proposedRuntimeKey": "groups.copy.92ce0a05d410332b",
+      "en": "Swept back in February 2026, the whole contingency reserve included.",
+      "translations": {
+        "ja": "February 2026に回収済み。予備費全額を含みます。",
+        "sw": "Zilirudishwa February 2026, pamoja na akiba yote ya dharura.",
+        "zh": "已于 February 2026 收回，包含全部应急储备金。",
+        "de": "Im February 2026 zurückgeführt, einschließlich der gesamten Notfallreserve.",
+        "vi": "Đã thu hồi vào February 2026, bao gồm toàn bộ quỹ dự phòng."
+      }
+    },
+    {
+      "designSource": "The Amaru project maintainer committee submits treasury actions and administers the funds. Each year’s budget goes on chain as its own withdrawal.",
+      "proposedRuntimeKey": "groups.copy.818cd9c0bf58adfb",
+      "en": "The Amaru project maintainer committee submits treasury actions and administers the funds. Each year’s budget goes on chain as its own withdrawal.",
+      "translations": {
+        "ja": "Amaruのプロジェクト保守委員会がトレジャリーアクションを提出し、資金を管理します。各年の予算は個別の出金としてオンチェーンに記録されます。",
+        "sw": "Kamati ya wasimamizi wa mradi wa Amaru huwasilisha hatua za hazina na kusimamia fedha. Bajeti ya kila mwaka huwekwa kwenye mnyororo kama utoaji wake tofauti.",
+        "zh": "Amaru项目维护委员会提交国库行动并管理资金。每年的预算以单独的提款形式上链。",
+        "de": "Das Betreuungskomitee des Amaru-Projekts reicht Treasury-Aktionen ein und verwaltet die Mittel. Das Budget jedes Jahres wird als eigene Auszahlung on-chain erfasst.",
+        "vi": "Ủy ban duy trì dự án Amaru đệ trình các hành động ngân khố và quản lý vốn. Ngân sách mỗi năm được đưa lên chuỗi dưới dạng một lần rút riêng."
+      }
+    },
+    {
+      "designSource": "The same award can appear in a recipient history and an administrator programme. Aggregate by canonical award ID; payments by transaction/output or provider payment ID.",
+      "proposedRuntimeKey": "groups.copy.8de47cb38513d5e7",
+      "en": "The same award can appear in a recipient history and an administrator programme. Aggregate by canonical award ID; payments by transaction/output or provider payment ID.",
+      "translations": {
+        "ja": "同じ助成が受領者の履歴と管理者のプログラムに表示される場合があります。助成は正規の助成IDで、支払いはトランザクション/アウトプットまたはプロバイダーの支払いIDで集計してください。",
+        "sw": "Ruzuku ileile inaweza kuonekana katika historia ya mpokeaji na programu ya msimamizi. Jumlisha kwa kitambulisho rasmi cha ruzuku; malipo kwa muamala/tokeo au kitambulisho cha malipo cha mtoa huduma.",
+        "zh": "同一笔资助可以出现在接收方历史和管理方计划中。按规范资助 ID 汇总；付款则按交易/输出或服务提供方付款 ID 汇总。",
+        "de": "Dieselbe Förderung kann in einer Empfängerhistorie und einem Verwalterprogramm erscheinen. Nach kanonischer Förderungs-ID zusammenfassen; Zahlungen nach Transaktion/Output oder Zahlungs-ID des Anbieters.",
+        "vi": "Cùng một khoản tài trợ có thể xuất hiện trong lịch sử bên nhận và chương trình của bên quản lý. Tổng hợp theo ID khoản tài trợ chuẩn; thanh toán theo giao dịch/đầu ra hoặc ID thanh toán của nhà cung cấp."
+      }
+    },
+    {
+      "designSource": "The two differ by ₳ 1.",
+      "proposedRuntimeKey": "groups.copy.8fae365345ffb918",
+      "en": "The two differ by ₳ 1.",
+      "translations": {
+        "ja": "両者には₳ 1の差があります。",
+        "sw": "Zinatofautiana kwa ₳ 1.",
+        "zh": "两者相差 ₳ 1。",
+        "de": "Die beiden unterscheiden sich um ₳ 1.",
+        "vi": "Hai số liệu chênh lệch ₳ 1."
+      }
+    },
+    {
+      "designSource": "This is incomplete coverage, not “no funding”. Add evidence before publishing a funding claim.",
+      "proposedRuntimeKey": "groups.copy.2df9ba6c0d5959dd",
+      "en": "This is incomplete coverage, not “no funding”. Add evidence before publishing a funding claim.",
+      "translations": {
+        "ja": "これは収録範囲が不完全であることを示すもので、「資金提供なし」を意味しません。資金に関する情報を公開する前に証拠を追加してください。",
+        "sw": "Hizi ni rekodi zisizokamilika, si “hakuna ufadhili”. Ongeza ushahidi kabla ya kuchapisha dai la ufadhili.",
+        "zh": "这表示覆盖不完整，而非“未获资助”。发布资助声明前请添加证据。",
+        "de": "Dies ist eine unvollständige Abdeckung, nicht „keine Förderung“. Vor der Veröffentlichung einer Aussage zur Finanzierung Belege hinzufügen.",
+        "vi": "Đây là dữ liệu chưa đầy đủ, không phải “không có tài trợ”. Hãy thêm bằng chứng trước khi công bố thông tin về tài trợ."
+      }
+    },
+    {
+      "designSource": "Through the funding process",
+      "proposedRuntimeKey": "groups.copy.77e23ae1e2c9bf05",
+      "en": "Through the funding process",
+      "translations": {
+        "ja": "資金提供プロセスの流れ",
+        "sw": "Kupitia mchakato wa ufadhili",
+        "zh": "资助流程全览",
+        "de": "Ablauf des Finanzierungsverfahrens",
+        "vi": "Các bước trong quy trình tài trợ"
+      }
+    },
+    {
+      "designSource": "Track proposals, awarded funds, payments and delivery. These are not funds administered for other teams.",
+      "proposedRuntimeKey": "groups.copy.3b0d064129a0dab4",
+      "en": "Track proposals, awarded funds, payments and delivery. These are not funds administered for other teams.",
+      "translations": {
+        "ja": "提案、承認済み助成金、支払い、実施状況を確認します。他のチームのために管理する資金ではありません。",
+        "sw": "Fuatilia mapendekezo, fedha zilizoidhinishwa, malipo na utekelezaji. Hizi si fedha zinazosimamiwa kwa ajili ya timu nyingine.",
+        "zh": "跟踪提案、获批资助、付款和交付情况。这些不是代其他团队管理的资金。",
+        "de": "Anträge, zugesagte Mittel, Zahlungen und Umsetzung verfolgen. Dies sind keine für andere Teams verwalteten Mittel.",
+        "vi": "Theo dõi đề xuất, khoản tài trợ được duyệt, thanh toán và triển khai. Đây không phải là tiền được quản lý cho các nhóm khác."
+      }
+    },
+    {
+      "designSource": "Treasury is the origin. Intersect is the approval process. These are not two independent funding sources to sum.",
+      "proposedRuntimeKey": "groups.copy.2ba88f5fb60af6e1",
+      "en": "Treasury is the origin. Intersect is the approval process. These are not two independent funding sources to sum.",
+      "translations": {
+        "ja": "トレジャリーは資金の出所です。Intersectは承認プロセスです。合算すべき2つの独立した資金源ではありません。",
+        "sw": "Hazina ndiyo asili. Intersect ndiyo mchakato wa idhini. Hivi si vyanzo viwili huru vya ufadhili vya kujumlisha.",
+        "zh": "国库是来源。Intersect 是批准流程。两者不是可相加的独立资金来源。",
+        "de": "Die Treasury ist die Herkunft. Intersect ist das Bewilligungsverfahren. Dies sind keine zwei unabhängigen Finanzierungsquellen, die addiert werden dürfen.",
+        "vi": "Ngân quỹ là nguồn gốc. Intersect là quy trình phê duyệt. Đây không phải hai nguồn tài trợ độc lập để cộng lại."
+      }
+    },
+    {
+      "designSource": "Treasury origin can share an award with an Intersect approval route; it is not a second award.",
+      "proposedRuntimeKey": "groups.copy.b90dd279024ad76b",
+      "en": "Treasury origin can share an award with an Intersect approval route; it is not a second award.",
+      "translations": {
+        "ja": "同じ助成にトレジャリーの原資とIntersectの承認経路が関わる場合があります。別の助成ではありません。",
+        "sw": "Fedha zenye asili ya hazina zinaweza kuwa sehemu ya tuzo ileile yenye njia ya idhini ya Intersect; si tuzo ya pili.",
+        "zh": "同一笔资助可以同时以国库为资金来源、经Intersect审批；这不是第二笔资助。",
+        "de": "Eine Förderung kann aus der Treasury stammen und zugleich über Intersect genehmigt werden; es handelt sich nicht um eine zweite Förderung.",
+        "vi": "Một khoản tài trợ có thể vừa có nguồn gốc ngân khố vừa được phê duyệt qua Intersect; đây không phải khoản tài trợ thứ hai."
+      }
+    },
+    {
+      "designSource": "Treasury withdrawal",
+      "proposedRuntimeKey": "groups.copy.54057947bb61ce00",
+      "en": "Treasury withdrawal",
+      "translations": {
+        "ja": "トレジャリー引き出し",
+        "sw": "Utoaji wa fedha kutoka hazina",
+        "zh": "国库提款",
+        "de": "Treasury-Entnahme",
+        "vi": "Rút tiền ngân quỹ"
+      }
+    },
+    {
+      "designSource": "Treasury withdrawal, enacted 17 August 2025. DReps 71.4% yes · Constitutional committee 7 of 7 members Yes · 0 No",
+      "proposedRuntimeKey": "groups.copy.45e3b2ea79e96ed5",
+      "en": "Treasury withdrawal, enacted 17 August 2025. DReps 71.4% yes · Constitutional committee 7 of 7 members Yes · 0 No",
+      "translations": {
+        "ja": "トレジャリー引き出し、17 August 2025施行。DRep 賛成71.4% · 憲法委員会 7名中7名が賛成 · 反対0名",
+        "sw": "Utoaji wa fedha kutoka hazina, umetekelezwa 17 August 2025. DReps 71.4% ndiyo · Kamati ya katiba wanachama 7 kati ya 7 Ndiyo · 0 Hapana",
+        "zh": "国库提款，于 17 August 2025 实施。DRep 71.4% 赞成 · 宪法委员会 7 名成员中 7 名赞成 · 0 名反对",
+        "de": "Treasury-Entnahme, umgesetzt am 17 August 2025. DReps 71,4% Ja · Verfassungsausschuss 7 von 7 Mitgliedern Ja · 0 Nein",
+        "vi": "Rút tiền ngân quỹ, đã thực thi ngày 17 August 2025. DRep 71,4% thuận · Ủy ban Hiến pháp 7 trên 7 thành viên thuận · 0 chống"
+      }
+    },
+    {
+      "designSource": "Treasury withdrawal, enacted 17 August 2026. DReps 80.1% yes · Constitutional committee 6 of 7 members Yes · 0 No",
+      "proposedRuntimeKey": "groups.copy.f6191a29d1e90b03",
+      "en": "Treasury withdrawal, enacted 17 August 2026. DReps 80.1% yes · Constitutional committee 6 of 7 members Yes · 0 No",
+      "translations": {
+        "ja": "トレジャリー引き出し、17 August 2026施行。DRep 賛成80.1% · 憲法委員会 7名中6名が賛成 · 反対0名",
+        "sw": "Utoaji wa fedha kutoka hazina, umetekelezwa 17 August 2026. DReps 80.1% ndiyo · Kamati ya katiba wanachama 6 kati ya 7 Ndiyo · 0 Hapana",
+        "zh": "国库提款，于 17 August 2026 实施。DRep 80.1% 赞成 · 宪法委员会 7 名成员中 6 名赞成 · 0 名反对",
+        "de": "Treasury-Entnahme, umgesetzt am 17 August 2026. DReps 80,1% Ja · Verfassungsausschuss 6 von 7 Mitgliedern Ja · 0 Nein",
+        "vi": "Rút tiền ngân quỹ, đã thực thi ngày 17 August 2026. DRep 80,1% thuận · Ủy ban Hiến pháp 6 trên 7 thành viên thuận · 0 chống"
+      }
+    },
+    {
+      "designSource": "Two roles. Separate accounts.",
+      "proposedRuntimeKey": "groups.copy.c1c252332c10bc10",
+      "en": "Two roles. Separate accounts.",
+      "translations": {
+        "ja": "2つの役割。会計は別々。",
+        "sw": "Majukumu mawili. Hesabu tofauti.",
+        "zh": "两种角色。分开核算。",
+        "de": "Zwei Rollen. Getrennte Konten.",
+        "vi": "Hai vai trò. Tài khoản riêng biệt."
+      }
+    },
+    {
+      "designSource": "TxPipe",
+      "proposedRuntimeKey": "groups.copy.d04d2e55d7d7a5c5",
+      "en": "TxPipe",
+      "translations": {
+        "ja": "TxPipe",
+        "sw": "TxPipe",
+        "zh": "TxPipe",
+        "de": "TxPipe",
+        "vi": "TxPipe"
+      }
+    },
+    {
+      "designSource": "TxPipe is the representative team. Its awards, amounts, funding channels and delivery status have not been verified for this design.",
+      "proposedRuntimeKey": "groups.copy.28019e7064765f01",
+      "en": "TxPipe is the representative team. Its awards, amounts, funding channels and delivery status have not been verified for this design.",
+      "translations": {
+        "ja": "TxPipeは代表例として使用したチームです。このデザインに記載された助成、金額、資金経路、実施状況は検証されていません。",
+        "sw": "TxPipe ni timu ya mfano. Ruzuku zake, kiasi, njia za ufadhili na hali ya utekelezaji hazijathibitishwa kwa usanifu huu.",
+        "zh": "TxPipe 是作为代表展示的团队。本设计中的资助、金额、资金渠道及交付状态均未经核实。",
+        "de": "TxPipe dient als beispielhaftes Team. Seine Förderzusagen, Beträge, Finanzierungskanäle und sein Umsetzungsstatus wurden für dieses Design nicht überprüft.",
+        "vi": "TxPipe là nhóm đại diện. Các khoản tài trợ, số tiền, kênh tài trợ và trạng thái triển khai của nhóm chưa được xác minh cho thiết kế này."
+      }
+    },
+    {
+      "designSource": "Unresolved duplicate or recipient mapping: flag for review and exclude from totals. Unknown ≠ zero; disputed and stale sources retain dated labels.",
+      "proposedRuntimeKey": "groups.copy.7d2bf9f2636915c6",
+      "en": "Unresolved duplicate or recipient mapping: flag for review and exclude from totals. Unknown ≠ zero; disputed and stale sources retain dated labels.",
+      "translations": {
+        "ja": "重複や受領者の対応関係が未解決の場合：要確認としてフラグを付け、合計から除外してください。不明 ≠ ゼロ。異議のある出典や古い出典には、日付付きラベルを保持します。",
+        "sw": "Nakala rudufu au uhusishaji wa mpokeaji ambao haujatatuliwa: tia alama kwa ukaguzi na usijumuishe katika jumla. Isiyojulikana ≠ sifuri; vyanzo vyenye utata na vilivyopitwa na wakati huhifadhi lebo zenye tarehe.",
+        "zh": "重复记录或接收方映射未解决：标记为待审查，并从总额中排除。未知 ≠ 零；有争议及过时的来源保留带日期的标签。",
+        "de": "Ungeklärte Dublette oder Empfängerzuordnung: zur Prüfung markieren und aus Gesamtsummen ausschließen. Unbekannt ≠ null; strittige und veraltete Quellen behalten datierte Kennzeichnungen.",
+        "vi": "Trùng lặp hoặc ánh xạ bên nhận chưa được giải quyết: đánh dấu để xem xét và loại khỏi tổng số. Không rõ ≠ không; nguồn tranh chấp và lỗi thời vẫn giữ nhãn kèm ngày."
+      }
+    },
+    {
+      "designSource": "View Cardano Entity profile →",
+      "proposedRuntimeKey": "groups.copy.754a6d2730a1cd02",
+      "en": "View Cardano Entity profile →",
+      "translations": {
+        "ja": "Cardano Entityのプロフィールを見る →",
+        "sw": "Tazama wasifu wa Cardano Entity →",
+        "zh": "查看 Cardano Entity 资料 →",
+        "de": "Cardano-Entity-Profil ansehen →",
+        "vi": "Xem hồ sơ Thực thể Cardano →"
+      }
+    },
+    {
+      "designSource": "View funding history →",
+      "proposedRuntimeKey": "groups.copy.6ed07cd997f004ff",
+      "en": "View funding history →",
+      "translations": {
+        "ja": "資金履歴を見る →",
+        "sw": "Angalia historia ya ufadhili →",
+        "zh": "查看资金历史 →",
+        "de": "Finanzierungsverlauf ansehen →",
+        "vi": "Xem lịch sử tài trợ →"
+      }
+    },
+    {
+      "designSource": "View group records →",
+      "proposedRuntimeKey": "groups.copy.fd467d2049ecb0b9",
+      "en": "View group records →",
+      "translations": {
+        "ja": "過去の資金記録を見る →",
+        "sw": "Angalia rekodi za ufadhili →",
+        "zh": "查看历史资金记录 →",
+        "de": "Fördervorgänge ansehen →",
+        "vi": "Xem hồ sơ tài trợ →"
+      }
+    },
+    {
+      "designSource": "View historical group records →",
+      "proposedRuntimeKey": "groups.copy.d5a2f94bc85918d3",
+      "en": "View historical group records →",
+      "translations": {
+        "ja": "過去の資金記録を見る →",
+        "sw": "Angalia rekodi za ufadhili →",
+        "zh": "查看历史资金记录 →",
+        "de": "Fördervorgänge ansehen →",
+        "vi": "Xem hồ sơ tài trợ →"
+      }
+    },
+    {
+      "designSource": "View programme, cycles and decisions →",
+      "proposedRuntimeKey": "groups.copy.deb4815146044795",
+      "en": "View programme, cycles and decisions →",
+      "translations": {
+        "ja": "プログラム、サイクル、決定を見る →",
+        "sw": "Tazama programu, mizunguko na maamuzi →",
+        "zh": "查看计划、周期和决策 →",
+        "de": "Programm, Zyklen und Entscheidungen ansehen →",
+        "vi": "Xem chương trình, chu kỳ và quyết định →"
+      }
+    },
+    {
+      "designSource": "View the action",
+      "proposedRuntimeKey": "groups.copy.61c608100ad0a63d",
+      "en": "View the action",
+      "translations": {
+        "ja": "アクションを見る",
+        "sw": "Tazama hatua",
+        "zh": "查看行动",
+        "de": "Aktion ansehen",
+        "vi": "Xem hành động"
+      }
+    },
+    {
+      "designSource": "Where the money went",
+      "proposedRuntimeKey": "groups.copy.2db01e87489de58a",
+      "en": "Where the money went",
+      "translations": {
+        "ja": "資金の行き先",
+        "sw": "Fedha zilikwenda wapi",
+        "zh": "资金去向",
+        "de": "Wohin das Geld floss",
+        "vi": "Tiền đã đi đâu"
+      }
+    },
+    {
+      "designSource": "Where this funding came from",
+      "proposedRuntimeKey": "groups.copy.47f98adb0b3bc659",
+      "en": "Where this funding came from",
+      "translations": {
+        "ja": "この資金の出所",
+        "sw": "Ufadhili huu ulitoka wapi",
+        "zh": "这笔资金来自哪里",
+        "de": "Woher diese Finanzierung stammt",
+        "vi": "Nguồn gốc của khoản tài trợ này"
+      }
+    },
+    {
+      "designSource": "Withdraw 120,000,000 ada for AlphaGrowth’s Cardano PRIME",
+      "proposedRuntimeKey": "groups.copy.bd1fea21e0c0326d",
+      "en": "Withdraw 120,000,000 ada for AlphaGrowth’s Cardano PRIME",
+      "translations": {
+        "ja": "Withdraw 120,000,000 ada for AlphaGrowth’s Cardano PRIME",
+        "sw": "Withdraw 120,000,000 ada for AlphaGrowth’s Cardano PRIME",
+        "zh": "Withdraw 120,000,000 ada for AlphaGrowth’s Cardano PRIME",
+        "de": "Withdraw 120,000,000 ada for AlphaGrowth’s Cardano PRIME",
+        "vi": "Withdraw 120,000,000 ada for AlphaGrowth’s Cardano PRIME"
+      }
+    },
+    {
+      "designSource": "Withdraw ₳12,000,000 for Cardano Builder DAO administered by Intersect",
+      "proposedRuntimeKey": "groups.copy.821dfbf9754b0222",
+      "en": "Withdraw ₳12,000,000 for Cardano Builder DAO administered by Intersect",
+      "translations": {
+        "ja": "Withdraw ₳12,000,000 for Cardano Builder DAO administered by Intersect",
+        "sw": "Withdraw ₳12,000,000 for Cardano Builder DAO administered by Intersect",
+        "zh": "Withdraw ₳12,000,000 for Cardano Builder DAO administered by Intersect",
+        "de": "Withdraw ₳12,000,000 for Cardano Builder DAO administered by Intersect",
+        "vi": "Withdraw ₳12,000,000 for Cardano Builder DAO administered by Intersect"
+      }
+    },
+    {
+      "designSource": "awarded. What was paid out is not published.",
+      "proposedRuntimeKey": "groups.copy.17ff35ed66aa88b0",
+      "en": "awarded. What was paid out is not published.",
+      "translations": {
+        "ja": "助成決定済み。実際の支払額は公表されていません。",
+        "sw": "zimeidhinishwa. Kiasi kilicholipwa hakijachapishwa.",
+        "zh": "已授予。实际支付金额未公布。",
+        "de": "zugesagt. Die ausgezahlte Summe ist nicht veröffentlicht.",
+        "vi": "đã trao. Số tiền đã chi trả chưa được công bố."
+      }
+    },
+    {
+      "designSource": "bd488931…#0",
+      "proposedRuntimeKey": "groups.copy.665ac6f8f8614ab4",
+      "en": "bd488931…#0",
+      "translations": {
+        "ja": "bd488931…#0",
+        "sw": "bd488931…#0",
+        "zh": "bd488931…#0",
+        "de": "bd488931…#0",
+        "vi": "bd488931…#0"
+      }
+    },
+    {
+      "designSource": "companies funded, of funding requests",
+      "proposedRuntimeKey": "groups.copy.858c2ee529fa5a7a",
+      "en": "companies funded, of funding requests",
+      "translations": {
+        "ja": "資金申請のうち、資金提供を受けた企業",
+        "sw": "kampuni zilizofadhiliwa, kati ya maombi ya ufadhili",
+        "zh": "获资助企业，占资助申请数",
+        "de": "finanzierte Unternehmen, bezogen auf die Finanzierungsanträge",
+        "vi": "công ty được tài trợ, trong số các yêu cầu tài trợ"
+      }
+    },
+    {
+      "designSource": "e14de8d9…#0",
+      "proposedRuntimeKey": "groups.copy.38046bb2fd1c2289",
+      "en": "e14de8d9…#0",
+      "translations": {
+        "ja": "e14de8d9…#0",
+        "sw": "e14de8d9…#0",
+        "zh": "e14de8d9…#0",
+        "de": "e14de8d9…#0",
+        "vi": "e14de8d9…#0"
+      }
+    },
+    {
+      "designSource": "in 2 transactions",
+      "proposedRuntimeKey": "groups.copy.3d69eb69c63da420",
+      "en": "in 2 transactions",
+      "translations": {
+        "ja": "2件のトランザクションで",
+        "sw": "katika miamala 2",
+        "zh": "通过 2 笔交易",
+        "de": "in 2 Transaktionen",
+        "vi": "trong 2 giao dịch"
+      }
+    },
+    {
+      "designSource": "in 5 transactions",
+      "proposedRuntimeKey": "groups.copy.e2bfee2a5d1e24bc",
+      "en": "in 5 transactions",
+      "translations": {
+        "ja": "5件のトランザクションで",
+        "sw": "katika miamala 5",
+        "zh": "通过 5 笔交易",
+        "de": "in 5 Transaktionen",
+        "vi": "trong 5 giao dịch"
+      }
+    },
+    {
+      "designSource": "of 1 action",
+      "proposedRuntimeKey": "groups.copy.2cdfaec40611ffa0",
+      "en": "of 1 action",
+      "translations": {
+        "ja": "1件のアクションのうち",
+        "sw": "kati ya hatua 1",
+        "zh": "共 1 项行动",
+        "de": "von 1 Aktion",
+        "vi": "trong 1 hành động"
+      }
+    },
+    {
+      "designSource": "of 39 actions",
+      "proposedRuntimeKey": "groups.copy.7619a99cac17f326",
+      "en": "of 39 actions",
+      "translations": {
+        "ja": "39件のアクションのうち",
+        "sw": "kati ya hatua 39",
+        "zh": "共 39 项行动",
+        "de": "von 39 Aktionen",
+        "vi": "trong 39 hành động"
+      }
+    },
+    {
+      "designSource": "paid to vendors, of ₳ 270.53M awarded",
+      "proposedRuntimeKey": "groups.copy.31e096ec64548210",
+      "en": "paid to vendors, of ₳ 270.53M awarded",
+      "translations": {
+        "ja": "助成決定額₳ 270.53Mのうち、ベンダーに支払い済み",
+        "sw": "zimelipwa kwa watoa huduma, kati ya ₳ 270.53M zilizoidhinishwa",
+        "zh": "已支付给供应商，占已授予的 ₳ 270.53M",
+        "de": "an Anbieter ausgezahlt, von ₳ 270,53M zugesagten Mitteln",
+        "vi": "đã thanh toán cho nhà cung cấp, trong ₳ 270,53M đã trao"
+      }
+    },
+    {
+      "designSource": "payments in the Round 1 transaction",
+      "proposedRuntimeKey": "groups.copy.99daa16b9a9f1891",
+      "en": "payments in the Round 1 transaction",
+      "translations": {
+        "ja": "Round 1のトランザクション内の支払い",
+        "sw": "malipo katika muamala wa Round 1",
+        "zh": "Round 1 交易中的付款",
+        "de": "Zahlungen in der Round 1-Transaktion",
+        "vi": "khoản thanh toán trong giao dịch Round 1"
+      }
+    },
+    {
+      "designSource": "proposals became governance actions",
+      "proposedRuntimeKey": "groups.copy.3a73134d53c5e1bc",
+      "en": "proposals became governance actions",
+      "translations": {
+        "ja": "提案がガバナンスアクションになりました",
+        "sw": "mapendekezo yamekuwa hatua za utawala",
+        "zh": "提案已成为治理行动",
+        "de": "Vorschläge wurden zu Governance-Aktionen",
+        "vi": "đề xuất đã trở thành hành động quản trị"
+      }
+    },
+    {
+      "designSource": "released to the programme, of ₳ 120.00M. What reached recipients is not published.",
+      "proposedRuntimeKey": "groups.copy.92e5d3875e1c4e80",
+      "en": "released to the programme, of ₳ 120.00M. What reached recipients is not published.",
+      "translations": {
+        "ja": "₳ 120.00Mのうちプログラムに放出済み。受取人に届いた額は公表されていません。",
+        "sw": "zimetolewa kwa programu, kati ya ₳ 120.00M. Kiasi kilichowafikia wapokeaji hakijachapishwa.",
+        "zh": "已拨付给项目计划，占 ₳ 120.00M。实际到达收款方的金额未公布。",
+        "de": "an das Programm freigegeben, von ₳ 120,00M. Was die Empfänger erreicht hat, ist nicht veröffentlicht.",
+        "vi": "đã giải ngân cho chương trình, trong ₳ 120,00M. Số tiền đến tay người nhận chưa được công bố."
+      }
+    },
+    {
+      "designSource": "the sum of the 20 payments",
+      "proposedRuntimeKey": "groups.copy.1d7890a72b22047f",
+      "en": "the sum of the 20 payments",
+      "translations": {
+        "ja": "20件の支払いの合計",
+        "sw": "jumla ya malipo 20",
+        "zh": "20 笔付款的总额",
+        "de": "Summe der 20 Zahlungen",
+        "vi": "tổng của 20 khoản thanh toán"
+      }
+    },
+    {
+      "designSource": "₳ 0",
+      "proposedRuntimeKey": "groups.copy.53c252df7ab46d78",
+      "en": "₳ 0",
+      "translations": {
+        "ja": "₳ 0",
+        "sw": "₳ 0",
+        "zh": "₳ 0",
+        "de": "₳ 0",
+        "vi": "₳ 0"
+      }
+    },
+    {
+      "designSource": "₳ 0.24M",
+      "proposedRuntimeKey": "groups.copy.cd50e1ee11fc76c1",
+      "en": "₳ 0.24M",
+      "translations": {
+        "ja": "₳ 0.24M",
+        "sw": "₳ 0.24M",
+        "zh": "₳ 0.24M",
+        "de": "₳ 0,24M",
+        "vi": "₳ 0,24M"
+      }
+    },
+    {
+      "designSource": "₳ 0.96M",
+      "proposedRuntimeKey": "groups.copy.2a584390236c4099",
+      "en": "₳ 0.96M",
+      "translations": {
+        "ja": "₳ 0.96M",
+        "sw": "₳ 0.96M",
+        "zh": "₳ 0.96M",
+        "de": "₳ 0,96M",
+        "vi": "₳ 0,96M"
+      }
+    },
+    {
+      "designSource": "₳ 0.99M",
+      "proposedRuntimeKey": "groups.copy.727b88ff34d36bcc",
+      "en": "₳ 0.99M",
+      "translations": {
+        "ja": "₳ 0.99M",
+        "sw": "₳ 0.99M",
+        "zh": "₳ 0.99M",
+        "de": "₳ 0,99M",
+        "vi": "₳ 0,99M"
+      }
+    },
+    {
+      "designSource": "₳ 1,500,000",
+      "proposedRuntimeKey": "groups.copy.eac29b66ff78b580",
+      "en": "₳ 1,500,000",
+      "translations": {
+        "ja": "₳ 1,500,000",
+        "sw": "₳ 1,500,000",
+        "zh": "₳ 1,500,000",
+        "de": "₳ 1.500.000",
+        "vi": "₳ 1.500.000"
+      }
+    },
+    {
+      "designSource": "₳ 11.66M",
+      "proposedRuntimeKey": "groups.copy.48d7ca45e8b83196",
+      "en": "₳ 11.66M",
+      "translations": {
+        "ja": "₳ 11.66M",
+        "sw": "₳ 11.66M",
+        "zh": "₳ 11.66M",
+        "de": "₳ 11,66M",
+        "vi": "₳ 11,66M"
+      }
+    },
+    {
+      "designSource": "₳ 118.80M",
+      "proposedRuntimeKey": "groups.copy.e1d5a4a34157dd28",
+      "en": "₳ 118.80M",
+      "translations": {
+        "ja": "₳ 118.80M",
+        "sw": "₳ 118.80M",
+        "zh": "₳ 118.80M",
+        "de": "₳ 118,80M",
+        "vi": "₳ 118,80M"
+      }
+    },
+    {
+      "designSource": "₳ 12,000,000",
+      "proposedRuntimeKey": "groups.copy.dbb5c6f334d78ac8",
+      "en": "₳ 12,000,000",
+      "translations": {
+        "ja": "₳ 12,000,000",
+        "sw": "₳ 12,000,000",
+        "zh": "₳ 12,000,000",
+        "de": "₳ 12.000.000",
+        "vi": "₳ 12.000.000"
+      }
+    },
+    {
+      "designSource": "₳ 120,000,000",
+      "proposedRuntimeKey": "groups.copy.bdaf25c8ebcf53b7",
+      "en": "₳ 120,000,000",
+      "translations": {
+        "ja": "₳ 120,000,000",
+        "sw": "₳ 120,000,000",
+        "zh": "₳ 120,000,000",
+        "de": "₳ 120.000.000",
+        "vi": "₳ 120.000.000"
+      }
+    },
+    {
+      "designSource": "₳ 122",
+      "proposedRuntimeKey": "groups.copy.f2924b09c3dde25d",
+      "en": "₳ 122",
+      "translations": {
+        "ja": "₳ 122",
+        "sw": "₳ 122",
+        "zh": "₳ 122",
+        "de": "₳ 122",
+        "vi": "₳ 122"
+      }
+    },
+    {
+      "designSource": "₳ 14.30M",
+      "proposedRuntimeKey": "groups.copy.e824d61881d7eaf5",
+      "en": "₳ 14.30M",
+      "translations": {
+        "ja": "₳ 14.30M",
+        "sw": "₳ 14.30M",
+        "zh": "₳ 14.30M",
+        "de": "₳ 14,30M",
+        "vi": "₳ 14,30M"
+      }
+    },
+    {
+      "designSource": "₳ 215.56M",
+      "proposedRuntimeKey": "groups.copy.7339e78721f7990a",
+      "en": "₳ 215.56M",
+      "translations": {
+        "ja": "₳ 215.56M",
+        "sw": "₳ 215.56M",
+        "zh": "₳ 215.56M",
+        "de": "₳ 215,56M",
+        "vi": "₳ 215,56M"
+      }
+    },
+    {
+      "designSource": "₳ 23,063,600",
+      "proposedRuntimeKey": "groups.copy.659eadc7d48b4d34",
+      "en": "₳ 23,063,600",
+      "translations": {
+        "ja": "₳ 23,063,600",
+        "sw": "₳ 23,063,600",
+        "zh": "₳ 23,063,600",
+        "de": "₳ 23.063.600",
+        "vi": "₳ 23.063.600"
+      }
+    },
+    {
+      "designSource": "₳ 28.02M",
+      "proposedRuntimeKey": "groups.copy.6de2acbbe6cbb815",
+      "en": "₳ 28.02M",
+      "translations": {
+        "ja": "₳ 28.02M",
+        "sw": "₳ 28.02M",
+        "zh": "₳ 28.02M",
+        "de": "₳ 28,02M",
+        "vi": "₳ 28,02M"
+      }
+    },
+    {
+      "designSource": "₳ 5,541,335",
+      "proposedRuntimeKey": "groups.copy.bfe89ffbd8342422",
+      "en": "₳ 5,541,335",
+      "translations": {
+        "ja": "₳ 5,541,335",
+        "sw": "₳ 5,541,335",
+        "zh": "₳ 5,541,335",
+        "de": "₳ 5.541.335",
+        "vi": "₳ 5.541.335"
+      }
+    },
+    {
+      "designSource": "₳ 5,541,336",
+      "proposedRuntimeKey": "groups.copy.91330b6314ffe942",
+      "en": "₳ 5,541,336",
+      "translations": {
+        "ja": "₳ 5,541,336",
+        "sw": "₳ 5,541,336",
+        "zh": "₳ 5,541,336",
+        "de": "₳ 5.541.336",
+        "vi": "₳ 5.541.336"
+      }
+    },
+    {
+      "designSource": "₳ 5,682,679",
+      "proposedRuntimeKey": "groups.copy.f5c31437043d964f",
+      "en": "₳ 5,682,679",
+      "translations": {
+        "ja": "₳ 5,682,679",
+        "sw": "₳ 5,682,679",
+        "zh": "₳ 5,682,679",
+        "de": "₳ 5.682.679",
+        "vi": "₳ 5.682.679"
+      }
+    },
+    {
+      "designSource": "₳ 579,478",
+      "proposedRuntimeKey": "groups.copy.995f4e15caa46e0a",
+      "en": "₳ 579,478",
+      "translations": {
+        "ja": "₳ 579,478",
+        "sw": "₳ 579,478",
+        "zh": "₳ 579,478",
+        "de": "₳ 579.478",
+        "vi": "₳ 579.478"
+      }
+    },
+    {
+      "designSource": "₳ 775,985",
+      "proposedRuntimeKey": "groups.copy.e5b240fff89e3241",
+      "en": "₳ 775,985",
+      "translations": {
+        "ja": "₳ 775,985",
+        "sw": "₳ 775,985",
+        "zh": "₳ 775,985",
+        "de": "₳ 775.985",
+        "vi": "₳ 775.985"
+      }
+    },
+    {
+      "designSource": "₳ 920,400",
+      "proposedRuntimeKey": "groups.copy.dd3d0ffcdd522c2b",
+      "en": "₳ 920,400",
+      "translations": {
+        "ja": "₳ 920,400",
+        "sw": "₳ 920,400",
+        "zh": "₳ 920,400",
+        "de": "₳ 920.400",
+        "vi": "₳ 920.400"
+      }
+    }
+  ]
+}

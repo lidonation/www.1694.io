@@ -1,0 +1,14 @@
+{
+  "status": "Confirmed cached-SVG CSS font-family serialization defect",
+  "sourceMutation": false,
+  "test": "Ephemeral DOM quoting of exact cached family per text and x/y",
+  "fixedFallbacks": 80,
+  "sourceSans3": 75,
+  "sourceSerif4": 5,
+  "unmatched": 0,
+  "proofArtifact": "4f779129e7234d8481eb9fe68e2d0c30",
+  "afterPngArtifact": "3ccadbdfd265497cac477fff746b5fcc",
+  "conclusion": "Content/typefaces are correct. Cache clearing bypasses the faulty SVG path; native automatic caching can reproduce it. Runtime serializer repair remains separate.",
+  "scope": "Read-only render.html cached-SVG export diagnostic with public-config shim; separate from default WASM viewer/editor checks.",
+  "defaultWasmFailureProven": false
+}
