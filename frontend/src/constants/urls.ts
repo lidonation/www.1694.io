@@ -1,4 +1,7 @@
 export const CONFIGURED_NETWORK_ID = Number(process.env.NEXT_PUBLIC_NETWORK_ID);
+/** NetworkLabel value for the configured network: id 1 is mainnet. */
+export const CONFIGURED_NETWORK =
+  CONFIGURED_NETWORK_ID === 1 ? 'mainnet' : 'preview';
 export const CONFIGURED_NETWORK_NAME =
   process.env.NEXT_PUBLIC_NETWORK_MODE || '';
 export const urls = {
