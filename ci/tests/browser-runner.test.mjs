@@ -8,6 +8,7 @@ import assert from "node:assert/strict";
 import {
   mkdtemp,
   readFile,
+  readdir,
   writeFile,
   chmod,
   rm,
@@ -147,16 +148,28 @@ test("mismatched public API addresses fail before building", async () => {
   assert.match(result.output, /must equal CYPRESS_BACKEND_URL/);
 });
 
-test("every checked-in spec is accounted for and quarantine has restoring tickets", () => {
+test("every checked-in spec is accounted for and quarantine has restoring tickets", async () => {
   const inventory = loadInventory(
     fileURLToPath(new URL("../../frontend/", import.meta.url)),
   );
   assert.ok(inventory.active.includes("GetDReps/drepNavList.cy.ts"));
-  assert.equal(inventory.quarantine.length, 3);
+  const specs = (await readdir(
+    new URL("../../frontend/cypress/e2e/", import.meta.url),
+    { recursive: true },
+  ))
+    .filter((file) => /\.cy\.[jt]sx?$/.test(file))
+    .sort();
+  assert.deepEqual(
+    [
+      ...inventory.active,
+      ...inventory.quarantine.map((entry) => entry.spec),
+    ].sort(),
+    specs,
+  );
   assert.ok(inventory.active.length >= 7);
 });
 
-test("quarantine rejects stale, duplicate, unexplained and all-excluded entries", async () => {
+test("new specs stay active unless explicitly quarantined with a restoring ticket", async () => {
   const root = await mkdtemp(join(tmpdir(), "browser-inventory-"));
   try {
     await mkdir(join(root, "nested"));
@@ -167,16 +180,51 @@ test("quarantine rejects stale, duplicate, unexplained and all-excluded entries"
       ticket:
         "https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/287",
     };
-    assert.deepEqual(specInventory(root, []).active, ["nested/a.cy.ts"]);
+    await writeFile(join(root, "nested/new.cy.tsx"), "");
+    await writeFile(join(root, "routes.json"), "{}");
+    assert.deepEqual(specInventory(root, [entry]), {
+      active: ["nested/new.cy.tsx"],
+      quarantine: [entry],
+    });
+    assert.deepEqual(specInventory(root, []).active, [
+      "nested/a.cy.ts",
+      "nested/new.cy.tsx",
+    ]);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("quarantine rejects stale, duplicate, unexplained and all-excluded entries", async () => {
+  const root = await mkdtemp(join(tmpdir(), "browser-inventory-"));
+  try {
+    await mkdir(join(root, "nested"));
+    await writeFile(join(root, "nested/a.cy.ts"), "");
+    await writeFile(join(root, "nested/b.cy.ts"), "");
+    const entry = {
+      spec: "nested/a.cy.ts",
+      reason: "Wallet required",
+      ticket:
+        "https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/287",
+    };
+    assert.deepEqual(specInventory(root, []).active, [
+      "nested/a.cy.ts",
+      "nested/b.cy.ts",
+    ]);
     for (const list of [
       [{ ...entry, spec: "missing.cy.ts" }],
       [entry, entry],
       [{ ...entry, reason: "" }],
+      [{ ...entry, reason: "   " }],
       [{ ...entry, ticket: "" }],
-      [entry],
+      [{ ...entry, ticket: "https://example.com/work_items/287" }],
     ]) {
-      assert.throws(() => specInventory(root, list));
+      assert.throws(() => specInventory(root, list), /Invalid or duplicate/);
     }
+    assert.throws(
+      () => specInventory(root, [entry, { ...entry, spec: "nested/b.cy.ts" }]),
+      /No active Cypress specs/,
+    );
   } finally {
     await rm(root, { recursive: true, force: true });
   }
