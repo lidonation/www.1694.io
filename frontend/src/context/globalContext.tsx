@@ -58,6 +58,12 @@ import {
 } from '@/components/organisms/ActionModal';
 import GovToolUserNameModal from '@/components/organisms/GovtoolUserNameModal';
 import CardanoTxModal from '@/components/atoms/TxnModal';
+import { DelegationConfirmation } from '@/components/organisms/DelegationConfirmation';
+import { DelegationSigning } from '@/components/organisms/DelegationSigning';
+import type {
+  DelegationConfirmationProps,
+  TransactionReview,
+} from '../../types/transactionReview';
 import { CONFIGURED_NETWORK_ID } from '@/constants';
 import { getDRepRegStatus } from '@/services/requests/getDRepRegStatus';
 import { getDRepMetadata } from '@/services/requests/getDRepMetadata';
@@ -205,6 +211,7 @@ interface WalletContextType {
       disableSigning?: boolean;
       disableDownload?: boolean;
       deriveUtxosFrom?: string;
+      review?: TransactionReview;
     },
   ) => Promise<any>;
   handleRefreshUserJsonLd: () => Promise<void>;
@@ -212,6 +219,7 @@ interface WalletContextType {
 }
 
 export enum ModalType {
+  DELEGATION = 'delegation',
   LOGIN = 'login',
   USERNAME = 'username',
   DREP_ERROR = 'drepError',
@@ -221,6 +229,7 @@ export enum ModalType {
 }
 
 export type ModalProps = {
+  [ModalType.DELEGATION]: DelegationConfirmationProps;
   [ModalType.LOGIN]: {
     hideCloseButton?: boolean;
   };
@@ -243,6 +252,7 @@ export type ModalProps = {
 };
 
 interface ModalContextState {
+  delegationConfirmation: DelegationConfirmationProps | null;
   loginModal: {
     isOpen: boolean;
     hideCloseButton: boolean;
@@ -285,6 +295,7 @@ interface ModalContextActions {
 interface ModalContextType extends ModalContextState, ModalContextActions {}
 
 const defaultModalState: ModalContextState = {
+  delegationConfirmation: null,
   loginModal: {
     isOpen: false,
     hideCloseButton: false,
@@ -871,6 +882,7 @@ const AccountGlobalProvider: React.FC<
       disableSigning?: boolean;
       disableDownload?: boolean;
       deriveUtxosFrom?: string;
+      review?: TransactionReview;
     },
   ) => {
     if (!walletApi && activeProvider === AuthMethod.HOT_WALLET) {
@@ -1098,6 +1110,11 @@ const AccountGlobalProvider: React.FC<
     <T extends ModalType>(type: T, props?: ModalProps[T]) => {
       setModalState((prev) => {
         switch (type) {
+          case ModalType.DELEGATION:
+            return {
+              ...prev,
+              delegationConfirmation: props as DelegationConfirmationProps,
+            };
           case ModalType.LOGIN:
             return {
               ...prev,
@@ -1179,6 +1196,8 @@ const AccountGlobalProvider: React.FC<
   const closeModal = useCallback((type: ModalType) => {
     setModalState((prev) => {
       switch (type) {
+        case ModalType.DELEGATION:
+          return { ...prev, delegationConfirmation: null };
         case ModalType.LOGIN:
           return {
             ...prev,
@@ -1365,42 +1384,73 @@ const AccountGlobalProvider: React.FC<
           />
         )}
 
-      {modalState.txnModal.txnModalState.isOpen && (
-        <CardanoTxModal
-          isPrepping={modalState.txnModal.txnModalState.isPrepping}
-          onClose={modalState.txnModal.closeTxnModal}
-          onWalletSign={() =>
-            modalState.txnModal.handleWalletSign(
-              modalState.txnModal.txnModalState.currentWalletApi,
-            )
-          }
-          onDownloadUnsigned={modalState.txnModal.handleDownloadUnsigned}
-          onSubmitSignedTx={(signedTxHash: File) =>
-            modalState.txnModal.handleSubmitSignedTxFile(
-              signedTxHash,
-              modalState.txnModal.txnModalState.currentWalletApi,
-            )
-          }
-          fileToDownload={modalState.txnModal.txnModalState.fileToDownload}
-          currentNetwork={CONFIGURED_NETWORK_ID}
-          error={modalState.txnModal.txnModalState.error}
-          disableDownload={modalState.txnModal.userActionState.disableDownload}
-          disableSigning={modalState.txnModal.userActionState.disableSigning}
-          txHash={modalState.txnModal.txnModalState.txHash}
-          txType={modalState.txnModal.txnModalState.type}
-          isLoading={modalState.txnModal.isLoading}
-          requiredSigningKey={
-            Array.isArray(
-              modalState.txnModal.txnModalState.pendingTx?.requiredSigningKeys,
-            ) &&
-            modalState.txnModal.txnModalState.pendingTx?.requiredSigningKeys
-              .length > 0
-              ? modalState.txnModal.txnModalState.pendingTx
-                  ?.requiredSigningKeys[0].type
-              : undefined
-          }
-        />
+      {modalState.delegationConfirmation && (
+        <DelegationConfirmation {...modalState.delegationConfirmation} />
       )}
+      {modalState.txnModal.txnModalState.isOpen &&
+        modalState.txnModal.txnModalState.type === 'delegationTxn' &&
+        modalState.txnModal.txnModalState.pendingTx?.review && (
+          <DelegationSigning
+            state={modalState.txnModal.txnModalState}
+            loading={modalState.txnModal.isLoading}
+            onClose={modalState.txnModal.closeTxnModal}
+            onWalletSign={(api) =>
+              modalState.txnModal.handleWalletSign(
+                api ?? modalState.txnModal.txnModalState.currentWalletApi,
+              )
+            }
+            onDownload={modalState.txnModal.handleDownloadUnsigned}
+            onSubmit={(file) =>
+              modalState.txnModal.handleSubmitSignedTxFile(
+                file,
+                modalState.txnModal.txnModalState.currentWalletApi,
+              )
+            }
+          />
+        )}
+      {modalState.txnModal.txnModalState.isOpen &&
+        !(
+          modalState.txnModal.txnModalState.type === 'delegationTxn' &&
+          modalState.txnModal.txnModalState.pendingTx?.review
+        ) && (
+          <CardanoTxModal
+            isPrepping={modalState.txnModal.txnModalState.isPrepping}
+            onClose={modalState.txnModal.closeTxnModal}
+            onWalletSign={() =>
+              modalState.txnModal.handleWalletSign(
+                modalState.txnModal.txnModalState.currentWalletApi,
+              )
+            }
+            onDownloadUnsigned={modalState.txnModal.handleDownloadUnsigned}
+            onSubmitSignedTx={(signedTxHash: File) =>
+              modalState.txnModal.handleSubmitSignedTxFile(
+                signedTxHash,
+                modalState.txnModal.txnModalState.currentWalletApi,
+              )
+            }
+            fileToDownload={modalState.txnModal.txnModalState.fileToDownload}
+            currentNetwork={CONFIGURED_NETWORK_ID}
+            error={modalState.txnModal.txnModalState.error}
+            disableDownload={
+              modalState.txnModal.userActionState.disableDownload
+            }
+            disableSigning={modalState.txnModal.userActionState.disableSigning}
+            txHash={modalState.txnModal.txnModalState.txHash}
+            txType={modalState.txnModal.txnModalState.type}
+            isLoading={modalState.txnModal.isLoading}
+            requiredSigningKey={
+              Array.isArray(
+                modalState.txnModal.txnModalState.pendingTx
+                  ?.requiredSigningKeys,
+              ) &&
+              modalState.txnModal.txnModalState.pendingTx?.requiredSigningKeys
+                .length > 0
+                ? modalState.txnModal.txnModalState.pendingTx
+                    ?.requiredSigningKeys[0].type
+                : undefined
+            }
+          />
+        )}
     </GlobalContext.Provider>
   );
 };
