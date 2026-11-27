@@ -285,6 +285,7 @@ test('profile selection keeps the session and retargets every owner action', asy
     'A very long profile name that must be truncated without hiding its accessible name';
   const second = within(menu).getByRole('menuitemradio', { name });
   expect(within(second).getByText(name)).toHaveClass('truncate');
+  await expectNoAxeViolations(menu);
   fireEvent.click(second);
   expect(second).toHaveAttribute('aria-checked', 'true');
   expect(state.disconnect).not.toHaveBeenCalled();

@@ -477,6 +477,25 @@ test('mobile profile radio selection retargets owner links and edit handoff with
   const second = within(group).getByRole('radio', { name: 'profile-two' });
   expect(second).toHaveAttribute('aria-checked', 'true');
   expect(second).toHaveFocus();
+  await expectNoAxeViolations(screen.getByRole('dialog'));
+  await act(async () => {
+    const result = await agent.act({
+      steps: [
+        { ref: 'Your profiles', action: 'setValue', args: ['profile-one'] },
+      ],
+    });
+    expect(result.ok, result.error?.message).toBe(true);
+  });
+  expect(first).toHaveAttribute('aria-checked', 'true');
+  await act(async () => {
+    const result = await agent.act({
+      steps: [
+        { ref: 'Your profiles', action: 'setValue', args: ['profile-two'] },
+      ],
+    });
+    expect(result.ok, result.error?.message).toBe(true);
+  });
+
   expect(screen.getByRole('link', { name: 'My DRep profile' })).toHaveAttribute(
     'href',
     '/de/dreps/profile-two',

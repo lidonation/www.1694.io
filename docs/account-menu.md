@@ -84,3 +84,15 @@ Real Eternl/Lace/Typhon Preview acceptance and native screen-reader testing rema
 of complete accessibility conformance. No migration, new environment setting or
 infrastructure change is required. Manual `app-preview` and `production` jobs
 remain human operations, not part of this implementation.
+
+## Existing editor blocker
+
+The menu's Edit handoff is covered, but safe repeat editing is not accepted here.
+`globalContext.tsx` keeps `hasInitializedUpdateDataRef` true after its first
+update-page initialization. `useStartProfileEdit` changes the selected ID without
+clearing or reloading the prior metadata. Entering Edit for a second DRep in the
+same account can therefore populate `UpdateProfile` from the earlier metadata.
+Do not claim end-to-end Edit acceptance or mark this feature Ready on the menu
+handoff tests alone. Resolve and verify this with the profile-draft/editor work,
+including [#310](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/310).
+No editing transaction or real-wallet publication was attempted in this run.
