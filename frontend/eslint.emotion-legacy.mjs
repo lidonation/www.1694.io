@@ -57,7 +57,6 @@ export default [
   'src/components/organisms/ActionModal.tsx',
   'src/components/organisms/DRepIntro.tsx',
   'src/components/organisms/GovtoolUserNameModal.tsx',
-  'src/components/organisms/LoginFileFlowModal.tsx',
   'src/components/organisms/NotDRepErrorModal.tsx',
   'src/components/organisms/UpdateProfileStep2.tsx',
   'src/components/proposals/BudgetDiscussionInfoSegment.tsx',

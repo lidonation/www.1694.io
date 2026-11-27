@@ -10,6 +10,7 @@ import {
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { AuthController } from './auth.controller';
+import { CardanoSignerService } from './cardano-signer.service';
 import { AuthService } from './auth.service';
 import {
   createValidationTestApp,
@@ -40,10 +41,31 @@ describe('AuthController request validation', () => {
   beforeAll(async () => {
     app = await createValidationTestApp(AuthController, [
       { provide: AuthService, useValue: authService },
+      {
+        provide: CardanoSignerService,
+        useValue: {
+          createChallenge: vi.fn(() => Promise.resolve({ dataHex: '00' })),
+        },
+      },
     ]);
   });
   afterAll(() => app.close());
   beforeEach(() => vi.clearAllMocks());
+
+  it('validates challenge requests before calling authentication', async () => {
+    await http()
+      .post('/auth/cardano-signer/challenge')
+      .send({ stakeAddress: 'stake_test1' })
+      .expect(201);
+    await http()
+      .post('/auth/cardano-signer/challenge')
+      .send({ stakeAddress: '' })
+      .expect(400);
+    await http()
+      .post('/auth/cardano-signer/challenge')
+      .send({ stakeAddress: 'x'.repeat(129) })
+      .expect(400);
+  });
 
   describe('POST /auth/login', () => {
     const login = {
@@ -59,6 +81,27 @@ describe('AuthController request validation', () => {
         .send({ ...login, extra: 'x' })
         .expect(201);
       expect(authService.unifiedLogin).toHaveBeenCalledWith(login);
+    });
+
+    it('requires bounded hex and a challenge only for CardanoSigner', async () => {
+      const signer = {
+        ...login,
+        method: 'cardano_signer',
+        challengeId: '21ad55eb-5d15-4ae3-a447-35451321e033',
+      };
+      await http().post('/auth/login').send(signer).expect(201);
+      await http()
+        .post('/auth/login')
+        .send({ ...signer, challengeId: undefined })
+        .expect(400);
+      await http()
+        .post('/auth/login')
+        .send({ ...signer, signature: 'not hex' })
+        .expect(400);
+      await http()
+        .post('/auth/login')
+        .send({ ...signer, signature: 'ab'.repeat(20000) })
+        .expect(400);
     });
 
     it('accepts the login-file method with an address', async () => {

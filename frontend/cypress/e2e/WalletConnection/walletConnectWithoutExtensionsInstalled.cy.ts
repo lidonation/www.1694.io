@@ -1,5 +1,5 @@
 describe('Sign in without a governance wallet', () => {
-  it('offers recovery and the existing file sign-in in one modal', () => {
+  it('offers recovery and CardanoSigner sign-in in one modal', () => {
     cy.viewport(375, 900);
     cy.intercept('GET', '**/misc/epochs/first', { no: 1 }).as('firstEpoch');
     cy.visit('/en', {
@@ -17,14 +17,14 @@ describe('Sign in without a governance wallet', () => {
           'be.visible',
         );
         cy.contains('button', 'Reload page').should('be.visible');
-        cy.contains('button', 'Use a login file').click();
-        cy.contains('[role="tab"]', 'Login file').should(
+        cy.contains('button', 'Use CardanoSigner').click();
+        cy.contains('[role="tab"]', 'CardanoSigner').should(
           'have.attr',
           'aria-selected',
           'true',
         );
-        cy.contains('button', 'Choose login file').should('be.visible');
-        cy.contains('button', 'Sign in with file').should('be.disabled');
+        cy.contains('label', 'Stake address').should('be.visible');
+        cy.contains('button', 'Get signing data').should('be.disabled');
       });
     cy.get('[role="dialog"]').should('have.length', 1);
     cy.press(Cypress.Keyboard.Keys.ESC);

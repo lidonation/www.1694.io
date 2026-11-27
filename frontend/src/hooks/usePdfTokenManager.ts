@@ -140,8 +140,8 @@ export const usePdfTokenManager = () => {
       let signedData = await signMessage(
         message,
         stakeKey,
-        activeWallet === AuthMethod.HOT_WALLET ? true : false,
-        activeWallet === AuthMethod.LOGIN_FILE ? true : false,
+        activeWallet === AuthMethod.HOT_WALLET,
+        activeWallet === AuthMethod.CARDANO_SIGNER,
         [
           {
             type: 'stake',
@@ -182,8 +182,8 @@ export const usePdfTokenManager = () => {
           let signedData = await signMessage(
             message,
             dRepId,
-            activeWallet === AuthMethod.HOT_WALLET ? true : false,
-            activeWallet === AuthMethod.LOGIN_FILE ? true : false,
+            activeWallet === AuthMethod.HOT_WALLET,
+            activeWallet === AuthMethod.CARDANO_SIGNER,
             [
               {
                 type: 'drep',

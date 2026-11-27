@@ -184,7 +184,7 @@ export function MobileMenuAccount({ onNavigate }: { onNavigate: () => void }) {
             }
           }}
         >
-          {activeWallet === AuthMethod.LOGIN_FILE
+          {activeWallet === AuthMethod.CARDANO_SIGNER
             ? t('signOut')
             : t('signOutSwitch')}
         </UiButton>

@@ -184,3 +184,46 @@ test('a superseded wallet attempt cannot clear the newer wallet or active provid
   expect(service.getActiveProviderName()).toBe(AuthMethod.HOT_WALLET);
   expect(mocks.login).toHaveBeenCalledTimes(1);
 });
+
+test('CardanoSigner forwards only the fresh challenge and returns protocol failures without saving a token', async () => {
+  const service = new AuthenticationService();
+  const disconnect = vi.fn();
+  service.registerProvider(AuthMethod.CARDANO_SIGNER, {
+    connect: async () => ({
+      success: true,
+      accountInfo: {
+        address: '',
+        addressBech32: '',
+        stakeKeyBech32: 'stake1signer',
+        loginCredentials: { signature: '84', key: 'a4' },
+      },
+    }),
+    disconnect,
+    getAccountInfo: async () => null,
+    isConnected: () => false,
+  });
+  const options = { challenge: { challengeId: 'fresh-id' } };
+  mocks.login.mockRejectedValueOnce({
+    response: { data: { code: 'challenge_expired' } },
+  });
+  expect(
+    await service.authenticate(AuthMethod.CARDANO_SIGNER, options),
+  ).toMatchObject({ success: false, errorCode: 'challenge_expired' });
+  expect(mocks.login).toHaveBeenCalledWith(
+    expect.objectContaining({
+      method: 'cardano_signer',
+      challengeId: 'fresh-id',
+      stakeKey: 'stake1signer',
+    }),
+  );
+  expect(disconnect).toHaveBeenCalledOnce();
+  expect(mocks.save).not.toHaveBeenCalled();
+  mocks.login.mockResolvedValueOnce({ access_token: 'fresh-session' });
+  expect(
+    await service.authenticate(AuthMethod.CARDANO_SIGNER, options),
+  ).toMatchObject({ success: true });
+  expect(mocks.save.mock.calls).toEqual([
+    ['loginToken1694', 'fresh-session'],
+    ['activeProvider', 'cardano_signer'],
+  ]);
+});

@@ -41,7 +41,7 @@ export function WalletDropdown() {
   let label = t('wallet');
   if (isConnected) label = t('walletConnected');
   if (isConnecting) label = t('connecting');
-  const fileSession = activeWallet === AuthMethod.LOGIN_FILE;
+  const signerSession = activeWallet === AuthMethod.CARDANO_SIGNER;
   const address = stakeKeyBech32 || dRepIdBech32;
 
   async function signOut() {
@@ -144,7 +144,7 @@ export function WalletDropdown() {
                 </p>
               )}
               <p className="type-caption text-text-secondary mb-2">
-                {fileSession ? t('loginFile') : t('connected')}
+                {signerSession ? t('loginFile') : t('connected')}
               </p>
             </>
           ) : (
@@ -205,7 +205,7 @@ export function WalletDropdown() {
               value="signout"
               className={`${rowClass} text-status-danger data-highlighted:bg-state-hover`}
             >
-              {fileSession ? t('signOut') : t('switchWallet')}
+              {signerSession ? t('signOut') : t('switchWallet')}
             </MenuItem>
           </>
         )}
