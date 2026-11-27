@@ -49,6 +49,7 @@ import getFirstEpoch from '@/services/requests/getFIrstEpoch';
 import { getItemFromIndexedDB } from '@/lib/indexedDb';
 import { ProfileWorkflowStepKey } from '@/lib/enums';
 import { SignedInNotice } from '@/components/organisms/SignedInNotice';
+import { NotDRepErrorModal } from '@/components/organisms/NotDRepErrorModal';
 import { WalletSessionNotice } from '@/components/organisms/WalletSessionNotice';
 import { UserLoginModal } from '@/components/organisms/UserLoginModal';
 import {
@@ -1332,6 +1333,13 @@ const AccountGlobalProvider: React.FC<
         />
       )}
 
+      {modalState.drepErrorModal.isOpen && (
+        <NotDRepErrorModal
+          onConfirm={() => closeModal(ModalType.DREP_ERROR)}
+          onCancel={() => closeModal(ModalType.DREP_ERROR)}
+          onClose={() => closeModal(ModalType.DREP_ERROR)}
+        />
+      )}
       {modalState.usernameModal.isOpen && (
         <div className="blur-container fixed top-0 left-0 z-50 flex h-screen w-full items-center justify-center">
           <GovToolUserNameModal
