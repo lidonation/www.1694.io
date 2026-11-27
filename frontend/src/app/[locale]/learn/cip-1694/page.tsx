@@ -1,3 +1,5 @@
+import { OngoingWorkstreams } from '@/components/learn/OngoingWorkstreams';
+import { workstreams, carriers } from '@/lib/workstreams/content';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import CipReader from '@/components/1694.io/CipReader';
@@ -28,6 +30,9 @@ export default async function Page() {
   return (
     <CipReader
       state={state}
+      workstreams={
+        <OngoingWorkstreams content={workstreams} carriers={carriers} />
+      }
       history={<ConversationHistory initial={history} />}
     />
   );
