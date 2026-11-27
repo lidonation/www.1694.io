@@ -1,8 +1,7 @@
 import type { Metadata } from 'next';
-import { headerDestinations as routes } from '@/components/layout/header.types';
 import { getTranslations } from 'next-intl/server';
 import { LegacyCipRedirect } from '@/components/1694.io/LegacyCipRedirect';
-import { Button } from '@/components/ui/Button';
+import { HomeOpening } from '@/components/home/HomeOpening';
 import { siteTitle } from '@/lib/brandMetadata';
 
 export async function generateMetadata({
@@ -17,15 +16,10 @@ export async function generateMetadata({
 }
 
 export default async function Page() {
-  const t = await getTranslations();
   return (
     <div className="py-space-8">
       <LegacyCipRedirect />
-      <h1 className="type-title-xl text-text-primary">{t('home.title')}</h1>
-      <p className="type-body text-text-secondary mt-space-4 mb-space-5">
-        {t('home.comingLater')}
-      </p>
-      <Button href={routes.cip1694}>{t('home.readCip')}</Button>
+      <HomeOpening />
     </div>
   );
 }

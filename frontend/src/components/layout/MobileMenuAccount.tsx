@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { Modal } from '@/components/ui/Modal';
 import { NetworkLabel } from '@/components/ui/NetworkLabel';
-import { CONFIGURED_NETWORK_ID } from '@/constants/urls';
+import { CONFIGURED_NETWORK } from '@/constants/urls';
 import { mobileAccountRoutes } from './mobile-menu.types';
 import { AuthMethod } from '../../../types/auth';
 
@@ -127,9 +127,7 @@ export function MobileMenuAccount({ onNavigate }: { onNavigate: () => void }) {
           </p>
           <p className="type-caption text-text-secondary">{t('connected')}</p>
         </div>
-        <NetworkLabel
-          network={CONFIGURED_NETWORK_ID === 1 ? 'mainnet' : 'preview'}
-        />
+        <NetworkLabel network={CONFIGURED_NETWORK} />
       </div>
       {profileId ? (
         <>

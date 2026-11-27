@@ -57,6 +57,21 @@ export type Notification = {
   recipient: string;
 };
 export type Metrics = {
+  votingPower?: {
+    delegatedToDReps: number;
+    alwaysAbstain: number;
+    alwaysNoConfidence: number;
+    total: number;
+  };
+  liveProposals?: number | null;
+  treasury?: {
+    withdrawn: number | null;
+    balance: number | null;
+    epoch: number | null;
+  };
+  epoch?: number | null;
+  updatedAt?: string | null;
+  chainEpoch?: number | null;
   totalRegisteredDReps: number;
   totalLiveStake: number;
   totalActiveDReps: number;
