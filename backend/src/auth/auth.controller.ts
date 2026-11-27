@@ -7,8 +7,10 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
+import { CardanoSignerService } from './cardano-signer.service';
 import { AuthService } from './auth.service';
 import {
+  cardanoSignerChallengeSchema,
   createOAuthSchema,
   deleteOAuthQuerySchema,
   loginFileSignaturesSchema,
@@ -21,6 +23,7 @@ import {
   verifyWitnessSchema,
 } from './auth.dto';
 import type {
+  CardanoSignerChallengeInput,
   CreateOAuthDto,
   LoginFileSignaturesInput,
   RefreshOAuthInput,
@@ -39,7 +42,18 @@ import {
 
 @Controller('auth')
 export class AuthController {
-  constructor(private authService: AuthService) {}
+  constructor(
+    private authService: AuthService,
+    private cardanoSigner: CardanoSignerService,
+  ) {}
+
+  @Post('cardano-signer/challenge')
+  async cardanoSignerChallenge(
+    @Body(new ZodValidationPipe(cardanoSignerChallengeSchema))
+    input: CardanoSignerChallengeInput,
+  ) {
+    return this.cardanoSigner.createChallenge(input);
+  }
 
   @Post('login')
   async login(

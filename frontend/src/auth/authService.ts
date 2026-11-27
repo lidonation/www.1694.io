@@ -12,6 +12,7 @@ import {
   UnifiedLoginDto,
 } from '../../types/auth';
 import { CardanoApiWallet } from '@/models/wallet';
+import { signerErrorCode } from './cardanoSigner';
 import { userLogin } from '@/services/requests/userLogin';
 import { LOGIN_TOKEN_1694 } from '@/constants/storage';
 
@@ -101,6 +102,9 @@ export class AuthenticationService {
           signatureKey: result.accountInfo.loginCredentials.key,
           stakeKey: result.accountInfo.stakeKeyBech32,
           method: providerName as AuthMethod,
+          ...(providerName === AuthMethod.CARDANO_SIGNER
+            ? { challengeId: params?.challenge?.challengeId }
+            : {}),
         }),
         params?.signal,
       );
@@ -110,7 +114,13 @@ export class AuthenticationService {
       }
       if (!loginRes.success) {
         await provider.disconnect();
-        return { success: false, outcome: { kind: 'verification_failed' } };
+        return {
+          success: false,
+          outcome: { kind: 'verification_failed' },
+          ...(providerName === AuthMethod.CARDANO_SIGNER
+            ? { errorCode: signerErrorCode(loginRes.error) }
+            : {}),
+        };
       }
       setItemToLocalStorage(LOGIN_TOKEN_1694, loginRes.response.access_token);
       this.setActiveProvider(providerName);
@@ -147,7 +157,6 @@ export class AuthenticationService {
         error: null,
       };
     } catch (error) {
-      console.log(error);
       return {
         success: false,
         error,

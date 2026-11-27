@@ -27,7 +27,7 @@ vi.mock('@/context/globalContext', () => ({
       dRepIdBech32: 'drep1voter',
     },
     user: { dRepProfilesClaimed: [{ claimedDRepBech32: 'drep1profile' }] },
-    activeWallet: state.file ? 'login_file' : 'hot_wallet',
+    activeWallet: state.file ? 'cardano_signer' : 'hot_wallet',
     disconnectWallet: state.disconnect,
     setUserInfo: state.setUserInfo,
   }),
@@ -149,14 +149,14 @@ test('verified owner sees localized destinations, shortened address and the corr
     screen.getByRole('menuitem', { name: 'Connect wallet' }),
   ).toBeVisible();
 });
-test('login-file sessions say Sign out, not switch wallet', async () => {
+test('CardanoSigner sessions say Sign out, not switch wallet', async () => {
   Object.assign(state, { connected: true, file: true });
   renderUi(<WalletDropdown />);
   const menu = await open();
   expect(
     within(menu).getByRole('menuitem', { name: 'Sign out' }),
   ).toBeVisible();
-  expect(within(menu).getByText('Signed in with a login file')).toBeVisible();
+  expect(within(menu).getByText('Signed in with CardanoSigner')).toBeVisible();
   expect(
     within(menu).queryByText('Sign out / switch wallet'),
   ).not.toBeInTheDocument();

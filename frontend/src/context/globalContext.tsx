@@ -631,7 +631,7 @@ export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
         `Verify DRep ${drepToVerify || wallet.dRepIdBech32}`,
         wallet.dRepId,
         activeProvider === AuthMethod.HOT_WALLET,
-        activeProvider === AuthMethod.LOGIN_FILE,
+        activeProvider === AuthMethod.CARDANO_SIGNER,
         requiredSigningKeys,
       );
     } catch (e) {
@@ -662,7 +662,7 @@ export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
       case !user.dRepClaimInfo.isCurrentOwnerOfDRepToClaim &&
         activeProvider === AuthMethod.HOT_WALLET:
       case !user.dRepClaimInfo.isCurrentOwnerOfDRepToClaim &&
-        activeProvider === AuthMethod.LOGIN_FILE:
+        activeProvider === AuthMethod.CARDANO_SIGNER:
         return user.dRepClaimInfo.dRepEntityToClaim?.reg_address;
       default:
         //use address from state

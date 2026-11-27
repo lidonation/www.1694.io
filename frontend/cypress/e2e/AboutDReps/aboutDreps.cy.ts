@@ -106,49 +106,14 @@ function connect(owner: boolean) {
     drep_view: drep,
     has_script: false,
   });
-  cy.window().then(
-    (win) =>
-      new Cypress.Promise<void>((resolve, reject) => {
-        const request = win.indexedDB.open('metadata', 1);
-        request.onupgradeneeded = () =>
-          request.result.createObjectStore('metadata', {
-            keyPath: 'id',
-            autoIncrement: true,
-          });
-        request.onerror = () => reject(request.error);
-        request.onsuccess = () => {
-          const db = request.result;
-          const transaction = db.transaction('metadata', 'readwrite');
-          transaction.objectStore('metadata').put({
-            id: 'login_file_data',
-            name: 'test-session.json',
-            type: 'application/json',
-            lastModified: 0,
-            content: JSON.stringify({
-              networkId: 0,
-              stakeKeyBech32: stake,
-              stakeKeyHex: '00'.repeat(28),
-              signatures: {
-                signature: 'synthetic-test-signature',
-                vkey: 'synthetic-test-key',
-              },
-            }),
-          });
-          transaction.onerror = () => reject(transaction.error);
-          transaction.oncomplete = () => {
-            db.close();
-            win.localStorage.setItem(
-              'active_provider',
-              JSON.stringify('login_file'),
-            );
-            // Synthetic unexpired token; no signature or credentials leave the stubbed test origin.
-            const token = `${win.btoa('{}')}.${win.btoa(JSON.stringify({ exp: 9999999999 }))}.test`;
-            win.localStorage.setItem('loginToken1694', JSON.stringify(token));
-            resolve();
-          };
-        };
-      }),
-  );
+  cy.window().then((win) => {
+    win.localStorage.setItem(
+      'active_provider',
+      JSON.stringify('cardano_signer'),
+    );
+    const token = `${win.btoa('{}')}.${win.btoa(JSON.stringify({ exp: 9999999999, stakeKey: stake }))}.test`;
+    win.localStorage.setItem('loginToken1694', JSON.stringify(token));
+  });
   cy.reload();
   cy.contains('article h2', owner ? 'Your profile' : 'Your delegation').should(
     'be.visible',

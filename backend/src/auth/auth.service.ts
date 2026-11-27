@@ -1,3 +1,4 @@
+import { CardanoSignerService } from './cardano-signer.service';
 import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { JwtService, type JwtSignOptions } from '@nestjs/jwt';
 import { GovtoolsOAuthProvider } from './providers/govtools-oauth.provider';
@@ -30,6 +31,7 @@ export class AuthService {
     private readonly oAuthRepository: OAuthRepository,
     private readonly govtoolsOAuthProvider: GovtoolsOAuthProvider,
     private readonly queueService: QueueService,
+    private readonly cardanoSigner: CardanoSignerService,
   ) {}
 
   private async signJWT(payload: JwtPayload, tte: JwtSignOptions['expiresIn']) {
@@ -48,7 +50,33 @@ export class AuthService {
           break;
 
         case LoginMethod.LOGIN_FILE:
-          verificationResult = await this.verifyLoginFileSignature(loginDto);
+          throw new HttpException(
+            {
+              code: 'login_file_retired',
+              message: 'Use CardanoSigner to sign a fresh challenge',
+            },
+            HttpStatus.UNAUTHORIZED,
+          );
+
+        case LoginMethod.CARDANO_SIGNER:
+          loginDto = {
+            ...loginDto,
+            stakeKey: await this.cardanoSigner.verifyAndConsume(loginDto),
+          };
+          verificationResult = { payloadResultMatch: true };
+          if (
+            !(await this.signatureRepository.findByStakeKeyAndSignatureKey(
+              loginDto.stakeKey,
+              loginDto.signatureKey,
+            ))
+          ) {
+            await this.signatureRepository.createSignature({
+              stakeKey: loginDto.stakeKey,
+              signatureKey: loginDto.signatureKey,
+              signature: loginDto.signature,
+              type: LoginMethod.CARDANO_SIGNER,
+            });
+          }
           break;
 
         default:
@@ -76,7 +104,7 @@ export class AuthService {
       });
       return await this.createJWTSession(loginDto);
     } catch (error) {
-      console.error('Unified login error:', error);
+      if (error instanceof HttpException) throw error;
       throw new HttpException(
         error.message || 'Login failed',
         error.status || HttpStatus.INTERNAL_SERVER_ERROR,
@@ -145,35 +173,6 @@ export class AuthService {
       console.error('Hot wallet verification failed:', error);
       throw new HttpException(
         `Hot wallet signature verification failed: ${error.message}`,
-        HttpStatus.UNAUTHORIZED,
-      );
-    }
-  }
-
-  /**
-   * Verify signatures from login files
-   */
-  private async verifyLoginFileSignature(loginDto: UnifiedLoginDto) {
-    if (!loginDto.address) {
-      throw new HttpException(
-        'Address is required for login file verification',
-        HttpStatus.BAD_REQUEST,
-      );
-    }
-
-    try {
-      // Use utility function with address validation
-      return await verifySignature({
-        signatures: {
-          vkey: loginDto.signatureKey,
-          signature: loginDto.signature,
-        },
-        address: loginDto.address,
-      });
-    } catch (error) {
-      console.error('Login file verification failed:', error);
-      throw new HttpException(
-        `Login file signature verification failed: ${error.message}`,
         HttpStatus.UNAUTHORIZED,
       );
     }

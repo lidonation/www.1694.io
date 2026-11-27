@@ -18,13 +18,13 @@ import type {
 import { SignedInNotice } from '@/components/organisms/SignedInNotice';
 import { UserLoginModal } from '@/components/organisms/UserLoginModal';
 const mocks = vi.hoisted(() => ({ connect: vi.fn() }));
+vi.mock('@/services/requests/cardanoSignerChallenge', () => ({
+  cardanoSignerChallenge: vi.fn(),
+}));
 vi.mock('@/context/globalContext', () => ({
   useWallet: () => ({ connectWallet: mocks.connect, wallet: {} }),
 }));
 vi.mock('@/constants', () => ({ CONFIGURED_NETWORK_ID: 1 }));
-vi.mock('@/components/organisms/LoginFileFlowModal', () => ({
-  LoginFileFlowModal: () => <div>Existing file flow</div>,
-}));
 vi.mock('@/context/globalNotificationContext', () => ({
   useGlobalNotifications: () => ({ addErrorAlert: vi.fn() }),
 }));
@@ -82,13 +82,13 @@ test('no-wallet recovery offers reload and file login within the same modal', as
     await screen.findByText('No governance wallet found in this browser'),
   ).toBeVisible();
   expect(screen.getByRole('button', { name: 'Reload page' })).toBeVisible();
-  fireEvent.click(screen.getByRole('button', { name: 'Use a login file' }));
-  expect(screen.getByRole('tab', { name: 'Login file' })).toHaveAttribute(
+  fireEvent.click(screen.getByRole('button', { name: 'Use CardanoSigner' }));
+  expect(screen.getByRole('tab', { name: 'CardanoSigner' })).toHaveAttribute(
     'aria-selected',
     'true',
   );
   expect(
-    screen.getByRole('button', { name: 'Sign in with file' }),
+    screen.getByRole('button', { name: 'Get signing data' }),
   ).toBeDisabled();
   expect(screen.getAllByRole('dialog')).toHaveLength(1);
 });
@@ -190,39 +190,36 @@ test('success notice names the actual stake address and network, and can be dism
   expect(onDismiss).toHaveBeenCalledOnce();
 });
 
-test('retains file upload, recoverable failure and successful file authentication', async () => {
-  mocks.connect
-    .mockResolvedValueOnce({ success: false })
-    .mockResolvedValueOnce({
-      success: true,
-      accountInfo: {
-        address: '',
-        addressBech32: 'addr1actual',
-        stakeKeyBech32: 'stake1file',
-      },
-    });
-  const onSignedIn = vi.fn(),
-    onClose = vi.fn();
-  const view = mount({ onSignedIn, onClose });
-  fireEvent.click(screen.getByRole('tab', { name: 'Login file' }));
-  const file = new File(['fixture'], 'login.signed');
-  fireEvent.change(view.container.querySelector('input[type="file"]')!, {
-    target: { files: [file] },
-  });
-  expect(screen.getByText('login.signed')).toBeVisible();
-  const submit = screen.getByRole('button', { name: 'Sign in with file' });
-  expect(submit).toBeEnabled();
-  fireEvent.click(submit);
+test('CardanoSigner replaces the file picker within the same named modal', async () => {
+  mount();
+  fireEvent.click(screen.getByRole('tab', { name: 'CardanoSigner' }));
   expect(
-    await screen.findByText(
-      'We could not sign you in with this file. Please check the file and try again.',
-    ),
+    await screen.findByRole('textbox', { name: 'Stake address' }),
   ).toBeVisible();
-  expect(mocks.connect).toHaveBeenCalledWith(
-    AuthMethod.LOGIN_FILE,
-    expect.objectContaining({ file }),
+  expect(document.querySelector('input[type="file"]')).toBeNull();
+  expect(
+    screen.queryByRole('button', { name: /Generate file/ }),
+  ).not.toBeInTheDocument();
+  expect(screen.getAllByRole('dialog')).toHaveLength(1);
+});
+
+test('switching back to Browser wallet clears and cancels the offline signing request', async () => {
+  const { cardanoSignerChallenge } =
+    await import('@/services/requests/cardanoSignerChallenge');
+  vi.mocked(cardanoSignerChallenge).mockImplementation(
+    () => new Promise(() => {}),
   );
-  fireEvent.click(submit);
-  await waitFor(() => expect(onSignedIn).toHaveBeenCalledWith('stake1file'));
-  expect(onClose).toHaveBeenCalledOnce();
+  mount();
+  fireEvent.click(screen.getByRole('tab', { name: 'CardanoSigner' }));
+  fireEvent.input(screen.getByRole('textbox', { name: 'Stake address' }), {
+    target: { value: 'stake_test1uq' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Get signing data' }));
+  const signal = vi.mocked(cardanoSignerChallenge).mock.calls[0][1];
+  fireEvent.click(screen.getByRole('tab', { name: 'Browser wallet' }));
+  expect(signal?.aborted).toBe(true);
+  fireEvent.click(screen.getByRole('tab', { name: 'CardanoSigner' }));
+  expect(screen.getByRole('textbox', { name: 'Stake address' })).toHaveValue(
+    '',
+  );
 });

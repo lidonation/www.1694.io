@@ -23,7 +23,7 @@ import {
   WalletRow,
   type GovernanceWallet,
 } from '../molecules/WalletRow';
-import { LoginFileFlowModal } from './LoginFileFlowModal';
+import { CardanoSignerSignIn } from './CardanoSignerSignIn';
 
 export interface UserLoginModalProps {
   hideCloseButton?: boolean;
@@ -52,11 +52,6 @@ export function UserLoginModal({
   const [address, setAddress] = useState('');
   const [tab, setTab] = useState('browser');
   const [keepSignedIn, setKeepSignedIn] = useState(false);
-  const [file, setFile] = useState<File>();
-  const [fileBusy, setFileBusy] = useState(false);
-  const [fileError, setFileError] = useState(false);
-  const [createFile, setCreateFile] = useState(false);
-  const fileInput = useRef<HTMLInputElement>(null);
   const attempt = useRef<AbortController | null>(null);
   const busy = ['connecting', 'signing', 'verifying'].includes(state);
   const network = CONFIGURED_NETWORK_ID === 1 ? 'mainnet' : 'preview';
@@ -116,29 +111,6 @@ export function UserLoginModal({
       }
     }
   };
-  const loginFile = async () => {
-    if (!file || fileBusy) return;
-    const controller = new AbortController();
-    attempt.current = controller;
-    setFileBusy(true);
-    setFileError(false);
-    try {
-      const result = await connectWallet(AuthMethod.LOGIN_FILE, {
-        file,
-        signal: controller.signal,
-      });
-      if (controller.signal.aborted) return;
-      if (result.success) {
-        onSignedIn?.(result.accountInfo?.stakeKeyBech32 ?? '');
-        onClose?.();
-      } else setFileError(true);
-    } catch {
-      if (!controller.signal.aborted) setFileError(true);
-    } finally {
-      if (!controller.signal.aborted) setFileBusy(false);
-    }
-  };
-
   const titles: Record<SignInState, string> = {
     choose: t('title'),
     connecting: t('connectTitle', { wallet: walletName }),
@@ -256,7 +228,10 @@ export function UserLoginModal({
                     <Button onClick={() => window.location.reload()}>
                       {t('reload')}
                     </Button>
-                    <Button variant="secondary" onClick={() => setTab('file')}>
+                    <Button
+                      variant="secondary"
+                      onClick={() => setTab('cardano-signer')}
+                    >
                       {t('useFile')}
                     </Button>
                   </div>
@@ -264,52 +239,18 @@ export function UserLoginModal({
               ),
             },
             {
-              value: 'file',
+              value: 'cardano-signer',
               label: t('fileTab'),
-              disabled: fileBusy,
-              content: (
-                <div className="flex flex-col gap-4">
-                  <p>{t('fileDescription')}</p>
-                  <input
-                    ref={fileInput}
-                    type="file"
-                    accept=".signed"
-                    hidden
-                    onChange={(event) => {
-                      setFile(event.target.files?.[0]);
-                      setFileError(false);
+              content:
+                tab === 'cardano-signer' ? (
+                  <CardanoSignerSignIn
+                    onSignedIn={(stakeAddress) => {
+                      onSignedIn?.(stakeAddress);
+                      onClose?.();
                     }}
+                    onCancel={close}
                   />
-                  <Button
-                    variant="secondary"
-                    disabled={fileBusy}
-                    onClick={() => fileInput.current?.click()}
-                  >
-                    {t('chooseFile')}
-                  </Button>
-                  {file && <p className="wrap-anywhere">{file.name}</p>}
-                  <Button
-                    disabled={!file}
-                    pending={fileBusy}
-                    onClick={loginFile}
-                  >
-                    {t('signInWithFile')}
-                  </Button>
-                  {fileError && (
-                    <Alert kind="danger" title={t('failedTitle')}>
-                      {t('fileFailed')}
-                    </Alert>
-                  )}
-                  <p>{t('generateDescription')}</p>
-                  <Button
-                    variant="secondary"
-                    disabled={fileBusy}
-                    onClick={() => setCreateFile(true)}
-                  >
-                    {t('generateFile')}
-                  </Button>
-                </div>
-              ),
+                ) : null,
             },
           ]}
         />
@@ -399,7 +340,7 @@ export function UserLoginModal({
   return (
     <>
       <Modal
-        open={!createFile}
+        open
         size="wallet"
         focusTitle
         hideCloseButton={hideCloseButton}
@@ -425,9 +366,6 @@ export function UserLoginModal({
           {renderBody()}
         </div>
       </Modal>
-      {createFile && (
-        <LoginFileFlowModal onClose={() => setCreateFile(false)} />
-      )}
     </>
   );
 }

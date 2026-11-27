@@ -27,6 +27,7 @@ export interface AuthResult {
   accountInfo?: AccountInfo;
   walletApi?: CardanoApiWallet;
   error?: string;
+  errorCode?: string;
 }
 
 export interface AccountInfo {
@@ -70,7 +71,7 @@ export interface AuthenticationProvider {
 
 export enum AuthMethod {
   HOT_WALLET = 'hot_wallet',
-  LOGIN_FILE = 'login_file',
+  CARDANO_SIGNER = 'cardano_signer',
 }
 
 export class UnifiedLoginDto {
@@ -79,4 +80,19 @@ export class UnifiedLoginDto {
   signatureKey: string;
   method: AuthMethod;
   address?: string;
+  challengeId?: string;
+}
+
+export interface CardanoSignerChallenge {
+  challengeId: string;
+  stakeAddress: string;
+  dataHex: string;
+  expiresAt: string;
+  networkId: number;
+}
+
+export interface CardanoSignerConnectOptions {
+  challenge: CardanoSignerChallenge;
+  signatureJSON: string;
+  signal?: AbortSignal;
 }

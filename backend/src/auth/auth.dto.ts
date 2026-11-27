@@ -83,16 +83,48 @@ export type RefreshOAuthInput = z.infer<typeof refreshOAuthSchema>;
 export enum LoginMethod {
   HOT_WALLET = 'hot_wallet',
   LOGIN_FILE = 'login_file',
+  CARDANO_SIGNER = 'cardano_signer',
 }
 
+const coseHex = z
+  .string()
+  .min(2)
+  .max(32768)
+  .regex(/^(?:[0-9a-fA-F]{2})+$/);
+
 /** Body of POST /auth/login. Unknown keys stripped. */
-export const unifiedLoginSchema = z.object({
-  stakeKey: z.string().min(1),
-  signature: z.string().min(1),
-  signatureKey: z.string().min(1),
-  method: z.enum(LoginMethod),
-  address: z.string().min(1).nullish(),
-});
+export const unifiedLoginSchema = z
+  .object({
+    stakeKey: z.string().min(1),
+    signature: z.string().min(1),
+    signatureKey: z.string().min(1),
+    method: z.enum(LoginMethod),
+    challengeId: z.uuid().optional(),
+    address: z.string().min(1).nullish(),
+  })
+  .superRefine((input, context) => {
+    if (input.method !== LoginMethod.CARDANO_SIGNER) return;
+    if (!input.challengeId)
+      context.addIssue({
+        code: 'custom',
+        path: ['challengeId'],
+        message: 'A challenge is required',
+      });
+    for (const field of ['signature', 'signatureKey'] as const) {
+      if (!coseHex.safeParse(input[field]).success)
+        context.addIssue({
+          code: 'custom',
+          path: [field],
+          message: 'Expected bounded COSE hex',
+        });
+    }
+    if (input.stakeKey.length > 128)
+      context.addIssue({
+        code: 'custom',
+        path: ['stakeKey'],
+        message: 'Expected a stake address',
+      });
+  });
 export type UnifiedLoginDto = z.infer<typeof unifiedLoginSchema>;
 
 /** Query of GET /auth/oauth/providers. */
@@ -123,4 +155,18 @@ export class JwtPayload {
   drepId?: string;
   drep_bech32?: string;
   signatureKey: string;
+}
+
+export const cardanoSignerChallengeSchema = z.object({
+  stakeAddress: z.string().min(1).max(128),
+});
+export type CardanoSignerChallengeInput = z.infer<
+  typeof cardanoSignerChallengeSchema
+>;
+export interface CardanoSignerChallenge {
+  challengeId: string;
+  stakeAddress: string;
+  dataHex: string;
+  expiresAt: string;
+  networkId: number;
 }

@@ -37,6 +37,8 @@ export const envSchema = z.looseObject({
   REDIS_PORT: port,
   REDIS_PASSWORD: z.string().optional(),
   JWT_SECRET: text,
+  AUTH_NETWORK_ID: unsetIfEmpty(z.enum(['0', '1'])),
+  AUTH_LOGIN_DOMAIN: unsetIfEmpty(z.string().min(1).max(200)),
   PDF_BASE_URL: url,
   METRICS_BASE_URL: url,
   KOIOS_TREASURY_URL: url,

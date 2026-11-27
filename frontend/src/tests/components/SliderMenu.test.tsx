@@ -340,7 +340,7 @@ test('owner actions use the known profile, initialize existing edit flow, and cl
 
 test.each([
   ['hot_wallet', 'Sign out / switch wallet'],
-  ['login_file', 'Sign out'],
+  ['cardano_signer', 'Sign out'],
 ])(
   'signs out %s through existing session teardown',
   async (provider, label) => {

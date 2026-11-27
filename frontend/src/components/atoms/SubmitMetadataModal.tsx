@@ -164,7 +164,7 @@ const SubmitMetadataModal = ({
         case !isCurrentOwnerOfDRepToClaim &&
           activeWallet === AuthMethod.HOT_WALLET:
         case !isCurrentOwnerOfDRepToClaim &&
-          activeWallet === AuthMethod.LOGIN_FILE:
+          activeWallet === AuthMethod.CARDANO_SIGNER:
           return dRepEntityToClaim?.reg_address;
         default:
           //use address from state

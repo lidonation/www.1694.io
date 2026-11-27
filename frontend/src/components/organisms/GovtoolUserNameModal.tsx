@@ -96,8 +96,8 @@ function GovToolUserNameModal({
       let signedData = await signMessage(
         message,
         dRepId,
-        activeWallet === AuthMethod.HOT_WALLET ? true : false,
-        activeWallet === AuthMethod.LOGIN_FILE ? true : false,
+        activeWallet === AuthMethod.HOT_WALLET,
+        activeWallet === AuthMethod.CARDANO_SIGNER,
       );
 
       const drepResponse = await loginUserToPdf({

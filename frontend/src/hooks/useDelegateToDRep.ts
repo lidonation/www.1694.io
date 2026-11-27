@@ -63,8 +63,8 @@ export const useDelegateTodRep = () => {
         certificates,
         {
           disableDownload: activeWallet === AuthMethod.HOT_WALLET,
-          disableSigning: activeWallet === AuthMethod.LOGIN_FILE,
-          ...(activeWallet === AuthMethod.LOGIN_FILE && {
+          disableSigning: activeWallet === AuthMethod.CARDANO_SIGNER,
+          ...(activeWallet === AuthMethod.CARDANO_SIGNER && {
             deriveUtxosFrom: addressBech32,
           }),
         },
