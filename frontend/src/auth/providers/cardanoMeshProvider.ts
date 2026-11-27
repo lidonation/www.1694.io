@@ -1,3 +1,4 @@
+import { createWalletSession } from '../walletSession';
 import type { BrowserWallet } from '@meshsdk/core';
 import {
   AuthenticationProvider,
@@ -235,11 +236,24 @@ export class CardanoMeshProvider implements AuthenticationProvider {
       params?.signal?.throwIfAborted();
       params?.onSigning?.(stakeKeyBech32);
       // Sign using the low-level API with the hex address
-      const signedData = await walletApi.signData(stakeKeyHex, payloadHex);
-      loginCredentials = {
-        signature: signedData.signature,
-        key: signedData.key,
-      };
+      const signingSession = createWalletSession(
+        walletApi,
+        stakeKeyBech32,
+        CONFIGURED_NETWORK_ID,
+        () => undefined,
+      );
+      try {
+        const signedData = await signingSession.api.signData(
+          stakeKeyHex,
+          payloadHex,
+        );
+        loginCredentials = {
+          signature: signedData.signature,
+          key: signedData.key,
+        };
+      } finally {
+        signingSession.stop();
+      }
     }
 
     return {

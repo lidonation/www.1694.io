@@ -1,4 +1,5 @@
 'use client';
+import { useAccountFormDraft } from '@/hooks/useAccountFormDraft';
 import React, { useState } from 'react';
 import NewNotePostForm from '../molecules/NewNotePostForm';
 import { addressHexToBech32 } from '@/lib/cardano/address';
@@ -27,6 +28,8 @@ const NewNoteForm = () => {
     handleSubmit,
     control,
     formState: { errors },
+    reset,
+    watch,
   } = useForm<InputType>({
     resolver: zodResolver(FormSchema),
     defaultValues: { postText: '' },
@@ -59,6 +62,7 @@ const NewNoteForm = () => {
         drep: dRepIdBech32,
       };
       const { noteAdded } = await mutation.mutateAsync({ note: newNote });
+      clearDraft();
       router.push(`/dreps/workflow/notes/${noteAdded}/update`);
       addSuccessAlert('Note Created Successfully!');
       setIsLoading(false);
@@ -74,6 +78,12 @@ const NewNoteForm = () => {
   const onError = (err) => {
     console.log(err);
   };
+
+  const clearDraft = useAccountFormDraft(
+    `new-note:${dRepIdBech32 ?? ''}`,
+    watch,
+    reset,
+  );
 
   return (
     <form

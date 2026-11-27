@@ -1,4 +1,5 @@
 'use client';
+import type { WalletSessionChange } from '@/auth/walletSession';
 import React, {
   createContext,
   useContext,
@@ -25,6 +26,8 @@ interface AuthContextType {
     params?: any,
   ) => Promise<AuthResult>;
   logout: () => Promise<void>;
+  sessionChange: WalletSessionChange | null;
+  dismissSessionChange: () => void;
 }
 
 const AuthContext = createContext<AuthContextType>({
@@ -40,6 +43,8 @@ const AuthContext = createContext<AuthContextType>({
     error: 'No authentication method provided',
   }),
   logout: async () => {},
+  sessionChange: null,
+  dismissSessionChange: () => {},
 });
 
 interface AuthProviderProps {
@@ -51,6 +56,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({
   children,
   service = authService,
 }) => {
+  const [sessionChange, setSessionChange] =
+    useState<WalletSessionChange | null>(null);
   const hasReconnected = useRef(false);
   const authenticationAttempt = useRef(0);
   const [walletBeingConnected, setWalletBeingConnected] = useState<
@@ -65,13 +72,28 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({
     undefined,
   );
 
+  useEffect(
+    () =>
+      service.onWalletSessionChange?.((change) => {
+        ++authenticationAttempt.current;
+        setIsAuthenticated(false);
+        setAccountInfo(null);
+        setWalletApi(undefined);
+        setActiveProvider(null);
+        setIsAuthenticating(false);
+        setSessionChange(change);
+      }),
+    [service],
+  );
+
   useEffect(() => {
     const checkAuthStatus = async () => {
       if (service.isConnected()) {
         setIsAuthenticated(true);
         setActiveProvider(service.getActiveProviderName());
+        const attempt = authenticationAttempt.current;
         const info = await service.getAccountInfo();
-        setAccountInfo(info);
+        if (attempt === authenticationAttempt.current) setAccountInfo(info);
       }
     };
 
@@ -81,9 +103,10 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({
   useEffect(() => {
     const tryReconnect = async () => {
       if (hasReconnected.current) return;
+      const attempt = authenticationAttempt.current;
       try {
         const result = await service.reconnect();
-        if (result.success) {
+        if (result.success && attempt === authenticationAttempt.current) {
           setIsAuthenticated(true);
           setActiveProvider(service.getActiveProviderName());
           setAccountInfo(result.accountInfo || null);
@@ -125,6 +148,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({
         return { success: false, outcome: { kind: 'cancelled' } };
 
       if (result.success) {
+        setSessionChange(null);
         setIsAuthenticated(true);
         setAccountInfo(result.accountInfo || null);
         setActiveProvider(service.getActiveProviderName());
@@ -187,15 +211,13 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({
   };
 
   const logout = async (): Promise<void> => {
-    try {
-      await service.disconnect();
-      setIsAuthenticated(false);
-      setAccountInfo(null);
-      setWalletApi(undefined);
-      setActiveProvider(null);
-    } catch (error) {
-      console.error('Error during logout:', error);
-    }
+    ++authenticationAttempt.current;
+    setIsAuthenticated(false);
+    setAccountInfo(null);
+    setWalletApi(undefined);
+    setActiveProvider(null);
+    setIsAuthenticating(false);
+    await service.disconnect();
   };
 
   const value = {
@@ -208,6 +230,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({
     logout,
     walletApi,
     walletBeingConnected,
+    sessionChange,
+    dismissSessionChange: () => setSessionChange(null),
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

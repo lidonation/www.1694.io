@@ -1,4 +1,5 @@
 'use client';
+import { useAccountDraftKey } from '@/hooks/useAccountDraftKey';
 import React, { useEffect, useState } from 'react';
 import { useGlobalNotifications } from '@/context/globalNotificationContext';
 import ProfileSubmitArea from '../atoms/ProfileSubmitArea';
@@ -17,6 +18,7 @@ import { useWallet } from '@/context/globalContext';
 import { createRowId } from '@/lib/createRowId';
 
 const UpdateProfileStep3 = () => {
+  const draftKey = useAccountDraftKey();
   const {
     wallet: { dRepIdBech32 },
     user: {
@@ -50,7 +52,7 @@ const UpdateProfileStep3 = () => {
           }
         }
         //map through the metadata and set the current metadata for each exisitng field
-        if (getItemFromLocalStorage('isUpdating')) {
+        if (getItemFromLocalStorage(draftKey('isUpdating'))) {
           addSuccessAlert('Draft restored!');
         }
         if (availableReferences.length > 0) {
@@ -185,9 +187,9 @@ const UpdateProfileStep3 = () => {
           loginSignTransaction,
           signatures,
         );
-        setItemToLocalStorage('isUpdating', 'true');
-        await setItemToIndexedDB('metadataJsonLd', jsonld);
-        await setItemToIndexedDB('metadataJsonHash', jsonHash);
+        setItemToLocalStorage(draftKey('isUpdating'), 'true');
+        await setItemToIndexedDB(draftKey('metadataJsonLd'), jsonld);
+        await setItemToIndexedDB(draftKey('metadataJsonHash'), jsonHash);
         await handleRefreshUserJsonLd();
         addChangesSavedAlert();
         return;
@@ -224,9 +226,9 @@ const UpdateProfileStep3 = () => {
           loginSignTransaction,
           signatures,
         );
-        setItemToLocalStorage('isUpdating', 'true');
-        await setItemToIndexedDB('metadataJsonLd', jsonld);
-        await setItemToIndexedDB('metadataJsonHash', jsonHash);
+        setItemToLocalStorage(draftKey('isUpdating'), 'true');
+        await setItemToIndexedDB(draftKey('metadataJsonLd'), jsonld);
+        await setItemToIndexedDB(draftKey('metadataJsonHash'), jsonHash);
         await handleRefreshUserJsonLd();
         addChangesSavedAlert();
       }
