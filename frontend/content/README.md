@@ -29,7 +29,9 @@ carriers, and the Leios guardrails “Not found” check before content sign-off
 Run `node scripts/validate-workstreams.mjs` from `frontend` before committing.
 `pnpm build` runs that same validation before Next builds. The page also parses
 its data at import time. Bad source URLs, missing fields, unknown statuses,
-unknown slugs, invalid dates and reordered sections fail validation.
+unknown slugs, invalid dates, cyclic parent groups, copied registered identities
+and reordered sections fail validation. The renderer uses the same normalized
+carrier records as the validator, including optional local logos.
 
 ## First compilation provenance
 

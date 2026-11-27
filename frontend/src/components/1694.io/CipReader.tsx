@@ -1,5 +1,6 @@
 // Server component: the document is parsed and rendered on the server only.
 import type { ReactNode } from 'react';
+import { OriginalLanguageNote } from '@/components/learn/OriginalLanguageNote';
 import { WORKSTREAMS_ID } from '@/lib/workstreams/schema.mjs';
 import { HISTORY_ID } from '@/lib/cip1694/history';
 import { useTranslations } from 'next-intl';
@@ -101,6 +102,7 @@ export default function CipReader({
             {t('github')}
           </Link>
           <p className="type-caption text-text-secondary">{t('newTab')}</p>
+          <OriginalLanguageNote />
         </aside>
       ) : null}
       {document || workstreams || history ? (

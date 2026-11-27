@@ -1,3 +1,5 @@
+import Image from 'next/image';
+import { OriginalLanguageNote } from './OriginalLanguageNote';
 import { Badge } from '@/components/ui/Badge';
 import { Link } from '@/components/ui/Link';
 import type { StatusKind } from '@/components/ui/feedback.types';
@@ -28,9 +30,9 @@ export function OngoingWorkstreams({
         now.
       </p>
       <p className="type-body-small text-text-secondary">
-        This section is shown in its original language, English. Compiled on{' '}
-        <time dateTime={content.compiled}>{content.compiled}</time>.
+        Compiled on <time dateTime={content.compiled}>{content.compiled}</time>.
       </p>
+      <OriginalLanguageNote />
       {content.sections.map((section) => (
         <section
           key={section.heading}
@@ -56,7 +58,7 @@ export function OngoingWorkstreams({
                     aria-label={item.workstream}
                     className="flex min-w-0 flex-col items-start gap-2"
                   >
-                    <header className="@container/workstream flex min-w-0 flex-col items-start gap-2">
+                    <header className="flex min-w-0 flex-col items-start gap-2">
                       <Badge kind={statusKinds[item.status] as StatusKind}>
                         {item.status}
                       </Badge>
@@ -69,6 +71,15 @@ export function OngoingWorkstreams({
                     </p>
                     <p className="type-body-small text-text-secondary">
                       Carried by:{' '}
+                      {carrier?.logo ? (
+                        <Image
+                          src={carrier.logo}
+                          alt=""
+                          width={24}
+                          height={24}
+                          className="me-2 inline-block"
+                        />
+                      ) : null}
                       {carrier?.page ? (
                         <Link href={carrier.page}>{name}</Link>
                       ) : (
