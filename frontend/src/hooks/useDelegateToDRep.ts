@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useState } from 'react';
+import { useRef, useState } from 'react';
 import type { GovernanceCertificate } from '@/lib/cardano/governance';
 import { useGlobalNotifications } from '@/context/globalNotificationContext';
 import { useGetSingleDRepQuery } from './useGetSingleDRepQuery';
@@ -8,6 +8,9 @@ import { QUERY_KEYS } from '@/constants/queryKeys';
 import { useWallet, ModalType, useModals } from '@/context/globalContext';
 import { pollTransaction } from '@/lib';
 import { AuthMethod } from '../../types/auth';
+import { useTranslations } from 'next-intl';
+import type { TransactionReview } from '../../types/transactionReview';
+import { TRANSACTION_CANCELLED } from '@/lib/transactionReview';
 
 type DelegateOptions = {
   isRetired?: boolean;
@@ -21,6 +24,8 @@ export const useDelegateTodRep = () => {
     buildStakeKeyRegCert,
     wallet: {
       addressBech32,
+      stakeKey,
+      stakeKeyBech32,
       isConnected,
       dRepIdBech32,
       registeredStakeKeysListState,
@@ -28,25 +33,26 @@ export const useDelegateTodRep = () => {
     activeWallet,
   } = useWallet();
   const queryClient = useQueryClient();
+  const t = useTranslations('delegationReview');
+  const active = useRef(false);
   const { addSuccessAlert, addErrorAlert, addPendingAlert } =
     useGlobalNotifications();
   const { openModal, closeModal } = useModals();
   const { dRep } = useGetSingleDRepQuery(dRepIdBech32);
   const [isDelegating, setIsDelegating] = useState<string | null>(null);
 
-  const processDelegation = async (dRepId: string) => {
+  const processDelegation = async (
+    dRepId: string,
+    review: TransactionReview,
+    retirementDeposit: string | undefined,
+  ) => {
     try {
-      if (dRep?.is_registered_as_sole_voter && !dRep?.deposit) {
-        throw new Error('Cannot get deposit amount for sole voter');
-      }
-
       // Order matters and is kept: retire own DRep, register stake, delegate.
       const certificates: GovernanceCertificate[] = [];
 
-      if (dRep?.is_registered_as_sole_voter) {
-        const retirementCert = await buildDRepRetirementCert(
-          dRep?.deposit?.toString(),
-        );
+      // Build exactly the retirement the confirmation disclosed.
+      if (retirementDeposit) {
+        const retirementCert = await buildDRepRetirementCert(retirementDeposit);
         certificates.push(retirementCert);
       }
 
@@ -62,6 +68,7 @@ export const useDelegateTodRep = () => {
         'delegationTxn',
         certificates,
         {
+          review,
           disableDownload: activeWallet === AuthMethod.HOT_WALLET,
           disableSigning: activeWallet === AuthMethod.CARDANO_SIGNER,
           ...(activeWallet === AuthMethod.CARDANO_SIGNER && {
@@ -70,88 +77,69 @@ export const useDelegateTodRep = () => {
         },
       );
       if (txResult?.resultHash) {
-        addPendingAlert(
-          `Confirming transaction ${txResult?.resultHash}.... \n.This action may take a few minutes, but will happen in the background.`,
-          false,
-        );
+        addPendingAlert(t('confirming', { hash: txResult.resultHash }), false);
         const result = await pollTransaction(txResult?.resultHash);
         if (result === true) {
-          addSuccessAlert('Successfully delegated to DRep');
+          addSuccessAlert(t('success'));
         } else {
-          addErrorAlert('Transaction confirmation timed out');
+          addErrorAlert(t('confirmationTimedOut'));
         }
-      } else {
-        addSuccessAlert(
-          'Successfully delegated to DRep. Changes may take a few minutes to reflect.',
-        );
       }
       queryClient.invalidateQueries({
         queryKey: [QUERY_KEYS.getAdaHolderCurrentDelegationKey],
       });
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error(error);
-      addErrorAlert(error?.message || 'Something went wrong while delegating');
+      const message = error instanceof Error ? error.message : '';
+      if (message !== TRANSACTION_CANCELLED)
+        addErrorAlert(message || t('failed'));
     } finally {
+      active.current = false;
       setIsDelegating(null);
-      closeModal(ModalType.ACTION);
     }
   };
 
-  const delegate = useCallback(
-    async (dRepId: string | undefined, options?: DelegateOptions) => {
-      if (!dRepId) return;
-      setIsDelegating(dRepId);
-
-      try {
-        if (!isConnected) {
-          throw new Error('Please login to delegate');
-        }
-
-        if (options?.isRetired) {
-          openModal(ModalType.ACTION, {
-            title: 'Delegate to Retired DRep',
-            children: 'Are you sure you want to delegate to a retired DRep?',
-            severity: 'warning',
-            handleClose: () => setIsDelegating(null),
-            actionButtons: [
-              {
-                label: 'Cancel',
-                handleClick: () => {
-                  setIsDelegating(null);
-                  closeModal(ModalType.ACTION);
-                },
-              },
-              {
-                label: 'Delegate',
-                handleClick: async () => {
-                  return await processDelegation(dRepId);
-                },
-              },
-            ],
-          });
-          return;
-        }
-
-        await processDelegation(dRepId);
-      } catch (error: any) {
-        addErrorAlert(
-          error?.message || 'Something went wrong while delegating',
-        );
-      } finally {
-        setIsDelegating(null);
-      }
-    },
-    [
-      addErrorAlert,
-      addSuccessAlert,
-      signAndSubmitTransaction,
-      buildVoteDelegationCert,
-      dRep?.deposit,
-      dRep?.is_registered_as_sole_voter,
-      isConnected,
-      processDelegation,
-    ],
-  );
+  const delegate = async (
+    dRepId: string | undefined,
+    options?: DelegateOptions,
+  ) => {
+    if (!dRepId || active.current) return;
+    if (!isConnected || !stakeKey || !stakeKeyBech32) {
+      addErrorAlert(t('loginRequired'));
+      return;
+    }
+    // The retirement certificate needs the deposit; refuse before reviewing.
+    if (dRep?.is_registered_as_sole_voter && !dRep.deposit) {
+      addErrorAlert(t('soleVoterDepositUnavailable'));
+      return;
+    }
+    const retirementDeposit = dRep?.is_registered_as_sole_voter
+      ? String(dRep.deposit)
+      : undefined;
+    active.current = true;
+    setIsDelegating(dRepId);
+    const cancel = () => {
+      active.current = false;
+      setIsDelegating(null);
+      closeModal(ModalType.DELEGATION);
+    };
+    openModal(ModalType.DELEGATION, {
+      targetId: dRepId,
+      ...(retirementDeposit && {
+        ownDrepRetirement: { id: dRepIdBech32, deposit: retirementDeposit },
+      }),
+      isRetired: Boolean(options?.isRetired),
+      stakeKey,
+      stakeAddress: stakeKeyBech32,
+      registrationRequired: !registeredStakeKeysListState.length,
+      autoSign: activeWallet === AuthMethod.HOT_WALLET,
+      onCancel: cancel,
+      onContinue: (review) => {
+        closeModal(ModalType.DELEGATION);
+        void processDelegation(dRepId, review, retirementDeposit);
+      },
+    });
+  };
 
   return {
     delegate,

@@ -1,0 +1,173 @@
+'use client';
+import { useRef, useState } from 'react';
+import { useFormatter, useTranslations } from 'next-intl';
+import { useQuery } from '@tanstack/react-query';
+import type { DelegationConfirmationProps } from '../../../types/transactionReview';
+import type { Protocol } from '@/models/wallet';
+import { useGetAdaHolderCurrentDelegationQuery } from '@/hooks/useGetAdaHolderCurrentDelegationQuery';
+import { useGetSingleDRepQuery } from '@/hooks/useGetSingleDRepQuery';
+import getEpochParams from '@/services/requests/getEpochParams';
+import { QUERY_KEYS } from '@/constants/queryKeys';
+import { lovelaceToAda } from '@/lib/utils';
+import { Button } from '../ui/Button';
+import { Alert } from '../ui/Alert';
+import { TransactionReviewDialog } from './TransactionReviewDialog';
+
+function readableName(
+  drep: { metadata?: unknown } | undefined,
+  fallback: string,
+) {
+  const metadata = drep?.metadata as
+    | {
+        json_metadata?: { body?: { givenName?: unknown } };
+      }
+    | undefined;
+  const value = metadata?.json_metadata?.body?.givenName;
+  if (typeof value === 'string' && value) return value;
+  if (
+    value &&
+    typeof value === 'object' &&
+    '@value' in value &&
+    typeof value['@value'] === 'string'
+  )
+    return value['@value'];
+  return fallback;
+}
+
+export function DelegationConfirmation(props: DelegationConfirmationProps) {
+  const t = useTranslations('delegationReview');
+  const format = useFormatter();
+  const ada = (lovelace: string) =>
+    format.number(lovelaceToAda(lovelace) ?? 0, { maximumFractionDigits: 6 });
+  const [retiredAccepted, setRetiredAccepted] = useState(false);
+  const continued = useRef(false);
+  const {
+    currentDelegation,
+    isCurrentDelegationLoading,
+    isCurrentDelegationError,
+  } = useGetAdaHolderCurrentDelegationQuery(props.stakeKey);
+  const { dRep: target, isDRepLoading: isTargetLoading } =
+    useGetSingleDRepQuery(props.targetId);
+  const warnRetired =
+    !retiredAccepted && (props.isRetired || Boolean(target?.retired));
+  const currentId = currentDelegation?.drep_view;
+  const { dRep: current } = useGetSingleDRepQuery(currentId ?? undefined);
+  const protocol = useQuery<Protocol>({
+    queryKey: [QUERY_KEYS.getEpochParamsKey, 'delegation-review'],
+    queryFn: getEpochParams,
+    staleTime: 0,
+  });
+  const name = readableName(target, props.targetId);
+  const currentName = currentId
+    ? readableName(current, currentId)
+    : t('nobody');
+  // Wait for the target too, so a retired DRep always gets its warning.
+  const ready =
+    !isTargetLoading &&
+    !isCurrentDelegationLoading &&
+    !isCurrentDelegationError &&
+    currentDelegation !== undefined &&
+    protocol.isSuccess &&
+    /^\d+$/.test(String(protocol.data.key_deposit)) &&
+    Number.isSafeInteger(Number(protocol.data.key_deposit));
+  let currentDisplay = currentName;
+  if (isCurrentDelegationLoading || isTargetLoading)
+    currentDisplay = t('loading');
+  if (isCurrentDelegationError) currentDisplay = t('unavailable');
+  const summary = (
+    <>
+      <p>{t(currentId ? 'replacing' : 'changes', { name: currentName })}</p>
+      <dl className="grid min-w-0 gap-2">
+        <dt className="type-caption text-text-secondary">{t('drepId')}</dt>
+        <dd className="font-mono wrap-anywhere">{props.targetId}</dd>
+        <dt className="type-caption text-text-secondary">{t('current')}</dt>
+        <dd className="wrap-anywhere">
+          {currentDisplay}
+          {currentId && currentName !== currentId && (
+            <span className="mt-1 block font-mono">{currentId}</span>
+          )}
+        </dd>
+      </dl>
+      {props.registrationRequired && ready && (
+        <Alert
+          kind="info"
+          title={t('deposit', {
+            amount: ada(String(protocol.data.key_deposit)),
+          })}
+        >
+          {t('registration')}
+        </Alert>
+      )}
+      {!ready && (
+        <Alert
+          kind={
+            isCurrentDelegationError || protocol.isError ? 'danger' : 'info'
+          }
+          title={t(
+            isCurrentDelegationError || protocol.isError
+              ? 'unavailable'
+              : 'loading',
+          )}
+        >
+          {t('waitForDetails')}
+        </Alert>
+      )}
+      {props.ownDrepRetirement && (
+        <Alert kind="warning" title={t('ownRetirementTitle')}>
+          {t('ownRetirementBody', {
+            id: props.ownDrepRetirement.id,
+            amount: ada(props.ownDrepRetirement.deposit),
+          })}
+        </Alert>
+      )}
+      <p className="text-text-secondary">{t('fee')}</p>
+    </>
+  );
+  return (
+    <TransactionReviewDialog
+      title={warnRetired ? t('retiredTitle') : t('title', { name })}
+      summary={warnRetired ? undefined : summary}
+      onClose={props.onCancel}
+      actions={
+        warnRetired ? (
+          <>
+            <Button onClick={props.onCancel}>{t('chooseAnother')}</Button>
+            <Button
+              variant="secondary"
+              onClick={() => setRetiredAccepted(true)}
+            >
+              {t('anyway')}
+            </Button>
+          </>
+        ) : (
+          <>
+            <Button
+              disabled={!ready}
+              onClick={() => {
+                if (continued.current || !ready) return;
+                continued.current = true;
+                props.onContinue({
+                  expectedStakeAddress: props.stakeAddress,
+                  protocolParams: protocol.data,
+                  summary,
+                  autoSign: props.autoSign,
+                });
+              }}
+            >
+              {t('continue')}
+            </Button>
+            <Button variant="secondary" onClick={props.onCancel}>
+              {t('cancel')}
+            </Button>
+          </>
+        )
+      }
+    >
+      {warnRetired && (
+        <Alert kind="warning" title={t('retiredWarning')}>
+          {t('retiredBody', { name })}
+        </Alert>
+      )}
+    </TransactionReviewDialog>
+  );
+}
