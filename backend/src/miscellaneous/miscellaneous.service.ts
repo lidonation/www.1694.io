@@ -29,12 +29,23 @@ import {
   StakeSnapshotRow,
 } from './governance-outlook';
 
+import {
+  CLOSED_ACTIONS_SQL,
+  TURNOUT_VOTES_SQL,
+  TURNOUT_STAKE_SQL,
+  getConcentration,
+  getTurnout,
+  type ClosedAction,
+  type TurnoutVote,
+  type EpochStakeRow,
+} from './directory-metrics';
+
 @Injectable()
 export class MiscellaneousService {
   private readonly logger = new Logger(MiscellaneousService.name);
   private metricsCache?: { value: Metrics; expiresAt: number };
   private metricsInFlight?: Promise<Metrics>;
-  private readonly METRICS_CACHE_MS = 60_000;
+  private readonly METRICS_CACHE_MS = 300_000;
   private readonly IPFS_GATEWAYS = ['ipfs.io', 'dweb.link'];
   constructor(
     @InjectDataSource('default')
@@ -314,13 +325,29 @@ export class MiscellaneousService {
         ]),
         this.getMetricsChainEpoch(),
       ]);
-      const [proposalCounts, treasury] = await Promise.all([
-        this.voltaireDb.query<Array<{ count: string; total_count: string }>>(
-          LIVE_PROPOSALS_SQL,
-          [chainEpoch],
-        ),
-        this.getMetricsTreasury(chainEpoch),
-      ]);
+      const [proposalCounts, treasury, actions, votes, history] =
+        await Promise.all([
+          this.voltaireDb.query<Array<{ count: string; total_count: string }>>(
+            LIVE_PROPOSALS_SQL,
+            [chainEpoch],
+          ),
+          this.getMetricsTreasury(chainEpoch),
+          chainEpoch === null
+            ? []
+            : this.voltaireDb.query<ClosedAction[]>(CLOSED_ACTIONS_SQL, [
+                chainEpoch,
+              ]),
+          chainEpoch === null
+            ? []
+            : this.voltaireDb.query<TurnoutVote[]>(TURNOUT_VOTES_SQL, [
+                chainEpoch,
+              ]),
+          chainEpoch === null
+            ? []
+            : this.voltaireDb.query<EpochStakeRow[]>(TURNOUT_STAKE_SQL, [
+                chainEpoch,
+              ]),
+        ]);
       return {
         totalRegisteredDReps: parseInt(totalRegisteredDReps[0]?.count || '0'),
         totalActiveDReps: parseInt(totalActiveDReps[0]?.count || '0'),
@@ -331,6 +358,8 @@ export class MiscellaneousService {
           totalDelegators[0]?.count || '0',
         ),
         votingPower: getVotingPower(snapshots),
+        votingPowerConcentration: getConcentration(snapshots),
+        drepTurnout: getTurnout(actions, votes, history, snapshots, chainEpoch),
         liveProposals:
           chainEpoch === null
             ? null

@@ -174,7 +174,10 @@ describe('Governance Outlook response', () => {
       const queries = query.mock.calls.length;
       await service.getMetrics();
       expect(query).toHaveBeenCalledTimes(queries);
-      vi.advanceTimersByTime(60001);
+      vi.advanceTimersByTime(299999);
+      await service.getMetrics();
+      expect(query).toHaveBeenCalledTimes(queries);
+      vi.advanceTimersByTime(2);
       const refreshed = await service.getMetrics();
       expect(refreshed.updatedAt).toBe(a.updatedAt);
       expect(koios.getTreasuryBalance).toHaveBeenCalledTimes(2);

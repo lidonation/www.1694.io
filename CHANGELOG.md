@@ -12,6 +12,8 @@ changes.
 
 ### Added
 
+- Directory metrics API adds alias-deduplicated top-10/25/50/100 voting-power concentration, six-epoch stake-weighted DRep turnout with historical/current denominator provenance and missing-power coverage, and a five-minute coalescing cache. The existing address count is documented as addresses delegating to DReps (#290).
+
 - Rebuilt GovTool username and sign-in dialogs with the shared 2.0 components, catalog-backed English copy, inline saving and retryable errors, preserved username validation/input and explicit sign-in consent. Server-held integration remains dependent on #360 (#284).
 - Delegation review before signing, including current DRep, protocol-derived stake deposit, retired-DRep warning, CardanoSigner transaction signing choices and guarded offline upload (#282).
 - Browser-wallet account/network change sign-out, guarded signatures and submissions, an accessible recovery notice, and stake/network-isolated device drafts (#279; real Preview-wallet acceptance remains outstanding).
