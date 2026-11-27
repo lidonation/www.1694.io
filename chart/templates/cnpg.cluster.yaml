@@ -26,6 +26,8 @@ spec:
     nodeSelector:
       worker: "true"
   instances: 2
+  # Promote a replica before restarting the primary (no-op with one instance).
+  primaryUpdateMethod: switchover
   imageName: ghcr.io/cloudnative-pg/postgresql:17.5
 
   postgresql:
