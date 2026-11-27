@@ -1,3 +1,4 @@
+import { ClaimModule } from '../drep/claim.module';
 import { Module } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { AuthController } from './auth.controller';
@@ -7,7 +8,7 @@ import { JwtStrategy } from './strategies/jwt.strategy';
 import { SessionStrategy } from './strategies/session.strategy';
 
 @Module({
-  imports: [],
+  imports: [ClaimModule],
   controllers: [AuthController],
   providers: [AuthService, GovtoolsOAuthProvider, JwtStrategy, SessionStrategy],
 })

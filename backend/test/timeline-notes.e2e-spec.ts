@@ -1,3 +1,4 @@
+import { ClaimService } from '../src/drep/claim.service';
 import { INestApplication } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
@@ -182,6 +183,7 @@ describe('Timeline notes HTTP contract', () => {
     const module = await Test.createTestingModule({
       controllers: [DrepController],
       providers: [
+        { provide: ClaimService, useValue: {} },
         SessionStrategy,
         {
           provide: ConfigService,

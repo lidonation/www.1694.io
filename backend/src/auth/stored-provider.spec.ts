@@ -1,3 +1,4 @@
+import { ClaimService } from '../drep/claim.service';
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { JwtModule, JwtService } from '@nestjs/jwt';
@@ -84,6 +85,7 @@ describe('Stored provider HTTP contract', () => {
       ],
       controllers: [AuthController],
       providers: [
+        { provide: ClaimService, useValue: {} },
         AuthService,
         JwtStrategy,
         SessionStrategy,
