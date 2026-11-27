@@ -52,7 +52,83 @@
     "readCip": "Soma CIP-1694"
   },
   "learn": {
-    "cip1694": "CIP-1694"
+    "cip1694": "CIP-1694",
+    "aboutDreps": {
+      "home": "Nyumbani",
+      "learn": "Jifunze",
+      "breadcrumb": "Njia ya ukurasa",
+      "delegationTitle": "Ukabidhi wako",
+      "delegating": "Umekabidhi",
+      "delegationBody": "Umekabidhi kwa {name}. Fuatilia kura zake, au chagua DRep mwingine wakati wowote.",
+      "timeline": "Tazama mfululizo wa matukio yake",
+      "change": "Badilisha DRep",
+      "profileTitle": "Wasifu wako",
+      "profileActive": "Wasifu wako: Amilifu",
+      "profileRetired": "Wasifu wako: Amestaafu",
+      "profileBody": "Sasisha wasifu wako na uwaambie waliokukabidhi jinsi unavyopiga kura.",
+      "edit": "Hariri wasifu wako",
+      "write": "Andika dokezo",
+      "loading": "Inapakia ukabidhi wako…",
+      "unavailable": "Hatukuweza kupakia ukabidhi wako. Bado unaweza kuvinjari DReps.",
+      "noDelegation": "Bado hujakabidhi kwa DRep.",
+      "abstain": "Jizuie kila mara",
+      "noConfidence": "Kutokuwa na imani kila mara",
+      "title": "Kuhusu DReps",
+      "lead": "DRep, yaani mwakilishi aliyekabidhiwa mamlaka ya kupiga kura, hupiga kura kuhusu utawala wa Cardano kwa niaba ya wamiliki wa ada wanaomkabidhi mamlaka hayo.",
+      "contents": "Kwenye ukurasa huu",
+      "whatTitle": "DRep ni nani",
+      "whatBody": "Yeyote anayemiliki ada anaweza kushiriki katika utawala. Unaweza kujisajili kama DRep na kupiga kura mwenyewe, au kukabidhi nguvu yako ya kura kwa DRep unayemwamini. Kukabidhi hakuhamishi ada yako: inabaki kwenye pochi yako, na unaweza kubadilisha chaguo lako wakati wowote.",
+      "votesTitle": "DReps hupigia kura nini",
+      "votesBody": "Hatua ya utawala ni pendekezo linalowasilishwa kwenye mnyororo likiwa na muda wa mwisho. DReps hupigia kura aina saba.",
+      "type": "Aina",
+      "effect": "Inafanya nini",
+      "ratification": "Hatua huidhinishwa inapopata kura za kutosha kabla ya muda wake wa mwisho, na hutekelezwa inapoanza kutumika. Hatua inayopitwa na muda wake huisha.",
+      "howTitle": "Ukabidhi unavyofanya kazi",
+      "steps": {
+        "1": "Tafuta DRep kwenye orodha na usome kura na maelezo yake.",
+        "2": "Unganisha pochi yako na uchague Kabidhi kwenye wasifu wake.",
+        "3": "Idhinisha muamala kwenye pochi yako. Ada ya mtandao huonyeshwa kabla ya kutia sahihi."
+      },
+      "alertTitle": "Ukabidhi hufanyika hapa 1694.io",
+      "alertBody": "Unabaki kwenye tovuti hii. Pochi yako inakuomba uidhinishe muamala mmoja.",
+      "chooseTitle": "Chagua DRep",
+      "chooseBody": "Linganisha DReps kwa nguvu ya kura, shughuli na walichoandika.",
+      "browse": "Tazama DReps wote",
+      "becomeTitle": "Kuwa DRep",
+      "becomeBody": "Usajili hufanyika kwenye GovTool. Baada ya kujisajili, rudi hapa kudai wasifu wako.",
+      "register": "Jisajili kwenye GovTool",
+      "govtoolDisclosure": "Hufungua gov.tools ya mainnet kwenye kichupo kipya",
+      "actions": {
+        "1": {
+          "label": "Hoja ya kutokuwa na imani",
+          "description": "Inatamka kuwa jamii haiamini tena kamati ya katiba"
+        },
+        "2": {
+          "label": "Kusasisha kamati",
+          "description": "Hubadilisha wajumbe, mihula au kiwango cha chini cha kura kinachohitajika katika kamati"
+        },
+        "3": {
+          "label": "Katiba mpya",
+          "description": "Hubadilisha au kurekebisha katiba au masharti yake ya ulinzi"
+        },
+        "4": {
+          "label": "Kuanzisha hard fork",
+          "description": "Huboresha mtandao hadi toleo jipya la itifaki"
+        },
+        "5": {
+          "label": "Kubadilisha vigezo vya itifaki",
+          "description": "Hubadilisha mpangilio kama ada za miamala au ukubwa wa bloku"
+        },
+        "6": {
+          "label": "Utoaji wa fedha kutoka kwenye hazina",
+          "description": "Hutoa malipo ya sarafu za ada kutoka kwenye hazina"
+        },
+        "7": {
+          "label": "Taarifa",
+          "description": "Hurekodi maoni kwenye mnyororo, bila athari ya moja kwa moja"
+        }
+      }
+    }
   },
   "system": {
     "notFound": "Ukurasa haujapatikana"

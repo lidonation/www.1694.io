@@ -52,7 +52,83 @@
     "readCip": "CIP-1694 lesen"
   },
   "learn": {
-    "cip1694": "CIP-1694"
+    "cip1694": "CIP-1694",
+    "aboutDreps": {
+      "home": "Startseite",
+      "learn": "Lernen",
+      "breadcrumb": "Brotkrümelnavigation",
+      "delegationTitle": "Ihre Delegation",
+      "delegating": "Delegiert",
+      "delegationBody": "Sie delegieren an {name}. Verfolgen Sie das Abstimmungsverhalten oder wählen Sie jederzeit einen anderen DRep.",
+      "timeline": "Abstimmungsverlauf ansehen",
+      "change": "DRep wechseln",
+      "profileTitle": "Ihr Profil",
+      "profileActive": "Ihr Profil: Aktiv",
+      "profileRetired": "Ihr Profil: Zurückgetreten",
+      "profileBody": "Halten Sie Ihr Profil aktuell und erklären Sie Delegierenden, wie Sie abstimmen.",
+      "edit": "Profil bearbeiten",
+      "write": "Eine Notiz schreiben",
+      "loading": "Ihre Delegation wird geladen…",
+      "unavailable": "Ihre Delegation konnte nicht geladen werden. Sie können weiterhin DReps ansehen.",
+      "noDelegation": "Sie haben noch nicht an einen DRep delegiert.",
+      "abstain": "Immer enthalten",
+      "noConfidence": "Immer Misstrauen",
+      "title": "Über DReps",
+      "lead": "Ein DRep, ein delegierter Vertreter, stimmt im Namen der ada-Inhaber, die an ihn delegieren, über die Cardano-Governance ab.",
+      "contents": "Auf dieser Seite",
+      "whatTitle": "Was ein DRep ist",
+      "whatBody": "Jeder, der ada hält, kann an der Governance teilnehmen. Sie können sich als DRep registrieren und selbst abstimmen oder Ihr Stimmgewicht an einen DRep delegieren, dem Sie vertrauen. Beim Delegieren werden Ihre ada nicht bewegt: Sie bleiben in Ihrer Wallet, und Sie können Ihre Wahl jederzeit ändern.",
+      "votesTitle": "Worüber DReps abstimmen",
+      "votesBody": "Eine Governance-Aktion ist ein Vorschlag, der mit einer Frist on-chain eingereicht wird. DReps stimmen über sieben Arten ab.",
+      "type": "Art",
+      "effect": "Was sie bewirkt",
+      "ratification": "Eine Aktion ist ratifiziert, wenn sie vor ihrer Frist genügend Stimmen erhält, und in Kraft, sobald sie wirksam wird. Eine Aktion, die ihre Frist verpasst, verfällt.",
+      "howTitle": "Wie Delegation funktioniert",
+      "steps": {
+        "1": "Finden Sie einen DRep im Verzeichnis und lesen Sie seine Abstimmungen und Notizen.",
+        "2": "Verbinden Sie Ihre Wallet und wählen Sie auf dem Profil „Delegieren“.",
+        "3": "Bestätigen Sie die Transaktion in Ihrer Wallet. Die Netzwerkgebühr wird vor dem Signieren angezeigt."
+      },
+      "alertTitle": "Die Delegation findet hier auf 1694.io statt",
+      "alertBody": "Sie bleiben auf dieser Seite. Ihre Wallet bittet Sie, eine Transaktion zu bestätigen.",
+      "chooseTitle": "Einen DRep wählen",
+      "chooseBody": "Vergleichen Sie DReps nach Stimmgewicht, Aktivität und dem, was sie geschrieben haben.",
+      "browse": "Alle DReps ansehen",
+      "becomeTitle": "DRep werden",
+      "becomeBody": "Die Registrierung erfolgt auf GovTool. Kommen Sie danach hierher zurück, um Ihr Profil zu übernehmen.",
+      "register": "Auf GovTool registrieren",
+      "govtoolDisclosure": "Öffnet gov.tools im Mainnet in einem neuen Tab",
+      "actions": {
+        "1": {
+          "label": "Misstrauensantrag",
+          "description": "Erklärt, dass die Community dem Verfassungsausschuss nicht mehr vertraut"
+        },
+        "2": {
+          "label": "Ausschuss ändern",
+          "description": "Ändert Mitglieder, Amtszeiten oder die Abstimmungsschwelle des Ausschusses"
+        },
+        "3": {
+          "label": "Neue Verfassung",
+          "description": "Ersetzt oder ändert die Verfassung oder ihre Leitplanken"
+        },
+        "4": {
+          "label": "Hard-Fork-Einleitung",
+          "description": "Aktualisiert das Netzwerk auf eine neue Protokollversion"
+        },
+        "5": {
+          "label": "Änderung von Protokollparametern",
+          "description": "Ändert eine Einstellung wie Gebühren oder Blockgröße"
+        },
+        "6": {
+          "label": "Treasury-Entnahme",
+          "description": "Zahlt ada aus der Treasury aus"
+        },
+        "7": {
+          "label": "Info",
+          "description": "Hält eine Meinung on-chain fest, ohne direkte Wirkung"
+        }
+      }
+    }
   },
   "system": {
     "notFound": "Seite nicht gefunden"

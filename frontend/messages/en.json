@@ -52,7 +52,83 @@
     "readCip": "Read CIP-1694"
   },
   "learn": {
-    "cip1694": "CIP-1694"
+    "cip1694": "CIP-1694",
+    "aboutDreps": {
+      "home": "Home",
+      "learn": "Learn",
+      "breadcrumb": "Breadcrumb",
+      "delegationTitle": "Your delegation",
+      "delegating": "Delegating",
+      "delegationBody": "You delegate to {name}. Follow how they vote, or choose a different DRep at any time.",
+      "timeline": "View their timeline",
+      "change": "Change DRep",
+      "profileTitle": "Your profile",
+      "profileActive": "Your profile: Active",
+      "profileRetired": "Your profile: Retired",
+      "profileBody": "Keep your profile current and tell delegators how you vote.",
+      "edit": "Edit your profile",
+      "write": "Write a note",
+      "loading": "Loading your delegation…",
+      "unavailable": "We could not load your delegation. You can still browse DReps.",
+      "noDelegation": "You have not delegated to a DRep yet.",
+      "abstain": "Always abstain",
+      "noConfidence": "Always no confidence",
+      "title": "About DReps",
+      "lead": "A DRep, or delegated representative, votes on Cardano governance on behalf of the ada holders who delegate to them.",
+      "contents": "On this page",
+      "whatTitle": "What a DRep is",
+      "whatBody": "Anyone who holds ada can take part in governance. You can register as a DRep and vote yourself, or delegate your voting power to a DRep you trust. Delegating does not move your ada: it stays in your wallet, and you can change your choice at any time.",
+      "votesTitle": "What DReps vote on",
+      "votesBody": "A governance action is a proposal submitted on chain with a deadline. DReps vote on seven types.",
+      "type": "Type",
+      "effect": "What it does",
+      "ratification": "An action is ratified when it gathers enough votes before its deadline, and enacted once it takes effect. An action that misses its deadline expires.",
+      "howTitle": "How delegation works",
+      "steps": {
+        "1": "Find a DRep in the directory and read their votes and notes.",
+        "2": "Connect your wallet and choose Delegate on their profile.",
+        "3": "Approve the transaction in your wallet. The network fee is shown before you sign."
+      },
+      "alertTitle": "Delegation happens here on 1694.io",
+      "alertBody": "You stay on this site. Your wallet asks you to approve one transaction.",
+      "chooseTitle": "Choose a DRep",
+      "chooseBody": "Compare DReps by voting power, activity and what they have written.",
+      "browse": "Browse all DReps",
+      "becomeTitle": "Become a DRep",
+      "becomeBody": "Registration happens on GovTool. After you register, come back here to claim your profile.",
+      "register": "Register on GovTool",
+      "govtoolDisclosure": "Opens gov.tools on mainnet in a new tab",
+      "actions": {
+        "1": {
+          "label": "Motion of no confidence",
+          "description": "States that the community no longer trusts the constitutional committee"
+        },
+        "2": {
+          "label": "Update committee",
+          "description": "Changes the committee’s members, terms or threshold"
+        },
+        "3": {
+          "label": "New constitution",
+          "description": "Replaces or amends the constitution or its guardrails"
+        },
+        "4": {
+          "label": "Hard-fork initiation",
+          "description": "Upgrades the network to a new protocol version"
+        },
+        "5": {
+          "label": "Protocol parameter change",
+          "description": "Changes a setting such as fees or block size"
+        },
+        "6": {
+          "label": "Treasury withdrawal",
+          "description": "Pays ada from the treasury"
+        },
+        "7": {
+          "label": "Info",
+          "description": "Records a view on chain, with no direct effect"
+        }
+      }
+    }
   },
   "system": {
     "notFound": "Page not found"
