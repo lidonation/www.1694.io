@@ -14,6 +14,8 @@ query redesign, indexer schedule changes or remote deployments.
   with a 60-second cache and concurrent-load coalescing. One aggregate, not a
   second full-row fetch, derives the global snapshot epoch independent of
   search/page. Unknown/malformed provenance stays null; failed loads retry.
+  Chain-epoch requests also coalesce; unavailable/invalid provider epochs remain
+  null and retry after a 60-second cooldown. Timeline estimates stay internal.
   No user/account values enter the cache. Metrics changes its `updatedAt`
   from stake-row time to the successful DRep sync marker; `epoch` is global
   for both responses, conservatively null if any DRep has no snapshot.

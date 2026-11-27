@@ -95,3 +95,47 @@ describe('public directory provenance over HTTP', () => {
     }
   });
 });
+
+describe('directory chain epoch request budget', () => {
+  it('coalesces concurrent cold requests', async () => {
+    const getLatestBlock = vi.fn().mockResolvedValue({ epoch: 600 });
+    const service = new GovernanceService({} as any, new ConfigService(), {
+      getLatestBlock,
+    } as any);
+    expect(
+      await Promise.all(
+        Array.from({ length: 10 }, () => service['getCurrentEpoch'](false)),
+      ),
+    ).toEqual(Array(10).fill(600));
+    expect(getLatestBlock).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([null, { epoch: 'bad' }, new Error('offline')])(
+    'caches unknown responses briefly and retries (%s)',
+    async (response) => {
+      vi.useFakeTimers();
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      try {
+        const getLatestBlock =
+          response instanceof Error
+            ? vi.fn().mockRejectedValueOnce(response)
+            : vi.fn().mockResolvedValueOnce(response);
+        getLatestBlock.mockResolvedValue({ epoch: 601 });
+        const service = new GovernanceService({} as any, new ConfigService(), {
+          getLatestBlock,
+        } as any);
+        expect(await service['getCurrentEpoch'](false)).toBeNull();
+        vi.advanceTimersByTime(59_999);
+        expect(await service['getCurrentEpoch'](false)).toBeNull();
+        expect(await service['getCurrentEpoch']()).toBeTypeOf('number');
+        expect(getLatestBlock).toHaveBeenCalledTimes(1);
+        vi.advanceTimersByTime(1);
+        expect(await service['getCurrentEpoch'](false)).toBe(601);
+        expect(getLatestBlock).toHaveBeenCalledTimes(2);
+      } finally {
+        warn.mockRestore();
+        vi.useRealTimers();
+      }
+    },
+  );
+});

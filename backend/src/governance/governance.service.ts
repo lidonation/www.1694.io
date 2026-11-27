@@ -52,6 +52,9 @@ export const TIMELINE_EPOCHS_PER_PAGE = 4;
 export class GovernanceService {
   private currentEpochCached: number | null = null;
   private lastEpochFetchTime: number = 0;
+  private epochRetryAt = 0;
+  private epochInFlight?: Promise<number | null>;
+  private readonly PUBLIC_EPOCH_CACHE_MS = 60_000;
   private readonly CACHE_DURATION = 3600000; // 1 hour
   private readonly EPOCH_ANCHOR_MS: number;
   private readonly EPOCH_DURATION_MS = 432000000; // 5 days
@@ -1015,11 +1018,25 @@ export class GovernanceService {
     if (
       this.currentEpochCached !== null &&
       now - this.lastEpochFetchTime <
-        (allowEstimate ? this.CACHE_DURATION : 60_000)
+        (allowEstimate ? this.CACHE_DURATION : this.PUBLIC_EPOCH_CACHE_MS)
     ) {
       return this.currentEpochCached;
     }
 
+    if (now < this.epochRetryAt)
+      return allowEstimate ? this.getEpochNo(now) : null;
+
+    if (this.epochInFlight === undefined) {
+      this.epochInFlight = this.fetchCurrentEpoch().finally(() => {
+        this.epochInFlight = undefined;
+      });
+    }
+    const epoch = await this.epochInFlight;
+    if (epoch !== null) return epoch;
+    return allowEstimate ? this.getEpochNo(now) : null;
+  }
+
+  private async fetchCurrentEpoch(): Promise<number | null> {
     try {
       const latestBlock = await this.blockfrostService.getLatestBlock();
       if (
@@ -1028,18 +1045,13 @@ export class GovernanceService {
         latestBlock.epoch >= 0
       ) {
         this.currentEpochCached = latestBlock.epoch;
-        this.lastEpochFetchTime = now;
+        this.lastEpochFetchTime = Date.now();
         return this.currentEpochCached;
       }
-    } catch (error) {
-      if (allowEstimate)
-        console.warn(
-          'Failed to fetch latest epoch from Blockfrost, using fallback:',
-          error,
-        );
+    } catch {
+      // Provider failures remain unknown; public traffic must not amplify retries.
     }
-
-    // Fallback based on Mainnet anchor if Blockfrost fails
-    return allowEstimate ? this.getEpochNo(now) : null;
+    this.epochRetryAt = Date.now() + this.PUBLIC_EPOCH_CACHE_MS;
+    return null;
   }
 }
