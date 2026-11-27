@@ -60,4 +60,4 @@ Full shell redesign and wallet network labels remain in their own tickets.
 
 ## Directory metrics (#290)
 
-Implemented locally: concentration and six-epoch DRep turnout with coverage/provenance, unchanged distinct-delegator address count and a five-minute cache. See [contract](specs/directory-metrics.md). Publication approval and deployed Preview data/comparison checks remain; no deployment performed.
+Implemented for release 2.0 review: concentration and six-epoch DRep turnout with coverage/provenance, unchanged distinct-delegator address count and a five-minute cache. See [contract](specs/directory-metrics.md). Deployed Preview data/comparison checks remain; no deployment performed.
