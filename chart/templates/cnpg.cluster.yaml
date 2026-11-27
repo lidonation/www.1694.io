@@ -28,7 +28,10 @@ spec:
   instances: 2
   # Promote a replica before restarting the primary (no-op with one instance).
   primaryUpdateMethod: switchover
-  imageName: ghcr.io/cloudnative-pg/postgresql:17.5
+  # 17.12 on Debian 13 (trixie), the same OS as the 18.x images. A later
+  # pg_upgrade to 18 runs the old 17 binaries inside the new image, so both
+  # must share an OS: the 17.5 (Debian 11) binaries cannot load there.
+  imageName: ghcr.io/cloudnative-pg/postgresql:17.12-system-trixie@sha256:0f34d3fb12f415713ec94c3f2aa8295c7975f7114a0a8d360f26c958253bd032
 
   postgresql:
     parameters:
