@@ -146,7 +146,8 @@ describe('header dropdowns', () => {
         `header button[aria-label="${messages[locale].shell.theme}: ${messages[locale].shell.light}"]`,
       ).should('exist');
       cy.get('[data-testid=header-wallet-button]')
-        .should('have.attr', 'aria-label', messages[locale].walletMenu.wallet)
+        .should('have.length', 1)
+        .and('have.attr', 'aria-label', messages[locale].walletMenu.wallet)
         .click();
       cy.contains('[role=menu]', messages[locale].walletMenu.noWallet).should(
         'be.visible',
@@ -155,7 +156,9 @@ describe('header dropdowns', () => {
         .should('have.length', 1)
         .and('contain', messages[locale].walletMenu.connect);
       cy.press(Cypress.Keyboard.Keys.ESC);
-      cy.get('[data-testid=header-notifications-button]').click();
+      cy.get('[data-testid=header-notifications-button]')
+        .should('have.length', 1)
+        .click();
       cy.contains(
         '[role=dialog]',
         messages[locale].notificationMenu.signedOut,

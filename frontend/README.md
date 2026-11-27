@@ -367,3 +367,36 @@ They are wired into existing CI test jobs. A temporary broken assertion in
 the assertion was restored. The operator still needs to verify the pinned image
 starts on the runner, measure full CI duration, check target/event selection and
 confirm a red remote run exposes its artifacts. Do not deploy to verify this job.
+
+## About DReps reading page
+
+`/dreps` uses the shared shell and UI primitives. Page-specific strings live in
+`learn.aboutDreps` in all six locale catalogs. Visitor copy was transcribed from
+Penpot file `567e025f-9099-812e-8008-f346ae1e37b3`, page `09 Learn`, revision 2192
+([About DReps board](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=ca3cd1cc-cca9-5ba7-8c55-c8c508615f69&board-id=af8d0047-9bcc-5927-9580-6d2547b02eeb)).
+The five non-English catalogs remain drafts pending community review in #270.
+The connected/owner boards exist in English; their localized state and fallback
+strings are also drafts. Keep the ICU `{name}` placeholder in delegation copy.
+
+The fourth section reuses the wallet, ownership and delegation hooks used by
+existing account UI; the Home DRep band does not exist yet. Ownership must be
+confirmed before showing profile actions. Loading, errors and an absent delegation
+never produce a fabricated timeline link; special always-abstain/no-confidence
+choices do not have a profile timeline. Owner status comes from the profile record,
+not from the fact of ownership. Delegation cache keys include the stake credential.
+
+Reference widths and the 720 px reading measure follow spec 03 sections 6.1/6.4.
+Use `min-[96rem]` for the wide override, not mixed px/rem breakpoint units: Tailwind
+sorts the latter ahead of `lg`, letting the narrower grid win at 1536 px. Space
+utilities use the generated `space-1` through `space-9` token names. Stable section
+fragments are `what-is-a-drep`, `what-dreps-vote-on`, `how-delegation-works`,
+`choose-a-drep`, and (except for owners) `become-a-drep`.
+
+`cypress/e2e/AboutDReps/aboutDreps.cy.ts` checks every locale at 375, 768, 1280
+and 1536 px in both themes, plus the connected/owner variants in English. It uses
+checksum-valid synthetic credentials and the existing login-file rehydration path;
+all backend requests are stubbed and no transaction is signed or submitted. The
+spec also runs real-browser axe checks and verifies the contents keyboard journey.
+Run it with the production browser harness documented above, or select this spec
+against an isolated production server with matching `CYPRESS_BASE_URL`,
+`CYPRESS_BACKEND_URL` and the build-time `NEXT_PUBLIC_BASE_URL_API`.

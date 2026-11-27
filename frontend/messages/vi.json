@@ -52,7 +52,83 @@
     "readCip": "Đọc CIP-1694"
   },
   "learn": {
-    "cip1694": "CIP-1694"
+    "cip1694": "CIP-1694",
+    "aboutDreps": {
+      "home": "Trang chủ",
+      "learn": "Tìm hiểu",
+      "breadcrumb": "Đường dẫn điều hướng",
+      "delegationTitle": "Ủy quyền của bạn",
+      "delegating": "Đang ủy quyền",
+      "delegationBody": "Bạn ủy quyền cho {name}. Theo dõi cách họ bỏ phiếu hoặc chọn DRep khác bất cứ lúc nào.",
+      "timeline": "Xem dòng thời gian của họ",
+      "change": "Đổi DRep",
+      "profileTitle": "Hồ sơ của bạn",
+      "profileActive": "Hồ sơ của bạn: Đang hoạt động",
+      "profileRetired": "Hồ sơ của bạn: Đã nghỉ",
+      "profileBody": "Cập nhật hồ sơ và cho người ủy quyền biết cách bạn bỏ phiếu.",
+      "edit": "Chỉnh sửa hồ sơ",
+      "write": "Viết ghi chú",
+      "loading": "Đang tải thông tin ủy quyền…",
+      "unavailable": "Không thể tải thông tin ủy quyền. Bạn vẫn có thể duyệt các DRep.",
+      "noDelegation": "Bạn chưa ủy quyền cho DRep nào.",
+      "abstain": "Luôn bỏ phiếu trắng",
+      "noConfidence": "Luôn bất tín nhiệm",
+      "title": "Về DRep",
+      "lead": "DRep, hay đại diện được ủy quyền, bỏ phiếu về quản trị Cardano thay mặt những người nắm giữ ada đã ủy quyền cho họ.",
+      "contents": "Trên trang này",
+      "whatTitle": "DRep là gì",
+      "whatBody": "Bất kỳ ai nắm giữ ada đều có thể tham gia quản trị. Bạn có thể đăng ký làm DRep và tự bỏ phiếu, hoặc ủy quyền quyền biểu quyết cho một DRep mà bạn tin tưởng. Ủy quyền không di chuyển ada của bạn: ada vẫn nằm trong ví, và bạn có thể đổi lựa chọn bất cứ lúc nào.",
+      "votesTitle": "DRep bỏ phiếu về điều gì",
+      "votesBody": "Hành động quản trị là một đề xuất được gửi on-chain kèm thời hạn. DRep bỏ phiếu về bảy loại hành động này.",
+      "type": "Loại",
+      "effect": "Tác dụng",
+      "ratification": "Một hành động được phê chuẩn khi thu đủ phiếu trước thời hạn, và được thực thi khi có hiệu lực. Hành động quá hạn sẽ hết hiệu lực.",
+      "howTitle": "Ủy quyền diễn ra thế nào",
+      "steps": {
+        "1": "Tìm một DRep trong danh bạ và đọc các phiếu bầu, ghi chú của họ.",
+        "2": "Kết nối ví và chọn Ủy quyền trên hồ sơ của họ.",
+        "3": "Phê duyệt giao dịch trong ví. Phí mạng được hiển thị trước khi bạn ký."
+      },
+      "alertTitle": "Việc ủy quyền diễn ra ngay trên 1694.io",
+      "alertBody": "Bạn vẫn ở trên trang này. Ví sẽ yêu cầu bạn phê duyệt một giao dịch.",
+      "chooseTitle": "Chọn một DRep",
+      "chooseBody": "So sánh các DRep theo quyền biểu quyết, hoạt động và những gì họ đã viết.",
+      "browse": "Xem tất cả DRep",
+      "becomeTitle": "Trở thành DRep",
+      "becomeBody": "Việc đăng ký diễn ra trên GovTool. Sau khi đăng ký, hãy quay lại đây để xác nhận quyền quản lý hồ sơ của bạn.",
+      "register": "Đăng ký trên GovTool",
+      "govtoolDisclosure": "Mở gov.tools trên mainnet trong thẻ mới",
+      "actions": {
+        "1": {
+          "label": "Kiến nghị bất tín nhiệm",
+          "description": "Tuyên bố cộng đồng không còn tin tưởng ủy ban hiến pháp"
+        },
+        "2": {
+          "label": "Cập nhật ủy ban",
+          "description": "Thay đổi thành viên, nhiệm kỳ hoặc ngưỡng của ủy ban"
+        },
+        "3": {
+          "label": "Hiến pháp mới",
+          "description": "Thay thế hoặc sửa đổi hiến pháp hay các nguyên tắc bảo vệ"
+        },
+        "4": {
+          "label": "Khởi động hard fork",
+          "description": "Nâng cấp mạng lên phiên bản giao thức mới"
+        },
+        "5": {
+          "label": "Thay đổi tham số giao thức",
+          "description": "Thay đổi một thiết lập như phí hoặc kích thước khối"
+        },
+        "6": {
+          "label": "Rút tiền ngân khố",
+          "description": "Chi ada từ ngân khố"
+        },
+        "7": {
+          "label": "Thông tin",
+          "description": "Ghi nhận một quan điểm on-chain, không có tác động trực tiếp"
+        }
+      }
+    }
   },
   "system": {
     "notFound": "Không tìm thấy trang"

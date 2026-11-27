@@ -52,7 +52,83 @@
     "readCip": "阅读 CIP-1694"
   },
   "learn": {
-    "cip1694": "CIP-1694"
+    "cip1694": "CIP-1694",
+    "aboutDreps": {
+      "home": "首页",
+      "learn": "学习",
+      "breadcrumb": "面包屑导航",
+      "delegationTitle": "你的委托",
+      "delegating": "委托中",
+      "delegationBody": "你已委托给{name}。你可以关注其投票，或随时选择其他 DRep。",
+      "timeline": "查看其时间线",
+      "change": "更换 DRep",
+      "profileTitle": "你的档案",
+      "profileActive": "你的档案：活跃",
+      "profileRetired": "你的档案：已退任",
+      "profileBody": "保持档案更新，并告诉委托者你如何投票。",
+      "edit": "编辑档案",
+      "write": "写一则笔记",
+      "loading": "正在加载你的委托…",
+      "unavailable": "无法加载你的委托。你仍可浏览 DRep。",
+      "noDelegation": "你尚未委托给 DRep。",
+      "abstain": "始终弃权",
+      "noConfidence": "始终不信任",
+      "title": "关于 DRep",
+      "lead": "DRep（委托代表）代表将投票权委托给自己的 ada 持有者，参与 Cardano 治理投票。",
+      "contents": "本页内容",
+      "whatTitle": "什么是 DRep",
+      "whatBody": "任何持有 ada 的人都可以参与治理。你可以注册成为 DRep 并亲自投票，也可以把投票权委托给你信任的 DRep。委托不会转移你的 ada：它仍留在你的钱包中，你可以随时更改选择。",
+      "votesTitle": "DRep 对什么投票",
+      "votesBody": "治理行动是提交到链上并设有截止期限的提案。DRep 对七类治理行动进行投票。",
+      "type": "类型",
+      "effect": "作用",
+      "ratification": "治理行动在截止期限前获得足够票数后获批，并在生效时得到执行。未能在截止期限前获批的行动将失效。",
+      "howTitle": "委托如何运作",
+      "steps": {
+        "1": "在名录中找到一位 DRep，阅读其投票和笔记。",
+        "2": "连接钱包，在其档案中选择“委托”。",
+        "3": "在钱包中批准交易。签名前会显示网络费用。"
+      },
+      "alertTitle": "委托就在 1694.io 上完成",
+      "alertBody": "你无需离开本站。钱包会请你批准一笔交易。",
+      "chooseTitle": "选择 DRep",
+      "chooseBody": "按投票权、活跃度和所写内容比较 DRep。",
+      "browse": "浏览全部 DRep",
+      "becomeTitle": "成为 DRep",
+      "becomeBody": "注册在 GovTool 上进行。注册后，请回到这里认领你的档案。",
+      "register": "在 GovTool 上注册",
+      "govtoolDisclosure": "在新标签页中打开主网的 gov.tools",
+      "actions": {
+        "1": {
+          "label": "不信任动议",
+          "description": "表明社区不再信任宪法委员会"
+        },
+        "2": {
+          "label": "更新委员会",
+          "description": "更改委员会的成员、任期或投票通过门槛"
+        },
+        "3": {
+          "label": "新宪法",
+          "description": "替换或修订宪法或其护栏"
+        },
+        "4": {
+          "label": "发起硬分叉",
+          "description": "将网络升级到新的协议版本"
+        },
+        "5": {
+          "label": "更改协议参数",
+          "description": "更改费用或区块大小等设置"
+        },
+        "6": {
+          "label": "国库提款",
+          "description": "从国库支付 ada"
+        },
+        "7": {
+          "label": "信息",
+          "description": "在链上记录一种观点，没有直接效力"
+        }
+      }
+    }
   },
   "system": {
     "notFound": "未找到页面"
