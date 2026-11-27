@@ -9,7 +9,7 @@ interface UseGetOwnershipProps {
 }
 
 export const useGetOwnership = ({ drepId, voterId }: UseGetOwnershipProps) => {
-  const { data, isLoading, isError } = useQuery({
+  const { data, isLoading, isFetching, isError, refetch } = useQuery({
     queryKey: ['ownership', drepId, voterId],
     queryFn: async () => {
       const convertedDrepId = convertDrepPhraseToCIP105Legacy(drepId);
@@ -31,5 +31,11 @@ export const useGetOwnership = ({ drepId, voterId }: UseGetOwnershipProps) => {
     refetchOnWindowFocus: false,
   });
 
-  return { isOwnershipLoading: isLoading, isError, ownership: data };
+  return {
+    isOwnershipLoading: isLoading,
+    isOwnershipFetching: isFetching,
+    isError,
+    ownership: data,
+    refetch,
+  };
 };

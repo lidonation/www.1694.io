@@ -1,4 +1,5 @@
 'use client';
+import { useAccountDraftKey } from '@/hooks/useAccountDraftKey';
 import React, { useEffect, useState } from 'react';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -22,6 +23,7 @@ const FormSchema = z.object({
 type InputType = z.infer<typeof FormSchema>;
 
 const UpdateProfileStep4 = () => {
+  const draftKey = useAccountDraftKey();
   const {
     user: {
       dRepClaimInfo: { dRepIDToClaimBech32, dRepToBeClaimedJsonLd },
@@ -91,15 +93,15 @@ const UpdateProfileStep4 = () => {
   }, [dRepToBeClaimedJsonLd, refresh]);
 
   const resetDraft = async () => {
-    removeItemFromLocalStorage('isUpdating');
-    await deleteItemFromIndexedDB('metadataJsonLd');
-    await deleteItemFromIndexedDB('metadataJsonHash');
+    removeItemFromLocalStorage(draftKey('isUpdating'));
+    await deleteItemFromIndexedDB(draftKey('metadataJsonLd'));
+    await deleteItemFromIndexedDB(draftKey('metadataJsonHash'));
   };
 
   const saveProfile: SubmitHandler<InputType> = async (data) => {
     try {
       //is local change
-      if (getItemFromLocalStorage('isUpdating')) {
+      if (getItemFromLocalStorage(draftKey('isUpdating'))) {
         setIsSubmittingMetadata(true);
       } else {
         //just redirect to success page

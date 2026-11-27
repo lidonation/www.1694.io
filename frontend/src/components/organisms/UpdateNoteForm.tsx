@@ -1,4 +1,5 @@
 'use client';
+import { useAccountFormDraft } from '@/hooks/useAccountFormDraft';
 import React, { useEffect, useState } from 'react';
 import { addressHexToBech32 } from '@/lib/cardano/address';
 import { z } from 'zod';
@@ -27,6 +28,8 @@ const UpdateNoteForm = ({ noteId, initialValues }) => {
     handleSubmit,
     control,
     formState: { errors },
+    reset,
+    watch,
   } = useForm<InputType>({
     resolver: zodResolver(FormSchema),
     defaultValues: { postText: '' },
@@ -67,6 +70,7 @@ const UpdateNoteForm = ({ noteId, initialValues }) => {
       };
       await mutation.mutateAsync({ noteId: noteId, note: updatedNote });
 
+      clearDraft();
       addSuccessAlert('Note Updated Successfully!');
       setIsLoading(false);
     } catch (error) {
@@ -78,6 +82,13 @@ const UpdateNoteForm = ({ noteId, initialValues }) => {
   const onError = (err) => {
     console.log(err);
   };
+
+  const clearDraft = useAccountFormDraft(
+    `note:${noteId}`,
+    watch,
+    reset,
+    initialValues,
+  );
 
   return (
     <form

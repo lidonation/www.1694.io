@@ -1,4 +1,5 @@
 'use client';
+import { useAccountDraftKey } from '@/hooks/useAccountDraftKey';
 import type { AuthResult } from '../../types/auth';
 import React, {
   createContext,
@@ -48,6 +49,8 @@ import getFirstEpoch from '@/services/requests/getFIrstEpoch';
 import { getItemFromIndexedDB } from '@/lib/indexedDb';
 import { ProfileWorkflowStepKey } from '@/lib/enums';
 import { SignedInNotice } from '@/components/organisms/SignedInNotice';
+import { NotDRepErrorModal } from '@/components/organisms/NotDRepErrorModal';
+import { WalletSessionNotice } from '@/components/organisms/WalletSessionNotice';
 import { UserLoginModal } from '@/components/organisms/UserLoginModal';
 import {
   ActionModal,
@@ -334,42 +337,95 @@ interface GlobalProviderProps {
 
 const GlobalContext = createContext<GlobalContextType | undefined>(undefined);
 
+const INITIAL_USER = {
+  dRepClaimInfo: {
+    dRepIDToClaimBech32: null,
+    isCurrentlyClaiming: 'no',
+    isCurrentOwnerOfDRepToClaim: false,
+    isDRepTobeClaimedRegistered: false,
+    dRepToBeClaimedJsonLd: null,
+    isFetchingMetadataForClaim: false,
+    dRepToBeClaimedJsonLdHash: null,
+  },
+  drepMetadata: {
+    jsonLd: null,
+    jsonLdHash: null,
+  },
+  signatureData: {
+    currentSignatureId: null,
+  },
+  dRepProfilesClaimed: [],
+  dRepClaimProgress: {
+    currentRegistrationStep: 0,
+    [ProfileWorkflowStepKey.PROFILE]: 'pending',
+    [ProfileWorkflowStepKey.SIGNATURES]: 'pending',
+    [ProfileWorkflowStepKey.SOCIALS]: 'pending',
+    [ProfileWorkflowStepKey.REVIEW]: 'pending',
+  },
+  externalLogins: {
+    [OAuthProviderType.GOVTOOLS]: {
+      jwt: null,
+      expiresAt: undefined,
+      metadata: null,
+    },
+  },
+} as UserInfo;
+
 export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
+  const { accountInfo } = useAuth();
   const [signedInAddress, setSignedInAddress] = useState<string | null>(null);
+  const stakeAddress = accountInfo?.stakeKeyBech32;
+  useEffect(() => {
+    if (!signedInAddress || signedInAddress !== stakeAddress) return;
+    const frame = requestAnimationFrame(() =>
+      document.querySelector<HTMLElement>('[data-wallet-trigger]')?.focus(),
+    );
+    return () => cancelAnimationFrame(frame);
+  }, [signedInAddress, stakeAddress]);
+  return (
+    <AccountGlobalProvider
+      signedInAddress={signedInAddress}
+      setSignedInAddress={setSignedInAddress}
+      key={accountInfo?.stakeKeyBech32 ?? 'signed-out'}
+    >
+      {children}
+    </AccountGlobalProvider>
+  );
+};
+
+const AccountGlobalProvider: React.FC<
+  GlobalProviderProps & {
+    signedInAddress: string | null;
+    setSignedInAddress: React.Dispatch<React.SetStateAction<string | null>>;
+  }
+> = ({ children, signedInAddress, setSignedInAddress }) => {
+  const draftKey = useAccountDraftKey();
   const pathname = usePathname();
-  const [user, setUser] = useState<UserInfo>({
-    dRepClaimInfo: {
-      dRepIDToClaimBech32: null,
-      isCurrentlyClaiming: 'no',
-      isCurrentOwnerOfDRepToClaim: false,
-      isDRepTobeClaimedRegistered: false,
-      dRepToBeClaimedJsonLd: null,
-      isFetchingMetadataForClaim: false,
-      dRepToBeClaimedJsonLdHash: null,
-    },
-    drepMetadata: {
-      jsonLd: null,
-      jsonLdHash: null,
-    },
-    signatureData: {
-      currentSignatureId: null,
-    },
-    dRepProfilesClaimed: [],
-    dRepClaimProgress: {
-      currentRegistrationStep: 0,
-      [ProfileWorkflowStepKey.PROFILE]: 'pending',
-      [ProfileWorkflowStepKey.SIGNATURES]: 'pending',
-      [ProfileWorkflowStepKey.SOCIALS]: 'pending',
-      [ProfileWorkflowStepKey.REVIEW]: 'pending',
-    },
-    externalLogins: {
-      [OAuthProviderType.GOVTOOLS]: {
-        jwt: null,
-        expiresAt: undefined,
-        metadata: null,
-      },
-    },
-  } as UserInfo);
+  // Captured at mount so this account's tree never writes into the next owner's draft.
+  const profileDraftKey = draftKey('profile-context');
+  const [user, setUser] = useState<UserInfo>(() => {
+    const defaults = INITIAL_USER;
+    const key = profileDraftKey;
+    try {
+      const saved = key ? localStorage.getItem(key) : null;
+      return saved ? { ...defaults, ...JSON.parse(saved) } : defaults;
+    } catch {
+      return defaults;
+    }
+  });
+  useEffect(() => {
+    const key = profileDraftKey;
+    if (!key) return;
+    const { dRepClaimInfo, drepMetadata, dRepClaimProgress } = user;
+    try {
+      localStorage.setItem(
+        key,
+        JSON.stringify({ dRepClaimInfo, drepMetadata, dRepClaimProgress }),
+      );
+    } catch {
+      /* Editing remains available when device storage is unavailable. */
+    }
+  }, [user, profileDraftKey]);
   const drepIdBeingClaimedRef = useRef<string | null>(null);
   const hasInitializedUpdateDataRef = useRef(false);
   //for fns that nned quick access to the wallet state
@@ -425,6 +481,8 @@ export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
     activeProvider,
     walletApi,
     walletBeingConnected,
+    sessionChange,
+    dismissSessionChange,
   } = useAuth();
 
   const { oAuthProviders } = useOAuth(wallet.stakeKeyBech32);
@@ -471,7 +529,7 @@ export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
       setWallet(walletFromAccount(accountInfo));
     } else {
       setWallet((prevWallet) => ({
-        ...prevWallet,
+        ...walletFromAccount({}),
         isConnecting: isAuthenticating,
         isConnected: isAuthenticated,
         walletBeingConnected,
@@ -480,7 +538,7 @@ export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
   }
   // Functions that need the latest connected wallet read it from this ref.
   useEffect(() => {
-    if (isWalletAuthenticated) walletRef.current = wallet;
+    walletRef.current = wallet;
   }, [wallet, isWalletAuthenticated]);
 
   useEffect(() => {
@@ -555,7 +613,10 @@ export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
     params?: any,
   ): Promise<AuthResult> => {
     try {
-      return await authenticate(method, params);
+      const result = await authenticate(method, params);
+      if (result.success)
+        setSignedInAddress(result.accountInfo?.stakeKeyBech32 ?? null);
+      return result;
     } catch (error) {
       console.error('Error connecting wallet:', error);
       return {
@@ -571,8 +632,12 @@ export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
   };
 
   const handleRefreshUserJsonLd = async () => {
-    const locallySavedJsonld = await getItemFromIndexedDB('metadataJsonLd');
-    const locallySavedHash = await getItemFromIndexedDB('metadataJsonHash');
+    const locallySavedJsonld = await getItemFromIndexedDB(
+      draftKey('metadataJsonLd'),
+    );
+    const locallySavedHash = await getItemFromIndexedDB(
+      draftKey('metadataJsonHash'),
+    );
     if (locallySavedHash) {
       setUser((prevUser) => ({
         ...prevUser,
@@ -856,9 +921,11 @@ export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
     jsonLdHash: string;
   }> => {
     try {
-      if (getItemFromLocalStorage('isUpdating')) {
-        const metadata = await getItemFromIndexedDB('metadataJsonLd');
-        const metadataHash = await getItemFromIndexedDB('metadataJsonHash');
+      if (getItemFromLocalStorage(draftKey('isUpdating'))) {
+        const metadata = await getItemFromIndexedDB(draftKey('metadataJsonLd'));
+        const metadataHash = await getItemFromIndexedDB(
+          draftKey('metadataJsonHash'),
+        );
         if (!metadata && !metadataHash) {
           const fetchedMetadata = await getDRepMetadata(dRepBech32);
           const fetchedMetadataHash = blake2bHex(
@@ -944,7 +1011,7 @@ export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
               dRepToBeClaimedJsonLdHash: null,
             };
             drepIdBeingClaimedRef.current = null;
-            removeItemFromLocalStorage(DREP_ID_CLAIM_LS_KEY);
+            removeItemFromLocalStorage(draftKey(DREP_ID_CLAIM_LS_KEY));
             break;
           default:
             console.log('unknown claiming status');
@@ -960,7 +1027,7 @@ export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
           drepIdBeingClaimedRef.current =
             userInfo.dRepClaimInfo.dRepIDToClaimBech32;
           setItemToLocalStorage(
-            DREP_ID_CLAIM_LS_KEY,
+            draftKey(DREP_ID_CLAIM_LS_KEY),
             userInfo.dRepClaimInfo.dRepIDToClaimBech32,
           );
         }
@@ -1001,14 +1068,14 @@ export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
     //auto set the drep to be claimed from local storage
     if (hasInitializedUpdateDataRef.current) return;
     const dRepIdToClaimBech32 = getItemFromLocalStorage(
-      DREP_ID_CLAIM_LS_KEY,
+      draftKey(DREP_ID_CLAIM_LS_KEY),
     ) as string;
     const isOnUpdatePage = pathname.includes(
       `/${currentLocale}/dreps/workflow/profile/update`,
     );
     if (
       dRepIdToClaimBech32 &&
-      getItemFromLocalStorage('isUpdating') &&
+      getItemFromLocalStorage(draftKey('isUpdating')) &&
       isOnUpdatePage &&
       walletRef.current.isConnected
     ) {
@@ -1229,13 +1296,36 @@ export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
       value={{ ...walletContextValue, ...modalContextValue }}
     >
       {children}
-      {signedInAddress && isAuthenticated && (
-        <SignedInNotice
-          address={signedInAddress}
-          onDismiss={() => setSignedInAddress(null)}
+      {signedInAddress &&
+        signedInAddress === accountInfo?.stakeKeyBech32 &&
+        isAuthenticated && (
+          <SignedInNotice
+            address={signedInAddress}
+            onDismiss={() => setSignedInAddress(null)}
+          />
+        )}
+      {sessionChange && sessionChange.reason !== 'wrong_network' && (
+        <WalletSessionNotice
+          change={sessionChange}
+          onDismiss={dismissSessionChange}
+          onSignIn={() => {
+            dismissSessionChange();
+            openModal(ModalType.LOGIN);
+          }}
         />
       )}
-      {modalState.loginModal.isOpen && (
+      {sessionChange?.reason === 'wrong_network' && (
+        <UserLoginModal
+          initialNetworkChange={{
+            walletNetwork: sessionChange.walletNetwork,
+            expectedNetwork: sessionChange.expectedNetwork,
+            walletId: sessionChange.walletId,
+          }}
+          onClose={dismissSessionChange}
+          onSignedIn={setSignedInAddress}
+        />
+      )}
+      {!sessionChange && modalState.loginModal.isOpen && (
         <UserLoginModal
           hideCloseButton={modalState.loginModal.hideCloseButton}
           onClose={() => closeModal(ModalType.LOGIN)}
@@ -1243,6 +1333,13 @@ export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
         />
       )}
 
+      {modalState.drepErrorModal.isOpen && (
+        <NotDRepErrorModal
+          onConfirm={() => closeModal(ModalType.DREP_ERROR)}
+          onCancel={() => closeModal(ModalType.DREP_ERROR)}
+          onClose={() => closeModal(ModalType.DREP_ERROR)}
+        />
+      )}
       {modalState.usernameModal.isOpen && (
         <GovToolUserNameModal
           hideCloseButton={modalState.usernameModal.hideCloseButton}

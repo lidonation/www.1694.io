@@ -1,4 +1,5 @@
 'use client';
+import { useAccountDraftKey } from '@/hooks/useAccountDraftKey';
 import React, { useState } from 'react';
 import { votingOptionLabel } from '@/lib/drepDisplay';
 import {
@@ -10,7 +11,6 @@ import {
   Tooltip,
   Box,
 } from '@mui/material';
-import Link from 'next/link';
 import {
   checkStatus,
   compareDRepIDs,
@@ -36,7 +36,8 @@ import MetadataEditor from './MetadataEditor';
 import SubmitMetadataModal from './SubmitMetadataModal';
 import DRepAvatarCard from './DRepAvatarCard';
 import DRepIdHolder from './DRepIdHolder';
-import ClaimProfileButton from './ClaimProfileButton';
+import { OwnershipBand } from '@/components/ownership/OwnershipBand';
+import { useProfileOwnership } from '@/hooks/useProfileOwnership';
 import { useGetDRepMetadataQuery } from '@/hooks/useGetDRepMetadataQuery';
 import { useGetAdaHolderCurrentDelegationQuery } from '@/hooks/useGetAdaHolderCurrentDelegationQuery';
 import { useDelegateTodRep } from '@/hooks/useDelegateToDRep';
@@ -58,10 +59,10 @@ const DynamicDRepProfileCard: React.FC<DynamicDRepProfileCardProps> = ({
   voterId,
   loading,
 }) => {
+  const draftKey = useAccountDraftKey();
   const { isMobile } = useScreenDimension();
   const {
     wallet: { stakeKey, isConnected },
-    user: { dRepProfilesClaimed },
     setUserInfo,
   } = useWallet();
   const { openModal } = useModals();
@@ -81,9 +82,8 @@ const DynamicDRepProfileCard: React.FC<DynamicDRepProfileCardProps> = ({
     drep?.type === 'scripted' ||
     drep?.type === 'voting_option' ||
     drep?.drep_id;
-  const isOwner = dRepProfilesClaimed?.some(
-    (claimedDRep) => claimedDRep?.claimedDRepBech32 === drep?.view,
-  );
+  const ownership = useProfileOwnership(drep?.view || voterId || '');
+  const isOwner = ownership.state === 'owner-claimed';
 
   const activeMetadata = metadata || drep?.metadata?.json_metadata;
 
@@ -110,14 +110,14 @@ const DynamicDRepProfileCard: React.FC<DynamicDRepProfileCardProps> = ({
           dRepIDToClaimBech32: drep?.view,
         },
       });
-      setItemToLocalStorage('isUpdating', true);
+      setItemToLocalStorage(draftKey('isUpdating'), true);
     }
   };
 
   const resetDraft = async () => {
-    removeItemFromLocalStorage('isUpdating');
-    await deleteItemFromIndexedDB('metadataJsonLd');
-    await deleteItemFromIndexedDB('metadataJsonHash');
+    removeItemFromLocalStorage(draftKey('isUpdating'));
+    await deleteItemFromIndexedDB(draftKey('metadataJsonLd'));
+    await deleteItemFromIndexedDB(draftKey('metadataJsonHash'));
   };
 
   const renderStatusChips = () => (
@@ -146,7 +146,10 @@ const DynamicDRepProfileCard: React.FC<DynamicDRepProfileCardProps> = ({
   );
 
   const renderUnsavedChanges = () => {
-    if (!getItemFromLocalStorage('isUpdating') || isSubmittingMetadata)
+    if (
+      !getItemFromLocalStorage(draftKey('isUpdating')) ||
+      isSubmittingMetadata
+    )
       return null;
 
     return (
@@ -233,15 +236,15 @@ const DynamicDRepProfileCard: React.FC<DynamicDRepProfileCardProps> = ({
 
         {renderStatusChips()}
 
+        <OwnershipBand
+          {...ownership}
+          drepId={drep?.view || voterId}
+          onSignIn={() => openModal(ModalType.LOGIN)}
+          onRetry={ownership.retry}
+          onEdit={handleEditProfile}
+        />
+
         <Box className="flex flex-wrap gap-2">
-          {!isClaimed && drep?.view && (
-            <ClaimProfileButton
-              size="small"
-              className="w-fit"
-              label="Claim profile"
-              drepToBeClaimed={drep?.view}
-            />
-          )}
           {!isDelegated && (
             <Button
               size="small"
@@ -429,21 +432,6 @@ const DynamicDRepProfileCard: React.FC<DynamicDRepProfileCardProps> = ({
               >
                 {isConnected ? 'Edit Metadata' : 'Login to update'}
               </Button>
-              {isConnected && isOwner && (
-                <Link
-                  href="/dreps/workflow/profile/update/step1"
-                  onClick={handleEditProfile}
-                  className="w-fit"
-                >
-                  <Button
-                    className="w-fit"
-                    variant="outlined"
-                    bgcolor="transparent"
-                  >
-                    Edit Profile
-                  </Button>
-                </Link>
-              )}
             </div>
           )}
         </Box>

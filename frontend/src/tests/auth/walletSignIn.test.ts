@@ -2,6 +2,10 @@ import { beforeEach, expect, test, vi } from 'vitest';
 import { CardanoMeshProvider } from '@/auth/providers/cardanoMeshProvider';
 import { AuthenticationService } from '@/auth/authService';
 import { AuthMethod } from '../../../types/auth';
+vi.mock('@/lib/cardano/address', async (original) => ({
+  ...(await original<typeof import('@/lib/cardano/address')>()),
+  addressHexToBech32: () => 'stake1test',
+}));
 
 const mocks = vi.hoisted(() => ({
   enable: vi.fn(),
@@ -39,6 +43,7 @@ beforeEach(() => {
   window.cardano = {
     eternl: {
       enable: vi.fn().mockResolvedValue({
+        getNetworkId: mocks.getNetworkId,
         getChangeAddress: async () => 'addressHex',
         getRewardAddresses: async () => ['rewardHex'],
         signData: mocks.signData,

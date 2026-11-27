@@ -1,3 +1,4 @@
+import { scopedStorageKey } from './accountDrafts';
 import { IDBPDatabase, openDB } from 'idb';
 
 let db: IDBPDatabase;
@@ -17,7 +18,10 @@ async function initDB() {
 
 initDB();
 
-async function setItemToIndexedDB(key: string, value: any) {
+async function setItemToIndexedDB(key: string | null, value: any) {
+  const scoped = scopedStorageKey(key);
+  if (!scoped) return null;
+  key = scoped;
   try {
     if (!db) {
       await initDB();
@@ -58,7 +62,10 @@ async function setFileToIndexedDB(key: string, file: File) {
   }
 }
 
-async function getItemFromIndexedDB(key: string) {
+async function getItemFromIndexedDB(key: string | null) {
+  const scoped = scopedStorageKey(key);
+  if (!scoped) return null;
+  key = scoped;
   if (!db) {
     await initDB();
   }
@@ -82,7 +89,10 @@ async function getFileFromIndexedDB(key: string) {
   });
 }
 
-async function deleteItemFromIndexedDB(key: string) {
+async function deleteItemFromIndexedDB(key: string | null) {
+  const scoped = scopedStorageKey(key);
+  if (!scoped) return null;
+  key = scoped;
   if (!db) {
     await initDB();
   }

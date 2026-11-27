@@ -1,4 +1,6 @@
 'use client';
+import { useAccountDraftKey } from '@/hooks/useAccountDraftKey';
+import { useAccountFormDraft } from '@/hooks/useAccountFormDraft';
 import React, { useEffect, useState } from 'react';
 import { addressHexToBech32 } from '@/lib/cardano/address';
 import { z } from 'zod';
@@ -53,6 +55,7 @@ export const PREDEFINED_KEYS = [
 ];
 
 const NewProfile = () => {
+  const draftKey = useAccountDraftKey();
   const {
     register,
     handleSubmit,
@@ -61,6 +64,7 @@ const NewProfile = () => {
     setValue,
     getValues,
     reset,
+    watch,
   } = useForm<InputType>({
     resolver: zodResolver(FormSchema),
   });
@@ -313,9 +317,9 @@ const NewProfile = () => {
           loginSignTransaction,
           vkeys,
         );
-        await setItemToIndexedDB('metadataJsonLd', jsonld);
-        await setItemToIndexedDB('metadataJsonHash', jsonHash);
-        setItemToLocalStorage('isUpdating', 'true');
+        await setItemToIndexedDB(draftKey('metadataJsonLd'), jsonld);
+        await setItemToIndexedDB(draftKey('metadataJsonHash'), jsonHash);
+        setItemToLocalStorage(draftKey('isUpdating'), 'true');
         await handleRefreshUserJsonLd();
       }
       //we are confident that the DRep being claimed is the same as the user's DRep ID
@@ -346,6 +350,8 @@ const NewProfile = () => {
         },
       });
       setItemToLocalStorage('signatures', { signature, key });
+      // The saved metadata draft now carries this work; the typed copy is obsolete.
+      clearDraft();
       queryClient.invalidateQueries({
         queryKey: [QUERY_KEYS.getVoterClaimedProfilesKey],
       });
@@ -358,6 +364,13 @@ const NewProfile = () => {
   const onError = (err: any) => {
     console.log(err);
   };
+  const clearDraft = useAccountFormDraft(
+    `new-profile:${dRepIDToClaimBech32 ?? ''}`,
+    watch,
+    reset,
+    dRepToBeClaimedJsonLd,
+  );
+
   return (
     <div className="flex w-full flex-col gap-5 p-10">
       <div className="flex flex-col gap-5">

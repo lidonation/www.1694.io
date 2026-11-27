@@ -413,8 +413,11 @@
     "yourWallet": "Your wallet",
     "mainnet": "Mainnet",
     "testnet": "Testnet (Preview or Preprod)",
+    "preview": "Preview",
     "signedInTitle": "You are signed in",
-    "signedInDescription": "Signed in as {address} on {network}. You are back where you were, and focus returns to the control you used."
+    "signedInDescription": "Signed in as {address} on {network}. You are back where you were, and focus returns to the control you used.",
+    "networkChangedTitle": "Your wallet changed network",
+    "checkNetwork": "Check that your wallet is set to {network}, then try signing in again."
   },
   "cardanoSigner": {
     "badge": "Signature · no fee",
@@ -467,5 +470,50 @@
     "signinFailedDescription": "Nothing was saved. You can try again, or carry on and sign each time.",
     "verificationRequired": "You are a DRep! We need to verify your drep key.",
     "verificationFailed": "DRep verification failed. Please try again."
+  },
+  "walletSession": {
+    "title": "You have been signed out",
+    "accountChanged": "The account in your wallet changed",
+    "unavailable": "Your wallet account could not be checked",
+    "description": "You were signed in as {address}. To protect your account, we signed you out. Sign in again to continue.",
+    "nothingSent": "This account change did not send a transaction.",
+    "signIn": "Sign in",
+    "notNow": "Not now"
+  },
+  "ownership": {
+    "yourId": "Your DRep ID",
+    "checking": "Checking whether your wallet controls this DRep ID…",
+    "unavailableTitle": "We could not check ownership",
+    "unavailableBody": "Editing is off until we can. Reading is not affected.",
+    "retry": "Try again",
+    "signIn": "Sign in",
+    "claim": "Claim profile",
+    "edit": "Edit profile",
+    "write": "Write a note",
+    "visitor": {
+      "title": "Is this your profile?",
+      "body": "Sign in with the wallet that controls this DRep ID to claim it."
+    },
+    "not-owner": {
+      "title": "Your wallet does not control this DRep ID",
+      "body": "You are signed in as {address}. To claim this profile, switch to the account that registered this DRep in your wallet, then sign in again. You can still read everything on this page."
+    },
+    "owner-unclaimed": {
+      "title": "This profile is yours to claim",
+      "body": "Your wallet controls this DRep ID. Claiming lets you add a name, a statement and links."
+    },
+    "owner-claimed": {
+      "title": "You manage this profile",
+      "body": "Changes to profile details end in a transaction. Notes do not."
+    },
+    "notRegistered": {
+      "title": "This wallet is not registered as a DRep",
+      "lookup": "Claiming a profile needs the DRep ID that your wallet controls. We did not find one on {network}.",
+      "body": "You can continue and fill in a profile now, but it cannot be published until the wallet is registered as a DRep. Registration happens on GovTool.",
+      "continue": "Continue",
+      "register": "Register as a DRep on GovTool",
+      "external": "Opens GovTool in a new tab",
+      "cancel": "Cancel"
+    }
   }
 }

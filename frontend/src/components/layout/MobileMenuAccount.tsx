@@ -1,4 +1,5 @@
 'use client';
+import { useStartProfileEdit } from '@/hooks/useStartProfileEdit';
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
@@ -90,7 +91,6 @@ export function MobileMenuAccount({ onNavigate }: { onNavigate: () => void }) {
     wallet: { stakeKeyBech32 },
     user: { dRepProfilesClaimed },
     activeWallet,
-    setUserInfo,
     disconnectWallet,
   } = useWallet();
   const [signOutFailed, setSignOutFailed] = useState(false);
@@ -101,6 +101,7 @@ export function MobileMenuAccount({ onNavigate }: { onNavigate: () => void }) {
       ? `${address.slice(0, 9)}…${address.slice(-5)}`
       : address;
 
+  const startProfileEdit = useStartProfileEdit(profileId);
   function editProfile(event: React.MouseEvent<HTMLAnchorElement>) {
     if (
       event.defaultPrevented ||
@@ -110,10 +111,7 @@ export function MobileMenuAccount({ onNavigate }: { onNavigate: () => void }) {
       event.altKey
     )
       return;
-    setUserInfo({ dRepClaimInfo: { dRepIDToClaimBech32: profileId } });
-    try {
-      localStorage.setItem('isUpdating', 'true');
-    } catch {}
+    startProfileEdit();
     onNavigate();
   }
 

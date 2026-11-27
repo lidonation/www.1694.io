@@ -13,7 +13,7 @@ changes.
 ### Added
 
 - Rebuilt GovTool username and sign-in dialogs with the shared 2.0 components, catalog-backed English copy, inline saving and retryable errors, preserved username validation/input and explicit sign-in consent. Server-held integration remains dependent on #360 (#284).
-
+- Browser-wallet account/network change sign-out, guarded signatures and submissions, an accessible recovery notice, and stake/network-isolated device drafts (#279; real Preview-wallet acceptance remains outstanding).
 - Localized system pages inside the shared shell: true-404 recovery, unknown DRep lookup with directory search, section skeletons and safe retryable route errors (#269).
 - Closed CIP-1694 conversation archive: all 753 original conversation and review comments, served from a committed backend file in chronological pages of 20, with safe markdown, review locations, six-language chrome and load-more recovery (#267).
 

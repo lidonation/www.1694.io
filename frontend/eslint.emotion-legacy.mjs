@@ -55,7 +55,6 @@ export default [
   'src/components/molecules/voting-power-calculator.tsx',
   'src/components/organisms/ActionModal.tsx',
   'src/components/organisms/DRepIntro.tsx',
-  'src/components/organisms/NotDRepErrorModal.tsx',
   'src/components/organisms/UpdateProfileStep2.tsx',
   'src/components/proposals/BudgetDiscussionInfoSegment.tsx',
   'src/components/proposals/CatalystParticipation.tsx',
