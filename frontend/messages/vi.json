@@ -221,5 +221,26 @@
     "analytics": "Biểu đồ giải thích các số liệu tổng quan quản trị.",
     "pulse": "Toàn bộ hoạt động: bỏ phiếu, ghi chú và ủy quyền.",
     "constitution": "Hiến pháp hiện hành, lịch sử và các giới hạn của hiến pháp."
+  },
+  "cipReader": {
+    "home": "Trang chủ",
+    "learn": "Tìm hiểu",
+    "subtitle": "Bước đầu hướng tới quản trị phi tập trung trên chuỗi",
+    "source": "Chi tiết nguồn",
+    "sourceBadge": "Đề xuất cải tiến Cardano",
+    "status": "Trạng thái",
+    "created": "Ngày tạo",
+    "changed": "Lần sửa nguồn gần nhất",
+    "commit": "Bản commit",
+    "fetched": "Lần tải gần nhất",
+    "github": "Đọc trên GitHub",
+    "newTab": "Mở github.com trong thẻ mới",
+    "contents": "Mục lục",
+    "loading": "Đang tải CIP-1694…",
+    "errorTitle": "Không thể tải CIP-1694",
+    "errorReason": "Nguồn không khả dụng và không có bản lưu. Vui lòng thử lại.",
+    "retry": "Thử lại",
+    "savedTitle": "Đang hiển thị bản đã lưu",
+    "savedReason": "Không thể làm mới nguồn. Tài liệu vẫn có thể đọc; thời gian tải gần nhất được hiển thị trong chi tiết nguồn."
   }
 }

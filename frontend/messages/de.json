@@ -221,5 +221,26 @@
     "analytics": "Diagramme zu den Zahlen des Governance-Ausblicks.",
     "pulse": "Der vollständige Aktivitätsverlauf: Abstimmungen, Notizen und Delegationen.",
     "constitution": "Die geltende Verfassung, ihre Geschichte und ihre Leitplanken."
+  },
+  "cipReader": {
+    "home": "Startseite",
+    "learn": "Lernen",
+    "subtitle": "Ein erster Schritt zu dezentraler On-Chain-Governance",
+    "source": "Quelldetails",
+    "sourceBadge": "Cardano-Verbesserungsvorschlag",
+    "status": "Status",
+    "created": "Erstellt",
+    "changed": "Quelle zuletzt geändert",
+    "commit": "Commit",
+    "fetched": "Zuletzt abgerufen",
+    "github": "Auf GitHub lesen",
+    "newTab": "Öffnet github.com in einem neuen Tab",
+    "contents": "Inhalt",
+    "loading": "CIP-1694 wird geladen…",
+    "errorTitle": "CIP-1694 konnte nicht geladen werden",
+    "errorReason": "Die Quelle ist nicht erreichbar und es gibt keine gespeicherte Kopie. Bitte erneut versuchen.",
+    "retry": "Erneut versuchen",
+    "savedTitle": "Gespeicherte Kopie wird angezeigt",
+    "savedReason": "Die Quelle konnte nicht aktualisiert werden. Das Dokument bleibt verfügbar; der letzte Abruf steht in den Quelldetails."
   }
 }
