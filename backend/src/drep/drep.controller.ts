@@ -18,6 +18,7 @@ import { VoterService } from 'src/voter/voter.service';
 import { lastValueFrom } from 'rxjs';
 import { Request, Response } from 'express';
 import { MiscellaneousService } from 'src/miscellaneous/miscellaneous.service';
+import { ClaimService } from './claim.service';
 import { JwtAuthGuard } from 'src/auth/guards/jwt.guard';
 
 import { OptionalSessionGuard } from 'src/auth/guards/optional-session.guard';
@@ -31,6 +32,7 @@ export class DrepController {
     private drepService: DrepService,
     private voterService: VoterService,
     private miscService: MiscellaneousService,
+    private claimService: ClaimService,
   ) {}
   @Get('')
   getAll(
@@ -136,9 +138,22 @@ export class DrepController {
   }
 
   @UseGuards(JwtAuthGuard)
+  @Header('Cache-Control', 'private, no-store')
+  @Post('claim-challenge')
+  challenge(
+    @Body('drepId') drepId: string,
+    @Req() req: Request & { user: SessionUser },
+  ) {
+    return this.claimService.issue(req.user.stakeKey, drepId);
+  }
+
+  @UseGuards(JwtAuthGuard)
   @Post('new')
-  create(@Body() drepDto: createDrepDto) {
-    return this.drepService.registerDrep(drepDto);
+  create(
+    @Body() drepDto: createDrepDto,
+    @Req() req: Request & { user: SessionUser },
+  ) {
+    return this.drepService.registerDrep(drepDto, req.user.stakeKey);
   }
 
   @UseGuards(JwtAuthGuard)

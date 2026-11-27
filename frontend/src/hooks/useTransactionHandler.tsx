@@ -1,4 +1,5 @@
 'use client';
+import { expiredTransactionProof } from '@/lib/expiredTransactionProof';
 import {
   BodyAfterSign,
   BodyToSign,
@@ -366,6 +367,7 @@ export function useTransactionHandler({
       const transaction = Transaction.new(
         txBody,
         TransactionWitnessSet.from_bytes(transactionWitnessSet.to_bytes()),
+        txBuilder.get_auxiliary_data(),
       );
 
       return { transaction };
@@ -648,15 +650,10 @@ export function useTransactionHandler({
           transactionWitnessSet,
         );
         if (pendingTx.type === 'loginViaExpiredTxnSigning') {
-          const { signature, vkey } = JSON.parse(
-            signedTx.witness_set().vkeys().get(0).to_json(),
-          );
-
-          if (txnModalState.resolve) {
-            txnModalState.resolve({ signature, vkey });
-          }
+          const result = expiredTransactionProof(signedTx);
+          if (txnModalState.resolve) txnModalState.resolve(result);
           closeTxnModal();
-          return { signature, vkey };
+          return result;
         }
 
         if (
@@ -815,7 +812,7 @@ export function useTransactionHandler({
             }
             break;
           case 'loginViaExpiredTxnSigning':
-            txnModalState.resolve(signedTx.to_js_value().witness_set.vkeys[0]);
+            txnModalState.resolve(expiredTransactionProof(signedTx));
             break;
           case 'delegationTxn':
           case 'submitMetadataTxn':

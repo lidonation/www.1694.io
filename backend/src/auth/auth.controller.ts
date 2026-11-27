@@ -1,3 +1,6 @@
+import { ClaimService } from '../drep/claim.service';
+import { ClaimProof } from '../drep/claim.contract';
+import { JwtAuthGuard } from './guards/jwt.guard';
 import {
   Body,
   Controller,
@@ -21,7 +24,6 @@ import { OAuthProviderType } from 'src/entities/oauth.entity';
 import {
   verifySignature,
   verifySignatureFromLoginFile,
-  verifyTxWitness,
 } from 'src/utils/cardano-utils';
 
 import { StoredProviderGuard } from './guards/stored-provider.guard';
@@ -32,7 +34,10 @@ type SessionRequest = Request & { user: SessionUser };
 
 @Controller('auth')
 export class AuthController {
-  constructor(private authService: AuthService) {}
+  constructor(
+    private authService: AuthService,
+    private claimService: ClaimService,
+  ) {}
 
   @Post('login')
   async login(@Body() payload: UnifiedLoginDto) {
@@ -67,18 +72,17 @@ export class AuthController {
     return verifySignatureFromLoginFile(payload);
   }
 
+  @UseGuards(JwtAuthGuard)
   @Post('witnesses/verify')
   async verifyWitness(
-    @Body()
-    payload: {
-      witnessSet: {
-        vkey: string;
-        signature: string;
-      };
-      address: string;
-    },
+    @Body() payload: { drepId: string; proof: ClaimProof },
+    @Req() request: SessionRequest,
   ) {
-    return verifyTxWitness(payload);
+    return this.claimService.verify(
+      request.user.stakeKey,
+      payload.drepId,
+      payload.proof,
+    );
   }
 
   @Get('oauth/providers')

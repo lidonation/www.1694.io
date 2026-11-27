@@ -12,6 +12,7 @@ import React, {
 import { useAuth } from './authContext';
 import { AuthMethod } from '../../types/auth';
 import {
+  AuxiliaryData,
   BigNum,
   Certificate,
   Credential,
@@ -166,6 +167,8 @@ interface WalletContextType {
     disableSigning?: boolean;
     disableDownload?: boolean;
     autoLogin?: boolean;
+    claimAuxiliaryData?: string;
+    claimDrepId?: string;
   }) => Promise<any>;
   initTransactionBuilder: () => Promise<TransactionBuilder>;
   buildCredentialFromBech32Key: (key: string) => Promise<Credential>;
@@ -712,6 +715,8 @@ export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
       disableSigning?: boolean;
       disableDownload?: boolean;
       autoLogin?: boolean;
+      claimAuxiliaryData?: string;
+      claimDrepId?: string;
     } = { autoLogin: true },
   ) => {
     if (!walletApi && activeProvider === AuthMethod.HOT_WALLET)
@@ -719,6 +724,14 @@ export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
 
     try {
       const txBuilder = await initTransactionBuilder();
+      if (options.claimAuxiliaryData && options.claimDrepId) {
+        txBuilder.set_auxiliary_data(
+          AuxiliaryData.from_hex(options.claimAuxiliaryData),
+        );
+        txBuilder.add_required_signer(
+          Ed25519KeyHash.from_bech32(options.claimDrepId),
+        );
+      }
       const result = await handleTransaction(
         walletApi,
         'loginViaExpiredTxnSigning',
