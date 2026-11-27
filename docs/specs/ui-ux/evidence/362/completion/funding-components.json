@@ -1,0 +1,562 @@
+[
+  {
+    "componentId": "58882b25-c505-4137-9fd1-64431a945e9b",
+    "mainInstance": "cdbfe761-fb8a-4346-a983-46f57742ce51",
+    "instance": "832e3f6d-5488-4a97-b458-eb8e90b442fc",
+    "board": "161ee2e1-ecf5-4329-b46e-13edba82c905",
+    "semantic": "Recipient summary",
+    "width": 375,
+    "theme": "dark",
+    "children": [
+      "6ebea2ca-604d-4e51-b4ee-154f50db7f1c",
+      "a3232c00-0a29-47b1-9eb5-86c1a36fb23a",
+      "b7da8676-e542-4b8d-90da-9c8c404ced63",
+      "8f90a52f-d626-40a4-8cbe-7526373bd74d",
+      "f8b1fe96-cdaf-4fd5-8dcc-0b39ef8e8f77"
+    ]
+  },
+  {
+    "componentId": "d7c0e1d9-df98-471a-8461-ecc045552e18",
+    "mainInstance": "2627ff93-c1b0-4c15-b5aa-8263f73cb00d",
+    "instance": "e547a162-23b8-4fd0-96e8-3061281108f3",
+    "board": "161ee2e1-ecf5-4329-b46e-13edba82c905",
+    "semantic": "Recipient award",
+    "width": 375,
+    "theme": "dark",
+    "children": [
+      "8a3b1b01-cd3e-46f7-8e1a-7d02360e2a2d",
+      "056ee6a4-091f-4631-a325-02425487b413",
+      "768cf6fd-ebe5-4c77-9883-ed47884dc0cc",
+      "f55c48e0-f16a-43a3-8713-4e75d6b76d22",
+      "994f49a7-9807-4262-835a-0ad51b6b8834",
+      "441bde3f-56cc-4a3a-ae2e-ae2096a877e7",
+      "1a7b56ac-4a34-458f-b6c3-ab3be699725d",
+      "5e847b0b-88cb-4b86-b4bd-edf7ef12e345"
+    ]
+  },
+  {
+    "componentId": "23b60e94-3c85-4d56-9725-de98d8b91da9",
+    "mainInstance": "0ba02c0d-708c-4ff9-92c2-195d97aa0e11",
+    "instance": "e6a44149-331b-4690-8a2c-ee340c80c5c1",
+    "board": "afaa1be6-40ac-475c-98c3-938788e2879c",
+    "semantic": "Administrator summary",
+    "width": 1536,
+    "theme": "light",
+    "children": [
+      "138b8839-feca-4f37-b82d-a74d46fca9f6",
+      "ab5a80a9-cfc0-4ff0-ba4e-02d9ec0a3fc2",
+      "30629daf-255a-40ef-8356-d09307412c4c",
+      "86c4268c-0c93-4d86-a13f-c8f5c454a059",
+      "3df96d44-a9f7-4845-8fc1-15cfabbf7bea",
+      "4537597a-d73b-4ffc-bf9f-3d15caa47413"
+    ]
+  },
+  {
+    "componentId": "1fb5877c-5f45-4462-ab56-09e80450e315",
+    "mainInstance": "60f3e0d2-a60f-47ac-8bf2-c39ed6813d56",
+    "instance": "fe55257d-03dc-4beb-990d-361e4276c450",
+    "board": "c7eaf9fa-357a-43c0-93db-db40d55958d8",
+    "semantic": "Administrator summary",
+    "width": 375,
+    "theme": "light",
+    "children": [
+      "5e0ff74d-bdae-48f5-a100-3203b36d44a9",
+      "922c3414-ed39-4b2e-8aa1-c2366e4d3a62",
+      "b3bf351a-34cc-485c-abe8-4016968d29c7",
+      "ef87d126-8af6-4cb7-98d0-b0807328df9d",
+      "a47cbb1b-75cc-4de5-94d4-9dab8e3a5928",
+      "93e5d1b0-c3c0-4464-a15f-3c84a126cf53"
+    ]
+  },
+  {
+    "componentId": "9281c9af-07be-41f4-bfab-db8426cb6a8c",
+    "mainInstance": "a48faa01-d43a-43b8-8758-77d2e51281e8",
+    "instance": "18c15091-0f29-4b6d-9f0d-77d892e872bf",
+    "board": "4cafbd15-c71e-460d-9dab-49b10454fa8a",
+    "semantic": "Recipient summary",
+    "width": 768,
+    "theme": "light",
+    "children": [
+      "20e2f229-b799-49e9-84bc-be97e146c1e4",
+      "cea1f099-66e8-42f7-bb7f-fa63293215dd",
+      "aff99de8-890b-4863-9830-11b83c05d744",
+      "552542d1-f44f-4c3b-9b44-f1eef29f22ce",
+      "16d65faf-932f-42d6-97da-9138a4a0879c"
+    ]
+  },
+  {
+    "componentId": "900a08da-5e81-4aba-b412-c634656119d1",
+    "mainInstance": "83f0a657-90d9-48ee-b85d-4798c1179e44",
+    "instance": "b71c665c-332a-4c77-88d1-62cbcf342720",
+    "board": "4cafbd15-c71e-460d-9dab-49b10454fa8a",
+    "semantic": "Recipient award",
+    "width": 768,
+    "theme": "light",
+    "children": [
+      "e6cae181-326a-4580-ade6-08877ff6a66d",
+      "c83d31fd-be4f-420d-864f-e53b0eabe817",
+      "a62b46cd-0d35-4e03-bc33-f7aca0f91fa9",
+      "0af6983d-9ae2-4f35-b15b-1d4887ba0735",
+      "137a06d9-d205-4dbe-a020-ab142889963e",
+      "e0651118-aea6-45b8-a5bd-6f5846866c2d",
+      "e23f4a40-0f5f-4181-87f9-73d5b4aacda5",
+      "8550d3f5-af4e-4154-8b35-bc3058c78076"
+    ]
+  },
+  {
+    "componentId": "cc97dd29-3160-4208-b837-ae3808fbcc07",
+    "mainInstance": "4f280251-ef13-49ef-8a8c-0a01908f2f13",
+    "instance": "93c66194-6ea7-472d-8a48-95c0733de8a7",
+    "board": "7c837eab-1795-4ed1-82c5-0494facf94ea",
+    "semantic": "Recipient summary",
+    "width": 1280,
+    "theme": "light",
+    "children": [
+      "8a3aafaf-f151-4b6a-b060-e920934d72bc",
+      "184dc3c3-0dc8-437d-ab9e-81864108cb64",
+      "ca5fe028-8eb1-4e45-8a5e-a68e0aa46412",
+      "ff046122-b1a8-4687-9993-4f1dda0b25a0",
+      "5b37b337-f6c2-48fc-9980-f630d9800fe2"
+    ]
+  },
+  {
+    "componentId": "639839b3-e0b4-472a-b173-734a02157567",
+    "mainInstance": "ac1308aa-2588-4347-9e7c-069bd0924320",
+    "instance": "f6fb2bd5-d4d7-4834-a7c5-98bd2de578e9",
+    "board": "7c837eab-1795-4ed1-82c5-0494facf94ea",
+    "semantic": "Recipient award",
+    "width": 1280,
+    "theme": "light",
+    "children": [
+      "d67a1213-1897-4442-a6cc-1a02ca92bb0a",
+      "b2f5c4cd-1c00-4455-afb3-384dfce55396",
+      "b454dffc-d200-4ed9-9e4a-17ea8554149c",
+      "02789e8c-776f-490c-90f7-1690f2b01ef1",
+      "5cbf0194-82a9-4d3f-b119-118fd5277f3f",
+      "517f596d-0978-46eb-9582-0489d5c12e2f",
+      "c9f3bb49-104b-456d-8d5f-7890b513888f",
+      "b0f6eb4d-e077-4d14-ae08-ac5510ff537a"
+    ]
+  },
+  {
+    "componentId": "14e4e710-2e17-4920-9085-82e3df4bc036",
+    "mainInstance": "e922221a-c95b-49af-bf46-4319b1e6bf86",
+    "instance": "7798e166-1027-4398-a69d-9671069de472",
+    "board": "df1f0a29-668a-47a2-baf0-d70f9aadba42",
+    "semantic": "Administrator summary",
+    "width": 1280,
+    "theme": "light",
+    "children": [
+      "12f15753-a722-4eba-812a-f780b818e4b5",
+      "0d420c56-2fcc-4653-ba93-592052c309a1",
+      "fc332324-68b1-4b03-ac52-2935b91dd33c",
+      "09bbdc5c-6289-4e59-a861-b9decec4dccc",
+      "df969bd6-e934-4052-94f0-12d7507510af",
+      "be9a7641-903c-41d9-a81b-9b1da95de6e5"
+    ]
+  },
+  {
+    "componentId": "b725c283-909c-49d6-88b4-7afba47eea1e",
+    "mainInstance": "7d43d33d-9a94-4beb-b2a4-fd76197da2cf",
+    "instance": "23b00020-845d-4de1-b592-516ba81873bd",
+    "board": "b6c0027c-2f47-4fc4-be79-2cd98d32a4c6",
+    "semantic": "Administrator summary",
+    "width": 1536,
+    "theme": "dark",
+    "children": [
+      "99866407-9aa3-40b7-bfe5-07146a9b5e3b",
+      "9be400a9-eab5-4644-93d1-b172cdee51ad",
+      "80043271-8b4b-4ab9-b1ad-5e585c84c69f",
+      "9e81ac11-73ca-4701-a074-b027f0d51a91",
+      "b8afa476-e6a5-4394-bc75-ed2737d0e765",
+      "6bac9a04-ac78-4ace-9995-1cf2b3d203d6"
+    ]
+  },
+  {
+    "componentId": "b14e7828-fc5b-447e-8beb-fe2d30283710",
+    "mainInstance": "aae43190-b5fe-4221-b809-a83ac518242d",
+    "instance": "918cdef5-1fa2-4b6e-9d29-6f3cdd69777d",
+    "board": "41a3232a-fd3b-46a0-b2d1-1e3972f99274",
+    "semantic": "Administrator summary",
+    "width": 768,
+    "theme": "dark",
+    "children": [
+      "2f67b880-844e-49b6-9c1c-78d784829d04",
+      "7574c5fa-a18f-4a48-a74c-fb4640aaa609",
+      "3be6b0cf-f0a4-4493-9bc3-a3aa297523da",
+      "280b87b8-47a6-449d-bdad-e562762a492d",
+      "d5ae839d-0ad2-47e7-a483-fde08d213a9d",
+      "148e0d1c-1acf-428c-8521-ba9015a19b70"
+    ]
+  },
+  {
+    "componentId": "3290aac3-0084-4bdb-acd6-45102f31233f",
+    "mainInstance": "0908ab62-7d42-4faa-864b-72700e185c86",
+    "instance": "584ab932-6a5b-4207-877c-a9330d363e1e",
+    "board": "e92f0efe-538f-4d61-b935-077e800f4188",
+    "semantic": "Administrator summary",
+    "width": 1280,
+    "theme": "dark",
+    "children": [
+      "3f5f4c76-f602-4bf1-ae94-847ec5f2852e",
+      "ad30d9c3-9e41-4f34-bedd-54ea7069a924",
+      "1bec0a16-5f80-42cd-a048-9be07e33b54a",
+      "7e7318ec-c591-447d-8e25-793dc763acc7",
+      "d6d8f727-8b63-4644-b410-98c5d2ae4b8c",
+      "6c8fa79e-5941-4205-99e1-8e61555c5063"
+    ]
+  },
+  {
+    "componentId": "de344170-7342-40a2-89f7-d9fd7c4b3111",
+    "mainInstance": "d69e9d27-d5bd-4bf3-975b-6b0e4f6b63c3",
+    "instance": "1e5df546-22a3-4071-987b-b905b6d8ff28",
+    "board": "c2842863-115e-4c76-bfa3-f5d1cce724c8",
+    "semantic": "Administrator summary",
+    "width": 375,
+    "theme": "dark",
+    "children": [
+      "83c199ca-d981-4015-ab95-eaf430543d68",
+      "0c9f6745-ed53-4bfa-82c6-ab73f320f399",
+      "c08c8d84-6676-4801-9bdf-5c1a5b24fd8e",
+      "729c9c8d-a966-4cc4-a5d0-53dbb8a9e6a2",
+      "84a0c80c-c59f-4178-bf14-f69d966a5dd8",
+      "b4a08266-69fc-4bc6-88a0-306c63e2cb74"
+    ]
+  },
+  {
+    "componentId": "decd3dcc-bb85-4ea4-836d-c846490c4e53",
+    "mainInstance": "9d9c6e3c-49e0-4dd0-8b96-209f2025338e",
+    "instance": "c02cf1ae-feb1-4f79-ad38-dce1cddd14ad",
+    "board": "cf41eaa3-f52f-4a80-9108-02cd84a1b762",
+    "semantic": "Recipient summary",
+    "width": 1536,
+    "theme": "light",
+    "children": [
+      "1051c55c-a326-462a-a0e1-cc8e7aaa28b3",
+      "f92ce278-a95d-4f71-ba66-7a182a14879d",
+      "be7d9b8f-14ac-4af9-aa13-331360880b7f",
+      "bbd2c0b6-a87a-4888-ad2c-f438c469b263",
+      "3e087709-2f04-428e-9176-cce46c5c252f"
+    ]
+  },
+  {
+    "componentId": "e49b76f8-019a-4cea-8db2-a626e7f9140b",
+    "mainInstance": "489252fd-f968-4271-a965-437f2659d760",
+    "instance": "3d7d47dc-c1f8-490b-a0e7-ffb59c3680c8",
+    "board": "cf41eaa3-f52f-4a80-9108-02cd84a1b762",
+    "semantic": "Recipient award",
+    "width": 1536,
+    "theme": "light",
+    "children": [
+      "7ef677eb-9647-4316-9cdd-ef1e72ccf7cb",
+      "520f713e-720d-4505-9137-e6b455c45cf5",
+      "52520a86-2043-4afc-8020-aa97fd530c45",
+      "e7da9c50-8a82-4dbd-897d-262ec88d2369",
+      "04809831-1109-41df-8b7a-28aef01f077a",
+      "8863d8c2-c2ba-4eb8-b666-f8159b4d0ca9",
+      "609eee81-cb1a-4dd0-80e9-364a0fb29a89",
+      "1cbf0755-1e48-48bd-9223-1350e896d707"
+    ]
+  },
+  {
+    "componentId": "37eea289-0c8c-4756-88ab-dd9a150de6b8",
+    "mainInstance": "1c498946-c865-411f-bb65-47a8e4d22f2b",
+    "instance": "33878767-8c36-483c-9920-5ad7f43c44a4",
+    "board": "cc4648f7-e5a6-41fb-a1e4-4441750654a2",
+    "semantic": "Award attribution",
+    "width": 375,
+    "theme": "light",
+    "children": [
+      "0ec9488b-7a86-4205-b0fe-f5d4f6bda8fe",
+      "660df1f1-8c92-47c7-8e84-ae4648a075ba",
+      "15bdb8a5-6656-41b8-8d92-e8b1c54292f9",
+      "8322e7fb-40f2-4ada-9d26-0026ada6f9ef",
+      "299ed5aa-3614-4957-b73d-95e84f99303f",
+      "668ab2c7-23ce-44fc-933f-0ec6abdddf3e",
+      "004f3085-57a6-4743-9e2e-9fe96c2348fa"
+    ]
+  },
+  {
+    "componentId": "9cd24dd7-d291-4453-b610-b7746e68ce2c",
+    "mainInstance": "f23184e4-aeb0-4642-843c-9cb504f2e085",
+    "instance": "293a364f-3652-4fcd-81f5-63fba81c6d14",
+    "board": "567da63e-6b1e-4a5c-b028-e7479fea00d5",
+    "semantic": "Recipient summary",
+    "width": 768,
+    "theme": "dark",
+    "children": [
+      "4ea8c055-1ee2-4d0b-b23f-ea1599144c95",
+      "5d07c489-e61f-47ec-9756-e3b35b82ad03",
+      "ed09fc50-7a77-4de8-8864-fd71f2906b61",
+      "ad9128dd-9861-454c-bb99-42e00db43651",
+      "154a34fa-bdbf-44ab-8eaf-83d3bd4249ab"
+    ]
+  },
+  {
+    "componentId": "510ee468-3206-4743-98e4-0229e84f6de6",
+    "mainInstance": "cffd79fe-6ce1-4310-895d-082274aba1c4",
+    "instance": "79fd377c-cf44-4ceb-8fa0-617c1486b82c",
+    "board": "567da63e-6b1e-4a5c-b028-e7479fea00d5",
+    "semantic": "Recipient award",
+    "width": 768,
+    "theme": "dark",
+    "children": [
+      "6164434b-bc18-451f-96e1-101e2471b836",
+      "13908912-3f9b-4e94-b30c-99ad10ca14bc",
+      "9936374d-f522-4030-8de4-ec27f49996f8",
+      "d7f45aca-d924-464b-8c79-6d59f57091b0",
+      "2d5f7a87-e84c-47f1-9d28-07e1727a5a5e",
+      "b058cf6b-54ac-4dfb-ac6f-3eaa2cb9ab3d",
+      "c1ddf0ee-7689-495f-8783-c414a787381d",
+      "8d762b46-732e-45dc-8099-fa033cd5fdd4"
+    ]
+  },
+  {
+    "componentId": "8b2a36c2-ab65-4d28-905f-64abf116259f",
+    "mainInstance": "fa749ae9-0a1a-47a3-a5cf-c038182a34b9",
+    "instance": "d28c685f-0f1c-4fe4-b553-7eaad2d2befe",
+    "board": "5a0c6791-c1a5-4cf4-8566-1be7a41c3113",
+    "semantic": "Award attribution",
+    "width": 768,
+    "theme": "dark",
+    "children": [
+      "cd18c109-13be-4dfd-bd7a-c05edf22659f",
+      "4c1b1c85-9ee8-4299-ab7f-d17f43e531b6",
+      "90dec708-8a1c-4e19-a4a5-3c1d2aa980ae",
+      "5a520acb-6944-4ed6-aa24-6db3836754ff",
+      "3976b0e6-93c3-48c6-a820-243a98d42a88",
+      "1c592bd4-6f4b-441b-9d33-9cc6911c8c55",
+      "d512dee8-570a-4af7-9c63-b3fd374cc01f"
+    ]
+  },
+  {
+    "componentId": "372c080c-7e10-471d-9dd3-ead8e6e53d96",
+    "mainInstance": "f2020d6a-cb51-4f57-9abc-06916788681f",
+    "instance": "d5a4db62-0fe2-4e67-afda-3e4580efb466",
+    "board": "d418dad6-042f-4bd1-97ad-bd6361421fd6",
+    "semantic": "Recipient summary",
+    "width": 1536,
+    "theme": "dark",
+    "children": [
+      "03363f54-b9b1-4223-ab21-0a251974b7b1",
+      "d3c553f2-3c55-4bd7-afbf-52143be3d7a7",
+      "d9c58482-cec0-415c-96b7-9f286c76e749",
+      "fb64c6a3-aafa-402d-864c-1cb762bfea69",
+      "4ed758e7-1166-4486-ad78-375bc7d926b6"
+    ]
+  },
+  {
+    "componentId": "7be213a7-66a5-465e-863c-555798868b0c",
+    "mainInstance": "ccb8b4d9-7870-4fa7-9fe6-f334434cf098",
+    "instance": "98b46755-7988-40ce-bd7a-e7bb59110830",
+    "board": "d418dad6-042f-4bd1-97ad-bd6361421fd6",
+    "semantic": "Recipient award",
+    "width": 1536,
+    "theme": "dark",
+    "children": [
+      "27a92622-5991-4532-88f1-f5ca7baa94e0",
+      "b6497ab2-4905-41aa-bea9-27bd0751dbd6",
+      "2e3c9dcb-8d56-476e-82f3-c446b4c22156",
+      "bdd4767c-7b68-40e1-8598-c8b6bc4c748f",
+      "e9d5b2ed-6eae-47cc-9d4c-a1fdaec9b456",
+      "200877c4-79bf-4e0c-ad32-9b3b36b0da48",
+      "9e5a9046-19c9-40cf-905d-d1aab64fc46f",
+      "c2512a49-5428-43c7-aca2-7c386d449fb2"
+    ]
+  },
+  {
+    "componentId": "c1b4d01c-d175-446f-9afb-d8151a6fe5bb",
+    "mainInstance": "d6ed9b31-2aba-42c4-b9fb-0f039a61e80e",
+    "instance": "2e8e97e7-965d-48d6-bb40-22bdc2a314ee",
+    "board": "1dc3da60-e447-4f00-9799-8bea8ee268fe",
+    "semantic": "Recipient summary",
+    "width": 1280,
+    "theme": "dark",
+    "children": [
+      "e37dbf86-a5de-4834-9ab2-fb3f362eecfe",
+      "2a9960f1-a1be-441f-9b15-179b85bc2d9f",
+      "60d23695-9915-40e0-ac2b-553381eb723a",
+      "44bd1e5a-7c76-4b62-88bb-293629566ed0",
+      "6d6c5450-f9d6-4216-bda8-712772cf85e3"
+    ]
+  },
+  {
+    "componentId": "2c9a9738-1bb4-4e63-b3a5-7a6ca5f8be7e",
+    "mainInstance": "28e9598d-c2d2-429a-8438-f211df912309",
+    "instance": "c7952340-e1d9-4f1f-86a7-7d757183ae9e",
+    "board": "1dc3da60-e447-4f00-9799-8bea8ee268fe",
+    "semantic": "Recipient award",
+    "width": 1280,
+    "theme": "dark",
+    "children": [
+      "63c8e0d4-254a-4afe-977c-4d4a7420b486",
+      "f5606a37-2cb9-4476-a3c3-7bb249ec5291",
+      "540107d0-819e-4f58-a509-48cc7838b78b",
+      "9851998e-ce12-4ffd-b550-1665b31fdcce",
+      "66a778ea-1b8a-41b2-8c19-e41954d900d1",
+      "b75f702c-26ff-40f2-b350-f8c4cfb3eaa2",
+      "645375bb-0e98-4dd8-a79a-98e41ffa1809",
+      "77d95e8b-ba85-433e-a554-ae3bb8fa867f"
+    ]
+  },
+  {
+    "componentId": "629cfa77-4cdd-4ac9-a4d7-e903f43397c9",
+    "mainInstance": "83dfc17f-5b73-4912-b5e4-3f41eef5c9cb",
+    "instance": "0e37c192-8b02-44b3-b049-b02a76b2ff61",
+    "board": "09cb9af8-761c-4d9c-9194-4641bb5b13f1",
+    "semantic": "Award attribution",
+    "width": 1280,
+    "theme": "light",
+    "children": [
+      "d22dca11-bd26-400e-a4b1-e3bbd3f66572",
+      "382596a0-9905-4b6e-8e77-9f8587ef1e1b",
+      "cdbcdad5-03e1-433b-97bd-dd0ed9869a5b",
+      "5b19c5ba-a2d7-4589-a12b-00e23842f51f",
+      "9bc2889e-a197-4dc5-91b2-4831d3b42567",
+      "4015bca8-2ed8-410b-b1d3-7f3465948e71",
+      "78e90a21-dbed-42b9-bad4-1c34e55abc40"
+    ]
+  },
+  {
+    "componentId": "521e7f80-b7f4-45b7-bfd0-12f9750a591f",
+    "mainInstance": "12ae83ac-0ffc-49de-88b7-c6e697f7e5f6",
+    "instance": "e888f69e-a7fa-470b-9992-31b1d9937daf",
+    "board": "e203ccfd-76e7-4533-a6b3-b12b79f4c270",
+    "semantic": "Award attribution",
+    "width": 768,
+    "theme": "light",
+    "children": [
+      "5f1899ef-cd15-4774-bb55-33ae7d2de8ff",
+      "9f3e28d8-4c6c-499f-87eb-c2cfc7954d67",
+      "69115e23-ffe8-4fe6-8835-cf0ff1027201",
+      "db0aed5a-04fd-47c1-9d13-39324878c4a9",
+      "dd458c5a-eaae-4ab1-a8a5-1ab731c94ee1",
+      "bed11525-af14-47d0-9faf-39386174a3cb",
+      "18beab60-1784-4b37-8ed0-3d97e58689c0"
+    ]
+  },
+  {
+    "componentId": "c01a748d-8099-4b1a-895b-ccf77e23827e",
+    "mainInstance": "f7bf2d6b-760a-4688-b7b8-45625e42a67f",
+    "instance": "9ad6a090-1039-4637-bec4-bd0dfdb274cc",
+    "board": "ea81ad3c-d743-4619-ba0d-ecc7bf0b5154",
+    "semantic": "Award attribution",
+    "width": 375,
+    "theme": "dark",
+    "children": [
+      "aabbef20-ca20-4fc2-a683-79b8968ff1c1",
+      "ad810002-5416-48d9-89dc-a7ce8b61f28c",
+      "c567fe65-2450-4e8e-b000-16af2e6497de",
+      "75d0ad42-7c14-44d9-8130-61c0f22d1db9",
+      "f899b051-9872-4650-974b-7fe3d686966f",
+      "e3a9f9bf-8fb0-412c-a1d7-df70e8272325",
+      "4c1eacaf-c381-4b7d-b07a-a85fc1a1d911"
+    ]
+  },
+  {
+    "componentId": "b12d6d86-48a4-445b-ac52-8000c7a91876",
+    "mainInstance": "a06d6eb0-e62c-4f9e-b582-e287d3de9f4f",
+    "instance": "ed22f18c-8f4c-4ef6-9cf7-a88b1623de54",
+    "board": "268dbbf6-492d-4a0a-b7e3-1454b908f1ff",
+    "semantic": "Award attribution",
+    "width": 1280,
+    "theme": "dark",
+    "children": [
+      "c48b7da1-df7e-4c7e-b1ed-e28777dbf6c1",
+      "7e98d930-2166-4126-b7a9-78e4c5871f8d",
+      "ce1b38fe-f8d2-4094-a0cb-3f72acfc70b7",
+      "79ba511a-4b60-4ca8-9192-d0db88050578",
+      "23d6e6d9-ad51-402e-8c44-02a2873f22d5",
+      "500025d0-ec60-43b1-8198-1909c49aac0e",
+      "049d029f-4ce3-4222-b501-e179c3318908"
+    ]
+  },
+  {
+    "componentId": "243045a9-9285-4323-b4f4-134237582236",
+    "mainInstance": "cee61bab-625c-44d4-8a34-ee1ea562ed1e",
+    "instance": "afba9cf7-5896-46d1-9237-31f9acb1be15",
+    "board": "3ab3015d-0b80-48b1-8998-48217d8e5977",
+    "semantic": "Recipient summary",
+    "width": 375,
+    "theme": "light",
+    "children": [
+      "71dc3710-dc53-4c44-b46e-b2ed7175ca0d",
+      "89ae2198-3980-43c1-8181-d35ae7c76a13",
+      "83aba50b-7a00-42f2-a791-a7bfa5b12aea",
+      "1f3c38d2-0d65-4827-8095-a3f6799e45e3",
+      "e3c66cd1-b6da-4b17-a0dd-bef302af778a"
+    ]
+  },
+  {
+    "componentId": "96a88adc-7daa-4a37-9504-5f4a7d5906f4",
+    "mainInstance": "72cb66ca-23b3-4a00-a7f3-cea67ef76ae8",
+    "instance": "6f030e4d-ae84-4fc7-a251-d32e1a388a4e",
+    "board": "3ab3015d-0b80-48b1-8998-48217d8e5977",
+    "semantic": "Recipient award",
+    "width": 375,
+    "theme": "light",
+    "children": [
+      "e43d4a1e-7fba-4159-b750-c92fabbfb6ed",
+      "08c102e3-5b0f-43a5-b033-d190485dc1c7",
+      "0de5cb57-7d14-4afb-85ce-9c1aa45acd9a",
+      "20f816a6-9e64-4ab0-8e33-36861238412e",
+      "a243d2f1-fd71-4f01-89e2-ff2297d75a14",
+      "74b5f76f-5704-406b-a8e8-15639ccc8fbd",
+      "f89f8776-f229-4e39-8890-45d788327062",
+      "196676cc-2d1b-4b99-a677-0a0603226e60"
+    ]
+  },
+  {
+    "componentId": "f699edc7-ba40-49f2-87a2-f0949c4f82db",
+    "mainInstance": "b61f040e-6df3-41cc-ae11-90d012d168a8",
+    "instance": "ec297a7f-d390-4a43-8b49-ad766ba5d979",
+    "board": "9aeb4175-c4aa-410e-aa4a-2eff08f8811e",
+    "semantic": "Administrator summary",
+    "width": 768,
+    "theme": "light",
+    "children": [
+      "fbeced5d-0857-4f00-b3cc-d28500be64ab",
+      "98e399ce-46bf-45f6-bfe7-50f15e41f467",
+      "8664d6bb-d0ae-4d49-a162-5e60a11215dd",
+      "9c3e778e-fa23-4a80-83a5-f55d45ded36f",
+      "af4ae4d2-9721-438b-9d57-2a2c8d508aa3",
+      "aad244d1-c9c8-4b4c-afe8-ac7be4e539ca"
+    ]
+  },
+  {
+    "componentId": "f84f02ee-e39c-4fd7-b3ac-9bbb0e5bc42d",
+    "mainInstance": "644c0604-e7e9-4c57-afb7-1960a090e06b",
+    "instance": "3371c995-5f50-4ea5-ba2e-e8c91ea96c48",
+    "board": "6afb72e9-cedd-45ca-a77a-8858173ee3c7",
+    "semantic": "Award attribution",
+    "width": 1536,
+    "theme": "dark",
+    "children": [
+      "dde09609-af7b-4526-a7ee-29126571f9da",
+      "479f686a-d02f-48fb-8b00-bc017a5f282a",
+      "de4db5a9-369c-47fb-aad4-b3af532e8b45",
+      "c14295a0-94f1-4945-9132-020582718b82",
+      "93f28936-1527-42a0-8fbe-bf2017667eb4",
+      "b116a448-9a2e-430e-9a05-a7e946750e56",
+      "40b54862-d00a-4c79-a722-65f0ec69b1ae"
+    ]
+  },
+  {
+    "componentId": "4b73b162-8b35-4bb5-800e-978c2dd79663",
+    "mainInstance": "5ab7510f-83d3-4a89-88fe-fcb331923fdc",
+    "instance": "991fbe44-e8e4-446a-8520-c13621f4ea29",
+    "board": "411d0efa-dff7-42c4-9725-49d33185db90",
+    "semantic": "Award attribution",
+    "width": 1536,
+    "theme": "light",
+    "children": [
+      "4c9524ed-27b5-4aa5-baae-525daef315b6",
+      "3e94e356-f43c-4b58-8ee3-aacf79b7cffa",
+      "02e5f610-e263-43b6-8917-8fd106bfd454",
+      "722a77de-6035-44e8-9640-af137ea78b2d",
+      "68de03bc-fccb-4431-889e-08d1d47446ad",
+      "c078f8ca-bcde-4b32-ad4e-6c662acc243b",
+      "adb6ad8d-906b-4bb8-a32a-8133355d867b"
+    ]
+  }
+]

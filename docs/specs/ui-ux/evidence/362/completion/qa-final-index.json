@@ -1,0 +1,46 @@
+{
+  "revision": 2239,
+  "result": "QA-cleared freeze for requested graph/header/localization delta",
+  "renderCount": 140,
+  "localizedControlBoards": 128,
+  "englishDesktopWideSamples": 8,
+  "wideDarkRecordBoards": 4,
+  "viewport": "board width+40 and full board height+40 before navigation/screenshot",
+  "renderWait": "document.fonts.ready; SVG images decode; two requestAnimationFrame; 1sec stabilization",
+  "failedRenderCount": 0,
+  "failedAssets": 0,
+  "textOverflowFlags": 0,
+  "missingDestinations": [],
+  "screenshotDimensionMismatches": [],
+  "visualReview": {
+    "method": "12 changed-region contact sheets covering all140 boards; full JA375dark Amaru; full-scale 3 derived wide-dark record headers",
+    "findings": [],
+    "coverageLimits": "Changed-region delta review, not a new whole-file redesign or production accessibility audit."
+  },
+  "behavior": {
+    "passed": 15,
+    "cases": [
+      "JA375dark Amaru to matched records and Back exact caller",
+      "DE375light Amaru to matched records and Back exact caller",
+      "English375dark Amaru record Back",
+      "English1280light Amaru record Back",
+      "Directory menu and recipient",
+      "Empty directory Reset filters",
+      "Unknown-cycle to directory, CTA and Header",
+      "Intersect to documented mandate reference"
+    ],
+    "adapter": "Native viewer board-subset: all kept nodes unchanged; root children filtered; update-file blocked"
+  },
+  "hashes": "82f583000b3b4b62b8f59f3866c18065: per-board preorder tree; used component records and master trees; full colors/typographies dependency superset; zero missing used master trees",
+  "artifacts": {
+    "renders": "bbe76bb228b5419f80e9fcf1114e530c",
+    "journeys": "f99627457b554e7e83c5c257ee09ad2e",
+    "unknownCycle": "04be8e9ff21345b3a9bfc7de36a8c0d1",
+    "source": "07c5146a5a6e467da191814fc4093e06",
+    "renderMethod": "9f6d31a59ab44320b5a394fc888f54c6",
+    "journeyMethod": "9cec449019ff4d13bbf08884a1b7946f",
+    "hashMethod": "31f76eb69b6f493aa8ebb3d2e36cd6d7"
+  },
+  "sourceMutations": 0,
+  "date": "2026-11-26T21:43:19.168191+00:00"
+}

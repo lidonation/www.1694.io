@@ -1,0 +1,905 @@
+{
+  "checks": [
+    {
+      "locale": "de",
+      "source": "1.50M ada awarded",
+      "localized": "1,50M ada bewilligt",
+      "pass_": true,
+      "sourceValues": [
+        "1.50"
+      ],
+      "localizedValues": [
+        "1.50"
+      ]
+    },
+    {
+      "locale": "de",
+      "source": "270.53M ada awarded",
+      "localized": "270,53M ada bewilligt",
+      "pass_": true,
+      "sourceValues": [
+        "270.53"
+      ],
+      "localizedValues": [
+        "270.53"
+      ]
+    },
+    {
+      "locale": "de",
+      "source": "100,000 ada awarded · 60,000 ada paid",
+      "localized": "100.000 ada bewilligt · 60.000 ada gezahlt",
+      "pass_": true,
+      "sourceValues": [
+        "100000",
+        "60000"
+      ],
+      "localizedValues": [
+        "100000",
+        "60000"
+      ]
+    },
+    {
+      "locale": "de",
+      "source": "DEMO-AWARD-01 · Award decision and payment are separate evidence links. Remaining award: 40,000 ada; not an unpaid debt claim.",
+      "localized": "DEMO-AWARD-01 · Bewilligungsentscheidung und Zahlung haben getrennte Beleglinks. Verbleibender Förderbetrag: 40.000 ada; keine Aussage über eine offene Schuld.",
+      "pass_": true,
+      "sourceValues": [
+        "40000"
+      ],
+      "localizedValues": [
+        "40000"
+      ]
+    },
+    {
+      "locale": "de",
+      "source": "500,000 ada programme funding",
+      "localized": "500.000 ada Programmfinanzierung",
+      "pass_": true,
+      "sourceValues": [
+        "500000"
+      ],
+      "localizedValues": [
+        "500000"
+      ]
+    },
+    {
+      "locale": "de",
+      "source": "200,000 ada distributed to recipients",
+      "localized": "200.000 ada an Empfänger ausgezahlt",
+      "pass_": true,
+      "sourceValues": [
+        "200000"
+      ],
+      "localizedValues": [
+        "200000"
+      ]
+    },
+    {
+      "locale": "de",
+      "source": "Approved award  ·  100,000 ada",
+      "localized": "Bewilligte Förderung  ·  100.000 ada",
+      "pass_": true,
+      "sourceValues": [
+        "100000"
+      ],
+      "localizedValues": [
+        "100000"
+      ]
+    },
+    {
+      "locale": "de",
+      "source": "Recipient payments  ·  60,000 ada",
+      "localized": "Zahlungen an Empfänger  ·  60.000 ada",
+      "pass_": true,
+      "sourceValues": [
+        "60000"
+      ],
+      "localizedValues": [
+        "60000"
+      ]
+    },
+    {
+      "locale": "de",
+      "source": "DReps 65.4% yes · Constitutional committee 6 of 7 members Yes · 0 No · Stake pools 3.4% yes",
+      "localized": "DReps 65,4% Ja · Verfassungsausschuss 6 von 7 Mitgliedern Ja · 0 Nein · Stake-Pools 3,4% Ja",
+      "pass_": true,
+      "sourceValues": [
+        "3.4",
+        "65.4"
+      ],
+      "localizedValues": [
+        "3.4",
+        "65.4"
+      ]
+    },
+    {
+      "locale": "de",
+      "source": "₳ 215.56M",
+      "localized": "₳ 215,56M",
+      "pass_": true,
+      "sourceValues": [
+        "215.56"
+      ],
+      "localizedValues": [
+        "215.56"
+      ]
+    },
+    {
+      "locale": "de",
+      "source": "paid to vendors, of ₳ 270.53M awarded",
+      "localized": "an Anbieter ausgezahlt, von ₳ 270,53M zugesagten Mitteln",
+      "pass_": true,
+      "sourceValues": [
+        "270.53"
+      ],
+      "localizedValues": [
+        "270.53"
+      ]
+    },
+    {
+      "locale": "de",
+      "source": "₳ 0.99M",
+      "localized": "₳ 0,99M",
+      "pass_": true,
+      "sourceValues": [
+        "0.99"
+      ],
+      "localizedValues": [
+        "0.99"
+      ]
+    },
+    {
+      "locale": "de",
+      "source": "₳ 14.30M",
+      "localized": "₳ 14,30M",
+      "pass_": true,
+      "sourceValues": [
+        "14.30"
+      ],
+      "localizedValues": [
+        "14.30"
+      ]
+    },
+    {
+      "locale": "de",
+      "source": "₳ 28.02M",
+      "localized": "₳ 28,02M",
+      "pass_": true,
+      "sourceValues": [
+        "28.02"
+      ],
+      "localizedValues": [
+        "28.02"
+      ]
+    },
+    {
+      "locale": "de",
+      "source": "₳ 11.66M",
+      "localized": "₳ 11,66M",
+      "pass_": true,
+      "sourceValues": [
+        "11.66"
+      ],
+      "localizedValues": [
+        "11.66"
+      ]
+    },
+    {
+      "locale": "de",
+      "source": "₳ 23,063,600",
+      "localized": "₳ 23.063.600",
+      "pass_": true,
+      "sourceValues": [
+        "23063600"
+      ],
+      "localizedValues": [
+        "23063600"
+      ]
+    },
+    {
+      "locale": "de",
+      "source": "DReps 80.1% yes · Constitutional committee 6 of 7 members Yes · 0 No",
+      "localized": "DReps 80,1% Ja · Verfassungsausschuss 6 von 7 Mitgliedern Ja · 0 Nein",
+      "pass_": true,
+      "sourceValues": [
+        "80.1"
+      ],
+      "localizedValues": [
+        "80.1"
+      ]
+    },
+    {
+      "locale": "de",
+      "source": "Enacted in epoch 650 · ₳ 120,000,000 withdrawn",
+      "localized": "In Epoche 650 umgesetzt · ₳ 120.000.000 abgehoben",
+      "pass_": true,
+      "sourceValues": [
+        "120000000"
+      ],
+      "localizedValues": [
+        "120000000"
+      ]
+    },
+    {
+      "locale": "de",
+      "source": "₳ 120,000,000",
+      "localized": "₳ 120.000.000",
+      "pass_": true,
+      "sourceValues": [
+        "120000000"
+      ],
+      "localizedValues": [
+        "120000000"
+      ]
+    },
+    {
+      "locale": "de",
+      "source": "Treasury withdrawal, enacted 17 August 2026. DReps 80.1% yes · Constitutional committee 6 of 7 members Yes · 0 No",
+      "localized": "Treasury-Entnahme, umgesetzt am 17 August 2026. DReps 80,1% Ja · Verfassungsausschuss 6 von 7 Mitgliedern Ja · 0 Nein",
+      "pass_": true,
+      "sourceValues": [
+        "80.1"
+      ],
+      "localizedValues": [
+        "80.1"
+      ]
+    },
+    {
+      "locale": "de",
+      "source": "₳ 118.80M",
+      "localized": "₳ 118,80M",
+      "pass_": true,
+      "sourceValues": [
+        "118.80"
+      ],
+      "localizedValues": [
+        "118.80"
+      ]
+    },
+    {
+      "locale": "de",
+      "source": "released to the programme, of ₳ 120.00M. What reached recipients is not published.",
+      "localized": "an das Programm freigegeben, von ₳ 120,00M. Was die Empfänger erreicht hat, ist nicht veröffentlicht.",
+      "pass_": true,
+      "sourceValues": [
+        "120.00"
+      ],
+      "localizedValues": [
+        "120.00"
+      ]
+    },
+    {
+      "locale": "de",
+      "source": "₳ 0.24M",
+      "localized": "₳ 0,24M",
+      "pass_": true,
+      "sourceValues": [
+        "0.24"
+      ],
+      "localizedValues": [
+        "0.24"
+      ]
+    },
+    {
+      "locale": "de",
+      "source": "₳ 0.96M",
+      "localized": "₳ 0,96M",
+      "pass_": true,
+      "sourceValues": [
+        "0.96"
+      ],
+      "localizedValues": [
+        "0.96"
+      ]
+    },
+    {
+      "locale": "de",
+      "source": "DReps 80.4% yes · Constitutional committee 6 of 7 members Yes · 0 No · Stake pools 3.1% yes",
+      "localized": "DReps 80,4% Ja · Verfassungsausschuss 6 von 7 Mitgliedern Ja · 0 Nein · Stake-Pools 3,1% Ja",
+      "pass_": true,
+      "sourceValues": [
+        "3.1",
+        "80.4"
+      ],
+      "localizedValues": [
+        "3.1",
+        "80.4"
+      ]
+    },
+    {
+      "locale": "de",
+      "source": "₳ 1,500,000",
+      "localized": "₳ 1.500.000",
+      "pass_": true,
+      "sourceValues": [
+        "1500000"
+      ],
+      "localizedValues": [
+        "1500000"
+      ]
+    },
+    {
+      "locale": "de",
+      "source": "₳ 920,400",
+      "localized": "₳ 920.400",
+      "pass_": true,
+      "sourceValues": [
+        "920400"
+      ],
+      "localizedValues": [
+        "920400"
+      ]
+    },
+    {
+      "locale": "de",
+      "source": "₳ 579,478",
+      "localized": "₳ 579.478",
+      "pass_": true,
+      "sourceValues": [
+        "579478"
+      ],
+      "localizedValues": [
+        "579478"
+      ]
+    },
+    {
+      "locale": "de",
+      "source": "DReps 71.4% yes · Constitutional committee 7 of 7 members Yes · 0 No",
+      "localized": "DReps 71,4% Ja · Verfassungsausschuss 7 von 7 Mitgliedern Ja · 0 Nein",
+      "pass_": true,
+      "sourceValues": [
+        "71.4"
+      ],
+      "localizedValues": [
+        "71.4"
+      ]
+    },
+    {
+      "locale": "de",
+      "source": "Enacted in epoch 577 · ₳ 12,000,000 withdrawn",
+      "localized": "In Epoche 577 umgesetzt · ₳ 12.000.000 abgehoben",
+      "pass_": true,
+      "sourceValues": [
+        "12000000"
+      ],
+      "localizedValues": [
+        "12000000"
+      ]
+    },
+    {
+      "locale": "de",
+      "source": "₳ 12,000,000",
+      "localized": "₳ 12.000.000",
+      "pass_": true,
+      "sourceValues": [
+        "12000000"
+      ],
+      "localizedValues": [
+        "12000000"
+      ]
+    },
+    {
+      "locale": "de",
+      "source": "Treasury withdrawal, enacted 17 August 2025. DReps 71.4% yes · Constitutional committee 7 of 7 members Yes · 0 No",
+      "localized": "Treasury-Entnahme, umgesetzt am 17 August 2025. DReps 71,4% Ja · Verfassungsausschuss 7 von 7 Mitgliedern Ja · 0 Nein",
+      "pass_": true,
+      "sourceValues": [
+        "71.4"
+      ],
+      "localizedValues": [
+        "71.4"
+      ]
+    },
+    {
+      "locale": "de",
+      "source": "₳ 5,541,336",
+      "localized": "₳ 5.541.336",
+      "pass_": true,
+      "sourceValues": [
+        "5541336"
+      ],
+      "localizedValues": [
+        "5541336"
+      ]
+    },
+    {
+      "locale": "de",
+      "source": "₳ 5,541,335",
+      "localized": "₳ 5.541.335",
+      "pass_": true,
+      "sourceValues": [
+        "5541335"
+      ],
+      "localizedValues": [
+        "5541335"
+      ]
+    },
+    {
+      "locale": "de",
+      "source": "₳ 5,682,679",
+      "localized": "₳ 5.682.679",
+      "pass_": true,
+      "sourceValues": [
+        "5682679"
+      ],
+      "localizedValues": [
+        "5682679"
+      ]
+    },
+    {
+      "locale": "de",
+      "source": "₳ 775,985",
+      "localized": "₳ 775.985",
+      "pass_": true,
+      "sourceValues": [
+        "775985"
+      ],
+      "localizedValues": [
+        "775985"
+      ]
+    },
+    {
+      "locale": "de",
+      "source": "Bar: chain figures, of the ₳ 12,000,000 lump sum.",
+      "localized": "Balken: On-Chain-Werte, bezogen auf die Pauschalsumme von ₳ 12.000.000.",
+      "pass_": true,
+      "sourceValues": [
+        "12000000"
+      ],
+      "localizedValues": [
+        "12000000"
+      ]
+    },
+    {
+      "locale": "vi",
+      "source": "1.50M ada awarded",
+      "localized": "1,50M ada được duyệt",
+      "pass_": true,
+      "sourceValues": [
+        "1.50"
+      ],
+      "localizedValues": [
+        "1.50"
+      ]
+    },
+    {
+      "locale": "vi",
+      "source": "270.53M ada awarded",
+      "localized": "270,53M ada được duyệt",
+      "pass_": true,
+      "sourceValues": [
+        "270.53"
+      ],
+      "localizedValues": [
+        "270.53"
+      ]
+    },
+    {
+      "locale": "vi",
+      "source": "100,000 ada awarded · 60,000 ada paid",
+      "localized": "100.000 ada được duyệt · 60.000 ada đã trả",
+      "pass_": true,
+      "sourceValues": [
+        "100000",
+        "60000"
+      ],
+      "localizedValues": [
+        "100000",
+        "60000"
+      ]
+    },
+    {
+      "locale": "vi",
+      "source": "DEMO-AWARD-01 · Award decision and payment are separate evidence links. Remaining award: 40,000 ada; not an unpaid debt claim.",
+      "localized": "DEMO-AWARD-01 · Quyết định tài trợ và thanh toán có các liên kết bằng chứng riêng. Khoản tài trợ còn lại: 40.000 ada; không khẳng định đây là khoản nợ chưa trả.",
+      "pass_": true,
+      "sourceValues": [
+        "40000"
+      ],
+      "localizedValues": [
+        "40000"
+      ]
+    },
+    {
+      "locale": "vi",
+      "source": "500,000 ada programme funding",
+      "localized": "500.000 ada tài trợ chương trình",
+      "pass_": true,
+      "sourceValues": [
+        "500000"
+      ],
+      "localizedValues": [
+        "500000"
+      ]
+    },
+    {
+      "locale": "vi",
+      "source": "200,000 ada distributed to recipients",
+      "localized": "200.000 ada đã phân phối cho các bên nhận",
+      "pass_": true,
+      "sourceValues": [
+        "200000"
+      ],
+      "localizedValues": [
+        "200000"
+      ]
+    },
+    {
+      "locale": "vi",
+      "source": "Approved award  ·  100,000 ada",
+      "localized": "Khoản tài trợ được duyệt  ·  100.000 ada",
+      "pass_": true,
+      "sourceValues": [
+        "100000"
+      ],
+      "localizedValues": [
+        "100000"
+      ]
+    },
+    {
+      "locale": "vi",
+      "source": "Recipient payments  ·  60,000 ada",
+      "localized": "Thanh toán cho bên nhận  ·  60.000 ada",
+      "pass_": true,
+      "sourceValues": [
+        "60000"
+      ],
+      "localizedValues": [
+        "60000"
+      ]
+    },
+    {
+      "locale": "vi",
+      "source": "DReps 65.4% yes · Constitutional committee 6 of 7 members Yes · 0 No · Stake pools 3.4% yes",
+      "localized": "DRep 65,4% thuận · Ủy ban Hiến pháp 6 trên 7 thành viên thuận · 0 chống · Pool stake 3,4% thuận",
+      "pass_": true,
+      "sourceValues": [
+        "3.4",
+        "65.4"
+      ],
+      "localizedValues": [
+        "3.4",
+        "65.4"
+      ]
+    },
+    {
+      "locale": "vi",
+      "source": "₳ 215.56M",
+      "localized": "₳ 215,56M",
+      "pass_": true,
+      "sourceValues": [
+        "215.56"
+      ],
+      "localizedValues": [
+        "215.56"
+      ]
+    },
+    {
+      "locale": "vi",
+      "source": "paid to vendors, of ₳ 270.53M awarded",
+      "localized": "đã thanh toán cho nhà cung cấp, trong ₳ 270,53M đã trao",
+      "pass_": true,
+      "sourceValues": [
+        "270.53"
+      ],
+      "localizedValues": [
+        "270.53"
+      ]
+    },
+    {
+      "locale": "vi",
+      "source": "₳ 0.99M",
+      "localized": "₳ 0,99M",
+      "pass_": true,
+      "sourceValues": [
+        "0.99"
+      ],
+      "localizedValues": [
+        "0.99"
+      ]
+    },
+    {
+      "locale": "vi",
+      "source": "₳ 14.30M",
+      "localized": "₳ 14,30M",
+      "pass_": true,
+      "sourceValues": [
+        "14.30"
+      ],
+      "localizedValues": [
+        "14.30"
+      ]
+    },
+    {
+      "locale": "vi",
+      "source": "₳ 28.02M",
+      "localized": "₳ 28,02M",
+      "pass_": true,
+      "sourceValues": [
+        "28.02"
+      ],
+      "localizedValues": [
+        "28.02"
+      ]
+    },
+    {
+      "locale": "vi",
+      "source": "₳ 11.66M",
+      "localized": "₳ 11,66M",
+      "pass_": true,
+      "sourceValues": [
+        "11.66"
+      ],
+      "localizedValues": [
+        "11.66"
+      ]
+    },
+    {
+      "locale": "vi",
+      "source": "₳ 23,063,600",
+      "localized": "₳ 23.063.600",
+      "pass_": true,
+      "sourceValues": [
+        "23063600"
+      ],
+      "localizedValues": [
+        "23063600"
+      ]
+    },
+    {
+      "locale": "vi",
+      "source": "DReps 80.1% yes · Constitutional committee 6 of 7 members Yes · 0 No",
+      "localized": "DRep 80,1% thuận · Ủy ban Hiến pháp 6 trên 7 thành viên thuận · 0 chống",
+      "pass_": true,
+      "sourceValues": [
+        "80.1"
+      ],
+      "localizedValues": [
+        "80.1"
+      ]
+    },
+    {
+      "locale": "vi",
+      "source": "Enacted in epoch 650 · ₳ 120,000,000 withdrawn",
+      "localized": "Đã thực thi tại epoch 650 · đã rút ₳ 120.000.000",
+      "pass_": true,
+      "sourceValues": [
+        "120000000"
+      ],
+      "localizedValues": [
+        "120000000"
+      ]
+    },
+    {
+      "locale": "vi",
+      "source": "₳ 120,000,000",
+      "localized": "₳ 120.000.000",
+      "pass_": true,
+      "sourceValues": [
+        "120000000"
+      ],
+      "localizedValues": [
+        "120000000"
+      ]
+    },
+    {
+      "locale": "vi",
+      "source": "Treasury withdrawal, enacted 17 August 2026. DReps 80.1% yes · Constitutional committee 6 of 7 members Yes · 0 No",
+      "localized": "Rút tiền ngân quỹ, đã thực thi ngày 17 August 2026. DRep 80,1% thuận · Ủy ban Hiến pháp 6 trên 7 thành viên thuận · 0 chống",
+      "pass_": true,
+      "sourceValues": [
+        "80.1"
+      ],
+      "localizedValues": [
+        "80.1"
+      ]
+    },
+    {
+      "locale": "vi",
+      "source": "₳ 118.80M",
+      "localized": "₳ 118,80M",
+      "pass_": true,
+      "sourceValues": [
+        "118.80"
+      ],
+      "localizedValues": [
+        "118.80"
+      ]
+    },
+    {
+      "locale": "vi",
+      "source": "released to the programme, of ₳ 120.00M. What reached recipients is not published.",
+      "localized": "đã giải ngân cho chương trình, trong ₳ 120,00M. Số tiền đến tay người nhận chưa được công bố.",
+      "pass_": true,
+      "sourceValues": [
+        "120.00"
+      ],
+      "localizedValues": [
+        "120.00"
+      ]
+    },
+    {
+      "locale": "vi",
+      "source": "₳ 0.24M",
+      "localized": "₳ 0,24M",
+      "pass_": true,
+      "sourceValues": [
+        "0.24"
+      ],
+      "localizedValues": [
+        "0.24"
+      ]
+    },
+    {
+      "locale": "vi",
+      "source": "₳ 0.96M",
+      "localized": "₳ 0,96M",
+      "pass_": true,
+      "sourceValues": [
+        "0.96"
+      ],
+      "localizedValues": [
+        "0.96"
+      ]
+    },
+    {
+      "locale": "vi",
+      "source": "DReps 80.4% yes · Constitutional committee 6 of 7 members Yes · 0 No · Stake pools 3.1% yes",
+      "localized": "DRep 80,4% thuận · Ủy ban Hiến pháp 6 trên 7 thành viên thuận · 0 chống · Pool stake 3,1% thuận",
+      "pass_": true,
+      "sourceValues": [
+        "3.1",
+        "80.4"
+      ],
+      "localizedValues": [
+        "3.1",
+        "80.4"
+      ]
+    },
+    {
+      "locale": "vi",
+      "source": "₳ 1,500,000",
+      "localized": "₳ 1.500.000",
+      "pass_": true,
+      "sourceValues": [
+        "1500000"
+      ],
+      "localizedValues": [
+        "1500000"
+      ]
+    },
+    {
+      "locale": "vi",
+      "source": "₳ 920,400",
+      "localized": "₳ 920.400",
+      "pass_": true,
+      "sourceValues": [
+        "920400"
+      ],
+      "localizedValues": [
+        "920400"
+      ]
+    },
+    {
+      "locale": "vi",
+      "source": "₳ 579,478",
+      "localized": "₳ 579.478",
+      "pass_": true,
+      "sourceValues": [
+        "579478"
+      ],
+      "localizedValues": [
+        "579478"
+      ]
+    },
+    {
+      "locale": "vi",
+      "source": "DReps 71.4% yes · Constitutional committee 7 of 7 members Yes · 0 No",
+      "localized": "DRep 71,4% thuận · Ủy ban Hiến pháp 7 trên 7 thành viên thuận · 0 chống",
+      "pass_": true,
+      "sourceValues": [
+        "71.4"
+      ],
+      "localizedValues": [
+        "71.4"
+      ]
+    },
+    {
+      "locale": "vi",
+      "source": "Enacted in epoch 577 · ₳ 12,000,000 withdrawn",
+      "localized": "Đã thực thi tại epoch 577 · đã rút ₳ 12.000.000",
+      "pass_": true,
+      "sourceValues": [
+        "12000000"
+      ],
+      "localizedValues": [
+        "12000000"
+      ]
+    },
+    {
+      "locale": "vi",
+      "source": "₳ 12,000,000",
+      "localized": "₳ 12.000.000",
+      "pass_": true,
+      "sourceValues": [
+        "12000000"
+      ],
+      "localizedValues": [
+        "12000000"
+      ]
+    },
+    {
+      "locale": "vi",
+      "source": "Treasury withdrawal, enacted 17 August 2025. DReps 71.4% yes · Constitutional committee 7 of 7 members Yes · 0 No",
+      "localized": "Rút tiền ngân quỹ, đã thực thi ngày 17 August 2025. DRep 71,4% thuận · Ủy ban Hiến pháp 7 trên 7 thành viên thuận · 0 chống",
+      "pass_": true,
+      "sourceValues": [
+        "71.4"
+      ],
+      "localizedValues": [
+        "71.4"
+      ]
+    },
+    {
+      "locale": "vi",
+      "source": "₳ 5,541,336",
+      "localized": "₳ 5.541.336",
+      "pass_": true,
+      "sourceValues": [
+        "5541336"
+      ],
+      "localizedValues": [
+        "5541336"
+      ]
+    },
+    {
+      "locale": "vi",
+      "source": "₳ 5,541,335",
+      "localized": "₳ 5.541.335",
+      "pass_": true,
+      "sourceValues": [
+        "5541335"
+      ],
+      "localizedValues": [
+        "5541335"
+      ]
+    },
+    {
+      "locale": "vi",
+      "source": "₳ 5,682,679",
+      "localized": "₳ 5.682.679",
+      "pass_": true,
+      "sourceValues": [
+        "5682679"
+      ],
+      "localizedValues": [
+        "5682679"
+      ]
+    },
+    {
+      "locale": "vi",
+      "source": "₳ 775,985",
+      "localized": "₳ 775.985",
+      "pass_": true,
+      "sourceValues": [
+        "775985"
+      ],
+      "localizedValues": [
+        "775985"
+      ]
+    },
+    {
+      "locale": "vi",
+      "source": "Bar: chain figures, of the ₳ 12,000,000 lump sum.",
+      "localized": "Thanh: số liệu trên chuỗi, trong khoản cấp một lần ₳ 12.000.000.",
+      "pass_": true,
+      "sourceValues": [
+        "12000000"
+      ],
+      "localizedValues": [
+        "12000000"
+      ]
+    }
+  ],
+  "failures": []
+}

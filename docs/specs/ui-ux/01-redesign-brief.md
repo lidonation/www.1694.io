@@ -3,8 +3,8 @@
 | | |
 | --- | --- |
 | Ticket | [#235](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/235) |
-| Status | **Decisions D1–D8 answered by Darlington on 15 November 2026** and applied below (section 9). The follow-up items they raised were settled the same day (section 9.1) |
-| Code baseline | `dev` at `ad5c1f47` (15 November 2026). Frontend is unchanged from the ticket baseline `0b8d7313` apart from a health-check route |
+| Status | #362 coverage row added 26 November 2026 (design-only; current evidence in spec 15 §13). **Decisions D1–D8 answered by Darlington on 15 November 2026** and applied below (section 9). The follow-up items they raised were settled the same day (section 9.1) |
+| Code baseline | Documentation update against fetched release `d717a1c4690730d15b3b76eb5f62a04a1c045844` (26 November 2026). Historical audit: `dev` at `ad5c1f47` (15 November 2026), frontend unchanged from `0b8d7313` apart from a health-check route at that inspection |
 | Design source | Penpot file [1694.io 2.0](https://penpot.2lovelaces.io/?screen=workspace&team-id=d80f2735-27cc-8194-8008-648e6a3bb597&project-id=c3a5d485-2367-8175-8008-649c955fd040&file-id=567e025f-9099-812e-8008-f346ae1e37b3) (`567e025f-9099-812e-8008-f346ae1e37b3`), pages `00 Read me`, `01 Sitemap`, `02 Journeys (low-fi)` |
 | Legacy reference | Penpot file `1694.io` (`2fdc6c89-2a55-808b-8008-64ac1da47b7d`), revision 8, read-only reference |
 | Scope guide | [Statement of work](https://docs.google.com/document/d/15EbJvUP-yqMH27n3WHYrmeN0IBqz_g-Wtpddtqv-YCw/edit), last modified 4 November 2026. This brief does not amend it |
@@ -191,6 +191,7 @@ State columns: **L** loading · **E** empty · **Er** error / source unavailable
 
 | Screen | Ticket | L | E | Er | P | S | Perm | Screen-specific states |
 | --- | --- | :-: | :-: | :-: | :-: | :-: | :-: | --- |
+| MBOs & Groups directory and group detail | [#362](15-mbos-and-groups.md#13-completion-coverage-and-evidence--26-november-2026) | ✓ | ✓ | ✓ | ✓ | ✓ | – | Read-only recipient/administrator/both; entity-linked/unlinked; no own process; dates unavailable; historical records; unknown/disputed/verified-zero; source and caller-return recovery. Expanded 1536 px coverage; tested evidence and runtime limits in spec 15 §13 |
 | Header, footer, mobile menu | #237 | – | – | – | – | – | ✓ | mainnet / preview label; language switcher; theme switch; wallet disconnected, connecting, connected |
 | Home | #237 | ✓ | – | ✓ | ✓ | – | – | recent activity unavailable |
 | Learn › About DReps | #237 | – | – | – | – | – | ✓ | — |

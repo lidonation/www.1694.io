@@ -1,0 +1,865 @@
+{
+  "sourceRevision": 2242,
+  "sourceArtifact": "403d3a8a8e6449dc8f805c7f2f4485f3",
+  "sourcePageHash": "6e54927a28c7fbc48dede9167cc87cc0e854e3c01568443c0beb9722d152a54d",
+  "checks": [
+    {
+      "board": "cc608cc4-b8ce-53c8-8f27-2913ccc8094f",
+      "name": "amaru \u2014 1280 \u2014 light",
+      "renderRevision": 2241,
+      "finalTreeHash": "a858d795b3b35482fae91882edb5fb5827483c79d5c45aa430da54309a108333",
+      "imageHash": "c0d48b12a7595041f8758ec0d75a5346a1d0ac20604a081789502b938805b003",
+      "status": "pass",
+      "dimensions": [
+        1280,
+        2046
+      ]
+    },
+    {
+      "board": "436812fa-bce0-5b57-96da-5e4f35471192",
+      "name": "pragma \u2014 768 \u2014 light",
+      "renderRevision": 2241,
+      "finalTreeHash": "d758e4ac2b8dbbf1606f2616f39ccf3e1200579561940bb0cdbc22d4983158e3",
+      "imageHash": "2e50d9ca2956379d4b47577f5f14e1386da46dae6ae4205be0fb237c315eeddd",
+      "status": "pass",
+      "dimensions": [
+        768,
+        1108
+      ]
+    },
+    {
+      "board": "54a617b3-8c34-590b-b239-3d38de10c6fd",
+      "name": "directory-loading \u2014 375 \u2014 dark",
+      "renderRevision": 2241,
+      "finalTreeHash": "1f5e6acfc07da9901ef982441ff7db4706b67cc4d1f55f8a1f88620d407fbbcf",
+      "imageHash": "6ef7c1b05f77d6bc644f3f1f69414dd0f91245924894d03f3eb8d5fb2ef329d4",
+      "status": "pass",
+      "dimensions": [
+        375,
+        1286
+      ]
+    },
+    {
+      "board": "1c54fca1-debe-5ec3-bc43-60522757204c",
+      "name": "entry-home \u2014 1280 \u2014 light",
+      "renderRevision": 2242,
+      "finalTreeHash": "6285b0df2b77efef2729add0cc438f030e49486fa82615b691a2f485502baefc",
+      "imageHash": "b0b16c6622598a119af400a1f995823127edd9040255d4a7f15f31eb1c5560ff",
+      "status": "pass",
+      "dimensions": [
+        1280,
+        2678
+      ]
+    },
+    {
+      "board": "5000c30b-99f9-58e7-a720-17c431ed2f03",
+      "name": "directory-error \u2014 375 \u2014 dark",
+      "renderRevision": 2241,
+      "finalTreeHash": "7c14e00ffac1d0e14699e99c215d2043104fc51fbee7826a699e881dd596bebc",
+      "imageHash": "538fa006216666b159fe538622545a9ffd180456e9709c2cc03732ce431aca2c",
+      "status": "pass",
+      "dimensions": [
+        375,
+        1300
+      ]
+    },
+    {
+      "board": "87f3ac4f-395e-58d0-b083-47320faa734f",
+      "name": "group-records / intersect \u2014 768 \u2014 dark",
+      "renderRevision": 2241,
+      "finalTreeHash": "ccf29f84996b93b4c61fa18f7571ff9c718f37ccef3d947f3321838e411cb1ee",
+      "imageHash": "9bd8b4a2717064ede3ef1c2761e2149164f498e72cdfbbfc07f7023c479f96e5",
+      "status": "pass",
+      "dimensions": [
+        768,
+        5386
+      ]
+    },
+    {
+      "board": "442da35f-53a7-5578-b444-086b51d2491e",
+      "name": "intersect \u2014 768 \u2014 dark",
+      "renderRevision": 2242,
+      "finalTreeHash": "211447bf2e63d8fdd7177a2b98f90120af9a0b4cdd6e5d738491620669e7d292",
+      "imageHash": "dd7263f83c5f5340412319ae1afac328775975b3f320fd5536dcf24ba52606d0",
+      "status": "pass",
+      "dimensions": [
+        768,
+        2668
+      ]
+    },
+    {
+      "board": "1dbfcbfb-b027-5075-ab4a-1146741a271f",
+      "name": "group-records / amaru \u2014 1536 \u2014 dark",
+      "renderRevision": 2241,
+      "finalTreeHash": "f1307956e317cef177242ae03500229179491e8f7c90824cc7d6583e755f800f",
+      "imageHash": "1ba8a662a581332d3662530bdf729e1dc3afc603497b6077e0742fd0d83df5dc",
+      "status": "pass",
+      "dimensions": [
+        1536,
+        2752
+      ]
+    },
+    {
+      "board": "5acce346-3fc0-58d0-83dc-0f06594ef4a7",
+      "name": "group-records / cardano-builder-dao \u2014 768 \u2014 dark",
+      "renderRevision": 2241,
+      "finalTreeHash": "a3ffcc85b9a3ccd16f307c7780fec54e9a10f214251e7bae320110a889eed2b2",
+      "imageHash": "1b6b8e737989f69db26de79fbf7c9266c7f3c898286027b0ccd2e62499b247f9",
+      "status": "pass",
+      "dimensions": [
+        768,
+        6168
+      ]
+    },
+    {
+      "board": "8d364189-5dc5-5a43-bb1f-2171059fd6d8",
+      "name": "alphagrowth \u2014 768 \u2014 light",
+      "renderRevision": 2241,
+      "finalTreeHash": "04f44a70a07bc67639db797c86f9808e9a31f5866946ae7bb19e02ef945930bb",
+      "imageHash": "fab837911d3a12dd1690649eeef1f51fb7ae22ae9f20f582083f624608f1313f",
+      "status": "pass",
+      "dimensions": [
+        768,
+        2244
+      ]
+    },
+    {
+      "board": "f4deaaa5-3c9a-54c1-b9fe-6eef68fea400",
+      "name": "directory-loading \u2014 375 \u2014 light",
+      "renderRevision": 2241,
+      "finalTreeHash": "c3cb6087a9e725afeab5c82646a32272fc5b8ec7284d7f4f36e224ae757ae14c",
+      "imageHash": "9e41d2d2f65954ebb7031187fe330f027b478d3eac7ff21b27b81efe484a2784",
+      "status": "pass",
+      "dimensions": [
+        375,
+        1286
+      ]
+    },
+    {
+      "board": "1a988372-1b86-55e2-9527-802180032767",
+      "name": "pragma \u2014 1280 \u2014 dark",
+      "renderRevision": 2241,
+      "finalTreeHash": "dd52518da4616f29fef5a6778b85f388a470c011170c19576a1a07d89ed94c26",
+      "imageHash": "8f931dbb3b7af7c4af8860d4737e63e637c08119fd1405c252a4086dde485678",
+      "status": "pass",
+      "dimensions": [
+        1280,
+        1036
+      ]
+    },
+    {
+      "board": "446d0a5b-40a3-5d36-a9e7-b5e4b03f9dde",
+      "name": "pragma \u2014 1536 \u2014 dark",
+      "renderRevision": 2241,
+      "finalTreeHash": "e803388252c9aed4bfbc8419a5d14d78fe1a96a18194d8a6d7feb1759ed1e813",
+      "imageHash": "acb1bbdcf4f714d267818f2d00809bb7f2d50f54e41193bd70cb6f51cd85fd46",
+      "status": "pass",
+      "dimensions": [
+        1536,
+        1036
+      ]
+    },
+    {
+      "board": "e00790c8-5b9e-5334-b1e4-2ff1993c0d9c",
+      "name": "unknown-cycle \u2014 1280 \u2014 dark",
+      "renderRevision": 2241,
+      "finalTreeHash": "18ee7419af03ae1e5d2bcb47123973f6be297b621ba578d6bb306d6a5846a9ce",
+      "imageHash": "462bef83e3281439da209fd7b21a1df49f7954b055a4a4547d6490003a65a3af",
+      "status": "pass",
+      "dimensions": [
+        1280,
+        784
+      ]
+    },
+    {
+      "board": "2c22162a-4197-5be9-ba21-087ca9194be1",
+      "name": "cardano-builder-dao \u2014 768 \u2014 dark",
+      "renderRevision": 2241,
+      "finalTreeHash": "6183a4e74c4adb1eeedb08408a702d25a014e23580c20b57e06ed8168722b940",
+      "imageHash": "7b3be3b9d6171900a0f10d66b7a67d9a8328bef4157dd92d2e64e333c42f0209",
+      "status": "pass",
+      "dimensions": [
+        768,
+        2482
+      ]
+    },
+    {
+      "board": "46c08c42-b77c-5c4c-b348-a2f37299d6e5",
+      "name": "directory-error \u2014 375 \u2014 light",
+      "renderRevision": 2241,
+      "finalTreeHash": "8e4d4d30132bf1e625da522a4494a588a37f361682457d3e6c2b4261cff2370a",
+      "imageHash": "f45dcf84de4b1da532c759a5e1473e1946143a0d3f3a6a2548a949da963b23e3",
+      "status": "pass",
+      "dimensions": [
+        375,
+        1300
+      ]
+    },
+    {
+      "board": "90bc88cb-6f90-5e93-9f03-eebafe0d5e5a",
+      "name": "cardano-builder-dao \u2014 375 \u2014 dark",
+      "renderRevision": 2241,
+      "finalTreeHash": "e9a9956c958e268ac8d18c8bc35389823e09dd4f35cb132aa48d35ec355d67ab",
+      "imageHash": "5d3622696bc65cfb735389ff4b7aa8f60ce7799a46ce80178b6a257291fda2d3",
+      "status": "pass",
+      "dimensions": [
+        375,
+        3436
+      ]
+    },
+    {
+      "board": "f49f11a4-e3be-5757-b2d4-930bd2142ff4",
+      "name": "intersect \u2014 1536 \u2014 light",
+      "renderRevision": 2241,
+      "finalTreeHash": "9bc1ed8372e3b423958ab00cf6ab45ab7833d40d956c1cf6e36858cf11fc34d2",
+      "imageHash": "f98a63002fab48327f6c67c2d700116d59222ce5cb2e976b7f7be1efb85c5b25",
+      "status": "pass",
+      "dimensions": [
+        1536,
+        2240
+      ]
+    },
+    {
+      "board": "ac405a5f-eed1-52c0-aa20-b9a1e96fd2e4",
+      "name": "unknown-cycle \u2014 375 \u2014 light",
+      "renderRevision": 2241,
+      "finalTreeHash": "46162ae0429ac05df70a3d5cd7ce3f41ae3f9049462955b75051094e5e9659fd",
+      "imageHash": "20e2e5ccb5b432084eb059bc4eb74de0e28bcb65a12b4539ddfe95a10a04e1c0",
+      "status": "pass",
+      "dimensions": [
+        375,
+        1074
+      ]
+    },
+    {
+      "board": "eb7f4f62-d3fd-52c3-a011-203467b6f09d",
+      "name": "intersect \u2014 768 \u2014 light",
+      "renderRevision": 2242,
+      "finalTreeHash": "c8a5fb5e32d4da1da6c5b59fdf8b809a199ae120c2a508a9d09516406bbbe883",
+      "imageHash": "c7dbcd7d74fa5af8a12e1d12905cf7f57bae0c261681de9f15c853f9be6a1220",
+      "status": "pass",
+      "dimensions": [
+        768,
+        2668
+      ]
+    },
+    {
+      "board": "e8ed9d54-bc76-5571-a805-8038c7a28be5",
+      "name": "alphagrowth \u2014 1536 \u2014 light",
+      "renderRevision": 2241,
+      "finalTreeHash": "cb83fb9225cee985b4fe3dd3094c3f35e2b02178182719479db3fdc6646c387f",
+      "imageHash": "56bd93edc974437304528e1579b49df14ea846e064540d0813b057387284a145",
+      "status": "pass",
+      "dimensions": [
+        1536,
+        1938
+      ]
+    },
+    {
+      "board": "4e3a65c0-3dba-50b6-8d6a-17b54b2f976e",
+      "name": "directory-error \u2014 1280 \u2014 light",
+      "renderRevision": 2241,
+      "finalTreeHash": "cbb4e8a5c8b5112ea2ab1d15ff16d60071559d630ad540a0853116ff9abdab59",
+      "imageHash": "5c886b3d8e92355f574da9b3401a577d65e1914ee4532b0bb3dcb11f964fbf74",
+      "status": "pass",
+      "dimensions": [
+        1280,
+        1002
+      ]
+    },
+    {
+      "board": "9f3dc3a4-0e6e-5f6b-93e3-f028493a7cf4",
+      "name": "mandate \u2014 1280 \u2014 light",
+      "renderRevision": 2241,
+      "finalTreeHash": "baa329dae56ecf61e37deaf4299dd4ecd08d59722d475bd06c94910c8ab7fd13",
+      "imageHash": "fa7d9a964a02abf49ce57fa4b2da0f5ece12d6c59eb16ad33b93180b59522c3b",
+      "status": "pass",
+      "dimensions": [
+        1280,
+        3008
+      ]
+    },
+    {
+      "board": "2588117a-1c62-5e8c-97aa-b0688986014e",
+      "name": "intersect \u2014 1280 \u2014 light",
+      "renderRevision": 2241,
+      "finalTreeHash": "c79395ac5e4f81437f7df854d4c10049ec60df86e169db41d0e41e9073c11155",
+      "imageHash": "fe29ef02b309c3e89fe347af301e97253a501f29115a40cc0505c52624165bf8",
+      "status": "pass",
+      "dimensions": [
+        1280,
+        2264
+      ]
+    },
+    {
+      "board": "f175ba60-ddb2-523e-8dcb-8dc501011689",
+      "name": "group-records / amaru \u2014 768 \u2014 dark",
+      "renderRevision": 2241,
+      "finalTreeHash": "0feeab2c7cbfcb9ded4bd071384095dec4429d0e885e21e4bbae72ea45bd10bf",
+      "imageHash": "66e81ac5bee09229b8b940d4cc6d797051f8e6311925f392257e8ad076083225",
+      "status": "pass",
+      "dimensions": [
+        768,
+        2970
+      ]
+    },
+    {
+      "board": "2e916789-08ab-53e6-b9d1-9568bdac8bbe",
+      "name": "alphagrowth \u2014 768 \u2014 dark",
+      "renderRevision": 2241,
+      "finalTreeHash": "446aab6fdf73fcf46de9765dea191d6aa9f6f2dcef704e92338f2d8545b4ae84",
+      "imageHash": "e387d15642162c71269f3e4cecf3f3560bbe0bf1ec71c2768a57976e4327c6d3",
+      "status": "pass",
+      "dimensions": [
+        768,
+        2244
+      ]
+    },
+    {
+      "board": "8229e5b0-2f76-52f9-b7d0-935ba5e09333",
+      "name": "pragma \u2014 1280 \u2014 light",
+      "renderRevision": 2241,
+      "finalTreeHash": "f8e314187afc6ff05a8d67119807f2fd153c389162c19cc6c67c618501e6edb5",
+      "imageHash": "83c17b64da2b6765b2138cc04112b064df541587deae852a11c6a1e64192b244",
+      "status": "pass",
+      "dimensions": [
+        1280,
+        1036
+      ]
+    },
+    {
+      "board": "486d0dea-6d71-5927-a751-3751dc3f5d85",
+      "name": "amaru \u2014 1536 \u2014 dark",
+      "renderRevision": 2241,
+      "finalTreeHash": "1e1af59f36c218635eb6319c0b428180fc917f3d956a9d71ffea452fcbb13161",
+      "imageHash": "93e13a2067564011455c14f2d6fcda378c1a4c3fc43d794832bf970538742b7b",
+      "status": "pass",
+      "dimensions": [
+        1536,
+        2022
+      ]
+    },
+    {
+      "board": "d5502b29-a41b-56f3-b9fa-951f628e8e65",
+      "name": "amaru \u2014 1536 \u2014 light",
+      "renderRevision": 2241,
+      "finalTreeHash": "a6e17a85367e4b82d535e467d6f55bc2f7dae3946f9aa369d674580cc98f711a",
+      "imageHash": "49a642d4382d266d95db698de9d1ebc563feb0019a3456c5496df963f90ae3e4",
+      "status": "pass",
+      "dimensions": [
+        1536,
+        2022
+      ]
+    },
+    {
+      "board": "80273750-eeba-5d16-ad87-fb06ffc32c14",
+      "name": "alphagrowth \u2014 1280 \u2014 light",
+      "renderRevision": 2241,
+      "finalTreeHash": "c970acce25525e023a1325ccbfa2364f4885b3f1f957289f953251f58fc5f1a9",
+      "imageHash": "72c1d18fc99457f55a58ab3b834d7d64f2c8b5d654017ca61f6cf388e46ad918",
+      "status": "pass",
+      "dimensions": [
+        1280,
+        1938
+      ]
+    },
+    {
+      "board": "efd2c36a-86ca-51c6-a791-4bede03772c7",
+      "name": "intersect \u2014 1280 \u2014 dark",
+      "renderRevision": 2241,
+      "finalTreeHash": "a1fa2ec9b27af3bf67f0a2534ba9ee3158ba1d82e39fa6e47dc6f2b099431eba",
+      "imageHash": "0766056c3a5cf6117080d1d9c578c79c61d33571ac742bfd6ff41fad2c581457",
+      "status": "pass",
+      "dimensions": [
+        1280,
+        2264
+      ]
+    },
+    {
+      "board": "40789314-6748-534f-940b-60c6f94b4c3c",
+      "name": "intersect \u2014 375 \u2014 dark",
+      "renderRevision": 2241,
+      "finalTreeHash": "fcb7e1fdc91a07ad2c2cac854823d81d636fa266f1945fce8e6a65a53c41ed9a",
+      "imageHash": "d3a9bd932b0431d42115952514392aa64ab15f334b5a5650d0cec19833d9d41d",
+      "status": "pass",
+      "dimensions": [
+        375,
+        3520
+      ]
+    },
+    {
+      "board": "b7f05f68-d4e9-572c-ba5e-1018ece60d76",
+      "name": "unknown-group \u2014 1280 \u2014 dark",
+      "renderRevision": 2241,
+      "finalTreeHash": "62189f8295f08a6f786c3f5d1d9697b3d99cc757e1e908966a67e6a5bcf8ce39",
+      "imageHash": "067027c38b8c2f7e72f806d9e878edc4c807063ba170f07caf0d437c721a4f9e",
+      "status": "pass",
+      "dimensions": [
+        1280,
+        784
+      ]
+    },
+    {
+      "board": "3c86277b-4fa5-590e-918a-cf879e057c74",
+      "name": "directory-empty \u2014 1280 \u2014 dark",
+      "renderRevision": 2241,
+      "finalTreeHash": "3e84136546e78f393ae4fafe166b939f6d1e03d1ed79df071dbf37bb1839a22d",
+      "imageHash": "96cb91ab804c13df6abe2c6b94521cc06f7ef10850edb2e34757df9f7364b70a",
+      "status": "pass",
+      "dimensions": [
+        1280,
+        1002
+      ]
+    },
+    {
+      "board": "410db438-8d2d-5337-b015-3c1a17224452",
+      "name": "amaru \u2014 768 \u2014 dark",
+      "renderRevision": 2241,
+      "finalTreeHash": "37f4f1427e8c2c9ac838105e481727f93471394cd7eabbe4db0769f824e52905",
+      "imageHash": "c2af88f336cba886adc8d462e7cfbfb1f4e3d05bc3486144834d1cc834ddc6de",
+      "status": "pass",
+      "dimensions": [
+        768,
+        2288
+      ]
+    },
+    {
+      "board": "bc1b6ada-7b7c-5d49-9603-3c3d86084090",
+      "name": "entry-proposals \u2014 1280 \u2014 light",
+      "renderRevision": 2241,
+      "finalTreeHash": "5c88504db793a876538dfbfc87542c2f2929da9ca2d477cde4575c5316494b11",
+      "imageHash": "92fcc4ab6118c71adbe33abb9fa7c01d298ab6db2f62fd0f68408fe1c6fa159d",
+      "status": "pass",
+      "dimensions": [
+        1280,
+        3948
+      ]
+    },
+    {
+      "board": "67efb505-5bbf-5a98-b00c-5c51c00cec17",
+      "name": "intersect \u2014 1536 \u2014 dark",
+      "renderRevision": 2241,
+      "finalTreeHash": "dfc88f490bc04e7fb195d32b4d2e38cd9162a9663332c956eb8df321f6e17ff2",
+      "imageHash": "a5454967c5c730463d27ef5f02dd6d39de3605cdfb7df67d19d0ec39bc073049",
+      "status": "pass",
+      "dimensions": [
+        1536,
+        2240
+      ]
+    },
+    {
+      "board": "cae6c23c-37a5-5aed-a035-521a330fc733",
+      "name": "cardano-builder-dao \u2014 768 \u2014 light",
+      "renderRevision": 2241,
+      "finalTreeHash": "8d8bdcbd42911cdfda4f73a93062a19f615af666be18c4d76cb874ba501e3ead",
+      "imageHash": "5ffe91dc789b6e5de35db615f2cd5ab8dda5c01c32805fd643cc651650fcd543",
+      "status": "pass",
+      "dimensions": [
+        768,
+        2482
+      ]
+    },
+    {
+      "board": "b1fc5b92-2f88-5991-9f91-7c2f21336f25",
+      "name": "directory-loading \u2014 1280 \u2014 light",
+      "renderRevision": 2241,
+      "finalTreeHash": "1e23c922405fde38c89e6c90f66eba8e8a1cf7329de5770a61c89ae658f8f852",
+      "imageHash": "223a1a1dc1e12781566aa49e2fdc4a6712f24cd98b9ef34b56abf049691051f0",
+      "status": "pass",
+      "dimensions": [
+        1280,
+        964
+      ]
+    },
+    {
+      "board": "6cfb8a0b-a331-5cee-8983-83b638527181",
+      "name": "unknown-group \u2014 375 \u2014 light",
+      "renderRevision": 2241,
+      "finalTreeHash": "23d4500db80c8d0bbe8b48ca44695a2d84cf38c1b4336f48c28cb8f3ae8a5192",
+      "imageHash": "508cf42d8d0578a577921696b5ab7f0b7e3e817921cc664545e46d159b428be0",
+      "status": "pass",
+      "dimensions": [
+        375,
+        1074
+      ]
+    },
+    {
+      "board": "abcc164a-1ffd-55a1-b5aa-52bc23ba1444",
+      "name": "directory-empty \u2014 375 \u2014 dark",
+      "renderRevision": 2241,
+      "finalTreeHash": "d0e05c779fba03490c13f069c869fb355286e95ce7919d311880350f68abd9c4",
+      "imageHash": "357d038bfef1de28026d24a2ce7fe1194fdb500d310e3bd8786123bab446ac0b",
+      "status": "pass",
+      "dimensions": [
+        375,
+        1300
+      ]
+    },
+    {
+      "board": "b6b4d6ac-a9b9-5c27-8f43-07e14bd2581f",
+      "name": "alphagrowth \u2014 375 \u2014 dark",
+      "renderRevision": 2241,
+      "finalTreeHash": "6ba3cab6509ff48eaf3f8dd72256097bd403557007952f8fea6971da9843d7ce",
+      "imageHash": "eed6a8afd5ffee17f2475e270b4274e67bf687daf84ce063e91b5985989710d0",
+      "status": "pass",
+      "dimensions": [
+        375,
+        2990
+      ]
+    },
+    {
+      "board": "5187707e-ae9e-5805-b5cc-f7a5d9005b33",
+      "name": "pragma \u2014 375 \u2014 dark",
+      "renderRevision": 2241,
+      "finalTreeHash": "faf326087897d743fa9133543bd0a41f51d20450234e168df3e3efa428889d15",
+      "imageHash": "cf7e981d950947d452789cd0f738457c54b3ad251047c83749252c4d0edffdf2",
+      "status": "pass",
+      "dimensions": [
+        375,
+        1366
+      ]
+    },
+    {
+      "board": "eefcac48-c409-5634-82d1-48f4ed18cc9f",
+      "name": "directory-error \u2014 1280 \u2014 dark",
+      "renderRevision": 2241,
+      "finalTreeHash": "9bc722535e2e6f750ae99091faf946a62e7c381a8da56474c80b8c64bf99cfdb",
+      "imageHash": "c2e1fa470d2441b538f0ee6512e480920cc489afde517e92015df70dd508d74f",
+      "status": "pass",
+      "dimensions": [
+        1280,
+        1002
+      ]
+    },
+    {
+      "board": "37d50d0b-f720-5da0-a6f3-5050ce939c9c",
+      "name": "pragma \u2014 768 \u2014 dark",
+      "renderRevision": 2241,
+      "finalTreeHash": "d256d7cfaee67bb1bf90048c23ea27298427790947cffa17695d9952a7e35dad",
+      "imageHash": "eb741335cc5383b18415c4373ad4c43051a2a912f88c4188c3d8b0708766a256",
+      "status": "pass",
+      "dimensions": [
+        768,
+        1108
+      ]
+    },
+    {
+      "board": "8b7e35dc-fdd9-5a9e-9494-bf27ce6714f6",
+      "name": "amaru \u2014 1280 \u2014 dark",
+      "renderRevision": 2241,
+      "finalTreeHash": "4316fa15f96cc44d824cc4eb5c2a151a4597132e601279a864a2933170f946e8",
+      "imageHash": "f218f7baa950827b7b473c0746bce9465e5f5e00525ca28fa6dc7908047741c0",
+      "status": "pass",
+      "dimensions": [
+        1280,
+        2046
+      ]
+    },
+    {
+      "board": "16f778a1-b4fd-594c-aa47-42dd2fe18031",
+      "name": "alphagrowth \u2014 375 \u2014 light",
+      "renderRevision": 2241,
+      "finalTreeHash": "39364c1934a87ebae428d50182c6f0efaa04fde51e7437f737a04336879e0902",
+      "imageHash": "3407d5a58a9cd89f7499adc6486a83bc71ee996d268e342046e7b38a86da80fb",
+      "status": "pass",
+      "dimensions": [
+        375,
+        2990
+      ]
+    },
+    {
+      "board": "8d4042ca-efa6-5f6d-97fb-9219df1d2192",
+      "name": "directory-loading \u2014 1280 \u2014 dark",
+      "renderRevision": 2241,
+      "finalTreeHash": "9016385185d461031b8a0a135948f3b781f73cf22d6a75be30644b4c122b9b7b",
+      "imageHash": "872865e7f783cf567b0159b49e46cff80521a4480230d7089397b342df098d5e",
+      "status": "pass",
+      "dimensions": [
+        1280,
+        964
+      ]
+    },
+    {
+      "board": "1ae877c6-54ae-5eeb-a07f-18a3f9e11483",
+      "name": "group-records / cardano-builder-dao \u2014 1536 \u2014 dark",
+      "renderRevision": 2241,
+      "finalTreeHash": "5c72d36bc78c01dbbe2c533aabb6f24035de97e62650da9689f4ccc04b0d7849",
+      "imageHash": "98b1fdae84829a7f6925c70290d145a4921c82964af7bd12f86234adab3b6151",
+      "status": "pass",
+      "dimensions": [
+        1536,
+        4392
+      ]
+    },
+    {
+      "board": "daff5c09-816e-5492-9924-93a6d83725c4",
+      "name": "unknown-cycle \u2014 375 \u2014 dark",
+      "renderRevision": 2241,
+      "finalTreeHash": "c8c484c011bfded5dce5b8c793ab1890d279c9368280c93598ff09d7016cabaf",
+      "imageHash": "8bb5519bacee000c575d5520be9207227abb6a31b8d0b83e53d1d67f267d440d",
+      "status": "pass",
+      "dimensions": [
+        375,
+        1074
+      ]
+    },
+    {
+      "board": "fff03e0a-eba6-5216-a055-98a933390b5b",
+      "name": "group-records / alphagrowth \u2014 768 \u2014 dark",
+      "renderRevision": 2241,
+      "finalTreeHash": "613698c917c0ffd366868292bbd300b5d2460f36d10038ad6621501b9eb56aba",
+      "imageHash": "6b721e25c8aba235b430eb9e268f07c0f53e069d10eacf932b5f40c18de19061",
+      "status": "pass",
+      "dimensions": [
+        768,
+        3016
+      ]
+    },
+    {
+      "board": "ef0b91a1-178a-52c0-9207-3e4754748045",
+      "name": "directory-empty \u2014 375 \u2014 light",
+      "renderRevision": 2241,
+      "finalTreeHash": "4a6fd0efb7bd970ece5967988d9fff3cf1b4687351878baffe64516fba844e0a",
+      "imageHash": "6e48218cd97689026054c702e6044d10da9211a4ca9a1258522a6e2cf0536ee8",
+      "status": "pass",
+      "dimensions": [
+        375,
+        1300
+      ]
+    },
+    {
+      "board": "676292e1-4954-553c-b7e8-9f69b64a767d",
+      "name": "cardano-builder-dao \u2014 1280 \u2014 light",
+      "renderRevision": 2241,
+      "finalTreeHash": "23f8e23fc47db44cbb2417d71e3609b06c99c23fff177b9048723a5e72bcbb91",
+      "imageHash": "a24b9f7fbff44f270333cebf8329c691f8779ac301f3a2898aea70783fb10f92",
+      "status": "pass",
+      "dimensions": [
+        1280,
+        2088
+      ]
+    },
+    {
+      "board": "7466cbea-85d9-5e18-8c3e-3f723dff84b9",
+      "name": "pragma \u2014 1536 \u2014 light",
+      "renderRevision": 2241,
+      "finalTreeHash": "3b9831e14e6817df314c27eec2d262afb3221cc9eb1fe37320a75d67e75acdfe",
+      "imageHash": "39c773ebfbd1633465e130c7b4f81ead17223bec4b56d50d667176d31bd4e6a4",
+      "status": "pass",
+      "dimensions": [
+        1536,
+        1036
+      ]
+    },
+    {
+      "board": "036722e0-6b12-5439-9797-ded72edd5197",
+      "name": "amaru \u2014 768 \u2014 light",
+      "renderRevision": 2241,
+      "finalTreeHash": "93360eedf54317e0a9b15957b8852f8f44f035ebb533fa112924fba68c3a223d",
+      "imageHash": "db28fadec6095d287ac48d5e6518fec56ec5416be0ed6d82d2161602af481a94",
+      "status": "pass",
+      "dimensions": [
+        768,
+        2288
+      ]
+    },
+    {
+      "board": "15b2c1bd-8dde-5921-9de6-612d887a78c9",
+      "name": "cardano-builder-dao \u2014 1536 \u2014 dark",
+      "renderRevision": 2241,
+      "finalTreeHash": "e638557a7c9f85baf6c38bc675e1c9bffe78fae983f6cadaec95e97376ac2b47",
+      "imageHash": "b2d07f6be7568fa904dba4f83a0d84a88b249aac37d760e64c43d6c4375622a9",
+      "status": "pass",
+      "dimensions": [
+        1536,
+        2072
+      ]
+    },
+    {
+      "board": "249cf343-3ffd-5b0c-83a0-ecf4990be26f",
+      "name": "pragma \u2014 375 \u2014 light",
+      "renderRevision": 2241,
+      "finalTreeHash": "85f5b39e5f8646538f72e3a239236b7b1c75b86d2ee6e4c7ec8a0c8cdf2b3d7f",
+      "imageHash": "36aa8d0f0c50e8e18ba8aed63e93bfc8637f832a0d2fbda7146a9c5217948dea",
+      "status": "pass",
+      "dimensions": [
+        375,
+        1366
+      ]
+    },
+    {
+      "board": "4fb76b3b-64c0-5e08-baac-0850c4d665a9",
+      "name": "alphagrowth \u2014 1280 \u2014 dark",
+      "renderRevision": 2241,
+      "finalTreeHash": "e2bd6f3d56c4834536fceeb6f019959ccedebf3b1e9c7dcb9d67d2241960575f",
+      "imageHash": "7b4df505bef3d0cc05a48da386766afa1a6a5aa6a6eb5488822b94286b33af45",
+      "status": "pass",
+      "dimensions": [
+        1280,
+        1938
+      ]
+    },
+    {
+      "board": "34b804d5-28b5-5950-9bed-1e53e224481a",
+      "name": "unknown-group \u2014 1280 \u2014 light",
+      "renderRevision": 2241,
+      "finalTreeHash": "03fbb79a7586653f5abd4717823454caef1044750b92bc25148b7547d0fb10aa",
+      "imageHash": "5234a84db6fe123af07ad3ce60a09998ec49c23cb9367cf1f6dce0b54547ee10",
+      "status": "pass",
+      "dimensions": [
+        1280,
+        784
+      ]
+    },
+    {
+      "board": "2918e760-3102-57dd-bfec-4f7001cc0597",
+      "name": "cardano-builder-dao \u2014 375 \u2014 light",
+      "renderRevision": 2241,
+      "finalTreeHash": "e34af163ba6c931667510fbdb03c7081b7de074227d80037a689a839d9665375",
+      "imageHash": "ed9efc4e92e9799e68635175a769121a1096069a66fe4238116ece4a98ce2944",
+      "status": "pass",
+      "dimensions": [
+        375,
+        3436
+      ]
+    },
+    {
+      "board": "b103f4fb-af8a-5d49-9d37-e40c6df62c2d",
+      "name": "cardano-builder-dao \u2014 1280 \u2014 dark",
+      "renderRevision": 2241,
+      "finalTreeHash": "34f90bd08011d6bdbb9cbbfceac37b1b4f1ddd7362fbfcab83def7aff24ec42f",
+      "imageHash": "ca90fbcf637bf86dd991c16e34bb747d2644466db80faf999c2f26d26ca7979c",
+      "status": "pass",
+      "dimensions": [
+        1280,
+        2088
+      ]
+    },
+    {
+      "board": "1c6482ee-e580-53a7-bf30-3bfd48cd108d",
+      "name": "directory-empty \u2014 1280 \u2014 light",
+      "renderRevision": 2241,
+      "finalTreeHash": "7178bebd151b0455d5a4c68edf7854e76d809990e31314f3364886daf75f394c",
+      "imageHash": "71280b34543088607f40d422a01d49ce6672d168ef861f5e61f8d3e1e0c0f341",
+      "status": "pass",
+      "dimensions": [
+        1280,
+        1002
+      ]
+    },
+    {
+      "board": "a733cd7c-1c70-59ed-bba1-0bbfc6f95df6",
+      "name": "intersect \u2014 375 \u2014 light",
+      "renderRevision": 2241,
+      "finalTreeHash": "8523b45e8b12192e199c47a54cf05de50268bac9f4b68947f4da23b51612557f",
+      "imageHash": "017c14a32648a6a5fae1a09b3e27b473801ff69d7c895eb88eea8e633be172c1",
+      "status": "pass",
+      "dimensions": [
+        375,
+        3520
+      ]
+    },
+    {
+      "board": "f78c586d-b59b-5a06-8b2f-1efea467dfb1",
+      "name": "unknown-group \u2014 375 \u2014 dark",
+      "renderRevision": 2241,
+      "finalTreeHash": "ae1f445e601a838a5a0078d23b1728bfad5bdb889c75acdbe4f86ea0f5e213e9",
+      "imageHash": "bb812ad60c151844b33f3eb0247c8ae1db351de31b8eb0c7f0d8a0b351750168",
+      "status": "pass",
+      "dimensions": [
+        375,
+        1074
+      ]
+    },
+    {
+      "board": "d48ed1a0-393a-541a-a93c-0a61105cb2a1",
+      "name": "alphagrowth \u2014 1536 \u2014 dark",
+      "renderRevision": 2241,
+      "finalTreeHash": "2e63ee9533256745e6b793c2b29b8f0b9cf02469f6c6e3ee93674eee6293a8e5",
+      "imageHash": "f1f0eef67b9d247455165011671d42d908ec3c3089d75c62c0ded6f3dacb6559",
+      "status": "pass",
+      "dimensions": [
+        1536,
+        1938
+      ]
+    },
+    {
+      "board": "6466da05-7022-57fa-956a-330ef2971cac",
+      "name": "group-records / alphagrowth \u2014 1536 \u2014 dark",
+      "renderRevision": 2241,
+      "finalTreeHash": "4503e9c5cc1fd9f21572b01a9f4bb124697ba640bf43f04baf747dcb0e505026",
+      "imageHash": "93893c5b7b396dca2a637945f7deeb4fef310ae8ee79256ea57d1ce0f840e217",
+      "status": "pass",
+      "dimensions": [
+        1536,
+        2506
+      ]
+    },
+    {
+      "board": "6ea05fd0-9e98-5a2e-a556-83a923b971cc",
+      "name": "amaru \u2014 375 \u2014 light",
+      "renderRevision": 2241,
+      "finalTreeHash": "6be88b2a8a320b0b02954a5ebd2bf442f7c61c4be0110ed35e7ad5421905d1c3",
+      "imageHash": "679071a33c1e9178e20f7d5525f5234fe737a3013d3336178cc9aa6a51297438",
+      "status": "pass",
+      "dimensions": [
+        375,
+        3076
+      ]
+    },
+    {
+      "board": "6adc29d8-6c50-5b0a-87f6-61987993957e",
+      "name": "cardano-builder-dao \u2014 1536 \u2014 light",
+      "renderRevision": 2241,
+      "finalTreeHash": "8ef5e299b5aedfb67f2ecc4a3b8109d07a0eeca1d82b6b65d0bca921531ed058",
+      "imageHash": "d3b5ac785464e5575d32844f39f92975a3087b551c25583982a7a84b1d466d8f",
+      "status": "pass",
+      "dimensions": [
+        1536,
+        2072
+      ]
+    },
+    {
+      "board": "00ca3a36-09e7-5192-bc7b-3a3f8393fd3d",
+      "name": "unknown-cycle \u2014 1280 \u2014 light",
+      "renderRevision": 2241,
+      "finalTreeHash": "551b0b2056a61eb9407c1e2716c3eed377e7d90bc20a40eacfb4fcefbe50d746",
+      "imageHash": "88a5548790cbac6b2a1803ef3dfceac4a923badcf83ab151472737c4238ffa7c",
+      "status": "pass",
+      "dimensions": [
+        1280,
+        784
+      ]
+    },
+    {
+      "board": "6dec0e26-03f1-5170-9b10-e88937d1defe",
+      "name": "directory / all funding roles \u2014 375 \u2014 dark \u2014 zh",
+      "renderRevision": 2241,
+      "finalTreeHash": "4cb3877f2563a5edf2796448e05eca28373b3a92e40d052b2a7504c36063258a",
+      "imageHash": "c795e2773ce4017b19b0e606ee165c0066a2e8e198982c0f810c590bfe6fcdeb",
+      "status": "pass",
+      "dimensions": [
+        375,
+        4199
+      ]
+    },
+    {
+      "board": "7ac84828-f398-51f1-9b5d-c374a6e355cd",
+      "name": "amaru \u2014 375 \u2014 dark",
+      "renderRevision": 2241,
+      "finalTreeHash": "21483fe15f0208a9932bcd6eda2356345cc9ff85d99638d82f884f82daaeaaef",
+      "imageHash": "d10b89a447f83e6ca76110e3c40ed7d574bdb682405fff946486f3e0502e9c31",
+      "status": "pass",
+      "dimensions": [
+        375,
+        3076
+      ]
+    }
+  ],
+  "renderFailures": 0,
+  "textOverflow": 0,
+  "assetFailures": 0,
+  "visualReview": "Native Intersect desktop body/footer and corrected tablet process paragraph reviewed at1:1; fullChinese375dark directory and all34headerstrips reviewed. SourceSans3 body/navigation/footer nowconsistent; publishedserifheadingsretained.",
+  "scope": "71affectedboards, with3post-cacheboundsretakes; no productiona11y/keyboardparityclaim.",
+  "libraryAndStylesUnchangedSince2215": true
+}

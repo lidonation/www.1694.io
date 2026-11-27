@@ -1,0 +1,11 @@
+{
+  "jsonFiles": 25,
+  "duplicateKeys": 0,
+  "sourceCopyKeys": 304,
+  "foreignCatalogs": 5,
+  "keyParity": true,
+  "projectionMatchesCatalog": true,
+  "numericChecks": 74,
+  "numericFailures": 0,
+  "scope": "Design evidence only. No human linguistic approval or runtime localization claimed."
+}

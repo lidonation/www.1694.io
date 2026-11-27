@@ -4,17 +4,18 @@ Design specification for [#362](https://gitlab.2lovelaces.io/voltaire/www.1694.i
 
 | | |
 | --- | --- |
-| Status | Draft design proposal for the approved issue scope; new decisions below are proposed, not attributed to the user. First English visual draft published; not ready for implementation |
-| Inspected documentation baseline | Release archive `2a515a99b1ecb10b19e4ba9325254b16c7b49d45`, read 26 November 2026 |
+| Ticket | [#362](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/362) |
+| Status | Prepared for design and language review; frozen native revision 2242. Graph, catalog parity and named visual checks are recorded in section 13. Human language review and MR approval remain pending. No application implementation or accessibility conformance is claimed |
+| Code baseline | Fetched release `d717a1c4690730d15b3b76eb5f62a04a1c045844`, 26 November 2026; documentation-only update, not an application audit |
 | Governing references | [Brief](01-redesign-brief.md), [shell and tokens](03-design-system-and-shell.md), [budget processes](09-budget-proposals.md) (S09), [governance actions](14-governance-actions.md) (S14) |
 | Research | Primary sources and historical evidence described in section 9. Research read 19 November 2026, epoch 668; later S09 decisions, including 21 November corrections, take precedence |
-| Design source / evidence | [Penpot page 26](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=fecf267f-5927-5e07-9ba8-3f2bd9a5c13e), `26 MBOs and Groups — draft`, revision **2160** (recipient expansion; baseline 2156). [Current expansion inventory](evidence/362/recipients-r2160/boards.json); sections 11–12 distinguish historical boards, current flows and remaining work |
+| Design source | [Penpot page 26](https://penpot.2lovelaces.io/?screen=workspace&team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=fecf267f-5927-5e07-9ba8-3f2bd9a5c13e), frozen revision **2242**, 428 root boards / 50,566 objects. Current evidence and optimized viewing copies: section 13; sections 11–12 retain dated earlier-pass evidence |
 
 ## 1. Job, scope and boundaries
 
 A visitor follows the footer's **MBOs & Groups** link to understand who receives funding for their own work, who administers funding for others, how a project relates to an organisation, and where to examine its awards, payments, delivery and sources. No wallet is needed. The main journey is directory → group detail → the group's budget records. A second journey is Amaru → PRAGMA → Amaru, without merging their identities or money.
 
-In scope: an extensible public directory with kind and funding-role filters, one detail route per entry, sourced identity and relationships, own-project funding history for recipients and an applicable funding-process summary for administrators, with links to existing proposal/action designs. The initial five researched identities are not a directory limit. Section 12 records the approved recipient expansion and sample-data boundary. All page content is read-only.
+In scope: an extensible public directory with kind and funding-role filters, one detail route per entry, sourced identity and relationships, own-project funding history for recipients and an applicable funding-process summary for administrators, with links to existing proposal/action designs. The initial five researched identities are not a directory limit. Sections 12–13 record the approved recipient expansion, sample-data boundary and completion coverage. All page content is read-only.
 
 Out of scope: entity registration, ownership claims, wallet proof, editing and verification (#364); membership applications hosted by a group; new voting or grant-submission UI; live membership counts; cross-group treasury totals; new budget mechanisms. The four funding processes and their proposal/award pages remain S09's responsibility. Governance-action links obey S14 and the existing Governance action view preference.
 
@@ -33,9 +34,9 @@ The directory route and footer-only entry are established in S09/S03. The detail
 
 Proposed defaults: alphabetical by published name; no ranking or money sort. Search, kind and funding-role filters combine with AND. The original five-entry kind counts are historical fixtures, not hard-coded defaults; current counts are data-driven. Recipient expansion adds the explicitly unverified TxPipe sample, not an assertion of a sixth verified funding record. Counts describe **directory entries**, never all Cardano organisations or all funding programmes. No separate “active” filter without a supported definition.
 
-URL state is authoritative, never restored from local storage. Typing replaces the current URL; explicit kind changes make a navigable history entry. Back restores the query/filter. Clear search leaves kind; “Reset filters” clears both. Unknown kind is removed by URL replacement with an inline notice, “We could not recognise that kind; showing all kinds.” An unknown slug is a real not-found page, never silently Intersect. Proposed slugs have no automatic aliases from historical research identifiers; introduce redirects only for URLs actually shipped.
+URL state is authoritative, never restored from local storage. Typing replaces the current URL; explicit kind changes make a navigable history entry. Back restores the query/filter. Clear search leaves kind; “Reset filters” clears search and all active directory filters. Unknown kind is removed by URL replacement with an inline notice, “We could not recognise that kind; showing all kinds.” An unknown slug is a real not-found page, never silently Intersect. Proposed slugs have no automatic aliases from historical research identifiers; introduce redirects only for URLs actually shipped.
 
-Breadcrumbs: Home / MBOs & Groups; detail adds the group name. Keep the shared header unchanged and use the existing footer link, not a new primary navigation item. Detail's “All MBOs & Groups” goes to the unfiltered directory; browser Back restores the originating filtered directory. Locale switching preserves slug, query and kind.
+Breadcrumbs: Home / MBOs & Groups; detail adds the group name. Keep the shared header unchanged and use the existing footer link, not a new primary navigation item. Detail's “All MBOs & Groups” goes to the unfiltered directory; browser Back restores the originating filtered directory. Locale switching preserves slug, query, kind, role, origin and approval state.
 
 ### 2.1 Initial researched identities and processes (not a recipient limit)
 
@@ -75,7 +76,7 @@ Breadcrumb → one `h1` (name) → kind badge. The identity block is conditional
 
 Typed project/group relationships remain separate funding context in either variant, with their own sources; they do not duplicate the entity biography.
 
-For a recipient-only entry, the primary content is **Funding for own work**, with own-project proposal/award history and evidence links (section 12); do not fabricate a process, mandate, redistribution metric or cycle selector. For an entry administering a publishable process, the main primary CTA is **View budget records**. It links to `/cardano-governance-proposals?group=<canonical-group>&cycle=<canonical-cycle>`, with both values from a published S09 cycle. A separate “View all cycles” link may omit `cycle` and use S09's group default only when a valid default exists. The group page is not a second proposal browser.
+For a recipient-only entry, the primary content is **Funding for own work**, with own-project proposal/award history and evidence links (section 12); do not fabricate a process, mandate, redistribution metric or cycle selector. For an entry administering a publishable process, the main primary CTA is **View budget records**. It links to `/cardano-governance-proposals?group=<canonical-group>&cycle=<canonical-cycle>`, with both values from a published S09 cycle. For historical records whose exact cycle dates are unresolved, the handoff uses `/cardano-governance-proposals?group=<canonical-group>` without `cycle`; it must not expose an invalid selectable cycle. This is a group-only record handoff, not permission to publish an undated cycle. A separate “View all cycles” link may use S09's group default only when a valid default exists. The group page is not a second proposal browser.
 
 ### 4.2 Funding process: distinct variants
 
@@ -89,15 +90,15 @@ For entries with a verified applicable process, `h2` **Funding process** explain
 | AlphaGrowth | Treasury lump sum for Cardano PRIME; five-member Operating Group decides releases/awards. Programme link only; feedback form is not an application |
 | PRAGMA | Intentional informative panel: “PRAGMA does not receive, administer or deploy project funding. Amaru has its own funding record.” Link “Explore Amaru”. No cycle selector, funding zeroes, mandate, error illustration or apply button |
 
-A process can exist while no publishable cycle is available. In that case retain the truthful process explanation and source links, and show **“Cycle dates are not yet confirmed”** with “Budget records will be linked here when the dates and source records are confirmed.” Do not render fabricated date lines, an empty selector, summary totals or a link to another group's default. This is distinct from PRAGMA's no-process state and from an API failure.
+A process can exist while no publishable cycle is available. In that case retain the truthful process explanation and source links, and show **“Cycle dates are not yet confirmed”** with “Current cycle unavailable — dates not confirmed.” Independently sourced historical records may still use the group-only handoff above. Do not render fabricated date lines, an empty selector, summary totals or a link to another group's default. This is distinct from PRAGMA's no-process state and from an API failure.
 
 Any participation link is secondary, explicitly external and based on a verified destination and applicable cycle state. Intersect's historical “Take part at Intersect” destination requires rechecking; closed research does not authorize an “Apply now” CTA. There was no researched open cycle; any open-state design is labelled **Design-only sample — not a live cycle**.
 
 ### 4.3 Cycle record and source panel
 
-For publishable cycles reuse S09's native cycle labels, newest-first configured ordering and state vocabulary (not started/open/closed/ongoing), plus exact start/end dates and their provenance. Cycle changes update proposed detail parameter `?cycle=<slug>` without losing group identity. Absent means newest published cycle with records. Invalid cycle falls back only to a valid published default, with a correction notice; otherwise use the dates-unconfirmed panel. A detail `cycle` has no effect on PRAGMA and is removed with a notice.
+For publishable cycles reuse S09's native cycle labels, newest-first configured ordering and state vocabulary (not started/open/closed/ongoing), plus exact start/end dates and their provenance. Cycle changes update proposed detail parameter `?cycle=<slug>` without losing group identity. Absent means newest published cycle with records. Invalid cycle falls back only to a valid published default, with a correction notice; otherwise use the dates-unconfirmed panel and omit the invalid cycle parameter. Historical record access must not make an unresolved cycle selectable. A detail `cycle` has no effect on PRAGMA and is removed with a notice.
 
-Below the process, `h2` **Cycle figures** uses S09 funding-model-specific cards. The whole-cycle values do not change with unrelated directory search. Optional mandate reference uses the shared governance reference card and preference-aware links. A “Where this comes from” aside contains source links, checked dates, coverage limits, and an accessible source-comparison disclosure. Do not force a mandate card when none is evidenced. Avoid new charts in this slice; budget analysis remains S09.
+Below the process, `h2` **Cycle figures** uses S09 funding-model-specific cards. The whole-cycle values do not change with unrelated directory search. Optional mandate reference uses the shared governance reference card and preference-aware links. A “Where this comes from” aside contains source links, checked dates, coverage limits, and an accessible source-comparison disclosure. Hide source returns to the caller state; record Back preserves its caller rather than jumping to a generic directory. Do not force a mandate card when none is evidenced. Avoid new charts in this slice; budget analysis remains S09.
 
 ## 5. Data and metric contracts
 
@@ -132,7 +133,7 @@ Reuse S09 §§6.2–6.2a and §17. Evidence vocabulary:
 
 Chain figures lead totals, sorting and download where applicable. Keep discrepant reported values alongside them with each raw quotation, source and date; do not average or silently replace. The accessible explanation says why coverage differs. “Released to programme” must not become “Distributed to recipients”. A returned amount measured only in selected transactions must not claim all-time coverage. Intersect administration of DAO or AlphaGrowth funds does not authorize summing them again across groups.
 
-This slice needs no new money examples. If the rendered design uses S09's historical figures, copy its exact meaning, scope and **19 November 2026** read date, label them historical, and retain unknown fields. For AlphaGrowth, awards/recipient payouts are not published; for Amaru, do not subtract returned funds and address balances to invent payouts. DAO source disagreement requires the comparison rows. No currentness claim follows from the date this spec was written.
+Fictional examples are permitted only with visible sample labels and canonical fixture identity (section 13); they are not research or production seeds. If the rendered design uses S09's historical figures, copy its exact meaning, scope and **19 November 2026** read date, label them historical, and retain unknown fields. For AlphaGrowth, awards/recipient payouts are not published; for Amaru, do not subtract returned funds and address balances to invent payouts. DAO source disagreement requires the comparison rows. No currentness claim follows from the date this spec was written.
 
 ### 5.3 Loading and failure semantics
 
@@ -140,7 +141,9 @@ Identity and financial blocks can fail independently. Keep a valid identity visi
 
 ## 6. Reuse, tokens and content rules
 
-| Need | Reuse / proposed extension |
+Current component registration and intentional exceptions are recorded in section 13; the table describes the reuse contract, not an assertion that registered variants remain unbuilt.
+
+| Need | Reuse / extension |
 | --- | --- |
 | Shell, breadcrumb, footer, focus, notices, search/select, links, skeletons | S03 library components and existing responsive variants |
 | Identity card | Reuse identity/provenance portion of S09 `card / group and cycle`; proposed **directory** variant omits cycle controls but retains the cycle label/status, funding model and sourced headline figures/unavailable states; adds typed relation |
@@ -149,17 +152,17 @@ Identity and financial blocks can fail independently. Keep a valid identity visi
 | Mandate | S07/S14 governance reference card and preference-aware link builder |
 | No own process / dates unconfirmed | Proposed informational variants of the shared notice/panel, not new success/error colours |
 
-Use the [canonical token map](assets/tokens.json) and S03 semantic roles (`surface.page`, `surface.raised`, `surface.sunken`, `text.primary`, `text.secondary`, `border.subtle`, `border.control`, `action.primary` and semantic feedback roles). Map to the actual shared styles during design authoring; do not paste near-equal local colours. `title-xl` for the page name, `title-lg` for major sections, `title-sm` for card names; use the mobile scale below 768 px. Spacing, radius, icon family and typefaces remain S03's. New variants require stable component IDs and theme mappings in the evidence manifest before claiming reuse.
+Use the [canonical token map](assets/tokens.json) and S03 semantic roles (`color.surface-page`, `color.surface-raised`, `color.surface-sunken`, `color.text-primary`, `color.text-secondary`, `color.border-subtle`, `color.border-control`, `color.action-primary` and semantic feedback roles). Map to the actual shared styles during design authoring; do not paste near-equal local colours. `title-xl` for the page name, `title-lg` for major sections, `title-sm` for card names; use the mobile scale below 768 px. Spacing, radius, icon family and typefaces remain S03's. New variants require stable component IDs and theme mappings in the evidence manifest before claiming reuse.
 
 Descriptions wrap naturally. Names and badges are never ellipsized to hide identity or kind. Unknown logos use the shared neutral placeholder, not a guessed brand mark. Copy distinguishes “group”, “project”, “programme” and “administrator”. Proper names remain unchanged across locales; supporting labels and date/number formatting localize. No invented translation approval.
 
 ## 7. Required state × viewport × theme × locale coverage
 
-**This is planned coverage, not a list of completed boards.** Core families use 375, 768, 1280 and 1536 px in light and dark; shell margins are 16, 32, 40 and 48 px respectively. At 320 px and at 200% zoom test reflow separately. English is the source copy. German, Swahili, Vietnamese, Japanese and Simplified Chinese defaults require 375/1280 light; include Japanese and Chinese mobile dark checks. Translations remain drafts until reviewed. RTL is a stress test, not a claim of a shipped RTL locale.
+**This is the coverage contract, not an assertion that every Cartesian combination was tested.** Section 13 records delivered board families and actual evidence; runtime checks remain separate. Core families use 375, 768, 1280 and 1536 px in light and dark; shell margins are 16, 32, 40 and 48 px respectively. At 320 px and at 200% zoom test reflow separately. English is the source copy. German, Swahili, Vietnamese, Japanese and Simplified Chinese defaults require 375/1280 light; include Japanese and Chinese mobile dark checks. Translations remain drafts until reviewed. RTL is a stress test, not a claim of a shipped RTL locale.
 
 | Family | States required | Coverage / content |
 | --- | --- | --- |
-| Directory | All five entries; MBO/DAO/Group selected; combined query; cleared filters | Core widths/themes; default in all six locales; long name/description stress |
+| Directory | Extensible all-role entries (including labelled recipient/combined samples); MBO/DAO/Group selected; combined query; cleared filters | Core widths/themes; default in all six locales; long name/description stress |
 | Directory recovery | Loading; no matches with Reset; load failure with Retry; unknown-kind notice | 375/1280 light/dark; localized empty/error copy checks |
 | Detail identity | All five groups; entity-linked minimal identity and unlinked full identity; Amaru→PRAGMA and back; missing logo | Core widths/themes for Intersect, Amaru and PRAGMA; DAO/AlphaGrowth at 375/1280 both themes; all five default content contracts checked |
 | Funded detail | Valid closed cycle; cycle menu; dates-unconfirmed; unknown cycle; mandate present/absent | Core widths/themes for representative process; mechanisms for all four at 375/1280 both themes |
@@ -169,13 +172,13 @@ Descriptions wrap naturally. Names and badges are never ellipsized to hide ident
 | Global recovery | Detail load failure, unknown slug/not found | 375/1280 both themes, shared shell |
 | Controls | Hover, focus-visible, selected, disabled, menu open/close, disclosure open/close | Component states in both themes; touch and keyboard journeys |
 
-Permission/owner, destructive confirmation and transaction success are **not applicable**: this is a public read-only slice. Loading-to-content and successful retry are applicable transition states. Source-copy/error states do not need fabricated financial fixtures to fill boards.
+Permission/owner, destructive confirmation and transaction success are **not applicable**: this is a public read-only slice. Loading-to-content and successful retry are applicable transition states. State specimens must render actual UI, not instructions describing a future state. Explicitly fictional financial fixtures remain visibly distinct from researched records.
 
 ## 8. Accessibility and executable journeys
 
 Target WCAG 2.2 AA; this section specifies intent, not conformance. One `h1` even during loading/error; directory Results `h2`, identity names `h3`; detail sections/aside cards `h2`, nested cycle sections `h3` only where structurally required. Footer labels are navigation labels, not headings. Render results as a list and metrics as labelled values, not decorative text alone.
 
-Search and kind have persistent programmatic labels, not placeholders alone. Announce settled result count politely without moving focus on every keystroke. Keep focus on the triggering filter; no forced scroll. Menus/disclosures expose expanded state and support keyboard operation; Escape closes and returns focus. Detail route navigation moves focus to its heading under the existing navigation convention; Back restores useful position. Reset and Retry are genuine controls. Every internal target has an accessible name naming its destination. External-link icons supplement text rather than becoming the sole accessible name.
+Implementation must use ui-sdk components for selects, popups, disclosures, focus, dismissal, keyboard and ARIA, imported from component entries; no new MUI or hand-rolled `role=` widgets. This is an implementation contract, not behaviour supplied by Penpot. Search, kind and funding-role controls have persistent programmatic labels, not placeholders alone. Announce settled result count politely without moving focus on every keystroke. Keep focus on the triggering filter; no forced scroll. Menus/disclosures expose expanded state and support keyboard operation; Escape closes and returns focus. Detail route navigation moves focus to its heading under the existing navigation convention; Back restores useful position. Reset and Retry are genuine controls. Every internal target has an accessible name naming its destination. External-link icons supplement text rather than becoming the sole accessible name.
 
 Use visible focus, S03 target sizes (at least 44×44 px design target), 4.5:1 normal text and 3:1 meaningful control/focus contrast. Never encode kind, state or discrepancy by colour alone. Logos adjacent to a written name are decorative; standalone logos require useful alternative text. Dates use locale-aware display and machine-readable exact values. Long URLs/IDs wrap without horizontal page scrolling. Reduced motion removes shimmer/animated transitions without hiding loading status. DOM order matches reading order when the aside stacks. Test select/search at zoom and touch keyboard; no hover-only source content.
 
@@ -197,40 +200,31 @@ Financial research used [Koios proposal records](https://api.koios.rest/api/v1/p
 
 ## 10. Acceptance, handoff and evidence status
 
-Before calling this design ready for implementation:
+The design handoff covers the extensible all-role directory, entity-linked and unlinked identity, the four process explanations, no-process/date gates, historical group-only records, recipient attribution, reusable components, translated defaults and recovery/control fixtures. Section 13 is the current coverage and evidence record; sections 11–12 describe earlier revisions, not a current unchecked acceptance list.
 
-- [ ] Extensible directory including ordinary recipients, administrators and combined roles; the initial researched set has four processes, not four exclusive recipient channels; each card includes funding model, current cycle label/status and sourced headline figures or unavailable reasons; PRAGMA has not-applicable states and never inherits Amaru metrics, cycles or permissions. No directory-wide summed financial KPI.
-- [ ] Entity-linked group detail identity contains only name, kind and entity link; no duplicated logo, description, official link or biography. Decision-mechanism text reuses S09 without redesigning proposal widgets.
-- [ ] Proposed routes, kind/search behavior, back/reset and valid group/cycle links are represented in the source design.
-- [ ] Valid Intersect historical dates and unresolved date gates are drawn without invented cycle dates or amounts.
-- [ ] All four decision mechanisms and no-process state are differentiated; no unsupported apply link or recipient-payout total.
-- [ ] Shared token/component references are recorded, including new variant IDs, with no accidental detached lookalikes.
-- [ ] Coverage matrix has per-board source revision and actual exported evidence; long copy, themes and narrow layouts reviewed.
-- [ ] Actual renders critiqued, defects recorded and revisions re-rendered; unresolved findings and exceptions listed.
-- [ ] Prototype journeys executed where supported, with untested keyboard/production behavior identified explicitly.
-- [ ] Later build work covers directory/relations data, date validation across every entry path, source attribution, routing/query state, translations and tests; no existing implementation is assumed.
-
-| Evidence layer | Current status | Required handoff record |
+| Evidence layer | Current status | Handoff / limits |
 | --- | --- | --- |
-| Documentation grounding | Read: release documentation and supplied research, 26 November 2026 | Baseline above; not an application audit |
-| Design structure / reuse | **Not run** for this new slice | Actual Penpot source revision, page/board/component IDs, route targets and structural report |
-| Rendered visual review | **Not run** | Native exports at named sizes/themes, critique, fixes and recheck; never substitute node counts |
-| Prototype behavior | **Not run** | Executed journeys and exact limits of the adapter |
-| Translation review / production accessibility | **Not run** | Human language review and implementation-level tests respectively |
-| Implementation parity | **Not applicable yet** | No application code changed by this spec |
+| Documentation grounding | Fetched release baseline above; historical research retained | No application audit or new funding verification |
+| Design structure / reuse | Frozen r2242; graph, localization and cache recheck passed | [Board inventory](evidence/362/completion/boards.json), [graph audit](evidence/362/completion/graph-audit.json) and [QA index](evidence/362/completion/qa-final-index.json) |
+| Rendered visual review | Named checks from r2215 through r2242 recorded in section 13 | These are named subsets, not every board at every revision |
+| Prototype behavior | Recorded native click and matched-return checks | Optimized review index: [verified optimized design index](evidence/362/completion/optimized-index.json); no browser routing/filter-engine parity claim |
+| Translation review | Draft design translations | Human/native-language certification not obtained |
+| Production accessibility / implementation parity | Not proved | 320 px, 200% zoom, keyboard, screen reader and real recovery remain implementation tests |
 
-Section 11 supersedes the pending evidence cells above for the limited checks actually performed; unchecked acceptance items remain open. Date research and live participation-link verification remain implementation gates even after visuals are approved.
+Human review of the draft localized copy remains an open design-acceptance item. Automated key parity and model-assisted inspection do not satisfy that human review. The issue remains open pending that review or an explicit owner decision, plus MR approval.
+
+Later build work must supply directory/relationship data, independent role evidence, date validation on every publication path, canonical award attribution, URL/query state, ui-sdk interactions, reviewed translations and tests. Unresolved cycle dates, live participation destinations and #364 entity-route availability remain data/integration gates, not reasons to invent values. No application code, token source or generated styles change in this handoff.
 
 
 ## 11. First rendered design pass — 26 November 2026
 
-This is a **draft for direction review**, not completion of #362. Do not close the issue or file build tickets from this slice. The specification above describes the intended full scope; the source currently covers only the subset below.
+**Historical record — first pass, 26 November 2026.** The completion warning and remaining work below applied to this revision only; section 13 supersedes them for current coverage. This slice was a direction-review draft, not completion of #362.
 
 ### Source and observed coverage
 
 - Source file: `567e025f-9099-812e-8008-f346ae1e37b3`; new page `fecf267f-5927-5e07-9ba8-3f2bd9a5c13e`. Created at revisions 2137–2148; visual corrections at 2149–2153.
 - **79 boards / 6,783 objects**. English only. Directory, MBO-filtered directory and the five group details at 375, 768, 1280 and 1536 px, light and dark. Loading, could-not-load, empty results, unknown group and unknown cycle at 375/1280, both themes. Three source-design copies provide Home/footer, Off-chain-list and mandate-detail entry/destination boards.
-- Default detail boards illustrate the **entity-linked** identity split; they do not assert that an entity record is implemented or claimed. Entity-profile and wallet-link handoffs are intentionally not executable in this draft. The non-entity identity variant is still required.
+- Default detail boards illustrate the **entity-linked** identity split; they do not assert that an entity record is implemented or claimed. Entity-profile handoffs were intentionally not executable in this draft; group-wallet handoffs are outside #362. The non-entity identity variant is still required.
 - Directory cards now carry the approved official logos at revision 2156; see the focused logo validation below. Detail-page logo treatment and fallback/permission variants remain separate open work.
 - The directory's historical figures are **not current-cycle claims**. Incomplete cycle dates remain visible; PRAGMA has no invented cycle or funding total. The Intersect example uses the source-resolved 2025 dates.
 - Shared Header/Footer instances and source-entry designs retain their library references (173 component instances overall). Body compositions reference library colours/type, but their proposed card/metric variants still need library integration. The footer-only header variation intentionally removes the top-level Proposals selected indicator; formalize this as a shared variant before acceptance.
@@ -247,13 +241,13 @@ This is a **draft for direction review**, not completion of #362. Do not close t
 
 Native render evidence and read-back reports are recorded in [evidence index](evidence/362/index.json). The gallery is intentionally not represented as a completed coverage matrix.
 
-### Remaining before design acceptance
+### Remaining at that historical revision
 
 1. Five translated locales with repository translation files and review, including German/Japanese stress layouts.
 2. Fifteen-entry density; non-entity identity and no-logo-permission variants; actual source disclosures and detail-page logo placements (directory logos completed below).
 3. Open/stale/partial-data, no-cycle/no-proposals, unknown mechanism, genuine zero, not-attributable, focus/hover/disabled and recovery coverage. Existing informative draft panels do not satisfy all these states.
 4. Promote body compositions and footer-only header variant into the library; replace the drafted mandate summary with the exact shared reference-card variant rather than treating a reused destination screen as component parity.
-5. Complete cycle selector, search/filters and entity/wallet handoffs; execute primary and alternate journeys when the viewer is stable. The prototype copies are on page 26; existing page-12/18 entry boards were not rewired by this pass.
+5. Complete cycle selector, search/filters and route-gated entity-profile handoffs; execute primary and alternate journeys when the viewer is stable. The prototype copies are on page 26; existing page-12/18 entry boards were not rewired by this pass.
 6. Review unresolved financial provenance and exact cycle dates with the data owner; do not substitute award totals for received funds or programme releases for distributions.
 
 ### Repeatable authoring / repair notes
@@ -291,6 +285,8 @@ Final samples: [375 light](evidence/362/logos-r2156/directory-375-light.png) · 
 
 
 ## 12. Approved recipient expansion — 26 November 2026, revision 2160
+
+**Historical r2160 evidence.** Role/attribution contracts below remain applicable; counts, incomplete coverage and acceptance warnings describe that pass only. See section 13 for the current source and verification status.
 
 Darlington asked whether ordinary teams receiving funding for themselves are covered, including TxPipe and combinations of direct treasury, Intersect budget process, Builder DAO and later Project Catalyst. He approved adding recipient / administrator / both. This section supersedes the earlier administrator-only scope; it does **not** claim any integration or real TxPipe award is implemented or verified.
 
@@ -341,13 +337,13 @@ Keyboard contract: labelled selects, real buttons for disclosure/reset, links fo
 4. Fictional **Example Cooperative** combined-role detail: own-project awarded/paid and administered/distributed amounts separated. All figures and names are invented, visibly marked fictional.
 5. Fictional award-attribution detail: origin → approval → administrator → recipient, canonical IDs, split/mixed funding and duplicate explanations.
 
-Current directory flows now start at the expanded 375/1280 boards. Prior directory and MBO-only boards are named **Historical r2156**; their 768/1536 content is not represented as an expanded-role design. Existing links to the four current directory sizes/themes are updated without moving old objects. Existing original layer order, geometry and official logos are preserved. The selected-filter link, clear-filters link, TxPipe card and fictional award-attribution button have local native targets; general selectors, entity links and programme handoffs remain specified/not executable.
+At r2160, directory flows started at the expanded 375/1280 boards. Prior directory and MBO-only boards are named **Historical r2156**; their 768/1536 content is not represented as an expanded-role design. Existing links to the four current directory sizes/themes are updated without moving old objects. Existing original layer order, geometry and official logos are preserved. The selected-filter link, clear-filters link, TxPipe card and fictional award-attribution button have local native targets; general selectors, entity links and programme handoffs remain specified/not executable.
 
-[Current boards and IDs](evidence/362/recipients-r2160/boards.json) · [Structural verification](evidence/362/recipients-r2160/verification.json) · [Text bounds](evidence/362/recipients-r2160/text-bounds.json) · [Evidence manifest](evidence/362/recipients-r2160/index.json).
+[Historical r2160 boards and IDs](evidence/362/recipients-r2160/boards.json) · [Structural verification](evidence/362/recipients-r2160/verification.json) · [Text bounds](evidence/362/recipients-r2160/text-bounds.json) · [Evidence manifest](evidence/362/recipients-r2160/index.json).
 
 **Primary-source check:** [TxPipe’s own site](https://txpipe.io/) answered HTTP 200 on 26 November 2026; used only to establish the example identity. No TxPipe award amount, payment, delivery claim or funding-channel association was verified. The boards say so. Do not convert these sample rows into production seeds. The combined-role and attribution values (100,000 awarded / 60,000 paid; 500,000 programme allocation / 200,000 distributed) are invented explanatory fixtures, not TxPipe or another real team’s finances. Existing five-card historical figures retain their earlier S09 provenance and limitations.
 
-### 12.5 Validation, critique and remaining gaps
+### 12.5 Historical validation, critique and then-remaining gaps
 
 | Layer | Actual result |
 | --- | --- |
@@ -357,10 +353,52 @@ Current directory flows now start at the expanded 375/1280 boards. Prior directo
 | Prototype | **Not run on this expansion.** Prior full-file viewer crash remains unresolved. Native targets resolve structurally; no executed filter, keyboard, entity or programme journey pass is claimed. |
 | Production accessibility / parity | **Not run / not applicable yet.** No application code changed. |
 
-Shared header/footer instances and source typography/colour references are reused. New body compositions remain proposed variants, not promoted library components. This pass does not erase the remaining work in section 11: expanded 768/1536 layouts, translated locales/stress text, full state matrix (loading/error/stale/disputed/verified-zero), fifteen-entry density, all select/disclosure/focus states, non-entity identity, confirmed role/source mappings, library promotion and executable journeys. The expansion is in the draft, but #362 is not ready to close or turn into build tickets.
+Shared header/footer instances and source typography/colour references are reused. New body compositions remain proposed variants, not promoted library components. At r2160 the remaining work from section 11 was: expanded 768/1536 layouts, translated locales/stress text, full state matrix (loading/error/stale/disputed/verified-zero), fifteen-entry density, all select/disclosure/focus states, non-entity identity, confirmed role/source mappings, library promotion and executable journeys. That pass alone was not ready for issue closure or build tickets; section 13 records subsequent work.
 
 ### 12.6 Reusable adapter notes
 
 Read compact file metadata using supported pointer/objects/path/shape features, then target `get-page` with **page-id** (plain `id` silently selects the first page). Guard each write against live revision/version and preserve original IDs/order. JSON `mod-obj` does not coerce nested interaction enum values either; use `add-obj` replacement at the original parent index for changed interaction arrays, as for geometry. Names-only `mod-obj` is safe. Update flows with `set-flow`. Translate SVG path content as well as geometry; clear copied text positionData. Select the actual mobile 28/20 px typography styles rather than falling back when a desktop 36/22 style is absent. Native rendering requires `route=objects`, file-id/page-id/object-id and authorization for both API and asset requests. Measure rendered paragraph bounds against foreignObject bounds, then inspect images: a bounds pass cannot establish visual hierarchy or working interaction.
 
 Full native source and reusable authoring/render adapters are saved to Files; artifact identifiers are in the evidence manifest. No new app, merge, issue closure or implementation ticket was created.
+
+## 13. Completion coverage and evidence — 26 November 2026
+
+### 13.1 Decision and frozen source
+
+**Darlington, 26 November 2026: “keep the merged approach.”** Preserve entity-profile handoffs, gated on a real #364 route; no group-wallet claim or invented entity URL. Entity-linked details do not duplicate the entity biography. Roles, awards, payments, delivery, origin, approval route and administrator remain separate. Amaru's funding role stays unverified; PRAGMA has no own process and does not inherit Amaru funds. TxPipe is a representative identity with unverified funding examples, not verified funding evidence. Catalyst remains future-only.
+
+Native source: file `567e025f-9099-812e-8008-f346ae1e37b3`, page `fecf267f-5927-5e07-9ba8-3f2bd9a5c13e`, frozen **r2242**, **428 root boards / 50,566 objects**. Older sections retain revision-specific counts, not competing current totals. Optimized viewing copies preserve context for review; they are not a replacement canonical source: [verified optimized design index](evidence/362/completion/optimized-index.json).
+
+### 13.2 Delivered design coverage
+
+- Expanded all-role layouts at **768 and 1536 px**, alongside 375/1280 variants.
+- **120 localized defaults:** ten families × 375/1280, Japanese/Swahili/Simplified Chinese/German/Vietnamese light plus Japanese dark. **Eight other-locale dark control specimens** supplement them; this is not a full translated state/viewport matrix. The [design catalog](evidence/362/completion/design-catalogs.json) contains **304 keys per locale**, extracted from the final native copies, with no missing keys or conflicting translations. [Numeric checks](evidence/362/completion/numeric-localization.json) preserve all 74 checked DE/VI amount values while localizing separators; authored proposal titles remain as written. These are design-copy catalogs, not installed application messages. The [proposed runtime-key projection](evidence/362/completion/runtime-key-projection.json) maps each source string to a deterministic `groups.copy.*` key and the six intended `frontend/messages/<locale>.json` files; those application files are unchanged. Implementation must review semantic key naming, pluralization/interpolation and consumers before installing the projection. Human/native-language signoff is not claimed. **Chinese 375 dark now has one full default directory visual plus the earlier control specimen; it is not a full dark detail-family matrix. Japanese supplies all ten dark default families.**
+- **80 actual product-state fixtures**, **48 density/kind-menu/filter specimens**, and **20 wide recovery specimens**. State instructions were replaced with actual UI, including distinct unavailable, partial, disputed and verified-zero presentations.
+- **32 historical group-only record handoffs** omit `cycle` when dates are unresolved and provide caller-preserving Back. Current cycle remains unavailable; historical cards retain their own source and 19 November read labels. No invalid cycle becomes selectable.
+- **32 administrator defaults** use the canonical S09 mandate and four-summary instances, with **64 registered masters**; **32 recipient/role/attribution masters** cover the additional compositions. Fourteen cross-size mandate references are intentional, with context handled in optimized copies, not undisclosed broken-link exceptions.
+- Shared **Header None** instances reuse existing no-active-navigation variants: no duplicate header assets are introduced. All legacy group-wallet copy is removed.
+
+The fictional combined-role and attribution views refer to the same **`DEMO-AWARD-01`**. Source fixtures explicitly distinguish **DEMO-ZERO — complete programme ledger: 500,000 ada received / 0 distributed / 0 returned** from the separate DEMO-PROPOSAL return whose attribution is **not attributable**. These are visibly fictional fixtures, not TxPipe finances, inferred recipient income or permission to seed production. Hide source returns to its caller state.
+
+### 13.3 Tested evidence and remaining limits
+
+| Revision / layer | Recorded result | What it does not establish |
+| --- | --- | --- |
+| r2215 | 112 English visual checks plus 100 retained state/recovery checks; 45 clicks passed | Every later revision, every locale or production behaviour |
+| r2225 | 80 handoff exports; 16 matched round trips passed | Browser history, backend recovery or keyboard parity |
+| r2226 | 37 final-delta exports; 11 clicks passed | Final r2239 graph/header/number-format correctness |
+| r2239 | 140 final-delta full-height exports and 15 native interactions passed; all board/master/style hashes resolved. A further 116 header-reference exports passed automated bounds/assets but exposed cached navigation-font fallback on 26 boards | Those 116 exports exposed the cache defect; r2240 supersedes the affected headers and does not retrospectively relabel the failing images as passes |
+| r2240 | 170 stale header text caches cleared on 34 boards; 35 native rerenders passed, including one new full Chinese 375 dark directory. Existing content/geometry/styles and library data preserved | One Chinese directory visual is not all Chinese dark families; no new runtime localization claim |
+| r2241–2242 | Remaining body/footer text caches cleared; 71 affected native exports, followed by three measured-bound retakes, have no remaining overflow or asset failures. Source Sans 3 body/footer parity reviewed | No content, font, style or library changes; only cache invalidation and two tablet paragraph/Home reference bounds repairs |
+
+Machine-readable [completion evidence](evidence/362/completion/README.md) records exact source revisions, hashes, native exports, review scopes and known limits. The original source remains frozen; derived-copy cache/reference adaptations are separately identified. No aggregate count substitutes for named tested boards and outcomes. Native prototype clicks demonstrate designed destinations only; ui-sdk implementation, working query/filter logic, 320 px reflow, 200% zoom, keyboard/screen-reader operation and accessibility conformance remain unproved. A read-only cached-SVG export diagnostic, separate from the default WASM viewer/editor, identified a Penpot font serialization defect: Source Sans 3 and Source Serif 4 can lose their CSS family declarations and fall back to Times New Roman after automatic text caching. An ephemeral DOM quoting correction restored all 80 tested fallbacks without source writes. The source-cache corrections prove intended fresh rendering, not a permanent runtime fix. Record default-renderer browser pixels separately from this SVG export-path limitation; the SVG result is not evidence that default WASM viewing failed. Do not silently substitute another typeface. No application implementation, merge or issue closure is asserted by this document.
+
+### 13.4 Optimized native browser handoff — 27 November 2026 UTC
+
+The [verified index](evidence/362/completion/optimized-index.json) covers 60 derived native files and 321 pages: 51 general/Home files (278 pages; 634,221 non-root shapes), 8 Groups files (9 pages; 52,686 shapes), and the 34-page shared library (5,768 shapes; 348 component records). The 692,675 derived shapes include 2,121 explicitly duplicated mandate-reference shapes. This is a structural inventory, not a claim that every shape or page received a separate browser review.
+
+The [final Groups browser review](evidence/362/completion/optimized-native-review.json) records the changed geometry, headers, Chinese visual-only page and cold primary-view retests. Ordinary viewer/editor responses were unmodified; no scoped response pruning, configuration shim, DOM font correction or previous/next workaround was used for those results. The source export adapters and cached-SVG diagnostic remain separate.
+
+General verification covers representative native View/Edit entries for every general file and Home; library checks cover all 34 native pages. Groups includes eight primary entries, named navigation journeys and final affected-frame checks. Fonts and glyphs must settle before accepting the image: early blank/fallback captures remain failed evidence. Final heavy-view checks took up to about 100 seconds, with an earlier Home editor capture taking 113 seconds. These copies improve access but are not uniformly fast.
+
+Both original design files remain available. Optimized copies are not automatically synchronized with the original; use this index rather than the heavy original file for review. Cookie/SSO login, WebSocket collaboration, production accessibility and runtime localization remain unverified. Human review of the draft translations remains open.
