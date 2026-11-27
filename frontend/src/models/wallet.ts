@@ -85,6 +85,15 @@ export interface Protocol {
 
 export interface CardanoApiWallet {
   experimental: {
+    on?(
+      event: 'accountChange' | 'networkChange',
+      listener: () => void,
+    ): unknown;
+    off?(event: 'accountChange' | 'networkChange', listener: () => void): void;
+    removeListener?(
+      event: 'accountChange' | 'networkChange',
+      listener: () => void,
+    ): void;
     getCollateral(): Promise<string[] | undefined>;
     signTxs?(txs: any[], partialSign: boolean): Promise<string[]>;
   };

@@ -1,0 +1,125 @@
+import { beforeEach, expect, test, vi } from 'vitest';
+import { AuthenticationService } from '@/auth/authService';
+import { AuthMethod } from '../../../types/auth';
+import { rewardAddressFromKeyHash } from '@/lib/cardano/address';
+import type { CardanoApiWallet } from '@/models/wallet';
+const storage = vi.hoisted(() => new Map());
+const login = vi.hoisted(() => vi.fn());
+vi.mock('@/lib', () => ({
+  ACTIVE_PROVIDER_LS_KEY: 'provider',
+  WALLET_LS_KEY: 'wallet',
+  setItemToLocalStorage: (k, v) => storage.set(k, v),
+  getItemFromLocalStorage: (k) => storage.get(k),
+  removeItemFromLocalStorage: (k) => storage.delete(k),
+  deleteDataFromSession: (k) => sessionStorage.removeItem(k),
+  decodeToken: () => ({
+    isExpired: false,
+    decoded: { stakeKey: rewardAddressFromKeyHash(0, '11'.repeat(28)).bech32 },
+  }),
+}));
+vi.mock('@/constants', () => ({ CONFIGURED_NETWORK_ID: 0 }));
+vi.mock('@/services/requests/userLogin', () => ({
+  userLogin: login,
+}));
+const owner = rewardAddressFromKeyHash(0, '11'.repeat(28));
+const other = rewardAddressFromKeyHash(0, '22'.repeat(28));
+beforeEach(() => {
+  storage.clear();
+  login.mockReset().mockResolvedValue({ access_token: 'token' });
+});
+function fixture(method = AuthMethod.HOT_WALLET) {
+  const service = new AuthenticationService();
+  const raw = {
+    getNetworkId: vi.fn().mockResolvedValue(0),
+    getRewardAddresses: vi.fn().mockResolvedValue([owner.hex]),
+    signTx: vi.fn().mockResolvedValue('signed'),
+  } as unknown as CardanoApiWallet;
+  const result = {
+    success: true,
+    accountInfo: {
+      address: '',
+      addressBech32: '',
+      stakeKeyBech32: owner.bech32,
+      loginCredentials: { signature: 's', key: 'k' },
+    },
+    walletApi: method === AuthMethod.HOT_WALLET ? raw : undefined,
+  };
+  const disconnect = vi.fn().mockResolvedValue(undefined);
+  service.registerProvider(method, {
+    connect: async () => result,
+    reconnect: async () => result,
+    disconnect,
+    getAccountInfo: async () => result.accountInfo,
+    isConnected: () => true,
+  } as any);
+  return { service, raw, disconnect, result };
+}
+test('invalidation clears session synchronously and notifies the auth context once', async () => {
+  const { service, raw, disconnect } = fixture();
+  const changed = vi.fn();
+  service.onWalletSessionChange(changed);
+  const result = await service.authenticate(AuthMethod.HOT_WALLET);
+  vi.mocked(raw.getRewardAddresses).mockResolvedValue([other.hex]);
+  await expect(result.walletApi!.signTx('tx')).rejects.toThrow();
+  expect(service.getActiveProviderName()).toBeNull();
+  expect(service.getWalletApi()).toBeUndefined();
+  expect(disconnect).toHaveBeenCalledOnce();
+  expect(changed).toHaveBeenCalledOnce();
+});
+test('disconnect revokes APIs retained by an open transaction dialog', async () => {
+  const { service, raw } = fixture();
+  const result = await service.authenticate(AuthMethod.HOT_WALLET);
+  await service.disconnect();
+  await expect(result.walletApi!.signTx('tx')).rejects.toThrow();
+  expect(raw.signTx).not.toHaveBeenCalled();
+});
+test('CardanoSigner sessions never watch browser focus or query a wallet', async () => {
+  const { service, raw } = fixture(AuthMethod.CARDANO_SIGNER);
+  const focus = vi.spyOn(window, 'addEventListener');
+  await service.authenticate(AuthMethod.CARDANO_SIGNER);
+  expect(focus).not.toHaveBeenCalledWith('focus', expect.anything());
+  expect(raw.getRewardAddresses).not.toHaveBeenCalled();
+  focus.mockRestore();
+  await service.disconnect();
+});
+
+test('silent reconnect never reuses a previous account token for the newly selected account', async () => {
+  const { service, raw, result } = fixture();
+  storage.set('provider', AuthMethod.HOT_WALLET);
+  storage.set('loginToken1694', 'previous-token');
+  result.accountInfo.stakeKeyBech32 = other.bech32;
+  vi.mocked(raw.getRewardAddresses).mockResolvedValue([other.hex]);
+  const changed = vi.fn();
+  service.onWalletSessionChange(changed);
+  expect((await service.reconnect()).success).toBe(false);
+  expect(storage.has('loginToken1694')).toBe(false);
+  expect(changed).toHaveBeenCalledWith({
+    reason: 'account_changed',
+    stakeAddress: owner.bech32,
+  });
+  expect(service.getActiveProviderName()).toBeNull();
+});
+
+test('same-account silent reconnect publishes only a guarded API', async () => {
+  const { service, raw } = fixture();
+  storage.set('provider', AuthMethod.HOT_WALLET);
+  storage.set('loginToken1694', 'previous-token');
+  const result = await service.reconnect();
+  expect(result.success).toBe(true);
+  vi.mocked(raw.getRewardAddresses).mockResolvedValue([other.hex]);
+  await expect(result.walletApi!.signTx('tx')).rejects.toThrow();
+  expect(raw.signTx).not.toHaveBeenCalled();
+});
+
+test('failed reauthentication revokes an earlier API instead of leaving hidden session authority', async () => {
+  const { service, raw } = fixture();
+  const first = await service.authenticate(AuthMethod.HOT_WALLET);
+  login.mockRejectedValueOnce(new Error('Verification rejected'));
+  expect((await service.authenticate(AuthMethod.HOT_WALLET)).success).toBe(
+    false,
+  );
+  expect(service.getActiveProviderName()).toBeNull();
+  expect(storage.has('loginToken1694')).toBe(false);
+  await expect(first.walletApi!.signTx('tx')).rejects.toThrow();
+  expect(raw.signTx).not.toHaveBeenCalled();
+});

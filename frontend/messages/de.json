@@ -413,8 +413,11 @@
     "yourWallet": "Your wallet",
     "mainnet": "Mainnet",
     "testnet": "Testnet (Preview or Preprod)",
+    "preview": "Preview",
     "signedInTitle": "You are signed in",
-    "signedInDescription": "Signed in as {address} on {network}. You are back where you were, and focus returns to the control you used."
+    "signedInDescription": "Signed in as {address} on {network}. You are back where you were, and focus returns to the control you used.",
+    "networkChangedTitle": "Your wallet changed network",
+    "checkNetwork": "Check that your wallet is set to {network}, then try signing in again."
   },
   "cardanoSigner": {
     "badge": "Signature · no fee",
@@ -445,5 +448,14 @@
     "wrongNetwork": "This stake address or signing service uses a different network. Check the network shown above and start again.",
     "invalidAddress": "Enter a valid key-based stake address for the network shown above.",
     "unavailable": "We could not reach the signing service. Try again; if the challenge was used, start again for fresh data."
+  },
+  "walletSession": {
+    "title": "You have been signed out",
+    "accountChanged": "The account in your wallet changed",
+    "unavailable": "Your wallet account could not be checked",
+    "description": "You were signed in as {address}. To protect your account, we signed you out. Sign in again to continue.",
+    "nothingSent": "This account change did not send a transaction.",
+    "signIn": "Sign in",
+    "notNow": "Not now"
   }
 }

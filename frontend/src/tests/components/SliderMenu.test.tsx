@@ -1,3 +1,4 @@
+import { setDraftOwner } from '@/lib/accountDrafts';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { beforeEach, expect, test, vi } from 'vitest';
@@ -92,6 +93,7 @@ async function open() {
   return trigger;
 }
 beforeEach(() => {
+  setDraftOwner('stake1wallet', 1);
   vi.clearAllMocks();
   vi.stubGlobal('matchMedia', () => ({
     matches: false,
@@ -334,7 +336,9 @@ test('owner actions use the known profile, initialize existing edit flow, and cl
   expect(state.setUserInfo).toHaveBeenCalledWith({
     dRepClaimInfo: { dRepIDToClaimBech32: 'drep1owned' },
   });
-  expect(localStorage.getItem('isUpdating')).toBe('true');
+  expect(localStorage.getItem('account-draft:1:stake1wallet:isUpdating')).toBe(
+    'true',
+  );
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 });
 

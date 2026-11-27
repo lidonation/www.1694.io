@@ -1,5 +1,6 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
+import { setDraftOwner } from '@/lib/accountDrafts';
 import { HomeDRepBand } from '@/components/home/HomeDRepBand';
 import { renderUi, expectNoAxeViolations } from './ui/helpers';
 const s = vi.hoisted(() => ({
@@ -61,6 +62,7 @@ vi.mock('@/hooks/useGetSingleDRepQuery', () => ({
   },
 }));
 beforeEach(() => {
+  setDraftOwner('stake1wallet', 1);
   vi.clearAllMocks();
   Object.assign(s, {
     connected: false,
@@ -116,7 +118,10 @@ test.each([false, true])(
     expect(s.setUser).toHaveBeenCalledWith({
       dRepClaimInfo: { dRepIDToClaimBech32: 'drep1owner' },
     });
-    expect(s.local).toHaveBeenCalledWith('isUpdating', true);
+    expect(s.local).toHaveBeenCalledWith(
+      'account-draft:1:stake1wallet:isUpdating',
+      true,
+    );
     expect(screen.queryByText('Delegating')).toBeNull();
     expect(screen.queryByText('Claim your profile')).toBeNull();
     expect(s.lookup).toHaveBeenCalledWith('drep1owner');

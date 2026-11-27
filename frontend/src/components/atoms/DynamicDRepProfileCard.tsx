@@ -1,4 +1,5 @@
 'use client';
+import { useAccountDraftKey } from '@/hooks/useAccountDraftKey';
 import React, { useState } from 'react';
 import { votingOptionLabel } from '@/lib/drepDisplay';
 import {
@@ -58,6 +59,7 @@ const DynamicDRepProfileCard: React.FC<DynamicDRepProfileCardProps> = ({
   voterId,
   loading,
 }) => {
+  const draftKey = useAccountDraftKey();
   const { isMobile } = useScreenDimension();
   const {
     wallet: { stakeKey, isConnected },
@@ -110,14 +112,14 @@ const DynamicDRepProfileCard: React.FC<DynamicDRepProfileCardProps> = ({
           dRepIDToClaimBech32: drep?.view,
         },
       });
-      setItemToLocalStorage('isUpdating', true);
+      setItemToLocalStorage(draftKey('isUpdating'), true);
     }
   };
 
   const resetDraft = async () => {
-    removeItemFromLocalStorage('isUpdating');
-    await deleteItemFromIndexedDB('metadataJsonLd');
-    await deleteItemFromIndexedDB('metadataJsonHash');
+    removeItemFromLocalStorage(draftKey('isUpdating'));
+    await deleteItemFromIndexedDB(draftKey('metadataJsonLd'));
+    await deleteItemFromIndexedDB(draftKey('metadataJsonHash'));
   };
 
   const renderStatusChips = () => (
@@ -146,7 +148,10 @@ const DynamicDRepProfileCard: React.FC<DynamicDRepProfileCardProps> = ({
   );
 
   const renderUnsavedChanges = () => {
-    if (!getItemFromLocalStorage('isUpdating') || isSubmittingMetadata)
+    if (
+      !getItemFromLocalStorage(draftKey('isUpdating')) ||
+      isSubmittingMetadata
+    )
       return null;
 
     return (

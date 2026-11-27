@@ -1,4 +1,5 @@
 'use client';
+import { useAccountDraftKey } from '@/hooks/useAccountDraftKey';
 import React, { useState } from 'react';
 import { ModalWrapper } from './modal/ModalWrapper';
 import { HtmlTooltip } from './HoverChip';
@@ -23,6 +24,7 @@ const MetadataEditor = ({
   initialMetadata = null,
   onSuccessfulSubmit,
 }) => {
+  const draftKey = useAccountDraftKey();
   const [metadata, setMetadata] = useState([]);
   const [references, setReferences] = useState([]);
   const { loginSignTransaction, handleRefreshUserJsonLd } = useWallet();
@@ -151,9 +153,9 @@ const MetadataEditor = ({
           modifiedMetadata,
           loginSignTransaction,
         );
-        setItemToLocalStorage('isUpdating', 'true');
-        await setItemToIndexedDB('metadataJsonLd', jsonld);
-        await setItemToIndexedDB('metadataJsonHash', jsonHash);
+        setItemToLocalStorage(draftKey('isUpdating'), 'true');
+        await setItemToIndexedDB(draftKey('metadataJsonLd'), jsonld);
+        await setItemToIndexedDB(draftKey('metadataJsonHash'), jsonHash);
         await handleRefreshUserJsonLd();
         setIsSigningData(false);
         addSuccessAlert('Metadata updated!');

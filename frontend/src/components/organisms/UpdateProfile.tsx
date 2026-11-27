@@ -1,4 +1,6 @@
 'use client';
+import { useAccountDraftKey } from '@/hooks/useAccountDraftKey';
+import { useAccountFormDraft } from '@/hooks/useAccountFormDraft';
 import React, { useEffect, useState } from 'react';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -33,6 +35,7 @@ const FormSchema = z.object({
 type InputType = z.infer<typeof FormSchema>;
 
 const UpdateProfile = () => {
+  const draftKey = useAccountDraftKey();
   const {
     register,
     handleSubmit,
@@ -40,6 +43,8 @@ const UpdateProfile = () => {
     formState: { errors },
     setValue,
     getValues,
+    reset,
+    watch,
   } = useForm<InputType>({
     resolver: zodResolver(FormSchema),
   });
@@ -107,7 +112,7 @@ const UpdateProfile = () => {
             [key]: renderJsonLdValue(metadataBody[key]),
           }));
         }
-        const isUpdating = getItemFromLocalStorage('isUpdating');
+        const isUpdating = getItemFromLocalStorage(draftKey('isUpdating'));
         if (isUpdating) {
           addSuccessAlert('Draft restored!');
         }
@@ -227,12 +232,14 @@ const UpdateProfile = () => {
           loginSignTransaction,
         );
         // after saving to blockchain, save to indexedDB in jOSN format
-        await setItemToIndexedDB('metadataJsonLd', jsonld);
-        await setItemToIndexedDB('metadataJsonHash', jsonHash);
-        setItemToLocalStorage('isUpdating', 'true');
+        await setItemToIndexedDB(draftKey('metadataJsonLd'), jsonld);
+        await setItemToIndexedDB(draftKey('metadataJsonHash'), jsonHash);
+        setItemToLocalStorage(draftKey('isUpdating'), 'true');
         await handleRefreshUserJsonLd();
       }
 
+      // The saved metadata draft now carries this work; the typed copy is obsolete.
+      clearDraft();
       addSuccessAlert('Draft saved!');
     } catch (error) {
       console.log(error);
@@ -241,6 +248,13 @@ const UpdateProfile = () => {
   const onError = (err) => {
     console.log(err);
   };
+  const clearDraft = useAccountFormDraft(
+    `update-profile:${dRepIDToClaimBech32 ?? ''}`,
+    watch,
+    reset,
+    dRepToBeClaimedJsonLd,
+  );
+
   return (
     <div className="flex w-full flex-col gap-5 px-10 py-5">
       <div className="flex flex-col gap-5">

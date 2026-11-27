@@ -17,6 +17,7 @@ import type { ModalProps } from './navigation.types';
 export type { ModalProps } from './navigation.types';
 
 export function Modal({
+  finalFocus,
   size = 'default',
   focusTitle = false,
   hideCloseButton = false,
@@ -51,6 +52,7 @@ export function Modal({
       {trigger ? <DialogTrigger render={trigger} /> : null}
       <DialogBackdrop className="bg-overlay-scrim fixed inset-0" />
       <DialogContent
+        finalFocus={finalFocus}
         initialFocus={focusTitle ? () => titleRef.current : undefined}
         className={cx(
           'rounded-large border-border-subtle bg-surface-raised text-text-primary fixed inset-0 m-auto grid h-fit max-h-[calc(100dvh-24px)] grid-rows-[auto_minmax(0,1fr)_auto] border',

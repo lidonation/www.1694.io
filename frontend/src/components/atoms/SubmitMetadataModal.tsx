@@ -1,4 +1,5 @@
 'use client';
+import { useAccountDraftKey } from '@/hooks/useAccountDraftKey';
 import React, { useState, useEffect } from 'react';
 import { ModalWrapper } from './modal/ModalWrapper';
 import Button from './Button';
@@ -35,6 +36,7 @@ const SubmitMetadataModal = ({
   metadataType,
   extraData,
 }: SubmitMetadataModalProps) => {
+  const draftKey = useAccountDraftKey();
   const {
     activeWallet,
     user: {
@@ -70,8 +72,12 @@ const SubmitMetadataModal = ({
     const initiateMetadata = async () => {
       if (metadataType === 'drepUpdate') {
         //specifically for drep update
-        const drepJsonLd = await getItemFromIndexedDB('metadataJsonLd');
-        const drepJsonHash = await getItemFromIndexedDB('metadataJsonHash');
+        const drepJsonLd = await getItemFromIndexedDB(
+          draftKey('metadataJsonLd'),
+        );
+        const drepJsonHash = await getItemFromIndexedDB(
+          draftKey('metadataJsonHash'),
+        );
         setJsonld(drepJsonLd);
         setJsonHash(drepJsonHash);
         return;

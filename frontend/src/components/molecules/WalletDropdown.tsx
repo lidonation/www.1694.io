@@ -90,6 +90,7 @@ export function WalletDropdown() {
         <TooltipTrigger
           render={
             <MenuTrigger
+              data-wallet-trigger
               aria-label={label}
               aria-busy={isConnecting || undefined}
               aria-disabled={isConnecting || undefined}

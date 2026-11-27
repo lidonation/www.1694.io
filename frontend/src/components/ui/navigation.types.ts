@@ -99,6 +99,7 @@ export type TableProps<Row> = {
 };
 
 export type ModalProps = {
+  finalFocus?: () => HTMLElement | null;
   size?: 'default' | 'wallet';
   focusTitle?: boolean;
   hideCloseButton?: boolean;

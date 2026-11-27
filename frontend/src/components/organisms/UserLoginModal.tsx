@@ -26,6 +26,11 @@ import {
 import { CardanoSignerSignIn } from './CardanoSignerSignIn';
 
 export interface UserLoginModalProps {
+  initialNetworkChange?: {
+    walletNetwork: number;
+    expectedNetwork: number;
+    walletId?: string;
+  };
   hideCloseButton?: boolean;
   onClose?: () => void;
   onSignedIn?: (address: string) => void;
@@ -39,16 +44,23 @@ type SignInState =
   | 'wrong_network';
 
 export function UserLoginModal({
+  initialNetworkChange,
   hideCloseButton,
   onClose,
   onSignedIn,
 }: UserLoginModalProps) {
   const t = useTranslations('walletSignIn');
   const { connectWallet } = useWallet();
-  const [state, setState] = useState<SignInState>('choose');
+  const [state, setState] = useState<SignInState>(
+    initialNetworkChange ? 'wrong_network' : 'choose',
+  );
   const [wallets, setWallets] = useState<GovernanceWallet[]>([]);
   const [selected, setSelected] = useState<GovernanceWallet>();
-  const [outcome, setOutcome] = useState<WalletAuthOutcome>();
+  const [outcome, setOutcome] = useState<WalletAuthOutcome>(
+    initialNetworkChange
+      ? { kind: 'wrong_network', ...initialNetworkChange }
+      : undefined,
+  );
   const [address, setAddress] = useState('');
   const [tab, setTab] = useState('browser');
   const [keepSignedIn, setKeepSignedIn] = useState(false);
@@ -56,17 +68,31 @@ export function UserLoginModal({
   const busy = ['connecting', 'signing', 'verifying'].includes(state);
   const network = CONFIGURED_NETWORK_ID === 1 ? 'mainnet' : 'preview';
   const networkName = t(CONFIGURED_NETWORK_ID === 1 ? 'mainnet' : 'testnet');
-  const walletName = selected?.name ?? '';
+  const walletName = selected?.name ?? t('yourWallet');
+  // A network-change event can fire even when CIP-30 reports the same id (Preview and Preprod are both 0).
+  const networkUnchanged =
+    initialNetworkChange?.walletNetwork ===
+    initialNetworkChange?.expectedNetwork;
 
   useEffect(() => {
-    const discover = () => setWallets(findGovernanceWallets());
+    const discover = () => {
+      const found = findGovernanceWallets();
+      setWallets(found);
+      const signedInWallet = initialNetworkChange?.walletId;
+      if (signedInWallet)
+        // Keep the person's own choice when the window regains focus.
+        setSelected(
+          (current) =>
+            current ?? found.find((wallet) => wallet.id === signedInWallet),
+        );
+    };
     discover();
     window.addEventListener('focus', discover);
     return () => {
       window.removeEventListener('focus', discover);
       attempt.current?.abort();
     };
-  }, []);
+  }, [initialNetworkChange?.walletId]);
 
   const close = () => {
     attempt.current?.abort();
@@ -117,7 +143,11 @@ export function UserLoginModal({
     signing: t('signTitle'),
     verifying: t('verifyingTitle'),
     declined: t('declinedTitle'),
-    wrong_network: t('wrongNetworkTitle'),
+    wrong_network: t(
+      initialNetworkChange && networkUnchanged
+        ? 'networkChangedTitle'
+        : 'wrongNetworkTitle',
+    ),
     failed: t('failedTitle'),
   };
   const title = titles[state];
@@ -127,7 +157,9 @@ export function UserLoginModal({
   if (outcome?.kind === 'wrong_network')
     walletNetworkName = t(outcome.walletNetwork === 1 ? 'mainnet' : 'testnet');
   const retry = (
-    <Button onClick={() => selected && start(selected)}>{t('retry')}</Button>
+    <Button onClick={() => (selected ? start(selected) : setState('choose'))}>
+      {t('retry')}
+    </Button>
   );
   const cancel = (
     <Button variant="text" onClick={close}>
@@ -299,7 +331,14 @@ export function UserLoginModal({
               network: walletNetworkName,
             })}
           >
-            {t('switchNetwork', { network: networkName })}
+            {t(
+              initialNetworkChange && networkUnchanged
+                ? 'checkNetwork'
+                : 'switchNetwork',
+              {
+                network: t(CONFIGURED_NETWORK_ID === 1 ? 'mainnet' : 'preview'),
+              },
+            )}
           </Alert>
           <div className="flex gap-6">
             <div>
@@ -340,6 +379,9 @@ export function UserLoginModal({
   return (
     <>
       <Modal
+        finalFocus={() =>
+          document.querySelector<HTMLElement>('[data-wallet-trigger]')
+        }
         open
         size="wallet"
         focusTitle

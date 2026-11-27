@@ -1,5 +1,10 @@
+import { setDraftOwner } from '@/lib/accountDrafts';
+import { CONFIGURED_NETWORK_ID } from '@/constants';
+import { createWalletSession, type WalletSessionChange } from './walletSession';
 import {
   ACTIVE_PROVIDER_LS_KEY,
+  WALLET_LS_KEY,
+  deleteDataFromSession,
   getItemFromLocalStorage,
   removeItemFromLocalStorage,
   setItemToLocalStorage,
@@ -47,6 +52,56 @@ function awaitAuthOperation<T>(
 export class AuthenticationService {
   private providers: Record<string, AuthenticationProvider> = {};
   private authenticationAttempt = 0;
+  private session?: ReturnType<typeof createWalletSession>;
+  private sessionListeners = new Set<(change: WalletSessionChange) => void>();
+
+  onWalletSessionChange(listener: (change: WalletSessionChange) => void) {
+    this.sessionListeners.add(listener);
+    return () => {
+      this.sessionListeners.delete(listener);
+    };
+  }
+
+  private async prepareWalletSession(result: AuthResult, providerName: string) {
+    if (providerName !== AuthMethod.HOT_WALLET) return undefined;
+    if (!result.walletApi || !result.accountInfo?.stakeKeyBech32)
+      throw new Error('Wallet identity unavailable');
+    const session = createWalletSession(
+      result.walletApi,
+      result.accountInfo.stakeKeyBech32,
+      CONFIGURED_NETWORK_ID,
+      (change) => {
+        if (this.session !== session) return;
+        const walletId = getItemFromLocalStorage(`${WALLET_LS_KEY}_name`);
+        void this.disconnect().catch(() => undefined);
+        for (const listener of this.sessionListeners)
+          listener({ ...change, walletId });
+      },
+    );
+    await session.check();
+    return session;
+  }
+
+  private activateSession(
+    session: ReturnType<typeof createWalletSession> | undefined,
+  ) {
+    this.session?.stop();
+    this.session = session;
+    this.walletApi = session?.api;
+    session?.observe();
+  }
+  private async discardAuthentication(providerName: string, attempt: number) {
+    if (attempt !== this.authenticationAttempt) return;
+    const provider = this.providers[providerName];
+    const active = this.getActiveProvider();
+    const disconnecting = this.disconnect().catch(() => undefined);
+    const providerDisconnecting =
+      provider !== active
+        ? Promise.resolve(provider?.disconnect()).catch(() => undefined)
+        : Promise.resolve();
+    await Promise.all([disconnecting, providerDisconnecting]);
+  }
+
   private activeProvider: AuthMethod | null = null;
   private walletApi: CardanoApiWallet | undefined = undefined;
 
@@ -88,10 +143,13 @@ export class AuthenticationService {
         params?.signal,
       );
       if (!result || cancelled()) {
-        if (attempt === this.authenticationAttempt) await provider.disconnect();
+        await this.discardAuthentication(providerName, attempt);
         return { success: false, outcome: { kind: 'cancelled' } };
       }
-      if (!result.success) return result;
+      if (!result.success) {
+        await this.discardAuthentication(providerName, attempt);
+        return result;
+      }
       params?.onProgress?.({
         step: 'verifying',
         stakeAddress: result.accountInfo?.stakeKeyBech32,
@@ -109,11 +167,11 @@ export class AuthenticationService {
         params?.signal,
       );
       if (!loginRes || cancelled()) {
-        if (attempt === this.authenticationAttempt) await provider.disconnect();
+        await this.discardAuthentication(providerName, attempt);
         return { success: false, outcome: { kind: 'cancelled' } };
       }
       if (!loginRes.success) {
-        await provider.disconnect();
+        await this.discardAuthentication(providerName, attempt);
         return {
           success: false,
           outcome: { kind: 'verification_failed' },
@@ -122,13 +180,21 @@ export class AuthenticationService {
             : {}),
         };
       }
+      const session = await this.prepareWalletSession(result, providerName);
+      if (cancelled()) {
+        session?.stop();
+        return { success: false, outcome: { kind: 'cancelled' } };
+      }
+      this.activateSession(session);
+      setDraftOwner(
+        result.accountInfo?.stakeKeyBech32 ?? null,
+        CONFIGURED_NETWORK_ID,
+      );
       setItemToLocalStorage(LOGIN_TOKEN_1694, loginRes.response.access_token);
       this.setActiveProvider(providerName);
-      if (result.walletApi) {
-        this.walletApi = result.walletApi;
-      }
-      return result;
+      return { ...result, walletApi: this.walletApi };
     } catch (error) {
+      await this.discardAuthentication(providerName, attempt);
       return {
         success: false,
         error:
@@ -176,56 +242,87 @@ export class AuthenticationService {
   }
 
   async reconnect(): Promise<AuthResult> {
+    const attempt = ++this.authenticationAttempt;
     const lastProvider = getItemFromLocalStorage(ACTIVE_PROVIDER_LS_KEY);
-    const { decodeToken } = await import('@/lib');
+    const provider = this.providers[lastProvider];
+    if (!provider?.reconnect) return { success: false };
     const existingToken = getItemFromLocalStorage(LOGIN_TOKEN_1694);
+    const { decodeToken } = await import('@/lib');
+    let tokenStake: string | undefined;
     let isTokenValid = false;
-
-    if (existingToken) {
-      const { isExpired } = decodeToken(existingToken);
-      isTokenValid = !isExpired;
-    }
-
-    if (lastProvider && this.providers[lastProvider]) {
-      const provider = this.providers[lastProvider];
-
-      if (provider.reconnect) {
-        try {
-          const result = await provider.reconnect({ silent: isTokenValid });
-
-          if (result.success) {
-            this.setActiveProvider(lastProvider);
-            if (result.walletApi) {
-              this.walletApi = result.walletApi;
-            }
-
-            if (!isTokenValid && result.accountInfo?.loginCredentials) {
-              const loginRes = await this.login({
-                signature: result.accountInfo.loginCredentials.signature!,
-                signatureKey: result.accountInfo.loginCredentials.key!,
-                stakeKey: result.accountInfo.stakeKeyBech32!,
-                method: lastProvider as AuthMethod,
-              });
-              if (loginRes.success) {
-                setItemToLocalStorage(
-                  LOGIN_TOKEN_1694,
-                  loginRes.response.access_token,
-                );
-              }
-            }
-
-            return result;
-          }
-        } catch (error) {
-          console.error(`Error reconnecting with ${lastProvider}:`, error);
-        }
+    try {
+      if (existingToken) {
+        const { decoded, isExpired } = decodeToken(existingToken);
+        tokenStake = (decoded as { stakeKey?: string }).stakeKey;
+        isTokenValid = !isExpired && !!tokenStake;
       }
+    } catch {
+      /* Invalid persisted credentials must never authorize a new account. */
     }
-
-    return {
-      success: false,
-      error: 'Could not reconnect with the last provider',
-    };
+    try {
+      const result = await provider.reconnect({ silent: isTokenValid });
+      if (attempt !== this.authenticationAttempt) return { success: false };
+      if (!result.success) {
+        void this.disconnect().catch(() => undefined);
+        if (tokenStake && result.outcome?.kind === 'wrong_network') {
+          for (const listener of this.sessionListeners)
+            listener({
+              reason: 'wrong_network',
+              stakeAddress: tokenStake,
+              walletNetwork: result.outcome.walletNetwork,
+              expectedNetwork: result.outcome.expectedNetwork,
+            });
+        }
+        return result;
+      }
+      if (
+        tokenStake &&
+        isTokenValid &&
+        tokenStake !== result.accountInfo?.stakeKeyBech32
+      ) {
+        await this.discardAuthentication(lastProvider, attempt);
+        for (const listener of this.sessionListeners)
+          listener({ reason: 'account_changed', stakeAddress: tokenStake });
+        return { success: false };
+      }
+      let token = existingToken;
+      if (!isTokenValid) {
+        if (!result.accountInfo?.loginCredentials) {
+          await this.discardAuthentication(lastProvider, attempt);
+          return { success: false };
+        }
+        const loginRes = await this.login({
+          signature: result.accountInfo.loginCredentials.signature,
+          signatureKey: result.accountInfo.loginCredentials.key,
+          stakeKey: result.accountInfo.stakeKeyBech32!,
+          method: lastProvider as AuthMethod,
+        });
+        if (!loginRes.success) {
+          await this.discardAuthentication(lastProvider, attempt);
+          return { success: false };
+        }
+        token = loginRes.response.access_token;
+      }
+      const session = await this.prepareWalletSession(result, lastProvider);
+      if (attempt !== this.authenticationAttempt) {
+        session?.stop();
+        return { success: false };
+      }
+      this.activateSession(session);
+      setDraftOwner(
+        result.accountInfo?.stakeKeyBech32 ?? null,
+        CONFIGURED_NETWORK_ID,
+      );
+      setItemToLocalStorage(LOGIN_TOKEN_1694, token);
+      this.setActiveProvider(lastProvider);
+      return { ...result, walletApi: this.walletApi };
+    } catch {
+      await this.discardAuthentication(lastProvider, attempt);
+      return {
+        success: false,
+        error: 'Could not reconnect with the last provider',
+      };
+    }
   }
 
   /**
@@ -265,11 +362,20 @@ export class AuthenticationService {
    * Disconnect the active provider
    */
   async disconnect(): Promise<void> {
-    if (!this.activeProvider) return;
-    await this.providers[this.activeProvider].disconnect();
+    ++this.authenticationAttempt;
+    const provider = this.getActiveProvider();
+    this.session?.stop();
+    this.session = undefined;
+    this.walletApi = undefined;
     this.activeProvider = null;
+    setDraftOwner(null, CONFIGURED_NETWORK_ID);
     removeItemFromLocalStorage(ACTIVE_PROVIDER_LS_KEY);
     removeItemFromLocalStorage(LOGIN_TOKEN_1694);
+    if (typeof window !== 'undefined') {
+      deleteDataFromSession('pdfUserJwt');
+      deleteDataFromSession('pdfUserRefreshToken');
+    }
+    await provider?.disconnect();
   }
 }
 
