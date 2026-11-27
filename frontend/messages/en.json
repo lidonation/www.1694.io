@@ -458,6 +458,7 @@
     "saving": "Saving…",
     "usernameFailedTitle": "We could not save the username",
     "usernameFailedDescription": "GovTool did not respond and nothing was saved. Try again.",
+    "usernameRejectedDescription": "GovTool did not accept this username. It may already be taken; choose another and try again.",
     "signinTitle": "Stay signed in to GovTool?",
     "signinDescription": "1694.io can keep your GovTool sign-in, so you do not have to sign with your keys each time you comment or vote in a poll.",
     "keepSignin": "Yes, keep me signed in",

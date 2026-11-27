@@ -1,5 +1,6 @@
 'use client';
 import React, { useId, useRef, useState } from 'react';
+import { isAxiosError } from 'axios';
 import { useTranslations } from 'next-intl';
 import { Modal } from '@/components/ui/Modal';
 import { Field } from '@/components/ui/Field';
@@ -15,6 +16,20 @@ import { AuthMethod } from '../../../types/auth';
 import { deleteDataFromSession } from '@/lib';
 import { getPdfChallenge } from '@/services/requests/getPdfChallenge';
 
+// GovTool's rule: 1-30 lower-case letters, digits, '.' or '_', with at least
+// one letter, not starting with '.' or '_'.
+const USERNAME_PATTERN = /^(?=.*[a-z])[a-z0-9._]{1,30}$/;
+const INVALID_START_PATTERN = /^[._]/;
+
+const isValidGovToolUsername = (value: string) =>
+  USERNAME_PATTERN.test(value) && !INVALID_START_PATTERN.test(value);
+
+// A 4xx means GovTool answered and refused this username (for example, taken).
+const isRejectedByGovTool = (error: unknown) => {
+  const status = isAxiosError(error) ? error.response?.status : undefined;
+  return status !== undefined && status >= 400 && status < 500;
+};
+
 interface GovToolUserNameModalProps {
   hideCloseButton: boolean;
   onClose?: () => void;
@@ -28,7 +43,7 @@ function GovToolUserNameModal({
   const formId = useId();
   const [username, setUsername] = useState('');
   const [saving, setSaving] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failure, setFailure] = useState<'rejected' | 'failed' | null>(null);
   const inFlight = useRef(false);
   const { addWarningAlert, addErrorAlert } = useGlobalNotifications();
   const {
@@ -36,8 +51,7 @@ function GovToolUserNameModal({
     activeWallet,
     signMessage,
   } = useWallet();
-  const valid =
-    /^(?=.*[a-z])[a-z0-9._]{1,30}$/.test(username) && !/^[._]/.test(username);
+  const valid = isValidGovToolUsername(username);
   const invalid = username !== '' && !valid;
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -45,11 +59,11 @@ function GovToolUserNameModal({
     if (!valid || inFlight.current) return;
     inFlight.current = true;
     setSaving(true);
-    setFailed(false);
+    setFailure(null);
     try {
       await postUsernameToGovTool({ govtoolUsername: username });
-    } catch {
-      setFailed(true);
+    } catch (error) {
+      setFailure(isRejectedByGovTool(error) ? 'rejected' : 'failed');
       return;
     } finally {
       inFlight.current = false;
@@ -128,9 +142,11 @@ function GovToolUserNameModal({
           <Badge kind="info">{t('savedOnGovTool')}</Badge>
         </div>
         <p>{t('usernameDescription')}</p>
-        {failed && (
+        {failure && (
           <Alert kind="danger" title={t('usernameFailedTitle')}>
-            {t('usernameFailedDescription')}
+            {failure === 'rejected'
+              ? t('usernameRejectedDescription')
+              : t('usernameFailedDescription')}
           </Alert>
         )}
         <Field

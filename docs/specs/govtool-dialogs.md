@@ -12,7 +12,9 @@ The sign-in dialog calls the existing `useOAuth().createOAuth` mutation directly
 with the payload formerly built by `storeJwtInOAuth`. This preserves cache
 invalidation and the request while avoiding that wrapper's swallowed errors and
 global toasts. Both dialogs catch save errors locally, keep the dialog/input and
-allow retry. Synchronous in-flight guards block repeated submissions; close and
+allow retry. When GovTool answers a username save with a 4xx, the
+failure says it did not accept the username (for example, already taken)
+instead of claiming it did not respond. Synchronous in-flight guards block repeated submissions; close and
 cancel are held until the pending request finishes. Declining never saves.
 
 ## Integration boundary

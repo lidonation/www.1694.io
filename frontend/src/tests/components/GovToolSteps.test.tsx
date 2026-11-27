@@ -197,6 +197,32 @@ describe('GovTool username', () => {
     });
     expect(mocks.close).toHaveBeenCalledOnce();
   });
+  test('a GovTool rejection asks for another username instead of claiming no response', async () => {
+    mocks.post.mockRejectedValueOnce(
+      Object.assign(new Error('Request failed with status code 409'), {
+        isAxiosError: true,
+        response: { status: 409 },
+      }),
+    );
+    username();
+    enter('ada');
+    fireEvent.click(save());
+    await settle();
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      /did not accept this username/,
+    );
+    expect(screen.getByRole('alert')).not.toHaveTextContent(/did not respond/);
+    expect(input()).toHaveValue('ada');
+    expect(mocks.close).not.toHaveBeenCalled();
+  });
+  test('the app default hides the close button but still offers Not now', async () => {
+    renderUi(<GovToolUserNameModal hideCloseButton onClose={mocks.close} />);
+    await settle();
+    expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Not now' }));
+    expect(mocks.post).not.toHaveBeenCalled();
+    expect(mocks.close).toHaveBeenCalledOnce();
+  });
   test('retains DRep verification after a successful save', async () => {
     mocks.isDRep = true;
     username();
