@@ -1,3 +1,4 @@
+import { ClaimService } from './claim.service';
 import { NoteReader } from 'src/note/note-reader.contract';
 import {
   HttpException,
@@ -49,7 +50,6 @@ import { MiscellaneousService } from 'src/miscellaneous/miscellaneous.service';
 import { DRepRepository } from 'src/repository/voltaire/dRep.repository';
 import { NoteRepository } from 'src/repository/voltaire/note.repository';
 import { IpfsService } from 'src/ipfs/ipfs.service';
-import { SignatureRepository } from 'src/repository/voltaire/signature.repository';
 import { ReactionRepository } from 'src/repository/voltaire/reactions.repository';
 import { CommentRepository } from 'src/repository/voltaire/comment.repository';
 import { GovernanceService } from 'src/governance/governance.service';
@@ -62,11 +62,11 @@ export class DrepService {
     private readonly noteRepository: NoteRepository,
     private readonly reactionsRepository: ReactionRepository,
     private readonly commentRepository: CommentRepository,
-    private readonly signatureRepository: SignatureRepository,
     private readonly httpService: HttpService,
     private readonly ipfsService: IpfsService,
     private readonly blockfrostService: BlockfrostService,
     private readonly miscService: MiscellaneousService,
+    private readonly claimService: ClaimService,
   ) {}
 
   async getAllDReps(
@@ -717,27 +717,8 @@ export class DrepService {
     return modified;
   }
 
-  async registerDrep(drepDto: createDrepDto) {
-    try {
-      const insertedDrep = await this.drepRepository.createDrep(drepDto);
-      const signatureDto = {
-        drepId: insertedDrep.identifiers[0].id,
-        voterId: drepDto?.voter_id,
-        stakeKey: drepDto?.stake_addr,
-        signatures: drepDto?.signatures,
-        drep_bech32: drepDto?.drep_bech32,
-      };
-      await this.signatureRepository.linkSignaturesToDRepWithTransaction(
-        signatureDto,
-      );
-      return { insertedDrep };
-    } catch (error) {
-      console.error('Error registering DRep:', error);
-      throw new HttpException(
-        'Failed to register DRep',
-        HttpStatus.INTERNAL_SERVER_ERROR,
-      );
-    }
+  async registerDrep(drepDto: createDrepDto, stakeKey: string) {
+    return this.claimService.save(stakeKey, drepDto);
   }
 
   async getEpochParams() {

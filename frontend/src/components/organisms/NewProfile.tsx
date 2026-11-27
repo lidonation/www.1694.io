@@ -1,4 +1,5 @@
 'use client';
+import { useClaimProof } from '@/hooks/useClaimProof';
 import React, { useEffect, useState } from 'react';
 import { Address } from '@emurgo/cardano-serialization-lib-asmjs';
 import { z } from 'zod';
@@ -88,6 +89,7 @@ const NewProfile = () => {
   );
   const router = useRouter();
   const newDRepMutation = usePostNewDrepMutation();
+  const getClaimProof = useClaimProof();
 
   useEffect(() => {
     const getDRep = () => {
@@ -323,17 +325,21 @@ const NewProfile = () => {
         const stakeAddress = Address.from_bytes(
           Buffer.from(stakeKey, 'hex') as any,
         ).to_bech32();
+        const proof = await getClaimProof(
+          convertDrepPhraseToCIP105(dRepIDToClaimBech32),
+        );
         const formData: drepInput = {
-          signatures: [{ signature, key, type: 'drep' }],
+          claimProof: proof,
+          signatures: [
+            { signature: proof.signature, key: proof.key, type: 'drep' },
+          ],
           stake_addr: stakeAddress,
           voter_id: convertDrepPhraseToCIP105(dRepIdBech32),
           drep_bech32: convertDrepPhraseToCIP105(dRepIDToClaimBech32),
         };
-        const res = await newDRepMutation.mutateAsync({
-          drep: formData as any,
+        await newDRepMutation.mutateAsync({
+          drep: formData,
         });
-        const { token } = res;
-        setItemToLocalStorage('token_1694', token);
       }
       addSuccessAlert(
         !isCurrentOwnerOfDRepToClaim
@@ -352,7 +358,6 @@ const NewProfile = () => {
       router.push(`/dreps/workflow/profile/update/step2`);
     } catch (error) {
       addErrorAlert('Error Creating DRep Profile!');
-      console.log(error);
     }
   };
   const onError = (err: any) => {
