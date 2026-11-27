@@ -120,6 +120,24 @@ cnpg:
   # Must be set at deploy time: --set cnpg.superuserPassword=<value>  Never committed.
   superuserPassword: ""
 
+  # Off-site backups to Backblaze B2 (2l-dr-barman, EU Central), like every
+  # Contabo database. The credentials Secret holds ACCESS_KEY_ID,
+  # SECRET_ACCESS_KEY and REGION for the write-only DR key. It is created out of
+  # band in each namespace, never from CI.
+  backup:
+    enabled: true
+    # The namespace is appended: s3://2l-dr-barman/contabo/<namespace>.
+    destinationPrefix: "s3://2l-dr-barman/contabo"
+    endpointURL: "https://s3.eu-central-003.backblazeb2.com"
+    credentialsSecret: "www-1694-b2-barman"
+    # A fresh archive name, so the first WAL push never meets an archive left
+    # from an earlier cluster at the same path.
+    serverName: "www-1694-cnpg-cluster-r20261128"
+    # Six-field CNPG cron: 03:45 UTC daily.
+    schedule: "0 45 3 * * *"
+    # Empty: keep everything; the write-only key cannot prune.
+    retention: ""
+
   migration:
     enabled: false
     sourceHost: "postgresql"  # Bitnami ClusterIP service name

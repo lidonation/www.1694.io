@@ -46,6 +46,18 @@ spec:
 
   superuserSecret:
     name: www-1694-cnpg-superuser
+{{- if .Values.cnpg.backup.enabled }}
+
+  # Off-site WAL archive and base backups on Backblaze B2 through the
+  # barman-cloud plugin. Retention is NOT set here: with the plugin,
+  # cluster.spec.backup.retentionPolicy is ignored (see the ObjectStore).
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: www-1694-barman-store
+        serverName: {{ .Values.cnpg.backup.serverName | quote }}
+{{- end }}
 
   bootstrap:
     initdb:
@@ -74,4 +86,64 @@ spec:
   owner: {{ .Values.cnpg.bootstrap.owner | quote }}
   cluster:
     name: www-1694-cnpg-cluster
+{{- if .Values.cnpg.backup.enabled }}
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata:
+  name: www-1694-cnpg-cluster-daily-backup
+  namespace: {{ .Values.namespace }}
+  labels:
+    app.kubernetes.io/name: www-1694-cnpg-backup
+    app.kubernetes.io/component: backup
+    app.kubernetes.io/part-of: {{ $.Chart.Name }}
+spec:
+  # CNPG cron has SIX fields (seconds first); five fields would mean hourly.
+  schedule: {{ .Values.cnpg.backup.schedule | quote }}
+  cluster:
+    name: www-1694-cnpg-cluster
+  # Take the first base backup as soon as the schedule is created, so the
+  # cluster is recoverable without waiting for the first scheduled run.
+  immediate: true
+  suspend: false
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io
+---
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+  name: www-1694-barman-store
+  namespace: {{ .Values.namespace }}
+spec:
+  {{- /* Empty retention keeps everything: the B2 key is write-only, so CNPG
+       pruning would only fail. The bucket lifecycle expires old versions. */}}
+  {{- with .Values.cnpg.backup.retention }}
+  retentionPolicy: {{ . | quote }}
+  {{- end }}
+  configuration:
+    destinationPath: {{ printf "%s/%s" (trimSuffix "/" .Values.cnpg.backup.destinationPrefix) .Values.namespace | quote }}
+    endpointURL: {{ .Values.cnpg.backup.endpointURL | quote }}
+    s3Credentials:
+      accessKeyId:
+        name: {{ .Values.cnpg.backup.credentialsSecret | quote }}
+        key: ACCESS_KEY_ID
+      secretAccessKey:
+        name: {{ .Values.cnpg.backup.credentialsSecret | quote }}
+        key: SECRET_ACCESS_KEY
+      region:
+        name: {{ .Values.cnpg.backup.credentialsSecret | quote }}
+        key: REGION
+    wal:
+      compression: gzip
+    data:
+      compression: gzip
+  instanceSidecarConfiguration:
+    env:
+      # Retry dropped B2 part uploads instead of failing the base backup.
+      - name: AWS_RETRY_MODE
+        value: adaptive
+      - name: AWS_MAX_ATTEMPTS
+        value: "10"
+{{- end }}
 {{- end }}
