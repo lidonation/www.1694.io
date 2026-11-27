@@ -12,6 +12,7 @@ changes.
 
 ### Added
 
+- Rebuilt GovTool username and sign-in dialogs with the shared 2.0 components, catalog-backed English copy, inline saving and retryable errors, preserved username validation/input and explicit sign-in consent. Server-held integration remains dependent on #360 (#284).
 - Delegation review before signing, including current DRep, protocol-derived stake deposit, retired-DRep warning, CardanoSigner transaction signing choices and guarded offline upload (#282).
 - Browser-wallet account/network change sign-out, guarded signatures and submissions, an accessible recovery notice, and stake/network-isolated device drafts (#279; real Preview-wallet acceptance remains outstanding).
 - Localized system pages inside the shared shell: true-404 recovery, unknown DRep lookup with directory search, section skeletons and safe retryable route errors (#269).

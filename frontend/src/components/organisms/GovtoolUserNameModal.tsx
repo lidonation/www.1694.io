@@ -1,7 +1,12 @@
 'use client';
-import React, { useState } from 'react';
-import { ModalContents, ModalHeader, ModalWrapper } from '../atoms';
-import { Button, TextField, Typography } from '@mui/material';
+import React, { useId, useRef, useState } from 'react';
+import { isAxiosError } from 'axios';
+import { useTranslations } from 'next-intl';
+import { Modal } from '@/components/ui/Modal';
+import { Field } from '@/components/ui/Field';
+import { Button } from '@/components/ui/Button';
+import { Badge } from '@/components/ui/Badge';
+import { Alert } from '@/components/ui/Alert';
 import { postUsernameToGovTool } from '@/services/requests/postUsernameToGovTool';
 import { useGlobalNotifications } from '@/context/globalNotificationContext';
 import { setUpPdfJwt } from '@/lib/pdfJwtHelper';
@@ -10,6 +15,20 @@ import { useWallet } from '@/context/globalContext';
 import { AuthMethod } from '../../../types/auth';
 import { deleteDataFromSession } from '@/lib';
 import { getPdfChallenge } from '@/services/requests/getPdfChallenge';
+
+// GovTool's rule: 1-30 lower-case letters, digits, '.' or '_', with at least
+// one letter, not starting with '.' or '_'.
+const USERNAME_PATTERN = /^(?=.*[a-z])[a-z0-9._]{1,30}$/;
+const INVALID_START_PATTERN = /^[._]/;
+
+const isValidGovToolUsername = (value: string) =>
+  USERNAME_PATTERN.test(value) && !INVALID_START_PATTERN.test(value);
+
+// A 4xx means GovTool answered and refused this username (for example, taken).
+const isRejectedByGovTool = (error: unknown) => {
+  const status = isAxiosError(error) ? error.response?.status : undefined;
+  return status !== undefined && status >= 400 && status < 500;
+};
 
 interface GovToolUserNameModalProps {
   hideCloseButton: boolean;
@@ -20,72 +39,42 @@ function GovToolUserNameModal({
   hideCloseButton,
   onClose,
 }: GovToolUserNameModalProps) {
+  const t = useTranslations('govToolSteps');
+  const formId = useId();
   const [username, setUsername] = useState('');
-  const [usernameError, setUsernameError] = useState('');
-  const { addSuccessAlert, addWarningAlert, addErrorAlert } =
-    useGlobalNotifications();
+  const [saving, setSaving] = useState(false);
+  const [failure, setFailure] = useState<'rejected' | 'failed' | null>(null);
+  const inFlight = useRef(false);
+  const { addWarningAlert, addErrorAlert } = useGlobalNotifications();
   const {
     wallet: { dRepId, isDRep },
     activeWallet,
     signMessage,
   } = useWallet();
+  const valid = isValidGovToolUsername(username);
+  const invalid = username !== '' && !valid;
 
-  const validateUsername = (username) => {
-    if (username === '') {
-      setUsernameError('');
-      return;
-    }
-
-    const usernamePattern = /^(?=.*[a-z])[a-z0-9._]{1,30}$/;
-    const invalidStartPattern = /^[._]/;
-
-    if (!usernamePattern.test(username) || invalidStartPattern.test(username)) {
-      setUsernameError(
-        'Invalid username. Only lower case letters, numbers, underscores, and periods are allowed. Username must be between 1 and 30 characters, contain at least one letter and cannot start with a period or underscore.',
-      );
-    } else {
-      setUsernameError('');
-    }
-  };
-
-  const handleUsernameChange = (e) => {
-    const value = e.target.value.trim();
-    setUsername(value);
-    validateUsername(value);
-  };
-
-  const handleSubmit = async () => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!valid || inFlight.current) return;
+    inFlight.current = true;
+    setSaving(true);
+    setFailure(null);
     try {
-      // Post username to government tool
-      await postUsernameToGovTool({
-        govtoolUsername: username,
-      });
-
-      addSuccessAlert('Your username was recorded successfully.');
-      onClose();
-
-      // Handle DRep verification if needed
-      if (isDRep) {
-        addWarningAlert(
-          'You are a DRep! We need to verify your drep key.',
-          false,
-        );
-
-        try {
-          await signAsDRep();
-        } catch (drepError) {
-          console.error('Error in DRep verification:', drepError);
-        }
-      }
+      await postUsernameToGovTool({ govtoolUsername: username });
     } catch (error) {
-      // Handle username submission error
-      console.error('Username submission error:', error);
-      setUsername('');
-      setUsernameError('Failed to save username. Please try again.');
-      addErrorAlert('Failed to save username. Please try again.');
+      setFailure(isRejectedByGovTool(error) ? 'rejected' : 'failed');
+      return;
+    } finally {
+      inFlight.current = false;
+      setSaving(false);
+    }
+    onClose?.();
+    if (isDRep) {
+      addWarningAlert(t('verificationRequired'), false);
+      await signAsDRep();
     }
   };
-
   const signAsDRep = async () => {
     try {
       const challengeRes = await getPdfChallenge({
@@ -112,63 +101,73 @@ function GovToolUserNameModal({
     } catch (error) {
       console.error('DRep verification failed:', error);
       deleteDataFromSession('pdfUserJwt');
-      addErrorAlert('DRep verification failed. Please try again.');
+      addErrorAlert(t('verificationFailed'));
       return;
     }
   };
 
   return (
-    <ModalWrapper hideCloseButton={hideCloseButton} onClose={onClose}>
-      <ModalHeader>Add your GovTool username</ModalHeader>
-      <ModalContents>
-        <Typography
-          variant="body2"
-          sx={{
-            mt: 2,
-            mb: 3,
-          }}
-        >
-          By setting up a unique username, you can submit a proposal,
-          participate in discussions, connect with other members and maintains a
-          respectful environment. In the provided text field, please type your
-          desired username.
-        </Typography>
-
-        <TextField
-          label="Username"
-          variant="outlined"
-          sx={{
-            mb: 2,
-          }}
-          fullWidth
-          value={username || ''}
-          onChange={(e) => handleUsernameChange(e)}
+    <Modal
+      open
+      size="wallet"
+      title={t('usernameTitle')}
+      hideCloseButton={hideCloseButton || saving}
+      onOpenChange={(open) => {
+        if (!open && !inFlight.current) onClose?.();
+      }}
+      actions={
+        <>
+          <Button
+            type="submit"
+            form={formId}
+            disabled={!valid}
+            pending={saving}
+            pendingLabel={t('saving')}
+          >
+            {t('saveUsername')}
+          </Button>
+          <Button variant="text" disabled={saving} onClick={onClose}>
+            {t('notNow')}
+          </Button>
+        </>
+      }
+    >
+      <form
+        id={formId}
+        onSubmit={handleSubmit}
+        noValidate
+        className="flex flex-col gap-4"
+      >
+        <div>
+          <Badge kind="info">{t('savedOnGovTool')}</Badge>
+        </div>
+        <p>{t('usernameDescription')}</p>
+        {failure && (
+          <Alert kind="danger" title={t('usernameFailedTitle')}>
+            {failure === 'rejected'
+              ? t('usernameRejectedDescription')
+              : t('usernameFailedDescription')}
+          </Alert>
+        )}
+        <Field
+          label={t('usernameLabel')}
+          value={username}
+          onChange={(event) => setUsername(event.target.value.trim())}
+          disabled={saving}
           required
-          error={Boolean(usernameError)}
-          helperText={usernameError}
-          slotProps={{
-            htmlInput: {
-              'data-testid': 'username-input',
-            },
-          }}
-        />
-        <Button
-          data-testid="proceed-button"
-          variant="contained"
-          fullWidth
-          disabled={
-            !Boolean(usernameError) &&
-            username?.length > 0 &&
-            username?.length <= 30
-              ? false
-              : true
+          autoComplete="username"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          description={!invalid ? t('usernameRule') : undefined}
+          error={
+            invalid ? (
+              <span role="alert">{t('usernameInvalid')}</span>
+            ) : undefined
           }
-          onClick={handleSubmit}
-        >
-          Proceed with this username
-        </Button>
-      </ModalContents>
-    </ModalWrapper>
+        />
+      </form>
+    </Modal>
   );
 }
 
