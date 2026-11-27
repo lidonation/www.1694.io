@@ -1,4 +1,10 @@
-import { act, fireEvent, screen, within } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { describe, expect, test, vi } from 'vitest';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
@@ -99,12 +105,16 @@ describe('Modal', () => {
     renderModal();
     const { dialog } = await open();
     expect(dialog).toHaveAttribute('aria-modal', 'true');
-    expect(document.documentElement.style.overflow).toBe('hidden');
+    await waitFor(() =>
+      expect(document.documentElement.style.overflow).toBe('hidden'),
+    );
     act(() => {
       fireEvent.keyDown(document.activeElement as Element, { key: 'Escape' });
     });
     await settle();
-    expect(document.documentElement.style.overflow).not.toBe('hidden');
+    await waitFor(() =>
+      expect(document.documentElement.style.overflow).not.toBe('hidden'),
+    );
   });
 
   test('the open modal has no axe violations', async () => {
