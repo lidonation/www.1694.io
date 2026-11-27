@@ -6,6 +6,8 @@ This document tracks the iterative loops of Spec-Driven Development for the 1694
 
 ### In Progress
 
+- **DRep list provenance (#289)**: Shared cached public sync completion/snapshot epoch, raw chain epoch and metadata availability implemented for release review. No migration. First successful DRep sync and Preview stop-sync smoke check remain rollout verification; not deployed. See [provenance contract](specs/drep-list-provenance.md).
+
 - **Browser-wallet sign-in (#275)**: Single-modal wallet choice, typed connection/signature/verification outcomes, recovery states and cancellation protection implemented for release review. Mocked wallet browser specs are active; real-wallet/screen-reader acceptance remains #287. Login-file redesign, persistence and translations remain separate. See [sign-in contract](implementation/275-wallet-sign-in.md).
 
 - **CIP-1694 conversation archive (#267)**: All 753 original comments imported into a committed backend archive, paged in the reader with safe markdown and recovery, submitted for release review in [!610](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/merge_requests/610). Live Penpot parity and broader backend e2e infrastructure remain verification limits; not merged or deployed. See [archive contract](implementation/267-conversation-archive.md).

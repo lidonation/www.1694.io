@@ -39,6 +39,7 @@ describe.skipIf(!databaseUrl)(
       await runner.query(`CREATE TEMP TABLE dreps (
       drep_id text PRIMARY KEY, hex text, active boolean, voting_power_ada numeric,
       snapshot_epoch_no integer, updated_at timestamptz DEFAULT now());
+      CREATE TEMP TABLE sync_state (key text PRIMARY KEY, last_processed_id bigint DEFAULT 0, updated_at timestamptz);
       CREATE TEMP TABLE drep_epoch_stake (
       drep_id text, epoch_no integer, amount_lovelace bigint, snapshotted_at timestamptz,
       UNIQUE(drep_id, epoch_no));
@@ -48,7 +49,9 @@ describe.skipIf(!databaseUrl)(
       expired_epoch integer, expiration_epoch integer);`);
     });
     beforeEach(async () => {
-      await runner.query('TRUNCATE dreps, drep_epoch_stake, proposals');
+      await runner.query(
+        'TRUNCATE dreps, drep_epoch_stake, proposals, sync_state',
+      );
     });
     afterAll(async () => {
       await runner?.release();

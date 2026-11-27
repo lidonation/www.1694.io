@@ -261,7 +261,7 @@ export type StakeFreshness = {
   updatedAt: string | null;
 };
 
-export type GovernanceOutlookMetrics = StakeFreshness & {
+export type GovernanceOutlookMetrics = DRepDatasetFreshness & {
   totalRegisteredDReps: number;
   totalLiveStake: number;
   totalActiveDReps: number;
