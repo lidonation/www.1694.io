@@ -1,13 +1,19 @@
 # #362 — completion evidence
 
-## Source and scope
+## Current draft repair
 
-Original native source is frozen at **r2242**: file `567e025f-9099-812e-8008-f346ae1e37b3`, page `fecf267f-5927-5e07-9ba8-3f2bd9a5c13e`. Page SHA256 `6e54927a28c7fbc48dede9167cc87cc0e854e3c01568443c0beb9722d152a54d`. The [inventory](boards.json) contains 428 root boards, including 16 retained historical boards and 3 entry/reference scenes. Counts are inventory, not proof that every board passed every test.
+Source is now **r2244**, with 212 exact localized text changes and native removal of their derived position caches. Four working copies passed exact API readback. The [repair record](copy-repair-r2244.json) and [proof manifest](proof-manifest.json) identify the artifacts. Native viewer review: 47 of 54 affected boards (177 of 212 nodes) pass target-text fit; 7 boards (35 nodes) await recapture. This is not a whole-board pass; pre-existing layout findings outside the corrections and editor font fidelity remain open ([visual review record](native-visual-review-r2244.json)). [Layout triage](layout-triage-proposals-r2244.json) proposes fixes for 55 findings on 29 captured boards; none are applied or verified. Nine Groups boards (27 views) have scoped P1 export/render reviews (not a normal-browser or font-fidelity pass). The separate 227-page General audit has no established coverage yet. r2244 is the dated checkpoint; the current reread is original r2245 ([current scoped evidence](current-scoped-evidence-r2245.json)). Human language review/owner acceptance remains open.
+
+[Date checks](date-localization-r2244.json) regenerate 30 applied entries from ISO dates with Intl and preserve non-date wording. The remaining 18 semantic corrections are source-verified drafts, not human certification. Catalog/projection parity covers 304 source keys in five locales; no application messages changed.
+
+## Historical source and scope
+
+The previous native source was frozen at **r2242**: file `567e025f-9099-812e-8008-f346ae1e37b3`, page `fecf267f-5927-5e07-9ba8-3f2bd9a5c13e`. Page SHA256 `6e54927a28c7fbc48dede9167cc87cc0e854e3c01568443c0beb9722d152a54d`. The current r2244 [inventory](boards.json) retains 428 root boards, including 16 retained historical boards and 3 entry/reference scenes. Counts are inventory, not proof that every board passed every test.
 
 - [Source record](source.json), [bounded graph audit](graph-audit.json), [historical record handoffs](historical-handoffs.json).
 - [Recipient/role components](funding-components.json), [canonical S09 components](canonical-components.json), [existing no-active Header bindings](footer-header-components.json). Component creation manifests are provenance; current dependency hashes are in the validation manifests.
 - [Design-copy catalogs](design-catalogs.json):304 keys per locale, no missing/conflicting values. Not runtime catalogs or production seeds. [Numeric localization](numeric-localization.json):74 checked DE/VI conversions preserve values. Authored titles remain as written.
-- [Final140-board QA index](qa-final-index.json) and [board/master/style hashes](final-board-hashes.json).
+- [Final140-board QA index](qa-final-index.json) and [historical board/master/style hashes](historical-board-hashes-r2239.json); [current board hashes](final-board-hashes.json).
 
 ## Native evidence
 

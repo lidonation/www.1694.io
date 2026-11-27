@@ -234,7 +234,7 @@
       "en": "39 of 194 proposals reached the chain; 37 enacted. The remaining off-chain proposals were not all imported in this historical research.",
       "translations": {
         "ja": "194件の提案のうち39件がオンチェーンに進み、37件が施行されました。この過去の調査では、残りのオフチェーン提案はすべて取り込まれているわけではありません。",
-        "sw": "Mapendekezo 39 kati ya 194 yalifika kwenye mnyororo; 37 yalipitishwa. Mapendekezo yaliyobaki nje ya mnyororo hayakuingizwa yote katika utafiti huu wa kihistoria.",
+        "sw": "Mapendekezo 39 kati ya 194 yalifika kwenye mnyororo; 37 yalitekelezwa. Mapendekezo yaliyobaki nje ya mnyororo hayakuingizwa yote katika utafiti huu wa kihistoria.",
         "zh": "194 项提案中有 39 项进入链上，37 项已实施。本次历史研究并未导入所有其余链下提案。",
         "de": "39 von 194 Anträgen gelangten on-chain; 37 wurden vollzogen. Die übrigen Off-Chain-Anträge wurden bei dieser historischen Recherche nicht vollständig importiert.",
         "vi": "39 trong số 194 đề xuất đã được đưa lên chuỗi; 37 đã có hiệu lực. Các đề xuất ngoài chuỗi còn lại chưa được nhập đầy đủ trong nghiên cứu lịch sử này."
@@ -305,7 +305,7 @@
       "proposedRuntimeKey": "groups.copy.10049bc4c2607f7e",
       "en": "A project of: PRAGMA",
       "translations": {
-        "ja": "所属プロジェクト：PRAGMA",
+        "ja": "PRAGMAのプロジェクト",
         "sw": "Mradi wa: PRAGMA",
         "zh": "所属项目组织：PRAGMA",
         "de": "Ein Projekt von: PRAGMA",
@@ -749,11 +749,11 @@
       "proposedRuntimeKey": "groups.copy.8474219e0e93d452",
       "en": "Cardano Builder DAO’s own report · read 19 November 2026",
       "translations": {
-        "ja": "Cardano Builder DAOの自己報告 · 閲覧日 19 November 2026",
-        "sw": "Ripoti ya Cardano Builder DAO yenyewe · ilisomwa 19 November 2026",
-        "zh": "Cardano Builder DAO 自行发布的报告 · 查阅于 19 November 2026",
-        "de": "Eigener Bericht von Cardano Builder DAO · abgerufen am 19 November 2026",
-        "vi": "Báo cáo của chính Cardano Builder DAO · đọc ngày 19 November 2026"
+        "ja": "Cardano Builder DAOの自己報告 · 閲覧日 2026年11月19日",
+        "sw": "Ripoti ya Cardano Builder DAO yenyewe · ilisomwa 19 Novemba 2026",
+        "zh": "Cardano Builder DAO 自行发布的报告 · 查阅于 2026年11月19日",
+        "de": "Eigener Bericht von Cardano Builder DAO · abgerufen am 19. November 2026",
+        "vi": "Báo cáo của chính Cardano Builder DAO · đọc ngày 19 tháng 11, 2026"
       }
     },
     {
@@ -858,7 +858,7 @@
       "en": "Closed · 1 April–5 May 2025",
       "translations": {
         "ja": "終了 · 2025年4月1日～5月5日",
-        "sw": "Imefungwa · 1 April–5 May 2025",
+        "sw": "Imefungwa · 1 Aprili 2025 – 5 Mei 2025",
         "zh": "已结束 · 2025年4月1日–5月5日",
         "de": "Abgeschlossen · 1. April–5. Mai 2025",
         "vi": "Đã đóng · 1 tháng 4–5 tháng 5 năm 2025"
@@ -870,7 +870,7 @@
       "en": "Closed · 1 Apr–5 May 2025",
       "translations": {
         "ja": "終了 · 2025年4月1日～5月5日",
-        "sw": "Imefungwa · 1 Apr–5 May 2025",
+        "sw": "Imefungwa · 1 Apr 2025 – 5 Mei 2025",
         "zh": "已结束 · 2025年4月1日–5月5日",
         "de": "Abgeschlossen · 1. Apr.–5. Mai 2025",
         "vi": "Đã đóng · 1 tháng 4–5 tháng 5 năm 2025"
@@ -1637,11 +1637,11 @@
       "proposedRuntimeKey": "groups.copy.47823a5f2f294d4f",
       "en": "Historical research names Amaru treasury withdrawal 2025, but does not establish both exact cycle dates. No cycle is published here until its dates and source records are confirmed.",
       "translations": {
-        "ja": "過去の調査にはAmaruの2025年トレジャリー出金が記載されていますが、サイクルの正確な開始日と終了日は確認できません。日付と出典記録が確認されるまで、ここにはサイクルを公開しません。",
-        "sw": "Utafiti wa kihistoria unataja utoaji wa hazina wa Amaru wa 2025, lakini hauthibitishi tarehe zote mbili kamili za mzunguko. Hakuna mzunguko unaochapishwa hapa hadi tarehe na rekodi za vyanzo zithibitishwe.",
-        "zh": "历史研究提到了Amaru 2025年国库提款，但未确定周期的准确起止日期。在日期及来源记录得到确认之前，此处不发布该周期。",
-        "de": "Historische Recherchen nennen die Amaru-Treasury-Auszahlung 2025, belegen jedoch nicht beide genauen Zyklusdaten. Hier wird kein Zyklus veröffentlicht, bevor seine Daten und Quellennachweise bestätigt sind.",
-        "vi": "Nghiên cứu lịch sử đề cập lần rút ngân khố Amaru năm 2025 nhưng chưa xác định cả hai ngày bắt đầu và kết thúc chính xác của chu kỳ. Không công bố chu kỳ tại đây cho đến khi xác nhận các ngày và hồ sơ nguồn."
+        "ja": "過去の調査にはAmaru treasury withdrawal 2025が記載されていますが、サイクルの正確な開始日と終了日は確認できません。日付と出典記録が確認されるまで、ここにはサイクルを公開しません。",
+        "sw": "Utafiti wa kihistoria unataja Amaru treasury withdrawal 2025, lakini hauthibitishi tarehe zote mbili kamili za mzunguko. Hakuna mzunguko unaochapishwa hapa hadi tarehe na rekodi za vyanzo zithibitishwe.",
+        "zh": "历史研究提到了Amaru treasury withdrawal 2025，但未确定周期的准确起止日期。在日期及来源记录得到确认之前，此处不发布该周期。",
+        "de": "Historische Recherchen nennen Amaru treasury withdrawal 2025, belegen jedoch nicht beide genauen Zyklusdaten. Hier wird kein Zyklus veröffentlicht, bevor seine Daten und Quellennachweise bestätigt sind.",
+        "vi": "Nghiên cứu lịch sử đề cập Amaru treasury withdrawal 2025 nhưng chưa xác định cả hai ngày bắt đầu và kết thúc chính xác của chu kỳ. Không công bố chu kỳ tại đây cho đến khi xác nhận các ngày và hồ sơ nguồn."
       }
     },
     {
@@ -1661,11 +1661,11 @@
       "proposedRuntimeKey": "groups.copy.d5351e90b852fd7f",
       "en": "Historical research names Round 2, but does not establish both exact cycle dates. No cycle is published here until its dates and source records are confirmed.",
       "translations": {
-        "ja": "過去の調査にはラウンド2が記載されていますが、サイクルの正確な開始日と終了日は確認できません。日付と出典記録が確認されるまで、ここにはサイクルを公開しません。",
-        "sw": "Utafiti wa kihistoria unataja Awamu ya 2, lakini hauthibitishi tarehe zote mbili kamili za mzunguko. Hakuna mzunguko unaochapishwa hapa hadi tarehe na rekodi za vyanzo zithibitishwe.",
-        "zh": "历史研究提到了第2轮，但未确定周期的准确起止日期。在日期及来源记录得到确认之前，此处不发布该周期。",
-        "de": "Historische Recherchen nennen Runde 2, belegen jedoch nicht beide genauen Zyklusdaten. Hier wird kein Zyklus veröffentlicht, bevor seine Daten und Quellennachweise bestätigt sind.",
-        "vi": "Nghiên cứu lịch sử đề cập Vòng 2 nhưng chưa xác định cả hai ngày bắt đầu và kết thúc chính xác của chu kỳ. Không công bố chu kỳ tại đây cho đến khi xác nhận các ngày và hồ sơ nguồn."
+        "ja": "過去の調査にはRound 2が記載されていますが、サイクルの正確な開始日と終了日は確認できません。日付と出典記録が確認されるまで、ここにはサイクルを公開しません。",
+        "sw": "Utafiti wa kihistoria unataja Round 2, lakini hauthibitishi tarehe zote mbili kamili za mzunguko. Hakuna mzunguko unaochapishwa hapa hadi tarehe na rekodi za vyanzo zithibitishwe.",
+        "zh": "历史研究提到了Round 2，但未确定周期的准确起止日期。在日期及来源记录得到确认之前，此处不发布该周期。",
+        "de": "Historische Recherchen nennen Round 2, belegen jedoch nicht beide genauen Zyklusdaten. Hier wird kein Zyklus veröffentlicht, bevor seine Daten und Quellennachweise bestätigt sind.",
+        "vi": "Nghiên cứu lịch sử đề cập Round 2 nhưng chưa xác định cả hai ngày bắt đầu và kết thúc chính xác của chu kỳ. Không công bố chu kỳ tại đây cho đến khi xác nhận các ngày và hồ sơ nguồn."
       }
     },
     {
@@ -1686,7 +1686,7 @@
       "en": "Historical snapshot · research read 19 November 2026",
       "translations": {
         "ja": "過去のスナップショット · 調査閲覧日：2026年11月19日",
-        "sw": "Taswira ya kihistoria · utafiti ulisomwa 19 November 2026",
+        "sw": "Taswira ya kihistoria · utafiti ulisomwa 19 Novemba 2026",
         "zh": "历史快照 · 研究查阅于2026年11月19日",
         "de": "Historische Momentaufnahme · Recherche abgerufen am 19. November 2026",
         "vi": "Ảnh chụp lịch sử · nghiên cứu được đọc ngày 19 tháng 11 năm 2026"
@@ -2021,7 +2021,7 @@
       "proposedRuntimeKey": "groups.copy.6224582ad07eb663",
       "en": "Multiple labels, not multiple awards",
       "translations": {
-        "ja": "ラベルが複数でも、助成が複数とは限りません",
+        "ja": "複数のラベルであり、複数の助成ではありません",
         "sw": "Lebo nyingi, si ruzuku nyingi",
         "zh": "多个标签，不代表多笔资助",
         "de": "Mehrere Bezeichnungen, nicht mehrere Förderungen",
@@ -2237,11 +2237,11 @@
       "proposedRuntimeKey": "groups.copy.7f06b7ead3a5b2b8",
       "en": "On chain · read 19 November 2026",
       "translations": {
-        "ja": "オンチェーン · 閲覧日 19 November 2026",
-        "sw": "Kwenye mnyororo · ilisomwa 19 November 2026",
-        "zh": "链上 · 查阅于 19 November 2026",
-        "de": "On-chain · abgerufen am 19 November 2026",
-        "vi": "Trên chuỗi · đọc ngày 19 November 2026"
+        "ja": "オンチェーン · 閲覧日 2026年11月19日",
+        "sw": "Kwenye mnyororo · ilisomwa 19 Novemba 2026",
+        "zh": "链上 · 查阅于 2026年11月19日",
+        "de": "On-chain · abgerufen am 19. November 2026",
+        "vi": "Trên chuỗi · đọc ngày 19 tháng 11, 2026"
       }
     },
     {
@@ -2598,7 +2598,7 @@
       "en": "Read 19 November 2026 · Cardano mainnet and the group’s published record. This is not a current-cycle total.",
       "translations": {
         "ja": "閲覧日：2026年11月19日 · Cardanoメインネットとグループの公開記録。現在のサイクルの合計ではありません。",
-        "sw": "Ilisomwa 19 November 2026 · Cardano mainnet na rekodi iliyochapishwa na kikundi. Hii si jumla ya mzunguko wa sasa.",
+        "sw": "Ilisomwa 19 Novemba 2026 · Cardano mainnet na rekodi iliyochapishwa na kikundi. Hii si jumla ya mzunguko wa sasa.",
         "zh": "查阅于2026年11月19日 · Cardano 主网与该团体公开的记录。这不是当前周期的总额。",
         "de": "Abgerufen am 19. November 2026 · Cardano-Mainnet und veröffentlichte Aufzeichnungen der Gruppe. Dies ist keine Gesamtsumme für den aktuellen Zyklus.",
         "vi": "Đọc ngày 19 tháng 11 năm 2026 · Mạng chính Cardano và hồ sơ do nhóm công bố. Đây không phải là tổng số của chu kỳ hiện tại."
@@ -2706,7 +2706,7 @@
       "en": "Research snapshot: 19 November 2026. Financial attribution is curated; it is not an identity claim or endorsement. Missing records remain explicit.",
       "translations": {
         "ja": "調査時点：2026年11月19日。資金の帰属情報は精査・整理されていますが、同一性の主張や推奨ではありません。欠落している記録は明示したままにします。",
-        "sw": "Taswira ya utafiti: 19 November 2026. Uhusishaji wa kifedha umeandaliwa kwa uangalifu; si dai la utambulisho wala uidhinishaji. Rekodi zinazokosekana zinaendelea kuonyeshwa wazi.",
+        "sw": "Taswira ya utafiti: 19 Novemba 2026. Uhusishaji wa kifedha umeandaliwa kwa uangalifu; si dai la utambulisho wala uidhinishaji. Rekodi zinazokosekana zinaendelea kuonyeshwa wazi.",
         "zh": "研究快照：2026年11月19日。资金归属经过整理；并非身份声明或背书。缺失记录仍明确标注。",
         "de": "Recherchestand: 19. November 2026. Die finanzielle Zuordnung wird redaktionell gepflegt; sie ist weder eine Identitätsaussage noch eine Empfehlung. Fehlende Datensätze bleiben ausdrücklich gekennzeichnet.",
         "vi": "Thời điểm nghiên cứu: 19 tháng 11 năm 2026. Việc quy nguồn tài chính được biên tập; không phải là khẳng định danh tính hay sự chứng thực. Hồ sơ còn thiếu vẫn được nêu rõ."
@@ -2957,11 +2957,11 @@
       "proposedRuntimeKey": "groups.copy.92ce0a05d410332b",
       "en": "Swept back in February 2026, the whole contingency reserve included.",
       "translations": {
-        "ja": "February 2026に回収済み。予備費全額を含みます。",
-        "sw": "Zilirudishwa February 2026, pamoja na akiba yote ya dharura.",
-        "zh": "已于 February 2026 收回，包含全部应急储备金。",
-        "de": "Im February 2026 zurückgeführt, einschließlich der gesamten Notfallreserve.",
-        "vi": "Đã thu hồi vào February 2026, bao gồm toàn bộ quỹ dự phòng."
+        "ja": "2026年2月に回収済み。予備費全額を含みます。",
+        "sw": "Zilirudishwa Februari 2026, pamoja na akiba yote ya dharura.",
+        "zh": "已于 2026年2月 收回，包含全部应急储备金。",
+        "de": "Im Februar 2026 zurückgeführt, einschließlich der gesamten Notfallreserve.",
+        "vi": "Đã thu hồi vào tháng 2 năm 2026, bao gồm toàn bộ quỹ dự phòng."
       }
     },
     {
@@ -3077,11 +3077,11 @@
       "proposedRuntimeKey": "groups.copy.45e3b2ea79e96ed5",
       "en": "Treasury withdrawal, enacted 17 August 2025. DReps 71.4% yes · Constitutional committee 7 of 7 members Yes · 0 No",
       "translations": {
-        "ja": "トレジャリー引き出し、17 August 2025施行。DRep 賛成71.4% · 憲法委員会 7名中7名が賛成 · 反対0名",
-        "sw": "Utoaji wa fedha kutoka hazina, umetekelezwa 17 August 2025. DReps 71.4% ndiyo · Kamati ya katiba wanachama 7 kati ya 7 Ndiyo · 0 Hapana",
-        "zh": "国库提款，于 17 August 2025 实施。DRep 71.4% 赞成 · 宪法委员会 7 名成员中 7 名赞成 · 0 名反对",
-        "de": "Treasury-Entnahme, umgesetzt am 17 August 2025. DReps 71,4% Ja · Verfassungsausschuss 7 von 7 Mitgliedern Ja · 0 Nein",
-        "vi": "Rút tiền ngân quỹ, đã thực thi ngày 17 August 2025. DRep 71,4% thuận · Ủy ban Hiến pháp 7 trên 7 thành viên thuận · 0 chống"
+        "ja": "トレジャリー引き出し、2025年8月17日施行。DRep 賛成71.4% · 憲法委員会 7名中7名が賛成 · 反対0名",
+        "sw": "Utoaji wa fedha kutoka hazina, umetekelezwa 17 Agosti 2025. DReps 71.4% ndiyo · Kamati ya katiba wanachama 7 kati ya 7 Ndiyo · 0 Hapana",
+        "zh": "国库提款，于 2025年8月17日 实施。DRep 71.4% 赞成 · 宪法委员会 7 名成员中 7 名赞成 · 0 名反对",
+        "de": "Treasury-Entnahme, umgesetzt am 17. August 2025. DReps 71,4% Ja · Verfassungsausschuss 7 von 7 Mitgliedern Ja · 0 Nein",
+        "vi": "Rút tiền ngân quỹ, đã thực thi ngày 17 tháng 8, 2025. DRep 71,4% thuận · Ủy ban Hiến pháp 7 trên 7 thành viên thuận · 0 chống"
       }
     },
     {
@@ -3089,11 +3089,11 @@
       "proposedRuntimeKey": "groups.copy.f6191a29d1e90b03",
       "en": "Treasury withdrawal, enacted 17 August 2026. DReps 80.1% yes · Constitutional committee 6 of 7 members Yes · 0 No",
       "translations": {
-        "ja": "トレジャリー引き出し、17 August 2026施行。DRep 賛成80.1% · 憲法委員会 7名中6名が賛成 · 反対0名",
-        "sw": "Utoaji wa fedha kutoka hazina, umetekelezwa 17 August 2026. DReps 80.1% ndiyo · Kamati ya katiba wanachama 6 kati ya 7 Ndiyo · 0 Hapana",
-        "zh": "国库提款，于 17 August 2026 实施。DRep 80.1% 赞成 · 宪法委员会 7 名成员中 6 名赞成 · 0 名反对",
-        "de": "Treasury-Entnahme, umgesetzt am 17 August 2026. DReps 80,1% Ja · Verfassungsausschuss 6 von 7 Mitgliedern Ja · 0 Nein",
-        "vi": "Rút tiền ngân quỹ, đã thực thi ngày 17 August 2026. DRep 80,1% thuận · Ủy ban Hiến pháp 6 trên 7 thành viên thuận · 0 chống"
+        "ja": "トレジャリー引き出し、2026年8月17日施行。DRep 賛成80.1% · 憲法委員会 7名中6名が賛成 · 反対0名",
+        "sw": "Utoaji wa fedha kutoka hazina, umetekelezwa 17 Agosti 2026. DReps 80.1% ndiyo · Kamati ya katiba wanachama 6 kati ya 7 Ndiyo · 0 Hapana",
+        "zh": "国库提款，于 2026年8月17日 实施。DRep 80.1% 赞成 · 宪法委员会 7 名成员中 6 名赞成 · 0 名反对",
+        "de": "Treasury-Entnahme, umgesetzt am 17. August 2026. DReps 80,1% Ja · Verfassungsausschuss 6 von 7 Mitgliedern Ja · 0 Nein",
+        "vi": "Rút tiền ngân quỹ, đã thực thi ngày 17 tháng 8, 2026. DRep 80,1% thuận · Ủy ban Hiến pháp 6 trên 7 thành viên thuận · 0 chống"
       }
     },
     {
@@ -3173,9 +3173,9 @@
       "proposedRuntimeKey": "groups.copy.fd467d2049ecb0b9",
       "en": "View group records →",
       "translations": {
-        "ja": "過去の資金記録を見る →",
+        "ja": "グループの記録を見る →",
         "sw": "Angalia rekodi za ufadhili →",
-        "zh": "查看历史资金记录 →",
+        "zh": "查看团体记录 →",
         "de": "Fördervorgänge ansehen →",
         "vi": "Xem hồ sơ tài trợ →"
       }
@@ -3186,10 +3186,10 @@
       "en": "View historical group records →",
       "translations": {
         "ja": "過去の資金記録を見る →",
-        "sw": "Angalia rekodi za ufadhili →",
+        "sw": "Angalia rekodi za kihistoria za kikundi →",
         "zh": "查看历史资金记录 →",
-        "de": "Fördervorgänge ansehen →",
-        "vi": "Xem hồ sơ tài trợ →"
+        "de": "Historische Gruppenaufzeichnungen ansehen →",
+        "vi": "Xem hồ sơ lịch sử của nhóm →"
       }
     },
     {
@@ -3660,5 +3660,6 @@
         "vi": "₳ 920.400"
       }
     }
-  ]
+  ],
+  "sourceRevision": 2244
 }

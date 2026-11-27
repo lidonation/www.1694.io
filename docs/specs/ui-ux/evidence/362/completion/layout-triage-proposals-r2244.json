@@ -1,0 +1,2580 @@
+{
+  "sourceRevision": 2244,
+  "date": "2026-11-27",
+  "status": "PROPOSAL (r2244 checkpoint basis): not applied to the original; see current-scoped-evidence-r2245.json for later copy-only verification. Separate from r2244 target-text-fit results.",
+  "evidenceFile": "6cae3e8e209541c49f931245536db88d",
+  "proposalRows": 65,
+  "primaryFindings": {
+    "count": 55,
+    "boards": 29,
+    "byClass": {
+      "A_stat_value_wrap": 22,
+      "C_ja_link_orphan_char": 12,
+      "D_ja_chip_orphan_char": 8,
+      "E_status_badge_wrap": 4,
+      "F_orphan_arrow": 9
+    },
+    "note": "55 primary findings across 29 captured boards; not a count of objects to mutate (supporting underline/icon/link/badge frames and the neighbouring badge are also proposed)."
+  },
+  "lowSeverityNoChange": {
+    "class": "B_stat_value_stale_height",
+    "count": 10,
+    "note": "one-line figures with a two-line box; no change proposed"
+  },
+  "classNotes": {
+    "A_stat_value_wrap": "Widen to the card column (303 at 375, 242 at 1280); nothing else.",
+    "C_ja_link_orphan_char": "Proposal shrinks the Link frame 117.33x58 to 131.33x21. Do not apply as proposed: keep the hit region and interactions; widening the glyph box need not shrink the click target. Update 2026-11-27: on the four intersect ja working copies the link was widened to 131.33 with the 58px height kept and verified clickable (current-scoped-evidence-r2245.json); other boards and the original remain unverified.",
+    "D_ja_chip_orphan_char": "Text/rect/badge frame widen; neighbouring 施行済み badge and children x+8. Preserve interactions.",
+    "E_status_badge_wrap": "sw Haijachapishwa mid-word break is a defect; de Nicht veröffentlicht wraps cleanly at a word boundary: optional consistency change, not a proven defect.",
+    "F_orphan_arrow": "Box already full 343px column, so geometry cannot fix it. A no-break space before the arrow is a semantically neutral layout fix within the existing design request, not a new language-approval gate. Must keep catalog/projection parity and update every occurrence listed below."
+  },
+  "arrowNbspScope": {
+    "catalogKey": "Identity, official links and organisation details →",
+    "locales": [
+      "de",
+      "sw",
+      "vi"
+    ],
+    "sourceTextNodes": 30,
+    "observedOrphans": 9,
+    "occurrences": [
+      {
+        "locale": "vi",
+        "node": "a112fcd4-bf31-543c-875c-8a264596ef8f",
+        "board": "245db0bc-787f-4d31-984a-7e0805d2de89",
+        "boardName": "amaru — 1280 — light — vi",
+        "w": 1200,
+        "observedOrphan": false
+      },
+      {
+        "locale": "vi",
+        "node": "5928bced-ba97-50cd-b0be-4dc10d5e22a0",
+        "board": "9c831fff-cdb5-4b41-8491-526dc8aa0c9d",
+        "boardName": "intersect — 1280 — light — vi",
+        "w": 1200,
+        "observedOrphan": false
+      },
+      {
+        "locale": "vi",
+        "node": "11f7478c-a817-5feb-bf2f-f8befb476bfd",
+        "board": "d8c07d2e-98ad-4873-b489-e65415758096",
+        "boardName": "cardano-builder-dao — 1280 — light — vi",
+        "w": 1200,
+        "observedOrphan": false
+      },
+      {
+        "locale": "vi",
+        "node": "0451ca9f-17f8-5e09-81dc-809b519affa4",
+        "board": "676643b3-2199-43f7-aec0-fdc92cd5d4ce",
+        "boardName": "alphagrowth — 375 — light — vi",
+        "w": 343,
+        "observedOrphan": true
+      },
+      {
+        "locale": "vi",
+        "node": "2a5fe0f1-db8e-5266-9cbb-5edc3ff1d0e1",
+        "board": "2a7ebb48-8943-413e-b526-dc412161c3e0",
+        "boardName": "amaru — 375 — light — vi",
+        "w": 343,
+        "observedOrphan": true
+      },
+      {
+        "locale": "vi",
+        "node": "2ea5cbdc-45cd-5980-8e73-138d9088dbfc",
+        "board": "0a225013-ae5c-4964-8201-187dcbcc1ad6",
+        "boardName": "pragma — 1280 — light — vi",
+        "w": 1200,
+        "observedOrphan": false
+      },
+      {
+        "locale": "vi",
+        "node": "82780cff-9b5f-57b4-8bc9-2e795f2e7add",
+        "board": "ab75a2d0-f3ac-4bba-8873-c3a136c09abd",
+        "boardName": "intersect — 375 — light — vi",
+        "w": 343,
+        "observedOrphan": false
+      },
+      {
+        "locale": "vi",
+        "node": "f341a63b-35a5-5f21-b469-88bccb5e7df6",
+        "board": "6ed18e2a-73d1-4370-a2a6-e2e2f3973f8f",
+        "boardName": "cardano-builder-dao — 375 — light — vi",
+        "w": 343,
+        "observedOrphan": false
+      },
+      {
+        "locale": "vi",
+        "node": "0e75e19a-7415-512c-bf7d-d16f37de16ed",
+        "board": "73622584-a7ff-4257-baa3-570749508a60",
+        "boardName": "pragma — 375 — light — vi",
+        "w": 343,
+        "observedOrphan": false
+      },
+      {
+        "locale": "vi",
+        "node": "094774eb-43ac-5805-8947-723573d4a2e3",
+        "board": "79da671b-a57f-43c3-a8e2-15248a4a1190",
+        "boardName": "alphagrowth — 1280 — light — vi",
+        "w": 1200,
+        "observedOrphan": false
+      },
+      {
+        "locale": "sw",
+        "node": "4ef5c5c0-1889-557a-8165-10ca3c3b8d34",
+        "board": "791eed6a-2595-4905-a016-168aa3e724cf",
+        "boardName": "amaru — 1280 — light — sw",
+        "w": 1200,
+        "observedOrphan": false
+      },
+      {
+        "locale": "sw",
+        "node": "fe715ed3-faac-570b-a858-899e8136428e",
+        "board": "fabc56ba-09a3-49f2-ad35-5a7a139d3b9c",
+        "boardName": "pragma — 1280 — light — sw",
+        "w": 1200,
+        "observedOrphan": false
+      },
+      {
+        "locale": "sw",
+        "node": "fabf3fd3-58b1-5ca2-8a50-a484f3224bbe",
+        "board": "c86c6b73-9536-4cd8-812e-60f06786034a",
+        "boardName": "intersect — 1280 — light — sw",
+        "w": 1200,
+        "observedOrphan": false
+      },
+      {
+        "locale": "sw",
+        "node": "897a9a61-ed4c-5194-a6e1-8b757fede56b",
+        "board": "86d2fce7-e3f6-4106-a159-67134ede6e62",
+        "boardName": "alphagrowth — 1280 — light — sw",
+        "w": 1200,
+        "observedOrphan": false
+      },
+      {
+        "locale": "sw",
+        "node": "ead4c898-5ce6-5b6b-9824-fed518bbc2d6",
+        "board": "e2ddffaa-409b-4895-9ce0-225fa9b2162a",
+        "boardName": "intersect — 375 — light — sw",
+        "w": 343,
+        "observedOrphan": true
+      },
+      {
+        "locale": "sw",
+        "node": "cd9bcd76-02cd-5c41-9c46-e66ab68cd54c",
+        "board": "472836a4-5857-488e-a2fb-9c9e31aa26dc",
+        "boardName": "pragma — 375 — light — sw",
+        "w": 343,
+        "observedOrphan": true
+      },
+      {
+        "locale": "sw",
+        "node": "ff3d15c7-7810-5667-ac3d-aca42d72ac71",
+        "board": "b3c51391-7c89-4d3d-97a2-504a5802aabd",
+        "boardName": "cardano-builder-dao — 375 — light — sw",
+        "w": 343,
+        "observedOrphan": true
+      },
+      {
+        "locale": "sw",
+        "node": "864480ed-f8f3-52c8-abaa-5f01bb244232",
+        "board": "32d681ec-f6ca-454f-9278-e1125dd8867f",
+        "boardName": "amaru — 375 — light — sw",
+        "w": 343,
+        "observedOrphan": true
+      },
+      {
+        "locale": "sw",
+        "node": "351c379b-ccfd-5cbe-8992-536612979aba",
+        "board": "826cd70a-592f-40e3-9c55-fba81c39d531",
+        "boardName": "alphagrowth — 375 — light — sw",
+        "w": 343,
+        "observedOrphan": true
+      },
+      {
+        "locale": "sw",
+        "node": "020116fd-e1fc-5107-836a-e5081844504d",
+        "board": "26682048-2ad2-435d-a35d-47d718dbd60e",
+        "boardName": "cardano-builder-dao — 1280 — light — sw",
+        "w": 1200,
+        "observedOrphan": false
+      },
+      {
+        "locale": "de",
+        "node": "57e1cb29-f10a-51dc-876f-434e95bf62bf",
+        "board": "6c2d8be2-a46c-4d9c-a242-f278f01b94ab",
+        "boardName": "intersect — 375 — light — de",
+        "w": 343,
+        "observedOrphan": false
+      },
+      {
+        "locale": "de",
+        "node": "4cfcd2ec-e0f4-555a-85fa-dbe5073c59da",
+        "board": "ef3f6297-46cc-46f2-9114-73e047528f9a",
+        "boardName": "alphagrowth — 1280 — light — de",
+        "w": 1200,
+        "observedOrphan": false
+      },
+      {
+        "locale": "de",
+        "node": "ec6cbdd0-327b-508a-8998-99e215253731",
+        "board": "94446b65-7c3b-4147-94ea-267e89bb22b4",
+        "boardName": "amaru — 1280 — light — de",
+        "w": 1200,
+        "observedOrphan": false
+      },
+      {
+        "locale": "de",
+        "node": "bcdbeaaa-681c-5376-a901-0bbd99b3ddec",
+        "board": "45e28f5b-7d00-4650-93c9-fb45eb66d2f2",
+        "boardName": "amaru — 375 — light — de",
+        "w": 343,
+        "observedOrphan": true
+      },
+      {
+        "locale": "de",
+        "node": "0d4498c5-2710-54c3-85d6-b4c545c5f111",
+        "board": "2935c080-847e-4043-adf4-32f1e6983fa3",
+        "boardName": "cardano-builder-dao — 375 — light — de",
+        "w": 343,
+        "observedOrphan": false
+      },
+      {
+        "locale": "de",
+        "node": "49d2eb7b-0251-5e77-a0ee-befa61cf6963",
+        "board": "8277c314-eeee-4c96-92bd-0173d4266678",
+        "boardName": "intersect — 1280 — light — de",
+        "w": 1200,
+        "observedOrphan": false
+      },
+      {
+        "locale": "de",
+        "node": "65bd4709-fd4e-5ed9-aae2-cc4ae6bc44a2",
+        "board": "f07186e0-b03c-4c76-afb8-ae08e7225ab0",
+        "boardName": "cardano-builder-dao — 1280 — light — de",
+        "w": 1200,
+        "observedOrphan": false
+      },
+      {
+        "locale": "de",
+        "node": "9f2ddee7-cddd-55e3-8299-1ccaa9ff7117",
+        "board": "605acb58-0b6e-4f6b-9675-388139ae6d19",
+        "boardName": "pragma — 375 — light — de",
+        "w": 343,
+        "observedOrphan": false
+      },
+      {
+        "locale": "de",
+        "node": "132dfe1c-1731-56de-a307-981ba0392842",
+        "board": "ba290ae2-54e1-4e40-9372-ddea72ee89be",
+        "boardName": "pragma — 1280 — light — de",
+        "w": 1200,
+        "observedOrphan": false
+      },
+      {
+        "locale": "de",
+        "node": "3bba7257-b4bc-57c3-b5e7-8142199dd40d",
+        "board": "a6086274-095b-45a2-a0b7-310cfeb4a146",
+        "boardName": "alphagrowth — 375 — light — de",
+        "w": 343,
+        "observedOrphan": true
+      }
+    ],
+    "also": "Matching nodes in the four optimized working copies, after node-ID match; design-catalogs.json and runtime-key-projection.json values for this key in de/sw/vi. Other arrow-ending strings are out of scope unless shown to orphan."
+  },
+  "notAutoTranslatedOrChanged": [
+    "zh AlphaGrowth’s full-width apostrophe in Noto Sans SC: font-choice decision with context, not judged wrong",
+    "Authored names Operating Group and Amaru treasury withdrawal 2025: kept as authored; language reviewers decide"
+  ],
+  "beforeAnyApplication": [
+    "parent safety review/go-ahead",
+    "Penpot API credential grant",
+    "node-ID match on working copies",
+    "preserve hit regions/interactions",
+    "re-render verification of every changed board",
+    "new freeze/hashes and catalog/projection parity"
+  ],
+  "notCovered": [
+    "7 uncaptured boards",
+    "full sweep of the 47 boards beyond these patterns",
+    "optional height tightening/reflow"
+  ],
+  "proposals": [
+    {
+      "cls": "B_stat_value_stale_height",
+      "severity": "low",
+      "board": "21cc3f49-3725-48c5-a50e-4706f4f812ec",
+      "boardName": "amaru — 1280 — dark — ja",
+      "node": "34bc4d95-73b9-5cad-888e-75d9ec4c2acc",
+      "name": "1 enacted",
+      "text": "1件施行済み",
+      "before": {
+        "w": 107,
+        "h": 67,
+        "x": 366,
+        "y": 1255
+      },
+      "after": null,
+      "screenshotFile": "87353d41d6724557b4286e37dfb1ebcd",
+      "evidence": "renders on 1 line; stored 2-line box leaves extra space before caption; same as class A after fix",
+      "enRef": {
+        "node": "3b6b4cdd-67a2-5ce8-b14e-408f3fa66087",
+        "w": 107,
+        "h": 28
+      }
+    },
+    {
+      "cls": "A_stat_value_wrap",
+      "severity": "medium",
+      "board": "21cc3f49-3725-48c5-a50e-4706f4f812ec",
+      "boardName": "amaru — 1280 — dark — ja",
+      "node": "78af965a-1c5f-5b0f-be46-d810127958d9",
+      "name": "1 of 1",
+      "text": "1件中1件",
+      "before": {
+        "w": 73,
+        "h": 67,
+        "x": 60,
+        "y": 1255
+      },
+      "after": {
+        "w": 242
+      },
+      "screenshotFile": "87353d41d6724557b4286e37dfb1ebcd",
+      "evidence": "rendered on 2 lines in native capture (stat figure split; ja 1件中1/件 is a mid-word break)",
+      "enRef": {
+        "node": "e66ec8a3-5555-5a69-85ac-4d1c7102813e",
+        "w": 73,
+        "h": 28
+      }
+    },
+    {
+      "cls": "A_stat_value_wrap",
+      "severity": "medium",
+      "board": "94446b65-7c3b-4147-94ea-267e89bb22b4",
+      "boardName": "amaru — 1280 — light — de",
+      "node": "539b1b5c-7463-5ec8-9f24-f97b4b62609a",
+      "name": "1 enacted",
+      "text": "1 umgesetzt",
+      "before": {
+        "w": 107,
+        "h": 57,
+        "x": 366,
+        "y": 1280
+      },
+      "after": {
+        "w": 242
+      },
+      "screenshotFile": "8f656b2de42a4c81b8761fafe8312e93",
+      "evidence": "rendered on 2 lines in native capture (stat figure split; ja 1件中1/件 is a mid-word break)",
+      "enRef": {
+        "node": "f4117ecf-1d95-512e-af9d-c26d87ccccff",
+        "w": 107,
+        "h": 28
+      }
+    },
+    {
+      "cls": "A_stat_value_wrap",
+      "severity": "medium",
+      "board": "94446b65-7c3b-4147-94ea-267e89bb22b4",
+      "boardName": "amaru — 1280 — light — de",
+      "node": "6e66243a-07f2-51d7-992d-84335e247664",
+      "name": "1 of 1",
+      "text": "1 von 1",
+      "before": {
+        "w": 73,
+        "h": 57,
+        "x": 60,
+        "y": 1280
+      },
+      "after": {
+        "w": 242
+      },
+      "screenshotFile": "8f656b2de42a4c81b8761fafe8312e93",
+      "evidence": "rendered on 2 lines in native capture (stat figure split; ja 1件中1/件 is a mid-word break)",
+      "enRef": {
+        "node": "e3048024-c6b9-5cd8-aa8c-023a9fa7d8c1",
+        "w": 73,
+        "h": 28
+      }
+    },
+    {
+      "cls": "B_stat_value_stale_height",
+      "severity": "low",
+      "board": "240b2dba-e458-45dc-a5ac-14b3e88f5e13",
+      "boardName": "amaru — 1280 — light — ja",
+      "node": "814a2564-222c-5d05-8c32-d9970d6611c9",
+      "name": "1 enacted",
+      "text": "1件施行済み",
+      "before": {
+        "w": 107,
+        "h": 67,
+        "x": 366,
+        "y": 1255
+      },
+      "after": null,
+      "screenshotFile": "fe5cc4c3ef1a4dd4932df3a10476c606",
+      "evidence": "renders on 1 line; stored 2-line box leaves extra space before caption; same as class A after fix",
+      "enRef": {
+        "node": "f4117ecf-1d95-512e-af9d-c26d87ccccff",
+        "w": 107,
+        "h": 28
+      }
+    },
+    {
+      "cls": "A_stat_value_wrap",
+      "severity": "medium",
+      "board": "240b2dba-e458-45dc-a5ac-14b3e88f5e13",
+      "boardName": "amaru — 1280 — light — ja",
+      "node": "a8bc8f3c-86f2-5fbe-b641-785114a8cb1c",
+      "name": "1 of 1",
+      "text": "1件中1件",
+      "before": {
+        "w": 73,
+        "h": 67,
+        "x": 60,
+        "y": 1255
+      },
+      "after": {
+        "w": 242
+      },
+      "screenshotFile": "fe5cc4c3ef1a4dd4932df3a10476c606",
+      "evidence": "rendered on 2 lines in native capture (stat figure split; ja 1件中1/件 is a mid-word break)",
+      "enRef": {
+        "node": "e3048024-c6b9-5cd8-aa8c-023a9fa7d8c1",
+        "w": 73,
+        "h": 28
+      }
+    },
+    {
+      "cls": "A_stat_value_wrap",
+      "severity": "medium",
+      "board": "791eed6a-2595-4905-a016-168aa3e724cf",
+      "boardName": "amaru — 1280 — light — sw",
+      "node": "9464ee8c-b666-5a0c-bdae-c99a294c82bb",
+      "name": "1 of 1",
+      "text": "1 kati ya 1",
+      "before": {
+        "w": 73,
+        "h": 83,
+        "x": 60,
+        "y": 1296
+      },
+      "after": {
+        "w": 242
+      },
+      "screenshotFile": "f45c6a302505405fb29a143f5b46dfda",
+      "evidence": "rendered on 2 lines in native capture (stat figure split; ja 1件中1/件 is a mid-word break)",
+      "enRef": {
+        "node": "e3048024-c6b9-5cd8-aa8c-023a9fa7d8c1",
+        "w": 73,
+        "h": 28
+      }
+    },
+    {
+      "cls": "B_stat_value_stale_height",
+      "severity": "low",
+      "board": "791eed6a-2595-4905-a016-168aa3e724cf",
+      "boardName": "amaru — 1280 — light — sw",
+      "node": "96096c94-1745-5fc3-a266-742eece499f6",
+      "name": "1 enacted",
+      "text": "1 imetekelezwa",
+      "before": {
+        "w": 160,
+        "h": 57,
+        "x": 366,
+        "y": 1296
+      },
+      "after": null,
+      "screenshotFile": "f45c6a302505405fb29a143f5b46dfda",
+      "evidence": "renders on 1 line; stored 2-line box leaves extra space before caption; same as class A after fix",
+      "enRef": {
+        "node": "f4117ecf-1d95-512e-af9d-c26d87ccccff",
+        "w": 107,
+        "h": 28
+      }
+    },
+    {
+      "cls": "A_stat_value_wrap",
+      "severity": "medium",
+      "board": "245db0bc-787f-4d31-984a-7e0805d2de89",
+      "boardName": "amaru — 1280 — light — vi",
+      "node": "1ef46c86-08b3-5850-a7ac-cd9a1b2018c7",
+      "name": "1 of 1",
+      "text": "1 trên 1",
+      "before": {
+        "w": 73,
+        "h": 57,
+        "x": 60,
+        "y": 1276
+      },
+      "after": {
+        "w": 242
+      },
+      "screenshotFile": "6d5c4512d2fb41b6ba8461a241d350e4",
+      "evidence": "rendered on 2 lines in native capture (stat figure split; ja 1件中1/件 is a mid-word break)",
+      "enRef": {
+        "node": "e3048024-c6b9-5cd8-aa8c-023a9fa7d8c1",
+        "w": 73,
+        "h": 28
+      }
+    },
+    {
+      "cls": "A_stat_value_wrap",
+      "severity": "medium",
+      "board": "245db0bc-787f-4d31-984a-7e0805d2de89",
+      "boardName": "amaru — 1280 — light — vi",
+      "node": "b23892a4-3809-5472-848b-e3bf528c3a41",
+      "name": "1 enacted",
+      "text": "1 đã thực thi",
+      "before": {
+        "w": 107,
+        "h": 57,
+        "x": 366,
+        "y": 1276
+      },
+      "after": {
+        "w": 242
+      },
+      "screenshotFile": "6d5c4512d2fb41b6ba8461a241d350e4",
+      "evidence": "rendered on 2 lines in native capture (stat figure split; ja 1件中1/件 is a mid-word break)",
+      "enRef": {
+        "node": "f4117ecf-1d95-512e-af9d-c26d87ccccff",
+        "w": 107,
+        "h": 28
+      }
+    },
+    {
+      "cls": "A_stat_value_wrap",
+      "severity": "medium",
+      "board": "c437cb4f-d359-491d-a922-1f631b5df371",
+      "boardName": "amaru — 1280 — light — zh",
+      "node": "31e8b139-aadc-5306-9e6c-836d049485f9",
+      "name": "1 of 1",
+      "text": "共 1 项中的 1 项",
+      "before": {
+        "w": 73,
+        "h": 97,
+        "x": 60,
+        "y": 1166
+      },
+      "after": {
+        "w": 242
+      },
+      "screenshotFile": "22860388aa344b28a9b97989738811b9",
+      "evidence": "rendered on 2 lines in native capture (stat figure split; ja 1件中1/件 is a mid-word break)",
+      "enRef": {
+        "node": "e3048024-c6b9-5cd8-aa8c-023a9fa7d8c1",
+        "w": 73,
+        "h": 28
+      }
+    },
+    {
+      "cls": "B_stat_value_stale_height",
+      "severity": "low",
+      "board": "c437cb4f-d359-491d-a922-1f631b5df371",
+      "boardName": "amaru — 1280 — light — zh",
+      "node": "e428bc43-8522-5d14-b078-8f55807eb06b",
+      "name": "1 enacted",
+      "text": "1 项已实施",
+      "before": {
+        "w": 107,
+        "h": 67,
+        "x": 366,
+        "y": 1166
+      },
+      "after": null,
+      "screenshotFile": "22860388aa344b28a9b97989738811b9",
+      "evidence": "renders on 1 line; stored 2-line box leaves extra space before caption; same as class A after fix",
+      "enRef": {
+        "node": "f4117ecf-1d95-512e-af9d-c26d87ccccff",
+        "w": 107,
+        "h": 28
+      }
+    },
+    {
+      "cls": "B_stat_value_stale_height",
+      "severity": "low",
+      "board": "0b491566-8686-4d56-974e-9d58747bd089",
+      "boardName": "amaru — 375 — dark — ja",
+      "node": "38a55c4e-b7a2-598c-b068-91a5d57ccd63",
+      "name": "1 enacted",
+      "text": "1件施行済み",
+      "before": {
+        "w": 107,
+        "h": 67,
+        "x": 36,
+        "y": 1826
+      },
+      "after": null,
+      "screenshotFile": "07e36ea7ae044a95a258da2a3fb5b847",
+      "evidence": "renders on 1 line; stored 2-line box leaves extra space before caption; same as class A after fix",
+      "enRef": {
+        "node": "73dca123-3730-52c1-bd47-15d1b7c43c8e",
+        "w": 107,
+        "h": 28
+      }
+    },
+    {
+      "cls": "A_stat_value_wrap",
+      "severity": "medium",
+      "board": "0b491566-8686-4d56-974e-9d58747bd089",
+      "boardName": "amaru — 375 — dark — ja",
+      "node": "c5964354-75ab-5655-ba04-eb5072ad394b",
+      "name": "1 of 1",
+      "text": "1件中1件",
+      "before": {
+        "w": 73,
+        "h": 67,
+        "x": 36,
+        "y": 1615
+      },
+      "after": {
+        "w": 303
+      },
+      "screenshotFile": "07e36ea7ae044a95a258da2a3fb5b847",
+      "evidence": "rendered on 2 lines in native capture (stat figure split; ja 1件中1/件 is a mid-word break)",
+      "enRef": {
+        "node": "233298a1-b4e0-5216-9974-8c7ff6744a87",
+        "w": 73,
+        "h": 28
+      }
+    },
+    {
+      "cls": "A_stat_value_wrap",
+      "severity": "medium",
+      "board": "45e28f5b-7d00-4650-93c9-fb45eb66d2f2",
+      "boardName": "amaru — 375 — light — de",
+      "node": "83322474-1c0f-548f-96ad-22413bedab53",
+      "name": "1 enacted",
+      "text": "1 umgesetzt",
+      "before": {
+        "w": 107,
+        "h": 57,
+        "x": 36,
+        "y": 2000
+      },
+      "after": {
+        "w": 303
+      },
+      "screenshotFile": "7c238b724ac04ba7bfc3c86a2b7d94d5",
+      "evidence": "rendered on 2 lines in native capture (stat figure split; ja 1件中1/件 is a mid-word break)",
+      "enRef": {
+        "node": "95bbaa18-d95f-5182-9e24-5028e9c2563f",
+        "w": 107,
+        "h": 28
+      }
+    },
+    {
+      "cls": "A_stat_value_wrap",
+      "severity": "medium",
+      "board": "45e28f5b-7d00-4650-93c9-fb45eb66d2f2",
+      "boardName": "amaru — 375 — light — de",
+      "node": "98f086e0-03fb-53f8-a68b-a0498ffc15c6",
+      "name": "1 of 1",
+      "text": "1 von 1",
+      "before": {
+        "w": 73,
+        "h": 57,
+        "x": 36,
+        "y": 1786
+      },
+      "after": {
+        "w": 303
+      },
+      "screenshotFile": "7c238b724ac04ba7bfc3c86a2b7d94d5",
+      "evidence": "rendered on 2 lines in native capture (stat figure split; ja 1件中1/件 is a mid-word break)",
+      "enRef": {
+        "node": "6d3d1d5c-48b4-5a6a-81b9-98cf323094fc",
+        "w": 73,
+        "h": 28
+      }
+    },
+    {
+      "cls": "B_stat_value_stale_height",
+      "severity": "low",
+      "board": "84698111-bd5d-41e6-af51-90e99cf8cf66",
+      "boardName": "amaru — 375 — light — ja",
+      "node": "576abc6c-4e2b-5a54-be0b-6d9797d15bb8",
+      "name": "1 enacted",
+      "text": "1件施行済み",
+      "before": {
+        "w": 107,
+        "h": 67,
+        "x": 36,
+        "y": 1826
+      },
+      "after": null,
+      "screenshotFile": "72d3d1f979b841e99f4cb7eab60397de",
+      "evidence": "renders on 1 line; stored 2-line box leaves extra space before caption; same as class A after fix",
+      "enRef": {
+        "node": "95bbaa18-d95f-5182-9e24-5028e9c2563f",
+        "w": 107,
+        "h": 28
+      }
+    },
+    {
+      "cls": "A_stat_value_wrap",
+      "severity": "medium",
+      "board": "84698111-bd5d-41e6-af51-90e99cf8cf66",
+      "boardName": "amaru — 375 — light — ja",
+      "node": "ef40233c-f4a6-54c2-a953-e92b6bdd0d3c",
+      "name": "1 of 1",
+      "text": "1件中1件",
+      "before": {
+        "w": 73,
+        "h": 67,
+        "x": 36,
+        "y": 1615
+      },
+      "after": {
+        "w": 303
+      },
+      "screenshotFile": "72d3d1f979b841e99f4cb7eab60397de",
+      "evidence": "rendered on 2 lines in native capture (stat figure split; ja 1件中1/件 is a mid-word break)",
+      "enRef": {
+        "node": "6d3d1d5c-48b4-5a6a-81b9-98cf323094fc",
+        "w": 73,
+        "h": 28
+      }
+    },
+    {
+      "cls": "B_stat_value_stale_height",
+      "severity": "low",
+      "board": "32d681ec-f6ca-454f-9278-e1125dd8867f",
+      "boardName": "amaru — 375 — light — sw",
+      "node": "1186a88f-7fc8-55f9-8875-e7e360034817",
+      "name": "1 enacted",
+      "text": "1 imetekelezwa",
+      "before": {
+        "w": 160,
+        "h": 57,
+        "x": 36,
+        "y": 2008
+      },
+      "after": null,
+      "screenshotFile": "7ba303a7e2cd48d19fe2695b04e457de",
+      "evidence": "renders on 1 line; stored 2-line box leaves extra space before caption; same as class A after fix",
+      "enRef": {
+        "node": "95bbaa18-d95f-5182-9e24-5028e9c2563f",
+        "w": 107,
+        "h": 28
+      }
+    },
+    {
+      "cls": "A_stat_value_wrap",
+      "severity": "medium",
+      "board": "32d681ec-f6ca-454f-9278-e1125dd8867f",
+      "boardName": "amaru — 375 — light — sw",
+      "node": "f812b131-a249-5b39-a83c-952701dc2142",
+      "name": "1 of 1",
+      "text": "1 kati ya 1",
+      "before": {
+        "w": 73,
+        "h": 83,
+        "x": 36,
+        "y": 1768
+      },
+      "after": {
+        "w": 303
+      },
+      "screenshotFile": "7ba303a7e2cd48d19fe2695b04e457de",
+      "evidence": "rendered on 2 lines in native capture (stat figure split; ja 1件中1/件 is a mid-word break)",
+      "enRef": {
+        "node": "6d3d1d5c-48b4-5a6a-81b9-98cf323094fc",
+        "w": 73,
+        "h": 28
+      }
+    },
+    {
+      "cls": "A_stat_value_wrap",
+      "severity": "medium",
+      "board": "2a7ebb48-8943-413e-b526-dc412161c3e0",
+      "boardName": "amaru — 375 — light — vi",
+      "node": "a00946bd-27c4-5798-9ae9-8c558f913dd6",
+      "name": "1 of 1",
+      "text": "1 trên 1",
+      "before": {
+        "w": 73,
+        "h": 57,
+        "x": 36,
+        "y": 1736
+      },
+      "after": {
+        "w": 303
+      },
+      "screenshotFile": "4bb38c81b48c45b4a31d7d3644db816f",
+      "evidence": "rendered on 2 lines in native capture (stat figure split; ja 1件中1/件 is a mid-word break)",
+      "enRef": {
+        "node": "6d3d1d5c-48b4-5a6a-81b9-98cf323094fc",
+        "w": 73,
+        "h": 28
+      }
+    },
+    {
+      "cls": "A_stat_value_wrap",
+      "severity": "medium",
+      "board": "2a7ebb48-8943-413e-b526-dc412161c3e0",
+      "boardName": "amaru — 375 — light — vi",
+      "node": "a7302ead-3091-5ea9-897d-412261a72e77",
+      "name": "1 enacted",
+      "text": "1 đã thực thi",
+      "before": {
+        "w": 107,
+        "h": 57,
+        "x": 36,
+        "y": 1950
+      },
+      "after": {
+        "w": 303
+      },
+      "screenshotFile": "4bb38c81b48c45b4a31d7d3644db816f",
+      "evidence": "rendered on 2 lines in native capture (stat figure split; ja 1件中1/件 is a mid-word break)",
+      "enRef": {
+        "node": "95bbaa18-d95f-5182-9e24-5028e9c2563f",
+        "w": 107,
+        "h": 28
+      }
+    },
+    {
+      "cls": "A_stat_value_wrap",
+      "severity": "medium",
+      "board": "20610f50-3681-4fdd-93b8-491c785fe6b4",
+      "boardName": "amaru — 375 — light — zh",
+      "node": "291ff0ea-f5e4-5981-9d68-32f52b612532",
+      "name": "1 of 1",
+      "text": "共 1 项中的 1 项",
+      "before": {
+        "w": 73,
+        "h": 97,
+        "x": 36,
+        "y": 1407
+      },
+      "after": {
+        "w": 303
+      },
+      "screenshotFile": "e5ba09a234934125b9c27bf5203623c8",
+      "evidence": "rendered on 2 lines in native capture (stat figure split; ja 1件中1/件 is a mid-word break)",
+      "enRef": {
+        "node": "6d3d1d5c-48b4-5a6a-81b9-98cf323094fc",
+        "w": 73,
+        "h": 28
+      }
+    },
+    {
+      "cls": "B_stat_value_stale_height",
+      "severity": "low",
+      "board": "20610f50-3681-4fdd-93b8-491c785fe6b4",
+      "boardName": "amaru — 375 — light — zh",
+      "node": "7e805667-72a1-5ba4-a573-62c290753f8b",
+      "name": "1 enacted",
+      "text": "1 项已实施",
+      "before": {
+        "w": 107,
+        "h": 67,
+        "x": 36,
+        "y": 1648
+      },
+      "after": null,
+      "screenshotFile": "e5ba09a234934125b9c27bf5203623c8",
+      "evidence": "renders on 1 line; stored 2-line box leaves extra space before caption; same as class A after fix",
+      "enRef": {
+        "node": "95bbaa18-d95f-5182-9e24-5028e9c2563f",
+        "w": 107,
+        "h": 28
+      }
+    },
+    {
+      "cls": "A_stat_value_wrap",
+      "severity": "medium",
+      "board": "8277c314-eeee-4c96-92bd-0173d4266678",
+      "boardName": "intersect — 1280 — light — de",
+      "node": "926f4bdb-63b4-5255-a990-ac89de0aff49",
+      "name": "37 enacted",
+      "text": "37 umgesetzt",
+      "before": {
+        "w": 118,
+        "h": 57,
+        "x": 366,
+        "y": 1682
+      },
+      "after": {
+        "w": 242
+      },
+      "screenshotFile": "c194de0e92dc47d3850322be454bb2c8",
+      "evidence": "rendered on 2 lines in native capture (stat figure split; ja 1件中1/件 is a mid-word break)",
+      "enRef": {
+        "node": "8414c834-e238-5a33-acea-0a1e01b919fd",
+        "w": 118,
+        "h": 28
+      }
+    },
+    {
+      "cls": "A_stat_value_wrap",
+      "severity": "medium",
+      "board": "8277c314-eeee-4c96-92bd-0173d4266678",
+      "boardName": "intersect — 1280 — light — de",
+      "node": "bc206494-bb34-514f-8386-f6368408999d",
+      "name": "39 of 194",
+      "text": "39 von 194",
+      "before": {
+        "w": 107,
+        "h": 57,
+        "x": 60,
+        "y": 1682
+      },
+      "after": {
+        "w": 242
+      },
+      "screenshotFile": "c194de0e92dc47d3850322be454bb2c8",
+      "evidence": "rendered on 2 lines in native capture (stat figure split; ja 1件中1/件 is a mid-word break)",
+      "enRef": {
+        "node": "acc00509-d5b5-52ee-a7c0-30d6d3aefabc",
+        "w": 107,
+        "h": 28
+      }
+    },
+    {
+      "cls": "B_stat_value_stale_height",
+      "severity": "low",
+      "board": "c86c6b73-9536-4cd8-812e-60f06786034a",
+      "boardName": "intersect — 1280 — light — sw",
+      "node": "927039bf-6bad-59d9-8371-8d21325d76a1",
+      "name": "37 enacted",
+      "text": "37 zimetekelezwa",
+      "before": {
+        "w": 190,
+        "h": 57,
+        "x": 366,
+        "y": 1698
+      },
+      "after": null,
+      "screenshotFile": "9c3d0945f7a745178ae58e18c945a026",
+      "evidence": "renders on 1 line; stored 2-line box leaves extra space before caption; same as class A after fix",
+      "enRef": {
+        "node": "8414c834-e238-5a33-acea-0a1e01b919fd",
+        "w": 118,
+        "h": 28
+      }
+    },
+    {
+      "cls": "A_stat_value_wrap",
+      "severity": "medium",
+      "board": "c86c6b73-9536-4cd8-812e-60f06786034a",
+      "boardName": "intersect — 1280 — light — sw",
+      "node": "dc30d1d7-9444-599b-9696-742a23df4dbe",
+      "name": "39 of 194",
+      "text": "39 kati ya 194",
+      "before": {
+        "w": 107,
+        "h": 57,
+        "x": 60,
+        "y": 1698
+      },
+      "after": {
+        "w": 242
+      },
+      "screenshotFile": "9c3d0945f7a745178ae58e18c945a026",
+      "evidence": "rendered on 2 lines in native capture (stat figure split; ja 1件中1/件 is a mid-word break)",
+      "enRef": {
+        "node": "acc00509-d5b5-52ee-a7c0-30d6d3aefabc",
+        "w": 107,
+        "h": 28
+      }
+    },
+    {
+      "cls": "A_stat_value_wrap",
+      "severity": "medium",
+      "board": "9c831fff-cdb5-4b41-8491-526dc8aa0c9d",
+      "boardName": "intersect — 1280 — light — vi",
+      "node": "2adc66ca-bb2c-55ce-b021-47e76a200637",
+      "name": "39 of 194",
+      "text": "39 trên 194",
+      "before": {
+        "w": 107,
+        "h": 57,
+        "x": 60,
+        "y": 1678
+      },
+      "after": {
+        "w": 242
+      },
+      "screenshotFile": "31ccfe89b3f04ba5bd381ed1be403c84",
+      "evidence": "rendered on 2 lines in native capture (stat figure split; ja 1件中1/件 is a mid-word break)",
+      "enRef": {
+        "node": "acc00509-d5b5-52ee-a7c0-30d6d3aefabc",
+        "w": 107,
+        "h": 28
+      }
+    },
+    {
+      "cls": "A_stat_value_wrap",
+      "severity": "medium",
+      "board": "9c831fff-cdb5-4b41-8491-526dc8aa0c9d",
+      "boardName": "intersect — 1280 — light — vi",
+      "node": "53364d79-519f-5a83-aa30-0e998d204184",
+      "name": "37 enacted",
+      "text": "37 đã thực thi",
+      "before": {
+        "w": 118,
+        "h": 57,
+        "x": 366,
+        "y": 1678
+      },
+      "after": {
+        "w": 242
+      },
+      "screenshotFile": "31ccfe89b3f04ba5bd381ed1be403c84",
+      "evidence": "rendered on 2 lines in native capture (stat figure split; ja 1件中1/件 is a mid-word break)",
+      "enRef": {
+        "node": "8414c834-e238-5a33-acea-0a1e01b919fd",
+        "w": 118,
+        "h": 28
+      }
+    },
+    {
+      "cls": "A_stat_value_wrap",
+      "severity": "medium",
+      "board": "e2ddffaa-409b-4895-9ce0-225fa9b2162a",
+      "boardName": "intersect — 375 — light — sw",
+      "node": "a7520b9a-069f-5208-9b58-0800a8490d30",
+      "name": "39 of 194",
+      "text": "39 kati ya 194",
+      "before": {
+        "w": 107,
+        "h": 57,
+        "x": 36,
+        "y": 2528
+      },
+      "after": {
+        "w": 303
+      },
+      "screenshotFile": "e3e69e590c47442e80ba54ba9dd5de0d",
+      "evidence": "rendered on 2 lines in native capture (stat figure split; ja 1件中1/件 is a mid-word break)",
+      "enRef": {
+        "node": "78971fd0-e5c9-5a6b-93b3-2c6be9e3d6c0",
+        "w": 107,
+        "h": 28
+      }
+    },
+    {
+      "cls": "B_stat_value_stale_height",
+      "severity": "low",
+      "board": "e2ddffaa-409b-4895-9ce0-225fa9b2162a",
+      "boardName": "intersect — 375 — light — sw",
+      "node": "ec6e9cb3-b1ed-5a96-96cb-f2a6234bf604",
+      "name": "37 enacted",
+      "text": "37 zimetekelezwa",
+      "before": {
+        "w": 190,
+        "h": 57,
+        "x": 36,
+        "y": 2798
+      },
+      "after": null,
+      "screenshotFile": "e3e69e590c47442e80ba54ba9dd5de0d",
+      "evidence": "renders on 1 line; stored 2-line box leaves extra space before caption; same as class A after fix",
+      "enRef": {
+        "node": "0f49adc4-43f3-5a74-acf9-99349ca9340a",
+        "w": 118,
+        "h": 28
+      }
+    },
+    {
+      "cls": "C_ja_link_orphan_char",
+      "severity": "medium",
+      "board": "ce9ccdb3-564f-461c-8789-3c4fe20939e1",
+      "boardName": "cardano-builder-dao — 375 — light — ja",
+      "node": "97a2bd0c-4123-5f1b-9f8d-7d0f9c81be19",
+      "name": "View the action",
+      "text": "アクションを見る",
+      "before": {
+        "text": {
+          "x": 36,
+          "y": 1351,
+          "w": 102,
+          "h": 46
+        },
+        "underline": {
+          "id": "c8cb6e28-0f06-556d-83ca-4ba707975867",
+          "x": 36,
+          "y": 1371,
+          "w": 98,
+          "h": 1
+        },
+        "icon": {
+          "id": "3eca46d8-4f54-56e4-a0ec-05f012e4d233",
+          "x": 143.33,
+          "y": 1356.33,
+          "w": 9.33,
+          "h": 9.33
+        },
+        "linkFrame": {
+          "id": "af586fb9-6d34-55cd-b773-cc40a5b71100",
+          "x": 36,
+          "y": 1351,
+          "w": 117.33,
+          "h": 58
+        }
+      },
+      "after": {
+        "text": {
+          "w": 116,
+          "h": 21
+        },
+        "underline": {
+          "w": 112
+        },
+        "icon": {
+          "x": 157.33
+        },
+        "linkFrame": {
+          "w": 131.33,
+          "h": 21
+        }
+      },
+      "screenshotFile": "898e09ba8a854a14bdb085fb61a5b492",
+      "evidence": "renders アクションを見 / る (single kana orphan); ink line1 ≈98px, 8 glyphs × 14px = 112px advance"
+    },
+    {
+      "cls": "C_ja_link_orphan_char",
+      "severity": "medium",
+      "board": "75b9fabc-5214-4f01-818a-c405ff855ae6",
+      "boardName": "cardano-builder-dao — 375 — dark — ja",
+      "node": "9bfc78ad-4994-5382-bf2a-7d5b6b787617",
+      "name": "View the action",
+      "text": "アクションを見る",
+      "before": {
+        "text": {
+          "x": 36,
+          "y": 1351,
+          "w": 102,
+          "h": 46
+        },
+        "underline": {
+          "id": "8ce18e90-b4eb-57e3-bc67-a5b97f584d25",
+          "x": 36,
+          "y": 1371,
+          "w": 98,
+          "h": 1
+        },
+        "icon": {
+          "id": "76531bba-b416-565c-ac97-0e80350c7a44",
+          "x": 143.33,
+          "y": 1356.33,
+          "w": 9.33,
+          "h": 9.33
+        },
+        "linkFrame": {
+          "id": "1a51a84f-37f8-59ca-8912-3788fa138836",
+          "x": 36,
+          "y": 1351,
+          "w": 117.33,
+          "h": 58
+        }
+      },
+      "after": {
+        "text": {
+          "w": 116,
+          "h": 21
+        },
+        "underline": {
+          "w": 112
+        },
+        "icon": {
+          "x": 157.33
+        },
+        "linkFrame": {
+          "w": 131.33,
+          "h": 21
+        }
+      },
+      "screenshotFile": "4a76f7d780e34cedb35bc76a7b22c344",
+      "evidence": "renders アクションを見 / る (single kana orphan); ink line1 ≈98px, 8 glyphs × 14px = 112px advance"
+    },
+    {
+      "cls": "C_ja_link_orphan_char",
+      "severity": "medium",
+      "board": "240b2dba-e458-45dc-a5ac-14b3e88f5e13",
+      "boardName": "amaru — 1280 — light — ja",
+      "node": "9894bda6-4a3e-5820-8754-adcceb37ac6e",
+      "name": "View the action",
+      "text": "アクションを見る",
+      "before": {
+        "text": {
+          "x": 64,
+          "y": 1081,
+          "w": 102,
+          "h": 46
+        },
+        "underline": {
+          "id": "67c0b54e-37bf-5248-827f-a4b87b7c7a51",
+          "x": 64,
+          "y": 1101,
+          "w": 98,
+          "h": 1
+        },
+        "icon": {
+          "id": "970b2b40-7459-5459-bd22-bd29672e6317",
+          "x": 171.33,
+          "y": 1086.33,
+          "w": 9.33,
+          "h": 9.33
+        },
+        "linkFrame": {
+          "id": "16facd73-4c67-5570-afef-23fe17fc0e12",
+          "x": 64,
+          "y": 1081,
+          "w": 117.33,
+          "h": 58
+        }
+      },
+      "after": {
+        "text": {
+          "w": 116,
+          "h": 21
+        },
+        "underline": {
+          "w": 112
+        },
+        "icon": {
+          "x": 185.33
+        },
+        "linkFrame": {
+          "w": 131.33,
+          "h": 21
+        }
+      },
+      "screenshotFile": "fe5cc4c3ef1a4dd4932df3a10476c606",
+      "evidence": "renders アクションを見 / る (single kana orphan); ink line1 ≈98px, 8 glyphs × 14px = 112px advance"
+    },
+    {
+      "cls": "C_ja_link_orphan_char",
+      "severity": "medium",
+      "board": "b11d86ed-55b9-4ad3-8c6a-ae0c76516ca0",
+      "boardName": "alphagrowth — 1280 — dark — ja",
+      "node": "f487ebee-f537-5d10-a917-b78aef3b1b9d",
+      "name": "View the action",
+      "text": "アクションを見る",
+      "before": {
+        "text": {
+          "x": 64,
+          "y": 1040,
+          "w": 102,
+          "h": 46
+        },
+        "underline": {
+          "id": "71f0aa30-d694-53df-b247-78aa5b6c6dd8",
+          "x": 64,
+          "y": 1060,
+          "w": 98,
+          "h": 1
+        },
+        "icon": {
+          "id": "4aeb5a52-25ad-5dad-a63a-c898a6b0ffbd",
+          "x": 171.33,
+          "y": 1045.33,
+          "w": 9.33,
+          "h": 9.33
+        },
+        "linkFrame": {
+          "id": "4c702068-2dd2-5170-bda6-219e2298df06",
+          "x": 64,
+          "y": 1040,
+          "w": 117.33,
+          "h": 58
+        }
+      },
+      "after": {
+        "text": {
+          "w": 116,
+          "h": 21
+        },
+        "underline": {
+          "w": 112
+        },
+        "icon": {
+          "x": 185.33
+        },
+        "linkFrame": {
+          "w": 131.33,
+          "h": 21
+        }
+      },
+      "screenshotFile": "e8dea208ed7147819dfcdbb553bf9408",
+      "evidence": "renders アクションを見 / る (single kana orphan); ink line1 ≈98px, 8 glyphs × 14px = 112px advance"
+    },
+    {
+      "cls": "C_ja_link_orphan_char",
+      "severity": "medium",
+      "board": "84698111-bd5d-41e6-af51-90e99cf8cf66",
+      "boardName": "amaru — 375 — light — ja",
+      "node": "0c650862-32c1-5b22-8a49-f8ffe0c1ac15",
+      "name": "View the action",
+      "text": "アクションを見る",
+      "before": {
+        "text": {
+          "x": 36,
+          "y": 1445,
+          "w": 102,
+          "h": 46
+        },
+        "underline": {
+          "id": "1ce835fd-fb8c-53e3-9624-4d4cccc44fd1",
+          "x": 36,
+          "y": 1465,
+          "w": 98,
+          "h": 1
+        },
+        "icon": {
+          "id": "9348f368-c1dd-5cfb-b1ef-d6ca2f3ab8a1",
+          "x": 143.33,
+          "y": 1450.33,
+          "w": 9.33,
+          "h": 9.33
+        },
+        "linkFrame": {
+          "id": "eecdc7ac-db0c-51e4-b277-047c91bad4a8",
+          "x": 36,
+          "y": 1445,
+          "w": 117.33,
+          "h": 58
+        }
+      },
+      "after": {
+        "text": {
+          "w": 116,
+          "h": 21
+        },
+        "underline": {
+          "w": 112
+        },
+        "icon": {
+          "x": 157.33
+        },
+        "linkFrame": {
+          "w": 131.33,
+          "h": 21
+        }
+      },
+      "screenshotFile": "72d3d1f979b841e99f4cb7eab60397de",
+      "evidence": "renders アクションを見 / る (single kana orphan); ink line1 ≈98px, 8 glyphs × 14px = 112px advance"
+    },
+    {
+      "cls": "C_ja_link_orphan_char",
+      "severity": "medium",
+      "board": "21cc3f49-3725-48c5-a50e-4706f4f812ec",
+      "boardName": "amaru — 1280 — dark — ja",
+      "node": "60eea5dd-df40-5eb9-8ec5-a571575e1019",
+      "name": "View the action",
+      "text": "アクションを見る",
+      "before": {
+        "text": {
+          "x": 64,
+          "y": 1081,
+          "w": 102,
+          "h": 46
+        },
+        "underline": {
+          "id": "4f2621d0-72d8-50ef-9af5-e5aa422dd480",
+          "x": 64,
+          "y": 1101,
+          "w": 98,
+          "h": 1
+        },
+        "icon": {
+          "id": "11607c29-edcc-5379-aa07-06413f3d3e67",
+          "x": 171.33,
+          "y": 1086.33,
+          "w": 9.33,
+          "h": 9.33
+        },
+        "linkFrame": {
+          "id": "bd4a83ce-eda4-5b41-b638-968d12353711",
+          "x": 64,
+          "y": 1081,
+          "w": 117.33,
+          "h": 58
+        }
+      },
+      "after": {
+        "text": {
+          "w": 116,
+          "h": 21
+        },
+        "underline": {
+          "w": 112
+        },
+        "icon": {
+          "x": 185.33
+        },
+        "linkFrame": {
+          "w": 131.33,
+          "h": 21
+        }
+      },
+      "screenshotFile": "87353d41d6724557b4286e37dfb1ebcd",
+      "evidence": "renders アクションを見 / る (single kana orphan); ink line1 ≈98px, 8 glyphs × 14px = 112px advance"
+    },
+    {
+      "cls": "C_ja_link_orphan_char",
+      "severity": "medium",
+      "board": "269fbb84-38af-4b73-a048-3da6b5c521e0",
+      "boardName": "alphagrowth — 375 — dark — ja",
+      "node": "1eced495-1bff-58e1-80c1-f87fcb0594c5",
+      "name": "View the action",
+      "text": "アクションを見る",
+      "before": {
+        "text": {
+          "x": 36,
+          "y": 1380,
+          "w": 102,
+          "h": 46
+        },
+        "underline": {
+          "id": "8b1e9f63-2db7-5d6c-828d-67a576d15762",
+          "x": 36,
+          "y": 1400,
+          "w": 98,
+          "h": 1
+        },
+        "icon": {
+          "id": "2040bb0f-bd96-5bf5-b0f6-17798e200603",
+          "x": 143.33,
+          "y": 1385.33,
+          "w": 9.33,
+          "h": 9.33
+        },
+        "linkFrame": {
+          "id": "48b68ce3-3131-5e97-a1b0-d792d582b4f4",
+          "x": 36,
+          "y": 1380,
+          "w": 117.33,
+          "h": 58
+        }
+      },
+      "after": {
+        "text": {
+          "w": 116,
+          "h": 21
+        },
+        "underline": {
+          "w": 112
+        },
+        "icon": {
+          "x": 157.33
+        },
+        "linkFrame": {
+          "w": 131.33,
+          "h": 21
+        }
+      },
+      "screenshotFile": "b984e113acd84465a790a5c2dd3fdf50",
+      "evidence": "renders アクションを見 / る (single kana orphan); ink line1 ≈98px, 8 glyphs × 14px = 112px advance"
+    },
+    {
+      "cls": "C_ja_link_orphan_char",
+      "severity": "medium",
+      "board": "a12bd4f0-fc84-43d0-a2fb-4a73becf5e92",
+      "boardName": "cardano-builder-dao — 1280 — light — ja",
+      "node": "efdc8427-1be5-5347-a32e-ede390aba612",
+      "name": "View the action",
+      "text": "アクションを見る",
+      "before": {
+        "text": {
+          "x": 64,
+          "y": 1013,
+          "w": 102,
+          "h": 46
+        },
+        "underline": {
+          "id": "c9900e1d-5330-5a41-b1c1-e5c97d2336a2",
+          "x": 64,
+          "y": 1033,
+          "w": 98,
+          "h": 1
+        },
+        "icon": {
+          "id": "841d86e5-6958-5e9f-b50f-61f7c01494d4",
+          "x": 171.33,
+          "y": 1018.33,
+          "w": 9.33,
+          "h": 9.33
+        },
+        "linkFrame": {
+          "id": "e2cb7d52-06fe-5968-ad65-51d7124f64a6",
+          "x": 64,
+          "y": 1013,
+          "w": 117.33,
+          "h": 58
+        }
+      },
+      "after": {
+        "text": {
+          "w": 116,
+          "h": 21
+        },
+        "underline": {
+          "w": 112
+        },
+        "icon": {
+          "x": 185.33
+        },
+        "linkFrame": {
+          "w": 131.33,
+          "h": 21
+        }
+      },
+      "screenshotFile": "87479cadf9e14fa0b3ff3280ce526696",
+      "evidence": "renders アクションを見 / る (single kana orphan); ink line1 ≈98px, 8 glyphs × 14px = 112px advance"
+    },
+    {
+      "cls": "C_ja_link_orphan_char",
+      "severity": "medium",
+      "board": "27194472-067d-48b5-8931-8b2be99b303e",
+      "boardName": "alphagrowth — 375 — light — ja",
+      "node": "d2c4b57e-4f49-5036-9fb3-a21a7bf595ce",
+      "name": "View the action",
+      "text": "アクションを見る",
+      "before": {
+        "text": {
+          "x": 36,
+          "y": 1380,
+          "w": 102,
+          "h": 46
+        },
+        "underline": {
+          "id": "8fd6714d-df5f-53ac-810b-8b0552f5c07b",
+          "x": 36,
+          "y": 1400,
+          "w": 98,
+          "h": 1
+        },
+        "icon": {
+          "id": "8d143dca-af3b-5828-b13a-5fee57912a51",
+          "x": 143.33,
+          "y": 1385.33,
+          "w": 9.33,
+          "h": 9.33
+        },
+        "linkFrame": {
+          "id": "450e9a94-8c50-5df1-93a6-bab27a2fe85c",
+          "x": 36,
+          "y": 1380,
+          "w": 117.33,
+          "h": 58
+        }
+      },
+      "after": {
+        "text": {
+          "w": 116,
+          "h": 21
+        },
+        "underline": {
+          "w": 112
+        },
+        "icon": {
+          "x": 157.33
+        },
+        "linkFrame": {
+          "w": 131.33,
+          "h": 21
+        }
+      },
+      "screenshotFile": "7224cdef6eba494299dc8def368db397",
+      "evidence": "renders アクションを見 / る (single kana orphan); ink line1 ≈98px, 8 glyphs × 14px = 112px advance"
+    },
+    {
+      "cls": "C_ja_link_orphan_char",
+      "severity": "medium",
+      "board": "538782c9-61cd-49d6-80fd-bbbdc26061ab",
+      "boardName": "alphagrowth — 1280 — light — ja",
+      "node": "02b21fac-f944-55ab-a267-46c12fc3cf5a",
+      "name": "View the action",
+      "text": "アクションを見る",
+      "before": {
+        "text": {
+          "x": 64,
+          "y": 1040,
+          "w": 102,
+          "h": 46
+        },
+        "underline": {
+          "id": "086d263b-6628-5729-800b-b80ede95e1aa",
+          "x": 64,
+          "y": 1060,
+          "w": 98,
+          "h": 1
+        },
+        "icon": {
+          "id": "b3623943-df71-562a-824b-95c92b6426ac",
+          "x": 171.33,
+          "y": 1045.33,
+          "w": 9.33,
+          "h": 9.33
+        },
+        "linkFrame": {
+          "id": "8692450b-9561-5261-ac89-e81ba349185f",
+          "x": 64,
+          "y": 1040,
+          "w": 117.33,
+          "h": 58
+        }
+      },
+      "after": {
+        "text": {
+          "w": 116,
+          "h": 21
+        },
+        "underline": {
+          "w": 112
+        },
+        "icon": {
+          "x": 185.33
+        },
+        "linkFrame": {
+          "w": 131.33,
+          "h": 21
+        }
+      },
+      "screenshotFile": "4db660b2ee6645088d00dbf493b9818b",
+      "evidence": "renders アクションを見 / る (single kana orphan); ink line1 ≈98px, 8 glyphs × 14px = 112px advance"
+    },
+    {
+      "cls": "C_ja_link_orphan_char",
+      "severity": "medium",
+      "board": "0b491566-8686-4d56-974e-9d58747bd089",
+      "boardName": "amaru — 375 — dark — ja",
+      "node": "88ff3faf-36ce-5a62-ac41-e336758e4ca6",
+      "name": "View the action",
+      "text": "アクションを見る",
+      "before": {
+        "text": {
+          "x": 36,
+          "y": 1445,
+          "w": 102,
+          "h": 46
+        },
+        "underline": {
+          "id": "47ddd462-1d78-586b-9684-a1cece52ce7a",
+          "x": 36,
+          "y": 1465,
+          "w": 98,
+          "h": 1
+        },
+        "icon": {
+          "id": "3a892f70-3b71-5e92-a530-16449924a658",
+          "x": 143.33,
+          "y": 1450.33,
+          "w": 9.33,
+          "h": 9.33
+        },
+        "linkFrame": {
+          "id": "7e91f5e1-2518-5fdb-b04d-97c37b6f7f04",
+          "x": 36,
+          "y": 1445,
+          "w": 117.33,
+          "h": 58
+        }
+      },
+      "after": {
+        "text": {
+          "w": 116,
+          "h": 21
+        },
+        "underline": {
+          "w": 112
+        },
+        "icon": {
+          "x": 157.33
+        },
+        "linkFrame": {
+          "w": 131.33,
+          "h": 21
+        }
+      },
+      "screenshotFile": "07e36ea7ae044a95a258da2a3fb5b847",
+      "evidence": "renders アクションを見 / る (single kana orphan); ink line1 ≈98px, 8 glyphs × 14px = 112px advance"
+    },
+    {
+      "cls": "C_ja_link_orphan_char",
+      "severity": "medium",
+      "board": "d62a10b1-1f6f-40f8-aedc-c4ff47f1d63d",
+      "boardName": "cardano-builder-dao — 1280 — dark — ja",
+      "node": "b75d2090-5358-55a5-9178-43fb4c2fc1b0",
+      "name": "View the action",
+      "text": "アクションを見る",
+      "before": {
+        "text": {
+          "x": 64,
+          "y": 1013,
+          "w": 102,
+          "h": 46
+        },
+        "underline": {
+          "id": "90d7ba76-6d07-5f7a-b1b2-1c88a1bb0360",
+          "x": 64,
+          "y": 1033,
+          "w": 98,
+          "h": 1
+        },
+        "icon": {
+          "id": "d3f15441-d853-5602-bba8-6bb6f49d8bed",
+          "x": 171.33,
+          "y": 1018.33,
+          "w": 9.33,
+          "h": 9.33
+        },
+        "linkFrame": {
+          "id": "1a895d7e-d497-5200-9d27-13a45d4d73da",
+          "x": 64,
+          "y": 1013,
+          "w": 117.33,
+          "h": 58
+        }
+      },
+      "after": {
+        "text": {
+          "w": 116,
+          "h": 21
+        },
+        "underline": {
+          "w": 112
+        },
+        "icon": {
+          "x": 185.33
+        },
+        "linkFrame": {
+          "w": 131.33,
+          "h": 21
+        }
+      },
+      "screenshotFile": "9dd0b8f1fdfc4140ba8240390dcc884c",
+      "evidence": "renders アクションを見 / る (single kana orphan); ink line1 ≈98px, 8 glyphs × 14px = 112px advance"
+    },
+    {
+      "cls": "D_ja_chip_orphan_char",
+      "severity": "medium",
+      "board": "75b9fabc-5214-4f01-818a-c405ff855ae6",
+      "boardName": "cardano-builder-dao — 375 — dark — ja",
+      "node": "2549f8c2-3eee-55db-859a-17f87dab7504",
+      "name": "Treasury withdrawal",
+      "text": "トレジャリー引き出し",
+      "before": {
+        "text": {
+          "x": 58,
+          "y": 1069.9,
+          "w": 116,
+          "h": 37
+        },
+        "rect": {
+          "id": "d3bb21e0-5fce-5063-95ac-35dfe97408d2",
+          "x": 36,
+          "y": 1066,
+          "w": 146,
+          "h": 43
+        },
+        "badgeFrame": {
+          "id": "31a0c7de-1a81-5ce1-9b1f-6b85791381c5",
+          "x": 36,
+          "y": 1066,
+          "w": 146,
+          "h": 55
+        },
+        "neighbourBadge": {
+          "id": "ac2f4cf6-9844-5ea6-87d6-857a34ff4c7f",
+          "x": 188,
+          "y": 1066,
+          "w": 82,
+          "h": 24,
+          "children": [
+            "1ef5ae57-79c3-567c-bf8e-47c3fd9c2f6e",
+            "29c72cb4-2ced-574e-8e14-1548607239fb",
+            "422f21a3-7313-5f5a-bfdb-4300cc6a8412"
+          ]
+        }
+      },
+      "after": {
+        "text": {
+          "w": 124,
+          "h": 18
+        },
+        "rect": {
+          "w": 154,
+          "h": 24
+        },
+        "badgeFrame": {
+          "w": 154,
+          "h": 24
+        },
+        "neighbourBadge": {
+          "x": 196,
+          "note": "translate frame and all its children by +8 x (keeps 6px gap)"
+        }
+      },
+      "screenshotFile": "4a76f7d780e34cedb35bc76a7b22c344",
+      "evidence": "renders トレジャリー引き出 / し; 10 glyphs × 12px = 120px advance; EN badge is 146×24 one line"
+    },
+    {
+      "cls": "D_ja_chip_orphan_char",
+      "severity": "medium",
+      "board": "b11d86ed-55b9-4ad3-8c6a-ae0c76516ca0",
+      "boardName": "alphagrowth — 1280 — dark — ja",
+      "node": "7ac73f89-dc34-55a9-acf8-764713e32741",
+      "name": "Treasury withdrawal",
+      "text": "トレジャリー引き出し",
+      "before": {
+        "text": {
+          "x": 187,
+          "y": 815.9,
+          "w": 116,
+          "h": 37
+        },
+        "rect": {
+          "id": "44cee98d-0504-5155-a2d5-e2bd386d6360",
+          "x": 165,
+          "y": 812,
+          "w": 146,
+          "h": 43
+        },
+        "badgeFrame": {
+          "id": "85518776-b184-5b3d-a443-8339c1e24321",
+          "x": 165,
+          "y": 812,
+          "w": 146,
+          "h": 55
+        },
+        "neighbourBadge": {
+          "id": "9ad0eaef-1730-56cc-ba01-a07e17e3e421",
+          "x": 317,
+          "y": 812,
+          "w": 82,
+          "h": 24,
+          "children": [
+            "0f60c7d3-7e23-5f35-8681-27da1dd24af4",
+            "8295952c-2748-5883-878a-3dcf6f1994f1",
+            "7851cba6-f0ef-56ef-a92e-c3b4a8ba8086"
+          ]
+        }
+      },
+      "after": {
+        "text": {
+          "w": 124,
+          "h": 18
+        },
+        "rect": {
+          "w": 154,
+          "h": 24
+        },
+        "badgeFrame": {
+          "w": 154,
+          "h": 24
+        },
+        "neighbourBadge": {
+          "x": 325,
+          "note": "translate frame and all its children by +8 x (keeps 6px gap)"
+        }
+      },
+      "screenshotFile": "e8dea208ed7147819dfcdbb553bf9408",
+      "evidence": "renders トレジャリー引き出 / し; 10 glyphs × 12px = 120px advance; EN badge is 146×24 one line"
+    },
+    {
+      "cls": "D_ja_chip_orphan_char",
+      "severity": "medium",
+      "board": "d62a10b1-1f6f-40f8-aedc-c4ff47f1d63d",
+      "boardName": "cardano-builder-dao — 1280 — dark — ja",
+      "node": "0632e57a-fe0b-5eb7-9be9-1574c7668f9e",
+      "name": "Treasury withdrawal",
+      "text": "トレジャリー引き出し",
+      "before": {
+        "text": {
+          "x": 187,
+          "y": 788.9,
+          "w": 116,
+          "h": 37
+        },
+        "rect": {
+          "id": "05ad4e59-d32e-5a7d-93f8-b455294b0a48",
+          "x": 165,
+          "y": 785,
+          "w": 146,
+          "h": 43
+        },
+        "badgeFrame": {
+          "id": "4caa96a2-cf83-538f-aeb8-f47e0f3ea12b",
+          "x": 165,
+          "y": 785,
+          "w": 146,
+          "h": 55
+        },
+        "neighbourBadge": {
+          "id": "a69dcb38-809d-56ef-9526-969485ab280d",
+          "x": 317,
+          "y": 785,
+          "w": 82,
+          "h": 24,
+          "children": [
+            "abec4835-79aa-58dd-87a6-3ce0b56d6f8e",
+            "18514c1a-6fc3-5b7d-8b01-3ed0cda4ce78",
+            "79d5698d-90e8-58aa-91a9-ca290acd9c24"
+          ]
+        }
+      },
+      "after": {
+        "text": {
+          "w": 124,
+          "h": 18
+        },
+        "rect": {
+          "w": 154,
+          "h": 24
+        },
+        "badgeFrame": {
+          "w": 154,
+          "h": 24
+        },
+        "neighbourBadge": {
+          "x": 325,
+          "note": "translate frame and all its children by +8 x (keeps 6px gap)"
+        }
+      },
+      "screenshotFile": "9dd0b8f1fdfc4140ba8240390dcc884c",
+      "evidence": "renders トレジャリー引き出 / し; 10 glyphs × 12px = 120px advance; EN badge is 146×24 one line"
+    },
+    {
+      "cls": "D_ja_chip_orphan_char",
+      "severity": "medium",
+      "board": "a12bd4f0-fc84-43d0-a2fb-4a73becf5e92",
+      "boardName": "cardano-builder-dao — 1280 — light — ja",
+      "node": "adf0bfa8-e91e-57c2-8e45-f20936444e0a",
+      "name": "Treasury withdrawal",
+      "text": "トレジャリー引き出し",
+      "before": {
+        "text": {
+          "x": 187,
+          "y": 788.9,
+          "w": 116,
+          "h": 37
+        },
+        "rect": {
+          "id": "0af97b66-0d43-5217-afbf-ebd2f5ea2bc8",
+          "x": 165,
+          "y": 785,
+          "w": 146,
+          "h": 43
+        },
+        "badgeFrame": {
+          "id": "d160b0c0-224e-59c0-9039-cd62c979ce8d",
+          "x": 165,
+          "y": 785,
+          "w": 146,
+          "h": 55
+        },
+        "neighbourBadge": {
+          "id": "ddbe4666-e9ee-57f9-8357-ea577fc1fedb",
+          "x": 317,
+          "y": 785,
+          "w": 82,
+          "h": 24,
+          "children": [
+            "57d98679-1c6d-5d14-aabf-ddd3e44d7736",
+            "b0a75975-4fc7-5ce5-b012-fc80cbbed2b9",
+            "07b1d770-2618-560e-898a-1682f3f4f8cd"
+          ]
+        }
+      },
+      "after": {
+        "text": {
+          "w": 124,
+          "h": 18
+        },
+        "rect": {
+          "w": 154,
+          "h": 24
+        },
+        "badgeFrame": {
+          "w": 154,
+          "h": 24
+        },
+        "neighbourBadge": {
+          "x": 325,
+          "note": "translate frame and all its children by +8 x (keeps 6px gap)"
+        }
+      },
+      "screenshotFile": "87479cadf9e14fa0b3ff3280ce526696",
+      "evidence": "renders トレジャリー引き出 / し; 10 glyphs × 12px = 120px advance; EN badge is 146×24 one line"
+    },
+    {
+      "cls": "D_ja_chip_orphan_char",
+      "severity": "medium",
+      "board": "27194472-067d-48b5-8931-8b2be99b303e",
+      "boardName": "alphagrowth — 375 — light — ja",
+      "node": "114a5001-9a92-538d-8fff-df713bb4c049",
+      "name": "Treasury withdrawal",
+      "text": "トレジャリー引き出し",
+      "before": {
+        "text": {
+          "x": 58,
+          "y": 1124.9,
+          "w": 116,
+          "h": 37
+        },
+        "rect": {
+          "id": "384210f6-d420-5373-aa19-43893c86fa75",
+          "x": 36,
+          "y": 1121,
+          "w": 146,
+          "h": 43
+        },
+        "badgeFrame": {
+          "id": "9f904d27-2511-56b1-ba40-b0c30b04a464",
+          "x": 36,
+          "y": 1121,
+          "w": 146,
+          "h": 55
+        },
+        "neighbourBadge": {
+          "id": "17d9e883-f294-5262-b86c-3c93dc64242a",
+          "x": 188,
+          "y": 1121,
+          "w": 82,
+          "h": 24,
+          "children": [
+            "b6ee43e7-e1f7-5431-87c7-3c9ba746e65d",
+            "d0bbf079-2bc9-5450-827d-32ad10c3bb28",
+            "fff81285-a7dd-5cf1-b43b-dd0e7ac1c4b8"
+          ]
+        }
+      },
+      "after": {
+        "text": {
+          "w": 124,
+          "h": 18
+        },
+        "rect": {
+          "w": 154,
+          "h": 24
+        },
+        "badgeFrame": {
+          "w": 154,
+          "h": 24
+        },
+        "neighbourBadge": {
+          "x": 196,
+          "note": "translate frame and all its children by +8 x (keeps 6px gap)"
+        }
+      },
+      "screenshotFile": "7224cdef6eba494299dc8def368db397",
+      "evidence": "renders トレジャリー引き出 / し; 10 glyphs × 12px = 120px advance; EN badge is 146×24 one line"
+    },
+    {
+      "cls": "D_ja_chip_orphan_char",
+      "severity": "medium",
+      "board": "538782c9-61cd-49d6-80fd-bbbdc26061ab",
+      "boardName": "alphagrowth — 1280 — light — ja",
+      "node": "890d37ca-be47-5ac8-bfc4-358972d86fbe",
+      "name": "Treasury withdrawal",
+      "text": "トレジャリー引き出し",
+      "before": {
+        "text": {
+          "x": 187,
+          "y": 815.9,
+          "w": 116,
+          "h": 37
+        },
+        "rect": {
+          "id": "028c97c2-a3c0-5f19-84ef-736bd526462c",
+          "x": 165,
+          "y": 812,
+          "w": 146,
+          "h": 43
+        },
+        "badgeFrame": {
+          "id": "10748c17-3153-56bf-aa13-29225dc91ab2",
+          "x": 165,
+          "y": 812,
+          "w": 146,
+          "h": 55
+        },
+        "neighbourBadge": {
+          "id": "bc159b9f-50d0-5560-bf63-7c35e34a9dd9",
+          "x": 317,
+          "y": 812,
+          "w": 82,
+          "h": 24,
+          "children": [
+            "ee356858-8293-56db-b101-d3377dc33678",
+            "cfdd0f5a-2d56-5bb7-89ce-83d14521ae6d",
+            "0e8f7b70-715e-59e3-9e69-20cb3fac5924"
+          ]
+        }
+      },
+      "after": {
+        "text": {
+          "w": 124,
+          "h": 18
+        },
+        "rect": {
+          "w": 154,
+          "h": 24
+        },
+        "badgeFrame": {
+          "w": 154,
+          "h": 24
+        },
+        "neighbourBadge": {
+          "x": 325,
+          "note": "translate frame and all its children by +8 x (keeps 6px gap)"
+        }
+      },
+      "screenshotFile": "4db660b2ee6645088d00dbf493b9818b",
+      "evidence": "renders トレジャリー引き出 / し; 10 glyphs × 12px = 120px advance; EN badge is 146×24 one line"
+    },
+    {
+      "cls": "D_ja_chip_orphan_char",
+      "severity": "medium",
+      "board": "ce9ccdb3-564f-461c-8789-3c4fe20939e1",
+      "boardName": "cardano-builder-dao — 375 — light — ja",
+      "node": "f72067a4-df2d-5880-92f4-8b76e63eac04",
+      "name": "Treasury withdrawal",
+      "text": "トレジャリー引き出し",
+      "before": {
+        "text": {
+          "x": 58,
+          "y": 1069.9,
+          "w": 116,
+          "h": 37
+        },
+        "rect": {
+          "id": "6785d55a-4a6e-514f-bdd9-2f44292f8c50",
+          "x": 36,
+          "y": 1066,
+          "w": 146,
+          "h": 43
+        },
+        "badgeFrame": {
+          "id": "0d10ccd2-1da6-543d-870c-55319687d9f7",
+          "x": 36,
+          "y": 1066,
+          "w": 146,
+          "h": 55
+        },
+        "neighbourBadge": {
+          "id": "1ad5c168-9f42-5772-bc50-1251f244fa47",
+          "x": 188,
+          "y": 1066,
+          "w": 82,
+          "h": 24,
+          "children": [
+            "4320cc9c-114f-559b-8874-5aa7d9d004c8",
+            "6d61c0cf-c6d9-5073-a67c-c26de9827b25",
+            "de1db69c-4aa8-50f5-8b97-7319996e00e5"
+          ]
+        }
+      },
+      "after": {
+        "text": {
+          "w": 124,
+          "h": 18
+        },
+        "rect": {
+          "w": 154,
+          "h": 24
+        },
+        "badgeFrame": {
+          "w": 154,
+          "h": 24
+        },
+        "neighbourBadge": {
+          "x": 196,
+          "note": "translate frame and all its children by +8 x (keeps 6px gap)"
+        }
+      },
+      "screenshotFile": "898e09ba8a854a14bdb085fb61a5b492",
+      "evidence": "renders トレジャリー引き出 / し; 10 glyphs × 12px = 120px advance; EN badge is 146×24 one line"
+    },
+    {
+      "cls": "D_ja_chip_orphan_char",
+      "severity": "medium",
+      "board": "269fbb84-38af-4b73-a048-3da6b5c521e0",
+      "boardName": "alphagrowth — 375 — dark — ja",
+      "node": "399c371d-68dc-53a1-8178-2dc44bfbb824",
+      "name": "Treasury withdrawal",
+      "text": "トレジャリー引き出し",
+      "before": {
+        "text": {
+          "x": 58,
+          "y": 1124.9,
+          "w": 116,
+          "h": 37
+        },
+        "rect": {
+          "id": "390365fe-fb58-5526-a66e-122f2ab99717",
+          "x": 36,
+          "y": 1121,
+          "w": 146,
+          "h": 43
+        },
+        "badgeFrame": {
+          "id": "bf7da233-72a3-5787-8a4e-84ab105adcf3",
+          "x": 36,
+          "y": 1121,
+          "w": 146,
+          "h": 55
+        },
+        "neighbourBadge": {
+          "id": "83736503-8818-5c6a-80a9-fd639d7e0903",
+          "x": 188,
+          "y": 1121,
+          "w": 82,
+          "h": 24,
+          "children": [
+            "64a2bf58-993c-5c75-a0d6-5220c66bf4d6",
+            "81707e86-43f2-5709-9e21-9637859d8357",
+            "62899e2f-e1ae-5add-b751-ef66b8f737f3"
+          ]
+        }
+      },
+      "after": {
+        "text": {
+          "w": 124,
+          "h": 18
+        },
+        "rect": {
+          "w": 154,
+          "h": 24
+        },
+        "badgeFrame": {
+          "w": 154,
+          "h": 24
+        },
+        "neighbourBadge": {
+          "x": 196,
+          "note": "translate frame and all its children by +8 x (keeps 6px gap)"
+        }
+      },
+      "screenshotFile": "b984e113acd84465a790a5c2dd3fdf50",
+      "evidence": "renders トレジャリー引き出 / し; 10 glyphs × 12px = 120px advance; EN badge is 146×24 one line"
+    },
+    {
+      "cls": "E_status_badge_wrap",
+      "severity": "medium",
+      "board": "32d681ec-f6ca-454f-9278-e1125dd8867f",
+      "boardName": "amaru — 375 — light — sw",
+      "node": "f81b7718-7db4-5ec8-b9dd-8c08314c5d69",
+      "name": "Not published",
+      "text": "Haijachapishwa",
+      "before": {
+        "text": {
+          "x": 58,
+          "y": 2452.9,
+          "w": 81,
+          "h": 37
+        },
+        "rect": {
+          "id": "d5817c0c-8934-5d5c-ab42-d5c467326947",
+          "x": 36,
+          "y": 2449,
+          "w": 111,
+          "h": 43
+        }
+      },
+      "after": {
+        "text": {
+          "w": 90,
+          "h": 18
+        },
+        "rect": {
+          "w": 120,
+          "h": 24
+        }
+      },
+      "screenshotFile": "7ba303a7e2cd48d19fe2695b04e457de",
+      "evidence": "renders Haijachapishw / a (mid-word single-letter break)",
+      "note": "badge mark unchanged; card has room (≥303/242 column); optional: pull following Link frame up by old-new rect height delta"
+    },
+    {
+      "cls": "E_status_badge_wrap",
+      "severity": "medium",
+      "board": "791eed6a-2595-4905-a016-168aa3e724cf",
+      "boardName": "amaru — 1280 — light — sw",
+      "node": "6b4daf75-61ce-5378-8272-8b36ec3ad088",
+      "name": "Not published",
+      "text": "Haijachapishwa",
+      "before": {
+        "text": {
+          "x": 694,
+          "y": 1641.9,
+          "w": 81,
+          "h": 37
+        },
+        "rect": {
+          "id": "e2700de5-9681-5e5f-b42b-e784e9fd54d6",
+          "x": 672,
+          "y": 1638,
+          "w": 111,
+          "h": 43
+        }
+      },
+      "after": {
+        "text": {
+          "w": 90,
+          "h": 18
+        },
+        "rect": {
+          "w": 120,
+          "h": 24
+        }
+      },
+      "screenshotFile": "f45c6a302505405fb29a143f5b46dfda",
+      "evidence": "renders Haijachapishw / a (mid-word single-letter break)",
+      "note": "badge mark unchanged; card has room (≥303/242 column); optional: pull following Link frame up by old-new rect height delta"
+    },
+    {
+      "cls": "E_status_badge_wrap",
+      "severity": "low",
+      "board": "45e28f5b-7d00-4650-93c9-fb45eb66d2f2",
+      "boardName": "amaru — 375 — light — de",
+      "node": "097b12f1-ad78-5f5c-a96c-eb491421c0b1",
+      "name": "Not published",
+      "text": "Nicht veröffentlicht",
+      "before": {
+        "text": {
+          "x": 58,
+          "y": 2440.9,
+          "w": 81,
+          "h": 53
+        },
+        "rect": {
+          "id": "7234070e-7af0-51f5-b8c4-f2f9a66c310f",
+          "x": 36,
+          "y": 2437,
+          "w": 111,
+          "h": 59
+        }
+      },
+      "after": {
+        "text": {
+          "w": 108,
+          "h": 18
+        },
+        "rect": {
+          "w": 138,
+          "h": 24
+        }
+      },
+      "screenshotFile": "7c238b724ac04ba7bfc3c86a2b7d94d5",
+      "evidence": "renders Nicht / veröffentlicht at a word boundary inside a 59px-tall pill; EN pill 111×24 one line; fix for status-pill consistency",
+      "note": "badge mark unchanged; card has room (≥303/242 column); optional: pull following Link frame up by old-new rect height delta"
+    },
+    {
+      "cls": "E_status_badge_wrap",
+      "severity": "low",
+      "board": "94446b65-7c3b-4147-94ea-267e89bb22b4",
+      "boardName": "amaru — 1280 — light — de",
+      "node": "6b30de81-e0c8-5f49-bb4b-3e0dab8da55b",
+      "name": "Not published",
+      "text": "Nicht veröffentlicht",
+      "before": {
+        "text": {
+          "x": 694,
+          "y": 1599.9,
+          "w": 81,
+          "h": 53
+        },
+        "rect": {
+          "id": "dc571096-cba5-5f57-9d3d-886fdb7c093b",
+          "x": 672,
+          "y": 1596,
+          "w": 111,
+          "h": 59
+        }
+      },
+      "after": {
+        "text": {
+          "w": 108,
+          "h": 18
+        },
+        "rect": {
+          "w": 138,
+          "h": 24
+        }
+      },
+      "screenshotFile": "8f656b2de42a4c81b8761fafe8312e93",
+      "evidence": "renders Nicht / veröffentlicht at a word boundary inside a 59px-tall pill; EN pill 111×24 one line; fix for status-pill consistency",
+      "note": "badge mark unchanged; card has room (≥303/242 column); optional: pull following Link frame up by old-new rect height delta"
+    },
+    {
+      "cls": "F_orphan_arrow",
+      "severity": "low",
+      "board": "a6086274-095b-45a2-a0b7-310cfeb4a146",
+      "boardName": "alphagrowth — 375 — light — de",
+      "node": "3bba7257-b4bc-57c3-b5e7-8142199dd40d",
+      "name": "Identity, official links and organisatio",
+      "text": "Identität, offizielle Links und Organisationsdetails →",
+      "before": {
+        "x": 16,
+        "y": 256,
+        "w": 343,
+        "h": 53
+      },
+      "after": null,
+      "screenshotFile": "85c96ea8ee564c20bfd488bcb907f5eb",
+      "evidence": "→ alone on line 2; box already full column width (343 of 375), so geometry cannot fix",
+      "proposal": "glyph-identical: replace the space before → with U+00A0 (no-break) so last word + arrow wrap together; height unchanged (2 lines). Needs approval since it edits text content characters; production equivalent: nowrap arrow span"
+    },
+    {
+      "cls": "F_orphan_arrow",
+      "severity": "low",
+      "board": "45e28f5b-7d00-4650-93c9-fb45eb66d2f2",
+      "boardName": "amaru — 375 — light — de",
+      "node": "bcdbeaaa-681c-5376-a901-0bbd99b3ddec",
+      "name": "Identity, official links and organisatio",
+      "text": "Identität, offizielle Links und Organisationsdetails →",
+      "before": {
+        "x": 16,
+        "y": 256,
+        "w": 343,
+        "h": 53
+      },
+      "after": null,
+      "screenshotFile": "7c238b724ac04ba7bfc3c86a2b7d94d5",
+      "evidence": "→ alone on line 2; box already full column width (343 of 375), so geometry cannot fix",
+      "proposal": "glyph-identical: replace the space before → with U+00A0 (no-break) so last word + arrow wrap together; height unchanged (2 lines). Needs approval since it edits text content characters; production equivalent: nowrap arrow span"
+    },
+    {
+      "cls": "F_orphan_arrow",
+      "severity": "low",
+      "board": "826cd70a-592f-40e3-9c55-fba81c39d531",
+      "boardName": "alphagrowth — 375 — light — sw",
+      "node": "351c379b-ccfd-5cbe-8992-536612979aba",
+      "name": "Identity, official links and organisatio",
+      "text": "Utambulisho, viungo rasmi na maelezo ya shirika →",
+      "before": {
+        "x": 16,
+        "y": 256,
+        "w": 343,
+        "h": 53
+      },
+      "after": null,
+      "screenshotFile": "cb3190e6cbfe427c92880947414779a0",
+      "evidence": "→ alone on line 2; box already full column width (343 of 375), so geometry cannot fix",
+      "proposal": "glyph-identical: replace the space before → with U+00A0 (no-break) so last word + arrow wrap together; height unchanged (2 lines). Needs approval since it edits text content characters; production equivalent: nowrap arrow span"
+    },
+    {
+      "cls": "F_orphan_arrow",
+      "severity": "low",
+      "board": "32d681ec-f6ca-454f-9278-e1125dd8867f",
+      "boardName": "amaru — 375 — light — sw",
+      "node": "864480ed-f8f3-52c8-abaa-5f01bb244232",
+      "name": "Identity, official links and organisatio",
+      "text": "Utambulisho, viungo rasmi na maelezo ya shirika →",
+      "before": {
+        "x": 16,
+        "y": 236,
+        "w": 343,
+        "h": 53
+      },
+      "after": null,
+      "screenshotFile": "7ba303a7e2cd48d19fe2695b04e457de",
+      "evidence": "→ alone on line 2; box already full column width (343 of 375), so geometry cannot fix",
+      "proposal": "glyph-identical: replace the space before → with U+00A0 (no-break) so last word + arrow wrap together; height unchanged (2 lines). Needs approval since it edits text content characters; production equivalent: nowrap arrow span"
+    },
+    {
+      "cls": "F_orphan_arrow",
+      "severity": "low",
+      "board": "b3c51391-7c89-4d3d-97a2-504a5802aabd",
+      "boardName": "cardano-builder-dao — 375 — light — sw",
+      "node": "ff3d15c7-7810-5667-ac3d-aca42d72ac71",
+      "name": "Identity, official links and organisatio",
+      "text": "Utambulisho, viungo rasmi na maelezo ya shirika →",
+      "before": {
+        "x": 16,
+        "y": 256,
+        "w": 343,
+        "h": 53
+      },
+      "after": null,
+      "screenshotFile": "cd900c80ccf64d1db4ac1b898df105b5",
+      "evidence": "→ alone on line 2; box already full column width (343 of 375), so geometry cannot fix",
+      "proposal": "glyph-identical: replace the space before → with U+00A0 (no-break) so last word + arrow wrap together; height unchanged (2 lines). Needs approval since it edits text content characters; production equivalent: nowrap arrow span"
+    },
+    {
+      "cls": "F_orphan_arrow",
+      "severity": "low",
+      "board": "e2ddffaa-409b-4895-9ce0-225fa9b2162a",
+      "boardName": "intersect — 375 — light — sw",
+      "node": "ead4c898-5ce6-5b6b-9824-fed518bbc2d6",
+      "name": "Identity, official links and organisatio",
+      "text": "Utambulisho, viungo rasmi na maelezo ya shirika →",
+      "before": {
+        "x": 16,
+        "y": 256,
+        "w": 343,
+        "h": 53
+      },
+      "after": null,
+      "screenshotFile": "e3e69e590c47442e80ba54ba9dd5de0d",
+      "evidence": "→ alone on line 2; box already full column width (343 of 375), so geometry cannot fix",
+      "proposal": "glyph-identical: replace the space before → with U+00A0 (no-break) so last word + arrow wrap together; height unchanged (2 lines). Needs approval since it edits text content characters; production equivalent: nowrap arrow span"
+    },
+    {
+      "cls": "F_orphan_arrow",
+      "severity": "low",
+      "board": "472836a4-5857-488e-a2fb-9c9e31aa26dc",
+      "boardName": "pragma — 375 — light — sw",
+      "node": "cd9bcd76-02cd-5c41-9c46-e66ab68cd54c",
+      "name": "Identity, official links and organisatio",
+      "text": "Utambulisho, viungo rasmi na maelezo ya shirika →",
+      "before": {
+        "x": 16,
+        "y": 236,
+        "w": 343,
+        "h": 53
+      },
+      "after": null,
+      "screenshotFile": "4c5eca3f6764451ca4cf4db375539f3f",
+      "evidence": "→ alone on line 2; box already full column width (343 of 375), so geometry cannot fix",
+      "proposal": "glyph-identical: replace the space before → with U+00A0 (no-break) so last word + arrow wrap together; height unchanged (2 lines). Needs approval since it edits text content characters; production equivalent: nowrap arrow span"
+    },
+    {
+      "cls": "F_orphan_arrow",
+      "severity": "low",
+      "board": "676643b3-2199-43f7-aec0-fdc92cd5d4ce",
+      "boardName": "alphagrowth — 375 — light — vi",
+      "node": "0451ca9f-17f8-5e09-81dc-809b519affa4",
+      "name": "Identity, official links and organisatio",
+      "text": "Danh tính, liên kết chính thức và thông tin tổ chức →",
+      "before": {
+        "x": 16,
+        "y": 256,
+        "w": 343,
+        "h": 53
+      },
+      "after": null,
+      "screenshotFile": "b67eeb87da6f4af1bfec233a7f749895",
+      "evidence": "→ alone on line 2; box already full column width (343 of 375), so geometry cannot fix",
+      "proposal": "glyph-identical: replace the space before → with U+00A0 (no-break) so last word + arrow wrap together; height unchanged (2 lines). Needs approval since it edits text content characters; production equivalent: nowrap arrow span"
+    },
+    {
+      "cls": "F_orphan_arrow",
+      "severity": "low",
+      "board": "2a7ebb48-8943-413e-b526-dc412161c3e0",
+      "boardName": "amaru — 375 — light — vi",
+      "node": "2a5fe0f1-db8e-5266-9cbb-5edc3ff1d0e1",
+      "name": "Identity, official links and organisatio",
+      "text": "Danh tính, liên kết chính thức và thông tin tổ chức →",
+      "before": {
+        "x": 16,
+        "y": 236,
+        "w": 343,
+        "h": 53
+      },
+      "after": null,
+      "screenshotFile": "4bb38c81b48c45b4a31d7d3644db816f",
+      "evidence": "→ alone on line 2; box already full column width (343 of 375), so geometry cannot fix",
+      "proposal": "glyph-identical: replace the space before → with U+00A0 (no-break) so last word + arrow wrap together; height unchanged (2 lines). Needs approval since it edits text content characters; production equivalent: nowrap arrow span"
+    }
+  ],
+  "approvalWording": "Ordinary confirmed layout fixes are within the existing design request; what is pending for them is parent safety review/go-ahead plus the Penpot API grant, not a new blanket owner-consent gate. Optional stylistic changes and human translation acceptance remain separate. Frontend deployment still needs explicit owner approval.",
+  "laterProposals": "D2/D3 offline field-level proposal: current-scoped-evidence-r2245.json#d2d3LayoutProposal (not applied; schema/component-override checks pending)"
+}
