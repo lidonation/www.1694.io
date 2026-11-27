@@ -131,7 +131,25 @@
     }
   },
   "system": {
-    "notFound": "未找到页面"
+    "error404": "错误 404",
+    "notFound": "未找到页面",
+    "addressMissing": "此地址没有页面：",
+    "browseDReps": "浏览全部 DRep",
+    "goHome": "返回首页",
+    "home": "首页",
+    "dreps": "DRep",
+    "unknownDRep": "没有此 ID 的 DRep",
+    "lookedUpOn": "查询网络",
+    "unknownDRepHint": "此网络上没有使用此 ID 的 DRep。请检查输入是否有误，或在目录中按名称搜索。",
+    "searchDReps": "搜索 DRep",
+    "search": "搜索",
+    "couldNotLoad": "无法加载此页面",
+    "loadReason": "数据源没有响应。",
+    "settingsSafe": "您的钱包和设置不受影响。",
+    "tryAgain": "重试",
+    "loadingDReps": "正在加载 DRep…",
+    "loadingVoter": "正在加载投票者…",
+    "loadingPage": "正在加载页面…"
   },
   "common": {
     "loading": "正在加载…",

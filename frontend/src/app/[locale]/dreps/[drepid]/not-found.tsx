@@ -1,27 +1,59 @@
 'use client';
-import { usePathname } from 'next/navigation';
-import React from 'react';
 
-function NotFound() {
-  const pathname = usePathname();
+import { useParams } from 'next/navigation';
+import { useTranslations } from 'next-intl';
+import { useState } from 'react';
+import { useRouter } from '@/navigation';
+import { CONFIGURED_NETWORK } from '@/constants/urls';
+import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
+import { Button } from '@/components/ui/Button';
+import { NetworkLabel } from '@/components/ui/NetworkLabel';
+import { SearchField } from '@/components/ui/SearchField';
+import { StatePanel } from '@/components/ui/StatePanel';
+import { headerDestinations as routes } from '@/components/layout/header.types';
+
+export default function UnknownDRep() {
+  const { drepid } = useParams<{ drepid: string }>();
+  const [query, setQuery] = useState(drepid);
+  const router = useRouter();
+  const t = useTranslations('system');
   return (
-    <div className="flex h-screen flex-col items-center justify-center text-center">
-      <div className="flex flex-col items-center gap-4 text-black">
-        <p className="text-4xl leading-10 font-bold">Oops!</p>
-        <div className="flex items-center">
-          <h1 className="mr-6 border-r border-black pr-6 text-2xl font-semibold">
-            404
-          </h1>
-          <h2 className="text-base font-medium">
-            This DRep could not be found.
-          </h2>
-        </div>
-        <p className="bg-primary-100 rounded px-2 py-1 text-base font-medium">
-          URL: {pathname}
-        </p>
+    <div className="pt-space-6 pb-space-9" data-system-page="unknown-drep">
+      <Breadcrumbs
+        items={[
+          { label: t('home'), href: routes.home },
+          { label: t('dreps'), href: routes.dreps },
+          { label: drepid },
+        ]}
+      />
+      <div className="mt-space-8 max-w-[40rem]">
+        <StatePanel variant="page" headingLevel={1} title={t('unknownDRep')}>
+          <p className="type-mono mt-space-1 wrap-anywhere">{drepid}</p>
+          <p className="mt-space-3 gap-space-2 flex flex-wrap items-center">
+            {t('lookedUpOn')} <NetworkLabel network={CONFIGURED_NETWORK} />
+          </p>
+          <p className="mt-space-3">{t('unknownDRepHint')}</p>
+          <form
+            className="mt-space-5 gap-space-3 flex flex-wrap items-center"
+            onSubmit={(event) => {
+              event.preventDefault();
+              router.push(
+                `${routes.dreps}?s=${encodeURIComponent(query.trim())}`,
+              );
+            }}
+          >
+            <div className="min-w-0 flex-1 basis-56">
+              <SearchField
+                label={t('searchDReps')}
+                placeholder={t('searchDReps')}
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+              />
+            </div>
+            <Button type="submit">{t('search')}</Button>
+          </form>
+        </StatePanel>
       </div>
     </div>
   );
 }
-
-export default NotFound;

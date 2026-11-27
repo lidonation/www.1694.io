@@ -12,6 +12,8 @@ changes.
 
 ### Added
 
+- Localized system pages inside the shared shell: true-404 recovery, unknown DRep lookup with directory search, section skeletons and safe retryable route errors (#269).
+
 - About DReps reading page with responsive contents and action-type table, wallet-aware delegation and verified-owner actions, mainnet GovTool registration, and six-language draft copy (#265).
 
 - CIP-1694 reader at `/learn/cip-1694`, legacy home-section bookmark redirects, and localized noindex placeholders for Analytics, Pulse and Learn Constitution (#260).

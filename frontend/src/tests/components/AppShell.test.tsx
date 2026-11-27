@@ -3,6 +3,8 @@ import { render, screen } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import { AppShell } from '@/components/layout/AppShell';
 import { RouteLoading } from '@/components/layout/RouteLoading';
+import { NextIntlClientProvider } from 'next-intl';
+import messages from '../../../messages/en.json';
 import { Container } from '@/components/layout/Container';
 
 vi.mock('@/components/atoms/Header', () => ({
@@ -63,7 +65,9 @@ test.each([
     expect(Loading).toBe(RouteLoading);
     render(
       <AppShell>
-        <Loading />
+        <NextIntlClientProvider locale="en" messages={messages}>
+          <Loading />
+        </NextIntlClientProvider>
       </AppShell>,
     );
     expect(screen.getAllByRole('banner')).toHaveLength(1);

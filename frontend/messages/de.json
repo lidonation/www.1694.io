@@ -131,7 +131,25 @@
     }
   },
   "system": {
-    "notFound": "Seite nicht gefunden"
+    "error404": "Fehler 404",
+    "notFound": "Seite nicht gefunden",
+    "addressMissing": "Unter dieser Adresse gibt es keine Seite:",
+    "browseDReps": "Alle DReps ansehen",
+    "goHome": "Zur Startseite",
+    "home": "Startseite",
+    "dreps": "DReps",
+    "unknownDRep": "Kein DRep mit dieser ID",
+    "lookedUpOn": "Gesucht auf",
+    "unknownDRepHint": "Kein DRep in diesem Netzwerk hat diese ID. Prüfe sie auf Tippfehler oder suche im Verzeichnis nach einem Namen.",
+    "searchDReps": "DReps suchen",
+    "search": "Suchen",
+    "couldNotLoad": "Diese Seite konnte nicht geladen werden",
+    "loadReason": "Die Datenquelle hat nicht geantwortet.",
+    "settingsSafe": "Deine Wallet und Einstellungen sind nicht betroffen.",
+    "tryAgain": "Erneut versuchen",
+    "loadingDReps": "DReps werden geladen…",
+    "loadingVoter": "Wähler wird geladen…",
+    "loadingPage": "Seite wird geladen…"
   },
   "common": {
     "loading": "Wird geladen…",
