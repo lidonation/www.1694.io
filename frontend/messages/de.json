@@ -193,7 +193,11 @@
     "switchWallet": "Abmelden / Wallet wechseln",
     "signOut": "Abmelden",
     "signingOut": "Abmeldung läuft",
-    "signoutError": "Abmelden fehlgeschlagen. Versuche es erneut."
+    "signoutError": "Abmelden fehlgeschlagen. Versuche es erneut.",
+    "profiles": "Your profiles",
+    "connectedWith": "Connected with {wallet}",
+    "walletFallback": "a wallet",
+    "noteOwnership": "We must verify that you manage this profile before you can publish a note."
   },
   "notificationMenu": {
     "title": "Benachrichtigungen",

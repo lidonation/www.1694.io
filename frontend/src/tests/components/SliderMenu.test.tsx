@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { createAgent } from '@ui-sdk/react/agent';
 import { SliderMenu } from '@/components/organisms/SliderMenu';
+import { AccountMenuProvider } from '@/context/accountMenuContext';
 import { expectNoAxeViolations } from './ui/helpers';
 import messages from '../../../messages/en.json';
 
@@ -76,11 +77,32 @@ vi.mock('@/hooks/useGetUserNotificationQuery', () => ({
     refetch: state.refetch,
   }),
 }));
+vi.mock('@/hooks/useGetVoterClaimedProfilesQuery', () => ({
+  useGetVoterClaimedProfilesQuery: () => ({
+    claimedProfiles: state.profiles,
+    isClaimedProfilesLoading: false,
+    fetchError: null,
+  }),
+}));
+vi.mock('@/hooks/useProfileOwnership', () => ({
+  useProfileOwnership: () => ({
+    state: state.profiles.length ? 'owner-claimed' : 'not-owner',
+    isOwner: !!state.profiles.length,
+    retry: vi.fn(),
+  }),
+}));
+vi.mock('@/hooks/useGetDRepMetadataQuery', () => ({
+  useGetDRepMetadataQuery: (id: string) => ({
+    metadata: { body: { givenName: id } },
+  }),
+}));
 const agent = createAgent();
 const view = () =>
   render(
     <NextIntlClientProvider locale="de" messages={messages}>
-      <SliderMenu />
+      <AccountMenuProvider>
+        <SliderMenu />
+      </AccountMenuProvider>
     </NextIntlClientProvider>,
   );
 const settle = () =>
@@ -294,7 +316,7 @@ test('signed in renders unread count, safe notification text, wallet and non-own
   const notifications = screen.getByRole('button', {
     name: 'Notifications 1 unread',
   });
-  expect(screen.getByText('Connected')).toBeInTheDocument();
+  expect(screen.getByText('Connected with a wallet')).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'My voter page' })).toHaveAttribute(
     'href',
     '/de/voters/stake1test',
@@ -329,7 +351,7 @@ test('owner actions use the known profile, initialize existing edit flow, and cl
   );
   expect(screen.getByRole('link', { name: 'Write a note' })).toHaveAttribute(
     'href',
-    '/de/dreps/workflow/notes/new',
+    '/de/dreps/workflow/notes/new?drep=drep1owned',
   );
   fireEvent.click(screen.getByRole('link', { name: 'Edit profile' }));
   await settle();
@@ -369,7 +391,7 @@ test('failed sign-out remains usable and reports the error rather than pretendin
   );
   await settle();
   expect(screen.getByRole('alert')).toHaveTextContent(
-    'Could not sign out. Try again.',
+    'We could not sign you out. Try again.',
   );
   fireEvent.click(
     screen.getByRole('button', { name: 'Sign out / switch wallet' }),
@@ -384,7 +406,9 @@ test('route changes dismiss the modal, including navigation not initiated by its
   state.path = '/de/dreps/list';
   rendered.rerender(
     <NextIntlClientProvider locale="de" messages={messages}>
-      <SliderMenu />
+      <AccountMenuProvider>
+        <SliderMenu />
+      </AccountMenuProvider>
     </NextIntlClientProvider>,
   );
   await settle();
@@ -436,4 +460,34 @@ test('long notification titles retain wrapping in the narrow reader', async () =
   expect(within(inbox).getByRole('heading', { name: title })).toHaveClass(
     'wrap-anywhere',
   );
+});
+
+test('mobile profile radio selection retargets owner links and edit handoff without signing out', async () => {
+  state.connected = true;
+  state.profiles = [
+    { claimedDRepBech32: 'profile-one' },
+    { claimedDRepBech32: 'profile-two' },
+  ];
+  view();
+  await open();
+  const group = screen.getByRole('radiogroup', { name: 'Your profiles' });
+  const first = within(group).getByRole('radio', { name: 'profile-one' });
+  act(() => first.focus());
+  fireEvent.keyDown(first, { key: 'ArrowDown' });
+  const second = within(group).getByRole('radio', { name: 'profile-two' });
+  expect(second).toHaveAttribute('aria-checked', 'true');
+  expect(second).toHaveFocus();
+  expect(screen.getByRole('link', { name: 'My DRep profile' })).toHaveAttribute(
+    'href',
+    '/de/dreps/profile-two',
+  );
+  expect(screen.getByRole('link', { name: 'Write a note' })).toHaveAttribute(
+    'href',
+    '/de/dreps/workflow/notes/new?drep=profile-two',
+  );
+  fireEvent.click(screen.getByRole('link', { name: 'Edit profile' }));
+  expect(state.setUserInfo).toHaveBeenCalledWith({
+    dRepClaimInfo: { dRepIDToClaimBech32: 'profile-two' },
+  });
+  expect(state.disconnect).not.toHaveBeenCalled();
 });

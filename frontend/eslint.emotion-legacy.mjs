@@ -50,7 +50,6 @@ export default [
   'src/components/molecules/ProposalSort.tsx',
   'src/components/molecules/VoltaireMenu.tsx',
   'src/components/molecules/VoteRationaleModal.tsx',
-  'src/components/molecules/WalletInfoCard.tsx',
   'src/components/molecules/proposalVotesBadge.tsx',
   'src/components/molecules/voting-power-calculator.tsx',
   'src/components/organisms/ActionModal.tsx',

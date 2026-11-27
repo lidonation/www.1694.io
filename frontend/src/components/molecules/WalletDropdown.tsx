@@ -16,33 +16,34 @@ import { tooltipContent } from '@/components/ui/classes';
 import { NetworkLabel } from '@/components/ui/NetworkLabel';
 import { Link } from '@/navigation';
 import { ModalType, useModals, useWallet } from '@/context/globalContext';
-import { useGetOwnership } from '@/hooks/useGetOwnership';
-import { CONFIGURED_NETWORK_NAME } from '@/constants/urls';
+import { useAccountMenu } from '@/context/accountMenuContext';
+import { AccountProfileChoices } from '@/components/layout/AccountProfileChoices';
+import { CONFIGURED_NETWORK } from '@/constants/urls';
 import { useStartProfileEdit } from '@/hooks/useStartProfileEdit';
-import { AuthMethod } from '../../../types/auth';
 
 const rowClass =
   'type-body ui-focus:outline-focus-ring flex min-h-11 w-full cursor-pointer items-center rounded-small px-4 py-2 text-start no-underline ui-focus:outline-2 ui-focus:-outline-offset-2';
 
 export function WalletDropdown() {
   const t = useTranslations('walletMenu');
-  const { wallet, user, activeWallet, disconnectWallet } = useWallet();
+  const { wallet, disconnectWallet } = useWallet();
   const { openModal } = useModals();
   const [signoutError, setSignoutError] = useState(false);
-  const { isConnected, isConnecting, stakeKeyBech32, dRepIdBech32 } = wallet;
-  const profileId =
-    user.dRepProfilesClaimed?.[0]?.claimedDRepBech32 || dRepIdBech32;
-  const voterId = dRepIdBech32 || stakeKeyBech32;
-  const { ownership, isOwnershipLoading, isError } = useGetOwnership({
-    drepId: isConnected ? profileId || '' : '',
-    voterId: isConnected ? voterId || '' : '',
-  });
-  const isOwner = ownership?.result === true && !isOwnershipLoading && !isError;
+  const { isConnected, isConnecting, dRepIdBech32 } = wallet;
+  const {
+    profileId,
+    voterId,
+    address,
+    walletName,
+    loginFile: signerSession,
+    ownership,
+    profiles,
+    canClaimProfile,
+  } = useAccountMenu();
+  const isOwner = ownership.state === 'owner-claimed';
   let label = t('wallet');
   if (isConnected) label = t('walletConnected');
   if (isConnecting) label = t('connecting');
-  const signerSession = activeWallet === AuthMethod.CARDANO_SIGNER;
-  const address = stakeKeyBech32 || dRepIdBech32;
 
   async function signOut() {
     setSignoutError(false);
@@ -145,17 +146,17 @@ export function WalletDropdown() {
                 </p>
               )}
               <p className="type-caption text-text-secondary mb-2">
-                {signerSession ? t('loginFile') : t('connected')}
+                {signerSession
+                  ? t('loginFile')
+                  : t('connectedWith', {
+                      wallet: walletName || t('walletFallback'),
+                    })}
               </p>
             </>
           ) : (
             <p className="type-body mb-2">{t('noWallet')}</p>
           )}
-          <NetworkLabel
-            network={
-              CONFIGURED_NETWORK_NAME === 'preview' ? 'preview' : 'mainnet'
-            }
-          />
+          <NetworkLabel network={CONFIGURED_NETWORK} />
         </div>
         {!isConnected ? (
           <MenuItem
@@ -167,6 +168,10 @@ export function WalletDropdown() {
           </MenuItem>
         ) : (
           <>
+            <AccountProfileChoices />
+            {profiles.length > 1 && (
+              <MenuSeparator className="border-border-subtle my-2 border-t" />
+            )}
             {isOwner && profileId && (
               <>
                 {destination(
@@ -180,14 +185,13 @@ export function WalletDropdown() {
                   routes.edit,
                   startProfileEdit,
                 )}
-                {destination('note', t('writeNote'), routes.note)}
+                {destination('note', t('writeNote'), routes.noteFor(profileId))}
               </>
             )}
             {voterId &&
               destination('voter', t('myVoter'), routes.voter(voterId))}
             {!isOwner &&
-              !isOwnershipLoading &&
-              !isError &&
+              canClaimProfile &&
               destination(
                 'claim',
                 t('claimProfile'),

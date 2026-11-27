@@ -1,40 +1,63 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, screen } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { WalletInfoCard } from '@/components/molecules/WalletInfoCard';
+import { renderUi } from './ui/helpers';
 
-const state = vi.hoisted(() => ({ disconnect: vi.fn() }));
+const state = vi.hoisted(() => ({
+  connected: true,
+  file: false,
+  disconnect: vi.fn(),
+}));
 vi.mock('@/context/globalContext', () => ({
   useWallet: () => ({
-    wallet: { isConnected: true, stakeKeyBech32: 'stake_test_fixture' },
-    user: { signatureData: { currentSignatureId: 12 } },
+    wallet: {
+      isConnected: state.connected,
+      stakeKeyBech32: 'stake_test_fixture',
+    },
+    activeWallet: state.file ? 'cardano_signer' : 'hot_wallet',
     disconnectWallet: state.disconnect,
   }),
+  useModals: () => ({ openModal: vi.fn() }),
 }));
-vi.mock('@/components/atoms/ConnectedWalletCard', () => ({
-  ConnectedWalletCard: () => <div>Connected wallet</div>,
+vi.mock('@/hooks/useGetVoterClaimedProfilesQuery', () => ({
+  useGetVoterClaimedProfilesQuery: () => ({
+    claimedProfiles: [],
+    isClaimedProfilesLoading: false,
+    fetchError: null,
+  }),
 }));
-vi.mock('@/components/molecules/DelegatedTo', () => ({
-  DelegatedTo: () => <div>Delegation details</div>,
+vi.mock('@/hooks/useProfileOwnership', () => ({
+  useProfileOwnership: () => ({ state: 'not-owner' }),
 }));
 beforeEach(() => {
   vi.clearAllMocks();
+  state.connected = true;
+  state.file = false;
+  state.disconnect.mockResolvedValue(undefined);
 });
 
-test('the legacy mobile wallet card retains wallet details and logout behavior', async () => {
-  vi.useFakeTimers();
-  try {
-    render(<WalletInfoCard test_name="mobile-menu" />);
-    fireEvent.click(screen.getByText('Connected wallet'));
-    expect(screen.getByAltText('Toggle to close wallet details')).toBeVisible();
-    fireEvent.click(screen.getByRole('button', { name: 'Logout' }));
-    await act(async () => {
-      vi.advanceTimersByTime(400);
-    });
+test.each([false, true])(
+  'legacy wallet adapter uses shared menu and the session-specific signout label (file: %s)',
+  async (file) => {
+    state.file = file;
+    renderUi(<WalletInfoCard test_name="legacy" />);
+    fireEvent.click(screen.getByRole('button', { name: 'Wallet, connected' }));
+    const menu = await screen.findByRole('menu');
+    expect(menu).not.toHaveTextContent(/Disconnect|Logout/);
+    await act(async () =>
+      fireEvent.click(
+        screen.getByRole('menuitem', {
+          name: file ? 'Sign out' : 'Sign out / switch wallet',
+        }),
+      ),
+    );
     expect(state.disconnect).toHaveBeenCalledTimes(1);
-    expect(
-      screen.getByAltText('Toggle to open wallet details'),
-    ).toBeInTheDocument();
-  } finally {
-    vi.useRealTimers();
-  }
+  },
+);
+test('legacy wallet adapter stays absent while signed out', () => {
+  state.connected = false;
+  renderUi(<WalletInfoCard test_name="legacy" />);
+  expect(
+    screen.queryByTestId('legacy-wallet-info-card'),
+  ).not.toBeInTheDocument();
 });

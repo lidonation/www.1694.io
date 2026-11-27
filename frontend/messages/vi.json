@@ -193,7 +193,11 @@
     "switchWallet": "Đăng xuất / đổi ví",
     "signOut": "Đăng xuất",
     "signingOut": "Đang đăng xuất",
-    "signoutError": "Không thể đăng xuất. Hãy thử lại."
+    "signoutError": "Không thể đăng xuất. Hãy thử lại.",
+    "profiles": "Your profiles",
+    "connectedWith": "Connected with {wallet}",
+    "walletFallback": "a wallet",
+    "noteOwnership": "We must verify that you manage this profile before you can publish a note."
   },
   "notificationMenu": {
     "title": "Thông báo",

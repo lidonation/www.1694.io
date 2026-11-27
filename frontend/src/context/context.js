@@ -3,6 +3,7 @@ import QueryProvider from './queryClientProvider';
 import { GlobalNotificationsProvider } from './globalNotificationContext';
 import { GlobalProvider } from './globalContext';
 import { AuthProvider } from './authContext';
+import { AccountMenuProvider } from './accountMenuContext';
 import { useEffect, useRef } from 'react';
 import { initializeAuthentication } from '../auth/initAuth';
 
@@ -25,7 +26,9 @@ export function AppContextProvider({ children }) {
       <GlobalNotificationsProvider>
         <AuthProvider>
           <AuthInitializer>
-            <GlobalProvider>{children}</GlobalProvider>
+            <GlobalProvider>
+              <AccountMenuProvider>{children}</AccountMenuProvider>
+            </GlobalProvider>
           </AuthInitializer>
         </AuthProvider>
       </GlobalNotificationsProvider>

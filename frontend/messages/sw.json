@@ -193,7 +193,11 @@
     "switchWallet": "Ondoka / badilisha pochi",
     "signOut": "Ondoka",
     "signingOut": "Inaondoka",
-    "signoutError": "Hatukuweza kukuondoa. Jaribu tena."
+    "signoutError": "Hatukuweza kukuondoa. Jaribu tena.",
+    "profiles": "Your profiles",
+    "connectedWith": "Connected with {wallet}",
+    "walletFallback": "a wallet",
+    "noteOwnership": "We must verify that you manage this profile before you can publish a note."
   },
   "notificationMenu": {
     "title": "Arifa",

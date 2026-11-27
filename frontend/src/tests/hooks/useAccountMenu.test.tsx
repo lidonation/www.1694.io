@@ -112,3 +112,11 @@ test('stale/error claims never supply profile choices; login file has no wallet 
   expect(result.current.loginFile).toBe(true);
   expect(result.current.walletName).toBe('');
 });
+
+test('multiple signatures for one claimed DRep do not create duplicate radio values', () => {
+  state.claims = [{ claimedDRepBech32: 'one' }, { claimedDRepBech32: 'one' }];
+  const { result } = renderHook(() => useAccountMenu(), {
+    wrapper: AccountMenuProvider,
+  });
+  expect(result.current.profiles).toHaveLength(1);
+});

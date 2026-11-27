@@ -3,7 +3,9 @@ import { beforeEach, expect, test, vi } from 'vitest';
 import { NextIntlClientProvider } from 'next-intl';
 import messages from '../../../messages/en.json';
 import { createAgent } from '@ui-sdk/react/agent';
-import { WalletDropdown } from '@/components/molecules/WalletDropdown';
+import { WalletDropdown as Dropdown } from '@/components/molecules/WalletDropdown';
+import { MobileMenuAccount } from '@/components/layout/MobileMenuAccount';
+import { AccountMenuProvider } from '@/context/accountMenuContext';
 import { renderUi, expectNoAxeViolations } from './ui/helpers';
 
 const state = vi.hoisted(() => ({
@@ -17,6 +19,7 @@ const state = vi.hoisted(() => ({
   disconnect: vi.fn(),
   openModal: vi.fn(),
   ownership: vi.fn(),
+  profiles: [{ claimedDRepBech32: 'drep1profile' }],
 }));
 vi.mock('@/context/globalContext', () => ({
   useWallet: () => ({
@@ -35,15 +38,51 @@ vi.mock('@/context/globalContext', () => ({
   ModalType: { LOGIN: 'login' },
 }));
 vi.mock('@/hooks/useGetOwnership', () => ({
-  useGetOwnership: (args: unknown) => {
-    state.ownership(args);
+  useGetOwnership: () => ({
+    ownership: { result: state.owner },
+    isOwnershipLoading: state.loading,
+    isError: state.error,
+  }),
+}));
+vi.mock('@/hooks/useProfileOwnership', () => ({
+  useProfileOwnership: (id: string) => {
+    state.ownership(id);
+    let ownershipState = state.owner ? 'owner-claimed' : 'not-owner';
+    if (state.loading) ownershipState = 'checking';
+    if (state.error) ownershipState = 'unavailable';
     return {
-      ownership: { result: state.owner },
-      isOwnershipLoading: state.loading,
-      isError: state.error,
+      state: ownershipState,
+      isOwner: state.owner && !state.loading && !state.error,
+      retry: vi.fn(),
     };
   },
 }));
+vi.mock('@/hooks/useGetVoterClaimedProfilesQuery', () => ({
+  useGetVoterClaimedProfilesQuery: () => ({
+    claimedProfiles: state.profiles,
+    isClaimedProfilesLoading: false,
+    fetchError: null,
+  }),
+}));
+vi.mock('@/hooks/useGetDRepMetadataQuery', () => ({
+  useGetDRepMetadataQuery: (id: string) => ({
+    metadata: {
+      body: {
+        givenName:
+          id === 'second'
+            ? 'A very long profile name that must be truncated without hiding its accessible name'
+            : 'Ada Lovelace',
+      },
+    },
+  }),
+}));
+function WalletDropdown() {
+  return (
+    <AccountMenuProvider>
+      <Dropdown />
+    </AccountMenuProvider>
+  );
+}
 const agent = createAgent();
 async function open() {
   const button = await screen.findByRole('button', { name: /^Wallet/ });
@@ -60,19 +99,22 @@ beforeEach(() => {
     loading: false,
     error: false,
   });
+  state.profiles = [{ claimedDRepBech32: 'drep1profile' }];
+  localStorage.setItem('wallet_data_name', JSON.stringify('eternl'));
+  Object.assign(window, { cardano: { eternl: { name: 'Eternl' } } });
   state.disconnect.mockResolvedValue(undefined);
 });
 test('signed out shows one connect action and network, never wallet choices or owner links', async () => {
   renderUi(<WalletDropdown />);
   const menu = await open();
   expect(within(menu).getByText('No wallet connected')).toBeVisible();
-  expect(within(menu).getByText('Mainnet')).toBeVisible();
+  expect(within(menu).getByText('Preview')).toBeVisible();
   expect(within(menu).getAllByRole('menuitem')).toHaveLength(1);
   fireEvent.click(
     within(menu).getByRole('menuitem', { name: 'Connect wallet' }),
   );
   expect(state.openModal).toHaveBeenCalledWith('login');
-  expect(state.ownership).toHaveBeenCalledWith({ drepId: '', voterId: '' });
+  expect(state.ownership).toHaveBeenCalledWith('');
 });
 test('connecting trigger is busy, disabled and cannot start a second login', async () => {
   state.connecting = true;
@@ -115,7 +157,7 @@ test('verified owner sees localized destinations, shortened address and the corr
   Object.assign(state, { connected: true, owner: true });
   const view = renderUi(<WalletDropdown />);
   const menu = await open();
-  expect(within(menu).getByText('Connected')).toBeVisible();
+  expect(within(menu).getByText('Connected with Eternl')).toBeVisible();
   expect(within(menu).getByText('stake1u9…4f9a')).toHaveAttribute(
     'title',
     'stake1u9abcdefghijk4f9a',
@@ -128,7 +170,7 @@ test('verified owner sees localized destinations, shortened address and the corr
   ).toHaveAttribute('href', '/en/dreps/workflow/profile/update/step1');
   expect(
     within(menu).getByRole('menuitem', { name: 'Write a note' }),
-  ).toHaveAttribute('href', '/en/dreps/workflow/notes/new');
+  ).toHaveAttribute('href', '/en/dreps/workflow/notes/new?drep=drep1profile');
   expect(
     within(menu).getByRole('menuitem', { name: 'My voter page' }),
   ).toHaveAttribute('href', '/en/voters/drep1voter');
@@ -156,7 +198,7 @@ test('CardanoSigner sessions say Sign out, not switch wallet', async () => {
   expect(
     within(menu).getByRole('menuitem', { name: 'Sign out' }),
   ).toBeVisible();
-  expect(within(menu).getByText('Signed in with CardanoSigner')).toBeVisible();
+  expect(within(menu).getByText('Signed in with a login file')).toBeVisible();
   expect(
     within(menu).queryByText('Sign out / switch wallet'),
   ).not.toBeInTheDocument();
@@ -222,4 +264,159 @@ test('agent can open and operate the named wallet menu', async () => {
     .filter((c) => !c.offPage && c.component !== 'more'))
     expect(c.label).toBeTruthy();
   await expectNoAxeViolations(screen.getByRole('menu'));
+});
+
+test('profile selection keeps the session and retargets every owner action', async () => {
+  Object.assign(state, {
+    connected: true,
+    owner: true,
+    profiles: [
+      { claimedDRepBech32: 'drep1profile' },
+      { claimedDRepBech32: 'second' },
+    ],
+  });
+  renderUi(<WalletDropdown />);
+  const menu = await open();
+  expect(within(menu).getByText('Your profiles')).toBeVisible();
+  expect(
+    within(menu).getByRole('menuitemradio', { name: 'Ada Lovelace' }),
+  ).toHaveAttribute('aria-checked', 'true');
+  const name =
+    'A very long profile name that must be truncated without hiding its accessible name';
+  const second = within(menu).getByRole('menuitemradio', { name });
+  expect(within(second).getByText(name)).toHaveClass('truncate');
+  fireEvent.click(second);
+  expect(second).toHaveAttribute('aria-checked', 'true');
+  expect(state.disconnect).not.toHaveBeenCalled();
+  expect(state.ownership).toHaveBeenLastCalledWith('second');
+  expect(
+    within(menu).getByRole('menuitem', { name: 'My DRep profile' }),
+  ).toHaveAttribute('href', '/en/dreps/second');
+  expect(
+    within(menu).getByRole('menuitem', { name: 'Write a note' }),
+  ).toHaveAttribute('href', '/en/dreps/workflow/notes/new?drep=second');
+  fireEvent.click(within(menu).getByRole('menuitem', { name: 'Edit profile' }));
+  expect(state.setUserInfo).toHaveBeenCalledWith({
+    dRepClaimInfo: { dRepIDToClaimBech32: 'second' },
+  });
+});
+
+test('arrows reach profile choices and Escape returns focus to the wallet button', async () => {
+  Object.assign(state, {
+    connected: true,
+    owner: true,
+    profiles: [
+      { claimedDRepBech32: 'drep1profile' },
+      { claimedDRepBech32: 'second' },
+    ],
+  });
+  renderUi(<WalletDropdown />);
+  const trigger = await screen.findByRole('button', { name: /^Wallet/ });
+  act(() => trigger.focus());
+  fireEvent.keyDown(trigger, { key: 'ArrowDown' });
+  const first = await screen.findByRole('menuitemradio', {
+    name: 'Ada Lovelace',
+  });
+  await vi.waitFor(() => expect(first).toHaveFocus());
+  fireEvent.keyDown(first, { key: 'ArrowDown' });
+  const second = screen.getAllByRole('menuitemradio')[1];
+  expect(second).toHaveFocus();
+  fireEvent.keyDown(second, { key: 'Escape' });
+  await vi.waitFor(() => expect(trigger).toHaveFocus());
+  expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+});
+
+test('desktop and mobile share one selection when changing viewport', async () => {
+  Object.assign(state, {
+    connected: true,
+    owner: true,
+    profiles: [
+      { claimedDRepBech32: 'drep1profile' },
+      { claimedDRepBech32: 'second' },
+    ],
+  });
+  renderUi(
+    <AccountMenuProvider>
+      <Dropdown />
+      <MobileMenuAccount onNavigate={vi.fn()} />
+    </AccountMenuProvider>,
+  );
+  const mobileGroup = screen.getByRole('radiogroup', { name: 'Your profiles' });
+  fireEvent.click(within(mobileGroup).getAllByRole('radio')[1]);
+  const menu = await open();
+  expect(within(menu).getAllByRole('menuitemradio')[1]).toHaveAttribute(
+    'aria-checked',
+    'true',
+  );
+  fireEvent.click(within(menu).getAllByRole('menuitemradio')[0]);
+  expect(within(mobileGroup).getAllByRole('radio')[0]).toHaveAttribute(
+    'aria-checked',
+    'true',
+  );
+  expect(state.disconnect).not.toHaveBeenCalled();
+});
+
+test.each([
+  { owner: false, profiles: [] },
+  { owner: true, profiles: [{ claimedDRepBech32: 'drep1profile' }] },
+  {
+    owner: true,
+    profiles: [
+      { claimedDRepBech32: 'drep1profile' },
+      { claimedDRepBech32: 'second' },
+    ],
+  },
+])(
+  'each wallet variant ends its session and returns to Connect wallet ($owner, $profiles.length)',
+  async (variant) => {
+    Object.assign(state, variant, { connected: true });
+    const view = renderUi(<WalletDropdown />);
+    const menu = await open();
+    expect(menu).not.toHaveTextContent(/Disconnect|Logout/);
+    const last = within(menu).getAllByRole('menuitem').at(-1)!;
+    expect(last).toHaveAccessibleName('Sign out / switch wallet');
+    await act(async () => fireEvent.click(last));
+    expect(state.disconnect).toHaveBeenCalledTimes(1);
+    state.connected = false;
+    view.rerender(
+      <NextIntlClientProvider locale="en" messages={messages}>
+        <WalletDropdown />
+      </NextIntlClientProvider>,
+    );
+    await open();
+    expect(
+      screen.getByRole('menuitem', { name: 'Connect wallet' }),
+    ).toBeVisible();
+  },
+);
+
+test('the active profile survives a header remount during navigation', async () => {
+  Object.assign(state, {
+    connected: true,
+    owner: true,
+    profiles: [
+      { claimedDRepBech32: 'drep1profile' },
+      { claimedDRepBech32: 'second' },
+    ],
+  });
+  const view = renderUi(
+    <AccountMenuProvider>
+      <Dropdown key="home" />
+    </AccountMenuProvider>,
+  );
+  const menu = await open();
+  fireEvent.click(within(menu).getAllByRole('menuitemradio')[1]);
+  view.rerender(
+    <NextIntlClientProvider locale="en" messages={messages}>
+      <AccountMenuProvider>
+        <Dropdown key="profile-page" />
+      </AccountMenuProvider>
+    </NextIntlClientProvider>,
+  );
+  const nextMenu = await open();
+  expect(within(nextMenu).getAllByRole('menuitemradio')[1]).toHaveAttribute(
+    'aria-checked',
+    'true',
+  );
+  expect(state.disconnect).not.toHaveBeenCalled();
 });

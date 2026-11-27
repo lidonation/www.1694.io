@@ -11,11 +11,13 @@ import type { AccountMenuModel } from '@/hooks/accountMenu.types';
 const AccountMenuContext = createContext<AccountMenuModel | null>(null);
 
 export function AccountMenuProvider({ children }: { children: ReactNode }) {
+  const inherited = useContext(AccountMenuContext);
   const { wallet, activeWallet } = useWallet();
   const { isConnected, dRepIdBech32, stakeKeyBech32 } = wallet;
   const accountKey = isConnected
     ? `${activeWallet}:${stakeKeyBech32}:${dRepIdBech32}`
     : '';
+  if (inherited) return <>{children}</>;
   return <AccountMenuSession key={accountKey}>{children}</AccountMenuSession>;
 }
 
@@ -32,7 +34,13 @@ function AccountMenuSession({ children }: { children: ReactNode }) {
     !isClaimedProfilesLoading &&
     !fetchError &&
     Array.isArray(claimedProfiles)
-      ? claimedProfiles
+      ? [
+          ...new Map(
+            claimedProfiles.map(
+              (profile) => [profile.claimedDRepBech32, profile] as const,
+            ),
+          ).values(),
+        ]
       : [];
   const selected = profiles.some(
     (profile) => profile.claimedDRepBech32 === selectedId,
