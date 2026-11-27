@@ -118,7 +118,7 @@ for (const theme of ['light', 'dark']) {
       cy.press(Cypress.Keyboard.Keys.ESC);
       cy.get('[data-wallet-trigger]').should('be.focused');
       if (width === 375) {
-        cy.get('header button[aria-label="Menu"]').click();
+        cy.get('.header-mobile-trigger button[aria-haspopup="dialog"]').click();
         cy.get('[role=radiogroup]')
           .contains('[role=radio]', longName)
           .should('have.attr', 'aria-checked', 'true');
