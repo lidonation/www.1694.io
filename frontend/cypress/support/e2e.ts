@@ -55,3 +55,17 @@ beforeEach(() => {
     totalProposals: 1,
   });
 });
+
+// Home is present in shell journeys too; specs override this empty feed as needed.
+beforeEach(() => {
+  const backend = Cypress.expose('backendUrl') as string;
+  cy.intercept('GET', `${backend}/misc/activity?*`, {
+    items: [],
+    nextCursor: null,
+    prevCursor: null,
+    relocated: false,
+    count: 0,
+    updatedGroups: [],
+    headCursor: null,
+  });
+});

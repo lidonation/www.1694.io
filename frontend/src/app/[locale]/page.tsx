@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { LegacyCipRedirect } from '@/components/1694.io/LegacyCipRedirect';
 import { HomeOpening } from '@/components/home/HomeOpening';
+import { HomePanels } from '@/components/home/HomePanels';
 import { siteTitle } from '@/lib/brandMetadata';
 
 export async function generateMetadata({
@@ -20,6 +21,7 @@ export default async function Page() {
     <div className="py-space-8">
       <LegacyCipRedirect />
       <HomeOpening />
+      <HomePanels />
     </div>
   );
 }

@@ -14,10 +14,7 @@ import {
   headerDestinations as routes,
 } from '@/components/layout/header.types';
 import { mobileElsewhere } from '@/components/layout/mobile-menu.types';
-import { useWallet } from '@/context/globalContext';
-import { useGetOwnership } from '@/hooks/useGetOwnership';
-import { useGetAdaHolderCurrentDelegationQuery } from '@/hooks/useGetAdaHolderCurrentDelegationQuery';
-import { useGetSingleDRepQuery } from '@/hooks/useGetSingleDRepQuery';
+import { useConnectedDRep } from '@/hooks/useConnectedDRep';
 
 const actionKeys = ['1', '2', '3', '4', '5', '6', '7'] as const;
 const stepKeys = ['1', '2', '3'] as const;
@@ -26,35 +23,15 @@ const sectionClass = cx('scroll-mt-24', focusRing);
 
 export default function Page() {
   const t = useTranslations('learn.aboutDreps');
-  const { wallet, user } = useWallet();
-  const connected = wallet.isConnected;
-  const profileId =
-    user.dRepProfilesClaimed?.[0]?.claimedDRepBech32 || wallet.dRepIdBech32;
-  const { ownership, isOwnershipLoading, isError } = useGetOwnership({
-    drepId: connected ? profileId || '' : '',
-    voterId: connected
-      ? wallet.dRepIdBech32 || wallet.stakeKeyBech32 || ''
-      : '',
-  });
-  const owner =
-    connected && ownership?.result === true && !isOwnershipLoading && !isError;
   const {
-    currentDelegation,
+    connected,
+    owner,
+    delegation: delegateId,
+    special,
     isCurrentDelegationLoading,
     isCurrentDelegationError,
-  } = useGetAdaHolderCurrentDelegationQuery(
-    connected ? wallet.stakeKey || undefined : undefined,
-  );
-  const delegateId =
-    connected && !isCurrentDelegationLoading && !isCurrentDelegationError
-      ? currentDelegation?.drep_view
-      : undefined;
-  const special =
-    delegateId === 'drep_always_abstain' ||
-    delegateId === 'drep_always_no_confidence';
-  let lookupId = special ? undefined : delegateId || undefined;
-  if (owner) lookupId = profileId || undefined;
-  const { dRep } = useGetSingleDRepQuery(lookupId);
+    dRep,
+  } = useConnectedDRep();
   let chooseTitle = t('chooseTitle');
   if (connected) chooseTitle = t('delegationTitle');
   if (owner) chooseTitle = t('profileTitle');
