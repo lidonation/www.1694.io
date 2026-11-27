@@ -1,5 +1,6 @@
 {
   "compilerOptions": {
+    "resolveJsonModule": true,
     "module": "Node20",
     "declaration": true,
     "removeComments": true,

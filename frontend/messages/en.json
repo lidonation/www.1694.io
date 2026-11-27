@@ -259,7 +259,8 @@
     "errorReason": "The source is unavailable and no saved copy is available. Please try again.",
     "retry": "Try again",
     "savedTitle": "Showing a saved copy",
-    "savedReason": "The source could not be refreshed. The document remains available; its last fetch time is shown in the source details."
+    "savedReason": "The source could not be refreshed. The document remains available; its last fetch time is shown in the source details.",
+    "history": "History of the conversation"
   },
   "homeOpening": {
     "title": "Cardano Voltaire Governance & Treasury Explorer",
@@ -291,6 +292,25 @@
     "treasuryEpoch": "Treasury balance: epoch {epoch}",
     "epochLabel": "Epoch {epoch}",
     "errorDescription": "The rest of the page is still usable. You can search and browse DReps."
+  },
+  "cipHistory": {
+    "title": "History of the conversation",
+    "closed": "Closed",
+    "intro": "The original discussion took place in pull request 380, opened on 17 November 2022 and merged on 30 June 2023. Its last comment was made on 1 July 2024. All 753 comments are preserved here in chronological order: 303 conversation comments and 450 review comments on the text. This is a closed, historical conversation.",
+    "comments": "Comments",
+    "commentBy": "Comment by {author}",
+    "deleted": "Deleted account",
+    "reviewAt": "Review on {path}, line {line}",
+    "outdated": "outdated",
+    "errorTitle": "We could not load the comments",
+    "errorReason": "Your place and any loaded comments are kept. Please try again.",
+    "loading": "Loading comments",
+    "retry": "Try again",
+    "next": "Show the next {count} of {total}",
+    "remaining": "({count} remaining)",
+    "complete": "All comments are shown.",
+    "shown": "{count} of {total} comments shown",
+    "original": "Read the original pull request"
   },
   "homePanels": {
     "visitorTitle": "Are you a DRep?",

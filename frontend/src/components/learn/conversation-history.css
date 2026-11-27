@@ -1,0 +1,70 @@
+.cip-history {
+  overflow-anchor: none;
+}
+.cip-history h2 {
+  scroll-margin-top: 112px;
+}
+.cip-history [data-slot='button'] {
+  height: auto;
+  min-height: 40px;
+  flex-wrap: wrap;
+  white-space: normal;
+  text-align: start;
+  padding-block: 8px;
+}
+.cip-comment-markdown {
+  overflow-wrap: anywhere;
+  line-height: 1.75;
+}
+.cip-comment-markdown :is(p, ul, ol, blockquote, pre, table) {
+  margin-block: 12px;
+}
+.cip-comment-markdown :is(p, ul, ol, blockquote, pre, table):first-child {
+  margin-top: 0;
+}
+.cip-comment-markdown :is(p, ul, ol, blockquote, pre, table):last-child {
+  margin-bottom: 0;
+}
+.cip-comment-markdown :is(ul, ol) {
+  padding-inline-start: 24px;
+}
+.cip-comment-markdown ul {
+  list-style: disc;
+}
+.cip-comment-markdown ol {
+  list-style: decimal;
+}
+.cip-comment-markdown a {
+  color: var(--color-action-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.cip-history a:focus-visible,
+.cip-history article:focus-visible,
+.cip-comment-markdown :is(pre, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-action-primary);
+  outline-offset: 3px;
+}
+.cip-comment-markdown pre {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  padding: 16px;
+  border-radius: 8px;
+  background: var(--color-surface-sunken);
+  white-space: pre;
+  overflow-wrap: normal;
+}
+.cip-comment-markdown code {
+  font-family: monospace;
+  font-size: 0.875em;
+}
+.cip-comment-markdown blockquote {
+  border-inline-start: 3px solid var(--color-border-subtle);
+  padding-inline-start: 16px;
+}
+.cip-comment-markdown :is(th, td) {
+  padding: 8px;
+  border: 1px solid var(--color-border-subtle);
+  text-align: start;
+}

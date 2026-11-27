@@ -259,7 +259,8 @@
     "errorReason": "Chanzo hakipatikani na hakuna nakala iliyohifadhiwa. Tafadhali jaribu tena.",
     "retry": "Jaribu tena",
     "savedTitle": "Inaonyesha nakala iliyohifadhiwa",
-    "savedReason": "Chanzo hakikuweza kusasishwa. Hati bado inapatikana; muda wa mwisho wa kuipakua unaonyeshwa katika maelezo ya chanzo."
+    "savedReason": "Chanzo hakikuweza kusasishwa. Hati bado inapatikana; muda wa mwisho wa kuipakua unaonyeshwa katika maelezo ya chanzo.",
+    "history": "Historia ya mazungumzo"
   },
   "homeOpening": {
     "title": "Kichunguzi cha Utawala na Hazina cha Cardano Voltaire",
@@ -291,6 +292,25 @@
     "treasuryEpoch": "Salio la hazina: epoch {epoch}",
     "epochLabel": "Epoch {epoch}",
     "errorDescription": "Sehemu nyingine za ukurasa bado zinatumika. Unaweza kutafuta na kuvinjari DReps."
+  },
+  "cipHistory": {
+    "title": "Historia ya mazungumzo",
+    "closed": "Yamefungwa",
+    "intro": "Majadiliano ya awali yalifanyika katika pull request 380, iliyofunguliwa tarehe 17 Novemba 2022 na kuunganishwa tarehe 30 Juni 2023. Maoni ya mwisho yaliwekwa tarehe 1 Julai 2024. Maoni yote 753 yamehifadhiwa hapa kwa mpangilio wa muda: maoni 303 ya mazungumzo na maoni 450 ya ukaguzi wa maandishi. Haya ni mazungumzo ya kihistoria yaliyofungwa.",
+    "comments": "Maoni",
+    "commentBy": "Maoni ya {author}",
+    "deleted": "Akaunti iliyofutwa",
+    "reviewAt": "Ukaguzi wa {path}, mstari {line}",
+    "outdated": "toleo la zamani",
+    "errorTitle": "Hatukuweza kupakia maoni",
+    "errorReason": "Nafasi yako na maoni yaliyopakiwa vimehifadhiwa. Tafadhali jaribu tena.",
+    "loading": "Inapakia maoni",
+    "retry": "Jaribu tena",
+    "next": "Onyesha {count} yanayofuata kati ya {total}",
+    "remaining": "({count} yamebaki)",
+    "complete": "Maoni yote yanaonyeshwa.",
+    "shown": "Maoni {count} kati ya {total} yanaonyeshwa",
+    "original": "Soma pull request ya awali"
   },
   "homePanels": {
     "visitorTitle": "Are you a DRep?",

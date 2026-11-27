@@ -141,3 +141,21 @@ describe('CIP reader', () => {
     expect(screen.getByText('2026-11-26 17:00 UTC')).toBeInTheDocument();
   });
 });
+
+it('includes the history anchor even when the document source is unavailable', () => {
+  render(
+    <NextIntlClientProvider locale="en" messages={messages}>
+      <CipReader
+        state={{ kind: 'error' }}
+        history={
+          <section>
+            <h2 id="history-of-the-conversation">History</h2>
+          </section>
+        }
+      />
+    </NextIntlClientProvider>,
+  );
+  expect(
+    screen.getByRole('link', { name: 'History of the conversation' }),
+  ).toHaveAttribute('href', '#history-of-the-conversation');
+});

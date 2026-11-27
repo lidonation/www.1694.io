@@ -1,4 +1,6 @@
 // Server component: the document is parsed and rendered on the server only.
+import type { ReactNode } from 'react';
+import { HISTORY_ID } from '@/lib/cip1694/history';
 import { useTranslations } from 'next-intl';
 import { Alert } from '@/components/ui/Alert';
 import { Badge } from '@/components/ui/Badge';
@@ -26,14 +28,16 @@ function timestamp(value: string) {
 
 export default function CipReader({
   state,
+  history,
 }: {
   state: CipReaderState | { kind: 'loading' };
+  history?: ReactNode;
 }) {
   const t = useTranslations('cipReader');
   const document = state.kind === 'ready' ? state.document : null;
   return (
     <div className="cip-reader">
-      <header className="cip-head flex flex-col gap-4">
+      <div className="cip-head flex flex-col gap-4">
         <Breadcrumbs
           items={[
             { label: t('home'), href: '/' },
@@ -48,7 +52,7 @@ export default function CipReader({
         >
           {document?.title ?? t('subtitle')}
         </p>
-      </header>
+      </div>
       {document ? (
         <aside
           className="cip-source flex flex-col gap-4"
@@ -96,9 +100,16 @@ export default function CipReader({
           <p className="type-caption text-text-secondary">{t('newTab')}</p>
         </aside>
       ) : null}
-      {document ? (
+      {document || history ? (
         <TableOfContents
-          headings={contentsHeadings(getHeadings(document.markdown))}
+          headings={[
+            ...(document
+              ? contentsHeadings(getHeadings(document.markdown))
+              : []),
+            ...(history
+              ? [{ id: HISTORY_ID, text: t('history'), depth: 2 }]
+              : []),
+          ]}
           label={t('contents')}
         />
       ) : null}
@@ -143,6 +154,7 @@ export default function CipReader({
             />
           </>
         ) : null}
+        {history}
       </div>
     </div>
   );

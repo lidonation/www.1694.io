@@ -60,7 +60,9 @@ describe('Home opening and Governance Outlook', () => {
         });
         cy.contains('812 / 1,204').should('be.visible');
         cy.get('h1').should('be.visible');
-        cy.get('.home-opening').screenshot(`home-opening-${width}-${theme}`);
+        cy.get('.home-opening')
+          .should('have.length', 1)
+          .screenshot(`home-opening-${width}-${theme}`);
         cy.get('.home-opening').then(($opening) => {
           const element = $opening[0];
           expect(element.scrollWidth).to.be.at.most(element.clientWidth);

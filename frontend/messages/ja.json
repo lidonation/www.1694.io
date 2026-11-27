@@ -259,7 +259,8 @@
     "errorReason": "ソースに接続できず、保存済みのコピーもありません。もう一度お試しください。",
     "retry": "再試行",
     "savedTitle": "保存済みのコピーを表示しています",
-    "savedReason": "ソースを更新できませんでした。文書は引き続き閲覧できます。最終取得日時はソースの詳細に表示されます。"
+    "savedReason": "ソースを更新できませんでした。文書は引き続き閲覧できます。最終取得日時はソースの詳細に表示されます。",
+    "history": "議論の履歴"
   },
   "homeOpening": {
     "title": "Cardano Voltaire ガバナンス&トレジャリー エクスプローラー",
@@ -291,6 +292,25 @@
     "treasuryEpoch": "トレジャリー残高: エポック{epoch}",
     "epochLabel": "エポック{epoch}",
     "errorDescription": "ページの他の機能は引き続き利用できます。DRepを検索、閲覧できます。"
+  },
+  "cipHistory": {
+    "title": "議論の履歴",
+    "closed": "終了",
+    "intro": "元の議論はプルリクエスト380で行われました。2022年11月17日に開始され、2023年6月30日にマージされました。最後のコメントは2024年7月1日です。会話のコメント303件と本文へのレビューコメント450件、計753件を時系列で保存しています。これは終了した歴史的な議論です。",
+    "comments": "コメント",
+    "commentBy": "{author}のコメント",
+    "deleted": "削除されたアカウント",
+    "reviewAt": "{path}の{line}行目へのレビュー",
+    "outdated": "旧版",
+    "errorTitle": "コメントを読み込めませんでした",
+    "errorReason": "読んでいた位置と読み込み済みのコメントは保持されます。もう一度お試しください。",
+    "loading": "コメントを読み込み中",
+    "retry": "再試行",
+    "next": "全{total}件のうち次の{count}件を表示",
+    "remaining": "（残り{count}件）",
+    "complete": "すべてのコメントを表示しました。",
+    "shown": "{total}件中{count}件を表示",
+    "original": "元のプルリクエストを読む"
   },
   "homePanels": {
     "visitorTitle": "Are you a DRep?",
