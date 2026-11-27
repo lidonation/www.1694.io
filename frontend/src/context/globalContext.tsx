@@ -1244,12 +1244,10 @@ export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
       )}
 
       {modalState.usernameModal.isOpen && (
-        <div className="blur-container fixed top-0 left-0 z-50 flex h-screen w-full items-center justify-center">
-          <GovToolUserNameModal
-            hideCloseButton={modalState.usernameModal.hideCloseButton}
-            onClose={() => closeModal(ModalType.USERNAME)}
-          />
-        </div>
+        <GovToolUserNameModal
+          hideCloseButton={modalState.usernameModal.hideCloseButton}
+          onClose={() => closeModal(ModalType.USERNAME)}
+        />
       )}
 
       {modalState.actionModal.isOpen && modalState.actionModal.props && (
@@ -1264,12 +1262,10 @@ export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
       {modalState.saveJwtModal.isOpen &&
         modalState.saveJwtModal.jwt &&
         modalState.saveJwtModal.stakeKeyBech32 && (
-          <div className="blur-container fixed top-0 left-0 z-50 flex h-screen w-full items-center justify-center">
-            <SaveJwtModal
-              {...modalState.saveJwtModal}
-              onClose={() => closeModal(ModalType.SAVE_JWT)}
-            />
-          </div>
+          <SaveJwtModal
+            {...modalState.saveJwtModal}
+            onClose={() => closeModal(ModalType.SAVE_JWT)}
+          />
         )}
 
       {modalState.txnModal.txnModalState.isOpen && (
