@@ -131,6 +131,9 @@ describe('Ongoing workstreams', () => {
             );
           },
         });
+        cy.get('nav[aria-label="Contents"] [aria-current="location"]').should(
+          'exist',
+        );
         cy.get(
           'nav[aria-label="Contents"] a[href="#ongoing-workstreams"]',
         ).click();

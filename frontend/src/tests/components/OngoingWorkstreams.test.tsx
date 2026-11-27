@@ -51,6 +51,7 @@ describe('ongoing workstreams', () => {
             ...group,
             name: 'Amaru from the canonical record',
             page: '/cardano-mbos-groups/amaru',
+            logo: '/images/amaru.svg',
           }
         : group,
     );
@@ -59,6 +60,11 @@ describe('ongoing workstreams', () => {
         <OngoingWorkstreams content={data} carriers={carriers} />
       </NextIntlClientProvider>,
     );
+    expect(
+      screen
+        .getByRole('article', { name: 'Amaru node development, 2026' })
+        .querySelector('img'),
+    ).toHaveAttribute('alt', '');
     expect(
       screen.getByRole('link', { name: 'Amaru from the canonical record' }),
     ).toHaveAttribute('href', '/en/cardano-mbos-groups/amaru');

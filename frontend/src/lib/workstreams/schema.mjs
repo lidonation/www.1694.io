@@ -80,13 +80,30 @@ export function parseWorkstreams(value, carriers) {
         !groups.some((g) => g.slug === item.group)
       )
         throw new Error(`Unknown carrying group: ${item.group}`);
+      if (
+        typeof item.group === 'object' &&
+        groups.some(
+          (g) => g.name.toLowerCase() === item.group.name.toLowerCase(),
+        )
+      )
+        throw new Error(
+          'Use the carrying group slug instead of copying its identity',
+        );
       if (item.checked > result.compiled)
         throw new Error('Checked date cannot be after compilation');
     }
   });
   for (const group of groups) {
-    if (group.projectOf && !groups.some((g) => g.slug === group.projectOf))
-      throw new Error(`Unknown parent group: ${group.projectOf}`);
+    const visited = new Set([group.slug]);
+    let parent = group.projectOf;
+    while (parent) {
+      if (visited.has(parent))
+        throw new Error(`Cyclic parent group: ${parent}`);
+      visited.add(parent);
+      const record = groups.find((g) => g.slug === parent);
+      if (!record) throw new Error(`Unknown parent group: ${parent}`);
+      parent = record.projectOf;
+    }
   }
   return result;
 }

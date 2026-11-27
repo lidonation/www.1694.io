@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import content from '../../../content/workstreams.en.json';
 import groups from '../../../content/groups.json';
 import {
@@ -59,4 +59,37 @@ describe('editable workstreams content', () => {
     expect(() => parseWorkstreams(value, groups)).toThrow();
     expect(() => parseWorkstreams(content, [...groups, groups[0]])).toThrow();
   });
+});
+
+it('exports the normalized carrier registry consumed by the renderer', async () => {
+  const padded = groups.map((group) => ({ ...group, slug: ` ${group.slug} ` }));
+  vi.resetModules();
+  vi.doMock('../../../content/groups.json', () => ({ default: padded }));
+  try {
+    const { carriers } = await import('@/lib/workstreams/content');
+    expect(carriers.find((group) => group.slug === 'amaru')?.name).toBe(
+      'Amaru',
+    );
+  } finally {
+    vi.doUnmock('../../../content/groups.json');
+    vi.resetModules();
+  }
+});
+
+it.each(['self', 'cycle'])('rejects %s-referencing parent groups', (kind) => {
+  const cyclic = structuredClone(groups);
+  cyclic.find((group) => group.slug === 'amaru')!.projectOf =
+    kind === 'self' ? 'amaru' : 'pragma';
+  if (kind === 'cycle')
+    cyclic.find((group) => group.slug === 'pragma')!.projectOf = 'amaru';
+  expect(() => parseWorkstreams(content, cyclic)).toThrow(/parent|cycle/i);
+});
+
+it('requires a registry reference instead of copying a known carrying group', () => {
+  const value = copy();
+  value.sections[0].items[0].group = {
+    name: 'Amaru',
+    address: 'https://amaru.global/',
+  };
+  expect(() => parseWorkstreams(value, groups)).toThrow();
 });
