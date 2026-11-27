@@ -16,7 +16,9 @@ export type AlertProps = {
 };
 export type StatePanelProps = {
   title: string;
-  children: string;
+  children: ReactNode;
+  headingLevel?: 1 | 2 | 3;
+  variant?: 'panel' | 'page';
   actions?:
     readonly [] | readonly [ButtonProps] | readonly [ButtonProps, ButtonProps];
 };

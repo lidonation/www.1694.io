@@ -6,6 +6,8 @@ This document tracks the iterative loops of Spec-Driven Development for the 1694
 
 ### In Progress
 
+- **System pages (#269)**: Localized not-found, unknown DRep, section skeleton and retryable error states implemented inside the shared shell for release review. Community translation review remains #270; not yet merged.
+
 - **Site-wide activity API (#262)**: Mixed public feed, bidirectional microsecond cursors, anchored opening, uncached polling head and opt-in UTC-day delegation groups implemented locally. Publication and concurrent operator index setup are pending; existing full-backend e2e failures remain. See [API contract](specs/site-wide-activity.md).
 
 - **Reader and placeholder routes (#260)**: CIP reader relocated without redesign, known home fragments forwarded, and three localized coming-later routes implemented for release review. Home remains minimal until its redesign lands; reader redesign stays #266. See [route contract](reader-routes.md).

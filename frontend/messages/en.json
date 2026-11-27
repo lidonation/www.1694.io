@@ -131,7 +131,25 @@
     }
   },
   "system": {
-    "notFound": "Page not found"
+    "error404": "Error 404",
+    "notFound": "Page not found",
+    "addressMissing": "There is no page at this address:",
+    "browseDReps": "Browse all DReps",
+    "goHome": "Go to home",
+    "home": "Home",
+    "dreps": "DReps",
+    "unknownDRep": "No DRep with this ID",
+    "lookedUpOn": "Looked up on",
+    "unknownDRepHint": "No DRep on this network has this ID. Check it for typos, or search the directory by name.",
+    "searchDReps": "Search DReps",
+    "search": "Search",
+    "couldNotLoad": "We could not load this page",
+    "loadReason": "The data source did not respond.",
+    "settingsSafe": "Your wallet and settings are not affected.",
+    "tryAgain": "Try again",
+    "loadingDReps": "Loading DReps…",
+    "loadingVoter": "Loading voter…",
+    "loadingPage": "Loading page…"
   },
   "common": {
     "loading": "Loading…",

@@ -131,7 +131,25 @@
     }
   },
   "system": {
-    "notFound": "Không tìm thấy trang"
+    "error404": "Lỗi 404",
+    "notFound": "Không tìm thấy trang",
+    "addressMissing": "Không có trang nào tại địa chỉ này:",
+    "browseDReps": "Xem tất cả DRep",
+    "goHome": "Về trang chủ",
+    "home": "Trang chủ",
+    "dreps": "DRep",
+    "unknownDRep": "Không có DRep với ID này",
+    "lookedUpOn": "Đã tra cứu trên",
+    "unknownDRepHint": "Không có DRep nào trên mạng này mang ID này. Hãy kiểm tra lỗi nhập hoặc tìm theo tên trong danh sách.",
+    "searchDReps": "Tìm DRep",
+    "search": "Tìm kiếm",
+    "couldNotLoad": "Không thể tải trang này",
+    "loadReason": "Nguồn dữ liệu không phản hồi.",
+    "settingsSafe": "Ví và cài đặt của bạn không bị ảnh hưởng.",
+    "tryAgain": "Thử lại",
+    "loadingDReps": "Đang tải DRep…",
+    "loadingVoter": "Đang tải người bỏ phiếu…",
+    "loadingPage": "Đang tải trang…"
   },
   "common": {
     "loading": "Đang tải…",

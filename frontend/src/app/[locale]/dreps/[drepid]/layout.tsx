@@ -2,11 +2,13 @@
 import DRepProfileBar from '@/components/atoms/DrepProfileBar';
 import DrepTabGroup from '@/components/atoms/DrepTabGroup';
 import { useState } from 'react';
-import { Box, Grow } from '@mui/material';
+import { Box } from '@mui/material';
 import { useGetSingleDRepQuery } from '@/hooks/useGetSingleDRepQuery';
 import { useParams } from 'next/navigation';
 import { useLocale } from 'next-intl';
 import NotFound from './not-found';
+import RouteError from '../../error';
+import Loading from './loading';
 import BreadCrumbs from '@/components/molecules/BreadCrumbs';
 import { useWallet } from '@/context/globalContext';
 import { convertDrepPhraseToCIP105Legacy } from '@/lib';
@@ -18,7 +20,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
   const { drepid } = useParams();
   const locale = useLocale();
-  const { dRep, isDRepLoading, fetchError } = useGetSingleDRepQuery(
+  const { dRep, isDRepLoading, fetchError, refetch } = useGetSingleDRepQuery(
     drepid.toString(),
   );
   const isOwner = dRepProfilesClaimed?.some(
@@ -29,15 +31,18 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
   const currentUserIsDrepOwner = dRep?.drep_id && isOwner;
 
-  if (!isDRepLoading && fetchError?.response?.status === 404) {
+  if (isDRepLoading) return <Loading />;
+  if (fetchError?.response?.status === 404)
+    return <NotFound key={drepid.toString()} />;
+  if (fetchError)
     return (
-      <Grow in={true}>
-        <Box>
-          <NotFound />
-        </Box>
-      </Grow>
+      <RouteError
+        error={fetchError}
+        reset={() => {
+          void refetch();
+        }}
+      />
     );
-  }
 
   return (
     <Box>

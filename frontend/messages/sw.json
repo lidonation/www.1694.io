@@ -131,7 +131,25 @@
     }
   },
   "system": {
-    "notFound": "Ukurasa haujapatikana"
+    "error404": "Hitilafu 404",
+    "notFound": "Ukurasa haujapatikana",
+    "addressMissing": "Hakuna ukurasa kwenye anwani hii:",
+    "browseDReps": "Tazama DReps wote",
+    "goHome": "Nenda kwenye ukurasa wa mwanzo",
+    "home": "Mwanzo",
+    "dreps": "DReps",
+    "unknownDRep": "Hakuna DRep mwenye kitambulisho hiki",
+    "lookedUpOn": "Imetafutwa kwenye",
+    "unknownDRepHint": "Hakuna DRep kwenye mtandao huu mwenye kitambulisho hiki. Angalia makosa ya kuandika, au tafuta kwa jina kwenye orodha.",
+    "searchDReps": "Tafuta DReps",
+    "search": "Tafuta",
+    "couldNotLoad": "Hatukuweza kupakia ukurasa huu",
+    "loadReason": "Chanzo cha data hakikujibu.",
+    "settingsSafe": "Pochi na mipangilio yako haijaathiriwa.",
+    "tryAgain": "Jaribu tena",
+    "loadingDReps": "Inapakia DReps…",
+    "loadingVoter": "Inapakia mpiga kura…",
+    "loadingPage": "Inapakia ukurasa…"
   },
   "common": {
     "loading": "Inapakia…",
