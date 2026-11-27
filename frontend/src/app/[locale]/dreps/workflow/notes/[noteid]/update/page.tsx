@@ -15,7 +15,7 @@ const page = ({ params }: PageProps) => {
   const {
     wallet: { isConnected },
   } = useWallet();
-  const { openModal, closeModal } = useModals();
+  const { openModal } = useModals();
   const [initialValues, setInitialValues] = useState(null);
 
   //displays or hides modal only if in form page
@@ -34,9 +34,6 @@ const page = ({ params }: PageProps) => {
       }
     };
     fetchNoteAndCheckLogin();
-    return () => {
-      closeModal(ModalType.WALLET_LIST);
-    };
   }, []);
   return (
     <div>

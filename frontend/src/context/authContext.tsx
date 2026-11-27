@@ -8,7 +8,7 @@ import React, {
   useRef,
 } from 'react';
 import { authService, AuthenticationService } from '../auth/authService';
-import { AuthMethod, AccountInfo } from '../../types/auth';
+import { AuthMethod, AccountInfo, AuthResult } from '../../types/auth';
 import { CardanoApiWallet } from '@/models/wallet';
 import { postAutoClaimProfile } from '@/services/requests/postAutoClaimProfile';
 
@@ -23,10 +23,7 @@ interface AuthContextType {
   authenticate: (
     method: AuthMethod | string,
     params?: any,
-  ) => Promise<{
-    success: boolean;
-    error?: string;
-  }>;
+  ) => Promise<AuthResult>;
   logout: () => Promise<void>;
 }
 
@@ -55,6 +52,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({
   service = authService,
 }) => {
   const hasReconnected = useRef(false);
+  const authenticationAttempt = useRef(0);
   const [walletBeingConnected, setWalletBeingConnected] = useState<
     string | null
   >(null);
@@ -111,18 +109,20 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({
   const authenticate = async (
     method: AuthMethod | string,
     params?: any,
-  ): Promise<{
-    success: boolean;
-    error?: string;
-  }> => {
+  ): Promise<AuthResult> => {
+    const attempt = ++authenticationAttempt.current;
     setIsAuthenticating(true);
     setAuthError(null);
 
     try {
       if (method === AuthMethod.HOT_WALLET) {
-        setWalletBeingConnected(params);
+        setWalletBeingConnected(
+          typeof params === 'string' ? params : params?.walletName,
+        );
       }
       const result = await service.authenticate(method, params);
+      if (attempt !== authenticationAttempt.current)
+        return { success: false, outcome: { kind: 'cancelled' } };
 
       if (result.success) {
         setIsAuthenticated(true);
@@ -133,10 +133,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({
         }
         setWalletBeingConnected(null);
         //atempt to auto-claim profile if applicable
-        return {
-          success: true,
-          error: null,
-        };
+        return result;
       } else {
         setAuthError(result.error || 'Authentication failed');
         setIsAuthenticated(false);
@@ -144,12 +141,11 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({
         setActiveProvider(null);
         setWalletApi(undefined);
         setWalletBeingConnected(null);
-        return {
-          success: false,
-          error: result.error || 'Authentication failed',
-        };
+        return result;
       }
     } catch (error) {
+      if (attempt !== authenticationAttempt.current)
+        return { success: false, outcome: { kind: 'cancelled' } };
       const errorMessage =
         error instanceof Error ? error.message : String(error);
       setAuthError(errorMessage);
@@ -163,7 +159,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({
         error: errorMessage,
       };
     } finally {
-      setIsAuthenticating(false);
+      if (attempt === authenticationAttempt.current) setIsAuthenticating(false);
     }
   };
 

@@ -99,6 +99,9 @@ export type TableProps<Row> = {
 };
 
 export type ModalProps = {
+  size?: 'default' | 'wallet';
+  focusTitle?: boolean;
+  hideCloseButton?: boolean;
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
