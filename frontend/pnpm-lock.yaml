@@ -341,6 +341,9 @@ importers:
       cypress:
         specifier: 16.3.0
         version: 16.3.0
+      cypress-axe:
+        specifier: 1.7.0
+        version: 1.7.0(axe-core@4.14.1)(cypress@16.3.0)
       eslint:
         specifier: 10.15.0
         version: 10.15.0(jiti@2.7.0)(supports-color@8.1.1)
@@ -2362,6 +2365,13 @@ packages:
 
   csstype@3.2.4:
     resolution: {integrity: sha512-PoKaoPzQapnEoqUSnHx1u6W6ku8CVEgKsnpmmzU3m1nwkidpPBQ8V/Zq2+bWNrsOKoKLwTGdbx6xF7BXP1zLVQ==}
+
+  cypress-axe@1.7.0:
+    resolution: {integrity: sha512-zzJpvAAjauEB3GZl0KYXb8i3w6MztWAt2WM3czYTFyNVC30alDmqCm9E7GwZ4bgkldZJlmHakaVEyu73R5St4w==}
+    engines: {node: '>=10'}
+    peerDependencies:
+      axe-core: ^3 || ^4
+      cypress: ^10 || ^11 || ^12 || ^13 || ^14 || ^15
 
   cypress@16.3.0:
     resolution: {integrity: sha512-h5qq6G9wgNEMWEUFejeBwj7fzwJljrO54n3wAa7yW2Q/8ORnkq4tQBqUhY4g9UM5uOazKmr4ay8YcKi+SJJ1ng==}
@@ -6989,6 +6999,11 @@ snapshots:
   css.escape@1.5.1: {}
 
   csstype@3.2.4: {}
+
+  cypress-axe@1.7.0(axe-core@4.14.1)(cypress@16.3.0):
+    dependencies:
+      axe-core: 4.14.1
+      cypress: 16.3.0
 
   cypress@16.3.0:
     dependencies:

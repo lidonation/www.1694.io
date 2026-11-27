@@ -1,3 +1,8 @@
+import {
+  ARCHIVE_PAGE_SIZE,
+  cipSourceSnapshot,
+  startArchiveFixture,
+} from "../browser-archive.mjs";
 import { setTimeout as delay } from "node:timers/promises";
 import assert from "node:assert/strict";
 import {
@@ -36,6 +41,7 @@ async function exercise(overrides = {}) {
   const dir = await mkdtemp(join(tmpdir(), "browser-runner-"));
   const port = await unusedPort();
   const url = `http://127.0.0.1:${port}`;
+  const backend = `http://127.0.0.1:${await unusedPort()}`;
   try {
     await writeFile(
       join(dir, "pnpm"),
@@ -43,6 +49,12 @@ async function exercise(overrides = {}) {
 const fs = require('node:fs');
 const args = process.argv.slice(2);
 fs.appendFileSync(process.env.CALL_LOG, args.join(' ') + '\\n');
+if (args[0] === 'build') {
+  const cache = process.env.CIP1694_CACHE_DIR;
+  const snapshot = JSON.parse(fs.readFileSync(require('node:path').join(cache, 'last-good.json')));
+  if (!snapshot.markdown.includes('## Abstract') || !snapshot.title || snapshot.commit.length !== 40) process.exit(10);
+  fs.writeFileSync(process.env.CACHE_LOG, cache);
+}
 if (args[0] === 'start') {
   if (process.env.FAIL_START) process.exit(9);
   require('node:http').createServer((req,res) => res.end('ready')).listen(${port}, '127.0.0.1');
@@ -61,9 +73,10 @@ else if (args[0] === 'exec') {
         ...process.env,
         PATH: `${dir}:${process.env.PATH}`,
         CALL_LOG: join(dir, "calls"),
+        CACHE_LOG: join(dir, "cache"),
         CYPRESS_BASE_URL: url,
-        CYPRESS_BACKEND_URL: "http://127.0.0.1:8000",
-        NEXT_PUBLIC_BASE_URL_API: "http://127.0.0.1:8000",
+        CYPRESS_BACKEND_URL: backend,
+        NEXT_PUBLIC_BASE_URL_API: backend,
         ...overrides,
       },
       stdio: ["ignore", "pipe", "pipe"],
@@ -77,7 +90,19 @@ else if (args[0] === 'exec') {
     });
     const [code] = await once(child, "exit");
     await assert.rejects(fetch(url), "server must not survive the runner");
+    await assert.rejects(
+      fetch(backend),
+      "fixture API must not survive the runner",
+    );
     const calls = await readFile(join(dir, "calls"), "utf8").catch(() => "");
+    const sourceCache = await readFile(join(dir, "cache"), "utf8").catch(
+      () => "",
+    );
+    if (sourceCache)
+      await assert.rejects(
+        readFile(join(sourceCache, "last-good.json")),
+        "source cache must be removed",
+      );
     return { code, calls, output };
   } finally {
     await rm(dir, { recursive: true, force: true });
@@ -242,3 +267,103 @@ exports.run = async () => {
     },
   );
 }
+
+test("an explicit local Chrome path reaches Cypress without changing CI defaults", async () => {
+  const result = await exercise({ CYPRESS_BROWSER: "/test/chrome" });
+  assert.equal(result.code, 0, result.output);
+  assert.match(result.calls, /exec cypress run --browser \/test\/chrome/);
+});
+
+test("serves pinned, paginated archive data and rejects unexpected requests", async () => {
+  const fixture = await startArchiveFixture("http://127.0.0.1:0");
+  try {
+    const first = await fetch(`${fixture.origin}/cip1694/history?page=1`).then(
+      (r) => r.json(),
+    );
+    const second = await fetch(`${fixture.origin}/cip1694/history?page=2`).then(
+      (r) => r.json(),
+    );
+    assert.equal(first.total, 753);
+    assert.equal(first.pageSize, ARCHIVE_PAGE_SIZE);
+    assert.equal(first.comments.length, 20);
+    assert.equal(second.page, 2);
+    assert.equal(second.comments.length, 20);
+    assert.notEqual(first.comments[0].id, second.comments[0].id);
+    assert.equal(
+      (await fetch(`${fixture.origin}/cip1694/history?page=0`)).status,
+      400,
+    );
+    assert.equal(
+      (await fetch(`${fixture.origin}/cip1694/history?page=1e2`)).status,
+      400,
+    );
+    assert.equal(
+      (await fetch(`${fixture.origin}/cip1694/history?page=1&page=2`)).status,
+      400,
+    );
+    assert.equal((await fetch(`${fixture.origin}/dreps`)).status, 404);
+    assert.equal(
+      (await fetch(`${fixture.origin}/cip1694/history`, { method: "POST" }))
+        .status,
+      404,
+    );
+  } finally {
+    await fixture.close();
+  }
+  await assert.rejects(fetch(fixture.origin));
+});
+
+test("never binds an external or ambiguous API origin", async () => {
+  for (const origin of [
+    "https://example.com",
+    "http://0.0.0.0:8000",
+    "http://127.0.0.1:8000/path",
+    "http://user@127.0.0.1:8000",
+  ]) {
+    await assert.rejects(startArchiveFixture(origin), /loopback/);
+  }
+});
+
+test("refuses an occupied fixture port without stopping the original server", async () => {
+  const fixture = await startArchiveFixture("http://127.0.0.1:0");
+  try {
+    await assert.rejects(startArchiveFixture(fixture.origin), /EADDRINUSE/);
+    assert.equal(
+      (await fetch(`${fixture.origin}/cip1694/history`)).status,
+      200,
+    );
+  } finally {
+    await fixture.close();
+  }
+});
+
+test("matches the backend archive page size", async () => {
+  const controller = await readFile(
+    new URL(
+      "../../backend/src/cip-history/history.controller.ts",
+      import.meta.url,
+    ),
+    "utf8",
+  );
+  assert.match(controller, new RegExp(`PAGE_SIZE = ${ARCHIVE_PAGE_SIZE};`));
+});
+
+test("builds the reader cache from fixture front matter", () => {
+  const snapshot = cipSourceSnapshot(
+    "---\nTitle: On-chain governance\nStatus: Active\nCreated: 2022-11-18\n---\n## Abstract\n\nText.\n",
+    new Date("2026-11-27T12:00:00Z"),
+  );
+  assert.equal(snapshot.title, "On-chain governance");
+  assert.equal(snapshot.status, "Active");
+  assert.equal(snapshot.created, "2022-11-18");
+  assert.equal(snapshot.fetchedAt, "2026-11-27T12:00:00.000Z");
+  assert.match(snapshot.markdown, /^## Abstract[\s\S]*long-code-/);
+});
+
+test("names the fixture problem instead of failing on a null match", () => {
+  assert.throws(() => cipSourceSnapshot("## Abstract\n"), /front matter/);
+  assert.throws(
+    () => cipSourceSnapshot("---\nTitle: CIP\nStatus: Active\n---\nBody\n"),
+    /missing Created/,
+  );
+});

@@ -16,6 +16,7 @@ export const Background = ({
   const content = (
     <>
       <img
+        alt=""
         height={isMobile ? 600 : 'auto'}
         src="/img/bgorange.png"
         style={{
@@ -29,6 +30,7 @@ export const Background = ({
       />
       {children}
       <img
+        alt=""
         height={isMobile ? 600 : 'auto'}
         src="/img/bgblue.png"
         style={{

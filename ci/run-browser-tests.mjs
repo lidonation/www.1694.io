@@ -2,6 +2,10 @@ import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
+import { mkdtemp, readFile, writeFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { cipSourceSnapshot, startArchiveFixture } from "./browser-archive.mjs";
 
 const frontend = fileURLToPath(new URL("../frontend/", import.meta.url));
 const started = Date.now();
@@ -23,6 +27,8 @@ env.CYPRESS_BASE_URL ||= "http://127.0.0.1:3000";
 env.CYPRESS_BACKEND_URL ||= "http://127.0.0.1:8000";
 env.NEXT_PUBLIC_BASE_URL_API ||= env.CYPRESS_BACKEND_URL;
 
+let archiveFixture;
+let sourceCache;
 let server;
 let current;
 const signals = new AbortController();
@@ -91,6 +97,18 @@ try {
   probe.listen(Number(url.port || 80), url.hostname);
   await once(probe, "listening");
   await new Promise((resolve) => probe.close(resolve));
+  // A full pinned document keeps SSR independent of GitHub availability.
+  sourceCache = await mkdtemp(join(tmpdir(), "cip-browser-"));
+  env.CIP1694_CACHE_DIR = sourceCache;
+  const source = await readFile(
+    join(frontend, "src/tests/fixtures/cip1694.md"),
+    "utf8",
+  );
+  await writeFile(
+    join(sourceCache, "last-good.json"),
+    JSON.stringify(cipSourceSnapshot(source)),
+  );
+  archiveFixture = await startArchiveFixture(env.CYPRESS_BACKEND_URL);
   await command(["build"]);
   server = launch([
     "start",
@@ -126,13 +144,21 @@ try {
     }
     await delay(250, undefined, { signal: signals.signal });
   }
-  await command(["exec", "cypress", "run", "--browser", "chrome"]);
+  await command([
+    "exec",
+    "cypress",
+    "run",
+    "--browser",
+    env.CYPRESS_BROWSER || "chrome",
+  ]);
 } catch (error) {
   console.error(error.message);
   process.exitCode = 1;
 } finally {
   await stop(current);
   await stop(server);
+  if (archiveFixture) await archiveFixture.close();
+  if (sourceCache) await rm(sourceCache, { recursive: true, force: true });
   console.log(
     `Browser build + suite: ${((Date.now() - started) / 1000).toFixed(1)}s`,
   );

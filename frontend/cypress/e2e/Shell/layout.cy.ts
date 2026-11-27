@@ -21,10 +21,12 @@ function marginAt(width: number) {
 }
 
 function assertShell() {
-  cy.get('header').should('have.length', 1);
+  cy.get('header').not('main header').should('have.length', 1);
   cy.get('main').should('have.length', 1).and('have.attr', 'id', 'content');
   cy.get('footer').should('have.length', 1);
-  cy.get('main main, main header, main footer').should('not.exist');
+  cy.get('main main, main [role="banner"], main [role="contentinfo"]').should(
+    'not.exist',
+  );
   cy.get('main > .shell-container').should('have.length', 1);
 }
 

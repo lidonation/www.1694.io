@@ -72,7 +72,9 @@ describe('header dropdowns', () => {
         cy.get(
           `header button[aria-label="Theme: ${theme === 'dark' ? 'Dark' : 'Light'}"]`,
         ).should('exist');
-        cy.get('[data-testid=header-wallet-button]').focus();
+        cy.get('[data-testid=header-wallet-button]')
+          .should('have.length', 1)
+          .focus();
         cy.press(Cypress.Keyboard.Keys.SPACE);
         fits('[role=menu][aria-label=Wallet]', width);
         cy.get('[role=menu]')
@@ -105,7 +107,9 @@ describe('header dropdowns', () => {
           'aria-expanded',
           'false',
         );
-        cy.get('[data-testid=header-notifications-button]').focus();
+        cy.get('[data-testid=header-notifications-button]')
+          .should('have.length', 1)
+          .focus();
         enter();
         fits('[role=dialog][aria-labelledby]', width);
         cy.contains(
