@@ -6,7 +6,8 @@ describe('Learn CIP-1694 entry', () => {
       cy.get('header [data-slot="navigation-menu-trigger"]').last().click();
       cy.get(`header a[href="/${locale}/learn/cip-1694"]`).click();
       cy.location('pathname').should('eq', `/${locale}/learn/cip-1694`);
-      cy.contains('CIP 1694 - An On-Chain');
+      cy.get('main h1').should('have.text', 'CIP-1694');
+      cy.get('#history-of-the-conversation').should('exist');
     });
   }
 });

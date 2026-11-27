@@ -259,7 +259,8 @@
     "errorReason": "Die Quelle ist nicht erreichbar und es gibt keine gespeicherte Kopie. Bitte erneut versuchen.",
     "retry": "Erneut versuchen",
     "savedTitle": "Gespeicherte Kopie wird angezeigt",
-    "savedReason": "Die Quelle konnte nicht aktualisiert werden. Das Dokument bleibt verfügbar; der letzte Abruf steht in den Quelldetails."
+    "savedReason": "Die Quelle konnte nicht aktualisiert werden. Das Dokument bleibt verfügbar; der letzte Abruf steht in den Quelldetails.",
+    "history": "Geschichte der Diskussion"
   },
   "homeOpening": {
     "title": "Cardano Voltaire Governance- & Treasury-Explorer",
@@ -291,6 +292,25 @@
     "treasuryEpoch": "Treasury-Saldo: Epoche {epoch}",
     "epochLabel": "Epoche {epoch}",
     "errorDescription": "Der Rest der Seite ist weiterhin nutzbar. Sie können DReps suchen und ansehen."
+  },
+  "cipHistory": {
+    "title": "Geschichte der Diskussion",
+    "closed": "Geschlossen",
+    "intro": "Die ursprüngliche Diskussion fand in Pull Request 380 statt, eröffnet am 17. November 2022 und zusammengeführt am 30. Juni 2023. Der letzte Kommentar stammt vom 1. Juli 2024. Alle 753 Kommentare sind hier chronologisch archiviert: 303 Diskussionskommentare und 450 Kommentare zum Text. Dies ist eine abgeschlossene, historische Diskussion.",
+    "comments": "Kommentare",
+    "commentBy": "Kommentar von {author}",
+    "deleted": "Gelöschtes Konto",
+    "reviewAt": "Review zu {path}, Zeile {line}",
+    "outdated": "veraltet",
+    "errorTitle": "Die Kommentare konnten nicht geladen werden",
+    "errorReason": "Ihre Leseposition und bereits geladene Kommentare bleiben erhalten. Bitte versuchen Sie es erneut.",
+    "loading": "Kommentare werden geladen",
+    "retry": "Erneut versuchen",
+    "next": "Die nächsten {count} von {total} anzeigen",
+    "remaining": "({count} verbleibend)",
+    "complete": "Alle Kommentare werden angezeigt.",
+    "shown": "{count} von {total} Kommentaren angezeigt",
+    "original": "Ursprünglichen Pull Request lesen"
   },
   "homePanels": {
     "visitorTitle": "Are you a DRep?",

@@ -6,6 +6,8 @@ This document tracks the iterative loops of Spec-Driven Development for the 1694
 
 ### In Progress
 
+- **CIP-1694 conversation archive (#267)**: All 753 original comments imported into a committed backend archive, paged in the reader with safe markdown and recovery, submitted for release review in [!610](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/merge_requests/610). Live Penpot parity and broader backend e2e infrastructure remain verification limits; not merged or deployed. See [archive contract](implementation/267-conversation-archive.md).
+
 - **System pages (#269)**: Localized not-found, unknown DRep, section skeleton and retryable error states implemented inside the shared shell for release review. Community translation review remains #270; not yet merged.
 
 - **Site-wide activity API (#262)**: Mixed public feed, bidirectional microsecond cursors, anchored opening, uncached polling head and opt-in UTC-day delegation groups implemented locally. Publication and concurrent operator index setup are pending; existing full-backend e2e failures remain. See [API contract](specs/site-wide-activity.md).

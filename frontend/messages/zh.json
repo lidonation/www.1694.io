@@ -259,7 +259,8 @@
     "errorReason": "来源暂时不可用，且没有已保存的副本。请重试。",
     "retry": "重试",
     "savedTitle": "正在显示已保存的副本",
-    "savedReason": "无法刷新来源。文档仍可阅读；最后获取时间显示在来源详情中。"
+    "savedReason": "无法刷新来源。文档仍可阅读；最后获取时间显示在来源详情中。",
+    "history": "讨论历史"
   },
   "homeOpening": {
     "title": "Cardano Voltaire 治理与国库浏览器",
@@ -291,6 +292,25 @@
     "treasuryEpoch": "国库余额：第 {epoch} 纪元",
     "epochLabel": "第 {epoch} 纪元",
     "errorDescription": "页面的其他功能仍可使用。您可以搜索和浏览 DRep。"
+  },
+  "cipHistory": {
+    "title": "讨论历史",
+    "closed": "已关闭",
+    "intro": "最初的讨论在拉取请求380中进行，于2022年11月17日开启，并于2023年6月30日合并。最后一条评论发表于2024年7月1日。全部753条评论按时间顺序保存在此：303条讨论评论和450条针对正文的审查评论。这是一段已结束的历史讨论。",
+    "comments": "评论",
+    "commentBy": "{author}的评论",
+    "deleted": "已删除的账户",
+    "reviewAt": "对{path}第{line}行的审查",
+    "outdated": "旧版本",
+    "errorTitle": "无法加载评论",
+    "errorReason": "您的阅读位置和已加载的评论会保留。请重试。",
+    "loading": "正在加载评论",
+    "retry": "重试",
+    "next": "显示全部{total}条中的下{count}条",
+    "remaining": "（剩余{count}条）",
+    "complete": "已显示所有评论。",
+    "shown": "已显示{total}条中的{count}条",
+    "original": "阅读原始拉取请求"
   },
   "homePanels": {
     "visitorTitle": "Are you a DRep?",

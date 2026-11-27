@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import CipReader from '@/components/1694.io/CipReader';
+import { ConversationHistory } from '@/components/learn/ConversationHistory';
+import { loadHistoryPage } from '@/lib/cip1694/history.server';
 import { loadCip } from '@/lib/cip1694/source';
 
 export const dynamic = 'force-dynamic';
@@ -16,5 +18,17 @@ export async function generateMetadata({
 }
 
 export default async function Page() {
-  return <CipReader state={await loadCip()} />;
+  const [state, history] = await Promise.all([
+    loadCip(),
+    loadHistoryPage().catch((error: unknown) => {
+      console.warn('CIP-1694 conversation archive unavailable', error);
+      return null;
+    }),
+  ]);
+  return (
+    <CipReader
+      state={state}
+      history={<ConversationHistory initial={history} />}
+    />
+  );
 }

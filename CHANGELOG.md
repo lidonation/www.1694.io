@@ -13,6 +13,7 @@ changes.
 ### Added
 
 - Localized system pages inside the shared shell: true-404 recovery, unknown DRep lookup with directory search, section skeletons and safe retryable route errors (#269).
+- Closed CIP-1694 conversation archive: all 753 original conversation and review comments, served from a committed backend file in chronological pages of 20, with safe markdown, review locations, six-language chrome and load-more recovery (#267).
 
 - About DReps reading page with responsive contents and action-type table, wallet-aware delegation and verified-owner actions, mainnet GovTool registration, and six-language draft copy (#265).
 

@@ -259,7 +259,8 @@
     "errorReason": "Nguồn không khả dụng và không có bản lưu. Vui lòng thử lại.",
     "retry": "Thử lại",
     "savedTitle": "Đang hiển thị bản đã lưu",
-    "savedReason": "Không thể làm mới nguồn. Tài liệu vẫn có thể đọc; thời gian tải gần nhất được hiển thị trong chi tiết nguồn."
+    "savedReason": "Không thể làm mới nguồn. Tài liệu vẫn có thể đọc; thời gian tải gần nhất được hiển thị trong chi tiết nguồn.",
+    "history": "Lịch sử cuộc thảo luận"
   },
   "homeOpening": {
     "title": "Trình khám phá Quản trị & Ngân khố Cardano Voltaire",
@@ -291,6 +292,25 @@
     "treasuryEpoch": "Số dư ngân khố: epoch {epoch}",
     "epochLabel": "Epoch {epoch}",
     "errorDescription": "Các phần khác của trang vẫn hoạt động. Bạn có thể tìm và xem DRep."
+  },
+  "cipHistory": {
+    "title": "Lịch sử cuộc thảo luận",
+    "closed": "Đã đóng",
+    "intro": "Cuộc thảo luận ban đầu diễn ra trong pull request 380, được mở ngày 17 tháng 11 năm 2022 và hợp nhất ngày 30 tháng 6 năm 2023. Bình luận cuối cùng được đăng ngày 1 tháng 7 năm 2024. Toàn bộ 753 bình luận được lưu theo thời gian tại đây: 303 bình luận thảo luận và 450 bình luận đánh giá văn bản. Đây là cuộc thảo luận lịch sử đã kết thúc.",
+    "comments": "Bình luận",
+    "commentBy": "Bình luận của {author}",
+    "deleted": "Tài khoản đã xóa",
+    "reviewAt": "Đánh giá {path}, dòng {line}",
+    "outdated": "phiên bản cũ",
+    "errorTitle": "Không thể tải bình luận",
+    "errorReason": "Vị trí đọc và các bình luận đã tải được giữ nguyên. Vui lòng thử lại.",
+    "loading": "Đang tải bình luận",
+    "retry": "Thử lại",
+    "next": "Hiện {count} bình luận tiếp theo trong {total}",
+    "remaining": "(còn {count})",
+    "complete": "Đã hiển thị tất cả bình luận.",
+    "shown": "Đã hiện {count} trong {total} bình luận",
+    "original": "Đọc pull request gốc"
   },
   "homePanels": {
     "visitorTitle": "Are you a DRep?",

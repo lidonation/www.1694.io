@@ -60,7 +60,8 @@ describe('reader and coming-later routes', () => {
     cy.visit('/en/#motivation');
     cy.location('pathname').should('eq', '/en/learn/cip-1694');
     cy.location('hash').should('eq', '#motivation');
-    cy.get('#motivation').should('be.visible');
+    cy.get('#motivation').should('exist');
+    cy.get('#motivation-why-is-this-cip-necessary').should('be.visible');
     cy.title().should('eq', 'CIP-1694 | 1694.io');
     cy.visit('/de/?source=bookmark#%73ummary');
     cy.location('pathname').should('eq', '/de/learn/cip-1694');

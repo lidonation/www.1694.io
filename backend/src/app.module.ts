@@ -22,6 +22,7 @@ import { IpfsModule } from './ipfs/ipfs.module';
 import { GovernanceModule } from './governance/governance.module';
 import { JwtModule } from '@nestjs/jwt';
 import { validateEnv } from './common/validation/env.schema';
+import { HistoryModule } from './cip-history/history.module';
 
 @Module({
   imports: [
@@ -39,12 +40,13 @@ import { validateEnv } from './common/validation/env.schema';
       imports: [ConfigModule],
       inject: [ConfigService],
       global: true,
-      useFactory: async (configService: ConfigService) => ({
+      useFactory: (configService: ConfigService) => ({
         secret: configService.get<string>('JWT_SECRET', 'secretKey'),
         signOptions: { expiresIn: '1d' },
         global: true,
       }),
     }),
+    HistoryModule,
     DbModule,
     RepositoryModule,
     GovernanceModule,
