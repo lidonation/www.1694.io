@@ -1,5 +1,4 @@
 {
-  "sourceRevision": 2242,
   "method": "Actual native default WASM screenshot review at original pixels; no DOM quoting, no renderer/config shim, no response rewriting, no previous/next-frame workaround",
   "structuralStatus": "pass",
   "sourcePreservationProofFile": "86aaa43f72114a9d8dc06f2b108b24d6",
@@ -88,7 +87,7 @@
   "coldViewerEvidenceFile": "cce6f0101c934f78a5f2cab0dc11385e",
   "editorFullheightEvidenceFile": "0d7f4754fc2c4649a25b31e15e2451f7",
   "homeEditorSettledEvidenceFile": "5a8b478cd62b45fc9565a5e43d60ad87",
-  "status": "pass within named native verification scope",
+  "status": "Historical r2242 named checks only; not r2244 visual proof",
   "completedAt": "2026-11-27T00:39:43.033050+00:00",
   "darkEditorSettledEvidenceFile": "a3a9c1e6d2924809a529d1c9e0caaafa",
   "loadingCaveat": "Early UI readiness/OCR is insufficient: typography can still be provisional. Observed final cold-viewer captures21.9–97.7s, settled Home editor100.7s, settled1280dark editor94.8s; earlier editor71.1s and Home113.0s retained. Durations are capture times, not precise first-correct-paint measurements.",
@@ -108,5 +107,14 @@
     "No production accessibility or implemented-site parity claim.",
     "No claim that native initial display is immediate or always correctly typeset before settling.",
     "Existing SVG-export-only font serialization defect remains; diagnostics are not native acceptance."
-  ]
+  ],
+  "historicalSourceRevision": 2242,
+  "currentRepair": {
+    "sourceRevision": 2244,
+    "nativeAffectedBoardCount": 54,
+    "nativeVisualStatus": "pending",
+    "generalAdditionalPageCount": 227,
+    "generalAdditionalPagePasses": 0,
+    "generalAdditionalPageStatus": "pending; harness-blocked attempts are not native crash findings"
+  }
 }

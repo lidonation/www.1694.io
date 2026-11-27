@@ -1,0 +1,525 @@
+{
+  "sourceRevision": 2244,
+  "date": "2026-11-27",
+  "status": "PARTIAL: target-correction fit only. 47/54 boards and 177/212 corrected text nodes pass target-text fit in the native viewer; 7 boards / 35 nodes not captured.",
+  "scope": "Checks only that each of the 212 r2244 corrected text nodes renders complete inside its stored bounds without clipping or overlap. Not a whole-board quality pass, not an editor-rendering pass, not human language review.",
+  "method": "Read 1:1 native viewer crops with magenta offline stored text bounds,10px above20px below; original screenshots unmodified. Header identity checked; no DOM/fonts/data rewriting. Capture pixel stability alone not pass.",
+  "evidenceBundleFile": "5fa23545b7a84f768eafee7232a6fc3b",
+  "resumeScriptFile": "55f22a2aa8fe4626983e6179c3243c43",
+  "workingCopies": "Optimized working copies listed in optimized-index.json; canonical source file 567e025f-9099-812e-8008-f346ae1e37b3 at r2244 (source.json).",
+  "summary": {
+    "requiredBoards": 54,
+    "requiredNodes": 212,
+    "reviewedBoards": 47,
+    "reviewedNodes": 177,
+    "targetFitPass": 47,
+    "notCapturedBoards": 7,
+    "notCapturedNodes": 35
+  },
+  "notCaptured": [
+    {
+      "board": "4fcc996e-f104-48d4-b47b-67028ad239a2",
+      "name": "cardano-builder-dao — 375 — light — zh",
+      "targets": 11
+    },
+    {
+      "board": "2935c080-847e-4043-adf4-32f1e6983fa3",
+      "name": "cardano-builder-dao — 375 — light — de",
+      "targets": 10
+    },
+    {
+      "board": "6ed18e2a-73d1-4370-a2a6-e2e2f3973f8f",
+      "name": "cardano-builder-dao — 375 — light — vi",
+      "targets": 10
+    },
+    {
+      "board": "4129056b-75f1-4a6b-8b6a-273ccbd43d00",
+      "name": "directory / all funding roles — 375 — light — ja",
+      "targets": 1
+    },
+    {
+      "board": "4584ff3a-e79b-44f7-acab-c1b450eb8ab2",
+      "name": "award attribution / sample ledger — 375 — light — ja",
+      "targets": 1
+    },
+    {
+      "board": "6c2d8be2-a46c-4d9c-a242-f278f01b94ab",
+      "name": "intersect — 375 — light — de",
+      "targets": 1
+    },
+    {
+      "board": "ab75a2d0-f3ac-4bba-8873-c3a136c09abd",
+      "name": "intersect — 375 — light — vi",
+      "targets": 1
+    }
+  ],
+  "notCapturedReason": "Capture computer expired before reaching them; recapture needs the pending Penpot API credential grant.",
+  "boards": [
+    {
+      "board": "c5460644-2fc2-4ae8-9c13-77c8aef900cb",
+      "name": "directory / all funding roles — 1280 — light — sw",
+      "workingCopyFile": "ab3a8046-4d50-817c-8009-01b46849d832",
+      "screenshotFile": "4ff8a82cf4d647808225ab88eb43b0aa",
+      "targets": 1,
+      "targetTextFit": "pass",
+      "notes": "Swahili localized May date complete within26px text height; financial amount below separate."
+    },
+    {
+      "board": "c86c6b73-9536-4cd8-812e-60f06786034a",
+      "name": "intersect — 1280 — light — sw",
+      "workingCopyFile": "ab3a8046-4d50-817c-8009-01b46849d832",
+      "screenshotFile": "9c3d0945f7a745178ae58e18c945a026",
+      "targets": 5,
+      "targetTextFit": "pass",
+      "notes": "Localized cycle/date/research text complete; two-line research fits53px; corrected37 enacted line intact; historicalrecords CTA inside29px with clear downstream gap."
+    },
+    {
+      "board": "fabc56ba-09a3-49f2-ad35-5a7a139d3b9c",
+      "name": "pragma — 1280 — light — sw",
+      "workingCopyFile": "ab3a8046-4d50-817c-8009-01b46849d832",
+      "screenshotFile": "3e48544e82d04782a8f21faf37b0f721",
+      "targets": 1,
+      "targetTextFit": "pass",
+      "notes": "Two-line Swahili research complete within53px; serif headings clean."
+    },
+    {
+      "board": "791eed6a-2595-4905-a016-168aa3e724cf",
+      "name": "amaru — 1280 — light — sw",
+      "workingCopyFile": "ab3a8046-4d50-817c-8009-01b46849d832",
+      "screenshotFile": "f45c6a302505405fb29a143f5b46dfda",
+      "targets": 4,
+      "targetTextFit": "pass",
+      "notes": "Date captions complete; February53px caption2lines, authoredAmaru cycle retained in narrative77px2lines. Serif correct; mono1katifigure correct. Some ₳labels intentionally NotoSansleaf."
+    },
+    {
+      "board": "26682048-2ad2-435d-a35d-47d718dbd60e",
+      "name": "cardano-builder-dao — 1280 — light — sw",
+      "workingCopyFile": "ab3a8046-4d50-817c-8009-01b46849d832",
+      "screenshotFile": "7b48553be1f841df896a6f521c920ad3",
+      "targets": 12,
+      "targetTextFit": "pass",
+      "notes": "All4chain dates2lines37px;4groupreport dates2lines53px; treasurydate3lines101px; research53px2lines andRound2 narrative53px2lines fit. Actualleafmonoidentifier/digit andserif samples correct."
+    },
+    {
+      "board": "86d2fce7-e3f6-4106-a159-67134ede6e62",
+      "name": "alphagrowth — 1280 — light — sw",
+      "workingCopyFile": "ab3a8046-4d50-817c-8009-01b46849d832",
+      "screenshotFile": "36abe2e7601a451a878fe5fe7737c8ce",
+      "targets": 3,
+      "targetTextFit": "pass",
+      "notes": "Research2lines53px, treasurydate3lines101px, observationdate1line26px allfit. Native monoidentifier andserif fonts correct."
+    },
+    {
+      "board": "538782c9-61cd-49d6-80fd-bbbdc26061ab",
+      "name": "alphagrowth — 1280 — light — ja",
+      "workingCopyFile": "ab3a8046-4d50-817c-8009-01b46849d832",
+      "screenshotFile": "4db660b2ee6645088d00dbf493b9818b",
+      "targets": 2,
+      "targetTextFit": "pass",
+      "notes": "Japanese treasury caption3lines inside69px, allvote figures visible; genericCTA complete in44px, glyphs/arrows intact. NoSourceCode/Serif actualleaves onthisboard."
+    },
+    {
+      "board": "2ebde1f3-6644-4f8a-aaee-9ede9a6e546b",
+      "name": "alphagrowth — 1280 — light — zh",
+      "workingCopyFile": "ab3a8046-4d50-817c-8009-01b46849d832",
+      "screenshotFile": "fe10130128734ebca8a7f54f88beb523",
+      "targets": 2,
+      "targetTextFit": "pass",
+      "notes": "Chinese3line treasurydate/votes in69px; genericCTA44px fits, glyphsarrows clean."
+    },
+    {
+      "board": "ef3f6297-46cc-46f2-9114-73e047528f9a",
+      "name": "alphagrowth — 1280 — light — de",
+      "workingCopyFile": "ab3a8046-4d50-817c-8009-01b46849d832",
+      "screenshotFile": "3a4faa5890aa4f7784f1d0b71a067fab",
+      "targets": 1,
+      "targetTextFit": "pass",
+      "notes": "German treasurydate/votes3lines in85px complete; actualidentifiermono andserif headings correct."
+    },
+    {
+      "board": "79da671b-a57f-43c3-a8e2-15248a4a1190",
+      "name": "alphagrowth — 1280 — light — vi",
+      "workingCopyFile": "ab3a8046-4d50-817c-8009-01b46849d832",
+      "screenshotFile": "55baee93e6e8401eb4eb978c3031fb16",
+      "targets": 1,
+      "targetTextFit": "pass",
+      "notes": "Vietnamese treasurydate+votes3lines85px fit; combiningmarks/identifiermono/serif samples correct."
+    },
+    {
+      "board": "240b2dba-e458-45dc-a5ac-14b3e88f5e13",
+      "name": "amaru — 1280 — light — ja",
+      "workingCopyFile": "ab3a8046-4d50-817c-8009-01b46849d832",
+      "screenshotFile": "fe5cc4c3ef1a4dd4932df3a10476c606",
+      "targets": 3,
+      "targetTextFit": "pass",
+      "notes": "Japanese Februarycaption2lines37px; authoredAmaru cycle narrative2lines60px complete, genericCTA44px fits. CJKglyphs clean."
+    },
+    {
+      "board": "c437cb4f-d359-491d-a922-1f631b5df371",
+      "name": "amaru — 1280 — light — zh",
+      "workingCopyFile": "ab3a8046-4d50-817c-8009-01b46849d832",
+      "screenshotFile": "22860388aa344b28a9b97989738811b9",
+      "targets": 3,
+      "targetTextFit": "pass",
+      "notes": "Chinese Februarycaption2lines37px; authoredAmaru cycle narrative1line50px fits; genericCTA44px complete."
+    },
+    {
+      "board": "94446b65-7c3b-4147-94ea-267e89bb22b4",
+      "name": "amaru — 1280 — light — de",
+      "workingCopyFile": "ab3a8046-4d50-817c-8009-01b46849d832",
+      "screenshotFile": "8f656b2de42a4c81b8761fafe8312e93",
+      "targets": 2,
+      "targetTextFit": "pass",
+      "notes": "German Februarycaption2lines53px; authoredAmaru cycle narrative2lines77px clear. Actualleafmonospacecounter/ID andserif headings correct."
+    },
+    {
+      "board": "245db0bc-787f-4d31-984a-7e0805d2de89",
+      "name": "amaru — 1280 — light — vi",
+      "workingCopyFile": "ab3a8046-4d50-817c-8009-01b46849d832",
+      "screenshotFile": "6d5c4512d2fb41b6ba8461a241d350e4",
+      "targets": 2,
+      "targetTextFit": "pass",
+      "notes": "Vietnamese Februarycaption2lines53px; authoredAmaru cycle narrative2lines77px fits; monoidentifier/counter andserif actualsamples correct."
+    },
+    {
+      "board": "a12bd4f0-fc84-43d0-a2fb-4a73becf5e92",
+      "name": "cardano-builder-dao — 1280 — light — ja",
+      "workingCopyFile": "ab3a8046-4d50-817c-8009-01b46849d832",
+      "screenshotFile": "87479cadf9e14fa0b3ff3280ce526696",
+      "targets": 11,
+      "targetTextFit": "pass",
+      "notes": "Japanese4chain dates1line37px,4groupreport dates2lines37px, treasurydate3lines69px, Round2narrative2lines60px, genericCTA44px allcomplete andclearofadjacentvalues."
+    },
+    {
+      "board": "9d4c6247-ba77-4a02-927d-ef900561d1e0",
+      "name": "cardano-builder-dao — 1280 — light — zh",
+      "workingCopyFile": "ab3a8046-4d50-817c-8009-01b46849d832",
+      "screenshotFile": "1c0d1627f07140fca92170640c0b38dc",
+      "targets": 11,
+      "targetTextFit": "pass",
+      "notes": "Chinese4chain dates1line37px,4groupreport dates2lines53px, treasurydate3lines69px, Round2narrative1line33px, genericCTA44px complete; noadjacentoverlap."
+    },
+    {
+      "board": "f07186e0-b03c-4c76-afb8-ae08e7225ab0",
+      "name": "cardano-builder-dao — 1280 — light — de",
+      "workingCopyFile": "ab3a8046-4d50-817c-8009-01b46849d832",
+      "screenshotFile": "05dc8fd204b947f4ab51f2c93d6890f9",
+      "targets": 10,
+      "targetTextFit": "pass",
+      "notes": "German4chain dates1line37px evenfullNovemberfit242width;4groupreport dates2lines53px, treasurydate3lines85px, Round2narrative2lines53px fit; monoID/digit andserif samples correct."
+    },
+    {
+      "board": "d8c07d2e-98ad-4873-b489-e65415758096",
+      "name": "cardano-builder-dao — 1280 — light — vi",
+      "workingCopyFile": "ab3a8046-4d50-817c-8009-01b46849d832",
+      "screenshotFile": "cba36c8238e94798ace0f874cdf1e574",
+      "targets": 10,
+      "targetTextFit": "pass",
+      "notes": "Vietnamese4chain dates1line37px;4groupreport dates2lines53px; treasurydate3lines85px; Round2narrative2lines53px endscomplete. Monoamounts/serif actualsamples correct."
+    },
+    {
+      "board": "6dd0d32c-9d17-4b0c-925f-9744404c7aab",
+      "name": "directory / all funding roles — 1280 — light — ja",
+      "workingCopyFile": "ab3a8046-4d50-817c-8009-01b46849d832",
+      "screenshotFile": "dc00c0b2e0da48c0b78709dfd242b304",
+      "targets": 1,
+      "targetTextFit": "pass",
+      "notes": "Japanese projectrelationship text complete in540x29; clear nextauthoredcycle label."
+    },
+    {
+      "board": "3f6467ec-10e4-44c9-a6fb-fdb145816a2e",
+      "name": "award attribution / sample ledger — 1280 — light — ja",
+      "workingCopyFile": "ab3a8046-4d50-817c-8009-01b46849d832",
+      "screenshotFile": "39265ad70fe84d8fbfbc03e781e24abc",
+      "targets": 1,
+      "targetTextFit": "pass",
+      "notes": "Japanese explicit no-duplicate-awards message1line inside1152x37; correctboldtype, glyphs clean."
+    },
+    {
+      "board": "8277c314-eeee-4c96-92bd-0173d4266678",
+      "name": "intersect — 1280 — light — de",
+      "workingCopyFile": "ab3a8046-4d50-817c-8009-01b46849d832",
+      "screenshotFile": "c194de0e92dc47d3850322be454bb2c8",
+      "targets": 1,
+      "targetTextFit": "pass",
+      "notes": "GermanhistoricalCTA1line fits1200x29; mono37count andserif correct."
+    },
+    {
+      "board": "9c831fff-cdb5-4b41-8491-526dc8aa0c9d",
+      "name": "intersect — 1280 — light — vi",
+      "workingCopyFile": "ab3a8046-4d50-817c-8009-01b46849d832",
+      "screenshotFile": "31ccfe89b3f04ba5bd381ed1be403c84",
+      "targets": 1,
+      "targetTextFit": "pass",
+      "notes": "VietnamesehistoricalCTA1line fits1200x29; mono37count andserif correct."
+    },
+    {
+      "board": "b11d86ed-55b9-4ad3-8c6a-ae0c76516ca0",
+      "name": "alphagrowth — 1280 — dark — ja",
+      "workingCopyFile": "ab3a8046-4d50-817c-8009-01b4689095f6",
+      "screenshotFile": "e8dea208ed7147819dfcdbb553bf9408",
+      "targets": 2,
+      "targetTextFit": "pass",
+      "notes": "DarkJapanese treasury3lines69px andgenericCTA44px fit; CJKglyphs clean."
+    },
+    {
+      "board": "21cc3f49-3725-48c5-a50e-4706f4f812ec",
+      "name": "amaru — 1280 — dark — ja",
+      "workingCopyFile": "ab3a8046-4d50-817c-8009-01b4689095f6",
+      "screenshotFile": "87353d41d6724557b4286e37dfb1ebcd",
+      "targets": 3,
+      "targetTextFit": "pass",
+      "notes": "DarkJapanese Februarycaption2lines37px, authoredAmaru narrative2lines60px andCTA44px complete."
+    },
+    {
+      "board": "d62a10b1-1f6f-40f8-aedc-c4ff47f1d63d",
+      "name": "cardano-builder-dao — 1280 — dark — ja",
+      "workingCopyFile": "ab3a8046-4d50-817c-8009-01b4689095f6",
+      "screenshotFile": "9dd0b8f1fdfc4140ba8240390dcc884c",
+      "targets": 11,
+      "targetTextFit": "pass",
+      "notes": "DarkJapanese4chain dates1line37px,4reportdates2lines37px, treasury3lines69px, Round2narrative2lines60px andCTA44px fit; noadjacentoverlap."
+    },
+    {
+      "board": "5de302b7-37df-41d6-ba08-32e73300c186",
+      "name": "directory / all funding roles — 1280 — dark — ja",
+      "workingCopyFile": "ab3a8046-4d50-817c-8009-01b4689095f6",
+      "screenshotFile": "be8a66543dd84877a923ae209bf81117",
+      "targets": 1,
+      "targetTextFit": "pass",
+      "notes": "DarkJapanese projectrelationship1line540x29 fits; authoredcyclebelowclear."
+    },
+    {
+      "board": "08e45948-a82e-4831-8de2-689c97ccfbcb",
+      "name": "award attribution / sample ledger — 1280 — dark — ja",
+      "workingCopyFile": "ab3a8046-4d50-817c-8009-01b4689095f6",
+      "screenshotFile": "bbc27057068243e7af938e28d7b514e7",
+      "targets": 1,
+      "targetTextFit": "pass",
+      "notes": "DarkJapanese no-duplicate-awards1line1152x37 fits, boldtype/glyphsclean."
+    },
+    {
+      "board": "269fbb84-38af-4b73-a048-3da6b5c521e0",
+      "name": "alphagrowth — 375 — dark — ja",
+      "workingCopyFile": "ab3a8046-4d50-817c-8009-01b4698e34e3",
+      "screenshotFile": "b984e113acd84465a790a5c2dd3fdf50",
+      "targets": 2,
+      "targetTextFit": "pass",
+      "notes": "375 dark ja: treasury caption 2 lines inside 53px, vote bar clear below; CTA グループの記録を見る→ complete in 44px. Full board: no clipping/overlap of changed copy. Non-target pre-existing: 'アクションを見る' link wraps final char; viewer page pill overlays footer (viewer chrome)."
+    },
+    {
+      "board": "0b491566-8686-4d56-974e-9d58747bd089",
+      "name": "amaru — 375 — dark — ja",
+      "workingCopyFile": "ab3a8046-4d50-817c-8009-01b4698e34e3",
+      "screenshotFile": "07e36ea7ae044a95a258da2a3fb5b847",
+      "targets": 3,
+      "targetTextFit": "pass",
+      "notes": "375 dark ja: Feb 2026 return caption 1 line in 37px; research paragraph 6 lines fills 169px with last line inside; CTA complete in 44px. Non-target pre-existing: 'アクションを見る' orphan wrap, '1件中1/件' value wraps."
+    },
+    {
+      "board": "75b9fabc-5214-4f01-818a-c405ff855ae6",
+      "name": "cardano-builder-dao — 375 — dark — ja",
+      "workingCopyFile": "ab3a8046-4d50-817c-8009-01b4698e34e3",
+      "screenshotFile": "4a76f7d780e34cedb35bc76a7b22c344",
+      "targets": 11,
+      "targetTextFit": "pass",
+      "notes": "375 dark ja: 4 on-chain read-date captions 1 line in 37px; 4 group-report captions 2 lines filling 37px exactly with value below unobstructed (tight, no overlap); treasury caption 2 lines in 53px; Round 2 research 5 lines in 169px; CTA fits 44px. Non-target: 'アクションを見る' and 'トレジャリー引き出し' chip orphan wraps."
+    },
+    {
+      "board": "d73215e5-a3ea-460a-88a2-03a477942fd4",
+      "name": "directory / all funding roles — 375 — dark — ja",
+      "workingCopyFile": "ab3a8046-4d50-817c-8009-01b4698e34e3",
+      "screenshotFile": "1a13ed0738084fc0b8af97b89d7cef6a",
+      "targets": 1,
+      "targetTextFit": "pass",
+      "notes": "375 dark ja directory: 'PRAGMAのプロジェクト' 1 line inside 29px, clear gap to next title. Full board cards/dates clean, no clip/overlap."
+    },
+    {
+      "board": "86baf073-9565-42a5-8463-987164b7b99f",
+      "name": "award attribution / sample ledger — 375 — dark — ja",
+      "workingCopyFile": "ab3a8046-4d50-817c-8009-01b4698e34e3",
+      "screenshotFile": "478c51c4a8934ab79b111fc57cd51e58",
+      "targets": 1,
+      "targetTextFit": "pass",
+      "notes": "375 dark ja ledger: heading 2 lines inside 64px, body below clear. Non-target pre-existing: '60,000 / ada' orphan wrap in payout heading."
+    },
+    {
+      "board": "fe1577d3-16bb-4506-8f5c-2b5328b12e51",
+      "name": "directory / all funding roles — 375 — light — sw",
+      "workingCopyFile": "ab3a8046-4d50-817c-8009-01b469d2d002",
+      "screenshotFile": "6be8279731c24b7081397bc8c0f931d0",
+      "targets": 1,
+      "targetTextFit": "pass",
+      "notes": "375 light sw directory: 'Imefungwa · 1 Apr 2025 – 5 Mei 2025' 1 line in 26px, amount below clear. Font fidelity: Source Code Pro mono amounts render monospaced; Source Serif 4 heading 'MBO na Vikundi' serif. Full board clean."
+    },
+    {
+      "board": "e2ddffaa-409b-4895-9ce0-225fa9b2162a",
+      "name": "intersect — 375 — light — sw",
+      "workingCopyFile": "ab3a8046-4d50-817c-8009-01b469d2d002",
+      "screenshotFile": "e3e69e590c47442e80ba54ba9dd5de0d",
+      "targets": 5,
+      "targetTextFit": "pass",
+      "notes": "375 light sw Intersect: closed-cycle date 1 line in 53px; snapshot caption 1 line in 37px; research note 4 lines in 173px; enacted 39/194 note 3 lines in 106px; historical records CTA 1 line in 53px. Mono digits (37/0) and serif headings correct. Non-target pre-existing: '39 kati / ya 194' mono value wraps; summary link arrow orphaned on own line."
+    },
+    {
+      "board": "32d681ec-f6ca-454f-9278-e1125dd8867f",
+      "name": "amaru — 375 — light — sw",
+      "workingCopyFile": "ab3a8046-4d50-817c-8009-01b469d2d002",
+      "screenshotFile": "7ba303a7e2cd48d19fe2695b04e457de",
+      "targets": 4,
+      "targetTextFit": "pass",
+      "notes": "375 light sw Amaru: research snapshot 4 lines in 173px; read-date note 3 lines in 86px; Feb 2026 return caption 2 lines in 37px; Amaru research 5 lines in 197px. Mono/serif samples correct. Non-target pre-existing: 'Haijachapishw/a' status badge breaks mid-word; '1 kati / ya 1' wraps; summary-link arrow orphaned."
+    },
+    {
+      "board": "826cd70a-592f-40e3-9c55-fba81c39d531",
+      "name": "alphagrowth — 375 — light — sw",
+      "workingCopyFile": "ab3a8046-4d50-817c-8009-01b469d2d002",
+      "screenshotFile": "cb3190e6cbfe427c92880947414779a0",
+      "targets": 3,
+      "targetTextFit": "pass",
+      "notes": "375 light sw AlphaGrowth: research snapshot 4 lines in 173px; treasury caption 3 lines in 69px, vote bar clear; read-date note 3 lines in 86px. Mono tx id and serif headings correct. Non-target: summary-link arrow orphan; 'Operating Group' left English in sw funding-process copy (language note only)."
+    },
+    {
+      "board": "b3c51391-7c89-4d3d-97a2-504a5802aabd",
+      "name": "cardano-builder-dao — 375 — light — sw",
+      "workingCopyFile": "ab3a8046-4d50-817c-8009-01b469d2d002",
+      "screenshotFile": "cd900c80ccf64d1db4ac1b898df105b5",
+      "targets": 12,
+      "targetTextFit": "pass",
+      "notes": "375 light sw Builder DAO: research 4 lines/173px; read-date note 3 lines/86px; 4 on-chain captions 1 line/37px; treasury caption 3 lines/69px; 4 group-report captions 2 lines exactly filling 37px with value below clear; Round 2 research 5 lines/197px. Mono/serif samples correct. Sheet viewed at 93% display scale (crops cut 1:1)."
+    },
+    {
+      "board": "472836a4-5857-488e-a2fb-9c9e31aa26dc",
+      "name": "pragma — 375 — light — sw",
+      "workingCopyFile": "ab3a8046-4d50-817c-8009-01b469d2d002",
+      "screenshotFile": "4c5eca3f6764451ca4cf4db375539f3f",
+      "targets": 1,
+      "targetTextFit": "pass",
+      "notes": "375 light sw PRAGMA: research snapshot 4 lines in 173px. Serif headings correct; full board clean."
+    },
+    {
+      "board": "27194472-067d-48b5-8931-8b2be99b303e",
+      "name": "alphagrowth — 375 — light — ja",
+      "workingCopyFile": "ab3a8046-4d50-817c-8009-01b469d2d002",
+      "screenshotFile": "7224cdef6eba494299dc8def368db397",
+      "targets": 2,
+      "targetTextFit": "pass",
+      "notes": "375 light ja AlphaGrowth: treasury caption 2 lines in 53px; CTA fits 44px. Matches dark ja twin. Non-target: 'アクションを見る' orphan wrap, chip 'トレジャリー引き出し' wrap."
+    },
+    {
+      "board": "4098bad3-c294-4d52-91fd-306e9a7c3c90",
+      "name": "alphagrowth — 375 — light — zh",
+      "workingCopyFile": "ab3a8046-4d50-817c-8009-01b469d2d002",
+      "screenshotFile": "75cc5cb5eb4f4da08aab192c77b3ee7b",
+      "targets": 2,
+      "targetTextFit": "pass",
+      "notes": "375 light zh AlphaGrowth: treasury caption 2 lines in 53px, bar clear; CTA 查看团体记录→ fits 44px. Non-target pre-existing: on-chain title apostrophe renders full-width ('AlphaGrowth’ s') under CJK fallback."
+    },
+    {
+      "board": "a6086274-095b-45a2-a0b7-310cfeb4a146",
+      "name": "alphagrowth — 375 — light — de",
+      "workingCopyFile": "ab3a8046-4d50-817c-8009-01b469d2d002",
+      "screenshotFile": "85c96ea8ee564c20bfd488bcb907f5eb",
+      "targets": 1,
+      "targetTextFit": "pass",
+      "notes": "375 light de AlphaGrowth: treasury caption 3 lines in 69px, bar clear below. Mono tx id and serif headings correct. Non-target: summary link arrow orphan; 'Nicht / veröffentlicht' value wraps (box width)."
+    },
+    {
+      "board": "676643b3-2199-43f7-aec0-fdc92cd5d4ce",
+      "name": "alphagrowth — 375 — light — vi",
+      "workingCopyFile": "ab3a8046-4d50-817c-8009-01b469d2d002",
+      "screenshotFile": "b67eeb87da6f4af1bfec233a7f749895",
+      "targets": 1,
+      "targetTextFit": "pass",
+      "notes": "375 light vi AlphaGrowth: treasury caption 3 lines in 69px, Vietnamese diacritics intact, bar clear. Mono/serif (incl. Vietnamese serif 'Quy trình tài trợ') correct. Non-target: summary link arrow orphan."
+    },
+    {
+      "board": "84698111-bd5d-41e6-af51-90e99cf8cf66",
+      "name": "amaru — 375 — light — ja",
+      "workingCopyFile": "ab3a8046-4d50-817c-8009-01b469d2d002",
+      "screenshotFile": "72d3d1f979b841e99f4cb7eab60397de",
+      "targets": 3,
+      "targetTextFit": "pass",
+      "notes": "375 light ja Amaru: Feb 2026 caption 1 line in 37px; research 6 lines filling 169px, last line inside; CTA fits 44px. Matches dark ja twin. Non-target: 'アクションを見る' orphan wrap, '1件中1/件' wrap."
+    },
+    {
+      "board": "20610f50-3681-4fdd-93b8-491c785fe6b4",
+      "name": "amaru — 375 — light — zh",
+      "workingCopyFile": "ab3a8046-4d50-817c-8009-01b469d2d002",
+      "screenshotFile": "e5ba09a234934125b9c27bf5203623c8",
+      "targets": 3,
+      "targetTextFit": "pass",
+      "notes": "375 light zh Amaru: Feb 2026 caption 1 line in 37px; research 4 lines in 122px; CTA 查看团体记录→ fits 44px. Non-target: '共 1 项中/的 1 项' value wraps."
+    },
+    {
+      "board": "45e28f5b-7d00-4650-93c9-fb45eb66d2f2",
+      "name": "amaru — 375 — light — de",
+      "workingCopyFile": "ab3a8046-4d50-817c-8009-01b469d2d002",
+      "screenshotFile": "7c238b724ac04ba7bfc3c86a2b7d94d5",
+      "targets": 2,
+      "targetTextFit": "pass",
+      "notes": "375 light de Amaru: Feb 2026 caption 2 lines in 53px; research 5 lines in 221px. Mono/serif correct. Non-target pre-existing: mono values '1 von / 1', '1 / umgesetzt' wrap; 'Nicht veröffentlicht' badge wraps; 'Amaru treasury withdrawal' left English in de (language note)."
+    },
+    {
+      "board": "2a7ebb48-8943-413e-b526-dc412161c3e0",
+      "name": "amaru — 375 — light — vi",
+      "workingCopyFile": "ab3a8046-4d50-817c-8009-01b469d2d002",
+      "screenshotFile": "4bb38c81b48c45b4a31d7d3644db816f",
+      "targets": 2,
+      "targetTextFit": "pass",
+      "notes": "375 light vi Amaru: Feb 2026 caption 2 lines inside 37px (tight, no clip); research 5 lines in 221px; diacritics intact. Non-target: mono values '1 trên/1', '1 đã thực/thi' wrap; summary arrow orphan."
+    },
+    {
+      "board": "ce9ccdb3-564f-461c-8789-3c4fe20939e1",
+      "name": "cardano-builder-dao — 375 — light — ja",
+      "workingCopyFile": null,
+      "screenshotFile": "898e09ba8a854a14bdb085fb61a5b492",
+      "targets": 11,
+      "targetTextFit": "pass",
+      "notes": "375 light ja Builder DAO: 4 on-chain captions 1 line/37px; treasury caption 2 lines/53px; 4 group-report captions 2 lines exactly filling 37px, values below unobstructed (tight); Round 2 research 5 lines/169px; CTA fits 44px. Matches dark ja twin. Non-target: 'アクションを見る' and chip orphan wraps.",
+      "limitation": "Captured in job 95fc68a1 (CAPTURE 47 stdout only); the script asserts the selected board header before capture, but the computer was reaped before its checkpoint upload, so the page body/route/header readback was not recorded."
+    }
+  ],
+  "monoPitchSample": {
+    "sourceRevision": 2244,
+    "board": "c5460644-2fc2-4ae8-9c13-77c8aef900cb",
+    "object": "a3802855-7815-5a92-8b18-8c95b934d176",
+    "screenshot": "4ff8a82cf4d647808225ab88eb43b0aa",
+    "leafFamily": "Source Code Pro",
+    "fontSize": 18,
+    "text": "120M ada zimepokelewa",
+    "method": "Native1:1 screenshot blackpixel column union within textbox; repeated identicalglyph a removes bearingvariation. No DOM fontmeasure/override.",
+    "repeatedAGlyphStringIndices": [
+      5,
+      7,
+      20
+    ],
+    "observedAGlyphInkStartX": [
+      56,
+      77,
+      218
+    ],
+    "firstToLastAAdvance": 10.8,
+    "expectedSourceCodeProAdvance": 10.8,
+    "status": "consistent with actualmonospace0.6em glyphadvance inthissample; not blanket allfont pass"
+  },
+  "additionalQualityFindings": {
+    "status": "Open; pre-existing, outside the 212 corrected nodes; need design context and triage. Not fixed, not waived.",
+    "items": [
+      "ja: link text アクションを見る orphan-wraps its last character",
+      "ja: chip トレジャリー引き出し wraps",
+      "mono stat values wrap across locales (1件中1/件, 39 kati/ya 194, 1 von/1, 1 đã thực/thi)",
+      "status badges break: sw Haijachapishwa, de Nicht veröffentlicht",
+      "summary-link arrow orphaned on sw/de/vi",
+      "zh: title apostrophe renders full-width; needs typographic/context review, not assumed wrong",
+      "English fragments remain in localized boards (e.g. Operating Group, Amaru treasury withdrawal); authored cycle/entity names are not auto-translated; language reviewers decide"
+    ],
+    "triage": "layout-triage-proposals-r2244.json (proposal only, not applied or verified)"
+  },
+  "notClaimed": [
+    "Editor rendering/cache font fidelity (deployed editor writes fallback-font text caches; fix proposed, approval pending)",
+    "General 227-page audit (0 verified)",
+    "Human language review or owner acceptance",
+    "Production accessibility/runtime localization"
+  ]
+}

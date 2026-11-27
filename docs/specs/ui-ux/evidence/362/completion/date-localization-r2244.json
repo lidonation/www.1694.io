@@ -1,0 +1,639 @@
+{
+  "sourceRevision": 2244,
+  "status": "30 applied date catalog entries independently regenerated with Intl from recorded ISO dates and display options; non-date wording preserved",
+  "node": "v24.22.1",
+  "icu": "78.3",
+  "checks": [
+    {
+      "key": "Closed · 1 Apr–5 May 2025",
+      "locale": "sw",
+      "before": "Imefungwa · 1 Apr–5 May 2025",
+      "after": "Imefungwa · 1 Apr 2025 – 5 Mei 2025",
+      "dates": [
+        {
+          "original": "1 Apr–5 May 2025",
+          "iso": [
+            "2025-04-01",
+            "2025-05-05"
+          ],
+          "locale": "sw",
+          "options": {
+            "day": "numeric",
+            "month": "short",
+            "year": "numeric",
+            "timeZone": "UTC"
+          },
+          "formatted": "1 Apr 2025 – 5 Mei 2025"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "key": "Closed · 1 April–5 May 2025",
+      "locale": "sw",
+      "before": "Imefungwa · 1 April–5 May 2025",
+      "after": "Imefungwa · 1 Aprili 2025 – 5 Mei 2025",
+      "dates": [
+        {
+          "original": "1 April–5 May 2025",
+          "iso": [
+            "2025-04-01",
+            "2025-05-05"
+          ],
+          "locale": "sw",
+          "options": {
+            "day": "numeric",
+            "month": "long",
+            "year": "numeric",
+            "timeZone": "UTC"
+          },
+          "formatted": "1 Aprili 2025 – 5 Mei 2025"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "key": "Historical snapshot · research read 19 November 2026",
+      "locale": "sw",
+      "before": "Taswira ya kihistoria · utafiti ulisomwa 19 November 2026",
+      "after": "Taswira ya kihistoria · utafiti ulisomwa 19 Novemba 2026",
+      "dates": [
+        {
+          "original": "19 November 2026",
+          "iso": "2026-11-19",
+          "locale": "sw",
+          "options": {
+            "day": "numeric",
+            "month": "long",
+            "year": "numeric",
+            "timeZone": "UTC"
+          },
+          "formatted": "19 Novemba 2026"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "key": "Research snapshot: 19 November 2026. Financial attribution is curated; it is not an identity claim or endorsement. Missing records remain explicit.",
+      "locale": "sw",
+      "before": "Taswira ya utafiti: 19 November 2026. Uhusishaji wa kifedha umeandaliwa kwa uangalifu; si dai la utambulisho wala uidhinishaji. Rekodi zinazokosekana zinaendelea kuonyeshwa wazi.",
+      "after": "Taswira ya utafiti: 19 Novemba 2026. Uhusishaji wa kifedha umeandaliwa kwa uangalifu; si dai la utambulisho wala uidhinishaji. Rekodi zinazokosekana zinaendelea kuonyeshwa wazi.",
+      "dates": [
+        {
+          "original": "19 November 2026",
+          "iso": "2026-11-19",
+          "locale": "sw",
+          "options": {
+            "day": "numeric",
+            "month": "long",
+            "year": "numeric",
+            "timeZone": "UTC"
+          },
+          "formatted": "19 Novemba 2026"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "key": "Treasury withdrawal, enacted 17 August 2026. DReps 80.1% yes · Constitutional committee 6 of 7 members Yes · 0 No",
+      "locale": "ja",
+      "before": "トレジャリー引き出し、17 August 2026施行。DRep 賛成80.1% · 憲法委員会 7名中6名が賛成 · 反対0名",
+      "after": "トレジャリー引き出し、2026年8月17日施行。DRep 賛成80.1% · 憲法委員会 7名中6名が賛成 · 反対0名",
+      "dates": [
+        {
+          "original": "17 August 2026",
+          "iso": "2026-08-17",
+          "locale": "ja",
+          "options": {
+            "day": "numeric",
+            "month": "long",
+            "year": "numeric",
+            "timeZone": "UTC"
+          },
+          "formatted": "2026年8月17日"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "key": "Treasury withdrawal, enacted 17 August 2026. DReps 80.1% yes · Constitutional committee 6 of 7 members Yes · 0 No",
+      "locale": "sw",
+      "before": "Utoaji wa fedha kutoka hazina, umetekelezwa 17 August 2026. DReps 80.1% ndiyo · Kamati ya katiba wanachama 6 kati ya 7 Ndiyo · 0 Hapana",
+      "after": "Utoaji wa fedha kutoka hazina, umetekelezwa 17 Agosti 2026. DReps 80.1% ndiyo · Kamati ya katiba wanachama 6 kati ya 7 Ndiyo · 0 Hapana",
+      "dates": [
+        {
+          "original": "17 August 2026",
+          "iso": "2026-08-17",
+          "locale": "sw",
+          "options": {
+            "day": "numeric",
+            "month": "long",
+            "year": "numeric",
+            "timeZone": "UTC"
+          },
+          "formatted": "17 Agosti 2026"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "key": "Treasury withdrawal, enacted 17 August 2026. DReps 80.1% yes · Constitutional committee 6 of 7 members Yes · 0 No",
+      "locale": "zh",
+      "before": "国库提款，于 17 August 2026 实施。DRep 80.1% 赞成 · 宪法委员会 7 名成员中 6 名赞成 · 0 名反对",
+      "after": "国库提款，于 2026年8月17日 实施。DRep 80.1% 赞成 · 宪法委员会 7 名成员中 6 名赞成 · 0 名反对",
+      "dates": [
+        {
+          "original": "17 August 2026",
+          "iso": "2026-08-17",
+          "locale": "zh",
+          "options": {
+            "day": "numeric",
+            "month": "long",
+            "year": "numeric",
+            "timeZone": "UTC"
+          },
+          "formatted": "2026年8月17日"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "key": "Treasury withdrawal, enacted 17 August 2026. DReps 80.1% yes · Constitutional committee 6 of 7 members Yes · 0 No",
+      "locale": "de",
+      "before": "Treasury-Entnahme, umgesetzt am 17 August 2026. DReps 80,1% Ja · Verfassungsausschuss 6 von 7 Mitgliedern Ja · 0 Nein",
+      "after": "Treasury-Entnahme, umgesetzt am 17. August 2026. DReps 80,1% Ja · Verfassungsausschuss 6 von 7 Mitgliedern Ja · 0 Nein",
+      "dates": [
+        {
+          "original": "17 August 2026",
+          "iso": "2026-08-17",
+          "locale": "de",
+          "options": {
+            "day": "numeric",
+            "month": "long",
+            "year": "numeric",
+            "timeZone": "UTC"
+          },
+          "formatted": "17. August 2026"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "key": "Treasury withdrawal, enacted 17 August 2026. DReps 80.1% yes · Constitutional committee 6 of 7 members Yes · 0 No",
+      "locale": "vi",
+      "before": "Rút tiền ngân quỹ, đã thực thi ngày 17 August 2026. DRep 80,1% thuận · Ủy ban Hiến pháp 6 trên 7 thành viên thuận · 0 chống",
+      "after": "Rút tiền ngân quỹ, đã thực thi ngày 17 tháng 8, 2026. DRep 80,1% thuận · Ủy ban Hiến pháp 6 trên 7 thành viên thuận · 0 chống",
+      "dates": [
+        {
+          "original": "17 August 2026",
+          "iso": "2026-08-17",
+          "locale": "vi",
+          "options": {
+            "day": "numeric",
+            "month": "long",
+            "year": "numeric",
+            "timeZone": "UTC"
+          },
+          "formatted": "17 tháng 8, 2026"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "key": "Read 19 November 2026 · Cardano mainnet and the group’s published record. This is not a current-cycle total.",
+      "locale": "sw",
+      "before": "Ilisomwa 19 November 2026 · Cardano mainnet na rekodi iliyochapishwa na kikundi. Hii si jumla ya mzunguko wa sasa.",
+      "after": "Ilisomwa 19 Novemba 2026 · Cardano mainnet na rekodi iliyochapishwa na kikundi. Hii si jumla ya mzunguko wa sasa.",
+      "dates": [
+        {
+          "original": "19 November 2026",
+          "iso": "2026-11-19",
+          "locale": "sw",
+          "options": {
+            "day": "numeric",
+            "month": "long",
+            "year": "numeric",
+            "timeZone": "UTC"
+          },
+          "formatted": "19 Novemba 2026"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "key": "Swept back in February 2026, the whole contingency reserve included.",
+      "locale": "ja",
+      "before": "February 2026に回収済み。予備費全額を含みます。",
+      "after": "2026年2月に回収済み。予備費全額を含みます。",
+      "dates": [
+        {
+          "original": "February 2026",
+          "iso": "2026-02-01",
+          "locale": "ja",
+          "options": {
+            "month": "long",
+            "year": "numeric",
+            "timeZone": "UTC"
+          },
+          "formatted": "2026年2月"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "key": "Swept back in February 2026, the whole contingency reserve included.",
+      "locale": "sw",
+      "before": "Zilirudishwa February 2026, pamoja na akiba yote ya dharura.",
+      "after": "Zilirudishwa Februari 2026, pamoja na akiba yote ya dharura.",
+      "dates": [
+        {
+          "original": "February 2026",
+          "iso": "2026-02-01",
+          "locale": "sw",
+          "options": {
+            "month": "long",
+            "year": "numeric",
+            "timeZone": "UTC"
+          },
+          "formatted": "Februari 2026"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "key": "Swept back in February 2026, the whole contingency reserve included.",
+      "locale": "zh",
+      "before": "已于 February 2026 收回，包含全部应急储备金。",
+      "after": "已于 2026年2月 收回，包含全部应急储备金。",
+      "dates": [
+        {
+          "original": "February 2026",
+          "iso": "2026-02-01",
+          "locale": "zh",
+          "options": {
+            "month": "long",
+            "year": "numeric",
+            "timeZone": "UTC"
+          },
+          "formatted": "2026年2月"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "key": "Swept back in February 2026, the whole contingency reserve included.",
+      "locale": "de",
+      "before": "Im February 2026 zurückgeführt, einschließlich der gesamten Notfallreserve.",
+      "after": "Im Februar 2026 zurückgeführt, einschließlich der gesamten Notfallreserve.",
+      "dates": [
+        {
+          "original": "February 2026",
+          "iso": "2026-02-01",
+          "locale": "de",
+          "options": {
+            "month": "long",
+            "year": "numeric",
+            "timeZone": "UTC"
+          },
+          "formatted": "Februar 2026"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "key": "Swept back in February 2026, the whole contingency reserve included.",
+      "locale": "vi",
+      "before": "Đã thu hồi vào February 2026, bao gồm toàn bộ quỹ dự phòng.",
+      "after": "Đã thu hồi vào tháng 2 năm 2026, bao gồm toàn bộ quỹ dự phòng.",
+      "dates": [
+        {
+          "original": "February 2026",
+          "iso": "2026-02-01",
+          "locale": "vi",
+          "options": {
+            "month": "long",
+            "year": "numeric",
+            "timeZone": "UTC"
+          },
+          "formatted": "tháng 2 năm 2026"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "key": "On chain · read 19 November 2026",
+      "locale": "ja",
+      "before": "オンチェーン · 閲覧日 19 November 2026",
+      "after": "オンチェーン · 閲覧日 2026年11月19日",
+      "dates": [
+        {
+          "original": "19 November 2026",
+          "iso": "2026-11-19",
+          "locale": "ja",
+          "options": {
+            "day": "numeric",
+            "month": "long",
+            "year": "numeric",
+            "timeZone": "UTC"
+          },
+          "formatted": "2026年11月19日"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "key": "On chain · read 19 November 2026",
+      "locale": "sw",
+      "before": "Kwenye mnyororo · ilisomwa 19 November 2026",
+      "after": "Kwenye mnyororo · ilisomwa 19 Novemba 2026",
+      "dates": [
+        {
+          "original": "19 November 2026",
+          "iso": "2026-11-19",
+          "locale": "sw",
+          "options": {
+            "day": "numeric",
+            "month": "long",
+            "year": "numeric",
+            "timeZone": "UTC"
+          },
+          "formatted": "19 Novemba 2026"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "key": "On chain · read 19 November 2026",
+      "locale": "zh",
+      "before": "链上 · 查阅于 19 November 2026",
+      "after": "链上 · 查阅于 2026年11月19日",
+      "dates": [
+        {
+          "original": "19 November 2026",
+          "iso": "2026-11-19",
+          "locale": "zh",
+          "options": {
+            "day": "numeric",
+            "month": "long",
+            "year": "numeric",
+            "timeZone": "UTC"
+          },
+          "formatted": "2026年11月19日"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "key": "On chain · read 19 November 2026",
+      "locale": "de",
+      "before": "On-chain · abgerufen am 19 November 2026",
+      "after": "On-chain · abgerufen am 19. November 2026",
+      "dates": [
+        {
+          "original": "19 November 2026",
+          "iso": "2026-11-19",
+          "locale": "de",
+          "options": {
+            "day": "numeric",
+            "month": "long",
+            "year": "numeric",
+            "timeZone": "UTC"
+          },
+          "formatted": "19. November 2026"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "key": "On chain · read 19 November 2026",
+      "locale": "vi",
+      "before": "Trên chuỗi · đọc ngày 19 November 2026",
+      "after": "Trên chuỗi · đọc ngày 19 tháng 11, 2026",
+      "dates": [
+        {
+          "original": "19 November 2026",
+          "iso": "2026-11-19",
+          "locale": "vi",
+          "options": {
+            "day": "numeric",
+            "month": "long",
+            "year": "numeric",
+            "timeZone": "UTC"
+          },
+          "formatted": "19 tháng 11, 2026"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "key": "Treasury withdrawal, enacted 17 August 2025. DReps 71.4% yes · Constitutional committee 7 of 7 members Yes · 0 No",
+      "locale": "ja",
+      "before": "トレジャリー引き出し、17 August 2025施行。DRep 賛成71.4% · 憲法委員会 7名中7名が賛成 · 反対0名",
+      "after": "トレジャリー引き出し、2025年8月17日施行。DRep 賛成71.4% · 憲法委員会 7名中7名が賛成 · 反対0名",
+      "dates": [
+        {
+          "original": "17 August 2025",
+          "iso": "2025-08-17",
+          "locale": "ja",
+          "options": {
+            "day": "numeric",
+            "month": "long",
+            "year": "numeric",
+            "timeZone": "UTC"
+          },
+          "formatted": "2025年8月17日"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "key": "Treasury withdrawal, enacted 17 August 2025. DReps 71.4% yes · Constitutional committee 7 of 7 members Yes · 0 No",
+      "locale": "sw",
+      "before": "Utoaji wa fedha kutoka hazina, umetekelezwa 17 August 2025. DReps 71.4% ndiyo · Kamati ya katiba wanachama 7 kati ya 7 Ndiyo · 0 Hapana",
+      "after": "Utoaji wa fedha kutoka hazina, umetekelezwa 17 Agosti 2025. DReps 71.4% ndiyo · Kamati ya katiba wanachama 7 kati ya 7 Ndiyo · 0 Hapana",
+      "dates": [
+        {
+          "original": "17 August 2025",
+          "iso": "2025-08-17",
+          "locale": "sw",
+          "options": {
+            "day": "numeric",
+            "month": "long",
+            "year": "numeric",
+            "timeZone": "UTC"
+          },
+          "formatted": "17 Agosti 2025"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "key": "Treasury withdrawal, enacted 17 August 2025. DReps 71.4% yes · Constitutional committee 7 of 7 members Yes · 0 No",
+      "locale": "zh",
+      "before": "国库提款，于 17 August 2025 实施。DRep 71.4% 赞成 · 宪法委员会 7 名成员中 7 名赞成 · 0 名反对",
+      "after": "国库提款，于 2025年8月17日 实施。DRep 71.4% 赞成 · 宪法委员会 7 名成员中 7 名赞成 · 0 名反对",
+      "dates": [
+        {
+          "original": "17 August 2025",
+          "iso": "2025-08-17",
+          "locale": "zh",
+          "options": {
+            "day": "numeric",
+            "month": "long",
+            "year": "numeric",
+            "timeZone": "UTC"
+          },
+          "formatted": "2025年8月17日"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "key": "Treasury withdrawal, enacted 17 August 2025. DReps 71.4% yes · Constitutional committee 7 of 7 members Yes · 0 No",
+      "locale": "de",
+      "before": "Treasury-Entnahme, umgesetzt am 17 August 2025. DReps 71,4% Ja · Verfassungsausschuss 7 von 7 Mitgliedern Ja · 0 Nein",
+      "after": "Treasury-Entnahme, umgesetzt am 17. August 2025. DReps 71,4% Ja · Verfassungsausschuss 7 von 7 Mitgliedern Ja · 0 Nein",
+      "dates": [
+        {
+          "original": "17 August 2025",
+          "iso": "2025-08-17",
+          "locale": "de",
+          "options": {
+            "day": "numeric",
+            "month": "long",
+            "year": "numeric",
+            "timeZone": "UTC"
+          },
+          "formatted": "17. August 2025"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "key": "Treasury withdrawal, enacted 17 August 2025. DReps 71.4% yes · Constitutional committee 7 of 7 members Yes · 0 No",
+      "locale": "vi",
+      "before": "Rút tiền ngân quỹ, đã thực thi ngày 17 August 2025. DRep 71,4% thuận · Ủy ban Hiến pháp 7 trên 7 thành viên thuận · 0 chống",
+      "after": "Rút tiền ngân quỹ, đã thực thi ngày 17 tháng 8, 2025. DRep 71,4% thuận · Ủy ban Hiến pháp 7 trên 7 thành viên thuận · 0 chống",
+      "dates": [
+        {
+          "original": "17 August 2025",
+          "iso": "2025-08-17",
+          "locale": "vi",
+          "options": {
+            "day": "numeric",
+            "month": "long",
+            "year": "numeric",
+            "timeZone": "UTC"
+          },
+          "formatted": "17 tháng 8, 2025"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "key": "Cardano Builder DAO’s own report · read 19 November 2026",
+      "locale": "ja",
+      "before": "Cardano Builder DAOの自己報告 · 閲覧日 19 November 2026",
+      "after": "Cardano Builder DAOの自己報告 · 閲覧日 2026年11月19日",
+      "dates": [
+        {
+          "original": "19 November 2026",
+          "iso": "2026-11-19",
+          "locale": "ja",
+          "options": {
+            "day": "numeric",
+            "month": "long",
+            "year": "numeric",
+            "timeZone": "UTC"
+          },
+          "formatted": "2026年11月19日"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "key": "Cardano Builder DAO’s own report · read 19 November 2026",
+      "locale": "sw",
+      "before": "Ripoti ya Cardano Builder DAO yenyewe · ilisomwa 19 November 2026",
+      "after": "Ripoti ya Cardano Builder DAO yenyewe · ilisomwa 19 Novemba 2026",
+      "dates": [
+        {
+          "original": "19 November 2026",
+          "iso": "2026-11-19",
+          "locale": "sw",
+          "options": {
+            "day": "numeric",
+            "month": "long",
+            "year": "numeric",
+            "timeZone": "UTC"
+          },
+          "formatted": "19 Novemba 2026"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "key": "Cardano Builder DAO’s own report · read 19 November 2026",
+      "locale": "zh",
+      "before": "Cardano Builder DAO 自行发布的报告 · 查阅于 19 November 2026",
+      "after": "Cardano Builder DAO 自行发布的报告 · 查阅于 2026年11月19日",
+      "dates": [
+        {
+          "original": "19 November 2026",
+          "iso": "2026-11-19",
+          "locale": "zh",
+          "options": {
+            "day": "numeric",
+            "month": "long",
+            "year": "numeric",
+            "timeZone": "UTC"
+          },
+          "formatted": "2026年11月19日"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "key": "Cardano Builder DAO’s own report · read 19 November 2026",
+      "locale": "de",
+      "before": "Eigener Bericht von Cardano Builder DAO · abgerufen am 19 November 2026",
+      "after": "Eigener Bericht von Cardano Builder DAO · abgerufen am 19. November 2026",
+      "dates": [
+        {
+          "original": "19 November 2026",
+          "iso": "2026-11-19",
+          "locale": "de",
+          "options": {
+            "day": "numeric",
+            "month": "long",
+            "year": "numeric",
+            "timeZone": "UTC"
+          },
+          "formatted": "19. November 2026"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "key": "Cardano Builder DAO’s own report · read 19 November 2026",
+      "locale": "vi",
+      "before": "Báo cáo của chính Cardano Builder DAO · đọc ngày 19 November 2026",
+      "after": "Báo cáo của chính Cardano Builder DAO · đọc ngày 19 tháng 11, 2026",
+      "dates": [
+        {
+          "original": "19 November 2026",
+          "iso": "2026-11-19",
+          "locale": "vi",
+          "options": {
+            "day": "numeric",
+            "month": "long",
+            "year": "numeric",
+            "timeZone": "UTC"
+          },
+          "formatted": "19 tháng 11, 2026"
+        }
+      ],
+      "pass": true
+    }
+  ]
+}
