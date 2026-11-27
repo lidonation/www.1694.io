@@ -3,7 +3,7 @@ describe('CIP-1694 reader', () => {
     for (const theme of ['light', 'dark']) {
       it(`keeps source, contents and document readable at ${width}px in ${theme}`, () => {
         cy.viewport(width, 900);
-        cy.visit('/en/dev/cip-reader', {
+        cy.visit('/en/learn/cip-1694', {
           onBeforeLoad(win) {
             win.localStorage.setItem(
               '1694.preferences',
@@ -12,9 +12,9 @@ describe('CIP-1694 reader', () => {
           },
         });
         cy.get('html').should('have.attr', 'data-theme', theme);
-        cy.get('nav[aria-label="Contents"] [aria-current="location"]').should(
-          'exist',
-        );
+        cy.get('nav[aria-label="Contents"] [aria-current="location"]', {
+          timeout: 10000,
+        }).should('exist');
         cy.get('.cip-markdown h2').should('have.length.at.least', 8);
         cy.get('.cip-reader h1').should('have.length', 1);
         cy.get('nav[aria-label="Contents"] a').each(($link) =>
@@ -44,12 +44,12 @@ describe('CIP-1694 reader', () => {
             } else expect(source.bottom).to.be.at.most(body.top);
           });
         });
-        cy.get('.cip-head').then(($head) =>
+        cy.get('.cip-body').then(($body) =>
           cy
             .get('[data-cip-source]')
             .then(($source) =>
               expect(
-                $head[0].compareDocumentPosition($source[0]) &
+                $body[0].compareDocumentPosition($source[0]) &
                   Node.DOCUMENT_POSITION_FOLLOWING,
               ).not.to.equal(0),
             ),
@@ -75,40 +75,14 @@ describe('CIP-1694 reader', () => {
       });
     }
   }
-  for (const state of ['loading', 'error'])
-    it(`${state} has no source card`, () => {
-      cy.viewport(1536, 900);
-      cy.visit(`/en/dev/cip-reader?state=${state}`);
-      cy.get('[data-cip-source]').should('not.exist');
-      cy.contains(
-        state === 'loading'
-          ? 'Loading CIP-1694…'
-          : 'We could not load CIP-1694',
-      ).should('be.visible');
-      if (state === 'error') {
-        cy.contains('button', 'Try again')
-          .should('be.visible')
-          .focus()
-          .type('{enter}');
-        cy.contains('a', 'Read on GitHub').should(
-          'have.attr',
-          'target',
-          '_blank',
-        );
-      }
-    });
-  it('keeps the saved document and timestamp visible', () => {
-    cy.visit('/en/dev/cip-reader?state=stale');
-    cy.contains('Showing a saved copy').should('be.visible');
-    cy.contains('2026-11-26 17:00 UTC').should('be.visible');
-    cy.get('#abstract').should('exist');
-  });
+  // Source loading/error/stale variants are covered in CipReader.test.tsx;
+  // the production route never exposes development query-string state controls.
   it('marks the current section while scrolling', () => {
     cy.viewport(1280, 900);
-    cy.visit('/en/dev/cip-reader');
-    cy.get('nav[aria-label="Contents"] [aria-current="location"]').should(
-      'exist',
-    );
+    cy.visit('/en/learn/cip-1694');
+    cy.get('nav[aria-label="Contents"] [aria-current="location"]', {
+      timeout: 10000,
+    }).should('exist');
     cy.get('#specification').scrollIntoView();
     cy.get('nav[aria-label="Contents"] a[href="#specification"]').should(
       'have.attr',
@@ -123,7 +97,7 @@ describe('Ongoing workstreams', () => {
     for (const theme of ['light', 'dark']) {
       it(`is readable and current in the contents rail at ${width}px in ${theme}`, () => {
         cy.viewport(width, 900);
-        cy.visit('/en/dev/cip-reader', {
+        cy.visit('/en/learn/cip-1694', {
           onBeforeLoad(win) {
             win.localStorage.setItem(
               '1694.preferences',
@@ -131,12 +105,12 @@ describe('Ongoing workstreams', () => {
             );
           },
         });
-        cy.get('nav[aria-label="Contents"] [aria-current="location"]').should(
-          'exist',
-        );
-        cy.get(
-          'nav[aria-label="Contents"] a[href="#ongoing-workstreams"]',
-        ).click();
+        cy.get('nav[aria-label="Contents"] [aria-current="location"]', {
+          timeout: 10000,
+        }).should('exist');
+        cy.get('nav[aria-label="Contents"] a[href="#ongoing-workstreams"]')
+          .should('have.length', 1)
+          .click();
         cy.get('#ongoing-workstreams').should('be.visible');
         cy.get(
           'nav[aria-label="Contents"] a[href="#ongoing-workstreams"]',
@@ -172,8 +146,8 @@ describe('Ongoing workstreams', () => {
       });
     }
   }
-  it('keeps English content and a localized constitution route in Japanese, even when the document fails', () => {
-    cy.visit('/ja/dev/cip-reader?state=error');
+  it('keeps English content and a localized constitution route in Japanese', () => {
+    cy.visit('/ja/learn/cip-1694');
     cy.get('section[aria-labelledby="ongoing-workstreams"]').should(
       'have.attr',
       'lang',

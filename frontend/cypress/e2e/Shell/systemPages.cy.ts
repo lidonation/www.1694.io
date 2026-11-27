@@ -49,9 +49,17 @@ describe('system pages', () => {
   for (const theme of ['light', 'dark']) {
     it(`keeps the 640px measure at the 48px margin at 1536px in ${theme}`, () => {
       cy.viewport(1536, 900);
-      cy.visit('/en/missing-system-page', { failOnStatusCode: false });
+      cy.visit('/en/missing-system-page', {
+        failOnStatusCode: false,
+        onBeforeLoad(win) {
+          win.localStorage.setItem(
+            '1694.preferences',
+            JSON.stringify({ v: 1, theme }),
+          );
+        },
+      });
+      cy.get('html').should('have.attr', 'data-theme', theme);
       cy.document().then((doc) => {
-        doc.documentElement.dataset.theme = theme;
         doc.documentElement.style.scrollbarWidth = 'none';
       });
       cy.get('main h1').then(($h) =>

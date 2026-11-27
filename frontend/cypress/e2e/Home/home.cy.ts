@@ -1,22 +1,8 @@
+import outlook from '../../fixtures/governance-outlook.json';
+
 const backend = () => Cypress.expose('backendUrl') as string;
 const metrics = (extra = {}) => ({
-  totalRegisteredDReps: 1204,
-  totalActiveDReps: 812,
-  totalLiveStake: 0,
-  totalVotingPower: 99,
-  totalGovernanceActions: 999,
-  totalRegisteredStakeAddresses: 1,
-  totalProposals: 63,
-  liveProposals: 7,
-  votingPower: {
-    delegatedToDReps: 5210000000,
-    alwaysAbstain: 4380000000,
-    alwaysNoConfidence: 212460000,
-    total: 9802460000,
-  },
-  treasury: { withdrawn: 312400000, balance: 1680000000, epoch: 594 },
-  epoch: 594,
-  chainEpoch: 594,
+  ...outlook,
   updatedAt: new Date().toISOString(),
   ...extra,
 });
@@ -51,13 +37,14 @@ describe('Home opening and Governance Outlook', () => {
         cy.viewport(width, 1000);
         cy.visit('/en', {
           onBeforeLoad(win) {
-            win.localStorage.setItem('1694-theme', theme);
+            win.localStorage.setItem(
+              '1694.preferences',
+              JSON.stringify({ v: 1, theme }),
+            );
           },
         });
         cy.wait('@outlook');
-        cy.document().then((doc) => {
-          doc.documentElement.dataset.theme = theme;
-        });
+        cy.get('html').should('have.attr', 'data-theme', theme);
         cy.contains('812 / 1,204').should('be.visible');
         cy.get('h1').should('be.visible');
         cy.get('.home-opening')

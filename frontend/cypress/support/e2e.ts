@@ -15,6 +15,7 @@
 
 // Import commands.js using ES2015 syntax:
 import './commands';
+import outlook from '../fixtures/governance-outlook.json';
 
 // Alternatively you can use CommonJS syntax:
 // require('./commands')
@@ -46,13 +47,8 @@ beforeEach(() => {
     intersectNamedAdministrator: 0,
   });
   cy.intercept('GET', `${backend}/misc/metrics`, {
-    totalRegisteredDReps: 1,
-    totalLiveStake: 1000000,
-    totalActiveDReps: 1,
-    totalGovernanceActions: 7,
-    totalVotingPower: 1000000,
-    totalRegisteredStakeAddresses: 1,
-    totalProposals: 1,
+    ...outlook,
+    updatedAt: new Date().toISOString(),
   });
 });
 

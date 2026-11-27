@@ -75,6 +75,7 @@ function Heading({
 
 type HtmlNode = {
   type: string;
+  value?: string;
   tagName?: string;
   properties?: Record<string, unknown>;
   children?: HtmlNode[];
@@ -112,6 +113,29 @@ function safeAnchors(known: Set<string>) {
   };
 }
 
+function taskLabels() {
+  return (tree: HtmlNode) => {
+    const text = (node: HtmlNode): string =>
+      node.tagName === 'ul' || node.tagName === 'ol'
+        ? ''
+        : (node.value ?? '') + (node.children ?? []).map(text).join('');
+    const labelInputs = (node: HtmlNode, label: string) => {
+      if (node.tagName === 'ul' || node.tagName === 'ol') return;
+      if (node.tagName === 'input' && node.properties?.type === 'checkbox')
+        node.properties.ariaLabel = label;
+      node.children?.forEach((child) => labelInputs(child, label));
+    };
+    const visit = (node: HtmlNode) => {
+      if (node.tagName === 'li') {
+        const label = text(node).replace(/\s+/g, ' ').trim();
+        if (label) labelInputs(node, label);
+      }
+      node.children?.forEach(visit);
+    };
+    visit(tree);
+  };
+}
+
 export function CipMarkdown({
   markdown,
   commit,
@@ -129,6 +153,7 @@ export function CipMarkdown({
           rehypeRaw,
           [rehypeSanitize, { ...defaultSchema, clobberPrefix: 'cip-' }],
           safeAnchors(headingIds),
+          taskLabels,
         ]}
         components={{
           h2: ({ id, children }) => (

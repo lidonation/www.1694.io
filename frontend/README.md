@@ -336,8 +336,9 @@ The initial list has three files: `NewNote/newNote.cy.ts` (#355), wallet with an
 extension (#287), and wallet without an extension (#287). The last also needs
 its obsolete modal selector aligned to the new wallet screen. No assertion in
 these files has been weakened. All other specs, including typography, theme and locale checks, run in the job.
-With the locale foundation (#251), the active inventory is eight specs and
-30 tests; new specs remain active by default.
+At the #271 baseline, the inventory is 27 spec files: 24 active specs with
+330 tests, and those same three quarantined specs. New specs remain active by
+default.
 
 ### Verification and runtime
 
@@ -400,3 +401,58 @@ spec also runs real-browser axe checks and verifies the contents keyboard journe
 Run it with the production browser harness documented above, or select this spec
 against an isolated production server with matching `CYPRESS_BASE_URL`,
 `CYPRESS_BACKEND_URL` and the build-time `NEXT_PUBLIC_BASE_URL_API`.
+
+## Accessibility and reflow verification (#271)
+
+`cypress/e2e/Accessibility/site.cy.ts` checks the full production shell, Home,
+About DReps, CIP-1694 and the four system states, in both themes. It runs
+`cypress-axe` with no serious/critical exclusions, a nine-width overflow/grid
+loop from 320 through 1920 px, and WCAG text-spacing checks at 320 and 640 px.
+The full-document scan gets a 10-second command budget. A 640 px viewport is a
+reflow regression test, **not** a claim that browser zoom was exercised.
+
+`Accessibility/interaction.cy.ts` uses native Tab journeys and Chrome DevTools
+forced hover/focus states. The Cypress application iframe reports no desktop hover
+capability, so the regression combines forced pseudo-states with the shared
+component design-preview CSS branch. It asserts that the hover pseudo-state is
+active; independent native Chrome pointer/keyboard measurements are recorded in
+the spec rather than claiming the iframe has a hover-capable pointer. Outside
+focus outlines are measured against the surrounding surface, not the button fill. Numeric evidence goes to
+`cypress/screenshots/contrast-{light,dark}.json`.
+
+Use the production runner above. It now serves the checked-in conversation
+archive on the configured **HTTP loopback** API origin and seeds its own fresh
+CIP source cache from `src/tests/fixtures/cip1694.md`, with a synthetic long-code
+block for the scrolling regression. It refuses occupied ports, cleans up both
+servers and its temporary cache, and never seeds a shared/application cache.
+For a locally installed Chrome for Testing outside the usual search paths:
+
+```sh
+CYPRESS_BASE_URL=http://127.0.0.1:3100 \
+CYPRESS_BACKEND_URL=http://127.0.0.1:8100 \
+NEXT_PUBLIC_BASE_URL_API=http://127.0.0.1:8100 \
+CYPRESS_BROWSER=/absolute/path/to/chrome \
+CYPRESS_RETRIES=0 node ../ci/run-browser-tests.mjs
+```
+
+The CI default remains `--browser chrome`. `cypress-axe` 1.7.0 advertises peers
+through Cypress 15; its inject/check commands were exercised against the repo's
+pinned Cypress 16.3.0 rather than downgrading Cypress or hiding the peer warning.
+The development reader fixture is not shipped. Its loading/error/stale renderer
+contracts remain covered by `src/tests/components/CipReader.test.tsx`, while the
+browser reader/workstreams journeys visit `/learn/cip-1694`. The main CIP reading
+column and appended sections precede source metadata in DOM order; existing CSS
+grid placement preserves the drawn layout. `CipReadingOrder.test.tsx` and the
+production reader spec protect that order.
+
+[Spec 03 section 11.3](../docs/specs/ui-ux/03-design-system-and-shell.md#113-built-browser-verification-27-november-2026-271)
+records the real 200% Chrome zoom method, keyboard walk-through and measured
+browser versions. VoiceOver/Safari and NVDA/Firefox acceptance is still open;
+automated semantics and contrast checks cannot replace those passes.
+
+The final #271 production build plus all 330 active browser tests passed with
+retries disabled in 662.3 seconds locally (the Cypress suite itself took 6m47s).
+This is above the original ten-minute target and below the twenty-minute job
+timeout; it is not a measurement of the CI runner. Record a normal automatic CI
+run and apply the split policy above rather than increasing retries, dropping
+coverage or adding quarantine entries to meet the budget.
