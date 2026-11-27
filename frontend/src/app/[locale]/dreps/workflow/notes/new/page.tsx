@@ -4,9 +4,9 @@ import ViewDraftsButton from '@/components/molecules/ViewDraftsButton';
 import NewNoteForm from '@/components/organisms/NewNoteForm';
 import { ModalType, useModals, useWallet } from '@/context/globalContext';
 import { usePathname } from 'next/navigation';
-import React, { useCallback, useEffect } from 'react';
+import React, { Suspense, useEffect, useEffectEvent } from 'react';
 
-const page = () => {
+const NewNotePage = () => {
   const {
     wallet: { isConnected },
     currentLocale,
@@ -14,20 +14,16 @@ const page = () => {
   const { openModal } = useModals();
   const pathname = usePathname();
 
-  const checkAccess = useCallback(() => {
-    if (!pathname.includes(`/${currentLocale}/dreps/workflow/notes/new`)) {
-      return;
-    }
-    if (!isConnected) {
-      openModal(ModalType.LOGIN, {
-        hideCloseButton: true,
-      });
-    }
-  }, [isConnected]);
-
+  const promptSignIn = useEffectEvent(() => {
+    openModal(ModalType.LOGIN, { hideCloseButton: true });
+  });
   useEffect(() => {
-    checkAccess();
-  }, [checkAccess]);
+    if (
+      !isConnected &&
+      pathname.includes(`/${currentLocale}/dreps/workflow/notes/new`)
+    )
+      promptSignIn();
+  }, [currentLocale, isConnected, pathname]);
 
   return (
     <div>
@@ -54,7 +50,9 @@ const page = () => {
                 <ViewDraftsButton />
               </div>
             </div>
-            <NewNoteForm />
+            <Suspense fallback={null}>
+              <NewNoteForm />
+            </Suspense>
           </div>
         </div>
       </div>
@@ -62,4 +60,4 @@ const page = () => {
   );
 };
 
-export default page;
+export default NewNotePage;
