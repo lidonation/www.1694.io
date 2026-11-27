@@ -10,26 +10,18 @@ import NotFound from './not-found';
 import RouteError from '../../error';
 import Loading from './loading';
 import BreadCrumbs from '@/components/molecules/BreadCrumbs';
-import { useWallet } from '@/context/globalContext';
-import { convertDrepPhraseToCIP105Legacy } from '@/lib';
+import { useProfileOwnership } from '@/hooks/useProfileOwnership';
 
 export default function Layout({ children }: { children: React.ReactNode }) {
-  const {
-    user: { dRepProfilesClaimed },
-  } = useWallet();
   const [isOpen, setIsOpen] = useState(false);
   const { drepid } = useParams();
   const locale = useLocale();
   const { dRep, isDRepLoading, fetchError, refetch } = useGetSingleDRepQuery(
     drepid.toString(),
   );
-  const isOwner = dRepProfilesClaimed?.some(
-    (drep) =>
-      drep.claimedDRepBech32 ===
-      convertDrepPhraseToCIP105Legacy(drepid.toString()),
-  );
-
-  const currentUserIsDrepOwner = dRep?.drep_id && isOwner;
+  const ownership = useProfileOwnership(drepid.toString());
+  const currentUserIsDrepOwner =
+    dRep?.drep_id && ownership.state === 'owner-claimed';
 
   if (isDRepLoading) return <Loading />;
   if (fetchError?.response?.status === 404)

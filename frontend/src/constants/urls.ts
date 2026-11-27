@@ -13,3 +13,8 @@ export const urls = {
   adaStatUrl: process.env.NEXT_PUBLIC_BASE_URL_ADASTAT || '',
   pdfApiUrl: process.env.NEXT_PUBLIC_PDF_BASE_URL || '',
 };
+
+export const GOVTOOL_REGISTRATION_URLS = {
+  mainnet: 'https://gov.tools',
+  preview: 'https://preview.gov.tools',
+};
