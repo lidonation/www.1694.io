@@ -1,3 +1,4 @@
+// Partial infrastructure doubles exercise the public contract without constructing full TypeORM/BullMQ clients.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { GovernanceSyncWorker } from './governance-sync.worker';
 import * as batch from '../blockfrost/sync-run';

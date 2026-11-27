@@ -1,3 +1,4 @@
+// Partial infrastructure doubles exercise the public contract without constructing full TypeORM/BullMQ clients.
 import { describe, expect, it, vi } from 'vitest';
 import { ConfigService } from '@nestjs/config';
 import request from 'supertest';

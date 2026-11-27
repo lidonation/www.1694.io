@@ -108,6 +108,7 @@ describe('GovernanceService DRep list', () => {
   });
 
   it('exposes global stored provenance and provider chain epoch even on an empty page', async () => {
+    // Spy on the private provider boundary; other service behavior remains real.
     const epoch = vi
       .spyOn(service as any, 'getCurrentEpoch')
       .mockResolvedValue(602);
