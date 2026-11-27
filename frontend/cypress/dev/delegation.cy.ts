@@ -48,7 +48,10 @@ for (const width of [375, 1280]) {
           expect($dialog[0].scrollWidth).to.be.at.most($dialog[0].clientWidth);
         });
         cy.get('[role="dialog"]').should('have.length', 1);
-        cy.screenshot(`delegation-${width}-${theme}`, { capture: 'viewport' });
+        cy.screenshot(`delegation-${width}-${theme}`, {
+          capture: 'viewport',
+          disableTimersAndAnimations: false,
+        });
         cy.get('[role="dialog"]').type('{esc}');
         cy.get('[role="dialog"]').should('not.exist');
         cy.get('output').should('have.text', '0');
@@ -75,6 +78,74 @@ for (const width of [375, 1280]) {
         cy.contains('button', 'Submit signed transaction').click();
         cy.get('output').should('have.text', '1');
       });
+    });
+  }
+}
+for (const width of [375, 768, 1280]) {
+  for (const theme of ['light', 'dark']) {
+    describe(`delegation outcomes at ${width}px ${theme}`, () => {
+      beforeEach(() => {
+        cy.viewport(width, 900);
+        cy.intercept('GET', '**/misc/epochs/first', { no: 1 });
+        cy.intercept('GET', '**/dreps/epochs/latest/parameters', F.protocol);
+        cy.visit('/en/dev/delegation');
+        cy.get('[data-delegation-ready=true]').should('exist');
+        cy.get('html')
+          .invoke('attr', 'data-theme', theme)
+          .invoke('addClass', `scheme-${theme}`);
+      });
+      for (const state of [
+        'declined',
+        'rejected',
+        'submitted',
+        'confirmed',
+        'timedOut',
+      ]) {
+        it(`shows ${state}, reflows, names its actions, and dismisses with Escape`, () => {
+          cy.contains('button', new RegExp(`^${state}$`)).click();
+          cy.get('[role="dialog"]')
+            .should('be.visible')
+            .then(($dialog) => {
+              const r = $dialog[0].getBoundingClientRect();
+              expect(r.left).to.be.at.least(0);
+              expect(r.right).to.be.at.most(width);
+              expect(r.bottom).to.be.at.most(900);
+              expect($dialog[0].scrollWidth).to.be.at.most(
+                $dialog[0].clientWidth,
+              );
+            });
+          cy.focused().should('have.attr', 'tabindex', '-1');
+          if (state === 'timedOut') {
+            cy.contains('button', 'Try again').should('not.exist');
+            cy.contains('button', 'Check again').should('be.visible').click();
+            cy.contains('Signed in your wallet').should('be.visible');
+            cy.get('output').should('have.text', '0');
+          } else if (state === 'submitted') {
+            cy.get('[role="dialog"] li').should('have.length', 3);
+            cy.get('[role="dialog"] a[target="_blank"]')
+              .should('have.attr', 'href')
+              .and('include', 'cardanoscan.io/transaction/');
+          } else if (state === 'confirmed') {
+            cy.contains('You now delegate to Ada Lovelace').should(
+              'be.visible',
+            );
+            cy.contains('a', 'View their timeline')
+              .should('have.attr', 'href')
+              .and('include', '/timeline');
+          } else {
+            cy.contains('You still delegate to Grace Hopper.').should(
+              'be.visible',
+            );
+            cy.contains('button', 'Try again').should('be.visible');
+          }
+          cy.screenshot(`delegation-outcome-${state}-${width}-${theme}`, {
+            capture: 'viewport',
+          });
+          cy.get('[role="dialog"]').type('{esc}');
+          cy.get('[role="dialog"]').should('not.exist');
+          cy.contains('button', new RegExp(`^${state}$`)).should('have.focus');
+        });
+      }
     });
   }
 }

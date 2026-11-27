@@ -92,7 +92,10 @@ test('uses the reviewed protocol parameters, signs once, and submits through the
   });
   expect(wallet.signTx).toHaveBeenCalledOnce();
   expect(wallet.submitTx).toHaveBeenCalledOnce();
-  await expect(pending).resolves.toEqual({ resultHash: 'hash' });
+  await expect(pending).resolves.toEqual({
+    status: 'submitted',
+    hash: 'same-id',
+  });
 });
 test('an account mismatch refuses the signature before the wallet is asked', async () => {
   const { wallet, hook } = await setup();
@@ -204,7 +207,10 @@ test('a valid offline transaction submits once through the existing backend path
     ]);
   });
   expect(m.submit).toHaveBeenCalledOnce();
-  await expect(pending).resolves.toEqual({ resultHash: 'hash' });
+  await expect(pending).resolves.toEqual({
+    status: 'submitted',
+    hash: 'same-id',
+  });
 });
 test('a session changed while the wallet prompt is open prevents submission', async () => {
   const { wallet, hook } = await setup();
@@ -235,4 +241,102 @@ test('a transaction that expires while the wallet prompt is open is never submit
   vi.restoreAllMocks();
   expect(wallet.submitTx).not.toHaveBeenCalled();
   act(() => hook.result.current.closeTxnModal());
+});
+test('wallet refusal returns a typed decline and never submits', async () => {
+  const { wallet, hook, pending } = await setup();
+  wallet.signTx.mockRejectedValue({ code: 2, info: 'Declined by user' });
+  await act(async () => {
+    await hook.result.current.handleWalletSign(wallet as any);
+  });
+  await expect(pending).resolves.toEqual({ status: 'declined' });
+  expect(wallet.submitTx).not.toHaveBeenCalled();
+});
+test.each([1, 2])(
+  'network send error code %s preserves its reason in the typed result',
+  async (code) => {
+    const { wallet, hook, pending } = await setup();
+    wallet.submitTx.mockRejectedValue({ code, info: 'Not enough ada' });
+    await act(async () => {
+      await hook.result.current.handleWalletSign(wallet as any);
+    });
+    await expect(pending).resolves.toEqual({
+      status: 'rejected',
+      reason: 'Not enough ada',
+    });
+  },
+);
+test('an uncertain submission response polls the same transaction instead of inviting a duplicate', async () => {
+  const { wallet, hook, pending } = await setup();
+  wallet.submitTx.mockRejectedValue(new Error('Connection lost'));
+  await act(async () => {
+    await hook.result.current.handleWalletSign(wallet as any);
+  });
+  await expect(pending).resolves.toEqual({
+    status: 'submitted',
+    hash: 'same-id',
+  });
+});
+test('submission cannot be cancelled or replaced after the signed body was sent', async () => {
+  const { wallet, hook, pending } = await setup();
+  let finish!: (hash: string) => void;
+  wallet.submitTx.mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+  );
+  let sending!: Promise<unknown>;
+  act(() => {
+    sending = hook.result.current.handleWalletSign(wallet as any);
+  });
+  await waitFor(() => expect(wallet.submitTx).toHaveBeenCalledOnce());
+  act(() => hook.result.current.closeTxnModal());
+  expect(hook.result.current.txnModalState.isOpen).toBe(true);
+  await act(async () => {
+    await expect(
+      hook.result.current.handleTransaction(
+        wallet as any,
+        'delegationTxn',
+        { certBuilder: [] },
+        { review },
+      ),
+    ).rejects.toThrow('transactionInProgress');
+  });
+  await act(async () => {
+    finish('hash');
+    await sending;
+  });
+  await expect(pending).resolves.toEqual({
+    status: 'submitted',
+    hash: 'same-id',
+  });
+});
+test('a signing failure is not mislabelled as a user decline or submitted to the network', async () => {
+  const { wallet, hook, pending } = await setup();
+  wallet.signTx.mockRejectedValue({ code: 1, info: 'Proof generation failed' });
+  await act(async () => {
+    await hook.result.current.handleWalletSign(wallet as any);
+  });
+  await expect(pending).resolves.toEqual({
+    status: 'failed',
+    reason: 'Proof generation failed',
+  });
+  expect(wallet.submitTx).not.toHaveBeenCalled();
+});
+test('an offline network rejection returns the backend reason without changing body guards', async () => {
+  const { hook, pending } = await setup(true);
+  m.submit.mockRejectedValueOnce({
+    isAxiosError: true,
+    response: { status: 400, data: { message: 'Invalid witness' } },
+  });
+  const file = {
+    text: async () => JSON.stringify({ cborHex: 'signed' }),
+  } as File;
+  await act(async () => {
+    await hook.result.current.handleSubmitSignedTxFile(file, null);
+  });
+  await expect(pending).resolves.toEqual({
+    status: 'rejected',
+    reason: 'Invalid witness',
+  });
 });

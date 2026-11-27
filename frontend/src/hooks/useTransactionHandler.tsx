@@ -30,6 +30,7 @@ import {
   liveStakeAddress,
 } from '@/lib/transactionReview';
 import { CONFIGURED_NETWORK_ID } from '@/constants';
+import { signingOutcome, submitWithOutcome } from '@/lib/transactionOutcome';
 
 interface GetUtxosOptions {
   address?: string;
@@ -66,6 +67,7 @@ export interface TxnModalState {
   isOpen: boolean;
   currentWalletApi?: CardanoApiWallet;
   isPrepping: boolean;
+  isSubmitting?: boolean;
   expiresAt?: number;
   fileToDownload?: string;
   pendingTx: PendingTransaction | null;
@@ -190,6 +192,7 @@ export function useTransactionHandler({
 }: TransactionHandlerProps) {
   const generation = useRef(0);
   const signing = useRef(false);
+  const submitting = useRef(false);
   const [txnModalState, setTxnModalState] = useState<TxnModalState>({
     isOpen: false,
     isPrepping: false,
@@ -383,6 +386,7 @@ export function useTransactionHandler({
     walletApi: CardanoApiWallet,
     options?: { deriveUtxosFrom?: string },
   ): Promise<any> => {
+    if (submitting.current) throw new Error('transactionInProgress');
     const attempt = ++generation.current;
     try {
       setTxnModalState((prev) => ({
@@ -425,7 +429,26 @@ export function useTransactionHandler({
     txnModalState.expiresAt !== undefined &&
     Date.now() >= txnModalState.expiresAt;
 
+  // Sends a reviewed delegation once; the modal cannot close while it is in flight.
+  const submitReviewedDelegation = async (
+    signedTx: string,
+    attempt: number,
+    submit: () => Promise<string>,
+  ) => {
+    const { transactionId } = await loadCardanoTx();
+    if (attempt !== generation.current) throw new Error(TRANSACTION_CANCELLED);
+    if (isExpired()) throw new Error('transactionExpired');
+    submitting.current = true;
+    setTxnModalState((prev) => ({ ...prev, isSubmitting: true }));
+    try {
+      return await submitWithOutcome(transactionId(signedTx), submit);
+    } finally {
+      submitting.current = false;
+    }
+  };
+
   const closeTxnModal = () => {
+    if (submitting.current) return;
     generation.current++;
     if (txnModalState.reject) {
       txnModalState.reject(new Error(TRANSACTION_CANCELLED));
@@ -484,10 +507,23 @@ export function useTransactionHandler({
       }
 
       try {
-        const txVkeyWitnessesHex = await walletApi.signTx(
-          pendingTx.transaction,
-          true,
-        );
+        let txVkeyWitnessesHex: string;
+        try {
+          txVkeyWitnessesHex = await walletApi.signTx(
+            pendingTx.transaction,
+            true,
+          );
+        } catch (error) {
+          if (attempt !== generation.current)
+            throw new Error(TRANSACTION_CANCELLED);
+          if (pendingTx.review && pendingTx.type === 'delegationTxn') {
+            const outcome = signingOutcome(error);
+            txnModalState.resolve?.(outcome);
+            closeTxnModal();
+            return outcome;
+          }
+          throw error;
+        }
         if (attempt !== generation.current)
           throw new Error(TRANSACTION_CANCELLED);
         const { assembleSignedTransaction, firstVkeyWitness } =
@@ -522,10 +558,18 @@ export function useTransactionHandler({
             // The wallet prompt may stay open past the reviewed TTL.
             if (isExpired()) throw new Error('transactionExpired');
           }
-          const txHash = await walletApi.submitTx(signedTx);
-          if (txnModalState.resolve) {
-            txnModalState.resolve({ resultHash: txHash });
+          if (pendingTx.review && pendingTx.type === 'delegationTxn') {
+            const outcome = await submitReviewedDelegation(
+              signedTx,
+              attempt,
+              () => walletApi.submitTx(signedTx),
+            );
+            txnModalState.resolve?.(outcome);
+            closeTxnModal();
+            return outcome;
           }
+          const txHash = await walletApi.submitTx(signedTx);
+          txnModalState.resolve?.({ resultHash: txHash });
           closeTxnModal();
           return { resultHash: txHash };
         }
@@ -697,8 +741,21 @@ export function useTransactionHandler({
                 if (attempt !== generation.current)
                   throw new Error(TRANSACTION_CANCELLED);
               }
-              const txHash = await handleSubmitTxToCardano(signedTx);
-              txnModalState.resolve({ resultHash: txHash });
+              if (review && txnModalState.type === 'delegationTxn') {
+                const outcome = await submitReviewedDelegation(
+                  signedTx,
+                  attempt,
+                  async () => {
+                    if (txnModalState.currentWalletApi)
+                      return txnModalState.currentWalletApi.submitTx(signedTx);
+                    return mutateAsync({ tx: signedTx });
+                  },
+                );
+                txnModalState.resolve(outcome);
+              } else {
+                const txHash = await handleSubmitTxToCardano(signedTx);
+                txnModalState.resolve({ resultHash: txHash });
+              }
             } catch (error) {
               console.error('Submit signed transaction failed:', error);
               // Handle missing signatures error

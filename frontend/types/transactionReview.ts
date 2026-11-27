@@ -6,6 +6,7 @@ export interface TransactionReview {
   protocolParams: Protocol;
   summary: ReactNode;
   autoSign: boolean;
+  delegation?: { targetName: string; currentName: string | null };
 }
 
 export interface DelegationConfirmationProps {
