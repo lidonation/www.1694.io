@@ -64,6 +64,11 @@ Use Node 26.13.1 and pnpm 12.21.0. Run frontend format, lint, typecheck,
 `pnpm test --maxWorkers=6`, icon-bundle and production browser checks as documented
 in the frontend README. Browser fixtures use mocked wallets and APIs, never real
 signatures, transactions or chain submissions. Quarantine entries are unchanged.
+For fixture-only browser retries, the same production artifact may be reused only
+after confirming there are no product-source, message, dependency-manifest or
+lockfile changes since that build. Keep the same build-time API URL and the
+runner's pinned archive fixture; otherwise rebuild.
+
 A modal regression now waits for the scroll-lock invariant instead of assuming
 it is applied within a fixed 30ms; its assertions are unchanged.
 
