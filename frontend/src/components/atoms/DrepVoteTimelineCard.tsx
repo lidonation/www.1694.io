@@ -20,6 +20,7 @@ import {
 } from '@/lib/governanceThresholds';
 import { shortNumber } from '@/lib/utils';
 import GovernanceLifecycleBadge from './GovernanceLifecycleBadge';
+import { governanceActionTxHash } from '@/lib/timelineVote';
 import { ProposalContentOverlay } from './ProposalContentOverlay';
 import {
   CheckCircleOutlined as CheckCircleOutline,
@@ -118,19 +119,6 @@ interface DrepVoteTimelineCardProps {
   isVoteOwner?: boolean;
   minimal?: boolean;
 }
-
-/**
- * The governance action's transaction. DRep timeline entries carry the vote's
- * own transaction in txHash, and the action's in proposal.txHash.
- */
-export const governanceActionTxHash = (item: unknown): string | undefined => {
-  const vote = item as {
-    proposal?: { txHash?: string | null };
-    txHash?: string | null;
-    tx_hash?: string | null;
-  } | null;
-  return vote?.proposal?.txHash || vote?.txHash || vote?.tx_hash || undefined;
-};
 
 const DrepVoteTimelineCard = ({
   item,

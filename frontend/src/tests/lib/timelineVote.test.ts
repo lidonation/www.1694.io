@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { governanceActionTxHash } from '@/components/atoms/DrepVoteTimelineCard';
+import { governanceActionTxHash } from '@/lib/timelineVote';
 
 test('links and copies the governance action transaction, not the vote transaction', () => {
   expect(
