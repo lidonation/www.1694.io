@@ -12,6 +12,7 @@ changes.
 
 ### Added
 
+- Shared unsaved-work protection for new and edited notes and the existing profile wizard, with a keyboard-operable leave confirmation, editor focus restoration, dirty-only reload warnings and successful-save/draft baseline handling (#285).
 - Shared account-menu variants with verified ownership, session-scoped profile selection, selected edit/note targets, provider-aware sign-out labels and accessible keyboard controls across desktop and mobile (#281).
 
 - Remembered sign-in now selects a server-controlled 14-day HttpOnly cookie session for browser wallets and CardanoSigner; unchecked sign-in remains 24 hours and the session endpoint reports the actual expiry (#277; requires #288).

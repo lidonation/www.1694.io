@@ -61,13 +61,18 @@ export function WalletDropdown() {
     value: string,
     text: string,
     href: string,
-    onSelect?: () => void,
+    onSelect?: React.MouseEventHandler<HTMLAnchorElement>,
   ) {
     return (
       <MenuItem
         value={value}
-        render={<Link href={href} />}
-        onSelect={onSelect}
+        render={
+          <Link
+            href={href}
+            data-profile-edit={onSelect ? true : undefined}
+            onClick={onSelect}
+          />
+        }
         className={`${rowClass} data-highlighted:bg-state-hover`}
       >
         {text}

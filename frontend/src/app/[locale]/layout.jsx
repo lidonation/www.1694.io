@@ -1,3 +1,4 @@
+import { UnsavedChangesProvider } from '@/components/providers/UnsavedChangesProvider';
 import { AppShell } from '@/components/layout/AppShell';
 import { locales, isLocale } from '@/constants/locales';
 import { AppRouterCacheProvider } from '@mui/material-nextjs/v16-appRouter';
@@ -52,7 +53,9 @@ async function RootLayout({ children, params }) {
           <AppRouterCacheProvider>
             <AppThemeProvider>
               <AppContextProvider>
-                <AppShell>{children}</AppShell>
+                <UnsavedChangesProvider>
+                  <AppShell>{children}</AppShell>
+                </UnsavedChangesProvider>
                 <ClientAnalyticsWrapper />
               </AppContextProvider>
             </AppThemeProvider>

@@ -618,6 +618,20 @@
     "declinedNoCurrent": "Nothing was sent. You are not delegated to a DRep.",
     "failedNoCurrent": "Nothing changed. You are not delegated to a DRep."
   },
+  "unsavedChanges": {
+    "title": "Leave without saving?",
+    "noteDescription": "Your changes to this note have not been saved. If you leave, they are lost.",
+    "profileDescription": "Your changes to this profile have not been submitted. Leaving may discard unsaved changes.",
+    "keepEditing": "Keep editing",
+    "leave": "Leave without saving"
+  },
+  "sessionEnded": {
+    "title": "Your session has ended",
+    "description": "Sign in again to carry on. What you were writing is kept on this device until you do.",
+    "signIn": "Sign in again",
+    "notNow": "Not now",
+    "signInFirst": "Sign in first"
+  },
   "directory": {
     "title": "DRep",
     "lead": "委任代表者(DRep)は、委任された投票力でガバナンスアクションに投票します。ここで比較し、プロフィールを開いて実績を確認してから、プロフィールから委任してください。",
@@ -651,12 +665,5 @@
       "includeRetired": "引退済みのDRepを含める",
       "has_script": "スクリプト"
     }
-  },
-  "sessionEnded": {
-    "title": "Your session has ended",
-    "description": "Sign in again to carry on. What you were writing is kept on this device until you do.",
-    "signIn": "Sign in again",
-    "notNow": "Not now",
-    "signInFirst": "Sign in first"
   }
 }

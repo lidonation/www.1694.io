@@ -2,7 +2,7 @@
 import SetupProgressBar from '@/components/atoms/SetupProgressBar';
 import React, { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
-import { useGlobalNotifications } from '@/context/globalNotificationContext';
+import { useProfileUnsavedChanges } from '@/hooks/useProfileUnsavedChanges';
 import BreadCrumbs from '@/components/molecules/BreadCrumbs';
 import { useModals, useWallet, ModalType } from '@/context/globalContext';
 
@@ -13,6 +13,9 @@ interface Props {
 const Layout = ({ children }: Props) => {
   const {
     wallet: { isConnected, dRepIdBech32 },
+    user: {
+      dRepClaimInfo: { dRepIDToClaimBech32 },
+    },
     currentLocale,
     setUserInfo,
   } = useWallet();
@@ -21,7 +24,10 @@ const Layout = ({ children }: Props) => {
   const { openModal, closeModal } = useModals();
   const pathname = usePathname();
 
-  const { addWarningAlert } = useGlobalNotifications();
+  const guardEvents = useProfileUnsavedChanges(
+    !pathname.includes('/profile/success'),
+    dRepIDToClaimBech32,
+  );
 
   useEffect(() => {
     if (pathname.includes(`/${currentLocale}/dreps/workflow/profile/update`)) {
@@ -66,21 +72,6 @@ const Layout = ({ children }: Props) => {
         break;
     }
   }, [pathname, currentLocale]);
-
-  useEffect(() => {
-    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
-      event.preventDefault();
-      addWarningAlert(
-        'Changes made will be stored locally, until you submit onchain',
-      );
-    };
-
-    window.addEventListener('beforeunload', handleBeforeUnload);
-
-    return () => {
-      window.removeEventListener('beforeunload', handleBeforeUnload);
-    };
-  }, []);
 
   const generateCrumbs = () => {
     const pathSegments = pathname
@@ -128,7 +119,7 @@ const Layout = ({ children }: Props) => {
   const crumbs = generateCrumbs();
 
   return (
-    <div>
+    <div {...guardEvents}>
       <BreadCrumbs crumbs={crumbs} />
       <div className="form_container mt-4 bg-white px-2 py-10 lg:px-5">
         <div className="flex w-full flex-col items-center justify-center gap-2">

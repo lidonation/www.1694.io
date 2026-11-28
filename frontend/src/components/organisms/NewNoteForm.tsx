@@ -1,6 +1,7 @@
 'use client';
+import { useUnsavedChanges } from '@/hooks/useUnsavedChanges';
 import { useAccountFormDraft } from '@/hooks/useAccountFormDraft';
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import NewNotePostForm from '../molecules/NewNotePostForm';
 import { addressHexToBech32 } from '@/lib/cardano/address';
 import { z } from 'zod';
@@ -54,14 +55,24 @@ function NoteFormForTarget({
     register,
     handleSubmit,
     control,
-    formState: { errors },
+    formState: { errors, isDirty },
     reset,
     watch,
   } = useForm<InputType>({
     resolver: zodResolver(FormSchema),
-    defaultValues: { postText: '' },
+    defaultValues: {
+      postTitle: '',
+      postTag: [],
+      postText: '',
+      postVisibility: '',
+    },
   });
   const [isLoading, setIsLoading] = useState(false);
+  const { markSaved } = useUnsavedChanges({ dirty: isDirty });
+  const restoreDraft = useCallback(
+    (values: InputType) => reset(values, { keepDefaultValues: true }),
+    [reset],
+  );
 
   const {
     wallet: { stakeKey, isDRep, isConnected },
@@ -90,6 +101,8 @@ function NoteFormForTarget({
         drep: targetId,
       };
       const { noteAdded } = await mutation.mutateAsync({ note: newNote });
+      markSaved();
+      reset(data);
       clearDraft();
       router.push(`/dreps/workflow/notes/${noteAdded}/update`);
       addSuccessAlert('Note Created Successfully!');
@@ -107,7 +120,11 @@ function NoteFormForTarget({
     console.log(err);
   };
 
-  const clearDraft = useAccountFormDraft(`new-note:${targetId}`, watch, reset);
+  const clearDraft = useAccountFormDraft(
+    `new-note:${targetId}`,
+    watch,
+    restoreDraft,
+  );
 
   return (
     <form
@@ -119,13 +136,15 @@ function NoteFormForTarget({
           {t('noteOwnership')}
         </p>
       )}
-      <NewNotePostForm
-        register={register}
-        control={control}
-        errors={errors}
-        isLoading={isLoading}
-        isDisabled={!isConnected || !targetAllowed}
-      />
+      <fieldset disabled={isLoading} className="min-w-0">
+        <NewNotePostForm
+          register={register}
+          control={control}
+          errors={errors}
+          isLoading={isLoading}
+          isDisabled={!isConnected || !targetAllowed}
+        />
+      </fieldset>
     </form>
   );
 }

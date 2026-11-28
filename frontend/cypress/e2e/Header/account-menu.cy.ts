@@ -87,6 +87,11 @@ afterEach(() => {
   cy.location('pathname').then((path) => {
     if (path.includes('/dreps/workflow/profile/update')) {
       cy.get('header a[aria-label="1694.io"]').click();
+      cy.get('[role="alertdialog"]').should(
+        'contain.text',
+        'Your changes to this profile have not been submitted.',
+      );
+      cy.contains('button', 'Leave without saving').click();
       cy.location('pathname').should('equal', '/en');
     }
   });
@@ -206,11 +211,27 @@ it("editing A then B loads B in the real editor and restores only A's own typed 
   cy.get('[data-wallet-trigger]').click();
   cy.contains('[role=menuitemradio]', longName).click();
   cy.contains('[role=menuitem]', 'Edit profile').click();
+  cy.get('[role="alertdialog"]').should(
+    'contain.text',
+    'Leave without saving?',
+  );
+  cy.get('input[name=profileName]').should('have.value', 'Unpublished Alice');
+  cy.contains('button', 'Keep editing').click();
+  cy.get('input[name=profileName]').should('have.value', 'Unpublished Alice');
+  cy.get('[data-wallet-trigger]').click();
+  cy.contains('[role=menuitem]', 'Edit profile').click();
+  cy.contains('button', 'Leave without saving').click();
+  cy.get('[role="alertdialog"]').should('not.exist');
   cy.get('input[name=profileName]').should('have.value', 'Bob profile');
   cy.get('input[name=profileBio]').should('have.value', '');
   cy.get('[data-wallet-trigger]').click();
   cy.contains('[role=menuitemradio]', 'Ada Lovelace').click();
   cy.contains('[role=menuitem]', 'Edit profile').click();
+  cy.get('[role="alertdialog"]').should(
+    'contain.text',
+    'Leave without saving?',
+  );
+  cy.contains('button', 'Leave without saving').click();
   cy.get('input[name=profileName]').should('have.value', 'Unpublished Alice');
   cy.get('input[name=profileBio]').should('have.value', 'Only Alice bio');
 });

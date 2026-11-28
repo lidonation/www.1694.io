@@ -114,8 +114,7 @@ export function MobileMenuAccount({ onNavigate }: { onNavigate: () => void }) {
       event.altKey
     )
       return;
-    startProfileEdit();
-    onNavigate();
+    startProfileEdit(event, onNavigate);
   }
 
   return (
@@ -149,6 +148,7 @@ export function MobileMenuAccount({ onNavigate }: { onNavigate: () => void }) {
           <Link
             className="mobile-menu-row"
             href={routes.edit}
+            data-profile-edit
             onClick={editProfile}
           >
             {t('editProfile')}

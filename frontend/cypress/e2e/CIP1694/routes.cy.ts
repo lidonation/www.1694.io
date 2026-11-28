@@ -29,16 +29,18 @@ describe('reader and coming-later routes', () => {
       cy.get('meta[name="robots"]')
         .should('have.attr', 'content')
         .and('contain', 'noindex');
-      cy.get('main').within(() => {
-        cy.contains('Page to build later').should('be.visible');
-        cy.get('h1').should('have.length', 1).and('have.text', title);
-        cy.get('h2,h3,h4,h5,h6').should('not.exist');
-        cy.get('p').should('have.text', description);
-        cy.get('nav[aria-label="Breadcrumb"] [aria-current="page"]').should(
-          'have.text',
-          title,
-        );
-      });
+      cy.get('main')
+        .should('have.length', 1)
+        .within(() => {
+          cy.contains('Page to build later').should('be.visible');
+          cy.get('h1').should('have.length', 1).and('have.text', title);
+          cy.get('h2,h3,h4,h5,h6').should('not.exist');
+          cy.get('p').should('have.text', description);
+          cy.get('nav[aria-label="Breadcrumb"] [aria-current="page"]').should(
+            'have.text',
+            title,
+          );
+        });
       cy.assertHeadingHierarchy();
       cy.document().then((doc) => {
         expect(doc.documentElement.scrollWidth).to.be.at.most(

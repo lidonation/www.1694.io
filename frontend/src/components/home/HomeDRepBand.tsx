@@ -90,7 +90,12 @@ export function HomeDRepBand() {
       <div className="gap-space-3 flex shrink-0 flex-wrap">
         {owner ? (
           <>
-            <Button variant="secondary" href={account.edit} onClick={startEdit}>
+            <Button
+              variant="secondary"
+              href={account.edit}
+              data-profile-edit
+              onClick={(event) => startEdit(event)}
+            >
               {t('edit')}
             </Button>
             <Button variant="secondary" href={account.note}>

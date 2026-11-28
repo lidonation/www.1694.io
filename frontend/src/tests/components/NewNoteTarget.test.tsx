@@ -1,10 +1,28 @@
-import { act, fireEvent, screen, waitFor } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { NextIntlClientProvider } from 'next-intl';
 import messages from '../../../messages/en.json';
 import NewNotePage from '@/app/[locale]/dreps/workflow/notes/new/page';
 import NewNoteForm from '@/components/organisms/NewNoteForm';
-import { renderUi } from './ui/helpers';
+import { UnsavedChangesProvider } from '@/components/providers/UnsavedChangesProvider';
+import type { PropsWithChildren, ReactElement } from 'react';
+
+function NoteTestProviders({ children }: PropsWithChildren) {
+  return (
+    <NextIntlClientProvider locale="en" messages={messages}>
+      <UnsavedChangesProvider>{children}</UnsavedChangesProvider>
+    </NextIntlClientProvider>
+  );
+}
+function renderUi(ui: ReactElement) {
+  return render(ui, { wrapper: NoteTestProviders });
+}
 
 const state = vi.hoisted(() => ({
   connected: true,
@@ -145,12 +163,7 @@ test.each([
 test('changing the target remounts the form instead of carrying text into another profile draft', () => {
   const view = renderUi(<NewNoteForm />);
   fill();
-  const rerender = () =>
-    view.rerender(
-      <NextIntlClientProvider locale="en" messages={messages}>
-        <NewNoteForm />
-      </NextIntlClientProvider>,
-    );
+  const rerender = () => view.rerender(<NewNoteForm />);
   rerender();
   expect(screen.getByLabelText('Title')).toHaveValue('Useful title');
   state.target = 'another-profile';
@@ -161,11 +174,7 @@ test('changing the target remounts the form instead of carrying text into anothe
 test('the signed-out note page offers sign-in without opening it on provider renders', () => {
   state.connected = false;
   const view = renderUi(<NewNotePage />);
-  view.rerender(
-    <NextIntlClientProvider locale="en" messages={messages}>
-      <NewNotePage />
-    </NextIntlClientProvider>,
-  );
+  view.rerender(<NewNotePage />);
   expect(state.openModal).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole('button', { name: 'Sign in first' }));
   expect(state.requestSignIn).toHaveBeenCalledOnce();

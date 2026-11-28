@@ -1,4 +1,5 @@
 'use client';
+import { useMarkWorkSaved } from '@/hooks/useUnsavedChanges';
 import { useAccountDraftKey } from '@/hooks/useAccountDraftKey';
 import React, { useEffect, useState } from 'react';
 import { z } from 'zod';
@@ -24,6 +25,7 @@ type InputType = z.infer<typeof FormSchema>;
 
 const UpdateProfileStep4 = () => {
   const draftKey = useAccountDraftKey();
+  const markWorkSaved = useMarkWorkSaved();
   const {
     user: {
       dRepClaimInfo: { dRepIDToClaimBech32, dRepToBeClaimedJsonLd },
@@ -105,6 +107,7 @@ const UpdateProfileStep4 = () => {
         setIsSubmittingMetadata(true);
       } else {
         //just redirect to success page
+        markWorkSaved?.();
         router.push('/dreps/workflow/profile/success');
       }
       addChangesSavedAlert();
@@ -121,6 +124,7 @@ const UpdateProfileStep4 = () => {
       'Metadata updated successfully. It will probably take a few minutes to reflect',
     );
     resetDraft();
+    markWorkSaved?.();
 
     if (hash) {
       router.push(`/dreps/workflow/profile/success?hash=${hash}`);

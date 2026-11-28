@@ -105,9 +105,14 @@ describe('Ongoing workstreams', () => {
             );
           },
         });
-        cy.get('nav[aria-label="Contents"] [aria-current="location"]', {
-          timeout: 10000,
-        }).should('exist');
+        // The document streams separately from the appended sections.
+        cy.get('main', { timeout: 10000 }).should(($main) => {
+          expect($main.find('.cip-markdown')).to.be.visible;
+          expect(
+            $main.find('nav[aria-label="Contents"] [aria-current="location"]')
+              .length,
+          ).to.be.greaterThan(0);
+        });
         cy.get('nav[aria-label="Contents"] a[href="#ongoing-workstreams"]')
           .should('have.length', 1)
           .click();
