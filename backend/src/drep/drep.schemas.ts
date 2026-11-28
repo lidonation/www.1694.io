@@ -76,7 +76,29 @@ export type DelegatorsQuery = z.output<typeof delegatorsQuerySchema>;
 /** Query of GET /dreps/:voterId/gov-actions-votes. */
 export const govActionsVotesQuerySchema = z.object({
   page: pageNumber(1),
-  perPage: pageSize(6),
+  perPage: pageSize(5),
+  vote: z.enum(['yes', 'no', 'abstain', 'did_not_vote']).optional(),
+  actionType: z
+    .enum([
+      'hard_fork_initiation',
+      'new_committee',
+      'new_constitution',
+      'info_action',
+      'no_confidence',
+      'parameter_change',
+      'treasury_withdrawals',
+    ])
+    .optional(),
+  status: z
+    .enum([
+      'voting_open',
+      'ratified',
+      'enacted',
+      'expired',
+      'dropped',
+      'unknown',
+    ])
+    .optional(),
 });
 export type PageQuery = z.output<typeof govActionsVotesQuerySchema>;
 
@@ -85,3 +107,9 @@ export const voterIdParam = routeId;
 
 /** `:id` route segment of /dreps/:id/... (numeric database id). */
 export const drepIdParam = positiveIntLike;
+
+export const voteRationaleQuerySchema = z.object({
+  url: z.string().min(1).max(128),
+  hash: z.string().regex(/^[0-9a-fA-F]{64}$/),
+});
+export type VoteRationaleQuery = z.output<typeof voteRationaleQuerySchema>;

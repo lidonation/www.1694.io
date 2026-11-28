@@ -1,3 +1,5 @@
+import { fetchVoteRationale } from './vote-rationale';
+import type { DRepVotesFilters } from 'src/common/drep-votes.types';
 import { MetadataFetcher, MetadataFetchError } from './metadata-fetcher';
 import { hostedMetadataSchema } from './metadata-document.schema';
 import {
@@ -1054,15 +1056,21 @@ export class DrepService {
     }
   }
 
+  getVoteRationale(url: string, hash: string): Promise<unknown> {
+    return fetchVoteRationale(this.metadataFetcher, url, hash);
+  }
+
   async getDRepVotedGovActions(
     voterId: string,
     currentPage: number,
     itemsPerPage: number,
+    filters: DRepVotesFilters = {},
   ) {
     return this.drepRepository.getDRepVotedGovActions(
       voterId,
       currentPage,
       itemsPerPage,
+      filters,
     );
   }
 }
