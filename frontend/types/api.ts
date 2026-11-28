@@ -1,3 +1,4 @@
+import type { ImpactContext, ImpactPeriod } from './voter-impact';
 import type { GovernanceTally } from './governance-tally';
 import type { CurrentDelegation, DRepProfileMetrics } from './profile-api';
 export type { DRepParticipation } from './profile-api';
@@ -27,7 +28,7 @@ export type Delegators = {
 
 export type GovAction = Partial<GovernanceTally> & {
   gov_action_proposal_id: string | null;
-  gov_action_proposal_index: string | null;
+  gov_action_proposal_index: string | number | null;
   type: string | null;
   governance_type: string | null;
   description: {
@@ -36,13 +37,13 @@ export type GovAction = Partial<GovernanceTally> & {
   } | null;
   vote: string | null;
   url: string | null;
-  metadata: string | null;
+  metadata: string | Record<string, unknown> | null;
   epoch_no: number | null;
   time_voted: string | null;
   vote_tx_hash: string | null;
   drep_id: string | null;
   view: string | null;
-  vote_rationale: string | null;
+  vote_rationale?: string | null;
   enacted_epoch: number | null;
   expiration_epoch: number | null;
   ratified_epoch: number | null;
@@ -58,8 +59,14 @@ export type GovAction = Partial<GovernanceTally> & {
   tx_hash?: string;
 };
 
-export type VoterGovActions = {
-  data: GovAction[];
+export type VoterGovActions = ImpactContext & {
+  data: Array<
+    GovAction & {
+      drep_name: string | null;
+      delegation_period: ImpactPeriod | null;
+      vote_rationale?: never;
+    }
+  >;
   totalItems: number;
   currentPage: number;
   itemsPerPage: number;
