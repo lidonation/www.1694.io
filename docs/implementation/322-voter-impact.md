@@ -81,6 +81,17 @@ file/caller diff review is the fallback. No unrelated code was changed.
 Nested ternaries and a loose null comparison found by the rules pass were removed.
 Target refreshed again before MR creation: e10af41a, unchanged since checkout.
 
+## Review fixes (MR !667)
+
+Vote lookup now resolves candidate voter IDs (direct ID, stored hex aliases, or
+usable period targets) before reading proposal_votes, so the voter index serves
+both modes; the previous join-dependent OR predicate forced a sequential scan
+(about 0.35-0.95 s on 200k synthetic votes, about 2-3 ms after). A PostgreSQL
+test asserts the index condition. Stake lookups read the current delegation and
+observed history in parallel. The period builder shares one alias-key helper.
+The frontend request omits a blank DRep filter instead of sending a value the
+API rejects with 400.
+
 ## Acceptance gates
 
 Complete chain delegation/stop history with a completeness signal is required
