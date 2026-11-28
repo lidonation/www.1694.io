@@ -44,5 +44,45 @@ New non-English copy is draft translation, pending #299 community review.
 
 ## Verification
 
-Pending implementation. Native issue association must not use closing keywords.
-No remote CI retry, manual job, merge or deployment is authorized by this work.
+Verified locally on release target `8a80d0454` and rebased onto `1cf900ad2`
+(CI/changelog-only target update; identical frontend tree), Node 26.13.1 and pnpm 12.21.0:
+
+- Formatting, lint and application/Cypress type checks pass. Existing lint
+  warnings outside the changed files remain; changed files have no warnings.
+- Full frontend suite: 141 files, 1,080 tests, all passing. Initial runs used six
+  Vitest workers; final integration used four to limit contention with builds.
+- Production build plus script-stripped HTTP checks and 35 Cypress tests pass.
+  The HTTP checks extract stable locale-prefixed anchors for every fixture row
+  and card, with no `/dreps/id/` bootstrap address. Modified clicks are left to
+  the browser; the test suppresses only Electron's native tab creation.
+- Browser matrix: 320, 375, 767, 768, 800, 1023, 1024 and 1280px, light and dark.
+  Checks cover visible columns/cards, full numeric widths, page-level overflow,
+  two-line card-name bounds, sorting, toolbar synchronization, page focus and
+  exact amounts on real keyboard focus and mouse hover.
+- Rendered review inspected phone, tablet and desktop screenshots. It found and
+  corrected a `block`/`line-clamp-2` conflict; a height-bound assertion retains
+  that regression. Names include synthetic long mixed-script content, not a
+  claim to have tested the longest live directory entries.
+- Accessibility: retained shared Table/Pagination tests, listing axe checks,
+  text/mark status and exact-value names, native links and result-count focus.
+  This does not replace a human screen-reader pass.
+- Inline adversarial review covered all 19 changed files (including the test
+  file OCR excluded by default). OCR 1.13.13 project rules were applied. Zero
+  unresolved code findings after fixes. No external reviewer or review comment.
+- Hosted GitNexus could not resolve the shared UI symbols/worktree, so a fresh
+  isolated local index was built. Table impact: CRITICAL, four direct callers
+  (About DReps, CIP markdown, gallery, directory); Pagination impact: HIGH, two
+  direct callers (gallery, directory). All extensions default off, existing
+  shared tests pass, and the browser checks the informational Table defaults.
+  Change detection shows the expected directory/shared presentation flows.
+
+**Outstanding verification/decisions:** Penpot parity (API timed out), community
+translation review (#299), longest-live-name sampling and real screen-reader
+acceptance remain manual. No native work-item Status widget exists on this host;
+its board uses labels, which this run must not change. The issue stays unchanged.
+The project enables auto-closing; use non-closing `Refs #294` only. A separately
+created native issue relationship is not claimed: exact host closing-workflow
+safety could not be verified from the unavailable documentation endpoint.
+
+Remote CI is **not checked**. Manual release jobs are `app-preview` and
+`production`; they are untouched. No CI retry, merge or deployment was performed.
