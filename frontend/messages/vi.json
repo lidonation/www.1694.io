@@ -727,9 +727,17 @@
       "scripted": "Dựa trên tập lệnh",
       "automatic": "Tùy chọn tự động",
       "notPerson": "Không phải cá nhân: phiếu cố định cho mọi hành động",
-      "copy": "Sao chép ID DRep (CIP-129)",
       "caption": "Danh sách DRep",
       "loading": "Đang tải DRep"
+    },
+    "idControls": {
+      "copy": "Sao chép ID DRep",
+      "copyFor": "Sao chép ID DRep của {name}",
+      "copied": "Đã sao chép",
+      "copiedFor": "Đã sao chép ID DRep của {name}",
+      "showFor": "Hiển thị ID DRep đầy đủ của {name}",
+      "title": "ID DRep đầy đủ (CIP-129)",
+      "copyFullFor": "Sao chép ID DRep của {name} từ bảng ID đầy đủ"
     }
   }
 }

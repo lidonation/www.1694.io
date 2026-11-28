@@ -9,6 +9,7 @@ export default defineConfig({
       'cypress/fixturesBrowser/directoryFrame.cy.ts',
       'cypress/fixturesBrowser/directoryToolbar.cy.ts',
       'cypress/fixturesBrowser/directoryList.cy.ts',
+      'cypress/fixturesBrowser/directoryId.cy.ts',
     ],
   },
 });

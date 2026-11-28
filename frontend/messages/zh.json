@@ -727,9 +727,17 @@
       "scripted": "脚本型",
       "automatic": "自动选项",
       "notPerson": "不是个人：对每项行动进行固定投票",
-      "copy": "复制 DRep ID (CIP-129)",
       "caption": "DRep 目录",
       "loading": "正在加载 DRep"
+    },
+    "idControls": {
+      "copy": "复制 DRep ID",
+      "copyFor": "复制 {name} 的 DRep ID",
+      "copied": "已复制",
+      "copiedFor": "已复制 {name} 的 DRep ID",
+      "showFor": "显示 {name} 的完整 DRep ID",
+      "title": "完整 DRep ID（CIP-129）",
+      "copyFullFor": "从完整 ID 面板复制 {name} 的 DRep ID"
     }
   }
 }

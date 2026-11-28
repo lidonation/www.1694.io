@@ -727,9 +727,17 @@
       "scripted": "スクリプト型",
       "automatic": "自動投票オプション",
       "notPerson": "人物ではありません：すべてのアクションで固定の投票を行います",
-      "copy": "DRep ID をコピー (CIP-129)",
       "caption": "DRep 一覧",
       "loading": "DRep を読み込み中"
+    },
+    "idControls": {
+      "copy": "DRep ID をコピー",
+      "copyFor": "{name} の DRep ID をコピー",
+      "copied": "コピーしました",
+      "copiedFor": "{name} の DRep ID をコピーしました",
+      "showFor": "{name} の完全な DRep ID を表示",
+      "title": "完全な DRep ID（CIP-129）",
+      "copyFullFor": "完全な ID パネルから {name} の DRep ID をコピー"
     }
   }
 }

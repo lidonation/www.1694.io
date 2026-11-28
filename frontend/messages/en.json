@@ -727,9 +727,17 @@
       "scripted": "Script-based",
       "automatic": "Automatic option",
       "notPerson": "Not a person: a fixed vote on every action",
-      "copy": "Copy DRep ID (CIP-129)",
       "caption": "DRep directory",
       "loading": "Loading DReps"
+    },
+    "idControls": {
+      "copy": "Copy DRep ID",
+      "copyFor": "Copy DRep ID {name}",
+      "copied": "Copied",
+      "copiedFor": "Copied DRep ID {name}",
+      "showFor": "Show full DRep ID {name}",
+      "title": "Full DRep ID (CIP-129)",
+      "copyFullFor": "Copy DRep ID {name} from full ID panel"
     }
   }
 }

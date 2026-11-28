@@ -54,6 +54,7 @@ test.each([
   'arrow-up',
   'arrow-up-right',
   'check',
+  'copy',
   'chevron-down',
   'chevron-left',
   'chevron-right',
