@@ -21,14 +21,18 @@ export const CLOSED_ACTIONS_SQL = `
    WHERE LEAST(ratified_epoch, dropped_epoch, expired_epoch)
          BETWEEN $1::integer - 5 AND $1::integer`;
 
-/** Latest row first makes changed votes (including ID aliases) count once. */
+/**
+ * One row per voter and action; changed votes update it. Aliased voter IDs can
+ * still give two rows, so the latest on-chain vote (block_time, not the sync's
+ * updated_at) comes first and is the one counted.
+ */
 export const TURNOUT_VOTES_SQL = `
   SELECT v.proposal_id, v.voter, d.hex, v.voting_power_lovelace::text
     FROM proposal_votes v
     JOIN (${CLOSED_ACTIONS_SQL}) p ON p.id = v.proposal_id
     LEFT JOIN dreps d ON d.drep_id = v.voter
    WHERE LOWER(v.voter_role) = 'drep' AND LOWER(v.vote) IN ('yes', 'no', 'abstain')
-   ORDER BY v.updated_at DESC, v.id DESC`;
+   ORDER BY v.block_time DESC NULLS LAST, v.updated_at DESC, v.id DESC`;
 
 export const TURNOUT_STAKE_SQL = `
   SELECT s.drep_id, d.hex, s.amount_lovelace::text, s.active,
@@ -166,6 +170,8 @@ export function getTurnout(
   if (bases.size > 1) result.denominator = 'mixed';
   else if (bases.has('epoch_snapshot')) result.denominator = 'epoch_snapshot';
   else result.denominator = 'current';
-  if (valid) result.percentage = sum / eligible.length;
+  // Same six decimal places as each per-action share, without float noise.
+  if (valid)
+    result.percentage = Math.round((sum / eligible.length) * 1e6) / 1e6;
   return result;
 }

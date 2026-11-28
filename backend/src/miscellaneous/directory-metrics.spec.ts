@@ -192,6 +192,20 @@ describe('six-epoch turnout', () => {
       denominator: 'unavailable',
     });
   });
+  it('rounds the per-action mean to six decimal places', () => {
+    const result = getTurnout(
+      [
+        { id: 'a', closed_epoch: 100 },
+        { id: 'b', closed_epoch: 99 },
+        { id: 'c', closed_epoch: 98 },
+      ],
+      [vote('a', 'x', '1'), vote('b', 'x', '1'), vote('c', 'x', '2')],
+      [],
+      [stake('x', '3')],
+      100,
+    );
+    expect(result.percentage).toBe(44.444444);
+  });
   it('reports mixed denominators and rejects impossible or zero-denominator percentages', () => {
     expect(
       getTurnout(

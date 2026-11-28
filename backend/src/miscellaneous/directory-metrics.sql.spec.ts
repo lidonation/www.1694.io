@@ -31,7 +31,7 @@ describe.skipIf(!url)('directory metrics SQL (disposable PostgreSQL)', () => {
       snapshotted_at timestamptz DEFAULT now());
       CREATE TEMP TABLE drep_delegators (stake_address text,drep_id text,amount_lovelace bigint,updated_at timestamptz DEFAULT now());
       CREATE TEMP TABLE proposals (id text PRIMARY KEY,ratified_epoch integer,dropped_epoch integer,expired_epoch integer,enacted_epoch integer,expiration_epoch integer);
-      CREATE TEMP TABLE proposal_votes (id bigserial,proposal_id text,voter text,voter_role text,vote text,voting_power_lovelace bigint,updated_at timestamptz DEFAULT now());`);
+      CREATE TEMP TABLE proposal_votes (id bigserial,proposal_id text,voter text,voter_role text,vote text,voting_power_lovelace bigint,block_time timestamptz,updated_at timestamptz DEFAULT now());`);
   });
   beforeEach(async () => {
     await runner.query(`TRUNCATE dreps,drep_epoch_stake,drep_delegators,proposals,proposal_votes;
@@ -97,6 +97,19 @@ describe.skipIf(!url)('directory metrics SQL (disposable PostgreSQL)', () => {
       storedPowerVoteCount: 2,
       denominator: 'mixed',
     });
+  });
+  it('orders alias votes by on-chain vote time, not by the last sync update', async () => {
+    await runner.query(`UPDATE proposal_votes SET block_time='2026-10-05', updated_at='2026-10-01' WHERE voter='old';
+      UPDATE proposal_votes SET block_time='2026-10-02', updated_at='2026-10-09' WHERE voter='new';`);
+    const { actions, votes, history } = await load();
+    const result = getTurnout(
+      actions.filter((a) => a.id === 'a'),
+      votes,
+      history,
+      [],
+      100,
+    );
+    expect(result).toMatchObject({ percentage: 10, voteCount: 1 });
   });
   it('recovers null vote power from closing-epoch snapshots across aliases, never today’s amount', async () => {
     await runner.query(
