@@ -65,12 +65,10 @@ function parse(raw: string | null): Preferences {
 }
 
 function publish(preferences: Readonly<Preferences>, status: PreferenceStatus) {
-  const resolvedTheme =
-    preferences.theme === 'system'
-      ? media?.matches
-        ? 'dark'
-        : 'light'
-      : preferences.theme;
+  let resolvedTheme: PreferencesSnapshot['resolvedTheme'] =
+    preferences.theme === 'dark' ? 'dark' : 'light';
+  if (preferences.theme === 'system')
+    resolvedTheme = media?.matches ? 'dark' : 'light';
   document.documentElement.dataset.theme = resolvedTheme;
   document.documentElement.style.colorScheme = resolvedTheme;
   document
