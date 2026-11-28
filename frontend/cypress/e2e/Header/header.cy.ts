@@ -125,7 +125,15 @@ describe('release 2 header', () => {
       onBeforeLoad(win) {
         win.localStorage.setItem(
           '1694.preferences',
-          JSON.stringify({ v: 1, theme: 'dark' }),
+          JSON.stringify({
+            v: 1,
+            theme: 'dark',
+            explorer: 'cexplorer',
+            governanceActionView: 'govtool',
+            adaAmounts: 'short',
+            dates: 'relative',
+            timeOfDay: 'local',
+          }),
         );
       },
     });
@@ -139,11 +147,24 @@ describe('release 2 header', () => {
     cy.location('pathname').should('equal', '/de/dreps/list');
     cy.location('search').should('equal', '?page=2');
     cy.location('hash').should('equal', '#votes');
-    cy.window().then((win) =>
+    cy.window().then((win) => {
       expect(
-        JSON.parse(win.localStorage.getItem('1694.preferences')!).language,
-      ).to.equal('de'),
-    );
+        JSON.parse(win.localStorage.getItem('1694.preferences')!),
+      ).to.deep.equal({
+        v: 1,
+        theme: 'dark',
+        explorer: 'cexplorer',
+        governanceActionView: 'govtool',
+        adaAmounts: 'short',
+        dates: 'relative',
+        timeOfDay: 'local',
+        language: 'de',
+      });
+      expect(win.document.cookie).not.to.match(/language|NEXT_LOCALE|theme/i);
+    });
+    cy.request('/de').then((response) => {
+      expect(response.headers['set-cookie']).to.be.undefined;
+    });
   });
   it('applies Light, Dark and System through the shared persistent theme store', () => {
     cy.viewport(1280, 900);

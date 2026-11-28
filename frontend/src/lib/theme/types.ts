@@ -1,11 +1,5 @@
-export type ThemePreference = 'light' | 'dark' | 'system';
-export type ResolvedTheme = Exclude<ThemePreference, 'system'>;
+import type { Preferences } from '@/lib/preferences/types';
 
-export interface ThemeSnapshot {
-  theme: ThemePreference;
-  resolvedTheme: ResolvedTheme;
-  isSaved: boolean;
-}
+export type ThemePreference = Preferences['theme'];
 
-export const PREFERENCES_KEY = '1694.preferences';
 export const THEME_MEDIA_QUERY = '(prefers-color-scheme: dark)';

@@ -200,7 +200,7 @@ export function SliderMenu() {
             </div>
             {!isSaved && (
               <p role="status" className="type-caption py-2">
-                {t('themeNotSaved')}{' '}
+                {t('preferencesNotSaved')}{' '}
                 <Button variant="text" onClick={retry}>
                   {t('retry')}
                 </Button>

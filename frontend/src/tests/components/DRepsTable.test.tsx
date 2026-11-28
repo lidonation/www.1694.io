@@ -9,6 +9,11 @@ import {
 } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import en from '../../../messages/en.json';
+import de from '../../../messages/de.json';
+import sw from '../../../messages/sw.json';
+import viMessages from '../../../messages/vi.json';
+import ja from '../../../messages/ja.json';
+import zh from '../../../messages/zh.json';
 import DRepsTable from '@/components/molecules/DRepsTable';
 import {
   drepInitials,
@@ -492,7 +497,10 @@ test('off-page note has the resolved name and stable profile link, falls back to
     'cd'.repeat(28),
   );
   const h = render(<DRepsTable query="filter" page={2} />);
-  expect(screen.getByText('You delegate to Ada Lovelace')).toBeInTheDocument();
+  const name = screen.getByText('Ada Lovelace');
+  expect(name.closest('p')).toHaveTextContent('You delegate to Ada Lovelace');
+  expect(name).toHaveAttribute('translate', 'no');
+  expect(name).toHaveAttribute('lang', '');
   expect(
     screen.getByRole('link', { name: 'Open their profile' }),
   ).toHaveAttribute(
@@ -503,8 +511,8 @@ test('off-page note has the resolved name and stable profile link, falls back to
   delegationState.name = null;
   h.rerender(<DRepsTable />);
   expect(
-    screen.getByText('You delegate to drep1offpage0…00000'),
-  ).toBeInTheDocument();
+    screen.getByText('drep1offpage0…00000').closest('p'),
+  ).toHaveTextContent('You delegate to drep1offpage0…00000');
 });
 test.each(['drep_always_abstain', 'drep_always_no_confidence'])(
   'automatic delegation %s retains its accent when shown',
@@ -589,3 +597,27 @@ test('the signed-out query receives no stake key and does no profile lookup', ()
   expect(delegationState.query).toHaveBeenLastCalledWith(undefined);
   expect(delegationState.lookup).toHaveBeenLastCalledWith(undefined);
 });
+
+const directoryCatalogs = { en, de, sw, vi: viMessages, ja, zh };
+test.each(Object.entries(directoryCatalogs))(
+  '%s translates automatic options and preserves original names',
+  (locale, messages) => {
+    rtlRender(
+      <NextIntlClientProvider locale={locale} messages={messages}>
+        <DRepsTable />
+      </NextIntlClientProvider>,
+    );
+    const option = row('drep_always_no_confidence');
+    const optionLink = within(option).getByRole('link');
+    expect(optionLink).toHaveTextContent(messages.directory.list.noConfidence);
+    expect(optionLink).not.toHaveAttribute('lang');
+    expect(optionLink).not.toHaveAttribute('translate', 'no');
+    const named = row(mockDReps.data[2].view);
+    const original = within(named).getByRole('link', { name: 'YUTA' });
+    expect(original).toHaveAttribute('translate', 'no');
+    expect(original).toHaveAttribute('lang', '');
+    const unnamed = within(row(mockDReps.data[1].view)).getByRole('link');
+    expect(unnamed).toHaveTextContent(messages.directory.list.noName);
+    expect(unnamed).not.toHaveAttribute('lang');
+  },
+);
