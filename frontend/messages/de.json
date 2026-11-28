@@ -813,7 +813,6 @@
     "historyFailed": "Could not load delegation history"
   },
   "profileStates": {
-    "loadingProfile": "Loading DRep profile",
     "loadingChain": "Loading chain identity and figures",
     "loadingDetails": "Loading profile details",
     "noDetailsTitle": "No details published",
@@ -847,5 +846,21 @@
     "abstainBody": "Your stake automatically abstains on governance actions.",
     "noConfidenceBody": "Your stake automatically supports no confidence in the constitutional committee.",
     "editorFailed": "These details could not be opened in the metadata editor. No changes were made."
+  },
+  "profileFrame": {
+    "sections": "Profilbereiche",
+    "section": "Bereich: {tab}",
+    "tabs": {
+      "profile": "Profil",
+      "timeline": "Zeitleiste",
+      "votes": "Abstimmungen",
+      "delegators": "Delegierende",
+      "notes": "Notizen"
+    },
+    "back": "Zurück zu den DReps",
+    "metaTitle": "{name} – {tab}",
+    "couldNotLoad": "Dieses Profil konnte nicht geladen werden",
+    "notesBadge": "Demnächst verfügbar",
+    "notesSoon": "Die Notizen von {name} werden hier aufgelistet. Abstimmungen und Delegationsänderungen stehen in der Zeitleiste."
   }
 }

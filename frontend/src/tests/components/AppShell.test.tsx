@@ -2,7 +2,6 @@ import React from 'react';
 import { render, screen } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import { AppShell } from '@/components/layout/AppShell';
-import { ProfileChainLoading } from '@/components/profiles/DRepProfile';
 import { RouteLoading } from '@/components/layout/RouteLoading';
 import { NextIntlClientProvider } from 'next-intl';
 import messages from '../../../messages/en.json';
@@ -56,16 +55,13 @@ test('container is a non-landmark server-compatible wrapper and forwards attribu
 test.each([
   ['locale', () => import('@/app/[locale]/loading')],
   ['dreps', () => import('@/app/[locale]/dreps/loading')],
-  ['profile', () => import('@/app/[locale]/dreps/[drepid]/loading')],
   ['workflow', () => import('@/app/[locale]/dreps/workflow/profile/loading')],
   ['voter', () => import('@/app/[locale]/voters/[voterId]/loading')],
 ] as const)(
   'keeps one shell and one heading around the %s loading fallback',
   async (section, load) => {
     const { default: Loading } = await load();
-    expect(Loading).toBe(
-      section === 'profile' ? ProfileChainLoading : RouteLoading,
-    );
+    expect(Loading, section).toBe(RouteLoading);
     render(
       <AppShell>
         <NextIntlClientProvider locale="en" messages={messages}>
@@ -79,3 +75,15 @@ test.each([
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
   },
 );
+
+test('a profile tab loads inside the frame, which already holds the h1', async () => {
+  const { default: Loading } =
+    await import('@/app/[locale]/dreps/[drepid]/loading');
+  render(
+    <NextIntlClientProvider locale="en" messages={messages}>
+      <Loading />
+    </NextIntlClientProvider>,
+  );
+  expect(screen.getByRole('status')).toHaveTextContent('Loading page…');
+  expect(screen.queryByRole('heading')).not.toBeInTheDocument();
+});
