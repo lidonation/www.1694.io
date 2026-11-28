@@ -7,5 +7,5 @@ export interface ThemeSnapshot {
   isSaved: boolean;
 }
 
-export const PREFERENCES_KEY = '1694.preferences';
+export { PREFERENCES_KEY } from '@/lib/preferences/types';
 export const THEME_MEDIA_QUERY = '(prefers-color-scheme: dark)';

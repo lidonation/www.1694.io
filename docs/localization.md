@@ -30,10 +30,11 @@ server. APIs and asset requests bypass localization.
 
 Without JavaScript, the document offers a normal link to the same path in English.
 This is deliberately a browser redirect, not an HTTP redirect: the server cannot
-read local storage. The full preference store, writers and controls remain in
-[#323](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/323) and the
-shell redesign tickets. Those writers must preserve unrelated fields in the
-existing versioned entry. This foundation only reads it.
+read local storage. The shared [preferences store](implementation/323-site-preferences.md) owns all
+seven validated fields and the header language writer. It preserves recognized
+sibling choices and discards unknown data when writing. The redirect foundation
+only reads the language field; controls use `setPreference` rather than writing
+local storage directly. The Preferences dialog remains #325.
 
 ## Messages
 

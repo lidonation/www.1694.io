@@ -94,6 +94,11 @@ async function open(name: string) {
   return trigger;
 }
 beforeEach(() => {
+  window.matchMedia = vi.fn().mockReturnValue({
+    matches: false,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  });
   vi.clearAllMocks();
   state.theme = 'system';
   state.path = '/en';
@@ -209,7 +214,6 @@ describe('shared header', () => {
     expect(JSON.parse(localStorage.getItem('1694.preferences')!)).toEqual({
       v: 1,
       theme: 'dark',
-      other: 7,
       language: 'de',
     });
   });

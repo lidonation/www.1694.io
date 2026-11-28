@@ -1,19 +1,15 @@
 'use client';
 
-import { useSyncExternalStore } from 'react';
-import {
-  getServerThemeSnapshot,
-  getThemeSnapshot,
-  retryThemeSave,
-  setTheme,
-  subscribeTheme,
-} from '@/lib/theme/store';
+import { usePreferences } from '@/hooks/usePreferences';
+import { setTheme } from '@/lib/theme/store';
 
 export function useTheme() {
-  const snapshot = useSyncExternalStore(
-    subscribeTheme,
-    getThemeSnapshot,
-    getServerThemeSnapshot,
-  );
-  return { ...snapshot, setTheme, retry: retryThemeSave };
+  const { preferences, resolvedTheme, status, retry } = usePreferences();
+  return {
+    theme: preferences.theme,
+    resolvedTheme,
+    isSaved: status !== 'not saved',
+    setTheme,
+    retry,
+  };
 }
