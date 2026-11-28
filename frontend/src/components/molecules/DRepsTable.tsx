@@ -18,7 +18,10 @@ import {
 } from '@/lib/drepDisplay';
 import { useScreenDimension } from '@/hooks';
 import { Box, IconButton, Skeleton, Tooltip } from '@mui/material';
-import Link from 'next/link';
+import { Link } from '@/navigation';
+import { DirectoryResultCount } from '../atoms/DirectoryResultCount';
+import type { DirectoryState } from '@/lib/directory';
+import type { getDReps } from '@/services/requests/getDreps';
 import Pagination from './Pagination';
 import CopyToClipBoard from '../atoms/svgs/CopyToClipBoardIcon';
 import ArrowDownIcon from '../atoms/svgs/ArrowDownIcon';
@@ -39,6 +42,10 @@ type DRepsTableProps = {
   campaignStatus?: string;
   includeRetired?: string;
   type?: string;
+  initialData?: Awaited<ReturnType<typeof getDReps>>;
+  serverUnavailable?: boolean;
+  /** Parsed URL state for the live result count; omit to hide the count. */
+  resultCountState?: DirectoryState;
 };
 
 export function isActive(latest_epoch_no: number, active_until: number) {
@@ -57,6 +64,9 @@ const DRepsTable = ({
   campaignStatus,
   includeRetired,
   type,
+  initialData,
+  serverUnavailable = false,
+  resultCountState,
 }: DRepsTableProps) => {
   const navigateToDRepWithLastTab = useDRepNavigator();
   const { isMobile } = useScreenDimension();
@@ -70,10 +80,18 @@ const DRepsTable = ({
     campaignStatus,
     includeRetired,
     type,
+    initialData,
   );
 
   return (
     <div className="dreps-table-wrapper flex flex-col overflow-x-auto">
+      {resultCountState && (
+        <DirectoryResultCount
+          state={resultCountState}
+          totalItems={DReps?.totalItems}
+          unavailable={isError || (serverUnavailable && !DReps)}
+        />
+      )}
       <table className="dreps-table min-w-full">
         <thead className="mb-2">
           <tr className="overflow-x-auto bg-white text-left text-xl font-black text-nowrap">

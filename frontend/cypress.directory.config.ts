@@ -1,0 +1,12 @@
+import { defineConfig } from 'cypress';
+
+export default defineConfig({
+  video: false,
+  retries: 0,
+  e2e: {
+    specPattern: [
+      'cypress/e2e/GetDReps/drepNavList.cy.ts',
+      'cypress/fixturesBrowser/directoryFrame.cy.ts',
+    ],
+  },
+});

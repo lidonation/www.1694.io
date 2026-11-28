@@ -1,5 +1,5 @@
 import { getDrepLastTabKey } from '@/lib/localStorage';
-import { useRouter } from 'next/navigation';
+import { useRouter } from '@/navigation';
 
 export const useDRepNavigator = () => {
   const router = useRouter();

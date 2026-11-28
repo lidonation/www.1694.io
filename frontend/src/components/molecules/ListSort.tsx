@@ -1,6 +1,6 @@
 'use client';
 
-import React, { MouseEvent, useEffect, useRef, useState } from 'react';
+import React, { MouseEvent, useState } from 'react';
 import Popover from '@mui/material/Popover';
 import {
   Box,
@@ -12,12 +12,6 @@ import {
   Radio,
   RadioGroup,
 } from '@mui/material';
-import {
-  DREP_SORT_LS_KEY,
-  getItemFromLocalStorage,
-  setItemToLocalStorage,
-  removeItemFromLocalStorage,
-} from '@/lib/localStorage';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import Button from '../atoms/Button';
 import DotIcon from '../atoms/svgs/DotIcon';
@@ -34,7 +28,6 @@ type ListSortProps = {
 
 export default function ListSort({ tableType, sortOptions }: ListSortProps) {
   const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
-  const hasRestoredSort = useRef(false);
 
   const searchParams = useSearchParams();
   const pathName = usePathname();
@@ -43,25 +36,6 @@ export default function ListSort({ tableType, sortOptions }: ListSortProps) {
   const sort = searchParams.get('sort');
   const order = searchParams.get('order');
   const isFiltering = !!(sort && order);
-
-  // First run: restore the saved sort when the URL has none (and do not
-  // overwrite it before the URL catches up). Later runs persist the URL sort.
-  useEffect(() => {
-    if (!hasRestoredSort.current) {
-      hasRestoredSort.current = true;
-      const savedSort =
-        !sort && !order && getItemFromLocalStorage(DREP_SORT_LS_KEY);
-      if (savedSort?.sort && savedSort?.order) {
-        params.set('sort', savedSort.sort);
-        params.set('order', savedSort.order);
-        replace(`${pathName}?${params.toString()}`);
-        return;
-      }
-    }
-    sort && order
-      ? setItemToLocalStorage(DREP_SORT_LS_KEY, { sort, order })
-      : removeItemFromLocalStorage(DREP_SORT_LS_KEY);
-  }, [sort, order]);
 
   const setSorts = (event: React.ChangeEvent<HTMLInputElement>) => {
     const value = event.target.value;
@@ -99,6 +73,7 @@ export default function ListSort({ tableType, sortOptions }: ListSortProps) {
   const resetSort = () => {
     params.delete('sort');
     params.delete('order');
+    params.set('page', '1');
     replace(`${pathName}?${params.toString()}`);
   };
 

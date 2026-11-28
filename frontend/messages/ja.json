@@ -618,6 +618,40 @@
     "declinedNoCurrent": "Nothing was sent. You are not delegated to a DRep.",
     "failedNoCurrent": "Nothing changed. You are not delegated to a DRep."
   },
+  "directory": {
+    "title": "DRep",
+    "lead": "委任代表者(DRep)は、委任された投票力でガバナンスアクションに投票します。ここで比較し、プロフィールを開いて実績を確認してから、プロフィールから委任してください。",
+    "what": "DRepとは?",
+    "home": "ホーム",
+    "metaTitle": "DRep — Cardanoの委任代表者を比較",
+    "figures": "ガバナンスの数値",
+    "filters": "フィルター",
+    "results": "結果",
+    "count": "DRep {count, number}件",
+    "countFiltered": "一致するDRep {count, number}件",
+    "countSearch": "「{query}」に一致するDRep {count, number}件",
+    "viewContext": "{page}ページ。並べ替え: {sort}、{order}。フィルター: {filters}。",
+    "noFilters": "なし",
+    "unavailable": "DRepを読み込めませんでした",
+    "orderValues": {
+      "asc": "昇順",
+      "desc": "降順"
+    },
+    "sortValues": {
+      "voting_power": "投票力",
+      "live_stake": "ライブステーク",
+      "delegators": "委任者",
+      "votes": "投票数"
+    },
+    "filterValues": {
+      "active": "アクティブ",
+      "inactive": "非アクティブ",
+      "claimed": "申請済み",
+      "unclaimed": "未申請",
+      "includeRetired": "引退済みのDRepを含める",
+      "has_script": "スクリプト"
+    }
+  },
   "sessionEnded": {
     "title": "Your session has ended",
     "description": "Sign in again to carry on. What you were writing is kept on this device until you do.",

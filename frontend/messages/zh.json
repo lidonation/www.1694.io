@@ -618,6 +618,40 @@
     "declinedNoCurrent": "Nothing was sent. You are not delegated to a DRep.",
     "failedNoCurrent": "Nothing changed. You are not delegated to a DRep."
   },
+  "directory": {
+    "title": "DRep",
+    "lead": "委托代表(DRep)使用委托给他们的投票权对治理行动投票。在这里比较他们,打开资料页查看记录,然后在资料页上进行委托。",
+    "what": "什么是 DRep?",
+    "home": "首页",
+    "metaTitle": "DRep — 比较 Cardano 委托代表",
+    "figures": "治理数据",
+    "filters": "筛选",
+    "results": "结果",
+    "count": "{count, number} 个 DRep",
+    "countFiltered": "{count, number} 个 DRep 匹配",
+    "countSearch": "{count, number} 个 DRep 匹配“{query}”",
+    "viewContext": "第 {page} 页。排序：{sort}，{order}。筛选：{filters}。",
+    "noFilters": "无",
+    "unavailable": "无法加载 DRep",
+    "orderValues": {
+      "asc": "升序",
+      "desc": "降序"
+    },
+    "sortValues": {
+      "voting_power": "投票权",
+      "live_stake": "实时质押",
+      "delegators": "委托人",
+      "votes": "投票数"
+    },
+    "filterValues": {
+      "active": "活跃",
+      "inactive": "不活跃",
+      "claimed": "已认领",
+      "unclaimed": "未认领",
+      "includeRetired": "包含已退出的 DRep",
+      "has_script": "脚本型"
+    }
+  },
   "sessionEnded": {
     "title": "Your session has ended",
     "description": "Sign in again to carry on. What you were writing is kept on this device until you do.",

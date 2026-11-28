@@ -19,6 +19,7 @@ changes.
 - Directory metrics API adds alias-deduplicated top-10/25/50/100 voting-power concentration, six-epoch stake-weighted DRep turnout with historical/current denominator provenance and missing-power coverage, and a five-minute coalescing cache. The existing address count is documented as addresses delegating to DReps (#290).
 
 - Authenticated, rate-limited self-hosted metadata checks with bounded HTTPS/IPFS retrieval and exact hosted-byte hashes; the downloaded metadata file is now the compact JSON its anchor hash covers (#301).
+- Server-rendered DRep directory frame with localized title, lead, overview link, shared breadcrumbs, response-based live result count and named integration slots; directory filters and sorting are URL-only (#291).
 
 - Rebuilt GovTool username and sign-in dialogs with the shared 2.0 components, catalog-backed English copy, inline saving and retryable errors, preserved username validation/input and explicit sign-in consent. Server-held integration remains dependent on #360 (#284).
 - Delegation review before signing, including current DRep, protocol-derived stake deposit, retired-DRep warning, CardanoSigner transaction signing choices and guarded offline upload (#282).

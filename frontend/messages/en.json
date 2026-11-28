@@ -618,6 +618,40 @@
     "declinedNoCurrent": "Nothing was sent. You are not delegated to a DRep.",
     "failedNoCurrent": "Nothing changed. You are not delegated to a DRep."
   },
+  "directory": {
+    "home": "Home",
+    "metaTitle": "DReps — compare Cardano representatives",
+    "figures": "Governance figures",
+    "filters": "Filters",
+    "results": "Results",
+    "count": "{count, plural, one {# DRep} other {# DReps}}",
+    "countFiltered": "{count, plural, one {# DRep matches} other {# DReps match}}",
+    "countSearch": "{count, plural, one {# DRep matches “{query}”} other {# DReps match “{query}”}}",
+    "viewContext": "Page {page}. Sort: {sort}, {order}. Filters: {filters}.",
+    "noFilters": "none",
+    "sortValues": {
+      "voting_power": "voting power",
+      "live_stake": "live stake",
+      "delegators": "delegators",
+      "votes": "votes"
+    },
+    "orderValues": {
+      "asc": "low to high",
+      "desc": "high to low"
+    },
+    "filterValues": {
+      "active": "active",
+      "inactive": "inactive",
+      "claimed": "claimed",
+      "unclaimed": "unclaimed",
+      "includeRetired": "including retired",
+      "has_script": "script-based"
+    },
+    "title": "DReps",
+    "lead": "Delegated representatives vote on governance actions with the voting power delegated to them. Compare them here, open a profile to read their record, then delegate from the profile.",
+    "what": "What is a DRep?",
+    "unavailable": "We could not load the DReps"
+  },
   "sessionEnded": {
     "title": "Your session has ended",
     "description": "Sign in again to carry on. What you were writing is kept on this device until you do.",

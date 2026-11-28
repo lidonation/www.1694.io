@@ -618,6 +618,40 @@
     "declinedNoCurrent": "Nothing was sent. You are not delegated to a DRep.",
     "failedNoCurrent": "Nothing changed. You are not delegated to a DRep."
   },
+  "directory": {
+    "title": "DRep",
+    "lead": "Đại diện được ủy quyền (DRep) bỏ phiếu cho các hành động quản trị bằng quyền biểu quyết được ủy quyền cho họ. So sánh họ tại đây, mở hồ sơ để xem thành tích, rồi ủy quyền từ hồ sơ.",
+    "what": "DRep là gì?",
+    "home": "Trang chủ",
+    "metaTitle": "DRep — so sánh đại diện Cardano",
+    "figures": "Số liệu quản trị",
+    "filters": "Bộ lọc",
+    "results": "Kết quả",
+    "count": "{count, number} DRep",
+    "countFiltered": "{count, number} DRep phù hợp",
+    "countSearch": "{count, number} DRep khớp với “{query}”",
+    "viewContext": "Trang {page}. Sắp xếp: {sort}, {order}. Bộ lọc: {filters}.",
+    "noFilters": "không có",
+    "unavailable": "Không thể tải các DRep",
+    "orderValues": {
+      "asc": "tăng dần",
+      "desc": "giảm dần"
+    },
+    "sortValues": {
+      "voting_power": "Quyền biểu quyết",
+      "live_stake": "Stake hiện tại",
+      "delegators": "Người ủy quyền",
+      "votes": "Phiếu bầu"
+    },
+    "filterValues": {
+      "active": "Đang hoạt động",
+      "inactive": "Không hoạt động",
+      "claimed": "Đã nhận",
+      "unclaimed": "Chưa nhận",
+      "includeRetired": "Bao gồm DRep đã rút lui",
+      "has_script": "Dùng script"
+    }
+  },
   "sessionEnded": {
     "title": "Your session has ended",
     "description": "Sign in again to carry on. What you were writing is kept on this device until you do.",

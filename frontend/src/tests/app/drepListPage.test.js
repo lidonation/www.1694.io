@@ -1,70 +1,108 @@
-import { describe, test, expect, vi } from 'vitest';
-import { act, render, screen } from '@testing-library/react';
-import DRepListPage from '@/app/[locale]/dreps/list/page';
-import React from 'react';
+import { beforeEach, test, expect, vi } from 'vitest';
+import { render, screen, within } from '@testing-library/react';
+import { NextIntlClientProvider, createTranslator } from 'next-intl';
+import DRepListPage, { generateMetadata } from '@/app/[locale]/dreps/list/page';
+import en from '../../../messages/en.json';
+import de from '../../../messages/de.json';
 
-vi.mock('@/navigation', () => {
-  const React = require('react');
-  const NextLink = require('next/link').default;
-  const MockLink = React.forwardRef(({ href, ...rest }, ref) => (
-    <NextLink ref={ref} href={`/de${href}`} {...rest} />
-  ));
-  MockLink.displayName = 'MockLink';
-
-  return {
-    __esModule: true,
-    Link: MockLink,
-    usePathname: () => '/dreps/list',
-    useRouter: () => ({ replace: vi.fn() }),
-  };
-});
-
-vi.mock('next/navigation', () => ({
-  usePathname: () => '/de/dreps/list',
-  useSearchParams: () => ({ toString: () => '' }),
-  useRouter: () => ({ replace: vi.fn() }),
+vi.mock('next-intl/server', () => ({
+  getTranslations: async ({ locale, namespace }) =>
+    createTranslator({
+      locale,
+      messages: locale === 'de' ? de : en,
+      namespace,
+    }),
 }));
-
+vi.mock('@/services/requests/getDirectoryPage', () => ({
+  getDirectoryPage: vi.fn(async () => null),
+}));
+vi.mock('@/navigation', () => ({
+  Link: ({ href, children, ...props }) => (
+    <a href={`/de${href}`} {...props}>
+      {children}
+    </a>
+  ),
+}));
 vi.mock('@/components/atoms/DRepsMetrics', () => ({
-  __esModule: true,
-  default: () => <div data-testid="dreps-metrics" />,
+  default: () => <div data-testid="metrics" />,
 }));
-
 vi.mock('@/components/atoms/DRepTableSearch', () => ({
-  __esModule: true,
-  default: () => <div data-testid="drep-table-search" />,
+  default: () => <div data-testid="toolbar" />,
 }));
-
 vi.mock('@/components/atoms/DRepFilterChips', () => ({
-  __esModule: true,
-  default: () => <div data-testid="drep-filter-chips" />,
+  default: () => <div />,
 }));
-
 vi.mock('@/components/molecules/DRepsTable', () => ({
-  __esModule: true,
-  default: () => <div data-testid="dreps-table" />,
+  default: (props) => (
+    <div
+      data-testid="table"
+      data-page={props.page}
+      data-sort={props.sort}
+      data-order={props.order}
+    />
+  ),
 }));
-
-vi.mock('@/components/molecules/BreadCrumbs', () => ({
-  __esModule: true,
-  default: () => <div data-testid="breadcrumbs" />,
-}));
-
-describe('DRep list page Learn about DReps CTA (issue 232)', () => {
-  test('heading row carries a Learn about DReps button linking to the overview', async () => {
-    const searchParams = Promise.resolve({});
-    let container;
-    await act(async () => {
-      ({ container } = render(<DRepListPage searchParams={searchParams} />));
-    });
-
-    const cta = screen.getByRole('link', { name: /learn about dreps/i });
-    expect(cta).toHaveAttribute('href', '/de/dreps');
-    expect(cta).toHaveClass('MuiButton-root');
-
-    const heading = container.querySelector('h2');
-    expect(heading).toHaveTextContent('Available DReps');
-    const row = heading.closest('section');
-    expect(row).toContainElement(cta);
+async function page(locale = 'en', search = {}) {
+  return await DRepListPage({
+    params: Promise.resolve({ locale }),
+    searchParams: Promise.resolve(search),
   });
+}
+beforeEach(() => vi.clearAllMocks());
+test('localized frame has one H1, exact board lead, overview link, shared breadcrumbs and ordered named slots', async () => {
+  const { container } = render(
+    <NextIntlClientProvider locale="en" messages={en}>
+      {await page()}
+    </NextIntlClientProvider>,
+  );
+  expect(screen.getByRole('heading', { level: 1, name: 'DReps' })).toHaveClass(
+    'type-title-xl',
+  );
+  expect(
+    screen.getByText(
+      'Delegated representatives vote on governance actions with the voting power delegated to them. Compare them here, open a profile to read their record, then delegate from the profile.',
+    ),
+  ).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'What is a DRep?' })).toHaveAttribute(
+    'href',
+    '/de/dreps',
+  );
+  const crumbs = screen.getByRole('navigation', { name: 'Breadcrumb' });
+  expect(within(crumbs).getByRole('link', { name: 'Home' })).toHaveAttribute(
+    'href',
+    '/de/',
+  );
+  expect(within(crumbs).getByText('DReps')).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+  expect(
+    [...container.querySelectorAll('[data-directory-slot]')].map(
+      (n) => n.dataset.directorySlot,
+    ),
+  ).toEqual(['governance-figures', 'discovery-toolbar', 'directory-results']);
+  expect(screen.getByTestId('table')).toHaveAttribute('data-page', '1');
+  expect(screen.getByTestId('table')).toHaveAttribute(
+    'data-sort',
+    'voting_power',
+  );
+  expect(screen.getByTestId('table')).toHaveAttribute('data-order', 'desc');
+});
+test('German body and metadata use the same locale and a trusted parameter-free canonical', async () => {
+  render(
+    <NextIntlClientProvider locale="de" messages={de}>
+      {await page('de')}
+    </NextIntlClientProvider>,
+  );
+  expect(
+    screen.getByRole('link', { name: 'Was ist ein DRep?' }),
+  ).toHaveAttribute('href', '/de/dreps');
+  const meta = await generateMetadata({
+    params: Promise.resolve({ locale: 'de' }),
+    searchParams: Promise.resolve({ s: 'https://evil.example' }),
+  });
+  expect(meta.description).toContain('Delegierte Vertreter');
+  expect(meta.title).not.toBe(en.directory?.metaTitle);
+  expect(meta.alternates.canonical).toBe('https://www.1694.io/de/dreps/list');
+  expect(meta.robots).toMatchObject({ index: true, follow: true });
 });

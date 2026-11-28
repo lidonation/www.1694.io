@@ -1,6 +1,6 @@
 'use client';
 
-import React, { MouseEvent, useEffect, useState } from 'react';
+import React, { MouseEvent, useState } from 'react';
 import Popover from '@mui/material/Popover';
 import {
   Box,
@@ -13,12 +13,6 @@ import {
   RadioGroup,
   Switch,
 } from '@mui/material';
-import {
-  DREP_FILTERS_LS_KEY,
-  getItemFromLocalStorage,
-  setItemToLocalStorage,
-  removeItemFromLocalStorage,
-} from '@/lib/localStorage';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import Button from '../atoms/Button';
 import DotIcon from '../atoms/svgs/DotIcon';
@@ -42,21 +36,6 @@ export default function DRepListFilters() {
 
   const isFiltering = Object.values(getFiltersFromSearchParams()).some(Boolean);
 
-  // With no filters in the URL, restore the reader's saved filters.
-  useEffect(() => {
-    if (!isFiltering) {
-      const savedFilters = getItemFromLocalStorage(DREP_FILTERS_LS_KEY);
-      if (savedFilters) {
-        FILTER_KEYS.forEach((key) => {
-          if (savedFilters[key]) {
-            params.set(key, savedFilters[key]);
-          }
-        });
-        replace(`${pathName}?${params.toString()}`);
-      }
-    }
-  }, [searchParams.toString()]);
-
   const handleChange = (
     event: React.ChangeEvent<HTMLInputElement>,
     filter: string,
@@ -71,25 +50,15 @@ export default function DRepListFilters() {
       params.set('page', '1');
     } else {
       params.delete(filter);
+      params.set('page', '1');
     }
-
-    const updatedFilters = FILTER_KEYS.reduce(
-      (acc, key) => {
-        const filterKeyValue = key === filter ? value : searchParams.get(key);
-        if (filterKeyValue) acc[key] = filterKeyValue;
-        return acc;
-      },
-      {} as Record<string, string>,
-    );
-
-    setItemToLocalStorage(DREP_FILTERS_LS_KEY, updatedFilters);
 
     replace(`${pathName}?${params.toString()}`);
   };
 
   const resetFilters = (filters: string[]) => {
     filters.forEach((filter) => params.delete(filter));
-    removeItemFromLocalStorage(DREP_FILTERS_LS_KEY);
+    params.set('page', '1');
     replace(`${pathName}?${params.toString()}`);
   };
   const getFilterValue = (key: string) => searchParams.get(key) || '';
