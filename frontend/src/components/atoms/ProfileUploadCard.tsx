@@ -1,6 +1,7 @@
 'use client';
 import React, { useRef, useState } from 'react';
 import Button from './Button';
+import { validateProfileImage } from '@/lib/profileLimits';
 import { useGlobalNotifications } from '@/context/globalNotificationContext';
 interface ProfileUploadCardProps {
   registerUrl: any;
@@ -12,22 +13,14 @@ interface ProfileUploadCardProps {
 const ProfileUploadCard = ({
   registerUrl,
   setProfileUrl,
-  isUpdate,
   currentProfileUrl,
 }: ProfileUploadCardProps) => {
-  const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB in bytes
-
-  const [files, setFiles] = useState(null);
   const hiddenInputRef = useRef(null);
+  const selectionVersion = useRef(0);
   const { addErrorAlert } = useGlobalNotifications();
   const [preview, setPreview] = useState(null);
   const [isOverlay, setIsOverlay] = useState(false);
-  const {
-    ref: registerRef,
-    name,
-    onChange,
-    ...rest
-  } = registerUrl('profileUrl');
+  const { ref: registerRef, name, ...rest } = registerUrl('profileUrl');
   // Show the saved image whenever a different saved URL arrives.
   const [shownProfileUrl, setShownProfileUrl] = useState<string | undefined>();
   if (currentProfileUrl && currentProfileUrl !== shownProfileUrl) {
@@ -39,40 +32,39 @@ const ProfileUploadCard = ({
     e.stopPropagation();
   };
 
-  const handleFileSelect = async (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      if (file.size > MAX_FILE_SIZE) {
-        addErrorAlert('File size is too large. Max is 5MB');
-        handleRemove();
-        return;
-      }
-      setFiles(file);
-      previewFile(file);
-    } else {
+  const selectFile = async (file?: File) => {
+    const version = ++selectionVersion.current;
+    if (!file) return;
+    try {
+      await validateProfileImage(file);
+    } catch (error) {
+      if (version === selectionVersion.current)
+        addErrorAlert(
+          error instanceof Error
+            ? error.message
+            : 'Cannot load profile limits. Please try again.',
+        );
+      return;
     }
+    if (version !== selectionVersion.current) return;
+    previewFile(file);
+    setProfileUrl('profileUrl', file);
   };
   const previewFile = (file) => {
     const reader = new FileReader();
-    reader.onloadend = () => setPreview(reader.result);
+    const version = selectionVersion.current;
+    reader.onloadend = () => {
+      if (version === selectionVersion.current) setPreview(reader.result);
+    };
     reader.readAsDataURL(file);
   };
   const handleDrop = async (e) => {
     e.preventDefault();
     e.stopPropagation();
-    const file = e.dataTransfer.files[0];
-    if (file) {
-      if (file.size > MAX_FILE_SIZE) {
-        addErrorAlert('File size is too large. Max is 5MB');
-        return;
-      }
-      setFiles(file);
-      previewFile(file);
-      setProfileUrl('profileUrl', file);
-    }
+    await selectFile(e.dataTransfer.files[0]);
   };
   const handleRemove = () => {
-    setFiles(null);
+    selectionVersion.current++;
     setPreview(null);
     hiddenInputRef.current.value = '';
     setProfileUrl('profileUrl', '');
@@ -121,7 +113,7 @@ const ProfileUploadCard = ({
       <input
         type="file"
         id="fileInput"
-        accept="image/*"
+        accept="image/jpeg,image/png"
         name={name}
         {...rest}
         ref={(e) => {
@@ -129,8 +121,9 @@ const ProfileUploadCard = ({
           hiddenInputRef.current = e;
         }}
         onChange={(e) => {
-          handleFileSelect(e).then();
-          onChange(e);
+          const file = e.currentTarget.files?.[0];
+          e.currentTarget.value = '';
+          void selectFile(file);
         }}
         style={{ display: 'none' }}
       />

@@ -1,3 +1,4 @@
+import { PROFILE_LIMITS } from 'src/common/profile-limits';
 import { MetadataRateGuard } from './metadata-rate.guard';
 import {
   Body,
@@ -77,6 +78,11 @@ export class DrepController {
       Boolean(includeRetired),
       type as 'has_script',
     );
+  }
+
+  @Get('metadata/limits')
+  getProfileLimits() {
+    return PROFILE_LIMITS;
   }
 
   @Get('verify-ownership')

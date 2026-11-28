@@ -1,10 +1,13 @@
 'use client';
+import { profileRequestMessage } from '@/services/profileRequestMessage';
 import { useAccountDraftKey } from '@/hooks/useAccountDraftKey';
 import { useAccountFormDraft } from '@/hooks/useAccountFormDraft';
 import React, { useEffect, useState } from 'react';
 import { addressHexToBech32 } from '@/lib/cardano/address';
-import { z } from 'zod';
-import { zodResolver } from '@hookform/resolvers/zod';
+import {
+  profileFormResolver,
+  type ProfileFormInput,
+} from '@/lib/profileLimits';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { useRouter } from 'next/navigation';
 import NewProfileForm from '../molecules/NewProfileForm';
@@ -29,18 +32,7 @@ import { ModalType, useModals, useWallet } from '@/context/globalContext';
 import { useQueryClient } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/constants/queryKeys';
 
-const FormSchema = z.object({
-  profileName: z.string().min(1, { message: 'Profile name is required' }),
-  profileEmail: z.string().optional(),
-  profileBio: z.string().optional(),
-  profileUrl: z.any(),
-  objectives: z.string().optional(),
-  motivations: z.string().optional(),
-  qualifications: z.string().optional(),
-  paymentAddress: z.string().optional(),
-});
-
-type InputType = z.infer<typeof FormSchema>;
+type InputType = ProfileFormInput;
 
 export const PREDEFINED_KEYS = [
   'givenName',
@@ -66,7 +58,7 @@ const NewProfile = () => {
     reset,
     watch,
   } = useForm<InputType>({
-    resolver: zodResolver(FormSchema),
+    resolver: profileFormResolver,
   });
   const queryClient = useQueryClient();
   const {
@@ -357,7 +349,9 @@ const NewProfile = () => {
       });
       router.push(`/dreps/workflow/profile/update/step2`);
     } catch (error) {
-      addErrorAlert('Error Creating DRep Profile!');
+      addErrorAlert(
+        profileRequestMessage(error, 'Error Creating DRep Profile!'),
+      );
       console.log(error);
     }
   };

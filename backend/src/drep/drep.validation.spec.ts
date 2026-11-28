@@ -1,3 +1,4 @@
+import { PROFILE_LIMITS } from 'src/common/profile-limits';
 import {
   describe,
   it,
@@ -238,6 +239,37 @@ describe('DrepController request validation', () => {
   });
 
   describe('metadata', () => {
+    it('serves the same read-only limits the validators use', async () => {
+      const res = await http().get('/dreps/metadata/limits').expect(200);
+      expect(res.body).toEqual(PROFILE_LIMITS);
+    });
+    it.each([
+      ['givenName', 'x'.repeat(PROFILE_LIMITS.nameCharacters + 1)],
+      ['objectives', 'x'.repeat(PROFILE_LIMITS.statementCharacters + 1)],
+      [
+        'references',
+        Array(PROFILE_LIMITS.linksPerKind + 1).fill({
+          label: 'Link',
+          uri: 'https://example.org',
+        }),
+      ],
+      ['references', [{ label: 'Link', uri: 'javascript:alert(1)' }]],
+      ['references', [{ label: 'Link', uri: 'http://example.org' }]],
+    ])(
+      'refuses invalid metadata %s before pinning, with a field-level error',
+      async (field, value) => {
+        const res = await http()
+          .post('/dreps/metadata/save')
+          .send({ metadata: { body: { givenName: 'Ada', [field]: value } } })
+          .expect(400);
+        expect(
+          res.body.issues.some((issue) =>
+            issue.path.startsWith(`metadata.body.${field}`),
+          ),
+        ).toBe(true);
+        expect(drepService.saveMetadata).not.toHaveBeenCalled();
+      },
+    );
     it('POST /dreps/metadata/validate accepts { hash, url } and an optional standard', async () => {
       await http()
         .post('/dreps/metadata/validate')

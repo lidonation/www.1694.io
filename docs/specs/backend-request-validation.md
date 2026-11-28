@@ -74,7 +74,8 @@ This covers `backend/` only. `queue-backend` takes no HTTP input and keeps no va
 | `GET /dreps/:voterId/activity` | `endTimeCursor`/`startTimeCursor` integer ≥ 0; `filterValues` one or many; `minItems` 1..100 (10); `recursionDepth` ≥ 0 (0); `maxRecursionDepth` 0..5 (3); `loadDirection` `older`/`newer` (older); literal `undefined` = absent | strip | `getDRepTimeline` |
 | `POST /dreps/new`, `/dreps/:id/update` | `signatures` ≥ 1 of `{ signature, key, type: drep/signer }`; `stake_addr?`, `voter_id?`, `drep_bech32?` | strip | `NewProfile`, `UpdateProfileStep2` |
 | `POST /dreps/metadata/validate` | `hash`, `url` non-empty (URL format not checked: unreachable stays `200 URL_NOT_FOUND`); `standard?` `CIP100`/`CIP119` | strip | `postMetadata` (`SubmitMetadataModal`) |
-| `POST /dreps/metadata/save` | `metadata` is an object | document verbatim | `postAddMetadataAttachment` |
+| `GET /dreps/metadata/limits` | none, read-only canonical profile limits | — | New Profile / Edit Profile / image picker |
+| `POST /dreps/metadata/save` | `metadata` compact JSON ≤ 1 MiB, required name and profile field/link/payment rules from spec 06 §16.1 | document verbatim | `postAddMetadataAttachment` |
 | `GET /dreps/:voterId/delegators` | `page` (1), `perPage` 1..100 (24), `sort?`, `order?` | strip | `getDRepDelegators` |
 | `GET /dreps/:voterId/gov-actions-votes` | `page` (1), `perPage` 1..100 (6) | strip | `getDRepGovActionsVotes` |
 | other `GET /dreps/:voterId/*`, `/:stakeKey/profile-data` | id non-empty ≤ 512 | — | various getters |
@@ -87,7 +88,7 @@ This covers `backend/` only. `queue-backend` takes no HTTP input and keeps no va
 | `GET /notifications/:recipientId/all`, `POST /:notificationId/read`/`unread` | numeric id | — | `getUserNotifications`, `postMarkNotificationAs*` |
 | `POST /notifications/:recipientId/new` | `title`, `message`; `type` ∈ `info`/`warning`/`error`; `isRead?`, `isArchived?`, `isPersistent?` booleans | strip | `postCreateNotification` (no UI caller) |
 | `POST /attachments/add` (multipart) | file `attachment` required; `parentEntity?` ∈ `drep`/`note`/`comment`; `parentId?` digits representing a safe integer, or `"null"` | strip | `MultipartDataForm` |
-| `POST /attachments/ipfs/add` (multipart) | file `attachment` required | — | `postAddAttachmentToIPFS` |
+| `POST /attachments/ipfs/add` (multipart) | authenticated; file `attachment` content is JPG/PNG, ≤ 5,000,000 bytes (multer streaming cap) | — | `postAddAttachmentToIPFS` |
 | `GET /attachments/:attachmentName`, `/ipfs/:ipfsHash` | non-empty ≤ 512 | — | attachment URLs |
 | `POST /misc/submit-tx` | `tx` even-length hex | strip | `postSubmitTx` |
 | `GET /misc/metadata` | `url?` single string (absent still returns `null`) | strip | `getExternalMetadataByUrl` |

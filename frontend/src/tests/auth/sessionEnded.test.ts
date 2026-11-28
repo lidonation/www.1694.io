@@ -68,3 +68,20 @@ test('signed-out failures do not raise a session-ended notice', async () => {
   expect(notice).not.toHaveBeenCalled();
   unsubscribe();
 });
+
+test('an expired profile-image upload ends the current session', async () => {
+  const notice = vi.fn();
+  const unsubscribe = onSessionEnded(notice);
+  startSession(session);
+  try {
+    await axiosInstance
+      .post('/attachments/ipfs/add', new FormData(), {
+        adapter: rejected,
+      })
+      .catch(() => {});
+    expect(notice).toHaveBeenCalledOnce();
+    expect(sessionGeneration()).toBeNull();
+  } finally {
+    unsubscribe();
+  }
+});
