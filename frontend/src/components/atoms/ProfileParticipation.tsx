@@ -15,7 +15,7 @@ export function ProfileParticipation({
     return <p>Automatic options have no participation figure.</p>;
   if (loading) return <p>Loading participation…</p>;
   if (failed) return <p>Participation could not load.</p>;
-  if (data?.rate == null)
+  if (typeof data?.rate !== 'number')
     return (
       <p>
         Participation since registration: Not available

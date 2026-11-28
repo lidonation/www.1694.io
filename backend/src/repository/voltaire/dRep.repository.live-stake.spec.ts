@@ -34,6 +34,7 @@ describe('DRepRepository.getSingleDrepViaVoterIDOptimized live stake', () => {
 
     const result: any = await repo.getSingleDrepViaVoterIDOptimized('drep1c');
 
+    expect(query).toHaveBeenCalledTimes(1);
     expect(result.voting_power).toBe('500.000000');
     expect(result.live_stake).toBe('123.456789');
     expect(query).toHaveBeenCalledWith(LIVE_STAKE_FOR_DREP_SQL, [

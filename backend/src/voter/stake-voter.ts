@@ -39,14 +39,9 @@ function delegation(
   target: string | null,
   source: CurrentDelegation['source'],
 ): CurrentDelegation {
-  const kind =
-    target === 'drep_always_abstain'
-      ? 'always_abstain'
-      : target === 'drep_always_no_confidence'
-        ? 'always_no_confidence'
-        : target
-          ? 'drep'
-          : 'none';
+  let kind: CurrentDelegation['kind'] = target ? 'drep' : 'none';
+  if (target === 'drep_always_abstain') kind = 'always_abstain';
+  if (target === 'drep_always_no_confidence') kind = 'always_no_confidence';
   return { kind, drep_id: kind === 'drep' ? target : null, source };
 }
 
@@ -69,11 +64,10 @@ export async function loadStakeVoter(
   const hasProviderTarget =
     info && (info.drep_id === null || typeof info.drep_id === 'string');
   const target = hasProviderTarget ? info.drep_id : (current?.drep_id ?? null);
-  const source = hasProviderTarget
-    ? 'blockfrost'
-    : current
-      ? 'local_snapshot'
-      : 'unavailable';
+  let source: CurrentDelegation['source'] = current
+    ? 'local_snapshot'
+    : 'unavailable';
+  if (hasProviderTarget) source = 'blockfrost';
   const currentDelegation = delegation(target, source);
   const delegationHistory = rows.map((row) => ({
     ...row,

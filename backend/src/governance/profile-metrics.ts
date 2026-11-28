@@ -38,16 +38,16 @@ export async function getProfileMetrics(
   retired = false,
 ): Promise<DRepProfileMetrics> {
   const epoch = await currentChainEpoch(chain);
+  let treasuryReason: DRepProfileMetrics['treasury']['reason'] =
+    'historical_votes_unavailable';
+  if (retired) treasuryReason = 'retired';
+  if (ids.some(isVotingOption)) treasuryReason = 'automatic_option';
   const result: DRepProfileMetrics = {
     current_epoch: epoch,
     previous_epoch: { epoch: epoch !== null && epoch > 0 ? epoch - 1 : null },
     treasury: {
       totals: null,
-      reason: ids.some(isVotingOption)
-        ? 'automatic_option'
-        : retired
-          ? 'retired'
-          : 'historical_votes_unavailable',
+      reason: treasuryReason,
     },
   };
   const [power, delegators, previous] = await Promise.allSettled([
@@ -72,7 +72,10 @@ export async function getProfileMetrics(
   ) {
     result.total_voting_power = getVotingPower(power.value).total;
   }
-  if (delegators.status === 'fulfilled' && delegators.value[0]?.count != null) {
+  if (
+    delegators.status === 'fulfilled' &&
+    typeof delegators.value[0]?.count === 'string'
+  ) {
     result.total_delegators = Number(delegators.value[0].count);
   }
   const amount =

@@ -809,7 +809,10 @@ export class DRepRepository extends Repository<VoltaireDrep> {
         participation: string;
       }>
     >(PROFILE_PARTICIPATION_SQL, [ids]);
-    if (row?.registration_epoch == null)
+    if (
+      row?.registration_epoch === null ||
+      row?.registration_epoch === undefined
+    )
       return unavailableParticipation('registration_unavailable');
     const epoch = Number(row.registration_epoch);
     const total = Number(row.total_actions);
@@ -1016,7 +1019,10 @@ export class DRepRepository extends Repository<VoltaireDrep> {
     return combinedResult;
   }
 
-  async getSingleDrepViaVoterIDOptimized(drepVoterId: string) {
+  async getSingleDrepViaVoterIDOptimized(
+    drepVoterId: string,
+    includeProfileMetrics = false,
+  ) {
     const canonicalId = await this.resolveDrepId(drepVoterId);
 
     if (!canonicalId) {
@@ -1039,14 +1045,16 @@ export class DRepRepository extends Repository<VoltaireDrep> {
         drepData.drepId,
         drepData.hex ?? '',
       ]),
-      this.getAllDrepIds(drepVoterId).then((ids) =>
-        getProfileMetrics(
-          this.voltaireDb,
-          this.blockfrostService,
-          ids,
-          drepData.retired,
-        ),
-      ),
+      includeProfileMetrics
+        ? this.getAllDrepIds(drepVoterId).then((ids) =>
+            getProfileMetrics(
+              this.voltaireDb,
+              this.blockfrostService,
+              ids,
+              drepData.retired,
+            ),
+          )
+        : Promise.resolve(undefined),
     ]);
     const liveStakeAda = sumLovelaceAsAda([
       liveStakeRows?.[0]?.live_stake_lovelace,
@@ -1102,8 +1110,14 @@ export class DRepRepository extends Repository<VoltaireDrep> {
     return combinedResult;
   }
 
-  async getSingleDrepViaVoterID(drepVoterId: string) {
-    return await this.getSingleDrepViaVoterIDOptimized(drepVoterId);
+  async getSingleDrepViaVoterID(
+    drepVoterId: string,
+    includeProfileMetrics = false,
+  ) {
+    return await this.getSingleDrepViaVoterIDOptimized(
+      drepVoterId,
+      includeProfileMetrics,
+    );
   }
 
   /**

@@ -46,7 +46,8 @@ export class VoterService {
             voterData = {
               address: metadata?.json_metadata?.body?.paymentAddress || null,
               total_stake:
-                blockfrostDrep.amount == null
+                blockfrostDrep.amount === null ||
+                blockfrostDrep.amount === undefined
                   ? null
                   : Number(blockfrostDrep.amount) / 1000000, // Convert from lovelace
               drep_id: blockfrostDrep.drep_id,
@@ -86,7 +87,8 @@ export class VoterService {
         voterData = {
           address: drep.metadata?.json_metadata?.body?.paymentAddress || null,
           total_stake:
-            drep.voting_power_ada == null
+            drep.voting_power_ada === null ||
+            drep.voting_power_ada === undefined
               ? null
               : Number(drep.voting_power_ada),
           drep_id: drep.drep_id,

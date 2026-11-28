@@ -110,7 +110,10 @@ export class DrepService {
 
   async getSingleDrepViaVoterID(drepVoterId: string) {
     try {
-      return await this.drepRepository.getSingleDrepViaVoterID(drepVoterId);
+      return await this.drepRepository.getSingleDrepViaVoterID(
+        drepVoterId,
+        true,
+      );
     } catch (error) {
       if (error instanceof NotFoundException) {
         try {

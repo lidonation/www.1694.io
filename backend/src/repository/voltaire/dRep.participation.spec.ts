@@ -1,3 +1,9 @@
+import request from 'supertest';
+import type { Server } from 'node:http';
+import { DrepController } from 'src/drep/drep.controller';
+import { VoterService } from 'src/voter/voter.service';
+import { MiscellaneousService } from 'src/miscellaneous/miscellaneous.service';
+import { createValidationTestApp } from '../../../test/helpers/validation-test-app';
 import { describe, it, expect, vi } from 'vitest';
 import { DRepRepository } from './dRep.repository';
 import { DrepService } from 'src/drep/drep.service';
@@ -89,5 +95,21 @@ describe('since-registration participation', () => {
       status: 503,
       response: { participation: null, reason: 'lookup_failed' },
     });
+    const app = await createValidationTestApp(DrepController, [
+      { provide: DrepService, useValue: service },
+      { provide: VoterService, useValue: {} },
+      { provide: MiscellaneousService, useValue: {} },
+    ]);
+    try {
+      const response = await request(app.getHttpServer() as Server)
+        .get('/dreps/known/governance-participation')
+        .expect(503);
+      expect(response.body as unknown).toEqual({
+        participation: null,
+        reason: 'lookup_failed',
+      });
+    } finally {
+      await app.close();
+    }
   });
 });

@@ -24,6 +24,15 @@ const VoterWalletStats = ({
     setTimeout(() => setCopiedAddress(false), 2000);
   };
 
+  let status = (
+    <StatusChip
+      status={voterData?.isDelegated ? 'Delegated' : 'Not Delegated'}
+    />
+  );
+  if (voterData?.current_delegation?.source === 'unavailable')
+    status = <p>Not available</p>;
+  if (isVoterDataLoading) status = <Skeleton width={100} height={32} />;
+
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3, px: 3 }}>
       <Typography variant="h4" sx={{ fontWeight: 'bold' }}>
@@ -66,7 +75,7 @@ const VoterWalletStats = ({
             <Skeleton width={150} height={60} />
           ) : (
             <Typography variant="h3">
-              {voterData?.total_stake != null
+              {typeof voterData?.total_stake === 'number'
                 ? `₳ ${shortNumber(voterData?.total_stake, 2)}`
                 : '-'}
             </Typography>
@@ -76,15 +85,7 @@ const VoterWalletStats = ({
           <Typography variant="h6" sx={{ fontWeight: 'bold' }}>
             Status
           </Typography>
-          {isVoterDataLoading ? (
-            <Skeleton width={100} height={32} />
-          ) : voterData?.current_delegation?.source === 'unavailable' ? (
-            <p>Not available</p>
-          ) : (
-            <StatusChip
-              status={voterData?.isDelegated ? 'Delegated' : 'Not Delegated'}
-            />
-          )}
+          {status}
         </Box>
       </Box>
     </Box>
