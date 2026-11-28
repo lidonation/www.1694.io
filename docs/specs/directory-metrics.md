@@ -14,8 +14,9 @@ Target: `release/2.0.0`. Extend the #261 response, not a second endpoint.
   Window: chain epoch minus five through chain epoch, inclusive. Closing epoch is
   the earliest recorded ratified/dropped/expired epoch. Average each action's
   participating DRep power / active DRep power, not pooled votes across actions.
-  Yes/no/abstain count once per alias-grouped DRep/action. Other roles and automatic
-  options do not count. No actions gives null and zero; missing chain epoch gives
+  Yes/no/abstain count once per alias-grouped DRep/action, keeping the latest
+  on-chain vote (`block_time`, then `updated_at`). Other roles and automatic
+  options do not count. The mean is rounded to six decimal places. No actions gives null and zero; missing chain epoch gives
   null with unavailable provenance.
 - R3: Prefer each voter's stored vote power; fill nulls from that DRep's stake at
   the action's closing epoch (alias-aware). Never substitute current voter power.
@@ -31,6 +32,8 @@ Target: `release/2.0.0`. Extend the #261 response, not a second endpoint.
   the delegator indexer iterates every DRep row. Directory rendering is #292.
 - R5: Cache the whole consistent response for five minutes and coalesce concurrent
   loads. Retry failed loads; bound analytics SQL to the six-epoch action window.
+  A failed turnout query returns `denominator: unavailable` with a null
+  percentage and leaves the other figures intact, like treasury.
 - R6: Test math, aliases, voting options, turnout coverage and window boundaries,
   SQL-backed HTTP response, distinct addresses, cache expiry and failures.
 
