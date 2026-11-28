@@ -4,23 +4,36 @@ import { Button } from '@/components/ui/Button';
 import { headerDestinations as routes } from './header.types';
 import type { ComingLaterProps } from './comingLater.types';
 
-export function ComingLater({
-  title,
-  description,
-  breadcrumbs,
-  badge,
-  homeLabel,
-}: ComingLaterProps) {
+export function ComingLater(props: ComingLaterProps) {
+  const { title, description, badge } = props;
+  const text = (
+    <p
+      className={
+        props.embedded
+          ? 'type-body text-text-secondary mt-space-2'
+          : 'type-body-large text-text-secondary mt-space-3 mb-space-6'
+      }
+    >
+      {description}
+    </p>
+  );
+  if (props.embedded) {
+    return (
+      <div className="py-space-5 max-w-[40rem]" data-coming-later="">
+        <Badge kind="warning">{badge}</Badge>
+        <h3 className="type-title-lg text-text-primary mt-space-4">{title}</h3>
+        {text}
+      </div>
+    );
+  }
   return (
     <div className="pt-space-6 pb-space-9">
-      <Breadcrumbs items={breadcrumbs} />
+      <Breadcrumbs items={props.breadcrumbs} />
       <div className="mt-space-8 max-w-[40rem]">
         <Badge kind="warning">{badge}</Badge>
         <h1 className="type-title-xl text-text-primary mt-space-4">{title}</h1>
-        <p className="type-body-large text-text-secondary mt-space-3 mb-space-6">
-          {description}
-        </p>
-        <Button href={routes.home}>{homeLabel}</Button>
+        {text}
+        <Button href={routes.home}>{props.homeLabel}</Button>
       </div>
     </div>
   );

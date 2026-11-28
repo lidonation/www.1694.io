@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server';
 import { cache } from 'react';
 import { isLocale } from '@/constants/locales';
 import { getPublicDRep } from '@/services/requests/getPublicDRep';
+import { siteTitle } from './brandMetadata';
 import { profileDisplayName } from './drepDisplay';
 import { profileTabPath, type ProfileTab } from './profileTabs';
 import { publicRouteMetadata } from './publicMetadata';
@@ -12,6 +13,10 @@ export type ProfileRouteParams = Promise<{ locale: string; drepid: string }>;
 
 // One lookup per request, shared by the frame and each tab's metadata.
 export const loadPublicDRep = cache(getPublicDRep);
+
+// A title set in the frame's layout drops the site's template for the tabs
+// below it, so each title carries the brand itself.
+const branded = (title: string) => ({ absolute: siteTitle(title) });
 
 /**
  * Profile, Timeline, Votes and Delegators are separate indexable pages with
@@ -32,15 +37,19 @@ export async function profileTabMetadata(
   const tabName = t(`profileFrame.tabs.${tab}`);
   if (result.status !== 'found') {
     return {
-      title: result.status === 'not-found' ? t('system.unknownDRep') : tabName,
+      title: branded(
+        result.status === 'not-found' ? t('system.unknownDRep') : tabName,
+      ),
       robots: { index: false, follow: true },
     };
   }
   return {
-    title: t('profileFrame.metaTitle', {
-      name: profileDisplayName(result.drep, drepid),
-      tab: tabName,
-    }),
+    title: branded(
+      t('profileFrame.metaTitle', {
+        name: profileDisplayName(result.drep, drepid),
+        tab: tabName,
+      }),
+    ),
     ...publicRouteMetadata(
       locale,
       profileTabPath(result.drep.view || drepid, tab),
