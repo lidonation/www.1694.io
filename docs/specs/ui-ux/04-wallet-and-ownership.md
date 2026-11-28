@@ -9,6 +9,7 @@ Design specification for [#238](https://gitlab.2lovelaces.io/voltaire/www.1694.i
 - Amended on 19 November 2026, with [spec 07](07-activity-and-governance.md): site preferences (section 15), a Preferences entry in every account menu and a fifth, not-signed-in variant (section 10). Penpot revision 768. Sections 1 to 14 otherwise describe revision 362.
 - Amended on 21 November 2026, design pass [#367](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/367): the seventh preference, Governance action view, is drawn in the Preferences dialog; "Sign out / switch wallet" and the signed-out wallet dropdown are drawn. Penpot revision **1693**. Section 15.11.
 
+- Amended on 28 November 2026, verification pass [#287](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/287): section 14.1 records what fixture-backed browser tests and the source audit at `release/2.0.0` `b759cef9` do and do not verify. No design or decision changed; real-wallet, screen-reader, zoom and three-role permission acceptance remain open.
 - Documentation review: 22 November 2026. Design-pass evidence checked against the revision-1736 read-back; existing application-code baselines below remain historical and were not revalidated by this docs-only pass. Design approval and the open checks remain pending.
 
 ## 1. What exists today
@@ -292,6 +293,32 @@ Decisions by Q under Darlington's delegation, 21 November 2026. He wrote: "Pleas
 | --- | --- | --- | --- |
 | 11 | The last row of the menu for a session signed in with a login file | Decided 21 November 2026 by Q under Darlington's delegation ("Please make all decisions going forward and close all loops on your own"): a session signed in with a wallet ends its menu with "Sign out / switch wallet" (his words, row 6); a session signed in with a login file ends with "Sign out", since there is no wallet to switch | Section 10; spec 03, section 4.3 |
 | 12 | The order in which the language is chosen | Decided 21 November 2026 by Q under Darlington's delegation ("Please make all decisions going forward and close all loops on your own"): the URL path, then the stored choice, then the browser's default when it is a supported language, then English; no cookie. How it is done stays **(check: builder)** | Section 15.3 |
+
+### 14.1 Implementation verification, 28 November 2026 (#287)
+
+The historical design checks above are not application acceptance. The
+[wallet verification record](../../implementation/287-wallet-verification.md)
+records the production local build, fixture-backed Cypress results and a
+row-by-row source audit at release baseline `b759cef9`. Real Eternl on Preview,
+offline transaction signing, VoiceOver/NVDA and 200% browser zoom remain
+unverified. No deposit or wallet-copy claim was validated by a mock wallet.
+
+Section 5 describes the historical reusable login-file design. The current
+release instead exposes a **CardanoSigner** challenge/sign-local/paste-response
+flow; its browser coverage must not be reported as creating a reusable login
+file or completing real offline delegation. No design decision is silently
+reversed by this verification note.
+
+Section 8 remains the intended permission contract, not a security guarantee.
+The backend trace found missing reader/author binding covered by existing
+[#338](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/338),
+[#340](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/340) and
+[#342](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/342), plus a
+notification-recipient isolation gap described in the record's
+[local permission diagnostic](../../implementation/287-wallet-verification.md#notification-isolation-defect).
+The source audit and isolated controller diagnostic do not replace the live
+visitor/non-owner/owner pass. These rows must not be signed off before their
+server checks and Preview acceptance are complete.
 
 ## 15. Site preferences
 

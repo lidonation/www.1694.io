@@ -1,118 +1,130 @@
-describe('Create new note if wallet is connected', () => {
-  let noteId;
-  it('should create a new note', () => {
-    //check if backend is running
-    cy.request(Cypress.expose('backendUrl') + '/notes/all').should(
-      (response) => {
-        expect(response.status).to.eq(200);
-      },
-    );
+import {
+  fixtureDRep as drep,
+  fixtureStake as stake,
+  setThemePreference,
+  stubDRepSession,
+} from '../../support/accountFixtures';
 
-    // Load the page ps. remove localhost:300 if testing via cli
-    cy.visit('/en/dreps/workflow/notes/new');
+const savedNote = {
+  id: 7,
+  title: 'Saved title',
+  tag: ['original'],
+  content: 'Previously saved note content.',
+  visibility: 'everyone',
+  createdAt: '2026-11-20T12:00:00Z',
+};
 
-    // Click the connect button to open the modal
-    cy.get('[data-testid=header-connect-wallet-button]').click();
+function restoreSession(theme: string, note = savedNote) {
+  const api = Cypress.expose('backendUrl');
+  cy.intercept('GET', `${api}/auth/oauth/providers*`, []);
+  stubDRepSession();
+  cy.intercept('GET', `${api}/voters/*/delegation`, {});
+  cy.intercept('GET', `${api}/dreps/*/voter`, { view: drep });
+  cy.intercept('GET', `${api}/misc/stake-addr/*/payment`, []);
+  cy.intercept('GET', `${api}/notes/7/single`, note).as('savedNote');
+  return (win: Cypress.AUTWindow) => {
+    win.cardano = {};
+    setThemePreference(win, theme);
+  };
+}
 
-    // Wait for the modal to be visible
-    cy.get('[data-testid=connect-your-wallet-modal]').should('be.visible');
+for (const width of [375, 768, 1280]) {
+  for (const theme of ['light', 'dark']) {
+    describe(`Note submission with a restored session, ${width}px ${theme}`, () => {
+      beforeEach(() => cy.viewport(width, 900));
 
-    // Assume yoroi extension is installed
-    cy.get('[data-testid=yoroi-wallet-button]').click();
-    cy.wait(20000);
-    cy.get('[data-testid=post-title-input]')
-      .type('Sample Title')
-      .should('have.value', 'Sample Title');
-    cy.get('header a[href="/en"]').first().click();
-    cy.get('[role="alertdialog"]').should(
-      'contain.text',
-      'Leave without saving?',
-    );
-    cy.contains('button', 'Keep editing').click();
-    cy.get('[data-testid=post-title-input]').should(
-      'have.value',
-      'Sample Title',
-    );
-    cy.get('[data-testid=post-tag-input]')
-      .type('sample tag')
-      .should('have.value', 'sample tag');
+      it('creates a note, preserves its draft on cancelled navigation, and opens the saved note', () => {
+        const note = {
+          title: 'Sample title',
+          tag: ['sample'],
+          content: 'This is a new note.',
+          visibility: 'everyone',
+          stake_addr: stake,
+          drep,
+        };
+        cy.intercept(
+          'POST',
+          `${Cypress.expose('backendUrl')}/notes/new`,
+          (req) => {
+            expect(req.headers).not.to.have.property('authorization');
+            expect(req.body).to.deep.equal(note);
+            req.reply({ noteAdded: 7 });
+          },
+        ).as('create');
+        cy.visit('/en/dreps/workflow/notes/new', {
+          onBeforeLoad: restoreSession(theme, { ...savedNote, ...note }),
+        });
+        cy.get('[data-testid="post-title-input"]')
+          .should(($input) => expect($input).not.to.have.attr('readonly'))
+          .type(note.title);
+        cy.get('header a[href="/en"]').first().click();
+        cy.get('[role="alertdialog"]').should(
+          'contain.text',
+          'Leave without saving?',
+        );
+        cy.contains('button', 'Keep editing').click();
+        cy.get('[data-testid="post-title-input"]')
+          .should('have.value', note.title)
+          .and('be.focused');
+        cy.get('[data-testid="post-tag-input"]').type('sample{enter}');
+        cy.get('textarea[name="postText"]').type(note.content);
+        cy.get('input[value="everyone"]').check();
+        cy.get('[data-testid="post-submit-button"]').click();
+        cy.wait('@create');
+        cy.location('pathname').should(
+          'eq',
+          '/en/dreps/workflow/notes/7/update',
+        );
+        cy.wait('@savedNote');
+        cy.get('[role="alertdialog"]').should('not.exist');
+        cy.get('[data-testid="post-title-input"]').should(
+          'have.value',
+          note.title,
+        );
+      });
 
-    // Type content into the editor
-    cy.get('[data-testid="post-editor-input"]').type('This is a test note.');
-
-    // Verify that the typed content appears in the editor
-    cy.get('[data-testid="post-editor-input"]').should(
-      'contain.text',
-      'This is a test note.',
-    );
-    cy.get('input[value="everyone"]').click();
-    cy.get('input[value="everyone"]').should('be.checked');
-    cy.intercept('POST', Cypress.expose('backendUrl') + '/notes/new').as(
-      'add-note',
-    );
-    cy.get('[data-testid=post-submit-button]').click();
-    cy.wait('@add-note').then(({ response }) => {
-      expect(response.body).to.have.property('noteAdded');
-      noteId = response.body.noteAdded;
-      expect(noteId).to.be.a('number');
+      it('updates an independently seeded note and clears the unsaved warning only after success', () => {
+        const note = {
+          title: 'Updated title',
+          tag: savedNote.tag,
+          content: 'This is the updated note.',
+          visibility: 'myself',
+          stake_addr: stake,
+          drep,
+        };
+        cy.intercept(
+          'POST',
+          `${Cypress.expose('backendUrl')}/notes/7/update`,
+          (req) => {
+            expect(req.headers).not.to.have.property('authorization');
+            expect(req.body).to.deep.equal(note);
+            req.reply({ ...savedNote, ...note });
+          },
+        ).as('update');
+        cy.visit('/en/dreps/workflow/notes/7/update', {
+          onBeforeLoad: restoreSession(theme),
+        });
+        cy.wait('@savedNote');
+        cy.get('[data-testid="post-title-input"]')
+          .should(($input) => expect($input).not.to.have.attr('readonly'))
+          .and('have.value', savedNote.title)
+          .clear()
+          .type(note.title);
+        cy.get('textarea[name="postText"]')
+          .should('have.value', savedNote.content)
+          .clear()
+          .type(note.content);
+        cy.get('input[value="myself"]').check();
+        cy.get('[data-testid="post-submit-button"]').click();
+        cy.wait('@update');
+        cy.get('[data-testid="post-title-input"]').should(
+          'have.value',
+          note.title,
+        );
+        cy.get('header a[href="/en"]').first().click();
+        cy.location('pathname').should('eq', '/en');
+        cy.get('[role="alertdialog"]').should('not.exist');
+      });
     });
-  });
-  it('should update an existing note', () => {
-    // Load the page ps. remove localhost:3000 if testing via cli
-    cy.visit(`en/dreps/workflow/notes/${noteId}/update`);
-
-    // Click the connect button to open the modal
-    cy.get('[data-testid=header-connect-wallet-button]').click();
-
-    // Wait for the modal to be visible
-    cy.get('[data-testid=connect-your-wallet-modal]').should('be.visible');
-
-    // Assume yoroi extension is installed
-    cy.get('[data-testid=yoroi-wallet-button]').click();
-    cy.wait(20000);
-    cy.log('Note ID from the previous test:', noteId);
-    //clears existing input
-    cy.get('[data-testid=post-title-input]').clear();
-    cy.get('[data-testid=post-tag-input]').clear();
-    cy.get('[data-testid=post-editor-input]').clear();
-
-    cy.get('[data-testid=post-title-input]')
-      .type('Update Title')
-      .should('have.value', 'Update Title');
-    cy.get('[data-testid=post-tag-input]')
-      .type('update tag')
-      .should('have.value', 'update tag');
-
-    // Type content into the editor
-    cy.get('[data-testid="post-editor-input"]').type('This is a update note.');
-
-    // Verify that the typed content appears in the editor
-    cy.get('[data-testid="post-editor-input"]').should(
-      'contain.text',
-      'This is a update note.',
-    );
-    cy.get('input[value="myself"]').click();
-    cy.get('input[value="myself"]').should('be.checked');
-    cy.intercept(
-      'POST',
-      Cypress.expose('backendUrl') + `/notes/${noteId}/update`,
-    ).as('update-note');
-    cy.get('[data-testid=post-submit-button]').click();
-    cy.wait('@update-note').then(({ response }) => {
-      expect(response.body).to.have.property('id');
-      expect(response.body.id).to.be.a('number');
-
-      expect(response.body).to.have.property('title');
-      expect(response.body.title).to.contain('Update Title');
-
-      expect(response.body).to.have.property('note_tag');
-      expect(response.body.note_tag).to.contain('update tag');
-
-      expect(response.body).to.have.property('content');
-      expect(response.body.content).to.contain('<p>This is a update note.</p>');
-
-      expect(response.body).to.have.property('visibility');
-      expect(response.body.visibility).to.contain('myself');
-    });
-  });
-});
+  }
+}

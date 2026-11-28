@@ -1,10 +1,20 @@
+import 'cypress-axe';
 import type { CardanoBrowserWallet } from '@/models/wallet';
+import {
+  setThemePreference,
+  stubAccountReads,
+} from '../../support/accountFixtures';
 
-function visitWithWallet(enable: CardanoBrowserWallet['enable']) {
+function visitWithWallet(
+  enable: CardanoBrowserWallet['enable'],
+  theme = 'light',
+) {
   cy.intercept('GET', '**/misc/epochs/first', { no: 1 }).as('firstEpoch');
   cy.intercept('GET', '**/auth/oauth/providers*', []);
+  stubAccountReads();
   cy.visit('/en', {
     onBeforeLoad(win) {
+      setThemePreference(win, theme);
       win.cardano = {
         eternl: {
           name: 'Eternl',
@@ -18,67 +28,74 @@ function visitWithWallet(enable: CardanoBrowserWallet['enable']) {
     },
   });
   cy.wait('@firstEpoch', { timeout: 30000 });
-  cy.get('header button[aria-label="Wallet"]').click();
+  cy.get('header button[aria-label="Wallet"]').filter(':visible').click();
   cy.contains('[role="menuitem"]', 'Connect wallet').click();
 }
 
 for (const width of [375, 767, 768, 1280]) {
-  describe(`Single-modal wallet sign-in at ${width}px`, () => {
-    beforeEach(() => cy.viewport(width, 900));
-    it('focuses the title, uses tappable rows, announces connection decline and returns focus', () => {
-      let reject!: (error: unknown) => void;
-      const enable = Cypress.sinon.stub().callsFake(
-        () =>
-          new Promise((_resolve, no) => {
-            reject = no;
-          }),
-      );
-      visitWithWallet(enable);
-      cy.get('[role="dialog"]')
-        .should('have.length', 1)
-        .and(($dialog) => {
-          expect($dialog[0].getBoundingClientRect().width).to.equal(
-            width < 768
-              ? $dialog[0].ownerDocument.body.getBoundingClientRect().width - 32
-              : 480,
-          );
-        });
-      cy.focused().should('have.prop', 'tagName', 'H2');
-      for (let index = 0; index < 8; index++) {
-        cy.press(Cypress.Keyboard.Keys.TAB);
-        cy.focused().closest('[role="dialog"]').should('exist');
-      }
-      cy.contains('button', 'Eternl')
-        .should(($row) => {
-          expect($row[0].getBoundingClientRect().height).to.be.at.least(44);
-        })
-        .click();
-      cy.contains('h2', 'Connect Eternl').should('be.visible');
-      cy.contains('Connection').should('be.visible');
-      cy.focused().closest('[role="dialog"]').should('exist');
-      cy.wrap(null)
-        .should(() => expect(reject).to.be.a('function'))
-        .then(() => reject({ code: -3, info: 'User refused' }));
-      cy.contains('You declined the connection').should('be.visible');
-      cy.get('[role="status"][aria-live="polite"]').should(
-        'have.text',
-        'You are not signed in',
-      );
-      cy.then(() => expect(enable.callCount).to.equal(1));
-      if (width < 768) {
-        cy.contains('button', 'Try again').then(($retry) => {
-          cy.contains('button', 'Choose another wallet').should(($other) => {
-            expect($other[0].getBoundingClientRect().top).to.be.greaterThan(
-              $retry[0].getBoundingClientRect().bottom,
+  for (const theme of ['light', 'dark']) {
+    describe(`Single-modal wallet sign-in at ${width}px ${theme}`, () => {
+      beforeEach(() => cy.viewport(width, 900));
+      it('focuses the title, uses tappable rows, announces connection decline and returns focus', () => {
+        let reject!: (error: unknown) => void;
+        const enable = Cypress.sinon.stub().callsFake(
+          () =>
+            new Promise((_resolve, no) => {
+              reject = no;
+            }),
+        );
+        visitWithWallet(enable, theme);
+        cy.get('[role="dialog"]')
+          .should('have.length', 1)
+          .and(($dialog) => {
+            expect($dialog[0].getBoundingClientRect().width).to.equal(
+              width < 768
+                ? $dialog[0].ownerDocument.body.getBoundingClientRect().width -
+                    32
+                : 480,
             );
           });
-        });
-      }
-      cy.press(Cypress.Keyboard.Keys.ESC);
-      cy.get('[role="dialog"]').should('not.exist');
-      cy.focused().should('have.attr', 'aria-label', 'Wallet');
+        cy.focused().should('have.prop', 'tagName', 'H2');
+        // Audit only once the dialog has rendered and taken focus: checkA11y
+        // does not retry, so an earlier call can race the opening modal.
+        cy.injectAxe();
+        cy.checkA11y('[role="dialog"]');
+        for (let index = 0; index < 8; index++) {
+          cy.press(Cypress.Keyboard.Keys.TAB);
+          cy.focused().closest('[role="dialog"]').should('exist');
+        }
+        cy.contains('button', 'Eternl')
+          .should(($row) => {
+            expect($row[0].getBoundingClientRect().height).to.be.at.least(44);
+          })
+          .click();
+        cy.contains('h2', 'Connect Eternl').should('be.visible');
+        cy.contains('Connection').should('be.visible');
+        cy.focused().closest('[role="dialog"]').should('exist');
+        cy.wrap(null)
+          .should(() => expect(reject).to.be.a('function'))
+          .then(() => reject({ code: -3, info: 'User refused' }));
+        cy.contains('You declined the connection').should('be.visible');
+        cy.get('[role="status"][aria-live="polite"]').should(
+          'have.text',
+          'You are not signed in',
+        );
+        cy.then(() => expect(enable.callCount).to.equal(1));
+        if (width < 768) {
+          cy.contains('button', 'Try again').then(($retry) => {
+            cy.contains('button', 'Choose another wallet').should(($other) => {
+              expect($other[0].getBoundingClientRect().top).to.be.greaterThan(
+                $retry[0].getBoundingClientRect().bottom,
+              );
+            });
+          });
+        }
+        cy.press(Cypress.Keyboard.Keys.ESC);
+        cy.get('[role="dialog"]').should('not.exist');
+        cy.focused().should('have.attr', 'aria-label', 'Wallet');
+      });
     });
-  });
+  }
 }
 
 describe('Browser wallet outcomes through the real Mesh adapter', () => {
@@ -168,7 +185,9 @@ describe('Signature verification and signed-in notice', () => {
       cy.contains('Signed in as stake_test1').should('be.visible');
       cy.location('pathname').should('equal', original);
       cy.focused().should('have.attr', 'aria-label', 'Wallet, connected');
-      cy.get('header button[aria-label="Wallet, connected"]').click();
+      cy.get('header button[aria-label="Wallet, connected"]')
+        .filter(':visible')
+        .click();
       cy.contains('[role="menuitem"]', 'Sign out / switch wallet').click();
       cy.contains('You are signed in').should('not.exist');
     });
@@ -186,7 +205,7 @@ describe('Cancelling a pending wallet prompt', () => {
       'not.have.attr',
       'aria-disabled',
     );
-    cy.get('header button[aria-label="Wallet"]').click();
+    cy.get('header button[aria-label="Wallet"]').filter(':visible').click();
     cy.contains('[role="menuitem"]', 'Connect wallet').click();
     cy.contains('button', 'Eternl').should('be.visible');
   });
