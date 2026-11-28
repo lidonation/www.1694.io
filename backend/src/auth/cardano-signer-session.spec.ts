@@ -1,8 +1,13 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 import { HttpException } from '@nestjs/common';
 import { AuthService } from './auth.service';
-import { LoginMethod } from './auth.dto';
-const jwt = { signAsync: vi.fn(() => Promise.resolve('session')) };
+import { LoginMethod, type JwtPayload } from './auth.dto';
+import type { JwtSignOptions } from '@nestjs/jwt';
+const jwt = {
+  signAsync: vi.fn<
+    (payload: JwtPayload, options: JwtSignOptions) => Promise<string>
+  >(() => Promise.resolve('session')),
+};
 const repository = {
   findByStakeKeyAndSignatureKey: vi.fn(),
   createSignature: vi.fn(),
@@ -42,6 +47,17 @@ it('creates the existing JWT session only after verified proof and persisted ide
     expect.anything(),
   );
   expect(result.access_token).toBe('session');
+  const payload = jwt.signAsync.mock.calls[0][0] as {
+    iat: number;
+    loginMethod: string;
+  };
+  expect(payload.loginMethod).toBe(LoginMethod.CARDANO_SIGNER);
+  expect(jwt.signAsync).toHaveBeenCalledWith(payload, { expiresIn: 86400 });
+  expect(result.session).toEqual({
+    stakeKey: input.stakeKey,
+    loginMethod: LoginMethod.CARDANO_SIGNER,
+    expiresAt: new Date((payload.iat + 86400) * 1000).toISOString(),
+  });
   expect(repository.createSignature).not.toHaveBeenCalled();
 });
 it('persists a new verified identity before JWT signing', async () => {

@@ -52,6 +52,8 @@ changes.
 
 ### Fixed
 
+- Signed-in requests use a Secure, HttpOnly session cookie instead of a token in browser storage, with session/logout endpoints and configured origin checks (#288).
+
 - `GET /notes/all` reads the stake keys the frontend sends again (Express 5's query parser had flattened them), so connected users see their `delegators`/`myself` notes. `GET /auth/oauth/providers` requires `stakeKeyBech32`.
 - IPFS uploads, pins, status and unpins use authenticated Contabo cluster REST instead of retired Kubo RPC; gateway reads use the canonical deployment setting and retain Blockfrost fallbacks (#244). Deployment checks reject obsolete Kubo settings and preserved Secrets discard them.
 - GitHub mirroring starts correctly on Docker runners and fetches full Git history

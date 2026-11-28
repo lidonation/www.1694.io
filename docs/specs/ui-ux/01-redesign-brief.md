@@ -51,8 +51,8 @@ Original audit: every page under `frontend/src/app/[locale]/`; later planned rou
 | 16 | `/voters/[id]` | Voter wallet stats and delegation history | **Redesign** in the profile family | #240 |
 | 17 | `/voters/[id]/impact` | Governance actions the voter's delegation contributed to | **Redesign** in the profile family | #241 |
 | 18 | Not found, loading | Plain 404 that prints the URL; skeleton loaders | **Redesign** in the shell | #237 |
-| 19 | `/cardano-mbos-groups` | Planned footer destination in spec 09; not an existing route in the original audit | **Design**, [spec 15](15-mbos-and-groups.md): five-entry directory with proposed kind/name controls; four funding processes, PRAGMA has none. Design/render evidence pending | #362 |
-| 20 | `/cardano-mbos-groups/<slug>` | New proposed detail route, not an existing implementation | **Design**, [spec 15](15-mbos-and-groups.md): sourced identity/relationships and date-gated process records; separate from entity ownership/claims (#364). Design/render evidence pending | #362 |
+| 19 | `/cardano-mbos-groups` | Planned footer destination in spec 09; not an existing route in the original audit | **Design**, [spec 15](15-mbos-and-groups.md): six-entry recipient/administrator directory design with proposed kind/name controls; four researched funding processes, PRAGMA has none. Historical render evidence exists; r2244 copy-repair visual verification is pending (spec 15 §13) | #362 |
+| 20 | `/cardano-mbos-groups/<slug>` | New proposed detail route, not an existing implementation | **Design**, [spec 15](15-mbos-and-groups.md): sourced identity/relationships and date-gated process records; separate from entity ownership/claims (#364). Historical render evidence exists; r2244 copy-repair visual verification is pending (spec 15 §13) | #362 |
 
 Overlays, which are not routes but need designs:
 

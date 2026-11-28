@@ -1,8 +1,8 @@
-import { UnifiedLoginDto } from '../../../types/auth';
+import { UnifiedLoginDto, type SessionInfo } from '../../../types/auth';
 import axiosInstance from '../axiosInstance';
 
 interface UserLoginResponse {
-  access_token: string;
+  session: SessionInfo;
   user: {
     stakeKey: string;
     key: string;

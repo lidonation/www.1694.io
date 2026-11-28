@@ -1,5 +1,5 @@
 'use client';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { GovernanceCertificate } from '@/lib/cardano/governance';
 import { useGlobalNotifications } from '@/context/globalNotificationContext';
 import { useGetSingleDRepQuery } from './useGetSingleDRepQuery';
@@ -11,6 +11,11 @@ import { AuthMethod } from '../../types/auth';
 import { useTranslations } from 'next-intl';
 import type { TransactionReview } from '../../types/transactionReview';
 import { TRANSACTION_CANCELLED } from '@/lib/transactionReview';
+import { transactionReason } from '@/lib/transactionOutcome';
+import { trackTransaction } from '@/lib/trackTransaction';
+import type { TransactionOutcome } from '../../types/transactionOutcome';
+
+const pendingDelegations = new Map<string, { reopen: () => void }>();
 
 type DelegateOptions = {
   isRetired?: boolean;
@@ -34,18 +39,47 @@ export const useDelegateTodRep = () => {
   } = useWallet();
   const queryClient = useQueryClient();
   const t = useTranslations('delegationReview');
+  const resultText = useTranslations('delegationResult');
   const active = useRef(false);
-  const { addSuccessAlert, addErrorAlert, addPendingAlert } =
+  const { addSuccessAlert, addErrorAlert, addWarningAlert } =
     useGlobalNotifications();
   const { openModal, closeModal } = useModals();
   const { dRep } = useGetSingleDRepQuery(dRepIdBech32);
   const [isDelegating, setIsDelegating] = useState<string | null>(null);
+  // Try again can fire after the wallet session or route changed.
+  const latestDelegate = useRef<typeof delegate>(undefined);
 
   const processDelegation = async (
     dRepId: string,
     review: TransactionReview,
     retirementDeposit: string | undefined,
   ) => {
+    const targetName = review.delegation?.targetName ?? dRepId;
+    const currentName = review.delegation?.currentName ?? null;
+    let tracker: ReturnType<typeof trackTransaction> | undefined;
+    const show = (outcome: TransactionOutcome) => {
+      let retried = false;
+      openModal(ModalType.DELEGATION_RESULT, {
+        outcome,
+        targetId: dRepId,
+        targetName,
+        currentName,
+        onClose: () => {
+          tracker?.dismiss();
+          closeModal(ModalType.DELEGATION_RESULT);
+        },
+        onCheckAgain: () => {
+          void tracker?.check();
+        },
+        onRetry: () => {
+          if (retried) return;
+          retried = true;
+          closeModal(ModalType.DELEGATION_RESULT);
+          active.current = false;
+          void latestDelegate.current?.(dRepId);
+        },
+      });
+    };
     try {
       // Order matters and is kept: retire own DRep, register stake, delegate.
       const certificates: GovernanceCertificate[] = [];
@@ -64,7 +98,7 @@ export const useDelegateTodRep = () => {
       const voteDelegationCert = await buildVoteDelegationCert(dRepId);
       certificates.push(voteDelegationCert);
 
-      const txResult = await signAndSubmitTransaction(
+      const outcome = await signAndSubmitTransaction(
         'delegationTxn',
         certificates,
         {
@@ -76,23 +110,39 @@ export const useDelegateTodRep = () => {
           }),
         },
       );
-      if (txResult?.resultHash) {
-        addPendingAlert(t('confirming', { hash: txResult.resultHash }), false);
-        const result = await pollTransaction(txResult?.resultHash);
-        if (result === true) {
-          addSuccessAlert(t('success'));
-        } else {
-          addErrorAlert(t('confirmationTimedOut'));
-        }
+      if (outcome?.status === 'submitted') {
+        tracker = trackTransaction(outcome.hash, pollTransaction, {
+          show,
+          confirmed: () => {
+            pendingDelegations.delete(review.expectedStakeAddress);
+            void queryClient.invalidateQueries({
+              queryKey: [QUERY_KEYS.getAdaHolderCurrentDelegationKey, stakeKey],
+            });
+          },
+          notice: (result) => {
+            const message = resultText(
+              result.status === 'confirmed'
+                ? 'confirmedNotice'
+                : 'timedOutNotice',
+              { name: targetName, hash: outcome.hash },
+            );
+            if (result.status === 'confirmed') addSuccessAlert(message, false);
+            else addWarningAlert(message, false);
+          },
+        });
+        pendingDelegations.set(review.expectedStakeAddress, tracker);
+        await tracker.check();
+      } else if (outcome?.status) {
+        show(outcome);
+      } else {
+        show({ status: 'failed', reason: '' });
       }
-      queryClient.invalidateQueries({
-        queryKey: [QUERY_KEYS.getAdaHolderCurrentDelegationKey],
-      });
     } catch (error: unknown) {
-      console.error(error);
-      const message = error instanceof Error ? error.message : '';
-      if (message !== TRANSACTION_CANCELLED)
-        addErrorAlert(message || t('failed'));
+      if (!(error instanceof Error && error.message === TRANSACTION_CANCELLED))
+        show({
+          status: 'failed',
+          reason: transactionReason(error),
+        });
     } finally {
       active.current = false;
       setIsDelegating(null);
@@ -103,7 +153,13 @@ export const useDelegateTodRep = () => {
     dRepId: string | undefined,
     options?: DelegateOptions,
   ) => {
-    if (!dRepId || active.current) return;
+    if (!dRepId) return;
+    const pending = pendingDelegations.get(stakeKeyBech32);
+    if (pending) {
+      pending.reopen();
+      return;
+    }
+    if (active.current) return;
     if (!isConnected || !stakeKey || !stakeKeyBech32) {
       addErrorAlert(t('loginRequired'));
       return;
@@ -140,6 +196,10 @@ export const useDelegateTodRep = () => {
       },
     });
   };
+
+  useEffect(() => {
+    latestDelegate.current = delegate;
+  });
 
   return {
     delegate,

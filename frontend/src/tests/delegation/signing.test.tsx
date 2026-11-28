@@ -8,6 +8,7 @@ import {
 import { NextIntlClientProvider } from 'next-intl';
 import { beforeEach, afterEach, expect, test, vi } from 'vitest';
 import { DelegationSigning } from '@/components/organisms/DelegationSigning';
+import type { Protocol } from '@/models/wallet';
 import type { TxnModalState } from '@/hooks/useTransactionHandler';
 import messages from '../../../messages/en.json';
 function mount(autoSign = false, expiresAt = Date.now() + 3600000) {
@@ -105,4 +106,51 @@ test('countdown starts before download, never resets on Back, and blocks expired
   expect(screen.getByText('This transaction has expired')).toBeVisible();
   expect(screen.getByRole('button', { name: 'Sign offline' })).toBeDisabled();
   expect(p.onSubmit).not.toHaveBeenCalled();
+});
+test('waiting keeps the reviewed target and summary, and Cancel does not approve the transaction', async () => {
+  const close = vi.fn();
+  const signing = vi.fn(() => new Promise(() => {}));
+  render(
+    <NextIntlClientProvider locale="en" messages={messages}>
+      <DelegationSigning
+        state={{
+          isOpen: true,
+          isPrepping: false,
+          expiresAt: Date.now() + 3600000,
+          type: 'delegationTxn',
+          resolve: null,
+          reject: null,
+          pendingTx: {
+            type: 'delegationTxn',
+            review: {
+              autoSign: true,
+              expectedStakeAddress: 'stake',
+              protocolParams: {} as Protocol,
+              summary: <p>Currently delegated to Grace Hopper</p>,
+              delegation: {
+                targetName: 'Ada Lovelace',
+                currentName: 'Grace Hopper',
+              },
+            },
+          },
+        }}
+        onClose={close}
+        onWalletSign={signing}
+        onDownload={vi.fn()}
+        onSubmit={vi.fn()}
+      />
+    </NextIntlClientProvider>,
+  );
+  expect(
+    await screen.findByRole('dialog', { name: 'Delegate to Ada Lovelace?' }),
+  ).toBeVisible();
+  expect(screen.getByText('Currently delegated to Grace Hopper')).toBeVisible();
+  expect(
+    screen.getByText(
+      'Approve or decline in your wallet. Nothing is sent until you approve.',
+    ),
+  ).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+  expect(close).toHaveBeenCalledOnce();
+  expect(signing).toHaveBeenCalledOnce();
 });

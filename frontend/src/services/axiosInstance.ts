@@ -1,22 +1,17 @@
 import axios from 'axios';
 import { urls } from '@/constants';
 import { getDataFromSession } from '@/lib';
-import { LOGIN_TOKEN_1694 } from '@/constants/storage';
 
 const baseURL = urls.baseServerUrl;
 
 const axiosInstance = axios.create({
   baseURL,
   timeout: 30000,
+  withCredentials: true,
 });
 
 axiosInstance.interceptors.request.use((config) => {
-  const authToken1694 =
-    typeof window !== 'undefined' && getDataFromSession(LOGIN_TOKEN_1694);
-  if (authToken1694) {
-    config.headers['Authorization-1694'] = `Bearer ${authToken1694}`;
-  }
-  if (config.method !== 'get') {
+  if (config.method !== 'get' && config.url !== '/auth/logout') {
     const token =
       typeof window !== 'undefined' && getDataFromSession('pdfUserJwt');
     if (token) {

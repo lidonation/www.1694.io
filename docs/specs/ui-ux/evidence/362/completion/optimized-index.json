@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "generatedAt": "2026-11-27T00:40:05.855222+00:00",
-  "status": "complete scoped handoff; native checks passed after settling; documented limits retained",
+  "status": "Draft repair: r2244 source and four working copies API-verified; 54 affected-board native review pending; 227 additional general pages unverified",
   "sourceFileId": "567e025f-9099-812e-8008-f346ae1e37b3",
-  "groupsSourceRevision": 2242,
-  "groupsSourceSnapshotFile": "403d3a8a8e6449dc8f805c7f2f4485f3",
-  "sourceFrozenAndUntouched": true,
+  "groupsSourceRevision": 2244,
+  "groupsSourceSnapshotFile": "5c800e81627d4d29943374a4d21bd37c",
+  "sourceFrozenAndUntouched": false,
   "totalFiles": 60,
   "totalPages": 321,
   "nonrootShapeCount": 692675,
@@ -9313,6 +9313,42 @@
       },
       "retiredPredecessorFileId": "b6388c1a-0a23-8150-8009-017f4315afc8",
       "retirementProofFile": "c6e5e30f29e544b9ba142a3b487531ef"
+    }
+  ],
+  "sourcePreservation": {
+    "originalsRetained": true,
+    "unrelatedPagePointersAndOrderUnchanged": true,
+    "intentionalSourceDelta": "212 localized text leaves; affected positionData omitted by native API",
+    "sourceRevision": 2244
+  },
+  "copyRepairReadback": [
+    {
+      "file": "ab3a8046-4d50-817c-8009-01b46849d832",
+      "page": "ab0f92d6-9edd-4899-9ed4-db99f0dbc68a",
+      "beforeRevision": 86,
+      "afterRevision": 87,
+      "exactOnlyContentAndAffectedDerivedCacheDelta": true
+    },
+    {
+      "file": "ab3a8046-4d50-817c-8009-01b4689095f6",
+      "page": "ec5f573e-4858-4d40-bfa0-5ac292314d5b",
+      "beforeRevision": 51,
+      "afterRevision": 52,
+      "exactOnlyContentAndAffectedDerivedCacheDelta": true
+    },
+    {
+      "file": "ab3a8046-4d50-817c-8009-01b4698e34e3",
+      "page": "60afeec5-aa05-4a7d-bdde-a1c61dd6bdf8",
+      "beforeRevision": 45,
+      "afterRevision": 46,
+      "exactOnlyContentAndAffectedDerivedCacheDelta": true
+    },
+    {
+      "file": "ab3a8046-4d50-817c-8009-01b469d2d002",
+      "page": "d6edc649-6a08-43be-9b2f-b088f7e8d00a",
+      "beforeRevision": 66,
+      "afterRevision": 67,
+      "exactOnlyContentAndAffectedDerivedCacheDelta": true
     }
   ]
 }
