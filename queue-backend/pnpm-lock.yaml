@@ -187,6 +187,9 @@ importers:
       '@bull-board/ui':
         specifier: 9.13.2
         version: 9.13.2(bullmq@6.7.7(ioredis@6.0.0(supports-color@8.1.1))(pg@8.23.1))(typescript@6.0.3)
+      '@emurgo/cardano-serialization-lib-nodejs':
+        specifier: 17.0.0
+        version: 17.0.0
       '@nestjs/axios':
         specifier: 12.0.2
         version: 12.0.2(@nestjs/common@12.5.1(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(axios@1.21.1(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))(rxjs@7.8.2)
@@ -394,6 +397,9 @@ packages:
 
   '@emnapi/wasi-threads@2.2.0':
     resolution: {integrity: sha512-JP7OYH38Q7+pyTAe14raZHLQIK7BDKbdwji+Xi3pcd/6QkJYQH3SX4wu6EplGrGJWRepoNzedfm0G3B9Z4e9Rw==}
+
+  '@emurgo/cardano-serialization-lib-nodejs@17.0.0':
+    resolution: {integrity: sha512-OXayQwnQXhvgEbKSNKuQCpCTrg9LvFDbr+vHPnO/9tVrRhx/Bts+g+9d6TiI15/vAeJ0NkA3tuuiJpPTS5kD6w==}
 
   '@eslint-community/eslint-utils@4.10.1':
     resolution: {integrity: sha512-cuadcxVFE8sDK6iWJbs8Sn0av2Nrh2QSGQhVlBW9AaAHqHwjWsZHT8LJ4hFGPh7ASBV2deFdM7H/DPjulmh8rg==}
@@ -2708,6 +2714,8 @@ snapshots:
     dependencies:
       tslib: 2.9.1
     optional: true
+
+  '@emurgo/cardano-serialization-lib-nodejs@17.0.0': {}
 
   '@eslint-community/eslint-utils@4.10.1(eslint@10.15.0(supports-color@8.1.1))':
     dependencies:

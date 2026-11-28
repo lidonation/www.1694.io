@@ -1,3 +1,4 @@
+import { VoteChainReader, persistChainVote } from './vote-chain';
 import { ProviderDeferred } from '../blockfrost/request-budget';
 import {
   batchDatabase,
@@ -487,6 +488,7 @@ export class GovernanceSyncWorker extends WorkerHost {
       ProposalVote,
     );
 
+    const reader = new VoteChainReader(this.blockfrostService);
     const proposalTargets = await targets('metadata-vote-targets', () =>
       proposalsRepository
         .createQueryBuilder('p')
@@ -497,7 +499,7 @@ export class GovernanceSyncWorker extends WorkerHost {
         SELECT 1 FROM proposal_votes pv
         WHERE pv.proposal_id = p.id
           AND pv.voter_role = 'drep'
-          AND pv.voting_power_lovelace IS NULL
+          AND (pv.voting_power_lovelace IS NULL OR pv.anchor_fetched = false OR pv.block_time IS NULL OR pv.vote_epoch IS NULL)
         LIMIT 1
       )`,
         )
@@ -609,19 +611,41 @@ export class GovernanceSyncWorker extends WorkerHost {
               );
               if (!data || data.length === 0) break;
 
-              const upserts = data.map((v) => ({
-                proposalId: p.id,
-                txHash: v.tx_hash,
-                certIndex: v.cert_index,
-                voterRole: v.voter_role,
-                voter: v.voter,
-                vote: v.vote,
-                votingPowerLovelace: v.voting_power ?? null,
-              }));
-              await votesRepository.upsert(upserts, {
-                conflictPaths: ['proposalId', 'voter'],
-                skipUpdateIfNoValuesChanged: false,
-              });
+              for (const v of data) {
+                if (v.voter_role === 'drep') {
+                  const identity = {
+                    txHash: v.tx_hash,
+                    certIndex: v.cert_index,
+                    voter: v.voter,
+                    proposalTxHash: p.txHash,
+                    proposalIndex: p.certIndex,
+                    vote: v.vote,
+                  };
+                  await persistChainVote(
+                    batchDatabase(this.dataSource),
+                    reader,
+                    p.id,
+                    identity,
+                    v.voting_power ?? null,
+                  );
+                } else {
+                  await votesRepository.upsert(
+                    {
+                      proposalId: p.id,
+                      txHash: v.tx_hash,
+                      certIndex: v.cert_index,
+                      voterRole: v.voter_role,
+                      voter: v.voter,
+                      vote: v.vote,
+                      votingPowerLovelace: v.voting_power ?? null,
+                    },
+                    {
+                      conflictPaths: ['proposalId', 'voter'],
+                      skipUpdateIfNoValuesChanged: false,
+                    },
+                  );
+                }
+              }
 
               delta += data.length;
               if (data.length < 100) hasMore = false;
