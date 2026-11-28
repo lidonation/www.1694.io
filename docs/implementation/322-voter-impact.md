@@ -68,8 +68,10 @@ All newly introduced impact files are lint-clean. Changed files pass Prettier.
 The separate backend test:e2e command is red: activity fixtures require
 ACTIVITY_TEST_DATABASE_URL, the legacy drep-claim file has no test suite, and the
 full AppModule health test times out without app infrastructure. These files were
-not disabled or weakened. Full browser E2E and live Preview/mainnet acceptance
-were not run. They remain explicit gates; no full-suite-green claim is made.
+not disabled or weakened. The activity HTTP E2E was then rerun with an isolated
+ACTIVITY_TEST_DATABASE_URL and all 12 tests passed; the full legacy command still
+has the empty claim file and full-app bootstrap gate. Full browser E2E and live
+Preview/mainnet acceptance were not run. They remain explicit gates; no full-suite-green claim is made.
 
 Inline adversarial review used OCR v1.13.13 file rules plus manual review of
 excluded tests. GitNexus service impact is low (one controller caller); hook impact
