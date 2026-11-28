@@ -26,8 +26,9 @@ ingress:
       secretName: wildcard-1694-tls
 
 cnpg:
-  # Production stays on 18 until 19.1 and CNPG 1.31; preview trials 19.0.
-  imageName: "ghcr.io/cloudnative-pg/postgresql:18.7-system-trixie@sha256:c437b7c6c00aa7e66f5d6de1dd83602391fdebd4ff776ffb1ab7aaba5e7351ad"
+  # PostgreSQL 19.0 since 2026-11-28, after the preview trial. CNPG 1.30
+  # officially supports 15 to 18; move to CNPG 1.31 once it is released.
+  imageName: "ghcr.io/cloudnative-pg/postgresql:19.0-system-trixie@sha256:04aba475dfd2ee7ad4a8ad22e77a3b5597cba7f48437ba014e9730e87d00ae4b"
   bootstrap:
     database: "1694_mainnet"
     owner: "voltaire"
