@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from 'vitest';
-import { getProfileMetrics } from './profile-metrics';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { getProfileMetrics, resetProfileMetricsCache } from './profile-metrics';
 import { DrepService } from 'src/drep/drep.service';
 
 function fixture(previous: string | null = '0', epoch: number | null = 20) {
@@ -31,6 +31,34 @@ function fixture(previous: string | null = '0', epoch: number | null = 20) {
   return { db, chain };
 }
 describe('profile share and previous boundary metrics', () => {
+  beforeEach(() => resetProfileMetricsCache());
+  it('shares network totals and the chain epoch between profile views', async () => {
+    const { db, chain } = fixture();
+    await getProfileMetrics(db as never, chain as never, ['drep']);
+    const second = await getProfileMetrics(db as never, chain as never, [
+      'other',
+    ]);
+    expect(second).toMatchObject({
+      current_epoch: 20,
+      total_voting_power: 15,
+      total_delegators: 3,
+    });
+    expect(chain.getLatestEpoch).toHaveBeenCalledTimes(1);
+    const network = db.query.mock.calls.filter(
+      ([sql]) => !sql.includes('epoch_no = $2'),
+    );
+    expect(network).toHaveLength(2);
+  });
+  it('retries figures that could not be computed instead of caching the gap', async () => {
+    const db = { query: vi.fn().mockRejectedValue(new Error('offline')) };
+    const chain = {
+      getLatestEpoch: vi.fn().mockRejectedValue(new Error('offline')),
+    };
+    await getProfileMetrics(db as never, chain as never, ['drep']);
+    await getProfileMetrics(db as never, chain as never, ['drep']);
+    expect(chain.getLatestEpoch).toHaveBeenCalledTimes(2);
+    expect(db.query).toHaveBeenCalledTimes(4);
+  });
   it('includes automatic options in the total, de-duplicates aliases, and preserves previous zero', async () => {
     const { db, chain } = fixture();
     expect(
