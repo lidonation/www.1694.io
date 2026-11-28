@@ -24,6 +24,9 @@ class BrowserCI(unittest.TestCase):
         self.assertEqual(self.job['stage'], 'test')
         self.assertEqual(self.job.get('allow_failure', False), False)
         self.assertEqual(self.job['timeout'], '20m')
+        # run-browser-tests.mjs shards the specs by CI_NODE_INDEX/CI_NODE_TOTAL.
+        self.assertIsInstance(self.job.get('parallel'), int)
+        self.assertGreaterEqual(self.job['parallel'], 2)
         for field in ('services', 'before_script', 'needs', 'dependencies'):
             self.assertEqual(self.job[field], [], field)
 
