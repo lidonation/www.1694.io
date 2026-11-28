@@ -9,6 +9,7 @@ This document tracks the iterative loops of Spec-Driven Development for the 1694
 - **Governance tallies (#320, blocked draft)**: Shared action/body rules, historical parameter reads and vote-fact enrichment implemented. Complete historical evaluation distributions, committee state, governance sign-off and Preview/mainnet comparison remain blocked; no deployment. See [implementation contract](implementation/320-governance-tallies.md).
 
 - **Profile drafts (#310)**: One draft store keyed by account, DRep, network and schema version; Save draft uploads and signs nothing and reports saved only after the write; drafts from before 2.0 are discarded once. The Edit and Review pages stay #311 and #314, the hosting step #315. Not deployed. See [draft store](implementation/310-profile-drafts.md).
+- **Voter overview (#309)**: Shared public frame, locale navigation, honest current delegation/history states, two header figures, copy and privacy semantics implemented for release review. Verified lifetime totals and shared DRep-navigation adoption remain blocked on #303/#304; Impact content remains #333. No deployment. See [contract](implementation/309-voter-overview.md).
 
 - **Profile states (#306)**: Independent chain/detail loading, absent/failure/malformed metadata, retry, initials, retired/script/automatic variants and pre-stream HTTP status handling implemented on the current release baseline. Draft pending #304/#305 frame/profile integration, #329 automatic Timeline and Penpot parity. See [implementation notes](implementation/306-profile-states.md).
 

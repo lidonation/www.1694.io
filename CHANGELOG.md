@@ -17,6 +17,7 @@ changes.
 ### Added
 
 - Shared governance tally contract, action/security eligibility, exact-epoch thresholds and batch vote facts across Votes, timelines, voter impact and proposal detail (#320). Historical ledger distributions and committee state remain unavailable; this work is not rollout-ready.
+- Public voter Overview now has a shared mono-address frame, locale-preserving navigation, explicit delegation kinds, safe history links, copy feedback and distinct loading, retry, not-found and unavailable states. Voter routes are explicitly nonindexed; verified lifetime summary totals remain unavailable (#309).
 
 - Public profile state surfaces distinguish absent, failed and malformed details, retain chain information, restrict script/automatic owner controls, wrap long content and fall back to initials; profile HTTP preflight distinguishes missing identities from upstream failure (#306). Full profile/frame design integration remains pending.
 

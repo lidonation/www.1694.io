@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { bech32 } from 'bech32';
+import { HttpException } from '@nestjs/common';
 import { VoterService } from './voter.service';
 
 const stake = 'stake_test1voter';
@@ -145,6 +146,18 @@ describe('voter current delegation', () => {
       source: 'blockfrost',
     });
   });
+  it.each([
+    [new HttpException('Cardano record not found', 404), 404],
+    [new Error('offline'), 503],
+  ])(
+    'keeps the stake loader status %s instead of a generic 500',
+    async (failure, status) => {
+      const query = vi.fn().mockResolvedValue([]);
+      const chain = { getStakeAddressInfo: vi.fn().mockRejectedValue(failure) };
+      const service = new VoterService({ query } as never, chain as never);
+      await expect(service.getVoter(stake)).rejects.toMatchObject({ status });
+    },
+  );
   it.each([undefined, null, '', 'not money'])(
     'returns an unknown, not zero, provider DRep balance for %s',
     async (amount) => {

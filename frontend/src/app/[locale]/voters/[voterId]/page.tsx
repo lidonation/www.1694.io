@@ -1,35 +1,25 @@
 'use client';
+import { useTranslations } from 'next-intl';
+import { useVoterOverview } from '@/components/voters/VoterFrame';
 import VoterDelegationHistory from '@/components/voters/VoterDelegationHistory';
-import VoterWalletStats from '@/components/voters/VoterWalletStats';
-import { useVoterDataByIdentityQuery } from '@/hooks/useGetVoterDataByIdentityQuery';
-import { convertAddressToBech32 } from '@/lib';
-import { Box } from '@mui/material';
-import { useParams } from 'next/navigation';
-import React, { useMemo } from 'react';
+import { VoterCurrentDelegation } from '@/components/voters/VoterCurrentDelegation';
 
-const page = () => {
-  const { voterId } = useParams();
-
-  const convertedVoterId = useMemo(() => {
-    return convertAddressToBech32(voterId as string);
-  }, [voterId]);
-
-  const { voterData, isVoterDataLoading } =
-    useVoterDataByIdentityQuery(convertedVoterId);
-
+export default function Overview() {
+  const t = useTranslations('voter');
+  const { voterData, retry, fetching } = useVoterOverview();
   return (
-    <Box className="flex min-h-screen w-full flex-col gap-3 bg-white py-4">
-      <VoterWalletStats
-        voterData={voterData}
-        isVoterDataLoading={isVoterDataLoading}
-      />
-      <hr className="w-[95%] self-center border-t border-green-400" />
-      <VoterDelegationHistory
-        voterData={voterData}
-        isVoterDataLoading={isVoterDataLoading}
-      />
-    </Box>
+    <section aria-labelledby="voter-overview">
+      <h2 id="voter-overview" className="sr-only">
+        {t('overview')}
+      </h2>
+      <div className="grid min-w-0 grid-cols-1 gap-8 min-[1536px]:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+        <VoterCurrentDelegation voterData={voterData} />
+        <VoterDelegationHistory
+          voterData={voterData}
+          onRetry={retry}
+          fetching={fetching}
+        />
+      </div>
+    </section>
   );
-};
-
-export default page;
+}

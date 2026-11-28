@@ -4,6 +4,8 @@ import { screen, within } from '@testing-library/react';
 import VoterDelegationHistory from '@/components/voters/VoterDelegationHistory';
 import VoterWalletStats from '@/components/voters/VoterWalletStats';
 import { renderUi } from './components/ui/helpers';
+import { NextIntlClientProvider } from 'next-intl';
+import messages from '../../messages/en.json';
 import type { VoterData } from '../../types/api';
 
 vi.mock('@/hooks', () => ({
@@ -38,14 +40,12 @@ function voter(): VoterData {
 }
 describe('profile API consumers', () => {
   it('marks the explicit current row, not the first, and renders automatic options without a hex credential', () => {
-    renderUi(
-      <VoterDelegationHistory voterData={voter()} isVoterDataLoading={false} />,
-    );
+    renderUi(<VoterDelegationHistory voterData={voter()} />);
     const current = screen
       .getAllByRole('row')
       .filter((row) => within(row).queryByText(/Current/));
     expect(current).toHaveLength(1);
-    expect(within(current[0]).getByText('Always Abstain')).toBeInTheDocument();
+    expect(within(current[0]).getByText('Always abstain')).toBeInTheDocument();
     expect(within(current[0]).queryByRole('link')).not.toBeInTheDocument();
     expect(
       screen.queryByText(/Invalid Date|undefined/),
@@ -53,26 +53,25 @@ describe('profile API consumers', () => {
   });
   it('shows a known zero balance and distinguishes unknown', () => {
     const data = voter();
-    const { rerender } = renderUi(
-      <VoterWalletStats voterData={data} isVoterDataLoading={false} />,
-    );
-    expect(screen.getByText('₳ 0')).toBeInTheDocument();
+    const { rerender } = renderUi(<VoterWalletStats voterData={data} />);
+    expect(screen.getByText('₳ 0.00')).toBeInTheDocument();
     rerender(
-      <VoterWalletStats
-        voterData={{
-          ...data,
-          total_stake: null,
-          current_delegation: {
-            kind: 'none',
-            drep_id: null,
-            source: 'unavailable',
-          },
-        }}
-        isVoterDataLoading={false}
-      />,
+      <NextIntlClientProvider locale="en" messages={messages}>
+        <VoterWalletStats
+          voterData={{
+            ...data,
+            total_stake: null,
+            current_delegation: {
+              kind: 'none',
+              drep_id: null,
+              source: 'unavailable',
+            },
+          }}
+        />
+      </NextIntlClientProvider>,
     );
-    expect(screen.queryByText('₳ 0')).not.toBeInTheDocument();
-    expect(screen.getByText('Not available')).toBeInTheDocument();
+    expect(screen.queryByText('₳ 0.00')).not.toBeInTheDocument();
+    expect(screen.getAllByText('Not available').length).toBeGreaterThan(0);
   });
   it('does not call a DRep identity undelegated when delegation does not apply', () => {
     renderUi(
@@ -86,7 +85,6 @@ describe('profile API consumers', () => {
             source: 'not_applicable',
           },
         }}
-        isVoterDataLoading={false}
       />,
     );
     expect(screen.queryByText('Not Delegated')).not.toBeInTheDocument();
