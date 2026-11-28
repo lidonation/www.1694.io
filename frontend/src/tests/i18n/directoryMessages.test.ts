@@ -148,3 +148,11 @@ test('German home and directory consistently use Stimmgewicht', () => {
   expect(de.directory.sortValues.voting_power).toBe(de.homeOpening.voting);
   expect(JSON.stringify(de.directory)).not.toContain('Stimmkraft');
 });
+
+test('German directory addresses the reader informally, like its lead and recovery copy', () => {
+  const list = de.directory.list;
+  for (const key of ['yourDRep', 'delegatesTo'] as const)
+    expect(list[key], key).not.toMatch(/^(Sie|Ihr)\b/);
+  expect(list.yourDRep).toBe('Dein DRep');
+  expect(list.delegatesTo).toBe('Du delegierst an <source>{name}</source>');
+});
