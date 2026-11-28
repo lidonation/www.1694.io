@@ -6,7 +6,17 @@ import {
   HttpException,
   Post,
   Query,
+  Req,
+  Res,
+  UseGuards,
 } from '@nestjs/common';
+import type { Request, Response } from 'express';
+import { JwtAuthGuard } from './guards/jwt.guard';
+import {
+  SESSION_COOKIE,
+  sessionCookieOptions,
+  type SessionInfo,
+} from './session-cookie';
 import { CardanoSignerService } from './cardano-signer.service';
 import { AuthService } from './auth.service';
 import {
@@ -58,9 +68,17 @@ export class AuthController {
   @Post('login')
   async login(
     @Body(new ZodValidationPipe(unifiedLoginSchema)) payload: UnifiedLoginDto,
+    @Res({ passthrough: true }) response: Response,
   ) {
     try {
-      return this.authService.unifiedLogin(payload);
+      const { access_token, ...body } =
+        await this.authService.unifiedLogin(payload);
+      response.setHeader('Cache-Control', 'no-store');
+      response.cookie(SESSION_COOKIE, access_token, {
+        ...sessionCookieOptions,
+        maxAge: Math.max(0, Date.parse(body.session.expiresAt) - Date.now()),
+      });
+      return body;
     } catch (error) {
       console.error('Login error:', error);
       throw new HttpException(
@@ -68,6 +86,24 @@ export class AuthController {
         error?.status || 500,
       );
     }
+  }
+
+  @Post('logout')
+  logout(@Res({ passthrough: true }) response: Response) {
+    response.setHeader('Cache-Control', 'no-store');
+    response.clearCookie(SESSION_COOKIE, sessionCookieOptions);
+    return { success: true };
+  }
+
+  @Get('session')
+  @UseGuards(JwtAuthGuard)
+  session(
+    @Req() request: Request & { user: SessionInfo },
+    @Res({ passthrough: true }) response: Response,
+  ): SessionInfo {
+    response.setHeader('Cache-Control', 'no-store');
+    const { stakeKey, loginMethod, expiresAt } = request.user;
+    return { stakeKey, loginMethod, expiresAt };
   }
 
   @Post('signatures/verify')

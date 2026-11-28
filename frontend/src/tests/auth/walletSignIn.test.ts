@@ -15,6 +15,10 @@ const mocks = vi.hoisted(() => ({
   getNetworkId: vi.fn(),
 }));
 vi.mock('@meshsdk/core', () => ({ BrowserWallet: { enable: mocks.enable } }));
+vi.mock('@/services/requests/authSession', () => ({
+  logoutSession: vi.fn(),
+  getAuthSession: vi.fn(),
+}));
 vi.mock('@/services/requests/userLogin', () => ({ userLogin: mocks.login }));
 vi.mock('@/services/requests/getDRepRegStatus', () => ({
   getDRepRegStatus: vi.fn(),
@@ -227,8 +231,5 @@ test('CardanoSigner forwards only the fresh challenge and returns protocol failu
   expect(
     await service.authenticate(AuthMethod.CARDANO_SIGNER, options),
   ).toMatchObject({ success: true });
-  expect(mocks.save.mock.calls).toEqual([
-    ['loginToken1694', 'fresh-session'],
-    ['activeProvider', 'cardano_signer'],
-  ]);
+  expect(mocks.save.mock.calls).toEqual([['activeProvider', 'cardano_signer']]);
 });

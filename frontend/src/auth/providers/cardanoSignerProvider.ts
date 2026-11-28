@@ -3,6 +3,7 @@ import type {
   AuthenticationProvider,
   AuthResult,
   CardanoSignerConnectOptions,
+  SessionInfo,
 } from '../../../types/auth';
 import { parseSignerJSON } from '../cardanoSigner';
 import {
@@ -13,8 +14,6 @@ import {
 import { getProfileData } from '@/services/requests/getProfileData';
 import { getRelatedPaymentAddrFromStakeAddr } from '@/services/requests/getRelatedPaymentAddrFromStakeAddr';
 import { CONFIGURED_NETWORK_ID } from '@/constants';
-import { getItemFromLocalStorage, decodeToken } from '@/lib';
-import { LOGIN_TOKEN_1694 } from '@/constants/storage';
 
 export class CardanoSignerProvider implements AuthenticationProvider {
   private account: AccountInfo | null = null;
@@ -42,20 +41,14 @@ export class CardanoSignerProvider implements AuthenticationProvider {
     }
   }
 
-  async reconnect(options?: { silent?: boolean }): Promise<AuthResult> {
-    if (!options?.silent) return { success: false };
+  async reconnect(options?: {
+    silent?: boolean;
+    session?: SessionInfo;
+  }): Promise<AuthResult> {
+    if (!options?.silent || !options.session) return { success: false };
     const attempt = ++this.attempt;
     try {
-      const token = getItemFromLocalStorage(LOGIN_TOKEN_1694);
-      const { decoded, isExpired } = decodeToken(token);
-      if (
-        isExpired ||
-        !decoded.exp ||
-        !('stakeKey' in decoded) ||
-        typeof decoded.stakeKey !== 'string'
-      )
-        return { success: false };
-      const account = await this.loadAccount(decoded.stakeKey);
+      const account = await this.loadAccount(options.session.stakeKey);
       if (attempt !== this.attempt) return { success: false };
       this.account = account;
       return { success: true, accountInfo: this.account };

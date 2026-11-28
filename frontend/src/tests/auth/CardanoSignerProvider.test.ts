@@ -1,10 +1,9 @@
 import { beforeEach, expect, test, vi } from 'vitest';
+import { AuthMethod } from '../../../types/auth';
 import { CardanoSignerProvider } from '@/auth/providers/cardanoSignerProvider';
 const mocks = vi.hoisted(() => ({
   profile: vi.fn(),
   addresses: vi.fn(),
-  token: vi.fn(),
-  decode: vi.fn(),
 }));
 vi.mock('@/services/requests/getProfileData', () => ({
   getProfileData: mocks.profile,
@@ -13,10 +12,6 @@ vi.mock('@/services/requests/getRelatedPaymentAddrFromStakeAddr', () => ({
   getRelatedPaymentAddrFromStakeAddr: mocks.addresses,
 }));
 vi.mock('@/constants', () => ({ CONFIGURED_NETWORK_ID: 0 }));
-vi.mock('@/lib', () => ({
-  getItemFromLocalStorage: mocks.token,
-  decodeToken: mocks.decode,
-}));
 vi.mock('@/lib/cardano/address', () => ({
   networkIdFromRewardAddress: () => 0,
   addressBech32ToHex: () => 'e0',
@@ -29,22 +24,22 @@ const challenge = {
   dataHex: '00',
   expiresAt: '2099-01-01',
 };
+const session = {
+  stakeKey: challenge.stakeAddress,
+  loginMethod: AuthMethod.CARDANO_SIGNER,
+  expiresAt: '2099-01-01',
+};
 const response = JSON.stringify({ COSE_Sign1_hex: '84', COSE_Key_hex: 'a4' });
 beforeEach(() => {
   vi.resetAllMocks();
   mocks.profile.mockResolvedValue({ isDrep: false });
   mocks.addresses.mockResolvedValue([]);
-  mocks.token.mockReturnValue('jwt');
-  mocks.decode.mockReturnValue({
-    isExpired: false,
-    decoded: { exp: 9999999999, stakeKey: challenge.stakeAddress },
-  });
 });
 test('restores only a valid session, without a signature or a wallet extension', async () => {
   const provider = new CardanoSignerProvider();
   expect((await provider.reconnect({ silent: false })).success).toBe(false);
   expect(mocks.profile).not.toHaveBeenCalled();
-  const restored = await provider.reconnect({ silent: true });
+  const restored = await provider.reconnect({ silent: true, session });
   expect(restored).toMatchObject({
     success: true,
     accountInfo: {
@@ -54,7 +49,6 @@ test('restores only a valid session, without a signature or a wallet extension',
   });
   await provider.disconnect();
   expect(provider.isConnected()).toBe(false);
-  mocks.decode.mockReturnValueOnce({ isExpired: true, decoded: {} });
   expect((await provider.reconnect({ silent: true })).success).toBe(false);
 });
 test('a cancelled profile lookup cannot install a stale signed account', async () => {
@@ -83,7 +77,7 @@ test('a slow restoration cannot replace a newer account connection', async () =>
         oldProfile = resolve;
       }),
   );
-  const restoring = provider.reconnect({ silent: true });
+  const restoring = provider.reconnect({ silent: true, session });
   const connected = await provider.connect({
     challenge,
     signatureJSON: response,

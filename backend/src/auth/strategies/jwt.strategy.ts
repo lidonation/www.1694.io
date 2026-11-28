@@ -6,7 +6,7 @@ import { DataSource } from 'typeorm';
 import { ConfigService } from '@nestjs/config';
 import { JwtPayload } from '../auth.dto';
 import { Signature } from 'src/entities/signatures.entity';
-import { customAuthHeaderExtractor } from '../extractors/extractFromCustomAuthHeader';
+import { sessionCookieExtractor } from '../session-cookie';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
@@ -22,7 +22,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       );
     }
     super({
-      jwtFromRequest: customAuthHeaderExtractor,
+      jwtFromRequest: sessionCookieExtractor,
       ignoreExpiration: false,
       secretOrKey: secret,
     });
@@ -42,6 +42,13 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       throw new UnauthorizedException('Invalid token - signature not found');
     }
 
-    return signature;
+    if (!payload.loginMethod || !payload.exp) {
+      throw new UnauthorizedException('Invalid session');
+    }
+    return {
+      ...signature,
+      loginMethod: payload.loginMethod,
+      expiresAt: new Date(payload.exp * 1000).toISOString(),
+    };
   }
 }

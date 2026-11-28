@@ -152,9 +152,13 @@ describe('Signature verification and signed-in notice', () => {
     cy.contains('You are signed in').should('not.exist');
   });
   it('closes on success, names the real account and stays on the same page', () => {
-    cy.intercept('POST', '**/auth/login', { access_token: 'fixture-token' }).as(
-      'verify',
-    );
+    cy.intercept('POST', '**/auth/login', {
+      session: {
+        stakeKey: 'fixture-stake',
+        loginMethod: 'hot_wallet',
+        expiresAt: '2099-01-01',
+      },
+    }).as('verify');
     visitWithWallet(Cypress.sinon.stub().resolves(api));
     cy.location('pathname').then((original) => {
       cy.contains('button', 'Eternl').click();
