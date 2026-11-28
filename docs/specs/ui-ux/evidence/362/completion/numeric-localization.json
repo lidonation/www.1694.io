@@ -235,14 +235,15 @@
     {
       "locale": "de",
       "source": "Treasury withdrawal, enacted 17 August 2026. DReps 80.1% yes · Constitutional committee 6 of 7 members Yes · 0 No",
-      "localized": "Treasury-Entnahme, umgesetzt am 17 August 2026. DReps 80,1% Ja · Verfassungsausschuss 6 von 7 Mitgliedern Ja · 0 Nein",
+      "localized": "Treasury-Entnahme, umgesetzt am 17. August 2026. DReps 80,1% Ja · Verfassungsausschuss 6 von 7 Mitgliedern Ja · 0 Nein",
       "pass_": true,
       "sourceValues": [
         "80.1"
       ],
       "localizedValues": [
         "80.1"
-      ]
+      ],
+      "dateClauseCheckedSeparately": true
     },
     {
       "locale": "de",
@@ -381,14 +382,15 @@
     {
       "locale": "de",
       "source": "Treasury withdrawal, enacted 17 August 2025. DReps 71.4% yes · Constitutional committee 7 of 7 members Yes · 0 No",
-      "localized": "Treasury-Entnahme, umgesetzt am 17 August 2025. DReps 71,4% Ja · Verfassungsausschuss 7 von 7 Mitgliedern Ja · 0 Nein",
+      "localized": "Treasury-Entnahme, umgesetzt am 17. August 2025. DReps 71,4% Ja · Verfassungsausschuss 7 von 7 Mitgliedern Ja · 0 Nein",
       "pass_": true,
       "sourceValues": [
         "71.4"
       ],
       "localizedValues": [
         "71.4"
-      ]
+      ],
+      "dateClauseCheckedSeparately": true
     },
     {
       "locale": "de",
@@ -685,14 +687,15 @@
     {
       "locale": "vi",
       "source": "Treasury withdrawal, enacted 17 August 2026. DReps 80.1% yes · Constitutional committee 6 of 7 members Yes · 0 No",
-      "localized": "Rút tiền ngân quỹ, đã thực thi ngày 17 August 2026. DRep 80,1% thuận · Ủy ban Hiến pháp 6 trên 7 thành viên thuận · 0 chống",
+      "localized": "Rút tiền ngân quỹ, đã thực thi ngày 17 tháng 8, 2026. DRep 80,1% thuận · Ủy ban Hiến pháp 6 trên 7 thành viên thuận · 0 chống",
       "pass_": true,
       "sourceValues": [
         "80.1"
       ],
       "localizedValues": [
         "80.1"
-      ]
+      ],
+      "dateClauseCheckedSeparately": true
     },
     {
       "locale": "vi",
@@ -831,14 +834,15 @@
     {
       "locale": "vi",
       "source": "Treasury withdrawal, enacted 17 August 2025. DReps 71.4% yes · Constitutional committee 7 of 7 members Yes · 0 No",
-      "localized": "Rút tiền ngân quỹ, đã thực thi ngày 17 August 2025. DRep 71,4% thuận · Ủy ban Hiến pháp 7 trên 7 thành viên thuận · 0 chống",
+      "localized": "Rút tiền ngân quỹ, đã thực thi ngày 17 tháng 8, 2025. DRep 71,4% thuận · Ủy ban Hiến pháp 7 trên 7 thành viên thuận · 0 chống",
       "pass_": true,
       "sourceValues": [
         "71.4"
       ],
       "localizedValues": [
         "71.4"
-      ]
+      ],
+      "dateClauseCheckedSeparately": true
     },
     {
       "locale": "vi",
@@ -901,5 +905,6 @@
       ]
     }
   ],
-  "failures": []
+  "failures": [],
+  "sourceRevision": 2244
 }

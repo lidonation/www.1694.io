@@ -60,6 +60,11 @@ import {
 import GovToolUserNameModal from '@/components/organisms/GovtoolUserNameModal';
 import CardanoTxModal from '@/components/atoms/TxnModal';
 import { DelegationConfirmation } from '@/components/organisms/DelegationConfirmation';
+import { DelegationResult } from '@/components/organisms/DelegationResult';
+import { transactionReason } from '@/lib/transactionOutcome';
+import { TRANSACTION_CANCELLED } from '@/lib/transactionReview';
+import type { SubmissionOutcome } from '../../types/transactionOutcome';
+import type { DelegationResultProps } from '../../types/transactionOutcome';
 import { DelegationSigning } from '@/components/organisms/DelegationSigning';
 import type {
   DelegationConfirmationProps,
@@ -207,22 +212,36 @@ interface WalletContextType {
     cip95MetadataURL?: string,
     cip95MetadataHash?: string,
   ) => Promise<GovernanceCertificate>;
-  signAndSubmitTransaction: (
-    type: TxnTypes,
-    certBuilder?: GovernanceTxParts,
-    options?: {
-      disableSigning?: boolean;
-      disableDownload?: boolean;
-      deriveUtxosFrom?: string;
-      review?: TransactionReview;
-    },
-  ) => Promise<any>;
+  signAndSubmitTransaction: {
+    (
+      type: 'delegationTxn',
+      certBuilder: GovernanceTxParts,
+      options: {
+        review: TransactionReview;
+        disableSigning?: boolean;
+        disableDownload?: boolean;
+        deriveUtxosFrom?: string;
+      },
+    ): Promise<SubmissionOutcome>;
+    // Unreviewed legacy flows return provider-specific signing values.
+    (
+      type: TxnTypes,
+      certBuilder?: GovernanceTxParts,
+      options?: {
+        review?: TransactionReview;
+        disableSigning?: boolean;
+        disableDownload?: boolean;
+        deriveUtxosFrom?: string;
+      },
+    ): Promise<any>;
+  };
   handleRefreshUserJsonLd: () => Promise<void>;
   disconnectWallet: () => Promise<void>;
 }
 
 export enum ModalType {
   DELEGATION = 'delegation',
+  DELEGATION_RESULT = 'delegationResult',
   LOGIN = 'login',
   USERNAME = 'username',
   DREP_ERROR = 'drepError',
@@ -233,6 +252,7 @@ export enum ModalType {
 
 export type ModalProps = {
   [ModalType.DELEGATION]: DelegationConfirmationProps;
+  [ModalType.DELEGATION_RESULT]: DelegationResultProps;
   [ModalType.LOGIN]: {
     hideCloseButton?: boolean;
   };
@@ -256,6 +276,7 @@ export type ModalProps = {
 
 interface ModalContextState {
   delegationConfirmation: DelegationConfirmationProps | null;
+  delegationResult: DelegationResultProps | null;
   loginModal: {
     isOpen: boolean;
     hideCloseButton: boolean;
@@ -299,6 +320,7 @@ interface ModalContextType extends ModalContextState, ModalContextActions {}
 
 const defaultModalState: ModalContextState = {
   delegationConfirmation: null,
+  delegationResult: null,
   loginModal: {
     isOpen: false,
     hideCloseButton: false,
@@ -899,10 +921,10 @@ const AccountGlobalProvider: React.FC<
       review?: TransactionReview;
     },
   ) => {
-    if (!walletApi && activeProvider === AuthMethod.HOT_WALLET) {
-      throw new Error('Wallet not connected');
-    }
     try {
+      if (!walletApi && activeProvider === AuthMethod.HOT_WALLET) {
+        throw new Error('Wallet not connected');
+      }
       const txBuilder = await initTransactionBuilder();
       const result = await handleTransaction(
         activeProvider === AuthMethod.HOT_WALLET ? walletApi : null,
@@ -912,6 +934,16 @@ const AccountGlobalProvider: React.FC<
       );
       return result;
     } catch (error) {
+      if (
+        type === 'delegationTxn' &&
+        options?.review &&
+        !(error instanceof Error && error.message === TRANSACTION_CANCELLED)
+      ) {
+        return {
+          status: 'failed',
+          reason: transactionReason(error),
+        } satisfies SubmissionOutcome;
+      }
       console.error('Transaction creation/submission error:', error);
       throw error;
     }
@@ -1160,6 +1192,11 @@ const AccountGlobalProvider: React.FC<
     <T extends ModalType>(type: T, props?: ModalProps[T]) => {
       setModalState((prev) => {
         switch (type) {
+          case ModalType.DELEGATION_RESULT:
+            return {
+              ...prev,
+              delegationResult: props as DelegationResultProps,
+            };
           case ModalType.DELEGATION:
             return {
               ...prev,
@@ -1246,6 +1283,8 @@ const AccountGlobalProvider: React.FC<
   const closeModal = useCallback((type: ModalType) => {
     setModalState((prev) => {
       switch (type) {
+        case ModalType.DELEGATION_RESULT:
+          return { ...prev, delegationResult: null };
         case ModalType.DELEGATION:
           return { ...prev, delegationConfirmation: null };
         case ModalType.LOGIN:
@@ -1434,6 +1473,9 @@ const AccountGlobalProvider: React.FC<
           />
         )}
 
+      {modalState.delegationResult && (
+        <DelegationResult {...modalState.delegationResult} />
+      )}
       {modalState.delegationConfirmation && (
         <DelegationConfirmation {...modalState.delegationConfirmation} />
       )}

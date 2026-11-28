@@ -8,7 +8,7 @@ const response = JSON.stringify({
 for (const width of [375, 1280]) {
   for (const theme of ['light', 'dark']) {
     describe(`CardanoSigner ${width}px ${theme}`, () => {
-      it('copies local signing data, handles rejection, signs in and restores only the JWT', () => {
+      it('copies local signing data, handles rejection, signs in and restores the cookie session', () => {
         cy.viewport(width, 900);
         cy.intercept('GET', '**/misc/epochs/first', { no: 1 }).as('firstEpoch');
         cy.intercept('GET', '**/auth/oauth/providers*', []);
@@ -27,7 +27,21 @@ for (const width of [375, 1280]) {
           networkId: 0,
         }).as('challenge');
         let requests = 0;
-        const token = `${btoa('{}')}.${btoa(JSON.stringify({ exp: 9999999999, stakeKey: stake }))}.test`;
+        let signedIn = false;
+        const session = {
+          stakeKey: stake,
+          loginMethod: 'cardano_signer',
+          expiresAt: '2099-01-01T00:00:00.000Z',
+        };
+        cy.intercept('GET', '**/auth/session', (req) =>
+          req.reply(
+            signedIn ? { body: session } : { statusCode: 401, body: {} },
+          ),
+        ).as('session');
+        cy.intercept('POST', '**/auth/logout', (req) => {
+          signedIn = false;
+          req.reply({ success: true });
+        }).as('logout');
         cy.intercept('POST', '**/auth/login', (req) => {
           expect(req.body).to.include({
             method: 'cardano_signer',
@@ -38,15 +52,17 @@ for (const width of [375, 1280]) {
           });
           expect(req.body).not.to.have.property('file');
           requests++;
+          signedIn = requests > 1;
           req.reply(
             requests === 1
               ? { statusCode: 401, body: { code: 'invalid_signature' } }
-              : { access_token: token, user: {} },
+              : { session, user: {} },
           );
         }).as('login');
         cy.visit('/en', {
           onBeforeLoad(win) {
             win.cardano = {};
+            win.localStorage.setItem('loginToken1694', 'obsolete-token');
             win.localStorage.setItem('theme', theme);
             cy.stub(win.navigator.clipboard, 'writeText').as('copy').resolves();
           },
@@ -101,6 +117,8 @@ for (const width of [375, 1280]) {
           expect(win.localStorage.getItem('active_provider')).to.equal(
             JSON.stringify('cardano_signer'),
           );
+          expect(win.localStorage.getItem('loginToken1694')).to.be.null;
+          expect(win.sessionStorage.getItem('loginToken1694')).to.be.null;
           expect(JSON.stringify(win.localStorage)).not.to.contain('84ab');
           expect(JSON.stringify(win.localStorage)).not.to.contain(
             'COSE_Sign1_hex',
@@ -119,10 +137,15 @@ for (const width of [375, 1280]) {
           .last()
           .should('have.text', 'Sign out')
           .click();
+        cy.wait('@logout');
         cy.get('[data-wallet-trigger]')
           .should('have.attr', 'aria-label', 'Wallet')
           .click();
         cy.contains('[role=menuitem]', 'Connect wallet').should('be.visible');
+        cy.reload();
+        cy.get('header button[aria-label="Wallet"]')
+          .filter(':visible')
+          .should('be.visible');
       });
     });
   }

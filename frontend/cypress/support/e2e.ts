@@ -27,6 +27,8 @@ beforeEach(() => {
   cy.intercept(`${backend}/**`, (request) => {
     throw new Error(`Unstubbed API request: ${request.method} ${request.url}`);
   });
+  cy.intercept('GET', `${backend}/auth/session`, { statusCode: 401, body: {} });
+  cy.intercept('POST', `${backend}/auth/logout`, { success: true });
   cy.intercept('GET', `${backend}/dreps?*`, {
     fixture: 'drepresexample.json',
   });

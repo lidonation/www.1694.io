@@ -18,3 +18,16 @@ export const GOVTOOL_REGISTRATION_URLS = {
   mainnet: 'https://gov.tools',
   preview: 'https://preview.gov.tools',
 };
+
+// Kept separate from cexplorerUrl until the explorer-preference work (#324).
+export const TRANSACTION_EXPLORER_BASES = {
+  mainnet: 'https://cardanoscan.io/transaction/',
+  preview: 'https://preview.cardanoscan.io/transaction/',
+} as const;
+
+export function transactionExplorerUrl(
+  hash: string,
+  network: 'mainnet' | 'preview' = CONFIGURED_NETWORK,
+): string {
+  return `${TRANSACTION_EXPLORER_BASES[network]}${encodeURIComponent(hash)}`;
+}

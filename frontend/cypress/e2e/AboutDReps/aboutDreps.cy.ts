@@ -106,13 +106,10 @@ function connect(owner: boolean) {
     drep_view: drep,
     has_script: false,
   });
-  cy.window().then((win) => {
-    win.localStorage.setItem(
-      'active_provider',
-      JSON.stringify('cardano_signer'),
-    );
-    const token = `${win.btoa('{}')}.${win.btoa(JSON.stringify({ exp: 9999999999, stakeKey: stake }))}.test`;
-    win.localStorage.setItem('loginToken1694', JSON.stringify(token));
+  cy.intercept('GET', `${api}/auth/session`, {
+    stakeKey: stake,
+    loginMethod: 'cardano_signer',
+    expiresAt: '2099-01-01T00:00:00.000Z',
   });
   cy.reload();
   cy.contains('article h2', owner ? 'Your profile' : 'Your delegation').should(

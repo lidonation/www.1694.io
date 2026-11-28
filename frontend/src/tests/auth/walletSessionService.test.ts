@@ -5,6 +5,11 @@ import { rewardAddressFromKeyHash } from '@/lib/cardano/address';
 import type { CardanoApiWallet } from '@/models/wallet';
 const storage = vi.hoisted(() => new Map());
 const login = vi.hoisted(() => vi.fn());
+const sessionApi = vi.hoisted(() => ({
+  getAuthSession: vi.fn(),
+  logoutSession: vi.fn(),
+}));
+vi.mock('@/services/requests/authSession', () => sessionApi);
 vi.mock('@/lib', () => ({
   ACTIVE_PROVIDER_LS_KEY: 'provider',
   WALLET_LS_KEY: 'wallet',
@@ -25,7 +30,19 @@ const owner = rewardAddressFromKeyHash(0, '11'.repeat(28));
 const other = rewardAddressFromKeyHash(0, '22'.repeat(28));
 beforeEach(() => {
   storage.clear();
-  login.mockReset().mockResolvedValue({ access_token: 'token' });
+  login.mockReset().mockResolvedValue({
+    session: {
+      stakeKey: owner.bech32,
+      loginMethod: AuthMethod.HOT_WALLET,
+      expiresAt: '2099-01-01',
+    },
+  });
+  sessionApi.getAuthSession.mockReset().mockResolvedValue({
+    stakeKey: owner.bech32,
+    loginMethod: AuthMethod.HOT_WALLET,
+    expiresAt: '2099-01-01',
+  });
+  sessionApi.logoutSession.mockReset().mockResolvedValue(undefined);
 });
 function fixture(method = AuthMethod.HOT_WALLET) {
   const service = new AuthenticationService();
@@ -86,13 +103,12 @@ test('CardanoSigner sessions never watch browser focus or query a wallet', async
 test('silent reconnect never reuses a previous account token for the newly selected account', async () => {
   const { service, raw, result } = fixture();
   storage.set('provider', AuthMethod.HOT_WALLET);
-  storage.set('loginToken1694', 'previous-token');
   result.accountInfo.stakeKeyBech32 = other.bech32;
   vi.mocked(raw.getRewardAddresses).mockResolvedValue([other.hex]);
   const changed = vi.fn();
   service.onWalletSessionChange(changed);
   expect((await service.reconnect()).success).toBe(false);
-  expect(storage.has('loginToken1694')).toBe(false);
+  expect(sessionApi.logoutSession).toHaveBeenCalled();
   expect(changed).toHaveBeenCalledWith({
     reason: 'account_changed',
     stakeAddress: owner.bech32,
@@ -103,7 +119,6 @@ test('silent reconnect never reuses a previous account token for the newly selec
 test('same-account silent reconnect publishes only a guarded API', async () => {
   const { service, raw } = fixture();
   storage.set('provider', AuthMethod.HOT_WALLET);
-  storage.set('loginToken1694', 'previous-token');
   const result = await service.reconnect();
   expect(result.success).toBe(true);
   vi.mocked(raw.getRewardAddresses).mockResolvedValue([other.hex]);
@@ -119,7 +134,49 @@ test('failed reauthentication revokes an earlier API instead of leaving hidden s
     false,
   );
   expect(service.getActiveProviderName()).toBeNull();
-  expect(storage.has('loginToken1694')).toBe(false);
+  expect(sessionApi.logoutSession).toHaveBeenCalled();
   await expect(first.walletApi!.signTx('tx')).rejects.toThrow();
   expect(raw.signTx).not.toHaveBeenCalled();
+});
+
+test('signed-out reconnect never requests a new signature or silently logs in', async () => {
+  const { service } = fixture();
+  sessionApi.getAuthSession.mockRejectedValueOnce(new Error('401'));
+  expect((await service.reconnect()).success).toBe(false);
+  expect(login).not.toHaveBeenCalled();
+});
+
+test('logout waits for pending login and clears its late cookie', async () => {
+  const { service } = fixture(AuthMethod.CARDANO_SIGNER);
+  let complete!: (value: unknown) => void;
+  login.mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        complete = resolve;
+      }),
+  );
+  const pending = service.authenticate(AuthMethod.CARDANO_SIGNER);
+  await vi.waitFor(() => expect(login).toHaveBeenCalled());
+  const signingOut = service.disconnect();
+  expect(service.getActiveProviderName()).toBeNull();
+  expect(sessionApi.logoutSession).not.toHaveBeenCalled();
+  complete({ session: {} });
+  await signingOut;
+  expect((await pending).success).toBe(false);
+  expect(sessionApi.logoutSession).toHaveBeenCalledOnce();
+});
+
+test('blocked browser storage cannot prevent cookie logout', async () => {
+  const { service } = fixture();
+  const remove = vi
+    .spyOn(Storage.prototype, 'removeItem')
+    .mockImplementation(() => {
+      throw new DOMException('Storage disabled', 'SecurityError');
+    });
+  try {
+    await service.disconnect();
+    expect(sessionApi.logoutSession).toHaveBeenCalledOnce();
+  } finally {
+    remove.mockRestore();
+  }
 });

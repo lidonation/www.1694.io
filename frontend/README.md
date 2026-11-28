@@ -456,3 +456,19 @@ This is above the original ten-minute target and below the twenty-minute job
 timeout; it is not a measurement of the CI runner. Record a normal automatic CI
 run and apply the split policy above rather than increasing retries, dropping
 coverage or adding quarantine entries to meet the budget.
+
+## Delegation result verification
+
+The dev-only `/en/dev/delegation` gallery renders confirmation/signing and the delegation result states without a wallet or a real transaction. It is excluded from production builds. The focused tests use mocked transaction submission and polling:
+
+```sh
+pnpm test src/tests/delegation --maxWorkers=6
+# With pnpm dev running on localhost:3000:
+pnpm exec cypress run --config-file cypress.dev.config.ts --spec cypress/dev/delegation.cy.ts
+```
+
+The browser spec covers 375, 768 and 1280px result dialogs in both themes, focus entry/return, Escape, external links and Check again. Screenshots disable Cypress's timer pause because pausing Next's development overlay can throw inside the overlay's React root. All application exceptions still fail the tests. Real Preview wallet, underfunded-wallet and screen-reader acceptance remain in #287.
+
+A submitted delegation is tracked in the current browser app session, including after dialog dismissal and route navigation. Timeout does not establish rejection: Check again polls the original body hash. Another delegation entry for that stake address reopens the unresolved result instead of resending. A full page reload ends in-memory tracking; use the transaction hash to check the explorer before starting again. Confirmation alone invalidates the originating stake key's current-delegation query. Explicit wallet send errors and network refusal show their reason; an uncertain/lost submission response tracks the signed body's hash rather than offering a retry.
+
+Cardanoscan transaction bases are independent of the existing Cexplorer configuration in `src/constants/urls.ts`. Mainnet uses `https://cardanoscan.io/transaction/`; Preview uses `https://preview.cardanoscan.io/transaction/`. The Preview host resolves and serves a valid HTTPS endpoint, but automated access is challenged by Cloudflare; live transaction-page acceptance remains part of #287. New message keys have English fallbacks in every catalog to preserve the catalog contract. Translation and community review remain in #286.

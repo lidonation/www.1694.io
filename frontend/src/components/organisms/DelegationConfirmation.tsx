@@ -151,6 +151,10 @@ export function DelegationConfirmation(props: DelegationConfirmationProps) {
                   protocolParams: protocol.data,
                   summary,
                   autoSign: props.autoSign,
+                  delegation: {
+                    targetName: name,
+                    currentName: currentId ? currentName : null,
+                  },
                 });
               }}
             >

@@ -22,12 +22,19 @@ export interface WalletConnectOptions {
 }
 
 export interface AuthResult {
+  session?: SessionInfo;
   outcome?: WalletAuthOutcome;
   success: boolean;
   accountInfo?: AccountInfo;
   walletApi?: CardanoApiWallet;
   error?: string;
   errorCode?: string;
+}
+
+export interface SessionInfo {
+  stakeKey: string;
+  loginMethod: AuthMethod;
+  expiresAt: string;
 }
 
 export interface AccountInfo {

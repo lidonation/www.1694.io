@@ -30,9 +30,13 @@ function setup(events = true) {
   };
   cy.intercept('GET', '**/misc/epochs/first', { no: 1 }).as('firstEpoch');
   cy.intercept('GET', '**/auth/oauth/providers*', []);
-  cy.intercept('POST', '**/auth/login', { access_token: 'fixture-token' }).as(
-    'verify',
-  );
+  cy.intercept('POST', '**/auth/login', {
+    session: {
+      stakeKey: 'fixture-stake',
+      loginMethod: 'hot_wallet',
+      expiresAt: '2099-01-01',
+    },
+  }).as('verify');
   cy.visit('/en', {
     onBeforeLoad(win) {
       win.cardano = {

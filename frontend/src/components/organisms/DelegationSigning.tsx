@@ -101,12 +101,18 @@ export function DelegationSigning({
     upload: 'uploadTitle',
     waiting: 'waiting',
   } as const;
-  const title = t(state.isPrepping ? 'preparing' : stepTitles[step]);
+  let title = t(stepTitles[step]);
+  if (step === 'waiting' && review.delegation)
+    title = t('title', { name: review.delegation.targetName });
+  if (state.isPrepping) title = t('preparing');
+  if (state.isSubmitting) title = t('sending');
   return (
     <TransactionReviewDialog
       title={title}
       summary={step === 'waiting' ? review.summary : undefined}
-      onClose={onClose}
+      onClose={() => {
+        if (!state.isSubmitting) onClose();
+      }}
       actions={
         <>
           {step === 'upload' && (
@@ -126,7 +132,7 @@ export function DelegationSigning({
               {t(step === 'choose' ? 'cancel' : 'back')}
             </Button>
           )}
-          {step === 'waiting' && (
+          {step === 'waiting' && !state.isSubmitting && (
             <Button variant="secondary" onClick={onClose}>
               {t('cancel')}
             </Button>
@@ -134,6 +140,13 @@ export function DelegationSigning({
         </>
       }
     >
+      {state.isSubmitting && <p role="status">{t('sendingBody')}</p>}
+      {step === 'waiting' && !state.isSubmitting && (
+        <div role="status">
+          <p className="font-semibold">{t('waiting')}</p>
+          <p>{t('waitingBody')}</p>
+        </div>
+      )}
       {error && (
         <Alert
           kind="danger"

@@ -26,9 +26,17 @@ function signIn(theme = 'light', owner = true) {
     },
   };
   cy.intercept('GET', '**/auth/oauth/providers*', []);
-  cy.intercept('POST', '**/auth/login', { access_token: 'fixture-token' }).as(
-    'login',
-  );
+  cy.intercept('POST', '**/auth/login', {
+    session: {
+      stakeKey: bech32.encode(
+        'stake_test',
+        bech32.toWords([0xe0, ...new Uint8Array(28).fill(0x11)]),
+      ),
+      loginMethod: 'hot_wallet',
+      expiresAt: '2099-01-01T00:00:00.000Z',
+    },
+    user: {},
+  }).as('login');
   cy.intercept('GET', '**/dreps/*/is-registered', { registered: owner });
   cy.intercept(
     'GET',
