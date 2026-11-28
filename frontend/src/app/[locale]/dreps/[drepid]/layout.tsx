@@ -1,70 +1,34 @@
-'use client';
-import DRepProfileBar from '@/components/atoms/DrepProfileBar';
-import DrepTabGroup from '@/components/atoms/DrepTabGroup';
-import { useState } from 'react';
-import { Box } from '@mui/material';
-import { useGetSingleDRepQuery } from '@/hooks/useGetSingleDRepQuery';
-import { useParams } from 'next/navigation';
-import { useLocale } from 'next-intl';
-import NotFound from './not-found';
-import RouteError from '../../error';
-import Loading from './loading';
-import BreadCrumbs from '@/components/molecules/BreadCrumbs';
-import { useProfileOwnership } from '@/hooks/useProfileOwnership';
+import type { ReactNode } from 'react';
+import { notFound } from 'next/navigation';
+import { ProfileFrame } from '@/components/dreps/profile/ProfileFrame';
+import { isLocale } from '@/constants/locales';
+import {
+  loadPublicDRep,
+  profileTabMetadata,
+  type ProfileRouteParams,
+} from '@/lib/profileMetadata';
+import UnknownDRep from './not-found';
 
-export default function Layout({ children }: { children: React.ReactNode }) {
-  const [isOpen, setIsOpen] = useState(false);
-  const { drepid } = useParams();
-  const locale = useLocale();
-  const { dRep, isDRepLoading, fetchError, refetch } = useGetSingleDRepQuery(
-    drepid.toString(),
-  );
-  const ownership = useProfileOwnership(drepid.toString());
-  const currentUserIsDrepOwner =
-    dRep?.drep_id && ownership.state === 'owner-claimed';
+type LayoutProps = { children: ReactNode; params: ProfileRouteParams };
 
-  if (isDRepLoading) return <Loading />;
-  if (fetchError?.response?.status === 404)
-    return <NotFound key={drepid.toString()} />;
-  if (fetchError)
-    return (
-      <RouteError
-        error={fetchError}
-        reset={() => {
-          void refetch();
-        }}
-      />
-    );
+export function generateMetadata({ params }: LayoutProps) {
+  return profileTabMetadata(params, 'profile');
+}
 
+// The public record is resolved here, before any tab renders, so a shared link
+// carries the DRep's name in its HTML. When the API cannot be reached the
+// frame looks the record up again in the browser instead of calling it unknown.
+export default async function Layout({ children, params }: LayoutProps) {
+  const { locale, drepid } = await params;
+  if (!isLocale(locale)) notFound();
+  const result = await loadPublicDRep(drepid);
+  if (result.status === 'not-found') return <UnknownDRep />;
   return (
-    <Box>
-      <BreadCrumbs
-        crumbs={[
-          {
-            label: 'DReps',
-            href: `/${locale}/dreps`,
-          },
-          {
-            label: 'DReps List',
-            href: `/${locale}/dreps/list`,
-          },
-          {
-            label: `DRep (${drepid})`,
-            href: `/${locale}/dreps/${drepid}`,
-          },
-        ]}
-      />
-      <Box className="flex">
-        {currentUserIsDrepOwner && (
-          <DRepProfileBar isOpen={isOpen} setIsOpen={setIsOpen} />
-        )}
-        <Box className="base_container my-5 flex h-full w-full flex-col shadow-sm">
-          <Box className="sticky top-0 z-10 w-full bg-blue-50">
-            <DrepTabGroup drepId={drepid as string} />
-          </Box>
-          {children}
-        </Box>
-      </Box>
-    </Box>
+    <ProfileFrame
+      drepId={drepid}
+      initialDRep={result.status === 'found' ? result.drep : null}
+    >
+      {children}
+    </ProfileFrame>
   );
 }

@@ -22,8 +22,11 @@ export function profileTabsFor(drepId: string): readonly ProfileTab[] {
 }
 
 /** Locale-free address of a profile tab; the Profile tab is the bare profile. */
-export function profileTabPath(drepId: string, tab: ProfileTab = 'profile') {
-  const profile = `/dreps/${encodeURIComponent(drepId)}`;
+export function profileTabPath(
+  drepId: string,
+  tab: ProfileTab = 'profile',
+): `/dreps/${string}` {
+  const profile = `/dreps/${encodeURIComponent(drepId)}` as const;
   return tab === 'profile' ? profile : `${profile}/${tab}`;
 }
 

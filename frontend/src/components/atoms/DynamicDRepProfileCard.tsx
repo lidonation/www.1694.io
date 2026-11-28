@@ -4,7 +4,6 @@ import { useAuth } from '@/context/authContext';
 import { useRouter } from '@/navigation';
 import { PATHS } from '@/constants/paths';
 import React, { useEffect, useEffectEvent, useState } from 'react';
-import { votingOptionLabel } from '@/lib/drepDisplay';
 import {
   Typography,
   Skeleton,
@@ -18,16 +17,13 @@ import {
   checkStatus,
   compareDRepIDs,
   convertHexToCIP129,
-  convertString,
   formatAsCurrency,
   formattedAda,
   getItemFromLocalStorage,
   removeItemFromLocalStorage,
-  renderJsonLdValue,
   setItemToLocalStorage,
   shortNumber,
 } from '@/lib';
-import { useScreenDimension } from '@/hooks';
 import { useGlobalNotifications } from '@/context/globalNotificationContext';
 import { deleteItemFromIndexedDB } from '@/lib/indexedDb';
 import { renderJSONLDToJSONArr } from '@/lib/metadataProcessor';
@@ -65,7 +61,6 @@ const DynamicDRepProfileCard: React.FC<DynamicDRepProfileCardProps> = ({
   const { requestSignIn, pendingIntent, takeIntent } = useAuth();
   const router = useRouter();
   const draftKey = useAccountDraftKey();
-  const { isMobile } = useScreenDimension();
   const {
     wallet: { stakeKey, isConnected },
     setUserInfo,
@@ -110,14 +105,6 @@ const DynamicDRepProfileCard: React.FC<DynamicDRepProfileCardProps> = ({
     !isMetadataLoading && activeMetadata
       ? renderJSONLDToJSONArr(activeMetadata)
       : null;
-  const name =
-    activeMetadata?.body?.givenName || activeMetadata?.body?.dRepName;
-  const displayName = name
-    ? renderJsonLdValue(name)
-    : drep?.type === 'voting_option'
-      ? (votingOptionLabel(drep?.view) ?? drep?.view)
-      : convertString(drep?.view, isMobile);
-
   const handleDelegate = () => {
     delegate(drep?.view, { isRetired: drep?.retired });
   };
@@ -231,27 +218,6 @@ const DynamicDRepProfileCard: React.FC<DynamicDRepProfileCardProps> = ({
           showStatusInfo
           variant="rounded"
         />
-
-        <Box className="w-full">
-          <Typography
-            variant="h4"
-            sx={{
-              whiteSpace: 'normal',
-              wordBreak: 'break-word',
-            }}
-          >
-            {loading ? (
-              <Skeleton
-                animation="wave"
-                variant="text"
-                width={200}
-                height={50}
-              />
-            ) : (
-              displayName
-            )}
-          </Typography>
-        </Box>
 
         {renderStatusChips()}
 

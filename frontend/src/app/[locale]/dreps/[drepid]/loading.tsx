@@ -1,1 +1,1 @@
-export { RouteLoading as default } from '@/components/layout/RouteLoading';
+export { ProfileSectionLoading as default } from '@/components/dreps/profile/ProfileSectionLoading';

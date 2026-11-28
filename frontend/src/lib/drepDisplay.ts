@@ -18,7 +18,7 @@ export function isVotingOptionView(view?: string | null): boolean {
 type NamedDRep = {
   view?: string | null;
   drep_name?: string | null;
-  metadata?: { json_metadata?: { body?: Record<string, unknown> } } | null;
+  metadata?: { json_metadata?: { body?: object | null } | null } | null;
 };
 
 function text(value: unknown): string {
@@ -36,7 +36,8 @@ export function profileDisplayName(
   drep: NamedDRep | null | undefined,
   drepId: string,
 ): string {
-  const body = drep?.metadata?.json_metadata?.body;
+  const body = drep?.metadata?.json_metadata?.body as
+    { givenName?: unknown; dRepName?: unknown } | null | undefined;
   const id = drep?.view || drepId;
   return (
     text(body?.givenName) ||

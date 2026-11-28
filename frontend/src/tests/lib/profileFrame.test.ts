@@ -153,3 +153,13 @@ test('an API address that is not HTTP is never requested', async () => {
   expect(result).toEqual({ status: 'failed' });
   expect(fetchMock).not.toHaveBeenCalled();
 });
+
+test('remembered-tab keys from earlier versions are removed and nothing else is', async () => {
+  const { clearLegacyDrepTabKeys } = await import('@/lib/localStorage');
+  localStorage.setItem(`DREP_LAST_TAB_${id}`, 'votes');
+  localStorage.setItem('DREP_LAST_TAB_other', 'timeline');
+  localStorage.setItem('1694.preferences', '{"v":1}');
+  clearLegacyDrepTabKeys();
+  expect(Object.keys(localStorage)).toEqual(['1694.preferences']);
+  localStorage.clear();
+});

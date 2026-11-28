@@ -55,7 +55,6 @@ test('container is a non-landmark server-compatible wrapper and forwards attribu
 test.each([
   ['locale', () => import('@/app/[locale]/loading')],
   ['dreps', () => import('@/app/[locale]/dreps/loading')],
-  ['profile', () => import('@/app/[locale]/dreps/[drepid]/loading')],
   ['workflow', () => import('@/app/[locale]/dreps/workflow/profile/loading')],
   ['voter', () => import('@/app/[locale]/voters/[voterId]/loading')],
 ] as const)(
@@ -76,3 +75,15 @@ test.each([
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
   },
 );
+
+test('a profile tab loads inside the frame, which already holds the h1', async () => {
+  const { default: Loading } =
+    await import('@/app/[locale]/dreps/[drepid]/loading');
+  render(
+    <NextIntlClientProvider locale="en" messages={messages}>
+      <Loading />
+    </NextIntlClientProvider>,
+  );
+  expect(screen.getByRole('status')).toHaveTextContent('Loading page…');
+  expect(screen.queryByRole('heading')).not.toBeInTheDocument();
+});
