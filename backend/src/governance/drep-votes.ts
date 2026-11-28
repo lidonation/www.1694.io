@@ -1,4 +1,7 @@
-import type { DRepVotingRecordTotals } from 'src/common/drep-votes.types';
+import {
+  GOVERNANCE_ACTION_TYPES,
+  type DRepVotingRecordTotals,
+} from 'src/common/drep-votes.types';
 
 // Closure eligibility intentionally matches #303. List eligibility also spans
 // earlier registration periods when the action was still open during retirement.
@@ -130,15 +133,7 @@ export interface DRepVotesQueryResult {
   registration_epoch: number | null;
 }
 
-const knownTypes = new Set([
-  'hard_fork_initiation',
-  'new_committee',
-  'new_constitution',
-  'info_action',
-  'no_confidence',
-  'parameter_change',
-  'treasury_withdrawals',
-]);
+const knownTypes = new Set<string | null>(GOVERNANCE_ACTION_TYPES);
 
 export function mapDRepVote(row: DRepVoteRow) {
   const type = knownTypes.has(row.governance_type) ? row.governance_type : null;
