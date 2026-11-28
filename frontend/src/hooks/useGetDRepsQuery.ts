@@ -13,6 +13,7 @@ export const useGetDRepsQuery = (
   campaignStatus?: string,
   includeRetired?: string,
   type?: string,
+  initialData?: Awaited<ReturnType<typeof getDReps>>,
 ) => {
   const { data, isLoading, isError } = useQuery({
     queryKey: [
@@ -39,6 +40,8 @@ export const useGetDRepsQuery = (
         type,
       );
     },
+    initialData,
+    staleTime: 30_000,
     refetchOnWindowFocus: false,
   });
 

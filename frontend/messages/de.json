@@ -618,6 +618,40 @@
     "declinedNoCurrent": "Nothing was sent. You are not delegated to a DRep.",
     "failedNoCurrent": "Nothing changed. You are not delegated to a DRep."
   },
+  "directory": {
+    "home": "Startseite",
+    "metaTitle": "DReps — Cardano-Vertreter vergleichen",
+    "figures": "Governance-Kennzahlen",
+    "filters": "Filter",
+    "results": "Ergebnisse",
+    "count": "{count, plural, one {# DRep} other {# DReps}}",
+    "countFiltered": "{count, plural, one {# passender DRep} other {# passende DReps}}",
+    "countSearch": "{count, plural, one {# DRep passt zu „{query}“} other {# DReps passen zu „{query}“}}",
+    "viewContext": "Seite {page}. Sortierung: {sort}, {order}. Filter: {filters}.",
+    "noFilters": "keine",
+    "sortValues": {
+      "voting_power": "Stimmkraft",
+      "live_stake": "Live-Stake",
+      "delegators": "Delegatoren",
+      "votes": "Stimmen"
+    },
+    "orderValues": {
+      "asc": "aufsteigend",
+      "desc": "absteigend"
+    },
+    "filterValues": {
+      "active": "aktiv",
+      "inactive": "inaktiv",
+      "claimed": "beansprucht",
+      "unclaimed": "nicht beansprucht",
+      "includeRetired": "mit zurückgezogenen DReps",
+      "has_script": "skriptbasiert"
+    },
+    "title": "DReps",
+    "lead": "Delegierte Vertreter (DReps) stimmen mit der an sie delegierten Stimmkraft über Governance-Aktionen ab. Vergleiche sie hier, öffne ein Profil, um ihre Bilanz zu lesen, und delegiere dann vom Profil aus.",
+    "what": "Was ist ein DRep?",
+    "unavailable": "Wir konnten die DReps nicht laden"
+  },
   "sessionEnded": {
     "title": "Your session has ended",
     "description": "Sign in again to carry on. What you were writing is kept on this device until you do.",

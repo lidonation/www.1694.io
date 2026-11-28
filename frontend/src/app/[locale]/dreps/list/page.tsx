@@ -1,77 +1,91 @@
-'use client';
 import DRepsMetrics from '@/components/atoms/DRepsMetrics';
 import DRepTableSearch from '@/components/atoms/DRepTableSearch';
-import BreadCrumbs from '@/components/molecules/BreadCrumbs';
+import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
+import { cx, focusRing } from '@/components/ui/classes';
 import DRepsTable from '@/components/molecules/DRepsTable';
 import DRepFilterChips from '@/components/atoms/DRepFilterChips';
-import DRepOverviewLink from '@/components/molecules/DRepOverviewLink';
-import React, { use } from 'react';
+import { Link } from '@/navigation';
+import { getTranslations } from 'next-intl/server';
+import { isLocale } from '@/constants/locales';
+import { notFound } from 'next/navigation';
+import {
+  parseDirectoryState,
+  type DirectorySearchParams,
+} from '@/lib/directory';
+import { publicRouteMetadata } from '@/lib/publicMetadata';
+import { getDirectoryPage } from '@/services/requests/getDirectoryPage';
 
 type PageProps = {
-  searchParams: Promise<{
-    s?: string;
-    page?: string;
-    sort?: string;
-    order?: string;
-    on_chain?: string;
-    include_retired?: string;
-    campaign?: string;
-    type?: string;
-  }>;
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<DirectorySearchParams>;
 };
 
-const DRepListPage = ({ searchParams }: PageProps) => {
-  const params = use(searchParams);
-  const query = params?.s || '';
-  const page = Number(params?.page) || 1;
-  const sort = params?.sort || null;
-  const order = params?.order || null;
-  const onChainStatus = params?.on_chain || null;
-  const includeRetired = params?.include_retired || null;
-  const campaignStatus = params?.campaign || null;
-  const type = params?.type || null;
+export async function generateMetadata({ params }: Pick<PageProps, 'params'>) {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+  const t = await getTranslations({ locale, namespace: 'directory' });
+  return {
+    title: t('metaTitle'),
+    description: t('lead'),
+    ...publicRouteMetadata(locale, '/dreps/list'),
+  };
+}
 
+export default async function DRepListPage({
+  params,
+  searchParams,
+}: PageProps) {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+  const state = parseDirectoryState(await searchParams);
+  const [t, data] = await Promise.all([
+    getTranslations({ locale, namespace: 'directory' }),
+    getDirectoryPage(state),
+  ]);
   return (
-    <div>
-      <BreadCrumbs
-        crumbs={[
-          {
-            label: 'DReps',
-            href: `/dreps`,
-          },
-          {
-            label: 'DRep List',
-          },
-        ]}
+    <div
+      data-directory-frame
+      className="text-text-primary gap-space-6 py-space-6 flex min-w-0 flex-col"
+    >
+      <Breadcrumbs
+        items={[{ label: t('home'), href: '/' }, { label: t('title') }]}
       />
-      <div className="base_container min-h-screen py-10">
-        <section className="mb-12 flex flex-wrap items-center justify-between gap-4">
-          <h2 className="text-7xl font-black">Available DReps</h2>
-          <DRepOverviewLink />
-        </section>
-        <section className="mb-5 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <DRepsMetrics />
-          <DRepTableSearch />
-        </section>
-        <section className="mb-5">
-          <DRepFilterChips />
-        </section>
-
-        <section className="rounded-md bg-white p-5 shadow">
-          <DRepsTable
-            query={query}
-            page={page}
-            sort={sort}
-            order={order}
-            onChainStatus={onChainStatus}
-            campaignStatus={campaignStatus}
-            includeRetired={includeRetired}
-            type={type}
-          />
-        </section>
-      </div>
+      <header className="gap-space-3 flex flex-col items-start">
+        <h1 className="type-title-xl">{t('title')}</h1>
+        <p className="type-body text-text-secondary max-w-[72ch]">
+          {t('lead')}
+        </p>
+        <Link
+          href="/dreps"
+          className={cx(
+            'type-body text-action-primary rounded-small underline underline-offset-4',
+            focusRing,
+          )}
+        >
+          {t('what')}
+        </Link>
+      </header>
+      <section
+        data-directory-slot="governance-figures"
+        className="overflow-x-auto"
+      >
+        <h2 className="sr-only">{t('figures')}</h2>
+        <DRepsMetrics />
+      </section>
+      <section data-directory-slot="discovery-toolbar" className="min-w-0">
+        <h2 className="sr-only">{t('filters')}</h2>
+        <DRepTableSearch />
+        <DRepFilterChips />
+      </section>
+      <section data-directory-slot="directory-results" className="min-w-0">
+        <h2 className="sr-only">{t('results')}</h2>
+        <DRepsTable
+          {...state}
+          initialData={data ?? undefined}
+          serverUnavailable={!data}
+          resultCountState={state}
+        />
+      </section>
     </div>
   );
-};
-
-export default DRepListPage;
+}

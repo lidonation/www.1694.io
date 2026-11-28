@@ -618,6 +618,40 @@
     "declinedNoCurrent": "Nothing was sent. You are not delegated to a DRep.",
     "failedNoCurrent": "Nothing changed. You are not delegated to a DRep."
   },
+  "directory": {
+    "title": "DReps",
+    "lead": "Wawakilishi waliokabidhiwa (DReps) hupigia kura hatua za utawala kwa nguvu ya kura waliyokabidhiwa. Walinganishe hapa, fungua wasifu kusoma rekodi yao, kisha kabidhi kutoka kwenye wasifu.",
+    "what": "DRep ni nini?",
+    "home": "Mwanzo",
+    "metaTitle": "DReps — linganisha wawakilishi wa Cardano",
+    "figures": "Takwimu za utawala",
+    "filters": "Vichujio",
+    "results": "Matokeo",
+    "count": "DReps {count, number}",
+    "countFiltered": "DReps {count, number} wanalingana",
+    "countSearch": "DReps {count, number} wanalingana na “{query}”",
+    "viewContext": "Ukurasa {page}. Mpangilio: {sort}, {order}. Vichujio: {filters}.",
+    "noFilters": "hakuna",
+    "unavailable": "Hatukuweza kupakia DReps",
+    "orderValues": {
+      "asc": "kutoka chini hadi juu",
+      "desc": "kutoka juu hadi chini"
+    },
+    "sortValues": {
+      "voting_power": "Nguvu ya kura",
+      "live_stake": "Dau hai",
+      "delegators": "Wakabidhi",
+      "votes": "Kura"
+    },
+    "filterValues": {
+      "active": "Hai",
+      "inactive": "Si hai",
+      "claimed": "Umedaiwa",
+      "unclaimed": "Haujadaiwa",
+      "includeRetired": "Jumuisha DReps waliostaafu",
+      "has_script": "Wa hati"
+    }
+  },
   "sessionEnded": {
     "title": "Your session has ended",
     "description": "Sign in again to carry on. What you were writing is kept on this device until you do.",

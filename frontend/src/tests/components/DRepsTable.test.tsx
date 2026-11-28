@@ -1,7 +1,17 @@
 import { describe, test, expect, vi } from 'vitest';
 import React from 'react';
-import { render, screen, within } from '@testing-library/react';
+import { render as rtlRender, screen, within } from '@testing-library/react';
+import { NextIntlClientProvider } from 'next-intl';
+import en from '../../../messages/en.json';
 import DRepsTable from '@/components/molecules/DRepsTable';
+import { parseDirectoryState } from '@/lib/directory';
+
+const render = (element: React.ReactNode) =>
+  rtlRender(
+    <NextIntlClientProvider locale="en" messages={en}>
+      {element}
+    </NextIntlClientProvider>,
+  );
 
 const mockDReps = {
   data: [
@@ -108,4 +118,18 @@ describe('DRepsTable listing polish (cardano.org review)', () => {
     );
     expect(within(changed).getByText('+10%')).toBeInTheDocument();
   });
+});
+
+test('rows expose locale-prefixed profile links and the same response count', () => {
+  render(<DRepsTable resultCountState={parseDirectoryState({})} />);
+  expect(screen.getByText('YUTA').closest('a')).toHaveAttribute(
+    'href',
+    '/en/dreps/drep1y2200we9c904un36tzaearntzzl63snffuul9qsk0te4utqfkke0w',
+  );
+  expect(screen.getByText('3 DReps')).toBeInTheDocument();
+});
+
+test('the result count is hidden unless parsed directory state is passed', () => {
+  render(<DRepsTable />);
+  expect(screen.queryByText('3 DReps')).not.toBeInTheDocument();
 });

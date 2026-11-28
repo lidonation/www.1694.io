@@ -6,6 +6,8 @@ This document tracks the iterative loops of Spec-Driven Development for the 1694
 
 ### In Progress
 
+- **Directory frame (#291)**: Public server-seeded list, localized metadata/frame, live count and URL-only state implemented locally. Existing metrics, toolbar and rows remain for #292–294; community translation review stays #299. Not deployed. See [directory frame contract](implementation/291-directory-frame.md).
+
 - **DRep list provenance (#289)**: Shared cached public sync completion/snapshot epoch, raw chain epoch and metadata availability implemented for release review. No migration. First successful DRep sync and Preview stop-sync smoke check remain rollout verification; not deployed. See [provenance contract](specs/drep-list-provenance.md).
 
 - **Remembered sign-in (#277)**: Boolean consent, 14-day/24-hour JWT and cookie lifetimes, expiry metadata and both sign-in paths implemented for release review. Depends on the cookie transport in #288; real Preview-wallet acceptance remains outstanding. See [lifetime contract](implementation/277-session-lifetime.md).

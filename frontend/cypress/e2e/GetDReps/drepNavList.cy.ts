@@ -33,23 +33,23 @@ describe('DRep nav opens the list, list links back to overview (issue 232)', () 
     cy.location('pathname').should('eq', '/en/dreps/list');
   });
 
-  it('shows a Learn about DReps CTA on the list heading row', () => {
+  it('shows a What is a DRep? CTA on the list heading row', () => {
     cy.visit('/en/dreps/list');
 
-    cy.contains('h2', 'Available DReps')
+    cy.contains('h1', 'DReps')
       .should('be.visible')
-      .parent('section')
+      .parent('header')
       .within(() => {
         cy.get('a[href="/en/dreps"]')
           .should('be.visible')
-          .and('contain.text', 'Learn about DReps');
+          .and('contain.text', 'What is a DRep?');
       });
   });
 
-  it('follows Learn about DReps back to the overview', () => {
+  it('follows What is a DRep? back to the overview', () => {
     cy.visit('/en/dreps/list');
 
-    cy.contains('a', 'Learn about DReps').click();
+    cy.contains('a', 'What is a DRep?').click();
 
     cy.location('pathname').should('eq', '/en/dreps');
   });
