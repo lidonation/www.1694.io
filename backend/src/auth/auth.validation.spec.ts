@@ -27,7 +27,10 @@ import * as cardanoUtils from 'src/utils/cardano-utils';
 describe('AuthController request validation', () => {
   let app: INestApplication;
   const authService = {
-    unifiedLogin: vi.fn(async () => ({ access_token: 't' })),
+    unifiedLogin: vi.fn(async () => ({
+      access_token: 't',
+      session: { expiresAt: new Date(Date.now() + 86400000).toISOString() },
+    })),
     getOAuthProvidersByStakeKeyBech32: vi.fn(async () => []),
     getOAuthProviderBy: vi.fn(async () => ({})),
     getOAuthProviderCheck: vi.fn(async () => ({ hasProvider: true })),

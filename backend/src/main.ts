@@ -3,8 +3,14 @@ import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import * as bodyParser from 'body-parser';
+import { ConfigService } from '@nestjs/config';
+import { configureSessionSecurity } from './auth/session-cookie';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+  configureSessionSecurity(
+    app,
+    app.get(ConfigService).get<string>('AUTH_ALLOWED_ORIGINS'),
+  );
   app.use(bodyParser.json({ limit: '50mb' }));
   app.use(
     bodyParser.urlencoded({
@@ -13,7 +19,6 @@ async function bootstrap() {
       parameterLimit: 50000,
     }),
   );
-  app.enableCors();
 
   const port = process.env.PORT || 8000;
   await app.listen(port);

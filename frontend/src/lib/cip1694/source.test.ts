@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { readFileSync } from 'node:fs';
@@ -105,11 +105,20 @@ describe('CIP source', () => {
   it('serves a due copy without the saved-copy warning while refreshing succeeds', async () => {
     vi.stubGlobal('fetch', success());
     await loadCip(directory);
+    const beforeRefresh = JSON.parse(
+      await readFile(join(directory, 'last-good.json'), 'utf8'),
+    ).fetchedAt;
     later(2);
     const fetch = success();
     vi.stubGlobal('fetch', fetch);
     expect(await loadCip(directory)).toMatchObject({ stale: false });
     await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
+    await vi.waitFor(async () => {
+      const saved = JSON.parse(
+        await readFile(join(directory, 'last-good.json'), 'utf8'),
+      );
+      expect(saved.fetchedAt).not.toBe(beforeRefresh);
+    });
     expect(await loadCip(directory)).toMatchObject({ stale: false });
   });
   it('shares one upstream fetch between concurrent cold requests', async () => {

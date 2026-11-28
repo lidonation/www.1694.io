@@ -149,6 +149,9 @@ export const deleteOAuthQuerySchema = z.object({
 });
 
 export class JwtPayload {
+  loginMethod?: LoginMethod;
+  iat?: number;
+  exp?: number;
   sub?: number; // signature.id
   stakeKey: string;
   voterId?: string;
