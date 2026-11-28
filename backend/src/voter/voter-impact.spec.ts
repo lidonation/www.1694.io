@@ -33,6 +33,23 @@ describe('observed impact periods', () => {
       ['B', null, true, true],
     ]);
   });
+  it('ends a period at a real stop rather than bridging a gap until the next delegation', () => {
+    const periods = buildImpactPeriods(
+      [
+        event('1', 'A', 10),
+        event('stop', 'A', 11, { event_type: 'undelegation' }),
+        event('2', 'B', 12),
+      ],
+      current,
+    );
+    expect(periods[0]).toMatchObject({
+      end: '2026-01-11T00:00:00.000Z',
+      end_epoch: 11,
+      usable: true,
+      is_current: false,
+    });
+  });
+
   it('does not treat a historical target as the current target', () => {
     const [period] = buildImpactPeriods([event('1', 'A', 10)], current);
     expect(period).toMatchObject({

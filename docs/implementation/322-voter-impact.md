@@ -54,3 +54,41 @@ selected an arbitrary delegator and could return another address's history.
 
 The MR stays Draft while these ticket requirements remain blocked. No issue status
 change, deployment, merge or time entry (this is correction of existing behavior).
+
+## Local verification and review
+
+Backend full Vitest with METRICS_TEST_DATABASE_URL on a pg_virtualenv disposable
+PostgreSQL cluster: 769 tests, including the SQL suites. Frontend Vitest: 1,432.
+Queue with SQL enabled: 128. Maximum six test workers, suites run sequentially;
+pg_virtualenv drops its own cluster after each command. Package type checks and
+production builds passed (backend build:prod, frontend build, queue build).
+Package lint has zero errors; pre-existing warnings remain outside this change.
+All newly introduced impact files are lint-clean. Changed files pass Prettier.
+
+The separate backend test:e2e command is red: activity fixtures require
+ACTIVITY_TEST_DATABASE_URL, the legacy drep-claim file has no test suite, and the
+full AppModule health test times out without app infrastructure. These files were
+not disabled or weakened. Full browser E2E and live Preview/mainnet acceptance
+were not run. They remain explicit gates; no full-suite-green claim is made.
+
+Inline adversarial review used OCR v1.13.13 file rules plus manual review of
+excluded tests. GitNexus service impact is low (one controller caller); hook impact
+is low (Impact page caller). The connector cannot inspect this isolated clone,
+so detect_changes returns a worktree mismatch, not a clean result. Full local
+file/caller diff review is the fallback. No unrelated code was changed.
+Nested ternaries and a loose null comparison found by the rules pass were removed.
+Target refreshed again before MR creation: e10af41a, unchanged since checkout.
+
+## Acceptance gates
+
+Complete chain delegation/stop history with a completeness signal is required
+before history can be complete or an address can be labelled never delegated.
+Retained vote revisions and authoritative boundary data are required for seven
+numeric by-type rows, exact replacement-vote attribution, and treasury amounts.
+Unknown/missing boundary epochs must remain unavailable, never guessed.
+Governance sign-off is still required for effective epoch boundaries and ledger
+meaning. Same-block certificate/vote order is not present in the timeline entity;
+ambiguous same-block matches are conservatively excluded. Automatic per-action
+cards and the #333 page redesign/partial-data presentation remain separate gates.
+Manual deployment jobs are app-preview and production; neither was touched.
+Do not deploy this Draft. No migration, secret or remote infrastructure changed.

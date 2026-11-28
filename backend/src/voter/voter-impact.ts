@@ -29,7 +29,7 @@ export const IMPACT_HISTORY_SQL = `SELECT e.id::text, e.drep_id, e.event_type,
   ORDER BY e.timestamp ASC NULLS LAST, e.slot ASC, e.id ASC`;
 
 function iso(value: ImpactEvent['timestamp']): string | null {
-  if (value == null) return null;
+  if (value === null) return null;
   const date = new Date(value);
   return Number.isFinite(date.getTime()) ? date.toISOString() : null;
 }
@@ -51,6 +51,12 @@ export function currentImpactKey(current: CurrentDelegation): string | null {
   if (current.kind === 'always_no_confidence')
     return 'id:drep_always_no_confidence';
   return null;
+}
+
+function periodKind(id: string): ImpactPeriod['kind'] {
+  if (id === 'drep_always_abstain') return 'always_abstain';
+  if (id === 'drep_always_no_confidence') return 'always_no_confidence';
+  return 'drep';
 }
 
 /** Periods are observations, not a reconstruction of missing certificates. */
@@ -98,12 +104,7 @@ export function buildImpactPeriods(
       key,
       drep_id: start.drep_id,
       drep_name: start.drep_name,
-      kind:
-        start.drep_id === 'drep_always_abstain'
-          ? 'always_abstain'
-          : start.drep_id === 'drep_always_no_confidence'
-            ? 'always_no_confidence'
-            : 'drep',
+      kind: periodKind(start.drep_id),
       start: from,
       end: to,
       start_epoch: chainBoundary(start) ? start.epoch : null,

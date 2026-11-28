@@ -255,17 +255,16 @@ export class VoterService {
         ]),
         getVoteFreshness(this.voltaireDb, this.blockfrostService),
       ]);
+      let state: ImpactContext['history']['state'] = 'unknown';
+      if (direct) state = 'not_applicable';
+      else if (periods.length || voter?.isDelegated) state = 'delegated';
       const context: ImpactContext = {
         current_delegation: current,
         periods,
         history: {
           coverage: direct ? 'not_applicable' : 'observed',
           reason: direct ? null : 'historical_coverage_unverified',
-          state: direct
-            ? 'not_applicable'
-            : periods.length || voter?.isDelegated
-              ? 'delegated'
-              : 'unknown',
+          state,
         },
         summary: {
           actions: result.actions,
