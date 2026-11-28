@@ -114,12 +114,16 @@ function IdControls({ id, name }: DirectoryDRepIdProps) {
             const scope = lifetime.current;
             clearTimeout(scope.focusTimer);
             // Native pointer focus defaults run after the microtask checkpoint.
-            // Restore only when focus was lost, never from a control the
-            // person pressed (another ID, the search field, a link).
+            // Restore only when focus was lost to the body or a non-tabbable
+            // container such as <main tabIndex={-1}>, never from a control or
+            // another open panel the person pressed (another ID, search, a link).
             scope.focusTimer = setTimeout(() => {
               const button = trigger.current;
               const active = button?.ownerDocument.activeElement;
-              const lost = !active || active === active.ownerDocument.body;
+              const lost =
+                !(active instanceof HTMLElement) ||
+                active === active.ownerDocument.body ||
+                (active.tabIndex < 0 && !active.closest('[role="dialog"]'));
               if (scope.active && lost) button?.focus();
             }, 0);
           }

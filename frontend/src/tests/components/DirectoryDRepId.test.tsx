@@ -36,7 +36,9 @@ function rows() {
       <DirectoryDRepId id={id} name="YUTA" />
       <DirectoryDRepId id={other} />
       <button>Outside</button>
-      <p>Inert text</p>
+      <div tabIndex={-1} data-testid="landmark">
+        <p>Inert text</p>
+      </div>
     </>,
   );
 }
@@ -89,7 +91,7 @@ test('opens on press only, names the panel, and restores ID focus on Escape', as
   expect(screen.queryByRole('dialog')).toBeNull();
 });
 
-test('outside press on inert content closes the panel and returns focus to its ID', async () => {
+test('outside press on inert content, even inside a focusable landmark, returns focus to its ID', async () => {
   rows();
   const trigger = screen.getByRole('button', {
     name: `Show full DRep ID ${named}`,
@@ -100,7 +102,7 @@ test('outside press on inert content closes the panel and returns focus to its I
   const inert = screen.getByText('Inert text');
   fireEvent.pointerDown(inert, { button: 0 });
   await Promise.resolve();
-  act(() => panel.blur());
+  act(() => screen.getByTestId('landmark').focus());
   fireEvent.pointerUp(inert, { button: 0 });
   fireEvent.click(inert);
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
