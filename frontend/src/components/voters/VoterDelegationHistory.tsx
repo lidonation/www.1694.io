@@ -96,7 +96,7 @@ const VoterDelegationHistory: React.FC<VoterDelegationHistoryProps> = ({
       <TableContainer>
         <Table>
           <TableBody>
-            {delegationHistory.map((item: any, index: number) => (
+            {delegationHistory.map((item) => (
               <TableRow
                 key={
                   item.event_id ||
