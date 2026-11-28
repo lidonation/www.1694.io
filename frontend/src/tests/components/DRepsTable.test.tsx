@@ -673,6 +673,27 @@ describe('Into a profile and back (#298)', () => {
     expect(document.body).toHaveFocus();
   });
 
+  test('the off-page delegation’s profile link records the position too, and takes focus on return', () => {
+    const offPage = 'drep1offpage00000000000000000000000000000000000000000';
+    delegateTo(offPage, 'cd'.repeat(28));
+    const profileLink = () =>
+      screen.getByRole('link', { name: 'Open their profile' });
+    const first = render(<DRepsTable />);
+    fireEvent.click(profileLink());
+    expect(JSON.parse(sessionStorage.getItem(storageKey)!)).toMatchObject({
+      drepId: offPage,
+      scrollY: 720,
+    });
+    first.unmount();
+
+    render(<DRepsTable />);
+    expect(scrollTo).toHaveBeenCalledExactlyOnceWith({
+      top: 720,
+      behavior: 'instant',
+    });
+    expect(profileLink()).toHaveFocus();
+  });
+
   test('a fresh visit with a recorded list in session storage applies nothing', () => {
     sessionStorage.setItem(
       storageKey,

@@ -31,8 +31,7 @@ import {
   type DirectoryState,
 } from '@/lib/directory';
 import {
-  isPlainClick,
-  rememberDirectoryPosition,
+  directoryProfileLink,
   takeDirectoryPosition,
   type DirectoryPosition,
 } from '@/lib/directoryReturn';
@@ -349,10 +348,7 @@ export default function DRepsTable(props: DRepsTableProps) {
         href={`/dreps/${drep.view}`}
         prefetch={false}
         dir="auto"
-        data-drep-link={drep.view}
-        onClick={(event) => {
-          if (isPlainClick(event)) rememberDirectoryPosition(drep.view);
-        }}
+        {...directoryProfileLink(drep.view)}
         className={cx(
           'type-body-strong rounded-small min-w-0 hover:underline',
           card ? 'line-clamp-2' : 'block truncate',
@@ -581,6 +577,7 @@ export default function DRepsTable(props: DRepsTableProps) {
           <Link
             href={`/dreps/${offPageId}`}
             prefetch={false}
+            {...directoryProfileLink(offPageId)}
             className={cx(
               'type-body-small text-action-primary rounded-small mt-2 inline-block underline',
               focusRing,

@@ -68,6 +68,17 @@ export const isPlainClick = (event: {
   !event.shiftKey &&
   !event.altKey;
 
+/**
+ * Props for a link on the list that opens a profile: the attribute the return
+ * focuses, and the click that records the position when it stays in this tab.
+ */
+export const directoryProfileLink = (drepId: string) => ({
+  'data-drep-link': drepId,
+  onClick: (event: Parameters<typeof isPlainClick>[0]) => {
+    if (isPlainClick(event)) rememberDirectoryPosition(drepId);
+  },
+});
+
 /** Call on the list as a profile is opened in this tab. */
 export function rememberDirectoryPosition(drepId: string) {
   const kept = { drepId, scrollY: window.scrollY };
