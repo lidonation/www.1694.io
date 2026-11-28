@@ -282,7 +282,7 @@ export type DRepTurnout = {
   missingPowerVoteCount: number;
 };
 
-export type GovernanceOutlookMetrics = StakeFreshness & {
+export type GovernanceOutlookMetrics = DRepDatasetFreshness & {
   totalRegisteredDReps: number;
   totalLiveStake: number;
   totalActiveDReps: number;
@@ -300,3 +300,11 @@ export type GovernanceOutlookMetrics = StakeFreshness & {
 
 /** The response remains additive for legacy callers. */
 export type Metrics = GovernanceOutlookMetrics;
+
+/** Public DRep metadata availability, independent of whether a name was published. */
+export type DRepMetadataStatus = 'none' | 'loaded' | 'unavailable';
+
+export type DRepDatasetFreshness = {
+  updatedAt: string | null;
+  epoch: number | null;
+};

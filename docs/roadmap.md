@@ -6,6 +6,8 @@ This document tracks the iterative loops of Spec-Driven Development for the 1694
 
 ### In Progress
 
+- **DRep list provenance (#289)**: Shared cached public sync completion/snapshot epoch, raw chain epoch and metadata availability implemented for release review. No migration. First successful DRep sync and Preview stop-sync smoke check remain rollout verification; not deployed. See [provenance contract](specs/drep-list-provenance.md).
+
 - **Cookie sessions (#288)**: HttpOnly cookie transport, session/logout endpoints, credentialed CORS, origin checks and frontend restoration implemented for release review. Configure allowed origins before deployment; real Preview wallet acceptance remains outstanding. See [session contract](implementation/288-session-cookie.md).
 
 - **Browser-wallet sign-in (#275)**: Single-modal wallet choice, typed connection/signature/verification outcomes, recovery states and cancellation protection implemented for release review. Mocked wallet browser specs are active; real-wallet/screen-reader acceptance remains #287. Login-file redesign, persistence and translations remain separate. See [sign-in contract](implementation/275-wallet-sign-in.md).

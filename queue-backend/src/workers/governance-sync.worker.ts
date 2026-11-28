@@ -67,6 +67,14 @@ export class GovernanceSyncWorker extends WorkerHost {
         if (!syncOnly || syncOnly === 'metadata-votes')
           votesCount = await this.syncProposalMetadataAndVotes();
 
+        if (!syncOnly || syncOnly === 'dreps') {
+          await batchDatabase(this.dataSource).query(`
+            INSERT INTO sync_state (key, last_processed_id, updated_at)
+            VALUES ('dreps:last-success', 0, clock_timestamp())
+            ON CONFLICT (key) DO UPDATE SET updated_at = EXCLUDED.updated_at
+          `);
+        }
+
         this.logger.log(
           `Sync completed: ${drepsCount} DReps, ${delegatorsCount} delegators, ${proposalsCount} proposals, ${votesCount} votes`,
         );
@@ -119,6 +127,7 @@ export class GovernanceSyncWorker extends WorkerHost {
             try {
               let detailedInfo: any = null,
                 metadata: any = null;
+              let metadataAbsent = false;
 
               try {
                 detailedInfo = await this.blockfrostService.getDRepInfo(
@@ -140,6 +149,7 @@ export class GovernanceSyncWorker extends WorkerHost {
                 if (e instanceof ProviderDeferred) throw e;
 
                 if (e.status !== 404) throw e;
+                metadataAbsent = true;
               }
 
               if (
@@ -173,7 +183,9 @@ export class GovernanceSyncWorker extends WorkerHost {
                             : undefined,
                       }
                     : {}),
-                  ...(metadata ? { metadata } : {}),
+                  ...(metadata || (metadataAbsent && detailedInfo)
+                    ? { metadata }
+                    : {}),
                 },
                 {
                   conflictPaths: ['drepId'],

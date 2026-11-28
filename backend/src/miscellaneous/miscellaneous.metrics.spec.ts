@@ -6,6 +6,7 @@ import { IpfsService } from 'src/ipfs/ipfs.service';
 import { HttpService } from '@nestjs/axios';
 import { KoiosService } from 'src/koios/koios.service';
 import { MiscellaneousService } from './miscellaneous.service';
+import { getDRepFreshness } from 'src/governance/drep-freshness';
 import { TOTAL_LIVE_STAKE_SQL } from 'src/governance/drep-stake.util';
 
 describe('MiscellaneousService.getMetrics', () => {
@@ -41,6 +42,8 @@ describe('MiscellaneousService.getMetrics', () => {
 describe('Governance Outlook response', () => {
   const setup = () => {
     const query = vi.fn(async (sql: string) => {
+      if (sql.includes('sync_state'))
+        return [{ epoch: 590, updated_at: '2026-11-27T10:00:00Z' }];
       if (sql.includes('LEFT JOIN drep_epoch_stake'))
         return [
           {
@@ -82,14 +85,15 @@ describe('Governance Outlook response', () => {
         .fn()
         .mockResolvedValue({ balance: 100.5, epoch: 594 }),
     };
+    const db = { query } as unknown as DataSource;
     const service = new MiscellaneousService(
-      { query } as unknown as DataSource,
+      db,
       chain as unknown as BlockfrostService,
       {} as IpfsService,
       {} as HttpService,
       koios as unknown as KoiosService,
     );
-    return { service, query, chain, koios };
+    return { service, query, chain, koios, db };
   };
 
   it('returns the additive panel and preserves the legacy voting-power field', async () => {
@@ -107,9 +111,33 @@ describe('Governance Outlook response', () => {
       },
       treasury: { withdrawn: 5, balance: 100.5, epoch: 594 },
       epoch: 590,
-      updatedAt: '2026-10-01T00:00:00.000Z',
+      updatedAt: '2026-11-27T10:00:00.000Z',
       chainEpoch: 594,
     });
+  });
+
+  it('uses exactly the directory helper even when metrics and provenance caches expire at different times', async () => {
+    vi.useFakeTimers();
+    try {
+      const { db, service, query } = setup();
+      await getDRepFreshness(db);
+      vi.advanceTimersByTime(30_000);
+      await service.getMetrics();
+      const original = query.getMockImplementation();
+      query.mockImplementation((sql: string) =>
+        sql.includes('sync_state')
+          ? Promise.resolve([
+              { epoch: 594, updated_at: '2026-11-28T10:00:00Z' },
+            ])
+          : original(sql),
+      );
+      vi.advanceTimersByTime(30_001);
+      const directory = await getDRepFreshness(db);
+      expect(await service.getMetrics()).toMatchObject(directory);
+      expect(directory.updatedAt).toBe('2026-11-28T10:00:00.000Z');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('returns the other figures with null treasury on an upstream failure', async () => {

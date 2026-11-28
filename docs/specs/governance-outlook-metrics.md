@@ -26,13 +26,13 @@ all registered stake credentials. No frontend or #290 analytics implementation.
   Missing configuration, invalid payloads and upstream errors produce null
   treasury values, not a panel-wide 500. Malformed enacted withdrawal contents
   make withdrawn unknown, never a misleading zero. No MIR withdrawals counted.
-- R4: Add `epoch`, `updatedAt` and `chainEpoch`. Epoch/time describe the oldest
-  represented voting-power snapshot, not the request. Use `drep_epoch_stake`
-  joined to the DRep's snapshot epoch, never generic row `updated_at` (metadata
-  sync also changes it). Missing provenance returns null. Export one reusable
-  stake-freshness helper for the directory work in #289. This is conservative
-  snapshot provenance, not a claim that every indexer job completed successfully;
-  recording a successful-sync marker remains #289's explicit work.
+- R4: Add `epoch`, `updatedAt` and `chainEpoch`. Superseded in #289 by the
+  [shared directory provenance contract](drep-list-provenance.md): `epoch`
+  describes the oldest stored DRep voting-power snapshot globally; `updatedAt`
+  is the last successful DRep-inclusive governance sync, not a row timestamp or
+  request time. Both endpoints share the same 60-second cached helper. Missing
+  provenance returns null. Existing stake-row provenance helpers remain useful
+  for internal snapshot diagnostics, not public sync-completion claims.
 - R5: Preserve existing counts, live stake and voting power (total/live actions use
   one SQL statement so concurrent inserts cannot produce live > total); isolate treasury
   failures. Cache panel responses for 60 seconds, coalesce concurrent requests,
