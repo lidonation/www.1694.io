@@ -8,11 +8,11 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from '@ui-sdk/react/popover';
-import { Copy } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { handleCopyText } from '@/lib/utils';
 import { shortenDRepId } from '@/lib/drepListIdentity';
 import { Badge } from '../ui/Badge';
+import { Icon } from '../ui/Icon';
 import { cx, focusRing } from '../ui/classes';
 
 type DirectoryDRepIdProps = { id: string; name?: string | null };
@@ -63,7 +63,7 @@ function IdControls({ id, name }: DirectoryDRepIdProps) {
   };
 
   const copyControl = (inPanel = false) => {
-    let content = <Copy size={18} aria-hidden="true" />;
+    let content = <Icon name="copy" size={16} />;
     if (inPanel) content = <>{t('copy')}</>;
     if (copied)
       content = (
