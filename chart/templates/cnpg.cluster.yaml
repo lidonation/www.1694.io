@@ -28,10 +28,9 @@ spec:
   instances: 2
   # Promote a replica before restarting the primary (no-op with one instance).
   primaryUpdateMethod: switchover
-  # 18.7 on Debian 13. Moving from 17 is a CNPG major upgrade: an offline
-  # pg_upgrade of the primary, then the replicas are recreated. Never lower
-  # the major version here; CNPG refuses a downgrade.
-  imageName: ghcr.io/cloudnative-pg/postgresql:18.7-system-trixie@sha256:c437b7c6c00aa7e66f5d6de1dd83602391fdebd4ff776ffb1ab7aaba5e7351ad
+  # Set per environment in values (cnpg.imageName). Raising the major version
+  # is a CNPG offline pg_upgrade; lowering it is refused.
+  imageName: {{ required "cnpg.imageName is required" .Values.cnpg.imageName | quote }}
 
   postgresql:
     parameters:
