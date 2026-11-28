@@ -5,7 +5,7 @@ const response = JSON.stringify({
   COSE_Sign1_hex: '84ab',
   COSE_Key_hex: 'a4ab',
 });
-for (const width of [375, 1280]) {
+for (const width of [375, 768, 1280]) {
   for (const theme of ['light', 'dark']) {
     describe(`CardanoSigner ${width}px ${theme}`, () => {
       it('copies local signing data, handles rejection, signs in and restores the cookie session', () => {
@@ -144,7 +144,7 @@ for (const width of [375, 1280]) {
           .filter(':visible')
           .should('be.visible');
         cy.then(() => expect(requests).to.equal(2));
-        cy.get('[data-wallet-trigger]').click();
+        cy.get('[data-wallet-trigger]').filter(':visible').click();
         cy.contains('[role=menu]', 'Signed in with a login file').should(
           'be.visible',
         );
@@ -154,6 +154,7 @@ for (const width of [375, 1280]) {
           .click();
         cy.wait('@logout');
         cy.get('[data-wallet-trigger]')
+          .filter(':visible')
           .should('have.attr', 'aria-label', 'Wallet')
           .click();
         cy.contains('[role=menuitem]', 'Connect wallet').should('be.visible');
