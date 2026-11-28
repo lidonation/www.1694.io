@@ -1,3 +1,4 @@
+import type { GovernanceTally } from './governance-tally';
 export type DRepVoteFilter = 'yes' | 'no' | 'abstain' | 'did_not_vote';
 export type GovernanceActionStatus =
   'voting_open' | 'ratified' | 'enacted' | 'expired' | 'dropped' | 'unknown';
@@ -27,7 +28,7 @@ export interface VoteAnchor {
   hash: string;
 }
 
-export interface DRepGovActionVote {
+export interface DRepGovActionVote extends GovernanceTally {
   tx_hash: string;
   proposal_tx_hash: string;
   gov_action_proposal_index: number;
@@ -59,10 +60,10 @@ export interface DRepGovActionVote {
   drep_yes_count: number;
   drep_no_count: number;
   drep_abstain_count: number;
-  drep_yes_stake: number;
-  drep_no_stake: number;
-  drep_abstain_stake: number;
-  drep_total_active_stake: number;
+  drep_yes_stake: number | null;
+  drep_no_stake: number | null;
+  drep_abstain_stake: number | null;
+  drep_total_active_stake: number | null;
   cc_yes_count: number;
   cc_no_count: number;
   cc_abstain_count: number;

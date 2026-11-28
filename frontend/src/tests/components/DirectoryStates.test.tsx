@@ -20,6 +20,19 @@ const nav = vi.hoisted(() => ({
   replace: vi.fn(),
   params: 's=ada&on_chain=active&page=1&sort=votes&order=asc',
 }));
+vi.mock('@/context/globalContext', () => ({
+  useWallet: () => ({ wallet: { isConnected: false, stakeKey: null } }),
+}));
+vi.mock('@/hooks/useGetAdaHolderCurrentDelegationQuery', () => ({
+  useGetAdaHolderCurrentDelegationQuery: () => ({
+    currentDelegation: null,
+    isCurrentDelegationLoading: false,
+    isCurrentDelegationError: false,
+  }),
+}));
+vi.mock('@/hooks/useGetSingleDRepQuery', () => ({
+  useGetSingleDRepQuery: () => ({ dRep: null }),
+}));
 vi.mock('@/hooks/useGetDRepsQuery', () => ({ useGetDRepsQuery: () => query }));
 vi.mock('next/navigation', async (original) => ({
   ...(await original<typeof import('next/navigation')>()),

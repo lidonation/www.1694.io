@@ -1,3 +1,4 @@
+import { loadGovernanceTallies } from 'src/governance/governance-tally-source';
 import { loadStakeVoter } from './stake-voter';
 import { lovelaceAsAdaOrNull } from 'src/governance/drep-stake.util';
 import { Injectable, HttpException, HttpStatus } from '@nestjs/common';
@@ -222,9 +223,15 @@ export class VoterService {
       const [proposals, total] = await queryBuilder.getManyAndCount();
       const totalPages = Math.ceil(total / itemsPerPage);
 
+      const tallies = await loadGovernanceTallies(
+        this.voltaireDb,
+        this.blockfrostService,
+        proposals.map((p) => p.id as string),
+      );
       const formattedActions = proposals.map((p) => {
         const vote = p.votes[0];
         return {
+          ...tallies.get(p.id),
           gov_action_proposal_id: p.id,
           gov_action_proposal_index: p.certIndex,
           type: p.governanceType,

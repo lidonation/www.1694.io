@@ -1,3 +1,4 @@
+import { loadGovernanceTallies } from 'src/governance/governance-tally-source';
 import type { DRepVotesFilters } from 'src/common/drep-votes.types';
 import {
   DREP_VOTES_SQL,
@@ -449,60 +450,19 @@ export class DRepRepository extends Repository<VoltaireDrep> {
       dropped_epoch: string | null;
       expired_epoch: string | null;
     };
-    type VoteCountRow = {
-      proposal_id: string;
-      drep_yes_count: string;
-      drep_no_count: string;
-      drep_abstain_count: string;
-      drep_yes_stake: string;
-      drep_no_stake: string;
-      drep_abstain_stake: string;
-      drep_total_active_stake: string;
-      cc_yes_count: string;
-      cc_no_count: string;
-      cc_abstain_count: string;
-    };
-
-    const [proposalRows, voteCountRows] = await Promise.all([
+    const [proposalRows, tallies] = await Promise.all([
       this.voltaireDb.query<ProposalRow[]>(
         `SELECT id, governance_type, expiration_epoch, ratified_epoch, enacted_epoch,
-                dropped_epoch, expired_epoch
-         FROM proposals WHERE id = ANY($1)`,
+                dropped_epoch, expired_epoch FROM proposals WHERE id = ANY($1)`,
         [proposalIds],
       ),
-      this.voltaireDb.query<VoteCountRow[]>(
-        `SELECT
-                pv.proposal_id,
-                COUNT(*) FILTER (WHERE LOWER(pv.voter_role) = 'drep' AND LOWER(pv.vote) = 'yes')     AS drep_yes_count,
-                COUNT(*) FILTER (WHERE LOWER(pv.voter_role) = 'drep' AND LOWER(pv.vote) = 'no')      AS drep_no_count,
-                COUNT(*) FILTER (WHERE LOWER(pv.voter_role) = 'drep' AND LOWER(pv.vote) = 'abstain') AS drep_abstain_count,
-                COALESCE(SUM(d.voting_power_ada::numeric) FILTER (WHERE LOWER(pv.voter_role) = 'drep' AND LOWER(pv.vote) = 'yes'),     0) AS drep_yes_stake,
-                COALESCE(SUM(d.voting_power_ada::numeric) FILTER (WHERE LOWER(pv.voter_role) = 'drep' AND LOWER(pv.vote) = 'no'),      0) AS drep_no_stake,
-                COALESCE(SUM(d.voting_power_ada::numeric) FILTER (WHERE LOWER(pv.voter_role) = 'drep' AND LOWER(pv.vote) = 'abstain'), 0) AS drep_abstain_stake,
-                COALESCE((
-                  SELECT SUM(des.amount_lovelace) / 1000000.0
-                  FROM drep_epoch_stake des
-                  JOIN proposals p ON p.id = pv.proposal_id
-                  WHERE des.active = true
-                    AND des.drep_id != 'drep_always_abstain'
-                    AND des.epoch_no = (
-                      SELECT MAX(epoch_no) FROM drep_epoch_stake
-                      WHERE epoch_no <= COALESCE(p.expiration_epoch, 9999)
-                    )
-                ), 0) AS drep_total_active_stake,
-                COUNT(*) FILTER (WHERE LOWER(pv.voter_role) = 'constitutional_committee' AND LOWER(pv.vote) = 'yes')     AS cc_yes_count,
-                COUNT(*) FILTER (WHERE LOWER(pv.voter_role) = 'constitutional_committee' AND LOWER(pv.vote) = 'no')      AS cc_no_count,
-                COUNT(*) FILTER (WHERE LOWER(pv.voter_role) = 'constitutional_committee' AND LOWER(pv.vote) = 'abstain') AS cc_abstain_count
-         FROM proposal_votes pv
-         LEFT JOIN dreps d ON d.drep_id = pv.voter
-         WHERE pv.proposal_id = ANY($1)
-         GROUP BY pv.proposal_id`,
-        [proposalIds],
+      loadGovernanceTallies(
+        this.voltaireDb,
+        this.blockfrostService,
+        proposalIds,
       ),
     ]);
-
     const proposalMap = new Map(proposalRows.map((p) => [p.id, p]));
-    const voteMap = new Map(voteCountRows.map((v) => [v.proposal_id, v]));
 
     return votingEvents.map((event) => {
       const proposalId =
@@ -510,7 +470,7 @@ export class DRepRepository extends Repository<VoltaireDrep> {
         event.metadata?.proposalId ||
         'unknown';
       const p = proposalMap.get(proposalId);
-      const vc = voteMap.get(proposalId);
+      const tally = tallies.get(proposalId);
       return {
         view: drepVoterId,
         gov_action_proposal_id: proposalId,
@@ -535,16 +495,7 @@ export class DRepRepository extends Repository<VoltaireDrep> {
           p?.dropped_epoch != null ? Number(p.dropped_epoch) : null,
         expired_epoch:
           p?.expired_epoch != null ? Number(p.expired_epoch) : null,
-        drep_yes_count: vc ? Number(vc.drep_yes_count) : 0,
-        drep_no_count: vc ? Number(vc.drep_no_count) : 0,
-        drep_abstain_count: vc ? Number(vc.drep_abstain_count) : 0,
-        drep_yes_stake: vc ? Number(vc.drep_yes_stake) : 0,
-        drep_no_stake: vc ? Number(vc.drep_no_stake) : 0,
-        drep_abstain_stake: vc ? Number(vc.drep_abstain_stake) : 0,
-        drep_total_active_stake: vc ? Number(vc.drep_total_active_stake) : 0,
-        cc_yes_count: vc ? Number(vc.cc_yes_count) : 0,
-        cc_no_count: vc ? Number(vc.cc_no_count) : 0,
-        cc_abstain_count: vc ? Number(vc.cc_abstain_count) : 0,
+        ...tally,
       };
     });
   }
@@ -872,8 +823,16 @@ export class DRepRepository extends Repository<VoltaireDrep> {
     if (result.registration_epoch === null)
       totalsReason = 'registration_unavailable';
     else if (result.totals?.actions === 0) totalsReason = 'no_closed_actions';
+    const tallies = await loadGovernanceTallies(
+      this.voltaireDb,
+      this.blockfrostService,
+      result.rows.map((row) => row.id),
+    );
     return {
-      data: result.rows.map(mapDRepVote),
+      data: result.rows.map((row) => ({
+        ...mapDRepVote(row),
+        ...tallies.get(row.id),
+      })),
       totalItems: result.total_items,
       currentPage,
       itemsPerPage,

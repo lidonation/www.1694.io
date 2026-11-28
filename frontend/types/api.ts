@@ -1,3 +1,4 @@
+import type { GovernanceTally } from './governance-tally';
 import type { CurrentDelegation, DRepProfileMetrics } from './profile-api';
 export type { DRepParticipation } from './profile-api';
 import { AuthMethod } from './auth';
@@ -24,7 +25,7 @@ export type Delegators = {
   totalPages: number;
 };
 
-export type GovAction = {
+export type GovAction = Partial<GovernanceTally> & {
   gov_action_proposal_id: string | null;
   gov_action_proposal_index: string | null;
   type: string | null;
@@ -50,9 +51,9 @@ export type GovAction = {
   drep_yes_count?: number;
   drep_no_count?: number;
   drep_abstain_count?: number;
-  drep_yes_stake?: number;
-  drep_no_stake?: number;
-  drep_abstain_stake?: number;
+  drep_yes_stake?: number | null;
+  drep_no_stake?: number | null;
+  drep_abstain_stake?: number | null;
   txHash?: string;
   tx_hash?: string;
 };

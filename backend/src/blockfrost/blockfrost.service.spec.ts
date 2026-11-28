@@ -44,6 +44,7 @@ describe('Cardano gateway routing', () => {
     ['getLatestBlock', [], '/blocks/latest'],
     ['getLatestEpoch', [], '/epochs/latest'],
     ['getEpochParameters', [], '/epochs/latest/parameters'],
+    ['getEpochParameters', [12], '/epochs/12/parameters'],
     ['getAddressUtxos', ['addr_test1'], '/addresses/addr_test1/utxos'],
     ['getDRepInfo', ['drep1'], '/governance/dreps/drep1'],
     [
@@ -94,6 +95,17 @@ describe('Cardano gateway routing', () => {
       }),
     );
   });
+
+  it.each([-1, 1.5, NaN, Infinity])(
+    'rejects invalid historical epoch %s before I/O',
+    async (epoch) => {
+      const { service, http } = setup();
+      await expect(service.getEpochParameters(epoch)).rejects.toMatchObject({
+        status: 400,
+      });
+      expect(http.get).not.toHaveBeenCalled();
+    },
+  );
 
   it('keeps legacy fallback credentials separate without gateway mode', async () => {
     const { service, http } = setup(

@@ -30,9 +30,9 @@ describe.skipIf(!url)('DRep voting record on PostgreSQL', () => {
     runner = db.createQueryRunner();
     await runner.connect();
     await runner.query(`CREATE TEMP TABLE sync_state (key text, updated_at timestamptz, last_processed_id bigint);
-      CREATE TEMP TABLE proposals (id text PRIMARY KEY, tx_hash text, cert_index integer, governance_type text, expiration_epoch integer, ratified_epoch integer, enacted_epoch integer, dropped_epoch integer, expired_epoch integer, block_time timestamptz);
+      CREATE TEMP TABLE proposals (id text PRIMARY KEY, tx_hash text, cert_index integer, governance_type text, expiration_epoch integer, ratified_epoch integer, enacted_epoch integer, dropped_epoch integer, expired_epoch integer, block_time timestamptz, governance_description jsonb);
       CREATE TEMP TABLE proposal_metadata (proposal_id text, hash text, json_metadata jsonb);
-      CREATE TEMP TABLE proposal_votes (id bigserial, proposal_id text, voter text, voter_role text, vote text, tx_hash text, cert_index integer, block_time timestamptz, vote_epoch integer, block_slot bigint, tx_index integer, anchor_url text, anchor_hash text);
+      CREATE TEMP TABLE proposal_votes (id bigserial, proposal_id text, voter text, voter_role text, vote text, tx_hash text, cert_index integer, block_time timestamptz, vote_epoch integer, block_slot bigint, tx_index integer, anchor_url text, anchor_hash text, voting_power_lovelace bigint);
       CREATE TEMP TABLE drep_timeline_event (id bigserial, drep_id text, event_type text, epoch integer, slot bigint, timestamp timestamptz);
       CREATE TEMP TABLE drep_epoch_stake (drep_id text, amount_lovelace bigint, active boolean, epoch_no integer);
       CREATE TEMP TABLE dreps (drep_id text, voting_power_ada numeric);`);
@@ -45,7 +45,7 @@ describe.skipIf(!url)('DRep voting record on PostgreSQL', () => {
     await runner.query(`TRUNCATE proposals, proposal_votes, proposal_metadata, drep_timeline_event, dreps;
       INSERT INTO drep_timeline_event (drep_id,event_type,epoch,slot,timestamp) VALUES
       ('drep','registration',10,100,'2026-01-10'),('alias','retirement',14,140,'2026-01-14'),('drep','registration',18,180,'2026-01-18');
-      INSERT INTO proposals VALUES
+      INSERT INTO proposals (id,tx_hash,cert_index,governance_type,expiration_epoch,ratified_epoch,enacted_epoch,dropped_epoch,expired_epoch,block_time) VALUES
       ('a','action-a',0,'info_action',12,NULL,NULL,NULL,12,'2026-01-11'),
       ('b','action-b',1,'parameter_change',13,13,NULL,NULL,NULL,'2026-01-12'),
       ('c','action-c',2,'info_action',19,NULL,NULL,NULL,19,'2026-01-18'),
@@ -110,7 +110,7 @@ describe.skipIf(!url)('DRep voting record on PostgreSQL', () => {
       description: { tag: null },
       rationale: null,
     });
-    expect(querySpy).toHaveBeenCalledTimes(2);
+    expect(querySpy).toHaveBeenCalledTimes(4);
     querySpy.mockRestore();
   });
 
@@ -149,7 +149,7 @@ describe.skipIf(!url)('DRep voting record on PostgreSQL', () => {
   });
   it('includes an action open in an earlier registration even if it closes during retirement, but not in totals', async () => {
     await runner.query(
-      `INSERT INTO proposals VALUES ('overlap','overlap-tx',0,'info_action',16,NULL,NULL,NULL,16,'2026-01-13');`,
+      `INSERT INTO proposals (id,tx_hash,cert_index,governance_type,expiration_epoch,ratified_epoch,enacted_epoch,dropped_epoch,expired_epoch,block_time) VALUES ('overlap','overlap-tx',0,'info_action',16,NULL,NULL,NULL,16,'2026-01-13');`,
     );
     const [result] = await query();
     expect(result.total_items).toBe(6);

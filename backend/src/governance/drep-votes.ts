@@ -63,35 +63,8 @@ SELECT (SELECT COUNT(*)::integer FROM filtered) AS total_items,
          SELECT page.*, m.json_metadata->'body'->>'title' AS title,
                 m.json_metadata->'body'->>'abstract' AS abstract,
                 m.json_metadata->'body'->>'rationale' AS proposal_rationale,
-                m.hash AS proposal_anchor_hash,
-                COALESCE((SELECT SUM(des.amount_lovelace)/1000000.0
-                  FROM drep_epoch_stake des WHERE des.active=true
-                   AND des.drep_id != 'drep_always_abstain'
-                   AND des.epoch_no=(SELECT MAX(epoch_no) FROM drep_epoch_stake
-                     WHERE epoch_no <= COALESCE(page.expiration_epoch,9999))),0) AS drep_total_active_stake,
-                COALESCE(t.drep_yes_count,0) AS drep_yes_count,
-                COALESCE(t.drep_no_count,0) AS drep_no_count,
-                COALESCE(t.drep_abstain_count,0) AS drep_abstain_count,
-                COALESCE(t.drep_yes_stake,0) AS drep_yes_stake,
-                COALESCE(t.drep_no_stake,0) AS drep_no_stake,
-                COALESCE(t.drep_abstain_stake,0) AS drep_abstain_stake,
-                COALESCE(t.cc_yes_count,0) AS cc_yes_count,
-                COALESCE(t.cc_no_count,0) AS cc_no_count,
-                COALESCE(t.cc_abstain_count,0) AS cc_abstain_count
+                m.hash AS proposal_anchor_hash
            FROM page LEFT JOIN proposal_metadata m ON m.proposal_id=page.id
-           LEFT JOIN LATERAL (
-             SELECT COUNT(*) FILTER (WHERE LOWER(pv.voter_role)='drep' AND LOWER(pv.vote)='yes')::integer AS drep_yes_count,
-                    COUNT(*) FILTER (WHERE LOWER(pv.voter_role)='drep' AND LOWER(pv.vote)='no')::integer AS drep_no_count,
-                    COUNT(*) FILTER (WHERE LOWER(pv.voter_role)='drep' AND LOWER(pv.vote)='abstain')::integer AS drep_abstain_count,
-                    COALESCE(SUM(d.voting_power_ada) FILTER (WHERE LOWER(pv.voter_role)='drep' AND LOWER(pv.vote)='yes'),0) AS drep_yes_stake,
-                    COALESCE(SUM(d.voting_power_ada) FILTER (WHERE LOWER(pv.voter_role)='drep' AND LOWER(pv.vote)='no'),0) AS drep_no_stake,
-                    COALESCE(SUM(d.voting_power_ada) FILTER (WHERE LOWER(pv.voter_role)='drep' AND LOWER(pv.vote)='abstain'),0) AS drep_abstain_stake,
-                    COUNT(*) FILTER (WHERE LOWER(pv.voter_role)='constitutional_committee' AND LOWER(pv.vote)='yes')::integer AS cc_yes_count,
-                    COUNT(*) FILTER (WHERE LOWER(pv.voter_role)='constitutional_committee' AND LOWER(pv.vote)='no')::integer AS cc_no_count,
-                    COUNT(*) FILTER (WHERE LOWER(pv.voter_role)='constitutional_committee' AND LOWER(pv.vote)='abstain')::integer AS cc_abstain_count
-               FROM proposal_votes pv LEFT JOIN dreps d ON d.drep_id=pv.voter
-              WHERE pv.proposal_id=page.id
-           ) t ON true
        ) row), '[]'::json) AS rows`;
 
 export interface DRepVoteRow {
@@ -115,16 +88,6 @@ export interface DRepVoteRow {
   abstract: string | null;
   proposal_rationale: string | null;
   proposal_anchor_hash: string | null;
-  drep_yes_count: number;
-  drep_no_count: number;
-  drep_abstain_count: number;
-  drep_yes_stake: number;
-  drep_no_stake: number;
-  drep_abstain_stake: number;
-  drep_total_active_stake: number;
-  cc_yes_count: number;
-  cc_no_count: number;
-  cc_abstain_count: number;
 }
 export interface DRepVotesQueryResult {
   rows: DRepVoteRow[];
@@ -163,16 +126,6 @@ export function mapDRepVote(row: DRepVoteRow) {
     enacted_epoch: row.enacted_epoch,
     dropped_epoch: row.dropped_epoch,
     expired_epoch: row.expired_epoch,
-    drep_yes_count: row.drep_yes_count,
-    drep_no_count: row.drep_no_count,
-    drep_abstain_count: row.drep_abstain_count,
-    drep_yes_stake: Number(row.drep_yes_stake),
-    drep_no_stake: Number(row.drep_no_stake),
-    drep_abstain_stake: Number(row.drep_abstain_stake),
-    drep_total_active_stake: Number(row.drep_total_active_stake),
-    cc_yes_count: row.cc_yes_count,
-    cc_no_count: row.cc_no_count,
-    cc_abstain_count: row.cc_abstain_count,
     proposal: {
       title: row.title,
       abstract: row.abstract,

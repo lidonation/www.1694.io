@@ -1,3 +1,5 @@
+import { loadGovernanceTallies } from 'src/governance/governance-tally-source';
+import { BlockfrostService } from 'src/blockfrost/blockfrost.service';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
@@ -8,6 +10,7 @@ export class ProposalsService {
   constructor(
     @InjectDataSource('default')
     private readonly dataSource: DataSource,
+    private readonly blockfrostService: BlockfrostService,
   ) {}
 
   async getProposalByQuery(query: string) {
@@ -34,20 +37,12 @@ export class ProposalsService {
 
     if (!proposal) throw new NotFoundException(`Proposal ${id} not found`);
 
-    const voteRows: { voter_role: string; vote: string; count: string }[] =
-      await this.dataSource.query(
-        `SELECT voter_role, vote, COUNT(*) as count
-         FROM proposal_votes
-         WHERE proposal_id = $1
-         GROUP BY voter_role, vote`,
-        [id],
-      );
-
-    const votes: Record<string, Record<string, number>> = {};
-    for (const row of voteRows) {
-      if (!votes[row.voter_role]) votes[row.voter_role] = {};
-      votes[row.voter_role][row.vote] = parseInt(row.count, 10);
-    }
+    const tallies = await loadGovernanceTallies(
+      this.dataSource,
+      this.blockfrostService,
+      [id],
+    );
+    const tally = tallies.get(id);
 
     return {
       ...this.serializeProposal(proposal),
@@ -58,7 +53,8 @@ export class ProposalsService {
             body: proposal.metadata.jsonMetadata,
           }
         : null,
-      votes,
+      votes: tally?.voteCounts ?? {},
+      ...tally,
     };
   }
 
