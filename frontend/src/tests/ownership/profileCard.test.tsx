@@ -15,6 +15,11 @@ const m = vi.hoisted(() => ({
   push: vi.fn(),
   request: vi.fn(),
   take: vi.fn(),
+  delegation: {
+    currentDelegation: undefined as { drep_view: string } | undefined,
+    isCurrentDelegationError: false,
+    isCurrentDelegationLoading: false,
+  },
 }));
 vi.mock('@/context/authContext', () => ({
   useAuth: () => ({
@@ -49,7 +54,7 @@ vi.mock('@/hooks/useGetDRepMetadataQuery', () => ({
   useGetDRepMetadataQuery: () => ({ isMetadataLoading: false }),
 }));
 vi.mock('@/hooks/useGetAdaHolderCurrentDelegationQuery', () => ({
-  useGetAdaHolderCurrentDelegationQuery: () => ({}),
+  useGetAdaHolderCurrentDelegationQuery: () => m.delegation,
 }));
 vi.mock('@/hooks/useGetDRepParticipationQuery', () => ({
   useGetDRepParticipationQuery: () => ({ isParticipationDataLoading: true }),
@@ -146,3 +151,85 @@ test('sign-in from a profile resumes Claim only after ownership is verified for 
     expect(m.push).toHaveBeenCalledWith(expect.stringContaining(drep.view)),
   );
 });
+
+test.each([
+  'owner-claimed',
+  'owner-unclaimed',
+  'not-owner',
+  'checking',
+  'unavailable',
+  'visitor',
+] as const)(
+  'script and automatic kinds never offer ownership actions for %s',
+  (state) => {
+    m.state = state;
+    m.intent = null;
+    for (const type of ['scripted', 'voting_option']) {
+      const v = renderUi(
+        <DynamicDRepProfileCard
+          drep={{ ...drep, type } as never}
+          voterId={drep.view}
+          loading={false}
+        />,
+      );
+      expect(
+        screen.queryByRole('link', { name: /Claim|Edit profile/i }),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole('button', {
+          name: /Edit Metadata|Sign in|Login to update/i,
+        }),
+      ).not.toBeInTheDocument();
+      v.unmount();
+    }
+  },
+);
+
+test('malformed optional fields never crash the public profile or silently open a blank editor', () => {
+  m.state = 'owner-claimed';
+  m.intent = null;
+  renderUi(
+    <DynamicDRepProfileCard
+      drep={
+        {
+          ...drep,
+          metadata: { json_metadata: { body: { custom: null } } },
+        } as never
+      }
+      voterId={drep.view}
+      loading={false}
+    />,
+  );
+  expect(screen.getByText('Voting power')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Edit Metadata' }));
+  expect(screen.getByText(/No changes were made/)).toBeInTheDocument();
+});
+
+test.each(['failed', 'loading'])(
+  'does not display Your DRep from stale data during a %s current-delegation lookup',
+  (state) => {
+    m.state = 'visitor';
+    m.intent = null;
+    m.delegation = {
+      currentDelegation: { drep_view: drep.view },
+      isCurrentDelegationError: state === 'failed',
+      isCurrentDelegationLoading: state === 'loading',
+    };
+    renderUi(
+      <DynamicDRepProfileCard
+        drep={drep as never}
+        voterId={drep.view}
+        loading={false}
+      />,
+    );
+    expect(screen.queryByText('Your DRep')).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Delegate' }),
+    ).toBeInTheDocument();
+    m.delegation = {
+      currentDelegation: undefined,
+      isCurrentDelegationError: false,
+      isCurrentDelegationLoading: false,
+    };
+  },
+);
