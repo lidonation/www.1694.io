@@ -1,3 +1,4 @@
+import { getDRepFreshness } from 'src/governance/drep-freshness';
 import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
@@ -6,6 +7,7 @@ import { KoiosService } from 'src/koios/koios.service';
 import {
   BlockfrostBlockRes,
   Metrics,
+  DRepTurnout,
   GovernanceTreasury,
 } from 'src/common/types';
 
@@ -23,18 +25,29 @@ import {
   ENACTED_WITHDRAWALS_SQL,
   LIVE_PROPOSALS_SQL,
   OUTLOOK_STAKE_SQL,
-  getStakeFreshness,
   getVotingPower,
   sumEnactedWithdrawals,
   StakeSnapshotRow,
 } from './governance-outlook';
+
+import {
+  CLOSED_ACTIONS_SQL,
+  TURNOUT_VOTES_SQL,
+  TURNOUT_STAKE_SQL,
+  getConcentration,
+  getTurnout,
+  unavailableTurnout,
+  type ClosedAction,
+  type TurnoutVote,
+  type EpochStakeRow,
+} from './directory-metrics';
 
 @Injectable()
 export class MiscellaneousService {
   private readonly logger = new Logger(MiscellaneousService.name);
   private metricsCache?: { value: Metrics; expiresAt: number };
   private metricsInFlight?: Promise<Metrics>;
-  private readonly METRICS_CACHE_MS = 60_000;
+  private readonly METRICS_CACHE_MS = 300_000;
   private readonly IPFS_GATEWAYS = ['ipfs.io', 'dweb.link'];
   constructor(
     @InjectDataSource('default')
@@ -265,7 +278,10 @@ export class MiscellaneousService {
 
   async getMetrics(): Promise<Metrics> {
     if (this.metricsCache && Date.now() < this.metricsCache.expiresAt) {
-      return this.metricsCache.value;
+      return {
+        ...this.metricsCache.value,
+        ...(await getDRepFreshness(this.voltaireDb)),
+      };
     }
     if (this.metricsInFlight === undefined) {
       this.metricsInFlight = this.loadMetrics()
@@ -280,7 +296,10 @@ export class MiscellaneousService {
           this.metricsInFlight = undefined;
         });
     }
-    return this.metricsInFlight;
+    return {
+      ...(await this.metricsInFlight),
+      ...(await getDRepFreshness(this.voltaireDb)),
+    };
   }
 
   private async loadMetrics(): Promise<Metrics> {
@@ -314,12 +333,13 @@ export class MiscellaneousService {
         ]),
         this.getMetricsChainEpoch(),
       ]);
-      const [proposalCounts, treasury] = await Promise.all([
+      const [proposalCounts, treasury, drepTurnout] = await Promise.all([
         this.voltaireDb.query<Array<{ count: string; total_count: string }>>(
           LIVE_PROPOSALS_SQL,
           [chainEpoch],
         ),
         this.getMetricsTreasury(chainEpoch),
+        this.getMetricsTurnout(chainEpoch, snapshots),
       ]);
       return {
         totalRegisteredDReps: parseInt(totalRegisteredDReps[0]?.count || '0'),
@@ -331,13 +351,16 @@ export class MiscellaneousService {
           totalDelegators[0]?.count || '0',
         ),
         votingPower: getVotingPower(snapshots),
+        votingPowerConcentration: getConcentration(snapshots),
+        drepTurnout,
         liveProposals:
           chainEpoch === null
             ? null
             : parseInt(proposalCounts[0]?.count || '0'),
         treasury,
         chainEpoch,
-        ...getStakeFreshness(snapshots),
+        epoch: null,
+        updatedAt: null,
       };
     } catch (error) {
       // Nest does not log HttpExceptions, so record the cause here.
@@ -365,6 +388,25 @@ export class MiscellaneousService {
     } catch (error) {
       this.logger.warn(`Chain epoch unavailable for metrics: ${error}`);
       return null;
+    }
+  }
+
+  /** Analytics only: a failed turnout query must not hide the other figures. */
+  private async getMetricsTurnout(
+    chainEpoch: number | null,
+    snapshots: StakeSnapshotRow[],
+  ): Promise<DRepTurnout> {
+    if (chainEpoch === null) return unavailableTurnout();
+    try {
+      const [actions, votes, history] = await Promise.all([
+        this.voltaireDb.query<ClosedAction[]>(CLOSED_ACTIONS_SQL, [chainEpoch]),
+        this.voltaireDb.query<TurnoutVote[]>(TURNOUT_VOTES_SQL, [chainEpoch]),
+        this.voltaireDb.query<EpochStakeRow[]>(TURNOUT_STAKE_SQL, [chainEpoch]),
+      ]);
+      return getTurnout(actions, votes, history, snapshots, chainEpoch);
+    } catch (error) {
+      this.logger.warn(`DRep turnout unavailable for metrics: ${error}`);
+      return unavailableTurnout();
     }
   }
 

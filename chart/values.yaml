@@ -109,6 +109,11 @@ frontend:
 cnpg:
   enabled: true
 
+  # Preview runs PostgreSQL 19.0 as an early trial (2026-11-28). CNPG 1.30
+  # officially supports 15 to 18 and allows pg_upgrade to 19. Production
+  # pins 18.7 in values.prod.yaml until 19.1 and CNPG 1.31.
+  imageName: "ghcr.io/cloudnative-pg/postgresql:19.0-system-trixie@sha256:04aba475dfd2ee7ad4a8ad22e77a3b5597cba7f48437ba014e9730e87d00ae4b"
+
   cluster:
     storage:
       size: "50Gi"
@@ -119,6 +124,24 @@ cnpg:
 
   # Must be set at deploy time: --set cnpg.superuserPassword=<value>  Never committed.
   superuserPassword: ""
+
+  # Off-site backups to Backblaze B2 (2l-dr-barman, EU Central), like every
+  # Contabo database. The credentials Secret holds ACCESS_KEY_ID,
+  # SECRET_ACCESS_KEY and REGION for the write-only DR key. It is created out of
+  # band in each namespace, never from CI.
+  backup:
+    enabled: true
+    # The namespace is appended: s3://2l-dr-barman/contabo/<namespace>.
+    destinationPrefix: "s3://2l-dr-barman/contabo"
+    endpointURL: "https://s3.eu-central-003.backblazeb2.com"
+    credentialsSecret: "www-1694-b2-barman"
+    # A fresh archive name, so the first WAL push never meets an archive left
+    # from an earlier cluster at the same path.
+    serverName: "www-1694-cnpg-cluster-r20261128"
+    # Six-field CNPG cron: 03:45 UTC daily.
+    schedule: "0 45 3 * * *"
+    # Empty: keep everything; the write-only key cannot prune.
+    retention: ""
 
   migration:
     enabled: false

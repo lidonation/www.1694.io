@@ -39,16 +39,22 @@ describe.skipIf(!databaseUrl)(
       await runner.query(`CREATE TEMP TABLE dreps (
       drep_id text PRIMARY KEY, hex text, active boolean, voting_power_ada numeric,
       snapshot_epoch_no integer, updated_at timestamptz DEFAULT now());
+      CREATE TEMP TABLE sync_state (key text PRIMARY KEY, last_processed_id bigint DEFAULT 0, updated_at timestamptz);
       CREATE TEMP TABLE drep_epoch_stake (
       drep_id text, epoch_no integer, amount_lovelace bigint, snapshotted_at timestamptz,
+      active boolean DEFAULT true,
       UNIQUE(drep_id, epoch_no));
       CREATE TEMP TABLE proposals (
-      governance_type text, governance_description jsonb,
+      id text DEFAULT gen_random_uuid()::text, governance_type text, governance_description jsonb,
       ratified_epoch integer, enacted_epoch integer, dropped_epoch integer,
-      expired_epoch integer, expiration_epoch integer);`);
+      expired_epoch integer, expiration_epoch integer);
+      CREATE TEMP TABLE proposal_votes (id bigint, proposal_id text, voter text,
+        voter_role text, vote text, voting_power_lovelace bigint, updated_at timestamptz);`);
     });
     beforeEach(async () => {
-      await runner.query('TRUNCATE dreps, drep_epoch_stake, proposals');
+      await runner.query(
+        'TRUNCATE dreps, drep_epoch_stake, proposals, sync_state',
+      );
     });
     afterAll(async () => {
       await runner?.release();
@@ -62,7 +68,7 @@ describe.skipIf(!databaseUrl)(
       ('inactive', repeat('b',56), false, 999, 594, now()),
       ('drep_always_abstain', '', false, 4, 594, now()),
       ('drep_always_no_confidence', '', true, 5, 594, now());
-      INSERT INTO drep_epoch_stake VALUES
+      INSERT INTO drep_epoch_stake (drep_id,epoch_no,amount_lovelace,snapshotted_at) VALUES
       ('legacy',593,1000000,'2026-10-30T00:00:00Z'),
       ('cip129',594,2000001,'2026-11-01T00:00:00Z'),
       ('drep_always_abstain',594,4000000,'2026-11-01T00:00:00Z'),
@@ -196,6 +202,16 @@ describe.skipIf(!databaseUrl)(
           6,
         );
         expect(metrics.updatedAt).toBeNull();
+        expect(metrics.votingPowerConcentration).toEqual({
+          top10: 100,
+          top25: 100,
+          top50: 100,
+          top100: 100,
+        });
+        expect(metrics.drepTurnout).toMatchObject({
+          percentage: null,
+          actionCount: 0,
+        });
       } finally {
         await app.close();
       }

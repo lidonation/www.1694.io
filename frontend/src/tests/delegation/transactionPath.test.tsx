@@ -265,6 +265,20 @@ test.each([1, 2])(
     });
   },
 );
+test.each([-1, -3, -4])(
+  'wallet API error %s from submitTx reports that nothing was sent',
+  async (code) => {
+    const { wallet, hook, pending } = await setup();
+    wallet.submitTx.mockRejectedValue({ code, info: 'Account changed' });
+    await act(async () => {
+      await hook.result.current.handleWalletSign(wallet as any);
+    });
+    await expect(pending).resolves.toEqual({
+      status: 'failed',
+      reason: 'Account changed',
+    });
+  },
+);
 test('an uncertain submission response polls the same transaction instead of inviting a duplicate', async () => {
   const { wallet, hook, pending } = await setup();
   wallet.submitTx.mockRejectedValue(new Error('Connection lost'));

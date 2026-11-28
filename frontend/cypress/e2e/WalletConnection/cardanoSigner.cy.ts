@@ -49,8 +49,10 @@ for (const width of [375, 1280]) {
             signature: '84ab',
             signatureKey: 'a4ab',
             challengeId,
+            rememberMe: width === 375,
           });
           expect(req.body).not.to.have.property('file');
+          expect(req.body).not.to.have.property('expiresIn');
           requests++;
           signedIn = requests > 1;
           req.reply(
@@ -75,6 +77,19 @@ for (const width of [375, 1280]) {
         cy.get('header button[aria-label="Wallet"]').filter(':visible').click();
         cy.contains('[role="menuitem"]', 'Connect wallet').click();
         cy.contains('[role="tab"]', 'CardanoSigner').click();
+        cy.contains(
+          'label',
+          'Keep me signed in on this device for two weeks',
+        ).should('be.visible');
+        if (width === 375) {
+          cy.get('[role="checkbox"]').focus();
+          cy.press(Cypress.Keyboard.Keys.SPACE);
+        }
+        cy.get('[role="checkbox"]').should(
+          'have.attr',
+          'aria-checked',
+          width === 375 ? 'true' : 'false',
+        );
         cy.get('[role="dialog"]')
           .should('have.length', 1)
           .and(($d) => {

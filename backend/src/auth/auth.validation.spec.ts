@@ -86,6 +86,31 @@ describe('AuthController request validation', () => {
       expect(authService.unifiedLogin).toHaveBeenCalledWith(login);
     });
 
+    it.each([true, false])(
+      'accepts boolean rememberMe=%s but strips client durations',
+      async (rememberMe) => {
+        await http()
+          .post('/auth/login')
+          .send({ ...login, rememberMe, expiresIn: '100y', duration: 1 })
+          .expect(201);
+        expect(authService.unifiedLogin).toHaveBeenCalledWith({
+          ...login,
+          rememberMe,
+        });
+      },
+    );
+
+    it.each(['true', 'false', 1, 0, null, {}, []])(
+      'rejects a non-boolean rememberMe=%j before authentication',
+      async (rememberMe) => {
+        await http()
+          .post('/auth/login')
+          .send({ ...login, rememberMe })
+          .expect(400);
+        expect(authService.unifiedLogin).not.toHaveBeenCalled();
+      },
+    );
+
     it('requires bounded hex and a challenge only for CardanoSigner', async () => {
       const signer = {
         ...login,
