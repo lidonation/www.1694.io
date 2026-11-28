@@ -29,7 +29,10 @@ default is omitted, not pinned against future changes of browser language.
 The existing #251 proxy serves a noncached bare-address HTML document whose inline
 script redirects in the browser before loading the localized application. Explicit
 locale paths are never overridden. Language updates from other tabs change stored
-preference state, not the explicit URL. Language controls navigate deliberately.
+preference state, not the explicit URL. Language controls navigate deliberately
+through `useShellLanguage`; both header and dialog must display the active
+next-intl locale, not mistake the saved bare-address choice for the current
+route language. A stored language can legitimately differ from an explicit URL.
 
 ## Scope and provenance
 
