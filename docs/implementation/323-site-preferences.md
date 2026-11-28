@@ -50,8 +50,8 @@ old filter/last-tab cleanup to #291/#304. No backend changes or infrastructure.
 The theme adapter's `isSaved` now describes the shared entry. Header and mobile
 warning copy therefore names preferences, not just Theme: a language-only failure
 otherwise falsely said that Theme could not be saved. The existing polite status
-and retry stay in place. The new message uses the English source fallback in all
-six catalogs, with translation/community review in #336.
+and retry stay in place. The new message keeps draft translations in all six
+catalogs, replacing the previous Theme-only drafts; community review is #336.
 
 ## Verification and remaining gates
 

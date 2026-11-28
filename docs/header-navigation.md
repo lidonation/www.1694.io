@@ -29,11 +29,11 @@ Language choices use their native names. Switching uses next-intl's router
 and the locale-free pathname, preserving query and fragment. It writes only
 `language` through the shared seven-field preferences store, preserves valid
 sibling choices, discards unknown fields, recovers malformed entries and still
-navigates if storage is denied. No locale cookie is written. Theme choices call `useTheme`, preserving
-its local/system synchronization, storage recovery and cross-tab behavior.
-A failure saving any preference uses the shared warning and retry, not a second
-store. Its generic warning has English fallbacks in all catalogs; translation
-and community review remain in #336.
+navigates if storage is denied. No locale cookie is written. Theme choices call
+`useTheme`, preserving its local/system synchronization, storage recovery and
+cross-tab behavior. A failure saving any preference uses the shared warning and
+retry, not a second store. Its generic warning has draft translations in all
+catalogs; community review remains in #336.
 All shell copy lives in the six message catalogs; non-English additions remain
 draft translations pending community review.
 
