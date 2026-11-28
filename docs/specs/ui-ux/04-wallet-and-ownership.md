@@ -293,6 +293,31 @@ Decisions by Q under Darlington's delegation, 21 November 2026. He wrote: "Pleas
 | 11 | The last row of the menu for a session signed in with a login file | Decided 21 November 2026 by Q under Darlington's delegation ("Please make all decisions going forward and close all loops on your own"): a session signed in with a wallet ends its menu with "Sign out / switch wallet" (his words, row 6); a session signed in with a login file ends with "Sign out", since there is no wallet to switch | Section 10; spec 03, section 4.3 |
 | 12 | The order in which the language is chosen | Decided 21 November 2026 by Q under Darlington's delegation ("Please make all decisions going forward and close all loops on your own"): the URL path, then the stored choice, then the browser's default when it is a supported language, then English; no cookie. How it is done stays **(check: builder)** | Section 15.3 |
 
+### 14.1 Implementation verification, 28 November 2026 (#287)
+
+The historical design checks above are not application acceptance. The
+[wallet verification record](../../implementation/287-wallet-verification.md)
+records the production local build, fixture-backed Cypress results and a
+row-by-row source audit at release baseline `b759cef9`. Real Eternl on Preview,
+offline transaction signing, VoiceOver/NVDA and 200% browser zoom remain
+unverified. No deposit or wallet-copy claim was validated by a mock wallet.
+
+Section 5 describes the historical reusable login-file design. The current
+release instead exposes a **CardanoSigner** challenge/sign-local/paste-response
+flow; its browser coverage must not be reported as creating a reusable login
+file or completing real offline delegation. No design decision is silently
+reversed by this verification note.
+
+Section 8 remains the intended permission contract, not a security guarantee.
+The backend trace found missing reader/author binding covered by existing
+[#338](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/338),
+[#340](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/340) and
+[#342](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/342), plus a
+notification-recipient isolation gap recorded in the verification handoff.
+The source audit and isolated controller diagnostic do not replace the live
+visitor/non-owner/owner pass. These rows must not be signed off before their
+server checks and Preview acceptance are complete.
+
 ## 15. Site preferences
 
 Added on 19 November 2026 at Darlington's request: "in the wallet dropdown menu, users should be able to set the site preferences which will be persisted to local storage. explorer preferences, and 4 to 5 others that make sense." Design only. Boards `Preferences`, `Preferences: saved`, `Preferences: could not save` and `Preferences: reset to defaults` on page `13 Wallet and account`, each at 1280 and 375 px in light and dark; flow "Set preferences" in View mode. Penpot revision 768; redrawn with the seventh group at revision 1693 (section 15.11).
