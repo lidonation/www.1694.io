@@ -36,6 +36,7 @@ function rows() {
       <DirectoryDRepId id={id} name="YUTA" />
       <DirectoryDRepId id={other} />
       <button>Outside</button>
+      <p>Inert text</p>
     </>,
   );
 }
@@ -88,12 +89,29 @@ test('opens on press only, names the panel, and restores ID focus on Escape', as
   expect(screen.queryByRole('dialog')).toBeNull();
 });
 
-test('outside press closes the panel and returns focus to its ID', async () => {
+test('outside press on inert content closes the panel and returns focus to its ID', async () => {
   rows();
   const trigger = screen.getByRole('button', {
     name: `Show full DRep ID ${named}`,
   });
   fireEvent.click(trigger);
+  const panel = await screen.findByRole('dialog');
+  await waitFor(() => expect(panel).toHaveFocus());
+  const inert = screen.getByText('Inert text');
+  fireEvent.pointerDown(inert, { button: 0 });
+  await Promise.resolve();
+  act(() => panel.blur());
+  fireEvent.pointerUp(inert, { button: 0 });
+  fireEvent.click(inert);
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  await waitFor(() => expect(trigger).toHaveFocus());
+});
+
+test('outside press on another control closes the panel without taking focus from it', async () => {
+  rows();
+  fireEvent.click(
+    screen.getByRole('button', { name: `Show full DRep ID ${named}` }),
+  );
   const panel = await screen.findByRole('dialog');
   await waitFor(() => expect(panel).toHaveFocus());
   const outside = screen.getByRole('button', { name: 'Outside' });
@@ -103,7 +121,8 @@ test('outside press closes the panel and returns focus to its ID', async () => {
   fireEvent.pointerUp(outside, { button: 0 });
   fireEvent.click(outside);
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-  await waitFor(() => expect(trigger).toHaveFocus());
+  await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
+  expect(outside).toHaveFocus();
 });
 
 test('failed clipboard write reveals selectable ID; panel copy uses the same row confirmation', async () => {

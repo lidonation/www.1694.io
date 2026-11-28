@@ -103,9 +103,7 @@ function IdControls({ id, name }: DirectoryDRepIdProps) {
         onOpenChange={(next, details) => {
           restoreFocus.current =
             !next &&
-            (['escape-key', 'outside-press', 'close-press'].includes(
-              details.reason,
-            ) ||
+            (['escape-key', 'outside-press'].includes(details.reason) ||
               (details.reason === 'focus-out' &&
                 details.source !== 'keyboard'));
           setOpen(next);
@@ -116,12 +114,13 @@ function IdControls({ id, name }: DirectoryDRepIdProps) {
             const scope = lifetime.current;
             clearTimeout(scope.focusTimer);
             // Native pointer focus defaults run after the microtask checkpoint.
+            // Restore only when focus was lost, never from a control the
+            // person pressed (another ID, the search field, a link).
             scope.focusTimer = setTimeout(() => {
               const button = trigger.current;
-              const anotherPanel = button?.ownerDocument.querySelector(
-                '[data-directory-id-panel][data-open]',
-              );
-              if (scope.active && !anotherPanel) button?.focus();
+              const active = button?.ownerDocument.activeElement;
+              const lost = !active || active === active.ownerDocument.body;
+              if (scope.active && lost) button?.focus();
             }, 0);
           }
         }}
@@ -135,10 +134,9 @@ function IdControls({ id, name }: DirectoryDRepIdProps) {
             focusRing,
           )}
         >
-          <span dir="ltr">{shortenDRepId(id)}</span>
+          <span dir="ltr">{shortId}</span>
         </PopoverTrigger>
         <PopoverContent
-          data-directory-id-panel=""
           side="bottom"
           align="start"
           sideOffset={4}

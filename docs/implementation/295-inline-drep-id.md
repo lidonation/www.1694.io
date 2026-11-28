@@ -52,9 +52,11 @@ the path; manual diff/caller review substitutes, not a claimed graph pass.
 Review corrections: include the shortened ID after a supplied name so equal
 DRep names do not produce equal control names. Outside dismissal restores focus
 in the next task after the SDK's completion callback, avoiding native pointer
-focus defaults that run after the microtask checkpoint. Pending focus work is
-cancelled on unmount and does not steal focus from a newly opened row panel. Keyboard focus-out must not restore it,
-so Tab remains free to leave. Native Chromium Enter and Space were exercised
+focus defaults that run after the microtask checkpoint. It restores focus only
+when focus was lost to the page body: a press on another focusable control (a
+different ID, the search field, a link) keeps focus there. Pending focus work is
+cancelled on unmount. Keyboard focus-out must not restore it, so Tab remains
+free to leave. Native Chromium Enter and Space were exercised
 separately from Cypress: Enter simulation did not activate the trigger in this
 runner. The retained Cypress test opens by pointer and exercises native Tab
 exit; separate Chromium execution proved native Enter and Space activation.
