@@ -1038,19 +1038,13 @@ export class DrepService {
   }
 
   async getGovernanceParticipation(voterId: string) {
-    if (!voterId) return null;
-
     try {
       return await this.drepRepository.getGovernanceParticipation(voterId);
-    } catch (error) {
-      console.error(
-        `Error getting governance participation for ${voterId}:`,
-        error,
+    } catch {
+      throw new HttpException(
+        { participation: null, reason: 'lookup_failed' },
+        HttpStatus.SERVICE_UNAVAILABLE,
       );
-      return {
-        governance_vote_count: 0,
-        delegation_vote_count: 0,
-      };
     }
   }
 
