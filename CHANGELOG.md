@@ -17,7 +17,6 @@ changes.
 ### Added
 
 - Seven browser-only site preferences share one validated sparse versioned entry, blocked-storage memory/retry/reset and cross-tab updates; header theme and language use the same store (#323).
-
 - Shared governance tally contract, action/security eligibility, exact-epoch thresholds and batch vote facts across Votes, timelines, voter impact and proposal detail (#320). Historical ledger distributions and committee state remain unavailable; this work is not rollout-ready.
 - Public voter Overview now has a shared mono-address frame, locale-preserving navigation, explicit delegation kinds, safe history links, copy feedback and distinct loading, retry, not-found and unavailable states. Voter routes are explicitly nonindexed; verified lifetime summary totals remain unavailable (#309).
 
