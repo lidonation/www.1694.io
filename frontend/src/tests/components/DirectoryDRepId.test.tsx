@@ -98,6 +98,7 @@ test('outside press closes the panel and returns focus to its ID', async () => {
   await waitFor(() => expect(panel).toHaveFocus());
   const outside = screen.getByRole('button', { name: 'Outside' });
   fireEvent.pointerDown(outside, { button: 0 });
+  await Promise.resolve();
   act(() => outside.focus());
   fireEvent.pointerUp(outside, { button: 0 });
   fireEvent.click(outside);
@@ -178,4 +179,23 @@ test('DReps sharing a name still have distinct copy controls', () => {
   expect(
     new Set(buttons.map((button) => button.getAttribute('aria-label'))).size,
   ).toBe(2);
+});
+
+test('opening another row ID does not let the previous close steal its focus', async () => {
+  rows();
+  fireEvent.click(
+    screen.getByRole('button', { name: `Show full DRep ID ${named}` }),
+  );
+  await screen.findByRole('dialog');
+  const next = screen.getByRole('button', {
+    name: `Show full DRep ID ${shortenDRepId(other)}`,
+  });
+  fireEvent.pointerDown(next, { button: 0 });
+  act(() => next.focus());
+  fireEvent.pointerUp(next, { button: 0 });
+  fireEvent.click(next);
+  await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
+  const panel = screen.getByRole('dialog');
+  expect(panel).toHaveTextContent(other);
+  expect(panel).toHaveFocus();
 });

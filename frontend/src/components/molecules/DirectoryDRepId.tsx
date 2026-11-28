@@ -32,6 +32,7 @@ function IdControls({ id, name }: DirectoryDRepIdProps) {
     active: true,
     request: 0,
     timer: undefined as ReturnType<typeof setTimeout> | undefined,
+    focusTimer: undefined as ReturnType<typeof setTimeout> | undefined,
   });
   const restoreFocus = useRef(false);
 
@@ -42,6 +43,7 @@ function IdControls({ id, name }: DirectoryDRepIdProps) {
       scope.active = false;
       scope.request++;
       clearTimeout(scope.timer);
+      clearTimeout(scope.focusTimer);
     };
   }, []);
 
@@ -111,7 +113,16 @@ function IdControls({ id, name }: DirectoryDRepIdProps) {
         onOpenChangeComplete={(next) => {
           if (!next && restoreFocus.current) {
             restoreFocus.current = false;
-            queueMicrotask(() => trigger.current?.focus());
+            const scope = lifetime.current;
+            clearTimeout(scope.focusTimer);
+            // Native pointer focus defaults run after the microtask checkpoint.
+            scope.focusTimer = setTimeout(() => {
+              const button = trigger.current;
+              const anotherPanel = button?.ownerDocument.querySelector(
+                '[data-directory-id-panel][data-open]',
+              );
+              if (scope.active && !anotherPanel) button?.focus();
+            }, 0);
           }
         }}
       >
@@ -127,6 +138,7 @@ function IdControls({ id, name }: DirectoryDRepIdProps) {
           <span dir="ltr">{shortenDRepId(id)}</span>
         </PopoverTrigger>
         <PopoverContent
+          data-directory-id-panel=""
           side="bottom"
           align="start"
           sideOffset={4}
