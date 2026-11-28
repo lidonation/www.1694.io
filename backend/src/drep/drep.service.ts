@@ -1,3 +1,5 @@
+import { MetadataFetcher, MetadataFetchError } from './metadata-fetcher';
+import { hostedMetadataSchema } from './metadata-document.schema';
 import {
   HttpException,
   HttpStatus,
@@ -28,8 +30,6 @@ import {
   DRepTimelineParams,
   EpochActivityResponse,
   IPFSResponse,
-  LoggerMessage,
-  MetadataStandard,
   MetadataValidationStatus,
   TimelineEntry,
   TimelineFilters,
@@ -65,6 +65,7 @@ export class DrepService {
     private readonly ipfsService: IpfsService,
     private readonly blockfrostService: BlockfrostService,
     private readonly miscService: MiscellaneousService,
+    private readonly metadataFetcher: MetadataFetcher,
   ) {}
 
   async getAllDReps(
@@ -783,40 +784,42 @@ export class DrepService {
   async validateMetadata({
     hash,
     url,
-    standard = MetadataStandard.CIP100,
-  }: ValidateMetadataDTO): Promise<
-    Observable<AxiosResponse<ValidateMetadataResult, any>>
-  > {
-    let status: MetadataValidationStatus | undefined;
-    let metadata: any = null;
+  }: ValidateMetadataDTO): Promise<ValidateMetadataResult> {
     try {
-      const { data } = await firstValueFrom(
-        this.httpService.get(url).pipe(
-          catchError(() => {
-            throw MetadataValidationStatus.URL_NOT_FOUND;
-          }),
-        ),
-      );
-
-      Logger.debug(LoggerMessage.METADATA_DATA, data);
-
-      const hashedMetadata = blake.blake2bHex(
-        JSON.stringify(data),
-        undefined,
-        32,
-      );
-      if (hashedMetadata !== hash) {
-        throw MetadataValidationStatus.INVALID_HASH;
+      const bytes = await this.metadataFetcher.fetch(url);
+      try {
+        const text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+        hostedMetadataSchema.parse(JSON.parse(text));
+      } catch {
+        return {
+          valid: false,
+          status: MetadataValidationStatus.INCORRECT_FORMAT,
+        };
       }
-      metadata = data;
+      if (blake.blake2bHex(bytes, undefined, 32) !== hash.toLowerCase()) {
+        return { valid: false, status: MetadataValidationStatus.INVALID_HASH };
+      }
+      return { valid: true };
     } catch (error) {
-      Logger.error(LoggerMessage.METADATA_VALIDATION_ERROR, error);
-      if (Object.values(MetadataValidationStatus).includes(error)) {
-        status = error as MetadataValidationStatus;
-      }
+      const status =
+        error instanceof MetadataFetchError
+          ? error.status
+          : MetadataValidationStatus.URL_NOT_FOUND;
+      // Log the reason only: the URL is user-supplied and may carry secrets.
+      const reason =
+        error instanceof MetadataFetchError
+          ? error.status
+          : String(
+              (error as NodeJS.ErrnoException)?.code ??
+                (error as Error)?.name ??
+                'unknown',
+            );
+      Logger.warn(
+        `Metadata fetch failed (${reason}); returned ${status}`,
+        DrepService.name,
+      );
+      return { valid: false, status };
     }
-
-    return { status, valid: !status, metadata } as any;
   }
 
   async saveMetadata(metadata: any) {

@@ -13,6 +13,7 @@ import {
 import { DRepClaimQueueEvents } from './listeners/queue.events';
 import { BlockfrostModule } from '../blockfrost/blockfrost.module';
 import { GovernanceModule } from '../governance/governance.module';
+import { redisConnectionOptions } from '../common/redis-connection';
 
 @Global()
 @Module({
@@ -22,11 +23,7 @@ import { GovernanceModule } from '../governance/governance.module';
     BullModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
-        connection: {
-          host: configService.get<string>('REDIS_HOST') || 'localhost',
-          port: configService.get<number>('REDIS_PORT') || 6379,
-          password: configService.get<string>('REDIS_PASSWORD'),
-        },
+        connection: redisConnectionOptions(configService),
         defaultJobOptions: {
           removeOnComplete: {
             age: MAX_COMPLETED_JOB_AGE,
