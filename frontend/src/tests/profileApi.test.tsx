@@ -74,6 +74,24 @@ describe('profile API consumers', () => {
     expect(screen.queryByText('₳ 0')).not.toBeInTheDocument();
     expect(screen.getByText('Not available')).toBeInTheDocument();
   });
+  it('does not call a DRep identity undelegated when delegation does not apply', () => {
+    renderUi(
+      <VoterWalletStats
+        voterData={{
+          ...voter(),
+          isDelegated: false,
+          current_delegation: {
+            kind: 'none',
+            drep_id: null,
+            source: 'not_applicable',
+          },
+        }}
+        isVoterDataLoading={false}
+      />,
+    );
+    expect(screen.queryByText('Not Delegated')).not.toBeInTheDocument();
+    expect(screen.getByText('Not applicable')).toBeInTheDocument();
+  });
 });
 
 it('renders scoped participation with text rather than making the bar the only content', () => {

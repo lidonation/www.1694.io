@@ -31,6 +31,8 @@ const VoterWalletStats = ({
   );
   if (voterData?.current_delegation?.source === 'unavailable')
     status = <p>Not available</p>;
+  if (voterData?.current_delegation?.source === 'not_applicable')
+    status = <p>Not applicable</p>;
   if (isVoterDataLoading) status = <Skeleton width={100} height={32} />;
 
   return (
