@@ -346,6 +346,8 @@ test('paging preserves the URL and waits for the new response before focusing th
     expect(document.activeElement).not.toBe(
       document.getElementById('directory-result-count'),
     );
+    // Next commits the new URL together with the new server props.
+    navigation.params = 's=ada&sort=votes&order=asc&page=2';
     mockDReps.currentPage = 2;
     rerender(
       <DRepsTable
@@ -366,14 +368,18 @@ test('loading, empty and failed responses stay usable without pagination', () =>
   const original = mockDReps.data;
   queryResult.loading = true;
   const { rerender } = render(<DRepsTable />);
-  expect(screen.getByLabelText('Loading DReps')).toBeInTheDocument();
+  expect(screen.getByRole('status')).toBeInTheDocument();
   queryResult.loading = false;
   mockDReps.data = [];
   rerender(<DRepsTable />);
-  expect(screen.getByText('No DReps to show for now...')).toBeInTheDocument();
+  expect(
+    screen.getByRole('heading', { name: 'No DReps match' }),
+  ).toBeInTheDocument();
   queryResult.error = true;
   rerender(<DRepsTable />);
-  expect(screen.getByRole('alert')).toHaveTextContent('An error occurred');
+  expect(screen.getByRole('alert')).toHaveTextContent(
+    'We could not load the DReps',
+  );
   expect(
     screen.queryByRole('navigation', { name: 'Pagination' }),
   ).not.toBeInTheDocument();

@@ -20,6 +20,7 @@ changes.
 
 - Row-local, announced DRep ID copy confirmation and a selectable, keyboard-dismissible full-ID panel, including clipboard-refusal recovery without a directory toast (#295).
 
+- DRep directory recovery states: shaped loading/paging placeholders, query-aware empty results, retryable errors, shared home/directory freshness checks and per-row metadata availability with a half-page warning (#296).
 - Mark the signed-in delegator’s DRep in the directory, retain automatic-option accents, and link to off-page delegations (#297).
 
 - Responsive DRep directory: six-column desktop and three-column tablet tables, phone cards, automatic-option identity/theme, stable locale profile links, exact-figure tooltips, URL heading sort and list-focused pagination (#294).
