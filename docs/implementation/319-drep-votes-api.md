@@ -70,6 +70,8 @@ Blockfrost schema has no anchor in either votes response. CBOR supplies the
 matched key/script DRep + action transaction/index + vote's own anchor. Its body
 hash must equal the requested transaction hash. Cache at most 100 transactions
 per worker invocation; no direct provider bypass or full-resync command.
+A stored vote that already has its transaction, position, anchor read, time and
+epoch makes no provider call on later runs; only its voting power is refreshed.
 The same proposal/voter row is replaced only at a newer or equal slot/transaction
 position. A legacy row without position is resolved before accepting an older
 replay, even if its previous time was null. Removing an anchor clears both fields.
@@ -84,8 +86,11 @@ Until the first completed run after rollout, provenance is null, not fresh.
 The compatibility card uses `GET /dreps/vote-rationale?url=...&hash=...`, never
 the legacy unconstrained metadata URL proxy. The existing MetadataFetcher pins
 public DNS addresses, bounds redirects/time/bytes and restricts schemes. Content
-must match the anchor's Blake2b-256 hash before JSON is returned. Fetch/hash/parse
-failures show unavailable and never remove or replace the original stored anchor.
+must match the anchor's Blake2b-256 hash before JSON is returned. Only a url/hash
+pair recorded on a stored DRep vote is fetched (404 otherwise, via a partial index
+on `anchor_hash`), so the endpoint is not an open fetch proxy. Verified content is
+kept in a 200-entry in-process cache. Fetch/hash/parse failures return 502, show
+unavailable and never remove or replace the original stored anchor.
 HTTP/private anchors remain recorded but cannot be fetched by this hardened path.
 IPFS content needs the already-supported HTTPS gateway configuration.
 
