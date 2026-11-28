@@ -358,9 +358,8 @@ test('owner actions use the known profile, initialize existing edit flow, and cl
   expect(state.setUserInfo).toHaveBeenCalledWith({
     dRepClaimInfo: { dRepIDToClaimBech32: 'drep1owned' },
   });
-  expect(localStorage.getItem('account-draft:1:stake1wallet:isUpdating')).toBe(
-    'true',
-  );
+  // Starting an edit creates no draft: only Save draft writes one.
+  expect(localStorage.length).toBe(0);
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 });
 

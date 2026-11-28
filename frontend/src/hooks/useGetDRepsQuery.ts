@@ -15,7 +15,7 @@ export const useGetDRepsQuery = (
   type?: string,
   initialData?: Awaited<ReturnType<typeof getDReps>>,
 ) => {
-  const { data, isLoading, isError } = useQuery({
+  const { data, isLoading, isError, isFetching, refetch } = useQuery({
     queryKey: [
       QUERY_KEYS.getAllDRepsKey,
       s,
@@ -45,5 +45,11 @@ export const useGetDRepsQuery = (
     refetchOnWindowFocus: false,
   });
 
-  return { DReps: data, isDRepsLoading: isLoading, isError };
+  return {
+    DReps: data,
+    isDRepsLoading: isLoading,
+    isDRepsFetching: isFetching,
+    isError,
+    refetchDReps: refetch,
+  };
 };

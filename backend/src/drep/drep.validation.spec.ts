@@ -34,6 +34,7 @@ describe('DrepController request validation', () => {
     validateMetadata: vi.fn(async () => ({ valid: true })),
     saveMetadata: vi.fn(async () => ({})),
     getDrepDelegatorsWithVotingPower: vi.fn(async () => ({})),
+    getVoteRationale: vi.fn(async () => ({})),
     getDRepVotedGovActions: vi.fn(async () => ({})),
     getStats: vi.fn(async () => ({})),
   };
@@ -107,6 +108,47 @@ describe('DrepController request validation', () => {
       const res = await http().get('/dreps').query(query).expect(400);
       expectValidationError(res.body, 'query', path);
     });
+  });
+
+  it('requires the on-chain anchor hash for safe rationale content fetching', async () => {
+    await http()
+      .get('/dreps/vote-rationale')
+      .query({ url: 'https://example.test/vote', hash: 'a'.repeat(64) })
+      .expect(200);
+    expect(drepService.getVoteRationale).toHaveBeenCalledWith(
+      'https://example.test/vote',
+      'a'.repeat(64),
+    );
+    await http()
+      .get('/dreps/vote-rationale')
+      .query({ url: 'https://example.test/vote' })
+      .expect(400);
+  });
+
+  it('passes combined voting filters through and rejects invalid filters at HTTP boundary', async () => {
+    await http()
+      .get('/dreps/drep1x/gov-actions-votes')
+      .query({
+        vote: 'did_not_vote',
+        actionType: 'info_action',
+        status: 'voting_open',
+      })
+      .expect(200);
+    expect(drepService.getDRepVotedGovActions).toHaveBeenCalledWith(
+      'drep1x',
+      1,
+      5,
+      {
+        vote: 'did_not_vote',
+        actionType: 'info_action',
+        status: 'voting_open',
+      },
+    );
+    const res = await http()
+      .get('/dreps/drep1x/gov-actions-votes')
+      .query({ status: 'invalid' })
+      .expect(400);
+    expectValidationError(res.body, 'query', 'status');
   });
 
   it('GET /dreps/verify-ownership requires both ids', async () => {
@@ -320,7 +362,7 @@ describe('DrepController request validation', () => {
 
   it.each([
     ['delegators', 24],
-    ['gov-actions-votes', 6],
+    ['gov-actions-votes', 5],
   ])('GET /dreps/:voterId/%s defaults perPage to %i', async (path, perPage) => {
     await http().get(`/dreps/drep1x/${path}`).expect(200);
     const method =
@@ -331,7 +373,7 @@ describe('DrepController request validation', () => {
       'drep1x',
       1,
       perPage,
-      ...(path === 'delegators' ? [undefined, undefined] : []),
+      ...(path === 'delegators' ? [undefined, undefined] : [{}]),
     );
     const res = await http()
       .get(`/dreps/drep1x/${path}`)

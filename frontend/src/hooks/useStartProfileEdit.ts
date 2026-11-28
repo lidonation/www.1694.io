@@ -1,12 +1,9 @@
 'use client';
 import { useContext, type MouseEvent } from 'react';
-import { useAccountDraftKey } from '@/hooks/useAccountDraftKey';
 import { useWallet } from '@/context/globalContext';
-import { setItemToLocalStorage } from '@/lib';
 import { UnsavedChangesContext } from '@/components/providers/UnsavedChangesProvider';
 
 export function useStartProfileEdit(profileId?: string | null) {
-  const draftKey = useAccountDraftKey();
   const { setUserInfo, currentLocale } = useWallet();
   const registry = useContext(UnsavedChangesContext);
   return (event?: MouseEvent<HTMLElement>, onNavigate?: () => void) => {
@@ -24,7 +21,6 @@ export function useStartProfileEdit(profileId?: string | null) {
     }
     const initialize = () => {
       setUserInfo({ dRepClaimInfo: { dRepIDToClaimBech32: profileId } });
-      setItemToLocalStorage(draftKey('isUpdating'), true);
       onNavigate?.();
     };
     if (registry)

@@ -1,8 +1,10 @@
+import { BlockfrostModule } from 'src/blockfrost/blockfrost.module';
 import { Module } from '@nestjs/common';
 import { ProposalsController } from './proposals.controller';
 import { ProposalsService } from './proposals.service';
 
 @Module({
+  imports: [BlockfrostModule],
   controllers: [ProposalsController],
   providers: [ProposalsService],
 })

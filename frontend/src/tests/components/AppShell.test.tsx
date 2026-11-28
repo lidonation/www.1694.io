@@ -59,9 +59,9 @@ test.each([
   ['voter', () => import('@/app/[locale]/voters/[voterId]/loading')],
 ] as const)(
   'keeps one shell and one heading around the %s loading fallback',
-  async (_, load) => {
+  async (section, load) => {
     const { default: Loading } = await load();
-    expect(Loading).toBe(RouteLoading);
+    expect(Loading, section).toBe(RouteLoading);
     render(
       <AppShell>
         <NextIntlClientProvider locale="en" messages={messages}>

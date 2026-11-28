@@ -347,3 +347,13 @@ test.each([
     );
   },
 );
+
+test.each([
+  ['a scripted DRep', { type: 'scripted' }],
+  ['an automatic option', { type: 'voting_option' }],
+] as const)('%s never gets the owner side bar', (_, kind) => {
+  m.ownership = 'owner-claimed';
+  view({ drep: { ...record(idA), ...kind } as SingleDRep });
+  expect(screen.getByText('Tab content')).toBeVisible();
+  expect(screen.queryByText('Owner actions')).not.toBeInTheDocument();
+});

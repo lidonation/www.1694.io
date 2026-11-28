@@ -1,3 +1,4 @@
+import type { CurrentDelegation } from './profile-api.types';
 export type StakeKeys = {
   stakeKey: string;
   stakeKeyBech32: string;
@@ -113,11 +114,25 @@ export type NodeBlockRes = {
   op_cert_counter: string;
 };
 export interface VoterData {
+  history_available?: boolean;
   address: string;
-  total_stake: number;
-  drep_id: string;
+  total_stake: number | null;
+  drep_id: string | null;
+  current_delegation: CurrentDelegation;
   stake_address: string;
-  delegationHistory: any[];
+  delegationHistory: {
+    drep_id?: string;
+    stake_address?: string;
+    amount?: string | null;
+    timestamp?: Date | string;
+    type?: string;
+    is_current: boolean;
+    has_script?: boolean;
+    chain_id?: string;
+    tx_hash?: string;
+    delegation_epoch?: number;
+    event_id?: string;
+  }[];
   isDelegated: boolean;
 }
 export type DRepRegistrationData = {

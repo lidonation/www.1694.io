@@ -96,6 +96,7 @@ try {
   ) {
     throw new Error("CYPRESS_BASE_URL must be an HTTP loopback origin");
   }
+  env.PORT = url.port || "80";
   // Never accidentally test an unrelated server already occupying the port.
   const { createServer } = await import("node:net");
   const probe = createServer();

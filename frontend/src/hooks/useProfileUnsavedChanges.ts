@@ -67,7 +67,6 @@ export function useProfileUnsavedChanges(active: boolean, drepId?: string) {
     useCallback(() => {
       try {
         return [
-          'isUpdating',
           `form:new-profile:${drepId ?? ''}`,
           `form:update-profile:${drepId ?? ''}`,
         ].some((key) => {

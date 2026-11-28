@@ -245,7 +245,6 @@ test('a restored target initializes in StrictMode instead of being skipped by an
     'stake-account-A:drep_id_claim_data',
     JSON.stringify('profile-A'),
   );
-  localStorage.setItem('stake-account-A:isUpdating', JSON.stringify(true));
   renderUi(
     <StrictMode>
       <GlobalProvider>

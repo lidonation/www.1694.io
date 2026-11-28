@@ -29,13 +29,13 @@ vi.mock('@/components/directory/DirectoryFigures', () => ({
 vi.mock('@/components/molecules/DirectoryToolbar', () => ({
   default: () => <div data-testid="toolbar" />,
 }));
-vi.mock('@/components/molecules/DRepsTable', () => ({
-  default: (props) => (
+vi.mock('@/components/directory/DirectoryResults', () => ({
+  DirectoryResults: ({ state }) => (
     <div
       data-testid="table"
-      data-page={props.page}
-      data-sort={props.sort}
-      data-order={props.order}
+      data-page={state.page}
+      data-sort={state.sort}
+      data-order={state.order}
     />
   ),
 }));

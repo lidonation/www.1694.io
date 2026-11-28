@@ -103,28 +103,17 @@ describe('Profile frame (#304)', () => {
     );
   });
 
-  it('does not call a failed lookup unknown, and keeps the navigation usable', () => {
-    let failing = true;
-    cy.intercept('GET', '**/api/dreps/*/voter', (request) => {
-      if (failing) request.continue();
-      else request.reply({ statusCode: 404, body: {} });
-    });
-    cy.viewport(1280, 900);
-    cy.visit(`/en/dreps/${down}/delegators`);
-    cy.get('main [data-system-page="error"]', { timeout: 20000 })
-      .should('contain.text', 'We could not load this profile')
-      .and('contain.text', 'Your wallet and settings are not affected.');
-    cy.get('main h1').should('have.length', 1);
-    cy.get('[data-system-page="unknown-drep"]').should('not.exist');
-    links().should('have.length', 5);
-    current().should('have.text', 'Delegators');
-    cy.then(() => {
-      failing = false;
-    });
-    cy.contains('button', 'Try again').click();
-    cy.get('[data-system-page="unknown-drep"]', { timeout: 20000 }).should(
+  it('answers 503 for a direct visit the API cannot answer, never the unknown-DRep page', () => {
+    // #306 owns the direct-visit status; the frame's in-place could-not-load
+    // state for in-app navigation is covered by drepProfileLayout.test.tsx.
+    cy.request({ url: `/en/dreps/${down}/delegators`, failOnStatusCode: false })
+      .its('status')
+      .should('eq', 503);
+    cy.visit(`/en/dreps/${down}/delegators`, { failOnStatusCode: false });
+    cy.get('main [data-system-page="error"]', { timeout: 20000 }).should(
       'be.visible',
     );
+    cy.get('[data-system-page="unknown-drep"]').should('not.exist');
   });
 
   it('answers 404 for an unknown DRep on every tab and shows the unknown-DRep page', () => {

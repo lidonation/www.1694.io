@@ -1,20 +1,21 @@
 'use client';
 import { useMarkWorkSaved } from '@/hooks/useUnsavedChanges';
-import { useAccountDraftKey } from '@/hooks/useAccountDraftKey';
+import {
+  useProfileDraft,
+  useProfileDraftDocument,
+} from '@/hooks/useProfileDraft';
 import React, { useEffect, useState } from 'react';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { useGlobalNotifications } from '@/context/globalNotificationContext';
 import ProfileSubmitArea from '../atoms/ProfileSubmitArea';
-import { getItemFromLocalStorage, removeItemFromLocalStorage } from '@/lib';
 import MetadataEditor from '../atoms/MetadataEditor';
 import MetadataViewer from '../atoms/MetadataViewer';
 import Button from '../atoms/Button';
 import SubmitMetadataModal from '../atoms/SubmitMetadataModal';
 import { useRouter } from 'next/navigation';
 import { renderJSONLDToJSONArr } from '@/lib/metadataProcessor';
-import { deleteItemFromIndexedDB } from '@/lib/indexedDb';
 import CopyToClipboard from '../atoms/CopyToClipboard';
 import { ProfileWorkflowStepKey } from '@/lib/enums';
 import { useWallet } from '@/context/globalContext';
@@ -24,32 +25,37 @@ const FormSchema = z.object({
 type InputType = z.infer<typeof FormSchema>;
 
 const UpdateProfileStep4 = () => {
-  const draftKey = useAccountDraftKey();
   const markWorkSaved = useMarkWorkSaved();
   const {
     user: {
-      dRepClaimInfo: { dRepIDToClaimBech32, dRepToBeClaimedJsonLd },
+      dRepClaimInfo: {
+        dRepIDToClaimBech32,
+        dRepToBeClaimedJsonLd,
+        dRepToBeClaimedJsonLdHash,
+      },
     },
     setUserInfo,
-    handleRefreshUserJsonLd,
   } = useWallet();
+  const draft = useProfileDraft(dRepIDToClaimBech32);
+  const draftDocument = useProfileDraftDocument(draft.draft?.values);
+  // Review shows what would be published: the draft when there is one.
+  const reviewed = draftDocument ?? dRepToBeClaimedJsonLd;
   const { handleSubmit, setValue } = useForm<InputType>({
     resolver: zodResolver(FormSchema),
   });
   const router = useRouter();
   const [canEdit, setCanEdit] = useState(false);
-  const { addChangesSavedAlert, addSuccessAlert } = useGlobalNotifications();
+  const { addSuccessAlert } = useGlobalNotifications();
   const [isMetadataLoading, setIsMetadataLoading] = useState(false);
   const [metadataJson, setMetadataJson] = useState(null);
   const [metadataError, setMetadataError] = useState<string | null>(null);
   const [metadata, setMetadata] = useState<any>(null);
   const [isSubmittingMetadata, setIsSubmittingMetadata] = useState(false);
-  const [refresh, setRefresh] = useState(false);
 
   useEffect(() => {
     const processMetadata = async () => {
       try {
-        if (!dRepToBeClaimedJsonLd) {
+        if (!reviewed) {
           setUserInfo({
             dRepClaimProgress: {
               [ProfileWorkflowStepKey.REVIEW]: 'pending',
@@ -58,9 +64,9 @@ const UpdateProfileStep4 = () => {
           return;
         }
         setIsMetadataLoading(true);
-        const convertedMetadata = renderJSONLDToJSONArr(dRepToBeClaimedJsonLd);
+        const convertedMetadata = renderJSONLDToJSONArr(reviewed);
         setMetadataJson(convertedMetadata);
-        setMetadata(dRepToBeClaimedJsonLd);
+        setMetadata(reviewed);
         setValue('metadata', JSON.stringify(convertedMetadata));
         setUserInfo({
           dRepClaimProgress: {
@@ -92,28 +98,15 @@ const UpdateProfileStep4 = () => {
         });
       }
     };
-  }, [dRepToBeClaimedJsonLd, refresh]);
+  }, [reviewed]);
 
-  const resetDraft = async () => {
-    removeItemFromLocalStorage(draftKey('isUpdating'));
-    await deleteItemFromIndexedDB(draftKey('metadataJsonLd'));
-    await deleteItemFromIndexedDB(draftKey('metadataJsonHash'));
-  };
-
-  const saveProfile: SubmitHandler<InputType> = async (data) => {
-    try {
-      //is local change
-      if (getItemFromLocalStorage(draftKey('isUpdating'))) {
-        setIsSubmittingMetadata(true);
-      } else {
-        //just redirect to success page
-        markWorkSaved?.();
-        router.push('/dreps/workflow/profile/success');
-      }
-      addChangesSavedAlert();
-    } catch (error) {
-      console.log(error);
+  const saveProfile: SubmitHandler<InputType> = () => {
+    if (draft.draft) {
+      setIsSubmittingMetadata(true);
+      return;
     }
+    markWorkSaved?.();
+    router.push('/dreps/workflow/profile/success');
   };
   const onError = (err) => {
     console.log(err);
@@ -123,7 +116,7 @@ const UpdateProfileStep4 = () => {
     addSuccessAlert(
       'Metadata updated successfully. It will probably take a few minutes to reflect',
     );
-    resetDraft();
+    void draft.retire();
     markWorkSaved?.();
 
     if (hash) {
@@ -158,6 +151,12 @@ const UpdateProfileStep4 = () => {
           metadataError={metadataError}
           isMetadataLoading={isMetadataLoading}
         />
+        {draft.draft?.image && (
+          <p className="text-sm text-gray-800">
+            You chose a new picture. It stays on this device and is uploaded
+            only when you publish.
+          </p>
+        )}
         <Button className="w-fit" handleClick={() => setCanEdit(true)}>
           Edit Metadata
         </Button>
@@ -170,10 +169,9 @@ const UpdateProfileStep4 = () => {
                 setCanEdit(false);
               }}
               initialMetadata={metadataJson}
-              onSuccessfulSubmit={() => {
-                handleRefreshUserJsonLd();
-                setRefresh(!refresh);
-              }}
+              onSuccessfulSubmit={() => undefined}
+              drepId={dRepIDToClaimBech32}
+              baseHash={dRepToBeClaimedJsonLdHash ?? null}
             />
           )}
           {isSubmittingMetadata && (
@@ -181,6 +179,7 @@ const UpdateProfileStep4 = () => {
               onClose={() => setIsSubmittingMetadata(false)}
               onSuccessfulSubmit={handleSuccessfulSubmit}
               metadataType="drepUpdate"
+              drepId={dRepIDToClaimBech32}
             />
           )}
         </div>

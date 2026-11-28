@@ -421,6 +421,20 @@ export class BlockfrostService {
     });
   }
 
+  async getTransactionCbor(txHash: string): Promise<{ cbor: string }> {
+    return this.executeWithFallback({
+      method: 'GET',
+      endpoint: `/txs/${txHash}/cbor`,
+    });
+  }
+
+  async getBlock(hash: string): Promise<{ epoch: number }> {
+    return this.executeWithFallback({
+      method: 'GET',
+      endpoint: `/blocks/${hash}`,
+    });
+  }
+
   async getEpoch(epochNumber: number | 'latest') {
     return this.executeWithFallback({
       method: 'GET',

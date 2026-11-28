@@ -40,25 +40,3 @@ export function profileTabFromPath(pathname: string | null): ProfileTab {
 
 // Routes that sit beside /dreps/[drepid] and are not DRep IDs.
 export const drepSiblingRoutes = ['list', 'notes', 'workflow'];
-
-/** The profile tab a localized pathname addresses, or null for any other route. */
-export function profileRouteFromPath(
-  pathname: string,
-): { locale: string; id: string; tab: ProfileTab } | null {
-  const [, locale, section, id, segment, ...rest] = pathname
-    .replace(/\/$/, '')
-    .split('/');
-  if (!locale || section !== 'dreps' || !id || rest.length) return null;
-  if (drepSiblingRoutes.includes(id)) return null;
-  // The Profile tab has no segment of its own: /dreps/<id>/profile is no page.
-  const tab =
-    segment === undefined
-      ? 'profile'
-      : profileTabs.find((name) => name !== 'profile' && name === segment);
-  if (!tab) return null;
-  try {
-    return { locale, id: decodeURIComponent(id), tab };
-  } catch {
-    return null;
-  }
-}

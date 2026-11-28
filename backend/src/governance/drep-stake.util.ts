@@ -1,3 +1,5 @@
+import { bech32 } from 'bech32';
+
 const LOVELACE_PER_ADA = BigInt(1_000_000);
 
 export const VOTING_OPTION_IDS: ReadonlySet<string> = new Set([
@@ -35,6 +37,31 @@ export function drepAliasKey(drep: { drepId: string; hex?: string | null }) {
   return hex.length >= 56
     ? `hex:${hex.slice(-56).toLowerCase()}`
     : `id:${drep.drepId}`;
+}
+
+/**
+ * Alias key for a bech32 DRep ID (legacy CIP-105 or CIP-129) when no hex
+ * column is at hand, e.g. an ID returned by the chain provider. Voting options
+ * and undecodable IDs are keyed by the ID itself, matching drepAliasKey.
+ */
+export function drepIdAliasKey(drepId: string): string {
+  try {
+    const hex = Buffer.from(
+      bech32.fromWords(bech32.decode(drepId, 128).words),
+    ).toString('hex');
+    return drepAliasKey({ drepId, hex });
+  } catch {
+    return drepAliasKey({ drepId });
+  }
+}
+
+/**
+ * One unsigned integer lovelace amount as ada, or null when it is missing or
+ * malformed, so an unknown balance is never shown as zero.
+ */
+export function lovelaceAsAdaOrNull(value: unknown): number | null {
+  if (typeof value !== 'string' || !/^\d+$/.test(value)) return null;
+  return sumLovelaceAsAda([value]);
 }
 
 /**

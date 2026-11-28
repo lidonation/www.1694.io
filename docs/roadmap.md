@@ -6,7 +6,21 @@ This document tracks the iterative loops of Spec-Driven Development for the 1694
 
 ### In Progress
 
+- **Governance tallies (#320, blocked draft)**: Shared action/body rules, historical parameter reads and vote-fact enrichment implemented. Complete historical evaluation distributions, committee state, governance sign-off and Preview/mainnet comparison remain blocked; no deployment. See [implementation contract](implementation/320-governance-tallies.md).
+
+- **Profile drafts (#310)**: One draft store keyed by account, DRep, network and schema version; Save draft uploads and signs nothing and reports saved only after the write; drafts from before 2.0 are discarded once. The Edit and Review pages stay #311 and #314, the hosting step #315. Not deployed. See [draft store](implementation/310-profile-drafts.md).
+- **Voter overview (#309)**: Shared public frame, locale navigation, honest current delegation/history states, two header figures, copy and privacy semantics implemented for release review. Verified lifetime totals and shared DRep-navigation adoption remain blocked on #303/#304; Impact content remains #333. No deployment. See [contract](implementation/309-voter-overview.md).
+
+- **Profile states (#306)**: Independent chain/detail loading, absent/failure/malformed metadata, retry, initials, retired/script/automatic variants and pre-stream HTTP status handling implemented on the current release baseline. Draft pending #304/#305 frame/profile integration, #329 automatic Timeline and Penpot parity. See [implementation notes](implementation/306-profile-states.md).
+
+- **DRep voting record API (#319)**: Registration-scoped missed actions and closed totals, combined filters, five-row paging, chain rationale/time provenance, replay-safe replacement and typed compatibility consumers implemented for release review. !654 supplies profile parity; Preview gateway/GovTool acceptance remains. Not deployed. See [API contract](implementation/319-drep-votes-api.md).
+
+- **Profile API (#303)**: Since-registration closed-action participation, explicit current delegation provenance, nullable balances, share totals and previous-epoch voting power merged for release review. Historical vote-at-ratification totals and previous live-stake/delegator snapshots remain blocked; not deployed. See [contract and limitations](implementation/303-profile-api.md).
+
 - **Directory ID controls (#295)**: Row-local two-second copy confirmation, accessible full-ID panel, clipboard-failure recovery and draft six-language strings. Integrated with #294; community translations stay #299 and Penpot parity remains unverified. Not deployed. See [ID contract](implementation/295-inline-drep-id.md).
+- **Your DRep in the directory (#297)**: Credential-based row/card marker and off-page profile note implemented for release review; existing account isolation and confirmation refresh regression-tested. Preview wallet and community translation checks remain. See [notes](implementation/297-directory-your-drep.md).
+
+- **Directory recovery states (#296)**: Loading, page transitions, query-aware empty results, retryable errors, stale provenance and unavailable-name warnings implemented for release review. Translation/community review remains #299; Penpot parity and human screen-reader acceptance remain open. Not deployed. See [state contract](implementation/296-directory-states.md).
 
 - **Responsive directory list (#294)**: Table/card layouts, identity and status badges, automatic-option theme, exact figures, stable profile anchors, URL heading sorting and list-focused pagination implemented for release review. Penpot comparison, community translations and real screen-reader acceptance remain; not deployed. See [implementation notes](implementation/294-responsive-directory.md).
 

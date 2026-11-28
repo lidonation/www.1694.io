@@ -1,17 +1,18 @@
 'use client';
-import React from 'react';
-import { useParams } from 'next/navigation';
-import TabGroup, { TabItem } from '../atoms/TabGroup';
+import { useLocale, useTranslations } from 'next-intl';
+import { RouteNavigation } from '@/components/ui/RouteNavigation';
 
-const VoterDashboardTabs = () => {
-  const { voterId } = useParams();
-
-  const tabs: TabItem[] = [
-    { id: 'profile', label: 'Profile', path: `/voters/${voterId}` },
-    { id: 'impact', label: 'Impact', path: `/voters/${voterId}/impact` },
-  ];
-
-  return <TabGroup tabs={tabs} defaultTab="profile" />;
-};
-
-export default VoterDashboardTabs;
+export default function VoterDashboardTabs({ voterId }: { voterId: string }) {
+  const locale = useLocale();
+  const t = useTranslations('voter');
+  const base = `/${locale}/voters/${encodeURIComponent(voterId)}`;
+  return (
+    <RouteNavigation
+      label={t('navigation')}
+      items={[
+        { label: t('overview'), href: base },
+        { label: t('impact'), href: `${base}/impact` },
+      ]}
+    />
+  );
+}

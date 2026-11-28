@@ -23,7 +23,8 @@ describe.skipIf(!url)('directory metrics SQL (disposable PostgreSQL)', () => {
     db = await new DataSource({ type: 'postgres', url }).initialize();
     runner = db.createQueryRunner();
     await runner.connect();
-    await runner.query(`CREATE TEMP TABLE dreps (
+    await runner.query(`CREATE TEMP TABLE sync_state (key text, updated_at timestamptz);
+      CREATE TEMP TABLE dreps (
       drep_id text PRIMARY KEY, hex text, active boolean, retired boolean DEFAULT false,
       voting_power_ada numeric, snapshot_epoch_no integer);
       CREATE TEMP TABLE drep_epoch_stake (

@@ -3,35 +3,60 @@ import { NextResponse } from 'next/server';
 import { isLocale, locales } from '@/constants/locales';
 import { routing } from '@/i18n/routing';
 import { localeRedirectScript } from '@/i18n/redirect';
-import { isVotingOptionView } from '@/lib/drepDisplay';
-import { profileRouteFromPath, profileTabPath } from '@/lib/profileTabs';
-import { getPublicDRep } from '@/services/requests/getPublicDRep';
 import english from '../messages/en.json';
+import { profileRouteResponse } from '@/lib/profileRoute';
+import { drepSiblingRoutes } from '@/lib/profileTabs';
 
 const handleLocale = createMiddleware(routing);
 
-// A layout under loading.tsx streams, and a streamed response is always 200.
-// A direct request for an unknown DRep is therefore served by a route with no
-// loading boundary above it, which can answer 404 with the same page. In-app
-// navigation carries the `rsc` header and skips the lookup, as does anything
-// the API could not answer.
-async function profileResponse(request, route) {
-  const response = handleLocale(request);
-  if (!['GET', 'HEAD'].includes(request.method) || request.headers.has('rsc'))
-    return response;
-  // The layout asks again with its own limit, so this wait stays short.
-  const result = await getPublicDRep(route.id, 2000);
-  if (result.status !== 'not-found') return response;
-  const unknown = request.nextUrl.clone();
-  unknown.pathname = `/unknown-drep/${route.locale}/${encodeURIComponent(route.id)}`;
-  return NextResponse.rewrite(unknown, {
-    // The page is generated statically; the answer must not be cached, since
-    // the ID may be registered later.
-    headers: {
-      'X-Robots-Tag': 'noindex',
-      'Cache-Control': 'private, no-store',
-    },
+// Client navigations and prefetches never show an HTTP status to a reader,
+// so they skip the upstream existence read instead of fanning out one per link.
+function isDocumentRequest(request) {
+  const headers = request.headers;
+  return !(
+    headers.get('rsc') ||
+    headers.get('next-router-prefetch') ||
+    headers.get('purpose') === 'prefetch' ||
+    headers.get('sec-purpose')?.includes('prefetch')
+  );
+}
+
+async function profileResponse(request, parts) {
+  const response = await profileRouteResponse(new URL(request.url), {
+    lookup: isDocumentRequest(request),
   });
+  if (!response || ![404, 503].includes(response.status))
+    return response || handleLocale(request);
+  const port = process.env.PORT || '3000';
+  if (!/^[0-9]{1,5}$/.test(port) || Number(port) < 1 || Number(port) > 65535)
+    return response;
+  // Next rewrites lose the error status when a loading boundary streams.
+  // Render the shared error surface over loopback, without forwarding identity.
+  const destination = new URL(
+    `http://127.0.0.1:${port}/${parts[0]}/profile-status`,
+  );
+  destination.searchParams.set('id', parts[2]);
+  destination.searchParams.set('status', String(response.status));
+  try {
+    const rendered = await fetch(destination, {
+      cache: 'no-store',
+      redirect: 'error',
+      signal: AbortSignal.timeout(10000),
+      headers: { Accept: 'text/html' },
+    });
+    if (!rendered.ok) return response;
+    return new Response(rendered.body, {
+      status: response.status,
+      headers: {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'private, no-store',
+        'X-Robots-Tag': 'noindex',
+        ...(response.status === 503 ? { 'Retry-After': '30' } : {}),
+      },
+    });
+  } catch {
+    return response;
+  }
 }
 
 export default function proxy(request) {
@@ -45,18 +70,15 @@ export default function proxy(request) {
     return NextResponse.next();
   }
   if (isLocale(pathname.split('/')[1])) {
-    const route = profileRouteFromPath(pathname);
-    if (!route) return handleLocale(request);
+    const parts = pathname.split('/').filter(Boolean);
     if (
-      isVotingOptionView(route.id) &&
-      (route.tab === 'votes' || route.tab === 'notes')
+      parts[1] === 'dreps' &&
+      parts[2] &&
+      !drepSiblingRoutes.includes(parts[2])
     ) {
-      return NextResponse.redirect(
-        new URL(`/${route.locale}${profileTabPath(route.id)}`, request.url),
-      );
+      return profileResponse(request, parts);
     }
-    if (isVotingOptionView(route.id)) return handleLocale(request);
-    return profileResponse(request, route);
+    return handleLocale(request);
   }
 
   const fallback = `/${locales.defaultLocale}${pathname}${search}`.replace(

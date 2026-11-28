@@ -4,16 +4,13 @@ import { ViewExternalGovAction } from '@/components/atoms/ViewExternalGovAction'
 import GovernanceLifecycleBadge from '@/components/atoms/GovernanceLifecycleBadge';
 import { useGetProposalMetadataByHashQuery } from '@/hooks/useGetProposalMetadataByHash';
 import { useEpochParamsQuery } from '@/hooks/useEpochParamsQuery';
-import { useWallet } from '@/context/globalContext';
 import { formatIsoTime } from '@/lib';
 import { shortNumber } from '@/lib/utils';
-import {
-  getLifecycleStatus,
-  getThresholdsForType,
-} from '@/lib/governanceThresholds';
+import { getThresholdsForType } from '@/lib/governanceThresholds';
 import { Alert, Tooltip } from '@mui/material';
 import { useState } from 'react';
-import { useGetExternalMetadata } from '@/hooks/useGetExternalMetadata';
+import type { DRepGovActionVote } from '../../../../types/drep-votes';
+import { useGetVoteRationale } from '@/hooks/useGetVoteRationale';
 import {
   CheckCircleOutlined as CheckCircleOutline,
   HighlightOff,
@@ -33,24 +30,31 @@ function extractRationaleText(body: unknown): string {
   return String(body);
 }
 
-const VOTE_STYLE: Record<string, { border: string; badge: string; Icon: any }> =
-  {
-    Yes: {
-      border: 'border-l-success',
-      badge: 'bg-success/20 text-green-700',
-      Icon: CheckCircleOutline,
-    },
-    No: {
-      border: 'border-l-extra_red',
-      badge: 'bg-red-100 text-red-700',
-      Icon: HighlightOff,
-    },
-    Abstain: {
-      border: 'border-l-complementary-200',
-      badge: 'bg-complementary-100 text-complementary-400',
-      Icon: RemoveCircleOutline,
-    },
-  };
+const VOTE_STYLE: Record<
+  string,
+  { border: string; badge: string; Icon: typeof CheckCircleOutline }
+> = {
+  Yes: {
+    border: 'border-l-success',
+    badge: 'bg-success/20 text-green-700',
+    Icon: CheckCircleOutline,
+  },
+  No: {
+    border: 'border-l-extra_red',
+    badge: 'bg-red-100 text-red-700',
+    Icon: HighlightOff,
+  },
+  'Did not vote': {
+    border: 'border-l-gray-400',
+    badge: 'bg-gray-100 text-gray-700',
+    Icon: RemoveCircleOutline,
+  },
+  Abstain: {
+    border: 'border-l-complementary-200',
+    badge: 'bg-complementary-100 text-complementary-400',
+    Icon: RemoveCircleOutline,
+  },
+};
 
 const URL_ONLY = /^(https?:\/\/\S+|proposal\s+as\s+pdf\s*:)/i;
 
@@ -221,32 +225,39 @@ const StatChip = ({
 );
 
 // ── Main card ─────────────────────────────────────────────────────────────────
-export const GovActionVoteCard = ({ action }) => {
+function renderVoteStatus(action: DRepGovActionVote) {
+  if (action.status === 'voting_open')
+    return (
+      <span className="text-xs">
+        Voting open until epoch {action.expiration_epoch}
+      </span>
+    );
+  if (action.status && action.status !== 'unknown')
+    return <GovernanceLifecycleBadge status={action.status} />;
+  return <span className="text-xs">Status unknown</span>;
+}
+
+export const GovActionVoteCard = ({
+  action,
+}: {
+  action: DRepGovActionVote;
+}) => {
   const [isExpanded, setIsExpanded] = useState(false);
 
   const { proposalMetadata } = useGetProposalMetadataByHashQuery({
     hashQueryString: action?.gov_action_proposal_id,
-    isRequired: !Boolean(
-      action?.proposal?.title ||
-      action?.proposal?.abstract ||
-      action?.metadata?.body?.title ||
-      action?.title,
-    ),
+    isRequired: !Boolean(action?.proposal?.title || action?.proposal?.abstract),
   });
 
-  const { metadata, isMetadataLoading, metadataError } = useGetExternalMetadata(
-    action?.vote_rationale,
-    true,
+  const { metadata, isMetadataLoading, metadataError } = useGetVoteRationale(
+    action?.rationale,
   );
   const { epochParams } = useEpochParamsQuery();
-  const { latestEpoch } = useWallet();
 
   const title =
     action?.proposal?.title ||
-    action?.metadata?.body?.title ||
     proposalMetadata?.body?.title ||
     proposalMetadata?.title ||
-    action?.title ||
     '—';
 
   const rawAbstract =
@@ -263,28 +274,15 @@ export const GovActionVoteCard = ({ action }) => {
       : null;
 
   const hasExpandableContent =
-    abstract || rationaleText || (metadata?.body && !isMetadataLoading);
-
-  const lifecycleStatus = getLifecycleStatus(
-    {
-      ratified_epoch: action?.ratified_epoch,
-      enacted_epoch: action?.enacted_epoch,
-      expired_epoch: action?.expired_epoch,
-      dropped_epoch: action?.dropped_epoch,
-      expiration_epoch: action?.expiration_epoch,
-    },
-    latestEpoch,
-  );
+    abstract || rationaleText || Boolean(action.rationale);
 
   const thresholds = getThresholdsForType(
     action?.governance_type || action?.type,
     epochParams,
   );
 
-  const voteKey =
-    action?.vote?.charAt(0).toUpperCase() +
-      action?.vote?.slice(1).toLowerCase() || 'Abstain';
-  const vStyle = VOTE_STYLE[voteKey] ?? VOTE_STYLE.Abstain;
+  const voteKey = action?.vote ?? 'Did not vote';
+  const vStyle = VOTE_STYLE[voteKey] ?? VOTE_STYLE['Did not vote'];
 
   const yesCount = action?.drep_yes_count ?? 0;
   const noCount = action?.drep_no_count ?? 0;
@@ -305,6 +303,10 @@ export const GovActionVoteCard = ({ action }) => {
       ? action.expiration_epoch - epochParams.gov_action_lifetime
       : null;
 
+  let voteDate = 'Date unknown';
+  if (action.vote === 'Did not vote') voteDate = 'No vote date';
+  else if (action.time_voted) voteDate = formatIsoTime(action.time_voted);
+
   return (
     <div
       className={`rounded-xl border border-l-4 border-gray-100 bg-white shadow-sm ${vStyle.border} transition-shadow hover:shadow-md`}
@@ -320,20 +322,16 @@ export const GovActionVoteCard = ({ action }) => {
               <vStyle.Icon sx={{ fontSize: 14 }} />
               <span>{voteKey}</span>
             </div>
-            {(action?.governance_type || action?.type) && (
-              <span className="bg-extra_gray rounded-full px-2 py-0.5 text-[10px] font-medium text-gray-600">
-                {action?.governance_type || action?.type}
-              </span>
-            )}
-            <GovernanceLifecycleBadge status={lifecycleStatus} />
+            <span className="bg-extra_gray rounded-full px-2 py-0.5 text-[10px] font-medium text-gray-600">
+              {action?.governance_type || action?.type || 'Type unknown'}
+            </span>
+            {renderVoteStatus(action)}
           </div>
           <div className="flex items-center gap-3">
-            <span className="text-[11px] text-gray-400">
-              {formatIsoTime(action?.time_voted) || '—'}
-            </span>
+            <span className="text-[11px] text-gray-400">{voteDate}</span>
             <ViewExternalGovAction
               actionId={action?.gov_action_proposal_id}
-              txHash={action?.txHash || action?.tx_hash || action?.vote_tx_hash}
+              txHash={action.proposal_tx_hash}
               txIndex={Number(action?.gov_action_proposal_index) || 0}
               minimal
             />

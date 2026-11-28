@@ -1,0 +1,153 @@
+'use client';
+import { createContext, useContext, useState, type ReactNode } from 'react';
+import { isAxiosError } from 'axios';
+import { useTranslations } from 'next-intl';
+import { useVoterDataByIdentityQuery } from '@/hooks/useGetVoterDataByIdentityQuery';
+import { useAuth } from '@/context/authContext';
+import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
+import { Button } from '@/components/ui/Button';
+import { Icon } from '@/components/ui/Icon';
+import { StatePanel } from '@/components/ui/StatePanel';
+import {
+  LoadingPlaceholder,
+  Skeleton,
+} from '@/components/ui/LoadingPlaceholder';
+import VoterDashboardTabs from './VoterDashboardTabs';
+import VoterWalletStats from './VoterWalletStats';
+import { normalizeStakeAddress, shortenVoterId } from './voterPresentation';
+import type { VoterData } from '../../../types/api';
+
+type VoterOverview = {
+  voterData: VoterData;
+  retry: () => void;
+  fetching: boolean;
+};
+const VoterContext = createContext<VoterOverview | null>(null);
+export function useVoterOverview() {
+  const value = useContext(VoterContext);
+  if (!value) throw new Error('Voter overview requires VoterFrame');
+  return value;
+}
+
+export function VoterFrame({
+  voterId,
+  children,
+}: {
+  voterId: string;
+  children: ReactNode;
+}) {
+  const address = normalizeStakeAddress(voterId);
+  const t = useTranslations('voter');
+  const query = useVoterDataByIdentityQuery(address ?? '');
+  const { accountInfo, isAuthenticated } = useAuth();
+  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>(
+    'idle',
+  );
+  const title = address ?? voterId;
+  const retry = () => {
+    void query.refetch();
+  };
+  const notFound =
+    !address ||
+    (isAxiosError(query.fetchError) &&
+      query.fetchError.response?.status === 404) ||
+    (!query.isVoterDataLoading &&
+      !query.fetchError &&
+      query.voterData === null);
+  const ownPage =
+    address && isAuthenticated && accountInfo?.stakeKeyBech32 === address;
+  let content;
+  if (notFound)
+    content = (
+      <StatePanel title={t('notFound')} headingLevel={2}>
+        {t('notFoundBody')}
+      </StatePanel>
+    );
+  else if (query.fetchError && !query.voterData)
+    content = (
+      <StatePanel
+        title={t('couldNotLoad')}
+        headingLevel={2}
+        actions={[
+          { children: t('retry'), onClick: retry, pending: query.isFetching },
+        ]}
+      >
+        {t('loadFailedBody')}
+      </StatePanel>
+    );
+  else if (query.isVoterDataLoading || !query.voterData)
+    content = (
+      <LoadingPlaceholder label={t('loading')}>
+        <Skeleton className="h-20 w-full" />
+        <Skeleton className="h-60 w-full" />
+      </LoadingPlaceholder>
+    );
+  else
+    content = (
+      <VoterContext.Provider
+        value={{
+          voterData: query.voterData,
+          retry,
+          fetching: query.isFetching,
+        }}
+      >
+        <VoterWalletStats voterData={query.voterData} />
+        <VoterDashboardTabs voterId={voterId} />
+        {children}
+      </VoterContext.Provider>
+    );
+  return (
+    <div className="text-text-primary flex min-w-0 flex-col gap-8 py-6">
+      <Breadcrumbs
+        items={[
+          { label: t('home'), href: '/' },
+          { label: t('voter') },
+          { label: shortenVoterId(title) },
+        ]}
+      />
+      <header className="flex min-w-0 flex-col gap-3">
+        <p className="type-body-small text-text-secondary">{t('voter')}</p>
+        <div className="flex min-w-0 flex-wrap items-center gap-3">
+          <h1
+            aria-label={title}
+            className="type-title-xl-mono min-w-0 wrap-anywhere"
+          >
+            {shortenVoterId(title)}
+          </h1>
+          {address && (
+            <Button
+              variant="text"
+              aria-label={t('copyAddress')}
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(address);
+                  setCopyState('copied');
+                } catch {
+                  setCopyState('failed');
+                }
+              }}
+            >
+              <Icon name="copy" size={20} />
+              {t('copy')}
+            </Button>
+          )}
+        </div>
+        <p className="type-caption text-text-secondary">{t('stakeAddress')}</p>
+        <p className="type-mono text-text-secondary wrap-anywhere select-all">
+          {title}
+        </p>
+        <p role="status" className="type-body-small empty:hidden">
+          {copyState !== 'idle' &&
+            t(copyState === 'copied' ? 'copied' : 'copyFailed')}
+        </p>
+        {ownPage && (
+          <p className="type-body-small font-semibold">{t('ownPage')}</p>
+        )}
+        <p className="type-body-small text-text-secondary">
+          {t('publicHistory')}
+        </p>
+      </header>
+      {content}
+    </div>
+  );
+}

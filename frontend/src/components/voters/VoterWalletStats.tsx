@@ -1,92 +1,62 @@
 'use client';
-import React, { useState } from 'react';
-import { Skeleton, Box, Typography, IconButton, Tooltip } from '@mui/material';
-import StatusChip from '../atoms/StatusChip';
-import { convertString, formattedAda, shortNumber } from '@/lib';
-import CopyToClipBoardIcon from '../atoms/svgs/CopyToClipBoardIcon';
-import { VoterData } from '../../../types/api';
+import { useLocale, useTranslations } from 'next-intl';
+import type { VoterData } from '../../../types/api';
+import { isNeverDelegated, voterDate } from './voterPresentation';
 
-type VoterWalletStatsProps = {
-  voterData: VoterData;
-  isVoterDataLoading: boolean;
-};
-
-const VoterWalletStats = ({
+export default function VoterWalletStats({
   voterData,
-  isVoterDataLoading,
-}: VoterWalletStatsProps) => {
-  const [isAddressHovered, setIsAddressHovered] = useState(false);
-  const [copiedAddress, setCopiedAddress] = useState(false);
-
-  const handleCopy = () => {
-    navigator.clipboard.writeText(voterData?.stake_address);
-    setCopiedAddress(true);
-    setTimeout(() => setCopiedAddress(false), 2000);
-  };
-
+}: {
+  voterData: VoterData;
+}) {
+  const t = useTranslations('voter');
+  const locale = useLocale();
+  const current = voterData.delegationHistory.find((row) => row.is_current);
+  const epoch = current?.delegation_epoch;
+  const knownEpoch =
+    epoch !== undefined && Number.isInteger(epoch) && epoch >= 0;
+  const date = voterDate(current?.timestamp, locale);
+  const never = isNeverDelegated(voterData);
+  const amount = voterData.total_stake;
+  let stakeValue = <>{t('unavailable')}</>;
+  let sinceValue = <>{t('unavailable')}</>;
+  if (typeof amount === 'number' && Number.isFinite(amount)) {
+    stakeValue = (
+      <>
+        ₳{' '}
+        {new Intl.NumberFormat(locale, {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        }).format(amount)}
+      </>
+    );
+  }
+  if (never) sinceValue = <>—</>;
+  else if (voterData.current_delegation.source === 'not_applicable')
+    sinceValue = <>{t('notApplicable')}</>;
+  else if (knownEpoch) sinceValue = <>{t('epoch', { epoch: epoch! })}</>;
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3, px: 3 }}>
-      <Typography variant="h4" sx={{ fontWeight: 'bold' }}>
-        Delegation information
-      </Typography>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', px: 1 }}>
-        <Box>
-          <Typography variant="body2">Live Stake</Typography>
-          {isVoterDataLoading ? (
-            <Skeleton width={200} />
-          ) : (
-            <Box
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                position: 'relative',
-              }}
-              onMouseEnter={() => setIsAddressHovered(true)}
-              onMouseLeave={() => setIsAddressHovered(false)}
-            >
-              <Typography variant="h6">
-                {convertString(voterData?.stake_address, false)}
-              </Typography>
-              {isAddressHovered && (
-                <Tooltip title={copiedAddress ? 'Copied!' : 'Copy address'}>
-                  <span>
-                    <IconButton
-                      size="small"
-                      onClick={handleCopy}
-                      sx={{ ml: 1 }}
-                    >
-                      <CopyToClipBoardIcon width={18} height={18} />
-                    </IconButton>
-                  </span>
-                </Tooltip>
-              )}
-            </Box>
-          )}
-          {isVoterDataLoading ? (
-            <Skeleton width={150} height={60} />
-          ) : (
-            <Typography variant="h3">
-              {voterData?.total_stake
-                ? `₳ ${shortNumber(voterData?.total_stake, 2)}`
-                : '-'}
-            </Typography>
-          )}
-        </Box>
-        <Box>
-          <Typography variant="h6" sx={{ fontWeight: 'bold' }}>
-            Status
-          </Typography>
-          {isVoterDataLoading ? (
-            <Skeleton width={100} height={32} />
-          ) : (
-            <StatusChip
-              status={voterData?.isDelegated ? 'Delegated' : 'Not Delegated'}
-            />
-          )}
-        </Box>
-      </Box>
-    </Box>
+    <dl
+      className="grid grid-cols-1 gap-6 sm:grid-cols-2"
+      aria-label={t('figures')}
+    >
+      <div className="min-w-0">
+        <dt className="type-body-small text-text-secondary">
+          {t('liveStake')}
+        </dt>
+        <dd className="type-mono-large text-text-primary mt-1 wrap-anywhere">
+          {stakeValue}
+        </dd>
+      </div>
+      <div className="min-w-0">
+        <dt className="type-body-small text-text-secondary">{t('since')}</dt>
+        <dd className="type-mono-large text-text-primary mt-1">{sinceValue}</dd>
+        {!never && voterData.current_delegation.source !== 'not_applicable' && (
+          <dd className="type-caption text-text-secondary mt-1 space-y-1">
+            {date && knownEpoch ? <p>{date}</p> : null}
+            <p>{t('summaryUnavailable')}</p>
+          </dd>
+        )}
+      </div>
+    </dl>
   );
-};
-
-export default VoterWalletStats;
+}

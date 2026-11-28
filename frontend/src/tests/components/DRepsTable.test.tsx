@@ -28,6 +28,58 @@ const render = (element: React.ReactNode) =>
     ),
   });
 
+const delegationState = vi.hoisted(() => ({
+  connected: false,
+  stake: 'alice' as string | null,
+  delegation: null as {
+    drep_raw: string | null;
+    drep_view: string | null;
+    has_script: boolean;
+    tx_hash: null;
+  } | null,
+  loading: false,
+  error: false,
+  name: 'Ada Lovelace' as string | null,
+  query: vi.fn(),
+  lookup: vi.fn(),
+}));
+vi.mock('@/context/globalContext', () => ({
+  useWallet: () => ({
+    wallet: {
+      isConnected: delegationState.connected,
+      stakeKey: delegationState.stake,
+    },
+  }),
+}));
+vi.mock('@/hooks/useGetAdaHolderCurrentDelegationQuery', () => ({
+  useGetAdaHolderCurrentDelegationQuery: (key: string | undefined) => {
+    delegationState.query(key);
+    return {
+      currentDelegation: delegationState.delegation,
+      isCurrentDelegationLoading: delegationState.loading,
+      isCurrentDelegationError: delegationState.error,
+    };
+  },
+}));
+vi.mock('@/hooks/useGetSingleDRepQuery', () => ({
+  useGetSingleDRepQuery: (id: string | undefined) => {
+    delegationState.lookup(id);
+    return { dRep: { drep_name: delegationState.name } };
+  },
+}));
+beforeEach(() => {
+  Object.assign(delegationState, {
+    connected: false,
+    stake: 'alice',
+    delegation: null,
+    loading: false,
+    error: false,
+    name: 'Ada Lovelace',
+  });
+  delegationState.query.mockClear();
+  delegationState.lookup.mockClear();
+});
+
 const queryResult = vi.hoisted(() => ({ loading: false, error: false }));
 const navigation = vi.hoisted(() => ({ params: '', replace: vi.fn() }));
 vi.mock('next/navigation', async (original) => ({
@@ -75,6 +127,7 @@ const mockDReps = {
       delegation_vote_count: 4,
       governance_vote_count: 155,
       given_name: 'YUTA',
+      chainId: '22' + 'ab'.repeat(28),
     },
   ],
   currentPage: 1,
@@ -293,6 +346,8 @@ test('paging preserves the URL and waits for the new response before focusing th
     expect(document.activeElement).not.toBe(
       document.getElementById('directory-result-count'),
     );
+    // Next commits the new URL together with the new server props.
+    navigation.params = 's=ada&sort=votes&order=asc&page=2';
     mockDReps.currentPage = 2;
     rerender(
       <DRepsTable
@@ -313,14 +368,18 @@ test('loading, empty and failed responses stay usable without pagination', () =>
   const original = mockDReps.data;
   queryResult.loading = true;
   const { rerender } = render(<DRepsTable />);
-  expect(screen.getByLabelText('Loading DReps')).toBeInTheDocument();
+  expect(screen.getByRole('status')).toBeInTheDocument();
   queryResult.loading = false;
   mockDReps.data = [];
   rerender(<DRepsTable />);
-  expect(screen.getByText('No DReps to show for now...')).toBeInTheDocument();
+  expect(
+    screen.getByRole('heading', { name: 'No DReps match' }),
+  ).toBeInTheDocument();
   queryResult.error = true;
   rerender(<DRepsTable />);
-  expect(screen.getByRole('alert')).toHaveTextContent('An error occurred');
+  expect(screen.getByRole('alert')).toHaveTextContent(
+    'We could not load the DReps',
+  );
   expect(
     screen.queryByRole('navigation', { name: 'Pagination' }),
   ).not.toBeInTheDocument();
@@ -392,4 +451,141 @@ test('table and card semantics have no detectable accessibility violations', asy
     <DRepsTable resultCountState={parseDirectoryState({})} />,
   );
   await expectNoAxeViolations(container);
+});
+
+const delegateTo = (id = 'legacy', raw: string | null = 'ab'.repeat(28)) => {
+  delegationState.connected = true;
+  delegationState.delegation = {
+    drep_view: id,
+    drep_raw: raw,
+    has_script: false,
+    tx_hash: null,
+  };
+};
+test('marks the legacy credential match in the table and card, before status', () => {
+  delegateTo();
+  render(<DRepsTable />);
+  const marked = row(mockDReps.data[2].view);
+  expect(marked).toHaveClass('bg-action-primary/10', 'border-s-action-primary');
+  expect(
+    within(marked)
+      .getAllByText('Your DRep')
+      .every((badge) =>
+        badge.closest('span')?.classList.contains('bg-action-primary'),
+      ),
+  ).toBe(true);
+  expect(marked.textContent).toMatch(/Your DRep.*Active/);
+  expect(
+    within(screen.getByRole('table')).getAllByText('Your DRep'),
+  ).toHaveLength(2);
+  const card = screen.getByTestId(`drep-id-${mockDReps.data[2].view}-card`);
+  expect(card).toHaveClass('bg-action-primary/10', 'border-s-action-primary');
+  expect(within(card).getByText('Your DRep')).toBeInTheDocument();
+  expect(
+    screen.queryByText('They are not on this page of the list.'),
+  ).not.toBeInTheDocument();
+  expect(delegationState.lookup).toHaveBeenLastCalledWith(undefined);
+});
+test('off-page note has the resolved name and stable profile link, falls back to shortened ID', () => {
+  delegateTo(
+    'drep1offpage00000000000000000000000000000000000000000',
+    'cd'.repeat(28),
+  );
+  const h = render(<DRepsTable query="filter" page={2} />);
+  expect(screen.getByText('You delegate to Ada Lovelace')).toBeInTheDocument();
+  expect(
+    screen.getByRole('link', { name: 'Open their profile' }),
+  ).toHaveAttribute(
+    'href',
+    `/en/dreps/${delegationState.delegation!.drep_view}`,
+  );
+  expect(screen.queryByText('Your DRep')).not.toBeInTheDocument();
+  delegationState.name = null;
+  h.rerender(<DRepsTable />);
+  expect(
+    screen.getByText('You delegate to drep1offpage0…00000'),
+  ).toBeInTheDocument();
+});
+test.each(['drep_always_abstain', 'drep_always_no_confidence'])(
+  'automatic delegation %s retains its accent when shown',
+  (id) => {
+    const previous = mockDReps.data[0].view;
+    mockDReps.data[0].view = id;
+    try {
+      delegateTo(id, null);
+      render(<DRepsTable />);
+      const marked = row(id);
+      expect(marked).toHaveClass('bg-accent/10', 'border-s-accent');
+      expect(marked).not.toHaveClass('bg-action-primary/10');
+      expect(within(marked).getAllByText('Your DRep').length).toBeGreaterThan(
+        0,
+      );
+      expect(
+        within(marked).getAllByText('Automatic option').length,
+      ).toBeGreaterThan(0);
+    } finally {
+      mockDReps.data[0].view = previous;
+    }
+  },
+);
+test('sign-out, missing key, missing delegation and query faults never show stale marks or notes', () => {
+  delegateTo();
+  const h = render(<DRepsTable />);
+  for (const state of [
+    { connected: false },
+    { connected: true, stake: null },
+    { stake: 'alice', loading: true },
+    { loading: false, error: true },
+    { error: false, delegation: null },
+  ]) {
+    Object.assign(delegationState, state);
+    h.rerender(<DRepsTable />);
+    expect(screen.queryByText('Your DRep')).not.toBeInTheDocument();
+    expect(
+      screen.queryByText('They are not on this page of the list.'),
+    ).not.toBeInTheDocument();
+  }
+});
+test('does not claim a delegation is off-page until the list finishes loading', () => {
+  delegateTo('offpage', 'cd'.repeat(28));
+  queryResult.loading = true;
+  try {
+    render(<DRepsTable />);
+    expect(
+      screen.queryByText('They are not on this page of the list.'),
+    ).not.toBeInTheDocument();
+  } finally {
+    queryResult.loading = false;
+  }
+});
+
+test('only the first row is marked even if a second encoding slips into the list', () => {
+  delegateTo();
+  const old = mockDReps.data[1];
+  mockDReps.data[1] = { ...old, chainId: 'ab'.repeat(28) } as typeof old;
+  try {
+    render(<DRepsTable />);
+    expect(row(mockDReps.data[1].view)).toHaveClass('bg-action-primary/10');
+    expect(row(mockDReps.data[2].view)).not.toHaveClass('bg-action-primary/10');
+  } finally {
+    mockDReps.data[1] = old;
+  }
+});
+test('refreshed delegation moves the mark without remounting or reloading', () => {
+  delegateTo();
+  const h = render(<DRepsTable />);
+  expect(row(mockDReps.data[2].view)).toHaveClass('bg-action-primary/10');
+  delegateTo('drep_always_no_confidence', null);
+  h.rerender(<DRepsTable />);
+  expect(
+    within(row(mockDReps.data[2].view)).queryByText('Your DRep'),
+  ).not.toBeInTheDocument();
+  expect(
+    within(row('drep_always_no_confidence')).getAllByText('Your DRep'),
+  ).toHaveLength(2);
+});
+test('the signed-out query receives no stake key and does no profile lookup', () => {
+  render(<DRepsTable />);
+  expect(delegationState.query).toHaveBeenLastCalledWith(undefined);
+  expect(delegationState.lookup).toHaveBeenLastCalledWith(undefined);
 });

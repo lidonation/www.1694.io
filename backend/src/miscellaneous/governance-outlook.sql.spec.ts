@@ -49,7 +49,7 @@ describe.skipIf(!databaseUrl)(
       ratified_epoch integer, enacted_epoch integer, dropped_epoch integer,
       expired_epoch integer, expiration_epoch integer);
       CREATE TEMP TABLE proposal_votes (id bigint, proposal_id text, voter text,
-        voter_role text, vote text, voting_power_lovelace bigint, updated_at timestamptz);`);
+        voter_role text, vote text, voting_power_lovelace bigint, block_time timestamptz, updated_at timestamptz);`);
     });
     beforeEach(async () => {
       await runner.query(

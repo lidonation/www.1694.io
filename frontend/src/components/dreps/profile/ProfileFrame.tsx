@@ -16,6 +16,7 @@ import { useGetDRepMetadataQuery } from '@/hooks/useGetDRepMetadataQuery';
 import { useGetSingleDRepQuery } from '@/hooks/useGetSingleDRepQuery';
 import { useProfileOwnership } from '@/hooks/useProfileOwnership';
 import { readDirectoryReturn } from '@/lib/directoryReturn';
+import { profileKind } from '@/components/profiles/profileStates';
 import { profileDisplayName } from '@/lib/drepDisplay';
 import { profileTabFromPath } from '@/lib/profileTabs';
 import { Link } from '@/navigation';
@@ -66,7 +67,11 @@ export function ProfileFrame({
       : dRep,
     drepId,
   );
-  const owner = !!dRep?.drep_id && ownership.state === 'owner-claimed';
+  // Scripted credentials and automatic options have no owner controls (#306).
+  const owner =
+    !!dRep?.drep_id &&
+    profileKind(dRep) === 'drep' &&
+    ownership.state === 'owner-claimed';
 
   return (
     <div

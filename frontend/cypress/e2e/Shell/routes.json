@@ -21,6 +21,7 @@
   "learn/cardano-governance-constitution/page.tsx",
   "learn/cip-1694/page.tsx",
   "page.tsx",
+  "profile-status/page.tsx",
   "proposals/[proposalid]/page.tsx",
   "proposals/page.tsx",
   "voters/[voterId]/impact/page.tsx",

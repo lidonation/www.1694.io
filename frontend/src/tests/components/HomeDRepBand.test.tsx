@@ -118,10 +118,8 @@ test.each([false, true])(
     expect(s.setUser).toHaveBeenCalledWith({
       dRepClaimInfo: { dRepIDToClaimBech32: 'drep1owner' },
     });
-    expect(s.local).toHaveBeenCalledWith(
-      'account-draft:1:stake1wallet:isUpdating',
-      true,
-    );
+    // Starting an edit creates no draft: only Save draft writes one.
+    expect(s.local).not.toHaveBeenCalled();
     expect(screen.queryByText('Delegating')).toBeNull();
     expect(screen.queryByText('Claim your profile')).toBeNull();
     expect(s.lookup).toHaveBeenCalledWith('drep1owner');

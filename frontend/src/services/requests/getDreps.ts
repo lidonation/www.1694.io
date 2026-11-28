@@ -1,3 +1,4 @@
+import { directoryResponse } from '@/lib/directoryResponse';
 import type { DirectoryFilterState } from '@/lib/directory';
 import { dRepPhraseProcessor } from '@/lib/utils';
 import axiosInstance from '../axiosInstance';
@@ -25,6 +26,7 @@ export const getDReps = async (
     },
   });
 
+  directoryResponse.parse(response.data);
   return response.data;
 };
 

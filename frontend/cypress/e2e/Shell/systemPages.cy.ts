@@ -18,6 +18,10 @@ function shell() {
 
 describe('system pages', () => {
   beforeEach(() => {
+    cy.request('POST', `${Cypress.expose('backendUrl')}/__profile-fixture`, {
+      id,
+      status: 200,
+    });
     cy.intercept(`${Cypress.expose('backendUrl')}/**`, {
       statusCode: 404,
       body: {},
@@ -75,7 +79,11 @@ describe('system pages', () => {
 
   it('shows the full unknown ID, network and a prefilled searchable directory field', () => {
     cy.viewport(375, 812);
-    cy.visit(path);
+    cy.request('POST', `${Cypress.expose('backendUrl')}/__profile-fixture`, {
+      id,
+      status: 404,
+    });
+    cy.visit(path, { failOnStatusCode: false });
     cy.get('[data-system-page="unknown-drep"]', { timeout: 20000 }).should(
       'be.visible',
     );
@@ -97,17 +105,12 @@ describe('system pages', () => {
     });
     cy.viewport(1536, 900);
     cy.visit(path);
-    cy.get('[data-system-page="loading"]')
+    cy.get('[data-profile-loading]')
       .should('be.visible')
-      .and('contain.text', 'Loading DReps…');
+      .and('contain.text', 'Loading chain identity and figures')
+      .and('contain.text', 'Loading profile details');
     shell();
-    cy.get('[data-loading-card]')
-      .should('have.length', 3)
-      .then(($cards) => {
-        const rects = [...$cards].map((card) => card.getBoundingClientRect());
-        expect(rects[0].top).to.eq(rects[1].top);
-        expect(rects[1].top).to.eq(rects[2].top);
-      });
+    cy.get('[data-profile-loading] [data-skeleton]').should('have.length', 7);
     cy.screenshot('system-loading-1536');
   });
 
@@ -122,7 +125,12 @@ describe('system pages', () => {
           body: { message: 'SECRET upstream stack trace' },
         }),
     );
+    cy.request('POST', `${Cypress.expose('backendUrl')}/__profile-fixture`, {
+      id,
+      status: 503,
+    });
     cy.visit(path, {
+      failOnStatusCode: false,
       onBeforeLoad(win) {
         win.localStorage.setItem('system-test-setting', 'preserved');
       },
@@ -133,6 +141,10 @@ describe('system pages', () => {
     shell();
     cy.then(() => {
       failed = false;
+    });
+    cy.request('POST', `${Cypress.expose('backendUrl')}/__profile-fixture`, {
+      id,
+      status: 404,
     });
     cy.contains('button', 'Try again').click();
     cy.get('[data-system-page="unknown-drep"]', { timeout: 20000 }).should(

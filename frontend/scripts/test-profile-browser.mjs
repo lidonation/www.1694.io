@@ -200,7 +200,8 @@ try {
   }
 
   const failed = await page(`/en/dreps/${down}`);
-  assert.equal(failed.status, 200, 'a failed lookup is not a 404');
+  // #306: a direct request the API cannot answer is a 503, never a 404.
+  assert.equal(failed.status, 503, 'a failed lookup is not a 404');
   assert.ok(failed.robots.includes('noindex'));
   assert.ok(!failed.doc.body.textContent.includes('No DRep with this ID'));
   failed.close();

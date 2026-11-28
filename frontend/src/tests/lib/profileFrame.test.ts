@@ -164,28 +164,6 @@ test('remembered-tab keys from earlier versions are removed and nothing else is'
   localStorage.clear();
 });
 
-test('only a profile tab address is a profile route', async () => {
-  const { profileRouteFromPath } = await import('@/lib/profileTabs');
-  expect(profileRouteFromPath(`/en/dreps/${id}`)).toEqual({
-    locale: 'en',
-    id,
-    tab: 'profile',
-  });
-  expect(profileRouteFromPath(`/de/dreps/${id}/notes/`)?.tab).toBe('notes');
-  for (const path of [
-    '/en/dreps',
-    '/en/dreps/list',
-    '/en/dreps/notes',
-    '/en/dreps/workflow/profile/new',
-    `/en/dreps/${id}/profile`,
-    `/en/dreps/${id}/votes/extra`,
-    `/en/dreps/${id}/unknown`,
-    `/en/voters/${id}`,
-    '/en/dreps/%E0%A4%A',
-  ])
-    expect(profileRouteFromPath(path), path).toBeNull();
-});
-
 test('every route beside /dreps/[drepid] is excluded from the profile lookup', async () => {
   const { readdirSync } = await import('node:fs');
   const { resolve } = await import('node:path');
