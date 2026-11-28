@@ -113,3 +113,24 @@ test('in-app navigation and unrelated profile-like addresses are not looked up',
     expect(fetchMock, path).not.toHaveBeenCalled();
   }
 });
+
+test('the lookup before the page is short, and a HEAD request gets the same answer', async () => {
+  const timeout = vi.spyOn(AbortSignal, 'timeout');
+  vi.stubEnv('NEXT_PUBLIC_BASE_URL_API', 'https://api.example/api');
+  vi.resetModules();
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(() => new Response('{}', { status: 404 })),
+  );
+  const { default: fresh } = await import('@/proxy');
+  const response = await fresh(
+    new NextRequest(`https://1694.io/en/dreps/${drep}`, { method: 'HEAD' }),
+  );
+  expect(response.headers.get('x-middleware-rewrite')).toContain(
+    '/unknown-drep/en/',
+  );
+  expect(timeout).toHaveBeenCalledWith(2000);
+  timeout.mockRestore();
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});

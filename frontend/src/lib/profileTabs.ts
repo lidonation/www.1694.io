@@ -45,16 +45,19 @@ export const drepSiblingRoutes = ['list', 'notes', 'workflow'];
 export function profileRouteFromPath(
   pathname: string,
 ): { locale: string; id: string; tab: ProfileTab } | null {
-  const [, locale, section, id, tab = 'profile', ...rest] = pathname
+  const [, locale, section, id, segment, ...rest] = pathname
     .replace(/\/$/, '')
     .split('/');
   if (!locale || section !== 'dreps' || !id || rest.length) return null;
   if (drepSiblingRoutes.includes(id)) return null;
-  const known = profileTabs.find((name) => name === tab);
-  if (!known || (known === 'profile' && pathname.includes('/profile')))
-    return null;
+  // The Profile tab has no segment of its own: /dreps/<id>/profile is no page.
+  const tab =
+    segment === undefined
+      ? 'profile'
+      : profileTabs.find((name) => name !== 'profile' && name === segment);
+  if (!tab) return null;
   try {
-    return { locale, id: decodeURIComponent(id), tab: known };
+    return { locale, id: decodeURIComponent(id), tab };
   } catch {
     return null;
   }

@@ -14,7 +14,10 @@ const record = z.object({ view: z.string().nullish() }).passthrough();
  * The public DRep record, read without a session. A failed request is never
  * reported as an unknown DRep: only the API's 404 is.
  */
-export async function getPublicDRep(drepId: string): Promise<PublicDRepResult> {
+export async function getPublicDRep(
+  drepId: string,
+  timeoutMs = 5000,
+): Promise<PublicDRepResult> {
   let voterId: string;
   try {
     voterId = convertDrepPhraseToCIP105(drepId);
@@ -29,7 +32,7 @@ export async function getPublicDRep(drepId: string): Promise<PublicDRepResult> {
       return { status: 'failed' };
     const response = await fetch(url, {
       cache: 'no-store',
-      signal: AbortSignal.timeout(5000),
+      signal: AbortSignal.timeout(timeoutMs),
       headers: { Accept: 'application/json' },
       redirect: 'error',
     });

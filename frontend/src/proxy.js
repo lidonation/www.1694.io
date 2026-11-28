@@ -17,8 +17,10 @@ const handleLocale = createMiddleware(routing);
 // the API could not answer.
 async function profileResponse(request, route) {
   const response = handleLocale(request);
-  if (request.method !== 'GET' || request.headers.has('rsc')) return response;
-  const result = await getPublicDRep(route.id);
+  if (!['GET', 'HEAD'].includes(request.method) || request.headers.has('rsc'))
+    return response;
+  // The layout asks again with its own limit, so this wait stays short.
+  const result = await getPublicDRep(route.id, 2000);
   if (result.status !== 'not-found') return response;
   const unknown = request.nextUrl.clone();
   unknown.pathname = `/unknown-drep/${route.locale}/${encodeURIComponent(route.id)}`;
