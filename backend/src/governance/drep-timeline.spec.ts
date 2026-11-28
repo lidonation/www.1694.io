@@ -83,6 +83,28 @@ describe('timeline epoch contract', () => {
       }
     }
   });
+  it('orders timestamp offsets by instant rather than their displayed clock', () => {
+    const groups = groupTimelineEntries(
+      [
+        {
+          id: 'old',
+          type: 'voting_activity',
+          timestamp: '2026-01-01T12:00:00+02:00',
+          epochNo: 609,
+        },
+        {
+          id: 'new',
+          type: 'voting_activity',
+          timestamp: '2026-01-01T11:00:00Z',
+          epochNo: 609,
+        },
+      ],
+      609,
+      609,
+      0,
+    );
+    expect(groups[0].items.map((entry) => entry.id)).toEqual(['new', 'old']);
+  });
   it('bundles a whole UTC day, preserves exact large amounts, and never invents missing stake', () => {
     const entry = (
       id: string,

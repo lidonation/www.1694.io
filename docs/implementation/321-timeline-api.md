@@ -86,7 +86,7 @@ older pages, canonical #319 backfill and the missing history/freshness sources.
 No CI watch, merge, deployment, issue comment, status change or time entry is made.
 The MR remains Draft until source and full-stack acceptance blockers are closed.
 
-Final rebased local checks on Node 26.13.1 / pnpm 12.21.0: backend 759 unit tests
+Final rebased local checks on Node 26.13.1 / pnpm 12.21.0: backend 760 unit tests
 (including PostgreSQL suites), frontend 1416 tests, queue 125 tests with 3 inherited
 skips; 23 isolated PostgreSQL/HTTP tests (12 activity and 11 timeline). All package
 format/lint/type/build checks pass. Lint has inherited warnings: backend 1073,

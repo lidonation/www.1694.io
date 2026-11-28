@@ -50,6 +50,10 @@ export function selectTimelineEpochs(
   return { start: Math.min(from, last), end: Math.max(from, last) };
 }
 
+const newestFirst = (a: DRepTimelineEntry, b: DRepTimelineEntry): number =>
+  Date.parse(b.timestamp) - Date.parse(a.timestamp) ||
+  b.timestamp.localeCompare(a.timestamp) ||
+  b.id.localeCompare(a.id);
 const isDelegation = (entry: DRepTimelineEntry) =>
   ['delegation', 'undelegation', 'stake_change'].includes(entry.type);
 const sum = (entries: DRepTimelineEntry[]): string | null => {
@@ -85,10 +89,7 @@ export function groupTimelineEntries(
       (entry) => !isDelegation(entry),
     );
     for (const [day, members] of days) {
-      members.sort(
-        (a, b) =>
-          b.timestamp.localeCompare(a.timestamp) || b.id.localeCompare(a.id),
-      );
+      members.sort(newestFirst);
       if (members.length === 1) {
         items.push(members[0]);
         continue;
@@ -122,10 +123,7 @@ export function groupTimelineEntries(
         items: members,
       });
     }
-    items.sort(
-      (a, b) =>
-        b.timestamp.localeCompare(a.timestamp) || b.id.localeCompare(a.id),
-    );
+    items.sort(newestFirst);
     groups.push({
       epochNo: epoch,
       startTime: new Date(
