@@ -1,3 +1,4 @@
+import { HttpException } from '@nestjs/common';
 import type { DataSource } from 'typeorm';
 import type { BlockfrostService } from 'src/blockfrost/blockfrost.service';
 import type { VoterData } from 'src/common/types';
@@ -68,6 +69,18 @@ export async function loadStakeVoter(
   const info = provider.status === 'fulfilled' ? provider.value : null;
   const rows = history.status === 'fulfilled' ? history.value : [];
   const current = snapshot.status === 'fulfilled' ? snapshot.value[0] : null;
+  if (!info && rows.length === 0 && !current) {
+    const absent =
+      provider.status === 'rejected' &&
+      provider.reason instanceof HttpException &&
+      provider.reason.getStatus() === 404 &&
+      history.status === 'fulfilled' &&
+      snapshot.status === 'fulfilled';
+    throw new HttpException(
+      absent ? 'Voter not found' : 'Voter data unavailable',
+      absent ? 404 : 503,
+    );
+  }
   const hasProviderTarget =
     info && (info.drep_id === null || typeof info.drep_id === 'string');
   const target = hasProviderTarget ? info.drep_id : (current?.drep_id ?? null);
@@ -78,7 +91,7 @@ export async function loadStakeVoter(
   const currentDelegation = delegation(target, source);
   const delegationHistory = rows.map((row) => ({
     ...row,
-    drep_name: row.given_name || 'DRep',
+    drep_name: row.given_name || undefined,
     amount: row.amount_lovelace,
     type: 'delegation',
     is_current: false,
@@ -89,14 +102,17 @@ export async function loadStakeVoter(
     if (matching) matching.is_current = true;
     else
       delegationHistory.unshift({
-        ...(snapshotRow ?? { drep_id: target }),
-        drep_name: snapshotRow?.given_name || 'DRep',
+        drep_id: target,
+        has_script: snapshotRow?.has_script,
+        chain_id: snapshotRow?.chain_id,
+        drep_name: snapshotRow?.given_name || undefined,
         amount: snapshotRow?.amount_lovelace ?? null,
         type: 'delegation',
         is_current: true,
       });
   }
   return {
+    history_available: history.status === 'fulfilled',
     address,
     stake_address: address,
     drep_id: target,

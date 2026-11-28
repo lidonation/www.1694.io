@@ -145,6 +145,8 @@ export class VoterService {
         },
       };
     } catch (error) {
+      // Keep deliberate statuses (unknown record 404, outage 503) for clients.
+      if (error instanceof HttpException) throw error;
       console.error('Error getting voter data:', error);
       throw new HttpException(
         'Failed to fetch voter data',

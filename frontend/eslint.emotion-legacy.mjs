@@ -59,7 +59,5 @@ export default [
   'src/components/proposals/ProposalDetails.tsx',
   'src/components/proposals/VoteResultsCard.tsx',
   'src/components/proposals/VotingSection.tsx',
-  'src/components/voters/VoterDelegationHistory.tsx',
-  'src/components/voters/VoterWalletStats.tsx',
   'src/context/globalNotificationContext.tsx',
 ];

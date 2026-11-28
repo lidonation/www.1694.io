@@ -114,6 +114,7 @@ export type NodeBlockRes = {
   op_cert_counter: string;
 };
 export interface VoterData {
+  history_available?: boolean;
   address: string;
   total_stake: number | null;
   drep_id: string | null;
