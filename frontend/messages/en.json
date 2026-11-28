@@ -751,11 +751,11 @@
       "namesUnavailableDescription": "IDs, status and figures are current. You can still compare DReps and open their profiles.",
       "namesUnavailableStaleDescription": "IDs, status and figures remain available from the last update, but may also be stale.",
       "yourDRep": "Your DRep",
-      "delegatesTo": "You delegate to {name}",
+      "delegatesTo": "You delegate to <source>{name}</source>",
       "notOnPage": "They are not on this page of the list.",
       "openProfile": "Open their profile",
-      "abstain": "Always abstain",
-      "noConfidence": "Always no confidence"
+      "abstain": "Always Abstain",
+      "noConfidence": "Always No Confidence"
     },
     "idControls": {
       "copy": "Copy DRep ID",
