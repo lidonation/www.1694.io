@@ -16,6 +16,8 @@ changes.
 
 ### Added
 
+- DRep voting records now include eligible missed actions, registration-scoped closed totals, combined vote/type/status filters, five-row default pagination, chain freshness, and the latest vote's transaction anchor and time. Both sync paths verify vote CBOR and guard against older replay; rationale content uses bounded public fetches with hash verification (#319).
+
 - Row-local, announced DRep ID copy confirmation and a selectable, keyboard-dismissible full-ID panel, including clipboard-refusal recovery without a directory toast (#295).
 
 - Responsive DRep directory: six-column desktop and three-column tablet tables, phone cards, automatic-option identity/theme, stable locale profile links, exact-figure tooltips, URL heading sort and list-focused pagination (#294).

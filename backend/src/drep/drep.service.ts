@@ -1,3 +1,5 @@
+import { fetchVoteRationale } from './vote-rationale';
+import type { DRepVotesFilters } from 'src/common/drep-votes.types';
 import { cachedChainEpoch } from 'src/governance/profile-metrics';
 import { MetadataFetcher, MetadataFetchError } from './metadata-fetcher';
 import { hostedMetadataSchema } from './metadata-document.schema';
@@ -1056,15 +1058,23 @@ export class DrepService {
     }
   }
 
+  async getVoteRationale(url: string, hash: string): Promise<unknown> {
+    if (!(await this.drepRepository.hasVoteAnchor(url, hash)))
+      throw new NotFoundException('Vote rationale not found');
+    return fetchVoteRationale(this.metadataFetcher, url, hash);
+  }
+
   async getDRepVotedGovActions(
     voterId: string,
     currentPage: number,
     itemsPerPage: number,
+    filters: DRepVotesFilters = {},
   ) {
     return this.drepRepository.getDRepVotedGovActions(
       voterId,
       currentPage,
       itemsPerPage,
+      filters,
     );
   }
 }

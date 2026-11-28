@@ -1,3 +1,10 @@
+import type { DRepVotesFilters } from 'src/common/drep-votes.types';
+import {
+  DREP_VOTES_SQL,
+  mapDRepVote,
+  type DRepVotesQueryResult,
+} from 'src/governance/drep-votes';
+import { getVoteFreshness } from 'src/governance/vote-freshness';
 import { getProfileMetrics } from 'src/governance/profile-metrics';
 import type { DRepParticipation } from 'src/common/profile-api.types';
 import {
@@ -828,166 +835,52 @@ export class DRepRepository extends Repository<VoltaireDrep> {
     };
   }
 
+  /** Only anchors recorded on a stored DRep vote may be fetched for display. */
+  async hasVoteAnchor(url: string, hash: string): Promise<boolean> {
+    const rows = await this.voltaireDb.query<unknown[]>(
+      `SELECT 1 FROM proposal_votes
+        WHERE anchor_hash=$2 AND anchor_url=$1 AND LOWER(voter_role)='drep' LIMIT 1`,
+      [url, hash],
+    );
+    return rows.length > 0;
+  }
+
   async getDRepVotedGovActions(
     voterId: string,
-    currentPage: number,
-    itemsPerPage: number,
+    currentPage = 1,
+    itemsPerPage = 5,
+    filters: DRepVotesFilters = {},
   ) {
-    const canonicalIds = await this.getAllDrepIds(voterId);
-
-    if (canonicalIds.length === 0) {
-      return {
-        data: [],
-        totalItems: 0,
-        currentPage,
+    const [canonicalIds, freshness] = await Promise.all([
+      this.getAllDrepIds(voterId),
+      getVoteFreshness(this.voltaireDb, this.blockfrostService),
+    ]);
+    const [result] = await this.voltaireDb.query<DRepVotesQueryResult[]>(
+      DREP_VOTES_SQL,
+      [
+        canonicalIds,
+        filters.vote ?? null,
+        filters.actionType ?? null,
+        filters.status ?? null,
         itemsPerPage,
-        totalPages: 0,
-      };
-    }
-
-    // specific handling for array parameters in raw query
-    // we manually construct the IN clause placeholders
-    const placeholders = canonicalIds
-      .map((_, index) => `$${index + 1}`)
-      .join(', ');
-
-    // 1. Get total distinct items count
-    const countQuery = `
-      SELECT COUNT(DISTINCT proposal_id) as count
-      FROM proposal_votes
-      WHERE voter IN (${placeholders})
-    `;
-
-    const countResult = await this.voltaireDb.query(countQuery, canonicalIds);
-    const totalItems = parseInt(countResult[0].count, 10);
-    const totalPages = Math.ceil(totalItems / itemsPerPage);
-
-    // 2. Get paginated and deduplicated data
-    const offset = (currentPage - 1) * itemsPerPage;
-
-    // We add offset and limit to the params list
-    const queryParams = [...canonicalIds, itemsPerPage, offset];
-    const limitIndex = canonicalIds.length + 1;
-    const offsetIndex = canonicalIds.length + 2;
-
-    const dataQuery = `
-      SELECT * FROM (
-        SELECT
-          v.tx_hash as vote_tx_hash,
-          p.tx_hash as proposal_tx_hash,
-          v.vote,
-          v.proposal_id,
-          v.block_time,
-          v.created_at,
-          p.governance_type,
-          p.expiration_epoch,
-          p.ratified_epoch,
-          p.enacted_epoch,
-          p.dropped_epoch,
-          p.expired_epoch,
-          m.json_metadata->'body'->>'title' as title,
-          m.json_metadata->'body'->>'abstract' as abstract,
-          m.json_metadata->'body'->>'rationale' as rationale,
-          m.hash as proposal_anchor_hash,
-          COALESCE(vc.drep_yes_count, 0) as drep_yes_count,
-          COALESCE(vc.drep_no_count, 0) as drep_no_count,
-          COALESCE(vc.drep_abstain_count, 0) as drep_abstain_count,
-          COALESCE(vc.drep_yes_stake, 0) as drep_yes_stake,
-          COALESCE(vc.drep_no_stake, 0) as drep_no_stake,
-          COALESCE(vc.drep_abstain_stake, 0) as drep_abstain_stake,
-          COALESCE((
-            SELECT SUM(des.amount_lovelace) / 1000000.0
-            FROM drep_epoch_stake des
-            WHERE des.active = true
-              AND des.drep_id != 'drep_always_abstain'
-              AND des.epoch_no = (
-                SELECT MAX(epoch_no) FROM drep_epoch_stake
-                WHERE epoch_no <= COALESCE(p.expiration_epoch, 9999)
-              )
-          ), 0) AS drep_total_active_stake,
-          ROW_NUMBER() OVER (
-            PARTITION BY v.proposal_id
-            ORDER BY v.block_time DESC NULLS LAST, v.created_at DESC
-          ) as row_num
-        FROM proposal_votes v
-        LEFT JOIN proposals p ON v.proposal_id = p.id
-        LEFT JOIN proposal_metadata m ON p.id = m.proposal_id
-        LEFT JOIN (
-          SELECT
-            pv.proposal_id,
-            COUNT(*) FILTER (WHERE LOWER(pv.voter_role) = 'drep' AND LOWER(pv.vote) = 'yes')     AS drep_yes_count,
-            COUNT(*) FILTER (WHERE LOWER(pv.voter_role) = 'drep' AND LOWER(pv.vote) = 'no')      AS drep_no_count,
-            COUNT(*) FILTER (WHERE LOWER(pv.voter_role) = 'drep' AND LOWER(pv.vote) = 'abstain') AS drep_abstain_count,
-            COALESCE(SUM(d.voting_power_ada::numeric) FILTER (WHERE LOWER(pv.voter_role) = 'drep' AND LOWER(pv.vote) = 'yes'),     0) AS drep_yes_stake,
-            COALESCE(SUM(d.voting_power_ada::numeric) FILTER (WHERE LOWER(pv.voter_role) = 'drep' AND LOWER(pv.vote) = 'no'),      0) AS drep_no_stake,
-            COALESCE(SUM(d.voting_power_ada::numeric) FILTER (WHERE LOWER(pv.voter_role) = 'drep' AND LOWER(pv.vote) = 'abstain'), 0) AS drep_abstain_stake,
-            COUNT(*) FILTER (WHERE LOWER(pv.voter_role) = 'constitutional_committee' AND LOWER(pv.vote) = 'yes')     AS cc_yes_count,
-            COUNT(*) FILTER (WHERE LOWER(pv.voter_role) = 'constitutional_committee' AND LOWER(pv.vote) = 'no')      AS cc_no_count,
-            COUNT(*) FILTER (WHERE LOWER(pv.voter_role) = 'constitutional_committee' AND LOWER(pv.vote) = 'abstain') AS cc_abstain_count
-          FROM proposal_votes pv
-          LEFT JOIN dreps d ON d.drep_id = pv.voter
-          GROUP BY pv.proposal_id
-        ) vc ON p.id = vc.proposal_id
-        WHERE v.voter IN (${placeholders})
-      ) t
-      WHERE row_num = 1
-      ORDER BY COALESCE(block_time, created_at) DESC
-      LIMIT $${limitIndex} OFFSET $${offsetIndex}
-    `;
-
-    const rawVotes = await this.voltaireDb.query(dataQuery, queryParams);
-
+        (currentPage - 1) * itemsPerPage,
+        freshness.chainEpoch,
+      ],
+    );
+    let totalsReason: 'registration_unavailable' | 'no_closed_actions' | null =
+      null;
+    if (result.registration_epoch === null)
+      totalsReason = 'registration_unavailable';
+    else if (result.totals?.actions === 0) totalsReason = 'no_closed_actions';
     return {
-      data: rawVotes.map((vote) => ({
-        tx_hash: vote.proposal_tx_hash || vote.vote_tx_hash,
-        vote_tx_hash: vote.vote_tx_hash,
-        proposal_tx_hash: vote.proposal_tx_hash,
-        vote: vote.vote.charAt(0).toUpperCase() + vote.vote.slice(1),
-        proposal_id: vote.proposal_id,
-        gov_action_proposal_id: vote.proposal_id,
-        gov_action_hash: vote.proposal_anchor_hash,
-        time_voted: vote.block_time
-          ? new Date(vote.block_time).toISOString()
-          : vote.created_at
-            ? new Date(vote.created_at).toISOString()
-            : new Date().toISOString(),
-        type: vote.governance_type || 'InfoAction',
-        governance_type: vote.governance_type || null,
-        expiration_epoch: vote.expiration_epoch
-          ? Number(vote.expiration_epoch)
-          : null,
-        ratified_epoch: vote.ratified_epoch
-          ? Number(vote.ratified_epoch)
-          : null,
-        enacted_epoch: vote.enacted_epoch ? Number(vote.enacted_epoch) : null,
-        dropped_epoch: vote.dropped_epoch ? Number(vote.dropped_epoch) : null,
-        expired_epoch: vote.expired_epoch ? Number(vote.expired_epoch) : null,
-        drep_yes_count: Number(vote.drep_yes_count) || 0,
-        drep_no_count: Number(vote.drep_no_count) || 0,
-        drep_abstain_count: Number(vote.drep_abstain_count) || 0,
-        drep_yes_stake: Number(vote.drep_yes_stake) || 0,
-        drep_no_stake: Number(vote.drep_no_stake) || 0,
-        drep_abstain_stake: Number(vote.drep_abstain_stake) || 0,
-        drep_total_active_stake: Number(vote.drep_total_active_stake) || 0,
-        cc_yes_count: Number(vote.cc_yes_count) || 0,
-        cc_no_count: Number(vote.cc_no_count) || 0,
-        cc_abstain_count: Number(vote.cc_abstain_count) || 0,
-        description: {
-          tag: vote.governance_type || 'InfoAction',
-        },
-        proposal: {
-          title: vote.title || null,
-          abstract: vote.abstract || null,
-          rationale: vote.rationale || null,
-          type: vote.governance_type || null,
-          anchorHash: vote.proposal_anchor_hash,
-          txHash: vote.proposal_tx_hash,
-        },
-      })),
-      totalItems,
+      data: result.rows.map(mapDRepVote),
+      totalItems: result.total_items,
       currentPage,
       itemsPerPage,
-      totalPages,
+      totalPages: Math.ceil(result.total_items / itemsPerPage),
+      totals: result.totals,
+      totalsReason,
+      ...freshness,
     };
   }
 

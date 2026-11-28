@@ -1,17 +1,18 @@
+import type {
+  DRepGovActionsVotes,
+  DRepVotesFilters,
+} from '../../../types/drep-votes';
 import axiosInstance from '../axiosInstance';
 
 export const getDRepGovActionsVotes = async (
   voterId: string,
-  page?: number,
-  perPage?: number,
-) => {
-  try {
-    const response = await axiosInstance.get(
-      `/dreps/${voterId}/gov-actions-votes`,
-      { params: { page, perPage } },
-    );
-    return response.data;
-  } catch (error) {
-    throw error;
-  }
+  page = 1,
+  perPage = 5,
+  filters: DRepVotesFilters = {},
+): Promise<DRepGovActionsVotes> => {
+  const response = await axiosInstance.get<DRepGovActionsVotes>(
+    `/dreps/${encodeURIComponent(voterId)}/gov-actions-votes`,
+    { params: { page, perPage, ...filters } },
+  );
+  return response.data;
 };
