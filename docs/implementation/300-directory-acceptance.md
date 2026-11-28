@@ -140,8 +140,9 @@ that inventory. Viewports emulate layout sizes, not physical mobile devices.
   prepared for a human; API optimization and remote infrastructure changes are
   outside this change.
 - No indexation policy changes, wallet transactions, manual deployments or
-  remote CI retries/watches were performed. Keep the MR Draft while these
-  acceptance limits remain.
+  remote CI retries/watches were performed. The automated coverage was merged
+  to `release/2.0.0` at the owner's request; #300 stays In Review until these
+  human acceptance limits are closed.
 
 ## Recorded results, 28 November 2026
 

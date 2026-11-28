@@ -18,6 +18,13 @@ const acceptance = JSON.parse(
 );
 const knownProfiles = new Map();
 const id = 'drep1y2200we9c904un36tzaearntzzl63snffuul9qsk0te4utqfkke0w';
+// The CIP-105 alias of the CIP-129 fixture ID (header byte dropped), which the
+// profile preflight looks up; mirrors profileLookupId in src/lib/profileRoute.ts.
+const lookupId = bech32.encode(
+  'drep',
+  bech32.toWords(bech32.fromWords(bech32.decode(id, 200).words).slice(1)),
+  200,
+);
 const responsiveRows = [
   {
     view: id,
@@ -161,6 +168,19 @@ const api = createHttpServer((req, res) => {
       res.end(JSON.stringify(failed ? { error: 'unavailable' } : body));
     if (state === 'slow') setTimeout(send, 1500);
     else send();
+  } else if (
+    [id, lookupId].some((alias) => url.pathname === `/api/dreps/${alias}/voter`)
+  ) {
+    res.end(
+      JSON.stringify({
+        view: id,
+        type: 'scripted',
+        active: true,
+        retired: false,
+        given_name: 'Ada Lovelace',
+        metadata: null,
+      }),
+    );
   } else if (/^\/api\/dreps\/[^/]+\/voter$/.test(url.pathname)) {
     const row = knownProfiles.get(
       decodeURIComponent(url.pathname.split('/')[3]),
