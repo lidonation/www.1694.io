@@ -109,6 +109,7 @@ export function UserLoginModal({
     try {
       const result = await connectWallet(AuthMethod.HOT_WALLET, {
         walletName: wallet.id,
+        rememberMe: keepSignedIn,
         signal: controller.signal,
         onProgress: (progress: WalletAuthProgress) => {
           if (controller.signal.aborted) return;
@@ -207,6 +208,20 @@ export function UserLoginModal({
       return t('signDescription', { wallet: walletName });
     return t('verifyingDescription');
   }
+  const rememberMeControl = (
+    <label className="type-body-small flex cursor-pointer items-start gap-3">
+      <Checkbox
+        checked={keepSignedIn}
+        onCheckedChange={(next) => setKeepSignedIn(next === true)}
+        className={`border-border-control data-checked:bg-action-primary data-checked:text-action-on-primary mt-0.5 flex size-5 shrink-0 items-center justify-center rounded border ${focusRing}`}
+      >
+        <CheckboxIndicator>
+          <Icon name="check" size={16} />
+        </CheckboxIndicator>
+      </Checkbox>
+      <span>{t('keepSignedIn')}</span>
+    </label>
+  );
   function renderBody() {
     if (state === 'choose')
       return (
@@ -236,18 +251,7 @@ export function UserLoginModal({
                     </p>
                     <NetworkLabel network={network} />
                   </div>
-                  <label className="type-body-small flex cursor-pointer items-start gap-3">
-                    <Checkbox
-                      checked={keepSignedIn}
-                      onCheckedChange={(next) => setKeepSignedIn(next === true)}
-                      className={`border-border-control data-checked:bg-action-primary data-checked:text-action-on-primary mt-0.5 flex size-5 shrink-0 items-center justify-center rounded border ${focusRing}`}
-                    >
-                      <CheckboxIndicator>
-                        <Icon name="check" size={16} />
-                      </CheckboxIndicator>
-                    </Checkbox>
-                    <span>{t('keepSignedIn')}</span>
-                  </label>
+                  {rememberMeControl}
                   <p className="type-caption text-text-secondary">
                     {t('cip95Caption')}
                   </p>
@@ -275,13 +279,17 @@ export function UserLoginModal({
               label: t('fileTab'),
               content:
                 tab === 'cardano-signer' ? (
-                  <CardanoSignerSignIn
-                    onSignedIn={(stakeAddress) => {
-                      onSignedIn?.(stakeAddress);
-                      onClose?.();
-                    }}
-                    onCancel={close}
-                  />
+                  <div className="flex flex-col gap-4">
+                    <CardanoSignerSignIn
+                      rememberMe={keepSignedIn}
+                      onSignedIn={(stakeAddress) => {
+                        onSignedIn?.(stakeAddress);
+                        onClose?.();
+                      }}
+                      onCancel={close}
+                    />
+                    {rememberMeControl}
+                  </div>
                 ) : null,
             },
           ]}

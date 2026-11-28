@@ -71,50 +71,53 @@ test('bounds JSON parsing and accepts only a COSE response, never a reusable log
   );
   expect(signerCommand(challenge)).not.toContain('--data-file');
 });
-test('named SDK fields guide copy/paste and sign in without files or navigation', async () => {
-  const agent = createAgent();
-  const signedIn = vi.fn();
-  mount({ onSignedIn: signedIn });
-  expect(
-    screen.getByRole('button', { name: 'Get signing data' }),
-  ).toBeDisabled();
-  await getData();
-  expect(mocks.challenge).toHaveBeenCalledWith(
-    challenge.stakeAddress,
-    expect.any(AbortSignal),
-  );
-  expect(
-    screen.getByRole('link', { name: /CardanoSigner documentation/ }),
-  ).toHaveAttribute('target', '_blank');
-  const controls = agent
-    .snapshot()
-    .filter((x) => !x.offPage && x.component !== 'more');
-  controls.forEach((x) => expect(x.label, x.component).toBeTruthy());
-  fireEvent.click(screen.getByRole('button', { name: 'Copy command' }));
-  await screen.findByText('Command copied');
-  expect(navigator.clipboard.writeText).toHaveBeenCalledWith(
-    signerCommand(challenge),
-  );
-  fireEvent.input(
-    screen.getByRole('textbox', { name: 'CardanoSigner JSON response' }),
-    { target: { value: json } },
-  );
-  mocks.connect.mockResolvedValue({
-    success: true,
-    accountInfo: { stakeKeyBech32: challenge.stakeAddress },
-  });
-  fireEvent.click(
-    screen.getByRole('button', { name: 'Sign in with CardanoSigner' }),
-  );
-  await waitFor(() =>
-    expect(signedIn).toHaveBeenCalledWith(challenge.stakeAddress),
-  );
-  expect(mocks.connect).toHaveBeenCalledWith(
-    AuthMethod.CARDANO_SIGNER,
-    expect.objectContaining({ challenge, signatureJSON: json }),
-  );
-  expect(document.querySelector('input[type="file"]')).toBeNull();
-});
+test.each([false, true])(
+  'named SDK fields guide copy/paste and sign in with remembered preference=%s',
+  async (rememberMe) => {
+    const agent = createAgent();
+    const signedIn = vi.fn();
+    mount({ onSignedIn: signedIn, rememberMe });
+    expect(
+      screen.getByRole('button', { name: 'Get signing data' }),
+    ).toBeDisabled();
+    await getData();
+    expect(mocks.challenge).toHaveBeenCalledWith(
+      challenge.stakeAddress,
+      expect.any(AbortSignal),
+    );
+    expect(
+      screen.getByRole('link', { name: /CardanoSigner documentation/ }),
+    ).toHaveAttribute('target', '_blank');
+    const controls = agent
+      .snapshot()
+      .filter((x) => !x.offPage && x.component !== 'more');
+    controls.forEach((x) => expect(x.label, x.component).toBeTruthy());
+    fireEvent.click(screen.getByRole('button', { name: 'Copy command' }));
+    await screen.findByText('Command copied');
+    expect(navigator.clipboard.writeText).toHaveBeenCalledWith(
+      signerCommand(challenge),
+    );
+    fireEvent.input(
+      screen.getByRole('textbox', { name: 'CardanoSigner JSON response' }),
+      { target: { value: json } },
+    );
+    mocks.connect.mockResolvedValue({
+      success: true,
+      accountInfo: { stakeKeyBech32: challenge.stakeAddress },
+    });
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Sign in with CardanoSigner' }),
+    );
+    await waitFor(() =>
+      expect(signedIn).toHaveBeenCalledWith(challenge.stakeAddress),
+    );
+    expect(mocks.connect).toHaveBeenCalledWith(
+      AuthMethod.CARDANO_SIGNER,
+      expect.objectContaining({ challenge, signatureJSON: json, rememberMe }),
+    );
+    expect(document.querySelector('input[type="file"]')).toBeNull();
+  },
+);
 test('copy failure is visible and JSON errors stay recoverable without a server login', async () => {
   mount();
   await getData();

@@ -100,6 +100,7 @@ export const unifiedLoginSchema = z
     signatureKey: z.string().min(1),
     method: z.enum(LoginMethod),
     challengeId: z.uuid().optional(),
+    rememberMe: z.boolean().optional(),
     address: z.string().min(1).nullish(),
   })
   .superRefine((input, context) => {

@@ -21,7 +21,10 @@ import { OAuthRepository } from 'src/repository/voltaire/oAuth.repository';
 import { DRepRepository } from 'src/repository/voltaire/dRep.repository';
 import { QueueService } from 'src/queue/queue.service';
 import { DRepClaimJobData, Queues, JobTypes } from 'src/queue/queue.types';
-import { SESSION_LIFETIME_SECONDS } from './session-cookie';
+import {
+  REMEMBERED_SESSION_LIFETIME_SECONDS,
+  SESSION_LIFETIME_SECONDS,
+} from './session-cookie';
 
 @Injectable()
 export class AuthService {
@@ -243,19 +246,18 @@ export class AuthService {
       iat: Math.floor(Date.now() / 1000),
     };
 
-    const accessToken = await this.signJWT(
-      jwtPayload,
-      SESSION_LIFETIME_SECONDS,
-    );
+    const lifetime =
+      loginDto.rememberMe === true
+        ? REMEMBERED_SESSION_LIFETIME_SECONDS
+        : SESSION_LIFETIME_SECONDS;
+    const accessToken = await this.signJWT(jwtPayload, lifetime);
 
     return {
       access_token: accessToken,
       session: {
         stakeKey: loginDto.stakeKey,
         loginMethod: loginDto.method,
-        expiresAt: new Date(
-          (jwtPayload.iat + SESSION_LIFETIME_SECONDS) * 1000,
-        ).toISOString(),
+        expiresAt: new Date((jwtPayload.iat + lifetime) * 1000).toISOString(),
       },
       user: {
         stakeKey: loginDto.stakeKey,

@@ -52,7 +52,7 @@ function setup(events = true) {
     },
   });
   cy.wait('@firstEpoch', { timeout: 60000 });
-  cy.get('[data-wallet-trigger]').click();
+  cy.get('[data-wallet-trigger]').filter(':visible').click();
   cy.contains('[role="menuitem"]', 'Connect wallet').click();
   cy.contains('button', 'Eternl').click();
   cy.wait('@verify', { timeout: 30000 });

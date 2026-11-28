@@ -180,3 +180,31 @@ test('blocked browser storage cannot prevent cookie logout', async () => {
     remove.mockRestore();
   }
 });
+
+test.each([AuthMethod.HOT_WALLET, AuthMethod.CARDANO_SIGNER])(
+  '%s forwards only boolean consent and retains server expiry',
+  async (method) => {
+    for (const rememberMe of [undefined, false, true]) {
+      const { service } = fixture(method);
+      login.mockClear();
+      const result = await service.authenticate(method, {
+        rememberMe,
+        challenge: { challengeId: 'fresh' },
+        expiresIn: '100y',
+      });
+      expect(result.success).toBe(true);
+      expect(login).toHaveBeenCalledWith({
+        stakeKey: owner.bech32,
+        signature: 's',
+        signatureKey: 'k',
+        method,
+        rememberMe: rememberMe === true,
+        ...(method === AuthMethod.CARDANO_SIGNER
+          ? { challengeId: 'fresh' }
+          : {}),
+      });
+      expect(result.session?.expiresAt).toBe('2099-01-01');
+      await service.disconnect();
+    }
+  },
+);

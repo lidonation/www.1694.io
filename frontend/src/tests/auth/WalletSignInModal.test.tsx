@@ -223,3 +223,42 @@ test('switching back to Browser wallet clears and cancels the offline signing re
     '',
   );
 });
+
+test.each([false, true])(
+  'browser wallet forwards remembered sign-in=%s',
+  async (rememberMe) => {
+    mocks.connect.mockResolvedValue({
+      success: false,
+      outcome: { kind: 'failed' },
+    });
+    mount();
+    const checkbox = screen.getByRole('checkbox', {
+      name: messages.walletSignIn.keepSignedIn,
+    });
+    if (rememberMe) fireEvent.click(checkbox);
+    fireEvent.click(await screen.findByRole('button', { name: 'Eternl' }));
+    await waitFor(() =>
+      expect(mocks.connect).toHaveBeenCalledWith(
+        AuthMethod.HOT_WALLET,
+        expect.objectContaining({ rememberMe }),
+      ),
+    );
+  },
+);
+
+test('the same remembered sign-in choice is available on the signer tab with no wallet installed', async () => {
+  window.cardano = {};
+  mount();
+  fireEvent.click(screen.getByRole('tab', { name: 'CardanoSigner' }));
+  const checkbox = screen.getByRole('checkbox', {
+    name: messages.walletSignIn.keepSignedIn,
+  });
+  expect(checkbox).not.toBeChecked();
+  fireEvent.click(checkbox);
+  expect(checkbox).toBeChecked();
+  fireEvent.click(screen.getByRole('tab', { name: 'Browser wallet' }));
+  fireEvent.click(screen.getByRole('tab', { name: 'CardanoSigner' }));
+  expect(
+    screen.getByRole('checkbox', { name: messages.walletSignIn.keepSignedIn }),
+  ).toBeChecked();
+});

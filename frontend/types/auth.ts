@@ -16,6 +16,7 @@ export type WalletAuthOutcome =
 
 export interface WalletConnectOptions {
   walletName: string;
+  rememberMe?: boolean;
   silent?: boolean;
   signal?: AbortSignal;
   onProgress?: (progress: WalletAuthProgress) => void;
@@ -88,6 +89,7 @@ export class UnifiedLoginDto {
   method: AuthMethod;
   address?: string;
   challengeId?: string;
+  rememberMe?: boolean;
 }
 
 export interface CardanoSignerChallenge {
@@ -101,5 +103,6 @@ export interface CardanoSignerChallenge {
 export interface CardanoSignerConnectOptions {
   challenge: CardanoSignerChallenge;
   signatureJSON: string;
+  rememberMe?: boolean;
   signal?: AbortSignal;
 }
