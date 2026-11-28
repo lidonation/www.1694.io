@@ -813,7 +813,6 @@
     "historyFailed": "Could not load delegation history"
   },
   "profileStates": {
-    "loadingProfile": "Loading DRep profile",
     "loadingChain": "Loading chain identity and figures",
     "loadingDetails": "Loading profile details",
     "noDetailsTitle": "No details published",
@@ -847,5 +846,21 @@
     "abstainBody": "Your stake automatically abstains on governance actions.",
     "noConfidenceBody": "Your stake automatically supports no confidence in the constitutional committee.",
     "editorFailed": "These details could not be opened in the metadata editor. No changes were made."
+  },
+  "profileFrame": {
+    "sections": "Các mục của hồ sơ",
+    "section": "Mục: {tab}",
+    "tabs": {
+      "profile": "Hồ sơ",
+      "timeline": "Dòng thời gian",
+      "votes": "Phiếu bầu",
+      "delegators": "Người ủy quyền",
+      "notes": "Ghi chú"
+    },
+    "back": "Quay lại danh sách DRep",
+    "metaTitle": "{name} – {tab}",
+    "couldNotLoad": "Không thể tải hồ sơ này",
+    "notesBadge": "Sắp ra mắt",
+    "notesSoon": "Ghi chú của {name} sẽ được liệt kê tại đây. Phiếu bầu và thay đổi ủy quyền của họ có trong Dòng thời gian."
   }
 }

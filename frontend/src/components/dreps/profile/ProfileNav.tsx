@@ -1,0 +1,63 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
+import { Menu } from '@/components/ui/Menu';
+import { cx, focusRing } from '@/components/ui/classes';
+import {
+  profileTabPath,
+  profileTabsFor,
+  type ProfileTab,
+} from '@/lib/profileTabs';
+import { Link, useRouter } from '@/navigation';
+
+// Each destination is its own page, so these are links with aria-current. The
+// ui-sdk Tabs keep role="tab" even when rendered as links, which is wrong here.
+export function ProfileNav({
+  drepId,
+  current,
+}: {
+  drepId: string;
+  current: ProfileTab;
+}) {
+  const t = useTranslations('profileFrame');
+  const router = useRouter();
+  const tabs = profileTabsFor(drepId).map((tab) => ({
+    value: tab,
+    label: t(`tabs.${tab}`),
+    href: profileTabPath(drepId, tab),
+  }));
+  return (
+    <nav aria-label={t('sections')} data-profile-nav="">
+      <ul className="border-border-subtle tablet:flex hidden max-w-full gap-7 border-b">
+        {tabs.map((tab) => (
+          <li key={tab.value} className="flex">
+            <Link
+              href={tab.href}
+              aria-current={tab.value === current ? 'page' : undefined}
+              className={cx(
+                'type-label text-text-secondary relative block shrink-0 pt-1 pb-2.5 font-normal whitespace-nowrap no-underline',
+                'after:absolute after:inset-x-0 after:bottom-0 after:h-0.75',
+                'ui-hover:text-text-primary aria-[current=page]:text-text-primary aria-[current=page]:after:bg-action-primary aria-[current=page]:font-semibold',
+                focusRing,
+              )}
+            >
+              {tab.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <div className="tablet:hidden">
+        <Menu
+          trigger={t('section', { tab: t(`tabs.${current}`) })}
+          align="start"
+          items={tabs.map(({ value, label }) => ({ value, label }))}
+          selected={current}
+          onSelect={(value) => {
+            const tab = tabs.find((item) => item.value === value);
+            if (tab && tab.value !== current) router.push(tab.href);
+          }}
+        />
+      </div>
+    </nav>
+  );
+}

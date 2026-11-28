@@ -1,0 +1,167 @@
+import { render, screen } from '@testing-library/react';
+import { createTranslator } from 'next-intl';
+import { beforeEach, expect, test, vi } from 'vitest';
+import ProfileNotesPage, {
+  generateMetadata as notesMetadata,
+} from '@/app/[locale]/dreps/[drepid]/notes/page';
+import { generateMetadata as profileMetadata } from '@/app/[locale]/dreps/[drepid]/layout';
+import { generateMetadata as timelineMetadata } from '@/app/[locale]/dreps/[drepid]/timeline/layout';
+import { generateMetadata as votesMetadata } from '@/app/[locale]/dreps/[drepid]/votes/layout';
+import { generateMetadata as delegatorsMetadata } from '@/app/[locale]/dreps/[drepid]/delegators/layout';
+import { ComingLater } from '@/components/layout/ComingLater';
+import type { PublicDRepResult } from '@/services/requests/getPublicDRep';
+import { expectNoAxeViolations } from '../components/ui/helpers';
+import en from '../../../messages/en.json';
+import de from '../../../messages/de.json';
+
+const id = 'drep1y2200we9c904un36tzaearntzzl63snffuul9qsk0te4utqfkke0w';
+const m = vi.hoisted(() => ({
+  lookup: vi.fn(),
+  notesRequest: vi.fn(),
+}));
+vi.mock('next-intl/server', () => ({
+  getTranslations: async ({
+    locale,
+    namespace,
+  }: {
+    locale: string;
+    namespace?: string;
+  }) =>
+    createTranslator({
+      locale,
+      messages: locale === 'de' ? de : en,
+      namespace: namespace as never,
+    }),
+}));
+vi.mock('@/services/requests/getPublicDRep', () => ({
+  getPublicDRep: m.lookup,
+}));
+vi.mock('@/services/requests/getNotes', () => ({ getNotes: m.notesRequest }));
+vi.mock('@/app/[locale]/dreps/[drepid]/not-found', () => ({
+  default: () => null,
+}));
+vi.mock('@/components/dreps/profile/ProfileFrame', () => ({
+  ProfileFrame: () => null,
+}));
+
+const found = (name: string | null = 'Ada Lovelace'): PublicDRepResult => ({
+  status: 'found',
+  drep: { view: id, drep_name: name } as never,
+});
+const titled = (title: string) => ({ absolute: `${title} | 1694.io` });
+const params = (locale = 'en', drepid = id) =>
+  Promise.resolve({ locale, drepid });
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  m.lookup.mockResolvedValue(found());
+});
+
+test.each([
+  ['Profile', profileMetadata, ''],
+  ['Timeline', timelineMetadata, '/timeline'],
+  ['Votes', votesMetadata, '/votes'],
+  ['Delegators', delegatorsMetadata, '/delegators'],
+] as const)(
+  '%s is an indexable page titled with the DRep’s name and its own canonical',
+  async (tab, generateMetadata, path) => {
+    const meta = await generateMetadata({
+      params: params(),
+      children: null,
+    });
+    expect(meta.title).toEqual(titled(`Ada Lovelace – ${tab}`));
+    expect(meta.alternates?.canonical).toBe(
+      `https://www.1694.io/en/dreps/${id}${path}`,
+    );
+    expect(Object.keys(meta.alternates?.languages ?? {})).toHaveLength(6);
+    expect(meta.robots).toEqual({ index: true, follow: true });
+  },
+);
+
+test('the canonical uses the record’s own ID, whatever form the address used', async () => {
+  const meta = await votesMetadata({ params: params('de', 'abcdef') });
+  expect(meta.title).toEqual(titled('Ada Lovelace – Abstimmungen'));
+  expect(meta.alternates?.canonical).toBe(
+    `https://www.1694.io/de/dreps/${id}/votes`,
+  );
+});
+
+test('Notes has a real title and canonical but is not indexed', async () => {
+  const meta = await notesMetadata({ params: params() });
+  expect(meta.title).toEqual(titled('Ada Lovelace – Notes'));
+  expect(meta.alternates?.canonical).toBe(
+    `https://www.1694.io/en/dreps/${id}/notes`,
+  );
+  expect(meta.robots).toEqual({ index: false, follow: true });
+});
+
+test.each([
+  ['not-found', 'No DRep with this ID'],
+  ['failed', 'Votes'],
+] as const)(
+  'a %s lookup is never indexed and claims no canonical',
+  async (status, title) => {
+    m.lookup.mockResolvedValue({ status });
+    const meta = await votesMetadata({ params: params() });
+    expect(meta.title).toEqual(titled(title));
+    expect(meta.alternates).toBeUndefined();
+    expect(meta.robots).toEqual({ index: false, follow: true });
+  },
+);
+
+test('an unnamed DRep is titled by its shortened ID and an automatic option by its label', async () => {
+  m.lookup.mockResolvedValue(found(null));
+  expect(
+    (await profileMetadata({ params: params(), children: null })).title,
+  ).toEqual(titled('drep1y2200…fkke0w – Profile'));
+  m.lookup.mockResolvedValue({
+    status: 'found',
+    drep: { view: 'drep_always_abstain', type: 'voting_option' },
+  });
+  expect(
+    (
+      await timelineMetadata({
+        params: params('en', 'drep_always_abstain'),
+      })
+    ).title,
+  ).toEqual(titled('Always Abstain – Timeline'));
+});
+
+test('the Notes tab is a coming-soon placeholder that names the DRep and requests no notes', async () => {
+  const { container } = render(await ProfileNotesPage({ params: params() }));
+  expect(screen.getByText('Coming soon')).toBeVisible();
+  expect(
+    screen.getByRole('heading', { level: 3, name: 'Notes' }),
+  ).toBeVisible();
+  expect(
+    screen.getByText(
+      'Ada Lovelace’s notes will be listed here. Their votes and delegation changes are on the Timeline.',
+    ),
+  ).toBeVisible();
+  expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
+  expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
+  expect(screen.queryByRole('link')).not.toBeInTheDocument();
+  expect(container.textContent).not.toMatch(/\d/);
+  expect(m.notesRequest).not.toHaveBeenCalled();
+  await expectNoAxeViolations(container);
+});
+
+test('the placeholder still renders when the record could not be read', async () => {
+  m.lookup.mockResolvedValue({ status: 'failed' });
+  render(await ProfileNotesPage({ params: params('de') }));
+  expect(screen.getByText('Demnächst verfügbar')).toBeVisible();
+  expect(screen.getByText(/drep1y2200…fkke0w/)).toBeVisible();
+});
+
+test('the embedded placeholder has no trail or home button of its own', () => {
+  render(
+    <ComingLater
+      embedded
+      badge="Coming soon"
+      title="Notes"
+      description="Soon."
+    />,
+  );
+  expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
+  expect(screen.queryByRole('link')).not.toBeInTheDocument();
+});

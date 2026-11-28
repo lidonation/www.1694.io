@@ -6,6 +6,7 @@ import { AuthProvider } from './authContext';
 import { AccountMenuProvider } from './accountMenuContext';
 import { useEffect, useRef } from 'react';
 import { initializeAuthentication } from '../auth/initAuth';
+import { clearLegacyDrepTabKeys } from '../lib/localStorage';
 
 function AuthInitializer({ children }) {
   const isInitialized = useRef(false);
@@ -21,6 +22,7 @@ function AuthInitializer({ children }) {
 }
 
 export function AppContextProvider({ children }) {
+  useEffect(clearLegacyDrepTabKeys, []);
   return (
     <QueryProvider>
       <GlobalNotificationsProvider>

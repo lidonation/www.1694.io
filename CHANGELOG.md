@@ -25,6 +25,8 @@ changes.
 
 - DRep voting records now include eligible missed actions, registration-scoped closed totals, combined vote/type/status filters, five-row default pagination, chain freshness, and the latest vote's transaction anchor and time. Both sync paths verify vote CBOR and guard against older replay; rationale content uses bounded public fetches with hash verification (#319).
 
+- DRep profile frame: every profile tab shares one server-resolved frame with the DRep's name as the page's `h1`, a Home / DReps / name breadcrumb, Back to DReps, and Profile, Timeline, Votes, Delegators and Notes as links with `aria-current` (three for an automatic option), with a labelled section selector below 768 px. The address alone decides the tab: the remembered tab (`DREP_LAST_TAB_<id>`) is removed and old keys are cleared. Each tab has its own title and canonical, an unknown DRep answers HTTP 404, a failed lookup shows "could not load" with Try again inside the frame, the Votes and Notes addresses of an automatic option redirect to its Profile, and Notes opens a "Coming soon" page until the tab is built (#304).
+
 - Row-local, announced DRep ID copy confirmation and a selectable, keyboard-dismissible full-ID panel, including clipboard-refusal recovery without a directory toast (#295).
 
 - DRep directory recovery states: shaped loading/paging placeholders, query-aware empty results, retryable errors, shared home/directory freshness checks and per-row metadata availability with a half-page warning (#296).
