@@ -97,12 +97,15 @@ for (const width of [375, 1280]) {
       reason: 'no_closed_actions',
       window: { kind: 'since_registration', registration_epoch: 100 },
     });
-    cy.visit('/en/dreps/list?s=directory-acceptance-fixture');
+    cy.visit('/en/dreps/list');
     const frame = () => cy.get('main [data-directory-frame]');
     frame()
       .find('input[type="search"]')
       .clear()
       .type('directory-acceptance-fixture{enter}');
+    // Search writes the URL after a 300ms debounce. Wait for it to land so a
+    // late search write cannot replace the filter and sort chosen next.
+    cy.location('search').should('contain', 's=directory-acceptance-fixture');
     if (width < 1024) {
       frame().contains('button', 'Filters').click();
       cy.get('[role="dialog"]').contains('label', 'Active').click();
@@ -113,6 +116,7 @@ for (const width of [375, 1280]) {
       frame().contains('[role="combobox"]', 'Status: Any').click();
       cy.contains('[role="option"]', /^Active$/).click();
     }
+    cy.location('search').should('contain', 'on_chain=active');
     frame()
       .contains('[role="combobox"]', 'Voting power, high to low')
       .filter(':visible')
