@@ -1,3 +1,4 @@
+import { IMPACT_VOTES_SQL } from 'src/voter/voter-impact';
 import { describe, expect, it, vi } from 'vitest';
 import { ConfigService } from '@nestjs/config';
 import type { DataSource } from 'typeorm';
@@ -67,6 +68,24 @@ describe('canonical tally across API consumers', () => {
         .mockResolvedValue({ entities: [event], raw: [] }),
     };
     const query = vi.fn((sql: string) => {
+      if (sql === IMPACT_VOTES_SQL)
+        return Promise.resolve([
+          {
+            rows: [
+              {
+                ...action,
+                proposal_id: 'a',
+                proposal_tx_hash: 'action',
+                cert_index: 0,
+                vote: 'yes',
+                drep_id: 'drep1',
+              },
+            ],
+            total_items: 1,
+            actions: 1,
+            by_drep: [],
+          },
+        ]);
       if (sql === TALLY_ACTIONS_SQL) return Promise.resolve([action]);
       if (sql === TALLY_VOTES_SQL)
         return Promise.resolve([
