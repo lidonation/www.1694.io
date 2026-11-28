@@ -10,6 +10,10 @@ changes.
 
 ## [UNRELEASED] — 2.0.0
 
+### Fixed
+
+- Suppress duplicate feature-branch push pipelines when an MR is open; superseded feature image builds are interruptible and publish only pipeline-specific tags, while canonical shared-tag publishing and active deployments stay protected.
+
 ### Added
 
 - Shared profile publication policy with authenticated, content-checked JPG/PNG uploads up to 5 MB, field-level metadata limits, and one server policy read by New Profile and Edit Profile (#302).

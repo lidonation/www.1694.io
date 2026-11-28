@@ -13,6 +13,9 @@ workflow:
     # Explicitly requested runs must finish even on a non-default branch.
     - if: '$CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api" || $CI_PIPELINE_SOURCE == "schedule"'
       when: always
+    # Keep branch-only integration jobs; suppress only redundant feature pushes.
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS && $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH && $CI_COMMIT_BRANCH != "dev" && $CI_COMMIT_BRANCH != "release/2.0.0"'
+      when: never
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
       when: always
       auto_cancel:
@@ -84,7 +87,6 @@ services:
 
 
 build_frontend:
-  interruptible: false  # Publishes a shared latest image tag.
   stage: build
   image: docker:27.5.1-cli
   retry: 1
@@ -95,20 +97,27 @@ build_frontend:
       cat $ENV_FILE_NEXT_PUBLIC_TEMPLATE > frontend/.env.production
 
       docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
-      echo "Building Dockerfile with tags $CI_APPLICATION_REPOSITORY/1694.io-frontend:$CI_APPLICATION_TAG and $CI_APPLICATION_REPOSITORY/www.1694.io-frontend:latest ..."
+      echo "Building frontend image $CI_APPLICATION_REPOSITORY/1694.io-frontend:$CI_APPLICATION_TAG"
       docker build --network host -f frontend/Dockerfile \
-        -t "$CI_APPLICATION_REPOSITORY/1694.io-frontend:$CI_APPLICATION_TAG" \
-        -t "$CI_APPLICATION_REPOSITORY/1694.io-frontend:latest" .
+        -t "$CI_APPLICATION_REPOSITORY/1694.io-frontend:$CI_APPLICATION_TAG" .
 
       docker push "$CI_APPLICATION_REPOSITORY/1694.io-frontend:$CI_APPLICATION_TAG"
-      docker push "$CI_APPLICATION_REPOSITORY/1694.io-frontend:latest"
-  rules:
+      # Feature pipelines publish only their pipeline-specific tag.
+      if [ "${PUBLISH_LATEST:-false}" = "true" ]; then
+        docker tag "$CI_APPLICATION_REPOSITORY/1694.io-frontend:$CI_APPLICATION_TAG" "$CI_APPLICATION_REPOSITORY/1694.io-frontend:latest"
+        docker push "$CI_APPLICATION_REPOSITORY/1694.io-frontend:latest"
+      fi
+  rules: &image_build_rules
+    # Shared tags are published only by non-interruptible canonical branch jobs.
+    - if: '$DEPLOY_WEBSITE == "true" && ($CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH || $CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "release/2.0.0")'
+      interruptible: false
+      variables:
+        PUBLISH_LATEST: "true"
     - if: '$DEPLOY_WEBSITE == "true"'
 
 # Runtime files are environment-scoped and belong only to deploy jobs.
 # Compile the same credential-free images for preview and production.
 build_backend:
-  interruptible: false  # Publishes a shared latest image tag.
   stage: build
   image: docker:27.5.1-cli
   retry: 1
@@ -117,18 +126,19 @@ build_backend:
       set -xev
 
       docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
-      echo "Building Dockerfile with tags $CI_APPLICATION_REPOSITORY/1694.io-backend:$CI_APPLICATION_TAG and $CI_APPLICATION_REPOSITORY/www.1694.io-backend:latest ..."
+      echo "Building backend image $CI_APPLICATION_REPOSITORY/1694.io-backend:$CI_APPLICATION_TAG"
 
       docker build --network host -f backend/Dockerfile \
-        -t "$CI_APPLICATION_REPOSITORY/1694.io-backend:$CI_APPLICATION_TAG" \
-        -t "$CI_APPLICATION_REPOSITORY/1694.io-backend:latest" .
+        -t "$CI_APPLICATION_REPOSITORY/1694.io-backend:$CI_APPLICATION_TAG" .
       docker push "$CI_APPLICATION_REPOSITORY/1694.io-backend:$CI_APPLICATION_TAG"
-      docker push "$CI_APPLICATION_REPOSITORY/1694.io-backend:latest"
-  rules:
-    - if: '$DEPLOY_WEBSITE == "true"'
+      # Feature pipelines publish only their pipeline-specific tag.
+      if [ "${PUBLISH_LATEST:-false}" = "true" ]; then
+        docker tag "$CI_APPLICATION_REPOSITORY/1694.io-backend:$CI_APPLICATION_TAG" "$CI_APPLICATION_REPOSITORY/1694.io-backend:latest"
+        docker push "$CI_APPLICATION_REPOSITORY/1694.io-backend:latest"
+      fi
+  rules: *image_build_rules
 
 build_queue_backend:
-  interruptible: false  # Publishes a shared latest image tag.
   stage: build
   image: docker:27.5.1-cli
   retry: 1
@@ -137,15 +147,17 @@ build_queue_backend:
       set -xev
 
       docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
-      echo "Building Dockerfile with tags $CI_APPLICATION_REPOSITORY/1694.io-queue-backend:$CI_APPLICATION_TAG and $CI_APPLICATION_REPOSITORY/www.1694.io-queue-backend:latest ..."
+      echo "Building queue-backend image $CI_APPLICATION_REPOSITORY/1694.io-queue-backend:$CI_APPLICATION_TAG"
 
       docker build --network host -f queue-backend/Dockerfile \
-        -t "$CI_APPLICATION_REPOSITORY/1694.io-queue-backend:$CI_APPLICATION_TAG" \
-        -t "$CI_APPLICATION_REPOSITORY/1694.io-queue-backend:latest" .
+        -t "$CI_APPLICATION_REPOSITORY/1694.io-queue-backend:$CI_APPLICATION_TAG" .
       docker push "$CI_APPLICATION_REPOSITORY/1694.io-queue-backend:$CI_APPLICATION_TAG"
-      docker push "$CI_APPLICATION_REPOSITORY/1694.io-queue-backend:latest"
-  rules:
-    - if: '$DEPLOY_WEBSITE == "true"'
+      # Feature pipelines publish only their pipeline-specific tag.
+      if [ "${PUBLISH_LATEST:-false}" = "true" ]; then
+        docker tag "$CI_APPLICATION_REPOSITORY/1694.io-queue-backend:$CI_APPLICATION_TAG" "$CI_APPLICATION_REPOSITORY/1694.io-queue-backend:latest"
+        docker push "$CI_APPLICATION_REPOSITORY/1694.io-queue-backend:latest"
+      fi
+  rules: *image_build_rules
 
 
 
