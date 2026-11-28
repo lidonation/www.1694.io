@@ -8,5 +8,6 @@ export const voterIdentityParam = routeId;
 export const voterGovActionsQuerySchema = z.object({
   page: pageNumber(1),
   perPage: pageSize(6),
+  drep: z.string().trim().min(1).max(512).optional(),
 });
 export type VoterGovActionsQuery = z.output<typeof voterGovActionsQuerySchema>;
