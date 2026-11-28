@@ -36,14 +36,17 @@ describe('DRep nav opens the list, list links back to overview (issue 232)', () 
   it('shows a What is a DRep? CTA on the list heading row', () => {
     cy.visit('/en/dreps/list');
 
-    cy.contains('h1', 'DReps')
-      .should('be.visible')
-      .parent('header')
-      .within(() => {
-        cy.get('a[href="/en/dreps"]')
-          .should('be.visible')
-          .and('contain.text', 'What is a DRep?');
-      });
+    // Query the streamed frame afresh on each retry instead of keeping an H1
+    // from a loading frame that hydration can replace.
+    cy.get('[data-directory-frame] > header').should(($header) => {
+      expect($header).to.be.visible;
+      expect($header.find('h1')).to.be.visible;
+      expect($header.find('h1')).to.contain.text('DReps');
+      expect($header.find('a[href="/en/dreps"]')).to.be.visible;
+      expect($header.find('a[href="/en/dreps"]')).to.contain.text(
+        'What is a DRep?',
+      );
+    });
   });
 
   it('follows What is a DRep? back to the overview', () => {

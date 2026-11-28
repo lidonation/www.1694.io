@@ -165,7 +165,9 @@
     "previous": "Trước",
     "next": "Tiếp",
     "pageSummary": "Trang {page}/{pageCount} · {pageSize} mục mỗi trang",
-    "noNameProvided": "Chưa có tên"
+    "noNameProvided": "Chưa có tên",
+    "clearSearch": "Xóa tìm kiếm",
+    "labelledValue": "{label}: <value></value>"
   },
   "feedback": {
     "mainnet": "Mainnet",
@@ -664,6 +666,42 @@
       "unclaimed": "Chưa nhận",
       "includeRetired": "Bao gồm DRep đã rút lui",
       "has_script": "Dùng script"
+    },
+    "toolbar": {
+      "searchLabel": "Tìm DRep",
+      "searchPlaceholder": "Tìm theo tên hoặc ID DRep",
+      "sortLabel": "Sắp xếp theo",
+      "sortOptions": {
+        "voting_power-desc": "Quyền biểu quyết, cao đến thấp",
+        "voting_power-asc": "Quyền biểu quyết, thấp đến cao",
+        "live_stake-desc": "Stake hiện tại, cao đến thấp",
+        "live_stake-asc": "Stake hiện tại, thấp đến cao",
+        "delegators-desc": "Người ủy quyền, nhiều nhất trước",
+        "delegators-asc": "Người ủy quyền, ít nhất trước",
+        "votes-desc": "Phiếu bầu, nhiều nhất trước",
+        "votes-asc": "Phiếu bầu, ít nhất trước"
+      },
+      "groups": {
+        "onChainStatus": "Trạng thái",
+        "campaignStatus": "Hồ sơ",
+        "type": "Loại"
+      },
+      "any": "Bất kỳ",
+      "options": {
+        "active": "Đang hoạt động",
+        "inactive": "Không hoạt động",
+        "claimed": "Đã nhận",
+        "unclaimed": "Chưa nhận",
+        "has_script": "Dùng script"
+      },
+      "includeRetired": "Bao gồm DRep đã rút lui",
+      "clearFilters": "Xóa bộ lọc",
+      "filtersButton": "{count, plural, =0 {Bộ lọc} other {Bộ lọc · #}}",
+      "sheetTitle": "Bộ lọc",
+      "show": "Hiển thị {count, number} DRep",
+      "showUnknown": "Hiển thị DRep",
+      "chip": "{label}: {value}",
+      "applied": "Bộ lọc đang áp dụng"
     },
     "figuresLoading": "Đang tải số liệu quản trị…",
     "concentration": "Mức tập trung quyền biểu quyết",

@@ -1,3 +1,29 @@
+# Only started side-effect jobs are protected by interruptible: false below.
+# GitLab may cancel pending jobs before they start, regardless of that flag.
+default:
+  interruptible: true
+
+workflow:
+  auto_cancel:
+    on_new_commit: none
+  rules:
+    # Protect canonical refs, including merge requests originating from main.
+    - if: '$CI_COMMIT_TAG || $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH || $CI_MERGE_REQUEST_SOURCE_BRANCH_NAME == $CI_DEFAULT_BRANCH'
+      when: always
+    # Explicitly requested runs must finish even on a non-default branch.
+    - if: '$CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api" || $CI_PIPELINE_SOURCE == "schedule"'
+      when: always
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      when: always
+      auto_cancel:
+        on_new_commit: interruptible
+    - if: '$CI_COMMIT_BRANCH && $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH'
+      when: always
+      auto_cancel:
+        on_new_commit: interruptible
+    # Previously there was no workflow gate. Preserve every other source.
+    - when: always
+
 variables:
   AUTO_DEPLOY_IMAGE_VERSION: v2.50.0
   CI_TEMPLATE_REGISTRY_HOST: registry.gitlab.com
@@ -58,6 +84,7 @@ services:
 
 
 build_frontend:
+  interruptible: false  # Publishes a shared latest image tag.
   stage: build
   image: docker:27.5.1-cli
   retry: 1
@@ -81,6 +108,7 @@ build_frontend:
 # Runtime files are environment-scoped and belong only to deploy jobs.
 # Compile the same credential-free images for preview and production.
 build_backend:
+  interruptible: false  # Publishes a shared latest image tag.
   stage: build
   image: docker:27.5.1-cli
   retry: 1
@@ -100,6 +128,7 @@ build_backend:
     - if: '$DEPLOY_WEBSITE == "true"'
 
 build_queue_backend:
+  interruptible: false  # Publishes a shared latest image tag.
   stage: build
   image: docker:27.5.1-cli
   retry: 1
@@ -121,11 +150,12 @@ build_queue_backend:
 
 
 app-preview:
+  interruptible: false  # Changes the live cluster, including Helm hooks/migrations.
   image: "${CI_TEMPLATE_REGISTRY_HOST}/gitlab-org/cluster-integration/auto-deploy-image:${AUTO_DEPLOY_IMAGE_VERSION}"
   stage: preview
   script:
     - !reference [.check_ipfs_settings, script]
-    - sh ci/check-cardano-settings.sh "$ENV_FILE_BACKEND"
+    - sh ci/check-cardano-settings.sh "$ENV_FILE_BACKEND" "$ENV_FILE_QUEUE"
     - sh ci/select-kube-context.sh
     - auto-deploy check_kube_domain
     - auto-deploy download_chart
@@ -189,13 +219,14 @@ app-preview:
 
 
 production:
+  interruptible: false  # Changes the live cluster, including Helm hooks/migrations.
   stage: production
   image: "${CI_TEMPLATE_REGISTRY_HOST}/gitlab-org/cluster-integration/auto-deploy-image:${AUTO_DEPLOY_IMAGE_VERSION}"
   environment:
     name: production
   script:
     - !reference [.check_ipfs_settings, script]
-    - sh ci/check-cardano-settings.sh "$ENV_FILE_BACKEND"
+    - sh ci/check-cardano-settings.sh "$ENV_FILE_BACKEND" "$ENV_FILE_QUEUE"
     - sh ci/select-kube-context.sh
     - auto-deploy check_kube_domain
     - auto-deploy download_chart
@@ -257,6 +288,7 @@ production:
 # ---------------------------------------------------------------------------
 
 deploy-indexer-preview:
+  interruptible: false  # Changes the live cluster, including Helm hooks/migrations.
   stage: preview
   image: "${CI_TEMPLATE_REGISTRY_HOST}/gitlab-org/cluster-integration/auto-deploy-image:${AUTO_DEPLOY_IMAGE_VERSION}"
   environment:
@@ -265,7 +297,7 @@ deploy-indexer-preview:
     # --reuse-values still re-renders every template, secret.backend.yaml
     # included, so this job passes the IPFS settings too (lidonation#791).
     - !reference [.check_ipfs_settings, script]
-    - sh ci/check-cardano-settings.sh "$ENV_FILE_BACKEND"
+    - sh ci/check-cardano-settings.sh "$ENV_FILE_BACKEND" "$ENV_FILE_QUEUE"
     - sh ci/select-kube-context.sh
     - |
       DEPLOYMENT_NAME="www-1694.$CI_ENVIRONMENT_SLUG"
@@ -288,6 +320,7 @@ deploy-indexer-preview:
     - if: '$CI_PIPELINE_SOURCE == "pipeline" && $INDEXER_TAG && $INDEXER_SHA'
 
 deploy-indexer-production:
+  interruptible: false  # Changes the live cluster, including Helm hooks/migrations.
   stage: production
   image: "${CI_TEMPLATE_REGISTRY_HOST}/gitlab-org/cluster-integration/auto-deploy-image:${AUTO_DEPLOY_IMAGE_VERSION}"
   environment:
@@ -296,7 +329,7 @@ deploy-indexer-production:
     # --reuse-values still re-renders every template, secret.backend.yaml
     # included, so this job passes the IPFS settings too (lidonation#791).
     - !reference [.check_ipfs_settings, script]
-    - sh ci/check-cardano-settings.sh "$ENV_FILE_BACKEND"
+    - sh ci/check-cardano-settings.sh "$ENV_FILE_BACKEND" "$ENV_FILE_QUEUE"
     - sh ci/select-kube-context.sh
     - |
       DEPLOYMENT_NAME="www-1694.$CI_ENVIRONMENT_SLUG"
@@ -360,6 +393,7 @@ test_deploy_config:
 # --force keeps the mirror an exact copy (divergent history from the old
 # one-time export is expected on the first sync).
 mirror_to_github:
+  interruptible: false  # Force-pushes external GitHub refs.
   tags: [lido-ci]   # portable: cluster runner or a Mac docker runner, whichever is free
   stage: test
   image:
@@ -403,6 +437,9 @@ ui-chrome-tests:
   dependencies: []
   timeout: 20m
   allow_failure: false
+  # Each job builds once and runs a runtime-balanced share of the specs
+  # (frontend/cypress/spec-timings.json), roughly halving the job's wall time.
+  parallel: 3
   variables:
     CYPRESS_BASE_URL: "http://127.0.0.1:3000"
     CYPRESS_BACKEND_URL: "http://127.0.0.1:8000"
@@ -441,6 +478,7 @@ test_shared_gateway:
   before_script:
     - apk add --no-cache python3 py3-yaml py3-jsonschema
   script:
+    - python3 ci/tests/auto-cancel.test.py
     - python3 ci/tests/browser-ci.test.py
     - python3 ci/tests/image-builds.test.py
     - python3 ci/tests/frontend-checks.test.py
@@ -489,7 +527,8 @@ test_cardano_quota:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
 
 # Frontend checks are independent of image builds and deployment services.
-test_frontend:
+# Static checks and unit tests run as two parallel jobs on the same toolchain.
+test_frontend: &frontend_job
   stage: test
   image: node:26.13.1-bookworm
   services: []
@@ -514,7 +553,13 @@ test_frontend:
     - pnpm --dir frontend format
     - pnpm --dir frontend lint
     - pnpm --dir frontend typecheck
-    - pnpm --dir frontend test --maxWorkers=6
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && ($CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release/2.0.0" || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev")'
     - if: '$CI_PIPELINE_SOURCE == "push" && ($CI_COMMIT_BRANCH == "release/2.0.0" || $CI_COMMIT_BRANCH == "dev")'
+
+test_frontend_unit:
+  <<: *frontend_job
+  script:
+    - npm install -g pnpm@12.21.0
+    - pnpm --dir frontend install --frozen-lockfile --store-dir "$CI_PROJECT_DIR/.pnpm-store"
+    - pnpm --dir frontend test --maxWorkers=6

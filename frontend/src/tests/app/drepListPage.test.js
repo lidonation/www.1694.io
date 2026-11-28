@@ -26,11 +26,8 @@ vi.mock('@/navigation', () => ({
 vi.mock('@/components/directory/DirectoryFigures', () => ({
   DirectoryFigures: () => <div data-testid="figures" />,
 }));
-vi.mock('@/components/atoms/DRepTableSearch', () => ({
+vi.mock('@/components/molecules/DirectoryToolbar', () => ({
   default: () => <div data-testid="toolbar" />,
-}));
-vi.mock('@/components/atoms/DRepFilterChips', () => ({
-  default: () => <div />,
 }));
 vi.mock('@/components/molecules/DRepsTable', () => ({
   default: (props) => (
@@ -93,7 +90,7 @@ test('localized frame has one H1, exact board lead, overview link, shared breadc
   );
   expect(screen.getByTestId('table')).toHaveAttribute('data-order', 'desc');
 });
-test('German body and metadata use the same locale and a trusted parameter-free canonical', async () => {
+test('German body and metadata use the same locale and a trusted canonical', async () => {
   render(
     <NextIntlClientProvider locale="de" messages={de}>
       {await page('de')}
@@ -104,10 +101,35 @@ test('German body and metadata use the same locale and a trusted parameter-free 
   ).toHaveAttribute('href', '/de/dreps');
   const meta = await generateMetadata({
     params: Promise.resolve({ locale: 'de' }),
-    searchParams: Promise.resolve({ s: 'https://evil.example' }),
+    searchParams: Promise.resolve({ utm_source: 'https://evil.example' }),
   });
   expect(meta.description).toContain('Delegierte Vertreter');
   expect(meta.title).not.toBe(en.directory?.metaTitle);
   expect(meta.alternates.canonical).toBe('https://www.1694.io/de/dreps/list');
   expect(meta.robots).toMatchObject({ index: true, follow: true });
 });
+test.each([
+  [{ page: '3' }, '?page=3', true],
+  [
+    { on_chain: 'inactive', page: '2', gclid: 'x' },
+    '?on_chain=inactive&page=2',
+    false,
+  ],
+  [{ s: 'https://evil.example' }, '?s=https%3A%2F%2Fevil.example', false],
+  [{ sort: 'votes', order: 'asc' }, '?sort=votes&order=asc', false],
+])(
+  'metadata for %o keeps the state in its canonical and indexes only plain pages',
+  async (search, query, index) => {
+    const meta = await generateMetadata({
+      params: Promise.resolve({ locale: 'en' }),
+      searchParams: Promise.resolve(search),
+    });
+    expect(meta.alternates.canonical).toBe(
+      `https://www.1694.io/en/dreps/list${query}`,
+    );
+    expect(meta.alternates.languages.ja).toBe(
+      `https://www.1694.io/ja/dreps/list${query}`,
+    );
+    expect(meta.robots).toEqual({ index, follow: true });
+  },
+);

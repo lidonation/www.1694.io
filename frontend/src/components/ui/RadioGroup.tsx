@@ -1,0 +1,57 @@
+'use client';
+
+import { FieldLabel, Field as UiField } from '@ui-sdk/react/field';
+import {
+  Radio,
+  RadioIndicator,
+  RadioGroup as UiRadioGroup,
+} from '@ui-sdk/react/radio';
+import { cx, focusRing } from './classes';
+import type { RadioGroupProps } from './controls.types';
+
+export type { RadioGroupProps } from './controls.types';
+
+export function RadioGroup({
+  label,
+  options,
+  value,
+  defaultValue,
+  onValueChange,
+  name,
+  disabled,
+}: RadioGroupProps) {
+  return (
+    <UiField disabled={disabled} className="flex flex-col gap-1">
+      <FieldLabel className="type-label text-text-primary">{label}</FieldLabel>
+      <UiRadioGroup
+        value={value}
+        defaultValue={defaultValue}
+        onValueChange={(next) => {
+          if (typeof next === 'string') onValueChange?.(next);
+        }}
+        name={name}
+        className="flex flex-col"
+      >
+        {options.map((option) => (
+          <label
+            key={option.value}
+            data-slot="label"
+            className="type-body text-text-primary has-data-disabled:text-text-secondary flex min-h-11 cursor-pointer items-center gap-3 has-data-disabled:cursor-not-allowed"
+          >
+            <Radio
+              value={option.value}
+              className={cx(
+                'border-border-control bg-surface-raised flex size-5 shrink-0 items-center justify-center rounded-full border',
+                'data-checked:border-action-primary',
+                focusRing,
+              )}
+            >
+              <RadioIndicator className="bg-action-primary size-2.5 rounded-full" />
+            </Radio>
+            {option.label}
+          </label>
+        ))}
+      </UiRadioGroup>
+    </UiField>
+  );
+}

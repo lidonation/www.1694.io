@@ -165,7 +165,9 @@
     "previous": "Previous",
     "next": "Next",
     "pageSummary": "Page {page} of {pageCount} · {pageSize} per page",
-    "noNameProvided": "No name provided"
+    "noNameProvided": "No name provided",
+    "clearSearch": "Clear search",
+    "labelledValue": "{label}: <value></value>"
   },
   "feedback": {
     "mainnet": "Mainnet",
@@ -665,6 +667,42 @@
     "lead": "Delegated representatives vote on governance actions with the voting power delegated to them. Compare them here, open a profile to read their record, then delegate from the profile.",
     "what": "What is a DRep?",
     "unavailable": "We could not load the DReps",
+    "toolbar": {
+      "searchLabel": "Search DReps",
+      "searchPlaceholder": "Search by name or DRep ID",
+      "sortLabel": "Sort by",
+      "sortOptions": {
+        "voting_power-desc": "Voting power, high to low",
+        "voting_power-asc": "Voting power, low to high",
+        "live_stake-desc": "Live stake, high to low",
+        "live_stake-asc": "Live stake, low to high",
+        "delegators-desc": "Delegators, most first",
+        "delegators-asc": "Delegators, fewest first",
+        "votes-desc": "Votes, most first",
+        "votes-asc": "Votes, fewest first"
+      },
+      "groups": {
+        "onChainStatus": "Status",
+        "campaignStatus": "Profile",
+        "type": "Type"
+      },
+      "any": "Any",
+      "options": {
+        "active": "Active",
+        "inactive": "Inactive",
+        "claimed": "Claimed",
+        "unclaimed": "Unclaimed",
+        "has_script": "Script-based"
+      },
+      "includeRetired": "Include retired DReps",
+      "clearFilters": "Clear filters",
+      "filtersButton": "{count, plural, =0 {Filters} other {Filters · #}}",
+      "sheetTitle": "Filters",
+      "show": "{count, plural, one {Show # DRep} other {Show # DReps}}",
+      "showUnknown": "Show DReps",
+      "chip": "{label}: {value}",
+      "applied": "Applied filters"
+    },
     "figuresLoading": "Loading governance figures…",
     "concentration": "Voting power concentration",
     "concentrationNote": "Share of the voting power delegated to DReps that the largest DReps hold",

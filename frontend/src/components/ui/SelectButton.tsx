@@ -9,14 +9,25 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@ui-sdk/react/select';
+import { useTranslations } from 'next-intl';
 import { cx, outlinedControl } from './classes';
 import type { SelectButtonProps } from './controls.types';
 import { Icon } from './Icon';
 
 export type { SelectButtonProps, SelectOption } from './controls.types';
 
+function LabelledValue({ label }: { label: string }) {
+  const t = useTranslations('ui');
+  return (
+    <span>
+      {t.rich('labelledValue', { label, value: () => <SelectValue /> })}
+    </span>
+  );
+}
+
 export function SelectButton({
   label,
+  showLabel,
   options,
   value,
   defaultValue,
@@ -44,7 +55,7 @@ export function SelectButton({
           outlinedControl,
         )}
       >
-        <SelectValue />
+        {showLabel ? <LabelledValue label={label} /> : <SelectValue />}
         <Icon name="chevron-down" size={16} />
       </SelectTrigger>
       <SelectContent

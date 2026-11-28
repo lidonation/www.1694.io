@@ -24,6 +24,8 @@ import { fileURLToPath } from "node:url";
 import {
   specInventory,
   loadInventory,
+  loadTimings,
+  shardSpecs,
 } from "../../frontend/cypress/spec-inventory.mjs";
 
 const runner = fileURLToPath(
@@ -120,6 +122,71 @@ test("build, await production server, run Chrome and stop the server", async () 
   assert.match(result.output, /Browser build \+ suite: [\d.]+s/);
 });
 
+test("a parallel CI job runs only its shard of the specs", async () => {
+  const result = await exercise({ CI_NODE_INDEX: "2", CI_NODE_TOTAL: "3" });
+  assert.equal(result.code, 0, result.output);
+  const frontendRoot = fileURLToPath(
+    new URL("../../frontend/", import.meta.url),
+  );
+  const expected = shardSpecs(
+    loadInventory(frontendRoot).active,
+    loadTimings(frontendRoot),
+    2,
+    3,
+  )
+    .map((spec) => `cypress/e2e/${spec}`)
+    .join(",");
+  assert.ok(
+    result.calls.includes(
+      `exec cypress run --browser chrome --spec ${expected}\n`,
+    ),
+    result.calls,
+  );
+});
+
+test("shards cover every active spec exactly once and stay balanced", () => {
+  const frontendRoot = fileURLToPath(
+    new URL("../../frontend/", import.meta.url),
+  );
+  const { active } = loadInventory(frontendRoot);
+  const timings = loadTimings(frontendRoot);
+  for (const total of [1, 2, 3, 4]) {
+    const shards = Array.from({ length: total }, (_, i) =>
+      shardSpecs(active, timings, i + 1, total),
+    );
+    assert.deepEqual(shards.flat().sort(), [...active].sort());
+    const loads = shards.map((specs) =>
+      specs.reduce((sum, spec) => sum + (timings[spec] ?? 0), 0),
+    );
+    const heaviest = Math.max(...active.map((spec) => timings[spec] ?? 0));
+    assert.ok(Math.max(...loads) - Math.min(...loads) <= heaviest, loads);
+  }
+  // A spec missing from the timings file still runs somewhere.
+  assert.deepEqual(
+    [1, 2]
+      .flatMap((i) => shardSpecs(["new.cy.ts", "a.cy.ts"], {}, i, 2))
+      .sort(),
+    ["a.cy.ts", "new.cy.ts"],
+  );
+  assert.throws(() => shardSpecs(active, timings, 0, 3), /Invalid shard index/);
+  assert.throws(() => shardSpecs(active, timings, 4, 3), /Invalid shard index/);
+});
+
+test("every active spec has a timing used for shard balancing", () => {
+  const frontendRoot = fileURLToPath(
+    new URL("../../frontend/", import.meta.url),
+  );
+  const timings = loadTimings(frontendRoot);
+  const missing = loadInventory(frontendRoot).active.filter(
+    (spec) => typeof timings[spec] !== "number",
+  );
+  assert.deepEqual(
+    missing,
+    [],
+    "add the new spec to cypress/spec-timings.json",
+  );
+});
+
 test("an assertion failure remains a job failure and cleans up", async () => {
   const result = await exercise({ CYPRESS_EXIT: "1" });
   assert.equal(result.code, 1);
@@ -153,10 +220,11 @@ test("every checked-in spec is accounted for and quarantine has restoring ticket
     fileURLToPath(new URL("../../frontend/", import.meta.url)),
   );
   assert.ok(inventory.active.includes("GetDReps/drepNavList.cy.ts"));
-  const specs = (await readdir(
-    new URL("../../frontend/cypress/e2e/", import.meta.url),
-    { recursive: true },
-  ))
+  const specs = (
+    await readdir(new URL("../../frontend/cypress/e2e/", import.meta.url), {
+      recursive: true,
+    })
+  )
     .filter((file) => /\.cy\.[jt]sx?$/.test(file))
     .sort();
   assert.deepEqual(

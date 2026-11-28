@@ -3,6 +3,7 @@ export const QUERY_KEYS = {
   getNotesKey: 'getAllNotesKey',
   getSingleDRepKey: 'getSingleDRepKey',
   getAllDRepsKey: 'getAllDRepsKey',
+  getDRepsTotalKey: 'getDRepsTotalKey',
   getDRepStatsKey: 'getDRepStatsKey',
   getDRepTimelineKey: 'getDRepTimelineKey',
   getDrepDelegators: 'getDrepDelegators',

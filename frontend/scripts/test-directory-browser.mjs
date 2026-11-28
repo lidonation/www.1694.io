@@ -178,8 +178,45 @@ try {
         url.searchParams.get('order') === 'desc',
     ),
   );
+  for (const [search, canonical, robots] of [
+    ['', '', 'index, follow'],
+    ['?page=2&utm_source=x', '?page=2', 'index, follow'],
+    [
+      '?s=lovelace&on_chain=inactive&include_retired=true&page=2&gclid=x',
+      '?s=lovelace&on_chain=inactive&include_retired=true&page=2',
+      'noindex, follow',
+    ],
+    ['?sort=votes&order=asc', '?sort=votes&order=asc', 'noindex, follow'],
+  ]) {
+    const dom = await html(`/en/dreps/list${search}`);
+    const doc = dom.window.document;
+    assert.equal(
+      doc.querySelector('link[rel="canonical"]').href,
+      `https://www.1694.io/en/dreps/list${canonical}`,
+    );
+    assert.equal(doc.querySelector('meta[name="robots"]').content, robots);
+    const frame = doc.querySelector('[data-directory-frame]');
+    if (search.includes('on_chain')) {
+      assert.equal(
+        frame.querySelector('input[type="search"]').getAttribute('value'),
+        'lovelace',
+      );
+      assert.ok(frame.textContent.includes('Status: Inactive'));
+      assert.ok(frame.textContent.includes('Filters · 2'));
+    }
+    // Filters and sort are buttons: only paging may add a query to a link.
+    for (const link of frame.querySelectorAll('a[href]')) {
+      const keys = [...new URL(link.href, base).searchParams.keys()];
+      if (!search)
+        assert.deepEqual(
+          keys.filter((key) => key !== 'page'),
+          [],
+        );
+    }
+    dom.window.close();
+  }
   console.log(
-    'PASS script-stripped public GET: English/German names, profile links, metadata, canonical and honest outage',
+    'PASS script-stripped public GET: English/German names, profile links, metadata, honest outage, and canonical/robots per list variant with its state in the HTML',
   );
   const result = await require('cypress').run({
     configFile: 'cypress.directory.config.ts',

@@ -7,17 +7,21 @@ const publicOrigin = 'https://www.1694.io';
 export function publicRouteMetadata(
   locale: Locale,
   path: '/dreps/list',
+  // A code-normalized query for a view of the route, never the raw request.
+  variant: { query: string; indexable: boolean } = {
+    query: '',
+    indexable: true,
+  },
 ): Pick<Metadata, 'alternates' | 'robots'> {
+  const url = (language: Locale) =>
+    `${publicOrigin}/${language}${path}${variant.query && `?${variant.query}`}`;
   return {
     alternates: {
-      canonical: `${publicOrigin}/${locale}${path}`,
+      canonical: url(locale),
       languages: Object.fromEntries(
-        locales.variants.map((language) => [
-          language,
-          `${publicOrigin}/${language}${path}`,
-        ]),
+        locales.variants.map((language) => [language, url(language)]),
       ),
     },
-    robots: { index: true, follow: true },
+    robots: { index: variant.indexable, follow: true },
   };
 }

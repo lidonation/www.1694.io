@@ -165,7 +165,9 @@
     "previous": "前へ",
     "next": "次へ",
     "pageSummary": "{pageCount} ページ中 {page} ページ目 · 1 ページ {pageSize} 件",
-    "noNameProvided": "名前がありません"
+    "noNameProvided": "名前がありません",
+    "clearSearch": "検索をクリア",
+    "labelledValue": "{label}：<value></value>"
   },
   "feedback": {
     "mainnet": "Mainnet",
@@ -664,6 +666,42 @@
       "unclaimed": "未申請",
       "includeRetired": "引退済みのDRepを含める",
       "has_script": "スクリプト"
+    },
+    "toolbar": {
+      "searchLabel": "DRepを検索",
+      "searchPlaceholder": "名前またはDRep IDで検索",
+      "sortLabel": "並べ替え",
+      "sortOptions": {
+        "voting_power-desc": "投票力（高い順）",
+        "voting_power-asc": "投票力（低い順）",
+        "live_stake-desc": "ライブステーク（高い順）",
+        "live_stake-asc": "ライブステーク（低い順）",
+        "delegators-desc": "委任者（多い順）",
+        "delegators-asc": "委任者（少ない順）",
+        "votes-desc": "投票数（多い順）",
+        "votes-asc": "投票数（少ない順）"
+      },
+      "groups": {
+        "onChainStatus": "ステータス",
+        "campaignStatus": "プロフィール",
+        "type": "タイプ"
+      },
+      "any": "すべて",
+      "options": {
+        "active": "アクティブ",
+        "inactive": "非アクティブ",
+        "claimed": "申請済み",
+        "unclaimed": "未申請",
+        "has_script": "スクリプト"
+      },
+      "includeRetired": "引退済みのDRepを含める",
+      "clearFilters": "フィルターをクリア",
+      "filtersButton": "{count, plural, =0 {フィルター} other {フィルター · #}}",
+      "sheetTitle": "フィルター",
+      "show": "DRep {count, number}件を表示",
+      "showUnknown": "DRepを表示",
+      "chip": "{label}：{value}",
+      "applied": "適用中のフィルター"
     },
     "figuresLoading": "ガバナンス指標を読み込んでいます…",
     "concentration": "投票力の集中度",

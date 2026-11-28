@@ -24,6 +24,41 @@ export function specInventory(root, quarantine) {
   return { active, quarantine };
 }
 
+// Splits active specs into `total` shards of similar runtime (longest first,
+// each onto the lightest shard) and returns the 1-based `index` shard. Every
+// spec lands in exactly one shard, so the shards together run the full suite.
+export function shardSpecs(active, timings, index, total) {
+  if (!Number.isInteger(total) || total < 1)
+    throw new Error(`Invalid shard total: ${total}`);
+  if (!Number.isInteger(index) || index < 1 || index > total)
+    throw new Error(`Invalid shard index: ${index} of ${total}`);
+  const known = active
+    .map((spec) => timings[spec])
+    .filter((seconds) => typeof seconds === 'number')
+    .sort((a, b) => a - b);
+  const fallback = known.length ? known[Math.floor(known.length / 2)] : 1;
+  const weight = (spec) =>
+    typeof timings[spec] === 'number' ? timings[spec] : fallback;
+  const shards = Array.from({ length: total }, () => ({ load: 0, specs: [] }));
+  const ordered = [...active].sort(
+    (a, b) => weight(b) - weight(a) || a.localeCompare(b),
+  );
+  for (const spec of ordered) {
+    const lightest = shards.reduce((min, shard) =>
+      shard.load < min.load ? shard : min,
+    );
+    lightest.specs.push(spec);
+    lightest.load += weight(spec);
+  }
+  return shards[index - 1].specs.sort();
+}
+
+export function loadTimings(frontendRoot) {
+  return JSON.parse(
+    readFileSync(join(frontendRoot, 'cypress/spec-timings.json'), 'utf8'),
+  );
+}
+
 export function loadInventory(frontendRoot) {
   return specInventory(
     join(frontendRoot, 'cypress/e2e'),
