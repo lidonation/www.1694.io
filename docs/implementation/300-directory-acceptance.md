@@ -31,8 +31,10 @@ matrices are contextual, not extra implementation scope.
   deployment, manual CI trigger, retry or watch. `app-preview` and `production`
   remain human-operated under their existing rules.
 - Preview is discovered in `chart/values.yaml`; GitLab's registered external URL
-  is malformed. Recorded deployment: `1b7e6ddf4d9e8d141e2419ebc137b7e0b8d6643c`.
-  This is not the new branch's deployment or proof of source parity.
+  is malformed. The first recorded deployment was
+  `1b7e6ddf4d9e8d141e2419ebc137b7e0b8d6643c`; a later read recorded
+  `e10af41a2b6cd270458884d56a32b5c915de3fd7`. These are not deployments of
+  this branch or proof of running-image parity.
 - #298 owns profile breadcrumb, scroll and focus restoration. Do not implement
   that dependency twice or turn an observed failure into a passing assertion.
 - Native zoom/text-only and actual VoiceOver/NVDA cannot be proved by this Linux
@@ -140,3 +142,47 @@ that inventory. Viewports emulate layout sizes, not physical mobile devices.
 - No indexation policy changes, wallet transactions, manual deployments or
   remote CI retries/watches were performed. Keep the MR Draft while these
   acceptance limits remain.
+
+## Recorded results, 28 November 2026
+
+- Frontend: 1,430 unit tests in 163 files; final unit, type, lint and format
+  commands pass. Lint retains 159 pre-existing warnings. Production build and
+  the 108-case dedicated directory suite pass. The final ordinary production
+  Chrome discovery spec passes 6/6 after the browser fixture was made page-aware;
+  it no longer relies on server seeding to supply page two.
+- Full active Chrome attempt: 30 specs completed, 382/384 tests passed. The two
+  failing discovery fixture cases were corrected and subsequently pass in the
+  6/6 run above. The run then stalled in `sessionEnded.cy.ts` after its first
+  viewport case. It was stopped after several minutes without progress, not
+  reported green. The three not-yet-started active specs separately pass 20/20
+  against the same production build. The session-ended/full-run gate remains
+  incomplete. No test or hook was disabled to conceal it.
+- Backend: 751/751 unit/SQL tests and 12/12 focused activity HTTP integration
+  tests pass using an owned disposable PostgreSQL instance. Full backend E2E
+  still fails the legacy app bootstrap (raw TypeScript enum/Redis timeout) and
+  the empty claim suite. No backend code changed. Queue: 125 pass, three existing
+  optional skips. Backend/queue format, lint, types and builds pass, with their
+  existing warnings retained.
+- Initial live audit: 8/15 browser cases passed; five HTTP 503s, two row-timeout
+  cases and one raw English response without profile anchors were retained.
+  The deployment record changed between that audit and the later read, so
+  these observations are not attributed to one attested image.
+- Separate `e10af41a` audit: 14/15 browser cases passed. All tested sizes/themes
+  loaded except 390 px light, where rows were not found within Cypress's four
+  second command timeout. This is not proof they could never load. Both raw
+  English/German responses had metadata, locale links and profile anchors.
+  API reads over 15,581 records returned 24 rows and took 4,678 ms (page one),
+  3,765 ms (page two), and 3,311 ms (ascending power). The observed browser page
+  transition was 1,741 ms including Cypress command overhead. These different
+  measurements do not establish a percentile or isolate server CPU time.
+- Browsers: Cypress Electron/Chromium 150.0.7871.250 and Chrome for Testing
+  158.0.8127.18 on Linux. All phone sizes were emulated viewports, not physical
+  devices. Native zoom/text-only and VoiceOver/NVDA remain human gates.
+- Inline review covered all 18 changed files, including OCR-excluded fixture,
+  unit-test and README files. OCR 1.13.13 supplied file rules. The shared graph
+  did not index this temporary checkout; its empty change report is not impact
+  proof. Local caller and full-diff review supplied the scope check.
+- Remote CI was not checked. `app-preview` and `production` remain untouched
+  manual jobs for a human after the recorded gates are satisfied. The issue is
+  not moved to review. Time is not logged: this corrects existing acceptance
+  behavior and tests, conservatively classified as a fix.
