@@ -23,6 +23,16 @@ describe('Create new note if wallet is connected', () => {
     cy.get('[data-testid=post-title-input]')
       .type('Sample Title')
       .should('have.value', 'Sample Title');
+    cy.get('header a[href="/en"]').first().click();
+    cy.get('[role="alertdialog"]').should(
+      'contain.text',
+      'Leave without saving?',
+    );
+    cy.contains('button', 'Keep editing').click();
+    cy.get('[data-testid=post-title-input]').should(
+      'have.value',
+      'Sample Title',
+    );
     cy.get('[data-testid=post-tag-input]')
       .type('sample tag')
       .should('have.value', 'sample tag');

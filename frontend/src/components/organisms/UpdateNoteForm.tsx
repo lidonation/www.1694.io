@@ -1,6 +1,7 @@
 'use client';
+import { useUnsavedChanges } from '@/hooks/useUnsavedChanges';
 import { useAccountFormDraft } from '@/hooks/useAccountFormDraft';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { addressHexToBech32 } from '@/lib/cardano/address';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -23,18 +24,27 @@ type InputType = z.infer<typeof FormSchema>;
 
 const UpdateNoteForm = ({ noteId, initialValues }) => {
   const {
-    setValue,
     register,
     handleSubmit,
     control,
-    formState: { errors },
+    formState: { errors, isDirty },
     reset,
     watch,
   } = useForm<InputType>({
     resolver: zodResolver(FormSchema),
-    defaultValues: { postText: '' },
+    defaultValues: {
+      postTitle: '',
+      postTag: [],
+      postText: '',
+      postVisibility: '',
+    },
   });
   const [isLoading, setIsLoading] = useState(false);
+  const { markSaved } = useUnsavedChanges({ dirty: isDirty });
+  const restoreDraft = useCallback(
+    (values: InputType) => reset(values, { keepDefaultValues: true }),
+    [reset],
+  );
 
   const mutation = usePostUpdateNoteMutation();
   const {
@@ -45,12 +55,14 @@ const UpdateNoteForm = ({ noteId, initialValues }) => {
 
   useEffect(() => {
     if (initialValues) {
-      setValue('postTitle', initialValues?.title);
-      setValue('postTag', initialValues?.tag);
-      setValue('postText', initialValues?.content);
-      setValue('postVisibility', initialValues?.visibility);
+      reset({
+        postTitle: initialValues.title ?? '',
+        postTag: initialValues.tag ?? [],
+        postText: initialValues.content ?? '',
+        postVisibility: initialValues.visibility ?? '',
+      });
     }
-  }, [initialValues]);
+  }, [initialValues, reset]);
   const updateNote: SubmitHandler<InputType> = async (data) => {
     try {
       if (!isDRep) {
@@ -70,6 +82,8 @@ const UpdateNoteForm = ({ noteId, initialValues }) => {
       };
       await mutation.mutateAsync({ noteId: noteId, note: updatedNote });
 
+      markSaved();
+      reset(data);
       clearDraft();
       addSuccessAlert('Note Updated Successfully!');
       setIsLoading(false);
@@ -86,7 +100,7 @@ const UpdateNoteForm = ({ noteId, initialValues }) => {
   const clearDraft = useAccountFormDraft(
     `note:${noteId}`,
     watch,
-    reset,
+    restoreDraft,
     initialValues,
   );
 
@@ -95,14 +109,16 @@ const UpdateNoteForm = ({ noteId, initialValues }) => {
       className="mt-4 mb-48 rounded-3xl bg-slate-50 p-5 shadow-lg"
       onSubmit={handleSubmit(updateNote, onError)}
     >
-      <UpdateNotePostForm
-        register={register}
-        control={control}
-        errors={errors}
-        createdAt={initialValues?.createdAt}
-        isLoading={isLoading}
-        isDisabled={!isConnected}
-      />
+      <fieldset disabled={isLoading || !initialValues} className="min-w-0">
+        <UpdateNotePostForm
+          register={register}
+          control={control}
+          errors={errors}
+          createdAt={initialValues?.createdAt}
+          isLoading={isLoading}
+          isDisabled={!isConnected}
+        />
+      </fieldset>
     </form>
   );
 };

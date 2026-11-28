@@ -47,9 +47,10 @@ describe('device theme before first paint', () => {
     cy.intercept('GET', '**/dreps?*', { fixture: 'drepresexample.json' });
     // Hold hydration back to exercise the inline bootstrap, not just the hook.
     cy.intercept('GET', '**/_next/static/**/*.js', (request) => {
-      request.continue((response) => {
+      request.on('response', (response) => {
         response.setDelay(300);
       });
+      request.continue();
     });
     systemScheme('light');
   });

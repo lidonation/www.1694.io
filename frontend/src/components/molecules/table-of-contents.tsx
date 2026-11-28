@@ -39,12 +39,15 @@ export default function TableOfContents({
   }
   const [activeId, setActiveId] = useState('');
   useEffect(() => {
-    const elements = headings.flatMap((heading) => {
-      const element = document.getElementById(heading.id);
-      return element ? [element] : [];
-    });
     let frame = 0;
     const update = () => {
+      // Streaming can replace nodes while keeping the same heading IDs.
+      const elements = headings.flatMap((heading) => {
+        const element = document.getElementById(heading.id);
+        return element && element.getBoundingClientRect().height > 0
+          ? [element]
+          : [];
+      });
       const current =
         elements
           .filter((element) => element.getBoundingClientRect().top <= 160)
@@ -57,8 +60,11 @@ export default function TableOfContents({
     };
     update();
     window.addEventListener('scroll', onScroll, { passive: true });
+    const observer = new MutationObserver(onScroll);
+    observer.observe(document.body, { childList: true, subtree: true });
     return () => {
       window.removeEventListener('scroll', onScroll);
+      observer.disconnect();
       cancelAnimationFrame(frame);
     };
   }, [headings]);

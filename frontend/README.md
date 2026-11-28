@@ -457,6 +457,65 @@ timeout; it is not a measurement of the CI runner. Record a normal automatic CI
 run and apply the split policy above rather than increasing retries, dropping
 coverage or adding quarantine entries to meet the budget.
 
+For verification in separate Git worktrees, run a frozen-lockfile install in
+each checkout. Do not share a `node_modules` symlink between worktrees: pnpm
+can rewrite hoisted dependency links relative to the other checkout, breaking
+resolution when that checkout is removed.
+
+## Unsaved work (#285)
+
+`UnsavedChangesProvider` wraps the shell and route content inside the existing
+locale/wallet providers. Forms call `useUnsavedChanges({ dirty, work,
+allowNavigation })`. `markSaved()` suppresses the current guard synchronously;
+call it only after a successful request, then reset the form's saved baseline.
+Failed requests keep both the guard and the account-scoped device draft. Both
+note editors restore device text with `keepDefaultValues`, so a restored draft
+still differs from the empty or server-saved baseline. Saving disables their
+native form controls until the request finishes. The edit form also stays
+disabled until its initial saved note arrives.
+
+The provider owns the UI SDK confirmation dialog and the native `beforeunload`
+handler only while an editor is registered. On other pages it preserves the
+native router context and mounts no leave dialog or unload listener. History
+indexing remains document-wide, so Back from the first editor is still known.
+Capture-phase link handling covers the shared shell as well as plain
+links. The pinned Next 16 App Router context adapter covers programmatic push,
+replace and refresh. Back, Forward and the editors' Cancel buttons use the
+history adapter; tracked Next route entries restore and replay once. It preserves Next's history
+state, adds a session/index marker and returns to the current entry before
+asking; acceptance replays the original traversal. Install it once, before
+Next's passive history effect. Cross-document departures use the browser's
+own prompt. No route, key, token or form value is sent anywhere by the guard.
+
+Profile edit entry points use `useStartProfileEdit` with `data-profile-edit` on
+its link. The link prevents default navigation and calls the shared registry's
+`requestHandoff(initialize, href)`: confirmation occurs before any profile state
+or storage mutation, including A → B edits at an identical URL. Keep editing
+runs neither callback nor navigation. Leave runs initialization exactly once and
+then uses the provider's underlying router, avoiding a second confirmation.
+Do not call the initializer from a separate menu selection event or navigate
+outside that handoff. Modified clicks retain ordinary link behavior without
+mutating the current tab's profile. The attribute only delegates capture to this
+handler; it is not permission to bypass the guard.
+
+The profile layout uses the same guard. Its compatibility adapter observes
+named and unnamed native fields, uploads, and add/remove controls without
+redesigning the legacy editors. In-wizard navigation stays available. Final
+submission clears the guard; the success page is not guarded. The profile
+redesign can call the shared hook directly instead of the compatibility adapter.
+
+The note warning copy matches the #285 board. The profile warning makes no
+promise that every legacy wizard control has been persisted. The other catalogs carry the same English
+fallback values to retain the project's required identical key set; translation
+and community review remain #286. #350 owns the later, storage-aware note-leaving
+copy and discard experience; this change does not delete the existing device
+draft when leaving. The existing extension-dependent NewNote spec remains
+quarantined under #355. The active, isolated regression is
+`cypress/e2e/NewNote/unsavedChanges.cy.ts` and runs through the normal production
+browser harness. It intercepts the server session, claimed profiles and note APIs rather
+than seeding retired local-storage bearer tokens. No real credentials or signed
+transactions are used.
+
 ## Delegation result verification
 
 The dev-only `/en/dev/delegation` gallery renders confirmation/signing and the delegation result states without a wallet or a real transaction. It is excluded from production builds. The focused tests use mocked transaction submission and polling:

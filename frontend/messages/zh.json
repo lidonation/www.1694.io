@@ -618,6 +618,20 @@
     "declinedNoCurrent": "Nothing was sent. You are not delegated to a DRep.",
     "failedNoCurrent": "Nothing changed. You are not delegated to a DRep."
   },
+  "unsavedChanges": {
+    "title": "Leave without saving?",
+    "noteDescription": "Your changes to this note have not been saved. If you leave, they are lost.",
+    "profileDescription": "Your changes to this profile have not been submitted. Leaving may discard unsaved changes.",
+    "keepEditing": "Keep editing",
+    "leave": "Leave without saving"
+  },
+  "sessionEnded": {
+    "title": "Your session has ended",
+    "description": "Sign in again to carry on. What you were writing is kept on this device until you do.",
+    "signIn": "Sign in again",
+    "notNow": "Not now",
+    "signInFirst": "Sign in first"
+  },
   "directory": {
     "title": "DRep",
     "lead": "委托代表(DRep)使用委托给他们的投票权对治理行动投票。在这里比较他们,打开资料页查看记录,然后在资料页上进行委托。",
@@ -651,12 +665,5 @@
       "includeRetired": "包含已退出的 DRep",
       "has_script": "脚本型"
     }
-  },
-  "sessionEnded": {
-    "title": "Your session has ended",
-    "description": "Sign in again to carry on. What you were writing is kept on this device until you do.",
-    "signIn": "Sign in again",
-    "notNow": "Not now",
-    "signInFirst": "Sign in first"
   }
 }
