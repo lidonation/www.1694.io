@@ -15,11 +15,6 @@ import {
   ClusterPinStatus,
 } from './cluster.types';
 
-interface BlockfrostIPFSConfig {
-  url: string;
-  projectId: string;
-}
-
 const requestOptions = { timeout: 30_000, maxRedirects: 0 };
 const replication = { 'replication-min': '-1', 'replication-max': '-1' };
 
@@ -28,8 +23,6 @@ export class IpfsService {
   private readonly logger = new Logger(IpfsService.name);
   private readonly cluster: ClusterConfig | null;
   private readonly gatewayUrl: string;
-  private readonly blockfrostPrimary: BlockfrostIPFSConfig;
-  private readonly blockfrostFallback: BlockfrostIPFSConfig;
 
   constructor(
     private readonly configService: ConfigService,
@@ -50,17 +43,6 @@ export class IpfsService {
       this.configService.get<string>('IPFS_GATEWAY_URL') ||
       this.configService.get<string>('IPFS_KUBO_GATEWAY_URL');
     this.gatewayUrl = gatewayUrl ? this.baseUrl(gatewayUrl, 'gateway') : '';
-    this.blockfrostPrimary = {
-      url: this.configService.get<string>('BLOCKFROST_IPFS_URL') || '',
-      projectId:
-        this.configService.get<string>('BLOCKFROST_IPFS_PROJECT_ID') || '',
-    };
-    this.blockfrostFallback = {
-      url: this.configService.get<string>('BLOCKFROST_IPFS_URL_FALLBACK') || '',
-      projectId:
-        this.configService.get<string>('BLOCKFROST_IPFS_PROJECT_ID_FALLBACK') ||
-        '',
-    };
   }
 
   private baseUrl(value: string, kind: string): string {
@@ -186,37 +168,6 @@ export class IpfsService {
     return form;
   }
 
-  private bfHeaders(cfg: BlockfrostIPFSConfig) {
-    return { project_id: cfg.projectId };
-  }
-
-  private async bfGet<T>(
-    cfg: BlockfrostIPFSConfig,
-    endpoint: string,
-  ): Promise<T> {
-    const res = await lastValueFrom(
-      this.httpService.get<T>(`${cfg.url}${endpoint}`, {
-        ...requestOptions,
-        headers: this.bfHeaders(cfg),
-      }),
-    );
-    return res.data;
-  }
-
-  private async bfPost<T>(
-    cfg: BlockfrostIPFSConfig,
-    endpoint: string,
-    data?: any,
-  ): Promise<T> {
-    const res = await lastValueFrom(
-      this.httpService.post<T>(`${cfg.url}${endpoint}`, data, {
-        ...requestOptions,
-        headers: this.bfHeaders(cfg),
-      }),
-    );
-    return res.data;
-  }
-
   async getIPFSContent(hash: string): Promise<any> {
     const ipfsHash = this.ipfsPath(hash);
     return this.withChain([
@@ -234,16 +185,6 @@ export class IpfsService {
             },
           ]
         : []),
-      {
-        label: 'bf-primary',
-        fn: () =>
-          this.bfGet(this.blockfrostPrimary, `/ipfs/gateway/${ipfsHash}`),
-      },
-      {
-        label: 'bf-fallback',
-        fn: () =>
-          this.bfGet(this.blockfrostFallback, `/ipfs/gateway/${ipfsHash}`),
-      },
     ]);
   }
 
@@ -288,20 +229,6 @@ export class IpfsService {
             },
           ]
         : []),
-      ...[this.blockfrostPrimary, this.blockfrostFallback].map(
-        (cfg, index) => ({
-          label: index ? 'bf-fallback' : 'bf-primary',
-          fn: async () => {
-            const result = await this.bfPost<IPFSResponse>(
-              cfg,
-              '/ipfs/add',
-              form,
-            );
-            const pin = await this.pinAttachmentToIPFS(result.ipfs_hash);
-            return { ...result, state: pin.state };
-          },
-        }),
-      ),
     ]);
   }
 
@@ -323,24 +250,6 @@ export class IpfsService {
             },
           ]
         : []),
-      {
-        label: 'bf-primary',
-        fn: () =>
-          this.bfPost<IPFSPinResponse>(
-            this.blockfrostPrimary,
-            `/ipfs/pin/add/${hash}`,
-            {},
-          ),
-      },
-      {
-        label: 'bf-fallback',
-        fn: () =>
-          this.bfPost<IPFSPinResponse>(
-            this.blockfrostFallback,
-            `/ipfs/pin/add/${hash}`,
-            {},
-          ),
-      },
     ]);
   }
 
@@ -389,22 +298,6 @@ export class IpfsService {
             },
           ]
         : []),
-      {
-        label: 'bf-primary',
-        fn: () =>
-          this.bfGet<IPFSPinStatusResponse>(
-            this.blockfrostPrimary,
-            `/ipfs/pin/list/${hash}`,
-          ),
-      },
-      {
-        label: 'bf-fallback',
-        fn: () =>
-          this.bfGet<IPFSPinStatusResponse>(
-            this.blockfrostFallback,
-            `/ipfs/pin/list/${hash}`,
-          ),
-      },
     ]);
   }
 
@@ -424,24 +317,6 @@ export class IpfsService {
             },
           ]
         : []),
-      {
-        label: 'bf-primary',
-        fn: () =>
-          this.bfPost<IPFSPinResponse>(
-            this.blockfrostPrimary,
-            `/ipfs/pin/remove/${hash}`,
-            {},
-          ),
-      },
-      {
-        label: 'bf-fallback',
-        fn: () =>
-          this.bfPost<IPFSPinResponse>(
-            this.blockfrostFallback,
-            `/ipfs/pin/remove/${hash}`,
-            {},
-          ),
-      },
     ]);
   }
 
@@ -453,20 +328,9 @@ export class IpfsService {
             {
               label: 'cluster-gateway',
               url: `${this.gatewayUrl}/ipfs/${hash}`,
-              headers: undefined,
             },
           ]
         : []),
-      {
-        label: 'bf-primary',
-        url: `${this.blockfrostPrimary.url}/ipfs/gateway/${hash}`,
-        headers: this.bfHeaders(this.blockfrostPrimary),
-      },
-      {
-        label: 'bf-fallback',
-        url: `${this.blockfrostFallback.url}/ipfs/gateway/${hash}`,
-        headers: this.bfHeaders(this.blockfrostFallback),
-      },
     ];
     for (const attempt of streamAttempts) {
       try {
@@ -474,7 +338,6 @@ export class IpfsService {
           this.httpService.get<Readable>(attempt.url, {
             ...requestOptions,
             responseType: 'stream',
-            headers: attempt.headers,
           }),
         );
         for (const [key, value] of Object.entries(response.headers || {}))
