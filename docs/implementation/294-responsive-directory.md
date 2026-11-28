@@ -41,6 +41,8 @@ The shared Table/Pagination extensions are optional; existing callers retain the
 presentation. Explicit viewport breakpoints and API-driven sorting take precedence
 over the generic guidance's container-query/scrolling/client-sort recipes.
 New non-English copy is draft translation, pending #299 community review.
+Metadata pictures load through `GET /dreps/media`, like every other DRep
+avatar, so visitors' browsers never contact a DRep-chosen host.
 
 ## Verification
 

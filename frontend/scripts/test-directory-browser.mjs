@@ -267,6 +267,7 @@ try {
   const results = listing.window.document.querySelector(
     '[data-directory-slot="directory-results"]',
   );
+  assert.ok(results, 'directory results slot is in the server HTML');
   for (const row of responsiveRows) {
     assert.equal(
       results.querySelectorAll(`a[href="/en/dreps/${row.view}"]`).length,
