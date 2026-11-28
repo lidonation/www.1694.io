@@ -104,11 +104,18 @@ Remote CI is not checked, manually triggered or watched. The human-only
 No new deployment step, migration, environment variable or per-feature go-live
 charge is introduced.
 
-R7 and wallet/GovTool wording equivalence remain blocked on community review.
-Keep the MR Draft and #299 open with its existing status. Do not invent reviewer
-names/dates, mark the ticket In Review, merge or deploy this preparatory work.
-Continuation: collect each language's reviewer/date and corrections in the MR,
-then rerun the message and browser checks before removing Draft.
+R7 and wallet/GovTool wording equivalence remain open on community review.
+On 2026-11-28 the ticket owner chose to merge this preparatory work into
+`release/2.0.0` and move #299 to In Review with that review still pending; this
+is not community sign-off. Do not invent reviewer names/dates or deploy on the
+strength of this merge. Continuation: collect each language's reviewer/date and
+corrections on #299, land corrections as follow-up MRs, then rerun the message
+and browser checks before #299 closes.
+
+The adversarial review before merge aligned the German directory on the informal
+register its lead and recovery copy already use (`Dein DRep`,
+`Du delegierst an …`), with a catalog test; the formal home and About pages are
+unchanged.
 
 Final release integration exposed one directory harness regression: #306 now
 checks a profile's existence before serving its public URL, but the directory
