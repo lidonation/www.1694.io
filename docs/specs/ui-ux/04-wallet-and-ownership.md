@@ -9,6 +9,7 @@ Design specification for [#238](https://gitlab.2lovelaces.io/voltaire/www.1694.i
 - Amended on 19 November 2026, with [spec 07](07-activity-and-governance.md): site preferences (section 15), a Preferences entry in every account menu and a fifth, not-signed-in variant (section 10). Penpot revision 768. Sections 1 to 14 otherwise describe revision 362.
 - Amended on 21 November 2026, design pass [#367](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/367): the seventh preference, Governance action view, is drawn in the Preferences dialog; "Sign out / switch wallet" and the signed-out wallet dropdown are drawn. Penpot revision **1693**. Section 15.11.
 
+- Amended on 28 November 2026, verification pass [#287](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/287): section 14.1 records what fixture-backed browser tests and the source audit at `release/2.0.0` `b759cef9` do and do not verify. No design or decision changed; real-wallet, screen-reader, zoom and three-role permission acceptance remain open.
 - Documentation review: 22 November 2026. Design-pass evidence checked against the revision-1736 read-back; existing application-code baselines below remain historical and were not revalidated by this docs-only pass. Design approval and the open checks remain pending.
 
 ## 1. What exists today
@@ -313,7 +314,8 @@ The backend trace found missing reader/author binding covered by existing
 [#338](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/338),
 [#340](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/340) and
 [#342](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/342), plus a
-notification-recipient isolation gap recorded in the verification handoff.
+notification-recipient isolation gap described in the record's
+[local permission diagnostic](../../implementation/287-wallet-verification.md#notification-isolation-defect).
 The source audit and isolated controller diagnostic do not replace the live
 visitor/non-owner/owner pass. These rows must not be signed off before their
 server checks and Preview acceptance are complete.

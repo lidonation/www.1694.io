@@ -121,14 +121,28 @@ POST `/notifications/2/read` with A's cookie reaches markNotificationAsRead(2),
 without any owner lookup in the controller. The real notification service also
 looks up only the supplied notification ID. This proves missing controller
 identity binding; mocked storage is not proof that a live private record was
-read or changed. Output is retained in the attached evidence bundle.
+read or changed. Rerun the diagnostic as described above to reproduce it; no
+output is stored outside this record.
 
 Notes visibility, note mutation ownership and reaction/comment identity already
-have open tickets #338, #340 and #342. No duplicate was filed. A copyable new
-notification-isolation defect draft is in the HTML handoff. Filing it and adding
-tracker links is deferred because separate approval to create tracker issues was
-not established under the ticket-writing workflow. No issue comments, labels,
-assignee or status were changed.
+have open tickets #338, #340 and #342. No duplicate was filed.
+
+### Notification isolation defect
+
+Not yet filed; filing needs separate approval under the ticket-writing
+workflow. No issue comments, labels, assignee or status were changed.
+
+- **Defect:** `NotificationsController`
+  (`backend/src/notifications/notifications.controller.ts`) is guarded by
+  `JwtAuthGuard` but takes every recipient and notification ID from the URL
+  path. Any signed-in session can list another recipient's notifications
+  (`GET /notifications/:recipientId/all`), create one for them
+  (`POST /notifications/:recipientId/new`) and mark any notification read or
+  unread (`POST /notifications/:notificationId/read` and `/unread`); the
+  service looks up only the supplied ID.
+- **Expected:** these routes resolve the recipient from the session and reject, or
+  return nothing for, records that voter does not own.
+- **Evidence:** the local diagnostic above; no live record was read or changed.
 
 ## Verification
 
