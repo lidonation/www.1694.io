@@ -25,6 +25,12 @@ import {
   parseDirectoryState,
   type DirectoryState,
 } from '@/lib/directory';
+import {
+  isPlainClick,
+  rememberDirectoryPosition,
+  takeDirectoryPosition,
+  type DirectoryPosition,
+} from '@/lib/directoryReturn';
 import type { getDReps } from '@/services/requests/getDreps';
 import { Link } from '@/navigation';
 import { DirectoryResultCount } from '../atoms/DirectoryResultCount';
@@ -174,6 +180,8 @@ export default function DRepsTable(props: DRepsTableProps) {
   const router = useRouter();
   const listRef = useRef<HTMLDivElement>(null);
   const pendingPage = useRef<number | null>(null);
+  // undefined until this visit has been checked, then the position to restore.
+  const returning = useRef<DirectoryPosition | null>(undefined);
   const { DReps, isDRepsLoading, isError } = useGetDRepsQuery(
     query,
     page,
@@ -199,6 +207,24 @@ export default function DRepsTable(props: DRepsTableProps) {
     count?.focus({ preventScroll: true });
     listRef.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
   }, [DReps?.currentPage, isDRepsLoading, isError]);
+
+  // Back from a profile: the rows are rendered by now, so the page is tall
+  // enough to scroll and the opened row's link exists to take focus.
+  useEffect(() => {
+    if (returning.current === undefined)
+      returning.current = takeDirectoryPosition();
+    if (!returning.current || isDRepsLoading) return;
+    const { drepId, scrollY } = returning.current;
+    returning.current = null;
+    window.scrollTo({ top: scrollY, behavior: 'instant' });
+    // The table and the cards both hold the link; one is hidden by width.
+    const links = Array.from(
+      listRef.current?.querySelectorAll<HTMLElement>('a[data-drep-link]') ?? [],
+    ).filter((link) => link.dataset.drepLink === drepId);
+    (links.find((link) => link.getClientRects().length > 0) ?? links[0])?.focus(
+      { preventScroll: true },
+    );
+  }, [isDRepsLoading]);
 
   function status(drep: DirectoryDRep) {
     if (automatic(drep)) return <Badge kind="info">{t('automatic')}</Badge>;
@@ -226,6 +252,10 @@ export default function DRepsTable(props: DRepsTableProps) {
         href={`/dreps/${drep.view}`}
         prefetch={false}
         dir="auto"
+        data-drep-link={drep.view}
+        onClick={(event) => {
+          if (isPlainClick(event)) rememberDirectoryPosition(drep.view);
+        }}
         className={cx(
           'type-body-strong rounded-small min-w-0 hover:underline',
           card ? 'line-clamp-2' : 'block truncate',
