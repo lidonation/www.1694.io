@@ -215,23 +215,24 @@ export class VoterService {
     }
     try {
       const direct = voterIdentity.startsWith('drep');
-      const voter = direct
-        ? null
-        : await loadStakeVoter(
-            voterIdentity,
-            this.voltaireDb,
-            this.blockfrostService,
-          );
+      // The current target and the observed history are independent reads.
+      const [voter, events] = direct
+        ? [null, []]
+        : await Promise.all([
+            loadStakeVoter(
+              voterIdentity,
+              this.voltaireDb,
+              this.blockfrostService,
+            ),
+            this.voltaireDb.query<ImpactEvent[]>(IMPACT_HISTORY_SQL, [
+              voterIdentity,
+            ]),
+          ]);
       const current = voter?.current_delegation ?? {
         kind: 'none' as const,
         drep_id: null,
         source: 'not_applicable' as const,
       };
-      const events = direct
-        ? []
-        : await this.voltaireDb.query<ImpactEvent[]>(IMPACT_HISTORY_SQL, [
-            voterIdentity,
-          ]);
       const queryPeriods = buildImpactPeriods(events, current);
       const periods = queryPeriods.map(
         ({ key: _key, start_slot: _start, end_slot: _end, ...period }) =>

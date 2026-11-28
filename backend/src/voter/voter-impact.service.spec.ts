@@ -19,6 +19,7 @@ function fixture() {
   };
   return {
     query,
+    chain,
     service: new VoterService({ query } as never, chain as never),
   };
 }
@@ -44,6 +45,23 @@ describe('impact API', () => {
       epoch: null,
       updatedAt: null,
     });
+  });
+  it('reads observed history while the current delegation is still loading', async () => {
+    const { service, query, chain } = fixture();
+    let release: (value: { drep_id: null }) => void = () => undefined;
+    chain.getStakeAddressInfo.mockReturnValue(
+      new Promise((resolve) => {
+        release = resolve;
+      }),
+    );
+    const pending = service.getGovActions('stake_test1address', 1, 6);
+    await vi.waitFor(() =>
+      expect(query).toHaveBeenCalledWith(IMPACT_HISTORY_SQL, [
+        'stake_test1address',
+      ]),
+    );
+    release({ drep_id: null });
+    await expect(pending).resolves.toMatchObject({ totalItems: 0 });
   });
   it('rejects raw identities deliberately instead of selecting an unrelated delegator', async () => {
     const { service, query } = fixture();
