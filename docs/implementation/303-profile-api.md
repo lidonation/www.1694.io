@@ -53,6 +53,13 @@ delegation is explicit; drep_id remains the compatibility target identifier.
 Currency units: profile power in ADA, treasury sums (when available) integer lovelace.
 The directory's separate six-epoch turnout is unchanged.
 
+Current delegation compares the provider target with history and snapshot rows by
+credential (the last 56 hex characters), so a CIP-129 ID from Blockfrost marks the
+legacy-ID history row current instead of adding a duplicate. Network totals
+(share denominators) and the chain epoch are shared between profile and delegator
+views for 60 seconds, with concurrent loads coalesced; incomplete results are not
+cached. A DRep or address identity reports delegation status as not applicable.
+
 ## Verification and review
 
 Final source rebased onto release/2.0.0 b759cef9 (only conflict: preserve both
