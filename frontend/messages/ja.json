@@ -727,7 +727,6 @@
       "scripted": "スクリプト型",
       "automatic": "自動投票オプション",
       "notPerson": "人物ではありません：すべてのアクションで固定の投票を行います",
-      "copy": "DRep ID をコピー (CIP-129)",
       "caption": "DRep 一覧",
       "loading": "DRep を読み込み中"
     },

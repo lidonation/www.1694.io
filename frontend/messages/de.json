@@ -727,7 +727,6 @@
       "scripted": "Skriptbasiert",
       "automatic": "Automatische Option",
       "notPerson": "Keine Person: feste Stimmabgabe bei jeder Aktion",
-      "copy": "DRep-ID kopieren (CIP-129)",
       "caption": "DRep-Verzeichnis",
       "loading": "DReps werden geladen"
     },

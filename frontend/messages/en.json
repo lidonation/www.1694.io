@@ -727,7 +727,6 @@
       "scripted": "Script-based",
       "automatic": "Automatic option",
       "notPerson": "Not a person: a fixed vote on every action",
-      "copy": "Copy DRep ID (CIP-129)",
       "caption": "DRep directory",
       "loading": "Loading DReps"
     },

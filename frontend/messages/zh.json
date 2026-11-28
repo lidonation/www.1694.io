@@ -727,7 +727,6 @@
       "scripted": "脚本型",
       "automatic": "自动选项",
       "notPerson": "不是个人：对每项行动进行固定投票",
-      "copy": "复制 DRep ID (CIP-129)",
       "caption": "DRep 目录",
       "loading": "正在加载 DRep"
     },
