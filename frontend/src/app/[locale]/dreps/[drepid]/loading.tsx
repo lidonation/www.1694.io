@@ -1,1 +1,1 @@
-export { RouteLoading as default } from '@/components/layout/RouteLoading';
+export { ProfileChainLoading as default } from '@/components/profiles/DRepProfile';

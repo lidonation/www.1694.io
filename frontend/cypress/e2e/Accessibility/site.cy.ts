@@ -19,7 +19,7 @@ const cases = [
   {
     name: 'loading',
     path: `/en/dreps/${id}`,
-    ready: '[data-system-page="loading"]',
+    ready: '[data-profile-loading]',
     voter: { statusCode: 404, delay: 120000 },
     status: 'Loading',
   },
@@ -120,11 +120,16 @@ for (const theme of ['light', 'dark']) {
       for (const page of cases) {
         it(`${page.name}: whole-page axe, reference widths and text-spacing reflow`, () => {
           const api = Cypress.expose('backendUrl');
-          if ('voter' in page)
+          if ('voter' in page) {
+            cy.request('POST', `${api}/__profile-fixture`, {
+              id,
+              status: page.name === 'loading' ? 200 : page.voter.statusCode,
+            });
             cy.intercept('GET', `${api}/dreps/*/voter`, {
               ...page.voter,
               body: {},
             });
+          }
           cy.viewport(1280, 900);
           cy.visit(page.path, {
             failOnStatusCode: false,

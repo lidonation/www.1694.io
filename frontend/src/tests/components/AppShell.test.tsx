@@ -2,6 +2,7 @@ import React from 'react';
 import { render, screen } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import { AppShell } from '@/components/layout/AppShell';
+import { ProfileChainLoading } from '@/components/profiles/DRepProfile';
 import { RouteLoading } from '@/components/layout/RouteLoading';
 import { NextIntlClientProvider } from 'next-intl';
 import messages from '../../../messages/en.json';
@@ -60,9 +61,11 @@ test.each([
   ['voter', () => import('@/app/[locale]/voters/[voterId]/loading')],
 ] as const)(
   'keeps one shell and one heading around the %s loading fallback',
-  async (_, load) => {
+  async (section, load) => {
     const { default: Loading } = await load();
-    expect(Loading).toBe(RouteLoading);
+    expect(Loading).toBe(
+      section === 'profile' ? ProfileChainLoading : RouteLoading,
+    );
     render(
       <AppShell>
         <NextIntlClientProvider locale="en" messages={messages}>

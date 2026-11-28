@@ -18,6 +18,8 @@ changes.
 
 - Shared governance tally contract, action/security eligibility, exact-epoch thresholds and batch vote facts across Votes, timelines, voter impact and proposal detail (#320). Historical ledger distributions and committee state remain unavailable; this work is not rollout-ready.
 
+- Public profile state surfaces distinguish absent, failed and malformed details, retain chain information, restrict script/automatic owner controls, wrap long content and fall back to initials; profile HTTP preflight distinguishes missing identities from upstream failure (#306). Full profile/frame design integration remains pending.
+
 - DRep voting records now include eligible missed actions, registration-scoped closed totals, combined vote/type/status filters, five-row default pagination, chain freshness, and the latest vote's transaction anchor and time. Both sync paths verify vote CBOR and guard against older replay; rationale content uses bounded public fetches with hash verification (#319).
 
 - Row-local, announced DRep ID copy confirmation and a selectable, keyboard-dismissible full-ID panel, including clipboard-refusal recovery without a directory toast (#295).

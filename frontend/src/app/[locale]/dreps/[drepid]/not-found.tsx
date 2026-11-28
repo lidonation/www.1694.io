@@ -12,8 +12,9 @@ import { SearchField } from '@/components/ui/SearchField';
 import { StatePanel } from '@/components/ui/StatePanel';
 import { headerDestinations as routes } from '@/components/layout/header.types';
 
-export default function UnknownDRep() {
-  const { drepid } = useParams<{ drepid: string }>();
+export default function UnknownDRep({ drepId }: { drepId?: string } = {}) {
+  const params = useParams<{ drepid: string }>();
+  const drepid = drepId ?? params.drepid ?? '';
   const [query, setQuery] = useState(drepid);
   const router = useRouter();
   const t = useTranslations('system');
