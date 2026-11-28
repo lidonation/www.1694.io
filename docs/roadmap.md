@@ -6,6 +6,8 @@ This document tracks the iterative loops of Spec-Driven Development for the 1694
 
 ### In Progress
 
+- **DRep voting record API (#319)**: Registration-scoped missed actions and closed totals, combined filters, five-row paging, chain rationale/time provenance, replay-safe replacement and typed compatibility consumers implemented for release review. !654 supplies profile parity; Preview gateway/GovTool acceptance remains. Not deployed. See [API contract](implementation/319-drep-votes-api.md).
+
 - **Directory ID controls (#295)**: Row-local two-second copy confirmation, accessible full-ID panel, clipboard-failure recovery and draft six-language strings. Integrated with #294; community translations stay #299 and Penpot parity remains unverified. Not deployed. See [ID contract](implementation/295-inline-drep-id.md).
 
 - **Responsive directory list (#294)**: Table/card layouts, identity and status badges, automatic-option theme, exact figures, stable profile anchors, URL heading sorting and list-focused pagination implemented for release review. Penpot comparison, community translations and real screen-reader acceptance remain; not deployed. See [implementation notes](implementation/294-responsive-directory.md).
