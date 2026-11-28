@@ -23,7 +23,8 @@ export default function DirectoryDRepId(props: DirectoryDRepIdProps) {
 
 function IdControls({ id, name }: DirectoryDRepIdProps) {
   const t = useTranslations('directory.idControls');
-  const label = name?.trim() || shortenDRepId(id);
+  const shortId = shortenDRepId(id);
+  const label = name?.trim() ? `${name.trim()} (${shortId})` : shortId;
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -61,33 +62,34 @@ function IdControls({ id, name }: DirectoryDRepIdProps) {
     );
   };
 
-  const copyControl = (inPanel = false) => (
-    <Button
-      type="button"
-      onClick={copy}
-      disabled={copied}
-      focusableWhenDisabled
-      aria-label={
-        copied
-          ? t('copiedFor', { name: label })
-          : t(inPanel ? 'copyFullFor' : 'copyFor', { name: label })
-      }
-      className={cx(
-        'type-caption text-action-primary gap-space-1 rounded-small px-space-2 inline-flex min-h-10 shrink-0 cursor-pointer items-center justify-center data-disabled:cursor-default',
-        focusRing,
-      )}
-    >
-      {copied ? (
+  const copyControl = (inPanel = false) => {
+    let content = <Copy size={18} aria-hidden="true" />;
+    if (inPanel) content = <>{t('copy')}</>;
+    if (copied)
+      content = (
         <span aria-hidden="true">
           <Badge kind="success">{t('copied')}</Badge>
         </span>
-      ) : inPanel ? (
-        t('copy')
-      ) : (
-        <Copy size={18} aria-hidden="true" />
-      )}
-    </Button>
-  );
+      );
+    let accessibleName = t('copyFor', { name: label });
+    if (inPanel) accessibleName = t('copyFullFor', { name: label });
+    if (copied) accessibleName = t('copiedFor', { name: label });
+    return (
+      <Button
+        type="button"
+        onClick={copy}
+        disabled={copied}
+        focusableWhenDisabled
+        aria-label={accessibleName}
+        className={cx(
+          'type-caption text-action-primary gap-space-1 rounded-small px-space-2 inline-flex min-h-10 shrink-0 cursor-pointer items-center justify-center data-disabled:cursor-default',
+          focusRing,
+        )}
+      >
+        {content}
+      </Button>
+    );
+  };
 
   return (
     <div className="text-text-secondary gap-space-1 flex min-w-0 items-center">
@@ -99,15 +101,17 @@ function IdControls({ id, name }: DirectoryDRepIdProps) {
         onOpenChange={(next, details) => {
           restoreFocus.current =
             !next &&
-            ['escape-key', 'outside-press', 'close-press'].includes(
+            (['escape-key', 'outside-press', 'close-press'].includes(
               details.reason,
-            );
+            ) ||
+              (details.reason === 'focus-out' &&
+                details.source !== 'keyboard'));
           setOpen(next);
         }}
         onOpenChangeComplete={(next) => {
           if (!next && restoreFocus.current) {
             restoreFocus.current = false;
-            trigger.current?.focus();
+            queueMicrotask(() => trigger.current?.focus());
           }
         }}
       >
@@ -116,7 +120,7 @@ function IdControls({ id, name }: DirectoryDRepIdProps) {
           type="button"
           aria-label={t('showFor', { name: label })}
           className={cx(
-            'type-caption rounded-small min-h-10 min-w-0 cursor-pointer font-mono underline decoration-dotted underline-offset-4',
+            'type-mono rounded-small min-h-10 min-w-0 cursor-pointer underline decoration-dotted underline-offset-4',
             focusRing,
           )}
         >
@@ -139,7 +143,7 @@ function IdControls({ id, name }: DirectoryDRepIdProps) {
           </PopoverTitle>
           <p
             dir="ltr"
-            className="type-caption m-0 font-mono wrap-anywhere whitespace-normal select-text"
+            className="type-mono m-0 wrap-anywhere whitespace-normal select-text"
           >
             {id}
           </p>

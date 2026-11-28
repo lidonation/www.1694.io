@@ -48,3 +48,11 @@ GitNexus reports LOW risk for handleCopyText (4 direct callers, 5 total, no
 indexed processes). DirectoryDRepId is new and absent from its index. Its
 remote graph server cannot read this sandbox worktree, so detect_changes rejects
 the path; manual diff/caller review substitutes, not a claimed graph pass.
+
+Review corrections: include the shortened ID after a supplied name so equal
+DRep names do not produce equal control names. Outside dismissal restores focus
+in a microtask after the SDK's completion callback, avoiding the pointer's
+subsequent focus default overriding it. Keyboard focus-out must not restore it,
+so Tab remains free to leave. Native Chromium Enter and Space were exercised
+separately from Cypress: cy.press(Enter) does not synthesize the native button
+activation in this runner, so the retained Cypress test uses type('{enter}').

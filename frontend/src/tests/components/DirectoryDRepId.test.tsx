@@ -15,6 +15,7 @@ const id = 'drep1y2200we9c904un36tzaearntzzl63snffuul9qsk0te4utqfkke0w';
 const other = 'drep1ytfwpmt2fvdnyvlswyjyggpf8unnamedexample0000000000';
 const writeText = vi.fn();
 const toast = vi.fn();
+const named = `YUTA (${shortenDRepId(id)})`;
 const agent = createAgent();
 vi.mock('@/context/globalNotificationContext', () => ({
   useGlobalNotifications: () => ({ addSuccessAlert: toast }),
@@ -43,7 +44,9 @@ test('copies the whole ID and confirms only that row for two seconds, without a 
   vi.useFakeTimers();
   rows();
   await act(async () =>
-    fireEvent.click(screen.getByRole('button', { name: 'Copy DRep ID YUTA' })),
+    fireEvent.click(
+      screen.getByRole('button', { name: `Copy DRep ID ${named}` }),
+    ),
   );
   expect(writeText).toHaveBeenCalledWith(id);
   expect(
@@ -58,18 +61,18 @@ test('copies the whole ID and confirms only that row for two seconds, without a 
   expect(toast).not.toHaveBeenCalled();
   act(() => vi.advanceTimersByTime(1999));
   expect(
-    screen.queryByRole('button', { name: 'Copy DRep ID YUTA' }),
+    screen.queryByRole('button', { name: `Copy DRep ID ${named}` }),
   ).toBeNull();
   act(() => vi.advanceTimersByTime(1));
   expect(
-    screen.getByRole('button', { name: 'Copy DRep ID YUTA' }),
+    screen.getByRole('button', { name: `Copy DRep ID ${named}` }),
   ).toBeEnabled();
 });
 
 test('opens on press only, names the panel, and restores ID focus on Escape', async () => {
   rows();
   const trigger = screen.getByRole('button', {
-    name: 'Show full DRep ID YUTA',
+    name: `Show full DRep ID ${named}`,
   });
   act(() => trigger.focus());
   expect(screen.queryByRole('dialog')).toBeNull();
@@ -87,27 +90,31 @@ test('opens on press only, names the panel, and restores ID focus on Escape', as
 test('outside press closes the panel and returns focus to its ID', async () => {
   rows();
   const trigger = screen.getByRole('button', {
-    name: 'Show full DRep ID YUTA',
+    name: `Show full DRep ID ${named}`,
   });
   fireEvent.click(trigger);
   const panel = await screen.findByRole('dialog');
   await waitFor(() => expect(panel).toHaveFocus());
-  fireEvent.pointerDown(document.body, { button: 0 });
-  fireEvent.pointerUp(document.body, { button: 0 });
-  fireEvent.click(document.body);
+  const outside = screen.getByRole('button', { name: 'Outside' });
+  fireEvent.pointerDown(outside, { button: 0 });
+  act(() => outside.focus());
+  fireEvent.pointerUp(outside, { button: 0 });
+  fireEvent.click(outside);
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-  expect(trigger).toHaveFocus();
+  await waitFor(() => expect(trigger).toHaveFocus());
 });
 
 test('failed clipboard write reveals selectable ID; panel copy uses the same row confirmation', async () => {
   writeText.mockRejectedValueOnce(new Error('denied'));
   rows();
-  fireEvent.click(screen.getByRole('button', { name: 'Copy DRep ID YUTA' }));
+  fireEvent.click(
+    screen.getByRole('button', { name: `Copy DRep ID ${named}` }),
+  );
   const panel = await screen.findByRole('dialog');
   expect(panel).toHaveTextContent(id);
   fireEvent.click(
     within(panel).getByRole('button', {
-      name: 'Copy DRep ID YUTA from full ID panel',
+      name: `Copy DRep ID ${named} from full ID panel`,
     }),
   );
   await waitFor(() => expect(within(panel).getByText('Copied')).toBeVisible());
@@ -124,15 +131,17 @@ test('an agent can discover and operate the named ID and copy controls', async (
     .filter((entry) => !entry.offPage && entry.component !== 'more');
   for (const entry of entries) expect(entry.label).toBeTruthy();
   expect(entries.map((entry) => entry.label)).toContain(
-    'Show full DRep ID YUTA',
+    `Show full DRep ID ${named}`,
   );
   const result = await agent.act({
-    steps: [{ ref: 'Show full DRep ID YUTA', action: 'open' }],
+    steps: [{ ref: `Show full DRep ID ${named}`, action: 'open' }],
   });
   expect(result.ok, result.error?.message).toBe(true);
   expect(await screen.findByRole('dialog')).toHaveTextContent(id);
   const copy = await agent.act({
-    steps: [{ ref: 'Copy DRep ID YUTA from full ID panel', action: 'press' }],
+    steps: [
+      { ref: `Copy DRep ID ${named} from full ID panel`, action: 'press' },
+    ],
   });
   expect(copy.ok, copy.error?.message).toBe(true);
   expect(writeText).toHaveBeenCalledWith(id);
@@ -147,10 +156,25 @@ test('an in-flight copy cannot reopen a recycled row with another ID', async () 
       }),
   );
   const view = renderUi(<DirectoryDRepId id={id} name="YUTA" />);
-  fireEvent.click(screen.getByRole('button', { name: 'Copy DRep ID YUTA' }));
+  fireEvent.click(
+    screen.getByRole('button', { name: `Copy DRep ID ${named}` }),
+  );
   view.unmount();
   renderUi(<DirectoryDRepId id={other} />);
   await act(async () => reject(new Error('denied')));
   expect(screen.queryByRole('dialog')).toBeNull();
   expect(screen.queryByText('Copied')).toBeNull();
+});
+
+test('DReps sharing a name still have distinct copy controls', () => {
+  renderUi(
+    <>
+      <DirectoryDRepId id={id} name="YUTA" />
+      <DirectoryDRepId id={other} name="YUTA" />
+    </>,
+  );
+  const buttons = screen.getAllByRole('button', { name: /^Copy DRep ID YUTA/ });
+  expect(
+    new Set(buttons.map((button) => button.getAttribute('aria-label'))).size,
+  ).toBe(2);
 });
