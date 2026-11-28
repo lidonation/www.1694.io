@@ -1,15 +1,15 @@
 'use client';
-import { useAccountDraftKey } from '@/hooks/useAccountDraftKey';
-import React, { useEffect, useState } from 'react';
+import { useProfileDraft } from '@/hooks/useProfileDraft';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useGlobalNotifications } from '@/context/globalNotificationContext';
 import ProfileSubmitArea from '../atoms/ProfileSubmitArea';
-import { getItemFromLocalStorage, setItemToLocalStorage } from '@/lib';
+import ProfileDraftStatus from '../atoms/ProfileDraftStatus';
+import { profileValuesFromMetadata } from '@/lib/metadataProcessor';
+import { isJsonEqual } from '@/lib/isJsonEqual';
 import {
-  renderJSONLDToJSON,
-  renderJSONLDToJSONArr,
-  submitMetadata,
-} from '@/lib/metadataProcessor';
-import { setItemToIndexedDB } from '@/lib/indexedDb';
+  PROFILE_DRAFT_SAVE_FAILED,
+  downloadProfileDraft,
+} from '@/lib/profileDraft';
 import { HtmlTooltip } from '../atoms/HoverChip';
 import Button from '../atoms/Button';
 import CopyToClipboard from '../atoms/CopyToClipboard';
@@ -17,85 +17,72 @@ import { ProfileWorkflowStepKey } from '@/lib/enums';
 import { useWallet } from '@/context/globalContext';
 import { createRowId } from '@/lib/createRowId';
 
+type Link = { label: string; uri: string };
+const NO_LINKS: Link[] = [];
+
 const UpdateProfileStep3 = () => {
-  const draftKey = useAccountDraftKey();
   const {
-    wallet: { dRepIdBech32 },
     user: {
-      dRepClaimInfo: { dRepToBeClaimedJsonLd, dRepIDToClaimBech32 },
-      dRepProfilesClaimed,
+      dRepClaimInfo: {
+        dRepToBeClaimedJsonLd,
+        dRepToBeClaimedJsonLdHash,
+        dRepIDToClaimBech32,
+      },
     },
     setUserInfo,
-    loginSignTransaction,
-    handleRefreshUserJsonLd,
   } = useWallet();
+  const draft = useProfileDraft(dRepIDToClaimBech32);
+  const { ready: draftReady, markUnsaved } = draft;
+  const published = useMemo(
+    () => profileValuesFromMetadata(dRepToBeClaimedJsonLd),
+    [dRepToBeClaimedJsonLd],
+  );
   const [errors, setErrors] = useState({});
   const [referencesArr, setReferencesArr] = useState([]);
-  const { addChangesSavedAlert, addSuccessAlert } = useGlobalNotifications();
+  const { addChangesSavedAlert, addErrorAlert } = useGlobalNotifications();
+
+  // Rows follow the stored draft, or the published profile without one
+  // (adjusted during render, so typing is never overwritten by an effect).
+  const links: Link[] | null =
+    draftReady && (dRepToBeClaimedJsonLd || draft.draft)
+      ? (((draft.draft?.values ?? published).references as Link[]) ?? NO_LINKS)
+      : null;
+  const [loadedLinks, setLoadedLinks] = useState<Link[] | null>(null);
+  if (links && links !== loadedLinks) {
+    setLoadedLinks(links);
+    setReferencesArr(
+      links.map(({ label, uri }) => ({
+        id: createRowId(),
+        key: label,
+        value: uri,
+      })),
+    );
+  }
 
   useEffect(() => {
-    const getDRep = () => {
-      let availableReferences = [];
-      try {
-        if (!dRepToBeClaimedJsonLd) return;
-        const metadataJson = renderJSONLDToJSONArr(dRepToBeClaimedJsonLd);
-        const referencesData = metadataJson.find(
-          (item) => item.key === 'references',
-        );
-        if (referencesData) {
-          try {
-            availableReferences = referencesData.value;
-            setReferencesArr(availableReferences);
-          } catch (error) {
-            console.error('Error parsing references:', error);
-            setReferencesArr([]);
-          }
-        }
-        //map through the metadata and set the current metadata for each exisitng field
-        if (getItemFromLocalStorage(draftKey('isUpdating'))) {
-          addSuccessAlert('Draft restored!');
-        }
-        if (availableReferences.length > 0) {
-          setUserInfo({
-            dRepClaimProgress: {
-              [ProfileWorkflowStepKey.SOCIALS]: 'update',
-            },
-          });
-        } else {
-          setUserInfo({
-            dRepClaimProgress: {
-              [ProfileWorkflowStepKey.SOCIALS]: 'active',
-            },
-          });
-        }
-        return;
-      } catch (error) {
-        console.log(error);
-      }
-    };
-    getDRep();
+    if (links)
+      setUserInfo({
+        dRepClaimProgress: {
+          [ProfileWorkflowStepKey.SOCIALS]:
+            links.length > 0 ? 'update' : 'active',
+        },
+      });
     return () => {
-      if (referencesArr.length > 0) {
-        setUserInfo({
-          dRepClaimProgress: {
-            [ProfileWorkflowStepKey.SOCIALS]: 'success',
-          },
-        });
-      } else {
-        setUserInfo({
-          dRepClaimProgress: {
-            [ProfileWorkflowStepKey.SOCIALS]: 'pending',
-          },
-        });
-      }
+      setUserInfo({
+        dRepClaimProgress: {
+          [ProfileWorkflowStepKey.SOCIALS]:
+            referencesArr.length > 0 ? 'success' : 'pending',
+        },
+      });
     };
-  }, [dRepToBeClaimedJsonLd]);
+  }, [links]);
 
   const handleAddReference = () => {
     setReferencesArr([
       ...referencesArr,
       { id: createRowId(), key: '', value: '' },
     ]);
+    markUnsaved();
   };
 
   const handleReferenceChange = (id, field, value) => {
@@ -104,137 +91,59 @@ const UpdateProfileStep3 = () => {
         item.id === id ? { ...item, [field]: value } : item,
       ),
     );
+    markUnsaved();
   };
 
   const handleDeleteReference = (id) => {
     setReferencesArr(referencesArr.filter((item) => item.id !== id));
+    markUnsaved();
   };
 
   const validateAndSave = async (e?: React.FormEvent) => {
-    try {
-      if (e?.preventDefault) {
-        e.preventDefault();
+    e?.preventDefault?.();
+    const newErrors = {};
+    let hasErrors = false;
+    referencesArr.forEach((item) => {
+      newErrors[item.id] = {};
+      if (!item.key.trim()) {
+        newErrors[item.id].key = 'Key cannot be empty';
+        hasErrors = true;
+      } else if (/\s/.test(item.key)) {
+        newErrors[item.id].key = 'Key cannot contain spaces';
+        hasErrors = true;
       }
-      const newErrors = {};
-      let hasErrors = false;
-      referencesArr.forEach((item) => {
-        newErrors[item.id] = {};
-        if (!item.key.trim()) {
-          newErrors[item.id].key = 'Key cannot be empty';
-          hasErrors = true;
-        } else if (/\s/.test(item.key)) {
-          newErrors[item.id].key = 'Key cannot contain spaces';
-          hasErrors = true;
-        }
-        if (!item.value.trim()) {
-          newErrors[item.id].value = 'Value cannot be empty';
-          hasErrors = true;
-        }
-      });
-
-      setErrors(newErrors);
-      if (!hasErrors) {
-        await saveProfile();
-        return true;
+      if (!item.value.trim()) {
+        newErrors[item.id].value = 'Value cannot be empty';
+        hasErrors = true;
       }
-      return false;
-    } catch (error) {
-      console.log(error);
-      return false;
-    }
+    });
+    setErrors(newErrors);
+    return !hasErrors && (await saveProfile());
   };
 
+  const draftValues = () => ({
+    ...(draft.draft?.values ?? published),
+    references: referencesArr.map(({ key, value }): Link => ({
+      label: key,
+      uri: value,
+    })),
+  });
+
   const saveProfile = async () => {
-    try {
-      const currentClaimedProfile = dRepProfilesClaimed.find(
-        (profile) =>
-          profile.voterDRepBech32 == dRepIdBech32 &&
-          profile.claimedDRepBech32 == dRepIDToClaimBech32,
-      );
-      // Copy: the context value must not be mutated while preparing a submit.
-      const toBeSubmittedMetadataJsonLd = { ...dRepToBeClaimedJsonLd };
-      const signatures = {
-        signature: currentClaimedProfile.voterSignature,
-        vkey: currentClaimedProfile.voterSignatureKey,
-      };
-      const references = [];
-      const links = referencesArr.reduce((acc, item) => {
-        acc[item.key] = item.value;
-        return acc;
-      }, {});
-      for (const link in links) {
-        if (links[link] !== null && links[link] !== '') {
-          references.push({
-            label: link,
-            uri: links[link],
-          });
-        }
-      }
-      const hasExistingReferences = dRepToBeClaimedJsonLd?.body?.references;
-      if (!hasExistingReferences) {
-        toBeSubmittedMetadataJsonLd.body = {
-          ...toBeSubmittedMetadataJsonLd.body,
-          references: references,
-        };
-        const toBeSubmittedMetadata = renderJSONLDToJSON(
-          toBeSubmittedMetadataJsonLd,
-        );
-        toBeSubmittedMetadata['references'] = references;
-        const metadataKeys = Object.keys(toBeSubmittedMetadataJsonLd.body);
-        const { jsonHash, jsonld } = await submitMetadata(
-          metadataKeys,
-          toBeSubmittedMetadata as any,
-          loginSignTransaction,
-          signatures,
-        );
-        setItemToLocalStorage(draftKey('isUpdating'), 'true');
-        await setItemToIndexedDB(draftKey('metadataJsonLd'), jsonld);
-        await setItemToIndexedDB(draftKey('metadataJsonHash'), jsonHash);
-        await handleRefreshUserJsonLd();
-        addChangesSavedAlert();
-        return;
-      } else {
-        const existingMetadataReferences =
-          toBeSubmittedMetadataJsonLd?.body?.references || [];
-        const modifiedExisting = existingMetadataReferences.map((ref) => {
-          return {
-            label: ref.label?.['@value'] || ref.label,
-            uri: ref.uri?.['@value'] || ref.uri,
-          };
-        });
-        //add the new references to the existing references, checking for duplicate keys
-        const newReferences = references.filter(
-          (ref) =>
-            !modifiedExisting.find(
-              (existingRef) => existingRef?.label == ref.label,
-            ),
-        );
-        const previousReferences = references.filter((ref) =>
-          modifiedExisting.find(
-            (existingRef) => existingRef?.label == ref.label,
-          ),
-        );
-        const updatedReferences = [...previousReferences, ...newReferences];
-        const metadataKeys = Object.keys(toBeSubmittedMetadataJsonLd.body);
-        const toBeSubmittedMetadata = renderJSONLDToJSON(
-          toBeSubmittedMetadataJsonLd,
-        );
-        toBeSubmittedMetadata['references'] = updatedReferences;
-        const { jsonHash, jsonld } = await submitMetadata(
-          metadataKeys,
-          toBeSubmittedMetadata as any,
-          loginSignTransaction,
-          signatures,
-        );
-        setItemToLocalStorage(draftKey('isUpdating'), 'true');
-        await setItemToIndexedDB(draftKey('metadataJsonLd'), jsonld);
-        await setItemToIndexedDB(draftKey('metadataJsonHash'), jsonHash);
-        await handleRefreshUserJsonLd();
-        addChangesSavedAlert();
-      }
-    } catch (error) {
-      console.log(error);
-    }
+    const values = draftValues();
+    if (
+      !draft.draft &&
+      isJsonEqual(values.references, published.references ?? [])
+    )
+      return true;
+    const saved = await draft.save({
+      values,
+      image: draft.draft?.image,
+      baseHash: draft.draft?.baseHash ?? dRepToBeClaimedJsonLdHash ?? null,
+    });
+    if (saved) addChangesSavedAlert();
+    else addErrorAlert(PROFILE_DRAFT_SAVE_FAILED);
+    return !!saved;
   };
 
   return (
@@ -255,8 +164,13 @@ const UpdateProfileStep3 = () => {
           Share your social media links as this will increase the credibility of
           your profile. This will be a part of your metadata.
         </p>
+        <ProfileDraftStatus
+          state={draft.state}
+          savedAt={draft.savedAt}
+          onDownload={() => downloadProfileDraft(draftValues())}
+        />
       </div>
-      <form id="profile_form">
+      <form id="profile_form" onSubmit={validateAndSave}>
         {referencesArr &&
           referencesArr.map(({ id, key, value }, index) => (
             <div key={index} className="mb-4">

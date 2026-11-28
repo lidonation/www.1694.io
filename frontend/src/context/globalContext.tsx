@@ -47,7 +47,6 @@ import {
 import { generateAnchor } from '@/lib/generateAnchor';
 import getEpochParams from '@/services/requests/getEpochParams';
 import getFirstEpoch from '@/services/requests/getFIrstEpoch';
-import { getItemFromIndexedDB } from '@/lib/indexedDb';
 import { ProfileWorkflowStepKey } from '@/lib/enums';
 import { SignedInNotice } from '@/components/organisms/SignedInNotice';
 import { NotDRepErrorModal } from '@/components/organisms/NotDRepErrorModal';
@@ -73,8 +72,6 @@ import type {
 } from '../../types/transactionReview';
 import { CONFIGURED_NETWORK_ID } from '@/constants';
 import { getDRepRegStatus } from '@/services/requests/getDRepRegStatus';
-import { getDRepMetadata } from '@/services/requests/getDRepMetadata';
-import { blake2bHex } from 'blakejs';
 import { usePathname } from 'next/navigation';
 import { useGetVoterClaimedProfilesQuery } from '@/hooks/useGetVoterClaimedProfilesQuery';
 import { ClaimedProfile, SingleDRep } from '../../types/api';
@@ -133,10 +130,6 @@ interface UserInfo {
     currentSignatureId: string;
   }>; //TODO: define the type
   dRepProfilesClaimed: ClaimedProfile[] | null;
-  drepMetadata: {
-    jsonLd: any; //TODO: define the type
-    jsonLdHash: string;
-  }; //TODO: define the type
   dRepClaimInfo: Partial<{
     dRepIDToClaimBech32: string;
     dRepEntityToClaim: SingleDRep | null;
@@ -236,7 +229,6 @@ interface WalletContextType {
       },
     ): Promise<any>;
   };
-  handleRefreshUserJsonLd: () => Promise<void>;
   disconnectWallet: () => Promise<void>;
 }
 
@@ -384,10 +376,6 @@ const INITIAL_USER = {
     isFetchingMetadataForClaim: false,
     dRepToBeClaimedJsonLdHash: null,
   },
-  drepMetadata: {
-    jsonLd: null,
-    jsonLdHash: null,
-  },
   signatureData: {
     currentSignatureId: null,
   },
@@ -456,11 +444,11 @@ const AccountGlobalProvider: React.FC<
   useEffect(() => {
     const key = profileDraftKey;
     if (!key) return;
-    const { dRepClaimInfo, drepMetadata, dRepClaimProgress } = user;
+    const { dRepClaimInfo, dRepClaimProgress } = user;
     try {
       localStorage.setItem(
         key,
-        JSON.stringify({ dRepClaimInfo, drepMetadata, dRepClaimProgress }),
+        JSON.stringify({ dRepClaimInfo, dRepClaimProgress }),
       );
     } catch {
       /* Editing remains available when device storage is unavailable. */
@@ -685,33 +673,6 @@ const AccountGlobalProvider: React.FC<
               ? JSON.stringify(error)
               : String(error),
       };
-    }
-  };
-
-  const handleRefreshUserJsonLd = async () => {
-    const locallySavedJsonld = await getItemFromIndexedDB(
-      draftKey('metadataJsonLd'),
-    );
-    const locallySavedHash = await getItemFromIndexedDB(
-      draftKey('metadataJsonHash'),
-    );
-    if (locallySavedHash) {
-      setUser((prevUser) => ({
-        ...prevUser,
-        drepMetadata: {
-          ...prevUser.drepMetadata,
-          jsonLdHash: locallySavedHash,
-        },
-      }));
-    }
-    if (locallySavedJsonld) {
-      setUser((prevUser) => ({
-        ...prevUser,
-        drepMetadata: {
-          ...prevUser.drepMetadata,
-          jsonLd: locallySavedJsonld,
-        },
-      }));
     }
   };
 
@@ -982,52 +943,6 @@ const AccountGlobalProvider: React.FC<
     walletRef.current = nullWalletState;
   };
 
-  const handleFetchDRepMetadata = async (
-    dRepBech32: string,
-  ): Promise<{
-    jsonLd: any;
-    jsonLdHash: string;
-  }> => {
-    try {
-      if (getItemFromLocalStorage(draftKey('isUpdating'))) {
-        const metadata = await getItemFromIndexedDB(draftKey('metadataJsonLd'));
-        const metadataHash = await getItemFromIndexedDB(
-          draftKey('metadataJsonHash'),
-        );
-        if (!metadata && !metadataHash) {
-          const fetchedMetadata = await getDRepMetadata(dRepBech32);
-          const fetchedMetadataHash = blake2bHex(
-            JSON.stringify(fetchedMetadata),
-            undefined,
-            32,
-          );
-          return {
-            jsonLd: fetchedMetadata,
-            jsonLdHash: fetchedMetadataHash,
-          };
-        }
-        return { jsonLd: metadata, jsonLdHash: metadataHash };
-      } else {
-        const metadata = await getDRepMetadata(dRepBech32);
-        const metadataHash = blake2bHex(
-          JSON.stringify(metadata),
-          undefined,
-          32,
-        );
-        return {
-          jsonLd: metadata,
-          jsonLdHash: metadataHash,
-        };
-      }
-    } catch (error) {
-      console.error('Error fetching DRep metadata:', error);
-      return {
-        jsonLd: null,
-        jsonLdHash: null,
-      };
-    }
-  };
-
   const setUserInfo = async (requested: Partial<UserInfo>) => {
     const userInfo = { ...requested };
     const incoming = userInfo.dRepClaimInfo;
@@ -1048,7 +963,6 @@ const AccountGlobalProvider: React.FC<
         hasLoadedClaimMetadata: false,
         metadataLoadFailed: false,
       };
-      userInfo.drepMetadata = { jsonLd: null, jsonLdHash: null };
       userInfo.dRepClaimProgress = {
         ...INITIAL_USER.dRepClaimProgress,
         ...userInfo.dRepClaimProgress,
@@ -1404,7 +1318,6 @@ const AccountGlobalProvider: React.FC<
       setUserInfo,
       currentLocale,
       setCurrentLocale: handleSetCurrentLocale,
-      handleRefreshUserJsonLd,
     }),
     [wallet, user, latestEpoch, firstEpoch, currentLocale, walletApi],
   );

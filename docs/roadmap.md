@@ -6,6 +6,7 @@ This document tracks the iterative loops of Spec-Driven Development for the 1694
 
 ### In Progress
 
+- **Profile drafts (#310)**: One draft store keyed by account, DRep, network and schema version; Save draft uploads and signs nothing and reports saved only after the write; drafts from before 2.0 are discarded once. The Edit and Review pages stay #311 and #314, the hosting step #315. Not deployed. See [draft store](implementation/310-profile-drafts.md).
 - **DRep voting record API (#319)**: Registration-scoped missed actions and closed totals, combined filters, five-row paging, chain rationale/time provenance, replay-safe replacement and typed compatibility consumers implemented for release review. !654 supplies profile parity; Preview gateway/GovTool acceptance remains. Not deployed. See [API contract](implementation/319-drep-votes-api.md).
 
 - **Profile API (#303)**: Since-registration closed-action participation, explicit current delegation provenance, nullable balances, share totals and previous-epoch voting power merged for release review. Historical vote-at-ratification totals and previous live-stake/delegator snapshots remain blocked; not deployed. See [contract and limitations](implementation/303-profile-api.md).

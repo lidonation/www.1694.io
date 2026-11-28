@@ -1,12 +1,13 @@
 'use client';
 import { profileRequestMessage } from '@/services/profileRequestMessage';
-import { useAccountDraftKey } from '@/hooks/useAccountDraftKey';
-import React, { useState, useEffect } from 'react';
+import { useProfileDraft } from '@/hooks/useProfileDraft';
+import React, { useState, useEffect, useRef } from 'react';
 import { ModalWrapper } from './modal/ModalWrapper';
 import Button from './Button';
 import { downloadJson } from '@/lib/jsonutils';
 import { postMetadata } from '@/services/requests/postMetadata';
 import {
+  IPFSResponse,
   MetadataSaveResponse,
   SubmitMetadataExtra,
   SubmitMetadataType,
@@ -14,7 +15,9 @@ import {
 import { useGlobalNotifications } from '@/context/globalNotificationContext';
 import { CircularProgress, Tabs, Tab } from '@mui/material';
 import { urls } from '@/constants';
-import { getItemFromIndexedDB } from '@/lib/indexedDb';
+import { sha256 } from '@/lib';
+import { buildProfileDocument } from '@/lib/metadataProcessor';
+import { postAddAttachmentToIPFS } from '@/services/requests/postAttachmentToIPFS';
 import { postAddMetadataAttachment } from '@/services/requests/postAddMetadataAttachment';
 import { useWallet } from '@/context/globalContext';
 import { AuthMethod } from '../../../types/auth';
@@ -28,6 +31,8 @@ interface SubmitMetadataModalProps {
   };
   metadataType?: SubmitMetadataType;
   extraData?: SubmitMetadataExtra;
+  /** The DRep whose draft a `drepUpdate` publishes. */
+  drepId?: string | null;
 }
 
 const SubmitMetadataModal = ({
@@ -36,8 +41,13 @@ const SubmitMetadataModal = ({
   data,
   metadataType,
   extraData,
+  drepId,
 }: SubmitMetadataModalProps) => {
-  const draftKey = useAccountDraftKey();
+  const isProfileUpdate = metadataType === 'drepUpdate';
+  const draft = useProfileDraft(isProfileUpdate ? drepId : null);
+  const stored = draft.draft;
+  const uploadedPicture = useRef<{ contentUrl: string; sha256: string }>(null);
+  const [isPreparing, setIsPreparing] = useState(false);
   const {
     activeWallet,
     user: {
@@ -70,24 +80,57 @@ const SubmitMetadataModal = ({
         : isHotWallet;
 
   useEffect(() => {
+    let current = true;
     const initiateMetadata = async () => {
-      if (metadataType === 'drepUpdate') {
-        //specifically for drep update
-        const drepJsonLd = await getItemFromIndexedDB(
-          draftKey('metadataJsonLd'),
-        );
-        const drepJsonHash = await getItemFromIndexedDB(
-          draftKey('metadataJsonHash'),
-        );
-        setJsonld(drepJsonLd);
-        setJsonHash(drepJsonHash);
+      if (!isProfileUpdate) {
+        setJsonld(data?.jsonld);
+        setJsonHash(data?.jsonHash);
         return;
       }
-      setJsonld(data?.jsonld);
-      setJsonHash(data?.jsonHash);
+      // A new picture is uploaded only by the explicit action below.
+      if (!stored || stored.image) return;
+      const document = await buildProfileDocument(stored.values);
+      if (!current) return;
+      setJsonld(document.jsonld);
+      setJsonHash(document.jsonHash);
     };
-    initiateMetadata();
-  }, [data]);
+    initiateMetadata().catch(() => {
+      if (current) addErrorAlert('Unable to prepare metadata');
+    });
+    return () => {
+      current = false;
+    };
+  }, [data, isProfileUpdate, stored, addErrorAlert]);
+
+  const uploadPictureAndPrepare = async () => {
+    if (!stored?.image || isPreparing) return;
+    setIsPreparing(true);
+    try {
+      if (!uploadedPicture.current) {
+        const attachment = new FormData();
+        attachment.append('attachment', stored.image, 'profile-image');
+        const { ipfs_hash }: IPFSResponse = await postAddAttachmentToIPFS({
+          attachment,
+        });
+        uploadedPicture.current = {
+          contentUrl: `${urls.ipfsGateway}/ipfs/${ipfs_hash}`,
+          sha256: await sha256(stored.image as File),
+        };
+      }
+      const values = { ...stored.values, image: uploadedPicture.current };
+      const document = await buildProfileDocument(values);
+      setJsonld(document.jsonld);
+      setJsonHash(document.jsonHash);
+      // The picture is uploaded once: the draft now points at the upload.
+      await draft.save({ values, baseHash: stored.baseHash });
+    } catch (error) {
+      addErrorAlert(
+        profileRequestMessage(error, 'The picture could not be uploaded.'),
+      );
+    } finally {
+      setIsPreparing(false);
+    }
+  };
 
   const downloadJsonFile = () => {
     if (jsonld) {
@@ -136,7 +179,7 @@ const SubmitMetadataModal = ({
       switch (metadataType) {
         case 'drepUpdate':
           return await buildDRepUpdateCert(
-            dRepIDToClaimBech32,
+            drepId ?? dRepIDToClaimBech32,
             metadataUrl,
             metadataUrlHash,
           );
@@ -214,6 +257,10 @@ const SubmitMetadataModal = ({
 
   const onSubmit = async () => {
     try {
+      if (isProfileUpdate && (!jsonld || !jsonHash)) {
+        addErrorAlert('The metadata file is not prepared yet');
+        return;
+      }
       let currentHostedUrl = metadataUrl;
       if (activeTab === 'hostForMeOnIPFS') {
         currentHostedUrl = await postSaveMetadata();
@@ -296,8 +343,8 @@ const SubmitMetadataModal = ({
     </div>
   );
 
-  const modalContent = (
-    <div className="flex flex-col gap-4">
+  const renderHostingChoices = () => (
+    <>
       <Tabs
         value={activeTab}
         onChange={(_, newValue) => setActiveTab(newValue)}
@@ -309,6 +356,37 @@ const SubmitMetadataModal = ({
       {activeTab === 'selfHost'
         ? renderSelfHostContent()
         : renderHostForMeOnIPFSContent()}
+    </>
+  );
+
+  const renderPicturePreparation = () => (
+    <div className="flex flex-col gap-4">
+      <p>
+        You chose a new picture. 1694.io uploads it to IPFS before your metadata
+        file is prepared, whichever hosting you choose. A file on IPFS can stay
+        available even if you discard this draft.
+      </p>
+      <Button handleClick={uploadPictureAndPrepare} disabled={isPreparing}>
+        {isPreparing ? (
+          <CircularProgress size={20} color="inherit" className="text-white" />
+        ) : (
+          'Upload picture and prepare file'
+        )}
+      </Button>
+    </div>
+  );
+
+  const modalContent = (
+    <div className="flex flex-col gap-4">
+      {!isProfileUpdate || jsonld ? (
+        renderHostingChoices()
+      ) : stored?.image ? (
+        renderPicturePreparation()
+      ) : draft.ready && !stored ? (
+        <p role="status">No changes to publish.</p>
+      ) : (
+        <CircularProgress size={20} />
+      )}
     </div>
   );
 

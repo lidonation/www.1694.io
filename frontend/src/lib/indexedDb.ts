@@ -102,6 +102,17 @@ async function deleteItemFromIndexedDB(key: string | null) {
   await tx.done;
 }
 
+async function deleteKeysFromIndexedDB(matches: (key: IDBValidKey) => boolean) {
+  if (!db) {
+    await initDB();
+  }
+  const tx = db.transaction(table, 'readwrite');
+  const store = tx.objectStore(table);
+  const keys = (await store.getAllKeys()).filter(matches);
+  await Promise.all(keys.map((key) => store.delete(key)));
+  await tx.done;
+}
+
 async function deleteFileFromIndexedDB(key: string): Promise<void> {
   if (!db) {
     await initDB();
@@ -134,6 +145,7 @@ export {
   getItemFromIndexedDB,
   getFileFromIndexedDB,
   deleteItemFromIndexedDB,
+  deleteKeysFromIndexedDB,
   deleteFileFromIndexedDB,
   clearIndexedDB,
 };

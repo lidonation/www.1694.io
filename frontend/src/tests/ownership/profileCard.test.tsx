@@ -39,7 +39,10 @@ vi.mock('@/context/globalContext', () => ({
   ModalType: { LOGIN: 'login' },
 }));
 vi.mock('@/context/globalNotificationContext', () => ({
-  useGlobalNotifications: () => ({ addSuccessAlert: vi.fn() }),
+  useGlobalNotifications: () => ({
+    addSuccessAlert: vi.fn(),
+    addErrorAlert: vi.fn(),
+  }),
 }));
 vi.mock('@/hooks', () => ({ useScreenDimension: () => ({ isMobile: false }) }));
 vi.mock('@/hooks/useGetDRepMetadataQuery', () => ({
