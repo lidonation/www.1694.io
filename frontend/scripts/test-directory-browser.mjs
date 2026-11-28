@@ -70,15 +70,13 @@ const api = createHttpServer((req, res) => {
     const responsive = search === 'directory-layout-fixture';
     const failed = outage || state === 'error';
     const empty = state === 'empty';
+    const unavailableNames = { names5: 5, names4: 4 }[state] ?? 0;
     const stateRows = ['names5', 'names4', 'stale'].includes(state)
       ? Array.from({ length: 10 }, (_, index) => ({
           ...responsiveRows[0],
           view: `${id}${index}`,
           given_name: 'Ada Lovelace',
-          metadataStatus:
-            index < (state === 'names5' ? 5 : state === 'names4' ? 4 : 0)
-              ? 'unavailable'
-              : 'loaded',
+          metadataStatus: index < unavailableNames ? 'unavailable' : 'loaded',
         }))
       : undefined;
     requests.push({
@@ -87,41 +85,45 @@ const api = createHttpServer((req, res) => {
       authorization: req.headers.authorization,
     });
     res.statusCode = failed ? 503 : 200;
+    let rows = responsive
+      ? responsiveRows
+      : [
+          {
+            view: id,
+            given_name: 'Ada Lovelace',
+            type: 'scripted',
+            active: true,
+            retired: false,
+            voting_power: 1000,
+            live_stake: 1000,
+            delegation_vote_count: 2,
+            governance_vote_count: 1,
+          },
+        ];
+    let totalItems = responsive ? 1224 : 1;
+    let totalPages = responsive ? 51 : 1;
+    if (stateRows) {
+      rows = stateRows;
+      totalItems = rows.length;
+    }
+    if (empty) {
+      rows = [];
+      totalItems = 0;
+      totalPages = 0;
+    }
+    const body = {
+      data: rows,
+      totalItems,
+      totalPages,
+      currentPage: Number(url.searchParams.get('page') || 1),
+      updatedAt: new Date(
+        Date.now() - (state === 'stale' ? 25 * 3600000 : 0),
+      ).toISOString(),
+      epoch: 500,
+      chainEpoch: state === 'stale' ? 502 : 500,
+    };
     const send = () =>
-      res.end(
-        JSON.stringify(
-          failed
-            ? { error: 'unavailable' }
-            : {
-                data: empty
-                  ? []
-                  : (stateRows ??
-                    (responsive
-                      ? responsiveRows
-                      : [
-                          {
-                            view: id,
-                            given_name: 'Ada Lovelace',
-                            type: 'scripted',
-                            active: true,
-                            retired: false,
-                            voting_power: 1000,
-                            live_stake: 1000,
-                            delegation_vote_count: 2,
-                            governance_vote_count: 1,
-                          },
-                        ])),
-                updatedAt: new Date(
-                  Date.now() - (state === 'stale' ? 25 * 3600000 : 0),
-                ).toISOString(),
-                epoch: 500,
-                chainEpoch: state === 'stale' ? 502 : 500,
-                totalItems: empty ? 0 : stateRows ? 10 : responsive ? 1224 : 1,
-                currentPage: Number(url.searchParams.get('page') || 1),
-                totalPages: empty ? 0 : responsive ? 51 : 1,
-              },
-        ),
-      );
+      res.end(JSON.stringify(failed ? { error: 'unavailable' } : body));
     if (state === 'slow') setTimeout(send, 1500);
     else send();
   } else if (url.pathname === '/api/misc/metrics') {
@@ -324,12 +326,11 @@ try {
     dom.window.close();
   }
   const listing = await html('/en/dreps/list?s=directory-layout-fixture');
-  const results = [
-    ...listing.window.document.querySelectorAll(
-      '[data-directory-slot="directory-results"]',
-    ),
-  ].at(-1);
-  assert.ok(results, 'directory results slot is in the server HTML');
+  const results = listing.window.document.querySelector('.dreps-table-wrapper');
+  assert.ok(
+    results,
+    'completed directory rows are in the streamed server HTML',
+  );
   for (const row of responsiveRows) {
     assert.equal(
       results.querySelectorAll(`a[href="/en/dreps/${row.view}"]`).length,

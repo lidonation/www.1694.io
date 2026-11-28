@@ -41,10 +41,7 @@ export default async function DRepListPage({
   const state = parseDirectoryState(await searchParams);
   return (
     <DirectoryFrame>
-      <Suspense
-        key={JSON.stringify(state)}
-        fallback={<DirectoryLoading page={state.page} />}
-      >
+      <Suspense fallback={<DirectoryLoading page={state.page} />}>
         <DirectoryResults state={state} />
       </Suspense>
     </DirectoryFrame>

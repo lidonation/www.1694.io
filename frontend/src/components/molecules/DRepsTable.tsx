@@ -249,11 +249,10 @@ export default function DRepsTable(props: DRepsTableProps) {
     const option = automatic(drep);
     const unavailable = drep.metadataStatus === 'unavailable';
     const givenName = unavailable ? '' : drepListName(drep.given_name);
+    const missingName = unavailable ? t('nameNotLoaded') : t('noName');
     const name = option
       ? votingOptionLabel(drep.view) || t('automatic')
-      : unavailable
-        ? t('nameNotLoaded')
-        : givenName || t('noName');
+      : givenName || missingName;
     const nameLink = (
       <Link
         href={`/dreps/${drep.view}`}

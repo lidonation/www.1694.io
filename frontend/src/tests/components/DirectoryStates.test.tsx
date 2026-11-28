@@ -2,12 +2,15 @@ import { beforeEach, expect, test, vi } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import en from '../../../messages/en.json';
-import DRepsTable from '@/components/molecules/DRepsTable';
+import DRepsTable, {
+  type DirectoryDRep,
+} from '@/components/molecules/DRepsTable';
+import { expectNoAxeViolations } from './ui/helpers';
 import { hasUnavailableNames } from '@/lib/directoryStates';
 import { isMetricsStale } from '@/lib/metricsFreshness';
 
 const query = vi.hoisted(() => ({
-  DReps: undefined as any,
+  DReps: undefined as ReturnType<typeof response> | undefined,
   isDRepsLoading: false,
   isDRepsFetching: false,
   isError: false,
@@ -25,7 +28,10 @@ vi.mock('next/navigation', async (original) => ({
   useRouter: () => ({ replace: nav.replace }),
 }));
 const now = new Date('2026-11-28T10:00:00Z');
-const makeRows = (count: number, missing = 0) =>
+const makeRows = (
+  count: number,
+  missing = 0,
+): (DirectoryDRep & { given_name: string | null })[] =>
   Array.from({ length: count }, (_, i) => ({
     view: `drep1directorytest${i}`,
     given_name: i < missing ? 'Untrusted old name' : 'Ada',
@@ -132,7 +138,7 @@ test.each([
 });
 
 test('stale response retains rows and shows provenance and a working check action', () => {
-  query.DReps.chainEpoch = 502;
+  query.DReps!.chainEpoch = 502;
   render(view());
   expect(screen.getByRole('table')).toBeInTheDocument();
   expect(screen.getByText('Data may be stale')).toBeInTheDocument();
@@ -163,7 +169,7 @@ test.each([
   'names warning threshold %s rows / %s unavailable',
   (count, missing, warning) => {
     query.DReps = response(Number(count), Number(missing));
-    expect(hasUnavailableNames(query.DReps.data)).toBe(warning);
+    expect(hasUnavailableNames(query.DReps!.data)).toBe(warning);
     render(view());
     expect(
       screen.queryByText('Names and pictures could not be loaded') !== null,
@@ -182,17 +188,21 @@ test.each([
   },
 );
 
-test('metadata loaded without a name and no metadata remain distinct from unavailable', () => {
-  query.DReps = response(2, 1);
-  query.DReps.data[1].given_name = null;
-  render(view());
-  expect(
-    within(screen.getByRole('table')).getByText('No name provided'),
-  ).toBeInTheDocument();
-  expect(
-    within(screen.getByRole('table')).getByText('Name not loaded'),
-  ).toBeInTheDocument();
-});
+test.each(['none', 'loaded'] as const)(
+  'metadata status %s without a name stays distinct from unavailable',
+  (status) => {
+    query.DReps = response(2, 1);
+    query.DReps!.data[1].given_name = null;
+    query.DReps!.data[1].metadataStatus = status;
+    render(view());
+    expect(
+      within(screen.getByRole('table')).getByText('No name provided'),
+    ).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('table')).getByText('Name not loaded'),
+    ).toBeInTheDocument();
+  },
+);
 
 test('server outage HTML immediately explains unavailability even while the browser retries', () => {
   query.DReps = undefined;
@@ -204,3 +214,22 @@ test('server outage HTML immediately explains unavailability even while the brow
   );
   expect(screen.queryByText('No DReps match')).not.toBeInTheDocument();
 });
+
+test.each(['loading', 'empty', 'error', 'stale', 'names'])(
+  '%s state has no automated semantic accessibility violations',
+  async (state) => {
+    if (state === 'loading') {
+      query.DReps = undefined;
+      query.isDRepsLoading = true;
+    }
+    if (state === 'empty') query.DReps = response(0);
+    if (state === 'error') {
+      query.DReps = undefined;
+      query.isError = true;
+    }
+    if (state === 'stale') query.DReps!.chainEpoch = 502;
+    if (state === 'names') query.DReps = response(10, 5);
+    const { container } = render(view());
+    await expectNoAxeViolations(container);
+  },
+);

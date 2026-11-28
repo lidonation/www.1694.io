@@ -17,6 +17,10 @@ describe('DRep listing after the dependency upgrade', () => {
 const recoveryResults = () =>
   cy.get('main [data-directory-slot="directory-results"]').filter(':visible');
 it('intercepted empty and 500 responses remain distinct and preserve the query', () => {
+  cy.intercept('GET', '**/dreps?*', {
+    statusCode: 500,
+    body: { error: 'unavailable' },
+  }).as('initialFailure');
   cy.visit('/en/dreps/list?s=directory-state-error');
   recoveryResults()
     .contains('We could not load the DReps')

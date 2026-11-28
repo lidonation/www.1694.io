@@ -1,3 +1,5 @@
+import 'cypress-axe';
+
 const recoveryResults = () =>
   cy.get('main [data-directory-slot="directory-results"]').filter(':visible');
 describe('Directory recovery states (#296)', () => {
@@ -14,6 +16,18 @@ describe('Directory recovery states (#296)', () => {
           },
         });
       };
+      const inspect = (state: string) => {
+        cy.document().then((doc) =>
+          expect(doc.documentElement.scrollWidth).to.be.at.most(width + 1),
+        );
+        cy.injectAxe();
+        cy.checkA11y('[data-directory-slot="directory-results"]', {
+          runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa'] },
+        });
+        cy.screenshot(`directory-state-${state}-${width}-${theme}`, {
+          capture: 'fullPage',
+        });
+      };
       it(`${width}px ${theme}: empty results retain search and can clear it`, () => {
         visit('empty');
         recoveryResults().contains('h3', 'No DReps match').should('be.visible');
@@ -21,6 +35,7 @@ describe('Directory recovery states (#296)', () => {
           'have.value',
           'directory-state-empty',
         );
+        inspect('empty');
         recoveryResults().contains('button', 'Clear filters').click();
         cy.location('search').should('not.contain', 's=');
         recoveryResults()
@@ -36,6 +51,7 @@ describe('Directory recovery states (#296)', () => {
         recoveryResults()
           .contains('button', 'Try again', { timeout: 15000 })
           .should('not.be.disabled');
+        inspect('error');
         cy.intercept('GET', '**/dreps?*', {
           fixture: 'drepresexample.json',
         }).as('retry');
@@ -56,6 +72,7 @@ describe('Directory recovery states (#296)', () => {
           .find('[data-testid^="drep-id-"]')
           .filter(':visible')
           .should('have.length', 10);
+        inspect('stale');
         cy.intercept('GET', '**/dreps?*', {
           fixture: 'drepresexample.json',
         }).as('check');
@@ -75,6 +92,7 @@ describe('Directory recovery states (#296)', () => {
             cy.contains('Name not loaded').should('be.visible');
             cy.contains('drep1y2200').should('be.visible');
           });
+        inspect('names');
         visit('names4');
         recoveryResults().should(
           'not.contain.text',
