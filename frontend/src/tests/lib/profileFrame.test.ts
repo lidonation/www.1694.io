@@ -133,6 +133,26 @@ test('the public record is read once, without credentials, from the voter endpoi
   expect(new Headers(init.headers).has('cookie')).toBe(false);
 });
 
+test('a script credential is looked up as a script, as the proxy preflight does', async () => {
+  const { bech32 } = await import('bech32');
+  const hash = Buffer.alloc(28, 7);
+  const cip129 = bech32.encode(
+    'drep',
+    bech32.toWords(Buffer.concat([Buffer.from([0x23]), hash])),
+    200,
+  );
+  const fetchMock = vi.fn(() => Response.json({ view: cip129 }));
+  vi.stubGlobal('fetch', fetchMock);
+  const { getPublicDRep: fresh } =
+    await import('@/services/requests/getPublicDRep');
+  await fresh(cip129);
+  const [url] = fetchMock.mock.calls[0] as unknown as [URL];
+  expect(String(url)).toContain(
+    `/dreps/${bech32.encode('drep_script', bech32.toWords(hash), 200)}/voter`,
+  );
+  expect((await fresh('not-a-drep')).status).toBe('not-found');
+});
+
 test('only a 404 means an unknown DRep; every other failure is a failed lookup', async () => {
   expect(
     (await lookup(() => new Response('{}', { status: 404 }))).result,

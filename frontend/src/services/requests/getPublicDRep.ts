@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { urls } from '@/constants/urls';
-import { convertDrepPhraseToCIP105 } from '@/lib/utils';
+import { profileLookupId } from '@/lib/profileRoute';
 import type { SingleDRep } from '../../../types/api';
 
 export type PublicDRepResult =
@@ -18,12 +18,10 @@ export async function getPublicDRep(
   drepId: string,
   timeoutMs = 5000,
 ): Promise<PublicDRepResult> {
-  let voterId: string;
-  try {
-    voterId = convertDrepPhraseToCIP105(drepId);
-  } catch {
-    return { status: 'not-found' };
-  }
+  // The same lookup ID as the proxy preflight, so a script credential is
+  // never read as a key hash and the two requests cannot disagree.
+  const voterId = profileLookupId(drepId);
+  if (!voterId) return { status: 'not-found' };
   try {
     const url = new URL(
       `${urls.baseServerUrl.replace(/\/$/, '')}/dreps/${encodeURIComponent(voterId)}/voter`,
