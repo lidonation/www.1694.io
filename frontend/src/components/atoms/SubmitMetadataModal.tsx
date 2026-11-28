@@ -1,4 +1,5 @@
 'use client';
+import { profileRequestMessage } from '@/services/profileRequestMessage';
 import { useAccountDraftKey } from '@/hooks/useAccountDraftKey';
 import React, { useState, useEffect } from 'react';
 import { ModalWrapper } from './modal/ModalWrapper';
@@ -207,7 +208,7 @@ const SubmitMetadataModal = ({
     } catch (error) {
       console.log(error);
       setIsSubmittingToIPFS(false);
-      throw new Error(error);
+      throw error;
     }
   };
 
@@ -241,7 +242,7 @@ const SubmitMetadataModal = ({
       onSuccessfulSubmit(res.resultHash);
     } catch (error) {
       console.log(error);
-      addErrorAlert(String(error));
+      addErrorAlert(profileRequestMessage(error, String(error)));
     }
   };
 

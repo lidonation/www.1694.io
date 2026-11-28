@@ -1,3 +1,10 @@
+import { JwtAuthGuard } from 'src/auth/guards/jwt.guard';
+import { PROFILE_LIMITS } from 'src/common/profile-limits';
+import {
+  profileImageSchema,
+  profileImageMime,
+  ProfileImageSizeFilter,
+} from './profile-image';
 import {
   BadRequestException,
   Body,
@@ -10,10 +17,11 @@ import {
   StreamableFile,
   UploadedFile,
   UseInterceptors,
+  UseGuards,
+  UseFilters,
 } from '@nestjs/common';
 import { AttachmentService } from './attachment.service';
 import { Response } from 'express';
-import { Attachment } from 'src/entities/attachment.entity';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ZodValidationPipe } from 'src/common/validation';
 import { addAttachmentSchema, attachmentNameParam } from './attachment.schemas';
@@ -92,25 +100,27 @@ export class AttachmentController {
     return this.attachmentService.getAttachmentFromIPFS(ipfsHash, res);
   }
   @Post('ipfs/add')
-  @UseInterceptors(FileInterceptor('attachment'))
-  async uploadAttachmentToIpfs(
-    @UploadedFile()
-    upload: Express.Multer.File,
-  ) {
-    const attachment = requireFile(upload);
+  @UseGuards(JwtAuthGuard)
+  @UseFilters(ProfileImageSizeFilter)
+  @UseInterceptors(
+    FileInterceptor('attachment', {
+      limits: { fileSize: PROFILE_LIMITS.imageBytes, files: 1 },
+    }),
+  )
+  async uploadAttachmentToIpfs(@UploadedFile() upload: Express.Multer.File) {
+    const attachment = new ZodValidationPipe(profileImageSchema).transform(
+      requireFile(upload),
+      {
+        type: 'body',
+        data: 'attachment',
+        metatype: Object,
+      },
+    );
     const attachmentFormData = new FormData();
-    // Check if attachment is a File or has a buffer
-    if (attachment instanceof File) {
-      attachmentFormData.append('attachment', attachment, attachment.name);
-    } else if (attachment.buffer) {
-      // Convert buffer to Blob
-      const blob = new Blob([new Uint8Array(attachment.buffer)], {
-        type: attachment.mimetype,
-      });
-      attachmentFormData.append('attachment', blob, attachment.originalname);
-    } else {
-      throw new Error('Invalid attachment format');
-    }
+    const blob = new Blob([new Uint8Array(attachment.buffer)], {
+      type: profileImageMime(attachment.buffer),
+    });
+    attachmentFormData.append('attachment', blob, attachment.originalname);
     return this.attachmentService.uploadAttachmentToIPFS(attachmentFormData);
   }
 }

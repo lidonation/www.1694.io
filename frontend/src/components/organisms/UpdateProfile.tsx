@@ -1,11 +1,14 @@
 'use client';
+import { profileRequestMessage } from '@/services/profileRequestMessage';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/Button';
 import { useAccountDraftKey } from '@/hooks/useAccountDraftKey';
 import { useAccountFormDraft } from '@/hooks/useAccountFormDraft';
 import React, { useEffect, useState } from 'react';
-import { z } from 'zod';
-import { zodResolver } from '@hookform/resolvers/zod';
+import {
+  profileFormResolver,
+  type ProfileFormInput,
+} from '@/lib/profileLimits';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import UpdateProfileForm from '../molecules/UpdateProfileForm';
 import { useGlobalNotifications } from '@/context/globalNotificationContext';
@@ -24,17 +27,7 @@ import { PREDEFINED_KEYS } from './NewProfile';
 import CopyToClipboard from '../atoms/CopyToClipboard';
 import { ProfileWorkflowStepKey } from '@/lib/enums';
 import { useWallet } from '@/context/globalContext';
-const FormSchema = z.object({
-  profileName: z.string().min(1, { message: 'Profile name is required' }),
-  profileEmail: z.string().optional(),
-  profileBio: z.string().optional(),
-  profileUrl: z.any(),
-  objectives: z.string().optional(),
-  motivations: z.string().optional(),
-  qualifications: z.string().optional(),
-  paymentAddress: z.string().optional(),
-});
-type InputType = z.infer<typeof FormSchema>;
+type InputType = ProfileFormInput;
 
 const UpdateProfile = () => {
   const t = useTranslations('walletMenu');
@@ -90,7 +83,7 @@ const ProfileEditForm = () => {
     reset,
     watch,
   } = useForm<InputType>({
-    resolver: zodResolver(FormSchema),
+    resolver: profileFormResolver,
   });
   const {
     user: {
@@ -105,7 +98,7 @@ const ProfileEditForm = () => {
     null,
   );
   const [currentMetadata, setCurrentMetadata] = useState(null);
-  const { addSuccessAlert } = useGlobalNotifications();
+  const { addSuccessAlert, addErrorAlert } = useGlobalNotifications();
 
   useEffect(() => {
     const getDRep = () => {
@@ -287,6 +280,12 @@ const ProfileEditForm = () => {
       clearDraft();
       addSuccessAlert('Draft saved!');
     } catch (error) {
+      addErrorAlert(
+        profileRequestMessage(
+          error,
+          'Unable to save profile. Please try again.',
+        ),
+      );
       console.log(error);
     }
   };

@@ -25,7 +25,7 @@ describe('AttachmentController request validation', () => {
     uploadAttachmentToIPFS: vi.fn(async () => ({ cid: 'bafy' })),
   };
   const http = () => request(app.getHttpServer());
-  const png = Buffer.from('89504e47', 'hex');
+  const png = Buffer.from('89504e470d0a1a0a', 'hex');
 
   beforeAll(async () => {
     app = await createValidationTestApp(AttachmentController, [

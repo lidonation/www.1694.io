@@ -17,7 +17,8 @@ function requiresSession(url = '', method = 'get') {
     path === '/auth/session' ||
     /^\/notifications\//.test(path) ||
     (method !== 'get' &&
-      (/^\/reactions\/(add|remove)$/.test(path) ||
+      (path === '/attachments/ipfs/add' ||
+        /^\/reactions\/(add|remove)$/.test(path) ||
         /^\/notes\/(new|[^/]+\/update)$/.test(path) ||
         /^\/dreps\/(new|[^/]+\/update|metadata\/save)$/.test(path)))
   );

@@ -4,9 +4,10 @@ Design specification for [#240](https://gitlab.2lovelaces.io/voltaire/www.1694.i
 
 | | |
 | --- | --- |
-| Status | Ready for documentation review; design approval and the recorded open checks remain pending. Proposed #301 operational fetch budgets recorded 28 November 2026; Preview acceptance remains open. |
+| Status | Ready for documentation review; design approval and the recorded open checks remain pending. Proposed #301 operational fetch budgets and #302 publication limits recorded 28 November 2026; Preview acceptance remains open. |
 | Review baseline | Documentation review: 22 November 2026. Design-pass evidence checked against the revision-1736 read-back; existing application-code baselines below remain historical and were not revalidated by this docs-only pass. Design approval and the open checks remain pending. |
 | Target | Branch from and merge into **`release/2.0.0`**, not `dev` |
+| Code baseline (#302 proposal) | `release/2.0.0` at `5040b74be87a518c14be27871c90faf042f66a6d`, read 28 November 2026; builder proposals under Darlington's #302 implementation delegation, not new product approval |
 | Code baseline (#301 proposal) | `release/2.0.0` at `2658a4a4c669142c9c1b72c18bd531b356c99186`, read 28 November 2026; proposed by the builder, not a new product approval |
 | Code baseline (historical) | Working tree on `docs/240-profiles`, HEAD `2b89f27916449428753ee29063a2b3d14768fb54`, 18 November 2026 |
 | Dependencies | [01 — brief](01-redesign-brief.md), [02 — brand](02-brand-and-logo.md), [03 — system and shell](03-design-system-and-shell.md), [04 — wallet and ownership](04-wallet-and-ownership.md), [05 — discovery](05-drep-discovery.md) |
@@ -492,13 +493,13 @@ The picture is **JPG or PNG, up to 5 MB**. The text and link lengths are those C
 | Qualifications | "a maximum of 1000 characters" | At most 1000 characters | **1000 characters** |
 | Picture (`image`) | A base64 image or the address of an image with its SHA-256 hash. No file type and no size is stated | An address or base64 text, checked by pattern. GovTool takes no file, so it has no file size limit | **JPG or PNG, up to 5 MB** (Darlington's decision; a limit on the file 1694.io takes, since neither source states one) |
 | Link label | Should not be blank. No length is stated | At most 80 characters | **80 characters** |
-| Link address (`uri`) | Exactly one for each link. No length is stated | Checked by pattern only. No length limit | No limit stated in either source. **(check: builder)** |
+| Link address (`uri`) | Exactly one for each link. No length is stated | Checked by pattern only. No length limit | **Builder proposal (#302): 2,048 UTF-16 code units; absolute HTTPS or IPFS URL without credentials** |
 | Number of links | No limit is stated | 7 of each kind of reference (Link, Identity) | **7** in the Links list. If Identity links become a list of their own, 7 there too |
 | Payment address | A Bech32 payment address for the same network. No length is stated | A valid receiving address (or an ADA Handle). No length limit | Form and network are checked (section 6.1); no length limit is needed beyond a valid address |
-| Email | Not a CIP-119 property | Not in GovTool's form | No limit stated in either source. **(check: builder)** |
-| Bio and other extra fields kept through the JSON-LD editor | Not CIP-119 properties | Not in GovTool's form | No limit stated in either source. **(check: builder)** |
+| Email | Not a CIP-119 property | Not in GovTool's form | **Builder proposal (#302): 254 UTF-16 code units; optional, valid email when present** |
+| Bio and other extra fields kept through the JSON-LD editor | Not CIP-119 properties | Not in GovTool's form | **Builder proposal (#302): bio 1,000 UTF-16 code units; other extensions retained within the document cap** |
 | Address of a self-hosted metadata file (the anchor) | Not stated in CIP-119 | At most 128 bytes | **128 bytes**, which is also the most the ledger accepts for an anchor |
-| Size of the whole metadata file | No limit is stated | No limit is stated | No limit stated in either source. **(check: builder)** |
+| Size of the whole metadata file | No limit is stated | No limit is stated | **Builder proposal (#302): 1 MiB (1,048,576 UTF-8 bytes) of compact JSON** |
 
 1. The server is the boundary: it enforces every limit above, and the Edit page reads the same values so both say the same thing (UI Build 7.2). The client checks are for the person's convenience (UI Build 7.11).
 2. A value marked "(check: builder)" has no number in either source. The builder proposes one in the build merge request and records it here; until then that field is not held to an invented number.
@@ -506,9 +507,19 @@ The picture is **JPG or PNG, up to 5 MB**. The text and link lengths are those C
 4. A published profile that is already over a limit stays readable. The limits apply to what is saved and published from now on; the Edit page reports the field that is over and does not shorten it silently.
 5. Limits are not taken from how much text fits on a board.
 
+#### Publication enforcement (#302)
+
+The #302 implementation proposes the previously unspecified values above. These are operational product proposals for review, **not limits stated by CIP-119 or GovTool**. The agreed image budget is interpreted as decimal **5,000,000 bytes**, inclusive. The multer limit cuts off larger multipart files; the authenticated profile-image route checks PNG/JPEG signatures and pins with the detected MIME type, not the declared type. Existing pins and note attachments are unchanged.
+
+`backend/src/common/profile-limits.ts` owns the values; public, read-only `GET /dreps/metadata/limits` returns them. New Profile, Edit Profile and their image picker read that policy. A failed policy request refuses the client operation and can be retried; there are no numeric fallback copies. Text is counted explicitly using JavaScript `.length` (UTF-16 code units), matching GovTool's react-hook-form `maxLength`, **not Zod's Unicode code-point max**. Emoji and CJK boundary tests protect client/server parity. No input is truncated or normalized. The validator checks without returning a reordered schema clone, preserving the compact bytes the owner hashed.
+
+`POST /dreps/metadata/save` uses the existing Zod pipe, rejects with dotted field paths before pinning, and preserves the submitted compact JSON-LD document and extension fields. Known body text accepts plain strings and `@value` objects. Name is required and nonblank. References accept Other/Link and Identity, with seven in each kind (Other and Link share one list); labels are nonblank. Link and image addresses must use absolute `https://` or `ipfs://` URLs without credentials. Payment addresses, when present, must be receiving Bech32 addresses on `AUTH_NETWORK_ID` (0/1), falling back to the known Blockfrost network hostname; an unknown network refuses a supplied address. No arbitrary payment-address length cap is added. The pre-existing vote-rationale caller shares this route; its CIP-100 context and strict comment-only body remain accepted under the same total cap without a profile name. A rationale containing profile fields cannot use that exception. Unknown extensions are constrained by the total document cap rather than invented per-property limits; no remote JSON-LD context is resolved by this validation.
+
+The compact, UTF-8 document cap is shared with #301's fetch cap. The anchor URL limit remains 128 UTF-8 bytes on the validation request; URL safety and exact-byte hashing remain #301's responsibility. UI redesign, link-list convenience validation and error-summary presentation remain #311; no historical metadata is changed. Runtime request-body parsing still has its existing global ceiling, with the smaller metadata cap applied before pinning.
+
 #### Proposed fetch budget (#301)
 
-Proposed by the builder on **28 November 2026**, not yet approved as an upload policy. The validation implementation proposes a **1 MiB (1,048,576 bytes)** operational response cap, a **10 second** total fetch deadline (DNS, redirects and body included), and at most **3 redirects**. The anchor URL stays at **128 UTF-8 bytes**. Constants live in `backend/src/common/metadata-limits.ts` so #302 can use the same file-size and URL limits; these are not presented as CIP-119 or GovTool limits. The final upload policy remains owned by #302.
+Proposed by the builder on **28 November 2026**, coordinated with the #302 publication proposal above. The validation implementation proposes a **1 MiB (1,048,576 bytes)** operational response cap, a **10 second** total fetch deadline (DNS, redirects and body included), and at most **3 redirects**. The anchor URL stays at **128 UTF-8 bytes**. Constants live in `backend/src/common/metadata-limits.ts` so #302 can use the same file-size and URL limits; these are not presented as CIP-119 or GovTool limits. The publication cap now reads the same constant in #302.
 
 Validation checks the fetched bytes before interpreting JSON. Whitespace changes are hash changes. It checks the local document envelope and known body-value types without resolving JSON-LD contexts; profile field constraints and extension policy belong to #302. Only a successful exact-byte match returns `valid: true`, with no fetched document in the response. Named failure statuses are `INVALID_HASH`, `URL_NOT_FOUND`, `INCORRECT_FORMAT`, `URL_NOT_ALLOWED` and `FILE_TOO_LARGE`. Success omits `status` to preserve the existing modal contract.
 

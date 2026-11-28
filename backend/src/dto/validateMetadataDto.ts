@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { profileMetadataSchema } from '../common/profile-metadata';
+import { PROFILE_LIMITS } from '../common/profile-limits';
 import { MetadataStandard } from '../common/types';
 
 /**
@@ -8,7 +10,13 @@ import { MetadataStandard } from '../common/types';
  */
 export const validateMetadataSchema = z.object({
   hash: z.string().min(1),
-  url: z.string().min(1),
+  url: z
+    .string()
+    .min(1)
+    .refine(
+      (url) => Buffer.byteLength(url, 'utf8') <= PROFILE_LIMITS.anchorUrlBytes,
+      `Must be at most ${PROFILE_LIMITS.anchorUrlBytes} UTF-8 bytes`,
+    ),
   // CIP119 is listed because the frontend's MetadataStandard type has it;
   // the handler does not branch on the standard today.
   standard: z.enum([...Object.values(MetadataStandard), 'CIP119']).nullish(),
@@ -22,7 +30,7 @@ export type ValidateMetadataDTO = z.infer<typeof validateMetadataSchema>;
  * The document itself is kept as sent (it is hashed and pinned verbatim).
  */
 export const saveMetadataSchema = z.object({
-  metadata: z.record(z.string(), z.unknown()),
+  metadata: profileMetadataSchema,
 });
 
 export type SaveMetadataInput = z.infer<typeof saveMetadataSchema>;
