@@ -59,6 +59,7 @@ const view = (props = {}) => (
   </NextIntlClientProvider>
 );
 beforeEach(() => {
+  nav.params = 's=ada&on_chain=active&page=1&sort=votes&order=asc';
   Object.assign(query, {
     DReps: response(),
     isDRepsLoading: false,
@@ -115,6 +116,17 @@ test('request failure offers a refetch, never a fabricated empty success', () =>
   fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
   expect(query.refetchDReps).toHaveBeenCalledOnce();
   expect(nav.replace).not.toHaveBeenCalled();
+});
+
+test('a running retry says it is checking and cannot be repeated', () => {
+  query.DReps = undefined;
+  query.isError = true;
+  query.isDRepsFetching = true;
+  render(view());
+  expect(screen.getByRole('button', { name: 'Checking…' })).toBeDisabled();
+  expect(
+    screen.queryByRole('button', { name: 'Try again' }),
+  ).not.toBeInTheDocument();
 });
 
 test.each([
@@ -233,3 +245,28 @@ test.each(['loading', 'empty', 'error', 'stale', 'names'])(
     await expectNoAxeViolations(container);
   },
 );
+
+test('a newer URL change while a page is pending ends the page wait instead of loading forever', () => {
+  const { rerender } = render(view());
+  fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+  expect(screen.getByRole('status')).toHaveTextContent('Loading page 2…');
+  // The toolbar writes a new search before page 2 arrives; that navigation
+  // supersedes the page request and lands on page 1 of the new result.
+  nav.params = 's=babbage&on_chain=active&page=1&sort=votes&order=asc';
+  rerender(view({ query: 'babbage' }));
+  expect(screen.getByRole('table')).toBeInTheDocument();
+  expect(screen.queryByText('Loading page 2…')).not.toBeInTheDocument();
+});
+
+test('the requested page arriving ends the wait and moves focus to the result count', () => {
+  const { rerender } = render(view());
+  fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+  nav.params = 's=ada&on_chain=active&page=2&sort=votes&order=asc';
+  query.DReps = { ...response(), currentPage: 2 };
+  rerender(view({ page: 2 }));
+  expect(screen.getByRole('table')).toBeInTheDocument();
+  expect(document.activeElement).toHaveAttribute(
+    'id',
+    'directory-result-count',
+  );
+});

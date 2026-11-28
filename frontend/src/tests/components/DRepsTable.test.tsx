@@ -293,6 +293,8 @@ test('paging preserves the URL and waits for the new response before focusing th
     expect(document.activeElement).not.toBe(
       document.getElementById('directory-result-count'),
     );
+    // Next commits the new URL together with the new server props.
+    navigation.params = 's=ada&sort=votes&order=asc&page=2';
     mockDReps.currentPage = 2;
     rerender(
       <DRepsTable

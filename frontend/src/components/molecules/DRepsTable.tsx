@@ -43,7 +43,7 @@ import {
   hasUnavailableNames,
   type DirectoryMetadataStatus,
 } from '@/lib/directoryStates';
-import { directoryFilterParams } from '@/lib/directory';
+import { directoryDiscoveryReset } from '@/lib/directory';
 
 export type DirectoryDRep = {
   view: string;
@@ -183,12 +183,18 @@ export default function DRepsTable(props: DRepsTableProps) {
   const t = useTranslations('directory.list');
   const now = useNow({ updateInterval: 60000 }).getTime();
   const format = useFormatter();
-  const [requestedPage, setRequestedPage] = useState<number | null>(null);
   const searchParams = useSearchParams();
+  const currentQuery = searchParams.toString();
+  // The page the reader asked for, and the URL it was asked from. Any other
+  // URL (the request landing, or a newer toolbar/sort write superseding it)
+  // ends the wait, so the list can never stay on placeholders.
+  const [pagePending, setPagePending] = useState<{
+    page: number;
+    from: string;
+  } | null>(null);
   const pathname = usePathname();
   const router = useRouter();
   const listRef = useRef<HTMLDivElement>(null);
-  const pendingPage = useRef<number | null>(null);
   const { DReps, isDRepsLoading, isDRepsFetching, isError, refetchDReps } =
     useGetDRepsQuery(
       query,
@@ -201,34 +207,36 @@ export default function DRepsTable(props: DRepsTableProps) {
       type,
       initialData,
     );
-  const loadingPage = requestedPage ?? page ?? 1;
-  const waitingForPage =
-    requestedPage !== null && DReps?.currentPage !== requestedPage;
+  const waitingForPage = pagePending?.from === currentQuery;
+  const loadingPage = waitingForPage ? pagePending.page : (page ?? 1);
   const busy = isDRepsLoading || waitingForPage;
   const rows: DirectoryDRep[] = DReps?.data ?? [];
   const stale = !!DReps && (isError || isMetricsStale(DReps, now));
   const updatedAt = DReps?.updatedAt ? Date.parse(DReps.updatedAt) : NaN;
   const clearFilters = () => {
-    const next = directoryQuery(searchParams.toString(), {
-      ...directoryFilterParams({}),
-      s: undefined,
-    });
+    const next = directoryQuery(currentQuery, directoryDiscoveryReset());
     router.replace(`${pathname}?${next}`, { scroll: false });
   };
   const countState =
     resultCountState ?? parseDirectoryState(Object.fromEntries(searchParams));
 
+  // Settle during render (no effect-driven state): once the URL has moved on
+  // and the list is no longer loading, the wait ends. Focus moves to the
+  // result count only when the requested page (or its error) arrived.
+  const [focusRequest, setFocusRequest] = useState(0);
+  if (pagePending && !waitingForPage && !isDRepsLoading) {
+    setPagePending(null);
+    if (DReps?.currentPage === pagePending.page || isError)
+      setFocusRequest((request) => request + 1);
+  }
   useEffect(() => {
-    if (pendingPage.current === null || isDRepsLoading) return;
-    if (DReps?.currentPage !== pendingPage.current && !isError) return;
-    pendingPage.current = null;
-    setRequestedPage(null);
+    if (!focusRequest) return;
     const count = listRef.current?.querySelector<HTMLElement>(
       '#directory-result-count',
     );
     count?.focus({ preventScroll: true });
     listRef.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
-  }, [DReps?.currentPage, isDRepsLoading, isError]);
+  }, [focusRequest]);
 
   function status(drep: DirectoryDRep) {
     if (automatic(drep)) return <Badge kind="info">{t('automatic')}</Badge>;
@@ -340,7 +348,7 @@ export default function DRepsTable(props: DRepsTableProps) {
   ];
 
   function sortBy(key: string) {
-    const next = directoryQuery(searchParams.toString(), {
+    const next = directoryQuery(currentQuery, {
       sort: key,
       order: sort === key && order === 'desc' ? 'asc' : 'desc',
     });
@@ -355,7 +363,7 @@ export default function DRepsTable(props: DRepsTableProps) {
             title={t('couldNotLoad')}
             actions={[
               {
-                children: t('tryAgain'),
+                children: t(isDRepsFetching ? 'checking' : 'tryAgain'),
                 onClick: () => void refetchDReps(),
                 disabled: isDRepsFetching,
               },
@@ -485,10 +493,9 @@ export default function DRepsTable(props: DRepsTableProps) {
             pageSize={directoryPageSize}
             compactOnMobile
             onPageChange={(next) => {
-              const params = new URLSearchParams(searchParams.toString());
+              const params = new URLSearchParams(currentQuery);
               params.set('page', String(next));
-              pendingPage.current = next;
-              setRequestedPage(next);
+              setPagePending({ page: next, from: currentQuery });
               router.replace(`${pathname}?${params}`, { scroll: false });
             }}
           />
