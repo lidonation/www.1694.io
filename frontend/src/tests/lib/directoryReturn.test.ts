@@ -54,21 +54,40 @@ test('a fresh visit applies nothing and forgets the recorded list, even at the s
   expect(directoryReturnHref(drep)).toBe('/dreps/list');
 });
 
-test('reloading the list after a return leaves the browser in charge', async () => {
+test.each(['reload', 'navigate'])(
+  'a %s load of the list after a return leaves the browser in charge',
+  async (type) => {
+    const { rememberDirectoryPosition } = await load();
+    rememberDirectoryPosition(drep);
+    vi.resetModules();
+    vi.spyOn(performance, 'getEntriesByType').mockReturnValue([
+      { type, name: location.href } as unknown as PerformanceEntry,
+    ]);
+    const loaded = await load();
+    expect(loaded.takeDirectoryPosition()).toBeNull();
+    // Later in the same document, Back to that entry restores again.
+    expect(loaded.takeDirectoryPosition()).toEqual({
+      drepId: drep,
+      scrollY: 640,
+    });
+    expect(loaded.directoryReturnHref(drep)).toContain('page=2');
+  },
+);
+
+test('a Back load of the list from another document still returns to the row', async () => {
   const { rememberDirectoryPosition } = await load();
   rememberDirectoryPosition(drep);
   vi.resetModules();
   vi.spyOn(performance, 'getEntriesByType').mockReturnValue([
-    { type: 'reload', name: location.href } as unknown as PerformanceEntry,
+    {
+      type: 'back_forward',
+      name: location.href,
+    } as unknown as PerformanceEntry,
   ]);
-  const reloaded = await load();
-  expect(reloaded.takeDirectoryPosition()).toBeNull();
-  // Later in the same document, Back to that entry restores again.
-  expect(reloaded.takeDirectoryPosition()).toEqual({
+  expect((await load()).takeDirectoryPosition()).toEqual({
     drepId: drep,
     scrollY: 640,
   });
-  expect(reloaded.directoryReturnHref(drep)).toContain('page=2');
 });
 
 test('reloading the profile, then Back, still returns to the row', async () => {

@@ -99,18 +99,20 @@ export function takeDirectoryPosition(): DirectoryPosition | null {
 
   const fromHistory = position(history.state?.[stateKey]);
   if (fromHistory) {
-    // Reloading the list keeps the entry's state, and the browser restores
-    // the scroll position the person actually had; moving focus then would be
-    // a surprise. A reload of some other page, then Back, is still a return.
+    // When the list itself loaded this document, only a Back or Forward load
+    // is a return. A reload or a retyped address keeps the entry's state, but
+    // the person did not come back from a profile: leave them where the
+    // browser puts them. Reloading a profile and then pressing Back is still
+    // a return.
     const [loaded] = performance.getEntriesByType('navigation') as {
       type?: string;
       name?: string;
     }[];
-    const listReloaded =
-      firstInDocument &&
-      loaded?.type === 'reload' &&
-      loaded.name === location.href;
-    return listReloaded ? null : fromHistory;
+    const listLoadedDocument =
+      firstInDocument && loaded?.name === location.href;
+    return listLoadedDocument && loaded.type !== 'back_forward'
+      ? null
+      : fromHistory;
   }
   if (kept?.pending && kept.search === location.search)
     return { drepId: kept.drepId, scrollY: kept.scrollY };
