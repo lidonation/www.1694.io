@@ -261,15 +261,38 @@ export type StakeFreshness = {
   updatedAt: string | null;
 };
 
+/** Percentages of power delegated to individual DReps, excluding automatic options. */
+export type VotingPowerConcentration = {
+  top10: number;
+  top25: number;
+  top50: number;
+  top100: number;
+};
+
+export type DRepTurnout = {
+  /** Mean per-action percentage (0–100); null for no actions or incomplete power. */
+  percentage: number | null;
+  actionCount: number;
+  windowEpochs: 6;
+  /** Current/mixed denominators are approximate; epoch snapshots may be incomplete. */
+  denominator: 'epoch_snapshot' | 'current' | 'mixed' | 'unavailable';
+  /** Alias-deduplicated DRep votes across eligible actions. */
+  voteCount: number;
+  storedPowerVoteCount: number;
+  missingPowerVoteCount: number;
+};
+
 export type GovernanceOutlookMetrics = DRepDatasetFreshness & {
   totalRegisteredDReps: number;
   totalLiveStake: number;
   totalActiveDReps: number;
   totalProposals: number; // Renamed from totalGovernanceActions
   totalVotingPower: number;
-  /** Distinct addresses in drep_delegators, not all registered stake addresses. */
+  /** Addresses delegating to DReps: distinct drep_delegators addresses, including any automatic-option rows; not all registered stake addresses. */
   totalRegisteredStakeAddresses: number;
   votingPower: GovernanceVotingPower;
+  votingPowerConcentration: VotingPowerConcentration;
+  drepTurnout: DRepTurnout;
   liveProposals: number | null;
   treasury: GovernanceTreasury;
   chainEpoch: number | null;

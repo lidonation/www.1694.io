@@ -59,3 +59,7 @@ This document tracks the iterative loops of Spec-Driven Development for the 1694
 Implemented for release 2.0 review: shared logo components, header/footer logo
 slots and browser/app metadata. See [brand usage and checks](brand-logo.md).
 Full shell redesign and wallet network labels remain in their own tickets.
+
+## Directory metrics (#290)
+
+Implemented for release 2.0 review: concentration and six-epoch DRep turnout with coverage/provenance, unchanged distinct-delegator address count and a five-minute cache. See [contract](specs/directory-metrics.md). Deployed Preview data/comparison checks remain; no deployment performed.

@@ -38,8 +38,10 @@ export const ENACTED_WITHDRAWALS_SQL = `
    WHERE governance_type = 'treasury_withdrawals' AND enacted_epoch IS NOT NULL
      AND enacted_epoch <= $1::integer`;
 
-function representedSnapshots(rows: StakeSnapshotRow[]): StakeSnapshotRow[] {
-  const representatives = new Map<string, StakeSnapshotRow>();
+export function representedSnapshots<T extends StakeSnapshotRow>(
+  rows: T[],
+): T[] {
+  const representatives = new Map<string, T>();
   for (const row of rows) {
     const key = isVotingOption(row.drep_id)
       ? row.drep_id

@@ -164,6 +164,30 @@ describe('Governance Outlook response', () => {
     });
   });
 
+  it('isolates a failed turnout query without hiding the other figures', async () => {
+    const { service, query } = setup();
+    const original = query.getMockImplementation();
+    query.mockImplementation((sql: string) => {
+      if (sql.includes('FROM proposal_votes'))
+        return Promise.reject(new Error('turnout query failed'));
+      return original(sql);
+    });
+    const metrics = await service.getMetrics();
+    expect(metrics).toMatchObject({
+      totalProposals: 10,
+      liveProposals: 2,
+      treasury: { balance: 100.5 },
+      drepTurnout: {
+        percentage: null,
+        actionCount: 0,
+        windowEpochs: 6,
+        denominator: 'unavailable',
+        voteCount: 0,
+      },
+    });
+    expect(metrics.votingPowerConcentration.top10).toBe(100);
+  });
+
   it.each([null, {}, { epoch: -1 }, { epoch: '594' }, { epoch: NaN }])(
     'does not coerce malformed chain freshness %#',
     async (data) => {
@@ -202,7 +226,10 @@ describe('Governance Outlook response', () => {
       const queries = query.mock.calls.length;
       await service.getMetrics();
       expect(query).toHaveBeenCalledTimes(queries);
-      vi.advanceTimersByTime(60001);
+      vi.advanceTimersByTime(299999);
+      await service.getMetrics();
+      expect(query).toHaveBeenCalledTimes(queries);
+      vi.advanceTimersByTime(2);
       const refreshed = await service.getMetrics();
       expect(refreshed.updatedAt).toBe(a.updatedAt);
       expect(koios.getTreasuryBalance).toHaveBeenCalledTimes(2);
