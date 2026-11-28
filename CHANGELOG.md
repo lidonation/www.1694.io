@@ -16,6 +16,8 @@ changes.
 
 ### Added
 
+- DRep profile frame: every profile tab shares one server-resolved frame with the DRep's name as the page's `h1`, a Home / DReps / name breadcrumb, Back to DReps, and Profile, Timeline, Votes, Delegators and Notes as links with `aria-current` (three for an automatic option), with a labelled section selector below 768 px. The address alone decides the tab: the remembered tab (`DREP_LAST_TAB_<id>`) is removed and old keys are cleared. Each tab has its own title and canonical, an unknown DRep answers HTTP 404, a failed lookup shows "could not load" with Try again inside the frame, the Votes and Notes addresses of an automatic option redirect to its Profile, and Notes opens a "Coming soon" page until the tab is built (#304).
+
 - Row-local, announced DRep ID copy confirmation and a selectable, keyboard-dismissible full-ID panel, including clipboard-refusal recovery without a directory toast (#295).
 
 - Responsive DRep directory: six-column desktop and three-column tablet tables, phone cards, automatic-option identity/theme, stable locale profile links, exact-figure tooltips, URL heading sort and list-focused pagination (#294).
