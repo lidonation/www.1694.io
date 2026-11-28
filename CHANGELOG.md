@@ -16,6 +16,8 @@ changes.
 
 ### Added
 
+- Draft German, Swahili, Vietnamese, Japanese and Simplified Chinese wallet/account translations, with six-language catalog, rendered-screen and mobile text-fit checks; native-speaker community review remains pending (#286).
+
 - Shared profile publication policy with authenticated, content-checked JPG/PNG uploads up to 5 MB, field-level metadata limits, and one server policy read by New Profile and Edit Profile (#302).
 
 - Shared unsaved-work protection for new and edited notes and the existing profile wizard, with a keyboard-operable leave confirmation, editor focus restoration, dirty-only reload warnings and successful-save/draft baseline handling (#285).
