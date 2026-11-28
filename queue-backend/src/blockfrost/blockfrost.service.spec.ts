@@ -392,20 +392,66 @@ describe('Gateway indexing safeguards', () => {
       jest.useRealTimers();
     }
   });
+});
 
-  it.each(['ipfs-key', ''])(
-    'never sends the gateway key to IPFS (IPFS key: %s)',
-    async (ipfsKey) => {
-      const { service, http } = setup({ BLOCKFROST_IPFS_PROJECT_ID: ipfsKey });
-      const payload = Buffer.from('metadata');
-      http.get.mockReturnValue(of({ data: payload }));
-      await expect(service.getIpfsContent('cid')).resolves.toBe(payload);
-      expect(http.get).toHaveBeenCalledWith(
-        'https://ipfs.blockfrost.io/api/v0/ipfs/get/cid',
-        expect.objectContaining({
-          headers: { project_id: ipfsKey || 'legacy-key' },
-          responseType: 'arraybuffer',
-        }),
+describe('Cluster IPFS gateway', () => {
+  const ipfs = {
+    IPFS_GATEWAY_URL: 'https://ipfs.cluster.test/',
+    BLOCKFROST_IPFS_PROJECT_ID: 'ipfs-key',
+  };
+
+  it('fetches content from the cluster gateway without credentials or provider budget', async () => {
+    const { service, http, budget } = setup(ipfs);
+    const payload = Buffer.from('metadata');
+    http.get.mockReturnValue(of({ data: payload }));
+    await expect(service.getIpfsContent('cid/metadata.json')).resolves.toBe(
+      payload,
+    );
+    expect(http.get).toHaveBeenCalledTimes(1);
+    expect(http.get).toHaveBeenCalledWith(
+      'https://ipfs.cluster.test/ipfs/cid/metadata.json',
+      { timeout: 30000, maxRedirects: 0, responseType: 'arraybuffer' },
+    );
+    expect(budget.acquire).not.toHaveBeenCalled();
+  });
+
+  it.each([401, 403, 429, 504])(
+    'reports a gateway %s as an ordinary failure instead of deferring the provider',
+    async (status) => {
+      const { service, http, budget } = setup(ipfs);
+      http.get.mockReturnValue(throwError(() => ({ response: { status } })));
+      const failure = await service.getIpfsContent('cid').catch((e) => e);
+      expect(failure).toBeInstanceOf(HttpException);
+      expect(failure).not.toBeInstanceOf(ProviderDeferred);
+      expect(failure.getStatus()).toBe(status);
+      expect(budget.failure).not.toHaveBeenCalled();
+    },
+  );
+
+  it('fails without a request when no gateway is configured', async () => {
+    const { service, http } = setup();
+    await expect(service.getIpfsContent('cid')).rejects.toBeInstanceOf(
+      HttpException,
+    );
+    expect(http.get).not.toHaveBeenCalled();
+  });
+
+  it.each(['', '/cid', '../api/v0/id', 'cid/../x', 'cid?format=car', 'cid#x'])(
+    'refuses the unsafe content path "%s"',
+    async (path) => {
+      const { service, http } = setup(ipfs);
+      await expect(service.getIpfsContent(path)).rejects.toBeInstanceOf(
+        HttpException,
+      );
+      expect(http.get).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each(['ipfs.cluster.test', 'ftp://ipfs.cluster.test'])(
+    'rejects the gateway address "%s" at startup',
+    (address) => {
+      expect(() => setup({ IPFS_GATEWAY_URL: address })).toThrow(
+        'IPFS_GATEWAY_URL must be an http or https URL',
       );
     },
   );
