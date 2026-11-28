@@ -6,6 +6,7 @@ import { KoiosService } from 'src/koios/koios.service';
 import {
   BlockfrostBlockRes,
   Metrics,
+  DRepTurnout,
   GovernanceTreasury,
 } from 'src/common/types';
 
@@ -35,6 +36,7 @@ import {
   TURNOUT_STAKE_SQL,
   getConcentration,
   getTurnout,
+  unavailableTurnout,
   type ClosedAction,
   type TurnoutVote,
   type EpochStakeRow,
@@ -325,29 +327,14 @@ export class MiscellaneousService {
         ]),
         this.getMetricsChainEpoch(),
       ]);
-      const [proposalCounts, treasury, actions, votes, history] =
-        await Promise.all([
-          this.voltaireDb.query<Array<{ count: string; total_count: string }>>(
-            LIVE_PROPOSALS_SQL,
-            [chainEpoch],
-          ),
-          this.getMetricsTreasury(chainEpoch),
-          chainEpoch === null
-            ? []
-            : this.voltaireDb.query<ClosedAction[]>(CLOSED_ACTIONS_SQL, [
-                chainEpoch,
-              ]),
-          chainEpoch === null
-            ? []
-            : this.voltaireDb.query<TurnoutVote[]>(TURNOUT_VOTES_SQL, [
-                chainEpoch,
-              ]),
-          chainEpoch === null
-            ? []
-            : this.voltaireDb.query<EpochStakeRow[]>(TURNOUT_STAKE_SQL, [
-                chainEpoch,
-              ]),
-        ]);
+      const [proposalCounts, treasury, drepTurnout] = await Promise.all([
+        this.voltaireDb.query<Array<{ count: string; total_count: string }>>(
+          LIVE_PROPOSALS_SQL,
+          [chainEpoch],
+        ),
+        this.getMetricsTreasury(chainEpoch),
+        this.getMetricsTurnout(chainEpoch, snapshots),
+      ]);
       return {
         totalRegisteredDReps: parseInt(totalRegisteredDReps[0]?.count || '0'),
         totalActiveDReps: parseInt(totalActiveDReps[0]?.count || '0'),
@@ -359,7 +346,7 @@ export class MiscellaneousService {
         ),
         votingPower: getVotingPower(snapshots),
         votingPowerConcentration: getConcentration(snapshots),
-        drepTurnout: getTurnout(actions, votes, history, snapshots, chainEpoch),
+        drepTurnout,
         liveProposals:
           chainEpoch === null
             ? null
@@ -394,6 +381,25 @@ export class MiscellaneousService {
     } catch (error) {
       this.logger.warn(`Chain epoch unavailable for metrics: ${error}`);
       return null;
+    }
+  }
+
+  /** Analytics only: a failed turnout query must not hide the other figures. */
+  private async getMetricsTurnout(
+    chainEpoch: number | null,
+    snapshots: StakeSnapshotRow[],
+  ): Promise<DRepTurnout> {
+    if (chainEpoch === null) return unavailableTurnout();
+    try {
+      const [actions, votes, history] = await Promise.all([
+        this.voltaireDb.query<ClosedAction[]>(CLOSED_ACTIONS_SQL, [chainEpoch]),
+        this.voltaireDb.query<TurnoutVote[]>(TURNOUT_VOTES_SQL, [chainEpoch]),
+        this.voltaireDb.query<EpochStakeRow[]>(TURNOUT_STAKE_SQL, [chainEpoch]),
+      ]);
+      return getTurnout(actions, votes, history, snapshots, chainEpoch);
+    } catch (error) {
+      this.logger.warn(`DRep turnout unavailable for metrics: ${error}`);
+      return unavailableTurnout();
     }
   }
 

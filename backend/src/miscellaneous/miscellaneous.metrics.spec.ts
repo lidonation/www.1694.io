@@ -136,6 +136,30 @@ describe('Governance Outlook response', () => {
     });
   });
 
+  it('isolates a failed turnout query without hiding the other figures', async () => {
+    const { service, query } = setup();
+    const original = query.getMockImplementation();
+    query.mockImplementation((sql: string) => {
+      if (sql.includes('FROM proposal_votes'))
+        return Promise.reject(new Error('turnout query failed'));
+      return original(sql);
+    });
+    const metrics = await service.getMetrics();
+    expect(metrics).toMatchObject({
+      totalProposals: 10,
+      liveProposals: 2,
+      treasury: { balance: 100.5 },
+      drepTurnout: {
+        percentage: null,
+        actionCount: 0,
+        windowEpochs: 6,
+        denominator: 'unavailable',
+        voteCount: 0,
+      },
+    });
+    expect(metrics.votingPowerConcentration.top10).toBe(100);
+  });
+
   it.each([null, {}, { epoch: -1 }, { epoch: '594' }, { epoch: NaN }])(
     'does not coerce malformed chain freshness %#',
     async (data) => {

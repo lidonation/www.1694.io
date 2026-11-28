@@ -59,6 +59,19 @@ function percentage(numerator: bigint, denominator: bigint): number {
   return Number((numerator * 100_000_000n) / denominator) / 1_000_000;
 }
 
+/** Turnout when no figure can be computed (no chain epoch or a failed load). */
+export function unavailableTurnout(actionCount = 0): DRepTurnout {
+  return {
+    percentage: null,
+    actionCount,
+    windowEpochs: 6,
+    denominator: 'unavailable',
+    voteCount: 0,
+    storedPowerVoteCount: 0,
+    missingPowerVoteCount: 0,
+  };
+}
+
 export function getConcentration(
   rows: StakeSnapshotRow[],
 ): VotingPowerConcentration {
@@ -100,15 +113,7 @@ export function getTurnout(
             action.closed_epoch >= chainEpoch - 5 &&
             action.closed_epoch <= chainEpoch,
         );
-  const result: DRepTurnout = {
-    percentage: null,
-    actionCount: eligible.length,
-    windowEpochs: 6,
-    denominator: 'unavailable',
-    voteCount: 0,
-    storedPowerVoteCount: 0,
-    missingPowerVoteCount: 0,
-  };
+  const result = unavailableTurnout(eligible.length);
   if (!eligible.length) return result;
   const currentTotal = totalPower(individualSnapshots(current));
   const bases = new Set<'epoch_snapshot' | 'current'>();
