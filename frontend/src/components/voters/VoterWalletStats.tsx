@@ -66,7 +66,7 @@ const VoterWalletStats = ({
             <Skeleton width={150} height={60} />
           ) : (
             <Typography variant="h3">
-              {voterData?.total_stake
+              {voterData?.total_stake != null
                 ? `₳ ${shortNumber(voterData?.total_stake, 2)}`
                 : '-'}
             </Typography>
@@ -78,6 +78,8 @@ const VoterWalletStats = ({
           </Typography>
           {isVoterDataLoading ? (
             <Skeleton width={100} height={32} />
+          ) : voterData?.current_delegation?.source === 'unavailable' ? (
+            <p>Not available</p>
           ) : (
             <StatusChip
               status={voterData?.isDelegated ? 'Delegated' : 'Not Delegated'}

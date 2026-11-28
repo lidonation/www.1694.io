@@ -6,6 +6,8 @@ This document tracks the iterative loops of Spec-Driven Development for the 1694
 
 ### In Progress
 
+- **Profile API (#303)**: Since-registration closed-action participation, explicit current delegation provenance, nullable balances, share totals and previous-epoch voting power implemented for Draft review. Historical vote-at-ratification totals and previous live-stake/delegator snapshots remain blocked; no merge/deploy. See [contract and limitations](implementation/303-profile-api.md).
+
 - **Directory governance figures (#292)**: Five figures above the DRep list (active / registered DReps and voting power shared with the home Governance Outlook; voting power concentration, addresses delegating to DReps and DRep turnout from #290), folded to two on a phone, with the source and update line. Stale variant stays #296; community translation review stays #299. Not deployed. See [figures contract](specs/directory-figures.md).
 
 - **Directory frame (#291)**: Public server-seeded list, localized metadata/frame, live count and URL-only state implemented locally. Existing metrics, toolbar and rows remain for #292–294; community translation review stays #299. Not deployed. See [directory frame contract](implementation/291-directory-frame.md).

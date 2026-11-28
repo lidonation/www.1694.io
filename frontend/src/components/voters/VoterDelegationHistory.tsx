@@ -1,4 +1,5 @@
 'use client';
+import { votingOptionLabel } from '@/lib/drepDisplay';
 import React, { useState } from 'react';
 import {
   Box,
@@ -97,10 +98,15 @@ const VoterDelegationHistory: React.FC<VoterDelegationHistoryProps> = ({
           <TableBody>
             {delegationHistory.map((item: any, index: number) => (
               <TableRow
-                key={index}
+                key={
+                  item.event_id ||
+                  item.tx_hash ||
+                  `${item.drep_id}-${item.delegation_epoch ?? 'current'}`
+                }
                 sx={{
-                  backgroundColor:
-                    index === 0 ? 'rgba(255, 193, 157, 0.25)' : 'transparent',
+                  backgroundColor: item.is_current
+                    ? 'rgba(255, 193, 157, 0.25)'
+                    : 'transparent',
                 }}
               >
                 <TableCell>
@@ -108,62 +114,66 @@ const VoterDelegationHistory: React.FC<VoterDelegationHistoryProps> = ({
                     variant="subtitle1"
                     sx={{ fontWeight: 'bold', textWrap: 'nowrap' }}
                   >
-                    {index === 0 && 'Current'} DRep
+                    {item.is_current && 'Current'} Delegation
                   </Typography>
-                  <Box
-                    sx={{
-                      display: 'flex',
-                      alignItems: 'center',
-                    }}
-                  >
-                    <Typography variant="body2">
-                      <Link
-                        prefetch={false}
-                        href={`/dreps/${convertHexToCIP129(item.has_script, item.chain_id)}`}
-                      >
-                        (CIP-129){' '}
-                        {convertString(
-                          convertHexToCIP129(item.has_script, item.chain_id),
-                          isMobile || screenWidth < 1024,
-                        )}
-                      </Link>
-                    </Typography>
+                  {votingOptionLabel(item.drep_id) || !item.chain_id ? (
+                    <p>{votingOptionLabel(item.drep_id) || item.drep_id}</p>
+                  ) : (
                     <Box
                       sx={{
-                        right: 0,
+                        display: 'flex',
                         alignItems: 'center',
                       }}
                     >
-                      <Tooltip
-                        title={
-                          copiedId ===
-                          convertHexToCIP129(item.has_script, item.chain_id)
-                            ? 'Copied!'
-                            : 'Copy DRep ID'
-                        }
+                      <Typography variant="body2">
+                        <Link
+                          prefetch={false}
+                          href={`/dreps/${convertHexToCIP129(item.has_script, item.chain_id)}`}
+                        >
+                          (CIP-129){' '}
+                          {convertString(
+                            convertHexToCIP129(item.has_script, item.chain_id),
+                            isMobile || screenWidth < 1024,
+                          )}
+                        </Link>
+                      </Typography>
+                      <Box
+                        sx={{
+                          right: 0,
+                          alignItems: 'center',
+                        }}
                       >
-                        <span>
-                          <IconButton
-                            size="small"
-                            onClick={() =>
-                              handleCopy(
-                                convertHexToCIP129(
-                                  item.has_script,
-                                  item.chain_id,
-                                ),
-                              )
-                            }
-                            sx={{
-                              ml: 1,
-                              p: 0,
-                            }}
-                          >
-                            <CopyToClipBoardIcon width={18} height={18} />
-                          </IconButton>
-                        </span>
-                      </Tooltip>
+                        <Tooltip
+                          title={
+                            copiedId ===
+                            convertHexToCIP129(item.has_script, item.chain_id)
+                              ? 'Copied!'
+                              : 'Copy DRep ID'
+                          }
+                        >
+                          <span>
+                            <IconButton
+                              size="small"
+                              onClick={() =>
+                                handleCopy(
+                                  convertHexToCIP129(
+                                    item.has_script,
+                                    item.chain_id,
+                                  ),
+                                )
+                              }
+                              sx={{
+                                ml: 1,
+                                p: 0,
+                              }}
+                            >
+                              <CopyToClipBoardIcon width={18} height={18} />
+                            </IconButton>
+                          </span>
+                        </Tooltip>
+                      </Box>
                     </Box>
-                  </Box>
+                  )}
                 </TableCell>
                 <TableCell
                   sx={{
@@ -173,32 +183,36 @@ const VoterDelegationHistory: React.FC<VoterDelegationHistoryProps> = ({
                   <Typography variant="subtitle1" sx={{ fontWeight: 'bold' }}>
                     Related Tx
                   </Typography>
-                  <Link
-                    prefetch={false}
-                    href={`${urls.cexplorerUrl}/tx/${item.tx_hash}`}
-                    target="_blank"
-                  >
-                    <Box
-                      sx={{
-                        display: 'flex',
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        gap: 1,
-                      }}
+                  {item.tx_hash ? (
+                    <Link
+                      prefetch={false}
+                      href={`${urls.cexplorerUrl}/tx/${item.tx_hash}`}
+                      target="_blank"
                     >
-                      <Typography variant="body2">
-                        {convertString(item.tx_hash, true)}
-                      </Typography>
-                      <IconButton
-                        size="small"
+                      <Box
                         sx={{
-                          width: 30,
+                          display: 'flex',
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          gap: 1,
                         }}
                       >
-                        <img src="/svgs/external-link.svg" alt="" />
-                      </IconButton>
-                    </Box>
-                  </Link>
+                        <Typography variant="body2">
+                          {convertString(item.tx_hash, true)}
+                        </Typography>
+                        <IconButton
+                          size="small"
+                          sx={{
+                            width: 30,
+                          }}
+                        >
+                          <img src="/svgs/external-link.svg" alt="" />
+                        </IconButton>
+                      </Box>
+                    </Link>
+                  ) : (
+                    <p>Not available</p>
+                  )}
                 </TableCell>
                 <TableCell
                   sx={{
@@ -209,20 +223,25 @@ const VoterDelegationHistory: React.FC<VoterDelegationHistoryProps> = ({
                     Date of Delegation
                   </Typography>
                   <Typography>
-                    {new Date(item.timestamp).toLocaleString('en-US', {
-                      year: 'numeric',
-                      month: 'long',
-                      day: 'numeric',
-                      hour: 'numeric',
-                      minute: 'numeric',
-                    })}
+                    {item.timestamp &&
+                    Number.isFinite(new Date(item.timestamp).getTime())
+                      ? new Date(item.timestamp).toLocaleString('en-US', {
+                          year: 'numeric',
+                          month: 'long',
+                          day: 'numeric',
+                          hour: 'numeric',
+                          minute: 'numeric',
+                        })
+                      : 'Not available'}
                   </Typography>
                 </TableCell>
                 <TableCell>
                   <Typography variant="subtitle1" sx={{ fontWeight: 'bold' }}>
                     Epoch
                   </Typography>
-                  <Typography>{item.delegation_epoch}</Typography>
+                  <Typography>
+                    {item.delegation_epoch ?? 'Not available'}
+                  </Typography>
                 </TableCell>
               </TableRow>
             ))}
