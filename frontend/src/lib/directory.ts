@@ -3,6 +3,29 @@ export type DirectorySearchParams = Record<
   string | string[] | undefined
 >;
 
+export const directoryFilters = [
+  { key: 'onChainStatus', param: 'on_chain', values: ['active', 'inactive'] },
+  {
+    key: 'campaignStatus',
+    param: 'campaign',
+    values: ['claimed', 'unclaimed'],
+  },
+  { key: 'type', param: 'type', values: ['has_script'] },
+  { key: 'includeRetired', param: 'include_retired', values: ['true'] },
+] as const;
+
+export type DirectoryFilterKey = (typeof directoryFilters)[number]['key'];
+export type DirectoryParam =
+  (typeof directoryFilters)[number]['param'] | 's' | 'sort' | 'order';
+
+const sorts = ['voting_power', 'live_stake', 'delegators', 'votes'] as const;
+const orders = ['desc', 'asc'] as const;
+const defaultSort = 'voting_power-desc';
+
+export const directorySortOptions = sorts.flatMap((sort) =>
+  orders.map((order) => `${sort}-${order}` as const),
+);
+
 const first = (value: string | string[] | undefined) =>
   Array.isArray(value) ? value[0] : value;
 const choice = (value: string | undefined, values: readonly string[]) =>
@@ -10,21 +33,71 @@ const choice = (value: string | undefined, values: readonly string[]) =>
 
 export function parseDirectoryState(params: DirectorySearchParams) {
   const page = Number(first(params.page));
+  const filters = Object.fromEntries(
+    directoryFilters.map(({ key, param, values }) => [
+      key,
+      choice(first(params[param]), values),
+    ]),
+  ) as Record<DirectoryFilterKey, string | undefined>;
   return {
     query: first(params.s) || '',
     page: Number.isSafeInteger(page) && page > 0 ? page : 1,
-    sort:
-      choice(first(params.sort), [
-        'voting_power',
-        'live_stake',
-        'delegators',
-        'votes',
-      ]) || 'voting_power',
-    order: choice(first(params.order), ['asc', 'desc']) || 'desc',
-    onChainStatus: choice(first(params.on_chain), ['active', 'inactive']),
-    campaignStatus: choice(first(params.campaign), ['claimed', 'unclaimed']),
-    includeRetired: choice(first(params.include_retired), ['true']),
-    type: choice(first(params.type), ['has_script']),
+    sort: choice(first(params.sort), sorts) || 'voting_power',
+    order: choice(first(params.order), orders) || 'desc',
+    ...filters,
   };
 }
 export type DirectoryState = ReturnType<typeof parseDirectoryState>;
+export type DirectoryFilterState = Pick<DirectoryState, DirectoryFilterKey>;
+
+export const directoryFilterState = (
+  state: DirectoryFilterState,
+): DirectoryFilterState => ({
+  onChainStatus: state.onChainStatus,
+  campaignStatus: state.campaignStatus,
+  type: state.type,
+  includeRetired: state.includeRetired,
+});
+
+export const directoryFilterParams = (filters: Partial<DirectoryFilterState>) =>
+  Object.fromEntries(
+    directoryFilters.map(({ key, param }) => [param, filters[key]]),
+  ) as Record<(typeof directoryFilters)[number]['param'], string | undefined>;
+
+export function appliedDirectoryFilters(state: DirectoryFilterState) {
+  return directoryFilters.flatMap(({ key, param }) => {
+    const value = state[key];
+    return value ? [{ key, param, value }] : [];
+  });
+}
+
+// Every search, filter or sort change lands on page 1 of the new result.
+export function directoryQuery(
+  current: string,
+  changes: Partial<Record<DirectoryParam, string | undefined>>,
+) {
+  const params = new URLSearchParams(current);
+  for (const [param, value] of Object.entries(changes)) {
+    if (value) params.set(param, value);
+    else params.delete(param);
+  }
+  params.set('page', '1');
+  return params.toString();
+}
+
+// Only the base list and its pages are indexable. A search, filter or sort
+// variant keeps its own canonical so a shared link is not folded into page 1.
+export function directoryCanonical(state: DirectoryState) {
+  const params = new URLSearchParams();
+  if (state.query) params.set('s', state.query);
+  for (const { param, value } of appliedDirectoryFilters(state)) {
+    params.set(param, value);
+  }
+  if (`${state.sort}-${state.order}` !== defaultSort) {
+    params.set('sort', state.sort);
+    params.set('order', state.order);
+  }
+  const indexable = params.size === 0;
+  if (state.page > 1) params.set('page', String(state.page));
+  return { query: params.toString(), indexable };
+}

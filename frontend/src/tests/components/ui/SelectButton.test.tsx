@@ -99,3 +99,11 @@ describe('SelectButton', () => {
     await expectNoAxeViolations(container);
   });
 });
+
+test('showLabel writes the label before the value and keeps the hidden name', () => {
+  renderUi(
+    <SelectButton label="Language" options={options} value="en" showLabel />,
+  );
+  const trigger = screen.getByRole('combobox', { name: 'Language' });
+  expect(trigger).toHaveTextContent('Language: English');
+});

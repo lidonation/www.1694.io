@@ -66,3 +66,36 @@ describe('SearchField', () => {
     await expectNoAxeViolations(container);
   });
 });
+
+describe('SearchField clear button', () => {
+  test('appears only with a query and a clear handler', () => {
+    const empty = renderUi(
+      <SearchField
+        {...props}
+        value=""
+        onChange={() => {}}
+        onClear={() => {}}
+      />,
+    );
+    expect(screen.queryByRole('button', { name: 'Clear search' })).toBeNull();
+    empty.unmount();
+    renderUi(<SearchField {...props} value="ada" onChange={() => {}} />);
+    expect(screen.queryByRole('button', { name: 'Clear search' })).toBeNull();
+  });
+
+  test('clears and hands focus back to the field', async () => {
+    const onClear = vi.fn();
+    const { container } = renderUi(
+      <SearchField
+        {...props}
+        value="ada"
+        onChange={() => {}}
+        onClear={onClear}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Clear search' }));
+    expect(onClear).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('searchbox')).toHaveFocus();
+    await expectNoAxeViolations(container);
+  });
+});

@@ -7,6 +7,7 @@ This document tracks the iterative loops of Spec-Driven Development for the 1694
 ### In Progress
 
 - **Directory frame (#291)**: Public server-seeded list, localized metadata/frame, live count and URL-only state implemented locally. Existing metrics, toolbar and rows remain for #292–294; community translation review stays #299. Not deployed. See [directory frame contract](implementation/291-directory-frame.md).
+- **Directory search, filters and sort (#293)**: Shared 2.0 controls in place of the MUI toolbar: search with a clear button, a filter row from 1024 px, a Filters sheet with a pending total and removable chips below, and one sort select. Canonical/robots policy per list variant. See [notes](implementation/293-directory-toolbar.md). Penpot parity, column-heading sort (#294) and translation review (#299) remain.
 
 - **DRep list provenance (#289)**: Shared cached public sync completion/snapshot epoch, raw chain epoch and metadata availability implemented for release review. No migration. First successful DRep sync and Preview stop-sync smoke check remain rollout verification; not deployed. See [provenance contract](specs/drep-list-provenance.md).
 

@@ -165,7 +165,9 @@
     "previous": "Zurück",
     "next": "Weiter",
     "pageSummary": "Seite {page} von {pageCount} · {pageSize} pro Seite",
-    "noNameProvided": "Kein Name angegeben"
+    "noNameProvided": "Kein Name angegeben",
+    "clearSearch": "Suche leeren",
+    "labelledValue": "{label}: <value></value>"
   },
   "feedback": {
     "mainnet": "Mainnet",
@@ -664,6 +666,42 @@
     "title": "DReps",
     "lead": "Delegierte Vertreter (DReps) stimmen mit der an sie delegierten Stimmkraft über Governance-Aktionen ab. Vergleiche sie hier, öffne ein Profil, um ihre Bilanz zu lesen, und delegiere dann vom Profil aus.",
     "what": "Was ist ein DRep?",
-    "unavailable": "Wir konnten die DReps nicht laden"
+    "unavailable": "Wir konnten die DReps nicht laden",
+    "toolbar": {
+      "searchLabel": "DReps suchen",
+      "searchPlaceholder": "Nach Name oder DRep-ID suchen",
+      "sortLabel": "Sortieren nach",
+      "sortOptions": {
+        "voting_power-desc": "Stimmkraft, absteigend",
+        "voting_power-asc": "Stimmkraft, aufsteigend",
+        "live_stake-desc": "Live-Stake, absteigend",
+        "live_stake-asc": "Live-Stake, aufsteigend",
+        "delegators-desc": "Delegatoren, meiste zuerst",
+        "delegators-asc": "Delegatoren, wenigste zuerst",
+        "votes-desc": "Stimmen, meiste zuerst",
+        "votes-asc": "Stimmen, wenigste zuerst"
+      },
+      "groups": {
+        "onChainStatus": "Status",
+        "campaignStatus": "Profil",
+        "type": "Typ"
+      },
+      "any": "Alle",
+      "options": {
+        "active": "Aktiv",
+        "inactive": "Inaktiv",
+        "claimed": "Beansprucht",
+        "unclaimed": "Nicht beansprucht",
+        "has_script": "Skriptbasiert"
+      },
+      "includeRetired": "Zurückgezogene DReps einbeziehen",
+      "clearFilters": "Filter zurücksetzen",
+      "filtersButton": "{count, plural, =0 {Filter} other {Filter · #}}",
+      "sheetTitle": "Filter",
+      "show": "{count, plural, one {# DRep anzeigen} other {# DReps anzeigen}}",
+      "showUnknown": "DReps anzeigen",
+      "chip": "{label}: {value}",
+      "applied": "Angewendete Filter"
+    }
   }
 }

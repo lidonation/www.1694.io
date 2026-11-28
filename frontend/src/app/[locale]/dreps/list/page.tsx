@@ -1,14 +1,14 @@
 import DRepsMetrics from '@/components/atoms/DRepsMetrics';
-import DRepTableSearch from '@/components/atoms/DRepTableSearch';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { cx, focusRing } from '@/components/ui/classes';
 import DRepsTable from '@/components/molecules/DRepsTable';
-import DRepFilterChips from '@/components/atoms/DRepFilterChips';
+import DirectoryToolbar from '@/components/molecules/DirectoryToolbar';
 import { Link } from '@/navigation';
 import { getTranslations } from 'next-intl/server';
 import { isLocale } from '@/constants/locales';
 import { notFound } from 'next/navigation';
 import {
+  directoryCanonical,
   parseDirectoryState,
   type DirectorySearchParams,
 } from '@/lib/directory';
@@ -20,14 +20,18 @@ type PageProps = {
   searchParams: Promise<DirectorySearchParams>;
 };
 
-export async function generateMetadata({ params }: Pick<PageProps, 'params'>) {
+export async function generateMetadata({ params, searchParams }: PageProps) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const t = await getTranslations({ locale, namespace: 'directory' });
   return {
     title: t('metaTitle'),
     description: t('lead'),
-    ...publicRouteMetadata(locale, '/dreps/list'),
+    ...publicRouteMetadata(
+      locale,
+      '/dreps/list',
+      directoryCanonical(parseDirectoryState(await searchParams)),
+    ),
   };
 }
 
@@ -74,8 +78,7 @@ export default async function DRepListPage({
       </section>
       <section data-directory-slot="discovery-toolbar" className="min-w-0">
         <h2 className="sr-only">{t('filters')}</h2>
-        <DRepTableSearch />
-        <DRepFilterChips />
+        <DirectoryToolbar />
       </section>
       <section data-directory-slot="directory-results" className="min-w-0">
         <h2 className="sr-only">{t('results')}</h2>

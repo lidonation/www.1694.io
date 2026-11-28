@@ -1,5 +1,11 @@
 import { expect, test } from 'vitest';
-import { parseDirectoryState } from '@/lib/directory';
+import {
+  appliedDirectoryFilters,
+  directoryCanonical,
+  directoryQuery,
+  directorySortOptions,
+  parseDirectoryState,
+} from '@/lib/directory';
 
 test('a bare directory URL has page 1, descending voting power and no filters', () => {
   expect(parseDirectoryState({})).toEqual({
@@ -53,6 +59,86 @@ test.each(['-1', '0', '1.5', 'Infinity', 'NaN', '9007199254740992'])(
       order: 'desc',
       onChainStatus: undefined,
       includeRetired: undefined,
+    });
+  },
+);
+
+test('a URL change keeps the other parameters, in place, and returns to page 1', () => {
+  expect(
+    directoryQuery('s=lovelace&page=3&on_chain=active', {
+      on_chain: 'inactive',
+    }),
+  ).toBe('s=lovelace&page=1&on_chain=inactive');
+  expect(
+    directoryQuery('page=3&on_chain=active&sort=votes&order=asc', {
+      on_chain: undefined,
+    }),
+  ).toBe('page=1&sort=votes&order=asc');
+  expect(directoryQuery('', { s: 'ada' })).toBe('s=ada&page=1');
+});
+
+test('the eight sort options are the four measures, each descending then ascending', () => {
+  expect(directorySortOptions).toEqual([
+    'voting_power-desc',
+    'voting_power-asc',
+    'live_stake-desc',
+    'live_stake-asc',
+    'delegators-desc',
+    'delegators-asc',
+    'votes-desc',
+    'votes-asc',
+  ]);
+});
+
+test('applied filters are listed with their URL parameter, in toolbar order', () => {
+  expect(appliedDirectoryFilters(parseDirectoryState({}))).toEqual([]);
+  expect(
+    appliedDirectoryFilters(
+      parseDirectoryState({
+        include_retired: 'true',
+        type: 'has_script',
+        campaign: 'claimed',
+        on_chain: 'inactive',
+      }),
+    ),
+  ).toEqual([
+    { key: 'onChainStatus', param: 'on_chain', value: 'inactive' },
+    { key: 'campaignStatus', param: 'campaign', value: 'claimed' },
+    { key: 'type', param: 'type', value: 'has_script' },
+    { key: 'includeRetired', param: 'include_retired', value: 'true' },
+  ]);
+});
+
+test.each([
+  [{}, '', true],
+  [{ page: '1' }, '', true],
+  [{ page: '3' }, 'page=3', true],
+  [{ sort: 'voting_power', order: 'desc', page: '2' }, 'page=2', true],
+  [{ utm_source: 'x', gclid: 'y', page: '2' }, 'page=2', true],
+  [{ on_chain: 'inactive', page: '2' }, 'on_chain=inactive&page=2', false],
+  [{ on_chain: 'bogus' }, '', true],
+  [{ s: 'ada & co' }, 's=ada+%26+co', false],
+  [{ order: 'asc' }, 'sort=voting_power&order=asc', false],
+  [
+    {
+      order: 'asc',
+      sort: 'votes',
+      type: 'has_script',
+      include_retired: 'true',
+      campaign: 'unclaimed',
+      on_chain: 'active',
+      s: 'x',
+      fbclid: 'z',
+    },
+    's=x&on_chain=active&campaign=unclaimed&type=has_script&include_retired=true&sort=votes&order=asc',
+    false,
+  ],
+])(
+  'canonical variant of %o is "%s", indexable %s',
+  (params, query, indexable) => {
+    expect(directoryCanonical(parseDirectoryState(params))).toEqual({
+      query,
+      indexable,
     });
   },
 );
