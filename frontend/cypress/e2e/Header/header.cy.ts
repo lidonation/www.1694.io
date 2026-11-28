@@ -131,7 +131,8 @@ describe('release 2 header', () => {
     });
     cy.get('header button[aria-label="Theme: Dark"]').should('be.visible');
     cy.get('header').should('have.length', 1);
-    cy.get('button[aria-label="Language: English"]')
+    cy.get('header button[aria-label="Language: English"]')
+      .filter(':visible')
       .should('have.length', 1)
       .click();
     cy.contains('[role="menuitemradio"]', 'Deutsch').click();
