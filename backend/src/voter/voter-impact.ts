@@ -1,0 +1,226 @@
+import type { CurrentDelegation } from 'src/common/profile-api.types';
+import type {
+  ImpactPeriod,
+  ImpactSummary,
+} from 'src/common/voter-impact.types';
+import { drepAliasKey, drepIdAliasKey } from 'src/governance/drep-stake.util';
+
+export interface ImpactEvent {
+  id: string;
+  drep_id: string;
+  drep_name: string | null;
+  chain_id: string | null;
+  event_type: 'delegation' | 'undelegation';
+  timestamp: string | Date | null;
+  epoch: number;
+  slot: string;
+  tx_hash: string;
+}
+export interface QueryPeriod extends ImpactPeriod {
+  key: string;
+  start_slot: string | null;
+  end_slot: string | null;
+}
+export const IMPACT_HISTORY_SQL = `SELECT e.id::text, e.drep_id, e.event_type,
+  e.timestamp, e.epoch, e.slot::text, e.tx_hash, d.hex AS chain_id,
+  d.metadata->'json_metadata'->'body'->>'givenName' AS drep_name
+  FROM drep_timeline_event e LEFT JOIN dreps d ON d.drep_id=e.drep_id
+  WHERE e.stake_address=$1 AND e.event_type IN ('delegation','undelegation')
+  ORDER BY e.timestamp ASC NULLS LAST, e.slot ASC, e.id ASC`;
+
+function iso(value: ImpactEvent['timestamp']): string | null {
+  if (value == null) return null;
+  const date = new Date(value);
+  return Number.isFinite(date.getTime()) ? date.toISOString() : null;
+}
+function chainBoundary(event: ImpactEvent) {
+  return Boolean(
+    iso(event.timestamp) &&
+    /^\d+$/.test(event.slot) &&
+    BigInt(event.slot) > 0n &&
+    event.tx_hash &&
+    !event.tx_hash.startsWith('synthetic') &&
+    event.epoch > 0,
+  );
+}
+export function currentImpactKey(current: CurrentDelegation): string | null {
+  if (current.source === 'unavailable') return null;
+  if (current.kind === 'drep' && current.drep_id)
+    return drepIdAliasKey(current.drep_id);
+  if (current.kind === 'always_abstain') return 'id:drep_always_abstain';
+  if (current.kind === 'always_no_confidence')
+    return 'id:drep_always_no_confidence';
+  return null;
+}
+
+/** Periods are observations, not a reconstruction of missing certificates. */
+export function buildImpactPeriods(
+  events: ImpactEvent[],
+  current: CurrentDelegation,
+): QueryPeriod[] {
+  const starts = events.filter((e) => e.event_type === 'delegation');
+  return starts.map((start, index) => {
+    const next = starts[index + 1];
+    const key = start.chain_id
+      ? drepAliasKey({ drepId: start.drep_id, hex: start.chain_id })
+      : drepIdAliasKey(start.drep_id);
+    const from = iso(start.timestamp);
+    const nextTime = next ? iso(next.timestamp) : null;
+    const stops = events.filter(
+      (e) =>
+        e.event_type === 'undelegation' &&
+        (e.drep_id === start.drep_id ||
+          (e.chain_id
+            ? drepAliasKey({ drepId: e.drep_id, hex: e.chain_id })
+            : drepIdAliasKey(e.drep_id)) === key) &&
+        chainBoundary(e) &&
+        from &&
+        iso(e.timestamp) >= from &&
+        (!nextTime || iso(e.timestamp) <= nextTime),
+    );
+    const boundary = stops[0] ?? next;
+    const to = boundary ? iso(boundary.timestamp) : null;
+    const isCurrent = !next && !boundary && key === currentImpactKey(current);
+    const unknownStop = events.some(
+      (e) =>
+        e.event_type === 'undelegation' &&
+        (e.drep_id === start.drep_id ||
+          (e.chain_id
+            ? drepAliasKey({ drepId: e.drep_id, hex: e.chain_id })
+            : drepIdAliasKey(e.drep_id)) === key) &&
+        !chainBoundary(e) &&
+        (!iso(e.timestamp) ||
+          !from ||
+          (iso(e.timestamp) >= from && (!to || iso(e.timestamp) <= to))),
+    );
+    return {
+      id: start.id,
+      key,
+      drep_id: start.drep_id,
+      drep_name: start.drep_name,
+      kind:
+        start.drep_id === 'drep_always_abstain'
+          ? 'always_abstain'
+          : start.drep_id === 'drep_always_no_confidence'
+            ? 'always_no_confidence'
+            : 'drep',
+      start: from,
+      end: to,
+      start_epoch: chainBoundary(start) ? start.epoch : null,
+      end_epoch: boundary && chainBoundary(boundary) ? boundary.epoch : null,
+      start_slot: chainBoundary(start) ? start.slot : null,
+      end_slot: boundary && chainBoundary(boundary) ? boundary.slot : null,
+      is_current: isCurrent,
+      usable:
+        chainBoundary(start) &&
+        !unknownStop &&
+        (boundary ? chainBoundary(boundary) && to > from : isCurrent),
+    };
+  });
+}
+
+// Latest aliases are collapsed before period matching, so an overwritten vote is
+// not resurrected just because an older alias fits a delegation window.
+export const IMPACT_VOTES_SQL = `WITH periods AS (
+  SELECT * FROM JSONB_TO_RECORDSET($1::jsonb) AS x(id text,key text,drep_id text,drep_name text,
+    kind text,start timestamptz,"end" timestamptz,start_slot bigint,end_slot bigint,usable boolean)
+), votes AS (
+  SELECT pv.*, CASE WHEN LENGTH(d.hex)>=56 THEN 'hex:'||LOWER(RIGHT(d.hex,56))
+    ELSE 'id:'||pv.voter END AS voter_key,
+    d.metadata->'json_metadata'->'body'->>'givenName' AS voter_name
+  FROM proposal_votes pv LEFT JOIN dreps d ON d.drep_id=pv.voter
+  WHERE LOWER(pv.voter_role)='drep' AND LOWER(pv.vote) IN ('yes','no','abstain')
+    AND (($2::text IS NOT NULL AND (pv.voter=$2 OR
+      (LENGTH(d.hex)>=56 AND 'hex:'||LOWER(RIGHT(d.hex,56))=$3))) OR
+      ($2 IS NULL AND EXISTS (SELECT 1 FROM periods x WHERE x.kind='drep' AND x.usable AND
+        (x.drep_id=pv.voter OR x.key=CASE WHEN LENGTH(d.hex)>=56 THEN 'hex:'||LOWER(RIGHT(d.hex,56)) ELSE 'id:'||pv.voter END))))
+), latest AS (
+  SELECT DISTINCT ON (proposal_id,voter_key) * FROM votes
+  ORDER BY proposal_id,voter_key,block_slot DESC NULLS LAST,tx_index DESC NULLS LAST,block_time DESC NULLS LAST,id DESC
+), matched AS (
+  SELECT v.*, x.id AS period_id, COALESCE(x.drep_id,v.voter) AS drep_id,
+    COALESCE(x.drep_name,v.voter_name) AS drep_name, p.tx_hash AS proposal_tx_hash,p.cert_index,
+    p.governance_type,p.expiration_epoch,p.ratified_epoch,p.enacted_epoch,p.dropped_epoch,p.expired_epoch,
+    m.json_metadata AS metadata,m.url AS metadata_url
+  FROM latest v JOIN proposals p ON p.id=v.proposal_id
+  LEFT JOIN proposal_metadata m ON m.proposal_id=p.id
+  LEFT JOIN periods x ON x.kind='drep' AND x.usable AND (x.drep_id=v.voter OR x.key=v.voter_key)
+    AND v.block_time >= x.start AND (x."end" IS NULL OR v.block_time < x."end")
+    AND (v.block_slot IS NULL OR (v.block_slot > x.start_slot AND (x.end_slot IS NULL OR v.block_slot < x.end_slot)))
+    AND (v.block_slot IS NOT NULL OR v.block_time > x.start)
+  WHERE ($2::text IS NOT NULL OR (v.block_time IS NOT NULL AND x.id IS NOT NULL))
+    AND ($4::text IS NULL OR v.voter=$4 OR x.drep_id=$4 OR v.voter_key=$5)
+), page AS (
+  SELECT * FROM matched ORDER BY block_time DESC NULLS LAST,proposal_id,voter_key LIMIT $6::integer OFFSET $7::bigint
+)
+SELECT (SELECT COUNT(*)::integer FROM matched) AS total_items,
+  (SELECT COUNT(DISTINCT proposal_id)::integer FROM matched) AS actions,
+  COALESCE((SELECT JSON_AGG(s ORDER BY drep_id) FROM (
+    SELECT voter_key,MIN(drep_id) AS drep_id,MAX(drep_name) AS drep_name,
+      COUNT(DISTINCT proposal_id)::integer AS actions FROM matched GROUP BY voter_key
+  ) s),'[]'::json) AS by_drep,
+  COALESCE((SELECT JSON_AGG(page ORDER BY block_time DESC NULLS LAST,proposal_id,voter_key) FROM page),'[]'::json) AS rows`;
+
+export interface ImpactVoteRow {
+  proposal_id: string;
+  proposal_tx_hash: string;
+  cert_index: number;
+  governance_type: string | null;
+  vote: string;
+  block_time: string | null;
+  vote_epoch: number | null;
+  tx_hash: string;
+  drep_id: string;
+  drep_name: string | null;
+  period_id: string | null;
+  metadata: Record<string, unknown> | null;
+  metadata_url: string | null;
+  expiration_epoch: number | null;
+  ratified_epoch: number | null;
+  enacted_epoch: number | null;
+  dropped_epoch: number | null;
+  expired_epoch: number | null;
+}
+export interface ImpactQueryResult {
+  rows: ImpactVoteRow[];
+  total_items: number;
+  actions: number;
+  by_drep: Array<ImpactSummary['byDrep'][number] & { voter_key: string }>;
+}
+export function mapImpactVote(row: ImpactVoteRow, periods: ImpactPeriod[]) {
+  const body = row.metadata?.body;
+  const text = (key: string) =>
+    body && typeof body === 'object' && typeof body[key] === 'string'
+      ? body[key]
+      : null;
+  return {
+    proposal: {
+      title: text('title'),
+      abstract: text('abstract'),
+      rationale: text('rationale'),
+      type: row.governance_type,
+      txHash: row.proposal_tx_hash,
+    },
+    gov_action_proposal_id: row.proposal_id,
+    gov_action_proposal_index: row.cert_index,
+    proposal_tx_hash: row.proposal_tx_hash,
+    type: row.governance_type,
+    governance_type: row.governance_type,
+    description: { tag: row.governance_type },
+    vote: row.vote[0].toUpperCase() + row.vote.slice(1).toLowerCase(),
+    time_voted: row.block_time ? new Date(row.block_time).toISOString() : null,
+    epoch_no: row.block_time ? row.vote_epoch : null,
+    vote_tx_hash: row.tx_hash,
+    drep_id: row.drep_id,
+    drep_name: row.drep_name,
+    view: row.drep_id,
+    delegation_period: periods.find((p) => p.id === row.period_id) ?? null,
+    metadata: row.metadata,
+    url: row.metadata_url,
+    expiration_epoch: row.expiration_epoch,
+    ratified_epoch: row.ratified_epoch,
+    enacted_epoch: row.enacted_epoch,
+    dropped_epoch: row.dropped_epoch,
+    expired_epoch: row.expired_epoch,
+  };
+}

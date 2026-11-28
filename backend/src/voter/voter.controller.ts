@@ -31,8 +31,8 @@ export class VoterController {
     @Param('voterIdentity', new ZodValidationPipe(voterIdentityParam))
     voterIdentity: string,
     @Query(new ZodValidationPipe(voterGovActionsQuerySchema))
-    { page, perPage }: VoterGovActionsQuery,
+    { page, perPage, drep }: VoterGovActionsQuery,
   ) {
-    return this.voterService.getGovActions(voterIdentity, page, perPage);
+    return this.voterService.getGovActions(voterIdentity, page, perPage, drep);
   }
 }

@@ -1,3 +1,15 @@
+import type { ImpactContext } from 'src/common/voter-impact.types';
+import { getVoteFreshness } from 'src/governance/vote-freshness';
+import { drepIdAliasKey } from 'src/governance/drep-stake.util';
+import {
+  buildImpactPeriods,
+  currentImpactKey,
+  IMPACT_HISTORY_SQL,
+  IMPACT_VOTES_SQL,
+  mapImpactVote,
+  type ImpactEvent,
+  type ImpactQueryResult,
+} from './voter-impact';
 import { loadGovernanceTallies } from 'src/governance/governance-tally-source';
 import { loadStakeVoter } from './stake-voter';
 import { lovelaceAsAdaOrNull } from 'src/governance/drep-stake.util';
@@ -190,86 +202,103 @@ export class VoterService {
     voterIdentity: string,
     currentPage: number,
     itemsPerPage: number,
+    drep?: string,
   ) {
-    try {
-      const offset = (currentPage - 1) * itemsPerPage;
-
-      const queryBuilder = this.voltaireDb
-        .getRepository('Proposal')
-        .createQueryBuilder('p')
-        .leftJoinAndSelect('p.votes', 'pv')
-        .leftJoinAndSelect('p.metadata', 'pm');
-
-      if (voterIdentity.startsWith('stake')) {
-        // Stake Key
-        queryBuilder
-          .innerJoin('drep_delegators', 'dd', 'dd.drep_id = pv.voter')
-          .where('dd.stake_address = :identity', { identity: voterIdentity });
-      } else if (voterIdentity.startsWith('drep')) {
-        // DRep ID
-        queryBuilder.where('pv.voter = :identity', { identity: voterIdentity });
-      } else {
-        queryBuilder
-          .innerJoin('drep_delegators', 'dd', 'dd.drep_id = pv.voter')
-          .where(
-            'dd.stake_address = (SELECT stake_address FROM drep_delegators WHERE drep_id = :identity LIMIT 1)',
-            { identity: voterIdentity },
-          );
-      }
-
-      queryBuilder
-        .orderBy('p.createdAt', 'DESC')
-        .skip(offset)
-        .take(itemsPerPage);
-
-      const [proposals, total] = await queryBuilder.getManyAndCount();
-      const totalPages = Math.ceil(total / itemsPerPage);
-
-      const tallies = await loadGovernanceTallies(
-        this.voltaireDb,
-        this.blockfrostService,
-        proposals.map((p) => p.id as string),
+    if (
+      !voterIdentity.startsWith('stake') &&
+      !voterIdentity.startsWith('drep')
+    ) {
+      throw new HttpException(
+        'Impact requires a stake address or DRep ID; raw addresses are not supported',
+        400,
       );
-      const formattedActions = proposals.map((p) => {
-        const vote = p.votes[0];
-        return {
-          ...tallies.get(p.id),
-          gov_action_proposal_id: p.id,
-          gov_action_proposal_index: p.certIndex,
-          type: p.governanceType,
-          description: { tag: p.governanceType },
-          vote: vote?.vote
-            ? vote.vote.charAt(0).toUpperCase() + vote.vote.slice(1)
-            : null,
-          url: p.metadata?.url || null,
-          metadata: p.metadata?.jsonMetadata || null,
-          epoch_no: null, // Not directly on proposal, would need block info
-          time_voted: vote?.createdAt,
-          vote_tx_hash: vote?.txHash,
-          drep_id: vote?.voter,
-          view: vote?.voter,
-          vote_rationale: null, // Vote rationale not on proposal, would need extended vote entity if it exists
-          proposal: {
-            title: p.metadata?.jsonMetadata?.body?.title || null,
-            abstract: p.metadata?.jsonMetadata?.body?.abstract || null,
-            rationale: p.metadata?.jsonMetadata?.body?.rationale || null,
-            type: p.governanceType,
-          },
-        };
-      });
-
+    }
+    try {
+      const direct = voterIdentity.startsWith('drep');
+      const voter = direct
+        ? null
+        : await loadStakeVoter(
+            voterIdentity,
+            this.voltaireDb,
+            this.blockfrostService,
+          );
+      const current = voter?.current_delegation ?? {
+        kind: 'none' as const,
+        drep_id: null,
+        source: 'not_applicable' as const,
+      };
+      const events = direct
+        ? []
+        : await this.voltaireDb.query<ImpactEvent[]>(IMPACT_HISTORY_SQL, [
+            voterIdentity,
+          ]);
+      const queryPeriods = buildImpactPeriods(events, current);
+      const periods = queryPeriods.map(
+        ({ key: _key, start_slot: _start, end_slot: _end, ...period }) =>
+          period,
+      );
+      const [result] = await this.voltaireDb.query<ImpactQueryResult[]>(
+        IMPACT_VOTES_SQL,
+        [
+          JSON.stringify(queryPeriods),
+          direct ? voterIdentity : null,
+          direct ? drepIdAliasKey(voterIdentity) : null,
+          drep ?? null,
+          drep ? drepIdAliasKey(drep) : null,
+          itemsPerPage,
+          (currentPage - 1) * itemsPerPage,
+        ],
+      );
+      const [tallies, freshness] = await Promise.all([
+        loadGovernanceTallies(this.voltaireDb, this.blockfrostService, [
+          ...new Set(result.rows.map((row) => row.proposal_id)),
+        ]),
+        getVoteFreshness(this.voltaireDb, this.blockfrostService),
+      ]);
+      const context: ImpactContext = {
+        current_delegation: current,
+        periods,
+        history: {
+          coverage: direct ? 'not_applicable' : 'observed',
+          reason: direct ? null : 'historical_coverage_unverified',
+          state: direct
+            ? 'not_applicable'
+            : periods.length || voter?.isDelegated
+              ? 'delegated'
+              : 'unknown',
+        },
+        summary: {
+          actions: result.actions,
+          dreps: result.by_drep.length,
+          byDrep: result.by_drep.map(({ voter_key, ...row }) => ({
+            ...row,
+            is_current: voter_key === currentImpactKey(current),
+          })),
+        },
+        aggregates: {
+          byType: null,
+          treasury: null,
+          reason: 'historical_votes_unavailable',
+        },
+        ...freshness,
+      };
       return {
-        data: formattedActions,
-        totalItems: total,
+        ...context,
+        data: result.rows.map((row) => ({
+          ...tallies.get(row.proposal_id),
+          ...mapImpactVote(row, periods),
+        })),
+        totalItems: result.total_items,
         currentPage,
         itemsPerPage,
-        totalPages,
+        totalPages: Math.ceil(result.total_items / itemsPerPage),
       };
     } catch (error) {
-      console.error('Error getting governance actions:', error);
+      if (error instanceof HttpException) throw error;
       throw new HttpException(
         'Failed to fetch governance actions',
         HttpStatus.INTERNAL_SERVER_ERROR,
+        { cause: error },
       );
     }
   }
