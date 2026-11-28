@@ -9,6 +9,7 @@ type BreadCrumbsProps = {
   crumbs?: {
     label: string;
     href?: string;
+    onClick?: React.MouseEventHandler<HTMLAnchorElement>;
   }[];
 };
 
@@ -54,6 +55,7 @@ function BreadCrumbs({ crumbs }: BreadCrumbsProps) {
                     ) : (
                       <Link
                         href={crumb.href}
+                        onClick={crumb.onClick}
                         className="ms-1 text-sm font-medium text-black hover:text-orange-500 md:ms-2"
                       >
                         {crumb.label.length > 10

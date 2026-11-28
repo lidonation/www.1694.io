@@ -11,6 +11,7 @@ import RouteError from '../../error';
 import Loading from './loading';
 import BreadCrumbs from '@/components/molecules/BreadCrumbs';
 import { useProfileOwnership } from '@/hooks/useProfileOwnership';
+import { useDirectoryReturn } from '@/hooks/useDirectoryReturn';
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -20,6 +21,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     drepid.toString(),
   );
   const ownership = useProfileOwnership(drepid.toString());
+  const directory = useDirectoryReturn(drepid.toString());
   const currentUserIsDrepOwner =
     dRep?.drep_id && ownership.state === 'owner-claimed';
 
@@ -46,7 +48,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           },
           {
             label: 'DReps List',
-            href: `/${locale}/dreps/list`,
+            href: `/${locale}${directory.href}`,
+            onClick: directory.onClick,
           },
           {
             label: `DRep (${drepid})`,
