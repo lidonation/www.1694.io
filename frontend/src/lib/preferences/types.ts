@@ -18,7 +18,7 @@ export type Preferences = {
 export type PreferenceStatus = 'saved' | 'not saved' | 'reset';
 export interface PreferencesSnapshot {
   readonly preferences: Readonly<Preferences>;
-  readonly resolvedTheme: 'light' | 'dark';
+  readonly resolvedTheme: Exclude<Preferences['theme'], 'system'>;
   readonly status: PreferenceStatus;
 }
 
