@@ -32,8 +32,8 @@ export type GovAction = Partial<GovernanceTally> & {
   type: string | null;
   governance_type: string | null;
   description: {
-    tag: string;
-    contents: string | null;
+    tag: string | null;
+    contents?: string | null;
   } | null;
   vote: string | null;
   url: string | null;
@@ -61,7 +61,24 @@ export type GovAction = Partial<GovernanceTally> & {
 
 export type VoterGovActions = ImpactContext & {
   data: Array<
-    GovAction & {
+    Omit<
+      GovAction,
+      | 'gov_action_proposal_index'
+      | 'metadata'
+      | 'description'
+      | 'vote_rationale'
+    > & {
+      gov_action_proposal_index: number;
+      metadata: Record<string, unknown> | null;
+      description: { tag: string | null };
+      proposal_tx_hash: string;
+      proposal: {
+        title: string | null;
+        abstract: string | null;
+        rationale: string | null;
+        type: string | null;
+        txHash: string;
+      };
       drep_name: string | null;
       delegation_period: ImpactPeriod | null;
       vote_rationale?: never;
