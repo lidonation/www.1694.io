@@ -1,20 +1,7 @@
-import { z } from 'zod';
+import { directoryResponse } from '@/lib/directoryResponse';
 import { urls } from '@/constants/urls';
 import type { DirectoryState } from '@/lib/directory';
 import { dRepPhraseProcessor } from '@/lib/utils';
-
-const directoryResponse = z
-  .object({
-    data: z.array(
-      z
-        .object({ view: z.string(), given_name: z.string().nullish() })
-        .passthrough(),
-    ),
-    totalItems: z.number().int().nonnegative(),
-    currentPage: z.number().int().positive(),
-    totalPages: z.number().int().nonnegative(),
-  })
-  .passthrough();
 
 export async function getDirectoryPage(state: DirectoryState) {
   try {
