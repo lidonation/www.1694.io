@@ -57,3 +57,9 @@ so Tab remains free to leave. Native Chromium Enter and Space were exercised
 separately from Cypress: Enter simulation did not activate the trigger in this
 runner. The retained Cypress test opens by pointer and exercises native Tab
 exit; separate Chromium execution proved native Enter and Space activation.
+
+Before delivery, release advanced from `1cf900ad` to `b759cef9` with #286's
+wallet translations and tests. The new target was merged rather than rewriting
+#294's already-pushed `74a8aaf70` prerequisite ancestry. Both changelog additions
+were retained, and all directory keys and controls remain unchanged. Final local
+verification is re-run on this integrated tree. No remote CI is monitored.
