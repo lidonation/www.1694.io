@@ -52,3 +52,39 @@ warning copy therefore names preferences, not just Theme: a language-only failur
 otherwise falsely said that Theme could not be saved. The existing polite status
 and retry stay in place. The new message uses the English source fallback in all
 six catalogs, with translation/community review in #336.
+
+## Verification and remaining gates
+
+The functional application head is `1986ba36`. Format, lint (0 errors, 159
+pre-existing warnings), application/Cypress type checks, production build and
+all 1,455 Vitest tests in 167 files pass. Tests use six Vitest workers. The
+final-head production Theme/Header/Locales/MobileMenu run passes 45/45; three
+other wallet specs pass 20/20. A direct real-Chrome blocked-write, generic-warning
+and Retry journey passes at 1280px and 375px, preserves sibling choices and
+creates no cookie or page error.
+
+The full Chrome attempt completes 30 specs and 382 tests without assertion
+failures, then stalls in `WalletConnection/sessionEnded.cy.ts`: its 375px case
+passes, but its 1280px case does not complete. The same stall occurs on untouched
+release `e10af41a`, and on the feature with the exact CI-pinned Chrome 157.
+No test assertion is skipped or relaxed to hide it. The MR remains Draft and
+full-suite green/Ready is not claimed.
+
+A later video-off diagnostic batch completes 19 specs with 232 passes, five
+failures and five runner-skipped tests before being stopped. Failures are the
+account-menu login wait, two CJK font-ready timeouts and two CIP page axe checks.
+A fresh Chrome 157 comparison also times out one CJK font case and then the
+account-menu run. These additional failures are retained, not claimed to be
+baseline-proven or resolved. The earlier default-video run passed those specs.
+Unrelated authentication, font, accessibility and test-harness code is unchanged.
+
+Use the repository's `ci/run-browser-tests.mjs` with isolated loopback frontend
+and fixture-backend origins. It builds and runs the real production app; a
+previously validated unchanged build can also be started with `pnpm start` and
+queried by selected Cypress specs. Comparison worktrees need distinct ports and
+fixture services. No remote CI is triggered or watched by this workflow.
+
+Initial GitNexus impact/per-commit scope checks ran locally. A final index refresh
+failed its 5-second worker-ready handshake; this advisory tool limitation did
+not replace the manual full-diff review with OCR rules. The checked HTML handoff
+and verification JSON contain the run-by-run evidence. No merge or deployment.
