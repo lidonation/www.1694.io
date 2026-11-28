@@ -8,6 +8,13 @@ import {
   type ImpactQueryResult,
 } from './voter-impact';
 const url = process.env.METRICS_TEST_DATABASE_URL;
+interface PlanNode {
+  'Node Type': string;
+  'Relation Name'?: string;
+  'Index Name'?: string;
+  'Index Cond'?: string;
+  Plans?: PlanNode[];
+}
 describe.skipIf(!url)('voter impact on PostgreSQL', () => {
   let db: DataSource;
   let runner: QueryRunner;
@@ -161,6 +168,47 @@ describe.skipIf(!url)('voter impact on PostgreSQL', () => {
       0,
     ]);
     expect(result.rows.map((r) => r.proposal_id)).toEqual(['b']);
+  });
+  it('looks votes up by voter ID so the proposal_votes voter index serves both modes', async () => {
+    await runner.query(`CREATE INDEX IF NOT EXISTS impact_test_voter ON proposal_votes(voter);
+    INSERT INTO dreps SELECT 'other-'||g,'',NULL FROM generate_series(1,500) g;
+    INSERT INTO proposal_votes(proposal_id,voter,voter_role,vote,tx_hash,block_time,vote_epoch,block_slot)
+      SELECT 'a','other-'||(g%500),'drep','yes','bulk-'||g,'2026-01-11',10,150 FROM generate_series(1,20000) g;
+    ANALYZE proposal_votes; ANALYZE dreps;`);
+    for (const direct of [null, 'B']) {
+      const [{ 'QUERY PLAN': plan }] = (await runner.query(
+        `EXPLAIN (FORMAT JSON) ${IMPACT_VOTES_SQL}`,
+        [
+          JSON.stringify(periods()),
+          direct,
+          direct ? `id:${direct}` : null,
+          null,
+          null,
+          100,
+          0,
+        ],
+      )) as Array<{ 'QUERY PLAN': Array<{ Plan: PlanNode }> }>;
+      const nodes: PlanNode[] = [];
+      const walk = (node: PlanNode) => {
+        nodes.push(node);
+        node.Plans?.forEach(walk);
+      };
+      walk(plan[0].Plan);
+      expect(
+        nodes.some(
+          (node) =>
+            node['Index Name'] === 'impact_test_voter' &&
+            String(node['Index Cond']).includes('voter'),
+        ),
+      ).toBe(true);
+      expect(
+        nodes.some(
+          (node) =>
+            node['Node Type'] === 'Seq Scan' &&
+            node['Relation Name'] === 'proposal_votes',
+        ),
+      ).toBe(false);
+    }
   });
   it('does not generate fake votes for an automatic delegation period', async () => {
     const automatic = buildImpactPeriods(

@@ -53,6 +53,13 @@ export function currentImpactKey(current: CurrentDelegation): string | null {
   return null;
 }
 
+/** Groups the ID aliases of one DRep, from the stored hex when it is known. */
+function eventKey(event: Pick<ImpactEvent, 'drep_id' | 'chain_id'>): string {
+  return event.chain_id
+    ? drepAliasKey({ drepId: event.drep_id, hex: event.chain_id })
+    : drepIdAliasKey(event.drep_id);
+}
+
 function periodKind(id: string): ImpactPeriod['kind'] {
   if (id === 'drep_always_abstain') return 'always_abstain';
   if (id === 'drep_always_no_confidence') return 'always_no_confidence';
@@ -67,18 +74,16 @@ export function buildImpactPeriods(
   const starts = events.filter((e) => e.event_type === 'delegation');
   return starts.map((start, index) => {
     const next = starts[index + 1];
-    const key = start.chain_id
-      ? drepAliasKey({ drepId: start.drep_id, hex: start.chain_id })
-      : drepIdAliasKey(start.drep_id);
+    const key = eventKey(start);
     const from = iso(start.timestamp);
     const nextTime = next ? iso(next.timestamp) : null;
-    const stops = events.filter(
+    const stopsOf = events.filter(
       (e) =>
         e.event_type === 'undelegation' &&
-        (e.drep_id === start.drep_id ||
-          (e.chain_id
-            ? drepAliasKey({ drepId: e.drep_id, hex: e.chain_id })
-            : drepIdAliasKey(e.drep_id)) === key) &&
+        (e.drep_id === start.drep_id || eventKey(e) === key),
+    );
+    const stops = stopsOf.filter(
+      (e) =>
         chainBoundary(e) &&
         from &&
         iso(e.timestamp) >= from &&
@@ -87,13 +92,8 @@ export function buildImpactPeriods(
     const boundary = stops[0] ?? next;
     const to = boundary ? iso(boundary.timestamp) : null;
     const isCurrent = !next && !boundary && key === currentImpactKey(current);
-    const unknownStop = events.some(
+    const unknownStop = stopsOf.some(
       (e) =>
-        e.event_type === 'undelegation' &&
-        (e.drep_id === start.drep_id ||
-          (e.chain_id
-            ? drepAliasKey({ drepId: e.drep_id, hex: e.chain_id })
-            : drepIdAliasKey(e.drep_id)) === key) &&
         !chainBoundary(e) &&
         (!iso(e.timestamp) ||
           !from ||
@@ -125,16 +125,22 @@ export function buildImpactPeriods(
 export const IMPACT_VOTES_SQL = `WITH periods AS (
   SELECT * FROM JSONB_TO_RECORDSET($1::jsonb) AS x(id text,key text,drep_id text,drep_name text,
     kind text,start timestamptz,"end" timestamptz,start_slot bigint,end_slot bigint,usable boolean)
+), candidates AS (
+  -- Resolve every voter ID first so proposal_votes is read through its voter index.
+  SELECT $2::text AS voter WHERE $2::text IS NOT NULL
+  UNION SELECT d.drep_id FROM dreps d WHERE $2::text IS NOT NULL
+    AND LENGTH(d.hex)>=56 AND 'hex:'||LOWER(RIGHT(d.hex,56))=$3
+  UNION SELECT x.drep_id FROM periods x WHERE $2::text IS NULL AND x.kind='drep' AND x.usable
+  UNION SELECT d.drep_id FROM dreps d JOIN periods x ON x.kind='drep' AND x.usable
+    AND x.key='hex:'||LOWER(RIGHT(d.hex,56))
+    WHERE $2::text IS NULL AND LENGTH(d.hex)>=56
 ), votes AS (
   SELECT pv.*, CASE WHEN LENGTH(d.hex)>=56 THEN 'hex:'||LOWER(RIGHT(d.hex,56))
     ELSE 'id:'||pv.voter END AS voter_key,
     d.metadata->'json_metadata'->'body'->>'givenName' AS voter_name
   FROM proposal_votes pv LEFT JOIN dreps d ON d.drep_id=pv.voter
-  WHERE LOWER(pv.voter_role)='drep' AND LOWER(pv.vote) IN ('yes','no','abstain')
-    AND (($2::text IS NOT NULL AND (pv.voter=$2 OR
-      (LENGTH(d.hex)>=56 AND 'hex:'||LOWER(RIGHT(d.hex,56))=$3))) OR
-      ($2 IS NULL AND EXISTS (SELECT 1 FROM periods x WHERE x.kind='drep' AND x.usable AND
-        (x.drep_id=pv.voter OR x.key=CASE WHEN LENGTH(d.hex)>=56 THEN 'hex:'||LOWER(RIGHT(d.hex,56)) ELSE 'id:'||pv.voter END))))
+  WHERE pv.voter IN (SELECT voter FROM candidates)
+    AND LOWER(pv.voter_role)='drep' AND LOWER(pv.vote) IN ('yes','no','abstain')
 ), latest AS (
   SELECT DISTINCT ON (proposal_id,voter_key) * FROM votes
   ORDER BY proposal_id,voter_key,block_slot DESC NULLS LAST,tx_index DESC NULLS LAST,block_time DESC NULLS LAST,id DESC
