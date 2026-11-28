@@ -313,14 +313,18 @@ test('loading, empty and failed responses stay usable without pagination', () =>
   const original = mockDReps.data;
   queryResult.loading = true;
   const { rerender } = render(<DRepsTable />);
-  expect(screen.getByLabelText('Loading DReps')).toBeInTheDocument();
+  expect(screen.getByRole('status')).toBeInTheDocument();
   queryResult.loading = false;
   mockDReps.data = [];
   rerender(<DRepsTable />);
-  expect(screen.getByText('No DReps to show for now...')).toBeInTheDocument();
+  expect(
+    screen.getByRole('heading', { name: 'No DReps match' }),
+  ).toBeInTheDocument();
   queryResult.error = true;
   rerender(<DRepsTable />);
-  expect(screen.getByRole('alert')).toHaveTextContent('An error occurred');
+  expect(screen.getByRole('alert')).toHaveTextContent(
+    'We could not load the DReps',
+  );
   expect(
     screen.queryByRole('navigation', { name: 'Pagination' }),
   ).not.toBeInTheDocument();

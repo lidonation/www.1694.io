@@ -63,39 +63,67 @@ const api = createHttpServer((req, res) => {
   res.setHeader('Content-Type', 'application/json');
   const url = new URL(req.url, 'http://localhost');
   if (url.pathname === '/api/dreps') {
-    const responsive = url.searchParams.get('s') === 'directory-layout-fixture';
+    const search = url.searchParams.get('s');
+    const state = search?.startsWith('directory-state-')
+      ? search.slice(16)
+      : '';
+    const responsive = search === 'directory-layout-fixture';
+    const failed = outage || state === 'error';
+    const empty = state === 'empty';
+    const stateRows = ['names5', 'names4', 'stale'].includes(state)
+      ? Array.from({ length: 10 }, (_, index) => ({
+          ...responsiveRows[0],
+          view: `${id}${index}`,
+          given_name: 'Ada Lovelace',
+          metadataStatus:
+            index < (state === 'names5' ? 5 : state === 'names4' ? 4 : 0)
+              ? 'unavailable'
+              : 'loaded',
+        }))
+      : undefined;
     requests.push({
       url,
       cookie: req.headers.cookie,
       authorization: req.headers.authorization,
     });
-    res.statusCode = outage ? 503 : 200;
-    res.end(
-      JSON.stringify(
-        outage
-          ? { error: 'unavailable' }
-          : {
-              data: responsive
-                ? responsiveRows
-                : [
-                    {
-                      view: id,
-                      given_name: 'Ada Lovelace',
-                      type: 'scripted',
-                      active: true,
-                      retired: false,
-                      voting_power: 1000,
-                      live_stake: 1000,
-                      delegation_vote_count: 2,
-                      governance_vote_count: 1,
-                    },
-                  ],
-              totalItems: responsive ? 1224 : 1,
-              currentPage: Number(url.searchParams.get('page') || 1),
-              totalPages: responsive ? 51 : 1,
-            },
-      ),
-    );
+    res.statusCode = failed ? 503 : 200;
+    const send = () =>
+      res.end(
+        JSON.stringify(
+          failed
+            ? { error: 'unavailable' }
+            : {
+                data: empty
+                  ? []
+                  : (stateRows ??
+                    (responsive
+                      ? responsiveRows
+                      : [
+                          {
+                            view: id,
+                            given_name: 'Ada Lovelace',
+                            type: 'scripted',
+                            active: true,
+                            retired: false,
+                            voting_power: 1000,
+                            live_stake: 1000,
+                            delegation_vote_count: 2,
+                            governance_vote_count: 1,
+                          },
+                        ])),
+                updatedAt: new Date(
+                  Date.now() - (state === 'stale' ? 25 * 3600000 : 0),
+                ).toISOString(),
+                epoch: 500,
+                chainEpoch: state === 'stale' ? 502 : 500,
+                totalItems: empty ? 0 : stateRows ? 10 : responsive ? 1224 : 1,
+                currentPage: Number(url.searchParams.get('page') || 1),
+                totalPages: empty ? 0 : responsive ? 51 : 1,
+              },
+        ),
+      );
+    if (state === 'slow') setTimeout(send, 1500);
+    else send();
   } else if (url.pathname === '/api/misc/metrics') {
     res.end(
       JSON.stringify({
@@ -184,12 +212,34 @@ try {
     await delay(1000);
   }
   assert.ok(ready, 'Next did not become ready');
+  const streamed = await fetch(`${base}/en/dreps/list?s=directory-state-slow`);
+  const reader = streamed.body.getReader();
+  let firstPaint = '';
+  while (!(
+    firstPaint.includes('>Loading DReps…</p>') &&
+    firstPaint.includes('data-directory-frame') &&
+    firstPaint.includes('type="search"')
+  )) {
+    const chunk = await reader.read();
+    assert.ok(
+      !chunk.done,
+      'loading HTML arrives before the slow list response',
+    );
+    firstPaint += new TextDecoder().decode(chunk.value);
+  }
+  assert.ok(firstPaint.includes('data-directory-frame'));
+  assert.ok(firstPaint.includes('type="search"'));
+  assert.ok(!firstPaint.includes('Ada Lovelace'));
+  while (!(await reader.read()).done) {}
+  console.log(
+    'PASS streamed first paint: title and usable discovery controls precede slow rows',
+  );
   const descriptions = [];
   for (const locale of ['en', 'de']) {
     const dom = await html(`/${locale}/dreps/list`);
     const doc = dom.window.document;
     // Next streams the completed server frame alongside ancestor loading fallbacks.
-    const frame = doc.querySelector('[data-directory-frame]');
+    const frame = [...doc.querySelectorAll('[data-directory-frame]')].at(-1);
     assert.ok(frame, 'Directory frame is in HTML, not only a script payload');
     assert.equal(frame.querySelectorAll('h1').length, 1);
     assert.equal(frame.querySelector('h1').textContent, 'DReps');
@@ -215,6 +265,16 @@ try {
   assert.ok(!failed.window.document.body.textContent.includes('Ada Lovelace'));
   failed.window.close();
   outage = false;
+  const emptyDocument = await html('/en/dreps/list?s=directory-state-empty');
+  assert.ok(
+    emptyDocument.window.document.body.textContent.includes('No DReps match'),
+  );
+  assert.ok(
+    !emptyDocument.window.document.body.textContent.includes(
+      'We could not load the DReps',
+    ),
+  );
+  emptyDocument.window.close();
   assert.ok(
     requests.every(({ cookie, authorization }) => !cookie && !authorization),
   );
@@ -243,7 +303,7 @@ try {
       `https://www.1694.io/en/dreps/list${canonical}`,
     );
     assert.equal(doc.querySelector('meta[name="robots"]').content, robots);
-    const frame = doc.querySelector('[data-directory-frame]');
+    const frame = [...doc.querySelectorAll('[data-directory-frame]')].at(-1);
     if (search.includes('on_chain')) {
       assert.equal(
         frame.querySelector('input[type="search"]').getAttribute('value'),
@@ -264,9 +324,11 @@ try {
     dom.window.close();
   }
   const listing = await html('/en/dreps/list?s=directory-layout-fixture');
-  const results = listing.window.document.querySelector(
-    '[data-directory-slot="directory-results"]',
-  );
+  const results = [
+    ...listing.window.document.querySelectorAll(
+      '[data-directory-slot="directory-results"]',
+    ),
+  ].at(-1);
   assert.ok(results, 'directory results slot is in the server HTML');
   for (const row of responsiveRows) {
     assert.equal(
