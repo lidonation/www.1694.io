@@ -1,17 +1,44 @@
-import { describe, test, expect, vi } from 'vitest';
+import { beforeEach, describe, test, expect, vi } from 'vitest';
 import React from 'react';
-import { render as rtlRender, screen, within } from '@testing-library/react';
+import {
+  fireEvent,
+  render as rtlRender,
+  screen,
+  within,
+  waitFor,
+} from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import en from '../../../messages/en.json';
 import DRepsTable from '@/components/molecules/DRepsTable';
+import {
+  drepInitials,
+  drepListName,
+  shortenDRepId,
+} from '@/lib/drepListIdentity';
+import { expectNoAxeViolations } from './ui/helpers';
 import { parseDirectoryState } from '@/lib/directory';
 
 const render = (element: React.ReactNode) =>
-  rtlRender(
-    <NextIntlClientProvider locale="en" messages={en}>
-      {element}
-    </NextIntlClientProvider>,
-  );
+  rtlRender(element, {
+    wrapper: ({ children }) => (
+      <NextIntlClientProvider locale="en" messages={en}>
+        {children}
+      </NextIntlClientProvider>
+    ),
+  });
+
+const queryResult = vi.hoisted(() => ({ loading: false, error: false }));
+const navigation = vi.hoisted(() => ({ params: '', replace: vi.fn() }));
+vi.mock('next/navigation', async (original) => ({
+  ...(await original<typeof import('next/navigation')>()),
+  useSearchParams: () => new URLSearchParams(navigation.params),
+  usePathname: () => '/en/dreps/list',
+  useRouter: () => ({ replace: navigation.replace }),
+}));
+beforeEach(() => {
+  navigation.params = '';
+  navigation.replace.mockClear();
+});
 
 const mockDReps = {
   data: [
@@ -57,29 +84,15 @@ const mockDReps = {
 vi.mock('@/hooks/useGetDRepsQuery', () => ({
   useGetDRepsQuery: () => ({
     DReps: mockDReps,
-    isDRepsLoading: false,
-    isError: false,
+    isDRepsLoading: queryResult.loading,
+    isError: queryResult.error,
   }),
-}));
-vi.mock('@/hooks', () => ({
-  useScreenDimension: () => ({ isMobile: false }),
 }));
 vi.mock('@/context/globalNotificationContext', () => ({
   useGlobalNotifications: () => ({ addSuccessAlert: vi.fn() }),
 }));
-vi.mock('@/lib/lastDrepTabNavigation', () => ({
-  useDRepNavigator: () => vi.fn(),
-}));
-vi.mock('@/components/molecules/DRepLogo', () => ({
-  __esModule: true,
-  default: () => <span data-testid="drep-logo" />,
-}));
-vi.mock('@/components/molecules/Pagination', () => ({
-  __esModule: true,
-  default: () => <div data-testid="pagination" />,
-}));
-
-const row = (view: string) => screen.getByTestId(`drep-id-${view}`);
+const row = (view: string) =>
+  within(screen.getByRole('table')).getByTestId(`drep-id-${view}`);
 
 describe('DRepsTable listing polish (cardano.org review)', () => {
   test('voting option shows its readable name, no truncated ID and no vote count', () => {
@@ -88,7 +101,9 @@ describe('DRepsTable listing polish (cardano.org review)', () => {
     expect(
       within(option).getByText('Always No Confidence'),
     ).toBeInTheDocument();
-    expect(within(option).getByText('Voting Option')).toBeInTheDocument();
+    expect(
+      within(option).getAllByText('Automatic option').length,
+    ).toBeGreaterThan(0);
     expect(option.textContent).not.toMatch(/\.\.\.\.\.\.\./);
     expect(option.textContent).not.toMatch(/Votes/);
     expect(option.textContent).not.toMatch(/Active0|^0$/);
@@ -103,7 +118,7 @@ describe('DRepsTable listing polish (cardano.org review)', () => {
       'drep1ytfwpmt2fvdnyvlswyjyggpf8unnamedexample0000000000',
     );
     expect(within(unnamed).getAllByText(/drep1ytfwp/)).toHaveLength(1);
-    expect(within(unnamed).getByText('Votes: 0')).toBeInTheDocument();
+    expect(within(unnamed).getByText('0')).toBeInTheDocument();
   });
 
   test('no 0% suffix when live stake matches voting power; real change shown', () => {
@@ -122,7 +137,9 @@ describe('DRepsTable listing polish (cardano.org review)', () => {
 
 test('rows expose locale-prefixed profile links and the same response count', () => {
   render(<DRepsTable resultCountState={parseDirectoryState({})} />);
-  expect(screen.getByText('YUTA').closest('a')).toHaveAttribute(
+  expect(
+    within(screen.getByRole('table')).getByText('YUTA').closest('a'),
+  ).toHaveAttribute(
     'href',
     '/en/dreps/drep1y2200we9c904un36tzaearntzzl63snffuul9qsk0te4utqfkke0w',
   );
@@ -131,5 +148,223 @@ test('rows expose locale-prefixed profile links and the same response count', ()
 
 test('the result count is hidden unless parsed directory state is passed', () => {
   render(<DRepsTable />);
-  expect(screen.queryByText('3 DReps')).not.toBeInTheDocument();
+  expect(screen.getByText('3 DReps').closest('div')).toHaveClass('sr-only');
+});
+
+test('ID abbreviation keeps 13 and 5 characters with a single ellipsis', () => {
+  const id = mockDReps.data[1].view;
+  expect(shortenDRepId(id)).toBe(`${id.slice(0, 13)}…${id.slice(-5)}`);
+  expect(shortenDRepId('short')).toBe('short');
+  expect(shortenDRepId('1234567890123456789')).toBe('1234567890123456789');
+});
+
+test('identity is name then ID, with initials or a dash, and separate copy control', async () => {
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  Object.defineProperty(navigator, 'clipboard', {
+    configurable: true,
+    value: { writeText },
+  });
+  render(<DRepsTable />);
+  const named = row(mockDReps.data[2].view);
+  expect(within(named).getByText('Y')).toBeInTheDocument();
+  const unnamed = row(mockDReps.data[1].view);
+  expect(within(unnamed).getByText('No name provided')).toHaveClass(
+    'text-text-secondary',
+  );
+  const copy = within(named).getByRole('button', { name: /Copy DRep ID/ });
+  expect(copy.closest('a')).toBeNull();
+  fireEvent.click(copy);
+  await waitFor(() =>
+    expect(writeText).toHaveBeenCalledWith(mockDReps.data[2].view),
+  );
+  expect(navigation.replace).not.toHaveBeenCalled();
+});
+
+test('automatic option has explicit identity, no copy or ID, and a votes dash', () => {
+  render(<DRepsTable />);
+  const option = row(mockDReps.data[0].view);
+  expect(
+    within(option).getByText('Not a person: a fixed vote on every action'),
+  ).toBeInTheDocument();
+  expect(
+    within(option).queryByRole('button', { name: /Copy/ }),
+  ).not.toBeInTheDocument();
+  expect(option).toHaveClass('bg-accent/10', 'border-s-accent');
+  expect(option.querySelector('td:last-child')).toHaveTextContent('—');
+});
+
+test('the four numeric headings sort the API and URL, preserving filters and resetting page', () => {
+  navigation.params = 's=ada&on_chain=inactive&page=3';
+  const { rerender } = render(<DRepsTable sort="voting_power" order="desc" />);
+  const table = screen.getByRole('table');
+  expect(within(table).getAllByRole('columnheader')).toHaveLength(6);
+  fireEvent.click(within(table).getByRole('button', { name: 'Voting power' }));
+  const params = new URLSearchParams(
+    navigation.replace.mock.calls[0][0].split('?')[1],
+  );
+  expect(Object.fromEntries(params)).toEqual({
+    s: 'ada',
+    on_chain: 'inactive',
+    page: '1',
+    sort: 'voting_power',
+    order: 'asc',
+  });
+  rerender(<DRepsTable sort="voting_power" order="asc" />);
+  expect(
+    within(table).getByRole('columnheader', { name: 'Voting power' }),
+  ).toHaveAttribute('aria-sort', 'ascending');
+  fireEvent.click(within(table).getByRole('button', { name: 'Voting power' }));
+  expect(navigation.replace.mock.lastCall?.[0]).toContain('order=desc');
+  for (const [name, key] of [
+    ['Live stake', 'live_stake'],
+    ['Delegators', 'delegators'],
+    ['Votes', 'votes'],
+  ]) {
+    fireEvent.click(within(table).getByRole('button', { name }));
+    const next = new URLSearchParams(
+      navigation.replace.mock.lastCall?.[0].split('?')[1],
+    );
+    expect(next.get('page')).toBe('1');
+    expect(next.get('sort')).toBe(key);
+    expect(next.get('order')).toBe('desc');
+  }
+});
+
+test('cards contain the identity followed by four labelled figure pairs', () => {
+  render(<DRepsTable />);
+  const card = screen.getByTestId(`drep-id-${mockDReps.data[2].view}-card`);
+  expect(
+    within(card).getByRole('heading', { level: 3, name: 'YUTA' }),
+  ).toBeInTheDocument();
+  expect([...card.querySelectorAll('dt')].map((n) => n.textContent)).toEqual([
+    'Voting power',
+    'Live stake',
+    'Delegators',
+    'Votes',
+  ]);
+  expect(card.querySelectorAll('dd')).toHaveLength(4);
+});
+
+test('retired and script-based identities expose their textual status and marks', () => {
+  const drep = mockDReps.data[2];
+  const original = { ...drep };
+  Object.assign(drep, { active: true, retired: true, type: 'scripted' });
+  try {
+    const { rerender } = render(<DRepsTable includeRetired="true" />);
+    const status = row(drep.view).querySelector(
+      'td:nth-child(2)',
+    ) as HTMLElement;
+    expect(within(status).getByText('Inactive')).toBeInTheDocument();
+    expect(within(status).getByText('Retired')).toBeInTheDocument();
+    expect(within(status).getByText('Script-based')).toBeInTheDocument();
+    expect(status.querySelectorAll('[data-mark]')).toHaveLength(3);
+    rerender(<DRepsTable />);
+    expect(
+      within(row(drep.view)).queryByText('Retired'),
+    ).not.toBeInTheDocument();
+  } finally {
+    Object.assign(drep, original);
+  }
+});
+
+test('exact currency is keyboard focusable and exposed to assistive technology', () => {
+  render(<DRepsTable />);
+  const exact = within(row(mockDReps.data[0].view)).getAllByRole('img', {
+    name: '₳ 131,769,490.12',
+  });
+  expect(exact).toHaveLength(2);
+  expect(exact[0]).toHaveAttribute('tabindex', '0');
+  expect(exact[0]).toHaveTextContent('₳ 131.77M');
+});
+
+test('paging preserves the URL and waits for the new response before focusing the result count', async () => {
+  mockDReps.totalPages = 5;
+  navigation.params = 's=ada&sort=votes&order=asc&page=1';
+  const { rerender } = render(
+    <DRepsTable resultCountState={parseDirectoryState({})} />,
+  );
+  try {
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(navigation.replace).toHaveBeenCalledWith(
+      '/en/dreps/list?s=ada&sort=votes&order=asc&page=2',
+      { scroll: false },
+    );
+    expect(document.activeElement).not.toBe(
+      document.getElementById('directory-result-count'),
+    );
+    mockDReps.currentPage = 2;
+    rerender(
+      <DRepsTable
+        page={2}
+        resultCountState={parseDirectoryState({ page: '2' })}
+      />,
+    );
+    await waitFor(() =>
+      expect(document.getElementById('directory-result-count')).toHaveFocus(),
+    );
+  } finally {
+    mockDReps.currentPage = 1;
+    mockDReps.totalPages = 1;
+  }
+});
+
+test('loading, empty and failed responses stay usable without pagination', () => {
+  const original = mockDReps.data;
+  queryResult.loading = true;
+  const { rerender } = render(<DRepsTable />);
+  expect(screen.getByLabelText('Loading DReps')).toBeInTheDocument();
+  queryResult.loading = false;
+  mockDReps.data = [];
+  rerender(<DRepsTable />);
+  expect(screen.getByText('No DReps to show for now...')).toBeInTheDocument();
+  queryResult.error = true;
+  rerender(<DRepsTable />);
+  expect(screen.getByRole('alert')).toHaveTextContent('An error occurred');
+  expect(
+    screen.queryByRole('navigation', { name: 'Pagination' }),
+  ).not.toBeInTheDocument();
+  mockDReps.data = original;
+  queryResult.error = false;
+});
+
+test('a broken metadata picture falls back to initials, including non-Latin scripts', () => {
+  const drep = mockDReps.data[2];
+  Object.assign(drep, {
+    given_name: '山田 太郎',
+    metadata: {
+      json_metadata: {
+        body: { image: { contentUrl: 'https://example.test/avatar.png' } },
+      },
+    },
+  });
+  try {
+    render(<DRepsTable />);
+    const entry = row(drep.view);
+    const image = entry.querySelector('img')!;
+    expect(image).toHaveAttribute('alt', '');
+    fireEvent.error(image);
+    expect(entry.querySelector('img')).toBeNull();
+    expect(within(entry).getByText('山太')).toBeInTheDocument();
+    expect(
+      within(entry).getByRole('link', { name: '山田 太郎' }),
+    ).toHaveAttribute('href', `/en/dreps/${drep.view}`);
+  } finally {
+    drep.given_name = 'YUTA';
+    Reflect.deleteProperty(drep, 'metadata');
+  }
+});
+
+test.each([null, undefined, 42, false, {}, [], '  '])(
+  'malformed or blank metadata name %j uses the missing-name fallback',
+  (name) => {
+    expect(drepListName(name)).toBeNull();
+    expect(drepInitials(name)).toBe('—');
+  },
+);
+
+test('table and card semantics have no detectable accessibility violations', async () => {
+  const { container } = render(
+    <DRepsTable resultCountState={parseDirectoryState({})} />,
+  );
+  await expectNoAxeViolations(container);
 });

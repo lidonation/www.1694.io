@@ -167,7 +167,8 @@
     "pageSummary": "Ukurasa {page} kati ya {pageCount} · {pageSize} kwa kila ukurasa",
     "noNameProvided": "Hakuna jina lililotolewa",
     "clearSearch": "Futa utafutaji",
-    "labelledValue": "{label}: <value></value>"
+    "labelledValue": "{label}: <value></value>",
+    "pagePosition": "Ukurasa {page} kati ya {pageCount}"
   },
   "feedback": {
     "mainnet": "Mainnet",
@@ -711,6 +712,24 @@
     "turnout": "Ushiriki wa DReps",
     "turnoutNote": "Sehemu ya nguvu ya kura ya DReps hai iliyopiga kura, wastani wa hatua za utawala zilizofungwa katika vipindi {epochs} vilivyopita",
     "showAll": "Onyesha takwimu zote",
-    "showFewer": "Onyesha takwimu chache"
+    "showFewer": "Onyesha takwimu chache",
+    "list": {
+      "drep": "DRep",
+      "status": "Hali",
+      "power": "Nguvu ya kura",
+      "stake": "Hisa za sasa",
+      "delegators": "Wanaokabidhi",
+      "votes": "Kura",
+      "noName": "Jina halijatolewa",
+      "active": "Hai",
+      "inactive": "Si hai",
+      "retired": "Amestaafu",
+      "scripted": "Ya hati",
+      "automatic": "Chaguo la kiotomatiki",
+      "notPerson": "Si mtu: kura isiyobadilika kwa kila hatua",
+      "copy": "Nakili ID ya DRep (CIP-129)",
+      "caption": "Orodha ya DRep",
+      "loading": "Inapakia DRep"
+    }
   }
 }

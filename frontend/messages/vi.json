@@ -167,7 +167,8 @@
     "pageSummary": "Trang {page}/{pageCount} · {pageSize} mục mỗi trang",
     "noNameProvided": "Chưa có tên",
     "clearSearch": "Xóa tìm kiếm",
-    "labelledValue": "{label}: <value></value>"
+    "labelledValue": "{label}: <value></value>",
+    "pagePosition": "Trang {page} trên {pageCount}"
   },
   "feedback": {
     "mainnet": "Mainnet",
@@ -711,6 +712,24 @@
     "turnout": "Tỷ lệ DRep tham gia",
     "turnoutNote": "Tỷ lệ quyền biểu quyết của DRep đang hoạt động đã bỏ phiếu, tính trung bình trên các hành động quản trị kết thúc trong {epochs} epoch gần nhất",
     "showAll": "Hiện tất cả số liệu",
-    "showFewer": "Hiện ít số liệu hơn"
+    "showFewer": "Hiện ít số liệu hơn",
+    "list": {
+      "drep": "DRep",
+      "status": "Trạng thái",
+      "power": "Quyền biểu quyết",
+      "stake": "Stake hiện tại",
+      "delegators": "Người ủy quyền",
+      "votes": "Phiếu bầu",
+      "noName": "Chưa cung cấp tên",
+      "active": "Hoạt động",
+      "inactive": "Không hoạt động",
+      "retired": "Đã nghỉ",
+      "scripted": "Dựa trên tập lệnh",
+      "automatic": "Tùy chọn tự động",
+      "notPerson": "Không phải cá nhân: phiếu cố định cho mọi hành động",
+      "copy": "Sao chép ID DRep (CIP-129)",
+      "caption": "Danh sách DRep",
+      "loading": "Đang tải DRep"
+    }
   }
 }
