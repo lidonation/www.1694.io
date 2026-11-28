@@ -16,7 +16,6 @@ import {
   formatPercentChange,
   isVotingOptionView,
   liveStakeChangePercent,
-  votingOptionLabel,
 } from '@/lib/drepDisplay';
 import {
   drepInitials,
@@ -252,10 +251,14 @@ export default function DRepsTable(props: DRepsTableProps) {
   const { dRep: offPageDRep } = useGetSingleDRepQuery(
     offPageId && !isVotingOptionView(offPageId) ? offPageId : undefined,
   );
-  function offPageName(id: string) {
+  function automaticName(id: string) {
     if (id === AutomatedVotingOptionDelegationId.abstain) return t('abstain');
     if (id === AutomatedVotingOptionDelegationId.no_confidence)
       return t('noConfidence');
+    return t('automatic');
+  }
+  function offPageName(id: string) {
+    if (isVotingOptionView(id)) return automaticName(id);
     return drepListName(offPageDRep?.drep_name) || shortenDRepId(id);
   }
   function rowClassName(drep: DirectoryDRep) {
@@ -340,14 +343,16 @@ export default function DRepsTable(props: DRepsTableProps) {
     const unavailable = drep.metadataStatus === 'unavailable';
     const givenName = unavailable ? '' : drepListName(drep.given_name);
     const missingName = unavailable ? t('nameNotLoaded') : t('noName');
-    const name = option
-      ? votingOptionLabel(drep.view) || t('automatic')
-      : givenName || missingName;
+    const name = option ? automaticName(drep.view) : givenName || missingName;
+    // A DRep-authored name keeps its unknown source language; UI copy does not.
+    const original = !option && Boolean(givenName);
     const nameLink = (
       <Link
         href={`/dreps/${drep.view}`}
         prefetch={false}
         dir="auto"
+        lang={original ? '' : undefined}
+        translate={original ? 'no' : undefined}
         {...directoryProfileLink(drep.view)}
         className={cx(
           'type-body-strong rounded-small min-w-0 hover:underline',
@@ -569,7 +574,17 @@ export default function DRepsTable(props: DRepsTableProps) {
             className="type-body-strong text-text-primary wrap-anywhere"
             dir="auto"
           >
-            {t('delegatesTo', { name: offPageName(offPageId) })}
+            {t.rich('delegatesTo', {
+              name: offPageName(offPageId),
+              source: (chunks) =>
+                isVotingOptionView(offPageId) ? (
+                  chunks
+                ) : (
+                  <span lang="" translate="no" dir="auto">
+                    {chunks}
+                  </span>
+                ),
+            })}
           </p>
           <p className="type-body-small text-text-secondary mt-1">
             {t('notOnPage')}

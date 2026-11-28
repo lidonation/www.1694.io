@@ -16,6 +16,8 @@ changes.
 
 ### Added
 
+- Draft directory recovery translations in German, Swahili, Vietnamese, Japanese and Simplified Chinese; ICU result plurals, consistent German voting-power terminology, localized automatic options and unchanged source-language DRep names. Community review is still pending (#299).
+
 - Shared governance tally contract, action/security eligibility, exact-epoch thresholds and batch vote facts across Votes, timelines, voter impact and proposal detail (#320). Historical ledger distributions and committee state remain unavailable; this work is not rollout-ready.
 - Public voter Overview now has a shared mono-address frame, locale-preserving navigation, explicit delegation kinds, safe history links, copy feedback and distinct loading, retry, not-found and unavailable states. Voter routes are explicitly nonindexed; verified lifetime summary totals remain unavailable (#309).
 

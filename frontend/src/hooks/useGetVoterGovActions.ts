@@ -7,10 +7,19 @@ import { VoterGovActions } from '../../types/api';
 export const useGetVoterGovActionsQuery = (
   voterIdentity: string,
   page?: number,
+  drep?: string,
+  perPage?: number,
 ) => {
   const { data, isLoading } = useQuery<VoterGovActions>({
-    queryKey: [QUERY_KEYS.getVoterGovActions, voterIdentity, page],
-    queryFn: async () => await getVoterGovActions(voterIdentity, page),
+    queryKey: [
+      QUERY_KEYS.getVoterGovActions,
+      voterIdentity,
+      page,
+      drep,
+      perPage,
+    ],
+    queryFn: ({ signal }) =>
+      getVoterGovActions(voterIdentity, page, drep, perPage, signal),
     enabled: !!voterIdentity,
     refetchOnWindowFocus: false,
   });
