@@ -20,7 +20,7 @@ function page() {
   const { govActions, isGovActionsLoading } = useGetDRepGovActionsVotesQuery(
     drepid.toString(),
     currentPage,
-    10,
+    5,
   );
 
   if (isGovActionsLoading) {
