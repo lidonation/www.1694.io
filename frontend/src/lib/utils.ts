@@ -112,15 +112,18 @@ export function formatAsCurrency(
   return numberAmount.toLocaleString('en-US');
 }
 
-export const handleCopyText = (
+export const handleCopyText = async (
   text: string,
   addSuccessAlert?: (message: string) => void,
-) => {
-  navigator.clipboard.writeText(text).then(() => {
-    if (addSuccessAlert) {
-      addSuccessAlert('Copied!');
-    }
-  });
+  onFailure?: (error: unknown) => void,
+): Promise<void> => {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch (error) {
+    onFailure?.(error);
+    return;
+  }
+  addSuccessAlert?.('Copied!');
 };
 
 export const formatNumberTimeToReadable = (
