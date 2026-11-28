@@ -702,6 +702,15 @@
       "showUnknown": "DReps anzeigen",
       "chip": "{label}: {value}",
       "applied": "Angewendete Filter"
-    }
+    },
+    "figuresLoading": "Governance-Kennzahlen werden geladen…",
+    "concentration": "Konzentration der Stimmkraft",
+    "concentrationNote": "Anteil der an DReps delegierten Stimmkraft, den die größten DReps halten",
+    "top": "Top {count}",
+    "addresses": "Adressen, die an DReps delegieren",
+    "turnout": "DRep-Beteiligung",
+    "turnoutNote": "Anteil der aktiven DRep-Stimmkraft, der abgestimmt hat, im Durchschnitt der Governance-Aktionen, die in den letzten {epochs} Epochen endeten",
+    "showAll": "Alle Kennzahlen anzeigen",
+    "showFewer": "Weniger Kennzahlen anzeigen"
   }
 }

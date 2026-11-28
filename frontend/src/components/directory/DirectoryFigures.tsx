@@ -1,0 +1,205 @@
+'use client';
+
+import { useState } from 'react';
+import { useFormatter, useNow, useTranslations } from 'next-intl';
+import { useGetMetricsQuery } from '@/hooks/useGetMetricsQuery';
+import { Button } from '@/components/ui/Button';
+import { Skeleton } from '@/components/ui/LoadingPlaceholder';
+import { cx } from '@/components/ui/classes';
+import {
+  ActiveDRepsFigure,
+  MetricRow,
+  MetricValue,
+  MetricsSource,
+  VotingPowerFigure,
+  formatCount,
+  phoneFoldClass,
+  type PhoneFold,
+} from '@/components/metrics/GovernanceFigures';
+import type { Metrics } from '../../../types/commonTypes';
+
+const TURNOUT_WINDOW_EPOCHS = 6;
+const tiers = [
+  ['top10', 10],
+  ['top25', 25],
+  ['top50', 50],
+  ['top100', 100],
+] as const;
+
+const isShare = (value: unknown): value is number =>
+  typeof value === 'number' && value >= 0 && value <= 100;
+
+const figure = 'py-space-4 border-border-subtle break-inside-avoid';
+const caption = 'type-caption text-text-secondary';
+
+function ConcentrationFigure({
+  metrics,
+  loading,
+}: {
+  metrics?: Metrics;
+  loading: boolean;
+}) {
+  const t = useTranslations('directory');
+  const format = useFormatter();
+  const shares = metrics?.votingPowerConcentration;
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-1">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <p className="type-body text-text-secondary min-w-0 wrap-anywhere">
+            {t('concentration')}
+          </p>
+          {loading || shares ? null : <MetricValue>—</MetricValue>}
+        </div>
+        <p className={caption}>{t('concentrationNote')}</p>
+      </div>
+      {loading || shares ? (
+        <dl className="flex flex-col gap-2">
+          {tiers.map(([key, count]) => {
+            const share = shares?.[key];
+            return (
+              <div
+                key={key}
+                className="type-body-small text-text-secondary flex items-center gap-3"
+              >
+                <dt className="min-w-14 shrink-0">{t('top', { count })}</dt>
+                <dd className="flex min-w-0 flex-1 items-center gap-3">
+                  {loading ? (
+                    <Skeleton className="h-3 w-full" />
+                  ) : (
+                    <>
+                      <span
+                        aria-hidden="true"
+                        className="bg-border-subtle h-2 min-w-0 flex-1 overflow-hidden rounded-full"
+                      >
+                        <span
+                          data-concentration-bar={key}
+                          className="bg-action-primary block h-full"
+                          style={{ width: `${isShare(share) ? share : 0}%` }}
+                        />
+                      </span>
+                      <span className="text-text-primary min-w-10 text-end tabular-nums">
+                        {isShare(share)
+                          ? format.number(share / 100, {
+                              style: 'percent',
+                              maximumFractionDigits: 0,
+                            })
+                          : '—'}
+                      </span>
+                    </>
+                  )}
+                </dd>
+              </div>
+            );
+          })}
+        </dl>
+      ) : null}
+    </div>
+  );
+}
+
+export function DirectoryFigures() {
+  const t = useTranslations('directory');
+  const format = useFormatter();
+  const {
+    metrics,
+    isMetricsLoading: loading,
+    isMetricsError: error,
+  } = useGetMetricsQuery();
+  const now = useNow({ updateInterval: 60000 }).getTime();
+  const [open, setOpen] = useState(false);
+  const data = error || loading ? undefined : metrics;
+  const fold: PhoneFold = open ? 'open' : 'closed';
+  const turnout = data?.drepTurnout?.percentage;
+  return (
+    <div className="flex min-w-0 flex-col">
+      {loading ? (
+        <p role="status" className="type-body-small text-text-secondary mb-3">
+          {t('figuresLoading')}
+        </p>
+      ) : null}
+      <div
+        aria-busy={loading}
+        className="border-border-subtle before:bg-accent gap-x-space-7 relative border-t before:absolute before:-top-0.5 before:h-0.75 before:w-10 md:columns-2 lg:grid lg:columns-auto lg:grid-cols-3 lg:grid-rows-[auto_auto_1fr]"
+      >
+        <div data-figure="active" className={cx(figure, 'lg:col-start-1')}>
+          <ActiveDRepsFigure metrics={data} loading={loading} />
+        </div>
+        <div
+          data-figure="voting"
+          className={cx(
+            figure,
+            'border-t lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:border-t-0',
+          )}
+        >
+          <VotingPowerFigure
+            metrics={data}
+            loading={loading}
+            breakdownFold={fold}
+          />
+        </div>
+        <div
+          data-figure="concentration"
+          data-phone-fold={fold}
+          className={cx(
+            figure,
+            'border-t md:break-before-column md:border-t-0 lg:col-start-3 lg:row-span-3 lg:row-start-1',
+            phoneFoldClass(fold),
+          )}
+        >
+          <ConcentrationFigure metrics={data} loading={loading} />
+        </div>
+        <div
+          data-figure="addresses"
+          data-phone-fold={fold}
+          className={cx(
+            figure,
+            'border-t lg:col-start-1 lg:row-start-2',
+            phoneFoldClass(fold),
+          )}
+        >
+          <dl>
+            <MetricRow label={t('addresses')} loading={loading}>
+              {formatCount(data?.totalRegisteredStakeAddresses, format)}
+            </MetricRow>
+          </dl>
+        </div>
+        <div
+          data-figure="turnout"
+          data-phone-fold={fold}
+          className={cx(
+            figure,
+            'border-t lg:col-start-1 lg:row-start-3',
+            phoneFoldClass(fold),
+          )}
+        >
+          <dl>
+            <MetricRow label={t('turnout')} loading={loading}>
+              {isShare(turnout)
+                ? format.number(turnout / 100, {
+                    style: 'percent',
+                    maximumFractionDigits: 0,
+                  })
+                : '—'}
+            </MetricRow>
+          </dl>
+          <p className={cx(caption, 'mt-1')}>
+            {t('turnoutNote', { epochs: TURNOUT_WINDOW_EPOCHS })}
+          </p>
+        </div>
+      </div>
+      <div className="border-border-subtle border-t py-2 md:hidden">
+        <Button
+          variant="text"
+          aria-expanded={open}
+          onClick={() => setOpen((value) => !value)}
+        >
+          {t(open ? 'showFewer' : 'showAll')}
+        </Button>
+      </div>
+      <div className="mt-space-3 flex flex-col items-start gap-x-3 gap-y-2 md:flex-row md:flex-wrap md:items-center">
+        <MetricsSource metrics={data} loading={loading} now={now} />
+      </div>
+    </div>
+  );
+}

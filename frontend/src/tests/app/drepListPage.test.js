@@ -23,8 +23,8 @@ vi.mock('@/navigation', () => ({
     </a>
   ),
 }));
-vi.mock('@/components/atoms/DRepsMetrics', () => ({
-  default: () => <div data-testid="metrics" />,
+vi.mock('@/components/directory/DirectoryFigures', () => ({
+  DirectoryFigures: () => <div data-testid="figures" />,
 }));
 vi.mock('@/components/molecules/DirectoryToolbar', () => ({
   default: () => <div data-testid="toolbar" />,
@@ -78,6 +78,11 @@ test('localized frame has one H1, exact board lead, overview link, shared breadc
       (n) => n.dataset.directorySlot,
     ),
   ).toEqual(['governance-figures', 'discovery-toolbar', 'directory-results']);
+  expect(
+    within(
+      container.querySelector('[data-directory-slot="governance-figures"]'),
+    ).getByTestId('figures'),
+  ).toBeInTheDocument();
   expect(screen.getByTestId('table')).toHaveAttribute('data-page', '1');
   expect(screen.getByTestId('table')).toHaveAttribute(
     'data-sort',

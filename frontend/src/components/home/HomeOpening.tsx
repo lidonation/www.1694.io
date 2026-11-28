@@ -6,17 +6,15 @@ import { useRouter } from '@/navigation';
 import { headerDestinations as routes } from '@/components/layout/header.types';
 import { useGetMetricsQuery } from '@/hooks/useGetMetricsQuery';
 import { isMetricsStale } from '@/lib/metricsFreshness';
-import { CONFIGURED_NETWORK } from '@/constants/urls';
 import { SearchField } from '@/components/ui/SearchField';
 import { Button } from '@/components/ui/Button';
 import { Link } from '@/components/ui/Link';
-import { Badge } from '@/components/ui/Badge';
 import { Alert } from '@/components/ui/Alert';
-import { NetworkLabel } from '@/components/ui/NetworkLabel';
 import {
   ActiveDRepsFigure,
   VotingPowerFigure,
   MetricRow,
+  MetricsSource,
   formatCount,
   shortAda,
 } from '@/components/metrics/GovernanceFigures';
@@ -56,32 +54,6 @@ export function GovernanceOutlook() {
   const data = error || loading ? undefined : metrics;
   const stale = !loading && !error && isMetricsStale(data, now);
   const live = !stale && !loading && !error && (data?.liveProposals ?? 0) > 0;
-  const updatedAt = data?.updatedAt ? Date.parse(data.updatedAt) : NaN;
-  const knownTime = Number.isFinite(updatedAt) && updatedAt <= now;
-  let provenance: React.ReactNode;
-  if (data?.updatedAt && knownTime && typeof data.epoch === 'number') {
-    provenance = (
-      <time
-        dateTime={data.updatedAt}
-        title={format.dateTime(updatedAt, {
-          dateStyle: 'medium',
-          timeStyle: 'short',
-          timeZone: 'UTC',
-        })}
-      >
-        {t('updated', {
-          epoch: data.epoch,
-          relative: format.relativeTime(updatedAt, now),
-        })}
-      </time>
-    );
-  } else {
-    const epoch =
-      typeof data?.epoch === 'number'
-        ? t('epochLabel', { epoch: data.epoch })
-        : t('unknownEpoch');
-    provenance = `${epoch} · ${t('unknownUpdate')}`;
-  }
   return (
     <section
       aria-labelledby="governance-outlook"
@@ -145,16 +117,12 @@ export function GovernanceOutlook() {
         </div>
       ) : null}
       <div className="mt-space-4 flex flex-col items-start gap-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="type-caption text-text-secondary">
-            {t('source')}
-          </span>
-          <NetworkLabel network={CONFIGURED_NETWORK} />
-          {stale ? <Badge kind="warning">{t('stale')}</Badge> : null}
-        </div>
-        {!loading ? (
-          <p className="type-caption text-text-secondary">{provenance}</p>
-        ) : null}
+        <MetricsSource
+          metrics={data}
+          loading={loading}
+          stale={stale}
+          now={now}
+        />
         {stale ? (
           <>
             <p className="type-body-small text-text-secondary">

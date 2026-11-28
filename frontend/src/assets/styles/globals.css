@@ -344,31 +344,6 @@ table.dreps-table .drep_always_no_confidence > td {
   @apply text-primary-400;
 }
 
-.drep_metrics {
-  table {
-    border-collapse: collapse;
-  }
-
-  table tr:first-child,
-  table tr:not(:last-child) {
-    border-top: 0;
-    border-bottom: 1px solid #e0e0e0;
-  }
-
-  table tr:last-child {
-    border-bottom: 0;
-  }
-
-  table tr td:first-child,
-  table tr td:not(:last-child) {
-    border-right: 1px solid #e0e0e0;
-  }
-
-  table tr td:last-child {
-    border-right: 0;
-  }
-}
-
 .shell-container {
   --shell-margin: 16px;
   width: calc(100% - 2 * var(--shell-margin));

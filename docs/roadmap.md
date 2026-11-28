@@ -6,6 +6,8 @@ This document tracks the iterative loops of Spec-Driven Development for the 1694
 
 ### In Progress
 
+- **Directory governance figures (#292)**: Five figures above the DRep list (active / registered DReps and voting power shared with the home Governance Outlook; voting power concentration, addresses delegating to DReps and DRep turnout from #290), folded to two on a phone, with the source and update line. Stale variant stays #296; community translation review stays #299. Not deployed. See [figures contract](specs/directory-figures.md).
+
 - **Directory frame (#291)**: Public server-seeded list, localized metadata/frame, live count and URL-only state implemented locally. Existing metrics, toolbar and rows remain for #292–294; community translation review stays #299. Not deployed. See [directory frame contract](implementation/291-directory-frame.md).
 - **Directory search, filters and sort (#293)**: Shared 2.0 controls in place of the MUI toolbar: search with a clear button, a filter row from 1024 px, a Filters sheet with a pending total and removable chips below, and one sort select. Canonical/robots policy per list variant. See [notes](implementation/293-directory-toolbar.md). Penpot parity, column-heading sort (#294) and translation review (#299) remain.
 

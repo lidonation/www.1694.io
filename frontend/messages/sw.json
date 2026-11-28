@@ -702,6 +702,15 @@
       "showUnknown": "Onyesha DReps",
       "chip": "{label}: {value}",
       "applied": "Vichujio vilivyotumika"
-    }
+    },
+    "figuresLoading": "Inapakia takwimu za utawala…",
+    "concentration": "Mkusanyiko wa nguvu ya kura",
+    "concentrationNote": "Sehemu ya nguvu ya kura iliyokabidhiwa kwa DReps inayoshikiliwa na DReps wakubwa zaidi",
+    "top": "{count} bora",
+    "addresses": "Anwani zinazokabidhi kwa DReps",
+    "turnout": "Ushiriki wa DReps",
+    "turnoutNote": "Sehemu ya nguvu ya kura ya DReps hai iliyopiga kura, wastani wa hatua za utawala zilizofungwa katika vipindi {epochs} vilivyopita",
+    "showAll": "Onyesha takwimu zote",
+    "showFewer": "Onyesha takwimu chache"
   }
 }

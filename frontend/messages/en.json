@@ -702,6 +702,15 @@
       "showUnknown": "Show DReps",
       "chip": "{label}: {value}",
       "applied": "Applied filters"
-    }
+    },
+    "figuresLoading": "Loading governance figures…",
+    "concentration": "Voting power concentration",
+    "concentrationNote": "Share of the voting power delegated to DReps that the largest DReps hold",
+    "top": "Top {count}",
+    "addresses": "Addresses delegating to DReps",
+    "turnout": "DRep turnout",
+    "turnoutNote": "Share of active DRep voting power that voted, averaged over the governance actions that closed in the last {epochs} epochs",
+    "showAll": "Show all figures",
+    "showFewer": "Show fewer figures"
   }
 }

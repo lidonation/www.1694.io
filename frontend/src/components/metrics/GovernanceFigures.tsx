@@ -4,6 +4,16 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { shortNumberWithAnnotation } from '@/lib/utils';
 import type { Metrics } from '../../../types/commonTypes';
 import { Skeleton } from '@/components/ui/LoadingPlaceholder';
+import { Badge } from '@/components/ui/Badge';
+import { NetworkLabel } from '@/components/ui/NetworkLabel';
+import { cx } from '@/components/ui/classes';
+import { CONFIGURED_NETWORK } from '@/constants/urls';
+
+export type PhoneFold = 'open' | 'closed';
+
+/** Below 768 px a closed fold is out of the layout and the accessibility tree. */
+export const phoneFoldClass = (fold?: PhoneFold) =>
+  fold === 'closed' && 'max-md:hidden';
 
 export function MetricValue({
   loading,
@@ -124,9 +134,11 @@ const parts = [
 export function VotingPowerFigure({
   metrics,
   loading,
+  breakdownFold,
 }: {
   metrics?: Metrics;
   loading?: boolean;
+  breakdownFold?: PhoneFold;
 }) {
   const t = useTranslations('homeOpening');
   const format = useFormatter();
@@ -143,56 +155,117 @@ export function VotingPowerFigure({
           {shortAda(power?.total, format)}
         </MetricRow>
       </dl>
-      {loading ? (
-        <Skeleton className="h-2 w-full" />
-      ) : (
-        <div
-          aria-hidden="true"
-          className="bg-border-subtle flex h-2 overflow-hidden rounded-full"
-        >
-          {parts.map(([key, , colour]) => (
-            <span
-              key={key}
-              data-voting-segment={key}
-              className={colour}
-              style={{
-                width: `${valid && sum > 0 ? (power[key] / sum) * 100 : 0}%`,
-              }}
-            />
-          ))}
-        </div>
-      )}
-      <dl className="flex flex-col gap-1">
-        {parts.map(([key, label, colour]) => (
+      <div
+        data-voting-breakdown=""
+        data-phone-fold={breakdownFold}
+        className={cx('flex flex-col gap-2', phoneFoldClass(breakdownFold))}
+      >
+        {loading ? (
+          <Skeleton className="h-2 w-full" />
+        ) : (
           <div
-            key={key}
-            className="type-body-small text-text-secondary flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1"
+            aria-hidden="true"
+            className="bg-border-subtle flex h-2 overflow-hidden rounded-full"
           >
-            <dt className="flex min-w-0 items-baseline gap-2">
+            {parts.map(([key, , colour]) => (
               <span
-                aria-hidden="true"
-                className={`size-2 shrink-0 ${colour}`}
+                key={key}
+                data-voting-segment={key}
+                className={colour}
+                style={{
+                  width: `${valid && sum > 0 ? (power[key] / sum) * 100 : 0}%`,
+                }}
               />
-              <span className="wrap-anywhere">
-                {t(label)} ·{' '}
-                {valid
-                  ? format.number(power[key] / (sum || 1), {
-                      style: 'percent',
-                      maximumFractionDigits: 0,
-                    })
-                  : '—'}
-              </span>
-            </dt>
-            <dd className="text-text-primary tabular-nums">
-              {loading ? (
-                <Skeleton className="h-5 w-20" />
-              ) : (
-                shortAda(valid ? power[key] : null, format)
-              )}
-            </dd>
+            ))}
           </div>
-        ))}
-      </dl>
+        )}
+        <dl className="flex flex-col gap-1">
+          {parts.map(([key, label, colour]) => (
+            <div
+              key={key}
+              className="type-body-small text-text-secondary flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1"
+            >
+              <dt className="flex min-w-0 items-baseline gap-2">
+                <span
+                  aria-hidden="true"
+                  className={`size-2 shrink-0 ${colour}`}
+                />
+                <span className="wrap-anywhere">
+                  {t(label)}
+                  {loading ? null : (
+                    <>
+                      {' '}
+                      ·{' '}
+                      {valid
+                        ? format.number(power[key] / (sum || 1), {
+                            style: 'percent',
+                            maximumFractionDigits: 0,
+                          })
+                        : '—'}
+                    </>
+                  )}
+                </span>
+              </dt>
+              <dd className="text-text-primary tabular-nums">
+                {loading ? (
+                  <Skeleton className="h-5 w-20" />
+                ) : (
+                  shortAda(valid ? power[key] : null, format)
+                )}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
     </div>
+  );
+}
+
+export function MetricsSource({
+  metrics,
+  loading,
+  stale,
+  now,
+}: {
+  metrics?: Metrics;
+  loading?: boolean;
+  stale?: boolean;
+  now: number;
+}) {
+  const t = useTranslations('homeOpening');
+  const format = useFormatter();
+  const updatedAt = metrics?.updatedAt ? Date.parse(metrics.updatedAt) : NaN;
+  const epoch = typeof metrics?.epoch === 'number' ? metrics.epoch : null;
+  const dated =
+    metrics?.updatedAt && Number.isFinite(updatedAt) && updatedAt <= now;
+  return (
+    <>
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="type-caption text-text-secondary">{t('source')}</span>
+        <NetworkLabel network={CONFIGURED_NETWORK} />
+        {stale ? <Badge kind="warning">{t('stale')}</Badge> : null}
+      </div>
+      {loading ? null : (
+        <p className="type-caption text-text-secondary">
+          {dated && epoch !== null ? (
+            <time
+              dateTime={metrics.updatedAt ?? undefined}
+              title={format.dateTime(updatedAt, {
+                dateStyle: 'medium',
+                timeStyle: 'short',
+                timeZone: 'UTC',
+              })}
+            >
+              {t('updated', {
+                epoch,
+                relative: format.relativeTime(updatedAt, now),
+              })}
+            </time>
+          ) : (
+            `${epoch === null ? t('unknownEpoch') : t('epochLabel', { epoch })} · ${t('unknownUpdate')}`
+          )}
+        </p>
+      )}
+    </>
   );
 }
