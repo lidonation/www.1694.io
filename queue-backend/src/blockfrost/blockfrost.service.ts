@@ -17,7 +17,6 @@ interface RequestOptions {
   data?: any;
   headers?: Record<string, string>;
   live?: boolean;
-  baseUrl?: string;
   responseType?: 'json' | 'arraybuffer';
 }
 
@@ -26,7 +25,7 @@ export class BlockfrostService {
   private readonly logger = new Logger(BlockfrostService.name);
   private readonly primaryConfig: BlockfrostConfig;
   private readonly fallbackConfig?: BlockfrostConfig;
-  private readonly ipfsProjectId: string;
+  private readonly ipfsGatewayUrl: string;
 
   constructor(
     private readonly configService: ConfigService,
@@ -85,21 +84,27 @@ export class BlockfrostService {
             ) || '',
         };
 
-    this.ipfsProjectId =
-      this.configService.get<string>('BLOCKFROST_IPFS_PROJECT_ID') ||
-      this.configService.get<string>('BLOCKFROST_NETWORK_PROJECT_ID') ||
-      '';
+    this.ipfsGatewayUrl = this.gatewayBase(
+      this.configService.get<string>('IPFS_GATEWAY_URL')?.trim(),
+    );
     this.logger.log(
       `Cardano routing configured gateway=${Boolean(gatewayUrl)} fallbackIndependent=${Boolean(this.fallbackConfig?.url) && this.scope(this.primaryConfig, { method: 'GET', endpoint: '' }) !== this.scope(this.fallbackConfig, { method: 'GET', endpoint: '' })}`,
     );
   }
 
+  private gatewayBase(value?: string): string {
+    if (!value) return '';
+    try {
+      const url = new URL(value);
+      if (!['https:', 'http:'].includes(url.protocol)) throw new Error();
+      return url.toString().replace(/\/+$/, '');
+    } catch {
+      throw new Error('IPFS_GATEWAY_URL must be an http or https URL');
+    }
+  }
+
   private scope(config: BlockfrostConfig, options: RequestOptions): string {
-    const route = options.baseUrl
-      ? 'ipfs'
-      : config === this.primaryConfig
-        ? 'primary'
-        : 'fallback';
+    const route = config === this.primaryConfig ? 'primary' : 'fallback';
     return this.budget.scope(
       route,
       options.headers?.project_id || config.projectId,
@@ -135,7 +140,7 @@ export class BlockfrostService {
         batchAdmission();
         await this.budget.acquire(scope, inBatch());
         try {
-          const url = (options.baseUrl || config.url) + options.endpoint;
+          const url = config.url + options.endpoint;
           const settings = {
             headers: { project_id: config.projectId, ...options.headers },
             timeout: 30000,
@@ -196,10 +201,7 @@ export class BlockfrostService {
       }
     };
     return options.method === 'GET' && !options.live
-      ? staged(
-          `request:${scope}:${options.baseUrl || config.url}:${options.endpoint}`,
-          dispatch,
-        )
+      ? staged(`request:${scope}:${config.url}:${options.endpoint}`, dispatch)
       : dispatch();
   }
 
@@ -426,15 +428,30 @@ export class BlockfrostService {
     });
   }
 
+  // The cluster gateway is our own service: it has no provider quota, and its
+  // failures must not defer Cardano requests. Callers fall back to public gateways.
   async getIpfsContent(ipfsPath: string): Promise<Buffer> {
-    return this.makeRequest(
-      { ...this.primaryConfig, projectId: this.ipfsProjectId },
-      {
-        method: 'GET',
-        endpoint: `/ipfs/get/${ipfsPath}`,
-        baseUrl: 'https://ipfs.blockfrost.io/api/v0',
-        responseType: 'arraybuffer',
-      },
-    );
+    if (!this.ipfsGatewayUrl)
+      throw new HttpException('IPFS gateway is not configured', 503);
+    if (
+      !/^[A-Za-z0-9]+(\/[A-Za-z0-9._~%-]+)*$/.test(ipfsPath) ||
+      ipfsPath.split('/').includes('..')
+    )
+      throw new HttpException('Invalid IPFS content path', 400);
+    try {
+      const response = await lastValueFrom(
+        this.httpService.get(`${this.ipfsGatewayUrl}/ipfs/${ipfsPath}`, {
+          timeout: 30000,
+          maxRedirects: 0,
+          responseType: 'arraybuffer',
+        }),
+      );
+      return response.data as Buffer;
+    } catch (error) {
+      throw new HttpException(
+        'IPFS gateway request failed',
+        error?.response?.status || 502,
+      );
+    }
   }
 }

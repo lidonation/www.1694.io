@@ -685,7 +685,7 @@ export class GovernanceSyncWorker extends WorkerHost {
           } catch (e) {
             if (e instanceof ProviderDeferred) throw e;
 
-            this.logger.debug('Blockfrost IPFS fetch failed');
+            this.logger.debug('Cluster IPFS fetch failed');
             continue;
           }
         } else {
