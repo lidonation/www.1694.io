@@ -109,6 +109,11 @@ frontend:
 cnpg:
   enabled: true
 
+  # Preview runs PostgreSQL 19.0 as an early trial (2026-11-28). CNPG 1.30
+  # officially supports 15 to 18 and allows pg_upgrade to 19. Production
+  # pins 18.7 in values.prod.yaml until 19.1 and CNPG 1.31.
+  imageName: "ghcr.io/cloudnative-pg/postgresql:19.0-system-trixie@sha256:04aba475dfd2ee7ad4a8ad22e77a3b5597cba7f48437ba014e9730e87d00ae4b"
+
   cluster:
     storage:
       size: "50Gi"
