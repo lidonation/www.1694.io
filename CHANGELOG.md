@@ -16,6 +16,10 @@ changes.
 
 ### Added
 
+- Row-local, announced DRep ID copy confirmation and a selectable, keyboard-dismissible full-ID panel, including clipboard-refusal recovery without a directory toast (#295).
+
+- Responsive DRep directory: six-column desktop and three-column tablet tables, phone cards, automatic-option identity/theme, stable locale profile links, exact-figure tooltips, URL heading sort and list-focused pagination (#294).
+
 - Draft German, Swahili, Vietnamese, Japanese and Simplified Chinese wallet/account translations, with six-language catalog, rendered-screen and mobile text-fit checks; native-speaker community review remains pending (#286).
 - Profile API provides a since-registration participation window, explicit current delegation and source, nullable unknown balances, share totals, previous-epoch voting power and the current epoch with delegators (#303). Unavailable historical treasury and live-stake/delegator figures remain explicitly unavailable.
 

@@ -167,7 +167,8 @@
     "pageSummary": "Seite {page} von {pageCount} · {pageSize} pro Seite",
     "noNameProvided": "Kein Name angegeben",
     "clearSearch": "Suche leeren",
-    "labelledValue": "{label}: <value></value>"
+    "labelledValue": "{label}: <value></value>",
+    "pagePosition": "Seite {page} von {pageCount}"
   },
   "feedback": {
     "mainnet": "Mainnet",
@@ -711,6 +712,32 @@
     "turnout": "DRep-Beteiligung",
     "turnoutNote": "Anteil der aktiven DRep-Stimmkraft, der abgestimmt hat, im Durchschnitt der Governance-Aktionen, die in den letzten {epochs} Epochen endeten",
     "showAll": "Alle Kennzahlen anzeigen",
-    "showFewer": "Weniger Kennzahlen anzeigen"
+    "showFewer": "Weniger Kennzahlen anzeigen",
+    "list": {
+      "drep": "DRep",
+      "status": "Status",
+      "power": "Stimmgewicht",
+      "stake": "Live-Stake",
+      "delegators": "Delegierende",
+      "votes": "Stimmen",
+      "noName": "Kein Name angegeben",
+      "active": "Aktiv",
+      "inactive": "Inaktiv",
+      "retired": "Zurückgetreten",
+      "scripted": "Skriptbasiert",
+      "automatic": "Automatische Option",
+      "notPerson": "Keine Person: feste Stimmabgabe bei jeder Aktion",
+      "caption": "DRep-Verzeichnis",
+      "loading": "DReps werden geladen"
+    },
+    "idControls": {
+      "copy": "DRep-ID kopieren",
+      "copyFor": "DRep-ID kopieren: {name}",
+      "copied": "Kopiert",
+      "copiedFor": "DRep-ID kopiert: {name}",
+      "showFor": "Vollständige DRep-ID anzeigen: {name}",
+      "title": "Vollständige DRep-ID (CIP-129)",
+      "copyFullFor": "DRep-ID von {name} im vollständigen ID-Feld kopieren"
+    }
   }
 }

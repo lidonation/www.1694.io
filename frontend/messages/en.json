@@ -167,7 +167,8 @@
     "pageSummary": "Page {page} of {pageCount} · {pageSize} per page",
     "noNameProvided": "No name provided",
     "clearSearch": "Clear search",
-    "labelledValue": "{label}: <value></value>"
+    "labelledValue": "{label}: <value></value>",
+    "pagePosition": "Page {page} of {pageCount}"
   },
   "feedback": {
     "mainnet": "Mainnet",
@@ -711,6 +712,32 @@
     "turnout": "DRep turnout",
     "turnoutNote": "Share of active DRep voting power that voted, averaged over the governance actions that closed in the last {epochs} epochs",
     "showAll": "Show all figures",
-    "showFewer": "Show fewer figures"
+    "showFewer": "Show fewer figures",
+    "list": {
+      "drep": "DRep",
+      "status": "Status",
+      "power": "Voting power",
+      "stake": "Live stake",
+      "delegators": "Delegators",
+      "votes": "Votes",
+      "noName": "No name provided",
+      "active": "Active",
+      "inactive": "Inactive",
+      "retired": "Retired",
+      "scripted": "Script-based",
+      "automatic": "Automatic option",
+      "notPerson": "Not a person: a fixed vote on every action",
+      "caption": "DRep directory",
+      "loading": "Loading DReps"
+    },
+    "idControls": {
+      "copy": "Copy DRep ID",
+      "copyFor": "Copy DRep ID {name}",
+      "copied": "Copied",
+      "copiedFor": "Copied DRep ID {name}",
+      "showFor": "Show full DRep ID {name}",
+      "title": "Full DRep ID (CIP-129)",
+      "copyFullFor": "Copy DRep ID {name} from full ID panel"
+    }
   }
 }

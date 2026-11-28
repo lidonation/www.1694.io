@@ -167,7 +167,8 @@
     "pageSummary": "第 {page} 页，共 {pageCount} 页 · 每页 {pageSize} 条",
     "noNameProvided": "未提供名称",
     "clearSearch": "清除搜索",
-    "labelledValue": "{label}：<value></value>"
+    "labelledValue": "{label}：<value></value>",
+    "pagePosition": "第 {page} 页，共 {pageCount} 页"
   },
   "feedback": {
     "mainnet": "Mainnet",
@@ -711,6 +712,32 @@
     "turnout": "DRep 投票率",
     "turnoutNote": "在最近 {epochs} 个周期内结束的治理行动中，活跃 DRep 投票权中已投票部分的平均占比",
     "showAll": "显示全部指标",
-    "showFewer": "显示较少指标"
+    "showFewer": "显示较少指标",
+    "list": {
+      "drep": "DRep",
+      "status": "状态",
+      "power": "投票权",
+      "stake": "实时质押",
+      "delegators": "委托人",
+      "votes": "投票数",
+      "noName": "未提供名称",
+      "active": "活跃",
+      "inactive": "不活跃",
+      "retired": "已退休",
+      "scripted": "脚本型",
+      "automatic": "自动选项",
+      "notPerson": "不是个人：对每项行动进行固定投票",
+      "caption": "DRep 目录",
+      "loading": "正在加载 DRep"
+    },
+    "idControls": {
+      "copy": "复制 DRep ID",
+      "copyFor": "复制 {name} 的 DRep ID",
+      "copied": "已复制",
+      "copiedFor": "已复制 {name} 的 DRep ID",
+      "showFor": "显示 {name} 的完整 DRep ID",
+      "title": "完整 DRep ID（CIP-129）",
+      "copyFullFor": "从完整 ID 面板复制 {name} 的 DRep ID"
+    }
   }
 }

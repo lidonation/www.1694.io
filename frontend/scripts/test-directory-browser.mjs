@@ -10,6 +10,51 @@ import { setTimeout as delay } from 'node:timers/promises';
 const require = createRequire(import.meta.url);
 const { JSDOM } = require('jsdom');
 const id = 'drep1y2200we9c904un36tzaearntzzl63snffuul9qsk0te4utqfkke0w';
+const responsiveRows = [
+  {
+    view: id,
+    given_name:
+      '山田 太郎 · Ada Lovelace — a very long name in the original script',
+    type: 'scripted',
+    active: true,
+    retired: false,
+    voting_power: 312400000,
+    live_stake: 316305000,
+    delegation_vote_count: 1234567,
+    governance_vote_count: 1234,
+  },
+  {
+    view: 'drep_always_abstain',
+    given_name: null,
+    type: 'voting_option',
+    active: true,
+    voting_power: 4380000000,
+    live_stake: 4380000000,
+    delegation_vote_count: 12345,
+    governance_vote_count: 0,
+  },
+  {
+    view: 'drep_always_no_confidence',
+    given_name: null,
+    type: 'voting_option',
+    active: true,
+    voting_power: 312400000,
+    live_stake: 312400000,
+    delegation_vote_count: 1200,
+    governance_vote_count: 0,
+  },
+  {
+    view: id + 'unnamed',
+    given_name: null,
+    type: 'drep',
+    active: false,
+    retired: false,
+    voting_power: 0,
+    live_stake: null,
+    delegation_vote_count: 0,
+    governance_vote_count: 0,
+  },
+];
 const requests = [];
 let outage = false;
 const api = createHttpServer((req, res) => {
@@ -18,6 +63,7 @@ const api = createHttpServer((req, res) => {
   res.setHeader('Content-Type', 'application/json');
   const url = new URL(req.url, 'http://localhost');
   if (url.pathname === '/api/dreps') {
+    const responsive = url.searchParams.get('s') === 'directory-layout-fixture';
     requests.push({
       url,
       cookie: req.headers.cookie,
@@ -29,22 +75,24 @@ const api = createHttpServer((req, res) => {
         outage
           ? { error: 'unavailable' }
           : {
-              data: [
-                {
-                  view: id,
-                  given_name: 'Ada Lovelace',
-                  type: 'scripted',
-                  active: true,
-                  retired: false,
-                  voting_power: 1000,
-                  live_stake: 1000,
-                  delegation_vote_count: 2,
-                  governance_vote_count: 1,
-                },
-              ],
-              totalItems: 1,
+              data: responsive
+                ? responsiveRows
+                : [
+                    {
+                      view: id,
+                      given_name: 'Ada Lovelace',
+                      type: 'scripted',
+                      active: true,
+                      retired: false,
+                      voting_power: 1000,
+                      live_stake: 1000,
+                      delegation_vote_count: 2,
+                      governance_vote_count: 1,
+                    },
+                  ],
+              totalItems: responsive ? 1224 : 1,
               currentPage: Number(url.searchParams.get('page') || 1),
-              totalPages: 1,
+              totalPages: responsive ? 51 : 1,
             },
       ),
     );
@@ -215,6 +263,29 @@ try {
     }
     dom.window.close();
   }
+  const listing = await html('/en/dreps/list?s=directory-layout-fixture');
+  const results = listing.window.document.querySelector(
+    '[data-directory-slot="directory-results"]',
+  );
+  assert.ok(results, 'directory results slot is in the server HTML');
+  for (const row of responsiveRows) {
+    assert.equal(
+      results.querySelectorAll(`a[href="/en/dreps/${row.view}"]`).length,
+      2,
+      'table and card have stable public anchors in server HTML',
+    );
+  }
+  assert.equal(results.querySelectorAll('a[href*="/dreps/id/"]').length, 0);
+  for (const option of results.querySelectorAll(
+    '[data-testid*="drep_always_"]',
+  )) {
+    assert.ok(option.textContent.includes('Automatic option'));
+    assert.ok(
+      option.textContent.includes('Not a person: a fixed vote on every action'),
+    );
+    assert.equal(option.querySelectorAll('button').length, 0);
+  }
+  listing.window.close();
   console.log(
     'PASS script-stripped public GET: English/German names, profile links, metadata, honest outage, and canonical/robots per list variant with its state in the HTML',
   );

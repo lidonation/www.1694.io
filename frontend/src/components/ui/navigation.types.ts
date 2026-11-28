@@ -66,6 +66,8 @@ export type PaginationProps = {
   // With it, pages are links that work before JavaScript loads.
   getHref?: (page: number) => string;
   disabled?: boolean;
+  /** Hide numbered pages and shorten the summary below 768px. */
+  compactOnMobile?: boolean;
 };
 
 export type SortDirection = 'ascending' | 'descending';
@@ -81,6 +83,9 @@ export type TableColumn<Row> = {
   truncate?: boolean;
   width?: string;
   sortable?: boolean;
+  /** Responsive column visibility and width, shared by header and cells. */
+  className?: string;
+  sortFromDesktop?: boolean;
   // Shown in secondary text for an empty value, like "No name provided".
   fallback?: string;
 };
@@ -96,6 +101,10 @@ export type TableProps<Row> = {
   // Makes sortable headers buttons.
   onSortChange?: (key: string) => void;
   'data-preview-row'?: string;
+  density?: 'default' | 'compact';
+  getRowTestId?: (row: Row) => string;
+  getRowClassName?: (row: Row) => string;
+  renderCard?: (row: Row) => ReactNode;
 };
 
 export type ModalProps = {

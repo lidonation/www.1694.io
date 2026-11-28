@@ -167,7 +167,8 @@
     "pageSummary": "{pageCount} ページ中 {page} ページ目 · 1 ページ {pageSize} 件",
     "noNameProvided": "名前がありません",
     "clearSearch": "検索をクリア",
-    "labelledValue": "{label}：<value></value>"
+    "labelledValue": "{label}：<value></value>",
+    "pagePosition": "{pageCount} ページ中 {page} ページ"
   },
   "feedback": {
     "mainnet": "Mainnet",
@@ -711,6 +712,32 @@
     "turnout": "DRepの投票率",
     "turnoutNote": "直近{epochs}エポックに終了したガバナンスアクションで、アクティブなDRepの投票力のうち投票した割合の平均",
     "showAll": "すべての指標を表示",
-    "showFewer": "指標を一部のみ表示"
+    "showFewer": "指標を一部のみ表示",
+    "list": {
+      "drep": "DRep",
+      "status": "状態",
+      "power": "投票力",
+      "stake": "ライブステーク",
+      "delegators": "委任者",
+      "votes": "投票数",
+      "noName": "名前の記載なし",
+      "active": "アクティブ",
+      "inactive": "非アクティブ",
+      "retired": "退任済み",
+      "scripted": "スクリプト型",
+      "automatic": "自動投票オプション",
+      "notPerson": "人物ではありません：すべてのアクションで固定の投票を行います",
+      "caption": "DRep 一覧",
+      "loading": "DRep を読み込み中"
+    },
+    "idControls": {
+      "copy": "DRep ID をコピー",
+      "copyFor": "{name} の DRep ID をコピー",
+      "copied": "コピーしました",
+      "copiedFor": "{name} の DRep ID をコピーしました",
+      "showFor": "{name} の完全な DRep ID を表示",
+      "title": "完全な DRep ID（CIP-129）",
+      "copyFullFor": "完全な ID パネルから {name} の DRep ID をコピー"
+    }
   }
 }
