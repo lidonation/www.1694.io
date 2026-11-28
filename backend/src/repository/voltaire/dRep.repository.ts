@@ -843,6 +843,16 @@ export class DRepRepository extends Repository<VoltaireDrep> {
     };
   }
 
+  /** Only anchors recorded on a stored DRep vote may be fetched for display. */
+  async hasVoteAnchor(url: string, hash: string): Promise<boolean> {
+    const rows = await this.voltaireDb.query<unknown[]>(
+      `SELECT 1 FROM proposal_votes
+        WHERE anchor_hash=$2 AND anchor_url=$1 AND LOWER(voter_role)='drep' LIMIT 1`,
+      [url, hash],
+    );
+    return rows.length > 0;
+  }
+
   async getDRepVotedGovActions(
     voterId: string,
     currentPage = 1,

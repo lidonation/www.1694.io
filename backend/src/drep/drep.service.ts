@@ -1056,7 +1056,9 @@ export class DrepService {
     }
   }
 
-  getVoteRationale(url: string, hash: string): Promise<unknown> {
+  async getVoteRationale(url: string, hash: string): Promise<unknown> {
+    if (!(await this.drepRepository.hasVoteAnchor(url, hash)))
+      throw new NotFoundException('Vote rationale not found');
     return fetchVoteRationale(this.metadataFetcher, url, hash);
   }
 

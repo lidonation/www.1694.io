@@ -31,6 +31,11 @@ describe.skipIf(!url)('vote provenance migration on PostgreSQL', () => {
         tx_index: null,
       },
     ]);
+    expect(
+      await runner.query(
+        "SELECT indexname FROM pg_indexes WHERE indexname='proposal_votes_anchor_hash_idx'",
+      ),
+    ).toHaveLength(1);
     await migration.down(runner);
     expect(await runner.query('SELECT * FROM proposal_votes')).toEqual([
       { id: 1 },
