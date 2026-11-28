@@ -3,8 +3,8 @@ import { MetadataStandard } from '../common/types';
 
 /**
  * Body of POST /dreps/metadata/validate. The URL is not format-checked here:
- * an unreachable or malformed URL keeps answering 200 with
- * `status: URL_NOT_FOUND`, as before.
+ * URL policy and fetch failures are named validation outcomes,
+ * not request-schema failures. The authenticated handler enforces URL safety.
  */
 export const validateMetadataSchema = z.object({
   hash: z.string().min(1),

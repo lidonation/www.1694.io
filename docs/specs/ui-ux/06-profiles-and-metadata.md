@@ -4,9 +4,10 @@ Design specification for [#240](https://gitlab.2lovelaces.io/voltaire/www.1694.i
 
 | | |
 | --- | --- |
-| Status | Ready for documentation review; design approval and the recorded open checks remain pending |
+| Status | Ready for documentation review; design approval and the recorded open checks remain pending. Proposed #301 operational fetch budgets recorded 28 November 2026; Preview acceptance remains open. |
 | Review baseline | Documentation review: 22 November 2026. Design-pass evidence checked against the revision-1736 read-back; existing application-code baselines below remain historical and were not revalidated by this docs-only pass. Design approval and the open checks remain pending. |
 | Target | Branch from and merge into **`release/2.0.0`**, not `dev` |
+| Code baseline (#301 proposal) | `release/2.0.0` at `2658a4a4c669142c9c1b72c18bd531b356c99186`, read 28 November 2026; proposed by the builder, not a new product approval |
 | Code baseline (historical) | Working tree on `docs/240-profiles`, HEAD `2b89f27916449428753ee29063a2b3d14768fb54`, 18 November 2026 |
 | Dependencies | [01 — brief](01-redesign-brief.md), [02 — brand](02-brand-and-logo.md), [03 — system and shell](03-design-system-and-shell.md), [04 — wallet and ownership](04-wallet-and-ownership.md), [05 — discovery](05-drep-discovery.md) |
 | Approved decisions | Two steps: **Edit → Review and publish**. Details and links share the Edit page. Ownership verification reuses #238, not a third editing step. A profile Notes tab is approved; its content belongs to #242 |
@@ -504,6 +505,14 @@ The picture is **JPG or PNG, up to 5 MB**. The text and link lengths are those C
 3. GovTool counts a length the way the browser's form does. **(check: builder)** that 1694.io counts the same way on the client and on the server, so a statement of 1000 characters in any script is accepted by both or refused by both.
 4. A published profile that is already over a limit stays readable. The limits apply to what is saved and published from now on; the Edit page reports the field that is over and does not shorten it silently.
 5. Limits are not taken from how much text fits on a board.
+
+#### Proposed fetch budget (#301)
+
+Proposed by the builder on **28 November 2026**, not yet approved as an upload policy. The validation implementation proposes a **1 MiB (1,048,576 bytes)** operational response cap, a **10 second** total fetch deadline (DNS, redirects and body included), and at most **3 redirects**. The anchor URL stays at **128 UTF-8 bytes**. Constants live in `backend/src/common/metadata-limits.ts` so #302 can use the same file-size and URL limits; these are not presented as CIP-119 or GovTool limits. The final upload policy remains owned by #302.
+
+Validation checks the fetched bytes before interpreting JSON. Whitespace changes are hash changes. It checks the local document envelope and known body-value types without resolving JSON-LD contexts; profile field constraints and extension policy belong to #302. Only a successful exact-byte match returns `valid: true`, with no fetched document in the response. Named failure statuses are `INVALID_HASH`, `URL_NOT_FOUND`, `INCORRECT_FORMAT`, `URL_NOT_ALLOWED` and `FILE_TOO_LARGE`. Success omits `status` to preserve the existing modal contract.
+
+The route uses the existing authenticated session and a Redis-backed fixed window of **10 attempts per account per 60 seconds**, shared across backend replicas. Missing sessions receive 401 before fetching, excess requests receive 429 with Retry-After set to the seconds left in the current window, and unavailable rate-limit storage receives 503. Because validation hashes the hosted bytes exactly, the owner download now saves the same compact JSON the anchor hash is computed over, so a downloaded file validates when it is hosted unchanged; the rest of the owner workflow remains with #315. A live Preview owner/download comparison is still required before release.
 
 ### 16.2 Drafts from before 2.0
 

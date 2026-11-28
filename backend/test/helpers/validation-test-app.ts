@@ -1,3 +1,4 @@
+import { MetadataRateGuard } from 'src/drep/metadata-rate.guard';
 import { expect } from 'vitest';
 import { INestApplication, Provider, Type } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
@@ -5,7 +6,7 @@ import { JwtAuthGuard } from 'src/auth/guards/jwt.guard';
 
 /**
  * Boots one controller over HTTP with mocked services and the JWT guard
- * opened, so request validation can be exercised end to end in unit tests.
+ * opened (authentication/rate-limit denial is covered separately), so request validation can be exercised end to end in unit tests.
  */
 export const createValidationTestApp = async (
   controller: Type<unknown>,
@@ -15,6 +16,8 @@ export const createValidationTestApp = async (
     controllers: [controller],
     providers,
   })
+    .overrideGuard(MetadataRateGuard)
+    .useValue({ canActivate: () => true })
     .overrideGuard(JwtAuthGuard)
     .useValue({ canActivate: () => true })
     .compile();

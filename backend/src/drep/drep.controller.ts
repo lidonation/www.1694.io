@@ -1,3 +1,4 @@
+import { MetadataRateGuard } from './metadata-rate.guard';
 import {
   Body,
   Controller,
@@ -182,6 +183,7 @@ export class DrepController {
     return this.drepService.getMetadata(voterId);
   }
 
+  @UseGuards(JwtAuthGuard, MetadataRateGuard)
   @Post('metadata/validate')
   validateMetadata(
     @Body(new ZodValidationPipe(validateMetadataSchema))

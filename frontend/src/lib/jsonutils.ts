@@ -1,8 +1,10 @@
 import * as jsonld from 'jsonld';
 
+// The file must be byte-identical to the compact JSON the anchor hash covers;
+// the backend hashes the hosted bytes exactly, so any reformatting fails (#301).
 export const downloadJson = (json: jsonld.NodeObject, fileName?: string) => {
   const jsonString = `data:text/jsonld;charset=utf-8,${encodeURIComponent(
-    JSON.stringify(json, null, 2),
+    JSON.stringify(json),
   )}`;
   const link = document.createElement('a');
   link.href = jsonString;
