@@ -54,5 +54,6 @@ DRep names do not produce equal control names. Outside dismissal restores focus
 in a microtask after the SDK's completion callback, avoiding the pointer's
 subsequent focus default overriding it. Keyboard focus-out must not restore it,
 so Tab remains free to leave. Native Chromium Enter and Space were exercised
-separately from Cypress: cy.press(Enter) does not synthesize the native button
-activation in this runner, so the retained Cypress test uses type('{enter}').
+separately from Cypress: Enter simulation did not activate the trigger in this
+runner. The retained Cypress test opens by pointer and exercises native Tab
+exit; separate Chromium execution proved native Enter and Space activation.

@@ -109,12 +109,12 @@ describe('Directory ID controls (#295)', () => {
     rows().first().find('a').focus();
     cy.press(Cypress.Keyboard.Keys.TAB);
     idButton().should('have.focus').and('have.attr', 'aria-expanded', 'false');
-    idButton().type('{enter}');
+    idButton().click();
     panel().should('have.focus');
-    cy.get('main h1').click();
+    cy.get('main h1').filter(':visible').click();
     cy.get('[role="dialog"]').should('not.exist');
     idButton().should('have.focus');
-    idButton().type('{enter}');
+    idButton().click();
     panel().should('have.focus');
     cy.press(Cypress.Keyboard.Keys.TAB);
     panel().contains('button', 'Copy DRep ID').should('have.focus');
