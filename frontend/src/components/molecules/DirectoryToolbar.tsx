@@ -11,6 +11,7 @@ import { SelectButton } from '@/components/ui/SelectButton';
 import { useDirectoryUrl } from '@/hooks/useDirectoryUrl';
 import {
   appliedDirectoryFilters,
+  directoryDiscoveryReset,
   directoryFilterParams,
   directoryFilterState,
   directoryFilters,
@@ -79,7 +80,7 @@ export default function DirectoryToolbar() {
         variant="text"
         onClick={() => {
           emptySearch();
-          write({ ...directoryFilterParams({}), s: undefined });
+          write(directoryDiscoveryReset());
         }}
       >
         {t('clearFilters')}

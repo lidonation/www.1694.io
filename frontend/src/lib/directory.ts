@@ -67,6 +67,12 @@ export const directoryFilterParams = (filters: Partial<DirectoryFilterState>) =>
     directoryFilters.map(({ key, param }) => [param, filters[key]]),
   ) as Record<(typeof directoryFilters)[number]['param'], string | undefined>;
 
+// Clear filters: drop the search and every filter, keep sort and anything else.
+export const directoryDiscoveryReset = () => ({
+  ...directoryFilterParams({}),
+  s: undefined,
+});
+
 export function appliedDirectoryFilters(state: DirectoryFilterState) {
   return directoryFilters.flatMap(({ key, param }) => {
     const value = state[key];
