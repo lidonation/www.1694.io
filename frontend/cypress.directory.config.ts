@@ -8,6 +8,7 @@ export default defineConfig({
       'cypress/e2e/GetDReps/drepNavList.cy.ts',
       'cypress/fixturesBrowser/directoryFrame.cy.ts',
       'cypress/fixturesBrowser/directoryToolbar.cy.ts',
+      'cypress/fixturesBrowser/directoryList.cy.ts',
     ],
   },
 });

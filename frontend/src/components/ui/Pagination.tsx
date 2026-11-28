@@ -33,6 +33,7 @@ export function Pagination({
   onPageChange,
   getHref,
   disabled,
+  compactOnMobile = false,
 }: PaginationProps) {
   const t = useTranslations('ui');
   return (
@@ -57,7 +58,10 @@ export function Pagination({
               </PaginationPrevious>
             </PaginationItem>
             {items.map((item) => (
-              <PaginationItem key={item}>
+              <PaginationItem
+                key={item}
+                className={compactOnMobile ? 'hidden md:block' : undefined}
+              >
                 {typeof item === 'number' ? (
                   <PaginationLink page={item} className={target} />
                 ) : (
@@ -65,11 +69,21 @@ export function Pagination({
                 )}
               </PaginationItem>
             ))}
+            {compactOnMobile && (
+              <PaginationItem className="type-body-small text-text-secondary md:hidden">
+                {t('pagePosition', { page: current, pageCount: count })}
+              </PaginationItem>
+            )}
             <PaginationItem>
               <PaginationNext className={target}>{t('next')}</PaginationNext>
             </PaginationItem>
           </PaginationList>
-          <p className="type-body-small text-text-secondary">
+          <p
+            className={cx(
+              'type-body-small text-text-secondary',
+              compactOnMobile && 'hidden md:block',
+            )}
+          >
             {t('pageSummary', { page: current, pageCount: count, pageSize })}
           </p>
         </>
