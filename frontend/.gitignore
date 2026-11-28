@@ -43,3 +43,5 @@ cypress/videos/*
 cypress/screenshots/*
 # Last successfully fetched CIP source; configure CIP1694_CACHE_DIR for persistence.
 /.cache/
+
+/cypress/results/directory-preview/
