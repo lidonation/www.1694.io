@@ -31,12 +31,15 @@ export async function submitWithOutcome(
     await submit();
     return { status: 'submitted', hash };
   } catch (error) {
+    const code =
+      error && typeof error === 'object' && 'code' in error
+        ? error.code
+        : undefined;
+    // CIP-30 APIError InvalidRequest (-1), Refused (-3) and AccountChange (-4) stop before sending.
+    if (code === -1 || code === -3 || code === -4)
+      return { status: 'failed', reason: transactionReason(error) };
     // CIP-30 submitTx codes are send refusal (1) and send failure (2), not signing outcomes.
-    const sendFailure =
-      error &&
-      typeof error === 'object' &&
-      'code' in error &&
-      (error.code === 1 || error.code === 2);
+    const sendFailure = code === 1 || code === 2;
     const status = isAxiosError(error) ? error.response?.status : undefined;
     if (
       sendFailure ||
