@@ -80,10 +80,9 @@ comparison detects inconsistent endpoint epochs, not a gateway whose entire
 index is stale: gateway operators still own upstream freshness. Heavy sync jobs
 remain incremental.
 
-IPFS is not on-chain data. The API's IPFS service and the queue's external
-Blockfrost IPFS endpoint keep separate credentials. The queue still supports
-its legacy Blockfrost key when `BLOCKFROST_IPFS_PROJECT_ID` is absent, but never
-uses the new gateway key for IPFS. Prefer setting the IPFS key explicitly.
+IPFS is not on-chain data. The API's IPFS service and the queue both read from
+the cluster gateway (`IPFS_GATEWAY_URL`) and send it no Cardano gateway key.
+Blockfrost IPFS is not used; `BLOCKFROST_IPFS_*` settings are ignored.
 
 ## db-sync audit
 

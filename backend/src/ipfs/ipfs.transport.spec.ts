@@ -53,10 +53,6 @@ describe('IPFS HTTP transport', () => {
                   : { error: 'unavailable' },
               ),
             );
-        } else if (path === '/bf/ipfs/add') {
-          response.end(
-            JSON.stringify({ ipfs_hash: cid, name: 'binary.dat', size: 5 }),
-          );
         } else if (path.startsWith('/pins/')) {
           response.writeHead(202).end('{}');
         } else response.writeHead(404).end('{}');
@@ -74,20 +70,22 @@ describe('IPFS HTTP transport', () => {
             IPFS_CLUSTER_API_URL: url,
             IPFS_CLUSTER_API_USER: 'voltaire',
             IPFS_CLUSTER_API_PASSWORD: 'test-password',
-            BLOCKFROST_IPFS_URL: `${url}/bf`,
-            BLOCKFROST_IPFS_PROJECT_ID: 'bf-key',
           }),
           new HttpService(axios.create({ proxy: false })),
         );
         const bytes = new Uint8Array([0, 1, 255, 65, 10]);
         const form = new FormData();
         form.append('attachment', new Blob([bytes]), 'binary.dat');
-        expect(await service.uploadAttachmentToIPFS(form)).toEqual({
-          ipfs_hash: cid,
-          name: 'binary.dat',
-          size: 5,
-          state: 'queued',
-        });
+        const upload = service.uploadAttachmentToIPFS(form);
+        if (status === 200)
+          expect(await upload).toEqual({
+            ipfs_hash: cid,
+            name: 'binary.dat',
+            size: 5,
+            state: 'queued',
+          });
+        else await expect(upload).rejects.toThrow('All IPFS endpoints failed');
+        expect(calls).toHaveLength(1);
         expect(calls[0].auth).toBe(
           `Basic ${Buffer.from('voltaire:test-password').toString('base64')}`,
         );
@@ -106,20 +104,6 @@ describe('IPFS HTTP transport', () => {
         expect(calls.some((call) => call.path === '/credential-sink')).toBe(
           false,
         );
-        if (status !== 200) {
-          expect(calls[1].path).toBe('/bf/ipfs/add');
-          expect(calls[1].auth).toBeUndefined();
-          expect(calls[1].project).toBe('bf-key');
-          const fallbackForm = await new globalThis.Response(
-            new Uint8Array(calls[1].body),
-            {
-              headers: { 'content-type': calls[1].contentType || '' },
-            },
-          ).formData();
-          expect(
-            Buffer.from(await (fallbackForm.get('file') as File).arrayBuffer()),
-          ).toEqual(Buffer.from(bytes));
-        }
       } finally {
         warn.mockRestore();
         await new Promise<void>((resolve, reject) =>

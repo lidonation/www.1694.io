@@ -24,6 +24,8 @@ const settings: Record<string, string> = {
   IPFS_CLUSTER_API_USER: 'voltaire',
   IPFS_CLUSTER_API_PASSWORD: 'sentinel-secret',
   IPFS_GATEWAY_URL: gateway,
+};
+const retiredProvider = {
   BLOCKFROST_IPFS_URL: 'https://primary.test',
   BLOCKFROST_IPFS_PROJECT_ID: 'primary-key',
   BLOCKFROST_IPFS_URL_FALLBACK: 'https://fallback.test',
@@ -106,24 +108,16 @@ describe('Contabo IPFS contract', () => {
     expect(http.get.mock.calls[0][0]).toBe(`${gateway}/ipfs/${cid}`);
   });
 
-  it('falls back from gateway to both independent Blockfrost credentials', async () => {
-    const { service, http } = setup();
-    http.get
-      .mockReturnValueOnce(fail())
-      .mockReturnValueOnce(fail())
-      .mockReturnValueOnce(ok('fallback'));
-    expect(await service.getIPFSContent(cid)).toBe('fallback');
+  it('fails after the cluster gateway without contacting another provider', async () => {
+    const { service, http } = setup(retiredProvider);
+    http.get.mockReturnValue(fail());
+    await expect(service.getIPFSContent(cid)).rejects.toThrow(
+      'All IPFS endpoints failed',
+    );
     expect(http.get.mock.calls.map((c) => c[0])).toEqual([
       `${gateway}/ipfs/${cid}`,
-      `https://primary.test/ipfs/gateway/${cid}`,
-      `https://fallback.test/ipfs/gateway/${cid}`,
     ]);
-    expect(http.get.mock.calls[1][1].headers).toEqual({
-      project_id: 'primary-key',
-    });
-    expect(http.get.mock.calls[2][1].headers).toEqual({
-      project_id: 'fallback-key',
-    });
+    expect(http.get.mock.calls[0][1]).not.toHaveProperty('headers');
   });
 
   it.each([
@@ -203,25 +197,17 @@ describe('Contabo IPFS contract', () => {
     { result: [{ name: 'missing-cid' }] },
     { result: [{ cid, size: -1 }] },
   ])(
-    'falls back on malformed add results and pins Blockfrost uploads',
+    'rejects malformed add results without contacting another provider',
     async ({ result }) => {
-      const { service, http } = setup();
-      http.post
-        .mockReturnValueOnce(ok(result))
-        .mockReturnValueOnce(fail())
-        .mockReturnValueOnce(ok({ ipfs_hash: cid, name: 'hello.txt', size: 5 }))
-        .mockReturnValueOnce(ok({}));
+      const { service, http } = setup(retiredProvider);
+      http.post.mockReturnValue(ok(result));
       const form = new FormData();
       form.append('file', new Blob(['hello']), 'hello.txt');
-      expect(await service.uploadAttachmentToIPFS(form)).toMatchObject({
-        ipfs_hash: cid,
-        state: 'queued',
-      });
-      expect(http.post.mock.calls[1][0]).toBe('https://primary.test/ipfs/add');
-      expect(http.post.mock.calls[2][2]).toMatchObject({
-        headers: { project_id: 'fallback-key' },
-      });
-      expect(http.post.mock.calls[3][0]).toContain(`${cluster}/pins/${cid}`);
+      await expect(service.uploadAttachmentToIPFS(form)).rejects.toThrow(
+        'All IPFS endpoints failed',
+      );
+      expect(http.post).toHaveBeenCalledTimes(1);
+      expect(http.post.mock.calls[0][0]).toContain(`${cluster}/add`);
     },
   );
 
@@ -280,38 +266,30 @@ describe('Contabo IPFS contract', () => {
   });
 
   it.each(['pin', 'status', 'unpin'])(
-    'keeps Blockfrost fallbacks for %s',
+    'fails %s after the cluster without contacting another provider',
     async (operation) => {
-      const { service, http } = setup();
-      const result = { ipfs_hash: cid, state: 'pinned' };
-      http.post
-        .mockReturnValueOnce(fail())
-        .mockReturnValueOnce(fail())
-        .mockReturnValueOnce(ok(result));
-      http.get
-        .mockReturnValueOnce(fail())
-        .mockReturnValueOnce(fail())
-        .mockReturnValueOnce(ok(result));
-      http.delete.mockReturnValueOnce(fail());
-      if (operation === 'unpin')
-        http.post
-          .mockReset()
-          .mockReturnValueOnce(fail())
-          .mockReturnValueOnce(ok(result));
-      const response =
+      const { service, http } = setup(retiredProvider);
+      http.post.mockReturnValue(fail());
+      http.get.mockReturnValue(fail());
+      http.delete.mockReturnValue(fail());
+      const request =
         operation === 'pin'
-          ? await service.pinAttachmentToIPFS(cid)
+          ? service.pinAttachmentToIPFS(cid)
           : operation === 'status'
-            ? await service.checkPinStatus(cid)
-            : await service.unpinAttachmentFromIPFS(cid);
-      expect(response).toEqual(result);
+            ? service.checkPinStatus(cid)
+            : service.unpinAttachmentFromIPFS(cid);
+      await expect(request).rejects.toThrow('All IPFS endpoints failed');
+      const urls = [http.post, http.get, http.delete].flatMap((method) =>
+        method.mock.calls.map((call) => call[0]),
+      );
+      expect(urls).toEqual([expect.stringContaining(`${cluster}/pins/${cid}`)]);
     },
   );
 
-  it('streams gateway content and falls back without forwarding cluster auth', async () => {
-    const { service, http } = setup();
+  it('streams gateway content without credentials', async () => {
+    const { service, http } = setup(retiredProvider);
     const pipe = vi.fn().mockReturnValue('streamed');
-    http.get.mockReturnValueOnce(fail()).mockReturnValueOnce(
+    http.get.mockReturnValueOnce(
       of({
         data: { pipe },
         headers: { 'content-type': 'text/plain' },
@@ -322,30 +300,34 @@ describe('Contabo IPFS contract', () => {
       await service.getAttachmentFromIPFS(cid, res as unknown as Response),
     ).toBe('streamed');
     expect(http.get.mock.calls[0][0]).toBe(`${gateway}/ipfs/${cid}`);
-    expect(http.get.mock.calls[1][1]).toMatchObject({
-      responseType: 'stream',
-      headers: { project_id: 'primary-key' },
-    });
+    expect(http.get.mock.calls[0][1]).toMatchObject({ responseType: 'stream' });
+    expect(http.get.mock.calls[0][1]).not.toHaveProperty('auth');
+    expect(http.get.mock.calls[0][1]).not.toHaveProperty('headers');
+    expect(res.setHeader).toHaveBeenCalledWith('content-type', 'text/plain');
     expect(pipe).toHaveBeenCalledWith(res);
   });
 
-  it('keeps Blockfrost-only uploads working and ignores the retired RPC setting', async () => {
+  it('fails a stream after the gateway without contacting another provider', async () => {
+    const { service, http } = setup(retiredProvider);
+    http.get.mockReturnValue(fail());
+    await expect(
+      service.getAttachmentFromIPFS(cid, {} as Response),
+    ).rejects.toThrow('Failed to stream IPFS content');
+    expect(http.get).toHaveBeenCalledTimes(1);
+  });
+
+  it('refuses uploads without a cluster and ignores the retired RPC setting', async () => {
     const { service, http } = setup({
+      ...retiredProvider,
       IPFS_CLUSTER_API_URL: '',
       IPFS_CLUSTER_API_USER: '',
       IPFS_CLUSTER_API_PASSWORD: '',
       IPFS_KUBO_API_URL: 'http://retired:5001',
     });
-    http.post
-      .mockReturnValueOnce(ok({ ipfs_hash: cid, name: 'file', size: 0 }))
-      .mockReturnValueOnce(ok({ ipfs_hash: cid, state: 'pinned' }));
-    expect(await service.uploadAttachmentToIPFS(Buffer.alloc(0))).toMatchObject(
-      { ipfs_hash: cid, state: 'pinned' },
-    );
-    expect(http.post.mock.calls.map(([url]) => url)).toEqual([
-      'https://primary.test/ipfs/add',
-      `https://primary.test/ipfs/pin/add/${cid}`,
-    ]);
+    await expect(
+      service.uploadAttachmentToIPFS(Buffer.alloc(0)),
+    ).rejects.toThrow('All IPFS endpoints failed');
+    expect(http.post).not.toHaveBeenCalled();
   });
 
   it('rejects ambiguous multipart uploads before sending data', async () => {
@@ -359,29 +341,23 @@ describe('Contabo IPFS contract', () => {
     expect(http.post).not.toHaveBeenCalled();
   });
 
-  it('logs the upstream status or error code without the error message', async () => {
-    const { service, http } = setup();
-    http.get
-      .mockReturnValueOnce(
-        throwError(() =>
-          Object.assign(new Error('sentinel-secret'), {
-            response: { status: 401 },
-          }),
-        ),
-      )
-      .mockReturnValueOnce(
-        throwError(() =>
-          Object.assign(new Error('sentinel-secret'), { code: 'ECONNABORTED' }),
-        ),
-      )
-      .mockReturnValueOnce(fail());
-    await expect(service.getIPFSContent(cid)).rejects.toThrow(HttpException);
-    expect(warn.mock.calls.map((call: unknown[]) => call[0])).toEqual([
-      'IPFS [cluster-gateway] failed: 401',
-      'IPFS [bf-primary] failed: ECONNABORTED',
-      'IPFS [bf-fallback] failed: error',
-    ]);
-  });
+  it.each([
+    [{ response: { status: 401 } }, '401'],
+    [{ code: 'ECONNABORTED' }, 'ECONNABORTED'],
+    [{}, 'error'],
+  ])(
+    'logs the upstream status or error code without the error message',
+    async (detail, reason) => {
+      const { service, http } = setup();
+      http.get.mockReturnValue(
+        throwError(() => Object.assign(new Error('sentinel-secret'), detail)),
+      );
+      await expect(service.getIPFSContent(cid)).rejects.toThrow(HttpException);
+      expect(warn.mock.calls.map((call: unknown[]) => call[0])).toEqual([
+        `IPFS [cluster-gateway] failed: ${reason}`,
+      ]);
+    },
+  );
 
   it.each(['../../api/v0/id', `${cid}/%2e%2e/x`, `${cid}?filename=x`, ''])(
     'rejects unsafe IPFS path %p before calling any upstream',

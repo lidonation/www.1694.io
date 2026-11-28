@@ -396,10 +396,7 @@ describe('Gateway indexing safeguards', () => {
 });
 
 describe('Cluster IPFS gateway', () => {
-  const ipfs = {
-    IPFS_GATEWAY_URL: 'https://ipfs.cluster.test/',
-    BLOCKFROST_IPFS_PROJECT_ID: 'ipfs-key',
-  };
+  const ipfs = { IPFS_GATEWAY_URL: 'https://ipfs.cluster.test/' };
 
   it('fetches content from the cluster gateway without credentials or provider budget', async () => {
     const { service, http, budget } = setup(ipfs);

@@ -29,10 +29,11 @@ application database's environment:
 | `CARDANO_QUOTA_RESET_UTC_HOUR` | Explicit verified UTC hour 0–23; required when total > 0. No internal-gateway reset is assumed. |
 | `CARDANO_QUOTA_PRIMARY_SCOPE` | Provider quota group, default `shared`. |
 | `CARDANO_QUOTA_FALLBACK_SCOPE` | Keep `shared` unless upstream independence is verified. |
-| `CARDANO_QUOTA_IPFS_SCOPE` | Keep `shared` unless IPFS has a verified independent budget. |
+| `CARDANO_QUOTA_IPFS_SCOPE` | Unused. IPFS is served by the cluster gateway and is not charged. |
 
 All attempts are conservatively charged, including the internal gateway, direct probes,
-IPFS, failed requests, retries and submissions. Different configured scopes still share
+failed requests, retries and submissions. Cluster IPFS requests are not provider requests:
+they are not charged, and their failures never defer Cardano requests. Different configured scopes still share
 the application's total/batch allowance. Identical credentials cannot have independent
 scopes. A 402 blocks its scope for at least 24 hours (or longer Retry-After), independent
 of the configured calendar boundary. A 429 honors Retry-After with a 60-second minimum;
