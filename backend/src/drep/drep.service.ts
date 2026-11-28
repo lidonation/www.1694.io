@@ -96,6 +96,9 @@ export class DrepService {
       currentPage: result.pagination.page,
       itemsPerPage: result.pagination.perPage,
       totalPages: result.pagination.totalPages,
+      updatedAt: result.updatedAt,
+      epoch: result.epoch,
+      chainEpoch: result.chainEpoch,
     };
   }
 

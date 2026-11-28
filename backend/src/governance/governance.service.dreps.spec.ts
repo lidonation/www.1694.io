@@ -107,6 +107,30 @@ describe('GovernanceService DRep list', () => {
     service = module.get(GovernanceService);
   });
 
+  it('exposes global stored provenance and provider chain epoch even on an empty page', async () => {
+    // Spy on the private provider boundary; other service behavior remains real.
+    const epoch = vi
+      .spyOn(service as any, 'getCurrentEpoch')
+      .mockResolvedValue(602);
+    query.mockImplementation(async (sql: string) => {
+      if (sql.includes('sync_state'))
+        return [{ updated_at: '2026-11-20T10:00:00Z', epoch: 600 }];
+      return [];
+    });
+    const result = await service.getAllDReps('no-match', 999);
+    expect(result).toMatchObject({
+      data: [],
+      updatedAt: '2026-11-20T10:00:00.000Z',
+      epoch: 600,
+      chainEpoch: 602,
+    });
+    expect(epoch).toHaveBeenCalledWith(false);
+    await service.getAllDReps();
+    expect(
+      query.mock.calls.filter(([sql]) => sql.includes('sync_state')),
+    ).toHaveLength(1);
+  });
+
   it('reports live stake from current delegators, not voting power', async () => {
     const { data } = await service.getAllDReps();
     const a = data.find((d) => d.view === 'drep1a');
@@ -206,4 +230,57 @@ describe('GovernanceService DRep list', () => {
       HEX_A,
     ]);
   });
+});
+
+describe('DRep metadata availability', () => {
+  it.each([
+    [null, 'none'],
+    [
+      {
+        url: 'https://example.test',
+        json_metadata: { body: { givenName: 'Alice' } },
+      },
+      'loaded',
+    ],
+    [{ url: 'https://example.test', json_metadata: { body: {} } }, 'loaded'],
+    [{ url: 'https://example.test', json_metadata: null }, 'unavailable'],
+    [{ url: 'https://example.test', json_metadata: 'bad JSON' }, 'unavailable'],
+    [{ url: 'https://example.test', json_metadata: [] }, 'unavailable'],
+    [
+      {
+        url: 'https://example.test',
+        json_metadata: {},
+        error: { code: 'HASH_MISMATCH' },
+      },
+      'unavailable',
+    ],
+  ])('classifies metadata independently of name (%j)', (metadata, status) => {
+    const service = Object.create(
+      GovernanceService.prototype,
+    ) as GovernanceService;
+    expect(
+      service['formatDRepForAPI'](
+        drep({ drepId: 'a', hex: HEX_A, metadata }) as any,
+        0,
+      ).metadataStatus,
+    ).toBe(status);
+  });
+  it.each(['drep_always_abstain', 'drep_always_no_confidence'])(
+    'never expects metadata for %s',
+    (drepId) => {
+      const service = Object.create(
+        GovernanceService.prototype,
+      ) as GovernanceService;
+      expect(
+        service['formatDRepForAPI'](
+          drep({
+            drepId,
+            hex: '',
+            metadata: { url: 'https://example.test' },
+          }) as any,
+          0,
+        ).metadataStatus,
+      ).toBe('none');
+    },
+  );
 });

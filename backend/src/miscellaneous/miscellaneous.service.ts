@@ -1,3 +1,4 @@
+import { getDRepFreshness } from 'src/governance/drep-freshness';
 import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
@@ -23,7 +24,6 @@ import {
   ENACTED_WITHDRAWALS_SQL,
   LIVE_PROPOSALS_SQL,
   OUTLOOK_STAKE_SQL,
-  getStakeFreshness,
   getVotingPower,
   sumEnactedWithdrawals,
   StakeSnapshotRow,
@@ -265,7 +265,10 @@ export class MiscellaneousService {
 
   async getMetrics(): Promise<Metrics> {
     if (this.metricsCache && Date.now() < this.metricsCache.expiresAt) {
-      return this.metricsCache.value;
+      return {
+        ...this.metricsCache.value,
+        ...(await getDRepFreshness(this.voltaireDb)),
+      };
     }
     if (this.metricsInFlight === undefined) {
       this.metricsInFlight = this.loadMetrics()
@@ -280,7 +283,10 @@ export class MiscellaneousService {
           this.metricsInFlight = undefined;
         });
     }
-    return this.metricsInFlight;
+    return {
+      ...(await this.metricsInFlight),
+      ...(await getDRepFreshness(this.voltaireDb)),
+    };
   }
 
   private async loadMetrics(): Promise<Metrics> {
@@ -337,7 +343,8 @@ export class MiscellaneousService {
             : parseInt(proposalCounts[0]?.count || '0'),
         treasury,
         chainEpoch,
-        ...getStakeFreshness(snapshots),
+        epoch: null,
+        updatedAt: null,
       };
     } catch (error) {
       // Nest does not log HttpExceptions, so record the cause here.

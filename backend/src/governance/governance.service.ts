@@ -1,3 +1,5 @@
+import { getDRepFreshness } from './drep-freshness';
+import type { DRepMetadataStatus } from 'src/common/types';
 import {
   timelineEventsQuery,
   timelineVotesSql,
@@ -50,6 +52,9 @@ export const TIMELINE_EPOCHS_PER_PAGE = 4;
 export class GovernanceService {
   private currentEpochCached: number | null = null;
   private lastEpochFetchTime: number = 0;
+  private epochRetryAt = 0;
+  private epochInFlight?: Promise<number | null>;
+  private readonly PUBLIC_EPOCH_CACHE_MS = 60_000;
   private readonly CACHE_DURATION = 3600000; // 1 hour
   private readonly EPOCH_ANCHOR_MS: number;
   private readonly EPOCH_DURATION_MS = 432000000; // 5 days
@@ -252,7 +257,13 @@ export class GovernanceService {
       page * perPage,
     );
 
+    const [freshness, chainEpoch] = await Promise.all([
+      getDRepFreshness(this.governanceDataSource),
+      this.getCurrentEpoch(false),
+    ]);
     return {
+      ...freshness,
+      chainEpoch,
       data: paginated.map(({ drep, liveStakeAda }) =>
         this.formatDRepForAPI(drep, liveStakeAda),
       ),
@@ -826,6 +837,7 @@ export class GovernanceService {
       given_name: givenName,
       imageUrl: drep.metadata?.json_metadata?.body?.image?.contentUrl || null,
       metadataUrl: drep.metadata?.url || null,
+      metadataStatus: this.getMetadataStatus(drep),
       paymentAddress:
         drep.metadata?.json_metadata?.body?.paymentAddress || null,
       objectives: drep.metadata?.json_metadata?.body?.objectives || null,
@@ -838,6 +850,17 @@ export class GovernanceService {
       updatedAt: drep.updatedAt,
       format: drep.hex.length === 58 ? 'cip129' : 'legacy',
     };
+  }
+
+  private getMetadataStatus(drep: Drep): DRepMetadataStatus {
+    if (isVotingOption(drep.drepId) || !drep.metadata?.url) return 'none';
+    const content: unknown = drep.metadata.json_metadata;
+    return !drep.metadata.error &&
+      content !== null &&
+      typeof content === 'object' &&
+      !Array.isArray(content)
+      ? 'loaded'
+      : 'unavailable';
   }
 
   private mapFilterValuesToEventTypes(
@@ -988,30 +1011,47 @@ export class GovernanceService {
     };
   }
 
-  private async getCurrentEpoch(): Promise<number> {
+  private async getCurrentEpoch(): Promise<number>;
+  private async getCurrentEpoch(allowEstimate: false): Promise<number | null>;
+  private async getCurrentEpoch(allowEstimate = true): Promise<number | null> {
     const now = Date.now();
     if (
-      this.currentEpochCached &&
-      now - this.lastEpochFetchTime < this.CACHE_DURATION
+      this.currentEpochCached !== null &&
+      now - this.lastEpochFetchTime <
+        (allowEstimate ? this.CACHE_DURATION : this.PUBLIC_EPOCH_CACHE_MS)
     ) {
       return this.currentEpochCached;
     }
 
+    if (now < this.epochRetryAt)
+      return allowEstimate ? this.getEpochNo(now) : null;
+
+    if (this.epochInFlight === undefined) {
+      this.epochInFlight = this.fetchCurrentEpoch().finally(() => {
+        this.epochInFlight = undefined;
+      });
+    }
+    const epoch = await this.epochInFlight;
+    if (epoch !== null) return epoch;
+    return allowEstimate ? this.getEpochNo(now) : null;
+  }
+
+  private async fetchCurrentEpoch(): Promise<number | null> {
     try {
       const latestBlock = await this.blockfrostService.getLatestBlock();
-      if (latestBlock && latestBlock.epoch !== undefined) {
+      if (
+        typeof latestBlock?.epoch === 'number' &&
+        Number.isSafeInteger(latestBlock.epoch) &&
+        latestBlock.epoch >= 0
+      ) {
         this.currentEpochCached = latestBlock.epoch;
-        this.lastEpochFetchTime = now;
+        this.lastEpochFetchTime = Date.now();
         return this.currentEpochCached;
       }
-    } catch (error) {
-      console.warn(
-        'Failed to fetch latest epoch from Blockfrost, using fallback:',
-        error,
-      );
+    } catch {
+      // Provider failures remain unknown; public traffic must not amplify retries.
     }
-
-    // Fallback based on Mainnet anchor if Blockfrost fails
-    return this.getEpochNo(now);
+    this.epochRetryAt = Date.now() + this.PUBLIC_EPOCH_CACHE_MS;
+    return null;
   }
 }
