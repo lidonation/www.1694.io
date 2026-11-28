@@ -98,3 +98,23 @@ separately confirmed. No build is left running.
 The directory harness fault reproduced on f1d3c1ef was repaired independently in
 #306 while this branch was running. Rebase retained the target's repair verbatim;
 it is not part of this MR's final diff. No unrelated directory assertion changed.
+
+## Review fixes (MR !665)
+
+- The optional session guard treats a stale, revoked or forged session cookie as
+  an anonymous reader. JwtStrategy throws for a removed signature, which had
+  turned the public timeline into a 401.
+- The shared constants and summary contract live in the dependency-free
+  `backend/src/common/drep-timeline.contract.ts`, which `frontend/Dockerfile` and
+  `docker-compose.yaml` provide alongside `activity.types.ts`. A frontend test
+  fails when production code imports a backend file the image does not copy.
+- Legacy card aliases stay additive: events keep `tx_hash` next to `txHash`, votes
+  keep `govActionHash` (the proposal anchor hash). The vote card links and copies
+  `proposal.txHash`, because the canonical vote `txHash` is the vote transaction.
+- The prior-delegation lookup runs only for a delegation with no recorded
+  previous target and matches the indexed `stake_address` column. Legacy rows
+  that carry the address only in `metadata` are no longer prior candidates, so
+  such a join reports `from: unknown` rather than scanning the whole table per
+  event (35 s for 119 events on 300k synthetic rows before; 0.3 s for 6,000 after).
+- Unknown filter chips from stale URLs are dropped client-side instead of
+  failing the page with a 400; vote figures never list negative epochs.
