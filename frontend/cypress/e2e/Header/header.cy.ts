@@ -130,7 +130,7 @@ describe('release 2 header', () => {
       },
     });
     cy.get('header button[aria-label="Theme: Dark"]').should('be.visible');
-    cy.get('header').should('have.length', 1);
+    cy.get('header').not('main header').should('have.length', 1);
     cy.get('header button[aria-label="Language: English"]')
       .filter(':visible')
       .should('have.length', 1)

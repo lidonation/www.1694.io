@@ -46,8 +46,52 @@ export async function startArchiveFixture(origin) {
       "utf8",
     ),
   );
-  const server = createServer((request, response) => {
+  const profileStatuses = new Map();
+  const server = createServer(async (request, response) => {
     const path = new URL(request.url, url);
+    if (request.method === "POST" && path.pathname === "/__profile-fixture") {
+      let raw = "";
+      for await (const chunk of request) {
+        raw += chunk;
+        if (raw.length > 4096) {
+          response.writeHead(413).end();
+          return;
+        }
+      }
+      try {
+        const { id, status } = JSON.parse(raw);
+        if (typeof id !== "string" || ![200, 404, 503].includes(status))
+          throw new Error("Invalid fixture");
+        profileStatuses.set(id, status);
+        response.writeHead(204).end();
+      } catch {
+        response.writeHead(400).end();
+      }
+      return;
+    }
+    const profile = path.pathname.match(/^\/dreps\/([^/]+)\/voter$/);
+    if (request.method === "GET" && profile) {
+      let id;
+      try {
+        id = decodeURIComponent(profile[1]);
+      } catch {
+        response.writeHead(400).end();
+        return;
+      }
+      response.writeHead(profileStatuses.get(id) || 200, {
+        "Content-Type": "application/json",
+      });
+      response.end(
+        JSON.stringify({
+          view: id,
+          type: id.startsWith("drep_always_") ? "voting_option" : "drep",
+          active: true,
+          retired: false,
+          metadata: null,
+        }),
+      );
+      return;
+    }
     if (request.method !== "GET" || path.pathname !== "/cip1694/history") {
       response.writeHead(404).end();
       return;

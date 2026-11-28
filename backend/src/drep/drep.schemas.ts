@@ -1,3 +1,8 @@
+import {
+  DREP_VOTE_FILTERS,
+  GOVERNANCE_ACTION_STATUSES,
+  GOVERNANCE_ACTION_TYPES,
+} from 'src/common/drep-votes.types';
 import { z } from 'zod';
 import {
   intLike,
@@ -76,7 +81,10 @@ export type DelegatorsQuery = z.output<typeof delegatorsQuerySchema>;
 /** Query of GET /dreps/:voterId/gov-actions-votes. */
 export const govActionsVotesQuerySchema = z.object({
   page: pageNumber(1),
-  perPage: pageSize(6),
+  perPage: pageSize(5),
+  vote: z.enum(DREP_VOTE_FILTERS).optional(),
+  actionType: z.enum(GOVERNANCE_ACTION_TYPES).optional(),
+  status: z.enum(GOVERNANCE_ACTION_STATUSES).optional(),
 });
 export type PageQuery = z.output<typeof govActionsVotesQuerySchema>;
 
@@ -85,3 +93,12 @@ export const voterIdParam = routeId;
 
 /** `:id` route segment of /dreps/:id/... (numeric database id). */
 export const drepIdParam = positiveIntLike;
+
+export const voteRationaleQuerySchema = z.object({
+  url: z.string().min(1).max(128),
+  hash: z
+    .string()
+    .regex(/^[0-9a-fA-F]{64}$/)
+    .transform((hash) => hash.toLowerCase()),
+});
+export type VoteRationaleQuery = z.output<typeof voteRationaleQuerySchema>;

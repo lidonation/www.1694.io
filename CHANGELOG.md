@@ -16,12 +16,23 @@ changes.
 
 ### Added
 
+- Shared governance tally contract, action/security eligibility, exact-epoch thresholds and batch vote facts across Votes, timelines, voter impact and proposal detail (#320). Historical ledger distributions and committee state remain unavailable; this work is not rollout-ready.
+- Public voter Overview now has a shared mono-address frame, locale-preserving navigation, explicit delegation kinds, safe history links, copy feedback and distinct loading, retry, not-found and unavailable states. Voter routes are explicitly nonindexed; verified lifetime summary totals remain unavailable (#309).
+
+- Public profile state surfaces distinguish absent, failed and malformed details, retain chain information, restrict script/automatic owner controls, wrap long content and fall back to initials; profile HTTP preflight distinguishes missing identities from upstream failure (#306). Full profile/frame design integration remains pending.
+
+- DRep voting records now include eligible missed actions, registration-scoped closed totals, combined vote/type/status filters, five-row default pagination, chain freshness, and the latest vote's transaction anchor and time. Both sync paths verify vote CBOR and guard against older replay; rationale content uses bounded public fetches with hash verification (#319).
+
 - Row-local, announced DRep ID copy confirmation and a selectable, keyboard-dismissible full-ID panel, including clipboard-refusal recovery without a directory toast (#295).
+
+- DRep directory recovery states: shaped loading/paging placeholders, query-aware empty results, retryable errors, shared home/directory freshness checks and per-row metadata availability with a half-page warning (#296).
+- Mark the signed-in delegator’s DRep in the directory, retain automatic-option accents, and link to off-page delegations (#297).
 
 - Responsive DRep directory: six-column desktop and three-column tablet tables, phone cards, automatic-option identity/theme, stable locale profile links, exact-figure tooltips, URL heading sort and list-focused pagination (#294).
 - DRep directory return: opening a profile and coming back, by the Back button or the profile's list breadcrumb, restores the same search, filters, sort, page and scroll position with focus on the opened row; a new tab or a typed address starts clean (#298).
 
 - Draft German, Swahili, Vietnamese, Japanese and Simplified Chinese wallet/account translations, with six-language catalog, rendered-screen and mobile text-fit checks; native-speaker community review remains pending (#286).
+- Profile API provides a since-registration participation window, explicit current delegation and source, nullable unknown balances, share totals, previous-epoch voting power and the current epoch with delegators (#303). Unavailable historical treasury and live-stake/delegator figures remain explicitly unavailable.
 
 - Shared profile publication policy with authenticated, content-checked JPG/PNG uploads up to 5 MB, field-level metadata limits, and one server policy read by New Profile and Edit Profile (#302).
 
@@ -96,6 +107,7 @@ changes.
 
 ### Changed
 
+- Profile drafts belong to one account, one DRep and one network, and stay on the device. Save draft no longer uploads a picture to IPFS or asks the wallet for a signature, and says saved only after the draft is written; if it cannot be written the page says so and offers the values as a file. A new picture is uploaded only from the publish dialog, by its own button. Unpublished drafts from before 2.0 are discarded on first load. Published profile metadata carries an empty `authors` list (#310).
 - Backend validates request input with Zod 4. Every controller body, query and route parameter is checked, and bad input gets a `400` with `message` and `issues`. Undeclared body keys are stripped. Environment values are checked at boot. `joi`, `class-validator` and `class-transformer` are removed ([spec](docs/specs/backend-request-validation.md)).
 - Prepare the release 2 dependency baseline across frontend, API and queue, using current registry versions and Node 26.13.1 LTS. TypeScript stays at the newest parser-supported 6.0.3; existing state/ref code is updated so the strict React Compiler lint rules pass without being relaxed. Disabled queries no longer report loading.
 - Migrate Next/next-intl/MUI/query APIs, native scroll pagination and BullMQ job schedulers. Remove unused editor, monitoring, cookie, scroll, seeding and build-tool packages; preserve the live Markdown editor and Cardano witness encoding. Existing BullMQ 5 repeat schedules require the guarded pre-upgrade conversion in the [upgrade notes](docs/dependency-upgrades-2.0.md).

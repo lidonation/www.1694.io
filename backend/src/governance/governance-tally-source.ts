@@ -1,0 +1,200 @@
+import type { DataSource } from 'typeorm';
+import type { BlockfrostService } from 'src/blockfrost/blockfrost.service';
+import type {
+  GovernanceTally,
+  TallyAction,
+  TallyContext,
+  TallyVote,
+} from 'src/common/governance-tally.types';
+import { cachedChainEpoch } from './profile-metrics';
+import { drepIdAliasKey } from './drep-stake.util';
+import { calculateTally } from './governance-tally';
+
+export const TALLY_ACTIONS_SQL = `SELECT id, governance_type, governance_description, expiration_epoch,
+  ratified_epoch, enacted_epoch, dropped_epoch, expired_epoch
+  FROM proposals WHERE id = ANY($1::text[])`;
+export const TALLY_VOTES_SQL = `SELECT pv.proposal_id, pv.voter, LOWER(pv.voter_role) AS voter_role,
+  LOWER(pv.vote) AS vote, pv.voting_power_lovelace::text, pv.vote_epoch,
+  CASE WHEN LOWER(pv.voter_role) = 'drep' THEN des.amount_lovelace::text END AS epoch_stake_lovelace
+  FROM proposal_votes pv
+  LEFT JOIN drep_epoch_stake des ON LOWER(pv.voter_role) = 'drep'
+    AND des.drep_id = pv.voter AND des.epoch_no = pv.vote_epoch
+  WHERE pv.proposal_id = ANY($1::text[])
+  ORDER BY pv.block_slot DESC NULLS LAST, pv.tx_index DESC NULLS LAST,
+    pv.block_time DESC NULLS LAST, pv.id DESC`;
+
+export interface TallyEnvelope extends GovernanceTally {
+  /** Compatibility only until #328: same immutable vote facts, no live stake. */
+  drep_yes_count: number;
+  drep_no_count: number;
+  drep_abstain_count: number;
+  drep_yes_stake: number | null;
+  drep_no_stake: number | null;
+  drep_abstain_stake: number | null;
+  drep_total_active_stake: number | null;
+  spo_yes_count: number;
+  spo_no_count: number;
+  spo_abstain_count: number;
+  cc_yes_count: number;
+  cc_no_count: number;
+  cc_abstain_count: number;
+  voteCounts: Record<string, Record<string, number>>;
+}
+const MAX_CACHED_EPOCHS = 128;
+const PARAMETER_CACHE_MS = 60_000;
+type Params = Record<string, unknown> | null;
+const parameterCaches = new WeakMap<
+  BlockfrostService,
+  Map<number, { until: number; value: Promise<Params> }>
+>();
+
+async function epochParameters(
+  chain: BlockfrostService,
+  epoch: number,
+): Promise<Params> {
+  let cache = parameterCaches.get(chain);
+  if (!cache) {
+    cache = new Map();
+    parameterCaches.set(chain, cache);
+  }
+  const hit = cache.get(epoch);
+  if (hit && Date.now() < hit.until) return hit.value;
+  const value = (async (): Promise<Params> => {
+    try {
+      const result: unknown = await chain.getEpochParameters(epoch);
+      if (!result || typeof result !== 'object' || Array.isArray(result))
+        return null;
+      const parameters = result as Record<string, unknown>;
+      // A gateway falling back to latest must not silently change historical rules.
+      return parameters.epoch === epoch ? parameters : null;
+    } catch {
+      return null;
+    }
+  })();
+  if (cache.size >= MAX_CACHED_EPOCHS) {
+    const oldest = [...cache.keys()][0];
+    if (oldest !== undefined) cache.delete(oldest);
+  }
+  const entry = { value, until: Infinity };
+  cache.set(epoch, entry);
+  const result = await value;
+  // Cache only a confirmed exact-epoch answer; a gateway miss is retried next request.
+  if (result === null) {
+    if (cache.get(epoch) === entry) cache.delete(epoch);
+  } else entry.until = Date.now() + PARAMETER_CACHE_MS;
+  return result;
+}
+function closureEpoch(action: TallyAction): number | null {
+  const epochs = [
+    action.ratified_epoch,
+    action.dropped_epoch,
+    action.expired_epoch,
+  ].filter(
+    (e): e is number =>
+      typeof e === 'number' && Number.isSafeInteger(e) && e >= 0,
+  );
+  if (epochs.length) return Math.min(...epochs);
+  // Enactment follows ratification at the next boundary; do not infer from expiry.
+  if (typeof action.enacted_epoch === 'number' && action.enacted_epoch > 0)
+    return action.enacted_epoch - 1;
+  return null;
+}
+function asAda(value: string | null | undefined): number | null {
+  return value === null || value === undefined
+    ? null
+    : Number(value) / 1_000_000;
+}
+function envelope(tally: GovernanceTally): TallyEnvelope {
+  const drep = tally.tallies.find((t) => t.body === 'drep');
+  const spo = tally.tallies.find((t) => t.body === 'spo');
+  const cc = tally.tallies.find((t) => t.body === 'committee');
+  const voteCounts: Record<string, Record<string, number>> = {};
+  for (const body of tally.tallies)
+    voteCounts[
+      body.body === 'committee' ? 'constitutional_committee' : body.body
+    ] = { yes: body.yes, no: body.no, abstain: body.abstain };
+  return {
+    ...tally,
+    drep_yes_count: drep?.yes ?? 0,
+    drep_no_count: drep?.no ?? 0,
+    drep_abstain_count: drep?.abstain ?? 0,
+    drep_yes_stake: asAda(drep?.yesStakeLovelace),
+    drep_no_stake: asAda(drep?.noStakeLovelace),
+    drep_abstain_stake: asAda(drep?.abstainStakeLovelace),
+    drep_total_active_stake: null,
+    spo_yes_count: spo?.yes ?? 0,
+    spo_no_count: spo?.no ?? 0,
+    spo_abstain_count: spo?.abstain ?? 0,
+    cc_yes_count: cc?.yes ?? 0,
+    cc_no_count: cc?.no ?? 0,
+    cc_abstain_count: cc?.abstain ?? 0,
+    voteCounts,
+  };
+}
+
+/** Two bounded batch queries; protocol reads are coalesced and cached by exact epoch. */
+export async function loadGovernanceTallies(
+  db: DataSource,
+  chain: BlockfrostService,
+  proposalIds: string[],
+): Promise<Map<string, TallyEnvelope>> {
+  const ids = [...new Set(proposalIds)];
+  if (ids.length === 0) return new Map();
+  const [actions, rows] = await Promise.all([
+    db.query<TallyAction[]>(TALLY_ACTIONS_SQL, [ids]),
+    db.query<Array<TallyVote & { proposal_id: string }>>(TALLY_VOTES_SQL, [
+      ids,
+    ]),
+  ]);
+  const hasOpen = actions.some(
+    (a) => closureEpoch(a) === null && a.enacted_epoch === null,
+  );
+  const tip = hasOpen ? await cachedChainEpoch(chain) : null;
+  const epochs = new Map(actions.map((a) => [a.id, closureEpoch(a) ?? tip]));
+  const params = new Map<number, Params>();
+  // Bound concurrency even on a large legacy timeline request.
+  const distinct = [
+    ...new Set([...epochs.values()].filter((e): e is number => e !== null)),
+  ];
+  for (let i = 0; i < distinct.length; i += 6) {
+    await Promise.all(
+      distinct.slice(i, i + 6).map(async (e) => {
+        params.set(e, await epochParameters(chain, e));
+      }),
+    );
+  }
+  const votesByAction = new Map<string, TallyVote[]>();
+  const seen = new Set<string>();
+  for (const row of rows) {
+    const voter =
+      row.voter_role === 'drep' ? drepIdAliasKey(row.voter) : row.voter;
+    const key = JSON.stringify([row.proposal_id, row.voter_role, voter]);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const votes = votesByAction.get(row.proposal_id) ?? [];
+    votes.push(row);
+    votesByAction.set(row.proposal_id, votes);
+  }
+  return new Map(
+    actions.map((action) => {
+      const epoch = epochs.get(action.id) ?? null;
+      const context: TallyContext = {
+        epoch,
+        parameters: epoch === null ? null : (params.get(epoch) ?? null),
+        committeeConfidence: null,
+        committeeThreshold: null,
+        // The local cache is rolling, not a complete historical ledger distribution.
+        // Returning null prevents plausible but incorrect ratification percentages.
+        drepDistribution: null,
+        poolDistribution: null,
+        committeeMembers: null,
+      };
+      return [
+        action.id,
+        envelope(
+          calculateTally(action, votesByAction.get(action.id) ?? [], context),
+        ),
+      ];
+    }),
+  );
+}

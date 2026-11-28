@@ -1,20 +1,22 @@
-let owner: string | null = null;
+export type DraftOwner = { stakeAddress: string; network: number };
 
-// Keys holding one account's work or signing material; never shared across accounts.
-const ACCOUNT_SCOPED_KEYS = [
-  'metadataJsonLd',
-  'metadataJsonHash',
-  'drep_id_claim_data',
-  'isUpdating',
-  'signatures',
-];
+let owner: DraftOwner | null = null;
+
+// Keys holding one account's work; never shared across accounts.
+const ACCOUNT_SCOPED_KEYS = ['drep_id_claim_data'];
 
 export function setDraftOwner(stakeAddress: string | null, network: number) {
-  owner = stakeAddress ? `${network}:${stakeAddress}` : null;
+  owner = stakeAddress ? { stakeAddress, network } : null;
+}
+
+export function draftOwner(): DraftOwner | null {
+  return owner;
 }
 
 export function accountDraftKey(key: string): string | null {
-  return owner ? `account-draft:${owner}:${key}` : null;
+  return owner
+    ? `account-draft:${owner.network}:${owner.stakeAddress}:${key}`
+    : null;
 }
 
 export function scopedStorageKey(key: string | null): string | null {

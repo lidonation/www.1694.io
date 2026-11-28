@@ -1,0 +1,49 @@
+'use client';
+import type { ReactNode } from 'react';
+import { useTranslations } from 'next-intl';
+import { DirectoryFigures } from './DirectoryFigures';
+import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
+import { cx, focusRing } from '@/components/ui/classes';
+import DirectoryToolbar from '@/components/molecules/DirectoryToolbar';
+import { Link } from '@/navigation';
+
+export function DirectoryFrame({ children }: { children: ReactNode }) {
+  const t = useTranslations('directory');
+  return (
+    <div
+      data-directory-frame
+      className="text-text-primary gap-space-6 py-space-6 flex min-w-0 flex-col"
+    >
+      <Breadcrumbs
+        items={[{ label: t('home'), href: '/' }, { label: t('title') }]}
+      />
+      <header className="gap-space-3 flex flex-col items-start">
+        <h1 className="type-title-xl">{t('title')}</h1>
+        <p className="type-body text-text-secondary max-w-[72ch]">
+          {t('lead')}
+        </p>
+        <Link
+          href="/dreps"
+          className={cx(
+            'type-body text-action-primary rounded-small underline underline-offset-4',
+            focusRing,
+          )}
+        >
+          {t('what')}
+        </Link>
+      </header>
+      <section data-directory-slot="governance-figures" className="min-w-0">
+        <h2 className="sr-only">{t('figures')}</h2>
+        <DirectoryFigures />
+      </section>
+      <section data-directory-slot="discovery-toolbar" className="min-w-0">
+        <h2 className="sr-only">{t('filters')}</h2>
+        <DirectoryToolbar />
+      </section>
+      <section data-directory-slot="directory-results" className="min-w-0">
+        <h2 className="sr-only">{t('results')}</h2>
+        {children}
+      </section>
+    </div>
+  );
+}

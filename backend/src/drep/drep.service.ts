@@ -1,3 +1,6 @@
+import { fetchVoteRationale } from './vote-rationale';
+import type { DRepVotesFilters } from 'src/common/drep-votes.types';
+import { cachedChainEpoch } from 'src/governance/profile-metrics';
 import { MetadataFetcher, MetadataFetchError } from './metadata-fetcher';
 import { hostedMetadataSchema } from './metadata-document.schema';
 import {
@@ -6,6 +9,8 @@ import {
   Injectable,
   Logger,
   NotFoundException,
+  ServiceUnavailableException,
+  UnprocessableEntityException,
 } from '@nestjs/common';
 import { createDrepDto, ValidateMetadataDTO } from 'src/dto';
 import * as blake from 'blakejs';
@@ -109,7 +114,10 @@ export class DrepService {
 
   async getSingleDrepViaVoterID(drepVoterId: string) {
     try {
-      return await this.drepRepository.getSingleDrepViaVoterID(drepVoterId);
+      return await this.drepRepository.getSingleDrepViaVoterID(
+        drepVoterId,
+        true,
+      );
     } catch (error) {
       if (error instanceof NotFoundException) {
         try {
@@ -119,17 +127,10 @@ export class DrepService {
             throw new NotFoundException('DRep not found on onchain!');
           }
 
-          let metadata = null;
-          try {
-            metadata =
-              await this.blockfrostService.getDRepMetadata(drepVoterId);
-          } catch (metadataError) {
-            // Metadata is optional
-          }
           return {
             view: blockfrostDrep.drep_id,
             chain_id: blockfrostDrep.hex,
-            delegation_vote_count: 0,
+            delegation_vote_count: null,
             voting_power: (
               parseFloat(blockfrostDrep.amount || '0') / 1000000
             ).toString(),
@@ -139,18 +140,16 @@ export class DrepService {
             epoch_no: blockfrostDrep.active_epoch,
             retired: blockfrostDrep.retired,
             active: blockfrostDrep.active,
-            metadata: metadata,
-            metadata_url: metadata?.url || null,
+            metadata: null,
+            metadata_url: null,
             has_script: blockfrostDrep.has_script,
-            given_name: metadata?.json_metadata?.body?.givenName || null,
-            image_url: metadata?.json_metadata?.body?.image?.contentUrl || null,
-            payment_address:
-              metadata?.json_metadata?.body?.paymentAddress || null,
-            objectives: metadata?.json_metadata?.body?.objectives || null,
-            motivations: metadata?.json_metadata?.body?.motivations || null,
-            qualifications:
-              metadata?.json_metadata?.body?.qualifications || null,
-            governance_vote_count: 0,
+            given_name: null,
+            image_url: null,
+            payment_address: null,
+            objectives: null,
+            motivations: null,
+            qualifications: null,
+            governance_vote_count: null,
             deposit: null,
             active_until: null,
             is_registered_as_sole_voter: false,
@@ -159,9 +158,14 @@ export class DrepService {
             type: blockfrostDrep.has_script ? 'scripted' : 'drep',
           };
         } catch (blockfrostError) {
-          throw new NotFoundException(
-            blockfrostError,
-            'DRep not found on onchain (fallback)!',
+          const status =
+            blockfrostError instanceof HttpException
+              ? blockfrostError.getStatus()
+              : (blockfrostError?.response?.status ??
+                blockfrostError?.status_code);
+          if (status === 404) throw new NotFoundException('DRep not found');
+          throw new ServiceUnavailableException(
+            'DRep lookup is temporarily unavailable',
           );
         }
       }
@@ -746,13 +750,17 @@ export class DrepService {
     sort?: string,
     order?: string,
   ) {
-    return this.drepRepository.getDrepDelegatorsWithVotingPower(
-      drepVoterId,
-      currentPage,
-      itemsPerPage,
-      sort,
-      order,
-    );
+    const [data, currentEpoch] = await Promise.all([
+      this.drepRepository.getDrepDelegatorsWithVotingPower(
+        drepVoterId,
+        currentPage,
+        itemsPerPage,
+        sort,
+        order,
+      ),
+      cachedChainEpoch(this.blockfrostService),
+    ]);
+    return { ...data, currentEpoch };
   }
 
   async updateDrepInfo(drepId: number, drep: createDrepDto) {
@@ -943,20 +951,34 @@ export class DrepService {
   async getMetadata(voterId: string) {
     const drepSnapshot = await this.governanceService.getSingleDRep(voterId);
 
-    if (!drepSnapshot || !drepSnapshot.metadata) {
+    if (drepSnapshot?.metadata?.json_metadata == null) {
       try {
         const blockfrostMetadata =
           await this.blockfrostService.getDRepMetadata(voterId);
-        return blockfrostMetadata?.json_metadata || null;
-      } catch (error) {
-        if (!drepSnapshot) {
-          throw new NotFoundException('DRep not found!');
+        if (
+          blockfrostMetadata?.json_metadata == null &&
+          (blockfrostMetadata?.url || drepSnapshot?.metadataUrl)
+        ) {
+          throw new ServiceUnavailableException(
+            'Published details could not be retrieved',
+          );
         }
-        return null;
+        return blockfrostMetadata?.json_metadata ?? null;
+      } catch (error) {
+        const status =
+          error instanceof HttpException
+            ? error.getStatus()
+            : (error?.response?.status ?? error?.status_code);
+        if (status === 422)
+          throw new UnprocessableEntityException(
+            'Published details are malformed',
+          );
+        if (status === 404 && !drepSnapshot?.metadataUrl) return null;
+        throw new ServiceUnavailableException('Profile details could not load');
       }
     }
 
-    return drepSnapshot.metadata.json_metadata || null;
+    return drepSnapshot.metadata.json_metadata ?? null;
   }
 
   async getVoltaireDRepViaVoterID(drepVoterId: string) {
@@ -1038,31 +1060,33 @@ export class DrepService {
   }
 
   async getGovernanceParticipation(voterId: string) {
-    if (!voterId) return null;
-
     try {
       return await this.drepRepository.getGovernanceParticipation(voterId);
-    } catch (error) {
-      console.error(
-        `Error getting governance participation for ${voterId}:`,
-        error,
+    } catch {
+      throw new HttpException(
+        { participation: null, reason: 'lookup_failed' },
+        HttpStatus.SERVICE_UNAVAILABLE,
       );
-      return {
-        governance_vote_count: 0,
-        delegation_vote_count: 0,
-      };
     }
+  }
+
+  async getVoteRationale(url: string, hash: string): Promise<unknown> {
+    if (!(await this.drepRepository.hasVoteAnchor(url, hash)))
+      throw new NotFoundException('Vote rationale not found');
+    return fetchVoteRationale(this.metadataFetcher, url, hash);
   }
 
   async getDRepVotedGovActions(
     voterId: string,
     currentPage: number,
     itemsPerPage: number,
+    filters: DRepVotesFilters = {},
   ) {
     return this.drepRepository.getDRepVotedGovActions(
       voterId,
       currentPage,
       itemsPerPage,
+      filters,
     );
   }
 }

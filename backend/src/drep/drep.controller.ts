@@ -1,3 +1,4 @@
+import type { VoteRationaleQuery } from './drep.schemas';
 import { PROFILE_LIMITS } from 'src/common/profile-limits';
 import { MetadataRateGuard } from './metadata-rate.guard';
 import {
@@ -26,6 +27,7 @@ import {
   drepActivityQuerySchema,
   drepIdParam,
   govActionsVotesQuerySchema,
+  voteRationaleQuerySchema,
   listDRepsQuerySchema,
   mediaQuerySchema,
   verifyOwnershipQuerySchema,
@@ -236,13 +238,26 @@ export class DrepController {
     );
   }
 
+  @Get('vote-rationale')
+  getVoteRationale(
+    @Query(new ZodValidationPipe(voteRationaleQuerySchema))
+    { url, hash }: VoteRationaleQuery,
+  ) {
+    return this.drepService.getVoteRationale(url, hash);
+  }
+
   @Get(':voterId/gov-actions-votes')
   getDRepGovActionsVotes(
     @Param('voterId', new ZodValidationPipe(voterIdParam)) voterId: string,
     @Query(new ZodValidationPipe(govActionsVotesQuerySchema))
-    { page, perPage }: PageQuery,
+    { page, perPage, ...filters }: PageQuery,
   ) {
-    return this.drepService.getDRepVotedGovActions(voterId, page, perPage);
+    return this.drepService.getDRepVotedGovActions(
+      voterId,
+      page,
+      perPage,
+      filters,
+    );
   }
 
   @Get(':stakeKey/profile-data')

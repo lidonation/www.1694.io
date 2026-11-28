@@ -1,10 +1,14 @@
 'use client';
-import { useAccountDraftKey } from '@/hooks/useAccountDraftKey';
+import { useProfileDraft } from '@/hooks/useProfileDraft';
 import React, { useState } from 'react';
 import { ModalWrapper } from './modal/ModalWrapper';
 import { HtmlTooltip } from './HoverChip';
 import Button from './Button';
-import { submitMetadata } from '@/lib/metadataProcessor';
+import {
+  PROFILE_DRAFT_SAVE_FAILED,
+  downloadProfileDraft,
+} from '@/lib/profileDraft';
+import ProfileDraftStatus from './ProfileDraftStatus';
 import { useGlobalNotifications } from '@/context/globalNotificationContext';
 import {
   CircularProgress,
@@ -12,9 +16,6 @@ import {
   AccordionSummary,
   AccordionDetails,
 } from '@mui/material';
-import { setItemToLocalStorage } from '@/lib';
-import { setItemToIndexedDB } from '@/lib/indexedDb';
-import { useWallet } from '@/context/globalContext';
 import { createRowId } from '@/lib/createRowId';
 
 const IMMUTABLE_KEYS = ['givenName'];
@@ -23,13 +24,14 @@ const MetadataEditor = ({
   onClose,
   initialMetadata = null,
   onSuccessfulSubmit,
+  drepId,
+  baseHash = null,
 }) => {
-  const draftKey = useAccountDraftKey();
+  const draft = useProfileDraft(drepId);
   const [metadata, setMetadata] = useState([]);
   const [references, setReferences] = useState([]);
-  const { loginSignTransaction, handleRefreshUserJsonLd } = useWallet();
   const [imageData, setImageData] = useState(null);
-  const [isSigningData, setIsSigningData] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   const [errors, setErrors] = useState({});
   const { addErrorAlert, addSuccessAlert } = useGlobalNotifications();
   // Reset the editable rows whenever a different initial document arrives
@@ -56,6 +58,7 @@ const MetadataEditor = ({
   }
 
   const handleChange = (id, field, value) => {
+    draft.markUnsaved();
     setMetadata(
       metadata.map((item) =>
         item.id === id ? { ...item, [field]: value } : item,
@@ -69,6 +72,7 @@ const MetadataEditor = ({
 
   const handleAddNew = () => {
     const newItem = { id: createRowId(), key: '', value: '' };
+    draft.markUnsaved();
     setMetadata([...metadata, newItem]);
   };
 
@@ -77,16 +81,19 @@ const MetadataEditor = ({
     if (IMMUTABLE_KEYS.includes(itemToDelete.key)) {
       return;
     }
+    draft.markUnsaved();
     setMetadata(metadata.filter((item) => item.id !== id));
     const { [id]: _, ...restErrors } = errors as any;
     setErrors(restErrors);
   };
 
   const handleAddReference = () => {
+    draft.markUnsaved();
     setReferences([...references, { id: createRowId(), key: '', value: '' }]);
   };
 
   const handleReferenceChange = (id, field, value) => {
+    draft.markUnsaved();
     setReferences(
       references.map((item) =>
         item.id === id ? { ...item, [field]: value } : item,
@@ -95,84 +102,76 @@ const MetadataEditor = ({
   };
 
   const handleDeleteReference = (id) => {
+    draft.markUnsaved();
     setReferences(references.filter((item) => item.id !== id));
   };
 
+  const draftValues = () => ({
+    ...Object.fromEntries(metadata.map((item) => [item.key, item.value])),
+    references: references.map(({ key, value }) => ({
+      label: key,
+      uri: value,
+    })),
+    ...(imageData ? { image: imageData } : {}),
+  });
+
   const validateAndSave = async () => {
-    try {
-      const newErrors = {};
-      let hasErrors = false;
+    const newErrors = {};
+    let hasErrors = false;
 
-      metadata.forEach((item) => {
-        newErrors[item.id] = {};
+    metadata.forEach((item) => {
+      newErrors[item.id] = {};
 
-        if (!item.key.trim()) {
-          newErrors[item.id].key = 'Key cannot be empty';
-          hasErrors = true;
-        } else if (/\s/.test(item.key)) {
-          newErrors[item.id].key = 'Key cannot contain spaces';
-          hasErrors = true;
-        }
-
-        if (!item.value.trim()) {
-          newErrors[item.id].value = 'Value cannot be empty';
-          hasErrors = true;
-        }
-      });
-
-      references.forEach((item) => {
-        if (!item.key.trim() || !item.value.trim()) {
-          newErrors[item.id] = {
-            key: 'Both key and value are required for references',
-          };
-          hasErrors = true;
-        }
-      });
-
-      setErrors(newErrors);
-      if (!hasErrors) {
-        const modifiedMetadata = metadata.reduce((acc, item) => {
-          acc[item.key] = item.value;
-          return acc;
-        }, {}); // has the key/ value metadata object
-        const modifiedReferences = references.map(({ key, value }) => {
-          return { label: key, uri: value };
-        });
-        modifiedMetadata.references = modifiedReferences;
-        const metadataKeys = [
-          ...metadata.map((item) => item.key),
-          'references',
-        ];
-        if (imageData) {
-          modifiedMetadata.image = imageData;
-          metadataKeys.push('image');
-        }
-        setIsSigningData(true);
-        const { jsonld, jsonHash } = await submitMetadata(
-          metadataKeys,
-          modifiedMetadata,
-          loginSignTransaction,
-        );
-        setItemToLocalStorage(draftKey('isUpdating'), 'true');
-        await setItemToIndexedDB(draftKey('metadataJsonLd'), jsonld);
-        await setItemToIndexedDB(draftKey('metadataJsonHash'), jsonHash);
-        await handleRefreshUserJsonLd();
-        setIsSigningData(false);
-        addSuccessAlert('Metadata updated!');
-        onSuccessfulSubmit();
-        onClose();
+      if (!item.key.trim()) {
+        newErrors[item.id].key = 'Key cannot be empty';
+        hasErrors = true;
+      } else if (/\s/.test(item.key)) {
+        newErrors[item.id].key = 'Key cannot contain spaces';
+        hasErrors = true;
       }
-    } catch (error) {
-      console.log(error);
-      setIsSigningData(false);
-      addErrorAlert(String(error));
+
+      if (!item.value.trim()) {
+        newErrors[item.id].value = 'Value cannot be empty';
+        hasErrors = true;
+      }
+    });
+
+    references.forEach((item) => {
+      if (!item.key.trim() || !item.value.trim()) {
+        newErrors[item.id] = {
+          key: 'Both key and value are required for references',
+        };
+        hasErrors = true;
+      }
+    });
+
+    setErrors(newErrors);
+    if (hasErrors) return;
+    setIsSaving(true);
+    const saved = await draft.save({
+      values: draftValues(),
+      image: draft.draft?.image,
+      baseHash: draft.draft?.baseHash ?? baseHash,
+    });
+    setIsSaving(false);
+    if (!saved) {
+      addErrorAlert(PROFILE_DRAFT_SAVE_FAILED);
+      return;
     }
+    addSuccessAlert('Draft saved');
+    onSuccessfulSubmit();
+    onClose();
   };
 
   const modalContent = (
     <div className="flex max-h-[550px] flex-col gap-2 overflow-auto">
       <div className="flex flex-col gap-4">
         <h2 className="text-xl font-bold">Edit Metadata</h2>
+        <ProfileDraftStatus
+          state={draft.state}
+          savedAt={draft.savedAt}
+          onDownload={() => downloadProfileDraft(draftValues())}
+        />
         <div>
           {metadata &&
             metadata.map(({ id, key, value }, index) => (
@@ -329,8 +328,8 @@ const MetadataEditor = ({
         <div className="flex flex-row justify-end gap-2">
           <div className="flex justify-end gap-2">
             <Button handleClick={onClose}>Cancel</Button>
-            <Button handleClick={validateAndSave} disabled={isSigningData}>
-              {isSigningData ? <CircularProgress size={20} /> : 'Save'}
+            <Button handleClick={validateAndSave} disabled={isSaving}>
+              {isSaving ? <CircularProgress size={20} /> : 'Save'}
             </Button>
           </div>
         </div>

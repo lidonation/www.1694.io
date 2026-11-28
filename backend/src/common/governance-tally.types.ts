@@ -1,0 +1,62 @@
+/** Percentages and thresholds are on a 0–100 scale; null never means zero. */
+export type VotingBody = 'drep' | 'spo' | 'committee';
+export interface BodyTally {
+  body: VotingBody;
+  yes: number;
+  no: number;
+  abstain: number;
+  yesStakeLovelace: string | null;
+  noStakeLovelace: string | null;
+  abstainStakeLovelace: string | null;
+  yesPercentage: number | null;
+  noPercentage: number | null;
+  threshold: number | null;
+  membersSeated: number | null;
+  availability: string[];
+}
+export interface GovernanceTally {
+  votingBodies: VotingBody[];
+  securityRelevant: boolean | null;
+  bootstrapPhase: boolean | null;
+  tallyState: 'open' | 'final' | 'unknown';
+  evaluationEpoch: number | null;
+  tallies: BodyTally[];
+}
+export interface TallyAction {
+  id: string;
+  governance_type: string | null;
+  governance_description?: unknown;
+  expiration_epoch?: number | null;
+  ratified_epoch: number | null;
+  enacted_epoch: number | null;
+  dropped_epoch: number | null;
+  expired_epoch: number | null;
+}
+export interface TallyVote {
+  voter: string;
+  voter_role: string;
+  vote: string;
+  voting_power_lovelace: string | null;
+  vote_epoch: number | null;
+  epoch_stake_lovelace?: string | null;
+}
+/** Complete, same-epoch ledger distributions, not sums over voters. */
+export interface StakeMember {
+  voter: string;
+  stakeLovelace: string;
+  active: boolean;
+  defaultVote?: 'abstain' | 'no_confidence';
+}
+export interface CommitteeMember {
+  voter: string;
+  eligible: boolean;
+}
+export interface TallyContext {
+  epoch: number | null;
+  parameters: Record<string, unknown> | null;
+  committeeConfidence: 'normal' | 'no_confidence' | null;
+  committeeThreshold: number | null;
+  drepDistribution: StakeMember[] | null;
+  poolDistribution: StakeMember[] | null;
+  committeeMembers: CommitteeMember[] | null;
+}

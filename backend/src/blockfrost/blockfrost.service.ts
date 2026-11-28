@@ -204,10 +204,13 @@ export class BlockfrostService {
     });
   }
 
-  async getEpochParameters() {
+  async getEpochParameters(epoch?: number) {
+    if (epoch !== undefined && (!Number.isSafeInteger(epoch) || epoch < 0)) {
+      throw new HttpException('Invalid epoch', 400);
+    }
     return this.executeWithFallback({
       method: 'GET',
-      endpoint: '/epochs/latest/parameters',
+      endpoint: `/epochs/${epoch ?? 'latest'}/parameters`,
     });
   }
 

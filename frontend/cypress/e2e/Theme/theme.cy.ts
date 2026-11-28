@@ -71,7 +71,7 @@ describe('device theme before first paint', () => {
     });
     assertDarkFrames();
     cy.get('body').should('have.css', 'color', 'rgb(238, 241, 248)');
-    cy.get('[class~="bg-white"]')
+    cy.get('[class~="bg-surface-raised"]')
       .first()
       .should('have.css', 'background-color', 'rgb(20, 27, 49)');
     cy.get('footer').should('have.attr', 'data-theme', 'dark');

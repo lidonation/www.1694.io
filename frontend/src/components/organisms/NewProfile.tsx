@@ -1,8 +1,12 @@
 'use client';
+import {
+  useMarkUnsavedOnChange,
+  useProfileDraft,
+  useProfileFormPicture,
+} from '@/hooks/useProfileDraft';
 import { profileRequestMessage } from '@/services/profileRequestMessage';
-import { useAccountDraftKey } from '@/hooks/useAccountDraftKey';
 import { useAccountFormDraft } from '@/hooks/useAccountFormDraft';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { addressHexToBech32 } from '@/lib/cardano/address';
 import {
   profileFormResolver,
@@ -13,17 +17,18 @@ import { useRouter } from 'next/navigation';
 import NewProfileForm from '../molecules/NewProfileForm';
 import { usePostNewDrepMutation } from '@/hooks/usePostNewDRepMutation';
 import { useGlobalNotifications } from '@/context/globalNotificationContext';
+import { convertDrepPhraseToCIP105, setItemToLocalStorage } from '@/lib';
+import { profileValuesFromMetadata } from '@/lib/metadataProcessor';
 import {
-  convertDrepPhraseToCIP105,
-  renderJsonLdValue,
-  setItemToLocalStorage,
-  sha256,
-} from '@/lib';
-import { submitMetadata } from '@/lib/metadataProcessor';
-import { setItemToIndexedDB } from '@/lib/indexedDb';
-import { postAddAttachmentToIPFS } from '@/services/requests/postAttachmentToIPFS';
-import { urls } from '@/constants';
-import { DRepMetadata, IPFSResponse } from '../../../types/commonTypes';
+  PROFILE_DRAFT_SAVE_FAILED,
+  downloadProfileDraft,
+} from '@/lib/profileDraft';
+import {
+  hasProfileChanges,
+  profileFormDraft,
+  profileFormRestore,
+} from '@/lib/profileForm';
+import ProfileDraftStatus from '../atoms/ProfileDraftStatus';
 import CopyToClipboard from '../atoms/CopyToClipboard';
 import { Typography } from '@mui/material';
 import { drepInput } from '@/models/drep';
@@ -34,20 +39,7 @@ import { QUERY_KEYS } from '@/constants/queryKeys';
 
 type InputType = ProfileFormInput;
 
-export const PREDEFINED_KEYS = [
-  'givenName',
-  'bio',
-  'email',
-  'references',
-  'paymentAddress',
-  'image',
-  'objectives',
-  'motivations',
-  'qualifications',
-];
-
 const NewProfile = () => {
-  const draftKey = useAccountDraftKey();
   const {
     register,
     handleSubmit,
@@ -69,86 +61,48 @@ const NewProfile = () => {
         dRepIDToClaimBech32,
         isDRepTobeClaimedRegistered,
         dRepToBeClaimedJsonLd,
+        dRepToBeClaimedJsonLdHash,
         isFetchingMetadataForClaim,
       },
     },
     loginSignTransaction,
-    handleRefreshUserJsonLd,
     setUserInfo,
   } = useWallet();
+  const draft = useProfileDraft(dRepIDToClaimBech32);
+  const { ready: draftReady, markUnsaved, markUnchanged } = draft;
+  const published = useMemo(
+    () => profileValuesFromMetadata(dRepToBeClaimedJsonLd),
+    [dRepToBeClaimedJsonLd],
+  );
+  const currentProfileUrl = useProfileFormPicture(
+    draft.draft,
+    published,
+    draftReady && !!(dRepToBeClaimedJsonLd || draft.draft),
+  );
   const { openModal, closeModal } = useModals();
   const { addSuccessAlert, addErrorAlert } = useGlobalNotifications();
-  const [currentMetadata, setCurrentMetadata] = useState(null);
-  const [currentProfileUrl, setCurrentProfileUrl] = useState<string | null>(
-    null,
-  );
   const router = useRouter();
   const newDRepMutation = usePostNewDrepMutation();
 
   useEffect(() => {
-    const getDRep = () => {
-      try {
-        if (!dRepToBeClaimedJsonLd) return;
-        const metadataBody = dRepToBeClaimedJsonLd?.body;
-        setValue(
-          'profileName',
-          renderJsonLdValue(metadataBody?.givenName || metadataBody?.dRepName),
-        );
-        setValue('profileBio', renderJsonLdValue(metadataBody?.bio));
-        setValue('profileEmail', renderJsonLdValue(metadataBody?.email));
-        setValue('motivations', renderJsonLdValue(metadataBody?.motivations));
-        setValue(
-          'qualifications',
-          renderJsonLdValue(metadataBody?.qualifications),
-        );
-        setValue('objectives', renderJsonLdValue(metadataBody?.objectives));
-        setValue(
-          'paymentAddress',
-          renderJsonLdValue(metadataBody?.paymentAddress) || address,
-        );
-        setValue(
-          'profileUrl',
-          renderJsonLdValue(metadataBody?.image?.contentUrl) || '',
-        );
-        setCurrentProfileUrl(
-          renderJsonLdValue(metadataBody?.image?.contentUrl) || '',
-        );
+    if (!draftReady) return;
+    const stored = draft.draft;
+    if (!dRepToBeClaimedJsonLd && !stored) return;
+    const { fields, profileUrl } = profileFormRestore(
+      stored,
+      published,
+      address,
+    );
+    for (const [name, value] of Object.entries(fields))
+      setValue(name as keyof typeof fields, value);
+    setValue('profileUrl', profileUrl);
+    return () => reset();
+  }, [dRepToBeClaimedJsonLd, draftReady]);
 
-        for (let key in metadataBody) {
-          if (key === 'image') {
-            setCurrentMetadata((prev: any) => ({
-              ...prev,
-              [key]: {
-                contentUrl: renderJsonLdValue(metadataBody[key]?.contentUrl),
-                sha256: renderJsonLdValue(metadataBody[key]?.sha256),
-              },
-            }));
-            continue;
-          }
-          if (key === 'references') {
-            setCurrentMetadata((prev: any) => ({
-              ...prev,
-              [key]: metadataBody[key],
-            }));
-            continue;
-          }
-          setCurrentMetadata((prev: any) => ({
-            ...prev,
-            [key]: renderJsonLdValue(metadataBody[key]),
-          }));
-        }
-        return;
-      } catch (error) {
-        console.log(error);
-      }
-    };
-    getDRep();
-    return () => {
-      reset();
-      setCurrentMetadata(null);
-      setCurrentProfileUrl(null);
-    };
-  }, [dRepToBeClaimedJsonLd]);
+  useMarkUnsavedOnChange(watch, markUnsaved);
+
+  const draftContent = (data: InputType) =>
+    profileFormDraft(draft.draft?.values ?? published, data);
 
   const renderModal = () => {
     switch (true) {
@@ -225,97 +179,28 @@ const NewProfile = () => {
 
   const saveProfile: SubmitHandler<InputType> = async (data) => {
     try {
-      const signatureResult = await loginSignTransaction(dRepIDToClaimBech32, [
-        {
-          type: 'drep',
-          value: dRepIDToClaimBech32,
-        },
-      ]);
-      if (!signatureResult?.signature || !signatureResult?.key) {
-        throw new Error('Failed to get signature');
-      }
-
-      const { signature, key } = signatureResult;
-      if (
-        currentMetadata?.givenName !== data.profileName ||
-        currentMetadata?.bio !== data.profileBio ||
-        currentMetadata?.email !== data.profileEmail ||
-        currentMetadata?.image?.contentUrl !== data.profileUrl ||
-        currentMetadata?.paymentAddress !== data.paymentAddress ||
-        currentMetadata?.qualifications !== data.qualifications ||
-        currentMetadata?.motivations !== data.motivations ||
-        currentMetadata?.objectives !== data.objectives
+      const content = draftContent(data);
+      if (!draft.draft && !hasProfileChanges(content, published))
+        markUnchanged();
+      else if (
+        !(await draft.save({
+          ...content,
+          baseHash: draft.draft?.baseHash ?? dRepToBeClaimedJsonLdHash ?? null,
+        }))
       ) {
-        const rest = currentMetadata
-          ? Object.keys(currentMetadata)
-              .filter((key) => !PREDEFINED_KEYS.includes(key))
-              .reduce((acc, key) => {
-                acc[key] = currentMetadata[key];
-                return acc;
-              }, {})
-          : {};
-        const metadataJson: DRepMetadata = {
-          givenName: data.profileName,
-          bio: data.profileBio,
-          email: data.profileEmail,
-          references: currentMetadata?.references as any,
-          paymentAddress: data.paymentAddress,
-          qualifications: data.qualifications,
-          motivations: data.motivations,
-          objectives: data.objectives,
-          ...rest,
-        };
-        if (data.profileUrl) {
-          let imageFile: File | null = null;
-
-          if (typeof data.profileUrl !== 'string') {
-            if (data.profileUrl instanceof FileList) {
-              if (data.profileUrl.length > 0) {
-                imageFile = data.profileUrl[0];
-              }
-            } else {
-              imageFile = data.profileUrl;
-            }
-          }
-
-          if (imageFile) {
-            const formData = new FormData();
-            formData.append('attachment', imageFile);
-            const { ipfs_hash }: IPFSResponse = await postAddAttachmentToIPFS({
-              attachment: formData,
-            });
-            const imageUrl = `${urls.ipfsGateway}/ipfs/${ipfs_hash}`;
-            const imageHash = await sha256(imageFile);
-            metadataJson['image'] = {
-              contentUrl: imageUrl,
-              sha256: imageHash,
-            };
-          } else if (typeof data.profileUrl === 'string') {
-            // if the user is updating the profile and the image is not changed
-            metadataJson['image'] = {
-              contentUrl: data.profileUrl,
-              sha256: data?.profileUrl ? currentMetadata?.image?.sha256 : '',
-            };
-          }
-        }
-        const metadataKeys = Object.keys(metadataJson);
-        const vkeys = {
-          signature,
-          vkey: key,
-        };
-        const { jsonHash, jsonld } = await submitMetadata(
-          metadataKeys,
-          metadataJson as any,
-          loginSignTransaction,
-          vkeys,
-        );
-        await setItemToIndexedDB(draftKey('metadataJsonLd'), jsonld);
-        await setItemToIndexedDB(draftKey('metadataJsonHash'), jsonHash);
-        setItemToLocalStorage(draftKey('isUpdating'), 'true');
-        await handleRefreshUserJsonLd();
+        addErrorAlert(PROFILE_DRAFT_SAVE_FAILED);
+        return;
       }
       //we are confident that the DRep being claimed is the same as the user's DRep ID
       if (isCurrentOwnerOfDRepToClaim) {
+        const signatureResult = await loginSignTransaction(
+          dRepIDToClaimBech32,
+          [{ type: 'drep', value: dRepIDToClaimBech32 }],
+        );
+        if (!signatureResult?.signature || !signatureResult?.key) {
+          throw new Error('Failed to get signature');
+        }
+        const { signature, key } = signatureResult;
         const stakeAddress = addressHexToBech32(stakeKey);
         const formData: drepInput = {
           signatures: [{ signature, key, type: 'drep' }],
@@ -341,7 +226,6 @@ const NewProfile = () => {
           currentRegistrationStep: 2,
         },
       });
-      setItemToLocalStorage('signatures', { signature, key });
       // The saved metadata draft now carries this work; the typed copy is obsolete.
       clearDraft();
       queryClient.invalidateQueries({
@@ -362,7 +246,8 @@ const NewProfile = () => {
     `new-profile:${dRepIDToClaimBech32 ?? ''}`,
     watch,
     reset,
-    dRepToBeClaimedJsonLd,
+    // Re-applied after the form is filled, so typed work stays on top.
+    draftReady && dRepToBeClaimedJsonLd,
   );
 
   return (
@@ -385,6 +270,13 @@ const NewProfile = () => {
           Completing your profile will update your cip 119 on-chain DRep
           metadata.
         </p>
+        <ProfileDraftStatus
+          state={draft.state}
+          savedAt={draft.savedAt}
+          onDownload={() =>
+            downloadProfileDraft(draftContent(getValues()).values)
+          }
+        />
       </div>
       <form
         onSubmit={handleSubmit(handleSubmitForm, onError)}
@@ -394,7 +286,10 @@ const NewProfile = () => {
           register={register}
           control={control}
           errors={errors}
-          setProfileUrl={setValue}
+          setProfileUrl={(name, value) => {
+            setValue(name, value);
+            markUnsaved();
+          }}
           currentProfileUrl={currentProfileUrl}
           isDisabled={!isConnected || isFetchingMetadataForClaim}
         />

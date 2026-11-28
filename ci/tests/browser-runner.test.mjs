@@ -483,3 +483,33 @@ test("names the fixture problem instead of failing on a null match", () => {
     /missing Created/,
   );
 });
+
+test("profile fixture seeds server-side status without affecting other identities", async () => {
+  const fixture = await startArchiveFixture(
+    `http://127.0.0.1:${await unusedPort()}`,
+  );
+  try {
+    const profile = `${fixture.origin}/dreps/drep1example/voter`;
+    assert.equal((await fetch(profile)).status, 200);
+    const seed = (body) =>
+      fetch(`${fixture.origin}/__profile-fixture`, {
+        method: "POST",
+        body: JSON.stringify(body),
+      });
+    assert.equal((await seed({ id: "drep1example", status: 404 })).status, 204);
+    assert.equal((await fetch(profile)).status, 404);
+    assert.equal(
+      (await fetch(`${fixture.origin}/dreps/another/voter`)).status,
+      200,
+    );
+    assert.equal((await seed({ id: "drep1example", status: 503 })).status, 204);
+    assert.equal((await fetch(profile)).status, 503);
+    assert.equal((await seed({ id: "bad", status: 201 })).status, 400);
+    assert.equal(
+      (await fetch(`${fixture.origin}/dreps/%ZZ/voter`)).status,
+      400,
+    );
+  } finally {
+    await fixture.close();
+  }
+});

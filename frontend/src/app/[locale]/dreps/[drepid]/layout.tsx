@@ -1,4 +1,6 @@
 'use client';
+import { votingOptionLabel } from '@/lib/drepDisplay';
+import { profileKind } from '@/components/profiles/profileStates';
 import DRepProfileBar from '@/components/atoms/DrepProfileBar';
 import DrepTabGroup from '@/components/atoms/DrepTabGroup';
 import { useState } from 'react';
@@ -23,7 +25,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const ownership = useProfileOwnership(drepid.toString());
   const directory = useDirectoryReturn(drepid.toString());
   const currentUserIsDrepOwner =
-    dRep?.drep_id && ownership.state === 'owner-claimed';
+    dRep?.drep_id &&
+    profileKind(dRep) === 'drep' &&
+    ownership.state === 'owner-claimed';
 
   if (isDRepLoading) return <Loading />;
   if (fetchError?.response?.status === 404)
@@ -52,7 +56,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             onClick: directory.onClick,
           },
           {
-            label: `DRep (${drepid})`,
+            label: votingOptionLabel(dRep?.view) || `DRep (${drepid})`,
             href: `/${locale}/dreps/${drepid}`,
           },
         ]}

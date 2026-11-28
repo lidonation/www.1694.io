@@ -16,6 +16,7 @@ import { catchError, firstValueFrom } from 'rxjs';
 import { HttpService } from '@nestjs/axios';
 import { Response } from 'express';
 import { IpfsService } from 'src/ipfs/ipfs.service';
+import { currentChainEpoch } from 'src/governance/profile-metrics';
 import {
   sumLovelaceAsAda,
   TOTAL_LIVE_STAKE_SQL,
@@ -373,22 +374,11 @@ export class MiscellaneousService {
     }
   }
 
-  private async getMetricsChainEpoch(): Promise<number | null> {
-    try {
-      const latest: unknown = await this.blockfrostService.getLatestEpoch();
-      const epoch =
-        latest && typeof latest === 'object' && 'epoch' in latest
-          ? latest.epoch
-          : null;
-      return typeof epoch === 'number' &&
-        Number.isSafeInteger(epoch) &&
-        epoch >= 0
-        ? epoch
-        : null;
-    } catch (error) {
-      this.logger.warn(`Chain epoch unavailable for metrics: ${error}`);
-      return null;
-    }
+  private getMetricsChainEpoch(): Promise<number | null> {
+    return currentChainEpoch(this.blockfrostService, (error) => {
+      const reason = error instanceof Error ? error.message : 'unknown error';
+      this.logger.warn(`Chain epoch unavailable for metrics: ${reason}`);
+    });
   }
 
   /** Analytics only: a failed turnout query must not hide the other figures. */
