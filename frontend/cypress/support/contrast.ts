@@ -1,9 +1,23 @@
+// Canvas silently keeps its previous fillStyle when a color string is not
+// parseable, which would composite the wrong layer and could pass a failing
+// sample. Paint only colors the canvas accepted.
+function fill(paint: CanvasRenderingContext2D, color: string) {
+  paint.fillStyle = '#000';
+  paint.fillStyle = color;
+  const kept = paint.fillStyle;
+  paint.fillStyle = '#fff';
+  paint.fillStyle = color;
+  if (kept !== paint.fillStyle)
+    throw new Error(`Contrast sample has an unparseable color: ${color}`);
+  paint.fillRect(0, 0, 1, 1);
+}
+
 export function renderedTextContrast(element: Element): number {
   const doc = element.ownerDocument;
   const view = doc.defaultView!;
   const canvas = doc.createElement('canvas');
   canvas.width = canvas.height = 1;
-  const paint = canvas.getContext('2d')!;
+  const paint = canvas.getContext('2d', { willReadFrequently: true })!;
   const ancestors: Element[] = [];
   for (
     let parent: Element | null = element;
@@ -11,20 +25,17 @@ export function renderedTextContrast(element: Element): number {
     parent = parent.parentElement
   )
     ancestors.unshift(parent);
-  paint.fillStyle = '#fff';
-  paint.fillRect(0, 0, 1, 1);
+  fill(paint, '#fff');
   for (const parent of ancestors) {
     const style = view.getComputedStyle(parent);
     if (style.backgroundImage !== 'none' || style.opacity !== '1')
       throw new Error(
         'Contrast sample needs pixel inspection for images or opacity groups',
       );
-    paint.fillStyle = style.backgroundColor;
-    paint.fillRect(0, 0, 1, 1);
+    fill(paint, style.backgroundColor);
   }
   const background = [...paint.getImageData(0, 0, 1, 1).data];
-  paint.fillStyle = view.getComputedStyle(element).color;
-  paint.fillRect(0, 0, 1, 1);
+  fill(paint, view.getComputedStyle(element).color);
   const foreground = [...paint.getImageData(0, 0, 1, 1).data];
   const luminance = (rgba: number[]) =>
     rgba.slice(0, 3).reduce((total, channel, index) => {

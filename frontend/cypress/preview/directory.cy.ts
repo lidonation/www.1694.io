@@ -1,36 +1,19 @@
-import { headingViolations } from '../support/headingHierarchy';
+import { setThemePreference } from '../support/accountFixtures';
+import {
+  assertDirectoryLayout,
+  directoryEntries as entries,
+} from '../support/directoryLayout';
 
-const entries = () =>
-  cy.get('main [data-testid^="drep-id-"]').filter(':visible');
 const observations: object[] = [];
 for (const theme of ['light', 'dark']) {
   for (const width of [320, 375, 390, 768, 1024, 1280]) {
     it(`public Preview: 24 real rows at ${width}px ${theme}`, () => {
       cy.viewport(width, 900);
       cy.visit('/en/dreps/list', {
-        onBeforeLoad(win) {
-          win.localStorage.setItem(
-            '1694.preferences',
-            JSON.stringify({ v: 1, theme }),
-          );
-        },
+        onBeforeLoad: (win) => setThemePreference(win, theme),
       });
       entries().should('have.length', 24);
-      cy.document().should((doc) => {
-        expect(doc.documentElement.scrollWidth).to.be.at.most(
-          doc.documentElement.clientWidth,
-        );
-        expect(headingViolations(doc)).to.deep.equal([]);
-      });
-      entries()
-        .find('[role="img"]')
-        .filter(':visible')
-        .each(($value) => {
-          expect(
-            $value[0].scrollWidth,
-            $value.attr('aria-label'),
-          ).to.be.at.most($value[0].clientWidth + 1);
-        });
+      assertDirectoryLayout();
       entries().then(($entries) => {
         observations.push({
           width,
@@ -78,7 +61,7 @@ for (const option of ['drep_always_abstain', 'drep_always_no_confidence']) {
 }
 after(() =>
   cy.writeFile(
-    `${Cypress.expose('evidenceDir')}/browser-observations.json`,
+    `${Cypress.expose('evidenceDir') ?? 'cypress/results/directory-preview'}/browser-observations.json`,
     observations,
   ),
 );

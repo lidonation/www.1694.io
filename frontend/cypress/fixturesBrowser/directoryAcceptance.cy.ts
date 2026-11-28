@@ -1,6 +1,9 @@
 import 'cypress-axe';
 import { assertRowContrast } from '../support/contrast';
-import { headingViolations } from '../support/headingHierarchy';
+import {
+  assertDirectoryLayout,
+  directoryEntries as entries,
+} from '../support/directoryLayout';
 import {
   fixtureDRep,
   fixtureStake,
@@ -8,8 +11,6 @@ import {
   stubAccountReads,
 } from '../support/accountFixtures';
 
-const entries = () =>
-  cy.get('main [data-testid^="drep-id-"]').filter(':visible');
 const visit = (theme: string, state = 'directory-acceptance-fixture') =>
   cy.visit(`/en/dreps/list?s=${state}`, {
     onBeforeLoad: (win) => setThemePreference(win, theme),
@@ -30,23 +31,7 @@ for (const width of [320, 375, 390, 768, 1024, 1280]) {
           assertRowContrast($row[0]);
         });
       entries().should('contain.text', 'Name not loaded');
-      cy.document().should((doc) => {
-        expect(doc.documentElement.scrollWidth).to.be.at.most(
-          doc.documentElement.clientWidth,
-        );
-        expect(headingViolations(doc)).to.deep.equal([]);
-      });
-      entries()
-        .find('[role="img"]')
-        .filter(':visible')
-        .each(($value) => {
-          const value = $value[0];
-          expect(
-            value.scrollWidth,
-            value.getAttribute('aria-label'),
-          ).to.be.at.most(value.clientWidth + 1);
-          expect(value.getBoundingClientRect().right).to.be.at.most(width);
-        });
+      assertDirectoryLayout(width);
       cy.screenshot(`directory-acceptance-${width}-${theme}`, {
         capture: 'fullPage',
       });
@@ -131,6 +116,28 @@ it('contrast checks include visible currency glyphs hidden from the accessibilit
       assertRowContrast($figure[0]);
       glyph.style.color = 'transparent';
       expect(() => assertRowContrast($figure[0])).to.throw('4.5');
+    });
+});
+
+it('contrast checks fail closed on a color the canvas cannot parse', () => {
+  cy.viewport(1280, 900);
+  visit('light');
+  entries()
+    .first()
+    .then(($row) => {
+      const view = $row[0].ownerDocument.defaultView!;
+      const real = view.getComputedStyle.bind(view);
+      cy.stub(view, 'getComputedStyle').callsFake(
+        (element: Element) =>
+          new Proxy(real(element), {
+            get: (style, key) => {
+              if (key === 'backgroundColor') return 'not-a-color';
+              const value = Reflect.get(style, key, style);
+              return typeof value === 'function' ? value.bind(style) : value;
+            },
+          }),
+      );
+      expect(() => assertRowContrast($row[0])).to.throw('unparseable color');
     });
 });
 

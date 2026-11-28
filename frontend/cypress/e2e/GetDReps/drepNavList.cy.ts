@@ -146,6 +146,8 @@ for (const width of [375, 1280]) {
         .find('[data-testid^="drep-id-"]')
         .filter(':visible')
         .should('have.length', 24);
+      // Page one also has 24 rows: prove Back restored page two's data.
+      frame().should('contain.text', 'Acceptance page 2 DRep');
     });
   });
 }
