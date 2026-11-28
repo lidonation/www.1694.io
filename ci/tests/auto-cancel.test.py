@@ -1,6 +1,8 @@
 """Contracts for safe redundant-pipeline cancellation (no network or cluster)."""
 from pathlib import Path
 import re
+import subprocess
+import tempfile
 import unittest
 
 import yaml
@@ -66,6 +68,8 @@ class AutoCancelTests(unittest.TestCase):
             expression = re.sub(r'\$(\w+)', lambda m: repr(env.get(m[1], '')),
                                 rule.get('if', 'True'))
             if eval(expression.replace('||', ' or ').replace('&&', ' and '), {'__builtins__': {}}):
+                if rule['when'] == 'never':
+                    return 'suppressed'
                 self.assertEqual(rule['when'], 'always')
                 return rule.get('auto_cancel', self.config['workflow']['auto_cancel'])['on_new_commit']
         self.fail('Every previously allowed source must match a rule')
@@ -90,8 +94,7 @@ class AutoCancelTests(unittest.TestCase):
                          'interruptible')
 
     def test_job_safety_and_unchanged_job_rules(self):
-        unsafe = {'build_frontend', 'build_backend', 'build_queue_backend',
-                  'app-preview', 'production', 'deploy-indexer-preview',
+        unsafe = {'app-preview', 'production', 'deploy-indexer-preview',
                   'deploy-indexer-production', 'mirror_to_github'}
         jobs = {name: job for name, job in self.config.items()
                 if not name.startswith('.') and isinstance(job, dict) and 'script' in job}
@@ -101,9 +104,69 @@ class AutoCancelTests(unittest.TestCase):
             with self.subTest(job=name):
                 self.assertIs(job.get('interruptible', self.config['default']['interruptible']),
                               name not in unsafe)
-                self.assertEqual(job.get('rules'), ORIGINAL_JOB_RULES[name])
+                if not name.startswith('build_'):
+                    self.assertEqual(job.get('rules'), ORIGINAL_JOB_RULES[name])
         self.assertNotIn('include', self.config)
         self.assertFalse(any('trigger' in job for job in jobs.values()))
+
+    def test_open_mr_suppresses_only_duplicate_feature_pushes(self):
+        for source in ['push', 'web', 'api', 'schedule', 'trigger', 'pipeline',
+                       'parent_pipeline', 'merge_request_event']:
+            for branch in ['feature', 'main', 'dev', 'release/2.0.0']:
+                with self.subTest(source=source, branch=branch):
+                    result = self.policy(CI_PIPELINE_SOURCE=source,
+                        CI_COMMIT_BRANCH=branch, CI_OPEN_MERGE_REQUESTS='project!648')
+                    self.assertEqual(result == 'suppressed',
+                        source == 'push' and branch == 'feature')
+        self.assertNotEqual(self.policy(CI_COMMIT_BRANCH='feature'), 'suppressed')
+        self.assertEqual(self.policy(CI_COMMIT_BRANCH='feature', CI_COMMIT_TAG='v2',
+                                    CI_OPEN_MERGE_REQUESTS='project!648'), 'none')
+
+    def test_builds_protect_only_canonical_shared_tag_publishers(self):
+        for name in ['build_frontend', 'build_backend', 'build_queue_backend']:
+            job = self.config[name]
+            self.assertIs(job.get('interruptible', self.config['default']['interruptible']), True)
+            rules = job['rules']
+            self.assertEqual(len(rules), 2)
+            self.assertIn('$DEPLOY_WEBSITE == "true"', rules[0]['if'])
+            for branch in ['$CI_DEFAULT_BRANCH', '"dev"', '"release/2.0.0"']:
+                self.assertIn('$CI_COMMIT_BRANCH == ' + branch, rules[0]['if'])
+            self.assertIs(rules[0]['interruptible'], False)
+            self.assertEqual(rules[0]['variables']['PUBLISH_LATEST'], 'true')
+            self.assertEqual(rules[1], ORIGINAL_JOB_RULES[name][0])
+
+    def test_build_scripts_publish_shared_tags_only_when_protected(self):
+        for job, component in [('build_frontend', 'frontend'), ('build_backend', 'backend'),
+                               ('build_queue_backend', 'queue-backend')]:
+            for publish in [None, 'false', 'true']:
+                with self.subTest(job=job, publish=publish), tempfile.TemporaryDirectory() as tmp:
+                    work = Path(tmp)
+                    (work / 'bin').mkdir()
+                    (work / 'frontend').mkdir()
+                    docker = work / 'bin/docker'
+                    docker.write_text('#!/bin/sh\nprintf "%s\\n" "$*" >> "$DOCKER_LOG"\n')
+                    docker.chmod(0o700)
+                    template = work / 'template'
+                    template.write_text('NEXT_PUBLIC_BASE_URL_API=dummy\n')
+                    env = dict(PATH=f'{work / "bin"}:/usr/bin:/bin',
+                        DOCKER_LOG=str(work / 'docker.log'), CI_REGISTRY='registry.test',
+                        CI_REGISTRY_USER='dummy', CI_REGISTRY_PASSWORD='dummy',
+                        CI_APPLICATION_REPOSITORY='registry.test/app',
+                        CI_APPLICATION_TAG='2.0.0-12345', ENV_FILE_NEXT_PUBLIC_TEMPLATE=str(template))
+                    if publish is not None:
+                        env['PUBLISH_LATEST'] = publish
+                    script = '\n'.join(self.config[job]['script'])
+                    result = subprocess.run(['sh', '-e'], input=script, text=True,
+                        cwd=work, env=env, capture_output=True, timeout=10)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    commands = (work / 'docker.log').read_text().splitlines()
+                    image = f'registry.test/app/1694.io-{component}'
+                    self.assertIn(f'push {image}:2.0.0-12345', commands)
+                    self.assertEqual(any(':latest' in command for command in commands),
+                                     publish == 'true')
+                    if publish == 'true':
+                        self.assertIn(f'tag {image}:2.0.0-12345 {image}:latest', commands)
+                        self.assertIn(f'push {image}:latest', commands)
 
     def test_expressions_stay_below_gitlab_limit(self):
         def walk(value):
