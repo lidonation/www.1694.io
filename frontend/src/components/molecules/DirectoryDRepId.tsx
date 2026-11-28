@@ -132,7 +132,8 @@ function IdControls({ id, name }: DirectoryDRepIdProps) {
         <PopoverTrigger
           ref={trigger}
           type="button"
-          aria-label={t('showFor', { name: label })}
+          aria-label={t('showFor', { name: shortId })}
+          aria-description={name?.trim() || undefined}
           className={cx(
             'type-mono rounded-small min-h-10 min-w-0 cursor-pointer underline decoration-dotted underline-offset-4',
             focusRing,

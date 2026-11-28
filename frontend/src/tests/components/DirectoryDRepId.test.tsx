@@ -75,8 +75,9 @@ test('copies the whole ID and confirms only that row for two seconds, without a 
 test('opens on press only, names the panel, and restores ID focus on Escape', async () => {
   rows();
   const trigger = screen.getByRole('button', {
-    name: `Show full DRep ID ${named}`,
+    name: `Show full DRep ID ${shortenDRepId(id)}`,
   });
+  expect(trigger).toHaveAccessibleDescription('YUTA');
   act(() => trigger.focus());
   expect(screen.queryByRole('dialog')).toBeNull();
   fireEvent.click(trigger);
@@ -94,7 +95,7 @@ test('opens on press only, names the panel, and restores ID focus on Escape', as
 test('outside press on inert content, even inside a focusable landmark, returns focus to its ID', async () => {
   rows();
   const trigger = screen.getByRole('button', {
-    name: `Show full DRep ID ${named}`,
+    name: `Show full DRep ID ${shortenDRepId(id)}`,
   });
   fireEvent.click(trigger);
   const panel = await screen.findByRole('dialog');
@@ -112,7 +113,9 @@ test('outside press on inert content, even inside a focusable landmark, returns 
 test('outside press on another control closes the panel without taking focus from it', async () => {
   rows();
   fireEvent.click(
-    screen.getByRole('button', { name: `Show full DRep ID ${named}` }),
+    screen.getByRole('button', {
+      name: `Show full DRep ID ${shortenDRepId(id)}`,
+    }),
   );
   const panel = await screen.findByRole('dialog');
   await waitFor(() => expect(panel).toHaveFocus());
@@ -154,10 +157,10 @@ test('an agent can discover and operate the named ID and copy controls', async (
     .filter((entry) => !entry.offPage && entry.component !== 'more');
   for (const entry of entries) expect(entry.label).toBeTruthy();
   expect(entries.map((entry) => entry.label)).toContain(
-    `Show full DRep ID ${named}`,
+    `Show full DRep ID ${shortenDRepId(id)}`,
   );
   const result = await agent.act({
-    steps: [{ ref: `Show full DRep ID ${named}`, action: 'open' }],
+    steps: [{ ref: `Show full DRep ID ${shortenDRepId(id)}`, action: 'open' }],
   });
   expect(result.ok, result.error?.message).toBe(true);
   expect(await screen.findByRole('dialog')).toHaveTextContent(id);
@@ -205,7 +208,9 @@ test('DReps sharing a name still have distinct copy controls', () => {
 test('opening another row ID does not let the previous close steal its focus', async () => {
   rows();
   fireEvent.click(
-    screen.getByRole('button', { name: `Show full DRep ID ${named}` }),
+    screen.getByRole('button', {
+      name: `Show full DRep ID ${shortenDRepId(id)}`,
+    }),
   );
   await screen.findByRole('dialog');
   const next = screen.getByRole('button', {
