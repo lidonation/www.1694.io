@@ -6,7 +6,12 @@ import Image from 'next/image';
 import { Skeleton } from '@mui/material';
 import { useTranslations } from 'next-intl';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useWallet } from '@/context/globalContext';
+import { useGetAdaHolderCurrentDelegationQuery } from '@/hooks/useGetAdaHolderCurrentDelegationQuery';
+import { useGetSingleDRepQuery } from '@/hooks/useGetSingleDRepQuery';
+import { matchesDirectoryDelegation } from '@/lib/directoryDelegation';
 import { useGetDRepsQuery } from '@/hooks/useGetDRepsQuery';
+import { AutomatedVotingOptionDelegationId } from '@/models/enums';
 import { formatAsCurrency, shortNumber } from '@/lib';
 import {
   formatPercentChange,
@@ -18,6 +23,7 @@ import {
   drepInitials,
   drepListName,
   drepMediaUrl,
+  shortenDRepId,
 } from '@/lib/drepListIdentity';
 import {
   directoryPageSize,
@@ -28,7 +34,7 @@ import {
 import type { getDReps } from '@/services/requests/getDreps';
 import { Link } from '@/navigation';
 import { DirectoryResultCount } from '../atoms/DirectoryResultCount';
-import { Badge } from '../ui/Badge';
+import { Badge, badgeClass } from '../ui/Badge';
 import { Table, type TableColumn } from '../ui/Table';
 import { Pagination } from '../ui/Pagination';
 import { cx, focusRing, tooltipContent } from '../ui/classes';
@@ -37,6 +43,7 @@ import RecordsNotFound from '../atoms/RecordsNotFound';
 
 export type DirectoryDRep = {
   view: string;
+  chainId?: string | null;
   type?: string;
   given_name?: string | null;
   active?: boolean;
@@ -186,6 +193,39 @@ export default function DRepsTable(props: DRepsTableProps) {
     initialData,
   );
   const rows: DirectoryDRep[] = DReps?.data ?? [];
+  const { wallet } = useWallet();
+  const stakeKey = wallet.isConnected
+    ? wallet.stakeKey || undefined
+    : undefined;
+  const {
+    currentDelegation,
+    isCurrentDelegationLoading,
+    isCurrentDelegationError,
+  } = useGetAdaHolderCurrentDelegationQuery(stakeKey);
+  const delegation =
+    stakeKey && !isCurrentDelegationLoading && !isCurrentDelegationError
+      ? currentDelegation
+      : null;
+  const marked = rows.find((row) =>
+    matchesDirectoryDelegation(delegation, row),
+  );
+  const offPageId =
+    !isDRepsLoading && !isError && !marked ? delegation?.drep_view : undefined;
+  const { dRep: offPageDRep } = useGetSingleDRepQuery(
+    offPageId && !isVotingOptionView(offPageId) ? offPageId : undefined,
+  );
+  function offPageName(id: string) {
+    if (id === AutomatedVotingOptionDelegationId.abstain) return t('abstain');
+    if (id === AutomatedVotingOptionDelegationId.no_confidence)
+      return t('noConfidence');
+    return drepListName(offPageDRep?.drep_name) || shortenDRepId(id);
+  }
+  function rowClassName(drep: DirectoryDRep) {
+    if (automatic(drep)) return 'bg-accent/10 border-s-4 border-s-accent';
+    if (drep === marked)
+      return 'bg-action-primary/10 border-s-4 border-s-action-primary';
+    return 'bg-surface-raised';
+  }
   const countState =
     resultCountState ?? parseDirectoryState(Object.fromEntries(searchParams));
 
@@ -201,16 +241,33 @@ export default function DRepsTable(props: DRepsTableProps) {
   }, [DReps?.currentPage, isDRepsLoading, isError]);
 
   function status(drep: DirectoryDRep) {
-    if (automatic(drep)) return <Badge kind="info">{t('automatic')}</Badge>;
     return (
       <div className="flex flex-wrap gap-1">
-        <Badge kind={drep.active && !drep.retired ? 'success' : 'neutral'}>
-          {t(drep.active && !drep.retired ? 'active' : 'inactive')}
-        </Badge>
-        {drep.retired && includeRetired === 'true' && (
-          <Badge kind="danger">{t('retired')}</Badge>
+        {drep === marked && (
+          <span
+            className={cx(
+              badgeClass,
+              'bg-action-primary text-action-on-primary wrap-anywhere',
+            )}
+          >
+            {t('yourDRep')}
+          </span>
         )}
-        {drep.type === 'scripted' && <Badge kind="info">{t('scripted')}</Badge>}
+        {automatic(drep) ? (
+          <Badge kind="info">{t('automatic')}</Badge>
+        ) : (
+          <>
+            <Badge kind={drep.active && !drep.retired ? 'success' : 'neutral'}>
+              {t(drep.active && !drep.retired ? 'active' : 'inactive')}
+            </Badge>
+            {drep.retired && includeRetired === 'true' && (
+              <Badge kind="danger">{t('retired')}</Badge>
+            )}
+            {drep.type === 'scripted' && (
+              <Badge kind="info">{t('scripted')}</Badge>
+            )}
+          </>
+        )}
       </div>
     );
   }
@@ -333,11 +390,7 @@ export default function DRepsTable(props: DRepsTableProps) {
           density="compact"
           getRowKey={(drep) => drep.view}
           getRowTestId={(drep) => `drep-id-${drep.view}`}
-          getRowClassName={(drep) =>
-            automatic(drep)
-              ? 'bg-accent/10 border-s-4 border-s-accent'
-              : 'bg-surface-raised'
-          }
+          getRowClassName={rowClassName}
           sort={{
             key: sort,
             direction: order === 'asc' ? 'ascending' : 'descending',
@@ -387,6 +440,29 @@ export default function DRepsTable(props: DRepsTableProps) {
           unavailable={isError || (serverUnavailable && !DReps)}
         />
       </div>
+      {offPageId && (
+        <div className="bg-action-primary/10 border-action-primary rounded-medium mb-4 min-w-0 border-s-4 p-4">
+          <p
+            className="type-body-strong text-text-primary wrap-anywhere"
+            dir="auto"
+          >
+            {t('delegatesTo', { name: offPageName(offPageId) })}
+          </p>
+          <p className="type-body-small text-text-secondary mt-1">
+            {t('notOnPage')}
+          </p>
+          <Link
+            href={`/dreps/${offPageId}`}
+            prefetch={false}
+            className={cx(
+              'type-body-small text-action-primary rounded-small mt-2 inline-block underline',
+              focusRing,
+            )}
+          >
+            {t('openProfile')}
+          </Link>
+        </div>
+      )}
       {renderResults()}
       {!isDRepsLoading && rows.length > 0 && (
         <div className="mt-6">

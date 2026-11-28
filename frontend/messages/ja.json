@@ -728,7 +728,13 @@
       "automatic": "自動投票オプション",
       "notPerson": "人物ではありません：すべてのアクションで固定の投票を行います",
       "caption": "DRep 一覧",
-      "loading": "DRep を読み込み中"
+      "loading": "DRep を読み込み中",
+      "yourDRep": "あなたのDRep",
+      "delegatesTo": "委任先：{name}",
+      "notOnPage": "このDRepは一覧のこのページには表示されていません。",
+      "openProfile": "プロフィールを開く",
+      "abstain": "常に棄権",
+      "noConfidence": "常に不信任"
     },
     "idControls": {
       "copy": "DRep ID をコピー",

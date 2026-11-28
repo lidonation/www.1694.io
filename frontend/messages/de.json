@@ -728,7 +728,13 @@
       "automatic": "Automatische Option",
       "notPerson": "Keine Person: feste Stimmabgabe bei jeder Aktion",
       "caption": "DRep-Verzeichnis",
-      "loading": "DReps werden geladen"
+      "loading": "DReps werden geladen",
+      "yourDRep": "Ihr DRep",
+      "delegatesTo": "Sie delegieren an {name}",
+      "notOnPage": "Dieser DRep ist nicht auf dieser Seite der Liste.",
+      "openProfile": "Profil öffnen",
+      "abstain": "Immer enthalten",
+      "noConfidence": "Immer Misstrauen"
     },
     "idControls": {
       "copy": "DRep-ID kopieren",

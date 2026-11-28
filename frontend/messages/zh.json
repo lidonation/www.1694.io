@@ -728,7 +728,13 @@
       "automatic": "自动选项",
       "notPerson": "不是个人：对每项行动进行固定投票",
       "caption": "DRep 目录",
-      "loading": "正在加载 DRep"
+      "loading": "正在加载 DRep",
+      "yourDRep": "你的 DRep",
+      "delegatesTo": "你委托给了{name}",
+      "notOnPage": "此 DRep 不在列表的当前页面上。",
+      "openProfile": "打开其个人资料",
+      "abstain": "始终弃权",
+      "noConfidence": "始终不信任"
     },
     "idControls": {
       "copy": "复制 DRep ID",

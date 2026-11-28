@@ -13,6 +13,7 @@ const id = 'drep1y2200we9c904un36tzaearntzzl63snffuul9qsk0te4utqfkke0w';
 const responsiveRows = [
   {
     view: id,
+    chainId: '22' + 'ab'.repeat(28),
     given_name:
       '山田 太郎 · Ada Lovelace — a very long name in the original script',
     type: 'scripted',
