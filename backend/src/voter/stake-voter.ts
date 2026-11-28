@@ -1,0 +1,108 @@
+import type { DataSource } from 'typeorm';
+import type { BlockfrostService } from 'src/blockfrost/blockfrost.service';
+import type { VoterData } from 'src/common/types';
+import type { CurrentDelegation } from 'src/common/profile-api.types';
+
+type DelegationRow = {
+  drep_id: string;
+  event_id?: string;
+  given_name?: string;
+  amount_lovelace?: string | null;
+  timestamp?: Date | string;
+  has_script?: boolean;
+  chain_id?: string;
+  tx_hash?: string;
+  delegation_epoch?: number;
+};
+
+export const VOTER_HISTORY_SQL = `
+  SELECT dte.id::text AS event_id, dte.drep_id, dte.metadata->>'total_stake' AS amount_lovelace,
+         dte.timestamp, d.metadata->'json_metadata'->'body'->>'givenName' AS given_name,
+         d.has_script, d.hex AS chain_id, dte.tx_hash, dte.epoch AS delegation_epoch
+    FROM drep_timeline_event dte LEFT JOIN dreps d ON d.drep_id = dte.drep_id
+   WHERE dte.stake_address = $1 AND dte.event_type = 'delegation'
+   ORDER BY dte.epoch DESC, dte.slot DESC, dte.id DESC`;
+export const VOTER_SNAPSHOT_SQL = `
+  SELECT dd.drep_id, d.metadata->'json_metadata'->'body'->>'givenName' AS given_name,
+         d.has_script, d.hex AS chain_id, dd.amount_lovelace, dd.updated_at AS timestamp
+    FROM drep_delegators dd LEFT JOIN dreps d ON d.drep_id = dd.drep_id
+   WHERE dd.stake_address = $1
+   ORDER BY dd.updated_at DESC, dd.drep_id LIMIT 1`;
+
+function balance(value: unknown): number | null {
+  if (typeof value !== 'string' || !/^\d+$/.test(value)) return null;
+  const ada = Number(value) / 1_000_000;
+  return Number.isFinite(ada) ? ada : null;
+}
+
+function delegation(
+  target: string | null,
+  source: CurrentDelegation['source'],
+): CurrentDelegation {
+  const kind =
+    target === 'drep_always_abstain'
+      ? 'always_abstain'
+      : target === 'drep_always_no_confidence'
+        ? 'always_no_confidence'
+        : target
+          ? 'drep'
+          : 'none';
+  return { kind, drep_id: kind === 'drep' ? target : null, source };
+}
+
+export async function loadStakeVoter(
+  address: string,
+  db: DataSource,
+  chain: BlockfrostService,
+): Promise<VoterData> {
+  const [provider, history, snapshot] = await Promise.allSettled([
+    chain.getStakeAddressInfo(address) as Promise<{
+      drep_id?: string | null;
+      controlled_amount?: string | null;
+    }>,
+    db.query<DelegationRow[]>(VOTER_HISTORY_SQL, [address]),
+    db.query<DelegationRow[]>(VOTER_SNAPSHOT_SQL, [address]),
+  ]);
+  const info = provider.status === 'fulfilled' ? provider.value : null;
+  const rows = history.status === 'fulfilled' ? history.value : [];
+  const current = snapshot.status === 'fulfilled' ? snapshot.value[0] : null;
+  const hasProviderTarget =
+    info && (info.drep_id === null || typeof info.drep_id === 'string');
+  const target = hasProviderTarget ? info.drep_id : (current?.drep_id ?? null);
+  const source = hasProviderTarget
+    ? 'blockfrost'
+    : current
+      ? 'local_snapshot'
+      : 'unavailable';
+  const currentDelegation = delegation(target, source);
+  const delegationHistory = rows.map((row) => ({
+    ...row,
+    drep_name: row.given_name || 'DRep',
+    amount: row.amount_lovelace,
+    type: 'delegation',
+    is_current: false,
+  }));
+  if (target) {
+    const matching = delegationHistory.find((row) => row.drep_id === target);
+    if (matching) matching.is_current = true;
+    else
+      delegationHistory.unshift({
+        ...(current?.drep_id === target ? current : { drep_id: target }),
+        drep_name:
+          current?.drep_id === target ? current.given_name || 'DRep' : 'DRep',
+        amount: current?.drep_id === target ? current.amount_lovelace : null,
+        type: 'delegation',
+        is_current: true,
+      });
+  }
+  return {
+    address,
+    stake_address: address,
+    drep_id: target,
+    total_stake:
+      balance(info?.controlled_amount) ?? balance(current?.amount_lovelace),
+    current_delegation: currentDelegation,
+    delegationHistory,
+    isDelegated: currentDelegation.kind !== 'none',
+  };
+}
