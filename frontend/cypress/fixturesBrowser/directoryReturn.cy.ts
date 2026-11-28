@@ -10,10 +10,6 @@ const listCrumb = () =>
 // Search and filter, go to page 2, scroll to a row and open its profile.
 // Yields the scroll position the list was left at.
 function openProfileFromPageTwo() {
-  cy.intercept('GET', '**/dreps/*/voter', {
-    drep_id: 42,
-    view: openedDRep,
-  });
   cy.viewport(1280, 500);
   cy.visit('/en/dreps/list?s=directory-layout-fixture&on_chain=active');
   listResults().find('nav').contains('button', 'Next').click();
@@ -74,10 +70,6 @@ describe('Into a profile and back (#298)', () => {
   });
 
   it('a profile opened directly links to the unfiltered list', () => {
-    cy.intercept('GET', '**/dreps/*/voter', {
-      drep_id: 42,
-      view: openedDRep,
-    });
     cy.viewport(1280, 500);
     cy.visit(`/en/dreps/${openedDRep}`);
     listCrumb().should('have.attr', 'href', '/en/dreps/list').click();

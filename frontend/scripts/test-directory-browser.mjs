@@ -127,6 +127,11 @@ const api = createHttpServer((req, res) => {
       res.end(JSON.stringify(failed ? { error: 'unavailable' } : body));
     if (state === 'slow') setTimeout(send, 1500);
     else send();
+  } else if (/^\/api\/dreps\/[^/]+\/voter$/.test(url.pathname)) {
+    // Profiles check the DRep exists upstream before rendering (#306), from
+    // the server where a browser stub cannot reach; any fixture DRep exists.
+    const view = decodeURIComponent(url.pathname.split('/')[3]);
+    res.end(JSON.stringify({ drep_id: 42, view }));
   } else if (url.pathname === '/api/misc/metrics') {
     res.end(
       JSON.stringify({
