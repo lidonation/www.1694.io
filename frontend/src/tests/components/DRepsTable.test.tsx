@@ -13,6 +13,7 @@ import DRepsTable from '@/components/molecules/DRepsTable';
 import {
   drepInitials,
   drepListName,
+  drepMediaUrl,
   shortenDRepId,
 } from '@/lib/drepListIdentity';
 import { expectNoAxeViolations } from './ui/helpers';
@@ -353,6 +354,30 @@ test('a broken metadata picture falls back to initials, including non-Latin scri
     Reflect.deleteProperty(drep, 'metadata');
   }
 });
+
+test.each(['https://example.test/avatar.png', 'ipfs://bafkreiexampleavatar'])(
+  'metadata picture %s loads through the media proxy, never the DRep host',
+  (contentUrl) => {
+    const drep = mockDReps.data[2];
+    Object.assign(drep, {
+      metadata: { json_metadata: { body: { image: { contentUrl } } } },
+    });
+    try {
+      render(<DRepsTable />);
+      const src = row(drep.view).querySelector('img')!.getAttribute('src')!;
+      const url = new URL(src, 'http://localhost');
+      expect(url.pathname).toBe('/dreps/media');
+      expect(url.searchParams.get('assetUrl')).toBe(contentUrl);
+    } finally {
+      Reflect.deleteProperty(drep, 'metadata');
+    }
+  },
+);
+
+test.each([null, undefined, 42, {}, '  '])(
+  'malformed or blank metadata picture %j has no image source',
+  (contentUrl) => expect(drepMediaUrl(contentUrl)).toBeUndefined(),
+);
 
 test.each([null, undefined, 42, false, {}, [], '  '])(
   'malformed or blank metadata name %j uses the missing-name fallback',

@@ -18,6 +18,9 @@ export type DirectoryFilterKey = (typeof directoryFilters)[number]['key'];
 export type DirectoryParam =
   (typeof directoryFilters)[number]['param'] | 's' | 'sort' | 'order';
 
+/** Rows per directory page; mirrors the API's GET /dreps perPage default. */
+export const directoryPageSize = 24;
+
 const sorts = ['voting_power', 'live_stake', 'delegators', 'votes'] as const;
 const orders = ['desc', 'asc'] as const;
 const defaultSort = 'voting_power-desc';

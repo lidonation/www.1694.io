@@ -14,8 +14,13 @@ import {
   liveStakeChangePercent,
   votingOptionLabel,
 } from '@/lib/drepDisplay';
-import { drepInitials, drepListName } from '@/lib/drepListIdentity';
 import {
+  drepInitials,
+  drepListName,
+  drepMediaUrl,
+} from '@/lib/drepListIdentity';
+import {
+  directoryPageSize,
   directoryQuery,
   parseDirectoryState,
   type DirectoryState,
@@ -67,10 +72,11 @@ const automatic = (drep: DirectoryDRep) =>
   drep.type === 'voting_option' || isVotingOptionView(drep.view);
 
 function Avatar({ drep }: { drep: DirectoryDRep }) {
-  const imageUrl = drep.metadata?.json_metadata?.body?.image?.contentUrl;
-  const src = typeof imageUrl === 'string' && imageUrl ? imageUrl : undefined;
+  const src = drepMediaUrl(
+    drep.metadata?.json_metadata?.body?.image?.contentUrl,
+  );
+  // Keyed by URL, so a different image gets a fresh chance after a refresh.
   const [failedSrc, setFailedSrc] = useState<string>();
-  // A different image must get a fresh chance after a query/metadata refresh.
 
   return (
     <span
@@ -265,6 +271,8 @@ export default function DRepsTable(props: DRepsTableProps) {
     sortFromDesktop: true,
     className,
   });
+  // Cards show identity and status above, then every figure column.
+  const isFigure = (column: TableColumn<DirectoryDRep>) => Boolean(column.mono);
   const columns: TableColumn<DirectoryDRep>[] = [
     {
       key: 'drep',
@@ -311,7 +319,7 @@ export default function DRepsTable(props: DRepsTableProps) {
     if (isDRepsLoading)
       return (
         <div aria-label={t('loading')}>
-          {Array.from({ length: 24 }, (_, index) => (
+          {Array.from({ length: directoryPageSize }, (_, index) => (
             <Skeleton height={45} key={index} />
           ))}
         </div>
@@ -339,7 +347,7 @@ export default function DRepsTable(props: DRepsTableProps) {
             <>
               {identity(drep, true)}
               <dl className="mt-4 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-x-3 gap-y-2">
-                {columns.slice(2).map((column) => (
+                {columns.filter(isFigure).map((column) => (
                   <div key={column.key} className="contents">
                     <dt className="type-caption-strong text-text-secondary">
                       {column.header}
@@ -385,7 +393,7 @@ export default function DRepsTable(props: DRepsTableProps) {
           <Pagination
             page={DReps.currentPage}
             pageCount={DReps.totalPages}
-            pageSize={24}
+            pageSize={directoryPageSize}
             compactOnMobile
             onPageChange={(next) => {
               const params = new URLSearchParams(searchParams.toString());
