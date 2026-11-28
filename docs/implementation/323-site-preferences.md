@@ -44,3 +44,11 @@ available specification. Theme #248 and localization #251 are already merged;
 neither requires a legacy-key/cookie migration. No new UI is designed here.
 Dialog/Undo presentation belongs to #325, links to #324, formatters to #326,
 old filter/last-tab cleanup to #291/#304. No backend changes or infrastructure.
+
+## Shared save warning
+
+The theme adapter's `isSaved` now describes the shared entry. Header and mobile
+warning copy therefore names preferences, not just Theme: a language-only failure
+otherwise falsely said that Theme could not be saved. The existing polite status
+and retry stay in place. The new message uses the English source fallback in all
+six catalogs, with translation/community review in #336.

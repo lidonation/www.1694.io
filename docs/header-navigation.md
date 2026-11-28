@@ -27,11 +27,13 @@ all their pages; it owns those pages and old `/proposals` redirects.
 
 Language choices use their native names. Switching uses next-intl's router
 and the locale-free pathname, preserving query and fragment. It writes only
-`language` in the versioned `1694.preferences` entry, preserves unrelated
-version-1 fields, recovers malformed entries and still navigates if storage is
-denied. No locale cookie is written. Theme choices call `useTheme`, preserving
+`language` through the shared seven-field preferences store, preserves valid
+sibling choices, discards unknown fields, recovers malformed entries and still
+navigates if storage is denied. No locale cookie is written. Theme choices call `useTheme`, preserving
 its local/system synchronization, storage recovery and cross-tab behavior.
-Theme-save failure exposes the existing hook's retry, not a second store.
+A failure saving any preference uses the shared warning and retry, not a second
+store. Its generic warning has English fallbacks in all catalogs; translation
+and community review remain in #336.
 All shell copy lives in the six message catalogs; non-English additions remain
 draft translations pending community review.
 
