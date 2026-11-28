@@ -19,6 +19,7 @@ changes.
 - Row-local, announced DRep ID copy confirmation and a selectable, keyboard-dismissible full-ID panel, including clipboard-refusal recovery without a directory toast (#295).
 
 - Responsive DRep directory: six-column desktop and three-column tablet tables, phone cards, automatic-option identity/theme, stable locale profile links, exact-figure tooltips, URL heading sort and list-focused pagination (#294).
+- DRep directory return: opening a profile and coming back, by the Back button or the profile's list breadcrumb, restores the same search, filters, sort, page and scroll position with focus on the opened row; a new tab or a typed address starts clean (#298).
 
 - Draft German, Swahili, Vietnamese, Japanese and Simplified Chinese wallet/account translations, with six-language catalog, rendered-screen and mobile text-fit checks; native-speaker community review remains pending (#286).
 
