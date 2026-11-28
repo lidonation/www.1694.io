@@ -52,7 +52,9 @@ describe('Directory URL state and frame (#291)', () => {
             );
           },
         });
-        cy.get('img[alt="Filter Sort"]').should('be.visible');
+        cy.get('main [data-directory-frame] input[type="search"]')
+          .filter(':visible')
+          .should('have.length', 1);
         cy.get('main #directory-result-count').should('contain.text', '1 DRep');
         cy.get('main [data-directory-frame]')
           .filter(':visible')

@@ -3,11 +3,13 @@
 import type { ReactNode } from 'react';
 import { FeedbackGallery } from './FeedbackGallery';
 import { Button } from '@/components/ui/Button';
+import { Checkbox } from '@/components/ui/Checkbox';
 import { Field } from '@/components/ui/Field';
 import { FilterChip } from '@/components/ui/FilterChip';
 import { IconButton } from '@/components/ui/IconButton';
 import { Link } from '@/components/ui/Link';
 import { NavigationGallery } from './NavigationGallery';
+import { RadioGroup } from '@/components/ui/RadioGroup';
 import { SearchField } from '@/components/ui/SearchField';
 import { SelectButton } from '@/components/ui/SelectButton';
 
@@ -23,6 +25,12 @@ const languages = [
   { value: 'sw', label: 'Kiswahili' },
   { value: 'zh', label: '中文' },
   { value: 'vi', label: 'Tiếng Việt' },
+];
+
+const statuses = [
+  { value: 'any', label: 'Any' },
+  { value: 'active', label: 'Active' },
+  { value: 'inactive', label: 'Inactive' },
 ];
 
 const noop = () => {};
@@ -227,6 +235,17 @@ function Gallery({ theme }: { theme: string }) {
             />
           </State>
         </div>
+        <div className="w-full max-w-115">
+          <State name="with a query">
+            <SearchField
+              label="Search DReps"
+              placeholder="Search by name or DRep ID"
+              value="lovelace"
+              onChange={noop}
+              onClear={noop}
+            />
+          </State>
+        </div>
       </Group>
       <Group title="Select button">
         <State name="default">
@@ -259,6 +278,32 @@ function Gallery({ theme }: { theme: string }) {
             defaultValue="en"
             disabled
           />
+        </State>
+      </Group>
+      <Group title="Select button with its label">
+        <State name="default">
+          <SelectButton
+            label="Status"
+            options={statuses}
+            defaultValue="inactive"
+            showLabel
+          />
+        </State>
+      </Group>
+      <Group title="Checkbox">
+        <State name="unchecked">
+          <Checkbox label="Include retired DReps" checked={false} />
+        </State>
+        <State name="checked">
+          <Checkbox label="Include retired DReps" checked />
+        </State>
+        <State name="disabled">
+          <Checkbox label="Include retired DReps" checked={false} disabled />
+        </State>
+      </Group>
+      <Group title="Radio group">
+        <State name="default">
+          <RadioGroup label="Status" options={statuses} value="inactive" />
         </State>
       </Group>
       <Group title="Filter chip">

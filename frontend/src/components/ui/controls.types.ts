@@ -71,6 +71,8 @@ export type FieldProps = InputProps & {
 export type SearchFieldProps = Omit<InputProps, 'type' | 'placeholder'> & {
   label: string;
   placeholder: string;
+  // With a controlled `value`, shows a clear button while there is a query.
+  onClear?: () => void;
   'data-preview'?: PreviewState;
 };
 
@@ -79,6 +81,8 @@ export type SelectOption = { value: string; label: string };
 export type SelectButtonProps = {
   // Visually hidden: the button shows the current value, as drawn.
   label: string;
+  // Writes the label before the value, as in "Status: Inactive".
+  showLabel?: boolean;
   options: SelectOption[];
   value?: string;
   defaultValue?: string;
@@ -86,6 +90,25 @@ export type SelectButtonProps = {
   name?: string;
   disabled?: boolean;
   'data-preview'?: PreviewState;
+};
+
+export type CheckboxProps = {
+  label: string;
+  checked?: boolean;
+  defaultChecked?: boolean;
+  onCheckedChange?: (checked: boolean) => void;
+  name?: string;
+  disabled?: boolean;
+};
+
+export type RadioGroupProps = {
+  label: string;
+  options: SelectOption[];
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (value: string) => void;
+  name?: string;
+  disabled?: boolean;
 };
 
 export type FilterChipProps = Omit<

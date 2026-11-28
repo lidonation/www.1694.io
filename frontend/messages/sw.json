@@ -165,7 +165,9 @@
     "previous": "Iliyotangulia",
     "next": "Inayofuata",
     "pageSummary": "Ukurasa {page} kati ya {pageCount} · {pageSize} kwa kila ukurasa",
-    "noNameProvided": "Hakuna jina lililotolewa"
+    "noNameProvided": "Hakuna jina lililotolewa",
+    "clearSearch": "Futa utafutaji",
+    "labelledValue": "{label}: <value></value>"
   },
   "feedback": {
     "mainnet": "Mainnet",
@@ -664,6 +666,42 @@
       "unclaimed": "Haujadaiwa",
       "includeRetired": "Jumuisha DReps waliostaafu",
       "has_script": "Wa hati"
+    },
+    "toolbar": {
+      "searchLabel": "Tafuta DReps",
+      "searchPlaceholder": "Tafuta kwa jina au kitambulisho cha DRep",
+      "sortLabel": "Panga kwa",
+      "sortOptions": {
+        "voting_power-desc": "Nguvu ya kura, juu hadi chini",
+        "voting_power-asc": "Nguvu ya kura, chini hadi juu",
+        "live_stake-desc": "Dau hai, juu hadi chini",
+        "live_stake-asc": "Dau hai, chini hadi juu",
+        "delegators-desc": "Wakabidhi, wengi kwanza",
+        "delegators-asc": "Wakabidhi, wachache kwanza",
+        "votes-desc": "Kura, nyingi kwanza",
+        "votes-asc": "Kura, chache kwanza"
+      },
+      "groups": {
+        "onChainStatus": "Hali",
+        "campaignStatus": "Wasifu",
+        "type": "Aina"
+      },
+      "any": "Yoyote",
+      "options": {
+        "active": "Hai",
+        "inactive": "Si hai",
+        "claimed": "Umedaiwa",
+        "unclaimed": "Haujadaiwa",
+        "has_script": "Wa hati"
+      },
+      "includeRetired": "Jumuisha DReps waliostaafu",
+      "clearFilters": "Ondoa vichujio",
+      "filtersButton": "{count, plural, =0 {Vichujio} other {Vichujio · #}}",
+      "sheetTitle": "Vichujio",
+      "show": "Onyesha DReps {count, number}",
+      "showUnknown": "Onyesha DReps",
+      "chip": "{label}: {value}",
+      "applied": "Vichujio vilivyotumika"
     }
   }
 }
