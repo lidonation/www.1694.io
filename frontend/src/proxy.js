@@ -3,9 +3,34 @@ import { NextResponse } from 'next/server';
 import { isLocale, locales } from '@/constants/locales';
 import { routing } from '@/i18n/routing';
 import { localeRedirectScript } from '@/i18n/redirect';
+import { isVotingOptionView } from '@/lib/drepDisplay';
+import { profileRouteFromPath, profileTabPath } from '@/lib/profileTabs';
+import { getPublicDRep } from '@/services/requests/getPublicDRep';
 import english from '../messages/en.json';
 
 const handleLocale = createMiddleware(routing);
+
+// A layout under loading.tsx streams, and a streamed response is always 200.
+// A direct request for an unknown DRep is therefore served by a route with no
+// loading boundary above it, which can answer 404 with the same page. In-app
+// navigation carries the `rsc` header and skips the lookup, as does anything
+// the API could not answer.
+async function profileResponse(request, route) {
+  const response = handleLocale(request);
+  if (request.method !== 'GET' || request.headers.has('rsc')) return response;
+  const result = await getPublicDRep(route.id);
+  if (result.status !== 'not-found') return response;
+  const unknown = request.nextUrl.clone();
+  unknown.pathname = `/unknown-drep/${route.locale}/${encodeURIComponent(route.id)}`;
+  return NextResponse.rewrite(unknown, {
+    // The page is generated statically; the answer must not be cached, since
+    // the ID may be registered later.
+    headers: {
+      'X-Robots-Tag': 'noindex',
+      'Cache-Control': 'private, no-store',
+    },
+  });
+}
 
 export default function proxy(request) {
   const { pathname, search } = request.nextUrl;
@@ -17,7 +42,20 @@ export default function proxy(request) {
   ) {
     return NextResponse.next();
   }
-  if (isLocale(pathname.split('/')[1])) return handleLocale(request);
+  if (isLocale(pathname.split('/')[1])) {
+    const route = profileRouteFromPath(pathname);
+    if (!route) return handleLocale(request);
+    if (
+      isVotingOptionView(route.id) &&
+      (route.tab === 'votes' || route.tab === 'notes')
+    ) {
+      return NextResponse.redirect(
+        new URL(`/${route.locale}${profileTabPath(route.id)}`, request.url),
+      );
+    }
+    if (isVotingOptionView(route.id)) return handleLocale(request);
+    return profileResponse(request, route);
+  }
 
   const fallback = `/${locales.defaultLocale}${pathname}${search}`.replace(
     /[&"<>']/g,
