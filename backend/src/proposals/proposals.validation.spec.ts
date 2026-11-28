@@ -56,12 +56,38 @@ describe('VoterController request validation', () => {
 
   it('GET /voters/:id/governance-actions defaults paging', async () => {
     await http().get('/voters/stake1u/governance-actions').expect(200);
-    expect(service.getGovActions).toHaveBeenCalledWith('stake1u', 1, 6);
+    expect(service.getGovActions).toHaveBeenCalledWith(
+      'stake1u',
+      1,
+      6,
+      undefined,
+    );
     await http()
       .get('/voters/stake1u/governance-actions')
       .query({ page: 3 })
       .expect(200);
-    expect(service.getGovActions).toHaveBeenLastCalledWith('stake1u', 3, 6);
+    expect(service.getGovActions).toHaveBeenLastCalledWith(
+      'stake1u',
+      3,
+      6,
+      undefined,
+    );
+  });
+
+  it('passes the DRep filter and rejects a repeated filter', async () => {
+    await http()
+      .get('/voters/stake1u/governance-actions')
+      .query({ drep: 'drep1a' })
+      .expect(200);
+    expect(service.getGovActions).toHaveBeenLastCalledWith(
+      'stake1u',
+      1,
+      6,
+      'drep1a',
+    );
+    await http()
+      .get('/voters/stake1u/governance-actions?drep=a&drep=b')
+      .expect(400);
   });
 
   it('GET /voters/:id/governance-actions rejects a bad page', async () => {
