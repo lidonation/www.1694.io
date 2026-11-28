@@ -2,31 +2,13 @@
 import BreadCrumbs from '@/components/molecules/BreadCrumbs';
 import ViewDraftsButton from '@/components/molecules/ViewDraftsButton';
 import NewNoteForm from '@/components/organisms/NewNoteForm';
-import { ModalType, useModals, useWallet } from '@/context/globalContext';
-import { usePathname } from 'next/navigation';
-import React, { Suspense, useEffect, useEffectEvent } from 'react';
+import { SignInToContinue } from '@/components/organisms/SignInToContinue';
+import React, { Suspense } from 'react';
 
 const NewNotePage = () => {
-  const {
-    wallet: { isConnected },
-    currentLocale,
-  } = useWallet();
-  const { openModal } = useModals();
-  const pathname = usePathname();
-
-  const promptSignIn = useEffectEvent(() => {
-    openModal(ModalType.LOGIN, { hideCloseButton: true });
-  });
-  useEffect(() => {
-    if (
-      !isConnected &&
-      pathname.includes(`/${currentLocale}/dreps/workflow/notes/new`)
-    )
-      promptSignIn();
-  }, [currentLocale, isConnected, pathname]);
-
   return (
     <div>
+      <SignInToContinue />
       <BreadCrumbs
         crumbs={[
           {

@@ -1,6 +1,27 @@
 import axios from 'axios';
 import { urls } from '@/constants';
 import { getDataFromSession } from '@/lib';
+import { endSession, sessionGeneration } from '@/auth/sessionState';
+
+declare module 'axios' {
+  interface InternalAxiosRequestConfig {
+    sessionGeneration?: number | null;
+  }
+}
+
+// Mirrors JWT-guarded API routes, not public reads or external GovTool calls.
+function requiresSession(url = '', method = 'get') {
+  if (/^(?:[a-z]+:)?\/\//i.test(url)) return false;
+  const path = '/' + url.replace(/^\//, '').split('?')[0];
+  return (
+    path === '/auth/session' ||
+    /^\/notifications\//.test(path) ||
+    (method !== 'get' &&
+      (/^\/reactions\/(add|remove)$/.test(path) ||
+        /^\/notes\/(new|[^/]+\/update)$/.test(path) ||
+        /^\/dreps\/(new|[^/]+\/update|metadata\/save)$/.test(path)))
+  );
+}
 
 const baseURL = urls.baseServerUrl;
 
@@ -11,6 +32,10 @@ const axiosInstance = axios.create({
 });
 
 axiosInstance.interceptors.request.use((config) => {
+  config.sessionGeneration =
+    config.baseURL === baseURL && requiresSession(config.url, config.method)
+      ? sessionGeneration()
+      : null;
   if (config.method !== 'get' && config.url !== '/auth/logout') {
     const token =
       typeof window !== 'undefined' && getDataFromSession('pdfUserJwt');
@@ -21,7 +46,16 @@ axiosInstance.interceptors.request.use((config) => {
   return config;
 });
 
-//can also intercept to navigate to an error page
+axiosInstance.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error?.response?.status === 401)
+      endSession(error.config?.sessionGeneration ?? null);
+    return Promise.reject(error);
+  },
+);
+
+// Legacy callers may still install the server-error adapter.
 export const SetupInterceptors = () =>
   axiosInstance.interceptors.response.use(
     function (response) {

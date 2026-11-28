@@ -14,15 +14,19 @@ export function useAccountFormDraft<T extends FieldValues>(
   useEffect(() => {
     if (!key) return;
     try {
-      const saved = localStorage.getItem(key);
-      if (saved) reset(JSON.parse(saved));
+      const saved = sessionStorage.getItem(key) ?? localStorage.getItem(key);
+      if (saved) {
+        reset(JSON.parse(saved));
+        sessionStorage.setItem(key, saved);
+        localStorage.removeItem(key);
+      }
     } catch {
       /* Storage can be disabled, full, or contain an obsolete draft. */
     }
     const subscription = watch((values, { type }) => {
       if (type !== 'change') return;
       try {
-        localStorage.setItem(
+        sessionStorage.setItem(
           key,
           JSON.stringify(values, (_key, value) =>
             value instanceof File || value instanceof FileList
@@ -39,6 +43,7 @@ export function useAccountFormDraft<T extends FieldValues>(
   return () => {
     if (!key) return;
     try {
+      sessionStorage.removeItem(key);
       localStorage.removeItem(key);
     } catch {
       /* A completed action must not fail because storage is unavailable. */

@@ -14,8 +14,18 @@ const state = vi.hoisted(() => ({
   submit: vi.fn(),
   push: vi.fn(),
   draft: vi.fn((..._args: unknown[]) => vi.fn()),
+  requestSignIn: vi.fn(),
 }));
-vi.mock('next/navigation', () => ({
+vi.mock('@/context/authContext', () => ({
+  useAuth: () => ({
+    isAuthenticated: state.connected,
+    requestSignIn: state.requestSignIn,
+    pendingIntent: null,
+    takeIntent: () => null,
+  }),
+}));
+vi.mock('next/navigation', async (original) => ({
+  ...(await original<typeof import('next/navigation')>()),
   useRouter: () => ({ push: state.push }),
   usePathname: () => '/en/dreps/workflow/notes/new',
   useSearchParams: () => new URLSearchParams({ drep: state.target }),
@@ -148,14 +158,16 @@ test('changing the target remounts the form instead of carrying text into anothe
   expect(screen.getByLabelText('Title')).toHaveValue('');
 });
 
-test('the signed-out note page does not reopen sign-in on unrelated provider renders', () => {
+test('the signed-out note page offers sign-in without opening it on provider renders', () => {
   state.connected = false;
   const view = renderUi(<NewNotePage />);
-  expect(state.openModal).toHaveBeenCalledTimes(1);
   view.rerender(
     <NextIntlClientProvider locale="en" messages={messages}>
       <NewNotePage />
     </NextIntlClientProvider>,
   );
-  expect(state.openModal).toHaveBeenCalledTimes(1);
+  expect(state.openModal).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: 'Sign in first' }));
+  expect(state.requestSignIn).toHaveBeenCalledOnce();
+  expect(state.requestSignIn).toHaveBeenCalledWith({ kind: 'write-note' });
 });

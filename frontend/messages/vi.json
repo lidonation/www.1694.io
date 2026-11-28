@@ -572,7 +572,6 @@
     "success": "Successfully delegated to DRep",
     "confirmationTimedOut": "Transaction confirmation timed out. Check the transaction before trying again.",
     "failed": "Something went wrong while delegating",
-    "loginRequired": "Please sign in to delegate",
     "signedTransactionMismatch": "The uploaded transaction does not match the transaction you reviewed. Upload the signed version of the downloaded transaction.",
     "ownRetirementTitle": "Your own DRep registration will be retired",
     "ownRetirementBody": "This transaction also retires {id} and refunds its deposit of ₳ {amount}.",
@@ -618,5 +617,12 @@
     "timedOutNotice": "Delegation to {name} is not confirmed yet. It may still go through. Check again before trying again. Transaction: {hash}",
     "declinedNoCurrent": "Nothing was sent. You are not delegated to a DRep.",
     "failedNoCurrent": "Nothing changed. You are not delegated to a DRep."
+  },
+  "sessionEnded": {
+    "title": "Your session has ended",
+    "description": "Sign in again to carry on. What you were writing is kept on this device until you do.",
+    "signIn": "Sign in again",
+    "notNow": "Not now",
+    "signInFirst": "Sign in first"
   }
 }

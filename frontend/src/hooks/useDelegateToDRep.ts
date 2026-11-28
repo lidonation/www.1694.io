@@ -1,5 +1,6 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useAuth } from '@/context/authContext';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import type { GovernanceCertificate } from '@/lib/cardano/governance';
 import { useGlobalNotifications } from '@/context/globalNotificationContext';
 import { useGetSingleDRepQuery } from './useGetSingleDRepQuery';
@@ -37,6 +38,7 @@ export const useDelegateTodRep = () => {
     },
     activeWallet,
   } = useWallet();
+  const { requestSignIn, pendingIntent, takeIntent } = useAuth();
   const queryClient = useQueryClient();
   const t = useTranslations('delegationReview');
   const resultText = useTranslations('delegationResult');
@@ -161,7 +163,11 @@ export const useDelegateTodRep = () => {
     }
     if (active.current) return;
     if (!isConnected || !stakeKey || !stakeKeyBech32) {
-      addErrorAlert(t('loginRequired'));
+      requestSignIn({
+        kind: 'delegate',
+        drepId: dRepId,
+        isRetired: options?.isRetired,
+      });
       return;
     }
     // The retirement certificate needs the deposit; refuse before reviewing.
@@ -200,6 +206,23 @@ export const useDelegateTodRep = () => {
   useEffect(() => {
     latestDelegate.current = delegate;
   });
+
+  const resumeDelegation = useEffectEvent(() => {
+    const intent = takeIntent('delegate');
+    if (intent?.kind === 'delegate')
+      void delegate(intent.drepId, { isRetired: intent.isRetired });
+  });
+  useEffect(() => {
+    if (
+      !isConnected ||
+      !stakeKey ||
+      !stakeKeyBech32 ||
+      pendingIntent?.kind !== 'delegate'
+    )
+      return;
+    const frame = requestAnimationFrame(() => resumeDelegation());
+    return () => cancelAnimationFrame(frame);
+  }, [isConnected, stakeKey, stakeKeyBech32, pendingIntent]);
 
   return {
     delegate,

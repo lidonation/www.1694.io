@@ -26,13 +26,14 @@ import {
 import { CardanoSignerSignIn } from './CardanoSignerSignIn';
 
 export interface UserLoginModalProps {
+  finalFocus?: () => HTMLElement | null;
   initialNetworkChange?: {
     walletNetwork: number;
     expectedNetwork: number;
     walletId?: string;
   };
   hideCloseButton?: boolean;
-  onClose?: () => void;
+  onClose?: (signedIn?: boolean) => void;
   onSignedIn?: (address: string) => void;
 }
 
@@ -44,6 +45,7 @@ type SignInState =
   | 'wrong_network';
 
 export function UserLoginModal({
+  finalFocus,
   initialNetworkChange,
   hideCloseButton,
   onClose,
@@ -120,7 +122,7 @@ export function UserLoginModal({
       if (controller.signal.aborted) return;
       if (result.success) {
         onSignedIn?.(result.accountInfo?.stakeKeyBech32 ?? '');
-        onClose?.();
+        onClose?.(true);
       } else {
         setOutcome(result.outcome);
         const recovery: Partial<
@@ -284,7 +286,7 @@ export function UserLoginModal({
                       rememberMe={keepSignedIn}
                       onSignedIn={(stakeAddress) => {
                         onSignedIn?.(stakeAddress);
-                        onClose?.();
+                        onClose?.(true);
                       }}
                       onCancel={close}
                     />
@@ -388,6 +390,7 @@ export function UserLoginModal({
     <>
       <Modal
         finalFocus={() =>
+          finalFocus?.() ??
           document.querySelector<HTMLElement>('[data-wallet-trigger]')
         }
         open

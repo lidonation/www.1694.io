@@ -2,7 +2,7 @@
 import BreadCrumbs from '@/components/molecules/BreadCrumbs';
 import ViewDraftsButton from '@/components/molecules/ViewDraftsButton';
 import UpdateNoteForm from '@/components/organisms/UpdateNoteForm';
-import { ModalType, useModals, useWallet } from '@/context/globalContext';
+import { SignInToContinue } from '@/components/organisms/SignInToContinue';
 import { getSingleNote } from '@/services/requests/getSingleNote';
 import React, { useEffect, useState, use } from 'react';
 
@@ -12,21 +12,12 @@ interface PageProps {
 
 const page = ({ params }: PageProps) => {
   const { noteid } = use(params);
-  const {
-    wallet: { isConnected },
-  } = useWallet();
-  const { openModal } = useModals();
   const [initialValues, setInitialValues] = useState(null);
 
   //displays or hides modal only if in form page
   useEffect(() => {
     const fetchNoteAndCheckLogin = async () => {
       try {
-        if (!isConnected) {
-          openModal(ModalType.LOGIN, {
-            hideCloseButton: true,
-          });
-        }
         const note = await getSingleNote(noteid);
         setInitialValues(note);
       } catch (error) {
@@ -37,6 +28,7 @@ const page = ({ params }: PageProps) => {
   }, []);
   return (
     <div>
+      <SignInToContinue />
       <BreadCrumbs
         crumbs={[
           {
