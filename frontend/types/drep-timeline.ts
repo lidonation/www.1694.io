@@ -1,3 +1,5 @@
+import type { TimelineSummary } from '../../backend/src/common/drep-timeline.contract';
+
 export interface TimelineApiEntry {
   id: string;
   type?: string;
@@ -25,21 +27,5 @@ export interface DRepTimelinePage {
   updatedAt?: string | null;
   epoch?: number | null;
   chainEpoch?: number | null;
-  summary?: {
-    delegationChanges: {
-      joined: number;
-      left: number;
-      netLovelace: string | null;
-      fromEpoch: number;
-      toEpoch: number;
-    };
-    votes?: {
-      total: number;
-      yes: number;
-      no: number;
-      abstain: number;
-      withRationale: number;
-      byEpoch: { epoch: number; count: number }[];
-    };
-  };
+  summary?: TimelineSummary;
 }

@@ -1,5 +1,6 @@
 import {
   TIMELINE_DEFAULT_MIN_ITEMS,
+  TIMELINE_FILTERS,
   TIMELINE_MAX_MIN_ITEMS,
 } from '../common/drep-timeline.types';
 import {
@@ -62,7 +63,7 @@ export const drepActivityQuerySchema = z.object({
     .optional(),
   filterValues: stringList
     .transform((values) => values.flatMap((value) => value.split(',')))
-    .pipe(z.array(z.enum(['voting_activity', 'delegation', 'note'])))
+    .pipe(z.array(z.enum(TIMELINE_FILTERS)))
     .optional(),
   minItems: intLike
     .pipe(z.number().int().min(1))

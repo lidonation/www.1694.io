@@ -1,5 +1,5 @@
 'use client';
-import { TIMELINE_DEFAULT_MIN_ITEMS } from '../../../backend/src/common/drep-timeline.types';
+import { TIMELINE_DEFAULT_MIN_ITEMS } from '../../../backend/src/common/drep-timeline.contract';
 import { QUERY_KEYS } from '@/constants/queryKeys';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { getDRepTimeline } from '@/services/requests/getDRepTimeline';
