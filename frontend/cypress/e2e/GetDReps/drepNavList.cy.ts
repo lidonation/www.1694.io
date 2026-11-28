@@ -139,10 +139,9 @@ for (const width of [375, 1280]) {
         .find('a')
         .first()
         .click();
-      cy.get('[data-profile-kind="scripted"] h1').should(
-        'have.text',
-        'Acceptance profile',
-      );
+      // The profile frame (#304) owns the page heading.
+      cy.get('[data-profile-kind="scripted"]').should('exist');
+      cy.get('main h1').should('have.text', 'Acceptance profile');
       cy.go('back');
       cy.location('pathname').should('eq', '/en/dreps/list');
       cy.location('search').should('eq', query);
