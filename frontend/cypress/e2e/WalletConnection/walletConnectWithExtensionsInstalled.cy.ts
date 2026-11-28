@@ -1,5 +1,9 @@
 import 'cypress-axe';
 import type { CardanoBrowserWallet } from '@/models/wallet';
+import {
+  setThemePreference,
+  stubAccountReads,
+} from '../../support/accountFixtures';
 
 function visitWithWallet(
   enable: CardanoBrowserWallet['enable'],
@@ -7,16 +11,10 @@ function visitWithWallet(
 ) {
   cy.intercept('GET', '**/misc/epochs/first', { no: 1 }).as('firstEpoch');
   cy.intercept('GET', '**/auth/oauth/providers*', []);
-  cy.intercept('GET', '**/voters/*/delegation', {});
-  cy.intercept('GET', '**/dreps/*/claimed-profiles', []);
-  cy.intercept('GET', '**/dreps/*/profile-data', { isDrep: false });
-  cy.intercept('GET', '**/misc/stake-addr/*/payment', []);
+  stubAccountReads();
   cy.visit('/en', {
     onBeforeLoad(win) {
-      win.localStorage.setItem(
-        '1694.preferences',
-        JSON.stringify({ v: 1, theme }),
-      );
+      setThemePreference(win, theme);
       win.cardano = {
         eternl: {
           name: 'Eternl',
@@ -47,8 +45,6 @@ for (const width of [375, 767, 768, 1280]) {
             }),
         );
         visitWithWallet(enable, theme);
-        cy.injectAxe();
-        cy.checkA11y('[role="dialog"]');
         cy.get('[role="dialog"]')
           .should('have.length', 1)
           .and(($dialog) => {
@@ -60,6 +56,10 @@ for (const width of [375, 767, 768, 1280]) {
             );
           });
         cy.focused().should('have.prop', 'tagName', 'H2');
+        // Audit only once the dialog has rendered and taken focus: checkA11y
+        // does not retry, so an earlier call can race the opening modal.
+        cy.injectAxe();
+        cy.checkA11y('[role="dialog"]');
         for (let index = 0; index < 8; index++) {
           cy.press(Cypress.Keyboard.Keys.TAB);
           cy.focused().closest('[role="dialog"]').should('exist');

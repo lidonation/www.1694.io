@@ -1,32 +1,13 @@
 import 'cypress-axe';
-import { bech32 } from 'bech32';
+import {
+  setThemePreference,
+  stubDRepSession,
+} from '../../support/accountFixtures';
 
-const drep = bech32.encode('drep', bech32.toWords(new Uint8Array(28).fill(1)));
-const stake = bech32.encode(
-  'stake_test',
-  bech32.toWords(Uint8Array.from([0xe0, ...Array(28).fill(2)])),
-);
 const api = () => Cypress.expose('backendUrl');
 function setup(theme = 'light') {
   cy.intercept('GET', `${api()}/**`, []);
-  cy.intercept('GET', `${api()}/auth/session`, {
-    stakeKey: stake,
-    loginMethod: 'cardano_signer',
-    expiresAt: '2099-01-01T00:00:00.000Z',
-  });
-  cy.intercept('GET', `${api()}/dreps/${stake}/profile-data`, {
-    isDrep: true,
-    selfDRepRaw: '01'.repeat(28),
-    selfDRepView: drep,
-    walletBalance: '1000000',
-  });
-  cy.intercept('GET', `${api()}/dreps/*/claimed-profiles`, [
-    { claimedDRepBech32: drep },
-  ]);
-  cy.intercept('GET', `${api()}/dreps/verify-ownership*`, {
-    result: true,
-    signatures: [],
-  });
+  stubDRepSession();
   cy.intercept('GET', `${api()}/notes/7/single`, {
     id: 7,
     title: 'Saved title',
@@ -36,10 +17,7 @@ function setup(theme = 'light') {
     createdAt: '2026-11-20T12:00:00Z',
   });
   return (win: Cypress.AUTWindow) => {
-    win.localStorage.setItem(
-      '1694.preferences',
-      JSON.stringify({ v: 1, theme }),
-    );
+    setThemePreference(win, theme);
   };
 }
 function dialog() {

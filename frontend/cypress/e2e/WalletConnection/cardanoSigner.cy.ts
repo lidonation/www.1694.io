@@ -1,3 +1,5 @@
+import { stubAccountReads } from '../../support/accountFixtures';
+
 const stake =
   'stake_test1uz9jrppy446d7fwntsh23cy55nzutt4jew6yysvnx9tfxycvf2lft';
 const challengeId = '21ad55eb-5d15-4ae3-a447-35451321e033';
@@ -12,13 +14,7 @@ for (const width of [375, 768, 1280]) {
         cy.viewport(width, 900);
         cy.intercept('GET', '**/misc/epochs/first', { no: 1 }).as('firstEpoch');
         cy.intercept('GET', '**/auth/oauth/providers*', []);
-        cy.intercept('GET', '**/voters/*/delegation', {});
-        cy.intercept('GET', '**/dreps/*/claimed-profiles', []);
-        cy.intercept('GET', '**/dreps/*/profile-data', {
-          walletBalance: '0',
-          isDrep: false,
-        });
-        cy.intercept('GET', '**/misc/stake-addr/*/payment', []);
+        stubAccountReads({ walletBalance: '0', isDrep: false });
         cy.intercept('POST', '**/auth/cardano-signer/challenge', {
           challengeId,
           stakeAddress: stake,

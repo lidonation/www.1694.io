@@ -1,4 +1,5 @@
 import type { CardanoBrowserWallet } from '@/models/wallet';
+import { stubAccountReads } from '../../support/accountFixtures';
 
 function setup(events = true) {
   const state = { reward: `e0${'11'.repeat(28)}`, network: 0 };
@@ -30,10 +31,7 @@ function setup(events = true) {
   };
   cy.intercept('GET', '**/misc/epochs/first', { no: 1 }).as('firstEpoch');
   cy.intercept('GET', '**/auth/oauth/providers*', []);
-  cy.intercept('GET', '**/voters/*/delegation', {});
-  cy.intercept('GET', '**/dreps/*/claimed-profiles', []);
-  cy.intercept('GET', '**/dreps/*/profile-data', { isDrep: false });
-  cy.intercept('GET', '**/misc/stake-addr/*/payment', []);
+  stubAccountReads();
   cy.intercept('POST', '**/auth/login', {
     session: {
       stakeKey: 'fixture-stake',

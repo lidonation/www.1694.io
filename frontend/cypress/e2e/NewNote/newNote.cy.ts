@@ -1,10 +1,10 @@
-import { bech32 } from 'bech32';
+import {
+  fixtureDRep as drep,
+  fixtureStake as stake,
+  setThemePreference,
+  stubDRepSession,
+} from '../../support/accountFixtures';
 
-const drep = bech32.encode('drep', bech32.toWords(new Uint8Array(28).fill(1)));
-const stake = bech32.encode(
-  'stake_test',
-  bech32.toWords(Uint8Array.from([0xe0, ...Array(28).fill(2)])),
-);
 const savedNote = {
   id: 7,
   title: 'Saved title',
@@ -17,34 +17,14 @@ const savedNote = {
 function restoreSession(theme: string, note = savedNote) {
   const api = Cypress.expose('backendUrl');
   cy.intercept('GET', `${api}/auth/oauth/providers*`, []);
-  cy.intercept('GET', `${api}/auth/session`, {
-    stakeKey: stake,
-    loginMethod: 'cardano_signer',
-    expiresAt: '2099-01-01T00:00:00.000Z',
-  });
-  cy.intercept('GET', `${api}/dreps/${stake}/profile-data`, {
-    isDrep: true,
-    selfDRepRaw: '01'.repeat(28),
-    selfDRepView: drep,
-    walletBalance: '1000000',
-  });
-  cy.intercept('GET', `${api}/dreps/*/claimed-profiles`, [
-    { claimedDRepBech32: drep },
-  ]);
-  cy.intercept('GET', `${api}/dreps/verify-ownership*`, {
-    result: true,
-    signatures: [],
-  });
+  stubDRepSession();
   cy.intercept('GET', `${api}/voters/*/delegation`, {});
   cy.intercept('GET', `${api}/dreps/*/voter`, { view: drep });
   cy.intercept('GET', `${api}/misc/stake-addr/*/payment`, []);
   cy.intercept('GET', `${api}/notes/7/single`, note).as('savedNote');
   return (win: Cypress.AUTWindow) => {
     win.cardano = {};
-    win.localStorage.setItem(
-      '1694.preferences',
-      JSON.stringify({ v: 1, theme }),
-    );
+    setThemePreference(win, theme);
   };
 }
 
