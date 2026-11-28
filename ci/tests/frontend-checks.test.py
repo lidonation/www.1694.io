@@ -24,6 +24,7 @@ class FrontendChecks(unittest.TestCase):
     def setUpClass(cls):
         cls.config = yaml.load((ROOT / '.gitlab-ci.yml').read_text(), Loader=Loader)
         cls.job = cls.config.get('test_frontend', {})
+        cls.unit = cls.config.get('test_frontend_unit', {})
         cls.manifest = json.loads((ROOT / 'frontend/package.json').read_text())
 
     def test_required_automatic_isolated_job(self):
@@ -34,6 +35,14 @@ class FrontendChecks(unittest.TestCase):
             self.assertEqual(self.job.get(key), [], key)
         for key in ('extends', 'only', 'except', 'when', 'retry'):
             self.assertNotIn(key, self.job)
+
+    def test_unit_job_shares_the_static_job_toolchain_and_triggers(self):
+        for key in ('stage', 'image', 'services', 'before_script', 'needs',
+                    'dependencies', 'allow_failure', 'timeout', 'variables',
+                    'cache', 'rules'):
+            self.assertEqual(self.unit.get(key), self.job.get(key), key)
+        self.assertEqual(self.unit.get('script'),
+                         self.job['script'][:2] + ['pnpm --dir frontend test --maxWorkers=6'])
 
     def test_rules_cover_only_targeted_merge_requests_and_pushes(self):
         self.assertEqual(self.job.get('rules'), [
@@ -56,7 +65,6 @@ class FrontendChecks(unittest.TestCase):
             'pnpm --dir frontend format',
             'pnpm --dir frontend lint',
             'pnpm --dir frontend typecheck',
-            'pnpm --dir frontend test --maxWorkers=6',
         ])
         self.assertEqual(self.manifest['scripts']['lint'], 'eslint .')
         self.assertEqual(self.manifest['scripts']['typecheck'],
@@ -76,7 +84,7 @@ class FrontendChecks(unittest.TestCase):
 
     def test_documented_entrypoints_match_the_job(self):
         readme = (ROOT / 'frontend/README.md').read_text()
-        for command in self.job['script'][2:]:
+        for command in self.job['script'][2:] + self.unit['script'][2:]:
             self.assertIn(command, readme)
         for path in ('frontend/README.md', 'CONTRIBUTING.md', 'CHANGELOG.md',
                      'docs/roadmap.md', 'docs/specs/frontend-ci-checks.md'):
@@ -87,8 +95,8 @@ class FrontendChecks(unittest.TestCase):
 
     def test_script_propagates_each_failure_without_running_later_checks(self):
         script = self.job.get('script', [])
-        self.assertEqual(len(script), 6)
-        expected = ['npm', 'install', 'format', 'lint', 'typecheck', 'test']
+        self.assertEqual(len(script), 5)
+        expected = ['npm', 'install', 'format', 'lint', 'typecheck']
         with tempfile.TemporaryDirectory() as tmp:
             work = Path(tmp)
             stub = '''#!/bin/sh

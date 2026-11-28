@@ -403,6 +403,9 @@ ui-chrome-tests:
   dependencies: []
   timeout: 20m
   allow_failure: false
+  # Each job builds once and runs a runtime-balanced share of the specs
+  # (frontend/cypress/spec-timings.json), roughly halving the job's wall time.
+  parallel: 3
   variables:
     CYPRESS_BASE_URL: "http://127.0.0.1:3000"
     CYPRESS_BACKEND_URL: "http://127.0.0.1:8000"
@@ -489,7 +492,8 @@ test_cardano_quota:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
 
 # Frontend checks are independent of image builds and deployment services.
-test_frontend:
+# Static checks and unit tests run as two parallel jobs on the same toolchain.
+test_frontend: &frontend_job
   stage: test
   image: node:26.13.1-bookworm
   services: []
@@ -514,7 +518,13 @@ test_frontend:
     - pnpm --dir frontend format
     - pnpm --dir frontend lint
     - pnpm --dir frontend typecheck
-    - pnpm --dir frontend test --maxWorkers=6
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && ($CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "release/2.0.0" || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev")'
     - if: '$CI_PIPELINE_SOURCE == "push" && ($CI_COMMIT_BRANCH == "release/2.0.0" || $CI_COMMIT_BRANCH == "dev")'
+
+test_frontend_unit:
+  <<: *frontend_job
+  script:
+    - npm install -g pnpm@12.21.0
+    - pnpm --dir frontend install --frozen-lockfile --store-dir "$CI_PROJECT_DIR/.pnpm-store"
+    - pnpm --dir frontend test --maxWorkers=6

@@ -6,6 +6,11 @@ import { mkdtemp, readFile, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { cipSourceSnapshot, startArchiveFixture } from "./browser-archive.mjs";
+import {
+  loadInventory,
+  loadTimings,
+  shardSpecs,
+} from "../frontend/cypress/spec-inventory.mjs";
 
 const frontend = fileURLToPath(new URL("../frontend/", import.meta.url));
 const started = Date.now();
@@ -144,12 +149,28 @@ try {
     }
     await delay(250, undefined, { signal: signals.signal });
   }
+  // GitLab `parallel: N` sets CI_NODE_INDEX/CI_NODE_TOTAL; each job then
+  // runs its balanced share of the active specs.
+  const total = Number(env.CI_NODE_TOTAL || 1);
+  const shard = [];
+  if (total > 1) {
+    const index = Number(env.CI_NODE_INDEX);
+    const specs = shardSpecs(
+      loadInventory(frontend).active,
+      loadTimings(frontend),
+      index,
+      total,
+    );
+    console.log(`Browser shard ${index}/${total}: ${specs.join(", ")}`);
+    shard.push("--spec", specs.map((spec) => `cypress/e2e/${spec}`).join(","));
+  }
   await command([
     "exec",
     "cypress",
     "run",
     "--browser",
     env.CYPRESS_BROWSER || "chrome",
+    ...shard,
   ]);
 } catch (error) {
   console.error(error.message);
