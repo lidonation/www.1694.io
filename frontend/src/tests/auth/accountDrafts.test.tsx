@@ -40,10 +40,10 @@ test('an async operation retains its original draft owner even after account cha
   setDraftOwner('stakeA', 0);
   const draftKey = captureDraftKey();
   setDraftOwner('stakeB', 0);
-  setItemToLocalStorage(draftKey('isUpdating'), true);
-  expect(getItemFromLocalStorage('isUpdating')).toBeNull();
+  setItemToLocalStorage(draftKey('drep_id_claim_data'), 'profile-A');
+  expect(getItemFromLocalStorage('drep_id_claim_data')).toBeNull();
   setDraftOwner('stakeA', 0);
-  expect(getItemFromLocalStorage('isUpdating')).toBe(true);
+  expect(getItemFromLocalStorage('drep_id_claim_data')).toBe('profile-A');
 });
 function Form({ id = 'new-note' }) {
   const { register, watch, reset } = useForm({ defaultValues: { text: '' } });
@@ -87,18 +87,6 @@ test('a completed note does not restore an obsolete draft over published text', 
   form.unmount();
   render(<Form />);
   expect(screen.getByRole('textbox')).toHaveValue('');
-});
-
-test('stored signing keys are never reused for a different account', () => {
-  setDraftOwner('stakeA', 0);
-  setItemToLocalStorage('signatures', { signature: 'sigA', key: 'keyA' });
-  setDraftOwner('stakeB', 0);
-  expect(getItemFromLocalStorage('signatures')).toBeNull();
-  setDraftOwner('stakeA', 0);
-  expect(getItemFromLocalStorage('signatures')).toEqual({
-    signature: 'sigA',
-    key: 'keyA',
-  });
 });
 
 test('a mounted form keeps writing to the owner it was mounted for', () => {

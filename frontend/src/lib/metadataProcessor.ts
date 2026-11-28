@@ -7,7 +7,6 @@ import {
 import { generateJsonld } from './generateJSONLD';
 import { blake2bHex } from 'blakejs';
 import { getExternalMetadata } from '@/services/requests/postExternalMetadataUrl';
-import { getItemFromLocalStorage, setItemToLocalStorage } from './localStorage';
 import { renderJsonLdValue } from './utils';
 import { createRowId } from './createRowId';
 type StandardReference = typeof CIP_100 | typeof CIP_108 | typeof CIP_119;
@@ -118,56 +117,41 @@ export const renderJSONLDToJSONArr = (jsonld: any) => {
   return modifiedJsonArr;
 };
 
-export const submitMetadata = async (
-  metadataKeys: string[],
-  data: any[],
-  loginSignTransaction: () => Promise<any>,
-  vkeys?: any,
-) => {
-  try {
-    let currentVKeys = vkeys;
-    const dynamicDREPContext = createDREPContext(metadataKeys);
-    const jsonLdData = await generateMetadataBody({
-      data: data as any,
-      standardReference: CIP_119,
-    });
-    // Sign metadata transaction if vkeys are not provided
-    if (!currentVKeys) {
-      // Check for keys in local storage
-      const storedVKeys = getItemFromLocalStorage('signatures');
-      if (storedVKeys) {
-        const { signature, key: vkey } = storedVKeys;
-        currentVKeys = {
-          vkey,
-          signature,
-        };
-      } else {
-        const { signature, key: vkey } = await loginSignTransaction();
-        currentVKeys = {
-          vkey,
-          signature,
-        };
-        // Optionally store vkeys in local storage for future use
-        setItemToLocalStorage('signatures', currentVKeys);
-      }
-    }
-    const { jsonHash, jsonld } = await getJSONLDFromData({
-      body: jsonLdData,
-      context: dynamicDREPContext,
-      cip: CIP_119,
-      vkeys: currentVKeys,
-      isPreprocessed: true,
-    });
-
-    return {
-      jsonHash,
-      jsonld,
-    };
-  } catch (error) {
-    console.error(error);
-    throw new Error(error);
+/** Plain field values of a published document: the starting point of a draft. */
+export const profileValuesFromMetadata = (
+  jsonld: any,
+): Record<string, unknown> => {
+  const values: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries<any>(jsonld?.body ?? {})) {
+    if (key === 'image')
+      values.image = {
+        contentUrl: renderJsonLdValue(value?.contentUrl),
+        sha256: renderJsonLdValue(value?.sha256),
+      };
+    else if (key === 'references')
+      values.references = (Array.isArray(value) ? value : []).map((ref) => ({
+        label: ref.label?.['@value'] || ref.label,
+        uri: ref.uri?.['@value'] || ref.uri,
+      }));
+    else values[key] = renderJsonLdValue(value);
   }
+  return values;
 };
+
+/**
+ * Builds the document to publish from plain field values. It asks the wallet
+ * for nothing: `authors` is optional in CIP-100 and is published empty.
+ */
+export const buildProfileDocument = async (values: Record<string, unknown>) =>
+  getJSONLDFromData({
+    body: generateMetadataBody({
+      data: { ...values },
+      standardReference: CIP_119,
+    }),
+    context: createDREPContext(Object.keys(values)),
+    cip: CIP_119,
+    isPreprocessed: true,
+  });
 
 export const getJSONLDFromData = async ({
   body,

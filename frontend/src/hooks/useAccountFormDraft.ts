@@ -16,7 +16,10 @@ export function useAccountFormDraft<T extends FieldValues>(
     try {
       const saved = sessionStorage.getItem(key) ?? localStorage.getItem(key);
       if (saved) {
-        reset(JSON.parse(saved));
+        // Typed work goes over what the form already holds: a picture kept
+        // as a file is not in the typed copy and must not be cleared by it.
+        const typed = JSON.parse(saved);
+        reset((current) => ({ ...current, ...typed }));
         sessionStorage.setItem(key, saved);
         localStorage.removeItem(key);
       }

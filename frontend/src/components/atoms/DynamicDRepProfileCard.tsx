@@ -1,5 +1,8 @@
 'use client';
-import { useAccountDraftKey } from '@/hooks/useAccountDraftKey';
+import {
+  useProfileDraft,
+  useProfileDraftDocument,
+} from '@/hooks/useProfileDraft';
 import { useAuth } from '@/context/authContext';
 import { useRouter } from '@/navigation';
 import { PATHS } from '@/constants/paths';
@@ -21,15 +24,11 @@ import {
   convertString,
   formatAsCurrency,
   formattedAda,
-  getItemFromLocalStorage,
-  removeItemFromLocalStorage,
   renderJsonLdValue,
-  setItemToLocalStorage,
   shortNumber,
 } from '@/lib';
 import { useScreenDimension } from '@/hooks';
 import { useGlobalNotifications } from '@/context/globalNotificationContext';
-import { deleteItemFromIndexedDB } from '@/lib/indexedDb';
 import { renderJSONLDToJSONArr } from '@/lib/metadataProcessor';
 import Button from './Button';
 import StatusChip from './StatusChip';
@@ -64,14 +63,13 @@ const DynamicDRepProfileCard: React.FC<DynamicDRepProfileCardProps> = ({
 }) => {
   const { requestSignIn, pendingIntent, takeIntent } = useAuth();
   const router = useRouter();
-  const draftKey = useAccountDraftKey();
   const { isMobile } = useScreenDimension();
   const {
     wallet: { stakeKey, isConnected },
     setUserInfo,
   } = useWallet();
   const { openModal } = useModals();
-  const { addSuccessAlert } = useGlobalNotifications();
+  const { addSuccessAlert, addErrorAlert } = useGlobalNotifications();
   const { delegate, isDelegating } = useDelegateTodRep();
   const [canEdit, setCanEdit] = useState(false);
   const [isSubmittingMetadata, setIsSubmittingMetadata] = useState(false);
@@ -106,6 +104,8 @@ const DynamicDRepProfileCard: React.FC<DynamicDRepProfileCardProps> = ({
     resumeClaim();
   }, [pendingIntent, ownership.state, drep?.view, voterId]);
   const isOwner = ownership.state === 'owner-claimed';
+  const draft = useProfileDraft(isOwner ? drep?.view : null);
+  const draftDocument = useProfileDraftDocument(draft.draft?.values);
 
   const activeMetadata = metadata || drep?.metadata?.json_metadata;
 
@@ -132,14 +132,7 @@ const DynamicDRepProfileCard: React.FC<DynamicDRepProfileCardProps> = ({
           dRepIDToClaimBech32: drep?.view,
         },
       });
-      setItemToLocalStorage(draftKey('isUpdating'), true);
     }
-  };
-
-  const resetDraft = async () => {
-    removeItemFromLocalStorage(draftKey('isUpdating'));
-    await deleteItemFromIndexedDB(draftKey('metadataJsonLd'));
-    await deleteItemFromIndexedDB(draftKey('metadataJsonHash'));
   };
 
   const renderStatusChips = () => (
@@ -168,11 +161,7 @@ const DynamicDRepProfileCard: React.FC<DynamicDRepProfileCardProps> = ({
   );
 
   const renderUnsavedChanges = () => {
-    if (
-      !getItemFromLocalStorage(draftKey('isUpdating')) ||
-      isSubmittingMetadata
-    )
-      return null;
+    if (!draft.draft || isSubmittingMetadata) return null;
 
     return (
       <Accordion>
@@ -210,9 +199,9 @@ const DynamicDRepProfileCard: React.FC<DynamicDRepProfileCardProps> = ({
             <Button
               variant="outlined"
               bgcolor="transparent"
-              handleClick={() => {
-                resetDraft();
-                window.location.reload();
+              handleClick={async () => {
+                if (await draft.retire()) window.location.reload();
+                else addErrorAlert('The draft could not be discarded.');
               }}
               className="w-full"
             >
@@ -374,8 +363,14 @@ const DynamicDRepProfileCard: React.FC<DynamicDRepProfileCardProps> = ({
               {canEdit && (
                 <MetadataEditor
                   onClose={() => setCanEdit(false)}
-                  initialMetadata={metadataJson}
+                  initialMetadata={
+                    draftDocument
+                      ? renderJSONLDToJSONArr(draftDocument)
+                      : metadataJson
+                  }
                   onSuccessfulSubmit={() => setIsSubmittingMetadata(true)}
+                  drepId={drep?.view}
+                  baseHash={drep?.metadata?.hash ?? null}
                 />
               )}
               {isSubmittingMetadata && (
@@ -385,9 +380,10 @@ const DynamicDRepProfileCard: React.FC<DynamicDRepProfileCardProps> = ({
                     addSuccessAlert(
                       'Metadata updated successfully. It will probably take few minutes to reflect',
                     );
-                    resetDraft();
+                    void draft.retire();
                   }}
                   metadataType="drepUpdate"
+                  drepId={drep?.view}
                 />
               )}
               {renderUnsavedChanges()}
