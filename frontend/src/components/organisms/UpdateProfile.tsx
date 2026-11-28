@@ -1,4 +1,6 @@
 'use client';
+import { useTranslations } from 'next-intl';
+import { Button } from '@/components/ui/Button';
 import { useAccountDraftKey } from '@/hooks/useAccountDraftKey';
 import { useAccountFormDraft } from '@/hooks/useAccountFormDraft';
 import React, { useEffect, useState } from 'react';
@@ -35,6 +37,48 @@ const FormSchema = z.object({
 type InputType = z.infer<typeof FormSchema>;
 
 const UpdateProfile = () => {
+  const t = useTranslations('walletMenu');
+  const {
+    user: { dRepClaimInfo },
+    setUserInfo,
+  } = useWallet();
+  if (!dRepClaimInfo.dRepIDToClaimBech32)
+    return (
+      <p role="status" className="p-5">
+        {t('chooseEditProfile')}
+      </p>
+    );
+  if (dRepClaimInfo.metadataLoadFailed)
+    return (
+      <div className="p-5">
+        <p role="status">{t('editLoadError')}</p>
+        <Button
+          onClick={() =>
+            setUserInfo({
+              dRepClaimInfo: {
+                dRepIDToClaimBech32: dRepClaimInfo.dRepIDToClaimBech32,
+                isCurrentlyClaiming: 'yes',
+              },
+            })
+          }
+        >
+          {t('retry')}
+        </Button>
+      </div>
+    );
+  if (
+    !dRepClaimInfo.hasLoadedClaimMetadata ||
+    dRepClaimInfo.isFetchingMetadataForClaim
+  )
+    return (
+      <p role="status" className="p-5">
+        {t('editLoading')}
+      </p>
+    );
+  return <ProfileEditForm key={dRepClaimInfo.dRepIDToClaimBech32} />;
+};
+
+const ProfileEditForm = () => {
   const draftKey = useAccountDraftKey();
   const {
     register,
@@ -68,6 +112,7 @@ const UpdateProfile = () => {
       try {
         if (!dRepToBeClaimedJsonLd) return;
         const metadataBody = dRepToBeClaimedJsonLd?.body;
+        setCurrentMetadata({});
         setValue('profileName', renderJsonLdValue(metadataBody?.givenName));
         setValue('profileBio', renderJsonLdValue(metadataBody?.bio));
         setValue('profileEmail', renderJsonLdValue(metadataBody?.email));

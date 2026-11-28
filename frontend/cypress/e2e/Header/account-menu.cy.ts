@@ -75,11 +75,24 @@ function signIn(theme = 'light', owner = true) {
   );
 }
 
+afterEach(() => {
+  cy.location('pathname').then((path) => {
+    if (path.includes('/dreps/workflow/profile/update')) {
+      cy.get('header a[aria-label="1694.io"]').click();
+      cy.location('pathname').should('equal', '/en');
+    }
+  });
+});
+
 for (const theme of ['light', 'dark']) {
   for (const width of [375, 1280]) {
     it(`switches profiles without ending the session at ${width}px in ${theme}`, () => {
       cy.viewport(width, 900);
       signIn(theme);
+      cy.get('[data-wallet-trigger]').click();
+      cy.contains('[role=menuitemradio]', 'Ada Lovelace').should('be.visible');
+      cy.contains('[role=menuitem]', 'Edit profile').should('be.visible');
+      cy.press(Cypress.Keyboard.Keys.ESC);
       cy.get('[data-wallet-trigger]').focus();
       cy.press(Cypress.Keyboard.Keys.DOWN);
       cy.contains('[role=menu]', 'Connected with Eternl').should('be.visible');
@@ -152,4 +165,44 @@ it('a signed-in person without a DRep can claim and visit their voter page', () 
   cy.contains('[role=menuitem]', 'Sign out / switch wallet').should(
     'be.visible',
   );
+});
+
+it("editing A then B loads B in the real editor and restores only A's own typed draft", () => {
+  cy.viewport(1280, 900);
+  signIn();
+  cy.intercept('GET', '**/dreps/*/voter', (req) =>
+    req.reply({
+      metadata: {
+        hash: 'fixture-hash',
+        json_metadata: {
+          body: {
+            givenName: req.url.includes(second)
+              ? 'Bob profile'
+              : 'Alice profile',
+            ...(req.url.includes(second) ? {} : { bio: 'Only Alice bio' }),
+          },
+        },
+      },
+    }),
+  );
+  cy.get('[data-wallet-trigger]').click();
+  cy.contains('[role=menuitem]', 'Edit profile').click();
+  cy.location('pathname').should(
+    'equal',
+    '/en/dreps/workflow/profile/update/step1',
+  );
+  cy.get('input[name=profileName]')
+    .should('have.value', 'Alice profile')
+    .clear()
+    .type('Unpublished Alice');
+  cy.get('[data-wallet-trigger]').click();
+  cy.contains('[role=menuitemradio]', longName).click();
+  cy.contains('[role=menuitem]', 'Edit profile').click();
+  cy.get('input[name=profileName]').should('have.value', 'Bob profile');
+  cy.get('input[name=profileBio]').should('have.value', '');
+  cy.get('[data-wallet-trigger]').click();
+  cy.contains('[role=menuitemradio]', 'Ada Lovelace').click();
+  cy.contains('[role=menuitem]', 'Edit profile').click();
+  cy.get('input[name=profileName]').should('have.value', 'Unpublished Alice');
+  cy.get('input[name=profileBio]').should('have.value', 'Only Alice bio');
 });

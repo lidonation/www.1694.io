@@ -90,14 +90,31 @@ of complete accessibility conformance. No migration, new environment setting or
 infrastructure change is required. Manual `app-preview` and `production` jobs
 remain human operations, not part of this implementation.
 
-## Existing editor blocker
+## Repeat-editor initialization
 
-The menu's Edit handoff is covered, but safe repeat editing is not accepted here.
-`globalContext.tsx` keeps `hasInitializedUpdateDataRef` true after its first
-update-page initialization. `useStartProfileEdit` changes the selected ID without
-clearing or reloading the prior metadata. Entering Edit for a second DRep in the
-same account can therefore populate `UpdateProfile` from the earlier metadata.
-Do not claim end-to-end Edit acceptance or mark this feature Ready on the menu
-handoff tests alone. Resolve and verify this with the profile-draft/editor work,
-including [#310](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/310).
-No editing transaction or real-wallet publication was attempted in this run.
+The update initializer is keyed by the selected DRep, not a once-per-account
+latch. Changing target clears published metadata, pending metadata, entity and
+workflow progress before the new request starts. Metadata payloads are replaced
+rather than recursively merged, so omitted fields in B cannot survive from A.
+Claim-owner redirects do not require the legacy `isUpdating` flag. Native update
+URLs can use the signed-in wallet DRep when no explicit or restored target exists;
+a missing target shows an instruction rather than an endless loading message.
+Each load captures its target and generation; late results after selection,
+cancellation or account unmount are ignored.
+
+The actual editor is mounted only after a successful target load, keyed by DRep.
+It restores only that DRep's typed form draft. Loading/error states cannot expose
+the previous form; failed loads have a shared SDK Retry button. The workflow
+layout no longer starts an extra delayed load for update pages.
+
+`ownership/profileEditInitialization.test.tsx` mounts the real provider, edit
+handoff and editor form. It covers A-to-B replacement and A-only draft restore,
+out-of-order responses, failure/retry through the SDK bridge, account changes
+restored targets under StrictMode, claim-owner entry without the legacy flag,
+native update URLs and a missing target. `Header/account-menu.cy.ts` additionally
+opens both edits through the real account menu and actual update route.
+
+This addresses the repeat-editor metadata risk. It does not implement the full
+profile-draft store, Blob/image persistence or Save-without-signing requirements
+in [#310](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/310), nor
+claim real-wallet publication or complete profile-wizard acceptance.

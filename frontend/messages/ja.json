@@ -197,7 +197,11 @@
     "profiles": "Your profiles",
     "connectedWith": "Connected with {wallet}",
     "walletFallback": "a wallet",
-    "noteOwnership": "We must verify that you manage this profile before you can publish a note."
+    "noteOwnership": "We must verify that you manage this profile before you can publish a note.",
+    "editLoading": "Loading this profile…",
+    "editLoadError": "We could not load this profile. Try again.",
+    "retry": "Try again",
+    "chooseEditProfile": "Choose a profile from your account menu to edit."
   },
   "notificationMenu": {
     "title": "通知",
