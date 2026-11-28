@@ -64,6 +64,25 @@ describe('timeline epoch contract', () => {
       end: 609,
     });
   });
+  it('selects a minimal whole-epoch window in both directions across seeded sparse records', () => {
+    for (let seed = 1; seed <= 100; seed++) {
+      const counts = Array.from({ length: 21 }, (_, epoch) => ({
+        epoch,
+        count: (epoch * seed) % 11,
+      }));
+      for (const direction of ['older', 'newer'] as const) {
+        const range = selectTimelineEpochs(counts, 0, 20, 8, direction, 20);
+        const total = counts
+          .filter((row) => row.epoch >= range.start && row.epoch <= range.end)
+          .reduce((sum, row) => sum + row.count, 0);
+        const boundary = direction === 'older' ? range.start : range.end;
+        if (boundary !== (direction === 'older' ? 0 : 20)) {
+          expect(total).toBeGreaterThanOrEqual(20);
+          expect(total - counts[boundary].count).toBeLessThan(20);
+        }
+      }
+    }
+  });
   it('bundles a whole UTC day, preserves exact large amounts, and never invents missing stake', () => {
     const entry = (
       id: string,

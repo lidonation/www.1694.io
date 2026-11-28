@@ -14,11 +14,9 @@ export async function resolveNoteVisibility(
        COALESCE((SELECT drep_id=ANY($2::text[]) FROM drep_delegators WHERE stake_address=$1 ORDER BY updated_at DESC,drep_id LIMIT 1),false) AS delegator`,
       [sessionStakeKey, drepIds],
     );
-    return row?.owner
-      ? ['everyone', 'delegators', 'myself']
-      : row?.delegator
-        ? ['everyone', 'delegators']
-        : ['everyone'];
+    if (row?.owner) return ['everyone', 'delegators', 'myself'];
+    if (row?.delegator) return ['everyone', 'delegators'];
+    return ['everyone'];
   } catch {
     return ['everyone'];
   }

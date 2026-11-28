@@ -1,3 +1,4 @@
+import { ACTIVITY_EPOCH_DURATION_MS } from '../activity/activity.types';
 import { BadRequestException } from '@nestjs/common';
 import type { DataSource } from 'typeorm';
 import type { BlockfrostService } from '../blockfrost/blockfrost.service';
@@ -126,8 +127,12 @@ export function groupTimelineEntries(
     );
     groups.push({
       epochNo: epoch,
-      startTime: new Date(anchorMs + epoch * 432_000_000).toISOString(),
-      endTime: new Date(anchorMs + (epoch + 1) * 432_000_000).toISOString(),
+      startTime: new Date(
+        anchorMs + epoch * ACTIVITY_EPOCH_DURATION_MS,
+      ).toISOString(),
+      endTime: new Date(
+        anchorMs + (epoch + 1) * ACTIVITY_EPOCH_DURATION_MS,
+      ).toISOString(),
       items,
     });
   }
@@ -138,6 +143,7 @@ interface RecordInfo {
   registration_epoch: number | null;
   first_epoch: number | null;
   first_join_epoch: number | null;
+  unplaced_vote_count: string;
   has_activity: boolean;
   matching_count: string;
   counts: { epoch: number; count: number }[];
@@ -174,14 +180,15 @@ export async function loadDRepTimeline(
     SELECT (SELECT MIN(epoch) FROM drep_timeline_event WHERE drep_id=ANY($1) AND event_type='registration' AND epoch <= $4::integer) AS registration_epoch,
       (SELECT MIN(epoch) FROM canonical WHERE epoch BETWEEN 0 AND $4::integer) AS first_epoch,
       (SELECT MIN(epoch) FROM drep_timeline_event WHERE drep_id=ANY($1) AND event_type='delegation' AND epoch <= $4::integer) AS first_join_epoch,
-      EXISTS(SELECT 1 FROM canonical WHERE epoch BETWEEN 0 AND $4::integer) AS has_activity,
+      (EXISTS(SELECT 1 FROM canonical) OR (NOT $6::boolean AND EXISTS(SELECT 1 FROM proposal_votes WHERE voter=ANY($1) AND lower(voter_role)='drep' AND lower(vote) IN ('yes','no','abstain')))) AS has_activity,
+      (SELECT COUNT(DISTINCT proposal_id)::text FROM proposal_votes WHERE NOT $6::boolean AND voter=ANY($1) AND lower(voter_role)='drep' AND block_time IS NULL) AS unplaced_vote_count,
       (SELECT COUNT(*)::text FROM filtered) AS matching_count,
       COALESCE((SELECT JSON_AGG(c ORDER BY epoch DESC) FROM (SELECT epoch,COUNT(*)::integer AS count FROM filtered GROUP BY epoch) c),'[]') AS counts`,
     parameters,
   );
   const registrationEpoch = automatic ? null : record.registration_epoch;
   const recordStart = automatic
-    ? record.first_epoch
+    ? record.first_join_epoch
     : (registrationEpoch ?? record.first_epoch);
   const start = Math.min(current, recordStart ?? record.first_epoch ?? current);
   const direction = options.loadDirection ?? 'older';
@@ -234,9 +241,12 @@ export async function loadDRepTimeline(
     summary: figures.summary,
     nextCursor: range.start > start ? String(range.start - 1) : null,
     prevCursor: range.end < current ? String(range.end + 1) : null,
-    appliedStartTime: anchorMs + range.start * 432_000_000,
-    appliedEndTime: anchorMs + (range.end + 1) * 432_000_000,
+    appliedStartTime: anchorMs + range.start * ACTIVITY_EPOCH_DURATION_MS,
+    appliedEndTime: anchorMs + (range.end + 1) * ACTIVITY_EPOCH_DURATION_MS,
     entries: [] as DRepTimelineEntry[],
-    completeness: { stakeChanges: 'unavailable' as const },
+    completeness: {
+      stakeChanges: 'unavailable' as const,
+      unplacedVoteCount: Number(record.unplaced_vote_count),
+    },
   };
 }

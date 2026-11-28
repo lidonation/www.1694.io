@@ -1,3 +1,4 @@
+import { ACTIVITY_EPOCH_DURATION_MS } from '../activity/activity.types';
 import { timelineVotesSql, timelineNotesSql } from './timeline.queries';
 
 const historicalAmount = `CASE WHEN e.metadata->>'total_stake' ~ '^\\d+$' THEN e.metadata->>'total_stake' ELSE NULL END`;
@@ -15,7 +16,7 @@ const next = `e.metadata->>'target_drep'`;
 /** Common canonical sources for counts and pages. All six parameters are server-resolved. */
 export function timelineRecordSql(): string {
   const votes = timelineVotesSql(
-    `v.voter=ANY($1::text[]) AND LOWER(v.voter_role)='drep' AND v.block_time IS NOT NULL AND LOWER(v.vote) IN ('yes','no','abstain')`,
+    `v.voter=ANY($1::text[]) AND LOWER(v.voter_role)='drep' AND LOWER(v.vote) IN ('yes','no','abstain')`,
   );
   const notes = timelineNotesSql(
     `n."deletedAt" IS NULL AND n.visibility=ANY($2::text[]) AND EXISTS(SELECT 1 FROM signature s WHERE s."drepId"=n."drepId" AND (s."voterId"=ANY($1::text[]) OR s.drep_bech32=ANY($1::text[])))`,
@@ -25,11 +26,11 @@ export function timelineRecordSql(): string {
   return `WITH vote_source AS (${votes}), latest_votes AS (
     SELECT DISTINCT ON (proposal_id) * FROM vote_source
      ORDER BY proposal_id,block_slot DESC NULLS LAST,tx_index DESC NULLS LAST,block_time DESC,id DESC
-  ), canonical AS NOT MATERIALIZED (
-    SELECT 'vote-'||v.id AS id,COALESCE(v.vote_epoch,FLOOR((EXTRACT(EPOCH FROM v.block_time)*1000-$5::bigint)/432000000)::integer) AS epoch,
+  ), source_events AS NOT MATERIALIZED (
+    SELECT 'vote-'||v.id AS id,COALESCE(v.vote_epoch,FLOOR((EXTRACT(EPOCH FROM v.block_time)*1000-$5::bigint)/${ACTIVITY_EPOCH_DURATION_MS})::integer) AS epoch,
       v.block_time AS timestamp,'voting_activity'::text AS filter,
       jsonb_build_object('id','vote-'||v.id,'type','voting_activity','eventType','vote','origin','chain',
-        'timestamp',v.block_time,'epochNo',COALESCE(v.vote_epoch,FLOOR((EXTRACT(EPOCH FROM v.block_time)*1000-$5::bigint)/432000000)::integer),
+        'timestamp',v.block_time,'epochNo',COALESCE(v.vote_epoch,FLOOR((EXTRACT(EPOCH FROM v.block_time)*1000-$5::bigint)/${ACTIVITY_EPOCH_DURATION_MS})::integer),
         'epoch',v.vote_epoch,'txHash',v.tx_hash,'time_voted',v.block_time,'vote',INITCAP(v.vote),
         'gov_action_proposal_id',v.proposal_id,'governance_type',v.governance_type,
         'rationale',CASE WHEN v.anchor_url IS NULL THEN NULL ELSE jsonb_build_object('url',v.anchor_url,'hash',v.anchor_hash) END,
@@ -39,7 +40,7 @@ export function timelineRecordSql(): string {
           WHEN v.expiration_epoch >= $4::integer THEN 'voting_open' ELSE 'unknown' END),
         'proposal',jsonb_build_object('title',v.title,'abstract',v.abstract,'type',v.governance_type,'txHash',v.proposal_tx_hash),
         'expiration_epoch',v.expiration_epoch,'ratified_epoch',v.ratified_epoch,'enacted_epoch',v.enacted_epoch,'dropped_epoch',v.dropped_epoch,'expired_epoch',v.expired_epoch) AS entry
-      FROM latest_votes v WHERE NOT $6::boolean
+      FROM latest_votes v WHERE NOT $6::boolean AND v.block_time IS NOT NULL
     UNION ALL
     SELECT 'event-'||e.id,e.epoch,e.timestamp,
       CASE WHEN e.event_type IN ('delegation','undelegation') THEN 'delegation' ELSE 'profile' END,
@@ -58,11 +59,13 @@ export function timelineRecordSql(): string {
      WHERE e.drep_id=ANY($1::text[]) AND e.event_type IN ('delegation','undelegation','registration','retirement','metadata_update','profile_claim')
        AND (NOT $6::boolean OR e.event_type IN ('delegation','undelegation'))
     UNION ALL
-    SELECT 'note-'||n.id,FLOOR((EXTRACT(EPOCH FROM n."createdAt")*1000-$5::bigint)/432000000)::integer,n."createdAt",'note',
+    SELECT 'note-'||n.id,FLOOR((EXTRACT(EPOCH FROM n."createdAt")*1000-$5::bigint)/${ACTIVITY_EPOCH_DURATION_MS})::integer,n."createdAt",'note',
       jsonb_build_object('id','note-'||n.id,'type','note','eventType','note','origin','1694.io','txHash',NULL,
-        'timestamp',n."createdAt",'date',n."createdAt",'epochNo',FLOOR((EXTRACT(EPOCH FROM n."createdAt")*1000-$5::bigint)/432000000)::integer,
+        'timestamp',n."createdAt",'date',n."createdAt",'epochNo',FLOOR((EXTRACT(EPOCH FROM n."createdAt")*1000-$5::bigint)/${ACTIVITY_EPOCH_DURATION_MS})::integer,
         'title',n.title,'preview',n.preview,'visibility',n.visibility)
       FROM (${notes}) n WHERE NOT $6::boolean
+  ), canonical AS NOT MATERIALIZED (
+    SELECT * FROM source_events WHERE epoch BETWEEN COALESCE((SELECT MIN(epoch) FROM drep_timeline_event WHERE drep_id=ANY($1::text[]) AND event_type=CASE WHEN $6::boolean THEN 'delegation' ELSE 'registration' END AND epoch <= $4::integer),0) AND $4::integer
   ), filtered AS NOT MATERIALIZED (
     SELECT * FROM canonical WHERE epoch BETWEEN 0 AND $4::integer AND (cardinality($3::text[])=0 OR filter=ANY($3::text[]))
   )`;

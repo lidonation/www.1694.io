@@ -1,4 +1,8 @@
 import {
+  TIMELINE_DEFAULT_MIN_ITEMS,
+  TIMELINE_MAX_MIN_ITEMS,
+} from '../common/drep-timeline.types';
+import {
   DREP_VOTE_FILTERS,
   GOVERNANCE_ACTION_STATUSES,
   GOVERNANCE_ACTION_TYPES,
@@ -62,8 +66,8 @@ export const drepActivityQuerySchema = z.object({
     .optional(),
   minItems: intLike
     .pipe(z.number().int().min(1))
-    .transform((value) => Math.min(value, 100))
-    .default(20),
+    .transform((value) => Math.min(value, TIMELINE_MAX_MIN_ITEMS))
+    .default(TIMELINE_DEFAULT_MIN_ITEMS),
   loadDirection: z.enum(['older', 'newer']).default('older'),
 });
 export type DRepActivityQuery = z.output<typeof drepActivityQuerySchema>;

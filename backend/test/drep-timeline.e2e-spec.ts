@@ -315,21 +315,64 @@ describe('DRep timeline: PostgreSQL and real optional session over HTTP', () => 
     expect(unknown.total_stake).toBeNull();
     expect(answer.summary.delegationChanges.netLovelace).toBeNull();
   });
-  it('automatic options start at their first join and omit all vote figures and nondelegation events', async () => {
-    await db.query(`INSERT INTO drep_timeline_event (event_type,timestamp,epoch,slot,tx_hash,drep_id,metadata) VALUES
-      ('registration','${timestamp(599)}',599,1,'a','drep_always_abstain','{}'),
-      ('delegation','${timestamp(605)}',605,2,'b','drep_always_abstain','{"first_delegation":true,"total_stake":"100"}');`);
-    const answer = page(
-      await get({}, undefined, 'drep_always_abstain').expect(200),
-    );
-    expect(answer).toMatchObject({
-      registrationEpoch: null,
-      recordStartEpoch: 605,
-      lastEpoch: 605,
-      nextCursor: null,
+  it.each(['drep_always_abstain', 'drep_always_no_confidence'])(
+    'automatic option %s starts at its first join and omits vote figures and nondelegation events',
+    async (automaticId) => {
+      await db.query(`INSERT INTO drep_timeline_event (event_type,timestamp,epoch,slot,tx_hash,drep_id,metadata) VALUES
+      ('registration','${timestamp(599)}',599,1,'a','${automaticId}','{}'),
+      ('undelegation','${timestamp(600)}',600,1,'old','${automaticId}','{}'),
+      ('delegation','${timestamp(605)}',605,2,'b','${automaticId}','{"first_delegation":true,"total_stake":"100"}');`);
+      const answer = page(await get({}, undefined, automaticId).expect(200));
+      expect(answer).toMatchObject({
+        registrationEpoch: null,
+        recordStartEpoch: 605,
+        lastEpoch: 605,
+        nextCursor: null,
+      });
+      expect(answer.summary).not.toHaveProperty('votes');
+      expect(flatten(answer).map((entry) => entry.type)).toEqual([
+        'delegation',
+      ]);
+    },
+  );
+  it('reports unknown vote time honestly and never substitutes index creation time or vote-only freshness', async () => {
+    await db.query(`DELETE FROM note; DELETE FROM drep_timeline_event;
+      INSERT INTO proposal_votes (proposal_id,voter,voter_role,vote,block_time,vote_epoch,tx_hash) VALUES ('unknown','drep','drep','yes',null,null,'unknown-tx');
+      INSERT INTO sync_state VALUES ('drep-votes:last-success',now(),609);`);
+    const result = page(await get().expect(200));
+    expect(result).toMatchObject({
+      hasActivity: true,
+      matchingEventCount: 0,
+      updatedAt: null,
+      epoch: null,
+      chainEpoch: 609,
+      freshnessReason: 'timeline_sync_marker_unavailable',
+      completeness: { unplacedVoteCount: 1 },
     });
-    expect(answer.summary).not.toHaveProperty('votes');
-    expect(flatten(answer).map((entry) => entry.type)).toEqual(['delegation']);
+    expect(flatten(result)).toEqual([]);
+  });
+  it('does not resurrect an older timed vote when the latest alias vote has unknown time', async () => {
+    await db.query(`INSERT INTO proposal_votes (proposal_id,voter,voter_role,vote,block_time,vote_epoch,tx_hash,block_slot) VALUES
+      ('same','drep','drep','yes','${timestamp(609)}',609,'old',100),
+      ('same','drep','drep','no',null,609,'latest',200);`);
+    const result = page(
+      await get({ filterValues: 'voting_activity' }).expect(200),
+    );
+    expect(result.matchingEventCount).toBe(0);
+    expect(flatten(result)).toEqual([]);
+    expect(result.summary.votes).toMatchObject({ total: 1, no: 1, yes: 0 });
+  });
+  it('classifies recorded metadata and claim events without inventing a chain hash for the claim', async () => {
+    await db.query(`INSERT INTO drep_timeline_event (event_type,timestamp,epoch,slot,tx_hash,drep_id,metadata) VALUES
+      ('metadata_update','${timestamp(609, 1000)}',609,3,'metadata-tx','drep','{}'),
+      ('profile_claim','${timestamp(609, 2000)}',609,4,'not-chain','drep','{}');`);
+    const result = page(await get().expect(200));
+    expect(
+      flatten(result).find((entry) => entry.type === 'metadata_update'),
+    ).toMatchObject({ origin: 'chain', txHash: 'metadata-tx' });
+    expect(
+      flatten(result).find((entry) => entry.type === 'profile_claim'),
+    ).toMatchObject({ origin: '1694.io', txHash: null });
   });
   it('fails closed when delegation lookup fails', async () => {
     const source = {

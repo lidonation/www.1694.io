@@ -4,15 +4,8 @@ import { getDRepFreshness } from './drep-freshness';
 import type { DRepMetadataStatus } from 'src/common/types';
 import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
-import { DataSource, SelectQueryBuilder } from 'typeorm';
+import { DataSource } from 'typeorm';
 import { Drep } from '../entities/governance/drep.entity';
-import { DrepTimelineEvent } from '../entities/governance/drep-timeline-event.entity';
-import {
-  StructuredTimelineResponse,
-  TimelineEntry,
-  TimelineResponse,
-} from 'src/common/types';
-
 import { ConfigService } from '@nestjs/config';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
 import {
@@ -281,27 +274,6 @@ export class GovernanceService {
     );
   }
 
-  // Absolute Epoch Boundary Helpers
-  private getEpochStartTime(epoch: number): string | null {
-    try {
-      return new Date(
-        this.EPOCH_ANCHOR_MS + epoch * this.EPOCH_DURATION_MS,
-      ).toISOString();
-    } catch (e) {
-      return null;
-    }
-  }
-
-  private getEpochEndTime(epoch: number): string | null {
-    try {
-      return new Date(
-        this.EPOCH_ANCHOR_MS + (epoch + 1) * this.EPOCH_DURATION_MS,
-      ).toISOString();
-    } catch (e) {
-      return null;
-    }
-  }
-
   async getDRepStats(voterId: string) {
     const drep = await this.governanceDataSource.getRepository(Drep).findOne({
       where: { drepId: voterId },
@@ -433,154 +405,6 @@ export class GovernanceService {
       !Array.isArray(content)
       ? 'loaded'
       : 'unavailable';
-  }
-
-  private mapFilterValuesToEventTypes(
-    filterValues: string[] | string,
-  ): string[] {
-    const mapping = {
-      voting_activity: 'vote',
-      delegation: 'delegation',
-      registration: 'registration',
-      retirement: 'retirement',
-      proposal: 'proposal',
-    };
-
-    const values = Array.isArray(filterValues) ? filterValues : [filterValues];
-
-    return values
-      .map((filter) => mapping[filter] || filter)
-      .filter((type) =>
-        [
-          'vote',
-          'delegation',
-          'undelegation',
-          'registration',
-          'retirement',
-          'proposal',
-        ].includes(type),
-      );
-  }
-
-  private async getEpochEventsInRange(
-    startTime: Date,
-    endTime: Date,
-  ): Promise<any[]> {
-    const epochEvents = [];
-    const startEpoch = Math.floor(
-      (startTime.getTime() - this.EPOCH_ANCHOR_MS) / this.EPOCH_DURATION_MS,
-    );
-    const endEpoch = Math.floor(
-      (endTime.getTime() - this.EPOCH_ANCHOR_MS) / this.EPOCH_DURATION_MS,
-    );
-
-    for (let epoch = Math.max(startEpoch, 0); epoch <= endEpoch; epoch++) {
-      const epochStartTime =
-        this.EPOCH_ANCHOR_MS + epoch * this.EPOCH_DURATION_MS;
-      if (
-        epochStartTime >= startTime.getTime() &&
-        epochStartTime < endTime.getTime()
-      ) {
-        epochEvents.push({
-          id: `epoch-${epoch}`,
-          type: 'epoch',
-          timestamp: new Date(epochStartTime),
-          no: epoch,
-          epochNo: epoch,
-          start_time: new Date(epochStartTime).toISOString(),
-          end_time: new Date(
-            epochStartTime + this.EPOCH_DURATION_MS,
-          ).toISOString(),
-        });
-      }
-    }
-
-    return epochEvents;
-  }
-
-  private formatTimelineEventForAPI(
-    event: DrepTimelineEvent,
-    stakePowerMap?: Map<string, string>,
-  ) {
-    // Map database event types to frontend expected types
-    const typeMapping = {
-      vote: 'voting_activity',
-      delegation: 'delegation',
-      registration: 'registration',
-      retirement: 'retirement',
-      proposal: 'proposal',
-    };
-
-    const mappedType = typeMapping[event.eventType] || event.eventType;
-
-    return {
-      id: event.id,
-      eventType: event.eventType,
-      type: mappedType,
-      timestamp:
-        event.timestamp instanceof Date
-          ? event.timestamp.toISOString()
-          : event.timestamp,
-      epoch: event.epoch,
-      epochNo: event.epoch,
-      slot: event.slot,
-      txHash: event.txHash,
-      blockHash: event.blockHash,
-      drepId: event.drepId,
-      metadata: event.metadata,
-      payload: event.metadata,
-      ...(mappedType === 'delegation' && event.metadata
-        ? {
-            stake_address: event.stakeAddress || event.metadata.stake_address,
-            current_drep: event.metadata.current_drep,
-            previous_drep: event.previousDrep || event.metadata.previous_drep,
-            total_stake:
-              event.metadata.total_stake ||
-              stakePowerMap?.get(
-                event.stakeAddress || event.metadata.stake_address,
-              ) ||
-              '0',
-            added_power: event.metadata.added_power ?? true,
-            delegation_epoch: event.epoch,
-            tx_hash: event.txHash,
-          }
-        : {}),
-      ...(mappedType === 'voting_activity' && event.metadata
-        ? {
-            vote: event.metadata.vote
-              ? event.metadata.vote.charAt(0).toUpperCase() +
-                event.metadata.vote.slice(1).toLowerCase()
-              : null,
-            gov_action_proposal_id: event.metadata.gov_action_proposal_id,
-            txHash: event.metadata.proposal_tx_hash || event.txHash,
-            govActionHash:
-              event.metadata.govActionHash ||
-              event.metadata.proposal_anchor_hash,
-            time_voted:
-              event.timestamp instanceof Date
-                ? event.timestamp.toISOString()
-                : event.timestamp,
-            voting_epoch: event.epoch,
-            url: event.metadata.url,
-            vote_rationale: event.metadata.vote_rationale,
-          }
-        : {}),
-      ...(mappedType === 'undelegation' && event.metadata
-        ? {
-            stake_address: event.metadata.stake_address,
-            current_drep:
-              event.metadata.target_drep || event.metadata.current_drep,
-            previous_drep: event.drepId,
-            total_stake:
-              event.metadata.total_stake ||
-              stakePowerMap?.get(event.metadata.stake_address) ||
-              '0',
-            added_power: false,
-            delegation_epoch: event.epoch,
-            tx_hash: event.txHash,
-          }
-        : {}),
-    };
   }
 
   private async getCurrentEpoch(): Promise<number>;
