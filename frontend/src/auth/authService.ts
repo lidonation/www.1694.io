@@ -169,6 +169,7 @@ export class AuthenticationService {
             signatureKey: result.accountInfo.loginCredentials.key,
             stakeKey: result.accountInfo.stakeKeyBech32,
             method: providerName as AuthMethod,
+            rememberMe: params?.rememberMe === true,
             ...(providerName === AuthMethod.CARDANO_SIGNER
               ? { challengeId: params?.challenge?.challengeId }
               : {}),

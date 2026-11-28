@@ -8,7 +8,9 @@ Every POST, PUT, PATCH and DELETE requires an allowed `Origin`, including non-br
 clients. CORS permits credentials only for the same list.
 
 `POST /auth/login` sets the host-only `__Host-session1694` cookie (`HttpOnly`,
-`Secure`, `SameSite=Lax`, `Path=/`); its lifetime matches the 24-hour JWT.
+`Secure`, `SameSite=Lax`, `Path=/`); its lifetime matches the JWT: 14 days only when `POST /auth/login` receives
+`rememberMe: true`, or 24 hours when false/omitted. Non-boolean preferences are
+rejected; clients cannot select a duration.
 The body contains user/session metadata, never the token. `GET /auth/session`
 requires the cookie and returns `{ stakeKey, loginMethod, expiresAt }`, with an ISO
 expiry; `POST /auth/logout` clears it. Session responses must not be cached.

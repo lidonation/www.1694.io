@@ -6,7 +6,10 @@ import { IpfsService } from 'src/ipfs/ipfs.service';
 import { HttpService } from '@nestjs/axios';
 import { KoiosService } from 'src/koios/koios.service';
 import { MiscellaneousService } from './miscellaneous.service';
-import { getDRepFreshness } from 'src/governance/drep-freshness';
+import {
+  DREP_FRESHNESS_SQL,
+  getDRepFreshness,
+} from 'src/governance/drep-freshness';
 import { TOTAL_LIVE_STAKE_SQL } from 'src/governance/drep-stake.util';
 
 describe('MiscellaneousService.getMetrics', () => {
@@ -228,7 +231,9 @@ describe('Governance Outlook response', () => {
       expect(query).toHaveBeenCalledTimes(queries);
       vi.advanceTimersByTime(299999);
       await service.getMetrics();
-      expect(query).toHaveBeenCalledTimes(queries);
+      expect(query).toHaveBeenCalledTimes(queries + 1);
+      expect(query).toHaveBeenLastCalledWith(DREP_FRESHNESS_SQL);
+      expect(koios.getTreasuryBalance).toHaveBeenCalledTimes(1);
       vi.advanceTimersByTime(2);
       const refreshed = await service.getMetrics();
       expect(refreshed.updatedAt).toBe(a.updatedAt);

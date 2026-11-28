@@ -31,9 +31,11 @@ const errorKeys: Record<string, string> = {
 export function CardanoSignerSignIn({
   onSignedIn,
   onCancel,
+  rememberMe = false,
 }: {
   onSignedIn?: (address: string) => void;
   onCancel?: () => void;
+  rememberMe?: boolean;
 }) {
   const t = useTranslations('cardanoSigner');
   const { connectWallet } = useWallet();
@@ -130,6 +132,7 @@ export function CardanoSignerSignIn({
       const result = await connectWallet(AuthMethod.CARDANO_SIGNER, {
         challenge,
         signatureJSON: json,
+        rememberMe,
         signal: controller.signal,
       });
       if (controller.signal.aborted) return;

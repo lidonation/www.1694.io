@@ -1,0 +1,139 @@
+import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
+import type { Server } from 'node:http';
+import type { INestApplication } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import { JwtModule, JwtService } from '@nestjs/jwt';
+import { ConfigService } from '@nestjs/config';
+import { getDataSourceToken } from '@nestjs/typeorm';
+import request from 'supertest';
+import { AuthController } from './auth.controller';
+import { AuthService } from './auth.service';
+import { CardanoSignerService } from './cardano-signer.service';
+import { JwtStrategy } from './strategies/jwt.strategy';
+import {
+  configureSessionSecurity,
+  SESSION_COOKIE,
+  type SessionInfo,
+} from './session-cookie';
+import { SignatureRepository } from 'src/repository/voltaire/signature.repository';
+import { DRepRepository } from 'src/repository/voltaire/dRep.repository';
+import { OAuthRepository } from 'src/repository/voltaire/oAuth.repository';
+import { GovtoolsOAuthProvider } from './providers/govtools-oauth.provider';
+import { QueueService } from 'src/queue/queue.service';
+
+vi.mock('src/utils/cardano-utils', () => ({
+  isCBORFormat: () => true,
+  verifySignature: () => Promise.resolve({ payloadResultMatch: true }),
+  verifySignatureWithSignedMessage: () => ({ payloadResultMatch: true }),
+}));
+const stakeKey = 'stake_test1test';
+const origin = 'https://preview.1694.io';
+const identity = { id: 42, stakeKey };
+const day = 24 * 60 * 60;
+let app: INestApplication<Server>;
+let jwt: JwtService;
+beforeAll(async () => {
+  const module = await Test.createTestingModule({
+    imports: [JwtModule.register({ secret: 'test-only-secret' })],
+    controllers: [AuthController],
+    providers: [
+      AuthService,
+      JwtStrategy,
+      { provide: ConfigService, useValue: { get: () => 'test-only-secret' } },
+      {
+        provide: getDataSourceToken(),
+        useValue: {
+          getRepository: () => ({ findOne: () => Promise.resolve(identity) }),
+        },
+      },
+      {
+        provide: SignatureRepository,
+        useValue: {
+          findByStakeKeyAndSignatureKey: () => Promise.resolve(identity),
+        },
+      },
+      {
+        provide: DRepRepository,
+        useValue: {
+          checkDRepClaimStatus: () =>
+            Promise.resolve({ id: 1, signatures: [{}] }),
+        },
+      },
+      { provide: OAuthRepository, useValue: {} },
+      { provide: GovtoolsOAuthProvider, useValue: {} },
+      { provide: QueueService, useValue: {} },
+      {
+        provide: CardanoSignerService,
+        useValue: { verifyAndConsume: () => Promise.resolve(stakeKey) },
+      },
+    ],
+  }).compile();
+  jwt = module.get(JwtService);
+  app = module.createNestApplication({ logger: false });
+  configureSessionSecurity(app, origin);
+  await app.init();
+});
+afterEach(() => vi.useRealTimers());
+afterAll(() => app.close());
+
+it.each(['hot_wallet', 'cardano_signer'])(
+  '%s uses only the boolean preference for JWT, cookie and restored session expiry',
+  async (method) => {
+    const now = Date.parse('2026-11-28T00:00:00.000Z');
+    vi.useFakeTimers({ toFake: ['Date'] });
+    for (const rememberMe of [undefined, false, true]) {
+      vi.setSystemTime(now);
+      const lifetime = (rememberMe === true ? 14 : 1) * day;
+      const response = await request(app.getHttpServer())
+        .post('/auth/login')
+        .set('Origin', origin)
+        .send({
+          stakeKey,
+          signature: '84',
+          signatureKey: 'a4',
+          method,
+          ...(method === 'cardano_signer'
+            ? { challengeId: '21ad55eb-5d15-4ae3-a447-35451321e033' }
+            : {}),
+          ...(rememberMe === undefined ? {} : { rememberMe }),
+          expiresIn: '100y',
+          duration: 999999999,
+        })
+        .expect(201);
+      expect(response.body).not.toHaveProperty('access_token');
+      expect(response.headers['cache-control']).toBe('no-store');
+      const setCookie = response.headers['set-cookie'][0];
+      for (const attribute of [
+        'HttpOnly',
+        'Secure',
+        'SameSite=Lax',
+        'Path=/',
+        `Max-Age=${lifetime}`,
+      ])
+        expect(setCookie).toContain(attribute);
+      expect(setCookie).not.toContain('Domain=');
+      const cookie = setCookie.split(';')[0];
+      const token = decodeURIComponent(cookie.slice(SESSION_COOKIE.length + 1));
+      const claims = jwt.verify<{ iat: number; exp: number }>(token);
+      expect(claims.exp - claims.iat).toBe(lifetime);
+      const expectedSession = (response.body as { session: SessionInfo })
+        .session;
+      expect(expectedSession).toEqual({
+        stakeKey,
+        loginMethod: method,
+        expiresAt: new Date(now + lifetime * 1000).toISOString(),
+      });
+      const session = () =>
+        request(app.getHttpServer()).get('/auth/session').set('Cookie', cookie);
+      await session()
+        .expect(200)
+        .expect(({ body }) => expect(body).toEqual(expectedSession));
+      vi.setSystemTime(now + (day + 1) * 1000);
+      await session().expect(rememberMe === true ? 200 : 401);
+      vi.setSystemTime(now + (lifetime - 1) * 1000);
+      await session().expect(200);
+      vi.setSystemTime(now + lifetime * 1000);
+      await session().expect(401);
+    }
+  },
+);

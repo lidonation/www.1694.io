@@ -3,6 +3,8 @@ import type { CookieOptions, Request, Response } from 'express';
 
 export const SESSION_COOKIE = '__Host-session1694';
 export const SESSION_LIFETIME_SECONDS = 24 * 60 * 60;
+export const REMEMBERED_SESSION_LIFETIME_SECONDS =
+  14 * SESSION_LIFETIME_SECONDS;
 export const sessionCookieOptions: CookieOptions = {
   httpOnly: true,
   secure: true,
