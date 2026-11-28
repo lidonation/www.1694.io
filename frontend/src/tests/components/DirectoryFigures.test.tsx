@@ -316,6 +316,10 @@ test('while loading it announces once, keeps the labels and holds the update lin
   );
   expect(container.querySelector('[aria-busy="true"]')).not.toBeNull();
   for (const label of labels) expect(screen.getByText(label)).toBeVisible();
+  const concentration = within(figure(container, 'concentration'));
+  expect(
+    concentration.getAllByRole('term').map((term) => term.textContent),
+  ).toEqual(['Top 10', 'Top 25', 'Top 50', 'Top 100']);
   expect(container.textContent).not.toMatch(/—|Epoch/);
   expect(screen.getByText('Source: Cardano')).toBeVisible();
   await expectNoAxeViolations(container);

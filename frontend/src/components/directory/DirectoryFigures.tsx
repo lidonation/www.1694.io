@@ -53,12 +53,10 @@ function ConcentrationFigure({
         </div>
         <p className={caption}>{t('concentrationNote')}</p>
       </div>
-      {loading ? (
-        tiers.map(([key]) => <Skeleton key={key} className="h-3 w-full" />)
-      ) : shares ? (
+      {loading || shares ? (
         <dl className="flex flex-col gap-2">
           {tiers.map(([key, count]) => {
-            const share = shares[key];
+            const share = shares?.[key];
             return (
               <div
                 key={key}
@@ -66,24 +64,30 @@ function ConcentrationFigure({
               >
                 <dt className="min-w-14 shrink-0">{t('top', { count })}</dt>
                 <dd className="flex min-w-0 flex-1 items-center gap-3">
-                  <span
-                    aria-hidden="true"
-                    className="bg-border-subtle h-2 min-w-0 flex-1 overflow-hidden rounded-full"
-                  >
-                    <span
-                      data-concentration-bar={key}
-                      className="bg-action-primary block h-full"
-                      style={{ width: `${isShare(share) ? share : 0}%` }}
-                    />
-                  </span>
-                  <span className="text-text-primary min-w-10 text-end tabular-nums">
-                    {isShare(share)
-                      ? format.number(share / 100, {
-                          style: 'percent',
-                          maximumFractionDigits: 0,
-                        })
-                      : '—'}
-                  </span>
+                  {loading ? (
+                    <Skeleton className="h-3 w-full" />
+                  ) : (
+                    <>
+                      <span
+                        aria-hidden="true"
+                        className="bg-border-subtle h-2 min-w-0 flex-1 overflow-hidden rounded-full"
+                      >
+                        <span
+                          data-concentration-bar={key}
+                          className="bg-action-primary block h-full"
+                          style={{ width: `${isShare(share) ? share : 0}%` }}
+                        />
+                      </span>
+                      <span className="text-text-primary min-w-10 text-end tabular-nums">
+                        {isShare(share)
+                          ? format.number(share / 100, {
+                              style: 'percent',
+                              maximumFractionDigits: 0,
+                            })
+                          : '—'}
+                      </span>
+                    </>
+                  )}
                 </dd>
               </div>
             );
