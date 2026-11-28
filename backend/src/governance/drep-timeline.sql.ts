@@ -1,0 +1,89 @@
+import { timelineVotesSql, timelineNotesSql } from './timeline.queries';
+
+const historicalAmount = `CASE WHEN e.metadata->>'total_stake' ~ '^\\d+$' THEN e.metadata->>'total_stake' ELSE NULL END`;
+const name = (alias: string) =>
+  `COALESCE(${alias}.metadata->'json_metadata'->'body'->'givenName'->>'@value',${alias}.metadata->'json_metadata'->'body'->>'givenName')`;
+const target = (id: string, known: string) => `CASE
+  WHEN NOT COALESCE((${known}),false) THEN jsonb_build_object('kind','unknown')
+  WHEN ${id} IS NULL OR ${id}='' THEN jsonb_build_object('kind','none')
+  WHEN ${id}='drep_always_abstain' THEN jsonb_build_object('kind','always_abstain','id',${id})
+  WHEN ${id}='drep_always_no_confidence' THEN jsonb_build_object('kind','always_no_confidence','id',${id})
+  ELSE jsonb_build_object('kind','drep','id',${id},'name',(SELECT ${name('d')} FROM dreps d WHERE d.drep_id=${id})) END`;
+const previous = `COALESCE(e.previous_drep,e.metadata->>'previous_drep',prior.drep_id)`;
+const next = `e.metadata->>'target_drep'`;
+
+/** Common canonical sources for counts and pages. All six parameters are server-resolved. */
+export function timelineRecordSql(): string {
+  const votes = timelineVotesSql(
+    `v.voter=ANY($1::text[]) AND LOWER(v.voter_role)='drep' AND v.block_time IS NOT NULL AND LOWER(v.vote) IN ('yes','no','abstain')`,
+  );
+  const notes = timelineNotesSql(
+    `n."deletedAt" IS NULL AND n.visibility=ANY($2::text[]) AND EXISTS(SELECT 1 FROM signature s WHERE s."drepId"=n."drepId" AND (s."voterId"=ANY($1::text[]) OR s.drep_bech32=ANY($1::text[])))`,
+    false,
+    `n.id,n.title,n.visibility,n."createdAt",LEFT(REGEXP_REPLACE(n.content,'<[^>]*>','','g'),280) AS preview`,
+  );
+  return `WITH vote_source AS (${votes}), latest_votes AS (
+    SELECT DISTINCT ON (proposal_id) * FROM vote_source
+     ORDER BY proposal_id,block_slot DESC NULLS LAST,tx_index DESC NULLS LAST,block_time DESC,id DESC
+  ), canonical AS NOT MATERIALIZED (
+    SELECT 'vote-'||v.id AS id,COALESCE(v.vote_epoch,FLOOR((EXTRACT(EPOCH FROM v.block_time)*1000-$5::bigint)/432000000)::integer) AS epoch,
+      v.block_time AS timestamp,'voting_activity'::text AS filter,
+      jsonb_build_object('id','vote-'||v.id,'type','voting_activity','eventType','vote','origin','chain',
+        'timestamp',v.block_time,'epochNo',COALESCE(v.vote_epoch,FLOOR((EXTRACT(EPOCH FROM v.block_time)*1000-$5::bigint)/432000000)::integer),
+        'epoch',v.vote_epoch,'txHash',v.tx_hash,'time_voted',v.block_time,'vote',INITCAP(v.vote),
+        'gov_action_proposal_id',v.proposal_id,'governance_type',v.governance_type,
+        'rationale',CASE WHEN v.anchor_url IS NULL THEN NULL ELSE jsonb_build_object('url',v.anchor_url,'hash',v.anchor_hash) END,
+        'action',jsonb_build_object('id',v.proposal_id,'type',v.governance_type,'title',v.title,'status',
+          CASE WHEN v.enacted_epoch IS NOT NULL THEN 'enacted' WHEN v.ratified_epoch IS NOT NULL THEN 'ratified'
+          WHEN v.dropped_epoch IS NOT NULL THEN 'dropped' WHEN v.expired_epoch IS NOT NULL THEN 'expired'
+          WHEN v.expiration_epoch >= $4::integer THEN 'voting_open' ELSE 'unknown' END),
+        'proposal',jsonb_build_object('title',v.title,'abstract',v.abstract,'type',v.governance_type,'txHash',v.proposal_tx_hash),
+        'expiration_epoch',v.expiration_epoch,'ratified_epoch',v.ratified_epoch,'enacted_epoch',v.enacted_epoch,'dropped_epoch',v.dropped_epoch,'expired_epoch',v.expired_epoch) AS entry
+      FROM latest_votes v WHERE NOT $6::boolean
+    UNION ALL
+    SELECT 'event-'||e.id,e.epoch,e.timestamp,
+      CASE WHEN e.event_type IN ('delegation','undelegation') THEN 'delegation' ELSE 'profile' END,
+      jsonb_build_object('id','event-'||e.id,'type',e.event_type,'eventType',e.event_type,'origin',CASE WHEN e.event_type='profile_claim' THEN '1694.io' ELSE 'chain' END,
+        'timestamp',e.timestamp,'epochNo',e.epoch,'epoch',e.epoch,'txHash',CASE WHEN e.event_type='profile_claim' THEN NULL ELSE NULLIF(e.tx_hash,'') END,
+        'stake_address',COALESCE(e.stake_address,e.metadata->>'stake_address'),'total_stake',${historicalAmount},
+        'added_power',e.event_type='delegation','delegation_epoch',e.epoch,
+        'previous_drep',${previous},'current_drep',CASE WHEN e.event_type='undelegation' THEN ${next} ELSE e.drep_id END,
+        'from',${target(previous, `${previous} IS NOT NULL OR e.metadata->>'first_delegation'='true'`)},
+        'to',${target(next, `e.metadata ? 'target_drep'`)})
+      FROM drep_timeline_event e
+      LEFT JOIN LATERAL (SELECT h.drep_id FROM drep_timeline_event h
+        WHERE h.event_type='delegation' AND COALESCE(h.stake_address,h.metadata->>'stake_address')=COALESCE(e.stake_address,e.metadata->>'stake_address')
+          AND (h.timestamp,h.slot,h.id)<(e.timestamp,e.slot,e.id)
+        ORDER BY h.timestamp DESC,h.slot DESC,h.id DESC LIMIT 1) prior ON e.event_type='delegation'
+     WHERE e.drep_id=ANY($1::text[]) AND e.event_type IN ('delegation','undelegation','registration','retirement','metadata_update','profile_claim')
+       AND (NOT $6::boolean OR e.event_type IN ('delegation','undelegation'))
+    UNION ALL
+    SELECT 'note-'||n.id,FLOOR((EXTRACT(EPOCH FROM n."createdAt")*1000-$5::bigint)/432000000)::integer,n."createdAt",'note',
+      jsonb_build_object('id','note-'||n.id,'type','note','eventType','note','origin','1694.io','txHash',NULL,
+        'timestamp',n."createdAt",'date',n."createdAt",'epochNo',FLOOR((EXTRACT(EPOCH FROM n."createdAt")*1000-$5::bigint)/432000000)::integer,
+        'title',n.title,'preview',n.preview,'visibility',n.visibility)
+      FROM (${notes}) n WHERE NOT $6::boolean
+  ), filtered AS NOT MATERIALIZED (
+    SELECT * FROM canonical WHERE epoch BETWEEN 0 AND $4::integer AND (cardinality($3::text[])=0 OR filter=ANY($3::text[]))
+  )`;
+}
+
+/** Figures never read notes, and are independent of the requested page and filter. */
+export const TIMELINE_FIGURES_SQL = `WITH votes AS (
+  SELECT DISTINCT ON (proposal_id) * FROM proposal_votes WHERE voter=ANY($1::text[]) AND LOWER(voter_role)='drep' AND LOWER(vote) IN ('yes','no','abstain')
+  ORDER BY proposal_id,block_slot DESC NULLS LAST,tx_index DESC NULLS LAST,block_time DESC NULLS LAST,id DESC
+), changes AS (
+  SELECT e.event_type,COALESCE(e.stake_address,e.metadata->>'stake_address') AS address,${historicalAmount} AS amount
+    FROM drep_timeline_event e WHERE e.drep_id=ANY($1::text[]) AND e.epoch BETWEEN GREATEST(0,$2::integer-5) AND $2::integer AND e.event_type IN ('delegation','undelegation')
+)
+SELECT jsonb_build_object('delegationChanges',jsonb_build_object(
+  'fromEpoch',GREATEST(0,$2::integer-5),'toEpoch',$2::integer,
+  'joined',(SELECT COUNT(DISTINCT address) FROM changes WHERE event_type='delegation'),
+  'left',(SELECT COUNT(DISTINCT address) FROM changes WHERE event_type='undelegation'),
+  'netLovelace',(SELECT CASE WHEN COUNT(*)=COUNT(amount) THEN COALESCE(SUM(CASE WHEN event_type='delegation' THEN amount::numeric ELSE -amount::numeric END),0)::text ELSE NULL END FROM changes)))
+ || CASE WHEN $3::boolean THEN '{}'::jsonb ELSE jsonb_build_object('votes',jsonb_build_object(
+  'total',(SELECT COUNT(*) FROM votes),'yes',(SELECT COUNT(*) FROM votes WHERE LOWER(vote)='yes'),
+  'no',(SELECT COUNT(*) FROM votes WHERE LOWER(vote)='no'),'abstain',(SELECT COUNT(*) FROM votes WHERE LOWER(vote)='abstain'),
+  'withRationale',(SELECT COUNT(*) FROM votes WHERE anchor_url IS NOT NULL),
+  'byEpoch',(SELECT jsonb_agg(jsonb_build_object('epoch',e,'count',(SELECT COUNT(*) FROM votes WHERE vote_epoch=e)) ORDER BY e)
+    FROM generate_series($2::integer-5,$2::integer) e))) END AS summary`;

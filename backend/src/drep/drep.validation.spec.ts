@@ -180,55 +180,49 @@ describe('DrepController request validation', () => {
   });
 
   describe('GET /dreps/:voterId/activity', () => {
-    it('accepts what getDRepTimeline sends, literal "undefined" included', async () => {
-      await http()
-        .get(
-          '/dreps/drep1x/activity?stakeKey=undefined&stakeKeyBech32=undefined&endTimeCursor=undefined&startTimeCursor=undefined&cursor=undefined&minItems=20&loadDirection=older&filterValues=va&filterValues=d',
-        )
-        .expect(200);
-      expect(voterService.getAdaHolderCurrentDelegation).not.toHaveBeenCalled();
-      expect(drepService.getDrepTimelineWithMinItems).toHaveBeenCalledWith(
-        expect.objectContaining({
-          voterId: 'drep1x',
-          stakeKeyBech32: undefined,
-          cursor: undefined,
-          endTimeCursor: undefined,
-          filterValues: ['va', 'd'],
-          minItems: 20,
-          recursionDepth: 0,
-          maxRecursionDepth: 3,
-          loadDirection: 'older',
-        }),
-      );
-    });
-
-    it('parses cursors and a single filter value', async () => {
+    it('accepts canonical filters and strips every caller-supplied reader identifier', async () => {
       await http()
         .get('/dreps/drep1x/activity')
         .query({
-          stakeKey: 'e0ab',
-          endTimeCursor: '1732200000000',
-          filterValues: 'n',
-          loadDirection: 'newer',
+          stakeKey: 'owner',
+          stakeKeyBech32: 'owner',
+          minItems: 20,
+          filterValues: ['voting_activity', 'delegation'],
         })
         .expect(200);
-      expect(voterService.getAdaHolderCurrentDelegation).toHaveBeenCalledWith(
-        'e0ab',
-      );
-      expect(drepService.getDrepTimelineWithMinItems).toHaveBeenCalledWith(
-        expect.objectContaining({
-          endTimeCursor: 1732200000000,
-          filterValues: ['n'],
-          loadDirection: 'newer',
-          minItems: 10,
-        }),
-      );
+      expect(voterService.getAdaHolderCurrentDelegation).not.toHaveBeenCalled();
+      expect(drepService.getDrepTimelineWithMinItems).toHaveBeenCalledWith({
+        voterId: 'drep1x',
+        readerStakeKey: undefined,
+        filterValues: ['voting_activity', 'delegation'],
+        minItems: 20,
+        loadDirection: 'older',
+      });
     });
-
+    it('parses an epoch cursor and caps the requested event minimum', async () => {
+      await http()
+        .get('/dreps/drep1x/activity')
+        .query({
+          cursor: '604',
+          filterValues: 'note',
+          loadDirection: 'newer',
+          minItems: '1000',
+        })
+        .expect(200);
+      expect(drepService.getDrepTimelineWithMinItems).toHaveBeenCalledWith({
+        voterId: 'drep1x',
+        readerStakeKey: undefined,
+        cursor: '604',
+        filterValues: ['note'],
+        loadDirection: 'newer',
+        minItems: 100,
+      });
+    });
     it.each([
-      ['endTimeCursor', { endTimeCursor: 'yesterday' }],
-      ['minItems', { minItems: '1000' }],
-      ['maxRecursionDepth', { maxRecursionDepth: '50' }],
+      ['cursor', { cursor: 'undefined' }],
+      ['cursor', { cursor: 'yesterday' }],
+      ['minItems', { minItems: '-1' }],
+      ['filterValues.0', { filterValues: 'va' }],
       ['loadDirection', { loadDirection: 'sideways' }],
     ])('rejects a bad %s', async (path, query) => {
       const res = await http()

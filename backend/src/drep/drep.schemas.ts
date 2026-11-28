@@ -52,20 +52,19 @@ export const mediaQuerySchema = z.object({
  * absent here.
  */
 export const drepActivityQuerySchema = z.object({
-  stakeKey: lenientQuery(z.string().min(1).optional()),
-  stakeKeyBech32: lenientQuery(z.string().min(1).optional()),
-  cursor: lenientQuery(z.string().optional()),
-  endTimeCursor: lenientQuery(nonNegativeIntLike.optional()),
-  startTimeCursor: lenientQuery(nonNegativeIntLike.optional()),
-  filterValues: lenientQuery(stringList.optional()),
-  minItems: lenientQuery(
-    intLike.pipe(z.number().int().min(1).max(100)).default(10),
-  ),
-  recursionDepth: lenientQuery(nonNegativeIntLike.default(0)),
-  maxRecursionDepth: lenientQuery(
-    intLike.pipe(z.number().int().min(0).max(5)).default(3),
-  ),
-  loadDirection: lenientQuery(z.enum(['older', 'newer']).default('older')),
+  cursor: z
+    .string()
+    .regex(/^(0|[1-9]\d*)(?:_(?:older|newer))?$/)
+    .optional(),
+  filterValues: stringList
+    .transform((values) => values.flatMap((value) => value.split(',')))
+    .pipe(z.array(z.enum(['voting_activity', 'delegation', 'note'])))
+    .optional(),
+  minItems: intLike
+    .pipe(z.number().int().min(1))
+    .transform((value) => Math.min(value, 100))
+    .default(20),
+  loadDirection: z.enum(['older', 'newer']).default('older'),
 });
 export type DRepActivityQuery = z.output<typeof drepActivityQuerySchema>;
 

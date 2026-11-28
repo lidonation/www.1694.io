@@ -16,9 +16,10 @@ export function timelineVotesSql(predicate: string): string {
 export function timelineNotesSql(
   predicate: string,
   joinSignature = true,
+  projection = 'n.*',
 ): string {
   return `
-        SELECT n.* FROM note n
+        SELECT ${projection} FROM note n
         ${joinSignature ? 'LEFT JOIN signature s ON s."drepId" = n."drepId"' : ''}
  WHERE ${predicate}`;
 }
