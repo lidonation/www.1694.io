@@ -12,6 +12,8 @@ const target = (id: string, known: string) => `CASE
   ELSE jsonb_build_object('kind','drep','id',${id},'name',(SELECT ${name('d')} FROM dreps d WHERE d.drep_id=${id})) END`;
 const previous = `COALESCE(e.previous_drep,e.metadata->>'previous_drep',prior.drep_id)`;
 const next = `e.metadata->>'target_drep'`;
+/** Claims are site actions; the legacy tx_hash alias mirrors txHash for existing cards. */
+const eventTxHash = `CASE WHEN e.event_type='profile_claim' THEN NULL ELSE NULLIF(e.tx_hash,'') END`;
 
 /** Common canonical sources for counts and pages. All six parameters are server-resolved. */
 export function timelineRecordSql(): string {
@@ -34,6 +36,7 @@ export function timelineRecordSql(): string {
         'epoch',v.vote_epoch,'txHash',v.tx_hash,'time_voted',v.block_time,'vote',INITCAP(v.vote),
         'gov_action_proposal_id',v.proposal_id,'governance_type',v.governance_type,
         'rationale',CASE WHEN v.anchor_url IS NULL THEN NULL ELSE jsonb_build_object('url',v.anchor_url,'hash',v.anchor_hash) END,
+        'govActionHash',v.proposal_anchor_hash,
         'action',jsonb_build_object('id',v.proposal_id,'type',v.governance_type,'title',v.title,'status',
           CASE WHEN v.enacted_epoch IS NOT NULL THEN 'enacted' WHEN v.ratified_epoch IS NOT NULL THEN 'ratified'
           WHEN v.dropped_epoch IS NOT NULL THEN 'dropped' WHEN v.expired_epoch IS NOT NULL THEN 'expired'
@@ -45,17 +48,20 @@ export function timelineRecordSql(): string {
     SELECT 'event-'||e.id,e.epoch,e.timestamp,
       CASE WHEN e.event_type IN ('delegation','undelegation') THEN 'delegation' ELSE 'profile' END,
       jsonb_build_object('id','event-'||e.id,'type',e.event_type,'eventType',e.event_type,'origin',CASE WHEN e.event_type='profile_claim' THEN '1694.io' ELSE 'chain' END,
-        'timestamp',e.timestamp,'epochNo',e.epoch,'epoch',e.epoch,'txHash',CASE WHEN e.event_type='profile_claim' THEN NULL ELSE NULLIF(e.tx_hash,'') END,
+        'timestamp',e.timestamp,'epochNo',e.epoch,'epoch',e.epoch,'txHash',${eventTxHash},'tx_hash',${eventTxHash},
         'stake_address',COALESCE(e.stake_address,e.metadata->>'stake_address'),'total_stake',${historicalAmount},
         'added_power',e.event_type='delegation','delegation_epoch',e.epoch,
         'previous_drep',${previous},'current_drep',CASE WHEN e.event_type='undelegation' THEN ${next} ELSE e.drep_id END,
         'from',${target(previous, `${previous} IS NOT NULL OR e.metadata->>'first_delegation'='true'`)},
         'to',${target(next, `e.metadata ? 'target_drep'`)})
       FROM drep_timeline_event e
+      -- Only a delegation without a recorded previous target looks one up, through
+      -- the (stake_address, timestamp) index; the count path runs this per row.
       LEFT JOIN LATERAL (SELECT h.drep_id FROM drep_timeline_event h
-        WHERE h.event_type='delegation' AND COALESCE(h.stake_address,h.metadata->>'stake_address')=COALESCE(e.stake_address,e.metadata->>'stake_address')
+        WHERE e.event_type='delegation' AND e.previous_drep IS NULL AND e.metadata->>'previous_drep' IS NULL
+          AND h.stake_address=COALESCE(e.stake_address,e.metadata->>'stake_address') AND h.event_type='delegation'
           AND (h.timestamp,h.slot,h.id)<(e.timestamp,e.slot,e.id)
-        ORDER BY h.timestamp DESC,h.slot DESC,h.id DESC LIMIT 1) prior ON e.event_type='delegation'
+        ORDER BY h.timestamp DESC,h.slot DESC,h.id DESC LIMIT 1) prior ON true
      WHERE e.drep_id=ANY($1::text[]) AND e.event_type IN ('delegation','undelegation','registration','retirement','metadata_update','profile_claim')
        AND (NOT $6::boolean OR e.event_type IN ('delegation','undelegation'))
     UNION ALL
@@ -89,4 +95,4 @@ SELECT jsonb_build_object('delegationChanges',jsonb_build_object(
   'no',(SELECT COUNT(*) FROM votes WHERE LOWER(vote)='no'),'abstain',(SELECT COUNT(*) FROM votes WHERE LOWER(vote)='abstain'),
   'withRationale',(SELECT COUNT(*) FROM votes WHERE anchor_url IS NOT NULL),
   'byEpoch',(SELECT jsonb_agg(jsonb_build_object('epoch',e,'count',(SELECT COUNT(*) FROM votes WHERE vote_epoch=e)) ORDER BY e)
-    FROM generate_series($2::integer-5,$2::integer) e))) END AS summary`;
+    FROM generate_series(GREATEST(0,$2::integer-5),$2::integer) e))) END AS summary`;

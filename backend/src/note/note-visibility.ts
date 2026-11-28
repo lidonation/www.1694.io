@@ -1,4 +1,7 @@
+import { Logger } from '@nestjs/common';
 import type { DataSource } from 'typeorm';
+
+const logger = new Logger('NoteVisibility');
 
 /** The reader key must come from JwtStrategy. Unknown/deleted/draft notes are never readable. */
 export async function resolveNoteVisibility(
@@ -17,7 +20,11 @@ export async function resolveNoteVisibility(
     if (row?.owner) return ['everyone', 'delegators', 'myself'];
     if (row?.delegator) return ['everyone', 'delegators'];
     return ['everyone'];
-  } catch {
+  } catch (error) {
+    // Fail closed to the public audience, but keep the outage visible.
+    logger.warn(
+      `Reader audience lookup failed; serving public notes only: ${error instanceof Error ? error.message : String(error)}`,
+    );
     return ['everyone'];
   }
 }

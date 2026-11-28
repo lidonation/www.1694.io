@@ -1,5 +1,8 @@
 import type { loadDRepTimeline } from '../src/governance/drep-timeline';
-import type { DRepTimelineEntry } from '../src/common/drep-timeline.types';
+import type {
+  DRepTimelineEntry,
+  TimelineSummary,
+} from '../src/common/drep-timeline.types';
 type TimelinePage = Awaited<ReturnType<typeof loadDRepTimeline>>;
 const page = (response: { body: unknown }): TimelinePage =>
   response.body as TimelinePage;
@@ -16,7 +19,7 @@ import {
 } from 'vitest';
 import { Test } from '@nestjs/testing';
 import { ConfigService } from '@nestjs/config';
-import { INestApplication } from '@nestjs/common';
+import { INestApplication, Logger } from '@nestjs/common';
 import { getDataSourceToken } from '@nestjs/typeorm';
 import { JwtService } from '@nestjs/jwt';
 import { DataSource } from 'typeorm';
@@ -33,6 +36,7 @@ import { SESSION_COOKIE } from '../src/auth/session-cookie';
 import { Signature } from '../src/entities/signatures.entity';
 import { Drep } from '../src/entities/drep.entity';
 import { resolveNoteVisibility } from '../src/note/note-visibility';
+import { TIMELINE_FIGURES_SQL } from '../src/governance/drep-timeline.sql';
 
 /** Mandatory dedicated URL; one pooled connection gives every test private TEMP tables. */
 describe('DRep timeline: PostgreSQL and real optional session over HTTP', () => {
@@ -183,6 +187,18 @@ describe('DRep timeline: PostgreSQL and real optional session over HTTP', () => 
     );
     expect(JSON.stringify(older.body)).not.toContain('secret');
   });
+  it('treats a stale or forged session cookie as an anonymous reader instead of failing the public read', async () => {
+    const forged = `${SESSION_COOKIE}=${new JwtService({ secret: 'other-secret' }).sign({ sub: 1, stakeKey: 'owner', loginMethod: 'hot_wallet' })}`;
+    for (const session of [
+      cookie(99, 'removed'),
+      cookie(1, 'not-owner'),
+      forged,
+    ]) {
+      const answer = await get({ filterValues: 'note' }, session).expect(200);
+      expect(page(answer).matchingEventCount).toBe(1);
+      expect(JSON.stringify(answer.body)).not.toContain('secret');
+    }
+  });
   it('loads twenty raw events across quiet epochs; stable adjacent bidirectional epoch cursors', async () => {
     await db.query(
       `INSERT INTO proposal_votes (proposal_id,voter,voter_role,vote,block_time,vote_epoch,tx_hash) SELECT 'action-'||g,'drep','drep','yes',$1,604,'vote-'||g FROM generate_series(1,30) g`,
@@ -262,6 +278,8 @@ describe('DRep timeline: PostgreSQL and real optional session over HTTP', () => 
       origin: 'chain',
       txHash: 'vote-tx',
       rationale: { url: 'ipfs://vote', hash: 'vote-anchor' },
+      govActionHash: 'proposal-anchor',
+      proposal: { txHash: 'action-tx' },
       action: {
         id: 'a',
         title: 'Action title',
@@ -313,6 +331,12 @@ describe('DRep timeline: PostgreSQL and real optional session over HTTP', () => 
     expect(
       bundle.items.find((entry) => entry.type === 'undelegation').to,
     ).toEqual({ kind: 'none' });
+    for (const entry of bundle.items)
+      expect(entry).toMatchObject({ tx_hash: entry.txHash });
+    expect(bundle.items.map((entry) => entry.txHash).sort()).toEqual([
+      'b',
+      'c',
+    ]);
     const unknown = flatten(answer).find(
       (entry) => entry.stake_address === 'stake3',
     );
@@ -379,12 +403,25 @@ describe('DRep timeline: PostgreSQL and real optional session over HTTP', () => 
       flatten(result).find((entry) => entry.type === 'profile_claim'),
     ).toMatchObject({ origin: '1694.io', txHash: null });
   });
+  it('never reports vote figures for negative epochs near genesis', async () => {
+    const [{ summary }] = await db.query<{ summary: TimelineSummary }[]>(
+      TIMELINE_FIGURES_SQL,
+      [['drep'], 2, false],
+    );
+    expect(summary.votes?.byEpoch.map((row) => row.epoch)).toEqual([0, 1, 2]);
+    expect(summary.delegationChanges.fromEpoch).toBe(0);
+  });
   it('fails closed when delegation lookup fails', async () => {
     const source = {
       query: vi.fn().mockRejectedValue(new Error('unavailable')),
     } as unknown as DataSource;
+    const warn = vi
+      .spyOn(Logger.prototype, 'warn')
+      .mockImplementation(() => undefined);
     expect(await resolveNoteVisibility(source, ['drep'], 'follower')).toEqual([
       'everyone',
     ]);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('unavailable'));
+    warn.mockRestore();
   });
 });
