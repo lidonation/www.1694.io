@@ -749,7 +749,13 @@
       "nameNotLoaded": "Name not loaded",
       "namesUnavailable": "Names and pictures could not be loaded",
       "namesUnavailableDescription": "IDs, status and figures are current. You can still compare DReps and open their profiles.",
-      "namesUnavailableStaleDescription": "IDs, status and figures remain available from the last update, but may also be stale."
+      "namesUnavailableStaleDescription": "IDs, status and figures remain available from the last update, but may also be stale.",
+      "yourDRep": "DRep wako",
+      "delegatesTo": "Unakabidhi kwa {name}",
+      "notOnPage": "Hawapo kwenye ukurasa huu wa orodha.",
+      "openProfile": "Fungua wasifu wao",
+      "abstain": "Jizuie kila wakati",
+      "noConfidence": "Kila wakati kutokuwa na imani"
     },
     "idControls": {
       "copy": "Nakili kitambulisho cha DRep",

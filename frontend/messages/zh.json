@@ -749,7 +749,13 @@
       "nameNotLoaded": "Name not loaded",
       "namesUnavailable": "Names and pictures could not be loaded",
       "namesUnavailableDescription": "IDs, status and figures are current. You can still compare DReps and open their profiles.",
-      "namesUnavailableStaleDescription": "IDs, status and figures remain available from the last update, but may also be stale."
+      "namesUnavailableStaleDescription": "IDs, status and figures remain available from the last update, but may also be stale.",
+      "yourDRep": "你的 DRep",
+      "delegatesTo": "你委托给了{name}",
+      "notOnPage": "此 DRep 不在列表的当前页面上。",
+      "openProfile": "打开其个人资料",
+      "abstain": "始终弃权",
+      "noConfidence": "始终不信任"
     },
     "idControls": {
       "copy": "复制 DRep ID",

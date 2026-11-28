@@ -749,7 +749,13 @@
       "nameNotLoaded": "Name not loaded",
       "namesUnavailable": "Names and pictures could not be loaded",
       "namesUnavailableDescription": "IDs, status and figures are current. You can still compare DReps and open their profiles.",
-      "namesUnavailableStaleDescription": "IDs, status and figures remain available from the last update, but may also be stale."
+      "namesUnavailableStaleDescription": "IDs, status and figures remain available from the last update, but may also be stale.",
+      "yourDRep": "Your DRep",
+      "delegatesTo": "You delegate to {name}",
+      "notOnPage": "They are not on this page of the list.",
+      "openProfile": "Open their profile",
+      "abstain": "Always abstain",
+      "noConfidence": "Always no confidence"
     },
     "idControls": {
       "copy": "Copy DRep ID",

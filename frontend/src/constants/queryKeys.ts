@@ -19,5 +19,6 @@ export const QUERY_KEYS = {
   pollVotesKey: 'pollVotesKey',
   getDRepParticipationKey: 'getDRepParticipationKey',
   getDRepGovActionsVotesKey: 'getDRepGovActionsVotesKey',
+  getVoteRationaleKey: 'getVoteRationaleKey',
   getEpochParamsKey: 'getEpochParamsKey',
 };

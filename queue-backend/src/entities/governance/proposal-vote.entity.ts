@@ -46,4 +46,21 @@ export class ProposalVote {
 
   @Column({ name: 'voting_power_lovelace', type: 'bigint', nullable: true })
   votingPowerLovelace: string | null;
+  @Column({ name: 'anchor_url', type: 'text', nullable: true })
+  anchorUrl: string | null;
+
+  @Column({ name: 'anchor_hash', type: 'text', nullable: true })
+  anchorHash: string | null;
+
+  @Column({ name: 'anchor_fetched', type: 'boolean', default: false })
+  anchorFetched: boolean;
+
+  @Column({ name: 'vote_epoch', type: 'integer', nullable: true })
+  voteEpoch: number | null;
+
+  @Column({ name: 'block_slot', type: 'bigint', nullable: true })
+  blockSlot: string | null;
+
+  @Column({ name: 'tx_index', type: 'integer', nullable: true })
+  txIndex: number | null;
 }

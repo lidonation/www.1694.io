@@ -749,7 +749,13 @@
       "nameNotLoaded": "Name not loaded",
       "namesUnavailable": "Names and pictures could not be loaded",
       "namesUnavailableDescription": "IDs, status and figures are current. You can still compare DReps and open their profiles.",
-      "namesUnavailableStaleDescription": "IDs, status and figures remain available from the last update, but may also be stale."
+      "namesUnavailableStaleDescription": "IDs, status and figures remain available from the last update, but may also be stale.",
+      "yourDRep": "DRep của bạn",
+      "delegatesTo": "Bạn ủy quyền cho {name}",
+      "notOnPage": "DRep này không có trên trang danh sách hiện tại.",
+      "openProfile": "Mở hồ sơ của họ",
+      "abstain": "Luôn bỏ phiếu trắng",
+      "noConfidence": "Luôn bất tín nhiệm"
     },
     "idControls": {
       "copy": "Sao chép ID DRep",

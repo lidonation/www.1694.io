@@ -749,7 +749,13 @@
       "nameNotLoaded": "Name not loaded",
       "namesUnavailable": "Names and pictures could not be loaded",
       "namesUnavailableDescription": "IDs, status and figures are current. You can still compare DReps and open their profiles.",
-      "namesUnavailableStaleDescription": "IDs, status and figures remain available from the last update, but may also be stale."
+      "namesUnavailableStaleDescription": "IDs, status and figures remain available from the last update, but may also be stale.",
+      "yourDRep": "あなたのDRep",
+      "delegatesTo": "委任先：{name}",
+      "notOnPage": "このDRepは一覧のこのページには表示されていません。",
+      "openProfile": "プロフィールを開く",
+      "abstain": "常に棄権",
+      "noConfidence": "常に不信任"
     },
     "idControls": {
       "copy": "DRep ID をコピー",

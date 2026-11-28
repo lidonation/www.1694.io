@@ -1,3 +1,4 @@
+import { VoteChainReader, persistChainVote } from './vote-chain';
 import { ProviderDeferred } from '../blockfrost/request-budget';
 import {
   batchDatabase,
@@ -41,6 +42,10 @@ export class DrepVotesSyncWorker extends WorkerHost {
       this.logger.log(`Starting DRep votes sync: ${job.id}`);
 
       try {
+        const snapshot = await targets('vote-record-epoch', () =>
+          this.blockfrostService.getLatestEpoch(),
+        );
+        const reader = new VoteChainReader(this.blockfrostService);
         let total = 0,
           processed = 0;
 
@@ -75,47 +80,21 @@ export class DrepVotesSyncWorker extends WorkerHost {
                       `vote:${d.drepId}:${v.tx_hash}:${v.cert_index}`,
                       async () => {
                         try {
-                          const ext = await votesRepo.findOne({
-                            where: {
-                              txHash: v.tx_hash,
-                              certIndex: v.cert_index,
-                              voter: d.drepId,
-                            },
-                          });
-                          if (ext?.blockTime) {
-                            return 0;
-                          }
-
-                          let bt: Date | null = null;
-                          try {
-                            const tx =
-                              await this.blockfrostService.getTransaction(
-                                v.tx_hash,
-                              );
-                            if (tx?.block_time)
-                              bt = new Date(tx.block_time * 1000);
-                          } catch (e) {
-                            if (e instanceof ProviderDeferred) throw e;
-
-                            this.logger.debug('Tx fetch failed');
-                          }
-
-                          await votesRepo.upsert(
-                            {
-                              proposalId:
-                                v.proposal_id || `${v.tx_hash}_${v.cert_index}`,
-                              txHash: v.tx_hash,
-                              certIndex: v.cert_index,
-                              voterRole: 'drep',
-                              voter: d.drepId,
-                              vote: v.vote,
-                              blockTime: bt,
-                            } as any,
-                            {
-                              conflictPaths: ['proposalId', 'voter'],
-                              skipUpdateIfNoValuesChanged: true,
-                            },
+                          const identity = {
+                            txHash: v.tx_hash,
+                            certIndex: v.cert_index,
+                            voter: d.drepId,
+                            proposalTxHash: v.proposal_tx_hash,
+                            proposalIndex: v.proposal_cert_index,
+                            vote: v.vote,
+                          };
+                          const read = await persistChainVote(
+                            batchDatabase(this.dataSource),
+                            reader,
+                            v.proposal_id,
+                            identity,
                           );
+                          if (!read) return 0;
 
                           await new Promise((r) => setTimeout(r, 50));
                           return 1;
@@ -167,6 +146,17 @@ export class DrepVotesSyncWorker extends WorkerHost {
           processed++;
         }
 
+        const latest = snapshot;
+        if (Number.isSafeInteger(latest?.epoch) && latest.epoch >= 0) {
+          await batchDatabase(this.dataSource).query(
+            `
+            INSERT INTO sync_state (key, last_processed_id, updated_at)
+            VALUES ('drep-votes:last-success', $1, clock_timestamp())
+            ON CONFLICT (key) DO UPDATE SET last_processed_id=EXCLUDED.last_processed_id,
+              updated_at=EXCLUDED.updated_at`,
+            [latest.epoch],
+          );
+        }
         return {
           success: true,
           message: 'Synced DRep votes',

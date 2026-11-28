@@ -47,7 +47,7 @@ import { useDelegateTodRep } from '@/hooks/useDelegateToDRep';
 import { SingleDRep } from '../../../types/api';
 import { ModalType, useModals, useWallet } from '@/context/globalContext';
 import ProfileSkeletonLoader from '../Loaders/ProfileSkeletonLoader';
-import LinearProgressBar from '../molecules/LinearProgressBar';
+import { ProfileParticipation } from './ProfileParticipation';
 import { useGetDRepParticipationQuery } from '@/hooks/useGetDRepParticipationQuery';
 import { AnimatedOdometer } from './DRepMetricCard';
 
@@ -79,8 +79,11 @@ const DynamicDRepProfileCard: React.FC<DynamicDRepProfileCardProps> = ({
   const { metadata, isMetadataLoading, metadataError } =
     useGetDRepMetadataQuery(!drep?.metadata ? voterId : '');
   const { currentDelegation } = useGetAdaHolderCurrentDelegationQuery(stakeKey);
-  const { participationData, isParticipationDataLoading } =
-    useGetDRepParticipationQuery(voterId);
+  const {
+    participationData,
+    isParticipationDataLoading,
+    participationDataError,
+  } = useGetDRepParticipationQuery(voterId);
 
   const isDelegated = compareDRepIDs(drep?.view, currentDelegation?.drep_view);
   const isClaimed =
@@ -345,60 +348,12 @@ const DynamicDRepProfileCard: React.FC<DynamicDRepProfileCardProps> = ({
           <Typography variant="h6" className="">
             Metrics
           </Typography>
-          <Box className="flex flex-col gap-4">
-            <Box>
-              <Box className="flex items-start">
-                <AnimatedOdometer
-                  value={participationData?.total_actions || 0}
-                  className="text-xl font-black"
-                  isLoading={isParticipationDataLoading}
-                  width={undefined}
-                  height={undefined}
-                  format="(,ddd)"
-                />
-              </Box>
-              <Typography
-                sx={{ fontSize: 13, color: 'text.secondary', fontWeight: 500 }}
-              >
-                Total Governance Actions
-              </Typography>
-            </Box>
-            <Typography sx={{ fontSize: 14 }}>
-              Governance Actions Participation
-            </Typography>
-            {drep?.type !== 'voting_option' && (
-              <LinearProgressBar
-                primaryValue={participationData?.participation}
-                secondaryValue={participationData?.non_participation}
-                primaryPercentage={Number(
-                  (
-                    (participationData?.participation /
-                      participationData?.total_actions) *
-                    100
-                  ).toFixed(2),
-                )}
-                secondaryPercentage={Number(
-                  (
-                    (participationData?.non_participation /
-                      participationData?.total_actions) *
-                    100
-                  ).toFixed(2),
-                )}
-                primaryLabel="Voted"
-                secondaryLabel="Not Voted"
-                primaryColor="#4caf50"
-                secondaryColor="#f44336"
-                isLoading={isParticipationDataLoading}
-                dataAvailability={!!participationData}
-              />
-            )}
-            {drep?.type === 'voting_option' && (
-              <Typography sx={{ fontSize: 12 }}>
-                This is a voting option DRep and does not participate in
-                governance directly.
-              </Typography>
-            )}
-          </Box>
+          <ProfileParticipation
+            data={participationData}
+            loading={isParticipationDataLoading}
+            failed={!!participationDataError}
+            automatic={drep?.type === 'voting_option'}
+          />
         </Box>
         <Box className="flex flex-col gap-5">
           <div>

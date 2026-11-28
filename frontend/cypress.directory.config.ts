@@ -12,6 +12,7 @@ export default defineConfig({
       'cypress/fixturesBrowser/directoryId.cy.ts',
       'cypress/e2e/GetDReps/getDReps.cy.ts',
       'cypress/fixturesBrowser/directoryStates.cy.ts',
+      'cypress/fixturesBrowser/directoryDelegation.cy.ts',
     ],
   },
 });
