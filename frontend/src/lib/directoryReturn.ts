@@ -5,7 +5,9 @@
 // profile breadcrumb reads the list address from session storage. Neither is
 // applied to a fresh visit: a new tab or a typed address starts clean.
 
-export const directoryListPath = '/dreps/list';
+import { headerDestinations } from '@/components/layout/header.types';
+
+export const directoryListPath = headerDestinations.dreps;
 
 const storageKey = '1694.directoryReturn';
 const stateKey = '__1694DirectoryReturn';
