@@ -1,0 +1,257 @@
+import assert from 'node:assert/strict';
+import { cpSync } from 'node:fs';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { createServer as createHttpServer } from 'node:http';
+import { createServer } from 'node:net';
+import { createRequire } from 'node:module';
+import { setTimeout as delay } from 'node:timers/promises';
+
+const require = createRequire(import.meta.url);
+const { JSDOM } = require('jsdom');
+const id = 'drep1y2200we9c904un36tzaearntzzl63snffuul9qsk0te4utqfkke0w';
+const down = 'drep1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqua9udh';
+const option = 'drep_always_abstain';
+// The API is asked by the CIP-105 form of an ID.
+const records = {
+  drep1jnmmkfwpta0yuwjchw0gu6csh75vy62088egy9n67d0zc7sn83m: {
+    view: id,
+    drep_id: 7,
+    drep_name: 'Ada Lovelace',
+    type: 'drep',
+    active: true,
+    retired: false,
+    metadata: { json_metadata: { body: { givenName: 'Ada Lovelace' } } },
+  },
+  [option]: { view: option, type: 'voting_option', active: true },
+};
+const requests = [];
+const api = createHttpServer((req, res) => {
+  res.setHeader('Access-Control-Allow-Origin', req.headers.origin || '*');
+  res.setHeader('Access-Control-Allow-Credentials', 'true');
+  res.setHeader('Access-Control-Allow-Headers', '*');
+  res.setHeader('Content-Type', 'application/json');
+  const { pathname } = new URL(req.url, 'http://localhost');
+  requests.push({
+    pathname,
+    cookie: req.headers.cookie,
+    authorization: req.headers.authorization,
+    browser: Boolean(req.headers.origin),
+  });
+  const voter = pathname.match(/^\/api\/dreps\/([^/]+)\/voter$/)?.[1];
+  if (voter && records[voter]) return res.end(JSON.stringify(records[voter]));
+  res.statusCode = 404;
+  if (voter === down) res.statusCode = 503;
+  if (pathname === '/api/auth/session') res.statusCode = 401;
+  res.end('{}');
+});
+api.listen(0, '127.0.0.1');
+await once(api, 'listening');
+const listener = createServer();
+listener.listen(0, '127.0.0.1');
+await once(listener, 'listening');
+const port = listener.address().port;
+await new Promise((resolve) => listener.close(resolve));
+// Next names a loopback host `localhost` in a rewrite, so the app is asked by
+// that name: a different host would make the rewrite an external one.
+const base = `http://localhost:${port}`;
+const env = {
+  ...process.env,
+  NEXT_TELEMETRY_DISABLED: '1',
+  NEXT_PUBLIC_BASE_URL_API: `http://127.0.0.1:${api.address().port}/api`,
+  NEXT_PUBLIC_NETWORK_ID: '0',
+  NEXT_PUBLIC_NETWORK_MODE: 'preview',
+};
+const build = spawn('pnpm', ['build'], { stdio: 'inherit', env });
+const [buildCode] = await once(build, 'exit');
+if (buildCode !== 0) {
+  api.close();
+  throw new Error('Production build failed');
+}
+cpSync('public', '.next/standalone/public', { recursive: true });
+cpSync('.next/static', '.next/standalone/.next/static', { recursive: true });
+const server = spawn(process.execPath, ['.next/standalone/server.js'], {
+  detached: true,
+  stdio: 'inherit',
+  env: { ...env, PORT: String(port), HOSTNAME: 'localhost' },
+});
+
+function stop() {
+  try {
+    process.kill(-server.pid, 'SIGTERM');
+  } catch (error) {
+    if (error.code !== 'ESRCH') throw error;
+  }
+  api.closeAllConnections();
+  api.close();
+}
+process.once('exit', stop);
+for (const [signal, code] of [
+  ['SIGINT', 130],
+  ['SIGTERM', 143],
+])
+  process.once(signal, () => process.exit(code));
+
+// A crawler's GET: no scripts run, so only the server's HTML is read.
+async function page(path, agent = 'Google-InspectionTool') {
+  const response = await fetch(`${base}${path}`, {
+    signal: AbortSignal.timeout(60000),
+    headers: { 'User-Agent': agent },
+    redirect: 'manual',
+  });
+  const dom = new JSDOM(await response.text());
+  const doc = dom.window.document;
+  doc.querySelectorAll('script').forEach((node) => node.remove());
+  return {
+    status: response.status,
+    location: response.headers.get('location'),
+    cacheControl: response.headers.get('cache-control'),
+    doc,
+    title: doc.title,
+    canonical: doc.querySelector('link[rel="canonical"]')?.href,
+    robots: doc.querySelector('meta[name="robots"]')?.content ?? '',
+    links: [...doc.querySelectorAll('nav[data-profile-nav] a')].map((a) => [
+      a.textContent,
+      a.getAttribute('href'),
+      a.getAttribute('aria-current'),
+    ]),
+    close: () => dom.window.close(),
+  };
+}
+
+try {
+  let ready = false;
+  const deadline = Date.now() + 120000;
+  while (Date.now() < deadline) {
+    if (server.exitCode !== null) throw new Error('Next exited before ready');
+    try {
+      const response = await fetch(`${base}/api/healthz`, {
+        signal: AbortSignal.timeout(5000),
+      });
+      ready = response.ok;
+      await response.body?.cancel();
+    } catch {}
+    if (ready) break;
+    await delay(1000);
+  }
+  assert.ok(ready, 'Next did not become ready');
+
+  const tabs = [
+    ['', 'Profile'],
+    ['/timeline', 'Timeline'],
+    ['/votes', 'Votes'],
+    ['/delegators', 'Delegators'],
+    ['/notes', 'Notes'],
+  ];
+  for (const [segment, name] of tabs) {
+    const path = `/en/dreps/${id}${segment}`;
+    const result = await page(path);
+    assert.equal(result.status, 200, path);
+    assert.equal(result.title, `Ada Lovelace – ${name} | 1694.io`);
+    assert.equal(result.canonical, `https://www.1694.io${path}`);
+    assert.equal(result.robots.includes('noindex'), name === 'Notes', path);
+    // The route's streaming fallback has its own h1 until the frame replaces it.
+    const headings = [...result.doc.querySelectorAll('h1')].filter(
+      (h1) => !h1.closest('[data-system-page="loading"]'),
+    );
+    assert.deepEqual(
+      headings.map((h1) => h1.textContent),
+      ['Ada Lovelace'],
+      `${path} has the name as its only h1 in the server HTML`,
+    );
+    const section = result.doc.querySelector('h2#profile-section-title');
+    assert.equal(section?.textContent, name);
+    assert.ok(section.classList.contains('sr-only'));
+    assert.deepEqual(
+      result.links,
+      tabs.map(([tab, label]) => [
+        label,
+        `/en/dreps/${id}${tab}`,
+        label === name ? 'page' : null,
+      ]),
+    );
+    assert.equal(result.doc.querySelector('aside'), null, 'no owner actions');
+    result.close();
+  }
+
+  const german = await page(`/de/dreps/${id}/votes`);
+  assert.equal(german.title, 'Ada Lovelace – Abstimmungen | 1694.io');
+  assert.equal(german.links[4][1], `/de/dreps/${id}/notes`);
+  german.close();
+
+  const sorted = await page(`/en/dreps/${id}/delegators?page=2&sort=power`);
+  assert.equal(
+    sorted.canonical,
+    `https://www.1694.io/en/dreps/${id}/delegators`,
+  );
+  sorted.close();
+
+  for (const agent of ['Google-InspectionTool', 'Mozilla/5.0 Chrome/140']) {
+    for (const [segment] of tabs) {
+      const unknown = await page(`/en/dreps/drep1unknown${segment}`, agent);
+      assert.equal(unknown.status, 404, `unknown DRep${segment} for ${agent}`);
+      assert.equal(unknown.cacheControl, 'private, no-store');
+      assert.ok(unknown.robots.includes('noindex'));
+      // The static 404 shell is filled in by the browser; Cypress reads the page.
+      assert.equal(unknown.title, 'No DRep with this ID | 1694.io');
+      assert.equal(unknown.doc.querySelector('[data-profile-frame]'), null);
+      unknown.close();
+    }
+  }
+
+  const failed = await page(`/en/dreps/${down}`);
+  assert.equal(failed.status, 200, 'a failed lookup is not a 404');
+  assert.ok(failed.robots.includes('noindex'));
+  assert.ok(!failed.doc.body.textContent.includes('No DRep with this ID'));
+  failed.close();
+
+  for (const tab of ['votes', 'notes']) {
+    const moved = await page(`/en/dreps/${option}/${tab}`);
+    assert.equal(moved.status, 307);
+    assert.equal(new URL(moved.location, base).pathname, `/en/dreps/${option}`);
+    moved.close();
+  }
+  const automatic = await page(`/en/dreps/${option}/timeline`);
+  assert.equal(automatic.status, 200);
+  assert.equal(
+    automatic.doc.querySelector('[data-profile-frame] h1').textContent,
+    'Always Abstain',
+  );
+  assert.deepEqual(
+    automatic.links.map(([label, href]) => [label, href]),
+    [
+      ['Profile', `/en/dreps/${option}`],
+      ['Timeline', `/en/dreps/${option}/timeline`],
+      ['Delegators', `/en/dreps/${option}/delegators`],
+    ],
+  );
+  automatic.close();
+
+  assert.ok(
+    requests.every(({ pathname }) => !/\/notes?(\/|$)/i.test(pathname)),
+    'nothing asked the API for notes',
+  );
+  assert.ok(
+    requests
+      .filter(({ browser }) => !browser)
+      .every(({ cookie, authorization }) => !cookie && !authorization),
+    'the server reads the public record without credentials',
+  );
+  console.log(
+    'PASS direct GET of every profile tab: status, title, canonical, robots, one h1, the links, the automatic option and the unknown DRep',
+  );
+  const result = await require('cypress').run({
+    configFile: 'cypress.profile.config.ts',
+    browser: process.env.CYPRESS_BROWSER || 'electron',
+    config: { baseUrl: base, video: false, retries: 0 },
+  });
+  if (
+    result.status === 'failed' ||
+    result.totalFailed > 0 ||
+    result.totalTests === 0
+  )
+    throw new Error('Profile browser suite failed');
+} finally {
+  process.removeListener('exit', stop);
+  stop();
+}
