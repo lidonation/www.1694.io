@@ -11,6 +11,8 @@ const require = createRequire(import.meta.url);
 const { JSDOM } = require('jsdom');
 const { bech32 } = require('bech32');
 const id = 'drep1y2200we9c904un36tzaearntzzl63snffuul9qsk0te4utqfkke0w';
+// The CIP-105 alias of the CIP-129 fixture ID (header byte dropped), which the
+// profile preflight looks up; mirrors profileLookupId in src/lib/profileRoute.ts.
 const lookupId = bech32.encode(
   'drep',
   bech32.toWords(bech32.fromWords(bech32.decode(id, 200).words).slice(1)),

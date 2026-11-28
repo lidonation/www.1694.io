@@ -319,13 +319,15 @@ export default function DRepsTable(props: DRepsTableProps) {
     const givenName = unavailable ? '' : drepListName(drep.given_name);
     const missingName = unavailable ? t('nameNotLoaded') : t('noName');
     const name = option ? automaticName(drep.view) : givenName || missingName;
+    // A DRep-authored name keeps its unknown source language; UI copy does not.
+    const original = !option && Boolean(givenName);
     const nameLink = (
       <Link
         href={`/dreps/${drep.view}`}
         prefetch={false}
         dir="auto"
-        lang={!option && givenName ? '' : undefined}
-        translate={!option && givenName ? 'no' : undefined}
+        lang={original ? '' : undefined}
+        translate={original ? 'no' : undefined}
         className={cx(
           'type-body-strong rounded-small min-w-0 hover:underline',
           card ? 'line-clamp-2' : 'block truncate',
