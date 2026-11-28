@@ -739,5 +739,21 @@
       "title": "Kitambulisho kamili cha DRep (CIP-129)",
       "copyFullFor": "Nakili kitambulisho cha DRep {name} kutoka kwenye paneli ya kitambulisho kamili"
     }
+  },
+  "profileFrame": {
+    "sections": "Sehemu za wasifu",
+    "section": "Sehemu: {tab}",
+    "tabs": {
+      "profile": "Wasifu",
+      "timeline": "Mfuatano wa matukio",
+      "votes": "Kura",
+      "delegators": "Wakabidhi",
+      "notes": "Maelezo"
+    },
+    "back": "Rudi kwa DReps",
+    "metaTitle": "{name} – {tab}",
+    "couldNotLoad": "Hatukuweza kupakia wasifu huu",
+    "notesBadge": "Inakuja hivi karibuni",
+    "notesSoon": "Maelezo ya {name} yataorodheshwa hapa. Kura zake na mabadiliko ya ukabidhi yako kwenye Mfuatano wa matukio."
   }
 }

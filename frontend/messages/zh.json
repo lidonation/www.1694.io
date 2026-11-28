@@ -739,5 +739,21 @@
       "title": "完整 DRep ID（CIP-129）",
       "copyFullFor": "从完整 ID 面板复制 {name} 的 DRep ID"
     }
+  },
+  "profileFrame": {
+    "sections": "个人资料栏目",
+    "section": "栏目：{tab}",
+    "tabs": {
+      "profile": "个人资料",
+      "timeline": "时间线",
+      "votes": "投票",
+      "delegators": "委托人",
+      "notes": "笔记"
+    },
+    "back": "返回 DRep 列表",
+    "metaTitle": "{name} – {tab}",
+    "couldNotLoad": "无法加载此个人资料",
+    "notesBadge": "即将推出",
+    "notesSoon": "{name} 的笔记将在此列出。其投票和委托变更请见时间线。"
   }
 }

@@ -15,6 +15,38 @@ export function isVotingOptionView(view?: string | null): boolean {
   return votingOptionLabel(view) !== null;
 }
 
+type NamedDRep = {
+  view?: string | null;
+  drep_name?: string | null;
+  metadata?: { json_metadata?: { body?: Record<string, unknown> } } | null;
+};
+
+function text(value: unknown): string {
+  if (typeof value === 'string') return value.trim();
+  if (value && typeof value === 'object' && '@value' in value)
+    return text(value['@value']);
+  return '';
+}
+
+/**
+ * What a profile shows as the DRep's name: the published name, the automatic
+ * option's label, or the shortened ID when the DRep has published no name.
+ */
+export function profileDisplayName(
+  drep: NamedDRep | null | undefined,
+  drepId: string,
+): string {
+  const body = drep?.metadata?.json_metadata?.body;
+  const id = drep?.view || drepId;
+  return (
+    text(body?.givenName) ||
+    text(body?.dRepName) ||
+    text(drep?.drep_name) ||
+    votingOptionLabel(id) ||
+    (id.length > 20 ? `${id.slice(0, 10)}…${id.slice(-6)}` : id)
+  );
+}
+
 /**
  * Change of live stake against the voting power snapshot, in percent, rounded
  * to `fixed` decimals. Null when there is nothing worth showing: missing or

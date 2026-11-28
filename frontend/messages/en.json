@@ -739,5 +739,21 @@
       "title": "Full DRep ID (CIP-129)",
       "copyFullFor": "Copy DRep ID {name} from full ID panel"
     }
+  },
+  "profileFrame": {
+    "sections": "Profile sections",
+    "section": "Section: {tab}",
+    "tabs": {
+      "profile": "Profile",
+      "timeline": "Timeline",
+      "votes": "Votes",
+      "delegators": "Delegators",
+      "notes": "Notes"
+    },
+    "back": "Back to DReps",
+    "metaTitle": "{name} – {tab}",
+    "couldNotLoad": "We could not load this profile",
+    "notesBadge": "Coming soon",
+    "notesSoon": "{name}’s notes will be listed here. Their votes and delegation changes are on the Timeline."
   }
 }
