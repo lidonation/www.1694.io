@@ -76,8 +76,14 @@ export function groupTimelineEntries(
 ): (Omit<EpochGroup, 'items'> & { items: DRepTimelineEntry[] })[] {
   const groups: (Omit<EpochGroup, 'items'> & { items: DRepTimelineEntry[] })[] =
     [];
+  const byEpoch = new Map<number, DRepTimelineEntry[]>();
+  for (const entry of entries) {
+    const members = byEpoch.get(entry.epochNo) ?? [];
+    members.push(entry);
+    byEpoch.set(entry.epochNo, members);
+  }
   for (let epoch = end; epoch >= start; epoch--) {
-    const events = entries.filter((entry) => entry.epochNo === epoch);
+    const events = byEpoch.get(epoch) ?? [];
     const days = new Map<string, DRepTimelineEntry[]>();
     for (const entry of events.filter(isDelegation)) {
       const day = new Date(entry.timestamp).toISOString().slice(0, 10);
@@ -206,11 +212,20 @@ export async function loadDRepTimeline(
     direction,
     minimum,
   );
-  const entries = await db.query<{ entry: DRepTimelineEntry }[]>(
-    `${timelineRecordSql()}
+  // The page, the reader-independent figures and the chain tip are independent.
+  const [entries, [figures], freshness] = await Promise.all([
+    db.query<{ entry: DRepTimelineEntry }[]>(
+      `${timelineRecordSql()}
     SELECT entry FROM filtered WHERE epoch BETWEEN $7::integer AND $8::integer ORDER BY timestamp DESC,id DESC`,
-    [...parameters, range.start, range.end],
-  );
+      [...parameters, range.start, range.end],
+    ),
+    db.query<{ summary: TimelineSummary }[]>(TIMELINE_FIGURES_SQL, [
+      aliases,
+      current,
+      automatic,
+    ]),
+    getVoteFreshness(db, chain),
+  ]);
   const tallies = await loadGovernanceTallies(
     db,
     chain,
@@ -228,11 +243,6 @@ export async function loadDRepTimeline(
     range.end,
     anchorMs,
   );
-  const [figures] = await db.query<{ summary: TimelineSummary }[]>(
-    TIMELINE_FIGURES_SQL,
-    [aliases, current, automatic],
-  );
-  const freshness = await getVoteFreshness(db, chain);
   return {
     updatedAt: null,
     epoch: null,
