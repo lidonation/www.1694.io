@@ -208,3 +208,46 @@ test.each([AuthMethod.HOT_WALLET, AuthMethod.CARDANO_SIGNER])(
     }
   },
 );
+
+test('account authentication and sign-out never read, write or clear site preferences', async () => {
+  const { updatePreferences, getPreferencesSnapshot } =
+    await import('@/lib/preferences/store');
+  window.matchMedia = vi.fn().mockReturnValue({
+    matches: false,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  });
+  updatePreferences({
+    theme: 'dark',
+    language: 'sw',
+    governanceActionView: 'govtool',
+  });
+  const entry = localStorage.getItem('1694.preferences');
+  const read = vi.spyOn(Storage.prototype, 'getItem');
+  const write = vi.spyOn(Storage.prototype, 'setItem');
+  const remove = vi.spyOn(Storage.prototype, 'removeItem');
+  try {
+    const { service } = fixture();
+    await service.authenticate(AuthMethod.HOT_WALLET);
+    await service.disconnect();
+    expect(read.mock.calls.some(([key]) => key === '1694.preferences')).toBe(
+      false,
+    );
+    expect(write.mock.calls.some(([key]) => key === '1694.preferences')).toBe(
+      false,
+    );
+    expect(remove.mock.calls.some(([key]) => key === '1694.preferences')).toBe(
+      false,
+    );
+    expect(getPreferencesSnapshot().preferences).toMatchObject({
+      theme: 'dark',
+      language: 'sw',
+      governanceActionView: 'govtool',
+    });
+    expect(localStorage.getItem('1694.preferences')).toBe(entry);
+  } finally {
+    read.mockRestore();
+    write.mockRestore();
+    remove.mockRestore();
+  }
+});
