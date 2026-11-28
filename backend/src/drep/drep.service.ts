@@ -1,3 +1,4 @@
+import { cachedChainEpoch } from 'src/governance/profile-metrics';
 import { MetadataFetcher, MetadataFetchError } from './metadata-fetcher';
 import { hostedMetadataSchema } from './metadata-document.schema';
 import {
@@ -109,7 +110,10 @@ export class DrepService {
 
   async getSingleDrepViaVoterID(drepVoterId: string) {
     try {
-      return await this.drepRepository.getSingleDrepViaVoterID(drepVoterId);
+      return await this.drepRepository.getSingleDrepViaVoterID(
+        drepVoterId,
+        true,
+      );
     } catch (error) {
       if (error instanceof NotFoundException) {
         try {
@@ -746,13 +750,17 @@ export class DrepService {
     sort?: string,
     order?: string,
   ) {
-    return this.drepRepository.getDrepDelegatorsWithVotingPower(
-      drepVoterId,
-      currentPage,
-      itemsPerPage,
-      sort,
-      order,
-    );
+    const [data, currentEpoch] = await Promise.all([
+      this.drepRepository.getDrepDelegatorsWithVotingPower(
+        drepVoterId,
+        currentPage,
+        itemsPerPage,
+        sort,
+        order,
+      ),
+      cachedChainEpoch(this.blockfrostService),
+    ]);
+    return { ...data, currentEpoch };
   }
 
   async updateDrepInfo(drepId: number, drep: createDrepDto) {
@@ -1038,19 +1046,13 @@ export class DrepService {
   }
 
   async getGovernanceParticipation(voterId: string) {
-    if (!voterId) return null;
-
     try {
       return await this.drepRepository.getGovernanceParticipation(voterId);
-    } catch (error) {
-      console.error(
-        `Error getting governance participation for ${voterId}:`,
-        error,
+    } catch {
+      throw new HttpException(
+        { participation: null, reason: 'lookup_failed' },
+        HttpStatus.SERVICE_UNAVAILABLE,
       );
-      return {
-        governance_vote_count: 0,
-        delegation_vote_count: 0,
-      };
     }
   }
 
