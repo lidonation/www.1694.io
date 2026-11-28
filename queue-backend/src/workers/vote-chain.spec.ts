@@ -49,8 +49,8 @@ describe('vote transaction provenance', () => {
   it('rejects mismatched transaction, action and vote rather than borrowing an anchor', async () => {
     const f = voteFixture();
     const reader = new VoteChainReader({
-      getTransactionCbor: async () => ({ cbor: f.cbor }),
-      getTransaction: async () => ({ slot: 50, index: 0 }),
+      getTransactionCbor: () => Promise.resolve({ cbor: f.cbor }),
+      getTransaction: () => Promise.resolve({ slot: 50, index: 0 }),
       getBlock: vi.fn(),
     });
     await expect(

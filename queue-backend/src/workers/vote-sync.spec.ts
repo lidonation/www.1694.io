@@ -1,3 +1,6 @@
+import type { BlockfrostService } from '../blockfrost/blockfrost.service';
+import type { DataSource } from 'typeorm';
+import type { HttpService } from '@nestjs/axios';
 import { describe, expect, it, vi } from 'vitest';
 vi.mock('../blockfrost/sync-run', () => ({
   batchDatabase: (db: unknown) => db,
@@ -52,8 +55,21 @@ for (const path of ['governance', 'per-drep'] as const) {
           .mockResolvedValue({ blockTime: new Date(), anchorFetched: false }),
         count: vi.fn().mockResolvedValue(1),
       };
-      const builder: Record<string, any> = {};
-      for (const key of ['leftJoin', 'where', 'orWhere', 'limit', 'orderBy'])
+      const builder = {
+        leftJoin: vi.fn(),
+        where: vi.fn(),
+        orWhere: vi.fn(),
+        limit: vi.fn(),
+        orderBy: vi.fn(),
+        getMany: vi.fn(),
+      };
+      for (const key of [
+        'leftJoin',
+        'where',
+        'orWhere',
+        'limit',
+        'orderBy',
+      ] as const)
         builder[key] = vi.fn().mockReturnValue(builder);
       builder.getMany = vi.fn().mockResolvedValue([
         {
@@ -78,12 +94,19 @@ for (const path of ['governance', 'per-drep'] as const) {
       };
       const worker =
         path === 'governance'
-          ? new GovernanceSyncWorker(chain as any, {} as any, db as any)
-          : new DrepVotesSyncWorker(chain as any, db as any);
+          ? new GovernanceSyncWorker(
+              chain as unknown as BlockfrostService,
+              {} as HttpService,
+              db as unknown as DataSource,
+            )
+          : new DrepVotesSyncWorker(
+              chain as unknown as BlockfrostService,
+              db as unknown as DataSource,
+            );
       await worker.process({
         id: 'test',
         data: { syncOnly: 'metadata-votes' },
-      } as any);
+      } as unknown as Parameters<typeof worker.process>[0]);
       expect(db.query).toHaveBeenCalledWith(UPSERT_CHAIN_VOTE_SQL, [
         'action',
         f.txHash,
