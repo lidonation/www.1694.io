@@ -728,7 +728,13 @@
       "automatic": "Automatic option",
       "notPerson": "Not a person: a fixed vote on every action",
       "caption": "DRep directory",
-      "loading": "Loading DReps"
+      "loading": "Loading DReps",
+      "yourDRep": "Your DRep",
+      "delegatesTo": "You delegate to {name}",
+      "notOnPage": "They are not on this page of the list.",
+      "openProfile": "Open their profile",
+      "abstain": "Always abstain",
+      "noConfidence": "Always no confidence"
     },
     "idControls": {
       "copy": "Copy DRep ID",

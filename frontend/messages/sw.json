@@ -728,7 +728,13 @@
       "automatic": "Chaguo la kiotomatiki",
       "notPerson": "Si mtu: kura isiyobadilika kwa kila hatua",
       "caption": "Orodha ya DRep",
-      "loading": "Inapakia DRep"
+      "loading": "Inapakia DRep",
+      "yourDRep": "DRep wako",
+      "delegatesTo": "Unakabidhi kwa {name}",
+      "notOnPage": "Hawapo kwenye ukurasa huu wa orodha.",
+      "openProfile": "Fungua wasifu wao",
+      "abstain": "Jizuie kila wakati",
+      "noConfidence": "Kila wakati kutokuwa na imani"
     },
     "idControls": {
       "copy": "Nakili kitambulisho cha DRep",

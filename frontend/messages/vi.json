@@ -728,7 +728,13 @@
       "automatic": "Tùy chọn tự động",
       "notPerson": "Không phải cá nhân: phiếu cố định cho mọi hành động",
       "caption": "Danh sách DRep",
-      "loading": "Đang tải DRep"
+      "loading": "Đang tải DRep",
+      "yourDRep": "DRep của bạn",
+      "delegatesTo": "Bạn ủy quyền cho {name}",
+      "notOnPage": "DRep này không có trên trang danh sách hiện tại.",
+      "openProfile": "Mở hồ sơ của họ",
+      "abstain": "Luôn bỏ phiếu trắng",
+      "noConfidence": "Luôn bất tín nhiệm"
     },
     "idControls": {
       "copy": "Sao chép ID DRep",
