@@ -730,6 +730,15 @@
       "copy": "DRep-ID kopieren (CIP-129)",
       "caption": "DRep-Verzeichnis",
       "loading": "DReps werden geladen"
+    },
+    "idControls": {
+      "copy": "DRep-ID kopieren",
+      "copyFor": "DRep-ID kopieren: {name}",
+      "copied": "Kopiert",
+      "copiedFor": "DRep-ID kopiert: {name}",
+      "showFor": "Vollständige DRep-ID anzeigen: {name}",
+      "title": "Vollständige DRep-ID (CIP-129)",
+      "copyFullFor": "DRep-ID von {name} im vollständigen ID-Feld kopieren"
     }
   }
 }

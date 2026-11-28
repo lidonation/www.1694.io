@@ -730,6 +730,15 @@
       "copy": "Nakili ID ya DRep (CIP-129)",
       "caption": "Orodha ya DRep",
       "loading": "Inapakia DRep"
+    },
+    "idControls": {
+      "copy": "Nakili kitambulisho cha DRep",
+      "copyFor": "Nakili kitambulisho cha DRep {name}",
+      "copied": "Imenakiliwa",
+      "copiedFor": "Kitambulisho cha DRep {name} kimenakiliwa",
+      "showFor": "Onyesha kitambulisho kamili cha DRep {name}",
+      "title": "Kitambulisho kamili cha DRep (CIP-129)",
+      "copyFullFor": "Nakili kitambulisho cha DRep {name} kutoka kwenye paneli ya kitambulisho kamili"
     }
   }
 }
