@@ -104,7 +104,7 @@ describe('Directory ID controls (#295)', () => {
     cy.get('@clipboardRetry').should('have.been.calledOnce');
   });
 
-  it('returns focus on outside press but lets Tab leave without a keyboard trap', () => {
+  it('returns focus on an inert outside press, keeps a pressed control focused, and lets Tab leave', () => {
     visit(1280);
     rows().first().find('a').focus();
     cy.press(Cypress.Keyboard.Keys.TAB);
@@ -114,6 +114,11 @@ describe('Directory ID controls (#295)', () => {
     cy.get('main h1').filter(':visible').click();
     cy.get('[role="dialog"]').should('not.exist');
     idButton().should('have.focus');
+    idButton().click();
+    panel().should('have.focus');
+    cy.get('main input[type="search"]').filter(':visible').click();
+    cy.get('[role="dialog"]').should('not.exist');
+    cy.get('main input[type="search"]').filter(':visible').should('have.focus');
     idButton().click();
     panel().should('have.focus');
     cy.press(Cypress.Keyboard.Keys.TAB);
