@@ -9,7 +9,13 @@ import { setTimeout as delay } from 'node:timers/promises';
 
 const require = createRequire(import.meta.url);
 const { JSDOM } = require('jsdom');
+const { bech32 } = require('bech32');
 const id = 'drep1y2200we9c904un36tzaearntzzl63snffuul9qsk0te4utqfkke0w';
+const lookupId = bech32.encode(
+  'drep',
+  bech32.toWords(bech32.fromWords(bech32.decode(id, 200).words).slice(1)),
+  200,
+);
 const responsiveRows = [
   {
     view: id,
@@ -127,6 +133,19 @@ const api = createHttpServer((req, res) => {
       res.end(JSON.stringify(failed ? { error: 'unavailable' } : body));
     if (state === 'slow') setTimeout(send, 1500);
     else send();
+  } else if (
+    [id, lookupId].some((alias) => url.pathname === `/api/dreps/${alias}/voter`)
+  ) {
+    res.end(
+      JSON.stringify({
+        view: id,
+        type: 'scripted',
+        active: true,
+        retired: false,
+        given_name: 'Ada Lovelace',
+        metadata: null,
+      }),
+    );
   } else if (url.pathname === '/api/misc/metrics') {
     res.end(
       JSON.stringify({
