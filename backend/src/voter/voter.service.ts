@@ -1,9 +1,17 @@
 import { loadStakeVoter } from './stake-voter';
+import { lovelaceAsAdaOrNull } from 'src/governance/drep-stake.util';
 import { Injectable, HttpException, HttpStatus } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import { Delegation, VoterData } from 'src/common/types';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
+
+/** A stored ada amount, or null when it is missing or not a finite number. */
+function adaOrNull(value: unknown): number | null {
+  if (value === null || value === undefined || value === '') return null;
+  const ada = Number(value);
+  return Number.isFinite(ada) ? ada : null;
+}
 
 @Injectable()
 export class VoterService {
@@ -45,11 +53,7 @@ export class VoterService {
             // Return DRep data from Blockfrost
             voterData = {
               address: metadata?.json_metadata?.body?.paymentAddress || null,
-              total_stake:
-                blockfrostDrep.amount === null ||
-                blockfrostDrep.amount === undefined
-                  ? null
-                  : Number(blockfrostDrep.amount) / 1000000, // Convert from lovelace
+              total_stake: lovelaceAsAdaOrNull(blockfrostDrep.amount),
               drep_id: blockfrostDrep.drep_id,
               stake_address:
                 metadata?.json_metadata?.body?.paymentAddress || null,
@@ -86,11 +90,7 @@ export class VoterService {
 
         voterData = {
           address: drep.metadata?.json_metadata?.body?.paymentAddress || null,
-          total_stake:
-            drep.voting_power_ada === null ||
-            drep.voting_power_ada === undefined
-              ? null
-              : Number(drep.voting_power_ada),
+          total_stake: adaOrNull(drep.voting_power_ada),
           drep_id: drep.drep_id,
           stake_address:
             drep.metadata?.json_metadata?.body?.paymentAddress || null,
@@ -107,7 +107,7 @@ export class VoterService {
           is_current: false,
         }));
       } else if (voterIdentity.includes('stake')) {
-        return loadStakeVoter(
+        return await loadStakeVoter(
           voterIdentity,
           this.voltaireDb,
           this.blockfrostService,

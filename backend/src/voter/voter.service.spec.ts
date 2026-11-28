@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { bech32 } from 'bech32';
 import { VoterService } from './voter.service';
 
 const stake = 'stake_test1voter';
@@ -115,6 +116,47 @@ describe('voter current delegation', () => {
         drep_id: null,
         controlled_amount: amount,
       }).getVoter(stake);
+      expect(result.total_stake).toBeNull();
+    },
+  );
+  it('matches a provider CIP-129 ID to the legacy alias already in history', async () => {
+    const credential = 'ab'.repeat(28);
+    const encode = (hex: string) =>
+      bech32.encode('drep', bech32.toWords(Buffer.from(hex, 'hex')), 128);
+    const legacy = encode(credential);
+    const cip129 = encode('22' + credential);
+    const result = await fixture(
+      { drep_id: cip129, controlled_amount: '0' },
+      [],
+      [
+        { drep_id: legacy, chain_id: credential, tx_hash: 'tx2' },
+        { drep_id: 'old', chain_id: 'cd'.repeat(28), tx_hash: 'tx1' },
+      ] as never,
+    ).getVoter(stake);
+    expect(
+      result.delegationHistory.map((x) => [x.tx_hash, x.is_current]),
+    ).toEqual([
+      ['tx2', true],
+      ['tx1', false],
+    ]);
+    expect(result.current_delegation).toEqual({
+      kind: 'drep',
+      drep_id: cip129,
+      source: 'blockfrost',
+    });
+  });
+  it.each([undefined, null, '', 'not money'])(
+    'returns an unknown, not zero, provider DRep balance for %s',
+    async (amount) => {
+      const query = vi.fn().mockResolvedValue([]);
+      const chain = {
+        getDRepInfo: vi.fn().mockResolvedValue({ drep_id: 'drep1x', amount }),
+        getDRepMetadata: vi.fn().mockResolvedValue(null),
+      };
+      const result = await new VoterService(
+        { query } as never,
+        chain as never,
+      ).getVoter('drep1x');
       expect(result.total_stake).toBeNull();
     },
   );

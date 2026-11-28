@@ -2,6 +2,11 @@ import type { DataSource } from 'typeorm';
 import type { BlockfrostService } from 'src/blockfrost/blockfrost.service';
 import type { VoterData } from 'src/common/types';
 import type { CurrentDelegation } from 'src/common/profile-api.types';
+import {
+  drepAliasKey,
+  drepIdAliasKey,
+  lovelaceAsAdaOrNull,
+} from 'src/governance/drep-stake.util';
 
 type DelegationRow = {
   drep_id: string;
@@ -29,10 +34,12 @@ export const VOTER_SNAPSHOT_SQL = `
    WHERE dd.stake_address = $1
    ORDER BY dd.updated_at DESC, dd.drep_id LIMIT 1`;
 
-function balance(value: unknown): number | null {
-  if (typeof value !== 'string' || !/^\d+$/.test(value)) return null;
-  const ada = Number(value) / 1_000_000;
-  return Number.isFinite(ada) ? ada : null;
+/** The provider and the local index may name one DRep by different ID aliases. */
+function sameDRep(row: DelegationRow | null | undefined, target: string) {
+  if (!row?.drep_id) return false;
+  if (row.drep_id === target) return true;
+  const key = drepAliasKey({ drepId: row.drep_id, hex: row.chain_id });
+  return key.startsWith('hex:') && key === drepIdAliasKey(target);
 }
 
 function delegation(
@@ -77,14 +84,14 @@ export async function loadStakeVoter(
     is_current: false,
   }));
   if (target) {
-    const matching = delegationHistory.find((row) => row.drep_id === target);
+    const matching = delegationHistory.find((row) => sameDRep(row, target));
+    const snapshotRow = sameDRep(current, target) ? current : null;
     if (matching) matching.is_current = true;
     else
       delegationHistory.unshift({
-        ...(current?.drep_id === target ? current : { drep_id: target }),
-        drep_name:
-          current?.drep_id === target ? current.given_name || 'DRep' : 'DRep',
-        amount: current?.drep_id === target ? current.amount_lovelace : null,
+        ...(snapshotRow ?? { drep_id: target }),
+        drep_name: snapshotRow?.given_name || 'DRep',
+        amount: snapshotRow?.amount_lovelace ?? null,
         type: 'delegation',
         is_current: true,
       });
@@ -94,7 +101,8 @@ export async function loadStakeVoter(
     stake_address: address,
     drep_id: target,
     total_stake:
-      balance(info?.controlled_amount) ?? balance(current?.amount_lovelace),
+      lovelaceAsAdaOrNull(info?.controlled_amount) ??
+      lovelaceAsAdaOrNull(current?.amount_lovelace),
     current_delegation: currentDelegation,
     delegationHistory,
     isDelegated: currentDelegation.kind !== 'none',
