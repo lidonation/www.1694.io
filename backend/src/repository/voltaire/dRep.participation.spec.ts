@@ -57,7 +57,7 @@ describe('since-registration participation', () => {
   });
   it('distinguishes an unknown DRep from a known zero-vote record', async () => {
     const { repo, db } = fixture();
-    vi.mocked(repo.resolveDrepId).mockResolvedValue(null);
+    vi.spyOn(repo, 'resolveDrepId').mockResolvedValue(null);
     expect(await repo.getGovernanceParticipation('missing')).toMatchObject({
       reason: 'unknown_drep',
       participation: null,

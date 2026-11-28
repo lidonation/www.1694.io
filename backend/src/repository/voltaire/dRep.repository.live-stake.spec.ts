@@ -29,6 +29,7 @@ describe('DRepRepository.getSingleDrepViaVoterIDOptimized live stake', () => {
     };
     const repo = new DRepRepository(voltaireDb as any, {} as any);
     vi.spyOn(repo, 'resolveDrepId').mockResolvedValue('drep1c');
+    vi.spyOn(repo, 'getAllDrepIds').mockResolvedValue(['drep1c']);
     vi.spyOn(repo, 'getByVoterIdWithSignature').mockResolvedValue([]);
 
     const result: any = await repo.getSingleDrepViaVoterIDOptimized('drep1c');

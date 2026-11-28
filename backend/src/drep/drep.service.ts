@@ -1,3 +1,4 @@
+import { currentChainEpoch } from 'src/governance/profile-metrics';
 import { MetadataFetcher, MetadataFetchError } from './metadata-fetcher';
 import { hostedMetadataSchema } from './metadata-document.schema';
 import {
@@ -746,13 +747,17 @@ export class DrepService {
     sort?: string,
     order?: string,
   ) {
-    return this.drepRepository.getDrepDelegatorsWithVotingPower(
+    const data = await this.drepRepository.getDrepDelegatorsWithVotingPower(
       drepVoterId,
       currentPage,
       itemsPerPage,
       sort,
       order,
     );
+    return {
+      ...data,
+      currentEpoch: await currentChainEpoch(this.blockfrostService),
+    };
   }
 
   async updateDrepInfo(drepId: number, drep: createDrepDto) {

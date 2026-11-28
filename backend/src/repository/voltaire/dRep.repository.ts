@@ -1,3 +1,4 @@
+import { getProfileMetrics } from 'src/governance/profile-metrics';
 import type { DRepParticipation } from 'src/common/profile-api.types';
 import {
   PROFILE_PARTICIPATION_SQL,
@@ -801,7 +802,13 @@ export class DRepRepository extends Repository<VoltaireDrep> {
     const canonical = await this.resolveDrepId(voterId);
     if (!canonical) return unavailableParticipation('unknown_drep');
     const ids = await this.getAllDrepIds(voterId);
-    const [row] = await this.voltaireDb.query(PROFILE_PARTICIPATION_SQL, [ids]);
+    const [row] = await this.voltaireDb.query<
+      Array<{
+        registration_epoch: number | null;
+        total_actions: string;
+        participation: string;
+      }>
+    >(PROFILE_PARTICIPATION_SQL, [ids]);
     if (row?.registration_epoch == null)
       return unavailableParticipation('registration_unavailable');
     const epoch = Number(row.registration_epoch);
@@ -1026,12 +1033,20 @@ export class DRepRepository extends Repository<VoltaireDrep> {
     }
 
     // Get voltaire drep data (claimed profile info) and the live stake
-    const [voltaireDrep, liveStakeRows] = await Promise.all([
+    const [voltaireDrep, liveStakeRows, profileMetrics] = await Promise.all([
       this.getByVoterIdWithSignature(canonicalId),
       this.voltaireDb.query(LIVE_STAKE_FOR_DREP_SQL, [
         drepData.drepId,
         drepData.hex ?? '',
       ]),
+      this.getAllDrepIds(drepVoterId).then((ids) =>
+        getProfileMetrics(
+          this.voltaireDb,
+          this.blockfrostService,
+          ids,
+          drepData.retired,
+        ),
+      ),
     ]);
     const liveStakeAda = sumLovelaceAsAda([
       liveStakeRows?.[0]?.live_stake_lovelace,
@@ -1046,6 +1061,7 @@ export class DRepRepository extends Repository<VoltaireDrep> {
       voting_power: drepData.votingPowerAda,
       live_stake: liveStakeAda.toString(),
       epoch_no: drepData.snapshotEpochNo,
+      profile_metrics: profileMetrics,
       retired: drepData.retired,
       active: drepData.active,
       metadata: drepData.metadata,

@@ -6,6 +6,13 @@ const url = process.env.METRICS_TEST_DATABASE_URL;
 describe.skipIf(!url)('profile participation SQL', () => {
   let db: DataSource;
   let runner: QueryRunner;
+  const read = async (ids: string[][]) =>
+    (await runner.query(PROFILE_PARTICIPATION_SQL, ids)) as Array<{
+      registration_epoch: number | null;
+      total_actions: string;
+      participation: string;
+    }>;
+
   beforeAll(async () => {
     db = await new DataSource({ type: 'postgres', url }).initialize();
     runner = db.createQueryRunner();
@@ -28,33 +35,24 @@ describe.skipIf(!url)('profile participation SQL', () => {
     await db?.destroy();
   });
   it('counts closed eligible actions once, only DRep Yes/No/Abstain votes, across aliases', async () => {
-    expect(
-      await runner.query(PROFILE_PARTICIPATION_SQL, [['drep', 'alias']]),
-    ).toEqual([
+    expect(await read([['drep', 'alias']])).toEqual([
       { registration_epoch: 10, total_actions: '4', participation: '2' },
     ]);
   });
   it('excludes retirement gaps but retains the full re-registration record', async () => {
     await runner.query(`INSERT INTO drep_timeline_event (drep_id,event_type,epoch,slot) VALUES
       ('alias','retirement',12,120), ('drep','registration',13,130);`);
-    expect(
-      await runner.query(PROFILE_PARTICIPATION_SQL, [['drep', 'alias']]),
-    ).toEqual([
+    expect(await read([['drep', 'alias']])).toEqual([
       { registration_epoch: 10, total_actions: '3', participation: '2' },
     ]);
   });
   it('distinguishes an empty window from unavailable registration', async () => {
     await runner.query('TRUNCATE proposals');
-    expect(
-      (await runner.query(PROFILE_PARTICIPATION_SQL, [['drep']]))[0],
-    ).toEqual({
+    expect((await read([['drep']]))[0]).toEqual({
       registration_epoch: 10,
       total_actions: '0',
       participation: '0',
     });
-    expect(
-      (await runner.query(PROFILE_PARTICIPATION_SQL, [['missing']]))[0]
-        .registration_epoch,
-    ).toBeNull();
+    expect((await read([['missing']]))[0].registration_epoch).toBeNull();
   });
 });
