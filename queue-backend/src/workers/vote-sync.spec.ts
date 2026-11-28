@@ -19,94 +19,104 @@ import { DrepVotesSyncWorker } from './drep-votes-sync.worker';
 import { voteFixture } from './vote-chain.fixtures';
 import { UPSERT_CHAIN_VOTE_SQL } from './vote-chain';
 
+async function runSync(
+  path: 'governance' | 'per-drep',
+  stored: Record<string, unknown>[] = [],
+) {
+  const f = voteFixture();
+  const vote = {
+    tx_hash: f.txHash,
+    cert_index: f.certIndex,
+    proposal_id: 'action',
+    proposal_tx_hash: f.proposalTxHash,
+    proposal_cert_index: f.proposalIndex,
+    voter: f.voter,
+    voter_role: 'drep',
+    vote: f.vote,
+  };
+  const chain = {
+    getDRepVotes: vi.fn().mockResolvedValue([vote]),
+    getProposalVotes: vi.fn().mockResolvedValue([vote]),
+    getProposalMetadata: vi.fn().mockResolvedValue({
+      json_metadata: { body: { title: 'not vote rationale' } },
+    }),
+    getTransactionCbor: vi.fn().mockResolvedValue({ cbor: f.cbor }),
+    getTransaction: vi.fn().mockResolvedValue({
+      block_time: 1000,
+      block: 'block',
+      slot: 50,
+      index: 2,
+    }),
+    getBlock: vi.fn().mockResolvedValue({ epoch: 4 }),
+    getLatestEpoch: vi.fn().mockResolvedValue({ epoch: 4 }),
+  };
+  const votesRepo = {
+    findOne: vi
+      .fn()
+      .mockResolvedValue({ blockTime: new Date(), anchorFetched: false }),
+    count: vi.fn().mockResolvedValue(1),
+  };
+  const builder = {
+    leftJoin: vi.fn(),
+    where: vi.fn(),
+    orWhere: vi.fn(),
+    limit: vi.fn(),
+    orderBy: vi.fn(),
+    getMany: vi.fn(),
+  };
+  for (const key of [
+    'leftJoin',
+    'where',
+    'orWhere',
+    'limit',
+    'orderBy',
+  ] as const)
+    builder[key] = vi.fn().mockReturnValue(builder);
+  builder.getMany = vi.fn().mockResolvedValue([
+    {
+      id: 'action',
+      txHash: f.proposalTxHash,
+      certIndex: f.proposalIndex,
+    },
+  ]);
+  const db = {
+    query: vi.fn((sql: string) =>
+      Promise.resolve(sql.includes('FOR UPDATE') ? stored : []),
+    ),
+    getRepository: vi.fn((entity: { name: string }) => {
+      if (entity.name === 'Drep')
+        return {
+          find: vi.fn().mockResolvedValue([{ drepId: f.voter }]),
+          update: vi.fn(),
+        };
+      if (entity.name === 'Proposal')
+        return { createQueryBuilder: () => builder };
+      if (entity.name === 'ProposalMetadata') return { upsert: vi.fn() };
+      return votesRepo;
+    }),
+  };
+  const worker =
+    path === 'governance'
+      ? new GovernanceSyncWorker(
+          chain as unknown as BlockfrostService,
+          {} as HttpService,
+          db as unknown as DataSource,
+        )
+      : new DrepVotesSyncWorker(
+          chain as unknown as BlockfrostService,
+          db as unknown as DataSource,
+        );
+  await worker.process({
+    id: 'test',
+    data: { syncOnly: 'metadata-votes' },
+  } as unknown as Parameters<typeof worker.process>[0]);
+  return { f, chain, db };
+}
+
 for (const path of ['governance', 'per-drep'] as const) {
   describe(`${path} vote sync`, () => {
     it('backfills an existing dated vote with its on-chain anchor and epoch', async () => {
-      const f = voteFixture();
-      const vote = {
-        tx_hash: f.txHash,
-        cert_index: f.certIndex,
-        proposal_id: 'action',
-        proposal_tx_hash: f.proposalTxHash,
-        proposal_cert_index: f.proposalIndex,
-        voter: f.voter,
-        voter_role: 'drep',
-        vote: f.vote,
-      };
-      const chain = {
-        getDRepVotes: vi.fn().mockResolvedValue([vote]),
-        getProposalVotes: vi.fn().mockResolvedValue([vote]),
-        getProposalMetadata: vi.fn().mockResolvedValue({
-          json_metadata: { body: { title: 'not vote rationale' } },
-        }),
-        getTransactionCbor: vi.fn().mockResolvedValue({ cbor: f.cbor }),
-        getTransaction: vi.fn().mockResolvedValue({
-          block_time: 1000,
-          block: 'block',
-          slot: 50,
-          index: 2,
-        }),
-        getBlock: vi.fn().mockResolvedValue({ epoch: 4 }),
-        getLatestEpoch: vi.fn().mockResolvedValue({ epoch: 4 }),
-      };
-      const votesRepo = {
-        findOne: vi
-          .fn()
-          .mockResolvedValue({ blockTime: new Date(), anchorFetched: false }),
-        count: vi.fn().mockResolvedValue(1),
-      };
-      const builder = {
-        leftJoin: vi.fn(),
-        where: vi.fn(),
-        orWhere: vi.fn(),
-        limit: vi.fn(),
-        orderBy: vi.fn(),
-        getMany: vi.fn(),
-      };
-      for (const key of [
-        'leftJoin',
-        'where',
-        'orWhere',
-        'limit',
-        'orderBy',
-      ] as const)
-        builder[key] = vi.fn().mockReturnValue(builder);
-      builder.getMany = vi.fn().mockResolvedValue([
-        {
-          id: 'action',
-          txHash: f.proposalTxHash,
-          certIndex: f.proposalIndex,
-        },
-      ]);
-      const db = {
-        query: vi.fn().mockResolvedValue([]),
-        getRepository: vi.fn((entity: { name: string }) => {
-          if (entity.name === 'Drep')
-            return {
-              find: vi.fn().mockResolvedValue([{ drepId: f.voter }]),
-              update: vi.fn(),
-            };
-          if (entity.name === 'Proposal')
-            return { createQueryBuilder: () => builder };
-          if (entity.name === 'ProposalMetadata') return { upsert: vi.fn() };
-          return votesRepo;
-        }),
-      };
-      const worker =
-        path === 'governance'
-          ? new GovernanceSyncWorker(
-              chain as unknown as BlockfrostService,
-              {} as HttpService,
-              db as unknown as DataSource,
-            )
-          : new DrepVotesSyncWorker(
-              chain as unknown as BlockfrostService,
-              db as unknown as DataSource,
-            );
-      await worker.process({
-        id: 'test',
-        data: { syncOnly: 'metadata-votes' },
-      } as unknown as Parameters<typeof worker.process>[0]);
+      const { f, chain, db } = await runSync(path);
       expect(db.query).toHaveBeenCalledWith(UPSERT_CHAIN_VOTE_SQL, [
         'action',
         f.txHash,
@@ -122,6 +132,27 @@ for (const path of ['governance', 'per-drep'] as const) {
         null,
       ]);
       expect(chain.getTransactionCbor).toHaveBeenCalledTimes(1);
+    });
+
+    it('skips provider reads for a stored vote that already has chain provenance', async () => {
+      const f = voteFixture();
+      const { chain, db } = await runSync(path, [
+        {
+          tx_hash: f.txHash,
+          cert_index: f.certIndex,
+          vote: 'yes',
+          voting_power_lovelace: null,
+          legacy: false,
+          complete: true,
+        },
+      ]);
+      expect(chain.getTransactionCbor).not.toHaveBeenCalled();
+      expect(chain.getTransaction).not.toHaveBeenCalled();
+      expect(chain.getBlock).not.toHaveBeenCalled();
+      expect(db.query).not.toHaveBeenCalledWith(
+        UPSERT_CHAIN_VOTE_SQL,
+        expect.anything(),
+      );
     });
   });
 }

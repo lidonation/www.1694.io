@@ -62,10 +62,14 @@ export class VoteChainReader {
     ]);
     const fixed = C.FixedTransaction.from_hex(encoded.cbor);
     const actualHash = fixed.transaction_hash();
+    const body = fixed.body();
+    let votes: C.VoterVotesJSON[];
     try {
       if (actualHash.to_hex() !== hash)
         throw new Error('Vote transaction hash mismatch');
+      votes = body.to_js_value().voting_procedures ?? [];
     } finally {
+      body.free();
       actualHash.free();
       fixed.free();
     }
@@ -89,13 +93,6 @@ export class VoteChainReader {
       time && typeof tx.block === 'string'
         ? await this.chain.getBlock(tx.block)
         : null;
-    const transaction = C.Transaction.from_hex(encoded.cbor);
-    let votes: C.VoterVotesJSON[];
-    try {
-      votes = transaction.to_js_value().body.voting_procedures ?? [];
-    } finally {
-      transaction.free();
-    }
     return {
       votes,
       blockTime: time,
@@ -187,41 +184,62 @@ export function chainVoteParams(
 interface VoteDatabase {
   query<T = unknown>(sql: string, params?: unknown[]): Promise<T>;
 }
+interface StoredVote {
+  tx_hash: string;
+  cert_index: number;
+  vote: ChainVoteIdentity['vote'];
+  voting_power_lovelace: string | null;
+  legacy: boolean;
+  complete: boolean;
+}
+
+/** Writes the vote and returns whether the chain was read for it. */
 export async function persistChainVote(
   db: VoteDatabase,
   reader: Pick<VoteChainReader, 'read'>,
   proposalId: string,
   identity: ChainVoteIdentity,
   power: string | null = null,
-): Promise<void> {
-  const [legacy] = await db.query<
-    Array<{
-      tx_hash: string;
-      cert_index: number;
-      vote: ChainVoteIdentity['vote'];
-      voting_power_lovelace: string | null;
-    }>
-  >(
-    `SELECT tx_hash, cert_index, vote, voting_power_lovelace FROM proposal_votes
-      WHERE proposal_id=$1 AND voter=$2 AND voter_role='drep' AND block_slot IS NULL FOR UPDATE`,
+): Promise<boolean> {
+  const [stored] = await db.query<StoredVote[]>(
+    `SELECT tx_hash, cert_index, vote, voting_power_lovelace,
+            block_slot IS NULL AS legacy,
+            (block_slot IS NOT NULL AND anchor_fetched AND block_time IS NOT NULL
+              AND vote_epoch IS NOT NULL) AS complete
+       FROM proposal_votes
+      WHERE proposal_id=$1 AND voter=$2 AND voter_role='drep' FOR UPDATE`,
     [proposalId, identity.voter],
   );
+  // A stored vote already carrying its chain provenance never costs provider calls.
+  if (
+    stored?.complete &&
+    stored.tx_hash === identity.txHash &&
+    stored.cert_index === identity.certIndex
+  ) {
+    if (power !== null && power !== stored.voting_power_lovelace)
+      await db.query(
+        `UPDATE proposal_votes SET voting_power_lovelace=$3, updated_at=clock_timestamp()
+          WHERE proposal_id=$1 AND voter=$2`,
+        [proposalId, identity.voter, power],
+      );
+    return false;
+  }
   // Migration rows have no chain position. Resolve the stored transaction before
   // accepting a replayed older vote, even when its date was previously unknown.
-  if (legacy && legacy.tx_hash !== identity.txHash) {
-    const stored = {
+  if (stored?.legacy && stored.tx_hash !== identity.txHash) {
+    const current = {
       ...identity,
-      txHash: legacy.tx_hash,
-      certIndex: legacy.cert_index,
-      vote: legacy.vote,
+      txHash: stored.tx_hash,
+      certIndex: stored.cert_index,
+      vote: stored.vote,
     };
     await db.query(
       UPSERT_CHAIN_VOTE_SQL,
       chainVoteParams(
         proposalId,
-        stored,
-        await reader.read(stored),
-        legacy.voting_power_lovelace,
+        current,
+        await reader.read(current),
+        stored.voting_power_lovelace,
       ),
     );
   }
@@ -229,4 +247,5 @@ export async function persistChainVote(
     UPSERT_CHAIN_VOTE_SQL,
     chainVoteParams(proposalId, identity, await reader.read(identity), power),
   );
+  return true;
 }

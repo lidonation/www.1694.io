@@ -611,41 +611,40 @@ export class GovernanceSyncWorker extends WorkerHost {
               );
               if (!data || data.length === 0) break;
 
+              const others = [];
               for (const v of data) {
-                if (v.voter_role === 'drep') {
-                  const identity = {
+                if (v.voter_role !== 'drep') {
+                  others.push({
+                    proposalId: p.id,
+                    txHash: v.tx_hash,
+                    certIndex: v.cert_index,
+                    voterRole: v.voter_role,
+                    voter: v.voter,
+                    vote: v.vote,
+                    votingPowerLovelace: v.voting_power ?? null,
+                  });
+                  continue;
+                }
+                await persistChainVote(
+                  batchDatabase(this.dataSource),
+                  reader,
+                  p.id,
+                  {
                     txHash: v.tx_hash,
                     certIndex: v.cert_index,
                     voter: v.voter,
                     proposalTxHash: p.txHash,
                     proposalIndex: p.certIndex,
                     vote: v.vote,
-                  };
-                  await persistChainVote(
-                    batchDatabase(this.dataSource),
-                    reader,
-                    p.id,
-                    identity,
-                    v.voting_power ?? null,
-                  );
-                } else {
-                  await votesRepository.upsert(
-                    {
-                      proposalId: p.id,
-                      txHash: v.tx_hash,
-                      certIndex: v.cert_index,
-                      voterRole: v.voter_role,
-                      voter: v.voter,
-                      vote: v.vote,
-                      votingPowerLovelace: v.voting_power ?? null,
-                    },
-                    {
-                      conflictPaths: ['proposalId', 'voter'],
-                      skipUpdateIfNoValuesChanged: false,
-                    },
-                  );
-                }
+                  },
+                  v.voting_power ?? null,
+                );
               }
+              if (others.length > 0)
+                await votesRepository.upsert(others, {
+                  conflictPaths: ['proposalId', 'voter'],
+                  skipUpdateIfNoValuesChanged: false,
+                });
 
               delta += data.length;
               if (data.length < 100) hasMore = false;

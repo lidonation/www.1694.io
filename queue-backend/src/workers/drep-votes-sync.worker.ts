@@ -80,21 +80,6 @@ export class DrepVotesSyncWorker extends WorkerHost {
                       `vote:${d.drepId}:${v.tx_hash}:${v.cert_index}`,
                       async () => {
                         try {
-                          const ext = await votesRepo.findOne({
-                            where: {
-                              txHash: v.tx_hash,
-                              certIndex: v.cert_index,
-                              voter: d.drepId,
-                            },
-                          });
-                          if (
-                            ext?.blockTime &&
-                            ext.anchorFetched &&
-                            ext.voteEpoch !== null
-                          ) {
-                            return 0;
-                          }
-
                           const identity = {
                             txHash: v.tx_hash,
                             certIndex: v.cert_index,
@@ -103,12 +88,13 @@ export class DrepVotesSyncWorker extends WorkerHost {
                             proposalIndex: v.proposal_cert_index,
                             vote: v.vote,
                           };
-                          await persistChainVote(
+                          const read = await persistChainVote(
                             batchDatabase(this.dataSource),
                             reader,
                             v.proposal_id,
                             identity,
                           );
+                          if (!read) return 0;
 
                           await new Promise((r) => setTimeout(r, 50));
                           return 1;

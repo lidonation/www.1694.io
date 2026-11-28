@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { DataSource, QueryRunner } from 'typeorm';
 import {
   UPSERT_CHAIN_VOTE_SQL,
@@ -54,6 +54,39 @@ describe.skipIf(!url)('latest vote persistence on PostgreSQL', () => {
       )[0],
     ).toMatchObject({ tx_hash: 'current', block_slot: '20' });
     await runner.query("DELETE FROM proposal_votes WHERE proposal_id='legacy'");
+  });
+
+  it('refreshes only voting power for a stored vote that already has chain provenance', async () => {
+    await runner.query(
+      "INSERT INTO proposal_votes (proposal_id,voter,voter_role,vote,tx_hash,cert_index,block_time,vote_epoch,block_slot,tx_index,anchor_fetched) VALUES ('complete','drep','drep','yes','tx',1,'2026-01-01',3,'30',0,true)",
+    );
+    const read = vi.fn();
+    const wrote = await persistChainVote(
+      runner,
+      { read },
+      'complete',
+      {
+        txHash: 'tx',
+        certIndex: 1,
+        voter: 'drep',
+        proposalTxHash: 'action-tx',
+        proposalIndex: 0,
+        vote: 'yes',
+      },
+      '42',
+    );
+    expect(wrote).toBe(false);
+    expect(read).not.toHaveBeenCalled();
+    expect(
+      (
+        await runner.query(
+          "SELECT voting_power_lovelace FROM proposal_votes WHERE proposal_id='complete'",
+        )
+      )[0],
+    ).toEqual({ voting_power_lovelace: '42' });
+    await runner.query(
+      "DELETE FROM proposal_votes WHERE proposal_id='complete'",
+    );
   });
 
   it('replaces a vote and clears a removed anchor, but never regresses on replay or same-block transaction order', async () => {
