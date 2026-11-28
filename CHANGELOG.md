@@ -12,6 +12,8 @@ changes.
 
 ### Added
 
+- Shared account-menu variants with verified ownership, session-scoped profile selection, selected edit/note targets, provider-aware sign-out labels and accessible keyboard controls across desktop and mobile (#281).
+
 - Remembered sign-in now selects a server-controlled 14-day HttpOnly cookie session for browser wallets and CardanoSigner; unchecked sign-in remains 24 hours and the session endpoint reports the actual expiry (#277; requires #288).
 
 - Directory metrics API adds alias-deduplicated top-10/25/50/100 voting-power concentration, six-epoch stake-weighted DRep turnout with historical/current denominator provenance and missing-power coverage, and a five-minute coalescing cache. The existing address count is documented as addresses delegating to DReps (#290).

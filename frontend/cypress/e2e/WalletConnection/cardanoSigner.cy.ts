@@ -144,11 +144,19 @@ for (const width of [375, 1280]) {
           .filter(':visible')
           .should('be.visible');
         cy.then(() => expect(requests).to.equal(2));
-        cy.get('header button[aria-label="Wallet, connected"]')
-          .filter(':visible')
+        cy.get('[data-wallet-trigger]').click();
+        cy.contains('[role=menu]', 'Signed in with a login file').should(
+          'be.visible',
+        );
+        cy.get('[role=menu] [role=menuitem]')
+          .last()
+          .should('have.text', 'Sign out')
           .click();
-        cy.contains('[role="menuitem"]', 'Sign out').click();
         cy.wait('@logout');
+        cy.get('[data-wallet-trigger]')
+          .should('have.attr', 'aria-label', 'Wallet')
+          .click();
+        cy.contains('[role=menuitem]', 'Connect wallet').should('be.visible');
         cy.reload();
         cy.get('header button[aria-label="Wallet"]')
           .filter(':visible')

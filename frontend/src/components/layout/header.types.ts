@@ -19,4 +19,6 @@ export const accountDestinations = {
       : '/dreps/list',
   edit: '/dreps/workflow/profile/update/step1',
   note: '/dreps/workflow/notes/new',
+  noteFor: (id: string) =>
+    `/dreps/workflow/notes/new?drep=${encodeURIComponent(id)}`,
 };

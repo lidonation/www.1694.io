@@ -12,8 +12,9 @@ import { Icon } from '@/components/ui/Icon';
 import { Modal } from '@/components/ui/Modal';
 import { NetworkLabel } from '@/components/ui/NetworkLabel';
 import { CONFIGURED_NETWORK } from '@/constants/urls';
-import { mobileAccountRoutes } from './mobile-menu.types';
-import { AuthMethod } from '../../../types/auth';
+import { accountDestinations as routes } from './header.types';
+import { AccountProfileChoices } from './AccountProfileChoices';
+import { useAccountMenu } from '@/context/accountMenuContext';
 
 export function MobileMenuNotifications() {
   const t = useTranslations('shell');
@@ -86,16 +87,18 @@ export function MobileMenuNotifications() {
 }
 
 export function MobileMenuAccount({ onNavigate }: { onNavigate: () => void }) {
-  const t = useTranslations('shell');
+  const t = useTranslations('walletMenu');
+  const { disconnectWallet, wallet } = useWallet();
   const {
-    wallet: { stakeKeyBech32 },
-    user: { dRepProfilesClaimed },
-    activeWallet,
-    disconnectWallet,
-  } = useWallet();
+    profileId,
+    voterId,
+    address,
+    walletName,
+    loginFile,
+    ownership,
+    canClaimProfile,
+  } = useAccountMenu();
   const [signOutFailed, setSignOutFailed] = useState(false);
-  const profileId = dRepProfilesClaimed?.[0]?.claimedDRepBech32;
-  const address = stakeKeyBech32 ?? '';
   const shortAddress =
     address.length > 20
       ? `${address.slice(0, 9)}…${address.slice(-5)}`
@@ -123,50 +126,58 @@ export function MobileMenuAccount({ onNavigate }: { onNavigate: () => void }) {
           <p className="type-mono-small wrap-anywhere" title={address}>
             {shortAddress}
           </p>
-          <p className="type-caption text-text-secondary">{t('connected')}</p>
+          <p className="type-caption text-text-secondary wrap-anywhere">
+            {loginFile
+              ? t('loginFile')
+              : t('connectedWith', {
+                  wallet: walletName || t('walletFallback'),
+                })}
+          </p>
         </div>
         <NetworkLabel network={CONFIGURED_NETWORK} />
       </div>
-      {profileId ? (
+      <AccountProfileChoices mobile />
+      {ownership.state === 'owner-claimed' && profileId && (
         <>
           <Link
             className="mobile-menu-row"
-            href={mobileAccountRoutes.profile(profileId)}
+            href={routes.profile(profileId)}
             onClick={onNavigate}
           >
             {t('myProfile')}
           </Link>
           <Link
             className="mobile-menu-row"
-            href={mobileAccountRoutes.editProfile}
+            href={routes.edit}
             onClick={editProfile}
           >
             {t('editProfile')}
           </Link>
           <Link
             className="mobile-menu-row"
-            href={mobileAccountRoutes.writeNote}
+            href={routes.noteFor(profileId)}
             onClick={onNavigate}
           >
             {t('writeNote')}
           </Link>
         </>
-      ) : (
+      )}
+      {ownership.state !== 'owner-claimed' && canClaimProfile && (
         <Link
           className="mobile-menu-row"
-          href={mobileAccountRoutes.claimProfile}
+          href={routes.claim(wallet.dRepIdBech32)}
           onClick={onNavigate}
         >
           {t('claimProfile')}
         </Link>
       )}
-      {address && (
+      {voterId && (
         <Link
           className="mobile-menu-row"
-          href={mobileAccountRoutes.voter(address)}
+          href={routes.voter(voterId)}
           onClick={onNavigate}
         >
-          {t('myVoterPage')}
+          {t('myVoter')}
         </Link>
       )}
       <div className="border-border-subtle mt-2 border-t pt-2">
@@ -182,13 +193,11 @@ export function MobileMenuAccount({ onNavigate }: { onNavigate: () => void }) {
             }
           }}
         >
-          {activeWallet === AuthMethod.CARDANO_SIGNER
-            ? t('signOut')
-            : t('signOutSwitch')}
+          {loginFile ? t('signOut') : t('switchWallet')}
         </UiButton>
         {signOutFailed && (
           <p role="alert" className="type-body-small text-status-danger py-2">
-            {t('signOutFailed')}
+            {t('signoutError')}
           </p>
         )}
       </div>

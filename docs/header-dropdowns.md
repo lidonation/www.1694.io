@@ -1,5 +1,9 @@
 # Header dropdown contract (#257)
 
+This is the #257 delivery snapshot. The current account-menu source, profile
+selection, legacy adapter and acceptance limits are recorded in
+[Account menu (#281)](account-menu.md).
+
 Target: `release/2.0.0`; baseline `813a22cf` includes #256. Source: shell
 boards on Penpot page `07 Shell`, light `eb2b67a5-80bf-428e-aa03-564fc374cfb8`
 and dark `c82dfce7-16bc-4401-9ff3-aaf80aabf194`, inspected 25 November 2026,

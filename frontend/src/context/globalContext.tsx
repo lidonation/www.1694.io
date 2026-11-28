@@ -6,6 +6,7 @@ import React, {
   useContext,
   useState,
   useEffect,
+  useEffectEvent,
   ReactNode,
   useMemo,
   useCallback,
@@ -142,6 +143,8 @@ interface UserInfo {
     isCurrentOwnerOfDRepToClaim: boolean;
     isDRepTobeClaimedRegistered: boolean;
     isFetchingMetadataForClaim: boolean;
+    hasLoadedClaimMetadata: boolean;
+    metadataLoadFailed: boolean;
     dRepToBeClaimedJsonLd: any;
     dRepToBeClaimedJsonLdHash: string;
   }>;
@@ -460,7 +463,18 @@ const AccountGlobalProvider: React.FC<
     }
   }, [user, profileDraftKey]);
   const drepIdBeingClaimedRef = useRef<string | null>(null);
-  const hasInitializedUpdateDataRef = useRef(false);
+  const initializedUpdateTarget = useRef<string | null>(null);
+  const claimLoadGeneration = useRef(0);
+  const mountedAccount = useRef(true);
+  useEffect(() => {
+    const generation = claimLoadGeneration;
+    mountedAccount.current = true;
+    return () => {
+      mountedAccount.current = false;
+      generation.current++;
+      initializedUpdateTarget.current = null;
+    };
+  }, []);
   //for fns that nned quick access to the wallet state
   const walletRef = useRef<WalletState>({
     address: null,
@@ -1004,78 +1018,105 @@ const AccountGlobalProvider: React.FC<
     }
   };
 
-  const setUserInfo = async (userInfo: Partial<UserInfo>) => {
-    if (userInfo.dRepClaimInfo) {
-      if (userInfo.dRepClaimInfo.isCurrentlyClaiming) {
-        if (!walletRef.current.dRepIdBech32) {
-          console.error(
-            'Insufficient parameters, adding buffer time for wallet connection',
-          );
-          await new Promise((resolve) => setTimeout(resolve, 1000));
-        }
-        const { isCurrentlyClaiming } = userInfo.dRepClaimInfo;
-        const dRepIDToClaimBech32 = drepIdBeingClaimedRef.current;
-        switch (isCurrentlyClaiming) {
-          case 'yes':
-            setUser((prevUser) => ({
-              ...prevUser,
-              dRepClaimInfo: {
-                ...prevUser.dRepClaimInfo,
-                isFetchingMetadataForClaim: true,
-              },
-            }));
-            const regData = await getDRepRegStatus(dRepIDToClaimBech32);
-            const drepData = await getSingleDRepViaVoterId(dRepIDToClaimBech32);
-            const jsonLd = drepData.metadata?.json_metadata || null;
-            const jsonLdHash = drepData.metadata?.hash || null;
-            userInfo.dRepClaimInfo = {
-              ...user.dRepClaimInfo,
-              dRepIDToClaimBech32,
-              isCurrentOwnerOfDRepToClaim: compareDRepIDs(
-                dRepIDToClaimBech32,
-                walletRef.current.dRepIdBech32,
-              ),
-              isCurrentlyClaiming,
-              isDRepTobeClaimedRegistered: regData?.registered,
-              dRepToBeClaimedJsonLd: jsonLd,
-              dRepEntityToClaim: drepData,
-              dRepToBeClaimedJsonLdHash: jsonLdHash,
-              isFetchingMetadataForClaim: false,
-            };
-            break;
-          case 'no':
-            userInfo.dRepClaimInfo = {
-              ...user.dRepClaimInfo,
-              dRepIDToClaimBech32: null,
-              isCurrentlyClaiming: 'no',
-              dRepEntityToClaim: null,
-              isCurrentOwnerOfDRepToClaim: false,
-              isDRepTobeClaimedRegistered: false,
-              dRepToBeClaimedJsonLd: null,
-              dRepToBeClaimedJsonLdHash: null,
-            };
-            drepIdBeingClaimedRef.current = null;
-            removeItemFromLocalStorage(draftKey(DREP_ID_CLAIM_LS_KEY));
-            break;
-          default:
-            console.log('unknown claiming status');
-            break;
-        }
-      } else {
-        //normal state update
-        userInfo.dRepClaimInfo = {
-          ...user.dRepClaimInfo,
+  const setUserInfo = async (requested: Partial<UserInfo>) => {
+    const userInfo = { ...requested };
+    const incoming = userInfo.dRepClaimInfo;
+    const selectedId = incoming?.dRepIDToClaimBech32;
+    if (
+      selectedId !== undefined &&
+      selectedId !== drepIdBeingClaimedRef.current
+    ) {
+      claimLoadGeneration.current++;
+      initializedUpdateTarget.current = null;
+      drepIdBeingClaimedRef.current = selectedId || null;
+      userInfo.dRepClaimInfo = {
+        ...INITIAL_USER.dRepClaimInfo,
+        ...incoming,
+        dRepEntityToClaim: null,
+        dRepToBeClaimedJsonLd: null,
+        dRepToBeClaimedJsonLdHash: null,
+        hasLoadedClaimMetadata: false,
+        metadataLoadFailed: false,
+      };
+      userInfo.drepMetadata = { jsonLd: null, jsonLdHash: null };
+      userInfo.dRepClaimProgress = {
+        ...INITIAL_USER.dRepClaimProgress,
+        ...userInfo.dRepClaimProgress,
+      };
+    }
+    if (userInfo.dRepClaimInfo?.isCurrentlyClaiming === 'yes') {
+      const target = drepIdBeingClaimedRef.current;
+      if (!target) return;
+      const generation = ++claimLoadGeneration.current;
+      const current = () =>
+        mountedAccount.current &&
+        generation === claimLoadGeneration.current &&
+        target === drepIdBeingClaimedRef.current &&
+        walletRef.current.isConnected;
+      setUser((prev) => ({
+        ...prev,
+        ...userInfo,
+        dRepClaimInfo: {
+          ...prev.dRepClaimInfo,
           ...userInfo.dRepClaimInfo,
+          dRepIDToClaimBech32: target,
+          dRepEntityToClaim: null,
+          dRepToBeClaimedJsonLd: null,
+          dRepToBeClaimedJsonLdHash: null,
+          isFetchingMetadataForClaim: true,
+          hasLoadedClaimMetadata: false,
+          metadataLoadFailed: false,
+        },
+      }));
+      try {
+        const [regData, drepData] = await Promise.all([
+          getDRepRegStatus(target),
+          getSingleDRepViaVoterId(target),
+        ]);
+        if (!current()) return;
+        userInfo.dRepClaimInfo = {
+          dRepIDToClaimBech32: target,
+          isCurrentOwnerOfDRepToClaim: compareDRepIDs(
+            target,
+            walletRef.current.dRepIdBech32,
+          ),
+          isCurrentlyClaiming: 'yes',
+          isDRepTobeClaimedRegistered: regData?.registered,
+          dRepToBeClaimedJsonLd: drepData.metadata?.json_metadata || null,
+          dRepEntityToClaim: drepData,
+          dRepToBeClaimedJsonLdHash: drepData.metadata?.hash || null,
+          isFetchingMetadataForClaim: false,
+          hasLoadedClaimMetadata: true,
+          metadataLoadFailed: false,
         };
-        if (userInfo.dRepClaimInfo.dRepIDToClaimBech32) {
-          drepIdBeingClaimedRef.current =
-            userInfo.dRepClaimInfo.dRepIDToClaimBech32;
-          setItemToLocalStorage(
-            draftKey(DREP_ID_CLAIM_LS_KEY),
-            userInfo.dRepClaimInfo.dRepIDToClaimBech32,
-          );
-        }
+      } catch {
+        if (!current()) return;
+        setUser((prev) => ({
+          ...prev,
+          dRepClaimInfo: {
+            ...prev.dRepClaimInfo,
+            isFetchingMetadataForClaim: false,
+            hasLoadedClaimMetadata: false,
+            metadataLoadFailed: true,
+          },
+        }));
+        return;
       }
+    } else if (incoming?.isCurrentlyClaiming === 'no') {
+      claimLoadGeneration.current++;
+      initializedUpdateTarget.current = null;
+      drepIdBeingClaimedRef.current = null;
+      userInfo.dRepClaimInfo = {
+        ...INITIAL_USER.dRepClaimInfo,
+        dRepEntityToClaim: null,
+        hasLoadedClaimMetadata: false,
+        metadataLoadFailed: false,
+      };
+      removeItemFromLocalStorage(draftKey(DREP_ID_CLAIM_LS_KEY));
+    }
+    const target = drepIdBeingClaimedRef.current;
+    if (target && userInfo.dRepClaimInfo?.dRepIDToClaimBech32) {
+      setItemToLocalStorage(draftKey(DREP_ID_CLAIM_LS_KEY), target);
     }
 
     setUser((prevUser) => {
@@ -1104,35 +1145,44 @@ const AccountGlobalProvider: React.FC<
         return result;
       };
 
-      return deepMerge(prevUser, userInfo);
+      const { dRepClaimInfo, ...other } = userInfo;
+      const next = deepMerge(prevUser, other);
+      return dRepClaimInfo
+        ? {
+            ...next,
+            dRepClaimInfo: { ...prevUser.dRepClaimInfo, ...dRepClaimInfo },
+          }
+        : next;
     });
   };
 
+  const initializeUpdate = useEffectEvent(() => {
+    if (!wallet.isConnected) return;
+    const target =
+      user.dRepClaimInfo.dRepIDToClaimBech32 ||
+      (getItemFromLocalStorage(draftKey(DREP_ID_CLAIM_LS_KEY)) as string) ||
+      wallet.dRepIdBech32;
+    if (!target || initializedUpdateTarget.current === target) return;
+    void setUserInfo({
+      dRepClaimInfo: {
+        dRepIDToClaimBech32: target,
+        isCurrentlyClaiming: 'yes',
+      },
+    });
+    initializedUpdateTarget.current = target;
+  });
   useEffect(() => {
-    //auto set the drep to be claimed from local storage
-    if (hasInitializedUpdateDataRef.current) return;
-    const dRepIdToClaimBech32 = getItemFromLocalStorage(
-      draftKey(DREP_ID_CLAIM_LS_KEY),
-    ) as string;
-    const isOnUpdatePage = pathname.includes(
-      `/${currentLocale}/dreps/workflow/profile/update`,
-    );
-    if (
-      dRepIdToClaimBech32 &&
-      getItemFromLocalStorage(draftKey('isUpdating')) &&
-      isOnUpdatePage &&
-      walletRef.current.isConnected
-    ) {
-      drepIdBeingClaimedRef.current = dRepIdToClaimBech32;
-      setUserInfo({
-        dRepClaimInfo: {
-          dRepIDToClaimBech32: dRepIdToClaimBech32,
-          isCurrentlyClaiming: 'yes',
-        },
-      });
-      hasInitializedUpdateDataRef.current = true;
+    if (!pathname.includes(`/${currentLocale}/dreps/workflow/profile/update`)) {
+      initializedUpdateTarget.current = null;
+      return;
     }
-  }, [pathname, wallet.isConnected]);
+    initializeUpdate();
+  }, [
+    pathname,
+    wallet.isConnected,
+    currentLocale,
+    user.dRepClaimInfo.dRepIDToClaimBech32,
+  ]);
 
   const handleSetCurrentLocale = useCallback((locale: string) => {
     setCurrentLocale(locale);

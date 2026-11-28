@@ -183,7 +183,7 @@
     "connecting": "Connecting wallet",
     "noWallet": "No wallet connected",
     "connected": "Connected",
-    "loginFile": "Signed in with CardanoSigner",
+    "loginFile": "Signed in with a login file",
     "connect": "Connect wallet",
     "myProfile": "My DRep profile",
     "editProfile": "Edit profile",
@@ -193,7 +193,15 @@
     "switchWallet": "Sign out / switch wallet",
     "signOut": "Sign out",
     "signingOut": "Signing out",
-    "signoutError": "We could not sign you out. Try again."
+    "signoutError": "We could not sign you out. Try again.",
+    "profiles": "Your profiles",
+    "connectedWith": "Connected with {wallet}",
+    "walletFallback": "a wallet",
+    "noteOwnership": "We must verify that you manage this profile before you can publish a note.",
+    "editLoading": "Loading this profile…",
+    "editLoadError": "We could not load this profile. Try again.",
+    "retry": "Try again",
+    "chooseEditProfile": "Choose a profile from your account menu to edit."
   },
   "notificationMenu": {
     "title": "Notifications",

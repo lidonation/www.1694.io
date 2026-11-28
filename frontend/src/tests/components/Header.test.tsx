@@ -3,6 +3,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { createAgent } from '@ui-sdk/react/agent';
 import { expectNoAxeViolations } from './ui/helpers';
+import { AccountMenuProvider } from '@/context/accountMenuContext';
 import { Header } from '@/components/atoms/Header';
 import messages from '../../../messages/en.json';
 
@@ -47,6 +48,20 @@ vi.mock('@/hooks/useGetOwnership', () => ({
     isError: false,
   }),
 }));
+vi.mock('@/hooks/useGetVoterClaimedProfilesQuery', () => ({
+  useGetVoterClaimedProfilesQuery: () => ({
+    claimedProfiles: [],
+    isClaimedProfilesLoading: false,
+    fetchError: null,
+  }),
+}));
+vi.mock('@/hooks/useProfileOwnership', () => ({
+  useProfileOwnership: () => ({
+    state: 'visitor',
+    isOwner: false,
+    retry: vi.fn(),
+  }),
+}));
 vi.mock('@/components/molecules/NotificationDrawer', () => ({
   default: () => <button>Notifications</button>,
 }));
@@ -59,7 +74,9 @@ const agent = createAgent();
 function view() {
   return render(
     <NextIntlClientProvider locale="en" messages={messages}>
-      <Header />
+      <AccountMenuProvider>
+        <Header />
+      </AccountMenuProvider>
     </NextIntlClientProvider>,
   );
 }

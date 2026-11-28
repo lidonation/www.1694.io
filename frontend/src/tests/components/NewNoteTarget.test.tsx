@@ -1,0 +1,161 @@
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
+import { beforeEach, expect, test, vi } from 'vitest';
+import { NextIntlClientProvider } from 'next-intl';
+import messages from '../../../messages/en.json';
+import NewNotePage from '@/app/[locale]/dreps/workflow/notes/new/page';
+import NewNoteForm from '@/components/organisms/NewNoteForm';
+import { renderUi } from './ui/helpers';
+
+const state = vi.hoisted(() => ({
+  connected: true,
+  openModal: vi.fn(),
+  target: 'second-profile',
+  ownership: 'owner-claimed',
+  submit: vi.fn(),
+  push: vi.fn(),
+  draft: vi.fn((..._args: unknown[]) => vi.fn()),
+}));
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: state.push }),
+  usePathname: () => '/en/dreps/workflow/notes/new',
+  useSearchParams: () => new URLSearchParams({ drep: state.target }),
+}));
+vi.mock('@/context/globalContext', () => ({
+  useWallet: () => ({
+    currentLocale: 'en',
+    wallet: {
+      dRepIdBech32: 'first-profile',
+      stakeKey: 'key',
+      isDRep: true,
+      isConnected: state.connected,
+    },
+  }),
+  useModals: () => ({
+    openModal: (...args: unknown[]) => state.openModal(...args),
+  }),
+  ModalType: { DREP_ERROR: 'drep-error' },
+}));
+vi.mock('@/context/globalNotificationContext', () => ({
+  useGlobalNotifications: () => ({
+    addSuccessAlert: vi.fn(),
+    addErrorAlert: vi.fn(),
+  }),
+}));
+vi.mock('@/hooks/useProfileOwnership', () => ({
+  useProfileOwnership: () => ({ state: state.ownership }),
+}));
+vi.mock('@/hooks/useAccountFormDraft', () => ({
+  useAccountFormDraft: (...args: unknown[]) => state.draft(...args),
+}));
+vi.mock('@/hooks/usePostNewNoteMutation', () => ({
+  usePostNewNoteMutation: () => ({ mutateAsync: state.submit }),
+}));
+vi.mock('@/lib/cardano/address', () => ({
+  addressHexToBech32: () => 'stake-signed-in',
+}));
+vi.mock('@/components/molecules/BreadCrumbs', () => ({ default: () => null }));
+vi.mock('@/components/molecules/ViewDraftsButton', () => ({
+  default: () => null,
+}));
+vi.mock('@/components/molecules/NewNotePostForm', () => ({
+  default: ({
+    register,
+    isDisabled,
+  }: {
+    register: (name: string) => object;
+    isDisabled: boolean;
+  }) => (
+    <>
+      <input aria-label="Title" {...register('postTitle')} />
+      <input aria-label="Text" {...register('postText')} />
+      <input aria-label="Visibility" {...register('postVisibility')} />
+      <button type="submit" disabled={isDisabled}>
+        Save note
+      </button>
+    </>
+  ),
+}));
+beforeEach(() => {
+  state.connected = true;
+  state.target = 'second-profile';
+  state.ownership = 'owner-claimed';
+  vi.clearAllMocks();
+  state.submit.mockResolvedValue({ noteAdded: 'note-id' });
+});
+function fill() {
+  fireEvent.change(screen.getByLabelText('Title'), {
+    target: { value: 'Useful title' },
+  });
+  fireEvent.change(screen.getByLabelText('Text'), {
+    target: { value: 'A useful note body' },
+  });
+  fireEvent.change(screen.getByLabelText('Visibility'), {
+    target: { value: 'everyone' },
+  });
+}
+test('menu note target is the published DRep and the draft owner, not the first profile', async () => {
+  renderUi(<NewNoteForm />);
+  fill();
+  fireEvent.click(screen.getByRole('button', { name: 'Save note' }));
+  await waitFor(() =>
+    expect(state.submit).toHaveBeenCalledWith({
+      note: expect.objectContaining({
+        drep: 'second-profile',
+        stake_addr: 'stake-signed-in',
+      }),
+    }),
+  );
+  expect(state.draft).toHaveBeenCalledWith(
+    'new-note:second-profile',
+    expect.any(Function),
+    expect.any(Function),
+  );
+});
+test.each([
+  'checking',
+  'unavailable',
+  'not-owner',
+  'owner-unclaimed',
+  'visitor',
+])(
+  'rejects a requested target when ownership is %s, even on programmatic submit',
+  async (ownership) => {
+    state.ownership = ownership;
+    renderUi(<NewNoteForm />);
+    fill();
+    expect(screen.getByRole('button', { name: 'Save note' })).toBeDisabled();
+    await act(async () =>
+      fireEvent.submit(
+        screen.getByRole('button', { name: 'Save note' }).closest('form')!,
+      ),
+    );
+    expect(state.submit).not.toHaveBeenCalled();
+  },
+);
+test('changing the target remounts the form instead of carrying text into another profile draft', () => {
+  const view = renderUi(<NewNoteForm />);
+  fill();
+  const rerender = () =>
+    view.rerender(
+      <NextIntlClientProvider locale="en" messages={messages}>
+        <NewNoteForm />
+      </NextIntlClientProvider>,
+    );
+  rerender();
+  expect(screen.getByLabelText('Title')).toHaveValue('Useful title');
+  state.target = 'another-profile';
+  rerender();
+  expect(screen.getByLabelText('Title')).toHaveValue('');
+});
+
+test('the signed-out note page does not reopen sign-in on unrelated provider renders', () => {
+  state.connected = false;
+  const view = renderUi(<NewNotePage />);
+  expect(state.openModal).toHaveBeenCalledTimes(1);
+  view.rerender(
+    <NextIntlClientProvider locale="en" messages={messages}>
+      <NewNotePage />
+    </NextIntlClientProvider>,
+  );
+  expect(state.openModal).toHaveBeenCalledTimes(1);
+});

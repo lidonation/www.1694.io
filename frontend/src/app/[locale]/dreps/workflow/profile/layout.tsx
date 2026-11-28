@@ -16,7 +16,7 @@ const Layout = ({ children }: Props) => {
     currentLocale,
     setUserInfo,
   } = useWallet();
-  // Only the first workflow render starts the claim; a ref avoids a re-render.
+  // Only the first new-profile render starts the claim; a ref avoids a re-render.
   const hasStartedClaim = useRef(false);
   const { openModal, closeModal } = useModals();
   const pathname = usePathname();
@@ -39,16 +39,23 @@ const Layout = ({ children }: Props) => {
       pathname.includes(`/${currentLocale}/dreps/workflow/profile/update`);
 
     switch (true) {
-      case isInDrepWorkflow && !hasStartedClaim.current:
-        setTimeout(() => {
+      case pathname.includes(`/${currentLocale}/dreps/workflow/profile/new`) &&
+        !hasStartedClaim.current: {
+        hasStartedClaim.current = true;
+        const timer = setTimeout(() => {
           setUserInfo({
             dRepClaimInfo: {
               isCurrentlyClaiming: 'yes',
             },
           });
         }, 250);
-        break;
+        return () => {
+          clearTimeout(timer);
+          hasStartedClaim.current = false;
+        };
+      }
       case !isInDrepWorkflow:
+        hasStartedClaim.current = false;
         setUserInfo({
           dRepClaimInfo: {
             isCurrentlyClaiming: 'no',
@@ -58,7 +65,6 @@ const Layout = ({ children }: Props) => {
       default:
         break;
     }
-    hasStartedClaim.current = true;
   }, [pathname, currentLocale]);
 
   useEffect(() => {
