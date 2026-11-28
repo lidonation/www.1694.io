@@ -34,3 +34,67 @@ Question window defaults: feature branch above; API and necessary session integr
 R9 blocked: existing drep_epoch_stake is per DRep, not per stake address. drep_delegators holds current balances only. Neither can reconstruct stake changes at historical boundaries. No current balance is represented as historical evidence. Complete historical metadata updates/profile claims likewise require dated events; unrecorded events are not invented from today's profile.
 
 Remote CI not checked; no merge/deploy/manual CI authorized. Time not logged: ticket explicitly corrects existing pagination, cursor and visibility faults (skill's fix rule).
+
+## Integration and verification
+
+The target advanced from f1d3c1ef to 9e88e358 during development. Rebased before
+publication; retained #306 profile states and its equivalent directory harness fix,
+and batch-enriched the new timeline entries through #320's loadGovernanceTallies.
+The unchanged strong all-consumers-agree test now supplies canonical timeline SQL
+fixtures; PostgreSQL/HTTP coverage checks the same shared count enrichment.
+
+The optional session follows #288's HttpOnly cookie, not the ticket's obsolete
+Bearer-header wording. No reader identifier is sent. useInfiniteQuery owns page
+state, with auth state/account/session generation in the key, AbortSignal transport,
+zero inactive-cache retention and an obsolete-generation result check. Signed-out
+rendering withholds restricted note entries while cookie logout finishes. Newer
+paging is based on the newest loaded page, not an older page's reverse cursor.
+
+The query has record-wide aggregate counts but only returns entry payloads for the
+selected epoch range. NOT MATERIALIZED source CTEs keep entry construction out of
+the count path. Vote aliases are deduplicated before excluding unknown block times,
+so an old timed vote cannot replace a newer vote with missing time. Missing vote
+times are explicitly counted. Summary counts do include all recorded votes, even
+unplaced ones, and are independent of filter, page and reader.
+
+Freshness remains a source blocker: the shared database has vote and DRep sync
+markers but no complete timeline success marker spanning the ledger event source,
+notes and profile events. updatedAt and epoch are null with
+freshnessReason=timeline_sync_marker_unavailable; chainEpoch is a validated provider
+tip. A vote-only marker must not pretend the whole timeline is current.
+
+R4 history remains partial: stored metadata_update/profile_claim events are typed
+and labelled, but the present writers do not establish complete dated history for
+those kinds. Automatic-option joins/leaves are served from stored delegation events;
+real-network ingestion completeness still needs verification. The fixture tests do
+not prove production history exists. R9 is still blocked on per-address snapshots.
+
+Full backend E2E baseline: app.e2e-spec.ts fails TypeORM raw-TypeScript enum loading,
+tries unavailable Redis and times out; drep-claim.e2e-spec.ts is entirely commented
+out and contains no suite. Both reproduce on untouched f1d3c1ef. No test was skipped,
+weakened or removed for those failures. Existing queue skips are inherited.
+
+GitNexus impact is low for the resolved timeline/controller/hook paths. Its remote
+change detector sees its own indexed checkout, not this isolated clone, and returns
+zero changes; that is not evidence of local scope. Local diff/caller review covers
+all changed paths. OCR 1.13.13 delegation rules are applied, including default-excluded
+tests; no model or remote review job is launched.
+
+Manual rollout gates, untouched: app-preview and production under their existing
+rules; actual Preview wallet/session/cookie switching, restricted-note checks on
+older pages, canonical #319 backfill and the missing history/freshness sources.
+No CI watch, merge, deployment, issue comment, status change or time entry is made.
+The MR remains Draft until source and full-stack acceptance blockers are closed.
+
+Final rebased local checks on Node 26.13.1 / pnpm 12.21.0: backend 759 unit tests
+(including PostgreSQL suites), frontend 1416 tests, queue 125 tests with 3 inherited
+skips; 23 isolated PostgreSQL/HTTP tests (12 activity and 11 timeline). All package
+format/lint/type/build checks pass. Lint has inherited warnings: backend 1073,
+frontend 164, queue 626; new timeline production/test files have no warnings.
+Frontend production build completed all 106 static pages and route/tracing output;
+the first combined command's timeout did not stop its child, whose completion was
+separately confirmed. No build is left running.
+
+The directory harness fault reproduced on f1d3c1ef was repaired independently in
+#306 while this branch was running. Rebase retained the target's repair verbatim;
+it is not part of this MR's final diff. No unrelated directory assertion changed.

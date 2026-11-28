@@ -6,6 +6,8 @@ This document tracks the iterative loops of Spec-Driven Development for the 1694
 
 ### In Progress
 
+- **DRep timeline API (#321)**: Whole-epoch event paging, strict epoch cursors, session-derived note previews, record boundaries, origins, exact daily bundles and unfiltered figures implemented for release review. Historical per-wallet stake changes, complete timeline freshness/history and live acceptance remain blocked; not deployed. See [contract and limitations](implementation/321-timeline-api.md).
+
 - **Governance tallies (#320, blocked draft)**: Shared action/body rules, historical parameter reads and vote-fact enrichment implemented. Complete historical evaluation distributions, committee state, governance sign-off and Preview/mainnet comparison remain blocked; no deployment. See [implementation contract](implementation/320-governance-tallies.md).
 
 - **Profile drafts (#310)**: One draft store keyed by account, DRep, network and schema version; Save draft uploads and signs nothing and reports saved only after the write; drafts from before 2.0 are discarded once. The Edit and Review pages stay #311 and #314, the hosting step #315. Not deployed. See [draft store](implementation/310-profile-drafts.md).

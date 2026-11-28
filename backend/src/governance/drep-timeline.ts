@@ -1,3 +1,4 @@
+import { loadGovernanceTallies } from './governance-tally-source';
 import { ACTIVITY_EPOCH_DURATION_MS } from '../activity/activity.types';
 import { BadRequestException } from '@nestjs/common';
 import type { DataSource } from 'typeorm';
@@ -212,6 +213,17 @@ export async function loadDRepTimeline(
     SELECT entry FROM filtered WHERE epoch BETWEEN $7::integer AND $8::integer ORDER BY timestamp DESC,id DESC`,
     [...parameters, range.start, range.end],
   );
+  const tallies = await loadGovernanceTallies(
+    db,
+    chain,
+    entries
+      .map(({ entry }) => entry.action?.id)
+      .filter((id): id is string => id !== undefined),
+  );
+  for (const { entry } of entries) {
+    const tally = entry.action && tallies.get(entry.action.id);
+    if (tally) Object.assign(entry, tally);
+  }
   const epochs = groupTimelineEntries(
     entries.map((row) => row.entry),
     range.start,
