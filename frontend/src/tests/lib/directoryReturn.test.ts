@@ -59,7 +59,7 @@ test('reloading the list after a return leaves the browser in charge', async () 
   rememberDirectoryPosition(drep);
   vi.resetModules();
   vi.spyOn(performance, 'getEntriesByType').mockReturnValue([
-    { type: 'reload' } as unknown as PerformanceEntry,
+    { type: 'reload', name: location.href } as unknown as PerformanceEntry,
   ]);
   const reloaded = await load();
   expect(reloaded.takeDirectoryPosition()).toBeNull();
@@ -69,6 +69,23 @@ test('reloading the list after a return leaves the browser in charge', async () 
     scrollY: 640,
   });
   expect(reloaded.directoryReturnHref(drep)).toContain('page=2');
+});
+
+test('reloading the profile, then Back, still returns to the row', async () => {
+  const { rememberDirectoryPosition } = await load();
+  rememberDirectoryPosition(drep);
+  vi.resetModules();
+  vi.spyOn(performance, 'getEntriesByType').mockReturnValue([
+    {
+      type: 'reload',
+      name: `${location.origin}/en/dreps/${drep}`,
+    } as unknown as PerformanceEntry,
+  ]);
+  const afterProfileReload = await load();
+  expect(afterProfileReload.takeDirectoryPosition()).toEqual({
+    drepId: drep,
+    scrollY: 640,
+  });
 });
 
 test('the breadcrumb return applies once, and only on the list address that was left', async () => {

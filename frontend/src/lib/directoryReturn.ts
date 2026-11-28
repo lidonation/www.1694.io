@@ -99,14 +99,18 @@ export function takeDirectoryPosition(): DirectoryPosition | null {
 
   const fromHistory = position(history.state?.[stateKey]);
   if (fromHistory) {
-    // A reload keeps the entry's state, and the browser restores the scroll
-    // position the person actually had; moving focus then would be a surprise.
-    const [navigation] = performance.getEntriesByType('navigation') as {
+    // Reloading the list keeps the entry's state, and the browser restores
+    // the scroll position the person actually had; moving focus then would be
+    // a surprise. A reload of some other page, then Back, is still a return.
+    const [loaded] = performance.getEntriesByType('navigation') as {
       type?: string;
+      name?: string;
     }[];
-    return firstInDocument && navigation?.type === 'reload'
-      ? null
-      : fromHistory;
+    const listReloaded =
+      firstInDocument &&
+      loaded?.type === 'reload' &&
+      loaded.name === location.href;
+    return listReloaded ? null : fromHistory;
   }
   if (kept?.pending && kept.search === location.search)
     return { drepId: kept.drepId, scrollY: kept.scrollY };
