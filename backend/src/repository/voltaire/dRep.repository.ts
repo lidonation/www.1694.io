@@ -5,6 +5,13 @@ import {
   type DRepVotesQueryResult,
 } from 'src/governance/drep-votes';
 import { getVoteFreshness } from 'src/governance/vote-freshness';
+import { getProfileMetrics } from 'src/governance/profile-metrics';
+import type { DRepParticipation } from 'src/common/profile-api.types';
+import {
+  PROFILE_PARTICIPATION_SQL,
+  unavailableParticipation,
+} from 'src/governance/profile-participation';
+import { isVotingOption } from 'src/governance/drep-stake.util';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource, Repository, ILike, In } from 'typeorm';
@@ -794,52 +801,37 @@ export class DRepRepository extends Repository<VoltaireDrep> {
     return { delegation: null, registration: null };
   }
 
-  async getGovernanceParticipation(voterId: string) {
-    const canonicalIds = await this.getAllDrepIds(voterId);
-
-    // We still use lookupId to find delegationVoteCount if needed
-    const lookupId =
-      canonicalIds.length > 0 ? canonicalIds[canonicalIds.length - 1] : voterId;
-    const drepData = await this.voltaireDb.getRepository(Drep).findOne({
-      where: { drepId: lookupId },
-      select: { delegationVoteCount: true },
-    });
-
-    const totalProposals = await this.voltaireDb
-      .getRepository(Proposal)
-      .count();
-
-    if (canonicalIds.length === 0) {
-      return {
-        participation: 0,
-        total_actions: totalProposals,
-        non_participation: totalProposals,
-        delegation_vote_count: drepData?.delegationVoteCount || 0,
-      };
-    }
-
-    // specific handling for array parameters in raw query
-    const placeholders = canonicalIds
-      .map((_, index) => `$${index + 1}`)
-      .join(', ');
-
-    // Calculate DISTINCT participation dynamically
-    const countQuery = `
-      SELECT COUNT(DISTINCT proposal_id) as count
-      FROM proposal_votes
-      WHERE voter IN (${placeholders})
-    `;
-
-    const countResult = await this.voltaireDb.query(countQuery, canonicalIds);
-    const governanceVoteCount = parseInt(countResult[0]?.count || '0', 10);
-
-    const delegationVoteCount = drepData?.delegationVoteCount || 0;
-
+  async getGovernanceParticipation(
+    voterId: string,
+  ): Promise<DRepParticipation> {
+    if (isVotingOption(voterId))
+      return unavailableParticipation('automatic_option');
+    const canonical = await this.resolveDrepId(voterId);
+    if (!canonical) return unavailableParticipation('unknown_drep');
+    const ids = await this.getAllDrepIds(voterId);
+    const [row] = await this.voltaireDb.query<
+      Array<{
+        registration_epoch: number | null;
+        total_actions: string;
+        participation: string;
+      }>
+    >(PROFILE_PARTICIPATION_SQL, [ids]);
+    if (
+      row?.registration_epoch === null ||
+      row?.registration_epoch === undefined
+    )
+      return unavailableParticipation('registration_unavailable');
+    const epoch = Number(row.registration_epoch);
+    const total = Number(row.total_actions);
+    if (!total) return unavailableParticipation('no_closed_actions', epoch);
+    const voted = Number(row.participation);
     return {
-      participation: governanceVoteCount,
-      total_actions: totalProposals,
-      non_participation: totalProposals - governanceVoteCount,
-      delegation_vote_count: delegationVoteCount,
+      participation: voted,
+      total_actions: total,
+      non_participation: total - voted,
+      rate: (voted / total) * 100,
+      reason: null,
+      window: { kind: 'since_registration', registration_epoch: epoch },
     };
   }
 
@@ -920,7 +912,10 @@ export class DRepRepository extends Repository<VoltaireDrep> {
     return combinedResult;
   }
 
-  async getSingleDrepViaVoterIDOptimized(drepVoterId: string) {
+  async getSingleDrepViaVoterIDOptimized(
+    drepVoterId: string,
+    includeProfileMetrics = false,
+  ) {
     const canonicalId = await this.resolveDrepId(drepVoterId);
 
     if (!canonicalId) {
@@ -937,12 +932,22 @@ export class DRepRepository extends Repository<VoltaireDrep> {
     }
 
     // Get voltaire drep data (claimed profile info) and the live stake
-    const [voltaireDrep, liveStakeRows] = await Promise.all([
+    const [voltaireDrep, liveStakeRows, profileMetrics] = await Promise.all([
       this.getByVoterIdWithSignature(canonicalId),
       this.voltaireDb.query(LIVE_STAKE_FOR_DREP_SQL, [
         drepData.drepId,
         drepData.hex ?? '',
       ]),
+      includeProfileMetrics
+        ? this.getAllDrepIds(drepVoterId).then((ids) =>
+            getProfileMetrics(
+              this.voltaireDb,
+              this.blockfrostService,
+              ids,
+              drepData.retired,
+            ),
+          )
+        : Promise.resolve(undefined),
     ]);
     const liveStakeAda = sumLovelaceAsAda([
       liveStakeRows?.[0]?.live_stake_lovelace,
@@ -957,6 +962,7 @@ export class DRepRepository extends Repository<VoltaireDrep> {
       voting_power: drepData.votingPowerAda,
       live_stake: liveStakeAda.toString(),
       epoch_no: drepData.snapshotEpochNo,
+      profile_metrics: profileMetrics,
       retired: drepData.retired,
       active: drepData.active,
       metadata: drepData.metadata,
@@ -997,8 +1003,14 @@ export class DRepRepository extends Repository<VoltaireDrep> {
     return combinedResult;
   }
 
-  async getSingleDrepViaVoterID(drepVoterId: string) {
-    return await this.getSingleDrepViaVoterIDOptimized(drepVoterId);
+  async getSingleDrepViaVoterID(
+    drepVoterId: string,
+    includeProfileMetrics = false,
+  ) {
+    return await this.getSingleDrepViaVoterIDOptimized(
+      drepVoterId,
+      includeProfileMetrics,
+    );
   }
 
   /**

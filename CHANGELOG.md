@@ -23,6 +23,7 @@ changes.
 - Responsive DRep directory: six-column desktop and three-column tablet tables, phone cards, automatic-option identity/theme, stable locale profile links, exact-figure tooltips, URL heading sort and list-focused pagination (#294).
 
 - Draft German, Swahili, Vietnamese, Japanese and Simplified Chinese wallet/account translations, with six-language catalog, rendered-screen and mobile text-fit checks; native-speaker community review remains pending (#286).
+- Profile API provides a since-registration participation window, explicit current delegation and source, nullable unknown balances, share totals, previous-epoch voting power and the current epoch with delegators (#303). Unavailable historical treasury and live-stake/delegator figures remain explicitly unavailable.
 
 - Shared profile publication policy with authenticated, content-checked JPG/PNG uploads up to 5 MB, field-level metadata limits, and one server policy read by New Profile and Edit Profile (#302).
 

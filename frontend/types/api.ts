@@ -1,3 +1,5 @@
+import type { CurrentDelegation, DRepProfileMetrics } from './profile-api';
+export type { DRepParticipation } from './profile-api';
 import { AuthMethod } from './auth';
 
 export type currentDelegation = {
@@ -14,6 +16,7 @@ export type Delegator = {
 };
 
 export type Delegators = {
+  currentEpoch: number | null;
   data: Delegator[];
   totalItems: number;
   currentPage: number;
@@ -74,6 +77,7 @@ export type ClaimedProfile = {
 };
 
 export type SingleDRep = {
+  profile_metrics?: DRepProfileMetrics;
   drep_deletedAt?: string | null;
   drep_id?: number | null;
   drep_createdAt?: string | null;
@@ -148,10 +152,21 @@ export type DelegationData = {
 };
 export interface VoterData {
   address: string;
-  total_stake: number;
-  drep_id: string;
+  total_stake: number | null;
+  drep_id: string | null;
+  current_delegation: CurrentDelegation;
   stake_address: string;
-  delegationHistory: any[];
+  delegationHistory: {
+    drep_id?: string;
+    drep_name?: string;
+    is_current: boolean;
+    has_script?: boolean;
+    chain_id?: string;
+    tx_hash?: string;
+    timestamp?: string;
+    delegation_epoch?: number;
+    event_id?: string;
+  }[];
   isDelegated: boolean;
 }
 export interface BlockfrostUTXO {
@@ -175,10 +190,4 @@ export interface CxProposalsMetrics {
   funded_proposals: number;
   completed_proposals: number;
   outstanding_proposals: number;
-}
-
-export interface DRepParticipation {
-  participation: number;
-  total_actions: number;
-  non_participation: number;
 }
