@@ -132,6 +132,7 @@ function deferred() {
 }
 beforeEach(() => {
   localStorage.clear();
+  sessionStorage.clear();
   state.pathname = '/en';
   state.account = {
     stakeKeyBech32: 'stake-account-A',

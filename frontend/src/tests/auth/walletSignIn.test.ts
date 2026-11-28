@@ -64,6 +64,7 @@ test('reports connection, then free-message signing with the actual stake addres
     onProgress,
   });
   expect(result.success).toBe(true);
+  expect(result.accountInfo?.stakeKey).toBe('rewardHex');
   expect(onProgress.mock.calls.map(([p]) => p)).toEqual([
     { step: 'connecting' },
     { step: 'signing', stakeAddress: 'stake1test' },

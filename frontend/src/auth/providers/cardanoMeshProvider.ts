@@ -259,6 +259,7 @@ export class CardanoMeshProvider implements AuthenticationProvider {
     return {
       address: '',
       addressBech32: address,
+      stakeKey: stakeKeyHex,
       stakeKeyBech32: stakeKeyBech32,
       registeredStakeKeysListState: registeredStakeKeys,
       balance: balance,

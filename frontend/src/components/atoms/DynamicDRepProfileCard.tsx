@@ -1,6 +1,9 @@
 'use client';
 import { useAccountDraftKey } from '@/hooks/useAccountDraftKey';
-import React, { useState } from 'react';
+import { useAuth } from '@/context/authContext';
+import { useRouter } from '@/navigation';
+import { PATHS } from '@/constants/paths';
+import React, { useEffect, useEffectEvent, useState } from 'react';
 import { votingOptionLabel } from '@/lib/drepDisplay';
 import {
   Typography,
@@ -59,6 +62,8 @@ const DynamicDRepProfileCard: React.FC<DynamicDRepProfileCardProps> = ({
   voterId,
   loading,
 }) => {
+  const { requestSignIn, pendingIntent, takeIntent } = useAuth();
+  const router = useRouter();
   const draftKey = useAccountDraftKey();
   const { isMobile } = useScreenDimension();
   const {
@@ -83,6 +88,20 @@ const DynamicDRepProfileCard: React.FC<DynamicDRepProfileCardProps> = ({
     drep?.type === 'voting_option' ||
     drep?.drep_id;
   const ownership = useProfileOwnership(drep?.view || voterId || '');
+  const resumeClaim = useEffectEvent(() => {
+    const intent = takeIntent('claim');
+    if (intent?.kind === 'claim' && ownership.state === 'owner-unclaimed')
+      router.push(PATHS.claimDrepProfile(intent.drepId));
+  });
+  useEffect(() => {
+    if (
+      pendingIntent?.kind !== 'claim' ||
+      pendingIntent.drepId !== (drep?.view || voterId) ||
+      ['visitor', 'checking', 'unavailable'].includes(ownership.state)
+    )
+      return;
+    resumeClaim();
+  }, [pendingIntent, ownership.state, drep?.view, voterId]);
   const isOwner = ownership.state === 'owner-claimed';
 
   const activeMetadata = metadata || drep?.metadata?.json_metadata;
@@ -239,7 +258,9 @@ const DynamicDRepProfileCard: React.FC<DynamicDRepProfileCardProps> = ({
         <OwnershipBand
           {...ownership}
           drepId={drep?.view || voterId}
-          onSignIn={() => openModal(ModalType.LOGIN)}
+          onSignIn={() =>
+            requestSignIn({ kind: 'claim', drepId: drep?.view || voterId })
+          }
           onRetry={ownership.retry}
           onEdit={handleEditProfile}
         />

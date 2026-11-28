@@ -15,6 +15,7 @@ import {
 import { useAccountFormDraft } from '@/hooks/useAccountFormDraft';
 beforeEach(() => {
   localStorage.clear();
+  sessionStorage.clear();
   setDraftOwner(null, 0);
 });
 test('saved profile keys are isolated by stake and network, never claimed from unowned legacy data', () => {
@@ -110,5 +111,40 @@ test('a mounted form keeps writing to the owner it was mounted for', () => {
   });
   form.unmount();
   render(<Form />);
+  expect(screen.getByRole('textbox')).toHaveValue('');
+});
+
+test('form values use session storage, are scoped by form, and exclude upload objects', () => {
+  setDraftOwner('stakeA', 0);
+  const form = render(<Form id="note-X" />);
+  fireEvent.change(screen.getByRole('textbox'), {
+    target: { value: 'Unpublished text' },
+  });
+  const key = captureDraftKey()('form:note-X')!;
+  expect(JSON.parse(sessionStorage.getItem(key)!)).toEqual({
+    text: 'Unpublished text',
+  });
+  expect(localStorage.getItem(key)).toBeNull();
+  form.unmount();
+  render(<Form id="profile-Y" />);
+  expect(screen.getByRole('textbox')).toHaveValue('');
+});
+
+test('an existing account-scoped form draft is migrated without losing work on upgrade', () => {
+  setDraftOwner('stakeA', 0);
+  const key = captureDraftKey()('form:legacy')!;
+  localStorage.setItem(
+    key,
+    JSON.stringify({ text: 'Work from before this release' }),
+  );
+  const form = render(<Form id="legacy" />);
+  expect(screen.getByRole('textbox')).toHaveValue(
+    'Work from before this release',
+  );
+  expect(sessionStorage.getItem(key)).not.toBeNull();
+  expect(localStorage.getItem(key)).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Published' }));
+  form.unmount();
+  render(<Form id="legacy" />);
   expect(screen.getByRole('textbox')).toHaveValue('');
 });

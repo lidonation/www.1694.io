@@ -17,6 +17,7 @@ import type { ModalProps } from './navigation.types';
 export type { ModalProps } from './navigation.types';
 
 export function Modal({
+  dismissible = true,
   finalFocus,
   size = 'default',
   focusTitle = false,
@@ -45,6 +46,7 @@ export function Modal({
   }, [focusTitle, open, title]);
   return (
     <Dialog
+      dismissible={dismissible}
       open={open}
       defaultOpen={defaultOpen}
       onOpenChange={(next) => onOpenChange?.(next)}

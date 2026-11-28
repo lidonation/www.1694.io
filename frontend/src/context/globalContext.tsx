@@ -52,6 +52,7 @@ import { ProfileWorkflowStepKey } from '@/lib/enums';
 import { SignedInNotice } from '@/components/organisms/SignedInNotice';
 import { NotDRepErrorModal } from '@/components/organisms/NotDRepErrorModal';
 import { WalletSessionNotice } from '@/components/organisms/WalletSessionNotice';
+import { SessionEndedNotice } from '@/components/organisms/SessionEndedNotice';
 import { UserLoginModal } from '@/components/organisms/UserLoginModal';
 import {
   ActionModal,
@@ -408,16 +409,19 @@ const INITIAL_USER = {
 } as UserInfo;
 
 export const GlobalProvider: React.FC<GlobalProviderProps> = ({ children }) => {
-  const { accountInfo } = useAuth();
+  const { accountInfo, returnFocus } = useAuth();
   const [signedInAddress, setSignedInAddress] = useState<string | null>(null);
   const stakeAddress = accountInfo?.stakeKeyBech32;
   useEffect(() => {
     if (!signedInAddress || signedInAddress !== stakeAddress) return;
     const frame = requestAnimationFrame(() =>
-      document.querySelector<HTMLElement>('[data-wallet-trigger]')?.focus(),
+      (
+        returnFocus() ??
+        document.querySelector<HTMLElement>('[data-wallet-trigger]')
+      )?.focus(),
     );
     return () => cancelAnimationFrame(frame);
-  }, [signedInAddress, stakeAddress]);
+  }, [signedInAddress, stakeAddress, returnFocus]);
   return (
     <AccountGlobalProvider
       signedInAddress={signedInAddress}
@@ -530,6 +534,12 @@ const AccountGlobalProvider: React.FC<
     walletBeingConnected,
     sessionChange,
     dismissSessionChange,
+    returnFocus,
+    sessionEnded,
+    dismissSessionEnded,
+    requestSignIn,
+    signInRequested,
+    cancelSignIn,
   } = useAuth();
 
   const { oAuthProviders } = useOAuth(wallet.stakeKeyBech32);
@@ -1412,6 +1422,13 @@ const AccountGlobalProvider: React.FC<
             onDismiss={() => setSignedInAddress(null)}
           />
         )}
+      {sessionEnded && (
+        <SessionEndedNotice
+          finalFocus={returnFocus}
+          onDismiss={dismissSessionEnded}
+          onSignIn={() => requestSignIn()}
+        />
+      )}
       {sessionChange && sessionChange.reason !== 'wrong_network' && (
         <WalletSessionNotice
           change={sessionChange}
@@ -1433,13 +1450,19 @@ const AccountGlobalProvider: React.FC<
           onSignedIn={setSignedInAddress}
         />
       )}
-      {!sessionChange && modalState.loginModal.isOpen && (
-        <UserLoginModal
-          hideCloseButton={modalState.loginModal.hideCloseButton}
-          onClose={() => closeModal(ModalType.LOGIN)}
-          onSignedIn={setSignedInAddress}
-        />
-      )}
+      {!sessionEnded &&
+        !sessionChange &&
+        (signInRequested || modalState.loginModal.isOpen) && (
+          <UserLoginModal
+            finalFocus={returnFocus}
+            hideCloseButton={modalState.loginModal.hideCloseButton}
+            onClose={(signedIn) => {
+              if (!signedIn) cancelSignIn();
+              closeModal(ModalType.LOGIN);
+            }}
+            onSignedIn={setSignedInAddress}
+          />
+        )}
 
       {modalState.drepErrorModal.isOpen && (
         <NotDRepErrorModal

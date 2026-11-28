@@ -1,4 +1,9 @@
-import { screen } from '@testing-library/react';
+import type { SignInIntent } from '@/auth/sessionState';
+vi.mock('next/navigation', async (original) => ({
+  ...(await original<typeof import('next/navigation')>()),
+  useRouter: () => ({ push: m.push }),
+}));
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import DynamicDRepProfileCard from '@/components/atoms/DynamicDRepProfileCard';
 import type { ProfileOwnershipState } from '@/hooks/profileOwnership.types';
@@ -6,6 +11,17 @@ import { renderUi } from '../components/ui/helpers';
 
 const m = vi.hoisted(() => ({
   state: 'owner-claimed' as ProfileOwnershipState,
+  intent: null as SignInIntent | null,
+  push: vi.fn(),
+  request: vi.fn(),
+  take: vi.fn(),
+}));
+vi.mock('@/context/authContext', () => ({
+  useAuth: () => ({
+    requestSignIn: m.request,
+    pendingIntent: m.intent,
+    takeIntent: m.take,
+  }),
 }));
 vi.mock('@/hooks/useProfileOwnership', () => ({
   useProfileOwnership: () => ({
@@ -83,4 +99,47 @@ test.each([
   expect(editActions.length).toBe(state === 'owner-claimed' ? 1 : 0);
   const editLinks = screen.queryAllByRole('link', { name: /Edit profile/i });
   expect(editLinks.length > 0).toBe(state === 'owner-claimed');
+});
+
+test('sign-in from a profile resumes Claim only after ownership is verified for the same DRep', async () => {
+  m.state = 'visitor';
+  m.intent = null;
+  m.push.mockClear();
+  m.take.mockImplementation(() => {
+    const i = m.intent;
+    m.intent = null;
+    return i;
+  });
+  const view = renderUi(
+    <DynamicDRepProfileCard
+      drep={drep as never}
+      voterId={drep.view}
+      loading={false}
+    />,
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+  expect(m.request).toHaveBeenCalledWith({ kind: 'claim', drepId: drep.view });
+  m.intent = { kind: 'claim', drepId: drep.view };
+  m.state = 'checking';
+  view.unmount();
+  const checking = renderUi(
+    <DynamicDRepProfileCard
+      drep={drep as never}
+      voterId={drep.view}
+      loading={false}
+    />,
+  );
+  expect(m.push).not.toHaveBeenCalled();
+  m.state = 'owner-unclaimed';
+  checking.unmount();
+  renderUi(
+    <DynamicDRepProfileCard
+      drep={drep as never}
+      voterId={drep.view}
+      loading={false}
+    />,
+  );
+  await waitFor(() =>
+    expect(m.push).toHaveBeenCalledWith(expect.stringContaining(drep.view)),
+  );
 });
