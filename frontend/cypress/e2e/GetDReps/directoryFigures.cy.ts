@@ -15,10 +15,11 @@ const metrics = {
     missingPowerVoteCount: 0,
   },
 };
-const figures = '[data-directory-slot=governance-figures]';
+// Scope to the live page, not Next.js's hidden streaming buffers.
+const figures = '#content [data-directory-slot=governance-figures]';
 const box = (name: string) =>
   cy
-    .get(`[data-figure=${name}]`)
+    .get(`${figures} [data-figure=${name}]`)
     .should(($figure) =>
       expect($figure[0].getBoundingClientRect().width).to.be.greaterThan(0),
     )
@@ -39,7 +40,9 @@ function open(width: number, path = '/en/dreps/list', theme = 'light') {
     },
   });
   cy.wait('@metrics');
-  cy.get('[data-figure=active]').contains('812').should('be.visible');
+  cy.get(`${figures} [data-figure=active]`)
+    .contains('812')
+    .should('be.visible');
 }
 function fitsItsBox() {
   cy.get(`${figures} *`).each(($node) => {
@@ -66,43 +69,53 @@ describe('Directory governance figures', () => {
     it(`folds to two figures on a phone and opens the rest in place in ${theme}`, () => {
       open(375, '/en/dreps/list', theme);
       cy.get('html').should('have.attr', 'data-theme', theme);
-      cy.get('[data-figure=voting]').contains('₳ 9.80B').should('be.visible');
-      cy.get('[data-voting-breakdown]').should('not.be.visible');
+      cy.get(`${figures} [data-figure=voting]`)
+        .contains('₳ 9.80B')
+        .should('be.visible');
+      cy.get(`${figures} [data-voting-breakdown]`).should('not.be.visible');
       for (const name of ['concentration', 'addresses', 'turnout'])
-        cy.get(`[data-figure=${name}]`).should('not.be.visible');
+        cy.get(`${figures} [data-figure=${name}]`).should('not.be.visible');
       cy.get(figures).screenshot(`directory-figures-375-${theme}-folded`);
       cy.location('search').then((search) => {
-        cy.contains('button', 'Show all figures')
+        cy.get(figures)
+          .contains('button', 'Show all figures')
           .should('have.attr', 'aria-expanded', 'false')
           .click();
-        cy.contains('button', 'Show fewer figures')
+        cy.get(figures)
+          .contains('button', 'Show fewer figures')
           .should('have.attr', 'aria-expanded', 'true')
           .and('have.focus');
         cy.location('search').should('eq', search);
       });
-      cy.get('[data-voting-breakdown]')
+      cy.get(`${figures} [data-voting-breakdown]`)
         .contains('Always no confidence · 2%')
         .should('be.visible');
-      cy.get('[data-figure=concentration]')
+      cy.get(`${figures} [data-figure=concentration]`)
         .contains('31%')
         .should('be.visible');
-      cy.get('[data-figure=addresses]')
+      cy.get(`${figures} [data-figure=addresses]`)
         .should('contain.text', 'Addresses delegating to DReps')
         .contains('1,318,402')
         .should('be.visible');
-      cy.get('[data-figure=turnout]').contains('64%').should('be.visible');
+      cy.get(`${figures} [data-figure=turnout]`)
+        .contains('64%')
+        .should('be.visible');
       cy.get(figures).should('not.contain.text', 'Registered stake addresses');
       cy.contains('Epoch 594 · updated 12 minutes ago').should('be.visible');
       fitsItsBox();
       cy.get(figures).screenshot(`directory-figures-375-${theme}-open`);
-      cy.contains('button', 'Show fewer figures').click();
-      cy.get('[data-figure=turnout]').should('not.be.visible');
+      cy.get(figures).contains('button', 'Show fewer figures').click();
+      cy.get(`${figures} [data-figure=turnout]`).should('not.be.visible');
     });
 
     it(`lays the figures in two columns at 768px in ${theme}`, () => {
       open(768, '/en/dreps/list', theme);
-      cy.contains('button', 'Show all figures').should('not.be.visible');
-      cy.get('[data-figure=turnout]').contains('64%').should('be.visible');
+      cy.get(figures)
+        .contains('button', 'Show all figures')
+        .should('not.be.visible');
+      cy.get(`${figures} [data-figure=turnout]`)
+        .contains('64%')
+        .should('be.visible');
       box('active').then((active) => {
         box('voting').then((voting) => {
           expect(Math.abs(voting.left - active.left)).to.be.lessThan(2);
@@ -126,7 +139,9 @@ describe('Directory governance figures', () => {
 
     it(`lays the figures in three columns at 1280px in ${theme}`, () => {
       open(1280, '/en/dreps/list', theme);
-      cy.contains('button', 'Show all figures').should('not.be.visible');
+      cy.get(figures)
+        .contains('button', 'Show all figures')
+        .should('not.be.visible');
       box('active').then((active) => {
         box('voting').then((voting) => {
           expect(voting.left).to.be.greaterThan(active.right);
@@ -156,7 +171,7 @@ describe('Directory governance figures', () => {
         open(width, `/${locale}/dreps/list`);
         if (width < 768)
           cy.get(`${figures} button[aria-expanded=false]`).click();
-        cy.get('[data-figure=turnout]').should('be.visible');
+        cy.get(`${figures} [data-figure=turnout]`).should('be.visible');
         fitsItsBox();
         cy.get(figures).screenshot(`directory-figures-${width}-${locale}`);
       });
@@ -169,9 +184,9 @@ describe('Directory governance figures', () => {
     );
     cy.viewport(1280, 1000);
     cy.visit('/en/dreps/list');
-    cy.contains('[data-figure=addresses]', '—', { timeout: 30000 }).should(
-      'be.visible',
-    );
+    cy.get(figures)
+      .contains('[data-figure=addresses]', '—', { timeout: 30000 })
+      .should('be.visible');
     for (const label of [
       'Active / registered DReps',
       'Voting power',
