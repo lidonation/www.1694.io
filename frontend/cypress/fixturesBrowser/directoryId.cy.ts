@@ -123,3 +123,5 @@ describe('Directory ID controls (#295)', () => {
     idButton().should('not.have.focus');
   });
 });
+
+export {};

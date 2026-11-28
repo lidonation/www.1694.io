@@ -9,7 +9,7 @@ import { createAgent } from '@ui-sdk/react/agent';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import DirectoryDRepId from '@/components/molecules/DirectoryDRepId';
 import { shortenDRepId } from '@/lib/drepListIdentity';
-import { renderUi } from './ui/helpers';
+import { expectNoAxeViolations, renderUi } from './ui/helpers';
 
 const id = 'drep1y2200we9c904un36tzaearntzzl63snffuul9qsk0te4utqfkke0w';
 const other = 'drep1ytfwpmt2fvdnyvlswyjyggpf8unnamedexample0000000000';
@@ -81,6 +81,7 @@ test('opens on press only, names the panel, and restores ID focus on Escape', as
     name: 'Full DRep ID (CIP-129)',
   });
   expect(panel).toHaveTextContent(id);
+  await expectNoAxeViolations(panel);
   expect(within(panel).getByText(id)).toHaveAttribute('dir', 'ltr');
   fireEvent.keyDown(panel, { key: 'Escape' });
   await waitFor(() => expect(trigger).toHaveFocus());
