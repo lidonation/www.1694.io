@@ -664,6 +664,15 @@
       "unclaimed": "未认领",
       "includeRetired": "包含已退出的 DRep",
       "has_script": "脚本型"
-    }
+    },
+    "figuresLoading": "正在加载治理指标…",
+    "concentration": "投票权集中度",
+    "concentrationNote": "在委托给 DRep 的投票权中，最大的 DRep 所占的份额",
+    "top": "前 {count} 名",
+    "addresses": "委托给 DRep 的地址",
+    "turnout": "DRep 投票率",
+    "turnoutNote": "在最近 {epochs} 个周期内结束的治理行动中，活跃 DRep 投票权中已投票部分的平均占比",
+    "showAll": "显示全部指标",
+    "showFewer": "显示较少指标"
   }
 }

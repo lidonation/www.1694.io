@@ -6,6 +6,8 @@ This document tracks the iterative loops of Spec-Driven Development for the 1694
 
 ### In Progress
 
+- **Directory governance figures (#292)**: Five figures above the DRep list (active / registered DReps and voting power shared with the home Governance Outlook; voting power concentration, addresses delegating to DReps and DRep turnout from #290), folded to two on a phone, with the source and update line. Stale variant stays #296; community translation review stays #299. Not deployed. See [figures contract](specs/directory-figures.md).
+
 - **Directory frame (#291)**: Public server-seeded list, localized metadata/frame, live count and URL-only state implemented locally. Existing metrics, toolbar and rows remain for #292–294; community translation review stays #299. Not deployed. See [directory frame contract](implementation/291-directory-frame.md).
 
 - **DRep list provenance (#289)**: Shared cached public sync completion/snapshot epoch, raw chain epoch and metadata availability implemented for release review. No migration. First successful DRep sync and Preview stop-sync smoke check remain rollout verification; not deployed. See [provenance contract](specs/drep-list-provenance.md).

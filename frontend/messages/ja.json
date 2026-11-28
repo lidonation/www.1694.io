@@ -664,6 +664,15 @@
       "unclaimed": "未申請",
       "includeRetired": "引退済みのDRepを含める",
       "has_script": "スクリプト"
-    }
+    },
+    "figuresLoading": "ガバナンス指標を読み込んでいます…",
+    "concentration": "投票力の集中度",
+    "concentrationNote": "DRepに委任された投票力のうち、上位のDRepが占める割合",
+    "top": "上位{count}",
+    "addresses": "DRepに委任しているアドレス",
+    "turnout": "DRepの投票率",
+    "turnoutNote": "直近{epochs}エポックに終了したガバナンスアクションで、アクティブなDRepの投票力のうち投票した割合の平均",
+    "showAll": "すべての指標を表示",
+    "showFewer": "指標を一部のみ表示"
   }
 }

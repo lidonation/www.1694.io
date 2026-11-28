@@ -664,6 +664,15 @@
     "title": "DReps",
     "lead": "Delegated representatives vote on governance actions with the voting power delegated to them. Compare them here, open a profile to read their record, then delegate from the profile.",
     "what": "What is a DRep?",
-    "unavailable": "We could not load the DReps"
+    "unavailable": "We could not load the DReps",
+    "figuresLoading": "Loading governance figures…",
+    "concentration": "Voting power concentration",
+    "concentrationNote": "Share of the voting power delegated to DReps that the largest DReps hold",
+    "top": "Top {count}",
+    "addresses": "Addresses delegating to DReps",
+    "turnout": "DRep turnout",
+    "turnoutNote": "Share of active DRep voting power that voted, averaged over the governance actions that closed in the last {epochs} epochs",
+    "showAll": "Show all figures",
+    "showFewer": "Show fewer figures"
   }
 }

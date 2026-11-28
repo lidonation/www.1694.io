@@ -664,6 +664,15 @@
       "unclaimed": "Chưa nhận",
       "includeRetired": "Bao gồm DRep đã rút lui",
       "has_script": "Dùng script"
-    }
+    },
+    "figuresLoading": "Đang tải số liệu quản trị…",
+    "concentration": "Mức tập trung quyền biểu quyết",
+    "concentrationNote": "Tỷ lệ quyền biểu quyết đã ủy quyền cho DRep do các DRep lớn nhất nắm giữ",
+    "top": "Top {count}",
+    "addresses": "Địa chỉ ủy quyền cho DRep",
+    "turnout": "Tỷ lệ DRep tham gia",
+    "turnoutNote": "Tỷ lệ quyền biểu quyết của DRep đang hoạt động đã bỏ phiếu, tính trung bình trên các hành động quản trị kết thúc trong {epochs} epoch gần nhất",
+    "showAll": "Hiện tất cả số liệu",
+    "showFewer": "Hiện ít số liệu hơn"
   }
 }

@@ -1,4 +1,4 @@
-import DRepsMetrics from '@/components/atoms/DRepsMetrics';
+import { DirectoryFigures } from '@/components/directory/DirectoryFigures';
 import DRepTableSearch from '@/components/atoms/DRepTableSearch';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { cx, focusRing } from '@/components/ui/classes';
@@ -65,12 +65,9 @@ export default async function DRepListPage({
           {t('what')}
         </Link>
       </header>
-      <section
-        data-directory-slot="governance-figures"
-        className="overflow-x-auto"
-      >
+      <section data-directory-slot="governance-figures" className="min-w-0">
         <h2 className="sr-only">{t('figures')}</h2>
-        <DRepsMetrics />
+        <DirectoryFigures />
       </section>
       <section data-directory-slot="discovery-toolbar" className="min-w-0">
         <h2 className="sr-only">{t('filters')}</h2>
