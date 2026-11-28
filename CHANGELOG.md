@@ -12,6 +12,8 @@ changes.
 
 ### Fixed
 
+- Directory acceptance now checks 24-row pages, whole-page accessibility, browser-composited text contrast and discovery-to-profile journeys. Shortened-ID controls retain their visible ID in the accessible name, with the DRep name as descriptive context. Live Preview and human assistive-technology/zoom gates remain open (#300).
+
 - Suppress duplicate feature-branch push pipelines when an MR is open; superseded feature image builds are interruptible and publish only pipeline-specific tags, while canonical shared-tag publishing and active deployments stay protected.
 
 ### Added

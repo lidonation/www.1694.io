@@ -68,7 +68,18 @@ describe('DRep nav opens the list, list links back to overview (issue 232)', () 
 for (const width of [375, 1280]) {
   it(`search/filter/sort/page/profile/Back retains the URL at ${width}px`, () => {
     cy.viewport(width, 900);
-    cy.intercept('GET', '**/dreps?*', { fixture: 'directoryAcceptance.json' });
+    cy.fixture<typeof import('../../fixtures/directoryAcceptance.json')>(
+      'directoryAcceptance.json',
+    ).then(({ page2, ...fixture }) => {
+      cy.intercept('GET', '**/dreps?*', (request) => {
+        const page = Number(new URL(request.url).searchParams.get('page') ?? 1);
+        request.reply({
+          ...fixture,
+          currentPage: page,
+          data: page === 2 ? page2.data : fixture.data,
+        });
+      });
+    });
     cy.intercept('GET', '**/dreps/*/voter', {
       view: 'drep1y2200we9c904un36tzaearntzzl63snffuul9qsk0te4utqfkke0w',
       type: 'scripted',

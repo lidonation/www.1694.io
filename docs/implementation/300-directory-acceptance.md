@@ -47,3 +47,96 @@ matrices are contextual, not extra implementation scope.
   raise an API follow-up if measured loading dominates the page change.
 - New browser cases run serially per browser context; independent package tests
   use six workers or fewer, never more than eight total.
+
+## Sixteen design decisions
+
+This audits spec 05 section 10 against the release baseline. "Built" describes
+implementation, not full human acceptance or a deployment of this branch.
+
+| Decision                           | Result                  | Evidence or remaining limit                                                                      |
+| ---------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------ |
+| 1. DReps title and lead            | Built                   | DirectoryFrame, directoryFrame browser spec                                                      |
+| 2. Five governance figures         | Built                   | DirectoryFigures, directoryFigures browser spec; unknown source values stay unknown              |
+| 3. Row from 1024 px, sheet below   | Built                   | DirectoryToolbar; 375/1280 journeys and breakpoint tests                                         |
+| 4. Named sort and heading sort     | Built                   | Toolbar and directoryList browser specs; URL sort preserved                                      |
+| 5. Cards/table breakpoints         | Built                   | 320/375/390/768/1024/1280 acceptance plus existing 767/1023 boundary cases                       |
+| 6. URL alone owns state            | Built                   | directoryState unit tests, toolbar tests and Back URL journey; no remembered filter restoration  |
+| 7. Votes figure, plain name link   | Built                   | DRepsTable and 24-row acceptance fixture                                                         |
+| 8. Read full ID in place           | Built                   | DirectoryDRepId browser/unit tests; keyboard panel and selectable ID                             |
+| 9. Row-local announced copy        | Built                   | directoryId and DirectoryDRepId tests; actual AT announcement still a human gate                 |
+| 10. Automatic-option explanation   | Built                   | Both automatic options in acceptance fixture; no person-only ID controls                         |
+| 11. Designed paging/empty/error    | Built                   | directoryStates browser spec; recovery actions and whole-page axe                                |
+| 12. Flag stale data                | Built with source limit | Existing freshness tests; Preview reported unavailable update time, not invented freshness       |
+| 13. Unavailable versus absent name | Built                   | metadataStatus fixture and directoryStates 4/5-of-page warning boundary                          |
+| 14. One ellipsis, 13/5 ID          | Built                   | drepListIdentity unit tests and directoryId browser spec                                         |
+| 15. Automatic row theme            | Built                   | Both themes and browser-composited automatic-row contrast                                        |
+| 16. Your DRep or off-page note     | Built                   | directoryDelegation and session-isolated contrast fixtures; real-wallet acceptance remains human |
+
+## Reproduction
+
+Run from `frontend` with the repository's pinned Node and pnpm versions:
+
+```sh
+pnpm test:directory-browser
+DIRECTORY_SPEC=cypress/fixturesBrowser/directoryAcceptance.cy.ts pnpm test:directory-browser
+```
+
+The default command builds production code and runs all dedicated directory
+specs with zero retries. Its loopback API has separate known/unknown profile
+responses, a 24-row first page and a distinct second page. The existing smaller
+fixtures remain independent. `DIRECTORY_SPEC` narrows a diagnostic run only;
+there is no retained build-skipping option.
+
+The optional public audit is not part of ordinary offline CI. Read the current
+Preview deployment SHA from GitLab first, then set it explicitly:
+
+```sh
+DIRECTORY_PREVIEW_DEPLOYMENT_SHA=<recorded-40-character-sha> pnpm test:directory-preview
+```
+
+It makes public reads only, uses no wallet/session credentials, captures API
+elapsed time/count/size, checks raw English/German metadata and anchors, then
+runs the real-data viewport matrix. Output goes to the ignored
+`cypress/results/directory-preview/`, or `DIRECTORY_EVIDENCE_DIR`. Any failure
+keeps a nonzero exit; the runner gathers remaining evidence rather than hiding
+an early failure. A deployment record is not an attestation of running image
+contents. Record a changed deployment separately, never overwrite its evidence
+with a passing result attributed to the earlier SHA.
+
+For the ordinary active Chrome suite, use the repository's production runner
+from the repository root:
+
+```sh
+node ci/run-browser-tests.mjs
+```
+
+This uses its existing active inventory and configured retry policy. It is not
+remote CI. The dedicated suite covers additional fixed-fixture states outside
+that inventory. Viewports emulate layout sizes, not physical mobile devices.
+
+## Verification boundaries
+
+- The dedicated production run passed 108/108. A final focused acceptance run
+  passed 24/24 after strengthening the contrast guard to prove a normal sample
+  passes before transparent currency text fails at the 4.5:1 threshold.
+- Whole-page axe covers the shell as well as the directory in default, filtered,
+  empty and error states, in light and dark. It found a label-in-name mismatch on
+  named shortened-ID triggers. The visible ID now directly names that control;
+  the DRep name is secondary descriptive context. Copy behavior is unchanged.
+- Contrast uses browser-resolved colors composited through actual ancestor
+  backgrounds on a canvas, including alpha tints and visible currency glyphs
+  hidden from the accessibility tree. Background images or opacity groups fail
+  closed and require pixel inspection. This is not a token-only check or an
+  assertion about antialiased glyph-edge pixels.
+- Search, filter, sort, distinct page data, profile entry and Browser Back retain
+  the URL at phone and desktop sizes. #298's breadcrumb, return-row focus and
+  saved scroll-position behavior are not supplied by these assertions.
+- Native 200%/400% zoom, browser text-only enlargement, VoiceOver and NVDA remain
+  unverified. Do not replace these with viewport resizing, CSS scale or axe.
+- No performance percentile or agreed speed budget is claimed. The observed API
+  reads overlap the five-second server directory timeout. A follow-up draft is
+  prepared for a human; API optimization and remote infrastructure changes are
+  outside this change.
+- No indexation policy changes, wallet transactions, manual deployments or
+  remote CI retries/watches were performed. Keep the MR Draft while these
+  acceptance limits remain.

@@ -77,7 +77,9 @@ for (const row of [
       bech32.encode('drep', bech32.toWords(raw.slice(-28)), 128),
       row,
     );
-  } catch {}
+  } catch {
+    // The older missing-name fixture deliberately has a noncanonical ID.
+  }
 }
 const requests = [];
 let outage = false;
