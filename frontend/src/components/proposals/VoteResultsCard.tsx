@@ -1,9 +1,14 @@
 'use client';
-import { AdaAmount, TimeOfDay, DateValue } from '@/components/formatting/Values';
+import {
+  AdaAmount,
+  TimeOfDay,
+  DateValue,
+} from '@/components/formatting/Values';
 import ThumbUp from '@mui/icons-material/ThumbUp';
 import ThumbDown from '@mui/icons-material/ThumbDown';
 import { Box, Button, Typography } from '@mui/material';
-import { lovelaceToAda, scrollToElement } from '@/lib';
+import { scrollToElement } from '@/lib';
+import { lovelaceAdaValue } from '@/lib/valueFormatters';
 import { usePollVotes } from '@/hooks/usePollVotes';
 import { KeyboardArrowDown, KeyboardArrowUp } from '@mui/icons-material';
 import { useState } from 'react';
@@ -58,7 +63,7 @@ export default function VoteResultsCard({
   const noLabel = noPercentage === null ? 'Unknown' : `${noPercentage}%`;
 
   const formatVotingPower = (power: number | string | null | undefined) => {
-    const ada = lovelaceToAda(power);
+    const ada = lovelaceAdaValue(power);
     if (ada === null) return 'Unknown';
     return <AdaAmount value={ada} />;
   };
@@ -125,7 +130,7 @@ export default function VoteResultsCard({
                     className="text-black"
                     sx={{ fontWeight: 600, fontSize: 14 }}
                   >
-                    ₳ {formatVotingPower(voteData?.totalYesPower)}
+                    {formatVotingPower(voteData?.totalYesPower)}
                   </Typography>
                   ({yesLabel})
                 </Typography>
@@ -143,7 +148,7 @@ export default function VoteResultsCard({
                 {hasVoteCounts ? noCount : 'Unknown'} -{' '}
                 <span className="text-sm text-gray-400">
                   <span className="font-bold text-black">
-                    ₳ {formatVotingPower(voteData?.totalNoPower)}
+                    {formatVotingPower(voteData?.totalNoPower)}
                   </span>
                   ({noLabel})
                 </span>
@@ -164,7 +169,7 @@ export default function VoteResultsCard({
               Total Participate Stake
             </Typography>
             <Typography sx={{ fontSize: 24 }}>
-              ₳ {formatVotingPower(voteData?.totalVotingPower)}
+              {formatVotingPower(voteData?.totalVotingPower)}
             </Typography>
           </Box>
         )}

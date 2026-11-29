@@ -229,7 +229,6 @@ export function MetricsSource({
   now: number;
 }) {
   const t = useTranslations('homeOpening');
-  const format = useFormatter();
   const updatedAt = metrics?.updatedAt ? Date.parse(metrics.updatedAt) : NaN;
   const epoch = typeof metrics?.epoch === 'number' ? metrics.epoch : null;
   const dated =

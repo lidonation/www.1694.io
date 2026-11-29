@@ -1,5 +1,9 @@
 'use client';
-import { DateValue, TimeOfDay, AdaAmount } from '@/components/formatting/Values';
+import {
+  DateValue,
+  TimeOfDay,
+  AdaAmount,
+} from '@/components/formatting/Values';
 import React, { useEffect, useState } from 'react';
 import { Box } from '@mui/material';
 import { keyframes } from '@emotion/react';
@@ -267,7 +271,9 @@ const DrepVoteTimelineCard = ({
             {
               <DateValue
                 value={item?.time_voted}
-                epoch={'voting_epoch' in item ? item.voting_epoch : undefined}
+                epoch={
+                  'voting_epoch' in item ? item.voting_epoch : item.epoch_no
+                }
               />
             }
           </span>
@@ -422,7 +428,7 @@ const DrepVoteTimelineCard = ({
           <>
             <DateValue
               value={item?.time_voted}
-              epoch={'voting_epoch' in item ? item.voting_epoch : undefined}
+              epoch={'voting_epoch' in item ? item.voting_epoch : item.epoch_no}
             />{' '}
             · <TimeOfDay value={item?.time_voted} />
           </>

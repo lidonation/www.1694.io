@@ -1,12 +1,8 @@
 'use client';
+import { lovelaceAdaValue } from '@/lib/valueFormatters';
 import { AdaAmount } from '@/components/formatting/Values';
 import { useGetAdaHolderCurrentDelegationQuery } from '@/hooks/useGetAdaHolderCurrentDelegationQuery';
-import {
-  convertHexToCIP129,
-  lovelaceToAda,
-  handleCopyText,
-  shortenAddress,
-} from '@/lib';
+import { convertHexToCIP129, handleCopyText, shortenAddress } from '@/lib';
 import { Box, IconButton, Tooltip, Typography } from '@mui/material';
 import ViewDRepTableBtn from './ViewDRepTableButton';
 import Button from '../atoms/Button';
@@ -112,7 +108,7 @@ export const DelegatedTo = ({ className }: DelegatedToProps) => {
                 sx={{ fontSize: '0.75rem', fontWeight: 600 }}
               >
                 <AdaAmount
-                  value={lovelaceToAda(dRep?.voting_power)}
+                  value={lovelaceAdaValue(dRep?.voting_power)}
                   context="headline"
                 />
               </Typography>

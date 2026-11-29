@@ -166,8 +166,8 @@ export default function DrepTimelineDesktop({
                       Registered, Epoch {item?.epochNo}
                     </p>
                     <p className="text-[10px] font-medium text-gray-400">
-                      <DateValue value={item.timestamp} /> ·{' '}
-                      <TimeOfDay value={item.timestamp} />
+                      <DateValue value={item.timestamp} epoch={item.epochNo} />{' '}
+                      · <TimeOfDay value={item.timestamp} />
                     </p>
                   </div>
                   <ExplorerLink

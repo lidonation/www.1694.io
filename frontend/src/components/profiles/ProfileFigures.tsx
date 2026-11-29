@@ -111,7 +111,10 @@ function Figure({
   let amountText: ReactNode = states('notAvailable');
   if (amount !== null)
     amountText = ada ? (
-      <AdaAmount value={amount} context="headline" />
+      <AdaAmount
+        value={typeof value === 'string' ? value : amount}
+        context="headline"
+      />
     ) : (
       number.format(amount)
     );

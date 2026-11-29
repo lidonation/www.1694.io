@@ -1,10 +1,15 @@
 'use client';
-import { DateValue, TimeOfDay, AdaAmount } from '@/components/formatting/Values';
+import { lovelaceAdaValue } from '@/lib/valueFormatters';
+import {
+  DateValue,
+  TimeOfDay,
+  AdaAmount,
+} from '@/components/formatting/Values';
 import { ExplorerLink } from '@/components/ui/ExternalLink';
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import ArrowRightIcon from './svgs/ArrowRightIcon';
-import { convertHexToCIP129, lovelaceToAda, shortenAddress } from '@/lib';
+import { convertHexToCIP129, shortenAddress } from '@/lib';
 import { DelegationData } from '../../../types/api';
 
 const useResponsiveLengths = () => {
@@ -98,7 +103,7 @@ const DrepDelegatorCard = ({ item }: { item: DelegationData }) => {
   const isCurrentTargetDRep = current_drep === target_drep;
   const isLeaving = item.eventType === 'undelegation';
   const stakeAda =
-    Number(total_stake) > 0 ? lovelaceToAda(Number(total_stake)) : null;
+    Number(total_stake) > 0 ? lovelaceAdaValue(total_stake) : null;
 
   return (
     <div className="flex w-full flex-col gap-2 text-center">

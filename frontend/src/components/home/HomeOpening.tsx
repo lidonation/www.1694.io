@@ -41,8 +41,8 @@ function RefetchButton({
 }
 
 export function GovernanceOutlook() {
-  const t = useTranslations('homeOpening');
   const format = useFormatter();
+  const t = useTranslations('homeOpening');
   const {
     metrics,
     isMetricsLoading: loading,

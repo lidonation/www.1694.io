@@ -133,11 +133,21 @@ const DRepTimeline = ({ drep }: { drep: any }) => {
                   >
                     Showing results from{' '}
                     <span className="font-semibold">
-                      {<DateValue value={new Date(oldestTime).getTime()} />}
+                      {
+                        <DateValue
+                          value={oldestTime}
+                          epoch={lastEpoch?.epochNo}
+                        />
+                      }
                     </span>{' '}
                     to{' '}
                     <span className="font-semibold">
-                      {<DateValue value={new Date(latestTime).getTime()} />}
+                      {
+                        <DateValue
+                          value={latestTime}
+                          epoch={firstEpoch?.epochNo}
+                        />
+                      }
                     </span>
                   </Typography>
                 )}
