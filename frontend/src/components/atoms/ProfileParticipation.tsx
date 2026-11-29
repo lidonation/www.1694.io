@@ -22,7 +22,6 @@ export function ProfileParticipation({
     return <p>{t('automaticParticipation')}</p>;
   if (loading) return <p>{t('loadingParticipation')}</p>;
   if (failed) return <p>{t('failedParticipation')}</p>;
-  const valid = availableParticipation(data);
   const reasons = {
     no_closed_actions: 'noClosed',
     registration_unavailable: 'registrationUnavailable',
@@ -32,11 +31,11 @@ export function ProfileParticipation({
     typeof data?.reason === 'string' && Object.hasOwn(reasons, data.reason)
       ? reasons[data.reason as keyof typeof reasons]
       : null;
-  if (!valid)
+  if (!availableParticipation(data))
     return (
       <p>
-        {t('participation')} {t('window')}: {states('notAvailable')}
-        {reason ? ` — ${t(reason)}` : '.'}
+        {t('participationUnavailable', { state: states('notAvailable') })}
+        {reason ? ` ${t(reason)}` : ''}
       </p>
     );
   return (
@@ -47,12 +46,12 @@ export function ProfileParticipation({
           style: 'percent',
           minimumFractionDigits: 2,
           maximumFractionDigits: 2,
-        }).format(data.rate! / 100)}
+        }).format(data.rate / 100)}
       </p>
       <p className="type-caption">
         {t('actions', {
-          voted: number.format(data.participation!),
-          total: number.format(data.total_actions!),
+          voted: number.format(data.participation),
+          total: number.format(data.total_actions),
         })}
       </p>
       {data.window.registration_epoch !== null && (
@@ -64,8 +63,8 @@ export function ProfileParticipation({
       )}
       <progress
         className="w-full max-w-[200px]"
-        value={data.participation!}
-        max={data.total_actions!}
+        value={data.participation}
+        max={data.total_actions}
         aria-hidden="true"
       />
     </div>
