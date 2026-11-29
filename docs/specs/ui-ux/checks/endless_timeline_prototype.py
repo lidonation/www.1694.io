@@ -40,6 +40,21 @@ def finish_load(page):
     )
 
 
+CONTRAST = r"""() => {
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=1;
+ const ctx=canvas.getContext('2d',{willReadFrequently:true});
+ const pixel=color=>{ctx.clearRect(0,0,1,1);ctx.fillStyle=color;ctx.fillRect(0,0,1,1);return [...ctx.getImageData(0,0,1,1).data].map((v,i)=>i===3?v/255:v)};
+ const over=(a,b)=>[0,1,2].map(i=>a[i]*a[3]+b[i]*(1-a[3])).concat(1);
+ const background=el=>{if(!el)return [255,255,255,1];const c=pixel(getComputedStyle(el).backgroundColor);return c[3]>=1?c:over(c,background(el.parentElement))};
+ const lum=c=>c.slice(0,3).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4}).reduce((n,v,i)=>n+v*[.2126,.7152,.0722][i],0);
+ let min=Infinity,checked=0;
+ for(const el of document.querySelectorAll('.epoch-head a,.end-line,.tools a,.tools button,.title,.quote,.origin,.when,#notice')){
+  if(!el.getClientRects().length)continue;const bg=background(el),fg=over(pixel(getComputedStyle(el).color),bg),a=lum(fg),b=lum(bg);min=Math.min(min,(Math.max(a,b)+.05)/(Math.min(a,b)+.05));checked++;
+ }
+ return {min,checked};
+}"""
+
+
 def assert_layout(page):
     result = page.evaluate("""() => ({
       overflow: document.documentElement.scrollWidth > innerWidth + 1,
@@ -52,6 +67,9 @@ def assert_layout(page):
         not result["overflow"] and not result["duplicateIds"] and not result["clipped"]
     ), result
     assert not page.errors, page.errors
+    contrast = page.evaluate(CONTRAST)
+    assert contrast["checked"] > 10 and contrast["min"] >= 4.5, contrast
+    result["textContrast"] = contrast
     return result
 
 
@@ -158,6 +176,13 @@ def main():
                 assert page.locator("#footer").evaluate(
                     "(e)=>document.activeElement===e"
                 )
+                page.locator("#pause").click()
+                assert not page.evaluate("timelineFixture.paused")
+                page.locator("#skip-footer").click()
+                assert page.evaluate("timelineFixture.paused")
+                assert page.locator("#footer").evaluate(
+                    "(e)=>document.activeElement===e"
+                )
                 assert_layout(page)
                 results.append(
                     {
@@ -237,6 +262,7 @@ def main():
                 )
                 page.locator("#latest").click()
                 assert "cursor=" not in page.url
+                page.wait_for_function('document.getElementById("latest").hidden')
                 page.close()
                 page = open_page(browser, width, theme, "cursor=570&state=start")
                 assert "Start of the record" in page.locator("#older-line").inner_text()

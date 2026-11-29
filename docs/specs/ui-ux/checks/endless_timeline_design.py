@@ -1,0 +1,120 @@
+"""Read-only #454 native state acceptance against saved get-page JSON.
+Usage: python3 endless_timeline_design.py page16.json boards-manifest.json
+This is structural evidence, never a substitute for native rendering or approval.
+"""
+
+import json
+import re
+import sys
+from pathlib import Path
+
+if not __debug__:
+    raise RuntimeError("Acceptance checks require assertions; do not run with -O")
+
+Z = "00000000-0000-0000-0000-000000000000"
+
+
+def text(node):
+    return node.get("text", "") + "".join(text(c) for c in node.get("children", []))
+
+
+def walk(objects, id):
+    yield objects[id]
+    for child in objects[id].get("shapes", []):
+        yield from walk(objects, child)
+
+
+def check(page, manifest):
+    objects = page["objects"]
+    expected = {
+        (state, width, "light")
+        for state in (
+            "older-loading",
+            "older-error",
+            "newer-loading",
+            "newer-error",
+            "shared",
+            "unknown",
+            "sticky",
+            "start",
+        )
+        for width in (1280, 768, 375)
+    } | {("main", 1280, "dark"), ("decisions", 1280, "light")}
+    actual = {(b["state"], b["width"], b["theme"]) for b in manifest["boards"]}
+    assert actual == expected and len(manifest["boards"]) == 26, (actual, expected)
+    required = {
+        "older-loading": "Loading older epochs",
+        "older-error": "Could not load older epochs. Try again",
+        "newer-loading": "Loading newer epochs",
+        "newer-error": "Could not load newer epochs. Try again",
+        "shared": "Back to latest",
+        "unknown": "Showing nearest later epoch",
+        "sticky": "stays until epoch 593 pushes it out",
+        "start": "Start of the record",
+        "decisions": "Awaiting Darlington",
+        "main": "Older epochs load here.",
+    }
+    for board in manifest["boards"]:
+        root = objects[board["id"]]
+        nodes = list(walk(objects, board["id"]))
+        words = " ".join(
+            text(o.get("content", {})) for o in nodes if o.get("type") == "text"
+        )
+        assert required[board["state"]] in words, board
+        assert root["width"] == board["width"] and root["parentId"] == Z, board
+        assert len(nodes) == board["nativeObjects"], (
+            board["id"],
+            len(nodes),
+            board["nativeObjects"],
+        )
+        # A sticky state is intentionally a viewport crop. Other new boards cannot hide text off-board.
+        if board["state"] != "sticky":
+            for obj in nodes:
+                if (
+                    obj.get("type") != "text"
+                    or obj.get("hidden")
+                    or min(obj["width"], obj["height"]) <= 1
+                ):
+                    continue
+                assert (
+                    obj["x"] >= root["x"] - 0.1
+                    and obj["x"] + obj["width"] <= root["x"] + root["width"] + 0.1
+                ), (board["name"], obj["name"], "x")
+                assert (
+                    obj["y"] >= root["y"] - 0.1
+                    and obj["y"] + obj["height"] <= root["y"] + root["height"] + 0.1
+                ), (board["name"], obj["name"], "y")
+    for obj in objects.values():
+        for child in obj.get("shapes", []):
+            assert child in objects and objects[child]["parentId"] == obj["id"], (
+                obj["id"],
+                child,
+            )
+    for id in manifest["updatedExistingBoards"]:
+        words = " ".join(
+            text(o.get("content", {}))
+            for o in walk(objects, id)
+            if o.get("type") == "text"
+        )
+        assert not re.search(r"Load (older|newer) activity", words), objects[id]["name"]
+    return dict(
+        status="pass",
+        newBoards=len(manifest["boards"]),
+        updatedExistingBoards=len(manifest["updatedExistingBoards"]),
+        objects=len(objects),
+        approval="not granted",
+    )
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 3:
+        raise SystemExit(__doc__)
+    print(
+        json.dumps(
+            check(
+                json.loads(Path(sys.argv[1]).read_text()),
+                json.loads(Path(sys.argv[2]).read_text()),
+            ),
+            indent=2,
+        )
+    )

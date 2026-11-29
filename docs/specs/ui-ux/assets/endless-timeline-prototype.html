@@ -5,6 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>#454 Endless Timeline prototype</title>
     <style>
+      /* Noto Sans, SIL Open Font License 1.1. Ada-sign-only subset from the project font. */
+      @font-face {
+        font-family: "Noto Sans Ada";
+        font-weight: 100 900;
+        font-display: block;
+        unicode-range: U+20B3;
+        src: url(data:font/woff2;base64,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)
+          format("woff2");
+      }
+
       @font-face {
         font-family: "Source Sans 3";
         font-weight: 200 900;
@@ -83,7 +93,8 @@
         white-space: nowrap;
       }
       .mono {
-        font-family: "Source Code Pro", ui-monospace, monospace;
+        font-family:
+          "Noto Sans Ada", "Source Code Pro", ui-monospace, monospace;
       }
       a,
       .linkbtn {
@@ -1321,6 +1332,7 @@
             : ([...available].reverse().find((e) => e > requested) ?? newest)
           : newest;
       const openedAt = q.has("cursor");
+      let positionOpening = openedAt;
       function fixture(epoch) {
         return ep(epoch, [
           V(
@@ -1455,7 +1467,7 @@
               : u.searchParams.set("cursor", epoch);
             history.replaceState(null, "", u);
             document.getElementById("latest").hidden =
-              epoch === newest && !openedAt;
+              epoch === newest && !positionOpening;
           },
           {
             rootMargin: `-${h + 1}px 0px -${Math.max(0, innerHeight - h - 3)}px 0px`,
@@ -1577,6 +1589,7 @@
         heading.focus({ preventScroll: true });
       }
       function goLatest() {
+        positionOpening = false;
         const u = new URL(location);
         u.searchParams.delete("cursor");
         u.searchParams.delete("state");
@@ -1636,6 +1649,7 @@
           u.searchParams.delete("cursor");
           u.searchParams.delete("state");
           history.replaceState(null, "", u);
+          positionOpening = false;
           initialize(newest);
           filters();
           document
@@ -1698,6 +1712,8 @@
         initialized = true;
         observe();
         window.__ready = true;
+        new ResizeObserver(observe).observe(document.getElementById("tools"));
+        window.addEventListener("resize", observe);
         window.timelineFixture = {
           load,
           setPaused,
