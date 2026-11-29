@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server';
 import { cache } from 'react';
 import { isLocale } from '@/constants/locales';
 import { getPublicDRep } from '@/services/requests/getPublicDRep';
+import { publicProfileName } from '@/components/profiles/profileIdentity';
 import { siteTitle } from './brandMetadata';
 import { profileDisplayName } from './drepDisplay';
 import { profileTabPath, type ProfileTab } from './profileTabs';
@@ -43,10 +44,31 @@ export async function profileTabMetadata(
       robots: { index: false, follow: true },
     };
   }
+  const name =
+    tab === 'profile'
+      ? publicProfileName(result.drep, t('profilePublic.noName'))
+      : profileDisplayName(result.drep, drepid);
+  const body = result.drep.metadata?.json_metadata?.body;
+  const rawBio = body?.bio || body?.objectives;
+  const bio =
+    typeof rawBio === 'string'
+      ? rawBio
+      : typeof rawBio?.['@value'] === 'string'
+        ? rawBio['@value']
+        : '';
+  const summary = bio
+    .replace(/<[^>]*>/g, '')
+    .replace(/[#*_`\[\]]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 240);
   return {
+    ...(tab === 'profile'
+      ? { description: t('profilePublic.description', { name, summary }) }
+      : {}),
     title: branded(
       t('profileFrame.metaTitle', {
-        name: profileDisplayName(result.drep, drepid),
+        name,
         tab: tabName,
       }),
     ),

@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import { ExternalMark } from '@/components/ui/ExternalMark';
 import { Button } from '@/components/ui/Button';
 import {
   LoadingPlaceholder,
@@ -43,11 +44,14 @@ function StatementHeading({ children }: { children?: ReactNode }) {
 export function ProfileDetails({
   state,
   onRetry,
+  sourceUrl,
 }: {
   state: MetadataState;
+  sourceUrl?: string | null;
   onRetry?: () => void;
 }) {
   const t = useTranslations('profileStates');
+  const publicText = useTranslations('profilePublic');
   if (state.kind === 'loading')
     return (
       <LoadingPlaceholder label={t('loadingDetails')}>
@@ -77,93 +81,130 @@ export function ProfileDetails({
         )}
       </StatePanel>
     );
+  const known = ['objectives', 'motivations', 'qualifications', 'bio'];
+  const hidden = new Set([
+    'image',
+    'givenName',
+    'dRepName',
+    'references',
+    ...known,
+  ]);
+  const other = Object.entries(state.body).filter(([key]) => !hidden.has(key));
+  const source = publicMetadataUrl(sourceUrl);
+  const statement = (key: string, value: unknown, heading: string) => (
+    <section key={key} className="min-w-0">
+      <h2 className="type-title-sm mb-2">{heading}</h2>
+      <ReactMarkdown
+        skipHtml
+        remarkPlugins={[remarkGfm]}
+        urlTransform={(url) => publicMetadataUrl(url) || ''}
+        components={{
+          h1: StatementHeading,
+          h2: StatementHeading,
+          h3: StatementHeading,
+          h4: StatementHeading,
+          h5: StatementHeading,
+          h6: StatementHeading,
+          a: ({ href, children }) =>
+            href ? (
+              <a
+                className="text-action-primary inline-flex max-w-full items-center gap-1 wrap-anywhere underline"
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer nofollow ugc"
+              >
+                <span className="min-w-0">{children}</span>
+                <ExternalMark />
+              </a>
+            ) : (
+              <span>{children}</span>
+            ),
+          img: ({ alt }) => <span>{alt}</span>,
+          table: ({ children }) => (
+            <div
+              className="max-w-full overflow-x-auto"
+              role="region"
+              aria-label={t('tableLabel')}
+              tabIndex={0}
+            >
+              <table>{children}</table>
+            </div>
+          ),
+        }}
+      >
+        {metadataText(value)}
+      </ReactMarkdown>
+    </section>
+  );
   return (
     <div className="flex min-w-0 flex-col gap-6 wrap-break-word [&_a]:wrap-anywhere [&_code]:wrap-anywhere [&_img]:max-w-full [&_pre]:whitespace-pre-wrap">
-      <p className="type-caption text-text-secondary">{t('provenance')}</p>
-      {Object.entries(state.body)
-        .filter(
-          ([key]) =>
-            !['image', 'paymentAddress', 'givenName', 'dRepName'].includes(key),
-        )
-        .map(([key, value]) => (
-          <section key={key} className="min-w-0">
-            <h2 className="type-title-sm mb-2">
-              {key
-                .replace(/([A-Z])/g, ' $1')
-                .replace(/^./, (c) => c.toUpperCase())}
-            </h2>
-            {key === 'references' && Array.isArray(value) ? (
-              <ul className="flex min-w-0 flex-col gap-3">
-                {value.map((reference, index) => {
-                  const label = metadataText(reference?.label);
-                  const raw = metadataText(reference?.uri);
-                  const url = publicMetadataUrl(raw);
-                  return (
-                    <li
-                      key={`${raw}-${index}`}
-                      className="min-w-0 wrap-anywhere"
-                    >
-                      {url ? (
-                        <a
-                          className="text-action-primary underline"
-                          href={url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          {label || raw}
-                        </a>
-                      ) : (
-                        <span>
-                          {label} {raw}
-                        </span>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            ) : (
-              <ReactMarkdown
-                skipHtml
-                remarkPlugins={[remarkGfm]}
-                urlTransform={(url) => publicMetadataUrl(url) || ''}
-                components={{
-                  h1: StatementHeading,
-                  h2: StatementHeading,
-                  h3: StatementHeading,
-                  h4: StatementHeading,
-                  h5: StatementHeading,
-                  h6: StatementHeading,
-                  a: ({ href, children }) =>
-                    href ? (
+      {known
+        .filter((key) => metadataText(state.body[key]).trim())
+        .map((key) => statement(key, state.body[key], publicText(key)))}
+      {other.length > 0 && (
+        <section className="flex min-w-0 flex-col gap-4">
+          <h2 className="type-title-sm">{publicText('otherDetails')}</h2>
+          {other.map(([key, value]) => (
+            <div key={key} className="min-w-0">
+              <h3 className="type-label mb-2 wrap-anywhere">{key}</h3>
+              <p className="wrap-anywhere whitespace-pre-wrap">
+                {typeof value === 'object'
+                  ? JSON.stringify(value, null, 2)
+                  : String(value ?? '')}
+              </p>
+            </div>
+          ))}
+        </section>
+      )}
+      {Array.isArray(state.body.references) &&
+        state.body.references.length > 0 && (
+          <section className="min-w-0">
+            <h2 className="type-title-sm mb-3">{publicText('links')}</h2>
+            <ul className="flex min-w-0 flex-col gap-3">
+              {state.body.references.map((reference, index) => {
+                const label = metadataText(reference?.label);
+                const raw = metadataText(reference?.uri);
+                const url = publicMetadataUrl(raw);
+                return (
+                  <li key={index} className="min-w-0 wrap-anywhere">
+                    {url ? (
                       <a
-                        className="text-action-primary underline"
-                        href={href}
+                        className="text-action-primary inline-flex max-w-full items-start gap-1 underline"
+                        href={url}
                         target="_blank"
                         rel="noopener noreferrer nofollow ugc"
                       >
-                        {children}
+                        <span className="min-w-0">
+                          {label && <span className="block">{label}</span>}
+                          <span>{raw}</span>
+                        </span>
+                        <ExternalMark />
                       </a>
                     ) : (
-                      <span>{children}</span>
-                    ),
-                  img: ({ alt }) => <span>{alt}</span>,
-                  table: ({ children }) => (
-                    <div
-                      className="max-w-full overflow-x-auto"
-                      role="region"
-                      aria-label={t('tableLabel')}
-                      tabIndex={0}
-                    >
-                      <table>{children}</table>
-                    </div>
-                  ),
-                }}
-              >
-                {metadataText(value)}
-              </ReactMarkdown>
-            )}
+                      <span>
+                        {label} {raw}
+                      </span>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
           </section>
-        ))}
+        )}
+      <footer className="type-body-small text-text-secondary flex min-w-0 flex-col gap-3">
+        <p>{publicText('provenance')}</p>
+        {source && (
+          <a
+            className="text-action-primary inline-flex items-center gap-1 self-start underline"
+            href={source}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span>{publicText('viewMetadata')}</span>
+            <ExternalMark />
+          </a>
+        )}
+      </footer>
     </div>
   );
 }

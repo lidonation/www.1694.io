@@ -93,7 +93,7 @@ describe('profile API consumers', () => {
 });
 
 it('renders scoped participation with text rather than making the bar the only content', () => {
-  const { rerender } = renderUi(
+  const { unmount } = renderUi(
     <ProfileParticipation
       loading={false}
       data={{
@@ -106,13 +106,13 @@ it('renders scoped participation with text rather than making the bar the only c
       }}
     />,
   );
-  expect(
-    screen.getByText('Participation since registration'),
-  ).toBeInTheDocument();
-  expect(screen.getByText('3 of 4 actions · 75.00%')).toBeInTheDocument();
+  expect(screen.getByText('since registration')).toBeInTheDocument();
+  expect(screen.getByText('3 of 4 actions')).toBeInTheDocument();
+  expect(screen.getByText('75.00%')).toBeInTheDocument();
   expect(screen.getByText('Registered in epoch 500')).toBeInTheDocument();
   expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
-  rerender(
+  unmount();
+  const next = renderUi(
     <ProfileParticipation
       loading={false}
       data={{
@@ -127,9 +127,11 @@ it('renders scoped participation with text rather than making the bar the only c
   );
   expect(screen.getByText(/Not available/)).toBeInTheDocument();
   expect(screen.queryByText(/0%|NaN|Infinity/)).not.toBeInTheDocument();
-  rerender(<ProfileParticipation loading={false} failed />);
+  next.unmount();
+  const failure = renderUi(<ProfileParticipation loading={false} failed />);
   expect(screen.getByText('Participation could not load.')).toBeInTheDocument();
-  rerender(<ProfileParticipation loading={false} automatic />);
+  failure.unmount();
+  renderUi(<ProfileParticipation loading={false} automatic />);
   expect(
     screen.getByText('Automatic options have no participation figure.'),
   ).toBeInTheDocument();

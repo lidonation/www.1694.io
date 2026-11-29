@@ -12,13 +12,17 @@ import {
   Skeleton,
 } from '@/components/ui/LoadingPlaceholder';
 import DirectoryDRepId from '@/components/molecules/DirectoryDRepId';
-import { convertHexToCIP129, formatAsCurrency } from '@/lib';
+import { convertHexToCIP129 } from '@/lib';
 import { urls } from '@/constants/urls';
 import {
   metadataText,
   ProfileDetails,
   publicMetadataUrl,
 } from './ProfileDetails';
+import { ProfileFigures } from './ProfileFigures';
+import { ProfileTreasury } from './ProfileTreasury';
+import { ProfileParticipation } from '@/components/atoms/ProfileParticipation';
+import { authoredProfileName } from './profileIdentity';
 import { profileKind, type MetadataState } from './profileStates';
 
 function ProfilePicture({ src, name }: { src: string | null; name: string }) {
@@ -29,9 +33,9 @@ function ProfilePicture({ src, name }: { src: string | null; name: string }) {
       .trim()
       .split(/\s+/)
       .slice(0, 2)
-      .map((word) => word[0])
+      .map((word) => Array.from(word)[0])
       .join('')
-      .toUpperCase() || 'DR';
+      .toUpperCase() || '—';
   return (
     <div className="bg-surface-sunken text-text-secondary flex size-28 shrink-0 items-center justify-center overflow-hidden rounded-xl text-3xl">
       {src && !broken ? (
@@ -55,7 +59,7 @@ export function ProfileChainLoading() {
   return (
     <div
       data-profile-loading=""
-      className="relative grid min-w-0 gap-6 py-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]"
+      className="relative grid min-w-0 gap-6 py-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]"
     >
       <LoadingPlaceholder label={t('loadingChain')}>
         <Skeleton className="size-28" />
@@ -103,12 +107,19 @@ export function DRepProfile({
     : publicMetadataUrl(imageValue);
   return (
     <article
-      className="text-text-primary grid min-w-0 gap-6 py-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]"
+      className="text-text-primary grid min-w-0 gap-6 py-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]"
       data-profile-kind={kind}
     >
-      <div className="flex min-w-0 flex-col items-start gap-5 wrap-anywhere">
+      <div className="flex min-w-0 flex-col items-start gap-5 wrap-anywhere lg:col-span-2">
         {!automatic && (
-          <ProfilePicture key={image || ''} src={image} name={name} />
+          <ProfilePicture
+            key={`${image || ''}-${name}`}
+            src={image}
+            name={authoredProfileName({
+              ...drep,
+              metadata: { json_metadata: { body } },
+            })}
+          />
         )}
         <div className="flex flex-wrap gap-2">
           <Badge kind={drep.retired || !drep.active ? 'neutral' : 'success'}>
@@ -149,28 +160,16 @@ export function DRepProfile({
             <DirectoryDRepId id={drep.view || ''} name={name} />
           </section>
         )}
-        <dl className="grid w-full min-w-0 grid-cols-2 gap-4">
-          {(
-            [
-              [t('votingPower'), drep.voting_power, true],
-              [t('liveStake'), drep.live_stake, true],
-              [t('delegators'), drep.delegation_vote_count, false],
-            ] as const
-          ).map(([label, value, ada]) => (
-            <div key={label} className="min-w-0">
-              <dt className="type-caption text-text-secondary">{label}</dt>
-              <dd className="type-title-sm">
-                {value == null ||
-                value === '' ||
-                !Number.isFinite(Number(value))
-                  ? t('notAvailable')
-                  : `${ada ? '₳ ' : ''}${formatAsCurrency(value)}`}
-              </dd>
-            </div>
-          ))}
-        </dl>
-        {!automatic && participation}
         {!automatic && !scripted && ownerContent}
+      </div>
+      <div className="border-border-subtle min-w-0 border-y py-6 lg:col-span-2">
+        <ProfileFigures
+          drep={drep}
+          automatic={automatic}
+          participation={
+            participation || <ProfileParticipation loading={false} />
+          }
+        />
       </div>
       <div className="bg-surface-raised border-border-subtle min-w-0 rounded-xl border p-5">
         {automatic ? (
@@ -183,9 +182,16 @@ export function DRepProfile({
             </p>
           </section>
         ) : (
-          <ProfileDetails state={metadataState} onRetry={onRetryMetadata} />
+          <ProfileDetails
+            state={metadataState}
+            onRetry={onRetryMetadata}
+            sourceUrl={drep.metadata_url || drep.metadata?.url}
+          />
         )}
       </div>
+      {!automatic && !drep.retired && (
+        <ProfileTreasury treasury={drep.profile_metrics?.treasury} />
+      )}
     </article>
   );
 }

@@ -1,3 +1,5 @@
+'use client';
+import { useLocale, useTranslations } from 'next-intl';
 import type { DRepParticipation } from '../../../types/profile-api';
 
 export function ProfileParticipation({
@@ -11,31 +13,66 @@ export function ProfileParticipation({
   failed?: boolean;
   automatic?: boolean;
 }) {
+  const t = useTranslations('profilePublic'),
+    states = useTranslations('profileStates');
+  const locale = useLocale();
+  const number = new Intl.NumberFormat(locale);
   if (automatic || data?.reason === 'automatic_option')
-    return <p>Automatic options have no participation figure.</p>;
-  if (loading) return <p>Loading participation…</p>;
-  if (failed) return <p>Participation could not load.</p>;
-  if (typeof data?.rate !== 'number')
+    return <p>{t('automaticParticipation')}</p>;
+  if (loading) return <p>{t('loadingParticipation')}</p>;
+  if (failed) return <p>{t('failedParticipation')}</p>;
+  const valid =
+    data &&
+    data.reason === null &&
+    Number.isSafeInteger(data.total_actions) &&
+    data.total_actions! > 0 &&
+    Number.isSafeInteger(data.participation) &&
+    data.participation! >= 0 &&
+    data.participation! <= data.total_actions! &&
+    typeof data.rate === 'number' &&
+    Number.isFinite(data.rate) &&
+    data.rate >= 0 &&
+    data.rate <= 100;
+  if (!valid)
     return (
       <p>
-        Participation since registration: Not available
+        {t('participation')} {t('window')}: {states('notAvailable')}
         {data?.reason === 'no_closed_actions'
-          ? ' — no governance action has closed in this window.'
-          : '.'}
+          ? ` — ${t('noClosed')}`
+          : data?.reason === 'registration_unavailable'
+            ? ` — ${t('registrationUnavailable')}`
+            : data?.reason === 'unknown_drep'
+              ? ` — ${t('unknownDRep')}`
+              : '.'}
       </p>
     );
   return (
-    <div>
-      <p>Participation since registration</p>
-      <p>
-        {data.participation} of {data.total_actions} actions ·{' '}
-        {data.rate.toFixed(2)}%
+    <div className="flex min-w-0 flex-col gap-1">
+      <p className="type-caption text-text-secondary">{t('window')}</p>
+      <p className="type-title-sm">
+        {new Intl.NumberFormat(locale, {
+          style: 'percent',
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        }).format(data.rate! / 100)}
       </p>
-      <p>Registered in epoch {data.window.registration_epoch}</p>
+      <p className="type-caption">
+        {t('actions', {
+          voted: number.format(data.participation!),
+          total: number.format(data.total_actions!),
+        })}
+      </p>
+      {data.window.registration_epoch !== null && (
+        <p className="type-caption text-text-secondary">
+          {t('registeredEpoch', {
+            epoch: number.format(data.window.registration_epoch),
+          })}
+        </p>
+      )}
       <progress
         className="w-full max-w-[200px]"
-        value={data.rate}
-        max={100}
+        value={data.participation!}
+        max={data.total_actions!}
         aria-hidden="true"
       />
     </div>

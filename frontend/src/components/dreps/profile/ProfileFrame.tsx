@@ -17,7 +17,7 @@ import { useGetSingleDRepQuery } from '@/hooks/useGetSingleDRepQuery';
 import { useProfileOwnership } from '@/hooks/useProfileOwnership';
 import { useDirectoryReturn } from '@/hooks/useDirectoryReturn';
 import { profileKind } from '@/components/profiles/profileStates';
-import { profileDisplayName } from '@/lib/drepDisplay';
+import { publicProfileName } from '@/components/profiles/profileIdentity';
 import { profileTabFromPath } from '@/lib/profileTabs';
 import { Link } from '@/navigation';
 import type { SingleDRep } from '../../../../types/api';
@@ -36,6 +36,7 @@ export function ProfileFrame({
   children: ReactNode;
 }) {
   const t = useTranslations('profileFrame');
+  const profileText = useTranslations('profilePublic');
   const system = useTranslations('system');
   const pathname = usePathname();
   const [barOpen, setBarOpen] = useState(false);
@@ -45,7 +46,11 @@ export function ProfileFrame({
   );
   // A record without metadata has it fetched apart, as the profile card does.
   const { metadata } = useGetDRepMetadataQuery(
-    dRep && !dRep.metadata ? drepId : '',
+    dRep &&
+      profileKind(dRep) !== 'automatic' &&
+      dRep.metadata?.json_metadata == null
+      ? drepId
+      : '',
   );
   const ownership = useProfileOwnership(drepId);
   // The list view this DRep was opened from in this tab (#298); following
@@ -57,11 +62,11 @@ export function ProfileFrame({
     return <UnknownDRep key={drepId} />;
 
   const tab = profileTabFromPath(pathname);
-  const name = profileDisplayName(
-    dRep && !dRep.metadata && metadata
+  const name = publicProfileName(
+    dRep && dRep.metadata?.json_metadata == null && metadata
       ? { ...dRep, metadata: { json_metadata: metadata } }
-      : dRep,
-    drepId,
+      : dRep || ({ view: drepId } as SingleDRep),
+    profileText('noName'),
   );
   // Scripted credentials and automatic options have no owner controls (#306).
   const owner =
