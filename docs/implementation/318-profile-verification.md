@@ -100,6 +100,11 @@ Do not hide this with a skip, quarantine, CSS injection or relaxed assertion.
 Investigate `components/profile/ProfileHostingView.tsx` and its shared Button
 layout. No causal CSS change was made or claimed here.
 
+`profileHosting.cy.ts` is an active spec of the gating `ui-chrome-tests` job
+(`allow_failure: false`), so the same two cases fail that job on this MR's
+pipeline, and would fail it on `release/2.0.0` after a merge. Merge this MR
+only after the 320 px follow-up fix has landed.
+
 The isolated owner runner now supplies a non-routable fixture IPFS gateway so
 uploads stubbed at the API can reach the hosting handoff. A reused build must
 have been built with the same API/network/gateway settings. `cypress.profile.config.ts`
@@ -107,6 +112,11 @@ uses a separate support file that allows only local HTTP fixture voter and
 participation reads, plus an explicit empty Votes fixture. Unstubbed API reads
 still fail. These allowlists are necessary for the SSR fixture API, not a
 relaxation of the normal CI support boundary.
+
+The joined visitor journey (`cypress/e2e/Profiles/profile.cy.ts`) stubs every
+client read itself, including metadata and votes, so it passes under both the
+isolated profile runner and the CI browser runner, whose fixture API serves only
+bare voter records.
 
 ## Local verification
 
@@ -126,6 +136,9 @@ branch's test/config/documentation changes. Application sources are unchanged.
 - Native Chromium: Enter opens treasury explanation; Escape returns focus;
   keyboard focus exposes figure definition. This is not a screen reader test.
 - Hosting: 11 passed, 2 failed (320 px light/dark), retained as product evidence.
+- CI browser runner (`ci/run-browser-tests.mjs`, archive fixture API, default
+  support file, Electron): joined visitor 4 passed, Edit/owner 40 passed, voter
+  16 passed; hosting 11 passed, 2 failed (320 px light/dark), as above.
 - Direct GET suite: status/title/canonical/robots, JS-independent identity,
   automatic-option redirects and anonymous server reads pass locally.
 
