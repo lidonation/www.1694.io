@@ -9,6 +9,7 @@ Design specification for [#361](https://gitlab.2lovelaces.io/voltaire/www.1694.i
 | Code baseline | `release/2.0.0` at `813a22cf3926f27b802b933cb834515ca62a6b89`, read on 25 November 2026. Code links below are pinned to that commit. Nothing was run against a live service or database |
 | Dependencies | [01 — brief](01-redesign-brief.md), [03 — system and shell](03-design-system-and-shell.md), [04 — wallet, ownership and preferences](04-wallet-and-ownership.md) (section 15.10), [05 — discovery](05-drep-discovery.md) (table and cards), [07 — activity and governance](07-activity-and-governance.md) (governance reference card and tally, section 7; handoffs, section 8), [09 — budget proposals](09-budget-proposals.md) (groups, cycles, mandate action, figures that are not published) |
 | Decisions | Darlington, 19 to 21 November 2026, as recorded in the ticket, and three on 25 November 2026 after the first boards (prototype entry points, a cycle labelled with a version number, who voted): section 10.1. The 21 decisions taken in this pass at their defaults are in section 10.2; he approved them on 26 November 2026 |
+| Amended | 29 November 2026: section 5.4 follows spec 07's tally amendment for #439 (spec 07 section 18). The page 25 boards were drawn at revision 2092, before that amendment, and were not redrawn or checked against it |
 | Design source | Penpot `1694.io 2.0` (file `567e025f-9099-812e-8008-f346ae1e37b3`), new page **`25 Governance actions`** (id `1653a2bb-faea-579f-a6f7-60ba3a71f279`), written and read back at **revision 2092**: 229 boards in 55 families. On page `12 Prototype` the two placeholders for these pages were replaced by the designed pages and twelve boards were added (sections 9 and 13). No other page of the file was changed |
 
 Paths are relative to the repository root. Requirements are proposed build behaviour unless explicitly identified as existing.
@@ -155,7 +156,7 @@ A list of steps, each with a mark, a name, and its epoch and date. A step that w
 
 ### 5.4 Votes
 
-The tally of spec 07 section 7.2, unchanged: the label "Tally so far" or "Final tally"; one row per voting body that votes on that type of action, a sentence first and the bar with its threshold mark second; no row for a body that does not vote on it; an info action's rows read "no threshold for info actions"; an action decided in the bootstrap phase reads "Not counted…" in the DRep row.
+The tally of spec 07 section 7.2, as amended on 29 November 2026 by #439 (spec 07 section 18): the label "Tally so far", "Final tally" or, when the tally state is unknown, "Tally"; one row per voting body that votes on that type of action, a sentence first and the bar with its threshold mark second; Yes and No on the same ledger denominator, eligible non-voters counting as No; the committee as seated counts with any abstention named; "Tally unavailable" with the threshold part and no bar when the figures are missing; thresholds to up to two decimals; no row for a body that does not vote on it; an info action's rows read "no threshold for info actions"; an action decided in the bootstrap phase reads "Not counted…" in the DRep row. Spec 07 section 7.2 is the source; where this summary and it differ, it wins.
 
 Under it, added by this page:
 
