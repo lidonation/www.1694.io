@@ -46,7 +46,7 @@ function ProposalCard({ proposal }: { proposal: any }) {
   const { poll } = useGetActionProposalPollQuery(proposal?.govToolProposalId);
   const { wallet } = useWallet();
 
-  const budgetRequested = Number(proposal?.adaAmount) || 0;
+  const budgetRequested = proposal?.adaAmount;
   const proposalBenefit = proposal?.proposalBenefit || 'No benefit info';
   const username = proposal?.govToolUserName || 'anonymous';
   const { data: proposalMetrics } = useUserParticipationQuery(username);

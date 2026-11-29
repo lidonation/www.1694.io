@@ -89,7 +89,7 @@ export default function DRepDelegators({ voterId }: { voterId: string }) {
   };
   const amount = (row: Delegator) => {
     const value = indexedAda(row.votingPower);
-    return value === null ? unavailable : <AdaAmount value={value} />;
+    return value === null ? unavailable : <AdaAmount value={row.votingPower} />;
   };
   const identity = (row: Delegator) =>
     row.stakeAddress ? (

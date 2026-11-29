@@ -125,3 +125,18 @@ development 50m (grounding 10m, formatter foundation 8m, screen adoption 14m,
 verification/review 12m, handoff 6m), prospective human review 90m, and prospective
 post-release preference smoke 5m. Shared deployment, idle waits and discarded
 scaffolding are excluded. Do not duplicate this entry on a resumed run.
+
+### Follow-up review corrections
+
+The follow-up review found that proposal-card budgets and delegator voting power
+still passed decimal strings through Number before the shared formatter. Preserve
+raw decimal strings after availability validation; missing proposal budgets must
+remain unavailable, while a known zero remains zero. Regression cases use
+`45000000000.123456` to detect lost lovelace precision.
+
+The proposal route's dataset date also bypassed shared presentation. It now uses
+`DateValue`; the retained-call guard scans both `src/components` and `src/app`.
+Timeline delegation timestamps use the existing `DelegationData.timestamp` type
+without an unchecked cast. These corrections do not clear the broad browser
+inventory blocker above. Final check and delivery status belong in the follow-up
+review report, not the earlier implementation verification counts.

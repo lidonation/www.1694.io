@@ -13,8 +13,8 @@ function files(directory: string): string[] {
 
 test('components never pin a formatting locale or call legacy money/date helpers', () => {
   const violations: string[] = [];
-  for (const file of files('src/components').filter((file) =>
-    /\.tsx?$/.test(file),
+  for (const file of [...files('src/components'), ...files('src/app')].filter(
+    (file) => /\.tsx?$/.test(file),
   )) {
     const text = fs.readFileSync(file, 'utf8');
     const source = ts.createSourceFile(

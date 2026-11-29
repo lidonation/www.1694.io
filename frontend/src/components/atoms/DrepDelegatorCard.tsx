@@ -132,11 +132,8 @@ const DrepDelegatorCard = ({ item }: { item: DelegationData }) => {
         </p>
         <p className="text-[10px] font-medium text-gray-400">
           <>
-            <DateValue
-              value={(item as any).timestamp}
-              epoch={item.delegation_epoch}
-            />{' '}
-            · <TimeOfDay value={(item as any).timestamp} />
+            <DateValue value={item.timestamp} epoch={item.delegation_epoch} /> ·{' '}
+            <TimeOfDay value={item.timestamp} />
           </>
         </p>
       </div>

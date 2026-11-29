@@ -301,3 +301,11 @@ test('every locale gives the card start and duration labels distinct text', asyn
     expect(messages.delegators.for, locale).not.toBe(messages.delegators.since);
   }
 });
+
+test('preserves the indexed decimal string in exact voting power', () => {
+  query.Delegators!.data[0].votingPower = '45000000000.123456';
+  view();
+  expect(
+    screen.getAllByRole('img', { name: '₳\u00a045,000,000,000.123456' }),
+  ).toHaveLength(2);
+});
