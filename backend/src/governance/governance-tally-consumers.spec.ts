@@ -204,7 +204,26 @@ describe('canonical tally across API consumers', () => {
       cc_yes_count: 1,
       spo_no_count: 1,
     });
-    for (const row of [legacy[0], detail, impact.data[0], timelineVote])
-      expect(tallyOf(row)).toEqual(expected);
+    for (const row of [
+      votes.data[0],
+      legacy[0],
+      detail,
+      impact.data[0],
+      timelineVote,
+    ]) {
+      const tally = tallyOf(row);
+      expect(tally).toEqual(expected);
+      for (const body of ['drep', 'spo', 'committee'])
+        expect(tally.tallies).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({
+              body,
+              seatedYes: null,
+              seatedNo: null,
+              seatedAbstain: null,
+            }),
+          ]),
+        );
+    }
   });
 });

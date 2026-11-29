@@ -8,6 +8,8 @@ This document tracks the iterative loops of Spec-Driven Development for the 1694
 
 ### In Progress
 
+- **Seated committee counts (#438)**: Nullable Yes, No (including non-voters) and Abstain counts now use the percentage denominator’s membership. API/type extension only; production membership stays unavailable until #440, and row adoption remains #328. Not deployed. See [tally contract](implementation/320-governance-tallies.md).
+
 - **Shared value formatters (#326)**: Context-aware ada, date/epoch and named-zone times, reactive browser preferences, hydration-safe defaults and existing-screen adoption implemented for release review. No deployment. See [contract and legacy inventory](implementation/326-shared-formatters.md).
 
 - **Profile signing/submission (#316)**: Scoped persisted receipts, guarded wallet/offline signing, quiet reconciliation, separate confirmation/publication states and exact draft retirement implemented for release review. Timeout is provisional; live rejection/expiry evidence is unavailable and never guessed. Real-wallet/AT acceptance #318, language approval #317 and Penpot parity remain open. See [operation contract](implementation/316-profile-submission.md).
