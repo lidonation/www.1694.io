@@ -6,10 +6,12 @@ import { draftOwner } from '@/lib/accountDrafts';
 import { retireProfileDraft, type ProfileDraftScope } from '@/lib/profileDraft';
 import type { ProfileOperation } from '@/lib/profileOperation.types';
 import {
+  awaitingProfileOperation,
   readProfileOperation,
   reconcileProfileOperation,
   profileOperationSelectionKey,
 } from '@/lib/profileOperation';
+import { PATHS } from '@/constants/paths';
 import {
   CONFIGURED_NETWORK_ID,
   CONFIGURED_NETWORK_NAME,
@@ -123,12 +125,11 @@ function SubmissionSession({ scope }: { scope: ProfileDraftScope }) {
       window.removeEventListener('profile-operation', read);
     };
   }, [scope]);
+  const awaitingState = awaitingProfileOperation(operation)
+    ? operation.state
+    : null;
   useEffect(() => {
-    if (
-      !operation?.txHash ||
-      !['submitted', 'timedOut', 'confirmed'].includes(operation.state)
-    )
-      return;
+    if (!awaitingState) return;
     let current = true;
     let timer: ReturnType<typeof setTimeout>;
     let delay = 2000;
@@ -141,7 +142,7 @@ function SubmissionSession({ scope }: { scope: ProfileDraftScope }) {
       } finally {
         if (current) {
           setChecking(false);
-          if (operation.state !== 'timedOut') {
+          if (awaitingState !== 'timedOut') {
             timer = setTimeout(() => void check(), delay);
             delay = Math.min(delay * 2, 30000);
           }
@@ -153,7 +154,7 @@ function SubmissionSession({ scope }: { scope: ProfileDraftScope }) {
       current = false;
       clearTimeout(timer);
     };
-  }, [operation?.id, operation?.state, operation?.txHash, refresh, scope]);
+  }, [operation?.id, awaitingState, operation?.txHash, refresh, scope]);
   useEffect(() => {
     if (operation?.state !== 'published') return;
     let current = true;
@@ -175,14 +176,12 @@ function SubmissionSession({ scope }: { scope: ProfileDraftScope }) {
     scope,
     refresh,
   ]);
-  const profile = `/dreps/${encodeURIComponent(scope.drepId)}`;
-  const review = `/dreps/workflow/profile/update/step4?drep=${encodeURIComponent(scope.drepId)}`;
+  const profile = PATHS.drepProfile(scope.drepId);
+  const review = PATHS.reviewDrepProfileFor(scope.drepId);
   const preSend = operation && !operation.txHash;
   const returnToReview =
     operation && (preSend || ['rejected', 'expired'].includes(operation.state));
-  const canCheck =
-    operation &&
-    ['submitted', 'timedOut', 'confirmed'].includes(operation.state);
+  const canCheck = awaitingState !== null;
   let statusMessage = t('empty');
   if (!loaded) statusMessage = t('loading');
   else if (storageFailed) statusMessage = t('storageFailed');
@@ -263,7 +262,7 @@ function SubmissionSession({ scope }: { scope: ProfileDraftScope }) {
                   )}
                 </Button>
                 <Button
-                  href={`/dreps/workflow/profile/update/step1?drep=${encodeURIComponent(scope.drepId)}`}
+                  href={PATHS.editDrepProfileFor(scope.drepId)}
                   variant="secondary"
                 >
                   {t('edit')}

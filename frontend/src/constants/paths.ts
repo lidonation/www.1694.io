@@ -7,5 +7,8 @@ export const PATHS = {
   editDrepProfile: '/dreps/workflow/profile/update/step1',
   editDrepProfileFor: (drepId: string) =>
     `/dreps/workflow/profile/update/step1?drep=${encodeURIComponent(drepId)}`,
+  reviewDrepProfileFor: (drepId: string) =>
+    `/dreps/workflow/profile/update/step4?drep=${encodeURIComponent(drepId)}`,
+  profileOperationResult: '/dreps/workflow/profile/success',
   newNote: '/dreps/workflow/notes/new',
 };

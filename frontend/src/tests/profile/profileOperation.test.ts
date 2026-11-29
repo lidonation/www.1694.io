@@ -1,5 +1,6 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import {
+  awaitingProfileOperation,
   beginProfileOperation,
   profileOperationKey,
   readProfileOperation,
@@ -191,4 +192,26 @@ test('cross-tab signing is exclusive and missing browser locks fail closed', asy
     withProfileSigningLock(scope, async () => send()),
   ).rejects.toThrow('requires browser locks');
   expect(send).toHaveBeenCalledOnce();
+});
+test('only a sent, unconfirmed or unpublished receipt is awaiting reconciliation', () => {
+  const op = begin();
+  expect(awaitingProfileOperation(null)).toBe(false);
+  expect(awaitingProfileOperation(op)).toBe(false);
+  const sent = transitionProfileOperation(op, {
+    state: 'submitted',
+    txHash: hash,
+  });
+  expect(awaitingProfileOperation(sent)).toBe(true);
+  const confirmed = transitionProfileOperation(sent, { state: 'confirmed' });
+  expect(awaitingProfileOperation(confirmed)).toBe(true);
+  expect(
+    awaitingProfileOperation(
+      transitionProfileOperation(confirmed, { state: 'published' }),
+    ),
+  ).toBe(false);
+  expect(
+    awaitingProfileOperation(
+      transitionProfileOperation(sent, { state: 'rejected', verified: true }),
+    ),
+  ).toBe(false);
 });

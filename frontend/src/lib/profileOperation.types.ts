@@ -1,16 +1,20 @@
 import type { ProfileDraftScope } from './profileDraft';
 
-export type ProfileOperationState =
-  | 'waiting'
-  | 'declined'
-  | 'failed'
-  | 'blocked'
-  | 'submitted'
-  | 'timedOut'
-  | 'confirmed'
-  | 'published'
-  | 'rejected'
-  | 'expired';
+/** Every persisted receipt state; the runtime schema validates against this list. */
+export const PROFILE_OPERATION_STATES = [
+  'waiting',
+  'declined',
+  'failed',
+  'blocked',
+  'submitted',
+  'timedOut',
+  'confirmed',
+  'published',
+  'rejected',
+  'expired',
+] as const;
+
+export type ProfileOperationState = (typeof PROFILE_OPERATION_STATES)[number];
 
 export type ProfileOperation = ProfileDraftScope & {
   version: 1;

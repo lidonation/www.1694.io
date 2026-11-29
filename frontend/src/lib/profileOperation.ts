@@ -1,9 +1,11 @@
 import { z } from 'zod';
 import type { DraftOwner } from './accountDrafts';
 import type { ProfileDraftScope } from './profileDraft';
-import type {
-  ProfileOperation,
-  ProfileOperationEvent,
+import {
+  PROFILE_OPERATION_STATES,
+  type ProfileOperation,
+  type ProfileOperationEvent,
+  type ProfileOperationState,
 } from './profileOperation.types';
 
 const hash = z.string().regex(/^[a-f0-9]{64}$/i);
@@ -20,18 +22,7 @@ const schema = z
     draftRevision: z.string().optional(),
     startedAt: z.number(),
     updatedAt: z.number(),
-    state: z.enum([
-      'waiting',
-      'declined',
-      'failed',
-      'blocked',
-      'submitted',
-      'timedOut',
-      'confirmed',
-      'published',
-      'rejected',
-      'expired',
-    ]),
+    state: z.enum(PROFILE_OPERATION_STATES),
     txHash: hash.optional(),
   })
   .strict()
@@ -41,6 +32,18 @@ const schema = z
       !!op.txHash,
   );
 export const PROFILE_CONFIRMATION_WINDOW = 5 * 60 * 1000;
+/** Terminal receipts are removed lazily after this long; unresolved ones never expire. */
+export const PROFILE_RECEIPT_RETENTION = 30 * 24 * 60 * 60 * 1000;
+const AWAITING_STATES: readonly ProfileOperationState[] = [
+  'submitted',
+  'timedOut',
+  'confirmed',
+];
+/** A sent transaction whose confirmation or publication is still being reconciled. */
+export const awaitingProfileOperation = (
+  op: ProfileOperation | null | undefined,
+): op is ProfileOperation & { txHash: string } =>
+  !!op?.txHash && AWAITING_STATES.includes(op.state);
 export const profileOperationSelectionKey = (owner: DraftOwner) =>
   `profile-operation-selection:1:${owner.network}:${owner.stakeAddress}`;
 export const profileOperationKey = (scope: ProfileDraftScope) =>
@@ -62,7 +65,7 @@ export function readProfileOperation(
     throw new Error('Operation scope mismatch');
   if (
     !unresolvedProfileOperation(op) &&
-    Date.now() - op.updatedAt > 30 * 86400000
+    Date.now() - op.updatedAt > PROFILE_RECEIPT_RETENTION
   ) {
     localStorage.removeItem(profileOperationKey(scope));
     return null;
@@ -183,8 +186,7 @@ export async function reconcileProfileOperation(
   now = Date.now(),
 ) {
   let op = readProfileOperation(scope);
-  if (!op?.txHash || !['submitted', 'timedOut', 'confirmed'].includes(op.state))
-    return op;
+  if (!awaitingProfileOperation(op)) return op;
   try {
     if (op.state !== 'confirmed' && (await sources.chain(op.txHash)) === true)
       op = updateProfileOperation(op, { state: 'confirmed' }, now);
