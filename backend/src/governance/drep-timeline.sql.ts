@@ -13,6 +13,8 @@ const target = (id: string, known: string) => `CASE
 const previous = `COALESCE(e.previous_drep,e.metadata->>'previous_drep',prior.drep_id)`;
 const next = `e.metadata->>'target_drep'`;
 /** Claims are site actions; the legacy tx_hash alias mirrors txHash for existing cards. */
+/** Legacy snapshot departures are observations, never dated ledger events (#445). */
+const notSnapshotObservation = `COALESCE(e.tx_hash,'') NOT LIKE 'synthetic-undelegation-%'`;
 const eventTxHash = `CASE WHEN e.event_type='profile_claim' THEN NULL ELSE NULLIF(e.tx_hash,'') END`;
 
 /** Common canonical sources for counts and pages. All six parameters are server-resolved. */
@@ -62,7 +64,7 @@ export function timelineRecordSql(): string {
           AND h.stake_address=COALESCE(e.stake_address,e.metadata->>'stake_address') AND h.event_type='delegation'
           AND (h.timestamp,h.slot,h.id)<(e.timestamp,e.slot,e.id)
         ORDER BY h.timestamp DESC,h.slot DESC,h.id DESC LIMIT 1) prior ON true
-     WHERE e.drep_id=ANY($1::text[]) AND e.event_type IN ('delegation','undelegation','registration','retirement','metadata_update','profile_claim')
+     WHERE ${notSnapshotObservation} AND e.drep_id=ANY($1::text[]) AND e.event_type IN ('delegation','undelegation','registration','retirement','metadata_update','profile_claim')
        AND (NOT $6::boolean OR e.event_type IN ('delegation','undelegation'))
     UNION ALL
     SELECT 'note-'||n.id,FLOOR((EXTRACT(EPOCH FROM n."createdAt")*1000-$5::bigint)/${ACTIVITY_EPOCH_DURATION_MS})::integer,n."createdAt",'note',
@@ -83,7 +85,7 @@ export const TIMELINE_FIGURES_SQL = `WITH votes AS (
   ORDER BY proposal_id,block_slot DESC NULLS LAST,tx_index DESC NULLS LAST,block_time DESC NULLS LAST,id DESC
 ), changes AS (
   SELECT e.event_type,COALESCE(e.stake_address,e.metadata->>'stake_address') AS address,${historicalAmount} AS amount
-    FROM drep_timeline_event e WHERE e.drep_id=ANY($1::text[]) AND e.epoch BETWEEN GREATEST(0,$2::integer-5) AND $2::integer AND e.event_type IN ('delegation','undelegation')
+    FROM drep_timeline_event e WHERE ${notSnapshotObservation} AND e.drep_id=ANY($1::text[]) AND e.epoch BETWEEN GREATEST(0,$2::integer-5) AND $2::integer AND e.event_type IN ('delegation','undelegation')
 )
 SELECT jsonb_build_object('delegationChanges',jsonb_build_object(
   'fromEpoch',GREATEST(0,$2::integer-5),'toEpoch',$2::integer,

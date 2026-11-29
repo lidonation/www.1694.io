@@ -1,3 +1,5 @@
+import { repairUnplacedVotes } from './unplaced-vote-repair';
+import type { VoteChainReader } from './vote-chain';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { DataSource, QueryRunner } from 'typeorm';
 import {
@@ -14,7 +16,7 @@ describe.skipIf(!url)('latest vote persistence on PostgreSQL', () => {
     runner = db.createQueryRunner();
     await runner.connect();
     await runner.query(
-      `CREATE TEMP TABLE proposal_votes (proposal_id text, tx_hash text, cert_index integer, voter_role text, voter text, vote text, block_time timestamptz, vote_epoch integer, block_slot bigint, tx_index integer, anchor_url text, anchor_hash text, anchor_fetched boolean, voting_power_lovelace bigint, updated_at timestamptz, UNIQUE (proposal_id,voter));`,
+      `CREATE TEMP TABLE proposal_votes (id bigserial, proposal_id text, tx_hash text, cert_index integer, voter_role text, voter text, vote text, block_time timestamptz, vote_epoch integer, block_slot bigint, tx_index integer, anchor_url text, anchor_hash text, anchor_fetched boolean, voting_power_lovelace bigint, updated_at timestamptz, UNIQUE (proposal_id,voter));`,
     );
   });
   afterAll(async () => {
@@ -138,5 +140,46 @@ describe.skipIf(!url)('latest vote persistence on PostgreSQL', () => {
         'SELECT count(*)::integer AS count FROM proposal_votes',
       ),
     ).toEqual([{ count: 1 }]);
+  });
+  it('keeps residual dates null while unresolved, then repairs the same row without duplicates', async () => {
+    await runner.query(`CREATE TEMP TABLE proposals(id text,tx_hash text,cert_index int);
+      INSERT INTO proposals VALUES('residual','proposal-tx',0);
+      INSERT INTO proposal_votes(proposal_id,voter,voter_role,vote,tx_hash,cert_index) VALUES('residual','drep','drep','yes','vote-tx',0)`);
+    const fields = {
+      blockTime: null as Date | null,
+      voteEpoch: null as number | null,
+      blockSlot: '50',
+      txIndex: 0,
+      anchorUrl: null,
+      anchorHash: null,
+      anchorFetched: true,
+    };
+    const reader = {
+      read: vi.fn().mockImplementation(() => Promise.resolve({ ...fields })),
+    };
+    await expect(
+      repairUnplacedVotes(
+        runner as unknown as DataSource,
+        reader as unknown as VoteChainReader,
+      ),
+    ).resolves.toBe(1);
+    expect(
+      await runner.query(
+        "SELECT block_time,vote_epoch FROM proposal_votes WHERE proposal_id='residual'",
+      ),
+    ).toEqual([{ block_time: null, vote_epoch: null }]);
+    fields.blockTime = new Date('2026-01-01');
+    fields.voteEpoch = 600;
+    await expect(
+      repairUnplacedVotes(
+        runner as unknown as DataSource,
+        reader as unknown as VoteChainReader,
+      ),
+    ).resolves.toBe(0);
+    expect(
+      await runner.query(
+        "SELECT block_time,vote_epoch FROM proposal_votes WHERE proposal_id='residual'",
+      ),
+    ).toEqual([{ block_time: fields.blockTime, vote_epoch: 600 }]);
   });
 });

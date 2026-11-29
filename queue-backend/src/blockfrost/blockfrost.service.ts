@@ -428,7 +428,9 @@ export class BlockfrostService {
     });
   }
 
-  async getBlock(hash: string): Promise<{ epoch: number }> {
+  async getBlock(
+    hash: string,
+  ): Promise<{ epoch: number; time?: number; hash?: string; slot?: number }> {
     return this.executeWithFallback({
       method: 'GET',
       endpoint: `/blocks/${hash}`,

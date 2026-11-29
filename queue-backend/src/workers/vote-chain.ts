@@ -2,7 +2,9 @@ import * as C from '@emurgo/cardano-serialization-lib-nodejs';
 export interface VoteChainProvider {
   getTransactionCbor(hash: string): Promise<{ cbor: string }>;
   getTransaction(hash: string): Promise<Record<string, unknown>>;
-  getBlock(hash: string): Promise<{ epoch: number }>;
+  getBlock(
+    hash: string,
+  ): Promise<{ epoch: number; time?: number; hash?: string; slot?: number }>;
 }
 
 export interface ChainVoteIdentity {
@@ -82,17 +84,22 @@ export class VoteChainReader {
       tx.index < 0
     )
       throw new Error('Vote chain position unavailable');
-    const time =
-      typeof tx.block_time === 'number' &&
-      Number.isFinite(tx.block_time) &&
-      tx.block_time >= 0 &&
-      tx.block_time * 1000 <= 8640000000000000
-        ? new Date(tx.block_time * 1000)
-        : null;
+    const validTime = (value: unknown): value is number =>
+      typeof value === 'number' &&
+      Number.isFinite(value) &&
+      value >= 0 &&
+      value * 1000 <= 8640000000000000;
     const block =
-      time && typeof tx.block === 'string'
-        ? await this.chain.getBlock(tx.block)
-        : null;
+      typeof tx.block === 'string' ? await this.chain.getBlock(tx.block) : null;
+    let seconds: number | null = null;
+    if (validTime(tx.block_time)) seconds = tx.block_time;
+    else if (
+      block?.hash === tx.block &&
+      block?.slot === tx.slot &&
+      validTime(block?.time)
+    )
+      seconds = block.time;
+    const time = seconds === null ? null : new Date(seconds * 1000);
     return {
       votes,
       blockTime: time,

@@ -8,6 +8,7 @@ vi.mock('../blockfrost/sync-run', () => ({
     work: () => Promise<unknown>,
   ) => work(),
   targets: (_key: string, work: () => Promise<unknown>) => work(),
+  syncItem: (_key: string, work: () => Promise<unknown>) => work(),
 }));
 import { Test, TestingModule } from '@nestjs/testing';
 import { TimelineWatcherWorker } from './timeline-watcher.worker';
@@ -16,6 +17,7 @@ import { Queues } from '../queue.types';
 import { SYNTHETIC_TX_INDEX_OFFSET } from '../queue.constants';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
 import { Job } from 'bullmq';
+import { ProviderDeferred } from '../blockfrost/request-budget';
 
 describe('TimelineWatcherWorker', () => {
   let worker: TimelineWatcherWorker;
@@ -38,6 +40,10 @@ describe('TimelineWatcherWorker', () => {
 
     mockTimelineRepo = {
       find: vi.fn(),
+      findOne: vi.fn(async ({ where }: { where: { id: string } }) => {
+        const rows = await mockTimelineRepo.find();
+        return rows.find((row: { id: string }) => row.id === where.id) ?? null;
+      }),
     };
 
     insertExecute = vi.fn().mockResolvedValue({ identifiers: [{ id: '999' }] });
@@ -212,7 +218,17 @@ describe('TimelineWatcherWorker', () => {
     });
   });
 
-  it('keeps advancing the cursor even when one event throws', async () => {
+  it('does not replay a source event removed by rollback while the job was staged', async () => {
+    mockTimelineRepo.find.mockResolvedValue([
+      { id: '20', eventType: 'vote', metadata: {} },
+    ]);
+    mockTimelineRepo.findOne.mockResolvedValue(null);
+    await worker.process(mockJob);
+    expect(mockQueue.add).not.toHaveBeenCalled();
+    expect(rawQuery).not.toHaveBeenCalled();
+  });
+
+  it('persists a retryable gap without advancing past a failed event', async () => {
     mockTimelineRepo.find.mockResolvedValue([
       {
         id: '20',
@@ -224,10 +240,42 @@ describe('TimelineWatcherWorker', () => {
     ]);
     rawQuery.mockRejectedValueOnce(new Error('db exploded'));
 
-    await worker.process(mockJob);
+    await expect(worker.process(mockJob)).rejects.toBeInstanceOf(
+      ProviderDeferred,
+    );
+    expect(mockSyncStateRepo.save).not.toHaveBeenCalled();
+    expect(rawQuery).toHaveBeenCalledWith(
+      expect.stringContaining('INSERT INTO timeline_event_gap'),
+      ['20', 'processing'],
+    );
+    expect(mockQueue.add).not.toHaveBeenCalled();
+  });
 
+  it('records provider deferral as a gap and clears it only after successful replay', async () => {
+    mockTimelineRepo.find.mockResolvedValue([
+      {
+        id: '20',
+        eventType: 'delegation',
+        drepId: 'drepB',
+        metadata: { stake_address: 'boom' },
+      },
+    ]);
+    const deferred = new ProviderDeferred('test', 'budget', Date.now() + 1000);
+    rawQuery.mockRejectedValueOnce(deferred);
+    await expect(worker.process(mockJob)).rejects.toBe(deferred);
+    expect(mockSyncStateRepo.save).not.toHaveBeenCalled();
+    expect(rawQuery).toHaveBeenCalledWith(
+      expect.stringContaining('INSERT INTO timeline_event_gap'),
+      ['20', 'budget'],
+    );
+    rawQuery.mockResolvedValue([]);
+    await worker.process(mockJob);
+    expect(rawQuery).toHaveBeenCalledWith(
+      expect.stringContaining('DELETE FROM timeline_event_gap'),
+      ['20'],
+    );
     expect(mockSyncStateRepo.save).toHaveBeenCalledWith(
-      expect.objectContaining({ lastProcessedId: '21' }),
+      expect.objectContaining({ lastProcessedId: '20' }),
     );
   });
 });

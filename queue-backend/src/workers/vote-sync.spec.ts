@@ -22,6 +22,7 @@ import { UPSERT_CHAIN_VOTE_SQL } from './vote-chain';
 async function runSync(
   path: 'governance' | 'per-drep',
   stored: Record<string, unknown>[] = [],
+  residual: Record<string, unknown>[] = [],
 ) {
   const f = voteFixture();
   const vote = {
@@ -80,8 +81,14 @@ async function runSync(
     },
   ]);
   const db = {
-    query: vi.fn((sql: string) =>
-      Promise.resolve(sql.includes('FOR UPDATE') ? stored : []),
+    query: vi.fn((sql: string, params?: unknown[]) =>
+      Promise.resolve(
+        sql.includes('FOR UPDATE')
+          ? stored
+          : sql.includes('LEFT JOIN proposals') && params?.[0] === '0'
+            ? residual
+            : [],
+      ),
     ),
     getRepository: vi.fn((entity: { name: string }) => {
       if (entity.name === 'Drep')
@@ -156,3 +163,35 @@ for (const path of ['governance', 'per-drep'] as const) {
     });
   });
 }
+
+describe('per-drep residual vote repair', () => {
+  it('finishes ingestion but withholds the success marker while a vote stays unplaced', async () => {
+    const { db } = await runSync(
+      'per-drep',
+      [],
+      [
+        {
+          id: '9',
+          proposal_id: 'orphan',
+          tx_hash: 'tx',
+          cert_index: 0,
+          voter: 'drep',
+          vote: 'yes',
+          proposal_tx_hash: null,
+          proposal_index: null,
+        },
+      ],
+    );
+    expect(db.query).not.toHaveBeenCalledWith(
+      expect.stringContaining('drep-votes:last-success'),
+      expect.anything(),
+    );
+  });
+  it('records the success marker once no residual remains', async () => {
+    const { db } = await runSync('per-drep');
+    expect(db.query).toHaveBeenCalledWith(
+      expect.stringContaining('drep-votes:last-success'),
+      [4],
+    );
+  });
+});

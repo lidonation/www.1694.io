@@ -31,6 +31,31 @@ describe('vote transaction provenance', () => {
       expect(chain.getTransactionCbor).toHaveBeenCalledTimes(1);
     },
   );
+  it('repairs absent transaction time only from its matching containing block', async () => {
+    const f = voteFixture();
+    const chain = {
+      getTransactionCbor: async () => ({ cbor: f.cbor }),
+      getTransaction: async () => ({ slot: 50, index: 0, block: 'block' }),
+      getBlock: vi
+        .fn()
+        .mockResolvedValue({ hash: 'block', slot: 50, time: 1234, epoch: 4 }),
+    };
+    expect(await new VoteChainReader(chain).read(f)).toMatchObject({
+      blockTime: new Date(1234000),
+      voteEpoch: 4,
+    });
+    for (const block of [
+      { hash: 'other', slot: 50, time: 1234, epoch: 4 },
+      { hash: 'block', slot: 51, time: 1234, epoch: 4 },
+      { hash: 'block', slot: 50, time: -1, epoch: 4 },
+    ]) {
+      chain.getBlock.mockResolvedValue(block);
+      expect(await new VoteChainReader(chain).read(f)).toMatchObject({
+        blockTime: null,
+        voteEpoch: null,
+      });
+    }
+  });
   it('keeps an absent anchor and unknown chain date/epoch null', async () => {
     const f = voteFixture(false, false);
     const chain = {
