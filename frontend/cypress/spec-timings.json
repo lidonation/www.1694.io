@@ -1,5 +1,5 @@
 {
-  "_comment": "Approximate seconds per spec from CI (job 244442). Only used to balance CI shards; unknown specs count as the median. Three missing active specs measured locally on 28 November 2026.",
+  "_comment": "Approximate seconds per spec from CI (job 244442). Only used to balance CI shards; unknown specs count as the median. Three missing active specs measured locally on 28 November 2026. Voters/overview and WalletConnection/editProfile taken from CI job 250500/250501 on 29 November 2026.",
   "AboutDReps/aboutDreps.cy.ts": 37,
   "Accessibility/interaction.cy.ts": 5,
   "Accessibility/site.cy.ts": 40,
@@ -27,7 +27,9 @@
   "Shell/systemPages.cy.ts": 28,
   "Theme/theme.cy.ts": 8,
   "Typography/fonts.cy.ts": 3,
+  "Voters/overview.cy.ts": 16,
   "WalletConnection/cardanoSigner.cy.ts": 14,
+  "WalletConnection/editProfile.cy.ts": 22,
   "WalletConnection/sessionEnded.cy.ts": 7,
   "WalletConnection/walletAccountChange.cy.ts": 16,
   "WalletConnection/walletConnectWithExtensionsInstalled.cy.ts": 9,

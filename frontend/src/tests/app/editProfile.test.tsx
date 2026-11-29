@@ -5,7 +5,7 @@ import { createAgent } from '@ui-sdk/react/agent';
 import { renderUi, expectNoAxeViolations } from '../components/ui/helpers';
 import { setDraftOwner } from '@/lib/accountDrafts';
 import { loadProfileDraft, saveProfileDraft } from '@/lib/profileDraft';
-import { PROFILE_LIMITS } from '../../../../backend/src/common/profile-limits';
+import { PROFILE_LIMITS } from '../fixtures/profileLimits';
 import UpdateProfile from '@/components/organisms/UpdateProfile';
 
 const s = vi.hoisted(() => ({

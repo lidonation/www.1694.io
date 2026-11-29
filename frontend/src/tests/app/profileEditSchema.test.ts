@@ -5,7 +5,7 @@ import {
   profileEditDefaults,
   profileEditContent,
 } from '@/lib/profileEdit';
-import { PROFILE_LIMITS } from '../../../../backend/src/common/profile-limits';
+import { PROFILE_LIMITS } from '../fixtures/profileLimits';
 const policy = {
   ...PROFILE_LIMITS,
   imageMimeTypes: [...PROFILE_LIMITS.imageMimeTypes],
