@@ -1,7 +1,12 @@
 import { z } from 'zod';
 import { bech32 } from 'bech32';
 import { addressBech32ToHex } from './cardano/address';
-import { createProfileFormSchema, type ProfileLimits } from './profileLimits';
+import {
+  createProfileFormSchema,
+  limitedText,
+  profileImageIssues,
+  type ProfileLimits,
+} from './profileLimits';
 import { profileFormDraft, profileFormRestore } from './profileForm';
 import type { ProfileDraftValues } from './profileDraft';
 import type { ProfileEditInput } from './profileEdit.types';
@@ -43,17 +48,10 @@ export function createProfileEditSchema(
   limits: ProfileLimits,
   network: number,
 ) {
-  const limited = (max: number) =>
-    z
-      .string()
-      .refine(
-        (value) => value.length <= max,
-        `Must be at most ${max} UTF-16 characters`,
-      );
   return createProfileFormSchema(limits)
     .omit({ profileBio: true })
     .extend({
-      profileName: limited(limits.nameCharacters)
+      profileName: limitedText(limits.nameCharacters)
         .transform((value) => value.trim())
         .pipe(z.string().min(1, 'Profile name is required')),
       paymentAddress: z
@@ -68,25 +66,17 @@ export function createProfileEditSchema(
         .optional()
         .superRefine((value: unknown, ctx) => {
           if (!(value instanceof Blob)) return;
-          if (!limits.imageMimeTypes.includes(value.type))
-            ctx.addIssue({
-              code: 'custom',
-              message: 'Choose a JPG or PNG image',
-            });
-          if (value.size > limits.imageBytes)
-            ctx.addIssue({
-              code: 'custom',
-              message: `Image must be at most ${limits.imageBytes} bytes`,
-            });
+          for (const message of profileImageIssues(limits, value))
+            ctx.addIssue({ code: 'custom', message });
         }),
       references: z
         .array(
           z.object({
-            label: limited(limits.linkLabelCharacters).refine(
+            label: limitedText(limits.linkLabelCharacters).refine(
               (value) => !!value.trim(),
               'Link label is required',
             ),
-            uri: limited(limits.linkUrlCharacters).refine(
+            uri: limitedText(limits.linkUrlCharacters).refine(
               (value) => isProfileLink(value, limits.urlSchemes),
               'Use an absolute https:// or ipfs:// URL without credentials',
             ),

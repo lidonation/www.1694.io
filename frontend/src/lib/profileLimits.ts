@@ -31,7 +31,8 @@ export const getProfileLimits = () => {
     });
   return limitsRequest;
 };
-const text = (max: number) =>
+/** A string of at most `max` UTF-16 code units, the policy's counting rule. */
+export const limitedText = (max: number) =>
   z
     .string()
     .refine(
@@ -40,7 +41,7 @@ const text = (max: number) =>
     );
 export const createProfileFormSchema = (limits: ProfileLimits) =>
   z.object({
-    profileName: text(limits.nameCharacters).refine(
+    profileName: limitedText(limits.nameCharacters).refine(
       (value) => Boolean(value.trim()),
       'Profile name is required',
     ),
@@ -55,11 +56,11 @@ export const createProfileFormSchema = (limits: ProfileLimits) =>
           ),
       ])
       .optional(),
-    profileBio: text(limits.bioCharacters).optional(),
+    profileBio: limitedText(limits.bioCharacters).optional(),
     profileUrl: z.any().optional(),
-    objectives: text(limits.statementCharacters).optional(),
-    motivations: text(limits.statementCharacters).optional(),
-    qualifications: text(limits.statementCharacters).optional(),
+    objectives: limitedText(limits.statementCharacters).optional(),
+    motivations: limitedText(limits.statementCharacters).optional(),
+    qualifications: limitedText(limits.statementCharacters).optional(),
     paymentAddress: z.string().optional(),
   });
 export type ProfileFormInput = z.infer<
@@ -89,6 +90,15 @@ export const profileFormResolver: Resolver<ProfileFormInput> = async (
     };
   }
 };
+/** Every way a chosen picture breaks the policy; empty when it is allowed. */
+export const profileImageIssues = (limits: ProfileLimits, file: Blob) => [
+  ...(limits.imageMimeTypes.includes(file.type)
+    ? []
+    : ['Choose a JPG or PNG image']),
+  ...(file.size > limits.imageBytes
+    ? [`Image must be at most ${limits.imageBytes} bytes`]
+    : []),
+];
 export const validateProfileImage = async (file: File) => {
   let limits: ProfileLimits;
   try {
@@ -96,8 +106,6 @@ export const validateProfileImage = async (file: File) => {
   } catch {
     throw new Error('Cannot load profile limits. Please try again.');
   }
-  if (!limits.imageMimeTypes.includes(file.type))
-    throw new Error('Choose a JPG or PNG image');
-  if (file.size > limits.imageBytes)
-    throw new Error(`Image must be at most ${limits.imageBytes} bytes`);
+  const [issue] = profileImageIssues(limits, file);
+  if (issue) throw new Error(issue);
 };
