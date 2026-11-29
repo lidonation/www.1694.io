@@ -1,0 +1,2495 @@
+{
+  "726e3c8f-bec8-4f36-9050-9c6bbd221728": {
+    "sentences": 0,
+    "bars": 0,
+    "unavailable": 0,
+    "boards": [],
+    "added": [],
+    "removed": [],
+    "checks": {
+      "percentageSentences": 0,
+      "bars": 0,
+      "languages": 0,
+      "referenceSheets": 0
+    },
+    "name": "06 Components"
+  },
+  "b74846ca-74d3-5ca1-809b-77dd6cf50c45": {
+    "sentences": 0,
+    "bars": 0,
+    "unavailable": 0,
+    "boards": [],
+    "added": [],
+    "removed": [],
+    "checks": {
+      "percentageSentences": 0,
+      "bars": 0,
+      "languages": 0,
+      "referenceSheets": 0
+    },
+    "name": "08 Home"
+  },
+  "6777a122-d2ec-582c-86e2-35ba65969e18": {
+    "sentences": 67,
+    "bars": 89,
+    "unavailable": 1,
+    "boards": [
+      {
+        "id": "87c1180f-1b69-5b98-8d7e-11fc8d6725ab",
+        "name": "Governance action: a figure that is not published"
+      },
+      {
+        "id": "9f79050a-4f2c-5831-ae70-1cd44e45248d",
+        "name": "Governance action: a new constitution"
+      },
+      {
+        "id": "1619cced-cd95-5200-87d1-c121fda6394e",
+        "name": "Proposal: award, Cardano Builder DAO"
+      },
+      {
+        "id": "5e1984bb-6e74-570e-ae14-898b4b59b3b8",
+        "name": "Governance action"
+      },
+      {
+        "id": "6e696f50-823a-5e0c-93b6-0d5363784807",
+        "name": "Governance action: expired"
+      },
+      {
+        "id": "d55aa285-41d5-5006-9521-3add6477f0b5",
+        "name": "Governance action: a group\u2019s mandate"
+      },
+      {
+        "id": "16c8ff79-e2f9-5ca7-9312-f440b93cea35",
+        "name": "Proposal"
+      },
+      {
+        "id": "b84af2bf-de53-57ff-a5b0-41e4b22b1f8f",
+        "name": "Votes: rationale open"
+      },
+      {
+        "id": "2a76b738-e46e-5ba7-b79c-8485ec25b9f6",
+        "name": "Governance action: a parameter change"
+      },
+      {
+        "id": "e783876a-7eb1-596f-8c82-b2fc9509b657",
+        "name": "Proposal: programme, AlphaGrowth"
+      },
+      {
+        "id": "d0b6cca0-8bbf-581a-b417-ea52ca5928b8",
+        "name": "Governance action: ratified"
+      },
+      {
+        "id": "5fae6047-cbae-5c83-abfd-1b8c7ae8af99",
+        "name": "Governance action: no votes yet"
+      },
+      {
+        "id": "e156fdbc-57cd-59e0-bd52-4c633cdc548d",
+        "name": "Proposal: on chain, Amaru"
+      },
+      {
+        "id": "24de927c-5205-5299-8360-d5a721c6b650",
+        "name": "Governance action: dropped"
+      },
+      {
+        "id": "1200f53d-b032-51c2-a5a7-d9a49eaea388",
+        "name": "Voter impact"
+      },
+      {
+        "id": "bc5d2198-72c3-5109-8e2e-18b69896817e",
+        "name": "Governance action: an info action"
+      },
+      {
+        "id": "21efceae-b681-5a69-a651-d72060acaa1c",
+        "name": "Votes"
+      },
+      {
+        "id": "ed0f5301-d214-5e0d-8e60-67e10063aa70",
+        "name": "Voter impact: explanation open"
+      },
+      {
+        "id": "245d0432-0935-5b38-8af0-48bf101ed66b",
+        "name": "Governance action: in voting"
+      },
+      {
+        "id": "7dcf1477-d329-5838-81b2-209884aed6e8",
+        "name": "Governance action: a hard fork"
+      }
+    ],
+    "added": [
+      "b7b8555c-61c5-59a2-94b7-11bc3f13fa6c",
+      "d86b0822-521d-5708-b0f8-bd543ba5b882",
+      "b66f87b1-46df-568c-a225-02fcafefaf66",
+      "c842b305-0afb-5d71-b252-220780c3dbba",
+      "f05f32cb-4bf8-5249-8c44-8e81aae66065",
+      "1e967e01-4d67-5936-8de0-1173d0633367",
+      "c0831db6-b792-5bb7-a5c0-8f4839d3e9ec",
+      "cd21bd4c-684a-5ffe-9fd5-07fb74148a71",
+      "74bac7c7-bf5c-56e0-80b7-2f25b2062fe5",
+      "614531e3-fc3f-5ba7-a0b6-4aaaa8468a53",
+      "bd72429c-6787-5935-b6ca-678e6a4eb4d3",
+      "edb57e2f-646b-540d-be13-51eedb6376d1",
+      "2e43960c-e2a9-5c93-8f7b-c1aca99186d1",
+      "e1baf039-6826-519e-b8ae-ac7290b14f83",
+      "9b1e4d90-261f-565b-a044-704186607c86"
+    ],
+    "removed": [
+      "92f6acb7-5b2b-45e9-86af-c84954156c17",
+      "4a651518-3ef3-4a1b-9998-10ffd0b03bc1"
+    ],
+    "checks": {
+      "percentageSentences": 52,
+      "bars": 89,
+      "languages": 1,
+      "referenceSheets": 0
+    },
+    "name": "12 Prototype"
+  },
+  "fecf267f-5927-5e07-9ba8-3f2bd9a5c13e": {
+    "sentences": 2,
+    "bars": 3,
+    "unavailable": 0,
+    "boards": [
+      {
+        "id": "9f3dc3a4-0e6e-5f6b-93e3-f028493a7cf4",
+        "name": "mandate \u2014 1280 \u2014 light"
+      }
+    ],
+    "added": [
+      "13d0fd63-f1c6-53ce-a5e2-128c0b3580c7"
+    ],
+    "removed": [],
+    "checks": {
+      "percentageSentences": 2,
+      "bars": 3,
+      "languages": 1,
+      "referenceSheets": 0
+    },
+    "name": "26 MBOs and Groups \u2014 draft"
+  },
+  "b3089c9e-fe89-4d61-938d-2f3ff13e6c7e": {
+    "sentences": 0,
+    "bars": 0,
+    "unavailable": 0,
+    "boards": [],
+    "added": [],
+    "removed": [],
+    "checks": {
+      "percentageSentences": 0,
+      "bars": 0,
+      "languages": 0,
+      "referenceSheets": 0
+    },
+    "name": "07 Shell"
+  },
+  "db24d758-99a3-5fdc-b6ad-82a139451c84": {
+    "sentences": 0,
+    "bars": 0,
+    "unavailable": 0,
+    "boards": [],
+    "added": [],
+    "removed": [],
+    "checks": {
+      "percentageSentences": 0,
+      "bars": 0,
+      "languages": 0,
+      "referenceSheets": 0
+    },
+    "name": "15 Profiles"
+  },
+  "63991c06-1433-5ee7-8328-a4302f4af798": {
+    "sentences": 190,
+    "bars": 352,
+    "unavailable": 0,
+    "boards": [
+      {
+        "id": "b44da97c-1ec3-5684-9383-c0bfb2feb387",
+        "name": "Proposal: award, Cardano Builder DAO \u2014 768 \u2014 light"
+      },
+      {
+        "id": "638d3e70-0e5d-538d-a7d9-ea31e15e072c",
+        "name": "Proposal: responses by DRep, withdrawn retained \u2014 375 \u2014 light"
+      },
+      {
+        "id": "3e9346f0-3774-5c6f-8862-e6f79de52928",
+        "name": "Proposal: on chain, Amaru \u2014 375 \u2014 dark"
+      },
+      {
+        "id": "6215cc1d-479a-54a3-aa83-f7e3145726fd",
+        "name": "Governance action \u2014 768 \u2014 light"
+      },
+      {
+        "id": "44df15b3-5bb4-556d-b66d-88e8be197b36",
+        "name": "Governance action \u2014 375 \u2014 light"
+      },
+      {
+        "id": "c62b1a39-492d-510f-93b1-c8591a6900ef",
+        "name": "Proposal: on chain, Intersect, poll shares imported (sample figures) \u2014 768 \u2014 dark"
+      },
+      {
+        "id": "44b1a9db-743f-5c76-a21c-2f524021a13f",
+        "name": "Proposal: closed cycle, your response \u2014 1280 \u2014 light"
+      },
+      {
+        "id": "892fdf4a-40aa-5c0f-bd56-b87a1ddf93be",
+        "name": "Proposal: closed cycle, your response \u2014 375 \u2014 light"
+      },
+      {
+        "id": "45e67f12-c70b-57e5-9dbc-9d72a4d28dc7",
+        "name": "Proposal: on chain, Intersect, poll shares imported (sample figures) \u2014 375 \u2014 dark"
+      },
+      {
+        "id": "1f602206-45f7-56a8-89c0-368288058acf",
+        "name": "Proposal: programme, AlphaGrowth \u2014 375 \u2014 light"
+      },
+      {
+        "id": "3635066b-58a8-50d9-adc0-0b39fc6984a8",
+        "name": "Proposal: award, Cardano Builder DAO \u2014 1280 \u2014 light"
+      },
+      {
+        "id": "d1f067f5-6510-57fa-bb90-a3d955cc9875",
+        "name": "Proposal: on chain, AdaStat chosen as the governance action view \u2014 768 \u2014 light"
+      },
+      {
+        "id": "07dd1184-cd07-53b1-98f0-bcece4e0169d",
+        "name": "Proposal: on chain, Amaru \u2014 768 \u2014 light"
+      },
+      {
+        "id": "6f3aa979-e4e1-5952-bf44-15132ee9997c",
+        "name": "Proposal \u2014 1280 \u2014 light \u2014 vi"
+      },
+      {
+        "id": "31879019-4a55-5b5f-b421-9e76bb972154",
+        "name": "Proposal \u2014 1280 \u2014 light"
+      },
+      {
+        "id": "f08bae0a-6e56-5b0e-8dda-0cef5254ca8f",
+        "name": "Proposal: long content \u2014 375 \u2014 light"
+      },
+      {
+        "id": "91ebbef2-4ab7-5ccb-94f5-5b5cc3ef0520",
+        "name": "Proposal \u2014 375 \u2014 light \u2014 zh"
+      },
+      {
+        "id": "f4489996-c1c5-5c2e-a445-e97f9354cda2",
+        "name": "Proposal: on chain, Intersect \u2014 768 \u2014 light"
+      },
+      {
+        "id": "6f505955-03d2-54c9-accb-482b0bdb1c72",
+        "name": "Proposal: award, Cardano Builder DAO \u2014 375 \u2014 dark"
+      },
+      {
+        "id": "3fa50579-53b6-5f36-aa68-7c82ae3eb528",
+        "name": "Proposal: on chain, Amaru \u2014 1280 \u2014 light"
+      },
+      {
+        "id": "993532da-c4e9-5ac4-88a5-f706d27ec9be",
+        "name": "Proposal: on chain, Intersect \u2014 1280 \u2014 light"
+      },
+      {
+        "id": "5a32b349-2dd9-5c44-9c7b-cee4bb59a64f",
+        "name": "Proposal: mandate action in voting \u2014 1280 \u2014 light"
+      },
+      {
+        "id": "b7f02faf-f3a5-5b72-8825-b014b099276f",
+        "name": "Proposal: programme, AlphaGrowth \u2014 1280 \u2014 light"
+      },
+      {
+        "id": "dc99823f-6de2-544a-8855-69295435909a",
+        "name": "Proposal: poll results unavailable \u2014 1280 \u2014 dark"
+      },
+      {
+        "id": "d23db4d8-fd1e-580c-bd78-8f6a91d44979",
+        "name": "Proposal: mandate action in voting \u2014 768 \u2014 light"
+      },
+      {
+        "id": "f6d358f4-a553-5019-990a-556bcda8c54e",
+        "name": "Proposal: responses by DRep, withdrawn retained \u2014 1280 \u2014 dark"
+      },
+      {
+        "id": "afa1d50d-568c-5670-ad88-703d92307648",
+        "name": "Proposal: on chain, another governance action view chosen \u2014 375 \u2014 light"
+      },
+      {
+        "id": "aee2bae7-7db7-5be7-ad4f-2396d605ec7e",
+        "name": "Proposal: on chain, AdaStat chosen as the governance action view \u2014 375 \u2014 dark"
+      },
+      {
+        "id": "7cb54b4e-8cea-58cd-85cc-4c17cc79ecdc",
+        "name": "Proposal: on chain, Intersect, poll shares imported (sample figures) \u2014 375 \u2014 light"
+      },
+      {
+        "id": "829ebce7-3e44-5692-8b25-e3ceaf6f4213",
+        "name": "Proposal: on chain, Intersect \u2014 1280 \u2014 dark"
+      },
+      {
+        "id": "115aabac-20c8-53bf-ae30-0417d93d8c6d",
+        "name": "Proposal: on chain, Intersect, poll shares imported (sample figures) \u2014 1280 \u2014 dark"
+      },
+      {
+        "id": "e10550f4-ba06-5389-a241-49f6a3384b02",
+        "name": "Proposal: mandate action in voting \u2014 1280 \u2014 dark"
+      },
+      {
+        "id": "c9db533f-c4f1-5672-812e-4b36cfb91fd2",
+        "name": "Proposal \u2014 1536 \u2014 dark"
+      },
+      {
+        "id": "9f1e9c94-6a1c-5aee-a2d0-0569ce5b11ba",
+        "name": "Proposal: on chain, AdaStat chosen as the governance action view \u2014 768 \u2014 dark"
+      },
+      {
+        "id": "c425aab9-93ac-5079-98b2-be6d7be85324",
+        "name": "Proposal: responses by DRep, withdrawn retained \u2014 375 \u2014 dark"
+      },
+      {
+        "id": "b9f86f15-0fa9-544f-a6f0-207bc0505f0b",
+        "name": "Proposal \u2014 1280 \u2014 dark \u2014 zh"
+      },
+      {
+        "id": "3692600d-5957-52c8-b388-4a03b41a888c",
+        "name": "Proposal: on chain, Amaru \u2014 1280 \u2014 dark"
+      },
+      {
+        "id": "1080f258-a25e-520d-81c9-2b56745dda69",
+        "name": "Proposal: poll results unavailable \u2014 375 \u2014 light"
+      },
+      {
+        "id": "f7f8b25e-9493-5563-83ec-95ca6f97035d",
+        "name": "Proposal \u2014 375 \u2014 light \u2014 vi"
+      },
+      {
+        "id": "ec8208e8-c15b-5508-9826-17ec8190b3c6",
+        "name": "Proposal \u2014 1280 \u2014 dark"
+      },
+      {
+        "id": "604c627c-0e33-534f-9201-74835da7f33a",
+        "name": "Proposal: on chain, Intersect \u2014 375 \u2014 dark"
+      },
+      {
+        "id": "8b5ddd2a-6fea-55c5-82ce-46bc34978999",
+        "name": "Proposal: no poll \u2014 375 \u2014 light"
+      },
+      {
+        "id": "ff9bec0c-a99a-50ed-87e0-a224c95b464e",
+        "name": "Proposal: responses by DRep, withdrawn retained \u2014 768 \u2014 dark"
+      },
+      {
+        "id": "6a165f41-f09d-5d6a-b5d1-26b84cf5bd18",
+        "name": "Proposal: closed cycle, your response \u2014 1280 \u2014 dark"
+      },
+      {
+        "id": "46363f01-c148-5ce8-97e6-227e6ab5a5bb",
+        "name": "Proposal: on chain, stablecoin contract (sample figures) \u2014 768 \u2014 dark"
+      },
+      {
+        "id": "266aaceb-884f-524e-aa45-7422b0fd322b",
+        "name": "Proposal: on chain, AdaStat chosen as the governance action view \u2014 1280 \u2014 light"
+      },
+      {
+        "id": "1a888061-f2fa-5236-b440-dcf70e10824c",
+        "name": "Proposal: on chain, Amaru \u2014 375 \u2014 light"
+      },
+      {
+        "id": "8670b86e-1e85-5dcd-83c6-b342b1b84fad",
+        "name": "Proposal: long content \u2014 1280 \u2014 dark"
+      },
+      {
+        "id": "866577f6-e856-56ce-b983-fc361608a322",
+        "name": "Proposal: on chain, stablecoin contract (sample figures) \u2014 375 \u2014 light"
+      },
+      {
+        "id": "535db64a-ae19-571b-8288-9b0be0f2e7b7",
+        "name": "Proposal: on chain, AdaStat chosen as the governance action view \u2014 1280 \u2014 dark"
+      },
+      {
+        "id": "2d9e556c-efbc-5ef8-9adf-ca3233b77f0b",
+        "name": "Proposal: award, Cardano Builder DAO \u2014 375 \u2014 light"
+      },
+      {
+        "id": "1d69ba49-8eac-5e9f-bed3-cbf5c8b790ae",
+        "name": "Proposal: responses by DRep \u2014 375 \u2014 light"
+      },
+      {
+        "id": "0cdaecc9-bb80-524d-8d40-e70041bb0e29",
+        "name": "Proposal: mandate action in voting \u2014 375 \u2014 dark"
+      },
+      {
+        "id": "b705bf39-ba26-508e-84b3-71f8640e02e1",
+        "name": "Proposal \u2014 1280 \u2014 light \u2014 de"
+      },
+      {
+        "id": "e7af64e8-27b9-5a7c-bca7-f844b553113f",
+        "name": "Proposal: mandate action in voting \u2014 375 \u2014 light"
+      },
+      {
+        "id": "7c4320ac-1435-5a2d-9c51-c37496aa0cc5",
+        "name": "Proposal \u2014 1536 \u2014 light"
+      },
+      {
+        "id": "0886f6e2-3e32-56c5-a740-ad4eb2137419",
+        "name": "Proposal: programme, AlphaGrowth \u2014 768 \u2014 light"
+      },
+      {
+        "id": "61ab92a7-0fb6-54c1-a8ec-b527aff08ab1",
+        "name": "Proposal \u2014 1280 \u2014 light \u2014 zh"
+      },
+      {
+        "id": "f7f72e2f-ef28-5e36-8f4d-912e57d8a747",
+        "name": "Proposal: on chain, AdaStat chosen as the governance action view \u2014 375 \u2014 light"
+      },
+      {
+        "id": "b929bfe0-184b-5f29-a689-2e1483cac28c",
+        "name": "Proposal \u2014 375 \u2014 dark"
+      },
+      {
+        "id": "45ba23e4-e269-5008-a7db-717862a1ea65",
+        "name": "Proposal \u2014 375 \u2014 light \u2014 ja"
+      },
+      {
+        "id": "5490964b-6960-5d7f-a5dd-2df0b0b39315",
+        "name": "Proposal: programme, AlphaGrowth \u2014 1280 \u2014 dark"
+      },
+      {
+        "id": "466ccb61-51e5-5d41-87ce-662262690dd3",
+        "name": "Proposal \u2014 375 \u2014 light \u2014 sw"
+      },
+      {
+        "id": "74940182-e043-5ba1-9147-761372220e21",
+        "name": "Governance action \u2014 768 \u2014 dark"
+      },
+      {
+        "id": "90b535f5-411f-5e73-8a71-32cd1c61a31a",
+        "name": "Proposal: on chain, Intersect, poll shares imported (sample figures) \u2014 768 \u2014 light"
+      },
+      {
+        "id": "baaebbba-0e16-5093-b6fb-1facf8c06614",
+        "name": "Proposal: on chain, Intersect, poll shares imported (sample figures) \u2014 1280 \u2014 light"
+      },
+      {
+        "id": "71f76ce7-5aef-5ff5-af89-8754d27122d7",
+        "name": "Proposal: on chain, stablecoin contract (sample figures) \u2014 768 \u2014 light"
+      },
+      {
+        "id": "dfc1c664-8c69-5974-af4b-0341c255bcc3",
+        "name": "Proposal \u2014 375 \u2014 light"
+      },
+      {
+        "id": "71b35130-a2d5-5ad3-859b-459d69839b4c",
+        "name": "Proposal: responses by DRep, withdrawn retained \u2014 768 \u2014 light"
+      },
+      {
+        "id": "a6db3ce1-d4b6-5a31-b6a2-3081eb300043",
+        "name": "Proposal: on chain, stablecoin contract (sample figures) \u2014 1280 \u2014 light"
+      },
+      {
+        "id": "d046a1b8-a478-5ca2-bf71-6b7c1b3c8c34",
+        "name": "Governance action \u2014 1280 \u2014 light"
+      },
+      {
+        "id": "e4dcaf65-95ef-5e38-842f-090c99ba46a3",
+        "name": "Proposal: responses by DRep, withdrawn retained \u2014 1536 \u2014 dark"
+      },
+      {
+        "id": "9674197b-79ab-5dca-8e6e-433a53e3fe98",
+        "name": "Proposal \u2014 1280 \u2014 light \u2014 sw"
+      },
+      {
+        "id": "a0e88816-9a28-5b7e-8541-93a26eb17b39",
+        "name": "Proposal: long content \u2014 1280 \u2014 light"
+      },
+      {
+        "id": "a8877e10-8e08-57e5-90a0-0f2905931629",
+        "name": "Proposal \u2014 375 \u2014 light \u2014 de"
+      },
+      {
+        "id": "57ba3536-d4d5-540a-a96c-8d11b8577e58",
+        "name": "Proposal: closed cycle, snapshot pending \u2014 375 \u2014 light"
+      },
+      {
+        "id": "5bb4eab1-d5ff-599d-8d12-d45cd0c26005",
+        "name": "Proposal: on chain, stablecoin contract (sample figures) \u2014 1280 \u2014 dark"
+      },
+      {
+        "id": "a6458cc1-d131-57c4-a93a-3c95724e50e5",
+        "name": "Proposal: closed cycle, snapshot pending \u2014 1280 \u2014 light"
+      },
+      {
+        "id": "c511e547-9b88-5a66-ac83-61ba67e953cd",
+        "name": "Proposal: mandate action in voting \u2014 768 \u2014 dark"
+      },
+      {
+        "id": "6b115a1d-a933-563a-844a-1a442fde5e14",
+        "name": "Proposal: on chain, Intersect \u2014 375 \u2014 light"
+      },
+      {
+        "id": "347a86c3-c96c-5673-bdc8-129672a399f1",
+        "name": "Proposal: responses by DRep \u2014 1280 \u2014 dark"
+      },
+      {
+        "id": "4171c006-df3e-518e-8377-a43762d27b87",
+        "name": "Proposal: responses by DRep, withdrawn retained \u2014 1280 \u2014 light"
+      },
+      {
+        "id": "a73002ae-bdd6-565f-ab48-8bf011071d59",
+        "name": "Proposal: poll results unavailable \u2014 1280 \u2014 light"
+      },
+      {
+        "id": "36743227-ee3b-5500-9392-c1786ddc8907",
+        "name": "Proposal \u2014 1280 \u2014 light \u2014 ja"
+      },
+      {
+        "id": "a6535ff7-a319-52ff-9159-7c5944bbc948",
+        "name": "Proposal: no poll \u2014 1280 \u2014 dark"
+      },
+      {
+        "id": "5361e1be-b00f-5bbb-8c93-2815c52a31e9",
+        "name": "Governance action \u2014 1280 \u2014 dark"
+      },
+      {
+        "id": "aa71295c-b51c-52e5-abda-c42748283f24",
+        "name": "Proposal: on chain, stablecoin contract (sample figures) \u2014 375 \u2014 dark"
+      },
+      {
+        "id": "60eb7835-8358-511c-97a8-7da39e1bc450",
+        "name": "Proposal: closed cycle, snapshot pending \u2014 1280 \u2014 dark"
+      },
+      {
+        "id": "f6313733-de3f-553c-ba4e-c9f1a99556a4",
+        "name": "Proposal: responses by DRep \u2014 1280 \u2014 light"
+      },
+      {
+        "id": "46f9e96b-940a-582e-a2e4-b6b9bab70146",
+        "name": "Proposal: no poll \u2014 1280 \u2014 light"
+      },
+      {
+        "id": "58ceb501-36b2-549f-807b-a5d34d99cf36",
+        "name": "Governance action \u2014 375 \u2014 dark"
+      },
+      {
+        "id": "1c6bf539-eede-5c14-8a79-b01e291d6e88",
+        "name": "Proposal \u2014 768 \u2014 light"
+      },
+      {
+        "id": "d43bfe2a-3556-523a-81aa-f82234fe19ae",
+        "name": "Proposal: on chain, another governance action view chosen \u2014 1280 \u2014 light"
+      },
+      {
+        "id": "621516be-eb43-5e4e-acfa-0c292ab40125",
+        "name": "Proposal: responses by DRep, withdrawn retained \u2014 1536 \u2014 light"
+      },
+      {
+        "id": "b9460350-a2c6-5170-9c75-514715cdc49a",
+        "name": "Proposal: programme, AlphaGrowth \u2014 375 \u2014 dark"
+      },
+      {
+        "id": "ca812325-c296-5ab2-8713-0f96e2e480ff",
+        "name": "Proposal: award, Cardano Builder DAO \u2014 1280 \u2014 dark"
+      }
+    ],
+    "added": [
+      "094e48eb-e4b8-5790-a720-3a6176602a88",
+      "bd9be13e-5d2a-58db-84e4-65bc82332f1f",
+      "bf0ef523-d370-5ee9-a2b9-45af67b4792f",
+      "8fad2603-e9c8-5ed9-a685-489400afbc1f",
+      "719504c4-499d-5e7d-8440-48cf5bc2d399",
+      "ce8c0355-36ec-593f-bb89-91f589129849",
+      "22406c22-cab4-529e-a1af-47ae8390d6f0",
+      "530c187c-5af1-51d4-b5f9-e1905536cecb",
+      "79496f6b-3cfb-508f-9fe2-119b53a1a363",
+      "d95d4586-b384-5baa-9d70-30509b4710f2",
+      "3dfba3da-6f35-5561-a6e5-1646c451552f",
+      "1099eeb2-139e-53ba-801d-e1d4944eb367",
+      "5b8db7a2-12e4-5b3e-9beb-430ffbbe82d0",
+      "c0a2e2ad-f3e0-5562-a0db-8cbc2a4db92d",
+      "0c14f75a-7992-56da-aa69-88058414e06a",
+      "c7126385-730a-5334-95d3-7cfa516de1d2",
+      "104b16dd-444b-518c-957c-8a456eed28a8",
+      "764176ed-2f9f-5624-874f-eb9526ef2e2d",
+      "d6bba59d-95ee-5f12-9af9-51dbf848649b",
+      "b0839534-4cd6-59f3-810f-3e10c3c22b0d",
+      "e10e340f-fc65-5906-8c28-7bbf1a7a6d9a",
+      "bd44b872-2dab-51c9-9181-c0f8eb47c4ba",
+      "05e85516-ebea-522f-bf50-a6120f02db92",
+      "ab9593ff-2c4f-5323-9423-918cb872b005",
+      "43da4a2a-a0ba-5c2f-b8b4-987b1109128f",
+      "a708e495-c9d4-54cc-bec3-9cc87f38bdd1",
+      "904ff10b-2279-541d-8b0f-aeb6c67462f4",
+      "2d5e0f8e-967f-5853-85a3-aaf924b9faab",
+      "66a22a34-c161-577c-b67e-cbc7dcb98484",
+      "9a227847-1d3d-5e63-8dc6-77d3a60fca08",
+      "370efad2-6076-583d-948f-e5aefb27f07f",
+      "5acfa166-dea4-53de-9f9f-1eb1df5ce692",
+      "fb9d7627-f736-5961-9d21-8ef48f5dc852",
+      "be84bfd2-1540-5851-9cab-06007caee842",
+      "836406cf-4cda-5842-af2b-c40840e64a64",
+      "2d66f4e1-8205-5fc2-a40f-a5e7c338ea00",
+      "977da997-d526-57ce-a6ab-11750bb4270b",
+      "3e588075-743d-58c4-ac9f-47ebd8b1c78b",
+      "a591dcf9-fde3-5ec5-ae9f-c8e30f54e3b8",
+      "b58f4d72-e56a-549d-a612-53e7ac4e7c35",
+      "784a83f4-8b2a-5fd3-bb63-58cd7d4a83d1",
+      "258cef20-2a12-5a50-ab33-9092e96cbd77",
+      "a1d10853-e053-50d0-affb-c060bc1e0b5d",
+      "540fcb73-7bee-5bea-81fd-d084cd6af911",
+      "9be405d7-60a9-5998-b073-1bf8a919a0d6",
+      "6ebb1843-dc04-5e27-a367-35f809a8bcc2",
+      "4c40046e-9f88-542e-a4d5-a6b6a02d495f",
+      "893fa5b2-66be-5a2e-8cba-8b30e944342c",
+      "50c9db2f-d2de-5027-8d55-9fd48fb04288",
+      "73cf1b54-3ff7-5eeb-adc7-c3019fac35fa",
+      "fa5d4822-056d-51c5-b186-b9af6198ca79",
+      "b37b3310-b76d-538a-b519-6b04e8d30332",
+      "ed51e994-12dd-5df4-85b2-0904cc3bd00b",
+      "28fb5fdb-4eb2-568c-9be0-aae0e6a80ebc",
+      "92c427a6-2697-56eb-9649-e8afe374640d",
+      "c3880976-157d-539d-9234-5a99e13962fc",
+      "31283261-84fd-562b-afd7-e341ee088fc1",
+      "060fd4aa-84d3-568a-a187-48a3e1279aa2",
+      "8b0c7b9a-4525-5756-9db6-bbe146344b97",
+      "e8afb8f7-b3f1-5c77-b028-b3a3de292633",
+      "7e5269ee-0bf1-5a0c-8f15-ce51e7a1459a",
+      "b82ce029-1688-5243-9f54-6c9bace5766f",
+      "0723bce9-8818-58bd-bcd3-669f71064733",
+      "0a5b51e1-af6c-5deb-88a2-8516dfeca5fd",
+      "60d5d2c6-621e-556f-8afa-0cdbb9d7eb0c",
+      "6a286336-8697-50cc-a556-6aae74687ad1",
+      "b12feea6-8945-5dde-b0b7-e90ba42db3cb",
+      "f8553263-9753-5a84-8f1c-a3c59d71f92d",
+      "84479ec7-b10a-5e75-aad6-e4ac6d03831c",
+      "cc4162d6-d7a1-5153-badb-c3d32982088d",
+      "44ff2ddc-dcd5-5514-8a9d-6e099f710271",
+      "5e428876-de0b-5f6c-b680-a686e7d9ac32",
+      "becc6d34-8682-53c3-989b-a7754c28cdef",
+      "e2a128a6-833b-58c4-a3f3-bc6d407ac9dd",
+      "8c390aeb-d7c5-52a8-9f0b-87aa8ca3655e",
+      "85d61cbe-167b-5667-8f00-89124e2b89ef",
+      "2b63171d-988a-5b8b-bfa2-1e278be42f6f",
+      "730ffc0d-a39a-5abc-a501-056d7f404af7",
+      "0f0fb57c-365f-5542-894d-b392cb1a33ef",
+      "41480eda-8a63-5dea-9018-941f94293ce7",
+      "2fe0d83c-87d4-5863-95f9-7e3145e3666a",
+      "0cf39bd7-e9e3-56a6-b24b-19e8087ccd03",
+      "9b4b27d7-e67a-5fe3-a1c0-de05f70d0e95",
+      "8c0f7820-69ec-5c98-80d7-e2e8ded1aa53",
+      "5a69d23f-d531-570a-924b-c8616935cec6",
+      "6b0bd911-62d0-51d4-9634-062d30c0e05c",
+      "ae6dc722-2eb0-5924-ae66-243fe81cfa43",
+      "33073fd6-3cb4-5a71-91d5-cbee0538198d",
+      "b6ecbd1a-9b1d-52c4-b027-e2c4f1be407f",
+      "39581f18-e5aa-5aad-ab56-087a205f34e4",
+      "84b23136-9ac3-5059-8b48-87c85a10d198",
+      "56bf5367-9921-5ead-ac14-e1b788a2939f",
+      "b72f0830-ea4b-554f-9953-a267e2915807",
+      "dc763be3-5227-5590-a3aa-c758077a95c5",
+      "1ab702f3-23d8-52eb-9efe-5b6504437e05",
+      "8a8d73bf-a794-5ef8-a4e2-709766be3d6d",
+      "1f1faf0c-1893-59e2-94b2-07b3701f3c25",
+      "37b3276e-2bd5-5d15-8b6b-928580e2b49e",
+      "fe52364d-9733-5811-b599-b34c447554ed",
+      "ef8eb95f-8e19-5e59-9424-73f7f7fa6633",
+      "0e986faf-15b7-5dac-bd6b-4caf13164eac",
+      "d8456da5-7bd4-57ac-a616-364b071805dc",
+      "7173c75d-9202-5261-a116-0ab633bb4e93",
+      "58432335-4934-56af-a7be-b970753af015",
+      "a18a182a-fbef-5756-ae07-97f4bde158c5",
+      "6f0f2bad-aa93-5acf-b3f3-6688cd7b0fa8",
+      "78a5a92f-09a1-5547-9dd0-9ff185ffa5f7",
+      "3ef29dd4-8e8a-5542-be3d-21abcc2f1c1c",
+      "0d832da8-cc35-5b3c-9e6e-b3b49832b886",
+      "5be7c128-30fa-5dff-bba0-894e1e3a288d",
+      "a8bafa14-1716-5f1a-8c55-392af34cb0b8",
+      "245c9c5f-5add-5ce3-a591-60826c8056b5",
+      "0c2043fe-ae7e-5322-9c53-c77cab7c5d34",
+      "4820d592-7e3e-5b16-a676-0d536a3855e4",
+      "1e016928-cf62-571f-be01-1fb58af29183"
+    ],
+    "removed": [],
+    "checks": {
+      "percentageSentences": 216,
+      "bars": 352,
+      "languages": 6,
+      "referenceSheets": 0
+    },
+    "name": "18 Budget proposals"
+  },
+  "7c27a93d-babd-5bb7-9874-eae83a13726c": {
+    "sentences": 0,
+    "bars": 0,
+    "unavailable": 0,
+    "boards": [],
+    "added": [],
+    "removed": [],
+    "checks": {
+      "percentageSentences": 0,
+      "bars": 0,
+      "languages": 0,
+      "referenceSheets": 0
+    },
+    "name": "13 Wallet and account"
+  },
+  "e5f38e01-6f6f-5d70-a9f5-6ad493f23ade": {
+    "sentences": 0,
+    "bars": 0,
+    "unavailable": 0,
+    "boards": [],
+    "added": [],
+    "removed": [],
+    "checks": {
+      "percentageSentences": 0,
+      "bars": 0,
+      "languages": 0,
+      "referenceSheets": 0
+    },
+    "name": "10 System pages"
+  },
+  "81ebf562-988d-5f32-9188-6b07f2cea9c7": {
+    "sentences": 90,
+    "bars": 141,
+    "unavailable": 0,
+    "boards": [
+      {
+        "id": "6afc2f49-7a4a-553f-9ec0-82594761c92f",
+        "name": "Proposal: mandate action in voting \u2014 768 \u2014 dark \u2014 ja"
+      },
+      {
+        "id": "d5b96e90-cd12-53ae-8680-3e3d12ea5701",
+        "name": "Proposal: on chain, stablecoin contract (sample figures) \u2014 1280 \u2014 dark \u2014 ja"
+      },
+      {
+        "id": "8114b7e1-97a6-545a-a861-f9e187a9ec59",
+        "name": "Proposal: on chain, stablecoin contract (sample figures) \u2014 375 \u2014 light \u2014 ja"
+      },
+      {
+        "id": "0a1e29b1-0aad-52ea-8e84-a903e5c7261f",
+        "name": "Impact: automatic option \u2014 1280 \u2014 dark \u2014 ja"
+      },
+      {
+        "id": "8bc7fb22-92f6-56a7-a4af-570d4a0c3bcf",
+        "name": "Proposal: mandate action in voting \u2014 768 \u2014 light \u2014 ja"
+      },
+      {
+        "id": "84a10b4a-9571-5565-845f-1155d02a3773",
+        "name": "Proposal: on chain, AdaStat chosen as the governance action view \u2014 1280 \u2014 dark \u2014 ja"
+      },
+      {
+        "id": "ded366cc-86e5-560c-9567-b5e8dfe8b922",
+        "name": "Proposal: on chain, Intersect, poll shares imported (sample figures) \u2014 1280 \u2014 light \u2014 ja"
+      },
+      {
+        "id": "cee4ba2b-8245-5c82-b85f-6213d9ee7014",
+        "name": "Proposal: mandate action in voting \u2014 375 \u2014 light \u2014 ja"
+      },
+      {
+        "id": "f105c927-506c-5cea-80ea-7f245e559767",
+        "name": "Proposal: on chain, stablecoin contract (sample figures) \u2014 1280 \u2014 light \u2014 ja"
+      },
+      {
+        "id": "6363708b-0eac-56ff-835f-8c6d41e63c57",
+        "name": "Proposal: on chain, stablecoin contract (sample figures) \u2014 768 \u2014 dark \u2014 ja"
+      },
+      {
+        "id": "2a3e1713-8368-5842-9b27-40aa557b8d35",
+        "name": "Impact: automatic option \u2014 375 \u2014 light \u2014 ja"
+      },
+      {
+        "id": "f82af383-1ef7-5cdf-931e-67493b26fa5a",
+        "name": "Proposal: on chain, AdaStat chosen as the governance action view \u2014 768 \u2014 dark \u2014 ja"
+      },
+      {
+        "id": "0023e21e-fc1a-5fa1-9aa6-8602a82e34b2",
+        "name": "Proposal: mandate action in voting \u2014 375 \u2014 dark \u2014 ja"
+      },
+      {
+        "id": "1f90c0d6-e52e-571d-976c-c43ba02e545f",
+        "name": "Proposal: on chain, stablecoin contract (sample figures) \u2014 375 \u2014 dark \u2014 ja"
+      },
+      {
+        "id": "a6c203c9-e66a-5a66-a2d7-b26b9f5307b4",
+        "name": "Proposal: mandate action in voting \u2014 1280 \u2014 dark \u2014 ja"
+      },
+      {
+        "id": "82957181-3b58-5578-817c-1fbd929158d5",
+        "name": "Proposal: on chain, Intersect, poll shares imported (sample figures) \u2014 1280 \u2014 dark \u2014 ja"
+      },
+      {
+        "id": "10ac0a0f-d7f3-578b-8e73-debfb00adc69",
+        "name": "Proposal: on chain, AdaStat chosen as the governance action view \u2014 375 \u2014 light \u2014 ja"
+      },
+      {
+        "id": "cd1ac364-248a-59f9-b3b5-49c40f016cab",
+        "name": "Impact: automatic option \u2014 1280 \u2014 light \u2014 ja"
+      },
+      {
+        "id": "4f94dedb-a4d7-54df-b068-593a12faaf4d",
+        "name": "Proposal: on chain, Intersect, poll shares imported (sample figures) \u2014 768 \u2014 light \u2014 ja"
+      },
+      {
+        "id": "ab3dda01-f9eb-5473-93f5-6f750dcb7c54",
+        "name": "Proposal: on chain, Intersect, poll shares imported (sample figures) \u2014 375 \u2014 dark \u2014 ja"
+      },
+      {
+        "id": "138f6886-cb5b-59cd-9c0f-3d87a3a895fa",
+        "name": "Proposal: on chain, Intersect, poll shares imported (sample figures) \u2014 375 \u2014 light \u2014 ja"
+      },
+      {
+        "id": "20942374-8f1c-5d03-9f0c-6fd91876c8f8",
+        "name": "Proposal: on chain, AdaStat chosen as the governance action view \u2014 1280 \u2014 light \u2014 ja"
+      },
+      {
+        "id": "88252ab1-a090-5ecd-83fd-93237223fa89",
+        "name": "Proposal: on chain, Intersect, poll shares imported (sample figures) \u2014 768 \u2014 dark \u2014 ja"
+      },
+      {
+        "id": "955cec7d-d848-593e-87cd-6b0bcd8b6850",
+        "name": "Proposal: on chain, stablecoin contract (sample figures) \u2014 768 \u2014 light \u2014 ja"
+      },
+      {
+        "id": "532ca61d-4e71-553a-ba99-fdf048aacced",
+        "name": "Proposal: on chain, AdaStat chosen as the governance action view \u2014 768 \u2014 light \u2014 ja"
+      },
+      {
+        "id": "1bfc29e1-f8b9-548c-8d42-9dfcca228e2a",
+        "name": "Proposal: mandate action in voting \u2014 1280 \u2014 light \u2014 ja"
+      },
+      {
+        "id": "24b59529-4a49-55e3-87f6-df0bf53bd4ba",
+        "name": "Proposal: on chain, AdaStat chosen as the governance action view \u2014 375 \u2014 dark \u2014 ja"
+      }
+    ],
+    "added": [
+      "57c2a989-7b17-5baa-8883-d5a53c67f476",
+      "ddad0463-bede-5441-badb-6639b8131925",
+      "fa9dd183-eb45-5b15-a2b6-74cbe5ac6b0f",
+      "e20c0ecc-19f9-51dc-bff1-80fe807ceaae",
+      "037864e7-7498-59cb-acc5-6b7dcc616306",
+      "200bd3b3-217f-50f2-aa35-a46a8aa92d96",
+      "77e7b1f1-c2a8-504b-b007-f8c7df198b49",
+      "5c63a04e-7144-5e43-ba81-4d350f4a3368",
+      "e2e704cf-5035-51ce-9218-e5a93707b272",
+      "0e041c27-08a6-5e7e-b3b3-c211c201111e",
+      "66096257-7624-5241-961e-d79e09ae42ba",
+      "da0651ed-c050-5d4b-b420-927a5838f814",
+      "26dca811-121c-58d7-9c7c-abfef97cca18",
+      "7a863716-c270-56ce-a4d8-b4ff119fb3b7",
+      "5443959d-1ee5-5d3c-ba9d-3ff973d7bac9",
+      "f6e3f2a2-0095-5776-b019-eea8157959b4",
+      "aaf833b5-2b19-529b-8e3e-9019b635421f",
+      "50b4a981-a42c-50ec-940b-5aca88605f6f",
+      "2ae5b9b1-6535-5699-ba16-8e781a1085f3",
+      "02fad0be-e386-564b-88dd-c7b4a671380b",
+      "14a0bdb4-3783-56f2-b358-1affb89f93e5",
+      "cb92dcac-5af0-5a7b-aa58-4a6ac3219190",
+      "fbb30e84-169e-5732-b20b-4ae1624599ce",
+      "e3e011b6-74d9-5072-b37d-b984c17c4ac4",
+      "9022e29a-684a-57dc-aa26-1e488287d465",
+      "07296d92-2b0f-569c-aa36-f0653a74d174",
+      "abbc830d-2365-58d1-ad7c-06caada1cfe7",
+      "33ece3e0-7a45-54df-a454-ca7741b401aa",
+      "eab46ce7-8f98-5943-aa07-8509c58ad10a",
+      "2e9b1d48-ba53-5dae-b2c0-181eecd7d157",
+      "a7e6facc-399b-5b78-99eb-fbf8b6771029",
+      "7a98cdb3-622a-5e36-9737-ae56c57d2595",
+      "04e168a2-6c2f-5150-b79e-706c427f317e",
+      "b6f525b3-daea-5279-80fc-7752768bae61",
+      "f4bbdb1a-073c-516f-8988-5c9d1544ce80",
+      "e8e87ef3-1bbc-5361-a5e1-57f39bc7cb3c",
+      "92b097c1-c232-5c37-9b66-976f62d62167",
+      "5ba79cef-fd28-54b0-ab26-a5900276aa7d",
+      "4e4cf6a2-cd60-5962-b85d-d1f436cfcaa5"
+    ],
+    "removed": [],
+    "checks": {
+      "percentageSentences": 87,
+      "bars": 141,
+      "languages": 1,
+      "referenceSheets": 0
+    },
+    "name": "23 Language drafts: \u65e5\u672c\u8a9e (unreviewed)"
+  },
+  "422029a0-6f6d-4a26-b4e0-e98516e356db": {
+    "sentences": 0,
+    "bars": 0,
+    "unavailable": 0,
+    "boards": [],
+    "added": [],
+    "removed": [],
+    "checks": {
+      "percentageSentences": 0,
+      "bars": 0,
+      "languages": 0,
+      "referenceSheets": 0
+    },
+    "name": "00 Read me"
+  },
+  "3d05d27a-7508-4552-87c4-273ecf41c1fd": {
+    "sentences": 0,
+    "bars": 0,
+    "unavailable": 0,
+    "boards": [],
+    "added": [],
+    "removed": [],
+    "checks": {
+      "percentageSentences": 0,
+      "bars": 0,
+      "languages": 0,
+      "referenceSheets": 0
+    },
+    "name": "02 Journeys (low-fi)"
+  },
+  "5f73bb05-e2f7-54d8-b541-89ad4f984216": {
+    "sentences": 84,
+    "bars": 117,
+    "unavailable": 0,
+    "boards": [
+      {
+        "id": "49096957-991a-5158-b066-857c22c60152",
+        "name": "Proposal: on chain, stablecoin contract (sample figures) \u2014 375 \u2014 light \u2014 vi"
+      },
+      {
+        "id": "7ccf97e6-4f62-54b6-be4d-1a470e376115",
+        "name": "Proposal: on chain, Intersect, poll shares imported (sample figures) \u2014 768 \u2014 dark \u2014 vi"
+      },
+      {
+        "id": "7cabd1da-69b9-5cda-a818-274087da55c2",
+        "name": "Proposal: on chain, AdaStat chosen as the governance action view \u2014 768 \u2014 dark \u2014 vi"
+      },
+      {
+        "id": "d463e289-dbc2-572b-aa37-5f2611a03be7",
+        "name": "Proposal: on chain, Intersect, poll shares imported (sample figures) \u2014 1280 \u2014 dark \u2014 vi"
+      },
+      {
+        "id": "c90b1bd4-03e3-5045-887f-ede21104d1b6",
+        "name": "Proposal: on chain, stablecoin contract (sample figures) \u2014 768 \u2014 dark \u2014 vi"
+      },
+      {
+        "id": "54295caf-fe12-50d6-88e5-1e230cd69770",
+        "name": "Impact: automatic option \u2014 375 \u2014 light \u2014 vi"
+      },
+      {
+        "id": "bef57eab-4d55-560a-b230-d75b9ec396d0",
+        "name": "Proposal: on chain, Intersect, poll shares imported (sample figures) \u2014 1280 \u2014 light \u2014 vi"
+      },
+      {
+        "id": "c7a69d5e-2d62-5f9f-b207-3de723cdcdec",
+        "name": "Proposal: on chain, stablecoin contract (sample figures) \u2014 1280 \u2014 dark \u2014 vi"
+      },
+      {
+        "id": "1058d74e-0179-5fc7-9d70-b4d147fe9733",
+        "name": "Impact: automatic option \u2014 1280 \u2014 light \u2014 vi"
+      },
+      {
+        "id": "d86c3db5-4a0f-536c-abeb-287d9e959d29",
+        "name": "Proposal: on chain, stablecoin contract (sample figures) \u2014 375 \u2014 dark \u2014 vi"
+      },
+      {
+        "id": "ff921dcc-fe1b-5029-b3dd-ffa3b77ac0a8",
+        "name": "Proposal: on chain, AdaStat chosen as the governance action view \u2014 375 \u2014 dark \u2014 vi"
+      },
+      {
+        "id": "369ef8f6-1760-51f7-84b7-4890cb78529f",
+        "name": "Proposal: on chain, Intersect, poll shares imported (sample figures) \u2014 375 \u2014 dark \u2014 vi"
+      },
+      {
+        "id": "b2072fb9-43c5-5dca-bec4-413f3b0288c2",
+        "name": "Proposal: on chain, AdaStat chosen as the governance action view \u2014 1280 \u2014 light \u2014 vi"
+      },
+      {
+        "id": "49f0eb52-2b1f-5102-85fc-a9bd728f957d",
+        "name": "Proposal: on chain, AdaStat chosen as the governance action view \u2014 768 \u2014 light \u2014 vi"
+      },
+      {
+        "id": "d025b4aa-6e78-55c1-be38-a46da27396f6",
+        "name": "Impact: automatic option \u2014 1280 \u2014 dark \u2014 vi"
+      },
+      {
+        "id": "9e76ddf2-028e-5279-8caa-c74321bdafd9",
+        "name": "Proposal: on chain, AdaStat chosen as the governance action view \u2014 375 \u2014 light \u2014 vi"
+      },
+      {
+        "id": "3c6ba7ad-dfef-54bf-8746-94f38b908c52",
+        "name": "Proposal: on chain, AdaStat chosen as the governance action view \u2014 1280 \u2014 dark \u2014 vi"
+      },
+      {
+        "id": "cff22bf7-a039-5647-9920-2df1e2fc3075",
+        "name": "Proposal: on chain, Intersect, poll shares imported (sample figures) \u2014 375 \u2014 light \u2014 vi"
+      },
+      {
+        "id": "f014eb64-6876-579e-9da9-ed5ec71d763e",
+        "name": "Proposal: on chain, Intersect, poll shares imported (sample figures) \u2014 768 \u2014 light \u2014 vi"
+      },
+      {
+        "id": "a2529390-368b-592d-a46f-bef9705ed69b",
+        "name": "Proposal: on chain, stablecoin contract (sample figures) \u2014 1280 \u2014 light \u2014 vi"
+      },
+      {
+        "id": "5e1a7a42-a21a-51ae-b7dd-3fbb88a2bf48",
+        "name": "Proposal: on chain, stablecoin contract (sample figures) \u2014 768 \u2014 light \u2014 vi"
+      }
+    ],
+    "added": [
+      "40762788-3401-5540-adaf-f21fd99b7efc",
+      "4aab494a-3422-5474-8be3-3a79aa43aeb2",
+      "e12577fd-c6ff-5f40-adf9-6c8a1552656b",
+      "6522d2b3-7774-5e2c-a6a0-3e27d2f212aa",
+      "af92ff07-26a1-523d-a50e-2dcc66996edd",
+      "2884144c-6688-5a1f-969c-29b523fa4fd3",
+      "2edec325-ea48-5743-bd91-8f7a2db2ef85",
+      "802338e8-3f3e-54c8-90bf-e3b470634acb",
+      "cab20748-2f6d-5e7b-8b4a-bdc99e9ce932",
+      "7f76aa88-1ecd-58ca-8689-d0d237ed976a",
+      "4041de3b-f7e3-5f57-a8b2-8577c9c6bbe7",
+      "946d07e8-cd78-5aed-87a4-fe7c3ddfba48",
+      "ae334c70-079b-552c-9d5c-45e979c09196",
+      "86d7d34d-31ef-51af-b779-cb144083b820",
+      "63955d7e-bd1e-58ce-9269-a34911fb35ae",
+      "3c4b384c-534e-5571-9db0-5b115aad4f59",
+      "12115dea-7e5a-5825-95c5-89871822d8f5",
+      "150f5aeb-711b-59f6-b9aa-742cf712e12a",
+      "5947eeb5-d15f-550c-b228-a486f0b263ff",
+      "bcb12601-0722-5246-9c24-682bf7a5419a",
+      "60dc10f3-3659-575c-8512-2b231a88a3a7",
+      "fcee8616-d274-500e-9a45-7896a653a48d",
+      "5d840e38-60d2-5eaa-b4be-7e086f028616",
+      "5cb77534-7eb4-5750-bf3a-f251001a10a6",
+      "a7b4a499-bf62-564e-b307-41131bc37bab",
+      "6fb32ec4-8243-5dad-9641-eed63002b3e9",
+      "40d260c9-a758-504f-a479-1fa81ac1731b",
+      "73b6f2ba-4dad-5391-82bc-4e3cf114f30d",
+      "150c3798-d176-5927-b0ba-6a0301c87c47",
+      "f7b02168-3988-55af-a7ed-a6f719471ed4",
+      "f6809b02-6e30-5c65-ab34-b9868a819b8e",
+      "4d8d54fc-7dda-5a05-9397-07b65b9502b1",
+      "57e684d4-582b-584b-90e6-bac14567b751",
+      "84ff5ff5-4123-5071-9f76-b25f0fdca630",
+      "bdf46550-2814-5908-90e4-a6bd29d7e1f0",
+      "eeab64d5-2a2c-5715-8e90-852124ea9685",
+      "86580cb6-9ede-5955-b238-bb237d98ab56",
+      "4a21a735-1b93-5fe6-bf4c-701408f35ef8",
+      "04e7a135-c32b-51ff-b9b9-72f3327be777"
+    ],
+    "removed": [],
+    "checks": {
+      "percentageSentences": 69,
+      "bars": 117,
+      "languages": 1,
+      "referenceSheets": 0
+    },
+    "name": "22 Language drafts: Ti\u1ebfng Vi\u1ec7t (unreviewed)"
+  },
+  "42554745-f305-587d-ab50-f7f1218dd976": {
+    "sentences": 84,
+    "bars": 135,
+    "unavailable": 0,
+    "boards": [
+      {
+        "id": "366e81a6-9278-5a99-81d4-1255f5ad308b",
+        "name": "Impact: automatic option \u2014 1280 \u2014 dark \u2014 zh"
+      },
+      {
+        "id": "6f6f1371-6d54-5f58-81c5-11483fe23c03",
+        "name": "Proposal: on chain, Intersect, poll shares imported (sample figures) \u2014 768 \u2014 light \u2014 zh"
+      },
+      {
+        "id": "5e4e0c5b-9bac-5f66-810e-393a706e7045",
+        "name": "Proposal: on chain, stablecoin contract (sample figures) \u2014 768 \u2014 light \u2014 zh"
+      },
+      {
+        "id": "1b4d865b-fba7-57a5-ad7b-fa77dccdb56a",
+        "name": "Proposal: mandate action in voting \u2014 768 \u2014 dark \u2014 zh"
+      },
+      {
+        "id": "16e82f60-fb4a-5664-adcd-82cfc830d06e",
+        "name": "Proposal: on chain, AdaStat chosen as the governance action view \u2014 1280 \u2014 light \u2014 zh"
+      },
+      {
+        "id": "879d7f6f-9314-5e4a-8de6-312a2c2de3ea",
+        "name": "Proposal: mandate action in voting \u2014 375 \u2014 dark \u2014 zh"
+      },
+      {
+        "id": "f436dcc7-0971-5224-b62c-5bf5baaccbf0",
+        "name": "Proposal: mandate action in voting \u2014 1280 \u2014 light \u2014 zh"
+      },
+      {
+        "id": "ec6714a4-989f-5897-a968-9dff81fca9c5",
+        "name": "Proposal: mandate action in voting \u2014 768 \u2014 light \u2014 zh"
+      },
+      {
+        "id": "245c3b52-d5eb-5e66-8ccc-d49cedf8a125",
+        "name": "Proposal: on chain, Intersect, poll shares imported (sample figures) \u2014 375 \u2014 dark \u2014 zh"
+      },
+      {
+        "id": "58394105-07a4-50ad-bacf-9b2fe11cd617",
+        "name": "Proposal: on chain, AdaStat chosen as the governance action view \u2014 375 \u2014 dark \u2014 zh"
+      },
+      {
+        "id": "37e96a5c-ee09-52c5-9af1-7cb44b938f3d",
+        "name": "Proposal: mandate action in voting \u2014 1280 \u2014 dark \u2014 zh"
+      },
+      {
+        "id": "a71c0ed8-6325-5e18-b162-46029fbfcb73",
+        "name": "Proposal: on chain, AdaStat chosen as the governance action view \u2014 768 \u2014 light \u2014 zh"
+      },
+      {
+        "id": "97e50d4d-2ca1-54e4-9d4c-547c5e2c0604",
+        "name": "Proposal: on chain, stablecoin contract (sample figures) \u2014 375 \u2014 light \u2014 zh"
+      },
+      {
+        "id": "3e7e2587-7bda-511a-b6d3-3d025cfc850d",
+        "name": "Impact: automatic option \u2014 375 \u2014 light \u2014 zh"
+      },
+      {
+        "id": "d8481676-5a5d-52f3-a75e-fb102aa43a26",
+        "name": "Proposal: on chain, Intersect, poll shares imported (sample figures) \u2014 375 \u2014 light \u2014 zh"
+      },
+      {
+        "id": "5e2c83d0-9618-55ed-b6ff-0801a27c942f",
+        "name": "Proposal: on chain, AdaStat chosen as the governance action view \u2014 1280 \u2014 dark \u2014 zh"
+      },
+      {
+        "id": "7245bc86-f369-5480-9520-e2c7dbb712b5",
+        "name": "Proposal: on chain, AdaStat chosen as the governance action view \u2014 375 \u2014 light \u2014 zh"
+      },
+      {
+        "id": "14582ec0-656a-5caa-b434-5dd5a20d4eaa",
+        "name": "Proposal: on chain, Intersect, poll shares imported (sample figures) \u2014 1280 \u2014 dark \u2014 zh"
+      },
+      {
+        "id": "6ddad563-023f-5dd8-8b97-4c1d4f2bb010",
+        "name": "Proposal: on chain, stablecoin contract (sample figures) \u2014 375 \u2014 dark \u2014 zh"
+      },
+      {
+        "id": "428fa0aa-e0e0-5fa6-886f-b81008d2e72b",
+        "name": "Impact: automatic option \u2014 1280 \u2014 light \u2014 zh"
+      },
+      {
+        "id": "2e51b7e5-86b0-5a5f-8a1e-d327c236c0aa",
+        "name": "Proposal: on chain, AdaStat chosen as the governance action view \u2014 768 \u2014 dark \u2014 zh"
+      },
+      {
+        "id": "ea60ae5c-d89e-5c82-b551-a48b0c9370cc",
+        "name": "Proposal: on chain, stablecoin contract (sample figures) \u2014 1280 \u2014 dark \u2014 zh"
+      },
+      {
+        "id": "50cdb6d4-2ba1-58eb-8e15-933a28b9005e",
+        "name": "Proposal: on chain, stablecoin contract (sample figures) \u2014 1280 \u2014 light \u2014 zh"
+      },
+      {
+        "id": "66a152d6-2363-598b-bea5-fcafb7200a0e",
+        "name": "Proposal: mandate action in voting \u2014 375 \u2014 light \u2014 zh"
+      },
+      {
+        "id": "40800759-cbe2-5fdc-a0d1-8d683917db31",
+        "name": "Proposal: on chain, Intersect, poll shares imported (sample figures) \u2014 768 \u2014 dark \u2014 zh"
+      },
+      {
+        "id": "cc3b425c-4bad-5f50-8f0f-1d3fa6b687cf",
+        "name": "Proposal: on chain, Intersect, poll shares imported (sample figures) \u2014 1280 \u2014 light \u2014 zh"
+      },
+      {
+        "id": "06889730-f81d-5fa0-86fe-a5c684dc24c9",
+        "name": "Proposal: on chain, stablecoin contract (sample figures) \u2014 768 \u2014 dark \u2014 zh"
+      }
+    ],
+    "added": [
+      "5f58b1a6-c42d-5441-9bed-68c55ec28576",
+      "f5e904db-45ed-57a5-b4e2-602e33e79a52",
+      "4bfcaf4e-3789-5ffb-82c9-b209ed3b0b7d",
+      "e9265d98-880c-5cb8-ab00-779ab633228b",
+      "3e7961dd-e1a2-52f3-8d94-b7332890091f",
+      "6f9a55c1-5c16-5d49-a97e-8c689a7fd8fc",
+      "17e805b3-2569-5276-b470-b6818b07504d",
+      "ad9eda07-504d-58b8-88ac-acc1fe4b47a5",
+      "afde07d8-8709-5536-a53c-51601cf27870",
+      "d2eed88d-a765-57a1-82bd-54f4647162f8",
+      "e7c78bef-8dad-595e-b953-f1550c3a5099",
+      "ce1c64ea-d4d2-574c-a42b-c41aa4e69de3",
+      "fbdc2bb0-0a10-512a-8909-b74cb0caf586",
+      "636e6116-6abb-5c95-8dcf-f1efc562d8ce",
+      "38e87a10-f471-5436-886b-003b8c3f4d2b",
+      "18448234-5d25-58e2-909e-98f178214773",
+      "1f5d73f7-d46e-598f-83c4-d15f5a3e8c93",
+      "36949917-6b92-51fd-a37a-703094428757",
+      "99645ea1-640d-52ad-aec2-d54c74cb056b",
+      "889ac39f-3274-532f-82eb-0ad38bac206b",
+      "05847772-7d37-58ed-878a-1f5b031da646",
+      "6b388e58-1b3e-5eb2-972a-0d80fb42b11e",
+      "f04b8421-4cfb-5994-9e0e-b16031693588",
+      "0e59f726-ffe4-5a6b-b200-7dfb61400c59",
+      "ec5530d6-3c04-5c67-854e-647c505319eb",
+      "ab0bcb40-8836-5fd0-9f8e-6a6ca1bdc6a5",
+      "6e36f6ea-8097-56a0-9f96-1016bf76aff9",
+      "8d016a6e-eaff-53a7-a5cf-bfce3854054f",
+      "0bc897b3-fc21-57f3-83e0-bdd7bfc4810e",
+      "3117be4c-72c7-560c-b493-b538e390f90d",
+      "514fab76-b654-50f0-9fcc-14f84968a841",
+      "ebe1cd6b-982d-5291-af8c-f322a7e8e096",
+      "b9105bfd-1217-53b6-82ed-a110b078bf47",
+      "6208dd51-5a20-5d80-8bf9-e8d999e913c8",
+      "ab9416b7-be4c-5090-8a62-e4e9f007118f",
+      "7db73dae-1a3f-554e-8bd4-1326b4e692c4",
+      "2d58c817-e796-5256-89cf-14c67bad507d",
+      "d3e99258-e6a9-56e3-a242-ae9b505dbf14",
+      "f4aa0da2-b6cd-5f3c-933f-71ff2936189c"
+    ],
+    "removed": [],
+    "checks": {
+      "percentageSentences": 87,
+      "bars": 135,
+      "languages": 1,
+      "referenceSheets": 0
+    },
+    "name": "24 Language drafts: \u7b80\u4f53\u4e2d\u6587 (unreviewed)"
+  },
+  "cc4a7e25-b5e9-4c12-aa90-78cf614c4c0e": {
+    "sentences": 0,
+    "bars": 0,
+    "unavailable": 0,
+    "boards": [],
+    "added": [],
+    "removed": [],
+    "checks": {
+      "percentageSentences": 0,
+      "bars": 0,
+      "languages": 0,
+      "referenceSheets": 0
+    },
+    "name": "04 Logo family (Ledger)"
+  },
+  "8063c7fb-7ec1-4052-87e3-30fc684a6350": {
+    "sentences": 0,
+    "bars": 0,
+    "unavailable": 0,
+    "boards": [],
+    "added": [],
+    "removed": [],
+    "checks": {
+      "percentageSentences": 0,
+      "bars": 0,
+      "languages": 0,
+      "referenceSheets": 0
+    },
+    "name": "01 Sitemap"
+  },
+  "1653a2bb-faea-579f-a6f7-60ba3a71f279": {
+    "sentences": 162,
+    "bars": 231,
+    "unavailable": 3,
+    "boards": [
+      {
+        "id": "183258d5-7db7-5652-804d-9e088a4eba6f",
+        "name": "Action \u2014 1536 \u2014 dark"
+      },
+      {
+        "id": "e578ad04-0acb-51a8-92d7-be2f3404cd03",
+        "name": "Action: expired, a parameter change \u2014 1280 \u2014 light"
+      },
+      {
+        "id": "9d163ae7-382a-50b4-bd8d-7e7cf76cd0ae",
+        "name": "Action: a mandate that is a lump sum, cycle named as a round \u2014 1280 \u2014 light"
+      },
+      {
+        "id": "dfbc3807-98ea-5be7-9bb4-c46290f10743",
+        "name": "Action: a hard fork \u2014 1280 \u2014 dark"
+      },
+      {
+        "id": "36a965db-c838-5eac-901b-a288cbfe781e",
+        "name": "Action: a cycle labelled with a version number (sample) \u2014 1280 \u2014 light"
+      },
+      {
+        "id": "851f881c-c751-504b-85cb-bf7d3fd0118b",
+        "name": "Action: who voted, the committee shown \u2014 375 \u2014 light"
+      },
+      {
+        "id": "bb2233f0-1c1e-5a14-8acc-5c347e67bf11",
+        "name": "Action: dropped \u2014 1280 \u2014 light"
+      },
+      {
+        "id": "76049bf6-172a-5181-8516-4ee0b9b5da56",
+        "name": "Action: decided in the bootstrap phase \u2014 1280 \u2014 light"
+      },
+      {
+        "id": "9f5023f5-d441-50d5-9449-5218cab712f9",
+        "name": "Action: on the preview testnet \u2014 1280 \u2014 light"
+      },
+      {
+        "id": "c25a837d-c224-56b9-a560-355f4b006db9",
+        "name": "Action: nothing returned to the treasury \u2014 1280 \u2014 light"
+      },
+      {
+        "id": "9d6c94c2-c4e3-5820-af93-c6a5d8a4b865",
+        "name": "Action: a group\u2019s mandate, an info action \u2014 1280 \u2014 light"
+      },
+      {
+        "id": "0f31bc0d-de54-5c8d-9a11-759c85dfac3f",
+        "name": "Action: anchor file not reached \u2014 375 \u2014 light"
+      },
+      {
+        "id": "99e0d217-6e50-553a-a48f-b4dd98727a53",
+        "name": "Action: an info action with no group \u2014 1280 \u2014 light"
+      },
+      {
+        "id": "2c9669cd-a450-5ff5-903e-b179a7182a85",
+        "name": "Action: anchor file not reached \u2014 1280 \u2014 light"
+      },
+      {
+        "id": "cf713ddd-e404-5d64-8b3a-0789cb70a114",
+        "name": "Action: a parameter change that stake pools vote on \u2014 1280 \u2014 light"
+      },
+      {
+        "id": "ce64a2c3-a22e-5569-bc27-1bbc3f1d77f2",
+        "name": "Action: nothing returned to the treasury \u2014 375 \u2014 light"
+      },
+      {
+        "id": "b7ed6714-1575-5481-85a3-f5c53a1722d5",
+        "name": "Action: a group\u2019s mandate, an info action \u2014 375 \u2014 dark"
+      },
+      {
+        "id": "032d52ac-d858-5906-9ca3-10f9bb839696",
+        "name": "Action: a mandate that is a lump sum, cycle named as a round \u2014 1280 \u2014 dark"
+      },
+      {
+        "id": "2dbeb56c-f42c-5dd7-8037-63f8671f42a6",
+        "name": "Action: dropped \u2014 1280 \u2014 dark"
+      },
+      {
+        "id": "0db07368-9bc1-5292-b795-da0132647ebd",
+        "name": "Action: an info action with no group \u2014 375 \u2014 light"
+      },
+      {
+        "id": "f44bce14-dd67-5c9f-b2fc-83fdae88c0d0",
+        "name": "Action: ratified, a committee update \u2014 1280 \u2014 dark"
+      },
+      {
+        "id": "84749504-bf98-5ed0-bff6-a742ba927191",
+        "name": "Action: a new constitution \u2014 375 \u2014 light"
+      },
+      {
+        "id": "64aab6c3-f11b-53d8-99b0-341ac781f0c6",
+        "name": "Action: in voting \u2014 1536 \u2014 dark"
+      },
+      {
+        "id": "1645ac41-5b4e-5dd9-891a-22ce7ff47111",
+        "name": "Action: GovTool chosen as the governance action view \u2014 1280 \u2014 light"
+      },
+      {
+        "id": "dff69809-af3d-5df6-92dc-c382dccaed9a",
+        "name": "Action: a group\u2019s mandate, an info action \u2014 768 \u2014 light"
+      },
+      {
+        "id": "5a99951b-e439-5b5e-8c12-09943449fbf9",
+        "name": "Action: in voting \u2014 375 \u2014 light"
+      },
+      {
+        "id": "eff50d66-bc3b-5f42-9b9e-b13f68029613",
+        "name": "Action: ID copied \u2014 1280 \u2014 dark"
+      },
+      {
+        "id": "a10d08a2-a3df-5df0-b85a-d52825855132",
+        "name": "Action: AdaStat chosen as the governance action view \u2014 375 \u2014 light"
+      },
+      {
+        "id": "8dd19097-33d5-52c9-9c01-71fb30d5b24d",
+        "name": "Action: a figure that is not published \u2014 1280 \u2014 light"
+      },
+      {
+        "id": "65852d58-4eae-59a2-8252-5dcff2c8d69d",
+        "name": "Action: anchor file not reached \u2014 1280 \u2014 dark"
+      },
+      {
+        "id": "ae1f774a-db9c-54d0-91d3-5f1af2fc2cc9",
+        "name": "Action: no votes yet \u2014 375 \u2014 light"
+      },
+      {
+        "id": "45ac20d3-31fd-5734-afe4-cac4116f7c6a",
+        "name": "Action: nothing returned to the treasury \u2014 1280 \u2014 dark"
+      },
+      {
+        "id": "47163647-f5ee-5ced-b866-4a1aa102349a",
+        "name": "Action: ID copied \u2014 1280 \u2014 light"
+      },
+      {
+        "id": "8acccf36-fbdf-58f6-a575-da73db1a54d9",
+        "name": "Action: paid in a stablecoin, milestones (sample figures) \u2014 375 \u2014 light"
+      },
+      {
+        "id": "c8b494c3-e7f3-500d-a01d-aaa0d03c6884",
+        "name": "Action \u2014 1280 \u2014 light"
+      },
+      {
+        "id": "1f265f0e-7f67-54eb-b40a-173962a797b6",
+        "name": "Action: who voted, stake pools shown \u2014 375 \u2014 light"
+      },
+      {
+        "id": "91927499-88b2-57bd-8c91-b1f959c88937",
+        "name": "Action: a mandate that is a lump sum, cycle named as a round \u2014 375 \u2014 light"
+      },
+      {
+        "id": "eb3c6838-0118-5ff5-bee7-ff9f83d81879",
+        "name": "Action: paid in a stablecoin, milestones (sample figures) \u2014 1280 \u2014 dark"
+      },
+      {
+        "id": "e4afaf92-f217-5a98-848c-06a27308db03",
+        "name": "Action \u2014 1280 \u2014 light \u2014 zh"
+      },
+      {
+        "id": "f9e121ef-3415-50f1-aa9e-0b950fe41da0",
+        "name": "Action \u2014 1280 \u2014 light \u2014 de"
+      },
+      {
+        "id": "8a3ed187-1368-5bda-801a-a61b240b5cea",
+        "name": "Action: decided in the bootstrap phase \u2014 1280 \u2014 dark"
+      },
+      {
+        "id": "7623cc99-c89a-5d30-8e66-09a11e5da264",
+        "name": "Action: a motion of no confidence \u2014 1280 \u2014 dark"
+      },
+      {
+        "id": "c8fb7223-2efe-5218-a8c5-7bd00edb4c47",
+        "name": "Action: ratified, a committee update \u2014 375 \u2014 light"
+      },
+      {
+        "id": "1f7ec4b1-abe0-5940-af83-d470bcd2e12c",
+        "name": "Action: a motion of no confidence \u2014 1280 \u2014 light"
+      },
+      {
+        "id": "4e17ea68-6a43-58cf-8b43-952e603155c4",
+        "name": "Action: who voted, the committee shown \u2014 1280 \u2014 light"
+      },
+      {
+        "id": "11b5d4da-604d-56a8-913e-31f03f6b08ef",
+        "name": "Action: expired, a parameter change \u2014 375 \u2014 light"
+      },
+      {
+        "id": "72cd8510-30b6-5ecb-9389-9d57cbfc5961",
+        "name": "Action: stale data \u2014 1280 \u2014 light"
+      },
+      {
+        "id": "e5b7b7e9-70c3-5722-987c-80a2cec8ce87",
+        "name": "Action: ratified, a committee update \u2014 1280 \u2014 light"
+      },
+      {
+        "id": "98df52d7-dc17-5327-805b-bc43185c1abd",
+        "name": "Action: expired, a parameter change \u2014 1280 \u2014 dark"
+      },
+      {
+        "id": "35c6d8d0-498d-5aaf-afd2-a1d0c2cec8c1",
+        "name": "Action: AdaStat chosen as the governance action view \u2014 1280 \u2014 light"
+      },
+      {
+        "id": "38b89887-9bbc-517d-980c-5d0643d601d3",
+        "name": "Action: a figure that is not published \u2014 375 \u2014 light"
+      },
+      {
+        "id": "81689e88-c5ee-5207-8e07-0e73fb721f73",
+        "name": "Action: stale data \u2014 1280 \u2014 dark"
+      },
+      {
+        "id": "29c337ca-8df6-5b25-9dac-72f33cef7013",
+        "name": "Action \u2014 1280 \u2014 dark \u2014 zh"
+      },
+      {
+        "id": "201b810f-f325-5987-b4be-17deb1c439f9",
+        "name": "Action: in voting \u2014 375 \u2014 dark"
+      },
+      {
+        "id": "b55e90ec-cdcb-5727-bb90-d63441557690",
+        "name": "Action: in voting \u2014 768 \u2014 dark"
+      },
+      {
+        "id": "f57f4868-003f-5412-9796-3027adde27b2",
+        "name": "Action: anchor hash does not match \u2014 1280 \u2014 dark"
+      },
+      {
+        "id": "6c7b223d-b1fb-529b-8cd3-394a5404459c",
+        "name": "Action \u2014 1536 \u2014 light"
+      },
+      {
+        "id": "910bf783-a173-597c-812d-7ab19d7a203e",
+        "name": "Action \u2014 1280 \u2014 dark"
+      },
+      {
+        "id": "bdb55640-f5b9-51f3-94a0-98e2d0ec92e1",
+        "name": "Action \u2014 375 \u2014 light \u2014 sw"
+      },
+      {
+        "id": "716ab454-0f5e-5077-b99b-370ad2612599",
+        "name": "Action \u2014 375 \u2014 light \u2014 ja"
+      },
+      {
+        "id": "2a78d40b-b54c-5651-a7b6-02e26ab29328",
+        "name": "Action \u2014 375 \u2014 dark"
+      },
+      {
+        "id": "cdb7a607-987d-572c-9f53-a10a1f541db2",
+        "name": "Action: a cycle labelled with a version number (sample) \u2014 375 \u2014 light"
+      },
+      {
+        "id": "d67cbc73-77e0-53be-b65b-32ee088118f0",
+        "name": "Action: a group\u2019s mandate, an info action \u2014 1280 \u2014 dark"
+      },
+      {
+        "id": "7183bc2b-6ec5-50bd-8bf0-9f6e18f059eb",
+        "name": "Action: on the preview testnet \u2014 1280 \u2014 dark"
+      },
+      {
+        "id": "3d3ba20e-8860-508d-aa4d-d3f673837be6",
+        "name": "Action: anchor hash does not match \u2014 1280 \u2014 light"
+      },
+      {
+        "id": "5462a8dc-02cd-5c5c-9675-ed97eaeb0ac4",
+        "name": "Action: decided in the bootstrap phase \u2014 375 \u2014 light"
+      },
+      {
+        "id": "14a141cd-35d8-5cb3-a224-503b67de0411",
+        "name": "Action: in voting \u2014 1280 \u2014 dark"
+      },
+      {
+        "id": "71e86025-ae19-5450-99cc-66bc9193047d",
+        "name": "Action: a parameter change that stake pools vote on \u2014 1280 \u2014 dark"
+      },
+      {
+        "id": "1d7ba8c9-f68f-5cc1-8b25-6474d2946aa8",
+        "name": "Action: who voted, stake pools shown \u2014 1280 \u2014 light"
+      },
+      {
+        "id": "646352ca-b54a-5bff-b812-dff2e6fe5833",
+        "name": "Action: in voting \u2014 768 \u2014 light"
+      },
+      {
+        "id": "31603f95-70a0-5224-92de-78a67ffeae23",
+        "name": "Action: no votes yet \u2014 1280 \u2014 light"
+      },
+      {
+        "id": "6755af92-0ce1-5540-a019-6485f8ca5903",
+        "name": "Action: stale data \u2014 375 \u2014 light"
+      },
+      {
+        "id": "86e664f6-5c02-5de2-98e5-7da68ea05b66",
+        "name": "Action: anchor hash does not match \u2014 375 \u2014 light"
+      },
+      {
+        "id": "0b046512-3911-54dd-8d8d-5e253d3b2e5f",
+        "name": "Action \u2014 1280 \u2014 light \u2014 ja"
+      },
+      {
+        "id": "7883f3d6-e612-5fb9-8a38-63c5b634b39c",
+        "name": "Action: in voting \u2014 1536 \u2014 light"
+      },
+      {
+        "id": "e556e3f2-0795-5c73-ab7b-de15815844c2",
+        "name": "Action: GovTool chosen as the governance action view \u2014 1280 \u2014 dark"
+      },
+      {
+        "id": "963c0db1-5cbb-5ab2-a98d-d862d553e477",
+        "name": "Action: a group\u2019s mandate, an info action \u2014 1536 \u2014 light"
+      },
+      {
+        "id": "e8da94a7-0ec8-57bd-be3a-9cc7519a0d4a",
+        "name": "Action \u2014 375 \u2014 light \u2014 zh"
+      },
+      {
+        "id": "062767b1-f544-5eaf-b7c9-6de9aa46d42f",
+        "name": "Action: who voted, stake pools shown \u2014 1280 \u2014 dark"
+      },
+      {
+        "id": "99c936fa-a883-52c4-b696-504a104024ac",
+        "name": "Action: a group\u2019s mandate, an info action \u2014 375 \u2014 light"
+      },
+      {
+        "id": "172fb0d5-d44e-56f9-910d-47a5ce4aaab1",
+        "name": "Action \u2014 375 \u2014 light \u2014 de"
+      },
+      {
+        "id": "28d9bf0a-95f1-5943-a9e8-962b0c2b3d3b",
+        "name": "Action: a cycle labelled with a version number (sample) \u2014 1280 \u2014 dark"
+      },
+      {
+        "id": "9ce7637c-a4c4-59fb-8d22-8889f72702f4",
+        "name": "Action: a motion of no confidence \u2014 375 \u2014 light"
+      },
+      {
+        "id": "0cbd930d-d110-5b0d-b890-24267edb551c",
+        "name": "Action: who voted, the committee shown \u2014 1280 \u2014 dark"
+      },
+      {
+        "id": "c2311422-220e-5e72-8b89-270bdf8d0401",
+        "name": "Action: a hard fork \u2014 1280 \u2014 light"
+      },
+      {
+        "id": "e688c071-b014-58d2-a9c9-947f769691a7",
+        "name": "Action \u2014 1280 \u2014 light \u2014 vi"
+      },
+      {
+        "id": "b6ff1c82-1760-50f2-b601-b18ef6175fc5",
+        "name": "Action \u2014 768 \u2014 dark"
+      },
+      {
+        "id": "6664918f-6af6-5ebe-a415-8131851ffd3b",
+        "name": "Action: in voting \u2014 1280 \u2014 light"
+      },
+      {
+        "id": "41db4db4-c941-5122-9f0d-1470c0e40f9d",
+        "name": "Action \u2014 1280 \u2014 light \u2014 sw"
+      },
+      {
+        "id": "dfb34619-7ee3-5e2d-9fc4-029fe86ded50",
+        "name": "Action: GovTool chosen as the governance action view \u2014 375 \u2014 light"
+      },
+      {
+        "id": "6aed4c69-a07d-597d-8ed1-b49c723cc9d4",
+        "name": "Action: a group\u2019s mandate, an info action \u2014 768 \u2014 dark"
+      },
+      {
+        "id": "9d0d1486-abe4-5ba1-a296-d57923647f02",
+        "name": "Action \u2014 375 \u2014 light \u2014 vi"
+      },
+      {
+        "id": "aa946608-5e44-56ce-89c8-e86f6e91d1b4",
+        "name": "Action: a parameter change that stake pools vote on \u2014 375 \u2014 light"
+      },
+      {
+        "id": "f24d93dd-d345-5ebe-9480-a45cc1721722",
+        "name": "Action: paid in a stablecoin, milestones (sample figures) \u2014 1280 \u2014 light"
+      },
+      {
+        "id": "28ebcd51-8a2e-55b9-9987-0a9f0d06a44a",
+        "name": "Action: ID copied \u2014 375 \u2014 light"
+      },
+      {
+        "id": "ea88e55f-ea13-57b1-aae8-7079406398aa",
+        "name": "Action: dropped \u2014 375 \u2014 light"
+      },
+      {
+        "id": "724d2346-c6d9-5336-b1f0-f9a81242ca45",
+        "name": "Action: a group\u2019s mandate, an info action \u2014 1536 \u2014 dark"
+      },
+      {
+        "id": "9571d5a9-0089-5029-bf22-a71bf9f583e5",
+        "name": "Action: on the preview testnet \u2014 375 \u2014 light"
+      },
+      {
+        "id": "def2ab00-d942-56ea-8858-bbfe43f07f8a",
+        "name": "Action \u2014 768 \u2014 light"
+      },
+      {
+        "id": "3796a05f-7077-5c39-8b42-1b4c198a6d34",
+        "name": "Action: a figure that is not published \u2014 1280 \u2014 dark"
+      },
+      {
+        "id": "f71b777a-d44f-5c30-a916-0b610028e635",
+        "name": "Action: a hard fork \u2014 375 \u2014 light"
+      },
+      {
+        "id": "759e13d6-81ff-5aea-b7ef-0fd5c16d7057",
+        "name": "Action: an info action with no group \u2014 1280 \u2014 dark"
+      },
+      {
+        "id": "3b43822b-f40b-582d-9882-143a4d075522",
+        "name": "Action: a new constitution \u2014 1280 \u2014 dark"
+      },
+      {
+        "id": "a2c4bcf1-ad17-525b-b24f-079ae6ec20cf",
+        "name": "Action \u2014 375 \u2014 light"
+      },
+      {
+        "id": "0e6fce7d-4cc4-5bc7-adef-76a4b74c92e1",
+        "name": "Action: no votes yet \u2014 1280 \u2014 dark"
+      },
+      {
+        "id": "2c85a66a-3ae0-59f8-9051-d6da0730b7b7",
+        "name": "Action: AdaStat chosen as the governance action view \u2014 1280 \u2014 dark"
+      },
+      {
+        "id": "21a803dd-44ed-5bed-9779-bbce3aa62481",
+        "name": "Action: a new constitution \u2014 1280 \u2014 light"
+      }
+    ],
+    "added": [
+      "803efcb4-afca-55ba-9111-9cb5a7072781",
+      "7ac55e69-e976-5924-b885-76ba2712fab7",
+      "c95c303d-2258-5124-b077-9c464107bc38",
+      "ad774ddd-052f-5bd5-a3ea-70efee68e129",
+      "7b093e0e-7cbc-5829-b282-d0d392bf3f01",
+      "71d5c572-c66f-513d-a471-701f4575e332",
+      "5f64074b-0658-5849-9808-0f35b3c05697",
+      "3b2d5288-3dc4-5d19-9beb-a9a17a58cc94",
+      "4f1fc73f-11e7-519d-8eb2-c7b08540b478",
+      "8dcd506c-7568-5335-8145-962a63bbac7a",
+      "e1b157e8-a0b3-5132-b53e-b30f951b8e67",
+      "ff0e507a-2093-5290-9cf1-59c00090e4dc",
+      "1d8a6a56-a1be-5793-a0b2-da7932a36641",
+      "65fda027-37ab-586a-85fe-9f4fe4b4cf82",
+      "c773c7bb-d2f1-54d5-931a-26803dff9a04",
+      "25a6379c-0ade-5188-bce8-52b0d01a3fbd",
+      "5d5409aa-ee81-528c-8739-ea9774e5470f",
+      "3bad8426-fa2e-57d9-8a63-6429fcfcad24",
+      "aeee481f-5963-505e-b311-d6946ec0602d",
+      "9a626338-136e-588b-8185-b6de1bd6e7a2",
+      "d5d32f10-985e-5ad6-9cfc-1c6ceb769dbd",
+      "03e1b77e-583c-59f1-b376-689d168cac55",
+      "c1834ca3-9ad0-5438-9c4e-3a492e416dd6",
+      "d76b5b4f-1262-5967-b18e-0026adb0e9c3",
+      "552abd4a-815c-5715-970f-1e3def57e316",
+      "b6f1e21d-73c0-5207-a2b0-f2f080f45081",
+      "7a6b47a8-db66-5767-be5d-6e2075e59787",
+      "9ac8c934-3072-5dbd-bc01-3c5542034cc2",
+      "0eada237-690d-5f9c-b59a-1ef3cda527b2",
+      "cc75f84a-bf23-5db8-a1ed-3565be4a0236",
+      "85fe77cb-738f-5451-8f18-58e425ead052",
+      "bbf5454b-7326-5974-9086-580335a92581",
+      "47c5a496-c795-562d-a154-6de39dc0c6c6",
+      "5b4f2e88-61b1-5af6-9096-fecc9fc23eb9",
+      "4ffc4a43-a599-53f2-97ef-2fa8d9ebea48",
+      "69112d10-5995-5aab-90f2-fed2518f3dbb",
+      "9287c47c-76c0-592d-bad4-a6cf35d4be9c",
+      "fd5ac64f-1722-5927-a517-97a9c64a3cdf",
+      "4ce11c2b-7adc-5461-a2a1-7395f9e4d741",
+      "d4bb5b93-adf2-5789-9001-6930ec12f468",
+      "a95f5ab5-1ca5-59e9-b50c-1511e6a173cc",
+      "27134574-3182-5a7e-a30b-d12d53ab9d62",
+      "0f6fec93-ccdd-5b3d-b450-64aed64bdd1c",
+      "07595abc-845a-5595-b983-f2120cffb63e",
+      "3893d5f8-5a2a-581d-8f0d-c6a80b91aae4",
+      "9d733ae7-4610-5096-b0fa-baefce93dcbf",
+      "226148a5-78d4-5f6b-bace-2af7edb79f79",
+      "d139bcf4-3072-5208-bc91-bab2c964fc8e",
+      "ed7d1551-cc20-5da4-9b2a-c561a53a864c",
+      "46dd862a-95e5-5c35-8a8f-6e31a175fb51",
+      "5205af82-7315-5a38-857d-99d8fd0a6228",
+      "78f09a97-56bb-594c-97f5-9c98d1d25a4d",
+      "2cfb141e-e6ff-5d3f-addf-a4bb52a0557a",
+      "03e2ced3-dc0b-5f54-93e5-b34d104a9fb6",
+      "50fdbba4-5856-5e04-8e46-35217ed49579",
+      "f288804f-4aad-584f-9f6f-e0e350cf061f",
+      "7aa5f321-8f00-5482-a55d-c19222b0ee07",
+      "6c522f1c-a42f-5c3e-b0a6-81a1a9a3de76",
+      "6ad208b8-c111-501d-a451-efa478b85ed4",
+      "f947a6ea-d560-5381-9c07-90341d2515fd"
+    ],
+    "removed": [
+      "6752a6fc-425a-48d6-87da-6cfb29930515",
+      "ca6fd044-c1da-4794-93ba-11a5d346f2d1",
+      "987d5fc1-aa5b-4f73-bd38-5f4b667c03e7",
+      "9b955d2f-59c3-4b1c-a91d-b49e0df02416",
+      "7e7da3f1-6a15-4d06-9dbc-8dbda8fae912",
+      "69dffe35-2a12-4409-88e3-4ee4ca03c691"
+    ],
+    "checks": {
+      "percentageSentences": 130,
+      "bars": 231,
+      "languages": 6,
+      "referenceSheets": 0
+    },
+    "name": "25 Governance actions"
+  },
+  "ca2ad5dd-7fbf-50fd-a44f-84646ad92298": {
+    "sentences": 0,
+    "bars": 0,
+    "unavailable": 0,
+    "boards": [],
+    "added": [],
+    "removed": [],
+    "checks": {
+      "percentageSentences": 0,
+      "bars": 0,
+      "languages": 0,
+      "referenceSheets": 0
+    },
+    "name": "14 DRep discovery"
+  },
+  "82d6789f-3fd8-44e7-94ca-d98c1d6df544": {
+    "sentences": 0,
+    "bars": 0,
+    "unavailable": 0,
+    "boards": [],
+    "added": [],
+    "removed": [],
+    "checks": {
+      "percentageSentences": 0,
+      "bars": 0,
+      "languages": 0,
+      "referenceSheets": 0
+    },
+    "name": "03 Logo directions"
+  },
+  "7ea5c827-a84b-421a-8f26-4df44445b5c9": {
+    "sentences": 0,
+    "bars": 0,
+    "unavailable": 0,
+    "boards": [],
+    "added": [],
+    "removed": [],
+    "checks": {
+      "percentageSentences": 0,
+      "bars": 0,
+      "languages": 0,
+      "referenceSheets": 0
+    },
+    "name": "05 Foundations"
+  },
+  "c07a9c1b-051a-502b-a817-b4f4eb8bd8f3": {
+    "sentences": 84,
+    "bars": 135,
+    "unavailable": 0,
+    "boards": [
+      {
+        "id": "d2eb855f-0d11-578b-9e75-8532fb8adaa6",
+        "name": "Proposal: on chain, Intersect, poll shares imported (sample figures) \u2014 1280 \u2014 light \u2014 sw"
+      },
+      {
+        "id": "981cfb1c-2009-5c66-92b4-250c8be47a57",
+        "name": "Impact: automatic option \u2014 375 \u2014 light \u2014 sw"
+      },
+      {
+        "id": "4351a842-d187-54b4-b55e-fb8ba776749c",
+        "name": "Proposal: on chain, stablecoin contract (sample figures) \u2014 375 \u2014 light \u2014 sw"
+      },
+      {
+        "id": "9c222c58-98af-560a-9d4f-7607d5172e77",
+        "name": "Proposal: on chain, AdaStat chosen as the governance action view \u2014 768 \u2014 light \u2014 sw"
+      },
+      {
+        "id": "d22c5492-7afe-5d77-9351-3f4a0898a78c",
+        "name": "Impact: automatic option \u2014 1280 \u2014 light \u2014 sw"
+      },
+      {
+        "id": "4e68002f-ae70-5b06-80c2-7cc428a76a0e",
+        "name": "Proposal: on chain, Intersect, poll shares imported (sample figures) \u2014 768 \u2014 dark \u2014 sw"
+      },
+      {
+        "id": "b99d3391-c257-58c3-bba6-acb27cc82fc4",
+        "name": "Proposal: mandate action in voting \u2014 768 \u2014 light \u2014 sw"
+      },
+      {
+        "id": "a71dd4e2-59bf-5382-bcaa-b0ef4cfd7c69",
+        "name": "Proposal: on chain, Intersect, poll shares imported (sample figures) \u2014 768 \u2014 light \u2014 sw"
+      },
+      {
+        "id": "cd617059-bb92-5652-ada6-86837ce4dccf",
+        "name": "Proposal: mandate action in voting \u2014 375 \u2014 dark \u2014 sw"
+      },
+      {
+        "id": "4b1c5c46-c232-5fa5-88e1-fcc88517e5e3",
+        "name": "Proposal: on chain, stablecoin contract (sample figures) \u2014 375 \u2014 dark \u2014 sw"
+      },
+      {
+        "id": "3c5c3e56-5221-5c5d-ae5e-9243391fc262",
+        "name": "Proposal: on chain, AdaStat chosen as the governance action view \u2014 375 \u2014 light \u2014 sw"
+      },
+      {
+        "id": "04371ccb-4eac-53ab-a8d7-3bc93da3db22",
+        "name": "Proposal: on chain, AdaStat chosen as the governance action view \u2014 375 \u2014 dark \u2014 sw"
+      },
+      {
+        "id": "41ce9f8f-571d-5f08-8069-f96fb6c20b46",
+        "name": "Proposal: on chain, Intersect, poll shares imported (sample figures) \u2014 1280 \u2014 dark \u2014 sw"
+      },
+      {
+        "id": "dd3bc5f6-e70c-5725-86e6-92000e7dc1a3",
+        "name": "Proposal: on chain, Intersect, poll shares imported (sample figures) \u2014 375 \u2014 light \u2014 sw"
+      },
+      {
+        "id": "ca2e88d1-3c07-5fdf-aa61-2b18acf461a6",
+        "name": "Proposal: mandate action in voting \u2014 1280 \u2014 light \u2014 sw"
+      },
+      {
+        "id": "4646b991-467c-5407-812f-d5092c8fab2d",
+        "name": "Proposal: mandate action in voting \u2014 768 \u2014 dark \u2014 sw"
+      },
+      {
+        "id": "aad3a4ed-d734-5c96-8323-c9c48a9b45ec",
+        "name": "Impact: automatic option \u2014 1280 \u2014 dark \u2014 sw"
+      },
+      {
+        "id": "b6235046-6634-5b22-99dc-a5271031b710",
+        "name": "Proposal: on chain, stablecoin contract (sample figures) \u2014 768 \u2014 light \u2014 sw"
+      },
+      {
+        "id": "2994b65c-ff88-585a-96d6-d0eb3c002778",
+        "name": "Proposal: mandate action in voting \u2014 375 \u2014 light \u2014 sw"
+      },
+      {
+        "id": "a0a324ef-4ee2-5cb1-8293-eff06fc85e7b",
+        "name": "Proposal: on chain, Intersect, poll shares imported (sample figures) \u2014 375 \u2014 dark \u2014 sw"
+      },
+      {
+        "id": "4de0eb34-428f-5baf-be11-f271f289b05f",
+        "name": "Proposal: on chain, stablecoin contract (sample figures) \u2014 1280 \u2014 light \u2014 sw"
+      },
+      {
+        "id": "c0767350-a893-57c3-9c31-473b37c0ebfe",
+        "name": "Proposal: mandate action in voting \u2014 1280 \u2014 dark \u2014 sw"
+      },
+      {
+        "id": "216b77dc-9ed0-52ab-8819-019b88a215d4",
+        "name": "Proposal: on chain, AdaStat chosen as the governance action view \u2014 1280 \u2014 dark \u2014 sw"
+      },
+      {
+        "id": "95537a56-dbf3-5cb8-97a7-1248afae0fbe",
+        "name": "Proposal: on chain, stablecoin contract (sample figures) \u2014 768 \u2014 dark \u2014 sw"
+      },
+      {
+        "id": "72951f64-6cca-5ef0-bda4-36c865e8f285",
+        "name": "Proposal: on chain, AdaStat chosen as the governance action view \u2014 1280 \u2014 light \u2014 sw"
+      },
+      {
+        "id": "340ede94-1608-53fd-a34b-73e306ba7f97",
+        "name": "Proposal: on chain, stablecoin contract (sample figures) \u2014 1280 \u2014 dark \u2014 sw"
+      },
+      {
+        "id": "a61fdaff-323f-562f-96d7-93f73f591d1a",
+        "name": "Proposal: on chain, AdaStat chosen as the governance action view \u2014 768 \u2014 dark \u2014 sw"
+      }
+    ],
+    "added": [
+      "d01c559a-fdb2-5d7d-bbe2-676103a0da8c",
+      "3cb87695-2a66-5ebc-8b11-8716dd3b5e43",
+      "22671a2d-6deb-553b-aa3e-95f6cf3ec848",
+      "3398882f-18c8-516a-bbb8-d8dadf40f6bd",
+      "4d4bdad9-8233-580d-815f-22c5495ac4e6",
+      "dac00fdd-9632-5ae2-bc31-9234f56d427f",
+      "1af241bf-e660-5648-9f9c-ae45e50abd44",
+      "f9802bef-4ab7-54d9-9c48-e792f5949723",
+      "656d7f01-3d72-5dcf-9aab-90178ffa4898",
+      "e2259cf7-8044-5ebf-8ac4-abd788b0addc",
+      "307d69e4-2361-590f-b829-70eff4f1b59d",
+      "5e8cc391-897d-5376-b43a-8ceaba62ad6c",
+      "4bc6f31c-dcea-5913-a4b6-dd348c2cbedd",
+      "06e73817-8fe3-5fff-8d04-e2f20eb5f45a",
+      "90dcee95-c106-5057-9b77-f8c7bea26b7f",
+      "67eb33d6-37c2-56fd-b6fe-a5a745cf6cea",
+      "36dad82c-7bc4-5fef-bca3-b5574517fd31",
+      "45d34132-98e0-55aa-afde-ac61a015845d",
+      "dc16b012-59db-5946-a2ee-780b11d1d229",
+      "f69ec235-a334-59ac-a649-d254dc9c5297",
+      "8ac57d2f-7dbc-5f4b-8d17-40a24a2c6300",
+      "2b40cf4f-767d-57e1-a228-1e063719d234",
+      "5f069475-c606-5586-9669-10ad6d946479",
+      "21cc385c-6bbd-50fb-b14c-ff1cfb3aa222",
+      "86f9169f-95ed-5386-a51f-614b2655cf14",
+      "4acf265a-8e6a-5186-866e-4df0d20155e5",
+      "6c6a0d68-aa7f-5135-8775-ea9d8604e64e",
+      "15fe79dd-be50-5e70-9c49-7c4887e3bd33",
+      "9a42f894-9593-5a49-af29-f9fabe5ef8b9",
+      "70102a2e-90fb-53c0-ad1c-6597c9ff59ec",
+      "850310b1-b8de-5a1a-be23-572be032794f",
+      "c092d26a-3e8c-5fb4-b42c-fc8eb594c3f4",
+      "f85b6aed-558a-52ef-99ac-82e4da5d62c7",
+      "a452afd2-0144-50e7-80f8-52f7d06a4a68",
+      "c91f279b-506b-5601-861c-10d06490e104",
+      "ad1d0155-7690-5eb7-bb45-17b6129de9b6",
+      "e5b0336a-dab0-52c6-b79f-940abb729edc",
+      "82bcf4ac-cdb8-5857-b729-246f60dafa41",
+      "f7911747-6e6e-53bc-856c-2e0cd9bc0240"
+    ],
+    "removed": [],
+    "checks": {
+      "percentageSentences": 87,
+      "bars": 135,
+      "languages": 1,
+      "referenceSheets": 0
+    },
+    "name": "21 Language drafts: Kiswahili (unreviewed)"
+  },
+  "1e885820-513f-590d-bf9e-d11a57af1c0f": {
+    "sentences": 70,
+    "bars": 200,
+    "unavailable": 0,
+    "boards": [
+      {
+        "id": "0d2b9e64-0fad-5327-bc79-b39da25243be",
+        "name": "Proposal: award, Cardano Builder DAO \u2014 1280 \u2014 light \u2014 vi"
+      },
+      {
+        "id": "5ec41e60-dcc6-506e-8124-186d98275282",
+        "name": "Governance action \u2014 1280 \u2014 light \u2014 zh"
+      },
+      {
+        "id": "33f2d22b-d908-5700-982b-25672522404e",
+        "name": "Proposal: on chain, Intersect \u2014 1280 \u2014 light \u2014 zh"
+      },
+      {
+        "id": "18171915-4452-5279-bbcb-1d242199e14b",
+        "name": "Governance action \u2014 375 \u2014 light \u2014 zh"
+      },
+      {
+        "id": "ea1fe718-9efe-50d1-a098-50a10f5c2c4c",
+        "name": "Proposal: on chain, Intersect \u2014 375 \u2014 light \u2014 ja"
+      },
+      {
+        "id": "77ccb7dc-b390-5aab-bb51-3ada59edc348",
+        "name": "Proposal: on chain, Amaru \u2014 1280 \u2014 light \u2014 ja"
+      },
+      {
+        "id": "03abe9ce-fb91-53c4-9508-217e3d3e2a11",
+        "name": "Proposal: programme, AlphaGrowth \u2014 375 \u2014 light \u2014 vi"
+      },
+      {
+        "id": "abcbbe3b-01c3-5bb6-8a5c-a29e7c5f5f55",
+        "name": "Governance action \u2014 1280 \u2014 light \u2014 sw"
+      },
+      {
+        "id": "f251916d-5b56-54a1-a11d-721e45564114",
+        "name": "Proposal: programme, AlphaGrowth \u2014 1280 \u2014 light \u2014 de"
+      },
+      {
+        "id": "eaed975b-db0e-5183-a5ad-a6dd00e6ffe2",
+        "name": "Proposal: on chain, Amaru \u2014 375 \u2014 light \u2014 de"
+      },
+      {
+        "id": "8c9273e0-c577-5bf6-a434-8d653767f0bb",
+        "name": "Proposal: award, Cardano Builder DAO \u2014 1280 \u2014 light \u2014 sw"
+      },
+      {
+        "id": "42676290-10d8-5352-878b-0874f024721e",
+        "name": "Proposal: on chain, Amaru \u2014 1280 \u2014 light \u2014 de"
+      },
+      {
+        "id": "fdc01b83-f8ec-52d4-a7ef-9c396411c5c7",
+        "name": "Proposal: award, Cardano Builder DAO \u2014 1280 \u2014 light \u2014 zh"
+      },
+      {
+        "id": "91daadc8-f834-50db-9113-f3a73015d39d",
+        "name": "Governance action \u2014 375 \u2014 light \u2014 de"
+      },
+      {
+        "id": "91ec2b0c-6807-50db-9709-4135ecc7512b",
+        "name": "Proposal: on chain, Amaru \u2014 1280 \u2014 light \u2014 vi"
+      },
+      {
+        "id": "61cc7c18-a52d-5844-8702-1bbfe1950309",
+        "name": "Proposal: on chain, Intersect \u2014 375 \u2014 light \u2014 vi"
+      },
+      {
+        "id": "b1f0bfb7-4969-5fd6-a675-d3af6ba6d8a5",
+        "name": "Proposal: on chain, Amaru \u2014 375 \u2014 light \u2014 zh"
+      },
+      {
+        "id": "13962c32-36b1-57ba-91c4-4cf2ef18ab16",
+        "name": "Proposal: award, Cardano Builder DAO \u2014 375 \u2014 light \u2014 sw"
+      },
+      {
+        "id": "eebfd63a-0e49-580b-a09d-bf6d05f09d51",
+        "name": "Proposal: on chain, Intersect \u2014 1280 \u2014 light \u2014 ja"
+      },
+      {
+        "id": "13758848-a760-5b67-bb13-7218357c1f1a",
+        "name": "Proposal: on chain, Amaru \u2014 375 \u2014 light \u2014 vi"
+      },
+      {
+        "id": "1a19cc90-d86d-54b3-b81f-72363a7b123a",
+        "name": "Proposal: on chain, Intersect \u2014 1280 \u2014 light \u2014 vi"
+      },
+      {
+        "id": "e35f7831-1350-5b60-a1e6-fbebbb9fa0d5",
+        "name": "Proposal: programme, AlphaGrowth \u2014 1280 \u2014 light \u2014 sw"
+      },
+      {
+        "id": "3c01e3c8-d69c-5fa6-a271-44b9b5598ae7",
+        "name": "Proposal: programme, AlphaGrowth \u2014 375 \u2014 light \u2014 de"
+      },
+      {
+        "id": "39e6343a-421d-521d-9e5b-4fef89af2dd9",
+        "name": "Proposal: on chain, Intersect \u2014 375 \u2014 light \u2014 zh"
+      },
+      {
+        "id": "10e89db3-71d8-59b9-94d0-6f0b0860dab3",
+        "name": "Governance action \u2014 1280 \u2014 light \u2014 ja"
+      },
+      {
+        "id": "68f18f1e-5718-5ce2-931a-361d1484bf73",
+        "name": "Proposal: award, Cardano Builder DAO \u2014 375 \u2014 light \u2014 zh"
+      },
+      {
+        "id": "f5cdc9a3-2795-5db0-90b7-537dc3783e5d",
+        "name": "Governance action \u2014 1280 \u2014 light \u2014 de"
+      },
+      {
+        "id": "da59750b-1565-52ee-808f-b56fcb1e67d9",
+        "name": "Proposal: on chain, Intersect \u2014 375 \u2014 light \u2014 sw"
+      },
+      {
+        "id": "9000d5eb-4333-57d1-ae89-044b72e49c42",
+        "name": "Proposal: programme, AlphaGrowth \u2014 1280 \u2014 light \u2014 ja"
+      },
+      {
+        "id": "9ff9577b-a7bd-55a5-a36e-5be52c03688f",
+        "name": "Proposal: programme, AlphaGrowth \u2014 375 \u2014 light \u2014 zh"
+      },
+      {
+        "id": "b53e8d2b-6541-5ab7-b496-5e745656eb3c",
+        "name": "Proposal: programme, AlphaGrowth \u2014 1280 \u2014 light \u2014 vi"
+      },
+      {
+        "id": "d97bbfe1-028b-5581-9704-8ed0fdcf63e4",
+        "name": "Governance action \u2014 1280 \u2014 light \u2014 vi"
+      },
+      {
+        "id": "30d7724f-4fc5-5a9c-af2c-fbd0f2276c56",
+        "name": "Proposal: on chain, Amaru \u2014 1280 \u2014 light \u2014 zh"
+      },
+      {
+        "id": "a366b24c-60e9-575c-9d33-c2b255b43c17",
+        "name": "Proposal: on chain, Intersect \u2014 375 \u2014 light \u2014 de"
+      },
+      {
+        "id": "1f1f0d25-d84b-5898-a892-6c02a2aefac9",
+        "name": "Proposal: on chain, Amaru \u2014 375 \u2014 light \u2014 ja"
+      },
+      {
+        "id": "9cdbeac5-2ec0-525c-b9c6-2054fb5116da",
+        "name": "Proposal: programme, AlphaGrowth \u2014 375 \u2014 light \u2014 ja"
+      },
+      {
+        "id": "374f234a-d9f3-5689-8c27-e026b65f20bd",
+        "name": "Proposal: on chain, Amaru \u2014 1280 \u2014 light \u2014 sw"
+      },
+      {
+        "id": "98082aaa-4e28-5cf7-aa99-74bdb8f74bb8",
+        "name": "Governance action \u2014 375 \u2014 light \u2014 vi"
+      },
+      {
+        "id": "8e6cfb04-9411-57df-9b6d-7746bc41b564",
+        "name": "Proposal: award, Cardano Builder DAO \u2014 375 \u2014 light \u2014 vi"
+      },
+      {
+        "id": "898fdb4e-d9ae-5079-baa8-90f826165b15",
+        "name": "Proposal: award, Cardano Builder DAO \u2014 375 \u2014 light \u2014 de"
+      },
+      {
+        "id": "d03a4bd0-ce30-5c79-9486-89bde0f93b0e",
+        "name": "Governance action \u2014 375 \u2014 light \u2014 ja"
+      },
+      {
+        "id": "f6cd67a4-a32a-5e52-aea6-57af57e37583",
+        "name": "Proposal: award, Cardano Builder DAO \u2014 1280 \u2014 light \u2014 ja"
+      },
+      {
+        "id": "e510e970-e88e-5c4a-a76d-440487675c65",
+        "name": "Proposal: award, Cardano Builder DAO \u2014 1280 \u2014 light \u2014 de"
+      },
+      {
+        "id": "1c56eca7-d708-5204-939b-258b40a074b4",
+        "name": "Proposal: programme, AlphaGrowth \u2014 375 \u2014 light \u2014 sw"
+      },
+      {
+        "id": "0a06c733-1a8d-5b1a-b3d6-0e7695deaaa2",
+        "name": "Proposal: award, Cardano Builder DAO \u2014 375 \u2014 light \u2014 ja"
+      },
+      {
+        "id": "a03cef2e-9b01-5b12-9556-1e23c570a601",
+        "name": "Governance action \u2014 375 \u2014 light \u2014 sw"
+      },
+      {
+        "id": "76695b2f-fece-59f1-9706-1d29c91bd4e9",
+        "name": "Proposal: programme, AlphaGrowth \u2014 1280 \u2014 light \u2014 zh"
+      },
+      {
+        "id": "170851b9-a9fd-587a-8ffb-d136c9b90b4b",
+        "name": "Proposal: on chain, Intersect \u2014 1280 \u2014 light \u2014 sw"
+      },
+      {
+        "id": "05897ef4-7723-54e3-9024-d78ee944c886",
+        "name": "Proposal: on chain, Intersect \u2014 1280 \u2014 light \u2014 de"
+      },
+      {
+        "id": "d6a24e7d-617c-579a-871e-794f942219d7",
+        "name": "Proposal: on chain, Amaru \u2014 375 \u2014 light \u2014 sw"
+      }
+    ],
+    "added": [
+      "c331ab13-7e0f-5bfc-b4ac-c3a8c2bd85b5",
+      "eb471138-fd6e-5ce3-b44c-c7bc937084e6",
+      "80e5d4b3-baa1-5c45-8f3d-0b7b7da82bee",
+      "7dd27e14-87a1-5a14-9d78-abbd1f6d99a7",
+      "e2969b6a-24ae-5a9d-b682-561bb188bb4e",
+      "9e0f248e-010d-58e8-b53f-7b3d09152487",
+      "3b464b21-9fb3-560a-a917-dbb0854e6437",
+      "01151fd2-7aec-5b62-aec5-4205945b24de",
+      "63f70e74-938c-5354-b657-d337471ca58e",
+      "9a93c24b-0e00-5db8-9486-8346417505c7",
+      "92f1747f-b964-5645-841a-9a055fd776b4",
+      "ebea5d6c-bb03-5377-ac26-52eeb424c32d",
+      "ff2ce1a6-c697-5432-a295-fce99f4b5494",
+      "02adf619-b115-56db-bad7-5b05738946e0",
+      "735ca562-d310-570f-8c0f-70050a29368c",
+      "c98c64cd-6f04-507e-93b3-e4f4bbc1ce92",
+      "e0b3dd58-6c77-5d34-b5be-2f43270255d4",
+      "3cdcd7bb-e617-5dbf-8da0-780cfb43351b",
+      "690a1fb7-6a2b-5a44-9e61-dc691e17dbb9",
+      "57d52bec-acca-52e0-add6-09b2772fc358",
+      "c8d06b42-71bb-5eef-ab4f-20d1ffa00371",
+      "77da14d5-7254-5584-b4e6-e9c9fa3193d9",
+      "94aa9fb3-894f-5477-9ec1-62aaa53e0e4b",
+      "e01d72b7-c831-50a8-989c-30f6b3a00cbb",
+      "774931b9-40a8-53c1-8180-a33f22e77ff1",
+      "3cb47f16-25a9-55a8-ad01-d881f424fbe5",
+      "4e886ea4-d0d8-558a-9b66-f2487812262a",
+      "f16e935c-1cec-532f-829a-ccda052181db",
+      "9d69132a-66a3-59e4-bbc6-a650d9d8ea34",
+      "10e00143-4a1b-5e83-b73b-18952a68ae65",
+      "1ed2b530-4103-51cb-a32e-5b080b76694e",
+      "7b21c0fc-89b9-5877-b6b3-a7f225b81a71",
+      "101583aa-f328-5c7b-90a0-56864eecbbee",
+      "efa3a06e-c1e7-5657-8158-9940867240e2",
+      "52f4a578-b1a2-5bf8-b201-5e3149257f1d",
+      "05ed336b-4837-50ac-965f-9902f1d1e977",
+      "595c672a-414b-5ee0-9542-3c81454bd893",
+      "0ced9761-9d97-58e1-a47e-5dee9d0c2c59",
+      "e3910f42-c9d3-5a1e-b9fe-b426b30d29f7",
+      "2dfd4cca-0f84-5c87-bdd1-7d414c34202d",
+      "09da3afc-b2dd-5647-9139-00f8a59b8039",
+      "9401cfa2-8e2b-5e27-82cd-54049b7c70ed",
+      "056eccb6-dbac-58eb-9020-8a3f388d82d7",
+      "b1e41729-4e67-544f-8e33-f3bd605ba31b",
+      "25384cc7-6020-55f3-a0fc-6d774b828fea",
+      "577daba4-7443-5c07-ac79-5d40f078b013",
+      "bcd3e58e-8b34-5ef2-ab9e-42fa69b35ae0",
+      "e81c0038-d77b-5964-bd37-843fe02fb894",
+      "32e83ab8-c5ff-53e5-ae22-e636d7f5204e",
+      "6222b259-591a-5888-b038-ba64a0fbe6d7",
+      "8e52d620-1737-5adc-b442-e47528afc310",
+      "19c1b9e2-fb4a-5886-bb5c-e5f90196b95d",
+      "750ee10e-49b4-522e-818d-2becfd67b1e8",
+      "3a4b8717-8a45-5921-88a9-a3be5bcdbe8f",
+      "d2d1d55b-2828-59d1-929e-75ebd02d80ae",
+      "b21d85db-b5eb-5a0b-ab69-7041dabf3c41",
+      "2eea9b71-47c1-5267-85d7-66e207eeff8b",
+      "bce01864-023b-5714-801a-3a85da485263",
+      "4218a036-ea46-5f69-98fc-bcab7b00cf7a",
+      "7462dda7-44f3-5f4b-9555-bb60657dd6ee"
+    ],
+    "removed": [],
+    "checks": {
+      "percentageSentences": 110,
+      "bars": 200,
+      "languages": 5,
+      "referenceSheets": 0
+    },
+    "name": "19 Budget proposals: languages"
+  },
+  "ca3cd1cc-cca9-5ba7-8c55-c8c508615f69": {
+    "sentences": 0,
+    "bars": 0,
+    "unavailable": 0,
+    "boards": [],
+    "added": [],
+    "removed": [],
+    "checks": {
+      "percentageSentences": 0,
+      "bars": 0,
+      "languages": 0,
+      "referenceSheets": 0
+    },
+    "name": "09 Learn"
+  },
+  "f50c718d-933a-517e-8668-9d0c7e74a4a8": {
+    "sentences": 0,
+    "bars": 0,
+    "unavailable": 0,
+    "boards": [],
+    "added": [],
+    "removed": [],
+    "checks": {
+      "percentageSentences": 506,
+      "bars": 849,
+      "languages": 6,
+      "referenceSheets": 5
+    },
+    "name": "16 Activity and governance"
+  },
+  "f88dc44e-ac54-5c7e-9668-f12a7034e4b5": {
+    "sentences": 0,
+    "bars": 0,
+    "unavailable": 0,
+    "boards": [],
+    "added": [],
+    "removed": [],
+    "checks": {
+      "percentageSentences": 0,
+      "bars": 0,
+      "languages": 0,
+      "referenceSheets": 0
+    },
+    "name": "11 Library"
+  },
+  "dee7298b-a3f1-5183-91e3-85c9ac4cc26b": {
+    "sentences": 84,
+    "bars": 135,
+    "unavailable": 0,
+    "boards": [
+      {
+        "id": "1c3c085a-d7aa-534d-82c6-f4793bf1194e",
+        "name": "Proposal: on chain, stablecoin contract (sample figures) \u2014 375 \u2014 light \u2014 de"
+      },
+      {
+        "id": "fdf67078-1223-54dd-9b52-5f64500d9b83",
+        "name": "Proposal: on chain, stablecoin contract (sample figures) \u2014 768 \u2014 dark \u2014 de"
+      },
+      {
+        "id": "9e5acfbe-03c9-56d2-a965-44a82aba0e66",
+        "name": "Impact: automatic option \u2014 375 \u2014 light \u2014 de"
+      },
+      {
+        "id": "b36bd6c3-6611-59e7-8552-d8559024e492",
+        "name": "Proposal: mandate action in voting \u2014 1280 \u2014 light \u2014 de"
+      },
+      {
+        "id": "e2b1aec2-da5e-5368-b22f-91c0ec52a08e",
+        "name": "Proposal: on chain, stablecoin contract (sample figures) \u2014 1280 \u2014 light \u2014 de"
+      },
+      {
+        "id": "6849eded-2dad-54e6-9dc6-6d77bc863e38",
+        "name": "Impact: automatic option \u2014 1280 \u2014 light \u2014 de"
+      },
+      {
+        "id": "e0e176a3-a19a-5bed-b21a-260e5855d265",
+        "name": "Proposal: mandate action in voting \u2014 768 \u2014 dark \u2014 de"
+      },
+      {
+        "id": "16b4c931-efc1-5c78-8fd8-47f7105c853b",
+        "name": "Proposal: mandate action in voting \u2014 768 \u2014 light \u2014 de"
+      },
+      {
+        "id": "570054cb-1c87-5292-ba41-d8e34936661d",
+        "name": "Proposal: on chain, AdaStat chosen as the governance action view \u2014 1280 \u2014 light \u2014 de"
+      },
+      {
+        "id": "bdd8b29d-721a-5088-b911-9771e80ddc23",
+        "name": "Proposal: mandate action in voting \u2014 375 \u2014 light \u2014 de"
+      },
+      {
+        "id": "2a16bf65-4d82-560d-b8ee-7b6a7550a3e5",
+        "name": "Proposal: on chain, AdaStat chosen as the governance action view \u2014 768 \u2014 light \u2014 de"
+      },
+      {
+        "id": "1954e31c-5389-5058-9e37-216a738144a6",
+        "name": "Proposal: mandate action in voting \u2014 375 \u2014 dark \u2014 de"
+      },
+      {
+        "id": "961cebd4-4338-5d05-9909-d3eb75818314",
+        "name": "Proposal: on chain, Intersect, poll shares imported (sample figures) \u2014 375 \u2014 dark \u2014 de"
+      },
+      {
+        "id": "8c4bd38d-92c4-5864-a2fc-585e9b2ab158",
+        "name": "Proposal: on chain, AdaStat chosen as the governance action view \u2014 375 \u2014 light \u2014 de"
+      },
+      {
+        "id": "e251721a-524f-5da4-bace-44f34d3c05dd",
+        "name": "Impact: automatic option \u2014 1280 \u2014 dark \u2014 de"
+      },
+      {
+        "id": "25efa535-a2dd-5999-8577-42a17ebdf99d",
+        "name": "Proposal: on chain, AdaStat chosen as the governance action view \u2014 1280 \u2014 dark \u2014 de"
+      },
+      {
+        "id": "f37fe341-f82d-50a9-a2e1-b7aae6338111",
+        "name": "Proposal: on chain, Intersect, poll shares imported (sample figures) \u2014 375 \u2014 light \u2014 de"
+      },
+      {
+        "id": "c4220f35-a723-55b9-88ed-aba5d27ab6fa",
+        "name": "Proposal: on chain, stablecoin contract (sample figures) \u2014 375 \u2014 dark \u2014 de"
+      },
+      {
+        "id": "4529548a-33d2-5f0e-ac5a-77af2f73dd5e",
+        "name": "Proposal: on chain, AdaStat chosen as the governance action view \u2014 768 \u2014 dark \u2014 de"
+      },
+      {
+        "id": "1a4887b1-a3a4-5391-8ec8-1d0e83f44cfb",
+        "name": "Proposal: on chain, AdaStat chosen as the governance action view \u2014 375 \u2014 dark \u2014 de"
+      },
+      {
+        "id": "9660fb35-f1c7-5886-8c8a-e884deb58d82",
+        "name": "Proposal: mandate action in voting \u2014 1280 \u2014 dark \u2014 de"
+      },
+      {
+        "id": "d40b2e8a-b8e9-5738-b6a8-f2ff4587a97b",
+        "name": "Proposal: on chain, stablecoin contract (sample figures) \u2014 1280 \u2014 dark \u2014 de"
+      },
+      {
+        "id": "f9c83a00-0225-52b6-bc87-ad5548968b55",
+        "name": "Proposal: on chain, Intersect, poll shares imported (sample figures) \u2014 1280 \u2014 dark \u2014 de"
+      },
+      {
+        "id": "1ecfa60b-046f-5141-b14d-f9dd0dd663cd",
+        "name": "Proposal: on chain, Intersect, poll shares imported (sample figures) \u2014 768 \u2014 dark \u2014 de"
+      },
+      {
+        "id": "e0b7a411-9b0d-534e-9a8f-d7cf4cedee6d",
+        "name": "Proposal: on chain, Intersect, poll shares imported (sample figures) \u2014 1280 \u2014 light \u2014 de"
+      },
+      {
+        "id": "1ef4683c-59e1-5d84-acb2-6e8e87b55289",
+        "name": "Proposal: on chain, stablecoin contract (sample figures) \u2014 768 \u2014 light \u2014 de"
+      },
+      {
+        "id": "34daa000-67a5-5b95-a91e-5c9fccddd915",
+        "name": "Proposal: on chain, Intersect, poll shares imported (sample figures) \u2014 768 \u2014 light \u2014 de"
+      }
+    ],
+    "added": [
+      "1a0ca843-2f9c-516c-a124-b197447ba460",
+      "29951497-0d2b-5f35-9aa0-f871831c430d",
+      "08c83c41-086b-5156-bbe5-27adbc473358",
+      "3518aca7-5e8c-5e2e-92b1-6c1d3b1df8d7",
+      "d0d0dae2-bca4-55f1-a7af-7967c4b44606",
+      "03869450-b6aa-5a2c-8249-397369663060",
+      "e26e6fa9-4d2d-5e2d-b466-a4efa953edd8",
+      "df2000b4-5e99-592d-9a76-608c5349e53b",
+      "fa77ef09-ec2d-55d8-8bbb-8b6e8cf37c84",
+      "7e54e5e9-17b5-586a-af1a-c3cfa3952036",
+      "4e022adc-26e9-5db7-a0dc-c399aef8f851",
+      "36fa43c4-0c5d-5748-bd6f-69effd9552bf",
+      "13fa031c-5be9-5ad9-a938-8449267cbdd0",
+      "a38fd9e2-8eaf-5a63-bd9d-cfa4628d26fa",
+      "a78b4dd6-9d2f-5eca-8093-c02efac407f9",
+      "77d5e161-0c91-589b-ab37-05b8625c1023",
+      "decec0fc-e5d2-524b-8b55-bef95032f64d",
+      "6645557e-a9a7-5815-9c99-a861582bda2d",
+      "4817c6e8-5ca6-5e57-861a-210eb9d88284",
+      "ac30be4f-2ec7-597a-9d34-0af40ed157de",
+      "3830b71d-7c00-5a66-8f57-499f87d1bb3d",
+      "7697cb7d-bb2b-5d79-81f4-d3c61527ae31",
+      "ac074c30-2c50-5555-ab2f-96df29dbd4d3",
+      "163ad3f0-2064-51c7-bdeb-40e9a2e3e079",
+      "b01a00e4-cd12-5f55-910d-9ff9ff2760e8",
+      "eae740ba-4bc5-5eae-a5c3-8a6158534f91",
+      "c6a926f4-3db1-54ad-9f3a-995448b4125c",
+      "351a9c85-207f-5b62-aa34-8e5d2b374f83",
+      "96ce93f2-d980-5ccf-a8d8-2ec3b0f91383",
+      "7548b94a-2308-576a-9083-b89ff306f151",
+      "6e700f20-04a5-5639-a62e-b42673fce680",
+      "3b569c2f-4709-57ac-a65d-99c3cdd8c49e",
+      "6ae4c597-b97d-592a-80a1-bf0c5fe73896",
+      "df1e37b2-29d9-5b89-b7ca-be6150363df7",
+      "f1fa5f91-a154-5cdb-a03d-64055e904098",
+      "9f10fd7a-4f6d-583d-99f0-4d3368a7ad80",
+      "a6984b97-414f-597e-948d-415d23f4afe1",
+      "f411d2d1-dfb4-5361-90ff-b788fe34afd2",
+      "9eb4afcb-71ab-5932-a16b-af27aaabadd6"
+    ],
+    "removed": [],
+    "checks": {
+      "percentageSentences": 87,
+      "bars": 135,
+      "languages": 1,
+      "referenceSheets": 0
+    },
+    "name": "20 Language drafts: Deutsch (unreviewed)"
+  },
+  "e56525ae-f41f-5d22-a4da-5367b508198b": {
+    "sentences": 0,
+    "bars": 0,
+    "unavailable": 0,
+    "boards": [],
+    "added": [],
+    "removed": [],
+    "checks": {
+      "percentageSentences": 0,
+      "bars": 0,
+      "languages": 0,
+      "referenceSheets": 0
+    },
+    "name": "17 Notes"
+  }
+}
