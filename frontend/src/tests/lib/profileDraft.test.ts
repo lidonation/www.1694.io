@@ -11,6 +11,7 @@ import {
   clearLegacyProfileDrafts,
   loadProfileDraft,
   markProfileDraftUnsaved,
+  markProfileDraftUnchanged,
   profileDraftFile,
   profileDraftSnapshot,
   retireProfileDraft,
@@ -246,4 +247,15 @@ test('an unreadable profile context does not stop the clean-up of the old entrie
   expect(localStorage.getItem(`${scoped}isUpdating`)).toBeNull();
   expect(localStorage.getItem('signatures')).toBeNull();
   expect(localStorage.getItem('profile-draft:legacy-cleared')).toBe('1');
+});
+
+test('publication retires only the reviewed revision, never a newer saved or unsaved draft', async () => {
+  const mine = scope('stakeA', freshDrep());
+  const first = await saveProfileDraft(mine, { values, baseHash: null });
+  expect(await retireProfileDraft(mine, first!.savedAt + 1)).toBe(false);
+  markProfileDraftUnsaved(mine);
+  expect(await retireProfileDraft(mine, first!.savedAt)).toBe(false);
+  markProfileDraftUnchanged(mine);
+  expect(await retireProfileDraft(mine, first!.savedAt)).toBe(true);
+  expect(await loadProfileDraft(mine)).toBeNull();
 });

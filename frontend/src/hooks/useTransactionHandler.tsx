@@ -429,7 +429,7 @@ export function useTransactionHandler({
     txnModalState.expiresAt !== undefined &&
     Date.now() >= txnModalState.expiresAt;
 
-  // Sends a reviewed delegation once; the modal cannot close while it is in flight.
+  // Sends a reviewed transaction once; the modal cannot close while it is in flight.
   const submitReviewedDelegation = async (
     signedTx: string,
     attempt: number,
@@ -441,7 +441,9 @@ export function useTransactionHandler({
     submitting.current = true;
     setTxnModalState((prev) => ({ ...prev, isSubmitting: true }));
     try {
-      return await submitWithOutcome(transactionId(signedTx), submit);
+      const hash = transactionId(signedTx);
+      await txnModalState.pendingTx.review?.beforeSubmit?.(hash);
+      return await submitWithOutcome(hash, submit);
     } finally {
       submitting.current = false;
     }
@@ -516,7 +518,7 @@ export function useTransactionHandler({
         } catch (error) {
           if (attempt !== generation.current)
             throw new Error(TRANSACTION_CANCELLED);
-          if (pendingTx.review && pendingTx.type === 'delegationTxn') {
+          if (pendingTx.review) {
             const outcome = signingOutcome(error);
             txnModalState.resolve?.(outcome);
             closeTxnModal();
@@ -558,7 +560,7 @@ export function useTransactionHandler({
             // The wallet prompt may stay open past the reviewed TTL.
             if (isExpired()) throw new Error('transactionExpired');
           }
-          if (pendingTx.review && pendingTx.type === 'delegationTxn') {
+          if (pendingTx.review) {
             const outcome = await submitReviewedDelegation(
               signedTx,
               attempt,
@@ -741,7 +743,7 @@ export function useTransactionHandler({
                 if (attempt !== generation.current)
                   throw new Error(TRANSACTION_CANCELLED);
               }
-              if (review && txnModalState.type === 'delegationTxn') {
+              if (review) {
                 const outcome = await submitReviewedDelegation(
                   signedTx,
                   attempt,
