@@ -23,6 +23,7 @@ export type IconName =
   | 'info'
   | 'loader-circle'
   | 'search'
+  | 'settings'
   | 'triangle-alert'
   | 'x';
 

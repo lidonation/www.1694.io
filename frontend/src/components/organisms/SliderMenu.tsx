@@ -1,6 +1,7 @@
 'use client';
 import { externalUrl } from '@/lib/external/urls';
 
+import { PreferencesEntry } from '@/components/preferences/PreferencesEntry';
 import { useEffect, useState } from 'react';
 import { Button as UiButton } from '@ui-sdk/react/button';
 import { useLocale, useTranslations } from 'next-intl';
@@ -123,6 +124,7 @@ export function SliderMenu() {
       }}
     >
       <DialogTrigger
+        data-mobile-menu-trigger
         render={
           <IconButton
             icon={open ? 'x' : 'menu'}
@@ -199,6 +201,7 @@ export function SliderMenu() {
                 onValueChange={(value) => setTheme(value as ThemePreference)}
               />
             </div>
+            <PreferencesEntry mobile />
             {!isSaved && (
               <p role="status" className="type-caption py-2">
                 {t('preferencesNotSaved')}{' '}

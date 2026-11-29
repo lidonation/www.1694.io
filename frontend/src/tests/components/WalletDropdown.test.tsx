@@ -5,6 +5,8 @@ import messages from '../../../messages/en.json';
 import { createAgent } from '@ui-sdk/react/agent';
 import { WalletDropdown as Dropdown } from '@/components/molecules/WalletDropdown';
 import { MobileMenuAccount } from '@/components/layout/MobileMenuAccount';
+import { PreferencesDialog } from '@/components/preferences/PreferencesDialog';
+import { closePreferences } from '@/components/preferences/dialogState';
 import { AccountMenuProvider } from '@/context/accountMenuContext';
 import { renderUi, expectNoAxeViolations } from './ui/helpers';
 
@@ -20,6 +22,12 @@ const state = vi.hoisted(() => ({
   openModal: vi.fn(),
   ownership: vi.fn(),
   profiles: [{ claimedDRepBech32: 'drep1profile' }],
+}));
+vi.mock('next/navigation', async (original) => ({
+  ...(await original<object>()),
+  useRouter: () => ({ replace: vi.fn(), push: vi.fn(), prefetch: vi.fn() }),
+  usePathname: () => '/en',
+  useParams: () => ({ locale: 'en' }),
 }));
 vi.mock('@/context/globalContext', () => ({
   useWallet: () => ({
@@ -90,6 +98,12 @@ async function open() {
   return screen.findByRole('menu');
 }
 beforeEach(() => {
+  closePreferences();
+  window.matchMedia = vi.fn().mockReturnValue({
+    matches: false,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  });
   vi.clearAllMocks();
   Object.assign(state, {
     connected: false,
@@ -109,7 +123,7 @@ test('signed out shows one connect action and network, never wallet choices or o
   const menu = await open();
   expect(within(menu).getByText('No wallet connected')).toBeVisible();
   expect(within(menu).getByText('Preview')).toBeVisible();
-  expect(within(menu).getAllByRole('menuitem')).toHaveLength(1);
+  expect(within(menu).getAllByRole('menuitem')).toHaveLength(2);
   fireEvent.click(
     within(menu).getByRole('menuitem', { name: 'Connect wallet' }),
   );
@@ -421,3 +435,39 @@ test('the active profile survives a header remount during navigation', async () 
   );
   expect(state.disconnect).not.toHaveBeenCalled();
 });
+
+// Wallet / login-file × owner / non-owner, plus the signed-out fifth variant.
+test.each([
+  [false, false, false],
+  [true, false, false],
+  [true, false, true],
+  [true, true, false],
+  [true, true, true],
+])(
+  'Preferences opens from account variant (%s, %s, %s)',
+  async (connected, file, owner) => {
+    Object.assign(state, { connected, file, owner });
+    renderUi(
+      <>
+        <WalletDropdown />
+        <PreferencesDialog />
+      </>,
+    );
+    const menu = await open();
+    const row = within(menu).getByRole('menuitem', { name: 'Preferences' });
+    const rows = within(menu).getAllByRole('menuitem');
+    if (connected) expect(rows.indexOf(row)).toBe(rows.length - 2);
+    else
+      expect(rows.map((item) => item.textContent)).toEqual([
+        'Connect wallet',
+        'Preferences',
+      ]);
+    row.focus();
+    fireEvent.keyDown(row, { key: 'Enter' });
+    const dialog = await screen.findByRole('dialog', { name: 'Preferences' });
+    expect(dialog.contains(document.activeElement)).toBe(true);
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    expect(row).toHaveFocus();
+  },
+);

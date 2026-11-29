@@ -1,5 +1,6 @@
 'use client';
 
+import { PreferencesEntry } from '@/components/preferences/PreferencesEntry';
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import {
@@ -164,13 +165,16 @@ export function WalletDropdown() {
           <NetworkLabel network={CONFIGURED_NETWORK} />
         </div>
         {!isConnected ? (
-          <MenuItem
-            value="connect"
-            className={`${rowClass} bg-action-primary text-action-on-primary data-highlighted:bg-action-primary-hover justify-center`}
-            data-testid="header-connect-wallet-button"
-          >
-            {t('connect')}
-          </MenuItem>
+          <>
+            <MenuItem
+              value="connect"
+              className={`${rowClass} bg-action-primary text-action-on-primary data-highlighted:bg-action-primary-hover justify-center`}
+              data-testid="header-connect-wallet-button"
+            >
+              {t('connect')}
+            </MenuItem>
+            <PreferencesEntry />
+          </>
         ) : (
           <>
             <AccountProfileChoices />
@@ -203,6 +207,7 @@ export function WalletDropdown() {
                 routes.claim(dRepIdBech32),
               )}
             <MenuSeparator className="border-border-subtle my-2 border-t" />
+            <PreferencesEntry />
             {signoutError && (
               <p
                 role="alert"

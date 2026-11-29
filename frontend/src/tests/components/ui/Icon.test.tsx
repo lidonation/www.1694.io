@@ -65,6 +65,7 @@ test.each([
   'info',
   'loader-circle',
   'search',
+  'settings',
   'triangle-alert',
   'x',
 ] satisfies IconName[])('renders the registered %s symbol', (name) => {

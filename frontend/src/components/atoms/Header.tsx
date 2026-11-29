@@ -1,5 +1,6 @@
 'use client';
 
+import { PreferencesDialog } from '@/components/preferences/PreferencesDialog';
 import { useLocale, useTranslations } from 'next-intl';
 import {
   NavigationMenu,
@@ -215,6 +216,7 @@ const Header = () => {
           </div>
         </div>
       </div>
+      <PreferencesDialog />
       {!isSaved && (
         <div role="status" className="type-caption shell-container">
           {t('preferencesNotSaved')}{' '}
