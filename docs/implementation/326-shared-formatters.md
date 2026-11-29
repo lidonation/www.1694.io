@@ -111,3 +111,17 @@ Targeted replays use that same fixture/build/start lifecycle, with Cypress's
 `NEXT_PUBLIC_*` environment changes, retain meaningful missing-API failures,
 and tear down only processes the run started. Final-head replay results are
 recorded in the MR and durable evidence. No production or Preview site was used.
+
+Final production replay on the functional `ab43a8bf` tree passes **188/188** tests
+across 17 specs: formatter and Preferences, directory, home, voter, hosting,
+wallet-account/connection, all locales, CIP reader, the actual owner editor and
+header. This is targeted verification, not a claim that the broad inventory is
+green. The final production build passes; the last code changes are covered by
+1,847 frontend unit tests. All code is pushed in Draft !685; no issue-status,
+merge, deployment or remote CI action is taken.
+
+One feature time entry, #326 timelog **1344**, records **145m** on 29 November:
+development 50m (grounding 10m, formatter foundation 8m, screen adoption 14m,
+verification/review 12m, handoff 6m), prospective human review 90m, and prospective
+post-release preference smoke 5m. Shared deployment, idle waits and discarded
+scaffolding are excluded. Do not duplicate this entry on a resumed run.
