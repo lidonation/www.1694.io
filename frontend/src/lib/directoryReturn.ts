@@ -2,7 +2,7 @@
 // that coming back returns them there (spec 05, section 9).
 //
 // The Back button reads the position from the list's own history entry. The
-// profile breadcrumb reads the list address from session storage. Neither is
+// profile's Back to DReps link and DReps breadcrumb read the list address from session storage. Neither is
 // applied to a fresh visit: a new tab or a typed address starts clean.
 
 import { headerDestinations } from '@/components/layout/header.types';
@@ -16,7 +16,7 @@ export type DirectoryPosition = { drepId: string; scrollY: number };
 type DirectoryReturn = DirectoryPosition & {
   /** The list's query string when it was left, '' or starting with '?'. */
   search: string;
-  /** Set by the breadcrumb; the next list visit at `search` restores. */
+  /** Set by a profile link back; the next list visit at `search` restores. */
   pending?: boolean;
 };
 
@@ -86,7 +86,7 @@ export function rememberDirectoryPosition(drepId: string) {
   history.replaceState({ ...history.state, [stateKey]: kept }, '');
 }
 
-/** The list address for a profile's breadcrumb, without the locale. */
+/** The list address for a profile's links back, without the locale. */
 export function directoryReturnHref(drepId: string) {
   const kept = read();
   return kept?.drepId === drepId
@@ -94,7 +94,7 @@ export function directoryReturnHref(drepId: string) {
     : directoryListPath;
 }
 
-/** Call as the profile's breadcrumb link to the list is followed in this tab. */
+/** Call as a profile's link back to the list is followed in this tab. */
 export function requestDirectoryReturn(drepId: string) {
   const kept = read();
   if (kept?.drepId === drepId) write({ ...kept, pending: true });

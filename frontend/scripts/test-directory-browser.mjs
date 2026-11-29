@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { cpSync } from 'node:fs';
+import { cpSync, readFileSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { createServer as createHttpServer } from 'node:http';
@@ -10,6 +10,13 @@ import { setTimeout as delay } from 'node:timers/promises';
 const require = createRequire(import.meta.url);
 const { JSDOM } = require('jsdom');
 const { bech32 } = require('bech32');
+const acceptance = JSON.parse(
+  readFileSync(
+    new URL('../cypress/fixtures/directoryAcceptance.json', import.meta.url),
+    'utf8',
+  ),
+);
+const knownProfiles = new Map();
 const id = 'drep1y2200we9c904un36tzaearntzzl63snffuul9qsk0te4utqfkke0w';
 // The CIP-105 alias of the CIP-129 fixture ID (header byte dropped), which the
 // profile preflight looks up; mirrors profileLookupId in src/lib/profileRoute.ts.
@@ -64,6 +71,23 @@ const responsiveRows = [
     governance_vote_count: 0,
   },
 ];
+for (const row of [
+  ...responsiveRows,
+  ...acceptance.data,
+  ...acceptance.page2.data,
+]) {
+  if (row.view.startsWith('drep_always_')) continue;
+  try {
+    const raw = bech32.fromWords(bech32.decode(row.view, 128).words);
+    knownProfiles.set(row.view, row);
+    knownProfiles.set(
+      bech32.encode('drep', bech32.toWords(raw.slice(-28)), 128),
+      row,
+    );
+  } catch {
+    // The older missing-name fixture deliberately has a noncanonical ID.
+  }
+}
 const requests = [];
 let outage = false;
 const api = createHttpServer((req, res) => {
@@ -77,6 +101,7 @@ const api = createHttpServer((req, res) => {
       ? search.slice(16)
       : '';
     const responsive = search === 'directory-layout-fixture';
+    const complete = search === 'directory-acceptance-fixture';
     const failed = outage || state === 'error';
     const empty = state === 'empty';
     const unavailableNames = { names5: 5, names4: 4 }[state] ?? 0;
@@ -120,6 +145,14 @@ const api = createHttpServer((req, res) => {
       totalItems = 0;
       totalPages = 0;
     }
+    if (complete) {
+      rows =
+        url.searchParams.get('page') === '2'
+          ? acceptance.page2.data
+          : acceptance.data;
+      totalItems = acceptance.totalItems;
+      totalPages = acceptance.totalPages;
+    }
     const body = {
       data: rows,
       totalItems,
@@ -147,6 +180,25 @@ const api = createHttpServer((req, res) => {
         given_name: 'Ada Lovelace',
         metadata: null,
       }),
+    );
+  } else if (/^\/api\/dreps\/[^/]+\/voter$/.test(url.pathname)) {
+    const row = knownProfiles.get(
+      decodeURIComponent(url.pathname.split('/')[3]),
+    );
+    res.statusCode = row ? 200 : 404;
+    res.end(
+      JSON.stringify(
+        row
+          ? {
+              ...row,
+              metadata: {
+                json_metadata: {
+                  body: { givenName: row.given_name ?? 'Acceptance profile' },
+                },
+              },
+            }
+          : {},
+      ),
     );
   } else if (url.pathname === '/api/misc/metrics') {
     res.end(
@@ -377,6 +429,7 @@ try {
   const result = await require('cypress').run({
     configFile: 'cypress.directory.config.ts',
     browser: process.env.CYPRESS_BROWSER || 'electron',
+    ...(process.env.DIRECTORY_SPEC ? { spec: process.env.DIRECTORY_SPEC } : {}),
     config: { baseUrl: base, video: false, retries: 0 },
     env: {},
   });

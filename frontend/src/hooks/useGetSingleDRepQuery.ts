@@ -3,8 +3,13 @@ import { QUERY_KEYS } from '@/constants/queryKeys';
 import { convertDrepPhraseToCIP105 } from '@/lib';
 import { getSingleDRepViaVoterId } from '@/services/requests/getSingleDrepViaVoterId';
 import { useQuery } from '@tanstack/react-query';
+import type { SingleDRep } from '../../types/api';
 
-export const useGetSingleDRepQuery = (drepId?: string) => {
+export const useGetSingleDRepQuery = (
+  drepId?: string,
+  // A record the server already resolved, so the first render has data.
+  initialData?: SingleDRep,
+) => {
   const { data, isLoading, refetch, error } = useQuery({
     queryKey: [QUERY_KEYS.getSingleDRepKey, drepId],
     queryFn: async () => {
@@ -12,6 +17,7 @@ export const useGetSingleDRepQuery = (drepId?: string) => {
       return await getSingleDRepViaVoterId(cip105Id);
     },
     enabled: !!drepId,
+    initialData,
     refetchOnWindowFocus: false,
   });
 

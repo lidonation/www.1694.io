@@ -1,7 +1,6 @@
 import { screen, fireEvent } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { renderUi } from '../components/ui/helpers';
-import ProfileLayout from '@/app/[locale]/dreps/[drepid]/layout';
 import NewProfilePage from '@/app/[locale]/dreps/workflow/profile/new/page';
 import type { ProfileOwnershipState } from '@/hooks/profileOwnership.types';
 
@@ -32,13 +31,6 @@ vi.mock('next/navigation', async (importOriginal) => ({
   useSearchParams: () => new URLSearchParams('drep=target'),
   useRouter: () => ({ replace: m.replace, push: vi.fn() }),
 }));
-vi.mock('@/hooks/useGetSingleDRepQuery', () => ({
-  useGetSingleDRepQuery: () => ({ dRep: { drep_id: 42 } }),
-}));
-vi.mock('@/components/atoms/DrepProfileBar', () => ({
-  default: () => <aside>Owner actions</aside>,
-}));
-vi.mock('@/components/atoms/DrepTabGroup', () => ({ default: () => null }));
 vi.mock('@/components/molecules/BreadCrumbs', () => ({ default: () => null }));
 vi.mock('@/components/organisms/NewProfile', () => ({
   default: () => <form aria-label="Claim details" />,
@@ -47,29 +39,6 @@ vi.mock('@/components/organisms/NewProfile', () => ({
 beforeEach(() => {
   vi.clearAllMocks();
 });
-
-test.each([
-  'owner-claimed',
-  'owner-unclaimed',
-  'not-owner',
-  'checking',
-  'unavailable',
-  'visitor',
-] as const)(
-  'profile layout uses %s without guessing from claimed-profile context',
-  (state) => {
-    m.state = state;
-    renderUi(
-      <ProfileLayout>
-        <p>Public profile</p>
-      </ProfileLayout>,
-    );
-    expect(screen.getByText('Public profile')).toBeVisible();
-    expect(!!screen.queryByText('Owner actions')).toBe(
-      state === 'owner-claimed',
-    );
-  },
-);
 
 test('new-profile route admits only a verified owner, then redirects an already claimed owner', () => {
   m.state = 'owner-unclaimed';

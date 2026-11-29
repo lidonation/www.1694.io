@@ -65,9 +65,7 @@ test.each(['drep_always_abstain', 'drep_always_no_confidence'])(
       ownerContent: <button>Edit profile</button>,
       participation: <p>Participation</p>,
     });
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      /Always/,
-    );
+    expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
     expect(screen.getByText(/not a person/)).toBeInTheDocument();
     expect(screen.queryByText('drep1test')).not.toBeInTheDocument();
     expect(screen.queryByText('Participation')).not.toBeInTheDocument();
@@ -108,7 +106,9 @@ test('broken image falls back to initials and long identity remains complete', (
       },
     },
   });
-  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(name);
+  expect(screen.getByRole('img', { name: /picture/i })).toHaveAccessibleName(
+    expect.stringContaining(name),
+  );
   fireEvent.error(screen.getByRole('img', { name: /picture/i }));
   expect(screen.getByText('AL')).toBeInTheDocument();
 });
@@ -131,7 +131,8 @@ test('untrusted links stay text and authored headings cannot add a page H1', () 
       },
     },
   });
-  expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+  // The frame owns the page's only h1; nothing inside the profile adds one.
+  expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
   expect(
     screen.queryByRole('link', { name: 'Unsafe' }),
   ).not.toBeInTheDocument();

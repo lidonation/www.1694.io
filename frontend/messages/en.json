@@ -24,7 +24,7 @@
     "wallet": "Wallet",
     "menu": "Menu",
     "connecting": "Connecting…",
-    "themeNotSaved": "Theme could not be saved.",
+    "preferencesNotSaved": "We could not save your preferences.",
     "retry": "Retry",
     "more": "More on 1694.io",
     "mbos": "MBOs & Groups",
@@ -813,7 +813,6 @@
     "historyFailed": "Could not load delegation history"
   },
   "profileStates": {
-    "loadingProfile": "Loading DRep profile",
     "loadingChain": "Loading chain identity and figures",
     "loadingDetails": "Loading profile details",
     "noDetailsTitle": "No details published",
@@ -847,5 +846,21 @@
     "abstainBody": "Your stake automatically abstains on governance actions.",
     "noConfidenceBody": "Your stake automatically supports no confidence in the constitutional committee.",
     "editorFailed": "These details could not be opened in the metadata editor. No changes were made."
+  },
+  "profileFrame": {
+    "sections": "Profile sections",
+    "section": "Section: {tab}",
+    "tabs": {
+      "profile": "Profile",
+      "timeline": "Timeline",
+      "votes": "Votes",
+      "delegators": "Delegators",
+      "notes": "Notes"
+    },
+    "back": "Back to DReps",
+    "metaTitle": "{name} – {tab}",
+    "couldNotLoad": "We could not load this profile",
+    "notesBadge": "Coming soon",
+    "notesSoon": "{name}’s notes will be listed here. Their votes and delegation changes are on the Timeline."
   }
 }

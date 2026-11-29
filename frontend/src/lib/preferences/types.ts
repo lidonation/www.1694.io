@@ -1,0 +1,37 @@
+import { locales, type Locale } from '@/constants/locales';
+
+export const PREFERENCES_KEY = '1694.preferences';
+export const PREFERENCES_VERSION = 1;
+export const preferenceOptions = {
+  explorer: ['cardanoscan', 'cexplorer', 'adastat'],
+  governanceActionView: ['1694', 'govtool', 'adastat'],
+  theme: ['system', 'light', 'dark'],
+  language: locales.variants,
+  adaAmounts: ['full', 'short'],
+  dates: ['date', 'relative'],
+  timeOfDay: ['utc', 'local'],
+} as const;
+
+export type Preferences = {
+  [K in keyof typeof preferenceOptions]: (typeof preferenceOptions)[K][number];
+};
+export type PreferenceStatus = 'saved' | 'not saved' | 'reset';
+export interface PreferencesSnapshot {
+  readonly preferences: Readonly<Preferences>;
+  readonly resolvedTheme: Exclude<Preferences['theme'], 'system'>;
+  readonly status: PreferenceStatus;
+}
+
+export function defaultPreferences(
+  language: Locale = locales.defaultLocale,
+): Preferences {
+  return {
+    explorer: preferenceOptions.explorer[0],
+    governanceActionView: preferenceOptions.governanceActionView[0],
+    theme: preferenceOptions.theme[0],
+    language,
+    adaAmounts: preferenceOptions.adaAmounts[0],
+    dates: preferenceOptions.dates[0],
+    timeOfDay: preferenceOptions.timeOfDay[0],
+  };
+}

@@ -1,5 +1,5 @@
 import { locales } from '@/constants/locales';
-import { PREFERENCES_KEY } from '@/lib/theme/types';
+import { PREFERENCES_KEY } from '@/lib/preferences/types';
 
 // Self-contained: the proxy serializes this function into the bare-address document.
 function redirectUnprefixedLocation(

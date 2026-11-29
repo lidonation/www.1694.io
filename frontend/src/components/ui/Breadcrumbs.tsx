@@ -24,6 +24,7 @@ function Level({ item, current }: { item: BreadcrumbItem; current: boolean }) {
   return (
     <LocaleLink
       href={item.href}
+      onClick={item.onClick}
       className={cx(
         'rounded-small text-action-primary ui-hover:underline underline-offset-4',
         focusRing,

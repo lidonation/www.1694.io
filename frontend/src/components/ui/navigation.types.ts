@@ -1,4 +1,4 @@
-import type { ReactElement, ReactNode } from 'react';
+import type { MouseEventHandler, ReactElement, ReactNode } from 'react';
 import type { PreviewState } from './controls.types';
 
 export type TabItem = {
@@ -18,7 +18,11 @@ export type TabsProps = {
 };
 
 // A level without `href` has no page of its own and renders as plain text.
-export type BreadcrumbItem = { label: string; href?: string };
+export type BreadcrumbItem = {
+  label: string;
+  href?: string;
+  onClick?: MouseEventHandler<HTMLAnchorElement>;
+};
 
 export type BreadcrumbsProps = {
   // The last item is the current page.

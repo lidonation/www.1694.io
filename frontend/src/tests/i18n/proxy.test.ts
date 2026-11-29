@@ -25,6 +25,46 @@ test('bare page addresses still show the private language chooser', async () => 
   expect(await response.text()).toContain('href="/en/"');
 });
 
+test.each([
+  ['/en/dreps/drep_always_abstain/votes', '/en/dreps/drep_always_abstain'],
+  ['/de/dreps/drep_always_abstain/notes/', '/de/dreps/drep_always_abstain'],
+  [
+    '/ja/dreps/drep_always_no_confidence/notes?page=2',
+    '/ja/dreps/drep_always_no_confidence',
+  ],
+])(
+  'the Votes or Notes address of an automatic option (%s) redirects to its Profile tab',
+  async (path, target) => {
+    const response = await proxy(new NextRequest(`https://1694.io${path}`));
+    expect(response.status).toBe(307);
+    expect(response.headers.get('location')).toBe(`https://1694.io${target}`);
+  },
+);
+
+test.each([
+  '/en/dreps/drep_always_abstain',
+  '/en/dreps/drep_always_abstain/timeline',
+  '/en/dreps/drep_always_abstain/delegators',
+])('an automatic option tab %s is not redirected', async (path) => {
+  vi.stubGlobal('fetch', vi.fn());
+  const response = await proxy(
+    new NextRequest(`https://1694.io${path}`, { headers: { rsc: '1' } }),
+  );
+  expect(response.status).toBe(200);
+  expect(response.headers.get('location')).toBeNull();
+});
+
+test.each(['/en/dreps/notes', '/en/dreps/list'])(
+  '%s is not a profile and needs no lookup',
+  async (path) => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    const response = await proxy(new NextRequest(`https://1694.io${path}`));
+    expect(response.status).toBe(200);
+    expect(fetchMock).not.toHaveBeenCalled();
+  },
+);
+
 test('preserves an error status while rendering the shared shell only through loopback', async () => {
   const id = bech32.encode('drep', bech32.toWords(Buffer.alloc(28, 1)), 200);
   vi.stubEnv('PORT', '18007');

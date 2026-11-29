@@ -1,8 +1,11 @@
-describe('DRep listing after the dependency upgrade', () => {
+describe('DRep directory public navigation', () => {
   for (const locale of ['en', 'de']) {
     it(`renders fetched rows and locale-safe navigation in ${locale}`, () => {
       cy.intercept('GET', '**/dreps?*', { fixture: 'drepresexample.json' });
       cy.visit(`/${locale}/dreps/list`);
+      cy.get('#directory-result-count')
+        .should('have.attr', 'aria-live', 'polite')
+        .and('have.attr', 'aria-atomic', 'true');
       cy.get('[data-testid^="drep-id-"]')
         .filter(':visible')
         .should('have.length.greaterThan', 0);

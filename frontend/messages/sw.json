@@ -24,7 +24,7 @@
     "wallet": "Pochi",
     "menu": "Menyu",
     "connecting": "Inaunganisha…",
-    "themeNotSaved": "Mandhari hayakuhifadhiwa.",
+    "preferencesNotSaved": "Mapendeleo yako hayakuhifadhiwa.",
     "retry": "Jaribu tena",
     "more": "Zaidi kwenye 1694.io",
     "mbos": "MBO na Vikundi",
@@ -813,7 +813,6 @@
     "historyFailed": "Could not load delegation history"
   },
   "profileStates": {
-    "loadingProfile": "Loading DRep profile",
     "loadingChain": "Loading chain identity and figures",
     "loadingDetails": "Loading profile details",
     "noDetailsTitle": "No details published",
@@ -847,5 +846,21 @@
     "abstainBody": "Your stake automatically abstains on governance actions.",
     "noConfidenceBody": "Your stake automatically supports no confidence in the constitutional committee.",
     "editorFailed": "These details could not be opened in the metadata editor. No changes were made."
+  },
+  "profileFrame": {
+    "sections": "Sehemu za wasifu",
+    "section": "Sehemu: {tab}",
+    "tabs": {
+      "profile": "Wasifu",
+      "timeline": "Mfuatano wa matukio",
+      "votes": "Kura",
+      "delegators": "Wakabidhi",
+      "notes": "Maelezo"
+    },
+    "back": "Rudi kwa DReps",
+    "metaTitle": "{name} – {tab}",
+    "couldNotLoad": "Hatukuweza kupakia wasifu huu",
+    "notesBadge": "Inakuja hivi karibuni",
+    "notesSoon": "Maelezo ya {name} yataorodheshwa hapa. Kura zake na mabadiliko ya ukabidhi yako kwenye Mfuatano wa matukio."
   }
 }

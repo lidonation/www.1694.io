@@ -48,6 +48,8 @@ function ProfilePicture({ src, name }: { src: string | null; name: string }) {
   );
 }
 
+// Both render inside the profile frame, which holds the page's h1 and the
+// DRep's name, so neither draws a page heading of its own.
 export function ProfileChainLoading() {
   const t = useTranslations('profileStates');
   return (
@@ -55,7 +57,6 @@ export function ProfileChainLoading() {
       data-profile-loading=""
       className="relative grid min-w-0 gap-6 py-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]"
     >
-      <h1 className="sr-only">{t('loadingProfile')}</h1>
       <LoadingPlaceholder label={t('loadingChain')}>
         <Skeleton className="size-28" />
         <Skeleton className="h-8 w-3/4" />
@@ -109,7 +110,6 @@ export function DRepProfile({
         {!automatic && (
           <ProfilePicture key={image || ''} src={image} name={name} />
         )}
-        <h1 className="type-title-xl max-w-full">{name}</h1>
         <div className="flex flex-wrap gap-2">
           <Badge kind={drep.retired || !drep.active ? 'neutral' : 'success'}>
             {drep.retired || !drep.active ? t('inactive') : t('active')}

@@ -1,1 +1,1 @@
-export { ProfileChainLoading as default } from '@/components/profiles/DRepProfile';
+export { ProfileSectionLoading as default } from '@/components/dreps/profile/ProfileSectionLoading';

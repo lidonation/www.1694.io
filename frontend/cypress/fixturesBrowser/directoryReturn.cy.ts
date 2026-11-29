@@ -4,8 +4,9 @@ const listResults = () =>
   cy.get('main [data-directory-slot="directory-results"]');
 const rowLink = () =>
   listResults().find(`a[data-drep-link="${openedDRep}"]`).filter(':visible');
+const backLink = () => cy.get('main [data-profile-back]');
 const listCrumb = () =>
-  cy.contains('nav[aria-label="Breadcrumb"] a', 'DReps List');
+  cy.contains('main nav[aria-label="Breadcrumb"] a', 'DReps');
 
 // Search and filter, go to page 2, scroll to a row and open its profile.
 // Yields the scroll position the list was left at.
@@ -23,6 +24,7 @@ function openProfileFromPageTwo() {
     .then((left) => {
       rowLink().click({ scrollBehavior: false });
       cy.location('pathname').should('eq', `/en/dreps/${openedDRep}`);
+      backLink().should('have.attr', 'href', `/en/dreps/list${leftSearch}`);
       listCrumb().should('have.attr', 'href', `/en/dreps/list${leftSearch}`);
       return cy.wrap(left);
     });
@@ -62,8 +64,11 @@ describe('Into a profile and back (#298)', () => {
     expectCleanList(leftSearch);
   });
 
-  it('the profile breadcrumb returns to the same place', () => {
+  it('Back to DReps and the profile breadcrumb return to the same place', () => {
     openProfileFromPageTwo().then((left) => {
+      backLink().click();
+      expectReturnedTo(left);
+      rowLink().click({ scrollBehavior: false });
       listCrumb().click();
       expectReturnedTo(left);
     });
@@ -72,7 +77,8 @@ describe('Into a profile and back (#298)', () => {
   it('a profile opened directly links to the unfiltered list', () => {
     cy.viewport(1280, 500);
     cy.visit(`/en/dreps/${openedDRep}`);
-    listCrumb().should('have.attr', 'href', '/en/dreps/list').click();
+    listCrumb().should('have.attr', 'href', '/en/dreps/list');
+    backLink().should('have.attr', 'href', '/en/dreps/list').click();
     cy.location('pathname').should('eq', '/en/dreps/list');
     expectCleanList('');
   });

@@ -45,4 +45,14 @@ export function removeItemFromLocalStorage(key: string | null) {
   }
 }
 
-export const getDrepLastTabKey = (drepId: string) => `DREP_LAST_TAB_${drepId}`;
+// The profile no longer remembers a tab: the address alone decides. Keys left
+// by earlier versions are removed so nothing can read them again.
+export function clearLegacyDrepTabKeys() {
+  try {
+    for (const key of Object.keys(window.localStorage)) {
+      if (key.startsWith('DREP_LAST_TAB_')) window.localStorage.removeItem(key);
+    }
+  } catch {
+    // Storage can be blocked; there is then nothing to clear.
+  }
+}

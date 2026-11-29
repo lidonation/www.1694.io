@@ -12,12 +12,14 @@ changes.
 
 ### Fixed
 
+- Directory acceptance now checks 24-row pages, whole-page accessibility, browser-composited text contrast and discovery-to-profile journeys. Shortened-ID controls retain their visible ID in the accessible name, with the DRep name as descriptive context. Live Preview and human assistive-technology/zoom gates remain open (#300).
+
 - Suppress duplicate feature-branch push pipelines when an MR is open; superseded feature image builds are interruptible and publish only pipeline-specific tags, while canonical shared-tag publishing and active deployments stay protected.
 
 ### Added
 
+- Seven browser-only site preferences share one validated sparse versioned entry, blocked-storage memory/retry/reset and cross-tab updates; header theme and language use the same store (#323).
 - Draft directory recovery translations in German, Swahili, Vietnamese, Japanese and Simplified Chinese; ICU result plurals, consistent German voting-power terminology, localized automatic options and unchanged source-language DRep names. Community review is still pending (#299).
-
 - Shared governance tally contract, action/security eligibility, exact-epoch thresholds and batch vote facts across Votes, timelines, voter impact and proposal detail (#320). Historical ledger distributions and committee state remain unavailable; this work is not rollout-ready.
 - Public voter Overview now has a shared mono-address frame, locale-preserving navigation, explicit delegation kinds, safe history links, copy feedback and distinct loading, retry, not-found and unavailable states. Voter routes are explicitly nonindexed; verified lifetime summary totals remain unavailable (#309).
 
@@ -25,13 +27,15 @@ changes.
 
 - DRep voting records now include eligible missed actions, registration-scoped closed totals, combined vote/type/status filters, five-row default pagination, chain freshness, and the latest vote's transaction anchor and time. Both sync paths verify vote CBOR and guard against older replay; rationale content uses bounded public fetches with hash verification (#319).
 
+- DRep profile frame: every profile tab shares one server-resolved frame with the DRep's name as the page's `h1`, a Home / DReps / name breadcrumb, Back to DReps, and Profile, Timeline, Votes, Delegators and Notes as links with `aria-current` (three for an automatic option), with a labelled section selector below 768 px. The address alone decides the tab: the remembered tab (`DREP_LAST_TAB_<id>`) is removed and old keys are cleared. Each tab has its own title and canonical, an unknown DRep answers HTTP 404, a failed lookup shows "could not load" with Try again inside the frame, the Votes and Notes addresses of an automatic option redirect to its Profile, and Notes opens a "Coming soon" page until the tab is built (#304).
+
 - Row-local, announced DRep ID copy confirmation and a selectable, keyboard-dismissible full-ID panel, including clipboard-refusal recovery without a directory toast (#295).
 
 - DRep directory recovery states: shaped loading/paging placeholders, query-aware empty results, retryable errors, shared home/directory freshness checks and per-row metadata availability with a half-page warning (#296).
 - Mark the signed-in delegator’s DRep in the directory, retain automatic-option accents, and link to off-page delegations (#297).
 
 - Responsive DRep directory: six-column desktop and three-column tablet tables, phone cards, automatic-option identity/theme, stable locale profile links, exact-figure tooltips, URL heading sort and list-focused pagination (#294).
-- DRep directory return: opening a profile and coming back, by the Back button or the profile's list breadcrumb, restores the same search, filters, sort, page and scroll position with focus on the opened row; a new tab or a typed address starts clean (#298).
+- DRep directory return: opening a profile and coming back, by the browser's Back button, the profile's Back to DReps link or its DReps breadcrumb, restores the same search, filters, sort, page and scroll position with focus on the opened row; a new tab or a typed address starts clean (#298).
 
 - Draft German, Swahili, Vietnamese, Japanese and Simplified Chinese wallet/account translations, with six-language catalog, rendered-screen and mobile text-fit checks; native-speaker community review remains pending (#286).
 - Profile API provides a since-registration participation window, explicit current delegation and source, nullable unknown balances, share totals, previous-epoch voting power and the current epoch with delegators (#303). Unavailable historical treasury and live-stake/delegator figures remain explicitly unavailable.

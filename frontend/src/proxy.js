@@ -5,6 +5,7 @@ import { routing } from '@/i18n/routing';
 import { localeRedirectScript } from '@/i18n/redirect';
 import english from '../messages/en.json';
 import { profileRouteResponse } from '@/lib/profileRoute';
+import { drepSiblingRoutes } from '@/lib/profileTabs';
 
 const handleLocale = createMiddleware(routing);
 
@@ -73,7 +74,7 @@ export default function proxy(request) {
     if (
       parts[1] === 'dreps' &&
       parts[2] &&
-      !['list', 'notes', 'workflow'].includes(parts[2])
+      !drepSiblingRoutes.includes(parts[2])
     ) {
       return profileResponse(request, parts);
     }

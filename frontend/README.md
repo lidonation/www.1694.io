@@ -531,3 +531,18 @@ The browser spec covers 375, 768 and 1280px result dialogs in both themes, focus
 A submitted delegation is tracked in the current browser app session, including after dialog dismissal and route navigation. Timeout does not establish rejection: Check again polls the original body hash. Another delegation entry for that stake address reopens the unresolved result instead of resending. A full page reload ends in-memory tracking; use the transaction hash to check the explorer before starting again. Confirmation alone invalidates the originating stake key's current-delegation query. Explicit wallet send errors and network refusal show their reason, and CIP-30 API errors that stop before sending (invalid request, refused, account change) report that nothing was sent; an uncertain/lost submission response tracks the signed body's hash rather than offering a retry.
 
 Cardanoscan transaction bases are independent of the existing Cexplorer configuration in `src/constants/urls.ts`. Mainnet uses `https://cardanoscan.io/transaction/`; Preview uses `https://preview.cardanoscan.io/transaction/`. The Preview host resolves and serves a valid HTTPS endpoint, but automated access is challenged by Cloudflare; live transaction-page acceptance remains part of #287. New message keys have English fallbacks in every catalog to preserve the catalog contract. Translation and community review remain in #286.
+
+## Directory acceptance (#300)
+
+Run `pnpm test:directory-browser` for the production-build fixed-fixture directory
+suite. It preserves the smaller regression fixtures and adds 24-row pages,
+whole-page axe, composited text contrast and desktop/phone discovery journeys.
+For a focused diagnostic, set `DIRECTORY_SPEC` to a dedicated spec path.
+
+The separate, opt-in public check is
+`DIRECTORY_PREVIEW_DEPLOYMENT_SHA=<recorded-40-character-sha> pnpm test:directory-preview`.
+It uses public Preview data, not authenticated wallets or fixtures. Read the
+current deployment SHA first; it is provenance, not proof of running-image
+parity. Results and screenshots are written under the ignored
+`cypress/results/directory-preview/`. Do not infer native screen-reader or
+zoom acceptance from these runs. See the [acceptance contract and limitations](../docs/implementation/300-directory-acceptance.md).
