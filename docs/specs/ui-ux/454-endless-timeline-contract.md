@@ -1,5 +1,12 @@
 # #454 — prototype contract
 
+| | |
+| --- | --- |
+| Ticket | [#454](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/454) |
+| Status | Fixture prototype locally verified; board extension and human approval tracked in spec 07 section 23 |
+| Code baseline | release/2.0.0 at 73cecf696d5adc363ef3a662adbef37466e1f451 |
+| Design source | [1694.io 2.0](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=f50c718d-933a-517e-8668-9d0c7e74a4a8) |
+
 Design-only extension of the #329 prototype. Not production code or API verification.
 Baseline release/2.0.0: 73cecf696d5adc363ef3a662adbef37466e1f451.
 Started 2026-11-29T22:14:38Z. Target: release/2.0.0.
@@ -29,4 +36,4 @@ Prepending: capture first visible entry's ID and viewport offset and restore aft
 
 Ticket #454 and every note read through 2026-11-29T22:15Z; related #329/#443/#273/#450/#451 and their notes consumed. Specs 01/02/03/07, AGENTS/CLAUDE, README/CONTRIBUTING and CI read. Referenced .claude constitution/spec directory absent in clean clone. No external project instruction file beside this isolated clone. Original #329 prototype Files 8513db9fab154393a26983bfeca9085e. #443 concurrently owns core Timeline redraw; do not overwrite its boards or core anatomy. #454 adds states after #443's verified read-back, or records the dependency as blocked.
 
-Question window opened 2026-11-29T22:16Z; default conservative scope and explicit proposal labels. No production frontend/backend files need changing; ui-sdk migration and live/server rendering belong to #329. Browser-only fixture prototype cannot prove server rendering or a screen reader.
+Question window 2026-11-29T22:16Z to 22:21Z; no answer, so proposals are not approved; default conservative scope and explicit proposal labels. No production frontend/backend files need changing; ui-sdk migration and live/server rendering belong to #329. Browser-only fixture prototype cannot prove server rendering or a screen reader.

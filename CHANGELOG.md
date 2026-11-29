@@ -32,6 +32,8 @@ changes.
 
 ### Added
 
+- Retain a fixture-driven endless Timeline design prototype with two-way epoch loading, stable prepending, shared positions, retry and reachable-footer checks (#454). Design only; no production paging is enabled.
+
 - Add disabled complete DRep epoch ingestion with independent count/total controls, historical activity and automatic options, provenance and cached tally reads (#441). Approved historical source, actual backfill and live governance acceptance remain blocked.
 
 - Add guarded pool voting-stake history storage and a shared cached epoch-distribution reader (#442). Historical reward-account defaults remain unverified, so ingested epochs remain incomplete and live pool percentages stay unavailable. Activation is off by default; Draft only.
