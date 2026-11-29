@@ -1,4 +1,9 @@
 import {
+  int4IdString,
+  profileNotesQuerySchema,
+} from './profile-notes.contract';
+import type { ProfileNotesQuery } from './profile-notes.contract';
+import {
   Body,
   Controller,
   Get,
@@ -36,6 +41,23 @@ export class NoteController {
       req.user?.stakeKey,
       currentNote,
       request,
+    );
+  }
+
+  @Get('/drep/:id')
+  @UseGuards(OptionalJwtAuthGuard)
+  @Header('Cache-Control', 'private, no-store')
+  @Header('Vary', 'Cookie')
+  getProfileNotes(
+    @Param('id', new ZodValidationPipe(int4IdString)) id: string,
+    @Query(new ZodValidationPipe(profileNotesQuerySchema))
+    query: ProfileNotesQuery,
+    @Req() req: Request & { user?: Signature },
+  ) {
+    return this.noteService.getProfileNotes(
+      Number(id),
+      query,
+      req.user?.stakeKey,
     );
   }
 
