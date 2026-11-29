@@ -28,6 +28,15 @@ const server = spawn(process.execPath, ['.next/standalone/server.js'], {
   stdio: 'inherit',
   env: { ...env, PORT: String(port), HOSTNAME: '127.0.0.1' },
 });
+const running = () => server.exitCode === null && server.signalCode === null;
+// An interrupted run must not leave the production server listening.
+const stopOnExit = () => running() && server.kill('SIGTERM');
+process.once('exit', stopOnExit);
+for (const [signal, code] of [
+  ['SIGINT', 130],
+  ['SIGTERM', 143],
+])
+  process.once(signal, () => process.exit(code));
 try {
   let ready = false;
   for (let i = 0; i < 120; i++) {
@@ -58,6 +67,11 @@ try {
   )
     throw new Error('Profile Edit browser tests failed');
 } finally {
-  server.kill('SIGTERM');
-  await once(server, 'exit');
+  process.removeListener('exit', stopOnExit);
+  // Waiting for 'exit' after it already fired would never resolve.
+  if (running()) {
+    const exited = once(server, 'exit');
+    server.kill('SIGTERM');
+    await exited;
+  }
 }
