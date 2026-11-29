@@ -31,6 +31,7 @@ for (const [locale, messages] of Object.entries({ en, de, sw, vi, ja, zh })) {
   for (const width of [375, 1280]) {
     it(`${locale} public profile, delegators and voter at ${width}px`, () => {
       cy.viewport(width, 1000);
+      // Opt the profile record into the fixture API; support fails unstubbed calls.
       cy.intercept('GET', `${api()}/dreps/*/voter`, (request) =>
         request.continue(),
       );
@@ -110,8 +111,8 @@ for (const [locale, messages] of Object.entries({ en, de, sw, vi, ja, zh })) {
       cy.contains('main', messages.voter.liveStake).should('be.visible');
       cy.contains('main span[translate="no"]', '山田 Amina Nguyễn').should(
         'have.attr',
-        'translate',
-        'no',
+        'lang',
+        '',
       );
       cy.title().should('contain', messages.voter.voter);
       fits(width);

@@ -88,6 +88,14 @@ const api = createHttpServer((req, res) => {
   if (pathname === '/api/auth/session') res.statusCode = 401;
   res.end('{}');
 });
+// A reused build has the fixture API address baked in, so it needs a fixed port.
+if (
+  process.env.PROFILE_BROWSER_REUSE_BUILD &&
+  !process.env.PROFILE_BROWSER_API_PORT
+)
+  throw new Error(
+    'PROFILE_BROWSER_REUSE_BUILD needs the PROFILE_BROWSER_API_PORT the build used',
+  );
 api.listen(Number(process.env.PROFILE_BROWSER_API_PORT || 0), '127.0.0.1');
 await once(api, 'listening');
 const listener = createServer();
