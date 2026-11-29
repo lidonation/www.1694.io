@@ -106,7 +106,8 @@ The browser command builds with the isolated fake API address, runs direct-GET
 metadata/profile checks, then the six-locale fixture journeys at 375 and 1280 px.
 It never submits a real transaction or uploads to a real IPFS service. The
 optional `PROFILE_BROWSER_REUSE_BUILD=1` is only valid with a build made with the
-same API address, network and source revision. Do not reuse an arbitrary build.
+same API address, network and source revision, and the script refuses it
+without `PROFILE_BROWSER_API_PORT`. Do not reuse an arbitrary build.
 The fixture suite is intentionally outside the sharded release e2e inventory.
 
 ## Verification limitations
@@ -116,7 +117,11 @@ live IPFS, native screen readers and independent Penpot parity are not establish
 by fixture tests. Current retained browser journeys sample public Profile,
 Delegators, Voter, Edit/Advanced/errors, Review and self-host error/ready gating.
 #316's final four submission outcomes still need translation and review after
-that dependency lands. Do not mark #317 complete or manufacture sign-off.
+that dependency lands. The retained legacy claim form for an unclaimed owner
+(`NewProfile`, `NewProfileForm`, `ProfileUploadCard` and their alerts/modals,
+reached from `/dreps/workflow/profile/new`) is still English-only: #313 kept it
+pending the shared claim-proof journey, so it is outside these catalogs until
+that journey replaces it. Do not mark #317 complete or manufacture sign-off.
 
 The remote GitNexus index did not resolve the new profile symbols and its change
 detector saw no changes in its own checkout, not this isolated branch. Impact is
