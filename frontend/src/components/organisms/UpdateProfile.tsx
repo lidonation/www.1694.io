@@ -141,7 +141,11 @@ function ProfileEditForm({
   const [discardOpen, setDiscardOpen] = useState(false);
   const [discardError, setDiscardError] = useState(false);
   const [imageError, setImageError] = useState('');
-  const [advancedOpen, setAdvancedOpen] = useState(false);
+  const [advancedOpen, setAdvancedOpen] = useState(
+    () =>
+      typeof window !== 'undefined' &&
+      window.location.hash === '#advanced-metadata',
+  );
   const [showSummary, setShowSummary] = useState(false);
   const summary = useRef<HTMLDivElement>(null);
   const linksHeading = useRef<HTMLHeadingElement>(null);
@@ -179,6 +183,9 @@ function ProfileEditForm({
     else markUnchanged();
   }, [isDirty, metadataDirty, rawDirty, markUnsaved, markUnchanged]);
   useEffect(() => {
+    if (window.location.hash === '#advanced-metadata') {
+      document.getElementById('advanced-metadata')?.focus();
+    }
     if (window.location.hash === '#profile-links') {
       linksHeading.current?.focus();
       linksHeading.current?.scrollIntoView({ block: 'start' });
@@ -232,11 +239,15 @@ function ProfileEditForm({
       return;
     }
     setMetadataErrors([]);
-    if (!draft.draft && !metadataDirty && !hasProfileChanges(next, published)) {
+    if (
+      !review &&
+      !draft.draft &&
+      !metadataDirty &&
+      !hasProfileChanges(next, published)
+    ) {
       reset(data);
       markSaved();
       draft.markUnchanged();
-      if (review) router.push(reviewPath);
       return;
     }
     const result = await draft.save({

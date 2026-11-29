@@ -79,6 +79,19 @@ export function profileMetadataEnvelope(document: Record<string, unknown>) {
   return envelope;
 }
 
+/** Adds a hosted picture to an already reviewed document, keeping its envelope. */
+export function withProfileImage<T extends ProfileMetadataDocument>(
+  document: T,
+  image: unknown,
+): T {
+  const body = { ...document.body, image };
+  return {
+    ...document,
+    '@context': contextWithBodyTerms(document['@context'], Object.keys(body)),
+    body,
+  };
+}
+
 export function metadataDocumentHash(document: ProfileMetadataDocument) {
   return blake2bHex(JSON.stringify(document), undefined, 32);
 }

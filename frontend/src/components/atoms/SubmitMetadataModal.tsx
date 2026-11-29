@@ -2,6 +2,7 @@
 import { profileRequestMessage } from '@/services/profileRequestMessage';
 import { useProfileDraft } from '@/hooks/useProfileDraft';
 import React, { useState, useEffect, useRef } from 'react';
+import { Modal } from '@/components/ui/Modal';
 import { ModalWrapper } from './modal/ModalWrapper';
 import Button from './Button';
 import { downloadJson } from '@/lib/jsonutils';
@@ -16,6 +17,11 @@ import { useGlobalNotifications } from '@/context/globalNotificationContext';
 import { CircularProgress, Tabs, Tab } from '@mui/material';
 import { urls } from '@/constants';
 import { sha256 } from '@/lib';
+import Image from 'next/image';
+import {
+  metadataDocumentHash,
+  withProfileImage,
+} from '@/lib/profileMetadataMerge';
 import { buildProfileDocument } from '@/lib/metadataProcessor';
 import { postAddAttachmentToIPFS } from '@/services/requests/postAttachmentToIPFS';
 import { postAddMetadataAttachment } from '@/services/requests/postAddMetadataAttachment';
@@ -33,6 +39,7 @@ interface SubmitMetadataModalProps {
   extraData?: SubmitMetadataExtra;
   /** The DRep whose draft a `drepUpdate` publishes. */
   drepId?: string | null;
+  reviewTitle?: string;
 }
 
 const SubmitMetadataModal = ({
@@ -42,6 +49,7 @@ const SubmitMetadataModal = ({
   metadataType,
   extraData,
   drepId,
+  reviewTitle,
 }: SubmitMetadataModalProps) => {
   const isProfileUpdate = metadataType === 'drepUpdate';
   const draft = useProfileDraft(isProfileUpdate ? drepId : null);
@@ -93,6 +101,11 @@ const SubmitMetadataModal = ({
       }
       // A new picture is uploaded only by the explicit action below.
       if (!stored || stored.image) return;
+      if (data) {
+        setJsonld(data.jsonld);
+        setJsonHash(data.jsonHash);
+        return;
+      }
       const document = await buildProfileDocument(
         stored.values,
         stored.sourceDocument,
@@ -127,18 +140,24 @@ const SubmitMetadataModal = ({
         };
       }
       const values = { ...stored.values, image: uploadedPicture.current };
-      const document = await buildProfileDocument(
-        values,
-        stored.sourceDocument,
-      );
+      const reviewedDocument = data
+        ? withProfileImage(data.jsonld, uploadedPicture.current)
+        : null;
+      const document = reviewedDocument
+        ? {
+            jsonld: reviewedDocument,
+            jsonHash: metadataDocumentHash(reviewedDocument),
+          }
+        : await buildProfileDocument(values, stored.sourceDocument);
       setJsonld(document.jsonld);
       setJsonHash(document.jsonHash);
-      // The picture is uploaded once: the draft now points at the upload.
-      await draft.save({
-        values,
-        sourceDocument: stored.sourceDocument,
-        baseHash: stored.baseHash,
-      });
+      // Review owns its snapshot; hosting must not replace that draft mid-flow.
+      if (!data)
+        await draft.save({
+          values,
+          sourceDocument: stored.sourceDocument,
+          baseHash: stored.baseHash,
+        });
     } catch (error) {
       addErrorAlert(
         profileRequestMessage(error, 'The picture could not be uploaded.'),
@@ -314,7 +333,12 @@ const SubmitMetadataModal = ({
       <div className="flex flex-row items-center justify-between gap-2">
         <p>Download your metadata</p>
         <Button handleClick={downloadJsonFile}>
-          <img src="/svgs/download.svg" alt="download" className="h-5 w-5" />
+          <Image
+            src="/svgs/download.svg"
+            alt="download"
+            width={20}
+            height={20}
+          />
         </Button>
       </div>
       <div className="flex flex-col gap-2">
@@ -347,7 +371,9 @@ const SubmitMetadataModal = ({
 
   const renderHostForMeOnIPFSContent = () => (
     <div className="flex flex-col gap-4">
-      <p>This is the final step. We'll host the metadata for you in IPFS.</p>
+      <p>
+        This is the final step. We&apos;ll host the metadata for you in IPFS.
+      </p>
       <Button handleClick={onSubmit}>
         {' '}
         {isSubmittingToIPFS ? (
@@ -406,8 +432,22 @@ const SubmitMetadataModal = ({
     </div>
   );
 
+  if (reviewTitle)
+    return (
+      <Modal
+        open
+        title={reviewTitle}
+        onOpenChange={(open) => {
+          if (!open) onClose();
+        }}
+      >
+        {modalContent}
+      </Modal>
+    );
   return (
-    <ModalWrapper onClose={onClose} variant="modal" children={modalContent} />
+    <ModalWrapper onClose={onClose} variant="modal">
+      {modalContent}
+    </ModalWrapper>
   );
 };
 
