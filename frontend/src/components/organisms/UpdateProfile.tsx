@@ -20,6 +20,7 @@ import { Input } from '@ui-sdk/react/input';
 import { Textarea } from '@ui-sdk/react/textarea';
 import { useRouter } from 'next/navigation';
 import { useWallet } from '@/context/globalContext';
+import { useProfilePicturePreview } from '@/hooks/useProfilePicturePreview';
 import { useProfileDraft } from '@/hooks/useProfileDraft';
 import { useUnsavedChanges } from '@/hooks/useUnsavedChanges';
 import { hasProfileChanges } from '@/lib/profileForm';
@@ -160,17 +161,7 @@ function ProfileEditForm({
     summary.current?.focus();
   }, [showSummary]);
   const picture: unknown = useWatch({ control, name: 'profileUrl' });
-  const objectUrl = useMemo(
-    () => (picture instanceof Blob ? URL.createObjectURL(picture) : null),
-    [picture],
-  );
-  useEffect(
-    () => () => {
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
-    },
-    [objectUrl],
-  );
-  const preview = objectUrl ?? (typeof picture === 'string' ? picture : '');
+  const preview = useProfilePicturePreview(picture);
   const content = (data: ProfileEditInput) =>
     profileEditContent(draft.draft?.values ?? published, data);
   const save = async (data: ProfileEditInput, review: boolean) => {

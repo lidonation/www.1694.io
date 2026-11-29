@@ -55,3 +55,4 @@ OCR v1.13.13 supplied the file list and project rules. Every changed file, inclu
 
 Production browser verification: nine passing cases, with form axe checks and light/dark renders at 375, 768 and 1280px, a German legacy URL, Edit/Review/Back and access denied. Pixel parity to the live Penpot source is not claimed.
 - Final lint cleanup uses `useWatch`, a memoized/revoked object URL and an unoptimized Next image for the local picture preview. Entry-only callbacks use React's effect events, so they do not depend on unstable context functions. No lint suppression or test timeout change was added.
+- Strict Mode preview review: local blob URLs now belong to committed external-store subscriptions rather than render-time memoization. Strict Mode cleanup/setup, changing the picture and final unmount have a focused live-URL/release regression test.
