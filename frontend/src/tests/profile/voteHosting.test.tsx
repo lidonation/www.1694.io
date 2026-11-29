@@ -87,7 +87,6 @@ test('profile entry navigates to its own hosting page instead of opening the vot
       metadataType="drepUpdate"
       drepId="drep1fixture"
       onClose={vi.fn()}
-      onSuccessfulSubmit={vi.fn()}
     />,
   );
   await waitFor(() =>

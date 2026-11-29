@@ -1,7 +1,7 @@
 'use client';
 import SetupProgressBar from '@/components/atoms/SetupProgressBar';
 import React, { useEffect, useEffectEvent, useRef } from 'react';
-import { useLocale } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { usePathname, useRouter } from 'next/navigation';
 import { useProfileUnsavedChanges } from '@/hooks/useProfileUnsavedChanges';
 import BreadCrumbs from '@/components/molecules/BreadCrumbs';
@@ -13,6 +13,7 @@ interface Props {
 }
 
 const Layout = ({ children }: Props) => {
+  const resultText = useTranslations('profileSubmission');
   const {
     wallet: { dRepIdBech32 },
     user: {
@@ -101,7 +102,7 @@ const Layout = ({ children }: Props) => {
       if (segment === 'profile') label = 'DRep';
       if (segment === 'new') label = 'New';
       if (segment === 'update') label = 'Update';
-      if (segment === 'success') label = 'Success';
+      if (segment === 'success') label = resultText('title');
       if (
         segment === 'new' &&
         crumbs.length > 0 &&

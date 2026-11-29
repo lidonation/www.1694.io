@@ -1415,7 +1415,6 @@ const AccountGlobalProvider: React.FC<
         <DelegationConfirmation {...modalState.delegationConfirmation} />
       )}
       {modalState.txnModal.txnModalState.isOpen &&
-        modalState.txnModal.txnModalState.type === 'delegationTxn' &&
         modalState.txnModal.txnModalState.pendingTx?.review && (
           <DelegationSigning
             state={modalState.txnModal.txnModalState}
@@ -1436,10 +1435,7 @@ const AccountGlobalProvider: React.FC<
           />
         )}
       {modalState.txnModal.txnModalState.isOpen &&
-        !(
-          modalState.txnModal.txnModalState.type === 'delegationTxn' &&
-          modalState.txnModal.txnModalState.pendingTx?.review
-        ) && (
+        !modalState.txnModal.txnModalState.pendingTx?.review && (
           <CardanoTxModal
             isPrepping={modalState.txnModal.txnModalState.isPrepping}
             onClose={modalState.txnModal.closeTxnModal}

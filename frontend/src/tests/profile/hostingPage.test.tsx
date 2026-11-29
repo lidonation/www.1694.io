@@ -28,6 +28,13 @@ const s = vi.hoisted(() => ({
   retire: vi.fn(),
   push: vi.fn(),
 }));
+vi.mock('@/services/requests/getEpochParams', () => ({
+  default: async () => ({}),
+}));
+vi.mock('@/services/requests/verifyOwnership', () => ({
+  verifyOwnership: async () => ({ result: true }),
+}));
+vi.mock('@/lib/profileRoute', () => ({ profileLookupId: (id: string) => id }));
 vi.mock('@/constants/urls', () => ({
   CONFIGURED_NETWORK_ID: 0,
   CONFIGURED_NETWORK_NAME: 'Preview',
@@ -47,7 +54,7 @@ vi.mock('@/hooks/useProfileDraft', () => ({
 vi.mock('@/context/globalContext', () => ({
   useWallet: () => ({
     activeWallet: 'cardano_signer',
-    wallet: { addressBech32: 'addr_test1owner' },
+    wallet: { addressBech32: 'addr_test1owner', dRepIdBech32: 'drep1owner' },
     user: {
       dRepClaimInfo: {
         dRepIDToClaimBech32: 'drep1owner',
@@ -76,7 +83,7 @@ vi.mock('@/lib/profileLimits', async (original) => ({
 }));
 vi.mock('next/navigation', async (original) => ({
   ...(await original<typeof import('next/navigation')>()),
-  useRouter: () => ({ push: s.push }),
+  useRouter: () => ({ push: s.push, replace: s.push }),
 }));
 const mount = () =>
   render(
@@ -87,6 +94,17 @@ const mount = () =>
 beforeEach(() => {
   vi.clearAllMocks();
   sessionStorage.clear();
+  localStorage.clear();
+  Object.defineProperty(navigator, 'locks', {
+    configurable: true,
+    value: {
+      request: async (
+        _: string,
+        __: unknown,
+        callback: (lock: object) => unknown,
+      ) => callback({}),
+    },
+  });
   s.owner = { stakeAddress: 'stakeA', network: 0 };
   s.published = {
     hash: 'base',
@@ -194,11 +212,19 @@ test('Continue hands off without signing; explicit signing retains login-file op
     'https://ipfs.example/ipfs/bafyMetadata',
     expect.stringMatching(/^[a-f0-9]{64}$/),
   );
-  expect(s.sign).toHaveBeenCalledWith('submitMetadataTxn', 'certificate', {
-    disableSigning: true,
-    disableDownload: false,
-    deriveUtxosFrom: 'addr_test1owner',
-  });
+  expect(s.sign).toHaveBeenCalledWith(
+    'submitMetadataTxn',
+    'certificate',
+    expect.objectContaining({
+      disableSigning: true,
+      disableDownload: false,
+      deriveUtxosFrom: 'addr_test1owner',
+      review: expect.objectContaining({
+        expectedStakeAddress: 'stakeA',
+        beforeSubmit: expect.any(Function),
+      }),
+    }),
+  );
 });
 test('without a draft there is no prepared file or upload action', () => {
   s.draft = null;
@@ -215,4 +241,78 @@ test('a different network cannot start hosting', () => {
   ).toBeVisible();
   expect(s.upload).not.toHaveBeenCalled();
   expect(screen.queryByRole('button', { name: 'Upload metadata' })).toBeNull();
+});
+
+async function readyToSign() {
+  mount();
+  fireEvent.click(screen.getByRole('button', { name: 'Upload metadata' }));
+  await waitFor(() =>
+    expect(
+      screen.getByRole('button', { name: 'Continue to signing' }),
+    ).toBeEnabled(),
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Continue to signing' }));
+}
+test('decline records no hash, keeps the draft and returns to the receipt', async () => {
+  s.sign.mockResolvedValueOnce({ status: 'declined' });
+  await readyToSign();
+  fireEvent.click(screen.getByRole('button', { name: 'Open signing options' }));
+  await waitFor(() =>
+    expect(s.push).toHaveBeenCalledWith('/en/dreps/workflow/profile/success'),
+  );
+  const op = JSON.parse(
+    localStorage.getItem('profile-operation:1:0:stakeA:drep1owner')!,
+  );
+  expect(op.state).toBe('declined');
+  expect(op.txHash).toBeUndefined();
+  expect(s.retire).not.toHaveBeenCalled();
+  expect(s.draft).not.toBeNull();
+});
+test('two presses build one transaction; persistence precedes sending and never retires a submitted draft', async () => {
+  let finish!: () => void;
+  s.sign.mockImplementationOnce(async (_type, _cert, options) => {
+    await options.review.beforeSubmit('a'.repeat(64));
+    options.review.onSubmitting('a'.repeat(64));
+    await new Promise<void>((r) => {
+      finish = r;
+    });
+    return { status: 'submitted', hash: 'a'.repeat(64) };
+  });
+  await readyToSign();
+  const button = screen.getByRole('button', { name: 'Open signing options' });
+  fireEvent.click(button);
+  fireEvent.click(button);
+  await waitFor(() => expect(finish).toBeTypeOf('function'));
+  expect(s.build).toHaveBeenCalledOnce();
+  expect(s.sign).toHaveBeenCalledOnce();
+  const op = JSON.parse(
+    localStorage.getItem('profile-operation:1:0:stakeA:drep1owner')!,
+  );
+  expect(op).toMatchObject({
+    state: 'submitted',
+    txHash: 'a'.repeat(64),
+    draftSavedAt: 1,
+  });
+  expect(s.retire).not.toHaveBeenCalled();
+  finish();
+  await waitFor(() =>
+    expect(s.push).toHaveBeenCalledWith('/en/dreps/workflow/profile/success'),
+  );
+});
+test('a send refused after the receipt checkpoint becomes a verified rejection, not an unresolved receipt', async () => {
+  s.sign.mockImplementationOnce(async (_type, _cert, options) => {
+    await options.review.beforeSubmit('a'.repeat(64));
+    options.review.onSubmitting('a'.repeat(64));
+    return { status: 'failed', reason: 'Refused' };
+  });
+  await readyToSign();
+  fireEvent.click(screen.getByRole('button', { name: 'Open signing options' }));
+  await waitFor(() =>
+    expect(s.push).toHaveBeenCalledWith('/en/dreps/workflow/profile/success'),
+  );
+  const op = JSON.parse(
+    localStorage.getItem('profile-operation:1:0:stakeA:drep1owner')!,
+  );
+  expect(op).toMatchObject({ state: 'rejected', txHash: 'a'.repeat(64) });
+  expect(s.retire).not.toHaveBeenCalled();
 });

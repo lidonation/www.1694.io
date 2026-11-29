@@ -19,7 +19,7 @@ import { postAddMetadataAttachment } from '@/services/requests/postAddMetadataAt
 import { useWallet } from '@/context/globalContext';
 import { AuthMethod } from '../../../types/auth';
 import { getRelatedPaymentAddrFromStakeAddr } from '@/services/requests/getRelatedPaymentAddrFromStakeAddr';
-interface SubmitMetadataModalProps {
+interface LegacySubmitMetadataModalProps {
   reviewTitle?: string;
   onClose: () => void;
   onSuccessfulSubmit: (resultHash?: string) => void;
@@ -27,11 +27,23 @@ interface SubmitMetadataModalProps {
     jsonld: any;
     jsonHash: string;
   };
-  metadataType?: SubmitMetadataType;
+  metadataType?: Exclude<SubmitMetadataType, 'drepUpdate'>;
   extraData?: SubmitMetadataExtra;
+}
+/**
+ * Profile updates hand off to the hosting page, which owns signing receipts
+ * and draft retirement, so they take no success callback.
+ */
+type ProfileUpdateHandoffProps = Omit<
+  LegacySubmitMetadataModalProps,
+  'onSuccessfulSubmit' | 'metadataType'
+> & {
+  metadataType: 'drepUpdate';
   /** The DRep whose draft a `drepUpdate` publishes. */
   drepId?: string | null;
-}
+};
+type SubmitMetadataModalProps =
+  LegacySubmitMetadataModalProps | ProfileUpdateHandoffProps;
 
 const LegacySubmitMetadataModal = ({
   onClose,
@@ -39,7 +51,7 @@ const LegacySubmitMetadataModal = ({
   data,
   metadataType,
   extraData,
-}: SubmitMetadataModalProps) => {
+}: LegacySubmitMetadataModalProps) => {
   const {
     activeWallet,
     user: {
