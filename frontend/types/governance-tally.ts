@@ -12,6 +12,12 @@ export interface BodyTally {
   noPercentage: number | null;
   threshold: number | null;
   membersSeated: number | null;
+  /** Committee only: partition of membersSeated, not votes cast. */
+  seatedYes: number | null;
+  /** Explicit No plus seated members who have not voted. */
+  seatedNo: number | null;
+  /** Left out of the yesPercentage/noPercentage denominator. */
+  seatedAbstain: number | null;
   availability: string[];
 }
 export interface GovernanceTally {

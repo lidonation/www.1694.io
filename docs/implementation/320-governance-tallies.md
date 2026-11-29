@@ -70,7 +70,17 @@ This is a blocked implementation draft, not a completed feature or rollout-ready
 Committee-update thresholds also remain null without historical confidence.
 
 The JSON contract is flattened on every action. `yes`/`no`/`abstain` count cast
-votes; `yesStakeLovelace` and its companions are decimal integer strings from the
+votes. Committee `seatedYes`, `seatedNo` and `seatedAbstain` instead partition
+`membersSeated`: only eligible seated members count, and a member who did not
+vote counts as No. The percentages use `seatedYes + seatedNo`, excluding
+abstentions; the existing six-decimal truncation and zero-denominator 0%
+convention are unchanged. The three seated counts are null whenever
+`membersSeated` is null, and always null for DReps and pools. Production still
+supplies `committeeMembers: null`, so it returns null seated counts until #440
+supplies complete historical membership. The committee sentence in #328 uses
+these fields, including “· N abstained” when `seatedAbstain > 0`; this API change
+(#438) does not implement that row or alter cast counts.
+`yesStakeLovelace` and its companions are decimal integer strings from the
 stored vote, or an exact vote-epoch fallback (DReps only). They are not ledger
 ratification weights. `yesPercentage`/`noPercentage` are effective ledger ratios,
 including non-voters as No where the rules require it, and are returned only for

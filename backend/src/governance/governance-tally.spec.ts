@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { calculateTally } from './governance-tally';
 import type {
@@ -373,6 +375,9 @@ describe('shared governance tally contract', () => {
       yes: 2,
       abstain: 1,
       membersSeated: 3,
+      seatedYes: 1,
+      seatedNo: 1,
+      seatedAbstain: 1,
       yesPercentage: 50,
       noPercentage: 50,
     });
@@ -383,6 +388,121 @@ describe('shared governance tally contract', () => {
     expect(
       calculateTally(action('new_constitution'), votes, context).tallies[1],
     ).toMatchObject({ yes: 2, membersSeated: null, yesPercentage: null });
+  });
+  it.each([
+    {
+      name: 'nobody voted',
+      choices: ['missing', 'missing'],
+      counts: [0, 2, 0],
+    },
+    {
+      name: 'everybody abstained',
+      choices: ['abstain', 'abstain'],
+      counts: [0, 0, 2],
+    },
+    { name: 'full Yes', choices: ['yes', 'yes'], counts: [2, 0, 0] },
+    {
+      name: 'explicit No and non-voter',
+      choices: ['no', 'missing'],
+      counts: [0, 2, 0],
+    },
+    {
+      name: 'mixed votes',
+      choices: ['yes', 'no', 'abstain', 'missing'],
+      counts: [1, 2, 1],
+    },
+    { name: 'empty committee', choices: [], counts: [0, 0, 0] },
+  ])(
+    'seated counts partition membership and match ratios: $name',
+    ({ choices, counts }) => {
+      const tally = calculateTally(
+        action('new_constitution'),
+        choices.flatMap((choice, i) =>
+          choice === 'missing'
+            ? []
+            : [vote(String(i), 'constitutional_committee', choice)],
+        ),
+        {
+          ...context,
+          committeeMembers: choices.map((_, i) => ({
+            voter: String(i),
+            eligible: true,
+          })),
+        },
+      ).tallies[1];
+      const [yes, no, abstain] = counts;
+      expect(tally).toMatchObject({
+        membersSeated: yes + no + abstain,
+        seatedYes: yes,
+        seatedNo: no,
+        seatedAbstain: abstain,
+      });
+      // The public percentage helper truncates to six decimal places.
+      expect(tally.yesPercentage).toBeCloseTo(
+        yes + no === 0 ? 0 : (100 * yes) / (yes + no),
+        5,
+      );
+      expect(tally.noPercentage).toBeCloseTo(
+        yes + no === 0 ? 0 : (100 * no) / (yes + no),
+        5,
+      );
+      expect(tally.availability).not.toContain(
+        'committee_membership_unavailable',
+      );
+    },
+  );
+  it.each([
+    { ...context },
+    {
+      ...context,
+      committeeMembers: [
+        { voter: 'c', eligible: true },
+        { voter: 'c', eligible: true },
+      ],
+    },
+    {
+      ...context,
+      epoch: null,
+      committeeMembers: [{ voter: 'c', eligible: true }],
+    },
+  ])('unavailable membership never becomes zero seated counts (%#)', (ctx) => {
+    const tally = calculateTally(action('new_constitution'), [], ctx)
+      .tallies[1];
+    expect(tally).toMatchObject({
+      membersSeated: null,
+      seatedYes: null,
+      seatedNo: null,
+      seatedAbstain: null,
+      yesPercentage: null,
+      noPercentage: null,
+    });
+    expect(tally.availability).toContain('committee_membership_unavailable');
+  });
+  it('stake bodies never carry seated counts even with committee evidence', () => {
+    const tally = calculateTally(action('hard_fork_initiation'), [], {
+      ...context,
+      committeeMembers: [{ voter: 'c', eligible: true }],
+    });
+    for (const row of tally.tallies.filter((t) => t.body !== 'committee'))
+      expect(row).toMatchObject({
+        membersSeated: null,
+        seatedYes: null,
+        seatedNo: null,
+        seatedAbstain: null,
+      });
+  });
+  it('frontend and backend share the identical public tally contract', () => {
+    const backend = readFileSync(
+      resolve(__dirname, '../common/governance-tally.types.ts'),
+      'utf8',
+    )
+      .split('export interface TallyAction')[0]
+      .trim();
+    const frontend = readFileSync(
+      resolve(__dirname, '../../../frontend/types/governance-tally.ts'),
+      'utf8',
+    ).trim();
+    expect(frontend).toBe(backend);
   });
   it('missing or malformed distributions never become fabricated zeroes or partial percentages', () => {
     for (const distribution of [

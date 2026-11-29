@@ -280,6 +280,9 @@ export function calculateTally(
     let threshold = thresholdFor(body, action, context, update);
     let ratio: { yesPercentage: number; noPercentage: number } | null = null;
     let membersSeated: number | null = null;
+    let seatedYes: number | null = null;
+    let seatedNo: number | null = null;
+    let seatedAbstain: number | null = null;
     if (context.epoch === null)
       availability.push('evaluation_epoch_unavailable');
     if (body === 'drep' && bootstrapPhase !== false) {
@@ -297,18 +300,17 @@ export function calculateTally(
           const choices = new Map(
             votes.map((v) => [v.voter, v.vote.toLowerCase()]),
           );
-          const yes = eligible.filter(
+          seatedYes = eligible.filter(
             (m) => choices.get(m.voter) === 'yes',
           ).length;
-          const denominator = eligible.filter(
-            (m) => choices.get(m.voter) !== 'abstain',
+          seatedAbstain = eligible.filter(
+            (m) => choices.get(m.voter) === 'abstain',
           ).length;
+          seatedNo = membersSeated - seatedYes - seatedAbstain;
+          const denominator = seatedYes + seatedNo;
           ratio = {
-            yesPercentage: percentage(BigInt(yes), BigInt(denominator)),
-            noPercentage: percentage(
-              BigInt(denominator - yes),
-              BigInt(denominator),
-            ),
+            yesPercentage: percentage(BigInt(seatedYes), BigInt(denominator)),
+            noPercentage: percentage(BigInt(seatedNo), BigInt(denominator)),
           };
         }
       }
@@ -344,6 +346,9 @@ export function calculateTally(
       noPercentage: ratio?.noPercentage ?? null,
       threshold,
       membersSeated,
+      seatedYes,
+      seatedNo,
+      seatedAbstain,
       availability,
     };
   });
