@@ -1,6 +1,6 @@
 'use client';
 import SetupProgressBar from '@/components/atoms/SetupProgressBar';
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useEffectEvent, useRef } from 'react';
 import { useLocale } from 'next-intl';
 import { usePathname, useRouter } from 'next/navigation';
 import { useProfileUnsavedChanges } from '@/hooks/useProfileUnsavedChanges';
@@ -22,6 +22,7 @@ const Layout = ({ children }: Props) => {
   } = useWallet();
   // Only the first new-profile render starts the claim; a ref avoids a re-render.
   const hasStartedClaim = useRef(false);
+  const updateUser = useEffectEvent(setUserInfo);
   const currentLocale = useLocale();
   const router = useRouter();
   const pathname = usePathname();
@@ -48,7 +49,7 @@ const Layout = ({ children }: Props) => {
         !hasStartedClaim.current: {
         hasStartedClaim.current = true;
         const timer = setTimeout(() => {
-          setUserInfo({
+          updateUser({
             dRepClaimInfo: {
               isCurrentlyClaiming: 'yes',
             },
@@ -61,7 +62,7 @@ const Layout = ({ children }: Props) => {
       }
       case !isInDrepWorkflow:
         hasStartedClaim.current = false;
-        setUserInfo({
+        updateUser({
           dRepClaimInfo: {
             isCurrentlyClaiming: 'no',
           },

@@ -1,8 +1,10 @@
 'use client';
+import Image from 'next/image';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   useFieldArray,
+  useWatch,
   useForm,
   type FieldErrors,
   type Resolver,
@@ -134,7 +136,6 @@ function ProfileEditForm({
     handleSubmit,
     reset,
     setValue,
-    watch,
     getValues,
     formState: { errors, isDirty, isSubmitting },
   } = form;
@@ -158,16 +159,18 @@ function ProfileEditForm({
     if (!showSummary) return;
     summary.current?.focus();
   }, [showSummary]);
-  const picture: unknown = watch('profileUrl');
-  const [preview, setPreview] = useState('');
-  useEffect(() => {
-    if (picture instanceof Blob) {
-      const url = URL.createObjectURL(picture);
-      setPreview(url);
-      return () => URL.revokeObjectURL(url);
-    }
-    setPreview(typeof picture === 'string' ? picture : '');
-  }, [picture]);
+  const picture: unknown = useWatch({ control, name: 'profileUrl' });
+  const objectUrl = useMemo(
+    () => (picture instanceof Blob ? URL.createObjectURL(picture) : null),
+    [picture],
+  );
+  useEffect(
+    () => () => {
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    },
+    [objectUrl],
+  );
+  const preview = objectUrl ?? (typeof picture === 'string' ? picture : '');
   const content = (data: ProfileEditInput) =>
     profileEditContent(draft.draft?.values ?? published, data);
   const save = async (data: ProfileEditInput, review: boolean) => {
@@ -362,7 +365,7 @@ function ProfileEditForm({
         id="profile_form"
         aria-labelledby="edit-profile-title"
         noValidate
-        onSubmit={submit(true)}
+        onSubmit={(event) => void submit(true)(event)}
         className="flex min-w-0 flex-col gap-8"
       >
         {showSummary && issues.length > 0 && (
@@ -415,8 +418,11 @@ function ProfileEditForm({
           >
             <FieldLabel className="type-label">{t('picture')}</FieldLabel>
             {preview && (
-              <img
+              <Image
                 src={preview}
+                width={96}
+                height={96}
+                unoptimized
                 alt={t('pictureAlt')}
                 className="h-24 w-24 rounded-full object-cover"
               />

@@ -47,4 +47,11 @@ pnpm test:profile-edit-browser
 
 The browser command builds production assets, starts its own loopback server on a free port and runs only `WalletConnection/editProfile.cy.ts`. It stops that server on completion. The fixture API is intercepted in the browser, never a real session or uploaded picture. `PROFILE_EDIT_REUSE_BUILD=1` is for diagnostics against an unchanged existing build only.
 
-No new environment variables, deployments or manually triggered CI jobs are required for this MR. Preview/production deployment jobs are release-wide and remain untouched. Real-wallet, IPFS, native screen-reader and native-speaker acceptance stays with #318/#317. Penpot pixel parity remains unverified because its API timed out. Local Node is 24.22.1, not the repository's requested 26.13.1.
+No new environment variables, deployments or manually triggered CI jobs are required for this MR. Preview/production deployment jobs are release-wide and remain untouched. Real-wallet, IPFS, native screen-reader and native-speaker acceptance stays with #318/#317. Penpot pixel parity remains unverified because its API timed out. The production build/browser run used Node 24.22.1. The pinned Node 26.13.1 was subsequently found in the shared tools directory and is used for the final unit, type, lint and formatting checks.
+
+## Review and evidence
+
+OCR v1.13.13 supplied the file list and project rules. Every changed file, including the excluded tests and removed forms, was reviewed. Final source review has no remaining findings. Review fixed overlapping legacy guard capture, silent wallet-target selection, invisible bio validation and active-locale initialization. No OpenTelemetry changes are introduced by this frontend-only work.
+
+Production browser verification: nine passing cases, with form axe checks and light/dark renders at 375, 768 and 1280px, a German legacy URL, Edit/Review/Back and access denied. Pixel parity to the live Penpot source is not claimed.
+- Final lint cleanup uses `useWatch`, a memoized/revoked object URL and an unoptimized Next image for the local picture preview. Entry-only callbacks use React's effect events, so they do not depend on unstable context functions. No lint suppression or test timeout change was added.

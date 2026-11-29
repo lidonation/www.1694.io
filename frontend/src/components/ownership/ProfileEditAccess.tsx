@@ -1,6 +1,6 @@
 'use client';
 import { useTranslations } from 'next-intl';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useEffectEvent, useState, type ReactNode } from 'react';
 import { useAuth } from '@/context/authContext';
 import { useWallet } from '@/context/globalContext';
 import { useProfileOwnership } from '@/hooks/useProfileOwnership';
@@ -96,9 +96,10 @@ function SelectedProfileAccess({
     user: { dRepClaimInfo },
     setUserInfo,
   } = useWallet();
+  const retryOnEntry = useEffectEvent(() => ownership.retry());
   useEffect(() => {
     let current = true;
-    void ownership.retry().then(
+    void retryOnEntry().then(
       () => {
         if (current) setChecked(true);
       },
