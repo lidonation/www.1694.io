@@ -1,7 +1,7 @@
 'use client';
+import { AdaAmount, DateValue } from '@/components/formatting/Values';
 
 import { useFormatter, useTranslations } from 'next-intl';
-import { shortNumberWithAnnotation } from '@/lib/utils';
 import type { Metrics } from '../../../types/commonTypes';
 import { Skeleton } from '@/components/ui/LoadingPlaceholder';
 import { Badge } from '@/components/ui/Badge';
@@ -52,14 +52,10 @@ export function MetricRow({
   );
 }
 
-export function shortAda(
-  value: number | null | undefined,
-  format: ReturnType<typeof useFormatter>,
-) {
+export function shortAda(value: number | null | undefined) {
   if (typeof value !== 'number' || !Number.isFinite(value) || value < 0)
     return '—';
-  const { numValue, annotation } = shortNumberWithAnnotation(value, 2);
-  return `₳ ${format.number(numValue, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}${annotation}`;
+  return <AdaAmount value={value} context="headline" />;
 }
 
 /** Formats a count, or a dash when the count is unknown. */
@@ -152,7 +148,7 @@ export function VotingPowerFigure({
     <div className="flex flex-col gap-2">
       <dl>
         <MetricRow label={t('voting')} loading={loading}>
-          {shortAda(power?.total, format)}
+          {shortAda(power?.total)}
         </MetricRow>
       </dl>
       <div
@@ -210,7 +206,7 @@ export function VotingPowerFigure({
                 {loading ? (
                   <Skeleton className="h-5 w-20" />
                 ) : (
-                  shortAda(valid ? power[key] : null, format)
+                  shortAda(valid ? power[key] : null)
                 )}
               </dd>
             </div>
@@ -248,19 +244,7 @@ export function MetricsSource({
       {loading ? null : (
         <p className="type-caption text-text-secondary">
           {dated && epoch !== null ? (
-            <time
-              dateTime={metrics.updatedAt ?? undefined}
-              title={format.dateTime(updatedAt, {
-                dateStyle: 'medium',
-                timeStyle: 'short',
-                timeZone: 'UTC',
-              })}
-            >
-              {t('updated', {
-                epoch,
-                relative: format.relativeTime(updatedAt, now),
-              })}
-            </time>
+            <DateValue value={metrics.updatedAt} epoch={epoch} now={now} />
           ) : (
             `${epoch === null ? t('unknownEpoch') : t('epochLabel', { epoch })} · ${t('unknownUpdate')}`
           )}

@@ -1,14 +1,9 @@
 'use client';
+import { AdaAmount, TimeOfDay, DateValue } from '@/components/formatting/Values';
 import ThumbUp from '@mui/icons-material/ThumbUp';
 import ThumbDown from '@mui/icons-material/ThumbDown';
 import { Box, Button, Typography } from '@mui/material';
-import {
-  formatAsCurrency,
-  formatDateTimeToUTC,
-  formatNumberTimeToReadable,
-  lovelaceToAda,
-  scrollToElement,
-} from '@/lib';
+import { lovelaceToAda, scrollToElement } from '@/lib';
 import { usePollVotes } from '@/hooks/usePollVotes';
 import { KeyboardArrowDown, KeyboardArrowUp } from '@mui/icons-material';
 import { useState } from 'react';
@@ -65,7 +60,7 @@ export default function VoteResultsCard({
   const formatVotingPower = (power: number | string | null | undefined) => {
     const ada = lovelaceToAda(power);
     if (ada === null) return 'Unknown';
-    return formatAsCurrency(ada);
+    return <AdaAmount value={ada} />;
   };
 
   const dRepInfluence = (power: number) => {
@@ -182,7 +177,12 @@ export default function VoteResultsCard({
                 drepId={dRep?.view}
                 influence={dRepInfluence(dRep?.votingPower)}
                 votingPower={formatVotingPower(dRep?.votingPower)}
-                voteTime={formatDateTimeToUTC(dRep?.votedAt)}
+                voteTime={
+                  <>
+                    <DateValue value={dRep?.votedAt} /> ·{' '}
+                    <TimeOfDay value={dRep?.votedAt} />
+                  </>
+                }
                 isPositive={dRep?.voteType === 'YES' ? true : false}
                 vote={dRep?.voteType}
               />
@@ -213,7 +213,7 @@ export default function VoteResultsCard({
       <Box className="border-t border-gray-200 pt-4">
         {showFullDetails && (
           <p className="text-sm text-gray-500">
-            Created: {formatNumberTimeToReadable(pollData?.createdAt)}
+            Created: {<DateValue value={pollData?.createdAt} />}
           </p>
         )}
       </Box>

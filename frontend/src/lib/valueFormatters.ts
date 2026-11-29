@@ -1,6 +1,6 @@
-import type { Preferences } from '@/lib/preferences/types';
 import type {
   AdaContext,
+  FormattingPreferences,
   AmountValue,
   InstantValue,
 } from './valueFormatters.types';
@@ -8,10 +8,16 @@ import type {
 export function adaValue(
   value: AmountValue,
   locale: string,
-  preference: Preferences['adaAmounts'],
+  preference: FormattingPreferences['adaAmounts'],
   context: AdaContext,
 ): string {
-  if (value == null || value === '' || !Number.isFinite(Number(value)))
+  if (
+    value === null ||
+    value === undefined ||
+    (typeof value === 'string' &&
+      !/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(value)) ||
+    !Number.isFinite(Number(value))
+  )
     return '—';
   const compact =
     context === 'headline' || (context === 'list' && preference === 'short');
@@ -20,7 +26,7 @@ export function adaValue(
 }
 
 export function instant(value: InstantValue): Date | null {
-  if (value == null || value === '') return null;
+  if (value === null || value === undefined || value === '') return null;
   const normalized =
     typeof value === 'string' && /^\d+$/.test(value) ? Number(value) : value;
   const date = new Date(normalized);
@@ -30,7 +36,7 @@ export function instant(value: InstantValue): Date | null {
 export function dateValue(
   value: InstantValue,
   locale: string,
-  preference: Preferences['dates'],
+  preference: FormattingPreferences['dates'],
   now: number,
 ): string {
   const date = instant(value);
@@ -63,7 +69,7 @@ export function dateValue(
 export function timeOfDayValue(
   value: InstantValue,
   locale: string,
-  preference: Preferences['timeOfDay'],
+  preference: FormattingPreferences['timeOfDay'],
   zone = 'UTC',
 ): string {
   const date = instant(value);
@@ -76,4 +82,13 @@ export function timeOfDayValue(
     timeZone,
     timeZoneName: 'short',
   }).format(date);
+}
+
+export function lovelaceAdaValue(value: AmountValue): string | null {
+  if (value === null || value === undefined || !/^-?\d+$/.test(String(value)))
+    return null;
+  if (typeof value === 'number' && !Number.isSafeInteger(value)) return null;
+  const raw = BigInt(value);
+  const absolute = raw < BigInt(0) ? -raw : raw;
+  return `${raw < BigInt(0) ? '-' : ''}${absolute / BigInt(1000000)}.${(absolute % BigInt(1000000)).toString().padStart(6, '0')}`;
 }

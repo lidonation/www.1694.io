@@ -1,6 +1,7 @@
 'use client';
+import { useTimeOfDayFormatter } from '@/components/formatting/Values';
 import { useEffect, useState } from 'react';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { useProfileDraft } from '@/hooks/useProfileDraft';
 import { useUnsavedChanges } from '@/hooks/useUnsavedChanges';
 import { isJsonEqual } from '@/lib/isJsonEqual';
@@ -30,7 +31,7 @@ export default function MetadataEditor({
 }) {
   const t = useTranslations('profileMetadata');
   const e = useTranslations('profileEdit');
-  const locale = useLocale();
+  const formatTime = useTimeOfDayFormatter();
   const draft = useProfileDraft(drepId);
   const [limits, setLimits] = useState<ProfileLimits | null>(null);
   const [failed, setFailed] = useState(false);
@@ -53,10 +54,7 @@ export default function MetadataEditor({
   let status = e('noChanges');
   if (draft.state === 'saved' && draft.savedAt)
     status = e('savedAt', {
-      time: new Intl.DateTimeFormat(locale, {
-        hour: '2-digit',
-        minute: '2-digit',
-      }).format(draft.savedAt),
+      time: formatTime(draft.savedAt),
     });
   if (draft.state === 'unsaved') status = e('unsaved');
   if (draft.state === 'failed') status = e('saveFailed');

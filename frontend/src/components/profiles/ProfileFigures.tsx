@@ -1,4 +1,5 @@
 'use client';
+import { AdaAmount } from '@/components/formatting/Values';
 
 import { useLocale, useTranslations } from 'next-intl';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@ui-sdk/react/tooltip';
@@ -107,10 +108,13 @@ function Figure({
   let changeText = `— ${t('noChange')}`;
   if (change !== null && change !== 0)
     changeText = `${change > 0 ? '↑ +' : '↓ −'}${percent.format(Math.abs(change) / 100)}`;
-  const amountText =
-    amount === null
-      ? states('notAvailable')
-      : `${ada ? '₳ ' : ''}${number.format(amount)}`;
+  let amountText: ReactNode = states('notAvailable');
+  if (amount !== null)
+    amountText = ada ? (
+      <AdaAmount value={amount} context="headline" />
+    ) : (
+      number.format(amount)
+    );
   return (
     <div className="min-w-0">
       <dt className="type-caption text-text-secondary flex items-center gap-1">

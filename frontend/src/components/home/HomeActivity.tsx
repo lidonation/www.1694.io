@@ -1,6 +1,7 @@
 'use client';
+import { AdaAmount, DateValue } from '@/components/formatting/Values';
 
-import { useFormatter, useNow, useTranslations } from 'next-intl';
+import { useTranslations, useNow } from 'next-intl';
 import type { ReactNode } from 'react';
 import { useGetHomeActivityQuery } from '@/hooks/useGetHomeActivityQuery';
 import {
@@ -26,7 +27,6 @@ import './panels.css';
 
 function ActivityRow({ item, now }: { item: ActivityItem; now: Date }) {
   const t = useTranslations('homePanels');
-  const format = useFormatter();
   const name = item.drep?.name?.trim() || t('noName');
   let label = t('delegation');
   let kind: StatusKind = 'neutral';
@@ -45,8 +45,6 @@ function ActivityRow({ item, now }: { item: ActivityItem; now: Date }) {
     label = t('note');
     kind = 'info';
   }
-  const timestamp = Date.parse(item.timestamp);
-  const knownTime = Number.isFinite(timestamp);
   const amount = item.amountAda == null ? NaN : Number(item.amountAda);
   const stake = item.stakeAddress;
   const shortStake =
@@ -67,8 +65,8 @@ function ActivityRow({ item, now }: { item: ActivityItem; now: Date }) {
     detail = (
       <span title={stake}>
         {Number.isFinite(amount)
-          ? t('delegationDetail', {
-              amount: format.number(amount, { maximumFractionDigits: 6 }),
+          ? t.rich('delegationDetail', {
+              amount: () => <AdaAmount value={item.amountAda} />,
               address: shortStake || t('unknownStake'),
             })
           : t('delegationDetailNoAmount', {
@@ -107,23 +105,11 @@ function ActivityRow({ item, now }: { item: ActivityItem; now: Date }) {
           </div>
         </div>
         <p className="home-activity-time type-caption text-text-secondary">
-          {knownTime ? (
-            <time
-              dateTime={item.timestamp}
-              title={format.dateTime(timestamp, {
-                dateStyle: 'medium',
-                timeStyle: 'short',
-                timeZone: 'UTC',
-              })}
-            >
-              {format.relativeTime(timestamp, now)}
-            </time>
-          ) : (
-            t('unknownTime')
-          )}
-          {item.epoch !== null ? (
-            <> · {t('epoch', { epoch: item.epoch })}</>
-          ) : null}
+          <DateValue
+            value={item.timestamp}
+            epoch={item.epoch}
+            now={now.getTime()}
+          />
         </p>
         {item.drep ? (
           <span className="home-activity-arrow" aria-hidden="true">
@@ -136,10 +122,11 @@ function ActivityRow({ item, now }: { item: ActivityItem; now: Date }) {
 }
 
 export function HomeActivity() {
+  const now = useNow({ updateInterval: 60_000 });
   const t = useTranslations('homePanels');
   const { data, isLoading, isError, isFetching, refetch } =
     useGetHomeActivityQuery();
-  const now = useNow({ updateInterval: 60_000 });
+
   return (
     <section
       aria-labelledby="home-recent"

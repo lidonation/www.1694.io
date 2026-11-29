@@ -1,14 +1,10 @@
 'use client';
+import { DateValue, TimeOfDay, AdaAmount } from '@/components/formatting/Values';
 import { ExplorerLink } from '@/components/ui/ExternalLink';
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import ArrowRightIcon from './svgs/ArrowRightIcon';
-import {
-  convertHexToCIP129,
-  formatAsCurrency,
-  lovelaceToAda,
-  shortenAddress,
-} from '@/lib';
+import { convertHexToCIP129, lovelaceToAda, shortenAddress } from '@/lib';
 import { DelegationData } from '../../../types/api';
 
 const useResponsiveLengths = () => {
@@ -112,7 +108,7 @@ const DrepDelegatorCard = ({ item }: { item: DelegationData }) => {
             className={`text-sm font-bold ${isLeaving ? 'text-red-500' : 'text-green-600'}`}
           >
             {isLeaving ? '-' : '+'}
-            {formatAsCurrency(stakeAda)} ₳
+            <AdaAmount value={stakeAda} />
           </p>
           <p className="text-[10px] font-medium tracking-wide text-gray-400 uppercase">
             Voting Power
@@ -130,13 +126,13 @@ const DrepDelegatorCard = ({ item }: { item: DelegationData }) => {
           {isLeaving ? 'Delegator Left' : 'New Delegator'}
         </p>
         <p className="text-[10px] font-medium text-gray-400">
-          {new Date((item as any).timestamp).toLocaleString(undefined, {
-            month: 'short',
-            day: 'numeric',
-            year: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit',
-          })}
+          <>
+            <DateValue
+              value={(item as any).timestamp}
+              epoch={item.delegation_epoch}
+            />{' '}
+            · <TimeOfDay value={(item as any).timestamp} />
+          </>
         </p>
       </div>
       <div className="flex w-full items-center justify-center">

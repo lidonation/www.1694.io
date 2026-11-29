@@ -80,7 +80,7 @@ test('renders mixed events and a nameless DRep, with independent links and no ne
     expect(screen.getByText(label)).toBeVisible();
   expect(screen.getByText('“Why I voted No”')).toBeVisible();
   expect(
-    screen.getByText(/1,250,000.123456 ada delegated by stake1abc…uvwxyz/),
+    screen.getByRole('img', { name: '₳\u00a01,250,000.123456' }),
   ).toBeVisible();
   expect(screen.getByText('No name provided')).toBeVisible();
   expect(screen.getByText('drep1nameless')).toHaveClass('font-mono');
@@ -164,4 +164,14 @@ test('a row without a DRep has no link and no link arrow', () => {
   const item = screen.getByRole('listitem');
   expect(within(item).queryByRole('link')).toBeNull();
   expect(container.querySelector('.home-activity-arrow')).toBeNull();
+});
+
+test('an unavailable event timestamp never hides its known chain epoch', () => {
+  s.items = [
+    row('note', { timestamp: 'bad', epoch: 640, title: 'Missing date' }),
+  ];
+  const { container } = renderUi(<HomeActivity />);
+  expect(container).toHaveTextContent('Epoch 640');
+  expect(container).not.toHaveTextContent('Invalid Date');
+  expect(container.querySelector('time')).toBeNull();
 });

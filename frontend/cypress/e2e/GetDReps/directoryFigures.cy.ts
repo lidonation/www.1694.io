@@ -70,7 +70,7 @@ describe('Directory governance figures', () => {
       open(375, '/en/dreps/list', theme);
       cy.get('html').should('have.attr', 'data-theme', theme);
       cy.get(`${figures} [data-figure=voting]`)
-        .contains('₳ 9.80B')
+        .contains('₳ 9.8B')
         .should('be.visible');
       cy.get(`${figures} [data-voting-breakdown]`).should('not.be.visible');
       for (const name of ['concentration', 'addresses', 'turnout'])
@@ -101,7 +101,7 @@ describe('Directory governance figures', () => {
         .contains('64%')
         .should('be.visible');
       cy.get(figures).should('not.contain.text', 'Registered stake addresses');
-      cy.contains('Epoch 594 · updated 12 minutes ago').should('be.visible');
+      cy.contains(/Epoch 594/).should('be.visible');
       fitsItsBox();
       cy.get(figures).screenshot(`directory-figures-375-${theme}-open`);
       cy.get(figures).contains('button', 'Show fewer figures').click();

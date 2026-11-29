@@ -1,8 +1,9 @@
 'use client';
+import { AdaAmount } from '@/components/formatting/Values';
 import { useGetAdaHolderCurrentDelegationQuery } from '@/hooks/useGetAdaHolderCurrentDelegationQuery';
 import {
   convertHexToCIP129,
-  formattedAda,
+  lovelaceToAda,
   handleCopyText,
   shortenAddress,
 } from '@/lib';
@@ -110,7 +111,10 @@ export const DelegatedTo = ({ className }: DelegatedToProps) => {
                 className="overflow-hidden text-gray-300"
                 sx={{ fontSize: '0.75rem', fontWeight: 600 }}
               >
-                ₳ {formattedAda(dRep?.voting_power, 2)}
+                <AdaAmount
+                  value={lovelaceToAda(dRep?.voting_power)}
+                  context="headline"
+                />
               </Typography>
             </Box>
           </>

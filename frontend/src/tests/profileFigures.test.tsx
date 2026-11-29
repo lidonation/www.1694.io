@@ -156,7 +156,9 @@ test('figures use the active locale rather than English formatting', () => {
       />
     </NextIntlClientProvider>,
   );
-  expect(screen.getByText('₳ 1.234.567,5')).toBeInTheDocument();
+  expect(
+    screen.getByRole('img', { name: '₳\u00a01.234.567,50' }),
+  ).toBeInTheDocument();
   expect(screen.getByRole('link', { name: '1.234' })).toBeInTheDocument();
 });
 test('participation bar encodes the closed-action fraction and remains decorative', () => {

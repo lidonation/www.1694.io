@@ -6,6 +6,8 @@ This document tracks the iterative loops of Spec-Driven Development for the 1694
 
 ### In Progress
 
+- **Shared value formatters (#326)**: Context-aware ada, date/epoch and named-zone times, reactive browser preferences, hydration-safe defaults and existing-screen adoption implemented for release review. No deployment. See [contract and legacy inventory](implementation/326-shared-formatters.md).
+
 - **Preferences dialog (#325)**: Seven immediate-save controls, reset/Undo, storage recovery, account/mobile entries and locale-remount recovery implemented for release review. Link destinations #324/#424 and translations #336 remain separate. See [dialog contract](implementation/325-preferences-dialog.md).
 
 - **External handoffs (#324)**: One network-aware URL builder, reactive explorer links, independent governance-view selection and safe external-link semantics. Internal governance-page availability stays off until #424. Nine explorer routes require human browser verification before merge. See [handoff contract](specs/external-handoffs.md).

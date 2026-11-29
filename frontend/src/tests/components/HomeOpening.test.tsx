@@ -1,3 +1,4 @@
+import { setPreference, resetPreferences } from '@/lib/preferences/store';
 import { act, fireEvent, screen } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { createAgent } from '@ui-sdk/react/agent';
@@ -178,13 +179,14 @@ test('keeps missing treasury and live counts unknown without falling back to leg
   expect(container.querySelector('[data-live="true"]')).toBeNull();
 });
 
-test('states the update age in localized relative units', () => {
+test('states the update age in localized relative units when preferred', () => {
+  setPreference('dates', 'relative');
   state.metrics = {
     ...fixture(),
     updatedAt: new Date(Date.now() - 60_000).toISOString(),
   };
   const { rerender } = renderUi(<HomeOpening />);
-  expect(screen.getByText(/updated 1 minute ago/)).toBeVisible();
+  expect(screen.getByText(/1 minute ago/)).toBeVisible();
   state.metrics = {
     ...fixture(),
     updatedAt: new Date(Date.now() - 3 * 3_600_000).toISOString(),
@@ -194,7 +196,8 @@ test('states the update age in localized relative units', () => {
       <HomeOpening />
     </NextIntlClientProvider>,
   );
-  expect(screen.getByText(/updated 3 hours ago/)).toBeVisible();
+  expect(screen.getByText(/3 hours ago/)).toBeVisible();
+  resetPreferences();
 });
 
 test('shows no share percentage when no DReps are registered', () => {

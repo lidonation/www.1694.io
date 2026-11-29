@@ -84,7 +84,9 @@ test('reads exact URL state and renders four semantic columns, labelled cards an
   const table = screen.getByRole('table');
   expect(within(table).getAllByRole('columnheader')).toHaveLength(4);
   expect(screen.getByText('75 delegation records')).toBeInTheDocument();
-  expect(within(table).getByText('₳ 4,218,402.11')).toBeInTheDocument();
+  expect(
+    within(table).getByRole('img', { name: '₳\u00a04,218,402.11' }),
+  ).toBeInTheDocument();
   expect(within(table).getByText('23 epochs')).toBeInTheDocument();
   expect(within(table).getByText('1 epoch')).toBeInTheDocument();
   expect(within(table).getByText('0 epochs')).toBeInTheDocument();
@@ -221,7 +223,7 @@ test('missing and future epochs never become 0 or negative duration; null amount
   view();
   expect(screen.queryByText(/-1 epochs|Invalid Date|NaN/)).toBeNull();
   expect(screen.getAllByText('Not available').length).toBeGreaterThan(0);
-  expect(screen.getAllByText('₳ 0.00')).toHaveLength(2);
+  expect(screen.getAllByRole('img', { name: '₳\u00a00.00' })).toHaveLength(2);
   expect(screen.getAllByRole('link', { name: 'Voter page' })).toHaveLength(2);
 });
 
@@ -281,7 +283,9 @@ test('formats amounts, epochs and plural messages with the active German locale'
     </NextIntlClientProvider>,
   );
   const table = screen.getByRole('table');
-  expect(within(table).getByText('₳ 4.218.402,11')).toBeInTheDocument();
+  expect(
+    within(table).getByRole('img', { name: '₳\u00a04.218.402,11' }),
+  ).toBeInTheDocument();
   expect(within(table).getByText('23 Epochen')).toBeInTheDocument();
   expect(within(table).getByText('1 Epoche')).toBeInTheDocument();
   expect(within(table).getByText('0 Epochen')).toBeInTheDocument();

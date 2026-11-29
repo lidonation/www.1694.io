@@ -1,4 +1,5 @@
 'use client';
+import { DateValue, TimeOfDay } from '@/components/formatting/Values';
 import { ExplorerLink } from '@/components/ui/ExternalLink';
 import React from 'react';
 import Timeline from '@mui/lab/Timeline';
@@ -165,7 +166,8 @@ export default function DrepTimelineDesktop({
                       Registered, Epoch {item?.epochNo}
                     </p>
                     <p className="text-[10px] font-medium text-gray-400">
-                      {new Date(item.timestamp).toLocaleString()}
+                      <DateValue value={item.timestamp} /> ·{' '}
+                      <TimeOfDay value={item.timestamp} />
                     </p>
                   </div>
                   <ExplorerLink

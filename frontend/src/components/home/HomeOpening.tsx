@@ -92,8 +92,8 @@ export function GovernanceOutlook() {
         <div>
           <dl>
             <MetricRow label={t('treasury')} loading={loading}>
-              {shortAda(data?.treasury?.withdrawn, format)} /{' '}
-              {shortAda(data?.treasury?.balance, format)}
+              {shortAda(data?.treasury?.withdrawn)} /{' '}
+              {shortAda(data?.treasury?.balance)}
             </MetricRow>
           </dl>
           {typeof data?.treasury?.epoch === 'number' &&

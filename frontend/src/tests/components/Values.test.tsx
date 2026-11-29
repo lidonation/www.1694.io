@@ -55,10 +55,17 @@ test('defaults and live preferences preserve exact signing amount and datetime',
   const trigger = container.querySelector(
     '[aria-label="₳ 2,960,000.123456"]',
   ) as HTMLElement;
-  fireEvent.focus(trigger);
+  act(() => {
+    fireEvent.keyDown(document.body, { key: 'Tab' });
+    trigger.focus();
+  });
   await act(async () => {
     vi.advanceTimersByTime(1000);
   });
+  expect(trigger).toHaveFocus();
+  expect(
+    document.getElementById(trigger.getAttribute('aria-describedby')!),
+  ).toHaveTextContent('₳ 2,960,000.123456');
   expect(
     screen
       .getAllByRole('tooltip', { hidden: true })
@@ -83,6 +90,12 @@ test('active Japanese route locale overrides stored language and uses Intl compa
   expect(container.textContent).toContain('2026年7月8日');
 });
 test('default server HTML hydrates then applies stored choices without mismatch', async () => {
+  const resolvedOptions = Intl.DateTimeFormat.prototype.resolvedOptions;
+  vi.spyOn(Intl.DateTimeFormat.prototype, 'resolvedOptions').mockImplementation(
+    function () {
+      return { ...resolvedOptions.call(this), timeZone: 'Asia/Tokyo' };
+    },
+  );
   localStorage.setItem(
     '1694.preferences',
     JSON.stringify({
@@ -103,7 +116,26 @@ test('default server HTML hydrates then applies stored choices without mismatch'
     root = hydrateRoot(container, <Values />, { onRecoverableError: error });
   });
   expect(container.textContent).toContain('₳\u00a02.96M');
+  expect(container.textContent).toContain('23:02 GMT+9');
   expect(error).not.toHaveBeenCalled();
+  vi.restoreAllMocks();
   await act(async () => root.unmount());
   container.remove();
+});
+
+test('a missing date retains a known epoch, while invalid epochs are not invented', () => {
+  const { container, rerender } = render(
+    <NextIntlClientProvider locale="en" messages={messages}>
+      <DateValue value={null} epoch={640} />
+    </NextIntlClientProvider>,
+  );
+  expect(container).toHaveTextContent('— · Epoch 640');
+  expect(container.querySelector('time')).toBeNull();
+  rerender(
+    <NextIntlClientProvider locale="en" messages={messages}>
+      <DateValue value={when} epoch={-1} />
+    </NextIntlClientProvider>,
+  );
+  expect(container).toHaveTextContent('Epoch unavailable');
+  expect(container).not.toHaveTextContent('Epoch -1');
 });

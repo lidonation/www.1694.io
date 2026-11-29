@@ -1,6 +1,6 @@
 'use client';
 
-import { useSyncExternalStore, type ReactElement, type ReactNode } from 'react';
+import { useSyncExternalStore, type ReactNode } from 'react';
 import { useLocale, useNow, useTranslations } from 'next-intl';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@ui-sdk/react/tooltip';
 import { usePreferences } from '@/hooks/usePreferences';
@@ -20,16 +20,14 @@ import { cx, focusRing, tooltipContent } from '@/components/ui/classes';
 function ExactValue({
   exact,
   children,
-  element = <span />,
 }: {
   exact: string;
   children: ReactNode;
-  element?: ReactElement;
 }) {
   return (
     <Tooltip type="description">
       <TooltipTrigger
-        render={element}
+        render={<span role="img" />}
         tabIndex={0}
         className={cx('rounded-small', focusRing)}
         aria-label={exact}
@@ -37,7 +35,9 @@ function ExactValue({
       >
         <span aria-hidden="true">{children}</span>
       </TooltipTrigger>
-      <TooltipContent className={tooltipContent}>{exact}</TooltipContent>
+      <TooltipContent render={<span />} className={tooltipContent}>
+        {exact}
+      </TooltipContent>
     </Tooltip>
   );
 }
@@ -64,15 +64,26 @@ const subscribeZone = () => () => {};
 const browserZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
 const serverZone = () => 'UTC';
 
-export function TimeOfDay({ value }: { value: InstantValue }) {
+export function useTimeOfDayFormatter() {
   const locale = useLocale();
   const { preferences } = usePreferences();
   const zone = useSyncExternalStore(subscribeZone, browserZone, serverZone);
+  return (value: InstantValue) =>
+    timeOfDayValue(value, locale, preferences.timeOfDay, zone);
+}
+
+export function useAdaFormatter() {
+  const locale = useLocale();
+  const { preferences } = usePreferences();
+  return (value: AmountValue, context: AdaContext) =>
+    adaValue(value, locale, preferences.adaAmounts, context);
+}
+
+export function TimeOfDay({ value }: { value: InstantValue }) {
+  const formatTime = useTimeOfDayFormatter();
   const date = instant(value);
   return date ? (
-    <time dateTime={date.toISOString()}>
-      {timeOfDayValue(date, locale, preferences.timeOfDay, zone)}
-    </time>
+    <time dateTime={date.toISOString()}>{formatTime(date)}</time>
   ) : (
     <>—</>
   );
@@ -90,24 +101,36 @@ export function DateValue({
   const locale = useLocale();
   const t = useTranslations('valueFormatting');
   const { preferences } = usePreferences();
-  const clock = useNow({ updateInterval: 60_000 });
+  const clock = useNow({
+    updateInterval:
+      preferences.dates === 'relative' && now === undefined
+        ? 60_000
+        : undefined,
+  });
   const date = instant(value);
-  if (!date) return <>—</>;
-  const exact = new Intl.DateTimeFormat(locale, {
-    dateStyle: 'full',
-    timeStyle: 'long',
-    timeZone: 'UTC',
-  }).format(date);
+  const exact = date
+    ? new Intl.DateTimeFormat(locale, {
+        dateStyle: 'full',
+        timeStyle: 'long',
+        timeZone: 'UTC',
+      }).format(date)
+    : '';
   return (
     <span aria-live="off">
-      <ExactValue
-        exact={exact}
-        element={<time dateTime={date.toISOString()} />}
-      >
-        {dateValue(date, locale, preferences.dates, now ?? clock.getTime())}
-      </ExactValue>
+      {date ? (
+        <ExactValue exact={exact}>
+          <time dateTime={date.toISOString()}>
+            {dateValue(date, locale, preferences.dates, now ?? clock.getTime())}
+          </time>
+        </ExactValue>
+      ) : (
+        '—'
+      )}
       {' · '}
-      {epoch != null && Number.isFinite(epoch)
+      {epoch !== null &&
+      epoch !== undefined &&
+      Number.isInteger(epoch) &&
+      epoch >= 0
         ? t('epoch', { epoch })
         : t('unknownEpoch')}
     </span>

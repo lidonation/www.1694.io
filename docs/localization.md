@@ -62,8 +62,8 @@ server. Non-React code can use `createLocaleFormatters(locale)`.
 
 ```ts
 const format = createLocaleFormatters(locale);
-format.number(1234.56, 'decimal');
-format.dateTime(date, 'date');
+format.number(1234.56, "decimal");
+format.dateTime(date, "date");
 formatAda(format, 5_214_880_112, { compact: true }); // English: ₳ 5.21B
 formatAda(format, 212_460_000, { compact: true }); // English: ₳ 212.46M
 formatAda(format, amount); // Full, with two fraction digits
@@ -74,9 +74,13 @@ number, decimal separators and compact units to next-intl. Japanese and Chinese
 use their own compact units rather than English M/B suffixes. UTC is the shared
 initial date time zone to avoid server/client host-zone differences.
 
-Preference-sensitive display contexts, exact-value tooltips, relative-time timers
-and migration of legacy formatter call sites remain in
-[#326](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/326).
+Preference-sensitive displays use `AdaAmount`, `DateValue` and `TimeOfDay` from
+`components/formatting/Values`. Their pure functions in `lib/valueFormatters.ts`
+take the active locale and the corresponding store preference explicitly. Lists
+follow the choice, headlines stay compact and signing is always full with up to
+six decimals. Exact values use focusable SDK tooltips. Dates retain ISO datetime
+and chain epochs; relative labels update each minute without live announcements.
+See [#326's contract and legacy-call inventory](implementation/326-shared-formatters.md).
 
 ## Local checks
 

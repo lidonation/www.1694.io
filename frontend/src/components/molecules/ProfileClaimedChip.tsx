@@ -1,6 +1,7 @@
 'use client';
+import { AdaAmount } from '@/components/formatting/Values';
 import { useGetDRepStatsQuery } from '@/hooks/useGetDRepStatsQuery';
-import { formattedAda } from '@/lib';
+import { lovelaceToAda } from '@/lib';
 import { Skeleton } from '@mui/material';
 import React from 'react';
 
@@ -42,7 +43,10 @@ export const ProfileClaimedChip = ({ claimedAddress, dateOfClaim }) => {
                   Active power
                 </p>
                 <span className="overflow-hidden text-sm font-semibold tracking-tight text-white">
-                  ₳ {formattedAda(DRepStats.votingPower, 3)}
+                  <AdaAmount
+                    value={lovelaceToAda(DRepStats.votingPower)}
+                    context="headline"
+                  />
                 </span>
               </div>
               <div className="flex h-full w-full flex-col justify-between gap-3 bg-gray-800 px-2 pt-2 md:px-4 md:pt-0">
