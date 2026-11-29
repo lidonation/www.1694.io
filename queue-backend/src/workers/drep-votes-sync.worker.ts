@@ -1,3 +1,4 @@
+import { repairUnplacedVotes } from './unplaced-vote-repair';
 import { VoteChainReader, persistChainVote } from './vote-chain';
 import { ProviderDeferred } from '../blockfrost/request-budget';
 import {
@@ -146,8 +147,22 @@ export class DrepVotesSyncWorker extends WorkerHost {
           processed++;
         }
 
+        const unplacedVotes = await repairUnplacedVotes(
+          this.dataSource,
+          reader,
+        );
+        // Unplaced residuals withhold the success marker; ingestion still completes.
+        if (unplacedVotes > 0)
+          this.logger.warn(
+            `Vote success marker withheld; unplaced=${unplacedVotes}`,
+          );
+
         const latest = snapshot;
-        if (Number.isSafeInteger(latest?.epoch) && latest.epoch >= 0) {
+        if (
+          unplacedVotes === 0 &&
+          Number.isSafeInteger(latest?.epoch) &&
+          latest.epoch >= 0
+        ) {
           await batchDatabase(this.dataSource).query(
             `
             INSERT INTO sync_state (key, last_processed_id, updated_at)
@@ -162,6 +177,7 @@ export class DrepVotesSyncWorker extends WorkerHost {
           message: 'Synced DRep votes',
           drepVotesCount: total,
           processedDreps: processed,
+          unplacedVotes,
         };
       } catch (e) {
         if (e instanceof ProviderDeferred) throw e;

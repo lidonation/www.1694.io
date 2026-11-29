@@ -118,3 +118,13 @@ it is not part of this MR's final diff. No unrelated directory assertion changed
   event (35 s for 119 events on 300k synthetic rows before; 0.3 s for 6,000 after).
 - Unknown filter chips from stale URLs are dropped client-side instead of
   failing the page with a 400; vote figures never list negative epochs.
+
+## Chain-repair safeguards (#445)
+
+[Repair audit and rollback runbook](445-timeline-chain-repair.md) records the
+source blockers and implemented protections: snapshot observations are not dated
+Timeline certificates; failed watcher work remains pending; vote replay repairs
+residual unplaced rows without inventing dates. None of these protections proves
+first-registration coverage. Both-network source replay, canonical transition
+reconstruction and identity reconciliation remain blocked; the existing unknown
+completeness/update-time contract must remain until #447 has genuine evidence.

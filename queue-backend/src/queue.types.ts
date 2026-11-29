@@ -83,6 +83,7 @@ export type DrepVotesSyncJobResponse = {
   message: string;
   drepVotesCount?: number;
   processedDreps?: number;
+  unplacedVotes?: number;
 };
 
 export type ProposalsSyncJobData = {
