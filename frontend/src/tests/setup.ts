@@ -30,6 +30,16 @@ globalThis.__UI_SDK_STRICT__ = true;
 
 // Server-render and build-script tests run in the node environment.
 if (typeof document !== 'undefined') {
+  window.matchMedia ??= (query: string) => ({
+    matches: false,
+    media: query,
+    onchange: null,
+    addListener() {},
+    removeListener() {},
+    addEventListener() {},
+    removeEventListener() {},
+    dispatchEvent: () => true,
+  });
   // jsdom lacks these, or has them without the parts ui-sdk needs.
   HTMLElement.prototype.showPopover = function () {};
   HTMLElement.prototype.hidePopover = function () {};

@@ -27,6 +27,7 @@ changes.
 ### Added
 
 - Advanced profile metadata and a secondary JSON-LD editor preserve untouched JSON values, literals, extensions and context across scoped drafts, Review and export. Parse-line/schema-field errors and whole-file limits block invalid edits; editing never signs or uploads (#312).
+- Centralized network-safe explorer and governance handoffs, live explorer preference updates, ordered governance-view selection and accessible safe new-tab links (#324). Nine explorer route checks remain blocked by bot verification.
 
 - Profile ownership uses the shared six-state band, scoped unpublished-draft notices and confirmed local-only discard. Editing leaves the public page; the old inline editor and owner sidebar are no longer rendered (#307).
 

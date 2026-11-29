@@ -166,7 +166,7 @@ describe('Button', () => {
     });
     expect(link).toHaveAttribute('href', 'https://gov.tools');
     expect(link).toHaveAttribute('target', '_blank');
-    expect(link).toHaveAttribute('rel', 'noopener');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
     expect(link.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
   });
 

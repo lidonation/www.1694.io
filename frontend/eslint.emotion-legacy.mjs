@@ -2,7 +2,6 @@
 // ban was introduced. Shrink-only: delete entries as screens are redesigned.
 export default [
   'src/app/\\[locale\\]/voters/\\[voterId\\]/impact/page.tsx',
-  'src/components/1694.io/BecomeADRepButton.tsx',
   'src/components/1694.io/GovernanceExplorer.tsx',
   'src/components/1694.io/ProposalCardSkeleton.tsx',
   'src/components/Loaders/DRepTimelineLoader.tsx',

@@ -121,7 +121,10 @@ test('visitor sees the board copy, all seven action types, three steps and plain
     screen.getByRole('link', { name: 'Browse all DReps' }),
   ).toHaveAttribute('href', '/en/dreps/list');
   const govtool = screen.getByRole('link', { name: /Register on GovTool/ });
-  expect(govtool).toHaveAttribute('href', 'https://gov.tools');
+  expect(govtool).toHaveAttribute(
+    'href',
+    'https://preview.gov.tools/register_drep',
+  );
   expect(govtool).toHaveAttribute('target', '_blank');
   expect(govtool).toHaveAttribute('rel', expect.stringContaining('noopener'));
   await expectNoAxeViolations(container);

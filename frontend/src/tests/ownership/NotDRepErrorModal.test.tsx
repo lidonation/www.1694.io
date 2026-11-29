@@ -9,7 +9,6 @@ test('explains the network and publishing restriction; Continue and Cancel retai
   renderUi(
     <NotDRepErrorModal
       network="preview"
-      govToolUrl="https://preview.gov.tools"
       onConfirm={onConfirm}
       onCancel={onCancel}
       onClose={vi.fn()}
@@ -24,7 +23,10 @@ test('explains the network and publishing restriction; Continue and Cancel retai
   const link = screen.getByRole('link', {
     name: /Register as a DRep on GovTool/,
   });
-  expect(link).toHaveAttribute('href', 'https://preview.gov.tools');
+  expect(link).toHaveAttribute(
+    'href',
+    'https://preview.gov.tools/register_drep',
+  );
   expect(link).toHaveAttribute('target', '_blank');
   fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
   expect(onConfirm).toHaveBeenCalledOnce();

@@ -1,0 +1,94 @@
+import type { Explorer, ExplorerKind, Network } from './types';
+
+type ExplorerConfig = {
+  name: string;
+  hosts: Record<Network, string>;
+  paths: Record<Network, Partial<Record<ExplorerKind, string>>>;
+};
+
+export const externalConfig: {
+  internalPageAvailable: boolean;
+  internalActionPath: string;
+  govtoolPaths: {
+    home: string;
+    registerDrep: string;
+    discussion: string;
+    action: string;
+  };
+  adastatActionPath: string;
+  govtool: Record<Network, string>;
+  explorers: Record<Explorer, ExplorerConfig>;
+} = {
+  internalPageAvailable: false,
+  internalActionPath: '/cardano-governance-actions/',
+  govtoolPaths: {
+    home: '/',
+    registerDrep: '/register_drep',
+    discussion: '/proposal_discussion',
+    action: '/governance_actions/',
+  },
+  adastatActionPath: '/governances/',
+  govtool: {
+    mainnet: 'https://gov.tools',
+    preview: 'https://preview.gov.tools',
+  },
+  explorers: {
+    cardanoscan: {
+      name: 'Cardanoscan',
+      hosts: {
+        mainnet: 'https://cardanoscan.io',
+        preview: 'https://preview.cardanoscan.io',
+      },
+      paths: {
+        mainnet: {
+          transaction: '/transaction/',
+          stakeAddress: '/stakekey/',
+          drep: '/drep/',
+        },
+        preview: {
+          transaction: '/transaction/',
+          stakeAddress: '/stakekey/',
+          drep: '/drep/',
+        },
+      },
+    },
+    cexplorer: {
+      name: 'Cexplorer',
+      hosts: {
+        mainnet: 'https://cexplorer.io',
+        preview: 'https://preview.cexplorer.io',
+      },
+      paths: {
+        mainnet: {
+          transaction: '/tx/',
+          stakeAddress: '/stake/',
+          drep: '/drep/',
+        },
+        preview: {
+          transaction: '/tx/',
+          stakeAddress: '/stake/',
+          drep: '/drep/',
+        },
+      },
+    },
+    adastat: {
+      name: 'AdaStat',
+      hosts: {
+        mainnet: 'https://adastat.net',
+        preview: 'https://preview.adastat.net',
+      },
+      paths: {
+        mainnet: {
+          transaction: '/transactions/',
+          stakeAddress: '/accounts/',
+          drep: '/dreps/',
+        },
+        preview: {
+          transaction: '/transactions/',
+          stakeAddress: '/accounts/',
+          drep: '/dreps/',
+        },
+      },
+    },
+  },
+};

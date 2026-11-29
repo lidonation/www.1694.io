@@ -12,8 +12,6 @@ import viMessages from '../../../messages/vi.json';
 import zh from '../../../messages/zh.json';
 
 const flags = vi.hoisted(() => ({ notes: false }));
-const network = vi.hoisted(() => ({ govToolUrl: 'https://preview.gov.tools' }));
-vi.mock('@/constants', () => ({ urls: network }));
 vi.mock('@/components/layout/footer', async (original) => ({
   ...(await original<object>()),
   get NOTES_FOOTER_ENABLED() {
@@ -29,7 +27,6 @@ afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
   flags.notes = false;
-  network.govToolUrl = 'https://preview.gov.tools';
 });
 const translations = { en, de, ja, sw, vi: viMessages, zh };
 function view(locale: keyof typeof translations = 'en') {
@@ -126,14 +123,14 @@ test('all external destinations use safe new tabs and a decorative arrow', () =>
   view();
   expect(screen.getByRole('link', { name: 'GovTool' })).toHaveAttribute(
     'href',
-    network.govToolUrl,
+    'https://preview.gov.tools/',
   );
   const external = screen
     .getAllByRole('link')
     .filter((a) => a.getAttribute('target') === '_blank');
   expect(external).toHaveLength(6);
   for (const a of external) {
-    expect(a).toHaveAttribute('rel', 'noopener');
+    expect(a).toHaveAttribute('rel', 'noopener noreferrer');
     expect(a.querySelector('[aria-hidden="true"]')).toHaveTextContent('↗');
     expect(a.getAttribute('href')).toMatch(/^https:\/\//);
   }
@@ -141,12 +138,12 @@ test('all external destinations use safe new tabs and a decorative arrow', () =>
     expect(a.getAttribute('href')).not.toMatch(/^(#|$)/);
 });
 
-test('does not generate an empty GovTool link when the network URL is unset', () => {
-  network.govToolUrl = '';
+test('GovTool links to the configured network host', () => {
   view();
-  expect(
-    screen.queryByRole('link', { name: 'GovTool' }),
-  ).not.toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'GovTool' })).toHaveAttribute(
+    'href',
+    'https://preview.gov.tools/',
+  );
 });
 
 test('footer navigation has no automated accessibility violations', async () => {

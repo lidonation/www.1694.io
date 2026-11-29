@@ -1,4 +1,5 @@
 'use client';
+import { ExplorerLink } from '@/components/ui/ExternalLink';
 import React from 'react';
 import Timeline from '@mui/lab/Timeline';
 import TimelineItem from '@mui/lab/TimelineItem';
@@ -9,8 +10,6 @@ import TimelineDot from '@mui/lab/TimelineDot';
 import SingleNote from '@/components/dreps/notes/SingleNote';
 import EpochTimelineCard from '@/components/atoms/EpochTimelineCard';
 import DrepVoteTimelineCard from '@/components/atoms/DrepVoteTimelineCard';
-import Link from 'next/link';
-import { urls } from '@/constants';
 import { ProfileClaimedChip } from '@/components/molecules/ProfileClaimedChip';
 import DrepDelegatorCard from '@/components/atoms/DrepDelegatorCard';
 import BundledDelegations from '@/components/molecules/BundledDelegations';
@@ -160,12 +159,8 @@ export default function DrepTimelineDesktop({
                 />
               )}
               {item.type === 'registration' && (
-                <Link
-                  href={`${urls.cexplorerUrl}/tx/${item?.tx_hash}`}
-                  target="_blank"
-                >
-                  <div className="flex flex-row items-center justify-center gap-2 text-nowrap text-gray-500 hover:cursor-pointer hover:text-gray-800">
-                    <img src="/svgs/external-link.svg" alt="" />
+                <div>
+                  <div className="flex flex-row items-center justify-center gap-2 text-nowrap text-gray-500">
                     <p className="text-sm sm:text-base">
                       Registered, Epoch {item?.epochNo}
                     </p>
@@ -173,7 +168,12 @@ export default function DrepTimelineDesktop({
                       {new Date(item.timestamp).toLocaleString()}
                     </p>
                   </div>
-                </Link>
+                  <ExplorerLink
+                    kind="transaction"
+                    id={item.tx_hash}
+                    label="View transaction"
+                  />
+                </div>
               )}
               {item.type === 'claimed_profile' && (
                 <ProfileClaimedChip

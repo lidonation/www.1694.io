@@ -21,7 +21,7 @@ export function Link({ href, external, arrow, children, ...props }: LinkProps) {
         {...props}
         href={href}
         target="_blank"
-        rel="noopener"
+        rel="noopener noreferrer"
         className={linkClass}
       >
         {children}

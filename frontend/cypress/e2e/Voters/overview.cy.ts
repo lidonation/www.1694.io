@@ -87,9 +87,9 @@ for (const width of [375, 768, 1280, 1536]) {
       cy.get(rows).should('have.length', 2);
       cy.get(rows).last().should('contain.text', 'Current');
       cy.get('main a[target="_blank"]:visible').each(($a) => {
-        expect($a.attr('rel')).to.eq('noopener');
+        expect($a.attr('rel')).to.eq('noopener noreferrer');
         expect($a.attr('aria-label')).to.contain(
-          'external explorer, opens in a new tab',
+          'on Cardanoscan, opens in a new tab',
         );
         expect($a.attr('href')).to.contain(
           'preview.cardanoscan.io/transaction/',
@@ -152,5 +152,38 @@ it('explicitly excludes voter routes from indexing in the raw response', () => {
       expect(body).not.to.match(/rel="canonical"/);
       expect(body).not.to.contain('private@example.test');
     });
+  }
+});
+
+it('changes existing transaction destinations live from the explorer preference', () => {
+  cy.intercept('GET', `${api()}/voters/${address}`, fixture);
+  cy.visit(path);
+  cy.get('main a[target="_blank"]:visible').first().as('transaction');
+  cy.get('@transaction')
+    .should('have.attr', 'href')
+    .and('contain', 'preview.cardanoscan.io/transaction/');
+  for (const [explorer, host, pattern, name] of [
+    ['cexplorer', 'preview.cexplorer.io', 'tx', 'Cexplorer'],
+    ['adastat', 'preview.adastat.net', 'transactions', 'AdaStat'],
+    ['cardanoscan', 'preview.cardanoscan.io', 'transaction', 'Cardanoscan'],
+  ]) {
+    cy.window().then((win) => {
+      const value = JSON.stringify({ v: 1, explorer });
+      win.localStorage.setItem('1694.preferences', value);
+      win.dispatchEvent(
+        new win.StorageEvent('storage', {
+          key: '1694.preferences',
+          newValue: value,
+          storageArea: win.localStorage,
+        }),
+      );
+    });
+    cy.get('@transaction')
+      .should('have.attr', 'href')
+      .and('contain', `${host}/${pattern}/`);
+    cy.get('@transaction')
+      .should('have.attr', 'aria-label')
+      .and('contain', name);
+    cy.get('main').should('contain.text', `Transactions open in ${name}`);
   }
 });

@@ -17,8 +17,6 @@ const started = Date.now();
 const env = {
   NEXT_TELEMETRY_DISABLED: "1",
   NODE_OPTIONS: "--max-old-space-size=6144",
-  NEXT_PUBLIC_BASE_URL_GOVTOOL: "https://sanchogov.tools",
-  NEXT_PUBLIC_BASE_URL_EXPLORER: "https://sancho.cexplorer.io",
   NEXT_PUBLIC_SPROUT_ENVIRONMENT_ID: "browser-tests",
   NEXT_PUBLIC_FATHOM_ENVIRONMENT_ID: "browser-tests",
   NEXT_PUBLIC_NETWORK_ID: "0",

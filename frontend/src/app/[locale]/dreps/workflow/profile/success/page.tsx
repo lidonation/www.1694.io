@@ -1,7 +1,7 @@
 'use client';
+import { ExplorerLink } from '@/components/ui/ExternalLink';
 import Button from '@/components/atoms/Button';
 import TimerCountDown from '@/components/atoms/TimerCountDown';
-import { urls } from '@/constants';
 import { useWallet } from '@/context/globalContext';
 import { useGlobalNotifications } from '@/context/globalNotificationContext';
 import { ProfileWorkflowStepKey } from '@/lib/enums';
@@ -76,15 +76,16 @@ const page = () => {
         </div>
       )}
       {!!txHash && (
-        <Link href={`${urls.cexplorerUrl}/tx/${txHash}`} target="_blank">
-          <div className="flex flex-col items-center justify-center gap-2 text-wrap text-gray-600 hover:cursor-pointer hover:text-gray-800">
-            <p className="underline">{txHash}</p>
-            <div className="flex items-center gap-2">
-              <img src="/svgs/external-link.svg" alt="" />
-              <p>View Tx</p>
-            </div>
-          </div>
-        </Link>
+        <div>
+          <p className="text-center text-wrap break-all text-gray-600">
+            {txHash}
+          </p>
+          <ExplorerLink
+            kind="transaction"
+            id={txHash}
+            label="View transaction"
+          />
+        </div>
       )}
       {isTxSynced && (
         <Grow in={isTxSynced} style={{ transformOrigin: 'top center' }}>

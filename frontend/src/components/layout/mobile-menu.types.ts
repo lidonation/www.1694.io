@@ -22,8 +22,6 @@ export const mobileAccountRoutes = {
 } as const;
 
 export const mobileElsewhere = {
-  govToolMainnet: 'https://gov.tools',
-  govToolPreview: 'https://preview.gov.tools',
   cardano: 'https://cardano.org',
   intersect: 'https://www.intersectmbo.org',
 } as const;

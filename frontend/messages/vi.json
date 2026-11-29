@@ -168,7 +168,10 @@
     "noNameProvided": "Chưa có tên",
     "clearSearch": "Xóa tìm kiếm",
     "labelledValue": "{label}: <value></value>",
-    "pagePosition": "Trang {page} trên {pageCount}"
+    "pagePosition": "Trang {page} trên {pageCount}",
+    "externalLinkName": "{label} trên {destination}, mở trong thẻ mới",
+    "viewExternalAction": "Xem trên {destination}",
+    "viewInternalAction": "Xem hành động"
   },
   "feedback": {
     "mainnet": "Mainnet",
@@ -377,8 +380,7 @@
     "govBody": "Registering as a DRep, voting on governance actions and proposal discussion happen on GovTool.",
     "govOpen": "Open GovTool ↗",
     "govCaption": "Opens {site} on {network} in a new tab",
-    "viewDrep": "View {name} ({id})",
-    "govUnavailable": "GovTool is not configured for this network."
+    "viewDrep": "View {name} ({id})"
   },
   "walletSignIn": {
     "title": "Đăng nhập vào 1694.io",
@@ -799,8 +801,8 @@
     "epochLabel": "Epoch",
     "transaction": "Transaction",
     "current": "Current",
-    "transactionLabel": "Transaction {hash} — external explorer, opens in a new tab",
-    "explorerNote": "Transactions open in Cardanoscan, an external explorer, in a new tab.",
+    "transactionLabel": "Transaction {hash}",
+    "explorerNote": "Transactions open in {explorer}, an external explorer, in a new tab.",
     "loading": "Loading voter",
     "notFound": "Voter not found",
     "notFoundBody": "No public voter record was found for this stake address.",

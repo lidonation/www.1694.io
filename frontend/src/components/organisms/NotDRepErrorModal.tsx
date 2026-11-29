@@ -4,15 +4,14 @@ import { useTranslations } from 'next-intl';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { NetworkLabel } from '@/components/ui/NetworkLabel';
-import { CONFIGURED_NETWORK, urls } from '@/constants';
-import { GOVTOOL_REGISTRATION_URLS } from '@/constants/urls';
+import { CONFIGURED_NETWORK } from '@/constants';
+import { externalUrl } from '@/lib/external/urls';
 
 interface NotDRepErrorModalProps {
   onConfirm: () => void;
   onCancel: () => void;
   onClose?: () => void;
   network?: 'mainnet' | 'preview';
-  govToolUrl?: string;
 }
 
 export function NotDRepErrorModal({
@@ -20,11 +19,10 @@ export function NotDRepErrorModal({
   onCancel,
   onClose = onCancel,
   network = CONFIGURED_NETWORK,
-  govToolUrl = urls.govToolUrl,
 }: NotDRepErrorModalProps) {
   const t = useTranslations('ownership.notRegistered');
   const feedback = useTranslations('feedback');
-  const registrationUrl = govToolUrl || GOVTOOL_REGISTRATION_URLS[network];
+  const registrationUrl = externalUrl('registerDrep', '', { network });
   return (
     <Modal
       open

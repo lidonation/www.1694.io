@@ -1,4 +1,5 @@
 'use client';
+import { ExplorerLink } from '@/components/ui/ExternalLink';
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import ArrowRightIcon from './svgs/ArrowRightIcon';
@@ -8,7 +9,6 @@ import {
   lovelaceToAda,
   shortenAddress,
 } from '@/lib';
-import { urls } from '@/constants';
 import { DelegationData } from '../../../types/api';
 
 const useResponsiveLengths = () => {
@@ -79,13 +79,8 @@ const StakeAddressLink = ({ stakeAddress, addressLength }: any) => (
   </Link>
 );
 
-const TransactionLink = ({ txHash }: any) => (
-  <Link href={`${urls.cexplorerUrl}/tx/${txHash}`} target="_blank">
-    <div className="flex items-center justify-center gap-2 text-nowrap text-gray-500 hover:cursor-pointer hover:text-gray-800">
-      <img src="/svgs/external-link.svg" alt="external link" />
-      <p>View Tx</p>
-    </div>
-  </Link>
+const TransactionLink = ({ txHash }: { txHash: string }) => (
+  <ExplorerLink kind="transaction" id={txHash} label="View transaction" />
 );
 
 const DrepDelegatorCard = ({ item }: { item: DelegationData }) => {

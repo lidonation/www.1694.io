@@ -1,4 +1,5 @@
 'use client';
+import { ExplorerLink } from '@/components/ui/ExternalLink';
 import React from 'react';
 import { Box } from '@mui/material';
 import Timeline from '@mui/lab/Timeline';
@@ -10,8 +11,6 @@ import TimelineDot from '@mui/lab/TimelineDot';
 import SingleNote from '@/components/dreps/notes/SingleNote';
 import EpochTimelineCard from '@/components/atoms/EpochTimelineCard';
 import DrepVoteTimelineCard from '@/components/atoms/DrepVoteTimelineCard';
-import Link from 'next/link';
-import { urls } from '@/constants';
 import { ProfileClaimedChip } from '@/components/molecules/ProfileClaimedChip';
 import DrepDelegatorCard from '@/components/atoms/DrepDelegatorCard';
 import BundledDelegations from '@/components/molecules/BundledDelegations';
@@ -221,14 +220,16 @@ export default function DrepTimelineMobile({
                       />
                     )}
                     {item.type === 'registration' && (
-                      <Link
-                        href={`${urls.cexplorerUrl}/tx/${item?.tx_hash}`}
-                        target="_blank"
-                      >
+                      <div>
                         <div className="w-fit rounded-full border border-gray-100 bg-gray-50 px-3 py-1 text-[10px] font-bold text-gray-500 shadow-sm">
                           Registered, Epoch {item?.epoch_no}
                         </div>
-                      </Link>
+                        <ExplorerLink
+                          kind="transaction"
+                          id={item.tx_hash}
+                          label="View transaction"
+                        />
+                      </div>
                     )}
                     {item.type === 'claimed_profile' && (
                       <ProfileClaimedChip

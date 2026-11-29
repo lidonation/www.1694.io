@@ -1,3 +1,4 @@
+import { bech32 } from 'bech32';
 import { fireEvent, screen, within } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { createAgent } from '@ui-sdk/react/agent';
@@ -18,7 +19,6 @@ vi.mock('@/navigation', () => ({
 }));
 vi.mock('@/constants/urls', () => ({
   CONFIGURED_NETWORK: 'preview',
-  urls: { govToolUrl: 'https://preview.gov.tools' },
 }));
 vi.mock('@/hooks/useGetHomeActivityQuery', () => ({
   useGetHomeActivityQuery: () => ({
@@ -46,7 +46,11 @@ beforeEach(() => {
     row('vote', {
       vote: 'yes',
       action: {
-        id: 'gov_action1treasury',
+        id: bech32.encode(
+          'gov_action',
+          bech32.toWords(Buffer.from('ab'.repeat(32) + '00', 'hex')),
+          120,
+        ),
         title: 'Treasury withdrawal',
         type: null,
       },
@@ -82,10 +86,10 @@ test('renders mixed events and a nameless DRep, with independent links and no ne
   expect(screen.getByText('drep1nameless')).toHaveClass('font-mono');
   const action = screen.getByRole('link', { name: /Treasury withdrawal/ });
   expect(action).toHaveAttribute('target', '_blank');
-  expect(action).toHaveAttribute('rel', 'noopener');
+  expect(action).toHaveAttribute('rel', 'noopener noreferrer');
   expect(action).toHaveAttribute(
     'href',
-    'https://preview.gov.tools/governance_actions/gov_action1treasury',
+    `https://preview.gov.tools/governance_actions/${bech32.encode('gov_action', bech32.toWords(Buffer.from('ab'.repeat(32) + '00', 'hex')), 120)}`,
   );
   expect(container.querySelector('a a')).toBeNull();
   const rows = screen.getAllByRole('listitem');

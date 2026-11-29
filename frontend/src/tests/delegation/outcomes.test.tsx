@@ -4,7 +4,7 @@ import type { ComponentProps } from 'react';
 import { NextIntlClientProvider } from 'next-intl';
 import { expect, test, vi } from 'vitest';
 import { DelegationResult } from '@/components/organisms/DelegationResult';
-import { transactionExplorerUrl } from '@/constants/urls';
+import { transactionExplorerUrl } from '@/lib/external/urls';
 import type { TransactionOutcome } from '../../../types/transactionOutcome';
 import messages from '../../../messages/en.json';
 vi.mock('@/navigation', () => ({
@@ -79,7 +79,7 @@ test('submitted exposes three ordered steps, a full hash, and a safe external li
   const link = screen.getByRole('link', { name: /View transaction/ });
   expect(link).toHaveAttribute('href', transactionExplorerUrl(hash));
   expect(link).toHaveAttribute('target', '_blank');
-  expect(link).toHaveAttribute('rel', 'noopener');
+  expect(link).toHaveAttribute('rel', 'noopener noreferrer');
   fireEvent.click(screen.getAllByRole('button', { name: 'Close' }).at(-1)!);
   expect(c.onClose).toHaveBeenCalled();
 });

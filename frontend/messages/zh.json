@@ -168,7 +168,10 @@
     "noNameProvided": "未提供名称",
     "clearSearch": "清除搜索",
     "labelledValue": "{label}：<value></value>",
-    "pagePosition": "第 {page} 页，共 {pageCount} 页"
+    "pagePosition": "第 {page} 页，共 {pageCount} 页",
+    "externalLinkName": "{label}，在{destination}的新标签页中打开",
+    "viewExternalAction": "在{destination}查看",
+    "viewInternalAction": "查看行动"
   },
   "feedback": {
     "mainnet": "Mainnet",
@@ -377,8 +380,7 @@
     "govBody": "Registering as a DRep, voting on governance actions and proposal discussion happen on GovTool.",
     "govOpen": "Open GovTool ↗",
     "govCaption": "Opens {site} on {network} in a new tab",
-    "viewDrep": "View {name} ({id})",
-    "govUnavailable": "GovTool is not configured for this network."
+    "viewDrep": "View {name} ({id})"
   },
   "walletSignIn": {
     "title": "登录 1694.io",
@@ -799,8 +801,8 @@
     "epochLabel": "Epoch",
     "transaction": "Transaction",
     "current": "Current",
-    "transactionLabel": "Transaction {hash} — external explorer, opens in a new tab",
-    "explorerNote": "Transactions open in Cardanoscan, an external explorer, in a new tab.",
+    "transactionLabel": "Transaction {hash}",
+    "explorerNote": "Transactions open in {explorer}, an external explorer, in a new tab.",
     "loading": "Loading voter",
     "notFound": "Voter not found",
     "notFoundBody": "No public voter record was found for this stake address.",
