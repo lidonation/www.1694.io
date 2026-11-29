@@ -21,3 +21,9 @@ The Edit form uses `ProfileEditInput`: existing details plus a list of label/URI
 Read #311 and every note, its related issue descriptions, spec 06, AGENTS.md, CLAUDE.md, root/frontend README, CONTRIBUTING, release stack decisions, existing ownership, draft and leave implementations, and CI configuration. No `.claude/docs` or `.spec` instructions exist in this fresh checkout; the tracked UI/UX spec is authoritative. Linked Penpot API timed out; exact pixel parity is unverified.
 
 No exclusions supplied during the question window. Preserve duplicate labels as separate list entries. Preserve bio/extra metadata untouched rather than expose another general-purpose editor. The existing proof component is reused, never a third numbered step. No automatic save on leaving and no new storage outside the profile draft store. The graph found no resolved callers for the affected route components; source search confirms UpdateProfile is mounted at step1, progress at the workflow layout, and legacy submit controls reference STEPS.
+
+## Integration notes
+
+- The redesigned editor uses the shared leave hook directly; layout capture events are disabled on step1 so a second legacy guard cannot become dirty behind the saved form.
+- Retired per-field session-storage copies are intentionally ignored. All restored field values and the picture now come from the scoped profile store, as #311 requires. Saved snapshots, not an undocumented keystroke autosave, survive reloads.
+- The graph's `detect_changes` rejected this standalone checkout because it is not a worktree of the graph server's checkout. Reviewed the local diff and searched callers instead; no graph clean result is claimed.

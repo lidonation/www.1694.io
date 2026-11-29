@@ -4,7 +4,8 @@ import React, { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 import { useProfileUnsavedChanges } from '@/hooks/useProfileUnsavedChanges';
 import BreadCrumbs from '@/components/molecules/BreadCrumbs';
-import { useModals, useWallet, ModalType } from '@/context/globalContext';
+import { useWallet } from '@/context/globalContext';
+import { ProfileEditAccess } from '@/components/ownership/ProfileEditAccess';
 
 interface Props {
   children?: React.ReactNode;
@@ -12,7 +13,7 @@ interface Props {
 
 const Layout = ({ children }: Props) => {
   const {
-    wallet: { isConnected, dRepIdBech32 },
+    wallet: { dRepIdBech32 },
     user: {
       dRepClaimInfo: { dRepIDToClaimBech32 },
     },
@@ -21,23 +22,13 @@ const Layout = ({ children }: Props) => {
   } = useWallet();
   // Only the first new-profile render starts the claim; a ref avoids a re-render.
   const hasStartedClaim = useRef(false);
-  const { openModal, closeModal } = useModals();
   const pathname = usePathname();
 
   const guardEvents = useProfileUnsavedChanges(
-    !pathname.includes('/profile/success'),
+    !pathname.includes('/profile/success') &&
+      !pathname.includes('/update/step1'),
     dRepIDToClaimBech32,
   );
-
-  useEffect(() => {
-    if (pathname.includes(`/${currentLocale}/dreps/workflow/profile/update`)) {
-      if (!isConnected) {
-        openModal(ModalType.LOGIN, {
-          hideCloseButton: true,
-        });
-      } else closeModal(ModalType.LOGIN);
-    }
-  }, [isConnected, currentLocale]);
 
   useEffect(() => {
     const isInDrepWorkflow =
@@ -78,16 +69,19 @@ const Layout = ({ children }: Props) => {
       .split('/')
       .filter(
         (segment) =>
-          segment !== '' && segment !== 'en' && segment !== 'workflow',
+          segment !== '' &&
+          segment !== currentLocale &&
+          segment !== 'workflow' &&
+          !/^step\d+$/.test(segment),
       );
 
     const crumbs = [];
     const customUrls = {
-      dreps: '/en/dreps',
-      profile: `/en/dreps/${dRepIdBech32}`,
-      new: '/en/dreps/workflow/profile/new',
-      update: '/en/dreps/workflow/profile/update/step1',
-      success: '/en/dreps/workflow/profile/success',
+      dreps: `/${currentLocale}/dreps`,
+      profile: `/${currentLocale}/dreps/${dRepIDToClaimBech32 || dRepIdBech32}`,
+      new: `/${currentLocale}/dreps/workflow/profile/new`,
+      update: `/${currentLocale}/dreps/workflow/profile/update/step1`,
+      success: `/${currentLocale}/dreps/workflow/profile/success`,
     };
 
     for (let i = 0; i < pathSegments.length; i++) {
@@ -119,14 +113,18 @@ const Layout = ({ children }: Props) => {
   const crumbs = generateCrumbs();
 
   return (
-    <div {...guardEvents}>
+    <div {...(!pathname.includes('/update/step1') ? guardEvents : {})}>
       <BreadCrumbs crumbs={crumbs} />
-      <div className="form_container mt-4 bg-white px-2 py-10 lg:px-5">
+      <div className="bg-surface-raised text-text-primary mt-4 px-2 py-6 lg:px-5">
         <div className="flex w-full flex-col items-center justify-center gap-2">
           {pathname !== `/${currentLocale}/dreps/workflow/profile/success` && (
             <SetupProgressBar />
           )}
-          {children}
+          {pathname.includes('/profile/update/') ? (
+            <ProfileEditAccess>{children}</ProfileEditAccess>
+          ) : (
+            children
+          )}
         </div>
       </div>
     </div>

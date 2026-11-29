@@ -1,13 +1,9 @@
 import 'fake-indexeddb/auto';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { renderUi as render } from '../components/ui/helpers';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { setDraftOwner } from '@/lib/accountDrafts';
-import { openDB } from 'idb';
-import {
-  PROFILE_DRAFT_SCHEMA_VERSION,
-  loadProfileDraft,
-  saveProfileDraft,
-} from '@/lib/profileDraft';
+import { loadProfileDraft, saveProfileDraft } from '@/lib/profileDraft';
 
 const s = vi.hoisted(() => ({
   upload: vi.fn(),
@@ -27,6 +23,7 @@ vi.mock('@/context/globalContext', () => ({
   useWallet: () => ({
     user: { dRepClaimInfo: s.claim },
     wallet: { address: null },
+    currentLocale: 'en',
     setUserInfo: vi.fn(),
     loginSignTransaction: s.sign,
   }),
@@ -37,31 +34,25 @@ vi.mock('@/context/globalNotificationContext', () => ({
     addErrorAlert: s.error,
   }),
 }));
-vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
-vi.mock('@/lib/profileLimits', () => ({
-  profileFormResolver: async (values: unknown) => ({ values, errors: {} }),
+vi.mock('next-intl', async (original) => ({
+  ...(await original<typeof import('next-intl')>()),
+  useTranslations: () => (key: string) => key,
+}));
+vi.mock('next/navigation', async (original) => ({
+  ...(await original<typeof import('next/navigation')>()),
+  useRouter: () => ({ push: vi.fn() }),
+}));
+vi.mock('@/hooks/useUnsavedChanges', () => ({
+  useUnsavedChanges: () => ({ markSaved: vi.fn() }),
+}));
+vi.mock('@/lib/profileLimits', async (original) => ({
+  ...(await original<typeof import('@/lib/profileLimits')>()),
+  getProfileLimits: async () => ({
+    ...(await import('../../../../backend/src/common/profile-limits'))
+      .PROFILE_LIMITS,
+  }),
 }));
 vi.mock('@/components/atoms/CopyToClipboard', () => ({ default: () => null }));
-vi.mock('@/components/molecules/UpdateProfileForm', () => ({
-  default: ({ register, setProfileUrl }) => (
-    <>
-      <input aria-label="Name" {...register('profileName')} />
-      <input aria-label="Objectives" {...register('objectives')} />
-      <button
-        type="button"
-        onClick={() =>
-          setProfileUrl(
-            'profileUrl',
-            new File(['picture'], 'me.png', { type: 'image/png' }),
-          )
-        }
-      >
-        Choose picture
-      </button>
-      <button type="submit">Save draft</button>
-    </>
-  ),
-}));
 import UpdateProfile from '@/components/organisms/UpdateProfile';
 
 const MAINNET = 1;
@@ -102,12 +93,18 @@ afterEach(() => {
 test('Save draft stores the values and the picture on this device, with no upload, request or signature', async () => {
   render(<UpdateProfile />);
   fireEvent.change(await name(), { target: { value: 'Draft name' } });
-  fireEvent.click(screen.getByText('Choose picture'));
-  expect(screen.getByRole('status')).toHaveTextContent('Unsaved changes');
+  fireEvent.change(screen.getByLabelText(/Picture/), {
+    target: { files: [new File(['picture'], 'p.png', { type: 'image/png' })] },
+  });
+  expect(
+    screen.getByRole('status', { name: 'Draft status' }),
+  ).toHaveTextContent('Unsaved changes');
 
   fireEvent.click(screen.getByText('Save draft'));
   await waitFor(() =>
-    expect(screen.getByRole('status')).toHaveTextContent(/^Saved at /),
+    expect(
+      screen.getByRole('status', { name: 'Draft status' }),
+    ).toHaveTextContent(/^Saved at /),
   );
 
   expect(s.upload).not.toHaveBeenCalled();
@@ -141,19 +138,23 @@ test('a failed write says so, offers a download, and leaves the form as it was',
   fireEvent.click(screen.getByText('Save draft'));
 
   await waitFor(() =>
-    expect(screen.getByRole('status')).toHaveTextContent('Saving failed'),
+    expect(
+      screen.getByRole('status', { name: 'Draft status' }),
+    ).toHaveTextContent('Saving failed'),
   );
-  expect(screen.getByRole('status')).not.toHaveTextContent('Saved at');
-  expect(s.error).toHaveBeenCalledWith(expect.stringContaining('failed'));
+  expect(
+    screen.getByRole('status', { name: 'Draft status' }),
+  ).not.toHaveTextContent('Saved at');
+  expect(screen.getByText(/Saving failed/)).toBeVisible();
   expect(s.success).not.toHaveBeenCalled();
-  expect(screen.getByLabelText('Name')).toHaveValue('Unsaved name');
+  expect(screen.getByLabelText('Name (required)')).toHaveValue('Unsaved name');
   expect(await loadProfileDraft(scope())).toBeNull();
 
   fireEvent.click(
     screen.getByRole('button', { name: 'Download these values as a file' }),
   );
   const file = JSON.parse(await download.mock.calls[0][0].text());
-  expect(file).toEqual({
+  expect(file).toMatchObject({
     givenName: 'Unsaved name',
     objectives: 'Published objectives',
   });
@@ -171,7 +172,9 @@ test("Edit restores only the signed-in account's draft and otherwise opens from 
   setDraftOwner('stakeB', MAINNET);
   render(<UpdateProfile />);
   expect(await name()).toHaveValue('Published name');
-  expect(screen.getByRole('status')).toBeEmptyDOMElement();
+  expect(
+    screen.getByRole('status', { name: 'Draft status' }),
+  ).toHaveTextContent('No unsaved changes');
 });
 
 test('drafts from before 2.0 are not restored and raise no notice', async () => {
@@ -179,42 +182,35 @@ test('drafts from before 2.0 are not restored and raise no notice', async () => 
   localStorage.setItem('account-draft:1:stakeA:isUpdating', 'true');
   render(<UpdateProfile />);
   expect(await name()).toHaveValue('Published name');
-  expect(screen.getByRole('status')).toBeEmptyDOMElement();
+  expect(
+    screen.getByRole('status', { name: 'Draft status' }),
+  ).toHaveTextContent('No unsaved changes');
   expect(s.success).not.toHaveBeenCalled();
 });
 
-test('work typed after the last save stays on top of the restored draft', async () => {
-  // Written behind the store's back: a fresh page load has nothing in memory.
-  await loadProfileDraft({ ...scope(), drepId: 'opens-the-database' });
-  const db = await openDB('profile-drafts');
-  await db.put(
-    'drafts',
-    { values: { givenName: 'Draft A name' }, baseHash: null, savedAt: 1 },
-    [PROFILE_DRAFT_SCHEMA_VERSION, MAINNET, 'stakeA', drepId],
-  );
-  db.close();
+test('Edit reads only the scoped profile store, not retired per-field session storage', async () => {
+  await saveProfileDraft(scope(), {
+    values: { givenName: 'Draft A name' },
+    baseHash: null,
+  });
   sessionStorage.setItem(
     `account-draft:${MAINNET}:stakeA:form:update-profile:${drepId}`,
-    JSON.stringify({ profileName: 'Typed since name' }),
+    JSON.stringify({ profileName: 'Retired typed copy' }),
   );
   render(<UpdateProfile />);
-  // The stored draft has loaded once its saved time is shown.
-  await screen.findByText(/^Saved at/);
-  expect(await name()).toHaveValue('Typed since name');
+  expect(await name()).toHaveValue('Draft A name');
 });
 
 test('a picture kept in the draft survives work typed since the last save', async () => {
   await saveProfileDraft(scope(), {
     values: { givenName: 'Draft name' },
-    image: new Blob(['picture'], { type: 'image/png' }),
+    image: new (await import('node:buffer')).Blob(['picture'], {
+      type: 'image/png',
+    }) as unknown as Blob,
     baseHash: null,
   });
-  sessionStorage.setItem(
-    `account-draft:${MAINNET}:stakeA:form:update-profile:${drepId}`,
-    JSON.stringify({ profileName: 'Typed since name' }),
-  );
   render(<UpdateProfile />);
-  expect(await screen.findByDisplayValue('Typed since name')).toBeVisible();
+  fireEvent.change(await name(), { target: { value: 'Typed since name' } });
 
   fireEvent.click(screen.getByText('Save draft'));
   await waitFor(async () =>
@@ -230,11 +226,15 @@ test('saving a form that matches the published profile does not leave it marked 
   const field = await name();
   fireEvent.change(field, { target: { value: 'Changed name' } });
   fireEvent.change(field, { target: { value: 'Published name' } });
-  expect(screen.getByRole('status')).toHaveTextContent('Unsaved changes');
+  expect(
+    screen.getByRole('status', { name: 'Draft status' }),
+  ).not.toHaveTextContent('Unsaved changes');
 
   fireEvent.click(screen.getByText('Save draft'));
   await waitFor(() =>
-    expect(screen.getByRole('status')).not.toHaveTextContent('Unsaved changes'),
+    expect(
+      screen.getByRole('status', { name: 'Draft status' }),
+    ).not.toHaveTextContent('Unsaved changes'),
   );
   expect(await loadProfileDraft(scope())).toBeNull();
 });

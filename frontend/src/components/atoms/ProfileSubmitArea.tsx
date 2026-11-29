@@ -3,7 +3,6 @@ import React from 'react';
 import Button from './Button';
 import { useRouter } from 'next/navigation';
 import { ProfileWorkflowStepKey } from '@/lib/enums';
-import { STEPS } from './SetupProgressBar';
 import { useWallet } from '@/context/globalContext';
 import { CircularProgress } from '@mui/material';
 
@@ -62,17 +61,18 @@ const ProfileSubmitArea = ({
       return;
     }
 
-    const nextStep = STEPS[currentRegistrationStep - 1]?.key;
+    const nextStep =
+      currentRegistrationStep === 2
+        ? ProfileWorkflowStepKey.SIGNATURES
+        : ProfileWorkflowStepKey.PROFILE;
     if (nextStep) {
       setUserInfo({
         dRepClaimProgress: {
           [nextStep]: 'success',
-          currentRegistrationStep: currentRegistrationStep + 1,
+          currentRegistrationStep: 1,
         },
       });
-      router.push(
-        `/dreps/workflow/profile/update/step${currentRegistrationStep + 1}`,
-      );
+      router.push(`/dreps/workflow/profile/update/step1`);
     }
   };
 

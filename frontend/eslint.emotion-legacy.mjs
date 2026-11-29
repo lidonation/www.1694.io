@@ -27,7 +27,6 @@ export default [
   'src/components/atoms/ProposalContentOverlay.tsx',
   'src/components/atoms/ProposalSearch.tsx',
   'src/components/atoms/ProposalsFilterChips.tsx',
-  'src/components/atoms/SetupProgressBar.tsx',
   'src/components/atoms/TxnModal.tsx',
   'src/components/atoms/modal/ModalContents.tsx',
   'src/components/atoms/modal/ModalHeader.tsx',
