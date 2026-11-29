@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server';
 import { cache } from 'react';
 import { isLocale } from '@/constants/locales';
 import { getPublicDRep } from '@/services/requests/getPublicDRep';
+import { publicProfileName } from './profileIdentity';
 import { siteTitle } from './brandMetadata';
 import { profileDisplayName } from './drepDisplay';
 import { profileTabPath, type ProfileTab } from './profileTabs';
@@ -43,10 +44,37 @@ export async function profileTabMetadata(
       robots: { index: false, follow: true },
     };
   }
+  const name =
+    tab === 'profile'
+      ? publicProfileName(result.drep, t('profilePublic.noName'))
+      : profileDisplayName(result.drep, drepid);
+  const body = result.drep.metadata?.json_metadata?.body;
+  const rawBio = body?.bio || body?.objectives;
+  let bio = '';
+  if (typeof rawBio === 'string') bio = rawBio;
+  else if (typeof rawBio?.['@value'] === 'string') bio = rawBio['@value'];
+  // Plain text for the description: markdown links and images keep only
+  // their text, and the cut never splits a character.
+  const summary = Array.from(
+    bio
+      .replace(/<[^>]*>/g, '')
+      .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
+      .replace(/[#*_`\[\]]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim(),
+  )
+    .slice(0, 240)
+    .join('')
+    .trim();
   return {
+    ...(tab === 'profile'
+      ? {
+          description: t('profilePublic.description', { name, summary }).trim(),
+        }
+      : {}),
     title: branded(
       t('profileFrame.metaTitle', {
-        name: profileDisplayName(result.drep, drepid),
+        name,
         tab: tabName,
       }),
     ),

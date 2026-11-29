@@ -1,26 +1,14 @@
-'use client';
-import { useParams } from 'next/navigation';
-import { useGetSingleDRepQuery } from '@/hooks/useGetSingleDRepQuery';
-import DynamicDRepProfileCard from '@/components/atoms/DynamicDRepProfileCard';
-import Loading from './loading';
+import { ProfilePageClient } from '@/components/profiles/ProfilePageClient';
+import { loadPublicDRep, type ProfileRouteParams } from '@/lib/profileMetadata';
 
-const Page = () => {
-  const { drepid } = useParams();
-  const { dRep, isDRepLoading } = useGetSingleDRepQuery(drepid.toString());
-
-  if (isDRepLoading) {
-    return <Loading />;
-  }
-
+export default async function Page({ params }: { params: ProfileRouteParams }) {
+  const { drepid } = await params;
+  const result = await loadPublicDRep(drepid);
   return (
-    <div className="lg:!scroll-smooth">
-      <DynamicDRepProfileCard
-        drep={dRep}
-        voterId={drepid.toString()}
-        loading={isDRepLoading}
-      />
-    </div>
+    <ProfilePageClient
+      key={drepid}
+      drepId={drepid}
+      initialDRep={result.status === 'found' ? result.drep : undefined}
+    />
   );
-};
-
-export default Page;
+}

@@ -139,7 +139,7 @@ test('untrusted links stay text and authored headings cannot add a page H1', () 
   expect(
     screen.queryByRole('link', { name: 'Data link' }),
   ).not.toBeInTheDocument();
-  expect(screen.getByRole('link', { name: 'Safe source' })).toHaveAttribute(
+  expect(screen.getByRole('link', { name: /Safe source/ })).toHaveAttribute(
     'href',
     'https://example.org/source',
   );
@@ -170,4 +170,107 @@ test('chain figures use grouped numbers and treat unusable values as unavailable
   expect(screen.getByText('₳ 1,234,567.5')).toBeInTheDocument();
   expect(screen.getByText('4,321')).toBeInTheDocument();
   expect(screen.getByText('Not available')).toBeInTheDocument();
+});
+
+test('known statements are ordered and extra fields remain under Other details with a safe source', () => {
+  show({
+    drep: { ...drep, metadata_url: 'https://example.org/metadata.json' },
+    metadataState: {
+      kind: 'present',
+      body: {
+        givenName: '山田 太郎',
+        qualifications: 'Research',
+        objectives: 'Open governance',
+        motivations: 'Participation',
+        bio: 'Biography',
+        extraFact: 'Additional fact',
+        references: [{ label: 'Website', uri: 'https://example.org/ada' }],
+      },
+    },
+  });
+  expect(
+    screen.getByRole('heading', { name: 'Other details' }),
+  ).toBeInTheDocument();
+  expect(screen.getByText('https://example.org/ada')).toBeInTheDocument();
+  expect(
+    screen.getByRole('link', { name: /View metadata file/ }),
+  ).toHaveAttribute('href', 'https://example.org/metadata.json');
+  const headings = screen.getAllByRole('heading').map((h) => h.textContent);
+  expect(headings.indexOf('Objectives')).toBeLessThan(
+    headings.indexOf('Motivations'),
+  );
+});
+test('no authored name uses a dash avatar rather than invented initials', () => {
+  show();
+  expect(screen.getByText('—')).toBeInTheDocument();
+});
+
+test.each(['light', 'dark'])(
+  'complete authored profile passes automated semantics checks in %s',
+  async (theme) => {
+    const { container } = show({
+      metadataState: {
+        kind: 'present',
+        body: {
+          givenName: 'Ada',
+          objectives: 'Readable governance',
+          motivations: 'Participation',
+          qualifications: 'Research',
+          bio: 'Biography',
+          references: [{ label: 'Website', uri: 'https://example.org/ada' }],
+        },
+      },
+    });
+    container.setAttribute('data-theme', theme);
+    await expectNoAxeViolations(container);
+  },
+);
+test.each(['automatic', 'retired'])(
+  'treasury is not offered for %s',
+  (kind) => {
+    show({
+      drep: {
+        ...drep,
+        ...(kind === 'automatic'
+          ? { view: 'drep_always_abstain', type: 'voting_option' }
+          : { retired: true }),
+      },
+    });
+    expect(
+      screen.queryByRole('heading', {
+        name: 'Treasury withdrawals that passed',
+      }),
+    ).not.toBeInTheDocument();
+  },
+);
+test('invalid metadata source cannot become an actionable link', () => {
+  show({
+    drep: { ...drep, metadata_url: 'javascript:alert(1)' },
+    metadataState: { kind: 'present', body: { objectives: 'Readable' } },
+  });
+  expect(
+    screen.queryByRole('link', { name: /View metadata file/ }),
+  ).not.toBeInTheDocument();
+});
+
+test('a chain-only name labels the copy control as it does the picture', () => {
+  show({ drep: { ...drep, drep_name: 'Chain Name' } as SingleDRep });
+  expect(
+    screen.getAllByRole('button', { name: /Copy DRep ID Chain Name/ }).length,
+  ).toBeGreaterThan(0);
+  expect(screen.getByText('CN')).toBeInTheDocument();
+});
+test('JSON-LD extension values show their text and the source is not endorsed', () => {
+  show({
+    drep: { ...drep, metadata_url: 'https://example.org/metadata.json' },
+    metadataState: {
+      kind: 'present',
+      body: { objectives: 'Readable', motto: { '@value': 'Plain motto' } },
+    },
+  });
+  expect(screen.getByText('Plain motto')).toBeInTheDocument();
+  expect(screen.queryByText(/@value/)).not.toBeInTheDocument();
+  expect(
+    screen.getByRole('link', { name: /View metadata file/ }),
+  ).toHaveAttribute('rel', 'noopener noreferrer nofollow ugc');
 });
