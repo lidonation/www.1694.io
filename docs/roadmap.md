@@ -1,5 +1,7 @@
 # Project Roadmap
 
+- **Profile localization preparation (#317)**: Six draft Phase 7 catalogs, ICU/error coverage, source-language boundaries and localized profile/voter metadata. Includes merged #315 hosting; native-speaker review, final #316 submission inventory and full running-state acceptance remain pending. Not deployed. See [localization contract](implementation/317-profile-localization.md).
+
 This document tracks the iterative loops of Spec-Driven Development for the 1694.io platform.
 
 ## Current Milestones
