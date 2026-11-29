@@ -23,6 +23,7 @@ import { useWallet } from '@/context/globalContext';
 import { useProfilePicturePreview } from '@/hooks/useProfilePicturePreview';
 import { useProfileDraft } from '@/hooks/useProfileDraft';
 import { useUnsavedChanges } from '@/hooks/useUnsavedChanges';
+import { isJsonEqual } from '@/lib/isJsonEqual';
 import { hasProfileChanges } from '@/lib/profileForm';
 import { draftOwner } from '@/lib/accountDrafts';
 import {
@@ -30,6 +31,13 @@ import {
   profileEditDefaults,
   profileEditContent,
 } from '@/lib/profileEdit';
+import { ProfileJsonLdEditor } from '@/components/atoms/ProfileJsonLdEditor';
+import {
+  mergeProfileMetadata,
+  profileMetadataDocument,
+  profileMetadataEnvelope,
+  profileMetadataIssues,
+} from '@/lib/profileMetadataMerge';
 import type { ProfileEditInput } from '@/lib/profileEdit.types';
 import { getProfileLimits, type ProfileLimits } from '@/lib/profileLimits';
 import { profileValuesFromMetadata } from '@/lib/metadataProcessor';
@@ -116,6 +124,20 @@ function ProfileEditForm({
     profileEditDefaults(draft.draft?.values ?? published, draft.draft?.image),
   );
   const [restored, setRestored] = useState(!!draft.draft);
+  const m = useTranslations('profileMetadata');
+  const [bodyBase, setBodyBase] = useState(draft.draft?.values ?? published);
+  const [sourceDocument, setSourceDocument] = useState(
+    () =>
+      draft.draft?.sourceDocument ??
+      profileMetadataEnvelope(dRepToBeClaimedJsonLd ?? {}),
+  );
+  const [extraTexts, setExtraTexts] = useState<Record<string, string>>({});
+  const [metadataDirty, setMetadataDirty] = useState(false);
+  const [rawOpen, setRawOpen] = useState(false);
+  const [rawDirty, setRawDirty] = useState(false);
+  const [metadataErrors, setMetadataErrors] = useState<string[]>([]);
+  const rawTrigger = useRef<HTMLButtonElement>(null);
+
   const [discardOpen, setDiscardOpen] = useState(false);
   const [discardError, setDiscardError] = useState(false);
   const [imageError, setImageError] = useState('');
@@ -147,12 +169,15 @@ function ProfileEditForm({
     control,
     name: 'references',
   });
-  const { markSaved } = useUnsavedChanges({ dirty: isDirty, work: 'profile' });
+  const { markSaved } = useUnsavedChanges({
+    dirty: isDirty || metadataDirty || rawDirty,
+    work: 'profile',
+  });
   const { markUnsaved, markUnchanged } = draft;
   useEffect(() => {
-    if (isDirty) markUnsaved();
+    if (isDirty || metadataDirty || rawDirty) markUnsaved();
     else markUnchanged();
-  }, [isDirty, markUnsaved, markUnchanged]);
+  }, [isDirty, metadataDirty, rawDirty, markUnsaved, markUnchanged]);
   useEffect(() => {
     if (window.location.hash === '#profile-links') {
       linksHeading.current?.focus();
@@ -166,14 +191,48 @@ function ProfileEditForm({
   const picture: unknown = useWatch({ control, name: 'profileUrl' });
   const preview = useProfilePicturePreview(picture);
   const content = (data: ProfileEditInput) =>
-    profileEditContent(draft.draft?.values ?? published, data);
+    profileEditContent(
+      mergeProfileMetadata(
+        bodyBase,
+        Object.fromEntries(
+          Object.entries(extraTexts).map(([key, value]) => [
+            key,
+            JSON.parse(value),
+          ]),
+        ),
+      ),
+      data,
+    );
   const reviewPath = `/${currentLocale}/dreps/workflow/profile/update/step4`;
   const save = async (data: ProfileEditInput, review: boolean) => {
     if (imageError) {
       setShowSummary(true);
       return;
     }
-    if (!draft.draft && !hasProfileChanges(content(data), published)) {
+    let next: ReturnType<typeof content>;
+    try {
+      next = content(data);
+    } catch {
+      setMetadataErrors([m('invalidExtra')]);
+      setShowSummary(true);
+      requestAnimationFrame(() => summary.current?.focus());
+      return;
+    }
+    const issues = profileMetadataIssues(
+      profileMetadataDocument(next.values, sourceDocument),
+      limits,
+      draftOwner()?.network ?? NaN,
+    );
+    if (issues.length) {
+      setMetadataErrors(
+        issues.map((issue) => `${issue.field}: ${issue.message}`),
+      );
+      setShowSummary(true);
+      requestAnimationFrame(() => summary.current?.focus());
+      return;
+    }
+    setMetadataErrors([]);
+    if (!draft.draft && !metadataDirty && !hasProfileChanges(next, published)) {
       reset(data);
       markSaved();
       draft.markUnchanged();
@@ -181,10 +240,14 @@ function ProfileEditForm({
       return;
     }
     const result = await draft.save({
-      ...content(data),
+      ...next,
+      sourceDocument,
       baseHash: draft.draft?.baseHash ?? dRepToBeClaimedJsonLdHash ?? null,
     });
     if (!result) return;
+    setBodyBase(next.values);
+    setExtraTexts({});
+    setMetadataDirty(false);
     reset(data);
     markSaved();
     setShowSummary(false);
@@ -216,6 +279,12 @@ function ProfileEditForm({
       setDiscardError(true);
       return;
     }
+    setBodyBase(published);
+    setSourceDocument(profileMetadataEnvelope(dRepToBeClaimedJsonLd ?? {}));
+    setExtraTexts({});
+    setMetadataDirty(false);
+    setRawDirty(false);
+    setMetadataErrors([]);
     reset(profileEditDefaults(published));
     markSaved();
     setRestored(false);
@@ -225,6 +294,8 @@ function ProfileEditForm({
     setDiscardOpen(false);
   };
   const issues = errorLinks(errors);
+  for (const message of metadataErrors)
+    issues.push({ id: 'advanced-metadata', message });
   if (imageError) issues.push({ id: 'profileUrl', message: imageError });
   const time = draft.savedAt
     ? new Intl.DateTimeFormat(currentLocale, {
@@ -312,7 +383,7 @@ function ProfileEditForm({
   };
   let draftStatus = t('noChanges');
   if (draft.savedAt) draftStatus = t('savedAt', { time });
-  if (isDirty) draftStatus = t('unsaved');
+  if (isDirty || metadataDirty || rawDirty) draftStatus = t('unsaved');
   if (draft.state === 'failed') draftStatus = t('saveFailed');
   return (
     <div className="text-text-primary mx-auto flex w-full max-w-3xl min-w-0 flex-col gap-6 px-4 py-6 md:px-6">
@@ -352,12 +423,53 @@ function ProfileEditForm({
           </div>
         </div>
       )}
+      {rawOpen && (
+        <ProfileJsonLdEditor
+          document={profileMetadataDocument(
+            content(getValues()).values,
+            sourceDocument,
+          )}
+          limits={limits}
+          network={draftOwner()?.network ?? NaN}
+          onDirty={() => setRawDirty(true)}
+          onCancel={() => {
+            setRawOpen(false);
+            setRawDirty(false);
+            requestAnimationFrame(() => rawTrigger.current?.focus());
+          }}
+          onApply={(next) => {
+            const localImage = getValues('profileUrl');
+            const keepLocalImage = isJsonEqual(
+              next.body.image,
+              content(getValues()).values.image,
+            );
+            setImageError('');
+            setBodyBase(mergeProfileMetadata(next.body, {}));
+            setSourceDocument(profileMetadataEnvelope(next));
+            setExtraTexts({});
+            setMetadataDirty(true);
+            setRawDirty(false);
+            setRawOpen(false);
+            reset(
+              profileEditDefaults(
+                next.body,
+                keepLocalImage && localImage instanceof Blob
+                  ? localImage
+                  : undefined,
+              ),
+            );
+            setMetadataErrors([]);
+            requestAnimationFrame(() => rawTrigger.current?.focus());
+          }}
+        />
+      )}
       <form
+        hidden={rawOpen}
         id="profile_form"
         aria-labelledby="edit-profile-title"
         noValidate
         onSubmit={(event) => void submit(true)(event)}
-        className="flex min-w-0 flex-col gap-8"
+        className={rawOpen ? 'hidden' : 'flex min-w-0 flex-col gap-8'}
       >
         {showSummary && issues.length > 0 && (
           <div
@@ -378,7 +490,11 @@ function ProfileEditForm({
                     href={`#${id}`}
                     onClick={(event) => {
                       event.preventDefault();
-                      if (id === 'profileEmail' || id === 'paymentAddress')
+                      if (
+                        id === 'profileEmail' ||
+                        id === 'paymentAddress' ||
+                        id === 'advanced-metadata'
+                      )
                         setAdvancedOpen(true);
                       requestAnimationFrame(() =>
                         document.getElementById(id)?.focus(),
@@ -461,14 +577,78 @@ function ProfileEditForm({
           <details
             open={advancedOpen}
             onToggle={(event) => setAdvancedOpen(event.currentTarget.open)}
+            id="advanced-metadata"
+            tabIndex={-1}
             className="border-border-subtle rounded-large border p-4"
           >
             <summary className="type-label cursor-pointer">
               {t('advanced')}
             </summary>
             <div className="mt-5 flex flex-col gap-5">
-              {field('profileEmail', t('email'))}
-              {field('paymentAddress', t('payment'), false, t('paymentHelp'))}
+              {field('profileEmail', t('email'), false, m('public'))}
+              {field(
+                'paymentAddress',
+                t('payment'),
+                false,
+                `${t('paymentHelp')} ${m('public')}`,
+              )}
+              <p className="type-body-small text-text-secondary">
+                {m('compatibility')}
+              </p>
+              {Object.entries(bodyBase)
+                .filter(
+                  ([key]) =>
+                    ![
+                      'givenName',
+                      'email',
+                      'paymentAddress',
+                      'objectives',
+                      'motivations',
+                      'qualifications',
+                      'references',
+                      'image',
+                    ].includes(key),
+                )
+                .map(([key, value], index) => (
+                  <Field key={key} className="flex min-w-0 flex-col gap-2">
+                    <FieldLabel className="type-label break-all">
+                      {m('extraLabel', { field: key })}
+                    </FieldLabel>
+                    <Textarea
+                      id={`extra-${index}`}
+                      name={`extra-${key}`}
+                      spellCheck={false}
+                      rows={4}
+                      value={extraTexts[key] ?? JSON.stringify(value, null, 2)}
+                      onChange={(event) => {
+                        setExtraTexts((current) => ({
+                          ...current,
+                          [key]: event.target.value,
+                        }));
+                        setMetadataDirty(true);
+                      }}
+                      className={`${inputBase} rounded-medium min-h-24 resize-y p-3 font-mono`}
+                    />
+                    <FieldDescription className="type-caption text-text-secondary">
+                      {m('jsonValue')}
+                    </FieldDescription>
+                  </Field>
+                ))}
+              <Button
+                ref={rawTrigger}
+                variant="secondary"
+                onClick={() => {
+                  try {
+                    content(getValues());
+                    setRawOpen(true);
+                  } catch {
+                    setMetadataErrors([m('invalidExtra')]);
+                    setShowSummary(true);
+                  }
+                }}
+              >
+                {m('editJson')}
+              </Button>
             </div>
           </details>
         </fieldset>

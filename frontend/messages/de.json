@@ -1044,5 +1044,23 @@
     "discardBody": "Dies entfernt nur den auf diesem Gerät gespeicherten Entwurf. Das veröffentlichte Profil wird nicht geändert.",
     "keep": "Entwurf behalten",
     "discardFailed": "Der Entwurf konnte nicht verworfen werden. Versuche es erneut."
+  },
+  "profileMetadata": {
+    "editorTitle": "JSON-LD-Editor",
+    "compatibility": "Felder außerhalb des Standards werden von anderen Tools möglicherweise nicht angezeigt. Die Kompatibilität mit GovTool wurde nicht geprüft.",
+    "unsigned": "Hier wird nur ein lokaler, unsignierter Entwurf gespeichert. Veröffentlichte Autorensignaturen werden nicht übernommen. Hier wird nichts signiert oder hochgeladen.",
+    "checkJson": "JSON-LD-Dokument prüfen",
+    "document": "JSON-LD-Dokument",
+    "limit": "Die gesamte Datei darf höchstens {max} UTF-8-Bytes enthalten.",
+    "apply": "JSON-LD-Änderungen übernehmen",
+    "cancel": "JSON-LD-Bearbeitung abbrechen",
+    "policyError": "Profillimits können nicht geladen werden. Bitte erneut versuchen.",
+    "retry": "Erneut versuchen",
+    "loading": "Metadaten-Editor wird geladen…",
+    "editJson": "Als JSON-LD bearbeiten",
+    "public": "Optional. Diese Angaben werden veröffentlicht und können kopiert werden.",
+    "extraLabel": "{field} (JSON-Wert)",
+    "jsonValue": "Als JSON-Wert bearbeiten. Text in Anführungszeichen setzen; Objekte und Arrays bleiben erhalten.",
+    "invalidExtra": "Ein zusätzliches Feld enthält ungültiges JSON. Den JSON-Wert unter Erweitert korrigieren."
   }
 }

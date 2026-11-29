@@ -1044,5 +1044,23 @@
     "discardBody": "这只会删除保存在此设备上的草稿，不会更改已发布的个人资料。",
     "keep": "保留草稿",
     "discardFailed": "无法丢弃草稿。请重试。"
+  },
+  "profileMetadata": {
+    "editorTitle": "JSON-LD 编辑器",
+    "compatibility": "非标准字段可能不会在其他工具中显示。尚未验证与 GovTool 的兼容性。",
+    "unsigned": "此处仅保存未签名的本地草稿。不会保留已发布的作者签名。此处不会签名或上传。",
+    "checkJson": "检查 JSON-LD 文档",
+    "document": "JSON-LD 文档",
+    "limit": "整个文件不得超过 {max} 个 UTF-8 字节。",
+    "apply": "应用 JSON-LD 更改",
+    "cancel": "取消 JSON-LD 编辑",
+    "policyError": "无法加载个人资料限制。请重试。",
+    "retry": "重试",
+    "loading": "正在加载元数据编辑器…",
+    "editJson": "以 JSON-LD 编辑",
+    "public": "可选。此处的所有内容都将公开，并可被复制。",
+    "extraLabel": "{field}（JSON 值）",
+    "jsonValue": "以 JSON 值编辑。文本需加引号；对象和数组将保留。",
+    "invalidExtra": "附加字段包含无效的 JSON。请在高级设置中更正其 JSON 值，然后继续。"
   }
 }

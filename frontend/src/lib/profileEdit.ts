@@ -1,48 +1,23 @@
 import { z } from 'zod';
-import { bech32 } from 'bech32';
-import { addressBech32ToHex } from './cardano/address';
+import {
+  isProfileLink,
+  isProfilePaymentAddress,
+} from './profileMetadataValidation';
+export {
+  isProfileLink,
+  isProfilePaymentAddress,
+} from './profileMetadataValidation';
 import {
   createProfileFormSchema,
   limitedText,
   profileImageIssues,
   type ProfileLimits,
 } from './profileLimits';
-import { profileFormDraft, profileFormRestore } from './profileForm';
+import { profileFormRestore } from './profileForm';
+import { mergeProfileMetadata, metadataText } from './profileMetadataMerge';
+import { isJsonEqual } from './isJsonEqual';
 import type { ProfileDraftValues } from './profileDraft';
 import type { ProfileEditInput } from './profileEdit.types';
-
-export function isProfileLink(uri: string, schemes: string[]) {
-  try {
-    const url = new URL(uri);
-    return (
-      schemes.includes(url.protocol) &&
-      /^\w+:\/\//.test(uri) &&
-      !!url.hostname &&
-      !url.username &&
-      !url.password &&
-      !/[\u0000-\u0020\u007f]/.test(uri)
-    );
-  } catch {
-    return false;
-  }
-}
-
-export function isProfilePaymentAddress(value: string, network: number) {
-  if (!value) return true;
-  if (network !== 0 && network !== 1) return false;
-  try {
-    const hex = addressBech32ToHex(value);
-    const header = parseInt(hex.slice(0, 2), 16);
-    const prefix = bech32.decode(value, 1023).prefix;
-    return (
-      header >> 4 <= 7 &&
-      (header & 15) === network &&
-      prefix === (network === 1 ? 'addr' : 'addr_test')
-    );
-  } catch {
-    return false;
-  }
-}
 
 export function createProfileEditSchema(
   limits: ProfileLimits,
@@ -72,6 +47,7 @@ export function createProfileEditSchema(
       references: z
         .array(
           z.object({
+            original: z.record(z.string(), z.unknown()).optional(),
             label: limitedText(limits.linkLabelCharacters).refine(
               (value) => !!value.trim(),
               'Link label is required',
@@ -82,7 +58,19 @@ export function createProfileEditSchema(
             ),
           }),
         )
-        .max(limits.linksPerKind, `Use at most ${limits.linksPerKind} links`),
+        .superRefine((refs, ctx) => {
+          const identities = refs.filter(
+            (ref) => ref.original?.['@type'] === 'Identity',
+          ).length;
+          if (
+            identities > limits.linksPerKind ||
+            refs.length - identities > limits.linksPerKind
+          )
+            ctx.addIssue({
+              code: 'custom',
+              message: `Use at most ${limits.linksPerKind} links of each kind`,
+            });
+        }),
     });
 }
 
@@ -109,8 +97,9 @@ export function profileEditDefaults(
     profileUrl: restored.profileUrl,
     references: Array.isArray(values.references)
       ? values.references.map((ref) => ({
-          label: String(ref.label ?? ''),
-          uri: String(ref.uri ?? ''),
+          original: ref,
+          label: metadataText(ref.label) ?? '',
+          uri: metadataText(ref.uri) ?? '',
         }))
       : [],
   };
@@ -120,22 +109,39 @@ export function profileEditContent(
   base: ProfileDraftValues,
   data: ProfileEditInput,
 ): { values: ProfileDraftValues; image: Blob | null } {
-  const content = profileFormDraft(base, {
-    ...data,
-    profileBio: typeof base.bio === 'string' ? base.bio : undefined,
-  });
-  return {
-    ...content,
-    values: {
-      ...content.values,
-      ...(data.references.length || Array.isArray(base.references)
-        ? {
-            references: data.references.map(({ label, uri }) => ({
-              label,
-              uri,
-            })),
-          }
-        : {}),
-    },
-  };
+  const defaults = profileEditDefaults(base);
+  const changes: ProfileDraftValues = {};
+  for (const [field, key] of Object.entries({
+    profileName: 'givenName',
+    profileEmail: 'email',
+    paymentAddress: 'paymentAddress',
+    objectives: 'objectives',
+    motivations: 'motivations',
+    qualifications: 'qualifications',
+  })) {
+    if (
+      data[field] !== defaults[field] &&
+      !(
+        field === 'profileName' &&
+        data.profileName === defaults.profileName.trim()
+      )
+    )
+      changes[key] = data[field];
+  }
+  const picked: unknown = data.profileUrl;
+  let image: Blob | null = null;
+  if (picked instanceof Blob) image = picked;
+  else if (picked instanceof FileList) image = picked[0] ?? null;
+  if (!image && picked !== defaults.profileUrl && typeof picked === 'string')
+    changes.image = { ...(base.image as object), contentUrl: picked };
+  if (!isJsonEqual(data.references, defaults.references))
+    changes.references = data.references.map(({ label, uri, original }) =>
+      // New links get the CIP-100 reference type the publisher always used.
+      mergeProfileMetadata(original ?? { '@type': 'Other' }, {
+        ...(label !== (metadataText(original?.label) ?? '') ? { label } : {}),
+        ...(uri !== (metadataText(original?.uri) ?? '') ? { uri } : {}),
+      }),
+    );
+
+  return { values: mergeProfileMetadata(base, changes), image };
 }

@@ -20,7 +20,6 @@ export default [
   'src/components/atoms/HoverChip.tsx',
   'src/components/atoms/MarkdownParser.tsx',
   'src/components/atoms/MenuDropDown.tsx',
-  'src/components/atoms/MetadataEditor.tsx',
   'src/components/atoms/PostSubmitArea.tsx',
   'src/components/atoms/ProfileSubmitArea.tsx',
   'src/components/atoms/ProposalContentOverlay.tsx',

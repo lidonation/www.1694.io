@@ -1,354 +1,138 @@
 'use client';
+import { useEffect, useState } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
 import { useProfileDraft } from '@/hooks/useProfileDraft';
-import React, { useState } from 'react';
-import { ModalWrapper } from './modal/ModalWrapper';
-import { HtmlTooltip } from './HoverChip';
-import Button from './Button';
+import { useUnsavedChanges } from '@/hooks/useUnsavedChanges';
+import { isJsonEqual } from '@/lib/isJsonEqual';
+import { downloadTextFile } from '@/lib/jsonutils';
+import { draftOwner } from '@/lib/accountDrafts';
+import { getProfileLimits, type ProfileLimits } from '@/lib/profileLimits';
 import {
-  PROFILE_DRAFT_SAVE_FAILED,
-  downloadProfileDraft,
-} from '@/lib/profileDraft';
-import ProfileDraftStatus from './ProfileDraftStatus';
-import { useGlobalNotifications } from '@/context/globalNotificationContext';
-import {
-  CircularProgress,
-  Accordion,
-  AccordionSummary,
-  AccordionDetails,
-} from '@mui/material';
-import { createRowId } from '@/lib/createRowId';
+  profileMetadataDocument,
+  profileMetadataEnvelope,
+} from '@/lib/profileMetadataMerge';
+import { Modal } from '@/components/ui/Modal';
+import { Button } from '@/components/ui/Button';
+import { ProfileJsonLdEditor } from './ProfileJsonLdEditor';
 
-const IMMUTABLE_KEYS = ['givenName'];
-const HIDDEN_KEYS = ['references', 'image'];
-const MetadataEditor = ({
+export default function MetadataEditor({
   onClose,
-  initialMetadata = null,
+  initialDocument,
   onSuccessfulSubmit,
   drepId,
   baseHash = null,
-}) => {
+}: {
+  onClose: () => void;
+  initialDocument?: Record<string, unknown> | null;
+  onSuccessfulSubmit: () => void;
+  drepId?: string | null;
+  baseHash?: string | null;
+}) {
+  const t = useTranslations('profileMetadata');
+  const e = useTranslations('profileEdit');
+  const locale = useLocale();
   const draft = useProfileDraft(drepId);
-  const [metadata, setMetadata] = useState([]);
-  const [references, setReferences] = useState([]);
-  const [imageData, setImageData] = useState(null);
-  const [isSaving, setIsSaving] = useState(false);
-  const [errors, setErrors] = useState({});
-  const { addErrorAlert, addSuccessAlert } = useGlobalNotifications();
-  // Reset the editable rows whenever a different initial document arrives
-  // (adjusted during render; the first render sees undefined !== null/value).
-  const [loadedMetadata, setLoadedMetadata] = useState(undefined);
-  if (loadedMetadata !== initialMetadata) {
-    setLoadedMetadata(initialMetadata);
-    if (initialMetadata === null) {
-      setMetadata(
-        IMMUTABLE_KEYS.map((key) => ({ id: createRowId(), key, value: '' })),
-      );
-      setReferences([]);
-    } else {
-      const referencesData = initialMetadata.find(
-        (item) => item.key === 'references',
-      );
-      const initialImage = initialMetadata.find((item) => item.key === 'image');
-      if (referencesData) setReferences(referencesData.value);
-      if (initialImage) setImageData(initialImage.value);
-      setMetadata(
-        initialMetadata.filter((item) => !HIDDEN_KEYS.includes(item.key)),
-      );
-    }
-  }
-
-  const handleChange = (id, field, value) => {
-    draft.markUnsaved();
-    setMetadata(
-      metadata.map((item) =>
-        item.id === id ? { ...item, [field]: value } : item,
-      ),
-    );
-
-    if (errors[id] && errors[id][field]) {
-      setErrors({ ...errors, [id]: { ...errors[id], [field]: null } });
-    }
+  const [limits, setLimits] = useState<ProfileLimits | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [dirty, setDirty] = useState(false);
+  const [latestText, setLatestText] = useState('');
+  const { markSaved } = useUnsavedChanges({ dirty, work: 'profile' });
+  const load = () => {
+    setFailed(false);
+    void getProfileLimits().then(setLimits, () => setFailed(true));
   };
-
-  const handleAddNew = () => {
-    const newItem = { id: createRowId(), key: '', value: '' };
-    draft.markUnsaved();
-    setMetadata([...metadata, newItem]);
-  };
-
-  const handleDelete = (id) => {
-    const itemToDelete = metadata.find((item) => item.id === id);
-    if (IMMUTABLE_KEYS.includes(itemToDelete.key)) {
-      return;
-    }
-    draft.markUnsaved();
-    setMetadata(metadata.filter((item) => item.id !== id));
-    const { [id]: _, ...restErrors } = errors as any;
-    setErrors(restErrors);
-  };
-
-  const handleAddReference = () => {
-    draft.markUnsaved();
-    setReferences([...references, { id: createRowId(), key: '', value: '' }]);
-  };
-
-  const handleReferenceChange = (id, field, value) => {
-    draft.markUnsaved();
-    setReferences(
-      references.map((item) =>
-        item.id === id ? { ...item, [field]: value } : item,
-      ),
-    );
-  };
-
-  const handleDeleteReference = (id) => {
-    draft.markUnsaved();
-    setReferences(references.filter((item) => item.id !== id));
-  };
-
-  const draftValues = () => ({
-    ...Object.fromEntries(metadata.map((item) => [item.key, item.value])),
-    references: references.map(({ key, value }) => ({
-      label: key,
-      uri: value,
-    })),
-    ...(imageData ? { image: imageData } : {}),
-  });
-
-  const validateAndSave = async () => {
-    const newErrors = {};
-    let hasErrors = false;
-
-    metadata.forEach((item) => {
-      newErrors[item.id] = {};
-
-      if (!item.key.trim()) {
-        newErrors[item.id].key = 'Key cannot be empty';
-        hasErrors = true;
-      } else if (/\s/.test(item.key)) {
-        newErrors[item.id].key = 'Key cannot contain spaces';
-        hasErrors = true;
-      }
-
-      if (!item.value.trim()) {
-        newErrors[item.id].value = 'Value cannot be empty';
-        hasErrors = true;
-      }
+  useEffect(() => {
+    void getProfileLimits().then(setLimits, () => setFailed(true));
+  }, []);
+  const document = profileMetadataDocument(
+    draft.draft?.values ??
+      (initialDocument?.body as Record<string, unknown>) ??
+      {},
+    draft.draft?.sourceDocument ?? initialDocument,
+  );
+  let status = e('noChanges');
+  if (draft.state === 'saved' && draft.savedAt)
+    status = e('savedAt', {
+      time: new Intl.DateTimeFormat(locale, {
+        hour: '2-digit',
+        minute: '2-digit',
+      }).format(draft.savedAt),
     });
-
-    references.forEach((item) => {
-      if (!item.key.trim() || !item.value.trim()) {
-        newErrors[item.id] = {
-          key: 'Both key and value are required for references',
-        };
-        hasErrors = true;
-      }
-    });
-
-    setErrors(newErrors);
-    if (hasErrors) return;
-    setIsSaving(true);
-    const saved = await draft.save({
-      values: draftValues(),
-      image: draft.draft?.image,
-      baseHash: draft.draft?.baseHash ?? baseHash,
-    });
-    setIsSaving(false);
-    if (!saved) {
-      addErrorAlert(PROFILE_DRAFT_SAVE_FAILED);
-      return;
-    }
-    addSuccessAlert('Draft saved');
-    onSuccessfulSubmit();
-    onClose();
-  };
-
-  const modalContent = (
-    <div className="flex max-h-[550px] flex-col gap-2 overflow-auto">
-      <div className="flex flex-col gap-4">
-        <h2 className="text-xl font-bold">Edit Metadata</h2>
-        <ProfileDraftStatus
-          state={draft.state}
-          savedAt={draft.savedAt}
-          onDownload={() => downloadProfileDraft(draftValues())}
-        />
-        <div>
-          {metadata &&
-            metadata.map(({ id, key, value }, index) => (
-              <div key={index} className="mb-4">
-                <div className="my-2 flex w-full items-center gap-2">
-                  <div className="my-2 flex w-full flex-col gap-2">
-                    <input
-                      type="text"
-                      value={key}
-                      onChange={(e) => handleChange(id, 'key', e.target.value)}
-                      placeholder="Key"
-                      disabled={IMMUTABLE_KEYS.includes(key)}
-                      className="flex-grow rounded border p-2"
-                    />
-                    <textarea
-                      value={value}
-                      onChange={(e) =>
-                        handleChange(id, 'value', e.target.value)
-                      }
-                      placeholder="Value"
-                      className="flex-grow rounded border p-2"
-                    />
-                  </div>
-
-                  <div
-                    onClick={() => handleDelete(id)}
-                    aria-label="delete"
-                    className={`h-5 w-5 ${IMMUTABLE_KEYS.includes(key) ? 'pointer-events-none' : 'cursor-pointer'}`}
-                  >
-                    <img
-                      src="/svgs/trash.svg"
-                      alt="delete"
-                      className="h-5 w-5"
-                    />
-                  </div>
-                  {errors[id] && (errors[id].key || errors[id].value) && (
-                    <HtmlTooltip
-                      title={
-                        <div className="text-sm text-red-500">
-                          {errors[id].key && <p>{errors[id].key}</p>}
-                          {errors[id].value && <p>{errors[id].value}</p>}
-                        </div>
-                      }
-                      arrow
-                      placement="top"
-                    >
-                      <img
-                        src="/svgs/alert-circle.svg"
-                        alt="error"
-                        className="h-5 w-5"
-                      />
-                    </HtmlTooltip>
-                  )}
-                </div>
-              </div>
-            ))}
-
-          <Accordion defaultExpanded>
-            <AccordionSummary
-              expandIcon={
-                <img
-                  src="/svgs/chevron-down.svg"
-                  alt="expand"
-                  className="h-5 w-5"
-                />
-              }
-            >
-              <h3>References</h3>
-            </AccordionSummary>
-            <AccordionDetails>
-              {references &&
-                references.map(({ id, key, value }, index) => (
-                  <div key={index} className="mb-4">
-                    <div className="my-2 flex items-center gap-2">
-                      <div className="my-2 flex w-full flex-col gap-2">
-                        <input
-                          type="text"
-                          value={key}
-                          onChange={(e) =>
-                            handleReferenceChange(id, 'key', e.target.value)
-                          }
-                          placeholder="Key (e.g., twitter)"
-                          className="flex-grow rounded border p-2"
-                        />
-                        <textarea
-                          value={value}
-                          onChange={(e) =>
-                            handleReferenceChange(id, 'value', e.target.value)
-                          }
-                          placeholder="Value (e.g., https://x.com/username)"
-                          className="flex-grow rounded border p-2"
-                        />
-                      </div>
-                      <div
-                        onClick={() => handleDeleteReference(id)}
-                        aria-label="delete"
-                        className="cursor-pointer"
-                      >
-                        <img
-                          src="/svgs/trash.svg"
-                          alt="delete"
-                          className="h-5 w-5"
-                        />
-                      </div>
-                      {errors[id] && (
-                        <HtmlTooltip
-                          title={
-                            <div className="text-sm text-red-500">
-                              <p>{errors[id].key}</p>
-                            </div>
-                          }
-                          arrow
-                          placement="top"
-                        >
-                          <img
-                            src="/svgs/alert-circle.svg"
-                            alt="error"
-                            className="h-5 w-5"
-                          />
-                        </HtmlTooltip>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              <Button
-                handleClick={handleAddReference}
-                aria-valuetext="add reference"
-                className="flex w-full items-center gap-3 rounded-xl border border-dotted shadow-md"
-                bgcolor="transparent"
-                variant="outlined"
-              >
-                <img
-                  src="/svgs/circle-plus.svg"
-                  alt="add"
-                  className="h-5 w-5"
-                />
-                <p>Add reference</p>
-              </Button>
-            </AccordionDetails>
-          </Accordion>
-        </div>
-        <div className="mb-2 flex w-full">
-          <Button
-            handleClick={handleAddNew}
-            aria-valuetext="add"
-            className="flex w-full items-center gap-3 rounded-xl border border-dotted shadow-md"
-            bgcolor="transparent"
-            variant="outlined"
-          >
-            <img src="/svgs/circle-plus.svg" alt="add" className="h-5 w-5" />
-            <p>Add another</p>
-          </Button>
-        </div>
-        <div className="flex flex-row justify-end gap-2">
-          <div className="flex justify-end gap-2">
-            <Button handleClick={onClose}>Cancel</Button>
-            <Button handleClick={validateAndSave} disabled={isSaving}>
-              {isSaving ? <CircularProgress size={20} /> : 'Save'}
-            </Button>
-          </div>
-        </div>
+  if (draft.state === 'unsaved') status = e('unsaved');
+  if (draft.state === 'failed') status = e('saveFailed');
+  let content = <p role="status">{t('loading')}</p>;
+  if (failed)
+    content = (
+      <div role="alert">
+        <p>{t('policyError')}</p>
+        <Button onClick={load}>{t('retry')}</Button>
       </div>
-    </div>
-  );
-
+    );
+  else if (limits && draft.ready)
+    content = (
+      <ProfileJsonLdEditor
+        document={document}
+        onTextChange={setLatestText}
+        limits={limits}
+        network={draftOwner()?.network ?? NaN}
+        onDirty={() => {
+          setDirty(true);
+          draft.markUnsaved();
+        }}
+        onCancel={() => {
+          setDirty(false);
+          markSaved();
+          draft.markUnchanged();
+          onClose();
+        }}
+        onApply={async (next) => {
+          const saved = await draft.save({
+            values: next.body,
+            sourceDocument: profileMetadataEnvelope(next),
+            image: isJsonEqual(next.body.image, document.body.image)
+              ? draft.draft?.image
+              : undefined,
+            baseHash: draft.draft?.baseHash ?? baseHash,
+          });
+          if (!saved) return;
+          markSaved();
+          setDirty(false);
+          onSuccessfulSubmit();
+          onClose();
+        }}
+      />
+    );
   return (
-    <ModalWrapper
-      onClose={onClose}
-      sx={{
-        minWidth: '80%',
-        minHeight: '80%',
+    <Modal
+      open
+      onOpenChange={(open) => {
+        if (!open && !dirty) onClose();
       }}
-      variant="modal"
-      hideCloseButton
-      children={modalContent}
-    />
+      dismissible={!dirty}
+      hideCloseButton={dirty}
+      title={t('editorTitle')}
+      size="wallet"
+    >
+      <div className="type-body-small text-text-secondary mb-4 flex flex-col gap-2">
+        <p role="status" aria-label={e('draftStatus')}>
+          {status}
+        </p>
+        <p>{e('deviceNotice')}</p>
+        {draft.state === 'failed' && (
+          <Button
+            variant="text"
+            onClick={() =>
+              downloadTextFile(
+                latestText || JSON.stringify(document, null, 2),
+                'profile-draft-jsonld',
+              )
+            }
+          >
+            {e('download')}
+          </Button>
+        )}
+      </div>
+      {content}
+    </Modal>
   );
-};
-
-export default MetadataEditor;
+}

@@ -99,21 +99,28 @@ type ProfileDocument = Awaited<
 /** The unsigned document a draft would publish, for review; null without one. */
 export function useProfileDraftDocument(
   values?: ProfileDraftValues | null,
+  sourceDocument?: Record<string, unknown>,
 ): ProfileDocument | null {
   const [built, setBuilt] = useState<{
     values: ProfileDraftValues;
+    sourceDocument?: Record<string, unknown>;
     document: ProfileDocument | null;
   } | null>(null);
   useEffect(() => {
     if (!values) return;
     let current = true;
-    buildProfileDocument(values).then(
-      ({ jsonld }) => current && setBuilt({ values, document: jsonld }),
-      () => current && setBuilt({ values, document: null }),
+    buildProfileDocument(values, sourceDocument).then(
+      ({ jsonld }) =>
+        current && setBuilt({ values, sourceDocument, document: jsonld }),
+      () => current && setBuilt({ values, sourceDocument, document: null }),
     );
     return () => {
       current = false;
     };
-  }, [values]);
-  return values && built?.values === values ? built.document : null;
+  }, [values, sourceDocument]);
+  return values &&
+    built?.values === values &&
+    built.sourceDocument === sourceDocument
+    ? built.document
+    : null;
 }

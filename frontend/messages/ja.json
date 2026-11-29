@@ -1044,5 +1044,23 @@
     "discardBody": "この端末に保存された下書きのみを削除します。公開済みのプロフィールは変更されません。",
     "keep": "下書きを保持",
     "discardFailed": "下書きを破棄できませんでした。もう一度お試しください。"
+  },
+  "profileMetadata": {
+    "editorTitle": "JSON-LDエディター",
+    "compatibility": "標準外のフィールドは他のツールで表示されない場合があります。GovToolとの互換性は未検証です。",
+    "unsigned": "ここでは署名のないローカル下書きのみ保存します。公開済みの著者署名は引き継ぎません。署名やアップロードは行いません。",
+    "checkJson": "JSON-LD文書を確認",
+    "document": "JSON-LD文書",
+    "limit": "ファイル全体はUTF-8で{max}バイト以下である必要があります。",
+    "apply": "JSON-LDの変更を適用",
+    "cancel": "JSON-LDの編集をキャンセル",
+    "policyError": "プロフィールの制限を読み込めません。再試行してください。",
+    "retry": "再試行",
+    "loading": "メタデータエディターを読み込み中…",
+    "editJson": "JSON-LDとして編集",
+    "public": "任意。ここに入力した情報は公開され、コピーされる可能性があります。",
+    "extraLabel": "{field}（JSON値）",
+    "jsonValue": "JSON値として編集します。文字列は引用符で囲んでください。オブジェクトと配列は保持されます。",
+    "invalidExtra": "追加フィールドに無効なJSONがあります。詳細設定でJSON値を修正してください。"
   }
 }

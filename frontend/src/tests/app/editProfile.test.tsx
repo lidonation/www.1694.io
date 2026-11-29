@@ -276,7 +276,9 @@ test('an eighth link is reported at the Links section instead of silently droppi
   await name();
   fireEvent.click(screen.getByRole('button', { name: 'Review changes' }));
   await screen.findByRole('alert', { name: 'Check your details' });
-  const error = screen.getByRole('link', { name: 'Use at most 7 links' });
+  const error = screen.getByRole('link', {
+    name: 'Use at most 7 links of each kind',
+  });
   fireEvent.click(error);
   await waitFor(() =>
     expect(document.getElementById('references')).toHaveFocus(),

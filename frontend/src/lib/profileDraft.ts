@@ -19,6 +19,7 @@ export type ProfileDraftValues = Record<string, unknown>;
 
 export type ProfileDraft = {
   values: ProfileDraftValues;
+  sourceDocument?: Record<string, unknown>;
   image?: Blob;
   /** Hash of the published metadata this draft was started from. */
   baseHash: string | null;
@@ -97,11 +98,19 @@ function update(scope: ProfileDraftScope, next: Partial<ProfileDraftSnapshot>) {
 export function profileDraftValues(
   values: ProfileDraftValues,
 ): ProfileDraftValues {
-  return JSON.parse(
-    JSON.stringify(values, (key, value) =>
-      SIGNING_FIELDS.includes(key) ? undefined : value,
-    ),
-  );
+  const clean = (value: unknown): unknown => {
+    if (Array.isArray(value)) return value.map(clean);
+    if (!value || typeof value !== 'object') return value;
+    return Object.fromEntries(
+      Object.entries(value)
+        .filter(([key]) => !SIGNING_FIELDS.includes(key))
+        .map(([key, child]) => [
+          key,
+          key === '@context' ? child : clean(child),
+        ]),
+    );
+  };
+  return JSON.parse(JSON.stringify(clean(values)));
 }
 
 export function subscribeProfileDrafts(listener: () => void) {
@@ -145,6 +154,7 @@ export async function saveProfileDraft(
   scope: ProfileDraftScope,
   input: {
     values: ProfileDraftValues;
+    sourceDocument?: Record<string, unknown>;
     image?: Blob | null;
     baseHash: string | null;
   },
@@ -154,6 +164,9 @@ export async function saveProfileDraft(
       throw new Error('The draft belongs to another account or network');
     const draft: ProfileDraft = {
       values: profileDraftValues(input.values),
+      ...(input.sourceDocument
+        ? { sourceDocument: profileDraftValues(input.sourceDocument) }
+        : {}),
       baseHash: input.baseHash,
       savedAt: Date.now(),
       ...(input.image ? { image: input.image } : {}),

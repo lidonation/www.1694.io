@@ -1044,5 +1044,23 @@
     "discardBody": "Hii inaondoa tu rasimu iliyohifadhiwa kwenye kifaa hiki. Haibadilishi wasifu uliochapishwa.",
     "keep": "Hifadhi rasimu",
     "discardFailed": "Rasimu haikuweza kufutwa. Jaribu tena."
+  },
+  "profileMetadata": {
+    "editorTitle": "Kihariri cha JSON-LD",
+    "compatibility": "Sehemu zisizo katika kiwango huenda zisionyeshwe na zana nyingine. Utangamano na GovTool haujathibitishwa.",
+    "unsigned": "Hapa huhifadhiwa rasimu ya ndani isiyotiwa saini tu. Saini za waandishi zilizochapishwa hazihamishwi. Hakuna kinachotiwa saini au kupakiwa hapa.",
+    "checkJson": "Kagua hati ya JSON-LD",
+    "document": "Hati ya JSON-LD",
+    "limit": "Faili nzima lazima isiwe zaidi ya baiti {max} za UTF-8.",
+    "apply": "Tumia mabadiliko ya JSON-LD",
+    "cancel": "Ghairi uhariri wa JSON-LD",
+    "policyError": "Imeshindikana kupakia vikomo vya wasifu. Jaribu tena.",
+    "retry": "Jaribu tena",
+    "loading": "Inapakia kihariri cha metadata…",
+    "editJson": "Hariri kama JSON-LD",
+    "public": "Si lazima. Chochote hapa huchapishwa na kinaweza kunakiliwa.",
+    "extraLabel": "{field} (thamani ya JSON)",
+    "jsonValue": "Hariri kama thamani ya JSON. Weka maandishi ndani ya alama za kunukuu; objekti na safu huhifadhiwa.",
+    "invalidExtra": "Sehemu ya ziada ina JSON isiyo sahihi. Sahihisha thamani yake katika sehemu ya Kina kabla ya kuendelea."
   }
 }

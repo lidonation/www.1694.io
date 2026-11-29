@@ -1,3 +1,4 @@
+import { metadataText } from './profileMetadataMerge';
 import { isJsonEqual } from './isJsonEqual';
 import type { ProfileFormInput } from './profileLimits';
 import type { ProfileDraftValues } from './profileDraft';
@@ -40,8 +41,7 @@ export function profileFormDraft(
   return { values, image };
 }
 
-const text = (value: unknown) =>
-  typeof value === 'string' ? value : undefined;
+const text = metadataText;
 
 /** Form fields for stored or published values; the picture is handled apart. */
 export function profileFormFields(

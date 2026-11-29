@@ -46,7 +46,11 @@ const SubmitMetadataModal = ({
   const isProfileUpdate = metadataType === 'drepUpdate';
   const draft = useProfileDraft(isProfileUpdate ? drepId : null);
   const stored = draft.draft;
-  const uploadedPicture = useRef<{ contentUrl: string; sha256: string }>(null);
+  const uploadedPicture = useRef<{
+    '@type': 'ImageObject';
+    contentUrl: string;
+    sha256: string;
+  }>(null);
   const [isPreparing, setIsPreparing] = useState(false);
   const {
     activeWallet,
@@ -89,7 +93,10 @@ const SubmitMetadataModal = ({
       }
       // A new picture is uploaded only by the explicit action below.
       if (!stored || stored.image) return;
-      const document = await buildProfileDocument(stored.values);
+      const document = await buildProfileDocument(
+        stored.values,
+        stored.sourceDocument,
+      );
       if (!current) return;
       setJsonld(document.jsonld);
       setJsonHash(document.jsonHash);
@@ -112,17 +119,26 @@ const SubmitMetadataModal = ({
         const { ipfs_hash }: IPFSResponse = await postAddAttachmentToIPFS({
           attachment,
         });
+        // CIP-119 images are schema.org ImageObjects.
         uploadedPicture.current = {
+          '@type': 'ImageObject',
           contentUrl: `${urls.ipfsGateway}/ipfs/${ipfs_hash}`,
           sha256: await sha256(stored.image as File),
         };
       }
       const values = { ...stored.values, image: uploadedPicture.current };
-      const document = await buildProfileDocument(values);
+      const document = await buildProfileDocument(
+        values,
+        stored.sourceDocument,
+      );
       setJsonld(document.jsonld);
       setJsonHash(document.jsonHash);
       // The picture is uploaded once: the draft now points at the upload.
-      await draft.save({ values, baseHash: stored.baseHash });
+      await draft.save({
+        values,
+        sourceDocument: stored.sourceDocument,
+        baseHash: stored.baseHash,
+      });
     } catch (error) {
       addErrorAlert(
         profileRequestMessage(error, 'The picture could not be uploaded.'),

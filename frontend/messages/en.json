@@ -1044,5 +1044,23 @@
     "discardBody": "This removes only the draft saved on this device. It does not change the published profile.",
     "keep": "Keep draft",
     "discardFailed": "The draft could not be discarded. Try again."
+  },
+  "profileMetadata": {
+    "editorTitle": "JSON-LD editor",
+    "compatibility": "Fields outside the standard may not be shown by other tools. Compatibility with GovTool has not been verified.",
+    "unsigned": "This editor saves a local, unsigned draft only. Published author signatures are not carried over to edited metadata. Nothing is signed or uploaded here.",
+    "checkJson": "Check the JSON-LD document",
+    "document": "JSON-LD document",
+    "limit": "The whole file must be at most {max} UTF-8 bytes.",
+    "apply": "Apply JSON-LD changes",
+    "cancel": "Cancel JSON-LD editing",
+    "policyError": "Cannot load profile limits. Please try again.",
+    "retry": "Try again",
+    "loading": "Loading metadata editor…",
+    "editJson": "Edit as JSON-LD",
+    "public": "Optional. Anything here is published and can be copied.",
+    "extraLabel": "{field} (JSON value)",
+    "jsonValue": "Edit as a JSON value. Keep quotes around text; objects and arrays are preserved.",
+    "invalidExtra": "An extra field contains invalid JSON. Correct its JSON value in Advanced before continuing."
   }
 }

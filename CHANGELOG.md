@@ -24,6 +24,8 @@ changes.
 
 ### Added
 
+- Advanced profile metadata and a secondary JSON-LD editor preserve untouched JSON values, literals, extensions and context across scoped drafts, Review and export. Parse-line/schema-field errors and whole-file limits block invalid edits; editing never signs or uploads (#312).
+
 - Profile ownership uses the shared six-state band, scoped unpublished-draft notices and confirmed local-only discard. Editing leaves the public page; the old inline editor and owner sidebar are no longer rendered (#307).
 
 - Unified owner Edit profile: details and links on one page, shared-limit validation, optional payment without a wallet default, scoped save/restore/discard, two-step progress, fresh owner access, active-locale redirects and unsaved-work protection. Draft translations in all six locales; live wallet and community acceptance remain open (#311).
