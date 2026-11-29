@@ -1329,6 +1329,24 @@
     "whileDelegatedTo": "Wakati wa kukabidhi kwa {name}",
     "rationaleBy": "imeandikwa na DRep",
     "readFullRationale": "Soma sababu yote",
-    "showLess": "Onyesha kidogo"
+    "showLess": "Onyesha kidogo",
+    "tally": {
+      "open": "Hesabu hadi sasa",
+      "final": "Hesabu ya mwisho",
+      "unknown": "Hesabu",
+      "body": {
+        "drep": "DReps",
+        "spo": "Stake pools",
+        "committee": "Kamati ya Katiba"
+      },
+      "percentages": "{yes} Ndiyo · {no} Hapana",
+      "members": "Wanachama {yes, number} kati ya {seated, number} Ndiyo · {no, number} Hapana",
+      "abstained": "{count, number} wamejizuia",
+      "threshold": "kiwango {value}",
+      "thresholdUnavailable": "kiwango hakipatikani",
+      "infoThreshold": "hakuna kiwango kwa hatua za taarifa",
+      "unavailable": "Hesabu haipatikani",
+      "bootstrap": "Hazijahesabiwa: hatua hii iliamuliwa katika awamu ya bootstrap, kabla kura za DRep hazijaanza kuhesabiwa."
+    }
   }
 }

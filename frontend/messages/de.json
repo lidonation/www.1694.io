@@ -1329,6 +1329,24 @@
     "whileDelegatedTo": "Während der Delegation an {name}",
     "rationaleBy": "vom DRep verfasst",
     "readFullRationale": "Ganze Begründung lesen",
-    "showLess": "Weniger anzeigen"
+    "showLess": "Weniger anzeigen",
+    "tally": {
+      "open": "Bisheriger Stand",
+      "final": "Endstand",
+      "unknown": "Abstimmungsergebnis",
+      "body": {
+        "drep": "DReps",
+        "spo": "Stake-Pools",
+        "committee": "Verfassungsausschuss"
+      },
+      "percentages": "{yes} Ja · {no} Nein",
+      "members": "{yes, number} von {seated, plural, one {# Mitglied} other {# Mitgliedern}} Ja · {no, number} Nein",
+      "abstained": "{count, number} enthalten",
+      "threshold": "Schwelle {value}",
+      "thresholdUnavailable": "Schwelle nicht verfügbar",
+      "infoThreshold": "keine Schwelle für Info-Aktionen",
+      "unavailable": "Abstimmungsergebnis nicht verfügbar",
+      "bootstrap": "Nicht gezählt: Diese Aktion wurde in der Bootstrap-Phase entschieden, bevor DRep-Stimmen zählten."
+    }
   }
 }

@@ -1329,6 +1329,24 @@
     "whileDelegatedTo": "{name} に委任していた期間",
     "rationaleBy": "DRep が記述",
     "readFullRationale": "理由の全文を読む",
-    "showLess": "折りたたむ"
+    "showLess": "折りたたむ",
+    "tally": {
+      "open": "現在の集計",
+      "final": "最終集計",
+      "unknown": "集計",
+      "body": {
+        "drep": "DRep",
+        "spo": "ステークプール",
+        "committee": "憲法委員会"
+      },
+      "percentages": "{yes} 賛成 · {no} 反対",
+      "members": "委員{seated, number}人中{yes, number}人が賛成 · {no, number}人が反対",
+      "abstained": "{count, number}人が棄権",
+      "threshold": "しきい値 {value}",
+      "thresholdUnavailable": "しきい値を取得できません",
+      "infoThreshold": "情報アクションにしきい値はありません",
+      "unavailable": "集計を取得できません",
+      "bootstrap": "集計対象外：このアクションはDRepの票が数えられる前のブートストラップ段階で決定されました。"
+    }
   }
 }

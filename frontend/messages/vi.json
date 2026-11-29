@@ -1329,6 +1329,24 @@
     "whileDelegatedTo": "Trong thời gian ủy quyền cho {name}",
     "rationaleBy": "do DRep viết",
     "readFullRationale": "Đọc toàn bộ lý do",
-    "showLess": "Thu gọn"
+    "showLess": "Thu gọn",
+    "tally": {
+      "open": "Kết quả hiện tại",
+      "final": "Kết quả cuối cùng",
+      "unknown": "Kết quả biểu quyết",
+      "body": {
+        "drep": "DRep",
+        "spo": "Nhóm cổ phần",
+        "committee": "Ủy ban Hiến pháp"
+      },
+      "percentages": "{yes} Thuận · {no} Chống",
+      "members": "{yes, number} trên {seated, number} thành viên Thuận · {no, number} Chống",
+      "abstained": "{count, number} trắng",
+      "threshold": "ngưỡng {value}",
+      "thresholdUnavailable": "không có dữ liệu ngưỡng",
+      "infoThreshold": "không có ngưỡng cho hành động thông tin",
+      "unavailable": "Chưa có kết quả biểu quyết",
+      "bootstrap": "Không được tính: hành động này được quyết định trong giai đoạn khởi động, trước khi phiếu DRep được tính."
+    }
   }
 }

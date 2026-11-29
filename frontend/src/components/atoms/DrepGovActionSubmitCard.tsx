@@ -4,10 +4,10 @@ import { GovernanceLinks } from '@/components/ui/ExternalLink';
 import { useGetProposalsQuery } from '@/hooks/useGetProposalByHashQuery';
 import { useEpochParamsQuery } from '@/hooks/useEpochParamsQuery';
 import { useWallet } from '@/context/globalContext';
-import {
-  getLifecycleStatus,
-  getThresholdsForType,
-} from '@/lib/governanceThresholds';
+import { getLifecycleStatus } from '@/lib/governanceThresholds';
+import { referenceType } from '@/lib/governanceReference';
+import { GovernanceTallyRows } from '@/components/governance/GovernanceTallyRows';
+import { useGovernanceTallyQuery } from '@/hooks/useGovernanceTallyQuery';
 import GovernanceMetaRow from '@/components/atoms/GovernanceMetaRow';
 import React from 'react';
 
@@ -111,10 +111,7 @@ const DrepGovActionSubmitCard = ({
     latestEpoch,
   );
 
-  const thresholds = getThresholdsForType(
-    cardData?.governanceType || actionType,
-    epochParams,
-  );
+  const { data: tally } = useGovernanceTallyQuery(fetchedProposal?.id);
 
   if (isProposalsLoading) return <SkeletonLoader />;
   if (!cardData) return <NotFoundState />;
@@ -149,12 +146,18 @@ const DrepGovActionSubmitCard = ({
         {typeCfg?.label || actionType || 'Governance Action'}
       </p>
 
-      {/* Lifecycle badge + thresholds + expiration */}
       <GovernanceMetaRow
         status={lifecycleStatus}
-        thresholds={thresholds}
         expirationEpoch={cardData?.expirationEpoch ?? null}
         govActionLifetime={epochParams?.gov_action_lifetime ?? null}
+      />
+
+      <GovernanceTallyRows
+        tally={tally}
+        infoAction={
+          referenceType(cardData?.governanceType || actionType) ===
+          'info_action'
+        }
       />
 
       {/* Footer link */}

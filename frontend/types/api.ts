@@ -50,12 +50,6 @@ export type GovAction = Partial<GovernanceTally> & {
   ratified_epoch: number | null;
   dropped_epoch: number | null;
   expired_epoch: number | null;
-  drep_yes_count?: number;
-  drep_no_count?: number;
-  drep_abstain_count?: number;
-  drep_yes_stake?: number | null;
-  drep_no_stake?: number | null;
-  drep_abstain_stake?: number | null;
   txHash?: string;
   tx_hash?: string;
 };

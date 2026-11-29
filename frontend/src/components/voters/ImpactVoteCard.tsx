@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { GovernanceTallyRows } from '@/components/governance/GovernanceTallyRows';
 import { GovernanceReferenceCard } from '@/components/governance/GovernanceReferenceCard';
 import { Link } from '@/components/ui/Link';
 import { useWallet } from '@/context/globalContext';
@@ -18,10 +19,17 @@ export function ImpactVoteCard({
   const t = useTranslations('governanceReference');
   const { latestEpoch } = useWallet();
   const name = action.drep_name?.trim() || shortenDRepId(action.view ?? '');
+  const reference = timelineVoteReference(action, latestEpoch);
   return (
     <GovernanceReferenceCard
-      reference={timelineVoteReference(action, latestEpoch)}
+      reference={reference}
       anchor={false}
+      tally={
+        <GovernanceTallyRows
+          tally={action}
+          infoAction={reference.type === 'info_action'}
+        />
+      }
       hideRationale
       drep={
         action.view ? (

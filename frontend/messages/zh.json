@@ -1329,6 +1329,24 @@
     "whileDelegatedTo": "委托给 {name} 期间",
     "rationaleBy": "由 DRep 撰写",
     "readFullRationale": "阅读完整理由",
-    "showLess": "收起"
+    "showLess": "收起",
+    "tally": {
+      "open": "当前计票",
+      "final": "最终计票",
+      "unknown": "计票",
+      "body": {
+        "drep": "DRep",
+        "spo": "权益池",
+        "committee": "宪法委员会"
+      },
+      "percentages": "{yes} 赞成 · {no} 反对",
+      "members": "{seated, number}名委员中{yes, number}名赞成 · {no, number}名反对",
+      "abstained": "{count, number}名弃权",
+      "threshold": "门槛 {value}",
+      "thresholdUnavailable": "门槛不可用",
+      "infoThreshold": "信息行动没有门槛",
+      "unavailable": "计票不可用",
+      "bootstrap": "不计入：此行动在引导阶段决定，当时DRep投票尚未计入。"
+    }
   }
 }
