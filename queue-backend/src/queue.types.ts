@@ -1,4 +1,5 @@
 export enum Queues {
+  COMMITTEE_STATE = 'committee-state',
   DREP_CLAIM = 'drep-claim',
   STAKE_SYNC = 'stake-sync',
   GOVERNANCE_SYNC = 'governance-sync',

@@ -30,6 +30,7 @@ changes.
 
 ### Added
 
+- Add complete committee epoch storage, an atomic internal ingestion boundary and batched tally reads with prior hot-key identity (#440). Historical producer/backfill and live acceptance remain blocked; reads are disabled by default.
 - Return seated committee Yes, No (including non-voters) and Abstain counts alongside the matching percentages, separately from votes cast (#438). Live counts remain unavailable until historical membership is supplied.
 
 - Shared locale-aware ada, date/epoch and named-zone time displays follow device preferences across public and owner screens. Headline figures remain compact, signing stays exact, and relative dates refresh silently (#326).

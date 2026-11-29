@@ -124,3 +124,11 @@ Nest is an MIT-licensed open source project. It can grow thanks to the sponsors 
 ## License
 
 Nest is [MIT licensed](LICENSE).
+
+## Committee epoch snapshots
+
+Disabled by default. `COMMITTEE_SNAPSHOT_NETWORK=preview|mainnet` selects the
+network for the internal ingestion boundary and API reads. Mainnet reads also
+require `COMMITTEE_EPOCH_SEMANTICS=closing_epoch` after human sign-off. No
+historical producer or automatic backfill is available yet. Do not enable these
+settings from current-only API responses. See the [source and rollout gates](../docs/implementation/320-governance-tallies.md#committee-epoch-integration-440-blocked-draft).

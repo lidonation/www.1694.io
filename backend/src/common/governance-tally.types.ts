@@ -55,6 +55,8 @@ export interface StakeMember {
 }
 export interface CommitteeMember {
   voter: string;
+  /** Authoritative earlier hot keys; never guessed from votes. */
+  voterAliases?: string[];
   eligible: boolean;
 }
 export interface TallyContext {

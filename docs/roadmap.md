@@ -8,6 +8,7 @@ This document tracks the iterative loops of Spec-Driven Development for the 1694
 
 ### In Progress
 
+- **Committee epoch state (#440, blocked Draft)**: Network-keyed complete snapshot storage, atomic internal ingestion and two-query tally reads with hot-key lineage are implemented. No approved historical producer or live backfill; mainnet semantics and six explorer comparisons remain blocked. Not deployed. See [committee integration](implementation/320-governance-tallies.md#committee-epoch-integration-440-blocked-draft).
 - **Seated committee counts (#438)**: Nullable Yes, No (including non-voters) and Abstain counts now use the percentage denominator’s membership. API/type extension only; production membership stays unavailable until #440, and row adoption remains #328. Not deployed. See [tally contract](implementation/320-governance-tallies.md).
 
 - **Shared value formatters (#326)**: Context-aware ada, date/epoch and named-zone times, reactive browser preferences, hydration-safe defaults and existing-screen adoption implemented for release review. No deployment. See [contract and legacy inventory](implementation/326-shared-formatters.md).

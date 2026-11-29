@@ -56,8 +56,8 @@ Do not fabricate complete distributions from a rolling partial cache, or seated
 committee size from how many members voted. Unsupported historical distributions,
 committee state and human sign-off remain explicit blockers. Preserve compatibility
 fields for #328, but derive them in the same shared tally implementation.
-No migrations or remote changes; never create a new direct node connection.
-
+The initial #320 change had no migrations or remote changes. #440 adds the
+local committee schema below; a new direct node connection remains prohibited.
 
 ## Evidence and completion status
 
@@ -131,3 +131,90 @@ pipeline-triggered, not manual jobs for this change. Nothing was deployed.
 Time tracking: Not logged: fix. The ticket explicitly requires correcting existing
 stake calculations and duplicated/dropped tallies; the workflow says to treat
 mixed/uncertain work as a fix. No separate inline-review entry.
+
+## Committee epoch integration (#440, blocked Draft)
+
+Implemented on `feat/440-committee-epoch-state`, based on `release/2.0.0` at
+`c3eb96c9`. Contract and R1-R8 are in
+[committee epoch state](../specs/committee-epoch-state.md). This is storage and
+consumption infrastructure, **not a completed history source or live rollout**.
+
+### Storage and reader
+
+Migration `1795975800000-CommitteeEpochState` creates a network/epoch header
+(complete flag, expected member count, source, rational threshold, confidence)
+and per-cold-credential members (current hot key, exact prior vote identifiers,
+term expiry and resignation). Entities and validation contracts are mirrored in
+both packages and checked for drift. The network is part of both primary keys.
+
+`CommitteeStateWorker` is an internal BullMQ persistence boundary. It validates
+an entire envelope before writing, serializes concurrent replays with a
+transaction advisory lock, replaces members and publishes completeness in the
+same transaction. Invalid/short/failed envelopes leave prior complete state
+untouched. There is **no producer, recurring schedule or HTTP enqueue route**.
+A future approved producer must prove the full member and hot-key history before
+setting complete, and backfill from the first stored evaluation epoch per network.
+Neither member counts nor the complete flag establish source authenticity by
+themselves; Redis job producers must remain trusted.
+
+The shared loader still uses two database queries: actions first, then votes
+and exact-epoch committee snapshots in one packet. An incomplete, wrong-network,
+wrong-epoch or ambiguous set makes members, threshold and confidence all null.
+Eligibility includes the expiry epoch itself, requires a hot key and excludes
+resignation. Exact old vote identifiers map to the same cold member; the first
+vote in descending chain order counts once. Cast counts remain unchanged for
+compatibility; #438 separately owns the seated Yes/No/Abstain fields. DRep/pool
+stake distributions are still outside this change (#441/#442).
+
+### Source evidence and activation
+
+No historical provider is selected. On 29 November 2026, both public Koios
+network endpoints answered, but [committee_info SQL](https://github.com/cardano-community/koios-artifacts/blob/c202fce5c499b117538f1886c7a9a207cfe2707b/files/grest/rpc/governance/committee_info.sql)
+has no epoch parameter and selects the latest committee and hot-key registration.
+The [mainnet schema](https://github.com/cardano-community/koios-artifacts/blob/c202fce5c499b117538f1886c7a9a207cfe2707b/specs/results/koiosapi-mainnet.yaml)
+and [Preview schema](https://github.com/cardano-community/koios-artifacts/blob/c202fce5c499b117538f1886c7a9a207cfe2707b/specs/results/koiosapi-preview.yaml)
+confirm current-only committee_info; committee_votes is vote history, not member
+history. Public limits documented at that revision: 100 calls per 10 seconds per
+IP, 1000 rows per page, 429 cooldown 60 seconds and 30-second query timeout.
+The [Blockfrost committee API](https://docs.blockfrost.io/#tag/cardano--governance/GET/governance/committee)
+also describes the currently active committee. None of these is silently used
+as historical state. No direct node/db-sync connection or infrastructure change
+was made.
+
+Both services leave `COMMITTEE_SNAPSHOT_NETWORK` unset by default. Setting it to
+`preview` or `mainnet` opts into that network's internal jobs and reads. Mainnet
+reads additionally require `COMMITTEE_EPOCH_SEMANTICS=closing_epoch`, **only after
+human sign-off** on the existing closing/current-epoch rule, real stored-vote
+identifier matching, and explorer comparisons. Invalid/unset activation fails
+closed. These settings are not added to deployed values. There is no current
+source capable of generating the trusted jobs, so do not enable them yet.
+
+### Verification and remaining acceptance
+
+Node 26.13.1 / pnpm 12.21.0, isolated installs. Final suites run one package at a
+time with six workers total: backend 819, queue 141 and frontend 2065 unit/SQL
+tests pass. PostgreSQL 17 on an owned disposable port exercises migration
+up/down, two-query reads across 30 actions/two epochs, network isolation,
+concurrent replay and rollback after member insertion fails. Targeted new tests
+cover expiry, resignation, no hot key, hot-key rotation, completeness and stored
+no-confidence thresholds. Existing shared-consumer parity tests pass.
+
+All three package format checks, lint commands, type checks and production builds
+pass. Existing repository-wide lint warnings remain; changed committee files
+are warning-free. Backend HTTP suites have 57 passing tests. The full legacy API
+harness still fails its app bootstrap and a wholly commented DRep-claim file has
+no suite; the queue app harness also lacks its full DB/Redis fixtures. The same
+failures were reproduced on the unchanged target in an isolated baseline
+worktree. No tests or rules were disabled. No browser suite was run for this
+backend-only change. Remote CI is not checked.
+
+Open blockers (R6/R7): approved complete historical source; production backfill
+on Preview/mainnet; real proposal_votes encoding and hot-key lineage evidence;
+human governance sign-off; three closed-action GovTool/AdaStat comparisons per
+network (zero of six claimed). The MR stays Draft and #440 status stays unchanged.
+Possible concurrent-loader conflict with #442 must be reconciled before merge.
+
+Manual deployment jobs remain app-preview and production, **not runnable for
+this Draft**. Only after the source/acceptance gates are met should a human
+schedule release deployment and smoke checks. No merge, deploy, pipeline trigger
+or remote infrastructure changes occurred.

@@ -1,3 +1,9 @@
+import {
+  committeeContext,
+  committeeReadNetwork,
+  unavailableCommittee,
+  COMMITTEE_EPOCHS_SQL,
+} from './committee-epoch';
 import type { DataSource } from 'typeorm';
 import type { BlockfrostService } from 'src/blockfrost/blockfrost.service';
 import type {
@@ -15,6 +21,7 @@ export const TALLY_ACTIONS_SQL = `SELECT id, governance_type, governance_descrip
   FROM proposals WHERE id = ANY($1::text[])`;
 export const TALLY_VOTES_SQL = `SELECT pv.proposal_id, pv.voter, LOWER(pv.voter_role) AS voter_role,
   LOWER(pv.vote) AS vote, pv.voting_power_lovelace::text, pv.vote_epoch,
+  pv.block_slot, pv.tx_index, pv.block_time, pv.id AS vote_id,
   CASE WHEN LOWER(pv.voter_role) = 'drep' THEN des.amount_lovelace::text END AS epoch_stake_lovelace
   FROM proposal_votes pv
   LEFT JOIN drep_epoch_stake des ON LOWER(pv.voter_role) = 'drep'
@@ -22,6 +29,13 @@ export const TALLY_VOTES_SQL = `SELECT pv.proposal_id, pv.voter, LOWER(pv.voter_
   WHERE pv.proposal_id = ANY($1::text[])
   ORDER BY pv.block_slot DESC NULLS LAST, pv.tx_index DESC NULLS LAST,
     pv.block_time DESC NULLS LAST, pv.id DESC`;
+
+/** Votes and complete epoch sets share the second batch; no extra round trip per action. */
+export const TALLY_INPUTS_SQL = `SELECT
+  (SELECT COALESCE(jsonb_agg(v ORDER BY v.block_slot DESC NULLS LAST,
+    v.tx_index DESC NULLS LAST, v.block_time DESC NULLS LAST, v.vote_id DESC), '[]'::jsonb)
+    FROM (${TALLY_VOTES_SQL}) v) AS votes,
+  (SELECT COALESCE(jsonb_agg(c.snapshot), '[]'::jsonb) FROM (${COMMITTEE_EPOCHS_SQL}) c) AS committee_epochs`;
 
 export interface TallyEnvelope extends GovernanceTally {
   /** Compatibility only until #328: same immutable vote facts, no live stake. */
@@ -140,22 +154,36 @@ export async function loadGovernanceTallies(
 ): Promise<Map<string, TallyEnvelope>> {
   const ids = [...new Set(proposalIds)];
   if (ids.length === 0) return new Map();
-  const [actions, rows] = await Promise.all([
-    db.query<TallyAction[]>(TALLY_ACTIONS_SQL, [ids]),
-    db.query<Array<TallyVote & { proposal_id: string }>>(TALLY_VOTES_SQL, [
-      ids,
-    ]),
-  ]);
+  const actions = await db.query<TallyAction[]>(TALLY_ACTIONS_SQL, [ids]);
   const hasOpen = actions.some(
     (a) => closureEpoch(a) === null && a.enacted_epoch === null,
   );
   const tip = hasOpen ? await cachedChainEpoch(chain) : null;
   const epochs = new Map(actions.map((a) => [a.id, closureEpoch(a) ?? tip]));
   const params = new Map<number, Params>();
-  // Bound concurrency even on a large legacy timeline request.
   const distinct = [
     ...new Set([...epochs.values()].filter((e): e is number => e !== null)),
   ];
+  type VoteRow = TallyVote & { proposal_id: string };
+  const network = committeeReadNetwork();
+  let rows: VoteRow[];
+  let snapshots: Array<{ epochNo: number }> = [];
+  if (network) {
+    const [batch] = await db.query<
+      Array<{ votes: VoteRow[]; committee_epochs: Array<{ epochNo: number }> }>
+    >(TALLY_INPUTS_SQL, [ids, distinct, network]);
+    rows = batch?.votes ?? [];
+    snapshots = batch?.committee_epochs ?? [];
+  } else rows = await db.query<VoteRow[]>(TALLY_VOTES_SQL, [ids]);
+  const stored = new Map<number, unknown>();
+  const duplicateEpochs = new Set<number>();
+  for (const snapshot of snapshots) {
+    if (!snapshot || !Number.isSafeInteger(snapshot.epochNo)) continue;
+    if (stored.has(snapshot.epochNo)) duplicateEpochs.add(snapshot.epochNo);
+    stored.set(snapshot.epochNo, snapshot);
+  }
+  for (const epoch of duplicateEpochs) stored.delete(epoch);
+  // Bound concurrency even on a large legacy timeline request.
   for (let i = 0; i < distinct.length; i += 6) {
     await Promise.all(
       distinct.slice(i, i + 6).map(async (e) => {
@@ -181,13 +209,13 @@ export async function loadGovernanceTallies(
       const context: TallyContext = {
         epoch,
         parameters: epoch === null ? null : (params.get(epoch) ?? null),
-        committeeConfidence: null,
-        committeeThreshold: null,
+        ...(network && epoch !== null
+          ? committeeContext(stored.get(epoch), network, epoch)
+          : unavailableCommittee()),
         // The local cache is rolling, not a complete historical ledger distribution.
         // Returning null prevents plausible but incorrect ratification percentages.
         drepDistribution: null,
         poolDistribution: null,
-        committeeMembers: null,
       };
       return [
         action.id,

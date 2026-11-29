@@ -1,5 +1,6 @@
 import type {
   BodyTally,
+  CommitteeMember,
   GovernanceTally,
   StakeMember,
   TallyAction,
@@ -219,6 +220,27 @@ function thresholdFor(
   return values.some((v) => v === null) ? null : Math.max(...values) * 100;
 }
 
+/** Votes arrive in descending chain order; aliases must never create a second member. */
+function committeeChoices(
+  members: CommitteeMember[],
+  votes: TallyVote[],
+): Map<string, string> | null {
+  const owner = new Map<string, string>();
+  for (const member of members) {
+    for (const id of new Set([member.voter, ...(member.voterAliases ?? [])])) {
+      if (owner.has(id)) return null;
+      owner.set(id, member.voter);
+    }
+  }
+  const choices = new Map<string, string>();
+  for (const vote of votes) {
+    const member = owner.get(vote.voter);
+    if (member !== undefined && !choices.has(member))
+      choices.set(member, vote.vote.toLowerCase());
+  }
+  return choices;
+}
+
 /** A single calculator, with unavailable evidence represented instead of guessed. */
 export function calculateTally(
   action: TallyAction,
@@ -295,11 +317,9 @@ export function calculateTally(
     } else if (body === 'committee') {
       if (context.committeeMembers && context.epoch !== null) {
         const eligible = context.committeeMembers.filter((m) => m.eligible);
-        if (new Set(eligible.map((m) => m.voter)).size === eligible.length) {
+        const choices = committeeChoices(context.committeeMembers, votes);
+        if (choices) {
           membersSeated = eligible.length;
-          const choices = new Map(
-            votes.map((v) => [v.voter, v.vote.toLowerCase()]),
-          );
           seatedYes = eligible.filter(
             (m) => choices.get(m.voter) === 'yes',
           ).length;
