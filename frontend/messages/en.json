@@ -1022,6 +1022,19 @@
       "title": "Full stake address"
     }
   },
+  "claimEntry": {
+    "invalidTitle": "Choose a DRep profile",
+    "invalidBody": "This address does not contain a valid DRep ID. Choose a profile from the DRep list.",
+    "unsupportedTitle": "This profile cannot be claimed",
+    "unsupportedBody": "Automatic voting options and script-based DReps do not have a claim flow.",
+    "unavailableTitle": "Claim information could not load",
+    "unavailableBody": "We could not check this DRep’s registration. Nothing has changed. Try again.",
+    "loadingTitle": "Checking this DRep",
+    "loadingBody": "Checking registration before opening the claim flow.",
+    "retry": "Try again",
+    "back": "Back to profile",
+    "browse": "Browse DReps"
+  },
   "profileOwner": {
     "title": "Unpublished draft",
     "notice": "You have an unpublished draft, saved {date}",

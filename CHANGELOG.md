@@ -12,6 +12,8 @@ changes.
 
 ### Fixed
 
+- Guard direct claim entry against invalid, automatic, script-based and unregistered targets, and wait for the selected DRep context before mounting the existing form (#313). Full claim-proof and unified Create-profile integration remain blocked; Draft only.
+
 - Derive global notes and single-note read access from the signed session, check current delegation on the server, retain visibility on every page and count, and make private/deleted/missing notes indistinguishable (#338).
 
 - Load DRep activity by whole epochs to the requested event minimum, validate epoch cursors, and use session-derived note previews with session-isolated client paging (#321).
