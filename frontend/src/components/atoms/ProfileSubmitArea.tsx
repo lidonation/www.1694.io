@@ -1,7 +1,7 @@
 'use client';
 import React from 'react';
 import Button from './Button';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { ProfileWorkflowStepKey } from '@/lib/enums';
 import { useWallet } from '@/context/globalContext';
 import { CircularProgress } from '@mui/material';
@@ -22,12 +22,13 @@ const ProfileSubmitArea = ({
   const {
     wallet: { isConnected },
     user: {
-      dRepClaimProgress: { currentRegistrationStep },
       dRepClaimInfo: { isFetchingMetadataForClaim },
     },
     setUserInfo,
   } = useWallet();
   const router = useRouter();
+  // The URL is the step; no context field is kept in sync with it.
+  const step = usePathname().match(/\/update\/step(\d+)$/)?.[1];
 
   const handleNavigate = async () => {
     if (preNavigationCheck) {
@@ -52,7 +53,7 @@ const ProfileSubmitArea = ({
       submitButton.click();
     }
 
-    if (currentRegistrationStep === 4) {
+    if (step === '4') {
       setUserInfo({
         dRepClaimProgress: {
           [ProfileWorkflowStepKey.REVIEW]: 'success',
@@ -61,19 +62,15 @@ const ProfileSubmitArea = ({
       return;
     }
 
-    const nextStep =
-      currentRegistrationStep === 2
-        ? ProfileWorkflowStepKey.SIGNATURES
-        : ProfileWorkflowStepKey.PROFILE;
-    if (nextStep) {
-      setUserInfo({
-        dRepClaimProgress: {
-          [nextStep]: 'success',
-          currentRegistrationStep: 1,
-        },
-      });
-      router.push(`/dreps/workflow/profile/update/step1`);
-    }
+    setUserInfo({
+      dRepClaimProgress: {
+        [step === '2'
+          ? ProfileWorkflowStepKey.SIGNATURES
+          : ProfileWorkflowStepKey.PROFILE]: 'success',
+        currentRegistrationStep: 1,
+      },
+    });
+    router.push(`/dreps/workflow/profile/update/step1`);
   };
 
   return (
