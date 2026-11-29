@@ -430,7 +430,7 @@ export function useTransactionHandler({
     Date.now() >= txnModalState.expiresAt;
 
   // Sends a reviewed transaction once; the modal cannot close while it is in flight.
-  const submitReviewedDelegation = async (
+  const submitReviewedTransaction = async (
     signedTx: string,
     attempt: number,
     submit: () => Promise<string>,
@@ -581,7 +581,7 @@ export function useTransactionHandler({
             if (isExpired()) throw new Error('transactionExpired');
           }
           if (pendingTx.review) {
-            const outcome = await submitReviewedDelegation(
+            const outcome = await submitReviewedTransaction(
               signedTx,
               attempt,
               () => walletApi.submitTx(signedTx),
@@ -765,7 +765,7 @@ export function useTransactionHandler({
                   throw new Error(TRANSACTION_CANCELLED);
               }
               if (review) {
-                const outcome = await submitReviewedDelegation(
+                const outcome = await submitReviewedTransaction(
                   signedTx,
                   attempt,
                   async () => {
