@@ -77,3 +77,37 @@ upstream risk and every adoption site received a pre-edit impact query. Unresolv
 symbol hits were checked with current source searches instead of treated as safe.
 No preference, clock or locale data is transmitted to the API. No deployment or
 remote CI trigger/watch is part of this run.
+
+### Final review and browser boundaries
+
+The final functional head is `ab43a8bf`. Frontend unit verification passes
+206 files / 1,847 tests with six workers. Inline `/lido-pr` reviewed all 70 changed
+files with OCR 1.13.13's rules, including its 16 excluded test files. No files
+were skipped and no unresolved code findings remain. Review fixes include exact
+ARIA semantics, noninteractive hidden chart text, missing-value/epoch retention,
+raw lovelace precision, one ada prefix, and indirect fixed-English note/vote dates.
+The legacy-call guard also covers notifications and `toDateString` bypasses.
+
+The broad active inventory attempt used the same production build/fixture
+lifecycle as `ci/run-browser-tests.mjs`, Chrome 158, `video=false`, `retries=0`
+and isolated ports 3326/8326. It completed 33 of 38 specs: 365 tests passed and
+53 failed in completed-spec result tables. The SessionEnded 375px case then
+passed, but the 1280px case stalled for over three minutes and was stopped.
+Four later specs did not run in that attempt. The owned runner, frontend and
+fixture API were torn down.
+
+Failures outside the formatter diff: 48 About-page cases expect the old GovTool
+root rather than the configured preview registration URL; two accessibility
+loading cases issue unstubbed governance-participation requests; account-menu's
+editor issues an unstubbed metadata-limits request and its cleanup hook fails;
+one system-loading selector and one theme-color assertion fail. The existing
+#323 note documents the same SessionEnded stall on untouched release. This run
+did not rebuild a second untouched baseline; the broader failures are not claimed
+as independently runtime-baseline-proven here. No assertion or quarantine was
+weakened. MR !685 remains Draft, and #326's status is unchanged.
+
+Targeted replays use that same fixture/build/start lifecycle, with Cypress's
+`--spec` selection; no CI definition is changed. Rebuild after source or
+`NEXT_PUBLIC_*` environment changes, retain meaningful missing-API failures,
+and tear down only processes the run started. Final-head replay results are
+recorded in the MR and durable evidence. No production or Preview site was used.
