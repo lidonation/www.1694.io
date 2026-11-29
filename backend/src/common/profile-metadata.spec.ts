@@ -196,3 +196,26 @@ it('preserves the existing vote-rationale caller without a profile-validation es
     }).success,
   ).toBe(false);
 });
+
+it('validates prepared text but keeps its original UTF8 bytes, including whitespace', () => {
+  const metadataText =
+    JSON.stringify({ body: { givenName: 'Ada 文' } }, null, 2) + '\n';
+  expect(saveMetadataSchema.parse({ metadataText })).toEqual({
+    metadata: metadataText,
+  });
+  for (const text of [
+    'null',
+    '{',
+    '{}',
+    JSON.stringify({ body: { givenName: '' } }),
+  ])
+    expect(saveMetadataSchema.safeParse({ metadataText: text }).success).toBe(
+      false,
+    );
+  expect(
+    saveMetadataSchema.safeParse({
+      metadataText,
+      metadata: { body: { givenName: 'Ada' } },
+    }).success,
+  ).toBe(false);
+});

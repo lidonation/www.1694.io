@@ -82,3 +82,19 @@ it.each([Status.URL_NOT_ALLOWED, Status.URL_NOT_FOUND, Status.FILE_TOO_LARGE])(
     ).toEqual({ valid: false, status });
   },
 );
+
+it('pins prepared UTF8 text without reserializing, and retains the legacy object contract', async () => {
+  const uploadAttachmentToIPFS = vi
+    .fn()
+    .mockResolvedValue({ ipfs_hash: 'cid' });
+  const service = Object.assign(Object.create(DrepService.prototype), {
+    ipfsService: { uploadAttachmentToIPFS },
+  }) as DrepService;
+  const text = JSON.stringify(document, null, 2) + '\n';
+  await service.saveMetadata(text);
+  expect(uploadAttachmentToIPFS).toHaveBeenLastCalledWith(
+    Buffer.from(text, 'utf8'),
+  );
+  await service.saveMetadata(document);
+  expect(uploadAttachmentToIPFS).toHaveBeenLastCalledWith(bytes);
+});

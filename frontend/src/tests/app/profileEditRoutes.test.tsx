@@ -68,3 +68,15 @@ test('progress has exactly Edit and Review and publish, never a navigation bypas
   expect(screen.getAllByRole('listitem')).toHaveLength(2);
   expect(screen.queryByRole('link')).not.toBeInTheDocument();
 });
+
+test('hosting stays in Review and publish rather than returning progress to Edit', () => {
+  s.path = '/en/dreps/workflow/profile/update/hosting';
+  renderUi(<SetupProgressBar />);
+  expect(screen.getAllByRole('listitem')[1]).toHaveAttribute(
+    'aria-current',
+    'step',
+  );
+  expect(screen.getAllByRole('listitem')[0]).not.toHaveAttribute(
+    'aria-current',
+  );
+});

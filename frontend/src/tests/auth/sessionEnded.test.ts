@@ -85,3 +85,18 @@ test('an expired profile-image upload ends the current session', async () => {
     unsubscribe();
   }
 });
+
+test('a self-host check 401 enters shared session recovery', async () => {
+  const notice = vi.fn();
+  const unsubscribe = onSessionEnded(notice);
+  startSession(session);
+  try {
+    await axiosInstance
+      .post('/dreps/metadata/validate', {}, { adapter: rejected })
+      .catch(() => {});
+    expect(notice).toHaveBeenCalledOnce();
+    expect(sessionGeneration()).toBeNull();
+  } finally {
+    unsubscribe();
+  }
+});

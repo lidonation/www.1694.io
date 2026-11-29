@@ -50,7 +50,9 @@ try {
   if (!ready) throw new Error('Server not ready');
   const result = await require('cypress').run({
     configFile: 'cypress.config.ts',
-    spec: 'cypress/e2e/WalletConnection/editProfile.cy.ts',
+    spec:
+      process.env.PROFILE_BROWSER_SPEC ||
+      'cypress/e2e/WalletConnection/editProfile.cy.ts',
     browser: process.env.CYPRESS_BROWSER || 'electron',
     config: {
       baseUrl: `http://127.0.0.1:${port}`,

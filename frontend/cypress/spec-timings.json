@@ -1,5 +1,4 @@
 {
-  "_comment": "Approximate seconds per spec from CI (job 244442). Only used to balance CI shards; unknown specs count as the median. Three missing active specs measured locally on 28 November 2026. Voters/overview and WalletConnection/editProfile taken from CI job 250500/250501 on 29 November 2026.",
   "AboutDReps/aboutDreps.cy.ts": 37,
   "Accessibility/interaction.cy.ts": 5,
   "Accessibility/site.cy.ts": 40,
@@ -22,6 +21,7 @@
   "Locales/walletMessages.cy.ts": 12,
   "MobileMenu/mobileMenu.cy.ts": 30,
   "NewNote/unsavedChanges.cy.ts": 12,
+  "Preferences/preferences.cy.ts": 33,
   "ProposalDetail/proposalDetailHonestError.cy.ts": 3,
   "Shell/layout.cy.ts": 17,
   "Shell/systemPages.cy.ts": 28,
@@ -30,10 +30,11 @@
   "Voters/overview.cy.ts": 16,
   "WalletConnection/cardanoSigner.cy.ts": 14,
   "WalletConnection/editProfile.cy.ts": 22,
+  "WalletConnection/profileHosting.cy.ts": 27,
   "WalletConnection/sessionEnded.cy.ts": 7,
   "WalletConnection/walletAccountChange.cy.ts": 16,
   "WalletConnection/walletConnectWithExtensionsInstalled.cy.ts": 9,
   "WalletConnection/walletConnectWithoutExtensionsInstalled.cy.ts": 1,
-  "cip-reader.cy.ts": 20,
-  "Preferences/preferences.cy.ts": 33
+  "_comment": "Approximate seconds per spec from CI (job 244442). Only used to balance CI shards; unknown specs count as the median. Three missing active specs measured locally on 28 November 2026. Voters/overview and WalletConnection/editProfile taken from CI job 250500/250501 on 29 November 2026.",
+  "cip-reader.cy.ts": 20
 }
