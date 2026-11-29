@@ -20,6 +20,8 @@ import {
   publicMetadataUrl,
 } from './ProfileDetails';
 import { ProfileFigures } from './ProfileFigures';
+import type { DRepParticipation } from '../../../types/profile-api';
+import { ProfileVotingRecord } from './ProfileVotingRecord';
 import { ProfileTreasury } from './ProfileTreasury';
 import { ProfileParticipation } from '@/components/atoms/ProfileParticipation';
 import { authoredProfileName } from './profileIdentity';
@@ -81,6 +83,9 @@ export function DRepProfile({
   isDelegated = false,
   ownerContent,
   participation,
+  participationData,
+  participationLoading,
+  participationFailed,
 }: {
   drep: SingleDRep;
   metadataState: MetadataState;
@@ -90,6 +95,9 @@ export function DRepProfile({
   isDelegated?: boolean;
   ownerContent?: ReactNode;
   participation?: ReactNode;
+  participationData?: DRepParticipation;
+  participationLoading?: boolean;
+  participationFailed?: boolean;
 }) {
   const t = useTranslations('profileStates');
   const kind = profileKind(drep);
@@ -189,8 +197,18 @@ export function DRepProfile({
           />
         )}
       </div>
-      {!automatic && !drep.retired && (
-        <ProfileTreasury treasury={drep.profile_metrics?.treasury} />
+      {!automatic && (
+        <div className="flex min-w-0 flex-col gap-6">
+          <ProfileVotingRecord
+            drepId={drep.view || ''}
+            data={participationData}
+            loading={participationLoading}
+            failed={participationFailed}
+          />
+          {!drep.retired && (
+            <ProfileTreasury treasury={drep.profile_metrics?.treasury} />
+          )}
+        </div>
       )}
     </article>
   );

@@ -111,3 +111,30 @@ test.each([
     if (!total) expect(screen.queryByText(/of total/)).not.toBeInTheDocument();
   },
 );
+
+test('voting record and participation use the same closed-action counts and window', async () => {
+  const { ProfileVotingRecord } =
+    await import('@/components/profiles/ProfileVotingRecord');
+  renderUi(
+    <ProfileVotingRecord
+      drepId="drep1test"
+      data={{
+        participation: 41,
+        total_actions: 46,
+        non_participation: 5,
+        rate: 89.13,
+        reason: null,
+        window: { kind: 'since_registration', registration_epoch: 500 },
+      }}
+    />,
+  );
+  expect(
+    screen.getByText('Voted on 41 of 46 governance actions'),
+  ).toBeInTheDocument();
+  expect(screen.getByText('since registration')).toBeInTheDocument();
+  expect(screen.getByText('5')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'See all votes' })).toHaveAttribute(
+    'href',
+    '/en/dreps/drep1test/votes',
+  );
+});

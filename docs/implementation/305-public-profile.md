@@ -50,3 +50,32 @@ acceptance remain #317/#318. Missing historical metrics are upstream limitations
 not fabricated zeros. Structured data is optional and omitted. No merge/deploy.
 GitNexus local index rebuilt: DRepProfile/details/picture/participation LOW,
 metadata MEDIUM, shared name helper HIGH; preserve shared helper behavior.
+
+## Design readback and review
+
+Recovered Penpot page `15 Profiles` with `get-page` (31,710 objects, 47,234,653
+transit bytes). Read the four specified board trees: 1280 light/dark (2247px
+height), 768 light and 375 light (3186px height). Their side column has Voting
+record above Treasury, then Links and Where this comes from. Added Voting record
+using exactly the participation API's closed-action numerator and denominator;
+no vote list totals are substituted. Modern Web Guidance `css-layout` shaped the
+min-width-zero/wrapping rules. Existing tokens/UI SDK retained.
+
+Remaining design discrepancy: the merged #304 frame still owns the H1 and tabs
+above the inner identity/figure content. Statements, links and provenance remain
+in one readable details card, not the board's separate side cards. Responsive
+functionality is tested, but exact board composition/parity is not accepted.
+The live design sample's live-stake percentage compares to voting power, whereas
+the later explicit spec says previous live stake: the decided spec wins and an
+unknown previous value leaves the change out. No Penpot source was changed.
+The treasury explanation follows the exact ratification/enactment rule in the
+merged spec; no sample totals or implied history reach real profiles.
+
+Review fixes: prevent nonfinite ratio/change output; validate the participation
+window/counts jointly; use explicit conditions rather than nested ternaries;
+keep independently loaded metadata in the frame's name; use stored theme setup
+and query the intended tooltip rather than all hidden copy tooltips. The first
+browser harness listener was IPv6-only; binding 127.0.0.1 fixes local readiness.
+A subsequent run confirmed raw biography/provenance/description, all frame tests
+and six responsive combinations; two test-selector/hydration failures prompted
+stable keyboard queries. Final runs supersede those preliminary results.

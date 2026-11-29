@@ -228,6 +228,9 @@ const DynamicDRepProfileCard: React.FC<DynamicDRepProfileCardProps> = ({
       delegating={!!isDelegating}
       isDelegated={isDelegated}
       ownerContent={ownerContent}
+      participationData={participationData}
+      participationLoading={isParticipationDataLoading}
+      participationFailed={!!participationDataError}
       participation={
         <ProfileParticipation
           data={participationData}

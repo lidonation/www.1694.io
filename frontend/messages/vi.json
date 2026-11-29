@@ -902,6 +902,11 @@
     "abstained_or_not_voted": "Abstained or did not vote",
     "withdrawals": "{count, plural, one {# withdrawal} other {# withdrawals}}",
     "noName": "No name provided",
-    "description": "Public DRep profile for {name}. {summary}"
+    "description": "Public DRep profile for {name}. {summary}",
+    "votingRecord": "Voting record",
+    "votingRecordSummary": "Voted on {voted} of {total} governance actions",
+    "voted": "Voted",
+    "didNotVote": "Did not vote",
+    "seeVotes": "See all votes"
   }
 }

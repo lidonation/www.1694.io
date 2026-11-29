@@ -1,5 +1,6 @@
 'use client';
 import { useLocale, useTranslations } from 'next-intl';
+import { availableParticipation } from '@/lib/profileParticipation';
 import type { DRepParticipation } from '../../../types/profile-api';
 
 export function ProfileParticipation({
@@ -21,18 +22,7 @@ export function ProfileParticipation({
     return <p>{t('automaticParticipation')}</p>;
   if (loading) return <p>{t('loadingParticipation')}</p>;
   if (failed) return <p>{t('failedParticipation')}</p>;
-  const valid =
-    data &&
-    data.reason === null &&
-    Number.isSafeInteger(data.total_actions) &&
-    data.total_actions! > 0 &&
-    Number.isSafeInteger(data.participation) &&
-    data.participation! >= 0 &&
-    data.participation! <= data.total_actions! &&
-    typeof data.rate === 'number' &&
-    Number.isFinite(data.rate) &&
-    data.rate >= 0 &&
-    data.rate <= 100;
+  const valid = availableParticipation(data);
   const reasons = {
     no_closed_actions: 'noClosed',
     registration_unavailable: 'registrationUnavailable',
