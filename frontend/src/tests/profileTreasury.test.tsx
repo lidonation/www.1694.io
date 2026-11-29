@@ -36,7 +36,7 @@ test('unknown treasury is not represented as an empty enacted record', () => {
   expect(screen.getByText(/Complete historical votes/)).toBeInTheDocument();
   expect(container.querySelector('circle[pathLength]')).toBeNull();
   unmount();
-  renderUi(
+  const empty = renderUi(
     <ProfileTreasury
       treasury={{
         totals: {
@@ -51,5 +51,5 @@ test('unknown treasury is not represented as an empty enacted record', () => {
   expect(
     screen.getByText(/No treasury withdrawal has passed/),
   ).toBeInTheDocument();
-  expect(container.querySelector('circle[pathLength]')).toBeNull();
+  expect(empty.container.querySelector('circle[pathLength]')).toBeNull();
 });

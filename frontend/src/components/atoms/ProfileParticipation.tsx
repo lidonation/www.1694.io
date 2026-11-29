@@ -29,7 +29,7 @@ export function ProfileParticipation({
     unknown_drep: 'unknownDRep',
   } as const;
   const reason =
-    data?.reason && data.reason in reasons
+    typeof data?.reason === 'string' && Object.hasOwn(reasons, data.reason)
       ? reasons[data.reason as keyof typeof reasons]
       : null;
   if (!valid)

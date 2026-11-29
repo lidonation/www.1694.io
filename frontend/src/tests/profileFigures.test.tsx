@@ -1,5 +1,7 @@
 import { expect, test } from 'vitest';
-import { screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
+import { NextIntlClientProvider } from 'next-intl';
+import messages from '../../messages/en.json';
 import { renderUi } from './components/ui/helpers';
 import {
   ProfileFigures,
@@ -137,4 +139,63 @@ test('voting record and participation use the same closed-action counts and wind
     'href',
     '/en/dreps/drep1test/votes',
   );
+});
+
+test('figures use the active locale rather than English formatting', () => {
+  render(
+    <NextIntlClientProvider locale="de" messages={messages}>
+      <ProfileFigures
+        drep={
+          {
+            view: 'drep1test',
+            voting_power: '1234567.5',
+            live_stake: '0',
+            delegation_vote_count: '1234',
+          } as SingleDRep
+        }
+      />
+    </NextIntlClientProvider>,
+  );
+  expect(screen.getByText('₳ 1.234.567,5')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: '1.234' })).toBeInTheDocument();
+});
+test('participation bar encodes the closed-action fraction and remains decorative', () => {
+  const { container } = renderUi(
+    <ProfileParticipation
+      loading={false}
+      data={{
+        participation: 41,
+        total_actions: 46,
+        non_participation: 5,
+        rate: 89.13,
+        reason: null,
+        window: { kind: 'since_registration', registration_epoch: 500 },
+      }}
+    />,
+  );
+  expect(screen.getByText('41 of 46 actions')).toBeInTheDocument();
+  const bar = container.querySelector('progress');
+  expect(bar).toHaveAttribute('value', '41');
+  expect(bar).toHaveAttribute('max', '46');
+  expect(bar).toHaveAttribute('aria-hidden', 'true');
+  expect(container.textContent).not.toMatch(/turnout|six epochs/i);
+});
+
+test('an unknown participation reason cannot resolve a prototype property as copy', () => {
+  renderUi(
+    <ProfileParticipation
+      loading={false}
+      data={
+        {
+          reason: 'constructor',
+          participation: null,
+          total_actions: null,
+          non_participation: null,
+          rate: null,
+          window: { kind: 'since_registration', registration_epoch: null },
+        } as unknown as DRepParticipation
+      }
+    />,
+  );
+  expect(screen.getByText(/Not available/)).toBeInTheDocument();
 });

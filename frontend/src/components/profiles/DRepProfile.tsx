@@ -100,6 +100,7 @@ export function DRepProfile({
   participationFailed?: boolean;
 }) {
   const t = useTranslations('profileStates');
+  const publicText = useTranslations('profilePublic');
   const kind = profileKind(drep);
   const automatic = kind === 'automatic';
   const scripted = kind === 'scripted';
@@ -151,6 +152,11 @@ export function DRepProfile({
           >
             {t('delegate')}
           </Button>
+        )}
+        {!isDelegated && (
+          <p className="type-caption text-text-secondary">
+            {publicText('delegationExplanation')}
+          </p>
         )}
         {!automatic && (
           <section className="border-border-subtle w-full min-w-0 rounded-lg border p-4">

@@ -893,7 +893,7 @@
     "unknownDRep": "The DRep record is not available.",
     "automaticParticipation": "Automatic options have no participation figure.",
     "treasury": "Treasury withdrawals that passed",
-    "treasuryDefinition": "Only enacted treasury withdrawals open for voting while this DRep was registered count. Each is counted once, in full, by the DRep’s last vote in force at the epoch boundary where it was ratified.",
+    "treasuryDefinition": "Each amount is the sum of the treasury withdrawals that were enacted, grouped by how this DRep voted on them. “Voted Yes” is spending this DRep approved. “Voted No” is spending that passed against this DRep’s vote. Withdrawals that did not pass are not counted. Only withdrawals open for voting while this DRep was registered count, using its last vote in force at the ratification epoch boundary.",
     "treasuryUnavailable": "Treasury history is not available. Complete historical votes are required.",
     "treasuryEmpty": "No treasury withdrawal has passed while this DRep was registered.",
     "totalPassed": "Total passed",
@@ -907,6 +907,8 @@
     "votingRecordSummary": "Voted on {voted} of {total} governance actions",
     "voted": "Voted",
     "didNotVote": "Did not vote",
-    "seeVotes": "See all votes"
+    "seeVotes": "See all votes",
+    "treasuryExplanationTitle": "What these amounts mean",
+    "delegationExplanation": "Opens a confirmation. Nothing is signed until you approve in your wallet."
   }
 }

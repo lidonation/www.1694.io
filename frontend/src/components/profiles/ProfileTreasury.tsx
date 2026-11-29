@@ -58,7 +58,7 @@ export function ProfileTreasury({
         <InfoBubble
           cardRef={card}
           label={t('definitionLabel', { figure: t('treasury') })}
-          title={t('treasury')}
+          title={t('treasuryExplanationTitle')}
         >
           {t('treasuryDefinition')}
         </InfoBubble>

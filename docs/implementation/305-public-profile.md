@@ -79,3 +79,17 @@ browser harness listener was IPv6-only; binding 127.0.0.1 fixes local readiness.
 A subsequent run confirmed raw biography/provenance/description, all frame tests
 and six responsive combinations; two test-selector/hydration failures prompted
 stable keyboard queries. Final runs supersede those preliminary results.
+
+The explanation-open board was also read. Its title "What these amounts mean"
+and its complete enacted-withdrawals/Yes/No explanation are used, followed by
+the later decided registration/ratification rule. The delegate helper copy is
+also taken from the board. Six message catalogs carry the same English source
+strings for #317 to translate/review; no native-language acceptance is claimed.
+Final review found and fixed prototype-key lookup for unknown participation
+reasons, with a retained regression. A real Playwright keyboard journey against
+the production app confirmed popup Enter/Escape focus return and focus tooltip;
+Cypress now uses cy.press instead of synthetic type for the same journey.
+A six-worker complete Vitest run had four unrelated 5-second timeout failures
+(reader/gallery/conversation). At two workers the full suite passed, without
+changing any timeout or skipping coverage. Final fixture and broad runs are
+recorded below when complete. No /impeccable-design skill was available.

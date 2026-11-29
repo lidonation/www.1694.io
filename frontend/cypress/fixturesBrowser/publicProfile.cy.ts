@@ -48,16 +48,17 @@ describe('Public profile (#305)', () => {
   it('opens the treasury explanation with Enter and closes with Escape, returning focus', () => {
     cy.visit(publicProfilePath);
     cy.contains('41 of 46 actions').should('be.visible');
-    cy.get(
-      'button[aria-label="About Treasury withdrawals that passed"]',
-    ).focus();
-    cy.get('button[aria-label="About Treasury withdrawals that passed"]').type(
-      '{enter}',
-    );
+    cy.get('button[aria-label="About Treasury withdrawals that passed"]')
+      .scrollIntoView()
+      .focus();
+    cy.press(Cypress.Keyboard.Keys.ENTER);
     cy.get('[role="dialog"]')
       .should('be.visible')
-      .and('contain', 'Only enacted treasury withdrawals');
-    cy.get('[role="dialog"]').type('{esc}');
+      .and(
+        'contain',
+        'Each amount is the sum of the treasury withdrawals that were enacted',
+      );
+    cy.press(Cypress.Keyboard.Keys.ESC);
     cy.get('[role="dialog"]').should('not.exist');
     cy.get(
       'button[aria-label="About Treasury withdrawals that passed"]',
@@ -66,9 +67,10 @@ describe('Public profile (#305)', () => {
   it('exposes definitions on keyboard focus', () => {
     cy.visit(publicProfilePath);
     cy.contains('41 of 46 actions').should('be.visible');
-    cy.get('button[aria-label="About Voting power"]').focus();
+    cy.press(Cypress.Keyboard.Keys.TAB);
+    cy.get('button[aria-label="About Voting power"]').scrollIntoView().focus();
     cy.contains('[role="tooltip"]', 'last epoch boundary').should('be.visible');
-    cy.get('button[aria-label="About Live stake"]').focus();
+    cy.get('button[aria-label="About Live stake"]').scrollIntoView().focus();
     cy.contains('[role="tooltip"]', 'delegated to the DRep now').should(
       'be.visible',
     );
