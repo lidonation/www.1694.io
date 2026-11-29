@@ -18,6 +18,8 @@ interface OwnershipBandProps {
   onSignIn: () => void;
   onRetry: () => void;
   onEdit?: () => void;
+  editHref?: string;
+  notesAvailable?: boolean;
 }
 
 export function OwnershipBand({
@@ -27,6 +29,8 @@ export function OwnershipBand({
   onSignIn,
   onRetry,
   onEdit,
+  editHref = PATHS.editDrepProfile,
+  notesAvailable = true,
 }: OwnershipBandProps) {
   const t = useTranslations('ownership');
   const owner = state === 'owner-unclaimed' || state === 'owner-claimed';
@@ -78,12 +82,14 @@ export function OwnershipBand({
           )}
           {state === 'owner-claimed' && (
             <div className="flex flex-wrap gap-3">
-              <Button href={PATHS.editDrepProfile} onClick={onEdit}>
+              <Button href={editHref} onClick={onEdit}>
                 {t('edit')}
               </Button>
-              <Button variant="secondary" href={PATHS.newNote}>
-                {t('write')}
-              </Button>
+              {notesAvailable && (
+                <Button variant="secondary" href={PATHS.newNote}>
+                  {t('write')}
+                </Button>
+              )}
             </div>
           )}
         </>

@@ -7,6 +7,7 @@ export default defineConfig({
     specPattern: [
       'cypress/fixturesBrowser/profileFrame.cy.ts',
       'cypress/fixturesBrowser/publicProfile.cy.ts',
+      'cypress/fixturesBrowser/profileOwnership.cy.ts',
     ],
   },
 });

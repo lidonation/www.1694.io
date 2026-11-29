@@ -844,8 +844,7 @@
     "notAvailable": "Not available",
     "howWorks": "How this option works",
     "abstainBody": "Your stake automatically abstains on governance actions.",
-    "noConfidenceBody": "Your stake automatically supports no confidence in the constitutional committee.",
-    "editorFailed": "These details could not be opened in the metadata editor. No changes were made."
+    "noConfidenceBody": "Your stake automatically supports no confidence in the constitutional committee."
   },
   "profileFrame": {
     "sections": "Profilbereiche",
@@ -1022,5 +1021,15 @@
       "showFor": "Vollständige Stake-Adresse {name} anzeigen",
       "title": "Vollständige Stake-Adresse"
     }
+  },
+  "profileOwner": {
+    "title": "Unveröffentlichter Entwurf",
+    "notice": "Du hast einen unveröffentlichten Entwurf, gespeichert am {date}",
+    "continue": "Weiter bearbeiten",
+    "discard": "Entwurf verwerfen",
+    "discardTitle": "Diesen Entwurf verwerfen?",
+    "discardBody": "Dies entfernt nur den auf diesem Gerät gespeicherten Entwurf. Das veröffentlichte Profil wird nicht geändert.",
+    "keep": "Entwurf behalten",
+    "discardFailed": "Der Entwurf konnte nicht verworfen werden. Versuche es erneut."
   }
 }

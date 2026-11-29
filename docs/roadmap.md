@@ -6,6 +6,8 @@ This document tracks the iterative loops of Spec-Driven Development for the 1694
 
 ### In Progress
 
+- **Profile ownership (#307)**: Six-state band, scoped draft notice, confirmed local-only discard, and workflow links implemented. The inline editor and sidebar are no longer rendered. Edit opens the linked DRep in #311's rechecked editor; #313 owns Claim completion. Penpot parity, community copy and live wallet acceptance remain open. See [integration contract](implementation/307-profile-ownership.md).
+
 - **Delegators (#308, blocked Draft)**: Shared table/cards, stake-address copy and voter links, URL paging/sorting and recovery implemented. Authoritative epoch/date and server epoch sorting, amount semantics sign-off and live-chain acceptance remain blocked. No deployment. See [contract](implementation/308-delegators.md).
 
 - **Note read access (#338)**: Session-only global feed and single-note permissions, current chain delegation, claimed-profile ownership, readable totals and ten-note cursor pages implemented for release review. Provider failures withhold restricted notes explicitly. Global UI/summary and other note routes remain separate tickets; not deployed. See [read contract](implementation/338-note-read-access.md).

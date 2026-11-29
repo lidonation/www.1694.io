@@ -844,8 +844,7 @@
     "notAvailable": "Not available",
     "howWorks": "How this option works",
     "abstainBody": "Your stake automatically abstains on governance actions.",
-    "noConfidenceBody": "Your stake automatically supports no confidence in the constitutional committee.",
-    "editorFailed": "These details could not be opened in the metadata editor. No changes were made."
+    "noConfidenceBody": "Your stake automatically supports no confidence in the constitutional committee."
   },
   "profileFrame": {
     "sections": "个人资料栏目",
@@ -1022,5 +1021,15 @@
       "showFor": "显示完整质押地址 {name}",
       "title": "完整质押地址"
     }
+  },
+  "profileOwner": {
+    "title": "未发布的草稿",
+    "notice": "你有一份未发布的草稿，保存于{date}",
+    "continue": "继续编辑",
+    "discard": "丢弃草稿",
+    "discardTitle": "丢弃此草稿？",
+    "discardBody": "这只会删除保存在此设备上的草稿，不会更改已发布的个人资料。",
+    "keep": "保留草稿",
+    "discardFailed": "无法丢弃草稿。请重试。"
   }
 }

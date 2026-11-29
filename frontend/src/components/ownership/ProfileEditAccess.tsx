@@ -1,5 +1,6 @@
 'use client';
 import { useTranslations } from 'next-intl';
+import { useSearchParams } from 'next/navigation';
 import { useEffect, useEffectEvent, useState, type ReactNode } from 'react';
 import { useAuth } from '@/context/authContext';
 import { useWallet } from '@/context/globalContext';
@@ -17,10 +18,25 @@ export function ProfileEditAccess({ children }: { children: ReactNode }) {
     setUserInfo,
   } = useWallet();
   const selected = dRepClaimInfo.dRepIDToClaimBech32;
+  // A profile's Edit link names its DRep (#307), so a new tab or a stale
+  // selection from another profile still opens the linked one. Ownership is
+  // rechecked below, so the query can only choose, never grant.
+  const linked = useSearchParams()?.get('drep') || null;
+  const selectLinked = useEffectEvent((id: string) => {
+    if (id !== selected)
+      void setUserInfo({
+        dRepClaimInfo: { dRepIDToClaimBech32: id, isCurrentlyClaiming: 'yes' },
+      });
+  });
+  useEffect(() => {
+    if (linked) selectLinked(linked);
+  }, [linked]);
   const voter = accountInfo?.dRepInfo?.dRepIdBech32;
   const { claimedProfiles, isClaimedProfilesLoading, fetchError, refetch } =
     useGetVoterClaimedProfilesQuery(isAuthenticated ? voter : undefined);
   if (isAuthenticating) return <p role="status">{t('sessionChecking')}</p>;
+  if (linked && linked !== selected)
+    return <p role="status">{t('ownershipChecking')}</p>;
   if (!isAuthenticated)
     return (
       <StatePanel headingLevel={1} title={t('signInTitle')}>

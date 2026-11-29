@@ -844,8 +844,7 @@
     "notAvailable": "Not available",
     "howWorks": "How this option works",
     "abstainBody": "Your stake automatically abstains on governance actions.",
-    "noConfidenceBody": "Your stake automatically supports no confidence in the constitutional committee.",
-    "editorFailed": "These details could not be opened in the metadata editor. No changes were made."
+    "noConfidenceBody": "Your stake automatically supports no confidence in the constitutional committee."
   },
   "profileFrame": {
     "sections": "Sehemu za wasifu",
@@ -1022,5 +1021,15 @@
       "showFor": "Onyesha anwani kamili ya stake {name}",
       "title": "Anwani kamili ya stake"
     }
+  },
+  "profileOwner": {
+    "title": "Rasimu ambayo haijachapishwa",
+    "notice": "Una rasimu ambayo haijachapishwa, iliyohifadhiwa {date}",
+    "continue": "Endelea kuhariri",
+    "discard": "Futa rasimu",
+    "discardTitle": "Futa rasimu hii?",
+    "discardBody": "Hii inaondoa tu rasimu iliyohifadhiwa kwenye kifaa hiki. Haibadilishi wasifu uliochapishwa.",
+    "keep": "Hifadhi rasimu",
+    "discardFailed": "Rasimu haikuweza kufutwa. Jaribu tena."
   }
 }

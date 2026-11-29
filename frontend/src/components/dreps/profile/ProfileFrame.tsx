@@ -2,9 +2,8 @@
 
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import UnknownDRep from '@/app/[locale]/dreps/[drepid]/not-found';
-import DRepProfileBar from '@/components/atoms/DrepProfileBar';
 import { RouteLoading } from '@/components/layout/RouteLoading';
 import { headerDestinations as routes } from '@/components/layout/header.types';
 import { Alert } from '@/components/ui/Alert';
@@ -14,7 +13,6 @@ import { StatePanel } from '@/components/ui/StatePanel';
 import { cx, focusRing } from '@/components/ui/classes';
 import { useGetDRepMetadataQuery } from '@/hooks/useGetDRepMetadataQuery';
 import { useGetSingleDRepQuery } from '@/hooks/useGetSingleDRepQuery';
-import { useProfileOwnership } from '@/hooks/useProfileOwnership';
 import { useDirectoryReturn } from '@/hooks/useDirectoryReturn';
 import { profileKind } from '@/components/profiles/profileStates';
 import { publicProfileName } from '@/lib/profileIdentity';
@@ -39,7 +37,6 @@ export function ProfileFrame({
   const profileText = useTranslations('profilePublic');
   const system = useTranslations('system');
   const pathname = usePathname();
-  const [barOpen, setBarOpen] = useState(false);
   const { dRep, isDRepLoading, fetchError, refetch } = useGetSingleDRepQuery(
     drepId,
     initialDRep ?? undefined,
@@ -50,7 +47,6 @@ export function ProfileFrame({
   const { metadata } = useGetDRepMetadataQuery(
     dRep && profileKind(dRep) !== 'automatic' && metadataMissing ? drepId : '',
   );
-  const ownership = useProfileOwnership(drepId);
   // The list view this DRep was opened from in this tab (#298); following
   // either link back restores the person's place in it.
   const directory = useDirectoryReturn(drepId);
@@ -66,12 +62,6 @@ export function ProfileFrame({
       : dRep || ({ view: drepId } as SingleDRep),
     profileText('noName'),
   );
-  // Scripted credentials and automatic options have no owner controls (#306).
-  const owner =
-    !!dRep?.drep_id &&
-    profileKind(dRep) === 'drep' &&
-    ownership.state === 'owner-claimed';
-
   return (
     <div
       data-profile-frame=""
@@ -105,9 +95,6 @@ export function ProfileFrame({
       </div>
       <ProfileNav drepId={drepId} current={tab} />
       <div className="flex min-w-0">
-        {owner ? (
-          <DRepProfileBar isOpen={barOpen} setIsOpen={setBarOpen} />
-        ) : null}
         <section aria-labelledby={sectionTitleId} className="min-w-0 flex-1">
           <h2 id={sectionTitleId} className="sr-only">
             {t(`tabs.${tab}`)}
