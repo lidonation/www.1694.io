@@ -138,3 +138,25 @@ Native association readback includes MR !672 in issue #305's related merge
 requests, and the MR closing-issue set is empty. No branch association or closing
 directive was added. The issue stays open with status::In Progress and the MR
 stays Draft. Manual app-preview and production remain human release operations.
+
+## Authorized review integration
+
+A separate authorized review advanced the remote feature branch to `4da3ee72`.
+Its four commits were integrated with a normal merge, without rewriting pushed
+history. They share the authored name in lib, round treasury shares, remove
+nested display expressions, localize unavailable participation as one message,
+and keep descriptions/extension metadata plain text. Added tests cover these
+cases. The integrated full frontend suite passes **1,618 tests**, no failures or
+skips, at two workers. Integrated format/lint/typecheck pass. The canonical
+`pnpm test:profile-browser` full rebuild exits zero with **20 Cypress cases**,
+raw HTML assertions and the final native Chrome keyboard verifier. This final
+integrated result supersedes the earlier unchanged-binary acceptance count.
+The broad suite was not rerun after integration; its four remaining failures
+and incomplete coverage above remain unresolved, not assumed repaired.
+
+Implementation time is one conservative 60-minute development entry (contract/
+design 12m, profile implementation 22m, tests/review 20m, docs/closeout 6m), with
+repeat-review estimate 0m and go-live 0m. Waits and discarded retries are excluded.
+The independent review already logged 40m on #305 (entry 1305, development 19m,
+review estimate 22m, go-live 0m, rounded down). That entry is not duplicated or
+changed; no second human-review estimate is added by implementation closeout.
