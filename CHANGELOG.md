@@ -12,6 +12,8 @@ changes.
 
 ### Fixed
 
+- Keep profile-update receipts and drafts through signing and confirmation, resume the original transaction after reload, and distinguish submitted, not-yet-confirmed, confirmed and published outcomes without blind resubmission (#316).
+
 - Restore the frontend image build and browser shard check: frontend tests read profile limits from a checked test copy instead of importing the backend tree (absent from the frontend image), and the voter overview and edit-profile specs have shard timings.
 
 - Guard direct claim entry against invalid, automatic, script-based and unregistered targets, and wait for the selected DRep context before mounting the existing form (#313). Full claim-proof and unified Create-profile integration remain blocked; Draft only.
@@ -25,6 +27,10 @@ changes.
 - Suppress duplicate feature-branch push pipelines when an MR is open; superseded feature image builds are interruptible and publish only pipeline-specific tags, while canonical shared-tag publishing and active deployments stay protected.
 
 ### Added
+
+- Shared locale-aware ada, date/epoch and named-zone time displays follow device preferences across public and owner screens. Headline figures remain compact, signing stays exact, and relative dates refresh silently (#326).
+
+- Add a session-scoped DRep Notes API with ten-card cursor pages, owner sharing filters and counts, and privacy-safe aggregate figures (#339).
 
 - Device-only Preferences dialog with seven controls, immediate saved/error feedback, retry, reset/Undo, language-navigation recovery and signed-in, signed-out and mobile menu entries (#325).
 

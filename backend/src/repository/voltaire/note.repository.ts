@@ -1,3 +1,9 @@
+import { noteExcerpt } from 'src/note/note-excerpt';
+import { PROFILE_NOTES_SQL } from 'src/note/profile-notes.sql';
+import type {
+  ProfileNotesPage,
+  ProfileNotesQuery,
+} from 'src/note/profile-notes.contract';
 import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { Note } from 'src/entities/note.entity';
@@ -54,6 +60,45 @@ export class NoteRepository extends Repository<Note> {
 
   private authorQuery() {
     return this.createQueryBuilder('note').addSelect(noteAuthorSql, 'author');
+  }
+
+  async getProfileNotes(
+    drepId: number,
+    reader: NoteReader,
+    query: ProfileNotesQuery,
+  ): Promise<ProfileNotesPage> {
+    const owner = reader.ownedDrepIds.includes(drepId);
+    const visible = this.readableQuery(reader)
+      .select([
+        'note.id AS id',
+        'note.title AS title',
+        'note.tag AS tag',
+        'note.visibility AS visibility',
+        'note."createdAt" AS "createdAt"',
+        'note."updatedAt" AS "updatedAt"',
+      ])
+      .andWhere('note."drepId"=:profileDrepId', { profileDrepId: drepId });
+    const sql = PROFILE_NOTES_SQL.replace(':visibleQuery', () =>
+      visible.getQuery(),
+    );
+    const [statement, parameters] =
+      this.dataSource.driver.escapeQueryWithParameters(sql, {
+        ...visible.getParameters(),
+        sharing: owner ? (query.sharing ?? null) : null,
+        cursor: query.cursor ?? null,
+        owner,
+        now: new Date().toISOString(),
+      });
+    const rows = await this.dataSource.query<{ result: ProfileNotesPage }[]>(
+      statement,
+      parameters,
+    );
+    const page = rows[0].result;
+    page.notes = page.notes.map((note) => ({
+      ...note,
+      excerpt: noteExcerpt(note.excerpt),
+    }));
+    return page;
   }
 
   async getNotesWithVisibility(

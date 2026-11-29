@@ -1,3 +1,4 @@
+import { setPreference, resetPreferences } from '@/lib/preferences/store';
 import {
   act,
   fireEvent,
@@ -98,10 +99,9 @@ test('confirmation names the destination, full ID, network and no delegation; Ca
 });
 test('replacement names the current DRep and pins the actual protocol deposit, with a one-shot continue', async () => {
   state.current = { drep_view: 'current' };
+  setPreference('adaAmounts', 'short');
   const p = mount({ registrationRequired: true });
-  expect(
-    await screen.findByText('A refundable deposit of ₳ 3.5 is added'),
-  ).toBeVisible();
+  expect(await screen.findByRole('img', { name: '₳\u00a03.50' })).toBeVisible();
   expect(
     screen.getByText(/replacing your delegation to Grace Hopper/),
   ).toBeVisible();
@@ -112,6 +112,7 @@ test('replacement names the current DRep and pins the actual protocol deposit, w
   expect(p.onContinue.mock.calls[0][0].protocolParams.key_deposit).toBe(
     '3500000',
   );
+  resetPreferences();
 });
 test('retired warning offers a safe primary exit, then explicit confirmation before sending', async () => {
   const p = mount({ isRetired: true });
@@ -138,11 +139,7 @@ test('the existing own-DRep retirement certificate and refund are disclosed', as
   expect(
     await screen.findByText('Your own DRep registration will be retired'),
   ).toBeVisible();
-  expect(
-    screen.getByText(
-      'This transaction also retires own-drep and refunds its deposit of ₳ 500.',
-    ),
-  ).toBeVisible();
+  expect(screen.getByRole('img', { name: '₳\u00a0500.00' })).toBeVisible();
 });
 test('Continue waits for the target DRep, so a retired flag from the lookup cannot be skipped', async () => {
   state.targetLoading = true;
@@ -176,6 +173,6 @@ test('deposits are formatted in the active locale', async () => {
     </QueryClientProvider>,
   );
   expect(
-    await screen.findByText(/refunds its deposit of ₳ 500,5\./),
+    await screen.findByRole('img', { name: '₳\u00a0500,50' }),
   ).toBeVisible();
 });

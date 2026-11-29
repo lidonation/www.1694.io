@@ -1,4 +1,5 @@
 'use client';
+import { DateValue } from '@/components/formatting/Values';
 import React, { memo, useMemo } from 'react';
 import DrepTimelineWaterfall from './DrepTimelineWaterfall';
 import Link from 'next/link';
@@ -12,10 +13,7 @@ import {
 import { useGetDRepTimelineQuery } from '@/hooks/useGetDRepTimelineQuery';
 import DRepTimelineLoader from '../Loaders/DRepTimelineLoader';
 import ReloadIcon from '../atoms/svgs/ReloadIcon';
-import {
-  convertDrepPhraseToCIP105Legacy,
-  formatNumberTimeToReadable,
-} from '@/lib';
+import { convertDrepPhraseToCIP105Legacy } from '@/lib';
 import { Box, Fade, Grow } from '@mui/material';
 import DRepTimeLIneFilters from './DRepTimeLineFilters';
 import DatabaseNullIcon from '../atoms/svgs/DatabaseNullIcon';
@@ -135,15 +133,21 @@ const DRepTimeline = ({ drep }: { drep: any }) => {
                   >
                     Showing results from{' '}
                     <span className="font-semibold">
-                      {formatNumberTimeToReadable(
-                        new Date(oldestTime).getTime(),
-                      )}
+                      {
+                        <DateValue
+                          value={oldestTime}
+                          epoch={lastEpoch?.epochNo}
+                        />
+                      }
                     </span>{' '}
                     to{' '}
                     <span className="font-semibold">
-                      {formatNumberTimeToReadable(
-                        new Date(latestTime).getTime(),
-                      )}
+                      {
+                        <DateValue
+                          value={latestTime}
+                          epoch={firstEpoch?.epochNo}
+                        />
+                      }
                     </span>
                   </Typography>
                 )}

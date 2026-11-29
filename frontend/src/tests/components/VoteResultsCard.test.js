@@ -1,10 +1,15 @@
-import { describe, test, expect, vi } from 'vitest';
+import { renderUi } from './ui/helpers';
+import { describe, test, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import VoteResultsCard from '@/components/proposals/VoteResultsCard';
 
+const votes = vi.hoisted(() => ({ data: undefined }));
 vi.mock('@/hooks/usePollVotes', () => ({
-  usePollVotes: () => ({ data: undefined, isLoading: false }),
+  usePollVotes: () => ({ data: votes.data, isLoading: false }),
 }));
+beforeEach(() => {
+  votes.data = undefined;
+});
 
 describe('VoteResultsCard honest empty state (issue 227)', () => {
   test('renders no NaN/Invalid Date/undefined when poll missing', () => {
@@ -33,4 +38,23 @@ describe('VoteResultsCard honest empty state (issue 227)', () => {
     expect(screen.getByText(/Vote counts unavailable/i)).toBeInTheDocument();
     expect(screen.queryByText(/0 total vote/i)).not.toBeInTheDocument();
   });
+});
+
+test('renders ada powers once with exact precision, not duplicate currency signs', () => {
+  votes.data = {
+    totalYesPower: '45000000000123456',
+    totalNoPower: '1000000',
+    totalVotingPower: '45000000001123456',
+    votes: [],
+  };
+  const { container } = renderUi(
+    <VoteResultsCard
+      poll={[{ id: '1', attributes: { poll_yes: 1, poll_no: 1 } }]}
+      showFullDetails={false}
+    />,
+  );
+  expect(container.textContent).not.toMatch(/₳\s*₳/);
+  expect(
+    screen.getByRole('img', { name: '₳\u00a045,000,000,000.123456' }),
+  ).toBeInTheDocument();
 });

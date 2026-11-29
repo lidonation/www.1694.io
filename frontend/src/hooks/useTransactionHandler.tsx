@@ -429,11 +429,12 @@ export function useTransactionHandler({
     txnModalState.expiresAt !== undefined &&
     Date.now() >= txnModalState.expiresAt;
 
-  // Sends a reviewed delegation once; the modal cannot close while it is in flight.
-  const submitReviewedDelegation = async (
+  // Sends a reviewed transaction once; the modal cannot close while it is in flight.
+  const submitReviewedTransaction = async (
     signedTx: string,
     attempt: number,
     submit: () => Promise<string>,
+    signingWallet?: CardanoApiWallet,
   ) => {
     const { transactionId } = await loadCardanoTx();
     if (attempt !== generation.current) throw new Error(TRANSACTION_CANCELLED);
@@ -441,9 +442,30 @@ export function useTransactionHandler({
     submitting.current = true;
     setTxnModalState((prev) => ({ ...prev, isSubmitting: true }));
     try {
-      return await submitWithOutcome(transactionId(signedTx), submit);
+      const hash = transactionId(signedTx);
+      const review = txnModalState.pendingTx.review;
+      await review?.beforeSubmit?.(hash);
+      if (signingWallet && review)
+        await assertTransactionWallet(
+          signingWallet,
+          review.expectedStakeAddress,
+          liveStakeAddress,
+          CONFIGURED_NETWORK_ID,
+        );
+      else if (
+        review &&
+        (await liveStakeAddress()) !== review.expectedStakeAddress
+      )
+        throw new Error('sessionChanged');
+      if (attempt !== generation.current)
+        throw new Error(TRANSACTION_CANCELLED);
+      if (isExpired()) throw new Error('transactionExpired');
+      review?.onSubmitting?.(hash);
+      return await submitWithOutcome(hash, submit);
     } finally {
       submitting.current = false;
+      if (attempt === generation.current)
+        setTxnModalState((prev) => ({ ...prev, isSubmitting: false }));
     }
   };
 
@@ -516,7 +538,7 @@ export function useTransactionHandler({
         } catch (error) {
           if (attempt !== generation.current)
             throw new Error(TRANSACTION_CANCELLED);
-          if (pendingTx.review && pendingTx.type === 'delegationTxn') {
+          if (pendingTx.review) {
             const outcome = signingOutcome(error);
             txnModalState.resolve?.(outcome);
             closeTxnModal();
@@ -558,11 +580,12 @@ export function useTransactionHandler({
             // The wallet prompt may stay open past the reviewed TTL.
             if (isExpired()) throw new Error('transactionExpired');
           }
-          if (pendingTx.review && pendingTx.type === 'delegationTxn') {
-            const outcome = await submitReviewedDelegation(
+          if (pendingTx.review) {
+            const outcome = await submitReviewedTransaction(
               signedTx,
               attempt,
               () => walletApi.submitTx(signedTx),
+              walletApi,
             );
             txnModalState.resolve?.(outcome);
             closeTxnModal();
@@ -741,8 +764,8 @@ export function useTransactionHandler({
                 if (attempt !== generation.current)
                   throw new Error(TRANSACTION_CANCELLED);
               }
-              if (review && txnModalState.type === 'delegationTxn') {
-                const outcome = await submitReviewedDelegation(
+              if (review) {
+                const outcome = await submitReviewedTransaction(
                   signedTx,
                   attempt,
                   async () => {
@@ -750,6 +773,7 @@ export function useTransactionHandler({
                       return txnModalState.currentWalletApi.submitTx(signedTx);
                     return mutateAsync({ tx: signedTx });
                   },
+                  txnModalState.currentWalletApi,
                 );
                 txnModalState.resolve(outcome);
               } else {

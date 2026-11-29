@@ -1,4 +1,6 @@
 'use client';
+import { AdaAmount } from '@/components/formatting/Values';
+import { useFormatter } from 'next-intl';
 import React, { useState } from 'react';
 import BudgetDiscussionInfoSegment from './BudgetDiscussionInfoSegment';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
@@ -6,7 +8,7 @@ import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 import Button from '../atoms/Button';
 import { Box, Typography, Button as MuiButton } from '@mui/material';
 import { Link } from '@mui/icons-material';
-import { formatAsCurrency, openInNewTab } from '@/lib';
+import { openInNewTab } from '@/lib';
 
 type ProposalDetailsProps = {
   proposal: any;
@@ -16,7 +18,18 @@ function ProposalDetails({
   proposal,
   isProposalLoading,
 }: ProposalDetailsProps) {
+  const format = useFormatter();
   const [showFullText, setShowFullText] = useState(false);
+  const preferredAmount =
+    proposal?.attributes?.bd_costing?.data?.attributes
+      ?.amount_in_preferred_currency;
+  const preferredAmountText =
+    preferredAmount === null ||
+    preferredAmount === undefined ||
+    preferredAmount === '' ||
+    !Number.isFinite(Number(preferredAmount))
+      ? 'Unknown'
+      : format.number(Number(preferredAmount));
 
   return (
     <Box className="space-y-6 rounded-md bg-white p-6 shadow-sm">
@@ -199,9 +212,13 @@ function ProposalDetails({
 
           <BudgetDiscussionInfoSegment
             question={'ADA Amount'}
-            answer={formatAsCurrency(
-              proposal?.attributes?.bd_costing?.data?.attributes?.ada_amount,
-            )}
+            answer={
+              <AdaAmount
+                value={
+                  proposal?.attributes?.bd_costing?.data?.attributes?.ada_amount
+                }
+              />
+            }
             show={showFullText}
           />
 
@@ -225,10 +242,7 @@ function ProposalDetails({
 
           <BudgetDiscussionInfoSegment
             question={'Amount in preferred currency'}
-            answer={formatAsCurrency(
-              proposal?.attributes?.bd_costing?.data?.attributes
-                ?.amount_in_preferred_currency,
-            )}
+            answer={preferredAmountText}
             show={showFullText}
           />
 

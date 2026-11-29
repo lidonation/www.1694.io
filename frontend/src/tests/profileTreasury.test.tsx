@@ -11,16 +11,18 @@ test('enacted treasury parts sum to the total with counts and shares as text', a
   const { container } = renderUi(
     <ProfileTreasury treasury={{ totals, reason: null }} />,
   );
-  expect(screen.getByText('₳ 10 · 4 withdrawals')).toBeInTheDocument();
+  expect(screen.getByRole('img', { name: '₳\u00a010.00' })).toBeInTheDocument();
+  expect(screen.getByText('· 4 withdrawals')).toBeInTheDocument();
   for (const value of [
-    '₳ 7',
-    '₳ 2',
-    '₳ 1',
     '2 withdrawals · 70%',
     '1 withdrawal · 20%',
     '1 withdrawal · 10%',
   ])
     expect(screen.getByText(value)).toBeInTheDocument();
+  for (const amount of ['7.00', '2.00', '1.00'])
+    expect(
+      screen.getByRole('img', { name: `₳\u00a0${amount}` }),
+    ).toBeInTheDocument();
   expect(container.querySelector('svg circle')).toBeInTheDocument();
   expect(
     container.querySelector('svg circle')?.closest('[aria-hidden]'),

@@ -100,7 +100,16 @@ describe.each(Object.entries(catalogs))(
         const values = Object.fromEntries(
           variables(source[key]).map((name) => [name, `fixture_${name}`]),
         );
-        const result = t(key as Parameters<typeof t>[0], values);
+        const tags = Object.fromEntries(
+          [...source[key].matchAll(/<(\w+)>/g)].map((match) => [
+            match[1],
+            () => `fixture_${match[1]}`,
+          ]),
+        );
+        const result = t.markup(key as Parameters<typeof t>[0], {
+          ...values,
+          ...tags,
+        });
         for (const name of variables(source[key]))
           expect(result, key).toContain(`fixture_${name}`);
       }

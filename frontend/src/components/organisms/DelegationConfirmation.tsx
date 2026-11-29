@@ -1,6 +1,7 @@
 'use client';
+import { AdaAmount } from '@/components/formatting/Values';
 import { useRef, useState } from 'react';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { useQuery } from '@tanstack/react-query';
 import type { DelegationConfirmationProps } from '../../../types/transactionReview';
 import type { Protocol } from '@/models/wallet';
@@ -8,7 +9,7 @@ import { useGetAdaHolderCurrentDelegationQuery } from '@/hooks/useGetAdaHolderCu
 import { useGetSingleDRepQuery } from '@/hooks/useGetSingleDRepQuery';
 import getEpochParams from '@/services/requests/getEpochParams';
 import { QUERY_KEYS } from '@/constants/queryKeys';
-import { lovelaceToAda } from '@/lib/utils';
+import { lovelaceAdaValue } from '@/lib/valueFormatters';
 import { Button } from '../ui/Button';
 import { Alert } from '../ui/Alert';
 import { TransactionReviewDialog } from './TransactionReviewDialog';
@@ -36,9 +37,6 @@ function readableName(
 
 export function DelegationConfirmation(props: DelegationConfirmationProps) {
   const t = useTranslations('delegationReview');
-  const format = useFormatter();
-  const ada = (lovelace: string) =>
-    format.number(lovelaceToAda(lovelace) ?? 0, { maximumFractionDigits: 6 });
   const [retiredAccepted, setRetiredAccepted] = useState(false);
   const continued = useRef(false);
   const {
@@ -91,8 +89,13 @@ export function DelegationConfirmation(props: DelegationConfirmationProps) {
       {props.registrationRequired && ready && (
         <Alert
           kind="info"
-          title={t('deposit', {
-            amount: ada(String(protocol.data.key_deposit)),
+          title={t.rich('deposit', {
+            amount: () => (
+              <AdaAmount
+                value={lovelaceAdaValue(String(protocol.data.key_deposit))}
+                context="signing"
+              />
+            ),
           })}
         >
           {t('registration')}
@@ -114,9 +117,14 @@ export function DelegationConfirmation(props: DelegationConfirmationProps) {
       )}
       {props.ownDrepRetirement && (
         <Alert kind="warning" title={t('ownRetirementTitle')}>
-          {t('ownRetirementBody', {
+          {t.rich('ownRetirementBody', {
             id: props.ownDrepRetirement.id,
-            amount: ada(props.ownDrepRetirement.deposit),
+            amount: () => (
+              <AdaAmount
+                value={lovelaceAdaValue(props.ownDrepRetirement!.deposit)}
+                context="signing"
+              />
+            ),
           })}
         </Alert>
       )}

@@ -1,6 +1,7 @@
 'use client';
+import { DateValue } from '@/components/formatting/Values';
 import { useExternalLinks } from '@/hooks/useExternalLinks';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { Badge } from '@/components/ui/Badge';
 import { ExplorerLink } from '@/components/ui/ExternalLink';
 import { Table, type TableColumn } from '@/components/ui/Table';
@@ -10,7 +11,6 @@ import { VoterTarget } from './VoterTarget';
 import {
   isNeverDelegated,
   shortenVoterId,
-  voterDate,
   type VoterHistoryRow,
 } from './voterPresentation';
 
@@ -24,7 +24,6 @@ export default function VoterDelegationHistory({
   fetching?: boolean;
 }) {
   const t = useTranslations('voter');
-  const locale = useLocale();
   const { link } = useExternalLinks();
   const explorer = link('transaction').destination;
   const rows = voterData.delegationHistory;
@@ -46,7 +45,12 @@ export default function VoterDelegationHistory({
       key: 'date',
       header: t('date'),
       width: '27%',
-      cell: (row) => voterDate(row.timestamp, locale) ?? t('unavailable'),
+      cell: (row) =>
+        row.timestamp ? (
+          <DateValue value={row.timestamp} epoch={row.delegation_epoch} />
+        ) : (
+          t('unavailable')
+        ),
     },
     {
       key: 'epoch',

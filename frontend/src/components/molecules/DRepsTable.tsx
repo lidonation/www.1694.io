@@ -1,4 +1,9 @@
 'use client';
+import {
+  TimeOfDay,
+  AdaAmount,
+  DateValue,
+} from '@/components/formatting/Values';
 
 import { useRef, useState, useEffect, type ReactNode } from 'react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@ui-sdk/react/tooltip';
@@ -11,7 +16,6 @@ import { useGetSingleDRepQuery } from '@/hooks/useGetSingleDRepQuery';
 import { matchesDirectoryDelegation } from '@/lib/directoryDelegation';
 import { useGetDRepsQuery } from '@/hooks/useGetDRepsQuery';
 import { AutomatedVotingOptionDelegationId } from '@/models/enums';
-import { formatAsCurrency, shortNumber } from '@/lib';
 import {
   formatPercentChange,
   isVotingOptionView,
@@ -134,28 +138,7 @@ function Avatar({ drep }: { drep: DirectoryDRep }) {
 }
 
 function AdaFigure({ value }: { value: DirectoryDRep['voting_power'] }) {
-  if (
-    value === null ||
-    value === undefined ||
-    value === '' ||
-    !Number.isFinite(Number(value))
-  )
-    return <>—</>;
-  const exact = `₳ ${formatAsCurrency(value)}`;
-  return (
-    <Tooltip type="description">
-      <TooltipTrigger
-        render={<span role="img" aria-label={exact} tabIndex={0} />}
-        className={cx(
-          'rounded-small inline-block max-w-full whitespace-nowrap',
-          focusRing,
-        )}
-      >
-        <span aria-hidden="true">₳ {shortNumber(Number(value), 2)}</span>
-      </TooltipTrigger>
-      <TooltipContent className={tooltipContent}>{exact}</TooltipContent>
-    </Tooltip>
-  );
+  return <AdaAmount value={value} context="headline" />;
 }
 
 function StakeFigure({ drep }: { drep: DirectoryDRep }) {
@@ -194,6 +177,13 @@ export default function DRepsTable(props: DRepsTableProps) {
   const t = useTranslations('directory.list');
   const now = useNow({ updateInterval: 60000 }).getTime();
   const format = useFormatter();
+  const countValue = (value: DirectoryDRep['governance_vote_count']) =>
+    value === null ||
+    value === undefined ||
+    value === '' ||
+    !Number.isFinite(Number(value))
+      ? '—'
+      : format.number(Number(value));
   const searchParams = useSearchParams();
   const currentQuery = searchParams.toString();
   // The page the reader asked for, and the URL it was asked from. Any other
@@ -383,7 +373,7 @@ export default function DRepsTable(props: DRepsTableProps) {
   }
 
   const votes = (drep: DirectoryDRep) =>
-    automatic(drep) ? '—' : formatAsCurrency(drep.governance_vote_count, '—');
+    automatic(drep) ? '—' : countValue(drep.governance_vote_count);
   const numeric = (
     key: string,
     header: string,
@@ -429,7 +419,7 @@ export default function DRepsTable(props: DRepsTableProps) {
     numeric(
       'delegators',
       t('delegators'),
-      (drep) => formatAsCurrency(drep.delegation_vote_count, '—'),
+      (drep) => countValue(drep.delegation_vote_count),
       'w-[20%] lg:w-[12%]',
     ),
     numeric('votes', t('votes'), votes, 'hidden lg:table-cell lg:w-[10%]'),
@@ -525,22 +515,18 @@ export default function DRepsTable(props: DRepsTableProps) {
             <span>{t('source')}</span>
             <NetworkLabel network={CONFIGURED_NETWORK} />
             {stale && <Badge kind="warning">{t('stale')}</Badge>}
-            <span>
-              {Number.isInteger(DReps?.epoch) && DReps.epoch >= 0
-                ? t('epoch', { epoch: DReps.epoch })
-                : t('unknownEpoch')}
-            </span>
             {Number.isFinite(updatedAt) && updatedAt <= now ? (
-              <time dateTime={DReps.updatedAt}>
-                {format.dateTime(updatedAt, {
-                  dateStyle: 'medium',
-                  timeStyle: 'short',
-                  timeZone: 'UTC',
-                })}{' '}
-                UTC
-              </time>
+              <>
+                <DateValue value={DReps.updatedAt} epoch={DReps.epoch} /> ·{' '}
+                <TimeOfDay value={DReps.updatedAt} />
+              </>
             ) : (
-              <span>{t('unknownUpdate')}</span>
+              <span>
+                {Number.isInteger(DReps?.epoch) && DReps.epoch >= 0
+                  ? t('epoch', { epoch: DReps.epoch })
+                  : t('unknownEpoch')}{' '}
+                · {t('unknownUpdate')}
+              </span>
             )}
           </div>
           {stale && (

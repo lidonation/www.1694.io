@@ -1,0 +1,87 @@
+import { describe, expect, test } from 'vitest';
+import {
+  adaValue,
+  dateValue,
+  timeOfDayValue,
+  instant,
+  lovelaceAdaValue,
+} from '@/lib/valueFormatters';
+
+const date = '2026-07-08T14:02:00Z';
+describe.each(['en', 'ja'])('%s preference-sensitive formatting', (locale) => {
+  test.each(['full', 'short'] as const)(
+    'ada %s, including signing precision',
+    (preference) => {
+      const full = `₳\u00a0${new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 6 }).format(2960000.123456)}`;
+      const compact = `₳\u00a0${new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: 2 }).format(2960000.123456)}`;
+      expect(adaValue(2960000.123456, locale, preference, 'list')).toBe(
+        preference === 'short' ? compact : full,
+      );
+      expect(adaValue(2960000.123456, locale, preference, 'headline')).toBe(
+        compact,
+      );
+      expect(adaValue(2960000.123456, locale, preference, 'signing')).toBe(
+        full,
+      );
+      expect(adaValue(0, locale, preference, 'signing')).toContain(
+        new Intl.NumberFormat(locale, { minimumFractionDigits: 2 }).format(0),
+      );
+    },
+  );
+  test.each(['date', 'relative'] as const)('date %s', (preference) => {
+    const now = Date.parse(date) + 3 * 86400000;
+    expect(dateValue(date, locale, preference, now)).toBe(
+      preference === 'date'
+        ? new Intl.DateTimeFormat(locale, {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric',
+            timeZone: 'UTC',
+          }).format(new Date(date))
+        : new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(
+            -3,
+            'day',
+          ),
+    );
+  });
+  test('UTC suffix and named non-host local zone', () => {
+    expect(timeOfDayValue(date, locale, 'utc', 'Asia/Tokyo')).toMatch(/UTC$/);
+    const local = timeOfDayValue(date, locale, 'local', 'Asia/Tokyo');
+    expect(local).toBe(
+      new Intl.DateTimeFormat(locale, {
+        hour: '2-digit',
+        minute: '2-digit',
+        hourCycle: 'h23',
+        timeZone: 'Asia/Tokyo',
+        timeZoneName: 'short',
+      }).format(new Date(date)),
+    );
+    expect(local).not.toBe(timeOfDayValue(date, locale, 'utc'));
+  });
+});
+test('missing, invalid, and numeric millisecond inputs do not invent values', () => {
+  for (const value of [null, undefined, '', 'bad', Infinity]) {
+    expect(adaValue(value, 'en', 'full', 'list')).toBe('—');
+    expect(instant(value)).toBeNull();
+  }
+  expect(adaValue('  ', 'en', 'full', 'list')).toBe('—');
+  expect(instant(String(Date.parse(date)))?.toISOString()).toBe(
+    '2026-07-08T14:02:00.000Z',
+  );
+  expect(adaValue('9007199254740993', 'en', 'full', 'signing')).toBe(
+    '₳\u00a09,007,199,254,740,993.00',
+  );
+});
+
+test('signing conversion preserves every lovelace without a Number round trip', () => {
+  expect(lovelaceAdaValue('45000000000123456')).toBe('45000000000.123456');
+  expect(lovelaceAdaValue('-1234567')).toBe('-1.234567');
+  for (const value of ['', null, '1.2', Number.MAX_SAFE_INTEGER + 1])
+    expect(lovelaceAdaValue(value)).toBeNull();
+  for (let seed = 1; seed <= 64; seed++) {
+    const units = BigInt(seed) * BigInt('703687441776543');
+    const ada = lovelaceAdaValue(units)!;
+    expect(BigInt(ada.replace('.', ''))).toBe(units);
+    expect(adaValue(ada, 'en', 'short', 'signing')).not.toMatch(/[KMB]/);
+  }
+});

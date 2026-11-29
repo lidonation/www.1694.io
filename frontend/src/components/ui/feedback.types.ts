@@ -11,8 +11,8 @@ export type BadgeProps = { kind: StatusKind; children: string };
 export type NetworkLabelProps = { network: 'mainnet' | 'preview' };
 export type AlertProps = {
   kind: Exclude<StatusKind, 'neutral'>;
-  title: string;
-  children: string;
+  title: ReactNode;
+  children: ReactNode;
 };
 export type StatePanelProps = {
   title: string;

@@ -1,4 +1,9 @@
 'use client';
+import {
+  DateValue,
+  TimeOfDay,
+  AdaAmount,
+} from '@/components/formatting/Values';
 import React, { useEffect, useState } from 'react';
 import { Box } from '@mui/material';
 import { keyframes } from '@emotion/react';
@@ -18,7 +23,6 @@ import {
   getLifecycleStatus,
   getThresholdsForType,
 } from '@/lib/governanceThresholds';
-import { shortNumber } from '@/lib/utils';
 import GovernanceLifecycleBadge from './GovernanceLifecycleBadge';
 import { governanceActionTxHash } from '@/lib/timelineVote';
 import { ProposalContentOverlay } from './ProposalContentOverlay';
@@ -28,8 +32,6 @@ import {
   RemoveCircleOutlined as RemoveCircleOutline,
   MenuBookOutlined,
 } from '@mui/icons-material';
-
-const fmtAda = (ada: number) => `₳${shortNumber(ada, 2)}`;
 
 const highlightAnimation = keyframes`
   0%   { box-shadow: 0 0 0 0px var(--highlight-glow), 0 10px 15px -3px rgba(0,0,0,0.1); border-color: transparent; }
@@ -266,11 +268,14 @@ const DrepVoteTimelineCard = ({
             <span>{voteKey}</span>
           </div>
           <span className="text-[10px] text-gray-400">
-            {new Date(item?.time_voted).toLocaleDateString(undefined, {
-              month: 'short',
-              day: 'numeric',
-              year: 'numeric',
-            })}
+            {
+              <DateValue
+                value={item?.time_voted}
+                epoch={
+                  'voting_epoch' in item ? item.voting_epoch : item.epoch_no
+                }
+              />
+            }
           </span>
         </div>
 
@@ -420,13 +425,13 @@ const DrepVoteTimelineCard = ({
           <span>{voteKey}</span>
         </div>
         <span className="text-[11px] text-gray-400">
-          {new Date(item?.time_voted).toLocaleString(undefined, {
-            month: 'short',
-            day: 'numeric',
-            year: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit',
-          })}
+          <>
+            <DateValue
+              value={item?.time_voted}
+              epoch={'voting_epoch' in item ? item.voting_epoch : item.epoch_no}
+            />{' '}
+            · <TimeOfDay value={item?.time_voted} />
+          </>
         </span>
       </div>
 
@@ -458,7 +463,7 @@ const DrepVoteTimelineCard = ({
               <span className="bg-success inline-block h-2 w-2 rounded-full" />
               <span className="text-gray-400">Yes</span>
               <span className="font-semibold text-gray-700">
-                {yesStake > 0 ? fmtAda(yesStake) : yesCount}
+                {yesStake > 0 ? <AdaAmount value={yesStake} /> : yesCount}
               </span>
               {yesStake > 0 && totalActiveDRepStake > 0 && (
                 <span className="text-gray-300">·</span>
@@ -473,7 +478,7 @@ const DrepVoteTimelineCard = ({
               <span className="bg-extra_red inline-block h-2 w-2 rounded-full" />
               <span className="text-gray-400">No</span>
               <span className="font-semibold text-gray-700">
-                {noStake > 0 ? fmtAda(noStake) : noCount}
+                {noStake > 0 ? <AdaAmount value={noStake} /> : noCount}
               </span>
               {noStake > 0 && totalActiveDRepStake > 0 && (
                 <span className="text-gray-300">·</span>
@@ -488,7 +493,11 @@ const DrepVoteTimelineCard = ({
               <span className="bg-complementary-200 inline-block h-2 w-2 rounded-full" />
               <span className="text-gray-400">Abstain</span>
               <span className="font-semibold text-gray-700">
-                {abstainStake > 0 ? fmtAda(abstainStake) : abstainCount}
+                {abstainStake > 0 ? (
+                  <AdaAmount value={abstainStake} />
+                ) : (
+                  abstainCount
+                )}
               </span>
             </span>
           </div>

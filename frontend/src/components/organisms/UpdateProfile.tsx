@@ -1,4 +1,5 @@
 'use client';
+import { useTimeOfDayFormatter } from '@/components/formatting/Values';
 import Image from 'next/image';
 import { useProfileValidationMessage } from '@/hooks/useProfileValidationMessage';
 import { useLocale, useTranslations } from 'next-intl';
@@ -115,6 +116,7 @@ function ProfileEditForm({
       },
     },
   } = useWallet();
+  const formatTime = useTimeOfDayFormatter();
   const currentLocale = useLocale();
   const validationMessage = useProfileValidationMessage();
   const t = useTranslations('profileEdit');
@@ -317,12 +319,7 @@ function ProfileEditForm({
     issues.push({ id: 'advanced-metadata', message });
   if (imageError)
     issues.push({ id: 'profileUrl', message: validationMessage(imageError) });
-  const time = draft.savedAt
-    ? new Intl.DateTimeFormat(currentLocale, {
-        hour: '2-digit',
-        minute: '2-digit',
-      }).format(draft.savedAt)
-    : '';
+  const time = draft.savedAt ? formatTime(draft.savedAt) : '';
   const field = (
     name:
       | 'profileName'

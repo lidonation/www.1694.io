@@ -49,7 +49,11 @@ beforeEach(() => {
   vi.clearAllMocks();
   m.session.mockResolvedValue({ stakeKeyBech32: stake });
 });
-async function setup(offline = false) {
+async function setup(
+  offline = false,
+  profile = false,
+  beforeSubmit?: (hash: string) => Promise<void>,
+) {
   const wallet = {
     getUtxos: vi.fn(async () => ['raw']),
     getNetworkId: vi.fn(async () => 1),
@@ -67,9 +71,12 @@ async function setup(offline = false) {
   act(() => {
     pending = hook.result.current.handleTransaction(
       offline ? null : (wallet as any),
-      'delegationTxn',
+      profile ? 'submitMetadataTxn' : 'delegationTxn',
       { certBuilder: [] },
-      { review, ...(offline ? { deriveUtxosFrom: 'addr' } : {}) },
+      {
+        review: { ...review, beforeSubmit },
+        ...(offline ? { deriveUtxosFrom: 'addr' } : {}),
+      },
     );
     pending.catch(() => {});
   });
@@ -132,19 +139,22 @@ test('Cancel during the signature prompt prevents subsequent submission', async 
   expect(wallet.submitTx).not.toHaveBeenCalled();
   await expect(pending).rejects.toThrow('cancelled');
 });
-test('offline upload refuses a different transaction body', async () => {
-  const { hook } = await setup();
-  const file = {
-    text: async () => JSON.stringify({ cborHex: 'other' }),
-  } as File;
-  await act(async () => {
-    await expect(
-      hook.result.current.handleSubmitSignedTxFile(file, null),
-    ).rejects.toThrow('signedTransactionMismatch');
-  });
-  expect(m.submit).not.toHaveBeenCalled();
-  act(() => hook.result.current.closeTxnModal());
-});
+test.each([false, true])(
+  'offline upload refuses a different transaction body (profile=%s)',
+  async (profile) => {
+    const { hook } = await setup(false, profile);
+    const file = {
+      text: async () => JSON.stringify({ cborHex: 'other' }),
+    } as File;
+    await act(async () => {
+      await expect(
+        hook.result.current.handleSubmitSignedTxFile(file, null),
+      ).rejects.toThrow('signedTransactionMismatch');
+    });
+    expect(m.submit).not.toHaveBeenCalled();
+    act(() => hook.result.current.closeTxnModal());
+  },
+);
 test('a cancelled preparation cannot close a newer transaction', async () => {
   let finish!: (value: string) => void;
   m.build.mockImplementationOnce(
@@ -353,4 +363,68 @@ test('an offline network rejection returns the backend reason without changing b
     status: 'rejected',
     reason: 'Invalid witness',
   });
+});
+
+test.each([false, true])(
+  'profile signs through shared guards and awaits receipt persistence before send (offline=%s)',
+  async (offline) => {
+    let saved = false;
+    const beforeSubmit = vi.fn(async (hash: string) => {
+      expect(hash).toBe('same-id');
+      saved = true;
+    });
+    const { wallet, hook, pending } = await setup(offline, true, beforeSubmit);
+    const send = async () => {
+      expect(saved).toBe(true);
+      return 'hash';
+    };
+    wallet.submitTx.mockImplementation(send);
+    m.submit.mockImplementationOnce(send);
+    await act(async () => {
+      if (offline)
+        await hook.result.current.handleSubmitSignedTxFile(
+          { text: async () => JSON.stringify({ cborHex: 'signed' }) } as File,
+          null,
+        );
+      else await hook.result.current.handleWalletSign(wallet as any);
+    });
+    expect(beforeSubmit).toHaveBeenCalledOnce();
+    await expect(pending).resolves.toEqual({
+      status: 'submitted',
+      hash: 'same-id',
+    });
+  },
+);
+test('profile persistence failure sends nothing; wallet decline resolves without a hash', async () => {
+  const a = await setup(false, true, async () => {
+    throw Error('storage');
+  });
+  await act(async () => {
+    await expect(
+      a.hook.result.current.handleWalletSign(a.wallet as any),
+    ).rejects.toThrow('storage');
+  });
+  expect(a.wallet.submitTx).not.toHaveBeenCalled();
+  expect(a.hook.result.current.txnModalState.isSubmitting).toBe(false);
+  act(() => a.hook.result.current.closeTxnModal());
+  const b = await setup(false, true);
+  b.wallet.signTx.mockRejectedValue({ code: 2, info: 'secret' });
+  await act(async () => {
+    await b.hook.result.current.handleWalletSign(b.wallet as any);
+  });
+  await expect(b.pending).resolves.toEqual({ status: 'declined' });
+  expect(b.wallet.submitTx).not.toHaveBeenCalled();
+});
+
+test('profile preflight cannot send after the account changes during an awaited callback', async () => {
+  const { wallet, hook } = await setup(false, true, async () => {
+    m.session.mockResolvedValue({ stakeKeyBech32: 'changed' });
+  });
+  await act(async () => {
+    await expect(
+      hook.result.current.handleWalletSign(wallet as any),
+    ).rejects.toThrow('sessionChanged');
+  });
+  expect(wallet.submitTx).not.toHaveBeenCalled();
+  act(() => hook.result.current.closeTxnModal());
 });

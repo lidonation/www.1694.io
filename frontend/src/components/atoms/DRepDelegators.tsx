@@ -1,4 +1,5 @@
 'use client';
+import { AdaAmount, DateValue } from '@/components/formatting/Values';
 
 import { useEffect, useRef } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -84,22 +85,11 @@ export default function DRepDelegators({ voterId }: { voterId: string }) {
     if (!isEpoch(row.delegationEpoch) || !row.delegationTime) return null;
     const timestamp = new Date(row.delegationTime);
     if (!Number.isFinite(timestamp.getTime())) return null;
-    return (
-      <time dateTime={timestamp.toISOString()}>
-        {format.dateTime(timestamp, {
-          day: 'numeric',
-          month: 'long',
-          year: 'numeric',
-          timeZone: 'UTC',
-        })}
-      </time>
-    );
+    return <DateValue value={timestamp} epoch={row.delegationEpoch} />;
   };
   const amount = (row: Delegator) => {
     const value = indexedAda(row.votingPower);
-    return value === null
-      ? unavailable
-      : `₳ ${format.number(value, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    return value === null ? unavailable : <AdaAmount value={row.votingPower} />;
   };
   const identity = (row: Delegator) =>
     row.stakeAddress ? (

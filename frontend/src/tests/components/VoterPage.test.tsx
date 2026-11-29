@@ -114,8 +114,10 @@ describe('public voter page', () => {
     ).toHaveClass('sr-only');
     expect(screen.getByText('Live stake')).toBeInTheDocument();
     expect(screen.getByText('Delegating since')).toBeInTheDocument();
-    expect(screen.getByText('₳ 0.00')).toHaveClass('type-mono-large');
-    expect(screen.getByText('Epoch 571')).toBeInTheDocument();
+    expect(
+      screen.getByRole('img', { name: '₳\u00a00.00' }).closest('dd'),
+    ).toHaveClass('type-mono-large');
+    expect(screen.getAllByText(/Epoch 571/).length).toBeGreaterThan(0);
     expect(screen.queryByText('No name provided')).not.toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: /Edit|Claim/ }),

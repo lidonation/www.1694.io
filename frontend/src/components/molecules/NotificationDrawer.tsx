@@ -1,7 +1,8 @@
 'use client';
+import { DateValue } from '@/components/formatting/Values';
 
 import { useState } from 'react';
-import { useFormatter, useNow, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import ReactMarkdown from 'react-markdown';
 import {
   Popover,
@@ -48,8 +49,6 @@ function NotificationDropdown({
   signedIn: boolean;
 }) {
   const t = useTranslations('notificationMenu');
-  const format = useFormatter();
-  const now = useNow({ updateInterval: 60000 });
   const { openModal } = useModals();
   const { addErrorAlert } = useGlobalNotifications();
   const [pending, setPending] = useState(false);
@@ -103,11 +102,7 @@ function NotificationDropdown({
         </div>
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
           <span className="type-caption text-text-secondary">
-            {!Number.isNaN(date.getTime()) && (
-              <time dateTime={date.toISOString()}>
-                {format.relativeTime(date, now)}
-              </time>
-            )}
+            {!Number.isNaN(date.getTime()) && <DateValue value={date} />}
             {!item.isRead && <> · {t('unread')}</>}
           </span>
           <Button

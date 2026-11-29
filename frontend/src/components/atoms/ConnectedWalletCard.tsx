@@ -1,7 +1,9 @@
 'use client';
+import { lovelaceAdaValue } from '@/lib/valueFormatters';
+import { AdaAmount } from '@/components/formatting/Values';
 import { useWallet } from '@/context/globalContext';
 import { useScreenDimension } from '@/hooks';
-import { formattedAda, shortenAddress } from '@/lib';
+import { shortenAddress } from '@/lib';
 import { Box, Typography } from '@mui/material';
 
 export const ConnectedWalletCard = () => {
@@ -70,7 +72,7 @@ export const ConnectedWalletCard = () => {
             className="text-xs tracking-wide text-gray-300"
             sx={{ fontWeight: 600, fontSize: '0.75rem' }}
           >
-            ₳ {formattedAda(balance, 2)}
+            <AdaAmount value={lovelaceAdaValue(balance)} context="headline" />
           </Typography>
         ) : (
           <Typography

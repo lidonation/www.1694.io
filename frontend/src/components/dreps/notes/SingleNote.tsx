@@ -1,4 +1,5 @@
 'use client';
+import { DateValue } from '@/components/formatting/Values';
 import React, { memo, useMemo, useState } from 'react';
 import { Chip, Typography } from '@mui/material';
 import Button from '@/components/atoms/Button';
@@ -241,7 +242,7 @@ const SingleNote = ({
       <div className="bg-extra_gray flex items-center gap-5 px-5 py-1">
         <p className="text-sm">Submission Date:</p>
         <p className="text-sm">
-          {new Date(note.note_createdAt).toDateString()}
+          <DateValue value={note.note_createdAt} />
         </p>
       </div>
       <div className="flex flex-col-reverse gap-5 p-5 md:flex-row">
