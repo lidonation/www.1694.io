@@ -218,3 +218,128 @@ Manual deployment jobs remain app-preview and production, **not runnable for
 this Draft**. Only after the source/acceptance gates are met should a human
 schedule release deployment and smoke checks. No merge, deploy, pipeline trigger
 or remote infrastructure changes occurred.
+
+## #442 pool epoch storage and guarded reads (29 November 2026)
+
+**Partial implementation, Draft only. Live pool percentages remain unavailable.**
+The current native Koios history contract supplies voting stake, but not historical
+reward-account defaults. No default is inferred from today's delegation. This does
+not complete #442 or remove #320's data/sign-off gates.
+
+### Storage and loading
+
+Migration `1795979000000-AddGovernanceStakeEpochs` adds shared DRep/SPO epoch
+headers (`governance_stake_epochs`) and members
+(`governance_stake_epoch_members`), with matching entities in both packages. Amounts are bigint lovelace. `default_vote`
+has four distinct states: `none`, `abstain`, `no_confidence`, and NULL (unknown).
+The epoch becomes complete only when its authoritative expected count matches
+unique validated rows and every default is known. An unknown default never means
+`none`. Epoch replacement and its marker use one transaction. Complete snapshots
+are immutable; a later incomplete replay cannot downgrade them.
+
+`stake-epoch-source.ts` shares one batched completeness check and a bounded
+60-second per-DataSource cache between DReps and pools. The loader does not read
+the rolling `drep_epoch_stake` as a complete distribution. #441 can populate the
+same schema and reuse this reader; #442 does not implement its producer.
+Missing/corrupt/unavailable epochs stay null and missing reads are retried;
+a failed database read logs one warning per batch.
+Twenty actions at one evaluation epoch require three database queries, not one
+per action: actions, vote facts and the shared distribution batch. With activation
+off the original two-query behavior remains.
+
+Pool IDs from stored distribution and votes normalize to canonical bech32
+`pool` IDs, accepting either a 28-byte key hash or bech32 representation. Latest
+votes are deduplicated across those aliases before calculation. An unreadable
+pool voter retains its cast-vote count but blocks that action's pool percentage.
+Real `proposal_votes` rows were not accessible in this run, so live identifier
+reconciliation is still required.
+
+The existing closure/current evaluation convention is unchanged. Ratified,
+dropped or expired epoch wins; enactment-only uses enactment minus one, and open
+actions use the chain tip epoch. The backfill starts at the earliest stored action
+evaluation epoch and covers through the current epoch. Whether the ledger needs
+snapshot N or N-1 still needs human governance sign-off before mainnet activation.
+The lookup remains centralized in `loadGovernanceTallies`, not in persisted rows.
+
+### Source evidence and ingestion
+
+Checked the [current Koios OpenAPI](https://github.com/cardano-community/koios-artifacts/blob/main/specs/results/koiosapi-mainnet.yaml)
+and [history SQL](https://github.com/cardano-community/koios-artifacts/blob/main/files/grest/rpc/governance/pool_voting_power_history.sql).
+`pool_voting_power_history` returns only `pool_id_bech32`, `epoch_no`, `amount`.
+Read-only discovery with `Prefer: count=exact` returned 468 pool rows for Preview
+epoch 1000 and 2937 for mainnet epoch 550 (one sample row read on each network).
+These are discovery observations, **not** full snapshots or tally comparisons.
+`pool_info.reward_addr_delegated_drep` is documented as current. Account update
+history supplies delegation transaction hashes, not targets. Reconstructing the
+reward account in force, certificate targets/order and epoch-boundary state needs
+a verified source contract; it has not been implemented or guessed.
+
+Koios documents pages capped at 1000, a burst limit of 100 requests per 10 seconds,
+a 60-second throttle cooldown and a 30-second server query timeout. The reader
+requests exact counts with stable pool ordering and sequential pages, checks
+ranges/count consistency, epoch, IDs, duplicates, amount bounds and total supply,
+limits response bytes, and sends no gateway project ID. Throttling, outages and
+authentication failures set an in-process back-off from Retry-After (at least 60
+seconds; one hour for authentication), and later stake runs skip the source until
+then. Its own request timeout is 15 seconds. Public hosts are for discovery, not
+indexing: every public `koios.rest` host is rejected by this worker. It requires an
+operator-provided, same-network native endpoint with indexing capacity. No endpoint or credential
+was configured on a deployed environment.
+
+Checked the [current Blockfrost OpenAPI](https://github.com/blockfrost/openapi/blob/master/openapi.yaml).
+Its pool history exposes active stake (documented as the snapshot of live stake
+two epochs earlier), not this complete governance voting/default distribution.
+No new direct node or db-sync connection was added. The actual gateway's deployed
+extensions were not inspected; an authoritative additional endpoint remains a
+possible alternative, not a claimed capability.
+
+The existing hourly stake job calls `PoolStakeSync` only when
+`KOIOS_POOL_HISTORY_URL` is configured. At most three previously unrecorded epochs
+are read per run. All network reads for an epoch finish before its replacement.
+Pool history is optional enrichment: any read or write failure is logged as a
+warning and stops that run's backfill at the failed epoch, but never fails, defers
+or rolls back the DRep stake batch. The epoch write runs in a savepoint inside the
+batch transaction, so a failed write leaves the batch's other work intact. A short,
+failed or count-changing read creates no epoch header or completion marker.
+Stored stake-only epochs are not repeatedly fetched by this adapter: it cannot
+improve their unknown defaults. A verified default source must enrich those
+incomplete epochs before activation. The supplied adapter always stores unknown
+defaults and therefore **cannot publish a complete pool epoch**.
+
+`GOVERNANCE_STAKE_TALLIES_ENABLED` is off by default. Enabling it alone cannot
+produce percentages from these incomplete snapshots. Leave it off until source,
+identifier, epoch semantics and live comparison gates pass. This native Koios
+history path is a narrow opt-in exception to the existing Blockfrost routing
+pattern, as contemplated by #442; the Blockfrost client/fallback is unchanged.
+
+### Verification and remaining gates
+
+- Test-first source, writer and loader fixtures cover exact-count paging,
+  unknown versus verified-none defaults, short/failed reads, duplicates, bigint
+  bounds, atomic replay/rollback, and cross-request/epoch cache isolation.
+- PostgreSQL tests execute the migration up/down/up, constraints, count gates,
+  atomic replacement and backfill SQL on an isolated database.
+- Integrated tally fixtures cover no-confidence defaults, ordinary non-voters,
+  hard forks, bootstrap and non-security parameter changes. These prove arithmetic
+  and adapter wiring, not live data accuracy.
+- Local unit/SQL suites, package format/type/build checks and focused changed-file
+  lint pass. Repo-wide lint has pre-existing warnings, not new changed-file ones.
+- HTTP activity, timeline and notes checks pass with disposable PostgreSQL/Redis.
+  Full e2e commands are not green: the API app harness hits Node's strip-only
+  enum loader on the unchanged Attachment entity; the claim test has no suite;
+  the queue's unchanged root-path harness expects a route the app does not expose.
+  Browser inventory also retains the target's missing `Preferences/formatting.cy.ts`
+  timing. These were not disabled or changed by #442.
+- GitNexus's connector cannot analyze this isolated clone; its missing newer tally
+  symbol and rejected local worktree are not zero-change evidence. Direct caller
+  inspection, full diff/OCR review and local tests supply the available coverage.
+- The linked tally design attachment returned HTTP 404. The ticket, current specs,
+  implementation note, upstream contracts and pinned ledger rules were available.
+
+Still blocked: approved indexing-capable endpoint; complete historical defaults;
+real pool-voter identifier reconciliation; actual backfill on both deployments;
+human epoch-semantics sign-off; three closed pool-voted actions on Preview and
+three on mainnet matching GovTool or AdaStat Yes to one decimal. No comparison
+result is claimed. Keep this MR Draft and the issue unchanged. Only after those
+gates may a human run the existing manual `app-preview` and `production` jobs.
+No CI job was manually triggered, watched, merged or deployed by this run.

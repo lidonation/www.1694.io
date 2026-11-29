@@ -1,3 +1,4 @@
+import { PoolStakeSync } from './pool-stake-sync';
 import { Processor, WorkerHost } from '@nestjs/bullmq';
 import { Injectable, Logger } from '@nestjs/common';
 import { Job } from 'bullmq';
@@ -18,6 +19,15 @@ import {
   stakeEpoch,
 } from '../blockfrost/sync-run';
 
+interface StakeInfo {
+  amount?: string;
+  controlled_amount?: string;
+  active?: boolean;
+  retired?: boolean;
+  expired?: boolean;
+  last_active_epoch?: number;
+}
+
 @Injectable()
 @Processor(Queues.STAKE_SYNC, { lockDuration: LOCK_DURATION_MEDIUM })
 export class StakeSyncWorker extends WorkerHost {
@@ -25,6 +35,7 @@ export class StakeSyncWorker extends WorkerHost {
   constructor(
     private readonly blockfrostService: BlockfrostService,
     @InjectDataSource('default') private readonly dataSource: DataSource,
+    private readonly poolStakeSync: PoolStakeSync,
   ) {
     super();
   }
@@ -47,11 +58,13 @@ export class StakeSyncWorker extends WorkerHost {
       let updated = 0;
       for (const d of dreps) {
         updated += await syncItem(`stake:${d.drepId}`, async () => {
-          let info: any;
+          let info: StakeInfo;
           try {
-            info = await this.blockfrostService.getDRepInfo(d.drepId);
+            info = (await this.blockfrostService.getDRepInfo(
+              d.drepId,
+            )) as StakeInfo;
           } catch (e) {
-            if (e.status === 404) return 0;
+            if ((e as { status?: unknown }).status === 404) return 0;
             throw e;
           }
           const amount = info?.amount == null ? NaN : Number(info.amount);
@@ -67,10 +80,13 @@ export class StakeSyncWorker extends WorkerHost {
               { drepId: d.drepId },
               {
                 votingPowerAda: (amount / 1_000_000).toString(),
-                active: info.active || false,
-                retired: info.retired || false,
-                expired: info.expired || false,
-                lastActiveEpoch: info.last_active_epoch,
+                active: info.active === true,
+                retired: info.retired === true,
+                expired: info.expired === true,
+                lastActiveEpoch:
+                  typeof info.last_active_epoch === 'number'
+                    ? info.last_active_epoch
+                    : undefined,
                 snapshotEpochNo: epochNo,
                 updatedAt: new Date(),
               },
@@ -80,7 +96,7 @@ export class StakeSyncWorker extends WorkerHost {
                 drepId: d.drepId,
                 epochNo,
                 amountLovelace: String(info.amount),
-                active: info.active || false,
+                active: info.active === true,
               },
               {
                 conflictPaths: ['drepId', 'epochNo'],
@@ -92,6 +108,7 @@ export class StakeSyncWorker extends WorkerHost {
         });
       }
       const updatedDelegators = await this.syncDelegatorVotingPower();
+      await this.poolStakeSync.sync(epochNo);
       this.logger.log('Stake sync completed');
       return {
         success: true,
@@ -120,13 +137,13 @@ export class StakeSyncWorker extends WorkerHost {
       count += await syncItem(
         `delegator-power:${d.drepId}:${d.stakeAddress}`,
         async () => {
-          let info: any;
+          let info: StakeInfo;
           try {
-            info = await this.blockfrostService.getStakeAddressInfo(
+            info = (await this.blockfrostService.getStakeAddressInfo(
               d.stakeAddress,
-            );
+            )) as StakeInfo;
           } catch (e) {
-            if (e.status === 404) return 0;
+            if ((e as { status?: unknown }).status === 404) return 0;
             throw e;
           }
           if (info?.controlled_amount == null)
@@ -138,7 +155,7 @@ export class StakeSyncWorker extends WorkerHost {
           await repo.update(
             { drepId: d.drepId, stakeAddress: d.stakeAddress },
             {
-              votingPowerLovelace: info.controlled_amount,
+              votingPowerLovelace: String(info.controlled_amount),
               updatedAt: new Date(),
             },
           );

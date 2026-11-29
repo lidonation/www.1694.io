@@ -3,9 +3,8 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { lastValueFrom } from 'rxjs';
 import { z } from 'zod';
+import { MAX_ADA_SUPPLY_LOVELACE } from 'src/common/ada-supply';
 import { sumLovelaceAsAda } from 'src/governance/drep-stake.util';
-
-const MAX_ADA_SUPPLY_LOVELACE = 45_000_000_000_000_000n;
 
 /**
  * Unauthenticated native Koios API, kept apart from the Blockfrost gateway so

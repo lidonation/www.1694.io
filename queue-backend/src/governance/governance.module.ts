@@ -1,3 +1,5 @@
+import { GovernanceStakeEpoch } from '../entities/governance/governance-stake-epoch.entity';
+import { GovernanceStakeEpochMember } from '../entities/governance/governance-stake-epoch-member.entity';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { GovernanceService } from './governance.service';
@@ -25,6 +27,8 @@ import { ConfigModule } from '@nestjs/config';
         DrepEpochStake,
         CommitteeEpochState,
         CommitteeEpochMember,
+        GovernanceStakeEpoch,
+        GovernanceStakeEpochMember,
         Proposal,
         ProposalMetadata,
         ProposalVote,

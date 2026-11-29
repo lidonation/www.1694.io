@@ -1,3 +1,5 @@
+import { GovernanceStakeEpoch } from '../entities/governance/governance-stake-epoch.entity';
+import { GovernanceStakeEpochMember } from '../entities/governance/governance-stake-epoch-member.entity';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { GovernanceService } from './governance.service';
@@ -20,6 +22,8 @@ import { BlockfrostModule } from '../blockfrost/blockfrost.module';
         DrepTimelineEvent,
         Drep,
         DrepDelegator,
+        GovernanceStakeEpoch,
+        GovernanceStakeEpochMember,
         Proposal,
         ProposalMetadata,
         ProposalVote,
