@@ -457,7 +457,7 @@ The home page built by [#264](https://gitlab.2lovelaces.io/voltaire/www.1694.io/
 
 | # | Point | Decision |
 | --- | --- | --- |
-| 1 | How many entries | Seven. The home page does not page; endless scrolling in both directions is Pulse (section 6.3) |
+| 1 | How many entries | Seven. The home page does not page. Endless scrolling in both directions is for Pulse (section 6.3) and a DRep's Timeline (spec 07, section 19, item 6) only, confirmed by Darlington the same day: "endless scrolling is pulse and drep profile timeline only". The Pulse feed waits for its design ([#273](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/273)) in full |
 | 2 | Show chips on the home page | None; they belong to Pulse |
 | 3 | The DRep's name is a link by colour and weight, with no underline | Stands, on the condition that it passes accessibility and search; item 16 |
 | 4 | The time on every entry | Shown, with the date |
