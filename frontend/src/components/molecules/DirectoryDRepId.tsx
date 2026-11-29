@@ -15,14 +15,20 @@ import { Badge } from '../ui/Badge';
 import { Icon } from '../ui/Icon';
 import { cx, focusRing } from '../ui/classes';
 
-type DirectoryDRepIdProps = { id: string; name?: string | null };
+type DirectoryDRepIdProps = {
+  id: string;
+  name?: string | null;
+  kind?: 'drep' | 'stake';
+};
 
 export default function DirectoryDRepId(props: DirectoryDRepIdProps) {
-  return <IdControls key={props.id} {...props} />;
+  return <IdControls key={`${props.kind ?? 'drep'}:${props.id}`} {...props} />;
 }
 
-function IdControls({ id, name }: DirectoryDRepIdProps) {
-  const t = useTranslations('directory.idControls');
+function IdControls({ id, name, kind = 'drep' }: DirectoryDRepIdProps) {
+  const t = useTranslations(
+    kind === 'stake' ? 'delegators.idControls' : 'directory.idControls',
+  );
   const shortId = shortenDRepId(id);
   const label = name?.trim() ? `${name.trim()} (${shortId})` : shortId;
   const [open, setOpen] = useState(false);

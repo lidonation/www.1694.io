@@ -862,5 +862,43 @@
     "couldNotLoad": "Dieses Profil konnte nicht geladen werden",
     "notesBadge": "Demnächst verfügbar",
     "notesSoon": "Die Notizen von {name} werden hier aufgelistet. Abstimmungen und Delegationsänderungen stehen in der Zeitleiste."
+  },
+  "delegators": {
+    "title": "Delegierende",
+    "address": "Stake-Adresse",
+    "amount": "Indexierte Stimmkraft",
+    "since": "Delegiert seit",
+    "for": "Delegationsdauer",
+    "profile": "Profil",
+    "voterPage": "Wählerseite",
+    "records": "{count, plural, one {# Delegationsdatensatz} other {# Delegationsdatensätze}}",
+    "epochs": "{count, plural, one {# Epoche} other {# Epochen}}",
+    "epoch": "Epoche {epoch}",
+    "unavailable": "Nicht verfügbar",
+    "countUnavailable": "Anzahl der Delegationen nicht verfügbar",
+    "loading": "Delegationen werden geladen…",
+    "sortBy": "Sortieren nach",
+    "powerDesc": "Indexierte Stimmkraft, absteigend",
+    "powerAsc": "Indexierte Stimmkraft, aufsteigend",
+    "epochDesc": "Neueste zuerst",
+    "epochAsc": "Älteste zuerst",
+    "errorTitle": "Die Delegationen konnten nicht geladen werden",
+    "errorBody": "Die Datenquelle hat nicht geantwortet. Der Rest dieses Profils ist nicht betroffen.",
+    "retry": "Erneut versuchen",
+    "emptyTitle": "Noch niemand delegiert an diesen DRep",
+    "emptyBody": "Stake-Adressen erscheinen hier, sobald ihre Delegation indexiert wurde.",
+    "pageEmpty": "Auf dieser Seite gibt es keine Datensätze",
+    "pageEmptyBody": "Die Liste hat sich möglicherweise geändert. Kehre zur ersten Seite zurück, um die verfügbaren Datensätze zu sehen.",
+    "firstPage": "Zur ersten Seite",
+    "amountHelp": "Die Beträge sind indexierte Momentaufnahmen der Stimmkraft, nicht die Beträge zum Zeitpunkt der Delegation. Fehlende Delegationsdaten und Epochen werden als nicht verfügbar angezeigt.",
+    "idControls": {
+      "copy": "Adresse kopieren",
+      "copied": "Kopiert",
+      "copyFor": "Stake-Adresse {name} kopieren",
+      "copyFullFor": "Vollständige Stake-Adresse {name} kopieren",
+      "copiedFor": "Stake-Adresse {name} kopiert",
+      "showFor": "Vollständige Stake-Adresse {name} anzeigen",
+      "title": "Vollständige Stake-Adresse"
+    }
   }
 }

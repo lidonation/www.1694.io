@@ -862,5 +862,43 @@
     "couldNotLoad": "Không thể tải hồ sơ này",
     "notesBadge": "Sắp ra mắt",
     "notesSoon": "Ghi chú của {name} sẽ được liệt kê tại đây. Phiếu bầu và thay đổi ủy quyền của họ có trong Dòng thời gian."
+  },
+  "delegators": {
+    "title": "Người ủy quyền",
+    "address": "Địa chỉ stake",
+    "amount": "Quyền biểu quyết đã lập chỉ mục",
+    "since": "Ủy quyền từ",
+    "for": "Thời gian ủy quyền",
+    "profile": "Hồ sơ",
+    "voterPage": "Trang cử tri",
+    "records": "{count, number} bản ghi ủy quyền",
+    "epochs": "{count, number} epoch",
+    "epoch": "Epoch {epoch}",
+    "unavailable": "Không có dữ liệu",
+    "countUnavailable": "Không có số lượng bản ghi ủy quyền",
+    "loading": "Đang tải bản ghi ủy quyền…",
+    "sortBy": "Sắp xếp theo",
+    "powerDesc": "Quyền biểu quyết, cao đến thấp",
+    "powerAsc": "Quyền biểu quyết, thấp đến cao",
+    "epochDesc": "Mới nhất trước",
+    "epochAsc": "Cũ nhất trước",
+    "errorTitle": "Không thể tải bản ghi ủy quyền",
+    "errorBody": "Nguồn dữ liệu không phản hồi. Các phần khác của hồ sơ không bị ảnh hưởng.",
+    "retry": "Thử lại",
+    "emptyTitle": "Chưa có ai ủy quyền cho DRep này",
+    "emptyBody": "Địa chỉ stake xuất hiện ở đây khi việc ủy quyền được lập chỉ mục.",
+    "pageEmpty": "Không có bản ghi trên trang này",
+    "pageEmptyBody": "Danh sách có thể đã thay đổi. Hãy quay lại trang đầu để xem các bản ghi hiện có.",
+    "firstPage": "Đến trang đầu",
+    "amountHelp": "Số tiền là ảnh chụp quyền biểu quyết đã lập chỉ mục, không phải số tiền được ghi nhận lúc ủy quyền. Ngày và epoch ủy quyền bị thiếu được hiển thị là không có dữ liệu.",
+    "idControls": {
+      "copy": "Sao chép địa chỉ",
+      "copied": "Đã sao chép",
+      "copyFor": "Sao chép địa chỉ stake {name}",
+      "copyFullFor": "Sao chép toàn bộ địa chỉ stake {name}",
+      "copiedFor": "Đã sao chép địa chỉ stake {name}",
+      "showFor": "Hiện toàn bộ địa chỉ stake {name}",
+      "title": "Toàn bộ địa chỉ stake"
+    }
   }
 }

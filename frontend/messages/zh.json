@@ -862,5 +862,43 @@
     "couldNotLoad": "无法加载此个人资料",
     "notesBadge": "即将推出",
     "notesSoon": "{name} 的笔记将在此列出。其投票和委托变更请见时间线。"
+  },
+  "delegators": {
+    "title": "委托人",
+    "address": "质押地址",
+    "amount": "已索引投票权",
+    "since": "委托开始于",
+    "for": "委托时长",
+    "profile": "个人资料",
+    "voterPage": "投票者页面",
+    "records": "{count, number} 条委托记录",
+    "epochs": "{count, number} 个纪元",
+    "epoch": "纪元 {epoch}",
+    "unavailable": "不可用",
+    "countUnavailable": "委托记录数量不可用",
+    "loading": "正在加载委托记录…",
+    "sortBy": "排序方式",
+    "powerDesc": "投票权从高到低",
+    "powerAsc": "投票权从低到高",
+    "epochDesc": "最新优先",
+    "epochAsc": "最早优先",
+    "errorTitle": "无法加载委托记录",
+    "errorBody": "数据源未响应。此个人资料的其他部分不受影响。",
+    "retry": "重试",
+    "emptyTitle": "目前无人委托给此DRep",
+    "emptyBody": "委托被索引后，质押地址将显示在这里。",
+    "pageEmpty": "此页没有记录",
+    "pageEmptyBody": "列表可能已更改。请返回第一页查看可用记录。",
+    "firstPage": "前往第一页",
+    "amountHelp": "金额是已索引投票权的快照，而非委托时记录的金额。缺失的委托日期和纪元显示为不可用。",
+    "idControls": {
+      "copy": "复制地址",
+      "copied": "已复制",
+      "copyFor": "复制质押地址 {name}",
+      "copyFullFor": "复制完整质押地址 {name}",
+      "copiedFor": "已复制质押地址 {name}",
+      "showFor": "显示完整质押地址 {name}",
+      "title": "完整质押地址"
+    }
   }
 }
