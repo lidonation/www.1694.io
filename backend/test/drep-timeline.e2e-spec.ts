@@ -425,4 +425,21 @@ describe('DRep timeline: PostgreSQL and real optional session over HTTP', () => 
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('unavailable'));
     warn.mockRestore();
   });
+  it('never presents a snapshot observation as a dated chain departure or counts its stake', async () => {
+    await db.query(`INSERT INTO drep_timeline_event(event_type,timestamp,epoch,slot,tx_hash,drep_id,stake_address,metadata)
+      VALUES('undelegation','${timestamp(609)}',609,0,'synthetic-undelegation-drep-stake','drep','stake','{"total_stake":"999","target_drep":null}')`);
+    const result = await get({ eventTypes: 'delegation' });
+    expect(result.status).toBe(200);
+    expect(
+      flatten(page(result)).some((e) =>
+        e.txHash?.startsWith('synthetic-undelegation-'),
+      ),
+    ).toBe(false);
+    const [figures] = await db.query(TIMELINE_FIGURES_SQL, [
+      ['drep'],
+      609,
+      false,
+    ]);
+    expect(figures.summary.delegationChanges.left).toBe(0);
+  });
 });

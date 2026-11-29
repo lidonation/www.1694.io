@@ -106,6 +106,7 @@ describe('worker quota safety', () => {
           createQueryBuilder: () => builder,
         };
         const manager = {
+          query: vi.fn().mockResolvedValue([]),
           getRepository: (type: unknown) =>
             type === DrepDelegator ? repo : { upsert: vi.fn() },
         };

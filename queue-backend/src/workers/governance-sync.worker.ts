@@ -285,19 +285,25 @@ export class GovernanceSyncWorker extends WorkerHost {
           }
         }
 
-        const undelegatedAt = new Date();
         for (const [address, existing] of existingMap) {
           if (!newDelegatorsMap.has(address))
             toDelete.push({ address, amountLovelace: existing.amountLovelace });
         }
+        // Stage the observation time only when this snapshot records departures.
+        const observedAt =
+          toDelete.length > 0 && !multiDaySnapshot()
+            ? await targets(
+                `delegator-observation-time:${drep.drepId}`,
+                async () => new Date().toISOString(),
+              )
+            : null;
 
         try {
           await batchDatabase(this.dataSource).transaction(async (manager) => {
             const repo = manager.getRepository(DrepDelegator);
-            const timelineRepo = manager.getRepository(DrepTimelineEvent);
             const chunkSize = 1000;
 
-            if (toDelete.length > 0 && !multiDaySnapshot()) {
+            if (observedAt !== null) {
               const deleteAddresses = toDelete.map((d) => d.address);
               for (let i = 0; i < deleteAddresses.length; i += chunkSize) {
                 await repo
@@ -309,34 +315,17 @@ export class GovernanceSyncWorker extends WorkerHost {
                   })
                   .execute();
               }
-              // Synthetic tx_hash is unique per (drep, address); tx_index 0 clears the NOT NULL + (tx_hash, tx_index) index.
-              const undelegationEvents: Partial<DrepTimelineEvent>[] =
-                toDelete.map(({ address, amountLovelace }) => ({
-                  drepId: drep.drepId,
-                  eventType: 'undelegation' as const,
-                  timestamp: undelegatedAt,
-                  epoch: 0,
-                  slot: '0',
-                  txHash: `synthetic-undelegation-${drep.drepId}-${address}`,
-                  txIndex: 0,
-                  blockHash: null,
-                  stakeAddress: address,
-                  previousDrep: drep.drepId,
-                  metadata: {
-                    stake_address: address,
-                    previous_drep: drep.drepId,
-                    target_drep: null,
-                    added_power: false,
-                    total_stake: amountLovelace,
-                  },
-                }));
-              for (let i = 0; i < undelegationEvents.length; i += chunkSize) {
-                await timelineRepo.upsert(
-                  undelegationEvents.slice(i, i + chunkSize),
-                  {
-                    conflictPaths: ['txHash', 'txIndex'],
-                    skipUpdateIfNoValuesChanged: true,
-                  },
+              for (let i = 0; i < toDelete.length; i += chunkSize) {
+                await manager.query(
+                  `INSERT INTO timeline_snapshot_observation(drep_id,stake_address,observed_at,source,payload)
+                   SELECT $1,item->>'address',$2::timestamptz,'delegator_snapshot',
+                     jsonb_build_object('amount_lovelace',item->>'amountLovelace')
+                   FROM jsonb_array_elements($3::jsonb) item ON CONFLICT DO NOTHING`,
+                  [
+                    drep.drepId,
+                    observedAt,
+                    JSON.stringify(toDelete.slice(i, i + chunkSize)),
+                  ],
                 );
               }
             }

@@ -100,3 +100,106 @@ describe('metadata anchor persistence', () => {
     expect((await sync(null, true)).metadata).toBeNull();
   });
 });
+
+describe('snapshot departure provenance', () => {
+  it('records repeated observations without creating dated ledger events', async () => {
+    vi.useFakeTimers();
+    const ledgerUpsert = vi.fn();
+    const query = vi.fn().mockResolvedValue([]);
+    const delegators = {
+      find: vi
+        .fn()
+        .mockResolvedValue([{ stakeAddress: 'stakeA', amountLovelace: '100' }]),
+      createQueryBuilder: () => ({
+        delete: () => ({
+          where: () => ({ andWhere: () => ({ execute: vi.fn() }) }),
+        }),
+      }),
+    };
+    const db = {
+      query,
+      getRepository: (entity: { name: string }) =>
+        entity.name === 'Drep'
+          ? { find: async () => [{ drepId: 'drepA' }] }
+          : entity.name === 'DrepDelegator'
+            ? delegators
+            : { upsert: ledgerUpsert },
+      transaction: async (work: (manager: unknown) => Promise<unknown>) =>
+        work(db),
+    };
+    const worker = new GovernanceSyncWorker(
+      { getDRepDelegators: async () => [] } as any,
+      {} as any,
+      db as any,
+    );
+    for (const method of ['targets', 'syncItem'] as const)
+      vi.spyOn(batch, method).mockImplementation(async (_key, work) => work());
+    vi.spyOn(batch, 'multiDaySnapshot').mockReturnValue(false);
+    for (let n = 0; n < 2; n++) {
+      const pending = worker['syncDRepDelegators']();
+      await vi.runAllTimersAsync();
+      await pending;
+      vi.advanceTimersByTime(1000);
+    }
+    expect(ledgerUpsert).not.toHaveBeenCalled();
+    const observations = query.mock.calls.filter(([sql]) =>
+      sql.includes('INSERT INTO timeline_snapshot_observation'),
+    );
+    expect(observations).toHaveLength(2);
+    expect(observations[0][1][0]).toBe('drepA');
+    expect(observations[0][1][1]).not.toEqual(observations[1][1][1]);
+    expect(JSON.parse(observations[0][1][2] as string)).toEqual([
+      { address: 'stakeA', amountLovelace: '100' },
+    ]);
+  });
+  it('stages no observation time for a DRep whose snapshot has no departures', async () => {
+    const query = vi
+      .fn<(sql: string, params?: unknown[]) => Promise<unknown[]>>()
+      .mockResolvedValue([]);
+    const delegators = {
+      find: vi
+        .fn()
+        .mockResolvedValue([{ stakeAddress: 'stakeA', amountLovelace: '100' }]),
+    };
+    const db = {
+      query,
+      getRepository: (entity: { name: string }) =>
+        entity.name === 'Drep'
+          ? { find: () => Promise.resolve([{ drepId: 'drepA' }]) }
+          : delegators,
+      transaction: async (work: (manager: unknown) => Promise<unknown>) =>
+        work(db),
+    };
+    const worker = new GovernanceSyncWorker(
+      {
+        getDRepDelegators: (_id: string, page: number) =>
+          Promise.resolve(
+            page === 1 ? [{ address: 'stakeA', amount: '100' }] : [],
+          ),
+      } as never,
+      {} as never,
+      db as never,
+    );
+    const targets = vi
+      .spyOn(batch, 'targets')
+      .mockImplementation(async (_key, work) => work());
+    vi.spyOn(batch, 'syncItem').mockImplementation(async (_key, work) =>
+      work(),
+    );
+    vi.spyOn(batch, 'multiDaySnapshot').mockReturnValue(false);
+    vi.useFakeTimers();
+    const pending = worker['syncDRepDelegators']();
+    await vi.runAllTimersAsync();
+    await pending;
+    expect(
+      targets.mock.calls.some(([key]) =>
+        key.startsWith('delegator-observation-time:'),
+      ),
+    ).toBe(false);
+    expect(
+      query.mock.calls.some(([sql]) =>
+        sql.includes('INSERT INTO timeline_snapshot_observation'),
+      ),
+    ).toBe(false);
+  });
+});

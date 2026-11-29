@@ -1,5 +1,10 @@
 import { ProviderDeferred } from '../blockfrost/request-budget';
-import { batchDatabase, runBatch, targets } from '../blockfrost/sync-run';
+import {
+  batchDatabase,
+  runBatch,
+  syncItem,
+  targets,
+} from '../blockfrost/sync-run';
 import { Processor, WorkerHost, InjectQueue } from '@nestjs/bullmq';
 import { Injectable, Logger } from '@nestjs/common';
 import { Job, Queue } from 'bullmq';
@@ -11,6 +16,8 @@ import { DrepDelegator } from '../entities/governance/drep-delegator.entity';
 import { SyncState } from '../entities/sync-state.entity';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
 import { SYNTHETIC_TX_INDEX_OFFSET } from '../queue.constants';
+
+type TimelineTrigger = 'dreps' | 'proposals' | 'votes';
 
 @Injectable()
 @Processor(Queues.TIMELINE_WATCHER)
@@ -68,33 +75,65 @@ export class TimelineWatcherWorker extends WorkerHost {
         `Found ${newEvents.length} new timeline events to process`,
       );
 
-      const triggeredSyncs = new Set<string>();
+      const triggeredSyncs = new Set<TimelineTrigger>();
 
-      for (const event of newEvents) {
-        try {
-          await batchDatabase(this.dataSource).transaction(async () => {
-            switch (event.eventType) {
-              case 'registration':
-              case 'retirement':
-                triggeredSyncs.add('dreps');
-                break;
-              case 'delegation':
-                await this.handleDelegation(event);
-                break;
-              case 'proposal':
-                triggeredSyncs.add('proposals');
-                break;
-              case 'vote':
-                triggeredSyncs.add('votes');
-                break;
+      for (const stagedEvent of newEvents) {
+        // A processed event is staged so a deferred retry resumes after it.
+        const trigger = await syncItem(
+          `timeline-event:${stagedEvent.id}`,
+          async (): Promise<TimelineTrigger | null> => {
+            // Staged targets survive restarts; the source may have rolled back meanwhile.
+            const event = await timelineRepo.findOne({
+              where: { id: stagedEvent.id },
+              lock: { mode: 'pessimistic_read' },
+            });
+            if (!event) return null;
+            try {
+              let triggered: TimelineTrigger | null = null;
+              await batchDatabase(this.dataSource).transaction(async () => {
+                switch (event.eventType) {
+                  case 'registration':
+                  case 'retirement':
+                    triggered = 'dreps';
+                    break;
+                  case 'delegation':
+                    await this.handleDelegation(event);
+                    break;
+                  case 'proposal':
+                    triggered = 'proposals';
+                    break;
+                  case 'vote':
+                    triggered = 'votes';
+                    break;
+                }
+              });
+              await batchDatabase(this.dataSource).query(
+                'DELETE FROM timeline_event_gap WHERE event_id=$1',
+                [event.id],
+              );
+              return triggered;
+            } catch (err) {
+              const reason =
+                err instanceof ProviderDeferred ? err.reason : 'processing';
+              await batchDatabase(this.dataSource).query(
+                `INSERT INTO timeline_event_gap(event_id,reason,attempts) VALUES($1,$2,1)
+                 ON CONFLICT(event_id) DO UPDATE SET reason=EXCLUDED.reason,
+                   attempts=timeline_event_gap.attempts+1,last_failed_at=clock_timestamp()`,
+                [event.id, reason],
+              );
+              this.logger.error(
+                `Timeline event pending retry; cursor unchanged event=${event.id} reason=${reason} error=${err instanceof Error ? err.name : 'unknown'}`,
+              );
+              if (err instanceof ProviderDeferred) throw err;
+              throw new ProviderDeferred(
+                'timeline',
+                'transient',
+                Date.now() + 60000,
+              );
             }
-          });
-        } catch (err) {
-          if (err instanceof ProviderDeferred) throw err;
-
-          // One bad event must not wedge the cursor — log and let the batch advance.
-          this.logger.error('Failed to process timeline event');
-        }
+          },
+        );
+        if (trigger) triggeredSyncs.add(trigger);
       }
 
       if (triggeredSyncs.has('dreps')) {
