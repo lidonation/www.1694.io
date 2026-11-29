@@ -1,4 +1,5 @@
 'use client';
+import { AdaAmount, DateValue } from '@/components/formatting/Values';
 import {
   Box,
   Typography,
@@ -16,7 +17,6 @@ import {
 } from '@mui/material';
 import MarkdownParser from '@/components/atoms/MarkdownParser';
 import React, { useState, useEffect } from 'react';
-import { formatProposalCardDate } from '@/lib/utils';
 import {
   Chat as ChatIcon,
   Info as InfoIcon,
@@ -46,15 +46,12 @@ function ProposalCard({ proposal }: { proposal: any }) {
   const { poll } = useGetActionProposalPollQuery(proposal?.govToolProposalId);
   const { wallet } = useWallet();
 
-  const budgetRequested = Number(proposal?.adaAmount) || 0;
-  const formattedBudget = new Intl.NumberFormat('en-US').format(
-    budgetRequested,
-  );
+  const budgetRequested = proposal?.adaAmount;
   const proposalBenefit = proposal?.proposalBenefit || 'No benefit info';
   const username = proposal?.govToolUserName || 'anonymous';
   const { data: proposalMetrics } = useUserParticipationQuery(username);
 
-  const proposedDate = formatProposalCardDate(proposal?.updatedAt);
+  const proposedDate = <DateValue value={proposal?.updatedAt} />;
 
   const handleShareClick = (event) => setShareAnchorEl(event.currentTarget);
   const handleShareClose = () => setShareAnchorEl(null);
@@ -178,7 +175,7 @@ function ProposalCard({ proposal }: { proposal: any }) {
               color="text.darkPurple"
               data-testid="budget-requested-amount"
             >
-              ₳ {formattedBudget}
+              <AdaAmount value={budgetRequested} />
             </Typography>
           </Box>
 

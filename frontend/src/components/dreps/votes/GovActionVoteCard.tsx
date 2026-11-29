@@ -1,14 +1,17 @@
 'use client';
+import {
+  AdaAmount,
+  DateValue,
+  TimeOfDay,
+} from '@/components/formatting/Values';
 import MarkdownParser from '@/components/atoms/MarkdownParser';
 import { ViewExternalGovAction } from '@/components/atoms/ViewExternalGovAction';
 import GovernanceLifecycleBadge from '@/components/atoms/GovernanceLifecycleBadge';
 import { useGetProposalMetadataByHashQuery } from '@/hooks/useGetProposalMetadataByHash';
 import { useEpochParamsQuery } from '@/hooks/useEpochParamsQuery';
-import { formatIsoTime } from '@/lib';
-import { shortNumber } from '@/lib/utils';
 import { getThresholdsForType } from '@/lib/governanceThresholds';
 import { Alert, Tooltip } from '@mui/material';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { DRepGovActionVote } from '../../../../types/drep-votes';
 import { useGetVoteRationale } from '@/hooks/useGetVoteRationale';
 import {
@@ -57,8 +60,6 @@ const VOTE_STYLE: Record<
 };
 
 const URL_ONLY = /^(https?:\/\/\S+|proposal\s+as\s+pdf\s*:)/i;
-
-const fmtAda = (ada: number) => `₳${shortNumber(ada, 2)}`;
 
 // ── Vote progress bar ─────────────────────────────────────────────────────────
 const VoteBar = ({
@@ -109,7 +110,7 @@ const VoteBar = ({
       {hasActive && (
         <p className="text-[10px] text-gray-400">
           <span className="font-semibold text-gray-600">
-            {fmtAda(totalActiveDRepStake!)}
+            {<AdaAmount value={totalActiveDRepStake!} />}
           </span>{' '}
           eligible DRep stake
         </p>
@@ -149,7 +150,7 @@ const VoteBar = ({
         <span className="text-gray-500">
           Yes{' '}
           <span className="font-semibold text-gray-700">
-            {hasStake ? fmtAda(yesStake) : yesCount}
+            {hasStake ? <AdaAmount value={yesStake} /> : yesCount}
           </span>
         </span>
         <span className="text-right font-semibold text-gray-700">
@@ -160,7 +161,7 @@ const VoteBar = ({
         <span className="text-gray-500">
           No{' '}
           <span className="font-semibold text-gray-700">
-            {hasStake ? fmtAda(noStake) : noCount}
+            {hasStake ? <AdaAmount value={noStake} /> : noCount}
           </span>
         </span>
         <span className="text-right font-semibold text-gray-700">
@@ -171,7 +172,7 @@ const VoteBar = ({
         <span className="text-gray-500">
           Abstain{' '}
           <span className="font-semibold text-gray-700">
-            {hasStake ? fmtAda(abstainStake) : abstainCount}
+            {hasStake ? <AdaAmount value={abstainStake} /> : abstainCount}
           </span>
         </span>
         <span className="text-right font-semibold text-gray-700">
@@ -184,7 +185,7 @@ const VoteBar = ({
             <span className="text-gray-400">
               Not Voted{' '}
               <span className="font-semibold text-gray-500">
-                {fmtAda(notVoted)}
+                {<AdaAmount value={notVoted} />}
               </span>
             </span>
             <span className="text-right font-semibold text-gray-400">
@@ -303,9 +304,15 @@ export const GovActionVoteCard = ({
       ? action.expiration_epoch - epochParams.gov_action_lifetime
       : null;
 
-  let voteDate = 'Date unknown';
+  let voteDate: ReactNode = 'Date unknown';
   if (action.vote === 'Did not vote') voteDate = 'No vote date';
-  else if (action.time_voted) voteDate = formatIsoTime(action.time_voted);
+  else if (action.time_voted)
+    voteDate = (
+      <>
+        <DateValue value={action.time_voted} epoch={action.epoch_no} /> ·{' '}
+        <TimeOfDay value={action.time_voted} />
+      </>
+    );
 
   return (
     <div

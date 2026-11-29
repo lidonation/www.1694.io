@@ -1,4 +1,5 @@
 'use client';
+import { AdaAmount } from '@/components/formatting/Values';
 import React, { useState } from 'react';
 import {
   Box,
@@ -104,7 +105,7 @@ const VotingPowerCalculator = () => {
         <strong>How it works:</strong> Your share is calculated based on the
         total active voting power currently delegated to DReps (
         <span className="font-mono">
-          {totalVotingPower?.toLocaleString() ?? '0'} ₳
+          <AdaAmount value={totalVotingPower ?? 0} context="headline" />
         </span>
         ). The higher your share, the more impact your delegation has on the
         ratification of governance actions.

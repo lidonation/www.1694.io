@@ -1,6 +1,7 @@
 'use client';
+import { lovelaceAdaValue } from '@/lib/valueFormatters';
+import { AdaAmount, DateValue } from '@/components/formatting/Values';
 import { useGetDRepStatsQuery } from '@/hooks/useGetDRepStatsQuery';
-import { formattedAda } from '@/lib';
 import { Skeleton } from '@mui/material';
 import React from 'react';
 
@@ -15,7 +16,9 @@ export const ProfileClaimedChip = ({ claimedAddress, dateOfClaim }) => {
           <img src="/svgs/user-circle-filled-yellow.svg" alt="" />
           <p>Profile Claimed</p>
         </div>
-        <p>{new Date(dateOfClaim).toDateString()}</p>
+        <p>
+          <DateValue value={dateOfClaim} />
+        </p>
       </div>
       {isDRepStatsLoading && (
         <Skeleton className="w-full" height={60} animation={'wave'} />
@@ -42,7 +45,10 @@ export const ProfileClaimedChip = ({ claimedAddress, dateOfClaim }) => {
                   Active power
                 </p>
                 <span className="overflow-hidden text-sm font-semibold tracking-tight text-white">
-                  ₳ {formattedAda(DRepStats.votingPower, 3)}
+                  <AdaAmount
+                    value={lovelaceAdaValue(DRepStats.votingPower)}
+                    context="headline"
+                  />
                 </span>
               </div>
               <div className="flex h-full w-full flex-col justify-between gap-3 bg-gray-800 px-2 pt-2 md:px-4 md:pt-0">

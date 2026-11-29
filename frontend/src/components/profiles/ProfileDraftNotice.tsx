@@ -1,7 +1,8 @@
 'use client';
+import { DateValue } from '@/components/formatting/Values';
 
 import { useRef, useState } from 'react';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { useProfileDraft } from '@/hooks/useProfileDraft';
@@ -18,7 +19,6 @@ export function ProfileDraftNotice({
   afterDiscardFocus: () => HTMLElement | null;
 }) {
   const t = useTranslations('profileOwner');
-  const format = useFormatter();
   const draft = useProfileDraft(drepId);
   const [confirming, setConfirming] = useState(false);
   const [discarding, setDiscarding] = useState(false);
@@ -43,13 +43,8 @@ export function ProfileDraftNotice({
       className="border-border-subtle bg-surface-raised rounded-large flex min-w-0 flex-col gap-3 border p-6 wrap-anywhere"
     >
       <p className="type-body-small">
-        {t('notice', {
-          date: format.dateTime(draft.draft.savedAt, {
-            day: 'numeric',
-            month: 'long',
-            year: 'numeric',
-            timeZone: 'UTC',
-          }),
+        {t.rich('notice', {
+          date: () => <DateValue value={draft.draft!.savedAt} />,
         })}
       </p>
       <div className="flex flex-col gap-3 md:flex-row md:flex-wrap">

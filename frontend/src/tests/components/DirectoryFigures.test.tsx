@@ -115,7 +115,7 @@ test('renders the five figures with their values and shares as text', () => {
   expect(active.getByText('67%')).toBeVisible();
 
   const voting = within(figure(container, 'voting'));
-  expect(voting.getByText('₳ 9.80B')).toBeVisible();
+  expect(voting.getByText('₳ 9.8B')).toBeVisible();
   expect(voting.getByText(/Delegated to DReps · 53%/)).toBeVisible();
   expect(voting.getByText('₳ 5.21B')).toBeVisible();
   expect(voting.getByText(/Always abstain · 45%/)).toBeVisible();
@@ -263,7 +263,9 @@ test('bars are hidden from assistive technology and sized from the data', () => 
       ...container.querySelectorAll<HTMLElement>('[data-concentration-bar]'),
     ].map((bar) => bar.style.width),
   ).toEqual(['38.4%', '56.2%', '71.6%', '86.9%']);
-  expect(screen.queryByRole('img')).not.toBeInTheDocument();
+  expect(
+    container.querySelector('[data-voting-segment]')?.closest('[aria-hidden]'),
+  ).toHaveAttribute('aria-hidden', 'true');
   expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
 });
 
@@ -292,7 +294,17 @@ test('the first two figures are the components the home page uses', () => {
 test('states the source, the epoch and the update age, and leaves the stale variant out', () => {
   const { container, unmount } = renderUi(<DirectoryFigures />);
   expect(screen.getByText('Source: Cardano')).toBeVisible();
-  expect(screen.getByText('Epoch 594 · updated 3 minutes ago')).toBeVisible();
+  expect(screen.getByText(/Epoch 594/)).toBeVisible();
+  expect(container.querySelector('time')).toHaveTextContent(
+    new Intl.DateTimeFormat('en', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'UTC',
+    }).format(
+      new Date((state.metrics as ReturnType<typeof fixture>).updatedAt),
+    ),
+  );
   expect(container.querySelector('time')).toHaveAttribute(
     'datetime',
     (state.metrics as ReturnType<typeof fixture>).updatedAt,
@@ -300,7 +312,7 @@ test('states the source, the epoch and the update age, and leaves the stale vari
   unmount();
   state.metrics = { ...fixture(), epoch: 590 };
   renderUi(<DirectoryFigures />);
-  expect(screen.getByText(/^Epoch 590 · updated/)).toBeVisible();
+  expect(screen.getByText(/Epoch 590/)).toBeVisible();
   expect(screen.queryByText('Data may be stale')).not.toBeInTheDocument();
   expect(
     screen.queryByRole('button', { name: 'Check again' }),

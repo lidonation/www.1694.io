@@ -1,4 +1,5 @@
 'use client';
+import { AdaAmount } from '@/components/formatting/Values';
 import React from 'react';
 import {
   Dialog,
@@ -27,7 +28,6 @@ import {
   GovernanceThresholds,
   getThresholdsForType,
 } from '@/lib/governanceThresholds';
-import { shortNumber } from '@/lib/utils';
 
 const SlideUp = React.forwardRef(function SlideUp(
   props: TransitionProps & { children: React.ReactElement },
@@ -101,8 +101,6 @@ const StatChip = ({
   </span>
 );
 
-const fmtAda = (ada: number) => `₳${shortNumber(ada, 2)}`;
-
 // ── Vote bar ──────────────────────────────────────────────────────────────────
 const VoteBar = ({
   yesCount,
@@ -150,7 +148,7 @@ const VoteBar = ({
       {hasActive && (
         <p className="text-[10px] text-gray-400">
           <span className="font-semibold text-gray-600">
-            {fmtAda(totalActiveDRepStake!)}
+            {<AdaAmount value={totalActiveDRepStake!} />}
           </span>{' '}
           eligible DRep stake
         </p>
@@ -188,7 +186,7 @@ const VoteBar = ({
         <span className="text-gray-500">
           Yes{' '}
           <span className="font-semibold text-gray-700">
-            {hasStake ? fmtAda(yesStake) : yesCount}
+            {hasStake ? <AdaAmount value={yesStake} /> : yesCount}
           </span>
         </span>
         <span className="text-right font-semibold text-gray-700">
@@ -199,7 +197,7 @@ const VoteBar = ({
         <span className="text-gray-500">
           No{' '}
           <span className="font-semibold text-gray-700">
-            {hasStake ? fmtAda(noStake) : noCount}
+            {hasStake ? <AdaAmount value={noStake} /> : noCount}
           </span>
         </span>
         <span className="text-right font-semibold text-gray-700">
@@ -210,7 +208,7 @@ const VoteBar = ({
         <span className="text-gray-500">
           Abstain{' '}
           <span className="font-semibold text-gray-700">
-            {hasStake ? fmtAda(abstainStake) : abstainCount}
+            {hasStake ? <AdaAmount value={abstainStake} /> : abstainCount}
           </span>
         </span>
         <span className="text-right font-semibold text-gray-700">
@@ -223,7 +221,7 @@ const VoteBar = ({
             <span className="text-gray-400">
               Not Voted{' '}
               <span className="font-semibold text-gray-500">
-                {fmtAda(notVoted)}
+                {<AdaAmount value={notVoted} />}
               </span>
             </span>
             <span className="text-right font-semibold text-gray-400">

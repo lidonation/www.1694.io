@@ -6,6 +6,8 @@ This document tracks the iterative loops of Spec-Driven Development for the 1694
 
 ### In Progress
 
+- **Shared value formatters (#326)**: Context-aware ada, date/epoch and named-zone times, reactive browser preferences, hydration-safe defaults and existing-screen adoption implemented for release review. No deployment. See [contract and legacy inventory](implementation/326-shared-formatters.md).
+
 - **Profile signing/submission (#316)**: Scoped persisted receipts, guarded wallet/offline signing, quiet reconciliation, separate confirmation/publication states and exact draft retirement implemented for release review. Timeout is provisional; live rejection/expiry evidence is unavailable and never guessed. Real-wallet/AT acceptance #318, language approval #317 and Penpot parity remain open. See [operation contract](implementation/316-profile-submission.md).
 
 - **DRep Notes API (#339)**: Ten-card cursor list, session-only visibility, owner filters/counts and database-aggregated Notes in numbers implemented for release review. UI integration stays #345/#335 and live Preview/wallet acceptance #355. Not deployed. See [API contract](implementation/339-profile-notes-api.md).

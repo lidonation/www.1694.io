@@ -1,4 +1,5 @@
 'use client';
+import { DateValue } from '@/components/formatting/Values';
 import {
   ChatBubbleOutlined as ChatBubbleOutline,
   Send,
@@ -7,7 +8,7 @@ import { Box, Button, CircularProgress, Typography } from '@mui/material';
 import React, { memo, useEffect, useRef, useState } from 'react';
 import { useGlobalNotifications } from '@/context/globalNotificationContext';
 import { useQueryClient } from '@tanstack/react-query';
-import { deleteDataFromSession, formatNumberTimeToReadable } from '@/lib';
+import { deleteDataFromSession } from '@/lib';
 import MarkdownParser from '../atoms/MarkdownParser';
 import { postProposalComment } from '@/services/requests/postProposalComment';
 import { useGetDRepRegistrationQuery } from '@/hooks/useGetDRepRegistrationQuery';
@@ -110,7 +111,7 @@ const CommentContent = ({ comment }: { comment: any }) => {
           )}
         </Box>
         <span className="text-sm text-gray-500">
-          {formatNumberTimeToReadable(comment.attributes.createdAt)}
+          {<DateValue value={comment.attributes.createdAt} />}
         </span>
       </Box>
 

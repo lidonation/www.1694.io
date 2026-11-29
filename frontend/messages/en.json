@@ -357,7 +357,7 @@
     "delegation": "Delegation",
     "noName": "No name provided",
     "on": "on",
-    "delegationDetail": "{amount} ada delegated by {address}",
+    "delegationDetail": "<amount></amount> delegated by {address}",
     "delegationDetailNoAmount": "Delegated by {address}",
     "unknownStake": "Stake address unavailable",
     "unknownTime": "Time unavailable",
@@ -540,7 +540,7 @@
     "fee": "Your wallet shows the network fee before you sign.",
     "continue": "Continue in wallet",
     "cancel": "Cancel",
-    "deposit": "A refundable deposit of ₳ {amount} is added",
+    "deposit": "A refundable deposit of <amount></amount> is added",
     "registration": "Your stake key is not registered yet. Registering it is part of this transaction.",
     "retiredTitle": "This DRep has retired",
     "retiredWarning": "A retired DRep does not vote",
@@ -579,7 +579,7 @@
     "failed": "Something went wrong while delegating",
     "signedTransactionMismatch": "The uploaded transaction does not match the transaction you reviewed. Upload the signed version of the downloaded transaction.",
     "ownRetirementTitle": "Your own DRep registration will be retired",
-    "ownRetirementBody": "This transaction also retires {id} and refunds its deposit of ₳ {amount}.",
+    "ownRetirementBody": "This transaction also retires {id} and refunds its deposit of <amount></amount>.",
     "transactionProblem": "Could not finish the transaction",
     "transactionExpired": "This transaction expired before it was sent. Close this dialog and start again to prepare a new transaction.",
     "sending": "Sending to the network…",
@@ -1039,7 +1039,7 @@
   },
   "profileOwner": {
     "title": "Unpublished draft",
-    "notice": "You have an unpublished draft, saved {date}",
+    "notice": "You have an unpublished draft, saved <date></date>",
     "continue": "Continue editing",
     "discard": "Discard draft",
     "discardTitle": "Discard this draft?",
@@ -1213,6 +1213,10 @@
       "file-error": "The metadata file could not be prepared or uploaded. Try again, or return to editing to review your draft.",
       "session": "Your session ended. Sign in again to continue; this is not an unreachable address."
     }
+  },
+  "valueFormatting": {
+    "epoch": "Epoch {epoch, number}",
+    "unknownEpoch": "Epoch unavailable"
   },
   "profileSubmission": {
     "title": "Profile update",

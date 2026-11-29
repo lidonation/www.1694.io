@@ -329,7 +329,7 @@ test('retired and script-based identities expose their textual status and marks'
 test('exact currency is keyboard focusable and exposed to assistive technology', () => {
   render(<DRepsTable />);
   const exact = within(row(mockDReps.data[0].view)).getAllByRole('img', {
-    name: '₳ 131,769,490.12',
+    name: '₳\u00a0131,769,490.12',
   });
   expect(exact).toHaveLength(2);
   expect(exact[0]).toHaveAttribute('tabindex', '0');

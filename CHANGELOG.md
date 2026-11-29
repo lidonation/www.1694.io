@@ -28,6 +28,8 @@ changes.
 
 ### Added
 
+- Shared locale-aware ada, date/epoch and named-zone time displays follow device preferences across public and owner screens. Headline figures remain compact, signing stays exact, and relative dates refresh silently (#326).
+
 - Add a session-scoped DRep Notes API with ten-card cursor pages, owner sharing filters and counts, and privacy-safe aggregate figures (#339).
 
 - Device-only Preferences dialog with seven controls, immediate saved/error feedback, retry, reset/Undo, language-navigation recovery and signed-in, signed-out and mobile menu entries (#325).

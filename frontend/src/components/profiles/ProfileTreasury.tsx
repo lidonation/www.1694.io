@@ -1,4 +1,6 @@
 'use client';
+import { lovelaceAdaValue } from '@/lib/valueFormatters';
+import { AdaAmount, useAdaFormatter } from '@/components/formatting/Values';
 import { useRef, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { InfoBubble } from '@/components/ui/InfoBubble';
@@ -18,6 +20,7 @@ export function ProfileTreasury({
 }) {
   const t = useTranslations('profilePublic');
   const locale = useLocale();
+  const formatAda = useAdaFormatter();
   const card = useRef<HTMLElement>(null);
   const totals = treasury?.reason === null ? treasury.totals : null;
   const valid =
@@ -40,21 +43,13 @@ export function ProfileTreasury({
     sum > BigInt(0)
       ? Number((amount * BigInt(20000) + sum) / (sum * BigInt(2))) / 100
       : 0;
-  const format = new Intl.NumberFormat(locale);
   const percent = new Intl.NumberFormat(locale, {
     style: 'percent',
     maximumFractionDigits: 2,
   });
-  const decimal =
-    format.formatToParts(1.1).find((part) => part.type === 'decimal')?.value ||
-    '.';
-  const money = (amount: bigint) => {
-    const fraction = (amount % BigInt(1000000))
-      .toString()
-      .padStart(6, '0')
-      .replace(/0+$/, '');
-    return `₳ ${format.format(amount / BigInt(1000000))}${fraction ? decimal + fraction : ''}`;
-  };
+  const money = (amount: bigint) => (
+    <AdaAmount value={lovelaceAdaValue(amount)} />
+  );
   let content: ReactNode;
   if (!valid)
     content = (
@@ -95,7 +90,7 @@ export function ProfileTreasury({
               })}
             </svg>
             <span className="type-caption absolute inset-6 flex items-center justify-center text-center">
-              {money(sum)}
+              {formatAda(lovelaceAdaValue(sum), 'headline')}
             </span>
           </div>
         )}

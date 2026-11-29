@@ -1,4 +1,5 @@
 'use client';
+import { useTimeOfDayFormatter } from '@/components/formatting/Values';
 
 import { useMemo } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
@@ -15,7 +16,8 @@ import { externalConfig } from '@/lib/external/config';
 import { externalUrl } from '@/lib/external/urls';
 import { isLocale } from '@/constants/locales';
 import { statusClasses } from '@/components/ui/statusClasses';
-import { createLocaleFormatters, formatAda } from '@/i18n/formatters';
+import { adaValue, dateValue } from '@/lib/valueFormatters';
+import { createLocaleFormatters } from '@/i18n/formatters';
 import { PreferenceChips } from './PreferenceChips';
 import {
   closePreferences,
@@ -80,25 +82,14 @@ export function PreferencesDialog({
   const governanceDescription = governanceActionsAvailable
     ? t(`governanceAvailable.${p.governanceActionView}`)
     : t('governanceUnavailable');
-  const dateExample =
-    p.dates === 'date'
-      ? format.dateTime(exampleDate, {
-          day: 'numeric',
-          month: 'long',
-          year: 'numeric',
-          timeZone: 'UTC',
-        })
-      : format.relativeTime(exampleDate, relativeExampleNow);
-  const zone =
-    p.timeOfDay === 'utc'
-      ? 'UTC'
-      : Intl.DateTimeFormat().resolvedOptions().timeZone;
-  const timeExample = format.dateTime(exampleDate, {
-    hour: '2-digit',
-    minute: '2-digit',
-    timeZone: zone,
-    timeZoneName: 'short',
-  });
+  const dateExample = dateValue(
+    exampleDate,
+    locale,
+    p.dates,
+    relativeExampleNow.getTime(),
+  );
+  const formatTime = useTimeOfDayFormatter();
+  const timeExample = formatTime(exampleDate);
   return (
     <Modal
       size="preferences"
@@ -241,9 +232,7 @@ export function PreferencesDialog({
           value={p.adaAmounts}
           onChange={(value) => change('adaAmounts', value)}
           example={t('example', {
-            value: formatAda(format, 2960000, {
-              compact: p.adaAmounts === 'short',
-            }),
+            value: adaValue(2960000, locale, p.adaAmounts, 'list'),
           })}
         />
         <PreferenceChips

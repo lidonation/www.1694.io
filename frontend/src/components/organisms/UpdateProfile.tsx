@@ -1,4 +1,5 @@
 'use client';
+import { useTimeOfDayFormatter } from '@/components/formatting/Values';
 import Image from 'next/image';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -114,6 +115,7 @@ function ProfileEditForm({
       },
     },
   } = useWallet();
+  const formatTime = useTimeOfDayFormatter();
   const currentLocale = useLocale();
   const t = useTranslations('profileEdit');
   const published = useMemo(
@@ -308,12 +310,7 @@ function ProfileEditForm({
   for (const message of metadataErrors)
     issues.push({ id: 'advanced-metadata', message });
   if (imageError) issues.push({ id: 'profileUrl', message: imageError });
-  const time = draft.savedAt
-    ? new Intl.DateTimeFormat(currentLocale, {
-        hour: '2-digit',
-        minute: '2-digit',
-      }).format(draft.savedAt)
-    : '';
+  const time = draft.savedAt ? formatTime(draft.savedAt) : '';
   const validationMessage = (message: string) => {
     if (message === 'Profile name is required') return t('requiredName');
     if (/email/i.test(message)) return t('invalidEmail');

@@ -1,4 +1,5 @@
 'use client';
+import { DateValue } from '@/components/formatting/Values';
 import { GovernanceLinks } from '@/components/ui/ExternalLink';
 import { useGetProposalsQuery } from '@/hooks/useGetProposalByHashQuery';
 import { useEpochParamsQuery } from '@/hooks/useEpochParamsQuery';
@@ -138,7 +139,7 @@ const DrepGovActionSubmitCard = ({
         )}
         {date && (
           <p className="text-[10px] text-gray-400">
-            {new Date(date).toLocaleDateString('en-GB')}
+            <DateValue value={date} />
           </p>
         )}
       </div>

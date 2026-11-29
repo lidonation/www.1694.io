@@ -1,4 +1,5 @@
 'use client';
+import { DateValue } from '@/components/formatting/Values';
 import { useSearchParams } from 'next/navigation';
 import React, { useState } from 'react';
 import ProposalCard from '@/components/molecules/ProposalCard';
@@ -14,7 +15,6 @@ import { useDebounce } from 'use-debounce';
 import { useEffect } from 'react';
 import {
   FRESHNESS_STALE_THRESHOLD_DAYS,
-  formatProposalCardDate,
   getDatasetFreshness,
   selectDatasetFreshness,
   shouldShowDatasetStaleWarning,
@@ -97,9 +97,9 @@ function ProposalsPage() {
     isAllLoading,
   );
   const showStale = shouldShowDatasetStaleWarning(fresh);
-  const newestLabel = fresh?.newestUpdatedAt
-    ? formatProposalCardDate(fresh.newestUpdatedAt)
-    : null;
+  const newestLabel = fresh?.newestUpdatedAt ? (
+    <DateValue value={fresh.newestUpdatedAt} />
+  ) : null;
 
   return (
     <div className="base_container min-h-screen py-10">

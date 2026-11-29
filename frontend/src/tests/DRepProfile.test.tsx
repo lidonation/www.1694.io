@@ -167,7 +167,9 @@ test('chain figures use grouped numbers and treat unusable values as unavailable
       delegation_vote_count: '4321',
     } as SingleDRep,
   });
-  expect(screen.getByText('₳ 1,234,567.5')).toBeInTheDocument();
+  expect(
+    screen.getByRole('img', { name: '₳\u00a01,234,567.50' }),
+  ).toBeInTheDocument();
   expect(screen.getByText('4,321')).toBeInTheDocument();
   expect(screen.getByText('Not available')).toBeInTheDocument();
 });

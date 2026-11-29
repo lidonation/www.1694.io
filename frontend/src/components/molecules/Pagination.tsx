@@ -6,7 +6,7 @@ import ChevronRightIcon from '../atoms/svgs/ChevronRightIcon';
 import ChevronLeftIcon from '../atoms/svgs/ChevronLeftIcon';
 import ChevronsLeftIcon from '../atoms/svgs/ChevronsLeftIcon';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { formatAsCurrency } from '@/lib';
+import { useFormatter } from 'next-intl';
 
 type PaginationProps = {
   currentPage: number;
@@ -21,6 +21,7 @@ const Pagination = ({
   totalItems,
   dataType,
 }: PaginationProps) => {
+  const format = useFormatter();
   const searchParams = useSearchParams();
   const pathName = usePathname();
   const { replace } = useRouter();
@@ -119,7 +120,7 @@ const Pagination = ({
             </Box>
           </Box>
           <span className="textColor2 mr-2 text-sm">
-            Total {dataType}: {formatAsCurrency(totalItems)}
+            Total {dataType}: {format.number(totalItems)}
           </span>
         </Box>
       )}

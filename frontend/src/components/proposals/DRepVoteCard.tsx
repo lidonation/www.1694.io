@@ -65,7 +65,7 @@ const DRepVoteCard = ({
       <Box className="flex items-center text-sm text-gray-700">
         <Typography sx={{ mr: 1, fontSize: 14 }}>Voting Power:</Typography>
         <Typography sx={{ fontWeight: 600, fontSize: 14 }}>
-          ₳ {votingPower}
+          {votingPower}
         </Typography>
         <Typography sx={{ mx: 2, fontSize: 14 }}>
           Vote submitted on {voteTime}
