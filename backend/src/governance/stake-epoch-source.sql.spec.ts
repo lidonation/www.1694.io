@@ -1,3 +1,4 @@
+import { AddDRepEpochProvenance1795986000000 } from '../migrations/1795986000000-AddDRepEpochProvenance';
 import {
   afterAll,
   beforeAll,
@@ -35,6 +36,7 @@ describe.skipIf(!url)(
         `CREATE SCHEMA ${schema}; SET search_path TO ${schema}`,
       );
       await migration.up(runner);
+      await new AddDRepEpochProvenance1795986000000().up(runner);
     });
     beforeEach(async () => {
       await runner.query('TRUNCATE governance_stake_epochs CASCADE');
@@ -50,7 +52,7 @@ describe.skipIf(!url)(
         `INSERT INTO governance_stake_epochs(body,epoch_no,expected_members,complete,source) VALUES ('spo',12,1,false,'fixture'),('drep',13,0,true,'fixture')`,
       );
       expect((await load()).get(12)?.poolDistribution).toBeNull();
-      expect((await load()).get(13)?.drepDistribution).toEqual([]);
+      expect((await load()).get(13)?.drepDistribution).toBeNull();
       await runner.query(
         `INSERT INTO governance_stake_epoch_members VALUES ('spo',12,repeat('ab',28),12345678901234567,true,NULL)`,
       );
@@ -80,8 +82,10 @@ describe.skipIf(!url)(
         await expect(runner.query(sql)).rejects.toThrow();
     });
     it('reverts cleanly and can recreate the schema', async () => {
+      await new AddDRepEpochProvenance1795986000000().down(runner);
       await migration.down(runner);
       await migration.up(runner);
+      await new AddDRepEpochProvenance1795986000000().up(runner);
       expect((await load()).get(12)?.poolDistribution).toBeNull();
     });
   },

@@ -343,3 +343,118 @@ three on mainnet matching GovTool or AdaStat Yes to one decimal. No comparison
 result is claimed. Keep this MR Draft and the issue unchanged. Only after those
 gates may a human run the existing manual `app-preview` and `production` jobs.
 No CI job was manually triggered, watched, merged or deployed by this run.
+
+## Complete DRep snapshot boundary (#441, 29 November 2026)
+
+Target `release/2.0.0`; requirements and source decision are in
+[the DRep epoch spec](../specs/drep-epoch-stake.md). This is a **partial, disabled
+implementation**, not an approved live source or a completed backfill.
+
+### Storage and ingestion
+
+The existing shared `governance_stake_epochs` and member tables hold DRep rows,
+including registered zero-power DReps, explicit historical activity and both
+`drep_always_abstain` and `drep_always_no_confidence`. Amounts stay bigint lovelace.
+Append-only migration `1795986000000-AddDRepEpochProvenance` adds a DRep-only
+provenance table with the network and independently obtained expected total.
+It does not promote or rewrite any old rolling or epoch rows.
+
+The internal BullMQ `drep-stake-epoch` worker accepts the `DRepEpochSnapshot`
+contract. A trusted producer must supply the entire registered set and independent
+control count/total, not derive both controls from a partial response. The worker
+validates counts, total, supply bounds, activity, both automatic options and
+CIP-105/CIP-129 aliases before any database write. Automatic options must be active.
+The CSL parser canonicalizes regular credentials to CIP-129. The existing tally
+alias contract uses the credential hash, so a key/script hash collision is rejected
+conservatively rather than silently merged. Contract copies in API and queue are
+byte-for-byte checked by a retained test.
+
+An advisory transaction lock serializes ingestion of an epoch. Rows, complete
+marker and provenance commit together; final-provenance failure rolls them all
+back. Complete epochs are first-write-wins and immutable, including a replay with
+a different member allocation but the same total. Different-network/total replay,
+or a legacy complete marker without provenance, is rejected. Such a legacy epoch
+requires an explicit, separately reviewed repair, not automatic promotion.
+No public ingestion endpoint, scheduler, new node/db-sync connection, or deployed
+configuration change is added. Redis producer access is the trust boundary;
+shape/control validation alone does not authenticate ledger history.
+
+### Reader and epoch behavior
+
+The shared reader now requires DRep provenance, matching count and total, explicit
+activity and both options, even if an old header says complete. Missing or invalid
+sets stay null. Pool parsing is unchanged. One distribution query batches both
+bodies and all distinct epochs. A twenty-action page across two closed epochs
+uses three queries total with committee reads off: actions, votes, distributions;
+repeat reads use two while distributions are cached. With committee reads on,
+the existing vote/committee envelope replaces the vote query, still three total.
+No per-action distribution query is introduced. Missing DRep snapshots are retried;
+confirmed ones expire after 60 seconds in the bounded per-DataSource cache. Cache
+policy includes network and mainnet semantics so changing a gate cannot reuse a
+previous policy's data.
+
+`DREP_SNAPSHOT_NETWORK` must match the database chain (`preview` or `mainnet`) on
+both the worker and API; both `.env.example` files list it beside the committee
+gates. The API reuses the committee's network-gate helper (`snapshot-network.ts`). Existing `GOVERNANCE_STAKE_TALLIES_ENABLED=true` is also
+required for reads. Mainnet additionally requires
+`DREP_EPOCH_SEMANTICS=closing_epoch` **after** human sign-off. Values remain unset
+by default. Closing/current lookup remains centralized and unchanged: closed
+actions read their evaluation epoch; only open actions use the chain tip. Neither
+vote power nor `drep_epoch_stake` fills a missing distribution. Persisted rows are
+keyed by their source epoch, so an approved N versus N-1 decision changes the lookup,
+not stored history. No sign-off is claimed.
+
+### Source audit and blockers
+
+Read Koios mainnet and Preview OpenAPI plus history, summary and info SQL at
+[artifacts c202fce5](https://github.com/cardano-community/koios-artifacts/tree/c202fce5c499b117538f1886c7a9a207cfe2707b).
+`drep_voting_power_history` returns ID, epoch and amount only. Its `_epoch_no`
+filter uses the left-joined distribution row, omitting a registered zero-power
+DRep without one. `drep_epoch_summary` counts/sums the same distribution table;
+it does not prove all registered DReps or their activity. `drep_info.active` is
+current, not historical. Do not combine current activity with old stake or infer
+activity from positive voting power. No Koios indexing adapter is enabled.
+Koios's documented public limits are irrelevant to production ingestion here:
+there is no historical polling path. An eventual adapter still needs an approved,
+same-network indexing-capable source and request-budget/rate-limit review.
+
+The [current Blockfrost OpenAPI](https://github.com/blockfrost/openapi/blob/master/openapi.yaml)
+lists DRep info, delegators, metadata, updates and votes, but no complete epoch
+stake/activity distribution. Deployed gateway extensions were not inspected; a
+verified additional endpoint is still an option. The pinned Ratify.hs DRep rules
+linked above were checked again. The ticket's tally-design upload returned 404;
+current specs and its written criteria were available.
+
+`DREP_BACKFILL_EPOCHS_SQL` is tested missing-epoch selection for a future trusted
+producer, not a running backfill: oldest evaluation epoch first, at most three
+missing epochs per batch, up to a validated chain tip. It selects only epochs
+without a complete header: a complete epoch is immutable, so one with missing or
+other-network provenance is left to the reviewed repair above instead of being
+reselected forever and stalling every batch. No source driver consumes it yet. Actual historical backfill on Preview and
+mainnet remains blocked on an approved complete historical source/producer.
+Also blocked: real proposal-voter ID reconciliation; human governance N versus
+N-1 approval; three closed DRep-voted actions per network agreeing with
+GovTool/AdaStat Yes to one decimal (**0/6 compared**). Do not activate from fixtures.
+
+### Local verification and rollout
+
+Retained tests cover bigint/zero/inactive rows, both automatic options, invalid
+counts/totals/activity, alias duplicates, network/mainnet denial, atomic replay,
+rollback, exact closing/current selection, missing-data nulls, and actual
+PostgreSQL three-query pages. Fixtures prove wiring and arithmetic, not live data.
+Package format, changed-file lint, type checks, unit/SQL suites and production
+builds are checked locally. Repo-wide pre-existing lint warnings remain.
+The activity, timeline and note HTTP suites pass with isolated PostgreSQL.
+Full legacy app e2e harnesses remain blocked on their broader DB/Redis setup and
+the API claim file contains no suite; failures reproduce on the unchanged target.
+Browser-runner inventory still reports the pre-existing missing
+`Preferences/formatting.cy.ts` timing entry. No tests or rules were weakened.
+GitNexus's index lacks the new shared reader and rejects this isolated clone;
+its errors are not a clean impact report. Direct callers, OCR rules and full diff
+review supply available coverage. Queue AppModule impact is indexed LOW: one
+importer (`queue-backend/src/main.ts`), no indexed execution processes.
+
+Keep the MR Draft and #441 unchanged until source/live acceptance gates pass.
+Manual jobs `app-preview`, then `production` belong to a human after those gates,
+not this disabled Draft. No job was manually triggered or retried, merged or
+deployed; remote CI is not checked. No separate go-live time is billed now.

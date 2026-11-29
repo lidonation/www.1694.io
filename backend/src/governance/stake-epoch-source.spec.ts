@@ -52,7 +52,7 @@ describe('shared complete stake epoch loader', () => {
     expect(a.get(12)?.poolDistribution).toEqual([
       { voter: pool, stakeLovelace: '12345678901234567', active: true },
     ]);
-    expect(b.get(12)?.drepDistribution?.[0].voter).toBe('drep_always_abstain');
+    expect(b.get(12)?.drepDistribution).toBeNull();
     await loadStakeEpochs(db, [12]);
     expect(query).toHaveBeenCalledTimes(1);
     const other = setup();
