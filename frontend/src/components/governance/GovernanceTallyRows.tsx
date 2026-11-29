@@ -1,0 +1,164 @@
+'use client';
+
+import { useId } from 'react';
+import { useFormatter, useTranslations } from 'next-intl';
+import type { BodyTally } from '../../../types/governance-tally';
+import type { GovernanceTallyRowsProps } from './governanceTally.types';
+
+export function GovernanceTallyRows({
+  tally,
+  infoAction = false,
+  muted = false,
+}: GovernanceTallyRowsProps) {
+  const t = useTranslations('governanceReference.tally');
+  const format = useFormatter();
+  const labelId = useId();
+  // API values are on a 0–100 scale; the locale decides the percent sign.
+  const percentage = (value: number) =>
+    format.number(value / 100, {
+      style: 'percent',
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1,
+    });
+  const threshold = (value: number) =>
+    format.number(value / 100, {
+      style: 'percent',
+      maximumFractionDigits: 2,
+    });
+  const bodies = tally?.votingBodies;
+  if (!bodies?.length) return null;
+
+  function sentence(row: BodyTally | undefined, committee: boolean) {
+    let suffix = t('thresholdUnavailable');
+    if (infoAction) suffix = t('infoThreshold');
+    else if (row?.threshold !== null && row?.threshold !== undefined)
+      suffix = t('threshold', { value: threshold(row.threshold) });
+    const available =
+      row?.yesPercentage !== null &&
+      row?.yesPercentage !== undefined &&
+      row.noPercentage !== null &&
+      row.noPercentage !== undefined &&
+      (!committee ||
+        (row.membersSeated !== null &&
+          row.membersSeated !== undefined &&
+          row.seatedYes !== null &&
+          row.seatedYes !== undefined &&
+          row.seatedNo !== null &&
+          row.seatedNo !== undefined &&
+          row.seatedAbstain !== null &&
+          row.seatedAbstain !== undefined));
+    if (!available)
+      return { text: `${t('unavailable')} · ${suffix}`, bar: false };
+    let figures = t('percentages', {
+      yes: percentage(row.yesPercentage!),
+      no: percentage(row.noPercentage!),
+    });
+    if (committee) {
+      figures = t('members', {
+        yes: row.seatedYes!,
+        seated: row.membersSeated!,
+        no: row.seatedNo!,
+      });
+      if (row.seatedAbstain! > 0)
+        figures += ` · ${t('abstained', { count: row.seatedAbstain! })}`;
+    }
+    // A zero denominator has no segment to draw, so no empty track either.
+    const bar = row.yesPercentage! > 0 || row.noPercentage! > 0;
+    return { text: `${figures} · ${suffix}`, bar };
+  }
+
+  return (
+    <div
+      role="group"
+      aria-labelledby={labelId}
+      className="flex min-w-0 flex-col gap-3"
+    >
+      <p id={labelId} className="type-caption-strong text-text-secondary">
+        {t(tally.tallyState ?? 'unknown')}
+      </p>
+      <ul className="m-0 flex min-w-0 list-none flex-col gap-3 p-0">
+        {bodies.map((body) => {
+          const row = tally.tallies?.find((entry) => entry.body === body);
+          const bootstrap = body === 'drep' && tally.bootstrapPhase === true;
+          const result = bootstrap
+            ? { text: t('bootstrap'), bar: false }
+            : sentence(row, body === 'committee');
+          return (
+            <li
+              key={body}
+              className="grid min-w-0 gap-x-4 gap-y-1 md:grid-cols-[10rem_minmax(0,1fr)]"
+            >
+              <span className="type-caption-strong text-text-primary">
+                {t(`body.${body}`)}
+              </span>
+              <div className="flex min-w-0 flex-col gap-2">
+                <p className="type-caption text-text-secondary wrap-anywhere">
+                  {result.text}
+                </p>
+                {result.bar && row ? (
+                  <TallyBar row={row} infoAction={infoAction} muted={muted} />
+                ) : null}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+function TallyBar({
+  row,
+  infoAction,
+  muted,
+}: {
+  row: BodyTally;
+  infoAction: boolean;
+  muted: boolean;
+}) {
+  const yes = row.yesPercentage!;
+  const no = row.noPercentage!;
+  const both = yes > 0 && no > 0;
+  // The 2px gap belongs inside the track; clamp only geometry, never the figures.
+  const yesWidth = both
+    ? `clamp(4px, calc((100% - 2px) * ${yes / 100}), calc(100% - 6px))`
+    : '100%';
+  return (
+    <div
+      data-tally-bar=""
+      aria-hidden="true"
+      className="relative flex h-2 w-full min-w-0 gap-0.5"
+    >
+      {yes > 0 ? (
+        <span
+          data-tally-segment="yes"
+          className={
+            muted
+              ? 'bg-border-control h-full shrink-0 rounded-full'
+              : 'bg-status-success h-full shrink-0 rounded-full'
+          }
+          style={{ width: yesWidth }}
+        />
+      ) : null}
+      {no > 0 ? (
+        <span
+          data-tally-segment="no"
+          className={
+            muted
+              ? 'border-border-control h-full min-w-0 flex-1 rounded-full border'
+              : 'bg-status-danger h-full min-w-0 flex-1 rounded-full'
+          }
+        />
+      ) : null}
+      {!infoAction && row.threshold !== null && row.threshold !== undefined ? (
+        <span
+          data-tally-threshold=""
+          className="border-text-primary absolute -top-1 bottom-[-4px] w-0 border-s-2"
+          style={{
+            insetInlineStart: `clamp(0px, calc(${row.threshold}% - 1px), calc(100% - 2px))`,
+          }}
+        />
+      ) : null}
+    </div>
+  );
+}

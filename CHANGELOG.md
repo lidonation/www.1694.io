@@ -12,6 +12,8 @@ changes.
 
 ### Fixed
 
+- Render API-driven governance tally rows on Votes, Impact and submitted-action cards, including seated committee counts, unavailable values, bootstrap and info states; remove browser-calculated thresholds and legacy tally fields (#328).
+
 - Extend profile verification with joined visitor and owner-to-hosting journeys, real theme preferences, five-width reflow checks, and rich-text localization coverage (#318). Breadcrumb trails now wrap on narrow screens instead of overflowing, which fixes the 320 px self-hosting overflow. Acceptance is incomplete: real Preview publishing, current-release live reconciliation, VoiceOver/NVDA, zoom and mainnet draft checks are not verified. See [verification record](docs/implementation/318-profile-verification.md).
 
 - Keep profile-update receipts and drafts through signing and confirmation, resume the original transaction after reload, and distinguish submitted, not-yet-confirmed, confirmed and published outcomes without blind resubmission (#316).

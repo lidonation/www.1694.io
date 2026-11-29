@@ -32,16 +32,6 @@ export type DrepVote = Partial<GovernanceTally> & {
   txHash?: string;
   tx_hash?: string;
   governance_type?: string | null;
-  drep_yes_count?: number;
-  drep_no_count?: number;
-  drep_abstain_count?: number;
-  drep_yes_stake?: number | null;
-  drep_no_stake?: number | null;
-  drep_abstain_stake?: number | null;
-  drep_total_active_stake?: number | null;
-  cc_yes_count?: number;
-  cc_no_count?: number;
-  cc_abstain_count?: number;
   proposal?: {
     title: string | null;
     abstract: string | null;

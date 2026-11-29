@@ -51,7 +51,7 @@ try {
       throw new Error('Development server exited before becoming ready');
     try {
       const response = await fetch(
-        `http://127.0.0.1:${port}/en/dev/components`,
+        `http://127.0.0.1:${port}${process.env.DEV_BROWSER_PATH ?? '/en/dev/components'}`,
         {
           signal: AbortSignal.timeout(5000),
         },
@@ -67,7 +67,12 @@ try {
   const result = await require('cypress').run({
     configFile: 'cypress.dev.config.ts',
     browser: process.env.CYPRESS_BROWSER ?? 'electron',
-    config: { baseUrl: base },
+    config: {
+      baseUrl: base,
+      ...(process.env.DEV_BROWSER_SPEC
+        ? { specPattern: process.env.DEV_BROWSER_SPEC }
+        : {}),
+    },
   });
   if (
     result.status === 'failed' ||

@@ -1329,6 +1329,24 @@
     "whileDelegatedTo": "While delegated to {name}",
     "rationaleBy": "written by the DRep",
     "readFullRationale": "Read full rationale",
-    "showLess": "Show less"
+    "showLess": "Show less",
+    "tally": {
+      "open": "Tally so far",
+      "final": "Final tally",
+      "unknown": "Tally",
+      "body": {
+        "drep": "DReps",
+        "spo": "Stake pools",
+        "committee": "Constitutional Committee"
+      },
+      "percentages": "{yes} Yes · {no} No",
+      "members": "{yes, number} of {seated, plural, one {# member} other {# members}} Yes · {no, number} No",
+      "abstained": "{count, number} abstained",
+      "threshold": "threshold {value}",
+      "thresholdUnavailable": "threshold unavailable",
+      "infoThreshold": "no threshold for info actions",
+      "unavailable": "Tally unavailable",
+      "bootstrap": "Not counted: this action was decided in the bootstrap phase, before DRep votes counted."
+    }
   }
 }

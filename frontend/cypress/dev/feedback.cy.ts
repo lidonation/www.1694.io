@@ -1,3 +1,5 @@
+export {};
+
 const rgb = (value: string) =>
   (value.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number);
 function luminance(value: string) {

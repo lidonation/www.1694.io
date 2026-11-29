@@ -79,6 +79,16 @@ test('an Impact vote names and links the DRep and does not repeat the rationale'
         {
           ...vote(),
           drep_name: 'Ada DRep',
+          votingBodies: ['spo'],
+          tallies: [
+            {
+              body: 'spo',
+              yesPercentage: 58.4,
+              noPercentage: 41.6,
+              threshold: null,
+            },
+          ],
+          tallyState: 'final',
           proposal_tx_hash: hash,
           epoch_no: 590,
         } as unknown as VoterGovActions['data'][number]
@@ -90,6 +100,9 @@ test('an Impact vote names and links the DRep and does not repeat the rationale'
     '/dreps/drep1xyz',
   );
   expect(screen.getByText('While delegated to Ada DRep')).toBeInTheDocument();
+  expect(screen.getByRole('group', { name: 'Final tally' })).toHaveTextContent(
+    '58.4% Yes · 41.6% No · no threshold for info actions',
+  );
   expect(container.querySelector('article')).not.toHaveAttribute('id');
   expect(screen.queryByText('No rationale published.')).toBeNull();
   expect(screen.queryByText('Rationale')).toBeNull();
