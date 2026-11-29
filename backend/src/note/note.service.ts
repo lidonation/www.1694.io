@@ -1,3 +1,7 @@
+import type {
+  ProfileNotesQuery,
+  ProfileNotesResponse,
+} from './profile-notes.contract';
 import { HttpException, Injectable, NotFoundException } from '@nestjs/common';
 import { z } from 'zod';
 import { BlockfrostService } from 'src/blockfrost/blockfrost.service';
@@ -36,6 +40,30 @@ export class NoteService {
       return z.object({ drep_id: z.string().min(1).nullable() }).parse(account)
         .drep_id;
     });
+  }
+
+  async getProfileNotes(
+    drepId: number,
+    query: ProfileNotesQuery,
+    sessionStakeKey?: string,
+  ): Promise<ProfileNotesResponse> {
+    const reader = await this.resolveReader(sessionStakeKey);
+    const updatedAt =
+      sessionStakeKey && !reader.delegationCheckFailed
+        ? new Date().toISOString()
+        : null;
+    const page = await this.noteRepository.getProfileNotes(
+      drepId,
+      reader,
+      query,
+    );
+    return {
+      ...page,
+      delegationCheckFailed: reader.delegationCheckFailed,
+      updatedAt,
+      epoch: null,
+      chainEpoch: null,
+    };
   }
 
   async getAllNotes(
