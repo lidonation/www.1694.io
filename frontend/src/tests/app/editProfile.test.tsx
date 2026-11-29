@@ -226,3 +226,58 @@ test('every control has an agent-readable name', async () => {
   ).toBe(true);
   expect(await name()).toHaveValue('Agent name');
 });
+
+test('email, payment-network and unsafe URL errors describe the actual controls', async () => {
+  renderUi(<UpdateProfile />);
+  await name();
+  fireEvent.click(screen.getByText('Advanced', { selector: 'summary' }));
+  fireEvent.change(screen.getByLabelText('Email (optional)'), {
+    target: { value: 'not-an-email' },
+  });
+  fireEvent.change(screen.getByLabelText('Payment address (optional)'), {
+    target: { value: 'addr1wrongnetwork' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Add link' }));
+  fireEvent.change(screen.getByLabelText('Link 1 label'), {
+    target: { value: 'Unsafe' },
+  });
+  fireEvent.change(screen.getByLabelText('Link 1 URL'), {
+    target: { value: 'javascript:alert(1)' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Review changes' }));
+  await screen.findByRole('alert', { name: 'Check your details' });
+  for (const label of [
+    'Email (optional)',
+    'Payment address (optional)',
+    'Link 1 URL',
+  ])
+    expect(screen.getByLabelText(label)).toHaveAttribute(
+      'aria-invalid',
+      'true',
+    );
+  expect(s.push).not.toHaveBeenCalled();
+});
+test('an eighth link is reported at the Links section instead of silently dropping one', async () => {
+  s.claim.dRepToBeClaimedJsonLd = {
+    body: {
+      givenName: 'Published name',
+      references: Array.from({ length: 8 }, (_, i) => ({
+        label: `Link ${i}`,
+        uri: `https://example.org/${i}`,
+      })),
+    },
+  };
+  renderUi(<UpdateProfile />);
+  await name();
+  fireEvent.click(screen.getByRole('button', { name: 'Review changes' }));
+  await screen.findByRole('alert', { name: 'Check your details' });
+  const error = screen.getByRole('link', { name: 'Use at most 7 links' });
+  fireEvent.click(error);
+  await waitFor(() =>
+    expect(document.getElementById('references')).toHaveFocus(),
+  );
+  expect(screen.getAllByRole('button', { name: /Remove link/ })).toHaveLength(
+    8,
+  );
+  expect(s.push).not.toHaveBeenCalled();
+});

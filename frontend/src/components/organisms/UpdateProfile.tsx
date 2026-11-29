@@ -1,4 +1,5 @@
 'use client';
+import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   useFieldArray,
@@ -29,10 +30,7 @@ import {
 import type { ProfileEditInput } from '@/lib/profileEdit.types';
 import { getProfileLimits, type ProfileLimits } from '@/lib/profileLimits';
 import { profileValuesFromMetadata } from '@/lib/metadataProcessor';
-import {
-  downloadProfileDraft,
-  PROFILE_DRAFT_SAVE_FAILED,
-} from '@/lib/profileDraft';
+import { downloadProfileDraft } from '@/lib/profileDraft';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { inputBase } from '@/components/ui/classes';
@@ -53,6 +51,7 @@ function errorLinks(
 }
 
 export default function UpdateProfile() {
+  const t = useTranslations('profileEdit');
   const {
     user: { dRepClaimInfo },
   } = useWallet();
@@ -69,14 +68,14 @@ export default function UpdateProfile() {
   if (policyError)
     return (
       <div className="flex flex-col gap-4 p-6">
-        <p role="alert">Cannot load profile limits. Please try again.</p>
-        <Button onClick={loadLimits}>Try again</Button>
+        <p role="alert">{t('policyError')}</p>
+        <Button onClick={loadLimits}>{t('retry')}</Button>
       </div>
     );
   if (!draft.ready || !limits || !dRepClaimInfo.hasLoadedClaimMetadata)
     return (
       <p role="status" className="p-6">
-        Loading profile details…
+        {t('loading')}
       </p>
     );
   return (
@@ -105,6 +104,7 @@ function ProfileEditForm({
       },
     },
   } = useWallet();
+  const t = useTranslations('profileEdit');
   const published = useMemo(
     () => profileValuesFromMetadata(dRepToBeClaimedJsonLd),
     [dRepToBeClaimedJsonLd],
@@ -238,6 +238,19 @@ function ProfileEditForm({
         minute: '2-digit',
       }).format(draft.savedAt)
     : '';
+  const validationMessage = (message: string) => {
+    if (message === 'Profile name is required') return t('requiredName');
+    if (/email/i.test(message)) return t('invalidEmail');
+    if (message.startsWith('Enter a receiving')) return t('invalidPayment');
+    if (message.startsWith('Use an absolute')) return t('invalidUrl');
+    if (message === 'Link label is required') return t('requiredLink');
+    if (message === 'Choose a JPG or PNG image') return t('imageType');
+    const max = Number(message.match(/(?:at most) (\d+)/)?.[1]);
+    if (max && message.startsWith('Image')) return t('imageSize', { max });
+    if (max && message.startsWith('Use at most')) return t('maxLinks', { max });
+    if (max) return t('maxText', { max });
+    return t('invalidValue');
+  };
   const field = (
     name:
       | 'profileName'
@@ -250,7 +263,9 @@ function ProfileEditForm({
     multiline = false,
     description?: string,
   ) => {
-    const error = errors[name]?.message;
+    const error = errors[name]?.message
+      ? validationMessage(errors[name].message)
+      : '';
     return (
       <Field
         invalid={!!error}
@@ -304,19 +319,23 @@ function ProfileEditForm({
     <div className="text-text-primary mx-auto flex w-full max-w-3xl min-w-0 flex-col gap-6 px-4 py-6 md:px-6">
       <header className="flex min-w-0 flex-col gap-2">
         <h1 id="edit-profile-title" className="type-title-xl">
-          Edit profile
+          {t('title')}
         </h1>
         <p className="type-body-small text-text-secondary break-all">
           {dRepIDToClaimBech32}
         </p>
-        <p role="status" aria-label="Draft status" className="type-body-small">
+        <p
+          role="status"
+          aria-label={t('draftStatus')}
+          className="type-body-small"
+        >
           {draft.state === 'failed'
-            ? PROFILE_DRAFT_SAVE_FAILED
+            ? t('saveFailed')
             : isDirty
-              ? 'Unsaved changes'
+              ? t('unsaved')
               : draft.savedAt
-                ? `Saved at ${time}`
-                : 'No unsaved changes'}
+                ? t('savedAt', { time })
+                : t('noChanges')}
         </p>
         {draft.state === 'failed' && (
           <div>
@@ -324,21 +343,18 @@ function ProfileEditForm({
               variant="text"
               onClick={() => downloadProfileDraft(content(getValues()).values)}
             >
-              Download these values as a file
+              {t('download')}
             </Button>
           </div>
         )}
-        <p className="type-caption text-text-secondary">
-          A draft is kept on this browser only. It is not a backup, and clearing
-          browser data removes it.
-        </p>
+        <p className="type-caption text-text-secondary">{t('deviceNotice')}</p>
       </header>
       {restored && (
         <div className="border-border-subtle bg-surface-sunken rounded-large flex flex-col gap-3 border p-4">
-          <p>Draft restored, saved at {time}.</p>
+          <p>{t('restored', { time })}</p>
           <div>
             <Button variant="secondary" onClick={() => setDiscardOpen(true)}>
-              Discard draft
+              {t('discardDraft')}
             </Button>
           </div>
         </div>
@@ -359,7 +375,7 @@ function ProfileEditForm({
             className="border-status-danger rounded-large focus:outline-focus-ring border p-4 focus:outline-2 focus:outline-offset-2"
           >
             <h2 id="profile-errors-title" className="type-title-sm">
-              Check your details
+              {t('checkDetails')}
             </h2>
             <ul className="mt-3 list-disc space-y-2 ps-5">
               {issues.map(({ id, message }) => (
@@ -387,22 +403,22 @@ function ProfileEditForm({
           disabled={isSubmitting}
           className="flex min-w-0 flex-col gap-5"
         >
-          <legend className="type-title-sm mb-5">Details</legend>
+          <legend className="type-title-sm mb-5">{t('details')}</legend>
           {field(
             'profileName',
-            'Name (required)',
+            t('name'),
             false,
-            `Up to ${limits.nameCharacters} characters`,
+            t('maxCharacters', { max: limits.nameCharacters }),
           )}
           <Field
             invalid={!!imageError || !!errors.profileUrl}
             className="flex flex-col gap-2"
           >
-            <FieldLabel className="type-label">Picture (optional)</FieldLabel>
+            <FieldLabel className="type-label">{t('picture')}</FieldLabel>
             {preview && (
               <img
                 src={preview}
-                alt="Selected profile picture"
+                alt={t('pictureAlt')}
                 className="h-24 w-24 rounded-full object-cover"
               />
             )}
@@ -418,47 +434,45 @@ function ProfileEditForm({
               className={`${inputBase} rounded-medium h-auto px-3 py-2`}
             />
             <FieldDescription className="type-caption text-text-secondary">
-              JPG or PNG, up to {limits.imageBytes / 1_000_000} MB. Choosing a
-              picture uploads nothing.
+              {t('pictureHelp', { max: limits.imageBytes / 1_000_000 })}
             </FieldDescription>
             {(imageError || errors.profileUrl?.message) && (
               <FieldError match className="type-body-small text-status-danger">
-                {imageError || String(errors.profileUrl?.message)}
+                {validationMessage(
+                  imageError || String(errors.profileUrl?.message),
+                )}
               </FieldError>
             )}
           </Field>
           {field(
             'objectives',
-            'Objectives (optional)',
+            t('objectives'),
             true,
-            `Up to ${limits.statementCharacters} characters`,
+            t('maxCharacters', { max: limits.statementCharacters }),
           )}
           {field(
             'motivations',
-            'Motivations (optional)',
+            t('motivations'),
             true,
-            `Up to ${limits.statementCharacters} characters`,
+            t('maxCharacters', { max: limits.statementCharacters }),
           )}
           {field(
             'qualifications',
-            'Qualifications (optional)',
+            t('qualifications'),
             true,
-            `Up to ${limits.statementCharacters} characters`,
+            t('maxCharacters', { max: limits.statementCharacters }),
           )}
           <details
             open={advancedOpen}
             onToggle={(event) => setAdvancedOpen(event.currentTarget.open)}
             className="border-border-subtle rounded-large border p-4"
           >
-            <summary className="type-label cursor-pointer">Advanced</summary>
+            <summary className="type-label cursor-pointer">
+              {t('advanced')}
+            </summary>
             <div className="mt-5 flex flex-col gap-5">
-              {field('profileEmail', 'Email (optional)')}
-              {field(
-                'paymentAddress',
-                'Payment address (optional)',
-                false,
-                'A receiving address for the current network. Leave empty if you do not want to publish one.',
-              )}
+              {field('profileEmail', t('email'))}
+              {field('paymentAddress', t('payment'), false, t('paymentHelp'))}
             </div>
           </details>
         </fieldset>
@@ -472,11 +486,10 @@ function ProfileEditForm({
             tabIndex={-1}
             className="type-title-sm"
           >
-            Links
+            {t('links')}
           </h2>
           <p className="type-body-small text-text-secondary">
-            Add up to {limits.linksPerKind} links using https:// or ipfs://.
-            Links may share a label.
+            {t('linksHelp', { max: limits.linksPerKind })}
           </p>
           {fields.map((row, index) => (
             <fieldset
@@ -484,7 +497,9 @@ function ProfileEditForm({
               key={row.id}
               className="border-border-subtle rounded-large flex min-w-0 flex-col gap-4 border p-4"
             >
-              <legend className="type-label px-1">Link {index + 1}</legend>
+              <legend className="type-label px-1">
+                {t('linkNumber', { number: index + 1 })}
+              </legend>
               {(['label', 'uri'] as const).map((key) => (
                 <Field
                   key={key}
@@ -492,7 +507,9 @@ function ProfileEditForm({
                   className="flex min-w-0 flex-col gap-2"
                 >
                   <FieldLabel className="type-label">
-                    Link {index + 1} {key === 'label' ? 'label' : 'URL'}
+                    {t(key === 'label' ? 'linkLabel' : 'linkUrl', {
+                      number: index + 1,
+                    })}
                   </FieldLabel>
                   <Input
                     {...register(`references.${index}.${key}`)}
@@ -508,21 +525,21 @@ function ProfileEditForm({
                       match
                       className="type-body-small text-status-danger"
                     >
-                      {errors.references[index][key].message}
+                      {validationMessage(errors.references[index][key].message)}
                     </FieldError>
                   )}
                 </Field>
               ))}
               <div>
                 <Button variant="text" onClick={() => remove(index)}>
-                  Remove link {index + 1}
+                  {t('removeLink', { number: index + 1 })}
                 </Button>
               </div>
             </fieldset>
           ))}
           {errors.references?.root?.message && (
             <p id="references" tabIndex={-1} className="text-status-danger">
-              {errors.references.root.message}
+              {validationMessage(errors.references.root.message)}
             </p>
           )}
           <div>
@@ -531,20 +548,24 @@ function ProfileEditForm({
               disabled={isSubmitting}
               onClick={() => append({ label: '', uri: '' })}
             >
-              Add link
+              {t('addLink')}
             </Button>
           </div>
         </section>
         <div className="border-border-subtle flex flex-col gap-3 border-t pt-6 md:flex-row">
-          <Button type="submit" pending={isSubmitting} pendingLabel="Saving…">
-            Review changes
+          <Button
+            type="submit"
+            pending={isSubmitting}
+            pendingLabel={t('saving')}
+          >
+            {t('review')}
           </Button>
           <Button
             variant="secondary"
             disabled={isSubmitting}
             onClick={() => void submit(false)()}
           >
-            Save draft
+            {t('save')}
           </Button>
           <Button
             variant="text"
@@ -555,32 +576,25 @@ function ProfileEditForm({
               )
             }
           >
-            Cancel
+            {t('cancel')}
           </Button>
         </div>
       </form>
       <Modal
         open={discardOpen}
         onOpenChange={setDiscardOpen}
-        title="Discard this draft?"
+        title={t('discardTitle')}
         actions={
           <>
             <Button variant="secondary" onClick={() => setDiscardOpen(false)}>
-              Keep draft
+              {t('keepDraft')}
             </Button>
-            <Button onClick={discard}>Discard saved draft</Button>
+            <Button onClick={discard}>{t('confirmDiscard')}</Button>
           </>
         }
       >
-        <p>
-          This removes this browser’s draft and returns to your published
-          profile. It does not change anything published.
-        </p>
-        {discardError && (
-          <p role="alert">
-            The draft could not be discarded. Please try again.
-          </p>
-        )}
+        <p>{t('discardBody')}</p>
+        {discardError && <p role="alert">{t('discardFailed')}</p>}
       </Modal>
     </div>
   );

@@ -1084,8 +1084,7 @@ const AccountGlobalProvider: React.FC<
     if (!wallet.isConnected) return;
     const target =
       user.dRepClaimInfo.dRepIDToClaimBech32 ||
-      (getItemFromLocalStorage(draftKey(DREP_ID_CLAIM_LS_KEY)) as string) ||
-      wallet.dRepIdBech32;
+      (getItemFromLocalStorage(draftKey(DREP_ID_CLAIM_LS_KEY)) as string);
     if (!target || initializedUpdateTarget.current === target) return;
     void setUserInfo({
       dRepClaimInfo: {

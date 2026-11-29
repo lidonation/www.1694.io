@@ -1,4 +1,5 @@
 'use client';
+import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useWallet } from '@/context/globalContext';
@@ -11,6 +12,7 @@ export default function Page() {
       dRepClaimInfo: { dRepIDToClaimBech32 },
     },
   } = useWallet();
+  const t = useTranslations('profileEdit');
   const ownership = useProfileOwnership(dRepIDToClaimBech32 ?? '');
   const router = useRouter();
   const proofNeeded = ownership.state === 'owner-unclaimed';
@@ -21,6 +23,6 @@ export default function Page() {
   return proofNeeded ? (
     <UpdateProfileStep2 />
   ) : (
-    <p role="status">Checking profile ownership…</p>
+    <p role="status">{t('ownershipChecking')}</p>
   );
 }

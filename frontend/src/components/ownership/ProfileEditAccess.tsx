@@ -1,4 +1,5 @@
 'use client';
+import { useTranslations } from 'next-intl';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useAuth } from '@/context/authContext';
 import { useWallet } from '@/context/globalContext';
@@ -8,6 +9,7 @@ import { StatePanel } from '@/components/ui/StatePanel';
 import { Button } from '@/components/ui/Button';
 
 export function ProfileEditAccess({ children }: { children: ReactNode }) {
+  const t = useTranslations('profileEdit');
   const { isAuthenticated, isAuthenticating, accountInfo, requestSignIn } =
     useAuth();
   const {
@@ -18,12 +20,12 @@ export function ProfileEditAccess({ children }: { children: ReactNode }) {
   const voter = accountInfo?.dRepInfo?.dRepIdBech32;
   const { claimedProfiles, isClaimedProfilesLoading, fetchError, refetch } =
     useGetVoterClaimedProfilesQuery(isAuthenticated ? voter : undefined);
-  if (isAuthenticating) return <p role="status">Checking your session…</p>;
+  if (isAuthenticating) return <p role="status">{t('sessionChecking')}</p>;
   if (!isAuthenticated)
     return (
-      <StatePanel headingLevel={1} title="Sign in to edit your profile">
-        <p>Sign in to continue here. Your saved draft stays on this browser.</p>
-        <Button onClick={() => requestSignIn()}>Sign in</Button>
+      <StatePanel headingLevel={1} title={t('signInTitle')}>
+        <p>{t('signInBody')}</p>
+        <Button onClick={() => requestSignIn()}>{t('signIn')}</Button>
       </StatePanel>
     );
   if (!selected) {
@@ -38,18 +40,18 @@ export function ProfileEditAccess({ children }: { children: ReactNode }) {
       ),
     ];
     return (
-      <StatePanel headingLevel={1} title="Choose a profile to edit">
+      <StatePanel headingLevel={1} title={t('chooseProfile')}>
         {isClaimedProfilesLoading && (
-          <p role="status">Loading your profiles…</p>
+          <p role="status">{t('profilesLoading')}</p>
         )}
         {fetchError && (
           <>
-            <p>Your profiles could not be loaded.</p>
-            <Button onClick={() => void refetch()}>Try again</Button>
+            <p>{t('profilesError')}</p>
+            <Button onClick={() => void refetch()}>{t('retry')}</Button>
           </>
         )}
         {!isClaimedProfilesLoading && !fetchError && !ids.length && (
-          <p>No profiles are available for this account.</p>
+          <p>{t('profilesEmpty')}</p>
         )}
         <ul className="mt-4 flex min-w-0 flex-col gap-3">
           {ids.map((id) => (
@@ -87,6 +89,7 @@ function SelectedProfileAccess({
   id: string;
   children: ReactNode;
 }) {
+  const t = useTranslations('profileEdit');
   const ownership = useProfileOwnership(id);
   const [checked, setChecked] = useState(false);
   const {
@@ -112,36 +115,31 @@ function SelectedProfileAccess({
       dRepClaimInfo: { dRepIDToClaimBech32: id, isCurrentlyClaiming: 'yes' },
     });
   if (!checked || ownership.state === 'checking')
-    return <p role="status">Checking profile ownership…</p>;
+    return <p role="status">{t('ownershipChecking')}</p>;
   if (ownership.state === 'not-owner')
     return (
-      <StatePanel headingLevel={1} title="You cannot edit this profile">
-        <p>
-          This profile belongs to another account. No changes have been made.
-        </p>
+      <StatePanel headingLevel={1} title={t('deniedTitle')}>
+        <p>{t('deniedBody')}</p>
       </StatePanel>
     );
   if (!ownership.isOwner)
     return (
-      <StatePanel headingLevel={1} title="Ownership check unavailable">
-        <p>We could not confirm that you own this profile.</p>
-        <Button onClick={() => void ownership.retry()}>Try again</Button>
+      <StatePanel headingLevel={1} title={t('ownershipUnavailable')}>
+        <p>{t('ownershipUnavailableBody')}</p>
+        <Button onClick={() => void ownership.retry()}>{t('retry')}</Button>
       </StatePanel>
     );
   if (dRepClaimInfo.metadataLoadFailed)
     return (
-      <StatePanel headingLevel={1} title="Profile details unavailable">
-        <p>
-          Your current published details could not be loaded. Editing is
-          unavailable so nothing is overwritten.
-        </p>
-        <Button onClick={retryDetails}>Try again</Button>
+      <StatePanel headingLevel={1} title={t('detailsUnavailable')}>
+        <p>{t('detailsUnavailableBody')}</p>
+        <Button onClick={retryDetails}>{t('retry')}</Button>
       </StatePanel>
     );
   if (
     !dRepClaimInfo.hasLoadedClaimMetadata ||
     dRepClaimInfo.isFetchingMetadataForClaim
   )
-    return <p role="status">Loading profile details…</p>;
+    return <p role="status">{t('loading')}</p>;
   return children;
 }

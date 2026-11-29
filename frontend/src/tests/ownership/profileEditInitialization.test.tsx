@@ -292,9 +292,13 @@ test('an owner arriving from the claim flow loads the selected profile without a
   );
 });
 
-test('a native update URL falls back to the signed-in wallet DRep, never an empty target', async () => {
+test('a native update URL without a selected DRep offers the account profiles', async () => {
   state.pathname = '/en/dreps/workflow/profile/update/step1';
   view();
+  expect(await screen.findByText('Choose a profile to edit')).toBeVisible();
+  expect(screen.queryByLabelText('Name (required)')).not.toBeInTheDocument();
+  expect(state.fetch).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: 'profile-A' }));
   await waitFor(() =>
     expect(screen.getByLabelText('Name (required)')).toHaveValue('Alice'),
   );

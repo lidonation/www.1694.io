@@ -34,10 +34,6 @@ vi.mock('@/context/globalNotificationContext', () => ({
     addErrorAlert: s.error,
   }),
 }));
-vi.mock('next-intl', async (original) => ({
-  ...(await original<typeof import('next-intl')>()),
-  useTranslations: () => (key: string) => key,
-}));
 vi.mock('next/navigation', async (original) => ({
   ...(await original<typeof import('next/navigation')>()),
   useRouter: () => ({ push: vi.fn() }),

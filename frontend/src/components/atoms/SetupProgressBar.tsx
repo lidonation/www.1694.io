@@ -1,4 +1,5 @@
 'use client';
+import { useTranslations } from 'next-intl';
 import { usePathname } from 'next/navigation';
 
 export const STEPS = [
@@ -7,11 +8,12 @@ export const STEPS = [
 ] as const;
 
 export default function SetupProgressBar() {
+  const t = useTranslations('profileEdit');
   const pathname = usePathname();
   const active = pathname.endsWith('/step4') ? 2 : 1;
   return (
     <nav
-      aria-label="Profile progress"
+      aria-label={t('progress')}
       className="border-border-subtle w-full border-b px-4 py-4"
     >
       <ol className="text-text-secondary mx-auto flex max-w-3xl flex-wrap items-center gap-4">
@@ -24,7 +26,7 @@ export default function SetupProgressBar() {
             <span className="border-border-control flex h-8 w-8 items-center justify-center rounded-full border">
               {step.number}
             </span>
-            {step.label}
+            {t(step.number === 1 ? 'edit' : 'reviewPublish')}
             {step.number === 1 && (
               <span aria-hidden="true" className="ms-2">
                 →
