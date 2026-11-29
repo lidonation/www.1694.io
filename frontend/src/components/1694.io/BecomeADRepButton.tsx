@@ -1,16 +1,10 @@
-import React from 'react';
-import Button from '../atoms/Button';
-import Link from 'next/link';
-import { urls } from '@/constants';
+import { Button } from '@/components/ui/Button';
+import { externalUrl } from '@/lib/external/urls';
 
-const BecomeADRepButton = () => {
+export default function BecomeADRepButton() {
   return (
-    <Button sx={{ width: 'fit-content' }} variant="contained">
-      <Link href={`${urls.govToolUrl}/register_drep`} target="_blank">
-        Become A DRep
-      </Link>
+    <Button variant="secondary" href={externalUrl('registerDrep')} external>
+      Register on GovTool
     </Button>
   );
-};
-
-export default BecomeADRepButton;
+}

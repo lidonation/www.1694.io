@@ -32,8 +32,8 @@ if [ -z "${TEST_SHELLS:-}" ]; then
 fi
 
 # Fake .next tree holding both placeholder shapes: the bare
-# "__TOKEN__" (as in Footer.tsx href={urls.govToolUrl}) and the concatenated
-# "__TOKEN__/register_drep" (as in BecomeADRepButton.tsx), plus the legacy
+# "__TOKEN__" (as in a bare href={process.env.NEXT_PUBLIC_*}) and the concatenated
+# "__TOKEN__/path" (as in a concatenated base URL), plus the legacy
 # quoted "KEY" form from images built before the template switch.
 setup_tree() {
   rm -rf "$tmp/tree"

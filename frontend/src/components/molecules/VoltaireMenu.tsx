@@ -1,10 +1,10 @@
 'use client';
+import { externalUrl } from '@/lib/external/urls';
 import React, { useState } from 'react';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import Grow from '@mui/material/Grow';
 import { Box } from '@mui/material';
-import { urls } from '@/constants';
 
 export default function VoltaireMenu() {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -21,7 +21,7 @@ export default function VoltaireMenu() {
     {
       label: 'GovTool',
       text: 'Register to become a DRep, delegate voting power to DReps, & review & vote on governance actions.',
-      href: `${urls.govToolUrl}`,
+      href: externalUrl('govtoolHome'),
       svg: '/img/logos/govtool-logo.png',
       bgcolor: 'bg-white',
     },
@@ -35,7 +35,7 @@ export default function VoltaireMenu() {
     {
       label: 'Proposal Discussion Forum',
       text: 'Engage in community-driven governance conversations and decision-making.',
-      href: `${urls.govToolUrl}/proposal_discussion`,
+      href: externalUrl('proposalDiscussion'),
       svg: '/img/faces/img2.png',
       bgcolor: 'bg-complementary-200',
     },
@@ -113,7 +113,12 @@ export default function VoltaireMenu() {
         >
           <Box className="relative grid grid-cols-1 sm:grid-cols-2">
             {menuItems.map((item, index) => (
-              <a key={index + item.label} href={item?.href} target="_blank">
+              <a
+                key={index + item.label}
+                href={item?.href}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 <MenuItem
                   onClick={handleClose}
                   sx={{
@@ -128,14 +133,16 @@ export default function VoltaireMenu() {
                     >
                       <div className="h-5 w-5 rounded-full">
                         <img
-                          alt={`${item.label} svg`}
+                          alt=""
                           src={item.svg}
                           className="h-full w-full rounded-full"
                         />
                       </div>
                     </Box>
                     <Box className="text-complementary-500 flex flex-col text-wrap">
-                      <p className="p-0 text-base font-normal">{item.label}</p>
+                      <p className="p-0 text-base font-normal">
+                        {item.label} ↗
+                      </p>
                       <p className="text-xs leading-4 font-normal">
                         {item.text}
                       </p>

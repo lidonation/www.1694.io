@@ -1,4 +1,5 @@
 'use client';
+import { externalUrl } from '@/lib/external/urls';
 
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
@@ -13,7 +14,6 @@ import {
   accountDestinations as account,
   headerDestinations as routes,
 } from '@/components/layout/header.types';
-import { mobileElsewhere } from '@/components/layout/mobile-menu.types';
 import { useConnectedDRep } from '@/hooks/useConnectedDRep';
 
 const actionKeys = ['1', '2', '3', '4', '5', '6', '7'] as const;
@@ -285,7 +285,7 @@ export default function Page() {
                 <h2 className={headingClass}>{t('becomeTitle')}</h2>
                 <p>{t('becomeBody')}</p>
                 <div className="mt-space-6">
-                  <Button href={mobileElsewhere.govToolMainnet} external>
+                  <Button href={externalUrl('registerDrep')} external>
                     {t('register')}
                   </Button>
                 </div>

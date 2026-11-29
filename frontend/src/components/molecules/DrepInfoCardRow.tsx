@@ -1,7 +1,7 @@
 'use client';
+import { externalUrl } from '@/lib/external/urls';
 import React from 'react';
 import DrepInfoCard from '../atoms/DrepInfoCard';
-import { urls } from '@/constants';
 import { useGetAdaHolderCurrentDelegationQuery } from '@/hooks/useGetAdaHolderCurrentDelegationQuery';
 import { useWallet } from '@/context/globalContext';
 import { ModalType, useModals } from '@/context/globalContext';
@@ -19,8 +19,8 @@ const DrepInfoCardRow = () => {
         img={'/img/regImg.png'}
         title={'Registration'}
         action={{
-          label: isConnected ? 'Register on-chain' : 'Connect Wallet',
-          href: isConnected ? `${urls.govToolUrl}/register_drep` : '',
+          label: isConnected ? 'Register on GovTool ↗' : 'Connect Wallet',
+          href: isConnected ? externalUrl('registerDrep') : '',
           target: isConnected ? '_blank' : undefined,
         }}
         clicked={isConnected ? undefined : () => openModal(ModalType.LOGIN)}

@@ -1,4 +1,5 @@
 'use client';
+import { externalUrl } from '@/lib/external/urls';
 
 import { useEffect, useState } from 'react';
 import { Button as UiButton } from '@ui-sdk/react/button';
@@ -18,7 +19,7 @@ import {
   AccordionTrigger,
 } from '@ui-sdk/react/accordion';
 import { Link, usePathname } from '@/navigation';
-import { CONFIGURED_NETWORK_ID, urls } from '@/constants/urls';
+
 import { Icon } from '@/components/ui/Icon';
 import { IconButton } from '@/components/ui/IconButton';
 import { Logo } from '@/components/ui/Logo';
@@ -228,13 +229,7 @@ export function SliderMenu() {
             </h3>
             <div className="flex flex-wrap gap-x-5">
               {[
-                [
-                  'GovTool',
-                  urls.govToolUrl ||
-                    (CONFIGURED_NETWORK_ID === 1
-                      ? mobileElsewhere.govToolMainnet
-                      : mobileElsewhere.govToolPreview),
-                ],
+                ['GovTool', externalUrl('govtoolHome')],
                 ['Cardano', mobileElsewhere.cardano],
                 ['Intersect', mobileElsewhere.intersect],
               ].map(([name, href]) => (

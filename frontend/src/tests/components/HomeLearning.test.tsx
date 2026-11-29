@@ -9,7 +9,6 @@ vi.mock('@/navigation', () => ({
 }));
 vi.mock('@/constants/urls', () => ({
   CONFIGURED_NETWORK: 'preview',
-  urls: { govToolUrl: 'https://preview.gov.tools' },
 }));
 test('Learn cards use existing destinations and disclose the English long read', async () => {
   const { container } = renderUi(<HomeLearning />);

@@ -1,4 +1,5 @@
 'use client';
+import { externalUrl } from '@/lib/external/urls';
 
 import type { ReactNode } from 'react';
 import { FeedbackGallery } from './FeedbackGallery';
@@ -100,11 +101,15 @@ function Gallery({ theme }: { theme: string }) {
         </State>
         <State name="external">
           <div className="flex flex-col gap-2">
-            <Button variant="secondary" href="https://gov.tools" external>
+            <Button
+              variant="secondary"
+              href={externalUrl('govtoolHome')}
+              external
+            >
               View on GovTool
             </Button>
             <p className="type-body-small text-text-secondary">
-              Opens gov.tools on mainnet in a new tab
+              Opens GovTool on the configured network in a new tab
             </p>
           </div>
         </State>

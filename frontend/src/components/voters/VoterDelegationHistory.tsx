@@ -1,10 +1,10 @@
 'use client';
+import { useExternalLinks } from '@/hooks/useExternalLinks';
 import { useLocale, useTranslations } from 'next-intl';
 import { Badge } from '@/components/ui/Badge';
-import { Link } from '@/components/ui/Link';
+import { ExplorerLink } from '@/components/ui/ExternalLink';
 import { Table, type TableColumn } from '@/components/ui/Table';
 import { StatePanel } from '@/components/ui/StatePanel';
-import { transactionExplorerUrl } from '@/constants/urls';
 import type { VoterData } from '../../../types/api';
 import { VoterTarget } from './VoterTarget';
 import {
@@ -25,6 +25,8 @@ export default function VoterDelegationHistory({
 }) {
   const t = useTranslations('voter');
   const locale = useLocale();
+  const { link } = useExternalLinks();
+  const explorer = link('transaction').destination;
   const rows = voterData.delegationHistory;
   const columns: TableColumn<VoterHistoryRow>[] = [
     {
@@ -59,17 +61,17 @@ export default function VoterDelegationHistory({
       width: '23%',
       cell: (row) =>
         row.tx_hash ? (
-          <Link
-            external
-            href={transactionExplorerUrl(row.tx_hash)}
-            aria-label={t('transactionLabel', {
+          <ExplorerLink
+            kind="transaction"
+            id={row.tx_hash}
+            label={t('transactionLabel', {
               hash: `${shortenVoterId(row.tx_hash)} (${row.tx_hash})`,
             })}
           >
             <span className="font-mono wrap-anywhere">
               {shortenVoterId(row.tx_hash)}
             </span>
-          </Link>
+          </ExplorerLink>
         ) : (
           t('unavailable')
         ),
@@ -112,7 +114,7 @@ export default function VoterDelegationHistory({
           }
         />
         <p className="type-caption text-text-secondary mt-3">
-          {t('explorerNote')}
+          {t('explorerNote', { explorer })}
         </p>
       </>
     );

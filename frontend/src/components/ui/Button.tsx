@@ -25,7 +25,8 @@ const variants: Record<ButtonVariant, string> = {
 };
 
 function linkTo(href: string, external?: boolean) {
-  if (external) return <a href={href} target="_blank" rel="noopener" />;
+  if (external)
+    return <a href={href} target="_blank" rel="noopener noreferrer" />;
   return <LocaleLink href={href} />;
 }
 

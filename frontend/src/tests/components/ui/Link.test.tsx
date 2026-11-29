@@ -35,7 +35,7 @@ describe('Link', () => {
       name: /^Read on GitHub ?\(opens in a new tab\)$/,
     });
     expect(link).toHaveAttribute('target', '_blank');
-    expect(link).toHaveAttribute('rel', 'noopener');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
     expect(link.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
   });
 

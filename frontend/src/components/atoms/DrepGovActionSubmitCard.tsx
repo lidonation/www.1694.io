@@ -1,5 +1,5 @@
 'use client';
-import { urls } from '@/constants';
+import { GovernanceLinks } from '@/components/ui/ExternalLink';
 import { useGetProposalsQuery } from '@/hooks/useGetProposalByHashQuery';
 import { useEpochParamsQuery } from '@/hooks/useEpochParamsQuery';
 import { useWallet } from '@/context/globalContext';
@@ -8,7 +8,6 @@ import {
   getThresholdsForType,
 } from '@/lib/governanceThresholds';
 import GovernanceMetaRow from '@/components/atoms/GovernanceMetaRow';
-import Link from 'next/link';
 import React from 'react';
 
 const TYPE_CONFIG: Record<
@@ -158,13 +157,10 @@ const DrepGovActionSubmitCard = ({
       />
 
       {/* Footer link */}
-      <Link
-        href={`${urls.govToolUrl}/governance_actions/${hash || cardData?.txHash}#0`}
-        target="_blank"
-        className="text-primary-300 hover:text-primary-400 mt-1 text-[11px] font-medium hover:underline"
-      >
-        View on GovTool →
-      </Link>
+      <GovernanceLinks
+        id={{ id: hash || cardData?.txHash || '', index: 0 }}
+        single
+      />
     </div>
   );
 };

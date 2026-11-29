@@ -23,7 +23,7 @@ import { createAgent } from '@ui-sdk/react/agent';
 import { expectNoAxeViolations } from './ui/helpers';
 import { metadata } from '@/app/[locale]/voters/[voterId]/layout';
 import { normalizeStakeAddress } from '@/components/voters/voterPresentation';
-import { transactionExplorerUrl } from '@/constants/urls';
+import { transactionExplorerUrl } from '@/lib/external/urls';
 
 const mocks = vi.hoisted(() => ({
   query: {} as Record<string, unknown>,
@@ -155,11 +155,11 @@ describe('public voter page', () => {
     expect(profile.getAttribute('aria-label')).toContain(profile.textContent);
     expect(within(current[0]).getAllByText(/drep1/)).toHaveLength(1);
     const tx = within(current[0]).getByRole('link', {
-      name: /external explorer.*new tab/,
+      name: /Cardanoscan.*new tab/,
     });
     expect(tx).toHaveAttribute('href', transactionExplorerUrl('cd'.repeat(32)));
     expect(tx).toHaveAttribute('target', '_blank');
-    expect(tx).toHaveAttribute('rel', 'noopener');
+    expect(tx).toHaveAttribute('rel', 'noopener noreferrer');
     expect(tx.getAttribute('aria-label')).toContain(
       tx.querySelector('.font-mono')?.textContent?.trim(),
     );

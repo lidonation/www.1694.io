@@ -1,6 +1,13 @@
+import { bech32 } from 'bech32';
 import type axe from 'axe-core';
 import type { ActivityItem, ActivityPage } from '../../../types/activity';
 
+const actionId = (i: number) =>
+  bech32.encode(
+    'gov_action',
+    bech32.toWords(Uint8Array.from([...Array(32).fill(i + 1), 0])),
+    120,
+  );
 const backend = () => Cypress.expose('backendUrl') as string;
 const longName =
   'Cardano Governance Research Collective of East Africa and the Swahili-speaking community '.repeat(
@@ -41,7 +48,7 @@ function page(): ActivityPage {
       ? ({
           vote: votes[i],
           action: {
-            id: `gov_action1test${i}`,
+            id: actionId(i),
             title: `Governance action ${i}`,
             type: 'InfoAction',
           },
@@ -144,7 +151,7 @@ it('opens the DRep from the row hit area, without hijacking its separate GovTool
   cy.get('[data-home-govtool] a')
     .invoke('attr', 'href')
     .then((base) => {
-      const action = new URL('governance_actions/gov_action1test0', base).href;
+      const action = new URL(`governance_actions/${actionId(0)}`, base).href;
       cy.get('.home-activity-row')
         .first()
         .find('a:not(.home-activity-profile)')

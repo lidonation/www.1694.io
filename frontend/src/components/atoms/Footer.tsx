@@ -1,8 +1,8 @@
 'use client';
+import { externalUrl } from '@/lib/external/urls';
 
 import { useTranslations } from 'next-intl';
 import { Link } from '@/navigation';
-import { urls } from '@/constants';
 import { Logo } from '@/components/ui/Logo';
 import { Container } from '@/components/layout/Container';
 import {
@@ -17,7 +17,7 @@ const Footer = () => {
     {
       key: 'elsewhere',
       links: [
-        { label: 'GovTool', href: urls.govToolUrl },
+        { label: 'GovTool', href: externalUrl('govtoolHome') },
         { label: 'Cardano', href: footerExternalUrls.cardano },
         { label: 'Intersect', href: footerExternalUrls.intersect },
         {
@@ -72,7 +72,7 @@ const Footer = () => {
                         className="footer-link type-body-small"
                         href={href}
                         target="_blank"
-                        rel="noopener"
+                        rel="noopener noreferrer"
                       >
                         {label}
                         <span aria-hidden="true">↗</span>

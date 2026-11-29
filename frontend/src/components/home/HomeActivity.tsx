@@ -21,7 +21,7 @@ import {
   type ActivityItem,
 } from '../../../types/activity';
 import type { StatusKind } from '@/components/ui/feedback.types';
-import { govToolActionUrl } from './govTool';
+import { GovernanceLinks } from '@/components/ui/ExternalLink';
 import './panels.css';
 
 function ActivityRow({ item, now }: { item: ActivityItem; now: Date }) {
@@ -47,7 +47,6 @@ function ActivityRow({ item, now }: { item: ActivityItem; now: Date }) {
   }
   const timestamp = Date.parse(item.timestamp);
   const knownTime = Number.isFinite(timestamp);
-  const actionUrl = item.action && govToolActionUrl(item.action.id);
   const amount = item.amountAda == null ? NaN : Number(item.amountAda);
   const stake = item.stakeAddress;
   const shortStake =
@@ -59,14 +58,7 @@ function ActivityRow({ item, now }: { item: ActivityItem; now: Date }) {
     const title = item.action.title || item.action.id;
     detail = (
       <>
-        {t('on')}{' '}
-        {actionUrl ? (
-          <Link external href={actionUrl}>
-            {title}
-          </Link>
-        ) : (
-          title
-        )}
+        {t('on')} <GovernanceLinks id={item.action.id} single label={title} />
       </>
     );
   }

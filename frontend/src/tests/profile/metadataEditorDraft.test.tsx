@@ -13,8 +13,7 @@ vi.mock('@/hooks/useUnsavedChanges', () => ({
 vi.mock('@/lib/profileLimits', async (original) => ({
   ...(await original<typeof import('@/lib/profileLimits')>()),
   getProfileLimits: async () => ({
-    ...(await import('../../../../backend/src/common/profile-limits'))
-      .PROFILE_LIMITS,
+    ...(await import('../fixtures/profileLimits')).PROFILE_LIMITS,
   }),
 }));
 vi.mock('@/services/requests/postAttachmentToIPFS', () => ({
@@ -103,8 +102,7 @@ test('invalid JSON/schema stays open, announces line/field and moves focus; agen
 test('an unexpected apply failure keeps the current JSON and gives a focused recovery error', async () => {
   const { ProfileJsonLdEditor } =
     await import('@/components/atoms/ProfileJsonLdEditor');
-  const { PROFILE_LIMITS } =
-    await import('../../../../backend/src/common/profile-limits');
+  const { PROFILE_LIMITS } = await import('../fixtures/profileLimits');
   const { profileMetadataDocument } =
     await import('@/lib/profileMetadataMerge');
   renderUi(

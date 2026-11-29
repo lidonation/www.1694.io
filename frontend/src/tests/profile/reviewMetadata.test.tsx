@@ -31,8 +31,7 @@ vi.mock('@/context/globalNotificationContext', () => ({
 vi.mock('@/lib/profileLimits', async (original) => ({
   ...(await original<typeof import('@/lib/profileLimits')>()),
   getProfileLimits: async () => ({
-    ...(await import('../../../../backend/src/common/profile-limits'))
-      .PROFILE_LIMITS,
+    ...(await import('../fixtures/profileLimits')).PROFILE_LIMITS,
   }),
 }));
 vi.mock('next/navigation', async (original) => ({

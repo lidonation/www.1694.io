@@ -11,10 +11,10 @@ independence statement spans the container below its rule.
 
 Internal destinations live in `frontend/src/components/layout/footer.ts` and
 reuse the header destinations where applicable. `@/navigation` supplies locale
-prefixes. External destinations are fixed there, except GovTool which always
-uses `urls.govToolUrl` for the configured network. When that setting is absent,
-the link is omitted instead of rendering an empty address. External links carry
-`target="_blank"`, `rel="noopener"` and a decorative arrow.
+prefixes. External destinations are fixed there, except GovTool, which comes from
+`externalUrl('govtoolHome')` in `frontend/src/lib/external/urls.ts` for the
+configured network (see [external handoffs](specs/external-handoffs.md)). External
+links carry `target="_blank"`, `rel="noopener noreferrer"` and a decorative arrow.
 
 All footer copy is in the six message files under `footer`. English closing
 copy is from the current Shell board: "An independent public record. Not

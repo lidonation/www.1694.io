@@ -7,12 +7,12 @@ import { headerDestinations as routes } from '@/components/layout/header.types';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { CONFIGURED_NETWORK } from '@/constants/urls';
-import { govToolBase } from './govTool';
+import { externalUrl } from '@/lib/external/urls';
 import './panels.css';
 
 export function HomeLearning() {
   const t = useTranslations('homePanels');
-  const govTool = govToolBase();
+  const govTool = new URL(externalUrl('govtoolHome'));
   const cards = [
     { title: 'about', body: 'aboutBody', href: routes.aboutDreps },
     { title: 'cip', body: 'cipBody', href: routes.cip1694 },
@@ -73,28 +73,15 @@ export function HomeLearning() {
           </p>
         </div>
         <div className="home-govtool-action min-w-0">
-          {govTool ? (
-            <>
-              <Button
-                variant="secondary"
-                href={govTool.href}
-                external
-                fullWidth
-              >
-                {t('govOpen')}
-              </Button>
-              <p className="type-caption text-text-secondary mt-space-2 wrap-anywhere">
-                {t('govCaption', {
-                  site: govTool.hostname,
-                  network: CONFIGURED_NETWORK,
-                })}
-              </p>
-            </>
-          ) : (
-            <p className="type-body-small text-text-secondary">
-              {t('govUnavailable')}
-            </p>
-          )}
+          <Button variant="secondary" href={govTool.href} external fullWidth>
+            {t('govOpen')}
+          </Button>
+          <p className="type-caption text-text-secondary mt-space-2 wrap-anywhere">
+            {t('govCaption', {
+              site: govTool.hostname,
+              network: CONFIGURED_NETWORK,
+            })}
+          </p>
         </div>
       </section>
     </div>
