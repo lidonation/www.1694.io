@@ -2,6 +2,8 @@ import {
   Body,
   Controller,
   Get,
+  Header,
+  Req,
   Param,
   Post,
   Query,
@@ -13,42 +15,40 @@ import { ZodValidationPipe } from 'src/common/validation';
 import { getAllNotesQuerySchema, noteIdParamsSchema } from './note.schemas';
 import type { GetAllNotesQuery } from './note.schemas';
 import { NoteService } from './note.service';
-import { VoterService } from 'src/voter/voter.service';
+import type { Request } from 'express';
+import type { Signature } from 'src/entities/signatures.entity';
+import { OptionalJwtAuthGuard } from 'src/auth/guards/optional-jwt.guard';
 import { JwtAuthGuard } from 'src/auth/guards/jwt.guard';
 
 @Controller('notes')
 export class NoteController {
-  constructor(
-    private noteService: NoteService,
-    private voterService: VoterService,
-  ) {}
+  constructor(private noteService: NoteService) {}
   @Get('/all')
-  async getAllNotes(
+  @UseGuards(OptionalJwtAuthGuard)
+  @Header('Cache-Control', 'private, no-store')
+  @Header('Vary', 'Cookie')
+  getAllNotes(
     @Query(new ZodValidationPipe(getAllNotesQuerySchema))
-    { stakeKeys, currentNoteCursor: currentNote, request }: GetAllNotesQuery,
+    { currentNoteCursor: currentNote, request }: GetAllNotesQuery,
+    @Req() req: Request & { user?: Signature },
   ) {
-    const { stakeKey, stakeKeyBech32 } = stakeKeys || {};
-
-    let delegation = null;
-
-    if (stakeKey) {
-      delegation =
-        await this.voterService.getAdaHolderCurrentDelegation(stakeKey);
-    }
-
     return this.noteService.getAllNotes(
-      stakeKeyBech32,
-      delegation,
+      req.user?.stakeKey,
       currentNote,
       request,
     );
   }
+
   @Get('/:id/single')
+  @UseGuards(OptionalJwtAuthGuard)
+  @Header('Cache-Control', 'private, no-store')
+  @Header('Vary', 'Cookie')
   getSingleNote(
     @Param('id', new ZodValidationPipe(noteIdParamsSchema.shape.id))
     noteId: string,
+    @Req() req: Request & { user?: Signature },
   ) {
-    return this.noteService.getSingleNote(noteId);
+    return this.noteService.getSingleNote(noteId, req.user?.stakeKey);
   }
 
   @UseGuards(JwtAuthGuard)

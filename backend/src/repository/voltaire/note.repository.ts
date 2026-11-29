@@ -2,6 +2,15 @@ import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { Note } from 'src/entities/note.entity';
 import { DataSource, Repository } from 'typeorm';
+import {
+  noteVisibilityPredicate,
+  resolveNoteReader,
+} from 'src/note/note-visibility';
+import type { NoteAuthor, NoteReader } from 'src/note/note-access.types';
+
+const noteAuthorSql = `jsonb_build_object('drepId', note."drepId", 'voterId',
+  (SELECT s.drep_bech32 FROM signature s WHERE s."drepId"=note."drepId"
+    AND NULLIF(s.drep_bech32,'') IS NOT NULL ORDER BY s.id LIMIT 1))`;
 
 @Injectable()
 export class NoteRepository extends Repository<Note> {
@@ -31,57 +40,72 @@ export class NoteRepository extends Repository<Note> {
     }
   }
 
+  resolveReader(
+    stakeKey?: string,
+    currentDelegation?: () => Promise<string | null>,
+  ) {
+    return resolveNoteReader(this.dataSource, stakeKey, currentDelegation);
+  }
+
+  private readableQuery(reader: NoteReader) {
+    const { sql, parameters } = noteVisibilityPredicate(reader);
+    return this.createQueryBuilder('note').where(sql, parameters);
+  }
+
+  private authorQuery() {
+    return this.createQueryBuilder('note').addSelect(noteAuthorSql, 'author');
+  }
+
   async getNotesWithVisibility(
-    delegation?,
-    stakeKeyBech32?: string,
+    reader: NoteReader,
     currentNote?: number,
     request?: string,
   ) {
-    const queryBuilder = this.createQueryBuilder('note')
-      .leftJoinAndSelect('note.drep', 'drep')
-      .leftJoin('drep.signatures', 'signature')
-      .orderBy('note.createdAt', 'DESC')
-      .limit(20);
-
-    queryBuilder.where('note.visibility = :everyone', {
-      everyone: 'everyone',
-    });
-
-    if (currentNote) {
-      if (request === 'before') {
-        queryBuilder.where('note.id <= :currentNote', {
-          currentNote: Number(currentNote),
-        });
-      } else if (request === 'after') {
-        queryBuilder.where('note.id <= :currentNote', {
-          currentNote: Number(currentNote) + 20,
-        });
-      }
-    }
-
-    // 'delegators' visibility
-    if (delegation) {
-      queryBuilder.orWhere(
-        'note.visibility = :delegators AND signature.voterId = :drepVoterId',
-        {
-          delegators: 'delegators',
-          drepVoterId: delegation.drep_view,
-        },
+    const { sql, parameters } = noteVisibilityPredicate(reader);
+    const query = this.authorQuery().where(sql, parameters);
+    if (currentNote !== undefined) {
+      const comparison = request === 'after' ? '>' : '<';
+      const cursorReadable = noteVisibilityPredicate(reader, 'cursor').sql;
+      query.andWhere(
+        `(note."createdAt",note.id) ${comparison}
+        (SELECT cursor."createdAt",cursor.id FROM note cursor WHERE cursor.id=:currentNote AND cursor."deletedAt" IS NULL AND ${cursorReadable})`,
+        { currentNote },
       );
     }
+    // Newer pages take the nearest ten, then restore newest-first order.
+    const direction =
+      currentNote !== undefined && request === 'after' ? 'ASC' : 'DESC';
+    const [total, notes] = await Promise.all([
+      this.readableQuery(reader).getCount(),
+      query
+        .orderBy('note.createdAt', direction)
+        .addOrderBy('note.id', direction)
+        .limit(10)
+        .getRawMany(),
+    ]);
+    if (direction === 'ASC') notes.reverse();
+    return { notes, total };
+  }
 
-    // 'myself' visibility
-    if (stakeKeyBech32) {
-      queryBuilder.orWhere(
-        'note.visibility = :myself AND signature.stakeKey = :stakeKeyBech32',
-        {
-          myself: 'myself',
-          stakeKeyBech32: stakeKeyBech32,
-        },
-      );
-    }
+  async findReadTarget(id: number) {
+    return this.createQueryBuilder('note')
+      .select([
+        'note.id AS id',
+        'note.visibility AS visibility',
+        'note."drepId" AS "drepId"',
+      ])
+      .addSelect(noteAuthorSql, 'author')
+      .andWhere('note.id=:id', { id })
+      .getRawOne<{
+        id: number;
+        visibility: string;
+        drepId: number;
+        author: NoteAuthor;
+      }>();
+  }
 
-    return queryBuilder.getRawMany();
+  async findReadableById(id: number, reader: NoteReader) {
+    return this.readableQuery(reader).andWhere('note.id=:id', { id }).getOne();
   }
 
   async findById(id: number) {

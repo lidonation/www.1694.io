@@ -6,6 +6,8 @@ This document tracks the iterative loops of Spec-Driven Development for the 1694
 
 ### In Progress
 
+- **Note read access (#338)**: Session-only global feed and single-note permissions, current chain delegation, claimed-profile ownership, readable totals and ten-note cursor pages implemented for release review. Provider failures withhold restricted notes explicitly. Global UI/summary and other note routes remain separate tickets; not deployed. See [read contract](implementation/338-note-read-access.md).
+
 - **DRep timeline API (#321)**: Whole-epoch event paging, strict epoch cursors, session-derived note previews, record boundaries, origins, exact daily bundles and unfiltered figures implemented for release review. Historical per-wallet stake changes, complete timeline freshness/history and live acceptance remain blocked; not deployed. See [contract and limitations](implementation/321-timeline-api.md).
 
 - **Directory acceptance (#300, in review)**: 24-row production fixtures, desktop/phone discovery journeys, whole-page axe, browser-composited contrast and a separate public Preview audit. Native zoom/text-only, VoiceOver/NVDA, #298 restoration and stable live Preview verification remain release gates; merged to `release/2.0.0`, not deployed. See [acceptance evidence boundaries](implementation/300-directory-acceptance.md).
