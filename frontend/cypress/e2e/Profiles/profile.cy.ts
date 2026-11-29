@@ -3,6 +3,7 @@ import {
   fixtureStake,
   setThemePreference,
 } from '../../support/accountFixtures';
+import { emptyDRepVotes } from '../../support/profileStubs';
 
 const id = 'drep1y2200we9c904un36tzaearntzzl63snffuul9qsk0te4utqfkke0w';
 const profile = `/en/dreps/${id}`;
@@ -10,7 +11,13 @@ const directory = '/en/dreps/list?s=ada';
 const api = () => Cypress.expose('backendUrl') as string;
 
 // Synthetic records prove navigation contracts, never live-chain figures.
+// Every client read is stubbed here, so the journey also runs in the CI
+// browser job, whose fixture API serves only bare voter records.
 function records() {
+  cy.intercept('GET', `${api()}/dreps/*/metadata`, {
+    body: { givenName: 'Ada Lovelace' },
+  });
+  cy.intercept('GET', `${api()}/dreps/*/gov-actions-votes?*`, emptyDRepVotes);
   cy.intercept('GET', `${api()}/dreps?*`, {
     data: [
       { view: id, given_name: 'Ada Lovelace', active: true, type: 'drep' },
