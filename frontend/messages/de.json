@@ -1271,5 +1271,64 @@
       "rejected": "Wallet oder Node hat die Transaktion ausdrücklich abgelehnt. Prüfe Netzwerk, Berechtigung und Datei vor einem neuen Aufbau.",
       "expired": "Der Ablauf wurde bestätigt. Prüfe Netzwerk, Berechtigung und Datei vor einem neuen Aufbau."
     }
+  },
+  "governanceReference": {
+    "vote": {
+      "yes": "Mit Ja gestimmt",
+      "no": "Mit Nein gestimmt",
+      "abstain": "Enthalten",
+      "countedAbstain": "Als Enthaltung gezählt",
+      "notVoted": "Nicht abgestimmt"
+    },
+    "status": {
+      "voting_open": "Abstimmung offen bis Epoche {epoch}",
+      "votingOpen": "Abstimmung offen",
+      "ratified": "Ratifiziert",
+      "enacted": "In Kraft",
+      "expired": "Abgelaufen",
+      "dropped": "Verworfen",
+      "unknown": "Status unbekannt"
+    },
+    "type": {
+      "treasury_withdrawals": "Auszahlung aus der Treasury",
+      "parameter_change": "Parameteränderung",
+      "hard_fork_initiation": "Hard Fork",
+      "new_committee": "Änderung des Komitees",
+      "new_constitution": "Neue Verfassung",
+      "no_confidence": "Misstrauensantrag",
+      "info_action": "Info-Aktion",
+      "unknown": "Typ unbekannt"
+    },
+    "labels": "Stimme, Art der Aktion und Status",
+    "dateUnknown": "Datum unbekannt",
+    "titleUnavailable": "Titel nicht verfügbar",
+    "titleUnavailableDetail": "Der Titel dieser Governance-Aktion konnte nicht gelesen werden. ID, Typ und Stimme stammen weiterhin aus der Chain.",
+    "notFound": "Governance-Aktion nicht gefunden",
+    "notFoundDetail": "Diese Stimme bezieht sich auf eine Governance-Aktion, die in diesem Datensatz fehlt. Die Stimme selbst steht in der Chain.",
+    "viewVoteTransaction": "Transaktion der Stimme ansehen",
+    "copyId": "ID der Governance-Aktion kopieren",
+    "copied": "Kopiert",
+    "copyFailed": "Kopieren fehlgeschlagen",
+    "didNotVote": "Dieser DRep hat über diese Aktion nicht abgestimmt.",
+    "rationale": "Begründung",
+    "rationaleLoading": "Begründung wird geladen",
+    "noRationale": "Keine Begründung veröffentlicht.",
+    "rationaleFailed": "Die Datei mit der Begründung konnte nicht geladen werden.",
+    "tryAgain": "Erneut versuchen",
+    "openRationaleFile": "Datei mit der Begründung öffnen",
+    "rationaleQuote": "„{text}“",
+    "rationaleAndTally": "Begründung und Auszählung",
+    "tableLabel": "Tabelle in der Begründung",
+    "govtool": {
+      "title": "Abgestimmt wird auf GovTool",
+      "body": "Über diese Aktion kann abgestimmt werden. DReps stimmen auf GovTool ab; 1694.io zeigt die Auszählung und nimmt keine Stimmen entgegen.",
+      "action": "Auf GovTool abstimmen",
+      "opens": "Öffnet {host} in einem neuen Tab"
+    },
+    "addRationale": "Begründung hinzufügen",
+    "whileDelegatedTo": "Während der Delegation an {name}",
+    "rationaleBy": "vom DRep verfasst",
+    "readFullRationale": "Ganze Begründung lesen",
+    "showLess": "Weniger anzeigen"
   }
 }

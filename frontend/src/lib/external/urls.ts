@@ -32,7 +32,7 @@ export function explorerDestination(
   return explorerFor(kind, explorer, network).name;
 }
 
-function actionParts(input: LinkId): Required<ActionId> {
+export function actionParts(input: LinkId): Required<ActionId> {
   const value = typeof input === 'string' ? { id: input } : input;
   let { id, txHash = '', index } = value;
   if (id.startsWith('gov_action1')) {
@@ -70,6 +70,16 @@ function actionKey(input: LinkId) {
   return `${txHash}#${index}`;
 }
 
+/** CIP-129 bech32 ID of a governance action; `hash#index` when the hash is not one. */
+export function canonicalActionId(input: LinkId): string {
+  const { txHash, index } = actionParts(input);
+  if (!/^[a-fA-F0-9]{64}$/.test(txHash)) return actionKey(input);
+  const bytes = Array.from((txHash + indexHex(index)).match(/../g)!, (byte) =>
+    parseInt(byte, 16),
+  );
+  return bech32.encode('gov_action', bech32.toWords(bytes), 120);
+}
+
 export function externalUrl(
   kind: ExternalKind,
   input: LinkId = '',
@@ -89,15 +99,8 @@ export function externalUrl(
   if (kind === 'registerDrep') return `${govtool}${paths.registerDrep}`;
   if (kind === 'proposalDiscussion') return `${govtool}${paths.discussion}`;
   const action = actionParts(input);
-  if (kind === 'internalAction') {
-    const hex = action.txHash + indexHex(action.index);
-    let canonicalId = actionKey(input);
-    if (/^[a-fA-F0-9]{64}$/.test(action.txHash)) {
-      const bytes = Array.from(hex.match(/../g)!, (byte) => parseInt(byte, 16));
-      canonicalId = bech32.encode('gov_action', bech32.toWords(bytes), 120);
-    }
-    return `${externalConfig.internalActionPath}${encodeURIComponent(canonicalId)}`;
-  }
+  if (kind === 'internalAction')
+    return `${externalConfig.internalActionPath}${encodeURIComponent(canonicalActionId(input))}`;
   if (kind === 'adastatAction') {
     return `${externalConfig.explorers.adastat.hosts[network]}${externalConfig.adastatActionPath}${encodeURIComponent(action.txHash + indexHex(action.index))}`;
   }

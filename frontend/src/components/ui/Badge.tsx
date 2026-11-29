@@ -1,5 +1,5 @@
 import { cx } from './classes';
-import type { BadgeProps } from './feedback.types';
+import type { BadgeMark, BadgeProps } from './feedback.types';
 import { statusClasses } from './statusClasses';
 
 export type { BadgeProps } from './feedback.types';
@@ -8,18 +8,34 @@ export type { BadgeProps } from './feedback.types';
 export const badgeClass =
   'type-caption-strong inline-flex min-h-6 max-w-full items-center gap-1 rounded px-2 py-1';
 
-export function Badge({ kind, children }: BadgeProps) {
-  const dot = kind === 'neutral' || kind === 'success';
+function Mark({ mark }: { mark: BadgeMark }) {
   return (
-    <span className={cx(badgeClass, statusClasses[kind])}>
-      <span
-        aria-hidden="true"
-        data-mark={dot ? 'dot' : 'square'}
-        className={cx(
-          'size-2 shrink-0 bg-current forced-colors:border',
-          dot && 'rounded-full',
-        )}
-      />
+    <span
+      aria-hidden="true"
+      data-mark={mark}
+      className={cx(
+        'shrink-0 forced-colors:border',
+        mark === 'dash' ? 'h-0.5 w-2' : 'size-2',
+        mark === 'ring' ? 'border-2 border-current' : 'bg-current',
+        mark !== 'square' && 'rounded-full',
+      )}
+    />
+  );
+}
+
+export function Badge({ kind, mark, outlined, children }: BadgeProps) {
+  const implied = kind === 'neutral' || kind === 'success' ? 'dot' : 'square';
+  return (
+    <span
+      data-outlined={outlined || undefined}
+      className={cx(
+        badgeClass,
+        outlined
+          ? 'border-border-control text-text-secondary border bg-transparent'
+          : statusClasses[kind],
+      )}
+    >
+      <Mark mark={mark ?? implied} />
       <span className="min-w-0 wrap-anywhere">{children}</span>
     </span>
   );

@@ -10,7 +10,7 @@ import TimelineContent from '@mui/lab/TimelineContent';
 import TimelineDot from '@mui/lab/TimelineDot';
 import SingleNote from '@/components/dreps/notes/SingleNote';
 import EpochTimelineCard from '@/components/atoms/EpochTimelineCard';
-import DrepVoteTimelineCard from '@/components/atoms/DrepVoteTimelineCard';
+import { TimelineVoteCard } from '@/components/dreps/TimelineVoteCard';
 import { ProfileClaimedChip } from '@/components/molecules/ProfileClaimedChip';
 import DrepDelegatorCard from '@/components/atoms/DrepDelegatorCard';
 import BundledDelegations from '@/components/molecules/BundledDelegations';
@@ -238,11 +238,7 @@ export default function DrepTimelineMobile({
                       />
                     )}
                     {item.type === 'voting_activity' && (
-                      <DrepVoteTimelineCard
-                        item={item}
-                        isVoteOwner={isOwner}
-                        minimal={true}
-                      />
+                      <TimelineVoteCard item={item} isVoteOwner={isOwner} />
                     )}
                     {item.type === 'delegation' && (
                       <DrepDelegatorCard item={item} />

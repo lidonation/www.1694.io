@@ -1271,5 +1271,64 @@
       "rejected": "The wallet or node explicitly refused this transaction. Return to Review to recheck the network, ownership and file before rebuilding.",
       "expired": "Expiry was verified. Return to Review to recheck the network, ownership and file before rebuilding."
     }
+  },
+  "governanceReference": {
+    "vote": {
+      "yes": "Voted Yes",
+      "no": "Voted No",
+      "abstain": "Abstained",
+      "countedAbstain": "Counted as Abstain",
+      "notVoted": "Did not vote"
+    },
+    "status": {
+      "voting_open": "Voting open until epoch {epoch}",
+      "votingOpen": "Voting open",
+      "ratified": "Ratified",
+      "enacted": "Enacted",
+      "expired": "Expired",
+      "dropped": "Dropped",
+      "unknown": "Status unknown"
+    },
+    "type": {
+      "treasury_withdrawals": "Treasury withdrawal",
+      "parameter_change": "Parameter change",
+      "hard_fork_initiation": "Hard fork",
+      "new_committee": "Committee update",
+      "new_constitution": "New constitution",
+      "no_confidence": "No confidence",
+      "info_action": "Info action",
+      "unknown": "Type unknown"
+    },
+    "labels": "Vote, type of action and status",
+    "dateUnknown": "Date unknown",
+    "titleUnavailable": "Title unavailable",
+    "titleUnavailableDetail": "This action’s metadata could not be read. The action ID, type and vote come from the chain.",
+    "notFound": "Governance action not found",
+    "notFoundDetail": "The vote transaction refers to an action our data source does not have. It may be too new, or the reference may be wrong.",
+    "viewVoteTransaction": "View the vote transaction",
+    "copyId": "Copy governance action ID",
+    "copied": "Copied",
+    "copyFailed": "Could not copy",
+    "didNotVote": "This DRep did not vote on this action.",
+    "rationale": "Rationale",
+    "rationaleLoading": "Loading the rationale",
+    "noRationale": "No rationale published.",
+    "rationaleFailed": "The rationale file could not be loaded.",
+    "tryAgain": "Try again",
+    "openRationaleFile": "Open the rationale file",
+    "rationaleQuote": "“{text}”",
+    "rationaleAndTally": "Rationale and tally",
+    "tableLabel": "Table in the rationale",
+    "govtool": {
+      "title": "Voting happens on GovTool",
+      "body": "This action is open for voting. DReps cast their votes on GovTool; 1694.io shows the tally and does not take votes.",
+      "action": "Vote on GovTool",
+      "opens": "Opens {host} in a new tab"
+    },
+    "addRationale": "Add rationale",
+    "whileDelegatedTo": "While delegated to {name}",
+    "rationaleBy": "written by the DRep",
+    "readFullRationale": "Read full rationale",
+    "showLess": "Show less"
   }
 }

@@ -1271,5 +1271,64 @@
       "rejected": "Pochi au nodi imekataa muamala waziwazi. Rudi kukagua mtandao, umiliki na faili kabla ya kuujenga tena.",
       "expired": "Kuisha kwa muda kumethibitishwa. Rudi kukagua mtandao, umiliki na faili kabla ya kuujenga tena."
     }
+  },
+  "governanceReference": {
+    "vote": {
+      "yes": "Alipiga kura ya Ndiyo",
+      "no": "Alipiga kura ya Hapana",
+      "abstain": "Hakuegemea upande",
+      "countedAbstain": "Imehesabiwa kama Kutoegemea",
+      "notVoted": "Hakupiga kura"
+    },
+    "status": {
+      "voting_open": "Upigaji kura uko wazi hadi epoch {epoch}",
+      "votingOpen": "Upigaji kura uko wazi",
+      "ratified": "Imeidhinishwa",
+      "enacted": "Imetekelezwa",
+      "expired": "Imeisha muda",
+      "dropped": "Imeondolewa",
+      "unknown": "Hali haijulikani"
+    },
+    "type": {
+      "treasury_withdrawals": "Utoaji kutoka hazina",
+      "parameter_change": "Mabadiliko ya vigezo",
+      "hard_fork_initiation": "Hard fork",
+      "new_committee": "Mabadiliko ya kamati",
+      "new_constitution": "Katiba mpya",
+      "no_confidence": "Kutokuwa na imani",
+      "info_action": "Hatua ya taarifa",
+      "unknown": "Aina haijulikani"
+    },
+    "labels": "Kura, aina ya hatua na hali",
+    "dateUnknown": "Tarehe haijulikani",
+    "titleUnavailable": "Kichwa hakipatikani",
+    "titleUnavailableDetail": "Kichwa cha hatua hii ya utawala hakikuweza kusomwa. Kitambulisho, aina na kura bado vinatoka kwenye mnyororo.",
+    "notFound": "Hatua ya utawala haikupatikana",
+    "notFoundDetail": "Kura hii inarejelea hatua ya utawala ambayo haipo kwenye rekodi hii. Kura yenyewe iko kwenye mnyororo.",
+    "viewVoteTransaction": "Tazama muamala wa kura",
+    "copyId": "Nakili kitambulisho cha hatua ya utawala",
+    "copied": "Imenakiliwa",
+    "copyFailed": "Imeshindwa kunakili",
+    "didNotVote": "DRep huyu hakupiga kura kwenye hatua hii.",
+    "rationale": "Sababu",
+    "rationaleLoading": "Inapakia sababu",
+    "noRationale": "Hakuna sababu iliyochapishwa.",
+    "rationaleFailed": "Faili ya sababu haikuweza kupakiwa.",
+    "tryAgain": "Jaribu tena",
+    "openRationaleFile": "Fungua faili ya sababu",
+    "rationaleQuote": "“{text}”",
+    "rationaleAndTally": "Sababu na hesabu ya kura",
+    "tableLabel": "Jedwali ndani ya sababu",
+    "govtool": {
+      "title": "Upigaji kura hufanyika kwenye GovTool",
+      "body": "Hatua hii iko wazi kwa kupigiwa kura. DReps hupiga kura zao kwenye GovTool; 1694.io inaonyesha hesabu na haipokei kura.",
+      "action": "Piga kura kwenye GovTool",
+      "opens": "Hufungua {host} kwenye kichupo kipya"
+    },
+    "addRationale": "Ongeza sababu",
+    "whileDelegatedTo": "Wakati wa kukabidhi kwa {name}",
+    "rationaleBy": "imeandikwa na DRep",
+    "readFullRationale": "Soma sababu yote",
+    "showLess": "Onyesha kidogo"
   }
 }

@@ -5,7 +5,7 @@ import { QUERY_KEYS } from '@/constants/queryKeys';
 import type { VoteAnchor } from '../../types/drep-votes';
 
 export function useGetVoteRationale(anchor: VoteAnchor | null | undefined) {
-  const { data, isLoading, error } = useQuery({
+  const { data, isFetching, error, refetch } = useQuery({
     queryKey: [QUERY_KEYS.getVoteRationaleKey, anchor?.url, anchor?.hash],
     queryFn: async () => {
       const response = await axiosInstance.get('/dreps/vote-rationale', {
@@ -19,7 +19,8 @@ export function useGetVoteRationale(anchor: VoteAnchor | null | undefined) {
   });
   return {
     metadata: data,
-    isMetadataLoading: isLoading,
+    isMetadataLoading: isFetching,
     metadataError: error ? 'Vote rationale unavailable' : null,
+    retry: () => void refetch(),
   };
 }

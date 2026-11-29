@@ -1,0 +1,61 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { useTranslations } from 'next-intl';
+import { IconButton } from '@/components/ui/IconButton';
+import { shortenActionId } from '@/lib/governanceReference';
+import { handleCopyText } from '@/lib/utils';
+
+/** The action's ID: shortened for reading, copied whole. */
+export function ActionId({ id }: { id: string }) {
+  const t = useTranslations('governanceReference');
+  const [outcome, setOutcome] = useState<'copied' | 'copyFailed' | null>(null);
+  const scope = useRef({
+    mounted: true,
+    timer: undefined as ReturnType<typeof setTimeout> | undefined,
+  });
+
+  useEffect(() => {
+    const current = scope.current;
+    current.mounted = true;
+    return () => {
+      current.mounted = false;
+      clearTimeout(current.timer);
+    };
+  }, []);
+
+  const report = (next: 'copied' | 'copyFailed') => {
+    const current = scope.current;
+    if (!current.mounted) return;
+    setOutcome(next);
+    clearTimeout(current.timer);
+    current.timer = setTimeout(() => setOutcome(null), 4000);
+  };
+
+  if (!id) return null;
+  return (
+    <div className="flex min-w-0 flex-wrap items-center gap-2">
+      <span className="type-mono min-w-0 wrap-anywhere" translate="no">
+        {shortenActionId(id)}
+      </span>
+      <IconButton
+        icon={outcome === 'copied' ? 'check' : 'copy'}
+        label={t('copyId')}
+        onClick={() =>
+          handleCopyText(
+            id,
+            () => report('copied'),
+            () => report('copyFailed'),
+          )
+        }
+      />
+      <span
+        role="status"
+        aria-atomic="true"
+        className="type-caption text-text-secondary empty:hidden"
+      >
+        {outcome ? t(outcome) : ''}
+      </span>
+    </div>
+  );
+}
