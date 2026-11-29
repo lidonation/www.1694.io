@@ -14,7 +14,8 @@ export type currentDelegation = {
 export type Delegator = {
   stakeAddress: string | null;
   delegationEpoch: number | null;
-  votingPower: number | null;
+  votingPower: number | string | null;
+  delegationTime?: string | null;
 };
 
 export type Delegators = {

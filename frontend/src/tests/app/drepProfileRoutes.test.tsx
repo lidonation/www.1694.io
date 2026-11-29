@@ -109,11 +109,11 @@ test.each([
   },
 );
 
-test('an unnamed DRep is titled by its shortened ID and an automatic option by its label', async () => {
+test('an unnamed DRep profile is titled by its missing-name label and an automatic option by its label', async () => {
   m.lookup.mockResolvedValue(found(null));
   expect(
     (await profileMetadata({ params: params(), children: null })).title,
-  ).toEqual(titled('drep1y2200…fkke0w – Profile'));
+  ).toEqual(titled('No name provided – Profile'));
   m.lookup.mockResolvedValue({
     status: 'found',
     drep: { view: 'drep_always_abstain', type: 'voting_option' },
@@ -164,4 +164,53 @@ test('the embedded placeholder has no trail or home button of its own', () => {
   );
   expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
   expect(screen.queryByRole('link')).not.toBeInTheDocument();
+});
+
+test('profile description uses only published biography from the public record', async () => {
+  m.lookup.mockResolvedValue({
+    status: 'found',
+    drep: {
+      view: id,
+      metadata: {
+        json_metadata: {
+          body: { givenName: '山田 太郎', bio: 'Published biography.' },
+        },
+      },
+    },
+  });
+  const metadata = await profileMetadata({ params: params(), children: null });
+  expect(metadata.title).toEqual(titled('山田 太郎 – Profile'));
+  expect(metadata.description).toBe(
+    'Public DRep profile for 山田 太郎. Published biography.',
+  );
+});
+
+test('profile description keeps link text only and has no trailing space without a biography', async () => {
+  m.lookup.mockResolvedValue({
+    status: 'found',
+    drep: {
+      view: id,
+      metadata: {
+        json_metadata: {
+          body: {
+            givenName: 'Ada',
+            bio: 'See [my site](https://example.org/ada) **now**.',
+          },
+        },
+      },
+    },
+  });
+  expect(
+    (await profileMetadata({ params: params(), children: null })).description,
+  ).toBe('Public DRep profile for Ada. See my site now.');
+  m.lookup.mockResolvedValue({
+    status: 'found',
+    drep: {
+      view: id,
+      metadata: { json_metadata: { body: { givenName: 'Ada' } } },
+    },
+  });
+  expect(
+    (await profileMetadata({ params: params(), children: null })).description,
+  ).toBe('Public DRep profile for Ada.');
 });

@@ -80,6 +80,9 @@ for (const width of [375, 1280]) {
         });
       });
     });
+    cy.intercept('GET', '**/dreps/*/metadata', {
+      body: { givenName: 'Acceptance profile' },
+    });
     cy.intercept('GET', '**/dreps/*/voter', {
       view: 'drep1y2200we9c904un36tzaearntzzl63snffuul9qsk0te4utqfkke0w',
       type: 'scripted',

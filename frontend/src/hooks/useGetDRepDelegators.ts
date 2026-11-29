@@ -12,15 +12,29 @@ export const useGetDRepDelegatorsQuery = (
   sort?: string,
   order?: string,
 ) => {
-  const { data, isLoading } = useQuery<Delegators>({
-    queryKey: [QUERY_KEYS.getDrepDelegators, voterId, page, sort, order],
-    queryFn: async () => {
-      const cip105Id = convertDrepPhraseToCIP105(voterId);
-      return await getDRepDelegators(cip105Id, page, perPage, sort, order);
-    },
-    enabled: !!voterId,
-    refetchOnWindowFocus: false,
-  });
+  const { data, isLoading, isFetching, isError, refetch } =
+    useQuery<Delegators>({
+      queryKey: [
+        QUERY_KEYS.getDrepDelegators,
+        voterId,
+        page,
+        perPage,
+        sort,
+        order,
+      ],
+      queryFn: async () => {
+        const cip105Id = convertDrepPhraseToCIP105(voterId);
+        return await getDRepDelegators(cip105Id, page, perPage, sort, order);
+      },
+      enabled: !!voterId,
+      refetchOnWindowFocus: false,
+    });
 
-  return { Delegators: data, isDelegatorsLoading: isLoading };
+  return {
+    Delegators: data,
+    isDelegatorsLoading: isLoading,
+    isDelegatorsFetching: isFetching,
+    isDelegatorsError: isError,
+    refetchDelegators: refetch,
+  };
 };

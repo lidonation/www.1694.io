@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { verifyProfileKeyboard } from './profile-keyboard.mjs';
 import { cpSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
@@ -21,7 +22,35 @@ const records = {
     type: 'drep',
     active: true,
     retired: false,
-    metadata: { json_metadata: { body: { givenName: 'Ada Lovelace' } } },
+    chain_id: 'ab'.repeat(28),
+    voting_power: '312400000',
+    live_stake: '316310000',
+    delegation_vote_count: '12481',
+    profile_metrics: {
+      current_epoch: 600,
+      total_voting_power: 10000000000,
+      total_delegators: 1000000,
+      previous_epoch: { epoch: 599, voting_power: 311090000 },
+      treasury: {
+        totals: {
+          yes: { amount_lovelace: '7000000', count: 2 },
+          no: { amount_lovelace: '2000000', count: 1 },
+          abstained_or_not_voted: { amount_lovelace: '1000000', count: 1 },
+        },
+        reason: null,
+      },
+    },
+    metadata_url: 'https://example.org/metadata.json',
+    metadata: {
+      json_metadata: {
+        body: {
+          givenName: 'Ada Lovelace',
+          bio: 'Published biography visible without JavaScript.',
+          objectives: 'Open governance',
+          references: [{ label: 'Website', uri: 'https://example.org/ada' }],
+        },
+      },
+    },
   },
   [option]: { view: option, type: 'voting_option', active: true },
 };
@@ -40,6 +69,20 @@ const api = createHttpServer((req, res) => {
   });
   const voter = pathname.match(/^\/api\/dreps\/([^/]+)\/voter$/)?.[1];
   if (voter && records[voter]) return res.end(JSON.stringify(records[voter]));
+  const participation = pathname.match(
+    /^\/api\/dreps\/([^/]+)\/governance-participation$/,
+  )?.[1];
+  if (participation && records[participation] && participation !== option)
+    return res.end(
+      JSON.stringify({
+        participation: 41,
+        total_actions: 46,
+        non_participation: 5,
+        rate: 89.1304347826,
+        reason: null,
+        window: { kind: 'since_registration', registration_epoch: 500 },
+      }),
+    );
   res.statusCode = 404;
   if (voter === down) res.statusCode = 503;
   if (pathname === '/api/auth/session') res.statusCode = 401;
@@ -73,7 +116,7 @@ cpSync('.next/static', '.next/standalone/.next/static', { recursive: true });
 const server = spawn(process.execPath, ['.next/standalone/server.js'], {
   detached: true,
   stdio: 'inherit',
-  env: { ...env, PORT: String(port), HOSTNAME: 'localhost' },
+  env: { ...env, PORT: String(port), HOSTNAME: '127.0.0.1' },
 });
 
 function stop() {
@@ -171,6 +214,28 @@ try {
       ]),
     );
     assert.equal(result.doc.querySelector('aside'), null, 'no owner actions');
+    if (!segment) {
+      assert.ok(
+        result.doc.body.textContent.includes(
+          'Published biography visible without JavaScript.',
+        ),
+      );
+      assert.ok(
+        result.doc.body.textContent.includes(
+          'IDs, status and figures come from the chain.',
+        ),
+      );
+      assert.ok(
+        result.doc
+          .querySelector('meta[name="description"]')
+          .content.includes('Published biography'),
+      );
+      assert.equal(
+        result.doc.querySelector('[data-profile-kind] input'),
+        null,
+        'no editor in public HTML',
+      );
+    }
     result.close();
   }
 
@@ -252,6 +317,7 @@ try {
     result.totalTests === 0
   )
     throw new Error('Profile browser suite failed');
+  await verifyProfileKeyboard(base, id);
 } finally {
   process.removeListener('exit', stop);
   stop();

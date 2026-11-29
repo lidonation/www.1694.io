@@ -4,6 +4,9 @@ export default defineConfig({
   video: false,
   retries: 0,
   e2e: {
-    specPattern: ['cypress/fixturesBrowser/profileFrame.cy.ts'],
+    specPattern: [
+      'cypress/fixturesBrowser/profileFrame.cy.ts',
+      'cypress/fixturesBrowser/publicProfile.cy.ts',
+    ],
   },
 });

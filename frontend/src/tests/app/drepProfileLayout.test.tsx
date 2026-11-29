@@ -180,10 +180,10 @@ test.each(['', 'timeline', 'votes', 'delegators', 'notes'])(
   },
 );
 
-test('a DRep with no name has its shortened ID as the h1', () => {
+test('a DRep with no name has the missing-name label as the h1', () => {
   view({ drep: record(idA, null) });
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-    'drep1y2200…fkke0w',
+    'No name provided',
   );
 });
 
