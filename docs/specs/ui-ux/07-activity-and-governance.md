@@ -11,7 +11,7 @@ Design specification for [#241](https://gitlab.2lovelaces.io/voltaire/www.1694.i
 | Dependencies | [01 — brief](01-redesign-brief.md), [03 — system and shell](03-design-system-and-shell.md), [04 — wallet, ownership and preferences](04-wallet-and-ownership.md), [05 — discovery](05-drep-discovery.md), [06 — profiles](06-profiles-and-metadata.md) |
 | Decisions | Darlington reviewed the boards on 19 November 2026 and answered the eight open questions; they are recorded in section 12. Two of the answers were read in the way stated there: which rows are muted was settled on 21 November 2026 (section 5.1), and row 5 of section 12 says where the other, AdaStat, stands |
 | Design source | Penpot `1694.io 2.0`, read back at **revision 768**, pages `16 Activity and governance`, `15 Profiles`, `13 Wallet and account` and `12 Prototype`; references and evidence in section 14 |
-| Amended | 19 November 2026, with [spec 08](08-notes-and-publishing.md): section 15. Where a note on the timeline leads, who may see it, and the note side of the rationale path. No board on page 16 changed. On 21 November 2026, design pass [#367](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/367): the treasury info bubble on `Impact: explanation open` opens with the decided sentence and ends with the line that the cards and the list can differ, which is also the caption under Votes by type of action. Penpot revision **1693**. Section 16.5 |
+| Amended | 19 November 2026, with [spec 08](08-notes-and-publishing.md): section 15. Where a note on the timeline leads, who may see it, and the note side of the rationale path. No board on page 16 changed. On 21 November 2026, design pass [#367](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/367): the treasury info bubble on `Impact: explanation open` opens with the decided sentence and ends with the line that the cards and the list can differ, which is also the caption under Votes by type of action. Penpot revision **1693**. Section 16.5. On 29 November 2026, design pass [#329](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/329): the Timeline tab checked against the timeline API; five decisions by Darlington and the rules that follow from them. Boards read at Penpot revision **2245**; no board changed. Section 17 |
 
 Paths are relative to `frontend/src/` unless stated. Requirements are proposed build behaviour unless explicitly identified as existing. Sample figures on the boards (votes, tallies, thresholds, dates) are illustrations, not data.
 
@@ -51,7 +51,7 @@ Routes are shown without their locale prefix. The locale and the site's network 
 
 | Route | Use | State carried in the URL |
 | --- | --- | --- |
-| `/dreps/[drepid]/timeline` | Timeline tab | `category` (any of `va`, `d`, `n`; none means all three), and the cursor of the oldest epoch loaded when a link to older activity is shared |
+| `/dreps/[drepid]/timeline` | Timeline tab | `category` (any of `va`, `d`, `n`; none means all three), and `cursor`, the newest epoch of the last page loaded, once older activity has been loaded (section 17, item 2) |
 | `/dreps/[drepid]/votes` | Votes tab | `page`, and the three filters: vote, action type, status. Parameter names are for the build to settle; they must be in the URL so a filtered list can be shared and Back restores it |
 | `/voters/[voterId]/impact` | Voter Impact tab | `page`, and the DRep filter |
 | `/voters/[voterId]` | Voter Overview tab (spec 06) | — |
@@ -65,9 +65,9 @@ Routes are shown without their locale prefix. The locale and the site's network 
 
 Boards `Timeline …` on page 16.
 
-1. **Source line.** A badge names the chain and network ("Source: Cardano mainnet"), followed by the epoch and when the record was last updated. On the preview site the badge reads "preview testnet" and the Preview label sits beside it.
+1. **Source line.** A badge names the chain and network ("Source: Cardano mainnet"), followed by the epoch and when the record was last updated (when the API has no update time: section 17, item 1). On the preview site the badge reads "preview testnet" and the Preview label sits beside it.
 2. **Filters.** "Show" and three toggle chips: Votes, Delegations, Notes. A chip that is on carries a check mark and a heavier outline, so it does not depend on colour. All three are on by default.
-3. **Epoch groups, newest first.** Each group has the epoch number (an `h3`), its date range, "Current epoch" where it applies, and the count of events. Epochs with nothing in them collapse to one line ("Epochs 592 to 591 · no activity").
+3. **Epoch groups, newest first.** Each group has the epoch number (an `h3`), its date range, "Current epoch" where it applies, and the count of events, a bundle counting each of its members (section 17, item 3). Epochs with nothing in them collapse to one line ("Epochs 592 to 591 · no activity").
 4. **Entries.** From 768 px the date sits in a left column beside a rail; below, it sits above each entry.
 
 | Entry | Origin label | What is shown |
@@ -76,9 +76,9 @@ Boards `Timeline …` on page 16.
 | Note | "Note · written by the DRep, not on chain" | Title, the first lines, "Read note". Tinted and barred so it cannot be taken for a chain record. **Kept as drawn** (decided). The owner also sees "Use as vote rationale" (section 9) |
 | Delegation | "Delegation · on chain" | "New delegator", "Delegator left", "Delegated stake increased" or "Delegated stake decreased"; the stake address; the amount with its sign; one line saying where from, where to, or the stake now (section 16.2); "Voter page" |
 | Several delegations in a day | "Delegation · on chain" | "14 delegation changes", joined, left, net stake and how many changed stake, "Show all 14", which opens the rows in place (section 16.2) |
-| Profile | "Profile · on chain" for registration and metadata updates, with "View transaction ↗"; "Profile · 1694.io record, not on chain" for a claim | One line each |
+| Profile | "Profile · on chain" for registration, retirement and metadata updates, with "View transaction ↗"; "Profile · 1694.io record, not on chain" for a claim | One line each |
 
-5. **Older activity.** "Load older activity" adds up to 20 events and says which epochs are showing. At the first epoch the list ends with "Start of the record. This DRep registered in epoch 507." A link shared from further back offers "Load newer activity" and "Back to latest".
+5. **Older activity.** "Load older activity" adds whole epochs, at least 20 events at a time, and says which epochs are showing (section 17, item 6). At the first epoch the list ends with "Start of the record. This DRep registered in epoch 507." A link shared from further back offers "Load newer activity" and "Back to latest".
 6. **The side column** (beside the list from 1024 px, after it otherwise; section 16.1). First **Reading this timeline**, closed by default: opened, it says which entries are chain records, which are the DRep's own words, and where governance action titles and links come from. Under it **Activity in numbers**.
 
 Notes on the timeline follow #242's visibility rules: a note the reader may not see is not listed and not counted. That filtering is specified in [spec 08, section 4](08-notes-and-publishing.md#4-who-can-read-what) and is decided on the server from the signed-in session (section 15 below).
@@ -553,3 +553,46 @@ The Timeline of an automatic option is drawn on page `15 Profiles` ([spec 06](06
 **Not drawn, and open:** the bubble is drawn open at 1280 px light, 375 px light and 1280 px dark only, in English; the translations of the caption are unreviewed drafts; the two checks of section 16.4, item 6 stand; no independent design review, and Darlington has not seen these boards. #406 has published 870 unreviewed language-draft boards (174 scoped #367 sources × five languages) at the existing source widths/themes on new review pages 20–24. Native rendering and changed-board text fit have passed after the revision-1933 footer correction; final whole-file checks and the native validator gate remain pending. These review boards intentionally have no prototype interactions; community language review remains open. See [the #406 completion record](406-design-cleanup-completion.md).
 
 **Checks.** The build as written passed the whole-file audits with no failure, and the writer verified the read-back against the build ([spec 03](03-design-system-and-shell.md), section 11.2). The checks on the read-back, Penpot's validator, the native renders and the two prototype clicks are in [spec 09](09-budget-proposals.md), section 19.4a: none failed, 1,221 of 1,221 new or changed boards rendered, and both clicks landed. The pass ended at revision 1736 after two further writes, which changed no board of this document (spec 09, section 19.2d).
+
+## 17. Amendments, 29 November 2026: the Timeline tab against the timeline API
+
+Design pass on [#329](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/329). The Timeline boards were drawn before the timeline API of [#321](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/321) existed. This section records where the API differs from what sections 3, 4 and 16 assumed, and what the tab does in each case. Boards read at Penpot revision **2245**; code read on `release/2.0.0` at `89d338d5`. No board was changed. Nothing here is built.
+
+### 17.1 Decisions
+
+Darlington answered five questions on 29 November 2026 ("1. ok 2. ok 3. events 4. ok 5. yes to all 3"), each put to him with a recommendation.
+
+1. **The source line without an update time.** The API returns no update time and no record epoch while no sync marker covers votes, delegations, notes and profile events together (`updatedAt: null`, `epoch: null`, `freshnessReason: "timeline_sync_marker_unavailable"`); it returns the chain tip as `chainEpoch`. The line then reads "Chain epoch 594 · time of last update not available". "Current epoch" on an epoch group uses `chainEpoch`. With an update time the line is as in section 4, item 1.
+2. **The cursor in the address.** The API reads a cursor as "start at this epoch and go older". The address therefore holds the cursor that fetched the last page loaded, which is the newest epoch of that page, and not the oldest epoch loaded: opening the link shows the page the sharer was reading, with "Load newer activity" and "Back to latest" above it. The address is written with `replaceState`, so Back leaves the tab and does not step through loads. This replaces the wording in section 3.
+3. **The count beside an epoch counts events.** A bundle counts each of its members, as the API does in its 20-event minimum and in `matchingEventCount`. An epoch with two votes, a note and a bundle of 14 reads "17 events". The boards count rows ("4 events") and are to be redrawn.
+4. **Turning the last chip off.** No `category` parameter means all three, so turning off the only chip that is on shows all three again. The page announces it: "All three kinds are shown again. A timeline always shows at least one."
+5. **Three things the API returns that the boards do not draw:**
+   - **Retirement.** "Profile · on chain", title "Retired as a DRep", "View transaction ↗".
+   - **Who a note is shared with.** A note entry shared with delegators only carries the mark "Delegators only", and the owner's private note "Only you", as on the Notes tab ([spec 08](08-notes-and-publishing.md), section 4). A note shared with everyone carries no mark.
+   - **Votes with no recorded time.** When `completeness.unplacedVoteCount` is above zero and votes are shown, one line follows the list: "3 votes have no recorded time and are not placed on this timeline. They are counted in Activity in numbers and listed on the Votes tab.", with "Votes tab" a link. Not shown for an automatic option.
+
+### 17.2 Rules that follow, no decision needed
+
+6. **What a load adds.** The API adds whole epochs until it has at least 20 events, so the line under the button reads "Showing epochs 594 to 590. Each load adds whole epochs, at least 20 events at a time." The announcement gives the number added and the epochs: "21 events added, epochs 589 to 585."
+7. **Focus on the last load.** When a load removes the button, focus moves to the start-of-record line (`tabindex="-1"`) and the announcement ends "This is the start of the record." On every other load focus stays on the button.
+8. **Profile entries and the chips.** Registration, retirement, metadata update and claim are shown only when all three chips are on; the API tags them `profile` and no chip selects them.
+9. **What a filter change announces.** The count for the whole record under the filter, from `matchingEventCount`, once the response arrives: "Showing delegations and notes. 171 events in the record."
+10. **No net stake.** When `netLovelace` is null the bundle summary leaves out the net part ("9 joined · 3 left"), and Net voting power in Activity in numbers reads "Not available".
+11. **No registration epoch.** When `registrationEpoch` is null the last line reads "Start of the record. The earliest activity on record is in epoch 508.", from `recordStartEpoch`.
+12. **Heading level.** The title of a vote or note entry is an `h4` under the epoch's `h3`. The compact card (section 7.3) takes its heading level from the page.
+13. **Order in an opened bundle.** Members arrive newest first; the component sorts them by amount, largest first (section 16.2, item 2).
+14. **Target size.** Chips stay 36 px high and the load buttons 40 px as drawn; the area that takes a pointer is at least 44 px high.
+
+### 17.3 What production does not supply yet
+
+- **Stake changes.** `completeness.stakeChanges` is `"unavailable"`: there is no stake per address per epoch in the database, so no "Delegated stake increased" or "decreased" entry and no "· N changed stake" appears outside fixtures. Section 16.2 stands as the design. No ticket covers this data; [#441](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/441) stores stake per DRep, which is different data.
+- **Where a delegator came from or went.** Often `unknown`; the third line is then left out (section 16.2, item 5).
+- **The age of the record.** Item 1. The stale state of section 10 cannot occur until the API returns an update time.
+
+### 17.4 Evidence and what was not checked
+
+- A standalone prototype built on the token values, with fixtures in the shape of the API response: thirteen states at 1280, 1024, 768, 375 and 320 px, light and dark, 130 renders in Chromium on 29 November 2026. None scrolls sideways, no text is clipped, and computed text contrast is at least 4.5:1 in all of them. Sixteen scripted checks of the chips, the disclosure, the bundle, loading older activity, a shared link, the side column and keyboard order pass.
+- Compared by eye with boards `Timeline — 1280 — light`, `Timeline — 768 — light` and `Timeline — 375 — light`, rendered at revision 2245.
+- Not checked: the live API (what production returns is taken from the code and `docs/implementation/321-timeline-api.md`); a screen reader; zoom; the five other languages; the ui-sdk components, which the prototype does not use. No independent design review.
+- Not drawn: items 1, 3, 5, 10 and 11. The Timeline boards still show "4 events" and have no retirement entry, no note marks and no line for unplaced votes. The redraw has no ticket.
+- The new sentences are English only.
