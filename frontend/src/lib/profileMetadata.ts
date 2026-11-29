@@ -6,7 +6,7 @@ import { isLocale } from '@/constants/locales';
 import { getPublicDRep } from '@/services/requests/getPublicDRep';
 import { publicProfileName } from './profileIdentity';
 import { siteTitle } from './brandMetadata';
-import { profileDisplayName } from './drepDisplay';
+import { profileDisplayName, isVotingOptionView } from './drepDisplay';
 import { profileTabPath, type ProfileTab } from './profileTabs';
 import { publicRouteMetadata } from './publicMetadata';
 
@@ -45,8 +45,11 @@ export async function profileTabMetadata(
     };
   }
   const name =
-    tab === 'profile'
-      ? publicProfileName(result.drep, t('profilePublic.noName'))
+    tab === 'profile' || isVotingOptionView(result.drep.view)
+      ? publicProfileName(result.drep, t('profilePublic.noName'), {
+          abstain: t('directory.list.abstain'),
+          noConfidence: t('directory.list.noConfidence'),
+        })
       : profileDisplayName(result.drep, drepid);
   const body = result.drep.metadata?.json_metadata?.body;
   const rawBio = body?.bio || body?.objectives;

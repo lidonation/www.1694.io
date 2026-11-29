@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { bech32 } from 'bech32';
-import { NextIntlClientProvider } from 'next-intl';
+import { NextIntlClientProvider, createTranslator } from 'next-intl';
 import messages from '../../../messages/en.json';
 function renderUi(ui: React.ReactElement, locale: string) {
   return render(ui, {
@@ -21,9 +21,14 @@ import Overview from '@/app/[locale]/voters/[voterId]/page';
 import type { VoterData } from '../../../types/api';
 import { createAgent } from '@ui-sdk/react/agent';
 import { expectNoAxeViolations } from './ui/helpers';
-import { metadata } from '@/app/[locale]/voters/[voterId]/layout';
+import { generateMetadata } from '@/app/[locale]/voters/[voterId]/layout';
 import { normalizeStakeAddress } from '@/components/voters/voterPresentation';
 import { transactionExplorerUrl } from '@/lib/external/urls';
+
+vi.mock('next-intl/server', () => ({
+  getTranslations: async () =>
+    createTranslator({ locale: 'en', messages, namespace: 'voter' }),
+}));
 
 const mocks = vi.hoisted(() => ({
   query: {} as Record<string, unknown>,
@@ -299,7 +304,10 @@ describe('public voter page', () => {
 });
 
 const agent = createAgent();
-it('excludes both voter tabs through shared server metadata', () => {
+it('excludes both voter tabs through shared server metadata', async () => {
+  const metadata = await generateMetadata({
+    params: Promise.resolve({ locale: 'en', voterId: address }),
+  });
   expect(metadata.robots).toEqual({ index: false, follow: true });
 });
 it('validates stake identities and accepts the existing hex deep link format', () => {

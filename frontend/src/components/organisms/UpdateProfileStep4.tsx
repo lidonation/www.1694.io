@@ -25,6 +25,8 @@ import type {
   PreparedProfileReview,
   ReviewDocument,
 } from '@/lib/profileReview.types';
+import { useProfileValidationMessage } from '@/hooks/useProfileValidationMessage';
+import { sourceLanguage } from '@/lib/sourceLanguage';
 import { Button } from '@/components/ui/Button';
 import { StatePanel } from '@/components/ui/StatePanel';
 import SubmitMetadataModal from '../atoms/SubmitMetadataModal';
@@ -86,6 +88,7 @@ export default function UpdateProfileStep4() {
 }
 
 function ProfileReview({ id }: { id: string }) {
+  const validationMessage = useProfileValidationMessage();
   const t = useTranslations('profileReview');
   const locale = useLocale();
   const router = useRouter();
@@ -174,7 +177,7 @@ function ProfileReview({ id }: { id: string }) {
           <ul>
             {issues.map((issue) => (
               <li key={`${issue.field}:${issue.message}`}>
-                {issue.field}: {issue.message}
+                {issue.field}: {validationMessage(issue.message, issue.line)}
               </li>
             ))}
           </ul>
@@ -301,7 +304,11 @@ function ProfileReview({ id }: { id: string }) {
                         <span className="type-label text-text-secondary">
                           {t('before')}
                         </span>
-                        <p className="mt-1 wrap-anywhere whitespace-pre-wrap">
+                        <p
+                          className="mt-1 wrap-anywhere whitespace-pre-wrap"
+                          translate="no"
+                          lang={sourceLanguage(row.before)}
+                        >
                           {reviewValue(row.before)}
                         </p>
                       </div>
@@ -310,9 +317,16 @@ function ProfileReview({ id }: { id: string }) {
                           {t('after')}
                         </span>
                         <p className="mt-1 wrap-anywhere whitespace-pre-wrap">
-                          {row.key === 'image' && stored.image
-                            ? t('localPicture')
-                            : reviewValue(row.after)}
+                          {row.key === 'image' && stored.image ? (
+                            t('localPicture')
+                          ) : (
+                            <span
+                              translate="no"
+                              lang={sourceLanguage(row.after)}
+                            >
+                              {reviewValue(row.after)}
+                            </span>
+                          )}
                         </p>
                       </div>
                     </dd>

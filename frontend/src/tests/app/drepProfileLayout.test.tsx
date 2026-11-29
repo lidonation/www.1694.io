@@ -355,3 +355,36 @@ test.each([
     expect(m.request).toHaveBeenCalledTimes(2);
   },
 );
+
+test('authored headings and breadcrumb names carry the declared source language, not German', () => {
+  view({
+    locale: 'de',
+    drep: {
+      ...record(idA),
+      metadata: {
+        json_metadata: {
+          body: { givenName: { '@value': '山田 Amina', '@language': 'ja' } },
+        },
+      },
+    },
+  });
+  expect(
+    screen.getByRole('heading', { level: 1, name: '山田 Amina' }),
+  ).toHaveAttribute('lang', 'ja');
+  for (const name of screen.getAllByText('山田 Amina'))
+    expect(name).toHaveAttribute('translate', 'no');
+});
+
+test('automatic headings use translated option labels and inherit the interface language', () => {
+  view({
+    locale: 'de',
+    id: 'drep_always_abstain',
+    drep: { view: 'drep_always_abstain', type: 'voting_option' } as SingleDRep,
+  });
+  const title = screen.getByRole('heading', {
+    level: 1,
+    name: de.directory.list.abstain,
+  });
+  expect(title).not.toHaveAttribute('lang', '');
+  expect(title).not.toHaveAttribute('translate', 'no');
+});

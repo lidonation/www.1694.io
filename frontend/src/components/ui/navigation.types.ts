@@ -20,6 +20,7 @@ export type TabsProps = {
 // A level without `href` has no page of its own and renders as plain text.
 export type BreadcrumbItem = {
   label: string;
+  sourceLanguage?: string;
   href?: string;
   onClick?: MouseEventHandler<HTMLAnchorElement>;
 };

@@ -19,9 +19,15 @@ export function VoterTarget({ row }: { row: VoterHistoryRow }) {
     <div className="min-w-0 wrap-anywhere">
       <Link
         href={`/dreps/${encodeURIComponent(id)}`}
+        lang={named ? '' : undefined}
+        translate={named ? 'no' : undefined}
         aria-label={named ? name : `${shortenVoterId(id)} (${id})`}
       >
-        <span className={named ? undefined : 'font-mono'}>
+        <span
+          className={named ? undefined : 'font-mono'}
+          translate="no"
+          lang=""
+        >
           {named ? name : shortenVoterId(id)}
         </span>
       </Link>

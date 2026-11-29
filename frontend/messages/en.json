@@ -932,7 +932,7 @@
     "invalidUrl": "Use an absolute https:// or ipfs:// URL without credentials",
     "requiredLink": "Link label is required",
     "maxText": "Must be at most {max} UTF-16 characters",
-    "maxLinks": "Use at most {max} links",
+    "maxLinks": "Use at most {max} links of each kind",
     "imageType": "Choose a JPG or PNG image",
     "imageSize": "Image must be at most {max} MB",
     "invalidValue": "Check this value"
@@ -1063,7 +1063,12 @@
     "public": "Optional. Anything here is published and can be copied.",
     "extraLabel": "{field} (JSON value)",
     "jsonValue": "Edit as a JSON value. Keep quotes around text; objects and arrays are preserved.",
-    "invalidExtra": "An extra field contains invalid JSON. Correct its JSON value in Advanced before continuing."
+    "invalidExtra": "An extra field contains invalid JSON. Correct its JSON value in Advanced before continuing.",
+    "invalidJson": "Invalid JSON at line {line}. Correct the syntax before continuing.",
+    "signingMaterial": "Signing material cannot be kept in a local profile draft. Remove this field explicitly before saving.",
+    "tooDeep": "Document is too deeply nested or cannot be serialized as JSON",
+    "requiredValue": "Must not be blank",
+    "maxDocument": "Metadata must be at most {max} UTF-8 bytes"
   },
   "profileReview": {
     "title": "Review and publish",
@@ -1098,8 +1103,8 @@
     "download": "Download full document",
     "meansTitle": "What publishing means",
     "public": "Profile metadata is public and can be copied, including names, statements, email, payment address and links.",
-    "hosting": "Hosting a file is not an on-chain update. A file on IPFS may stay retrievable after it is replaced or a draft is discarded.",
-    "transaction": "Updating the on-chain record requires a transaction and a network fee. It neither delegates stake nor votes. Ownership proof is a separate signature that costs nothing.",
+    "hosting": "Hosting a file is not an on-chain update, and a file on IPFS may stay retrievable after it is replaced or a draft is discarded.",
+    "transaction": "Updating the on-chain record requires a transaction and a network fee, neither delegates stake nor votes, and ownership proof is a separate signature that costs nothing.",
     "pictureNotice": "1694.io uploads your new picture to IPFS during hosting, even if you self-host the metadata file. The final file and hash can only be prepared after that explicit upload. The download here is a review copy without the new picture.",
     "localPicture": "New picture on this device",
     "continue": "Continue",

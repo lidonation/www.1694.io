@@ -88,7 +88,15 @@ const api = createHttpServer((req, res) => {
   if (pathname === '/api/auth/session') res.statusCode = 401;
   res.end('{}');
 });
-api.listen(0, '127.0.0.1');
+// A reused build has the fixture API address baked in, so it needs a fixed port.
+if (
+  process.env.PROFILE_BROWSER_REUSE_BUILD &&
+  !process.env.PROFILE_BROWSER_API_PORT
+)
+  throw new Error(
+    'PROFILE_BROWSER_REUSE_BUILD needs the PROFILE_BROWSER_API_PORT the build used',
+  );
+api.listen(Number(process.env.PROFILE_BROWSER_API_PORT || 0), '127.0.0.1');
 await once(api, 'listening');
 const listener = createServer();
 listener.listen(0, '127.0.0.1');
@@ -105,11 +113,13 @@ const env = {
   NEXT_PUBLIC_NETWORK_ID: '0',
   NEXT_PUBLIC_NETWORK_MODE: 'preview',
 };
-const build = spawn('pnpm', ['build'], { stdio: 'inherit', env });
-const [buildCode] = await once(build, 'exit');
-if (buildCode !== 0) {
-  api.close();
-  throw new Error('Production build failed');
+if (!process.env.PROFILE_BROWSER_REUSE_BUILD) {
+  const build = spawn('pnpm', ['build'], { stdio: 'inherit', env });
+  const [buildCode] = await once(build, 'exit');
+  if (buildCode !== 0) {
+    api.close();
+    throw new Error('Production build failed');
+  }
 }
 cpSync('public', '.next/standalone/public', { recursive: true });
 cpSync('.next/static', '.next/standalone/.next/static', { recursive: true });
@@ -308,7 +318,11 @@ try {
   );
   const result = await require('cypress').run({
     configFile: 'cypress.profile.config.ts',
+    ...(process.env.PROFILE_BROWSER_SPEC
+      ? { spec: process.env.PROFILE_BROWSER_SPEC }
+      : {}),
     browser: process.env.CYPRESS_BROWSER || 'electron',
+    expose: { backendUrl: env.NEXT_PUBLIC_BASE_URL_API },
     config: { baseUrl: base, video: false, retries: 0 },
   });
   if (
