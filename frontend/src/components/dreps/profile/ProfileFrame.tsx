@@ -15,12 +15,7 @@ import { useGetDRepMetadataQuery } from '@/hooks/useGetDRepMetadataQuery';
 import { useGetSingleDRepQuery } from '@/hooks/useGetSingleDRepQuery';
 import { useDirectoryReturn } from '@/hooks/useDirectoryReturn';
 import { profileKind } from '@/components/profiles/profileStates';
-import {
-  authoredProfileName,
-  profileNameLanguage,
-  publicProfileName,
-} from '@/lib/profileIdentity';
-import { isVotingOptionView } from '@/lib/drepDisplay';
+import { profileNameLanguage, publicProfileName } from '@/lib/profileIdentity';
 import { profileTabFromPath } from '@/lib/profileTabs';
 import { Link } from '@/navigation';
 import type { SingleDRep } from '../../../../types/api';
@@ -66,10 +61,7 @@ export function ProfileFrame({
     dRep && metadataMissing && metadata
       ? { ...dRep, metadata: { json_metadata: metadata } }
       : dRep || ({ view: drepId } as SingleDRep);
-  const authored =
-    !isVotingOptionView(resolvedDRep.view) &&
-    Boolean(authoredProfileName(resolvedDRep));
-  const language = authored ? profileNameLanguage(resolvedDRep) : undefined;
+  const language = profileNameLanguage(resolvedDRep);
   const name = publicProfileName(resolvedDRep, profileText('noName'), {
     abstain: directoryText('abstain'),
     noConfidence: directoryText('noConfidence'),
@@ -105,7 +97,7 @@ export function ProfileFrame({
         </Link>
         <h1
           className="type-title-xl max-w-full wrap-anywhere"
-          translate={authored ? 'no' : undefined}
+          translate={language === undefined ? undefined : 'no'}
           lang={language}
         >
           {name}

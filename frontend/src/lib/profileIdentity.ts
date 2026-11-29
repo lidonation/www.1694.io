@@ -9,13 +9,16 @@ function nameText(value: unknown): string {
   return '';
 }
 
-export function authoredProfileName(drep: SingleDRep): string {
+// The first nonempty authored name, in display precedence.
+function authoredNameSource(drep: SingleDRep): unknown {
   const body = drep.metadata?.json_metadata?.body;
-  return (
-    nameText(body?.givenName) ||
-    nameText(body?.dRepName) ||
-    nameText(drep.drep_name)
+  return [body?.givenName, body?.dRepName, drep.drep_name].find((value) =>
+    nameText(value),
   );
+}
+
+export function authoredProfileName(drep: SingleDRep): string {
+  return nameText(authoredNameSource(drep));
 }
 
 export function publicProfileName(
@@ -36,10 +39,12 @@ export function publicProfileName(
   );
 }
 
-export function profileNameLanguage(drep: SingleDRep): string {
-  const body = drep.metadata?.json_metadata?.body;
-  const source = [body?.givenName, body?.dRepName, drep.drep_name].find(
-    (value) => nameText(value),
-  );
-  return sourceLanguage(source);
+/**
+ * Source language of the name `publicProfileName` displays, or undefined when
+ * that name is interface text (an automatic option or the no-name fallback).
+ */
+export function profileNameLanguage(drep: SingleDRep): string | undefined {
+  if (isVotingOptionView(drep.view)) return undefined;
+  const source = authoredNameSource(drep);
+  return source === undefined ? undefined : sourceLanguage(source);
 }

@@ -34,3 +34,17 @@ test('name language follows the same nonempty source precedence as the displayed
   drep.metadata!.json_metadata!.body.givenName = 'Amina';
   expect(profileNameLanguage(drep)).toBe('');
 });
+test('interface-supplied names carry no source language', () => {
+  expect(
+    profileNameLanguage({ view: 'drep_always_abstain' } as SingleDRep),
+  ).toBe(undefined);
+  expect(
+    profileNameLanguage({
+      view: 'drep_always_no_confidence',
+      drep_name: 'Authored',
+    } as SingleDRep),
+  ).toBe(undefined);
+  expect(profileNameLanguage({ view: 'drep1unnamed' } as SingleDRep)).toBe(
+    undefined,
+  );
+});
