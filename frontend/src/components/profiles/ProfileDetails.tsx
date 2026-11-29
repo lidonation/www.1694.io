@@ -23,6 +23,14 @@ export function metadataText(value: unknown): string {
   }
 }
 
+// Extension fields may be JSON-LD language values; show their text, not JSON.
+function otherText(value: unknown): string {
+  if (value && typeof value === 'object' && '@value' in value)
+    return metadataText(value);
+  if (value && typeof value === 'object') return JSON.stringify(value, null, 2);
+  return String(value ?? '');
+}
+
 export function publicMetadataUrl(value: unknown): string | null {
   if (typeof value !== 'string') return null;
   try {
@@ -148,9 +156,7 @@ export function ProfileDetails({
             <div key={key} className="min-w-0">
               <h3 className="type-label mb-2 wrap-anywhere">{key}</h3>
               <p className="wrap-anywhere whitespace-pre-wrap">
-                {typeof value === 'object'
-                  ? JSON.stringify(value, null, 2)
-                  : String(value ?? '')}
+                {otherText(value)}
               </p>
             </div>
           ))}
@@ -198,7 +204,7 @@ export function ProfileDetails({
             className="text-action-primary inline-flex items-center gap-1 self-start underline"
             href={source}
             target="_blank"
-            rel="noopener noreferrer"
+            rel="noopener noreferrer nofollow ugc"
           >
             <span>{publicText('viewMetadata')}</span>
             <ExternalMark />

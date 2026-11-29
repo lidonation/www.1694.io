@@ -252,3 +252,25 @@ test('invalid metadata source cannot become an actionable link', () => {
     screen.queryByRole('link', { name: /View metadata file/ }),
   ).not.toBeInTheDocument();
 });
+
+test('a chain-only name labels the copy control as it does the picture', () => {
+  show({ drep: { ...drep, drep_name: 'Chain Name' } as SingleDRep });
+  expect(
+    screen.getAllByRole('button', { name: /Copy DRep ID Chain Name/ }).length,
+  ).toBeGreaterThan(0);
+  expect(screen.getByText('CN')).toBeInTheDocument();
+});
+test('JSON-LD extension values show their text and the source is not endorsed', () => {
+  show({
+    drep: { ...drep, metadata_url: 'https://example.org/metadata.json' },
+    metadataState: {
+      kind: 'present',
+      body: { objectives: 'Readable', motto: { '@value': 'Plain motto' } },
+    },
+  });
+  expect(screen.getByText('Plain motto')).toBeInTheDocument();
+  expect(screen.queryByText(/@value/)).not.toBeInTheDocument();
+  expect(
+    screen.getByRole('link', { name: /View metadata file/ }),
+  ).toHaveAttribute('rel', 'noopener noreferrer nofollow ugc');
+});

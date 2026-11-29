@@ -125,7 +125,11 @@ it('renders scoped participation with text rather than making the bar the only c
       }}
     />,
   );
-  expect(screen.getByText(/Not available/)).toBeInTheDocument();
+  expect(
+    screen.getByText(
+      'Participation since registration: Not available. No governance action has closed in this window.',
+    ),
+  ).toBeInTheDocument();
   expect(screen.queryByText(/0%|NaN|Infinity/)).not.toBeInTheDocument();
   next.unmount();
   const failure = renderUi(<ProfileParticipation loading={false} failed />);

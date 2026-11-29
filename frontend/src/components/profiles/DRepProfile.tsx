@@ -24,7 +24,7 @@ import type { DRepParticipation } from '../../../types/profile-api';
 import { ProfileVotingRecord } from './ProfileVotingRecord';
 import { ProfileTreasury } from './ProfileTreasury';
 import { ProfileParticipation } from '@/components/atoms/ProfileParticipation';
-import { authoredProfileName } from './profileIdentity';
+import { authoredProfileName } from '@/lib/profileIdentity';
 import { profileKind, type MetadataState } from './profileStates';
 
 function ProfilePicture({ src, name }: { src: string | null; name: string }) {
@@ -105,9 +105,14 @@ export function DRepProfile({
   const automatic = kind === 'automatic';
   const scripted = kind === 'scripted';
   const body = metadataState.kind === 'present' ? metadataState.body : {};
+  // Initials, the copy control and the frame's h1 share one authored name.
+  const authoredName = authoredProfileName({
+    ...drep,
+    metadata: { json_metadata: { body } },
+  });
   const name = automatic
     ? votingOptionLabel(drep.view) || t('autoFallback')
-    : metadataText(body.givenName || body.dRepName) || t('noName');
+    : authoredName || t('noName');
   const imageValue = metadataText(
     (body.image as { contentUrl?: unknown })?.contentUrl,
   );
@@ -124,10 +129,7 @@ export function DRepProfile({
           <ProfilePicture
             key={`${image || ''}-${name}`}
             src={image}
-            name={authoredProfileName({
-              ...drep,
-              metadata: { json_metadata: { body } },
-            })}
+            name={authoredName}
           />
         )}
         <div className="flex flex-wrap gap-2">

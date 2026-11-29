@@ -104,6 +104,9 @@ function Figure({
     changeClass = 'text-status-danger';
     changeMessage = 'changeDown';
   }
+  let changeText = `— ${t('noChange')}`;
+  if (change !== null && change !== 0)
+    changeText = `${change > 0 ? '↑ +' : '↓ −'}${percent.format(Math.abs(change) / 100)}`;
   const amountText =
     amount === null
       ? states('notAvailable')
@@ -138,11 +141,7 @@ function Figure({
                 percent: percent.format(Math.abs(change) / 100),
               })}
             </span>
-            <span aria-hidden="true">
-              {change === 0
-                ? `— ${t('noChange')}`
-                : `${change > 0 ? '↑ +' : '↓ −'}${percent.format(Math.abs(change) / 100)}`}
-            </span>
+            <span aria-hidden="true">{changeText}</span>
           </span>
         )}
       </dd>

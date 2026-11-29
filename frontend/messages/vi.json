@@ -883,6 +883,7 @@
     "changeDown": "{figure} down {percent} since the previous epoch",
     "changeNone": "{figure}: no change since the previous epoch",
     "participation": "Participation",
+    "participationUnavailable": "Participation since registration: {state}.",
     "window": "since registration",
     "actions": "{voted} of {total} actions",
     "registeredEpoch": "Registered in epoch {epoch}",

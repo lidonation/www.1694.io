@@ -1,4 +1,4 @@
-import type { SingleDRep } from '../../../types/api';
+import type { SingleDRep } from '../../types/api';
 import { profileDisplayName, isVotingOptionView } from '@/lib/drepDisplay';
 
 function nameText(value: unknown): string {

@@ -53,3 +53,19 @@ test('unknown treasury is not represented as an empty enacted record', () => {
   ).toBeInTheDocument();
   expect(empty.container.querySelector('circle[pathLength]')).toBeNull();
 });
+test('shares round to the nearest hundredth rather than down', () => {
+  renderUi(
+    <ProfileTreasury
+      treasury={{
+        totals: {
+          yes: { amount_lovelace: '2000000', count: 2 },
+          no: { amount_lovelace: '1000000', count: 1 },
+          abstained_or_not_voted: { amount_lovelace: '0', count: 0 },
+        },
+        reason: null,
+      }}
+    />,
+  );
+  expect(screen.getByText('2 withdrawals · 66.67%')).toBeInTheDocument();
+  expect(screen.getByText('1 withdrawal · 33.33%')).toBeInTheDocument();
+});

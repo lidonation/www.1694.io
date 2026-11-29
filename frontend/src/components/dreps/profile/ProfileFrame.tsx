@@ -17,7 +17,7 @@ import { useGetSingleDRepQuery } from '@/hooks/useGetSingleDRepQuery';
 import { useProfileOwnership } from '@/hooks/useProfileOwnership';
 import { useDirectoryReturn } from '@/hooks/useDirectoryReturn';
 import { profileKind } from '@/components/profiles/profileStates';
-import { publicProfileName } from '@/components/profiles/profileIdentity';
+import { publicProfileName } from '@/lib/profileIdentity';
 import { profileTabFromPath } from '@/lib/profileTabs';
 import { Link } from '@/navigation';
 import type { SingleDRep } from '../../../../types/api';
