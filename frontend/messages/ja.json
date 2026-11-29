@@ -844,8 +844,7 @@
     "notAvailable": "Not available",
     "howWorks": "How this option works",
     "abstainBody": "Your stake automatically abstains on governance actions.",
-    "noConfidenceBody": "Your stake automatically supports no confidence in the constitutional committee.",
-    "editorFailed": "These details could not be opened in the metadata editor. No changes were made."
+    "noConfidenceBody": "Your stake automatically supports no confidence in the constitutional committee."
   },
   "profileFrame": {
     "sections": "プロフィールのセクション",
@@ -1022,5 +1021,15 @@
       "showFor": "ステークアドレス {name} 全体を表示",
       "title": "完全なステークアドレス"
     }
+  },
+  "profileOwner": {
+    "title": "未公開の下書き",
+    "notice": "{date}に保存した未公開の下書きがあります",
+    "continue": "編集を続ける",
+    "discard": "下書きを破棄",
+    "discardTitle": "この下書きを破棄しますか？",
+    "discardBody": "この端末に保存された下書きのみを削除します。公開済みのプロフィールは変更されません。",
+    "keep": "下書きを保持",
+    "discardFailed": "下書きを破棄できませんでした。もう一度お試しください。"
   }
 }

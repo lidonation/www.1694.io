@@ -3,7 +3,6 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { NextIntlClientProvider } from 'next-intl';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { ProfileFrame } from '@/components/dreps/profile/ProfileFrame';
-import type { ProfileOwnershipState } from '@/hooks/profileOwnership.types';
 import { expectNoAxeViolations } from '../components/ui/helpers';
 import en from '../../../messages/en.json';
 import de from '../../../messages/de.json';
@@ -17,7 +16,6 @@ const m = vi.hoisted(() => ({
   pathname: '',
   push: vi.fn(),
   request: vi.fn(),
-  ownership: 'visitor' as string,
 }));
 vi.mock('next/navigation', async (original) => ({
   ...(await original<typeof import('next/navigation')>()),
@@ -27,12 +25,6 @@ vi.mock('next/navigation', async (original) => ({
 }));
 vi.mock('@/services/requests/getSingleDrepViaVoterId', () => ({
   getSingleDRepViaVoterId: m.request,
-}));
-vi.mock('@/hooks/useProfileOwnership', () => ({
-  useProfileOwnership: () => ({ state: m.ownership as ProfileOwnershipState }),
-}));
-vi.mock('@/components/atoms/DrepProfileBar', () => ({
-  default: () => <aside>Owner actions</aside>,
 }));
 
 const record = (id: string, name: string | null = 'Ada Lovelace') =>
@@ -85,7 +77,6 @@ beforeEach(() => {
   vi.clearAllMocks();
   localStorage.clear();
   sessionStorage.clear();
-  m.ownership = 'visitor';
   m.request.mockImplementation(async () => record(idA));
 });
 
@@ -364,32 +355,3 @@ test.each([
     expect(m.request).toHaveBeenCalledTimes(2);
   },
 );
-
-test.each([
-  'owner-claimed',
-  'owner-unclaimed',
-  'not-owner',
-  'checking',
-  'unavailable',
-  'visitor',
-] as const)(
-  'the owner side bar is shown for %s only when ownership is verified and claimed',
-  (state) => {
-    m.ownership = state;
-    view();
-    expect(screen.getByText('Tab content')).toBeVisible();
-    expect(!!screen.queryByText('Owner actions')).toBe(
-      state === 'owner-claimed',
-    );
-  },
-);
-
-test.each([
-  ['a scripted DRep', { type: 'scripted' }],
-  ['an automatic option', { type: 'voting_option' }],
-] as const)('%s never gets the owner side bar', (_, kind) => {
-  m.ownership = 'owner-claimed';
-  view({ drep: { ...record(idA), ...kind } as SingleDRep });
-  expect(screen.getByText('Tab content')).toBeVisible();
-  expect(screen.queryByText('Owner actions')).not.toBeInTheDocument();
-});

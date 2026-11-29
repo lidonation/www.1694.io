@@ -844,8 +844,7 @@
     "notAvailable": "Not available",
     "howWorks": "How this option works",
     "abstainBody": "Your stake automatically abstains on governance actions.",
-    "noConfidenceBody": "Your stake automatically supports no confidence in the constitutional committee.",
-    "editorFailed": "These details could not be opened in the metadata editor. No changes were made."
+    "noConfidenceBody": "Your stake automatically supports no confidence in the constitutional committee."
   },
   "profileFrame": {
     "sections": "Các mục của hồ sơ",
@@ -1022,5 +1021,15 @@
       "showFor": "Hiện toàn bộ địa chỉ stake {name}",
       "title": "Toàn bộ địa chỉ stake"
     }
+  },
+  "profileOwner": {
+    "title": "Bản nháp chưa xuất bản",
+    "notice": "Bạn có bản nháp chưa xuất bản, được lưu ngày {date}",
+    "continue": "Tiếp tục chỉnh sửa",
+    "discard": "Bỏ bản nháp",
+    "discardTitle": "Bỏ bản nháp này?",
+    "discardBody": "Thao tác này chỉ xóa bản nháp được lưu trên thiết bị này. Hồ sơ đã xuất bản không thay đổi.",
+    "keep": "Giữ bản nháp",
+    "discardFailed": "Không thể bỏ bản nháp. Hãy thử lại."
   }
 }

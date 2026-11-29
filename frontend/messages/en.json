@@ -844,8 +844,7 @@
     "notAvailable": "Not available",
     "howWorks": "How this option works",
     "abstainBody": "Your stake automatically abstains on governance actions.",
-    "noConfidenceBody": "Your stake automatically supports no confidence in the constitutional committee.",
-    "editorFailed": "These details could not be opened in the metadata editor. No changes were made."
+    "noConfidenceBody": "Your stake automatically supports no confidence in the constitutional committee."
   },
   "profileFrame": {
     "sections": "Profile sections",
@@ -1022,5 +1021,15 @@
       "showFor": "Show full stake address {name}",
       "title": "Full stake address"
     }
+  },
+  "profileOwner": {
+    "title": "Unpublished draft",
+    "notice": "You have an unpublished draft, saved {date}",
+    "continue": "Continue editing",
+    "discard": "Discard draft",
+    "discardTitle": "Discard this draft?",
+    "discardBody": "This removes only the draft saved on this device. It does not change the published profile.",
+    "keep": "Keep draft",
+    "discardFailed": "The draft could not be discarded. Try again."
   }
 }

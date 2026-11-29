@@ -22,6 +22,8 @@ changes.
 
 ### Added
 
+- Profile ownership uses the shared six-state band, scoped unpublished-draft notices and confirmed local-only discard. Editing leaves the public page; the old inline editor and owner sidebar are no longer rendered (#307).
+
 - Unified owner Edit profile: details and links on one page, shared-limit validation, optional payment without a wallet default, scoped save/restore/discard, two-step progress, fresh owner access, active-locale redirects and unsaved-work protection. Draft translations in all six locales; live wallet and community acceptance remain open (#311).
 
 - Public DRep profiles show ordered authored details, all safe reference addresses, metadata provenance, locale-aware figures and unavailable history, treasury summaries and server-rendered biographies. Design parity, historical data and community acceptance remain pending (#305).

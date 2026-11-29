@@ -1,26 +1,17 @@
 'use client';
-import { useTranslations } from 'next-intl';
-import {
-  useProfileDraft,
-  useProfileDraftDocument,
-} from '@/hooks/useProfileDraft';
 import { useAuth } from '@/context/authContext';
 import { useRouter } from '@/navigation';
 import { PATHS } from '@/constants/paths';
-import React, { useEffect, useEffectEvent, useState } from 'react';
+import React, { useEffect, useEffectEvent, useRef } from 'react';
 import { compareDRepIDs } from '@/lib';
-import { useGlobalNotifications } from '@/context/globalNotificationContext';
-import { renderJSONLDToJSONArr } from '@/lib/metadataProcessor';
-import { Button } from '@/components/ui/Button';
-import MetadataEditor from './MetadataEditor';
-import SubmitMetadataModal from './SubmitMetadataModal';
+import { ProfileDraftNotice } from '@/components/profiles/ProfileDraftNotice';
 import { OwnershipBand } from '@/components/ownership/OwnershipBand';
 import { useProfileOwnership } from '@/hooks/useProfileOwnership';
 import { useGetDRepMetadataQuery } from '@/hooks/useGetDRepMetadataQuery';
 import { useGetAdaHolderCurrentDelegationQuery } from '@/hooks/useGetAdaHolderCurrentDelegationQuery';
 import { useDelegateTodRep } from '@/hooks/useDelegateToDRep';
 import { SingleDRep } from '../../../types/api';
-import { ModalType, useModals, useWallet } from '@/context/globalContext';
+import { useWallet } from '@/context/globalContext';
 import { ProfileParticipation } from './ProfileParticipation';
 import { useGetDRepParticipationQuery } from '@/hooks/useGetDRepParticipationQuery';
 import {
@@ -41,23 +32,14 @@ const DynamicDRepProfileCard: React.FC<DynamicDRepProfileCardProps> = ({
   voterId,
   loading,
 }) => {
-  const t = useTranslations('profileStates');
   const { requestSignIn, pendingIntent, takeIntent } = useAuth();
   const router = useRouter();
   const {
-    wallet: { stakeKey, isConnected },
+    wallet: { stakeKey },
     setUserInfo,
   } = useWallet();
-  const { openModal } = useModals();
-  const { addSuccessAlert, addErrorAlert } = useGlobalNotifications();
   const { delegate, isDelegating } = useDelegateTodRep();
-  const [canEdit, setCanEdit] = useState(false);
-  const [editorMetadata, setEditorMetadata] = useState<ReturnType<
-    typeof renderJSONLDToJSONArr
-  > | null>(null);
-  const [editorFailed, setEditorFailed] = useState(false);
   const automatic = profileKind(drep) === 'automatic';
-  const [isSubmittingMetadata, setIsSubmittingMetadata] = useState(false);
   const { metadata, isMetadataLoading, metadataError, refetchMetadata } =
     useGetDRepMetadataQuery(
       !automatic && drep?.metadata?.json_metadata == null ? voterId : '',
@@ -78,10 +60,7 @@ const DynamicDRepProfileCard: React.FC<DynamicDRepProfileCardProps> = ({
     !isCurrentDelegationLoading &&
     !!currentDelegation?.drep_view &&
     compareDRepIDs(drep?.view, currentDelegation.drep_view);
-  const isClaimed =
-    drep?.type === 'scripted' ||
-    drep?.type === 'voting_option' ||
-    drep?.drep_id;
+  const ownerControls = useRef<HTMLDivElement>(null);
   const canOwn = profileKind(drep) === 'drep';
   const ownership = useProfileOwnership(drep?.view || voterId || '');
   const resumeClaim = useEffectEvent(() => {
@@ -102,10 +81,6 @@ const DynamicDRepProfileCard: React.FC<DynamicDRepProfileCardProps> = ({
       return;
     resumeClaim();
   }, [pendingIntent, ownership.state, drep?.view, voterId]);
-  const isOwner = canOwn && ownership.state === 'owner-claimed';
-  const draft = useProfileDraft(isOwner ? drep?.view : null);
-  const draftDocument = useProfileDraftDocument(draft.draft?.values);
-
   const activeMetadata = drep?.metadata?.json_metadata ?? metadata;
 
   const metadataState = profileMetadataState({
@@ -113,24 +88,6 @@ const DynamicDRepProfileCard: React.FC<DynamicDRepProfileCardProps> = ({
     loading: isMetadataLoading && activeMetadata == null,
     error: activeMetadata == null ? metadataError : null,
   });
-  const openMetadataEditor = () => {
-    if (!isOwner) return;
-    try {
-      if (draftDocument) {
-        setEditorMetadata(renderJSONLDToJSONArr(draftDocument));
-      } else {
-        if (!['present', 'absent'].includes(metadataState.kind))
-          throw new Error('Details unavailable');
-        setEditorMetadata(
-          activeMetadata ? renderJSONLDToJSONArr(activeMetadata) : null,
-        );
-      }
-      setCanEdit(true);
-      setEditorFailed(false);
-    } catch {
-      setEditorFailed(true);
-    }
-  };
   const handleDelegate = () => {
     delegate(drep?.view, { isRetired: drep?.retired });
   };
@@ -145,8 +102,9 @@ const DynamicDRepProfileCard: React.FC<DynamicDRepProfileCardProps> = ({
     }
   };
 
+  const editHref = PATHS.editDrepProfileFor(drep?.view || voterId);
   const ownerContent = (
-    <>
+    <div ref={ownerControls} className="flex min-w-0 flex-col gap-4">
       <OwnershipBand
         {...ownership}
         drepId={drep?.view || voterId}
@@ -155,66 +113,27 @@ const DynamicDRepProfileCard: React.FC<DynamicDRepProfileCardProps> = ({
         }
         onRetry={ownership.retry}
         onEdit={handleEditProfile}
+        editHref={editHref}
+        notesAvailable={false}
       />
-      {isClaimed && isOwner && (
-        <>
-          {canEdit && (
-            <MetadataEditor
-              onClose={() => setCanEdit(false)}
-              initialMetadata={editorMetadata}
-              onSuccessfulSubmit={() => setIsSubmittingMetadata(true)}
-              drepId={drep?.view}
-              baseHash={drep?.metadata?.hash ?? null}
-            />
-          )}
-          {isSubmittingMetadata && (
-            <SubmitMetadataModal
-              onClose={() => setIsSubmittingMetadata(false)}
-              onSuccessfulSubmit={() => {
-                addSuccessAlert(
-                  'Metadata updated successfully. It will probably take few minutes to reflect',
-                );
-                void draft.retire();
-              }}
-              metadataType="drepUpdate"
-              drepId={drep?.view}
-            />
-          )}
-          <Button
-            onClick={
-              isConnected
-                ? openMetadataEditor
-                : () => openModal(ModalType.LOGIN)
-            }
-          >
-            {isConnected ? 'Edit Metadata' : 'Login to update'}
-          </Button>
-          {editorFailed && <p>{t('editorFailed')}</p>}
-          {draft.draft && !isSubmittingMetadata && (
-            <div className="flex min-w-0 flex-col gap-3">
-              <p>Unsaved Changes</p>
-              <p>
-                Your changes are saved locally. Publish them when you are ready.
-              </p>
-              <Button onClick={() => setIsSubmittingMetadata(true)}>
-                Submit Changes
-              </Button>
-              <Button
-                variant="secondary"
-                onClick={() => {
-                  void draft.retire().then((retired) => {
-                    if (retired) window.location.reload();
-                    else addErrorAlert('The draft could not be discarded.');
-                  });
-                }}
-              >
-                Discard Changes
-              </Button>
-            </div>
-          )}
-        </>
+      {canOwn && ownership.isOwner && (
+        <ProfileDraftNotice
+          afterDiscardFocus={() =>
+            ownerControls.current?.querySelector<HTMLAnchorElement>('a') ?? null
+          }
+          key={drep?.view || voterId}
+          drepId={drep?.view || voterId}
+          continueHref={
+            ownership.state === 'owner-claimed'
+              ? editHref
+              : PATHS.claimDrepProfile(drep?.view || voterId)
+          }
+          onContinue={
+            ownership.state === 'owner-claimed' ? handleEditProfile : undefined
+          }
+        />
       )}
-    </>
+    </div>
   );
   if (loading) return <ProfileChainLoading />;
   return (

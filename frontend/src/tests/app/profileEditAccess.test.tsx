@@ -10,6 +10,11 @@ const s = vi.hoisted(() => ({
   retry: vi.fn(),
   select: vi.fn(),
   profiles: [{ claimedDRepBech32: 'claimed-profile' }],
+  query: '',
+}));
+vi.mock('next/navigation', async (original) => ({
+  ...(await original<typeof import('next/navigation')>()),
+  useSearchParams: () => new URLSearchParams(s.query),
 }));
 vi.mock('@/context/authContext', () => ({
   useAuth: () => ({
@@ -42,6 +47,7 @@ beforeEach(() => {
     dRepIDToClaimBech32: 'own-profile',
     hasLoadedClaimMetadata: true,
   };
+  s.query = '';
   vi.clearAllMocks();
   s.retry.mockResolvedValue(undefined);
 });
@@ -114,4 +120,30 @@ test('without a selected ID offers own/claimed profiles instead of an empty form
       isCurrentlyClaiming: 'yes',
     },
   });
+});
+
+test('the linked DRep replaces a stale selection before any form is shown', () => {
+  s.query = 'drep=linked-profile';
+  view();
+  expect(s.select).toHaveBeenCalledWith({
+    dRepClaimInfo: {
+      dRepIDToClaimBech32: 'linked-profile',
+      isCurrentlyClaiming: 'yes',
+    },
+  });
+  expect(screen.getByRole('status')).toHaveTextContent(
+    'Checking profile ownership',
+  );
+  expect(
+    screen.queryByRole('form', { name: 'Protected edit' }),
+  ).not.toBeInTheDocument();
+});
+
+test('a link to the already selected DRep keeps the current selection', async () => {
+  s.query = 'drep=own-profile';
+  view();
+  expect(
+    await screen.findByRole('form', { name: 'Protected edit' }),
+  ).toBeInTheDocument();
+  expect(s.select).not.toHaveBeenCalled();
 });

@@ -15,7 +15,6 @@ export default [
   'src/components/atoms/DRepAvatarCard.tsx',
   'src/components/atoms/DotIndicator.tsx',
   'src/components/atoms/DrepInfoCard.tsx',
-  'src/components/atoms/DrepProfileBar.tsx',
   'src/components/atoms/DrepVoteTimelineCard.tsx',
   'src/components/atoms/EpochTimelineCard.tsx',
   'src/components/atoms/HoverChip.tsx',
