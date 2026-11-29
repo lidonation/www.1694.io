@@ -16,7 +16,9 @@ export function useProfileValidationMessage() {
     if (message === 'Must not be blank') return m('requiredValue');
     if (message === 'Profile name is required') return t('requiredName');
     if (/email/i.test(message)) return t('invalidEmail');
-    if (message.startsWith('Enter a receiving')) return t('invalidPayment');
+    // The form says "Enter a receiving…", JSON-LD validation "Use a receiving…".
+    if (/^(Enter|Use) a receiving payment address/.test(message))
+      return t('invalidPayment');
     if (message.startsWith('Use an absolute')) return t('invalidUrl');
     if (message === 'Link label is required') return t('requiredLink');
     if (message === 'Choose a JPG or PNG image') return t('imageType');

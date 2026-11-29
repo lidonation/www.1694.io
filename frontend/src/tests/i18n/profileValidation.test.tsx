@@ -3,6 +3,12 @@ import { NextIntlClientProvider, createTranslator } from 'next-intl';
 import type { ReactNode } from 'react';
 import { describe, expect, test } from 'vitest';
 import { useProfileValidationMessage } from '@/hooks/useProfileValidationMessage';
+import { createProfileEditSchema } from '@/lib/profileEdit';
+import {
+  parseProfileMetadata,
+  profileMetadataIssues,
+} from '@/lib/profileMetadataMerge';
+import { PROFILE_LIMITS } from '../fixtures/profileLimits';
 import en from '../../../messages/en.json';
 import de from '../../../messages/de.json';
 import sw from '../../../messages/sw.json';
@@ -86,5 +92,78 @@ describe.each(Object.entries({ en, de, sw, vi, ja, zh }))(
         messages.profileMetadata.invalidExtra,
       );
     });
+  },
+);
+
+const policy = {
+  ...PROFILE_LIMITS,
+  imageMimeTypes: [...PROFILE_LIMITS.imageMimeTypes],
+  urlSchemes: [...PROFILE_LIMITS.urlSchemes],
+};
+
+// Messages come from the validators themselves, so a reworded validator cannot
+// silently fall through to the generic "check this value" text.
+function validatorMessages(): string[] {
+  const long = 'x'.repeat(PROFILE_LIMITS.nameCharacters + 1);
+  const link = { label: 'Site', uri: 'https://example.org' };
+  const metadata = profileMetadataIssues(
+    {
+      body: {
+        givenName: long,
+        email: 'not-an-email',
+        paymentAddress: 'addr_test1invalid',
+        image: { contentUrl: 'http://insecure.example/a.png' },
+        references: [
+          { label: ' ', uri: 'https://example.org' },
+          ...Array.from({ length: PROFILE_LIMITS.linksPerKind }, () => link),
+        ],
+      },
+      signatures: [],
+    },
+    policy,
+    0,
+  ).map((issue) => issue.message);
+  const blank = profileMetadataIssues(
+    { body: { givenName: ' ' } },
+    policy,
+    0,
+  ).map((issue) => issue.message);
+  const json = parseProfileMetadata('{', policy, 0).issues;
+  const form = createProfileEditSchema(policy, 0).safeParse({
+    profileName: ' ',
+    profileEmail: 'not-an-email',
+    paymentAddress: 'addr_test1invalid',
+    references: [{ label: ' ', uri: 'http://insecure.example' }],
+  });
+  return [
+    ...metadata,
+    ...blank,
+    ...json.map((issue) => issue.message),
+    ...(form.success ? [] : form.error.issues.map((issue) => issue.message)),
+  ];
+}
+
+test.each(Object.entries({ en, de }))(
+  '%s maps every current validator message to a specific localized error',
+  (locale, messages) => {
+    const { result } = renderHook(useProfileValidationMessage, {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <NextIntlClientProvider locale={locale} messages={messages}>
+          {children}
+        </NextIntlClientProvider>
+      ),
+    });
+    const t = createTranslator({ locale, messages });
+    const sources = validatorMessages();
+    expect(sources).toContain(
+      'Use a receiving payment address for this network',
+    );
+    expect(
+      result.current('Use a receiving payment address for this network'),
+    ).toBe(t('profileEdit.invalidPayment'));
+    for (const source of sources)
+      expect(result.current(source), source).not.toBe(
+        t('profileEdit.invalidValue'),
+      );
   },
 );
