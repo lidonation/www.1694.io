@@ -911,5 +911,43 @@
     "seeVotes": "See all votes",
     "treasuryExplanationTitle": "What these amounts mean",
     "delegationExplanation": "Opens a confirmation. Nothing is signed until you approve in your wallet."
+  },
+  "delegators": {
+    "title": "委任者",
+    "address": "ステークアドレス",
+    "amount": "インデックス済み投票力",
+    "since": "委任開始",
+    "for": "委任期間",
+    "profile": "プロフィール",
+    "voterPage": "有権者ページ",
+    "records": "委任記録 {count, number} 件",
+    "epochs": "{count, number} エポック",
+    "epoch": "エポック {epoch}",
+    "unavailable": "利用できません",
+    "countUnavailable": "委任記録数を取得できません",
+    "loading": "委任記録を読み込み中…",
+    "sortBy": "並び替え",
+    "powerDesc": "投票力の多い順",
+    "powerAsc": "投票力の少ない順",
+    "epochDesc": "新しい順",
+    "epochAsc": "古い順",
+    "errorTitle": "委任記録を読み込めませんでした",
+    "errorBody": "データソースから応答がありません。プロフィールの他の部分には影響しません。",
+    "retry": "再試行",
+    "emptyTitle": "このDRepへの委任はまだありません",
+    "emptyBody": "委任がインデックスされると、ステークアドレスがここに表示されます。",
+    "pageEmpty": "このページに記録はありません",
+    "pageEmptyBody": "リストが変更された可能性があります。最初のページに戻って記録を確認してください。",
+    "firstPage": "最初のページへ",
+    "amountHelp": "金額はインデックス済みの投票力のスナップショットであり、委任時点の金額ではありません。不明な委任日やエポックは利用不可と表示されます。",
+    "idControls": {
+      "copy": "アドレスをコピー",
+      "copied": "コピーしました",
+      "copyFor": "ステークアドレス {name} をコピー",
+      "copyFullFor": "ステークアドレス {name} 全体をコピー",
+      "copiedFor": "ステークアドレス {name} をコピーしました",
+      "showFor": "ステークアドレス {name} 全体を表示",
+      "title": "完全なステークアドレス"
+    }
   }
 }

@@ -1,5 +1,7 @@
 import { HttpException, Injectable, NotFoundException } from '@nestjs/common';
-import { Delegation } from 'src/common/types';
+import { z } from 'zod';
+import { BlockfrostService } from 'src/blockfrost/blockfrost.service';
+import { getNoteReadDecision } from './note-visibility';
 import { createNoteDto } from 'src/dto';
 import { NotificationsService } from 'src/notifications/notifications.service';
 import { CommentRepository } from 'src/repository/voltaire/comment.repository';
@@ -17,48 +19,84 @@ export class NoteService {
     private readonly reactionsRepository: ReactionRepository,
     private readonly commentRepository: CommentRepository,
     private readonly notificationsService: NotificationsService,
+    private readonly blockfrostService: BlockfrostService,
   ) {}
 
+  private resolveReader(stakeKey?: string) {
+    return this.noteRepository.resolveReader(stakeKey, async () => {
+      let account: unknown;
+      try {
+        account = await this.blockfrostService.getStakeAddressInfo(stakeKey);
+      } catch (error) {
+        // An unregistered reward account has no delegation; it is not an outage.
+        if (error instanceof HttpException && error.getStatus() === 404)
+          return null;
+        throw error;
+      }
+      return z.object({ drep_id: z.string().min(1).nullable() }).parse(account)
+        .drep_id;
+    });
+  }
+
   async getAllNotes(
-    stakeKeyBech32?: string,
-    delegation?: Delegation,
+    sessionStakeKey?: string,
     currentNote?: number,
     request?: string,
   ) {
-    let allNotes = await this.noteRepository.getNotesWithVisibility(
-      delegation,
-      stakeKeyBech32,
+    const reader = await this.resolveReader(sessionStakeKey);
+    const page = await this.noteRepository.getNotesWithVisibility(
+      reader,
       currentNote,
       request,
     );
-
-    // Used Promise.all to ensure all asynchronous operations complete
-    allNotes = await Promise.all(
-      allNotes.map(async (note) => {
-        // Get reactions and comments
-        const reactions = await this.reactionsRepository.findByParent(
+    const notes = await Promise.all(
+      page.notes.map(async (note) => ({
+        ...note,
+        reactions: await this.reactionsRepository.findByParent(
           note.note_id,
           'note',
-        );
-        const comments =
+        ),
+        comments:
           await this.commentRepository.getCommentsWithReactionsAndReplies(
             note.note_id,
             'note',
-          );
-        // Add reactions and comments to the note
-        return { ...note, reactions: reactions, comments: comments };
-      }),
+          ),
+      })),
     );
-
-    return allNotes;
+    return {
+      ...page,
+      notes,
+      delegationCheckFailed: reader.delegationCheckFailed,
+    };
   }
 
-  async getSingleNote(noteId: string) {
-    const numifiedNoteId = Number(noteId);
-    const note = await this.noteRepository.findById(numifiedNoteId);
-    if (!note) {
-      throw new NotFoundException('Note not found!');
+  async getSingleNote(noteId: string, sessionStakeKey?: string) {
+    const reader = await this.resolveReader(sessionStakeKey);
+    const target = await this.noteRepository.findReadTarget(Number(noteId));
+    const unavailable = () =>
+      new NotFoundException({
+        statusCode: 404,
+        error: 'Not Found',
+        message: 'This note is not available.',
+        delegationCheckFailed: reader.delegationCheckFailed,
+      });
+    if (!target) throw unavailable();
+    const decision = getNoteReadDecision(
+      target.visibility,
+      target.drepId,
+      reader,
+    );
+    if (decision === 'not_available') throw unavailable();
+    if (decision === 'for_delegators') {
+      return {
+        status: 'for_delegators',
+        author: target.author,
+        delegationCheckFailed: reader.delegationCheckFailed,
+      };
     }
+    // Re-apply permissions on the content query in case visibility changed after the target read.
+    const note = await this.noteRepository.findReadableById(target.id, reader);
+    if (!note) throw unavailable();
     const reactions = await this.reactionsRepository.findByParent(
       note.id,
       'note',
@@ -68,7 +106,13 @@ export class NoteService {
         note.id,
         'note',
       );
-    return { ...note, reactions: reactions, comments: comments };
+    return {
+      ...note,
+      author: target.author,
+      reactions,
+      comments,
+      delegationCheckFailed: reader.delegationCheckFailed,
+    };
   }
 
   async registerNote(noteDto: createNoteDto) {

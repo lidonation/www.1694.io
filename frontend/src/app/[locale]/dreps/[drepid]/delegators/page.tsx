@@ -1,15 +1,10 @@
 'use client';
 import DRepDelegators from '@/components/atoms/DRepDelegators';
-import { Box } from '@mui/material';
 import { useParams } from 'next/navigation';
 
 const Page = () => {
   const { drepid } = useParams();
-  return (
-    <Box className="min-h-screen">
-      <DRepDelegators voterId={drepid.toString()} />
-    </Box>
-  );
+  return <DRepDelegators voterId={drepid.toString()} />;
 };
 
 export default Page;

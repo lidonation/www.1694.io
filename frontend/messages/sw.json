@@ -911,5 +911,43 @@
     "seeVotes": "See all votes",
     "treasuryExplanationTitle": "What these amounts mean",
     "delegationExplanation": "Opens a confirmation. Nothing is signed until you approve in your wallet."
+  },
+  "delegators": {
+    "title": "Wanaokabidhi",
+    "address": "Anwani ya stake",
+    "amount": "Nguvu ya kura iliyoorodheshwa",
+    "since": "Kukabidhi tangu",
+    "for": "Muda wa ukabidhi",
+    "profile": "Wasifu",
+    "voterPage": "Ukurasa wa mpiga kura",
+    "records": "{count, plural, one {Rekodi # ya ukabidhi} other {Rekodi # za ukabidhi}}",
+    "epochs": "{count, plural, one {Epoch #} other {Epoch #}}",
+    "epoch": "Epoch {epoch}",
+    "unavailable": "Haipatikani",
+    "countUnavailable": "Idadi ya rekodi za ukabidhi haipatikani",
+    "loading": "Inapakia rekodi za ukabidhi…",
+    "sortBy": "Panga kwa",
+    "powerDesc": "Nguvu iliyoainishwa, kubwa hadi ndogo",
+    "powerAsc": "Nguvu iliyoainishwa, ndogo hadi kubwa",
+    "epochDesc": "Mpya kwanza",
+    "epochAsc": "Za zamani kwanza",
+    "errorTitle": "Hatukuweza kupakia rekodi za ukabidhi",
+    "errorBody": "Chanzo cha data hakikujibu. Sehemu nyingine za wasifu huu hazijaathirika.",
+    "retry": "Jaribu tena",
+    "emptyTitle": "Hakuna anayekabidhi kwa DRep huyu bado",
+    "emptyBody": "Anwani za stake huonekana hapa ukabidhi wake unapoingizwa kwenye faharasa.",
+    "pageEmpty": "Hakuna rekodi kwenye ukurasa huu",
+    "pageEmptyBody": "Huenda orodha imebadilika. Rudi kwenye ukurasa wa kwanza kuona rekodi zilizopo.",
+    "firstPage": "Nenda ukurasa wa kwanza",
+    "amountHelp": "Kiasi ni picha ya nguvu ya kura iliyoorodheshwa, si kiasi kilichorekodiwa wakati wa kukabidhi. Tarehe na epoch zisizojulikana zinaonyeshwa kuwa hazipatikani.",
+    "idControls": {
+      "copy": "Nakili anwani",
+      "copied": "Imenakiliwa",
+      "copyFor": "Nakili anwani ya stake {name}",
+      "copyFullFor": "Nakili anwani kamili ya stake {name}",
+      "copiedFor": "Anwani ya stake {name} imenakiliwa",
+      "showFor": "Onyesha anwani kamili ya stake {name}",
+      "title": "Anwani kamili ya stake"
+    }
   }
 }

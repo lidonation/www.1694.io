@@ -12,6 +12,8 @@ changes.
 
 ### Fixed
 
+- Derive global notes and single-note read access from the signed session, check current delegation on the server, retain visibility on every page and count, and make private/deleted/missing notes indistinguishable (#338).
+
 - Load DRep activity by whole epochs to the requested event minimum, validate epoch cursors, and use session-derived note previews with session-isolated client paging (#321).
 
 - Directory acceptance now checks 24-row pages, whole-page accessibility, browser-composited text contrast and discovery-to-profile journeys. Shortened-ID controls retain their visible ID in the accessible name, with the DRep name as descriptive context. Live Preview and human assistive-technology/zoom gates remain open (#300).
@@ -21,6 +23,8 @@ changes.
 ### Added
 
 - Public DRep profiles show ordered authored details, all safe reference addresses, metadata provenance, locale-aware figures and unavailable history, treasury summaries and server-rendered biographies. Design parity, historical data and community acceptance remain pending (#305).
+
+- Responsive Delegators table/cards, URL heading sorting and history-aware pagination, full-address copy, localized durations and distinct loading/empty/retry states (#308). Authoritative delegation dates/epochs, server epoch ordering and amount semantics remain blocked; Draft only.
 
 - DRep timeline record bounds, reader-visible counts, chain origins and anchors, exact daily bundles and unfiltered activity figures (#321). Historical stake changes and whole-timeline freshness remain unavailable; this work is not rollout-ready.
 
