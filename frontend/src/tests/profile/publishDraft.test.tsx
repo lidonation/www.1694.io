@@ -100,3 +100,94 @@ test('with no draft there is nothing to publish', async () => {
     'No changes to publish.',
   );
 });
+
+test('review handoff downloads the exact reviewed bytes, not a rebuilt draft', async () => {
+  s.draft = { values, baseHash: 'base' };
+  const reviewed = {
+    body: { givenName: 'Reviewed', extra: { nested: [1, 2] } },
+    authors: [],
+  };
+  render(
+    <SubmitMetadataModal
+      onClose={vi.fn()}
+      onSuccessfulSubmit={vi.fn()}
+      metadataType="drepUpdate"
+      drepId="drep1x"
+      data={{ jsonld: reviewed, jsonHash: 'reviewed-hash' }}
+    />,
+  );
+  expect(await downloaded()).toEqual(reviewed);
+  expect(s.upload).not.toHaveBeenCalled();
+});
+
+test('a reviewed picture upload keeps the reviewed envelope and leaves the saved draft intact', async () => {
+  s.draft = {
+    values,
+    image: new File(['picture'], 'me.png', { type: 'image/png' }),
+    baseHash: 'base',
+  };
+  const reviewed = {
+    '@context': { custom: 'https://example.org/context' },
+    body: { givenName: 'Reviewed', custom: { nested: [1, 2] } },
+    authors: [],
+  };
+  render(
+    <SubmitMetadataModal
+      onClose={vi.fn()}
+      onSuccessfulSubmit={vi.fn()}
+      metadataType="drepUpdate"
+      drepId="drep1x"
+      data={{ jsonld: reviewed, jsonHash: 'pending-picture' }}
+    />,
+  );
+  expect(s.upload).not.toHaveBeenCalled();
+  fireEvent.click(
+    await screen.findByRole('button', {
+      name: 'Upload picture and prepare file',
+    }),
+  );
+  const document = await downloaded();
+  expect(document['@context']).toEqual(reviewed['@context']);
+  expect(document.body.custom).toEqual(reviewed.body.custom);
+  expect(document.body.givenName).toBe('Reviewed');
+  expect(document.body.image.contentUrl).toMatch(/\/ipfs\/bafyPicture$/);
+  expect(s.save).not.toHaveBeenCalled();
+});
+
+test('a reviewed picture upload defines the image term in an explicit source context', async () => {
+  s.draft = {
+    values,
+    image: new File(['picture'], 'me.png', { type: 'image/png' }),
+    baseHash: 'base',
+  };
+  const reviewed = {
+    '@context': {
+      CIP119: 'https://example.org/cip119#',
+      body: {
+        '@id': 'CIP119:body',
+        '@context': { givenName: 'CIP119:givenName' },
+      },
+    },
+    body: { givenName: 'Reviewed' },
+    authors: [],
+  };
+  render(
+    <SubmitMetadataModal
+      onClose={vi.fn()}
+      onSuccessfulSubmit={vi.fn()}
+      metadataType="drepUpdate"
+      drepId="drep1x"
+      data={{ jsonld: reviewed, jsonHash: 'pending-picture' }}
+    />,
+  );
+  fireEvent.click(
+    await screen.findByRole('button', {
+      name: 'Upload picture and prepare file',
+    }),
+  );
+  const document = await downloaded();
+  const terms = document['@context'].body['@context'];
+  expect(terms.givenName).toBe('CIP119:givenName');
+  expect(terms.image['@id']).toBe('CIP119:image');
+  expect(document.body.image.contentUrl).toMatch(/\/ipfs\/bafyPicture$/);
+});

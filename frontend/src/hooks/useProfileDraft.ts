@@ -32,7 +32,8 @@ export function useProfileDraft(drepId?: string | null) {
     () => profileDraftSnapshot(null),
   );
   useEffect(() => {
-    if (scope) void loadProfileDraft(scope);
+    if (scope && !profileDraftSnapshot(scope).loaded)
+      void loadProfileDraft(scope);
   }, [scope]);
   const actions = useMemo(
     () => ({

@@ -215,3 +215,131 @@ describe('Advanced metadata and JSON-LD', () => {
       });
     }
 });
+
+describe('Review and publish, isolated API', () => {
+  for (const width of [375, 768, 1280])
+    for (const theme of ['light', 'dark']) {
+      it(`readable changes and consequences at ${width} in ${theme}`, () => {
+        cy.viewport(width, 900);
+        cy.visit(edit, { onBeforeLoad: setup(theme) });
+        cy.get('#objectives')
+          .clear()
+          .type('Clear decisions and open participation');
+        cy.contains('button', 'Review changes').click();
+        cy.contains('h2', 'Changes to your profile').should('be.visible');
+        cy.contains('p', 'Make governance understandable').should('be.visible');
+        cy.contains('p', 'Clear decisions and open participation').should(
+          'be.visible',
+        );
+        cy.contains('li', 'Name — unchanged').should('be.visible');
+        cy.contains('h2', 'What publishing means').should('be.visible');
+        cy.contains('button', 'Continue').should('have.length', 1);
+        cy.document().should((doc) =>
+          expect(doc.documentElement.scrollWidth).to.be.at.most(width),
+        );
+        cy.injectAxe();
+        cy.checkA11y('section[aria-labelledby="profile-review-title"]');
+        cy.screenshot(`review-profile-${width}-${theme}`, {
+          capture: 'fullPage',
+        });
+        cy.contains('a', 'Back to editing').click();
+        cy.get('#objectives').should(
+          'have.value',
+          'Clear decisions and open participation',
+        );
+      });
+    }
+  it('unchanged Edit has no publishing action or success navigation', () => {
+    cy.visit(edit, { onBeforeLoad: setup() });
+    name().should('have.value', 'Ada Lovelace');
+    cy.contains('button', 'Review changes').click();
+    cy.contains('h2', 'No changes to publish').should('be.visible');
+    cy.contains('button', 'Continue').should('not.exist');
+    cy.contains('a', 'Back to profile').should('exist');
+    cy.location('pathname').should('include', '/step4');
+  });
+  it('Review without a matching draft returns to Edit', () => {
+    cy.visit('/en/dreps/workflow/profile/update/step4', {
+      onBeforeLoad: setup(),
+    });
+    cy.location('pathname').should('eq', edit);
+    name().should('have.value', 'Ada Lovelace');
+  });
+  it('stale anchors block Continue until the current version is explicitly reviewed', () => {
+    cy.visit(edit, { onBeforeLoad: setup() });
+    name().should('have.value', 'Ada Lovelace');
+    cy.get('#objectives').clear().type('My draft objectives');
+    cy.intercept('GET', `${api()}/dreps/*/voter`, {
+      metadata: {
+        hash: 'new-anchor',
+        json_metadata: {
+          body: {
+            givenName: 'Ada Lovelace',
+            objectives: 'Someone else changed this',
+          },
+        },
+      },
+    });
+    cy.contains('button', 'Review changes').click();
+    cy.contains('h2', 'This profile changed since you started').should(
+      'be.visible',
+    );
+    cy.contains('button', 'Continue').should('not.exist');
+    cy.contains('p', 'Someone else changed this').should('be.visible');
+    cy.contains('button', 'Review against current details').click();
+    cy.contains('h2', 'This profile changed since you started').should(
+      'not.exist',
+    );
+    cy.contains('button', 'Continue').should('exist');
+  });
+  it('contact changes are public and Advanced returns with the draft intact', () => {
+    cy.visit(edit, { onBeforeLoad: setup() });
+    name().should('have.value', 'Ada Lovelace');
+    cy.get('#advanced-metadata > summary').click();
+    cy.get('#profileEmail').type('ada@example.org');
+    cy.contains('button', 'Review changes').click();
+    cy.contains('dt', 'Email').should('be.visible');
+    cy.contains('p', 'ada@example.org').should('be.visible');
+    cy.contains('a', 'Open Advanced in Edit').click();
+    cy.get('#advanced-metadata').should('have.attr', 'open');
+    cy.get('#advanced-metadata').should('be.focused');
+    cy.get('#profileEmail').should('have.value', 'ada@example.org');
+  });
+  it('Continue opens hosting only after review, never a success page', () => {
+    cy.visit(edit, { onBeforeLoad: setup() });
+    name().should('have.value', 'Ada Lovelace');
+    cy.get('#objectives').clear().type('Reviewed values');
+    cy.contains('button', 'Review changes').click();
+    cy.contains('h2', 'Changes to your profile').should('be.visible');
+    cy.get('[role="dialog"]').should('not.exist');
+    cy.contains('button', 'Continue').click();
+    cy.get('[role="dialog"]').should('be.visible');
+    cy.get('img[alt="download"]').should('exist');
+    cy.focused().closest('[role="dialog"]').should('exist');
+    cy.then(() =>
+      Cypress.automation('remote:debugger:protocol', {
+        command: 'Input.dispatchKeyEvent',
+        params: {
+          type: 'keyDown',
+          key: 'Escape',
+          code: 'Escape',
+          windowsVirtualKeyCode: 27,
+        },
+      }),
+    );
+    cy.then(() =>
+      Cypress.automation('remote:debugger:protocol', {
+        command: 'Input.dispatchKeyEvent',
+        params: {
+          type: 'keyUp',
+          key: 'Escape',
+          code: 'Escape',
+          windowsVirtualKeyCode: 27,
+        },
+      }),
+    );
+    cy.get('[role="dialog"]').should('not.exist');
+    cy.contains('button', 'Continue').should('be.focused');
+    cy.location('pathname').should('include', '/step4');
+  });
+});

@@ -1,213 +1,402 @@
 'use client';
-import { useMarkWorkSaved } from '@/hooks/useUnsavedChanges';
-import {
-  useProfileDraft,
-  useProfileDraftDocument,
-} from '@/hooks/useProfileDraft';
-import Image from 'next/image';
-import React, { useEffect, useEffectEvent, useState } from 'react';
-import { z } from 'zod';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { SubmitHandler, useForm } from 'react-hook-form';
-import { useGlobalNotifications } from '@/context/globalNotificationContext';
-import ProfileSubmitArea from '../atoms/ProfileSubmitArea';
-import MetadataEditor from '../atoms/MetadataEditor';
-import MetadataViewer from '../atoms/MetadataViewer';
-import Button from '../atoms/Button';
-import SubmitMetadataModal from '../atoms/SubmitMetadataModal';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
-import { profileMetadataIssues } from '@/lib/profileMetadataMerge';
-import { getProfileLimits } from '@/lib/profileLimits';
-import { draftOwner } from '@/lib/accountDrafts';
-import { renderJSONLDToJSONArr } from '@/lib/metadataProcessor';
-import CopyToClipboard from '../atoms/CopyToClipboard';
-import { ProfileWorkflowStepKey } from '@/lib/enums';
+import { useAuth } from '@/context/authContext';
 import { useWallet } from '@/context/globalContext';
-const FormSchema = z.object({
-  metadata: z.string().optional(),
-});
-type InputType = z.infer<typeof FormSchema>;
+import { useProfileDraft } from '@/hooks/useProfileDraft';
+import { getProfileLimits, type ProfileLimits } from '@/lib/profileLimits';
+import { profileMetadataIssues } from '@/lib/profileMetadataMerge';
+import { draftOwner } from '@/lib/accountDrafts';
+import { downloadJson } from '@/lib/jsonutils';
+import { PATHS } from '@/constants/paths';
+import {
+  CONFIGURED_NETWORK_ID,
+  CONFIGURED_NETWORK_NAME,
+} from '@/constants/urls';
+import { getSingleDRepViaVoterId } from '@/services/requests/getSingleDrepViaVoterId';
+import {
+  reviewDocument,
+  profileReviewRows,
+  reviewValue,
+  prepareProfileReview,
+} from '@/lib/profileReview';
+import type {
+  PreparedProfileReview,
+  ReviewDocument,
+} from '@/lib/profileReview.types';
+import { Button } from '@/components/ui/Button';
+import { StatePanel } from '@/components/ui/StatePanel';
+import SubmitMetadataModal from '../atoms/SubmitMetadataModal';
 
-const UpdateProfileStep4 = () => {
-  const markWorkSaved = useMarkWorkSaved();
+type Published = { hash: string | null; document: ReviewDocument | null };
+async function readPublished(id: string): Promise<Published> {
+  const data = await getSingleDRepViaVoterId(id);
+  if (!data || !('metadata' in data)) throw new Error('Missing anchor');
+  if (data.metadata === null) return { hash: null, document: null };
+  const { hash, json_metadata: document } = data.metadata ?? {};
+  if (
+    typeof hash !== 'string' ||
+    !hash ||
+    !document?.body ||
+    typeof document.body !== 'object' ||
+    Array.isArray(document.body)
+  )
+    throw new Error('Incomplete published metadata');
+  return { hash, document };
+}
+
+export default function UpdateProfileStep4() {
+  const { isAuthenticated, isAuthenticating, requestSignIn } = useAuth();
   const {
     user: {
-      dRepClaimInfo: {
-        dRepIDToClaimBech32,
-        dRepToBeClaimedJsonLd,
-        dRepToBeClaimedJsonLdHash,
-      },
+      dRepClaimInfo: { dRepIDToClaimBech32 },
     },
-    setUserInfo,
   } = useWallet();
-  const draft = useProfileDraft(dRepIDToClaimBech32);
-  const draftDocument = useProfileDraftDocument(
-    draft.draft?.values,
-    draft.draft?.sourceDocument,
+  const t = useTranslations('profileReview');
+  const owner = draftOwner();
+  if (isAuthenticating) return <p>{t('checking')}</p>;
+  if (!isAuthenticated || !owner)
+    return (
+      <StatePanel headingLevel={1} title={t('sessionTitle')}>
+        <p>{t('sessionBody')}</p>
+        <Button onClick={() => requestSignIn()}>{t('signIn')}</Button>
+      </StatePanel>
+    );
+  if (owner.network !== CONFIGURED_NETWORK_ID)
+    return (
+      <StatePanel headingLevel={1} title={t('networkTitle')}>
+        <p>{t('networkBody')}</p>
+      </StatePanel>
+    );
+  if (!dRepIDToClaimBech32)
+    return (
+      <StatePanel headingLevel={1} title={t('chooseProfile')}>
+        <Button variant="secondary" href={PATHS.editDrepProfile}>
+          {t('edit')}
+        </Button>
+      </StatePanel>
+    );
+  return (
+    <ProfileReview
+      key={`${owner.stakeAddress}:${owner.network}:${dRepIDToClaimBech32}`}
+      id={dRepIDToClaimBech32}
+    />
   );
-  // Review shows what would be published: the draft when there is one.
-  const isDraft = !!draft.draft;
-  const reviewed = isDraft ? draftDocument : dRepToBeClaimedJsonLd;
-  const { handleSubmit, setValue } = useForm<InputType>({
-    resolver: zodResolver(FormSchema),
-  });
-  const router = useRouter();
-  const [canEdit, setCanEdit] = useState(false);
-  const { addSuccessAlert } = useGlobalNotifications();
-  const [isMetadataLoading, setIsMetadataLoading] = useState(false);
-  const [validated, setValidated] = useState<unknown>(null);
-  const [metadataError, setMetadataError] = useState<string | null>(null);
-  const [metadata, setMetadata] = useState<any>(null);
-  const [isSubmittingMetadata, setIsSubmittingMetadata] = useState(false);
+}
 
-  const updateProgress = useEffectEvent((status: 'pending' | 'active') =>
-    setUserInfo({
-      dRepClaimProgress: { [ProfileWorkflowStepKey.REVIEW]: status },
-    }),
+function ProfileReview({ id }: { id: string }) {
+  const t = useTranslations('profileReview');
+  const locale = useLocale();
+  const router = useRouter();
+  const draft = useProfileDraft(id);
+  const stored = draft.draft;
+  const [published, setPublished] = useState<Published | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [limits, setLimits] = useState<ProfileLimits | null>(null);
+  const [saveFailed, setSaveFailed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [prepared, setPrepared] = useState<PreparedProfileReview | null>(null);
+  const mounted = useRef(false);
+  const currentDraft = useRef(stored);
+  useEffect(() => {
+    currentDraft.current = stored;
+  }, [stored]);
+  const editLink = PATHS.editDrepProfile;
+  const editPath = `/${locale}${editLink}`;
+  const profileLink = PATHS.drepProfile(id);
+  // A stable handoff keeps the hosting modal from re-preparing on every render.
+  const hostingData = useMemo(
+    () =>
+      prepared ? { jsonld: prepared.document, jsonHash: prepared.hash } : null,
+    [prepared],
   );
   useEffect(() => {
-    let current = true;
-    const processMetadata = async () => {
-      try {
-        if (!reviewed) {
-          updateProgress('pending');
-          return;
+    mounted.current = true;
+    Promise.all([readPublished(id), getProfileLimits()]).then(
+      ([value, policy]) => {
+        if (mounted.current) {
+          setPublished(value);
+          setLimits(policy);
         }
-        setIsMetadataLoading(true);
-        // Draft rules (no signing material, current limits) apply to what
-        // would be published from this device, not to the published file.
-        if (isDraft) {
-          const limits = await getProfileLimits();
-          if (!current) return;
-          const issues = profileMetadataIssues(
-            reviewed,
-            limits,
-            draftOwner()?.network ?? NaN,
-          );
-          if (issues.length)
-            throw new Error(
-              issues
-                .map((issue) => `${issue.field}: ${issue.message}`)
-                .join('; '),
-            );
-        }
-        setValidated(reviewed);
-        setMetadataError(null);
-        const convertedMetadata = renderJSONLDToJSONArr(reviewed);
-        setMetadata(reviewed);
-        setValue('metadata', JSON.stringify(convertedMetadata));
-        updateProgress('active');
-        return;
-      } catch (error) {
-        if (!current) return;
-        updateProgress('pending');
-        setValidated(null);
-        setMetadata(null);
-        setMetadataError(
-          error instanceof Error ? error.message : 'Metadata unprocessable',
-        );
-      } finally {
-        if (current) setIsMetadataLoading(false);
-      }
-    };
-    processMetadata();
-    return () => {
-      current = false;
-    };
-  }, [reviewed, isDraft, setValue]);
-
-  const saveProfile: SubmitHandler<InputType> = () => {
-    if (!reviewed || validated !== reviewed || metadataError) return;
-    if (draft.draft) {
-      setIsSubmittingMetadata(true);
-      return;
-    }
-    markWorkSaved?.();
-    router.push('/dreps/workflow/profile/success');
-  };
-  const onError = (err) => {
-    console.log(err);
-  };
-
-  const handleSuccessfulSubmit = (hash?: string) => {
-    addSuccessAlert(
-      'Metadata updated successfully. It will probably take a few minutes to reflect',
+      },
+      () => {
+        if (mounted.current) setFailed(true);
+      },
     );
-    void draft.retire();
-    markWorkSaved?.();
-
-    if (hash) {
-      router.push(`/dreps/workflow/profile/success?hash=${hash}`);
-    } else {
-      router.push('/dreps/workflow/profile/success');
+    return () => {
+      mounted.current = false;
+    };
+  }, [id]);
+  useEffect(() => {
+    if (draft.ready && !stored) router.replace(editPath);
+  }, [draft.ready, stored, router, editPath]);
+  const retry = async () => {
+    setBusy(true);
+    setFailed(false);
+    try {
+      const [next, policy] = await Promise.all([
+        readPublished(id),
+        getProfileLimits(),
+      ]);
+      if (mounted.current) {
+        setPublished(next);
+        setLimits(policy);
+      }
+    } catch {
+      if (mounted.current) setFailed(true);
+    } finally {
+      if (mounted.current) setBusy(false);
     }
   };
-
-  return (
-    <div className="flex w-full flex-col gap-5 px-10 py-5">
-      <div className="flex flex-col gap-5">
-        <h1 className="text-4xl font-bold text-zinc-800">Your metadata</h1>
-        {dRepIDToClaimBech32 && (
-          <div className="flex flex-row flex-wrap gap-1 lg:flex-nowrap">
-            <CopyToClipboard
-              text={dRepIDToClaimBech32}
-              textStyles="w-full break-words text-slate-500 lg:w-fit"
-            >
-              <Image src="/svgs/copy.svg" width={20} height={20} alt="copy" />
-            </CopyToClipboard>
-          </div>
-        )}
-        <p className="text-base font-normal text-gray-800">
-          Complete your profile by submitting your metadata. You can include
-          extra fields. Fields outside the standard may not be shown by other
-          tools.
-        </p>
-      </div>
-      <div className="flex flex-col gap-5">
-        <MetadataViewer
-          metadata={metadata}
-          metadataError={metadataError}
-          isMetadataLoading={isMetadataLoading}
-        />
-        {draft.draft?.image && (
-          <p className="text-sm text-gray-800">
-            You chose a new picture. It stays on this device and is uploaded
-            only when you publish.
-          </p>
-        )}
-        <Button className="w-fit" handleClick={() => setCanEdit(true)}>
-          Edit Metadata
+  if (!draft.ready || !stored) return <p>{t('loadingDraft')}</p>;
+  if (failed)
+    return (
+      <StatePanel headingLevel={1} title={t('checkFailed')}>
+        <p>{t('checkFailedBody')}</p>
+        <Button onClick={() => void retry()} disabled={busy}>
+          {t('retry')}
         </Button>
-      </div>
-      <form id="profile_form" onSubmit={handleSubmit(saveProfile, onError)}>
-        <div className="flex flex-col gap-1">
-          {canEdit && (
-            <MetadataEditor
-              onClose={() => {
-                setCanEdit(false);
-              }}
-              initialDocument={reviewed}
-              onSuccessfulSubmit={() => undefined}
-              drepId={dRepIDToClaimBech32}
-              baseHash={dRepToBeClaimedJsonLdHash ?? null}
-            />
-          )}
-          {isSubmittingMetadata && (
-            <SubmitMetadataModal
-              onClose={() => setIsSubmittingMetadata(false)}
-              onSuccessfulSubmit={handleSuccessfulSubmit}
-              metadataType="drepUpdate"
-              drepId={dRepIDToClaimBech32}
-            />
-          )}
-        </div>
-        <ProfileSubmitArea
-          isUpdate
-          isDisabled={!reviewed || validated !== reviewed || !!metadataError}
+        <Button href={editLink} variant="secondary">
+          {t('backEditing')}
+        </Button>
+      </StatePanel>
+    );
+  if (!published || !limits) return <p>{t('checking')}</p>;
+  const document = reviewDocument(stored, published.document);
+  const issues = profileMetadataIssues(document, limits, CONFIGURED_NETWORK_ID);
+  if (issues.length)
+    return (
+      <section className="mx-auto flex w-full max-w-4xl flex-col gap-4 p-6">
+        <h1 className="type-title-xl">{t('title')}</h1>
+        <StatePanel headingLevel={2} title={t('invalidTitle')}>
+          <p>{t('invalidBody')}</p>
+          <ul>
+            {issues.map((issue) => (
+              <li key={`${issue.field}:${issue.message}`}>
+                {issue.field}: {issue.message}
+              </li>
+            ))}
+          </ul>
+        </StatePanel>
+        <Button href={editLink} variant="secondary">
+          {t('backEditing')}
+        </Button>
+        <Button disabled>{t('continue')}</Button>
+      </section>
+    );
+  const rows = profileReviewRows(published.document, document, !!stored.image);
+  const changed = rows.filter((row) => row.changed);
+  const unchanged = rows.filter((row) => !row.changed);
+  const conflict = published.hash !== stored.baseHash;
+  const label = (key: string) => {
+    if (key.startsWith('references.'))
+      return t('linkNumber', { number: Number(key.split('.')[1]) + 1 });
+    if (t.has(`fields.${key}`)) return t(`fields.${key}`);
+    return key;
+  };
+  const acceptCurrent = async () => {
+    setBusy(true);
+    const saved = await draft.save({ ...stored, baseHash: published.hash });
+    if (mounted.current) {
+      setBusy(false);
+      setSaveFailed(!saved);
+    }
+  };
+  const continueReview = async () => {
+    const owner = draftOwner();
+    if (
+      busy ||
+      issues.length ||
+      !owner ||
+      owner.network !== CONFIGURED_NETWORK_ID
+    )
+      return;
+    setBusy(true);
+    try {
+      const latest = await readPublished(id);
+      if (
+        !mounted.current ||
+        stored !== currentDraft.current ||
+        draftOwner()?.stakeAddress !== owner.stakeAddress ||
+        draftOwner()?.network !== owner.network
+      )
+        return;
+      setPublished(latest);
+      if (latest.hash !== stored.baseHash) return;
+      setPrepared(
+        prepareProfileReview({ ...owner, drepId: id }, stored, document),
+      );
+    } catch {
+      if (mounted.current) setFailed(true);
+    } finally {
+      if (mounted.current) setBusy(false);
+    }
+  };
+  return (
+    <section
+      aria-labelledby="profile-review-title"
+      className="text-text-primary mx-auto flex w-full max-w-4xl min-w-0 flex-col gap-6 px-4 py-6"
+    >
+      <header className="flex min-w-0 flex-col gap-3">
+        <h1 id="profile-review-title" className="type-title-xl">
+          {t('title')}
+        </h1>
+        <p className="type-body-small break-all">
+          {t('drep')}: {id}
+        </p>
+        <p>
+          {t('network')}:{' '}
+          {CONFIGURED_NETWORK_NAME || String(CONFIGURED_NETWORK_ID)}
+        </p>
+      </header>
+      {saveFailed ? <p role="alert">{t('saveFailed')}</p> : null}
+      {conflict ? (
+        <StatePanel headingLevel={2} title={t('conflictTitle')}>
+          <p>{t('conflictBody')}</p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <Button
+              variant="secondary"
+              onClick={() => void acceptCurrent()}
+              disabled={busy}
+            >
+              {t('reviewCurrent')}
+            </Button>
+            <Button variant="secondary" href={editLink}>
+              {t('backEditing')}
+            </Button>
+          </div>
+        </StatePanel>
+      ) : null}
+      {!changed.length && !conflict ? (
+        <StatePanel headingLevel={2} title={t('noChanges')}>
+          <p>{t('noChangesBody')}</p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <Button href={profileLink} variant="secondary">
+              {t('backProfile')}
+            </Button>
+            <Button href={editLink} variant="secondary">
+              {t('edit')}
+            </Button>
+          </div>
+        </StatePanel>
+      ) : (
+        <>
+          {changed.length ? (
+            <section aria-labelledby="profile-changes-title">
+              <h2 id="profile-changes-title" className="type-title-sm">
+                {t('changesTitle')}
+              </h2>
+              <dl className="mt-4 flex min-w-0 flex-col gap-4">
+                {changed.map((row) => (
+                  <div
+                    key={row.key}
+                    className="border-border-subtle bg-surface-sunken min-w-0 rounded-lg border p-4"
+                  >
+                    <dt className="type-label mb-3 wrap-anywhere">
+                      {label(row.key)}
+                    </dt>
+                    <dd className="grid min-w-0 gap-4 sm:grid-cols-2">
+                      <div className="min-w-0">
+                        <span className="type-label text-text-secondary">
+                          {t('before')}
+                        </span>
+                        <p className="mt-1 wrap-anywhere whitespace-pre-wrap">
+                          {reviewValue(row.before)}
+                        </p>
+                      </div>
+                      <div className="min-w-0">
+                        <span className="type-label text-text-secondary">
+                          {t('after')}
+                        </span>
+                        <p className="mt-1 wrap-anywhere whitespace-pre-wrap">
+                          {row.key === 'image' && stored.image
+                            ? t('localPicture')
+                            : reviewValue(row.after)}
+                        </p>
+                      </div>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          ) : null}
+          <section>
+            <h2 className="type-title-sm">{t('unchangedTitle')}</h2>
+            <ul className="mt-2 list-inside list-disc">
+              {unchanged.map((row) => (
+                <li key={row.key}>
+                  {t('unchanged', { field: label(row.key) })}
+                </li>
+              ))}
+            </ul>
+          </section>
+          <div className="flex flex-wrap gap-3">
+            <Button variant="secondary" href={editLink}>
+              {t('backEditing')}
+            </Button>
+            <Button variant="secondary" href={`${editLink}#advanced-metadata`}>
+              {t('advanced')}
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={() =>
+                downloadJson(
+                  document as Parameters<typeof downloadJson>[0],
+                  'profile-review',
+                )
+              }
+            >
+              {t('download')}
+            </Button>
+          </div>
+          <section
+            aria-labelledby="publishing-means-title"
+            className="border-border-subtle rounded-lg border p-5"
+          >
+            <h2 id="publishing-means-title" className="type-title-sm">
+              {t('meansTitle')}
+            </h2>
+            <ul className="mt-3 flex list-inside list-disc flex-col gap-3">
+              <li>{t('public')}</li>
+              <li>{t('hosting')}</li>
+              <li>{t('transaction')}</li>
+            </ul>
+            {stored.image ? <p className="mt-3">{t('pictureNotice')}</p> : null}
+          </section>
+          {!conflict ? (
+            <div>
+              <Button
+                pending={busy}
+                disabled={issues.length > 0}
+                pendingLabel={t('checking')}
+                onClick={() => void continueReview()}
+              >
+                {t('continue')}
+              </Button>
+            </div>
+          ) : null}
+        </>
+      )}
+      {prepared &&
+      hostingData &&
+      prepared.draft === stored &&
+      !conflict &&
+      !issues.length ? (
+        <SubmitMetadataModal
+          onClose={() => setPrepared(null)}
+          onSuccessfulSubmit={(hash) => {
+            void draft.retire();
+            router.push(
+              `/${locale}/dreps/workflow/profile/success${hash ? `?hash=${encodeURIComponent(hash)}` : ''}`,
+            );
+          }}
+          reviewTitle={t('hostingTitle')}
+          metadataType="drepUpdate"
+          drepId={id}
+          data={hostingData}
         />
-      </form>
-    </div>
+      ) : null}
+    </section>
   );
-};
-
-export default UpdateProfileStep4;
+}
