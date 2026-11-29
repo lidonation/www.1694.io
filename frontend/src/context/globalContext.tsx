@@ -1084,8 +1084,7 @@ const AccountGlobalProvider: React.FC<
     if (!wallet.isConnected) return;
     const target =
       user.dRepClaimInfo.dRepIDToClaimBech32 ||
-      (getItemFromLocalStorage(draftKey(DREP_ID_CLAIM_LS_KEY)) as string) ||
-      wallet.dRepIdBech32;
+      (getItemFromLocalStorage(draftKey(DREP_ID_CLAIM_LS_KEY)) as string);
     if (!target || initializedUpdateTarget.current === target) return;
     void setUserInfo({
       dRepClaimInfo: {
@@ -1096,7 +1095,7 @@ const AccountGlobalProvider: React.FC<
     initializedUpdateTarget.current = target;
   });
   useEffect(() => {
-    if (!pathname.includes(`/${currentLocale}/dreps/workflow/profile/update`)) {
+    if (!pathname.includes('/dreps/workflow/profile/update')) {
       initializedUpdateTarget.current = null;
       return;
     }

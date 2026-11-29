@@ -6,6 +6,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import messages from '../../../messages/en.json';
 import { GlobalProvider, useWallet } from '@/context/globalContext';
 import { useStartProfileEdit } from '@/hooks/useStartProfileEdit';
+import { ProfileEditAccess } from '@/components/ownership/ProfileEditAccess';
 import UpdateProfile from '@/components/organisms/UpdateProfile';
 import { renderUi } from '../components/ui/helpers';
 
@@ -62,15 +63,33 @@ vi.mock('@/services/requests/getSingleDrepViaVoterId', () => ({
 vi.mock('next/navigation', async (original) => ({
   ...(await original<typeof import('next/navigation')>()),
   usePathname: () => state.pathname,
+  useRouter: () => ({ push: vi.fn() }),
 }));
 vi.mock('@/components/organisms/NewProfile', () => ({ PREDEFINED_KEYS: [] }));
-vi.mock('@/components/molecules/UpdateProfileForm', () => ({
-  default: ({ register }: { register: (id: string) => object }) => (
-    <>
-      <input aria-label="Profile name" {...register('profileName')} />
-      <input aria-label="Profile bio" {...register('profileBio')} />
-    </>
-  ),
+vi.mock('@/hooks/useProfileOwnership', () => ({
+  useProfileOwnership: () => ({
+    state: 'owner-claimed',
+    isOwner: true,
+    retry: async () => {},
+  }),
+}));
+vi.mock('@/hooks/useUnsavedChanges', () => ({
+  useUnsavedChanges: () => ({ markSaved: vi.fn() }),
+}));
+vi.mock('@/hooks/useProfileDraft', () => ({
+  useProfileDraft: () => ({
+    ready: true,
+    draft: null,
+    markUnsaved: () => {},
+    markUnchanged: () => {},
+  }),
+}));
+vi.mock('@/lib/profileLimits', async (original) => ({
+  ...(await original<typeof import('@/lib/profileLimits')>()),
+  getProfileLimits: async () => ({
+    ...(await import('../../../../backend/src/common/profile-limits'))
+      .PROFILE_LIMITS,
+  }),
 }));
 vi.mock('@/lib', async (original) => ({
   ...(await original<typeof import('@/lib')>()),
@@ -100,7 +119,11 @@ function Harness() {
         Edit B
       </button>
       <output data-testid="claim">{JSON.stringify(user.dRepClaimInfo)}</output>
-      {state.pathname.includes('/update/') && <UpdateProfile />}
+      {state.pathname.includes('/update/') && (
+        <ProfileEditAccess>
+          <UpdateProfile />
+        </ProfileEditAccess>
+      )}
     </>
   );
 }
@@ -153,23 +176,23 @@ test('editing A then B on the same update page replaces metadata and the actual 
   view();
   fireEvent.click(screen.getByRole('button', { name: 'Edit A' }));
   await waitFor(() =>
-    expect(screen.getByLabelText('Profile name')).toHaveValue('Alice'),
+    expect(screen.getByLabelText('Name (required)')).toHaveValue('Alice'),
   );
-  fireEvent.change(screen.getByLabelText('Profile name'), {
+  fireEvent.change(screen.getByLabelText('Name (required)'), {
     target: { value: 'Alice draft' },
   });
   fireEvent.click(screen.getByRole('button', { name: 'Edit B' }));
   expect(screen.queryByDisplayValue('Alice draft')).not.toBeInTheDocument();
   await waitFor(() =>
-    expect(screen.getByLabelText('Profile name')).toHaveValue('Bob'),
+    expect(screen.getByLabelText('Name (required)')).toHaveValue('Bob'),
   );
-  expect(screen.getByLabelText('Profile bio')).toHaveValue('');
+  expect(screen.queryByDisplayValue('Only A')).not.toBeInTheDocument();
   expect(screen.getByTestId('claim')).not.toHaveTextContent('Only A');
   expect(screen.getByTestId('claim')).not.toHaveTextContent('a.png');
   expect(state.fetch).toHaveBeenCalledWith('profile-B');
   fireEvent.click(screen.getByRole('button', { name: 'Edit A' }));
   await waitFor(() =>
-    expect(screen.getByLabelText('Profile name')).toHaveValue('Alice draft'),
+    expect(screen.getByLabelText('Name (required)')).toHaveValue('Alice'),
   );
 });
 
@@ -186,10 +209,10 @@ test('a slow response for A cannot overwrite the newer B edit', async () => {
   await waitFor(() => expect(state.fetch).toHaveBeenCalledWith('profile-B'));
   await act(async () => b.resolve(record('profile-B')));
   await waitFor(() =>
-    expect(screen.getByLabelText('Profile name')).toHaveValue('Bob'),
+    expect(screen.getByLabelText('Name (required)')).toHaveValue('Bob'),
   );
   await act(async () => a.resolve(record('profile-A')));
-  expect(screen.getByLabelText('Profile name')).toHaveValue('Bob');
+  expect(screen.getByLabelText('Name (required)')).toHaveValue('Bob');
   expect(screen.getByTestId('claim')).not.toHaveTextContent('Only A');
 });
 
@@ -197,12 +220,12 @@ test('a failed B load never restores A and can be retried', async () => {
   view();
   fireEvent.click(screen.getByRole('button', { name: 'Edit A' }));
   await waitFor(() =>
-    expect(screen.getByLabelText('Profile name')).toHaveValue('Alice'),
+    expect(screen.getByLabelText('Name (required)')).toHaveValue('Alice'),
   );
   state.fetch.mockRejectedValueOnce(new Error('Unavailable'));
   fireEvent.click(screen.getByRole('button', { name: 'Edit B' }));
-  await screen.findByText('We could not load this profile. Try again.');
-  expect(screen.queryByLabelText('Profile name')).not.toBeInTheDocument();
+  await screen.findByText('Profile details unavailable');
+  expect(screen.queryByLabelText('Name (required)')).not.toBeInTheDocument();
   await act(async () => {
     const result = await createAgent().act({
       steps: [{ ref: 'Try again', action: 'press' }],
@@ -210,7 +233,7 @@ test('a failed B load never restores A and can be retried', async () => {
     expect(result.ok, result.error?.message).toBe(true);
   });
   await waitFor(() =>
-    expect(screen.getByLabelText('Profile name')).toHaveValue('Bob'),
+    expect(screen.getByLabelText('Name (required)')).toHaveValue('Bob'),
   );
 });
 
@@ -233,10 +256,10 @@ test('an old account response cannot seed the next account editor', async () => 
   );
   fireEvent.click(screen.getByRole('button', { name: 'Edit B' }));
   await waitFor(() =>
-    expect(screen.getByLabelText('Profile name')).toHaveValue('Bob'),
+    expect(screen.getByLabelText('Name (required)')).toHaveValue('Bob'),
   );
   await act(async () => old.resolve(record('profile-A')));
-  expect(screen.getByLabelText('Profile name')).toHaveValue('Bob');
+  expect(screen.getByLabelText('Name (required)')).toHaveValue('Bob');
 });
 
 test('a restored target initializes in StrictMode instead of being skipped by an old latch', async () => {
@@ -253,7 +276,7 @@ test('a restored target initializes in StrictMode instead of being skipped by an
     </StrictMode>,
   );
   await waitFor(() =>
-    expect(screen.getByLabelText('Profile name')).toHaveValue('Alice'),
+    expect(screen.getByLabelText('Name (required)')).toHaveValue('Alice'),
   );
 });
 
@@ -265,15 +288,19 @@ test('an owner arriving from the claim flow loads the selected profile without a
   );
   view();
   await waitFor(() =>
-    expect(screen.getByLabelText('Profile name')).toHaveValue('Alice'),
+    expect(screen.getByLabelText('Name (required)')).toHaveValue('Alice'),
   );
 });
 
-test('a native update URL falls back to the signed-in wallet DRep, never an empty target', async () => {
+test('a native update URL without a selected DRep offers the account profiles', async () => {
   state.pathname = '/en/dreps/workflow/profile/update/step1';
   view();
+  expect(await screen.findByText('Choose a profile to edit')).toBeVisible();
+  expect(screen.queryByLabelText('Name (required)')).not.toBeInTheDocument();
+  expect(state.fetch).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: 'profile-A' }));
   await waitFor(() =>
-    expect(screen.getByLabelText('Profile name')).toHaveValue('Alice'),
+    expect(screen.getByLabelText('Name (required)')).toHaveValue('Alice'),
   );
   expect(state.fetch).toHaveBeenCalledWith('profile-A');
 });
@@ -284,8 +311,6 @@ test('an update URL without any DRep shows a selection instruction, not an endle
     dRepInfo: { dRepIdBech32: '', isDRep: false },
   };
   view();
-  expect(
-    screen.getByText('Choose a profile from your account menu to edit.'),
-  ).toBeVisible();
+  expect(screen.getByText('Choose a profile to edit')).toBeVisible();
   expect(state.fetch).not.toHaveBeenCalled();
 });

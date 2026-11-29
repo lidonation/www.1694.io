@@ -1,0 +1,128 @@
+import 'cypress-axe';
+import {
+  fixtureDRep,
+  fixtureStake,
+  setThemePreference,
+  stubDRepSession,
+} from '../../support/accountFixtures';
+import { PROFILE_LIMITS } from '../../../../backend/src/common/profile-limits';
+const api = () => Cypress.expose('backendUrl');
+function setup(theme = 'light') {
+  cy.intercept('GET', `${api()}/**`, []);
+  stubDRepSession();
+  cy.intercept('GET', `${api()}/dreps/metadata/limits`, PROFILE_LIMITS);
+  cy.intercept('GET', `${api()}/dreps/*/is-registered`, { registered: true });
+  cy.intercept('GET', `${api()}/dreps/*/voter`, {
+    drep_id: 1,
+    type: 'drep',
+    metadata: {
+      hash: 'published-hash',
+      json_metadata: {
+        body: {
+          givenName: 'Ada Lovelace',
+          objectives: 'Make governance understandable',
+          motivations: 'Participation',
+          qualifications: 'Community work',
+          references: [{ label: 'Website', uri: 'https://example.org' }],
+        },
+      },
+    },
+  });
+  return (win: Cypress.AUTWindow) => {
+    win.indexedDB.deleteDatabase('profile-drafts');
+    win.localStorage.setItem(
+      `account-draft:0:${fixtureStake}:drep_id_claim_data`,
+      JSON.stringify(fixtureDRep),
+    );
+    setThemePreference(win, theme);
+  };
+}
+const edit = '/en/dreps/workflow/profile/update/step1';
+const name = () => cy.get('#profileName');
+const home = () => cy.get('header a[href="/en"]').first();
+describe('Unified profile editor, isolated API', () => {
+  for (const width of [375, 768, 1280])
+    for (const theme of ['light', 'dark']) {
+      it(`details, links, errors, and leave protection at ${width} in ${theme}`, () => {
+        cy.viewport(width, 900);
+        cy.visit(edit, { onBeforeLoad: setup(theme) });
+        name().should('have.value', 'Ada Lovelace');
+        cy.get('form').should('contain.text', 'Links');
+        cy.get('#paymentAddress').should('have.value', '');
+        cy.get('[aria-label="Profile progress"] li').should('have.length', 2);
+        cy.document().should((doc) =>
+          expect(doc.documentElement.scrollWidth).to.be.at.most(width),
+        );
+        cy.injectAxe();
+        cy.checkA11y('#profile_form');
+        cy.screenshot(`edit-profile-${width}-${theme}`, {
+          capture: 'fullPage',
+        });
+        name().clear().type('   ');
+        cy.contains('button', 'Review changes').click();
+        cy.get('[role="alert"][aria-labelledby="profile-errors-title"]').should(
+          'be.focused',
+        );
+        cy.contains('a', 'Profile name is required').click();
+        name().should('be.focused');
+        name().clear().type('Ada draft');
+        home().click();
+        cy.get('[role="alertdialog"]').should('be.visible');
+        cy.contains('button', 'Keep editing').click();
+        name().should('have.value', 'Ada draft');
+        cy.contains('button', 'Save draft').click();
+        cy.get('[aria-label="Draft status"]').should(
+          'contain.text',
+          'Saved at',
+        );
+        home().click();
+        cy.location('pathname').should('eq', '/en');
+      });
+    }
+  it('legacy links deep link focuses Links; latest values survive Review and Back', () => {
+    cy.viewport(1280, 900);
+    cy.visit('/en/dreps/workflow/profile/update/step3', {
+      onBeforeLoad: setup(),
+    });
+    cy.location('pathname').should('eq', edit);
+    cy.get('#profile-links').should('be.focused');
+    cy.contains('button', 'Add link').click();
+    cy.get('[id="references.1.label"]').type('Website');
+    cy.get('[id="references.1.uri"]').type('ipfs://bafyexample/profile');
+    name().clear().type('Latest name');
+    cy.contains('button', 'Review changes').click();
+    cy.location('pathname').should('include', '/step4');
+    cy.go('back');
+    name().should('have.value', 'Latest name');
+    cy.get('[id="references.1.uri"]').should(
+      'have.value',
+      'ipfs://bafyexample/profile',
+    );
+    cy.contains('button', 'Discard draft').click();
+    cy.contains('button', 'Discard saved draft').click();
+    name().should('have.value', 'Ada Lovelace');
+  });
+  it('a German legacy URL retains its locale and translated controls', () => {
+    cy.visit('/de/dreps/workflow/profile/update/step3', {
+      onBeforeLoad: setup(),
+    });
+    cy.location('pathname').should(
+      'eq',
+      '/de/dreps/workflow/profile/update/step1',
+    );
+    cy.get('#profileName').should('have.value', 'Ada Lovelace');
+    cy.contains('h1', 'Profil bearbeiten').should('be.visible');
+    cy.contains('button', 'Änderungen prüfen').should('exist');
+    cy.get('nav[aria-label="Breadcrumb"] a[href="/de/dreps"]').should('exist');
+  });
+  it('ownership failure never mounts an editor', () => {
+    const onBeforeLoad = setup();
+    cy.intercept('GET', `${api()}/dreps/verify-ownership*`, {
+      result: false,
+      signatures: [],
+    });
+    cy.visit(edit, { onBeforeLoad });
+    cy.contains('h1', 'You cannot edit this profile').should('be.visible');
+    cy.get('#profile_form').should('not.exist');
+  });
+});
