@@ -2,7 +2,10 @@ import { screen, fireEvent } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { renderUi } from '../components/ui/helpers';
 import NewProfilePage from '@/app/[locale]/dreps/workflow/profile/new/page';
+import { bech32 } from 'bech32';
 import type { ProfileOwnershipState } from '@/hooks/profileOwnership.types';
+
+const target = bech32.encode('drep', bech32.toWords(Buffer.alloc(28, 1)));
 
 const m = vi.hoisted(() => ({
   state: 'owner-claimed' as ProfileOwnershipState,
@@ -10,6 +13,14 @@ const m = vi.hoisted(() => ({
   openModal: vi.fn(),
   retry: vi.fn(),
   replace: vi.fn(),
+}));
+vi.mock('@/hooks/useGetSingleDRepQuery', () => ({
+  useGetSingleDRepQuery: () => ({
+    dRep: { view: target, retired: false, has_script: 'false' },
+    isDRepLoading: false,
+    isDRepFetching: false,
+    refetch: vi.fn(),
+  }),
 }));
 vi.mock('@/hooks/useProfileOwnership', () => ({
   useProfileOwnership: vi.fn(() => ({
@@ -21,14 +32,22 @@ vi.mock('@/hooks/useProfileOwnership', () => ({
 }));
 vi.mock('@/context/globalContext', () => ({
   ModalType: { LOGIN: 'login', ACTION: 'action' },
-  useWallet: () => ({ setUserInfo: m.setUserInfo }),
+  useWallet: () => ({
+    user: {
+      dRepClaimInfo: {
+        dRepIDToClaimBech32: target,
+        isCurrentOwnerOfDRepToClaim: true,
+      },
+    },
+    setUserInfo: m.setUserInfo,
+  }),
   useModals: () => ({ openModal: m.openModal, closeModal: vi.fn() }),
 }));
 vi.mock('next/navigation', async (importOriginal) => ({
   ...(await importOriginal<typeof import('next/navigation')>()),
-  useParams: () => ({ drepid: 'target' }),
+  useParams: () => ({ drepid: target }),
   usePathname: () => '/en/dreps/workflow/profile/new',
-  useSearchParams: () => new URLSearchParams('drep=target'),
+  useSearchParams: () => new URLSearchParams({ drep: target }),
   useRouter: () => ({ replace: m.replace, push: vi.fn() }),
 }));
 vi.mock('@/components/molecules/BreadCrumbs', () => ({ default: () => null }));
@@ -49,7 +68,7 @@ test('new-profile route admits only a verified owner, then redirects an already 
   expect(m.setUserInfo).toHaveBeenCalledWith(
     expect.objectContaining({
       dRepClaimInfo: {
-        dRepIDToClaimBech32: 'target',
+        dRepIDToClaimBech32: target,
         isCurrentOwnerOfDRepToClaim: true,
       },
     }),
@@ -58,7 +77,7 @@ test('new-profile route admits only a verified owner, then redirects an already 
   m.state = 'owner-claimed';
   renderUi(<NewProfilePage />);
   expect(m.replace).toHaveBeenCalledWith(
-    '/dreps/workflow/profile/update/step1',
+    `/dreps/workflow/profile/update/step1?drep=${target}`,
   );
   expect(screen.queryByRole('form')).not.toBeInTheDocument();
 });
@@ -72,7 +91,7 @@ test.each(['not-owner', 'checking', 'unavailable', 'visitor'] as const)(
     expect(m.replace).not.toHaveBeenCalled();
     expect(m.setUserInfo).toHaveBeenCalledWith({
       dRepClaimInfo: {
-        dRepIDToClaimBech32: 'target',
+        dRepIDToClaimBech32: target,
         isCurrentOwnerOfDRepToClaim: false,
       },
     });

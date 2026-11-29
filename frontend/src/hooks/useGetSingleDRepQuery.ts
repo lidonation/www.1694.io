@@ -10,7 +10,7 @@ export const useGetSingleDRepQuery = (
   // A record the server already resolved, so the first render has data.
   initialData?: SingleDRep,
 ) => {
-  const { data, isLoading, refetch, error } = useQuery({
+  const { data, isLoading, isFetching, refetch, error } = useQuery({
     queryKey: [QUERY_KEYS.getSingleDRepKey, drepId],
     queryFn: async () => {
       const cip105Id = convertDrepPhraseToCIP105(drepId);
@@ -24,6 +24,7 @@ export const useGetSingleDRepQuery = (
   return {
     dRep: data,
     isDRepLoading: isLoading,
+    isDRepFetching: isFetching,
     refetch,
     fetchError: error as any,
   };
