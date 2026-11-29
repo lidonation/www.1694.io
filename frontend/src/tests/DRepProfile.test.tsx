@@ -260,3 +260,17 @@ test('a chain-only name labels the copy control as it does the picture', () => {
   ).toBeGreaterThan(0);
   expect(screen.getByText('CN')).toBeInTheDocument();
 });
+test('JSON-LD extension values show their text and the source is not endorsed', () => {
+  show({
+    drep: { ...drep, metadata_url: 'https://example.org/metadata.json' },
+    metadataState: {
+      kind: 'present',
+      body: { objectives: 'Readable', motto: { '@value': 'Plain motto' } },
+    },
+  });
+  expect(screen.getByText('Plain motto')).toBeInTheDocument();
+  expect(screen.queryByText(/@value/)).not.toBeInTheDocument();
+  expect(
+    screen.getByRole('link', { name: /View metadata file/ }),
+  ).toHaveAttribute('rel', 'noopener noreferrer nofollow ugc');
+});

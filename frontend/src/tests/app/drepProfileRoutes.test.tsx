@@ -184,3 +184,33 @@ test('profile description uses only published biography from the public record',
     'Public DRep profile for 山田 太郎. Published biography.',
   );
 });
+
+test('profile description keeps link text only and has no trailing space without a biography', async () => {
+  m.lookup.mockResolvedValue({
+    status: 'found',
+    drep: {
+      view: id,
+      metadata: {
+        json_metadata: {
+          body: {
+            givenName: 'Ada',
+            bio: 'See [my site](https://example.org/ada) **now**.',
+          },
+        },
+      },
+    },
+  });
+  expect(
+    (await profileMetadata({ params: params(), children: null })).description,
+  ).toBe('Public DRep profile for Ada. See my site now.');
+  m.lookup.mockResolvedValue({
+    status: 'found',
+    drep: {
+      view: id,
+      metadata: { json_metadata: { body: { givenName: 'Ada' } } },
+    },
+  });
+  expect(
+    (await profileMetadata({ params: params(), children: null })).description,
+  ).toBe('Public DRep profile for Ada.');
+});
