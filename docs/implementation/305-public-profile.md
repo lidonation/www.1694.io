@@ -93,3 +93,48 @@ A six-worker complete Vitest run had four unrelated 5-second timeout failures
 (reader/gallery/conversation). At two workers the full suite passed, without
 changing any timeout or skipping coverage. Final fixture and broad runs are
 recorded below when complete. No /impeccable-design skill was available.
+
+## Final local closeout
+
+The final focused fixture run reuses the unchanged production application at
+`dd28a5fca0cbcf8a0bf518ad5f306e864e041f93` with the final test sources: 20/20
+Cypress cases pass (12 frame plus 8 profile), alongside raw server-HTML checks.
+`frontend/scripts/profile-keyboard.mjs` uses Chrome DevTools Protocol native
+Enter text, Escape and focus assertions after Cypress. It passes treasury popup
+activation, dismissal/focus return and voting-power focus definition. Cypress
+retains click/Escape and focus coverage; synthetic Enter is not treated as proof
+of browser default activation. HTTP, socket connection, command and shutdown
+waits are bounded. Temporary Chrome profile cleanup retries five times. The
+canonical profile runner still builds the app; only the local verification used
+an isolated unchanged binary. No dependency was added.
+
+Frontend's complete unit suite passes 1,614 tests with no failures or skips at
+two workers; backend 787 and queue 128 pass with no skips. Final frontend
+format/lint/typecheck pass, with existing warnings. Browser runners built the
+production frontend successfully. No timeouts were weakened.
+
+The broad non-quarantined browser run is NOT green: it was interrupted after
+2,142.1 seconds, beyond the CI 20-minute budget. Twenty-nine of 34 specs finished;
+`WalletConnection/sessionEnded.cy.ts` started and one case passed before the
+stall; specs 31-34 did not run. Six completed failures were observed: unstubbed
+metadata reads in Accessibility light/dark and directory navigation at two
+widths, plus Shell's loading marker and Theme's selected-tab color assertion.
+Minimal metadata fixtures were added in the two affected suites. A bounded
+four-spec rerun finishes with 30/34 cases passing and four failures: Accessibility
+loading markers in light/dark, Shell loading marker and Theme tab color. Directory
+navigation now passes both widths. These remaining failures block full browser
+acceptance; no base execution proved them pre-existing. ProfileNav and
+RouteLoading are unchanged from the target, but that alone is not a green base
+comparison. No additional full regression run or unrelated redesign was attempted.
+
+All final changed paths were reviewed inline using OCR 1.13.13 delegation rules,
+including tests excluded by OCR. No remaining newly introduced code-level finding
+was identified; broad browser failures and design/data/live acceptance limits
+remain open, not waived. GitNexus's remote index did not contain the new verifier;
+local pre-commit scope checking and direct import review constrain it to the
+profile browser runner. No remote CI was polled, triggered or retried.
+
+Native association readback includes MR !672 in issue #305's related merge
+requests, and the MR closing-issue set is empty. No branch association or closing
+directive was added. The issue stays open with status::In Progress and the MR
+stays Draft. Manual app-preview and production remain human release operations.

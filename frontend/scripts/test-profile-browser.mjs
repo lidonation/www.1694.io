@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { verifyProfileKeyboard } from './profile-keyboard.mjs';
 import { cpSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
@@ -68,6 +69,20 @@ const api = createHttpServer((req, res) => {
   });
   const voter = pathname.match(/^\/api\/dreps\/([^/]+)\/voter$/)?.[1];
   if (voter && records[voter]) return res.end(JSON.stringify(records[voter]));
+  const participation = pathname.match(
+    /^\/api\/dreps\/([^/]+)\/governance-participation$/,
+  )?.[1];
+  if (participation && records[participation] && participation !== option)
+    return res.end(
+      JSON.stringify({
+        participation: 41,
+        total_actions: 46,
+        non_participation: 5,
+        rate: 89.1304347826,
+        reason: null,
+        window: { kind: 'since_registration', registration_epoch: 500 },
+      }),
+    );
   res.statusCode = 404;
   if (voter === down) res.statusCode = 503;
   if (pathname === '/api/auth/session') res.statusCode = 401;
@@ -302,6 +317,7 @@ try {
     result.totalTests === 0
   )
     throw new Error('Profile browser suite failed');
+  await verifyProfileKeyboard(base, id);
 } finally {
   process.removeListener('exit', stop);
   stop();

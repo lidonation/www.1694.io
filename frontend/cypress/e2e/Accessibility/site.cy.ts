@@ -120,6 +120,10 @@ for (const theme of ['light', 'dark']) {
       for (const page of cases) {
         it(`${page.name}: whole-page axe, reference widths and text-spacing reflow`, () => {
           const api = Cypress.expose('backendUrl');
+          cy.intercept('GET', `${api}/dreps/*/metadata`, {
+            statusCode: 404,
+            body: {},
+          });
           if ('voter' in page) {
             cy.request('POST', `${api}/__profile-fixture`, {
               id,

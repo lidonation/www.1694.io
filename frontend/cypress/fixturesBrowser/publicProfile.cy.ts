@@ -45,34 +45,36 @@ describe('Public profile (#305)', () => {
         });
       });
     }
-  it('opens the treasury explanation with Enter and closes with Escape, returning focus', () => {
+  it('opens the treasury explanation and closes with Escape, returning focus', () => {
     cy.visit(publicProfilePath);
     cy.contains('41 of 46 actions').should('be.visible');
-    cy.get('button[aria-label="About Treasury withdrawals that passed"]')
-      .scrollIntoView()
-      .focus();
-    cy.press(Cypress.Keyboard.Keys.ENTER);
+    cy.get(
+      'main button[aria-label="About Treasury withdrawals that passed"]',
+    ).click();
     cy.get('[role="dialog"]')
-      .should('be.visible')
-      .and(
-        'contain',
-        'Each amount is the sum of the treasury withdrawals that were enacted',
-      );
+      .filter(':visible')
+      .should('contain', 'Each amount is the sum');
     cy.press(Cypress.Keyboard.Keys.ESC);
     cy.get('[role="dialog"]').should('not.exist');
     cy.get(
-      'button[aria-label="About Treasury withdrawals that passed"]',
+      'main button[aria-label="About Treasury withdrawals that passed"]',
     ).should('have.focus');
   });
   it('exposes definitions on keyboard focus', () => {
     cy.visit(publicProfilePath);
     cy.contains('41 of 46 actions').should('be.visible');
     cy.press(Cypress.Keyboard.Keys.TAB);
-    cy.get('button[aria-label="About Voting power"]').scrollIntoView().focus();
-    cy.contains('[role="tooltip"]', 'last epoch boundary').should('be.visible');
-    cy.get('button[aria-label="About Live stake"]').scrollIntoView().focus();
-    cy.contains('[role="tooltip"]', 'delegated to the DRep now').should(
-      'be.visible',
-    );
+    cy.get('main button[aria-label="About Voting power"]')
+      .scrollIntoView()
+      .focus();
+    cy.get('[role="tooltip"]')
+      .filter(':visible')
+      .should('contain', 'last epoch boundary');
+    cy.get('main button[aria-label="About Live stake"]')
+      .scrollIntoView()
+      .focus();
+    cy.get('[role="tooltip"]')
+      .filter(':visible')
+      .should('contain', 'delegated to the DRep now');
   });
 });
