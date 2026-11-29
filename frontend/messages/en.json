@@ -862,5 +862,43 @@
     "couldNotLoad": "We could not load this profile",
     "notesBadge": "Coming soon",
     "notesSoon": "{name}’s notes will be listed here. Their votes and delegation changes are on the Timeline."
+  },
+  "delegators": {
+    "title": "Delegators",
+    "address": "Stake address",
+    "amount": "Indexed voting power",
+    "since": "Delegating since",
+    "for": "Delegating for",
+    "profile": "Profile",
+    "voterPage": "Voter page",
+    "records": "{count, plural, one {# delegation record} other {# delegation records}}",
+    "epochs": "{count, plural, one {# epoch} other {# epochs}}",
+    "epoch": "Epoch {epoch}",
+    "unavailable": "Not available",
+    "countUnavailable": "Delegation count unavailable",
+    "loading": "Loading delegators…",
+    "sortBy": "Sort by",
+    "powerDesc": "Indexed power, high to low",
+    "powerAsc": "Indexed power, low to high",
+    "epochDesc": "Newest first",
+    "epochAsc": "Oldest first",
+    "errorTitle": "We could not load the delegators",
+    "errorBody": "The data source did not respond. The rest of this profile is not affected.",
+    "retry": "Try again",
+    "emptyTitle": "Nobody delegates to this DRep yet",
+    "emptyBody": "Stake addresses appear here when their delegation is indexed.",
+    "pageEmpty": "There are no records on this page",
+    "pageEmptyBody": "The list may have changed. Return to the first page to see the available records.",
+    "firstPage": "Go to first page",
+    "amountHelp": "Amounts are indexed voting-power snapshots, not amounts recorded at delegation. Missing delegation dates and epochs are shown as not available.",
+    "idControls": {
+      "copy": "Copy address",
+      "copied": "Copied",
+      "copyFor": "Copy stake address {name}",
+      "copyFullFor": "Copy full stake address {name}",
+      "copiedFor": "Copied stake address {name}",
+      "showFor": "Show full stake address {name}",
+      "title": "Full stake address"
+    }
   }
 }

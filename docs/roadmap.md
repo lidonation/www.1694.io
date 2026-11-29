@@ -6,6 +6,8 @@ This document tracks the iterative loops of Spec-Driven Development for the 1694
 
 ### In Progress
 
+- **Delegators (#308, blocked Draft)**: Shared table/cards, stake-address copy and voter links, URL paging/sorting and recovery implemented. Authoritative epoch/date and server epoch sorting, amount semantics sign-off and live-chain acceptance remain blocked. No deployment. See [contract](implementation/308-delegators.md).
+
 - **Note read access (#338)**: Session-only global feed and single-note permissions, current chain delegation, claimed-profile ownership, readable totals and ten-note cursor pages implemented for release review. Provider failures withhold restricted notes explicitly. Global UI/summary and other note routes remain separate tickets; not deployed. See [read contract](implementation/338-note-read-access.md).
 
 - **DRep timeline API (#321)**: Whole-epoch event paging, strict epoch cursors, session-derived note previews, record boundaries, origins, exact daily bundles and unfiltered figures implemented for release review. Historical per-wallet stake changes, complete timeline freshness/history and live acceptance remain blocked; not deployed. See [contract and limitations](implementation/321-timeline-api.md).

@@ -22,6 +22,8 @@ changes.
 
 ### Added
 
+- Responsive Delegators table/cards, URL heading sorting and history-aware pagination, full-address copy, localized durations and distinct loading/empty/retry states (#308). Authoritative delegation dates/epochs, server epoch ordering and amount semantics remain blocked; Draft only.
+
 - DRep timeline record bounds, reader-visible counts, chain origins and anchors, exact daily bundles and unfiltered activity figures (#321). Historical stake changes and whole-timeline freshness remain unavailable; this work is not rollout-ready.
 
 - Seven browser-only site preferences share one validated sparse versioned entry, blocked-storage memory/retry/reset and cross-tab updates; header theme and language use the same store (#323).

@@ -1,3 +1,4 @@
+import type { Delegators } from '../../../types/api';
 import axiosInstance from '../axiosInstance';
 
 export const getDRepDelegators = async (
@@ -6,9 +7,12 @@ export const getDRepDelegators = async (
   perPage?: number,
   sort?: string,
   order?: string,
-) => {
-  const response = await axiosInstance.get(`dreps/${voterId}/delegators`, {
-    params: { page, perPage, sort, order },
-  });
+): Promise<Delegators> => {
+  const response = await axiosInstance.get<Delegators>(
+    `dreps/${voterId}/delegators`,
+    {
+      params: { page, perPage, sort, order },
+    },
+  );
   return response.data;
 };
