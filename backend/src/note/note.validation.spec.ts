@@ -50,29 +50,23 @@ describe('NoteController request validation', () => {
   beforeEach(() => vi.clearAllMocks());
 
   describe('GET /notes/all', () => {
-    it('reads stakeKeys as axios serialises them (bracket keys)', async () => {
+    it('ignores forged identities in bracket keys', async () => {
       await http()
         .get(
-          '/notes/all?stakeKeys%5BstakeKey%5D=e0abc&stakeKeys%5BstakeKeyBech32%5D=stake1u&currentNoteCursor=12',
+          '/notes/all?stakeKeys%5BstakeKey%5D=owner&stakeKeys%5BstakeKeyBech32%5D=stake1u&currentNoteCursor=12',
         )
         .expect(200);
-      expect(voterService.getAdaHolderCurrentDelegation).toHaveBeenCalledWith(
-        'e0abc',
-      );
+      expect(voterService.getAdaHolderCurrentDelegation).not.toHaveBeenCalled();
       expect(noteService.getAllNotes).toHaveBeenCalledWith(
-        'stake1u',
-        { drep_id: 'd' },
+        undefined,
         12,
         undefined,
       );
     });
-
     it('works with no query at all', async () => {
       await http().get('/notes/all').expect(200);
-      expect(voterService.getAdaHolderCurrentDelegation).not.toHaveBeenCalled();
       expect(noteService.getAllNotes).toHaveBeenCalledWith(
         undefined,
-        null,
         undefined,
         undefined,
       );
@@ -89,7 +83,7 @@ describe('NoteController request validation', () => {
 
   it('GET /notes/:id/single validates the id', async () => {
     await http().get('/notes/5/single').expect(200);
-    expect(noteService.getSingleNote).toHaveBeenCalledWith('5');
+    expect(noteService.getSingleNote).toHaveBeenCalledWith('5', undefined);
     const res = await http().get('/notes/abc/single').expect(400);
     expectValidationError(res.body, 'param', 'id');
   });

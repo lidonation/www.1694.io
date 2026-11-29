@@ -24,8 +24,9 @@ export const useGetNotesQuery = ({
     isFetching,
     isPlaceholderData: isPreviousData,
   } = useQuery({
+    // Wallet keys stay in the cache key only, so readers never share a page.
     queryKey: [QUERY_KEYS.getNotesKey, stakeKeys, currentNote, request],
-    queryFn: async () => await getNotes(stakeKeys, currentNote, request),
+    queryFn: async () => await getNotes(currentNote, request),
     refetchOnWindowFocus: false,
     placeholderData: (previousData) => previousData,
   });

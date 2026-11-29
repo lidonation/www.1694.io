@@ -90,6 +90,7 @@ describe('DRep timeline: PostgreSQL and real optional session over HTTP', () => 
   });
   beforeEach(async () => {
     await db.query(`TRUNCATE dreps,drep,signature,drep_delegators,note,proposals,proposal_metadata,proposal_votes,drep_timeline_event,sync_state;
+      INSERT INTO drep (id) VALUES (1);
       INSERT INTO dreps VALUES ('drep','',null),('other','','{"json_metadata":{"body":{"givenName":{"@value":"Other DRep"}}}}');
       INSERT INTO signature (id,"drepId","voterId",drep_bech32,"stakeKey") VALUES (1,1,'drep','drep','owner'),(2,null,null,null,'follower'),(3,null,null,null,'elsewhere');
       INSERT INTO drep_delegators VALUES ('drep','follower',now()),('other','elsewhere',now());
