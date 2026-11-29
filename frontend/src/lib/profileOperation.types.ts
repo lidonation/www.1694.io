@@ -18,6 +18,7 @@ export type ProfileOperation = ProfileDraftScope & {
   url: string;
   metadataHash: string;
   draftSavedAt: number;
+  draftRevision?: string;
   startedAt: number;
   updatedAt: number;
   state: ProfileOperationState;
