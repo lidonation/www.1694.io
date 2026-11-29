@@ -17,7 +17,8 @@
     "test:feedback-browser": "node scripts/test-feedback-browser.mjs",
     "test:directory-browser": "node scripts/test-directory-browser.mjs",
     "test:directory-preview": "node scripts/check-directory-preview.mjs",
-    "test:profile-browser": "node scripts/test-profile-browser.mjs"
+    "test:profile-browser": "node scripts/test-profile-browser.mjs",
+    "test:profile-edit-browser": "node scripts/test-profile-edit-browser.mjs"
   },
   "dependencies": {
     "@emotion/cache": "11.14.0",

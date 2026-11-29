@@ -1,5 +1,5 @@
 'use client';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useWallet } from '@/context/globalContext';
@@ -7,11 +7,11 @@ import { useProfileOwnership } from '@/hooks/useProfileOwnership';
 import UpdateProfileStep2 from '@/components/organisms/UpdateProfileStep2';
 export default function Page() {
   const {
-    currentLocale,
     user: {
       dRepClaimInfo: { dRepIDToClaimBech32 },
     },
   } = useWallet();
+  const currentLocale = useLocale();
   const t = useTranslations('profileEdit');
   const ownership = useProfileOwnership(dRepIDToClaimBech32 ?? '');
   const router = useRouter();

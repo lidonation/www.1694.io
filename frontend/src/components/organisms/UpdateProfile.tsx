@@ -1,5 +1,5 @@
 'use client';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   useFieldArray,
@@ -95,7 +95,6 @@ function ProfileEditForm({
   draft: ReturnType<typeof useProfileDraft>;
 }) {
   const {
-    currentLocale,
     user: {
       dRepClaimInfo: {
         dRepIDToClaimBech32,
@@ -104,6 +103,7 @@ function ProfileEditForm({
       },
     },
   } = useWallet();
+  const currentLocale = useLocale();
   const t = useTranslations('profileEdit');
   const published = useMemo(
     () => profileValuesFromMetadata(dRepToBeClaimedJsonLd),
@@ -143,10 +143,11 @@ function ProfileEditForm({
     name: 'references',
   });
   const { markSaved } = useUnsavedChanges({ dirty: isDirty, work: 'profile' });
+  const { markUnsaved, markUnchanged } = draft;
   useEffect(() => {
-    if (isDirty) draft.markUnsaved();
-    else draft.markUnchanged();
-  }, [isDirty, draft.markUnsaved, draft.markUnchanged]);
+    if (isDirty) markUnsaved();
+    else markUnchanged();
+  }, [isDirty, markUnsaved, markUnchanged]);
   useEffect(() => {
     if (window.location.hash === '#profile-links') {
       linksHeading.current?.focus();
@@ -315,6 +316,10 @@ function ProfileEditForm({
       </Field>
     );
   };
+  let draftStatus = t('noChanges');
+  if (draft.savedAt) draftStatus = t('savedAt', { time });
+  if (isDirty) draftStatus = t('unsaved');
+  if (draft.state === 'failed') draftStatus = t('saveFailed');
   return (
     <div className="text-text-primary mx-auto flex w-full max-w-3xl min-w-0 flex-col gap-6 px-4 py-6 md:px-6">
       <header className="flex min-w-0 flex-col gap-2">
@@ -329,13 +334,7 @@ function ProfileEditForm({
           aria-label={t('draftStatus')}
           className="type-body-small"
         >
-          {draft.state === 'failed'
-            ? t('saveFailed')
-            : isDirty
-              ? t('unsaved')
-              : draft.savedAt
-                ? t('savedAt', { time })
-                : t('noChanges')}
+          {draftStatus}
         </p>
         {draft.state === 'failed' && (
           <div>

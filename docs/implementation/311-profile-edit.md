@@ -30,3 +30,21 @@ No exclusions supplied during the question window. Preserve duplicate labels as 
 - Direct Edit entry without a selected/restored DRep now offers the account's own and claimed profiles instead of silently choosing the wallet DRep. Explicit edit entry points still initialize the selected ID. This required removing only the wallet-ID fallback in `initializeUpdate`.
 - New editor, validation and access copy uses `profileEdit` in all six message catalogs. The five non-English catalogs are draft translations; native-speaker/community review remains #317.
 - Production browser tests exercise the real route with deterministic session, ownership, policy and published-metadata responses. Fixtures choose their DRep explicitly and clear IndexedDB before each new document. No real wallet, upload or transaction is used.
+- Review fixes: removed nested draft-status conditionals; hidden bio is preserved verbatim rather than validated as an invisible, unfocusable Edit field. Its Advanced/publication validation remains with #312/#302. The schema still validates every field this page edits.
+- Browser review found that the wallet context's legacy `currentLocale` stays `en` on `/de/`. The Edit form, profile layout and proof redirect now use next-intl's active locale directly, and profile initialization recognizes the update route without relying on that stale context value. The legacy Links redirect also runs at layout entry, even while access/profile selection hides route children.
+
+## Verification commands
+
+Run in `frontend/`:
+
+```sh
+pnpm format
+pnpm lint
+pnpm typecheck
+pnpm test --maxWorkers=6
+pnpm test:profile-edit-browser
+```
+
+The browser command builds production assets, starts its own loopback server on a free port and runs only `WalletConnection/editProfile.cy.ts`. It stops that server on completion. The fixture API is intercepted in the browser, never a real session or uploaded picture. `PROFILE_EDIT_REUSE_BUILD=1` is for diagnostics against an unchanged existing build only.
+
+No new environment variables, deployments or manually triggered CI jobs are required for this MR. Preview/production deployment jobs are release-wide and remain untouched. Real-wallet, IPFS, native screen-reader and native-speaker acceptance stays with #318/#317. Penpot pixel parity remains unverified because its API timed out. Local Node is 24.22.1, not the repository's requested 26.13.1.

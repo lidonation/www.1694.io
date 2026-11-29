@@ -1095,7 +1095,7 @@ const AccountGlobalProvider: React.FC<
     initializedUpdateTarget.current = target;
   });
   useEffect(() => {
-    if (!pathname.includes(`/${currentLocale}/dreps/workflow/profile/update`)) {
+    if (!pathname.includes('/dreps/workflow/profile/update')) {
       initializedUpdateTarget.current = null;
       return;
     }

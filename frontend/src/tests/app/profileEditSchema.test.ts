@@ -129,3 +129,18 @@ test('a single draft keeps references, optional metadata, and its local image', 
   expect(result.image).toBe(image);
   expect(result.values.paymentAddress).toBe('');
 });
+
+test('Edit leaves bio and other advanced metadata untouched, including historical over-limit bio', () => {
+  const base = {
+    givenName: 'Published',
+    bio: 'a'.repeat(policy.bioCharacters + 1),
+    custom: 'kept',
+  };
+  const data = createProfileEditSchema(policy, 0).parse(
+    profileEditDefaults(base),
+  );
+  expect(
+    profileEditContent(base, { ...profileEditDefaults(base), ...data }).values
+      .bio,
+  ).toBe(base.bio);
+});

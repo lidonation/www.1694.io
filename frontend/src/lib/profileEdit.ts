@@ -50,48 +50,50 @@ export function createProfileEditSchema(
         (value) => value.length <= max,
         `Must be at most ${max} UTF-16 characters`,
       );
-  return createProfileFormSchema(limits).extend({
-    profileName: limited(limits.nameCharacters)
-      .transform((value) => value.trim())
-      .pipe(z.string().min(1, 'Profile name is required')),
-    paymentAddress: z
-      .string()
-      .optional()
-      .refine(
-        (value) => isProfilePaymentAddress(value ?? '', network),
-        'Enter a receiving payment address for the current network',
-      ),
-    profileUrl: z
-      .any()
-      .optional()
-      .superRefine((value: unknown, ctx) => {
-        if (!(value instanceof Blob)) return;
-        if (!limits.imageMimeTypes.includes(value.type))
-          ctx.addIssue({
-            code: 'custom',
-            message: 'Choose a JPG or PNG image',
-          });
-        if (value.size > limits.imageBytes)
-          ctx.addIssue({
-            code: 'custom',
-            message: `Image must be at most ${limits.imageBytes} bytes`,
-          });
-      }),
-    references: z
-      .array(
-        z.object({
-          label: limited(limits.linkLabelCharacters).refine(
-            (value) => !!value.trim(),
-            'Link label is required',
-          ),
-          uri: limited(limits.linkUrlCharacters).refine(
-            (value) => isProfileLink(value, limits.urlSchemes),
-            'Use an absolute https:// or ipfs:// URL without credentials',
-          ),
+  return createProfileFormSchema(limits)
+    .omit({ profileBio: true })
+    .extend({
+      profileName: limited(limits.nameCharacters)
+        .transform((value) => value.trim())
+        .pipe(z.string().min(1, 'Profile name is required')),
+      paymentAddress: z
+        .string()
+        .optional()
+        .refine(
+          (value) => isProfilePaymentAddress(value ?? '', network),
+          'Enter a receiving payment address for the current network',
+        ),
+      profileUrl: z
+        .unknown()
+        .optional()
+        .superRefine((value: unknown, ctx) => {
+          if (!(value instanceof Blob)) return;
+          if (!limits.imageMimeTypes.includes(value.type))
+            ctx.addIssue({
+              code: 'custom',
+              message: 'Choose a JPG or PNG image',
+            });
+          if (value.size > limits.imageBytes)
+            ctx.addIssue({
+              code: 'custom',
+              message: `Image must be at most ${limits.imageBytes} bytes`,
+            });
         }),
-      )
-      .max(limits.linksPerKind, `Use at most ${limits.linksPerKind} links`),
-  });
+      references: z
+        .array(
+          z.object({
+            label: limited(limits.linkLabelCharacters).refine(
+              (value) => !!value.trim(),
+              'Link label is required',
+            ),
+            uri: limited(limits.linkUrlCharacters).refine(
+              (value) => isProfileLink(value, limits.urlSchemes),
+              'Use an absolute https:// or ipfs:// URL without credentials',
+            ),
+          }),
+        )
+        .max(limits.linksPerKind, `Use at most ${limits.linksPerKind} links`),
+    });
 }
 
 export function profileEditDefaults(
@@ -128,7 +130,10 @@ export function profileEditContent(
   base: ProfileDraftValues,
   data: ProfileEditInput,
 ): { values: ProfileDraftValues; image: Blob | null } {
-  const content = profileFormDraft(base, data);
+  const content = profileFormDraft(base, {
+    ...data,
+    profileBio: typeof base.bio === 'string' ? base.bio : undefined,
+  });
   return {
     ...content,
     values: {

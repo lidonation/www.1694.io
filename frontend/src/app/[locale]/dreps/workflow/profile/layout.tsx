@@ -1,7 +1,8 @@
 'use client';
 import SetupProgressBar from '@/components/atoms/SetupProgressBar';
 import React, { useEffect, useRef } from 'react';
-import { usePathname } from 'next/navigation';
+import { useLocale } from 'next-intl';
+import { usePathname, useRouter } from 'next/navigation';
 import { useProfileUnsavedChanges } from '@/hooks/useProfileUnsavedChanges';
 import BreadCrumbs from '@/components/molecules/BreadCrumbs';
 import { useWallet } from '@/context/globalContext';
@@ -17,12 +18,19 @@ const Layout = ({ children }: Props) => {
     user: {
       dRepClaimInfo: { dRepIDToClaimBech32 },
     },
-    currentLocale,
     setUserInfo,
   } = useWallet();
   // Only the first new-profile render starts the claim; a ref avoids a re-render.
   const hasStartedClaim = useRef(false);
+  const currentLocale = useLocale();
+  const router = useRouter();
   const pathname = usePathname();
+  useEffect(() => {
+    if (pathname.endsWith('/update/step3'))
+      router.replace(
+        `/${currentLocale}/dreps/workflow/profile/update/step1#profile-links`,
+      );
+  }, [pathname, currentLocale, router]);
 
   const guardEvents = useProfileUnsavedChanges(
     !pathname.includes('/profile/success') &&

@@ -4,6 +4,10 @@ import { renderUi } from '../components/ui/helpers';
 import SetupProgressBar, { STEPS } from '@/components/atoms/SetupProgressBar';
 import LegacyLinks from '@/app/[locale]/dreps/workflow/profile/update/step3/page';
 import ProofPage from '@/app/[locale]/dreps/workflow/profile/update/step2/page';
+vi.mock('next-intl', async (original) => ({
+  ...(await original<typeof import('next-intl')>()),
+  useLocale: () => 'de',
+}));
 const s = vi.hoisted(() => ({
   redirect: vi.fn(),
   replace: vi.fn(),

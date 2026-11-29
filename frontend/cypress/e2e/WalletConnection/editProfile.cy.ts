@@ -116,12 +116,12 @@ describe('Unified profile editor, isolated API', () => {
     cy.get('nav[aria-label="Breadcrumb"] a[href="/de/dreps"]').should('exist');
   });
   it('ownership failure never mounts an editor', () => {
-    setup();
+    const onBeforeLoad = setup();
     cy.intercept('GET', `${api()}/dreps/verify-ownership*`, {
       result: false,
       signatures: [],
     });
-    cy.visit(edit);
+    cy.visit(edit, { onBeforeLoad });
     cy.contains('h1', 'You cannot edit this profile').should('be.visible');
     cy.get('#profile_form').should('not.exist');
   });

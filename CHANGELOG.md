@@ -22,6 +22,8 @@ changes.
 
 ### Added
 
+- Unified owner Edit profile: details and links on one page, shared-limit validation, optional payment without a wallet default, scoped save/restore/discard, two-step progress, fresh owner access, active-locale redirects and unsaved-work protection. Draft translations in all six locales; live wallet and community acceptance remain open (#311).
+
 - DRep timeline record bounds, reader-visible counts, chain origins and anchors, exact daily bundles and unfiltered activity figures (#321). Historical stake changes and whole-timeline freshness remain unavailable; this work is not rollout-ready.
 
 - Seven browser-only site preferences share one validated sparse versioned entry, blocked-storage memory/retry/reset and cross-tab updates; header theme and language use the same store (#323).
