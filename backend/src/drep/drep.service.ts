@@ -811,16 +811,19 @@ export class DrepService {
     }
   }
 
-  async saveMetadata(metadata: any) {
+  async saveMetadata(metadata: unknown) {
     // Create a new metadata record in IPFS
     const { ipfs_hash, state } = await this.saveMetadataToIPFS(metadata);
     return { content: ipfs_hash, state };
   }
 
-  async saveMetadataToIPFS(metadata: JsonLd): Promise<IPFSResponse> {
+  async saveMetadataToIPFS(metadata: unknown): Promise<IPFSResponse> {
     try {
       return await this.ipfsService.uploadAttachmentToIPFS(
-        Buffer.from(JSON.stringify(metadata)),
+        Buffer.from(
+          typeof metadata === 'string' ? metadata : JSON.stringify(metadata),
+          'utf8',
+        ),
       );
     } catch (error) {
       console.error(error);

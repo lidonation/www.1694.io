@@ -25,12 +25,55 @@ export const validateMetadataSchema = z.object({
 
 export type ValidateMetadataDTO = z.infer<typeof validateMetadataSchema>;
 
-/**
- * Body of POST /dreps/metadata/save: `{ metadata: <JSON-LD document> }`.
- * The document itself is kept as sent (it is hashed and pinned verbatim).
- */
-export const saveMetadataSchema = z.object({
-  metadata: profileMetadataSchema,
-});
+// Prepared text is validated as metadata but pinned without reserialization.
+// Legacy object callers (including vote rationales) keep their existing shape.
+export const saveMetadataSchema = z
+  .object({
+    metadata: profileMetadataSchema.optional(),
+    metadataText: z.string().max(PROFILE_LIMITS.metadataBytes).optional(),
+  })
+  .superRefine((input, ctx) => {
+    if ((input.metadata === undefined) === (input.metadataText === undefined)) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'Send metadata or metadataText, not both',
+        path: ['metadata'],
+      });
+      return;
+    }
+    if (input.metadataText !== undefined) {
+      if (
+        Buffer.byteLength(input.metadataText, 'utf8') >
+        PROFILE_LIMITS.metadataBytes
+      ) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['metadataText'],
+          message: 'Metadata file is too large',
+        });
+        return;
+      }
+      try {
+        const result = profileMetadataSchema.safeParse(
+          JSON.parse(input.metadataText),
+        );
+        if (!result.success)
+          ctx.addIssue({
+            code: 'custom',
+            path: ['metadataText'],
+            message: 'Invalid metadata document',
+          });
+      } catch {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['metadataText'],
+          message: 'Invalid JSON',
+        });
+      }
+    }
+  })
+  .transform(({ metadata, metadataText }) => ({
+    metadata: metadataText ?? metadata ?? z.NEVER,
+  }));
 
 export type SaveMetadataInput = z.infer<typeof saveMetadataSchema>;

@@ -14,6 +14,7 @@
   "dreps/workflow/notes/new/page.tsx",
   "dreps/workflow/profile/new/page.tsx",
   "dreps/workflow/profile/success/page.tsx",
+  "dreps/workflow/profile/update/hosting/page.tsx",
   "dreps/workflow/profile/update/step1/page.tsx",
   "dreps/workflow/profile/update/step2/page.tsx",
   "dreps/workflow/profile/update/step3/page.tsx",

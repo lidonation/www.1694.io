@@ -10,7 +10,7 @@ export const STEPS = [
 export default function SetupProgressBar() {
   const t = useTranslations('profileEdit');
   const pathname = usePathname();
-  const active = pathname.endsWith('/step4') ? 2 : 1;
+  const active = /\/(step4|hosting)$/.test(pathname) ? 2 : 1;
   return (
     <nav
       aria-label={t('progress')}

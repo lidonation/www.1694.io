@@ -1,193 +1,233 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
-import SubmitMetadataModal from '@/components/atoms/SubmitMetadataModal';
+import { NextIntlClientProvider } from 'next-intl';
+import { createAgent } from '@ui-sdk/react/agent';
+import messages from '../../../messages/en.json';
+import { ProfileHosting } from '@/lib/profileHosting';
+import { ProfileHostingView } from '@/components/profile/ProfileHostingView';
 
-const s = vi.hoisted(() => ({
-  upload: vi.fn(),
-  sign: vi.fn(),
-  save: vi.fn(),
-  download: vi.fn(),
-  draft: null as null | Record<string, unknown>,
-}));
-vi.mock('@/services/requests/postAttachmentToIPFS', () => ({
-  postAddAttachmentToIPFS: s.upload,
-}));
-vi.mock('@/hooks/useProfileDraft', () => ({
-  useProfileDraft: () => ({ draft: s.draft, ready: true, save: s.save }),
-}));
-vi.mock('@/lib/jsonutils', () => ({ downloadJson: s.download }));
-vi.mock('@/context/globalContext', () => ({
-  useWallet: () => ({
-    user: { dRepClaimInfo: {}, dRepProfilesClaimed: [] },
-    wallet: {},
-    loginSignTransaction: s.sign,
-  }),
-}));
-vi.mock('@/context/globalNotificationContext', () => ({
-  useGlobalNotifications: () => ({
-    addErrorAlert: vi.fn(),
-    addSuccessAlert: vi.fn(),
-  }),
-}));
-vi.mock('@/components/atoms/modal/ModalWrapper', () => ({
-  ModalWrapper: ({ children }) => <div>{children}</div>,
-}));
-
-const values = { givenName: 'Ada', objectives: 'Decentralise' };
-const mount = () =>
-  render(
-    <SubmitMetadataModal
-      onClose={vi.fn()}
-      onSuccessfulSubmit={vi.fn()}
-      metadataType="drepUpdate"
-      drepId="drep1x"
-    />,
-  );
-const downloaded = async () => {
-  fireEvent.click((await screen.findByAltText('download')).closest('button')!);
-  return s.download.mock.calls.at(-1)![0];
-};
-
-beforeEach(() => {
-  vi.clearAllMocks();
-  s.upload.mockResolvedValue({ ipfs_hash: 'bafyPicture' });
-  s.save.mockResolvedValue({});
-});
-
-test('the file to publish is built from the draft without asking the wallet to sign', async () => {
-  s.draft = { values, baseHash: 'base' };
-  mount();
-  const document = await downloaded();
-  expect(document.body).toMatchObject({
-    givenName: 'Ada',
-    objectives: 'Decentralise',
-  });
-  expect(document.authors).toEqual([]);
-  expect(s.sign).not.toHaveBeenCalled();
-  expect(s.upload).not.toHaveBeenCalled();
-});
-
-test('a new picture is uploaded only by the explicit action, once, before the file exists', async () => {
-  const image = new File(['picture'], 'me.png', { type: 'image/png' });
-  s.draft = { values, image, baseHash: 'base' };
-  mount();
-  const prepare = await screen.findByRole('button', {
-    name: 'Upload picture and prepare file',
-  });
-  expect(screen.getByText(/uploads it to IPFS/)).toBeVisible();
-  expect(screen.queryByAltText('download')).toBeNull();
-  expect(s.upload).not.toHaveBeenCalled();
-
-  fireEvent.click(prepare);
-  fireEvent.click(prepare);
-  const document = await downloaded();
-  expect(s.upload).toHaveBeenCalledOnce();
-  expect(document.body.image.contentUrl).toMatch(/\/ipfs\/bafyPicture$/);
-  expect(document.body.image.sha256).toMatch(/^[0-9a-f]{64}$/);
-  expect(document.body.image['@type']).toBe('ImageObject');
-  // The draft now points at the upload instead of holding the file.
-  await waitFor(() => expect(s.save).toHaveBeenCalledOnce());
-  expect(s.save.mock.calls[0][0].values.image.contentUrl).toBe(
-    document.body.image.contentUrl,
-  );
-  expect(s.save.mock.calls[0][0]).not.toHaveProperty('image');
-});
-
-test('with no draft there is nothing to publish', async () => {
-  s.draft = null;
-  mount();
-  expect(await screen.findByRole('status')).toHaveTextContent(
-    'No changes to publish.',
-  );
-});
-
-test('review handoff downloads the exact reviewed bytes, not a rebuilt draft', async () => {
-  s.draft = { values, baseHash: 'base' };
-  const reviewed = {
-    body: { givenName: 'Reviewed', extra: { nested: [1, 2] } },
-    authors: [],
+function setup(image?: Blob) {
+  const deps = {
+    current: () => true,
+    build: vi.fn(async (values) => ({ body: values, authors: [] })),
+    image: vi.fn(async () => ({
+      '@type': 'ImageObject' as const,
+      contentUrl: 'https://host.test/picture',
+      sha256: 'abc',
+    })),
+    upload: vi.fn(async () => 'https://host.test/metadata'),
+    check: vi.fn(async () => ({ valid: true })),
   };
-  render(
-    <SubmitMetadataModal
-      onClose={vi.fn()}
-      onSuccessfulSubmit={vi.fn()}
-      metadataType="drepUpdate"
-      drepId="drep1x"
-      data={{ jsonld: reviewed, jsonHash: 'reviewed-hash' }}
-    />,
-  );
-  expect(await downloaded()).toEqual(reviewed);
-  expect(s.upload).not.toHaveBeenCalled();
-});
-
-test('a reviewed picture upload keeps the reviewed envelope and leaves the saved draft intact', async () => {
-  s.draft = {
-    values,
-    image: new File(['picture'], 'me.png', { type: 'image/png' }),
-    baseHash: 'base',
-  };
-  const reviewed = {
-    '@context': { custom: 'https://example.org/context' },
-    body: { givenName: 'Reviewed', custom: { nested: [1, 2] } },
-    authors: [],
-  };
-  render(
-    <SubmitMetadataModal
-      onClose={vi.fn()}
-      onSuccessfulSubmit={vi.fn()}
-      metadataType="drepUpdate"
-      drepId="drep1x"
-      data={{ jsonld: reviewed, jsonHash: 'pending-picture' }}
-    />,
-  );
-  expect(s.upload).not.toHaveBeenCalled();
-  fireEvent.click(
-    await screen.findByRole('button', {
-      name: 'Upload picture and prepare file',
-    }),
-  );
-  const document = await downloaded();
-  expect(document['@context']).toEqual(reviewed['@context']);
-  expect(document.body.custom).toEqual(reviewed.body.custom);
-  expect(document.body.givenName).toBe('Reviewed');
-  expect(document.body.image.contentUrl).toMatch(/\/ipfs\/bafyPicture$/);
-  expect(s.save).not.toHaveBeenCalled();
-});
-
-test('a reviewed picture upload defines the image term in an explicit source context', async () => {
-  s.draft = {
-    values,
-    image: new File(['picture'], 'me.png', { type: 'image/png' }),
-    baseHash: 'base',
-  };
-  const reviewed = {
-    '@context': {
-      CIP119: 'https://example.org/cip119#',
-      body: {
-        '@id': 'CIP119:body',
-        '@context': { givenName: 'CIP119:givenName' },
-      },
+  const flow = new ProfileHosting(
+    {
+      values: { givenName: 'Ada', objectives: 'Decentralise' },
+      image,
+      baseHash: null,
+      savedAt: 1,
     },
-    body: { givenName: 'Reviewed' },
-    authors: [],
-  };
-  render(
-    <SubmitMetadataModal
-      onClose={vi.fn()}
-      onSuccessfulSubmit={vi.fn()}
-      metadataType="drepUpdate"
-      drepId="drep1x"
-      data={{ jsonld: reviewed, jsonHash: 'pending-picture' }}
-    />,
+    deps,
   );
+  const onContinue = vi.fn();
+  const mount = (props = {}) =>
+    render(
+      <NextIntlClientProvider locale="en" messages={messages}>
+        <ProfileHostingView
+          flow={flow}
+          drepId="drep1example"
+          network={0}
+          networkName="Preview"
+          storageKey="test-scope"
+          newPicture={!!image}
+          onContinue={onContinue}
+          {...props}
+        />
+      </NextIntlClientProvider>,
+    );
+  return { deps, flow, mount, onContinue };
+}
+beforeEach(() => {
+  sessionStorage.clear();
+  vi.clearAllMocks();
+});
+const chooseSelf = () =>
+  fireEvent.click(screen.getByRole('radio', { name: 'Use my own URL' }));
+test('both choices disclose the new image before requests; failed image offers no file', async () => {
+  const { deps, mount } = setup(new Blob(['image']));
+  deps.image.mockRejectedValueOnce(new Error('failed'));
+  mount();
+  expect(screen.getByText(messages.profileHosting.pictureNotice)).toBeVisible();
+  expect(deps.image).not.toHaveBeenCalled();
+  chooseSelf();
+  expect(screen.getByText(messages.profileHosting.pictureNotice)).toBeVisible();
+  expect(
+    screen.getByRole('button', { name: 'Download metadata' }),
+  ).toBeDisabled();
   fireEvent.click(
-    await screen.findByRole('button', {
-      name: 'Upload picture and prepare file',
+    screen.getByRole('button', { name: 'Prepare metadata file' }),
+  );
+  expect(
+    await screen.findByText(messages.profileHosting.states['image-error']),
+  ).toBeVisible();
+  expect(deps.build).not.toHaveBeenCalled();
+  expect(
+    screen.getByRole('button', { name: 'Download metadata' }),
+  ).toBeDisabled();
+  fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+  await waitFor(() =>
+    expect(
+      screen.getByRole('button', { name: 'Download metadata' }),
+    ).toBeEnabled(),
+  );
+  expect(deps.build).toHaveBeenCalledWith(
+    expect.objectContaining({
+      image: expect.objectContaining({
+        contentUrl: 'https://host.test/picture',
+        sha256: 'abc',
+      }),
+    }),
+    undefined,
+  );
+});
+test('unchanged picture has no notice or upload; matching URL gates a complete signing handoff', async () => {
+  const { deps, flow, mount, onContinue } = setup();
+  mount();
+  expect(screen.queryByText(messages.profileHosting.pictureNotice)).toBeNull();
+  chooseSelf();
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Prepare metadata file' }),
+  );
+  await waitFor(() =>
+    expect(
+      screen.getByRole('button', { name: 'Download metadata' }),
+    ).toBeEnabled(),
+  );
+  expect(deps.image).not.toHaveBeenCalled();
+  expect(deps.upload).not.toHaveBeenCalled();
+  const next = screen.getByRole('button', { name: 'Continue to signing' });
+  expect(next).toBeDisabled();
+  fireEvent.input(screen.getByLabelText('Metadata URL'), {
+    target: { value: 'https://public.test/m.jsonld' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Check URL' }));
+  await waitFor(() => expect(next).toBeEnabled());
+  fireEvent.click(next);
+  expect(onContinue).toHaveBeenCalledWith({
+    ...flow.snapshot().file,
+    url: 'https://public.test/m.jsonld',
+    drepId: 'drep1example',
+    network: 0,
+  });
+  fireEvent.input(screen.getByLabelText('Metadata URL'), {
+    target: { value: 'https://public.test/changed' },
+  });
+  expect(next).toBeDisabled();
+});
+test('401 keeps the scoped URL for recovery but never enables signing', async () => {
+  const { deps, mount } = setup();
+  deps.check.mockRejectedValue({ response: { status: 401 } });
+  mount();
+  chooseSelf();
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Prepare metadata file' }),
+  );
+  await waitFor(() =>
+    expect(
+      screen.getByRole('button', { name: 'Download metadata' }),
+    ).toBeEnabled(),
+  );
+  fireEvent.input(screen.getByLabelText('Metadata URL'), {
+    target: { value: 'https://public.test/m.jsonld' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Check URL' }));
+  expect(
+    await screen.findByText(messages.profileHosting.states.session),
+  ).toBeVisible();
+  expect(screen.getByLabelText('Metadata URL')).toHaveValue(
+    'https://public.test/m.jsonld',
+  );
+  expect(sessionStorage.getItem('test-scope')).toBe(
+    'https://public.test/m.jsonld',
+  );
+  expect(
+    screen.getByRole('button', { name: 'Continue to signing' }),
+  ).toBeDisabled();
+});
+test('agent finds named controls and can edit the URL through the SDK callback', async () => {
+  const agent = createAgent();
+  const { mount } = setup();
+  mount();
+  chooseSelf();
+  const entries = agent
+    .snapshot()
+    .filter((e) => !e.offPage && e.component !== 'more');
+  for (const e of entries) expect(e.label).toBeTruthy();
+  const result = await act(async () =>
+    agent.act({
+      steps: [
+        {
+          ref: 'Metadata URL',
+          action: 'setValue',
+          args: ['https://public.test/agent'],
+        },
+      ],
     }),
   );
-  const document = await downloaded();
-  const terms = document['@context'].body['@context'];
-  expect(terms.givenName).toBe('CIP119:givenName');
-  expect(terms.image['@id']).toBe('CIP119:image');
-  expect(document.body.image.contentUrl).toMatch(/\/ipfs\/bafyPicture$/);
+  expect(result.ok).toBe(true);
+  expect(screen.getByLabelText('Metadata URL')).toHaveValue(
+    'https://public.test/agent',
+  );
+});
+
+test('download uses the prepared file contents, not a new JSON formatting pass', async () => {
+  const { flow, mount } = setup();
+  mount();
+  chooseSelf();
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Prepare metadata file' }),
+  );
+  await waitFor(() =>
+    expect(
+      screen.getByRole('button', { name: 'Download metadata' }),
+    ).toBeEnabled(),
+  );
+  let downloaded: Blob | undefined;
+  vi.stubGlobal(
+    'URL',
+    Object.assign(class extends URL {}, {
+      createObjectURL: vi.fn((blob: Blob) => {
+        downloaded = blob;
+        return 'blob:test';
+      }),
+      revokeObjectURL: vi.fn(),
+    }),
+  );
+  const click = vi
+    .spyOn(HTMLAnchorElement.prototype, 'click')
+    .mockImplementation(() => {});
+  try {
+    fireEvent.click(screen.getByRole('button', { name: 'Download metadata' }));
+    expect(await downloaded!.text()).toBe(flow.snapshot().file!.text);
+  } finally {
+    click.mockRestore();
+    vi.unstubAllGlobals();
+  }
+});
+
+test('a recovered address is restored only for its matching scope and starts unvalidated', async () => {
+  sessionStorage.setItem('test-scope', 'https://public.test/recovered');
+  const { mount } = setup();
+  mount();
+  chooseSelf();
+  expect(screen.getByLabelText('Metadata URL')).toHaveValue(
+    'https://public.test/recovered',
+  );
+  expect(
+    screen.getByRole('button', { name: 'Continue to signing' }),
+  ).toBeDisabled();
 });

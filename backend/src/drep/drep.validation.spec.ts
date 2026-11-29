@@ -343,6 +343,23 @@ describe('DrepController request validation', () => {
       expect(drepService.saveMetadata).toHaveBeenCalledWith(metadata);
     });
 
+    it('POST /dreps/metadata/save passes prepared text unchanged and rejects malformed text', async () => {
+      const metadataText =
+        JSON.stringify({ body: { givenName: 'Ada 文' } }, null, 2) + '\n';
+      await http()
+        .post('/dreps/metadata/save')
+        .send({ metadataText })
+        .expect(201);
+      expect(drepService.saveMetadata).toHaveBeenCalledWith(metadataText);
+      for (const text of ['null', '{', '{}']) {
+        const res = await http()
+          .post('/dreps/metadata/save')
+          .send({ metadataText: text })
+          .expect(400);
+        expectValidationError(res.body, 'body', 'metadataText');
+      }
+    });
+
     it('POST /dreps/metadata/save rejects a missing or non-object document', async () => {
       for (const body of [{}, { metadata: 'x' }, { metadata: [1] }]) {
         const res = await http()

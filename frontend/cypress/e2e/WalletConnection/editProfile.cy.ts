@@ -5,7 +5,7 @@ import {
   setThemePreference,
   stubDRepSession,
 } from '../../support/accountFixtures';
-import { PROFILE_LIMITS } from '../../../../backend/src/common/profile-limits';
+import { PROFILE_LIMITS } from '../../../src/tests/fixtures/profileLimits';
 const api = () => Cypress.expose('backendUrl');
 function setup(theme = 'light') {
   cy.intercept('GET', `${api()}/**`, []);
@@ -305,7 +305,7 @@ describe('Review and publish, isolated API', () => {
     cy.get('#advanced-metadata').should('be.focused');
     cy.get('#profileEmail').should('have.value', 'ada@example.org');
   });
-  it('Continue opens hosting only after review, never a success page', () => {
+  it('Continue opens the dedicated hosting page only after review, never a success page', () => {
     cy.visit(edit, { onBeforeLoad: setup() });
     name().should('have.value', 'Ada Lovelace');
     cy.get('#objectives').clear().type('Reviewed values');
@@ -313,33 +313,12 @@ describe('Review and publish, isolated API', () => {
     cy.contains('h2', 'Changes to your profile').should('be.visible');
     cy.get('[role="dialog"]').should('not.exist');
     cy.contains('button', 'Continue').click();
-    cy.get('[role="dialog"]').should('be.visible');
-    cy.get('img[alt="download"]').should('exist');
-    cy.focused().closest('[role="dialog"]').should('exist');
-    cy.then(() =>
-      Cypress.automation('remote:debugger:protocol', {
-        command: 'Input.dispatchKeyEvent',
-        params: {
-          type: 'keyDown',
-          key: 'Escape',
-          code: 'Escape',
-          windowsVirtualKeyCode: 27,
-        },
-      }),
-    );
-    cy.then(() =>
-      Cypress.automation('remote:debugger:protocol', {
-        command: 'Input.dispatchKeyEvent',
-        params: {
-          type: 'keyUp',
-          key: 'Escape',
-          code: 'Escape',
-          windowsVirtualKeyCode: 27,
-        },
-      }),
-    );
+    cy.location('pathname').should('include', '/update/hosting');
+    cy.contains('h1', 'Where to host the metadata').should('be.focused');
     cy.get('[role="dialog"]').should('not.exist');
-    cy.contains('button', 'Continue').should('be.focused');
+    cy.contains('button', 'Continue to signing').should('be.disabled');
+    cy.contains('a', 'Back to review').click();
+    cy.contains('p', 'Reviewed values').should('be.visible');
     cy.location('pathname').should('include', '/step4');
   });
 });

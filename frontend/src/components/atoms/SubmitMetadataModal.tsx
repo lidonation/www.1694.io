@@ -1,14 +1,13 @@
 'use client';
+import { ProfileHostingEntry } from '@/components/profile/ProfileHostingEntry';
 import { profileRequestMessage } from '@/services/profileRequestMessage';
-import { useProfileDraft } from '@/hooks/useProfileDraft';
-import React, { useState, useEffect, useRef } from 'react';
-import { Modal } from '@/components/ui/Modal';
+import React, { useState } from 'react';
+import Image from 'next/image';
 import { ModalWrapper } from './modal/ModalWrapper';
 import Button from './Button';
 import { downloadJson } from '@/lib/jsonutils';
 import { postMetadata } from '@/services/requests/postMetadata';
 import {
-  IPFSResponse,
   MetadataSaveResponse,
   SubmitMetadataExtra,
   SubmitMetadataType,
@@ -16,19 +15,12 @@ import {
 import { useGlobalNotifications } from '@/context/globalNotificationContext';
 import { CircularProgress, Tabs, Tab } from '@mui/material';
 import { urls } from '@/constants';
-import { sha256 } from '@/lib';
-import Image from 'next/image';
-import {
-  metadataDocumentHash,
-  withProfileImage,
-} from '@/lib/profileMetadataMerge';
-import { buildProfileDocument } from '@/lib/metadataProcessor';
-import { postAddAttachmentToIPFS } from '@/services/requests/postAttachmentToIPFS';
 import { postAddMetadataAttachment } from '@/services/requests/postAddMetadataAttachment';
 import { useWallet } from '@/context/globalContext';
 import { AuthMethod } from '../../../types/auth';
 import { getRelatedPaymentAddrFromStakeAddr } from '@/services/requests/getRelatedPaymentAddrFromStakeAddr';
 interface SubmitMetadataModalProps {
+  reviewTitle?: string;
   onClose: () => void;
   onSuccessfulSubmit: (resultHash?: string) => void;
   data?: {
@@ -39,47 +31,33 @@ interface SubmitMetadataModalProps {
   extraData?: SubmitMetadataExtra;
   /** The DRep whose draft a `drepUpdate` publishes. */
   drepId?: string | null;
-  reviewTitle?: string;
 }
 
-const SubmitMetadataModal = ({
+const LegacySubmitMetadataModal = ({
   onClose,
   onSuccessfulSubmit,
   data,
   metadataType,
   extraData,
-  drepId,
-  reviewTitle,
 }: SubmitMetadataModalProps) => {
-  const isProfileUpdate = metadataType === 'drepUpdate';
-  const draft = useProfileDraft(isProfileUpdate ? drepId : null);
-  const stored = draft.draft;
-  const uploadedPicture = useRef<{
-    '@type': 'ImageObject';
-    contentUrl: string;
-    sha256: string;
-  }>(null);
-  const [isPreparing, setIsPreparing] = useState(false);
   const {
     activeWallet,
     user: {
       dRepClaimInfo: {
         isCurrentlyClaiming,
         isCurrentOwnerOfDRepToClaim,
-        dRepIDToClaimBech32,
         dRepEntityToClaim,
       },
       dRepProfilesClaimed,
     },
     wallet: { addressBech32 },
-    buildDRepUpdateCert,
     signAndSubmitTransaction,
     buildVote,
   } = useWallet();
   const [isValidatingSubmission, setIsValidatingSubmission] = useState(false);
   const [activeTab, setActiveTab] = useState('selfHost');
-  const [jsonld, setJsonld] = useState<any>(null);
-  const [jsonHash, setJsonHash] = useState(null);
+  const jsonld = data?.jsonld;
+  const jsonHash = data?.jsonHash;
   const { addErrorAlert, addSuccessAlert } = useGlobalNotifications();
   const [metadataUrl, setMetadataUrl] = useState('');
   const [isSubmittingToIPFS, setIsSubmittingToIPFS] = useState(false);
@@ -90,82 +68,6 @@ const SubmitMetadataModal = ({
       : extraData?.voteUpdate
         ? !!extraData.voteUpdate.isOwner && isHotWallet
         : isHotWallet;
-
-  useEffect(() => {
-    let current = true;
-    const initiateMetadata = async () => {
-      if (!isProfileUpdate) {
-        setJsonld(data?.jsonld);
-        setJsonHash(data?.jsonHash);
-        return;
-      }
-      // A new picture is uploaded only by the explicit action below.
-      if (!stored || stored.image) return;
-      if (data) {
-        setJsonld(data.jsonld);
-        setJsonHash(data.jsonHash);
-        return;
-      }
-      const document = await buildProfileDocument(
-        stored.values,
-        stored.sourceDocument,
-      );
-      if (!current) return;
-      setJsonld(document.jsonld);
-      setJsonHash(document.jsonHash);
-    };
-    initiateMetadata().catch(() => {
-      if (current) addErrorAlert('Unable to prepare metadata');
-    });
-    return () => {
-      current = false;
-    };
-  }, [data, isProfileUpdate, stored, addErrorAlert]);
-
-  const uploadPictureAndPrepare = async () => {
-    if (!stored?.image || isPreparing) return;
-    setIsPreparing(true);
-    try {
-      if (!uploadedPicture.current) {
-        const attachment = new FormData();
-        attachment.append('attachment', stored.image, 'profile-image');
-        const { ipfs_hash }: IPFSResponse = await postAddAttachmentToIPFS({
-          attachment,
-        });
-        // CIP-119 images are schema.org ImageObjects.
-        uploadedPicture.current = {
-          '@type': 'ImageObject',
-          contentUrl: `${urls.ipfsGateway}/ipfs/${ipfs_hash}`,
-          sha256: await sha256(stored.image as File),
-        };
-      }
-      const values = { ...stored.values, image: uploadedPicture.current };
-      const reviewedDocument = data
-        ? withProfileImage(data.jsonld, uploadedPicture.current)
-        : null;
-      const document = reviewedDocument
-        ? {
-            jsonld: reviewedDocument,
-            jsonHash: metadataDocumentHash(reviewedDocument),
-          }
-        : await buildProfileDocument(values, stored.sourceDocument);
-      setJsonld(document.jsonld);
-      setJsonHash(document.jsonHash);
-      // Review owns its snapshot; hosting must not replace that draft mid-flow.
-      if (!data)
-        await draft.save({
-          values,
-          sourceDocument: stored.sourceDocument,
-          baseHash: stored.baseHash,
-        });
-    } catch (error) {
-      addErrorAlert(
-        profileRequestMessage(error, 'The picture could not be uploaded.'),
-      );
-    } finally {
-      setIsPreparing(false);
-    }
-  };
 
   const downloadJsonFile = () => {
     if (jsonld) {
@@ -212,12 +114,6 @@ const SubmitMetadataModal = ({
   }) => {
     try {
       switch (metadataType) {
-        case 'drepUpdate':
-          return await buildDRepUpdateCert(
-            drepId ?? dRepIDToClaimBech32,
-            metadataUrl,
-            metadataUrlHash,
-          );
         case 'voteUpdate':
           const { vote, voteTxHash, voteTxIndex, voterId } =
             extraData?.voteUpdate;
@@ -292,10 +188,6 @@ const SubmitMetadataModal = ({
 
   const onSubmit = async () => {
     try {
-      if (isProfileUpdate && (!jsonld || !jsonHash)) {
-        addErrorAlert('The metadata file is not prepared yet');
-        return;
-      }
       let currentHostedUrl = metadataUrl;
       if (activeTab === 'hostForMeOnIPFS') {
         currentHostedUrl = await postSaveMetadata();
@@ -401,49 +293,10 @@ const SubmitMetadataModal = ({
     </>
   );
 
-  const renderPicturePreparation = () => (
-    <div className="flex flex-col gap-4">
-      <p>
-        You chose a new picture. 1694.io uploads it to IPFS before your metadata
-        file is prepared, whichever hosting you choose. A file on IPFS can stay
-        available even if you discard this draft.
-      </p>
-      <Button handleClick={uploadPictureAndPrepare} disabled={isPreparing}>
-        {isPreparing ? (
-          <CircularProgress size={20} color="inherit" className="text-white" />
-        ) : (
-          'Upload picture and prepare file'
-        )}
-      </Button>
-    </div>
-  );
-
   const modalContent = (
-    <div className="flex flex-col gap-4">
-      {!isProfileUpdate || jsonld ? (
-        renderHostingChoices()
-      ) : stored?.image ? (
-        renderPicturePreparation()
-      ) : draft.ready && !stored ? (
-        <p role="status">No changes to publish.</p>
-      ) : (
-        <CircularProgress size={20} />
-      )}
-    </div>
+    <div className="flex flex-col gap-4">{renderHostingChoices()}</div>
   );
 
-  if (reviewTitle)
-    return (
-      <Modal
-        open
-        title={reviewTitle}
-        onOpenChange={(open) => {
-          if (!open) onClose();
-        }}
-      >
-        {modalContent}
-      </Modal>
-    );
   return (
     <ModalWrapper onClose={onClose} variant="modal">
       {modalContent}
@@ -451,4 +304,10 @@ const SubmitMetadataModal = ({
   );
 };
 
-export default SubmitMetadataModal;
+export default function SubmitMetadataModal(props: SubmitMetadataModalProps) {
+  return props.metadataType === 'drepUpdate' ? (
+    <ProfileHostingEntry />
+  ) : (
+    <LegacySubmitMetadataModal {...props} />
+  );
+}
