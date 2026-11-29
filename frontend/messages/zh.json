@@ -1271,5 +1271,64 @@
       "rejected": "钱包或节点明确拒绝了此交易。重新构建前请返回审核，检查网络、所有权和文件。",
       "expired": "已核实交易过期。重新构建前请返回审核，检查网络、所有权和文件。"
     }
+  },
+  "governanceReference": {
+    "vote": {
+      "yes": "投了赞成票",
+      "no": "投了反对票",
+      "abstain": "弃权",
+      "countedAbstain": "计为弃权",
+      "notVoted": "未投票"
+    },
+    "status": {
+      "voting_open": "投票开放至第 {epoch} 纪元",
+      "votingOpen": "投票开放中",
+      "ratified": "已批准",
+      "enacted": "已生效",
+      "expired": "已过期",
+      "dropped": "已撤销",
+      "unknown": "状态未知"
+    },
+    "type": {
+      "treasury_withdrawals": "国库提款",
+      "parameter_change": "参数变更",
+      "hard_fork_initiation": "硬分叉",
+      "new_committee": "委员会更新",
+      "new_constitution": "新宪法",
+      "no_confidence": "不信任",
+      "info_action": "信息提案",
+      "unknown": "类型未知"
+    },
+    "labels": "投票、提案类型和状态",
+    "dateUnknown": "日期未知",
+    "titleUnavailable": "标题不可用",
+    "titleUnavailableDetail": "无法读取此治理提案的标题。ID、类型和投票仍来自链上。",
+    "notFound": "未找到治理提案",
+    "notFoundDetail": "此投票指向的治理提案不在本记录中。投票本身已在链上。",
+    "viewVoteTransaction": "查看投票交易",
+    "copyId": "复制治理提案 ID",
+    "copied": "已复制",
+    "copyFailed": "复制失败",
+    "didNotVote": "该 DRep 未对此提案投票。",
+    "rationale": "理由",
+    "rationaleLoading": "正在加载理由",
+    "noRationale": "未发布理由。",
+    "rationaleFailed": "无法加载理由文件。",
+    "tryAgain": "重试",
+    "openRationaleFile": "打开理由文件",
+    "rationaleQuote": "“{text}”",
+    "rationaleAndTally": "理由与计票",
+    "tableLabel": "理由中的表格",
+    "govtool": {
+      "title": "投票在 GovTool 上进行",
+      "body": "此提案正在开放投票。DRep 在 GovTool 上投票；1694.io 展示计票，不接收投票。",
+      "action": "在 GovTool 上投票",
+      "opens": "在新标签页中打开 {host}"
+    },
+    "addRationale": "添加理由",
+    "whileDelegatedTo": "委托给 {name} 期间",
+    "rationaleBy": "由 DRep 撰写",
+    "readFullRationale": "阅读完整理由",
+    "showLess": "收起"
   }
 }

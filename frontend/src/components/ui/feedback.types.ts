@@ -7,7 +7,15 @@ import type {
 import type { ButtonProps } from './controls.types';
 
 export type StatusKind = 'neutral' | 'info' | 'success' | 'warning' | 'danger';
-export type BadgeProps = { kind: StatusKind; children: string };
+export type BadgeMark = 'dot' | 'square' | 'dash' | 'ring';
+export type BadgeProps = {
+  kind: StatusKind;
+  children: string;
+  /** Overrides the mark the kind implies, where the shape itself carries meaning. */
+  mark?: BadgeMark;
+  /** Border and no fill, for a label that says something is absent. */
+  outlined?: boolean;
+};
 export type NetworkLabelProps = { network: 'mainnet' | 'preview' };
 export type AlertProps = {
   kind: Exclude<StatusKind, 'neutral'>;

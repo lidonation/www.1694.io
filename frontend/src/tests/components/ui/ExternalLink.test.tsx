@@ -1,4 +1,3 @@
-import { ViewExternalGovAction } from '@/components/atoms/ViewExternalGovAction';
 import { NextIntlClientProvider } from 'next-intl';
 import messages from '../../../../messages/en.json';
 import { act, screen } from '@testing-library/react';
@@ -84,17 +83,10 @@ test('availability uses the saved view without resetting it, and the preferences
   }
 });
 
-test('legacy governance links ignore metadata anchor hashes and retain the action index', () => {
+test('governance links retain the action index', () => {
   resetPreferences();
   const hash = 'ab'.repeat(32);
-  renderUi(
-    <ViewExternalGovAction
-      actionId={hash}
-      txHash={hash}
-      govActionHash={'ff'.repeat(32)}
-      txIndex={10}
-    />,
-  );
+  renderUi(<GovernanceLinks id={{ id: hash, txHash: hash, index: 10 }} />);
   const links = screen.getAllByRole('link');
   expect(links[0]).toHaveAttribute(
     'href',

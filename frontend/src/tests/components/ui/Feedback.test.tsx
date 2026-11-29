@@ -23,6 +23,33 @@ test.each(kinds)('%s badge has a word and a non-colour mark', (kind) => {
   );
 });
 
+test.each(['dash', 'ring'] as const)(
+  'a %s mark replaces the implied one and stays decorative',
+  (mark) => {
+    renderUi(
+      <Badge kind="success" mark={mark}>
+        Voted
+      </Badge>,
+    );
+    const drawn = screen
+      .getByText('Voted')
+      .parentElement?.querySelector('[aria-hidden="true"]');
+    expect(drawn).toHaveAttribute('data-mark', mark);
+  },
+);
+
+test('an outlined badge keeps its word and mark and drops the fill', () => {
+  renderUi(
+    <Badge kind="neutral" mark="ring" outlined>
+      Did not vote
+    </Badge>,
+  );
+  const badge = screen.getByText('Did not vote').parentElement!;
+  expect(badge).toHaveAttribute('data-outlined', 'true');
+  expect(badge.className).toContain('bg-transparent');
+  expect(badge.className).not.toContain('bg-border-subtle');
+});
+
 test('network pills name the network, without a logo or icon', () => {
   renderUi(
     <>

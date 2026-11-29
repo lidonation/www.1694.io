@@ -1271,5 +1271,64 @@
       "rejected": "ウォレットまたはノードが明示的に拒否しました。再構築前に確認画面でネットワーク、所有権、ファイルを再確認してください。",
       "expired": "有効期限切れが確認されました。再構築前にネットワーク、所有権、ファイルを再確認してください。"
     }
+  },
+  "governanceReference": {
+    "vote": {
+      "yes": "賛成に投票",
+      "no": "反対に投票",
+      "abstain": "棄権",
+      "countedAbstain": "棄権として集計",
+      "notVoted": "投票なし"
+    },
+    "status": {
+      "voting_open": "エポック {epoch} まで投票受付中",
+      "votingOpen": "投票受付中",
+      "ratified": "批准済み",
+      "enacted": "施行済み",
+      "expired": "期限切れ",
+      "dropped": "取り下げ",
+      "unknown": "ステータス不明"
+    },
+    "type": {
+      "treasury_withdrawals": "トレジャリーからの引き出し",
+      "parameter_change": "パラメータ変更",
+      "hard_fork_initiation": "ハードフォーク",
+      "new_committee": "委員会の更新",
+      "new_constitution": "新憲法",
+      "no_confidence": "不信任",
+      "info_action": "情報アクション",
+      "unknown": "種類不明"
+    },
+    "labels": "投票、アクションの種類、ステータス",
+    "dateUnknown": "日付不明",
+    "titleUnavailable": "タイトルを取得できません",
+    "titleUnavailableDetail": "このガバナンスアクションのタイトルを読み取れませんでした。ID、種類、投票は引き続きチェーンから取得されています。",
+    "notFound": "ガバナンスアクションが見つかりません",
+    "notFoundDetail": "この投票は、この記録にないガバナンスアクションを参照しています。投票自体はチェーン上にあります。",
+    "viewVoteTransaction": "投票トランザクションを見る",
+    "copyId": "ガバナンスアクション ID をコピー",
+    "copied": "コピーしました",
+    "copyFailed": "コピーできませんでした",
+    "didNotVote": "この DRep はこのアクションに投票していません。",
+    "rationale": "理由",
+    "rationaleLoading": "理由を読み込み中",
+    "noRationale": "理由は公開されていません。",
+    "rationaleFailed": "理由ファイルを読み込めませんでした。",
+    "tryAgain": "再試行",
+    "openRationaleFile": "理由ファイルを開く",
+    "rationaleQuote": "「{text}」",
+    "rationaleAndTally": "理由と集計",
+    "tableLabel": "理由内の表",
+    "govtool": {
+      "title": "投票は GovTool で行います",
+      "body": "このアクションは投票受付中です。DRep は GovTool で投票します。1694.io は集計を表示するだけで、投票は受け付けません。",
+      "action": "GovTool で投票",
+      "opens": "{host} を新しいタブで開きます"
+    },
+    "addRationale": "理由を追加",
+    "whileDelegatedTo": "{name} に委任していた期間",
+    "rationaleBy": "DRep が記述",
+    "readFullRationale": "理由の全文を読む",
+    "showLess": "折りたたむ"
   }
 }

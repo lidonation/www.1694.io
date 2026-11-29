@@ -1271,5 +1271,64 @@
       "rejected": "Ví hoặc nút đã từ chối rõ ràng. Quay lại xem xét mạng, quyền sở hữu và tệp trước khi tạo lại.",
       "expired": "Đã xác minh hết hạn. Quay lại xem xét mạng, quyền sở hữu và tệp trước khi tạo lại."
     }
+  },
+  "governanceReference": {
+    "vote": {
+      "yes": "Đã bỏ phiếu Có",
+      "no": "Đã bỏ phiếu Không",
+      "abstain": "Bỏ phiếu trắng",
+      "countedAbstain": "Được tính là phiếu trắng",
+      "notVoted": "Không bỏ phiếu"
+    },
+    "status": {
+      "voting_open": "Mở bỏ phiếu đến epoch {epoch}",
+      "votingOpen": "Đang mở bỏ phiếu",
+      "ratified": "Đã phê chuẩn",
+      "enacted": "Đã ban hành",
+      "expired": "Đã hết hạn",
+      "dropped": "Đã loại bỏ",
+      "unknown": "Không rõ trạng thái"
+    },
+    "type": {
+      "treasury_withdrawals": "Rút tiền từ ngân quỹ",
+      "parameter_change": "Thay đổi tham số",
+      "hard_fork_initiation": "Hard fork",
+      "new_committee": "Cập nhật ủy ban",
+      "new_constitution": "Hiến pháp mới",
+      "no_confidence": "Bất tín nhiệm",
+      "info_action": "Hành động thông tin",
+      "unknown": "Không rõ loại"
+    },
+    "labels": "Phiếu bầu, loại hành động và trạng thái",
+    "dateUnknown": "Không rõ ngày",
+    "titleUnavailable": "Không có tiêu đề",
+    "titleUnavailableDetail": "Không thể đọc tiêu đề của hành động quản trị này. ID, loại và phiếu bầu vẫn lấy từ chuỗi.",
+    "notFound": "Không tìm thấy hành động quản trị",
+    "notFoundDetail": "Phiếu bầu này tham chiếu đến một hành động quản trị không có trong bản ghi này. Bản thân phiếu bầu vẫn nằm trên chuỗi.",
+    "viewVoteTransaction": "Xem giao dịch bỏ phiếu",
+    "copyId": "Sao chép ID hành động quản trị",
+    "copied": "Đã sao chép",
+    "copyFailed": "Không thể sao chép",
+    "didNotVote": "DRep này không bỏ phiếu cho hành động này.",
+    "rationale": "Lý do",
+    "rationaleLoading": "Đang tải lý do",
+    "noRationale": "Chưa công bố lý do.",
+    "rationaleFailed": "Không thể tải tệp lý do.",
+    "tryAgain": "Thử lại",
+    "openRationaleFile": "Mở tệp lý do",
+    "rationaleQuote": "“{text}”",
+    "rationaleAndTally": "Lý do và kết quả kiểm phiếu",
+    "tableLabel": "Bảng trong phần lý do",
+    "govtool": {
+      "title": "Việc bỏ phiếu diễn ra trên GovTool",
+      "body": "Hành động này đang mở bỏ phiếu. Các DRep bỏ phiếu trên GovTool; 1694.io hiển thị kết quả kiểm phiếu và không nhận phiếu bầu.",
+      "action": "Bỏ phiếu trên GovTool",
+      "opens": "Mở {host} trong thẻ mới"
+    },
+    "addRationale": "Thêm lý do",
+    "whileDelegatedTo": "Trong thời gian ủy quyền cho {name}",
+    "rationaleBy": "do DRep viết",
+    "readFullRationale": "Đọc toàn bộ lý do",
+    "showLess": "Thu gọn"
   }
 }

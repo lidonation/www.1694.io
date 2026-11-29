@@ -1,10 +1,7 @@
 'use client';
-import DrepVoteTimelineCard, {
-  UniformCardWrapper,
-} from '@/components/atoms/DrepVoteTimelineCard';
+import { ImpactVoteCard } from '@/components/voters/ImpactVoteCard';
 import GovActionLoader from '@/components/Loaders/GovActionLoader';
 import Pagination from '@/components/molecules/Pagination';
-import { useWallet } from '@/context/globalContext';
 import { useGetVoterGovActionsQuery } from '@/hooks/useGetVoterGovActions';
 import { convertAddressToBech32 } from '@/lib';
 import { Box, Paper, Typography } from '@mui/material';
@@ -14,13 +11,6 @@ import React, { useEffect, useMemo, useState } from 'react';
 const page = () => {
   const { voterId } = useParams();
   const [currentPage, setCurrentPage] = useState(1);
-  const [ownershipCache, setOwnershipCache] = useState<Record<string, boolean>>(
-    {},
-  );
-  const {
-    wallet: { dRepIdBech32 },
-    user: { dRepProfilesClaimed },
-  } = useWallet();
   const searchParams = useSearchParams();
 
   useEffect(() => {
@@ -33,42 +23,6 @@ const page = () => {
 
   const { voterGovActions, isVoterGovActionsLoading } =
     useGetVoterGovActionsQuery(convertedVoterId, currentPage);
-
-  useEffect(() => {
-    const fetchOwnership = async () => {
-      if (!voterGovActions?.data?.length) return;
-
-      const uniqueViews = Array.from(
-        new Set(voterGovActions.data.map((action) => action.view)),
-      );
-
-      const newCache: Record<string, boolean> = { ...ownershipCache };
-
-      const viewsToCheck = uniqueViews.filter(
-        (view) => ownershipCache[view] === undefined,
-      );
-
-      for (const view of viewsToCheck) {
-        const isOwner = dRepProfilesClaimed.some(
-          (profile) =>
-            profile.voterDRepBech32 == dRepIdBech32 &&
-            profile.claimedDRepBech32 == view,
-        );
-        newCache[view] = isOwner;
-      }
-
-      if (viewsToCheck.length > 0) {
-        setOwnershipCache(newCache);
-      }
-    };
-
-    fetchOwnership();
-  }, [
-    voterGovActions?.data,
-    dRepIdBech32,
-    ownershipCache,
-    dRepProfilesClaimed,
-  ]);
 
   return (
     <div className="min-h-screen">
@@ -119,21 +73,12 @@ const page = () => {
             <ul
               role="list"
               className="grid grid-cols-1 gap-6 border-t border-green-400 py-6 lg:grid-cols-2 xl:grid-cols-3"
-              style={{
-                display: 'grid',
-                gridAutoRows: '1fr',
-              }}
             >
               {voterGovActions &&
                 voterGovActions?.data.length > 0 &&
                 voterGovActions?.data.map((action) => (
-                  <li key={action?.vote_tx_hash} style={{ height: '100%' }}>
-                    <UniformCardWrapper>
-                      <DrepVoteTimelineCard
-                        item={action}
-                        isVoteOwner={ownershipCache[action.view] || false}
-                      />
-                    </UniformCardWrapper>
+                  <li key={`${action.gov_action_proposal_id}:${action.view}`}>
+                    <ImpactVoteCard action={action} />
                   </li>
                 ))}
             </ul>

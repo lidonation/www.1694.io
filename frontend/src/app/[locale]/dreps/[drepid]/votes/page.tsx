@@ -4,7 +4,8 @@ import { useParams, useSearchParams } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
 import Loading from '../loading';
 import { useGetDRepGovActionsVotesQuery } from '@/hooks/useGetDRepGovActionsVotesQuery';
-import { GovActionVoteCard } from '@/components/dreps/votes/GovActionVoteCard';
+import { GovernanceReferenceCard } from '@/components/governance/GovernanceReferenceCard';
+import { drepVoteReference } from '@/lib/governanceReference';
 import Pagination from '@/components/molecules/Pagination';
 import RecordsNotFound from '@/components/atoms/RecordsNotFound';
 
@@ -34,9 +35,10 @@ function page() {
         {govActions && govActions?.data?.length > 0 ? (
           <div className="flex flex-col gap-3">
             {govActions.data.map((action) => (
-              <GovActionVoteCard
+              <GovernanceReferenceCard
                 key={action.gov_action_proposal_id}
-                action={action}
+                reference={drepVoteReference(action)}
+                muted={action.vote === 'Did not vote'}
               />
             ))}
           </div>
