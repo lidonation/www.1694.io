@@ -1,0 +1,109 @@
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  cleanup,
+} from '@testing-library/react';
+import { afterEach, expect, test, vi } from 'vitest';
+import { NextIntlClientProvider } from 'next-intl';
+import { renderToString } from 'react-dom/server.node';
+import { hydrateRoot } from 'react-dom/client';
+import messages from '../../../messages/en.json';
+import {
+  AdaAmount,
+  DateValue,
+  TimeOfDay,
+} from '@/components/formatting/Values';
+import { setPreference, resetPreferences } from '@/lib/preferences/store';
+import { adaValue } from '@/lib/valueFormatters';
+
+const when = '2026-07-08T14:02:00Z';
+function Values({ locale = 'en' }: { locale?: string }) {
+  return (
+    <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">
+      <AdaAmount value={2960000.123456} />
+      <AdaAmount value={2960000.123456} context="signing" />
+      <DateValue value={when} epoch={640} />
+      <TimeOfDay value={when} />
+    </NextIntlClientProvider>
+  );
+}
+afterEach(() => {
+  cleanup();
+  resetPreferences();
+  vi.useRealTimers();
+});
+test('defaults and live preferences preserve exact signing amount and datetime', async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date('2026-07-11T14:02:00Z'));
+  const { container } = render(<Values />);
+  expect(container.textContent).toContain('₳\u00a02,960,000.123456');
+  expect(container.textContent).toContain('July 8, 2026');
+  expect(container.textContent).toContain('14:02 UTC');
+  expect(container.textContent).toContain('Epoch 640');
+  act(() => {
+    setPreference('adaAmounts', 'short');
+    setPreference('dates', 'relative');
+  });
+  expect(container.textContent).toContain('₳\u00a02.96M');
+  expect(container.textContent).toContain('₳\u00a02,960,000.123456');
+  expect(container.textContent).toContain('3 days ago');
+  expect(
+    container.querySelector('time[datetime="2026-07-08T14:02:00.000Z"]'),
+  ).not.toBeNull();
+  const trigger = container.querySelector(
+    '[aria-label="₳ 2,960,000.123456"]',
+  ) as HTMLElement;
+  fireEvent.focus(trigger);
+  await act(async () => {
+    vi.advanceTimersByTime(1000);
+  });
+  expect(
+    screen
+      .getAllByRole('tooltip', { hidden: true })
+      .some((el) => el.textContent === '₳\u00a02,960,000.123456'),
+  ).toBe(true);
+  act(() => {
+    vi.advanceTimersByTime(86400000);
+  });
+  expect(container.textContent).toContain('4 days ago');
+  expect(container.querySelector('[aria-live="off"]')).not.toBeNull();
+  expect(container.querySelector('[aria-live="polite"]')).toBeNull();
+});
+test('active Japanese route locale overrides stored language and uses Intl compact units', () => {
+  act(() => {
+    setPreference('language', 'en');
+    setPreference('adaAmounts', 'short');
+  });
+  const { container } = render(<Values locale="ja" />);
+  expect(container.textContent).toContain(
+    adaValue(2960000.123456, 'ja', 'short', 'list'),
+  );
+  expect(container.textContent).toContain('2026年7月8日');
+});
+test('default server HTML hydrates then applies stored choices without mismatch', async () => {
+  localStorage.setItem(
+    '1694.preferences',
+    JSON.stringify({
+      v: 1,
+      adaAmounts: 'short',
+      dates: 'relative',
+      timeOfDay: 'local',
+    }),
+  );
+  const container = document.createElement('div');
+  document.body.appendChild(container);
+  container.innerHTML = renderToString(<Values />);
+  expect(container.textContent).toContain('July 8, 2026');
+  expect(container.textContent).not.toContain('₳\u00a02.96M');
+  const error = vi.fn();
+  let root!: ReturnType<typeof hydrateRoot>;
+  await act(async () => {
+    root = hydrateRoot(container, <Values />, { onRecoverableError: error });
+  });
+  expect(container.textContent).toContain('₳\u00a02.96M');
+  expect(error).not.toHaveBeenCalled();
+  await act(async () => root.unmount());
+  container.remove();
+});

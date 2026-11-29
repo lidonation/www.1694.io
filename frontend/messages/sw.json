@@ -1213,5 +1213,9 @@
       "file-error": "The metadata file could not be prepared or uploaded. Try again, or return to editing to review your draft.",
       "session": "Your session ended. Sign in again to continue; this is not an unreachable address."
     }
+  },
+  "valueFormatting": {
+    "epoch": "Enzi {epoch, number}",
+    "unknownEpoch": "Enzi haipatikani"
   }
 }
