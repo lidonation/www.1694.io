@@ -12,6 +12,7 @@ import {
 } from './queue.constants';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { DrepClaimWorker } from './workers/drep-claim.worker';
+import { CommitteeStateWorker } from './workers/committee-state.worker';
 import { StakeSyncWorker } from './workers/stake-sync.worker';
 import { GovernanceSyncWorker } from './workers/governance-sync.worker';
 import { DrepVotesSyncWorker } from './workers/drep-votes-sync.worker';
@@ -60,6 +61,7 @@ import { SyncTriggerController } from './sync-trigger.controller';
     BullModule.registerQueue({
       name: Queues.DREP_CLAIM,
     }),
+    BullModule.registerQueue({ name: Queues.COMMITTEE_STATE }),
     BullModule.registerQueue({
       name: Queues.STAKE_SYNC,
     }),
@@ -133,6 +135,7 @@ import { SyncTriggerController } from './sync-trigger.controller';
     AppService,
     DrepClaimWorker,
     StakeSyncWorker,
+    CommitteeStateWorker,
     GovernanceSyncWorker,
     DrepVotesSyncWorker,
     ProposalsSyncWorker,
