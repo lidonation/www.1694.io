@@ -299,3 +299,20 @@ test('two presses build one transaction; persistence precedes sending and never 
     expect(s.push).toHaveBeenCalledWith('/en/dreps/workflow/profile/success'),
   );
 });
+test('a send refused after the receipt checkpoint becomes a verified rejection, not an unresolved receipt', async () => {
+  s.sign.mockImplementationOnce(async (_type, _cert, options) => {
+    await options.review.beforeSubmit('a'.repeat(64));
+    options.review.onSubmitting('a'.repeat(64));
+    return { status: 'failed', reason: 'Refused' };
+  });
+  await readyToSign();
+  fireEvent.click(screen.getByRole('button', { name: 'Open signing options' }));
+  await waitFor(() =>
+    expect(s.push).toHaveBeenCalledWith('/en/dreps/workflow/profile/success'),
+  );
+  const op = JSON.parse(
+    localStorage.getItem('profile-operation:1:0:stakeA:drep1owner')!,
+  );
+  expect(op).toMatchObject({ state: 'rejected', txHash: 'a'.repeat(64) });
+  expect(s.retire).not.toHaveBeenCalled();
+});

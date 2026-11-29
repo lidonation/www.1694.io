@@ -16,6 +16,7 @@ import { getProfileLimits, profileImageIssues } from '@/lib/profileLimits';
 import { verifyOwnership } from '@/services/requests/verifyOwnership';
 import { profileLookupId } from '@/lib/profileRoute';
 import { sha256 } from '@/lib/utils';
+import { PATHS } from '@/constants/paths';
 import {
   CONFIGURED_NETWORK_ID,
   CONFIGURED_NETWORK_NAME,
@@ -170,7 +171,7 @@ export default function ProfileHostingPage() {
     try {
       const operation = readProfileOperation({ ...owner, drepId: id });
       if (operation?.txHash && unresolvedProfileOperation(operation))
-        router.replace(`/${locale}/dreps/workflow/profile/success`);
+        router.replace(`/${locale}${PATHS.profileOperationResult}`);
     } catch {
       /* The signing preflight fails closed if the receipt is unreadable. */
     }
@@ -271,7 +272,7 @@ function HostingSession({
       )
         throw new Error('ownershipBlocked');
     };
-    const resultRoute = `/${locale}/dreps/workflow/profile/success`;
+    const resultRoute = `/${locale}${PATHS.profileOperationResult}`;
     try {
       await withProfileSigningLock(scope, async () => {
         const previous = readProfileOperation(scope);
@@ -343,9 +344,14 @@ function HostingSession({
             },
           },
         );
+        // After the send checkpoint, an explicit wallet/node refusal is verified
+        // evidence that this body was not accepted; leaving it "submitted" would
+        // strand the receipt as unresolved forever.
+        const refusedAfterCheckpoint =
+          result?.status === 'failed' && !!operation?.txHash;
         if (result?.status === 'declined')
           operation = updateProfileOperation(operation!, { state: 'declined' });
-        else if (result?.status === 'rejected')
+        else if (result?.status === 'rejected' || refusedAfterCheckpoint)
           operation = updateProfileOperation(operation!, {
             state: 'rejected',
             verified: true,
@@ -367,10 +373,11 @@ function HostingSession({
               'walletMismatch',
               'ownershipBlocked',
             ].includes(error.message));
+        let state: 'blocked' | 'declined' | 'failed' = 'failed';
+        if (blocked) state = 'blocked';
+        else if (cancelled) state = 'declined';
         try {
-          updateProfileOperation(operation, {
-            state: blocked ? 'blocked' : cancelled ? 'declined' : 'failed',
-          });
+          updateProfileOperation(operation, { state });
         } catch {
           /* Keep the last durable receipt. */
         }
