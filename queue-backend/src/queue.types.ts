@@ -1,4 +1,5 @@
 export enum Queues {
+  DREP_STAKE_EPOCH = 'drep-stake-epoch',
   COMMITTEE_STATE = 'committee-state',
   DREP_CLAIM = 'drep-claim',
   STAKE_SYNC = 'stake-sync',

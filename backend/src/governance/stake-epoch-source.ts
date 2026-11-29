@@ -1,3 +1,5 @@
+import { validateDRepEpoch } from './drep-epoch';
+import { snapshotReadNetwork, type SnapshotNetwork } from './snapshot-network';
 import { bech32 } from 'bech32';
 import { Logger } from '@nestjs/common';
 import type { DataSource } from 'typeorm';
@@ -6,9 +8,11 @@ import { MAX_ADA_SUPPLY_LOVELACE } from 'src/common/ada-supply';
 import { drepIdAliasKey } from './drep-stake.util';
 
 export const STAKE_EPOCHS_SQL = `SELECT e.body,e.epoch_no,e.expected_members,
+  e.source,p.network,p.expected_total_lovelace::text,
   m.voter,m.amount_lovelace::text,m.active,m.default_vote
   FROM governance_stake_epochs e
   LEFT JOIN governance_stake_epoch_members m ON m.body=e.body AND m.epoch_no=e.epoch_no
+  LEFT JOIN drep_stake_epoch_provenance p ON e.body='drep' AND p.epoch_no=e.epoch_no
   WHERE e.body=ANY($1::text[]) AND e.epoch_no=ANY($2::integer[]) AND e.complete=true`;
 export interface StakeEpochDistributions {
   drepDistribution: StakeMember[] | null;
@@ -22,6 +26,9 @@ interface Row {
   amount_lovelace: string | null;
   active: boolean | null;
   default_vote: string | null;
+  source: string;
+  network: string | null;
+  expected_total_lovelace: string | null;
 }
 const logger = new Logger('StakeEpochSource');
 const CACHE_MS = 60_000;
@@ -32,7 +39,13 @@ const empty = (): StakeEpochDistributions => ({
 });
 const caches = new WeakMap<
   DataSource,
-  Map<number, { until: number; value: Promise<StakeEpochDistributions> }>
+  {
+    policy: string;
+    epochs: Map<
+      number,
+      { until: number; value: Promise<StakeEpochDistributions> }
+    >;
+  }
 >();
 
 /** Blockfrost-compatible gateways can encode the same pool as bech32 or key hash. */
@@ -51,7 +64,49 @@ export function poolVoterId(voter: string): string | null {
     return null;
   }
 }
+function drepReadNetwork(): SnapshotNetwork | undefined {
+  return snapshotReadNetwork('DREP_SNAPSHOT_NETWORK', 'DREP_EPOCH_SEMANTICS');
+}
 function distribution(rows: Row[]): StakeMember[] | null {
+  if (rows[0]?.body === 'drep') {
+    const first = rows[0];
+    if (
+      rows.some(
+        (r) =>
+          r.network !== first.network ||
+          r.expected_total_lovelace !== first.expected_total_lovelace ||
+          r.expected_members !== first.expected_members ||
+          r.source !== first.source ||
+          r.default_vote !== 'none',
+      )
+    )
+      return null;
+    try {
+      const snapshot = validateDRepEpoch(
+        {
+          network: first.network,
+          epoch: first.epoch_no,
+          complete: true,
+          source: first.source,
+          expectedMembers: first.expected_members,
+          expectedTotalLovelace: first.expected_total_lovelace,
+          members: rows.map((r) => ({
+            voter: r.voter,
+            amountLovelace: r.amount_lovelace,
+            active: r.active,
+          })),
+        },
+        drepReadNetwork(),
+      );
+      return snapshot.members.map((m) => ({
+        voter: m.voter,
+        stakeLovelace: m.amountLovelace,
+        active: m.active,
+      }));
+    } catch {
+      return null;
+    }
+  }
   const first = rows[0];
   if (
     !first ||
@@ -144,11 +199,13 @@ export async function loadStakeEpochs(
     ...new Set(requested.filter((e) => Number.isSafeInteger(e) && e >= 0)),
   ];
   if (!epochs.length) return new Map();
-  let cache = caches.get(db);
-  if (!cache) {
-    cache = new Map();
-    caches.set(db, cache);
+  const policy = `${process.env.DREP_SNAPSHOT_NETWORK ?? ''}:${process.env.DREP_EPOCH_SEMANTICS ?? ''}`;
+  let state = caches.get(db);
+  if (!state || state.policy !== policy) {
+    state = { policy, epochs: new Map() };
+    caches.set(db, state);
   }
+  const cache = state.epochs;
   const entries = new Map<
     number,
     { until: number; value: Promise<StakeEpochDistributions> }
@@ -178,7 +235,10 @@ export async function loadStakeEpochs(
   await Promise.all(
     [...entries].map(async ([epoch, entry]) => {
       const value = await entry.value;
-      if (value.drepDistribution === null && value.poolDistribution === null) {
+      if (
+        (drepReadNetwork() && value.drepDistribution === null) ||
+        (value.drepDistribution === null && value.poolDistribution === null)
+      ) {
         if (cache.get(epoch) === entry) cache.delete(epoch);
       } else if (entry.until === Infinity) entry.until = Date.now() + CACHE_MS;
       result.set(epoch, value);

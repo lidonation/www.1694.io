@@ -1,3 +1,4 @@
+import { snapshotReadNetwork, type SnapshotNetwork } from './snapshot-network';
 import { validateCommitteeSnapshot } from '../common/committee-epoch.types';
 import type { TallyContext } from '../common/governance-tally.types';
 
@@ -11,15 +12,11 @@ export const unavailableCommittee = (): CommitteeContext => ({
   committeeConfidence: null,
 });
 
-export function committeeReadNetwork(): 'preview' | 'mainnet' | undefined {
-  const network = process.env.COMMITTEE_SNAPSHOT_NETWORK;
-  if (network === 'preview') return network;
-  if (
-    network === 'mainnet' &&
-    process.env.COMMITTEE_EPOCH_SEMANTICS === 'closing_epoch'
-  )
-    return network;
-  return undefined;
+export function committeeReadNetwork(): SnapshotNetwork | undefined {
+  return snapshotReadNetwork(
+    'COMMITTEE_SNAPSHOT_NETWORK',
+    'COMMITTEE_EPOCH_SEMANTICS',
+  );
 }
 
 export function committeeContext(

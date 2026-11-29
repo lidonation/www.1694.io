@@ -1,3 +1,4 @@
+import { DRepStakeEpochWorker } from './workers/drep-stake-epoch.worker';
 import { PoolStakeSync } from './workers/pool-stake-sync';
 import { PoolStakeHistory } from './governance/pool-stake-history';
 import { Module } from '@nestjs/common';
@@ -64,6 +65,7 @@ import { SyncTriggerController } from './sync-trigger.controller';
       name: Queues.DREP_CLAIM,
     }),
     BullModule.registerQueue({ name: Queues.COMMITTEE_STATE }),
+    BullModule.registerQueue({ name: Queues.DREP_STAKE_EPOCH }),
     BullModule.registerQueue({
       name: Queues.STAKE_SYNC,
     }),
@@ -138,6 +140,7 @@ import { SyncTriggerController } from './sync-trigger.controller';
     DrepClaimWorker,
     StakeSyncWorker,
     CommitteeStateWorker,
+    DRepStakeEpochWorker,
     PoolStakeSync,
     PoolStakeHistory,
     GovernanceSyncWorker,

@@ -120,3 +120,10 @@ Full shell redesign and wallet network labels remain in their own tickets.
 ## Directory metrics (#290)
 
 Implemented for release 2.0 review: concentration and six-epoch DRep turnout with coverage/provenance, unchanged distinct-delegator address count and a five-minute cache. See [contract](specs/directory-metrics.md). Deployed Preview data/comparison checks remain; no deployment performed.
+
+### DRep tally distributions (#441)
+
+Partial implementation: strict internal complete-epoch ingestion, provenance and
+cached tally reads. Disabled and not accepted live. Approved historical activity
+source, both-network backfill, voter-ID evidence, epoch sign-off and six explorer
+comparisons remain blocked. See [implementation record](implementation/320-governance-tallies.md#complete-drep-snapshot-boundary-441-29-november-2026).

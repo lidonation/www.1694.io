@@ -30,6 +30,8 @@ changes.
 
 ### Added
 
+- Add disabled complete DRep epoch ingestion with independent count/total controls, historical activity and automatic options, provenance and cached tally reads (#441). Approved historical source, actual backfill and live governance acceptance remain blocked.
+
 - Add guarded pool voting-stake history storage and a shared cached epoch-distribution reader (#442). Historical reward-account defaults remain unverified, so ingested epochs remain incomplete and live pool percentages stay unavailable. Activation is off by default; Draft only.
 
 - Add complete committee epoch storage, an atomic internal ingestion boundary and batched tally reads with prior hot-key identity (#440). Historical producer/backfill and live acceptance remain blocked; reads are disabled by default.
