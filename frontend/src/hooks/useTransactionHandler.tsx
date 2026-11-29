@@ -464,6 +464,8 @@ export function useTransactionHandler({
       return await submitWithOutcome(hash, submit);
     } finally {
       submitting.current = false;
+      if (attempt === generation.current)
+        setTxnModalState((prev) => ({ ...prev, isSubmitting: false }));
     }
   };
 

@@ -405,6 +405,7 @@ test('profile persistence failure sends nothing; wallet decline resolves without
     ).rejects.toThrow('storage');
   });
   expect(a.wallet.submitTx).not.toHaveBeenCalled();
+  expect(a.hook.result.current.txnModalState.isSubmitting).toBe(false);
   act(() => a.hook.result.current.closeTxnModal());
   const b = await setup(false, true);
   b.wallet.signTx.mockRejectedValue({ code: 2, info: 'secret' });
