@@ -29,6 +29,11 @@ import {
   parseDirectoryState,
   type DirectoryState,
 } from '@/lib/directory';
+import {
+  directoryProfileLink,
+  takeDirectoryPosition,
+  type DirectoryPosition,
+} from '@/lib/directoryReturn';
 import type { getDReps } from '@/services/requests/getDreps';
 import { Link } from '@/navigation';
 import { DirectoryResultCount } from '../atoms/DirectoryResultCount';
@@ -201,6 +206,8 @@ export default function DRepsTable(props: DRepsTableProps) {
   const pathname = usePathname();
   const router = useRouter();
   const listRef = useRef<HTMLDivElement>(null);
+  // undefined until this visit has been checked, then the position to restore.
+  const returning = useRef<DirectoryPosition | null>(undefined);
   const { DReps, isDRepsLoading, isDRepsFetching, isError, refetchDReps } =
     useGetDRepsQuery(
       query,
@@ -281,6 +288,24 @@ export default function DRepsTable(props: DRepsTableProps) {
     listRef.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
   }, [focusRequest]);
 
+  // Back from a profile: the rows are rendered by now, so the page is tall
+  // enough to scroll and the opened row's link exists to take focus.
+  useEffect(() => {
+    if (returning.current === undefined)
+      returning.current = takeDirectoryPosition();
+    if (!returning.current || isDRepsLoading) return;
+    const { drepId, scrollY } = returning.current;
+    returning.current = null;
+    window.scrollTo({ top: scrollY, behavior: 'instant' });
+    // The table and the cards both hold the link; one is hidden by width.
+    const links = Array.from(
+      listRef.current?.querySelectorAll<HTMLElement>('a[data-drep-link]') ?? [],
+    ).filter((link) => link.dataset.drepLink === drepId);
+    (links.find((link) => link.getClientRects().length > 0) ?? links[0])?.focus(
+      { preventScroll: true },
+    );
+  }, [isDRepsLoading]);
+
   function status(drep: DirectoryDRep) {
     return (
       <div className="flex flex-wrap gap-1">
@@ -328,6 +353,7 @@ export default function DRepsTable(props: DRepsTableProps) {
         dir="auto"
         lang={original ? '' : undefined}
         translate={original ? 'no' : undefined}
+        {...directoryProfileLink(drep.view)}
         className={cx(
           'type-body-strong rounded-small min-w-0 hover:underline',
           card ? 'line-clamp-2' : 'block truncate',
@@ -566,6 +592,7 @@ export default function DRepsTable(props: DRepsTableProps) {
           <Link
             href={`/dreps/${offPageId}`}
             prefetch={false}
+            {...directoryProfileLink(offPageId)}
             className={cx(
               'type-body-small text-action-primary rounded-small mt-2 inline-block underline',
               focusRing,

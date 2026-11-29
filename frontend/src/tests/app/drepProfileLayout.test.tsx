@@ -208,11 +208,18 @@ test('the breadcrumb is Home / DReps / name, and Back to DReps goes to the plain
   );
 });
 
-test('Back to DReps and the breadcrumb return to the list address this tab left', () => {
+const leftList = (drepId: string) =>
   sessionStorage.setItem(
     '1694.directoryReturn',
-    '/dreps/list?s=ada&on_chain=inactive&sort=votes&order=asc&page=2',
+    JSON.stringify({
+      search: '?s=ada&on_chain=inactive&sort=votes&order=asc&page=2',
+      drepId,
+      scrollY: 300,
+    }),
   );
+
+test('Back to DReps and the breadcrumb return to the list address this tab left', () => {
+  leftList(idA);
   view({ locale: 'de' });
   const address =
     '/de/dreps/list?s=ada&on_chain=inactive&sort=votes&order=asc&page=2';
@@ -222,6 +229,35 @@ test('Back to DReps and the breadcrumb return to the list address this tab left'
   expect(screen.getByRole('link', { name: 'DReps' })).toHaveAttribute(
     'href',
     address,
+  );
+});
+
+test('following Back to DReps or the breadcrumb in this tab restores the list position; a new-tab click does not (#298)', () => {
+  const pending = () =>
+    JSON.parse(sessionStorage.getItem('1694.directoryReturn')!).pending;
+  leftList(idA);
+  view();
+  const back = screen.getByRole('link', { name: 'Back to DReps' });
+  fireEvent.click(back, { metaKey: true });
+  expect(pending()).toBeUndefined();
+  fireEvent.click(back);
+  expect(pending()).toBe(true);
+
+  leftList(idA);
+  fireEvent.click(screen.getByRole('link', { name: 'DReps' }));
+  expect(pending()).toBe(true);
+});
+
+test('a list left for a different DRep links this profile to the plain list (#298)', () => {
+  leftList(idB);
+  view();
+  expect(screen.getByRole('link', { name: 'Back to DReps' })).toHaveAttribute(
+    'href',
+    '/en/dreps/list',
+  );
+  fireEvent.click(screen.getByRole('link', { name: 'Back to DReps' }));
+  expect(sessionStorage.getItem('1694.directoryReturn')).not.toContain(
+    'pending',
   );
 });
 

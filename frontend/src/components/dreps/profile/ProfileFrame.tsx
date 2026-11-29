@@ -2,7 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import UnknownDRep from '@/app/[locale]/dreps/[drepid]/not-found';
 import DRepProfileBar from '@/components/atoms/DrepProfileBar';
 import { RouteLoading } from '@/components/layout/RouteLoading';
@@ -15,7 +15,7 @@ import { cx, focusRing } from '@/components/ui/classes';
 import { useGetDRepMetadataQuery } from '@/hooks/useGetDRepMetadataQuery';
 import { useGetSingleDRepQuery } from '@/hooks/useGetSingleDRepQuery';
 import { useProfileOwnership } from '@/hooks/useProfileOwnership';
-import { readDirectoryReturn } from '@/lib/directoryReturn';
+import { useDirectoryReturn } from '@/hooks/useDirectoryReturn';
 import { profileKind } from '@/components/profiles/profileStates';
 import { profileDisplayName } from '@/lib/drepDisplay';
 import { profileTabFromPath } from '@/lib/profileTabs';
@@ -23,7 +23,6 @@ import { Link } from '@/navigation';
 import type { SingleDRep } from '../../../../types/api';
 import { ProfileNav } from './ProfileNav';
 
-const subscribe = () => () => {};
 const sectionTitleId = 'profile-section-title';
 
 export function ProfileFrame({
@@ -49,12 +48,9 @@ export function ProfileFrame({
     dRep && !dRep.metadata ? drepId : '',
   );
   const ownership = useProfileOwnership(drepId);
-  // Session storage is read after hydration; the server renders the fallback.
-  const directory = useSyncExternalStore(
-    subscribe,
-    readDirectoryReturn,
-    () => routes.dreps,
-  );
+  // The list view this DRep was opened from in this tab (#298); following
+  // either link back restores the person's place in it.
+  const directory = useDirectoryReturn(drepId);
 
   if (!dRep && isDRepLoading) return <RouteLoading />;
   if (!dRep && fetchError?.response?.status === 404)
@@ -81,13 +77,18 @@ export function ProfileFrame({
       <Breadcrumbs
         items={[
           { label: system('home'), href: routes.home },
-          { label: system('dreps'), href: directory },
+          {
+            label: system('dreps'),
+            href: directory.href,
+            onClick: directory.onClick,
+          },
           { label: name },
         ]}
       />
       <div className="gap-space-3 flex min-w-0 flex-col items-start">
         <Link
-          href={directory}
+          href={directory.href}
+          onClick={directory.onClick}
           data-profile-back=""
           className={cx(
             'type-label text-action-primary rounded-small ui-hover:underline inline-flex items-center gap-1 underline-offset-4',

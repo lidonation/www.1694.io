@@ -35,6 +35,7 @@ changes.
 - Mark the signed-in delegator’s DRep in the directory, retain automatic-option accents, and link to off-page delegations (#297).
 
 - Responsive DRep directory: six-column desktop and three-column tablet tables, phone cards, automatic-option identity/theme, stable locale profile links, exact-figure tooltips, URL heading sort and list-focused pagination (#294).
+- DRep directory return: opening a profile and coming back, by the browser's Back button, the profile's Back to DReps link or its DReps breadcrumb, restores the same search, filters, sort, page and scroll position with focus on the opened row; a new tab or a typed address starts clean (#298).
 
 - Draft German, Swahili, Vietnamese, Japanese and Simplified Chinese wallet/account translations, with six-language catalog, rendered-screen and mobile text-fit checks; native-speaker community review remains pending (#286).
 - Profile API provides a since-registration participation window, explicit current delegation and source, nullable unknown balances, share totals, previous-epoch voting power and the current epoch with delegators (#303). Unavailable historical treasury and live-stake/delegator figures remain explicitly unavailable.

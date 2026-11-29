@@ -621,3 +621,124 @@ test.each(Object.entries(directoryCatalogs))(
     expect(unnamed).not.toHaveAttribute('lang');
   },
 );
+
+describe('Into a profile and back (#298)', () => {
+  const yuta = mockDReps.data[2].view;
+  const listUrl = '/en/dreps/list?s=yuta&on_chain=active&page=2';
+  const storageKey = '1694.directoryReturn';
+  const nameLink = () => within(row(yuta)).getByRole('link', { name: 'YUTA' });
+  let scrollTo: ReturnType<typeof vi.spyOn>;
+
+  beforeEach(() => {
+    sessionStorage.clear();
+    history.replaceState(null, '', listUrl);
+    Object.defineProperty(window, 'scrollY', {
+      value: 720,
+      configurable: true,
+    });
+    scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    queryResult.loading = false;
+    return () => {
+      scrollTo.mockRestore();
+      queryResult.loading = false;
+    };
+  });
+
+  test('opening a profile records the list address and the opened DRep; a new-tab click records nothing', () => {
+    render(<DRepsTable />);
+    fireEvent.click(nameLink(), { ctrlKey: true });
+    expect(sessionStorage.getItem(storageKey)).toBeNull();
+
+    fireEvent.click(nameLink());
+    expect(JSON.parse(sessionStorage.getItem(storageKey)!)).toEqual({
+      search: '?s=yuta&on_chain=active&page=2',
+      drepId: yuta,
+      scrollY: 720,
+    });
+    expect(localStorage.getItem(storageKey)).toBeNull();
+  });
+
+  test('returning with Back restores the scroll position and focuses the opened row’s name link', () => {
+    const first = render(<DRepsTable />);
+    fireEvent.click(nameLink());
+    first.unmount();
+    expect(scrollTo).not.toHaveBeenCalled();
+
+    render(<DRepsTable />);
+    expect(scrollTo).toHaveBeenCalledExactlyOnceWith({
+      top: 720,
+      behavior: 'instant',
+    });
+    expect(nameLink()).toHaveFocus();
+  });
+
+  test('the position waits for the rows, then applies once', () => {
+    history.replaceState(
+      { __1694DirectoryReturn: { drepId: yuta, scrollY: 720 } },
+      '',
+    );
+    queryResult.loading = true;
+    const view = render(<DRepsTable />);
+    expect(scrollTo).not.toHaveBeenCalled();
+
+    queryResult.loading = false;
+    view.rerender(<DRepsTable />);
+    expect(scrollTo).toHaveBeenCalledTimes(1);
+    expect(nameLink()).toHaveFocus();
+
+    nameLink().blur();
+    view.rerender(<DRepsTable page={1} />);
+    expect(scrollTo).toHaveBeenCalledTimes(1);
+    expect(document.body).toHaveFocus();
+  });
+
+  test('a DRep no longer in the result restores the scroll position only', () => {
+    history.replaceState(
+      { __1694DirectoryReturn: { drepId: 'drep1gone', scrollY: 480 } },
+      '',
+    );
+    render(<DRepsTable />);
+    expect(scrollTo).toHaveBeenCalledExactlyOnceWith({
+      top: 480,
+      behavior: 'instant',
+    });
+    expect(document.body).toHaveFocus();
+  });
+
+  test('the off-page delegation’s profile link records the position too, and takes focus on return', () => {
+    const offPage = 'drep1offpage00000000000000000000000000000000000000000';
+    delegateTo(offPage, 'cd'.repeat(28));
+    const profileLink = () =>
+      screen.getByRole('link', { name: 'Open their profile' });
+    const first = render(<DRepsTable />);
+    fireEvent.click(profileLink());
+    expect(JSON.parse(sessionStorage.getItem(storageKey)!)).toMatchObject({
+      drepId: offPage,
+      scrollY: 720,
+    });
+    first.unmount();
+
+    render(<DRepsTable />);
+    expect(scrollTo).toHaveBeenCalledExactlyOnceWith({
+      top: 720,
+      behavior: 'instant',
+    });
+    expect(profileLink()).toHaveFocus();
+  });
+
+  test('a fresh visit with a recorded list in session storage applies nothing', () => {
+    sessionStorage.setItem(
+      storageKey,
+      JSON.stringify({
+        search: '?s=yuta&on_chain=active&page=2',
+        drepId: yuta,
+        scrollY: 720,
+      }),
+    );
+    render(<DRepsTable />);
+    expect(scrollTo).not.toHaveBeenCalled();
+    expect(document.body).toHaveFocus();
+    expect(navigation.replace).not.toHaveBeenCalled();
+    expect(sessionStorage.getItem(storageKey)).toBeNull();
+  });
+});

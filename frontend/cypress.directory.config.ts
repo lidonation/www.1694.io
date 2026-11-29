@@ -15,6 +15,7 @@ export default defineConfig({
       'cypress/fixturesBrowser/directoryDelegation.cy.ts',
       'cypress/fixturesBrowser/directoryAcceptance.cy.ts',
       'cypress/fixturesBrowser/directoryLanguages.cy.ts',
+      'cypress/fixturesBrowser/directoryReturn.cy.ts',
     ],
   },
 });

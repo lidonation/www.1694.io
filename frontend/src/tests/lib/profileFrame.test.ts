@@ -1,10 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { profileDisplayName } from '@/lib/drepDisplay';
 import {
-  readDirectoryReturn,
-  rememberDirectoryReturn,
-} from '@/lib/directoryReturn';
-import {
   profileTabFromPath,
   profileTabPath,
   profileTabsFor,
@@ -49,38 +45,6 @@ test('tab addresses belong to the profile being read and the address names the t
   );
   expect(profileTabFromPath(`/en/dreps/${id}/profile`)).toBe('profile');
   expect(profileTabFromPath(null)).toBe('profile');
-});
-
-test('the directory return address is the list view left in this tab, or the plain directory', () => {
-  expect(readDirectoryReturn()).toBe('/dreps/list');
-  rememberDirectoryReturn('?s=ada&page=2');
-  expect(readDirectoryReturn()).toBe('/dreps/list?s=ada&page=2');
-  rememberDirectoryReturn('');
-  expect(readDirectoryReturn()).toBe('/dreps/list');
-});
-
-test.each([
-  'https://evil.example/dreps/list',
-  '//evil.example',
-  '/dreps/listing',
-  '/dreps/workflow/profile/new',
-  'javascript:alert(1)',
-])('a stored value that is not a list address (%s) is ignored', (value) => {
-  sessionStorage.setItem('1694.directoryReturn', value);
-  expect(readDirectoryReturn()).toBe('/dreps/list');
-});
-
-test('blocked session storage falls back to the plain directory', () => {
-  vi.stubGlobal('sessionStorage', {
-    getItem() {
-      throw new Error('blocked');
-    },
-    setItem() {
-      throw new Error('blocked');
-    },
-  });
-  expect(() => rememberDirectoryReturn('?page=2')).not.toThrow();
-  expect(readDirectoryReturn()).toBe('/dreps/list');
 });
 
 test('the profile name is the published name, the option label, or the shortened ID', () => {

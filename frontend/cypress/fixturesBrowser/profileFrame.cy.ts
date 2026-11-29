@@ -82,7 +82,7 @@ describe('Profile frame (#304)', () => {
       onBeforeLoad(win) {
         win.sessionStorage.setItem(
           '1694.directoryReturn',
-          '/dreps/list?s=ada&page=2',
+          JSON.stringify({ search: '?s=ada&page=2', drepId: id, scrollY: 0 }),
         );
       },
     });
