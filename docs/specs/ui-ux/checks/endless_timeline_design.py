@@ -61,12 +61,48 @@ def check(page, manifest):
             text(o.get("content", {})) for o in nodes if o.get("type") == "text"
         )
         assert required[board["state"]] in words, board
+        if board["state"] in (
+            "newer-loading",
+            "newer-error",
+            "shared",
+            "unknown",
+            "start",
+        ):
+            epochs = [
+                int(text(o.get("content", {})).split()[-1])
+                for o in nodes
+                if o.get("type") == "text"
+                and re.fullmatch(r"Epoch \d+", text(o.get("content", {})))
+            ]
+            assert epochs and f"Showing epoch {max(epochs)}." in words, (
+                board["name"],
+                "range does not describe the retained epoch",
+            )
+
         assert root["width"] == board["width"] and root["parentId"] == Z, board
         assert len(nodes) == board["nativeObjects"], (
             board["id"],
             len(nodes),
             board["nativeObjects"],
         )
+        if board["state"] == "sticky":
+            pause_label = next(
+                o
+                for o in nodes
+                if o.get("type") == "text"
+                and text(o.get("content", {})) == "Pause loading"
+            )
+            pause = objects[pause_label["parentId"]]
+            back = next(
+                o
+                for o in nodes
+                if o.get("type") == "text"
+                and text(o.get("content", {})) == "Back to latest"
+            )
+            assert pause["x"] + pause["width"] + 8 <= back["x"], (
+                board["name"],
+                "Pause and Back to latest overlap",
+            )
         # A sticky state is intentionally a viewport crop. Other new boards cannot hide text off-board.
         if board["state"] != "sticky":
             for obj in nodes:
