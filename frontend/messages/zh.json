@@ -933,7 +933,7 @@
     "maxText": "不得超过 {max} 个 UTF-16 字符",
     "maxLinks": "最多使用 {max} 个链接",
     "imageType": "请选择 JPG 或 PNG 图片",
-    "imageSize": "图片不得超过 {max} 字节",
+    "imageSize": "图片不得超过 {max} MB",
     "invalidValue": "请检查此值"
   }
 }

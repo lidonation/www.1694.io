@@ -124,11 +124,14 @@ function ProfileEditForm({
   const summary = useRef<HTMLDivElement>(null);
   const linksHeading = useRef<HTMLHeadingElement>(null);
   const router = useRouter();
+  // Built once: the policy and the account's network are fixed for this mount.
+  const schema = useMemo(
+    () => createProfileEditSchema(limits, draftOwner()?.network ?? NaN),
+    [limits],
+  );
   const form = useForm<ProfileEditInput>({
     defaultValues: initial,
-    resolver: zodResolver(
-      createProfileEditSchema(limits, draftOwner()?.network ?? NaN),
-    ) as Resolver<ProfileEditInput>,
+    resolver: zodResolver(schema) as Resolver<ProfileEditInput>,
     shouldFocusError: false,
   });
   const {
@@ -164,6 +167,7 @@ function ProfileEditForm({
   const preview = useProfilePicturePreview(picture);
   const content = (data: ProfileEditInput) =>
     profileEditContent(draft.draft?.values ?? published, data);
+  const reviewPath = `/${currentLocale}/dreps/workflow/profile/update/step4`;
   const save = async (data: ProfileEditInput, review: boolean) => {
     if (imageError) {
       setShowSummary(true);
@@ -173,8 +177,7 @@ function ProfileEditForm({
       reset(data);
       markSaved();
       draft.markUnchanged();
-      if (review)
-        router.push(`/${currentLocale}/dreps/workflow/profile/update/step4`);
+      if (review) router.push(reviewPath);
       return;
     }
     const result = await draft.save({
@@ -186,8 +189,7 @@ function ProfileEditForm({
     markSaved();
     setShowSummary(false);
     setRestored(false);
-    if (review)
-      router.push(`/${currentLocale}/dreps/workflow/profile/update/step4`);
+    if (review) router.push(reviewPath);
   };
   const submit = (review: boolean) =>
     handleSubmit(
@@ -201,10 +203,7 @@ function ProfileEditForm({
     );
   const pickPicture = (file?: File) => {
     if (!file) return;
-    const check = createProfileEditSchema(
-      limits,
-      draftOwner()?.network ?? NaN,
-    ).shape.profileUrl.safeParse(file);
+    const check = schema.shape.profileUrl.safeParse(file);
     if (!check.success) {
       setImageError(check.error.issues[0].message);
       return;
@@ -241,7 +240,8 @@ function ProfileEditForm({
     if (message === 'Link label is required') return t('requiredLink');
     if (message === 'Choose a JPG or PNG image') return t('imageType');
     const max = Number(message.match(/(?:at most) (\d+)/)?.[1]);
-    if (max && message.startsWith('Image')) return t('imageSize', { max });
+    if (max && message.startsWith('Image'))
+      return t('imageSize', { max: max / 1_000_000 });
     if (max && message.startsWith('Use at most')) return t('maxLinks', { max });
     if (max) return t('maxText', { max });
     return t('invalidValue');

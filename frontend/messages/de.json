@@ -933,7 +933,7 @@
     "maxText": "Höchstens {max} UTF-16-Zeichen",
     "maxLinks": "Verwende höchstens {max} Links",
     "imageType": "Wähle ein JPG- oder PNG-Bild",
-    "imageSize": "Das Bild darf höchstens {max} Bytes groß sein",
+    "imageSize": "Das Bild darf höchstens {max} MB groß sein",
     "invalidValue": "Überprüfe diesen Wert"
   }
 }

@@ -147,7 +147,12 @@ test('picture selection validates locally without any network request or upload'
       ],
     },
   });
-  expect(await screen.findByText(/Image must be at most/)).toBeVisible();
+  // Same unit as the picture help text, never a raw byte count.
+  expect(
+    await screen.findByText(
+      `Image must be at most ${PROFILE_LIMITS.imageBytes / 1_000_000} MB`,
+    ),
+  ).toBeVisible();
   fireEvent.change(field, {
     target: { files: [new File(['png'], 'p.png', { type: 'image/png' })] },
   });

@@ -933,7 +933,7 @@
     "maxText": "Tối đa {max} ký tự UTF-16",
     "maxLinks": "Dùng tối đa {max} liên kết",
     "imageType": "Chọn ảnh JPG hoặc PNG",
-    "imageSize": "Ảnh không được vượt quá {max} byte",
+    "imageSize": "Ảnh không được vượt quá {max} MB",
     "invalidValue": "Kiểm tra giá trị này"
   }
 }

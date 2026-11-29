@@ -933,7 +933,7 @@
     "maxText": "最大 {max} UTF-16 文字です",
     "maxLinks": "リンクは最大 {max} 件です",
     "imageType": "JPG または PNG の画像を選択してください",
-    "imageSize": "画像は最大 {max} バイトです",
+    "imageSize": "画像は最大 {max} MB です",
     "invalidValue": "この値を確認してください"
   }
 }

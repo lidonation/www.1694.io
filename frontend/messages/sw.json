@@ -933,7 +933,7 @@
     "maxText": "Isizidi herufi {max} za UTF-16",
     "maxLinks": "Tumia viungo visivyozidi {max}",
     "imageType": "Chagua picha ya JPG au PNG",
-    "imageSize": "Picha isizidi baiti {max}",
+    "imageSize": "Picha isizidi MB {max}",
     "invalidValue": "Kagua thamani hii"
   }
 }
