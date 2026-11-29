@@ -1,5 +1,6 @@
 import 'cypress-axe';
 import { bech32 } from 'bech32';
+import { setThemePreference } from '../../support/accountFixtures';
 
 const address = bech32.encode(
   'stake_test',
@@ -42,18 +43,18 @@ const fixture = {
 const api = () => Cypress.expose('backendUrl') as string;
 const path = `/en/voters/${address}`;
 
-for (const width of [375, 768, 1280, 1536]) {
+for (const width of [320, 375, 768, 1024, 1280, 1536]) {
   for (const theme of ['light', 'dark']) {
     it(`keeps voter overview readable at ${width}px in ${theme}`, () => {
       cy.viewport(width, 1000);
       cy.intercept('GET', `${api()}/voters/${address}`, fixture).as('voter');
       cy.visit(path, {
         onBeforeLoad(win) {
-          win.localStorage.setItem('1694.theme', theme);
+          setThemePreference(win, theme);
         },
       });
       cy.wait('@voter');
-      cy.get('html').invoke('attr', 'data-theme', theme);
+      cy.get('html').should('have.attr', 'data-theme', theme);
       cy.get('main h1')
         .should('have.length', 1)
         .and('have.attr', 'aria-label', address);

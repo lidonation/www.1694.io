@@ -128,7 +128,13 @@ describe.each(Object.entries(catalogs))(
                 : `fixture_${name}`,
             ]),
           );
-          expect(t(key as Parameters<typeof t>[0], values), key).not.toBe(key);
+          expect(
+            t.rich(key as Parameters<typeof t.rich>[0], {
+              ...values,
+              date: () => 'fixture_date',
+            }),
+            key,
+          ).not.toBe(key);
         }
         for (const key of Object.keys(source).filter((key) =>
           /\{count, plural,/.test(source[key]),

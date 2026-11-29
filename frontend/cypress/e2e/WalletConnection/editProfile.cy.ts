@@ -41,7 +41,7 @@ const edit = '/en/dreps/workflow/profile/update/step1';
 const name = () => cy.get('#profileName');
 const home = () => cy.get('header a[href="/en"]').first();
 describe('Unified profile editor, isolated API', () => {
-  for (const width of [375, 768, 1280])
+  for (const width of [320, 375, 768, 1024, 1280])
     for (const theme of ['light', 'dark']) {
       it(`details, links, errors, and leave protection at ${width} in ${theme}`, () => {
         cy.viewport(width, 900);
@@ -128,7 +128,7 @@ describe('Unified profile editor, isolated API', () => {
 });
 
 describe('Advanced metadata and JSON-LD', () => {
-  for (const width of [375, 768, 1280])
+  for (const width of [320, 375, 768, 1024, 1280])
     for (const theme of ['light', 'dark']) {
       it(`round trip and validation at ${width} in ${theme}`, () => {
         cy.viewport(width, 900);
@@ -217,7 +217,7 @@ describe('Advanced metadata and JSON-LD', () => {
 });
 
 describe('Review and publish, isolated API', () => {
-  for (const width of [375, 768, 1280])
+  for (const width of [320, 375, 768, 1024, 1280])
     for (const theme of ['light', 'dark']) {
       it(`readable changes and consequences at ${width} in ${theme}`, () => {
         cy.viewport(width, 900);
@@ -321,4 +321,58 @@ describe('Review and publish, isolated API', () => {
     cy.contains('p', 'Reviewed values').should('be.visible');
     cy.location('pathname').should('include', '/step4');
   });
+});
+
+// Stop at the hosting handoff: these fixtures cannot prove wallet signing.
+describe('Owner journey to hosting (#318)', () => {
+  for (const choice of ['IPFS', 'self-hosted']) {
+    it(`edits, saves locally, reviews and prepares ${choice} without sending a transaction`, () => {
+      const requests: string[] = [];
+      cy.intercept({ url: `${api()}/**`, middleware: true }, (request) => {
+        if (request.method !== 'GET' && request.method !== 'OPTIONS')
+          requests.push(`${request.method} ${new URL(request.url).pathname}`);
+      });
+      cy.visit(edit, { onBeforeLoad: setup() });
+      name().should('have.value', 'Ada Lovelace').clear().type('Ada reviewed');
+      cy.contains('button', 'Save draft').click();
+      cy.get('[aria-label="Draft status"]').should('contain.text', 'Saved at');
+      cy.then(() =>
+        expect(requests, 'Save draft sends no mutation').to.deep.eq([]),
+      );
+      cy.contains('button', 'Review changes').click();
+      cy.contains('h2', 'Changes to your profile').should('be.visible');
+      cy.contains('p', 'Ada reviewed').should('be.visible');
+      cy.contains('button', 'Continue').click();
+      cy.contains('h1', 'Where to host the metadata').should('be.focused');
+      cy.contains('button', 'Continue to signing').should('be.disabled');
+      if (choice === 'IPFS') {
+        cy.intercept('POST', `${api()}/dreps/metadata/save`, (request) => {
+          expect(JSON.parse(request.body.metadataText).body.givenName).to.eq(
+            'Ada reviewed',
+          );
+          request.reply({ content: 'bafyFixtureOnly' });
+        }).as('prepare');
+        cy.contains('button', 'Upload metadata').click();
+      } else {
+        cy.contains('label', 'Use my own URL').click();
+        cy.contains('button', 'Prepare metadata file').click();
+        cy.contains('button', 'Download metadata').should('not.be.disabled');
+        cy.intercept('POST', `${api()}/dreps/metadata/validate`, {
+          valid: true,
+        }).as('prepare');
+        cy.get('input[type=url]').type('https://public.example/fixture.jsonld');
+        cy.contains('button', 'Check URL').click();
+      }
+      cy.wait('@prepare');
+      cy.contains('button', 'Continue to signing').should('not.be.disabled');
+      cy.get('[role="dialog"]').should('not.exist');
+      cy.then(() => {
+        expect(requests).to.have.length(1);
+        expect(requests[0]).to.match(/\/dreps\/metadata\/(save|validate)$/);
+      });
+      cy.contains('a', 'Back to review').click();
+      cy.contains('a', 'Back to editing').click();
+      name().should('have.value', 'Ada reviewed');
+    });
+  }
 });

@@ -12,6 +12,8 @@ changes.
 
 ### Fixed
 
+- Extend profile verification with joined visitor and owner-to-hosting journeys, real theme preferences, five-width reflow checks, and rich-text localization coverage (#318). Breadcrumb trails now wrap on narrow screens instead of overflowing, which fixes the 320 px self-hosting overflow. Acceptance is incomplete: real Preview publishing, current-release live reconciliation, VoiceOver/NVDA, zoom and mainnet draft checks are not verified. See [verification record](docs/implementation/318-profile-verification.md).
+
 - Keep profile-update receipts and drafts through signing and confirmation, resume the original transaction after reload, and distinguish submitted, not-yet-confirmed, confirmed and published outcomes without blind resubmission (#316).
 
 - Restore the frontend image build and browser shard check: frontend tests read profile limits from a checked test copy instead of importing the backend tree (absent from the frontend image), and the voter overview and edit-profile specs have shard timings.

@@ -13,7 +13,7 @@ describe('Public profile (#305)', () => {
       window: { kind: 'since_registration', registration_epoch: 500 },
     });
   });
-  for (const width of [375, 768, 1280])
+  for (const width of [320, 375, 768, 1024, 1280])
     for (const theme of ['light', 'dark']) {
       it(`keeps content and controls readable at ${width}px in ${theme}`, () => {
         cy.viewport(width, 900);
@@ -35,7 +35,12 @@ describe('Public profile (#305)', () => {
           cy.contains('button', 'Delegate').should('be.visible');
           cy.contains('3.12% of total').should('be.visible');
           cy.contains('↑ +0.42%').should('be.visible');
-          cy.contains('₳ 10 · 4 withdrawals').should('be.visible');
+          cy.contains('dt', 'Total passed')
+            .next('dd')
+            .should('contain.text', '4 withdrawals')
+            .find('[role="img"]')
+            .invoke('attr', 'aria-label')
+            .should('eq', '₳\u00a010.00');
         });
         cy.document().should((doc) =>
           expect(doc.documentElement.scrollWidth).to.be.at.most(width),
