@@ -1,3 +1,5 @@
+import { PoolStakeSync } from './workers/pool-stake-sync';
+import { PoolStakeHistory } from './governance/pool-stake-history';
 import { Module } from '@nestjs/common';
 import { HttpModule } from '@nestjs/axios';
 import { AppService } from './app.service';
@@ -136,6 +138,8 @@ import { SyncTriggerController } from './sync-trigger.controller';
     DrepClaimWorker,
     StakeSyncWorker,
     CommitteeStateWorker,
+    PoolStakeSync,
+    PoolStakeHistory,
     GovernanceSyncWorker,
     DrepVotesSyncWorker,
     ProposalsSyncWorker,

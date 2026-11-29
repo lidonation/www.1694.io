@@ -4,6 +4,7 @@ import {
   unavailableCommittee,
   COMMITTEE_EPOCHS_SQL,
 } from './committee-epoch';
+import { loadStakeEpochs, poolVoterId } from './stake-epoch-source';
 import type { DataSource } from 'typeorm';
 import type { BlockfrostService } from 'src/blockfrost/blockfrost.service';
 import type {
@@ -146,7 +147,7 @@ function envelope(tally: GovernanceTally): TallyEnvelope {
   };
 }
 
-/** Two bounded batch queries; protocol reads are coalesced and cached by exact epoch. */
+/** Bounded fact/snapshot batch queries; chain parameters are cached by exact epoch. */
 export async function loadGovernanceTallies(
   db: DataSource,
   chain: BlockfrostService,
@@ -183,6 +184,7 @@ export async function loadGovernanceTallies(
     stored.set(snapshot.epochNo, snapshot);
   }
   for (const epoch of duplicateEpochs) stored.delete(epoch);
+  const distributions = await loadStakeEpochs(db, distinct);
   // Bound concurrency even on a large legacy timeline request.
   for (let i = 0; i < distinct.length; i += 6) {
     await Promise.all(
@@ -193,14 +195,20 @@ export async function loadGovernanceTallies(
   }
   const votesByAction = new Map<string, TallyVote[]>();
   const seen = new Set<string>();
+  const invalidPoolVoters = new Set<string>();
   for (const row of rows) {
+    const pool = row.voter_role === 'spo' ? poolVoterId(row.voter) : null;
+    if (row.voter_role === 'spo' && pool === null)
+      invalidPoolVoters.add(row.proposal_id);
     const voter =
-      row.voter_role === 'drep' ? drepIdAliasKey(row.voter) : row.voter;
+      row.voter_role === 'drep'
+        ? drepIdAliasKey(row.voter)
+        : (pool ?? row.voter);
     const key = JSON.stringify([row.proposal_id, row.voter_role, voter]);
     if (seen.has(key)) continue;
     seen.add(key);
     const votes = votesByAction.get(row.proposal_id) ?? [];
-    votes.push(row);
+    votes.push(pool === null ? row : { ...row, voter: pool });
     votesByAction.set(row.proposal_id, votes);
   }
   return new Map(
@@ -212,10 +220,15 @@ export async function loadGovernanceTallies(
         ...(network && epoch !== null
           ? committeeContext(stored.get(epoch), network, epoch)
           : unavailableCommittee()),
-        // The local cache is rolling, not a complete historical ledger distribution.
-        // Returning null prevents plausible but incorrect ratification percentages.
-        drepDistribution: null,
-        poolDistribution: null,
+        // Complete ledger snapshots are separate from the rolling DRep cache.
+        drepDistribution:
+          epoch === null
+            ? null
+            : (distributions.get(epoch)?.drepDistribution ?? null),
+        poolDistribution:
+          epoch === null || invalidPoolVoters.has(action.id)
+            ? null
+            : (distributions.get(epoch)?.poolDistribution ?? null),
       };
       return [
         action.id,

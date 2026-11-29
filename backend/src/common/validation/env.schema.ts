@@ -42,6 +42,7 @@ export const envSchema = z.looseObject({
   PDF_BASE_URL: url,
   METRICS_BASE_URL: url,
   KOIOS_TREASURY_URL: url,
+  GOVERNANCE_STAKE_TALLIES_ENABLED: unsetIfEmpty(z.enum(['true', 'false'])),
   BLOCKFROST_NETWORK_URL: url,
   BLOCKFROST_NETWORK_URL_FALLBACK: url,
   IPFS_GATEWAY_URL: url,

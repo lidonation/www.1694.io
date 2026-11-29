@@ -25,6 +25,15 @@ describe('validateEnv', () => {
     expect(() => validateEnv({})).not.toThrow();
   });
 
+  test.each(['true', 'false'])(
+    'accepts GOVERNANCE_STAKE_TALLIES_ENABLED=%s',
+    (value) => {
+      expect(() =>
+        validateEnv({ GOVERNANCE_STAKE_TALLIES_ENABLED: value }),
+      ).not.toThrow();
+    },
+  );
+
   test.each([
     ['PORT', 'eighty'],
     ['DATABASE_PORT', '70000'],
@@ -32,6 +41,8 @@ describe('validateEnv', () => {
     ['PDF_BASE_URL', 'not a url'],
     ['BLOCKFROST_NETWORK_URL', 'example.org/api'],
     ['KOIOS_TREASURY_URL', 'not a url'],
+    ['GOVERNANCE_STAKE_TALLIES_ENABLED', 'TRUE'],
+    ['GOVERNANCE_STAKE_TALLIES_ENABLED', '1'],
   ])('rejects a malformed %s', (key, value) => {
     expect(() => validateEnv({ [key]: value })).toThrow(
       new RegExp(`Invalid environment configuration: ${key}:`),

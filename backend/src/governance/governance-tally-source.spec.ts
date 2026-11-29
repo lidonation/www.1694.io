@@ -1,3 +1,5 @@
+import { bech32 } from 'bech32';
+import { STAKE_EPOCHS_SQL } from './stake-epoch-source';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetProfileMetricsCache } from './profile-metrics';
 import {
@@ -142,6 +144,165 @@ describe('batch tally source', () => {
     expect(await loadGovernanceTallies(db, chain, [])).toEqual(new Map());
     expect(query).not.toHaveBeenCalled();
     expect(methods.getLatestEpoch).not.toHaveBeenCalled();
+  });
+});
+
+const poolId = (hex: string) =>
+  bech32.encode('pool', bech32.toWords(Buffer.from(hex.repeat(28), 'hex')));
+afterEach(() => vi.unstubAllEnvs());
+describe('stored epoch pool tally integration', () => {
+  const pools = ['11', '22', '33', '44'].map(poolId);
+  const members = (epoch: number) =>
+    [
+      ['40', 'none'],
+      ['30', 'none'],
+      ['20', 'abstain'],
+      ['10', 'no_confidence'],
+    ].map(([amount, defaultVote], i) => ({
+      body: 'spo',
+      epoch_no: epoch,
+      expected_members: 4,
+      voter: pools[i],
+      amount_lovelace: amount,
+      active: true,
+      default_vote: defaultVote,
+    }));
+  it.each([
+    { type: 'no_confidence', major: 10, yes: 62.5, no: 37.5 },
+    { type: 'new_committee', major: 10, yes: 50, no: 50 },
+    { type: 'hard_fork_initiation', major: 10, yes: 40, no: 60 },
+    { type: 'info_action', major: 9, yes: 100, no: 0 },
+  ])(
+    'feeds complete evaluation stake into $type (protocol $major)',
+    async ({ type, major, yes, no }) => {
+      vi.stubEnv('GOVERNANCE_STAKE_TALLIES_ENABLED', 'true');
+      const ids = [
+        'a',
+        'b',
+        ...Array.from({ length: 18 }, (_, i) => `action-${i}`),
+      ];
+      const query = vi.fn((sql: string) => {
+        if (sql === TALLY_ACTIONS_SQL)
+          return Promise.resolve(
+            ids.map((id) => ({ ...action(id, 12), governance_type: type })),
+          );
+        if (sql === STAKE_EPOCHS_SQL) return Promise.resolve(members(12));
+        return Promise.resolve([
+          {
+            proposal_id: 'a',
+            voter: '11'.repeat(28),
+            voter_role: 'spo',
+            vote: 'yes',
+            voting_power_lovelace: null,
+            vote_epoch: 10,
+          },
+          {
+            proposal_id: 'a',
+            voter: pools[0],
+            voter_role: 'spo',
+            vote: 'no',
+            voting_power_lovelace: null,
+            vote_epoch: 9,
+          },
+        ]);
+      });
+      const { chain, methods } = setup();
+      methods.getEpochParameters.mockImplementation((epoch: number) =>
+        Promise.resolve({
+          epoch,
+          protocol_major_ver: major,
+          dvt_hard_fork_initiation: 0.6,
+          pvt_hard_fork_initiation: 0.51,
+        }),
+      );
+      const result = await loadGovernanceTallies(
+        { query } as unknown as DataSource,
+        chain,
+        ids,
+      );
+      expect(
+        result.get('a')?.tallies.find((t) => t.body === 'spo'),
+      ).toMatchObject({ yesPercentage: yes, noPercentage: no });
+      expect(result.size).toBe(20);
+      expect(result.get('a')?.spo_yes_count).toBe(1);
+      expect(result.get('a')?.spo_no_count).toBe(0);
+      expect(query).toHaveBeenCalledTimes(3);
+      expect(methods.getLatestEpoch).not.toHaveBeenCalled();
+    },
+  );
+  it('uses current epoch only for open actions and keeps incomplete epochs null', async () => {
+    vi.stubEnv('GOVERNANCE_STAKE_TALLIES_ENABLED', 'true');
+    const query = vi.fn((sql: string) => {
+      if (sql === TALLY_ACTIONS_SQL)
+        return Promise.resolve([action('a', 12), action('open', null)]);
+      if (sql === STAKE_EPOCHS_SQL) return Promise.resolve(members(30));
+      return Promise.resolve([]);
+    });
+    const { chain } = setup();
+    const result = await loadGovernanceTallies(
+      { query } as unknown as DataSource,
+      chain,
+      ['a', 'open'],
+    );
+    expect(query).toHaveBeenCalledWith(STAKE_EPOCHS_SQL, [
+      ['drep', 'spo'],
+      [12, 30],
+    ]);
+    expect(
+      result.get('a')?.tallies.find((t) => t.body === 'spo')?.yesPercentage,
+    ).toBeNull();
+    expect(
+      result.get('open')?.tallies.find((t) => t.body === 'spo'),
+    ).toMatchObject({ yesPercentage: 0, noPercentage: 100 });
+  });
+  it('keeps counts but not a percentage for an unreadable pool voter', async () => {
+    vi.stubEnv('GOVERNANCE_STAKE_TALLIES_ENABLED', 'true');
+    const query = vi.fn((sql: string) => {
+      if (sql === TALLY_ACTIONS_SQL) return Promise.resolve([action('a', 12)]);
+      if (sql === STAKE_EPOCHS_SQL) return Promise.resolve(members(12));
+      return Promise.resolve([
+        {
+          proposal_id: 'a',
+          voter: 'unknown',
+          voter_role: 'spo',
+          vote: 'yes',
+          voting_power_lovelace: null,
+          vote_epoch: 10,
+        },
+      ]);
+    });
+    const { chain } = setup();
+    const result = (
+      await loadGovernanceTallies({ query } as unknown as DataSource, chain, [
+        'a',
+      ])
+    ).get('a');
+    expect(result?.spo_yes_count).toBe(1);
+    expect(
+      result?.tallies.find((t) => t.body === 'spo')?.yesPercentage,
+    ).toBeNull();
+  });
+  it('does not add a pool row to non-security parameter changes, with complete stake available', async () => {
+    vi.stubEnv('GOVERNANCE_STAKE_TALLIES_ENABLED', 'true');
+    const query = vi.fn((sql: string) => {
+      if (sql === TALLY_ACTIONS_SQL)
+        return Promise.resolve([
+          {
+            ...action('a', 12),
+            governance_type: 'parameter_change',
+            governance_description: { costModels: {} },
+          },
+        ]);
+      if (sql === STAKE_EPOCHS_SQL) return Promise.resolve(members(12));
+      return Promise.resolve([]);
+    });
+    const { chain } = setup();
+    const result = await loadGovernanceTallies(
+      { query } as unknown as DataSource,
+      chain,
+      ['a'],
+    );
+    expect(result.get('a')?.votingBodies).not.toContain('spo');
   });
 });
 
