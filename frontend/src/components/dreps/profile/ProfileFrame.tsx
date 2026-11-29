@@ -15,7 +15,12 @@ import { useGetDRepMetadataQuery } from '@/hooks/useGetDRepMetadataQuery';
 import { useGetSingleDRepQuery } from '@/hooks/useGetSingleDRepQuery';
 import { useDirectoryReturn } from '@/hooks/useDirectoryReturn';
 import { profileKind } from '@/components/profiles/profileStates';
-import { publicProfileName } from '@/lib/profileIdentity';
+import {
+  authoredProfileName,
+  profileNameLanguage,
+  publicProfileName,
+} from '@/lib/profileIdentity';
+import { isVotingOptionView } from '@/lib/drepDisplay';
 import { profileTabFromPath } from '@/lib/profileTabs';
 import { Link } from '@/navigation';
 import type { SingleDRep } from '../../../../types/api';
@@ -36,6 +41,7 @@ export function ProfileFrame({
   const t = useTranslations('profileFrame');
   const profileText = useTranslations('profilePublic');
   const system = useTranslations('system');
+  const directoryText = useTranslations('directory.list');
   const pathname = usePathname();
   const { dRep, isDRepLoading, fetchError, refetch } = useGetSingleDRepQuery(
     drepId,
@@ -56,12 +62,18 @@ export function ProfileFrame({
     return <UnknownDRep key={drepId} />;
 
   const tab = profileTabFromPath(pathname);
-  const name = publicProfileName(
+  const resolvedDRep =
     dRep && metadataMissing && metadata
       ? { ...dRep, metadata: { json_metadata: metadata } }
-      : dRep || ({ view: drepId } as SingleDRep),
-    profileText('noName'),
-  );
+      : dRep || ({ view: drepId } as SingleDRep);
+  const authored =
+    !isVotingOptionView(resolvedDRep.view) &&
+    Boolean(authoredProfileName(resolvedDRep));
+  const language = authored ? profileNameLanguage(resolvedDRep) : undefined;
+  const name = publicProfileName(resolvedDRep, profileText('noName'), {
+    abstain: directoryText('abstain'),
+    noConfidence: directoryText('noConfidence'),
+  });
   return (
     <div
       data-profile-frame=""
@@ -75,7 +87,7 @@ export function ProfileFrame({
             href: directory.href,
             onClick: directory.onClick,
           },
-          { label: name },
+          { label: name, sourceLanguage: language },
         ]}
       />
       <div className="gap-space-3 flex min-w-0 flex-col items-start">
@@ -91,7 +103,13 @@ export function ProfileFrame({
           <Icon name="chevron-left" size={16} />
           {t('back')}
         </Link>
-        <h1 className="type-title-xl max-w-full wrap-anywhere">{name}</h1>
+        <h1
+          className="type-title-xl max-w-full wrap-anywhere"
+          translate={authored ? 'no' : undefined}
+          lang={language}
+        >
+          {name}
+        </h1>
       </div>
       <ProfileNav drepId={drepId} current={tab} />
       <div className="flex min-w-0">

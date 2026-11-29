@@ -13,6 +13,7 @@ import {
 import { StatePanel } from '@/components/ui/StatePanel';
 import { renderJsonLdValue } from '@/lib';
 import type { MetadataState } from './profileStates';
+import { sourceLanguage } from '@/lib/sourceLanguage';
 
 export function metadataText(value: unknown): string {
   if (value == null) return '';
@@ -102,46 +103,48 @@ export function ProfileDetails({
   const statement = (key: string, value: unknown, heading: string) => (
     <section key={key} className="min-w-0">
       <h2 className="type-title-sm mb-2">{heading}</h2>
-      <ReactMarkdown
-        skipHtml
-        remarkPlugins={[remarkGfm]}
-        urlTransform={(url) => publicMetadataUrl(url) || ''}
-        components={{
-          h1: StatementHeading,
-          h2: StatementHeading,
-          h3: StatementHeading,
-          h4: StatementHeading,
-          h5: StatementHeading,
-          h6: StatementHeading,
-          a: ({ href, children }) =>
-            href ? (
-              <a
-                className="text-action-primary inline-flex max-w-full items-center gap-1 wrap-anywhere underline"
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer nofollow ugc"
+      <div translate="no" lang={sourceLanguage(value)}>
+        <ReactMarkdown
+          skipHtml
+          remarkPlugins={[remarkGfm]}
+          urlTransform={(url) => publicMetadataUrl(url) || ''}
+          components={{
+            h1: StatementHeading,
+            h2: StatementHeading,
+            h3: StatementHeading,
+            h4: StatementHeading,
+            h5: StatementHeading,
+            h6: StatementHeading,
+            a: ({ href, children }) =>
+              href ? (
+                <a
+                  className="text-action-primary inline-flex max-w-full items-center gap-1 wrap-anywhere underline"
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer nofollow ugc"
+                >
+                  <span className="min-w-0">{children}</span>
+                  <ExternalMark />
+                </a>
+              ) : (
+                <span>{children}</span>
+              ),
+            img: ({ alt }) => <span>{alt}</span>,
+            table: ({ children }) => (
+              <div
+                className="max-w-full overflow-x-auto"
+                role="region"
+                aria-label={t('tableLabel')}
+                tabIndex={0}
               >
-                <span className="min-w-0">{children}</span>
-                <ExternalMark />
-              </a>
-            ) : (
-              <span>{children}</span>
+                <table>{children}</table>
+              </div>
             ),
-          img: ({ alt }) => <span>{alt}</span>,
-          table: ({ children }) => (
-            <div
-              className="max-w-full overflow-x-auto"
-              role="region"
-              aria-label={t('tableLabel')}
-              tabIndex={0}
-            >
-              <table>{children}</table>
-            </div>
-          ),
-        }}
-      >
-        {metadataText(value)}
-      </ReactMarkdown>
+          }}
+        >
+          {metadataText(value)}
+        </ReactMarkdown>
+      </div>
     </section>
   );
   return (
@@ -154,8 +157,18 @@ export function ProfileDetails({
           <h2 className="type-title-sm">{publicText('otherDetails')}</h2>
           {other.map(([key, value]) => (
             <div key={key} className="min-w-0">
-              <h3 className="type-label mb-2 wrap-anywhere">{key}</h3>
-              <p className="wrap-anywhere whitespace-pre-wrap">
+              <h3
+                className="type-label mb-2 wrap-anywhere"
+                translate="no"
+                lang=""
+              >
+                {key}
+              </h3>
+              <p
+                className="wrap-anywhere whitespace-pre-wrap"
+                translate="no"
+                lang={sourceLanguage(value)}
+              >
                 {otherText(value)}
               </p>
             </div>
@@ -181,13 +194,24 @@ export function ProfileDetails({
                         rel="noopener noreferrer nofollow ugc"
                       >
                         <span className="min-w-0">
-                          {label && <span className="block">{label}</span>}
+                          {label && (
+                            <span
+                              className="block"
+                              translate="no"
+                              lang={sourceLanguage(reference?.label)}
+                            >
+                              {label}
+                            </span>
+                          )}
                           <span>{raw}</span>
                         </span>
                         <ExternalMark />
                       </a>
                     ) : (
-                      <span>
+                      <span
+                        translate="no"
+                        lang={sourceLanguage(reference?.label)}
+                      >
                         {label} {raw}
                       </span>
                     )}

@@ -13,6 +13,11 @@ import type { PublicDRepResult } from '@/services/requests/getPublicDRep';
 import { expectNoAxeViolations } from '../components/ui/helpers';
 import en from '../../../messages/en.json';
 import de from '../../../messages/de.json';
+import sw from '../../../messages/sw.json';
+import viMessages from '../../../messages/vi.json';
+import ja from '../../../messages/ja.json';
+import zh from '../../../messages/zh.json';
+import { generateMetadata as voterMetadata } from '@/app/[locale]/voters/[voterId]/layout';
 
 const id = 'drep1y2200we9c904un36tzaearntzzl63snffuul9qsk0te4utqfkke0w';
 const m = vi.hoisted(() => ({
@@ -29,7 +34,9 @@ vi.mock('next-intl/server', () => ({
   }) =>
     createTranslator({
       locale,
-      messages: locale === 'de' ? de : en,
+      messages: (
+        { en, de, sw, vi: viMessages, ja, zh } as Record<string, typeof en>
+      )[locale],
       namespace: namespace as never,
     }),
 }));
@@ -214,3 +221,51 @@ test('profile description keeps link text only and has no trailing space without
     (await profileMetadata({ params: params(), children: null })).description,
   ).toBe('Public DRep profile for Ada.');
 });
+
+test.each(Object.entries({ en, de, sw, vi: viMessages, ja, zh }))(
+  '%s metadata translates frames, not names or source quotations',
+  async (locale, catalog) => {
+    m.lookup.mockResolvedValue({
+      status: 'found',
+      drep: {
+        view: id,
+        metadata: {
+          json_metadata: {
+            body: { givenName: '山田 Amina', bio: 'Elimu kwa wote' },
+          },
+        },
+      },
+    });
+    const meta = await profileMetadata({
+      params: params(locale),
+      children: null,
+    });
+    expect(meta.title).toEqual(
+      titled(`山田 Amina – ${catalog.profileFrame.tabs.profile}`),
+    );
+    expect(meta.description).toBe(
+      createTranslator({ locale, messages: catalog })(
+        'profilePublic.description',
+        { name: '山田 Amina', summary: 'Elimu kwa wote' },
+      ),
+    );
+    const voter = await voterMetadata({
+      params: Promise.resolve({ locale, voterId: 'stake_test' }),
+    });
+    expect(voter.title).toBe(catalog.voter.voter);
+    expect(voter.robots).toEqual({ index: false, follow: true });
+    m.lookup.mockResolvedValue({
+      status: 'found',
+      drep: { view: 'drep_always_abstain', type: 'voting_option' },
+    });
+    const auto = await profileMetadata({
+      params: params(locale, 'drep_always_abstain'),
+      children: null,
+    });
+    expect(auto.title).toEqual(
+      titled(
+        `${catalog.directory.list.abstain} – ${catalog.profileFrame.tabs.profile}`,
+      ),
+    );
+  },
+);

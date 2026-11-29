@@ -1,3 +1,4 @@
+import { sourceLanguage } from './sourceLanguage';
 import type { SingleDRep } from '../../types/api';
 import { profileDisplayName, isVotingOptionView } from '@/lib/drepDisplay';
 
@@ -17,11 +18,28 @@ export function authoredProfileName(drep: SingleDRep): string {
   );
 }
 
-export function publicProfileName(drep: SingleDRep, noName: string): string {
+export function publicProfileName(
+  drep: SingleDRep,
+  noName: string,
+  automaticNames?: { abstain: string; noConfidence: string },
+): string {
+  if (automaticNames && isVotingOptionView(drep.view)) {
+    return drep.view === 'drep_always_abstain'
+      ? automaticNames.abstain
+      : automaticNames.noConfidence;
+  }
   return (
     authoredProfileName(drep) ||
     (isVotingOptionView(drep.view)
       ? profileDisplayName(drep, drep.view || '')
       : noName)
   );
+}
+
+export function profileNameLanguage(drep: SingleDRep): string {
+  const body = drep.metadata?.json_metadata?.body;
+  const source = [body?.givenName, body?.dRepName, drep.drep_name].find(
+    (value) => nameText(value),
+  );
+  return sourceLanguage(source);
 }

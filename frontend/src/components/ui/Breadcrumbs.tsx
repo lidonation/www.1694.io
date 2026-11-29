@@ -8,9 +8,14 @@ import type { BreadcrumbItem, BreadcrumbsProps } from './navigation.types';
 export type { BreadcrumbItem, BreadcrumbsProps } from './navigation.types';
 
 function Level({ item, current }: { item: BreadcrumbItem; current: boolean }) {
+  const source =
+    item.sourceLanguage === undefined
+      ? {}
+      : { lang: item.sourceLanguage, translate: 'no' as const };
   if (current) {
     return (
       <span
+        {...source}
         aria-current="page"
         className="type-label text-text-primary block truncate"
       >
@@ -19,10 +24,15 @@ function Level({ item, current }: { item: BreadcrumbItem; current: boolean }) {
     );
   }
   if (!item.href) {
-    return <span className="text-text-secondary">{item.label}</span>;
+    return (
+      <span {...source} className="text-text-secondary">
+        {item.label}
+      </span>
+    );
   }
   return (
     <LocaleLink
+      {...source}
       href={item.href}
       onClick={item.onClick}
       className={cx(

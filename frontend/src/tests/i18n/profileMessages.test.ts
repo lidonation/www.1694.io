@@ -151,3 +151,16 @@ test('German Phase 7 uses the directory voting-power term', () => {
   for (const namespace of namespaces)
     expect(JSON.stringify(de[namespace])).not.toContain('Stimmkraft');
 });
+
+test.each(Object.entries(catalogs))(
+  '%s publishing disclosures remain whole sentences',
+  (locale, catalog) => {
+    const segmenter = new Intl.Segmenter(locale, { granularity: 'sentence' });
+    for (const key of ['public', 'hosting', 'transaction'] as const) {
+      expect(
+        [...segmenter.segment(catalog.profileReview[key])],
+        key,
+      ).toHaveLength(1);
+    }
+  },
+);
