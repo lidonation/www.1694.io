@@ -41,7 +41,7 @@ Run in `frontend/`:
 pnpm format
 pnpm lint
 pnpm typecheck
-pnpm test --maxWorkers=6
+pnpm test --maxWorkers=1
 pnpm test:profile-edit-browser
 ```
 
@@ -54,5 +54,12 @@ No new environment variables, deployments or manually triggered CI jobs are requ
 OCR v1.13.13 supplied the file list and project rules. Every changed file, including the excluded tests and removed forms, was reviewed. Final source review has no remaining findings. Review fixed overlapping legacy guard capture, silent wallet-target selection, invisible bio validation and active-locale initialization. No OpenTelemetry changes are introduced by this frontend-only work.
 
 Production browser verification: nine passing cases, with form axe checks and light/dark renders at 375, 768 and 1280px, a German legacy URL, Edit/Review/Back and access denied. Pixel parity to the live Penpot source is not claimed.
+
 - Final lint cleanup uses `useWatch`, a memoized/revoked object URL and an unoptimized Next image for the local picture preview. Entry-only callbacks use React's effect events, so they do not depend on unstable context functions. No lint suppression or test timeout change was added.
 - Strict Mode preview review: local blob URLs now belong to committed external-store subscriptions rather than render-time memoization. Strict Mode cleanup/setup, changing the picture and final unmount have a focused live-URL/release regression test.
+
+## Final local result
+
+On Node 26.13.1: all 1,614 tests in 182 files passed, with one worker to avoid unrelated shared-machine timeout failures. No test timeout or assertion was weakened. Production build and all nine isolated-API browser cases passed, including six viewport/theme combinations and the German route. Formatting, TypeScript and lint passed; lint retains 148 unrelated legacy warnings.
+
+Remote CI has not been checked; nothing has been merged or deployed. All local fixture servers were stopped by their harness. No feature-specific manual pipeline job is required; release-wide `app-preview` and `production` jobs remain untouched.
