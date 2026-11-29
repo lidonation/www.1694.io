@@ -252,3 +252,11 @@ test('invalid metadata source cannot become an actionable link', () => {
     screen.queryByRole('link', { name: /View metadata file/ }),
   ).not.toBeInTheDocument();
 });
+
+test('a chain-only name labels the copy control as it does the picture', () => {
+  show({ drep: { ...drep, drep_name: 'Chain Name' } as SingleDRep });
+  expect(
+    screen.getAllByRole('button', { name: /Copy DRep ID Chain Name/ }).length,
+  ).toBeGreaterThan(0);
+  expect(screen.getByText('CN')).toBeInTheDocument();
+});

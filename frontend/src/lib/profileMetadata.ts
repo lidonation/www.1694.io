@@ -4,7 +4,7 @@ import { getTranslations } from 'next-intl/server';
 import { cache } from 'react';
 import { isLocale } from '@/constants/locales';
 import { getPublicDRep } from '@/services/requests/getPublicDRep';
-import { publicProfileName } from '@/components/profiles/profileIdentity';
+import { publicProfileName } from './profileIdentity';
 import { siteTitle } from './brandMetadata';
 import { profileDisplayName } from './drepDisplay';
 import { profileTabPath, type ProfileTab } from './profileTabs';
