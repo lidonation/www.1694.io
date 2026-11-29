@@ -1,5 +1,6 @@
-"""Check the #439 design contract against a Penpot page-16 JSON export.
+"""Check the #439 design contract against Penpot page JSON exports.
 Run: python3 docs/specs/ui-ux/checks/tally_decisions.py page16.json
+Scan a directory: python3 docs/specs/ui-ux/checks/tally_decisions.py --all-pages pages/
 No dependency on application code or a live Penpot account.
 """
 
@@ -58,7 +59,7 @@ def committee_seats(sentence):
     return None
 
 
-def check(page):
+def check(page, *, reference_page=True):
     objs = page["objects"]
     sentences = []
     bars = 0
@@ -68,6 +69,7 @@ def check(page):
         if o["type"] != "text":
             continue
         s = text(o["content"])
+        committee_seats(s)
         m = PERCENTAGES.match(s)
         if m:
             yes, no = [float(x.replace(",", ".")) for x in m.groups()]
@@ -81,7 +83,35 @@ def check(page):
         ):
             continue
         own = [objs[i] for i in b["shapes"]]
-        for track in [o for o in own if o["name"] == "bar track"]:
+        # Earlier language projections retain 4/17 px gaps; ordinary rows use 6 px.
+        # Check their geometry without rewriting those unrelated layout decisions.
+        tracks = [o for o in own if o["name"] == "bar track"]
+        for o in own:
+            if o["type"] != "text":
+                continue
+            sentence = text(o["content"])
+            matching = [
+                t
+                for t in tracks
+                if abs(t["x"] - o["x"]) < 0.01
+                and min(abs(t["y"] - o["y"] - o["height"] - gap) for gap in (4, 6, 17))
+                < 0.01
+            ]
+            if sentence.startswith("Tally unavailable · "):
+                assert not matching, (b["name"], "unavailable row has a track")
+                assert not any(
+                    v["name"] in ("bar: yes", "bar: no", "threshold mark")
+                    and o["x"] - 1.1 <= v["x"] <= o["x"] + o["width"]
+                    and o["y"] <= v["y"] < o["y"] + o["height"] + 22
+                    for v in own
+                ), (b["name"], "unavailable row has graphics")
+            elif PERCENTAGES.match(sentence) or committee_seats(sentence):
+                assert len(matching) == 1, (
+                    b["name"],
+                    "known tally missing its track",
+                    sentence,
+                )
+        for track in tracks:
             # The Votes summary also has participation and three-way cast-vote bars.
             # A tally track belongs to the sentence immediately above it.
             above = [
@@ -89,11 +119,16 @@ def check(page):
                 for o in own
                 if o["type"] == "text"
                 and abs(o["x"] - track["x"]) < 0.01
-                and abs(o["y"] + o["height"] + 6 - track["y"]) < 0.01
+                and min(
+                    abs(o["y"] + o["height"] + gap - track["y"]) for gap in (4, 6, 17)
+                )
+                < 0.01
             ]
             if not above:
                 continue
             sentence_text = text(above[0]["content"])
+            if not (PERCENTAGES.match(sentence_text) or committee_seats(sentence_text)):
+                continue
             marks = [
                 o
                 for o in own
@@ -180,8 +215,9 @@ def check(page):
                         for v in own
                     ), (b["name"], "unavailable row has a bar")
             references += 1
-    assert locales == {"Yes", "Ja", "Ndiyo", "Thuận", "賛成", "赞成"}, locales
-    assert references == 5, references
+    if reference_page:
+        assert locales == {"Yes", "Ja", "Ndiyo", "Thuận", "賛成", "赞成"}, locales
+        assert references == 5, references
     return {
         "percentageSentences": len(sentences),
         "bars": bars,
@@ -208,6 +244,7 @@ def check_spec(path):
         "Always Abstain",
         "Always No Confidence",
         "raw cast counts",
+        "Zero denominator",
         "tallyState: open",
         "unknown",
     ):
@@ -230,6 +267,16 @@ def check_spec(path):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) == 3 and sys.argv[1] == "--all-pages":
+        results = {}
+        for path in sorted(Path(sys.argv[2]).glob("*.json")):
+            page = json.loads(path.read_text(encoding="utf-8"))
+            results[page["name"]] = check(
+                page, reference_page=page["name"].startswith("16 ")
+            )
+        assert len(results) > 0, "No page exports found"
+        print(json.dumps(results, indent=2, ensure_ascii=False))
+        sys.exit(0)
     result = check(json.loads(Path(sys.argv[1]).read_text(encoding="utf-8")))
     result["specification"] = check_spec(
         Path(__file__).parent.parent / "07-activity-and-governance.md"

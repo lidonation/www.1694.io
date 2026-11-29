@@ -1,0 +1,228 @@
+{
+  "revision": 2397,
+  "method": "Native Penpot render.html in Chromium",
+  "boards": [
+    {
+      "page": "6777a122-d2ec-582c-86e2-35ba65969e18",
+      "board": "b84af2bf-de53-57ff-a5b0-41e4b22b1f8f",
+      "name": "12 Votes: rationale open",
+      "changed": [
+        "1b285ad7-84db-4861-826b-97c6f23dbd31",
+        "eea19d8c-9e9e-4f63-a66b-74232ab013ee",
+        "02344fcd-9ee1-49e8-997f-575c8fb2049a",
+        "3ed68183-6af2-450d-aeb5-0d74ba6de3bf",
+        "f20a8bae-0edd-4299-9f75-84414bf0529c",
+        "4e3990bc-9155-4128-9e2c-e7d3996743f7",
+        "5d5d9577-450e-43b6-8cb4-baddd0b2288d",
+        "745adfee-afd6-4300-9fed-76b42feffa49",
+        "67d7ebb3-6192-4ea7-b0b0-f88ca220e9ee"
+      ],
+      "textBlocks": 9,
+      "fitFailures": [],
+      "errors": []
+    },
+    {
+      "page": "6777a122-d2ec-582c-86e2-35ba65969e18",
+      "board": "5fae6047-cbae-5c83-abfd-1b8c7ae8af99",
+      "name": "12 Governance action: no votes yet",
+      "changed": [
+        "ac2805c9-2fa3-498a-a08d-e8bfa66aa55f",
+        "ed0f3e05-5854-4eda-b81f-c98ccdfc6b01"
+      ],
+      "textBlocks": 2,
+      "fitFailures": [],
+      "errors": []
+    },
+    {
+      "page": "fecf267f-5927-5e07-9ba8-3f2bd9a5c13e",
+      "board": "9f3dc3a4-0e6e-5f6b-93e3-f028493a7cf4",
+      "name": "26 mandate — 1280 — light",
+      "changed": [
+        "409a0f45-acfe-519f-b4c2-1291e8dc6958",
+        "c84fd966-cfc8-5a15-b4b7-cd75eb8b431e"
+      ],
+      "textBlocks": 156,
+      "fitFailures": [],
+      "errors": []
+    },
+    {
+      "page": "63991c06-1433-5ee7-8328-a4302f4af798",
+      "board": "44df15b3-5bb4-556d-b66d-88e8be197b36",
+      "name": "18 Governance action — 375 — light",
+      "changed": [
+        "dd200315-5992-4d29-a06b-900fb51882a8"
+      ],
+      "textBlocks": 158,
+      "fitFailures": [],
+      "errors": []
+    },
+    {
+      "page": "63991c06-1433-5ee7-8328-a4302f4af798",
+      "board": "07dd1184-cd07-53b1-98f0-bcece4e0169d",
+      "name": "18 Proposal: on chain, Amaru — 768 — light",
+      "changed": [
+        "3304c6fc-e970-401b-b5b4-6b7c49672640"
+      ],
+      "textBlocks": 143,
+      "fitFailures": [],
+      "errors": []
+    },
+    {
+      "page": "81ebf562-988d-5f32-9188-6b07f2cea9c7",
+      "board": "8114b7e1-97a6-545a-a861-f9e187a9ec59",
+      "name": "23 Proposal: on chain, stablecoin contract (sample figures) — 375 — light — ja",
+      "changed": [
+        "fea870be-1fb0-5343-a2dd-3b621855c678",
+        "0341af7e-ea62-5ca7-b890-b8fa44ffba1e",
+        "a21eaab4-643d-5296-870e-ec7ab8f67327"
+      ],
+      "textBlocks": 195,
+      "fitFailures": [],
+      "errors": []
+    },
+    {
+      "page": "81ebf562-988d-5f32-9188-6b07f2cea9c7",
+      "board": "d5b96e90-cd12-53ae-8680-3e3d12ea5701",
+      "name": "23 Proposal: on chain, stablecoin contract (sample figures) — 1280 — dark — ja",
+      "changed": [
+        "7bff916b-d499-5f6f-af29-3cf708f3e8f5",
+        "c4cf0808-f383-50ac-9806-5721db613516",
+        "1343c04a-c0ba-5693-bed7-983d180c4458"
+      ],
+      "textBlocks": 195,
+      "fitFailures": [],
+      "errors": []
+    },
+    {
+      "page": "5f73bb05-e2f7-54d8-b541-89ad4f984216",
+      "board": "49096957-991a-5158-b066-857c22c60152",
+      "name": "22 Proposal: on chain, stablecoin contract (sample figures) — 375 — light — vi",
+      "changed": [
+        "f3cdd337-5308-5960-b584-7209984bbad6",
+        "2ed12647-42fc-58ce-b81b-7e16084f5672",
+        "0bd2790f-b137-528f-a4fc-69850afd75be"
+      ],
+      "textBlocks": 195,
+      "fitFailures": [],
+      "errors": []
+    },
+    {
+      "page": "42554745-f305-587d-ab50-f7f1218dd976",
+      "board": "97e50d4d-2ca1-54e4-9d4c-547c5e2c0604",
+      "name": "24 Proposal: on chain, stablecoin contract (sample figures) — 375 — light — zh",
+      "changed": [
+        "f51df452-bc55-5ad4-b37e-306c8c219001",
+        "e386adb0-6fdd-556b-befa-02add9c75d78",
+        "c318e47a-728b-587e-8bb6-8dcae4bf6f35"
+      ],
+      "textBlocks": 195,
+      "fitFailures": [],
+      "errors": []
+    },
+    {
+      "page": "1653a2bb-faea-579f-a6f7-60ba3a71f279",
+      "board": "183258d5-7db7-5652-804d-9e088a4eba6f",
+      "name": "25 Action — 1536 — dark",
+      "changed": [
+        "c7e137a5-e3e8-4968-bc8d-7e82b29b6f27"
+      ],
+      "textBlocks": 19,
+      "fitFailures": [],
+      "errors": []
+    },
+    {
+      "page": "1653a2bb-faea-579f-a6f7-60ba3a71f279",
+      "board": "c8b494c3-e7f3-500d-a01d-aaa0d03c6884",
+      "name": "25 Action — 1280 — light",
+      "changed": [
+        "5426461c-be90-411b-a8c9-814d2778aaa9"
+      ],
+      "textBlocks": 19,
+      "fitFailures": [],
+      "errors": []
+    },
+    {
+      "page": "1653a2bb-faea-579f-a6f7-60ba3a71f279",
+      "board": "def2ab00-d942-56ea-8858-bbfe43f07f8a",
+      "name": "25 Action — 768 — light",
+      "changed": [
+        "816b9457-7efe-489a-ab10-14aaa279f3ea"
+      ],
+      "textBlocks": 19,
+      "fitFailures": [],
+      "errors": []
+    },
+    {
+      "page": "1653a2bb-faea-579f-a6f7-60ba3a71f279",
+      "board": "2a78d40b-b54c-5651-a7b6-02e26ab29328",
+      "name": "25 Action — 375 — dark",
+      "changed": [
+        "6912999f-9734-43bc-8a6d-4626b34b316e"
+      ],
+      "textBlocks": 18,
+      "fitFailures": [],
+      "errors": []
+    },
+    {
+      "page": "1653a2bb-faea-579f-a6f7-60ba3a71f279",
+      "board": "ae1f774a-db9c-54d0-91d3-5f1af2fc2cc9",
+      "name": "25 Action: no votes yet — 375 — light",
+      "changed": [
+        "6daa8fa8-1416-447b-9fa6-561bdf00f650",
+        "9f37c781-d3b2-4f91-ae7f-737044f0fe1f"
+      ],
+      "textBlocks": 6,
+      "fitFailures": [],
+      "errors": []
+    },
+    {
+      "page": "1653a2bb-faea-579f-a6f7-60ba3a71f279",
+      "board": "9d6c94c2-c4e3-5820-af93-c6a5d8a4b865",
+      "name": "25 Action: a group’s mandate, an info action — 1280 — light",
+      "changed": [
+        "dcbb3386-7a9a-415a-9dac-3daaf56d12d3",
+        "2f18f014-4957-4b56-ae19-48e88ac0a546"
+      ],
+      "textBlocks": 16,
+      "fitFailures": [],
+      "errors": []
+    },
+    {
+      "page": "c07a9c1b-051a-502b-a817-b4f4eb8bd8f3",
+      "board": "4351a842-d187-54b4-b55e-fb8ba776749c",
+      "name": "21 Proposal: on chain, stablecoin contract (sample figures) — 375 — light — sw",
+      "changed": [
+        "4f799b47-28c6-5bfd-bd6b-e52e492205d2",
+        "5ddf17c9-385f-5120-9310-8e7aa80c723a",
+        "5127cc01-84d1-5727-896b-a006d79a47dd"
+      ],
+      "textBlocks": 195,
+      "fitFailures": [],
+      "errors": []
+    },
+    {
+      "page": "1e885820-513f-590d-bf9e-d11a57af1c0f",
+      "board": "91daadc8-f834-50db-9113-f3a73015d39d",
+      "name": "19 Governance action — 375 — light — de",
+      "changed": [
+        "f7304ad3-b9f9-4c22-9048-dab9ba1e7fe2"
+      ],
+      "textBlocks": 158,
+      "fitFailures": [],
+      "errors": []
+    },
+    {
+      "page": "dee7298b-a3f1-5183-91e3-85c9ac4cc26b",
+      "board": "1c3c085a-d7aa-534d-82c6-f4793bf1194e",
+      "name": "20 Proposal: on chain, stablecoin contract (sample figures) — 375 — light — de",
+      "changed": [
+        "f3a72bd0-6516-5bb8-9514-703f9cb7ce12",
+        "ad032977-d6e2-5425-9646-5876e3447234",
+        "c148458a-3923-517f-907c-81cf9cb4f68f"
+      ],
+      "textBlocks": 3,
+      "fitFailures": [],
+      "errors": []
+    }
+  ]
+}
