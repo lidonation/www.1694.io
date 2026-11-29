@@ -1,0 +1,52 @@
+# #305 Public profile implementation
+
+Started 2026-11-29T04:04:53Z. Target release/2.0.0 (f4061a4f).
+
+## Sources and contract
+
+Ticket #305 and its comments, linked #240/#253/#282/#294/#295/#303/#304/
+#306/#307/#317/#318/#356/#391/#308/#333, repository AGENTS.md, CLAUDE.md,
+CONTRIBUTING.md, package README, profile spec 06 and activity spec 07,
+shared UI/token documentation and implementations, and #303/#304/#306
+implementation notes. The referenced .claude/docs constitution/spec directory
+is absent; docs/specs/ui-ux is the merged specification. No applicable adjacent
+constitution or .spec was found. Penpot get-file authentication succeeded;
+subsequent complete reads timed out. Rendered design parity is not established.
+
+Existing SingleDRep/profile_metrics and DRepParticipation contracts are locked;
+no API shape changes. ADA amounts are already ADA except treasury's integer
+lovelace strings. Missing historical live stake/delegators remain absent.
+Treasury totals remain unavailable when historical completeness cannot be proven;
+null is never interpreted as an empty record. No remote data/schema/indexer edits.
+Reuse DirectoryDRepId, Badge, UI SDK tooltip, InfoBubble and delegation flow.
+Existing ownership and profile-state behavior remains authoritative.
+
+## Requirements and slices
+
+- R1 Identity: original authored name, localized missing-name H1, picture/initials/
+  dash, primary CIP-129 and labelled legacy ID with shared copy control.
+- R2 Badges and delegation: explicit chain kinds/current delegation; no public
+  claim badge; preserve retirement confirmation and independent owner band.
+- R3 Figures: locale-aware amounts, missing != zero, hover/focus definitions,
+  safe share/change boundary cases; links to Delegators and Votes.
+- R4 Participation: one since-registration count/rate/window, unavailable reason,
+  decorative bar <=200px, no zero denominator or NaN.
+- R5 Authored details: headed known fields, unknown Other details, every reference
+  label/address, safe links and source URL, chain/off-chain provenance.
+- R6 Treasury: reusable text + decorative ring, sums/counts/shares, zero and
+  unavailable states, excluded for automatic/retired; shared keyboard bubble.
+- R7 Public SEO: initial identity/biography in server HTML, record description,
+  one H1, no public draft/owner data.
+- R8 Responsive/accessibility: tokens/no new MUI, 375/768/1280, both themes.
+
+Slices: existing contracts locked here; details/identity; figures/treasury;
+server initial render; integrated verification/review.
+
+## Decisions and blockers
+
+Scope question window ended without changes: follow the full ticket. No changes
+to owner editing or private drafts. Translation/community and live Preview wallet
+acceptance remain #317/#318. Missing historical metrics are upstream limitations,
+not fabricated zeros. Structured data is optional and omitted. No merge/deploy.
+GitNexus local index rebuilt: DRepProfile/details/picture/participation LOW,
+metadata MEDIUM, shared name helper HIGH; preserve shared helper behavior.
