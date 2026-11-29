@@ -1,13 +1,29 @@
+import { setThemePreference } from '../support/accountFixtures';
 const publicProfilePath =
   '/en/dreps/drep1y2200we9c904un36tzaearntzzl63snffuul9qsk0te4utqfkke0w';
 
 describe('Public profile (#305)', () => {
+  beforeEach(() => {
+    cy.intercept('GET', '**/dreps/*/governance-participation', {
+      participation: 41,
+      total_actions: 46,
+      non_participation: 5,
+      rate: 89.1304347826,
+      reason: null,
+      window: { kind: 'since_registration', registration_epoch: 500 },
+    });
+  });
   for (const width of [375, 768, 1280])
     for (const theme of ['light', 'dark']) {
       it(`keeps content and controls readable at ${width}px in ${theme}`, () => {
         cy.viewport(width, 900);
-        cy.visit(publicProfilePath);
-        cy.get('html').invoke('attr', 'data-theme', theme);
+        cy.visit(publicProfilePath, {
+          onBeforeLoad(win) {
+            setThemePreference(win, theme);
+          },
+        });
+        cy.get('html').should('have.attr', 'data-theme', theme);
+        cy.contains('41 of 46 actions').should('be.visible');
         cy.get('main [data-profile-kind]').should('be.visible');
         cy.contains('Published biography visible without JavaScript.').should(
           'be.visible',
@@ -31,9 +47,13 @@ describe('Public profile (#305)', () => {
     }
   it('opens the treasury explanation with Enter and closes with Escape, returning focus', () => {
     cy.visit(publicProfilePath);
-    cy.get('button[aria-label="About Treasury withdrawals that passed"]')
-      .focus()
-      .type('{enter}');
+    cy.contains('41 of 46 actions').should('be.visible');
+    cy.get(
+      'button[aria-label="About Treasury withdrawals that passed"]',
+    ).focus();
+    cy.get('button[aria-label="About Treasury withdrawals that passed"]').type(
+      '{enter}',
+    );
     cy.get('[role="dialog"]')
       .should('be.visible')
       .and('contain', 'Only enacted treasury withdrawals');
@@ -45,13 +65,12 @@ describe('Public profile (#305)', () => {
   });
   it('exposes definitions on keyboard focus', () => {
     cy.visit(publicProfilePath);
+    cy.contains('41 of 46 actions').should('be.visible');
     cy.get('button[aria-label="About Voting power"]').focus();
-    cy.get('[role="tooltip"]')
-      .should('be.visible')
-      .and('contain', 'last epoch boundary');
+    cy.contains('[role="tooltip"]', 'last epoch boundary').should('be.visible');
     cy.get('button[aria-label="About Live stake"]').focus();
-    cy.get('[role="tooltip"]')
-      .should('be.visible')
-      .and('contain', 'delegated to the DRep now');
+    cy.contains('[role="tooltip"]', 'delegated to the DRep now').should(
+      'be.visible',
+    );
   });
 });

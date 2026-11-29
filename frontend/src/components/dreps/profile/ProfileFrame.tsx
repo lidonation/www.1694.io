@@ -44,13 +44,11 @@ export function ProfileFrame({
     drepId,
     initialDRep ?? undefined,
   );
-  // A record without metadata has it fetched apart, as the profile card does.
+  const metadataMissing =
+    dRep?.metadata?.json_metadata === null ||
+    dRep?.metadata?.json_metadata === undefined;
   const { metadata } = useGetDRepMetadataQuery(
-    dRep &&
-      profileKind(dRep) !== 'automatic' &&
-      dRep.metadata?.json_metadata == null
-      ? drepId
-      : '',
+    dRep && profileKind(dRep) !== 'automatic' && metadataMissing ? drepId : '',
   );
   const ownership = useProfileOwnership(drepId);
   // The list view this DRep was opened from in this tab (#298); following
@@ -63,7 +61,7 @@ export function ProfileFrame({
 
   const tab = profileTabFromPath(pathname);
   const name = publicProfileName(
-    dRep && dRep.metadata?.json_metadata == null && metadata
+    dRep && metadataMissing && metadata
       ? { ...dRep, metadata: { json_metadata: metadata } }
       : dRep || ({ view: drepId } as SingleDRep),
     profileText('noName'),

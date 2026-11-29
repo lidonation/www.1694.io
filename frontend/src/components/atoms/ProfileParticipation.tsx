@@ -33,17 +33,20 @@ export function ProfileParticipation({
     Number.isFinite(data.rate) &&
     data.rate >= 0 &&
     data.rate <= 100;
+  const reasons = {
+    no_closed_actions: 'noClosed',
+    registration_unavailable: 'registrationUnavailable',
+    unknown_drep: 'unknownDRep',
+  } as const;
+  const reason =
+    data?.reason && data.reason in reasons
+      ? reasons[data.reason as keyof typeof reasons]
+      : null;
   if (!valid)
     return (
       <p>
         {t('participation')} {t('window')}: {states('notAvailable')}
-        {data?.reason === 'no_closed_actions'
-          ? ` — ${t('noClosed')}`
-          : data?.reason === 'registration_unavailable'
-            ? ` — ${t('registrationUnavailable')}`
-            : data?.reason === 'unknown_drep'
-              ? ` — ${t('unknownDRep')}`
-              : '.'}
+        {reason ? ` — ${t(reason)}` : '.'}
       </p>
     );
   return (

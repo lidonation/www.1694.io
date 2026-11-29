@@ -20,6 +20,8 @@ changes.
 
 ### Added
 
+- Public DRep profiles show ordered authored details, all safe reference addresses, metadata provenance, locale-aware figures and unavailable history, treasury summaries and server-rendered biographies. Design parity, historical data and community acceptance remain pending (#305).
+
 - DRep timeline record bounds, reader-visible counts, chain origins and anchors, exact daily bundles and unfiltered activity figures (#321). Historical stake changes and whole-timeline freshness remain unavailable; this work is not rollout-ready.
 
 - Seven browser-only site preferences share one validated sparse versioned entry, blocked-storage memory/retry/reset and cross-tab updates; header theme and language use the same store (#323).

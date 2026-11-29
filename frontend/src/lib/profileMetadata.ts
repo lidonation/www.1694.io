@@ -50,12 +50,9 @@ export async function profileTabMetadata(
       : profileDisplayName(result.drep, drepid);
   const body = result.drep.metadata?.json_metadata?.body;
   const rawBio = body?.bio || body?.objectives;
-  const bio =
-    typeof rawBio === 'string'
-      ? rawBio
-      : typeof rawBio?.['@value'] === 'string'
-        ? rawBio['@value']
-        : '';
+  let bio = '';
+  if (typeof rawBio === 'string') bio = rawBio;
+  else if (typeof rawBio?.['@value'] === 'string') bio = rawBio['@value'];
   const summary = bio
     .replace(/<[^>]*>/g, '')
     .replace(/[#*_`\[\]]/g, '')

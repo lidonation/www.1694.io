@@ -106,7 +106,7 @@ test.each([
       />,
     );
     expect(container.textContent).not.toMatch(/NaN|Infinity|∞/);
-    if (amount == null || amount === '')
+    if (amount === null || amount === undefined || amount === '')
       expect(screen.getAllByText('Not available')).toHaveLength(3);
     if (!total) expect(screen.queryByText(/of total/)).not.toBeInTheDocument();
   },

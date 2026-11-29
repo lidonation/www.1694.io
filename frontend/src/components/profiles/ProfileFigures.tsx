@@ -88,14 +88,22 @@ function Figure({
       ? amount / denominator
       : null;
   const share = ratio !== null && Number.isFinite(ratio) ? ratio : null;
-  const shareText =
-    share === null
-      ? null
-      : share === 0
-        ? new Intl.NumberFormat(locale, { style: 'percent' }).format(0)
-        : share < 0.0001
-          ? `<${percent.format(0.0001)}`
-          : percent.format(share);
+  let shareText: string | null = null;
+  if (share === 0)
+    shareText = new Intl.NumberFormat(locale, { style: 'percent' }).format(0);
+  else if (share !== null && share < 0.0001)
+    shareText = `<${percent.format(0.0001)}`;
+  else if (share !== null) shareText = percent.format(share);
+  let changeClass = 'text-text-secondary';
+  let changeMessage: 'changeUp' | 'changeDown' | 'changeNone' = 'changeNone';
+  if (change !== null && change > 0) {
+    changeClass = 'text-status-success';
+    changeMessage = 'changeUp';
+  }
+  if (change !== null && change < 0) {
+    changeClass = 'text-status-danger';
+    changeMessage = 'changeDown';
+  }
   const amountText =
     amount === null
       ? states('notAvailable')
@@ -123,21 +131,12 @@ function Figure({
           </span>
         )}
         {change !== null && (
-          <span
-            className={`type-caption ${change > 0 ? 'text-status-success' : change < 0 ? 'text-status-danger' : 'text-text-secondary'}`}
-          >
+          <span className={`type-caption ${changeClass}`}>
             <span className="sr-only">
-              {t(
-                change > 0
-                  ? 'changeUp'
-                  : change < 0
-                    ? 'changeDown'
-                    : 'changeNone',
-                {
-                  figure: label,
-                  percent: percent.format(Math.abs(change) / 100),
-                },
-              )}
+              {t(changeMessage, {
+                figure: label,
+                percent: percent.format(Math.abs(change) / 100),
+              })}
             </span>
             <span aria-hidden="true">
               {change === 0
