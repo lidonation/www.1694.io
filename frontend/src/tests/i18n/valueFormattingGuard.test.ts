@@ -36,8 +36,10 @@ test('components never pin a formatting locale or call legacy money/date helpers
           ts.isStringLiteral(args[0])
         )
           violations.push(`${file}: fixed locale in ${name}`);
+        if (name.endsWith('.toDateString') || name.endsWith('.relativeTime'))
+          violations.push(`${file}: implicit English date`);
         if (
-          /^(formatAsCurrency|formattedAda|shortNumber|shortNumberWithAnnotation|formatNumberTimeToReadable|formatDateTimeToUTC|formatProposalCardDate)$/.test(
+          /^(formatAsCurrency|formattedAda|shortNumber|shortNumberWithAnnotation|formatNumberTimeToReadable|formatDateTimeToUTC|formatProposalCardDate|formatIsoTime)$/.test(
             name,
           )
         ) {

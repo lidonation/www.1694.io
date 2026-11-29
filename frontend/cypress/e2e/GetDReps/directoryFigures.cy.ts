@@ -102,6 +102,18 @@ describe('Directory governance figures', () => {
         .should('be.visible');
       cy.get(figures).should('not.contain.text', 'Registered stake addresses');
       cy.contains(/Epoch 594/).should('be.visible');
+      cy.get(`${figures} time`)
+        .first()
+        .then(($time) =>
+          expect($time.text()).to.equal(
+            new Intl.DateTimeFormat('en', {
+              day: 'numeric',
+              month: 'long',
+              year: 'numeric',
+              timeZone: 'UTC',
+            }).format(new Date($time.attr('datetime')!)),
+          ),
+        );
       fitsItsBox();
       cy.get(figures).screenshot(`directory-figures-375-${theme}-open`);
       cy.get(figures).contains('button', 'Show fewer figures').click();

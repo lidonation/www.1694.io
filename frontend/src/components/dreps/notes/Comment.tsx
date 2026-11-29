@@ -1,4 +1,5 @@
 'use client';
+import { DateValue } from '@/components/formatting/Values';
 import React, { useEffect, useMemo, useState } from 'react';
 import { summarizeReactions } from '@/lib/reactions';
 import { Typography } from '@mui/material';
@@ -189,7 +190,7 @@ const Comment: React.FC<CommentProps> = ({
         <div className="bg-extra_gray flex items-center gap-2 rounded px-2">
           <p className="text-sm">Posted:</p>
           <p className="text-sm">
-            {new Date(comment?.createdAt).toDateString()}
+            <DateValue value={comment?.createdAt} />
           </p>
         </div>
       </div>

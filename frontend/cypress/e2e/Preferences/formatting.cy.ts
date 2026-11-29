@@ -72,7 +72,6 @@ for (const width of [375, 1280]) {
       cy.checkA11y('[data-home-activity]');
       cy.get('[data-wallet-trigger]').click();
       cy.get('[data-preferences-entry]').filter(':visible').first().click();
-      // The dialog localizes its labels, but field order and option values are stable.
       cy.contains('[role=dialog] [role=radio]', /^Full$/).click();
       cy.contains('[role=dialog] button', 'Done').click();
       cy.get('@amount').should('contain', exact);

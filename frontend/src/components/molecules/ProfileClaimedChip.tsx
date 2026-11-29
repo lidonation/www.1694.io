@@ -1,6 +1,6 @@
 'use client';
 import { lovelaceAdaValue } from '@/lib/valueFormatters';
-import { AdaAmount } from '@/components/formatting/Values';
+import { AdaAmount, DateValue } from '@/components/formatting/Values';
 import { useGetDRepStatsQuery } from '@/hooks/useGetDRepStatsQuery';
 import { Skeleton } from '@mui/material';
 import React from 'react';
@@ -16,7 +16,9 @@ export const ProfileClaimedChip = ({ claimedAddress, dateOfClaim }) => {
           <img src="/svgs/user-circle-filled-yellow.svg" alt="" />
           <p>Profile Claimed</p>
         </div>
-        <p>{new Date(dateOfClaim).toDateString()}</p>
+        <p>
+          <DateValue value={dateOfClaim} />
+        </p>
       </div>
       {isDRepStatsLoading && (
         <Skeleton className="w-full" height={60} animation={'wave'} />

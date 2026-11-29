@@ -1,14 +1,17 @@
 'use client';
-import { AdaAmount } from '@/components/formatting/Values';
+import {
+  AdaAmount,
+  DateValue,
+  TimeOfDay,
+} from '@/components/formatting/Values';
 import MarkdownParser from '@/components/atoms/MarkdownParser';
 import { ViewExternalGovAction } from '@/components/atoms/ViewExternalGovAction';
 import GovernanceLifecycleBadge from '@/components/atoms/GovernanceLifecycleBadge';
 import { useGetProposalMetadataByHashQuery } from '@/hooks/useGetProposalMetadataByHash';
 import { useEpochParamsQuery } from '@/hooks/useEpochParamsQuery';
-import { formatIsoTime } from '@/lib';
 import { getThresholdsForType } from '@/lib/governanceThresholds';
 import { Alert, Tooltip } from '@mui/material';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { DRepGovActionVote } from '../../../../types/drep-votes';
 import { useGetVoteRationale } from '@/hooks/useGetVoteRationale';
 import {
@@ -301,9 +304,15 @@ export const GovActionVoteCard = ({
       ? action.expiration_epoch - epochParams.gov_action_lifetime
       : null;
 
-  let voteDate = 'Date unknown';
+  let voteDate: ReactNode = 'Date unknown';
   if (action.vote === 'Did not vote') voteDate = 'No vote date';
-  else if (action.time_voted) voteDate = formatIsoTime(action.time_voted);
+  else if (action.time_voted)
+    voteDate = (
+      <>
+        <DateValue value={action.time_voted} epoch={action.epoch_no} /> ·{' '}
+        <TimeOfDay value={action.time_voted} />
+      </>
+    );
 
   return (
     <div

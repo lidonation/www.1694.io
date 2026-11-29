@@ -295,6 +295,16 @@ test('states the source, the epoch and the update age, and leaves the stale vari
   const { container, unmount } = renderUi(<DirectoryFigures />);
   expect(screen.getByText('Source: Cardano')).toBeVisible();
   expect(screen.getByText(/Epoch 594/)).toBeVisible();
+  expect(container.querySelector('time')).toHaveTextContent(
+    new Intl.DateTimeFormat('en', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'UTC',
+    }).format(
+      new Date((state.metrics as ReturnType<typeof fixture>).updatedAt),
+    ),
+  );
   expect(container.querySelector('time')).toHaveAttribute(
     'datetime',
     (state.metrics as ReturnType<typeof fixture>).updatedAt,

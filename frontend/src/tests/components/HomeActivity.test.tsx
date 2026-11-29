@@ -82,6 +82,7 @@ test('renders mixed events and a nameless DRep, with independent links and no ne
   expect(
     screen.getByRole('img', { name: '₳\u00a01,250,000.123456' }),
   ).toBeVisible();
+  expect(screen.getByText(/delegated by stake1abc…uvwxyz/)).toBeVisible();
   expect(screen.getByText('No name provided')).toBeVisible();
   expect(screen.getByText('drep1nameless')).toHaveClass('font-mono');
   const action = screen.getByRole('link', { name: /Treasury withdrawal/ });
