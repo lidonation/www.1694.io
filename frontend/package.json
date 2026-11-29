@@ -15,7 +15,9 @@
     "typecheck": "tsc --noEmit && tsc --project cypress/tsconfig.json --noEmit",
     "test:icons-bundle": "node scripts/check-icon-bundle.mjs",
     "test:feedback-browser": "node scripts/test-feedback-browser.mjs",
-    "test:directory-browser": "node scripts/test-directory-browser.mjs"
+    "test:directory-browser": "node scripts/test-directory-browser.mjs",
+    "test:directory-preview": "node scripts/check-directory-preview.mjs",
+    "test:profile-browser": "node scripts/test-profile-browser.mjs"
   },
   "dependencies": {
     "@emotion/cache": "11.14.0",
@@ -64,6 +66,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@formatjs/icu-messageformat-parser": "3.5.23",
     "@tailwindcss/postcss": "4.3.5",
     "@testing-library/dom": "10.4.2",
     "@testing-library/jest-dom": "7.0.1",

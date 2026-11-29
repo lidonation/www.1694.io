@@ -8,9 +8,16 @@ This document tracks the iterative loops of Spec-Driven Development for the 1694
 
 - **DRep timeline API (#321)**: Whole-epoch event paging, strict epoch cursors, session-derived note previews, record boundaries, origins, exact daily bundles and unfiltered figures implemented for release review. Historical per-wallet stake changes, complete timeline freshness/history and live acceptance remain blocked; not deployed. See [contract and limitations](implementation/321-timeline-api.md).
 
+- **Directory acceptance (#300, in review)**: 24-row production fixtures, desktop/phone discovery journeys, whole-page axe, browser-composited contrast and a separate public Preview audit. Native zoom/text-only, VoiceOver/NVDA, #298 restoration and stable live Preview verification remain release gates; merged to `release/2.0.0`, not deployed. See [acceptance evidence boundaries](implementation/300-directory-acceptance.md).
+
+- **Site preferences (#323)**: One sparse versioned seven-field browser store, memory-only recovery/retry/reset, tab synchronization and shared theme/language writers implemented for release review. Dialog #325, links #324 and formatters #326 remain separate. Not deployed. See [store contract](implementation/323-site-preferences.md).
+
+- **Directory localization (#299, in review)**: Complete draft directory catalogs, ICU plural/placeholder coverage, consistent German voting-power terminology and original-language DRep names. Native-speaker names/dates and wallet/GovTool terminology verification remain pending; merged to `release/2.0.0`, not deployed. See [localization contract](implementation/299-directory-localization.md).
+
 - **Governance tallies (#320, blocked draft)**: Shared action/body rules, historical parameter reads and vote-fact enrichment implemented. Complete historical evaluation distributions, committee state, governance sign-off and Preview/mainnet comparison remain blocked; no deployment. See [implementation contract](implementation/320-governance-tallies.md).
 
 - **Profile drafts (#310)**: One draft store keyed by account, DRep, network and schema version; Save draft uploads and signs nothing and reports saved only after the write; drafts from before 2.0 are discarded once. The Edit and Review pages stay #311 and #314, the hosting step #315. Not deployed. See [draft store](implementation/310-profile-drafts.md).
+- **Voter overview (#309)**: Shared public frame, locale navigation, honest current delegation/history states, two header figures, copy and privacy semantics implemented for release review. Verified lifetime totals and shared DRep-navigation adoption remain blocked on #303/#304; Impact content remains #333. No deployment. See [contract](implementation/309-voter-overview.md).
 
 - **Profile states (#306)**: Independent chain/detail loading, absent/failure/malformed metadata, retry, initials, retired/script/automatic variants and pre-stream HTTP status handling implemented on the current release baseline. Draft pending #304/#305 frame/profile integration, #329 automatic Timeline and Penpot parity. See [implementation notes](implementation/306-profile-states.md).
 

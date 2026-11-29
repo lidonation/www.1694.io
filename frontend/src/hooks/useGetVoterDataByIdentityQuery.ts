@@ -1,17 +1,22 @@
 'use client';
 import { getVoterDataByIdentity } from '@/services/requests/getVoterDataByIdentity';
 import { useQuery } from '@tanstack/react-query';
-import { VoterData } from '../../types/api';
+import { isAxiosError } from 'axios';
 
-export const useVoterDataByIdentityQuery = (
-  voterIdentity: string,
-): { voterData: VoterData | undefined; isVoterDataLoading: boolean } => {
-  const { data, isLoading } = useQuery({
+export const useVoterDataByIdentityQuery = (voterIdentity: string) => {
+  const { data, isLoading, error, refetch, isFetching } = useQuery({
     queryKey: ['voters', voterIdentity],
-    queryFn: async () => await getVoterDataByIdentity({ voterIdentity }),
+    queryFn: () => getVoterDataByIdentity({ voterIdentity }),
     enabled: !!voterIdentity,
+    retry: (count, error) =>
+      !(isAxiosError(error) && error.response?.status === 404) && count < 1,
     refetchOnWindowFocus: false,
   });
-
-  return { voterData: data, isVoterDataLoading: isLoading };
+  return {
+    voterData: data,
+    isVoterDataLoading: isLoading,
+    fetchError: error,
+    refetch,
+    isFetching,
+  };
 };

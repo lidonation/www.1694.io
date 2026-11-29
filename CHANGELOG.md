@@ -14,17 +14,24 @@ changes.
 
 - Load DRep activity by whole epochs to the requested event minimum, validate epoch cursors, and use session-derived note previews with session-isolated client paging (#321).
 
+- Directory acceptance now checks 24-row pages, whole-page accessibility, browser-composited text contrast and discovery-to-profile journeys. Shortened-ID controls retain their visible ID in the accessible name, with the DRep name as descriptive context. Live Preview and human assistive-technology/zoom gates remain open (#300).
+
 - Suppress duplicate feature-branch push pipelines when an MR is open; superseded feature image builds are interruptible and publish only pipeline-specific tags, while canonical shared-tag publishing and active deployments stay protected.
 
 ### Added
 
 - DRep timeline record bounds, reader-visible counts, chain origins and anchors, exact daily bundles and unfiltered activity figures (#321). Historical stake changes and whole-timeline freshness remain unavailable; this work is not rollout-ready.
 
+- Seven browser-only site preferences share one validated sparse versioned entry, blocked-storage memory/retry/reset and cross-tab updates; header theme and language use the same store (#323).
+- Draft directory recovery translations in German, Swahili, Vietnamese, Japanese and Simplified Chinese; ICU result plurals, consistent German voting-power terminology, localized automatic options and unchanged source-language DRep names. Community review is still pending (#299).
 - Shared governance tally contract, action/security eligibility, exact-epoch thresholds and batch vote facts across Votes, timelines, voter impact and proposal detail (#320). Historical ledger distributions and committee state remain unavailable; this work is not rollout-ready.
+- Public voter Overview now has a shared mono-address frame, locale-preserving navigation, explicit delegation kinds, safe history links, copy feedback and distinct loading, retry, not-found and unavailable states. Voter routes are explicitly nonindexed; verified lifetime summary totals remain unavailable (#309).
 
 - Public profile state surfaces distinguish absent, failed and malformed details, retain chain information, restrict script/automatic owner controls, wrap long content and fall back to initials; profile HTTP preflight distinguishes missing identities from upstream failure (#306). Full profile/frame design integration remains pending.
 
 - DRep voting records now include eligible missed actions, registration-scoped closed totals, combined vote/type/status filters, five-row default pagination, chain freshness, and the latest vote's transaction anchor and time. Both sync paths verify vote CBOR and guard against older replay; rationale content uses bounded public fetches with hash verification (#319).
+
+- DRep profile frame: every profile tab shares one server-resolved frame with the DRep's name as the page's `h1`, a Home / DReps / name breadcrumb, Back to DReps, and Profile, Timeline, Votes, Delegators and Notes as links with `aria-current` (three for an automatic option), with a labelled section selector below 768 px. The address alone decides the tab: the remembered tab (`DREP_LAST_TAB_<id>`) is removed and old keys are cleared. Each tab has its own title and canonical, an unknown DRep answers HTTP 404, a failed lookup shows "could not load" with Try again inside the frame, the Votes and Notes addresses of an automatic option redirect to its Profile, and Notes opens a "Coming soon" page until the tab is built (#304).
 
 - Row-local, announced DRep ID copy confirmation and a selectable, keyboard-dismissible full-ID panel, including clipboard-refusal recovery without a directory toast (#295).
 

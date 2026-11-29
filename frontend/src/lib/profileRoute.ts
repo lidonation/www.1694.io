@@ -1,6 +1,7 @@
 import { bech32 } from 'bech32';
 import { isLocale } from '@/constants/locales';
 import { isVotingOptionView } from '@/lib/drepDisplay';
+import { drepSiblingRoutes } from '@/lib/profileTabs';
 
 /**
  * The CIP-105 lookup ID for a profile path segment, or null when it is not a
@@ -76,7 +77,7 @@ export async function profileRouteResponse(
     !isLocale(parts[0]) ||
     parts[1] !== 'dreps' ||
     !parts[2] ||
-    ['list', 'notes', 'workflow'].includes(parts[2])
+    drepSiblingRoutes.includes(parts[2])
   )
     return null;
   const id = profileLookupId(parts[2]);

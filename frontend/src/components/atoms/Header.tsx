@@ -217,7 +217,7 @@ const Header = () => {
       </div>
       {!isSaved && (
         <div role="status" className="type-caption shell-container">
-          {t('themeNotSaved')}{' '}
+          {t('preferencesNotSaved')}{' '}
           <button type="button" onClick={retry} className="underline">
             {t('retry')}
           </button>

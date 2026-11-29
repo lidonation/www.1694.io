@@ -39,6 +39,16 @@ describe('message catalogs', () => {
       expect(JSON.stringify(catalog)).not.toMatch(/:\s*"\s*"/);
     },
   );
+  test.each(locales.variants.filter((locale) => locale !== 'en'))(
+    '%s keeps a draft translation of the shared preference save warning',
+    async (locale) => {
+      const catalog = (await import(`../../../messages/${locale}.json`))
+        .default;
+      expect(catalog.shell.preferencesNotSaved).not.toBe(
+        english.shell.preferencesNotSaved,
+      );
+    },
+  );
   test('deep missing and empty keys fall back to English, retain translations and warn once in development', () => {
     vi.stubEnv('NODE_ENV', 'development');
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});

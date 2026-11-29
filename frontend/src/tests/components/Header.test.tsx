@@ -10,6 +10,7 @@ import messages from '../../../messages/en.json';
 const state = vi.hoisted(() => ({
   path: '/en',
   theme: 'system',
+  isSaved: true,
   connected: false,
   connecting: false,
   replace: vi.fn(),
@@ -37,7 +38,7 @@ vi.mock('@/context/globalContext', () => ({
 vi.mock('@/hooks/useTheme', () => ({
   useTheme: () => ({
     theme: state.theme,
-    isSaved: true,
+    isSaved: state.isSaved,
     setTheme: state.setTheme,
   }),
 }));
@@ -94,8 +95,14 @@ async function open(name: string) {
   return trigger;
 }
 beforeEach(() => {
+  window.matchMedia = vi.fn().mockReturnValue({
+    matches: false,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  });
   vi.clearAllMocks();
   state.theme = 'system';
+  state.isSaved = true;
   state.path = '/en';
   state.connected = false;
   state.connecting = false;
@@ -209,7 +216,6 @@ describe('shared header', () => {
     expect(JSON.parse(localStorage.getItem('1694.preferences')!)).toEqual({
       v: 1,
       theme: 'dark',
-      other: 7,
       language: 'de',
     });
   });
@@ -352,4 +358,16 @@ test('marks only the Learn overview link current on the DReps overview', async (
   expect(screen.getByRole('link', { name: 'DReps' })).not.toHaveAttribute(
     'aria-current',
   );
+});
+
+test('a failed shared preference save names preferences, not just the theme', () => {
+  state.isSaved = false;
+  view();
+  expect(screen.getByRole('status')).toHaveTextContent(
+    'We could not save your preferences.',
+  );
+  expect(screen.getByRole('status')).not.toHaveTextContent(
+    'Theme could not be saved.',
+  );
+  expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();
 });
