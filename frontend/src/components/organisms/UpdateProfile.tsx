@@ -1,5 +1,6 @@
 'use client';
 import Image from 'next/image';
+import { useProfileValidationMessage } from '@/hooks/useProfileValidationMessage';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -115,6 +116,7 @@ function ProfileEditForm({
     },
   } = useWallet();
   const currentLocale = useLocale();
+  const validationMessage = useProfileValidationMessage();
   const t = useTranslations('profileEdit');
   const published = useMemo(
     () => profileValuesFromMetadata(dRepToBeClaimedJsonLd),
@@ -232,7 +234,10 @@ function ProfileEditForm({
     );
     if (issues.length) {
       setMetadataErrors(
-        issues.map((issue) => `${issue.field}: ${issue.message}`),
+        issues.map(
+          (issue) =>
+            `${issue.field}: ${validationMessage(issue.message, issue.line)}`,
+        ),
       );
       setShowSummary(true);
       requestAnimationFrame(() => summary.current?.focus());
@@ -304,30 +309,20 @@ function ProfileEditForm({
     setDiscardError(false);
     setDiscardOpen(false);
   };
-  const issues = errorLinks(errors);
+  const issues = errorLinks(errors).map((issue) => ({
+    ...issue,
+    message: validationMessage(issue.message),
+  }));
   for (const message of metadataErrors)
     issues.push({ id: 'advanced-metadata', message });
-  if (imageError) issues.push({ id: 'profileUrl', message: imageError });
+  if (imageError)
+    issues.push({ id: 'profileUrl', message: validationMessage(imageError) });
   const time = draft.savedAt
     ? new Intl.DateTimeFormat(currentLocale, {
         hour: '2-digit',
         minute: '2-digit',
       }).format(draft.savedAt)
     : '';
-  const validationMessage = (message: string) => {
-    if (message === 'Profile name is required') return t('requiredName');
-    if (/email/i.test(message)) return t('invalidEmail');
-    if (message.startsWith('Enter a receiving')) return t('invalidPayment');
-    if (message.startsWith('Use an absolute')) return t('invalidUrl');
-    if (message === 'Link label is required') return t('requiredLink');
-    if (message === 'Choose a JPG or PNG image') return t('imageType');
-    const max = Number(message.match(/(?:at most) (\d+)/)?.[1]);
-    if (max && message.startsWith('Image'))
-      return t('imageSize', { max: max / 1_000_000 });
-    if (max && message.startsWith('Use at most')) return t('maxLinks', { max });
-    if (max) return t('maxText', { max });
-    return t('invalidValue');
-  };
   const field = (
     name:
       | 'profileName'

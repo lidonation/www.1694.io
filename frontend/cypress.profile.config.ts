@@ -6,6 +6,7 @@ export default defineConfig({
   e2e: {
     specPattern: [
       'cypress/fixturesBrowser/profileFrame.cy.ts',
+      'cypress/fixturesBrowser/profileLocales.cy.ts',
       'cypress/fixturesBrowser/publicProfile.cy.ts',
       'cypress/fixturesBrowser/profileOwnership.cy.ts',
     ],

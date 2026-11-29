@@ -1,6 +1,6 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -59,6 +59,7 @@ export function ProfileDetails({
   sourceUrl?: string | null;
   onRetry?: () => void;
 }) {
+  const locale = useLocale();
   const t = useTranslations('profileStates');
   const publicText = useTranslations('profilePublic');
   if (state.kind === 'loading')
@@ -134,10 +135,14 @@ export function ProfileDetails({
               <div
                 className="max-w-full overflow-x-auto"
                 role="region"
+                lang={locale}
+                translate="yes"
                 aria-label={t('tableLabel')}
                 tabIndex={0}
               >
-                <table>{children}</table>
+                <table translate="no" lang={sourceLanguage(value)}>
+                  {children}
+                </table>
               </div>
             ),
           }}

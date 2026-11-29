@@ -1,4 +1,5 @@
 'use client';
+import { useProfileValidationMessage } from '@/hooks/useProfileValidationMessage';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Field, FieldDescription, FieldLabel } from '@ui-sdk/react/field';
@@ -32,6 +33,7 @@ export function ProfileJsonLdEditor({
   const t = useTranslations('profileMetadata');
   const e = useTranslations('profileEdit');
   const [text, setText] = useState(() => JSON.stringify(document, null, 2));
+  const validationMessage = useProfileValidationMessage();
   const [issues, setIssues] = useState<ProfileMetadataIssue[]>([]);
   const [saving, setSaving] = useState(false);
   const summary = useRef<HTMLDivElement>(null);
@@ -84,7 +86,7 @@ export function ProfileJsonLdEditor({
                     input.current?.focus();
                   }}
                 >
-                  {issue.field}: {issue.message}
+                  {issue.field}: {validationMessage(issue.message, issue.line)}
                 </a>
               </li>
             ))}

@@ -23,6 +23,7 @@ const namespaces = [
   'profileOwner',
   'profileMetadata',
   'profileReview',
+  'profileHosting',
 ] as const;
 const catalogs = { en, de, sw, vi, ja, zh };
 function leaves(value: object, prefix = ''): Record<string, string> {
@@ -56,6 +57,7 @@ const invariant = new Set([
   'profileFrame.metaTitle',
   'voter.drep',
   'profileReview.drep',
+  'profileHosting.drep',
 ]);
 const germanInvariant = new Set([
   'profileEdit.links',

@@ -105,6 +105,9 @@ test('readable summary precedes consequences and one Continue; no hosting on arr
     await screen.findByRole('heading', { name: 'Changes to your profile' }),
   ).toBeVisible();
   expect(screen.getByText('Old')).toBeVisible();
+  expect(screen.getByText('Old')).toHaveAttribute('translate', 'no');
+  expect(screen.getByText('Old')).toHaveAttribute('lang', '');
+  expect(screen.getByText('New')).toHaveAttribute('translate', 'no');
   expect(screen.getByText('New')).toBeVisible();
   expect(screen.getByText(/Name.*unchanged/i)).toBeVisible();
   expect(screen.getAllByRole('button', { name: 'Continue' })).toHaveLength(1);

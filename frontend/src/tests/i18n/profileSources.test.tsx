@@ -51,6 +51,27 @@ describe.each(Object.entries({ en, de, sw, vi, ja, zh }))(
         }),
       ).not.toHaveAttribute('translate', 'no');
     });
+    test('table controls use the interface language while quoted cells retain their source language', () => {
+      render(
+        <NextIntlClientProvider locale={locale} messages={messages}>
+          <ProfileDetails
+            state={{
+              kind: 'present',
+              body: {
+                objectives: {
+                  '@value': '| Somo | Jibu |\n| --- | --- |\n| Elimu | Wote |',
+                  '@language': 'sw',
+                },
+              },
+            }}
+          />
+        </NextIntlClientProvider>,
+      );
+      expect(
+        screen.getByRole('region', { name: messages.profileStates.tableLabel }),
+      ).toHaveAttribute('lang', locale);
+      expect(screen.getByRole('table')).toHaveAttribute('lang', 'sw');
+    });
     test('voter target names remain authored while automatic labels use the interface language', () => {
       const { rerender } = render(
         <NextIntlClientProvider locale={locale} messages={messages}>
