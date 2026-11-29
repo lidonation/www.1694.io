@@ -234,3 +234,117 @@ test('saving a form that matches the published profile does not leave it marked 
   );
   expect(await loadProfileDraft(scope())).toBeNull();
 });
+
+test('Advanced and raw edits share one value, preserve unknown objects and reach Review without upload/signing', async () => {
+  s.claim = {
+    ...s.claim,
+    dRepToBeClaimedJsonLd: {
+      '@context': { custom: 'https://example.org/custom' },
+      body: {
+        givenName: { '@value': 'Published name' },
+        bio: 'A bio',
+        nested: { n: [null, true] },
+      },
+    },
+  };
+  render(<UpdateProfile />);
+  const field = await screen.findByLabelText('Name (required)');
+  const advanced = screen.getByText('Advanced').closest('details')!;
+  expect(advanced).not.toHaveAttribute('open');
+  fireEvent.click(screen.getByText('Advanced'));
+  fireEvent.change(field, { target: { value: 'Form name' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Edit as JSON-LD' }));
+  const raw = screen.getByRole('textbox', {
+    name: 'JSON-LD document',
+  }) as HTMLTextAreaElement;
+  const document = JSON.parse(raw.value);
+  expect(document.body.givenName).toBe('Form name');
+  expect(document.body.nested).toEqual({ n: [null, true] });
+  document.body.givenName = { '@value': 'Raw name', '@language': 'en' };
+  document.body.bio = { '@value': 'Edited biography' };
+  fireEvent.change(raw, { target: { value: JSON.stringify(document) } });
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Apply JSON-LD changes' }),
+  );
+  await waitFor(() =>
+    expect(screen.getByLabelText('Name (required)')).toHaveValue('Raw name'),
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Save draft' }));
+  await waitFor(() =>
+    expect(
+      screen.getByRole('status', { name: 'Draft status' }),
+    ).toHaveTextContent(/^Saved at /),
+  );
+  const saved = await loadProfileDraft(scope());
+  expect(saved?.values).toEqual(document.body);
+  expect(saved?.sourceDocument?.['@context']).toEqual(document['@context']);
+  expect(s.upload).not.toHaveBeenCalled();
+  expect(s.sign).not.toHaveBeenCalled();
+  expect(s.request).not.toHaveBeenCalled();
+});
+
+test('invalid extra JSON and invalid raw schema never reach a saved draft; Cancel raw retains preceding form edits', async () => {
+  s.claim = {
+    ...s.claim,
+    dRepToBeClaimedJsonLd: {
+      body: { givenName: 'Published name', bio: 'A bio' },
+    },
+  };
+  render(<UpdateProfile />);
+  const field = await screen.findByLabelText('Name (required)');
+  fireEvent.click(screen.getByText('Advanced'));
+  fireEvent.change(field, { target: { value: 'Form kept' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Edit as JSON-LD' }));
+  fireEvent.change(screen.getByRole('textbox', { name: 'JSON-LD document' }), {
+    target: { value: '{"body":{"givenName":false}}' },
+  });
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Apply JSON-LD changes' }),
+  );
+  expect(await screen.findByRole('alert')).toHaveTextContent('body.givenName');
+  expect(await loadProfileDraft(scope())).toBeNull();
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Cancel JSON-LD editing' }),
+  );
+  expect(screen.getByLabelText('Name (required)')).toHaveValue('Form kept');
+  fireEvent.change(screen.getByLabelText('bio (JSON value)'), {
+    target: { value: '{broken' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Review changes' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'extra field contains invalid JSON',
+  );
+  expect(await loadProfileDraft(scope())).toBeNull();
+});
+
+test('an explicit raw image replacement supersedes a previously selected local picture', async () => {
+  render(<UpdateProfile />);
+  await name();
+  fireEvent.change(screen.getByLabelText(/Picture/), {
+    target: { files: [new File(['picture'], 'p.png', { type: 'image/png' })] },
+  });
+  fireEvent.click(screen.getByText('Advanced'));
+  fireEvent.click(screen.getByRole('button', { name: 'Edit as JSON-LD' }));
+  const raw = screen.getByRole('textbox', {
+    name: 'JSON-LD document',
+  }) as HTMLTextAreaElement;
+  const document = JSON.parse(raw.value);
+  document.body.image = {
+    contentUrl: 'https://example.org/raw.png',
+    extension: 'keep',
+  };
+  fireEvent.change(raw, { target: { value: JSON.stringify(document) } });
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Apply JSON-LD changes' }),
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Save draft' }));
+  await waitFor(() =>
+    expect(
+      screen.getByRole('status', { name: 'Draft status' }),
+    ).toHaveTextContent(/^Saved at /),
+  );
+  const saved = await loadProfileDraft(scope());
+  expect(saved?.values.image).toEqual(document.body.image);
+  expect(saved?.image).toBeUndefined();
+  expect(s.upload).not.toHaveBeenCalled();
+});

@@ -127,7 +127,7 @@ test('a single draft keeps references, optional metadata, and its local image', 
     references: values.references,
   });
   expect(result.image).toBe(image);
-  expect(result.values.paymentAddress).toBe('');
+  expect(result.values).not.toHaveProperty('paymentAddress');
 });
 
 test('Edit leaves bio and other advanced metadata untouched, including historical over-limit bio', () => {

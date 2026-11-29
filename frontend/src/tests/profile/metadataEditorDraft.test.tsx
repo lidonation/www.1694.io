@@ -1,58 +1,134 @@
 import 'fake-indexeddb/auto';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
+import { createAgent } from '@ui-sdk/react/agent';
 import { setDraftOwner } from '@/lib/accountDrafts';
-import { createRowId } from '@/lib/createRowId';
 import { loadProfileDraft } from '@/lib/profileDraft';
-
-vi.mock('@/components/atoms/modal/ModalWrapper', () => ({
-  ModalWrapper: ({ children }) => <div>{children}</div>,
+import { renderUi, expectNoAxeViolations } from '../components/ui/helpers';
+import MetadataEditor from '@/components/atoms/MetadataEditor';
+const s = vi.hoisted(() => ({ seed: 0, network: vi.fn(), wallet: vi.fn() }));
+vi.mock('@/hooks/useUnsavedChanges', () => ({
+  useUnsavedChanges: () => ({ markSaved: vi.fn() }),
 }));
-vi.mock('@/context/globalNotificationContext', () => ({
-  useGlobalNotifications: () => ({
-    addSuccessAlert: vi.fn(),
-    addErrorAlert: vi.fn(),
+vi.mock('@/lib/profileLimits', async (original) => ({
+  ...(await original<typeof import('@/lib/profileLimits')>()),
+  getProfileLimits: async () => ({
+    ...(await import('../../../../backend/src/common/profile-limits'))
+      .PROFILE_LIMITS,
   }),
 }));
-import MetadataEditor from '@/components/atoms/MetadataEditor';
-
-const MAINNET = 1;
-let seed = 0;
-
+vi.mock('@/services/requests/postAttachmentToIPFS', () => ({
+  postAddAttachmentToIPFS: s.network,
+}));
+const agent = createAgent();
 beforeEach(() => {
   localStorage.clear();
-  setDraftOwner('stakeA', MAINNET);
+  setDraftOwner('stakeA', 0);
+  s.seed++;
+  vi.clearAllMocks();
 });
-
-test('editing a row in the advanced editor reads as unsaved until Save writes it', async () => {
-  const drepId = `drep1editor${++seed}`;
-  render(
+const mount = () =>
+  renderUi(
     <MetadataEditor
       onClose={vi.fn()}
       onSuccessfulSubmit={vi.fn()}
-      initialMetadata={[
-        { id: createRowId(), key: 'givenName', value: 'Ada' },
-        { id: createRowId(), key: 'bio', value: 'Old bio' },
-      ]}
-      drepId={drepId}
+      initialDocument={{
+        body: { givenName: 'Ada', bio: 'Old bio', nested: { a: [true, 2] } },
+      }}
+      drepId={`drep1editor${s.seed}`}
     />,
   );
-  fireEvent.change(await screen.findByDisplayValue('Old bio'), {
-    target: { value: 'New bio' },
+test('raw editor preserves nested JSON through a local draft, with no upload', async () => {
+  const { container } = mount();
+  const input = await screen.findByRole('textbox', {
+    name: 'JSON-LD document',
   });
-  expect(screen.getByRole('status')).toHaveTextContent('Unsaved changes');
-
-  fireEvent.click(screen.getByText('Save'));
-  await waitFor(() =>
-    expect(screen.getByRole('status')).toHaveTextContent(/^Saved at /),
+  const document = JSON.parse((input as HTMLTextAreaElement).value);
+  document.body.bio = 'New bio';
+  fireEvent.change(input, { target: { value: JSON.stringify(document) } });
+  expect(screen.getByText('Unsaved changes')).toBeVisible();
+  await expectNoAxeViolations(container);
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Apply JSON-LD changes' }),
   );
+  await waitFor(() => expect(screen.getByText(/^Saved at /)).toBeVisible());
   expect(
     (
       await loadProfileDraft({
         stakeAddress: 'stakeA',
-        drepId,
-        network: MAINNET,
+        drepId: `drep1editor${s.seed}`,
+        network: 0,
       })
-    )?.values.bio,
-  ).toBe('New bio');
+    )?.values,
+  ).toEqual({ givenName: 'Ada', bio: 'New bio', nested: { a: [true, 2] } });
+  expect(s.network).not.toHaveBeenCalled();
+});
+test('invalid JSON/schema stays open, announces line/field and moves focus; agent can find the editor', async () => {
+  mount();
+  const input = await screen.findByRole('textbox', {
+    name: 'JSON-LD document',
+  });
+  const entries = agent
+    .snapshot()
+    .filter((entry) => !entry.offPage && entry.component !== 'more');
+  for (const entry of entries) expect(entry.label).toBeTruthy();
+  expect(entries.some((entry) => entry.label === 'JSON-LD document')).toBe(
+    true,
+  );
+  const result = await agent.act({
+    steps: [
+      { ref: 'JSON-LD document', action: 'setValue', args: ['{\n"body": }'] },
+    ],
+  });
+  expect(result.ok, result.error?.message).toBe(true);
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Apply JSON-LD changes' }),
+  );
+  expect(await screen.findByRole('alert')).toHaveTextContent(/line 2/);
+  await waitFor(() => expect(screen.getByRole('alert')).toHaveFocus());
+  fireEvent.change(input, { target: { value: '{"body":{"givenName":5}}' } });
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Apply JSON-LD changes' }),
+  );
+  expect(await screen.findByRole('alert')).toHaveTextContent('body.givenName');
+  expect(
+    await loadProfileDraft({
+      stakeAddress: 'stakeA',
+      drepId: `drep1editor${s.seed}`,
+      network: 0,
+    }),
+  ).toBeNull();
+});
+
+test('an unexpected apply failure keeps the current JSON and gives a focused recovery error', async () => {
+  const { ProfileJsonLdEditor } =
+    await import('@/components/atoms/ProfileJsonLdEditor');
+  const { PROFILE_LIMITS } =
+    await import('../../../../backend/src/common/profile-limits');
+  const { profileMetadataDocument } =
+    await import('@/lib/profileMetadataMerge');
+  renderUi(
+    <ProfileJsonLdEditor
+      document={profileMetadataDocument({ givenName: 'Ada' })}
+      limits={{
+        ...PROFILE_LIMITS,
+        imageMimeTypes: [...PROFILE_LIMITS.imageMimeTypes],
+        urlSchemes: [...PROFILE_LIMITS.urlSchemes],
+      }}
+      network={0}
+      onApply={async () => {
+        throw new Error('write failed');
+      }}
+      onCancel={vi.fn()}
+      onDirty={vi.fn()}
+    />,
+  );
+  const input = screen.getByRole('textbox', { name: 'JSON-LD document' });
+  const text = (input as HTMLTextAreaElement).value;
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Apply JSON-LD changes' }),
+  );
+  expect(await screen.findByRole('alert')).toHaveTextContent('Saving failed');
+  await waitFor(() => expect(screen.getByRole('alert')).toHaveFocus());
+  expect(input).toHaveValue(text);
 });

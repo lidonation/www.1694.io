@@ -59,8 +59,8 @@ test('the file to publish is built from the draft without asking the wallet to s
   mount();
   const document = await downloaded();
   expect(document.body).toMatchObject({
-    givenName: { '@value': 'Ada' },
-    objectives: { '@value': 'Decentralise' },
+    givenName: 'Ada',
+    objectives: 'Decentralise',
   });
   expect(document.authors).toEqual([]);
   expect(s.sign).not.toHaveBeenCalled();
@@ -84,6 +84,7 @@ test('a new picture is uploaded only by the explicit action, once, before the fi
   expect(s.upload).toHaveBeenCalledOnce();
   expect(document.body.image.contentUrl).toMatch(/\/ipfs\/bafyPicture$/);
   expect(document.body.image.sha256).toMatch(/^[0-9a-f]{64}$/);
+  expect(document.body.image['@type']).toBe('ImageObject');
   // The draft now points at the upload instead of holding the file.
   await waitFor(() => expect(s.save).toHaveBeenCalledOnce());
   expect(s.save.mock.calls[0][0].values.image.contentUrl).toBe(

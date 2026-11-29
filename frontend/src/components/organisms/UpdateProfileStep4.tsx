@@ -4,7 +4,8 @@ import {
   useProfileDraft,
   useProfileDraftDocument,
 } from '@/hooks/useProfileDraft';
-import React, { useEffect, useState } from 'react';
+import Image from 'next/image';
+import React, { useEffect, useEffectEvent, useState } from 'react';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { SubmitHandler, useForm } from 'react-hook-form';
@@ -15,6 +16,9 @@ import MetadataViewer from '../atoms/MetadataViewer';
 import Button from '../atoms/Button';
 import SubmitMetadataModal from '../atoms/SubmitMetadataModal';
 import { useRouter } from 'next/navigation';
+import { profileMetadataIssues } from '@/lib/profileMetadataMerge';
+import { getProfileLimits } from '@/lib/profileLimits';
+import { draftOwner } from '@/lib/accountDrafts';
 import { renderJSONLDToJSONArr } from '@/lib/metadataProcessor';
 import CopyToClipboard from '../atoms/CopyToClipboard';
 import { ProfileWorkflowStepKey } from '@/lib/enums';
@@ -37,9 +41,13 @@ const UpdateProfileStep4 = () => {
     setUserInfo,
   } = useWallet();
   const draft = useProfileDraft(dRepIDToClaimBech32);
-  const draftDocument = useProfileDraftDocument(draft.draft?.values);
+  const draftDocument = useProfileDraftDocument(
+    draft.draft?.values,
+    draft.draft?.sourceDocument,
+  );
   // Review shows what would be published: the draft when there is one.
-  const reviewed = draftDocument ?? dRepToBeClaimedJsonLd;
+  const isDraft = !!draft.draft;
+  const reviewed = isDraft ? draftDocument : dRepToBeClaimedJsonLd;
   const { handleSubmit, setValue } = useForm<InputType>({
     resolver: zodResolver(FormSchema),
   });
@@ -47,60 +55,69 @@ const UpdateProfileStep4 = () => {
   const [canEdit, setCanEdit] = useState(false);
   const { addSuccessAlert } = useGlobalNotifications();
   const [isMetadataLoading, setIsMetadataLoading] = useState(false);
-  const [metadataJson, setMetadataJson] = useState(null);
+  const [validated, setValidated] = useState<unknown>(null);
   const [metadataError, setMetadataError] = useState<string | null>(null);
   const [metadata, setMetadata] = useState<any>(null);
   const [isSubmittingMetadata, setIsSubmittingMetadata] = useState(false);
 
+  const updateProgress = useEffectEvent((status: 'pending' | 'active') =>
+    setUserInfo({
+      dRepClaimProgress: { [ProfileWorkflowStepKey.REVIEW]: status },
+    }),
+  );
   useEffect(() => {
+    let current = true;
     const processMetadata = async () => {
       try {
         if (!reviewed) {
-          setUserInfo({
-            dRepClaimProgress: {
-              [ProfileWorkflowStepKey.REVIEW]: 'pending',
-            },
-          });
+          updateProgress('pending');
           return;
         }
         setIsMetadataLoading(true);
+        // Draft rules (no signing material, current limits) apply to what
+        // would be published from this device, not to the published file.
+        if (isDraft) {
+          const limits = await getProfileLimits();
+          if (!current) return;
+          const issues = profileMetadataIssues(
+            reviewed,
+            limits,
+            draftOwner()?.network ?? NaN,
+          );
+          if (issues.length)
+            throw new Error(
+              issues
+                .map((issue) => `${issue.field}: ${issue.message}`)
+                .join('; '),
+            );
+        }
+        setValidated(reviewed);
+        setMetadataError(null);
         const convertedMetadata = renderJSONLDToJSONArr(reviewed);
-        setMetadataJson(convertedMetadata);
         setMetadata(reviewed);
         setValue('metadata', JSON.stringify(convertedMetadata));
-        setUserInfo({
-          dRepClaimProgress: {
-            [ProfileWorkflowStepKey.REVIEW]: 'active',
-          },
-        });
+        updateProgress('active');
         return;
       } catch (error) {
-        console.log(error);
+        if (!current) return;
+        updateProgress('pending');
+        setValidated(null);
         setMetadata(null);
-        setMetadataError('Metadata Unprocessable');
+        setMetadataError(
+          error instanceof Error ? error.message : 'Metadata unprocessable',
+        );
       } finally {
-        setIsMetadataLoading(false);
+        if (current) setIsMetadataLoading(false);
       }
     };
     processMetadata();
     return () => {
-      if (metadata) {
-        setUserInfo({
-          dRepClaimProgress: {
-            [ProfileWorkflowStepKey.REVIEW]: 'success',
-          },
-        });
-      } else {
-        setUserInfo({
-          dRepClaimProgress: {
-            [ProfileWorkflowStepKey.REVIEW]: 'pending',
-          },
-        });
-      }
+      current = false;
     };
-  }, [reviewed]);
+  }, [reviewed, isDraft, setValue]);
 
   const saveProfile: SubmitHandler<InputType> = () => {
+    if (!reviewed || validated !== reviewed || metadataError) return;
     if (draft.draft) {
       setIsSubmittingMetadata(true);
       return;
@@ -136,13 +153,14 @@ const UpdateProfileStep4 = () => {
               text={dRepIDToClaimBech32}
               textStyles="w-full break-words text-slate-500 lg:w-fit"
             >
-              <img src="/svgs/copy.svg" alt="copy" />
+              <Image src="/svgs/copy.svg" width={20} height={20} alt="copy" />
             </CopyToClipboard>
           </div>
         )}
         <p className="text-base font-normal text-gray-800">
           Complete your profile by submitting your metadata. You can include
-          extra fields. This may or may not be supported in GovTool.
+          extra fields. Fields outside the standard may not be shown by other
+          tools.
         </p>
       </div>
       <div className="flex flex-col gap-5">
@@ -168,7 +186,7 @@ const UpdateProfileStep4 = () => {
               onClose={() => {
                 setCanEdit(false);
               }}
-              initialMetadata={metadataJson}
+              initialDocument={reviewed}
               onSuccessfulSubmit={() => undefined}
               drepId={dRepIDToClaimBech32}
               baseHash={dRepToBeClaimedJsonLdHash ?? null}
@@ -183,7 +201,10 @@ const UpdateProfileStep4 = () => {
             />
           )}
         </div>
-        <ProfileSubmitArea isUpdate />
+        <ProfileSubmitArea
+          isUpdate
+          isDisabled={!reviewed || validated !== reviewed || !!metadataError}
+        />
       </form>
     </div>
   );

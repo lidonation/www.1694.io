@@ -1,14 +1,14 @@
-import {
-  CIP_100,
-  CIP_108,
-  CIP_119,
-  createDREPContext,
-} from './drepActions/jsonContext';
+import { CIP_100, CIP_108, CIP_119 } from './drepActions/jsonContext';
 import { generateJsonld } from './generateJSONLD';
 import { blake2bHex } from 'blakejs';
 import { getExternalMetadata } from '@/services/requests/postExternalMetadataUrl';
 import { renderJsonLdValue } from './utils';
 import { createRowId } from './createRowId';
+import {
+  mergeProfileMetadata,
+  profileMetadataDocument,
+  metadataDocumentHash,
+} from './profileMetadataMerge';
 type StandardReference = typeof CIP_100 | typeof CIP_108 | typeof CIP_119;
 
 type MetadataConfig = {
@@ -121,37 +121,20 @@ export const renderJSONLDToJSONArr = (jsonld: any) => {
 export const profileValuesFromMetadata = (
   jsonld: any,
 ): Record<string, unknown> => {
-  const values: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries<any>(jsonld?.body ?? {})) {
-    if (key === 'image')
-      values.image = {
-        contentUrl: renderJsonLdValue(value?.contentUrl),
-        sha256: renderJsonLdValue(value?.sha256),
-      };
-    else if (key === 'references')
-      values.references = (Array.isArray(value) ? value : []).map((ref) => ({
-        label: ref.label?.['@value'] || ref.label,
-        uri: ref.uri?.['@value'] || ref.uri,
-      }));
-    else values[key] = renderJsonLdValue(value);
-  }
-  return values;
+  return mergeProfileMetadata(jsonld?.body ?? {}, {});
 };
 
 /**
  * Builds the document to publish from plain field values. It asks the wallet
  * for nothing: `authors` is optional in CIP-100 and is published empty.
  */
-export const buildProfileDocument = async (values: Record<string, unknown>) =>
-  getJSONLDFromData({
-    body: generateMetadataBody({
-      data: { ...values },
-      standardReference: CIP_119,
-    }),
-    context: createDREPContext(Object.keys(values)),
-    cip: CIP_119,
-    isPreprocessed: true,
-  });
+export const buildProfileDocument = async (
+  values: Record<string, unknown>,
+  source?: Record<string, unknown> | null,
+) => {
+  const jsonld = profileMetadataDocument(values, source);
+  return { jsonld, jsonHash: metadataDocumentHash(jsonld) };
+};
 
 export const getJSONLDFromData = async ({
   body,

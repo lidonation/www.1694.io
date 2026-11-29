@@ -1031,5 +1031,23 @@
     "discardBody": "Thao tác này chỉ xóa bản nháp được lưu trên thiết bị này. Hồ sơ đã xuất bản không thay đổi.",
     "keep": "Giữ bản nháp",
     "discardFailed": "Không thể bỏ bản nháp. Hãy thử lại."
+  },
+  "profileMetadata": {
+    "editorTitle": "Trình sửa JSON-LD",
+    "compatibility": "Các trường ngoài tiêu chuẩn có thể không được hiển thị trong công cụ khác. Chưa xác minh khả năng tương thích với GovTool.",
+    "unsigned": "Chỉ lưu bản nháp cục bộ chưa ký. Chữ ký tác giả đã công bố không được giữ lại. Không ký hay tải lên tại đây.",
+    "checkJson": "Kiểm tra tài liệu JSON-LD",
+    "document": "Tài liệu JSON-LD",
+    "limit": "Toàn bộ tệp không được vượt quá {max} byte UTF-8.",
+    "apply": "Áp dụng thay đổi JSON-LD",
+    "cancel": "Hủy sửa JSON-LD",
+    "policyError": "Không thể tải giới hạn hồ sơ. Vui lòng thử lại.",
+    "retry": "Thử lại",
+    "loading": "Đang tải trình sửa siêu dữ liệu…",
+    "editJson": "Sửa dưới dạng JSON-LD",
+    "public": "Không bắt buộc. Mọi thông tin ở đây sẽ được công khai và có thể bị sao chép.",
+    "extraLabel": "{field} (giá trị JSON)",
+    "jsonValue": "Sửa dưới dạng giá trị JSON. Đặt văn bản trong dấu ngoặc kép; đối tượng và mảng được giữ nguyên.",
+    "invalidExtra": "Một trường bổ sung chứa JSON không hợp lệ. Sửa giá trị JSON trong phần Nâng cao trước khi tiếp tục."
   }
 }

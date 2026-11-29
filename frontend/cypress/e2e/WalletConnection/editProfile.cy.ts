@@ -126,3 +126,92 @@ describe('Unified profile editor, isolated API', () => {
     cy.get('#profile_form').should('not.exist');
   });
 });
+
+describe('Advanced metadata and JSON-LD', () => {
+  for (const width of [375, 768, 1280])
+    for (const theme of ['light', 'dark']) {
+      it(`round trip and validation at ${width} in ${theme}`, () => {
+        cy.viewport(width, 900);
+        cy.visit(edit, { onBeforeLoad: setup(theme) });
+        name().should('have.value', 'Ada Lovelace');
+        cy.get('#advanced-metadata').should('not.have.attr', 'open');
+        cy.get('#advanced-metadata summary').click();
+        cy.contains('Anything here is published and can be copied').should(
+          'be.visible',
+        );
+        name().clear().type('Form name');
+        cy.contains('button', 'Edit as JSON-LD').click();
+        cy.get('#profile_form').should('not.be.visible');
+        cy.get('#profile-jsonld')
+          .should('be.focused')
+          .invoke('val')
+          .then((text) => {
+            const document = JSON.parse(String(text));
+            expect(document.body.givenName).to.eq('Form name');
+            document.body.givenName = {
+              '@value': 'Raw name',
+              '@language': 'en',
+            };
+            document.body.bio = 'Advanced biography';
+            document.body.extension = {
+              x: [false, null, 42, { '@value': 'kept' }],
+            };
+            // Use the native setter so React's controlled value follows the event.
+            cy.get('#profile-jsonld').then(($input) => {
+              const input = $input[0] as HTMLTextAreaElement;
+              const setter = Object.getOwnPropertyDescriptor(
+                input.ownerDocument.defaultView!.HTMLTextAreaElement.prototype,
+                'value',
+              )!.set!;
+              setter.call(input, JSON.stringify(document));
+              input.dispatchEvent(
+                new input.ownerDocument.defaultView!.Event('input', {
+                  bubbles: true,
+                }),
+              );
+            });
+          });
+        cy.contains('button', 'Apply JSON-LD changes').click();
+        name().should('have.value', 'Raw name');
+        cy.get('#extra-0').should('exist');
+        cy.contains('button', 'Edit as JSON-LD').click();
+        cy.get('#profile-jsonld')
+          .clear()
+          .type('{\n"body": }', { parseSpecialCharSequences: false });
+        cy.contains('button', 'Apply JSON-LD changes').click();
+        cy.get('[role="alert"]')
+          .should('contain.text', 'line 2')
+          .and('be.focused');
+        cy.injectAxe();
+        cy.checkA11y('main');
+        cy.document().should((doc) =>
+          expect(doc.documentElement.scrollWidth).to.be.at.most(width),
+        );
+        cy.screenshot(`advanced-jsonld-${width}-${theme}`, {
+          capture: 'fullPage',
+        });
+        cy.contains('button', 'Cancel JSON-LD editing').click();
+        cy.contains('button', 'Save draft').click();
+        cy.get('[aria-label="Draft status"]').should(
+          'contain.text',
+          'Saved at',
+        );
+        cy.reload();
+        name().should('have.value', 'Raw name');
+        cy.get('#advanced-metadata summary').click();
+        cy.contains('button', 'Edit as JSON-LD').click();
+        cy.get('#profile-jsonld')
+          .invoke('val')
+          .then((text) => {
+            const document = JSON.parse(String(text));
+            expect(document.body.extension).to.deep.eq({
+              x: [false, null, 42, { '@value': 'kept' }],
+            });
+            expect(document.body.givenName).to.deep.eq({
+              '@value': 'Raw name',
+              '@language': 'en',
+            });
+          });
+      });
+    }
+});

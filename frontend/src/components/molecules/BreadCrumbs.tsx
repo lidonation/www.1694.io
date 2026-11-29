@@ -23,13 +23,13 @@ function BreadCrumbs({ crumbs }: BreadCrumbsProps) {
             {crumbs?.length > 0 ? (
               <Link
                 href="/"
-                className="inline-flex items-center text-sm font-medium text-black hover:text-orange-500"
+                className="text-text-primary hover:text-text-secondary inline-flex items-center text-sm font-medium"
               >
                 <HomeIcon />
                 CIP 1694
               </Link>
             ) : (
-              <span className="inline-flex items-center text-sm font-light text-orange-500">
+              <span className="text-text-secondary inline-flex items-center text-sm font-light">
                 <HomeIcon />
                 CIP 1694
               </span>
@@ -43,7 +43,7 @@ function BreadCrumbs({ crumbs }: BreadCrumbsProps) {
                   <div className="flex items-center">
                     <BreadCrumbSeparator />
                     {isLastCrumb ? (
-                      <span className="ms-1 text-sm font-light text-orange-500 md:ms-2">
+                      <span className="text-text-secondary ms-1 text-sm font-light md:ms-2">
                         {crumb.label.length > 10
                           ? convertString(
                               crumb.label,
@@ -54,7 +54,7 @@ function BreadCrumbs({ crumbs }: BreadCrumbsProps) {
                     ) : (
                       <Link
                         href={crumb.href}
-                        className="ms-1 text-sm font-medium text-black hover:text-orange-500 md:ms-2"
+                        className="text-text-primary hover:text-text-secondary ms-1 text-sm font-medium md:ms-2"
                       >
                         {crumb.label.length > 10
                           ? convertString(
