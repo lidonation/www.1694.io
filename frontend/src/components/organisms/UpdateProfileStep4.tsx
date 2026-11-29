@@ -385,12 +385,6 @@ function ProfileReview({ id }: { id: string }) {
       !issues.length ? (
         <SubmitMetadataModal
           onClose={() => setPrepared(null)}
-          onSuccessfulSubmit={(hash) => {
-            void draft.retire();
-            router.push(
-              `/${locale}/dreps/workflow/profile/success${hash ? `?hash=${encodeURIComponent(hash)}` : ''}`,
-            );
-          }}
           reviewTitle={t('hostingTitle')}
           metadataType="drepUpdate"
           drepId={id}

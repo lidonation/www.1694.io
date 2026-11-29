@@ -1217,5 +1217,54 @@
   "valueFormatting": {
     "epoch": "Enzi {epoch, number}",
     "unknownEpoch": "Enzi haipatikani"
+  },
+  "profileSubmission": {
+    "title": "Sasisho la wasifu",
+    "loading": "Inapakia operesheni iliyohifadhiwa…",
+    "signIn": "Ingia",
+    "signInBody": "Ingia kwa akaunti ileile kuona operesheni iliyohifadhiwa kwenye kifaa hiki.",
+    "networkBody": "Badilisha hadi mtandao uliowekwa ili kukagua operesheni hii.",
+    "empty": "Hakuna operesheni iliyohifadhiwa kwa akaunti, DRep na mtandao huu. Kiungo au hashi ya muamala pekee haithibitishi sasisho.",
+    "storageFailed": "Operesheni haikuweza kusomwa au kuhifadhiwa. Usitume sasisho jingine. Hifadhi risiti na urejeshe hifadhi ya kivinjari kabla ya kuendelea.",
+    "drep": "DRep",
+    "network": "Mtandao",
+    "file": "Anwani ya metadata iliyohifadhiwa",
+    "metadataHash": "Hashi ya faili ya metadata",
+    "transaction": "Hashi ya muamala",
+    "explorer": "Tazama muamala",
+    "hostedNotice": "Faili ya metadata tayari imehifadhiwa mtandaoni. Kufuta rasimu hakuiondoi.",
+    "sentNotice": "Muamala umetumwa au risiti yake inakaguliwa. Kufuta rasimu hakuwezi kuutengua. Usitume sasisho hilohilo tena.",
+    "draftKept": "Rasimu mpya, mabadiliko ambayo hayajahifadhiwa au tatizo la hifadhi limezuia kuondolewa kiotomatiki. Kazi yako imehifadhiwa.",
+    "checking": "Inakagua…",
+    "check": "Kagua hali",
+    "refresh": "Onyesha upya",
+    "viewProfile": "Tazama wasifu",
+    "tryAgain": "Jaribu tena",
+    "review": "Rudi kwenye ukaguzi",
+    "edit": "Rudi kuhariri",
+    "states": {
+      "waiting": "Inasubiri pochi…",
+      "declined": "Hakuna kilichowasilishwa",
+      "failed": "Sasisho halikuweza kutayarishwa au kutiwa sahihi",
+      "blocked": "Rudi kwenye ukaguzi kabla ya kutia sahihi",
+      "submitted": "Sasisho la wasifu limetumwa",
+      "timedOut": "Bado hatujaweza kuthibitisha muamala huu",
+      "confirmed": "Muamala umethibitishwa. Maelezo ya wasifu bado yanasasishwa",
+      "published": "Wasifu umesasishwa",
+      "rejected": "Mtandao umekataa muamala huu",
+      "expired": "Muda wa muamala huu umeisha"
+    },
+    "body": {
+      "waiting": "Kufungua pochi hakutumi chochote. Utiaji sahihi unaweza kuwa wazi kwenye kichupo kingine. Rudi kwenye ukaguzi; jaribio moja tu linaweza kuendelea kwa wakati mmoja.",
+      "declined": "Ulikataa au kughairi kabla ya kutuma. Rasimu imehifadhiwa. Jaribio jipya linajengwa kutoka faili iliyokaguliwa.",
+      "failed": "Hakuna kilichowasilishwa. Rasimu imehifadhiwa. Rudi kwenye ukaguzi, kagua faili na pochi, kisha jaribu tena.",
+      "blocked": "Hakuna kilichowasilishwa. Rejesha kipindi, akaunti na mtandao, kisha rudi kukagua umiliki na faili.",
+      "submitted": "Inasubiri uthibitisho. Risiti hii inatambulisha muamala wa awali; hakuna kitufe cha kutuma tena.",
+      "timedOut": "Huu si ushahidi wa kushindwa. Muamala unaweza bado kuthibitishwa. Kagua muamala wa awali kabla ya hatua nyingine.",
+      "confirmed": "Muamala uko kwenye mnyororo, lakini API bado inatoa metadata tofauti. Rasimu imehifadhiwa hadi wasifu usasishwe.",
+      "published": "API sasa inatoa hashi ya metadata iliyotumwa. Rasimu inayolingana pekee ndiyo inaondolewa.",
+      "rejected": "Pochi au nodi imekataa muamala waziwazi. Rudi kukagua mtandao, umiliki na faili kabla ya kuujenga tena.",
+      "expired": "Kuisha kwa muda kumethibitishwa. Rudi kukagua mtandao, umiliki na faili kabla ya kuujenga tena."
+    }
   }
 }

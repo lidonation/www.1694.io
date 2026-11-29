@@ -24,6 +24,7 @@ export type ProfileDraft = {
   /** Hash of the published metadata this draft was started from. */
   baseHash: string | null;
   savedAt: number;
+  revision?: string;
 };
 
 export type ProfileDraftState = 'none' | 'saved' | 'unsaved' | 'failed';
@@ -169,6 +170,7 @@ export async function saveProfileDraft(
         : {}),
       baseHash: input.baseHash,
       savedAt: Date.now(),
+      revision: crypto.randomUUID(),
       ...(input.image ? { image: input.image } : {}),
     };
     await (await database()).put(STORE, draft, keyOf(scope));
@@ -198,9 +200,36 @@ export function markProfileDraftUnchanged(scope: ProfileDraftScope) {
 }
 
 /** Removes this one draft. It never undoes an upload or a transaction. */
-export async function retireProfileDraft(scope: ProfileDraftScope) {
+export async function retireProfileDraft(
+  scope: ProfileDraftScope,
+  expectedSavedAt?: number,
+  expectedRevision?: string,
+) {
   try {
-    await (await database()).delete(STORE, keyOf(scope));
+    if (expectedSavedAt === undefined) {
+      await (await database()).delete(STORE, keyOf(scope));
+    } else {
+      if (!isSignedInScope(scope)) return false;
+      const tx = (await database()).transaction(STORE, 'readwrite');
+      const stored = await tx.store.get(keyOf(scope));
+      const snapshot = profileDraftSnapshot(scope);
+      if (!stored && !snapshot.draft) {
+        await tx.done;
+        return true;
+      }
+      if (
+        stored?.savedAt !== expectedSavedAt ||
+        stored?.revision !== expectedRevision ||
+        (snapshot.state !== 'none' && snapshot.state !== 'saved') ||
+        (snapshot.draft && snapshot.draft.savedAt !== expectedSavedAt)
+      ) {
+        await tx.done;
+        return false;
+      }
+      await tx.store.delete(keyOf(scope));
+      await tx.done;
+      if (profileDraftSnapshot(scope).draft !== snapshot.draft) return true;
+    }
   } catch {
     return false;
   }

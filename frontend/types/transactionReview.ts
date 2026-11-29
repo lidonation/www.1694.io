@@ -6,6 +6,8 @@ export interface TransactionReview {
   protocolParams: Protocol;
   summary: ReactNode;
   autoSign: boolean;
+  beforeSubmit?: (hash: string) => Promise<void>;
+  onSubmitting?: (hash: string) => void;
   delegation?: { targetName: string; currentName: string | null };
 }
 
