@@ -12,6 +12,8 @@ changes.
 
 ### Fixed
 
+- Keep profile-update receipts and drafts through signing and confirmation, resume the original transaction after reload, and distinguish submitted, not-yet-confirmed, confirmed and published outcomes without blind resubmission (#316).
+
 - Restore the frontend image build and browser shard check: frontend tests read profile limits from a checked test copy instead of importing the backend tree (absent from the frontend image), and the voter overview and edit-profile specs have shard timings.
 
 - Guard direct claim entry against invalid, automatic, script-based and unregistered targets, and wait for the selected DRep context before mounting the existing form (#313). Full claim-proof and unified Create-profile integration remain blocked; Draft only.

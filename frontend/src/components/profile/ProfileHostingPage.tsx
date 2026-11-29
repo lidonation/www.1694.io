@@ -13,6 +13,8 @@ import type { ProfileSigningAnchor } from '@/lib/profileHosting.types';
 import { profileMetadataIssues } from '@/lib/profileMetadataMerge';
 import { reviewDocument } from '@/lib/profileReview';
 import { getProfileLimits, profileImageIssues } from '@/lib/profileLimits';
+import { verifyOwnership } from '@/services/requests/verifyOwnership';
+import { profileLookupId } from '@/lib/profileRoute';
 import { sha256 } from '@/lib/utils';
 import {
   CONFIGURED_NETWORK_ID,
@@ -26,6 +28,16 @@ import { getSingleDRepViaVoterId } from '@/services/requests/getSingleDrepViaVot
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { ProfileHostingView } from './ProfileHostingView';
+import getEpochParams from '@/services/requests/getEpochParams';
+import { TRANSACTION_CANCELLED } from '@/lib/transactionReview';
+import {
+  beginProfileOperation,
+  readProfileOperation,
+  updateProfileOperation,
+  withProfileSigningLock,
+  unresolvedProfileOperation,
+} from '@/lib/profileOperation';
+import type { ProfileOperation } from '@/lib/profileOperation.types';
 import { AuthMethod } from '../../../types/auth';
 
 async function currentPublished(id: string) {
@@ -51,12 +63,14 @@ function createHostingSession(
   owner: DraftOwner,
 ) {
   let active = false;
+  const generation = sessionGeneration();
   const isCurrent = () => {
     const now = draftOwner();
     return (
       active &&
       profileDraftSnapshot({ ...owner, drepId: id }).draft === stored &&
       sessionGeneration() !== null &&
+      sessionGeneration() === generation &&
       now?.stakeAddress === owner.stakeAddress &&
       now.network === owner.network
     );
@@ -141,6 +155,8 @@ function createHostingSession(
 
 export default function ProfileHostingPage() {
   const t = useTranslations('profileHosting');
+  const router = useRouter();
+  const locale = useLocale();
   const { isAuthenticated, requestSignIn } = useAuth();
   const {
     user: {
@@ -149,6 +165,16 @@ export default function ProfileHostingPage() {
   } = useWallet();
   const draft = useProfileDraft(id);
   const owner = draftOwner();
+  useEffect(() => {
+    if (!owner || !id) return;
+    try {
+      const operation = readProfileOperation({ ...owner, drepId: id });
+      if (operation?.txHash && unresolvedProfileOperation(operation))
+        router.replace(`/${locale}/dreps/workflow/profile/success`);
+    } catch {
+      /* The signing preflight fails closed if the receipt is unreadable. */
+    }
+  }, [owner, id, locale, router]);
   if (!isAuthenticated || !owner)
     return (
       <section className="flex flex-col gap-4 p-6">
@@ -178,7 +204,6 @@ export default function ProfileHostingPage() {
       id={id}
       owner={owner}
       stored={draft.draft}
-      retire={draft.retire}
     />
   );
 }
@@ -187,12 +212,10 @@ function HostingSession({
   id,
   owner,
   stored,
-  retire,
 }: {
   id: string;
   owner: DraftOwner;
   stored: ProfileDraft;
-  retire: () => Promise<boolean>;
 }) {
   const t = useTranslations('profileHosting');
   const locale = useLocale();
@@ -230,63 +253,133 @@ function HostingSession({
     signingLock.current = true;
     setSigning(true);
     setFailed(false);
-    const account = draftOwner();
+    const scope = { ...owner, drepId: id };
+    let operation: ProfileOperation | undefined;
     const valid = () =>
       hosting.current() &&
-      account?.network === CONFIGURED_NETWORK_ID &&
+      owner.network === CONFIGURED_NETWORK_ID &&
       [flow.anchor('ipfs')?.url, flow.anchor('self')?.url].includes(
         liveHandoff.url,
       );
-    try {
-      const published = await currentPublished(id);
-      if (!valid() || published.hash !== stored.baseHash)
-        throw new Error('Profile changed');
-      const cert = await wallet.buildDRepUpdateCert(
-        id,
-        liveHandoff.url,
-        liveHandoff.hash,
-      );
-      if (!valid()) return;
-      const claim = wallet.user.dRepClaimInfo;
-      const hot = wallet.activeWallet === AuthMethod.HOT_WALLET;
-      let deriveUtxosFrom: string | null = null;
-      if (claim.isCurrentOwnerOfDRepToClaim && !hot)
-        deriveUtxosFrom = wallet.wallet.addressBech32;
+    const assertOwner = async () => {
+      const drepId = profileLookupId(id);
+      const voterId = profileLookupId(wallet.wallet.dRepIdBech32 ?? '');
       if (
-        !claim.isCurrentOwnerOfDRepToClaim &&
-        (hot || wallet.activeWallet === AuthMethod.CARDANO_SIGNER)
+        !drepId?.startsWith('drep1') ||
+        !voterId?.startsWith('drep1') ||
+        (await verifyOwnership({ drepId, voterId })).result !== true
       )
-        deriveUtxosFrom = claim.dRepEntityToClaim?.reg_address ?? null;
-      setHandoff(null);
-      const result = await wallet.signAndSubmitTransaction(
-        'submitMetadataTxn',
-        cert,
-        {
-          disableSigning: !(claim.isCurrentOwnerOfDRepToClaim && hot),
-          disableDownload: hot,
-          deriveUtxosFrom,
-        },
-      );
-      if (!valid()) return;
-      if (result?.resultHash) {
-        await retire();
-        if (
-          draftOwner()?.stakeAddress !== owner.stakeAddress ||
-          draftOwner()?.network !== owner.network ||
-          sessionGeneration() === null
-        )
+        throw new Error('ownershipBlocked');
+    };
+    const resultRoute = `/${locale}/dreps/workflow/profile/success`;
+    try {
+      await withProfileSigningLock(scope, async () => {
+        const previous = readProfileOperation(scope);
+        if (previous?.txHash && unresolvedProfileOperation(previous)) {
+          router.push(resultRoute);
           return;
-        try {
-          sessionStorage.removeItem(storageKey);
-        } catch {
-          /* Optional browser storage. */
         }
-        router.push(
-          `/${locale}/dreps/workflow/profile/success?hash=${encodeURIComponent(result.resultHash)}`,
+        operation = beginProfileOperation(
+          scope,
+          liveHandoff,
+          stored.savedAt,
+          stored.revision,
         );
-      }
-    } catch {
-      setFailed(true);
+        await assertOwner();
+        const [published, protocolParams] = await Promise.all([
+          currentPublished(id),
+          getEpochParams(),
+        ]);
+        if (!valid() || published.hash !== stored.baseHash)
+          throw new Error('sessionChanged');
+        const cert = await wallet.buildDRepUpdateCert(
+          id,
+          liveHandoff.url,
+          liveHandoff.hash,
+        );
+        if (!valid()) throw new Error('sessionChanged');
+        const claim = wallet.user.dRepClaimInfo;
+        const hot = wallet.activeWallet === AuthMethod.HOT_WALLET;
+        let deriveUtxosFrom: string | null = null;
+        if (claim.isCurrentOwnerOfDRepToClaim && !hot)
+          deriveUtxosFrom = wallet.wallet.addressBech32;
+        if (
+          !claim.isCurrentOwnerOfDRepToClaim &&
+          (hot || wallet.activeWallet === AuthMethod.CARDANO_SIGNER)
+        )
+          deriveUtxosFrom = claim.dRepEntityToClaim?.reg_address ?? null;
+        setHandoff(null);
+        const result = await wallet.signAndSubmitTransaction(
+          'submitMetadataTxn',
+          cert,
+          {
+            disableSigning: !(claim.isCurrentOwnerOfDRepToClaim && hot),
+            disableDownload: hot,
+            deriveUtxosFrom,
+            review: {
+              expectedStakeAddress: owner.stakeAddress,
+              protocolParams,
+              autoSign: claim.isCurrentOwnerOfDRepToClaim && hot,
+              summary: (
+                <>
+                  <p>{t('nothingSent')}</p>
+                  <p className="wrap-anywhere">{id}</p>
+                  <p className="wrap-anywhere">{liveHandoff.url}</p>
+                </>
+              ),
+              beforeSubmit: async () => {
+                await assertOwner();
+                const latest = await currentPublished(id);
+                if (!valid() || latest.hash !== stored.baseHash)
+                  throw new Error('sessionChanged');
+              },
+              onSubmitting: (hash) => {
+                if (!valid()) throw new Error('sessionChanged');
+                operation = updateProfileOperation(operation!, {
+                  state: 'submitted',
+                  txHash: hash,
+                });
+              },
+            },
+          },
+        );
+        if (result?.status === 'declined')
+          operation = updateProfileOperation(operation!, { state: 'declined' });
+        else if (result?.status === 'rejected')
+          operation = updateProfileOperation(operation!, {
+            state: 'rejected',
+            verified: true,
+          });
+        else if (result?.status !== 'submitted')
+          operation = updateProfileOperation(operation!, { state: 'failed' });
+        router.push(resultRoute);
+      });
+    } catch (error) {
+      if (operation) {
+        const cancelled =
+          error instanceof Error && error.message === TRANSACTION_CANCELLED;
+        const blocked =
+          !valid() ||
+          (error instanceof Error &&
+            [
+              'sessionChanged',
+              'wrongNetwork',
+              'walletMismatch',
+              'ownershipBlocked',
+            ].includes(error.message));
+        try {
+          updateProfileOperation(operation, {
+            state: blocked ? 'blocked' : cancelled ? 'declined' : 'failed',
+          });
+        } catch {
+          /* Keep the last durable receipt. */
+        }
+        if (
+          draftOwner()?.stakeAddress === owner.stakeAddress &&
+          draftOwner()?.network === owner.network
+        )
+          router.push(resultRoute);
+      } else setFailed(true);
     } finally {
       signingLock.current = false;
       setSigning(false);

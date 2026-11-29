@@ -1213,5 +1213,54 @@
       "file-error": "The metadata file could not be prepared or uploaded. Try again, or return to editing to review your draft.",
       "session": "Your session ended. Sign in again to continue; this is not an unreachable address."
     }
+  },
+  "profileSubmission": {
+    "title": "Profilaktualisierung",
+    "loading": "Gespeicherten Vorgang laden…",
+    "signIn": "Anmelden",
+    "signInBody": "Melde dich mit demselben Konto an, um den auf diesem Gerät gespeicherten Vorgang zu sehen.",
+    "networkBody": "Wechsle zum konfigurierten Netzwerk, um diesen Vorgang zu prüfen.",
+    "empty": "Für dieses Konto, diesen DRep und dieses Netzwerk wurde kein Vorgang gespeichert. Ein Link oder Transaktionshash allein bestätigt keine Aktualisierung.",
+    "storageFailed": "Der Vorgang konnte nicht gelesen oder gespeichert werden. Sende keine weitere Aktualisierung. Bewahre den Beleg auf und stelle den Browserspeicher wieder her.",
+    "drep": "DRep",
+    "network": "Netzwerk",
+    "file": "Adresse der gehosteten Metadaten",
+    "metadataHash": "Hash der Metadatendatei",
+    "transaction": "Transaktionshash",
+    "explorer": "Transaktion ansehen",
+    "hostedNotice": "Die Metadatendatei wurde bereits gehostet. Das Löschen eines Entwurfs entfernt sie nicht.",
+    "sentNotice": "Eine Transaktion wurde gesendet oder ihr Beleg wird abgeglichen. Das Löschen eines Entwurfs macht sie nicht rückgängig. Sende dieselbe Aktualisierung nicht erneut.",
+    "draftKept": "Ein neuerer oder ungespeicherter Entwurf oder ein Speicherproblem verhinderte das automatische Entfernen. Deine Arbeit bleibt erhalten.",
+    "checking": "Prüfen…",
+    "check": "Status prüfen",
+    "refresh": "Aktualisieren",
+    "viewProfile": "Profil ansehen",
+    "tryAgain": "Erneut versuchen",
+    "review": "Zurück zur Prüfung",
+    "edit": "Zurück zum Bearbeiten",
+    "states": {
+      "waiting": "Warten auf Wallet…",
+      "declined": "Nichts wurde übermittelt",
+      "failed": "Die Aktualisierung konnte nicht vorbereitet oder signiert werden",
+      "blocked": "Vor dem Signieren zur Prüfung zurückkehren",
+      "submitted": "Profilaktualisierung übermittelt",
+      "timedOut": "Diese Transaktion konnte noch nicht bestätigt werden",
+      "confirmed": "Transaktion bestätigt. Profildetails werden noch aktualisiert",
+      "published": "Profil aktualisiert",
+      "rejected": "Das Netzwerk hat diese Transaktion abgelehnt",
+      "expired": "Diese Transaktion ist abgelaufen"
+    },
+    "body": {
+      "waiting": "Das Öffnen der Wallet sendet nichts. Die Signierung kann in einem anderen Tab offen sein. Kehre zur Prüfung zurück; es kann nur ein Signiervorgang gleichzeitig laufen.",
+      "declined": "Du hast vor dem Senden abgelehnt oder abgebrochen. Dein Entwurf bleibt erhalten. Ein erneuter Versuch baut auf der geprüften Datei auf.",
+      "failed": "Nichts wurde übermittelt. Dein Entwurf bleibt erhalten. Prüfe Datei und Wallet in der Prüfung und versuche es erneut.",
+      "blocked": "Nichts wurde übermittelt. Stelle Sitzung, Konto und Netzwerk wieder her und prüfe dann Berechtigung und Datei erneut.",
+      "submitted": "Warten auf Bestätigung. Dieser Beleg kennzeichnet die ursprüngliche Transaktion; erneutes Senden wird nicht angeboten.",
+      "timedOut": "Dies ist kein bestätigter Fehlschlag. Die Transaktion kann noch bestätigt werden. Prüfe zuerst den Status der ursprünglichen Transaktion.",
+      "confirmed": "Die Transaktion ist auf der Blockchain, aber die API liefert noch andere Metadaten. Dein Entwurf bleibt erhalten.",
+      "published": "Die API liefert jetzt den übermittelten Metadatenhash. Nur der zugehörige Entwurf wird entfernt.",
+      "rejected": "Wallet oder Node hat die Transaktion ausdrücklich abgelehnt. Prüfe Netzwerk, Berechtigung und Datei vor einem neuen Aufbau.",
+      "expired": "Der Ablauf wurde bestätigt. Prüfe Netzwerk, Berechtigung und Datei vor einem neuen Aufbau."
+    }
   }
 }

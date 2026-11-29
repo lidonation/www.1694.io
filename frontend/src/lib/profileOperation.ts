@@ -17,6 +17,7 @@ const schema = z
     url: z.string().min(1),
     metadataHash: hash,
     draftSavedAt: z.number(),
+    draftRevision: z.string().optional(),
     startedAt: z.number(),
     updatedAt: z.number(),
     state: z.enum([
@@ -79,6 +80,7 @@ export function beginProfileOperation(
   scope: ProfileDraftScope,
   anchor: { url: string; hash: string },
   draftSavedAt: number,
+  draftRevision?: string,
 ): ProfileOperation {
   const previous = readProfileOperation(scope);
   if (
@@ -94,6 +96,7 @@ export function beginProfileOperation(
     url: anchor.url,
     metadataHash: anchor.hash,
     draftSavedAt,
+    ...(draftRevision ? { draftRevision } : {}),
     startedAt: Date.now(),
     updatedAt: Date.now(),
     state: 'waiting',

@@ -31,10 +31,11 @@
   "WalletConnection/cardanoSigner.cy.ts": 14,
   "WalletConnection/editProfile.cy.ts": 22,
   "WalletConnection/profileHosting.cy.ts": 27,
+  "WalletConnection/profileSubmission.cy.ts": 18,
   "WalletConnection/sessionEnded.cy.ts": 7,
   "WalletConnection/walletAccountChange.cy.ts": 16,
   "WalletConnection/walletConnectWithExtensionsInstalled.cy.ts": 9,
   "WalletConnection/walletConnectWithoutExtensionsInstalled.cy.ts": 1,
-  "_comment": "Approximate seconds per spec from CI (job 244442). Only used to balance CI shards; unknown specs count as the median. Three missing active specs measured locally on 28 November 2026. Voters/overview and WalletConnection/editProfile taken from CI job 250500/250501 on 29 November 2026.",
+  "_comment": "Approximate seconds per spec from CI (job 244442). Only used to balance CI shards; unknown specs count as the median. Three missing active specs measured locally on 28 November 2026. Voters/overview and WalletConnection/editProfile taken from CI job 250500/250501 on 29 November 2026. Profile submission measured locally on 29 November 2026.",
   "cip-reader.cy.ts": 20
 }

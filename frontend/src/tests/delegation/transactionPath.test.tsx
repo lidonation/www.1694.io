@@ -414,3 +414,16 @@ test('profile persistence failure sends nothing; wallet decline resolves without
   await expect(b.pending).resolves.toEqual({ status: 'declined' });
   expect(b.wallet.submitTx).not.toHaveBeenCalled();
 });
+
+test('profile preflight cannot send after the account changes during an awaited callback', async () => {
+  const { wallet, hook } = await setup(false, true, async () => {
+    m.session.mockResolvedValue({ stakeKeyBech32: 'changed' });
+  });
+  await act(async () => {
+    await expect(
+      hook.result.current.handleWalletSign(wallet as any),
+    ).rejects.toThrow('sessionChanged');
+  });
+  expect(wallet.submitTx).not.toHaveBeenCalled();
+  act(() => hook.result.current.closeTxnModal());
+});

@@ -24,6 +24,7 @@ export type ProfileDraft = {
   /** Hash of the published metadata this draft was started from. */
   baseHash: string | null;
   savedAt: number;
+  revision?: string;
 };
 
 export type ProfileDraftState = 'none' | 'saved' | 'unsaved' | 'failed';
@@ -169,6 +170,7 @@ export async function saveProfileDraft(
         : {}),
       baseHash: input.baseHash,
       savedAt: Date.now(),
+      revision: crypto.randomUUID(),
       ...(input.image ? { image: input.image } : {}),
     };
     await (await database()).put(STORE, draft, keyOf(scope));
@@ -201,6 +203,7 @@ export function markProfileDraftUnchanged(scope: ProfileDraftScope) {
 export async function retireProfileDraft(
   scope: ProfileDraftScope,
   expectedSavedAt?: number,
+  expectedRevision?: string,
 ) {
   try {
     if (expectedSavedAt === undefined) {
@@ -216,6 +219,7 @@ export async function retireProfileDraft(
       }
       if (
         stored?.savedAt !== expectedSavedAt ||
+        stored?.revision !== expectedRevision ||
         (snapshot.state !== 'none' && snapshot.state !== 'saved') ||
         (snapshot.draft && snapshot.draft.savedAt !== expectedSavedAt)
       ) {

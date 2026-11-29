@@ -101,7 +101,12 @@ test('a draft holds form values, the image, the base hash and a time, and no sig
   });
 
   const stored = (await loadProfileDraft(scope('stakeA', drep)))!;
-  expect(Object.keys(stored).sort()).toEqual(['baseHash', 'savedAt', 'values']);
+  expect(Object.keys(stored).sort()).toEqual([
+    'baseHash',
+    'revision',
+    'savedAt',
+    'values',
+  ]);
   expect(stored.values).toEqual(values);
   expect(stored.baseHash).toBe('base');
   expect(profileDraftFile(signed).text).not.toMatch(/sig|witness|authors/);
@@ -254,8 +259,26 @@ test('publication retires only the reviewed revision, never a newer saved or uns
   const first = await saveProfileDraft(mine, { values, baseHash: null });
   expect(await retireProfileDraft(mine, first!.savedAt + 1)).toBe(false);
   markProfileDraftUnsaved(mine);
-  expect(await retireProfileDraft(mine, first!.savedAt)).toBe(false);
+  expect(await retireProfileDraft(mine, first!.savedAt, first!.revision)).toBe(
+    false,
+  );
   markProfileDraftUnchanged(mine);
-  expect(await retireProfileDraft(mine, first!.savedAt)).toBe(true);
+  expect(await retireProfileDraft(mine, first!.savedAt, first!.revision)).toBe(
+    true,
+  );
   expect(await loadProfileDraft(mine)).toBeNull();
+});
+
+test('publication cannot retire a different revision saved in the same millisecond', async () => {
+  vi.spyOn(Date, 'now').mockReturnValue(123456);
+  const mine = scope('stakeA', freshDrep());
+  const first = await saveProfileDraft(mine, { values, baseHash: null });
+  const newer = await saveProfileDraft(mine, {
+    values: { givenName: 'Newer' },
+    baseHash: null,
+  });
+  expect(await retireProfileDraft(mine, first!.savedAt, first!.revision)).toBe(
+    false,
+  );
+  expect((await loadProfileDraft(mine))?.values).toEqual(newer!.values);
 });

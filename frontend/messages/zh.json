@@ -1213,5 +1213,54 @@
       "file-error": "The metadata file could not be prepared or uploaded. Try again, or return to editing to review your draft.",
       "session": "Your session ended. Sign in again to continue; this is not an unreachable address."
     }
+  },
+  "profileSubmission": {
+    "title": "个人资料更新",
+    "loading": "正在加载已保存的操作…",
+    "signIn": "登录",
+    "signInBody": "请使用同一账户登录，以查看此设备保存的操作。",
+    "networkBody": "请切换至已配置的网络以检查此操作。",
+    "empty": "未找到此账户、DRep 和网络的已保存操作。仅凭链接或交易哈希不能证明更新成功。",
+    "storageFailed": "无法读取或保存操作。请勿再次提交更新。请保留交易凭据，并恢复浏览器存储后再继续。",
+    "drep": "DRep",
+    "network": "网络",
+    "file": "已托管元数据地址",
+    "metadataHash": "元数据文件哈希",
+    "transaction": "交易哈希",
+    "explorer": "查看交易",
+    "hostedNotice": "元数据文件已托管。清除草稿不会删除已托管的文件。",
+    "sentNotice": "交易已发送，或正在核对凭据。清除草稿无法撤销交易。请勿重复提交同一更新。",
+    "draftKept": "较新的草稿、未保存的更改或存储问题阻止了自动删除。您的工作已保留。",
+    "checking": "正在检查…",
+    "check": "检查状态",
+    "refresh": "刷新",
+    "viewProfile": "查看个人资料",
+    "tryAgain": "重试",
+    "review": "返回审核",
+    "edit": "返回编辑",
+    "states": {
+      "waiting": "正在等待钱包…",
+      "declined": "未提交任何内容",
+      "failed": "无法准备或签署更新",
+      "blocked": "签名前请返回审核",
+      "submitted": "个人资料更新已提交",
+      "timedOut": "暂时无法确认此交易",
+      "confirmed": "交易已确认，个人资料仍在更新",
+      "published": "个人资料已更新",
+      "rejected": "网络拒绝了此交易",
+      "expired": "此交易已过期"
+    },
+    "body": {
+      "waiting": "打开钱包不会发送任何内容。签名窗口可能仍在其他标签页中打开。请返回审核；同一时间只能进行一次签名。",
+      "declined": "您在发送前拒绝或取消了操作。草稿已保留。重试会使用已审核的文件重新构建。",
+      "failed": "未提交任何内容。草稿已保留。请返回审核，检查文件和钱包后重试。",
+      "blocked": "未提交任何内容。请恢复会话、账户和网络，然后返回审核以重新检查所有权和文件。",
+      "submitted": "正在等待确认。此凭据标识原始交易；不会提供再次提交按钮。",
+      "timedOut": "这并不代表已确认失败。交易仍可能成功。继续操作前请检查原始交易状态。",
+      "confirmed": "交易已上链，但 API 仍返回不同的元数据。个人资料更新前会保留草稿。",
+      "published": "API 现已返回本次提交的元数据哈希。只会删除对应的草稿。",
+      "rejected": "钱包或节点明确拒绝了此交易。重新构建前请返回审核，检查网络、所有权和文件。",
+      "expired": "已核实交易过期。重新构建前请返回审核，检查网络、所有权和文件。"
+    }
   }
 }

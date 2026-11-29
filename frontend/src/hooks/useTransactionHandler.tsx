@@ -434,6 +434,7 @@ export function useTransactionHandler({
     signedTx: string,
     attempt: number,
     submit: () => Promise<string>,
+    signingWallet?: CardanoApiWallet,
   ) => {
     const { transactionId } = await loadCardanoTx();
     if (attempt !== generation.current) throw new Error(TRANSACTION_CANCELLED);
@@ -442,7 +443,24 @@ export function useTransactionHandler({
     setTxnModalState((prev) => ({ ...prev, isSubmitting: true }));
     try {
       const hash = transactionId(signedTx);
-      await txnModalState.pendingTx.review?.beforeSubmit?.(hash);
+      const review = txnModalState.pendingTx.review;
+      await review?.beforeSubmit?.(hash);
+      if (signingWallet && review)
+        await assertTransactionWallet(
+          signingWallet,
+          review.expectedStakeAddress,
+          liveStakeAddress,
+          CONFIGURED_NETWORK_ID,
+        );
+      else if (
+        review &&
+        (await liveStakeAddress()) !== review.expectedStakeAddress
+      )
+        throw new Error('sessionChanged');
+      if (attempt !== generation.current)
+        throw new Error(TRANSACTION_CANCELLED);
+      if (isExpired()) throw new Error('transactionExpired');
+      review?.onSubmitting?.(hash);
       return await submitWithOutcome(hash, submit);
     } finally {
       submitting.current = false;
@@ -565,6 +583,7 @@ export function useTransactionHandler({
               signedTx,
               attempt,
               () => walletApi.submitTx(signedTx),
+              walletApi,
             );
             txnModalState.resolve?.(outcome);
             closeTxnModal();
@@ -752,6 +771,7 @@ export function useTransactionHandler({
                       return txnModalState.currentWalletApi.submitTx(signedTx);
                     return mutateAsync({ tx: signedTx });
                   },
+                  txnModalState.currentWalletApi,
                 );
                 txnModalState.resolve(outcome);
               } else {
