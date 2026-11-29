@@ -1,3 +1,4 @@
+import { OptionalJwtAuthGuard } from 'src/auth/guards/optional-jwt.guard';
 import { MetadataRateGuard } from 'src/drep/metadata-rate.guard';
 import { expect } from 'vitest';
 import { INestApplication, Provider, Type } from '@nestjs/common';
@@ -17,6 +18,8 @@ export const createValidationTestApp = async (
     providers,
   })
     .overrideGuard(MetadataRateGuard)
+    .useValue({ canActivate: () => true })
+    .overrideGuard(OptionalJwtAuthGuard)
     .useValue({ canActivate: () => true })
     .overrideGuard(JwtAuthGuard)
     .useValue({ canActivate: () => true })

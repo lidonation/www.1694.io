@@ -1,49 +1,45 @@
-import { formatNumberTimeToReadable } from '@/lib';
+import {
+  TIMELINE_DEFAULT_MIN_ITEMS,
+  TIMELINE_FILTERS,
+  type TimelineFilter,
+} from '../../../../backend/src/common/drep-timeline.contract';
 import axiosInstance from '../axiosInstance';
+import type { DRepTimelinePage } from '../../../types/drep-timeline';
 
+const FILTER_CHIPS: Record<string, TimelineFilter> = {
+  va: 'voting_activity',
+  d: 'delegation',
+  n: 'note',
+};
+const isTimelineFilter = (value: string): value is TimelineFilter =>
+  (TIMELINE_FILTERS as readonly string[]).includes(value);
+
+export interface TimelineRequestOptions {
+  cursor?: string;
+  filterValues?: string[];
+  minItems?: number;
+  loadDirection?: 'older' | 'newer';
+  signal?: AbortSignal;
+}
 export const getDRepTimeline = async (
   idOrVoterId: string,
-  stakeKey?: string,
-  stakeKeyBech32?: string,
-  endTime?: number,
-  startTime?: number,
-  cursor?: string,
-  filterValues?: string[] | undefined,
-  minItems?: number,
-  loadDirection?: string,
-) => {
-  const params: Record<string, any> = {
-    stakeKey: stakeKey,
-    stakeKeyBech32: stakeKeyBech32,
-    endTimeCursor: endTime,
-    startTimeCursor: startTime,
-    cursor: cursor,
-    minItems: minItems,
-    loadDirection,
-  };
-
-  if (filterValues && filterValues.length > 0) {
-    const processedFilterValues = filterValues.flatMap((value) =>
-      value.includes(',') ? value.split(',') : value,
-    );
-
-    if (processedFilterValues.length > 0) {
-      params.filterValues = processedFilterValues;
-    }
-  }
-
-  const response = await axiosInstance.get(`/dreps/${idOrVoterId}/activity`, {
-    params,
-    paramsSerializer: (params) => {
-      return new URLSearchParams(
-        Object.entries(params).flatMap(([key, value]) => {
-          if (Array.isArray(value)) {
-            return value.map((v) => [key, v]);
-          }
-          return [[key, value]];
-        }),
-      ).toString();
-    },
+  options: TimelineRequestOptions = {},
+): Promise<DRepTimelinePage> => {
+  const params = new URLSearchParams({
+    minItems: String(options.minItems ?? TIMELINE_DEFAULT_MIN_ITEMS),
+    loadDirection: options.loadDirection ?? 'older',
   });
+  if (options.cursor !== undefined) params.set('cursor', options.cursor);
+  // Unknown chips (stale or hand-edited URLs) are dropped: the API rejects them.
+  for (const chip of options.filterValues?.flatMap((value) =>
+    value.split(','),
+  ) ?? []) {
+    const filter = FILTER_CHIPS[chip] ?? chip;
+    if (isTimelineFilter(filter)) params.append('filterValues', filter);
+  }
+  const response = await axiosInstance.get<DRepTimelinePage>(
+    `/dreps/${idOrVoterId}/activity`,
+    { params, signal: options.signal },
+  );
   return response.data;
 };

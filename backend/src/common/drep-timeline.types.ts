@@ -1,0 +1,34 @@
+import type { TimelineEntry } from './types';
+import type {
+  DelegationTarget,
+  TimelineOrigin,
+} from './drep-timeline.contract';
+import type { ActivityItem } from '../activity/activity.types';
+
+export * from './drep-timeline.contract';
+export type TimelineAction = NonNullable<ActivityItem['action']> & {
+  status: string;
+};
+export interface TimelineOptions {
+  cursor?: string;
+  filterValues?: string[];
+  minItems?: number;
+  loadDirection?: 'older' | 'newer';
+  /** Resolved only by JwtStrategy, never from a query parameter. */
+  readerStakeKey?: string;
+}
+/** Canonical fields shared with activity; legacy presentation aliases remain additive. */
+export interface DRepTimelineEntry extends TimelineEntry {
+  id: string;
+  epochNo: number;
+  origin?: TimelineOrigin;
+  txHash?: string | null;
+  action?: TimelineAction;
+  rationale?: { url: string; hash: string | null } | null;
+  total_stake?: string | null;
+  stake_address?: string;
+  from?: DelegationTarget;
+  to?: DelegationTarget;
+  preview?: string;
+  items?: DRepTimelineEntry[];
+}

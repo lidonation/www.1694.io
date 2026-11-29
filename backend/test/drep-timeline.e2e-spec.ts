@@ -1,0 +1,427 @@
+import type { loadDRepTimeline } from '../src/governance/drep-timeline';
+import type {
+  DRepTimelineEntry,
+  TimelineSummary,
+} from '../src/common/drep-timeline.types';
+type TimelinePage = Awaited<ReturnType<typeof loadDRepTimeline>>;
+const page = (response: { body: unknown }): TimelinePage =>
+  response.body as TimelinePage;
+import 'reflect-metadata';
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
+import { Test } from '@nestjs/testing';
+import { ConfigService } from '@nestjs/config';
+import { INestApplication, Logger } from '@nestjs/common';
+import { getDataSourceToken } from '@nestjs/typeorm';
+import { JwtService } from '@nestjs/jwt';
+import { DataSource } from 'typeorm';
+import request from 'supertest';
+import type { Server } from 'node:http';
+import { DrepController } from '../src/drep/drep.controller';
+import { DrepService } from '../src/drep/drep.service';
+import { GovernanceService } from '../src/governance/governance.service';
+import { VoterService } from '../src/voter/voter.service';
+import { MiscellaneousService } from '../src/miscellaneous/miscellaneous.service';
+import { BlockfrostService } from '../src/blockfrost/blockfrost.service';
+import { JwtStrategy } from '../src/auth/strategies/jwt.strategy';
+import { SESSION_COOKIE } from '../src/auth/session-cookie';
+import { Signature } from '../src/entities/signatures.entity';
+import { Drep } from '../src/entities/drep.entity';
+import { resolveNoteVisibility } from '../src/note/note-visibility';
+import { TIMELINE_FIGURES_SQL } from '../src/governance/drep-timeline.sql';
+
+/** Mandatory dedicated URL; one pooled connection gives every test private TEMP tables. */
+describe('DRep timeline: PostgreSQL and real optional session over HTTP', () => {
+  let db: DataSource;
+  let app: INestApplication;
+  const epochMs = 432_000_000;
+  const timestamp = (epoch: number, offset = 0) =>
+    new Date(epoch * epochMs + offset).toISOString();
+  const jwt = new JwtService({ secret: 'timeline-test-only-secret' });
+  const cookie = (id: number, stakeKey: string) =>
+    `${SESSION_COOKIE}=${jwt.sign({ sub: id, stakeKey, loginMethod: 'hot_wallet' }, { expiresIn: '1h' })}`;
+  const http = () => request(app.getHttpServer() as Server);
+  const get = (
+    query: Record<string, unknown> = {},
+    session?: string,
+    id = 'drep',
+  ) => {
+    const call = http().get(`/dreps/${id}/activity`).query(query);
+    return session ? call.set('Cookie', session) : call;
+  };
+  const flatten = (body: TimelinePage): DRepTimelineEntry[] =>
+    body.epochs.flatMap((epoch) =>
+      epoch.items.flatMap((entry) =>
+        entry.type === 'bundled_delegations' ? (entry.items ?? []) : [entry],
+      ),
+    );
+  beforeAll(async () => {
+    if (!process.env.TIMELINE_TEST_DATABASE_URL)
+      throw new Error(
+        'Set TIMELINE_TEST_DATABASE_URL to an isolated PostgreSQL database',
+      );
+    db = await new DataSource({
+      type: 'postgres',
+      url: process.env.TIMELINE_TEST_DATABASE_URL,
+      entities: [Signature, Drep],
+      extra: { max: 1 },
+    }).initialize();
+    await db.query(`
+      CREATE TEMP TABLE dreps (drep_id text PRIMARY KEY,hex text,metadata jsonb);
+      CREATE TEMP TABLE drep (id int,"createdAt" timestamptz,"updatedAt" timestamptz,"deletedAt" timestamptz);
+      CREATE TEMP TABLE signature (id int,"drepId" int,"voterId" text,drep_bech32 text,"stakeKey" text,signature text,"signatureKey" text,"lastSignedIn" timestamptz,type text);
+      CREATE TEMP TABLE drep_delegators (drep_id text,stake_address text,updated_at timestamptz);
+      CREATE TEMP TABLE note (id int,"drepId" int,title text,content text,visibility text,"createdAt" timestamptz,"updatedAt" timestamptz,"deletedAt" timestamptz);
+      CREATE TEMP TABLE proposals (id text,tx_hash text,governance_type text,expiration_epoch int,ratified_epoch int,enacted_epoch int,dropped_epoch int,expired_epoch int,governance_description jsonb);
+      CREATE TEMP TABLE proposal_metadata (proposal_id text,hash text,json_metadata jsonb);
+      CREATE TEMP TABLE proposal_votes (id bigserial,proposal_id text,voter text,voter_role text,vote text,block_time timestamptz,tx_hash text,vote_epoch int,block_slot bigint,tx_index int,anchor_url text,anchor_hash text,voting_power_lovelace bigint);
+      CREATE TEMP TABLE drep_timeline_event (id bigserial,event_type text,timestamp timestamptz,epoch int,slot bigint,tx_hash text,drep_id text,stake_address text,previous_drep text,metadata jsonb);
+      CREATE TEMP TABLE drep_epoch_stake (drep_id text,epoch_no int,amount_lovelace bigint);
+      CREATE TEMP TABLE sync_state (key text,updated_at timestamptz,last_processed_id bigint);
+    `);
+  });
+  beforeEach(async () => {
+    await db.query(`TRUNCATE dreps,drep,signature,drep_delegators,note,proposals,proposal_metadata,proposal_votes,drep_timeline_event,sync_state;
+      INSERT INTO dreps VALUES ('drep','',null),('other','','{"json_metadata":{"body":{"givenName":{"@value":"Other DRep"}}}}');
+      INSERT INTO signature (id,"drepId","voterId",drep_bech32,"stakeKey") VALUES (1,1,'drep','drep','owner'),(2,null,null,null,'follower'),(3,null,null,null,'elsewhere');
+      INSERT INTO drep_delegators VALUES ('drep','follower',now()),('other','elsewhere',now());
+      INSERT INTO note (id,"drepId",title,content,visibility,"createdAt","updatedAt") VALUES
+       (1,1,'Public','<p>First line</p>'||repeat('x',500),'everyone','${timestamp(607)}','${timestamp(609)}'),
+       (2,1,'Follower secret','private audience','delegators','${timestamp(600)}','${timestamp(600)}'),
+       (3,1,'Owner secret','private audience','myself','${timestamp(600)}','${timestamp(600)}'),
+       (4,1,'Draft secret','private audience','draft','${timestamp(600)}','${timestamp(600)}');
+      INSERT INTO drep_timeline_event (event_type,timestamp,epoch,slot,tx_hash,drep_id,metadata) VALUES ('registration','${timestamp(600)}',600,1,'register','drep','{}');
+    `);
+    const chain = {
+      getLatestBlock: vi.fn().mockResolvedValue({ epoch: 609 }),
+    } as unknown as BlockfrostService;
+    const config = new ConfigService({
+      JWT_SECRET: 'timeline-test-only-secret',
+      CARDANO_EPOCH_ANCHOR_MS: '0',
+    });
+    const governance = new GovernanceService(db, config, chain);
+    const service = new DrepService(
+      undefined!,
+      governance,
+      undefined!,
+      undefined!,
+      undefined!,
+      undefined!,
+      undefined!,
+      undefined!,
+      chain,
+      undefined!,
+      undefined!,
+    );
+    const module = await Test.createTestingModule({
+      controllers: [DrepController],
+      providers: [
+        { provide: DrepService, useValue: service },
+        { provide: VoterService, useValue: {} },
+        { provide: MiscellaneousService, useValue: {} },
+        { provide: ConfigService, useValue: config },
+        { provide: getDataSourceToken('default'), useValue: db },
+        JwtStrategy,
+      ],
+    }).compile();
+    app = module.createNestApplication({ logger: false });
+    await app.init();
+  });
+  afterAll(async () => {
+    await app?.close();
+    await db?.destroy();
+  });
+  // Close each app before a new strategy is registered against the same TEMP data.
+  afterEach(async () => {
+    await app?.close();
+  });
+
+  it('filters restricted notes before counts/pages using only the signed session; no full content', async () => {
+    const anonymous = await get({ filterValues: 'note', minItems: 1 }).expect(
+      200,
+    );
+    expect(anonymous.headers['cache-control']).toBe('private, no-store');
+    expect(anonymous.headers.vary).toContain('Cookie');
+    expect(page(anonymous).matchingEventCount).toBe(1);
+    const notes = flatten(page(anonymous));
+    expect(notes).toHaveLength(1);
+    expect(notes[0]).toMatchObject({
+      title: 'Public',
+      origin: '1694.io',
+      visibility: 'everyone',
+      txHash: null,
+    });
+    expect(notes[0]).not.toHaveProperty('content');
+    expect(notes[0].preview.length).toBeLessThanOrEqual(280);
+    for (const reader of ['owner', 'follower']) {
+      const forged = await get({
+        filterValues: 'note',
+        stakeKey: reader,
+        stakeKeyBech32: reader,
+      }).expect(200);
+      expect(page(forged).matchingEventCount).toBe(1);
+      expect(JSON.stringify(page(forged))).not.toContain('secret');
+    }
+    for (const [id, key, expected] of [
+      [1, 'owner', 3],
+      [2, 'follower', 2],
+      [3, 'elsewhere', 1],
+    ] as const) {
+      const answer = await get(
+        { filterValues: 'note' },
+        cookie(id, key),
+      ).expect(200);
+      expect(page(answer).matchingEventCount).toBe(expected);
+      expect(flatten(page(answer))).toHaveLength(expected);
+    }
+    const older = await get({ filterValues: 'note', cursor: '600' }).expect(
+      200,
+    );
+    expect(JSON.stringify(older.body)).not.toContain('secret');
+  });
+  it('treats a stale or forged session cookie as an anonymous reader instead of failing the public read', async () => {
+    const forged = `${SESSION_COOKIE}=${new JwtService({ secret: 'other-secret' }).sign({ sub: 1, stakeKey: 'owner', loginMethod: 'hot_wallet' })}`;
+    for (const session of [
+      cookie(99, 'removed'),
+      cookie(1, 'not-owner'),
+      forged,
+    ]) {
+      const answer = await get({ filterValues: 'note' }, session).expect(200);
+      expect(page(answer).matchingEventCount).toBe(1);
+      expect(JSON.stringify(answer.body)).not.toContain('secret');
+    }
+  });
+  it('loads twenty raw events across quiet epochs; stable adjacent bidirectional epoch cursors', async () => {
+    await db.query(
+      `INSERT INTO proposal_votes (proposal_id,voter,voter_role,vote,block_time,vote_epoch,tx_hash) SELECT 'action-'||g,'drep','drep','yes',$1,604,'vote-'||g FROM generate_series(1,30) g`,
+      [timestamp(604)],
+    );
+    const first = page(await get().expect(200));
+    expect(first).toMatchObject({
+      firstEpoch: 609,
+      lastEpoch: 604,
+      nextCursor: '603',
+      prevCursor: null,
+      registrationEpoch: 600,
+    });
+    expect(
+      flatten(first).filter((entry) => entry.type === 'voting_activity'),
+    ).toHaveLength(30);
+    expect(first.emptyEpochs).toContain(608);
+    expect(page(await get({ cursor: '609' }).expect(200)).epochs).toEqual(
+      first.epochs,
+    );
+    const older = page(await get({ cursor: first.nextCursor }).expect(200));
+    expect(older).toMatchObject({
+      firstEpoch: 603,
+      lastEpoch: 600,
+      nextCursor: null,
+    });
+    const newer = page(
+      await get({ cursor: '604', loadDirection: 'newer' }).expect(200),
+    );
+    expect(newer).toMatchObject({ firstEpoch: 604, lastEpoch: 604 });
+    const clamped = page(await get({ cursor: '1' }).expect(200));
+    expect(clamped).toMatchObject({
+      firstEpoch: 600,
+      lastEpoch: 600,
+      nextCursor: null,
+    });
+    for (const cursor of [
+      'garbage',
+      '610',
+      '1700000000000',
+      '',
+      '604_bad',
+      'undefined',
+    ])
+      await get({ cursor }).expect(400);
+  });
+  it('distinguishes empty from no matches without leaking hidden notes', async () => {
+    expect(
+      page(await get({ filterValues: 'voting_activity' }).expect(200)),
+    ).toMatchObject({ hasActivity: true, matchingEventCount: 0 });
+    const unknown = page(await get({}, undefined, 'empty').expect(200));
+    expect(unknown).toMatchObject({
+      hasActivity: false,
+      matchingEventCount: 0,
+      registrationEpoch: null,
+      recordStartEpoch: null,
+      nextCursor: null,
+    });
+    await db.query(
+      `DELETE FROM drep_timeline_event; DELETE FROM note WHERE visibility='everyone'`,
+    );
+    expect(page(await get().expect(200))).toMatchObject({
+      hasActivity: false,
+      matchingEventCount: 0,
+    });
+  });
+  it('returns action status and the vote transaction anchor, no duplicate source vote or rationale body', async () => {
+    await db.query(`INSERT INTO proposals VALUES ('a','action-tx','info_action',610,null,null,null,null);
+      INSERT INTO proposal_metadata VALUES ('a','proposal-anchor','{"body":{"title":"Action title","rationale":"not the vote rationale"}}');
+      INSERT INTO proposal_votes (proposal_id,voter,voter_role,vote,block_time,vote_epoch,tx_hash,anchor_url,anchor_hash) VALUES ('a','drep','drep','yes','${timestamp(609)}',609,'vote-tx','ipfs://vote','vote-anchor');
+      INSERT INTO drep_timeline_event (event_type,timestamp,epoch,slot,tx_hash,drep_id,metadata) VALUES ('vote','${timestamp(609)}',609,9,'vote-tx','drep','{}');`);
+    const answer = page(
+      await get({ filterValues: 'voting_activity' }).expect(200),
+    );
+    expect(flatten(answer)).toHaveLength(1);
+    expect(flatten(answer)[0]).toMatchObject({
+      origin: 'chain',
+      txHash: 'vote-tx',
+      rationale: { url: 'ipfs://vote', hash: 'vote-anchor' },
+      govActionHash: 'proposal-anchor',
+      proposal: { txHash: 'action-tx' },
+      action: {
+        id: 'a',
+        title: 'Action title',
+        status: 'voting_open',
+        type: 'info_action',
+      },
+    });
+    expect(flatten(answer)[0]).toMatchObject({
+      drep_yes_count: 1,
+      cc_yes_count: 0,
+    });
+    expect(JSON.stringify(answer)).not.toContain('not the vote rationale');
+    expect(answer.summary.votes).toMatchObject({
+      total: 1,
+      yes: 1,
+      withRationale: 1,
+    });
+    expect(answer.summary.votes.byEpoch).toHaveLength(6);
+    expect(answer.summary.votes.byEpoch.at(-1)).toEqual({
+      epoch: 609,
+      count: 1,
+    });
+    expect(
+      page(
+        await get(
+          { cursor: '600', filterValues: 'note' },
+          cookie(1, 'owner'),
+        ).expect(200),
+      ).summary,
+    ).toEqual(answer.summary);
+  });
+  it('bundles mixed joins/leaves within one UTC day, retaining historical origins and unknown amounts', async () => {
+    await db.query(`INSERT INTO drep_timeline_event (event_type,timestamp,epoch,slot,tx_hash,drep_id,stake_address,previous_drep,metadata) VALUES
+      ('delegation','${timestamp(608, 1000)}',608,1,'a','other','stake1',null,'{}'),
+      ('delegation','${timestamp(609, 1000)}',609,2,'b','drep','stake1',null,'{"total_stake":"9007199254740993"}'),
+      ('undelegation','${timestamp(609, 2000)}',609,3,'c','drep','stake2',null,'{"total_stake":"1","target_drep":null}'),
+      ('delegation','${timestamp(608, 2000)}',608,4,'d','drep','stake3',null,'{}');`);
+    const answer = page(await get({ filterValues: 'delegation' }).expect(200));
+    const bundle = answer.epochs[0].items[0];
+    expect(bundle).toMatchObject({
+      count: 2,
+      netLovelace: '9007199254740992',
+      joinedCount: 1,
+      leftCount: 1,
+    });
+    expect(
+      bundle.items.find((entry) => entry.type === 'delegation').from,
+    ).toEqual({ kind: 'drep', id: 'other', name: 'Other DRep' });
+    expect(
+      bundle.items.find((entry) => entry.type === 'undelegation').to,
+    ).toEqual({ kind: 'none' });
+    for (const entry of bundle.items)
+      expect(entry).toMatchObject({ tx_hash: entry.txHash });
+    expect(bundle.items.map((entry) => entry.txHash).sort()).toEqual([
+      'b',
+      'c',
+    ]);
+    const unknown = flatten(answer).find(
+      (entry) => entry.stake_address === 'stake3',
+    );
+    expect(unknown.from).toEqual({ kind: 'unknown' });
+    expect(unknown.total_stake).toBeNull();
+    expect(answer.summary.delegationChanges.netLovelace).toBeNull();
+  });
+  it.each(['drep_always_abstain', 'drep_always_no_confidence'])(
+    'automatic option %s starts at its first join and omits vote figures and nondelegation events',
+    async (automaticId) => {
+      await db.query(`INSERT INTO drep_timeline_event (event_type,timestamp,epoch,slot,tx_hash,drep_id,metadata) VALUES
+      ('registration','${timestamp(599)}',599,1,'a','${automaticId}','{}'),
+      ('undelegation','${timestamp(600)}',600,1,'old','${automaticId}','{}'),
+      ('delegation','${timestamp(605)}',605,2,'b','${automaticId}','{"first_delegation":true,"total_stake":"100"}');`);
+      const answer = page(await get({}, undefined, automaticId).expect(200));
+      expect(answer).toMatchObject({
+        registrationEpoch: null,
+        recordStartEpoch: 605,
+        lastEpoch: 605,
+        nextCursor: null,
+      });
+      expect(answer.summary).not.toHaveProperty('votes');
+      expect(flatten(answer).map((entry) => entry.type)).toEqual([
+        'delegation',
+      ]);
+    },
+  );
+  it('reports unknown vote time honestly and never substitutes index creation time or vote-only freshness', async () => {
+    await db.query(`DELETE FROM note; DELETE FROM drep_timeline_event;
+      INSERT INTO proposal_votes (proposal_id,voter,voter_role,vote,block_time,vote_epoch,tx_hash) VALUES ('unknown','drep','drep','yes',null,null,'unknown-tx');
+      INSERT INTO sync_state VALUES ('drep-votes:last-success',now(),609);`);
+    const result = page(await get().expect(200));
+    expect(result).toMatchObject({
+      hasActivity: true,
+      matchingEventCount: 0,
+      updatedAt: null,
+      epoch: null,
+      chainEpoch: 609,
+      freshnessReason: 'timeline_sync_marker_unavailable',
+      completeness: { unplacedVoteCount: 1 },
+    });
+    expect(flatten(result)).toEqual([]);
+  });
+  it('does not resurrect an older timed vote when the latest alias vote has unknown time', async () => {
+    await db.query(`INSERT INTO proposal_votes (proposal_id,voter,voter_role,vote,block_time,vote_epoch,tx_hash,block_slot) VALUES
+      ('same','drep','drep','yes','${timestamp(609)}',609,'old',100),
+      ('same','drep','drep','no',null,609,'latest',200);`);
+    const result = page(
+      await get({ filterValues: 'voting_activity' }).expect(200),
+    );
+    expect(result.matchingEventCount).toBe(0);
+    expect(flatten(result)).toEqual([]);
+    expect(result.summary.votes).toMatchObject({ total: 1, no: 1, yes: 0 });
+  });
+  it('classifies recorded metadata and claim events without inventing a chain hash for the claim', async () => {
+    await db.query(`INSERT INTO drep_timeline_event (event_type,timestamp,epoch,slot,tx_hash,drep_id,metadata) VALUES
+      ('metadata_update','${timestamp(609, 1000)}',609,3,'metadata-tx','drep','{}'),
+      ('profile_claim','${timestamp(609, 2000)}',609,4,'not-chain','drep','{}');`);
+    const result = page(await get().expect(200));
+    expect(
+      flatten(result).find((entry) => entry.type === 'metadata_update'),
+    ).toMatchObject({ origin: 'chain', txHash: 'metadata-tx' });
+    expect(
+      flatten(result).find((entry) => entry.type === 'profile_claim'),
+    ).toMatchObject({ origin: '1694.io', txHash: null });
+  });
+  it('never reports vote figures for negative epochs near genesis', async () => {
+    const [{ summary }] = await db.query<{ summary: TimelineSummary }[]>(
+      TIMELINE_FIGURES_SQL,
+      [['drep'], 2, false],
+    );
+    expect(summary.votes?.byEpoch.map((row) => row.epoch)).toEqual([0, 1, 2]);
+    expect(summary.delegationChanges.fromEpoch).toBe(0);
+  });
+  it('fails closed when delegation lookup fails', async () => {
+    const source = {
+      query: vi.fn().mockRejectedValue(new Error('unavailable')),
+    } as unknown as DataSource;
+    const warn = vi
+      .spyOn(Logger.prototype, 'warn')
+      .mockImplementation(() => undefined);
+    expect(await resolveNoteVisibility(source, ['drep'], 'follower')).toEqual([
+      'everyone',
+    ]);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('unavailable'));
+    warn.mockRestore();
+  });
+});

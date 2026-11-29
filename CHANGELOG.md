@@ -12,11 +12,15 @@ changes.
 
 ### Fixed
 
+- Load DRep activity by whole epochs to the requested event minimum, validate epoch cursors, and use session-derived note previews with session-isolated client paging (#321).
+
 - Directory acceptance now checks 24-row pages, whole-page accessibility, browser-composited text contrast and discovery-to-profile journeys. Shortened-ID controls retain their visible ID in the accessible name, with the DRep name as descriptive context. Live Preview and human assistive-technology/zoom gates remain open (#300).
 
 - Suppress duplicate feature-branch push pipelines when an MR is open; superseded feature image builds are interruptible and publish only pipeline-specific tags, while canonical shared-tag publishing and active deployments stay protected.
 
 ### Added
+
+- DRep timeline record bounds, reader-visible counts, chain origins and anchors, exact daily bundles and unfiltered activity figures (#321). Historical stake changes and whole-timeline freshness remain unavailable; this work is not rollout-ready.
 
 - Seven browser-only site preferences share one validated sparse versioned entry, blocked-storage memory/retry/reset and cross-tab updates; header theme and language use the same store (#323).
 - Draft directory recovery translations in German, Swahili, Vietnamese, Japanese and Simplified Chinese; ICU result plurals, consistent German voting-power terminology, localized automatic options and unchanged source-language DRep names. Community review is still pending (#299).

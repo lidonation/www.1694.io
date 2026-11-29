@@ -68,6 +68,36 @@ describe('canonical tally across API consumers', () => {
         .mockResolvedValue({ entities: [event], raw: [] }),
     };
     const query = vi.fn((sql: string) => {
+      if (sql.includes('AS summary')) return Promise.resolve([{ summary: {} }]);
+      if (sql.includes('AS matching_count'))
+        return Promise.resolve([
+          {
+            registration_epoch: 1,
+            first_epoch: 30,
+            first_join_epoch: null,
+            unplaced_vote_count: '0',
+            has_activity: true,
+            matching_count: '1',
+            counts: [{ epoch: 30, count: 1 }],
+          },
+        ]);
+      if (sql.includes('SELECT entry FROM filtered'))
+        return Promise.resolve([
+          {
+            entry: {
+              id: 'vote-event',
+              type: 'voting_activity',
+              timestamp: event.timestamp.toISOString(),
+              epochNo: 30,
+              action: {
+                id: 'a',
+                type: action.governance_type,
+                title: null,
+                status: 'ratified',
+              },
+            },
+          },
+        ]);
       if (sql === IMPACT_VOTES_SQL)
         return Promise.resolve([
           {

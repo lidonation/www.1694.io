@@ -20,6 +20,7 @@ import {
 } from '@/lib/governanceThresholds';
 import { shortNumber } from '@/lib/utils';
 import GovernanceLifecycleBadge from './GovernanceLifecycleBadge';
+import { governanceActionTxHash } from '@/lib/timelineVote';
 import { ProposalContentOverlay } from './ProposalContentOverlay';
 import {
   CheckCircleOutlined as CheckCircleOutline,
@@ -176,8 +177,7 @@ const DrepVoteTimelineCard = ({
       (item as any)?.gov_action_proposal_id ||
       (item as any)?.govActionHash ||
       (item as any)?.gov_action_hash ||
-      item?.txHash ||
-      (item as any)?.tx_hash,
+      governanceActionTxHash(item),
     isRequired: !(
       (item as DrepVote).proposal?.title ||
       (item as DrepVote).proposal?.abstract ||
@@ -223,7 +223,7 @@ const DrepVoteTimelineCard = ({
     (item as any)?.govActionHash ||
     (item as any)?.gov_action_hash ||
     (item as any)?.proposal?.anchorHash;
-  const txHash = item?.txHash || (item as any)?.tx_hash;
+  const txHash = governanceActionTxHash(item);
 
   const yesCount = (item as any)?.drep_yes_count ?? 0;
   const noCount = (item as any)?.drep_no_count ?? 0;

@@ -1,4 +1,9 @@
 import {
+  TIMELINE_DEFAULT_MIN_ITEMS,
+  TIMELINE_FILTERS,
+  TIMELINE_MAX_MIN_ITEMS,
+} from '../common/drep-timeline.types';
+import {
   DREP_VOTE_FILTERS,
   GOVERNANCE_ACTION_STATUSES,
   GOVERNANCE_ACTION_TYPES,
@@ -52,20 +57,19 @@ export const mediaQuerySchema = z.object({
  * absent here.
  */
 export const drepActivityQuerySchema = z.object({
-  stakeKey: lenientQuery(z.string().min(1).optional()),
-  stakeKeyBech32: lenientQuery(z.string().min(1).optional()),
-  cursor: lenientQuery(z.string().optional()),
-  endTimeCursor: lenientQuery(nonNegativeIntLike.optional()),
-  startTimeCursor: lenientQuery(nonNegativeIntLike.optional()),
-  filterValues: lenientQuery(stringList.optional()),
-  minItems: lenientQuery(
-    intLike.pipe(z.number().int().min(1).max(100)).default(10),
-  ),
-  recursionDepth: lenientQuery(nonNegativeIntLike.default(0)),
-  maxRecursionDepth: lenientQuery(
-    intLike.pipe(z.number().int().min(0).max(5)).default(3),
-  ),
-  loadDirection: lenientQuery(z.enum(['older', 'newer']).default('older')),
+  cursor: z
+    .string()
+    .regex(/^(0|[1-9]\d*)(?:_(?:older|newer))?$/)
+    .optional(),
+  filterValues: stringList
+    .transform((values) => values.flatMap((value) => value.split(',')))
+    .pipe(z.array(z.enum(TIMELINE_FILTERS)))
+    .optional(),
+  minItems: intLike
+    .pipe(z.number().int().min(1))
+    .transform((value) => Math.min(value, TIMELINE_MAX_MIN_ITEMS))
+    .default(TIMELINE_DEFAULT_MIN_ITEMS),
+  loadDirection: z.enum(['older', 'newer']).default('older'),
 });
 export type DRepActivityQuery = z.output<typeof drepActivityQuerySchema>;
 

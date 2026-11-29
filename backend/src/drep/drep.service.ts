@@ -1,3 +1,4 @@
+import type { TimelineOptions } from '../common/drep-timeline.types';
 import { fetchVoteRationale } from './vote-rationale';
 import type { DRepVotesFilters } from 'src/common/drep-votes.types';
 import { cachedChainEpoch } from 'src/governance/profile-metrics';
@@ -408,29 +409,9 @@ export class DrepService {
 
   getDrepTimelineWithMinItems({
     voterId,
-    cursor,
-    filterValues,
-    minItems = 10,
-    loadDirection = 'older',
-  }: any): Observable<TimelineResponse> {
-    // Directly expose the structured epoch grouping from governance service
-    return from(
-      this.governanceService.getDRepTimeline(voterId, {
-        cursor,
-        filterValues,
-        minItems,
-        loadDirection: loadDirection as 'older' | 'newer',
-      }),
-    ).pipe(
-      map((result) => ({
-        appliedStartTime: 0,
-        appliedEndTime: 0,
-        epochs: result.epochs,
-        nextCursor: result.nextCursor,
-        prevCursor: result.prevCursor,
-        entries: [], // Legacy compat
-      })),
-    );
+    ...options
+  }: TimelineOptions & { voterId: string }) {
+    return from(this.governanceService.getDRepTimeline(voterId, options));
   }
 
   async getOptimizedDrepTimeline({

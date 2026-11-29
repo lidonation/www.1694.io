@@ -3,6 +3,8 @@ import { PROFILE_LIMITS } from 'src/common/profile-limits';
 import { MetadataRateGuard } from './metadata-rate.guard';
 import {
   Body,
+  Header,
+  Req,
   Controller,
   Get,
   Param,
@@ -43,7 +45,8 @@ import { DrepService } from './drep.service';
 import { VoterService } from 'src/voter/voter.service';
 import { Delegation } from 'src/common/types';
 import { lastValueFrom } from 'rxjs';
-import { Response } from 'express';
+import { Response, type Request } from 'express';
+import { OptionalJwtAuthGuard } from '../auth/guards/optional-jwt.guard';
 import { MiscellaneousService } from 'src/miscellaneous/miscellaneous.service';
 import { JwtAuthGuard } from 'src/auth/guards/jwt.guard';
 
@@ -123,48 +126,22 @@ export class DrepController {
   }
 
   @Get(':voterId/activity')
+  @UseGuards(OptionalJwtAuthGuard)
+  @Header('Cache-Control', 'private, no-store')
+  @Header('Vary', 'Cookie')
   async getDrepActivity(
     @Param('voterId', new ZodValidationPipe(voterIdParam)) voterId: string,
     @Query(new ZodValidationPipe(drepActivityQuerySchema))
-    {
-      stakeKey,
-      stakeKeyBech32,
-      cursor,
-      endTimeCursor,
-      startTimeCursor,
-      filterValues,
-      minItems,
-      recursionDepth,
-      maxRecursionDepth,
-      loadDirection,
-    }: DRepActivityQuery,
+    query: DRepActivityQuery,
+    @Req() request: Request & { user?: { stakeKey?: string } },
   ) {
-    let delegation: Delegation = null;
-    const dRep = await this.drepService.getVoltaireDRepViaVoterID(voterId);
-
-    if (stakeKey) {
-      delegation =
-        await this.voterService.getAdaHolderCurrentDelegation(stakeKey);
-    }
-
-    const drepTimeline = await lastValueFrom(
+    return lastValueFrom(
       this.drepService.getDrepTimelineWithMinItems({
-        dRep,
         voterId,
-        stakeKeyBech32,
-        cursor,
-        delegation,
-        endTimeCursor,
-        startTimeCursor,
-        filterValues,
-        minItems,
-        recursionDepth,
-        maxRecursionDepth,
-        loadDirection,
+        ...query,
+        readerStakeKey: request.user?.stakeKey,
       }),
     );
-
-    return drepTimeline;
   }
 
   @UseGuards(JwtAuthGuard)

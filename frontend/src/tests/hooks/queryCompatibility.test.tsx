@@ -176,7 +176,9 @@ test('timeline pages still merge and deduplicate epochs/items after query callba
     'b',
   ]);
   expect(result.current.hasNextPage).toBe(false);
-  expect(result.current.hasPrevPage).toBe(true);
+  // The first page is already at the tip; the older page's reverse cursor
+  // points into loaded history, not a newer page beyond the visible range.
+  expect(result.current.hasPrevPage).toBe(false);
   act(() =>
     client.setQueryData([QUERY_KEYS.getDRepTimelineKey, 'other-profile'], {
       epochs: [{ epochNo: 999, items: [{ id: 'unrelated' }] }],
