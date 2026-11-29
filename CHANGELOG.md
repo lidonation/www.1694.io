@@ -26,6 +26,8 @@ changes.
 
 ### Added
 
+- Add a session-scoped DRep Notes API with ten-card cursor pages, owner sharing filters and counts, and privacy-safe aggregate figures (#339).
+
 - Device-only Preferences dialog with seven controls, immediate saved/error feedback, retry, reset/Undo, language-navigation recovery and signed-in, signed-out and mobile menu entries (#325).
 
 - Advanced profile metadata and a secondary JSON-LD editor preserve untouched JSON values, literals, extensions and context across scoped drafts, Review and export. Parse-line/schema-field errors and whole-file limits block invalid edits; editing never signs or uploads (#312).
