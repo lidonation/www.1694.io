@@ -4,6 +4,7 @@ const id = 'drep1y2200we9c904un36tzaearntzzl63snffuul9qsk0te4utqfkke0w';
 const path = `/en/dreps/${id}`;
 
 function owner(claimed = true) {
+  cy.intercept('GET', '**/auth/oauth/providers*', []);
   cy.intercept('GET', '**/auth/session', {
     stakeKey: fixtureStake,
     loginMethod: 'cardano_signer',

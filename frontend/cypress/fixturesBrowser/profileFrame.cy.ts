@@ -62,7 +62,8 @@ describe('Profile frame (#304)', () => {
 
     cy.viewport(375, 812);
     cy.visit(profile);
-    cy.contains('button', 'Section: Profile').focus().type('{downArrow}');
+    cy.contains('button', 'Section: Profile').focus();
+    cy.contains('button', 'Section: Profile').type('{downArrow}');
     cy.get('[role="menuitemradio"]').then(($rows) =>
       expect([...$rows].map((row) => row.textContent)).to.deep.eq(tabs),
     );
@@ -144,7 +145,8 @@ describe('Profile frame (#304)', () => {
       ]),
     );
     cy.viewport(375, 812);
-    cy.contains('button', 'Section: Profile').focus().type('{downArrow}');
+    cy.contains('button', 'Section: Profile').focus();
+    cy.contains('button', 'Section: Profile').type('{downArrow}');
     cy.get('[role="menuitemradio"]').should('have.length', 3);
   });
 

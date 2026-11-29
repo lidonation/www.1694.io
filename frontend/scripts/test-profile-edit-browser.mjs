@@ -16,6 +16,8 @@ const env = {
   NEXT_PUBLIC_BASE_URL_API: 'http://127.0.0.1:39998/api',
   NEXT_PUBLIC_NETWORK_ID: '0',
   NEXT_PUBLIC_NETWORK_MODE: 'preview',
+  NEXT_PUBLIC_IPFS_GATEWAY:
+    process.env.NEXT_PUBLIC_IPFS_GATEWAY || 'https://ipfs.example.invalid',
 };
 if (!process.env.PROFILE_EDIT_REUSE_BUILD) {
   const build = spawn('pnpm', ['build'], { stdio: 'inherit', env });

@@ -55,7 +55,7 @@ function url(value: string) {
   cy.get('input[type=url]').clear().type(value);
 }
 describe('Profile hosting with isolated API', () => {
-  for (const width of [375, 768, 1280])
+  for (const width of [320, 375, 768, 1024, 1280])
     for (const theme of ['light', 'dark']) {
       it(`self-host outcomes and exact download at ${width} in ${theme}`, () => {
         cy.viewport(width, 900);
