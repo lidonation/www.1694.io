@@ -6,6 +6,8 @@ This document tracks the iterative loops of Spec-Driven Development for the 1694
 
 ### In Progress
 
+- **Preferences dialog (#325)**: Seven immediate-save controls, reset/Undo, storage recovery, account/mobile entries and locale-remount recovery implemented for release review. Link destinations #324/#424 and translations #336 remain separate. See [dialog contract](implementation/325-preferences-dialog.md).
+
 - **External handoffs (#324)**: One network-aware URL builder, reactive explorer links, independent governance-view selection and safe external-link semantics. Internal governance-page availability stays off until #424. Nine explorer routes require human browser verification before merge. See [handoff contract](specs/external-handoffs.md).
 
 - **Profile ownership (#307)**: Six-state band, scoped draft notice, confirmed local-only discard, and workflow links implemented. The inline editor and sidebar are no longer rendered. Edit opens the linked DRep in #311's rechecked editor; #313 owns Claim completion. Penpot parity, community copy and live wallet acceptance remain open. See [integration contract](implementation/307-profile-ownership.md).

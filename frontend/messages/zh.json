@@ -1117,5 +1117,48 @@
     "invalidBody": "Return to editing to correct these values before continuing.",
     "saveFailed": "The updated review base could not be saved. Your draft is unchanged. Try again.",
     "hostingTitle": "Choose how to host your metadata"
+  },
+  "preferences": {
+    "title": "Preferences",
+    "done": "Done",
+    "privacy": "Kept in this browser on this device. They are not linked to your wallet, and nothing is sent to 1694.io.",
+    "saved": "Saved on this device",
+    "reset": "Reset to defaults",
+    "resetSaved": "Reset to defaults · saved on this device",
+    "undo": "Undo",
+    "couldNotSave": "We could not save your preferences",
+    "storageReason": "This browser is blocking storage for 1694.io, or the storage is full. Your choices apply on this tab until you close it.",
+    "retry": "Try again",
+    "explorer": "Block explorer",
+    "explorerHelp": "Opens every “View transaction”, address and DRep link.",
+    "governanceActionView": "Governance action view",
+    "governanceUnavailable": "Your choice is saved. Until the 1694.io action page is available, action links use GovTool and AdaStat.",
+    "governanceAvailable": {
+      "1694": "Action links open the action’s page on 1694.io.",
+      "govtool": "Action links show the 1694.io page first, then GovTool. Where there is room for one link, it opens GovTool.",
+      "adastat": "Action links show the 1694.io page first, then AdaStat. Where there is room for one link, it opens AdaStat."
+    },
+    "govToolHelp": "Voting, DRep registration and proposal discussion always open on GovTool, whatever you choose.",
+    "openGovTool": "Open GovTool",
+    "theme": "Theme",
+    "themeHelp": "The same setting as the theme button in the header.",
+    "language": "Language",
+    "languageHelp": "The same setting as the language button in the header. A page address that names a language always wins.",
+    "adaAmounts": "Ada amounts",
+    "dates": "Dates",
+    "timeOfDay": "Time of day",
+    "example": "Example: {value}",
+    "dateExample": "Example: {value} · epoch {epoch}",
+    "choices": {
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark",
+      "full": "Full",
+      "short": "Short",
+      "date": "Date",
+      "relative": "Time since",
+      "utc": "UTC",
+      "local": "My time zone"
+    }
   }
 }

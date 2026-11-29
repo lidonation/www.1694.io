@@ -16,6 +16,12 @@ import type { ModalProps } from './navigation.types';
 
 export type { ModalProps } from './navigation.types';
 
+const modalWidths = {
+  default: 'w-[calc(100%-24px)] max-w-88',
+  wallet: 'w-[calc(100%-32px)] max-w-none md:max-w-120',
+  preferences: 'w-[calc(100vw-32px)] max-w-none md:max-w-140',
+} satisfies Record<NonNullable<ModalProps['size']>, string>;
+
 export function Modal({
   dismissible = true,
   finalFocus,
@@ -58,9 +64,7 @@ export function Modal({
         initialFocus={focusTitle ? () => titleRef.current : undefined}
         className={cx(
           'rounded-large border-border-subtle bg-surface-raised text-text-primary fixed inset-0 m-auto grid h-fit max-h-[calc(100dvh-24px)] grid-rows-[auto_minmax(0,1fr)_auto] border',
-          size === 'wallet'
-            ? 'w-[calc(100%-32px)] max-w-none md:max-w-120'
-            : 'w-[calc(100%-24px)] max-w-88',
+          modalWidths[size],
         )}
       >
         <div className="flex items-start justify-between gap-4 ps-6 pe-3 pt-3">
@@ -82,7 +86,7 @@ export function Modal({
           <div
             className={cx(
               'flex gap-3 px-6 pt-8 pb-5',
-              size === 'wallet'
+              size === 'wallet' || size === 'preferences'
                 ? 'flex-col items-stretch md:flex-row md:items-center [&>*]:w-full md:[&>*]:w-auto'
                 : 'flex-wrap items-center',
             )}

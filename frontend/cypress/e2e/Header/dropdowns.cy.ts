@@ -79,8 +79,9 @@ describe('header dropdowns', () => {
         fits('[role=menu][aria-label=Wallet]', width);
         cy.get('[role=menu]')
           .find('[role=menuitem]')
-          .should('have.length', 1)
-          .and('contain', 'Connect wallet');
+          .should('have.length', 2)
+          .and('contain', 'Connect wallet')
+          .and('contain', 'Preferences');
         cy.get('[role=menuitem]').should(($item) => {
           const style = $item[0].ownerDocument.defaultView!.getComputedStyle(
             $item[0],
@@ -89,6 +90,13 @@ describe('header dropdowns', () => {
             4.5,
           );
         });
+        cy.focused().should(
+          'have.attr',
+          'data-testid',
+          'header-connect-wallet-button',
+        );
+        cy.press(Cypress.Keyboard.Keys.DOWN);
+        cy.focused().should('have.attr', 'data-preferences-entry');
         cy.press(Cypress.Keyboard.Keys.DOWN);
         cy.focused().should(
           'have.attr',
@@ -157,7 +165,7 @@ describe('header dropdowns', () => {
         'be.visible',
       );
       cy.get('[role=menuitem]')
-        .should('have.length', 1)
+        .should('have.length', 2)
         .and('contain', messages[locale].walletMenu.connect);
       cy.press(Cypress.Keyboard.Keys.ESC);
       cy.get('[data-testid=header-notifications-button]')

@@ -34,5 +34,6 @@
   "WalletConnection/walletAccountChange.cy.ts": 16,
   "WalletConnection/walletConnectWithExtensionsInstalled.cy.ts": 9,
   "WalletConnection/walletConnectWithoutExtensionsInstalled.cy.ts": 1,
-  "cip-reader.cy.ts": 20
+  "cip-reader.cy.ts": 20,
+  "Preferences/preferences.cy.ts": 33
 }

@@ -23,6 +23,7 @@ import {
   Info,
   LoaderCircle,
   Search,
+  Settings,
   TriangleAlert,
   X,
   type LucideIcon,
@@ -56,6 +57,7 @@ const icons = {
   info: Info,
   'loader-circle': LoaderCircle,
   search: Search,
+  settings: Settings,
   'triangle-alert': TriangleAlert,
   x: X,
 } satisfies Record<IconName, LucideIcon>;

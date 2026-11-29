@@ -60,6 +60,7 @@ assert.deepEqual(
     'info.mjs',
     'loader-circle.mjs',
     'search.mjs',
+    'settings.mjs',
     'triangle-exclamation-point.mjs',
     'x.mjs',
   ].sort(),
