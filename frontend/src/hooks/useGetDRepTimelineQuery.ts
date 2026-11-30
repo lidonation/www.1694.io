@@ -12,6 +12,7 @@ import { sessionGeneration } from '@/auth/sessionState';
 import type { TimelineApiEpoch } from '../../types/drep-timeline';
 
 type PageParameter = { cursor?: string; direction: 'older' | 'newer' };
+let figuresObservation = 0;
 export const useGetDRepTimelineQuery = (
   idOrVoterId: string | string[] | undefined,
   filterValues?: string[],
@@ -55,7 +56,7 @@ export const useGetDRepTimelineQuery = (
       seed.cursor === options.initialCursor &&
       seed.page
         ? {
-            pages: [seed.page],
+            pages: [{ ...seed.page, figuresObservation: 0 }],
             pageParams: [
               {
                 direction: 'older',
@@ -81,7 +82,7 @@ export const useGetDRepTimelineQuery = (
       );
       if (generation !== sessionGeneration())
         throw new Error('Timeline session changed');
-      return result;
+      return { ...result, figuresObservation: ++figuresObservation };
     },
     getNextPageParam: (page): PageParameter | undefined =>
       page.nextCursor
@@ -118,8 +119,13 @@ export const useGetDRepTimelineQuery = (
     if (cursor && cursor === prevCursor) void query.fetchPreviousPage();
     else if (cursor && cursor === nextCursor) void query.fetchNextPage();
   };
+  // Historical page order is not response order, including generation resets.
+  const figuresSource = query.data?.pages.toSorted(
+    (left, right) => right.figuresObservation - left.figuresObservation,
+  )[0];
   return {
     query,
+    figuresSource,
     firstPage: query.data?.pages[0],
     isError: query.isError,
     DRepActivity: epochs,

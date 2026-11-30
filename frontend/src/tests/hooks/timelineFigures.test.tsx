@@ -57,7 +57,7 @@ test('starts in parallel; a held figures promise cannot delay list/paging/filter
       const list = useGetDRepTimelineQuery('drep', filter);
       const stats = useGetDRepTimelineFiguresQuery(
         'drep',
-        list.firstPage?.figuresRevision,
+        list.figuresSource?.figuresRevision,
       );
       return { list, stats };
     },
@@ -154,4 +154,44 @@ test('an unavailable source marker revalidates a retained public value instead o
   rerender({ revision: null });
   await waitFor(() => expect(result.current.isError).toBe(true));
   expect(getDRepTimelineFigures).toHaveBeenCalledTimes(2);
+});
+
+test('a source change observed while paging refreshes figures, including a generation rollback', async () => {
+  client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const old = 'a'.repeat(32) + ':20';
+  const fresh = 'b'.repeat(32) + ':0';
+  vi.mocked(getDRepTimeline)
+    .mockResolvedValueOnce({ ...page, figuresRevision: old, chainEpoch: 609 })
+    .mockResolvedValueOnce({
+      ...page,
+      nextCursor: '607',
+      figuresRevision: fresh,
+      chainEpoch: 610,
+    });
+  vi.mocked(getDRepTimelineFigures)
+    .mockResolvedValueOnce({ ...figures, sourceRevision: old })
+    .mockResolvedValueOnce({ ...figures, sourceRevision: fresh, epoch: 610 });
+  const { result } = renderHook(
+    () => {
+      const list = useGetDRepTimelineQuery('drep');
+      const source = list.figuresSource;
+      const stats = useGetDRepTimelineFiguresQuery(
+        'drep',
+        source?.figuresRevision,
+        source?.chainEpoch,
+      );
+      return { list, stats };
+    },
+    { wrapper },
+  );
+  await waitFor(() =>
+    expect(result.current.stats.data?.sourceRevision).toBe(old),
+  );
+  act(() => result.current.list.setCursor('608'));
+  await waitFor(() => expect(getDRepTimeline).toHaveBeenCalledTimes(2));
+  await waitFor(() =>
+    expect(result.current.stats.data?.sourceRevision).toBe(fresh),
+  );
+  expect(getDRepTimelineFigures).toHaveBeenCalledTimes(2);
+  expect(result.current.list.firstPage?.figuresRevision).toBe(old);
 });

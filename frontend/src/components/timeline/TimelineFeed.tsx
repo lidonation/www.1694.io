@@ -120,7 +120,7 @@ function TimelineFeedSession({
           : undefined,
     },
   );
-  const { query, firstPage: page } = result;
+  const { query, firstPage: page, figuresSource = page } = result;
   const epochs = useMemo(
     () =>
       result.epochs.map((epoch) => ({
@@ -612,8 +612,8 @@ function TimelineFeedSession({
         </div>
         <TimelineSideColumn
           drepId={drepId}
-          listRevision={page?.figuresRevision}
-          listEpoch={page?.chainEpoch}
+          listRevision={figuresSource?.figuresRevision}
+          listEpoch={figuresSource?.chainEpoch}
           visible={
             ready && !!page?.hasActivity && page.matchingEventCount !== 0
           }

@@ -132,20 +132,22 @@ export function TimelineFiguresPanel({
 export function TimelineFiguresLayout({
   id,
   page,
+  figuresSource = page,
   initialLoad,
   error,
   children,
 }: {
   id: string | string[] | undefined;
   page?: DRepTimelinePage;
+  figuresSource?: Pick<DRepTimelinePage, 'figuresRevision' | 'chainEpoch'>;
   initialLoad: boolean;
   error: boolean;
   children: ReactNode;
 }) {
   const figures = useGetDRepTimelineFiguresQuery(
     id,
-    page?.figuresRevision,
-    page?.chainEpoch,
+    figuresSource?.figuresRevision,
+    figuresSource?.chainEpoch,
   );
   const showSidebar =
     !initialLoad &&

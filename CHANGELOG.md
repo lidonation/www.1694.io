@@ -12,6 +12,8 @@ changes.
 
 ### Fixed
 
+- Load Timeline figures independently through a bounded revision-aware public cache, keep list paging and private sessions responsive, and refresh figures when later page requests observe source changes (#448). Production-like performance acceptance and agreed budgets remain pending.
+
 - Redraw the Penpot Timeline boards for event-based epoch counts, note visibility marks, retirement and API data gaps; update spec 07 and retain native-board acceptance checks (#443). No application behaviour changes.
 
 - Commit profile claims and durable site-origin events atomically in API and queue writers; add evidence-only historical recovery and blocked both-network coverage runbook (#446).
