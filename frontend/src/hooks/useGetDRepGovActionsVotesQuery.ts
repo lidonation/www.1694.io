@@ -3,12 +3,15 @@ import { useQuery } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/constants/queryKeys';
 import { getDRepGovActionsVotes } from '@/services/requests/getDRepGovActionsVotes';
 import { convertDrepPhraseToCIP105 } from '@/lib';
-import type { DRepVotesFilters } from '../../types/drep-votes';
+import {
+  DREP_VOTES_PAGE_SIZE,
+  type DRepVotesFilters,
+} from '../../types/drep-votes';
 
 export const useGetDRepGovActionsVotesQuery = (
   voterId: string,
   page = 1,
-  perPage = 5,
+  perPage = DREP_VOTES_PAGE_SIZE,
   filters: DRepVotesFilters = {},
 ) => {
   const { data, isLoading } = useQuery({

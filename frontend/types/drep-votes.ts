@@ -1,4 +1,7 @@
 import type { GovernanceTally } from './governance-tally';
+
+/** Votes-tab page size, shared by the list default and the locator page. */
+export const DREP_VOTES_PAGE_SIZE = 5;
 export type DRepVoteFilter = 'yes' | 'no' | 'abstain' | 'did_not_vote';
 export type GovernanceActionStatus =
   'voting_open' | 'ratified' | 'enacted' | 'expired' | 'dropped' | 'unknown';
@@ -70,3 +73,20 @@ export interface DRepGovActionsVotes {
   epoch: number | null;
   chainEpoch: number | null;
 }
+
+/** Use the atomic page directly; a second list fetch may observe a new order. */
+export type DRepVoteLocation =
+  | {
+      actionId: string;
+      found: true;
+      currentPage: number;
+      itemsPerPage: typeof DREP_VOTES_PAGE_SIZE;
+      page: DRepGovActionsVotes;
+    }
+  | {
+      actionId: string;
+      found: false;
+      currentPage: null;
+      itemsPerPage: typeof DREP_VOTES_PAGE_SIZE;
+      page: null;
+    };

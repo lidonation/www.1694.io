@@ -2,8 +2,13 @@ import { beforeAll, afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { DataSource, QueryRunner } from 'typeorm';
 import { vi } from 'vitest';
 import { DRepRepository } from 'src/repository/voltaire/dRep.repository';
-import { DREP_VOTES_SQL, type DRepVotesQueryResult } from './drep-votes';
+import {
+  DREP_VOTES_LOCATE_SQL,
+  DREP_VOTES_SQL,
+  type DRepVotesQueryResult,
+} from './drep-votes';
 import type { BlockfrostService } from 'src/blockfrost/blockfrost.service';
+import { escapeLikePattern } from 'src/common/like-pattern';
 
 const url = process.env.METRICS_TEST_DATABASE_URL;
 describe.skipIf(!url)('DRep voting record on PostgreSQL', () => {
@@ -177,5 +182,125 @@ describe.skipIf(!url)('DRep voting record on PostgreSQL', () => {
     expect(
       (await query(null, null, 'unknown'))[0].rows.map((r) => r.id),
     ).toEqual(['d']);
+  });
+  const locate = (actionId: string): Promise<DRepVotesQueryResult[]> =>
+    runner.query(DREP_VOTES_LOCATE_SQL, [['drep', 'alias'], 20, actionId]);
+  it('locates positions 1, 5, 6, 10 and 11 and returns exactly the matching list page', async () => {
+    await runner.query(`INSERT INTO proposals (id,tx_hash,cert_index,expiration_epoch,block_time)
+      SELECT 'extra-'||i, 'tx-'||i, 0, 21, '2026-01-20'::timestamptz + i * interval '1 hour' FROM generate_series(1,11) i`);
+    const ordered = [...(await query(null, null, null, 1, 100))[0].rows];
+    for (const position of [1, 5, 6, 10, 11, ordered.length]) {
+      const target = ordered[position - 1].id;
+      const [found] = await locate(target);
+      expect(found.located_page).toBe(Math.ceil(position / 5));
+      const [page] = await query(null, null, null, found.located_page);
+      expect(found.rows).toEqual(page.rows);
+      expect(found.rows.map((r) => r.id)).toContain(target);
+      expect(found.totals).toEqual(page.totals);
+    }
+  });
+  it('shares null/tie order, alias deduplication and non-DRep exclusion', async () => {
+    await runner.query(`UPDATE proposals SET block_time='2026-01-19' WHERE id='e';
+      INSERT INTO proposal_votes (proposal_id,voter,voter_role,vote,tx_hash,block_time,block_slot,tx_index) VALUES
+      ('a','alias','drep','no','replacement','2026-01-19',121,0),
+      ('gap','drep','spo','yes','spo-only','2026-02-01',999,0);`);
+    const [list] = await query();
+    expect(list.rows.map((r) => r.id)).toEqual(['a', 'd', 'e', 'b', 'c']);
+    expect(
+      (await locate('a'))[0].rows.find((r) => r.id === 'a').vote_tx_hash,
+    ).toBe('replacement');
+    expect((await locate('c'))[0].located_page).toBe(1);
+    expect((await locate('gap'))[0]).toMatchObject({
+      located_page: null,
+      rows: [],
+    });
+  });
+  it('shares retirement, re-registration, open-unvoted and missing-history eligibility', async () => {
+    await runner.query(
+      `INSERT INTO proposals (id,tx_hash,cert_index,expiration_epoch,expired_epoch,block_time) VALUES ('overlap','tx-overlap',0,16,16,'2026-01-13')`,
+    );
+    for (const id of ['overlap', 'c', 'd'])
+      expect((await locate(id))[0].located_page).not.toBeNull();
+    for (const id of ['before', 'gap', 'missing', 'vote-a', 'hash', 'action-a'])
+      expect((await locate(id))[0]).toMatchObject({
+        located_page: null,
+        rows: [],
+      });
+    await runner.query('TRUNCATE drep_timeline_event');
+    expect((await locate('d'))[0]).toMatchObject({
+      located_page: null,
+      totals: null,
+    });
+    expect((await locate('a'))[0].located_page).toBe(1);
+  });
+  it('resolves a moved target again with its new rows, never false absence', async () => {
+    await runner.query(`INSERT INTO proposals (id,tx_hash,cert_index,expiration_epoch,block_time)
+      SELECT 'new-'||i,'tx-'||i,0,21,'2026-01-20'::timestamptz + i * interval '1 hour' FROM generate_series(1,10) i`);
+    const [before] = await locate('a');
+    await runner.query(
+      `INSERT INTO proposal_votes (proposal_id,voter,voter_role,vote,block_time,block_slot) VALUES ('a','alias','drep','yes','2026-02-01',999)`,
+    );
+    const [after] = await locate('a');
+    expect(before.located_page).toBe(3);
+    expect(after.located_page).toBe(1);
+    expect(before.rows.map((r) => r.id)).toContain('a');
+    expect(after.rows.map((r) => r.id)).toContain('a');
+  });
+
+  it('serves atomic located pages with a fixed query budget independent of depth', async () => {
+    const querySpy = vi
+      .spyOn(db, 'query')
+      .mockImplementation((sql, params) => runner.query(sql, params));
+    const chain = { getLatestBlock: vi.fn().mockResolvedValue({ epoch: 20 }) };
+    const repo = new DRepRepository(db, chain as unknown as BlockfrostService);
+    const aliases = vi
+      .spyOn(repo, 'getAllDrepIds')
+      .mockResolvedValue(['drep', 'alias']);
+    try {
+      await runner.query(`INSERT INTO proposals (id,tx_hash,cert_index,expiration_epoch,block_time)
+        SELECT 'deep-'||i,'deep-tx-'||i,0,21,'2026-01-20'::timestamptz + i * interval '1 hour' FROM generate_series(1,100) i`);
+      await repo.locateDRepGovAction('drep', 'a'); // warm shared freshness cache
+      for (const [id, page] of [
+        ['deep-100', 1],
+        ['a', 21],
+      ] as const) {
+        querySpy.mockClear();
+        const result = await repo.locateDRepGovAction('drep', id);
+        expect(result).toMatchObject({
+          actionId: id,
+          found: true,
+          currentPage: page,
+          itemsPerPage: 5,
+          page: { currentPage: page, itemsPerPage: 5 },
+        });
+        expect(result.page.data.map((r) => r.proposal_id)).toContain(id);
+        expect(querySpy).toHaveBeenCalledTimes(3); // record + two bounded tally reads
+      }
+      querySpy.mockClear();
+      expect(await repo.locateDRepGovAction('drep', 'absent')).toEqual({
+        actionId: 'absent',
+        found: false,
+        currentPage: null,
+        itemsPerPage: 5,
+        page: null,
+      });
+      expect(querySpy).toHaveBeenCalledTimes(1);
+      expect(aliases).toHaveBeenCalledWith('drep');
+    } finally {
+      querySpy.mockRestore();
+    }
+  });
+  it('matches escaped DRep IDs literally and case-insensitively', async () => {
+    const matches = async (value: string, input: string) => {
+      const [row] = (await runner.query(
+        'SELECT $1::text ILIKE $2::text AS matched',
+        [value, escapeLikePattern(input)],
+      )) as Array<{ matched: boolean }>;
+      return row.matched;
+    };
+    expect(await matches('DREP1ABC', 'drep1abc')).toBe(true);
+    for (const input of ['%', '_', 'drep1%', 'drep1ab_', '\\'])
+      expect(await matches('drep1abc', input)).toBe(false);
+    expect(await matches('drep1%_\\', 'DREP1%_\\')).toBe(true);
   });
 });
