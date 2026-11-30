@@ -1,3 +1,4 @@
+import { claimSiteProfile, type SiteClaimInput } from '../../common/site-claim';
 import { loadGovernanceTallies } from 'src/governance/governance-tally-source';
 import type { DRepVotesFilters } from 'src/common/drep-votes.types';
 import {
@@ -52,6 +53,15 @@ export class DRepRepository extends Repository<VoltaireDrep> {
     private readonly blockfrostService: BlockfrostService,
   ) {
     super(VoltaireDrep, voltaireDb.createEntityManager());
+  }
+
+  async createClaim(input: SiteClaimInput) {
+    const result = await claimSiteProfile(this.voltaireDb, input);
+    return {
+      identifiers: [{ id: result.profileId }],
+      generatedMaps: [],
+      raw: [{ id: result.profileId }],
+    };
   }
 
   async createDrep(drepData: any) {

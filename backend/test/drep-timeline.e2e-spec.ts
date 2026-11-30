@@ -23,6 +23,10 @@ import { INestApplication, Logger } from '@nestjs/common';
 import { getDataSourceToken } from '@nestjs/typeorm';
 import { JwtService } from '@nestjs/jwt';
 import { DataSource } from 'typeorm';
+import {
+  DRep as ChainDRep,
+  Ed25519KeyHash,
+} from '@emurgo/cardano-serialization-lib-nodejs';
 import request from 'supertest';
 import type { Server } from 'node:http';
 import { DrepController } from '../src/drep/drep.controller';
@@ -36,6 +40,7 @@ import { SESSION_COOKIE } from '../src/auth/session-cookie';
 import { Signature } from '../src/entities/signatures.entity';
 import { Drep } from '../src/entities/drep.entity';
 import { resolveNoteVisibility } from '../src/note/note-visibility';
+import { DRepRepository } from '../src/repository/voltaire/dRep.repository';
 import { TIMELINE_FIGURES_SQL } from '../src/governance/drep-timeline.sql';
 
 /** Mandatory dedicated URL; one pooled connection gives every test private TEMP tables. */
@@ -76,20 +81,21 @@ describe('DRep timeline: PostgreSQL and real optional session over HTTP', () => 
     }).initialize();
     await db.query(`
       CREATE TEMP TABLE dreps (drep_id text PRIMARY KEY,hex text,metadata jsonb);
-      CREATE TEMP TABLE drep (id int,"createdAt" timestamptz,"updatedAt" timestamptz,"deletedAt" timestamptz);
-      CREATE TEMP TABLE signature (id int,"drepId" int,"voterId" text,drep_bech32 text,"stakeKey" text,signature text,"signatureKey" text,"lastSignedIn" timestamptz,type text);
+      CREATE TEMP TABLE drep (id serial PRIMARY KEY,"createdAt" timestamptz,"updatedAt" timestamptz,"deletedAt" timestamptz);
+      CREATE TEMP TABLE signature (id serial PRIMARY KEY,"drepId" int,"voterId" text,drep_bech32 text,"stakeKey" text,signature text,"signatureKey" text,"lastSignedIn" timestamptz,type text);
       CREATE TEMP TABLE drep_delegators (drep_id text,stake_address text,updated_at timestamptz);
       CREATE TEMP TABLE note (id int,"drepId" int,title text,content text,visibility text,"createdAt" timestamptz,"updatedAt" timestamptz,"deletedAt" timestamptz);
       CREATE TEMP TABLE proposals (id text,tx_hash text,governance_type text,expiration_epoch int,ratified_epoch int,enacted_epoch int,dropped_epoch int,expired_epoch int,governance_description jsonb);
       CREATE TEMP TABLE proposal_metadata (proposal_id text,hash text,json_metadata jsonb);
       CREATE TEMP TABLE proposal_votes (id bigserial,proposal_id text,voter text,voter_role text,vote text,block_time timestamptz,tx_hash text,vote_epoch int,block_slot bigint,tx_index int,anchor_url text,anchor_hash text,voting_power_lovelace bigint);
+      CREATE TEMP TABLE drep_site_event (id bigserial,event_key text UNIQUE,event_type text,profile_id int,drep_id text,actor_signature_id int,actor_stake_key text,controller_id text,occurred_at timestamptz,source text,evidence_ref text);
       CREATE TEMP TABLE drep_timeline_event (id bigserial,event_type text,timestamp timestamptz,epoch int,slot bigint,tx_hash text,drep_id text,stake_address text,previous_drep text,metadata jsonb);
       CREATE TEMP TABLE drep_epoch_stake (drep_id text,epoch_no int,amount_lovelace bigint);
       CREATE TEMP TABLE sync_state (key text,updated_at timestamptz,last_processed_id bigint);
     `);
   });
   beforeEach(async () => {
-    await db.query(`TRUNCATE dreps,drep,signature,drep_delegators,note,proposals,proposal_metadata,proposal_votes,drep_timeline_event,sync_state;
+    await db.query(`TRUNCATE drep_site_event,dreps,drep,signature,drep_delegators,note,proposals,proposal_metadata,proposal_votes,drep_timeline_event,sync_state;
       INSERT INTO drep (id) VALUES (1);
       INSERT INTO dreps VALUES ('drep','',null),('other','','{"json_metadata":{"body":{"givenName":{"@value":"Other DRep"}}}}');
       INSERT INTO signature (id,"drepId","voterId",drep_bech32,"stakeKey") VALUES (1,1,'drep','drep','owner'),(2,null,null,null,'follower'),(3,null,null,null,'elsewhere');
@@ -395,7 +401,8 @@ describe('DRep timeline: PostgreSQL and real optional session over HTTP', () => 
   it('classifies recorded metadata and claim events without inventing a chain hash for the claim', async () => {
     await db.query(`INSERT INTO drep_timeline_event (event_type,timestamp,epoch,slot,tx_hash,drep_id,metadata) VALUES
       ('metadata_update','${timestamp(609, 1000)}',609,3,'metadata-tx','drep','{}'),
-      ('profile_claim','${timestamp(609, 2000)}',609,4,'not-chain','drep','{}');`);
+      ('profile_claim','${timestamp(609, 2000)}',609,4,'not-chain','drep','{}');
+      INSERT INTO drep_site_event (event_key,event_type,profile_id,drep_id,actor_signature_id,occurred_at,source,evidence_ref) VALUES ('profile-claim:1','profile_claim',1,'drep',1,'${timestamp(609, 2000)}','audit_recovery','test-audit');`);
     const result = page(await get().expect(200));
     expect(
       flatten(result).find((entry) => entry.type === 'metadata_update'),
@@ -403,6 +410,125 @@ describe('DRep timeline: PostgreSQL and real optional session over HTTP', () => 
     expect(
       flatten(result).find((entry) => entry.type === 'profile_claim'),
     ).toMatchObject({ origin: '1694.io', txHash: null });
+  });
+  it('reads the production claim event through HTTP with its original database date and no chain reference', async () => {
+    await db.query(
+      `TRUNCATE signature,drep,drep_timeline_event,drep_site_event RESTART IDENTITY`,
+    );
+    // Keep the test tip at 609 while using the real database clock for the claim.
+    const [{ anchor }] = await db.query<{ anchor: string }[]>(
+      `SELECT (EXTRACT(EPOCH FROM now())*1000-609::bigint*432000000)::bigint::text AS anchor`,
+    );
+    const writer = app.get(DrepService);
+    const originalGovernance = writer['governanceService'];
+    Object.assign(writer, {
+      governanceService: new GovernanceService(
+        db,
+        new ConfigService({ CARDANO_EPOCH_ANCHOR_MS: anchor }),
+        writer['blockfrostService'],
+      ),
+    });
+    try {
+      const input = {
+        voter_id: 'drep',
+        drep_bech32: 'drep',
+        stake_addr: 'owner',
+        signatures: [{ key: 'key', signature: 'proof', type: 'drep' as const }],
+      };
+      const writer = app.get(DrepService);
+      Object.assign(writer, {
+        drepRepository: Object.assign(Object.create(DRepRepository.prototype), {
+          voltaireDb: db,
+        }) as DRepRepository,
+      });
+      await writer.registerDrep(input);
+      await writer.registerDrep(input);
+      const [{ occurred_at }] = await db.query<{ occurred_at: Date }[]>(
+        'SELECT occurred_at FROM drep_site_event',
+      );
+      const result = page(await get().expect(200));
+      expect(result.matchingEventCount).toBe(1);
+      expect(flatten(result)).toMatchObject([
+        {
+          type: 'profile_claim',
+          origin: '1694.io',
+          txHash: null,
+          tx_hash: null,
+        },
+      ]);
+      expect(new Date(flatten(result)[0].timestamp).getTime()).toBe(
+        occurred_at.getTime(),
+      );
+      expect(JSON.stringify(result)).not.toContain('actor_signature_id');
+      expect(JSON.stringify(result)).not.toContain('evidence_ref');
+    } finally {
+      Object.assign(writer, { governanceService: originalGovernance });
+    }
+  });
+  it('shows an API claim submitted in CIP-105 form on the CIP-129 Timeline of the same DRep', async () => {
+    await db.query(
+      `TRUNCATE signature,drep,drep_timeline_event,drep_site_event RESTART IDENTITY`,
+    );
+    const chainDRep = ChainDRep.new_key_hash(
+      Ed25519KeyHash.from_hex('cd'.repeat(28)),
+    );
+    const cip129 = chainDRep.to_bech32(true);
+    const cip105 = chainDRep.to_bech32(false);
+    await db.query(`INSERT INTO dreps VALUES ($1,$2,null)`, [
+      cip129,
+      'cd'.repeat(28),
+    ]);
+    const [{ anchor }] = await db.query<{ anchor: string }[]>(
+      `SELECT (EXTRACT(EPOCH FROM now())*1000-609::bigint*432000000)::bigint::text AS anchor`,
+    );
+    const writer = app.get(DrepService);
+    const originalGovernance = writer['governanceService'];
+    Object.assign(writer, {
+      governanceService: new GovernanceService(
+        db,
+        new ConfigService({ CARDANO_EPOCH_ANCHOR_MS: anchor }),
+        writer['blockfrostService'],
+      ),
+      drepRepository: Object.assign(Object.create(DRepRepository.prototype), {
+        voltaireDb: db,
+      }) as DRepRepository,
+    });
+    try {
+      // The claim form always submits CIP-105; chain tables hold CIP-129.
+      await writer.registerDrep({
+        voter_id: cip105,
+        drep_bech32: cip105,
+        stake_addr: 'owner',
+        signatures: [{ key: 'key', signature: 'proof', type: 'drep' }],
+      });
+      const result = page(await get({}, undefined, cip129).expect(200));
+      expect(
+        flatten(result).filter((entry) => entry.type === 'profile_claim'),
+      ).toHaveLength(1);
+    } finally {
+      Object.assign(writer, { governanceService: originalGovernance });
+    }
+  });
+  it('note edits preserve publication time and deleted/private notes cannot alter anonymous counts or coverage', async () => {
+    const before = page(await get({ filterValues: 'note' }).expect(200));
+    await db.query(`UPDATE note SET "updatedAt"=now(),content='edited' WHERE id=1;
+      UPDATE note SET "deletedAt"=now() WHERE id IN (2,3);
+      INSERT INTO note (id,"drepId",title,content,visibility,"createdAt") VALUES (9,1,'Hidden extra','hidden','myself','${timestamp(609)}');`);
+    const after = page(await get({ filterValues: 'note' }).expect(200));
+    expect(after.matchingEventCount).toBe(before.matchingEventCount);
+    expect(after.completeness).toEqual(before.completeness);
+    expect(flatten(after)[0].timestamp).toBe(flatten(before)[0].timestamp);
+    expect(JSON.stringify(after)).not.toContain('Hidden extra');
+  });
+  it('never represents a site-only metadata edit without a chain transaction as chain-confirmed activity', async () => {
+    const before = page(await get().expect(200));
+    await db.query(`INSERT INTO drep_timeline_event (event_type,timestamp,epoch,slot,tx_hash,drep_id,metadata)
+      VALUES ('metadata_update','${timestamp(609)}',609,0,'','drep','{"source":"local_profile_edit"}')`);
+    const after = page(await get().expect(200));
+    expect(after.matchingEventCount).toBe(before.matchingEventCount);
+    expect(
+      flatten(after).some((entry) => entry.type === 'metadata_update'),
+    ).toBe(false);
   });
   it('never reports vote figures for negative epochs near genesis', async () => {
     const [{ summary }] = await db.query<{ summary: TimelineSummary }[]>(
