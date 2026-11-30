@@ -52,6 +52,27 @@ class TimelineBoards(unittest.TestCase):
         with self.assertRaises(AssertionError):
             check(sample(count=4))
 
+    def test_sticky_viewport_crop_is_not_recounted(self):
+        # #454 sticky boards are viewport crops: epochs are only partly drawn.
+        p = sample(count=40)
+        p["objects"]["b"]["name"] = "Timeline #454: sticky — 375 — light"
+        self.assertEqual(check(p)["epochs"], 0)
+
+    def test_sticky_viewport_crop_may_clip_vertically_not_horizontally(self):
+        p = sample()
+        p["objects"]["b"]["name"] = "Timeline #454: sticky — 375 — light"
+        p["objects"]["note"]["y"] = 595
+        check(p)
+        p["objects"]["note"]["width"] = 500
+        with self.assertRaises(AssertionError):
+            check(p)
+
+    def test_other_454_boards_are_still_recounted(self):
+        p = sample(count=40)
+        p["objects"]["b"]["name"] = "Timeline #454: shared — 375 — light"
+        with self.assertRaises(AssertionError):
+            check(p)
+
     def test_large_bundle_count(self):
         self.assertEqual(check(sample(count=1287, bundle=1284))["epochs"], 1)
 
