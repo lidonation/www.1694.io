@@ -1,6 +1,11 @@
 import { STAKE_CHANGE_SOURCE_SQL } from './delegator-stake.sql';
 import { ACTIVITY_EPOCH_DURATION_MS } from '../activity/activity.types';
-import { timelineVotesSql, timelineNotesSql } from './timeline.queries';
+import {
+  timelineVotesSql,
+  timelineNotesSql,
+  timelineVoteReferenceSql,
+  TIMELINE_NOTE_PREVIEW_SQL,
+} from './timeline.queries';
 
 const historicalAmount = `CASE WHEN e.metadata->>'total_stake' ~ '^\\d+$' THEN e.metadata->>'total_stake' ELSE NULL END`;
 const name = (alias: string) =>
@@ -26,7 +31,7 @@ export function timelineRecordSql(): string {
   const notes = timelineNotesSql(
     `n."deletedAt" IS NULL AND n.visibility=ANY($2::text[]) AND EXISTS(SELECT 1 FROM signature s WHERE s."drepId"=n."drepId" AND (s."voterId"=ANY($1::text[]) OR s.drep_bech32=ANY($1::text[])))`,
     false,
-    `n.id,n.title,n.visibility,n."createdAt",LEFT(REGEXP_REPLACE(n.content,'<[^>]*>','','g'),280) AS preview`,
+    `n.id,n.title,n.visibility,n."createdAt",${TIMELINE_NOTE_PREVIEW_SQL} AS preview`,
   );
   return `WITH vote_source AS (${votes}), latest_votes AS (
     SELECT DISTINCT ON (proposal_id) * FROM vote_source
@@ -38,12 +43,8 @@ export function timelineRecordSql(): string {
         'timestamp',v.block_time,'epochNo',COALESCE(v.vote_epoch,FLOOR((EXTRACT(EPOCH FROM v.block_time)*1000-$5::bigint)/${ACTIVITY_EPOCH_DURATION_MS})::integer),
         'epoch',v.vote_epoch,'txHash',v.tx_hash,'time_voted',v.block_time,'vote',INITCAP(v.vote),
         'gov_action_proposal_id',v.proposal_id,'governance_type',v.governance_type,
-        'rationale',CASE WHEN v.anchor_url IS NULL THEN NULL ELSE jsonb_build_object('url',v.anchor_url,'hash',v.anchor_hash) END,
+        ${timelineVoteReferenceSql('$4::integer')},
         'govActionHash',v.proposal_anchor_hash,
-        'action',jsonb_build_object('id',v.proposal_id,'type',v.governance_type,'title',v.title,'status',
-          CASE WHEN v.enacted_epoch IS NOT NULL THEN 'enacted' WHEN v.ratified_epoch IS NOT NULL THEN 'ratified'
-          WHEN v.dropped_epoch IS NOT NULL THEN 'dropped' WHEN v.expired_epoch IS NOT NULL THEN 'expired'
-          WHEN v.expiration_epoch >= $4::integer THEN 'voting_open' ELSE 'unknown' END),
         'proposal',jsonb_build_object('title',v.title,'abstract',v.abstract,'type',v.governance_type,'txHash',v.proposal_tx_hash),
         'expiration_epoch',v.expiration_epoch,'ratified_epoch',v.ratified_epoch,'enacted_epoch',v.enacted_epoch,'dropped_epoch',v.dropped_epoch,'expired_epoch',v.expired_epoch) AS entry
       FROM latest_votes v WHERE NOT $6::boolean AND v.block_time IS NOT NULL

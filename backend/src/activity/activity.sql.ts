@@ -3,6 +3,8 @@ import {
   timelineEventsQuery,
   timelineNotesSql,
   timelineVotesSql,
+  timelineVoteReferenceSql,
+  TIMELINE_NOTE_PREVIEW_SQL,
 } from '../governance/timeline.queries';
 import { DrepTimelineEvent } from '../entities/governance/drep-timeline-event.entity';
 import {
@@ -143,20 +145,20 @@ export function activitySourceSql(
     )
     .getQuery();
   return `WITH ${windowSql}votes AS (${timelineVotesSql(`${votePredicate}${head ? ` AND v.block_time >= ${since}` : ` AND ${range('votes', 'v.block_time')}`}`)}),
-  notes AS (${timelineNotesSql(`${notePredicate}${head ? ` AND n."createdAt" >= ${since}` : ` AND ${range('notes', 'n."createdAt"')}`}`, false)}),
+  notes AS (${timelineNotesSql(`${notePredicate}${head ? ` AND n."createdAt" >= ${since}` : ` AND ${range('notes', 'n."createdAt"')}`}`, false, `n.id,n."drepId",n.title,n."createdAt",${TIMELINE_NOTE_PREVIEW_SQL} AS preview`)}),
   delegations AS (${delegations}),
   raw_events AS (
     SELECT (extract(epoch FROM v.block_time) * 1000000)::bigint AS time,
       'vote'::text COLLATE "C" AS kind, v.id::text COLLATE "C" AS id, v.block_time AS timestamp,
       floor((extract(epoch FROM v.block_time)*1000 - $1::numeric)/${ACTIVITY_EPOCH_DURATION_MS})::integer AS epoch,
       v.voter AS drep_id,
-      jsonb_build_object('vote',lower(v.vote),'action',jsonb_build_object('id',v.proposal_id,'title',v.title,'type',v.governance_type)) AS payload,
+      jsonb_build_object('vote',lower(v.vote),${timelineVoteReferenceSql('$8::integer')}) AS payload,
       NULL::numeric AS amount
     FROM votes v
     UNION ALL
     SELECT (extract(epoch FROM n."createdAt") * 1000000)::bigint,
       'note', n.id::text, n."createdAt", NULL::integer,
-      identity.drep_id, jsonb_build_object('title',n.title), NULL::numeric
+      identity.drep_id, jsonb_build_object('title',n.title,'preview',n.preview), NULL::numeric
     FROM notes n
     JOIN LATERAL (SELECT ${noteIdentity} AS drep_id
       FROM signature s WHERE s."drepId"=n."drepId"

@@ -1,6 +1,7 @@
 /** The Home floor is independent of the per-DRep stake-change thresholds. */
 export const HOME_DELEGATION_MIN_ADA = 500;
 export const ACTIVITY_LIMIT = 100;
+export const TIMELINE_NOTE_PREVIEW_LENGTH = 280;
 export const ACTIVITY_CACHE_MS = 15_000;
 export const ACTIVITY_CACHE_ENTRIES = 64;
 export const ACTIVITY_EPOCH_DURATION_MS = 432_000_000;
@@ -11,13 +12,26 @@ export interface ActivityPosition {
   kind: ActivityKind;
   id: string;
 }
+export interface ActivityAction {
+  id: string;
+  title: string | null;
+  type: string | null;
+  status?: string;
+}
+export interface ActivityRationale {
+  url: string;
+  hash: string | null;
+}
 export interface ActivityItem extends ActivityPosition {
   cursor: string;
   timestamp: string;
   epoch: number | null;
   drep: { id: string; name: string | null } | null;
   vote?: 'yes' | 'no' | 'abstain';
-  action?: { id: string; title: string | null; type: string | null };
+  action?: ActivityAction;
+  rationale?: ActivityRationale | null;
+  /** The same bounded, tag-stripped preview as the DRep Timeline. */
+  preview?: string;
   title?: string;
   amountAda?: string | null;
   stakeAddress?: string;
@@ -25,6 +39,8 @@ export interface ActivityItem extends ActivityPosition {
   day?: string;
 }
 export interface ActivityPage {
+  /** Unknown when the chain provider is unavailable; never inferred from event dates. */
+  chainEpoch?: number | null;
   items: ActivityItem[];
   nextCursor: string | null;
   prevCursor: string | null;

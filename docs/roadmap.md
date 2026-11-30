@@ -128,3 +128,7 @@ Partial implementation: strict internal complete-epoch ingestion, provenance and
 cached tally reads. Disabled and not accepted live. Approved historical activity
 source, both-network backfill, voter-ID evidence, epoch sign-off and six explorer
 comparisons remain blocked. See [implementation record](implementation/320-governance-tallies.md#complete-drep-snapshot-boundary-441-29-november-2026).
+
+### Site-wide Timeline fields (#449)
+
+Implemented for release 2.0 review: shared vote status/rationale references, bounded note previews, nullable chain epoch and enriched bidirectional paging regression coverage. No UI or deployment. Full backend app/claim E2E baseline failures remain recorded in the [implementation record](implementation/449-activity-timeline-fields.md).

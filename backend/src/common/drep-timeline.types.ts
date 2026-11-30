@@ -4,7 +4,10 @@ import type {
   StakeChangeFields,
   TimelineOrigin,
 } from './drep-timeline.contract';
-import type { ActivityItem } from '../activity/activity.types';
+import type {
+  ActivityItem,
+  ActivityRationale,
+} from '../activity/activity.types';
 
 export * from './drep-timeline.contract';
 export type TimelineAction = NonNullable<ActivityItem['action']> & {
@@ -25,13 +28,13 @@ export interface DRepTimelineEntry extends TimelineEntry {
   origin?: TimelineOrigin;
   txHash?: string | null;
   action?: TimelineAction;
-  rationale?: { url: string; hash: string | null } | null;
+  rationale?: ActivityRationale | null;
   total_stake?: string | null;
   deltaLovelace?: StakeChangeFields['deltaLovelace'];
   stakeAfterLovelace?: StakeChangeFields['stakeAfterLovelace'];
   stake_address?: string;
   from?: DelegationTarget;
   to?: DelegationTarget;
-  preview?: string;
+  preview?: ActivityItem['preview'];
   items?: DRepTimelineEntry[];
 }
