@@ -1335,11 +1335,13 @@
       "thresholdUnavailable": "kiwango hakipatikani",
       "infoThreshold": "hakuna kiwango kwa hatua za taarifa",
       "unavailable": "Hesabu haipatikani",
-      "bootstrap": "Hazijahesabiwa: hatua hii iliamuliwa katika awamu ya bootstrap, kabla kura za DRep hazijaanza kuhesabiwa."
+      "bootstrap": "Hazijahesabiwa: hatua hii iliamuliwa katika awamu ya bootstrap, kabla kura za DRep hazijaanza kuhesabiwa.",
+      "retry": "Jaribu kupata jumla ya kura tena",
+      "checking": "Inakagua jumla ya kura…"
     },
     "withContext": "{label}: {context}",
     "notVotedYetDetail": "DRep huyu bado hajapiga kura kuhusu hatua hii. Upigaji kura bado uko wazi.",
-    "noVoteRecordedDetail": "Hakuna kura iliyorekodiwa ya DRep huyu kuhusu hatua hii. Hali ya hatua haijulikani."
+    "noVoteRecordedDetail": "Hakuna kura iliyorekodiwa ya DRep huyu kwa hatua hii. Hali yake haijulikani; upigaji kura huenda bado uko wazi au umefungwa."
   },
   "timeline": {
     "heading": "Timeline",
@@ -1498,5 +1500,23 @@
     "emptyDetail": "Hakuna hatua za utawala zinazolingana na mwonekano huu. Badilisha vichujio kuchunguza rekodi.",
     "recordUnavailable": "Rekodi ya hatua zilizofungwa haipatikani. Hakuna takwimu zilizokisiwa.",
     "noClosedActions": "Hakuna hatua zilizofungwa wakati DRep huyu alikuwa amesajiliwa."
+  },
+  "votesRecovery": {
+    "empty": "Hakuna hatua za utawala zinazostahiki",
+    "noMatches": "Hakuna hatua zinazolingana na vichujio hivi",
+    "noMatchesDetail": "Badilisha vichujio au uviondoe ili kuonyesha rekodi inayostahiki.",
+    "clearFilters": "Ondoa vichujio",
+    "firstPage": "Nenda kwenye ukurasa wa kwanza",
+    "checking": "Inakagua masasisho…",
+    "checkingShort": "Inakagua…",
+    "refreshFailed": "Imeshindwa kusasisha rekodi ya kura",
+    "stale": "Rekodi hii ya kura huenda imepitwa na wakati",
+    "freshnessUnknown": "Hali ya usasishaji haijulikani",
+    "retained": "Inaonyesha rekodi ya mwisho iliyopakiwa kwa mafanikio.",
+    "checkAgain": "Kagua tena",
+    "referenceMissing": "Baadhi ya marejeleo ya hatua hayapatikani",
+    "referenceDetail": "Kura za kwenye mnyororo na vitambulisho vya hatua bado vinapatikana. Vichwa na sababu za kura zisizopatikana zinaonyeshwa kwenye kadi zake.",
+    "recordUnavailable": "Rekodi ya kura haipatikani",
+    "emptyDetail": "Hakuna hatua za utawala zinazostahiki katika rekodi hii. Hatua zinazostahiki ambazo DRep huyu hajazipigia kura bado zingeorodheshwa."
   }
 }

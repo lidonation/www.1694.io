@@ -1335,11 +1335,13 @@
       "thresholdUnavailable": "Schwelle nicht verfügbar",
       "infoThreshold": "keine Schwelle für Info-Aktionen",
       "unavailable": "Abstimmungsergebnis nicht verfügbar",
-      "bootstrap": "Nicht gezählt: Diese Aktion wurde in der Bootstrap-Phase entschieden, bevor DRep-Stimmen zählten."
+      "bootstrap": "Nicht gezählt: Diese Aktion wurde in der Bootstrap-Phase entschieden, bevor DRep-Stimmen zählten.",
+      "retry": "Stimmenauszählung erneut laden",
+      "checking": "Stimmenauszählung wird geprüft…"
     },
     "withContext": "{label}: {context}",
     "notVotedYetDetail": "Dieser DRep hat über diese Aktion noch nicht abgestimmt. Die Abstimmung ist noch offen.",
-    "noVoteRecordedDetail": "Für diesen DRep ist zu dieser Aktion keine Stimme erfasst. Der Status der Aktion ist unbekannt."
+    "noVoteRecordedDetail": "Für diesen DRep ist bei dieser Aktion keine Stimme verzeichnet. Der Status ist unbekannt; die Abstimmung kann offen oder beendet sein."
   },
   "timeline": {
     "heading": "Timeline",
@@ -1498,5 +1500,23 @@
     "emptyDetail": "Keine Governance-Aktionen entsprechen dieser Ansicht. Ändern Sie die Filter, um den Verlauf zu erkunden.",
     "recordUnavailable": "Der Verlauf abgeschlossener Aktionen ist nicht verfügbar. Es wurden keine Zahlen abgeleitet.",
     "noClosedActions": "Während der Registrierung dieses DReps wurden keine Aktionen abgeschlossen."
+  },
+  "votesRecovery": {
+    "empty": "Keine berechtigten Governance-Aktionen",
+    "noMatches": "Keine Aktionen entsprechen diesen Filtern",
+    "noMatchesDetail": "Ändere die Filter oder setze sie zurück, um den berechtigten Datensatz zu sehen.",
+    "clearFilters": "Filter zurücksetzen",
+    "firstPage": "Zur ersten Seite",
+    "checking": "Aktualisierungen werden geprüft…",
+    "checkingShort": "Wird geprüft…",
+    "refreshFailed": "Der Abstimmungsverlauf konnte nicht aktualisiert werden",
+    "stale": "Dieser Abstimmungsverlauf ist möglicherweise veraltet",
+    "freshnessUnknown": "Aktualität unbekannt",
+    "retained": "Der zuletzt erfolgreich geladene Datensatz wird angezeigt.",
+    "checkAgain": "Erneut prüfen",
+    "referenceMissing": "Einige Aktionsreferenzen sind nicht verfügbar",
+    "referenceDetail": "On-Chain-Stimmen und Aktions-IDs bleiben verfügbar. Fehlende Titel und Begründungen werden auf den Karten angezeigt.",
+    "recordUnavailable": "Abstimmungsverlauf nicht verfügbar",
+    "emptyDetail": "Dieser Datensatz enthält keine berechtigten Governance-Aktionen. Aktionen, bei denen dieser DRep nicht abgestimmt hat, würden trotzdem aufgeführt."
   }
 }

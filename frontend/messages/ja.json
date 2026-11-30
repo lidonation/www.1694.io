@@ -1335,11 +1335,13 @@
       "thresholdUnavailable": "しきい値を取得できません",
       "infoThreshold": "情報アクションにしきい値はありません",
       "unavailable": "集計を取得できません",
-      "bootstrap": "集計対象外：このアクションはDRepの票が数えられる前のブートストラップ段階で決定されました。"
+      "bootstrap": "集計対象外：このアクションはDRepの票が数えられる前のブートストラップ段階で決定されました。",
+      "retry": "集計を再取得",
+      "checking": "集計を確認中…"
     },
     "withContext": "{label}: {context}",
     "notVotedYetDetail": "このDRepはこのアクションにまだ投票していません。投票は受付中です。",
-    "noVoteRecordedDetail": "このアクションに対するこのDRepの投票記録はありません。アクションの状態は不明です。"
+    "noVoteRecordedDetail": "このアクションに対するこのDRepの投票は記録されていません。ステータスが不明のため、投票が受付中か終了しているかはわかりません。"
   },
   "timeline": {
     "heading": "Timeline",
@@ -1498,5 +1500,23 @@
     "emptyDetail": "この表示に一致するガバナンスアクションはありません。絞り込みを変更して履歴を確認してください。",
     "recordUnavailable": "終了したアクションの履歴を取得できません。件数は推定していません。",
     "noClosedActions": "このDRepの登録期間中に終了したアクションはありません。"
+  },
+  "votesRecovery": {
+    "empty": "対象となるガバナンスアクションはありません",
+    "noMatches": "このフィルターに一致するアクションはありません",
+    "noMatchesDetail": "フィルターを変更するか解除して、対象の記録を表示してください。",
+    "clearFilters": "フィルターを解除",
+    "firstPage": "最初のページへ",
+    "checking": "更新を確認しています…",
+    "checkingShort": "確認中…",
+    "refreshFailed": "投票記録を更新できませんでした",
+    "stale": "この投票記録は古い可能性があります",
+    "freshnessUnknown": "更新状況は不明です",
+    "retained": "最後に正常に取得した記録を表示しています。",
+    "checkAgain": "もう一度確認",
+    "referenceMissing": "一部のアクションの参照情報を取得できません",
+    "referenceDetail": "オンチェーンの投票とアクションIDは引き続き表示されます。取得できないタイトルや投票理由は各カードに表示されます。",
+    "recordUnavailable": "投票記録を取得できません",
+    "emptyDetail": "この記録には対象となるガバナンスアクションがありません。このDRepが投票していない対象アクションも、存在する場合は表示されます。"
   }
 }

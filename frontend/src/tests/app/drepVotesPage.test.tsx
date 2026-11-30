@@ -203,7 +203,7 @@ test('failed filter keeps successful rows and unfiltered totals for scoped recov
     />,
   );
   expect(
-    await screen.findByText('Could not load governance actions'),
+    await screen.findByText('Could not refresh the voting record'),
   ).toBeInTheDocument();
   expect(
     screen.getByRole('article', { name: 'Governance action 10' }),
@@ -289,4 +289,138 @@ test('the reset-styled actions list retains list semantics in Safari', () => {
     'role',
     'list',
   );
+});
+
+test('server outage is visible without eager retry; a successful deduplicated retry restores heading focus', async () => {
+  nav.params = 'page=1';
+  let finish: (value: unknown) => void;
+  get.mockImplementation(
+    () =>
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+  );
+  show(
+    <VotesTab
+      drepId={VOTES_DREP}
+      opening={{ request: 'page=1', failed: true, rationales: {} }}
+    />,
+  );
+  expect(
+    screen.getByRole('heading', { name: 'Could not load governance actions' }),
+  ).toBeInTheDocument();
+  expect(get).not.toHaveBeenCalled();
+  const retry = screen.getByRole('button', { name: 'Try again' });
+  retry.focus();
+  fireEvent.click(retry);
+  fireEvent.click(retry);
+  await waitFor(() => expect(get).toHaveBeenCalledTimes(1));
+  await act(async () => finish({ data: votesPage() }));
+  await waitFor(() =>
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Votes' }),
+    ).toHaveFocus(),
+  );
+});
+
+test('obsolete list responses cannot replace the selected page or steal select focus', async () => {
+  nav.params = 'page=1';
+  const pending: { resolve: (value: unknown) => void; signal: AbortSignal }[] =
+    [];
+  get.mockImplementation(
+    (_path, config) =>
+      new Promise((resolve) =>
+        pending.push({ resolve, signal: config!.signal as AbortSignal }),
+      ),
+  );
+  const view = show(
+    <VotesTab
+      drepId={VOTES_DREP}
+      opening={{ request: 'other', rationales: {} }}
+    />,
+  );
+  await waitFor(() => expect(pending).toHaveLength(1));
+  nav.params = 'vote=no&page=2';
+  view.rerenderContent(
+    <VotesTab
+      drepId={VOTES_DREP}
+      opening={{ request: 'other', rationales: {} }}
+    />,
+  );
+  await waitFor(() => expect(pending).toHaveLength(2));
+  expect(pending[0].signal.aborted).toBe(true);
+  const select = screen.getByRole('combobox', { name: 'Vote' });
+  select.focus();
+  const second = votesPage(2);
+  second.data.forEach((row) => (row.rationale = null));
+  await act(async () => pending[1].resolve({ data: second }));
+  await screen.findByRole('article', { name: 'Governance action 5' });
+  await act(async () => pending[0].resolve({ data: votesPage(3) }));
+  expect(
+    screen.getByRole('article', { name: 'Governance action 5' }),
+  ).toBeInTheDocument();
+  expect(
+    screen.queryByRole('article', { name: 'Governance action 10' }),
+  ).toBeNull();
+  expect(select).toHaveFocus();
+});
+
+test('checking a stale target uses a new atomic page without re-entering target focus', async () => {
+  const action = voteActionId(5);
+  nav.params = `action=${action}`;
+  const page = { ...votesPage(2), updatedAt: '2020-01-01T00:00:00Z' };
+  const location = {
+    actionId: action,
+    found: true as const,
+    currentPage: 2,
+    itemsPerPage: 5 as const,
+    page,
+  };
+  show(
+    <VotesTab
+      drepId={VOTES_DREP}
+      opening={{
+        request: `action=${action}`,
+        location,
+        rationales: {
+          [rationaleKey(
+            page.data[0].rationale!.url,
+            page.data[0].rationale!.hash,
+          )]: { body: { comment: 'Existing reason' } },
+        },
+      }}
+    />,
+  );
+  await waitFor(() =>
+    expect(
+      screen.getByRole('article', { name: 'Governance action 5' }),
+    ).toHaveFocus(),
+  );
+  let finish: (value: unknown) => void;
+  get.mockImplementation(
+    () =>
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Check again' }));
+  const select = screen.getByRole('combobox', { name: 'Vote' });
+  select.focus();
+  await act(async () =>
+    finish({
+      data: {
+        ...location,
+        page: { ...page, updatedAt: new Date().toISOString() },
+      },
+    }),
+  );
+  expect(select).toHaveFocus();
+  expect(
+    get.mock.calls.filter(([path]) => String(path).endsWith('/locate')),
+  ).toHaveLength(1);
+  expect(
+    get.mock.calls.filter(([path]) =>
+      String(path).endsWith('/gov-actions-votes'),
+    ),
+  ).toHaveLength(0);
 });

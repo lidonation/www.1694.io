@@ -10,9 +10,10 @@ export function useGetVoteRationale(
 ) {
   const { data, isFetching, error, refetch } = useQuery({
     queryKey: [QUERY_KEYS.getVoteRationaleKey, anchor?.url, anchor?.hash],
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const response = await axiosInstance.get('/dreps/vote-rationale', {
         params: anchor,
+        signal,
       });
       return response.data;
     },
@@ -26,6 +27,6 @@ export function useGetVoteRationale(
     metadata: data,
     isMetadataLoading: isFetching && data === undefined,
     metadataError: error ? 'Vote rationale unavailable' : null,
-    retry: () => void refetch(),
+    retry: () => void refetch({ cancelRefetch: false }),
   };
 }

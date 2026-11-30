@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { focusRing } from '@/components/ui/classes';
 import { useLocale, useTranslations } from 'next-intl';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -37,8 +38,10 @@ const Paragraph = ({ children }: { children?: React.ReactNode }) => (
 function RationaleContent({
   rationale,
   fileUrl,
+  onRetry,
 }: {
   rationale: Rationale;
+  onRetry: () => void;
   fileUrl: string | null;
 }) {
   const t = useTranslations('governanceReference');
@@ -55,7 +58,7 @@ function RationaleContent({
       <div className="flex min-w-0 flex-col gap-2">
         <p className="type-body-small">{t('rationaleFailed')}</p>
         <div className="flex flex-wrap items-center gap-4">
-          <Button variant="secondary" onClick={rationale.retry}>
+          <Button variant="secondary" onClick={onRetry}>
             {t('tryAgain')}
           </Button>
           {fileUrl ? (
@@ -139,13 +142,36 @@ export function VoteRationale({
   const t = useTranslations('governanceReference');
   const rationale = useRationale(anchor, initialMetadata);
   const [expanded, setExpanded] = useState(initiallyExpanded);
+  const root = useRef<HTMLDivElement>(null);
+  const restoreFocus = useRef(false);
+  useEffect(() => {
+    if (rationale.state !== 'loading' && restoreFocus.current) {
+      restoreFocus.current = false;
+      if (document.activeElement === document.body) {
+        const target =
+          rationale.state === 'failed'
+            ? root.current?.querySelector('button')
+            : root.current;
+        target?.focus();
+      }
+    }
+  }, [rationale.state]);
+  const retry = () => {
+    restoreFocus.current =
+      root.current?.contains(document.activeElement) ?? false;
+    if (rationale.state === 'failed') rationale.retry();
+  };
   if (rationale.state === 'none')
     return (
       <p className="type-body-small text-text-secondary">{t('noRationale')}</p>
     );
   const ready = rationale.state === 'ready';
   return (
-    <div className="bg-surface-sunken rounded-large flex min-w-0 flex-col gap-2 p-4">
+    <div
+      ref={root}
+      tabIndex={-1}
+      className={`bg-surface-sunken rounded-large flex min-w-0 flex-col gap-2 p-4 ${focusRing}`}
+    >
       <p className="type-caption text-text-secondary">
         <span className="type-caption-strong text-text-primary">
           {t('rationale')}
@@ -162,7 +188,11 @@ export function VoteRationale({
           {rationale.text}
         </p>
       ) : (
-        <RationaleContent rationale={rationale} fileUrl={fileUrl} />
+        <RationaleContent
+          rationale={rationale}
+          fileUrl={fileUrl}
+          onRetry={retry}
+        />
       )}
       {ready ? (
         <div>

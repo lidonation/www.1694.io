@@ -1,6 +1,12 @@
 'use client';
 
-import { useEffect, useRef, type ReactNode, type RefObject } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
@@ -19,12 +25,16 @@ import {
 } from '@/lib/drepVotes';
 import { locateDRepGovAction } from '@/services/requests/getDRepGovActionsVotes';
 import { GovernanceReferenceCard } from '@/components/governance/GovernanceReferenceCard';
-import { GovernanceTallyRows } from '@/components/governance/GovernanceTallyRows';
+import { GovernanceTallyRecovery } from '@/components/governance/GovernanceTallyRecovery';
 import { SelectButton } from '@/components/ui/SelectButton';
 import { Pagination } from '@/components/ui/Pagination';
 import { NetworkLabel } from '@/components/ui/NetworkLabel';
 import { StatePanel } from '@/components/ui/StatePanel';
 import { Skeleton } from '@/components/ui/LoadingPlaceholder';
+import { Alert } from '@/components/ui/Alert';
+import { Button } from '@/components/ui/Button';
+import { focusRing } from '@/components/ui/classes';
+import { votesFreshness } from '@/lib/votesFreshness';
 import { DateValue } from '@/components/formatting/Values';
 import {
   DREP_VOTES_PAGE_SIZE,
@@ -39,18 +49,33 @@ export function VotesTab({
   drepId: string;
   opening: VotesOpening;
 }) {
+  const recoveryFocus = useRef(false);
+  const tab = useRef<HTMLDivElement>(null);
   const params = useSearchParams();
   const state = readVotesState(new URLSearchParams(params.toString()));
   const seed = opening.request === votesRequest(state) ? opening : undefined;
-  return state.action ? (
-    <TargetVotes
-      key={`${drepId}:${state.action}`}
-      drepId={drepId}
-      state={state}
-      opening={seed}
-    />
-  ) : (
-    <ListVotes key={drepId} drepId={drepId} state={state} opening={seed} />
+  useEffect(() => {
+    if (!state.action && recoveryFocus.current) {
+      recoveryFocus.current = false;
+      tab.current?.querySelector<HTMLElement>('[role="combobox"]')?.focus();
+    }
+  }, [state.action]);
+  return (
+    <div ref={tab}>
+      {state.action ? (
+        <TargetVotes
+          key={`${drepId}:${state.action}`}
+          drepId={drepId}
+          state={state}
+          opening={seed}
+          onRecordRecovery={() => {
+            recoveryFocus.current = true;
+          }}
+        />
+      ) : (
+        <ListVotes key={drepId} drepId={drepId} state={state} opening={seed} />
+      )}
+    </div>
   );
 }
 
@@ -68,14 +93,17 @@ function ListVotes({
     state.page,
     DREP_VOTES_PAGE_SIZE,
     state.filters,
-    { initialData: opening?.page },
+    { initialData: opening?.page, enabled: !opening?.failed },
   );
   return (
     <VotesComposition
       state={state}
       data={query.govActions}
       busy={query.isGovActionsFetching}
-      error={Boolean(query.govActionsError)}
+      error={
+        Boolean(query.govActionsError) ||
+        Boolean(opening?.failed && !query.govActions)
+      }
       retry={() => void query.retryGovActions({ cancelRefetch: false })}
       rationales={opening?.rationales}
       placeholder={query.isPlaceholderData}
@@ -87,10 +115,12 @@ function TargetVotes({
   drepId,
   state,
   opening,
+  onRecordRecovery,
 }: {
   drepId: string;
   state: VotesState;
   opening?: VotesOpening;
+  onRecordRecovery: () => void;
 }) {
   const path = usePathname();
   const focused = useRef(false);
@@ -111,6 +141,7 @@ function TargetVotes({
     gcTime: 0,
     retry: false,
     refetchOnWindowFocus: false,
+    enabled: !opening?.failed,
   });
   const location = query.data;
   const page = location?.found ? location.page : undefined;
@@ -151,14 +182,12 @@ function TargetVotes({
       state={{ ...state, filters: {}, page: page?.currentPage ?? state.page }}
       data={page}
       busy={query.isFetching}
-      error={query.isError}
-      retry={() => {
-        focused.current = false;
-        void query.refetch({ cancelRefetch: false });
-      }}
+      error={query.isError || Boolean(opening?.failed && !location)}
+      retry={() => void query.refetch({ cancelRefetch: false })}
       rootRef={root}
       target={action}
       absent={location?.found === false}
+      onRecordRecovery={onRecordRecovery}
       rationales={opening?.rationales}
     />
   );
@@ -175,6 +204,7 @@ export interface VotesCompositionProps {
   placeholder?: boolean;
   rationales?: Record<string, unknown>;
   recovery?: ReactNode;
+  onRecordRecovery?: () => void;
   rootRef?: RefObject<HTMLElement | null>;
 }
 
@@ -190,6 +220,7 @@ export function VotesComposition({
   placeholder,
   rationales = {},
   recovery,
+  onRecordRecovery,
   rootRef,
 }: VotesCompositionProps) {
   const localRoot = useRef<HTMLElement>(null);
@@ -198,6 +229,34 @@ export function VotesComposition({
     root.current?.setAttribute('data-votes-hydrated', 'true');
   }, [root]);
   const t = useTranslations('votesTab');
+  const r = useTranslations('votesRecovery');
+  const [now, setNow] = useState(Date.now);
+  const recoveryFocus = useRef(false);
+  const retrying = useRef(false);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 60_000);
+    return () => clearInterval(timer);
+  }, []);
+  useEffect(() => {
+    if (busy) return;
+    retrying.current = false;
+    if (recoveryFocus.current) {
+      recoveryFocus.current = false;
+      if (document.activeElement === document.body)
+        root.current
+          ?.querySelector<HTMLElement>('[data-votes-heading]')
+          ?.focus();
+    }
+  }, [busy, data, error, root]);
+  const checkAgain = () => {
+    if (busy || retrying.current) return;
+    retrying.current = true;
+    recoveryFocus.current =
+      root.current?.contains(document.activeElement) ?? false;
+    retry();
+  };
+  const focusFilter = () =>
+    root.current?.querySelector<HTMLElement>('[role="combobox"]')?.focus();
   const labels = useTranslations('governanceReference');
   const timeline = useTranslations('timeline');
   const path = usePathname();
@@ -249,19 +308,64 @@ export function VotesComposition({
     );
   const rows = data?.data ?? [];
   const current = !placeholder && data;
+  const freshness = votesFreshness(data, now);
+  const filtered = Object.keys(state.filters).length > 0;
+  const pageEnd = Boolean(
+    current && rows.length === 0 && state.page > Math.max(1, data.totalPages),
+  );
+  const noMatches = Boolean(
+    current && rows.length === 0 && !pageEnd && filtered,
+  );
+  const referenceMissing = rows.some((row) => {
+    const reference = drepVoteReference(row);
+    return !reference.found || !reference.title;
+  });
   let countText = t('loading');
-  if (!busy) {
-    if (error || absent) countText = t('countUnavailable');
-    else if (data) countText = t('count', { count: data.totalItems });
+  if (data) {
+    const notices = [t('count', { count: data.totalItems })];
+    if (busy) notices.push(r('checking'));
+    else {
+      if (error) notices.push(r('refreshFailed'));
+      if (freshness === 'stale') notices.push(r('stale'));
+      if (freshness === 'unknown') notices.push(r('freshnessUnknown'));
+      if (referenceMissing) notices.push(r('referenceMissing'));
+      if (!data.totals) notices.push(r('recordUnavailable'));
+      if (current && rows.length === 0) {
+        if (pageEnd) notices.push(t('pageUnavailable'));
+        else if (noMatches) notices.push(r('noMatches'));
+        else notices.push(r('empty'));
+      }
+    }
+    countText = notices.join(' · ');
+  } else if (error || absent) {
+    let failure = t('failed');
+    if (target) failure = t('lookupFailed');
+    if (absent) failure = t('actionUnavailable');
+    countText = `${t('countUnavailable')} · ${failure}`;
+  }
+  let emptyTitle = r('empty');
+  let emptyDetail = r('emptyDetail');
+  if (noMatches) {
+    emptyTitle = r('noMatches');
+    emptyDetail = r('noMatchesDetail');
+  }
+  if (pageEnd) {
+    emptyTitle = t('pageUnavailable');
+    emptyDetail = t('pageUnavailableDetail');
   }
   let panel = recovery;
   if (panel === undefined) {
-    if (error)
+    if (error && !data)
       panel = (
         <StatePanel
           title={t(target ? 'lookupFailed' : 'failed')}
           actions={[
-            { children: t('retry'), variant: 'secondary', onClick: retry },
+            {
+              children: busy ? r('checkingShort') : t('retry'),
+              variant: 'secondary',
+              disabled: busy,
+              onClick: checkAgain,
+            },
           ]}
         >
           {t('failedDetail')}
@@ -275,10 +379,13 @@ export function VotesComposition({
             {
               children: t('showRecord'),
               variant: 'secondary',
-              onClick: () =>
+              onClick: () => {
+                onRecordRecovery?.();
+                focusFilter();
                 router.push(votesHref(path, { page: 1, filters: {} }), {
                   scroll: false,
-                }),
+                });
+              },
             },
           ]}
         >
@@ -288,23 +395,36 @@ export function VotesComposition({
     else if (!busy && current && rows.length === 0)
       panel = (
         <StatePanel
-          title={t(data.totalItems > 0 ? 'pageUnavailable' : 'empty')}
+          title={emptyTitle}
           actions={
-            data.totalItems > 0
+            pageEnd || noMatches
               ? [
                   {
-                    children: t('firstPage'),
+                    children: pageEnd ? r('firstPage') : r('clearFilters'),
                     variant: 'secondary',
-                    onClick: () => router.push(href(1), { scroll: false }),
+                    onClick: () => {
+                      focusFilter();
+                      router.push(
+                        pageEnd
+                          ? href(1)
+                          : votesHref(path, { page: 1, filters: {} }),
+                        { scroll: false },
+                      );
+                    },
                   },
                 ]
               : []
           }
         >
-          {t(data.totalItems > 0 ? 'pageUnavailableDetail' : 'emptyDetail')}
+          {emptyDetail}
         </StatePanel>
       );
   }
+  const warning = data && (busy || error || freshness !== 'current');
+  let warningTitle = r('freshnessUnknown');
+  if (freshness === 'stale') warningTitle = r('stale');
+  if (error) warningTitle = r('refreshFailed');
+  if (busy) warningTitle = r('checking');
   return (
     <section
       ref={root}
@@ -320,13 +440,52 @@ export function VotesComposition({
         ) : null}
         <p className="type-caption text-text-secondary">{update}</p>
       </div>
-      <h2 className="type-title-md">{t('title')}</h2>
+      <h2
+        tabIndex={-1}
+        data-votes-heading=""
+        className={`type-title-md ${focusRing}`}
+      >
+        {t('title')}
+      </h2>
+      {warning ? (
+        <Alert kind="warning" announce={false} title={warningTitle}>
+          <span>
+            {r('retained')} {update}
+          </span>{' '}
+          <Button variant="text" disabled={busy} onClick={checkAgain}>
+            {busy ? r('checkingShort') : r('checkAgain')}
+          </Button>
+        </Alert>
+      ) : null}
+      {referenceMissing ? (
+        <Alert kind="warning" announce={false} title={r('referenceMissing')}>
+          {r('referenceDetail')}
+        </Alert>
+      ) : null}
       <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
         <aside
           className="flex min-w-0 flex-col gap-4 lg:col-start-2 lg:row-start-1"
           aria-label={t('record')}
         >
-          <VotingRecord data={data} />
+          {!data && busy && !error ? (
+            <div
+              data-record-loading=""
+              aria-busy="true"
+              className="border-border-subtle bg-surface-raised rounded-large flex flex-col gap-4 border p-5"
+            >
+              <h3 className="type-title-sm">{t('record')}</h3>
+              <Skeleton className="h-5 w-3/4" />
+              <Skeleton className="h-8 w-full" />
+              <Skeleton className="h-20 w-full" />
+            </div>
+          ) : (
+            <VotingRecord data={data} />
+          )}
+          {data && !data.totals ? (
+            <Button variant="secondary" disabled={busy} onClick={checkAgain}>
+              {busy ? r('checkingShort') : r('checkAgain')}
+            </Button>
+          ) : null}
           <div className="border-border-subtle bg-surface-raised rounded-large hidden flex-col gap-3 border p-5 lg:flex">
             <h3 className="type-title-sm">{t('where')}</h3>
             <p className="type-body-small text-text-secondary">
@@ -385,7 +544,20 @@ export function VotesComposition({
             data-votes-results=""
           >
             {panel}
-            {!data && busy ? <Skeleton className="h-80 w-full" /> : null}
+            {!data && busy && !error
+              ? Array.from({ length: DREP_VOTES_PAGE_SIZE }, (_, index) => (
+                  <div
+                    key={index}
+                    data-votes-skeleton=""
+                    className="border-border-subtle bg-surface-raised rounded-large flex flex-col gap-4 border p-5"
+                  >
+                    <Skeleton className="h-5 w-1/3" />
+                    <Skeleton className="h-8 w-3/4" />
+                    <Skeleton className="h-12 w-full" />
+                    <Skeleton className="h-20 w-full" />
+                  </div>
+                ))
+              : null}
             <ol
               role="list"
               className="flex min-w-0 list-none flex-col gap-4 p-0"
@@ -410,7 +582,8 @@ export function VotesComposition({
                       }
                       rationaleExpanded={target === reference.id}
                       tally={
-                        <GovernanceTallyRows
+                        <GovernanceTallyRecovery
+                          proposalId={action.proposal_id}
                           tally={action}
                           infoAction={reference.type === 'info_action'}
                           muted={muted}
@@ -449,6 +622,7 @@ export function VotesComposition({
 }
 
 export function VotingRecord({ data }: { data?: DRepGovActionsVotes }) {
+  const r = useTranslations('votesRecovery');
   const t = useTranslations('votesTab');
   const format = useFormatter();
   const totals = data?.totals;
@@ -510,9 +684,12 @@ export function VotingRecord({ data }: { data?: DRepGovActionsVotes }) {
         </>
       )}
       {!totals && (
-        <p className="type-body-small text-text-secondary">
-          {t('recordUnavailable')}
-        </p>
+        <>
+          <p className="type-body-strong">{r('recordUnavailable')}</p>
+          <p className="type-body-small text-text-secondary">
+            {t('recordUnavailable')}
+          </p>
+        </>
       )}
     </div>
   );

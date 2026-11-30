@@ -95,5 +95,6 @@ test('failure and confirmed absence remain different; no invented summary', asyn
   expect(await getPublicVotes(id, { page: 1, filters: {} })).toEqual({
     request: 'page=1',
     rationales: {},
+    failed: true,
   });
 });

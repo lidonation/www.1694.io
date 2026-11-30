@@ -1335,11 +1335,13 @@
       "thresholdUnavailable": "threshold unavailable",
       "infoThreshold": "no threshold for info actions",
       "unavailable": "Tally unavailable",
-      "bootstrap": "Not counted: this action was decided in the bootstrap phase, before DRep votes counted."
+      "bootstrap": "Not counted: this action was decided in the bootstrap phase, before DRep votes counted.",
+      "retry": "Try tally again",
+      "checking": "Checking tally…"
     },
     "withContext": "{label}: {context}",
     "notVotedYetDetail": "This DRep has not voted on this action yet. Voting is still open.",
-    "noVoteRecordedDetail": "No vote is recorded for this DRep on this action. The action’s status is unknown."
+    "noVoteRecordedDetail": "No vote is recorded for this DRep on this action. Its status is unknown; voting may be open or closed."
   },
   "timeline": {
     "heading": "Timeline",
@@ -1498,5 +1500,23 @@
     "emptyDetail": "No governance actions match this view. Change the filters to explore the record.",
     "recordUnavailable": "The closed-action record is unavailable. No counts have been inferred.",
     "noClosedActions": "No actions closed while this DRep was registered."
+  },
+  "votesRecovery": {
+    "empty": "No eligible governance actions",
+    "noMatches": "No actions match these filters",
+    "noMatchesDetail": "Try different filters or clear them to show the eligible record.",
+    "clearFilters": "Clear filters",
+    "firstPage": "Go to the first page",
+    "checking": "Checking for updates…",
+    "checkingShort": "Checking…",
+    "refreshFailed": "Could not refresh the voting record",
+    "stale": "This voting record may be out of date",
+    "freshnessUnknown": "Freshness is unknown",
+    "retained": "Showing the last successful record.",
+    "checkAgain": "Check again",
+    "referenceMissing": "Some action references are unavailable",
+    "referenceDetail": "Chain-backed votes and action IDs remain available. Missing titles and rationales are shown on their cards.",
+    "recordUnavailable": "Voting record unavailable",
+    "emptyDetail": "There are no eligible governance actions in this record. Actions this DRep has not voted on would still be listed."
   }
 }

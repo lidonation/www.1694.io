@@ -25,9 +25,15 @@ export const useGetDRepGovActionsVotesQuery = (
       perPage,
       filters,
     ],
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const cip105Id = convertDrepPhraseToCIP105(voterId);
-      return await getDRepGovActionsVotes(cip105Id, page, perPage, filters);
+      return await getDRepGovActionsVotes(
+        cip105Id,
+        page,
+        perPage,
+        filters,
+        signal,
+      );
     },
     initialData: options.initialData,
     placeholderData: (previous, old) =>
