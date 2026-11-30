@@ -1,0 +1,66 @@
+{
+  "width": 375,
+  "samples": [
+    {
+      "firstList": 3494.899999976158,
+      "figures": 3495
+    },
+    {
+      "firstList": 3760.899999976158,
+      "figures": 4764.800000011921
+    },
+    {
+      "firstList": 3756,
+      "figures": 3756
+    },
+    {
+      "firstList": 4751.899999976158,
+      "figures": 4752.099999964237
+    },
+    {
+      "firstList": 3791.300000011921,
+      "figures": 3791.300000011921
+    },
+    {
+      "firstList": 3687.600000023842,
+      "figures": 3687.600000023842
+    },
+    {
+      "firstList": 3739.600000023842,
+      "figures": 4739.699999988079
+    },
+    {
+      "firstList": 3772.300000011921,
+      "figures": 3772.300000011921
+    },
+    {
+      "firstList": 3749.699999988079,
+      "figures": 3749.699999988079
+    },
+    {
+      "firstList": 3777.699999988079,
+      "figures": 3777.800000011921
+    },
+    {
+      "firstList": 3739.2999999523163,
+      "figures": 3739.2999999523163
+    }
+  ],
+  "firstNavigation": {
+    "firstList": 3494.899999976158,
+    "figures": 3495
+  },
+  "warm": {
+    "listP50": 3756,
+    "listP95": 4751.899999976158,
+    "figuresP50": 3772.300000011921,
+    "figuresP95": 4764.800000011921
+  },
+  "conditions": {
+    "browser": "Electron 150.0.7871.250",
+    "listDelayMs": 80,
+    "figuresDelayMs": 250,
+    "network": "loopback, unlimited bandwidth, artificial response delay, no CPU throttle",
+    "concurrency": 1
+  }
+}

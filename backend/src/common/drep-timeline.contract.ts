@@ -36,6 +36,16 @@ export interface TimelineSummary {
   };
 }
 
+export interface TimelineFiguresResponse {
+  summary: TimelineSummary;
+  network: string;
+  canonicalDrepId: string;
+  sourceRevision: string;
+  sourceUpdatedAt: string | null;
+  epoch: number;
+  coverage: 'unknown';
+}
+
 /** Derived at a proved epoch boundary, not a transaction/certificate. */
 export interface StakeChangeFields {
   stake_address: string;
