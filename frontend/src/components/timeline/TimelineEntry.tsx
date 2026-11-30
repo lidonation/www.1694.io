@@ -1,0 +1,391 @@
+'use client';
+
+import { useId, useRef, useState, type ReactNode } from 'react';
+import { useTranslations } from 'next-intl';
+import { Button as UiButton } from '@ui-sdk/react/button';
+import type { DelegationTarget } from '../../../../backend/src/common/drep-timeline.contract';
+import type { TimelineApiEntry } from '../../../types/drep-timeline';
+import {
+  AdaAmount,
+  DateValue,
+  TimeOfDay,
+} from '@/components/formatting/Values';
+import { GovernanceReferenceCompact } from '@/components/governance/GovernanceReferenceCompact';
+import { ExplorerLink } from '@/components/ui/ExternalLink';
+import { Link } from '@/components/ui/Link';
+import { cx, focusRing, outlinedControl } from '@/components/ui/classes';
+import { accountDestinations } from '@/components/layout/header.types';
+import { timelineVoteReference } from '@/lib/governanceReference';
+import type { TimelineVoteSource } from '@/lib/governanceReference.types';
+import { lovelaceAdaValue } from '@/lib/valueFormatters';
+import {
+  isTimelineDelegation,
+  orderedBundleMembers,
+  timelineNoteId,
+} from '@/lib/timeline';
+import { sourceLanguage } from '@/lib/sourceLanguage';
+import { profileTabPath } from '@/lib/profileTabs';
+import { SignedAdaAmount } from './SignedAdaAmount';
+
+export interface TimelineDRep {
+  id: string;
+  name: string;
+}
+export interface TimelineEntryProps {
+  entry: TimelineApiEntry;
+  drepId: string;
+  chainEpoch?: number | null;
+  drep?: TimelineDRep;
+  showAllTimes?: boolean;
+}
+const short = (value: string) =>
+  value.length > 30 ? `${value.slice(0, 16)}…${value.slice(-10)}` : value;
+const BUNDLE_PAGE_SIZE = 10;
+const PROFILE_TITLES = new Map([
+  ['registration', 'registered'],
+  ['retirement', 'retired'],
+  ['profile_claim', 'claimed'],
+]);
+
+export function DelegationContext({
+  target,
+  leaving,
+}: {
+  target?: DelegationTarget;
+  leaving: boolean;
+}) {
+  const t = useTranslations('timeline');
+  if (!target || target.kind === 'unknown') return null;
+  if (target.kind === 'none') return <p>{t(leaving ? 'stopped' : 'first')}</p>;
+  if (!('id' in target)) return null;
+  let name = t(target.kind === 'always_abstain' ? 'abstain' : 'noConfidence');
+  if (target.kind === 'drep') name = target.name || short(target.id);
+  return (
+    <p>
+      {t(leaving ? 'to' : 'from')}{' '}
+      <Link href={profileTabPath(target.id)}>{name}</Link>
+    </p>
+  );
+}
+
+export function TimelineSignedAmount({ entry }: { entry: TimelineApiEntry }) {
+  return (
+    <SignedAdaAmount
+      lovelace={
+        entry.type === 'stake_change' ? entry.deltaLovelace : entry.total_stake
+      }
+      negative={entry.type === 'undelegation'}
+    />
+  );
+}
+
+function DelegationBody({
+  entry,
+  compact = false,
+}: {
+  entry: TimelineApiEntry;
+  compact?: boolean;
+}) {
+  const t = useTranslations('timeline');
+  const leaving = entry.type === 'undelegation';
+  const changed = entry.type === 'stake_change';
+  const decreased = entry.deltaLovelace?.startsWith('-') ?? false;
+  let title = 'join';
+  if (leaving) title = 'leave';
+  if (changed) title = decreased ? 'decrease' : 'increase';
+  const address = entry.stake_address;
+  let context = null;
+  if (
+    changed &&
+    entry.stakeAfterLovelace !== null &&
+    entry.stakeAfterLovelace !== undefined
+  )
+    context = (
+      <p>
+        {t('now')}{' '}
+        <AdaAmount value={lovelaceAdaValue(entry.stakeAfterLovelace)} />
+      </p>
+    );
+  if (!changed)
+    context = (
+      <DelegationContext
+        target={leaving ? entry.to : entry.from}
+        leaving={leaving}
+      />
+    );
+  let addressLine = null;
+  if (address) {
+    let text: ReactNode = short(address);
+    if (compact)
+      text = (
+        <Link
+          href={accountDestinations.voter(address)}
+          aria-label={t('voterPageName', { address })}
+        >
+          {text}
+        </Link>
+      );
+    addressLine = (
+      <>
+        <p className="font-mono">{text}</p>
+        <p>
+          <TimelineSignedAmount entry={entry} />
+        </p>
+      </>
+    );
+  }
+  return (
+    <div className="type-body-small flex min-w-0 flex-col gap-2 wrap-anywhere">
+      {!compact ? <h4 className="type-label">{t(title)}</h4> : null}
+      {addressLine ?? <p>{t('notAvailable')}</p>}
+      {context}
+      {address && !compact ? (
+        <span className="inline-flex min-h-11 items-center">
+          <Link
+            href={accountDestinations.voter(address)}
+            aria-label={t('voterPageName', { address })}
+          >
+            {t('voterPage')}
+          </Link>
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
+export function TimelineDelegationBundle({
+  entry,
+}: {
+  entry: TimelineApiEntry;
+}) {
+  const t = useTranslations('timeline');
+  const [visible, setVisible] = useState(0);
+  const listId = useId();
+  const trigger = useRef<HTMLButtonElement>(null);
+  const list = useRef<HTMLUListElement>(null);
+  const members = orderedBundleMembers(entry.items ?? []);
+  const count = entry.count ?? members.length;
+  const collapse = () => {
+    if (list.current?.contains(document.activeElement))
+      trigger.current?.focus();
+    setVisible(0);
+  };
+  const memberLabel = (member: TimelineApiEntry) => {
+    if (member.type === 'undelegation') return 'left';
+    if (member.type === 'stake_change')
+      return member.deltaLovelace?.startsWith('-') ? 'decreased' : 'increased';
+    return 'joined';
+  };
+  const memberArrow = (member: TimelineApiEntry) => {
+    if (member.type === 'undelegation') return '↗';
+    if (member.type === 'stake_change') return '↕';
+    return '↙';
+  };
+  let net: ReactNode = null;
+  if (entry.netLovelace !== null && entry.netLovelace !== undefined)
+    net = (
+      <>
+        {' '}
+        · {t('net')} <SignedAdaAmount lovelace={entry.netLovelace} />
+      </>
+    );
+  return (
+    <div className="type-body-small flex min-w-0 flex-col gap-2">
+      <h4 className="type-label">{t('bundle', { count })}</h4>
+      <p>
+        {t('bundleSummary', {
+          joined: entry.joinedCount ?? 0,
+          left: entry.leftCount ?? 0,
+        })}
+        {entry.stakeChangeCount
+          ? ` · ${t('changedStake', { count: entry.stakeChangeCount })}`
+          : null}
+        {net}
+      </p>
+      <UiButton
+        ref={trigger}
+        aria-expanded={visible > 0}
+        aria-controls={listId}
+        onClick={() => (visible ? collapse() : setVisible(BUNDLE_PAGE_SIZE))}
+        className={cx('min-h-11 self-start underline', focusRing)}
+      >
+        {t('showAll', { count })}
+      </UiButton>
+      <ul
+        ref={list}
+        id={listId}
+        hidden={!visible}
+        className="border-border-subtle divide-border-subtle flex flex-col divide-y border-s ps-4"
+      >
+        {members.slice(0, visible).map((member) => (
+          <li key={member.id} className="py-3">
+            <p className="type-caption text-text-secondary">
+              <span aria-hidden="true">{memberArrow(member)}</span>
+              {t(memberLabel(member))}
+            </p>
+            <DelegationBody entry={member} compact />
+          </li>
+        ))}
+      </ul>
+      {visible > 0 && (
+        <div className="flex flex-wrap gap-3">
+          {visible < members.length ? (
+            <UiButton
+              className={cx('min-h-11 underline', focusRing)}
+              onClick={() => {
+                if (visible + BUNDLE_PAGE_SIZE >= members.length)
+                  trigger.current?.focus();
+                setVisible((value) => value + BUNDLE_PAGE_SIZE);
+              }}
+            >
+              {t('showMore', {
+                count: Math.min(BUNDLE_PAGE_SIZE, members.length - visible),
+              })}
+            </UiButton>
+          ) : null}
+          <UiButton
+            className={cx('min-h-11 underline', focusRing)}
+            onClick={() => {
+              trigger.current?.focus();
+              collapse();
+            }}
+          >
+            {t('showFewer')}
+          </UiButton>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function TimelineEntry({
+  entry,
+  drepId,
+  chainEpoch,
+  drep,
+  showAllTimes = false,
+}: TimelineEntryProps) {
+  const t = useTranslations('timeline');
+  const type = entry.type;
+  const vote = type === 'voting_activity';
+  const note = type === 'note';
+  const bundle = type === 'bundled_delegations';
+  const delegation = isTimelineDelegation(type);
+  const claim = type === 'profile_claim';
+  const profileTitle = t(PROFILE_TITLES.get(type ?? '') ?? 'updatedProfile');
+  let originKey = 'profileOrigin';
+  if (claim) originKey = 'claimOrigin';
+  if (delegation) originKey = 'delegationOrigin';
+  if (note) originKey = 'noteOrigin';
+  if (vote) originKey = 'voteOrigin';
+  const origin = t(originKey);
+  const reference = vote
+    ? timelineVoteReference(entry as TimelineVoteSource, chainEpoch)
+    : null;
+  const title = entry.title || entry.id;
+  const context = reference?.title || reference?.id || entry.id;
+  const body = () => {
+    if (reference)
+      return (
+        <GovernanceReferenceCompact
+          reference={reference}
+          drepId={drepId}
+          headingLevel={4}
+          linkContext={context}
+        />
+      );
+    if (note) {
+      let audience: ReactNode = null;
+      if (['delegators', 'myself', 'only_me'].includes(entry.visibility ?? ''))
+        audience = (
+          <p className="type-caption-strong">
+            {t(
+              entry.visibility === 'delegators' ? 'delegatorsOnly' : 'onlyYou',
+            )}
+          </p>
+        );
+      return (
+        <div className="flex min-w-0 flex-col gap-2">
+          {audience}
+          <h4
+            className="type-title-sm wrap-anywhere"
+            translate="no"
+            lang={sourceLanguage(title)}
+          >
+            {title}
+          </h4>
+          <p
+            className="type-body-small line-clamp-3 wrap-anywhere"
+            translate="no"
+            lang={sourceLanguage(entry.preview ?? '')}
+          >
+            {entry.preview}
+          </p>
+          <span className="inline-flex min-h-11 items-center">
+            <Link
+              href={`${profileTabPath(drepId, 'notes')}/${encodeURIComponent(timelineNoteId(entry.id))}`}
+              aria-label={t('readNoteName', { title })}
+            >
+              {t('readNote')}
+            </Link>
+          </span>
+        </div>
+      );
+    }
+    if (bundle) return <TimelineDelegationBundle entry={entry} />;
+    if (delegation) return <DelegationBody entry={entry} />;
+    return (
+      <div className="flex flex-col gap-2">
+        <h4 className="type-label">{profileTitle}</h4>
+        {!claim && entry.txHash && (
+          <span className="inline-flex min-h-11 items-center">
+            <ExplorerLink
+              kind="transaction"
+              id={entry.txHash}
+              label={t('transactionName', { event: profileTitle })}
+            >
+              {t('transaction')}
+            </ExplorerLink>
+          </span>
+        )}
+      </div>
+    );
+  };
+  return (
+    <li
+      data-entry-id={entry.id}
+      className="grid min-w-0 gap-3 py-4 md:grid-cols-[7.5rem_minmax(0,1fr)]"
+    >
+      <div className="type-caption text-text-secondary min-w-0">
+        <DateValue value={entry.timestamp} epoch={entry.epochNo} />
+      </div>
+      <div className="border-border-control before:bg-text-secondary relative min-w-0 border-s-2 ps-5 before:absolute before:-start-1.5 before:top-1.5 before:size-2.5 before:rounded-full">
+        <div
+          className={cx(
+            'min-w-0',
+            note &&
+              'bg-status-info-bg border-status-info rounded-small border-s-4 p-4',
+          )}
+        >
+          <p className="type-caption-strong text-text-secondary mb-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+            {origin}
+            {vote || showAllTimes ? (
+              <TimeOfDay value={entry.timestamp} />
+            ) : null}
+          </p>
+          {drep ? (
+            <p className="mb-2">
+              <Link
+                href={profileTabPath(drep.id)}
+                aria-label={t('viewDrep', { name: drep.name, id: drep.id })}
+              >
+                {drep.name}
+              </Link>
+            </p>
+          ) : null}
+          {body()}
+        </div>
+      </div>
+    </li>
+  );
+}

@@ -14,21 +14,28 @@ export function ReferenceLinks({
   reference,
   single = false,
   currentActionId,
+  context,
 }: {
   reference: GovernanceReference;
   single?: boolean;
   currentActionId?: string;
+  context?: string;
 }) {
   const t = useTranslations('governanceReference');
   const ui = useTranslations('ui');
   const { governance, link } = useExternalLinks();
-  if (!reference.found)
-    return reference.voteTxHash ? (
+  if (!reference.found) {
+    if (!reference.voteTxHash) return null;
+    const label = t('viewVoteTransaction');
+    return (
       <ExternalLink
         handoff={link('transaction', reference.voteTxHash)}
-        label={t('viewVoteTransaction')}
-      />
-    ) : null;
+        label={context ? t('withContext', { label, context }) : label}
+      >
+        {label}
+      </ExternalLink>
+    );
+  }
   const links = governance(reference.link, { single, currentActionId });
   const firstExternal = links.findIndex((handoff) => handoff.external);
   return links.map((handoff, index) => {
@@ -38,6 +45,15 @@ export function ReferenceLinks({
         index === firstExternal
           ? ui('viewExternalAction', { destination: handoff.destination })
           : handoff.destination;
-    return <ExternalLink key={handoff.href} handoff={handoff} label={label} />;
+    // The subject extends only the accessible name; the visible text stays short.
+    return (
+      <ExternalLink
+        key={handoff.href}
+        handoff={handoff}
+        label={context ? t('withContext', { label, context }) : label}
+      >
+        {label}
+      </ExternalLink>
+    );
   });
 }

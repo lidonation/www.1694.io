@@ -125,6 +125,14 @@ export class DrepController {
     return this.drepService.getSingleDrepViaVoterID(voterId);
   }
 
+  @Get(':voterId/activity/figures')
+  @Header('Cache-Control', 'public, no-cache')
+  getDrepActivityFigures(
+    @Param('voterId', new ZodValidationPipe(voterIdParam)) voterId: string,
+  ) {
+    return this.drepService.getDrepTimelineFigures(voterId);
+  }
+
   @Get(':voterId/activity')
   @UseGuards(OptionalJwtAuthGuard)
   @Header('Cache-Control', 'private, no-store')

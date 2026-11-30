@@ -60,3 +60,40 @@ describe('FilterChip', () => {
     await expectNoAxeViolations(container);
   });
 });
+
+test('toggle variant exposes a stable agent name and lets the URL owner supply its next pressed state', async () => {
+  const { ToggleFilterChip } = await import('@/components/ui/FilterChip');
+  const { createAgent } = await import('@ui-sdk/react/agent');
+  const agent = createAgent();
+  const onPressedChange = vi.fn();
+  const view = renderUi(
+    <ToggleFilterChip
+      label="Votes"
+      pressed
+      onPressedChange={onPressedChange}
+    />,
+  );
+  expect(screen.getByRole('button', { name: 'Votes' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  const entries = agent.snapshot();
+  expect(JSON.stringify(entries)).toContain('Votes');
+  fireEvent.click(screen.getByRole('button', { name: 'Votes' }));
+  expect(onPressedChange).toHaveBeenCalledWith(false);
+  expect(screen.getByRole('button', { name: 'Votes' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  view.rerender(
+    <ToggleFilterChip
+      label="Votes"
+      pressed={false}
+      onPressedChange={onPressedChange}
+    />,
+  );
+  expect(screen.getByRole('button', { name: 'Votes' })).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  );
+});
