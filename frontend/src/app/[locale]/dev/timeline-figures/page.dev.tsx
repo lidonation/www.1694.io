@@ -1,0 +1,69 @@
+'use client';
+import { useState } from 'react';
+import { TimelineFiguresLayout } from '@/components/molecules/TimelineFiguresLayout';
+import { useGetDRepTimelineQuery } from '@/hooks/useGetDRepTimelineQuery';
+import { Button } from '@/components/ui/Button';
+
+export default function TimelineFiguresVerification() {
+  const [filter, setFilter] = useState<string[] | undefined>();
+  const list = useGetDRepTimelineQuery('drep_always_abstain', filter);
+  return (
+    <div
+      data-list-ready={
+        !list.isDRepActivityLoading && !list.isInitialLoad
+          ? filter
+            ? 'filtered'
+            : 'all'
+          : 'loading'
+      }
+      className="bg-surface-page text-text-primary mx-auto max-w-6xl space-y-4 p-4"
+    >
+      <h1 className="type-title-md">Timeline figures verification</h1>
+      <nav aria-label="Profile tabs">
+        <a href="#profile">Profile</a> · <a href="#timeline">Timeline</a>
+      </nav>
+      <Button
+        variant="secondary"
+        onClick={() => setFilter(filter ? undefined : ['d'])}
+      >
+        Change filter
+      </Button>
+      <TimelineFiguresLayout
+        id="drep_always_abstain"
+        page={list.firstPage}
+        initialLoad={list.isInitialLoad}
+        error={list.isError}
+      >
+        {list.isInitialLoad ? (
+          <p>Loading list…</p>
+        ) : list.isError ? (
+          <p>List could not be loaded.</p>
+        ) : (
+          <>
+            <ol>
+              {list.epochs.map((epoch) => (
+                <li
+                  key={epoch.epochNo}
+                  className="border-border-subtle mb-4 rounded-md border p-4"
+                >
+                  Epoch {epoch.epochNo}
+                  <ul>
+                    {epoch.items.map((entry) => (
+                      <li key={entry.id}>{entry.id}</li>
+                    ))}
+                  </ul>
+                </li>
+              ))}
+            </ol>
+            {list.nextCursor && (
+              <Button onClick={() => list.setCursor(list.nextCursor!)}>
+                Load older activity
+              </Button>
+            )}
+          </>
+        )}
+      </TimelineFiguresLayout>
+      <p data-after-timeline>After the timeline</p>
+    </div>
+  );
+}

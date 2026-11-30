@@ -1,5 +1,3 @@
-import type { TimelineSummary } from '../../backend/src/common/drep-timeline.contract';
-
 export interface TimelineApiEntry {
   id: string;
   type?: string;
@@ -27,5 +25,5 @@ export interface DRepTimelinePage {
   updatedAt?: string | null;
   epoch?: number | null;
   chainEpoch?: number | null;
-  summary?: TimelineSummary;
+  figuresRevision?: string;
 }

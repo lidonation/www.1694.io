@@ -1,0 +1,126 @@
+import React from 'react';
+import { afterEach, expect, test, vi } from 'vitest';
+import { act, renderHook, waitFor } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { useGetDRepTimelineQuery } from '@/hooks/useGetDRepTimelineQuery';
+import { useGetDRepTimelineFiguresQuery } from '@/hooks/useGetDRepTimelineFiguresQuery';
+import { getDRepTimeline } from '@/services/requests/getDRepTimeline';
+import { getDRepTimelineFigures } from '@/services/requests/getDRepTimelineFigures';
+vi.mock('@/context/authContext', () => ({
+  useAuth: () => ({ isAuthenticated: false }),
+}));
+vi.mock('@/lib', () => ({ convertDrepPhraseToCIP105: (id: string) => id }));
+vi.mock('@/services/requests/getDRepTimeline', () => ({
+  getDRepTimeline: vi.fn(),
+}));
+vi.mock('@/services/requests/getDRepTimelineFigures', () => ({
+  getDRepTimelineFigures: vi.fn(),
+}));
+let client: QueryClient;
+afterEach(() => {
+  client?.clear();
+  vi.resetAllMocks();
+});
+const page = {
+  epochs: [{ epochNo: 609, items: [{ id: 'public' }] }],
+  nextCursor: '608',
+  prevCursor: null,
+  figuresRevision: '1',
+};
+const figures = {
+  summary: {
+    delegationChanges: {
+      joined: 1,
+      left: 0,
+      netLovelace: '1000000',
+      fromEpoch: 604,
+      toEpoch: 609,
+    },
+  },
+  network: 'preview',
+  canonicalDrepId: 'id:drep',
+  epoch: 609,
+  sourceRevision: '1',
+  sourceUpdatedAt: '2026-11-01T00:00:00Z',
+  coverage: 'unknown' as const,
+};
+function wrapper({ children }: { children: React.ReactNode }) {
+  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+}
+test('starts in parallel; a held figures promise cannot delay list/paging/filter changes', async () => {
+  client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  vi.mocked(getDRepTimeline).mockResolvedValue(page);
+  const held = Promise.withResolvers<typeof figures>();
+  vi.mocked(getDRepTimelineFigures).mockReturnValue(held.promise);
+  const { result, rerender } = renderHook(
+    ({ filter }: { filter: string[] }) => {
+      const list = useGetDRepTimelineQuery('drep', filter);
+      const stats = useGetDRepTimelineFiguresQuery(
+        'drep',
+        list.firstPage?.figuresRevision,
+      );
+      return { list, stats };
+    },
+    { initialProps: { filter: ['va'] }, wrapper },
+  );
+  await waitFor(() => expect(result.current.list.epochs).toHaveLength(1));
+  expect(getDRepTimelineFigures).toHaveBeenCalledTimes(1);
+  expect(result.current.stats.isPending).toBe(true);
+  act(() => result.current.list.setCursor('608'));
+  await waitFor(() => expect(getDRepTimeline).toHaveBeenCalledTimes(2));
+  rerender({ filter: ['n'] });
+  await waitFor(() => expect(getDRepTimeline).toHaveBeenCalledTimes(3));
+  expect(getDRepTimelineFigures).toHaveBeenCalledTimes(1);
+  await act(async () => held.resolve(figures));
+  await waitFor(() => expect(result.current.stats.data).toEqual(figures));
+});
+test('failure/retry affects figures only, and a newer list revision invalidates once', async () => {
+  client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  vi.mocked(getDRepTimeline).mockResolvedValue(page);
+  vi.mocked(getDRepTimelineFigures)
+    .mockRejectedValueOnce(Error('offline'))
+    .mockResolvedValueOnce(figures)
+    .mockResolvedValueOnce({ ...figures, sourceRevision: '2' });
+  const { result, rerender } = renderHook(
+    ({ revision }) => {
+      const list = useGetDRepTimelineQuery('drep');
+      const stats = useGetDRepTimelineFiguresQuery('drep', revision);
+      return { list, stats };
+    },
+    { initialProps: { revision: '1' }, wrapper },
+  );
+  await waitFor(() => expect(result.current.stats.isError).toBe(true));
+  await act(async () => {
+    await result.current.stats.refetch();
+  });
+  expect(getDRepTimeline).toHaveBeenCalledTimes(1);
+  await waitFor(() =>
+    expect(result.current.stats.data?.sourceUpdatedAt).toBe(
+      figures.sourceUpdatedAt,
+    ),
+  );
+  rerender({ revision: '2' });
+  await waitFor(() =>
+    expect(result.current.stats.data?.sourceRevision).toBe('2'),
+  );
+  expect(getDRepTimelineFigures).toHaveBeenCalledTimes(3);
+  rerender({ revision: '1' });
+  expect(getDRepTimelineFigures).toHaveBeenCalledTimes(3);
+});
+
+test('a changed revision generation refetches once even if its counter restarted', async () => {
+  client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const old = 'a'.repeat(32) + ':20',
+    fresh = 'b'.repeat(32) + ':0';
+  vi.mocked(getDRepTimelineFigures)
+    .mockResolvedValueOnce({ ...figures, sourceRevision: old })
+    .mockResolvedValueOnce({ ...figures, sourceRevision: fresh });
+  const { result, rerender } = renderHook(
+    ({ revision }) => useGetDRepTimelineFiguresQuery('drep', revision),
+    { initialProps: { revision: old }, wrapper },
+  );
+  await waitFor(() => expect(result.current.data?.sourceRevision).toBe(old));
+  rerender({ revision: fresh });
+  await waitFor(() => expect(result.current.data?.sourceRevision).toBe(fresh));
+  expect(getDRepTimelineFigures).toHaveBeenCalledTimes(2);
+});

@@ -1,4 +1,5 @@
 'use client';
+import { TimelineFiguresLayout } from './TimelineFiguresLayout';
 import { DateValue } from '@/components/formatting/Values';
 import React, { memo, useMemo } from 'react';
 import DrepTimelineWaterfall from './DrepTimelineWaterfall';
@@ -31,6 +32,8 @@ const DRepTimeline = ({ drep }: { drep: any }) => {
     [category],
   );
   const {
+    firstPage,
+    isError,
     epochs,
     isDRepActivityLoading,
     isInitialLoad,
@@ -103,89 +106,96 @@ const DRepTimeline = ({ drep }: { drep: any }) => {
         </div>
       </div>
 
-      {isInitialLoad ? (
-        <DRepTimelineLoader />
-      ) : (
-        <Fade
-          in={!isInitialLoad}
-          style={{ transformOrigin: 'top' }}
-          {...(!isInitialLoad ? { timeout: 400 } : {})}
-        >
-          <div className="flex w-full flex-col gap-2">
-            <Box className="flex w-full flex-col items-center gap-2">
-              <Box className="flex flex-col items-center">
-                {!hasPrevPage && epochs.length > 0 && (
-                  <Typography
-                    variant="body1"
-                    component="p"
-                    className="text-gray-500"
-                    sx={{ mb: 2 }}
-                  >
-                    You're all caught up!
-                  </Typography>
-                )}
-                {epochs.length > 0 && (
-                  <Typography
-                    variant="body1"
-                    component="p"
-                    className="text-sm"
-                    sx={{ mb: 2 }}
-                  >
-                    Showing results from{' '}
-                    <span className="font-semibold">
-                      {
-                        <DateValue
-                          value={oldestTime}
-                          epoch={lastEpoch?.epochNo}
-                        />
-                      }
-                    </span>{' '}
-                    to{' '}
-                    <span className="font-semibold">
-                      {
-                        <DateValue
-                          value={latestTime}
-                          epoch={firstEpoch?.epochNo}
-                        />
-                      }
-                    </span>
-                  </Typography>
-                )}
+      <TimelineFiguresLayout
+        id={drepid}
+        page={firstPage}
+        initialLoad={isInitialLoad}
+        error={isError}
+      >
+        {isInitialLoad ? (
+          <DRepTimelineLoader />
+        ) : (
+          <Fade
+            in={!isInitialLoad}
+            style={{ transformOrigin: 'top' }}
+            {...(!isInitialLoad ? { timeout: 400 } : {})}
+          >
+            <div className="flex w-full flex-col gap-2">
+              <Box className="flex w-full flex-col items-center gap-2">
+                <Box className="flex flex-col items-center">
+                  {!hasPrevPage && epochs.length > 0 && (
+                    <Typography
+                      variant="body1"
+                      component="p"
+                      className="text-gray-500"
+                      sx={{ mb: 2 }}
+                    >
+                      You're all caught up!
+                    </Typography>
+                  )}
+                  {epochs.length > 0 && (
+                    <Typography
+                      variant="body1"
+                      component="p"
+                      className="text-sm"
+                      sx={{ mb: 2 }}
+                    >
+                      Showing results from{' '}
+                      <span className="font-semibold">
+                        {
+                          <DateValue
+                            value={oldestTime}
+                            epoch={lastEpoch?.epochNo}
+                          />
+                        }
+                      </span>{' '}
+                      to{' '}
+                      <span className="font-semibold">
+                        {
+                          <DateValue
+                            value={latestTime}
+                            epoch={firstEpoch?.epochNo}
+                          />
+                        }
+                      </span>
+                    </Typography>
+                  )}
+                </Box>
               </Box>
-            </Box>
-            {!epochs ||
-              (epochs.length < 1 && (
-                <div className="flex h-[50vh] flex-col items-center justify-center">
-                  <div className="my-16 flex w-full flex-col items-center rounded-lg border-2 border-dashed border-gray-300 p-12 hover:border-gray-400">
-                    <DatabaseNullIcon width={60} height={50} />
-                    <span className="mt-2 block text-sm font-semibold text-gray-500">
-                      No results found for this period
-                    </span>
+              {!epochs ||
+                (epochs.length < 1 && (
+                  <div className="flex h-[50vh] flex-col items-center justify-center">
+                    <div className="my-16 flex w-full flex-col items-center rounded-lg border-2 border-dashed border-gray-300 p-12 hover:border-gray-400">
+                      <DatabaseNullIcon width={60} height={50} />
+                      <span className="mt-2 block text-sm font-semibold text-gray-500">
+                        No results found for this period
+                      </span>
+                    </div>
                   </div>
-                </div>
-              ))}
+                ))}
 
-            {epochs && epochs.length > 0 && (
-              <DrepTimelineWaterfall
-                epochs={epochs}
-                drepId={drepid as string}
-                isAtLatestPoint={!hasPrevPage}
-                isAtOldestPoint={!hasNextPage}
-                onLoadNewer={loadNewerData}
-                onLoadOlder={loadMoreData}
-              />
-            )}
+              {epochs && epochs.length > 0 && (
+                <DrepTimelineWaterfall
+                  epochs={epochs}
+                  drepId={drepid as string}
+                  isAtLatestPoint={!hasPrevPage}
+                  isAtOldestPoint={!hasNextPage}
+                  onLoadNewer={loadNewerData}
+                  onLoadOlder={loadMoreData}
+                />
+              )}
 
-            <Box className="flex w-full flex-col items-center gap-2">
-              <Box className="flex flex-col items-center">
-                {!hasNextPage && epochs.length > 0 && (
-                  <p className="text-gray-500">No more history to load</p>
-                )}
+              <Box className="flex w-full flex-col items-center gap-2">
+                <Box className="flex flex-col items-center">
+                  {!hasNextPage && epochs.length > 0 && (
+                    <p className="text-gray-500">No more history to load</p>
+                  )}
+                </Box>
               </Box>
-            </Box>
-          </div>
-        </Fade>
-      )}
+            </div>
+          </Fade>
+        )}
+      </TimelineFiguresLayout>
     </div>
   );
 };

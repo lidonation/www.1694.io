@@ -1,0 +1,159 @@
+export {};
+Cypress.config('defaultCommandTimeout', 30000);
+const figures = {
+  summary: {
+    votes: {
+      total: 1338,
+      yes: 800,
+      no: 400,
+      abstain: 138,
+      withRationale: 900,
+      byEpoch: Array.from({ length: 6 }, (_, i) => ({
+        epoch: 604 + i,
+        count: i * 12,
+      })),
+    },
+    delegationChanges: {
+      joined: 12000,
+      left: 10000,
+      netLovelace: '2000000000',
+      fromEpoch: 604,
+      toEpoch: 609,
+    },
+  },
+  network: 'preview',
+  canonicalDrepId: 'id:drep_always_abstain',
+  epoch: 609,
+  sourceRevision: '1',
+  sourceUpdatedAt: '2026-11-01T00:00:00Z',
+  coverage: 'unknown',
+};
+function stubList() {
+  let requests = 0;
+  cy.intercept('GET', '**/dreps/drep_always_abstain/activity?*', (req) => {
+    requests++;
+    const older = req.query.cursor === '608';
+    req.reply({
+      epochs: [
+        {
+          epochNo: older ? 608 : 609,
+          items: [
+            { id: older ? 'older-entry' : 'visible-entry', type: 'delegation' },
+          ],
+        },
+      ],
+      nextCursor: older ? null : '608',
+      prevCursor: null,
+      hasActivity: true,
+      matchingEventCount: 21,
+      figuresRevision: '1',
+    });
+  }).as('list');
+  return () => requests;
+}
+for (const width of [375, 1280]) {
+  it(`renders and paginates before held figures settle, without figures layout shift at ${width}px`, () => {
+    cy.viewport(width, 1000);
+    const lists = stubList();
+    let figuresRequests = 0;
+    let release: () => void;
+    cy.intercept(
+      'GET',
+      '**/dreps/drep_always_abstain/activity/figures',
+      (req) => {
+        figuresRequests++;
+        return new Promise<void>((resolve) => {
+          release = () => {
+            req.reply(figures);
+            resolve();
+          };
+        });
+      },
+    ).as('figures');
+    cy.visit('/en/dev/timeline-figures');
+    cy.wait('@list');
+    cy.contains('visible-entry').should('be.visible');
+    cy.contains('Loading figures…').should('exist');
+    cy.then(() => expect(figuresRequests).to.equal(1));
+    cy.contains('button', 'Load older activity').click();
+    cy.wait('@list');
+    cy.contains('older-entry').should('exist');
+    cy.contains('button', 'Change filter').click();
+    cy.wait('@list');
+    cy.get('div[data-list-ready=filtered]').should('exist');
+    cy.contains('button', 'Reading this timeline')
+      .click()
+      .should('have.attr', 'aria-expanded', 'true');
+    cy.contains('Votes, delegations and on-chain profile updates').should(
+      'be.visible',
+    );
+    let height = 0;
+    cy.get('section[aria-label="Activity in numbers"]').then(($el) => {
+      height = $el[0].getBoundingClientRect().height;
+    });
+    cy.then(() => {
+      expect(lists()).to.equal(3);
+      expect(figuresRequests).to.equal(1);
+      release();
+    });
+    cy.wait('@figures');
+    cy.contains('Votes cast · 1338').should('exist');
+    cy.get('section[aria-label="Activity in numbers"]').then(($el) =>
+      expect(
+        Math.abs($el[0].getBoundingClientRect().height - height),
+      ).to.be.lessThan(1),
+    );
+    cy.document().then((doc) =>
+      expect(doc.documentElement.scrollWidth).to.be.at.most(width),
+    );
+    cy.screenshot(`timeline-figures-${width}`);
+  });
+}
+it('isolates failure and retry while list, tabs and reading disclosure remain usable', () => {
+  cy.viewport(1280, 1000);
+  const lists = stubList();
+  let requests = 0;
+  cy.intercept(
+    'GET',
+    '**/dreps/drep_always_abstain/activity/figures',
+    (req) => {
+      requests++;
+      req.reply(
+        requests === 1
+          ? { statusCode: 500, body: { message: 'offline' } }
+          : { body: figures },
+      );
+    },
+  ).as('figures');
+  cy.visit('/en/dev/timeline-figures');
+  cy.wait('@list');
+  cy.wait('@figures');
+  cy.contains('The figures could not be loaded.').should('be.visible');
+  cy.get('nav[aria-label="Profile tabs"] a')
+    .first()
+    .should('have.attr', 'href', '#profile');
+  cy.contains('button', 'Reading this timeline')
+    .click()
+    .should('have.attr', 'aria-expanded', 'true');
+  cy.contains('button', 'Reading this timeline').focus().should('have.focus');
+  cy.press(Cypress.Keyboard.Keys.ENTER);
+  cy.contains('button', 'Reading this timeline').should(
+    'have.attr',
+    'aria-expanded',
+    'false',
+  );
+  cy.press(Cypress.Keyboard.Keys.SPACE);
+  cy.contains('button', 'Reading this timeline').should(
+    'have.attr',
+    'aria-expanded',
+    'true',
+  );
+  cy.contains('button', 'Try again').click();
+  cy.wait('@figures');
+  cy.contains('Votes cast · 1338').should('be.visible');
+  cy.contains('The figures could not be loaded.').should('not.exist');
+  cy.then(() => {
+    expect(lists()).to.equal(1);
+    expect(requests).to.equal(2);
+  });
+});

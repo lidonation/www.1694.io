@@ -85,6 +85,8 @@ export const useGetDRepTimelineQuery = (
     else if (cursor && cursor === nextCursor) void query.fetchNextPage();
   };
   return {
+    firstPage: query.data?.pages[0],
+    isError: query.isError,
     DRepActivity: epochs,
     epochs,
     isDRepActivityLoading:
