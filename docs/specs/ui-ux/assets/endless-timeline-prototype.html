@@ -949,8 +949,7 @@
         </nav>
       </header>
       <div class="tools" id="tools">
-        <button class="btn" id="pause" aria-pressed="false">
-          Pause loading</button
+        <button class="btn" id="pause">Pause loading</button
         ><a href="#footer" id="skip-footer">Skip to footer</a
         ><a id="latest" href="?" hidden>Back to latest</a
         ><button class="btn" id="theme">Dark theme</button>
@@ -1246,13 +1245,19 @@
         requests: [],
         announcements: [],
         anchorCorrections: [],
-        maxInFlight: { older: 0, newer: 0 },
       };
+      // Focused entry links stay this far below the sticky toolbar and epoch heading.
+      const FOCUS_CLEARANCE = 96;
+      const toolsBottom = () =>
+        document.getElementById("tools").getBoundingClientRect().bottom;
       const say = (text) => {
         document.getElementById("live").textContent = text;
         metrics.announcements.push(text);
       };
-      const requested = Number(q.get("cursor"));
+      // A cursor is a plain decimal epoch; "", hex, exponents or spaces are invalid.
+      const requested = /^\d+$/.test(q.get("cursor") ?? "")
+        ? Number(q.get("cursor"))
+        : NaN;
       const start =
         q.has("cursor") && Number.isSafeInteger(requested) && requested >= 0
           ? available.find((e) => e <= requested) === requested
@@ -1260,7 +1265,8 @@
             : ([...available].reverse().find((e) => e > requested) ?? newest)
           : newest;
       const openedAt = q.has("cursor");
-      let positionOpening = openedAt;
+      // Opening at or after the newest epoch is already latest, so no Back to latest.
+      let positionOpening = openedAt && start !== newest;
       function fixture(epoch) {
         return ep(epoch, [
           V(
@@ -1312,8 +1318,7 @@
           : available.filter((e) => e > end).slice(-2);
       }
       function firstVisible() {
-        const top =
-          document.getElementById("tools").getBoundingClientRect().bottom + 96;
+        const top = toolsBottom() + FOCUS_CLEARANCE;
         return [...feed.querySelectorAll(".entry")].find(
           (e) =>
             e.getBoundingClientRect().bottom > top &&
@@ -1377,9 +1382,7 @@
         urlObserver = new IntersectionObserver(
           () => {
             if (!initialized) return;
-            const y =
-              document.getElementById("tools").getBoundingClientRect().bottom +
-              1;
+            const y = toolsBottom() + 1;
             const nodes = [...feed.children];
             const active =
               nodes.find((el) => {
@@ -1417,7 +1420,7 @@
       async function load(direction, retry = false) {
         if (
           inFlight[direction] ||
-          paused ||
+          (paused && !retry) ||
           (!retry && statuses[direction] === "error") ||
           !batch(direction).length
         )
@@ -1426,7 +1429,6 @@
           ticket = generation;
         inFlight[direction] = true;
         statuses[direction] = "loading";
-        metrics.maxInFlight[direction] = 1;
         metrics.requests.push({
           direction,
           cursor: endpoint(direction),
@@ -1449,9 +1451,11 @@
           );
           return false;
         }
+        let added = 0;
         for (const epoch of epochBatch) {
           if (loaded.includes(epoch)) continue;
           const el = groupNode(epoch);
+          added += el.querySelectorAll(".entry").length;
           const next = [...feed.children].find(
             (n) => Number(n.dataset.epoch) < epoch,
           );
@@ -1465,7 +1469,7 @@
         restore(finishAnchor);
         observe();
         say(
-          `${epochBatch.length * 3} events added, epochs ${Math.max(...epochBatch)} to ${Math.min(...epochBatch)}.` +
+          `${added} events added, epochs ${Math.max(...epochBatch)} to ${Math.min(...epochBatch)}.` +
             (!batch(direction).length && direction === "older"
               ? " This is the start of the record."
               : ""),
@@ -1481,7 +1485,6 @@
         for (const d of ["older", "newer"])
           if (statuses[d] === "loading") statuses[d] = "idle";
         const button = document.getElementById("pause");
-        button.setAttribute("aria-pressed", String(value));
         button.textContent = value ? "Resume loading" : "Pause loading";
         renderEnd("older");
         renderEnd("newer");
@@ -1511,7 +1514,7 @@
         window.scrollBy(
           0,
           heading.closest(".epoch-head").getBoundingClientRect().top -
-            document.getElementById("tools").getBoundingClientRect().bottom,
+            toolsBottom(),
         );
         heading.focus({ preventScroll: true });
       }
@@ -1600,9 +1603,7 @@
       document.addEventListener("focusin", (event) => {
         if (!event.target.closest(".entry")) return;
         const r = event.target.getBoundingClientRect(),
-          limit =
-            document.getElementById("tools").getBoundingClientRect().bottom +
-            96;
+          limit = toolsBottom() + FOCUS_CLEARANCE;
         if (r.top < limit) window.scrollBy(0, r.top - limit);
       });
       document.getElementById("footer").addEventListener("pointerenter", () => {
@@ -1622,12 +1623,12 @@
                 ? `Epoch ${requested} is after this record. Showing the latest activity, epoch ${newest}.`
                 : `No record for epoch ${requested}. Showing the nearest later epoch, ${start}.`;
         }
-        document.getElementById("latest").hidden = !openedAt;
-        if (
-          snapshotState.includes("loading") ||
-          snapshotState.includes("error")
-        ) {
-          const [d, status] = snapshotState.split("-");
+        document.getElementById("latest").hidden = !positionOpening;
+        const endSnapshot = /^(older|newer)-(loading|error)$/.exec(
+          snapshotState,
+        );
+        if (endSnapshot) {
+          const [, d, status] = endSnapshot;
           statuses[d] = status;
           renderEnd(d);
         }

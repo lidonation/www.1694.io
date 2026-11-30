@@ -282,6 +282,51 @@ def main():
         assert "Invalid epoch address" in invalid.locator("#notice").inner_text()
         assert invalid.locator("#e594").evaluate("(e)=>document.activeElement===e")
         invalid.close()
+        # A cursor is a plain decimal epoch; anything else is an invalid address.
+        for query in ("cursor=", "cursor=0x24c", "cursor=5e2", "cursor=%20588"):
+            page = open_page(browser, 375, "light", query)
+            assert "Invalid epoch address" in page.locator("#notice").inner_text(), (
+                query
+            )
+            assert page.locator("#e594").evaluate("(e)=>document.activeElement===e")
+            page.close()
+        # Opening at or after the newest epoch is already latest: no Back to latest.
+        for query in ("cursor=594", "cursor=999"):
+            page = open_page(browser, 375, "light", query)
+            assert page.locator("#latest").is_hidden(), query
+            page.close()
+        # Unknown snapshot states are ignored rather than breaking the page.
+        page = open_page(browser, 375, "light", "state=bogus-loading")
+        assert not page.errors, page.errors
+        page.close()
+        page = open_page(browser, 375, "light", "state=older-loading")
+        assert page.locator("#older-line").get_attribute("data-status") == "loading"
+        page.close()
+        # Announcements count the events actually shown under the Show filter.
+        page = open_page(browser, 1280, "light", "category=va")
+        page.evaluate("timelineFixture.load('older')")
+        finish_load(page)
+        added = page.evaluate("timelineFixture.metrics.announcements.at(-1)")
+        assert added.startswith("2 events added"), added
+        # Pause is a label-switching button, not also a pressed toggle.
+        pause = page.locator("#pause")
+        assert pause.get_attribute("aria-pressed") is None
+        pause.click()
+        assert pause.inner_text().strip() == "Resume loading"
+        assert pause.get_attribute("aria-pressed") is None
+        # An explicit Try again still works while automatic loading is paused.
+        page.evaluate("timelineFixture.fail('older')")
+        page.evaluate("timelineFixture.setPaused(false)")
+        page.evaluate("timelineFixture.load('older')")
+        finish_load(page)
+        page.evaluate("timelineFixture.setPaused(true)")
+        before = page.evaluate("timelineFixture.loaded.length")
+        page.locator("[data-retry=older]").click()
+        finish_load(page)
+        assert page.locator("#older-line").get_attribute("data-status") == "idle"
+        assert page.evaluate("timelineFixture.loaded.length") > before
+        assert page.evaluate("timelineFixture.paused")
+        page.close()
         # Back leaves the prototype, not a previous loaded epoch.
         page = browser.new_page()
         page.goto("data:text/html,<h1>Previous page</h1>")
