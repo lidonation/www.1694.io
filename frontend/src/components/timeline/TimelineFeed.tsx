@@ -16,6 +16,13 @@ import { TIMELINE_DEFAULT_MIN_ITEMS } from '../../../../backend/src/common/drep-
 import { profileTabPath } from '@/lib/profileTabs';
 import { CONFIGURED_NETWORK } from '@/constants/urls';
 import { useGetDRepTimelineQuery } from '@/hooks/useGetDRepTimelineQuery';
+import { Alert } from '@/components/ui/Alert';
+import { StatePanel } from '@/components/ui/StatePanel';
+import {
+  LoadingPlaceholder,
+  Skeleton,
+} from '@/components/ui/LoadingPlaceholder';
+import { timelineIsStale, timelineMissingDetails } from '@/lib/timelineStates';
 import { DateValue } from '@/components/formatting/Values';
 import { NetworkLabel } from '@/components/ui/NetworkLabel';
 import { ToggleFilterChip } from '@/components/ui/FilterChip';
@@ -138,6 +145,31 @@ function TimelineFeedSession({
   );
   const displayEpochs = groupEmptyEpochs(epochs);
   const ready = !result.isInitialLoad && !!page;
+  const hasList =
+    ready && page.hasActivity === true && (page.matchingEventCount ?? 0) > 0;
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => {
+    const tick = () => setNow(Date.now());
+    const frame = requestAnimationFrame(tick);
+    const timer = window.setInterval(tick, 60_000);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.clearInterval(timer);
+    };
+  }, []);
+  const stale =
+    hasList && now !== null && timelineIsStale(figuresSource ?? page, now);
+  const missingDetails = hasList && timelineMissingDetails(epochs);
+  let status = '';
+  if (query.isError && !page) status = t('listError');
+  else if (ready && !page.hasActivity) status = t('noActivity');
+  else if (ready && page.matchingEventCount === 0) status = t('noMatches');
+  else if (query.isFetchNextPageError) status = t('failedOlder');
+  else if (query.isFetchPreviousPageError) status = t('failedNewer');
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setAnnouncement(status));
+    return () => cancelAnimationFrame(frame);
+  }, [status]);
   const first = Math.max(
     ...(query.data?.pages.map((value) =>
       Math.max(value.firstEpoch ?? 0, value.lastEpoch ?? 0),
@@ -230,7 +262,8 @@ function TimelineFeedSession({
   }, [paused, query.data]);
 
   useEffect(() => {
-    if (!ready || paused || typeof IntersectionObserver === 'undefined') return;
+    if (!hasList || paused || typeof IntersectionObserver === 'undefined')
+      return;
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries)
@@ -242,7 +275,7 @@ function TimelineFeedSession({
     if (query.hasPreviousPage && newer.current) observer.observe(newer.current);
     if (query.hasNextPage && older.current) observer.observe(older.current);
     return () => observer.disconnect();
-  }, [ready, paused, load, query.hasPreviousPage, query.hasNextPage]);
+  }, [hasList, paused, load, query.hasPreviousPage, query.hasNextPage]);
 
   useEffect(() => {
     if (!ready || opened.current || !position) return;
@@ -351,10 +384,20 @@ function TimelineFeedSession({
   const latest = () => {
     opened.current = false;
     setPosition(undefined);
+    setSeedAllowed(false);
     const url = new URL(window.location.href);
     url.searchParams.delete('cursor');
     window.history.replaceState(window.history.state, '', url);
     feed.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
+  };
+  const showAllActivity = () => {
+    setSeedAllowed(false);
+    setPosition(undefined);
+    const url = new URL(window.location.href);
+    url.searchParams.delete('category');
+    url.searchParams.delete('cursor');
+    setFilterNotice({ category: null, reset: true });
+    window.history.replaceState(null, '', url);
   };
   const skipFooter = () => {
     setPaused(true);
@@ -376,7 +419,7 @@ function TimelineFeedSession({
         : query.isFetchPreviousPageError;
     const hasMore =
       direction === 'older' ? query.hasNextPage : query.hasPreviousPage;
-    if (!hasMore) return null;
+    if (!hasList || !hasMore) return null;
     const loadingKey = direction === 'older' ? 'loadingOlder' : 'loadingNewer';
     const failedKey = direction === 'older' ? 'failedOlder' : 'failedNewer';
     let content: ReactNode = t(
@@ -438,18 +481,54 @@ function TimelineFeedSession({
   }
   const unplacedCount = page?.completeness?.unplacedVoteCount ?? 0;
   const renderActivity = () => {
-    if (result.isInitialLoad) return <p>{t('listLoading')}</p>;
+    if (result.isInitialLoad)
+      return (
+        <LoadingPlaceholder label={t('listLoading')}>
+          {[0, 1, 2].map((key) => (
+            <div key={key} className="space-y-3 py-4">
+              <Skeleton className="h-5 w-32" />
+              <div className="border-border-subtle rounded-large space-y-3 border p-5">
+                <Skeleton className="h-4 w-2/3" />
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-1/2" />
+              </div>
+            </div>
+          ))}
+        </LoadingPlaceholder>
+      );
     if (query.isError && !page)
       return (
-        <div>
-          <p>{t('listError')}</p>
-          <UiButton className={control} onClick={() => void query.refetch()}>
-            {t('retry')}
-          </UiButton>
-        </div>
+        <StatePanel
+          title={t('listError')}
+          actions={
+            position
+              ? [
+                  { children: t('retry'), onClick: () => void query.refetch() },
+                  {
+                    children: t('latest'),
+                    variant: 'secondary',
+                    onClick: latest,
+                  },
+                ]
+              : [{ children: t('retry'), onClick: () => void query.refetch() }]
+          }
+        >
+          {t('errorHelp')}
+        </StatePanel>
       );
-    if (!page?.hasActivity) return <p>{t('noActivity')}</p>;
-    if (page.matchingEventCount === 0) return <p>{t('noMatches')}</p>;
+    if (!page?.hasActivity)
+      return <StatePanel title={t('noActivity')}>{t('emptyHelp')}</StatePanel>;
+    if (page.matchingEventCount === 0)
+      return (
+        <StatePanel
+          title={t('noMatches')}
+          actions={[
+            { children: t('showAllActivity'), onClick: showAllActivity },
+          ]}
+        >
+          {t('filterHelp')}
+        </StatePanel>
+      );
     return displayEpochs.map((epoch) => {
       if (!epoch.items.length)
         return (
@@ -498,28 +577,30 @@ function TimelineFeedSession({
       ref={root}
       className="text-text-primary min-w-0 [overflow-anchor:none]"
     >
-      <div className="mb-4 flex flex-wrap items-center gap-3">
-        <UiButton
-          className={control}
-          onClick={() => setPaused((value) => !value)}
-        >
-          {t(paused ? 'resume' : 'pause')}
-        </UiButton>
-        <UiButton
-          className={cx('min-h-11 underline', focusRing)}
-          onClick={skipFooter}
-        >
-          {t('skipFooter')}
-        </UiButton>
-        {position ? (
+      {hasList && (
+        <div className="mb-4 flex flex-wrap items-center gap-3">
+          <UiButton
+            className={control}
+            onClick={() => setPaused((value) => !value)}
+          >
+            {t(paused ? 'resume' : 'pause')}
+          </UiButton>
           <UiButton
             className={cx('min-h-11 underline', focusRing)}
-            onClick={latest}
+            onClick={skipFooter}
           >
-            {t('latest')}
+            {t('skipFooter')}
           </UiButton>
-        ) : null}
-      </div>
+          {position ? (
+            <UiButton
+              className={cx('min-h-11 underline', focusRing)}
+              onClick={latest}
+            >
+              {t('latest')}
+            </UiButton>
+          ) : null}
+        </div>
+      )}
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <span className="type-caption-strong bg-status-info-bg text-status-info rounded-pill px-3 py-1">
           {t('source', { network: CONFIGURED_NETWORK })}
@@ -552,7 +633,13 @@ function TimelineFeedSession({
       >
         {announcement}
       </p>
-      <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_18.75rem]">
+      <div
+        className={
+          hasList
+            ? 'grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_18.75rem]'
+            : 'min-w-0'
+        }
+      >
         <div ref={feed} className="min-w-0">
           {position &&
           opening.requested &&
@@ -565,6 +652,52 @@ function TimelineFeedSession({
               })}
             </p>
           ) : null}
+          {stale && (
+            <div className="mb-4">
+              <Alert kind="warning" title={t('staleTitle')}>
+                {t('staleHelp')}{' '}
+                {figuresSource?.updatedAt ? (
+                  <>
+                    {t('updated')}{' '}
+                    <DateValue
+                      value={figuresSource.updatedAt}
+                      epoch={figuresSource.epoch}
+                    />
+                    .{' '}
+                  </>
+                ) : (
+                  t('unknownUpdate')
+                )}{' '}
+                <UiButton
+                  className={control}
+                  disabled={query.isFetching}
+                  onClick={() => void query.refetch()}
+                >
+                  {t('checkAgain')}
+                </UiButton>
+              </Alert>
+            </div>
+          )}
+          {missingDetails && (
+            <div className="mb-4">
+              <Alert kind="warning" title={t('detailsTitle')}>
+                {t('detailsHelp')}
+              </Alert>
+            </div>
+          )}
+          {query.isRefetchError && page && (
+            <div className="mb-4">
+              <Alert kind="warning" title={t('listError')}>
+                {t('refreshHelp')}{' '}
+                <UiButton
+                  className={control}
+                  onClick={() => void query.refetch()}
+                >
+                  {t('retry')}
+                </UiButton>
+              </Alert>
+            </div>
+          )}
           {endStatus('newer')}
           <div
             ref={newer}
@@ -614,9 +747,7 @@ function TimelineFeedSession({
           drepId={drepId}
           listRevision={figuresSource?.figuresRevision}
           listEpoch={figuresSource?.chainEpoch}
-          visible={
-            ready && !!page?.hasActivity && page.matchingEventCount !== 0
-          }
+          visible={hasList}
           automatic={automatic}
         />
       </div>

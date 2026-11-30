@@ -1456,6 +1456,16 @@
     "automaticReadingChain": "Delegation changes are recorded on chain.",
     "automaticReadingLinks": "Voter pages show the stake address’s public delegation record.",
     "figuresError": "The figures could not be loaded.",
-    "figuresLoading": "Loading figures…"
+    "figuresLoading": "Loading figures…",
+    "errorHelp": "このプロフィールの他の部分は引き続き利用できます。タイムラインの読み込みを再試行してください。",
+    "emptyHelp": "このDRepにはまだ活動が記録されていません。",
+    "filterHelp": "すべての活動を表示してみてください。",
+    "showAllActivity": "すべての活動を表示",
+    "staleTitle": "このタイムラインは最新ではない可能性があります。",
+    "staleHelp": "この通知は一覧に適用されます。数値には別の更新時刻があります。",
+    "checkAgain": "再確認",
+    "detailsTitle": "詳細が不足しています",
+    "detailsHelp": "一部のアクションのタイトルまたは記録を取得できません。イベント履歴の網羅性は未検証です。",
+    "refreshHelp": "表示中の項目は保持されています。更新を読み込めませんでした。"
   }
 }

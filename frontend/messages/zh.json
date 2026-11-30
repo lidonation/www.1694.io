@@ -1456,6 +1456,16 @@
     "automaticReadingChain": "Delegation changes are recorded on chain.",
     "automaticReadingLinks": "Voter pages show the stake address’s public delegation record.",
     "figuresError": "The figures could not be loaded.",
-    "figuresLoading": "Loading figures…"
+    "figuresLoading": "Loading figures…",
+    "errorHelp": "此资料的其他部分仍可使用。请重试加载时间线。",
+    "emptyHelp": "此 DRep 尚无已记录的活动。",
+    "filterHelp": "请尝试显示所有活动。",
+    "showAllActivity": "显示所有活动",
+    "staleTitle": "此时间线可能已过时。",
+    "staleHelp": "此提示适用于列表。统计数据有独立的更新时间。",
+    "checkAgain": "再次检查",
+    "detailsTitle": "缺少详情",
+    "detailsHelp": "部分行动标题或行动记录不可用。事件历史的覆盖范围尚未核实。",
+    "refreshHelp": "已保留当前显示的条目。无法加载更新。"
   }
 }

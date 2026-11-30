@@ -1456,6 +1456,16 @@
     "automaticReadingChain": "Delegation changes are recorded on chain.",
     "automaticReadingLinks": "Voter pages show the stake address’s public delegation record.",
     "figuresError": "The figures could not be loaded.",
-    "figuresLoading": "Loading figures…"
+    "figuresLoading": "Loading figures…",
+    "errorHelp": "Der Rest dieses Profils bleibt verfügbar. Versuche erneut, die Zeitleiste zu laden.",
+    "emptyHelp": "Für diesen DRep ist noch keine Aktivität aufgezeichnet.",
+    "filterHelp": "Versuche stattdessen, alle Aktivitäten anzuzeigen.",
+    "showAllActivity": "Alle Aktivitäten anzeigen",
+    "staleTitle": "Diese Zeitleiste ist möglicherweise veraltet.",
+    "staleHelp": "Dieser Hinweis gilt für die Liste. Die Kennzahlen haben einen eigenen Aktualisierungszeitpunkt.",
+    "checkAgain": "Erneut prüfen",
+    "detailsTitle": "Details fehlen",
+    "detailsHelp": "Einige Aktionstitel oder Aktionsdatensätze sind nicht verfügbar. Die Vollständigkeit des Ereignisverlaufs wurde nicht überprüft.",
+    "refreshHelp": "Die angezeigten Einträge bleiben erhalten. Die Aktualisierung konnte nicht geladen werden."
   }
 }

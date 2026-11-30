@@ -1456,6 +1456,16 @@
     "automaticReadingChain": "Delegation changes are recorded on chain.",
     "automaticReadingLinks": "Voter pages show the stake address’s public delegation record.",
     "figuresError": "The figures could not be loaded.",
-    "figuresLoading": "Loading figures…"
+    "figuresLoading": "Loading figures…",
+    "errorHelp": "The rest of this profile is still available. Try loading the timeline again.",
+    "emptyHelp": "This DRep has no recorded activity yet.",
+    "filterHelp": "Try showing all activity instead.",
+    "showAllActivity": "Show all activity",
+    "staleTitle": "This timeline may be out of date.",
+    "staleHelp": "The notice applies to the list. Figures have their own update time.",
+    "checkAgain": "Check again",
+    "detailsTitle": "Details missing",
+    "detailsHelp": "Some action titles or action records are unavailable. Event history coverage has not been verified.",
+    "refreshHelp": "The displayed entries have been kept. The update could not be loaded."
   }
 }
