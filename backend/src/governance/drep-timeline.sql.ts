@@ -1,3 +1,4 @@
+import { STAKE_CHANGE_SOURCE_SQL } from './delegator-stake.sql';
 import { ACTIVITY_EPOCH_DURATION_MS } from '../activity/activity.types';
 import { timelineVotesSql, timelineNotesSql } from './timeline.queries';
 
@@ -17,7 +18,7 @@ const eventTxHash = `NULLIF(e.tx_hash,'')`;
 /** Legacy snapshot departures are observations, never dated ledger events (#445). */
 const notSnapshotObservation = `COALESCE(e.tx_hash,'') NOT LIKE 'synthetic-undelegation-%'`;
 
-/** Common canonical sources for counts and pages. All six parameters are server-resolved. */
+/** Common canonical sources for counts and pages. All seven parameters are server-resolved. */
 export function timelineRecordSql(): string {
   const votes = timelineVotesSql(
     `v.voter=ANY($1::text[]) AND LOWER(v.voter_role)='drep' AND LOWER(v.vote) IN ('yes','no','abstain')`,
@@ -67,6 +68,8 @@ export function timelineRecordSql(): string {
      WHERE ${notSnapshotObservation} AND e.drep_id=ANY($1::text[]) AND e.event_type IN ('delegation','undelegation','registration','retirement','metadata_update')
        AND (e.event_type<>'metadata_update' OR NULLIF(e.tx_hash,'') IS NOT NULL)
        AND (NOT $6::boolean OR e.event_type IN ('delegation','undelegation'))
+    UNION ALL
+    ${STAKE_CHANGE_SOURCE_SQL}
     UNION ALL
     SELECT 'site-'||s.id,FLOOR((EXTRACT(EPOCH FROM s.occurred_at)*1000-$5::bigint)/${ACTIVITY_EPOCH_DURATION_MS})::integer,s.occurred_at,'profile',
       jsonb_build_object('id','site-'||s.id,'type','profile_claim','eventType','profile_claim','origin','1694.io',

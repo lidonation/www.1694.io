@@ -64,7 +64,7 @@ export function poolVoterId(voter: string): string | null {
     return null;
   }
 }
-function drepReadNetwork(): SnapshotNetwork | undefined {
+export function drepReadNetwork(): SnapshotNetwork | undefined {
   return snapshotReadNetwork('DREP_SNAPSHOT_NETWORK', 'DREP_EPOCH_SEMANTICS');
 }
 function distribution(rows: Row[]): StakeMember[] | null {
