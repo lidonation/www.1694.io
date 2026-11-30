@@ -69,14 +69,14 @@ be used to date the figures. The list's own update/coverage fields are unchanged
 ### Policy from measurements
 
 - Retain a computed entry for 60 seconds, capped at 256. Repeated aggregate probes
-  cost up to 19ms p95 in the large baseline; warm revision-checked HTTP reads cost
-  about 4ms at concurrency 1. A one-minute retention window covers successive loads
+  cost up to 20ms p95 in the large baseline; warm revision-checked HTTP reads cost
+  about 5ms at concurrency 1. A one-minute retention window covers successive loads
   while promptly retiring inactive entries. This TTL controls resource retention,
   not source freshness: every request reads the revision and mutations invalidate
   immediately. Cached response payloads are below 1KiB in these fixtures, so the
   retained JSON budget is below 256KiB, excluding Map/Promise overhead.
 - A 1,000ms transaction-local SQL statement timeout is more than 50 times the
-  baseline large aggregate probe p95 and more than five times the measured cold
+  baseline large aggregate probe p95 and more than four times the measured cold
   figures HTTP p95. A real PostgreSQL lock test verifies timeout rollback and retry.
 - No precomputation: the hot aggregate is cheap enough to compute on a coalesced
   miss, while precomputation would require another ingestion lifecycle. Eight
@@ -102,8 +102,11 @@ The minimal Nest HTTP harness calls the actual list/figures loaders, exercising
 HTTP serialization over loopback. It is not the full deployment stack. Twenty
 rounds per fixture/concurrency: 20 samples at concurrency 1 and 80 at concurrency 4.
 Each round forces a new source revision, starts list and cold figures together,
-then measures warm figures. The original list loader at `fd812893` is the baseline;
-`991cb6e7` differs only in design/docs. Baseline figures are a raw aggregate HTTP
+then measures warm figures. The current list loader at release `a67c32ea` is the baseline. The concurrent
+#444 merge was integrated with a merge commit, without rewriting published history;
+its atomic stake-change entries/coverage are retained. Both HTTP measurements and
+plans below were rerun against that same release baseline, superseding the earlier
+exploratory figures. Baseline figures are a raw aggregate HTTP
 probe, not a public endpoint that existed before this change. The original list
 still computes that same aggregate internally. Thus baseline figures counts include
 both the list's aggregate and the probe, explicitly not a normal old browser flow.
@@ -116,16 +119,16 @@ Raw plans and measurements: [baseline HTTP](evidence/448-http-baseline.json),
 
 | Fixture / concurrency | Baseline list p50 / p95 | New list p50 / p95 | New cold figures p50 / p95 | New warm figures p50 / p95 |
 | --------------------- | ----------------------- | ------------------ | -------------------------- | -------------------------- |
-| Small / 1             | 28.1 / 42.8ms           | 23.1 / 32.5ms      | 17.5 / 27.1ms              | 2.8 / 3.9ms                |
-| Small / 4             | 92.6 / 136.3ms          | 67.9 / 82.8ms      | 22.4 / 31.5ms              | 4.7 / 8.4ms                |
-| Large / 1             | 138.2 / 207.9ms         | 146.2 / 223.1ms    | 110.9 / 173.1ms            | 2.5 / 4.1ms                |
-| Large / 4             | 524.7 / 656.2ms         | 443.7 / 607.1ms    | 104.0 / 182.9ms            | 4.7 / 7.6ms                |
+| Small / 1             | 56.5 / 67.3ms           | 36.4 / 48.8ms      | 27.3 / 40.0ms              | 2.7 / 4.7ms                |
+| Small / 4             | 182.4 / 214.7ms         | 158.9 / 208.7ms    | 47.3 / 85.4ms              | 6.6 / 8.2ms                |
+| Large / 1             | 219.6 / 240.8ms         | 221.5 / 249.0ms    | 179.3 / 206.5ms            | 3.3 / 4.6ms                |
+| Large / 4             | 866.9 / 958.3ms         | 641.9 / 810.4ms    | 152.6 / 228.7ms            | 5.7 / 9.7ms                |
 
-The large cold list p95 at concurrency 1 regressed by about 7.3% in this run;
+The large cold list p95 at concurrency 1 regressed by about 3.4% in this run;
 separation is not a claim that every request is faster. Repeatable-read bookkeeping
 and a shared one-connection queue cost more on a cold miss. At concurrency 4 the
-large list p95 improved about 7.5%; warm large figures p95 fell from the raw-probe
-15.2ms to 4.1ms at concurrency 1. No significance or production improvement is claimed.
+large list p95 improved about 15.4%; warm large figures p95 fell from the raw-probe
+19.2ms to 4.6ms at concurrency 1. No significance or production improvement is claimed.
 
 New physical SQL counts per 20-round group (including transaction statements and
 forced-revision updates): small 240 / 540, large 280 / 700 at concurrency 1 / 4.
@@ -161,13 +164,15 @@ were exercised with actual browser key events.
 The following are baseline-derived review proposals for the same isolated harness,
 not production SLOs and not acceptance approval:
 
-- Large list p95: <=240ms at concurrency 1 (baseline 207.9ms plus 15% tolerance),
-  <=657ms at concurrency 4 (no regression against the 656.2ms baseline rounded up).
-- Large warm figures p95: <=7.6ms / <=21.6ms at concurrency 1 / 4, half of the
-  baseline raw-probe warm p95 (15.2 / 43.3ms). Small warm figures should not exceed
-  their baseline 5.6 / 17.1ms.
-- Cold large figures p95: <=250ms at concurrency 1, from baseline list plus aggregate
+- Large list p95: <=277ms at concurrency 1 (baseline 240.8ms plus 15% tolerance),
+  <=959ms at concurrency 4 (no regression against the 958.3ms baseline rounded up).
+- Large warm figures p95: <=9.6ms / <=31.9ms at concurrency 1 / 4, half of the
+  baseline raw-probe warm p95 (19.2 / 63.9ms). Small warm figures should not exceed
+  their baseline 7.2 / 14.9ms.
+- Cold large figures p95: <=287ms at concurrency 1, from baseline list plus aggregate
   cost with roughly 10% headroom. Keep actual SQL work below the 1,000ms timeout.
+  These are the same formulas reapplied after integrating #444, not adjusted to
+  represent production sign-off.
 - Exactly one aggregate per source-key miss group, none in list loads, one metadata
   read for warm figures; no per-entry provider calls. Card settle-height delta <1px
   at 375/1280px under the tested content.
@@ -222,8 +227,8 @@ restart. Perform a figures-only failure/retry and private-note/session smoke che
 
 ## Verification and unresolved scope
 
-Final local suites: backend 918 tests, frontend 2,102 tests and queue 201 tests.
-The isolated HTTP/performance set has 71 passing tests; two unrelated full-stack
+Final local suites: backend 918 tests, frontend 2,102 tests and queue 223 tests.
+The isolated HTTP/performance set has 77 passing tests; two unrelated full-stack
 E2E failures remain below. Five browser checks pass.
 
 All package format/lint/type/build checks passed. Backend and frontend have inherited

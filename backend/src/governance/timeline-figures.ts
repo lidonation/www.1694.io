@@ -9,7 +9,7 @@ import { drepIdAliasKey, isVotingOption } from './drep-stake.util';
 import { TIMELINE_FIGURES_SQL } from './drep-timeline.sql';
 import { TimelineFiguresCache } from './timeline-figures-cache';
 
-// 1s is ~60x the large fixture's 17ms p95; see the #448 measurement runbook.
+// 1s is ~50x the large fixture's 20ms p95; see the #448 measurement runbook.
 export const FIGURES_STATEMENT_TIMEOUT_MS = 1_000;
 const caches = new WeakMap<
   DataSource,
