@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
-import VotesPage from '@/app/[locale]/dreps/[drepid]/votes/page';
+import { VotesTab } from '@/components/votes/VotesTab';
 import SubmitCard from '@/components/atoms/DrepGovActionSubmitCard';
 import axiosInstance from '@/services/axiosInstance';
 import { renderUi } from './ui/helpers';
@@ -78,7 +78,12 @@ test('Votes puts API rows in the full card before rationale, muting the did-not-
       totalItems: 1,
     },
   });
-  const { container } = show(<VotesPage />);
+  const { container } = show(
+    <VotesTab
+      drepId="drep1abc"
+      opening={{ request: 'page=1', rationales: {} }}
+    />,
+  );
   const card = screen.getByRole('article', { name: 'Fund a public good' });
   expect(card).toHaveTextContent('58.4% Yes · 41.6% No · threshold 66.67%');
   expect(card).toHaveAttribute('data-muted', 'true');
@@ -87,7 +92,7 @@ test('Votes puts API rows in the full card before rationale, muting the did-not-
   );
   const text = card.textContent!;
   expect(text.indexOf('Tally so far')).toBeLessThan(
-    text.indexOf('This DRep did not vote'),
+    text.indexOf('This DRep has not voted'),
   );
 });
 
@@ -111,7 +116,12 @@ test('Votes takes the info-action state from the card reference type', () => {
       totalItems: 1,
     },
   });
-  show(<VotesPage />);
+  show(
+    <VotesTab
+      drepId="drep1abc"
+      opening={{ request: 'page=1', rationales: {} }}
+    />,
+  );
   expect(
     screen.getByRole('article', { name: 'Ask the community' }),
   ).toHaveTextContent('58.4% Yes · 41.6% No · no threshold for info actions');

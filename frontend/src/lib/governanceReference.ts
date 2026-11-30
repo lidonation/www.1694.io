@@ -56,6 +56,12 @@ export function referenceStatus(
   return STATUSES.find((known) => known === status) ?? 'unknown';
 }
 
+export function absentVoteKey(status: ReferenceStatus) {
+  if (status === 'voting_open') return 'notVotedYet';
+  if (status === 'unknown') return 'noVoteRecorded';
+  return 'notVoted';
+}
+
 export function shortenActionId(id: string): string {
   return id.length <= 34 ? id : `${id.slice(0, 23)}…${id.slice(-10)}`;
 }

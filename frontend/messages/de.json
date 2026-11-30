@@ -1265,7 +1265,9 @@
       "no": "Mit Nein gestimmt",
       "abstain": "Enthalten",
       "countedAbstain": "Als Enthaltung gezählt",
-      "notVoted": "Nicht abgestimmt"
+      "notVoted": "Nicht abgestimmt",
+      "notVotedYet": "Noch nicht abgestimmt",
+      "noVoteRecorded": "Keine Stimme erfasst"
     },
     "status": {
       "voting_open": "Abstimmung offen bis Epoche {epoch}",
@@ -1335,7 +1337,9 @@
       "unavailable": "Abstimmungsergebnis nicht verfügbar",
       "bootstrap": "Nicht gezählt: Diese Aktion wurde in der Bootstrap-Phase entschieden, bevor DRep-Stimmen zählten."
     },
-    "withContext": "{label}: {context}"
+    "withContext": "{label}: {context}",
+    "notVotedYetDetail": "Dieser DRep hat über diese Aktion noch nicht abgestimmt. Die Abstimmung ist noch offen.",
+    "noVoteRecordedDetail": "Für diesen DRep ist zu dieser Aktion keine Stimme erfasst. Der Status der Aktion ist unbekannt."
   },
   "timeline": {
     "heading": "Timeline",
@@ -1454,5 +1458,45 @@
     "detailsTitle": "Details fehlen",
     "detailsHelp": "Einige Aktionstitel oder Aktionsdatensätze sind nicht verfügbar. Die Vollständigkeit des Ereignisverlaufs wurde nicht überprüft.",
     "refreshHelp": "Die angezeigten Einträge bleiben erhalten. Die Aktualisierung konnte nicht geladen werden."
+  },
+  "votesTab": {
+    "title": "Abstimmungen",
+    "record": "Abstimmungsverlauf",
+    "scope": "Abgeschlossene Aktionen · seit Registrierung",
+    "scopeDetail": "Zählt Aktionen, die während der Registrierung dieses DReps abgeschlossen wurden. Offene Aktionen und Listenfilter ändern diese Zahlen nicht.",
+    "sentence": "{votes, number} Stimmen zu {actions, number} Governance-Aktionen",
+    "yes": "Ja",
+    "no": "Nein",
+    "abstain": "Enthaltung",
+    "didNotVote": "Nicht abgestimmt",
+    "vote": "Stimme",
+    "actionType": "Aktionstyp",
+    "status": "Abstimmungsstatus",
+    "allVotes": "Alle Stimmen",
+    "allTypes": "Alle Aktionstypen",
+    "allStatuses": "Alle Statuswerte",
+    "did_not_vote": "Nicht abgestimmt / noch nicht abgestimmt",
+    "where": "Woher diese Angaben stammen",
+    "whereChain": "Stimmen und Aktions-IDs stammen aus der Cardano-Blockchain.",
+    "whereMetadata": "Titel und Begründungen stammen aus den eigenen Metadaten der jeweiligen Aktion und Stimme und werden wie veröffentlicht angezeigt.",
+    "whereTallies": "Ergebnisse und geltende Schwellen werden für jedes Abstimmungsgremium bereitgestellt.",
+    "whereLinks": "Aktionslinks öffnen die Ansicht von 1694.io und, sofern verfügbar, den gewählten Governance-Dienst.",
+    "loading": "Governance-Aktionen werden geladen…",
+    "count": "{count, plural, one {# Governance-Aktion} other {# Governance-Aktionen}}",
+    "countUnavailable": "Anzahl der Aktionen nicht verfügbar",
+    "failed": "Governance-Aktionen konnten nicht geladen werden",
+    "lookupFailed": "Die verlinkte Aktion konnte nicht gefunden werden",
+    "failedDetail": "Die Anfrage ist fehlgeschlagen. Versuchen Sie es erneut; der Verlauf ist deshalb nicht leer.",
+    "retry": "Erneut versuchen",
+    "actionUnavailable": "Aktion nicht verfügbar",
+    "actionUnavailableDetail": "Diese Aktion gehört nicht zum berechtigten Abstimmungsverlauf dieses DReps.",
+    "showRecord": "Abstimmungsverlauf anzeigen",
+    "pageUnavailable": "Seite nicht verfügbar",
+    "pageUnavailableDetail": "Diese Seite liegt außerhalb des aktuellen Verlaufs. Kehren Sie mit diesen Filtern zur ersten Seite zurück.",
+    "firstPage": "Erste Seite",
+    "empty": "Keine Governance-Aktionen anzuzeigen",
+    "emptyDetail": "Keine Governance-Aktionen entsprechen dieser Ansicht. Ändern Sie die Filter, um den Verlauf zu erkunden.",
+    "recordUnavailable": "Der Verlauf abgeschlossener Aktionen ist nicht verfügbar. Es wurden keine Zahlen abgeleitet.",
+    "noClosedActions": "Während der Registrierung dieses DReps wurden keine Aktionen abgeschlossen."
   }
 }

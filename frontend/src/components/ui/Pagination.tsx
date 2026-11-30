@@ -47,7 +47,10 @@ export function Pagination({
       boundaries={1}
       getHref={getHref}
       disabled={disabled}
-      onPageChange={(next) => onPageChange?.(next)}
+      onPageChange={(next, details) => {
+        if (getHref && onPageChange && page !== undefined) details.cancel();
+        onPageChange?.(next);
+      }}
     >
       {({ page: current, pageCount: count, items }) => (
         <>

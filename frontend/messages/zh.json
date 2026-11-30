@@ -1265,7 +1265,9 @@
       "no": "投反对票",
       "abstain": "弃权",
       "countedAbstain": "计为弃权",
-      "notVoted": "未投票"
+      "notVoted": "未投票",
+      "notVotedYet": "尚未投票",
+      "noVoteRecorded": "无投票记录"
     },
     "status": {
       "voting_open": "投票开放至第 {epoch} 纪元",
@@ -1335,7 +1337,9 @@
       "unavailable": "计票不可用",
       "bootstrap": "不计入：此行动在引导阶段决定，当时DRep投票尚未计入。"
     },
-    "withContext": "{label}: {context}"
+    "withContext": "{label}: {context}",
+    "notVotedYetDetail": "此DRep尚未对该行动投票。投票仍在进行中。",
+    "noVoteRecordedDetail": "未记录此DRep对该行动的投票。该行动的状态未知。"
   },
   "timeline": {
     "heading": "Timeline",
@@ -1454,5 +1458,45 @@
     "detailsTitle": "缺少详情",
     "detailsHelp": "部分行动标题或行动记录不可用。事件历史的覆盖范围尚未核实。",
     "refreshHelp": "已保留当前显示的条目。无法加载更新。"
+  },
+  "votesTab": {
+    "title": "投票",
+    "record": "投票记录",
+    "scope": "已结束行动 · 自注册以来",
+    "scopeDetail": "统计此DRep注册期间结束的行动。投票中的行动和列表筛选不会改变这些数据。",
+    "sentence": "在{actions, number}项治理行动中投了{votes, number}票",
+    "yes": "赞成",
+    "no": "反对",
+    "abstain": "弃权",
+    "didNotVote": "未投票",
+    "vote": "投票选项",
+    "actionType": "行动类型",
+    "status": "状态",
+    "allVotes": "所有投票",
+    "allTypes": "所有行动类型",
+    "allStatuses": "所有状态",
+    "did_not_vote": "未投票 / 尚未投票",
+    "where": "信息来源",
+    "whereChain": "投票和行动ID来自Cardano链。",
+    "whereMetadata": "标题和投票理由来自各行动与各投票自身的元数据，按发布原样显示。",
+    "whereTallies": "各投票主体的统计结果和适用门槛由数据源提供。",
+    "whereLinks": "行动链接会打开1694.io视图以及所选的治理服务（如可用）。",
+    "loading": "正在加载治理行动…",
+    "count": "{count, plural, other {#项治理行动}}",
+    "countUnavailable": "行动数量不可用",
+    "failed": "无法加载治理行动",
+    "lookupFailed": "无法查找链接的行动",
+    "failedDetail": "请求失败。请重试；这并不表示记录为空。",
+    "retry": "重试",
+    "actionUnavailable": "行动不可用",
+    "actionUnavailableDetail": "此行动不在该DRep符合资格的投票记录中。",
+    "showRecord": "显示投票记录",
+    "pageUnavailable": "页面不可用",
+    "pageUnavailableDetail": "此页面超出当前记录范围。保留这些筛选条件并返回第一页。",
+    "firstPage": "第一页",
+    "empty": "没有可显示的治理行动",
+    "emptyDetail": "没有符合当前视图的治理行动。请更改筛选条件以查看记录。",
+    "recordUnavailable": "已结束行动的记录不可用。未推断任何数量。",
+    "noClosedActions": "此DRep注册期间没有已结束的行动。"
   }
 }

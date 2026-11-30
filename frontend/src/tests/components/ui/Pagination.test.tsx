@@ -142,3 +142,20 @@ describe('Pagination', () => {
     await expectNoAxeViolations(container);
   });
 });
+
+test('controlled link navigation has one owner, without duplicate browser history', () => {
+  const onPageChange = vi.fn();
+  renderUi(
+    <Pagination
+      page={2}
+      pageCount={3}
+      pageSize={5}
+      getHref={(p) => `?page=${p}`}
+      onPageChange={onPageChange}
+    />,
+  );
+  const next = screen.getByRole('link', { name: 'Next' });
+  expect(fireEvent.click(next)).toBe(false);
+  expect(onPageChange).toHaveBeenCalledExactlyOnceWith(3);
+  expect(next).toHaveAttribute('href', '?page=3');
+});

@@ -134,7 +134,7 @@ function TallyBar({
           data-tally-segment="yes"
           className={
             muted
-              ? 'bg-border-control h-full shrink-0 rounded-full'
+              ? 'bg-border-subtle h-full shrink-0 rounded-full'
               : 'bg-status-success h-full shrink-0 rounded-full'
           }
           style={{ width: yesWidth }}
@@ -145,7 +145,7 @@ function TallyBar({
           data-tally-segment="no"
           className={
             muted
-              ? 'border-border-control h-full min-w-0 flex-1 rounded-full border'
+              ? 'border-border-subtle h-full min-w-0 flex-1 rounded-full border'
               : 'bg-status-danger h-full min-w-0 flex-1 rounded-full'
           }
         />

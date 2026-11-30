@@ -1265,7 +1265,9 @@
       "no": "Voted No",
       "abstain": "Abstained",
       "countedAbstain": "Counted as Abstain",
-      "notVoted": "Did not vote"
+      "notVoted": "Did not vote",
+      "notVotedYet": "Not voted yet",
+      "noVoteRecorded": "No vote recorded"
     },
     "status": {
       "voting_open": "Voting open until epoch {epoch}",
@@ -1335,7 +1337,9 @@
       "unavailable": "Tally unavailable",
       "bootstrap": "Not counted: this action was decided in the bootstrap phase, before DRep votes counted."
     },
-    "withContext": "{label}: {context}"
+    "withContext": "{label}: {context}",
+    "notVotedYetDetail": "This DRep has not voted on this action yet. Voting is still open.",
+    "noVoteRecordedDetail": "No vote is recorded for this DRep on this action. The action’s status is unknown."
   },
   "timeline": {
     "heading": "Timeline",
@@ -1454,5 +1458,45 @@
     "detailsTitle": "Details missing",
     "detailsHelp": "Some action titles or action records are unavailable. Event history coverage has not been verified.",
     "refreshHelp": "The displayed entries have been kept. The update could not be loaded."
+  },
+  "votesTab": {
+    "title": "Votes",
+    "record": "Voting record",
+    "scope": "Closed actions · since registration",
+    "scopeDetail": "Counts actions that closed while this DRep was registered. Open actions and list filters do not change these figures.",
+    "sentence": "{votes, number} votes on {actions, number} governance actions",
+    "yes": "Yes",
+    "no": "No",
+    "abstain": "Abstain",
+    "didNotVote": "Did not vote",
+    "vote": "Vote",
+    "actionType": "Action type",
+    "status": "Status",
+    "allVotes": "All votes",
+    "allTypes": "All action types",
+    "allStatuses": "All statuses",
+    "did_not_vote": "Did not vote / not voted yet",
+    "where": "Where this comes from",
+    "whereChain": "Votes and action IDs come from the Cardano chain.",
+    "whereMetadata": "Titles and rationales come from each action’s and each vote’s own metadata, shown as published.",
+    "whereTallies": "Tallies and applicable thresholds are supplied for each voting body.",
+    "whereLinks": "Action links open the 1694.io view and your selected governance service, where available.",
+    "loading": "Loading governance actions…",
+    "count": "{count, plural, one {# governance action} other {# governance actions}}",
+    "countUnavailable": "Action count unavailable",
+    "failed": "Could not load governance actions",
+    "lookupFailed": "Could not find the linked action",
+    "failedDetail": "The request failed. Try again; this does not mean the record is empty.",
+    "retry": "Try again",
+    "actionUnavailable": "Action unavailable",
+    "actionUnavailableDetail": "This action is not in this DRep’s eligible voting record.",
+    "showRecord": "Show the voting record",
+    "pageUnavailable": "Page unavailable",
+    "pageUnavailableDetail": "This page is outside the current record. Return to the first page with these filters.",
+    "firstPage": "First page",
+    "empty": "No governance actions to show",
+    "emptyDetail": "No governance actions match this view. Change the filters to explore the record.",
+    "recordUnavailable": "The closed-action record is unavailable. No counts have been inferred.",
+    "noClosedActions": "No actions closed while this DRep was registered."
   }
 }

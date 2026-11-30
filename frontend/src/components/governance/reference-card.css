@@ -1,0 +1,26 @@
+.governance-reference[data-muted] {
+  color: var(--text-secondary);
+}
+
+.governance-reference[data-muted] :is(h3, p, span, button) {
+  color: var(--text-secondary);
+}
+
+.governance-reference[data-muted] [data-reference-labels] > li > span {
+  background: var(--border-subtle);
+  border-color: var(--border-subtle);
+}
+
+.governance-reference[data-muted] [data-reference-labels] [data-outlined] {
+  background: transparent;
+  border-color: var(--border-control);
+}
+
+.governance-reference[data-muted] [data-tally-threshold] {
+  border-color: var(--text-secondary);
+}
+
+.governance-reference[data-muted] a,
+.governance-reference[data-muted] a * {
+  color: var(--action-primary);
+}

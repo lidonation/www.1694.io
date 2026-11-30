@@ -1265,7 +1265,9 @@
       "no": "Bỏ phiếu Không",
       "abstain": "Bỏ phiếu trắng",
       "countedAbstain": "Được tính là phiếu trắng",
-      "notVoted": "Không bỏ phiếu"
+      "notVoted": "Không bỏ phiếu",
+      "notVotedYet": "Chưa bỏ phiếu",
+      "noVoteRecorded": "Chưa ghi nhận phiếu bầu"
     },
     "status": {
       "voting_open": "Mở bỏ phiếu đến epoch {epoch}",
@@ -1335,7 +1337,9 @@
       "unavailable": "Chưa có kết quả biểu quyết",
       "bootstrap": "Không được tính: hành động này được quyết định trong giai đoạn khởi động, trước khi phiếu DRep được tính."
     },
-    "withContext": "{label}: {context}"
+    "withContext": "{label}: {context}",
+    "notVotedYetDetail": "DRep này chưa bỏ phiếu cho hành động này. Cuộc bỏ phiếu vẫn đang mở.",
+    "noVoteRecordedDetail": "Không có phiếu bầu nào được ghi nhận cho DRep này đối với hành động này. Trạng thái hành động chưa rõ."
   },
   "timeline": {
     "heading": "Timeline",
@@ -1454,5 +1458,45 @@
     "detailsTitle": "Thiếu chi tiết",
     "detailsHelp": "Một số tiêu đề hoặc bản ghi hành động không có sẵn. Phạm vi bao phủ của lịch sử sự kiện chưa được xác minh.",
     "refreshHelp": "Các mục đang hiển thị được giữ lại. Không thể tải bản cập nhật."
+  },
+  "votesTab": {
+    "title": "Phiếu bầu",
+    "record": "Hồ sơ bỏ phiếu",
+    "scope": "Hành động đã kết thúc · từ khi đăng ký",
+    "scopeDetail": "Đếm các hành động kết thúc trong thời gian DRep này được đăng ký. Hành động đang mở và bộ lọc danh sách không thay đổi các số liệu này.",
+    "sentence": "{votes, number} phiếu bầu trên {actions, number} hành động quản trị",
+    "yes": "Có",
+    "no": "Không",
+    "abstain": "Phiếu trắng",
+    "didNotVote": "Không bỏ phiếu",
+    "vote": "Lựa chọn bỏ phiếu",
+    "actionType": "Loại hành động",
+    "status": "Trạng thái",
+    "allVotes": "Tất cả phiếu bầu",
+    "allTypes": "Tất cả loại hành động",
+    "allStatuses": "Tất cả trạng thái",
+    "did_not_vote": "Không bỏ phiếu / chưa bỏ phiếu",
+    "where": "Nguồn thông tin",
+    "whereChain": "Phiếu bầu và mã hành động đến từ chuỗi Cardano.",
+    "whereMetadata": "Tiêu đề và lý do đến từ siêu dữ liệu riêng của từng hành động và từng phiếu bầu, hiển thị như đã công bố.",
+    "whereTallies": "Kết quả kiểm phiếu và ngưỡng áp dụng được cung cấp cho từng cơ quan bỏ phiếu.",
+    "whereLinks": "Liên kết hành động mở chế độ xem 1694.io và dịch vụ quản trị đã chọn của bạn, nếu có.",
+    "loading": "Đang tải hành động quản trị…",
+    "count": "{count, plural, other {# hành động quản trị}}",
+    "countUnavailable": "Không có số lượng hành động",
+    "failed": "Không thể tải hành động quản trị",
+    "lookupFailed": "Không thể tìm hành động được liên kết",
+    "failedDetail": "Yêu cầu thất bại. Hãy thử lại; điều này không có nghĩa là hồ sơ trống.",
+    "retry": "Thử lại",
+    "actionUnavailable": "Hành động không khả dụng",
+    "actionUnavailableDetail": "Hành động này không nằm trong hồ sơ bỏ phiếu đủ điều kiện của DRep này.",
+    "showRecord": "Hiển thị hồ sơ bỏ phiếu",
+    "pageUnavailable": "Trang không khả dụng",
+    "pageUnavailableDetail": "Trang này nằm ngoài hồ sơ hiện tại. Quay về trang đầu với các bộ lọc này.",
+    "firstPage": "Trang đầu",
+    "empty": "Không có hành động quản trị để hiển thị",
+    "emptyDetail": "Không có hành động quản trị phù hợp với chế độ xem này. Thay đổi bộ lọc để khám phá hồ sơ.",
+    "recordUnavailable": "Hồ sơ hành động đã kết thúc không khả dụng. Không có số liệu nào được suy đoán.",
+    "noClosedActions": "Không có hành động nào kết thúc trong thời gian DRep này được đăng ký."
   }
 }
