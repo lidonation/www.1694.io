@@ -278,6 +278,10 @@ def main():
                         "checks": "three automatic older; two automatic newer; URL replacement; shared reopen; sticky boundary; focus clearance; missing epoch; latest; record start",
                     }
                 )
+        invalid = open_page(browser, 375, "light", "cursor=-1&state=invalid")
+        assert "Invalid epoch address" in invalid.locator("#notice").inner_text()
+        assert invalid.locator("#e594").evaluate("(e)=>document.activeElement===e")
+        invalid.close()
         # Back leaves the prototype, not a previous loaded epoch.
         page = browser.new_page()
         page.goto("data:text/html,<h1>Previous page</h1>")
@@ -285,6 +289,11 @@ def main():
         page.wait_for_function("window.__ready")
         page.evaluate("timelineFixture.load('older')")
         page.evaluate("timelineFixture.load('newer')")
+        history_before_fixture = page.evaluate("history.length")
+        page.locator('.flat a[aria-label^="View voter"]').first.click()
+        assert page.locator("dialog[open]").count() == 1
+        page.locator("dialog button").click()
+        assert page.evaluate("history.length") == history_before_fixture
         page.go_back()
         page.wait_for_url(
             lambda url: url.startswith("data:text/html,"), wait_until="commit"

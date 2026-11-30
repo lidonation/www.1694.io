@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Ticket | [#454](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/454) |
-| Status | Fixture prototype locally verified; board extension and human approval tracked in spec 07 section 23 |
+| Status | Fixture prototype locally verified; native extension verified at 2506; human approval tracked in spec 07 section 23 |
 | Code baseline | release/2.0.0 at 73cecf696d5adc363ef3a662adbef37466e1f451 |
 | Design source | [1694.io 2.0](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=f50c718d-933a-517e-8668-9d0c7e74a4a8) |
 
@@ -47,3 +47,5 @@ The initial control update compares the complete current page with its saved inp
 The retained read-only checks are `checks/endless_timeline_design.py` (state matrix, native identities/parent references and visible text bounds) and `checks/render_endless_timeline_design.py` (Penpot's own `render.html`, screenshots and native paragraph fit). The renderer scopes Token authorization to the Penpot API only. It waits until the screenshot object exists and each used computed font family is registered, loads the actual text runs through FontFaceSet, waits for `document.fonts.ready` and two animation frames, and verifies painted Source Sans 3 glyphs through CDP before capturing. A bare status/ready check or a face.load loop over an initially empty registry races font declaration and can capture fallback type. Three render pages limit load while the large file is decoded. Hidden one-pixel semantic annotations are excluded from fit checks; the sticky board is an intentional viewport crop.
 
 The HTML prototype keeps #329's Source Sans 3, Source Code Pro and semantic colour values; the project Noto Sans ada-sign subset is embedded with `unicode-range: U+20B3` (OFL 1.1). No asset request leaves the self-contained file. Keyboard and pointer exit pause loading before focusing the footer. Explicit Retry moves focus to its stable end-status line while the transient control disappears; automatic loads leave existing entry nodes and focus intact. Returning to latest or changing Show removes the opening-position affordance. ResizeObserver refreshes sticky clearance and observer geometry after toolbar reflow; there is no scroll listener for paging.
+
+Final native review corrected two concrete findings: the position boards now describe the retained epoch rather than the original full range; the sticky mobile toolbar resizes the reused Button instance so Pause and Back to latest have separate hit areas. `endless_timeline_design.py` retains assertions for both regressions. All 28 native boards passed paragraph fit/page-error and actual Source Sans 3 glyph checks, with 18 affected boards re-rendered after correction. Shared-part adoption by #273 and the three explicit rules are not approved.

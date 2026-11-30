@@ -1047,8 +1047,6 @@
           : "Dark theme";
       const CHECK =
         '<svg width="12" height="9" viewBox="0 0 12 9" aria-hidden="true"><path d="M1 4.5 4.5 8 11 1" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
-      const CHEV =
-        '<svg width="12" height="7" viewBox="0 0 12 7" aria-hidden="true"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.67"/></svg>';
       const ARROW = (d) =>
         `<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="${d > 0 ? "M5 9V1M1 5l4-4 4 4" : "M5 1v8M1 5l4 4 4-4"}" fill="none" stroke="currentColor" stroke-width="1.33"/></svg>`;
       const nf = new Intl.NumberFormat("en-GB", {
@@ -1057,16 +1055,6 @@
       });
       const ada = (l) => "₳ " + nf.format(Number(BigInt(l)) / 1e6);
       const signed = (l, s) => (s > 0 ? "+" : "−") + ada(l);
-      const compact = (l) => {
-        const n = Number(BigInt(l)) / 1e6;
-        return (
-          (n < 0 ? "−" : "+") +
-          "₳ " +
-          (Math.abs(n) >= 1e6
-            ? (Math.abs(n) / 1e6).toFixed(2) + "M"
-            : nf.format(Math.abs(n)))
-        );
-      };
       const day = (t) =>
         new Intl.DateTimeFormat("en-GB", {
           day: "numeric",
@@ -1140,22 +1128,12 @@
           },
           o,
         );
-      const P = (id, ts, type, tx = "a1b2") => ({
-        id: "event-" + id,
-        type,
-        origin: type === "profile_claim" ? "1694.io" : "chain",
-        timestamp: ts,
-        txHash: type === "profile_claim" ? null : tx,
-      });
       const dr = (name, id = "drep1qf8u2m4c…7xw2a") => ({
         kind: "drep",
         id,
         name,
       });
       /* #329 card renderer, adapted to independent #454 fixture paging. */
-      const auto = false,
-        st = { who: "Ada Lovelace", cat: "" },
-        bundle = {};
       const CH = [
         ["va", "Votes"],
         ["d", "Delegations"],
@@ -1181,15 +1159,9 @@
               ? "d"
               : "p";
       const shown = (i) => {
-        if (auto) return kindOf(i) === "d";
         const k = kindOf(i);
         return k === "p" ? cats().length === 3 : cats().includes(k);
       };
-      const nEvents = (items) =>
-        items.reduce(
-          (n, i) => n + (i.type === "bundled_delegations" ? i.count : 1),
-          0,
-        );
       const target = (t, w) => {
         if (!t || t.kind === "unknown") return "";
         if (t.kind === "none")
@@ -1200,7 +1172,7 @@
           return pre + "Always no confidence";
         return (
           pre +
-          `<a href="#drep">${t.name || `<span class="mono">${t.id}</span>`}</a>`
+          `<a href="#fixture-detail">${t.name || `<span class="mono">${t.id}</span>`}</a>`
         );
       };
       const third = (i) =>
@@ -1244,54 +1216,11 @@
    <h4 class="title" id="${i.id}-t" title="${i.action.title}">${i.action.title}</h4><p class="id mono">${i.action.id}</p>${i.rationaleText ? `<p class="quote" translate="no">“${i.rationaleText}”</p>` : ""}
    <div class="links"><a href="#fixture-detail" aria-label="View ${i.action.title} on GovTool (fixture)">View on GovTool ↗</a><a href="#fixture-detail" aria-label="Rationale and tally for ${i.action.title} (fixture)">Rationale and tally</a></div></article>`;
         } else if (i.type === "note") {
-          b = `<article class="card note" aria-labelledby="${i.id}-t">${org("Note", "written by " + (auto ? "the option" : "the DRep") + ", not on chain")}${vis[i.visibility] ? `<div class="badges"><span class="badge plain">${vis[i.visibility]}</span></div>` : ""}<h4 class="title" id="${i.id}-t">${i.title}</h4><p class="quote" translate="no">${i.preview}</p><div class="links"><a href="#fixture-detail" aria-label="Read ${i.title} (fixture)">Read note</a></div></article>`;
-        } else if (i.type === "bundled_delegations") {
-          const parts = [`${i.joinedCount} joined`, `${i.leftCount} left`];
-          if (i.netLovelace != null)
-            parts.push(
-              "net " +
-                signed(
-                  String(
-                    BigInt(i.netLovelace) < 0n
-                      ? -BigInt(i.netLovelace)
-                      : BigInt(i.netLovelace),
-                  ),
-                  BigInt(i.netLovelace) < 0n ? -1 : 1,
-                ),
-            );
-          if (i.stakeChangeCount)
-            parts.push(`${i.stakeChangeCount} changed stake`);
-          const n = bundle[i.id] || 0;
-          const rows = [...i.items]
-            .sort((a, b) =>
-              Number(BigInt(b.total_stake) - BigInt(a.total_stake)),
-            )
-            .slice(0, n);
-          b = `<div class="flat">${org("Delegation", "on chain")}<h4>${i.count} delegation changes</h4><p class="sec">${parts.join(" · ")}</p>
-   <div><button class="linkbtn" data-b="${i.id}" data-act="all" aria-expanded="${n > 0}" aria-controls="${i.id}-rows">Show all ${i.count}</button></div>
-   <ul class="rows" id="${i.id}-rows" ${n ? "" : "hidden"}>${rows
-     .map((r) => {
-       const m = dmeta(r),
-         t = third(r);
-       return `<li><span class="k">${ARROW(m[2])}${m[1]}</span><a class="mono" href="#voter">${r.stake_address}</a><span class="a mono">${signed(r.total_stake, m[2])}</span>${t ? `<span class="third sec">${t}</span>` : ""}</li>`;
-     })
-     .join("")}</ul>
-   ${n ? `<div class="more">${n < i.count ? `<button class="linkbtn" data-b="${i.id}" data-act="more">Show ${Math.min(10, i.count - n)} more</button>` : ""}<button class="linkbtn" data-b="${i.id}" data-act="fewer">Show fewer</button></div>` : ""}</div>`;
+          b = `<article class="card note" aria-labelledby="${i.id}-t">${org("Note", "written by the DRep, not on chain")}${vis[i.visibility] ? `<div class="badges"><span class="badge plain">${vis[i.visibility]}</span></div>` : ""}<h4 class="title" id="${i.id}-t">${i.title}</h4><p class="quote" translate="no">${i.preview}</p><div class="links"><a href="#fixture-detail" aria-label="Read ${i.title} (fixture)">Read note</a></div></article>`;
         } else if (kindOf(i) === "d") {
           const m = dmeta(i),
             t = third(i);
-          b = `<div class="flat">${org("Delegation", "on chain")}<h4>${m[0]}</h4><p class="amt"><span class="mono">${i.stake_address}</span><span class="mono">${signed(i.total_stake, m[2])}</span></p>${t ? `<p class="sec">${t}</p>` : ""}<div><a href="#voter">Voter page</a></div></div>`;
-        } else {
-          const T = {
-            registration: ["Registered as a DRep", ""],
-            metadata_update: [
-              "Profile details updated",
-              "New metadata anchored on chain.",
-            ],
-            retirement: ["Retired as a DRep", ""],
-            profile_claim: ["Profile claimed on 1694.io", ""],
-          }[i.type];
-          b = `<div class="flat">${org("Profile", i.origin === "chain" ? "on chain" : "1694.io record, not on chain")}<h4>${T[0]}</h4>${T[1] ? `<p class="sec">${T[1]}</p>` : ""}${i.txHash ? '<div><a href="#tx">View transaction ↗</a></div>' : ""}</div>`;
+          b = `<div class="flat">${org("Delegation", "on chain")}<h4>${m[0]}</h4><p class="amt"><span class="mono">${i.stake_address}</span><span class="mono">${signed(i.total_stake, m[2])}</span></p>${t ? `<p class="sec">${t}</p>` : ""}<div><a href="#fixture-detail" aria-label="View voter ${i.stake_address} (fixture)">Voter page</a></div></div>`;
         }
         return `<li class="entry" data-id="${i.id}" tabindex="-1">${w}<div class="body">${b}</div></li>`;
       }
@@ -1307,7 +1236,6 @@
       let loaded = [],
         paused = false,
         generation = 0,
-        readEpoch = null,
         urlObserver,
         pagingObserver,
         initialized = false;
@@ -1326,7 +1254,7 @@
       };
       const requested = Number(q.get("cursor"));
       const start =
-        q.has("cursor") && Number.isInteger(requested)
+        q.has("cursor") && Number.isSafeInteger(requested) && requested >= 0
           ? available.find((e) => e <= requested) === requested
             ? requested
             : ([...available].reverse().find((e) => e > requested) ?? newest)
@@ -1460,7 +1388,6 @@
               }) || nodes.find((el) => el.getBoundingClientRect().top > y);
             if (!active) return;
             const epoch = Number(active.dataset.epoch);
-            readEpoch = epoch;
             const u = new URL(location);
             epoch === newest
               ? u.searchParams.delete("cursor")
