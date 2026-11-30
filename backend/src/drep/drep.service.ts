@@ -679,20 +679,10 @@ export class DrepService {
 
   async registerDrep(drepDto: createDrepDto) {
     try {
-      const insertedDrep = await this.drepRepository.createDrep(drepDto);
-      const signatureDto = {
-        drepId: insertedDrep.identifiers[0].id,
-        voterId: drepDto?.voter_id,
-        stakeKey: drepDto?.stake_addr,
-        signatures: drepDto?.signatures,
-        drep_bech32: drepDto?.drep_bech32,
-      };
-      await this.signatureRepository.linkSignaturesToDRepWithTransaction(
-        signatureDto,
-      );
+      const insertedDrep = await this.drepRepository.createClaim(drepDto);
       return { insertedDrep };
-    } catch (error) {
-      console.error('Error registering DRep:', error);
+    } catch {
+      Logger.error('Failed to commit DRep claim');
       throw new HttpException(
         'Failed to register DRep',
         HttpStatus.INTERNAL_SERVER_ERROR,

@@ -1,6 +1,7 @@
+import { claimSiteProfile, SiteClaimRejectedError } from '../common/site-claim';
 import { Logger } from '@nestjs/common';
 import { Processor, WorkerHost } from '@nestjs/bullmq';
-import { Job } from 'bullmq';
+import { Job, UnrecoverableError } from 'bullmq';
 import {
   createDrepDto,
   DRepClaimJobData,
@@ -54,6 +55,7 @@ export class DrepClaimWorker extends WorkerHost {
       };
 
       const response = await this.autoClaimDRep(claimDto);
+      if (!response.success) throw new Error('DRep claim was not completed');
       return {
         success: true,
         message: 'DRep claimed',
@@ -87,23 +89,6 @@ export class DrepClaimWorker extends WorkerHost {
         view,
       };
 
-    const existing = await this.voltaireService
-      .createQueryBuilder()
-      .select(['d.*', 's.*'])
-      .from('drep', 'd')
-      .leftJoin('signature', 's', 's."drepId" = d.id')
-      .where('s."stakeKey" = :stakeKey', { stakeKey })
-      .getRawOne();
-
-    if (existing)
-      return {
-        success: false,
-        message: 'DRep exists',
-        isRegistered: true,
-        stakeKey,
-        view: existing.drep_bech32,
-      };
-
     const dto: createDrepDto = {
       voter_id: view,
       drep_bech32: view,
@@ -129,82 +114,19 @@ export class DrepClaimWorker extends WorkerHost {
       };
     } catch (e: any) {
       this.logger.error(`Registration failed: ${e.message}`);
-      return {
-        success: false,
-        message: 'Registration failed',
-        error: e.message,
-      };
+      // A rejected proof or another owner's claim fails the same way on every retry.
+      if (e instanceof SiteClaimRejectedError)
+        throw new UnrecoverableError(e.message);
+      throw e;
     }
   }
 
   async registerDrep(dto: createDrepDto) {
-    return await this.voltaireService.transaction(async (manager) => {
-      const inserted = await manager
-        .createQueryBuilder()
-        .insert()
-        .into('drep')
-        .values({})
-        .returning('id')
-        .execute();
-      const drepId = inserted.raw[0].id;
-
-      const sig = {
-        stakeKey: dto.stake_addr,
-        signature: dto.signatures[0].signature,
-        signatureKey: dto.signatures[0].key,
-        drep: drepId,
-        voterId: dto.voter_id,
-        drep_bech32: dto.drep_bech32,
-        type: dto.signatures[0].type,
-      };
-
-      const existingSig = await manager
-        .createQueryBuilder()
-        .select(['s.*', 'd.id as d_id'])
-        .from('signature', 's')
-        .leftJoin('drep', 'd', 'd.id = s."drepId"')
-        .where('s."stakeKey" = :sK AND s."signatureKey" = :sQ', {
-          sK: sig.stakeKey,
-          sQ: sig.signatureKey,
-        })
-        .getRawOne();
-
-      let resultSig;
-      if (existingSig) {
-        if (!existingSig.d_id) {
-          const updated = await manager
-            .createQueryBuilder()
-            .update('signature')
-            .set({ drepId, voterId: sig.voterId, drep_bech32: sig.drep_bech32 })
-            .where('id = :id', { id: existingSig.id })
-            .returning('*')
-            .execute();
-          resultSig = updated.raw[0];
-        } else resultSig = existingSig;
-      } else {
-        const insertedSig = await manager
-          .createQueryBuilder()
-          .insert()
-          .into('signature')
-          .values({
-            stakeKey: sig.stakeKey,
-            signature: sig.signature,
-            signatureKey: sig.signatureKey,
-            drepId,
-            voterId: sig.voterId,
-            drep_bech32: sig.drep_bech32 || '',
-            type: sig.type,
-            lastSignedIn: new Date(),
-          })
-          .returning('*')
-          .execute();
-        resultSig = insertedSig.raw[0];
-      }
-      return {
-        insertedDrep: inserted.raw[0],
-        insertedSig: resultSig,
-        isUpdate: !!existingSig,
-      };
-    });
+    const result = await claimSiteProfile(this.voltaireService, dto);
+    return {
+      insertedDrep: { id: result.profileId },
+      insertedSig: result.signature,
+      isUpdate: !result.created,
+    };
   }
 }
