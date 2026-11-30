@@ -69,7 +69,7 @@ def check(page, manifest):
         "unknown": "Showing nearest later epoch",
         "sticky": "stays until epoch 593 pushes it out",
         "start": "Start of the record",
-        "decisions": "Awaiting Darlington",
+        "decisions": "Approved by Darlington",
         "main": "Older epochs load here.",
     }
     for board in manifest["boards"]:
@@ -148,7 +148,7 @@ def check(page, manifest):
         newBoards=len(manifest["boards"]),
         updatedExistingBoards=len(manifest["updatedExistingBoards"]),
         objects=len(objects),
-        approval="not granted",
+        approval="position rules approved 30 November 2026; #273 shared parts not approved",
     )
 
 
