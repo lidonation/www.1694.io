@@ -76,6 +76,10 @@ def integer(m):
     return int(next(g for g in m.groups() if g is not None).replace(",", ""))
 
 
+# #454 sticky-heading boards are intentional viewport crops: epochs are only partly drawn.
+VIEWPORT_CROP = re.compile(r"^Timeline #454: sticky — ")
+
+
 OLD_BATCH_COPY = (
     "Each load adds up to 20 events.",
     "Jeweils 20 Ereignisse.",
@@ -180,6 +184,8 @@ def check(page):
             ]
             if not labels:
                 continue  # Start/empty states deliberately omit counts.
+            if VIEWPORT_CROP.match(b["name"]):
+                continue  # A crop draws only part of an epoch, so its count cannot be recounted.
             assert len(labels) == 1, (
                 b["name"],
                 s,
@@ -216,7 +222,8 @@ def check(page):
             assert (
                 k["x"] >= b["x"] - 1 and k["x"] + k["width"] <= b["x"] + b["width"] + 1
             ), (b["name"], "horizontal overflow", s)
-            assert (
+            # A viewport crop clips at its top and bottom edges by design.
+            assert VIEWPORT_CROP.match(b["name"]) or (
                 k["y"] >= b["y"] - 1
                 and k["y"] + k["height"] <= b["y"] + b["height"] + 1
             ), (b["name"], "vertical overflow", s)
