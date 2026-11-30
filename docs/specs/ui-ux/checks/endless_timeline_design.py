@@ -24,6 +24,24 @@ def walk(objects, id):
         yield from walk(objects, child)
 
 
+def words(nodes):
+    return " ".join(
+        text(o.get("content", {})) for o in nodes if o.get("type") == "text"
+    )
+
+
+PAGING_LINE = re.compile(r"(Older|Newer) epochs load here\.")
+
+
+def check_updated_boards(objects, ids):
+    # The old buttons must be gone and the automatic paging line present, not just removed.
+    for id in ids:
+        board_words = words(walk(objects, id))
+        name = objects[id]["name"]
+        assert not re.search(r"Load (older|newer) activity", board_words), name
+        assert PAGING_LINE.search(board_words), (name, "automatic paging line missing")
+
+
 def check(page, manifest):
     objects = page["objects"]
     expected = {
@@ -57,10 +75,8 @@ def check(page, manifest):
     for board in manifest["boards"]:
         root = objects[board["id"]]
         nodes = list(walk(objects, board["id"]))
-        words = " ".join(
-            text(o.get("content", {})) for o in nodes if o.get("type") == "text"
-        )
-        assert required[board["state"]] in words, board
+        board_words = words(nodes)
+        assert required[board["state"]] in board_words, board
         if board["state"] in (
             "newer-loading",
             "newer-error",
@@ -74,7 +90,7 @@ def check(page, manifest):
                 if o.get("type") == "text"
                 and re.fullmatch(r"Epoch \d+", text(o.get("content", {})))
             ]
-            assert epochs and f"Showing epoch {max(epochs)}." in words, (
+            assert epochs and f"Showing epoch {max(epochs)}." in board_words, (
                 board["name"],
                 "range does not describe the retained epoch",
             )
@@ -126,13 +142,7 @@ def check(page, manifest):
                 obj["id"],
                 child,
             )
-    for id in manifest["updatedExistingBoards"]:
-        words = " ".join(
-            text(o.get("content", {}))
-            for o in walk(objects, id)
-            if o.get("type") == "text"
-        )
-        assert not re.search(r"Load (older|newer) activity", words), objects[id]["name"]
+    check_updated_boards(objects, manifest["updatedExistingBoards"])
     return dict(
         status="pass",
         newBoards=len(manifest["boards"]),
