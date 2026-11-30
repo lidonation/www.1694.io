@@ -546,3 +546,14 @@ current deployment SHA first; it is provenance, not proof of running-image
 parity. Results and screenshots are written under the ignored
 `cypress/results/directory-preview/`. Do not infer native screen-reader or
 zoom acceptance from these runs. See the [acceptance contract and limitations](../docs/implementation/300-directory-acceptance.md).
+
+### Votes tab acceptance
+
+`pnpm test:votes-browser` builds the production app against a disposable HTTP
+fixture, verifies anonymous script-stripped summaries and verified vote-rationale
+excerpts, then runs `cypress/dev/votes.cy.ts` in Electron. It stops its own app
+and API afterward. `VOTES_BROWSER_API_PORT` can pin the fixture port; reuse a
+build only with that same port and `VOTES_BROWSER_REUSE_BUILD=1`. No deployed
+API or chain service is contacted. Cypress must be installed (`pnpm exec cypress
+install`). This covers the Votes tab and shared Select in directory/delegators;
+it is not live-chain, native-speaker or native screen-reader acceptance.

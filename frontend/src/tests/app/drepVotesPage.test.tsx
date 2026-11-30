@@ -1,0 +1,292 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
+import { NextIntlClientProvider } from 'next-intl';
+import { beforeEach, expect, test, vi } from 'vitest';
+import { createAgent } from '@ui-sdk/react/agent';
+import { VotesTab, VotingRecord } from '@/components/votes/VotesTab';
+import axiosInstance from '@/services/axiosInstance';
+import messages from '../../../messages/en.json';
+import { VOTES_DREP, voteActionId, votesPage } from '../fixtures/votes';
+import { actionAnchorId } from '@/lib/governanceReference';
+import { votesRequest, readVotesState, rationaleKey } from '@/lib/drepVotes';
+const nav = vi.hoisted(() => ({ params: '', push: vi.fn(), replace: vi.fn() }));
+vi.mock('next/navigation', () => ({
+  useSearchParams: () => new URLSearchParams(nav.params),
+  usePathname: () => '/en/dreps/id/votes',
+  useRouter: () => ({ push: nav.push, replace: nav.replace }),
+}));
+vi.mock('@/navigation', () => ({
+  Link: ({ children, ...props }: React.ComponentProps<'a'>) => (
+    <a {...props}>{children}</a>
+  ),
+}));
+vi.mock('@/services/axiosInstance', () => ({ default: { get: vi.fn() } }));
+const get = vi.mocked(axiosInstance.get);
+const agent = createAgent();
+const opening = () => ({
+  request: votesRequest(readVotesState(new URLSearchParams(nav.params))),
+  page: votesPage(3),
+  rationales: {},
+});
+function show(ui: React.ReactNode) {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  const wrap = (content: React.ReactNode) => (
+    <NextIntlClientProvider locale="en" messages={messages}>
+      <QueryClientProvider client={client}>{content}</QueryClientProvider>
+    </NextIntlClientProvider>
+  );
+  const view = render(wrap(ui));
+  return {
+    ...view,
+    rerenderContent: (content: React.ReactNode) => view.rerender(wrap(content)),
+  };
+}
+beforeEach(() => {
+  nav.params = 'page=3';
+  vi.clearAllMocks();
+  vi.spyOn(window.history, 'replaceState');
+  get.mockResolvedValue({ data: { body: { comment: 'Published reason' } } });
+  vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {});
+});
+test('page three renders directly, five per page, actions not votes, real locale/filter anchors', () => {
+  nav.params = 'page=3&vote=did_not_vote';
+  show(<VotesTab drepId={VOTES_DREP} opening={opening()} />);
+  expect(screen.getByText('11 governance actions')).toBeInTheDocument();
+  expect(screen.getByText('Page 3 of 3 · 5 per page')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Previous' })).toHaveAttribute(
+    'href',
+    '/en/dreps/id/votes?vote=did_not_vote&page=2',
+  );
+  expect(get).not.toHaveBeenCalled();
+});
+test.each([
+  ['Vote', 'Yes', 'vote=yes'],
+  ['Action type', 'Info action', 'actionType=info_action'],
+  ['Status', 'Voting open', 'status=voting_open'],
+])(
+  'filter %s writes URL and resets page without moving focus',
+  async (label, choice, query) => {
+    show(<VotesTab drepId={VOTES_DREP} opening={opening()} />);
+    const select = screen.getByRole('combobox', { name: label });
+    select.focus();
+    fireEvent.keyDown(select, { key: 'ArrowDown' });
+    fireEvent.click(await screen.findByRole('option', { name: choice }));
+    expect(nav.push).toHaveBeenLastCalledWith(
+      `/en/dreps/id/votes?${query}&page=1`,
+      { scroll: false },
+    );
+    expect(select).toHaveFocus();
+  },
+);
+test('all required settings are named and discoverable to an agent', async () => {
+  show(<VotesTab drepId={VOTES_DREP} opening={opening()} />);
+  const entries = agent
+    .snapshot()
+    .filter((e) => !e.offPage && e.component !== 'more');
+  for (const e of entries) expect(e.label).toBeTruthy();
+  for (const label of ['Vote', 'Action type', 'Status'])
+    expect(entries.map((e) => e.label)).toContain(label);
+  for (const [label, value] of [
+    ['Vote', 'No'],
+    ['Action type', 'Info action'],
+    ['Status', 'Expired'],
+  ]) {
+    const result = await act(() =>
+      agent.act({ steps: [{ ref: label, action: 'setValue', args: [value] }] }),
+    );
+    expect(result.ok, result.error?.message).toBe(true);
+  }
+});
+test('null record is not zero and genuine zero has no divided bar', () => {
+  const page = {
+    ...votesPage(),
+    totals: null,
+    totalsReason: 'registration_unavailable' as const,
+  };
+  const { unmount } = show(<VotingRecord data={page} />);
+  expect(screen.getByText(/No counts have been inferred/)).toBeInTheDocument();
+  expect(screen.queryByText(/0 votes/)).toBeNull();
+  unmount();
+  const { container } = show(
+    <VotingRecord
+      data={{
+        ...page,
+        totals: {
+          yes: 0,
+          no: 0,
+          abstain: 0,
+          didNotVote: 0,
+          votes: 0,
+          actions: 0,
+        },
+        totalsReason: 'no_closed_actions',
+      }}
+    />,
+  );
+  expect(
+    screen.getByText('0 votes on 0 governance actions'),
+  ).toBeInTheDocument();
+  expect(container.querySelector('[data-record-bar]')).toBeNull();
+});
+test('linked target uses atomic page, clears filters, opens rationale, focuses only once', async () => {
+  const action = voteActionId(5);
+  nav.params = `action=${action}&vote=no&page=99`;
+  const page = votesPage(2);
+  const seed = {
+    request: `action=${action}`,
+    location: {
+      actionId: action,
+      found: true as const,
+      currentPage: 2,
+      itemsPerPage: 5 as const,
+      page,
+    },
+    rationales: {
+      [rationaleKey(page.data[0].rationale!.url, page.data[0].rationale!.hash)]:
+        { body: { comment: 'Published reason' } },
+    },
+  };
+  const { rerender } = show(<VotesTab drepId={VOTES_DREP} opening={seed} />);
+  const card = screen.getByRole('article', { name: 'Governance action 5' });
+  await waitFor(() => expect(card).toHaveFocus());
+  expect(window.history.replaceState).toHaveBeenCalledWith(
+    window.history.state,
+    '',
+    `/en/dreps/id/votes?action=${action}&page=2#${actionAnchorId(action)}`,
+  );
+  expect(card).toHaveTextContent('Show less');
+  expect(
+    get.mock.calls.some(([path]) => String(path).includes('gov-actions-votes')),
+  ).toBe(false);
+  const select = screen.getByRole('combobox', { name: 'Vote' });
+  select.focus();
+  // A parent refresh cannot re-enter the target journey or steal focus.
+  rerender(
+    <NextIntlClientProvider locale="en" messages={messages}>
+      <QueryClientProvider client={new QueryClient()}>
+        <VotesTab drepId={VOTES_DREP} opening={{ ...seed }} />
+      </QueryClientProvider>
+    </NextIntlClientProvider>,
+  );
+  expect(select).toHaveFocus();
+});
+test('query failure never renders the empty record message', async () => {
+  get.mockRejectedValue(new Error('503'));
+  show(
+    <VotesTab
+      drepId={VOTES_DREP}
+      opening={{ request: 'page=3', rationales: {} }}
+    />,
+  );
+  expect(
+    await screen.findByText('Could not load governance actions'),
+  ).toBeInTheDocument();
+  expect(screen.queryByText('No governance actions to show')).toBeNull();
+});
+
+test('failed filter keeps successful rows and unfiltered totals for scoped recovery', async () => {
+  const view = show(<VotesTab drepId={VOTES_DREP} opening={opening()} />);
+  get.mockRejectedValue(new Error('503'));
+  nav.params = 'vote=no&page=1';
+  view.rerenderContent(
+    <VotesTab
+      drepId={VOTES_DREP}
+      opening={{ request: 'other', rationales: {} }}
+    />,
+  );
+  expect(
+    await screen.findByText('Could not load governance actions'),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByRole('article', { name: 'Governance action 10' }),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByText('41 votes on 46 governance actions'),
+  ).toBeInTheDocument();
+});
+test('locator failure stays retryable, while confirmed absence has its own recovery', async () => {
+  nav.params = `action=${voteActionId(5)}`;
+  get.mockRejectedValue(new Error('503'));
+  const view = show(
+    <VotesTab
+      drepId={VOTES_DREP}
+      opening={{ request: 'other', rationales: {} }}
+    />,
+  );
+  expect(
+    await screen.findByText('Could not find the linked action'),
+  ).toBeInTheDocument();
+  expect(screen.queryByText('Action unavailable')).toBeNull();
+  view.unmount();
+  get.mockResolvedValue({
+    data: {
+      actionId: voteActionId(5),
+      found: false,
+      currentPage: null,
+      itemsPerPage: 5,
+      page: null,
+    },
+  });
+  show(
+    <VotesTab
+      drepId={VOTES_DREP}
+      opening={{ request: 'other', rationales: {} }}
+    />,
+  );
+  expect(await screen.findByText('Action unavailable')).toBeInTheDocument();
+});
+test('leaving a pending target aborts it and never steals list focus', async () => {
+  nav.params = `action=${voteActionId(5)}`;
+  const signals: AbortSignal[] = [];
+  get.mockImplementation(
+    (_path, config) =>
+      new Promise((_resolve, reject) => {
+        const signal = config!.signal as AbortSignal;
+        signals.push(signal);
+        signal.addEventListener('abort', () => reject(new Error('cancelled')));
+      }),
+  );
+  const view = show(
+    <VotesTab
+      drepId={VOTES_DREP}
+      opening={{ request: 'other', rationales: {} }}
+    />,
+  );
+  await waitFor(() => expect(signals).toHaveLength(1));
+  nav.params = 'page=3';
+  view.rerenderContent(<VotesTab drepId={VOTES_DREP} opening={opening()} />);
+  expect(signals[0].aborted).toBe(true);
+  const select = screen.getByRole('combobox', { name: 'Vote' });
+  select.focus();
+  await act(async () => {});
+  expect(select).toHaveFocus();
+});
+
+test('unknown source freshness is explicit, never a made-up date or epoch', () => {
+  const seed = {
+    ...opening(),
+    page: { ...votesPage(3), updatedAt: null, epoch: null, chainEpoch: null },
+  };
+  const { container } = show(<VotesTab drepId={VOTES_DREP} opening={seed} />);
+  expect(screen.getByText(messages.timeline.unknownUpdate)).toBeInTheDocument();
+  expect(container.querySelector('time')).toBeNull();
+  expect(screen.getByText(messages.feedback.preview)).toBeInTheDocument();
+});
+
+test('the reset-styled actions list retains list semantics in Safari', () => {
+  const { container } = show(
+    <VotesTab drepId={VOTES_DREP} opening={opening()} />,
+  );
+  expect(container.querySelector('[data-votes-results] > ol')).toHaveAttribute(
+    'role',
+    'list',
+  );
+});

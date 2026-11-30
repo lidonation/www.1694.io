@@ -28,6 +28,7 @@ function LabelledValue({ label }: { label: string }) {
 export function SelectButton({
   label,
   showLabel,
+  labelAboveOnMobile,
   options,
   value,
   defaultValue,
@@ -47,16 +48,36 @@ export function SelectButton({
       name={name}
       disabled={disabled}
     >
-      <SelectLabel className="sr-only">{label}</SelectLabel>
+      <SelectLabel
+        className={
+          labelAboveOnMobile ? 'type-label mb-2 block md:sr-only' : 'sr-only'
+        }
+      >
+        {label}
+      </SelectLabel>
       <SelectTrigger
         data-preview={preview}
         className={cx(
-          'type-label rounded-pill inline-flex h-10 shrink-0 cursor-pointer items-center gap-2 ps-4 pe-3 data-disabled:cursor-not-allowed',
+          'type-label rounded-pill inline-flex min-h-10 max-w-full shrink-0 cursor-pointer items-center gap-2 py-2 ps-4 pe-3 text-start data-disabled:cursor-not-allowed',
+          labelAboveOnMobile && 'w-full',
           outlinedControl,
         )}
       >
-        {showLabel ? <LabelledValue label={label} /> : <SelectValue />}
-        <Icon name="chevron-down" size={16} />
+        {showLabel && labelAboveOnMobile && (
+          <>
+            <span className="hidden min-w-0 md:inline">
+              <LabelledValue label={label} />
+            </span>
+            <span className="min-w-0 md:hidden">
+              <SelectValue />
+            </span>
+          </>
+        )}
+        {showLabel && !labelAboveOnMobile && <LabelledValue label={label} />}
+        {!showLabel && <SelectValue />}
+        <span className="ms-auto shrink-0">
+          <Icon name="chevron-down" size={16} />
+        </span>
       </SelectTrigger>
       <SelectContent
         align="start"

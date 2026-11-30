@@ -78,7 +78,9 @@ describe('labels', () => {
     ['notVoted', 'Did not vote', 'ring'],
   ];
   test.each(votes)('vote %s reads "%s" with a %s mark', (vote, word, shape) => {
-    show(<ReferenceLabels reference={reference({ vote })} />);
+    show(
+      <ReferenceLabels reference={reference({ vote, status: 'expired' })} />,
+    );
     expect(mark(word)).toBe(shape);
   });
 
@@ -325,6 +327,7 @@ describe('full card', () => {
           muted={muted}
           reference={reference({
             vote: 'notVoted',
+            status: 'expired',
             votedAt: null,
             rationale: null,
           })}

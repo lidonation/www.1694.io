@@ -17,7 +17,9 @@ describe('SelectButton', () => {
     const trigger = screen.getByRole('combobox', { name: /Language/ });
     expect(trigger).toHaveTextContent('English');
     expect(trigger).toHaveClass(
-      'h-10',
+      'min-h-10',
+      'py-2',
+      'text-start',
       'rounded-pill',
       'border-border-control',
       'ui-focus:outline-2',

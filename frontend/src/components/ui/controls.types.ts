@@ -83,6 +83,7 @@ export type SelectButtonProps = {
   label: string;
   // Writes the label before the value, as in "Status: Inactive".
   showLabel?: boolean;
+  labelAboveOnMobile?: boolean;
   options: SelectOption[];
   value?: string;
   defaultValue?: string;

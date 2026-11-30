@@ -18,9 +18,12 @@ type Rationale =
   | { state: 'failed'; retry: () => void }
   | { state: 'ready'; text: string };
 
-export function useRationale(anchor: VoteAnchor | null): Rationale {
+export function useRationale(
+  anchor: VoteAnchor | null,
+  initialMetadata?: unknown,
+): Rationale {
   const { metadata, isMetadataLoading, metadataError, retry } =
-    useGetVoteRationale(anchor);
+    useGetVoteRationale(anchor, initialMetadata);
   if (!anchor?.url || !anchor.hash) return { state: 'none' };
   if (isMetadataLoading) return { state: 'loading' };
   const text = metadataError ? null : rationaleText(metadata);
@@ -124,14 +127,18 @@ function RationaleContent({
 export function VoteRationale({
   anchor,
   fileUrl,
+  initialMetadata,
+  initiallyExpanded = false,
 }: {
   anchor: VoteAnchor | null;
   /** Where the rationale file opens in a browser, when it can. */
   fileUrl: string | null;
+  initialMetadata?: unknown;
+  initiallyExpanded?: boolean;
 }) {
   const t = useTranslations('governanceReference');
-  const rationale = useRationale(anchor);
-  const [expanded, setExpanded] = useState(false);
+  const rationale = useRationale(anchor, initialMetadata);
+  const [expanded, setExpanded] = useState(initiallyExpanded);
   if (rationale.state === 'none')
     return (
       <p className="type-body-small text-text-secondary">{t('noRationale')}</p>

@@ -1,11 +1,18 @@
 'use client';
 
 import { useId, type ReactNode } from 'react';
+import { cx, focusRing } from '@/components/ui/classes';
+import './reference-card.css';
 import { useTranslations } from 'next-intl';
 import { DateValue, TimeOfDay } from '@/components/formatting/Values';
 import { instant } from '@/lib/valueFormatters';
 import { Icon } from '@/components/ui/Icon';
-import { actionAnchorId, rationaleFileUrl } from '@/lib/governanceReference';
+import { sourceLanguage } from '@/lib/sourceLanguage';
+import {
+  absentVoteKey,
+  actionAnchorId,
+  rationaleFileUrl,
+} from '@/lib/governanceReference';
 import type { GovernanceReference } from '@/lib/governanceReference.types';
 import { ActionId } from './ActionId';
 import { ReferenceLabels } from './ReferenceLabels';
@@ -28,6 +35,8 @@ export type GovernanceReferenceCardProps = {
   actions?: ReactNode;
   /** Set on the governance action page, where the link to itself is left out. */
   currentActionId?: string;
+  initialRationale?: unknown;
+  rationaleExpanded?: boolean;
 };
 
 export function useReferenceTitle(reference: GovernanceReference) {
@@ -72,6 +81,8 @@ export function GovernanceReferenceCard({
   hideRationale,
   actions,
   currentActionId,
+  initialRationale,
+  rationaleExpanded,
 }: GovernanceReferenceCardProps) {
   const t = useTranslations('governanceReference');
   const titleId = useId();
@@ -82,6 +93,8 @@ export function GovernanceReferenceCard({
     rationale = (
       <VoteRationale
         anchor={reference.rationale}
+        initialMetadata={initialRationale}
+        initiallyExpanded={rationaleExpanded}
         fileUrl={
           reference.rationale ? rationaleFileUrl(reference.rationale.url) : null
         }
@@ -89,15 +102,27 @@ export function GovernanceReferenceCard({
     );
   } else if (!hideRationale) {
     rationale = (
-      <p className="type-body-small text-text-secondary">{t('didNotVote')}</p>
+      <p className="type-body-small text-text-secondary">
+        {t(
+          {
+            notVoted: 'didNotVote',
+            notVotedYet: 'notVotedYetDetail',
+            noVoteRecorded: 'noVoteRecordedDetail',
+          }[absentVoteKey(reference.status)],
+        )}
+      </p>
     );
   }
   return (
     <article
+      tabIndex={-1}
       id={anchor ? actionAnchorId(reference.id) : undefined}
       aria-labelledby={titleId}
       data-muted={muted || undefined}
-      className="border-border-subtle bg-surface-raised rounded-large data-muted:bg-surface-sunken flex min-w-0 scroll-mt-24 flex-col gap-4 border p-4 md:p-6"
+      className={cx(
+        'governance-reference border-border-subtle bg-surface-raised rounded-large data-muted:bg-surface-sunken flex min-w-0 scroll-mt-24 flex-col gap-4 border p-4 md:p-6',
+        focusRing,
+      )}
     >
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
         <ReferenceLabels reference={reference} />
@@ -105,7 +130,12 @@ export function GovernanceReferenceCard({
       </div>
       {drep}
       <div className="flex min-w-0 flex-col gap-2">
-        <h3 id={titleId} className="type-title-sm wrap-anywhere">
+        <h3
+          id={titleId}
+          className="type-title-sm wrap-anywhere"
+          translate={reference.title ? 'no' : undefined}
+          lang={reference.title ? sourceLanguage(reference.title) : undefined}
+        >
           {title}
         </h3>
         {detail ? (

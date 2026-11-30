@@ -1265,7 +1265,9 @@
       "no": "Alipiga Hapana",
       "abstain": "Hakuegemea upande",
       "countedAbstain": "Imehesabiwa kama Kutoegemea",
-      "notVoted": "Hakupiga kura"
+      "notVoted": "Hakupiga kura",
+      "notVotedYet": "Bado hajapiga kura",
+      "noVoteRecorded": "Hakuna kura iliyorekodiwa"
     },
     "status": {
       "voting_open": "Upigaji kura uko wazi hadi epoch {epoch}",
@@ -1335,7 +1337,9 @@
       "unavailable": "Hesabu haipatikani",
       "bootstrap": "Hazijahesabiwa: hatua hii iliamuliwa katika awamu ya bootstrap, kabla kura za DRep hazijaanza kuhesabiwa."
     },
-    "withContext": "{label}: {context}"
+    "withContext": "{label}: {context}",
+    "notVotedYetDetail": "DRep huyu bado hajapiga kura kuhusu hatua hii. Upigaji kura bado uko wazi.",
+    "noVoteRecordedDetail": "Hakuna kura iliyorekodiwa ya DRep huyu kuhusu hatua hii. Hali ya hatua haijulikani."
   },
   "timeline": {
     "heading": "Timeline",
@@ -1454,5 +1458,45 @@
     "detailsTitle": "Maelezo hayapo",
     "detailsHelp": "Baadhi ya vichwa au rekodi za hatua hazipatikani. Ukamilifu wa historia ya matukio haujathibitishwa.",
     "refreshHelp": "Maingizo yaliyoonyeshwa yamehifadhiwa. Sasisho halikuweza kupakiwa."
+  },
+  "votesTab": {
+    "title": "Kura",
+    "record": "Rekodi ya upigaji kura",
+    "scope": "Hatua zilizofungwa · tangu usajili",
+    "scopeDetail": "Huhesabu hatua zilizofungwa wakati DRep huyu alikuwa amesajiliwa. Hatua zilizo wazi na vichujio vya orodha havibadilishi takwimu hizi.",
+    "sentence": "Kura {votes, number} kwenye hatua {actions, number} za utawala",
+    "yes": "Ndiyo",
+    "no": "Hapana",
+    "abstain": "Kutoegemea upande",
+    "didNotVote": "Hakupiga kura",
+    "vote": "Kura",
+    "actionType": "Aina ya hatua",
+    "status": "Hali",
+    "allVotes": "Kura zote",
+    "allTypes": "Aina zote za hatua",
+    "allStatuses": "Hali zote",
+    "did_not_vote": "Hakupiga kura / bado hajapiga kura",
+    "where": "Taarifa hizi zinatoka wapi",
+    "whereChain": "Kura na vitambulisho vya hatua vinatoka kwenye mnyororo wa Cardano.",
+    "whereMetadata": "Vichwa na hoja vinatoka kwenye metadata ya kila hatua na kila kura, vikionyeshwa kama vilivyochapishwa.",
+    "whereTallies": "Hesabu na viwango vinavyotumika hutolewa kwa kila chombo cha kupiga kura.",
+    "whereLinks": "Viungo vya hatua hufungua mwonekano wa 1694.io na huduma yako ya utawala iliyochaguliwa, inapopatikana.",
+    "loading": "Inapakia hatua za utawala…",
+    "count": "{count, plural, one {Hatua # ya utawala} other {Hatua # za utawala}}",
+    "countUnavailable": "Idadi ya hatua haipatikani",
+    "failed": "Imeshindwa kupakia hatua za utawala",
+    "lookupFailed": "Imeshindwa kutafuta hatua iliyounganishwa",
+    "failedDetail": "Ombi limeshindwa. Jaribu tena; hii haimaanishi kuwa rekodi haina taarifa.",
+    "retry": "Jaribu tena",
+    "actionUnavailable": "Hatua haipatikani",
+    "actionUnavailableDetail": "Hatua hii haipo kwenye rekodi ya kura zinazostahili za DRep huyu.",
+    "showRecord": "Onyesha rekodi ya upigaji kura",
+    "pageUnavailable": "Ukurasa haupatikani",
+    "pageUnavailableDetail": "Ukurasa huu uko nje ya rekodi ya sasa. Rudi ukurasa wa kwanza ukiwa na vichujio hivi.",
+    "firstPage": "Ukurasa wa kwanza",
+    "empty": "Hakuna hatua za utawala za kuonyesha",
+    "emptyDetail": "Hakuna hatua za utawala zinazolingana na mwonekano huu. Badilisha vichujio kuchunguza rekodi.",
+    "recordUnavailable": "Rekodi ya hatua zilizofungwa haipatikani. Hakuna takwimu zilizokisiwa.",
+    "noClosedActions": "Hakuna hatua zilizofungwa wakati DRep huyu alikuwa amesajiliwa."
   }
 }

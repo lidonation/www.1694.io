@@ -1265,7 +1265,9 @@
       "no": "反対票",
       "abstain": "棄権",
       "countedAbstain": "棄権として集計",
-      "notVoted": "未投票"
+      "notVoted": "未投票",
+      "notVotedYet": "まだ投票していません",
+      "noVoteRecorded": "投票記録なし"
     },
     "status": {
       "voting_open": "エポック {epoch} まで投票受付中",
@@ -1335,7 +1337,9 @@
       "unavailable": "集計を取得できません",
       "bootstrap": "集計対象外：このアクションはDRepの票が数えられる前のブートストラップ段階で決定されました。"
     },
-    "withContext": "{label}: {context}"
+    "withContext": "{label}: {context}",
+    "notVotedYetDetail": "このDRepはこのアクションにまだ投票していません。投票は受付中です。",
+    "noVoteRecordedDetail": "このアクションに対するこのDRepの投票記録はありません。アクションの状態は不明です。"
   },
   "timeline": {
     "heading": "Timeline",
@@ -1454,5 +1458,45 @@
     "detailsTitle": "詳細が不足しています",
     "detailsHelp": "一部のアクションのタイトルまたは記録を取得できません。イベント履歴の網羅性は未検証です。",
     "refreshHelp": "表示中の項目は保持されています。更新を読み込めませんでした。"
+  },
+  "votesTab": {
+    "title": "投票",
+    "record": "投票履歴",
+    "scope": "終了したアクション · 登録以降",
+    "scopeDetail": "このDRepの登録期間中に終了したアクションを集計します。投票中のアクションや一覧の絞り込みは、この数値に影響しません。",
+    "sentence": "{actions, number}件のガバナンスアクションに{votes, number}票",
+    "yes": "賛成",
+    "no": "反対",
+    "abstain": "棄権",
+    "didNotVote": "未投票",
+    "vote": "投票",
+    "actionType": "アクションの種類",
+    "status": "状態",
+    "allVotes": "すべての投票",
+    "allTypes": "すべての種類",
+    "allStatuses": "すべての状態",
+    "did_not_vote": "未投票 / まだ投票していない",
+    "where": "情報の出所",
+    "whereChain": "投票とアクションIDはCardanoチェーンから取得します。",
+    "whereMetadata": "タイトルと投票理由は各アクションと各投票のメタデータを、公開されたとおりに表示します。",
+    "whereTallies": "各投票主体の集計と適用されるしきい値を表示します。",
+    "whereLinks": "アクションリンクから1694.ioの表示と、利用可能な場合は選択したガバナンスサービスを開きます。",
+    "loading": "ガバナンスアクションを読み込み中…",
+    "count": "{count, plural, other {ガバナンスアクション#件}}",
+    "countUnavailable": "アクション件数を取得できません",
+    "failed": "ガバナンスアクションを読み込めませんでした",
+    "lookupFailed": "リンク先のアクションを検索できませんでした",
+    "failedDetail": "リクエストに失敗しました。再試行してください。履歴が空という意味ではありません。",
+    "retry": "再試行",
+    "actionUnavailable": "アクションを利用できません",
+    "actionUnavailableDetail": "このアクションはこのDRepの対象投票履歴に含まれていません。",
+    "showRecord": "投票履歴を表示",
+    "pageUnavailable": "ページを利用できません",
+    "pageUnavailableDetail": "このページは現在の履歴の範囲外です。絞り込みを維持して最初のページに戻ってください。",
+    "firstPage": "最初のページ",
+    "empty": "表示するガバナンスアクションはありません",
+    "emptyDetail": "この表示に一致するガバナンスアクションはありません。絞り込みを変更して履歴を確認してください。",
+    "recordUnavailable": "終了したアクションの履歴を取得できません。件数は推定していません。",
+    "noClosedActions": "このDRepの登録期間中に終了したアクションはありません。"
   }
 }
