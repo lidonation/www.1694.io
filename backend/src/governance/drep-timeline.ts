@@ -1,4 +1,9 @@
+import {
+  snapshotDrepAlias,
+  STAKE_CHANGE_COVERAGE_SQL,
+} from './delegator-stake.sql';
 import { loadGovernanceTallies } from './governance-tally-source';
+import { drepReadNetwork } from './stake-epoch-source';
 import { ACTIVITY_EPOCH_DURATION_MS } from '../activity/activity.types';
 import { BadRequestException } from '@nestjs/common';
 import type { DataSource } from 'typeorm';
@@ -167,7 +172,8 @@ export async function loadDRepTimeline(
     `SELECT drep_id FROM dreps WHERE drep_id=$1 OR ($2::text IS NOT NULL AND length(hex)>=56 AND lower(right(hex,56))=$2)`,
     [voterId, key.startsWith('hex:') ? key.slice(4) : null],
   );
-  const aliases = [...new Set([voterId, ...matches.map((row) => row.drep_id)])];
+  const ids = [voterId, ...matches.map((row) => row.drep_id)];
+  const aliases = [...new Set([...ids, ...ids.map(snapshotDrepAlias)])];
   const automatic = isVotingOption(voterId);
   const visibility = automatic
     ? ['everyone']
@@ -179,6 +185,7 @@ export async function loadDRepTimeline(
     current,
     anchorMs,
     automatic,
+    drepReadNetwork() ?? null,
   ];
   const [record] = await db.query<RecordInfo[]>(
     `${timelineRecordSql()}
@@ -214,14 +221,19 @@ export async function loadDRepTimeline(
     minimum,
   );
   // Figures are delivered by their own API, never on the list critical path.
-  const [entries, freshness] = await Promise.all([
-    db.query<{ entry: DRepTimelineEntry }[]>(
+  const [[snapshot], freshness] = await Promise.all([
+    db.query<
+      { entries: { entry: DRepTimelineEntry }[]; stake_complete: boolean }[]
+    >(
       `${timelineRecordSql()}
-    SELECT entry FROM filtered WHERE epoch BETWEEN $7::integer AND $8::integer ORDER BY timestamp DESC,id DESC`,
+    SELECT COALESCE((SELECT JSON_AGG(JSON_BUILD_OBJECT('entry',entry) ORDER BY timestamp DESC,id DESC)
+      FROM filtered WHERE epoch BETWEEN $8::integer AND $9::integer),'[]') AS entries,
+      (${STAKE_CHANGE_COVERAGE_SQL}) AS stake_complete`,
       [...parameters, range.start, range.end],
     ),
     getVoteFreshness(db, chain),
   ]);
+  const entries = snapshot.entries;
   const tallies = await loadGovernanceTallies(
     db,
     chain,
@@ -261,7 +273,9 @@ export async function loadDRepTimeline(
     appliedEndTime: anchorMs + (range.end + 1) * ACTIVITY_EPOCH_DURATION_MS,
     entries: [] as DRepTimelineEntry[],
     completeness: {
-      stakeChanges: 'unavailable' as const,
+      stakeChanges: snapshot.stake_complete
+        ? ('available' as const)
+        : ('unavailable' as const),
       unplacedVoteCount: Number(record.unplaced_vote_count),
     },
   };

@@ -1,4 +1,5 @@
 import { DRep } from '@emurgo/cardano-serialization-lib-nodejs';
+import { MAX_ADA_SUPPLY_LOVELACE } from '../common/ada-supply';
 
 export interface DRepEpochSnapshot {
   network: 'preview' | 'mainnet';
@@ -9,14 +10,13 @@ export interface DRepEpochSnapshot {
   expectedTotalLovelace: string;
   members: Array<{ voter: string; amountLovelace: string; active: boolean }>;
 }
-const MAX_SUPPLY = 45_000_000_000_000_000n;
 const OPTIONS = ['drep_always_abstain', 'drep_always_no_confidence'];
 function amount(value: unknown): value is string {
   return (
     typeof value === 'string' &&
     value.length <= 17 &&
     /^\d+$/.test(value) &&
-    BigInt(value) <= MAX_SUPPLY
+    BigInt(value) <= MAX_ADA_SUPPLY_LOVELACE
   );
 }
 

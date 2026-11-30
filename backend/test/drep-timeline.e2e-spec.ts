@@ -2,7 +2,12 @@ import { TimelineFiguresRevision1796013000000 } from '../src/migrations/17960130
 import { loadTimelineFigures } from '../src/governance/timeline-figures';
 import { prepareTimelineDatabase } from './fixtures/timeline-database';
 import type { TimelineFiguresResponse } from '../src/common/drep-timeline.contract';
+
 import type { loadDRepTimeline } from '../src/governance/drep-timeline';
+import {
+  STAKE_CHANGE_MIN_ADA,
+  STAKE_CHANGE_MIN_PERCENT,
+} from '../src/common/drep-timeline.contract';
 import type {
   DRepTimelineEntry,
   TimelineSummary,
@@ -99,7 +104,8 @@ describe('DRep timeline: PostgreSQL and real optional session over HTTP', () => 
     cleanupDatabase = await prepareTimelineDatabase(db);
   });
   beforeEach(async () => {
-    await db.query(`TRUNCATE drep_site_event,dreps,drep,signature,drep_delegators,note,proposals,proposal_metadata,proposal_votes,drep_timeline_event,sync_state;
+    vi.stubEnv('DREP_SNAPSHOT_NETWORK', 'preview');
+    await db.query(`TRUNCATE delegator_stake_change_events,delegator_stake_epoch_members,delegator_stake_epochs,drep_site_event,dreps,drep,signature,drep_delegators,note,proposals,proposal_metadata,proposal_votes,drep_timeline_event,sync_state;
       INSERT INTO drep (id) VALUES (1);
       INSERT INTO dreps VALUES ('drep','',null),('other','','{"json_metadata":{"body":{"givenName":{"@value":"Other DRep"}}}}');
       INSERT INTO signature (id,"drepId","voterId",drep_bech32,"stakeKey") VALUES (1,1,'drep','drep','owner'),(2,null,null,null,'follower'),(3,null,null,null,'elsewhere');
@@ -149,10 +155,12 @@ describe('DRep timeline: PostgreSQL and real optional session over HTTP', () => 
   afterAll(async () => {
     await app?.close();
     await cleanupDatabase?.();
+
     await db?.destroy();
   });
   // Close each app before a new strategy is registered against the same TEMP data.
   afterEach(async () => {
+    vi.unstubAllEnvs();
     await app?.close();
   });
 
@@ -744,4 +752,152 @@ describe('DRep timeline: PostgreSQL and real optional session over HTTP', () => 
       await db.query('INSERT INTO timeline_figures_revision(id) VALUES(1)');
     }
   });
+
+  const boundary = async (epoch: number, complete = true) => {
+    await db.query(
+      `INSERT INTO delegator_stake_epochs(network,drep_id,epoch_no,boundary_time,boundary_slot,block_hash,source,source_revision,evidence_ref,digest,expected_members,expected_total_lovelace,complete)
+      VALUES('preview','drep',$1::integer,$2,$1::bigint,repeat('a',64),'fixture','rev','receipt',repeat('b',64),0,0,$3)`,
+      [epoch, timestamp(epoch), complete],
+    );
+  };
+  const stake = async (
+    epoch: number,
+    address: string,
+    amount: string,
+    continuous = true,
+  ) => {
+    await db.query(
+      `INSERT INTO delegator_stake_epoch_members VALUES('preview','drep',$1,$2,$3,$4)`,
+      [epoch, address, amount, continuous],
+    );
+  };
+  it('derives exact thresholded stake changes, filters and bundles them without counting joins/leaves', async () => {
+    // The migration's trigger freezes these floors; changing them needs a new migration.
+    expect([STAKE_CHANGE_MIN_ADA, STAKE_CHANGE_MIN_PERCENT]).toEqual([
+      1_000, 1,
+    ]);
+    await boundary(608);
+    await boundary(609);
+    const cases = [
+      ['equal', '100000000000', '101000000000', true],
+      ['down', '100000000000', '99000000000', true],
+      ['only-percent', '1000000000', '1100000000', true],
+      ['only-ada', '1000000000000', '1001000000000', true],
+      ['rejoined', '100000000000', '110000000000', false],
+      ['big', '9007199254740993', '10007199254740993', true],
+      ['zero', '0', '1000000000', true],
+    ] as const;
+    for (const [address, before, after, continuous] of cases) {
+      await stake(608, address, before);
+      await stake(609, address, after, continuous);
+    }
+    await stake(609, 'new', '100000000000');
+    await stake(608, 'left', '100000000000');
+    await db.query('UPDATE delegator_stake_epochs SET complete=complete');
+    const res = await request(app.getHttpServer() as Server)
+      .get('/dreps/drep/activity?cursor=609&minItems=1&filterValues=delegation')
+      .expect(200);
+    const result = page(res);
+    const all = flatten(result);
+    expect(all).toHaveLength(3);
+    expect(all.find((e) => e.stake_address === 'equal')).toMatchObject({
+      type: 'stake_change',
+      deltaLovelace: '1000000000',
+      stakeAfterLovelace: '101000000000',
+      txHash: null,
+    });
+    expect(all.find((e) => e.stake_address === 'down')).toMatchObject({
+      deltaLovelace: '-1000000000',
+    });
+    expect(all.find((e) => e.stake_address === 'big')).toMatchObject({
+      stakeAfterLovelace: '10007199254740993',
+    });
+    expect(result.matchingEventCount).toBe(3);
+    expect(result.epochs[0].items[0]).toMatchObject({
+      stakeChangeCount: 3,
+      count: 3,
+      joinedCount: 0,
+      leftCount: 0,
+    });
+    expect((await figures()).summary.delegationChanges).toMatchObject({
+      joined: 0,
+      left: 0,
+      netLovelace: '0',
+    });
+    expect(result.completeness.stakeChanges).toBe('available');
+  });
+  it('requires complete adjacent boundaries, revokes events after invalidation and never treats absent rows as zero', async () => {
+    await boundary(608);
+    await boundary(609, false);
+    await stake(608, 'wallet', '100000000000');
+    await stake(609, 'wallet', '110000000000');
+    const get = async () =>
+      page(
+        await request(app.getHttpServer() as Server)
+          .get(
+            '/dreps/drep/activity?cursor=609&minItems=1&filterValues=delegation',
+          )
+          .expect(200),
+      );
+    expect(flatten(await get())).toHaveLength(0);
+    expect((await get()).completeness.stakeChanges).toBe('unavailable');
+    await db.query('UPDATE delegator_stake_epochs SET complete=true');
+    expect(flatten(await get())).toHaveLength(1);
+    await db.query('DELETE FROM delegator_stake_epochs WHERE epoch_no=608');
+    expect(flatten(await get())).toHaveLength(0);
+    expect((await get()).completeness.stakeChanges).toBe('unavailable');
+  });
+  it('counts twenty raw stake changes toward the minimum across epochs and requires coverage for the whole page', async () => {
+    for (const epoch of [607, 608, 609]) await boundary(epoch);
+    for (let i = 0; i < 12; i++) {
+      await stake(607, `wallet-${i}`, '100000000000');
+      await stake(608, `wallet-${i}`, '101000000000');
+      await stake(609, `wallet-${i}`, '103000000000');
+    }
+    await db.query('UPDATE delegator_stake_epochs SET complete=complete');
+    const result = page(
+      await request(app.getHttpServer() as Server)
+        .get('/dreps/drep/activity?cursor=609&filterValues=delegation')
+        .expect(200),
+    );
+    expect(flatten(result)).toHaveLength(24);
+    expect(result.lastEpoch).toBe(608);
+    expect(result.completeness.stakeChanges).toBe('available');
+    await db.query(
+      'UPDATE delegator_stake_epochs SET complete=false WHERE epoch_no=607',
+    );
+    const revoked = page(
+      await request(app.getHttpServer() as Server)
+        .get('/dreps/drep/activity?cursor=609&filterValues=delegation')
+        .expect(200),
+    );
+    expect(flatten(revoked)).toHaveLength(12);
+    expect(revoked.completeness.stakeChanges).toBe('unavailable');
+  });
+  it.each([
+    { network: '', semantics: '' },
+    { network: 'mainnet', semantics: '' },
+    { network: 'mainnet', semantics: 'closing_epoch' },
+  ])(
+    'serves boundary stake changes only for the signed-off snapshot network %j',
+    async ({ network, semantics }) => {
+      vi.stubEnv('DREP_SNAPSHOT_NETWORK', network);
+      vi.stubEnv('DREP_EPOCH_SEMANTICS', semantics);
+      await boundary(608);
+      await boundary(609);
+      await stake(608, 'wallet', '100000000000');
+      await stake(609, 'wallet', '110000000000');
+      await db.query('UPDATE delegator_stake_epochs SET complete=complete');
+      const result = page(
+        await request(app.getHttpServer() as Server)
+          .get(
+            '/dreps/drep/activity?cursor=609&minItems=1&filterValues=delegation',
+          )
+          .expect(200),
+      );
+      expect(flatten(result)).toHaveLength(0);
+      expect(result.matchingEventCount).toBe(0);
+      expect(result.completeness.stakeChanges).toBe('unavailable');
+    },
+  );
 });

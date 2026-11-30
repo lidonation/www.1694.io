@@ -41,7 +41,7 @@ it('measures isolated cold/warm list and figures costs with bounded aggregate/pr
         if (
           metrics.capture &&
           (sql.includes('AS matching_count') ||
-            sql.includes('SELECT entry FROM filtered'))
+            sql.includes('AS stake_complete'))
         )
           metrics.hot.push({ sql, parameters: parameters ?? [] });
       },

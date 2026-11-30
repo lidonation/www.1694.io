@@ -20,6 +20,8 @@ it('list resolves without touching a deliberately stalled figures aggregate', as
           figures_revision: '7',
         },
       ]);
+    if (sql.includes('AS stake_complete'))
+      return Promise.resolve([{ entries: [], stake_complete: false }]);
     return Promise.resolve([]);
   });
   const chain = {

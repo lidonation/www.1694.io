@@ -1,3 +1,4 @@
+import { DelegatorStakeEpochs1795995000000 } from '../../src/migrations/1795995000000-DelegatorStakeEpochs';
 import { resolve } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -17,6 +18,7 @@ export async function prepareTimelineDatabase(db: DataSource) {
   );
   const runner = db.createQueryRunner();
   try {
+    await new DelegatorStakeEpochs1795995000000().up(runner);
     await new TimelineFiguresRevision1796013000000().up(runner);
   } finally {
     await runner.release();

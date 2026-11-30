@@ -81,21 +81,26 @@ describe('canonical tally across API consumers', () => {
             counts: [{ epoch: 30, count: 1 }],
           },
         ]);
-      if (sql.includes('SELECT entry FROM filtered'))
+      if (sql.includes('AS stake_complete'))
         return Promise.resolve([
           {
-            entry: {
-              id: 'vote-event',
-              type: 'voting_activity',
-              timestamp: event.timestamp.toISOString(),
-              epochNo: 30,
-              action: {
-                id: 'a',
-                type: action.governance_type,
-                title: null,
-                status: 'ratified',
+            stake_complete: false,
+            entries: [
+              {
+                entry: {
+                  id: 'vote-event',
+                  type: 'voting_activity',
+                  timestamp: event.timestamp.toISOString(),
+                  epochNo: 30,
+                  action: {
+                    id: 'a',
+                    type: action.governance_type,
+                    title: null,
+                    status: 'ratified',
+                  },
+                },
               },
-            },
+            ],
           },
         ]);
       if (sql === IMPACT_VOTES_SQL)

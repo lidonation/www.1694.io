@@ -45,3 +45,12 @@ export interface TimelineFiguresResponse {
   epoch: number;
   coverage: 'unknown';
 }
+
+/** Derived at a proved epoch boundary, not a transaction/certificate. */
+export interface StakeChangeFields {
+  stake_address: string;
+  /** Signed decimal-string lovelace (negative for a decrease). */
+  deltaLovelace: string;
+  stakeAfterLovelace: string;
+  txHash: null;
+}
