@@ -28,6 +28,7 @@ export default function TimelineFiguresVerification() {
       <TimelineFiguresLayout
         id="drep_always_abstain"
         page={list.firstPage}
+        figuresSource={list.figuresSource}
         initialLoad={list.isInitialLoad}
         error={list.isError}
       >

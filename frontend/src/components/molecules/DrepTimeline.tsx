@@ -33,6 +33,7 @@ const DRepTimeline = ({ drep }: { drep: any }) => {
   );
   const {
     firstPage,
+    figuresSource,
     isError,
     epochs,
     isDRepActivityLoading,
@@ -109,6 +110,7 @@ const DRepTimeline = ({ drep }: { drep: any }) => {
       <TimelineFiguresLayout
         id={drepid}
         page={firstPage}
+        figuresSource={figuresSource}
         initialLoad={isInitialLoad}
         error={isError}
       >

@@ -161,6 +161,51 @@ it('isolates failure and retry while list, tabs and reading disclosure remain us
   });
 });
 
+it('refreshes figures when an older page observes a newer source revision', () => {
+  let requests = 0;
+  cy.intercept('GET', '**/dreps/drep_always_abstain/activity?*', (req) => {
+    const older = req.query.cursor === '608';
+    req.reply({
+      epochs: [
+        {
+          epochNo: older ? 608 : 609,
+          items: [{ id: older ? 'older-entry' : 'visible-entry' }],
+        },
+      ],
+      nextCursor: older ? null : '608',
+      prevCursor: null,
+      hasActivity: true,
+      matchingEventCount: 21,
+      figuresRevision: older ? '2' : '1',
+    });
+  }).as('list');
+  cy.intercept(
+    'GET',
+    '**/dreps/drep_always_abstain/activity/figures',
+    (req) => {
+      requests++;
+      req.reply({
+        ...figures,
+        sourceRevision: String(requests),
+        summary: {
+          ...figures.summary,
+          votes: { ...figures.summary.votes, total: requests },
+        },
+      });
+    },
+  ).as('figures');
+  cy.visit('/en/dev/timeline-figures');
+  cy.wait('@list');
+  cy.wait('@figures');
+  cy.contains('Votes cast · 1').should('exist');
+  cy.contains('button', 'Load older activity').click();
+  cy.wait('@list');
+  cy.wait('@figures');
+  cy.contains('older-entry').should('exist');
+  cy.contains('Votes cast · 2').should('exist');
+  cy.then(() => expect(requests).to.equal(2));
+});
+
 for (const width of [375, 1280]) {
   it(`records browser first-list and figures distributions at ${width}px`, () => {
     cy.viewport(width, 1000);

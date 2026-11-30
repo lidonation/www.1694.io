@@ -265,3 +265,14 @@ Time not logged: fix. The ticket corrects existing Timeline latency coupling and
 recomputation behavior; the implementation workflow's conservative fix billing rule
 applies despite the retained `feat/` branch prefix. No issue or MR time entry was
 created by this run.
+
+## Follow-up review: paging source observations
+
+The client now keeps the most recently received list page's source marker separate
+from the first page's display and pagination metadata. Historical page order is
+not request order: loading older entries can observe a newer revision, a new
+revision generation or a new chain epoch. A client-only increasing response sequence
+selects that response; it is never returned by the API or displayed as source
+freshness. Unchanged source markers still reuse figures. The hook regression
+covers a generation reset during older paging; the browser regression exercises
+the actual layout wiring and figures-only refresh after a revision change.
