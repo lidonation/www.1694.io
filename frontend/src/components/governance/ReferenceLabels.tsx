@@ -31,11 +31,13 @@ const statuses: Record<ReferenceStatus, StatusKind> = {
 /** The vote, the type of action and its status, each a word with a mark. */
 export function ReferenceLabels({
   reference,
+  showStatus = true,
 }: {
   reference: Pick<
     GovernanceReference,
     'vote' | 'type' | 'status' | 'openUntilEpoch'
   >;
+  showStatus?: boolean;
 }) {
   const t = useTranslations('governanceReference');
   const { vote, type, status, openUntilEpoch } = reference;
@@ -55,9 +57,11 @@ export function ReferenceLabels({
       <li className="inline-flex min-w-0">
         <Badge kind="neutral">{t(`type.${type}`)}</Badge>
       </li>
-      <li className="inline-flex min-w-0">
-        <Badge kind={statuses[status]}>{statusWord}</Badge>
-      </li>
+      {showStatus ? (
+        <li className="inline-flex min-w-0">
+          <Badge kind={statuses[status]}>{statusWord}</Badge>
+        </li>
+      ) : null}
     </ul>
   );
 }

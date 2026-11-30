@@ -1,4 +1,5 @@
 'use client';
+import { useTimelineHeadingClearance } from '@/hooks/useTimelineHeadingClearance';
 
 import {
   useCallback,
@@ -288,28 +289,7 @@ function TimelineFeedSession({
     heading.focus({ preventScroll: true });
   }, [ready, position, query.data]);
 
-  useEffect(() => {
-    if (!ready) return;
-    const root = document.documentElement;
-    const previous = root.style.scrollPaddingTop;
-    const resize = new ResizeObserver(() => {
-      const height = Math.max(
-        64,
-        ...[
-          ...(feed.current?.querySelectorAll('[data-epoch-header]') ?? []),
-        ].map((element) => element.getBoundingClientRect().height),
-      );
-      root.style.scrollPaddingTop = `${height + 16}px`;
-    });
-    for (const heading of feed.current?.querySelectorAll(
-      '[data-epoch-header]',
-    ) ?? [])
-      resize.observe(heading);
-    return () => {
-      resize.disconnect();
-      root.style.scrollPaddingTop = previous;
-    };
-  }, [ready, query.data]);
+  const clearFocusedEntry = useTimelineHeadingClearance(feed, query.data);
 
   useEffect(() => {
     if (!ready) return;
@@ -565,15 +545,7 @@ function TimelineFeedSession({
   };
   return (
     <div
-      onFocusCapture={(event) => {
-        const element = event.target as HTMLElement;
-        if (!element.closest('[data-entry-id]')) return;
-        const clearance =
-          parseFloat(document.documentElement.style.scrollPaddingTop) || 80;
-        const top = element.getBoundingClientRect().top;
-        if (top < clearance)
-          window.scrollBy({ top: top - clearance, behavior: 'instant' });
-      }}
+      onFocusCapture={clearFocusedEntry}
       ref={root}
       className="text-text-primary min-w-0 [overflow-anchor:none]"
     >

@@ -13,13 +13,14 @@ export function TimelineEpochGroup({
   children,
   opening = false,
 }: {
-  epoch: TimelineApiEpoch;
+  epoch: Omit<TimelineApiEpoch, 'epochNo'> & { epochNo: number | null };
   chainEpoch?: number | null;
   showCount?: boolean;
   opening?: boolean;
   children: ReactNode;
 }) {
   const t = useTranslations('timeline');
+  const values = useTranslations('valueFormatting');
   const locale = useLocale();
   const now = useNow();
   const { preferences } = usePreferences();
@@ -34,17 +35,25 @@ export function TimelineEpochGroup({
         className="bg-surface-page border-border-subtle sticky top-0 z-10 flex min-h-16 min-w-0 flex-wrap items-center gap-x-4 gap-y-1 border-b py-3"
       >
         <h3
-          id={epochHeadingId(epoch.epochNo)}
+          id={
+            epoch.epochNo === null
+              ? 'epoch-unknown'
+              : epochHeadingId(epoch.epochNo)
+          }
           tabIndex={-1}
           data-opening={opening || undefined}
           className="type-title-sm outline-focus-ring scroll-mt-4 data-opening:[scroll-initial-target:nearest]"
         >
-          {t('epoch', { epoch: epoch.epochNo })}
+          {epoch.epochNo === null
+            ? values('unknownEpoch')
+            : t('epoch', { epoch: epoch.epochNo })}
         </h3>
-        <p className="type-caption text-text-secondary">
-          {date(epoch.startTime)} – {date(epoch.endTime)}
-        </p>
-        {epoch.epochNo === chainEpoch ? (
+        {epoch.startTime && epoch.endTime ? (
+          <p className="type-caption text-text-secondary">
+            {date(epoch.startTime)} – {date(epoch.endTime)}
+          </p>
+        ) : null}
+        {epoch.epochNo !== null && epoch.epochNo === chainEpoch ? (
           <span className="type-caption-strong text-status-info">
             {t('current')}
           </span>

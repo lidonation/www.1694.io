@@ -8,6 +8,8 @@ This document tracks the iterative loops of Spec-Driven Development for the 1694
 
 ### In Progress
 
+- **Home recent activity (#450)**: Shared Timeline entries, seven-item public SSR/hydration, sticky epoch headings, accessible DRep identity and 17 responsive browser journeys implemented for release review. No paging, deployment or merge. See [integration record](implementation/450-home-timeline.md).
+
 - **Committee epoch state (#440, blocked Draft)**: Network-keyed complete snapshot storage, atomic internal ingestion and two-query tally reads with hot-key lineage are implemented. No approved historical producer or live backfill; mainnet semantics and six explorer comparisons remain blocked. Not deployed. See [committee integration](implementation/320-governance-tallies.md#committee-epoch-integration-440-blocked-draft).
 - **Tally rows (#328)**: API-listed voting bodies now supply sentences and decorative bars on full Votes and Impact cards, with the same rows on submitted-action cards. Historical completeness remains in #440–#442; not deployed. See [implementation](implementation/328-tally-rows.md).
 - **Seated committee counts (#438)**: Nullable Yes, No (including non-voters) and Abstain counts now use the percentage denominator’s membership. API/type extension only; production membership stays unavailable until #440, and the row adoption is recorded under #328. Not deployed. See [tally contract](implementation/320-governance-tallies.md).

@@ -25,11 +25,13 @@ import {
 } from '@/lib/timeline';
 import { sourceLanguage } from '@/lib/sourceLanguage';
 import { profileTabPath } from '@/lib/profileTabs';
+import type { GovernanceReference } from '@/lib/governanceReference.types';
+import { Link as LocaleLink } from '@/navigation';
 import { SignedAdaAmount } from './SignedAdaAmount';
 
 export interface TimelineDRep {
   id: string;
-  name: string;
+  name: string | null;
 }
 export interface TimelineEntryProps {
   entry: TimelineApiEntry;
@@ -37,6 +39,8 @@ export interface TimelineEntryProps {
   chainEpoch?: number | null;
   drep?: TimelineDRep;
   showAllTimes?: boolean;
+  voteReference?: GovernanceReference;
+  omitUnknownStatus?: boolean;
 }
 const short = (value: string) =>
   value.length > 30 ? `${value.slice(0, 16)}…${value.slice(-10)}` : value;
@@ -264,8 +268,12 @@ export function TimelineEntry({
   chainEpoch,
   drep,
   showAllTimes = false,
+  voteReference,
+  omitUnknownStatus = false,
 }: TimelineEntryProps) {
   const t = useTranslations('timeline');
+  const labels = useTranslations('homePanels');
+  const drepName = drep?.name?.trim() || labels('noName');
   const type = entry.type;
   const vote = type === 'voting_activity';
   const note = type === 'note';
@@ -280,7 +288,8 @@ export function TimelineEntry({
   if (vote) originKey = 'voteOrigin';
   const origin = t(originKey);
   const reference = vote
-    ? timelineVoteReference(entry as TimelineVoteSource, chainEpoch)
+    ? (voteReference ??
+      timelineVoteReference(entry as TimelineVoteSource, chainEpoch))
     : null;
   const title = entry.title || entry.id;
   const context = reference?.title || reference?.id || entry.id;
@@ -292,6 +301,7 @@ export function TimelineEntry({
           drepId={drepId}
           headingLevel={4}
           linkContext={context}
+          showStatus={!omitUnknownStatus || reference.status !== 'unknown'}
         />
       );
     if (note) {
@@ -314,21 +324,25 @@ export function TimelineEntry({
           >
             {title}
           </h4>
-          <p
-            className="type-body-small line-clamp-3 wrap-anywhere"
-            translate="no"
-            lang={sourceLanguage(entry.preview ?? '')}
-          >
-            {entry.preview}
-          </p>
-          <span className="inline-flex min-h-11 items-center">
-            <Link
-              href={`${profileTabPath(drepId, 'notes')}/${encodeURIComponent(timelineNoteId(entry.id))}`}
-              aria-label={t('readNoteName', { title })}
+          {entry.preview ? (
+            <p
+              className="type-body-small line-clamp-3 wrap-anywhere"
+              translate="no"
+              lang={sourceLanguage(entry.preview ?? '')}
             >
-              {t('readNote')}
-            </Link>
-          </span>
+              {entry.preview}
+            </p>
+          ) : null}
+          {drepId ? (
+            <span className="inline-flex min-h-11 items-center">
+              <Link
+                href={`${profileTabPath(drepId, 'notes')}/${encodeURIComponent(timelineNoteId(typeof entry.noteId === 'string' ? entry.noteId : entry.id))}`}
+                aria-label={t('readNoteName', { title })}
+              >
+                {t('readNote')}
+              </Link>
+            </span>
+          ) : null}
         </div>
       );
     }
@@ -354,10 +368,28 @@ export function TimelineEntry({
   return (
     <li
       data-entry-id={entry.id}
-      className="grid min-w-0 gap-3 py-4 md:grid-cols-[7.5rem_minmax(0,1fr)]"
+      className={cx(
+        'grid min-w-0 gap-3 py-4 md:grid-cols-[7.5rem_minmax(0,1fr)]',
+        showAllTimes && 'relative',
+      )}
     >
-      <div className="type-caption text-text-secondary min-w-0">
+      <div
+        className={cx(
+          'type-caption text-text-secondary min-w-0',
+          showAllTimes && 'pe-28 md:pe-0',
+        )}
+      >
         <DateValue value={entry.timestamp} epoch={entry.epochNo} />
+        {showAllTimes ? (
+          <span
+            className={cx(
+              'absolute end-0 top-4',
+              note ? 'md:end-4 md:top-8' : 'md:end-0 md:top-4',
+            )}
+          >
+            <TimeOfDay value={entry.timestamp} />
+          </span>
+        ) : null}
       </div>
       <div className="border-border-control before:bg-text-secondary relative min-w-0 border-s-2 ps-5 before:absolute before:-start-1.5 before:top-1.5 before:size-2.5 before:rounded-full">
         <div
@@ -367,20 +399,44 @@ export function TimelineEntry({
               'bg-status-info-bg border-status-info rounded-small border-s-4 p-4',
           )}
         >
-          <p className="type-caption-strong text-text-secondary mb-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+          <p
+            className={cx(
+              'type-caption-strong text-text-secondary mb-2 flex flex-wrap items-center gap-x-3 gap-y-1',
+              showAllTimes && 'md:pe-24',
+            )}
+          >
             {origin}
-            {vote || showAllTimes ? (
+            {vote && !showAllTimes ? (
               <TimeOfDay value={entry.timestamp} />
             ) : null}
           </p>
           {drep ? (
             <p className="mb-2">
-              <Link
+              <LocaleLink
                 href={profileTabPath(drep.id)}
-                aria-label={t('viewDrep', { name: drep.name, id: drep.id })}
+                aria-label={t('viewDrep', { name: drepName, id: drep.id })}
+                className={cx(
+                  'type-label text-action-primary hover:text-action-primary-hover rounded-small inline-flex min-h-11 max-w-full flex-col justify-center no-underline hover:underline focus-visible:underline',
+                  focusRing,
+                )}
               >
-                {drep.name}
-              </Link>
+                <span
+                  className={cx(
+                    'line-clamp-2 wrap-anywhere',
+                    !drep.name?.trim() && 'text-text-secondary',
+                  )}
+                >
+                  {drepName}
+                </span>
+                {!drep.name?.trim() ? (
+                  <>
+                    {' '}
+                    <span className="text-text-secondary max-w-full truncate font-mono">
+                      ({drep.id})
+                    </span>
+                  </>
+                ) : null}
+              </LocaleLink>
             </p>
           ) : null}
           {body()}
