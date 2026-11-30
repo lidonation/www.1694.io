@@ -1,7 +1,4 @@
-import {
-  snapshotDrepAlias,
-  STAKE_CHANGE_COVERAGE_SQL,
-} from './delegator-stake.sql';
+import { STAKE_CHANGE_COVERAGE_SQL } from './delegator-stake.sql';
 import { loadGovernanceTallies } from './governance-tally-source';
 import { drepReadNetwork } from './stake-epoch-source';
 import { ACTIVITY_EPOCH_DURATION_MS } from '../activity/activity.types';
@@ -15,10 +12,20 @@ import {
   type TimelineOptions,
   type DRepTimelineEntry,
 } from '../common/drep-timeline.types';
-import { drepIdAliasKey, isVotingOption } from './drep-stake.util';
+import { isVotingOption } from './drep-stake.util';
+import { resolveTimelineAliases } from './timeline-aliases';
 import { resolveNoteVisibility } from '../note/note-visibility';
 import { timelineRecordSql } from './drep-timeline.sql';
 import { getVoteFreshness } from './vote-freshness';
+import {
+  aggregateTimelineCoverage,
+  timelineCoverageNetwork,
+} from './timeline-coverage';
+import type { TimelineSourceCoverage } from '../common/timeline-coverage.contract';
+
+// Record start and coverage start must use the same public first-event boundary.
+const FIRST_REGISTRATION_EPOCH_SQL = `(SELECT MIN(epoch) FROM drep_timeline_event WHERE drep_id=ANY($1) AND event_type='registration' AND epoch <= $4::integer)`;
+const FIRST_DELEGATION_EPOCH_SQL = `(SELECT MIN(epoch) FROM drep_timeline_event WHERE drep_id=ANY($1) AND event_type='delegation' AND epoch <= $4::integer)`;
 
 export function parseTimelineCursor(
   cursor: string | undefined,
@@ -167,13 +174,7 @@ export async function loadDRepTimeline(
   options: TimelineOptions = {},
 ) {
   const cursor = parseTimelineCursor(options.cursor, current);
-  const key = drepIdAliasKey(voterId);
-  const matches = await db.query<{ drep_id: string }[]>(
-    `SELECT drep_id FROM dreps WHERE drep_id=$1 OR ($2::text IS NOT NULL AND length(hex)>=56 AND lower(right(hex,56))=$2)`,
-    [voterId, key.startsWith('hex:') ? key.slice(4) : null],
-  );
-  const ids = [voterId, ...matches.map((row) => row.drep_id)];
-  const aliases = [...new Set([...ids, ...ids.map(snapshotDrepAlias)])];
+  const aliases = await resolveTimelineAliases(db, voterId);
   const automatic = isVotingOption(voterId);
   const visibility = automatic
     ? ['everyone']
@@ -190,9 +191,9 @@ export async function loadDRepTimeline(
   const [record] = await db.query<RecordInfo[]>(
     `${timelineRecordSql()}
     SELECT (SELECT generation||':'||revision::text FROM timeline_figures_revision WHERE id=1) AS figures_revision,
-      (SELECT MIN(epoch) FROM drep_timeline_event WHERE drep_id=ANY($1) AND event_type='registration' AND epoch <= $4::integer) AS registration_epoch,
+      ${FIRST_REGISTRATION_EPOCH_SQL} AS registration_epoch,
       (SELECT MIN(epoch) FROM canonical WHERE epoch BETWEEN 0 AND $4::integer) AS first_epoch,
-      (SELECT MIN(epoch) FROM drep_timeline_event WHERE drep_id=ANY($1) AND event_type='delegation' AND epoch <= $4::integer) AS first_join_epoch,
+      ${FIRST_DELEGATION_EPOCH_SQL} AS first_join_epoch,
       (EXISTS(SELECT 1 FROM canonical) OR (NOT $6::boolean AND EXISTS(SELECT 1 FROM proposal_votes WHERE voter=ANY($1) AND lower(voter_role)='drep' AND lower(vote) IN ('yes','no','abstain')))) AS has_activity,
       (SELECT COUNT(DISTINCT proposal_id)::text FROM proposal_votes WHERE NOT $6::boolean AND voter=ANY($1) AND lower(voter_role)='drep' AND block_time IS NULL) AS unplaced_vote_count,
       (SELECT COUNT(*)::text FROM filtered) AS matching_count,
@@ -223,13 +224,23 @@ export async function loadDRepTimeline(
   // Figures are delivered by their own API, never on the list critical path.
   const [[snapshot], freshness] = await Promise.all([
     db.query<
-      { entries: { entry: DRepTimelineEntry }[]; stake_complete: boolean }[]
+      {
+        entries: { entry: DRepTimelineEntry }[];
+        stake_complete: boolean;
+        coverage_rows: TimelineSourceCoverage[];
+        coverage_registration_epoch: number | null;
+        coverage_first_join_epoch: number | null;
+      }[]
     >(
       `${timelineRecordSql()}
     SELECT COALESCE((SELECT JSON_AGG(JSON_BUILD_OBJECT('entry',entry) ORDER BY timestamp DESC,id DESC)
       FROM filtered WHERE epoch BETWEEN $8::integer AND $9::integer),'[]') AS entries,
-      (${STAKE_CHANGE_COVERAGE_SQL}) AS stake_complete`,
-      [...parameters, range.start, range.end],
+      (${STAKE_CHANGE_COVERAGE_SQL}) AS stake_complete,
+      ${FIRST_REGISTRATION_EPOCH_SQL} AS coverage_registration_epoch,
+      ${FIRST_DELEGATION_EPOCH_SQL} AS coverage_first_join_epoch,
+      COALESCE((SELECT jsonb_agg(c) FROM (SELECT source,state,range_basis,from_epoch,through_epoch,through_slot::text AS through_slot,through_hash,successful_at
+        FROM timeline_source_coverage WHERE network=$10::text AND drep_id=ANY($1::text[])) c),'[]'::jsonb) AS coverage_rows`,
+      [...parameters, range.start, range.end, timelineCoverageNetwork()],
     ),
     getVoteFreshness(db, chain),
   ]);
@@ -251,11 +262,24 @@ export async function loadDRepTimeline(
     range.end,
     anchorMs,
   );
+  const evidence = snapshot.coverage_rows ?? [];
+  const coverage = aggregateTimelineCoverage(
+    evidence,
+    automatic
+      ? (snapshot.coverage_first_join_epoch ?? null)
+      : (snapshot.coverage_registration_epoch ?? null),
+    freshness.chainEpoch,
+    automatic,
+  );
   return {
-    updatedAt: null,
-    epoch: null,
+    updatedAt: coverage.updatedAt,
+    epoch: coverage.throughEpoch,
+    coverage,
     chainEpoch: freshness.chainEpoch,
-    freshnessReason: 'timeline_sync_marker_unavailable' as const,
+    freshnessReason:
+      coverage.updatedAt === null
+        ? ('timeline_sync_marker_unavailable' as const)
+        : null,
     epochs: direction === 'newer' ? epochs.toReversed() : epochs,
     firstEpoch: direction === 'newer' ? range.start : range.end,
     lastEpoch: direction === 'newer' ? range.end : range.start,

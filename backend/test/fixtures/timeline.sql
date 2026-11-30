@@ -10,3 +10,5 @@ CREATE TEMP TABLE dreps (drep_id text PRIMARY KEY,hex text,metadata jsonb);
       CREATE TEMP TABLE drep_timeline_event (id bigserial,event_type text,timestamp timestamptz,epoch int,slot bigint,tx_hash text,drep_id text,stake_address text,previous_drep text,metadata jsonb);
       CREATE TEMP TABLE drep_epoch_stake (drep_id text,epoch_no int,amount_lovelace bigint);
       CREATE TEMP TABLE sync_state (key text,updated_at timestamptz,last_processed_id bigint);
+
+CREATE TEMP TABLE timeline_event_gap (event_id bigint,reason text);
