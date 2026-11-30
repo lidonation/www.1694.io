@@ -1,3 +1,4 @@
+import { DelegatorStakeEpochWorker } from './workers/delegator-stake-epoch.worker';
 import { DRepStakeEpochWorker } from './workers/drep-stake-epoch.worker';
 import { PoolStakeSync } from './workers/pool-stake-sync';
 import { PoolStakeHistory } from './governance/pool-stake-history';
@@ -66,6 +67,7 @@ import { SyncTriggerController } from './sync-trigger.controller';
     }),
     BullModule.registerQueue({ name: Queues.COMMITTEE_STATE }),
     BullModule.registerQueue({ name: Queues.DREP_STAKE_EPOCH }),
+    BullModule.registerQueue({ name: Queues.DELEGATOR_STAKE_EPOCH }),
     BullModule.registerQueue({
       name: Queues.STAKE_SYNC,
     }),
@@ -141,6 +143,7 @@ import { SyncTriggerController } from './sync-trigger.controller';
     StakeSyncWorker,
     CommitteeStateWorker,
     DRepStakeEpochWorker,
+    DelegatorStakeEpochWorker,
     PoolStakeSync,
     PoolStakeHistory,
     GovernanceSyncWorker,

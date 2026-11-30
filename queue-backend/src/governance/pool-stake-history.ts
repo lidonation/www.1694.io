@@ -4,10 +4,10 @@ import { HttpService } from '@nestjs/axios';
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Ed25519KeyHash } from '@emurgo/cardano-serialization-lib-nodejs';
+import { MAX_ADA_SUPPLY_LOVELACE } from '../common/ada-supply';
 import { lastValueFrom } from 'rxjs';
 import type { DataSource, EntityManager } from 'typeorm';
 
-const MAX_SUPPLY = 45_000_000_000_000_000n;
 const PAGE_SIZE = 1000;
 const MAX_MEMBERS = 100_000;
 export interface StakeEpochSnapshot {
@@ -32,7 +32,7 @@ function validAmount(value: unknown): value is string {
     typeof value === 'string' &&
     value.length <= 17 &&
     /^\d+$/.test(value) &&
-    BigInt(value) <= MAX_SUPPLY
+    BigInt(value) <= MAX_ADA_SUPPLY_LOVELACE
   );
 }
 function validateSnapshot(snapshot: StakeEpochSnapshot): boolean {
@@ -61,7 +61,8 @@ function validateSnapshot(snapshot: StakeEpochSnapshot): boolean {
     seen.add(member.voter);
     total += BigInt(member.amountLovelace);
   }
-  if (total > MAX_SUPPLY) throw new Error('Epoch stake exceeds supply');
+  if (total > MAX_ADA_SUPPLY_LOVELACE)
+    throw new Error('Epoch stake exceeds supply');
   return snapshot.members.every((m) => m.defaultVote !== null);
 }
 

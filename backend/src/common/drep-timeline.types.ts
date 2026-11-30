@@ -1,6 +1,7 @@
 import type { TimelineEntry } from './types';
 import type {
   DelegationTarget,
+  StakeChangeFields,
   TimelineOrigin,
 } from './drep-timeline.contract';
 import type { ActivityItem } from '../activity/activity.types';
@@ -26,6 +27,8 @@ export interface DRepTimelineEntry extends TimelineEntry {
   action?: TimelineAction;
   rationale?: { url: string; hash: string | null } | null;
   total_stake?: string | null;
+  deltaLovelace?: StakeChangeFields['deltaLovelace'];
+  stakeAfterLovelace?: StakeChangeFields['stakeAfterLovelace'];
   stake_address?: string;
   from?: DelegationTarget;
   to?: DelegationTarget;
