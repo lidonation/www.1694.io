@@ -43,6 +43,54 @@ English is the source at `frontend/messages/en.json`. All six catalogs have
 for compatibility. Add keys to English and all five translations together.
 The initial translations are drafts, not native-speaker sign-offs.
 
+Every build that adds message keys must add them to **all six catalogs in the
+same merge request**, with AI drafts using the glossary. English placeholders
+are not translations. Native speakers correct and approve drafts in self-hosted
+Weblate; passing tests do not confer language approval.
+
+### Glossary and catalog debt
+
+`frontend/messages/glossary/<locale>.csv` is the shared test/Weblate glossary,
+with the UTF-8 CSV columns `source`, `target`, `explanation`. Every locale has the
+same unique English sources. Targets use the established profile, directory and
+voter terms first, with governance-reference terms where those have no equivalent.
+The English explanation distinguishes similar governance concepts for reviewers.
+Use standard CSV quoting for commas, embedded quotes and newlines. #461 must
+verify Weblate imports these as glossary components, not ordinary message files;
+if it requires TBX, migrate the glossaries and their tests together.
+
+When an English message equals a glossary source, its translation must equal
+that locale's target. This is strict in `governanceReference`, `preferences` and
+all namespaces introduced after #459. The frozen legacy namespace list in
+`messages.test.tsx` is not an invitation to add namespaces or new debt.
+
+Two JSON baselines map each translated locale to sorted, unique dotted keys:
+
+- `known-english.json`: existing values identical to English, excluding narrow
+  whole-value protocol/brand invariants and placeholder/quotation-only messages.
+- `known-glossary-drift.json`: existing mismatches in older namespaces only.
+  Older home/Learn/directory/profile corrections remain their own tickets.
+
+Both lists **may only shrink**. Translate or align an entry and remove its key
+in the same MR. Do not regenerate a baseline or add/reintroduce exceptions to
+make tests pass. Tests reject untranslated new keys, glossary drift in new work,
+added exceptions, stale entries and ICU argument/tag mismatches in every namespace.
+The first baseline introduction is bounded by the target-base catalogs.
+
+The monotonic test reads Git history locally, without network requests. GitLab
+frontend jobs use `GIT_DEPTH: "0"`. MR checks use
+`CI_MERGE_REQUEST_DIFF_BASE_SHA`; branch checks use `CI_COMMIT_BEFORE_SHA` when
+nonzero. Local checks default to the merge base with `origin/release/2.0.0`:
+fetch that branch before testing. Set `CATALOG_BASE_REF` to compare a different
+target. Missing history/ref is a failure, not an exemption. Preserve both baseline
+files even when empty so an emptied list cannot silently reset its history.
+
+#459 drafts all 37 Preferences keys in de/ja/sw/zh/vi (UTC is invariant).
+The reference Yes/No/did-not-vote labels follow `profilePublic`. DReps remains
+the protocol abbreviation in German and Swahili, matching their directory.
+Swahili Stake pools and Swahili/Vietnamese Hard fork receive translated drafts;
+reviewers should verify these in Weblate. No community approval is implied.
+
 `getLocaleMessages` recursively overlays translations on English. A missing,
 empty or structurally incompatible translated leaf uses the English text and
 warns once per locale/key in development, with no production warning. Server

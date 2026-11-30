@@ -550,6 +550,8 @@ test_frontend: &frontend_job
   allow_failure: false
   timeout: 20m
   variables:
+    # Catalog debt guards compare against the MR/branch base without network fetches.
+    GIT_DEPTH: "0"
     CYPRESS_INSTALL_BINARY: "0"
   cache:
     key:
