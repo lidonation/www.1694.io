@@ -1456,6 +1456,16 @@
     "automaticReadingChain": "Delegation changes are recorded on chain.",
     "automaticReadingLinks": "Voter pages show the stake address’s public delegation record.",
     "figuresError": "The figures could not be loaded.",
-    "figuresLoading": "Loading figures…"
+    "figuresLoading": "Loading figures…",
+    "errorHelp": "Các phần khác của hồ sơ này vẫn sử dụng được. Hãy thử tải lại dòng thời gian.",
+    "emptyHelp": "DRep này chưa có hoạt động nào được ghi nhận.",
+    "filterHelp": "Thay vào đó, hãy thử hiển thị tất cả hoạt động.",
+    "showAllActivity": "Hiển thị tất cả hoạt động",
+    "staleTitle": "Dòng thời gian này có thể đã cũ.",
+    "staleHelp": "Thông báo này áp dụng cho danh sách. Số liệu có thời điểm cập nhật riêng.",
+    "checkAgain": "Kiểm tra lại",
+    "detailsTitle": "Thiếu chi tiết",
+    "detailsHelp": "Một số tiêu đề hoặc bản ghi hành động không có sẵn. Phạm vi bao phủ của lịch sử sự kiện chưa được xác minh.",
+    "refreshHelp": "Các mục đang hiển thị được giữ lại. Không thể tải bản cập nhật."
   }
 }

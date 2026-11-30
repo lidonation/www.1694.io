@@ -1456,6 +1456,16 @@
     "automaticReadingChain": "Delegation changes are recorded on chain.",
     "automaticReadingLinks": "Voter pages show the stake address’s public delegation record.",
     "figuresError": "The figures could not be loaded.",
-    "figuresLoading": "Loading figures…"
+    "figuresLoading": "Loading figures…",
+    "errorHelp": "Sehemu nyingine za wasifu huu bado zinapatikana. Jaribu kupakia rekodi ya matukio tena.",
+    "emptyHelp": "DRep huyu bado hana shughuli zilizorekodiwa.",
+    "filterHelp": "Jaribu kuonyesha shughuli zote badala yake.",
+    "showAllActivity": "Onyesha shughuli zote",
+    "staleTitle": "Rekodi hii ya matukio huenda imepitwa na wakati.",
+    "staleHelp": "Ilani hii inahusu orodha. Takwimu zina muda wao wa kusasishwa.",
+    "checkAgain": "Kagua tena",
+    "detailsTitle": "Maelezo hayapo",
+    "detailsHelp": "Baadhi ya vichwa au rekodi za hatua hazipatikani. Ukamilifu wa historia ya matukio haujathibitishwa.",
+    "refreshHelp": "Maingizo yaliyoonyeshwa yamehifadhiwa. Sasisho halikuweza kupakiwa."
   }
 }

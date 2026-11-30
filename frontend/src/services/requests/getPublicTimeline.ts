@@ -25,7 +25,8 @@ export async function getPublicTimeline(
   cursor?: string,
 ): Promise<TimelineOpening> {
   const id = profileLookupId(drepId);
-  const requested = timelineCursor(cursor);
+  const requested = timelineCursor(cursor) ?? cursor;
+  if (cursor && !timelineCursor(cursor)) return { requested: cursor };
   if (!id) return { requested };
   const chips = isVotingOptionView(id)
     ? (['d'] as const)
@@ -59,7 +60,9 @@ export async function getPublicTimeline(
       page = await read(requested);
     } catch (error) {
       if (!requested) throw error;
-      page = await read(undefined);
+      const latest = await read(undefined);
+      if (Number(requested) <= (latest.chainEpoch ?? 0)) throw error;
+      page = latest;
     }
     if (!requested) return { page };
     const requestedEpoch = Number(requested);

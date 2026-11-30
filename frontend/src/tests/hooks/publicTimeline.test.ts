@@ -77,9 +77,10 @@ test('upstream failure is not invented emptiness; invalid cursors are not sent',
   expect(
     (await getPublicTimeline('drep', undefined, 'not-an-epoch')).page,
   ).toBeUndefined();
-  expect(new URL(fetch.mock.calls[0][0]).searchParams.has('cursor')).toBe(
-    false,
-  );
+  expect(fetch).not.toHaveBeenCalled();
+  expect(
+    (await getPublicTimeline('drep', undefined, 'not-an-epoch')).requested,
+  ).toBe('not-an-epoch');
 });
 
 test('a future cursor recovers from the API bounds error with a truthful latest-epoch fallback', async () => {
@@ -120,4 +121,15 @@ test('every upstream read of one opening shares a single deadline, so a slow API
     fetch.mock.calls.map(([, options]) => options.signal),
   );
   expect(signals.size).toBe(1);
+});
+
+test('an unreadable in-range cursor never seeds unrelated latest activity', async () => {
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce(new Response('{}', { status: 400 }))
+    .mockResolvedValueOnce(Response.json(page(594)));
+  vi.stubGlobal('fetch', fetch);
+  expect(await getPublicTimeline('drep', undefined, '590')).toEqual({
+    requested: '590',
+  });
 });
