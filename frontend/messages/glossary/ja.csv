@@ -1,0 +1,35 @@
+source,target,explanation
+Voted Yes,賛成票,An explicit Yes vote cast by this voter; not the total Yes tally.
+Voted No,反対票,An explicit No vote cast by this voter; not a missing vote.
+Abstained,棄権,An explicit abstention vote; not a missing vote or an automatic counted abstention.
+Counted as Abstain,棄権として集計,The ledger counts this voter as abstaining; not necessarily an explicit abstention transaction.
+Did not vote,未投票,No vote was cast on a closed action; not an abstention or an open action awaiting a vote.
+Not voted yet,まだ投票していません,No vote has been cast while voting is still open; do not imply the voter missed a closed vote.
+DReps,DRep,"Delegated representatives as a voting body; not the Constitutional Committee. DRep is the established Cardano protocol abbreviation, also retained in German and Swahili."
+Stake pools,ステークプール,Stake pool operators as a voting body; not delegators or the stake delegated to a DRep.
+Constitutional Committee,憲法委員会,The constitutional voting body; not the DRep body or a project team.
+Treasury withdrawal,トレジャリーからの引き出し,An action withdrawing funds from the Cardano treasury; not a wallet withdrawal.
+Parameter change,パラメータ変更,An action changing protocol parameters; not a local site preference.
+Hard fork,ハードフォーク,An action initiating an incompatible protocol upgrade; not a temporary chain split.
+Committee update,委員会の更新,An action changing committee membership or threshold; not a DRep election.
+New constitution,新憲法,An action replacing the constitution; not an individual constitutional assessment.
+No confidence,不信任,A no-confidence action concerning the committee; not a No vote on any action.
+Info action,情報アクション,An information-only governance action; it has no enactment threshold.
+Voting open,投票受付中,Voting is still open; do not imply the action is ratified or enacted.
+Ratified,批准済み,The action has met ratification conditions; it has not necessarily been enacted.
+Enacted,施行済み,The approved action has taken effect; not merely ratified.
+Expired,期限切れ,The voting lifetime ended without ratification; not an enacted action.
+Dropped,取り下げ,The ledger dropped the action; distinguish from expiration and enactment.
+Status unknown,ステータス不明,The status is unavailable; do not invent a voting outcome.
+Always abstain,常に棄権,The automatic delegation option that always abstains; not an explicit abstention on one action.
+Always no confidence,常に不信任,The automatic no-confidence delegation option; not a single no-confidence action.
+Tally so far,現在の集計,The current tally while an action is open; not the final result.
+Final tally,最終集計,The tally after voting closes; not the current tally of an open action.
+threshold,しきい値,The minimum approval requirement for the relevant voting body; not turnout or the Yes percentage.
+Rationale,理由,The published explanation of a governance vote; not a DRep-authored Note.
+Note,ノート,A DRep-authored post; not the formal rationale attached to a governance vote.
+Timeline,タイムライン,The chronological activity tab; not a list of governance actions alone.
+Votes,投票,The voting-record tab; not the number of votes in a tally.
+Impact,影響,The governance impact tab; not the current voting power.
+Notes,ノート,The DRep-authored posts tab; not governance vote rationales.
+Delegators,委任者,People or stake addresses delegating to a DRep; not the DRep voting body.

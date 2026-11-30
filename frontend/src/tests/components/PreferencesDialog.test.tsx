@@ -330,3 +330,41 @@ test('Reset Undo remains available through further changes until the dialog clos
     screen.queryByRole('button', { name: 'Undo' }),
   ).not.toBeInTheDocument();
 });
+
+// The catalog guards in messages.test.tsx reject English copies; this checks the rendered dialog.
+const draftedChoices = Object.keys(messages.preferences.choices).filter(
+  (choice) => choice !== 'utc',
+) as (keyof typeof messages.preferences.choices)[];
+
+test.each(['de', 'ja'] as const)(
+  '%s Preferences renders translated title, chips and saved feedback',
+  async (locale) => {
+    const catalog = (await import(`../../../messages/${locale}.json`)).default;
+    const p = catalog.preferences;
+    renderUi(
+      <NextIntlClientProvider locale={locale} messages={catalog}>
+        <PreferencesEntry mobile />
+        <PreferencesDialog />
+      </NextIntlClientProvider>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: p.title }));
+    const dialog = await screen.findByRole('dialog', { name: p.title });
+    const theme = within(dialog).getByRole('radiogroup', { name: p.theme });
+    await act(async () => {
+      fireEvent.click(
+        within(theme).getByRole('radio', { name: p.choices.dark }),
+      );
+    });
+    expect(within(dialog).getByRole('status')).toHaveTextContent(p.saved);
+    expect(
+      within(dialog).queryByText(messages.preferences.saved),
+    ).not.toBeInTheDocument();
+    for (const choice of draftedChoices)
+      expect(
+        within(dialog).getByRole('radio', { name: p.choices[choice] }),
+      ).toBeInTheDocument();
+    expect(
+      within(dialog).getByRole('radio', { name: 'UTC' }),
+    ).toBeInTheDocument();
+  },
+);

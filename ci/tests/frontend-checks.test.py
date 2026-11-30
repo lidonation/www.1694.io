@@ -59,6 +59,8 @@ class FrontendChecks(unittest.TestCase):
     def test_frozen_install_then_all_checks_without_softening(self):
         pnpm = self.manifest['packageManager'].split('+')[0]
         self.assertEqual(self.job.get('variables', {}).get('CYPRESS_INSTALL_BINARY'), '0')
+        # The unit job's catalog debt guards read the merge base from full Git history.
+        self.assertEqual(self.unit.get('variables', {}).get('GIT_DEPTH'), '0')
         self.assertEqual(self.job.get('script'), [
             f'npm install -g {pnpm}',
             'pnpm --dir frontend install --frozen-lockfile --store-dir "$CI_PROJECT_DIR/.pnpm-store"',
