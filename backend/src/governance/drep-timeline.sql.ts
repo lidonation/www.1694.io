@@ -12,10 +12,10 @@ const target = (id: string, known: string) => `CASE
   ELSE jsonb_build_object('kind','drep','id',${id},'name',(SELECT ${name('d')} FROM dreps d WHERE d.drep_id=${id})) END`;
 const previous = `COALESCE(e.previous_drep,e.metadata->>'previous_drep',prior.drep_id)`;
 const next = `e.metadata->>'target_drep'`;
-/** Claims are site actions; the legacy tx_hash alias mirrors txHash for existing cards. */
+/** Chain-source hashes; site claims are read separately with null chain references. */
+const eventTxHash = `NULLIF(e.tx_hash,'')`;
 /** Legacy snapshot departures are observations, never dated ledger events (#445). */
 const notSnapshotObservation = `COALESCE(e.tx_hash,'') NOT LIKE 'synthetic-undelegation-%'`;
-const eventTxHash = `CASE WHEN e.event_type='profile_claim' THEN NULL ELSE NULLIF(e.tx_hash,'') END`;
 
 /** Common canonical sources for counts and pages. All six parameters are server-resolved. */
 export function timelineRecordSql(): string {
@@ -49,7 +49,7 @@ export function timelineRecordSql(): string {
     UNION ALL
     SELECT 'event-'||e.id,e.epoch,e.timestamp,
       CASE WHEN e.event_type IN ('delegation','undelegation') THEN 'delegation' ELSE 'profile' END,
-      jsonb_build_object('id','event-'||e.id,'type',e.event_type,'eventType',e.event_type,'origin',CASE WHEN e.event_type='profile_claim' THEN '1694.io' ELSE 'chain' END,
+      jsonb_build_object('id','event-'||e.id,'type',e.event_type,'eventType',e.event_type,'origin','chain',
         'timestamp',e.timestamp,'epochNo',e.epoch,'epoch',e.epoch,'txHash',${eventTxHash},'tx_hash',${eventTxHash},
         'stake_address',COALESCE(e.stake_address,e.metadata->>'stake_address'),'total_stake',${historicalAmount},
         'added_power',e.event_type='delegation','delegation_epoch',e.epoch,
@@ -64,8 +64,15 @@ export function timelineRecordSql(): string {
           AND h.stake_address=COALESCE(e.stake_address,e.metadata->>'stake_address') AND h.event_type='delegation'
           AND (h.timestamp,h.slot,h.id)<(e.timestamp,e.slot,e.id)
         ORDER BY h.timestamp DESC,h.slot DESC,h.id DESC LIMIT 1) prior ON true
-     WHERE ${notSnapshotObservation} AND e.drep_id=ANY($1::text[]) AND e.event_type IN ('delegation','undelegation','registration','retirement','metadata_update','profile_claim')
+     WHERE ${notSnapshotObservation} AND e.drep_id=ANY($1::text[]) AND e.event_type IN ('delegation','undelegation','registration','retirement','metadata_update')
+       AND (e.event_type<>'metadata_update' OR NULLIF(e.tx_hash,'') IS NOT NULL)
        AND (NOT $6::boolean OR e.event_type IN ('delegation','undelegation'))
+    UNION ALL
+    SELECT 'site-'||s.id,FLOOR((EXTRACT(EPOCH FROM s.occurred_at)*1000-$5::bigint)/${ACTIVITY_EPOCH_DURATION_MS})::integer,s.occurred_at,'profile',
+      jsonb_build_object('id','site-'||s.id,'type','profile_claim','eventType','profile_claim','origin','1694.io',
+        'timestamp',s.occurred_at,'epochNo',FLOOR((EXTRACT(EPOCH FROM s.occurred_at)*1000-$5::bigint)/${ACTIVITY_EPOCH_DURATION_MS})::integer,
+        'epoch',FLOOR((EXTRACT(EPOCH FROM s.occurred_at)*1000-$5::bigint)/${ACTIVITY_EPOCH_DURATION_MS})::integer,'txHash',NULL,'tx_hash',NULL)
+      FROM drep_site_event s WHERE s.drep_id=ANY($1::text[]) AND NOT $6::boolean
     UNION ALL
     SELECT 'note-'||n.id,FLOOR((EXTRACT(EPOCH FROM n."createdAt")*1000-$5::bigint)/${ACTIVITY_EPOCH_DURATION_MS})::integer,n."createdAt",'note',
       jsonb_build_object('id','note-'||n.id,'type','note','eventType','note','origin','1694.io','txHash',NULL,

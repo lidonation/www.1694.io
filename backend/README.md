@@ -132,3 +132,9 @@ network for the internal ingestion boundary and API reads. Mainnet reads also
 require `COMMITTEE_EPOCH_SEMANTICS=closing_epoch` after human sign-off. No
 historical producer or automatic backfill is available yet. Do not enable these
 settings from current-only API responses. See the [source and rollout gates](../docs/implementation/320-governance-tallies.md#committee-epoch-integration-440-blocked-draft).
+
+Site claim SQL tests require a disposable PostgreSQL URL in
+`TIMELINE_TEST_DATABASE_URL` (or `METRICS_TEST_DATABASE_URL`; CI reuses
+`QUOTA_TEST_DB_URL`). Both packages exercise the same claim transaction.
+Historical import is operator-only: see the
+[site-event recovery runbook](../docs/implementation/446-site-event-recovery.md).

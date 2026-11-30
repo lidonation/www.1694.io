@@ -128,3 +128,13 @@ residual unplaced rows without inventing dates. None of these protections proves
 first-registration coverage. Both-network source replay, canonical transition
 reconstruction and identity reconciliation remain blocked; the existing unknown
 completeness/update-time contract must remain until #447 has genuine evidence.
+
+## Site-event producer follow-up (#446)
+
+The [durable site-event implementation](446-site-event-history.md) replaces
+fixture/undated ledger claims with a separate site ledger populated atomically by
+both production claim writers. Historical events require reviewed dated evidence;
+legacy `profile_claim` ledger rows are not implicitly trusted. See the
+[recovery inventory and runbook](446-site-event-recovery.md). Both-network
+historical completeness remains blocked; this does not supply #447's aggregate
+coverage or freshness sign-off.

@@ -12,6 +12,10 @@ changes.
 
 ### Fixed
 
+- Redraw the Penpot Timeline boards for event-based epoch counts, note visibility marks, retirement and API data gaps; update spec 07 and retain native-board acceptance checks (#443). No application behaviour changes.
+
+- Commit profile claims and durable site-origin events atomically in API and queue writers; add evidence-only historical recovery and blocked both-network coverage runbook (#446).
+
 - Render API-driven governance tally rows on Votes, Impact and submitted-action cards, including seated committee counts, unavailable values, bootstrap and info states; remove browser-calculated thresholds and legacy tally fields (#328).
 
 - Extend profile verification with joined visitor and owner-to-hosting journeys, real theme preferences, five-width reflow checks, and rich-text localization coverage (#318). Breadcrumb trails now wrap on narrow screens instead of overflowing, which fixes the 320 px self-hosting overflow. Acceptance is incomplete: real Preview publishing, current-release live reconciliation, VoiceOver/NVDA, zoom and mainnet draft checks are not verified. See [verification record](docs/implementation/318-profile-verification.md).
