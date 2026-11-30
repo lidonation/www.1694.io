@@ -29,10 +29,12 @@ class SourceChanged extends Error {}
 function figuresIdentity(id: string): { key: string; aliases: string[] } {
   try {
     const drep = DRep.from_bech32(id);
-    return {
-      key: drep.to_bech32(false),
-      aliases: [...new Set([drep.to_bech32(false), drep.to_bech32(true)])],
-    };
+    try {
+      const key = drep.to_bech32(false);
+      return { key, aliases: [...new Set([key, drep.to_bech32(true)])] };
+    } finally {
+      drep.free();
+    }
   } catch {
     return { key: `id:${id}`, aliases: [id] };
   }
