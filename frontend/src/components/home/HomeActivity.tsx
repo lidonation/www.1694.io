@@ -1,198 +1,136 @@
 'use client';
-import { AdaAmount, DateValue } from '@/components/formatting/Values';
 
-import { useTranslations, useNow } from 'next-intl';
-import type { ReactNode } from 'react';
+import { useRef } from 'react';
+import { useTimelineHeadingClearance } from '@/hooks/useTimelineHeadingClearance';
+import { useNow, useTranslations } from 'next-intl';
+import { useGetMetricsQuery } from '@/hooks/useGetMetricsQuery';
+import { isMetricsStale } from '@/lib/metricsFreshness';
 import { useGetHomeActivityQuery } from '@/hooks/useGetHomeActivityQuery';
-import {
-  accountDestinations as account,
-  headerDestinations as routes,
-} from '@/components/layout/header.types';
-import { Link as LocaleLink } from '@/navigation';
+import { headerDestinations as routes } from '@/components/layout/header.types';
 import { Link } from '@/components/ui/Link';
-import { Badge } from '@/components/ui/Badge';
-import { Icon } from '@/components/ui/Icon';
 import { StatePanel } from '@/components/ui/StatePanel';
 import {
   LoadingPlaceholder,
   Skeleton,
 } from '@/components/ui/LoadingPlaceholder';
-import {
-  HOME_ACTIVITY_LIMIT,
-  type ActivityItem,
-} from '../../../types/activity';
-import type { StatusKind } from '@/components/ui/feedback.types';
-import { GovernanceLinks } from '@/components/ui/ExternalLink';
+import { TimelineEpochGroup } from '@/components/timeline/TimelineEpochGroup';
+import { TimelineEntry } from '@/components/timeline/TimelineEntry';
+import { homeTimelineEntry, homeVoteReference } from '@/lib/homeActivity';
+import type { ActivityItem } from '../../../types/activity';
 import './panels.css';
 
-function ActivityRow({ item, now }: { item: ActivityItem; now: Date }) {
-  const t = useTranslations('homePanels');
-  const name = item.drep?.name?.trim() || t('noName');
-  let label = t('delegation');
-  let kind: StatusKind = 'neutral';
-  if (item.kind === 'vote') {
-    label = t('voteAbstain');
-    if (item.vote === 'yes') {
-      label = t('voteYes');
-      kind = 'success';
-    }
-    if (item.vote === 'no') {
-      label = t('voteNo');
-      kind = 'danger';
-    }
-  }
-  if (item.kind === 'note') {
-    label = t('note');
-    kind = 'info';
-  }
-  const amount = item.amountAda == null ? NaN : Number(item.amountAda);
-  const stake = item.stakeAddress;
-  const shortStake =
-    stake && stake.length > 18
-      ? `${stake.slice(0, 9)}…${stake.slice(-6)}`
-      : stake;
-  let detail: ReactNode = null;
-  if (item.kind === 'vote' && item.action) {
-    const title = item.action.title || item.action.id;
-    detail = (
-      <>
-        {t('on')} <GovernanceLinks id={item.action.id} single label={title} />
-      </>
-    );
-  }
-  if (item.kind === 'note') detail = `“${item.title || ''}”`;
-  if (item.kind === 'delegation') {
-    detail = (
-      <span title={stake}>
-        {Number.isFinite(amount)
-          ? t.rich('delegationDetail', {
-              amount: () => <AdaAmount value={item.amountAda} />,
-              address: shortStake || t('unknownStake'),
-            })
-          : t('delegationDetailNoAmount', {
-              address: shortStake || t('unknownStake'),
-            })}
-      </span>
-    );
-  }
-  return (
-    <li>
-      <article className="home-activity-row" data-activity-kind={item.kind}>
-        <div className="home-activity-badge">
-          <Badge kind={kind}>{label}</Badge>
-        </div>
-        <div className="min-w-0">
-          <h3 className="type-body text-text-primary font-semibold">
-            {item.drep ? (
-              <LocaleLink
-                href={account.profile(item.drep.id)}
-                className="home-activity-profile line-clamp-2 wrap-anywhere"
-                aria-label={t('viewDrep', { name, id: item.drep.id })}
-              >
-                {name}
-              </LocaleLink>
-            ) : (
-              name
-            )}
-          </h3>
-          {!item.drep?.name?.trim() && item.drep ? (
-            <p className="type-body-small text-text-secondary font-mono wrap-anywhere">
-              {item.drep.id}
-            </p>
-          ) : null}
-          <div className="type-body-small text-text-secondary mt-space-1 wrap-anywhere">
-            {detail}
-          </div>
-        </div>
-        <p className="home-activity-time type-caption text-text-secondary">
-          <DateValue
-            value={item.timestamp}
-            epoch={item.epoch}
-            now={now.getTime()}
-          />
-        </p>
-        {item.drep ? (
-          <span className="home-activity-arrow" aria-hidden="true">
-            <Icon name="arrow-right" size={16} />
-          </span>
-        ) : null}
-      </article>
-    </li>
-  );
-}
-
 export function HomeActivity() {
-  const now = useNow({ updateInterval: 60_000 });
   const t = useTranslations('homePanels');
+  const timeline = useTranslations('timeline');
+  const now = useNow({ updateInterval: 60000 });
+  const { metrics, isMetricsError } = useGetMetricsQuery();
+  const heading = useRef<HTMLHeadingElement>(null);
   const { data, isLoading, isError, isFetching, refetch } =
     useGetHomeActivityQuery();
-
+  const stale =
+    isError ||
+    isMetricsError ||
+    (metrics && isMetricsStale(metrics, now.getTime()));
+  const root = useRef<HTMLElement>(null);
+  const clearFocusedEntry = useTimelineHeadingClearance(root, data);
+  const groups = new Map<number | null, ActivityItem[]>();
+  for (const item of data?.items ?? []) {
+    const epoch = item.epoch;
+    if (!groups.has(epoch)) groups.set(epoch, []);
+    groups.get(epoch)!.push(item);
+  }
+  const epochs = [...groups.keys()].sort((a, b) => (b ?? -1) - (a ?? -1));
+  const retry = async () => {
+    await refetch();
+    heading.current?.focus();
+  };
   return (
     <section
+      ref={root}
+      onFocusCapture={clearFocusedEntry}
       aria-labelledby="home-recent"
       className="min-w-0"
       data-home-activity=""
     >
       <h2
+        ref={heading}
+        tabIndex={-1}
         id="home-recent"
-        className="home-section-title type-title-lg text-text-primary"
+        className="home-section-title type-title-lg text-text-primary outline-focus-ring"
       >
         {t('recent')}
       </h2>
       <p className="type-body text-text-secondary mt-space-2 mb-space-4">
         {t('recentBody')}
       </p>
-      <div className="border-border-subtle bg-surface-raised rounded-large overflow-hidden border">
-        {isLoading ? (
-          <div className="p-space-5">
-            <LoadingPlaceholder label={t('loading')}>
-              {Array.from({ length: HOME_ACTIVITY_LIMIT }, (_, index) => (
-                <div
-                  key={index}
-                  data-activity-skeleton=""
-                  className="gap-space-3 flex min-h-16 flex-col"
-                >
-                  <Skeleton className="h-6 w-24" />
-                  <Skeleton className="h-5 w-3/4" />
-                </div>
-              ))}
-            </LoadingPlaceholder>
+      {isLoading ? (
+        <LoadingPlaceholder label={t('loading')}>
+          <div data-epoch-skeleton="">
+            <Skeleton className="h-16 w-full" />
           </div>
-        ) : null}
-        {!isLoading && isError ? (
+          {Array.from({ length: 3 }, (_, index) => (
+            <div
+              key={index}
+              data-activity-skeleton=""
+              className="flex min-h-32 flex-col gap-3"
+            >
+              <Skeleton className="h-6 w-24" />
+              <Skeleton className="h-20 w-full" />
+            </div>
+          ))}
+        </LoadingPlaceholder>
+      ) : null}
+      {!isLoading && isError && !data?.items.length ? (
+        <div className="bg-surface-sunken rounded-large p-5">
           <StatePanel
+            variant="page"
+            headingLevel={3}
             title={t('error')}
             actions={[
               {
                 variant: 'secondary',
-                children: t('retry'),
+                children: timeline('retry'),
                 disabled: isFetching,
-                onClick: () => void refetch(),
+                onClick: () => void retry(),
               },
             ]}
           >
             {t('errorBody')}
           </StatePanel>
-        ) : null}
-        {!isLoading && !isError && !data?.items.length ? (
-          <StatePanel title={t('empty')}>{t('emptyBody')}</StatePanel>
-        ) : null}
-        {!isLoading && !isError && data?.items.length ? (
-          <ul className="divide-border-subtle divide-y">
-            {data.items.map((item) => (
-              <ActivityRow
-                key={`${item.kind}:${item.id}`}
-                item={item}
-                now={now}
-              />
-            ))}
-          </ul>
-        ) : null}
-        <div className="border-border-subtle p-space-5 border-t">
-          <Link href={routes.pulse} arrow>
-            {t('all')}
-          </Link>
         </div>
+      ) : null}
+      {!isLoading && !isError && !data?.items.length ? (
+        <StatePanel title={t('empty')}>{t('emptyBody')}</StatePanel>
+      ) : null}
+      {!isLoading
+        ? epochs.map((epochNo) => {
+            const items = groups.get(epochNo)!;
+            return (
+              <TimelineEpochGroup
+                key={epochNo ?? 'unknown'}
+                epoch={{ epochNo, items: items.map(homeTimelineEntry) }}
+                chainEpoch={stale ? null : data?.chainEpoch}
+                showCount={false}
+              >
+                {items.map((item) => (
+                  <TimelineEntry
+                    key={`${item.kind}:${item.id}`}
+                    entry={homeTimelineEntry(item)}
+                    drepId={item.drep?.id ?? ''}
+                    drep={item.drep ?? undefined}
+                    showAllTimes
+                    voteReference={homeVoteReference(item)}
+                    omitUnknownStatus
+                  />
+                ))}
+              </TimelineEpochGroup>
+            );
+          })
+        : null}
+      <div className="border-border-subtle py-space-5 border-t">
+        <Link href={routes.pulse} arrow>
+          {t('all')}
+        </Link>
       </div>
     </section>
   );

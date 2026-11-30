@@ -12,6 +12,8 @@ changes.
 
 ### Added
 
+- Reuse Timeline entries on Home with sticky epoch groups, accessible DRep links, seven public server-rendered events, query hydration and responsive state/browser verification (#450).
+
 - Locate a canonical governance action within a DRep voting record and return its five-row page atomically, with validated input and retryable lookup failures (#452).
 
 ### Fixed

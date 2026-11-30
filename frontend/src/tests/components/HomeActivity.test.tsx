@@ -1,5 +1,5 @@
-import { bech32 } from 'bech32';
-import { fireEvent, screen, within } from '@testing-library/react';
+import { fireEvent, screen, within, waitFor } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { createAgent } from '@ui-sdk/react/agent';
 import { HomeActivity } from '@/components/home/HomeActivity';
@@ -9,170 +9,223 @@ const s = vi.hoisted(() => ({
   loading: false,
   error: false,
   fetching: false,
+  chainEpoch: 594 as number | null,
+  metricsStale: false,
   items: [] as ActivityItem[],
   retry: vi.fn(),
+}));
+vi.mock('@/hooks/useGetMetricsQuery', () => ({
+  useGetMetricsQuery: () => ({
+    metrics: s.metricsStale
+      ? { updatedAt: '2020-01-01', epoch: 592, chainEpoch: 594 }
+      : undefined,
+    isMetricsError: false,
+  }),
 }));
 vi.mock('@/navigation', () => ({
   Link: ({ children, ...p }: React.ComponentProps<'a'>) => (
     <a {...p}>{children}</a>
   ),
 }));
-vi.mock('@/constants/urls', () => ({
-  CONFIGURED_NETWORK: 'preview',
-}));
 vi.mock('@/hooks/useGetHomeActivityQuery', () => ({
   useGetHomeActivityQuery: () => ({
-    data: { items: s.items },
+    data: { items: s.items, chainEpoch: s.chainEpoch },
     isLoading: s.loading,
     isError: s.error,
     isFetching: s.fetching,
     refetch: s.retry,
   }),
 }));
-const row = (kind: ActivityItem['kind'], extra = {}): ActivityItem => ({
-  id: kind,
+const row = (
+  id: string,
+  kind: ActivityItem['kind'],
+  extra = {},
+): ActivityItem => ({
+  id,
   kind,
-  cursor: kind,
+  cursor: id,
   time: '1',
   timestamp: '2026-11-27T09:00:00Z',
   epoch: 594,
   drep: { id: 'drep1alice', name: 'Ada Lovelace' },
   ...extra,
 });
+const show = () =>
+  renderUi(
+    <QueryClientProvider client={new QueryClient()}>
+      <HomeActivity />
+    </QueryClientProvider>,
+  );
 beforeEach(() => {
   vi.clearAllMocks();
   s.loading = s.error = s.fetching = false;
+  s.chainEpoch = 594;
+  s.metricsStale = false;
+  s.retry.mockResolvedValue({});
   s.items = [
-    row('vote', {
+    row('v', 'vote', {
       vote: 'yes',
       action: {
-        id: bech32.encode(
-          'gov_action',
-          bech32.toWords(Buffer.from('ab'.repeat(32) + '00', 'hex')),
-          120,
-        ),
-        title: 'Treasury withdrawal',
-        type: null,
+        id: 'ab'.repeat(32) + '#0',
+        title: 'Fund the node',
+        type: 'InfoAction',
+        status: 'enacted',
       },
     }),
-    row('vote', { id: 'no', vote: 'no' }),
-    row('vote', {
-      id: 'abstain',
-      vote: 'abstain',
-      drep: { id: 'drep1nameless', name: '  ' },
-    }),
-    row('note', { title: 'Why I voted No' }),
-    row('delegation', {
+    row('n', 'note', { title: 'My note', preview: 'First lines of my note' }),
+    row('d', 'delegation', {
       amountAda: '1250000.123456',
       stakeAddress: 'stake1abcdefghijklmnopqrstuvwxyz',
+      drep: { id: 'drep1nameless', name: ' ' },
     }),
+    ...Array.from({ length: 4 }, (_, i) =>
+      row(`old-${i}`, 'note', { epoch: 593, title: `Older ${i}` }),
+    ),
   ];
 });
-test('renders mixed events and a nameless DRep, with independent links and no nested anchors', async () => {
-  const { container } = renderUi(<HomeActivity />);
-  for (const label of [
-    'Voted Yes',
-    'Voted No',
-    'Abstain',
-    'Note',
-    'Delegation',
-  ])
-    expect(screen.getByText(label)).toBeVisible();
-  expect(screen.getByText('“Why I voted No”')).toBeVisible();
+test('seven entries reuse epoch groups and entry cards, correct headings, chain marker and API order', async () => {
+  const { container } = show();
+  expect(screen.getByRole('region', { name: 'Recent activity' })).toBeVisible();
   expect(
-    screen.getByRole('img', { name: '₳\u00a01,250,000.123456' }),
+    screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent),
+  ).toEqual(['Epoch 594', 'Epoch 593']);
+  expect(screen.getAllByText('Current epoch')).toHaveLength(1);
+  expect(container.querySelectorAll('[data-entry-id]')).toHaveLength(7);
+  expect(
+    Array.from(container.querySelectorAll('[data-entry-id]')).map((e) =>
+      e.getAttribute('data-entry-id'),
+    ),
+  ).toEqual([
+    'vote:v',
+    'note:n',
+    'delegation:d',
+    'note:old-0',
+    'note:old-1',
+    'note:old-2',
+    'note:old-3',
+  ]);
+  expect(screen.queryByText(/\d events/)).toBeNull();
+  expect(
+    screen.getByRole('heading', { level: 4, name: 'Fund the node' }),
   ).toBeVisible();
-  expect(screen.getByText(/delegated by stake1abc…uvwxyz/)).toBeVisible();
-  expect(screen.getByText('No name provided')).toBeVisible();
-  expect(screen.getByText('drep1nameless')).toHaveClass('font-mono');
-  const action = screen.getByRole('link', { name: /Treasury withdrawal/ });
-  expect(action).toHaveAttribute('target', '_blank');
-  expect(action).toHaveAttribute('rel', 'noopener noreferrer');
-  expect(action).toHaveAttribute(
-    'href',
-    `https://preview.gov.tools/governance_actions/${bech32.encode('gov_action', bech32.toWords(Buffer.from('ab'.repeat(32) + '00', 'hex')), 120)}`,
-  );
-  expect(container.querySelector('a a')).toBeNull();
-  const rows = screen.getAllByRole('listitem');
-  for (const item of rows)
-    expect(item.querySelectorAll('a.home-activity-profile')).toHaveLength(1);
   expect(
-    within(rows[2]).getByRole('link', { name: /View No name provided/ }),
-  ).toHaveAttribute('href', '/dreps/drep1nameless');
+    screen.getByRole('heading', { level: 4, name: 'My note' }),
+  ).toBeVisible();
+  expect(screen.getByText('Enacted')).toBeVisible();
+  expect(screen.getByText('First lines of my note')).toBeVisible();
+  expect(screen.queryByText('Came from')).toBeNull();
+  expect(screen.queryByText('Show')).toBeNull();
+  expect(screen.queryByText('Load older activity')).toBeNull();
   expect(
     screen.getByRole('link', { name: /See all activity/ }),
   ).toHaveAttribute('href', '/cardano-governance-pulse');
+  expect(container.querySelector('a a')).toBeNull();
   await expectNoAxeViolations(container);
 });
-test('loading mirrors seven rows and does not display cached data', () => {
+test('DRep names are independently linked with a full accessible name, no-name and mono ID fallback', () => {
+  const { container } = show();
+  expect(
+    screen.getAllByRole('link', { name: 'View Ada Lovelace (drep1alice)' }),
+  ).toHaveLength(6);
+  const unnamed = screen.getByRole('link', {
+    name: 'View No name provided (drep1nameless)',
+  });
+  expect(unnamed).toHaveAttribute('href', '/dreps/drep1nameless');
+  expect(within(unnamed).getByText('(drep1nameless)')).toHaveClass('font-mono');
+  for (const entry of container.querySelectorAll('[data-entry-id]')) {
+    expect(entry.querySelectorAll('time')).toHaveLength(2);
+    expect(entry.textContent).toContain('09:00 UTC');
+  }
+  expect(
+    screen.getByRole('link', { name: /Rationale and tally: Fund the node/ }),
+  ).toBeVisible();
+  expect(
+    screen.getByRole('link', { name: 'Read note: My note' }),
+  ).toBeVisible();
+  expect(
+    screen.getByRole('link', {
+      name: 'Voter page: stake1abcdefghijklmnopqrstuvwxyz',
+    }),
+  ).toBeVisible();
+});
+test('unknown or stale chain epoch never marks a current group; failed refresh retains cached entries', () => {
+  s.error = true;
+  show();
+  expect(screen.getByRole('heading', { name: 'My note' })).toBeVisible();
+  expect(screen.queryByText('Current epoch')).toBeNull();
+});
+test('missing optional vote status, rationale and note preview leave no empty parts', () => {
+  delete s.items[0].action!.status;
+  delete s.items[1].preview;
+  const { container } = show();
+  expect(screen.queryByText('Status unknown')).toBeNull();
+  expect(
+    container.querySelector('[data-entry-id="note:n"] p.line-clamp-3'),
+  ).toBeNull();
+  expect(
+    container.querySelector('[data-entry-id="vote:v"] p.line-clamp-2'),
+  ).toBeNull();
+});
+test('loading has one epoch placeholder and three cards', () => {
   s.loading = true;
-  const { container } = renderUi(<HomeActivity />);
+  const { container } = show();
   expect(screen.getByRole('status')).toHaveTextContent(
     'Loading recent activity',
   );
   expect(container.querySelectorAll('[data-activity-skeleton]')).toHaveLength(
-    7,
+    3,
   );
+  expect(container.querySelectorAll('[data-epoch-skeleton]')).toHaveLength(1);
   expect(screen.queryByText('Ada Lovelace')).toBeNull();
 });
-test('error replaces cached rows and retries through an agent-discoverable secondary button', async () => {
+test('no-cache failure retries through ui-sdk and restores section-heading focus', async () => {
+  s.items = [];
   s.error = true;
-  renderUi(<HomeActivity />);
+  show();
   expect(screen.getByText('We could not load recent activity')).toBeVisible();
-  expect(screen.queryByText('Ada Lovelace')).toBeNull();
   const agent = createAgent();
-  const controls = agent
-    .snapshot()
-    .filter((x) => !x.offPage && x.component !== 'more');
-  expect(controls.find((x) => x.label === 'Try again')).toBeDefined();
-  for (const control of controls) expect(control.label).toBeTruthy();
+  expect(agent.snapshot().find((x) => x.label === 'Try again')).toBeDefined();
   const result = await agent.act({
     steps: [{ ref: 'Try again', action: 'press' }],
   });
   expect(result.ok).toBe(true);
   expect(s.retry).toHaveBeenCalledOnce();
+  await waitFor(() =>
+    expect(
+      screen.getByRole('heading', { name: 'Recent activity' }),
+    ).toHaveFocus(),
+  );
 });
-test('an empty response keeps an explicit State panel and Pulse link', () => {
+test('empty state and pending retry remain explicit', () => {
   s.items = [];
-  renderUi(<HomeActivity />);
+  const view = show();
   expect(
     screen.getByRole('heading', { name: 'No recent activity' }),
   ).toBeVisible();
-  expect(screen.getByRole('link', { name: /See all activity/ })).toBeVisible();
-});
-test('pending retry prevents repeated clicks', () => {
+  view.unmount();
   s.error = s.fetching = true;
-  renderUi(<HomeActivity />);
+  show();
   const retry = screen.getByRole('button', { name: 'Try again' });
   expect(retry).toBeDisabled();
   fireEvent.click(retry);
   expect(s.retry).not.toHaveBeenCalled();
 });
-test('a delegation without an amount names only the delegator', () => {
+test('unknown event epoch is not invented or lost, and an unattributed item does not link a fake DRep', () => {
   s.items = [
-    row('delegation', {
-      amountAda: null,
-      stakeAddress: 'stake1abcdefghijklmnopqrstuvwxyz',
-    }),
+    row('n', 'note', { epoch: null, drep: null, title: 'Unattributed' }),
   ];
-  renderUi(<HomeActivity />);
-  expect(screen.getByText('Delegated by stake1abc…uvwxyz')).toBeVisible();
-  expect(screen.queryByText(/ada delegated/)).toBeNull();
-});
-test('a row without a DRep has no link and no link arrow', () => {
-  s.items = [row('note', { title: 'Unattributed', drep: null })];
-  const { container } = renderUi(<HomeActivity />);
-  const item = screen.getByRole('listitem');
-  expect(within(item).queryByRole('link')).toBeNull();
-  expect(container.querySelector('.home-activity-arrow')).toBeNull();
+  s.chainEpoch = null;
+  const { container } = show();
+  expect(
+    screen.getByRole('heading', { level: 3, name: 'Epoch unavailable' }),
+  ).toBeVisible();
+  expect(screen.queryByRole('link', { name: /View .*DRep/ })).toBeNull();
+  expect(container.querySelectorAll('[data-entry-id]')).toHaveLength(1);
 });
 
-test('an unavailable event timestamp never hides its known chain epoch', () => {
-  s.items = [
-    row('note', { timestamp: 'bad', epoch: 640, title: 'Missing date' }),
-  ];
-  const { container } = renderUi(<HomeActivity />);
-  expect(container).toHaveTextContent('Epoch 640');
-  expect(container).not.toHaveTextContent('Invalid Date');
-  expect(container.querySelector('time')).toBeNull();
+test('stale Governance Outlook suppresses current epoch on the same retained list', () => {
+  s.metricsStale = true;
+  show();
+  expect(screen.queryByText('Current epoch')).toBeNull();
+  expect(screen.getByRole('heading', { name: 'My note' })).toBeVisible();
 });

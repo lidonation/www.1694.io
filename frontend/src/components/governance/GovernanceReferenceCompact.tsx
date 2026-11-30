@@ -34,6 +34,7 @@ export function GovernanceReferenceCompact({
   actions,
   headingLevel = 3,
   linkContext,
+  showStatus = true,
 }: {
   reference: GovernanceReference;
   /** Whose Votes tab "Rationale and tally" opens; without it the link is left out. */
@@ -41,6 +42,7 @@ export function GovernanceReferenceCompact({
   actions?: ReactNode;
   headingLevel?: 3 | 4;
   linkContext?: string;
+  showStatus?: boolean;
 }) {
   const t = useTranslations('governanceReference');
   const titleId = useId();
@@ -51,7 +53,7 @@ export function GovernanceReferenceCompact({
       aria-labelledby={titleId}
       className="border-border-subtle bg-surface-raised rounded-large flex min-w-0 flex-col gap-3 border p-4"
     >
-      <ReferenceLabels reference={reference} />
+      <ReferenceLabels reference={reference} showStatus={showStatus} />
       <div className="flex min-w-0 flex-col gap-2">
         <Heading
           id={titleId}
