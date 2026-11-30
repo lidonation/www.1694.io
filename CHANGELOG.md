@@ -12,6 +12,8 @@ changes.
 
 ### Fixed
 
+- Redraw the Penpot Timeline boards for event-based epoch counts, note visibility marks, retirement and API data gaps; update spec 07 and retain native-board acceptance checks (#443). No application behaviour changes.
+
 - Commit profile claims and durable site-origin events atomically in API and queue writers; add evidence-only historical recovery and blocked both-network coverage runbook (#446).
 
 - Render API-driven governance tally rows on Votes, Impact and submitted-action cards, including seated committee counts, unavailable values, bootstrap and info states; remove browser-calculated thresholds and legacy tally fields (#328).
