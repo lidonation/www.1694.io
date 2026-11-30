@@ -14,7 +14,7 @@ Started 2026-11-29T22:14:38Z. Target: release/2.0.0.
 ## Requirements / ownership
 
 - R1: Draw loading and failed/retry states independently at either end, retaining the list, at 1280/768/375 light and main dark.
-- R2: Shared epoch cursor opens/focuses its heading with Back to latest; explain unavailable epoch fallback. Three proposed rules remain unapproved until Darlington answers.
+- R2: Shared epoch cursor opens/focuses its heading with Back to latest; explain unavailable epoch fallback. The three position rules were approved by Darlington on 30 November 2026.
 - R3: Sticky epoch groups push one another out, start-of-record line, keyboard focus never obscured.
 - R4: Scrollable fixture prototype descended from #329: automatic older/newer loads, one in-flight request per direction, prepend anchoring, epoch-aware replaceState, filters reset position, reduced motion, polite completion announcements.
 - R5: Pause makes the footer reachable; test pointer and keyboard. No production live feed in this prototype.
@@ -36,7 +36,7 @@ Prepending: capture first visible entry's ID and viewport offset and restore aft
 
 Ticket #454 and every note read through 2026-11-29T22:15Z; related #329/#443/#273/#450/#451 and their notes consumed. Specs 01/02/03/07, AGENTS/CLAUDE, README/CONTRIBUTING and CI read. Referenced .claude constitution/spec directory absent in clean clone. No external project instruction file beside this isolated clone. Original #329 prototype Files 8513db9fab154393a26983bfeca9085e. #443 concurrently owns core Timeline redraw; do not overwrite its boards or core anatomy. #454 adds states after #443's verified read-back, or records the dependency as blocked.
 
-Question window 2026-11-29T22:16Z to 22:21Z; no answer, so proposals are not approved; default conservative scope and explicit proposal labels. No production frontend/backend files need changing; ui-sdk migration and live/server rendering belong to #329. Browser-only fixture prototype cannot prove server rendering or a screen reader.
+Question window 2026-11-29T22:16Z to 22:21Z; no answer, so the proposals were labelled unapproved and scope kept conservative. Darlington approved the three position rules on 30 November 2026 after the design merged. No production frontend/backend files need changing; ui-sdk migration and live/server rendering belong to #329. Browser-only fixture prototype cannot prove server rendering or a screen reader.
 
 ## Native authoring and verification method
 
@@ -48,4 +48,4 @@ The retained read-only checks are `checks/endless_timeline_design.py` (state mat
 
 The HTML prototype keeps #329's Source Sans 3, Source Code Pro and semantic colour values; the project Noto Sans ada-sign subset is embedded with `unicode-range: U+20B3` (OFL 1.1). No asset request leaves the self-contained file. Keyboard and pointer exit pause loading before focusing the footer. Explicit Retry moves focus to its stable end-status line while the transient control disappears; automatic loads leave existing entry nodes and focus intact. Returning to latest or changing Show removes the opening-position affordance. ResizeObserver refreshes sticky clearance and observer geometry after toolbar reflow; there is no scroll listener for paging.
 
-Final native review corrected two concrete findings: the position boards now describe the retained epoch rather than the original full range; the sticky mobile toolbar resizes the reused Button instance so Pause and Back to latest have separate hit areas. `endless_timeline_design.py` retains assertions for both regressions. All 28 native boards passed paragraph fit/page-error and actual Source Sans 3 glyph checks, with 18 affected boards re-rendered after correction. Shared-part adoption by #273 and the three explicit rules are not approved.
+Final native review corrected two concrete findings: the position boards now describe the retained epoch rather than the original full range; the sticky mobile toolbar resizes the reused Button instance so Pause and Back to latest have separate hit areas. `endless_timeline_design.py` retains assertions for both regressions. All 28 native boards passed paragraph fit/page-error and actual Source Sans 3 glyph checks, with 18 affected boards re-rendered after correction. The three position rules were approved by Darlington on 30 November 2026; shared-part adoption by #273 is not approved.
