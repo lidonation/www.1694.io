@@ -900,4 +900,63 @@ describe('DRep timeline: PostgreSQL and real optional session over HTTP', () => 
       expect(result.completeness.stakeChanges).toBe('unavailable');
     },
   );
+  it('exposes unknown whole-history coverage identically across note audiences', async () => {
+    vi.stubEnv('CARDANO_NETWORK', 'preview');
+    const publicCoverage = page(await get().expect(200)).coverage;
+    expect(publicCoverage).toEqual({
+      state: 'unknown',
+      fromEpoch: 600,
+      throughEpoch: null,
+      updatedAt: null,
+      stale: null,
+    });
+    for (const [id, key] of [
+      [1, 'owner'],
+      [2, 'follower'],
+      [3, 'elsewhere'],
+    ] as const) {
+      expect(page(await get({}, cookie(id, key)).expect(200)).coverage).toEqual(
+        publicCoverage,
+      );
+    }
+    await db.query(
+      `UPDATE note SET "deletedAt"=now() WHERE visibility<>'everyone'`,
+    );
+    expect(page(await get().expect(200)).coverage).toEqual(publicCoverage);
+  });
+
+  it('publishes only weakest-source freshness and revokes it after public-source rollback', async () => {
+    vi.stubEnv('CARDANO_NETWORK', 'preview');
+    // Trusted synthetic receipts test consumption; they do not attest real source history.
+    await db.query(`INSERT INTO timeline_source_coverage(network,drep_id,source,state,from_epoch,from_slot,from_hash,
+      through_epoch,through_slot,through_hash,range_basis,backfill_state,source_revision,source_sha256,approval_ref,
+      identities_sha256,verified_count,successful_at,from_time,through_time)
+      SELECT 'preview','drep',s,'verified',600,1,repeat('a',64),
+      CASE WHEN s='delegation' THEN 607 ELSE 609 END,1000,repeat('b',64),'first_registration','complete',
+      'synthetic-test',repeat('c',64),'fixture-only',repeat('d',64),0,
+      CASE WHEN s='votes' THEN '2026-01-01'::timestamptz ELSE '2026-01-02'::timestamptz END,
+      '2026-01-01'::timestamptz,'2026-01-02'::timestamptz
+      FROM unnest(ARRAY['registration','retirement','metadata_update','delegation','undelegation','votes','profile_claim','stake_changes','note_publication']) s
+      ON CONFLICT(network,drep_id,source) DO UPDATE SET state='verified'`);
+    const response = page(await get().expect(200));
+    expect(response).toMatchObject({
+      updatedAt: '2026-01-01T00:00:00.000Z',
+      epoch: 607,
+      freshnessReason: null,
+      coverage: { state: 'complete', throughEpoch: 607, stale: true },
+    });
+    await db.query(
+      `UPDATE note SET "deletedAt"=now() WHERE visibility<>'everyone'`,
+    );
+    expect(page(await get().expect(200)).coverage).toEqual(response.coverage);
+    await db.query(
+      `DELETE FROM drep_timeline_event WHERE event_type='registration'`,
+    );
+    expect(page(await get().expect(200))).toMatchObject({
+      updatedAt: null,
+      epoch: null,
+      freshnessReason: 'timeline_sync_marker_unavailable',
+      coverage: { state: 'unknown' },
+    });
+  });
 });

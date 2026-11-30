@@ -1,3 +1,4 @@
+import { TimelineSourceCoverage1796030000000 } from '../../src/migrations/1796030000000-TimelineSourceCoverage';
 import { DelegatorStakeEpochs1795995000000 } from '../../src/migrations/1795995000000-DelegatorStakeEpochs';
 import { resolve } from 'node:path';
 import { randomUUID } from 'node:crypto';
@@ -20,6 +21,7 @@ export async function prepareTimelineDatabase(db: DataSource) {
   try {
     await new DelegatorStakeEpochs1795995000000().up(runner);
     await new TimelineFiguresRevision1796013000000().up(runner);
+    await new TimelineSourceCoverage1796030000000().up(runner);
   } finally {
     await runner.release();
   }
