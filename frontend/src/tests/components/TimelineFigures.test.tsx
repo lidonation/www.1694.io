@@ -108,3 +108,40 @@ test('reading disclosure remains operable while figures are pending', async () =
   expect(screen.getByText(/Votes, delegations/)).toBeVisible();
   expect(screen.getByText('Loading figures…')).toBeVisible();
 });
+
+test.each([
+  ['2000000000', '2000.000000'],
+  ['-1', '-0.000001'],
+  [null, 'Unavailable'],
+])(
+  'passes exact ADA, not raw lovelace, to the shared formatter for %s',
+  (netLovelace, expected) => {
+    render(
+      <TimelineFiguresPanel
+        pending={false}
+        error={false}
+        retry={vi.fn()}
+        data={{
+          summary: {
+            delegationChanges: {
+              joined: 1,
+              left: 0,
+              netLovelace,
+              fromEpoch: 604,
+              toEpoch: 609,
+            },
+          },
+          network: 'preview',
+          canonicalDrepId: 'drep',
+          sourceRevision: '1',
+          sourceUpdatedAt: null,
+          epoch: 609,
+          coverage: 'unknown',
+        }}
+      />,
+    );
+    if (netLovelace === null)
+      expect(screen.getByText(/Net voting power:\s*Unavailable/)).toBeVisible();
+    else expect(screen.getByText(expected)).toBeVisible();
+  },
+);

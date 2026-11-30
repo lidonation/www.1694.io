@@ -7,6 +7,7 @@ import {
 } from '@ui-sdk/react/collapsible';
 import { Button } from '@/components/ui/Button';
 import { AdaAmount, DateValue } from '@/components/formatting/Values';
+import { lovelaceAdaValue } from '@/lib/valueFormatters';
 import { focusRing } from '@/components/ui/classes';
 import { useGetDRepTimelineFiguresQuery } from '@/hooks/useGetDRepTimelineFiguresQuery';
 import type { DRepTimelinePage } from '../../../types/drep-timeline';
@@ -98,7 +99,9 @@ export function TimelineFiguresPanel({
                   ) : (
                     <>
                       <span>{positive && '+'}</span>
-                      <AdaAmount value={changes.netLovelace} />
+                      <AdaAmount
+                        value={lovelaceAdaValue(changes.netLovelace)}
+                      />
                     </>
                   )}
                 </p>

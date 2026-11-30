@@ -222,7 +222,7 @@ restart. Perform a figures-only failure/retry and private-note/session smoke che
 
 ## Verification and unresolved scope
 
-Final local suites: backend 918 tests, frontend 2,099 tests and queue 201 tests.
+Final local suites: backend 918 tests, frontend 2,102 tests and queue 201 tests.
 The isolated HTTP/performance set has 71 passing tests; two unrelated full-stack
 E2E failures remain below. Five browser checks pass.
 
@@ -237,3 +237,26 @@ Remote CI is not checked, manually triggered, retried or watched. No merge/deplo
 issue close or completeness claim is authorized. Integration with #329's final
 charts/Reading layout is coordinated through the public hook/panel contract; that
 redraw remains its own MR, not an unrecorded dependency for the independent API.
+
+## Final inline review
+
+OCR 1.13.13 delegation rules and the complete target-to-feature diff were reviewed
+inline, including the default-excluded tests and fixture SQL. Thirty paths were
+covered: 26 source/test/docs files reviewed, four generated measurement JSON files
+validated by their producing harness and metadata rather than line-by-line. No
+remaining code findings. Fixed during the review: typed credential/legacy alias
+isolation, revision generation and epoch-boundary refresh, unavailable-marker
+isolation, distinct pending-work bounds, native disclosure keys, and exact net
+lovelace-to-ADA conversion via the existing `lovelaceAdaValue` formatter. Positive,
+negative and unavailable net values have retained regressions; the browser checks
+2,000,000,000 lovelace as +2,000 ADA, not two billion ADA.
+
+GitLab's issue-to-related-MR and MR-to-related-issues APIs both verified project 13,
+issue 448 and MR 707. The MR's closes-issues API returned an empty list. The issue
+remains open and unchanged. No automatic closing keyword is used. Remote CI remains
+not checked. All publication is to the one task branch/MR only.
+
+Time not logged: fix. The ticket corrects existing Timeline latency coupling and
+recomputation behavior; the implementation workflow's conservative fix billing rule
+applies despite the retained `feat/` branch prefix. No issue or MR time entry was
+created by this run.

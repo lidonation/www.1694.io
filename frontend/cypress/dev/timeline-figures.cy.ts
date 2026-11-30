@@ -98,6 +98,9 @@ for (const width of [375, 1280]) {
     });
     cy.wait('@figures');
     cy.contains('Votes cast · 1338').should('exist');
+    cy.contains('p', 'Net voting power:')
+      .find('[role=img]')
+      .should('have.attr', 'aria-label', '₳\u00a02,000.00');
     cy.get('section[aria-label="Activity in numbers"]').then(($el) =>
       expect(
         Math.abs($el[0].getBoundingClientRect().height - height),
@@ -211,6 +214,9 @@ for (const width of [375, 1280]) {
         },
       });
       cy.contains('Votes cast · 1338').should('exist');
+      cy.contains('p', 'Net voting power:')
+        .find('[role=img]')
+        .should('have.attr', 'aria-label', '₳\u00a02,000.00');
       cy.wrap(marks).should('have.property', 'figures');
       cy.then(() => {
         expect(marks.firstList).to.be.a('number');
