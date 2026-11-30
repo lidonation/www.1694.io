@@ -10,6 +10,10 @@ changes.
 
 ## [UNRELEASED] — 2.0.0
 
+### Added
+
+- Locate a canonical governance action within a DRep voting record and return its five-row page atomically, with validated input and retryable lookup failures (#452).
+
 ### Fixed
 
 - Load Timeline figures independently through a bounded revision-aware public cache, keep list paging and private sessions responsive, and refresh figures when later page requests observe source changes (#448). Production-like performance acceptance and agreed budgets remain pending.

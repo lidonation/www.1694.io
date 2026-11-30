@@ -1054,6 +1054,22 @@ export class DrepService {
     return fetchVoteRationale(this.metadataFetcher, url, hash);
   }
 
+  async locateDRepGovAction(voterId: string, actionId: string) {
+    try {
+      return await this.drepRepository.locateDRepGovAction(voterId, actionId);
+    } catch (cause) {
+      Logger.error(
+        'DRep vote locator lookup failed',
+        cause instanceof Error ? cause.stack : String(cause),
+        DrepService.name,
+      );
+      throw new ServiceUnavailableException(
+        'Voting record lookup temporarily unavailable',
+        { cause },
+      );
+    }
+  }
+
   async getDRepVotedGovActions(
     voterId: string,
     currentPage: number,

@@ -1,3 +1,4 @@
+import { bech32 } from 'bech32';
 import {
   TIMELINE_DEFAULT_MIN_ITEMS,
   TIMELINE_FILTERS,
@@ -5,14 +6,13 @@ import {
 } from '../common/drep-timeline.types';
 import {
   DREP_VOTE_FILTERS,
+  DREP_VOTES_PAGE_SIZE,
   GOVERNANCE_ACTION_STATUSES,
   GOVERNANCE_ACTION_TYPES,
 } from 'src/common/drep-votes.types';
 import { z } from 'zod';
 import {
   intLike,
-  lenientQuery,
-  nonNegativeIntLike,
   pageNumber,
   pageSize,
   positiveIntLike,
@@ -85,12 +85,35 @@ export type DelegatorsQuery = z.output<typeof delegatorsQuerySchema>;
 /** Query of GET /dreps/:voterId/gov-actions-votes. */
 export const govActionsVotesQuerySchema = z.object({
   page: pageNumber(1),
-  perPage: pageSize(5),
+  perPage: pageSize(DREP_VOTES_PAGE_SIZE),
   vote: z.enum(DREP_VOTE_FILTERS).optional(),
   actionType: z.enum(GOVERNANCE_ACTION_TYPES).optional(),
   status: z.enum(GOVERNANCE_ACTION_STATUSES).optional(),
 });
 export type PageQuery = z.output<typeof govActionsVotesQuerySchema>;
+
+/** Canonical CIP-129 governance-action ID: transaction hash and minimal one- or two-byte index. */
+export const govActionsVotesLocateQuerySchema = z.object({
+  actionId: z
+    .string()
+    .max(72)
+    .refine((value) => {
+      try {
+        const decoded = bech32.decode(value);
+        const bytes = bech32.fromWords(decoded.words);
+        return (
+          decoded.prefix === 'gov_action' &&
+          (bytes.length === 33 || (bytes.length === 34 && bytes[32] !== 0)) &&
+          bech32.encode(decoded.prefix, decoded.words) === value
+        );
+      } catch {
+        return false;
+      }
+    }, 'Expected a canonical gov_action1 identifier'),
+});
+export type VotesLocateQuery = z.output<
+  typeof govActionsVotesLocateQuerySchema
+>;
 
 /** `:voterId` / `:stakeKey` route segment. */
 export const voterIdParam = routeId;

@@ -1,7 +1,13 @@
 import { claimSiteProfile, type SiteClaimInput } from '../../common/site-claim';
 import { loadGovernanceTallies } from 'src/governance/governance-tally-source';
-import type { DRepVotesFilters } from 'src/common/drep-votes.types';
 import {
+  DREP_VOTES_PAGE_SIZE,
+  type DRepVoteLocation,
+  type DRepVotesFilters,
+} from 'src/common/drep-votes.types';
+import { escapeLikePattern } from 'src/common/like-pattern';
+import {
+  DREP_VOTES_LOCATE_SQL,
   DREP_VOTES_SQL,
   mapDRepVote,
   type DRepVotesQueryResult,
@@ -44,6 +50,10 @@ interface GetAllDRepsParams {
   dRepViews?: string[];
   type?: 'has_script';
 }
+
+type DRepVotesPage = Awaited<
+  ReturnType<DRepRepository['getDRepVotedGovActions']>
+>;
 
 @Injectable()
 export class DRepRepository extends Repository<VoltaireDrep> {
@@ -828,6 +838,56 @@ export class DRepRepository extends Repository<VoltaireDrep> {
         freshness.chainEpoch,
       ],
     );
+    return this.presentDRepVotesPage(
+      result,
+      currentPage,
+      itemsPerPage,
+      freshness,
+    );
+  }
+
+  async locateDRepGovAction(
+    voterId: string,
+    actionId: string,
+  ): Promise<DRepVoteLocation<DRepVotesPage>> {
+    const [canonicalIds, freshness] = await Promise.all([
+      this.getAllDrepIds(voterId),
+      getVoteFreshness(this.voltaireDb, this.blockfrostService),
+    ]);
+    const [result] = await this.voltaireDb.query<DRepVotesQueryResult[]>(
+      DREP_VOTES_LOCATE_SQL,
+      [canonicalIds, freshness.chainEpoch, actionId],
+    );
+    const itemsPerPage = DREP_VOTES_PAGE_SIZE;
+    if (result.located_page === null) {
+      return {
+        actionId,
+        found: false,
+        currentPage: null,
+        itemsPerPage,
+        page: null,
+      };
+    }
+    return {
+      actionId,
+      found: true,
+      currentPage: result.located_page,
+      itemsPerPage,
+      page: await this.presentDRepVotesPage(
+        result,
+        result.located_page,
+        itemsPerPage,
+        freshness,
+      ),
+    };
+  }
+
+  private async presentDRepVotesPage(
+    result: DRepVotesQueryResult,
+    currentPage: number,
+    itemsPerPage: number,
+    freshness: Awaited<ReturnType<typeof getVoteFreshness>>,
+  ) {
     let totalsReason: 'registration_unavailable' | 'no_closed_actions' | null =
       null;
     if (result.registration_epoch === null)
@@ -988,72 +1048,48 @@ export class DRepRepository extends Repository<VoltaireDrep> {
    */
   async resolveDrepId(voterId: string): Promise<string | null> {
     if (!voterId) return null;
-
-    // 1. Try direct lookup
     const directMatch = await this.voltaireDb.getRepository(Drep).findOne({
-      where: { drepId: ILike(voterId.trim()) },
+      where: { drepId: ILike(escapeLikePattern(voterId.trim())) },
       select: { drepId: true },
     });
     if (directMatch) return directMatch.drepId;
 
-    // 2. Try Hex Fallback
-    try {
-      const decoded = bech32.decode(voterId);
-      const data = bech32.fromWords(decoded.words);
-      const hex = Buffer.from(data).toString('hex');
-
-      if (hex.length >= 56) {
-        const hexMatch = await this.voltaireDb
-          .getRepository(Drep)
-          .createQueryBuilder('drep')
-          .where('LOWER(RIGHT(drep.hex, 56)) = LOWER(RIGHT(:hex, 56))', { hex })
-          .getOne();
-
-        if (hexMatch) return hexMatch.drepId;
-      }
-    } catch (e) {
-      // Ignore decoding errors
-    }
-
-    return null;
+    const hex = this.drepCredentialHex(voterId);
+    if (!hex) return null;
+    const hexMatch = await this.voltaireDb
+      .getRepository(Drep)
+      .createQueryBuilder('drep')
+      .where('LOWER(RIGHT(drep.hex, 56)) = LOWER(RIGHT(:hex, 56))', { hex })
+      .getOne();
+    return hexMatch?.drepId ?? null;
   }
 
-  /**
-   * Returns ALL Drep IDs that match the given ID (direct or via Hex).
-   * Useful for querying usage tables (votes, delegators) that might be keyed
-   * by any of the valid aliases (CIP-105 or CIP-129).
-   */
+  /** All stored CIP-105/CIP-129 aliases; database failures must not yield partial records. */
   async getAllDrepIds(voterId: string): Promise<string[]> {
     const ids = new Set<string>();
-
-    // 1. Add input ID
     if (voterId) ids.add(voterId);
-
-    // 2. Try to derive Hex
-    try {
-      const decoded = bech32.decode(voterId);
-      const data = bech32.fromWords(decoded.words);
-      const hex = Buffer.from(data).toString('hex');
-
-      if (hex.length >= 56) {
-        // Find ALL Dreps with this hex suffix
-        const matches = await this.voltaireDb
-          .getRepository(Drep)
-          .createQueryBuilder('drep')
-          .where('LOWER(RIGHT(drep.hex, 56)) = LOWER(RIGHT(:hex, 56))', { hex })
-          .select('drep.drepId')
-          .getMany();
-
-        matches.forEach((m) => ids.add(m.drepId));
-      }
-    } catch (e) {
-      // ignore
+    const hex = this.drepCredentialHex(voterId);
+    if (hex) {
+      const matches = await this.voltaireDb
+        .getRepository(Drep)
+        .createQueryBuilder('drep')
+        .where('LOWER(RIGHT(drep.hex, 56)) = LOWER(RIGHT(:hex, 56))', { hex })
+        .select('drep.drepId')
+        .getMany();
+      matches.forEach((match) => ids.add(match.drepId));
     }
-
-    // 3. Also check if the input ID resolves to a canonical ID (reverse lookup)
     const canonical = await this.resolveDrepId(voterId);
     if (canonical) ids.add(canonical);
-
     return Array.from(ids);
+  }
+
+  private drepCredentialHex(voterId: string): string | null {
+    try {
+      const decoded = bech32.decode(voterId);
+      const hex = Buffer.from(bech32.fromWords(decoded.words)).toString('hex');
+      return hex.length >= 56 ? hex : null;
+    } catch {
+      return null;
+    }
   }
 }

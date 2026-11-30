@@ -1,3 +1,6 @@
+/** Votes-tab page size, shared by the list default and the locator page. */
+export const DREP_VOTES_PAGE_SIZE = 5;
+
 export const DREP_VOTE_FILTERS = [
   'yes',
   'no',
@@ -42,3 +45,20 @@ export interface VoteAnchor {
   url: string;
   hash: string;
 }
+
+/** The located rows are returned atomically with their page number. */
+export type DRepVoteLocation<Page> =
+  | {
+      actionId: string;
+      found: true;
+      currentPage: number;
+      itemsPerPage: typeof DREP_VOTES_PAGE_SIZE;
+      page: Page;
+    }
+  | {
+      actionId: string;
+      found: false;
+      currentPage: null;
+      itemsPerPage: typeof DREP_VOTES_PAGE_SIZE;
+      page: null;
+    };

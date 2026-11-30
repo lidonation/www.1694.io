@@ -29,6 +29,7 @@ import {
   drepActivityQuerySchema,
   drepIdParam,
   govActionsVotesQuerySchema,
+  govActionsVotesLocateQuerySchema,
   voteRationaleQuerySchema,
   listDRepsQuerySchema,
   mediaQuerySchema,
@@ -40,6 +41,7 @@ import type {
   DRepActivityQuery,
   ListDRepsQuery,
   PageQuery,
+  VotesLocateQuery,
 } from './drep.schemas';
 import { DrepService } from './drep.service';
 import { VoterService } from 'src/voter/voter.service';
@@ -229,6 +231,16 @@ export class DrepController {
     { url, hash }: VoteRationaleQuery,
   ) {
     return this.drepService.getVoteRationale(url, hash);
+  }
+
+  @Get(':voterId/gov-actions-votes/locate')
+  @Header('Cache-Control', 'no-store')
+  locateDRepGovAction(
+    @Param('voterId', new ZodValidationPipe(voterIdParam)) voterId: string,
+    @Query(new ZodValidationPipe(govActionsVotesLocateQuerySchema))
+    { actionId }: VotesLocateQuery,
+  ) {
+    return this.drepService.locateDRepGovAction(voterId, actionId);
   }
 
   @Get(':voterId/gov-actions-votes')
