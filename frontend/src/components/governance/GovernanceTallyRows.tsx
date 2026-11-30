@@ -2,6 +2,7 @@
 
 import { useId } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
+import { Button } from '@/components/ui/Button';
 import type { BodyTally } from '../../../types/governance-tally';
 import type { GovernanceTallyRowsProps } from './governanceTally.types';
 
@@ -9,6 +10,8 @@ export function GovernanceTallyRows({
   tally,
   infoAction = false,
   muted = false,
+  onRetry,
+  checking = false,
 }: GovernanceTallyRowsProps) {
   const t = useTranslations('governanceReference.tally');
   const format = useFormatter();
@@ -48,7 +51,11 @@ export function GovernanceTallyRows({
           row.seatedAbstain !== null &&
           row.seatedAbstain !== undefined));
     if (!available)
-      return { text: `${t('unavailable')} · ${suffix}`, bar: false };
+      return {
+        text: `${t('unavailable')} · ${suffix}`,
+        bar: false,
+        unavailable: true,
+      };
     let figures = t('percentages', {
       yes: percentage(row.yesPercentage!),
       no: percentage(row.noPercentage!),
@@ -64,8 +71,19 @@ export function GovernanceTallyRows({
     }
     // A zero denominator has no segment to draw, so no empty track either.
     const bar = row.yesPercentage! > 0 || row.noPercentage! > 0;
-    return { text: `${figures} · ${suffix}`, bar };
+    return { text: `${figures} · ${suffix}`, bar, unavailable: false };
   }
+
+  // One result per body drives both the rows and the retry offer, so a
+  // bootstrap DRep row (never counted, nothing to recover) offers no retry.
+  const results = bodies.map((body) => {
+    const row = tally.tallies?.find((entry) => entry.body === body);
+    const result =
+      body === 'drep' && tally.bootstrapPhase === true
+        ? { text: t('bootstrap'), bar: false, unavailable: false }
+        : sentence(row, body === 'committee');
+    return { body, row, result };
+  });
 
   return (
     <div
@@ -77,12 +95,7 @@ export function GovernanceTallyRows({
         {t(tally.tallyState ?? 'unknown')}
       </p>
       <ul className="m-0 flex min-w-0 list-none flex-col gap-3 p-0">
-        {bodies.map((body) => {
-          const row = tally.tallies?.find((entry) => entry.body === body);
-          const bootstrap = body === 'drep' && tally.bootstrapPhase === true;
-          const result = bootstrap
-            ? { text: t('bootstrap'), bar: false }
-            : sentence(row, body === 'committee');
+        {results.map(({ body, row, result }) => {
           return (
             <li
               key={body}
@@ -103,6 +116,11 @@ export function GovernanceTallyRows({
           );
         })}
       </ul>
+      {onRetry && results.some(({ result }) => result.unavailable) ? (
+        <Button variant="secondary" disabled={checking} onClick={onRetry}>
+          {t(checking ? 'checking' : 'retry')}
+        </Button>
+      ) : null}
     </div>
   );
 }

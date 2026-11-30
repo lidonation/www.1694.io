@@ -11,10 +11,11 @@ export const getDRepGovActionsVotes = async (
   page = 1,
   perPage = DREP_VOTES_PAGE_SIZE,
   filters: DRepVotesFilters = {},
+  signal?: AbortSignal,
 ): Promise<DRepGovActionsVotes> => {
   const response = await axiosInstance.get<DRepGovActionsVotes>(
     `/dreps/${encodeURIComponent(voterId)}/gov-actions-votes`,
-    { params: { page, perPage, ...filters } },
+    { params: { page, perPage, ...filters }, signal },
   );
   return response.data;
 };

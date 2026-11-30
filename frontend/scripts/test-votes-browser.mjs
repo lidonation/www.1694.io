@@ -12,6 +12,8 @@ import {
   votesPage,
   votesRow,
 } from '../src/tests/fixtures/votes.ts';
+import { recoveryPage } from '../src/tests/fixtures/votesRecovery.mjs';
+let recovery = 'ready';
 const require = createRequire(import.meta.url);
 const requests = [];
 const rows = Array.from({ length: 11 }, (_, i) => {
@@ -56,6 +58,24 @@ const api = createServer((req, res) => {
     browser: Boolean(req.headers.origin),
   });
   const send = (data) => res.end(JSON.stringify(data));
+  if (url.pathname === '/__votes-recovery') {
+    recovery = url.searchParams.get('state') || 'ready';
+    return send({ state: recovery });
+  }
+  if (
+    /gov-actions-votes/.test(url.pathname) &&
+    ['failed', 'lookupFailed', 'refreshFailed'].includes(recovery)
+  ) {
+    res.statusCode = 503;
+    return send({ message: 'Fixture upstream outage' });
+  }
+  if (
+    url.pathname.endsWith('/vote-rationale') &&
+    recovery === 'rationaleFailed'
+  ) {
+    res.statusCode = 503;
+    return send({ message: 'Fixture rationale outage' });
+  }
   if (url.pathname.endsWith('/voter'))
     return send({
       view: VOTES_DREP,
@@ -67,7 +87,10 @@ const api = createServer((req, res) => {
     });
   if (url.pathname.endsWith('/gov-actions-votes/locate')) {
     const actionId = url.searchParams.get('actionId');
-    const index = rows.findIndex((r) => r.gov_action_proposal_id === actionId);
+    const index =
+      recovery === 'actionMissing'
+        ? -1
+        : rows.findIndex((r) => r.gov_action_proposal_id === actionId);
     const currentPage = index < 0 ? null : Math.floor(index / 5) + 1;
     return send({
       actionId,
@@ -80,7 +103,12 @@ const api = createServer((req, res) => {
     });
   }
   if (url.pathname.endsWith('/gov-actions-votes'))
-    return send(pageFor(url.searchParams));
+    return send(
+      recovery === 'ready'
+        ? pageFor(url.searchParams)
+        : recoveryPage(recovery, Number(url.searchParams.get('page') || 1)),
+    );
+  if (url.pathname.startsWith('/api/proposals/')) return send(votesRow(0));
   if (url.pathname.endsWith('/vote-rationale'))
     return send({
       body: { comment: 'Published vote reason — verified by the fixture API.' },
@@ -182,11 +210,55 @@ try {
     assert.ok(canonical.endsWith(`/en/dreps/${VOTES_DREP}/votes`));
     dom.window.close();
   }
+  for (const [scenario, query, expected] of [
+    ['empty', '', /No eligible governance actions/],
+    ['matches', '?vote=yes', /No actions match these filters/],
+    ['failed', '', /Could not load governance actions/],
+    ['stale', '', /This voting record may be out of date/],
+    ['reference', '', /Some action references are unavailable/],
+    ['pageEnd', '?page=99&vote=yes', /Page unavailable/],
+    ['tally', '', /Tally unavailable/],
+    ['summary', '', /Voting record unavailable/],
+    ['zero', '', /0 votes on 0 governance actions/],
+    ['unknown', '', /No vote recorded/],
+    ['rationaleMissing', '', /No rationale published/],
+    ['actionMissing', `?action=${voteActionId(5)}`, /Action unavailable/],
+    [
+      'lookupFailed',
+      `?action=${voteActionId(5)}`,
+      /Could not find the linked action/,
+    ],
+  ]) {
+    recovery = scenario;
+    const response = await fetch(
+      `${base}/en/dreps/${VOTES_DREP}/votes${query}`,
+    );
+    const dom = new JSDOM(await response.text());
+    dom.window.document.querySelectorAll('script').forEach((n) => n.remove());
+    assert.match(dom.window.document.body.textContent, expected, scenario);
+    assert.ok(
+      dom.window.document
+        .querySelector('link[rel="canonical"]')
+        .href.endsWith(`/en/dreps/${VOTES_DREP}/votes`),
+    );
+    dom.window.close();
+  }
+  recovery = 'ready';
   const result = await require('cypress').run({
     browser: process.env.CYPRESS_BROWSER || 'electron',
     configFile: 'cypress.dev.config.ts',
-    config: { baseUrl: base, specPattern: 'cypress/dev/votes.cy.ts' },
-    expose: { votesId: VOTES_DREP, votesAction: voteActionId(5) },
+    config: {
+      baseUrl: base,
+      specPattern: [
+        'cypress/dev/votes.cy.ts',
+        'cypress/dev/votesRecovery.cy.ts',
+      ],
+    },
+    expose: {
+      votesId: VOTES_DREP,
+      votesAction: voteActionId(5),
+      votesApi: `http://127.0.0.1:${api.address().port}`,
+    },
   });
   assert.ok(
     result.totalTests > 0 && !result.totalFailed && result.status !== 'failed',

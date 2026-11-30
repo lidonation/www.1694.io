@@ -92,6 +92,6 @@ export async function getPublicVotes(
     );
     return opening;
   } catch {
-    return { request: opening.request, rationales: {} };
+    return { request: opening.request, rationales: {}, failed: true };
   }
 }

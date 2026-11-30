@@ -11,6 +11,7 @@ export interface VotesState {
 }
 export interface VotesOpening {
   request: string;
+  failed?: boolean;
   page?: DRepGovActionsVotes;
   location?: DRepVoteLocation;
   rationales: Record<string, unknown>;

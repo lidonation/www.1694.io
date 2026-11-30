@@ -18,6 +18,7 @@ export type BadgeProps = {
 };
 export type NetworkLabelProps = { network: 'mainnet' | 'preview' };
 export type AlertProps = {
+  announce?: boolean;
   kind: Exclude<StatusKind, 'neutral'>;
   title: ReactNode;
   children: ReactNode;

@@ -40,7 +40,7 @@ test.each([
   [
     'unknown',
     'No vote recorded',
-    'No vote is recorded for this DRep on this action. The action’s status is unknown.',
+    'No vote is recorded for this DRep on this action. Its status is unknown; voting may be open or closed.',
   ],
 ] as const)(
   'absent %s vote is honest, hollow, muted, without a date or rationale',

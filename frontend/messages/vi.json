@@ -1335,11 +1335,13 @@
       "thresholdUnavailable": "không có dữ liệu ngưỡng",
       "infoThreshold": "không có ngưỡng cho hành động thông tin",
       "unavailable": "Chưa có kết quả biểu quyết",
-      "bootstrap": "Không được tính: hành động này được quyết định trong giai đoạn khởi động, trước khi phiếu DRep được tính."
+      "bootstrap": "Không được tính: hành động này được quyết định trong giai đoạn khởi động, trước khi phiếu DRep được tính.",
+      "retry": "Thử tải lại kết quả kiểm phiếu",
+      "checking": "Đang kiểm tra kết quả kiểm phiếu…"
     },
     "withContext": "{label}: {context}",
     "notVotedYetDetail": "DRep này chưa bỏ phiếu cho hành động này. Cuộc bỏ phiếu vẫn đang mở.",
-    "noVoteRecordedDetail": "Không có phiếu bầu nào được ghi nhận cho DRep này đối với hành động này. Trạng thái hành động chưa rõ."
+    "noVoteRecordedDetail": "Không có phiếu biểu quyết nào được ghi nhận cho DRep này về hành động này. Trạng thái chưa rõ; việc biểu quyết có thể còn mở hoặc đã kết thúc."
   },
   "timeline": {
     "heading": "Timeline",
@@ -1498,5 +1500,23 @@
     "emptyDetail": "Không có hành động quản trị phù hợp với chế độ xem này. Thay đổi bộ lọc để khám phá hồ sơ.",
     "recordUnavailable": "Hồ sơ hành động đã kết thúc không khả dụng. Không có số liệu nào được suy đoán.",
     "noClosedActions": "Không có hành động nào kết thúc trong thời gian DRep này được đăng ký."
+  },
+  "votesRecovery": {
+    "empty": "Không có hành động quản trị đủ điều kiện",
+    "noMatches": "Không có hành động nào khớp với các bộ lọc này",
+    "noMatchesDetail": "Hãy đổi hoặc xóa bộ lọc để hiển thị hồ sơ đủ điều kiện.",
+    "clearFilters": "Xóa bộ lọc",
+    "firstPage": "Đến trang đầu tiên",
+    "checking": "Đang kiểm tra cập nhật…",
+    "checkingShort": "Đang kiểm tra…",
+    "refreshFailed": "Không thể làm mới hồ sơ biểu quyết",
+    "stale": "Hồ sơ biểu quyết này có thể đã cũ",
+    "freshnessUnknown": "Chưa rõ tình trạng cập nhật",
+    "retained": "Đang hiển thị hồ sơ được tải thành công gần nhất.",
+    "checkAgain": "Kiểm tra lại",
+    "referenceMissing": "Một số thông tin tham chiếu hành động không khả dụng",
+    "referenceDetail": "Các phiếu biểu quyết trên chuỗi và mã hành động vẫn được giữ lại. Tiêu đề và lý do biểu quyết bị thiếu được ghi rõ trên từng thẻ.",
+    "recordUnavailable": "Hồ sơ biểu quyết không khả dụng",
+    "emptyDetail": "Hồ sơ này không có hành động quản trị đủ điều kiện. Các hành động đủ điều kiện mà DRep này chưa biểu quyết vẫn sẽ được liệt kê."
   }
 }

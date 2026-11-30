@@ -295,3 +295,31 @@ test('legacy threshold computation and frontend tally fields are removed', () =>
       /getThresholdsForType|drep_(?:yes|no|abstain)_(?:stake|count)|drep_total_active_stake|cc_(?:yes|no|abstain)_count/,
     );
 });
+
+test('a bootstrap DRep row is not offered a tally retry; a genuinely unavailable body is', () => {
+  const bootstrap = tally({
+    bootstrapPhase: true,
+    tallies: [row({ yesPercentage: null, noPercentage: null })],
+  });
+  const { unmount } = renderUi(
+    <GovernanceTallyRows tally={bootstrap} onRetry={() => {}} />,
+  );
+  expect(screen.queryByRole('button', { name: 'Try tally again' })).toBeNull();
+  unmount();
+  renderUi(
+    <GovernanceTallyRows
+      tally={tally({
+        bootstrapPhase: true,
+        votingBodies: ['drep', 'spo'],
+        tallies: [
+          row({ yesPercentage: null, noPercentage: null }),
+          row({ body: 'spo', yesPercentage: null }),
+        ],
+      })}
+      onRetry={() => {}}
+    />,
+  );
+  expect(
+    screen.getByRole('button', { name: 'Try tally again' }),
+  ).toBeInTheDocument();
+});
