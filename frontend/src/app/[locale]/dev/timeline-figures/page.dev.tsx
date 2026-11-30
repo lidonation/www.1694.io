@@ -7,15 +7,12 @@ import { Button } from '@/components/ui/Button';
 export default function TimelineFiguresVerification() {
   const [filter, setFilter] = useState<string[] | undefined>();
   const list = useGetDRepTimelineQuery('drep_always_abstain', filter);
+  let ready = 'loading';
+  if (!list.isDRepActivityLoading && !list.isInitialLoad)
+    ready = filter ? 'filtered' : 'all';
   return (
     <div
-      data-list-ready={
-        !list.isDRepActivityLoading && !list.isInitialLoad
-          ? filter
-            ? 'filtered'
-            : 'all'
-          : 'loading'
-      }
+      data-list-ready={ready}
       className="bg-surface-page text-text-primary mx-auto max-w-6xl space-y-4 p-4"
     >
       <h1 className="type-title-md">Timeline figures verification</h1>
@@ -34,11 +31,11 @@ export default function TimelineFiguresVerification() {
         initialLoad={list.isInitialLoad}
         error={list.isError}
       >
-        {list.isInitialLoad ? (
-          <p>Loading list…</p>
-        ) : list.isError ? (
+        {list.isInitialLoad && <p>Loading list…</p>}
+        {!list.isInitialLoad && list.isError && (
           <p>List could not be loaded.</p>
-        ) : (
+        )}
+        {!list.isInitialLoad && !list.isError && (
           <>
             <ol>
               {list.epochs.map((epoch) => (

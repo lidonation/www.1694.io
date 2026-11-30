@@ -15,7 +15,7 @@ function sourceAdvanced(list: string, figures: string) {
 
 export function useGetDRepTimelineFiguresQuery(
   id: string | string[] | undefined,
-  listRevision?: string,
+  listRevision?: string | null,
   listEpoch?: number | null,
 ) {
   const canonicalId =
@@ -32,14 +32,16 @@ export function useGetDRepTimelineFiguresQuery(
   });
   const { data, isFetching, refetch } = query;
   useEffect(() => {
-    if (!data || isFetching || !listRevision) return;
+    if (!data || isFetching || listRevision === undefined) return;
     const epochAdvanced =
       typeof listEpoch === 'number' &&
       Number.isSafeInteger(listEpoch) &&
       listEpoch > data.epoch;
     const update = `${canonicalId}:${listRevision}:${listEpoch}`;
     if (
-      (sourceAdvanced(listRevision, data.sourceRevision) || epochAdvanced) &&
+      (listRevision === null ||
+        sourceAdvanced(listRevision, data.sourceRevision) ||
+        epochAdvanced) &&
       refreshed.current !== update
     ) {
       refreshed.current = update;

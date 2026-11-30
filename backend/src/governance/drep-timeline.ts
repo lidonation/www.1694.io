@@ -144,7 +144,7 @@ export function groupTimelineEntries(
 }
 
 interface RecordInfo {
-  figures_revision: string;
+  figures_revision: string | null;
   registration_epoch: number | null;
   first_epoch: number | null;
   first_join_epoch: number | null;

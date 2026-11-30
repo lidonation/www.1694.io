@@ -139,3 +139,19 @@ test('an epoch boundary refreshes the six-epoch figures even without a source mu
   await waitFor(() => expect(result.current.data?.epoch).toBe(610));
   expect(getDRepTimelineFigures).toHaveBeenCalledTimes(2);
 });
+
+test('an unavailable source marker revalidates a retained public value instead of silently presenting it as current', async () => {
+  client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  vi.mocked(getDRepTimelineFigures)
+    .mockResolvedValueOnce(figures)
+    .mockRejectedValueOnce(Error('source unavailable'));
+  const { result, rerender } = renderHook(
+    ({ revision }: { revision: string | null }) =>
+      useGetDRepTimelineFiguresQuery('drep', revision),
+    { initialProps: { revision: '1' }, wrapper },
+  );
+  await waitFor(() => expect(result.current.data).toEqual(figures));
+  rerender({ revision: null });
+  await waitFor(() => expect(result.current.isError).toBe(true));
+  expect(getDRepTimelineFigures).toHaveBeenCalledTimes(2);
+});

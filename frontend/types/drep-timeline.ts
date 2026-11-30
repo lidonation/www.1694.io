@@ -25,5 +25,5 @@ export interface DRepTimelinePage {
   updatedAt?: string | null;
   epoch?: number | null;
   chainEpoch?: number | null;
-  figuresRevision?: string;
+  figuresRevision?: string | null;
 }

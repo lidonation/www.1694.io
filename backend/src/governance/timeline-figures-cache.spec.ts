@@ -53,4 +53,15 @@ describe('bounded public figures cache', () => {
     ).toBe('rollback-revision');
     expect(cache.size).toBe(2);
   });
+  it('bounds distinct in-flight computations independently of retained cache size', async () => {
+    const cache = new TimelineFiguresCache<string>(100, 256, 1);
+    const pending = deferred();
+    const first = cache.get('a', () => pending.promise);
+    await expect(
+      cache.get('b', () => Promise.resolve('no work')),
+    ).rejects.toThrow('busy');
+    pending.resolve('done');
+    await first;
+    expect(await cache.get('b', () => Promise.resolve('next'))).toBe('next');
+  });
 });

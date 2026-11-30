@@ -6,6 +6,7 @@ export class TimelineFiguresCache<T> {
   constructor(
     private readonly lifetimeMs = 60_000,
     private readonly capacity = 256,
+    private readonly maxPending = 8,
   ) {}
   get size() {
     return this.entries.size;
@@ -17,6 +18,13 @@ export class TimelineFiguresCache<T> {
     for (const [id, entry] of this.entries) {
       if (!entry.pending && Date.now() >= entry.until) this.entries.delete(id);
     }
+    if (
+      [...this.entries.values()].filter((entry) => entry.pending).length >=
+      this.maxPending
+    )
+      return Promise.reject(
+        new ServiceUnavailableException('Figures are busy; retry shortly'),
+      );
     if (this.entries.size >= this.capacity) {
       const evict = [...this.entries].find(([, entry]) => !entry.pending);
       if (!evict)

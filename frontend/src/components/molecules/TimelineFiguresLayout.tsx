@@ -26,6 +26,10 @@ export function TimelineFiguresPanel({
 }: FiguresPanelState) {
   const votes = data?.summary.votes;
   const changes = data?.summary.delegationChanges;
+  const positive =
+    changes?.netLovelace !== null &&
+    changes?.netLovelace !== undefined &&
+    BigInt(changes.netLovelace) > BigInt(0);
   return (
     <section
       aria-label="Activity in numbers"
@@ -37,96 +41,86 @@ export function TimelineFiguresPanel({
         aria-live="polite"
         aria-busy={pending || undefined}
       >
-        {pending ? (
-          <p className="text-text-secondary">Loading figures…</p>
-        ) : error ? (
+        {pending && <p className="text-text-secondary">Loading figures…</p>}
+        {!pending && error && (
           <div className="space-y-3">
             <p>The figures could not be loaded.</p>
             <Button variant="secondary" onClick={retry}>
               Try again
             </Button>
           </div>
-        ) : (
-          data && (
-            <div className="space-y-4 text-sm">
-              <p className="text-text-secondary">
-                From this DRep&apos;s on-chain record. Notes are not counted.
-              </p>
-              {votes && (
-                <>
-                  <section aria-label="Votes cast">
-                    <h4 className="font-semibold">
-                      Votes cast · {votes.total}
-                    </h4>
-                    <p>
-                      Yes {votes.yes} · No {votes.no} · Abstain {votes.abstain}
-                    </p>
-                  </section>
-                  <section aria-label="Votes by epoch">
-                    <h4 className="font-semibold">Votes by epoch</h4>
-                    <ol className="grid grid-cols-6 gap-1 text-center tabular-nums">
-                      {votes.byEpoch.map((row) => (
-                        <li key={row.epoch}>
-                          <span className="block font-semibold">
-                            {row.count}
-                          </span>
-                          <span className="text-text-secondary">
-                            {row.epoch}
-                          </span>
-                        </li>
-                      ))}
-                    </ol>
-                  </section>
-                  <section aria-label="Votes with a rationale">
-                    <h4 className="font-semibold">Votes with a rationale</h4>
-                    <p>
-                      {votes.withRationale} of {votes.total}
-                    </p>
-                  </section>
-                </>
-              )}
-              {changes && (
-                <section aria-label="Delegation changes">
-                  <h4 className="font-semibold">Delegation changes</h4>
-                  <p className="text-text-secondary">
-                    Epochs {changes.fromEpoch}–{changes.toEpoch}
-                  </p>
+        )}
+        {!pending && !error && data && (
+          <div className="space-y-4 text-sm">
+            <p className="text-text-secondary">
+              From this DRep&apos;s on-chain record. Notes are not counted.
+            </p>
+            {votes && (
+              <>
+                <section aria-label="Votes cast">
+                  <h4 className="font-semibold">Votes cast · {votes.total}</h4>
                   <p>
-                    Joined {changes.joined} · Left {changes.left}
-                  </p>
-                  <p>
-                    Net voting power:{' '}
-                    {changes.netLovelace === null ? (
-                      'Unavailable'
-                    ) : (
-                      <>
-                        <span>
-                          {BigInt(changes.netLovelace) > BigInt(0) ? '+' : ''}
-                        </span>
-                        <AdaAmount value={changes.netLovelace} />
-                      </>
-                    )}
+                    Yes {votes.yes} · No {votes.no} · Abstain {votes.abstain}
                   </p>
                 </section>
-              )}
-              <div className="border-border-subtle text-text-secondary border-t pt-3">
-                <p>
-                  Figure coverage is not verified. The list and figures can
-                  reflect different source revisions.
+                <section aria-label="Votes by epoch">
+                  <h4 className="font-semibold">Votes by epoch</h4>
+                  <ol className="grid grid-cols-6 gap-1 text-center tabular-nums">
+                    {votes.byEpoch.map((row) => (
+                      <li key={row.epoch}>
+                        <span className="block font-semibold">{row.count}</span>
+                        <span className="text-text-secondary">{row.epoch}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </section>
+                <section aria-label="Votes with a rationale">
+                  <h4 className="font-semibold">Votes with a rationale</h4>
+                  <p>
+                    {votes.withRationale} of {votes.total}
+                  </p>
+                </section>
+              </>
+            )}
+            {changes && (
+              <section aria-label="Delegation changes">
+                <h4 className="font-semibold">Delegation changes</h4>
+                <p className="text-text-secondary">
+                  Epochs {changes.fromEpoch}–{changes.toEpoch}
                 </p>
                 <p>
-                  {data.sourceUpdatedAt ? (
-                    <>
-                      Figure inputs last changed{' '}
-                      <DateValue value={data.sourceUpdatedAt} />.
-                    </>
+                  Joined {changes.joined} · Left {changes.left}
+                </p>
+                <p>
+                  Net voting power:{' '}
+                  {changes.netLovelace === null ? (
+                    'Unavailable'
                   ) : (
-                    'Figure source update time is unavailable.'
+                    <>
+                      <span>{positive && '+'}</span>
+                      <AdaAmount value={changes.netLovelace} />
+                    </>
                   )}
                 </p>
-              </div>
+              </section>
+            )}
+            <div className="border-border-subtle text-text-secondary border-t pt-3">
+              <p>
+                Figure coverage is not verified. The list and figures can
+                reflect different source revisions.
+              </p>
+              <p>
+                {data.sourceUpdatedAt ? (
+                  <>
+                    Figure inputs last changed{' '}
+                    <DateValue value={data.sourceUpdatedAt} />.
+                  </>
+                ) : (
+                  'Figure source update time is unavailable.'
+                )}
+              </p>
             </div>
-          )
+          </div>
         )}
       </div>
     </section>

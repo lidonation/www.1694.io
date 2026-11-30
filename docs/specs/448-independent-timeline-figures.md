@@ -35,7 +35,8 @@ guidance was found. Started 2026-11-30T04:12:21Z.
 
 ## Locked delivery contract
 
-List removes `summary`, adds `figuresRevision` (opaque generation:counter string). Figures
+List removes `summary`, adds `figuresRevision` (opaque generation:counter string,
+or null when the figure-source marker is unavailable). Figures
 returns `{summary, network, canonicalDrepId, sourceRevision, sourceUpdatedAt,
 epoch, coverage:'unknown'}`. Source update means a mutation of the aggregate's
 inputs, never HTTP delivery time or a complete-chain success time. Numeric figures

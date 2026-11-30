@@ -732,4 +732,16 @@ describe('DRep timeline: PostgreSQL and real optional session over HTTP', () => 
     expect(next.sourceUpdatedAt).toBeNull();
     expect(next.summary).toEqual(first.summary);
   });
+  it('keeps the private list available when the figures source marker is unavailable', async () => {
+    await figures();
+    await db.query('DELETE FROM timeline_figures_revision');
+    try {
+      const result = page(await get().expect(200));
+      expect(result.figuresRevision).toBeNull();
+      expect(result.matchingEventCount).toBeGreaterThan(0);
+      await http().get('/dreps/drep/activity/figures').expect(503);
+    } finally {
+      await db.query('INSERT INTO timeline_figures_revision(id) VALUES(1)');
+    }
+  });
 });

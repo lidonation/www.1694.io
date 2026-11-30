@@ -1,3 +1,7 @@
+import { Controller, Get } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import request from 'supertest';
+import type { Server } from 'node:http';
 import 'reflect-metadata';
 import { writeFileSync } from 'node:fs';
 import { performance } from 'node:perf_hooks';
@@ -49,17 +53,32 @@ it('measures isolated cold/warm list and figures costs with bounded aggregate/pr
     },
   }).initialize();
   const cleanup = await prepareTimelineDatabase(db);
+  const chainCalls = { count: 0 };
+  const chain = {
+    getLatestBlock: () => {
+      chainCalls.count++;
+      return Promise.resolve({ epoch: 609 });
+    },
+  } as unknown as BlockfrostService;
+  @Controller('benchmark')
+  class BenchmarkController {
+    @Get('list') list() {
+      return loadDRepTimeline(db, chain, 'drep', 609, 0);
+    }
+    @Get('figures') figures() {
+      return loadTimelineFigures(db, 'preview', 'drep', 609);
+    }
+  }
+  const module = await Test.createTestingModule({
+    controllers: [BenchmarkController],
+  }).compile();
+  const app = module.createNestApplication({ logger: false });
+  await app.init();
+  const http = () => request(app.getHttpServer() as Server);
   try {
     await db.query(
       `CREATE INDEX ON proposal_votes(voter,proposal_id); CREATE INDEX ON drep_timeline_event(drep_id,epoch); CREATE INDEX ON drep_timeline_event(stake_address,timestamp,slot,id)`,
     );
-    let providerCalls = 0;
-    const chain = {
-      getLatestBlock: () => {
-        providerCalls++;
-        return Promise.resolve({ epoch: 609 });
-      },
-    } as unknown as BlockfrostService;
     const results = [];
     for (const [name, votes, delegations] of [
       ['small', 12, 40],
@@ -89,7 +108,7 @@ it('measures isolated cold/warm list and figures costs with bounded aggregate/pr
         const list: number[] = [],
           cold: number[] = [],
           warm: number[] = [];
-        const before = providerCalls;
+        const before = chainCalls.count;
         for (let round = 0; round < 20; round++) {
           await db.query(
             `UPDATE timeline_figures_revision SET revision=revision+1`,
@@ -99,12 +118,12 @@ it('measures isolated cold/warm list and figures costs with bounded aggregate/pr
               await Promise.all([
                 (async () => {
                   const t = performance.now();
-                  await loadDRepTimeline(db, chain, 'drep', 609, 0);
+                  await http().get('/benchmark/list').expect(200);
                   list.push(performance.now() - t);
                 })(),
                 (async () => {
                   const t = performance.now();
-                  await loadTimelineFigures(db, 'preview', 'drep', 609);
+                  await http().get('/benchmark/figures').expect(200);
                   cold.push(performance.now() - t);
                 })(),
               ]);
@@ -113,13 +132,13 @@ it('measures isolated cold/warm list and figures costs with bounded aggregate/pr
           await Promise.all(
             Array.from({ length: concurrency }, async () => {
               const t = performance.now();
-              await loadTimelineFigures(db, 'preview', 'drep', 609);
+              await http().get('/benchmark/figures').expect(200);
               warm.push(performance.now() - t);
             }),
           );
         }
         expect(metrics.aggregates).toBe(20);
-        expect(providerCalls - before).toBeLessThanOrEqual(1);
+        expect(chainCalls.count - before).toBeLessThanOrEqual(1);
         results.push({
           name,
           votes,
@@ -131,8 +150,8 @@ it('measures isolated cold/warm list and figures costs with bounded aggregate/pr
           warmFigures: stats(warm),
           queries: metrics.queries,
           aggregateQueries: metrics.aggregates,
-          providerCalls: providerCalls - before,
-          plans,
+          providerCalls: chainCalls.count - before,
+          plans: concurrency === 1 ? plans : undefined,
         });
       }
     }
@@ -142,6 +161,7 @@ it('measures isolated cold/warm list and figures costs with bounded aggregate/pr
         JSON.stringify(results, null, 2) + '\n',
       );
   } finally {
+    await app.close();
     await cleanup();
     await db.destroy();
   }
