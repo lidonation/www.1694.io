@@ -35,3 +35,13 @@ export interface TimelineSummary {
     byEpoch: { epoch: number; count: number }[];
   };
 }
+
+export interface TimelineFiguresResponse {
+  summary: TimelineSummary;
+  network: string;
+  canonicalDrepId: string;
+  sourceRevision: string;
+  sourceUpdatedAt: string | null;
+  epoch: number;
+  coverage: 'unknown';
+}
