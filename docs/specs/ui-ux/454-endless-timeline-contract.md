@@ -24,7 +24,7 @@ Started 2026-11-29T22:14:38Z. Target: release/2.0.0.
 
 ## Locked prototype interface
 
-URL: `?cursor=<epoch>&category=va,d,n&theme=light|dark`. Omit cursor at newest epoch. Epoch links use this same shape; replacing position never pushes history. Fixtures only; no backend requests. Deterministic test controls live in a labelled disclosure, outside the product UI.
+URL: `?cursor=<epoch>&category=va,d,n&theme=light|dark`. Omit cursor at newest epoch. A cursor must be a plain decimal epoch; anything else is an invalid address that opens latest. Epoch links use this same shape; replacing position never pushes history. Fixtures only; no backend requests. Deterministic test controls live in a labelled disclosure, outside the product UI.
 
 Fixture paging boundaries: newest 594, record start 570; epoch 587 deliberately absent. Open 587 at nearest later epoch 588 with explanatory text. Epoch newer than the record falls back to latest with a different explanation. A page adds two complete nonempty epochs. Pages merge by epoch key and stable event ID. No duplicate headers.
 
