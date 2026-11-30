@@ -1,26 +1,23 @@
-'use client';
-import { useGetSingleDRepQuery } from '@/hooks/useGetSingleDRepQuery';
-import { Box } from '@mui/material';
-import { useParams } from 'next/navigation';
-import React, { Suspense } from 'react';
-import Loading from '../loading';
-import DRepTimeline from '@/components/molecules/DrepTimeline';
+import { TimelineFeed } from '@/components/timeline/TimelineFeed';
+import { getPublicTimeline } from '@/services/requests/getPublicTimeline';
+import {
+  profileTabMetadata,
+  type ProfileRouteParams,
+} from '@/lib/profileMetadata';
 
-function page() {
-  const { drepid } = useParams();
-  const { dRep, isDRepLoading } = useGetSingleDRepQuery(drepid.toString());
-
-  if (isDRepLoading) {
-    return <Loading />;
-  }
-
-  return (
-    <Box className="min-h-screen bg-white p-5">
-      <Suspense>
-        <DRepTimeline drep={dRep} />
-      </Suspense>
-    </Box>
-  );
+type Props = {
+  params: ProfileRouteParams;
+  searchParams: Promise<{ category?: string; cursor?: string }>;
+};
+export function generateMetadata({ params }: Props) {
+  return profileTabMetadata(params, 'timeline');
 }
-
-export default page;
+export default async function TimelinePage({ params, searchParams }: Props) {
+  const [{ drepid }, search] = await Promise.all([params, searchParams]);
+  const opening = await getPublicTimeline(
+    drepid,
+    search.category,
+    search.cursor,
+  );
+  return <TimelineFeed drepId={drepid} opening={opening} />;
+}

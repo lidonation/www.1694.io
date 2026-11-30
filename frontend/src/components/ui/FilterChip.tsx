@@ -1,5 +1,6 @@
 'use client';
 
+import { Toggle } from '@ui-sdk/react/toggle';
 import { Button as UiButton } from '@ui-sdk/react/button';
 import { useTranslations } from 'next-intl';
 import { cx, outlinedControl } from './classes';
@@ -25,5 +26,34 @@ export function FilterChip({ label, onRemove, ...props }: FilterChipProps) {
         <Icon name="x" size={16} />
       </span>
     </UiButton>
+  );
+}
+
+export function ToggleFilterChip({
+  label,
+  pressed,
+  onPressedChange,
+}: {
+  label: string;
+  pressed: boolean;
+  onPressedChange: (pressed: boolean) => void;
+}) {
+  return (
+    <Toggle
+      pressed={pressed}
+      onPressedChange={(value, details) => {
+        details.cancel();
+        onPressedChange(value);
+      }}
+      className={cx(
+        'type-body-small rounded-pill data-pressed:border-action-primary data-pressed:text-action-primary relative inline-flex h-9 items-center gap-2 border px-3 after:absolute after:inset-x-0 after:-inset-y-1 data-pressed:border-2',
+        outlinedControl,
+      )}
+    >
+      <span aria-hidden="true" className="w-4">
+        {pressed ? '✓' : ''}
+      </span>
+      {label}
+    </Toggle>
   );
 }

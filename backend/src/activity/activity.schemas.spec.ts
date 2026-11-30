@@ -1,5 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { activityQuerySchema, activityHeadSchema } from './activity.schemas';
+import {
+  activityQuerySchema,
+  activityHeadSchema,
+  activityPageSchema,
+} from './activity.schemas';
 import { encodeActivityCursor, decodeActivityCursor } from './activity.cursor';
 
 describe('activity request contract', () => {
@@ -57,5 +61,63 @@ describe('activity request contract', () => {
     ]) {
       expect(() => decodeActivityCursor(bad, scope)).toThrow();
     }
+  });
+});
+
+describe('activity response contract', () => {
+  const token = encodeActivityCursor(
+    { time: '1', kind: 'vote', id: '1' },
+    'raw:all',
+  );
+  const item = {
+    time: '1',
+    kind: 'vote',
+    id: '1',
+    cursor: token,
+    timestamp: '2026-11-25T10:00:00.000002Z',
+    epoch: 650,
+    drep: null,
+    vote: 'yes',
+    action: { id: 'a', title: null, type: null },
+  };
+  const page = {
+    items: [item],
+    nextCursor: null,
+    prevCursor: null,
+    relocated: false,
+    count: 1,
+    updatedGroups: [],
+    headCursor: token,
+  };
+  it('accepts legacy and enriched fields without requiring them', () => {
+    expect(activityPageSchema.parse(page).items[0]).toEqual(item);
+    const enriched = {
+      ...page,
+      chainEpoch: 650,
+      items: [
+        {
+          ...item,
+          action: { ...item.action, status: 'ratified' },
+          rationale: { url: 'ipfs://anchor', hash: null },
+        },
+        { ...item, kind: 'note', preview: '😀'.repeat(280) },
+      ],
+    };
+    expect(activityPageSchema.parse(enriched)).toEqual(enriched);
+    expect(
+      activityPageSchema.parse({ ...page, chainEpoch: null }),
+    ).toHaveProperty('chainEpoch', null);
+  });
+  it('rejects oversized previews and invalid epochs', () => {
+    expect(
+      activityPageSchema.safeParse({
+        ...page,
+        items: [{ ...item, preview: 'x'.repeat(281) }],
+      }).success,
+    ).toBe(false);
+    for (const chainEpoch of [-1, 1.5, '650', NaN])
+      expect(
+        activityPageSchema.safeParse({ ...page, chainEpoch }).success,
+      ).toBe(false);
   });
 });

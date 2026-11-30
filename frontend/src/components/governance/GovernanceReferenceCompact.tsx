@@ -32,14 +32,19 @@ export function GovernanceReferenceCompact({
   reference,
   drepId,
   actions,
+  headingLevel = 3,
+  linkContext,
 }: {
   reference: GovernanceReference;
   /** Whose Votes tab "Rationale and tally" opens; without it the link is left out. */
   drepId?: string;
   actions?: ReactNode;
+  headingLevel?: 3 | 4;
+  linkContext?: string;
 }) {
   const t = useTranslations('governanceReference');
   const titleId = useId();
+  const Heading = headingLevel === 4 ? 'h4' : 'h3';
   const { title, detail } = useReferenceTitle(reference);
   return (
     <article
@@ -48,13 +53,13 @@ export function GovernanceReferenceCompact({
     >
       <ReferenceLabels reference={reference} />
       <div className="flex min-w-0 flex-col gap-2">
-        <h3
+        <Heading
           id={titleId}
           title={title}
           className="type-title-sm line-clamp-3 wrap-anywhere md:line-clamp-2"
         >
           {title}
-        </h3>
+        </Heading>
         {detail ? (
           <p className="type-body-small text-text-secondary">{detail}</p>
         ) : null}
@@ -63,13 +68,23 @@ export function GovernanceReferenceCompact({
       {reference.vote === 'notVoted' ? null : (
         <RationaleQuote reference={reference} />
       )}
-      <div className="flex min-w-0 flex-wrap items-center gap-x-6 gap-y-2 empty:hidden">
-        <ReferenceLinks reference={reference} single />
-        {drepId && reference.found ? (
-          <Link href={votesTabActionHref(drepId, reference.id)}>
+      <div className="flex min-w-0 flex-wrap items-center gap-x-6 gap-y-4 empty:hidden [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center">
+        <ReferenceLinks reference={reference} single context={linkContext} />
+        {drepId && reference.found && (
+          <Link
+            href={votesTabActionHref(drepId, reference.id)}
+            aria-label={
+              linkContext
+                ? t('withContext', {
+                    label: t('rationaleAndTally'),
+                    context: linkContext,
+                  })
+                : undefined
+            }
+          >
             {t('rationaleAndTally')}
           </Link>
-        ) : null}
+        )}
       </div>
       {actions}
     </article>

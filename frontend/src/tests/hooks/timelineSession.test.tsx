@@ -130,3 +130,71 @@ test('signed-out rendering withholds a restricted response while cookie logout i
     'stale-cookie-secret',
   );
 });
+
+test('anonymous server seed opens at its cursor and is never reused after a signed-in identity', async () => {
+  auth.isAuthenticated = false;
+  const seed = { ...response('public'), nextCursor: '608' };
+  const pending = Promise.withResolvers<ReturnType<typeof response>>();
+  vi.mocked(getDRepTimeline).mockReturnValue(pending.promise);
+  const { result, rerender } = renderHook(
+    () =>
+      useGetDRepTimelineQuery('drep', undefined, 20, {
+        initialCursor: '609',
+        initialPage: seed,
+      }),
+    { wrapper: harness() },
+  );
+  expect(result.current.epochs[0]?.items[0]?.id).toBe('public');
+  expect(getDRepTimeline).not.toHaveBeenCalled();
+  act(() => {
+    startSession({
+      stakeKey: 'owner',
+      loginMethod: AuthMethod.HOT_WALLET,
+      expiresAt: '2030-01-01T00:00:00Z',
+    });
+    auth.isAuthenticated = true;
+    rerender();
+  });
+  expect(result.current.epochs).toEqual([]);
+  await act(async () => pending.resolve(response('owner-secret')));
+  await waitFor(() =>
+    expect(result.current.epochs[0]?.items[0]?.id).toBe('owner-secret'),
+  );
+  const logout = Promise.withResolvers<ReturnType<typeof response>>();
+  vi.mocked(getDRepTimeline).mockReturnValue(logout.promise);
+  act(() => {
+    clearSession();
+    auth.isAuthenticated = false;
+    rerender();
+  });
+  expect(result.current.epochs).toEqual([]);
+  await waitFor(() => expect(getDRepTimeline).toHaveBeenCalledTimes(2));
+});
+
+test('changing filters from a latest-page server seed fetches the filtered record instead of reseeding unfiltered counts', async () => {
+  auth.isAuthenticated = false;
+  const seed = { ...response('public'), matchingEventCount: 500 };
+  vi.mocked(getDRepTimeline).mockResolvedValue({
+    ...response('filtered'),
+    matchingEventCount: 2,
+  });
+  const { result, rerender } = renderHook(
+    ({
+      filters,
+      initialPage,
+    }: {
+      filters?: string[];
+      initialPage?: typeof seed;
+    }) => useGetDRepTimelineQuery('drep', filters, 20, { initialPage }),
+    {
+      initialProps: { filters: undefined, initialPage: seed },
+      wrapper: harness(),
+    },
+  );
+  expect(result.current.firstPage?.matchingEventCount).toBe(500);
+  rerender({ filters: ['n'], initialPage: undefined });
+  await waitFor(() => expect(getDRepTimeline).toHaveBeenCalledOnce());
+  await waitFor(() =>
+    expect(result.current.firstPage?.matchingEventCount).toBe(2),
+  );
+});

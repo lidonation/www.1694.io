@@ -1,8 +1,26 @@
+import type { DelegationTarget } from '../../backend/src/common/drep-timeline.contract';
+
 export interface TimelineApiEntry {
   id: string;
   type?: string;
   timestamp?: string;
   visibility?: string;
+  epochNo?: number;
+  title?: string;
+  preview?: string;
+  txHash?: string | null;
+  total_stake?: string | null;
+  stake_address?: string;
+  from?: DelegationTarget;
+  to?: DelegationTarget;
+  deltaLovelace?: string | null;
+  stakeAfterLovelace?: string | null;
+  count?: number;
+  joinedCount?: number;
+  leftCount?: number;
+  stakeChangeCount?: number;
+  netLovelace?: string | null;
+  items?: readonly TimelineApiEntry[];
   [key: string]: unknown;
 }
 export interface TimelineApiEpoch {
@@ -26,4 +44,5 @@ export interface DRepTimelinePage {
   epoch?: number | null;
   chainEpoch?: number | null;
   figuresRevision?: string | null;
+  completeness?: { stakeChanges?: string; unplacedVoteCount?: number };
 }

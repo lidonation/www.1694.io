@@ -2,6 +2,8 @@ import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { ConfigService } from '@nestjs/config';
 import { DataSource } from 'typeorm';
+import { BlockfrostService } from '../blockfrost/blockfrost.service';
+import { getVoteFreshness } from '../governance/vote-freshness';
 import {
   activitySourceSql,
   activityRowSql,
@@ -40,6 +42,7 @@ export class ActivityService {
   constructor(
     @InjectDataSource('default') private readonly source: DataSource,
     private readonly config: ConfigService,
+    private readonly chain: BlockfrostService,
   ) {}
 
   async getActivity(query: ActivityQuery, head = false): Promise<ActivityPage> {
@@ -101,6 +104,7 @@ export class ActivityService {
     scope: string,
     position: ActivityPosition | undefined,
   ): Promise<ActivityPage> {
+    const { chainEpoch } = await getVoteFreshness(this.source, this.chain);
     const token = query.cursor ?? query.at;
     const newer = head || (!!token && query.loadDirection === 'newer');
     const anchorKey = '(a.time,a.kind,a.id)';
@@ -146,6 +150,7 @@ export class ActivityService {
       position?.kind ?? null,
       position?.id ?? null,
       query.limit,
+      chainEpoch,
     ]);
     const row = rows[0];
     const withCursor = (item: Omit<ActivityItem, 'cursor'>): ActivityItem => ({
@@ -158,6 +163,7 @@ export class ActivityService {
     const items = row.items.map(withCursor);
     const watermark = row.head ?? (head ? position : null);
     const page: ActivityPage = {
+      chainEpoch,
       items,
       updatedGroups: row.updated_groups.map(withCursor),
       count: Number(row.count),

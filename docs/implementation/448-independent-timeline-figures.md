@@ -276,3 +276,14 @@ selects that response; it is never returned by the API or displayed as source
 freshness. Unchanged source markers still reuse figures. The hook regression
 covers a generation reset during older paging; the browser regression exercises
 the actual layout wiring and figures-only refresh after a revision change.
+
+
+## Owner-directed merge integration — 30 November 2026
+
+At Darlington's explicit request, resolve the release conflict, push and merge
+without waiting for CI or running local tests. Preserve the release branch's
+responsive Timeline, public initial-page seeding, session isolation, entry fields
+and removed legacy renderer. Carry the later-page figures observation marker into
+the new TimelineFeed side column; seeded public pages start at observation zero.
+Earlier performance acceptance limitations remain recorded above; this merge
+instruction is not a claim that those measurements or budgets were approved.

@@ -4,7 +4,9 @@ import { QUERY_KEYS } from '@/constants/queryKeys';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { getDRepTimeline } from '@/services/requests/getDRepTimeline';
 import { useState } from 'react';
+import type { DRepTimelinePage } from '../../types/drep-timeline';
 import { convertDrepPhraseToCIP105 } from '@/lib';
+import { isVotingOptionView } from '@/lib/drepDisplay';
 import { useAuth } from '@/context/authContext';
 import { sessionGeneration } from '@/auth/sessionState';
 import type { TimelineApiEpoch } from '../../types/drep-timeline';
@@ -15,9 +17,19 @@ export const useGetDRepTimelineQuery = (
   idOrVoterId: string | string[] | undefined,
   filterValues?: string[],
   minItems = TIMELINE_DEFAULT_MIN_ITEMS,
+  options: { initialCursor?: string; initialPage?: DRepTimelinePage } = {},
 ) => {
   const { isAuthenticated, accountInfo } = useAuth();
   const generation = sessionGeneration();
+  const signedIn = isAuthenticated && generation !== null;
+  const identity = `${isAuthenticated}:${accountInfo?.stakeKeyBech32 ?? ''}:${generation}`;
+  const [seed, setSeed] = useState({
+    identity,
+    page: options.initialPage,
+    cursor: options.initialCursor,
+  });
+  if (seed.identity !== identity)
+    setSeed({ identity, page: undefined, cursor: undefined });
   const [loadDirection, setLoadDirection] = useState<'older' | 'newer'>(
     'older',
   );
@@ -30,13 +42,38 @@ export const useGetDRepTimelineQuery = (
       isAuthenticated,
       accountInfo?.stakeKeyBech32,
       generation,
+      options.initialCursor,
     ],
-    initialPageParam: { direction: 'older' } as PageParameter,
+    initialPageParam: {
+      direction: 'older',
+      cursor: options.initialCursor,
+    } as PageParameter,
+    initialData:
+      !signedIn &&
+      options.initialPage !== undefined &&
+      options.initialPage === seed.page &&
+      seed.identity === identity &&
+      seed.cursor === options.initialCursor &&
+      seed.page
+        ? {
+            pages: [{ ...seed.page, figuresObservation: 0 }],
+            pageParams: [
+              {
+                direction: 'older',
+                cursor: options.initialCursor,
+              } as PageParameter,
+            ],
+          }
+        : undefined,
+    staleTime: 30_000,
     queryFn: async ({ pageParam, signal }) => {
       const result = await getDRepTimeline(
-        convertDrepPhraseToCIP105(idOrVoterId as string),
+        isVotingOptionView(String(idOrVoterId))
+          ? String(idOrVoterId)
+          : convertDrepPhraseToCIP105(idOrVoterId as string),
         {
           cursor: pageParam.cursor,
+          anonymous: !signedIn,
           loadDirection: pageParam.direction,
           filterValues,
           minItems,
@@ -57,6 +94,7 @@ export const useGetDRepTimelineQuery = (
         : undefined,
     enabled: !!idOrVoterId && filterValues !== null,
     gcTime: 0,
+    retry: false,
     refetchOnWindowFocus: false,
   });
   const groups = new Map<number, TimelineApiEpoch>();
@@ -67,11 +105,7 @@ export const useGetDRepTimelineQuery = (
         (previous?.items ?? []).map((item) => [item.id, item]),
       );
       for (const item of epoch.items) {
-        if (
-          item.type === 'note' &&
-          !isAuthenticated &&
-          item.visibility !== 'everyone'
-        )
+        if (item.type === 'note' && !signedIn && item.visibility !== 'everyone')
           continue;
         items.set(item.id, item);
       }
@@ -85,12 +119,12 @@ export const useGetDRepTimelineQuery = (
     if (cursor && cursor === prevCursor) void query.fetchPreviousPage();
     else if (cursor && cursor === nextCursor) void query.fetchNextPage();
   };
-  // Page order is historical, not request order. A later older-page response
-  // can observe a new source generation, whose counter need not be greater.
+  // Historical page order is not response order, including generation resets.
   const figuresSource = query.data?.pages.toSorted(
     (left, right) => right.figuresObservation - left.figuresObservation,
   )[0];
   return {
+    query,
     figuresSource,
     firstPage: query.data?.pages[0],
     isError: query.isError,
