@@ -15,15 +15,21 @@ import { DataSource } from 'typeorm';
 import request from 'supertest';
 import type { Server } from 'node:http';
 import type { ActivityPage } from '../src/activity/activity.types';
+import type { BlockfrostService } from '../src/blockfrost/blockfrost.service';
+import { VOTE_FRESHNESS_SQL } from '../src/governance/vote-freshness';
+import { timelineVoteReferenceSql } from '../src/governance/timeline.queries';
 import { ActivityService } from '../src/activity/activity.service';
 import { ActivityController } from '../src/activity/activity.controller';
-import { activityQuerySchema } from '../src/activity/activity.schemas';
+import {
+  activityPageSchema,
+  activityQuerySchema,
+} from '../src/activity/activity.schemas';
 import {
   encodeActivityCursor,
   decodeActivityCursor,
 } from '../src/activity/activity.cursor';
 import { DrepTimelineEvent } from '../src/entities/governance/drep-timeline-event.entity';
-import { readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createValidationTestApp } from './helpers/validation-test-app';
 
@@ -34,12 +40,28 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
   let app: INestApplication;
   const q = (input: Record<string, unknown> = {}) =>
     activityQuerySchema.parse(input);
+  /** Every page read here must also satisfy the exported response schema. */
+  const checked = async (page: Promise<ActivityPage>) => {
+    const value = await page;
+    activityPageSchema.parse(value);
+    return value;
+  };
   const feed = (input: Record<string, unknown> = {}) =>
-    service.getActivity(q(input));
+    checked(service.getActivity(q(input)));
   const head = (cursor: string, input: Record<string, unknown> = {}) =>
-    service.getActivity(q({ ...input, cursor }), true);
+    checked(service.getActivity(q({ ...input, cursor }), true));
   const ids = (items: { kind: string; id: string }[]) =>
     items.map((i) => `${i.kind}:${i.id}`);
+  /** Feed SQL only: the shared 60-second freshness reader may refresh between calls. */
+  const feedCalls = (spy: { mock: { calls: unknown[][] } }) =>
+    spy.mock.calls.filter(([sql]) => sql !== VOTE_FRESHNESS_SQL) as [
+      string,
+      unknown[],
+    ][];
+  const makeService = () =>
+    new ActivityService(source, new ConfigService(), {
+      getLatestBlock: vi.fn().mockResolvedValue({ epoch: 650 }),
+    } as unknown as BlockfrostService);
   beforeAll(async () => {
     if (!process.env.ACTIVITY_TEST_DATABASE_URL)
       throw new Error(
@@ -53,10 +75,11 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
     });
     await source.initialize();
     await source.query(`
+      CREATE TEMP TABLE sync_state (key text,updated_at timestamptz,last_processed_id bigint);
       CREATE TEMP TABLE dreps (drep_id text PRIMARY KEY,metadata jsonb);
       CREATE TEMP TABLE proposals (id text PRIMARY KEY,tx_hash text,governance_type text,expiration_epoch int,ratified_epoch int,enacted_epoch int,dropped_epoch int,expired_epoch int);
       CREATE TEMP TABLE proposal_metadata (proposal_id text,hash text,json_metadata jsonb);
-      CREATE TEMP TABLE proposal_votes (id bigint,proposal_id text,voter text,voter_role text,vote text,block_time timestamptz);
+      CREATE TEMP TABLE proposal_votes (id bigint,proposal_id text,voter text,voter_role text,vote text,block_time timestamptz,anchor_url text,anchor_hash text);
       CREATE TEMP TABLE signature (id int,"drepId" int,"voterId" text,drep_bech32 text);
       CREATE TEMP TABLE note (id int,"drepId" int,title text,content text,visibility text,"createdAt" timestamptz,"updatedAt" timestamptz,"deletedAt" timestamptz);
       CREATE TEMP TABLE drep_timeline_event (id bigint,event_type text,timestamp timestamptz,epoch int,drep_id text,stake_address text,metadata jsonb);
@@ -67,10 +90,10 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
       INSERT INTO dreps VALUES ('drep1','{"json_metadata":{"body":{"givenName":{"@value":"Alice"}}}}'),('drep2',null);
       INSERT INTO proposals (id,tx_hash,governance_type) VALUES ('action1','tx1','InfoAction');
       INSERT INTO proposal_metadata VALUES ('action1','hash1','{"body":{"title":"Action title"}}');
-      INSERT INTO proposal_votes VALUES (1,'action1','drep1','drep','yes','2026-11-25T10:00:00.000002Z'),(2,'action1','drep2','drep','no','2026-11-25T10:00:00.000001Z'),(3,'action1','pool1','spo','abstain','2026-11-25T11:00:00Z');
+      INSERT INTO proposal_votes (id,proposal_id,voter,voter_role,vote,block_time) VALUES (1,'action1','drep1','drep','yes','2026-11-25T10:00:00.000002Z'),(2,'action1','drep2','drep','no','2026-11-25T10:00:00.000001Z'),(3,'action1','pool1','spo','abstain','2026-11-25T11:00:00Z');
       INSERT INTO signature VALUES (1,1,'drep1','drep1'),(2,1,'drep1','drep1');
       INSERT INTO note VALUES
-        (1,1,'Public','secret body','everyone','2026-11-25T10:00:00.000001Z','2026-11-25T12:00:00Z',null),
+        (1,1,'Public','<p>First line</p>'||repeat('x',500)||'secret body','everyone','2026-11-25T10:00:00.000001Z','2026-11-25T12:00:00Z',null),
         (2,1,'Private','secret body','myself','2026-11-25T11:00:00Z','2026-11-25T11:00:00Z',null),
         (3,1,'Draft','secret body','draft','2026-11-25T11:00:00Z','2026-11-25T11:00:00Z',null),
         (4,1,'Deleted','secret body','everyone','2026-11-25T11:00:00Z','2026-11-25T11:00:00Z',now()),
@@ -81,7 +104,7 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
         (3,'delegation','2026-11-24T23:59:59Z',650,'drep2','stake3','{"total_stake":"1000000"}'),
         (4,'undelegation','2026-11-25T11:00:00Z',650,'drep2','stake4','{"total_stake":"900000000"}');
     `);
-    service = new ActivityService(source, new ConfigService());
+    service = makeService();
     app = await createValidationTestApp(ActivityController, [
       { provide: ActivityService, useValue: service },
     ]);
@@ -120,6 +143,80 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
       amountAda: '500.000000',
       stakeAddress: 'stake1',
       epoch: 650,
+    });
+  });
+  it('returns Timeline vote references, bounded note previews and the chain epoch over HTTP', async () => {
+    await source.query(`
+      UPDATE proposal_votes SET anchor_url='https://example.test/rationale',anchor_hash='anchor-hash' WHERE id=1;
+      UPDATE proposals SET ratified_epoch=649;
+      UPDATE note SET content='<p>First line</p>'||repeat('x',500)||'private-tail' WHERE id=1;
+    `);
+    const response = await request(app.getHttpServer() as Server)
+      .get('/misc/activity?limit=100')
+      .expect(200);
+    const body = response.body as ActivityPage;
+    expect(activityPageSchema.parse(body)).toEqual(body);
+    expect(body.chainEpoch).toBe(650);
+    expect(
+      body.items.find((item) => item.id === '1' && item.kind === 'vote'),
+    ).toMatchObject({
+      action: { status: 'ratified' },
+      rationale: {
+        url: 'https://example.test/rationale',
+        hash: 'anchor-hash',
+      },
+    });
+    const without = body.items.find(
+      (item) => item.id === '2' && item.kind === 'vote',
+    );
+    expect(without?.action?.status).toBe('ratified');
+    expect(without?.rationale ?? null).toBeNull();
+    const note = body.items.find((item) => item.kind === 'note');
+    expect(note?.preview).toBe('First line' + 'x'.repeat(270));
+    expect(note).not.toHaveProperty('content');
+    expect(JSON.stringify(body)).not.toContain('private-tail');
+    for (const item of body.items) expect(item).not.toHaveProperty('body');
+    expect(
+      body.items.filter((item) => item.kind === 'note').map((item) => item.id),
+    ).toEqual(['1']);
+  });
+  it('uses the Timeline action-status precedence and preserves unknown references', async () => {
+    const anchor = (await feed()).items[0].cursor;
+    for (const [fields, status] of [
+      [
+        'enacted_epoch=649,ratified_epoch=648,dropped_epoch=647,expired_epoch=646',
+        'enacted',
+      ],
+      ['ratified_epoch=648,dropped_epoch=647,expired_epoch=646', 'ratified'],
+      ['dropped_epoch=647,expired_epoch=646', 'dropped'],
+      ['expired_epoch=646', 'expired'],
+      ['expiration_epoch=650', 'voting_open'],
+      ['expiration_epoch=649', 'unknown'],
+    ]) {
+      await source.query(
+        `UPDATE proposals SET enacted_epoch=null,ratified_epoch=null,dropped_epoch=null,expired_epoch=null,expiration_epoch=null`,
+      );
+      await source.query(`UPDATE proposals SET ${fields}`);
+      const page = await feed({ at: anchor });
+      expect(
+        page.items.find((item) => item.kind === 'vote')?.action?.status,
+      ).toBe(status);
+    }
+    // An unknown chain epoch never reports an open vote.
+    const [{ status }] = await source.query<{ status: string }[]>(
+      `SELECT jsonb_build_object(${timelineVoteReferenceSql('$1::integer')})->'action'->>'status' AS status
+        FROM (SELECT 'action1' AS proposal_id,NULL AS governance_type,NULL AS title,NULL AS anchor_url,NULL AS anchor_hash,
+          NULL::int AS enacted_epoch,NULL::int AS ratified_epoch,NULL::int AS dropped_epoch,NULL::int AS expired_epoch,650 AS expiration_epoch) v`,
+      [null],
+    );
+    expect(status).toBe('unknown');
+    await source.query('DELETE FROM proposals');
+    const page = await feed({ limit: '100' });
+    expect(page.items.find((item) => item.kind === 'vote')?.action).toEqual({
+      id: 'action1',
+      title: null,
+      type: null,
+      status: 'unknown',
     });
   });
   it('pages in both directions without gaps across same-microsecond events', async () => {
@@ -192,7 +289,7 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
       count: 0,
     });
     await source.query(
-      `INSERT INTO proposal_votes SELECT n,'action1','drep1','drep','abstain', '2026-11-25T12:00:00Z'::timestamptz + n*interval '1 microsecond' FROM generate_series(10,12) n`,
+      `INSERT INTO proposal_votes (id,proposal_id,voter,voter_role,vote,block_time) SELECT n,'action1','drep1','drep','abstain', '2026-11-25T12:00:00Z'::timestamptz + n*interval '1 microsecond' FROM generate_series(10,12) n`,
     );
     expect((await feed()).items).toEqual(initial.items);
     const first = await head(initial.headCursor, { limit: '2' });
@@ -292,7 +389,7 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
   });
   it('keeps head polling off historical vote rows with the rollout index', async () => {
     await source.query(
-      `INSERT INTO proposal_votes SELECT n,'action1','drep1','drep','abstain','2020-01-01T00:00:00Z'::timestamptz+n*interval '1 microsecond' FROM generate_series(1000,20999) n`,
+      `INSERT INTO proposal_votes (id,proposal_id,voter,voter_role,vote,block_time) SELECT n,'action1','drep1','drep','abstain','2020-01-01T00:00:00Z'::timestamptz+n*interval '1 microsecond' FROM generate_series(1000,20999) n`,
     );
     await source.query(
       `CREATE INDEX idx_activity_head_test ON proposal_votes (block_time DESC,id DESC) WHERE voter_role='drep' AND block_time IS NOT NULL`,
@@ -304,8 +401,8 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
       items: [],
       count: 0,
     });
-    expect(spy).toHaveBeenCalledTimes(1);
-    const [sql, parameters] = spy.mock.calls[0];
+    expect(feedCalls(spy)).toHaveLength(1);
+    const [[sql, parameters]] = feedCalls(spy);
     interface PlanNode {
       'Relation Name'?: string;
       'Node Type': string;
@@ -334,11 +431,14 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
   });
   it('pages every cursor exactly like the full feed in each view and direction', async () => {
     await source.query(`
-      INSERT INTO proposal_votes SELECT n,'action1','drep'||(n%2+1),'drep','yes','2026-11-22T10:00:00Z'::timestamptz+(n/3)*interval '7 hours' FROM generate_series(20,31) n;
+      INSERT INTO proposal_votes (id,proposal_id,voter,voter_role,vote,block_time) SELECT n,'action1','drep'||(n%2+1),'drep','yes','2026-11-22T10:00:00Z'::timestamptz+(n/3)*interval '7 hours' FROM generate_series(20,31) n;
       INSERT INTO note SELECT n,1,'N'||n,'secret body','everyone','2026-11-22T10:00:00Z'::timestamptz+(n/2)*interval '9 hours',now(),null FROM generate_series(20,25) n;
       INSERT INTO drep_timeline_event SELECT n,'delegation','2026-11-22T10:00:00Z'::timestamptz+(n/3)*interval '5 hours',650,'drep'||(n%2+1),'stake'||n,
         CASE WHEN n%7=0 THEN '{}'::jsonb ELSE jsonb_build_object('total_stake',((n%4)*300000000)::text) END FROM generate_series(20,45) n;
     `);
+    await source.query(
+      `UPDATE proposal_votes SET anchor_url='ipfs://rationale',anchor_hash='hash' WHERE id%2=0; UPDATE proposals SET expiration_epoch=650`,
+    );
     for (const view of [
       {},
       { minDelegationAda: '300' },
@@ -347,6 +447,40 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
     ]) {
       const all = (await feed({ ...view, limit: '100' })).items;
       expect(all.length).toBeGreaterThan(20);
+      expect(
+        all.find((item) => item.kind === 'vote' && Number(item.id) % 2 === 0)
+          ?.rationale,
+      ).toEqual({ url: 'ipfs://rationale', hash: 'hash' });
+      expect(all.find((item) => item.kind === 'note')).toHaveProperty(
+        'preview',
+      );
+      const walked: typeof all = [];
+      let page = await feed({ ...view, limit: '3' });
+      expect(page.prevCursor).toBeNull();
+      for (let step = 0; step <= all.length; step++) {
+        walked.push(...page.items);
+        if (page.nextCursor === null) break;
+        page = await feed({ ...view, limit: '3', cursor: page.nextCursor });
+      }
+      expect(page.nextCursor).toBeNull();
+      expect(walked).toEqual(all);
+      const reverse = [...page.items];
+      for (
+        let step = 0;
+        page.prevCursor !== null && step <= all.length;
+        step++
+      ) {
+        page = await feed({
+          ...view,
+          limit: '3',
+          cursor: page.prevCursor,
+          loadDirection: 'newer',
+        });
+        reverse.unshift(...page.items);
+      }
+      expect(page.prevCursor).toBeNull();
+      expect(reverse).toEqual(all);
+      expect(new Set(walked.map((item) => item.cursor)).size).toBe(all.length);
       const at = (i: number) => all.slice(i, i + 3).map((item) => item.cursor);
       for (let i = 0; i < all.length; i++) {
         const cursor = all[i].cursor;
@@ -366,7 +500,23 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
         expect(newer.prevCursor !== null).toBe(i > 3);
         expect(newer.nextCursor !== null).toBe(i > 0);
         const anchored = await feed({ ...view, limit: '3', at: cursor });
-        expect(anchored.items.map((item) => item.cursor)).toEqual(at(i));
+        expect(anchored.items).toEqual(all.slice(i, i + 3));
+        if (i >= 3 && i + 6 <= all.length) {
+          const above = await feed({
+            ...view,
+            limit: '3',
+            cursor: anchored.prevCursor,
+            loadDirection: 'newer',
+          });
+          const below = await feed({
+            ...view,
+            limit: '3',
+            cursor: anchored.nextCursor,
+          });
+          expect([...above.items, ...anchored.items, ...below.items]).toEqual(
+            all.slice(i - 3, i + 6),
+          );
+        }
         expect(anchored.headCursor).toBe(
           (await feed({ ...view, limit: '3' })).headCursor,
         );
@@ -375,7 +525,7 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
   }, 60_000);
   it('keeps cursor pages off historical rows with the rollout indexes', async () => {
     await source.query(`
-      INSERT INTO proposal_votes SELECT n,'action1','drep1','drep','abstain','2020-01-01T00:00:00Z'::timestamptz+n*interval '1 second' FROM generate_series(1000,20999) n;
+      INSERT INTO proposal_votes (id,proposal_id,voter,voter_role,vote,block_time) SELECT n,'action1','drep1','drep','abstain','2020-01-01T00:00:00Z'::timestamptz+n*interval '1 second' FROM generate_series(1000,20999) n;
       INSERT INTO drep_timeline_event SELECT n,'delegation','2020-01-01T00:00:00Z'::timestamptz+n*interval '10 minutes',650,'drep1','stake'||n,jsonb_build_object('total_stake',(n%3*400000000)::text) FROM generate_series(1000,20999) n;
       CREATE INDEX idx_activity_votes_test ON proposal_votes (block_time DESC,id DESC) WHERE voter_role='drep' AND block_time IS NOT NULL;
       CREATE INDEX idx_activity_delegations_test ON drep_timeline_event (timestamp DESC,id DESC) WHERE event_type='delegation' AND drep_id IS NOT NULL;
@@ -392,36 +542,55 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
     for (const view of [{}, { groupSmallDelegations: 'true' }]) {
       const page = await feed({ ...view, limit: '100' });
       const middle = page.items[50].cursor;
-      for (const input of [
-        {},
-        { cursor: middle },
-        { cursor: middle, loadDirection: 'newer' },
-        { at: middle },
-      ]) {
-        const spy = vi.spyOn(source, 'query');
-        await feed({ ...view, ...input });
-        const [sql, parameters] = spy.mock.calls[0];
-        spy.mockRestore();
-        const plan = await source.query<
-          { 'QUERY PLAN': { Plan: PlanNode }[] }[]
-        >(`EXPLAIN (ANALYZE,FORMAT JSON) ${sql}`, parameters);
-        let touched = 0;
-        const walk = (node: PlanNode) => {
-          if (
-            node['Relation Name'] === 'proposal_votes' ||
-            node['Relation Name'] === 'drep_timeline_event'
-          ) {
-            expect(node['Node Type']).toMatch(/Index|Bitmap Heap/);
-            touched +=
-              (node['Actual Rows'] + (node['Rows Removed by Filter'] ?? 0)) *
-              node['Actual Loops'];
+      for (const limit of ['7', '100'])
+        for (const input of [
+          {},
+          { cursor: middle },
+          { cursor: middle, loadDirection: 'newer' },
+          { at: middle },
+        ]) {
+          service = makeService();
+          const spy = vi.spyOn(source, 'query');
+          await feed({ ...view, ...input, limit });
+          const [[sql, parameters]] = feedCalls(spy);
+          spy.mockRestore();
+          const plan = await source.query<
+            { 'QUERY PLAN': { Plan: PlanNode }[] }[]
+          >(`EXPLAIN (ANALYZE,FORMAT JSON) ${sql}`, parameters);
+          if (process.env.ACTIVITY_PLAN_OUTPUT_DIR) {
+            mkdirSync(process.env.ACTIVITY_PLAN_OUTPUT_DIR, {
+              recursive: true,
+            });
+            const mode = 'groupSmallDelegations' in view ? 'grouped' : 'raw';
+            let direction = 'first';
+            if ('cursor' in input) direction = input.loadDirection ?? 'older';
+            if ('at' in input) direction = 'at';
+            writeFileSync(
+              resolve(
+                process.env.ACTIVITY_PLAN_OUTPUT_DIR,
+                `limit-${limit}-${mode}-${direction}.json`,
+              ),
+              JSON.stringify(plan, null, 2),
+            );
           }
-          for (const child of node.Plans ?? []) walk(child);
-        };
-        walk(plan[0]['QUERY PLAN'][0].Plan);
-        // Raw pages read a few rows per source; grouped pages read whole UTC days (144 rows each here).
-        expect(touched).toBeLessThan(4000);
-      }
+          let touched = 0;
+          const walk = (node: PlanNode) => {
+            if (
+              node['Relation Name'] === 'proposal_votes' ||
+              node['Relation Name'] === 'drep_timeline_event'
+            ) {
+              expect(node['Node Type']).toMatch(/Index|Bitmap Heap/);
+              touched +=
+                (node['Actual Rows'] + (node['Rows Removed by Filter'] ?? 0)) *
+                node['Actual Loops'];
+            }
+            for (const child of node.Plans ?? []) walk(child);
+          };
+          walk(plan[0]['QUERY PLAN'][0].Plan);
+          // The original seven-row budget scales with limit; grouped pages read whole UTC days.
+          expect(touched).toBeGreaterThan(0);
+          expect(touched).toBeLessThan((4000 * Number(limit)) / 7);
+        }
     }
   });
   it('validates and clamps over HTTP and rejects cursors from another view', async () => {
@@ -430,7 +599,7 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
     const response = await http().get('/misc/activity?limit=999').expect(200);
     expect((response.body as ActivityPage).items).toHaveLength(6);
     await source.query(
-      `INSERT INTO proposal_votes SELECT n,'action1','drep1','drep','abstain', '2026-11-25T12:00:00Z'::timestamptz + n*interval '1 microsecond' FROM generate_series(10,129) n`,
+      `INSERT INTO proposal_votes (id,proposal_id,voter,voter_role,vote,block_time) SELECT n,'action1','drep1','drep','abstain', '2026-11-25T12:00:00Z'::timestamptz + n*interval '1 microsecond' FROM generate_series(10,129) n`,
     );
     const capped = await http()
       .get('/misc/activity?limit=999&minDelegationAda=0')

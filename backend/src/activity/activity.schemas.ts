@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { intLike } from 'src/common/validation';
-import { ACTIVITY_LIMIT } from './activity.types';
+import { ACTIVITY_LIMIT, TIMELINE_NOTE_PREVIEW_LENGTH } from './activity.types';
 import { decodeActivityCursor } from './activity.cursor';
 
 const cursor = z
@@ -56,3 +56,49 @@ export type ActivityQuery = z.output<typeof activityQuerySchema>;
 export function activityScope(query: ActivityQuery): string {
   return `${query.groupSmallDelegations ? 'grouped' : 'raw'}:${query.minDelegationAda ?? 'all'}`;
 }
+
+export const activityItemSchema = z.object({
+  time: z.string(),
+  kind: z.enum(['vote', 'note', 'delegation', 'delegation_group']),
+  id: z.string(),
+  cursor: z.string(),
+  timestamp: z.string(),
+  epoch: z.number().int().nullable(),
+  drep: z.object({ id: z.string(), name: z.string().nullable() }).nullable(),
+  vote: z.enum(['yes', 'no', 'abstain']).optional(),
+  action: z
+    .object({
+      id: z.string(),
+      title: z.string().nullable(),
+      type: z.string().nullable(),
+      status: z.string().optional(),
+    })
+    .optional(),
+  rationale: z
+    .object({ url: z.string(), hash: z.string().nullable() })
+    .nullable()
+    .optional(),
+  preview: z
+    .string()
+    .refine(
+      (value) => [...value].length <= TIMELINE_NOTE_PREVIEW_LENGTH,
+      'Note preview is too long',
+    )
+    .optional(),
+  title: z.string().optional(),
+  amountAda: z.string().nullable().optional(),
+  stakeAddress: z.string().optional(),
+  count: z.number().int().optional(),
+  day: z.string().optional(),
+});
+/** Response contract; the PostgreSQL E2E suite parses every page it reads. */
+export const activityPageSchema = z.object({
+  items: z.array(activityItemSchema),
+  chainEpoch: z.number().int().nonnegative().nullable().optional(),
+  nextCursor: z.string().nullable(),
+  prevCursor: z.string().nullable(),
+  relocated: z.boolean(),
+  count: z.number().int().nonnegative(),
+  updatedGroups: z.array(activityItemSchema),
+  headCursor: z.string().nullable(),
+});
