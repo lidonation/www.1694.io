@@ -1,3 +1,7 @@
+import { TimelineFiguresRevision1796013000000 } from '../src/migrations/1796013000000-TimelineFiguresRevision';
+import { loadTimelineFigures } from '../src/governance/timeline-figures';
+import { prepareTimelineDatabase } from './fixtures/timeline-database';
+import type { TimelineFiguresResponse } from '../src/common/drep-timeline.contract';
 import type { loadDRepTimeline } from '../src/governance/drep-timeline';
 import type {
   DRepTimelineEntry,
@@ -26,6 +30,7 @@ import { DataSource } from 'typeorm';
 import {
   DRep as ChainDRep,
   Ed25519KeyHash,
+  ScriptHash,
 } from '@emurgo/cardano-serialization-lib-nodejs';
 import request from 'supertest';
 import type { Server } from 'node:http';
@@ -46,6 +51,7 @@ import { TIMELINE_FIGURES_SQL } from '../src/governance/drep-timeline.sql';
 /** Mandatory dedicated URL; one pooled connection gives every test private TEMP tables. */
 describe('DRep timeline: PostgreSQL and real optional session over HTTP', () => {
   let db: DataSource;
+  let cleanupDatabase: () => Promise<void>;
   let app: INestApplication;
   const epochMs = 432_000_000;
   const timestamp = (epoch: number, offset = 0) =>
@@ -61,6 +67,17 @@ describe('DRep timeline: PostgreSQL and real optional session over HTTP', () => 
   ) => {
     const call = http().get(`/dreps/${id}/activity`).query(query);
     return session ? call.set('Cookie', session) : call;
+  };
+  const figures = async (
+    id = 'drep',
+    session?: string,
+  ): Promise<TimelineFiguresResponse> => {
+    const call = http().get(`/dreps/${id}/activity/figures`);
+    const response = await (
+      session ? call.set('Cookie', session) : call
+    ).expect(200);
+    expect(response.headers['cache-control']).toBe('public, no-cache');
+    return response.body as TimelineFiguresResponse;
   };
   const flatten = (body: TimelinePage): DRepTimelineEntry[] =>
     body.epochs.flatMap((epoch) =>
@@ -79,20 +96,7 @@ describe('DRep timeline: PostgreSQL and real optional session over HTTP', () => 
       entities: [Signature, Drep],
       extra: { max: 1 },
     }).initialize();
-    await db.query(`
-      CREATE TEMP TABLE dreps (drep_id text PRIMARY KEY,hex text,metadata jsonb);
-      CREATE TEMP TABLE drep (id serial PRIMARY KEY,"createdAt" timestamptz,"updatedAt" timestamptz,"deletedAt" timestamptz);
-      CREATE TEMP TABLE signature (id serial PRIMARY KEY,"drepId" int,"voterId" text,drep_bech32 text,"stakeKey" text,signature text,"signatureKey" text,"lastSignedIn" timestamptz,type text);
-      CREATE TEMP TABLE drep_delegators (drep_id text,stake_address text,updated_at timestamptz);
-      CREATE TEMP TABLE note (id int,"drepId" int,title text,content text,visibility text,"createdAt" timestamptz,"updatedAt" timestamptz,"deletedAt" timestamptz);
-      CREATE TEMP TABLE proposals (id text,tx_hash text,governance_type text,expiration_epoch int,ratified_epoch int,enacted_epoch int,dropped_epoch int,expired_epoch int,governance_description jsonb);
-      CREATE TEMP TABLE proposal_metadata (proposal_id text,hash text,json_metadata jsonb);
-      CREATE TEMP TABLE proposal_votes (id bigserial,proposal_id text,voter text,voter_role text,vote text,block_time timestamptz,tx_hash text,vote_epoch int,block_slot bigint,tx_index int,anchor_url text,anchor_hash text,voting_power_lovelace bigint);
-      CREATE TEMP TABLE drep_site_event (id bigserial,event_key text UNIQUE,event_type text,profile_id int,drep_id text,actor_signature_id int,actor_stake_key text,controller_id text,occurred_at timestamptz,source text,evidence_ref text);
-      CREATE TEMP TABLE drep_timeline_event (id bigserial,event_type text,timestamp timestamptz,epoch int,slot bigint,tx_hash text,drep_id text,stake_address text,previous_drep text,metadata jsonb);
-      CREATE TEMP TABLE drep_epoch_stake (drep_id text,epoch_no int,amount_lovelace bigint);
-      CREATE TEMP TABLE sync_state (key text,updated_at timestamptz,last_processed_id bigint);
-    `);
+    cleanupDatabase = await prepareTimelineDatabase(db);
   });
   beforeEach(async () => {
     await db.query(`TRUNCATE drep_site_event,dreps,drep,signature,drep_delegators,note,proposals,proposal_metadata,proposal_votes,drep_timeline_event,sync_state;
@@ -144,6 +148,7 @@ describe('DRep timeline: PostgreSQL and real optional session over HTTP', () => 
   });
   afterAll(async () => {
     await app?.close();
+    await cleanupDatabase?.();
     await db?.destroy();
   });
   // Close each app before a new strategy is registered against the same TEMP data.
@@ -299,24 +304,25 @@ describe('DRep timeline: PostgreSQL and real optional session over HTTP', () => 
       cc_yes_count: 0,
     });
     expect(JSON.stringify(answer)).not.toContain('not the vote rationale');
-    expect(answer.summary.votes).toMatchObject({
+    const summary = (await figures()).summary;
+    expect(summary.votes).toMatchObject({
       total: 1,
       yes: 1,
       withRationale: 1,
     });
-    expect(answer.summary.votes.byEpoch).toHaveLength(6);
-    expect(answer.summary.votes.byEpoch.at(-1)).toEqual({
+    expect(summary.votes.byEpoch).toHaveLength(6);
+    expect(summary.votes.byEpoch.at(-1)).toEqual({
       epoch: 609,
       count: 1,
     });
-    expect(
-      page(
-        await get(
-          { cursor: '600', filterValues: 'note' },
-          cookie(1, 'owner'),
-        ).expect(200),
-      ).summary,
-    ).toEqual(answer.summary);
+    await get(
+      { cursor: '600', filterValues: 'note' },
+      cookie(1, 'owner'),
+    ).expect(200);
+    expect((await figures('drep', cookie(1, 'owner'))).summary).toEqual(
+      summary,
+    );
+    expect(answer).not.toHaveProperty('summary');
   });
   it('bundles mixed joins/leaves within one UTC day, retaining historical origins and unknown amounts', async () => {
     await db.query(`INSERT INTO drep_timeline_event (event_type,timestamp,epoch,slot,tx_hash,drep_id,stake_address,previous_drep,metadata) VALUES
@@ -349,7 +355,7 @@ describe('DRep timeline: PostgreSQL and real optional session over HTTP', () => 
     );
     expect(unknown.from).toEqual({ kind: 'unknown' });
     expect(unknown.total_stake).toBeNull();
-    expect(answer.summary.delegationChanges.netLovelace).toBeNull();
+    expect((await figures()).summary.delegationChanges.netLovelace).toBeNull();
   });
   it.each(['drep_always_abstain', 'drep_always_no_confidence'])(
     'automatic option %s starts at its first join and omits vote figures and nondelegation events',
@@ -365,7 +371,7 @@ describe('DRep timeline: PostgreSQL and real optional session over HTTP', () => 
         lastEpoch: 605,
         nextCursor: null,
       });
-      expect(answer.summary).not.toHaveProperty('votes');
+      expect((await figures(automaticId)).summary).not.toHaveProperty('votes');
       expect(flatten(answer).map((entry) => entry.type)).toEqual([
         'delegation',
       ]);
@@ -396,7 +402,11 @@ describe('DRep timeline: PostgreSQL and real optional session over HTTP', () => 
     );
     expect(result.matchingEventCount).toBe(0);
     expect(flatten(result)).toEqual([]);
-    expect(result.summary.votes).toMatchObject({ total: 1, no: 1, yes: 0 });
+    expect((await figures()).summary.votes).toMatchObject({
+      total: 1,
+      no: 1,
+      yes: 0,
+    });
   });
   it('classifies recorded metadata and claim events without inventing a chain hash for the claim', async () => {
     await db.query(`INSERT INTO drep_timeline_event (event_type,timestamp,epoch,slot,tx_hash,drep_id,metadata) VALUES
@@ -561,11 +571,165 @@ describe('DRep timeline: PostgreSQL and real optional session over HTTP', () => 
         e.txHash?.startsWith('synthetic-undelegation-'),
       ),
     ).toBe(false);
-    const [figures] = await db.query(TIMELINE_FIGURES_SQL, [
-      ['drep'],
-      609,
-      false,
-    ]);
+    const [figures] = await db.query<{ summary: TimelineSummary }[]>(
+      TIMELINE_FIGURES_SQL,
+      [['drep'], 609, false],
+    );
     expect(figures.summary.delegationChanges.left).toBe(0);
+  });
+  it('reuses unchanged public figures across readers, ignores reader/filter inputs, and preserves source time', async () => {
+    const first = await figures();
+    const aggregate = vi.spyOn(db, 'transaction');
+    const response = await http()
+      .get('/dreps/drep/activity/figures')
+      .query({ stakeKey: 'owner', filterValues: 'note', cursor: '600' })
+      .set('Cookie', cookie(1, 'owner'))
+      .expect(200);
+    expect(response.body).toEqual(first);
+    expect(aggregate).not.toHaveBeenCalled();
+    expect(JSON.stringify(response.body)).not.toMatch(
+      /Follower secret|Owner secret|Public|preview|content/,
+    );
+    expect((response.body as TimelineFiguresResponse).coverage).toBe('unknown');
+    aggregate.mockRestore();
+  });
+  it('invalidates on actual mutations, source markers, deletion and truncate, but not a transaction abort or note changes', async () => {
+    const first = await figures();
+    await db.query(`UPDATE note SET title='New private title'`);
+    expect(await figures()).toEqual(first);
+    await db.query('BEGIN');
+    await db.query(
+      `INSERT INTO proposal_votes(proposal_id,voter,voter_role,vote) VALUES('aborted','drep','drep','yes')`,
+    );
+    await db.query('ROLLBACK');
+    expect(await figures()).toEqual(first);
+    await db.query(
+      `INSERT INTO proposal_votes(proposal_id,voter,voter_role,vote) VALUES('kept','drep','drep','yes')`,
+    );
+    const added = await figures();
+    expect(added.summary.votes?.total).toBe(1);
+    expect(BigInt(added.sourceRevision.split(':')[1])).toBeGreaterThan(
+      BigInt(first.sourceRevision.split(':')[1]),
+    );
+    await db.query(`DELETE FROM proposal_votes`);
+    const removed = await figures();
+    expect(removed.summary.votes?.total).toBe(0);
+    expect(removed.sourceRevision).not.toBe(added.sourceRevision);
+    await db.query(
+      `INSERT INTO sync_state VALUES('drep-votes:last-success',now(),608)`,
+    );
+    expect((await figures()).sourceRevision).not.toBe(removed.sourceRevision);
+    const beforeTruncate = await figures();
+    await db.query('TRUNCATE drep_timeline_event');
+    expect((await figures()).sourceRevision).not.toBe(
+      beforeTruncate.sourceRevision,
+    );
+  });
+  it('coalesces aggregate misses across equivalent DRep aliases', async () => {
+    const hash = Ed25519KeyHash.from_hex('ab'.repeat(28));
+    const drep = ChainDRep.new_key_hash(hash);
+    const modern = drep.to_bech32(false),
+      legacy = drep.to_bech32(true);
+    await db.query('INSERT INTO dreps(drep_id,hex) VALUES($1,$3),($2,$3)', [
+      modern,
+      legacy,
+      'ab'.repeat(28),
+    ]);
+    await db.query(
+      "INSERT INTO proposal_votes(proposal_id,voter,voter_role,vote) VALUES('legacy-vote',$1,'drep','yes')",
+      [legacy],
+    );
+    const compute = vi.spyOn(db, 'transaction');
+    const replies = await Promise.all([
+      figures(modern),
+      figures(legacy),
+      figures(modern),
+    ]);
+    expect(replies[0]).toEqual(replies[1]);
+    expect(replies[0].summary.votes?.total).toBe(1);
+    expect(compute).toHaveBeenCalledTimes(1);
+    compute.mockRestore();
+  });
+  it('separates script/key credentials with the same hash and partitions network and epoch cache entries', async () => {
+    const key = ChainDRep.new_key_hash(
+      Ed25519KeyHash.from_hex('cd'.repeat(28)),
+    );
+    const script = ChainDRep.new_script_hash(
+      ScriptHash.from_hex('cd'.repeat(28)),
+    );
+    const keyId = key.to_bech32(false),
+      scriptId = script.to_bech32(false);
+    await db.query('INSERT INTO dreps(drep_id,hex) VALUES($1,$3),($2,$3)', [
+      keyId,
+      scriptId,
+      'cd'.repeat(28),
+    ]);
+    await db.query(
+      "INSERT INTO proposal_votes(proposal_id,voter,voter_role,vote) VALUES('key',$1,'drep','yes'),('script',$2,'drep','no')",
+      [key.to_bech32(true), script.to_bech32(true)],
+    );
+    expect((await figures(keyId)).summary.votes).toMatchObject({
+      total: 1,
+      yes: 1,
+      no: 0,
+    });
+    expect((await figures(scriptId)).summary.votes).toMatchObject({
+      total: 1,
+      yes: 0,
+      no: 1,
+    });
+    const compute = vi.spyOn(db, 'transaction');
+    const main = await loadTimelineFigures(db, 'mainnet', keyId, 609);
+    const preview = await loadTimelineFigures(db, 'preview', keyId, 609);
+    const next = await loadTimelineFigures(db, 'mainnet', keyId, 610);
+    expect(main.network).not.toBe(preview.network);
+    expect(next.epoch).toBe(610);
+    expect(compute).toHaveBeenCalledTimes(3);
+    compute.mockRestore();
+  });
+  it('does not cache aggregate errors as successful zeros and recovers at the same revision', async () => {
+    await db.query('ALTER TABLE proposal_votes RENAME TO unavailable_votes');
+    await http().get('/dreps/drep/activity/figures').expect(500);
+    await db.query('ALTER TABLE unavailable_votes RENAME TO proposal_votes');
+    expect((await figures()).summary.votes?.total).toBe(0);
+  });
+
+  it('bounds a locked aggregate with the SQL timeout and permits an uncached retry', async () => {
+    const [{ schema }] = await db.query<{ schema: string }[]>(
+      'SELECT current_schema() AS schema',
+    );
+    const locker = await new DataSource({
+      type: 'postgres',
+      url: process.env.TIMELINE_TEST_DATABASE_URL,
+    }).initialize();
+    try {
+      await locker.query('BEGIN');
+      await locker.query(
+        `LOCK TABLE ${schema}.proposal_votes IN ACCESS EXCLUSIVE MODE`,
+      );
+      await http().get('/dreps/drep/activity/figures').expect(500);
+    } finally {
+      await locker.query('ROLLBACK');
+      await locker.destroy();
+    }
+    expect((await figures()).summary.votes?.total).toBe(0);
+  });
+
+  it('uses a new revision namespace when the migration is reverted and recreated', async () => {
+    const first = await figures();
+    const runner = db.createQueryRunner();
+    const migration = new TimelineFiguresRevision1796013000000();
+    try {
+      await migration.down(runner);
+      await migration.up(runner);
+    } finally {
+      await runner.release();
+    }
+    const next = await figures();
+    expect(next.sourceRevision.split(':')[0]).not.toBe(
+      first.sourceRevision.split(':')[0],
+    );
+    expect(next.sourceUpdatedAt).toBeNull();
+    expect(next.summary).toEqual(first.summary);
   });
 });

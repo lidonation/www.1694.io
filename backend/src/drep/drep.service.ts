@@ -407,6 +407,10 @@ export class DrepService {
     );
   }
 
+  getDrepTimelineFigures(voterId: string) {
+    return this.governanceService.getDRepTimelineFigures(voterId);
+  }
+
   getDrepTimelineWithMinItems({
     voterId,
     ...options

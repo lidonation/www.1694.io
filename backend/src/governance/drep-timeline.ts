@@ -9,11 +9,10 @@ import {
   TIMELINE_MAX_MIN_ITEMS,
   type TimelineOptions,
   type DRepTimelineEntry,
-  type TimelineSummary,
 } from '../common/drep-timeline.types';
 import { drepIdAliasKey, isVotingOption } from './drep-stake.util';
 import { resolveNoteVisibility } from '../note/note-visibility';
-import { timelineRecordSql, TIMELINE_FIGURES_SQL } from './drep-timeline.sql';
+import { timelineRecordSql } from './drep-timeline.sql';
 import { getVoteFreshness } from './vote-freshness';
 
 export function parseTimelineCursor(
@@ -145,6 +144,7 @@ export function groupTimelineEntries(
 }
 
 interface RecordInfo {
+  figures_revision: string;
   registration_epoch: number | null;
   first_epoch: number | null;
   first_join_epoch: number | null;
@@ -182,7 +182,8 @@ export async function loadDRepTimeline(
   ];
   const [record] = await db.query<RecordInfo[]>(
     `${timelineRecordSql()}
-    SELECT (SELECT MIN(epoch) FROM drep_timeline_event WHERE drep_id=ANY($1) AND event_type='registration' AND epoch <= $4::integer) AS registration_epoch,
+    SELECT (SELECT generation||':'||revision::text FROM timeline_figures_revision WHERE id=1) AS figures_revision,
+      (SELECT MIN(epoch) FROM drep_timeline_event WHERE drep_id=ANY($1) AND event_type='registration' AND epoch <= $4::integer) AS registration_epoch,
       (SELECT MIN(epoch) FROM canonical WHERE epoch BETWEEN 0 AND $4::integer) AS first_epoch,
       (SELECT MIN(epoch) FROM drep_timeline_event WHERE drep_id=ANY($1) AND event_type='delegation' AND epoch <= $4::integer) AS first_join_epoch,
       (EXISTS(SELECT 1 FROM canonical) OR (NOT $6::boolean AND EXISTS(SELECT 1 FROM proposal_votes WHERE voter=ANY($1) AND lower(voter_role)='drep' AND lower(vote) IN ('yes','no','abstain')))) AS has_activity,
@@ -212,18 +213,13 @@ export async function loadDRepTimeline(
     direction,
     minimum,
   );
-  // The page, the reader-independent figures and the chain tip are independent.
-  const [entries, [figures], freshness] = await Promise.all([
+  // Figures are delivered by their own API, never on the list critical path.
+  const [entries, freshness] = await Promise.all([
     db.query<{ entry: DRepTimelineEntry }[]>(
       `${timelineRecordSql()}
     SELECT entry FROM filtered WHERE epoch BETWEEN $7::integer AND $8::integer ORDER BY timestamp DESC,id DESC`,
       [...parameters, range.start, range.end],
     ),
-    db.query<{ summary: TimelineSummary }[]>(TIMELINE_FIGURES_SQL, [
-      aliases,
-      current,
-      automatic,
-    ]),
     getVoteFreshness(db, chain),
   ]);
   const tallies = await loadGovernanceTallies(
@@ -258,7 +254,7 @@ export async function loadDRepTimeline(
       .map((epoch) => epoch.epochNo),
     hasActivity: record.has_activity,
     matchingEventCount: Number(record.matching_count),
-    summary: figures.summary,
+    figuresRevision: record.figures_revision,
     nextCursor: range.start > start ? String(range.start - 1) : null,
     prevCursor: range.end < current ? String(range.end + 1) : null,
     appliedStartTime: anchorMs + range.start * ACTIVITY_EPOCH_DURATION_MS,

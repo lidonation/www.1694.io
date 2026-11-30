@@ -1,3 +1,5 @@
+import { loadTimelineFigures } from './timeline-figures';
+import { ServiceUnavailableException } from '@nestjs/common';
 import { loadDRepTimeline } from './drep-timeline';
 import type { TimelineOptions } from '../common/drep-timeline.types';
 import { getDRepFreshness } from './drep-freshness';
@@ -265,6 +267,32 @@ export class GovernanceService {
       await this.getCurrentEpoch(),
       this.EPOCH_ANCHOR_MS,
       options,
+    );
+  }
+
+  async getDRepTimelineFigures(voterId: string) {
+    const epoch = await this.getCurrentEpoch(false);
+    if (epoch === null)
+      throw new ServiceUnavailableException('Chain epoch is unavailable');
+    const configured = this.configService.get<string>(
+      'BLOCKFROST_NETWORK_URL',
+      '',
+    );
+    let network = 'unknown';
+    try {
+      const hostname = new URL(configured).hostname;
+      network =
+        ['mainnet', 'preview', 'preprod'].find((name) =>
+          hostname.includes(name),
+        ) ?? hostname;
+    } catch {
+      /* Missing configuration is an explicit unknown network. */
+    }
+    return loadTimelineFigures(
+      this.governanceDataSource,
+      network,
+      voterId,
+      epoch,
     );
   }
 
