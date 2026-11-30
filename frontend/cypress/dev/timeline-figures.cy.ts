@@ -157,3 +157,91 @@ it('isolates failure and retry while list, tabs and reading disclosure remain us
     expect(requests).to.equal(2);
   });
 });
+
+for (const width of [375, 1280]) {
+  it(`records browser first-list and figures distributions at ${width}px`, () => {
+    cy.viewport(width, 1000);
+    const samples: Array<{ firstList: number; figures: number }> = [];
+    cy.intercept('GET', '**/dreps/drep_always_abstain/activity?*', {
+      delay: 80,
+      body: {
+        epochs: [
+          {
+            epochNo: 609,
+            items: [{ id: 'visible-entry', type: 'delegation' }],
+          },
+        ],
+        nextCursor: null,
+        prevCursor: null,
+        hasActivity: true,
+        matchingEventCount: 1,
+        figuresRevision: '1',
+      },
+    });
+    cy.intercept('GET', '**/dreps/drep_always_abstain/activity/figures', {
+      delay: 250,
+      body: figures,
+    });
+    for (let sample = 0; sample < 11; sample++) {
+      const marks: Partial<{ firstList: number; figures: number }> = {};
+      cy.visit('/en/dev/timeline-figures', {
+        onBeforeLoad(win) {
+          const scheduled = new Set<string>();
+          const inspect = () => {
+            for (const [key, selector] of [
+              ['firstList', '[data-timeline-entry]'],
+              ['figures', 'section[aria-label="Activity in numbers"] h4'],
+            ] as const) {
+              if (
+                scheduled.has(key) ||
+                !win.document.querySelector(selector)?.getClientRects().length
+              )
+                continue;
+              scheduled.add(key);
+              win.requestAnimationFrame(() =>
+                win.requestAnimationFrame(() => {
+                  marks[key] = win.performance.now();
+                }),
+              );
+            }
+          };
+          const observer = new win.MutationObserver(inspect);
+          observer.observe(win.document, { childList: true, subtree: true });
+          win.addEventListener('load', inspect);
+        },
+      });
+      cy.contains('Votes cast · 1338').should('exist');
+      cy.wrap(marks).should('have.property', 'figures');
+      cy.then(() => {
+        expect(marks.firstList).to.be.a('number');
+        samples.push(marks as { firstList: number; figures: number });
+      });
+    }
+    cy.then(() => {
+      const percentile = (field: 'firstList' | 'figures', p: number) =>
+        samples
+          .slice(1)
+          .map((s) => s[field])
+          .sort((a, b) => a - b)[Math.ceil(10 * p) - 1];
+      cy.writeFile(`cypress/results/timeline-figures-${width}.json`, {
+        width,
+        samples,
+        firstNavigation: samples[0],
+        warm: {
+          listP50: percentile('firstList', 0.5),
+          listP95: percentile('firstList', 0.95),
+          figuresP50: percentile('figures', 0.5),
+          figuresP95: percentile('figures', 0.95),
+        },
+        conditions: {
+          browser: Cypress.browser.displayName + ' ' + Cypress.browser.version,
+          listDelayMs: 80,
+          figuresDelayMs: 250,
+          network:
+            'loopback, unlimited bandwidth, artificial response delay, no CPU throttle',
+          concurrency: 1,
+        },
+      });
+    });
+  });
+}

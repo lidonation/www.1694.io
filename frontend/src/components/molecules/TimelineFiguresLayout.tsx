@@ -145,7 +145,11 @@ export function TimelineFiguresLayout({
   error: boolean;
   children: ReactNode;
 }) {
-  const figures = useGetDRepTimelineFiguresQuery(id, page?.figuresRevision);
+  const figures = useGetDRepTimelineFiguresQuery(
+    id,
+    page?.figuresRevision,
+    page?.chainEpoch,
+  );
   const showSidebar =
     !initialLoad &&
     !error &&

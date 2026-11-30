@@ -1,5 +1,4 @@
-
-      CREATE TEMP TABLE dreps (drep_id text PRIMARY KEY,hex text,metadata jsonb);
+CREATE TEMP TABLE dreps (drep_id text PRIMARY KEY,hex text,metadata jsonb);
       CREATE TEMP TABLE drep (id serial PRIMARY KEY,"createdAt" timestamptz,"updatedAt" timestamptz,"deletedAt" timestamptz);
       CREATE TEMP TABLE signature (id serial PRIMARY KEY,"drepId" int,"voterId" text,drep_bech32 text,"stakeKey" text,signature text,"signatureKey" text,"lastSignedIn" timestamptz,type text);
       CREATE TEMP TABLE drep_delegators (drep_id text,stake_address text,updated_at timestamptz);
@@ -11,4 +10,3 @@
       CREATE TEMP TABLE drep_timeline_event (id bigserial,event_type text,timestamp timestamptz,epoch int,slot bigint,tx_hash text,drep_id text,stake_address text,previous_drep text,metadata jsonb);
       CREATE TEMP TABLE drep_epoch_stake (drep_id text,epoch_no int,amount_lovelace bigint);
       CREATE TEMP TABLE sync_state (key text,updated_at timestamptz,last_processed_id bigint);
-    

@@ -49,7 +49,9 @@ export default function TimelineFiguresVerification() {
                   Epoch {epoch.epochNo}
                   <ul>
                     {epoch.items.map((entry) => (
-                      <li key={entry.id}>{entry.id}</li>
+                      <li data-timeline-entry key={entry.id}>
+                        {entry.id}
+                      </li>
                     ))}
                   </ul>
                 </li>

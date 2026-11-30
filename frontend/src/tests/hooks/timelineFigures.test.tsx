@@ -124,3 +124,18 @@ test('a changed revision generation refetches once even if its counter restarted
   await waitFor(() => expect(result.current.data?.sourceRevision).toBe(fresh));
   expect(getDRepTimelineFigures).toHaveBeenCalledTimes(2);
 });
+
+test('an epoch boundary refreshes the six-epoch figures even without a source mutation', async () => {
+  client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  vi.mocked(getDRepTimelineFigures)
+    .mockResolvedValueOnce(figures)
+    .mockResolvedValueOnce({ ...figures, epoch: 610 });
+  const { result, rerender } = renderHook(
+    ({ epoch }) => useGetDRepTimelineFiguresQuery('drep', '1', epoch),
+    { initialProps: { epoch: 609 }, wrapper },
+  );
+  await waitFor(() => expect(result.current.data?.epoch).toBe(609));
+  rerender({ epoch: 610 });
+  await waitFor(() => expect(result.current.data?.epoch).toBe(610));
+  expect(getDRepTimelineFigures).toHaveBeenCalledTimes(2);
+});
