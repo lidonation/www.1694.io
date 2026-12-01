@@ -600,6 +600,33 @@ own processes/cache. Keep those ports free. The local test API deliberately lack
 the conversation archive; its warnings demonstrate that metadata remains stable
 when that independent source is unavailable. This is not deployed-host validation.
 
+### Public home snapshot (#435)
+
+Home loads the existing public metrics and seven-item activity page concurrently
+on the server. Both requests use `no-store`, a five-second timeout, an allowlisted
+response and no forwarded visitor credentials. The existing query keys hydrate
+inside one boundary. Metrics stay query-fresh for the backend's 60-second cache
+window; Check again/Try again still refresh explicitly. A failed refresh retains
+the last successful figures with error/stale treatment, not invented zeroes.
+Server failures render existing unavailable panels while client recovery runs.
+
+Production fixture verification (build with this API URL, or use the same ports
+when adapting the fixture):
+
+```sh
+NEXT_PUBLIC_BASE_URL_API=http://127.0.0.1:19460/api NEXT_PUBLIC_NETWORK_ID=0 pnpm build
+CHROME_BIN=/path/to/chrome pnpm test:home-snapshot-browser
+```
+
+The fixture checks anonymous script-stripped HTML, fresh/partial/stale/down
+states, public-only hydration data, credential isolation and real-browser refresh.
+Set `HOME_SNAPSHOT_BASELINE` to another equivalently built frontend directory to
+compare three alternating cold-browser navigations with warm server processes.
+`HOME_SNAPSHOT_EVIDENCE` optionally saves the result JSON. Ports 19460–19463 must
+be free. It starts and stops only its own Next/Chrome/API processes. This is a
+local lab comparison, not a Core Web Vitals result. No new environment variable,
+migration or persistent frontend cache is required in deployment.
+
 ### Public SEO response gate (#436)
 
 ```sh

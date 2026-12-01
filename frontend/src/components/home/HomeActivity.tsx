@@ -19,18 +19,27 @@ import { homeTimelineEntry, homeVoteReference } from '@/lib/homeActivity';
 import type { ActivityItem } from '../../../types/activity';
 import './panels.css';
 
-export function HomeActivity() {
+export function HomeActivity({
+  initialUnavailable = false,
+}: {
+  initialUnavailable?: boolean;
+}) {
   const t = useTranslations('homePanels');
   const timeline = useTranslations('timeline');
   const now = useNow({ updateInterval: 60000 });
   const { metrics, isMetricsError } = useGetMetricsQuery();
   const heading = useRef<HTMLHeadingElement>(null);
-  const { data, isLoading, isError, isFetching, refetch } =
-    useGetHomeActivityQuery();
+  const {
+    data,
+    isLoading: queryLoading,
+    isError: queryError,
+    isFetching,
+    refetch,
+  } = useGetHomeActivityQuery();
+  const isError = queryError || (initialUnavailable && !data);
+  const isLoading = queryLoading && !isError;
   const stale =
-    isError ||
-    isMetricsError ||
-    (metrics && isMetricsStale(metrics, now.getTime()));
+    isError || isMetricsError || isMetricsStale(metrics, now.getTime());
   const root = useRef<HTMLElement>(null);
   const clearFocusedEntry = useTimelineHeadingClearance(root, data);
   const groups = new Map<number | null, ActivityItem[]>();

@@ -1,11 +1,14 @@
 /** @vitest-environment node */
-import { beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { getPublicHomeActivity } from '@/services/requests/getPublicHomeActivity';
 import { homeActivityQueryKey } from '../../types/activity';
 import { QueryClient, dehydrate } from '@tanstack/react-query';
+import { homeMetricsFixture as metrics } from './fixtures/homeMetrics';
 const fetcher = vi.fn();
+afterEach(() => vi.unstubAllGlobals());
 vi.mock('@/constants/urls', () => ({
   urls: { baseServerUrl: 'https://api.example/base/' },
+  CONFIGURED_NETWORK: 'preview',
 }));
 const page = {
   items: [
@@ -73,7 +76,10 @@ test.each(['non-ok', 'malformed', 'throw', 'group'])(
 );
 
 test('Home renders the hydrated entries and profile links in anonymous HTML without scripts', async () => {
-  fetcher.mockResolvedValue({ ok: true, json: async () => page });
+  fetcher.mockImplementation(async (url) => ({
+    ok: true,
+    json: async () => (String(url).includes('/metrics') ? metrics : page),
+  }));
   const { default: Page } = await import('@/app/[locale]/page');
   const { renderToString } = await import('react-dom/server');
   const { NextIntlClientProvider } = await import('next-intl');
@@ -84,19 +90,22 @@ test('Home renders the hydrated entries and profile links in anonymous HTML with
       <NextIntlClientProvider
         locale="en"
         timeZone="UTC"
-        now={new Date('2026-11-28T00:00:00Z')}
+        now={new Date('2026-12-01T11:00:00Z')}
         messages={messages}
       >
         {await Page()}
       </NextIntlClientProvider>
     </QueryClientProvider>,
   );
+  expect(html).toContain('812 / 1,204');
+  expect(html).toContain('2026-12-01T10:00:00.000Z');
+  expect(html).toContain('₳\u00a05.21B');
+  expect(html).not.toMatch(/₳\s*0\.00/);
   expect(html).toContain('A note');
   expect(html).toContain('href="/dreps/alice"');
   expect(html).toContain('Epoch');
   expect(html).not.toContain('<script');
 });
-vi.mock('@/components/home/HomeOpening', () => ({ HomeOpening: () => null }));
 vi.mock('@/components/home/HomePanels', async () => {
   const { HomeActivity } = await import('@/components/home/HomeActivity');
   return { HomePanels: HomeActivity };
@@ -105,7 +114,46 @@ vi.mock('@/components/1694.io/LegacyCipRedirect', () => ({
   LegacyCipRedirect: () => null,
 }));
 vi.mock('@/navigation', () => ({
+  useRouter: () => ({ push: vi.fn() }),
   Link: ({ children, ...p }: React.ComponentProps<'a'>) => (
     <a {...p}>{children}</a>
   ),
 }));
+
+test('server outages are readable errors, not loading skeletons or successful empty snapshots', async () => {
+  fetcher.mockRejectedValue(new Error('offline'));
+  const { default: Page } = await import('@/app/[locale]/page');
+  const { renderToString } = await import('react-dom/server');
+  const { NextIntlClientProvider } = await import('next-intl');
+  const { QueryClientProvider } = await import('@tanstack/react-query');
+  const messages = (await import('../../messages/en.json')).default;
+  const html = renderToString(
+    <QueryClientProvider client={new QueryClient()}>
+      <NextIntlClientProvider locale="en" timeZone="UTC" messages={messages}>
+        {await Page()}
+      </NextIntlClientProvider>
+    </QueryClientProvider>,
+  );
+  expect(html).toContain('We could not load the governance outlook');
+  expect(html).toContain('We could not load recent activity');
+  expect(html).not.toContain('Loading governance outlook');
+  expect(html).not.toContain('No recent activity');
+  expect(html).toContain('Browse all DReps');
+  expect(html).not.toMatch(/₳\s*0\.00/);
+});
+
+test('metrics and activity start concurrently rather than making navigation await serial deadlines', async () => {
+  const { default: Page } = await import('@/app/[locale]/page');
+  const pending = Promise.withResolvers<{
+    ok: boolean;
+    json: () => Promise<unknown>;
+  }>();
+  fetcher.mockReturnValue(pending.promise);
+  const result = Page();
+  expect(fetcher).toHaveBeenCalledTimes(2);
+  expect(
+    fetcher.mock.calls.map(([url]) => new URL(url).pathname).sort(),
+  ).toEqual(['/base/misc/activity', '/base/misc/metrics']);
+  pending.resolve({ ok: false, json: async () => ({}) });
+  await result;
+});

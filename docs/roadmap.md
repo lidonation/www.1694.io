@@ -167,3 +167,11 @@ package, retaining Material/Emotion for remaining legacy screens and the Lab
 import ban. Regression guards cover dependencies and source imports, including
 legacy-exempt files. Submitted for release/2.0.0 review; no deployment.
 See [implementation contract](implementation/402-remove-mui-lab.md).
+
+### Public Home snapshot (#435)
+
+Implemented for release review: bounded concurrent public metrics/activity reads,
+shared query hydration, dated figures or explicit unavailable text, retained
+refresh data and production fixture/browser timing evidence. Directory/profile
+SSR and private/account data remain out of scope. See the [contract](specs/435-public-home-snapshot.md)
+and [verification](implementation/435-public-home-snapshot.md). No deployment.

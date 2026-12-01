@@ -11,16 +11,23 @@ const s = vi.hoisted(() => ({
   fetching: false,
   chainEpoch: 594 as number | null,
   metricsStale: false,
+  metricsUnknown: false,
   items: [] as ActivityItem[],
   retry: vi.fn(),
 }));
 vi.mock('@/hooks/useGetMetricsQuery', () => ({
-  useGetMetricsQuery: () => ({
-    metrics: s.metricsStale
-      ? { updatedAt: '2020-01-01', epoch: 592, chainEpoch: 594 }
-      : undefined,
-    isMetricsError: false,
-  }),
+  useGetMetricsQuery: () => {
+    const metrics = s.metricsUnknown
+      ? undefined
+      : {
+          updatedAt: s.metricsStale
+            ? '2020-01-01'
+            : new Date(Date.now() - 60_000).toISOString(),
+          epoch: s.metricsStale ? 592 : 594,
+          chainEpoch: 594,
+        };
+    return { metrics, isMetricsError: false };
+  },
 }));
 vi.mock('@/navigation', () => ({
   Link: ({ children, ...p }: React.ComponentProps<'a'>) => (
@@ -61,6 +68,7 @@ beforeEach(() => {
   s.loading = s.error = s.fetching = false;
   s.chainEpoch = 594;
   s.metricsStale = false;
+  s.metricsUnknown = false;
   s.retry.mockResolvedValue({});
   s.items = [
     row('v', 'vote', {
@@ -228,4 +236,11 @@ test('stale Governance Outlook suppresses current epoch on the same retained lis
   show();
   expect(screen.queryByText('Current epoch')).toBeNull();
   expect(screen.getByRole('heading', { name: 'My note' })).toBeVisible();
+});
+
+test('unknown metrics provenance keeps public entries but never claims the current epoch', () => {
+  s.metricsUnknown = true;
+  const { container } = show();
+  expect(container.querySelectorAll('[data-entry-id]')).toHaveLength(7);
+  expect(screen.queryByText('Current epoch')).toBeNull();
 });
