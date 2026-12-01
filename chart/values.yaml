@@ -4,6 +4,10 @@
 # CI/CD file variables. Anything added to this file is only read if a template
 # references it.
 
+# Preview opts out at the public routing boundary, independently of app builds.
+# Production explicitly selects page: preserve each page's indexing policy.
+searchIndexing: noindex
+
 image:
   # Only tag and pullPolicy are read. Each deployment takes its image from its
   # own key below (backend.image.repository and so on), so there is no

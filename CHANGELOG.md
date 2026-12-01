@@ -14,6 +14,8 @@ changes.
 
 - Rebuild voter Impact with independent action-type and treasury totals, cast and automatic vote attribution, URL DRep filtering, explicit recovery states and six-language drafts (#333).
 
+- Exclude Preview responses from search indexing at the public routing boundary, preserve production page policies and provide a bounded deployment-evidence smoke check (#428).
+
 - Add guarded voter Impact boundary totals, retained DRep vote revisions and exact enacted treasury sums (#456).
 
 - Reconcile the native Votes design family and retained prototype for closed-action summaries, honest recovery states, stable action targets and wrapping mobile language drafts; retain revision-2700 source and rendered evidence (#453). No application behaviour changes.

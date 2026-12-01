@@ -68,6 +68,14 @@ spec:
     - {{ $apex | quote }}
   rules:
     - filters:
+        {{- /* Traefik chains filters in order and the redirect never calls the
+        next handler, so the header modifier must come first to wrap it. */}}
+        {{- with include "www-1694.searchIndexing.robotsHeader" . }}
+        - type: ResponseHeaderModifier
+          responseHeaderModifier:
+            set:
+              {{ . }}
+        {{- end }}
         - type: RequestRedirect
           requestRedirect:
             scheme: https
