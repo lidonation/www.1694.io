@@ -590,7 +590,7 @@ After `pnpm build`, run the production raw-HTML/hydrated-document check with an
 installed local Chromium (no backend or remote infrastructure is required):
 
 ```sh
-CHROME_BIN=/path/to/chromium node scripts/test-metadata-browser.mjs
+CHROME_BIN=/path/to/chromium pnpm test:metadata-browser
 ```
 
 It owns local ports 19450–19452, seeds a temporary CIP source cache, serves a

@@ -90,10 +90,12 @@ try {
       { stdio: 'ignore' },
     ),
   );
-  for (const child of children)
-    child.on('error', (error) => {
-      throw error;
-    });
+  // A missing binary emits 'error' asynchronously; reject here so `finally`
+  // still stops the other child and removes the temporary cache.
+  const spawnFailure = new Promise((_, reject) => {
+    for (const child of children) child.once('error', reject);
+  });
+  spawnFailure.catch(() => {});
   async function ready(url) {
     for (let i = 0; i < 120; i++) {
       try {
@@ -104,8 +106,11 @@ try {
     }
     throw new Error(`Not ready: ${url}`);
   }
-  await ready(`${base}/api/healthz`);
-  await ready('http://127.0.0.1:19452/json/version');
+  await Promise.race([ready(`${base}/api/healthz`), spawnFailure]);
+  await Promise.race([
+    ready('http://127.0.0.1:19452/json/version'),
+    spawnFailure,
+  ]);
   const target = await (
     await fetch('http://127.0.0.1:19452/json/new?about:blank', {
       method: 'PUT',
@@ -171,9 +176,13 @@ try {
       assert.deepEqual([...raw.canonical], [canonical], address);
       assert.equal(raw.title.length, 1, address);
       assert.equal(raw.description.length, 1, address);
-      assert.ok(raw.title[0].endsWith(' | 1694.io'));
-      assert.ok(raw.description[0].length > 20);
-      assert.equal(raw.languages.length, path === '/learn/cip-1694' ? 0 : 6);
+      assert.ok(raw.title[0].endsWith(' | 1694.io'), address);
+      assert.ok(raw.description[0].length > 20, address);
+      assert.equal(
+        raw.languages.length,
+        path === '/learn/cip-1694' ? 0 : 6,
+        address,
+      );
       const httpAlternates = [
         ...(response.headers.get('link') ?? '').matchAll(
           /<([^>]+)>; rel="alternate"; hreflang="([^"]+)"/g,
@@ -272,7 +281,10 @@ try {
   api.close();
   await Promise.all(
     children.map((child) =>
-      child.exitCode !== null ? Promise.resolve() : once(child, 'exit'),
+      // A child that never spawned has no pid and never emits 'exit'.
+      child.pid === undefined || child.exitCode !== null
+        ? Promise.resolve()
+        : once(child, 'exit'),
     ),
   );
   rmSync(root, { recursive: true, force: true });
