@@ -21,3 +21,41 @@ GET `status`, POST `refresh`, POST `consent` with `{staySignedIn}`, and PUT `use
 DELETE `/auth/govtool` discards the exchange for this session.
 
 No browser-supplied access/refresh token is accepted, including the legacy OAuth endpoints. Stay signed in allows retaining the verified sign-in until the existing 1694 session expires; it never survives logout or wallet change. The session-only exchange still refreshes as needed while active.
+
+## Rollout and recovery
+
+Apply `1796161000000-GovtoolSessions` on the application database before starting
+this version. Supply a dedicated random 32-byte `GOVTOOL_SESSION_ENCRYPTION_KEY`
+as 64 hexadecimal characters, from the deployment secret manager; do not reuse
+JWT_SECRET. PDF_BASE_URL must be HTTPS. Do not log request bodies/headers or Axios
+errors in infrastructure. Nothing here changes or deploys runtime secrets.
+
+New site JWTs carry a random jti. Existing cookies without it must reauthenticate
+before using GovTool; other site sessions still work. The migration deliberately
+discards unbound legacy GovTool OAuth records; it never imports them into a new
+session. Rolling back cannot restore those sign-ins. Losing/rotating the key
+invalidates existing encrypted records: stop this version, clear only the
+`govtool_session` table, rotate the key on every replica and ask people to sign
+in again. Never restore the old browser-token client or a plaintext credential
+path as a rollback. Revert the feature only behind a disabled GovTool-write path.
+
+Each session serializes exchange, refresh and revocation on a PostgreSQL
+transaction advisory lock. Logout writes an encrypted tombstone until cookie
+expiry; an in-flight exchange cannot recreate it. Expired rows are swept in
+bounded batches during session operations. Infrastructure must limit request
+rates and restrict DB access/backups. Upstream calls have a timeout and cannot
+follow redirects. Encryption is authenticated with the session id as AAD.
+
+The Owner input is an independently verified fresh challenge signed by the
+DRep key, not the upstream JWT's dRepID nor a profile-claimed flag. The producer
+re-verifies key control and checks the current active, non-script, non-retired
+registration in the local chain table on every resolution; the stake proof must precede DRep
+verification in the same browser session. This permits unclaimed Owner DReps.
+GovTool-issued identity claims must agree with those independently proven ids.
+Full local poll/response/cycle refusal authority remains #474, not this exchange.
+
+Declining the keep-sign-in dialog means the next user action signs again; choosing
+to stay signed in reuses/refreshes the server-held sign-in for this site session.
+Both end at logout/account switch or site-session expiry. Legacy reusable login
+files are already retired on this baseline: live acceptance must use a hot wallet
+or fresh CardanoSigner message, not resurrect that insecure login-file protocol.
