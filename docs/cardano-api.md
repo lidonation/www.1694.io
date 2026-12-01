@@ -227,3 +227,49 @@ A deregistration closes the preceding period but is not itself a delegation
 period: A → Abstain → B → deregistration produces four certificate rows and
 three delegation periods. Same-block voting placement retains the existing
 conservative slot-boundary exclusions. Unknown open ends remain unusable.
+
+## Impact totals source (#456)
+
+Uses #455's dedicated read-only `VOTER_HISTORY_DBSYNC_URL`, network and certificate
+retention gate. A second opt-in, `VOTER_IMPACT_DBSYNC_COMPLETE=true`, asserts full,
+unpruned governance proposals, DRep vote revisions, lifecycle epochs and treasury
+withdrawals on that same source. Keep false until both networks are verified.
+No live database inspected or Preview address checked in this implementation.
+
+Koios's published `drep_votes` SQL does retain superseded votes (no latest-only
+selection); it lacks epoch/slot and intra-block ordering in its response. The
+published `vote_list` adds epoch but not procedure/transaction index. Neither the
+deployed gateway's native RPC availability nor its full retention was verified.
+For consistent boundaries, revisions, exact recipient sums and transaction order,
+this implementation uses the ticket-authorized db-sync path, not an invented
+latest-only Koios claim. Sources: [Koios query](https://github.com/cardano-community/koios-artifacts/blob/main/files/grest/rpc/governance/drep_votes.sql),
+[db-sync governance schema](https://github.com/IntersectMBO/cardano-db-sync/blob/master/cardano-db/src/Cardano/Db/Schema/Core/GovernanceAndVoting.hs).
+
+Cold read: one read-only repeatable-read snapshot, five data queries (tip,
+epoch, certificates, actions, relevant DRep revisions), shared 5-second remaining
+statement budget, pool max2/acquire1s from #455. Hard limits 10,000 certificates,
+10,000 actions, 100,000 revisions, each queried with one sentinel extra row;
+overflow fails, never truncates. Max8 active addresses per process, same-address
+reads coalesced, one atomic bulk local replacement, no global backfill. App DB
+writes/setup/acquisition are additional, not a 5-second HTTP SLA. A warm receipt
+is one local query and expires after60s; changed current target invalidates it.
+The source tip can be at most120s old. Open totals describe that snapshot, not
+an instantaneous chain-tip guarantee. Both cards remain null on source failures.
+
+New migration stores address/network receipts and individual vote revisions next
+to, never replacing, `proposal_votes`. Lifecycle repair fills missing epochs only
+on exact proposal tx/index matches; existing local non-null epochs are preserved.
+Aggregates use source lifecycle data, not unverified local epochs. A failed atomic
+write returns unavailable and leaves prior rows untouched. Past expiration without
+a closed boundary, enacted without ratification, and future/impossible lifecycle
+epochs are unavailable, never classified as open. An unknown non-treasury
+boundary withholds byType only; it cannot erase independently complete treasury. Missing withdrawal amount only
+withholds treasury; it does not erase the by-type rows.
+
+Rollout: normal app migration on Preview after review; verify retention/schema
+(including `voting_procedure.invalid`), fresh network-matching tip and both gates;
+compare an address with a replaced vote, DRep move and multi-recipient enacted
+withdrawal. Then normal reviewed production promotion. `app-preview` and
+`production` remain human manual jobs; no job was triggered by this task.
+The epoch-boundary counting convention implements spec07 §16.4; the independent
+governance/ledger-meaning sign-off still stands. Card rendering remains #333.

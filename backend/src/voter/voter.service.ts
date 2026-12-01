@@ -1,3 +1,5 @@
+import { ImpactAggregateStore } from './impact-aggregate-store';
+import { unavailableAggregates } from './impact-aggregates';
 import { ChainHistoryStore } from './chain-history-store';
 import { certifiedPeriods } from './certified-periods';
 import type { ImpactContext } from 'src/common/voter-impact.types';
@@ -35,6 +37,7 @@ export class VoterService {
     private readonly voltaireDb: DataSource,
     private readonly blockfrostService: BlockfrostService,
     private readonly chainHistory: ChainHistoryStore,
+    private readonly impactAggregates: ImpactAggregateStore,
   ) {}
   async getVoter(voterIdentity: string): Promise<VoterData> {
     try {
@@ -281,6 +284,14 @@ export class VoterService {
         ? 'not_applicable'
         : 'observed';
       if (complete) coverage = 'complete';
+      let aggregates = unavailableAggregates('delegation_history_unavailable');
+      if (direct) aggregates = unavailableAggregates('not_applicable');
+      else if (complete)
+        aggregates = await this.impactAggregates.load(
+          voterIdentity,
+          current,
+          drep,
+        );
       const context: ImpactContext = {
         current_delegation: current,
         periods,
@@ -303,11 +314,7 @@ export class VoterService {
             is_current: voter_key === currentImpactKey(current),
           })),
         },
-        aggregates: {
-          byType: null,
-          treasury: null,
-          reason: 'historical_votes_unavailable',
-        },
+        aggregates,
         ...freshness,
       };
       return {

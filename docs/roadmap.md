@@ -137,6 +137,12 @@ comparisons remain blocked. See [implementation record](implementation/320-gover
 
 Implemented for release 2.0 review: shared vote status/rationale references, bounded note previews, nullable chain epoch and enriched bidirectional paging regression coverage. No UI or deployment. Full backend app/claim E2E baseline failures remain recorded in the [implementation record](implementation/449-activity-timeline-fields.md).
 
+- **Voter Impact totals (#456)**: Optional complete-source vote revision storage,
+  authoritative lifecycle repair, seven-type boundary totals and exact enacted
+  treasury sums implemented for release review. Disabled until both-network source
+  retention/schema and Preview comparisons are verified. No live data or deployment.
+  See [contract](specs/456-impact-totals.md) and [source](cardano-api.md#impact-totals-source-456).
+
 ### MUI Lab cleanup (#402)
 
 The rebuilt Timeline no longer uses Lab. Remove its unused dependency and locked

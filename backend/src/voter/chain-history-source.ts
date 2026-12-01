@@ -191,6 +191,22 @@ export class ChainHistorySource implements OnModuleDestroy {
       await runner.release();
     }
   }
+  impactNetwork() {
+    return this.config.get<string>('VOTER_IMPACT_DBSYNC_COMPLETE') === 'true'
+      ? this.network()
+      : null;
+  }
+  async readImpact(address: string) {
+    const network = this.impactNetwork();
+    if (!network)
+      throw new Error('Complete governance history is not configured');
+    const { readImpactSnapshot } = await import('./impact-snapshot-source.js');
+    return readImpactSnapshot(
+      (await this.connection()).createQueryRunner(),
+      address,
+      network,
+    );
+  }
   async onModuleDestroy(): Promise<void> {
     if (this.db !== undefined) await (await this.db).destroy();
   }

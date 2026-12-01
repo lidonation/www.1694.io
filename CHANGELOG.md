@@ -12,6 +12,8 @@ changes.
 
 ### Added
 
+- Add guarded voter Impact boundary totals, retained DRep vote revisions and exact enacted treasury sums (#456).
+
 - Reconcile the native Votes design family and retained prototype for closed-action summaries, honest recovery states, stable action targets and wrapping mobile language drafts; retain revision-2700 source and rendered evidence (#453). No application behaviour changes.
 
 - Reuse Timeline entries on Home with sticky epoch groups, accessible DRep links, seven public server-rendered events, query hydration and responsive state/browser verification (#450).

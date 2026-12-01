@@ -23,19 +23,47 @@ function fixture() {
     getLatestBlock: vi.fn().mockResolvedValue({ epoch: 20 }),
   };
   const history = { load: vi.fn().mockResolvedValue(null) };
+  const aggregates = {
+    load: vi.fn().mockResolvedValue({
+      byType: [],
+      treasury: null,
+      reason: 'treasury_amounts_unavailable',
+    }),
+  };
   return {
     result,
     history,
+    aggregates,
     query,
     chain,
     service: new VoterService(
       { query } as never,
       chain as never,
       history as never,
+      aggregates as never,
     ),
   };
 }
 describe('impact API', () => {
+  it('loads independent card totals only with complete delegation history and forwards the filter', async () => {
+    const { service, history, aggregates } = fixture();
+    history.load.mockResolvedValue([]);
+    expect(
+      await service.getGovActions('stake_test1address', 2, 5, 'drep1filter'),
+    ).toMatchObject({
+      aggregates: {
+        byType: [],
+        treasury: null,
+        reason: 'treasury_amounts_unavailable',
+      },
+    });
+    expect(aggregates.load).toHaveBeenCalledWith(
+      'stake_test1address',
+      expect.objectContaining({ kind: 'none' }),
+      'drep1filter',
+    );
+  });
+
   it('does not present missing history as never delegated or invented aggregate zeros', async () => {
     const { service } = fixture();
     expect(
@@ -51,7 +79,7 @@ describe('impact API', () => {
       aggregates: {
         byType: null,
         treasury: null,
-        reason: 'historical_votes_unavailable',
+        reason: 'delegation_history_unavailable',
       },
       chainEpoch: 20,
       epoch: null,
