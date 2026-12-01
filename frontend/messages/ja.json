@@ -850,9 +850,7 @@
     },
     "back": "DRep一覧に戻る",
     "metaTitle": "{name} – {tab}",
-    "couldNotLoad": "このプロフィールを読み込めませんでした",
-    "notesBadge": "近日公開",
-    "notesSoon": "{name}のノートはここに表示されます。投票と委任の変更はタイムラインで確認できます。"
+    "couldNotLoad": "このプロフィールを読み込めませんでした"
   },
   "profileEdit": {
     "title": "プロフィールを編集",

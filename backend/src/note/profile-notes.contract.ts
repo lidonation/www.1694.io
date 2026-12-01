@@ -29,6 +29,7 @@ export interface ProfileNoteCard {
   excerpt: string;
   createdAt: string;
   updatedAt: string;
+  editedAt: string | null;
   sharing: NoteSharing;
   tags: string[];
   fileCount: number;
@@ -46,12 +47,15 @@ export interface ProfileNotesPage {
     total: number;
     months: { month: string; count: number }[];
     reactions: NoteReactionCounts;
+    reactionCount: number;
     responseCount: number;
+    averageResponses: number;
     notesWithResponses: number;
     tags: { tag: string; count: number }[];
   };
 }
 export interface ProfileNotesResponse extends ProfileNotesPage {
+  reader: 'anonymous' | 'non-delegator' | 'delegator' | 'owner' | 'unchecked';
   delegationCheckFailed: boolean;
   updatedAt: string | null;
   epoch: number | null;

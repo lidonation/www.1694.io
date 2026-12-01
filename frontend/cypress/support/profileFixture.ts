@@ -8,6 +8,7 @@ beforeEach(() => {
   expect(origin.protocol).to.eq('http:');
   expect(['127.0.0.1', 'localhost']).to.include(origin.hostname);
   cy.intercept('GET', `${api}/dreps/*/gov-actions-votes?*`, emptyDRepVotes);
+  cy.intercept('GET', `${api}/notes/drep/*`, (request) => request.continue());
   for (const endpoint of ['voter', 'governance-participation'])
     cy.intercept('GET', `${api}/dreps/*/${endpoint}`, (request) =>
       request.continue(),

@@ -31,7 +31,17 @@ and vary on `Cookie`.
   millisecond ISO form of `Date#toISOString()`, `sharing`, `tags`, `fileCount`, `linkCount`, four
   `reactions` counts, and `responseCount`. No full body, voter lists, response
   bodies, attachment addresses or session stake key are sent. Render excerpts as
-  text, not HTML. Both legacy HTML and Markdown are supported.
+  text, not HTML. Both legacy HTML and Markdown are supported. `editedAt`
+  is the actual edit time in the same ISO format, or `null`.
+- `reader` is `anonymous`, `non-delegator`, `delegator`, `owner`, or
+  `unchecked` (signed in but the live delegation check failed). The API
+  derives it from the same session and profile used for filtering; it never
+  depends on whether any restricted notes exist. Owners remain owners if
+  delegation cannot be checked.
+- `numbers.reactionCount` totals the four reaction kinds and
+  `numbers.averageResponses` is responses per readable note (zero for an
+  empty audience). Clients can format this to one decimal without counting
+  the cards they happen to have loaded.
 
 For a profile URL with `page=n`, fetch and append up to n cursor pages, stopping
 at `nextCursor: null`. A value beyond the end keeps the full accumulated list.

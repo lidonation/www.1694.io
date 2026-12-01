@@ -850,9 +850,7 @@
     },
     "back": "返回 DRep 列表",
     "metaTitle": "{name} – {tab}",
-    "couldNotLoad": "无法加载此个人资料",
-    "notesBadge": "即将推出",
-    "notesSoon": "{name} 的笔记将在此列出。其投票和委托变更请见时间线。"
+    "couldNotLoad": "无法加载此个人资料"
   },
   "profileEdit": {
     "title": "编辑个人资料",

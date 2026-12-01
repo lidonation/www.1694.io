@@ -48,8 +48,14 @@ export class NoteService {
     sessionStakeKey?: string,
   ): Promise<ProfileNotesResponse> {
     const reader = await this.resolveReader(sessionStakeKey);
-    if (query.ownerOnly === 'true' && !reader.ownedDrepIds.includes(drepId))
+    const owner = reader.ownedDrepIds.includes(drepId);
+    if (query.ownerOnly === 'true' && !owner)
       throw new NotFoundException('This note is not available.');
+    let category: ProfileNotesResponse['reader'] = 'anonymous';
+    if (owner) category = 'owner';
+    else if (reader.delegationCheckFailed) category = 'unchecked';
+    else if (reader.delegatedDrepIds.includes(drepId)) category = 'delegator';
+    else if (sessionStakeKey) category = 'non-delegator';
     const updatedAt =
       sessionStakeKey && !reader.delegationCheckFailed
         ? new Date().toISOString()
@@ -61,6 +67,7 @@ export class NoteService {
     );
     return {
       ...page,
+      reader: category,
       delegationCheckFailed: reader.delegationCheckFailed,
       updatedAt,
       epoch: null,
