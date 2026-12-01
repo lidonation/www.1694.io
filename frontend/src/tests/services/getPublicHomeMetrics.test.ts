@@ -34,6 +34,26 @@ test('loads only allowlisted public figures without forwarding a session or cach
   expect(Object.keys(options.headers)).toEqual(['Accept']);
   expect(options.signal).toBeInstanceOf(AbortSignal);
 });
+test.each([
+  ['release backend', { ...metrics }],
+  [
+    'legacy minimal',
+    {
+      totalRegisteredDReps: 1204,
+      totalActiveDReps: 812,
+      totalLiveStake: 1000000,
+      totalProposals: 63,
+      totalVotingPower: 2000000,
+      totalRegisteredStakeAddresses: 42,
+    },
+  ],
+])(
+  'accepts the %s wire shape without totalGovernanceActions',
+  async (_, body) => {
+    fetcher.mockResolvedValue({ ok: true, json: async () => body });
+    expect(await getPublicHomeMetrics()).toEqual(body);
+  },
+);
 test.each(['non-ok', 'invalid', 'negative', 'throw'] as const)(
   'isolates a %s response',
   async (kind) => {

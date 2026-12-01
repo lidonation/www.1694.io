@@ -8,7 +8,6 @@ export const metricsResponse = z.object({
   totalRegisteredDReps: count,
   totalActiveDReps: count,
   totalLiveStake: amount,
-  totalGovernanceActions: count,
   totalVotingPower: amount,
   totalRegisteredStakeAddresses: count,
   totalProposals: count.optional(),

@@ -90,7 +90,6 @@ export type Metrics = {
   totalRegisteredDReps: number;
   totalLiveStake: number;
   totalActiveDReps: number;
-  totalGovernanceActions: number;
   totalVotingPower: number;
   /** Addresses delegating to DReps (distinct index rows, possibly automatic options). */
   totalRegisteredStakeAddresses: number;
