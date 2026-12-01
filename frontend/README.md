@@ -626,3 +626,49 @@ compare three alternating cold-browser navigations with warm server processes.
 be free. It starts and stops only its own Next/Chrome/API processes. This is a
 local lab comparison, not a Core Web Vitals result. No new environment variable,
 migration or persistent frontend cache is required in deployment.
+
+### Public SEO response gate (#436)
+
+```sh
+CYPRESS_BROWSER=/usr/bin/chromium pnpm --dir frontend test:seo
+```
+
+This focused command runs the existing Preview/production indexing fixture and
+rendered-chart contracts, the response-validator Vitest failure injections, and
+one active Cypress SEO spec through `ci/run-browser-tests.mjs`. Requirements:
+the pinned Node/pnpm versions above, installed Cypress/Chrome, Python 3 with
+PyYAML/jsonschema, and Helm 3. No database or live API is needed. The ordinary
+`ui-chrome-tests` inventory automatically includes `SEO/publicResponses.cy.ts`;
+policy tests also remain in `test_shared_gateway` and validator tests in
+`test_frontend_unit`. CI rules, quarantine and retry policy are unchanged; the
+SEO spec itself uses zero retries.
+
+For other focused local browser debugging, `CYPRESS_SPEC` accepts exactly one
+active path relative to `cypress/e2e`, never a glob or quarantined spec. It cannot
+be combined with CI sharding. Without it the full inventory still runs.
+
+Raw HTTP checks use no redirect following and remove scripts/styles/templates
+before looking for public record text. Next's streamed server segments can sit
+outside `main` before hydration; their server HTML is valid source evidence,
+while separate browser assertions require the record in visible page content.
+Raw HTTP Link headers and DOM alternates are checked independently against an
+explicit locale inventory, as are canonical pagination/filter/tracking rules.
+Client request stubs do not stand in for initial HTTP source tests.
+
+The local runner prints `buildSha`, `sourceDirty`, `deploymentSha: null` and
+`deploymentJob: null`. A dirty tree is not pinned-source evidence. This output
+is not a deployment claim. After an approved deployment, use the existing
+`ci/check-search-indexing.py` with the full SHA, job URL and image tag from the
+successful deployment job (see `docs/specs/preview-indexing.md`); retain that
+separate evidence. Never reuse an earlier Preview deployment as proof for a
+newer source build. No deployment, external link crawl or index submission is
+performed by this gate.
+
+The first production fixture run detects four currently absent advertised
+route families: `/cardano-funded-entities`, `/cardano-mbos-groups`,
+`/cardano-governance-actions` and `/cardano-governance-proposals`. The strict
+English/German global-link tests intentionally remain red until those route
+implementations land. There is no exclusion list for broken advertised links.
+Proposal source/status migration and intentionally noindex voter routes retain
+their own implementation acceptance; this gate does not certify release-wide
+SEO readiness. See [the gate contract](../docs/specs/436-public-seo-gate.md).

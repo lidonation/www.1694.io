@@ -46,10 +46,29 @@ export async function startArchiveFixture(origin) {
       "utf8",
     ),
   );
+  const directory = JSON.parse(
+    await readFile(
+      new URL(
+        "../frontend/cypress/fixtures/directoryAcceptance.json",
+        import.meta.url,
+      ),
+      "utf8",
+    ),
+  );
+  const seo = JSON.parse(
+    await readFile(
+      new URL("../frontend/cypress/fixtures/publicSeo.json", import.meta.url),
+      "utf8",
+    ),
+  );
   const profileStatuses = new Map();
+  let publicSeo = false;
   const server = createServer(async (request, response) => {
     const path = new URL(request.url, url);
-    if (request.method === "POST" && path.pathname === "/__profile-fixture") {
+    if (
+      request.method === "POST" &&
+      ["/__profile-fixture", "/__public-seo-fixture"].includes(path.pathname)
+    ) {
       let raw = "";
       for await (const chunk of request) {
         raw += chunk;
@@ -59,14 +78,33 @@ export async function startArchiveFixture(origin) {
         }
       }
       try {
-        const { id, status } = JSON.parse(raw);
-        if (typeof id !== "string" || ![200, 404, 503].includes(status))
-          throw new Error("Invalid fixture");
-        profileStatuses.set(id, status);
+        const input = JSON.parse(raw);
+        if (path.pathname === "/__public-seo-fixture") {
+          if (typeof input.enabled !== "boolean")
+            throw new Error("Invalid fixture");
+          publicSeo = input.enabled;
+        } else {
+          const { id, status } = input;
+          if (typeof id !== "string" || ![200, 404, 503].includes(status))
+            throw new Error("Invalid fixture");
+          profileStatuses.set(id, status);
+        }
         response.writeHead(204).end();
       } catch {
         response.writeHead(400).end();
       }
+      return;
+    }
+    if (publicSeo && request.method === "GET" && path.pathname === "/dreps") {
+      const page = Number(path.searchParams.get("page") || 1);
+      response.writeHead(200, { "Content-Type": "application/json" });
+      response.end(
+        JSON.stringify({
+          ...directory,
+          data: page === 2 ? directory.page2.data : directory.data,
+          currentPage: page,
+        }),
+      );
       return;
     }
     const profile = path.pathname.match(/^\/dreps\/([^/]+)\/voter$/);
@@ -82,13 +120,17 @@ export async function startArchiveFixture(origin) {
         "Content-Type": "application/json",
       });
       response.end(
-        JSON.stringify({
-          view: id,
-          type: id.startsWith("drep_always_") ? "voting_option" : "drep",
-          active: true,
-          retired: false,
-          metadata: null,
-        }),
+        JSON.stringify(
+          publicSeo && id === seo.lookupId
+            ? seo.profile
+            : {
+                view: id,
+                type: id.startsWith("drep_always_") ? "voting_option" : "drep",
+                active: true,
+                retired: false,
+                metadata: null,
+              },
+        ),
       );
       return;
     }

@@ -31,6 +31,7 @@
     "upload:weblate": "node scripts/weblate/upload-cli.mjs",
     "test:capture-production": "node scripts/weblate/check-production.mjs",
     "test:impact-browser": "node scripts/test-impact-browser.mjs",
+    "test:seo": "sh ../ci/run-public-seo-tests.sh",
     "test:metadata-browser": "node scripts/test-metadata-browser.mjs"
   },
   "dependencies": {
