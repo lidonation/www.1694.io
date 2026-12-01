@@ -7,7 +7,8 @@ for delivered Home, About DReps and CIP-1694. Reuses `publicRouteMetadata`.
 
 - R1: `publicOrigin()` returns `SITE_ORIGIN`, or `https://www.1694.io` when
   unset. Configuration must be an HTTPS origin without credentials, path,
-  query or fragment. Invalid configuration fails closed. Request headers are
+  query or fragment. Invalid configuration fails closed. Configure the same value at build and runtime
+  because static pages pre-render metadata. Request headers are
   never an authority. The locale layout uses this origin as `metadataBase`.
 - R2: `publicRouteMetadata(locale, path, variant?)` remains the single canonical
   writer. Paths are code-owned, locale-prefixed, without trailing slash.
@@ -59,6 +60,7 @@ next-intl routing docs and Next generateMetadata docs (1 December 2026).
 The referenced `.claude/docs` constitution/template and `.spec` are absent in
 this clean release checkout; this scoped spec supplies the testable contract.
 No project wiki has been assumed to override tracked release guidance.
+The question window closed with no overrides; the published defaults apply.
 GitNexus impact requests for proxy/publicRouteMetadata/generateMetadata could
 not resolve symbols; direct source/consumer review is the fallback, not a
 claim of a clean indexed graph. No UI behavior or visual design changes.

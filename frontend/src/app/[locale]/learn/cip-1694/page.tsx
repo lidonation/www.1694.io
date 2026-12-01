@@ -1,7 +1,7 @@
 import { OngoingWorkstreams } from '@/components/learn/OngoingWorkstreams';
 import { workstreams, carriers } from '@/lib/workstreams/content';
 import type { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
+import { editorialMetadata } from '@/lib/editorialMetadata';
 import CipReader from '@/components/1694.io/CipReader';
 import { ConversationHistory } from '@/components/learn/ConversationHistory';
 import { loadHistoryPage } from '@/lib/cip1694/history.server';
@@ -15,8 +15,7 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: 'learn' });
-  return { title: t('cip1694') };
+  return editorialMetadata(locale, 'cip1694');
 }
 
 export default async function Page() {

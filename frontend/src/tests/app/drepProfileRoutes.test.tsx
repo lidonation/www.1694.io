@@ -80,7 +80,7 @@ test.each([
     expect(meta.alternates?.canonical).toBe(
       `https://www.1694.io/en/dreps/${id}${path}`,
     );
-    expect(Object.keys(meta.alternates?.languages ?? {})).toHaveLength(6);
+    expect(meta.alternates?.languages).toBeUndefined();
     expect(meta.robots).toEqual({ index: true, follow: true });
   },
 );

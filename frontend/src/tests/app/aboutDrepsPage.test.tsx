@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { createAgent } from '@ui-sdk/react/agent';
-import Page from '@/app/[locale]/dreps/page';
+import Page from '@/components/learn/AboutDreps';
 import { expectNoAxeViolations } from '../components/ui/helpers';
 import en from '../../../messages/en.json';
 import de from '../../../messages/de.json';

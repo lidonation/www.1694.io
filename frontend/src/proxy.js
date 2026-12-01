@@ -6,6 +6,11 @@ import { localeRedirectScript } from '@/i18n/redirect';
 import english from '../messages/en.json';
 import { profileRouteResponse } from '@/lib/profileRoute';
 import { drepSiblingRoutes } from '@/lib/profileTabs';
+import {
+  publicRouteMetadata,
+  publicRouteLanguages,
+} from '@/lib/publicMetadata';
+import { directoryCanonical, parseDirectoryState } from '@/lib/directory';
 
 const handleLocale = createMiddleware(routing);
 
@@ -59,7 +64,37 @@ async function profileResponse(request, parts) {
   }
 }
 
-export default function proxy(request) {
+function qualifyAlternates(response, request, parts) {
+  // next-intl knows locale syntax, not whether a translated public page exists.
+  response.headers.delete('link');
+  const path = parts.length === 1 ? '/' : `/${parts.slice(1).join('/')}`;
+  if (response.status !== 200 || !publicRouteLanguages(path).length)
+    return response;
+  let variant;
+  if (path === '/dreps/list') {
+    const params = {};
+    for (const [key, value] of request.nextUrl.searchParams) {
+      if (!(key in params)) params[key] = value;
+    }
+    variant = directoryCanonical(parseDirectoryState(params));
+  }
+  const metadata = publicRouteMetadata(parts[0], path, variant);
+  const languages = metadata.alternates?.languages;
+  if (languages) {
+    response.headers.set(
+      'link',
+      Object.entries(languages)
+        .map(
+          ([language, url]) =>
+            `<${url}>; rel="alternate"; hreflang="${language}"`,
+        )
+        .join(', '),
+    );
+  }
+  return response;
+}
+
+export default async function proxy(request) {
   const { pathname, search } = request.nextUrl;
   if (
     /^\/(api|_next|static)(\/|$)/.test(pathname) ||
@@ -76,9 +111,13 @@ export default function proxy(request) {
       parts[2] &&
       !drepSiblingRoutes.includes(parts[2])
     ) {
-      return profileResponse(request, parts);
+      return qualifyAlternates(
+        await profileResponse(request, parts),
+        request,
+        parts,
+      );
     }
-    return handleLocale(request);
+    return qualifyAlternates(handleLocale(request), request, parts);
   }
 
   const fallback = `/${locales.defaultLocale}${pathname}${search}`.replace(

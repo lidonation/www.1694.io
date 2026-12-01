@@ -113,3 +113,62 @@ test.each([
     expect(response.status).not.toBe(503);
   },
 );
+
+test.each(['/en', '/de/dreps', '/en/dreps/list?page=3&utm_source=test'])(
+  'eligible %s advertises only trusted reciprocal canonical HTTP alternates',
+  async (path) => {
+    vi.stubEnv('SITE_ORIGIN', 'https://canonical.example');
+    const response = await proxy(
+      new NextRequest(`https://untrusted.invalid${path}`, {
+        headers: {
+          'x-forwarded-host': 'poisoned.invalid',
+          'x-forwarded-proto': 'http',
+        },
+      }),
+    );
+    const link = response.headers.get('link');
+    expect(link).toContain('https://canonical.example/en');
+    expect(link).toContain('https://canonical.example/de');
+    expect(link).not.toContain('untrusted.invalid');
+    expect(link).not.toContain('poisoned.invalid');
+    expect(link).not.toContain('utm_source');
+    if (path.includes('page=3'))
+      expect(link).toContain('/de/dreps/list?page=3');
+  },
+);
+
+test('en and de HTTP alternatives are reciprocal', async () => {
+  const headers = await Promise.all(
+    ['en', 'de'].map(async (locale) =>
+      (
+        await proxy(new NextRequest(`https://host.invalid/${locale}/dreps`))
+      ).headers.get('link'),
+    ),
+  );
+  expect(headers[0]).toBeTruthy();
+  expect(headers[0]).toEqual(headers[1]);
+});
+
+test.each([
+  '/en/learn/cip-1694',
+  '/de/learn/cardano-governance-constitution',
+  '/en/analytics',
+  '/en/cardano-governance-pulse',
+  '/en/not-a-route',
+  '/en/dreps/notes',
+  '/en/dreps/workflow/profile/new',
+  '/en/dreps/drep_always_abstain',
+  '/en/dreps/list?s=Alice&page=2',
+  '/en/dreps/list?on_chain=inactive',
+  '/en/dreps/list?sort=votes&order=asc',
+])(
+  'unverified, placeholder, missing or noindex route %s has no HTTP language inventory',
+  async (path) => {
+    const response = await proxy(
+      new NextRequest(`https://untrusted.invalid${path}`, {
+        headers: { rsc: '1' },
+      }),
+    );
+    expect(response.headers.get('link')).toBeNull();
+  },
+);
