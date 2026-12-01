@@ -6,11 +6,11 @@ import { SERVER_NOTES_PAGES } from '@/services/requests/getProfileNotes';
 import { beforeEach, expect, test, vi } from 'vitest';
 import ProfileNotesPage, {
   generateMetadata as notesMetadata,
-} from '@/app/[locale]/dreps/[drepid]/notes/page';
-import { generateMetadata as profileMetadata } from '@/app/[locale]/dreps/[drepid]/layout';
-import { generateMetadata as timelineMetadata } from '@/app/[locale]/dreps/[drepid]/timeline/layout';
-import { generateMetadata as votesMetadata } from '@/app/[locale]/dreps/[drepid]/votes/layout';
-import { generateMetadata as delegatorsMetadata } from '@/app/[locale]/dreps/[drepid]/delegators/layout';
+} from '@/app/[locale]/dreps/[drepid]/(profile)/notes/page';
+import { generateMetadata as profileMetadata } from '@/app/[locale]/dreps/[drepid]/(profile)/layout';
+import { generateMetadata as timelineMetadata } from '@/app/[locale]/dreps/[drepid]/(profile)/timeline/layout';
+import { generateMetadata as votesMetadata } from '@/app/[locale]/dreps/[drepid]/(profile)/votes/layout';
+import { generateMetadata as delegatorsMetadata } from '@/app/[locale]/dreps/[drepid]/(profile)/delegators/layout';
 import { ComingLater } from '@/components/layout/ComingLater';
 import type { PublicDRepResult } from '@/services/requests/getPublicDRep';
 import en from '../../../messages/en.json';

@@ -1,4 +1,5 @@
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -117,7 +118,9 @@ test('loads older notes without adding history entries and announces and focuses
   expect(screen.getAllByRole('article')).toHaveLength(10);
   expect(controls.fetch.mock.calls[0].slice(0, 3)).toEqual([7, '24', 'omit']);
   const next = notesPage(23, 10, '14', 33);
-  resolve({ ...next, numbers: { ...next.numbers!, reactionCount: 99 } });
+  await act(async () => {
+    resolve({ ...next, numbers: { ...next.numbers!, reactionCount: 99 } });
+  });
   expect((await screen.findAllByText('Showing 20 of 33'))[0]).toBeVisible();
   expect(
     within(screen.getByRole('region', { name: 'Notes in numbers' })).getByText(
@@ -130,7 +133,9 @@ test('loads older notes without adding history entries and announces and focuses
   expect(window.location.search).toBe('?page=2');
   fireEvent.click(screen.getByRole('link', { name: 'Show older notes' }));
   expect(screen.getByRole('status')).toBeEmptyDOMElement();
-  resolve(notesPage(13, 10, '4', 33));
+  await act(async () => {
+    resolve(notesPage(13, 10, '4', 33));
+  });
   expect((await screen.findAllByText('Showing 30 of 33'))[0]).toBeVisible();
   expect(screen.getByRole('article', { name: 'Note 13' })).toHaveFocus();
   expect(screen.getByRole('status')).toHaveTextContent('10 older notes added.');

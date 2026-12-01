@@ -3,6 +3,7 @@
   "analytics/page.tsx",
   "cardano-governance-pulse/page.tsx",
   "dreps/[drepid]/delegators/page.tsx",
+  "dreps/[drepid]/notes/[noteid]/page.tsx",
   "dreps/[drepid]/notes/page.tsx",
   "dreps/[drepid]/page.tsx",
   "dreps/[drepid]/timeline/page.tsx",

@@ -9,9 +9,12 @@ const files = readdirSync(root, { recursive: true }) as string[];
 const read = (file: string) => readFileSync(resolve(root, file), 'utf8');
 
 test('every production page is covered by the shell browser route matrix', () => {
-  expect(files.filter((file) => /(^|\/)page\.tsx$/.test(file)).sort()).toEqual(
-    routes,
-  );
+  expect(
+    files
+      .filter((file) => /(^|\/)page\.tsx$/.test(file))
+      .map((file) => file.replace(/\([^/]+\)\//g, ''))
+      .sort(),
+  ).toEqual(routes);
 });
 
 test('only the server locale layout mounts the shell', () => {

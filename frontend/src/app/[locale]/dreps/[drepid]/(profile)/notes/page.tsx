@@ -1,5 +1,5 @@
 import { NextIntlClientProvider } from 'next-intl';
-import profileNotes from '../../../../../../messages/profile-notes.en.json';
+import profileNotes from '../../../../../../../messages/profile-notes.en.json';
 import { ProfileNotesTab } from '@/components/dreps/notes/ProfileNotesTab';
 import { profileDisplayName } from '@/lib/drepDisplay';
 import {

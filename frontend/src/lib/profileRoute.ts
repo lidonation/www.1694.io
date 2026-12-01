@@ -80,6 +80,7 @@ export async function profileRouteResponse(
     drepSiblingRoutes.includes(parts[2])
   )
     return null;
+  if (parts.length === 5 && parts[3] === 'notes') return null;
   const id = profileLookupId(parts[2]);
   if (!id) return failure(404);
   if (isVotingOptionView(id) && ['votes', 'notes'].includes(parts[3])) {

@@ -125,3 +125,15 @@ test('lookup: false skips the upstream read but keeps offline checks', async () 
   ).toBe(404);
   expect(fetch).not.toHaveBeenCalled();
 });
+
+test('note-detail addresses defer invalid/missing author handling to the uniform note boundary', async () => {
+  const fetch = vi.fn();
+  vi.stubGlobal('fetch', fetch);
+  for (const author of [id, 'not-a-drep', 'drep_always_abstain'])
+    expect(
+      await profileRouteResponse(
+        new URL(`https://1694.io/en/dreps/${author}/notes/8`),
+      ),
+    ).toBeNull();
+  expect(fetch).not.toHaveBeenCalled();
+});
