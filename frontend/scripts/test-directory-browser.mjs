@@ -1,3 +1,4 @@
+import { captureOptions } from './weblate/browser-options.mjs';
 import assert from 'node:assert/strict';
 import { cpSync, readFileSync } from 'node:fs';
 import { spawn } from 'node:child_process';
@@ -426,13 +427,21 @@ try {
   console.log(
     'PASS script-stripped public GET: English/German names, profile links, metadata, honest outage, and canonical/robots per list variant with its state in the HTML',
   );
-  const result = await require('cypress').run({
-    configFile: 'cypress.directory.config.ts',
-    browser: process.env.CYPRESS_BROWSER || 'electron',
-    ...(process.env.DIRECTORY_SPEC ? { spec: process.env.DIRECTORY_SPEC } : {}),
-    config: { baseUrl: base, video: false, retries: 0 },
-    env: {},
-  });
+  const result = await require('cypress').run(
+    captureOptions(
+      'directory',
+      {
+        configFile: 'cypress.directory.config.ts',
+        browser: process.env.CYPRESS_BROWSER || 'electron',
+        ...(process.env.DIRECTORY_SPEC
+          ? { spec: process.env.DIRECTORY_SPEC }
+          : {}),
+        config: { baseUrl: base, video: false, retries: 0 },
+        env: {},
+      },
+      env.NEXT_PUBLIC_BASE_URL_API,
+    ),
+  );
   if (
     result.status === 'failed' ||
     result.totalFailed > 0 ||

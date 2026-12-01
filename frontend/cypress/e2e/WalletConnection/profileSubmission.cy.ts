@@ -5,6 +5,7 @@ import {
   setThemePreference,
   stubDRepSession,
 } from '../../support/accountFixtures';
+const capture = Cypress.expose('weblateCapture') === true;
 const api = () => Cypress.expose('backendUrl');
 const hash = 'a'.repeat(64);
 const metadataHash = 'b'.repeat(64);
@@ -60,8 +61,8 @@ describe('Profile operation receipts', () => {
       .and('include', '/step4');
     cy.contains('a', 'Back to editing').should('be.visible');
   });
-  for (const width of [375, 768, 1280, 1536])
-    for (const theme of ['light', 'dark']) {
+  for (const width of capture ? [375, 1280] : [375, 768, 1280, 1536])
+    for (const theme of capture ? ['light'] : ['light', 'dark']) {
       it(`reconciles one original hash without duplicates at ${width} ${theme}`, () => {
         cy.viewport(width, 1000);
         let confirmed = false;
@@ -81,6 +82,7 @@ describe('Profile operation receipts', () => {
         ).as('profile');
         visit('submitted', theme);
         cy.contains('h1', 'Profile update submitted').should('be.visible');
+        if (capture) cy.weblate('profile-submitted');
         cy.wait('@chain');
         cy.contains('a', 'Try again').should('not.exist');
         cy.contains('button', 'Submit again').should('not.exist');
@@ -115,14 +117,17 @@ describe('Profile operation receipts', () => {
           expect(doc.documentElement.scrollWidth).to.be.at.most(width),
         );
         cy.scrollTo('top');
-        cy.screenshot(`profile-operation-confirmed-${width}-${theme}`, {
-          capture: 'viewport',
-        });
+        if (capture) cy.weblate('profile-confirmed-indexing');
+        else
+          cy.screenshot(`profile-operation-confirmed-${width}-${theme}`, {
+            capture: 'viewport',
+          });
         cy.then(() => {
           indexed = true;
         });
         cy.contains('button', 'Refresh').click();
         cy.contains('h1', /^Profile updated$/).should('be.visible');
+        if (capture) cy.weblate('profile-updated');
         cy.contains('button', 'Check status').should('not.exist');
         cy.get('[data-profile-operation]').should(
           'have.attr',

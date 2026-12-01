@@ -494,6 +494,7 @@ test_shared_gateway:
     - python3 ci/tests/browser-ci.test.py
     - python3 ci/tests/image-builds.test.py
     - python3 ci/tests/frontend-checks.test.py
+    - python3 ci/tests/weblate-screenshots.test.py
     - python3 ci/tests/cardano-fallback.test.py
     - python3 ci/tests/chart-gateway.test.py
     - python3 ci/tests/chart-probe-guard.test.py
@@ -577,3 +578,40 @@ test_frontend_unit:
     - npm install -g pnpm@12.21.0
     - pnpm --dir frontend install --frozen-lockfile --store-dir "$CI_PROJECT_DIR/.pnpm-store"
     - pnpm --dir frontend test --maxWorkers=6
+
+# Human-triggered after a release build, never from an MR or an unprotected ref.
+weblate_screenshots:
+  interruptible: false
+  stage: test
+  image:
+    name: cypress/included:cypress-16.3.0-node-26.13.1-chrome-157.0.8103.50-1-ff-160.0-edge-157.0.4341.46-1
+    entrypoint: [""]
+  services: []
+  before_script: []
+  dependencies: []
+  needs: [build_frontend]
+  resource_group: weblate-interface-screenshots
+  timeout: 45m
+  variables:
+    GIT_DEPTH: "0"
+    WEBLATE_API_URL: https://translate.2lovelaces.com/api/
+    CYPRESS_BROWSER: chrome
+    CHROME_BIN: /usr/bin/google-chrome
+    NODE_OPTIONS: --max-old-space-size=6144
+  script:
+    - test -n "$WEBLATE_TOKEN" && test -n "$WEBLATE_API_URL"
+    - env -u WEBLATE_TOKEN npm install -g pnpm@12.21.0
+    - env -u WEBLATE_TOKEN pnpm --dir frontend install --frozen-lockfile
+    - env -u WEBLATE_TOKEN pnpm --dir frontend capture:weblate
+    - env -u WEBLATE_TOKEN -u WEBLATE_CAPTURE pnpm --dir frontend build
+    - env -u WEBLATE_TOKEN pnpm --dir frontend test:capture-production
+    - pnpm --dir frontend upload:weblate
+  artifacts:
+    when: always
+    paths:
+      - frontend/weblate-captures/
+    expire_in: 1 week
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "release/2.0.0" && $CI_COMMIT_REF_PROTECTED == "true" && $DEPLOY_WEBSITE == "true"'
+      when: manual
+      allow_failure: true

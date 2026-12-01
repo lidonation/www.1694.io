@@ -45,3 +45,6 @@ cypress/screenshots/*
 /.cache/
 
 /cypress/results/directory-preview/
+
+# Running-site translation captures are CI artefacts, not source.
+/weblate-captures/

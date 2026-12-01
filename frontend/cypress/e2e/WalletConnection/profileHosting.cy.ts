@@ -7,6 +7,7 @@ import {
   stubDRepSession,
 } from '../../support/accountFixtures';
 import { PROFILE_LIMITS } from '../../../src/tests/fixtures/profileLimits';
+const capture = Cypress.expose('weblateCapture') === true;
 const api = () => Cypress.expose('backendUrl');
 const hosting = '/en/dreps/workflow/profile/update/hosting';
 function setup(theme = 'light') {
@@ -55,8 +56,8 @@ function url(value: string) {
   cy.get('input[type=url]').clear().type(value);
 }
 describe('Profile hosting with isolated API', () => {
-  for (const width of [320, 375, 768, 1024, 1280])
-    for (const theme of ['light', 'dark']) {
+  for (const width of capture ? [375, 1280] : [320, 375, 768, 1024, 1280])
+    for (const theme of capture ? ['light'] : ['light', 'dark']) {
       it(`self-host outcomes and exact download at ${width} in ${theme}`, () => {
         cy.viewport(width, 900);
         setup(theme);
@@ -93,6 +94,7 @@ describe('Profile hosting with isolated API', () => {
         cy.intercept('POST', `${api()}/dreps/metadata/validate`, (req) =>
           req.reply(outcomes.shift()!),
         ).as('check');
+        let errorState = 0;
         for (const message of [
           'File does not match.',
           'The address cannot be reached.',
@@ -101,6 +103,7 @@ describe('Profile hosting with isolated API', () => {
           cy.contains('button', 'Check URL').click();
           cy.wait('@check');
           cy.contains('[role=status]', message).should('be.visible');
+          if (capture) cy.weblate(`profile-hosting-error-${errorState++}`);
           cy.contains('button', 'Continue to signing').should('be.disabled');
         }
         cy.contains('button', 'Check URL').click();
@@ -113,9 +116,11 @@ describe('Profile hosting with isolated API', () => {
         cy.document().should((doc) =>
           expect(doc.documentElement.scrollWidth).to.be.at.most(width),
         );
-        cy.screenshot(`profile-hosting-${width}-${theme}`, {
-          capture: 'fullPage',
-        });
+        if (capture) cy.weblate('profile-hosting-url-changed');
+        else
+          cy.screenshot(`profile-hosting-${width}-${theme}`, {
+            capture: 'fullPage',
+          });
       });
     }
   it('IPFS uploads the exact file once, and Continue shows signing details without sending', () => {
