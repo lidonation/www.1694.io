@@ -7,7 +7,8 @@ import type {
 import { HttpException, Injectable, NotFoundException } from '@nestjs/common';
 import { z } from 'zod';
 import { BlockfrostService } from 'src/blockfrost/blockfrost.service';
-import { getNoteReadDecision } from './note-visibility';
+import { getNoteReadDecision, resolveNoteReader } from './note-visibility';
+import type { EntityManager } from 'typeorm';
 import { createNoteDto, UpdateNoteDto } from 'src/dto';
 import { CommentRepository } from 'src/repository/voltaire/comment.repository';
 import { NoteRepository } from 'src/repository/voltaire/note.repository';
@@ -22,8 +23,8 @@ export class NoteService {
     private readonly blockfrostService: BlockfrostService,
   ) {}
 
-  private resolveReader(stakeKey?: string) {
-    return this.noteRepository.resolveReader(stakeKey, async () => {
+  resolveReader(stakeKey?: string, manager?: EntityManager) {
+    const delegation = async () => {
       let account: unknown;
       try {
         account = await this.blockfrostService.getStakeAddressInfo(stakeKey);
@@ -35,7 +36,10 @@ export class NoteService {
       }
       return z.object({ drep_id: z.string().min(1).nullable() }).parse(account)
         .drep_id;
-    });
+    };
+    return manager
+      ? resolveNoteReader(manager, stakeKey, delegation)
+      : this.noteRepository.resolveReader(stakeKey, delegation);
   }
 
   async getProfileNotes(

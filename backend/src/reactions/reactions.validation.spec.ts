@@ -31,9 +31,11 @@ describe('ReactionsController request validation', () => {
   };
 
   beforeAll(async () => {
-    app = await createValidationTestApp(ReactionsController, [
-      { provide: ReactionsService, useValue: reactionsService },
-    ]);
+    app = await createValidationTestApp(
+      ReactionsController,
+      [{ provide: ReactionsService, useValue: reactionsService }],
+      { stakeKey: 'stake-session' },
+    );
   });
   afterAll(() => app.close());
   beforeEach(() => vi.clearAllMocks());
@@ -50,7 +52,7 @@ describe('ReactionsController request validation', () => {
         4,
         'note',
         'thumbsup',
-        'stake_test1uq',
+        'stake-session',
       );
     },
   );
@@ -59,7 +61,7 @@ describe('ReactionsController request validation', () => {
     ['type', { ...reaction, type: 'heart' }],
     ['parentId', { ...reaction, parentId: 'four' }],
     ['parentEntity', { ...reaction, parentEntity: 'drep' }],
-    ['voter', { ...reaction, voter: '' }],
+    ['parentId', { ...reaction, parentId: 2147483648 }],
   ])('rejects a bad %s', async (path, body) => {
     const res = await http().post('/reactions/add').send(body).expect(400);
     expectValidationError(res.body, 'body', path);

@@ -1,37 +1,66 @@
-import { Body, Controller, Post, UseGuards } from '@nestjs/common';
-import { createReactionSchema } from 'src/dto/createReactionDto';
-import type { createReactionDto } from 'src/dto/createReactionDto';
+import {
+  Body,
+  Controller,
+  Get,
+  Header,
+  Param,
+  Post,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
+import type { Request } from 'express';
+import type { Signature } from '../entities/signatures.entity';
+import { createReactionSchema } from '../dto/createReactionDto';
+import type { createReactionDto } from '../dto/createReactionDto';
 import { ReactionsService } from './reactions.service';
-import { JwtAuthGuard } from 'src/auth/guards/jwt.guard';
-import { ZodValidationPipe } from 'src/common/validation';
+import { JwtAuthGuard } from '../auth/guards/jwt.guard';
+import { OptionalJwtAuthGuard } from '../auth/guards/optional-jwt.guard';
+import { ZodValidationPipe } from '../common/validation';
+import { commentParentParamsSchema } from '../comments/comments.schemas';
+import type { CommentParentParams } from '../comments/comments.schemas';
 
-@UseGuards(JwtAuthGuard)
 @Controller('reactions')
 export class ReactionsController {
   constructor(private reactionsService: ReactionsService) {}
-  @Post('add')
-  async createReaction(
-    @Body(new ZodValidationPipe(createReactionSchema))
-    reactionBody: createReactionDto,
+  @Get(':parentId/:parentEntity')
+  @UseGuards(OptionalJwtAuthGuard)
+  @Header('Cache-Control', 'private, no-store')
+  @Header('Vary', 'Cookie')
+  getReactions(
+    @Param(new ZodValidationPipe(commentParentParamsSchema))
+    { parentId, parentEntity }: CommentParentParams,
+    @Req() req: Request & { user?: Signature },
   ) {
-    return this.reactionsService.insertReaction(
-      reactionBody.parentId,
-      reactionBody.parentEntity,
-      reactionBody.type,
-      reactionBody.voter,
+    return this.reactionsService.getReactions(
+      parentId,
+      parentEntity,
+      req.user?.stakeKey,
     );
   }
-
+  @Post('add')
+  @UseGuards(JwtAuthGuard)
+  createReaction(
+    @Body(new ZodValidationPipe(createReactionSchema)) body: createReactionDto,
+    @Req() req: Request & { user: Signature },
+  ) {
+    return this.reactionsService.insertReaction(
+      body.parentId,
+      body.parentEntity,
+      body.type,
+      req.user.stakeKey,
+    );
+  }
   @Post('remove')
-  async removeReaction(
-    @Body(new ZodValidationPipe(createReactionSchema))
-    reactionBody: createReactionDto,
+  @UseGuards(JwtAuthGuard)
+  removeReaction(
+    @Body(new ZodValidationPipe(createReactionSchema)) body: createReactionDto,
+    @Req() req: Request & { user: Signature },
   ) {
     return this.reactionsService.removeReaction(
-      reactionBody.parentId,
-      reactionBody.parentEntity,
-      reactionBody.type,
-      reactionBody.voter,
+      body.parentId,
+      body.parentEntity,
+      body.type,
+      req.user.stakeKey,
     );
   }
 }

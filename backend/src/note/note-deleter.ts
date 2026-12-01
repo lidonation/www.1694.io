@@ -10,16 +10,6 @@ export const noteUnavailable = () =>
     delegationCheckFailed: false,
   });
 
-/**
- * The NoteDeletionIntegrity child guard rejects comment/reaction/attachment
- * writes under a removed note with 23503; answer those with the uniform 404.
- */
-export function rethrowRemovedNote(error: unknown): never {
-  if ((error as { code?: string } | null)?.code === '23503')
-    throw noteUnavailable();
-  throw error;
-}
-
 /** Only an explicit, owner-confirmed DELETE may call this transaction. */
 export async function deleteNote(
   db: DataSource,

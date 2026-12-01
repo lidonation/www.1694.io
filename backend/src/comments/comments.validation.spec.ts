@@ -29,7 +29,7 @@ describe('CommentsController request validation', () => {
     app = await createValidationTestApp(
       CommentsController,
       [{ provide: CommentsService, useValue: commentsService }],
-      { stakeKey: 'session-stake' },
+      { stakeKey: 'stake-session' },
     );
   });
   afterAll(() => app.close());
@@ -37,7 +37,12 @@ describe('CommentsController request validation', () => {
 
   it('GET /comments/:parentId/:parentEntity parses the id', async () => {
     await http().get('/comments/12/note').expect(200);
-    expect(commentsService.getComments).toHaveBeenCalledWith(12, 'note');
+    expect(commentsService.getComments).toHaveBeenCalledWith(
+      12,
+      'note',
+      undefined,
+      { offset: 0, limit: 10 },
+    );
   });
 
   it.each([
@@ -65,17 +70,13 @@ describe('CommentsController request validation', () => {
       7,
       'comment',
       'Agreed',
-      'session-stake',
-      'note',
-      3,
+      'stake-session',
     );
   });
 
   it.each([
     ['comment', { ...reply, comment: '  ' }],
-    ['voter', { ...reply, voter: undefined }],
-    ['rootEntity', { ...reply, rootEntity: 'drep' }],
-    ['rootEntityId', { ...reply, rootEntityId: 'x' }],
+    ['comment', { ...reply, comment: undefined }],
   ])('POST .../add rejects a bad %s', async (path, body) => {
     const res = await http()
       .post('/comments/7/note/add')
@@ -85,21 +86,21 @@ describe('CommentsController request validation', () => {
     expect(commentsService.insertComment).not.toHaveBeenCalled();
   });
 
-  it('POST .../remove validates the body', async () => {
+  it('POST .../remove validates the response id, ignoring identity hints', async () => {
     await http()
       .post('/comments/7/note/remove')
-      .send({ comment: 'x', voter: 'v' })
+      .send({ id: 9, voter: 'v', comment: 'x' })
       .expect(201);
     expect(commentsService.removeComment).toHaveBeenCalledWith(
       7,
       'note',
-      'x',
-      'session-stake',
+      9,
+      'stake-session',
     );
     const res = await http()
       .post('/comments/7/note/remove')
-      .send({ comment: 'x' })
+      .send({ comment: 'x', voter: 'v' })
       .expect(400);
-    expectValidationError(res.body, 'body', 'voter');
+    expectValidationError(res.body, 'body', 'id');
   });
 });

@@ -10,6 +10,8 @@ import { AttachmentController } from './attachment.controller';
 import { AttachmentService } from './attachment.service';
 import { CommentsController } from '../comments/comments.controller';
 import { CommentsService } from '../comments/comments.service';
+import { InteractionService } from '../interactions/interactions.service';
+import { InteractionRateLimits1796156000000 } from '../migrations/1796156000000-InteractionRateLimits';
 import {
   checkNoteUploads,
   bindNoteUploads,
@@ -56,16 +58,13 @@ describe.skipIf(!process.env.UPLOADS_TEST_DATABASE_URL)(
           filename: 'chart.png',
           contentType: 'text/html',
         });
-    const notes = { updateTimestamp: vi.fn(() => Promise.resolve()) };
     const commentsService = () =>
       new CommentsService(
-        null!,
-        notes as never,
-        null!,
-        {} as never,
-        db,
-        access as unknown as UploadAccess,
-        new ConfigService({ PUBLIC_API_ORIGIN: 'https://api.1694.io' }),
+        new InteractionService(
+          db,
+          { resolveReader: (stake?: string) => access.reader(stake) } as never,
+          new ConfigService({ PUBLIC_API_ORIGIN: 'https://api.1694.io' }),
+        ),
       );
     const schema = `uploads_${randomUUID().replaceAll('-', '')}`;
     const objects = new Map<string, Buffer>();
@@ -116,8 +115,10 @@ describe.skipIf(!process.env.UPLOADS_TEST_DATABASE_URL)(
       }).initialize();
       await db.query(`CREATE TABLE drep (id serial PRIMARY KEY,"deletedAt" timestamp);
   CREATE TABLE signature (id int PRIMARY KEY,"drepId" int,"voterId" text,drep_bech32 text,"stakeKey" text);
-  CREATE TABLE note (id serial PRIMARY KEY,"drepId" int,visibility text,"deletedAt" timestamp, attachments jsonb DEFAULT '[]');
-  CREATE TABLE comment (id serial PRIMARY KEY,"parentId" int,"parentEntity" text,voter text,content text,"deletedAt" timestamp);
+  CREATE TABLE note (id serial PRIMARY KEY,"drepId" int,"authorId" int,visibility text,"createdAt" timestamp DEFAULT now(),"updatedAt" timestamp,"deletedAt" timestamp, attachments jsonb DEFAULT '[]');
+  CREATE TABLE comment (id serial PRIMARY KEY,"parentId" int,"parentEntity" text,voter text,content text,"createdAt" timestamp DEFAULT now(),"deletedAt" timestamp);
+  CREATE TABLE reaction (id serial PRIMARY KEY,"parentId" int,"parentEntity" text,type text,voter text,"createdAt" timestamp DEFAULT now(),"deletedAt" timestamp,UNIQUE(voter,type,"parentId","parentEntity"));
+  CREATE TABLE notification (id serial PRIMARY KEY,title text,message text,type text,recipient text,"sourceNoteId" int);
   CREATE TABLE attachment (id serial PRIMARY KEY,name text UNIQUE NOT NULL,url bytea NOT NULL,parententity text,parentid int,"noteId" int,"commentId" int,"drepId" int,"attachmentType" text,"createdAt" timestamp DEFAULT now(),"updatedAt" timestamp DEFAULT now(),"deletedAt" timestamp);
   INSERT INTO note (id,"drepId",visibility) VALUES (10,1,'delegators');
   INSERT INTO attachment (name,url,parententity,parentid,"attachmentType") VALUES ('old.png',decode('89504e470d0a1a0a','hex'),'note',10,'png'),('orphan.png',decode('89504e470d0a1a0a','hex'),'drep',1,'png');`);
@@ -144,6 +145,7 @@ describe.skipIf(!process.env.UPLOADS_TEST_DATABASE_URL)(
         )[0].attachments,
       ).toEqual([]);
       await migration.up(runner);
+      await new InteractionRateLimits1796156000000().up(runner);
       await runner.release();
       uploads = new GuardedUploadsService(
         db,
@@ -192,7 +194,7 @@ describe.skipIf(!process.env.UPLOADS_TEST_DATABASE_URL)(
       objects.clear();
       vi.clearAllMocks();
       access.reader.mockImplementation(accessReader);
-      await db.query(`TRUNCATE attachment,upload_event,upload_object_delete,comment,note,signature,drep RESTART IDENTITY;
+      await db.query(`TRUNCATE attachment,upload_event,upload_object_delete,comment,reaction,notification,interaction_rate_event,note,signature,drep RESTART IDENTITY;
   INSERT INTO drep VALUES (1,NULL),(2,NULL);
   INSERT INTO signature VALUES (1,1,'voter1','drep1','stake1'),(4,2,'voter4','drep2','stake4'),(2,NULL,NULL,NULL,'stake2'),(3,NULL,NULL,NULL,'stake3');
   INSERT INTO note (id,"drepId",visibility) VALUES (10,1,'delegators'),(11,1,'everyone'),(12,1,'myself'),(13,2,'everyone');`);
@@ -621,18 +623,22 @@ describe.skipIf(!process.env.UPLOADS_TEST_DATABASE_URL)(
         attachments: [a.id],
         uploads: [{ id: a.id, publicId: a.publicId, url: a.url }],
       });
-      expect(notes.updateTimestamp).toHaveBeenCalledExactlyOnceWith(10);
+      expect(
+        await rows(
+          'SELECT id FROM note WHERE id=10 AND "updatedAt" IS NOT NULL',
+        ),
+      ).toHaveLength(1);
       const responseId = Number(result.body.id);
       await http()
         .post('/comments/10/note/remove')
         .set('Cookie', cookie(3))
-        .send({ comment: `![own](${a.url})`, voter: 'stake2' })
-        .expect(201);
+        .send({ id: responseId, voter: 'stake2' })
+        .expect(404);
       expect(await responseUploadIds(db.manager, responseId)).toEqual([a.id]);
       await http()
         .post('/comments/10/note/remove')
         .set('Cookie', cookie(2))
-        .send({ comment: `![own](${a.url})`, voter: 'stake3' })
+        .send({ id: responseId, voter: 'stake3' })
         .expect(201);
       await uploads.cleanup();
       expect(objects.size).toBe(0);

@@ -1,5 +1,5 @@
 import { Logger } from '@nestjs/common';
-import type { DataSource } from 'typeorm';
+import type { DataSource, EntityManager } from 'typeorm';
 import { drepIdAliasKey } from '../governance/drep-stake.util';
 import { ownedProfileIds } from '../common/profile-owner';
 import type { NoteReader } from './note-access.types';
@@ -49,7 +49,7 @@ export function noteVisibilityPredicate(reader: NoteReader, alias = 'note') {
 
 /** Re-read claims and delegation. Notes supply a live lookup; the timeline retains its indexed source. */
 export async function resolveNoteReader(
-  db: DataSource,
+  db: DataSource | EntityManager,
   sessionStakeKey?: string,
   currentDelegation?: () => Promise<string | null>,
 ): Promise<NoteReader> {
@@ -94,7 +94,7 @@ export async function resolveNoteReader(
 
 /** Backward-compatible timeline contract; permission is still decided by the shared matrix. */
 export async function resolveNoteVisibility(
-  db: DataSource,
+  db: DataSource | EntityManager,
   drepIds: string[],
   sessionStakeKey?: string,
 ): Promise<string[]> {
