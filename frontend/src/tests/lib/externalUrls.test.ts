@@ -5,6 +5,7 @@ import {
   externalUrl,
   governanceActionLinks,
   explorerDestination,
+  isMainnetUrl,
 } from '@/lib/external/urls';
 import { externalConfig } from '@/lib/external/config';
 import type { Explorer, ExplorerKind, Network } from '@/lib/external/types';
@@ -183,4 +184,32 @@ test('GovTool-only handoffs are marked and the default internal view is canonica
     ...Buffer.from(hash, 'hex'),
     17,
   ]);
+});
+
+describe('isMainnetUrl', () => {
+  test('matches every configured mainnet hostname exactly', () => {
+    const hosts = [
+      externalConfig.govtool.mainnet,
+      ...explorers.map((name) => externalConfig.explorers[name].hosts.mainnet),
+    ];
+    for (const host of hosts) expect(isMainnetUrl(`${host}/x`)).toBe(true);
+    for (const network of ['preview'] as const) {
+      expect(isMainnetUrl(externalConfig.govtool[network])).toBe(false);
+      for (const name of explorers)
+        expect(
+          isMainnetUrl(externalConfig.explorers[name].hosts[network]),
+        ).toBe(false);
+    }
+  });
+
+  test('rejects lookalikes and invalid input without throwing', () => {
+    for (const url of [
+      'https://notgov.tools/a',
+      'https://gov.tools.example.com/a',
+      'https://gov.tools@example.com/a',
+      '/gov.tools/a',
+      'not a URL',
+    ])
+      expect(isMainnetUrl(url)).toBe(false);
+  });
 });
