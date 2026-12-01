@@ -8,6 +8,8 @@ This document tracks the iterative loops of Spec-Driven Development for the 1694
 
 ### In Progress
 
+- **Bare locale outcomes (#429)**: Non-indexable cookie-free chooser for known paths, real missing-route/profile statuses and production response/browser regressions implemented for release review. Not deployed. See [localization contract](localization.md#missing-routes-and-maintenance-429).
+
 - **Automatic Impact actions (#457)**: Read-only counted-action rows, shared cast/count pagination, separate option summary and null vote provenance implemented for release review. UI adoption/strings remain #333 and governance/live checks remain #466/#455. Not deployed. See [integration record](implementation/457-automatic-impact-actions.md).
 
 - **Home recent activity (#450)**: Shared Timeline entries, seven-item public SSR/hydration, sticky epoch headings, accessible DRep identity and 17 responsive browser journeys implemented for release review. No paging, deployment or merge. See [integration record](implementation/450-home-timeline.md).
