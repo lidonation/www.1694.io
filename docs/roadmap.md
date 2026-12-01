@@ -12,6 +12,8 @@ This document tracks the iterative loops of Spec-Driven Development for the 1694
 
 - **Preview governance reconciliation (#466, blocked evidence)**: Five cast-record sets match GovTool, but eligibility totals, numeric tallies, changed-delegation Impact, the 24-hour reread and ledger sign-off remain unverified. The 24-cell handoff table retains failed/blocked destinations. No runtime fix or deployment; keep acceptance open. See [verification record](implementation/466-preview-reconciliation.md).
 
+- **Phase 8 accessibility verification (#465, failed/blocked evidence)**: Firefox evidence on Preview records A11Y-1 blocked (no VoiceOver/NVDA transcript), A11Y-4 failed (Preferences clips focus at 400%, #472) and TL-2 failed (Timeline rationale count disagrees with the chain, #471). Remaining manual checks are #473. No runtime fix or deployment; no release pass. See [verification record](implementation/465-accessibility-verification.md).
+
 - **Independent CIP archive (#433)**: The document now streams without awaiting optional archive page one. Existing source cache, provenance, sanitation and archive pagination remain unchanged. Six stream tests and five production HTTP fixture combinations pass locally; release review only, not deployed. See [delivery contract](implementation/433-cip-archive-streaming.md).
 
 - **Bare locale outcomes (#429)**: Non-indexable cookie-free chooser for known paths, real missing-route/profile statuses and production response/browser regressions implemented for release review. Not deployed. See [localization contract](localization.md#missing-routes-and-maintenance-429).
