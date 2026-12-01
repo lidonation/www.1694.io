@@ -16,6 +16,8 @@ changes.
 
 - Rebuild voter Impact with independent action-type and treasury totals, cast and automatic vote attribution, URL DRep filtering, explicit recovery states and six-language drafts (#333).
 
+- Exclude Preview responses from search indexing at the public routing boundary, preserve production page policies and provide a bounded deployment-evidence smoke check (#428).
+
 - Add guarded voter Impact boundary totals, retained DRep vote revisions and exact enacted treasury sums (#456).
 
 - Reconcile the native Votes design family and retained prototype for closed-action summaries, honest recovery states, stable action targets and wrapping mobile language drafts; retain revision-2700 source and rendered evidence (#453). No application behaviour changes.
@@ -27,6 +29,7 @@ changes.
 ### Fixed
 
 - Allow Weblate catalog-only corrections to tracked translation debt; retain shrinking-baseline guards and add an explicit stale-key prune command (#470).
+- Make bare locale choosers explicitly non-indexable and return real missing-route/profile errors without changing cookie-free stored language precedence (#429).
 
 - Load Timeline figures independently through a bounded revision-aware public cache, keep list paging and private sessions responsive, and refresh figures when later page requests observe source changes (#448). Production-like performance acceptance and agreed budgets remain pending.
 

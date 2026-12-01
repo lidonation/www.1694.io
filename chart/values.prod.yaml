@@ -1,3 +1,6 @@
+# Never apply the Preview blanket exclusion to production.
+searchIndexing: page
+
 namespace: voltaire
 
 cardanoApi:

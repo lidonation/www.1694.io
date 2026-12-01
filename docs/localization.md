@@ -12,7 +12,14 @@ The shared `src/i18n/routing.ts` config feeds both next-intl navigation and the
 Next proxy. Locale prefixes stay unchanged and always win. Locale detection and
 locale cookies are disabled in next-intl, including its navigation helpers.
 
-A bare address receives a small noncached HTML document from `src/proxy.js`.
+A known bare page address receives a small, private, noncached language chooser
+from `src/proxy.js`. Its **200 GET response is explicitly non-indexable**, with
+both `X-Robots-Tag: noindex, follow` and `<meta name="robots" content="noindex, follow">`.
+HEAD has the same status and headers without a body. This applies to root as well
+as deep paths, equally for browsers and crawlers: no User-Agent sniffing or
+Accept-Language negotiation. Cookies (including `NEXT_LOCALE`) are ignored and
+no language cookie is written. English is the server/no-JavaScript default.
+
 Its inline browser script chooses the language before loading an application page:
 
 1. An explicit supported locale segment is left alone.
@@ -22,19 +29,55 @@ Its inline browser script chooses the language before loading an application pag
 4. Otherwise use English.
 
 The redirect uses `location.replace`, retaining the path, query and fragment.
-An unrecognized first segment remains part of the path, as before; it is not
-silently removed. Prefix matching is by whole segment, so `/enough` is not English.
+The path is never stripped to manufacture a valid destination. Prefix matching
+is by whole segment, so `/enough` is not English; it is a missing route.
 Storage denial, malformed JSON, unsupported stored values and other versions do
 not prevent the browser/default fallback. No local preference is sent to the
 server. APIs and asset requests bypass localization.
 
-Without JavaScript, the document offers a normal link to the same path in English.
+Without JavaScript, the chooser offers a normal link to the same path and query
+in English. A fragment is not sent over HTTP; the browser script preserves it.
 This is deliberately a browser redirect, not an HTTP redirect: the server cannot
 read local storage. The shared [preferences store](implementation/323-site-preferences.md) owns all
 seven validated fields and the header language writer. It preserves recognized
 sibling choices and discards unknown data when writing. The redirect foundation
 only reads the language field; controls use `setPreference` rather than writing
 local storage directly. The Preferences dialog remains #325.
+
+### Missing routes and maintenance (#429)
+
+Before producing a chooser, `src/i18n/bareRoutes.ts` matches the decoded path
+against actual production page route shapes. Unknown shapes return **404** with
+noindex headers/HTML, an English heading and a normal home link, no redirect and
+no script. They never turn into homepage redirects or successful chooser pages.
+Malformed encoded segments and encoded separators do not match. Production-only
+checks exclude `page.dev.tsx` routes and the intentional missing-route catch-all.
+Add/remove a pattern when adding/removing a production page; the filesystem-parity
+unit test fails if the registry drifts. Dynamic parameters match one nonempty
+segment, not arbitrary trailing paths.
+
+Bare DRep document routes also reuse the existing public-profile guard, run on
+the same English address the chooser links to (path segments are not decoded
+for it), so a bare profile and its `/en/` address share one status: invalid
+or absent credentials return 404, upstream uncertainty returns 503 with Retry-After,
+and neither becomes a chooser. No cookie, authorization or other visitor header
+is forwarded to that public lookup. As for localized profiles, client prefetches
+skip the existence read. Other dynamic entities retain their localized page's
+existing entity validation after language selection; route recognition is not
+proof that a database record exists. Every chooser remains non-indexable.
+Localized page handling, direct URLs, legacy localized page redirects, assets
+and APIs are otherwise unchanged. This fix does not add canonical/sitemap policy,
+change locale precedence, make unfinished routes available, or alter deployment.
+
+After deployment, check GET and HEAD for `/`, `/dreps/list?search=a%26b`,
+`/learn/cip-1694`, `/release-audit-does-not-exist`, `/enough` and
+`/dreps/invalid-id`, with and without `NEXT_LOCALE=sw` and
+`Accept-Language: ja-JP`. Valid bare routes must be 200/noindex/no-store;
+missing routes 404/noindex, no Location or Set-Cookie. Then check each explicit
+locale directly and a JS visit with a stored language plus query/fragment.
+A no-JavaScript visit must expose the same-path English link. Run the locale
+Cypress spec below against the production build. Do not block crawling of the
+chooser in robots.txt: crawlers need to see its noindex signal.
 
 ## Messages
 

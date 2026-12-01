@@ -12,7 +12,7 @@ metadata:
     {{- range $key, $value := .Values.ingress.annotations }}
       {{ $key }}: {{ $value | quote }}
     {{- end }}
-      traefik.ingress.kubernetes.io/router.middlewares: "traefik-redirect-http-to-https@kubernetescrd,traefik-default-headers@kubernetescrd"
+      traefik.ingress.kubernetes.io/router.middlewares: "{{ include "www-1694.searchIndexing.ingressPrefix" . }}traefik-redirect-http-to-https@kubernetescrd,traefik-default-headers@kubernetescrd"
       traefik.ingress.kubernetes.io/router.priority: "1000"
 spec:
   {{- if .Values.ingress.ingressClassName }}
