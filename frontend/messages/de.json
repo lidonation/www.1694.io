@@ -1715,5 +1715,12 @@
       "myself": "Die Notiz selbst bleibt privat: Nur Sie können sie sehen."
     },
     "publishingInfo": "Eine Begründung wird als Metadatendatei veröffentlicht und mit Ihrer Abstimmung auf der Blockchain verankert. Alle können sie lesen; sie kann nicht zurückgezogen werden."
+  },
+  "BudgetPollTally": {
+    "unavailable": "Die Umfrageergebnisse sind nicht verfügbar.",
+    "pending": "Ergebnis ausstehend.",
+    "knownOnly": "Die Anteile beziehen sich nur auf bekannte Stimmgewichte.",
+    "yesUnknown": "Ja-Antworten mit unbekanntem Stimmgewicht",
+    "noUnknown": "Nein-Antworten mit unbekanntem Stimmgewicht"
   }
 }

@@ -20,6 +20,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
           __dirname + '/entities/governance/*.entity.{ts,js}',
         ],
         synchronize: false,
+        migrationsTransactionMode: 'each',
         migrations: [__dirname + '/migrations/*{.ts,.js}'],
         migrationsRun: process.env.NODE_ENV !== 'development',
         logging: process.env.NODE_ENV === 'development',

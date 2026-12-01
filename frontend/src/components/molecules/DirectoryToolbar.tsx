@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useDebouncedCallback } from 'use-debounce';
 import { Button } from '@/components/ui/Button';
 import { Checkbox } from '@/components/ui/Checkbox';
@@ -26,33 +26,31 @@ const ANY = 'any';
 
 export default function DirectoryToolbar() {
   const t = useTranslations('directory.toolbar');
-  const { state, write } = useDirectoryUrl();
+  const list = useTranslations('directory.list');
+  const { state, write, externalSearch, isPending } = useDirectoryUrl();
   const applied = appliedDirectoryFilters(state);
+  const searchForm = useRef<HTMLFormElement>(null);
+  const composing = useRef(false);
 
-  // `sent` is the query this field last wrote, so its own URL change coming
-  // back does not overwrite what was typed since.
-  const [draft, setDraft] = useState(state.query);
-  const [sent, setSent] = useState(state.query);
-  const [seen, setSeen] = useState(state.query);
-  if (seen !== state.query) {
-    setSeen(state.query);
-    if (state.query !== sent) {
-      setDraft(state.query);
-      setSent(state.query);
-    }
+  const [draft, setDraft] = useState(externalSearch.query);
+  const [draftSource, setDraftSource] = useState(externalSearch);
+  if (draftSource !== externalSearch) {
+    setDraftSource(externalSearch);
+    setDraft(externalSearch.query);
   }
-  const search = useDebouncedCallback((term: string) => {
-    setSent(term);
-    write({ s: term });
-  }, 300);
+
+  const applySearch = (term: string) => {
+    const query = term.trim();
+    if (query !== state.query) write({ s: query });
+  };
+  const search = useDebouncedCallback(applySearch, 300);
   useEffect(() => {
     // A shared URL must not be overwritten by a timer from the previous query.
     search.cancel();
-  }, [state.query, search]);
+  }, [externalSearch, search]);
   const emptySearch = () => {
     search.cancel();
     setDraft('');
-    setSent('');
   };
 
   const groups = directoryFilters.flatMap((filter) =>
@@ -74,37 +72,77 @@ export default function DirectoryToolbar() {
         ],
   ) satisfies DirectoryChoiceGroup[];
 
-  const clearFilters =
-    applied.length > 0 || state.query ? (
+  const canClear = Boolean(applied.length || state.query || draft);
+  // Keep the reset button's footprint, even when there is nothing to reset.
+  const clearFilters = (
+    <div style={{ visibility: canClear ? undefined : 'hidden' }}>
       <Button
         variant="text"
         onClick={() => {
           emptySearch();
           write(directoryDiscoveryReset());
+          searchForm.current
+            ?.querySelector('input')
+            ?.focus({ preventScroll: true });
         }}
       >
         {t('clearFilters')}
       </Button>
-    ) : null;
+    </div>
+  );
 
   return (
     <div className="gap-space-3 flex flex-wrap items-center">
-      <div className="min-w-0 basis-full lg:flex-1 lg:basis-0">
+      <form
+        ref={searchForm}
+        role="search"
+        method="get"
+        aria-label={t('searchLabel')}
+        className="relative min-w-0 basis-full lg:flex-1 lg:basis-0"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (composing.current) return;
+          search.cancel();
+          applySearch(draft);
+        }}
+      >
         <SearchField
           label={t('searchLabel')}
           placeholder={t('searchPlaceholder')}
+          name="s"
+          enterKeyHint="search"
+          autoComplete="off"
+          autoCorrect="off"
+          autoCapitalize="none"
+          spellCheck={false}
           value={draft}
           onChange={(event) => {
-            setDraft(event.target.value);
-            search(event.target.value);
+            const value = event.currentTarget.value;
+            setDraft(value);
+            if (!composing.current) search(value);
+          }}
+          onCompositionStart={() => {
+            composing.current = true;
+            search.cancel();
+          }}
+          onCompositionEnd={(event) => {
+            composing.current = false;
+            search(event.currentTarget.value);
           }}
           onClear={() => {
             emptySearch();
-            write({ s: undefined });
+            applySearch('');
           }}
           data-test-id="drep-search-input"
         />
-      </div>
+        {isPending && (
+          <div
+            role="progressbar"
+            aria-label={list('loading')}
+            className="bg-action-primary pointer-events-none absolute inset-x-4 -bottom-1 h-0.5 rounded-full motion-safe:animate-pulse"
+          />
+        )}
+      </form>
       {/* `contents` lets the button sit beside the sort and the chips wrap under both. */}
       <div data-directory-filters="compact" className="contents lg:hidden">
         <DirectoryFilterSheet
@@ -114,33 +152,31 @@ export default function DirectoryToolbar() {
           any={ANY}
           onApply={(next) => write(directoryFilterParams(next))}
         />
-        {clearFilters ? (
-          <div className="gap-space-2 order-1 flex basis-full flex-wrap items-center">
-            {applied.length > 0 ? (
-              <ul
-                aria-label={t('applied')}
-                className="gap-space-2 flex flex-wrap items-center"
-              >
-                {applied.map(({ key, param, value }) => (
-                  <li key={key} className="flex">
-                    <FilterChip
-                      label={
-                        key === 'includeRetired'
-                          ? t('includeRetired')
-                          : t('chip', {
-                              label: t(`groups.${key}`),
-                              value: t(`options.${value}`),
-                            })
-                      }
-                      onRemove={() => write({ [param]: undefined })}
-                    />
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-            {clearFilters}
-          </div>
-        ) : null}
+        <div className="gap-space-2 order-1 flex basis-full flex-wrap items-center">
+          {applied.length > 0 ? (
+            <ul
+              aria-label={t('applied')}
+              className="gap-space-2 flex flex-wrap items-center"
+            >
+              {applied.map(({ key, param, value }) => (
+                <li key={key} className="flex">
+                  <FilterChip
+                    label={
+                      key === 'includeRetired'
+                        ? t('includeRetired')
+                        : t('chip', {
+                            label: t(`groups.${key}`),
+                            value: t(`options.${value}`),
+                          })
+                    }
+                    onRemove={() => write({ [param]: undefined })}
+                  />
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {clearFilters}
+        </div>
       </div>
       <SelectButton
         label={t('sortLabel')}

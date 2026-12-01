@@ -1,51 +1,44 @@
-import { govtoolDrepIdentity } from 'src/auth/govtool-identity';
-import { GovtoolSessionService } from 'src/auth/govtool-session.service';
-import type { GovtoolSession } from 'src/auth/govtool.contract';
 import type { Request } from 'express';
-import { ForbiddenException, UnauthorizedException } from '@nestjs/common';
+import type { Signature } from '../entities/signatures.entity';
+import { JwtAuthGuard } from '../auth/guards/jwt.guard';
+import { OptionalJwtAuthGuard } from '../auth/guards/optional-jwt.guard';
 import {
-  BadRequestException,
+  budgetId,
+  budgetVoteSchema,
+  budgetChangeSchema,
+  BudgetCommentPipe,
+} from './budget-interaction.schemas';
+import type {
+  BudgetCommentInput,
+  BudgetVoteInput,
+  BudgetChangeInput,
+} from './budget-interaction.schemas';
+import {
   Body,
   Controller,
   Get,
+  Header,
+  UseGuards,
   Req,
+  Put,
+  Delete,
   Param,
   Post,
   Query,
-  UseGuards,
 } from '@nestjs/common';
-import { JwtAuthGuard } from 'src/auth/guards/jwt.guard';
 import { ActionsProposalsService } from './actions-proposals.service';
 import { ZodValidationPipe } from 'src/common/validation';
 import {
   actionsProposalIdParam,
   freshnessThresholdSchema,
   listActionsProposalsQuerySchema,
-  proposalCommentSchema,
-  proposalWriteIdSchema,
-  proxiedRecordSchema,
 } from './actions-proposals.schemas';
-import type {
-  ListActionsProposalsQuery,
-  ProposalCommentInput,
-  ProxiedRecordInput,
-} from './actions-proposals.schemas';
-
-function isOwnedDrep(drepId: unknown, ownedDrepId: string) {
-  try {
-    return (
-      typeof drepId === 'string' && govtoolDrepIdentity(drepId) === ownedDrepId
-    );
-  } catch {
-    return false;
-  }
-}
+import type { ListActionsProposalsQuery } from './actions-proposals.schemas';
 
 @Controller('actions-proposals')
 export class ActionsProposalsController {
   constructor(
     private readonly actionsProposalsService: ActionsProposalsService,
-    private readonly govtool: GovtoolSessionService,
   ) {}
   @Get('')
   findAll(
@@ -107,52 +100,52 @@ export class ActionsProposalsController {
 
   @Post(':id/comments')
   @UseGuards(JwtAuthGuard)
-  async createComment(
-    @Param('id', new ZodValidationPipe(proposalWriteIdSchema)) id: string,
-    @Body(new ZodValidationPipe(proposalCommentSchema))
-    commentData: ProposalCommentInput,
-    @Req() request: Request & { user: GovtoolSession },
+  createComment(
+    @Param('id', new ZodValidationPipe(budgetId)) id: string,
+    @Body(new BudgetCommentPipe()) body: BudgetCommentInput,
+    @Req() req: Request & { user: Signature },
   ) {
-    if (commentData.data.bd_proposal_id !== id) {
-      throw new BadRequestException('Comment must belong to this proposal');
-    }
-    return this.actionsProposalsService.createComment(
-      commentData,
-      await this.authorization(request.user, false),
-    );
+    return this.actionsProposalsService.createComment(id, body, req.user);
   }
-
-  @Post('/poll/votes')
+  @Post(':id/poll/votes')
   @UseGuards(JwtAuthGuard)
-  async createVote(
-    @Body(new ZodValidationPipe(proxiedRecordSchema))
-    voteData: ProxiedRecordInput,
-    @Req() request: Request & { user: GovtoolSession },
+  createVote(
+    @Param('id', new ZodValidationPipe(budgetId)) id: string,
+    @Body(new ZodValidationPipe(budgetVoteSchema)) body: BudgetVoteInput,
+    @Req() req: Request & { user: Signature },
   ) {
-    return this.actionsProposalsService.createVote(
-      voteData,
-      await this.authorization(request.user, true, voteData.data.drep_id),
-    );
+    return this.actionsProposalsService.createVote(id, body, req.user);
   }
-  private async authorization(
-    session: GovtoolSession,
-    poll: boolean,
-    drepId?: unknown,
+  @Put(':id/poll/votes')
+  @UseGuards(JwtAuthGuard)
+  changeVote(
+    @Param('id', new ZodValidationPipe(budgetId)) id: string,
+    @Body(new ZodValidationPipe(budgetChangeSchema)) body: BudgetChangeInput,
+    @Req() req: Request & { user: Signature },
   ) {
-    const context = await this.govtool.resolve(session);
-    if (!context.govTool)
-      throw new UnauthorizedException({
-        code: 'govtool_sign_in_needed',
-        message: 'Sign in to GovTool',
-      });
-    if (poll && !context.ownedDrepId)
-      throw new ForbiddenException('An owned DRep is required');
-    if (
-      poll &&
-      drepId !== undefined &&
-      !isOwnedDrep(drepId, context.ownedDrepId)
-    )
-      throw new ForbiddenException('The vote must use the proven Owner DRep');
-    return `Bearer ${context.govTool.accessToken}`;
+    return this.actionsProposalsService.changeVote(id, body, req.user);
+  }
+  @Delete(':id/poll/votes')
+  @UseGuards(JwtAuthGuard)
+  withdrawVote(
+    @Param('id', new ZodValidationPipe(budgetId)) id: string,
+    @Req() req: Request & { user: Signature },
+  ) {
+    return this.actionsProposalsService.withdrawVote(id, req.user);
+  }
+  @Get(':id/eligibility')
+  @UseGuards(OptionalJwtAuthGuard)
+  @Header('Cache-Control', 'private, no-store')
+  @Header('Vary', 'Cookie')
+  eligibility(
+    @Param('id', new ZodValidationPipe(budgetId)) id: string,
+    @Req() req: Request & { user?: Signature },
+  ) {
+    return this.actionsProposalsService.eligibility(id, req.user);
+  }
+  @Get(':id/poll/tally')
+  @Header('Cache-Control', 'public, max-age=0, must-revalidate')
+  tally(@Param('id', new ZodValidationPipe(budgetId)) id: string) {
+    return this.actionsProposalsService.tally(id);
   }
 }

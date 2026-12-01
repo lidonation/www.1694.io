@@ -1715,5 +1715,12 @@
       "myself": "Dokezo lenyewe linabaki la faragha: wewe pekee unaweza kuliona."
     },
     "publishingInfo": "Sababu huchapishwa kama faili la metadata na kuwekewa nanga kwenye mnyororo pamoja na kura yako. Mtu yeyote anaweza kuisoma, na haiwezi kuondolewa."
+  },
+  "BudgetPollTally": {
+    "unavailable": "Matokeo ya kura hayapatikani.",
+    "pending": "Matokeo yanasubiriwa.",
+    "knownOnly": "Asilimia zinatumia nguvu ya kura inayojulikana tu.",
+    "yesUnknown": "Waliojibu Ndiyo wenye nguvu ya kura isiyojulikana",
+    "noUnknown": "Waliojibu Hapana wenye nguvu ya kura isiyojulikana"
   }
 }

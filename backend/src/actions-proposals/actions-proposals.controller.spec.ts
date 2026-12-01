@@ -1,16 +1,12 @@
 import { describe, test, expect, beforeEach, vi } from 'vitest';
 import { ActionsProposalsController } from './actions-proposals.controller';
-import type { GovtoolSessionService } from '../auth/govtool-session.service';
 import { ActionsProposalsService } from './actions-proposals.service';
 
 describe('ActionsProposalsController freshness threshold', () => {
   const getDatasetFreshness = vi.fn();
-  const controller = new ActionsProposalsController(
-    {
-      getDatasetFreshness,
-    } as unknown as ActionsProposalsService,
-    {} as GovtoolSessionService,
-  );
+  const controller = new ActionsProposalsController({
+    getDatasetFreshness,
+  } as unknown as ActionsProposalsService);
 
   beforeEach(() => {
     getDatasetFreshness.mockReset();

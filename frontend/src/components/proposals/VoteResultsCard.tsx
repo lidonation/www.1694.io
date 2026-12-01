@@ -8,8 +8,8 @@ import ThumbUp from '@mui/icons-material/ThumbUp';
 import ThumbDown from '@mui/icons-material/ThumbDown';
 import { Box, Button, Typography } from '@mui/material';
 import { scrollToElement } from '@/lib';
-import { lovelaceAdaValue } from '@/lib/valueFormatters';
-import { usePollVotes } from '@/hooks/usePollVotes';
+import { useTranslations } from 'next-intl';
+import { useProposalPollTally } from '@/hooks/useProposalPollTally';
 import { KeyboardArrowDown, KeyboardArrowUp } from '@mui/icons-material';
 import { useState } from 'react';
 import DRepVoteCard from './DRepVoteCard';
@@ -28,7 +28,34 @@ export default function VoteResultsCard({
   isPollLoading,
 }: VoteResultsCardProps) {
   const [isExpanded, setIsExpanded] = useState(false);
-  const { data: voteData, isLoading } = usePollVotes(poll?.[0]?.id);
+  const proposalId = poll?.[0]?.attributes?.bd_proposal_id;
+  const {
+    data: tally,
+    isLoading,
+    isError,
+  } = useProposalPollTally(
+    proposalId === null || proposalId === undefined
+      ? undefined
+      : String(proposalId),
+  );
+  const t = useTranslations('BudgetPollTally');
+  const voteData = tally
+    ? {
+        totalYesPower: tally.yes.powerAda,
+        totalNoPower: tally.no.powerAda,
+        totalVotingPower: tally.totalPowerAda,
+        drepList:
+          tally.responders?.map((r) => ({
+            hashRaw: r.id,
+            view: r.drepId,
+            givenName: r.drepId,
+            votingPower: r.powerAda,
+            share: r.sharePercent,
+            votedAt: r.createdAt,
+            voteType: r.vote ? 'YES' : 'NO',
+          })) ?? [],
+      }
+    : undefined;
 
   const pollData = poll?.[0]?.attributes;
 
@@ -36,46 +63,29 @@ export default function VoteResultsCard({
     return <PollResultsSkeleton />;
   }
 
-  const finiteVoteCount = (value: unknown): number | null => {
-    if (value === null || typeof value === 'undefined' || value === '')
-      return null;
-    const count = Number(value);
-    return Number.isFinite(count) ? count : null;
-  };
-  const yesCount = finiteVoteCount(pollData?.poll_yes);
-  const noCount = finiteVoteCount(pollData?.poll_no);
-  const hasVoteCounts = yesCount !== null && noCount !== null;
-  const totalVotes = hasVoteCounts ? yesCount + noCount : null;
-  const powerRatio = (part?: number, whole?: number): string | null => {
-    if (!Number.isFinite(part) || !Number.isFinite(whole) || !whole)
-      return null;
-    return (((part as number) / (whole as number)) * 100).toFixed(2);
-  };
-  const yesPercentage = powerRatio(
-    voteData?.totalYesPower,
-    voteData?.totalVotingPower,
-  );
-  const noPercentage = powerRatio(
-    voteData?.totalNoPower,
-    voteData?.totalVotingPower,
-  );
+  if (isError || !tally) return <p>{t('unavailable')}</p>;
+  const yesCount = tally.yes.count;
+  const noCount = tally.no.count;
+  const totalVotes = yesCount + noCount;
+  const yesPercentage = tally.yes.sharePercent;
+  const noPercentage = tally.no.sharePercent;
   const yesLabel = yesPercentage === null ? 'Unknown' : `${yesPercentage}%`;
   const noLabel = noPercentage === null ? 'Unknown' : `${noPercentage}%`;
-
-  const formatVotingPower = (power: number | string | null | undefined) => {
-    const ada = lovelaceAdaValue(power);
-    if (ada === null) return 'Unknown';
-    return <AdaAmount value={ada} />;
-  };
-
-  const dRepInfluence = (power: number) => {
-    if (voteData?.totalVotingPower) {
-      return ((power / voteData?.totalVotingPower) * 100).toFixed(3);
-    }
-  };
+  const formatVotingPower = (power: string | null | undefined) =>
+    power === null || power === undefined ? (
+      'Unknown'
+    ) : (
+      <AdaAmount value={power} />
+    );
 
   return (
     <Box>
+      {tally.state === 'pending' && <p>{t('pending')}</p>}
+      <p>{t('knownOnly')}</p>
+      <p>
+        {t('yesUnknown')}: <span>{tally.yes.unknownPowerCount}</span>;{' '}
+        {t('noUnknown')}: <span>{tally.no.unknownPowerCount}</span>
+      </p>
       {showFullDetails && (
         <Box className="mb-4 flex items-center justify-between">
           <Box>
@@ -96,9 +106,7 @@ export default function VoteResultsCard({
       <Box className="mb-6">
         <Box className="mb-1 flex justify-between">
           <p className="text-sm font-medium text-gray-700">
-            {hasVoteCounts
-              ? `${totalVotes} total vote(s)`
-              : 'Vote counts unavailable'}
+            {`${totalVotes} total vote(s)`}
           </p>
         </Box>
 
@@ -119,7 +127,7 @@ export default function VoteResultsCard({
             <Box>
               <p className="text-sm font-semibold text-gray-700">Yes</p>
               <Typography sx={{ fontSize: 14 }} className="text-gray-700">
-                {hasVoteCounts ? yesCount : 'Unknown'} -{' '}
+                {yesCount} -{' '}
                 <Typography
                   component="span"
                   className="text-gray-400"
@@ -145,7 +153,7 @@ export default function VoteResultsCard({
             <Box>
               <p className="text-sm font-semibold text-gray-700">No</p>
               <p className="text-gray-700">
-                {hasVoteCounts ? noCount : 'Unknown'} -{' '}
+                {noCount} -{' '}
                 <span className="text-sm text-gray-400">
                   <span className="font-bold text-black">
                     {formatVotingPower(voteData?.totalNoPower)}
@@ -180,7 +188,7 @@ export default function VoteResultsCard({
                 key={dRep?.hashRaw}
                 name={dRep?.givenName}
                 drepId={dRep?.view}
-                influence={dRepInfluence(dRep?.votingPower)}
+                influence={dRep?.share}
                 votingPower={formatVotingPower(dRep?.votingPower)}
                 voteTime={
                   <>

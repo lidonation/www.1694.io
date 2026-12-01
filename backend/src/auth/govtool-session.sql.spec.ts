@@ -5,8 +5,6 @@ import requestHttp from 'supertest';
 import { GovtoolController } from './govtool.controller';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { SESSION_COOKIE } from './session-cookie';
-import { ActionsProposalsController } from '../actions-proposals/actions-proposals.controller';
-import { ActionsProposalsService } from '../actions-proposals/actions-proposals.service';
 import { BUDGET_SESSION_CONTEXT } from '../actions-proposals/budget-interaction.contract';
 import { GovtoolModule } from './govtool.module';
 import { AuthController } from './auth.controller';
@@ -407,7 +405,6 @@ describe.skipIf(!url)(
         PDF_BASE_URL: 'https://govtool.example',
         GOVTOOL_SESSION_ENCRYPTION_KEY: encryption.toString('hex'),
       });
-      const post = vi.fn(() => of({ data: { data: { id: 99 } } }));
       const s = session();
       const cookie = (sessionInfo = s, secret = 'cookie-test-secret') =>
         `${SESSION_COOKIE}=${new JwtService({ secret }).sign({ sub: 1, stakeKey: sessionInfo.stakeKey, jti: sessionInfo.govtoolSessionId, loginMethod: 'hot_wallet', exp: Math.floor(Date.parse(sessionInfo.expiresAt) / 1000) })}`;
@@ -433,15 +430,10 @@ describe.skipIf(!url)(
         }),
       };
       const module = await Test.createTestingModule({
-        controllers: [
-          GovtoolController,
-          ActionsProposalsController,
-          AuthController,
-        ],
+        controllers: [GovtoolController, AuthController],
         providers: [
           GovtoolSessionService,
           JwtStrategy,
-          ActionsProposalsService,
           {
             provide: BUDGET_SESSION_CONTEXT,
             useExisting: GovtoolSessionService,
@@ -449,7 +441,7 @@ describe.skipIf(!url)(
           { provide: getDataSourceToken(), useValue: dataSource },
           { provide: JwtService, useValue: jwt },
           { provide: ConfigService, useValue: config },
-          { provide: HttpService, useValue: { request, post } },
+          { provide: HttpService, useValue: { request } },
           { provide: AuthService, useValue: {} },
           { provide: ClaimService, useValue: {} },
           { provide: CardanoSignerService, useValue: {} },
@@ -493,37 +485,12 @@ describe.skipIf(!url)(
           .expect(201);
         expect(JSON.stringify(response.body)).not.toMatch(/jwt|Token|header\./);
         expect(response.headers['cache-control']).toBe('no-store');
-        const body = {
-          data: { bd_proposal_id: '5', comment_text: 'private-comment' },
-        };
-        await http()
-          .post('/actions-proposals/5/comments')
-          .set('Cookie', cookie())
-          .set('Authorization', 'Bearer browser-token')
-          .send(body)
-          .expect(201);
-        expect(post).toHaveBeenLastCalledWith(
-          'https://govtool.example/comments',
-          body,
-          {
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: `Bearer ${token()}`,
-            },
-          },
-        );
-        post.mockClear();
-        await http()
-          .post('/actions-proposals/poll/votes')
-          .set('Cookie', cookie())
-          .send({ data: { bd_poll_id: '7', vote_result: true } })
-          .expect(403);
-        await http()
-          .post('/actions-proposals/5/comments')
-          .set('Cookie', cookie(session()))
-          .send(body)
-          .expect(401);
-        expect(post).not.toHaveBeenCalled();
+        const context = module.get(BUDGET_SESSION_CONTEXT);
+        expect((await context.resolve(s)).govTool?.accessToken).toBe(token());
+        expect(await context.resolve(session())).toEqual({
+          ownedDrepId: null,
+          govTool: null,
+        });
         await http().post('/auth/logout').set('Cookie', cookie()).expect(201);
         request.mockClear();
         await http()

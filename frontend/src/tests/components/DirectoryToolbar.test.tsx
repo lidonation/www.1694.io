@@ -24,6 +24,7 @@ vi.mock('next/navigation', async (original) => ({
 vi.mock('@/services/requests/getDreps', () => ({ getDRepsTotal }));
 
 const path = '/en/dreps/list';
+const keepScroll = { scroll: false };
 
 const client = () =>
   new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -100,6 +101,7 @@ describe('search', () => {
     expect(navigation.replace).toHaveBeenCalledTimes(1);
     expect(navigation.replace).toHaveBeenCalledWith(
       `${path}?page=1&on_chain=active&s=ada`,
+      keepScroll,
     );
   });
 
@@ -107,7 +109,10 @@ describe('search', () => {
     renderToolbar('s=ada&page=2');
     expect(screen.getByRole('searchbox')).toHaveValue('ada');
     fireEvent.click(screen.getByRole('button', { name: 'Clear search' }));
-    expect(navigation.replace).toHaveBeenCalledWith(`${path}?page=1`);
+    expect(navigation.replace).toHaveBeenCalledWith(
+      `${path}?page=1`,
+      keepScroll,
+    );
     expect(screen.getByRole('searchbox')).toHaveValue('');
     expect(screen.queryByRole('button', { name: 'Clear search' })).toBeNull();
   });
@@ -135,6 +140,7 @@ describe('filter row', () => {
       choose(name, option);
       expect(navigation.replace).toHaveBeenLastCalledWith(
         `${path}?page=1&${param}`,
+        keepScroll,
       );
       first.unmount();
 
@@ -143,7 +149,10 @@ describe('filter row', () => {
         `${name}: ${option}`,
       );
       choose(name, 'Any');
-      expect(navigation.replace).toHaveBeenLastCalledWith(`${path}?page=1`);
+      expect(navigation.replace).toHaveBeenLastCalledWith(
+        `${path}?page=1`,
+        keepScroll,
+      );
     },
   );
 
@@ -154,6 +163,7 @@ describe('filter row', () => {
     fireEvent.click(box);
     expect(navigation.replace).toHaveBeenLastCalledWith(
       `${path}?page=1&include_retired=true`,
+      keepScroll,
     );
     first.unmount();
 
@@ -163,7 +173,10 @@ describe('filter row', () => {
     });
     expect(checked).toBeChecked();
     fireEvent.click(checked);
-    expect(navigation.replace).toHaveBeenLastCalledWith(`${path}?page=1`);
+    expect(navigation.replace).toHaveBeenLastCalledWith(
+      `${path}?page=1`,
+      keepScroll,
+    );
   });
 
   test.each(['', 'page=2', 'sort=votes&order=asc&page=2'])(
@@ -197,6 +210,7 @@ describe('filter row', () => {
     expect(navigation.replace).toHaveBeenCalledTimes(1);
     expect(navigation.replace).toHaveBeenCalledWith(
       `${path}?page=1&sort=votes&order=asc`,
+      keepScroll,
     );
     expect(screen.getByRole('searchbox')).toHaveValue('');
   });
@@ -209,7 +223,10 @@ describe('filter row', () => {
     fireEvent.click(row().getByRole('button', { name: 'Clear filters' }));
     await wait(350);
     expect(navigation.replace).toHaveBeenCalledTimes(1);
-    expect(navigation.replace).toHaveBeenCalledWith(`${path}?page=1`);
+    expect(navigation.replace).toHaveBeenCalledWith(
+      `${path}?page=1`,
+      keepScroll,
+    );
   });
 });
 
@@ -239,6 +256,7 @@ describe('sort', () => {
     expect(navigation.replace).toHaveBeenCalledTimes(1);
     expect(navigation.replace).toHaveBeenCalledWith(
       `${path}?s=ada&page=1&sort=${sort}&order=${order}`,
+      keepScroll,
     );
   });
 
@@ -342,6 +360,7 @@ describe('filters below 1024 px', () => {
     expect(navigation.replace).toHaveBeenCalledTimes(1);
     expect(navigation.replace).toHaveBeenCalledWith(
       `${path}?s=ada&page=1&on_chain=inactive&sort=votes&order=asc&include_retired=true`,
+      keepScroll,
     );
     expect(screen.queryByRole('dialog')).toBeNull();
   });
@@ -387,6 +406,7 @@ describe('filters below 1024 px', () => {
     });
     expect(navigation.replace).toHaveBeenCalledWith(
       `${path}?type=has_script&page=1`,
+      keepScroll,
     );
   });
 
@@ -409,6 +429,7 @@ describe('filters below 1024 px', () => {
     expect(navigation.replace).toHaveBeenCalledTimes(1);
     expect(navigation.replace).toHaveBeenCalledWith(
       `${path}?s=ada&page=1&on_chain=inactive&type=has_script&include_retired=true`,
+      keepScroll,
     );
   });
 
@@ -426,11 +447,13 @@ test('a second change made before the URL catches up keeps the first', async () 
   fireEvent.click(row().getByRole('checkbox'));
   expect(navigation.replace).toHaveBeenLastCalledWith(
     `${path}?page=1&on_chain=inactive&include_retired=true`,
+    keepScroll,
   );
   fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'ada' } });
   await wait(350);
   expect(navigation.replace).toHaveBeenLastCalledWith(
     `${path}?page=1&on_chain=inactive&include_retired=true&s=ada`,
+    keepScroll,
   );
 });
 
@@ -446,6 +469,7 @@ test('a change after the URL moved on builds on the URL, not on an earlier chang
   fireEvent.click(row().getByRole('checkbox'));
   expect(navigation.replace).toHaveBeenLastCalledWith(
     `${path}?include_retired=true&page=1`,
+    keepScroll,
   );
 });
 
@@ -481,6 +505,7 @@ test('an intermediate URL acknowledgement keeps newer choices for the next write
   choose('Profile', 'Claimed');
   expect(navigation.replace).toHaveBeenLastCalledWith(
     `${path}?on_chain=inactive&page=1&include_retired=true&campaign=claimed`,
+    keepScroll,
   );
 });
 
@@ -489,7 +514,10 @@ test('a checkbox can be toggled off again before the server URL catches up', () 
   fireEvent.click(row().getByRole('checkbox'));
   expect(row().getByRole('checkbox')).toBeChecked();
   fireEvent.click(row().getByRole('checkbox'));
-  expect(navigation.replace).toHaveBeenLastCalledWith(`${path}?page=1`);
+  expect(navigation.replace).toHaveBeenLastCalledWith(
+    `${path}?page=1`,
+    keepScroll,
+  );
   expect(row().getByRole('checkbox')).not.toBeChecked();
 });
 
@@ -518,5 +546,97 @@ test('acknowledging a search does not erase text typed after it was sent', async
   view.rerender(toolbar(queryClient));
   expect(screen.getByRole('searchbox')).toHaveValue('ada');
   await wait(350);
-  expect(navigation.replace).toHaveBeenLastCalledWith(`${path}?s=ada&page=1`);
+  expect(navigation.replace).toHaveBeenLastCalledWith(
+    `${path}?s=ada&page=1`,
+    keepScroll,
+  );
+});
+
+test('Enter searches immediately without normalizing the draft or repeating the request', async () => {
+  renderToolbar('sort=votes');
+  const input = screen.getByRole('searchbox');
+  fireEvent.change(input, { target: { value: '  ada  ' } });
+  fireEvent.submit(screen.getByRole('search'));
+  expect(navigation.replace).toHaveBeenCalledWith(
+    `${path}?sort=votes&s=ada&page=1`,
+    keepScroll,
+  );
+  expect(input).toHaveValue('  ada  ');
+  fireEvent.submit(screen.getByRole('search'));
+  await wait(350);
+  expect(navigation.replace).toHaveBeenCalledTimes(1);
+});
+
+test('waits for IME composition to finish before applying the search', async () => {
+  renderToolbar();
+  const input = screen.getByRole('searchbox');
+  fireEvent.compositionStart(input);
+  fireEvent.change(input, { target: { value: 'やま' } });
+  fireEvent.submit(screen.getByRole('search'));
+  await wait(350);
+  expect(navigation.replace).not.toHaveBeenCalled();
+  fireEvent.change(input, { target: { value: '山田' } });
+  fireEvent.compositionEnd(input);
+  await wait(350);
+  expect(navigation.replace).toHaveBeenCalledExactlyOnceWith(
+    `${path}?s=${encodeURIComponent('山田')}&page=1`,
+    keepScroll,
+  );
+});
+
+test('a sort-only URL change during typing does not replace the draft', async () => {
+  navigation.params = 's=initial';
+  const queryClient = client();
+  const view = render(toolbar(queryClient));
+  const input = screen.getByRole('searchbox');
+  fireEvent.change(input, { target: { value: 'latest' } });
+  navigation.params = 's=initial&sort=votes';
+  view.rerender(toolbar(queryClient));
+  expect(input).toHaveValue('latest');
+  await wait(350);
+  expect(navigation.replace).toHaveBeenCalledExactlyOnceWith(
+    `${path}?s=latest&sort=votes&page=1`,
+    keepScroll,
+  );
+});
+
+test('an older search or clear acknowledgement cannot undo the newest keystrokes', async () => {
+  navigation.params = 's=initial';
+  const queryClient = client();
+  const view = render(toolbar(queryClient));
+  const input = screen.getByRole('searchbox');
+  fireEvent.change(input, { target: { value: 'a' } });
+  await wait(350);
+  fireEvent.click(screen.getByRole('button', { name: 'Clear search' }));
+  fireEvent.change(input, { target: { value: 'ada' } });
+
+  for (const params of ['s=a&page=1', 'page=1']) {
+    navigation.params = params;
+    view.rerender(toolbar(queryClient));
+    expect(input).toHaveValue('ada');
+    expect(input).toHaveFocus();
+  }
+  await wait(350);
+  expect(navigation.replace).toHaveBeenCalledTimes(3);
+  expect(navigation.replace).toHaveBeenLastCalledWith(
+    `${path}?page=1&s=ada`,
+    keepScroll,
+  );
+});
+
+test('a link that drops a pending search shows the search it applied', async () => {
+  navigation.params = 's=old';
+  const queryClient = client();
+  const view = render(toolbar(queryClient));
+  const input = screen.getByRole('searchbox');
+  fireEvent.change(input, { target: { value: 'new' } });
+  await wait(350);
+  expect(navigation.replace).toHaveBeenLastCalledWith(
+    `${path}?s=new&page=1`,
+    keepScroll,
+  );
+  // A pagination link rendered before the write lands keeps the old term.
+  navigation.params = 's=old&page=2';
+  view.rerender(toolbar(queryClient));
+  expect(input).toHaveValue('old');
 });

@@ -1,5 +1,3 @@
-import { bech32 } from 'bech32';
-import { GovtoolSessionService } from '../auth/govtool-session.service';
 import {
   describe,
   it,
@@ -18,8 +16,6 @@ import {
   expectValidationError,
 } from '../../test/helpers/validation-test-app';
 
-const owner = bech32.encode('drep', bech32.toWords(Buffer.alloc(28, 2)));
-
 describe('ActionsProposalsController request validation', () => {
   let app: INestApplication;
   const service = {
@@ -32,18 +28,11 @@ describe('ActionsProposalsController request validation', () => {
   const http = () => request(app.getHttpServer());
 
   beforeAll(async () => {
-    app = await createValidationTestApp(ActionsProposalsController, [
-      {
-        provide: GovtoolSessionService,
-        useValue: {
-          resolve: async () => ({
-            ownedDrepId: owner,
-            govTool: { accessToken: 'server-credential' },
-          }),
-        },
-      },
-      { provide: ActionsProposalsService, useValue: service },
-    ]);
+    app = await createValidationTestApp(
+      ActionsProposalsController,
+      [{ provide: ActionsProposalsService, useValue: service }],
+      { stakeKey: 'stake-session' },
+    );
   });
   afterAll(() => app.close());
   beforeEach(() => vi.clearAllMocks());
@@ -100,108 +89,41 @@ describe('ActionsProposalsController request validation', () => {
     expect(service.getDatasetFreshness).toHaveBeenCalledWith(90);
   });
 
-  it('POST /actions-proposals/poll/votes forwards the existing vote record', async () => {
-    const data = { bd_poll_id: '1', vote_result: true };
+  it('strips unknown comment hints and uses the route proposal and session', async () => {
     await http()
-      .post('/actions-proposals/poll/votes')
-      .set('authorization', 'Bearer pdf')
-      .send({ data, extra: 'dropped' })
+      .post('/actions-proposals/5/comments')
+      .send({
+        data: { comment_text: 'text', drep_id: 'B', bd_proposal_id: '77' },
+      })
+      .expect(201);
+    expect(service.createComment).toHaveBeenCalledWith(
+      '5',
+      { data: { comment_text: 'text' } },
+      { stakeKey: 'stake-session' },
+    );
+  });
+  it('validates a proposal-scoped poll response', async () => {
+    await http()
+      .post('/actions-proposals/5/poll/votes')
+      .send({
+        data: { bd_poll_id: '2', vote_result: true, drep_voting_power: '999' },
+      })
       .expect(201);
     expect(service.createVote).toHaveBeenCalledWith(
-      { data },
-      'Bearer server-credential',
-    );
-  });
-
-  it('POST /actions-proposals/poll/votes accepts the proven Owner in hex form', async () => {
-    const data = {
-      bd_poll_id: '1',
-      vote_result: true,
-      drep_id: Buffer.alloc(28, 2).toString('hex'),
-    };
-    await http()
-      .post('/actions-proposals/poll/votes')
-      .send({ data })
-      .expect(201);
-    expect(service.createVote).toHaveBeenLastCalledWith(
-      { data },
-      'Bearer server-credential',
-    );
-  });
-
-  it('POST /actions-proposals/poll/votes refuses a DRep other than the proven Owner', async () => {
-    vi.mocked(service.createVote).mockClear();
-    const other = bech32.encode('drep', bech32.toWords(Buffer.alloc(28, 1)));
-    await http()
-      .post('/actions-proposals/poll/votes')
-      .send({ data: { bd_poll_id: '1', vote_result: true, drep_id: other } })
-      .expect(403);
-    expect(service.createVote).not.toHaveBeenCalled();
-  });
-
-  it('passes comment Markdown at the ceiling unchanged and strips undeclared fields', async () => {
-    const source =
-      ' #### A heading\n <b>example</b> ![image](https://example.invalid/image.png)\n';
-    const data = {
-      bd_proposal_id: '5',
-      comment_parent_id: '2',
-      comment_text: source.padEnd(50_000, ' '),
-    };
-    await http()
-      .post('/actions-proposals/5/comments')
-      .set('authorization', 'Bearer pdf')
-      .send({ data: { ...data, drep_id: 'untrusted', extra: true } })
-      .expect(201);
-    expect(service.createComment).toHaveBeenCalledExactlyOnceWith(
-      { data },
-      'Bearer server-credential',
-    );
-  });
-
-  it.each([
-    ['missing comment text', '5', { bd_proposal_id: '5' }],
-    ['blank comment text', '5', { bd_proposal_id: '5', comment_text: ' \n\t' }],
-    ['wrong proposal', '5', { bd_proposal_id: '6', comment_text: 'Hello' }],
-    [
-      'invalid proposal id',
-      'not-an-id',
-      { bd_proposal_id: '5', comment_text: 'Hello' },
-    ],
-    [
-      'invalid parent id',
       '5',
-      { bd_proposal_id: '5', comment_parent_id: '0', comment_text: 'Hello' },
-    ],
-  ] as const)(
-    'rejects %s before forwarding the comment',
-    async (_case, id, data) => {
-      await http()
-        .post(`/actions-proposals/${id}/comments`)
-        .send({ data })
-        .expect(400);
-      expect(service.createComment).not.toHaveBeenCalled();
-    },
-  );
-
-  it('rejects a comment one character over the ceiling with the shared wording', async () => {
-    const result = await http()
-      .post('/actions-proposals/5/comments')
-      .send({ data: { bd_proposal_id: '5', comment_text: 'x'.repeat(50_001) } })
-      .expect(400);
-    expect((result.body as { message?: string }).message).toContain(
-      'This response is too long to send. The most the server accepts is 50,000 characters.',
+      { data: { bd_poll_id: '2', vote_result: true } },
+      { stakeKey: 'stake-session' },
     );
-    expect(service.createComment).not.toHaveBeenCalled();
+    await http()
+      .post('/actions-proposals/5/poll/votes')
+      .send({ data: { bd_poll_id: '2', vote_result: 'true' } })
+      .expect(400);
   });
-
-  it.each(['/actions-proposals/5/comments', '/actions-proposals/poll/votes'])(
-    'POST %s rejects a body without the data wrapper',
-    async (url) => {
-      const res = await http()
-        .post(url)
-        .send({ comment_text: 'hi' })
-        .expect(400);
-      expectValidationError(res.body, 'body', 'data');
-    },
-  );
+  it('requires the data envelope', async () => {
+    const r = await http()
+      .post('/actions-proposals/5/comments')
+      .send({ comment_text: 'text' })
+      .expect(400);
+    expectValidationError(r.body, 'body', 'data');
+  });
 });

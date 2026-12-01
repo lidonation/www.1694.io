@@ -1715,5 +1715,12 @@
       "myself": "The note itself stays private: only you can see it."
     },
     "publishingInfo": "A rationale is published as a metadata file and anchored on chain with your vote. Anyone can read it, and it cannot be withdrawn."
+  },
+  "BudgetPollTally": {
+    "unavailable": "Poll results are unavailable.",
+    "pending": "Result pending.",
+    "knownOnly": "Shares use known voting power only.",
+    "yesUnknown": "Yes responders with unknown power",
+    "noUnknown": "No responders with unknown power"
   }
 }

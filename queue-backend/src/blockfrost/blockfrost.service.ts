@@ -20,6 +20,9 @@ interface RequestOptions {
   responseType?: 'json' | 'arraybuffer';
 }
 
+// Byte ceiling for governance anchor files from any IPFS or public gateway.
+export const MAX_ANCHOR_BYTES = 2 * 1024 * 1024;
+
 @Injectable()
 export class BlockfrostService {
   private readonly logger = new Logger(BlockfrostService.name);
@@ -380,6 +383,15 @@ export class BlockfrostService {
     });
   }
 
+  async getProposalWithdrawals(txHash: string, certIndex: number, page = 1) {
+    return this.executeWithFallback<
+      Array<{ stake_address: string; amount: string }>
+    >({
+      method: 'GET',
+      endpoint: `/governance/proposals/${txHash}/${certIndex}/withdrawals?page=${page}&count=100&order=asc`,
+    });
+  }
+
   async getProposalMetadata(txHash: string, certIndex: number) {
     return this.executeWithFallback<any>({
       method: 'GET',
@@ -459,6 +471,7 @@ export class BlockfrostService {
         this.httpService.get(`${this.ipfsGatewayUrl}/ipfs/${ipfsPath}`, {
           timeout: 30000,
           maxRedirects: 0,
+          maxContentLength: MAX_ANCHOR_BYTES,
           responseType: 'arraybuffer',
         }),
       );

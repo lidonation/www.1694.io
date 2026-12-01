@@ -1,7 +1,7 @@
+import { fetchAnchor } from './proposal-anchor';
 import { describe, it, expect, vi } from 'vitest';
 import * as syncRun from '../blockfrost/sync-run';
 import { DrepDelegator } from '../entities/governance/drep-delegator.entity';
-import { ProposalsSyncWorker } from './proposals-sync.worker';
 import { GovernanceSyncWorker } from './governance-sync.worker';
 import { ProviderDeferred } from '../blockfrost/request-budget';
 import { Drep } from '../entities/governance/drep.entity';
@@ -128,29 +128,21 @@ describe('worker quota safety', () => {
       }
     },
   );
-  it.each([GovernanceSyncWorker, ProposalsSyncWorker])(
-    'propagates exhaustion out of optional IPFS metadata fallbacks (%p)',
-    async (Worker) => {
-      const error = new ProviderDeferred(
-        'shared',
-        'quota',
-        Date.now() + 86400000,
-        402,
-      );
-      const worker = new Worker(
-        {
-          getIpfsContent: async () => {
-            throw error;
-          },
-        } as any,
-        {} as any,
-        {} as any,
-      );
-      await expect(
-        worker['fetchMetadataManually']('ipfs://private-cid', 'hash'),
-      ).rejects.toBe(error);
-    },
-  );
+  it('propagates exhaustion out of the shared optional IPFS metadata fallback', async () => {
+    const error = new ProviderDeferred(
+      'shared',
+      'quota',
+      Date.now() + 86400000,
+      402,
+    );
+    await expect(
+      fetchAnchor('ipfs://private-cid', 'hash', {} as any, {
+        getIpfsContent: async () => {
+          throw error;
+        },
+      }),
+    ).rejects.toBe(error);
+  });
   it('does not persist partially fetched DRep details after metadata quota exhaustion', async () => {
     const error = new ProviderDeferred(
       'shared',
