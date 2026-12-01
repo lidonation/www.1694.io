@@ -24,6 +24,7 @@
   "Preferences/preferences.cy.ts": 33,
   "Profiles/profile.cy.ts": 24,
   "ProposalDetail/proposalDetailHonestError.cy.ts": 3,
+  "Shell/background.cy.ts": 18,
   "Shell/layout.cy.ts": 17,
   "Shell/systemPages.cy.ts": 28,
   "Theme/theme.cy.ts": 8,
@@ -37,6 +38,6 @@
   "WalletConnection/walletAccountChange.cy.ts": 16,
   "WalletConnection/walletConnectWithExtensionsInstalled.cy.ts": 9,
   "WalletConnection/walletConnectWithoutExtensionsInstalled.cy.ts": 1,
-  "_comment": "Approximate seconds per spec from CI (job 244442). Only used to balance CI shards; unknown specs count as the median. Three missing active specs measured locally on 28 November 2026. Voters/overview and WalletConnection/editProfile taken from CI job 250500/250501 on 29 November 2026. Profile submission measured locally on 29 November 2026. Profiles/profile measured locally, and Voters/overview, WalletConnection/editProfile and WalletConnection/profileHosting scaled by their added width cases, on 29 November 2026 (#318).",
+  "_comment": "Approximate seconds per spec from CI (job 244442). Only used to balance CI shards; unknown specs count as the median. Three missing active specs measured locally on 28 November 2026. Voters/overview and WalletConnection/editProfile taken from CI job 250500/250501 on 29 November 2026. Profile submission measured locally on 29 November 2026. Profiles/profile measured locally, and Voters/overview, WalletConnection/editProfile and WalletConnection/profileHosting scaled by their added width cases, on 29 November 2026 (#318). Shell/background estimated from the 12-case Shell/layout rate on 1 December 2026 (#432).",
   "cip-reader.cy.ts": 20
 }
