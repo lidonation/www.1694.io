@@ -297,6 +297,8 @@ production:
 # Governance indexer auto-deploy (triggered by governance-indexer CI)
 # Runs helm upgrade --reuse-values so only the indexer image changes —
 # all other stack config (backend, frontend, queue) is left untouched.
+# --reuse-values drops new chart defaults, so each job pins the required
+# searchIndexing policy for its environment (#428).
 # ---------------------------------------------------------------------------
 
 deploy-indexer-preview:
@@ -317,6 +319,7 @@ deploy-indexer-preview:
       helm upgrade $DEPLOYMENT_NAME ./chart \
         --reuse-values \
         --set preserveExistingAppEnv=true \
+        --set searchIndexing=noindex \
         -f ./chart/values.contabo.yaml \
         --timeout 120s \
         --wait \
@@ -349,6 +352,7 @@ deploy-indexer-production:
       helm upgrade $DEPLOYMENT_NAME ./chart \
         --reuse-values \
         --set preserveExistingAppEnv=true \
+        --set searchIndexing=page \
         -f ./chart/values.contabo.yaml \
         --timeout 120s \
         --wait \
@@ -496,6 +500,8 @@ test_shared_gateway:
     - python3 ci/tests/frontend-checks.test.py
     - python3 ci/tests/weblate-screenshots.test.py
     - python3 ci/tests/cardano-fallback.test.py
+    - python3 ci/tests/chart-search-indexing.test.py
+    - python3 ci/tests/search-indexing-smoke.test.py
     - python3 ci/tests/chart-gateway.test.py
     - python3 ci/tests/chart-probe-guard.test.py
     - python3 ci/tests/acme-enrollment.test.py

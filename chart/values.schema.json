@@ -185,6 +185,17 @@
           "minLength": 1
         }
       }
+    },
+    "searchIndexing": {
+      "type": "string",
+      "enum": [
+        "noindex",
+        "page"
+      ],
+      "description": "noindex excludes Preview responses; page preserves upstream indexing directives."
     }
-  }
+  },
+  "required": [
+    "searchIndexing"
+  ]
 }
