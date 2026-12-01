@@ -93,6 +93,27 @@ string and marks it **Approved**.
   only in their own language.
 - Weblate keeps the history of who changed and approved each string, and when.
 
+### Becoming a reviewer
+
+Reviewers are invited by the 1694.io team. If you have been asked to review:
+
+1. Sign up as in step 1, accept the contributor agreement, and read this guide.
+2. Send your Weblate username to the person who invited you.
+3. When we confirm, your language page shows **Approve** on each string.
+   You can approve only your own language.
+
+Read these with particular care:
+
+- "Did not vote", "Abstained" and "Counted as Abstain" are three different
+  things. Keep them clearly different in your language.
+- Each public-rationale sentence stays one sentence.
+- Keep the difference between a chain record and the DRep's own words.
+- The names of the voting bodies and the governance action types.
+
+English is the original language. Its reviewer checks the English wording, and
+can approve English strings only after the 1694.io team switches on source
+review in Weblate.
+
 ## 6. When your translation reaches the site
 
 You do not need to do anything after saving. Weblate collects the changes and

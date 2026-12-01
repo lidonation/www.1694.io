@@ -68,7 +68,7 @@ export function client(
     }
   };
 }
-async function list(request, path, baseUrl) {
+export async function list(request, path, baseUrl) {
   const result = [];
   const seen = new Set();
   while (path) {
