@@ -5,7 +5,10 @@ import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Alert } from '@/components/ui/Alert';
-import { keepGovtoolSignin } from '@/services/requests/govtoolSession';
+import {
+  discardGovtoolSignin,
+  keepGovtoolSignin,
+} from '@/services/requests/govtoolSession';
 
 interface SaveJwtModalProps {
   hideCloseButton?: boolean;
@@ -37,6 +40,11 @@ const SaveJwtModal: React.FC<SaveJwtModalProps> = ({
     }
     onClose();
   };
+  // Declining or dismissing withdraws consent, so the server must not keep the sign-in.
+  const handleDecline = () => {
+    void discardGovtoolSignin().catch(() => undefined);
+    onClose();
+  };
 
   return (
     <Modal
@@ -45,7 +53,7 @@ const SaveJwtModal: React.FC<SaveJwtModalProps> = ({
       title={t('signinTitle')}
       hideCloseButton={hideCloseButton || saving}
       onOpenChange={(open) => {
-        if (!open && !inFlight.current) onClose();
+        if (!open && !inFlight.current) handleDecline();
       }}
       actions={
         <>
@@ -56,7 +64,7 @@ const SaveJwtModal: React.FC<SaveJwtModalProps> = ({
           >
             {t('keepSignin')}
           </Button>
-          <Button variant="text" disabled={saving} onClick={onClose}>
+          <Button variant="text" disabled={saving} onClick={handleDecline}>
             {t('declineSignin')}
           </Button>
         </>

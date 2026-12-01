@@ -54,7 +54,8 @@ verification in the same browser session. This permits unclaimed Owner DReps.
 GovTool-issued identity claims must agree with those independently proven ids.
 Full local poll/response/cycle refusal authority remains #474, not this exchange.
 
-Declining the keep-sign-in dialog means the next user action signs again; choosing
+Declining or dismissing the keep-sign-in dialog discards the server-held sign-in,
+so the next user action signs again; choosing
 to stay signed in reuses/refreshes the server-held sign-in for this site session.
 Both end at logout/account switch or site-session expiry. Legacy reusable login
 files are already retired on this baseline: live acceptance must use a hot wallet
