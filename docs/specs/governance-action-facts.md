@@ -22,7 +22,8 @@ The list, record and votes APIs/UI remain in #413–#415. This supplements
   including Blockfrost metadata bytes (hex), never reserialized JSON. A mismatch
   is not published as validated metadata; successful fetch with invalid JSON
   retains its hash result and records a parse error. Provider deferral is not
-  evidence of an unreachable file. Existing successful rows are checked once.
+  evidence of an unreachable file. Existing successful rows are checked once,
+  and a hash-matched file is never refetched, even when it is not a JSON object.
 - R5: `cardano_sync_run.finished_at` records completion. A separate
   `cardano_sync_completion(scope, epoch, finished_at)` retains the last successful
   `proposals-sync:all` completion while the next run replaces the run row.

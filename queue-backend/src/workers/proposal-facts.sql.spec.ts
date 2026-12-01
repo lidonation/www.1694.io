@@ -501,6 +501,34 @@ describe.skipIf(!url)('governance action facts on PostgreSQL', () => {
       ),
     ).toEqual([{ count: 30, total: '465' }]);
   });
+  it('does not refetch a hash-matched anchor whose bytes are not a JSON object', async () => {
+    const valid = Buffer.from('{"title":"ok"}');
+    const invalid = Buffer.from('not json');
+    const anchor = (bytes: Buffer) => ({
+      url: 'https://metadata.example/a',
+      hash: blake2bHex(bytes, undefined, 32),
+      bytes: bytes.toString('hex'),
+    });
+    await db.query(`INSERT INTO proposals(id,tx_hash,cert_index,governance_type) VALUES
+      ('fixed','fixed',0,'info_action'),('retry','retry',0,'info_action'),
+      ('fresh','fresh',0,'info_action')`);
+    await db.query(`INSERT INTO proposal_metadata(proposal_id,version,anchor_check,error) VALUES
+      ('fixed','v2','match','{"message":"Anchor is not a JSON object"}'),
+      ('retry','v2','unreachable','{"message":"Anchor could not be fetched"}')`);
+    const provider = {
+      getProposalMetadata: vi
+        .fn()
+        .mockImplementation(async (txHash: string) =>
+          anchor(txHash === 'retry' ? valid : invalid),
+        ),
+    };
+    const w = new ProposalsSyncWorker(provider as any, {} as any, db);
+    vi.spyOn(w as any, 'getAnchorFromTimeline').mockResolvedValue(null);
+    await w['syncProposalMetadata']();
+    expect(
+      provider.getProposalMetadata.mock.calls.map(([txHash]) => txHash).sort(),
+    ).toEqual(['fresh', 'retry']);
+  });
   it('does not extrapolate unavailable future dates and retries them in a later run', async () => {
     const provider = api();
     const fixture = async (epoch: number | string) => {

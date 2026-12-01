@@ -22,7 +22,7 @@ import { Proposal } from '../entities/governance/proposal.entity';
 import { ProposalMetadata } from '../entities/governance/proposal-metadata.entity';
 import { DrepTimelineEvent } from '../entities/governance/drep-timeline-event.entity';
 import { HttpService } from '@nestjs/axios';
-import { readProposalAnchor } from './proposal-anchor';
+import { ANCHOR_NEEDS_SYNC, readProposalAnchor } from './proposal-anchor';
 import { decodeWithdrawals } from './proposal-facts';
 
 @Injectable()
@@ -306,9 +306,7 @@ export class ProposalsSyncWorker extends WorkerHost {
           const query = proposalsRepository
             .createQueryBuilder('p')
             .leftJoin(ProposalMetadata, 'm', 'm.proposalId = p.id')
-            .where(
-              '(m.proposalId IS NULL OR m.error IS NOT NULL OR m.anchorCheck IS NULL)',
-            )
+            .where(`(${ANCHOR_NEEDS_SYNC})`)
             .andWhere('p.id > :cursor', { cursor })
             .take(500)
             .orderBy('p.id', 'ASC');

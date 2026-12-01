@@ -8,6 +8,9 @@ import { ProviderDeferred } from '../blockfrost/request-budget';
 import { staged } from '../blockfrost/sync-run';
 
 const MAX_BYTES = 2 * 1024 * 1024;
+// A hash-matched file is immutable, so only unchecked, missing or unverified anchors are read again.
+export const ANCHOR_NEEDS_SYNC =
+  "m.proposalId IS NULL OR m.anchorCheck IS NULL OR (m.error IS NOT NULL AND m.anchorCheck <> 'match')";
 const blocked = new BlockList();
 // Same public-address policy as the API metadata fetcher; queue builds independently.
 for (const [address, prefix] of [

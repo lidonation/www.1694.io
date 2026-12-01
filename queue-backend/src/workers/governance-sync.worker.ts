@@ -26,7 +26,7 @@ import { ProposalMetadata } from '../entities/governance/proposal-metadata.entit
 import { ProposalVote } from '../entities/governance/proposal-vote.entity';
 import { DrepTimelineEvent } from '../entities/governance/drep-timeline-event.entity';
 import { HttpService } from '@nestjs/axios';
-import { readProposalAnchor } from './proposal-anchor';
+import { ANCHOR_NEEDS_SYNC, readProposalAnchor } from './proposal-anchor';
 
 @Injectable()
 @Processor(Queues.GOVERNANCE_SYNC, { lockDuration: LOCK_DURATION_HEAVY })
@@ -481,9 +481,7 @@ export class GovernanceSyncWorker extends WorkerHost {
       proposalsRepository
         .createQueryBuilder('p')
         .leftJoin(ProposalMetadata, 'm', 'm.proposalId = p.id')
-        .where(
-          'm.proposalId IS NULL OR m.error IS NOT NULL OR m.anchorCheck IS NULL',
-        )
+        .where(ANCHOR_NEEDS_SYNC)
         .orWhere(
           `EXISTS (
         SELECT 1 FROM proposal_votes pv
