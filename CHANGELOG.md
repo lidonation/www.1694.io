@@ -12,6 +12,8 @@ changes.
 
 ### Added
 
+- Add an owner-only single-note hard-delete API with explicit recursive cleanup, transactional bytea removal, notification provenance and child-write concurrency guards (#341). Historical unlinked notifications remain an acceptance blocker.
+
 - Server-seed dated public Home figures alongside the existing activity links, retain honest unavailable/stale states and keep the last successful figures during refresh failures (#435).
 
 - Add the fixture-backed public SEO response gate to the production browser inventory, with raw HTML/HTTP metadata, canonical/query, record source, status, localized navigation and environment-policy regression coverage (#436). Strict navigation checks currently expose four absent advertised route families.

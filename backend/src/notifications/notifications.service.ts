@@ -1,3 +1,4 @@
+import { createNoteNotification } from './note-notification';
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { createNotificationDto } from 'src/dto/createNotificationDto';
@@ -62,6 +63,23 @@ export class NotificationsService {
       createdAt: creationTime || new Date(),
       recipient: Number(ownerId),
     });
+  }
+
+  createNoteNotification(
+    content: createNotificationDto,
+    ownerId: number,
+    parentId: number,
+    parentEntity: 'note' | 'comment',
+    creationTime?: Date,
+  ) {
+    return createNoteNotification(
+      this.voltaireDb,
+      content,
+      ownerId,
+      parentId,
+      parentEntity,
+      creationTime,
+    );
   }
 
   async markNotificationAsRead(notificationId: string) {

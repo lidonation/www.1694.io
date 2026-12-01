@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { rethrowRemovedNote } from 'src/note/note-deleter';
 import { NotificationsService } from 'src/notifications/notifications.service';
 import { ReactionRepository } from 'src/repository/voltaire/reactions.repository';
 import { SignatureRepository } from 'src/repository/voltaire/signature.repository';
@@ -29,12 +30,14 @@ export class ReactionsService {
     type: string,
     voter: string,
   ) {
-    const createdRxn = await this.reactionsRepository.createReaction({
-      parentId,
-      parentEntity: parentEntity as ReactionParentEntityType,
-      type: type as ReactionTypeName,
-      voter,
-    });
+    const createdRxn = await this.reactionsRepository
+      .createReaction({
+        parentId,
+        parentEntity: parentEntity as ReactionParentEntityType,
+        type: type as ReactionTypeName,
+        voter,
+      })
+      .catch(rethrowRemovedNote);
     5;
 
     await this.handleReactionNotification(
@@ -78,16 +81,18 @@ export class ReactionsService {
       case 'note':
         parent = await this.noteRepository.findWithAuthor(parentId);
 
-        if (voter !== parent.author?.stakeKey) {
+        if (parent && voter !== parent.author?.stakeKey) {
           content = this.notificationsService.newReactionToNoteNotification(
             reaction.type,
             voter,
             parent?.author?.voterId,
             new Date(parent?.createdAt).getTime(),
           );
-          await this.notificationsService.createNotification(
+          await this.notificationsService.createNoteNotification(
             content,
             parent.author?.id,
+            parentId,
+            'note',
           );
         }
         break;
@@ -95,7 +100,7 @@ export class ReactionsService {
       case 'comment':
         parent = await this.commentRepository.findById(parentId);
 
-        if (voter !== parent.voter) {
+        if (parent && voter !== parent.voter) {
           content = this.notificationsService.newReactionForCommentNotification(
             reaction.type,
             voter,
@@ -105,9 +110,11 @@ export class ReactionsService {
             parent.voter,
           );
           if (signature) {
-            await this.notificationsService.createNotification(
+            await this.notificationsService.createNoteNotification(
               content,
               signature.id,
+              parentId,
+              'comment',
             );
           }
         }

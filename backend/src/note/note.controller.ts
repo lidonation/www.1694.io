@@ -7,6 +7,8 @@ import type { ProfileNotesQuery } from './profile-notes.contract';
 import {
   Body,
   Controller,
+  Delete,
+  HttpCode,
   Get,
   Header,
   Req,
@@ -101,5 +103,17 @@ export class NoteController {
     @Req() req: Request & { user: Signature },
   ) {
     return this.noteService.updateNoteInfo(noteId, note, req.user);
+  }
+  /** Callers must confirm permanent deletion and its contents with the owner first. */
+  @Delete('/:id')
+  @UseGuards(OptionalJwtAuthGuard)
+  @HttpCode(204)
+  @Header('Cache-Control', 'private, no-store')
+  @Header('Vary', 'Cookie')
+  deleteNote(
+    @Param('id', new ZodValidationPipe(int4IdString)) noteId: string,
+    @Req() req: Request & { user?: Signature },
+  ) {
+    return this.noteService.deleteNote(Number(noteId), req.user);
   }
 }

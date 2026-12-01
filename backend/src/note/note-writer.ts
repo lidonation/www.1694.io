@@ -185,14 +185,15 @@ export async function writeNote(
           claim.drep_bech32,
         );
         await manager.query(
-          `INSERT INTO notification (title,message,type,recipient)
-          SELECT $1,$2,$3,s.id::text FROM signature s WHERE s."lastSignedIn">=clock_timestamp()-interval '14 days'
+          `INSERT INTO notification (title,message,type,recipient,"sourceNoteId")
+          SELECT $1,$2,$3,s.id::text,$5 FROM signature s WHERE s."lastSignedIn">=clock_timestamp()-interval '14 days'
           AND s."voterId" IS DISTINCT FROM $4 AND EXISTS (SELECT 1 FROM drep_delegators d WHERE d.stake_address=s."stakeKey" AND d.drep_id=$4)`,
           [
             notification.title,
             notification.message,
             notification.type,
             claim.drep_bech32,
+            saved.id,
           ],
         );
       }

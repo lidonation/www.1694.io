@@ -1,3 +1,4 @@
+import { deleteNote } from 'src/note/note-deleter';
 import { writeNote } from 'src/note/note-writer';
 import type { createNoteDto, UpdateNoteDto } from 'src/dto';
 import type { Signature } from 'src/entities/signatures.entity';
@@ -36,6 +37,10 @@ export class NoteRepository extends Repository<Note> {
     id?: number,
   ) {
     return writeNote(this.dataSource, session, input, id);
+  }
+
+  deleteOwnedNote(id: number, session?: Pick<Signature, 'id' | 'stakeKey'>) {
+    return deleteNote(this.dataSource, id, session);
   }
 
   async findWithAuthor(id: number) {

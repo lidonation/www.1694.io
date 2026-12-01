@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { CommentParentEntityType } from 'src/entities/comment.entity';
+import { rethrowRemovedNote } from 'src/note/note-deleter';
 import { NotificationsService } from 'src/notifications/notifications.service';
 import { CommentRepository } from 'src/repository/voltaire/comment.repository';
 import { NoteRepository } from 'src/repository/voltaire/note.repository';
@@ -30,12 +31,14 @@ export class CommentsService {
     rootEntityId: number,
   ) {
     // Create the comment
-    const savedComment = await this.commentRepository.createComment({
-      parentId,
-      parentEntity: parentEntity as CommentParentEntityType,
-      content: comment,
-      voter,
-    });
+    const savedComment = await this.commentRepository
+      .createComment({
+        parentId,
+        parentEntity: parentEntity as CommentParentEntityType,
+        content: comment,
+        voter,
+      })
+      .catch(rethrowRemovedNote);
 
     // Update root note's updatedAt if applicable
     if (rootEntity === 'note') {
@@ -104,9 +107,11 @@ export class CommentsService {
           voter,
         );
 
-      await this.notificationsService.createNotification(
+      await this.notificationsService.createNoteNotification(
         notificationContent,
         note.author?.id,
+        noteId,
+        'note',
       );
     }
   }
@@ -128,9 +133,11 @@ export class CommentsService {
         const notificationContent =
           this.notificationsService.newReplyToCommentNotification(voter);
 
-        await this.notificationsService.createNotification(
+        await this.notificationsService.createNoteNotification(
           notificationContent,
           signature.id,
+          parentCommentId,
+          'comment',
           savedComment.createdAt,
         );
       }

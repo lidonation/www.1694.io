@@ -8,6 +8,8 @@ This document tracks the iterative loops of Spec-Driven Development for the 1694
 
 ### In Progress
 
+- **Note hard delete (#341, blocked Draft)**: Owner-only DELETE, recursive transactional cleanup, bytea removal and new notification provenance implemented. Historical reply/reaction notifications cannot be safely attributed; existing claim-proof and integration baseline failures remain. No rollout or acceptance claim. See [contract](specs/note-hard-delete.md).
+
 - **Public SEO response gate (#436)**: Fixture-backed Vitest/Cypress checks cover raw metadata and HTTP alternates, canonical/query rules, source records, statuses and localized navigation using the existing production browser runner. Strict global-link assertions expose four missing advertised route families; delivery remains blocked, not release SEO acceptance. No deployment evidence is claimed. See [gate contract](specs/436-public-seo-gate.md).
 
 - **Preview governance reconciliation (#466, blocked evidence)**: Five cast-record sets match GovTool, but eligibility totals, numeric tallies, changed-delegation Impact, the 24-hour reread and ledger sign-off remain unverified. The 24-cell handoff table retains failed/blocked destinations. No runtime fix or deployment; keep acceptance open. See [verification record](implementation/466-preview-reconciliation.md).

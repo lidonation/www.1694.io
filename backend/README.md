@@ -1,3 +1,22 @@
+## Note deletion
+
+`DELETE /notes/:id` is owner-only and returns 204. Callers must confirm the
+permanent deletion with the owner before sending it; Cancel sends no request.
+Unauthorized, signed-out and missing notes all get the same unavailable 404.
+Apply `1796160000000-NoteDeletionIntegrity` before deploying this backend version:
+new note/response/reaction notifications require its provenance column/function.
+Files currently live in PostgreSQL bytea, so bytes and rows commit together.
+RustFS storage and the confirmation UI remain their separate tickets.
+
+Run `NOTES_DELETE_TEST_DATABASE_URL=postgres://... pnpm test --maxWorkers=6`
+against a **disposable local database** (CI also accepts `QUOTA_TEST_DB_URL`).
+The suite creates/drops its own random schema. It exercises real JWT cookies,
+PostgreSQL transactions, migration up/down, recursive deletion, rollback,
+attachment serving and concurrent child insertion. See the
+[contract and rollout limitations](../docs/specs/note-hard-delete.md), including
+historical notifications that cannot be safely attributed to a note. Do not mark
+this rollout accepted until that historical-data policy is resolved.
+
 ## Cookie sessions
 
 Set `AUTH_ALLOWED_ORIGINS` in the backend runtime environment to a comma-separated
