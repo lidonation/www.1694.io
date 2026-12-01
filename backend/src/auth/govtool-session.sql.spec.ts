@@ -207,6 +207,45 @@ describe.skipIf(!url)(
         }),
       ).toMatchObject({ authenticated: false });
     });
+    it('accepts the real wallet hex identifiers and normalizes GovTool hex identity claims', async () => {
+      const s = session();
+      const stakeHex = RewardAddress.new(
+        0,
+        Credential.from_keyhash(key.to_public().hash()),
+      )
+        .to_address()
+        .to_hex();
+      const drepHex = key.to_public().hash().to_hex();
+      request.mockReturnValueOnce(
+        of({ data: { message: 'one-time-challenge' } }),
+      );
+      await service.challenge(s, stakeHex);
+      request.mockReturnValueOnce(
+        of({ data: tokens(null, undefined, stakeHex) }),
+      );
+      const stakeProof = await proof(stake);
+      await service.login(s, { ...stakeProof, identifier: stakeHex });
+      request.mockReturnValueOnce(
+        of({ data: { message: 'one-time-challenge' } }),
+      );
+      await service.challenge(s, drepHex);
+      const rawTokens = tokens(null, undefined, stakeHex);
+      rawTokens.jwt =
+        'header.' +
+        Buffer.from(
+          JSON.stringify({
+            exp: Math.floor(Date.now() / 1000) + 3600,
+            stakeKey: stakeHex,
+            dRepID: drepHex,
+          }),
+        ).toString('base64url') +
+        '.signature';
+      request.mockReturnValueOnce(of({ data: rawTokens }));
+      const drepProof = await proof(drep);
+      await service.login(s, { ...drepProof, identifier: drepHex });
+      expect((await service.resolve(s)).ownedDrepId).toBe(drep);
+      expect((await service.resolve(s)).govTool?.stakeKey).toBe(stake);
+    });
     it('requires an authenticated session and refuses a different stake before upstream calls', async () => {
       await expect(
         service.challenge({ ...session(), govtoolSessionId: undefined }, stake),

@@ -59,3 +59,9 @@ to stay signed in reuses/refreshes the server-held sign-in for this site session
 Both end at logout/account switch or site-session expiry. Legacy reusable login
 files are already retired on this baseline: live acceptance must use a hot wallet
 or fresh CardanoSigner message, not resurrect that insecure login-file protocol.
+
+Wallet adapters use reward-address and DRep identifiers in hex on the GovTool
+wire. The server preserves that upstream shape but canonicalizes both request
+proof identities and exchange/refresh identity claims to bech32 before matching
+the site session. Legacy and CIP-129 key DRep encodings are supported; script
+stake/DRep credentials are not silently treated as a proved key Owner.

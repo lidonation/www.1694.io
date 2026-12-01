@@ -1,3 +1,4 @@
+import { govtoolStakeIdentity, govtoolDrepIdentity } from './govtool-identity';
 import { DRep } from '@emurgo/cardano-serialization-lib-nodejs';
 import type { Signature } from 'src/entities/signatures.entity';
 import {
@@ -202,15 +203,15 @@ export class GovtoolSessionService {
       if (
         !Number.isFinite(claims.exp) ||
         claims.exp * 1000 <= Date.now() ||
-        claims.stakeKey !== state.stakeKey ||
-        (claims.dRepID ? canonicalClaimDrep(claims.dRepID) : null) !== drepId
+        govtoolStakeIdentity(claims.stakeKey) !== state.stakeKey ||
+        (claims.dRepID ? govtoolDrepIdentity(claims.dRepID) : null) !== drepId
       )
         throw new Error();
       return {
         jwt: tokens.jwt,
         refreshToken: tokens.refreshToken,
         expiresAt: claims.exp * 1000,
-        stakeKey: claims.stakeKey,
+        stakeKey: govtoolStakeIdentity(claims.stakeKey),
         drepId,
       };
     } catch {
@@ -248,9 +249,20 @@ export class GovtoolSessionService {
   async challenge(session: GovtoolSession, identifier: string) {
     return this.withState(session, async (state) => {
       this.requireActive(state);
-      const isStake = identifier === state.stakeKey;
+      let isStake = false;
+      try {
+        isStake = govtoolStakeIdentity(identifier) === state.stakeKey;
+      } catch {
+        /* The other supported identifier is a key DRep. */
+      }
       if (!isStake) {
-        canonicalClaimDrep(identifier);
+        try {
+          govtoolDrepIdentity(identifier);
+        } catch {
+          throw new ForbiddenException(
+            'GovTool identity does not match the session',
+          );
+        }
         await this.fresh(state);
       }
       const data = await this.upstream(
@@ -283,17 +295,29 @@ export class GovtoolSessionService {
         challenge.message !== input.signedMessage.expectedSignedMessage
       )
         throw new BadRequestException('A fresh GovTool challenge is required');
+      let canonical: string;
+      let drepId: string | null = null;
+      try {
+        canonical = govtoolStakeIdentity(input.identifier);
+      } catch {
+        try {
+          drepId = govtoolDrepIdentity(input.identifier);
+          canonical = drepId;
+        } catch {
+          throw new ForbiddenException('Invalid GovTool identity');
+        }
+      }
+      if (!drepId && canonical !== state.stakeKey)
+        throw new ForbiddenException(
+          'GovTool identity does not match the session',
+        );
       const proof = {
-        identifier: input.identifier,
+        identifier: canonical,
         key: input.signedMessage.key,
         signature: input.signedMessage.signature,
         message: challenge.message,
       };
       await this.checkProof(proof);
-      const drepId =
-        input.identifier === state.stakeKey
-          ? null
-          : canonicalClaimDrep(input.identifier);
       if (drepId) await this.fresh(state);
       const data = await this.upstream('post', '/auth/local', {
         ...input,
