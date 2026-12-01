@@ -115,7 +115,7 @@ export type TableProps<Row> = {
 export type ModalProps = {
   dismissible?: boolean;
   finalFocus?: () => HTMLElement | null;
-  size?: 'default' | 'wallet' | 'preferences';
+  size?: 'default' | 'wallet' | 'preferences' | 'rationale';
   focusTitle?: boolean;
   hideCloseButton?: boolean;
   open?: boolean;

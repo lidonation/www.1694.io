@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { expect, test, vi } from 'vitest';
 import { TimelineVoteCard } from '@/components/dreps/TimelineVoteCard';
@@ -8,7 +8,6 @@ import type { VoterGovActions } from '../../../types/api';
 import type { DrepVote } from '../../../types/timeline';
 import { renderUi } from './ui/helpers';
 
-const modal = vi.hoisted(() => vi.fn(() => null));
 vi.mock('next/navigation', () => ({
   useParams: () => ({ drepid: 'drep1route' }),
 }));
@@ -20,9 +19,6 @@ vi.mock('@/navigation', () => ({
 }));
 vi.mock('@/context/globalContext', () => ({
   useWallet: () => ({ latestEpoch: 595 }),
-}));
-vi.mock('@/components/molecules/VoteRationaleModal', () => ({
-  VoteRationaleModal: modal,
 }));
 
 const hash = 'ab'.repeat(32);
@@ -55,7 +51,7 @@ test('a timeline vote is the compact card, at the anchor the timeline scrolls to
   expect(
     screen.getByRole('link', { name: 'Rationale and tally' }),
   ).toHaveAttribute('href', expect.stringContaining('/dreps/drep1xyz/votes'));
-  expect(screen.queryByRole('button', { name: 'Add rationale' })).toBeNull();
+  expect(screen.queryByRole('link', { name: 'Add rationale' })).toBeNull();
 });
 
 test.each([
@@ -67,7 +63,7 @@ test.each([
   (_case, fields, offered) => {
     show(<TimelineVoteCard item={vote(fields)} isVoteOwner />);
     expect(
-      screen.queryAllByRole('button', { name: 'Add rationale' }),
+      screen.queryAllByRole('link', { name: 'Add rationale' }),
     ).toHaveLength(offered ? 1 : 0);
   },
 );
@@ -145,22 +141,14 @@ test('canonical rationale anchors suppress the add-rationale action', () => {
       isVoteOwner
     />,
   );
-  expect(screen.queryByRole('button', { name: 'Add rationale' })).toBeNull();
+  expect(screen.queryByRole('link', { name: 'Add rationale' })).toBeNull();
 });
 
-test('rationale editing receives the exact action transaction, index and route owner', () => {
+test('legacy timeline Add rationale navigates to the canonical vote instead of passing card fields to a signer', () => {
   show(<TimelineVoteCard item={canonicalVote()} isVoteOwner />);
-  fireEvent.click(screen.getByRole('button', { name: 'Add rationale' }));
-  expect(modal).toHaveBeenLastCalledWith(
-    expect.objectContaining({
-      open: true,
-      extraData: expect.objectContaining({
-        voteTxHash: hash,
-        voteTxIndex: 2,
-        voterId: 'drep1route',
-        vote: 'Yes',
-      }),
-    }),
-    undefined,
+  expect(screen.getByRole('link', { name: 'Add rationale' })).toHaveAttribute(
+    'href',
+    expect.stringContaining('/dreps/drep1route/votes?action='),
   );
+  expect(screen.queryByRole('dialog')).toBeNull();
 });

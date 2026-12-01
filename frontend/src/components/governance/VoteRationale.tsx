@@ -45,7 +45,6 @@ function RationaleContent({
   fileUrl: string | null;
 }) {
   const t = useTranslations('governanceReference');
-  const locale = useLocale();
   if (rationale.state === 'none') return null;
   if (rationale.state === 'loading')
     return (
@@ -69,7 +68,13 @@ function RationaleContent({
         </div>
       </div>
     );
-  const lang = sourceLanguage(rationale.text);
+  return <RationalePreview text={rationale.text} />;
+}
+
+export function RationalePreview({ text }: { text: string }) {
+  const t = useTranslations('governanceReference');
+  const locale = useLocale();
+  const lang = sourceLanguage(text);
   return (
     <div
       translate="no"
@@ -117,7 +122,7 @@ function RationaleContent({
           ),
         }}
       >
-        {rationale.text}
+        {text}
       </ReactMarkdown>
     </div>
   );
