@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { CardanoSignerService } from './cardano-signer.service';
 import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { JwtService, type JwtSignOptions } from '@nestjs/jwt';
@@ -39,9 +40,12 @@ export class AuthService {
   ) {}
 
   private async signJWT(payload: JwtPayload, tte: JwtSignOptions['expiresIn']) {
-    return this.jwtService.signAsync(payload, {
-      expiresIn: tte,
-    });
+    return this.jwtService.signAsync(
+      { ...payload, jti: randomUUID() },
+      {
+        expiresIn: tte,
+      },
+    );
   }
 
   async unifiedLogin(loginDto: UnifiedLoginDto) {

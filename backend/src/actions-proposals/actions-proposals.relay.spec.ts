@@ -1,3 +1,4 @@
+import { GovtoolSessionService } from '../auth/govtool-session.service';
 import {
   afterAll,
   afterEach,
@@ -34,7 +35,7 @@ const routes = [
     payload: { data: { bd_poll_id: '7', vote_result: true } },
   },
 ];
-const authorization = 'Bearer test-credential';
+const authorization = 'Bearer server-credential';
 const upstreamUrl = 'https://govtool.example';
 const secret = 'proposal-relay-test-secret';
 const signature = { id: 1, stakeKey: 'stake1test' };
@@ -68,6 +69,15 @@ describe.each(routes)(
       const module = await Test.createTestingModule({
         controllers: [ActionsProposalsController],
         providers: [
+          {
+            provide: GovtoolSessionService,
+            useValue: {
+              resolve: async () => ({
+                ownedDrepId: 'drep-test',
+                govTool: { accessToken: 'server-credential' },
+              }),
+            },
+          },
           ActionsProposalsService,
           JwtStrategy,
           { provide: HttpService, useValue: { post } },

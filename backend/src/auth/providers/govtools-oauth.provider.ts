@@ -37,9 +37,8 @@ export class GovtoolsOAuthProvider {
       );
 
       return response.data;
-    } catch (error) {
-      console.error('Error refreshing token:', error);
-      throw new Error(`Failed to refresh token: ${error.message}`);
+    } catch {
+      throw new Error('Failed to refresh GovTool sign-in');
     }
   }
 }

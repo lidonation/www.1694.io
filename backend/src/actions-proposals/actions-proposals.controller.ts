@@ -1,9 +1,13 @@
+import { GovtoolSessionService } from 'src/auth/govtool-session.service';
+import type { GovtoolSession } from 'src/auth/govtool.contract';
+import type { Request } from 'express';
+import { ForbiddenException, UnauthorizedException } from '@nestjs/common';
 import {
   BadRequestException,
   Body,
   Controller,
   Get,
-  Headers,
+  Req,
   Param,
   Post,
   Query,
@@ -30,6 +34,7 @@ import type {
 export class ActionsProposalsController {
   constructor(
     private readonly actionsProposalsService: ActionsProposalsService,
+    private readonly govtool: GovtoolSessionService,
   ) {}
   @Get('')
   findAll(
@@ -91,28 +96,42 @@ export class ActionsProposalsController {
 
   @Post(':id/comments')
   @UseGuards(JwtAuthGuard)
-  createComment(
+  async createComment(
     @Param('id', new ZodValidationPipe(proposalWriteIdSchema)) id: string,
     @Body(new ZodValidationPipe(proposalCommentSchema))
     commentData: ProposalCommentInput,
-    @Headers('authorization') authorization: string,
+    @Req() request: Request & { user: GovtoolSession },
   ) {
     if (commentData.data.bd_proposal_id !== id) {
       throw new BadRequestException('Comment must belong to this proposal');
     }
     return this.actionsProposalsService.createComment(
       commentData,
-      authorization,
+      await this.authorization(request.user, false),
     );
   }
 
   @Post('/poll/votes')
   @UseGuards(JwtAuthGuard)
-  createVote(
+  async createVote(
     @Body(new ZodValidationPipe(proxiedRecordSchema))
     voteData: ProxiedRecordInput,
-    @Headers('authorization') authorization: string,
+    @Req() request: Request & { user: GovtoolSession },
   ) {
-    return this.actionsProposalsService.createVote(voteData, authorization);
+    return this.actionsProposalsService.createVote(
+      voteData,
+      await this.authorization(request.user, true),
+    );
+  }
+  private async authorization(session: GovtoolSession, poll: boolean) {
+    const context = await this.govtool.resolve(session);
+    if (!context.govTool)
+      throw new UnauthorizedException({
+        code: 'govtool_sign_in_needed',
+        message: 'Sign in to GovTool',
+      });
+    if (poll && !context.ownedDrepId)
+      throw new ForbiddenException('An owned DRep is required');
+    return `Bearer ${context.govTool.accessToken}`;
   }
 }

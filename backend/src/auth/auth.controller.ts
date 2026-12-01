@@ -1,11 +1,14 @@
+import { GovtoolSessionService } from './govtool-session.service';
+import type { GovtoolSession } from './govtool.contract';
 import {
   Body,
   Controller,
   Delete,
+  GoneException,
+  Header,
   Get,
   HttpException,
   Post,
-  Query,
   Req,
   Res,
   UseGuards,
@@ -21,23 +24,14 @@ import { CardanoSignerService } from './cardano-signer.service';
 import { AuthService } from './auth.service';
 import {
   cardanoSignerChallengeSchema,
-  createOAuthSchema,
-  deleteOAuthQuerySchema,
   loginFileSignaturesSchema,
-  oAuthProviderQuerySchema,
-  oAuthProvidersQuerySchema,
-  refreshOAuthSchema,
   unifiedLoginSchema,
-  updateOAuthSchema,
   verifyDRepSignatureSchema,
 } from './auth.dto';
 import type {
   CardanoSignerChallengeInput,
-  CreateOAuthDto,
   LoginFileSignaturesInput,
-  RefreshOAuthInput,
   UnifiedLoginDto,
-  UpdateOAuthDto,
   VerifyDRepSignatureDto,
 } from './auth.dto';
 import { ClaimService } from '../drep/claim.service';
@@ -45,7 +39,6 @@ import {
   verifyClaimProofSchema,
   type VerifyClaimProofInput,
 } from '../drep/claim.contract';
-import type { OAuthProviderType } from 'src/entities/oauth.entity';
 import { ZodValidationPipe } from 'src/common/validation';
 import {
   verifySignature,
@@ -58,6 +51,7 @@ export class AuthController {
     private authService: AuthService,
     private cardanoSigner: CardanoSignerService,
     private claimService: ClaimService,
+    private govtool: GovtoolSessionService,
   ) {}
 
   @Post('cardano-signer/challenge')
@@ -70,12 +64,14 @@ export class AuthController {
 
   @Post('login')
   async login(
+    @Req() request: Request,
     @Body(new ZodValidationPipe(unifiedLoginSchema)) payload: UnifiedLoginDto,
     @Res({ passthrough: true }) response: Response,
   ) {
     try {
       const { access_token, ...body } =
         await this.authService.unifiedLogin(payload);
+      await this.govtool.revokeRequest(request);
       response.setHeader('Cache-Control', 'no-store');
       response.cookie(SESSION_COOKIE, access_token, {
         ...sessionCookieOptions,
@@ -92,9 +88,16 @@ export class AuthController {
   }
 
   @Post('logout')
-  logout(@Res({ passthrough: true }) response: Response) {
-    response.setHeader('Cache-Control', 'no-store');
-    response.clearCookie(SESSION_COOKIE, sessionCookieOptions);
+  async logout(
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    try {
+      await this.govtool.revokeRequest(request);
+    } finally {
+      response.setHeader('Cache-Control', 'no-store');
+      response.clearCookie(SESSION_COOKIE, sessionCookieOptions);
+    }
     return { success: true };
   }
 
@@ -143,76 +146,44 @@ export class AuthController {
   }
 
   @Get('oauth/providers')
-  async getOAuthProviders(
-    @Query(new ZodValidationPipe(oAuthProvidersQuerySchema))
-    { stakeKeyBech32 }: { stakeKeyBech32: string },
-  ) {
-    return this.authService.getOAuthProvidersByStakeKeyBech32(stakeKeyBech32);
+  @UseGuards(JwtAuthGuard)
+  @Header('Cache-Control', 'no-store')
+  async getOAuthProviders(@Req() req: Request & { user: GovtoolSession }) {
+    const status = await this.govtool.status(req.user);
+    return status.authenticated ? [{ provider: 'govtools', ...status }] : [];
   }
-
   @Get('oauth/provider')
-  async getOAuthProvider(
-    @Query(new ZodValidationPipe(oAuthProviderQuerySchema))
-    {
-      stakeKeyBech32,
-      provider,
-    }: {
-      stakeKeyBech32: string;
-      provider: OAuthProviderType;
-    },
-  ) {
-    return this.authService.getOAuthProviderBy(provider, stakeKeyBech32);
+  @UseGuards(JwtAuthGuard)
+  @Header('Cache-Control', 'no-store')
+  getOAuthProvider(@Req() req: Request & { user: GovtoolSession }) {
+    return this.govtool.status(req.user);
   }
-
   @Get('oauth/provider/check')
-  async getOAuthProviderCheck(
-    @Query(new ZodValidationPipe(oAuthProviderQuerySchema))
-    {
-      stakeKeyBech32,
-      provider,
-    }: {
-      stakeKeyBech32: string;
-      provider: OAuthProviderType;
-    },
-  ) {
-    return this.authService.getOAuthProviderCheck(stakeKeyBech32, provider);
+  @UseGuards(JwtAuthGuard)
+  @Header('Cache-Control', 'no-store')
+  async getOAuthProviderCheck(@Req() req: Request & { user: GovtoolSession }) {
+    return { hasProvider: (await this.govtool.status(req.user)).authenticated };
   }
-
   @Post('oauth/add')
-  async addOAuthProvider(
-    @Body(new ZodValidationPipe(createOAuthSchema))
-    addOAuthPayload: CreateOAuthDto,
-  ) {
-    return this.authService.addOAuthProvider(addOAuthPayload);
+  @UseGuards(JwtAuthGuard)
+  addOAuthProvider() {
+    throw new GoneException('Use the server GovTool sign-in');
   }
-
-  @Post('oauth/refresh')
-  async initiateRefreshOAuth(
-    @Body(new ZodValidationPipe(refreshOAuthSchema))
-    refreshOAuthPayload: RefreshOAuthInput,
-  ) {
-    return this.authService.refreshOAuthProvider(refreshOAuthPayload);
-  }
-
   @Post('oauth/update')
-  async updateOAuthProvider(
-    @Body(new ZodValidationPipe(updateOAuthSchema))
-    updateOAuthPayload: UpdateOAuthDto,
-  ) {
-    return this.authService.updateOAuthProvider(updateOAuthPayload);
+  @UseGuards(JwtAuthGuard)
+  updateOAuthProvider() {
+    throw new GoneException('Use the server GovTool sign-in');
   }
-
+  @Post('oauth/refresh')
+  @UseGuards(JwtAuthGuard)
+  @Header('Cache-Control', 'no-store')
+  initiateRefreshOAuth(@Req() req: Request & { user: GovtoolSession }) {
+    return this.govtool.status(req.user, true);
+  }
   @Delete('oauth/delete')
-  async deleteOAuthProvider(
-    @Query(new ZodValidationPipe(deleteOAuthQuerySchema))
-    {
-      stakeKeyBech32,
-      providerId,
-    }: {
-      stakeKeyBech32: string;
-      providerId: number;
-    },
-  ) {
-    return this.authService.deleteOAuthProvider(stakeKeyBech32, providerId);
+  @UseGuards(JwtAuthGuard)
+  @Header('Cache-Control', 'no-store')
+  deleteOAuthProvider(@Req() req: Request & { user: GovtoolSession }) {
+    return this.govtool.discard(req.user);
   }
 }

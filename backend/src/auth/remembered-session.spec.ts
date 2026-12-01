@@ -1,3 +1,4 @@
+import { GovtoolSessionService } from './govtool-session.service';
 import { ClaimService } from '../drep/claim.service';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import type { Server } from 'node:http';
@@ -38,6 +39,10 @@ beforeAll(async () => {
     imports: [JwtModule.register({ secret: 'test-only-secret' })],
     controllers: [AuthController],
     providers: [
+      {
+        provide: GovtoolSessionService,
+        useValue: { revokeRequest: async () => {} },
+      },
       AuthService,
       JwtStrategy,
       { provide: ConfigService, useValue: { get: () => 'test-only-secret' } },

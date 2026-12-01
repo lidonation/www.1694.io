@@ -1,3 +1,4 @@
+import { GovtoolSessionService } from './govtool-session.service';
 import { ClaimService } from '../drep/claim.service';
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 import { Test } from '@nestjs/testing';
@@ -46,6 +47,10 @@ beforeAll(async () => {
     imports: [JwtModule.register({ secret: 'test-only-secret' })],
     controllers: [AuthController, ProtectedController],
     providers: [
+      {
+        provide: GovtoolSessionService,
+        useValue: { revokeRequest: async () => {} },
+      },
       JwtStrategy,
       { provide: ConfigService, useValue: { get: () => 'test-only-secret' } },
       {

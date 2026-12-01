@@ -1,3 +1,4 @@
+import { GovtoolSessionService } from '../auth/govtool-session.service';
 import {
   describe,
   it,
@@ -29,6 +30,15 @@ describe('ActionsProposalsController request validation', () => {
 
   beforeAll(async () => {
     app = await createValidationTestApp(ActionsProposalsController, [
+      {
+        provide: GovtoolSessionService,
+        useValue: {
+          resolve: async () => ({
+            ownedDrepId: 'drep-test',
+            govTool: { accessToken: 'server-credential' },
+          }),
+        },
+      },
       { provide: ActionsProposalsService, useValue: service },
     ]);
   });
@@ -94,7 +104,10 @@ describe('ActionsProposalsController request validation', () => {
       .set('authorization', 'Bearer pdf')
       .send({ data, extra: 'dropped' })
       .expect(201);
-    expect(service.createVote).toHaveBeenCalledWith({ data }, 'Bearer pdf');
+    expect(service.createVote).toHaveBeenCalledWith(
+      { data },
+      'Bearer server-credential',
+    );
   });
 
   it('passes comment Markdown at the ceiling unchanged and strips undeclared fields', async () => {
@@ -112,7 +125,7 @@ describe('ActionsProposalsController request validation', () => {
       .expect(201);
     expect(service.createComment).toHaveBeenCalledExactlyOnceWith(
       { data },
-      'Bearer pdf',
+      'Bearer server-credential',
     );
   });
 

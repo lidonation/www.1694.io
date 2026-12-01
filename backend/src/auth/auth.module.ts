@@ -1,3 +1,4 @@
+import { GovtoolModule } from './govtool.module';
 import { BullModule } from '@nestjs/bullmq';
 import { Queues } from '../queue/queue.types';
 import { CardanoSignerService } from './cardano-signer.service';
@@ -9,7 +10,11 @@ import { GovtoolsOAuthProvider } from './providers/govtools-oauth.provider';
 import { JwtStrategy } from './strategies/jwt.strategy';
 
 @Module({
-  imports: [ClaimModule, BullModule.registerQueue({ name: Queues.DREP_CLAIM })],
+  imports: [
+    GovtoolModule,
+    ClaimModule,
+    BullModule.registerQueue({ name: Queues.DREP_CLAIM }),
+  ],
   controllers: [AuthController],
   providers: [
     CardanoSignerService,
