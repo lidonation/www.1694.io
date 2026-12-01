@@ -5,33 +5,24 @@ import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Alert } from '@/components/ui/Alert';
-import { useOAuth } from '@/hooks/useOAuth';
-import { ExternalOAuthMetadata, OAuthProviderType } from '@/models/oauth';
+import {
+  discardGovtoolSignin,
+  keepGovtoolSignin,
+} from '@/services/requests/govtoolSession';
 
 interface SaveJwtModalProps {
   hideCloseButton?: boolean;
   onClose: () => void;
-  jwt: string;
-  refreshToken?: string;
-  stakeKeyBech32: string;
-  metadata?: ExternalOAuthMetadata[OAuthProviderType.GOVTOOLS];
-  expiresAt?: Date;
 }
 
 const SaveJwtModal: React.FC<SaveJwtModalProps> = ({
   hideCloseButton = false,
   onClose,
-  jwt,
-  refreshToken,
-  stakeKeyBech32,
-  expiresAt,
-  metadata,
 }) => {
   const t = useTranslations('govToolSteps');
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
   const inFlight = useRef(false);
-  const { createOAuth } = useOAuth();
 
   const handleSaveJwt = async () => {
     if (inFlight.current) return;
@@ -39,14 +30,7 @@ const SaveJwtModal: React.FC<SaveJwtModalProps> = ({
     setSaving(true);
     setFailed(false);
     try {
-      await createOAuth({
-        provider: OAuthProviderType.GOVTOOLS,
-        accessToken: jwt,
-        refreshToken,
-        stakeKeyBech32,
-        expiresAt,
-        metadata,
-      });
+      await keepGovtoolSignin();
     } catch {
       setFailed(true);
       return;
@@ -54,6 +38,11 @@ const SaveJwtModal: React.FC<SaveJwtModalProps> = ({
       inFlight.current = false;
       setSaving(false);
     }
+    onClose();
+  };
+  // Declining or dismissing withdraws consent, so the server must not keep the sign-in.
+  const handleDecline = () => {
+    void discardGovtoolSignin().catch(() => undefined);
     onClose();
   };
 
@@ -64,7 +53,7 @@ const SaveJwtModal: React.FC<SaveJwtModalProps> = ({
       title={t('signinTitle')}
       hideCloseButton={hideCloseButton || saving}
       onOpenChange={(open) => {
-        if (!open && !inFlight.current) onClose();
+        if (!open && !inFlight.current) handleDecline();
       }}
       actions={
         <>
@@ -75,7 +64,7 @@ const SaveJwtModal: React.FC<SaveJwtModalProps> = ({
           >
             {t('keepSignin')}
           </Button>
-          <Button variant="text" disabled={saving} onClick={onClose}>
+          <Button variant="text" disabled={saving} onClick={handleDecline}>
             {t('declineSignin')}
           </Button>
         </>
@@ -83,7 +72,7 @@ const SaveJwtModal: React.FC<SaveJwtModalProps> = ({
     >
       <div className="flex flex-col gap-4">
         <div>
-          <Badge kind="info">{t('savedOnGovTool')}</Badge>
+          <Badge kind="info">{t('heldBy1694')}</Badge>
         </div>
         <p>{t('signinDescription')}</p>
         {failed && (

@@ -51,6 +51,9 @@ vi.mock('@/context/globalNotificationContext', () => ({
 vi.mock('@/services/requests/postUsernameToGovTool', () => ({
   postUsernameToGovTool: mocks.save,
 }));
+vi.mock('@/services/requests/govtoolSession', () => ({
+  keepGovtoolSignin: mocks.oauth,
+}));
 vi.mock('@/hooks/useOAuth', () => ({
   useOAuth: () => ({ createOAuth: mocks.oauth }),
 }));
@@ -264,13 +267,7 @@ describe.each(Object.entries(catalogs))(
       noEnglish();
       first.unmount();
       mocks.oauth.mockRejectedValue(new Error('unavailable'));
-      mount(
-        <SaveJwtModal
-          jwt="fixture"
-          stakeKeyBech32="stake1unchanged"
-          onClose={noop}
-        />,
-      );
+      mount(<SaveJwtModal onClose={noop} />);
       await act(async () =>
         fireEvent.click(
           screen.getByRole('button', { name: catalog.govToolSteps.keepSignin }),

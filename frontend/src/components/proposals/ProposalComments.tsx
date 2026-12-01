@@ -8,7 +8,6 @@ import { Box, Button, CircularProgress, Typography } from '@mui/material';
 import React, { memo, useEffect, useRef, useState } from 'react';
 import { useGlobalNotifications } from '@/context/globalNotificationContext';
 import { useQueryClient } from '@tanstack/react-query';
-import { deleteDataFromSession } from '@/lib';
 import UserMarkdown from '../atoms/UserMarkdown';
 import { postProposalComment } from '@/services/requests/postProposalComment';
 import { useGetDRepRegistrationQuery } from '@/hooks/useGetDRepRegistrationQuery';
@@ -243,7 +242,6 @@ function ProposalComments({ proposal }: ProposalCommentsProps) {
       addSuccessAlert('Your comment has been recorded successfully');
     } catch (error) {
       console.error('Failed to post comment:', error);
-      deleteDataFromSession('pdfUserJwt');
       addWarningAlert('Failed to record comment. Please try again.');
     } finally {
       setSubmittingComment(false);
@@ -278,7 +276,6 @@ function ProposalComments({ proposal }: ProposalCommentsProps) {
       addSuccessAlert('Your comment has been recorded successfully');
     } catch (error) {
       console.error('Failed to post reply:', error);
-      deleteDataFromSession('pdfUserJwt');
       addWarningAlert('Failed to record comment. Please try again.');
     } finally {
       setSubmittingReply(false);

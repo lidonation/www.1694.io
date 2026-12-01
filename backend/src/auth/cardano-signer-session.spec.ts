@@ -21,8 +21,6 @@ const makeService = () =>
       jwt,
       repository,
       drep,
-      {},
-      {},
       queue,
       signer,
     ] as unknown as ConstructorParameters<typeof AuthService>),
@@ -52,7 +50,10 @@ it('creates the existing JWT session only after verified proof and persisted ide
     loginMethod: string;
   };
   expect(payload.loginMethod).toBe(LoginMethod.CARDANO_SIGNER);
-  expect(jwt.signAsync).toHaveBeenCalledWith(payload, { expiresIn: 86400 });
+  expect(jwt.signAsync).toHaveBeenCalledWith(
+    expect.objectContaining({ ...payload, jti: expect.any(String) }),
+    { expiresIn: 86400 },
+  );
   expect(result.session).toEqual({
     stakeKey: input.stakeKey,
     loginMethod: LoginMethod.CARDANO_SIGNER,

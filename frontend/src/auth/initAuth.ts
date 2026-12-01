@@ -1,3 +1,4 @@
+import { clearLegacyGovtoolStorage } from './govtoolStorage';
 import { AuthMethod as ExtendedAuthMethod } from '../../types/auth';
 import { authService } from './authService';
 import { CardanoMeshProvider } from './providers/cardanoMeshProvider';
@@ -13,6 +14,7 @@ import { LOGIN_TOKEN_1694 } from '@/constants/storage';
  */
 export function initializeAuthentication() {
   if (typeof window === 'undefined') return authService;
+  clearLegacyGovtoolStorage();
 
   for (const storageName of ['localStorage', 'sessionStorage'] as const) {
     try {

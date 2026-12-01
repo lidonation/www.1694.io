@@ -77,7 +77,7 @@ import { useGetVoterClaimedProfilesQuery } from '@/hooks/useGetVoterClaimedProfi
 import { ClaimedProfile, SingleDRep } from '../../types/api';
 import { getSingleDRepViaVoterId } from '@/services/requests/getSingleDrepViaVoterId';
 import SaveJwtModal from '@/components/molecules/SaveJwtTokenModal';
-import { ExternalOAuthMetadata, OAuthProviderType } from '@/models/oauth';
+import { OAuthProviderType } from '@/models/oauth';
 import { useOAuth } from '@/hooks/useOAuth';
 
 function walletFromAccount(accountInfo): WalletState {
@@ -150,11 +150,7 @@ interface UserInfo {
     currentRegistrationStep: number;
   }>;
   externalLogins: Partial<{
-    [OAuthProviderType.GOVTOOLS]: {
-      jwt: string;
-      expiresAt: Date;
-      metadata: ExternalOAuthMetadata[OAuthProviderType.GOVTOOLS];
-    };
+    [OAuthProviderType.GOVTOOLS]: { authenticated: boolean };
   }>;
 }
 
@@ -258,11 +254,6 @@ export type ModalProps = {
   [ModalType.ACTION]: ActionModalProps;
   [ModalType.TRANSACTION]: TxnModalState;
   [ModalType.SAVE_JWT]: {
-    jwt: string;
-    refreshToken?: string;
-    stakeKeyBech32: string;
-    expiresAt?: Date;
-    metadata?: ExternalOAuthMetadata[OAuthProviderType.GOVTOOLS];
     hideCloseButton?: boolean;
   };
 };
@@ -291,11 +282,6 @@ interface ModalContextState {
 
   saveJwtModal: {
     isOpen: boolean;
-    jwt: string | null;
-    refreshToken?: string | null;
-    stakeKeyBech32: string | null;
-    expiresAt?: Date;
-    metadata?: ExternalOAuthMetadata[OAuthProviderType.GOVTOOLS] | null;
     hideCloseButton: boolean;
   };
 
@@ -350,11 +336,6 @@ const defaultModalState: ModalContextState = {
   },
   saveJwtModal: {
     isOpen: false,
-    jwt: null,
-    refreshToken: null,
-    stakeKeyBech32: null,
-    expiresAt: undefined,
-    metadata: null,
     hideCloseButton: false,
   },
 };
@@ -388,11 +369,7 @@ const INITIAL_USER = {
     [ProfileWorkflowStepKey.REVIEW]: 'pending',
   },
   externalLogins: {
-    [OAuthProviderType.GOVTOOLS]: {
-      jwt: null,
-      expiresAt: undefined,
-      metadata: null,
-    },
+    [OAuthProviderType.GOVTOOLS]: { authenticated: false },
   },
 } as UserInfo;
 
@@ -626,16 +603,12 @@ const AccountGlobalProvider: React.FC<
       oAuthProviders.forEach((provider) => {
         switch (provider.provider) {
           case OAuthProviderType.GOVTOOLS:
-            if (provider.accessToken) {
+            if (provider.authenticated) {
               setUser((prevUser) => ({
                 ...prevUser,
                 externalLogins: {
                   ...prevUser.externalLogins,
-                  [OAuthProviderType.GOVTOOLS]: {
-                    jwt: provider.accessToken,
-                    expiresAt: provider.expiresAt,
-                    metadata: provider.metadata,
-                  },
+                  [OAuthProviderType.GOVTOOLS]: { authenticated: true },
                 },
               }));
             }
@@ -1185,11 +1158,6 @@ const AccountGlobalProvider: React.FC<
               ...prev,
               saveJwtModal: {
                 isOpen: true,
-                jwt: saveJwtProps?.jwt || null,
-                refreshToken: saveJwtProps?.refreshToken || null,
-                stakeKeyBech32: saveJwtProps?.stakeKeyBech32 || null,
-                expiresAt: saveJwtProps?.expiresAt,
-                metadata: saveJwtProps?.metadata || null,
                 hideCloseButton: saveJwtProps?.hideCloseButton || false,
               },
             };
@@ -1399,14 +1367,12 @@ const AccountGlobalProvider: React.FC<
         </div>
       )}
 
-      {modalState.saveJwtModal.isOpen &&
-        modalState.saveJwtModal.jwt &&
-        modalState.saveJwtModal.stakeKeyBech32 && (
-          <SaveJwtModal
-            {...modalState.saveJwtModal}
-            onClose={() => closeModal(ModalType.SAVE_JWT)}
-          />
-        )}
+      {modalState.saveJwtModal.isOpen && (
+        <SaveJwtModal
+          {...modalState.saveJwtModal}
+          onClose={() => closeModal(ModalType.SAVE_JWT)}
+        />
+      )}
 
       {modalState.delegationResult && (
         <DelegationResult {...modalState.delegationResult} />

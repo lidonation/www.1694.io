@@ -3,7 +3,6 @@ import { useState } from 'react';
 import ThumbUpIcon from '@mui/icons-material/ThumbUp';
 import ThumbDownIcon from '@mui/icons-material/ThumbDown';
 import { Box, Button, CircularProgress } from '@mui/material';
-import { deleteDataFromSession } from '@/lib';
 import { postProposalVote } from '@/services/requests/postProposalVote';
 import { useQueryClient } from '@tanstack/react-query';
 import { useGlobalNotifications } from '@/context/globalNotificationContext';
@@ -90,7 +89,6 @@ export default function VotingSection({ poll }: VoteSectionProps) {
       addSuccessAlert('Your vote has been recorded. Thank you!');
     } catch (error) {
       console.error('Failed to submit vote:', error);
-      deleteDataFromSession('pdfUserJwt');
       addWarningAlert('Failed to record vote. Please try again.');
     } finally {
       setSubmitting(false);

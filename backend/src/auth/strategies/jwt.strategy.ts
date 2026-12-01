@@ -47,6 +47,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     }
     return {
       ...signature,
+      govtoolSessionId: payload.jti,
       loginMethod: payload.loginMethod,
       expiresAt: new Date(payload.exp * 1000).toISOString(),
     };

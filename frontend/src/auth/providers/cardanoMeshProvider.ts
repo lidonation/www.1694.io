@@ -1,4 +1,5 @@
 import { createWalletSession } from '../walletSession';
+import { clearLegacyGovtoolStorage } from '../govtoolStorage';
 import type { BrowserWallet } from '@meshsdk/core';
 import {
   AuthenticationProvider,
@@ -9,7 +10,6 @@ import {
 } from '../../../types/auth';
 import { CardanoApiWallet } from '@/models/wallet';
 import {
-  deleteDataFromSession,
   fromBech32ToHex,
   getItemFromLocalStorage,
   removeItemFromLocalStorage,
@@ -156,7 +156,7 @@ export class CardanoMeshProvider implements AuthenticationProvider {
     this.accountInfo = null;
     removeItemFromLocalStorage(`${WALLET_LS_KEY}_name`);
     removeItemFromLocalStorage(`${WALLET_LS_KEY}_stake_key`);
-    deleteDataFromSession('pdfUserJwt');
+    clearLegacyGovtoolStorage();
   }
 
   isConnected(): boolean {

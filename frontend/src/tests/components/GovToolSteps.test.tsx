@@ -8,21 +8,22 @@ import { renderUi, expectNoAxeViolations } from './ui/helpers';
 const mocks = vi.hoisted(() => ({
   post: vi.fn(),
   create: vi.fn(),
+  discard: vi.fn(),
   close: vi.fn(),
   success: vi.fn(),
   error: vi.fn(),
   warning: vi.fn(),
   challenge: vi.fn(),
   login: vi.fn(),
-  setup: vi.fn(),
   sign: vi.fn(),
   isDRep: false,
 }));
 vi.mock('@/services/requests/postUsernameToGovTool', () => ({
   postUsernameToGovTool: mocks.post,
 }));
-vi.mock('@/hooks/useOAuth', () => ({
-  useOAuth: () => ({ createOAuth: mocks.create }),
+vi.mock('@/services/requests/govtoolSession', () => ({
+  keepGovtoolSignin: mocks.create,
+  discardGovtoolSignin: mocks.discard,
 }));
 vi.mock('@/context/globalNotificationContext', () => ({
   useGlobalNotifications: () => ({
@@ -38,8 +39,6 @@ vi.mock('@/context/globalContext', () => ({
     signMessage: mocks.sign,
   }),
 }));
-vi.mock('@/lib', () => ({ deleteDataFromSession: vi.fn() }));
-vi.mock('@/lib/pdfJwtHelper', () => ({ setUpPdfJwt: mocks.setup }));
 vi.mock('@/services/requests/getPdfChallenge', () => ({
   getPdfChallenge: mocks.challenge,
 }));
@@ -52,16 +51,7 @@ const username = () =>
   renderUi(
     <GovToolUserNameModal hideCloseButton={false} onClose={mocks.close} />,
   );
-const signin = () =>
-  renderUi(
-    <SaveJwtModal
-      onClose={mocks.close}
-      jwt="fixture-sign-in"
-      stakeKeyBech32="stake1"
-      refreshToken="fixture-refresh"
-      metadata={{ keyType: 'stake' }}
-    />,
-  );
+const signin = () => renderUi(<SaveJwtModal onClose={mocks.close} />);
 const input = () => screen.getByRole('textbox', { name: 'Username' });
 const enter = (value: string) =>
   fireEvent.change(input(), { target: { value } });
@@ -84,6 +74,7 @@ beforeEach(() => {
   mocks.isDRep = false;
   mocks.post.mockResolvedValue({});
   mocks.create.mockResolvedValue({});
+  mocks.discard.mockResolvedValue({});
   mocks.challenge.mockResolvedValue({ message: 'challenge' });
   mocks.sign.mockResolvedValue({ signature: 'signed' });
   mocks.login.mockResolvedValue({ jwt: 'fixture' });
@@ -239,7 +230,7 @@ describe('GovTool username', () => {
         expectedSignedMessage: 'challenge',
       },
     });
-    expect(mocks.setup).toHaveBeenCalledWith({ jwt: 'fixture' });
+    expect(mocks.login).toHaveBeenCalledOnce();
   });
 });
 
@@ -250,7 +241,7 @@ describe('GovTool sign-in', () => {
     expect(
       screen.getByRole('dialog', { name: 'Stay signed in to GovTool?' }),
     ).toBeInTheDocument();
-    expect(screen.getByText('Saved on GovTool')).toBeInTheDocument();
+    expect(screen.getByText('Held by 1694.io')).toBeInTheDocument();
     expect(screen.getByRole('dialog').textContent).not.toMatch(/token/i);
     const controls = bridge
       .snapshot()
@@ -268,6 +259,7 @@ describe('GovTool sign-in', () => {
       screen.getByRole('button', { name: 'No, ask me each time' }),
     );
     expect(mocks.create).not.toHaveBeenCalled();
+    expect(mocks.discard).toHaveBeenCalledOnce();
     expect(mocks.close).toHaveBeenCalledOnce();
   });
   test('pending blocks repeats/dismissal, failure stays open, retry keeps the request contract', async () => {
@@ -299,14 +291,8 @@ describe('GovTool sign-in', () => {
     await expectNoAxeViolations(screen.getByRole('dialog'));
     fireEvent.click(keep());
     await settle();
-    expect(mocks.create).toHaveBeenLastCalledWith({
-      provider: 'govtools',
-      accessToken: 'fixture-sign-in',
-      refreshToken: 'fixture-refresh',
-      stakeKeyBech32: 'stake1',
-      expiresAt: undefined,
-      metadata: { keyType: 'stake' },
-    });
+    expect(mocks.create).toHaveBeenLastCalledWith();
+    expect(mocks.discard).not.toHaveBeenCalled();
     expect(mocks.close).toHaveBeenCalledOnce();
   });
   test('allows keyboard dismissal before any save', async () => {
@@ -316,5 +302,16 @@ describe('GovTool sign-in', () => {
     await settle();
     expect(mocks.close).toHaveBeenCalledOnce();
     expect(mocks.create).not.toHaveBeenCalled();
+    expect(mocks.discard).toHaveBeenCalledOnce();
+  });
+  test('a failed discard still closes without an error', async () => {
+    mocks.discard.mockRejectedValueOnce(new Error('offline'));
+    signin();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'No, ask me each time' }),
+    );
+    await settle();
+    expect(mocks.close).toHaveBeenCalledOnce();
+    expect(mocks.error).not.toHaveBeenCalled();
   });
 });

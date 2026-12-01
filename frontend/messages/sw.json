@@ -466,13 +466,14 @@
     "usernameFailedDescription": "GovTool haikujibu na hakuna kilichohifadhiwa. Jaribu tena.",
     "usernameRejectedDescription": "GovTool haikukubali jina hili la mtumiaji. Huenda tayari linatumiwa; chagua jingine na ujaribu tena.",
     "signinTitle": "Ubaki umeingia kwenye GovTool?",
-    "signinDescription": "1694.io inaweza kuhifadhi hali yako ya kuingia kwenye GovTool, ili usisaini kwa funguo zako kila unapotoa maoni au kupiga kura ya maoni.",
+    "signinDescription": "1694.io inaweza kuhifadhi kuingia kwako kwenye GovTool kwa njia iliyosimbwa kwenye seva kwa kipindi hiki cha kivinjari. Ukiondoka au kubadilisha akaunti ya pochi, taarifa hizo huondolewa. Kivinjari chako hakipokei kamwe vitambulisho vya GovTool.",
     "keepSignin": "Ndiyo, niweke nimeingia",
     "declineSignin": "Hapana, niulize kila wakati",
     "signinFailedTitle": "Hatukuweza kuhifadhi hali yako ya kuingia kwenye GovTool",
     "signinFailedDescription": "Hakuna kilichohifadhiwa. Unaweza kujaribu tena, au kuendelea na kusaini kila wakati.",
     "verificationRequired": "Wewe ni DRep! Tunahitaji kuthibitisha ufunguo wako wa DRep.",
-    "verificationFailed": "Uthibitishaji wa DRep umeshindikana. Tafadhali jaribu tena."
+    "verificationFailed": "Uthibitishaji wa DRep umeshindikana. Tafadhali jaribu tena.",
+    "heldBy1694": "Inahifadhiwa na 1694.io"
   },
   "walletSession": {
     "title": "Umeondolewa kwenye akaunti",

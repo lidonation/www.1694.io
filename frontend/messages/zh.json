@@ -466,13 +466,14 @@
     "usernameFailedDescription": "GovTool 未响应，未保存任何内容。请重试。",
     "usernameRejectedDescription": "GovTool 不接受此用户名。该名称可能已被占用；请选择其他名称后重试。",
     "signinTitle": "保持 GovTool 登录状态？",
-    "signinDescription": "1694.io 可以保存你的 GovTool 登录状态，这样你就不必每次评论或参与意见投票时都用密钥签名。",
+    "signinDescription": "1694.io 可以在本次浏览器会话期间，将你的 GovTool 登录信息加密保存在服务器上。退出登录或切换钱包账户后，这些信息会被删除。浏览器绝不会持有 GovTool 凭据。",
     "keepSignin": "是，保持登录",
     "declineSignin": "否，每次询问我",
     "signinFailedTitle": "无法保存你的 GovTool 登录状态",
     "signinFailedDescription": "未保存任何内容。你可以重试，或继续并在每次操作时签名。",
     "verificationRequired": "你是一名 DRep！我们需要验证你的 DRep 密钥。",
-    "verificationFailed": "DRep 验证失败。请重试。"
+    "verificationFailed": "DRep 验证失败。请重试。",
+    "heldBy1694": "由 1694.io 保管"
   },
   "walletSession": {
     "title": "你已被退出登录",

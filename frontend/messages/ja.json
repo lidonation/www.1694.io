@@ -466,13 +466,14 @@
     "usernameFailedDescription": "GovTool が応答せず、何も保存されませんでした。もう一度お試しください。",
     "usernameRejectedDescription": "GovTool がこのユーザー名を受け付けませんでした。使用済みの可能性があります。別の名前を選んで再試行してください。",
     "signinTitle": "GovTool へのサインインを維持しますか？",
-    "signinDescription": "1694.io が GovTool へのサインインを保存すると、コメントやアンケートへの投票のたびに鍵で署名する必要がなくなります。",
+    "signinDescription": "1694.io は、このブラウザーセッションの間、GovTool のログイン情報をサーバー上で暗号化して保管できます。ログアウトするかウォレットのアカウントを切り替えると削除されます。ブラウザーが GovTool の認証情報を保持することはありません。",
     "keepSignin": "はい、サインインを維持",
     "declineSignin": "いいえ、毎回確認する",
     "signinFailedTitle": "GovTool へのサインインを保存できませんでした",
     "signinFailedDescription": "何も保存されませんでした。再試行するか、毎回署名して続けることができます。",
     "verificationRequired": "あなたは DRep です！DRep 鍵の検証が必要です。",
-    "verificationFailed": "DRep の検証に失敗しました。もう一度お試しください。"
+    "verificationFailed": "DRep の検証に失敗しました。もう一度お試しください。",
+    "heldBy1694": "1694.io が保管"
   },
   "walletSession": {
     "title": "サインアウトしました",

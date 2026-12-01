@@ -466,13 +466,14 @@
     "usernameFailedDescription": "GovTool did not respond and nothing was saved. Try again.",
     "usernameRejectedDescription": "GovTool did not accept this username. It may already be taken; choose another and try again.",
     "signinTitle": "Stay signed in to GovTool?",
-    "signinDescription": "1694.io can keep your GovTool sign-in, so you do not have to sign with your keys each time you comment or vote in a poll.",
+    "signinDescription": "1694.io can keep your GovTool sign-in encrypted on its server for this browser session. Signing out or changing wallet account removes it. Your browser never holds the GovTool credentials.",
     "keepSignin": "Yes, keep me signed in",
     "declineSignin": "No, ask me each time",
     "signinFailedTitle": "We could not save your GovTool sign-in",
     "signinFailedDescription": "Nothing was saved. You can try again, or carry on and sign each time.",
     "verificationRequired": "You are a DRep! We need to verify your drep key.",
-    "verificationFailed": "DRep verification failed. Please try again."
+    "verificationFailed": "DRep verification failed. Please try again.",
+    "heldBy1694": "Held by 1694.io"
   },
   "walletSession": {
     "title": "You have been signed out",

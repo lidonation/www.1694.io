@@ -1,3 +1,4 @@
+import { GovtoolSessionService } from './govtool-session.service';
 import {
   describe,
   it,
@@ -48,6 +49,14 @@ describe('AuthController request validation', () => {
     app = await createValidationTestApp(
       AuthController,
       [
+        {
+          provide: GovtoolSessionService,
+          useValue: {
+            revokeRequest: async () => {},
+            status: async () => ({ authenticated: false }),
+            discard: async () => ({ authenticated: false }),
+          },
+        },
         { provide: AuthService, useValue: authService },
         { provide: ClaimService, useValue: claimService },
         {
@@ -242,140 +251,39 @@ describe('AuthController request validation', () => {
     });
   });
 
-  describe('OAuth queries', () => {
-    it('GET /auth/oauth/providers requires stakeKeyBech32', async () => {
-      await http()
-        .get('/auth/oauth/providers')
-        .query({ stakeKeyBech32: 'stake1u' })
-        .expect(200);
-      expect(
-        authService.getOAuthProvidersByStakeKeyBech32,
-      ).toHaveBeenCalledWith('stake1u');
-      const res = await http().get('/auth/oauth/providers').expect(400);
-      expectValidationError(res.body, 'query', 'stakeKeyBech32');
-    });
-
-    it.each(['/auth/oauth/provider', '/auth/oauth/provider/check'])(
-      'GET %s validates provider',
+  describe('retired browser credential imports', () => {
+    it.each(['/auth/oauth/add', '/auth/oauth/update'])(
+      'refuses %s without importing credentials',
       async (url) => {
         await http()
-          .get(url)
-          .query({ stakeKeyBech32: 'stake1u', provider: 'govtools' })
-          .expect(200);
-        const res = await http()
-          .get(url)
-          .query({ stakeKeyBech32: 'stake1u', provider: 'github' })
-          .expect(400);
-        expectValidationError(res.body, 'query', 'provider');
-      },
-    );
-
-    it('DELETE /auth/oauth/delete coerces providerId', async () => {
-      await http()
-        .delete('/auth/oauth/delete')
-        .query({ stakeKeyBech32: 'stake1u', providerId: 7 })
-        .expect(200);
-      expect(authService.deleteOAuthProvider).toHaveBeenCalledWith(
-        'stake1u',
-        7,
-      );
-      const res = await http()
-        .delete('/auth/oauth/delete')
-        .query({ stakeKeyBech32: 'stake1u', providerId: 'x' })
-        .expect(400);
-      expectValidationError(res.body, 'query', 'providerId');
-    });
-  });
-
-  describe('OAuth bodies', () => {
-    const create = {
-      provider: 'govtools',
-      accessToken: 'jwt',
-      stakeKeyBech32: 'stake1u',
-      metadata: { keyType: 'drep' },
-      expiresAt: '2026-12-01T00:00:00.000Z',
-    };
-
-    it('POST /auth/oauth/add accepts the frontend payload (object metadata, ISO date, null refresh token)', async () => {
-      await http()
-        .post('/auth/oauth/add')
-        .send({ ...create, refreshToken: null, id: 99 })
-        .expect(201);
-      expect(authService.addOAuthProvider).toHaveBeenCalledWith({
-        ...create,
-        refreshToken: null,
-        expiresAt: new Date(create.expiresAt),
-      });
-    });
-
-    it.each([
-      ['provider', { ...create, provider: 'x' }],
-      ['accessToken', { ...create, accessToken: '' }],
-      ['stakeKeyBech32', { ...create, stakeKeyBech32: undefined }],
-      ['expiresAt', { ...create, expiresAt: 'soon' }],
-      ['metadata', { ...create, metadata: '{"keyType":"drep"}' }],
-    ])('POST /auth/oauth/add rejects a bad %s', async (path, body) => {
-      const res = await http().post('/auth/oauth/add').send(body).expect(400);
-      expectValidationError(res.body, 'body', path);
-      expect(authService.addOAuthProvider).not.toHaveBeenCalled();
-    });
-
-    it.each(['/auth/oauth/add', '/auth/oauth/update'])(
-      'POST %s rejects epoch milliseconds outside the Date range',
-      async (url) => {
-        const res = await http()
           .post(url)
-          .send({ ...create, expiresAt: 8640000000000001 })
-          .expect(400);
-        expectValidationError(res.body, 'body', 'expiresAt');
+          .send({
+            accessToken: 'do-not-import',
+            refreshToken: 'do-not-import',
+            stakeKeyBech32: 'other',
+          })
+          .expect(410);
         expect(authService.addOAuthProvider).not.toHaveBeenCalled();
         expect(authService.updateOAuthProvider).not.toHaveBeenCalled();
       },
     );
-
-    it.each([0, 1796083200000, null])(
-      'preserves a valid epoch expiry or explicit null: %p',
-      async (expiresAt) => {
-        await http()
-          .post('/auth/oauth/add')
-          .send({ ...create, expiresAt })
-          .expect(201);
-        expect(authService.addOAuthProvider).toHaveBeenCalledWith({
-          ...create,
-          expiresAt: expiresAt === null ? null : new Date(expiresAt),
-        });
-      },
-    );
-
-    it('POST /auth/oauth/update accepts a partial update and strips id', async () => {
-      await http()
-        .post('/auth/oauth/update')
-        .send({ stakeKeyBech32: 'stake1u', accessToken: 'new', id: 1 })
-        .expect(201);
-      expect(authService.updateOAuthProvider).toHaveBeenCalledWith({
-        stakeKeyBech32: 'stake1u',
-        accessToken: 'new',
-      });
-    });
-
-    it('POST /auth/oauth/update requires stakeKeyBech32', async () => {
-      const res = await http()
-        .post('/auth/oauth/update')
-        .send({ accessToken: 'new' })
-        .expect(400);
-      expectValidationError(res.body, 'body', 'stakeKeyBech32');
-    });
-
-    it('POST /auth/oauth/refresh validates both fields', async () => {
-      await http()
-        .post('/auth/oauth/refresh')
-        .send({ stakeKeyBech32: 'stake1u', provider: 'govtools' })
-        .expect(201);
-      const res = await http()
-        .post('/auth/oauth/refresh')
-        .send({ stakeKeyBech32: 'stake1u' })
-        .expect(400);
-      expectValidationError(res.body, 'body', 'provider');
+    it.each([
+      '/auth/oauth/providers',
+      '/auth/oauth/provider',
+      '/auth/oauth/provider/check',
+    ])('returns only current session metadata from %s', async (url) => {
+      const response = await http()
+        .get(url)
+        .query({ stakeKeyBech32: 'victim', provider: 'govtools' })
+        .expect(200);
+      expect(response.headers['cache-control']).toBe('no-store');
+      expect(JSON.stringify(response.body)).not.toMatch(
+        /accessToken|refreshToken|victim/,
+      );
+      expect(authService.getOAuthProviderBy).not.toHaveBeenCalled();
+      expect(
+        authService.getOAuthProvidersByStakeKeyBech32,
+      ).not.toHaveBeenCalled();
     });
   });
 });

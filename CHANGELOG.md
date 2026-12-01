@@ -43,6 +43,8 @@ changes.
 
 ### Fixed
 
+- Hold the GovTool sign-in on the server, encrypted per browser session: the backend runs the challenge, proof exchange, refresh and username calls and attaches credentials to comment and poll relays, so the browser no longer stores or sends GovTool tokens. Needs the new `GOVTOOL_SESSION_ENCRYPTION_KEY` secret and migration `1796161000000-GovtoolSessions` (#360).
+
 - Render note, response and budget proposal comment Markdown through one sanitised allow-list, including editor Preview. Unsupported markup and unverified image addresses stay as text (#344).
 
 - Recheck the CIP-1694 workstream summaries for Leios public testing, constitutional guardrails and year-two critical integrations; clarify where attribution remains unknown (#434).

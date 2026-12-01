@@ -1,15 +1,8 @@
+import { randomUUID } from 'node:crypto';
 import { CardanoSignerService } from './cardano-signer.service';
 import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { JwtService, type JwtSignOptions } from '@nestjs/jwt';
-import { GovtoolsOAuthProvider } from './providers/govtools-oauth.provider';
-import {
-  CreateOAuthDto,
-  JwtPayload,
-  LoginMethod,
-  UnifiedLoginDto,
-  UpdateOAuthDto,
-} from './auth.dto';
-import { OAuthProviderType } from 'src/entities/oauth.entity';
+import { JwtPayload, LoginMethod, UnifiedLoginDto } from './auth.dto';
 import {
   convertKeyAndSignatureToCbor,
   isCBORFormat,
@@ -17,7 +10,6 @@ import {
   verifySignatureWithSignedMessage,
 } from 'src/utils/cardano-utils';
 import { SignatureRepository } from 'src/repository/voltaire/signature.repository';
-import { OAuthRepository } from 'src/repository/voltaire/oAuth.repository';
 import { DRepRepository } from 'src/repository/voltaire/dRep.repository';
 import { QueueService } from 'src/queue/queue.service';
 import { DRepClaimJobData, Queues, JobTypes } from 'src/queue/queue.types';
@@ -32,16 +24,17 @@ export class AuthService {
     private readonly jwtService: JwtService,
     private readonly signatureRepository: SignatureRepository,
     private readonly drepRepository: DRepRepository,
-    private readonly oAuthRepository: OAuthRepository,
-    private readonly govtoolsOAuthProvider: GovtoolsOAuthProvider,
     private readonly queueService: QueueService,
     private readonly cardanoSigner: CardanoSignerService,
   ) {}
 
   private async signJWT(payload: JwtPayload, tte: JwtSignOptions['expiresIn']) {
-    return this.jwtService.signAsync(payload, {
-      expiresIn: tte,
-    });
+    return this.jwtService.signAsync(
+      { ...payload, jti: randomUUID() },
+      {
+        expiresIn: tte,
+      },
+    );
   }
 
   async unifiedLogin(loginDto: UnifiedLoginDto) {
@@ -266,204 +259,5 @@ export class AuthService {
         loginMethod: loginDto.method,
       },
     };
-  }
-
-  async addOAuthProvider(addOAuthPayload: CreateOAuthDto) {
-    try {
-      const existingOAuth =
-        await this.oAuthRepository.findByProviderAndStakeKey(
-          addOAuthPayload.provider,
-          addOAuthPayload.stakeKeyBech32,
-        );
-
-      if (existingOAuth) {
-        if (!existingOAuth.id) {
-          throw new HttpException(
-            'OAuth provider ID not found',
-            HttpStatus.INTERNAL_SERVER_ERROR,
-          );
-        }
-        const updatedOAuth = await this.oAuthRepository.updateOAuth(
-          existingOAuth.id,
-          addOAuthPayload,
-        );
-        return {
-          id: updatedOAuth.id,
-          provider: updatedOAuth.provider,
-        };
-      }
-
-      const savedOAuth =
-        await this.oAuthRepository.createOAuth(addOAuthPayload);
-      return {
-        id: savedOAuth.id,
-        provider: savedOAuth.provider,
-      };
-    } catch (error) {
-      console.error('Error adding OAuth provider:', error);
-      throw new HttpException(
-        error.message || 'Error adding OAuth provider',
-        HttpStatus.INTERNAL_SERVER_ERROR,
-      );
-    }
-  }
-
-  async getOAuthProvidersByStakeKeyBech32(stakeKeyBech32: string) {
-    return this.oAuthRepository.findByStakeKey(stakeKeyBech32);
-  }
-
-  async getOAuthProviderCheck(
-    stakeKeyBech32: string,
-    provider: OAuthProviderType,
-  ) {
-    const oAuthProvider = await this.oAuthRepository.findByProviderAndStakeKey(
-      provider,
-      stakeKeyBech32,
-    );
-    return {
-      hasProvider: !!oAuthProvider,
-    };
-  }
-
-  async getOAuthProviderBy(
-    provider: OAuthProviderType,
-    stakeKeyBech32: string,
-  ) {
-    const oAuthProvider = await this.oAuthRepository.findByProviderAndStakeKey(
-      provider,
-      stakeKeyBech32,
-    );
-    if (!oAuthProvider) {
-      throw new HttpException('OAuth provider not found', HttpStatus.NOT_FOUND);
-    }
-    return {
-      id: oAuthProvider.id,
-      provider: oAuthProvider.provider,
-      stakeKeyBech32: oAuthProvider.stakeKeyBech32,
-      accessToken: oAuthProvider.accessToken,
-      createdAt: oAuthProvider.createdAt,
-      updatedAt: oAuthProvider.updatedAt,
-    };
-  }
-
-  async refreshOAuthProvider({
-    stakeKeyBech32,
-    provider,
-  }: {
-    stakeKeyBech32: string;
-    provider: OAuthProviderType;
-  }) {
-    if (!stakeKeyBech32 || !provider) {
-      throw new HttpException(
-        'Stake Key Bech32 and Provider are required',
-        HttpStatus.BAD_REQUEST,
-      );
-    }
-
-    const oAuthProvider = await this.oAuthRepository.findByProviderAndStakeKey(
-      provider,
-      stakeKeyBech32,
-    );
-    if (!oAuthProvider) {
-      throw new HttpException('OAuth provider not found', HttpStatus.NOT_FOUND);
-    }
-
-    switch (provider) {
-      case OAuthProviderType.GOVTOOLS: {
-        if (!oAuthProvider.refreshToken) {
-          throw new HttpException(
-            'Refresh token not found for OAuth provider',
-            HttpStatus.BAD_REQUEST,
-          );
-        }
-        const refreshedCreds = await this.govtoolsOAuthProvider.refreshToken({
-          jwt: oAuthProvider.accessToken,
-          refreshToken: oAuthProvider.refreshToken,
-        });
-
-        if (!oAuthProvider.id) {
-          throw new HttpException(
-            'OAuth provider ID not found',
-            HttpStatus.INTERNAL_SERVER_ERROR,
-          );
-        }
-        const updatedOAuth = await this.oAuthRepository.updateOAuth(
-          oAuthProvider.id,
-          {
-            accessToken: refreshedCreds.jwt,
-            refreshToken: refreshedCreds.refreshToken,
-          },
-        );
-
-        return {
-          id: updatedOAuth.id,
-          provider: updatedOAuth.provider,
-          stakeKeyBech32: updatedOAuth.stakeKeyBech32,
-          accessToken: updatedOAuth.accessToken,
-          createdAt: updatedOAuth.createdAt,
-          updatedAt: updatedOAuth.updatedAt,
-        };
-      }
-      default:
-        throw new HttpException(
-          'Unsupported OAuth provider',
-          HttpStatus.BAD_REQUEST,
-        );
-    }
-  }
-
-  async updateOAuthProvider(updateOAuthPayload: UpdateOAuthDto) {
-    const existingOAuth = await this.oAuthRepository.findByStakeKey(
-      updateOAuthPayload.stakeKeyBech32,
-    );
-    if (!existingOAuth || existingOAuth.length === 0) {
-      throw new HttpException('OAuth provider not found', HttpStatus.NOT_FOUND);
-    }
-
-    if (!existingOAuth[0].id) {
-      throw new HttpException(
-        'OAuth provider ID not found',
-        HttpStatus.INTERNAL_SERVER_ERROR,
-      );
-    }
-    const updatedOAuth = await this.oAuthRepository.updateOAuth(
-      existingOAuth[0].id,
-      updateOAuthPayload,
-    );
-
-    return {
-      id: updatedOAuth.id,
-      provider: updatedOAuth.provider,
-      stakeKeyBech32: updatedOAuth.stakeKeyBech32,
-      accessToken: updatedOAuth.accessToken,
-      createdAt: updatedOAuth.createdAt,
-      updatedAt: updatedOAuth.updatedAt,
-    };
-  }
-
-  async deleteOAuthProvider(stakeKeyBech32: string, providerId: number) {
-    if (!stakeKeyBech32 || !providerId) {
-      throw new HttpException(
-        'Signature ID and Provider ID are required',
-        HttpStatus.BAD_REQUEST,
-      );
-    }
-
-    const existingOAuth = await this.oAuthRepository.findByStakeKeyAndId(
-      stakeKeyBech32,
-      providerId,
-    );
-    if (!existingOAuth) {
-      throw new HttpException('OAuth provider not found', HttpStatus.NOT_FOUND);
-    }
-
-    if (!existingOAuth.id) {
-      throw new HttpException(
-        'OAuth provider ID not found',
-        HttpStatus.INTERNAL_SERVER_ERROR,
-      );
-    }
-    await this.oAuthRepository.deleteOAuth(existingOAuth.id);
-    return { message: 'OAuth provider deleted successfully' };
   }
 }

@@ -1,3 +1,4 @@
+import { GovtoolSessionService } from './govtool-session.service';
 import { ClaimService } from '../drep/claim.service';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import type { Server } from 'node:http';
@@ -18,8 +19,6 @@ import {
 } from './session-cookie';
 import { SignatureRepository } from 'src/repository/voltaire/signature.repository';
 import { DRepRepository } from 'src/repository/voltaire/dRep.repository';
-import { OAuthRepository } from 'src/repository/voltaire/oAuth.repository';
-import { GovtoolsOAuthProvider } from './providers/govtools-oauth.provider';
 import { QueueService } from 'src/queue/queue.service';
 
 vi.mock('src/utils/cardano-utils', () => ({
@@ -38,6 +37,10 @@ beforeAll(async () => {
     imports: [JwtModule.register({ secret: 'test-only-secret' })],
     controllers: [AuthController],
     providers: [
+      {
+        provide: GovtoolSessionService,
+        useValue: { revokeRequest: async () => {} },
+      },
       AuthService,
       JwtStrategy,
       { provide: ConfigService, useValue: { get: () => 'test-only-secret' } },
@@ -60,8 +63,6 @@ beforeAll(async () => {
             Promise.resolve({ id: 1, signatures: [{}] }),
         },
       },
-      { provide: OAuthRepository, useValue: {} },
-      { provide: GovtoolsOAuthProvider, useValue: {} },
       { provide: QueueService, useValue: {} },
       { provide: ClaimService, useValue: {} },
       {
