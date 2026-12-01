@@ -6,6 +6,9 @@ import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
 export class Notification extends BaseImmutableEntity {
   declare id: number;
 
+  @Column({ type: 'integer', nullable: true })
+  sourceNoteId: number | null;
+
   @Column()
   title: string;
 

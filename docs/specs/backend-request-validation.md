@@ -65,6 +65,7 @@ This covers `backend/` only. `queue-backend` takes no HTTP input and keeps no va
 | `POST /auth/oauth/refresh` | `stakeKeyBech32`, `provider` | strip | `initiateRefreshOAuth` |
 | `DELETE /auth/oauth/delete` | `stakeKeyBech32`; `providerId` integer ≥ 1 | strip | `deleteOAuth` |
 | `GET /notes/all` | `stakeKeys` object **or** `stakeKeys[stakeKey]`/`stakeKeys[stakeKeyBech32]` keys; `currentNoteCursor` integer ≥ 0; `request?` | strip | `getNotes` |
+| `DELETE /notes/:id` | one positive int4 `id`; identity from session only; confirmation required before calling | body/query unused | confirmation dialog (#352), API contract in `note-hard-delete.md` |
 | `GET /notes/:id/single` | `id` positive integer | — | `getSingleNote` |
 | `POST /notes/new`, `/notes/:id/update` | `title` not blank, `content`, `stake_addr`, `drep` non-empty; `visibility` ∈ `everyone`/`delegators`/`myself`; `tag?` string[] | strip | `NewNoteForm`, `UpdateNoteForm` |
 | `GET /dreps` | `page` ≥ 1 (1), `perPage` 1..100 (24), `s` (''); `sort`, `order`, `onChainStatus`, `campaignStatus`, `includeRetired`, `type` free strings | strip | `getDReps` (`DRepsTable`, list page URL params) |

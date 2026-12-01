@@ -24,6 +24,7 @@ describe('NoteController request validation', () => {
     getSingleNote: vi.fn(async () => ({})),
     registerNote: vi.fn(async () => ({ noteAdded: 1 })),
     updateNoteInfo: vi.fn(async () => ({})),
+    deleteNote: vi.fn(() => Promise.resolve()),
   };
   const voterService = {
     getAdaHolderCurrentDelegation: vi.fn(async () => ({ drep_id: 'd' })),
@@ -102,6 +103,21 @@ describe('NoteController request validation', () => {
     await http()
       .get('/notes/5/single?ownerOnly=true&ownerOnly=false')
       .expect(400);
+  });
+
+  describe('DELETE /notes/:id', () => {
+    it('passes one validated id and only the session identity', async () => {
+      await http().delete('/notes/5').send({ author: 999 }).expect(204);
+      expect(noteService.deleteNote).toHaveBeenCalledWith(5, undefined);
+    });
+    it.each(['abc', '0', '-1', '1,2', '2147483648'])(
+      'rejects invalid id %s before invoking deletion',
+      async (id) => {
+        const response = await http().delete(`/notes/${id}`).expect(400);
+        expectValidationError(response.body, 'param', 'id');
+        expect(noteService.deleteNote).not.toHaveBeenCalled();
+      },
+    );
   });
 
   describe('POST /notes/new', () => {

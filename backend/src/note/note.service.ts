@@ -167,4 +167,7 @@ export class NoteService {
     );
     return noteResponse(saved);
   }
+  deleteNote(noteId: number, session?: Signature) {
+    return this.noteRepository.deleteOwnedNote(noteId, session);
+  }
 }
