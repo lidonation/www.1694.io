@@ -8,6 +8,8 @@ This document tracks the iterative loops of Spec-Driven Development for the 1694
 
 ### In Progress
 
+- **Public SEO response gate (#436)**: Fixture-backed Vitest/Cypress checks cover raw metadata and HTTP alternates, canonical/query rules, source records, statuses and localized navigation using the existing production browser runner. Strict global-link assertions expose four missing advertised route families; delivery remains blocked, not release SEO acceptance. No deployment evidence is claimed. See [gate contract](specs/436-public-seo-gate.md).
+
 - **Independent CIP archive (#433)**: The document now streams without awaiting optional archive page one. Existing source cache, provenance, sanitation and archive pagination remain unchanged. Six stream tests and five production HTTP fixture combinations pass locally; release review only, not deployed. See [delivery contract](implementation/433-cip-archive-streaming.md).
 
 - **Bare locale outcomes (#429)**: Non-indexable cookie-free chooser for known paths, real missing-route/profile statuses and production response/browser regressions implemented for release review. Not deployed. See [localization contract](localization.md#missing-routes-and-maintenance-429).

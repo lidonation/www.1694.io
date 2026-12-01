@@ -1,0 +1,21 @@
+{
+  "id": "drep1y2200we9c904un36tzaearntzzl63snffuul9qsk0te4utqfkke0w",
+  "lookupId": "drep1jnmmkfwpta0yuwjchw0gu6csh75vy62088egy9n67d0zc7sn83m",
+  "missingId": "drep1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqua9udh",
+  "profile": {
+    "view": "drep1y2200we9c904un36tzaearntzzl63snffuul9qsk0te4utqfkke0w",
+    "drep_id": 7,
+    "type": "drep",
+    "active": true,
+    "retired": false,
+    "metadata": {
+      "json_metadata": {
+        "body": {
+          "givenName": "Public SEO fixture DRep",
+          "bio": "Published biography visible without JavaScript.",
+          "objectives": "Open governance"
+        }
+      }
+    }
+  }
+}
