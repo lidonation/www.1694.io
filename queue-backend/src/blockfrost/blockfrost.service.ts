@@ -380,6 +380,15 @@ export class BlockfrostService {
     });
   }
 
+  async getProposalWithdrawals(txHash: string, certIndex: number, page = 1) {
+    return this.executeWithFallback<
+      Array<{ stake_address: string; amount: string }>
+    >({
+      method: 'GET',
+      endpoint: `/governance/proposals/${txHash}/${certIndex}/withdrawals?page=${page}&count=100&order=asc`,
+    });
+  }
+
   async getProposalMetadata(txHash: string, certIndex: number) {
     return this.executeWithFallback<any>({
       method: 'GET',

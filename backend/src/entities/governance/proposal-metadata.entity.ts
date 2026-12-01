@@ -15,6 +15,9 @@ import { Proposal } from './proposal.entity';
 @Index('idx_proposal_metadata_url', ['url'])
 @Index('idx_proposal_metadata_version', ['version'])
 export class ProposalMetadata {
+  @Column({ name: 'anchor_check', type: 'text', nullable: true })
+  anchorCheck: 'match' | 'mismatch' | 'unreachable' | null;
+
   @PrimaryColumn({ name: 'proposal_id', type: 'text' })
   proposalId: string; // Foreign key to proposals.id
 

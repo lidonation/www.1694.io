@@ -135,7 +135,7 @@ async function main() {
       'Usage: npm run job:trigger <governance-sync|stake-sync|drep-votes-sync|proposals-sync|all> [options]',
     );
     console.log(
-      'Options for governance-sync, drep-votes-sync, and proposals-sync: --force',
+      'Options: --force; proposals-sync also accepts --backfill (explicit, resumable facts backfill)',
     );
     process.exit(1);
   }
@@ -172,13 +172,18 @@ async function main() {
 
     if (jobType === 'proposals-sync' || jobType === 'all') {
       const forceRefresh = args.includes('--force');
+      const backfill =
+        jobType === 'proposals-sync' && args.includes('--backfill');
 
       console.log(
         `📋 Triggering proposals sync (forceRefresh: ${forceRefresh})...`,
       );
       const job = await queueService.addToQueue(Queues.PROPOSALS_SYNC, {
         name: `${JobTypes.PROPOSALS_SYNC}-manual`,
-        data: { forceRefresh },
+        data: {
+          forceRefresh,
+          ...(backfill ? { backfill: true, syncOnly: 'facts-backfill' } : {}),
+        },
       });
       console.log(`✅ Proposals sync job queued with ID: ${job.id}`);
     }

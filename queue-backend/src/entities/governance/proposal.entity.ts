@@ -15,7 +15,19 @@ import {
 @Index('idx_proposal_enacted', ['enactedEpoch'])
 @Index('idx_proposal_dropped', ['droppedEpoch'])
 @Index('idx_proposal_expired', ['expiredEpoch'])
+@Index('idx_proposal_block_time', ['blockTime'])
+@Index('idx_proposal_expiration', ['expirationEpoch'])
+@Index('idx_proposal_withdrawal_total', ['withdrawalTotalLovelace'])
 export class Proposal {
+  @Column({ name: 'submission_epoch', type: 'integer', nullable: true })
+  submissionEpoch: number | null;
+
+  @Column({ name: 'withdrawal_total_lovelace', type: 'bigint', nullable: true })
+  withdrawalTotalLovelace: string | null;
+
+  @Column({ name: 'facts_version', type: 'smallint', default: 0 })
+  factsVersion: number;
+
   @PrimaryColumn({ name: 'id', type: 'text' })
   id: string; // CIP-129 Governance Action Identifier
 

@@ -56,6 +56,11 @@ describe('Cardano gateway routing', () => {
       ['hash', 3, 2, 50, 'asc'],
       '/governance/proposals/hash/3/votes?page=2&count=50&order=asc',
     ],
+    [
+      'getProposalWithdrawals',
+      ['hash', 3, 2],
+      '/governance/proposals/hash/3/withdrawals?page=2&count=100&order=asc',
+    ],
     ['getTransaction', ['hash'], '/txs/hash'],
     ['getTransactionCbor', ['hash'], '/txs/hash/cbor'],
     ['getBlock', ['block'], '/blocks/block'],
