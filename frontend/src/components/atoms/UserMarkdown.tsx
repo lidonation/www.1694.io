@@ -1,3 +1,4 @@
+import { memo, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import ReactMarkdown, { type ExtraProps } from 'react-markdown';
 import rehypeSanitize from 'rehype-sanitize';
@@ -43,7 +44,7 @@ function linkText(node: Element): string {
     .join('');
 }
 
-export default function UserMarkdown({
+function UserMarkdown({
   source,
   uploads,
 }: {
@@ -51,7 +52,10 @@ export default function UserMarkdown({
   uploads?: readonly UploadReceipt[];
 }) {
   const t = useTranslations('ui');
-  const resolveImage = userMarkdownImageResolver(uploads);
+  const resolveImage = useMemo(
+    () => userMarkdownImageResolver(uploads),
+    [uploads],
+  );
   return (
     <div
       data-user-content
@@ -93,3 +97,6 @@ export default function UserMarkdown({
     </div>
   );
 }
+
+/** Parsing is pure in source and uploads, so parent re-renders skip it. */
+export default memo(UserMarkdown);
