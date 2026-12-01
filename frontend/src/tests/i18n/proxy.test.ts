@@ -203,14 +203,31 @@ test.each([404, 503])(
   },
 );
 
-test('encoded automatic profile IDs keep valid route semantics', async () => {
+test('a bare profile gets the same guard outcome as its English destination', async () => {
+  vi.stubEnv('NEXT_PUBLIC_BASE_URL_API', 'http://backend.test');
+  vi.stubEnv('PORT', 'invalid');
+  const fetch = vi.fn();
+  vi.stubGlobal('fetch', fetch);
+  for (const id of ['%64rep_always_abstain', 'a%2541']) {
+    const bare = await proxy(new NextRequest(`https://1694.io/dreps/${id}`));
+    const english = await proxy(
+      new NextRequest(`https://1694.io/en/dreps/${id}`),
+    );
+    expect(english.status).toBe(404);
+    expect(bare.status).toBe(english.status);
+    expect(await bare.text()).not.toContain('<script>');
+  }
+  expect(fetch).not.toHaveBeenCalled();
+});
+
+test('bare automatic profile IDs check the public lookup before choosing', async () => {
   vi.stubEnv('NEXT_PUBLIC_BASE_URL_API', 'http://backend.test');
   const fetch = vi
     .fn()
     .mockResolvedValue(Response.json({ view: 'drep_always_abstain' }));
   vi.stubGlobal('fetch', fetch);
   const response = await proxy(
-    new NextRequest('https://1694.io/dreps/%64rep_always_abstain'),
+    new NextRequest('https://1694.io/dreps/drep_always_abstain'),
   );
   expect(response.status).toBe(200);
   expect(response.headers.get('x-robots-tag')).toContain('noindex');
@@ -219,5 +236,5 @@ test('encoded automatic profile IDs keep valid route semantics', async () => {
     expect.objectContaining({ cache: 'no-store', redirect: 'error' }),
   );
   expect(fetch.mock.calls[0][1].headers).toBeUndefined();
-  expect(await response.text()).toContain('/en/dreps/%64rep_always_abstain');
+  expect(await response.text()).toContain('/en/dreps/drep_always_abstain');
 });

@@ -56,7 +56,9 @@ Add/remove a pattern when adding/removing a production page; the filesystem-pari
 unit test fails if the registry drifts. Dynamic parameters match one nonempty
 segment, not arbitrary trailing paths.
 
-Bare DRep document routes also reuse the existing public-profile guard: invalid
+Bare DRep document routes also reuse the existing public-profile guard, run on
+the same English address the chooser links to (path segments are not decoded
+for it), so a bare profile and its `/en/` address share one status: invalid
 or absent credentials return 404, upstream uncertainty returns 503 with Retry-After,
 and neither becomes a chooser. No cookie, authorization or other visitor header
 is forwarded to that public lookup. As for localized profiles, client prefetches

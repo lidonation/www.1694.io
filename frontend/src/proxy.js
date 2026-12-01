@@ -95,9 +95,10 @@ export default async function proxy(request) {
       { status: 404, headers },
     );
   }
-  // Reuse public-profile validity/existence checks, not a second entity policy.
+  // Guard the English destination the chooser links to with the same
+  // public-profile checks, so both addresses share one status.
   const localized = new URL(request.url);
-  localized.pathname = `/${locales.defaultLocale}${pathname.split('/').map(decodeURIComponent).join('/')}`;
+  localized.pathname = `/${locales.defaultLocale}${pathname}`;
   const profile = await profileRouteResponse(localized, {
     lookup: isDocumentRequest(request),
   });
