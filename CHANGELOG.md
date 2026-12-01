@@ -12,6 +12,8 @@ changes.
 
 ### Added
 
+- Server-seed dated public Home figures alongside the existing activity links, retain honest unavailable/stale states and keep the last successful figures during refresh failures (#435).
+
 - Share trusted-origin canonicals, localized Home/About/CIP metadata and verified route-language alternates; preserve directory pagination and noindex filter variants (#430).
 - Copy an owner’s note into a vote rationale with private-source acknowledgement, owner-only reads, paged choices and independent metadata publishing (#335).
 

@@ -40,19 +40,26 @@ function RefetchButton({
   );
 }
 
-export function GovernanceOutlook() {
+export function GovernanceOutlook({
+  initialUnavailable = false,
+}: {
+  initialUnavailable?: boolean;
+}) {
   const format = useFormatter();
   const t = useTranslations('homeOpening');
   const {
     metrics,
-    isMetricsLoading: loading,
-    isMetricsError: error,
+    isMetricsLoading: queryLoading,
+    isMetricsError: queryError,
     isMetricsFetching,
     refetchMetrics,
   } = useGetMetricsQuery();
   const now = useNow({ updateInterval: 60000 }).getTime();
-  const data = error || loading ? undefined : metrics;
-  const stale = !loading && !error && isMetricsStale(data, now);
+  const error = queryError || (initialUnavailable && !metrics);
+  const loading = queryLoading && !error;
+  const data = metrics;
+  const stale =
+    !loading && (!error || !!data) && (error || isMetricsStale(data, now));
   const live = !stale && !loading && !error && (data?.liveProposals ?? 0) > 0;
   return (
     <section
@@ -145,7 +152,11 @@ export function GovernanceOutlook() {
   );
 }
 
-export function HomeOpening() {
+export function HomeOpening({
+  initialUnavailable = false,
+}: {
+  initialUnavailable?: boolean;
+}) {
   const t = useTranslations('homeOpening');
   const router = useRouter();
   const [query, setQuery] = useState('');
@@ -189,7 +200,7 @@ export function HomeOpening() {
         </div>
       </section>
       <div className="min-w-0 lg:col-span-5">
-        <GovernanceOutlook />
+        <GovernanceOutlook initialUnavailable={initialUnavailable} />
       </div>
     </div>
   );

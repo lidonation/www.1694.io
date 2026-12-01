@@ -3,6 +3,8 @@ import {
   HydrationBoundary,
   QueryClient,
 } from '@tanstack/react-query';
+import { getPublicHomeMetrics } from '@/services/requests/getPublicHomeMetrics';
+import { metricsQueryKey } from '../../../types/metrics';
 import { getPublicHomeActivity } from '@/services/requests/getPublicHomeActivity';
 import { homeActivityQueryKey } from '../../../types/activity';
 import type { Metadata } from 'next';
@@ -22,14 +24,18 @@ export async function generateMetadata({
 
 export default async function Page() {
   const client = new QueryClient();
-  const page = await getPublicHomeActivity();
+  const [metrics, page] = await Promise.all([
+    getPublicHomeMetrics(),
+    getPublicHomeActivity(),
+  ]);
+  if (metrics) client.setQueryData(metricsQueryKey, metrics);
   if (page) client.setQueryData(homeActivityQueryKey, page);
   return (
     <div className="py-space-8">
       <LegacyCipRedirect />
-      <HomeOpening />
       <HydrationBoundary state={dehydrate(client)}>
-        <HomePanels />
+        <HomeOpening initialUnavailable={!metrics} />
+        <HomePanels initialUnavailable={!page} />
       </HydrationBoundary>
     </div>
   );
