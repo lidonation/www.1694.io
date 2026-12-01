@@ -70,6 +70,76 @@ describe('Directory search, filters and sort (#293)', () => {
       .and('have.focus');
   });
 
+  for (const width of [375, 1280]) {
+    it(`keeps the search focused and in place through slow and empty results at ${width}px`, () => {
+      cy.viewport(width, width === 375 ? 800 : 1200);
+      cy.visit('/en/dreps/list?s=directory-acceptance-fixture');
+      frame()
+        .find('[data-directory-slot="governance-figures"] [aria-busy]')
+        .should('have.attr', 'aria-busy', 'false');
+      cy.document().then((doc) => doc.fonts.ready);
+      const input = () => frame().find('input[type="search"]');
+      const results = () =>
+        frame().find('[data-directory-slot="directory-results"]');
+      let scroll: number;
+      let top: number;
+      results().find('.dreps-table-wrapper').should('be.visible');
+      input()
+        .should('be.visible')
+        .then(($input) => {
+          const box = $input[0].getBoundingClientRect();
+          cy.window().then((win) =>
+            win.scrollTo(0, win.scrollY + box.top - 140),
+          );
+        });
+      results()
+        .should(($results) => {
+          expect($results[0].getBoundingClientRect().top).to.be.within(
+            150,
+            750,
+          );
+        })
+        .then(($results) => {
+          scroll = $results[0].ownerDocument.defaultView!.scrollY;
+          expect(scroll).to.be.greaterThan(0);
+          top = $results[0].getBoundingClientRect().top;
+        });
+
+      input().type('{selectAll}directory-state-slow', {
+        scrollBehavior: false,
+      });
+      frame()
+        .find('[role="progressbar"][aria-label="Loading DReps…"]')
+        .should('be.visible');
+      results().find('.dreps-table-wrapper').should('be.visible');
+      input().type('{selectAll}directory-state-empty{enter}', {
+        scrollBehavior: false,
+      });
+      results().contains('No DReps match').should('be.visible');
+      input().should('have.value', 'directory-state-empty').and('have.focus');
+      results().should(($results) => {
+        expect($results[0].getBoundingClientRect().top).to.be.closeTo(top, 1);
+        expect($results[0].ownerDocument.defaultView!.scrollY).to.be.closeTo(
+          scroll,
+          1,
+        );
+      });
+
+      frame()
+        .find('button[aria-label="Clear search"]')
+        .click({ scrollBehavior: false });
+      cy.location('search').should('eq', '?page=1');
+      results()
+        .find('a[data-drep-link]')
+        .filter(':visible')
+        .should('contain.text', 'Ada Lovelace');
+      input().should('have.value', '').and('have.focus');
+      results().should(($results) => {
+        expect($results[0].getBoundingClientRect().top).to.be.closeTo(top, 1);
+      });
+    });
+  }
+
   it('applies the sheet only from its main button at 375 px', () => {
     cy.viewport(375, 800);
     cy.visit('/en/dreps/list?on_chain=active');

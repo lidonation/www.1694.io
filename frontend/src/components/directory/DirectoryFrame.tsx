@@ -40,7 +40,12 @@ export function DirectoryFrame({ children }: { children: ReactNode }) {
         <h2 className="sr-only">{t('filters')}</h2>
         <DirectoryToolbar />
       </section>
-      <section data-directory-slot="directory-results" className="min-w-0">
+      {/* Short result sets need enough room below the search to keep the
+          browser from clamping the current scroll position. */}
+      <section
+        data-directory-slot="directory-results"
+        className="min-h-[max(16rem,calc(100svh-40rem))] min-w-0 [overflow-anchor:none]"
+      >
         <h2 className="sr-only">{t('results')}</h2>
         {children}
       </section>
