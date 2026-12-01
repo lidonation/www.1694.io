@@ -1,20 +1,54 @@
 import { z } from 'zod';
-import { nonBlankString } from '../common/validation/primitives';
 
 export const NOTE_VISIBILITIES = ['everyone', 'delegators', 'myself'] as const;
-
-/**
- * Body of POST /notes/new and POST /notes/:id/update.
- * Unknown keys are stripped: the update handler copies every key onto the
- * stored note, so only these fields may reach it (no `id`, `author`, ...).
- */
-export const createNoteSchema = z.object({
-  title: nonBlankString,
-  tag: z.array(z.string()).nullish(),
-  content: z.string().min(1),
-  stake_addr: z.string().min(1),
-  drep: z.string().min(1),
+const tagSchema = z
+  .string()
+  .transform((value) => value.trim().replace(/\s+/gu, ' '))
+  .pipe(
+    z
+      .string()
+      .min(1)
+      .max(64)
+      .refine((value) => !value.includes(','), 'Tags cannot contain commas'),
+  );
+const editable = {
+  title: z.string().trim().min(3).max(255),
+  content: z.string().min(10).max(50000),
+  tag: z
+    .array(tagSchema)
+    .max(20)
+    .transform((tags) =>
+      tags.filter(
+        (tag, index) =>
+          tags.findIndex(
+            (other) => other.toLowerCase() === tag.toLowerCase(),
+          ) === index,
+      ),
+    )
+    .optional(),
   visibility: z.enum(NOTE_VISIBILITIES),
+  links: z
+    .array(
+      z.object({
+        text: z.string().trim().min(1).max(255),
+        url: z.url({ protocol: /^https$/ }).max(2048),
+      }),
+    )
+    .max(20)
+    .optional(),
+  attachments: z
+    .array(z.number().int().positive().max(2147483647))
+    .max(20)
+    .optional(),
+};
+// Unknown fields (including legacy client identity) never reach persistence.
+export const createNoteSchema = z.object({
+  ...editable,
+  idempotencyKey: z.string().min(8).max(128),
 });
-
+export const updateNoteSchema = z
+  .object(editable)
+  .partial()
+  .extend({ version: z.number().int().positive().max(2147483647) });
 export type createNoteDto = z.infer<typeof createNoteSchema>;
+export type UpdateNoteDto = z.infer<typeof updateNoteSchema>;

@@ -1,9 +1,8 @@
 'use client';
 import { useUnsavedChanges } from '@/hooks/useUnsavedChanges';
 import { useAccountFormDraft } from '@/hooks/useAccountFormDraft';
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useRef } from 'react';
 import NewNotePostForm from '../molecules/NewNotePostForm';
-import { addressHexToBech32 } from '@/lib/cardano/address';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { SubmitHandler, useForm } from 'react-hook-form';
@@ -68,6 +67,7 @@ function NoteFormForTarget({
     },
   });
   const [isLoading, setIsLoading] = useState(false);
+  const publishRequest = useRef<{ snapshot: string; key: string } | null>(null);
   const { markSaved } = useUnsavedChanges({ dirty: isDirty });
   const restoreDraft = useCallback(
     (values: InputType) => reset(values, { keepDefaultValues: true }),
@@ -75,7 +75,7 @@ function NoteFormForTarget({
   );
 
   const {
-    wallet: { stakeKey, isDRep, isConnected },
+    wallet: { isDRep, isConnected },
   } = useWallet();
   const { openModal } = useModals();
   const router = useRouter();
@@ -90,17 +90,21 @@ function NoteFormForTarget({
         return;
       }
       setIsLoading(true);
-      const stakeAddress = addressHexToBech32(stakeKey);
       const { postTag, postText, postTitle, postVisibility } = data;
       const newNote = {
         title: postTitle,
         tag: postTag,
         content: postText,
         visibility: postVisibility,
-        stake_addr: stakeAddress,
-        drep: targetId,
       };
-      const { noteAdded } = await mutation.mutateAsync({ note: newNote });
+      const snapshot = JSON.stringify(newNote);
+      if (publishRequest.current?.snapshot !== snapshot) {
+        publishRequest.current = { snapshot, key: crypto.randomUUID() };
+      }
+      const { noteAdded } = await mutation.mutateAsync({
+        note: { ...newNote, idempotencyKey: publishRequest.current.key },
+      });
+      publishRequest.current = null;
       markSaved();
       reset(data);
       clearDraft();
@@ -129,7 +133,7 @@ function NoteFormForTarget({
   return (
     <form
       className="mt-4 mb-48 rounded-3xl bg-slate-50 p-5 shadow-lg"
-      onSubmit={handleSubmit(saveNote, onError)}
+      onSubmit={(event) => void handleSubmit(saveNote, onError)(event)}
     >
       {requiresOwnership && !targetAllowed && (
         <p role="status" className="type-body-small text-text-secondary">

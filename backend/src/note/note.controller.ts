@@ -1,3 +1,4 @@
+import { NoteWritePipe } from './note-write.pipe';
 import {
   int4IdString,
   profileNotesQuerySchema,
@@ -14,8 +15,8 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
-import { createNoteSchema } from 'src/dto';
-import type { createNoteDto } from 'src/dto';
+import { createNoteSchema, updateNoteSchema } from 'src/dto';
+import type { createNoteDto, UpdateNoteDto } from 'src/dto';
 import { ZodValidationPipe } from 'src/common/validation';
 import { getAllNotesQuerySchema, noteIdParamsSchema } from './note.schemas';
 import type { GetAllNotesQuery } from './note.schemas';
@@ -75,17 +76,21 @@ export class NoteController {
 
   @UseGuards(JwtAuthGuard)
   @Post('/new')
-  addNote(@Body(new ZodValidationPipe(createNoteSchema)) note: createNoteDto) {
-    return this.noteService.registerNote(note);
+  addNote(
+    @Body(new NoteWritePipe(createNoteSchema)) note: createNoteDto,
+    @Req() req: Request & { user: Signature },
+  ) {
+    return this.noteService.registerNote(note, req.user);
   }
 
   @UseGuards(JwtAuthGuard)
   @Post('/:id/update')
   updateNote(
-    @Param('id', new ZodValidationPipe(noteIdParamsSchema.shape.id))
+    @Param('id', new ZodValidationPipe(int4IdString))
     noteId: string,
-    @Body(new ZodValidationPipe(createNoteSchema)) note: createNoteDto,
+    @Body(new NoteWritePipe(updateNoteSchema)) note: UpdateNoteDto,
+    @Req() req: Request & { user: Signature },
   ) {
-    return this.noteService.updateNoteInfo(noteId, note);
+    return this.noteService.updateNoteInfo(noteId, note, req.user);
   }
 }

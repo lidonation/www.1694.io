@@ -2,8 +2,13 @@ export interface noteInput {
   title: string;
   tag: string[];
   content: string;
-  stake_addr: string;
-  drep: string;
-  author?: string;
   visibility: string;
+  links?: { text: string; url: string }[];
+  attachments?: number[];
+}
+export interface CreateNoteInput extends noteInput {
+  idempotencyKey: string;
+}
+export interface UpdateNoteInput extends noteInput {
+  version: number;
 }

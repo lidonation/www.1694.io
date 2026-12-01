@@ -76,13 +76,10 @@ describe('profile notes: SQL aggregates and real cookie sessions', () => {
     const repository = new NoteRepository(db);
     const service = new NoteService(
       repository,
-      null!,
-      null!,
       { findByParent: vi.fn(() => Promise.resolve([])) } as never,
       {
         getCommentsWithReactionsAndReplies: vi.fn(() => Promise.resolve([])),
       } as never,
-      null!,
       { getStakeAddressInfo: chainLookup } as never,
     );
     const module = await Test.createTestingModule({

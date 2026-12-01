@@ -1,13 +1,29 @@
-import { Entity, Column, ManyToOne, OneToMany } from 'typeorm';
+import { Entity, Column, ManyToOne, OneToMany, Unique } from 'typeorm';
 import { Drep } from './drep.entity';
 import { BaseEntity } from '../global';
 import { Reaction } from './reaction.entity';
 import { Signature } from './signatures.entity';
 
 @Entity()
+@Unique('UQ_note_drep_title', ['drep', 'title'])
 export class Note extends BaseEntity {
-  @Column({ unique: true, nullable: false })
+  @Column({ nullable: false })
   title: string;
+
+  @Column({ type: 'integer', default: 1 })
+  version: number;
+
+  @Column({ type: 'timestamp', nullable: true })
+  editedAt: Date | null;
+
+  @Column({ type: 'timestamp', nullable: true })
+  publishedAt: Date | null;
+
+  @Column({ type: 'jsonb', default: () => "'[]'" })
+  links: { text: string; url: string }[];
+
+  @Column({ type: 'jsonb', default: () => "'[]'" })
+  attachments: number[];
 
   @Column('simple-array', { nullable: true })
   tag: string[];

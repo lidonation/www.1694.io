@@ -23,11 +23,8 @@ describe('single-note read service', () => {
     const chain = { getStakeAddressInfo: vi.fn() };
     const service = new NoteService(
       repository as never,
-      null!,
-      null!,
       reactions as never,
       comments as never,
-      null!,
       chain as never,
     );
     return { repository, reactions, comments, service, chain };
