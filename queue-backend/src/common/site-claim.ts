@@ -1,5 +1,5 @@
 import { DRep } from '@emurgo/cardano-serialization-lib-nodejs';
-import type { DataSource } from 'typeorm';
+import type { DataSource, EntityManager } from 'typeorm';
 
 export interface SiteClaimInput {
   voter_id?: string;
@@ -28,10 +28,15 @@ function drepAliases(id: string): string[] {
   }
 }
 
-/** Mirrored in backend and queue; equality is tested across the image boundary. */
+/**
+ * Mirrored in backend and queue; equality is tested across the image boundary.
+ * `authorize` runs under the claim lock before any read or write, so a proof
+ * check and its one-time challenge commit or roll back with the claim.
+ */
 export async function claimSiteProfile(
   db: DataSource,
   input: SiteClaimInput,
+  authorize?: (manager: EntityManager) => Promise<void>,
 ): Promise<SiteClaimResult> {
   if (
     !input.voter_id ||
@@ -46,6 +51,7 @@ export async function claimSiteProfile(
   const controllerAliases = drepAliases(input.voter_id);
   return db.transaction(async (manager) => {
     await manager.query(SITE_EVENT_LOCK_SQL);
+    await authorize?.(manager);
     const linked = await manager.query<
       {
         id: number;

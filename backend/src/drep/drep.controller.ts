@@ -51,6 +51,16 @@ import { Response, type Request } from 'express';
 import { OptionalJwtAuthGuard } from '../auth/guards/optional-jwt.guard';
 import { MiscellaneousService } from 'src/miscellaneous/miscellaneous.service';
 import { JwtAuthGuard } from 'src/auth/guards/jwt.guard';
+import type { SessionInfo } from 'src/auth/session-cookie';
+import { ClaimService } from './claim.service';
+import {
+  claimChallengeSchema,
+  claimDrepSchema,
+  type ClaimChallengeInput,
+  type ClaimDrepInput,
+} from './claim.contract';
+
+type SessionRequest = Request & { user: SessionInfo };
 
 @Controller('dreps')
 export class DrepController {
@@ -58,6 +68,7 @@ export class DrepController {
     private drepService: DrepService,
     private voterService: VoterService,
     private miscService: MiscellaneousService,
+    private claimService: ClaimService,
   ) {}
   @Get('')
   getAll(
@@ -155,11 +166,23 @@ export class DrepController {
   }
 
   @UseGuards(JwtAuthGuard)
+  @Header('Cache-Control', 'private, no-store')
+  @Post('claim-challenge')
+  challenge(
+    @Body(new ZodValidationPipe(claimChallengeSchema))
+    { drepId }: ClaimChallengeInput,
+    @Req() request: SessionRequest,
+  ) {
+    return this.claimService.issue(request.user.stakeKey, drepId);
+  }
+
+  @UseGuards(JwtAuthGuard)
   @Post('new')
   create(
-    @Body(new ZodValidationPipe(createDrepSchema)) drepDto: createDrepDto,
+    @Body(new ZodValidationPipe(claimDrepSchema)) claim: ClaimDrepInput,
+    @Req() request: SessionRequest,
   ) {
-    return this.drepService.registerDrep(drepDto);
+    return this.drepService.registerDrep(claim, request.user.stakeKey);
   }
 
   @UseGuards(JwtAuthGuard)
@@ -167,8 +190,9 @@ export class DrepController {
   updateDetails(
     @Param('id', new ZodValidationPipe(drepIdParam)) drepId: number,
     @Body(new ZodValidationPipe(createDrepSchema)) drep: createDrepDto,
+    @Req() request: SessionRequest,
   ) {
-    return this.drepService.updateDrepInfo(drepId, drep);
+    return this.drepService.updateDrepInfo(drepId, drep, request.user.stakeKey);
   }
 
   @Get(':voterId/metadata')

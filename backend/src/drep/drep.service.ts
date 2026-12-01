@@ -5,6 +5,7 @@ import { cachedChainEpoch } from 'src/governance/profile-metrics';
 import { MetadataFetcher, MetadataFetchError } from './metadata-fetcher';
 import { hostedMetadataSchema } from './metadata-document.schema';
 import {
+  ForbiddenException,
   HttpException,
   HttpStatus,
   Injectable,
@@ -57,6 +58,8 @@ import { SignatureRepository } from 'src/repository/voltaire/signature.repositor
 import { ReactionRepository } from 'src/repository/voltaire/reactions.repository';
 import { CommentRepository } from 'src/repository/voltaire/comment.repository';
 import { GovernanceService } from 'src/governance/governance.service';
+import { ClaimService } from './claim.service';
+import type { ClaimDrepInput } from './claim.contract';
 
 @Injectable()
 export class DrepService {
@@ -72,6 +75,7 @@ export class DrepService {
     private readonly blockfrostService: BlockfrostService,
     private readonly miscService: MiscellaneousService,
     private readonly metadataFetcher: MetadataFetcher,
+    private readonly claimService: ClaimService,
   ) {}
 
   async getAllDReps(
@@ -681,11 +685,15 @@ export class DrepService {
     );
   }
 
-  async registerDrep(drepDto: createDrepDto) {
+  async registerDrep(claim: ClaimDrepInput, stakeKey: string) {
     try {
-      const insertedDrep = await this.drepRepository.createClaim(drepDto);
-      return { insertedDrep };
-    } catch {
+      const { profileId } = await this.claimService.claim(stakeKey, claim);
+      const ids = [{ id: profileId }];
+      return {
+        insertedDrep: { identifiers: ids, generatedMaps: [], raw: ids },
+      };
+    } catch (error) {
+      if (error instanceof HttpException) throw error;
       Logger.error('Failed to commit DRep claim');
       throw new HttpException(
         'Failed to register DRep',
@@ -738,12 +746,14 @@ export class DrepService {
     return { ...data, currentEpoch };
   }
 
-  async updateDrepInfo(drepId: number, drep: createDrepDto) {
+  async updateDrepInfo(drepId: number, drep: createDrepDto, stakeKey: string) {
     const foundDrep = await this.drepRepository.findById(drepId);
 
-    if (!foundDrep) {
+    if (!foundDrep?.length) {
       throw new NotFoundException('Drep to be updated not found!');
     }
+    if (!(await this.drepRepository.isProfileOwner(drepId, stakeKey)))
+      throw new ForbiddenException('Only the profile owner can edit it');
 
     // Clean up the DTO
     delete drep.signatures;

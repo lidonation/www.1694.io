@@ -1,6 +1,7 @@
-import { drepInput } from '@/models/drep';
 import axiosInstance from '../axiosInstance';
-export const postNewDRep = async (drep: drepInput) => {
-  const response = await axiosInstance.post(`/dreps/new`, drep);
+import type { ClaimDrepRequest } from './claimProof';
+
+export const postNewDRep = async (claim: ClaimDrepRequest) => {
+  const response = await axiosInstance.post(`/dreps/new`, claim);
   return response.data;
 };

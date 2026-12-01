@@ -9,9 +9,16 @@ import { KoiosModule } from 'src/koios/koios.module';
 import { MiscellaneousService } from 'src/miscellaneous/miscellaneous.service';
 import { IpfsService } from 'src/ipfs/ipfs.service';
 import { GovernanceModule } from 'src/governance/governance.module';
+import { ClaimModule } from './claim.module';
 
 @Module({
-  imports: [GovernanceModule, BlockfrostModule, KoiosModule, VoterModule],
+  imports: [
+    ClaimModule,
+    GovernanceModule,
+    BlockfrostModule,
+    KoiosModule,
+    VoterModule,
+  ],
   controllers: [DrepController],
   providers: [
     MetadataRateGuard,

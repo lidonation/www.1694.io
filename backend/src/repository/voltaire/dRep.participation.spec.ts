@@ -1,3 +1,4 @@
+import { ClaimService } from 'src/drep/claim.service';
 import request from 'supertest';
 import type { Server } from 'node:http';
 import { DrepController } from 'src/drep/drep.controller';
@@ -97,6 +98,7 @@ describe('since-registration participation', () => {
     });
     const app = await createValidationTestApp(DrepController, [
       { provide: DrepService, useValue: service },
+      { provide: ClaimService, useValue: {} },
       { provide: VoterService, useValue: {} },
       { provide: MiscellaneousService, useValue: {} },
     ]);

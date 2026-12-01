@@ -7,8 +7,6 @@ import 'reflect-metadata';
 import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { DataSource } from 'typeorm';
-import { DrepService } from './drep.service';
-import { DRepRepository } from '../repository/voltaire/dRep.repository';
 import { AddSiteEventHistory1795991400000 } from '../migrations/1795991400000-AddSiteEventHistory';
 import type { QueryRunner } from 'typeorm';
 import { claimSiteProfile, SiteClaimRejectedError } from '../common/site-claim';
@@ -17,7 +15,6 @@ import { claimSiteProfile, SiteClaimRejectedError } from '../common/site-claim';
 describe('production site claim writer (PostgreSQL)', () => {
   const schema = `site_${randomUUID().replaceAll('-', '')}`;
   let db: DataSource;
-  let service: DrepService;
   const input = {
     voter_id: 'drep-test',
     drep_bech32: 'drep-test',
@@ -47,12 +44,6 @@ describe('production site claim writer (PostgreSQL)', () => {
     await new AddSiteEventHistory1795991400000().up({
       query: (sql: string) => db.query(sql),
     } as QueryRunner);
-    const repository = Object.assign(Object.create(DRepRepository.prototype), {
-      voltaireDb: db,
-    }) as DRepRepository;
-    service = Object.assign(Object.create(DrepService.prototype), {
-      drepRepository: repository,
-    }) as DrepService;
   });
   beforeEach(async () => {
     await db.query(
@@ -68,8 +59,8 @@ describe('production site claim writer (PostgreSQL)', () => {
 
   it('API writer commits one dated site event, and retries create no duplicates or orphan profile', async () => {
     const before = Date.now();
-    await service.registerDrep(input);
-    await service.registerDrep(input);
+    await claimSiteProfile(db, input);
+    await claimSiteProfile(db, input);
     const events = await db.query<
       (Record<string, unknown> & { occurred_at: Date })[]
     >('SELECT * FROM drep_site_event');
@@ -91,7 +82,7 @@ describe('production site claim writer (PostgreSQL)', () => {
       `ALTER TABLE drep_site_event ADD CONSTRAINT reject_claim CHECK (drep_id<>'drep-test')`,
     );
     try {
-      await expect(service.registerDrep(input)).rejects.toThrow();
+      await expect(claimSiteProfile(db, input)).rejects.toThrow();
       expect(await db.query('SELECT id FROM drep')).toHaveLength(0);
       expect(await db.query('SELECT id FROM signature')).toHaveLength(0);
     } finally {
@@ -104,9 +95,9 @@ describe('production site claim writer (PostgreSQL)', () => {
     await expect(
       claimSiteProfile(db, { ...input, signatures: [] }),
     ).rejects.toThrow();
-    await service.registerDrep(input);
+    await claimSiteProfile(db, input);
     await expect(
-      service.registerDrep({ ...input, stake_addr: 'intruder' }),
+      claimSiteProfile(db, { ...input, stake_addr: 'intruder' }),
     ).rejects.toThrow();
     expect(await db.query('SELECT id FROM drep_site_event')).toHaveLength(1);
   });
@@ -114,7 +105,7 @@ describe('production site claim writer (PostgreSQL)', () => {
     await db.query(
       `INSERT INTO drep DEFAULT VALUES; INSERT INTO signature ("drepId","stakeKey","voterId",drep_bech32) VALUES (1,'owner','drep-test','drep-test')`,
     );
-    await service.registerDrep(input);
+    await claimSiteProfile(db, input);
     expect(await db.query('SELECT id FROM drep_site_event')).toHaveLength(0);
     expect(await db.query('SELECT id FROM drep')).toHaveLength(1);
   });
@@ -148,8 +139,8 @@ describe('production site claim writer (PostgreSQL)', () => {
     }
   });
   it('allows one controller to claim distinct profiles without relinking its prior claim', async () => {
-    await service.registerDrep(input);
-    await service.registerDrep({ ...input, drep_bech32: 'another-profile' });
+    await claimSiteProfile(db, input);
+    await claimSiteProfile(db, { ...input, drep_bech32: 'another-profile' });
     const signatures = await db.query<{ drepId: number }[]>(
       'SELECT "drepId" FROM signature ORDER BY id',
     );
@@ -162,8 +153,8 @@ describe('production site claim writer (PostgreSQL)', () => {
     );
     const first = { ...input, drep_bech32: drep.to_bech32(false) };
     const second = { ...input, drep_bech32: drep.to_bech32(true) };
-    await service.registerDrep(first);
-    await service.registerDrep(second);
+    await claimSiteProfile(db, first);
+    await claimSiteProfile(db, second);
     expect(await db.query('SELECT id FROM drep')).toHaveLength(1);
     expect(await db.query('SELECT * FROM drep_site_event')).toHaveLength(1);
   });
@@ -172,7 +163,7 @@ describe('production site claim writer (PostgreSQL)', () => {
       Ed25519KeyHash.from_hex('ef'.repeat(28)),
     );
     await db.query('INSERT INTO dreps VALUES ($1)', [drep.to_bech32(true)]);
-    await service.registerDrep({
+    await claimSiteProfile(db, {
       ...input,
       voter_id: drep.to_bech32(false),
       drep_bech32: drep.to_bech32(false),
@@ -199,7 +190,7 @@ describe('production site claim writer (PostgreSQL)', () => {
     expect(signature.lastSignedIn).toBeInstanceOf(Date);
   });
   it('retains actor attribution after session/signature and profile removal', async () => {
-    await service.registerDrep(input);
+    await claimSiteProfile(db, input);
     await db.query('DELETE FROM signature; DELETE FROM drep');
     const [event] = await db.query<Record<string, unknown>[]>(
       'SELECT * FROM drep_site_event',

@@ -1,3 +1,4 @@
+import { ClaimService } from '../src/drep/claim.service';
 import { TimelineFiguresRevision1796013000000 } from '../src/migrations/1796013000000-TimelineFiguresRevision';
 import { loadTimelineFigures } from '../src/governance/timeline-figures';
 import { prepareTimelineDatabase } from './fixtures/timeline-database';
@@ -50,7 +51,7 @@ import { SESSION_COOKIE } from '../src/auth/session-cookie';
 import { Signature } from '../src/entities/signatures.entity';
 import { Drep } from '../src/entities/drep.entity';
 import { resolveNoteVisibility } from '../src/note/note-visibility';
-import { DRepRepository } from '../src/repository/voltaire/dRep.repository';
+import { claimSiteProfile } from '../src/common/site-claim';
 import { TIMELINE_FIGURES_SQL } from '../src/governance/drep-timeline.sql';
 
 /** Mandatory dedicated URL; one pooled connection gives every test private TEMP tables. */
@@ -137,11 +138,13 @@ describe('DRep timeline: PostgreSQL and real optional session over HTTP', () => 
       chain,
       undefined!,
       undefined!,
+      undefined!,
     );
     const module = await Test.createTestingModule({
       controllers: [DrepController],
       providers: [
         { provide: DrepService, useValue: service },
+        { provide: ClaimService, useValue: {} },
         { provide: VoterService, useValue: {} },
         { provide: MiscellaneousService, useValue: {} },
         { provide: ConfigService, useValue: config },
@@ -453,14 +456,8 @@ describe('DRep timeline: PostgreSQL and real optional session over HTTP', () => 
         stake_addr: 'owner',
         signatures: [{ key: 'key', signature: 'proof', type: 'drep' as const }],
       };
-      const writer = app.get(DrepService);
-      Object.assign(writer, {
-        drepRepository: Object.assign(Object.create(DRepRepository.prototype), {
-          voltaireDb: db,
-        }) as DRepRepository,
-      });
-      await writer.registerDrep(input);
-      await writer.registerDrep(input);
+      await claimSiteProfile(db, input);
+      await claimSiteProfile(db, input);
       const [{ occurred_at }] = await db.query<{ occurred_at: Date }[]>(
         'SELECT occurred_at FROM drep_site_event',
       );
@@ -507,13 +504,10 @@ describe('DRep timeline: PostgreSQL and real optional session over HTTP', () => 
         new ConfigService({ CARDANO_EPOCH_ANCHOR_MS: anchor }),
         writer['blockfrostService'],
       ),
-      drepRepository: Object.assign(Object.create(DRepRepository.prototype), {
-        voltaireDb: db,
-      }) as DRepRepository,
     });
     try {
       // The claim form always submits CIP-105; chain tables hold CIP-129.
-      await writer.registerDrep({
+      await claimSiteProfile(db, {
         voter_id: cip105,
         drep_bech32: cip105,
         stake_addr: 'owner',
