@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { AddVoteRationale } from '@/components/dreps/votes/AddVoteRationale';
 import { GovernanceReferenceCard } from '@/components/governance/GovernanceReferenceCard';
 import { GovernanceReferenceCompact } from '@/components/governance/GovernanceReferenceCompact';
 import { GovToolCta } from '@/components/governance/GovToolCta';
@@ -461,3 +462,25 @@ test('a malformed date uses the explicit unknown-date label', () => {
   );
   expect(screen.getByText('Date unknown')).toBeInTheDocument();
 });
+
+test.each<ReferenceVote>(['countedAbstain', 'countedYes', 'countedNo'])(
+  'automatic %s never offers to publish a DRep vote rationale',
+  (vote) => {
+    const { container } = show(
+      <AddVoteRationale reference={reference({ vote })} drepId="drep1" />,
+    );
+    expect(container).toBeEmptyDOMElement();
+  },
+);
+
+test.each<ReferenceVote>(['countedAbstain', 'countedYes', 'countedNo'])(
+  'automatic %s has no cast date, so it never warns that one is unknown',
+  (vote) => {
+    show(
+      <GovernanceReferenceCard
+        reference={reference({ vote, votedAt: null, votedEpoch: null })}
+      />,
+    );
+    expect(screen.queryByText('Date unknown')).not.toBeInTheDocument();
+  },
+);

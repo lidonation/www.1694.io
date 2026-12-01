@@ -74,6 +74,9 @@ export type VoterGovActions = ImpactContext & {
         type: string | null;
         txHash: string;
       };
+      row_kind: 'cast' | 'counted';
+      voter: string | null;
+      counted_epoch: number | null;
       drep_name: string | null;
       delegation_period: ImpactPeriod | null;
       vote_rationale?: never;

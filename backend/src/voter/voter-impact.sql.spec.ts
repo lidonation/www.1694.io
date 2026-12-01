@@ -64,6 +64,7 @@ describe.skipIf(!url)('voter impact on PostgreSQL', () => {
       filter ? `id:${filter}` : null,
       size,
       offset,
+      20,
     ]);
     return result;
   };
@@ -127,6 +128,7 @@ describe.skipIf(!url)('voter impact on PostgreSQL', () => {
       null,
       6,
       0,
+      20,
     ]);
     expect(empty).toMatchObject({ rows: [], total_items: 0, actions: 0 });
   });
@@ -166,6 +168,7 @@ describe.skipIf(!url)('voter impact on PostgreSQL', () => {
       null,
       6,
       0,
+      20,
     ]);
     expect(result.rows.map((r) => r.proposal_id)).toEqual(['b']);
   });
@@ -186,6 +189,7 @@ describe.skipIf(!url)('voter impact on PostgreSQL', () => {
           null,
           100,
           0,
+          20,
         ],
       )) as Array<{ 'QUERY PLAN': Array<{ Plan: PlanNode }> }>;
       const nodes: PlanNode[] = [];
@@ -223,7 +227,252 @@ describe.skipIf(!url)('voter impact on PostgreSQL', () => {
       null,
       6,
       0,
+      20,
     ]);
     expect(result.rows).toEqual([]);
+  });
+  const automaticPeriods = (
+    kind: 'always_abstain' | 'always_no_confidence' = 'always_abstain',
+    current = false,
+  ) =>
+    buildImpactPeriods(
+      [
+        events[0],
+        { ...events[1], id: 'auto', drep_id: `drep_${kind}`, epoch: 12 },
+        ...(!current
+          ? [
+              {
+                ...events[1],
+                id: 'last',
+                timestamp: '2026-01-16',
+                epoch: 16,
+                slot: '400',
+              },
+            ]
+          : []),
+      ],
+      current
+        ? {
+            kind,
+            drep_id: null,
+            source: 'blockfrost',
+          }
+        : { kind: 'drep', drep_id: 'B', source: 'blockfrost' },
+    );
+  const automaticQuery = async (
+    history = automaticPeriods(),
+    filter: string | null = null,
+    size = 100,
+    offset = 0,
+    epoch: number | null = 20,
+  ) =>
+    (
+      await run(IMPACT_VOTES_SQL, [
+        JSON.stringify(history),
+        null,
+        null,
+        filter,
+        filter ? `id:${filter}` : null,
+        size,
+        offset,
+        epoch,
+      ])
+    )[0];
+  const seedBoundaries = async () => {
+    await runner.query(`TRUNCATE proposals,proposal_votes;
+      INSERT INTO proposals(id,tx_hash,cert_index,governance_type,ratified_epoch,expired_epoch,dropped_epoch,expiration_epoch,enacted_epoch) VALUES
+      ('ratified','ratified-tx',0,'treasury_withdrawals',13,NULL,19,30,14),
+      ('expired','expired-tx',0,'info_action',NULL,14,NULL,13,NULL),
+      ('dropped','dropped-tx',0,'no_confidence',NULL,NULL,16,30,NULL),
+      ('before','before-tx',0,'info_action',11,NULL,NULL,30,NULL),
+      ('start','start-tx',0,'info_action',12,NULL,NULL,30,NULL),
+      ('after','after-tx',0,'info_action',17,NULL,NULL,30,NULL),
+      ('open','open-tx',0,'info_action',NULL,NULL,NULL,25,NULL),
+      ('overdue','overdue-tx',0,'info_action',NULL,NULL,NULL,19,NULL),
+      ('unknown','unknown-tx',0,'info_action',NULL,NULL,NULL,NULL,NULL),
+      ('enacted-only','enacted-tx',0,'info_action',NULL,NULL,NULL,25,15);`);
+  };
+  it('lists ratified, expired and dropped evaluations inside an automatic period, with null cast provenance', async () => {
+    await seedBoundaries();
+    const history = automaticPeriods();
+    const result = await automaticQuery(history);
+    expect(result.rows.map((r) => r.proposal_id)).toEqual([
+      'dropped',
+      'expired',
+      'ratified',
+    ]);
+    expect(result).toMatchObject({
+      total_items: 3,
+      actions: 3,
+      by_drep: [],
+      by_automatic: [{ kind: 'always_abstain', actions: 3 }],
+    });
+    for (const raw of result.rows) {
+      expect(mapImpactVote(raw, history)).toMatchObject({
+        row_kind: 'counted',
+        vote: 'counted_abstain',
+        voter: null,
+        drep_id: null,
+        drep_name: null,
+        view: null,
+        time_voted: null,
+        epoch_no: null,
+        vote_tx_hash: null,
+        delegation_period: { id: 'auto', kind: 'always_abstain' },
+      });
+    }
+    expect(mapImpactVote(result.rows[0], history)).toHaveProperty(
+      'counted_epoch',
+      16,
+    );
+    expect(
+      (
+        (await runner.query(
+          'SELECT COUNT(*)::integer AS n FROM proposal_votes',
+        )) as Array<{ n: number }>
+      )[0].n,
+    ).toBe(0);
+  });
+  it('includes known-open actions only for the current usable option with a known current epoch', async () => {
+    await seedBoundaries();
+    expect(
+      (await automaticQuery(automaticPeriods('always_abstain', true))).rows.map(
+        (r) => r.proposal_id,
+      ),
+    ).toEqual(['open', 'after', 'dropped', 'expired', 'ratified']);
+    expect(
+      (
+        await automaticQuery(
+          automaticPeriods('always_abstain', true),
+          null,
+          100,
+          0,
+          null,
+        )
+      ).rows.map((r) => r.proposal_id),
+    ).toEqual(['after', 'dropped', 'expired', 'ratified']);
+    expect(
+      (
+        await automaticQuery(
+          automaticPeriods().map((p) => ({ ...p, usable: false })),
+        )
+      ).rows,
+    ).toEqual([]);
+    expect((await automaticQuery([], null)).rows).toEqual([]);
+  });
+  it('counts no confidence as Yes only on a motion of no confidence, otherwise No', async () => {
+    await seedBoundaries();
+    const result = await automaticQuery(
+      automaticPeriods('always_no_confidence'),
+    );
+    expect(
+      result.rows.map((r) => [r.proposal_id, mapImpactVote(r, []).vote]),
+    ).toEqual([
+      ['dropped', 'counted_yes'],
+      ['expired', 'counted_no'],
+      ['ratified', 'counted_no'],
+    ]);
+    expect(result.by_automatic).toEqual([
+      { kind: 'always_no_confidence', actions: 3 },
+    ]);
+  });
+  it('uses one stable mixed pager and summary, while the DRep filter returns cast votes only', async () => {
+    await seedBoundaries();
+    await runner.query(`INSERT INTO proposal_votes(proposal_id,voter,voter_role,vote,tx_hash,block_time,vote_epoch,block_slot) VALUES
+      ('ratified','A','drep','yes','cast-A','2026-01-11',11,150),
+      ('ratified','B','drep','no','cast-B','2026-01-17',17,450)`);
+    const result = await automaticQuery();
+    expect(result.rows.map((r) => [r.proposal_id, r.period_id])).toEqual([
+      ['ratified', 'last'],
+      ['dropped', 'auto'],
+      ['expired', 'auto'],
+      ['ratified', 'auto'],
+      ['ratified', '1'],
+    ]);
+    expect(result).toMatchObject({
+      total_items: 5,
+      actions: 3,
+      by_drep: [
+        { drep_id: 'A', actions: 1 },
+        { drep_id: 'B', actions: 1 },
+      ],
+    });
+    const pages = await Promise.all(
+      [0, 2, 4].map((offset) => automaticQuery(undefined, null, 2, offset)),
+    );
+    expect(pages.flatMap((p) => p.rows)).toEqual(result.rows);
+    expect(await automaticQuery(undefined, 'A')).toMatchObject({
+      total_items: 1,
+      actions: 1,
+      by_automatic: [],
+      rows: [{ drep_id: 'A' }],
+    });
+    expect(await automaticQuery(undefined, null, 2, 99)).toMatchObject({
+      rows: [],
+      total_items: 5,
+      actions: 3,
+      by_automatic: [{ actions: 3 }],
+    });
+  });
+  it('groups repeated option periods once without double-counting a shared boundary', async () => {
+    await seedBoundaries();
+    const history = automaticPeriods();
+    const repeated = [
+      { ...history[1], end_epoch: 14 },
+      { ...history[1], id: 'again', start_epoch: 14, end_epoch: 16 },
+    ];
+    const result = await automaticQuery(repeated);
+    expect(result).toMatchObject({
+      total_items: 3,
+      actions: 3,
+      by_automatic: [{ kind: 'always_abstain', actions: 3 }],
+    });
+    expect(result.rows.map((r) => r.period_id)).toEqual([
+      'again',
+      'auto',
+      'auto',
+    ]);
+  });
+  it('orders cast times ahead of their epoch boundary, breaks boundary ties stably, and excludes counted rows from direct mode', async () => {
+    await seedBoundaries();
+    await runner.query(`INSERT INTO proposal_votes(proposal_id,voter,voter_role,vote,tx_hash,block_time,vote_epoch,block_slot) VALUES
+      ('ratified','B','drep','no','cast-B','2026-01-16T12:00:00Z',16,450);
+      INSERT INTO proposals(id,tx_hash,cert_index,governance_type,expired_epoch)
+      VALUES ('expired-b','extra',0,'info_action',14)`);
+    const result = await automaticQuery();
+    expect(result.rows.map((r) => r.proposal_id)).toEqual([
+      'ratified',
+      'dropped',
+      'expired',
+      'expired-b',
+      'ratified',
+    ]);
+    const pages = await Promise.all(
+      [0, 1, 2, 3, 4].map((offset) =>
+        automaticQuery(undefined, null, 1, offset),
+      ),
+    );
+    expect(pages.flatMap((p) => p.rows)).toEqual(result.rows);
+    const [direct] = await run(IMPACT_VOTES_SQL, [
+      JSON.stringify(automaticPeriods()),
+      'B',
+      'id:B',
+      null,
+      null,
+      100,
+      0,
+      20,
+    ]);
+    expect(direct).toMatchObject({
+      total_items: 1,
+      by_automatic: [],
+      rows: [{ row_kind: 'cast', voter: 'B' }],
+    });
+    expect(await automaticQuery(undefined, 'missing')).toMatchObject({
+      rows: [],
+      actions: 0,
+      by_drep: [],
+      by_automatic: [],
+    });
   });
 });

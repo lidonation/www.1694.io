@@ -29,6 +29,18 @@ test.each([
   },
 );
 
+test.each([
+  ['counted_abstain', 'countedAbstain'],
+  ['counted_yes', 'countedYes'],
+  ['counted_no', 'countedNo'],
+])(
+  'the API counted choice %s reads as %s, never as a missed vote',
+  (raw, vote) => {
+    expect(referenceVote(raw)).toBe(vote);
+    expect(referenceVote(raw, null)).toBe(vote);
+  },
+);
+
 test('only the automatic abstain option is counted as Abstain', () => {
   expect(referenceVote('Abstain', 'drep_always_abstain')).toBe(
     'countedAbstain',

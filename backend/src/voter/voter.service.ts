@@ -236,9 +236,12 @@ export class VoterService {
         drep_id: null,
         source: 'not_applicable' as const,
       };
-      const certificates = direct
-        ? null
-        : await this.chainHistory.load(voterIdentity, current);
+      const [certificates, freshness] = await Promise.all([
+        direct
+          ? Promise.resolve(null)
+          : this.chainHistory.load(voterIdentity, current),
+        getVoteFreshness(this.voltaireDb, this.blockfrostService),
+      ]);
       const complete = certificates !== null;
       const queryPeriods = complete
         ? certifiedPeriods(certificates, current)
@@ -257,14 +260,14 @@ export class VoterService {
           drep ? drepIdAliasKey(drep) : null,
           itemsPerPage,
           (currentPage - 1) * itemsPerPage,
+          freshness.chainEpoch,
         ],
       );
-      const [tallies, freshness] = await Promise.all([
-        loadGovernanceTallies(this.voltaireDb, this.blockfrostService, [
-          ...new Set(result.rows.map((row) => row.proposal_id)),
-        ]),
-        getVoteFreshness(this.voltaireDb, this.blockfrostService),
-      ]);
+      const tallies = await loadGovernanceTallies(
+        this.voltaireDb,
+        this.blockfrostService,
+        [...new Set(result.rows.map((row) => row.proposal_id))],
+      );
       let state: ImpactContext['history']['state'] = 'unknown';
       if (direct) state = 'not_applicable';
       else if (complete)
@@ -289,6 +292,12 @@ export class VoterService {
         summary: {
           actions: result.actions,
           dreps: result.by_drep.length,
+          byAutomatic: result.by_automatic.map((row) => ({
+            ...row,
+            is_current: periods.some(
+              (p) => p.kind === row.kind && p.is_current,
+            ),
+          })),
           byDrep: result.by_drep.map(({ voter_key, ...row }) => ({
             ...row,
             is_current: voter_key === currentImpactKey(current),

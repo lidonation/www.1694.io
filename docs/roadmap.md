@@ -8,6 +8,8 @@ This document tracks the iterative loops of Spec-Driven Development for the 1694
 
 ### In Progress
 
+- **Automatic Impact actions (#457)**: Read-only counted-action rows, shared cast/count pagination, separate option summary and null vote provenance implemented for release review. UI adoption/strings remain #333 and governance/live checks remain #466/#455. Not deployed. See [integration record](implementation/457-automatic-impact-actions.md).
+
 - **Home recent activity (#450)**: Shared Timeline entries, seven-item public SSR/hydration, sticky epoch headings, accessible DRep identity and 17 responsive browser journeys implemented for release review. No paging, deployment or merge. See [integration record](implementation/450-home-timeline.md).
 
 - **Committee epoch state (#440, blocked Draft)**: Network-keyed complete snapshot storage, atomic internal ingestion and two-query tally reads with hot-key lineage are implemented. No approved historical producer or live backfill; mainnet semantics and six explorer comparisons remain blocked. Not deployed. See [committee integration](implementation/320-governance-tallies.md#committee-epoch-integration-440-blocked-draft).

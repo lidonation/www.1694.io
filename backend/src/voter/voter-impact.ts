@@ -126,7 +126,8 @@ export function buildImpactPeriods(
 // not resurrected just because an older alias fits a delegation window.
 export const IMPACT_VOTES_SQL = `WITH periods AS (
   SELECT * FROM JSONB_TO_RECORDSET($1::jsonb) AS x(id text,key text,drep_id text,drep_name text,
-    kind text,start timestamptz,"end" timestamptz,start_slot bigint,end_slot bigint,usable boolean)
+    kind text,start timestamptz,"end" timestamptz,start_slot bigint,end_slot bigint,usable boolean,
+    start_epoch integer,end_epoch integer,is_current boolean)
 ), candidates AS (
   -- Resolve every voter ID first so proposal_votes is read through its voter index.
   SELECT $2::text AS voter WHERE $2::text IS NOT NULL
@@ -146,11 +147,13 @@ export const IMPACT_VOTES_SQL = `WITH periods AS (
 ), latest AS (
   SELECT DISTINCT ON (proposal_id,voter_key) * FROM votes
   ORDER BY proposal_id,voter_key,block_slot DESC NULLS LAST,tx_index DESC NULLS LAST,block_time DESC NULLS LAST,id DESC
-), matched AS (
-  SELECT v.*, x.id AS period_id, COALESCE(x.drep_id,v.voter) AS drep_id,
+), cast_matched AS (
+  SELECT v.proposal_id,v.voter,v.vote,v.tx_hash,v.block_time,v.vote_epoch,v.voter_key, x.id AS period_id, COALESCE(x.drep_id,v.voter) AS drep_id,
     COALESCE(x.drep_name,v.voter_name) AS drep_name, p.tx_hash AS proposal_tx_hash,p.cert_index,
     p.governance_type,p.expiration_epoch,p.ratified_epoch,p.enacted_epoch,p.dropped_epoch,p.expired_epoch,
-    m.json_metadata AS metadata,m.url AS metadata_url
+    m.json_metadata AS metadata,m.url AS metadata_url,
+    'cast'::text AS row_kind,NULL::text AS automatic_kind,NULL::integer AS counted_epoch,
+    CASE WHEN v.block_time IS NOT NULL THEN v.vote_epoch END AS sort_epoch
   FROM latest v JOIN proposals p ON p.id=v.proposal_id
   LEFT JOIN proposal_metadata m ON m.proposal_id=p.id
   LEFT JOIN periods x ON x.kind='drep' AND x.usable AND (x.drep_id=v.voter OR x.key=v.voter_key)
@@ -159,18 +162,54 @@ export const IMPACT_VOTES_SQL = `WITH periods AS (
     AND (v.block_slot IS NOT NULL OR v.block_time > x.start)
   WHERE ($2::text IS NOT NULL OR (v.block_time IS NOT NULL AND x.id IS NOT NULL))
     AND ($4::text IS NULL OR v.voter=$4 OR x.drep_id=$4 OR v.voter_key=$5)
+), evaluated AS (
+  SELECT p.*,COALESCE(p.ratified_epoch,p.expired_epoch,p.dropped_epoch) AS boundary_epoch
+  FROM proposals p WHERE $2::text IS NULL AND $4::text IS NULL
+    AND EXISTS (SELECT 1 FROM periods x WHERE x.usable
+      AND x.kind IN ('always_abstain','always_no_confidence'))
+), counted AS (
+  SELECT p.id AS proposal_id,NULL::text AS voter,
+    CASE WHEN x.kind='always_abstain' THEN 'counted_abstain'
+      WHEN p.governance_type='no_confidence' THEN 'counted_yes' ELSE 'counted_no' END AS vote,
+    NULL::text AS tx_hash,NULL::timestamptz AS block_time,NULL::integer AS vote_epoch,
+    x.key AS voter_key,x.id AS period_id,NULL::text AS drep_id,NULL::text AS drep_name,
+    p.tx_hash AS proposal_tx_hash,p.cert_index,p.governance_type,p.expiration_epoch,
+    p.ratified_epoch,p.enacted_epoch,p.dropped_epoch,p.expired_epoch,
+    m.json_metadata AS metadata,m.url AS metadata_url,
+    'counted'::text AS row_kind,x.kind AS automatic_kind,
+    COALESCE(p.boundary_epoch,$8::integer) AS counted_epoch,
+    COALESCE(p.boundary_epoch,$8::integer) AS sort_epoch
+  FROM evaluated p JOIN periods x ON x.usable
+    AND x.kind IN ('always_abstain','always_no_confidence')
+    AND (
+      (p.boundary_epoch > x.start_epoch AND (x.end_epoch IS NULL OR p.boundary_epoch <= x.end_epoch))
+      OR (p.boundary_epoch IS NULL AND p.enacted_epoch IS NULL AND x.is_current
+        AND x.start_epoch <= $8::integer AND p.expiration_epoch >= $8::integer)
+    )
+  LEFT JOIN proposal_metadata m ON m.proposal_id=p.id
+), matched AS (
+  SELECT * FROM cast_matched UNION ALL SELECT * FROM counted
 ), page AS (
-  SELECT * FROM matched ORDER BY block_time DESC NULLS LAST,proposal_id,voter_key LIMIT $6::integer OFFSET $7::bigint
+  SELECT * FROM matched ORDER BY sort_epoch DESC NULLS LAST,block_time DESC NULLS LAST,
+    proposal_id,voter_key,period_id LIMIT $6::integer OFFSET $7::bigint
 )
 SELECT (SELECT COUNT(*)::integer FROM matched) AS total_items,
   (SELECT COUNT(DISTINCT proposal_id)::integer FROM matched) AS actions,
   COALESCE((SELECT JSON_AGG(s ORDER BY drep_id) FROM (
     SELECT voter_key,MIN(drep_id) AS drep_id,MAX(drep_name) AS drep_name,
-      COUNT(DISTINCT proposal_id)::integer AS actions FROM matched GROUP BY voter_key
+      COUNT(DISTINCT proposal_id)::integer AS actions FROM cast_matched GROUP BY voter_key
   ) s),'[]'::json) AS by_drep,
-  COALESCE((SELECT JSON_AGG(page ORDER BY block_time DESC NULLS LAST,proposal_id,voter_key) FROM page),'[]'::json) AS rows`;
+  COALESCE((SELECT JSON_AGG(s ORDER BY kind) FROM (
+    SELECT automatic_kind AS kind,COUNT(DISTINCT proposal_id)::integer AS actions
+    FROM counted GROUP BY automatic_kind
+  ) s),'[]'::json) AS by_automatic,
+  COALESCE((SELECT JSON_AGG(page ORDER BY sort_epoch DESC NULLS LAST,block_time DESC NULLS LAST,
+    proposal_id,voter_key,period_id) FROM page),'[]'::json) AS rows`;
 
 export interface ImpactVoteRow {
+  row_kind: 'cast' | 'counted';
+  voter: string | null;
+  counted_epoch: number | null;
   proposal_id: string;
   proposal_tx_hash: string;
   cert_index: number;
@@ -178,8 +217,8 @@ export interface ImpactVoteRow {
   vote: string;
   block_time: string | null;
   vote_epoch: number | null;
-  tx_hash: string;
-  drep_id: string;
+  tx_hash: string | null;
+  drep_id: string | null;
   drep_name: string | null;
   period_id: string | null;
   metadata: Record<string, unknown> | null;
@@ -194,7 +233,12 @@ export interface ImpactQueryResult {
   rows: ImpactVoteRow[];
   total_items: number;
   actions: number;
-  by_drep: Array<ImpactSummary['byDrep'][number] & { voter_key: string }>;
+  by_drep: Array<
+    Omit<ImpactSummary['byDrep'][number], 'is_current'> & { voter_key: string }
+  >;
+  by_automatic: Array<
+    Pick<ImpactSummary['byAutomatic'][number], 'kind' | 'actions'>
+  >;
 }
 export function mapImpactVote(row: ImpactVoteRow, periods: ImpactPeriod[]) {
   const body = row.metadata?.body;
@@ -216,7 +260,13 @@ export function mapImpactVote(row: ImpactVoteRow, periods: ImpactPeriod[]) {
     type: row.governance_type,
     governance_type: row.governance_type,
     description: { tag: row.governance_type },
-    vote: row.vote[0].toUpperCase() + row.vote.slice(1).toLowerCase(),
+    row_kind: row.row_kind,
+    voter: row.voter,
+    counted_epoch: row.counted_epoch,
+    vote:
+      row.row_kind === 'counted'
+        ? row.vote
+        : row.vote[0].toUpperCase() + row.vote.slice(1).toLowerCase(),
     time_voted: row.block_time ? new Date(row.block_time).toISOString() : null,
     epoch_no: row.block_time ? row.vote_epoch : null,
     vote_tx_hash: row.tx_hash,

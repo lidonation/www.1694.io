@@ -17,6 +17,8 @@ const votes: Record<ReferenceVote, { kind: StatusKind; mark?: BadgeMark }> = {
   no: { kind: 'danger' },
   abstain: { kind: 'neutral', mark: 'dash' },
   countedAbstain: { kind: 'neutral', mark: 'dash' },
+  countedYes: { kind: 'success' },
+  countedNo: { kind: 'danger' },
   notVoted: { kind: 'neutral', mark: 'ring' },
 };
 
