@@ -29,6 +29,12 @@ class WeblateJob(unittest.TestCase):
         self.assertLess(capture, isolation)
         self.assertLess(isolation, upload)
         self.assertIn('env -u WEBLATE_TOKEN ', script[capture])
+        # Only the uploader may see the token: installs run third-party lifecycle scripts.
+        for command in script:
+            if 'upload:weblate' in command or command.startswith('test -n'):
+                continue
+            with self.subTest(command=command):
+                self.assertTrue(command.startswith('env -u WEBLATE_TOKEN '))
         self.assertNotIn(':latest', job['image']['name'])
 
 if __name__ == '__main__':

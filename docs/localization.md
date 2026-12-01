@@ -260,7 +260,8 @@ A maintainer configures these project CI variables, with no secret values in Git
 - `WEBLATE_PROJECT` (default `1694-io`) and `WEBLATE_COMPONENT` (default `interface`):
   the slugs chosen in #461, not the display names.
 
-The token is removed from capture/build subprocesses. For a local upload, supply
+The CI job removes the token from every step except the upload, including
+dependency installs, so third-party install scripts never see it. For a local upload, supply
 those variables through your authorized secret manager, then run:
 
 ```sh

@@ -36,8 +36,11 @@ project instructions were present in this isolated checkout.
 
 The Weblate unit screenshot association requires Weblate 2026.10 or later.
 The REST payloads and image replacement route were checked against Weblate's
-upstream `weblate/api/views.py` and `serializers.py`; online documentation returned
-403. Live deployment, reviewer approvals and the #461 trial remain separate.
+upstream `weblate/api/views.py`, `serializers.py` and `docs/api.rst`. On
+1 December 2026 the deployed public API answered anonymous reads: the
+`1694-io/interface` English translation listed 1,402 units with dotted contexts,
+the component had no screenshots yet, and `units/<id>/screenshots/<id>/` was
+routed (405 on GET), so the instance runs the 2026.10 association API. Live deployment, reviewer approvals and the #461 trial remain separate.
 
 ## Implementation and local evidence
 
@@ -81,6 +84,6 @@ entry after the trial translated it; no translation was changed.
 
 Live blocker: the project had no Weblate CI variables when checked. No credentials
 were fabricated or requested in chat, no variables or protected-branch settings
-were changed, and no live upload was attempted. The documented component is deployed but its public API returns 403; a scoped
+were changed, and no live upload was attempted. The documented component is deployed and its public read API answers; a scoped
 screenshot token and first authenticated acceptance run are still required. The protected manual job and its reviewer-view rerun
 check remain for a human; remote CI is not checked and no job is triggered here.

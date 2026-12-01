@@ -600,11 +600,11 @@ weblate_screenshots:
     NODE_OPTIONS: --max-old-space-size=6144
   script:
     - test -n "$WEBLATE_TOKEN" && test -n "$WEBLATE_API_URL"
-    - npm install -g pnpm@12.21.0
-    - pnpm --dir frontend install --frozen-lockfile
+    - env -u WEBLATE_TOKEN npm install -g pnpm@12.21.0
+    - env -u WEBLATE_TOKEN pnpm --dir frontend install --frozen-lockfile
     - env -u WEBLATE_TOKEN pnpm --dir frontend capture:weblate
     - env -u WEBLATE_TOKEN -u WEBLATE_CAPTURE pnpm --dir frontend build
-    - pnpm --dir frontend test:capture-production
+    - env -u WEBLATE_TOKEN pnpm --dir frontend test:capture-production
     - pnpm --dir frontend upload:weblate
   artifacts:
     when: always
