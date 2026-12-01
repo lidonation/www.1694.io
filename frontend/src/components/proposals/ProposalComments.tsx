@@ -9,7 +9,7 @@ import React, { memo, useEffect, useRef, useState } from 'react';
 import { useGlobalNotifications } from '@/context/globalNotificationContext';
 import { useQueryClient } from '@tanstack/react-query';
 import { deleteDataFromSession } from '@/lib';
-import MarkdownParser from '../atoms/MarkdownParser';
+import UserMarkdown from '../atoms/UserMarkdown';
 import { postProposalComment } from '@/services/requests/postProposalComment';
 import { useGetDRepRegistrationQuery } from '@/hooks/useGetDRepRegistrationQuery';
 import { useWallet, ModalType, useModals } from '@/context/globalContext';
@@ -86,6 +86,7 @@ const CommentContent = ({ comment }: { comment: any }) => {
   const contentRef = useRef<HTMLDivElement>(null);
   const [isClamped, setIsClamped] = useState(false);
   const [expanded, setExpanded] = useState(false);
+  const source = comment.attributes.comment_text;
   const { registration } = useGetDRepRegistrationQuery(
     comment?.attributes?.drep_id,
   );
@@ -126,11 +127,13 @@ const CommentContent = ({ comment }: { comment: any }) => {
         <Box
           ref={contentRef}
           className={`${
-            expanded ? '' : 'line-clamp-3'
+            expanded
+              ? ''
+              : 'line-clamp-3 focus-within:line-clamp-none has-[a:hover]:line-clamp-none'
           } transition-all duration-300`}
         >
-          <MarkdownParser
-            text={comment.attributes.comment_text?.toString() || '-'}
+          <UserMarkdown
+            source={typeof source === 'string' && source ? source : '-'}
           />
         </Box>
 

@@ -95,7 +95,7 @@ describe('profile notes: SQL aggregates and real cookie sessions', () => {
       CREATE TYPE pg_temp.profile_parent AS ENUM ('note','comment');
       CREATE TEMP TABLE reaction (id int,"parentId" int,"parentEntity" pg_temp.profile_parent,type pg_temp.profile_reaction_type,"deletedAt" timestamp);
       CREATE TEMP TABLE comment (id int,"parentId" int,"parentEntity" pg_temp.profile_parent,"deletedAt" timestamp);
-      CREATE TEMP TABLE attachment (id int,parentid int,parententity text,"attachmentType" text,"deletedAt" timestamp,"noteId" int,"commentId" int,"publicId" uuid,"originalName" text,"mediaType" text,"sizeBytes" int,"boundAt" timestamp);
+      CREATE TEMP TABLE attachment (id int,name text,legacy boolean,parentid int,parententity text,"attachmentType" text,"deletedAt" timestamp,"noteId" int,"commentId" int,"publicId" uuid,"originalName" text,"mediaType" text,"sizeBytes" int,"boundAt" timestamp);
       CREATE TEMP TABLE drep (id int,"createdAt" timestamptz,"updatedAt" timestamptz,"deletedAt" timestamptz);
       CREATE TEMP TABLE signature (id int,"drepId" int,"voterId" text,drep_bech32 text,"stakeKey" text,signature text,"signatureKey" text,"lastSignedIn" timestamptz,type text);
       CREATE TEMP TABLE dreps (drep_id text,hex text,metadata jsonb);
@@ -157,6 +157,7 @@ describe('profile notes: SQL aggregates and real cookie sessions', () => {
       CASE WHEN n<=12 THEN 'everyone' WHEN n<=14 THEN 'delegators' ELSE 'myself' END,
       CASE n WHEN 1 THEN 'Budget' WHEN 2 THEN ' budget ' WHEN 3 THEN 'BUDGET' WHEN 4 THEN 'budget  2026' WHEN 5 THEN 'Budget 2026' ELSE 'Other' END,
       '2026-11-01'::timestamp + n*interval '1 hour','2026-11-02' FROM generate_series(1,15) n;
+      UPDATE note SET "editedAt"='2026-11-02' WHERE id=1;
       INSERT INTO note (id,"drepId",title,content,visibility,"createdAt","updatedAt") VALUES
       (20,2,'B secret','hidden','delegators','2026-11-20','2026-11-20');
       INSERT INTO reaction VALUES (1,13,'note','rocket',null),(2,1,'note','like',null),(3,1,'comment','like',null),(4,15,'note','thumbsup',null),(5,1,'note','like',now());
@@ -164,20 +165,24 @@ describe('profile notes: SQL aggregates and real cookie sessions', () => {
       INSERT INTO attachment (id,parentid,parententity,"attachmentType","deletedAt") VALUES (1,1,'note','pdf',null),(2,1,'note','link',null),(3,1,'note','png',now()),(4,1,'comment','jpg',null);`);
   };
   it.each([
-    [undefined, 12, 1, 1],
-    [cookie(5, 'stranger'), 12, 1, 1],
-    [cookie(3, 'follower'), 14, 4, 2],
-    [cookie(1, 'owner-a'), 15, 5, 3],
+    [undefined, 12, 1, 1, 'anonymous', 1],
+    [cookie(5, 'stranger'), 12, 1, 1, 'non-delegator', 1],
+    [cookie(3, 'follower'), 14, 4, 2, 'delegator', 2],
+    [cookie(1, 'owner-a'), 15, 5, 3, 'owner', 3],
   ])(
-    'isolates audience in cards, totals and every aggregate (%s)',
-    async (session, total, responses, withResponses) => {
+    'isolates audience in cards, totals and every aggregate (case %#)',
+    async (session, total, responses, withResponses, reader, reactions) => {
       await seed();
       const first = await feed(session);
       expect(first.total).toBe(total);
       expect(first.notes).toHaveLength(10);
+      expect(first.notes[0].editedAt).toBeNull();
       expect(first.numbers.total).toBe(total);
       expect(first.numbers.responseCount).toBe(responses);
       expect(first.numbers.notesWithResponses).toBe(withResponses);
+      expect(first.reader).toBe(reader);
+      expect(first.numbers.reactionCount).toBe(reactions);
+      expect(first.numbers.averageResponses).toBeCloseTo(responses / total);
       expect(first.numbers.reactions).toEqual({
         like: 1,
         thumbsup: total === 15 ? 1 : 0,
@@ -191,6 +196,7 @@ describe('profile notes: SQL aggregates and real cookie sessions', () => {
       expect(second.notes).toHaveLength(total - 10);
       expect(second.nextCursor).toBeNull();
       expect(second.numbers).toEqual(first.numbers);
+      expect(second.reader).toBe(reader);
       expect([...first.notes, ...second.notes].map((n) => n.id)).toEqual(
         Array.from({ length: total }, (_, i) => total - i),
       );
@@ -199,6 +205,7 @@ describe('profile notes: SQL aggregates and real cookie sessions', () => {
         fileCount: 1,
         linkCount: 1,
         responseCount: 1,
+        editedAt: '2026-11-02T00:00:00.000Z',
         reactions: { like: 1 },
       });
       expect(card?.excerpt).toContain('Hello world');
@@ -309,6 +316,7 @@ describe('profile notes: SQL aggregates and real cookie sessions', () => {
     expect(restricted.notes).toEqual([]);
     expect(restricted.total).toBe(0);
     expect(restricted.numbers.tags).toEqual([]);
+    expect(restricted.numbers.averageResponses).toBe(0);
   });
   it('rechecks delegation on every page and reports failure with unknown freshness', async () => {
     await seed();
@@ -327,6 +335,7 @@ describe('profile notes: SQL aggregates and real cookie sessions', () => {
     expect(await feed(cookie(3, 'follower'))).toMatchObject({
       total: 12,
       delegationCheckFailed: true,
+      reader: 'unchecked',
       updatedAt: null,
       epoch: null,
       chainEpoch: null,

@@ -9,6 +9,7 @@ import React, {
 } from 'react';
 import OverlayForm from './OverlayForm';
 import { useScreenDimension } from '@/hooks';
+import type { UploadReceipt } from '../../../../backend/src/attachment/upload-contract';
 
 type DropDownActionsProps = {
   active: boolean;
@@ -59,11 +60,13 @@ const DropDownActions = ({
 type TextEditOptionsProps = {
   active: boolean;
   setInitialMarkdown?: Dispatch<SetStateAction<string>>;
+  onImageUploads?: (uploads: UploadReceipt[]) => void;
 };
 
 const TextEditOptions: React.FC<TextEditOptionsProps> = ({
   active,
   setInitialMarkdown,
+  onImageUploads,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [showOverlay, setShowOverlay] = useState(false);
@@ -112,8 +115,13 @@ const TextEditOptions: React.FC<TextEditOptionsProps> = ({
     markdowns.forEach(insertMarkdown);
     resetState();
   };
-  const setImagePayload = (files?: { markdown: string }[] | null) =>
-    insertPayload(files?.map((file) => file.markdown));
+  const setImagePayload = (
+    files?: { markdown: string; upload: UploadReceipt }[] | null,
+  ) => {
+    if (!files?.length) return;
+    onImageUploads?.(files.map((file) => file.upload));
+    insertPayload([files.map((file) => file.markdown).join('\n\n')]);
+  };
   const setLinkPayload = (links?: { markdown: string }[] | null) =>
     insertPayload(links?.map((link) => link.markdown));
   const setProposalHashPayload = (markdowns?: string[] | null) =>

@@ -1,5 +1,7 @@
 'use client';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
+import { useStickyAside } from '@/hooks/useStickyAside';
+import { toggleOnActivationKey } from '@/components/ui/collapsibleKeys';
 import { useTranslations } from 'next-intl';
 import {
   Collapsible,
@@ -32,41 +34,7 @@ export function TimelineSideColumn({
     listEpoch,
   );
   const [open, setOpen] = useState(false);
-  const column = useRef<HTMLElement>(null);
-  useEffect(() => {
-    if (!visible || !column.current) return;
-    const node = column.current;
-    let lastScroll = window.scrollY;
-    let offset = 24;
-    let frame = 0;
-    const size = () => {
-      const minimum = Math.min(
-        24,
-        window.innerHeight - node.getBoundingClientRect().height - 24,
-      );
-      offset = Math.max(
-        minimum,
-        Math.min(24, offset - (window.scrollY - lastScroll)),
-      );
-      lastScroll = window.scrollY;
-      node.style.setProperty('--timeline-side-top', `${offset}px`);
-      frame = 0;
-    };
-    const scroll = () => {
-      if (!frame) frame = requestAnimationFrame(size);
-    };
-    const observer = new ResizeObserver(size);
-    observer.observe(node);
-    window.addEventListener('resize', size);
-    window.addEventListener('scroll', scroll, { passive: true });
-    size();
-    return () => {
-      observer.disconnect();
-      window.removeEventListener('resize', size);
-      window.removeEventListener('scroll', scroll);
-      cancelAnimationFrame(frame);
-    };
-  }, [visible]);
+  const column = useStickyAside(visible);
   if (!visible) return null;
   const renderFigures = () => {
     if (figures.isError)
@@ -114,7 +82,7 @@ export function TimelineSideColumn({
     <aside
       ref={column}
       aria-label={t('numbers')}
-      className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-[var(--timeline-side-top,24px)]"
+      className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-[var(--sticky-aside-top,24px)]"
     >
       <Collapsible
         open={open}
@@ -127,16 +95,7 @@ export function TimelineSideColumn({
               'flex min-h-11 w-full items-center justify-between gap-3 text-start',
               focusRing,
             )}
-            onKeyDown={(event) => {
-              // beta.10 suppresses native keyboard clicks in the browser.
-              if (
-                (event.key === 'Enter' || event.key === ' ') &&
-                !event.repeat
-              ) {
-                event.preventDefault();
-                setOpen((value) => !value);
-              }
-            }}
+            onKeyDown={toggleOnActivationKey(setOpen)}
           >
             {t('reading')}
             <span aria-hidden="true">{open ? '⌃' : '⌄'}</span>

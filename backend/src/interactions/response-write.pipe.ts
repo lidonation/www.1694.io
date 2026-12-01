@@ -1,6 +1,7 @@
 import { ArgumentMetadata, PayloadTooLargeException } from '@nestjs/common';
 import { z } from 'zod';
 import { ZodValidationPipe } from '../common/validation';
+import { SOURCE_CEILING, SOURCE_TOO_LONG } from './source-ceiling';
 export class ResponseWritePipe<
   T extends z.ZodType,
 > extends ZodValidationPipe<T> {
@@ -10,11 +11,9 @@ export class ResponseWritePipe<
       typeof value === 'object' &&
       'comment' in value &&
       typeof value.comment === 'string' &&
-      value.comment.length > 50000
+      value.comment.length > SOURCE_CEILING
     )
-      throw new PayloadTooLargeException(
-        'This response is too long to send. The most the server accepts is 50,000 characters.',
-      );
+      throw new PayloadTooLargeException(SOURCE_TOO_LONG);
     return super.transform(value, metadata);
   }
 }

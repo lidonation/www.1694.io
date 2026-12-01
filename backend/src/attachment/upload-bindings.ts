@@ -1,6 +1,9 @@
 import { noteUnavailable } from '../note/note-deleter';
-import { uploadPath } from './upload-contract';
-import type { UploadMime, UploadReceipt } from './upload-contract';
+import {
+  legacyUploadPath,
+  uploadPath,
+  type UploadReceipt,
+} from './upload-contract';
 import { BadRequestException } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
 import { isUploadAddress } from './upload-contract';
@@ -114,26 +117,32 @@ export async function responseNoteId(
   return root.noteId;
 }
 
+type ReceiptRow = Omit<UploadReceipt, 'url' | 'legacyUrl'> & {
+  legacyName: string | null;
+};
+
+function toUploadReceipt({ legacyName, ...row }: ReceiptRow): UploadReceipt {
+  const legacyUrl =
+    typeof legacyName === 'string' ? legacyUploadPath(legacyName) : undefined;
+  return {
+    ...row,
+    url: uploadPath(row.publicId),
+    ...(legacyUrl && { legacyUrl }),
+  };
+}
+
 /** Both database ids and public UUIDs are returned, so renderers can match each issued address. */
 export async function uploadReceipts(
   manager: EntityManager,
   textId: number,
   kind: 'note' | 'response',
 ) {
-  const rows = await manager.query<
-    {
-      id: number;
-      publicId: string;
-      name: string;
-      mediaType: UploadMime;
-      sizeBytes: number;
-    }[]
-  >(
-    `SELECT id,"publicId","originalName" AS name,"mediaType","sizeBytes" FROM attachment
+  const rows = await manager.query<ReceiptRow[]>(
+    `SELECT id,"publicId","originalName" AS name,"mediaType","sizeBytes",CASE WHEN legacy THEN name END AS "legacyName" FROM attachment
   WHERE ${kind === 'note' ? '"noteId"=$1 AND "commentId" IS NULL' : '"commentId"=$1'} AND "boundAt" IS NOT NULL AND "deletedAt" IS NULL ORDER BY id`,
     [textId],
   );
-  return rows.map((row) => ({ ...row, url: uploadPath(row.publicId) }));
+  return rows.map(toUploadReceipt);
 }
 
 /** One query for a page of texts; every requested id gets a list, possibly empty. */
@@ -143,17 +152,8 @@ export async function uploadReceiptsByText(
   kind: 'note' | 'response',
 ) {
   if (!textIds.length) return new Map<number, UploadReceipt[]>();
-  const rows = await manager.query<
-    {
-      id: number;
-      textId: number;
-      publicId: string;
-      name: string;
-      mediaType: UploadMime;
-      sizeBytes: number;
-    }[]
-  >(
-    `SELECT id,${kind === 'note' ? '"noteId"' : '"commentId"'} AS "textId","publicId","originalName" AS name,"mediaType","sizeBytes" FROM attachment
+  const rows = await manager.query<(ReceiptRow & { textId: number })[]>(
+    `SELECT id,${kind === 'note' ? '"noteId"' : '"commentId"'} AS "textId","publicId","originalName" AS name,"mediaType","sizeBytes",CASE WHEN legacy THEN name END AS "legacyName" FROM attachment
  WHERE ${kind === 'note' ? '"noteId"=ANY($1::int[]) AND "commentId" IS NULL' : '"commentId"=ANY($1::int[])'} AND "boundAt" IS NOT NULL AND "deletedAt" IS NULL ORDER BY id`,
     [textIds],
   );
@@ -162,10 +162,7 @@ export async function uploadReceiptsByText(
       id,
       rows
         .filter((row) => row.textId === id)
-        .map(({ textId: _textId, ...row }) => ({
-          ...row,
-          url: uploadPath(row.publicId),
-        })),
+        .map(({ textId: _textId, ...row }) => toUploadReceipt(row)),
     ]),
   );
 }

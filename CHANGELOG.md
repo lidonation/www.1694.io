@@ -14,6 +14,8 @@ changes.
 
 - Store governance action withdrawals, submission epochs, provider epoch dates, anchor hash checks and successful-sync freshness, with an explicit quota-safe terminal-action backfill (#412).
 
+- Add the DRep profile Notes tab with public server-rendered excerpts, session-aware visibility, URL paging, and a responsive About notes and figures sidebar (#345).
+
 - Add an owner-only single-note hard-delete API with explicit recursive cleanup, transactional bytea removal, notification provenance and child-write concurrency guards (#341). Historical unlinked notifications remain an acceptance blocker.
 
 - Server-seed dated public Home figures alongside the existing activity links, retain honest unavailable/stale states and keep the last successful figures during refresh failures (#435).
@@ -38,6 +40,8 @@ changes.
 - Locate a canonical governance action within a DRep voting record and return its five-row page atomically, with validated input and retryable lookup failures (#452).
 
 ### Fixed
+
+- Render note, response and budget proposal comment Markdown through one sanitised allow-list, including editor Preview. Unsupported markup and unverified image addresses stay as text (#344).
 
 - Recheck the CIP-1694 workstream summaries for Leios public testing, constitutional guardrails and year-two critical integrations; clarify where attribution remains unknown (#434).
 

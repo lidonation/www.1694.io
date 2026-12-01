@@ -61,7 +61,7 @@ const api = createHttpServer((req, res) => {
   res.setHeader('Access-Control-Allow-Credentials', 'true');
   res.setHeader('Access-Control-Allow-Headers', '*');
   res.setHeader('Content-Type', 'application/json');
-  const { pathname } = new URL(req.url, 'http://localhost');
+  const { pathname, searchParams } = new URL(req.url, 'http://localhost');
   requests.push({
     pathname,
     cookie: req.headers.cookie,
@@ -70,6 +70,62 @@ const api = createHttpServer((req, res) => {
   });
   const voter = pathname.match(/^\/api\/dreps\/([^/]+)\/voter$/)?.[1];
   if (voter && records[voter]) return res.end(JSON.stringify(records[voter]));
+  if (pathname === '/api/notes/drep/7') {
+    const delegated = req.headers.cookie?.includes('notesFixture=delegator');
+    const total = delegated ? 24 : 23;
+    const cursor = Number(searchParams.get('cursor') ?? total + 1);
+    const reactions = { like: 1, thumbsup: 2, thumbsdown: 0, rocket: 3 };
+    const date = '2026-11-05T00:00:00.000Z';
+    const notes = Array.from(
+      { length: Math.min(10, cursor - 1) },
+      (_, index) => {
+        const noteId = cursor - index - 1;
+        return {
+          id: noteId,
+          title:
+            noteId === 24
+              ? 'Delegator-only fixture title'
+              : `Public note ${noteId}`,
+          excerpt: 'This excerpt is published and readable without JavaScript.',
+          createdAt: date,
+          editedAt: null,
+          sharing: noteId === 24 ? 'delegators' : 'everyone',
+          tags: ['governance'],
+          fileCount: 0,
+          linkCount: 0,
+          reactions,
+          responseCount: 0,
+        };
+      },
+    );
+    const last = notes.at(-1)?.id;
+    return res.end(
+      JSON.stringify({
+        notes,
+        nextCursor: last > 1 ? String(last) : null,
+        reader: delegated ? 'delegator' : 'anonymous',
+        filteredTotal: total,
+        numbers: {
+          total,
+          months: ['06', '07', '08', '09', '10', '11'].map((month) => ({
+            month: `2026-${month}`,
+            count: month === '11' ? total : 0,
+          })),
+          reactions: {
+            like: total,
+            thumbsup: 2 * total,
+            thumbsdown: 0,
+            rocket: 3 * total,
+          },
+          reactionCount: 6 * total,
+          responseCount: 0,
+          averageResponses: 0,
+          notesWithResponses: 0,
+          tags: [{ tag: 'governance', count: total }],
+        },
+      }),
+    );
+  }
   const participation = pathname.match(
     /^\/api\/dreps\/([^/]+)\/governance-participation$/,
   )?.[1];
@@ -149,13 +205,14 @@ for (const [signal, code] of [
   process.once(signal, () => process.exit(code));
 
 // A crawler's GET: no scripts run, so only the server's HTML is read.
-async function page(path, agent = 'Google-InspectionTool') {
+async function page(path, agent = 'Google-InspectionTool', cookie) {
   const response = await fetch(`${base}${path}`, {
     signal: AbortSignal.timeout(60000),
-    headers: { 'User-Agent': agent },
+    headers: { 'User-Agent': agent, ...(cookie ? { Cookie: cookie } : {}) },
     redirect: 'manual',
   });
-  const dom = new JSDOM(await response.text());
+  const html = await response.text();
+  const dom = new JSDOM(html);
   const doc = dom.window.document;
   doc.querySelectorAll('script').forEach((node) => node.remove());
   return {
@@ -163,6 +220,7 @@ async function page(path, agent = 'Google-InspectionTool') {
     location: response.headers.get('location'),
     cacheControl: response.headers.get('cache-control'),
     doc,
+    html,
     title: doc.title,
     canonical: doc.querySelector('link[rel="canonical"]')?.href,
     robots: doc.querySelector('meta[name="robots"]')?.content ?? '',
@@ -205,7 +263,7 @@ try {
     assert.equal(result.status, 200, path);
     assert.equal(result.title, `Ada Lovelace – ${name} | 1694.io`);
     assert.equal(result.canonical, `https://www.1694.io${path}`);
-    assert.equal(result.robots.includes('noindex'), name === 'Notes', path);
+    assert.ok(!result.robots.includes('noindex'), path);
     // The route's streaming fallback has its own h1 until the frame replaces it.
     const headings = [...result.doc.querySelectorAll('h1')].filter(
       (h1) => !h1.closest('[data-system-page="loading"]'),
@@ -317,10 +375,31 @@ try {
   );
   automatic.close();
 
-  assert.ok(
-    requests.every(({ pathname }) => !/\/notes?(\/|$)/i.test(pathname)),
-    'nothing asked the API for notes',
-  );
+  const notesPath = `/en/dreps/${id}/notes`;
+  for (const cookie of [undefined, 'notesFixture=delegator']) {
+    const notes = await page(
+      `${notesPath}?page=2`,
+      'Google-InspectionTool',
+      cookie,
+    );
+    assert.equal(notes.canonical, `https://www.1694.io${notesPath}`);
+    assert.equal(
+      notes.doc.querySelectorAll('article[id^="note-card-"]').length,
+      20,
+    );
+    assert.equal(
+      notes.doc.querySelector('a[href$="notes?page=3"]')?.textContent.trim(),
+      'Show older notes',
+    );
+    assert.ok(
+      notes.doc.body.textContent.includes(
+        'This excerpt is published and readable without JavaScript.',
+      ),
+    );
+    assert.ok(!notes.html.includes('Delegator-only fixture title'));
+    assert.ok(!notes.doc.body.textContent.includes('of 24'));
+    notes.close();
+  }
   assert.ok(
     requests
       .filter(({ browser }) => !browser)

@@ -850,9 +850,7 @@
     },
     "back": "Rudi kwa DReps",
     "metaTitle": "{name} – {tab}",
-    "couldNotLoad": "Hatukuweza kupakia wasifu huu",
-    "notesBadge": "Inakuja hivi karibuni",
-    "notesSoon": "Maelezo ya {name} yataorodheshwa hapa. Kura zake na mabadiliko ya ukabidhi yako kwenye Mfuatano wa matukio."
+    "couldNotLoad": "Hatukuweza kupakia wasifu huu"
   },
   "profileEdit": {
     "title": "Hariri wasifu",

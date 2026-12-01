@@ -27,6 +27,7 @@ COPY ./frontend .
 # repository-relative paths (src/tests/build/sharedBackendContract.test.ts).
 COPY backend/src/activity/activity.types.ts /backend/src/activity/activity.types.ts
 COPY backend/src/common/drep-timeline.contract.ts /backend/src/common/drep-timeline.contract.ts
+COPY backend/src/attachment/upload-contract.ts /backend/src/attachment/upload-contract.ts
 
 ENV NEXT_TELEMETRY_DISABLED=1
 # next build exhausts Node's default heap (~2GB in a memory-limited build
