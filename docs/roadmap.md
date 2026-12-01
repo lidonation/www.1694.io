@@ -8,6 +8,8 @@ This document tracks the iterative loops of Spec-Driven Development for the 1694
 
 ### In Progress
 
+- **Independent CIP archive (#433)**: The document now streams without awaiting optional archive page one. Existing source cache, provenance, sanitation and archive pagination remain unchanged. Six stream tests and five production HTTP fixture combinations pass locally; release review only, not deployed. See [delivery contract](implementation/433-cip-archive-streaming.md).
+
 - **Bare locale outcomes (#429)**: Non-indexable cookie-free chooser for known paths, real missing-route/profile statuses and production response/browser regressions implemented for release review. Not deployed. See [localization contract](localization.md#missing-routes-and-maintenance-429).
 
 - **Weblate running-site screenshots (#463)**: Capture-only formatter recording, paired English fixture screenshots, rerun-safe API synchronization and a protected manual release job implemented for review. Live upload awaits the #461 component and masked/protected CI token. Not deployed. See [capture contract](implementation/463-weblate-screenshots.md).
