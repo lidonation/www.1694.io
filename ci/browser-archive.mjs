@@ -107,6 +107,66 @@ export async function startArchiveFixture(origin) {
       );
       return;
     }
+    if (
+      request.method === "GET" &&
+      path.pathname === "/dreps/vote-rationale" &&
+      path.searchParams.get("url") === "https://example.org/rationale.json" &&
+      path.searchParams.get("hash") === "ab".repeat(32)
+    ) {
+      response.writeHead(200, { "Content-Type": "application/json" });
+      response.end(
+        JSON.stringify({ body: { comment: "A public vote rationale." } }),
+      );
+      return;
+    }
+    const phase8 = path.pathname.match(
+      /^\/dreps\/([^/]+)\/(activity(?:\/figures)?|gov-actions-votes(?:\/locate)?)$/,
+    );
+    if (request.method === "GET" && phase8) {
+      const { TIMELINE_TEST_ID, timelineFixturePage, timelineFiguresFixture } =
+        await import("../frontend/src/tests/fixtures/timeline.ts");
+      // Timeline requests can use the legacy key-hash spelling of the same DRep.
+      const legacyFixtureId =
+        "drep1jnmmkfwpta0yuwjchw0gu6csh75vy62088egy9n67d0zc7sn83m";
+      if ([TIMELINE_TEST_ID, legacyFixtureId].includes(phase8[1])) {
+        const { voteActionId, votesPage } =
+          await import("../frontend/src/tests/fixtures/votes.ts");
+        const actionId = voteActionId(5);
+        const endpoint = phase8[2];
+        let body;
+        if (endpoint === "activity") {
+          body = timelineFixturePage(
+            path.searchParams.get("cursor") ?? undefined,
+            path.searchParams.get("loadDirection") ?? "older",
+          );
+          for (const epoch of body.epochs) {
+            for (const event of epoch.items) {
+              if (event.type === "voting_activity") {
+                event.gov_action_proposal_id = actionId;
+                event.proposal.txHash = "ab".repeat(32);
+              }
+            }
+          }
+        } else if (endpoint === "activity/figures") {
+          body = timelineFiguresFixture;
+        } else if (endpoint.endsWith("/locate")) {
+          const requested = path.searchParams.get("actionId");
+          const found = requested === actionId;
+          body = {
+            actionId: requested,
+            found,
+            currentPage: found ? 2 : null,
+            itemsPerPage: 5,
+            page: found ? votesPage(2) : null,
+          };
+        } else {
+          body = votesPage(Number(path.searchParams.get("page") || 1));
+        }
+        response.writeHead(200, { "Content-Type": "application/json" });
+        response.end(JSON.stringify(body));
+        return;
+      }
+    }
     const profile = path.pathname.match(/^\/dreps\/([^/]+)\/voter$/);
     if (request.method === "GET" && profile) {
       let id;
