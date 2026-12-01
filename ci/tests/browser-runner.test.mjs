@@ -513,3 +513,66 @@ test("profile fixture seeds server-side status without affecting other identitie
     await fixture.close();
   }
 });
+
+test("focused SEO selection uses the same production runner", async () => {
+  const result = await exercise({ CYPRESS_SPEC: "SEO/publicResponses.cy.ts" });
+  assert.equal(result.code, 0, result.output);
+  assert.match(
+    result.calls,
+    /exec cypress run --browser chrome --spec cypress\/e2e\/SEO\/publicResponses.cy.ts\n/,
+  );
+  assert.match(result.output, /"buildSha":"[0-9a-f]{40}"/);
+  assert.match(result.output, /"deploymentSha":null/);
+});
+
+test("CI commit SHA is the build provenance without depending on git", async () => {
+  const sha = "c".repeat(40);
+  const result = await exercise({ CI_COMMIT_SHA: sha });
+  assert.equal(result.code, 0, result.output);
+  assert.match(result.output, new RegExp(`"buildSha":"${sha}"`));
+});
+
+test("unknown focused spec is rejected before building", async () => {
+  const result = await exercise({ CYPRESS_SPEC: "missing.cy.ts" });
+  assert.notEqual(result.code, 0, result.output);
+  assert.equal(result.calls, "");
+});
+
+test("public SEO fixture provides anonymous directory and published profile source", async () => {
+  const port = await unusedPort();
+  const origin = `http://127.0.0.1:${port}`;
+  const fixture = await startArchiveFixture(origin);
+  try {
+    await fetch(`${origin}/__public-seo-fixture`, {
+      method: "POST",
+      body: JSON.stringify({ enabled: true }),
+    });
+    const directory = await (await fetch(`${origin}/dreps?page=2`)).json();
+    assert.equal(directory.currentPage, 2);
+    assert.match(directory.data[0].given_name, /page 2/);
+    const record = JSON.parse(
+      await readFile(
+        new URL(
+          "../../frontend/cypress/fixtures/publicSeo.json",
+          import.meta.url,
+        ),
+        "utf8",
+      ),
+    );
+    assert.deepEqual(
+      await (await fetch(`${origin}/dreps/${record.lookupId}/voter`)).json(),
+      record.profile,
+    );
+    await fetch(`${origin}/__public-seo-fixture`, {
+      method: "POST",
+      body: JSON.stringify({ enabled: false }),
+    });
+    assert.equal((await fetch(`${origin}/dreps`)).status, 404);
+    const restored = await (
+      await fetch(`${origin}/dreps/${record.lookupId}/voter`)
+    ).json();
+    assert.equal(restored.metadata, null);
+  } finally {
+    await fixture.close();
+  }
+});
