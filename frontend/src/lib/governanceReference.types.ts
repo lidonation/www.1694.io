@@ -6,7 +6,13 @@ import type {
 } from '../../types/drep-votes';
 
 export type ReferenceVote =
-  'yes' | 'no' | 'abstain' | 'countedAbstain' | 'notVoted';
+  | 'yes'
+  | 'no'
+  | 'abstain'
+  | 'countedAbstain'
+  | 'countedYes'
+  | 'countedNo'
+  | 'notVoted';
 export type ReferenceType = GovernanceActionType | 'unknown';
 export type ReferenceStatus = GovernanceActionStatus;
 

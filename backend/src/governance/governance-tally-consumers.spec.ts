@@ -118,6 +118,7 @@ describe('canonical tally across API consumers', () => {
             ],
             total_items: 1,
             actions: 1,
+            by_automatic: [],
             by_drep: [],
           },
         ]);

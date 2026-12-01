@@ -12,6 +12,7 @@ import {
   absentVoteKey,
   actionAnchorId,
   rationaleFileUrl,
+  isCountedVote,
 } from '@/lib/governanceReference';
 import type { GovernanceReference } from '@/lib/governanceReference.types';
 import { ActionId } from './ActionId';
@@ -63,7 +64,7 @@ function VoteDate({ reference }: { reference: GovernanceReference }) {
       </span>
     );
   // Nobody casts an automatic option's vote, so it has no date to be missing.
-  if (reference.vote === 'countedAbstain') return null;
+  if (isCountedVote(reference.vote)) return null;
   return (
     <span className="type-caption-strong text-status-warning inline-flex items-center gap-1">
       <Icon name="triangle-alert" size={16} />

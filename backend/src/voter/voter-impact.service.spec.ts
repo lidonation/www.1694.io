@@ -2,15 +2,20 @@ import { describe, expect, it, vi } from 'vitest';
 import { HttpException } from '@nestjs/common';
 import { VoterService } from './voter.service';
 import { IMPACT_HISTORY_SQL, IMPACT_VOTES_SQL } from './voter-impact';
+import type { ImpactQueryResult } from './voter-impact';
 import { voterGovActionsQuerySchema } from './voter.schemas';
 
 function fixture() {
+  const result: ImpactQueryResult = {
+    rows: [],
+    total_items: 0,
+    actions: 0,
+    by_drep: [],
+    by_automatic: [],
+  };
   const query = vi.fn((sql: string) => {
     if (sql === IMPACT_HISTORY_SQL) return Promise.resolve([]);
-    if (sql === IMPACT_VOTES_SQL)
-      return Promise.resolve([
-        { rows: [], total_items: 0, actions: 0, by_drep: [] },
-      ]);
+    if (sql === IMPACT_VOTES_SQL) return Promise.resolve([result]);
     return Promise.resolve([]);
   });
   const chain = {
@@ -19,6 +24,7 @@ function fixture() {
   };
   const history = { load: vi.fn().mockResolvedValue(null) };
   return {
+    result,
     history,
     query,
     chain,
@@ -139,5 +145,87 @@ describe('complete impact history contract', () => {
         reason: 'historical_coverage_unverified',
       },
     });
+  });
+});
+
+describe('automatic impact API contract', () => {
+  it('returns counted rows and option summaries without changing the independent aggregate contract', async () => {
+    const { service, result, history, chain, query } = fixture();
+    chain.getStakeAddressInfo.mockResolvedValue({
+      drep_id: 'drep_always_abstain',
+    });
+    history.load.mockResolvedValue([
+      {
+        event_type: 'delegation',
+        drep_id: 'drep_always_abstain',
+        chain_id: null,
+        timestamp: '2026-01-10T00:00:00Z',
+        epoch: 10,
+        slot: '100',
+        tx_hash: 'certificate',
+        tx_index: 0,
+        cert_index: 0,
+      },
+    ]);
+    result.rows = [
+      {
+        row_kind: 'counted',
+        voter: null,
+        counted_epoch: 19,
+        proposal_id: 'action',
+        proposal_tx_hash: 'action-tx',
+        cert_index: 0,
+        governance_type: 'info_action',
+        vote: 'counted_abstain',
+        block_time: null,
+        vote_epoch: null,
+        tx_hash: null,
+        drep_id: null,
+        drep_name: null,
+        period_id: 'certificate:0',
+        metadata: null,
+        metadata_url: null,
+        expiration_epoch: 18,
+        ratified_epoch: null,
+        enacted_epoch: null,
+        dropped_epoch: null,
+        expired_epoch: 19,
+      },
+    ];
+    result.total_items = result.actions = 1;
+    result.by_automatic = [{ kind: 'always_abstain', actions: 1 }];
+    const response = await service.getGovActions('stake_test1address', 1, 6);
+    expect(response).toMatchObject({
+      summary: {
+        actions: 1,
+        dreps: 0,
+        byDrep: [],
+        byAutomatic: [{ kind: 'always_abstain', actions: 1, is_current: true }],
+      },
+      aggregates: {
+        byType: null,
+        treasury: null,
+        reason: 'historical_votes_unavailable',
+      },
+      data: [
+        {
+          row_kind: 'counted',
+          vote: 'counted_abstain',
+          voter: null,
+          drep_id: null,
+          drep_name: null,
+          time_voted: null,
+          epoch_no: null,
+          vote_tx_hash: null,
+          view: null,
+          counted_epoch: 19,
+          delegation_period: { id: 'certificate:0', kind: 'always_abstain' },
+        },
+      ],
+    });
+    expect(query).toHaveBeenCalledWith(
+      IMPACT_VOTES_SQL,
+      expect.arrayContaining([20]),
+    );
   });
 });

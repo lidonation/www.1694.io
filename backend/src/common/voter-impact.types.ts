@@ -18,6 +18,11 @@ export interface ImpactSummary {
   /** Observed matches, not complete lifetime figures. */
   actions: number;
   dreps: number;
+  byAutomatic: Array<{
+    kind: 'always_abstain' | 'always_no_confidence';
+    actions: number;
+    is_current: boolean;
+  }>;
   byDrep: Array<{
     drep_id: string;
     drep_name: string | null;

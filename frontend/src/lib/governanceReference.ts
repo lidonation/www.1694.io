@@ -13,6 +13,12 @@ import type {
 } from './governanceReference.types';
 
 const AUTOMATIC_ABSTAIN = 'drep_always_abstain';
+// The choices the Impact API returns for rows an automatic option counted.
+const COUNTED: Record<string, ReferenceVote> = {
+  counted_abstain: 'countedAbstain',
+  counted_yes: 'countedYes',
+  counted_no: 'countedNo',
+};
 
 const TYPES: Record<string, ReferenceType> = {
   treasurywithdrawals: 'treasury_withdrawals',
@@ -40,9 +46,15 @@ export function referenceVote(
 ): ReferenceVote {
   if (drepView === AUTOMATIC_ABSTAIN) return 'countedAbstain';
   const value = vote?.trim().toLowerCase();
+  if (value && Object.hasOwn(COUNTED, value)) return COUNTED[value];
   return value === 'yes' || value === 'no' || value === 'abstain'
     ? value
     : 'notVoted';
+}
+
+/** An automatic option's choice: counted by the ledger, never cast or dated. */
+export function isCountedVote(vote: ReferenceVote): boolean {
+  return Object.values(COUNTED).includes(vote);
 }
 
 export function referenceType(type: string | null | undefined): ReferenceType {

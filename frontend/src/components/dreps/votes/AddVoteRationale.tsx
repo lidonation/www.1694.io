@@ -29,6 +29,8 @@ export function AddVoteRationale({
     abstain: 'Abstain',
     notVoted: null,
     countedAbstain: null,
+    countedYes: null,
+    countedNo: null,
   }[reference.vote];
   if (!vote) return null;
   return (
