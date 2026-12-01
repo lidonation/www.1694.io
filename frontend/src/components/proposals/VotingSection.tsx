@@ -25,7 +25,7 @@ export default function VotingSection({ poll }: VoteSectionProps) {
   const { addSuccessAlert, addWarningAlert } = useGlobalNotifications();
   const {
     activeWallet,
-    wallet: { dRepId, stakeKey, dRepDelegatedToVotingPower, isDRep },
+    wallet: { dRepId, stakeKey, isDRep },
   } = useWallet();
   const { ensureAuthenticated } = usePdfTokenManager();
 
@@ -59,19 +59,27 @@ export default function VotingSection({ poll }: VoteSectionProps) {
         return;
       }
 
-      const voteData = {
-        bd_poll_id: `${poll?.[0]?.id}`,
-        drep_id: dRepId,
-        drep_voting_power: dRepDelegatedToVotingPower,
-        vote_result: vote === 'yes' ? true : false,
-      };
+      const pollId = poll?.[0]?.id;
+      const proposalId = poll?.[0]?.attributes?.bd_proposal_id;
+      if (
+        pollId === null ||
+        pollId === undefined ||
+        proposalId === null ||
+        proposalId === undefined
+      ) {
+        addWarningAlert('This poll is unavailable. Please reload the page.');
+        return;
+      }
 
-      await postProposalVote(voteData);
+      await postProposalVote(proposalId, {
+        bd_poll_id: String(pollId),
+        vote_result: vote === 'yes',
+      });
 
       const queriesToInvalidate = [
         'getActionProposalPollKey',
         'getUserProposalVoteKey',
-        'pollVotesKey',
+        'proposalPollTally',
       ];
 
       queriesToInvalidate.forEach((queryKey) => {

@@ -1714,5 +1714,12 @@
       "myself": "Bản thân ghi chú vẫn riêng tư: chỉ bạn xem được."
     },
     "publishingInfo": "Lý do được xuất bản dưới dạng tệp siêu dữ liệu và neo trên chuỗi cùng phiếu bầu của bạn. Ai cũng có thể đọc và không thể rút lại."
+  },
+  "BudgetPollTally": {
+    "unavailable": "Không có kết quả thăm dò.",
+    "pending": "Đang chờ kết quả.",
+    "knownOnly": "Tỷ lệ chỉ dựa trên quyền biểu quyết đã biết.",
+    "yesUnknown": "Người trả lời Có chưa rõ quyền biểu quyết",
+    "noUnknown": "Người trả lời Không chưa rõ quyền biểu quyết"
   }
 }
