@@ -69,9 +69,18 @@ export class NoteController {
   getSingleNote(
     @Param('id', new ZodValidationPipe(noteIdParamsSchema.shape.id))
     noteId: string,
+    @Query(
+      'ownerOnly',
+      new ZodValidationPipe(profileNotesQuerySchema.shape.ownerOnly),
+    )
+    ownerOnly: 'true' | 'false' | undefined,
     @Req() req: Request & { user?: Signature },
   ) {
-    return this.noteService.getSingleNote(noteId, req.user?.stakeKey);
+    return this.noteService.getSingleNote(
+      noteId,
+      req.user?.stakeKey,
+      ownerOnly === 'true',
+    );
   }
 
   @UseGuards(JwtAuthGuard)

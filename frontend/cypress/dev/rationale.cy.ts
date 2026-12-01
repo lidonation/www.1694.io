@@ -8,10 +8,29 @@ import { votesPage, votesRow } from '../../src/tests/fixtures/votes';
 import { PROFILE_LIMITS } from '../../src/tests/fixtures/profileLimits';
 const api = () => Cypress.expose('backendUrl');
 const id = () => Cypress.expose('votesId');
-function open(theme = 'light') {
+function open(theme = 'light', write = true) {
   const action = { ...votesRow(3), rationale: null };
   cy.intercept('GET', `${api()}/**`, []);
   stubDRepSession();
+  cy.intercept('GET', `${api()}/dreps/*/voter`, { drep_id: 7 });
+  cy.intercept('GET', `${api()}/notes/drep/7*`, {
+    notes: [
+      {
+        id: 1,
+        title: 'Private budget note',
+        createdAt: '2026-11-30T12:00:00Z',
+        sharing: 'myself',
+      },
+    ],
+    nextCursor: null,
+  });
+  cy.intercept('GET', `${api()}/notes/1/single*`, {
+    id: 1,
+    title: 'Private budget note',
+    content:
+      '<h2>Budget</h2><p><strong>Because</strong> it matters</p><img src="private.png">',
+    visibility: 'myself',
+  });
   cy.intercept('GET', `${api()}/dreps/*/profile-data`, {
     isDrep: true,
     selfDRepRaw: '01'.repeat(28),
@@ -41,6 +60,7 @@ function open(theme = 'light') {
     },
   });
   cy.contains('button', 'Add rationale').click();
+  if (write) cy.contains('button', 'Write text').click();
 }
 const text =
   '## Explanation\n\n' +
@@ -137,3 +157,48 @@ it('self-hosting downloads exact CIP-100 bytes and validates the same hash', () 
   cy.contains('button', 'Continue to signing').should('not.be.disabled');
   geometry();
 });
+
+for (const width of [375, 1280])
+  for (const theme of ['light', 'dark']) {
+    it(`copies an only-you note with acknowledged Review at ${width} ${theme}`, () => {
+      cy.viewport(width, 640);
+      open(theme, false);
+      cy.contains('button', 'Use one of your notes')
+        .should('not.be.disabled')
+        .click();
+      cy.get('[role=radio]').should('have.attr', 'aria-checked', 'false');
+      cy.contains('button', 'Continue')
+        .should('be.disabled')
+        .and('have.attr', 'aria-describedby');
+      cy.get('[role=radio]').first().focus();
+      cy.press(Cypress.Keyboard.Keys.SPACE);
+      cy.get('[role=radio]').should('have.attr', 'aria-checked', 'true');
+      cy.contains('button', 'Continue').click();
+      cy.contains('from your note “Private budget note”').should('be.visible');
+      cy.get('blockquote')
+        .contains('Because')
+        .should('have.prop', 'tagName', 'STRONG');
+      cy.contains(
+        'Only you can see this note. As a rationale, its text becomes public.',
+      ).should('exist');
+      cy.contains('button', 'Publish with my vote')
+        .should('be.disabled')
+        .and('have.attr', 'aria-describedby');
+      cy.get('[role=checkbox]').focus();
+      cy.press(Cypress.Keyboard.Keys.SPACE);
+      cy.contains('button', 'Publish with my vote').should('not.be.disabled');
+      geometry();
+      cy.injectAxe();
+      cy.checkA11y('[role=dialog]', {});
+      cy.screenshot(`note-rationale-${width}-${theme}`, {
+        capture: 'viewport',
+      });
+      cy.contains('button', 'Edit text').click();
+      cy.get('[data-slot=textarea]').should(
+        'have.value',
+        '## Budget\n\n**Because** it matters',
+      );
+      cy.contains('button', 'Review').click();
+      cy.get('[role=checkbox]').should('have.attr', 'aria-checked', 'true');
+    });
+  }

@@ -1662,5 +1662,58 @@
     "totalsDefinition": "Jumla hizi huhesabu kila hatua ya utawala mara moja chini ya DRep ambaye anwani hii ilimgawia hatua iliporidhiwa. Orodha inaonyesha kila kura iliyopigwa wakati wa ugawaji, kwa hiyo zinaweza kutofautiana.",
     "tryAgain": "Jaribu tena",
     "browse": "Vinjari DReps"
+  },
+  "noteRationale": {
+    "entry": "Tumia kama sababu ya kura",
+    "entryName": "Tumia kama sababu ya kura: {title}",
+    "chooseSource": "Chagua chanzo",
+    "chooseNote": "Chagua dokezo",
+    "chooseVote": "Chagua kura",
+    "writeText": "Andika maandishi",
+    "useNote": "Tumia mojawapo ya maelezo yako",
+    "continue": "Endelea",
+    "back": "Rudi",
+    "cancel": "Ghairi",
+    "close": "Funga",
+    "retry": "Jaribu tena",
+    "loadingNotes": "Inapakia maelezo yako…",
+    "loadingVotes": "Inapakia kura zako…",
+    "loadFailed": "Hatukuweza kupakia maelezo yako.",
+    "votesFailed": "Hatukuweza kupakia kura zako.",
+    "noNotes": "Bado huna maelezo. Maelezo unayoandika yanaorodheshwa hapa.",
+    "noVotes": "Huna kura kwenye hatua iliyo wazi isiyo na sababu.",
+    "chooseNoteHint": "Chagua dokezo ili kuendelea.",
+    "chooseVoteHint": "Chagua kura ili kuendelea.",
+    "moreNotes": "Onyesha maelezo mengine 10",
+    "copyInfo": "Orodha hii inajumuisha maelezo unayoweza kuona wewe pekee. Maandishi yanakiliwa; dokezo linabaki vile lilivyo.",
+    "copying": "Inanakili maandishi ya “{title}”…",
+    "copyFailed": "Hatukuweza kunakili maandishi ya dokezo",
+    "gone": "Dokezo hili halipatikani tena",
+    "fromNote": "kutoka kwenye dokezo lako “{title}”",
+    "changeSource": "Chagua chanzo kingine",
+    "fullText": "Onyesha maandishi yote",
+    "lessText": "Onyesha maandishi machache",
+    "noText": "Dokezo hili halina maandishi ya kunakili. Tumia Hariri maandishi kuandika sababu.",
+    "unchanged": "Dokezo lako halijabadilika.",
+    "publishedUnchanged": "Dokezo lako halijabadilika. Bado unaweza kulihariri au kulifuta kwenye Maelezo.",
+    "ack": "Ninaelewa kuwa maandishi haya yatakuwa ya umma.",
+    "ackHint": "Weka tiki kwenye “Ninaelewa kuwa maandishi haya yatakuwa ya umma.” ili kuchapisha.",
+    "imagesRemoved": "{count, plural, one {Picha moja kwenye dokezo haijajumuishwa.} other {Picha # kwenye dokezo hazijajumuishwa.}} Sababu ni maandishi pekee, na picha zinabaki kwa wasomaji wa dokezo tu.",
+    "storageFailed": "Hali ya kura haikuweza kusomwa. Funga na ujaribu tena.",
+    "sharing": {
+      "everyone": "Limeshirikiwa na kila mtu",
+      "delegators": "Limeshirikiwa na wanaokabidhi pekee",
+      "myself": "Wewe pekee unaweza kuliona"
+    },
+    "warning": {
+      "delegators": "Dokezo hili ni la wanaokabidhi pekee. Kama sababu, maandishi yake yanakuwa ya umma.",
+      "myself": "Wewe pekee unaweza kuona dokezo hili. Kama sababu, maandishi yake yanakuwa ya umma."
+    },
+    "remains": {
+      "everyone": "Bado limeshirikiwa na kila mtu.",
+      "delegators": "Dokezo lenyewe linabaki kuonekana na wanaokabidhi pekee.",
+      "myself": "Dokezo lenyewe linabaki la faragha: wewe pekee unaweza kuliona."
+    },
+    "publishingInfo": "Sababu huchapishwa kama faili la metadata na kuwekewa nanga kwenye mnyororo pamoja na kura yako. Mtu yeyote anaweza kuisoma, na haiwezi kuondolewa."
   }
 }

@@ -1662,5 +1662,58 @@
     "totalsDefinition": "Diese Summen zählen jede Governance-Aktion einmal unter dem DRep, an den die Adresse bei der Ratifizierung delegiert war. Die Liste zeigt jede während der Delegation abgegebene Stimme; daher können sie abweichen.",
     "tryAgain": "Erneut versuchen",
     "browse": "DReps durchsuchen"
+  },
+  "noteRationale": {
+    "entry": "Als Abstimmungsbegründung verwenden",
+    "entryName": "Als Abstimmungsbegründung verwenden: {title}",
+    "chooseSource": "Quelle wählen",
+    "chooseNote": "Notiz wählen",
+    "chooseVote": "Abstimmung wählen",
+    "writeText": "Text schreiben",
+    "useNote": "Eine Ihrer Notizen verwenden",
+    "continue": "Weiter",
+    "back": "Zurück",
+    "cancel": "Abbrechen",
+    "close": "Schließen",
+    "retry": "Erneut versuchen",
+    "loadingNotes": "Ihre Notizen werden geladen…",
+    "loadingVotes": "Ihre Abstimmungen werden geladen…",
+    "loadFailed": "Ihre Notizen konnten nicht geladen werden.",
+    "votesFailed": "Ihre Abstimmungen konnten nicht geladen werden.",
+    "noNotes": "Sie haben noch keine Notizen. Hier erscheinen Ihre Notizen.",
+    "noVotes": "Sie haben keine Abstimmung zu einer offenen Aktion ohne Begründung.",
+    "chooseNoteHint": "Wählen Sie eine Notiz, um fortzufahren.",
+    "chooseVoteHint": "Wählen Sie eine Abstimmung, um fortzufahren.",
+    "moreNotes": "10 weitere Notizen anzeigen",
+    "copyInfo": "Diese Liste enthält auch Notizen, die nur Sie sehen können. Der Text wird kopiert; die Notiz bleibt unverändert.",
+    "copying": "Der Text von „{title}“ wird kopiert…",
+    "copyFailed": "Der Text der Notiz konnte nicht kopiert werden",
+    "gone": "Diese Notiz ist nicht mehr verfügbar",
+    "fromNote": "aus Ihrer Notiz „{title}“",
+    "changeSource": "Andere Quelle wählen",
+    "fullText": "Vollständigen Text anzeigen",
+    "lessText": "Weniger Text anzeigen",
+    "noText": "Diese Notiz enthält keinen kopierbaren Text. Schreiben Sie über „Text bearbeiten“ eine Begründung.",
+    "unchanged": "Ihre Notiz wurde nicht verändert.",
+    "publishedUnchanged": "Ihre Notiz wurde nicht verändert. Sie können sie unter Notizen weiterhin bearbeiten oder löschen.",
+    "ack": "Ich verstehe, dass dieser Text öffentlich wird.",
+    "ackHint": "Bestätigen Sie „Ich verstehe, dass dieser Text öffentlich wird.“, um zu veröffentlichen.",
+    "imagesRemoved": "{count, plural, one {Ein Bild der Notiz wird nicht übernommen.} other {# Bilder der Notiz werden nicht übernommen.}} Eine Begründung enthält nur Text; die Bilder bleiben den Lesern der Notiz vorbehalten.",
+    "storageFailed": "Der Abstimmungsstatus konnte nicht gelesen werden. Schließen Sie das Fenster und versuchen Sie es erneut.",
+    "sharing": {
+      "everyone": "Mit allen geteilt",
+      "delegators": "Nur mit Delegierenden geteilt",
+      "myself": "Nur für Sie sichtbar"
+    },
+    "warning": {
+      "delegators": "Diese Notiz ist nur für Delegierende. Als Begründung wird ihr Text öffentlich.",
+      "myself": "Nur Sie können diese Notiz sehen. Als Begründung wird ihr Text öffentlich."
+    },
+    "remains": {
+      "everyone": "Sie ist weiterhin mit allen geteilt.",
+      "delegators": "Die Notiz selbst bleibt nur für Delegierende sichtbar.",
+      "myself": "Die Notiz selbst bleibt privat: Nur Sie können sie sehen."
+    },
+    "publishingInfo": "Eine Begründung wird als Metadatendatei veröffentlicht und mit Ihrer Abstimmung auf der Blockchain verankert. Alle können sie lesen; sie kann nicht zurückgezogen werden."
   }
 }

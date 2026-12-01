@@ -52,6 +52,35 @@ describe('profile notes: SQL aggregates and real cookie sessions', () => {
     const res = await get('/notes/drep/1', session).query(query).expect(200);
     return res.body as ProfileNotesResponse;
   };
+  it('only the owning session can list and copy sources for a rationale', async () => {
+    for (const session of [
+      undefined,
+      cookie(5, 'stranger'),
+      cookie(3, 'follower'),
+    ]) {
+      await get('/notes/drep/1?ownerOnly=true', session).expect(404);
+      await get('/notes/1/single?ownerOnly=true', session).expect(404);
+    }
+    const response = await get(
+      '/notes/drep/1?ownerOnly=true',
+      cookie(1, 'owner-a'),
+    ).expect(200);
+    expect(
+      (response.body as ProfileNotesResponse).sharingCounts,
+    ).not.toBeNull();
+    const copy = await get(
+      '/notes/1/single?ownerOnly=true',
+      cookie(1, 'owner-a'),
+    ).expect(200);
+    expect((copy.body as { content: string }).content).toEqual(
+      expect.any(String),
+    );
+    await db.query('UPDATE signature SET "drepId"=NULL WHERE id=1');
+    await get('/notes/drep/1?ownerOnly=true', cookie(1, 'owner-a')).expect(404);
+    await get('/notes/1/single?ownerOnly=true', cookie(1, 'owner-a')).expect(
+      404,
+    );
+  });
   beforeAll(async () => {
     if (!process.env.NOTES_TEST_DATABASE_URL)
       throw new Error('Set NOTES_TEST_DATABASE_URL to isolated PostgreSQL');
