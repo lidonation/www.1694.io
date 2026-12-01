@@ -1,3 +1,6 @@
+import { writeNote } from 'src/note/note-writer';
+import type { createNoteDto, UpdateNoteDto } from 'src/dto';
+import type { Signature } from 'src/entities/signatures.entity';
 import { noteExcerpt } from 'src/note/note-excerpt';
 import { PROFILE_NOTES_SQL } from 'src/note/profile-notes.sql';
 import type {
@@ -27,9 +30,12 @@ export class NoteRepository extends Repository<Note> {
     super(Note, dataSource.createEntityManager());
   }
 
-  async createNote(note: Partial<Note>): Promise<Note> {
-    const newNote = this.create(note);
-    return this.save(newNote);
+  write(
+    session: Pick<Signature, 'id' | 'stakeKey'>,
+    input: createNoteDto | UpdateNoteDto,
+    id?: number,
+  ) {
+    return writeNote(this.dataSource, session, input, id);
   }
 
   async findWithAuthor(id: number) {

@@ -1,3 +1,5 @@
+import type { Signature } from '../entities/signatures.entity';
+import { noteResponse } from './note-writer';
 import type {
   ProfileNotesQuery,
   ProfileNotesResponse,
@@ -6,23 +8,17 @@ import { HttpException, Injectable, NotFoundException } from '@nestjs/common';
 import { z } from 'zod';
 import { BlockfrostService } from 'src/blockfrost/blockfrost.service';
 import { getNoteReadDecision } from './note-visibility';
-import { createNoteDto } from 'src/dto';
-import { NotificationsService } from 'src/notifications/notifications.service';
+import { createNoteDto, UpdateNoteDto } from 'src/dto';
 import { CommentRepository } from 'src/repository/voltaire/comment.repository';
-import { DRepRepository } from 'src/repository/voltaire/dRep.repository';
 import { NoteRepository } from 'src/repository/voltaire/note.repository';
 import { ReactionRepository } from 'src/repository/voltaire/reactions.repository';
-import { SignatureRepository } from 'src/repository/voltaire/signature.repository';
 
 @Injectable()
 export class NoteService {
   constructor(
     private readonly noteRepository: NoteRepository,
-    private readonly signatureRepository: SignatureRepository,
-    private readonly drepRepository: DRepRepository,
     private readonly reactionsRepository: ReactionRepository,
     private readonly commentRepository: CommentRepository,
-    private readonly notificationsService: NotificationsService,
     private readonly blockfrostService: BlockfrostService,
   ) {}
 
@@ -143,60 +139,25 @@ export class NoteService {
     };
   }
 
-  async registerNote(noteDto: createNoteDto) {
-    try {
-      const isDRepPresent = await this.drepRepository.getSingleDrepViaVoterID(
-        noteDto.drep,
-      );
-      const author = await this.signatureRepository.findByStakeKey(
-        noteDto.stake_addr,
-      );
-      if (!author) {
-        throw new NotFoundException('Author details not found!');
-      }
-      const modifiedNoteDto = {
-        ...noteDto,
-        drep: isDRepPresent.drep_id,
-      };
-      const res = await this.noteRepository.createNote(modifiedNoteDto);
-
-      if (isDRepPresent && noteDto.visibility !== 'myself') {
-        await this.notificationsService.processNewNoteNotificationsForDelegators(
-          isDRepPresent.view,
-          new Date(),
-        );
-      }
-      return { noteAdded: res?.id, message: 'Note added successfully!' };
-    } catch (error) {
-      console.log(error);
-      throw new HttpException(
-        (error?.code == 23505 && 'Duplicate Note found') ||
-          error?.message ||
-          error?.status ||
-          'An error occured',
-        (error?.code == 23505 && 409) || 500,
-      );
-    }
+  async registerNote(noteDto: createNoteDto, session: Signature) {
+    const note = await this.noteRepository.write(session, noteDto);
+    return {
+      noteAdded: note.id,
+      message: 'Note added successfully!',
+      version: note.version,
+    };
   }
 
-  async updateNoteInfo(noteId: string, note: createNoteDto) {
-    const numifiedNoteId = Number(noteId);
-    const foundNote = await this.noteRepository.findById(numifiedNoteId);
-    if (!foundNote) {
-      throw new NotFoundException('Note to be updated not found!');
-    }
-    const isPresent = await this.drepRepository.getSingleDrepViaVoterID(
-      note.drep,
+  async updateNoteInfo(
+    noteId: string,
+    note: UpdateNoteDto,
+    session: Signature,
+  ) {
+    const saved = await this.noteRepository.write(
+      session,
+      note,
+      Number(noteId),
     );
-    if (isPresent) {
-      const modifiedNote = { ...note, drep: isPresent.drep_id };
-      // Iterate through the properties of the note object
-      Object.keys(modifiedNote).forEach((key) => {
-        foundNote[key] = modifiedNote[key];
-      });
-      return await this.noteRepository.save(foundNote);
-    } else {
-      return new NotFoundException('DRep associated with note not found!');
-    }
+    return noteResponse(saved);
   }
 }

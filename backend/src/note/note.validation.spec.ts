@@ -36,8 +36,7 @@ describe('NoteController request validation', () => {
     tag: ['treasury'],
     content: '<p>Because</p>',
     visibility: 'everyone',
-    stake_addr: 'stake_test1uq',
-    drep: 'drep1xyz',
+    idempotencyKey: 'request-key-123',
   };
 
   beforeAll(async () => {
@@ -94,7 +93,7 @@ describe('NoteController request validation', () => {
         .post('/notes/new')
         .send({ ...note, id: 3, author: 9 })
         .expect(201);
-      expect(noteService.registerNote).toHaveBeenCalledWith(note);
+      expect(noteService.registerNote).toHaveBeenCalledWith(note, undefined);
     });
 
     it('accepts a note without tags', async () => {
@@ -108,8 +107,7 @@ describe('NoteController request validation', () => {
       ['content', { ...note, content: '' }],
       ['visibility', { ...note, visibility: 'public' }],
       ['tag', { ...note, tag: 'treasury' }],
-      ['drep', { ...note, drep: undefined }],
-      ['stake_addr', { ...note, stake_addr: 42 }],
+      ['idempotencyKey', { ...note, idempotencyKey: undefined }],
     ])('rejects a bad %s', async (path, body) => {
       const res = await http().post('/notes/new').send(body).expect(400);
       expectValidationError(res.body, 'body', path);
@@ -119,18 +117,30 @@ describe('NoteController request validation', () => {
 
   describe('POST /notes/:id/update', () => {
     it('accepts the frontend payload', async () => {
-      await http().post('/notes/4/update').send(note).expect(201);
-      expect(noteService.updateNoteInfo).toHaveBeenCalledWith('4', note);
+      const { idempotencyKey, ...fields } = note;
+      expect(idempotencyKey).toBeDefined();
+      await http()
+        .post('/notes/4/update')
+        .send({ ...fields, version: 1 })
+        .expect(201);
+      expect(noteService.updateNoteInfo).toHaveBeenCalledWith(
+        '4',
+        { ...fields, version: 1 },
+        undefined,
+      );
     });
 
     it('rejects a bad id or body', async () => {
-      const bad = await http().post('/notes/0/update').send(note).expect(400);
+      const bad = await http()
+        .post('/notes/0/update')
+        .send({ version: 1 })
+        .expect(400);
       expectValidationError(bad.body, 'param', 'id');
       const res = await http()
         .post('/notes/4/update')
-        .send({ ...note, visibility: undefined })
+        .send({ ...note, version: undefined })
         .expect(400);
-      expectValidationError(res.body, 'body', 'visibility');
+      expectValidationError(res.body, 'body', 'version');
       expect(noteService.updateNoteInfo).not.toHaveBeenCalled();
     });
   });

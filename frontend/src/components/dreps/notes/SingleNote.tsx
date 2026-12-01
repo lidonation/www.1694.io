@@ -1,4 +1,5 @@
 'use client';
+import { NoteEditedDate } from './NoteEditedDate';
 import { DateValue } from '@/components/formatting/Values';
 import React, { memo, useMemo, useState } from 'react';
 import { Chip, Typography } from '@mui/material';
@@ -243,6 +244,9 @@ const SingleNote = ({
         <p className="text-sm">Submission Date:</p>
         <p className="text-sm">
           <DateValue value={note.note_createdAt} />
+          <NoteEditedDate
+            editedAt={Note ? Note.editedAt : note.note_editedAt}
+          />
         </p>
       </div>
       <div className="flex flex-col-reverse gap-5 p-5 md:flex-row">

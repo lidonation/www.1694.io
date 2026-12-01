@@ -1,8 +1,7 @@
 'use client';
 import { useUnsavedChanges } from '@/hooks/useUnsavedChanges';
 import { useAccountFormDraft } from '@/hooks/useAccountFormDraft';
-import React, { useEffect, useState, useCallback } from 'react';
-import { addressHexToBech32 } from '@/lib/cardano/address';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { SubmitHandler, useForm } from 'react-hook-form';
@@ -40,6 +39,7 @@ const UpdateNoteForm = ({ noteId, initialValues }) => {
     },
   });
   const [isLoading, setIsLoading] = useState(false);
+  const version = useRef<number>(initialValues?.version);
   const { markSaved } = useUnsavedChanges({ dirty: isDirty });
   const restoreDraft = useCallback(
     (values: InputType) => reset(values, { keepDefaultValues: true }),
@@ -48,13 +48,14 @@ const UpdateNoteForm = ({ noteId, initialValues }) => {
 
   const mutation = usePostUpdateNoteMutation();
   const {
-    wallet: { isDRep, dRepIdBech32, stakeKey, isConnected },
+    wallet: { isDRep, isConnected },
   } = useWallet();
   const { openModal } = useModals();
   const { addSuccessAlert, addErrorAlert } = useGlobalNotifications();
 
   useEffect(() => {
     if (initialValues) {
+      version.current = initialValues.version;
       reset({
         postTitle: initialValues.title ?? '',
         postTag: initialValues.tag ?? [],
@@ -70,17 +71,19 @@ const UpdateNoteForm = ({ noteId, initialValues }) => {
         return;
       }
       setIsLoading(true);
-      const stakeAddress = addressHexToBech32(stakeKey);
       const { postTag, postText, postTitle, postVisibility } = data;
       const updatedNote = {
         title: postTitle,
-        tag: postTag,
+        tag: postTag ?? [],
         content: postText,
         visibility: postVisibility,
-        stake_addr: stakeAddress,
-        drep: dRepIdBech32,
+        version: version.current,
       };
-      await mutation.mutateAsync({ noteId: noteId, note: updatedNote });
+      const saved = await mutation.mutateAsync({
+        noteId: noteId,
+        note: updatedNote,
+      });
+      version.current = saved.version;
 
       markSaved();
       reset(data);
@@ -88,7 +91,7 @@ const UpdateNoteForm = ({ noteId, initialValues }) => {
       addSuccessAlert('Note Updated Successfully!');
       setIsLoading(false);
     } catch (error) {
-      addErrorAlert('Error updating note');
+      addErrorAlert(error?.response?.data?.message || 'Error updating note');
       console.log(error);
       setIsLoading(false);
     }
@@ -107,7 +110,7 @@ const UpdateNoteForm = ({ noteId, initialValues }) => {
   return (
     <form
       className="mt-4 mb-48 rounded-3xl bg-slate-50 p-5 shadow-lg"
-      onSubmit={handleSubmit(updateNote, onError)}
+      onSubmit={(event) => void handleSubmit(updateNote, onError)(event)}
     >
       <fieldset disabled={isLoading || !initialValues} className="min-w-0">
         <UpdateNotePostForm

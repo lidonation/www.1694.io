@@ -167,58 +167,6 @@ export class NotificationsService {
     }
   }
 
-  async processNewNoteNotificationsForDelegators(
-    drepId: string,
-    note_creation_date: Date,
-  ) {
-    // Use enhanced delegators table
-    try {
-      const delegators = await this.voltaireDb.query(
-        'SELECT stake_address FROM drep_delegators WHERE drep_id = $1',
-        [drepId],
-      );
-
-      for (const delegator of delegators) {
-        // Check those who have ever signed in
-        const signature = await this.signatureRepository.findByStakeKey(
-          delegator.stake_address,
-        );
-        if (!signature || signature?.voterId === drepId) {
-          continue;
-        }
-
-        // Check if delegator has signed in recently (2wks)
-        if (
-          new Date(signature.lastSignedIn).getTime() <
-          note_creation_date.getTime() - 14 * 24 * 60 * 60 * 1000
-        ) {
-          // Delegator has not signed in recently. Skipping to save resources
-          continue;
-        }
-
-        // Send notification to each delegator
-        const notificationContent = this.newNoteNotification(
-          note_creation_date.getTime(),
-          drepId,
-        );
-        await this.createNotification(notificationContent, signature.id);
-      }
-      return 'Done';
-    } catch (error) {
-      console.log('Error processing note notifications:', error);
-      return 'Done';
-    }
-  }
-
-  // Notification templates (unchanged)
-  newNoteNotification(note_creation_date: number, drepId: string) {
-    return {
-      title: 'New Note',
-      message: `The [DRep](/dreps/${drepId}) you have delegated to has created a new note. Check it out [here](/dreps/${drepId}?start=${note_creation_date - 5 * 24 * 60 * 60 * 1000}&end=${note_creation_date})`,
-      type: 'info' as const,
-    };
-  }
-
   newCommentOnNoteNotification(
     note_creation_date: number,
     drepId: string,

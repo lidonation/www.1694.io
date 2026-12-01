@@ -81,6 +81,7 @@ const initial = {
   content: 'Saved content here',
   tag: [],
   visibility: 'myself',
+  version: 3,
 };
 function mount(update: boolean, values: typeof initial | null = initial) {
   return render(
@@ -106,7 +107,7 @@ beforeEach(() => {
   localStorage.clear();
   sessionStorage.clear();
   setDraftOwner('stake', 0);
-  mocks.mutate.mockResolvedValue({ noteAdded: 7 });
+  mocks.mutate.mockResolvedValue({ noteAdded: 7, version: 4 });
 });
 for (const update of [false, true]) {
   const name = update ? 'edit' : 'new';
@@ -236,10 +237,59 @@ test('a selected-profile restored draft remains dirty and clears only its own sa
   fireEvent.click(screen.getByRole('button', { name: 'Save note' }));
   await waitFor(() => expect(mocks.success).toHaveBeenCalled());
   expect(mocks.mutate).toHaveBeenCalledWith({
-    note: expect.objectContaining({ drep: 'second-profile' }),
+    note: expect.objectContaining({ idempotencyKey: expect.any(String) }),
   });
   expect(unload()).toBe(true);
   expect(localStorage.getItem(draftKey)).toBeNull();
   expect(sessionStorage.getItem(draftKey)).toBeNull();
   expect(localStorage.getItem(firstProfileKey)).toBe(firstProfileDraft);
+});
+
+test('new: retry retains its key after an uncertain failure', async () => {
+  mocks.mutate.mockRejectedValueOnce(new Error('timeout'));
+  mount(false);
+  for (const [label, value] of [
+    ['Title', 'A useful title'],
+    ['Text', 'A useful body here'],
+    ['Sharing', 'myself'],
+  ])
+    fireEvent.change(screen.getByLabelText(label), { target: { value } });
+  fireEvent.click(screen.getByRole('button', { name: 'Save note' }));
+  await waitFor(() => expect(mocks.error).toHaveBeenCalled());
+  const first = mocks.mutate.mock.calls[0][0].note.idempotencyKey;
+  fireEvent.click(screen.getByRole('button', { name: 'Save note' }));
+  await waitFor(() => expect(mocks.success).toHaveBeenCalled());
+  expect(mocks.mutate.mock.calls[1][0].note.idempotencyKey).toBe(first);
+});
+test('edit: sends the loaded version and advances only after a successful save', async () => {
+  mount(true);
+  fireEvent.change(screen.getByLabelText('Title'), {
+    target: { value: 'First edit' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Save note' }));
+  await waitFor(() => expect(mocks.success).toHaveBeenCalledTimes(1));
+  expect(mocks.mutate.mock.calls[0][0].note.version).toBe(3);
+  fireEvent.change(screen.getByLabelText('Title'), {
+    target: { value: 'Second edit' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Save note' }));
+  await waitFor(() => expect(mocks.success).toHaveBeenCalledTimes(2));
+  expect(mocks.mutate.mock.calls[1][0].note.version).toBe(4);
+});
+test('edit: a conflict preserves text and reports the server problem', async () => {
+  mocks.mutate.mockRejectedValueOnce({
+    response: { data: { message: 'Load the current version before saving.' } },
+  });
+  mount(true);
+  fireEvent.change(screen.getByLabelText('Title'), {
+    target: { value: 'Unsent edit' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Save note' }));
+  await waitFor(() =>
+    expect(mocks.error).toHaveBeenCalledWith(
+      'Load the current version before saving.',
+    ),
+  );
+  expect(screen.getByLabelText('Title')).toHaveValue('Unsent edit');
+  expect(unload()).toBe(false);
 });
