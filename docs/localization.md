@@ -205,3 +205,82 @@ Vitest tests check key parity (including missing and extra paths), fallback,
 server/client configuration, routing precedence, cookies and compact formatting.
 The locale Cypress spec checks all six document languages against the built site.
 Cypress runs in one browser; cloud parallelization is not required.
+
+## Running-site screenshots in Weblate
+
+[#463](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/463)
+provides a manual `weblate_screenshots` job on the protected `release/2.0.0`
+branch, after `build_frontend`. It is never offered on merge request pipelines.
+Run it after a screen-changing build. It uses fixture data, not a real wallet or
+production API. It does not deploy the site or approve translations.
+
+The job captures English at 375 and 1280 px through the existing profile,
+directory, Timeline and Votes browser runners. Profile locale and wallet-message
+journeys are reused. Component-state fixtures cover less common reference-card,
+rationale, tally and Preferences states using the running components. Screenshots
+of the component-state fixtures are explicitly named `reference-*` or
+`preferences-*`; they are not claims about live chain data or a deployed layout.
+
+A capture-only alias around next-intl's formatter records dotted keys and formatted
+output in the browser and server. Before each capture navigation the server
+registry is cleared. The capture helper includes only recorded output present in
+exposed page content or the accessible labels/descriptions of visible controls.
+Scrollable Preferences states have separate top/bottom captures. A normal build
+has no alias, recorder or capture route; `test:capture-production` inspects its
+actual server and browser chunks and its route manifest.
+
+### Local capture
+
+From `frontend`, with the pinned Node/pnpm versions and Chrome available:
+
+```sh
+CYPRESS_BROWSER=chrome CHROME_BIN=/usr/bin/google-chrome pnpm capture:weblate
+pnpm build
+pnpm test:capture-production
+```
+
+The first command replaces `weblate-captures/` with PNGs and a v1 manifest. It runs
+serially because the fixture builds share `.next` and embed their own API port.
+Each state needs both widths, every captured key must exist in English, Timeline
+must be represented, and every `governanceReference` and `preferences` key needs
+coverage at each width. Missing coverage fails before upload. Extend the fixture
+specs in each later phase's translation ticket; do not generate catalog-only
+pictures or exempt keys to make the gate pass.
+
+### Weblate setup and upload
+
+[#461](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/461) owns
+the self-hosted component. It must support the Weblate 2026.10 unit screenshot API.
+A maintainer configures these project CI variables, with no secret values in Git:
+
+- `WEBLATE_API_URL`: HTTPS API root, including its `/api/` suffix.
+- `WEBLATE_TOKEN`: **masked and protected**, with screenshot add/edit permissions
+  on the Interface component's English translation. Do not use a site-admin token.
+- `WEBLATE_PROJECT` (default `1694-io`) and `WEBLATE_COMPONENT` (default `interface`):
+  the slugs chosen in #461, not the display names.
+
+The token is removed from capture/build subprocesses. For a local upload, supply
+those variables through your authorized secret manager, then run:
+
+```sh
+pnpm upload:weblate
+```
+
+The uploader pages through English units and component screenshots, matches exact
+dotted JSON contexts, and preflights every key, filename and image before writing.
+It creates screenshots with `POST /api/screenshots/`, replaces an existing image
+with `POST /api/screenshots/<id>/file/`, and associates units with
+`POST /api/units/<id>/screenshots/`. It removes obsolete associations from those
+same managed screenshots. A same-name image in another language is untouched;
+duplicate names in English fail safely. Do not run two local uploaders at once.
+The CI resource group serializes its upload runs, and a started job is
+non-interruptible under automatic cancellation.
+
+An HTTP failure may leave part of the run updated. Rerun the same manifest to
+converge without adding copies. The uploader does not delete screenshots for
+states removed from a later manifest, or unrelated manually added screenshots.
+
+After the first real upload, a maintainer checks a Timeline string at both widths
+in the translator view, runs the job again and checks that screenshot IDs/counts
+remain stable. Capture artefacts expire after a week in GitLab. Native-language
+approval and the #461 trial are not inferred from screenshots or passing tests.

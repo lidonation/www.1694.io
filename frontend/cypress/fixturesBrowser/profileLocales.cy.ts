@@ -27,7 +27,17 @@ function fits(width: number) {
     );
   });
 }
-for (const [locale, messages] of Object.entries({ en, de, sw, vi, ja, zh })) {
+const capture = Cypress.expose('weblateCapture') === true;
+function picture(name: string) {
+  if (capture)
+    cy.weblate(
+      name.replace(/^317-en-/, 'profile-').replace(/-(375|1280)$/, ''),
+    );
+  else cy.screenshot(name, { capture: 'fullPage' });
+}
+for (const [locale, messages] of Object.entries(
+  capture ? { en } : { en, de, sw, vi, ja, zh },
+)) {
   for (const width of [375, 1280]) {
     it(`${locale} public profile, delegators and voter at ${width}px`, () => {
       cy.viewport(width, 1000);
@@ -76,7 +86,7 @@ for (const [locale, messages] of Object.entries({ en, de, sw, vi, ja, zh })) {
         .closest('[translate="no"]')
         .should('have.attr', 'lang', '');
       fits(width);
-      cy.screenshot(`317-${locale}-profile-${width}`, { capture: 'fullPage' });
+      picture(`317-${locale}-profile-${width}`);
       cy.visit(`/${locale}/dreps/${id}/delegators`);
       cy.contains('main', messages.delegators.address).should('be.visible');
       cy.contains(
@@ -118,7 +128,7 @@ for (const [locale, messages] of Object.entries({ en, de, sw, vi, ja, zh })) {
       fits(width);
       cy.injectAxe();
       cy.checkA11y('main');
-      cy.screenshot(`317-${locale}-voter-${width}`, { capture: 'fullPage' });
+      picture(`317-${locale}-voter-${width}`);
     });
     it(`${locale} Edit, Advanced, validation, Review and hosting at ${width}px`, () => {
       cy.viewport(width, 1000);
@@ -159,6 +169,7 @@ for (const [locale, messages] of Object.entries({ en, de, sw, vi, ja, zh })) {
         'be.visible',
       );
       fits(width);
+      if (capture) cy.weblate('profile-edit-advanced');
       cy.contains('button', messages.profileEdit.review).click();
       cy.contains('h1', messages.profileReview.title).should('be.visible');
       cy.contains('main', messages.profileReview.public).should('be.visible');
@@ -167,7 +178,7 @@ for (const [locale, messages] of Object.entries({ en, de, sw, vi, ja, zh })) {
         'be.visible',
       );
       fits(width);
-      cy.screenshot(`317-${locale}-review-${width}`, { capture: 'fullPage' });
+      picture(`317-${locale}-review-${width}`);
       cy.contains('button', messages.profileReview.continue).click();
       cy.contains('h1', messages.profileHosting.title).should('be.visible');
       cy.contains('label', messages.profileHosting.self).click();
@@ -190,7 +201,7 @@ for (const [locale, messages] of Object.entries({ en, de, sw, vi, ja, zh })) {
       fits(width);
       cy.injectAxe();
       cy.checkA11y('main');
-      cy.screenshot(`317-${locale}-hosting-${width}`, { capture: 'fullPage' });
+      picture(`317-${locale}-hosting-${width}`);
     });
   }
 }

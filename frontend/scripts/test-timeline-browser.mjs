@@ -1,3 +1,4 @@
+import { captureOptions } from './weblate/browser-options.mjs';
 import assert from 'node:assert/strict';
 import { cpSync } from 'node:fs';
 import { spawn } from 'node:child_process';
@@ -173,18 +174,24 @@ try {
           !req.cookie && !req.authorization && !/stakeKey/.test(req.params),
       ),
   );
-  const result = await require('cypress').run({
-    browser: process.env.CYPRESS_BROWSER ?? 'electron',
-    configFile: 'cypress.dev.config.ts',
-    config: {
-      baseUrl: base,
-      specPattern: process.env.TIMELINE_BROWSER_SPEC ?? [
-        'cypress/dev/timeline.cy.ts',
-        'cypress/dev/timelineReflow.cy.ts',
-      ],
-    },
-    env: { timelineId: TIMELINE_TEST_ID },
-  });
+  const result = await require('cypress').run(
+    captureOptions(
+      'timeline',
+      {
+        browser: process.env.CYPRESS_BROWSER ?? 'electron',
+        configFile: 'cypress.dev.config.ts',
+        config: {
+          baseUrl: base,
+          specPattern: process.env.TIMELINE_BROWSER_SPEC ?? [
+            'cypress/dev/timeline.cy.ts',
+            'cypress/dev/timelineReflow.cy.ts',
+          ],
+        },
+        env: { timelineId: TIMELINE_TEST_ID },
+      },
+      env.NEXT_PUBLIC_BASE_URL_API,
+    ),
+  );
   if (result.status === 'failed' || result.totalFailed || !result.totalTests)
     throw new Error('Timeline browser verification failed');
   console.log('Timeline script-stripped SSR and browser checks passed.');

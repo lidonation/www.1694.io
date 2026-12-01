@@ -8,6 +8,8 @@ This document tracks the iterative loops of Spec-Driven Development for the 1694
 
 ### In Progress
 
+- **Weblate running-site screenshots (#463)**: Capture-only formatter recording, paired English fixture screenshots, rerun-safe API synchronization and a protected manual release job implemented for review. Live upload awaits the #461 component and masked/protected CI token. Not deployed. See [capture contract](implementation/463-weblate-screenshots.md).
+
 - **Automatic Impact actions (#457)**: Read-only counted-action rows, shared cast/count pagination, separate option summary and null vote provenance implemented for release review. UI adoption/strings remain #333 and governance/live checks remain #466/#455. Not deployed. See [integration record](implementation/457-automatic-impact-actions.md).
 
 - **Home recent activity (#450)**: Shared Timeline entries, seven-item public SSR/hydration, sticky epoch headings, accessible DRep identity and 17 responsive browser journeys implemented for release review. No paging, deployment or merge. See [integration record](implementation/450-home-timeline.md).

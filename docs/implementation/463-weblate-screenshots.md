@@ -19,14 +19,16 @@ Capture builds are test artefacts, never deployable images.
 
 Manifest v1: `{version: 1, screenshots: [{name, file, width, keys}]}`.
 `file` is relative to the manifest directory, `name` includes the width, and
-`keys` are sorted, unique dotted English catalog keys. Upload is all-or-fail:
+`keys` are sorted, unique dotted English catalog keys. Preflight rejects invalid inputs before any upload:
 validate local coverage, files, remote contexts and name uniqueness before writing.
+HTTP failure can leave a partly updated run. A rerun converges by name and reconciles
+associations; it does not duplicate screenshots. The CI resource group serializes writers.
 No fuzzy matching against English source strings.
 
 ## Sources and boundaries
 
-Read #463, both linked issues (#461 and #336), their discussions, the #336
-translation handoff, repository AGENTS/CLAUDE/CONTRIBUTING/README, localization
+Read #463, both linked issues (#461 and #336), their discussions and the #336
+translation amendment, repository AGENTS/CLAUDE/CONTRIBUTING/README, localization
 foundation, release stack decisions and existing browser fixture code. The
 `.claude` constitution/spec paths mentioned in CLAUDE.md are absent in the clone;
 the ticket and this contract are the implementation specification. No adjacent
@@ -36,3 +38,41 @@ The Weblate unit screenshot association requires Weblate 2026.10 or later.
 The REST payloads and image replacement route were checked against Weblate's
 upstream `weblate/api/views.py` and `serializers.py`; online documentation returned
 403. Live deployment, reviewer approvals and the #461 trial remain separate.
+
+## Implementation and local evidence
+
+The formatter hook delegates unchanged ICU/rich output to the pinned original
+formatter. It is installed only with `WEBLATE_CAPTURE=1` in the webpack fixture
+build. `.capture.ts` and `.capture.tsx` endpoints/pages are opt-in extensions.
+The ordinary production build was checked across 229 executable chunks and its
+route manifest: neither runtime marker nor capture endpoint is present.
+
+Local Chromium capture: 78 PNGs, 39 paired states, all mandatory namespace leaves
+represented at both widths. Profile/component/locale/wallet journeys: 26 tests;
+directory: 6; Timeline: 2; Votes: 2. Captures contain fixture data, including
+component-state galleries for rare and not-yet-default states. No live chain,
+wallet signing, community language approval or deployed screenshot acceptance is
+claimed. The exact combined orchestrator has not been run as one command; its
+four constituent fixture commands and final manifest gate passed separately.
+
+The capture setup exposed two stale fixture assumptions. The profile SSR guard
+now checks asserted owner states and edit links instead of banning every `aside`,
+which incorrectly rejected the newer Timeline/Votes context. The Votes fixture
+clock is fixed to its record timestamp instead of becoming stale with wall time.
+
+Frontend unit suite: 2,279 passing tests in 242 files (6 workers), including 9
+capture regression tests. Types, lint (0 errors, existing warnings), formatting
+and normal production build pass. Disposable PostgreSQL unit/SQL suites: backend
+1,019 and queue 223 pass with no skips; service lint, formatting and compilation
+pass. CI YAML contracts include the manual/protected/serialized upload boundary
+and the new side-effect job's non-interruptible policy.
+
+GitNexus's registered index does not inspect this isolated checkout: impact was
+UNKNOWN and change detection returned zero despite the local diff. No graph-based
+safety claim is made; use the full-diff review and local verification instead.
+
+Live blocker: the project had no Weblate CI variables when checked. No credentials
+were fabricated or requested in chat, no variables or protected-branch settings
+were changed, and no live upload was attempted. #461 must provide the component,
+version and scoped token. The protected manual job and its reviewer-view rerun
+check remain for a human; remote CI is not checked and no job is triggered here.

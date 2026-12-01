@@ -1,3 +1,4 @@
+import { captureOptions } from './weblate/browser-options.mjs';
 import assert from 'node:assert/strict';
 import { cpSync } from 'node:fs';
 import { spawn } from 'node:child_process';
@@ -245,22 +246,28 @@ try {
     dom.window.close();
   }
   recovery = 'ready';
-  const result = await require('cypress').run({
-    browser: process.env.CYPRESS_BROWSER || 'electron',
-    configFile: 'cypress.dev.config.ts',
-    config: {
-      baseUrl: base,
-      specPattern: process.env.VOTES_BROWSER_SPEC
-        ? [process.env.VOTES_BROWSER_SPEC]
-        : ['cypress/dev/votes.cy.ts', 'cypress/dev/votesRecovery.cy.ts'],
-    },
-    expose: {
-      backendUrl: env.NEXT_PUBLIC_BASE_URL_API,
-      votesId: VOTES_DREP,
-      votesAction: voteActionId(5),
-      votesApi: `http://127.0.0.1:${api.address().port}`,
-    },
-  });
+  const result = await require('cypress').run(
+    captureOptions(
+      'votes',
+      {
+        browser: process.env.CYPRESS_BROWSER || 'electron',
+        configFile: 'cypress.dev.config.ts',
+        config: {
+          baseUrl: base,
+          specPattern: process.env.VOTES_BROWSER_SPEC
+            ? [process.env.VOTES_BROWSER_SPEC]
+            : ['cypress/dev/votes.cy.ts', 'cypress/dev/votesRecovery.cy.ts'],
+        },
+        expose: {
+          backendUrl: env.NEXT_PUBLIC_BASE_URL_API,
+          votesId: VOTES_DREP,
+          votesAction: voteActionId(5),
+          votesApi: `http://127.0.0.1:${api.address().port}`,
+        },
+      },
+      env.NEXT_PUBLIC_BASE_URL_API,
+    ),
+  );
   assert.ok(
     result.totalTests > 0 && !result.totalFailed && result.status !== 'failed',
     'Votes browser checks failed',

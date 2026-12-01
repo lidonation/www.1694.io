@@ -1,3 +1,4 @@
+import { captureOptions } from './weblate/browser-options.mjs';
 import assert from 'node:assert/strict';
 import { verifyProfileKeyboard } from './profile-keyboard.mjs';
 import { cpSync } from 'node:fs';
@@ -223,7 +224,18 @@ try {
         label === name ? 'page' : null,
       ]),
     );
-    assert.equal(result.doc.querySelector('aside'), null, 'no owner actions');
+    assert.equal(
+      result.doc.querySelector(
+        '[data-ownership-state="owner-unclaimed"],[data-ownership-state="owner-claimed"]',
+      ),
+      null,
+      'no asserted ownership in public server HTML',
+    );
+    assert.equal(
+      result.doc.querySelector('a[href*="/workflow/profile/update"]'),
+      null,
+      'no owner edit action in public server HTML',
+    );
     if (!segment) {
       assert.ok(
         result.doc.body.textContent.includes(
@@ -316,15 +328,21 @@ try {
   console.log(
     'PASS direct GET of every profile tab: status, title, canonical, robots, one h1, the links, the automatic option and the unknown DRep',
   );
-  const result = await require('cypress').run({
-    configFile: 'cypress.profile.config.ts',
-    ...(process.env.PROFILE_BROWSER_SPEC
-      ? { spec: process.env.PROFILE_BROWSER_SPEC }
-      : {}),
-    browser: process.env.CYPRESS_BROWSER || 'electron',
-    expose: { backendUrl: env.NEXT_PUBLIC_BASE_URL_API },
-    config: { baseUrl: base, video: false, retries: 0 },
-  });
+  const result = await require('cypress').run(
+    captureOptions(
+      'profile',
+      {
+        configFile: 'cypress.profile.config.ts',
+        ...(process.env.PROFILE_BROWSER_SPEC
+          ? { spec: process.env.PROFILE_BROWSER_SPEC }
+          : {}),
+        browser: process.env.CYPRESS_BROWSER || 'electron',
+        expose: { backendUrl: env.NEXT_PUBLIC_BASE_URL_API },
+        config: { baseUrl: base, video: false, retries: 0 },
+      },
+      env.NEXT_PUBLIC_BASE_URL_API,
+    ),
+  );
   if (
     result.status === 'failed' ||
     result.totalFailed > 0 ||

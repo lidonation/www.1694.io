@@ -1,0 +1,81 @@
+// @vitest-environment node
+import { expect, test } from 'vitest';
+import { validateManifest } from '../../../scripts/weblate/manifest.mjs';
+import { apiPath, client } from '../../../scripts/weblate/upload.mjs';
+const catalog = {
+  preferences: { title: 'Preferences' },
+  governanceReference: { title: 'Action' },
+  timeline: { title: 'Timeline' },
+};
+const screenshots = [375, 1280].map((width) => ({
+  name: `1694-en-home-${width}`,
+  width,
+  file: `home-${width}.png`,
+  keys: ['preferences.title', 'governanceReference.title', 'timeline.title'],
+}));
+test('requires complete namespace coverage and paired widths before uploading', () => {
+  expect(validateManifest({ version: 1, screenshots }, catalog)).toBeTruthy();
+  expect(() =>
+    validateManifest(
+      { version: 1, screenshots: screenshots.slice(0, 1) },
+      catalog,
+    ),
+  ).toThrow('paired');
+  expect(() =>
+    validateManifest(
+      {
+        version: 1,
+        screenshots: screenshots.map((s) => ({
+          ...s,
+          keys: ['timeline.title'],
+        })),
+      },
+      catalog,
+    ),
+  ).toThrow('coverage');
+  expect(() =>
+    validateManifest(
+      {
+        version: 1,
+        screenshots: [{ ...screenshots[0], file: '../secret.png' }],
+      },
+      catalog,
+    ),
+  ).toThrow('Unsafe');
+});
+test('never forwards a Weblate token across an API origin or redirects', () => {
+  for (const value of [
+    'https://evil.test/api/units/',
+    'https://weblate.test/accounts/',
+    '//evil.test/api/',
+  ])
+    expect(() => apiPath(value, 'https://weblate.test/api/')).toThrow('unsafe');
+  expect(() => client('http://weblate.test/api/', 'token')).toThrow('HTTPS');
+});
+
+test('normal production output must exclude the capture runtime and route', async () => {
+  const { mkdtemp, mkdir, writeFile, rm } = await import('node:fs/promises');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const { checkProduction } =
+    await import('../../../scripts/weblate/check-production.mjs');
+  const root = await mkdtemp(join(tmpdir(), 'capture-isolation-'));
+  try {
+    await mkdir(join(root, 'server'));
+    await mkdir(join(root, 'static'));
+    await writeFile(join(root, 'server/app-paths-manifest.json'), '{}');
+    const chunk = join(root, 'static/app.js');
+    await writeFile(chunk, 'console.log("normal")');
+    expect(await checkProduction(root)).toBe(1);
+    await writeFile(chunk, 'globalThis.__1694_WEBLATE_CAPTURE__ = new Map()');
+    await expect(checkProduction(root)).rejects.toThrow('leaked');
+    await writeFile(chunk, 'console.log("normal")');
+    await writeFile(
+      join(root, 'server/app-paths-manifest.json'),
+      JSON.stringify({ '/api/weblate-capture/route': 'route.js' }),
+    );
+    await expect(checkProduction(root)).rejects.toThrow('routes');
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
