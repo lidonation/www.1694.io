@@ -21,7 +21,6 @@ export const usePdfTokenManager = () => {
     } catch (error) {
       if (
         isAxiosError(error) &&
-        error.response?.status === 401 &&
         ['govtool_sign_in_needed', 'govtool_rejected'].includes(
           error.response.data?.code,
         )

@@ -114,3 +114,18 @@ test('an old status response cannot authorize an action in a new session', async
   ).toEqual({ loginFailed: true });
   expect(mocks.sign).not.toHaveBeenCalled();
 });
+test.each([400, 401, 403])(
+  'a GovTool rejection on refresh (%i) asks for a fresh sign-in',
+  async (status) => {
+    mocks.status.mockRejectedValueOnce(
+      Object.assign(new Error('rejected'), {
+        isAxiosError: true,
+        response: { status, data: { code: 'govtool_rejected' } },
+      }),
+    );
+    const { result } = renderHook(() => usePdfTokenManager());
+    expect(await result.current.validateAndRefreshToken()).toEqual({
+      tokenExists: false,
+    });
+  },
+);
