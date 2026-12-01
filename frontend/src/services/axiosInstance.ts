@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { urls } from '@/constants';
-import { getDataFromSession } from '@/lib';
+import { clearLegacyGovtoolStorage } from '@/auth/govtoolStorage';
 import { endSession, sessionGeneration } from '@/auth/sessionState';
 
 declare module 'axios' {
@@ -37,13 +37,7 @@ axiosInstance.interceptors.request.use((config) => {
     config.baseURL === baseURL && requiresSession(config.url, config.method)
       ? sessionGeneration()
       : null;
-  if (config.method !== 'get' && config.url !== '/auth/logout') {
-    const token =
-      typeof window !== 'undefined' && getDataFromSession('pdfUserJwt');
-    if (token) {
-      config.headers['Authorization'] = `Bearer ${token}`;
-    }
-  }
+  clearLegacyGovtoolStorage();
   return config;
 });
 

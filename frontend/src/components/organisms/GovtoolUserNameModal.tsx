@@ -9,11 +9,11 @@ import { Badge } from '@/components/ui/Badge';
 import { Alert } from '@/components/ui/Alert';
 import { postUsernameToGovTool } from '@/services/requests/postUsernameToGovTool';
 import { useGlobalNotifications } from '@/context/globalNotificationContext';
-import { setUpPdfJwt } from '@/lib/pdfJwtHelper';
 import { loginUserToPdf } from '@/services/requests/loginUserToPdf';
 import { useWallet } from '@/context/globalContext';
 import { AuthMethod } from '../../../types/auth';
-import { deleteDataFromSession } from '@/lib';
+import { clearLegacyGovtoolStorage } from '@/auth/govtoolStorage';
+import { sessionGeneration } from '@/auth/sessionState';
 import { getPdfChallenge } from '@/services/requests/getPdfChallenge';
 
 // GovTool's rule: 1-30 lower-case letters, digits, '.' or '_', with at least
@@ -57,6 +57,7 @@ function GovToolUserNameModal({
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!valid || inFlight.current) return;
+    const generation = sessionGeneration();
     inFlight.current = true;
     setSaving(true);
     setFailure(null);
@@ -69,6 +70,7 @@ function GovToolUserNameModal({
       inFlight.current = false;
       setSaving(false);
     }
+    if (generation !== sessionGeneration()) return;
     onClose?.();
     if (isDRep) {
       addWarningAlert(t('verificationRequired'), false);
@@ -76,20 +78,23 @@ function GovToolUserNameModal({
     }
   };
   const signAsDRep = async () => {
+    const generation = sessionGeneration();
     try {
       const challengeRes = await getPdfChallenge({
         query: `?identifier=${dRepId}`,
       });
       const { message } = challengeRes;
 
-      let signedData = await signMessage(
+      if (generation !== sessionGeneration()) return;
+      const signedData = await signMessage(
         message,
         dRepId,
         activeWallet === AuthMethod.HOT_WALLET,
         activeWallet === AuthMethod.CARDANO_SIGNER,
       );
 
-      const drepResponse = await loginUserToPdf({
+      if (generation !== sessionGeneration()) return;
+      await loginUserToPdf({
         identifier: dRepId,
         signedMessage: {
           ...signedData,
@@ -97,10 +102,9 @@ function GovToolUserNameModal({
         },
       });
 
-      await setUpPdfJwt(drepResponse);
+      clearLegacyGovtoolStorage();
     } catch (error) {
-      console.error('DRep verification failed:', error);
-      deleteDataFromSession('pdfUserJwt');
+      clearLegacyGovtoolStorage();
       addErrorAlert(t('verificationFailed'));
       return;
     }

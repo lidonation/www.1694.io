@@ -14,15 +14,14 @@ const mocks = vi.hoisted(() => ({
   warning: vi.fn(),
   challenge: vi.fn(),
   login: vi.fn(),
-  setup: vi.fn(),
   sign: vi.fn(),
   isDRep: false,
 }));
 vi.mock('@/services/requests/postUsernameToGovTool', () => ({
   postUsernameToGovTool: mocks.post,
 }));
-vi.mock('@/hooks/useOAuth', () => ({
-  useOAuth: () => ({ createOAuth: mocks.create }),
+vi.mock('@/services/requests/govtoolSession', () => ({
+  keepGovtoolSignin: mocks.create,
 }));
 vi.mock('@/context/globalNotificationContext', () => ({
   useGlobalNotifications: () => ({
@@ -39,7 +38,6 @@ vi.mock('@/context/globalContext', () => ({
   }),
 }));
 vi.mock('@/lib', () => ({ deleteDataFromSession: vi.fn() }));
-vi.mock('@/lib/pdfJwtHelper', () => ({ setUpPdfJwt: mocks.setup }));
 vi.mock('@/services/requests/getPdfChallenge', () => ({
   getPdfChallenge: mocks.challenge,
 }));
@@ -52,16 +50,7 @@ const username = () =>
   renderUi(
     <GovToolUserNameModal hideCloseButton={false} onClose={mocks.close} />,
   );
-const signin = () =>
-  renderUi(
-    <SaveJwtModal
-      onClose={mocks.close}
-      jwt="fixture-sign-in"
-      stakeKeyBech32="stake1"
-      refreshToken="fixture-refresh"
-      metadata={{ keyType: 'stake' }}
-    />,
-  );
+const signin = () => renderUi(<SaveJwtModal onClose={mocks.close} />);
 const input = () => screen.getByRole('textbox', { name: 'Username' });
 const enter = (value: string) =>
   fireEvent.change(input(), { target: { value } });
@@ -239,7 +228,7 @@ describe('GovTool username', () => {
         expectedSignedMessage: 'challenge',
       },
     });
-    expect(mocks.setup).toHaveBeenCalledWith({ jwt: 'fixture' });
+    expect(mocks.login).toHaveBeenCalledOnce();
   });
 });
 
@@ -250,7 +239,7 @@ describe('GovTool sign-in', () => {
     expect(
       screen.getByRole('dialog', { name: 'Stay signed in to GovTool?' }),
     ).toBeInTheDocument();
-    expect(screen.getByText('Saved on GovTool')).toBeInTheDocument();
+    expect(screen.getByText('Held by 1694.io')).toBeInTheDocument();
     expect(screen.getByRole('dialog').textContent).not.toMatch(/token/i);
     const controls = bridge
       .snapshot()
@@ -299,14 +288,7 @@ describe('GovTool sign-in', () => {
     await expectNoAxeViolations(screen.getByRole('dialog'));
     fireEvent.click(keep());
     await settle();
-    expect(mocks.create).toHaveBeenLastCalledWith({
-      provider: 'govtools',
-      accessToken: 'fixture-sign-in',
-      refreshToken: 'fixture-refresh',
-      stakeKeyBech32: 'stake1',
-      expiresAt: undefined,
-      metadata: { keyType: 'stake' },
-    });
+    expect(mocks.create).toHaveBeenLastCalledWith();
     expect(mocks.close).toHaveBeenCalledOnce();
   });
   test('allows keyboard dismissal before any save', async () => {

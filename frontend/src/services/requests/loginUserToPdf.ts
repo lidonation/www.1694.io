@@ -1,22 +1,11 @@
-import { urls } from '@/constants';
 import axiosInstance from '../axiosInstance';
-
-export const loginUserToPdf = async (loginData: {
+import type { GovtoolStatus } from './govtoolSession';
+export const loginUserToPdf = async (input: {
   identifier: string;
-  signedMessage: any;
-  jwt?: any;
-}) => {
-  try {
-    const { data } = await axiosInstance.post(
-      `${urls.pdfApiUrl}/auth/local`,
-      {
-        ...loginData,
-      },
-      { withCredentials: true },
-    );
-    return data;
-  } catch (error) {
-    console.error(error);
-    throw error;
-  }
-};
+  signedMessage: {
+    key: string;
+    signature: string;
+    expectedSignedMessage: string;
+  };
+}) =>
+  (await axiosInstance.post<GovtoolStatus>('auth/govtool/login', input)).data;

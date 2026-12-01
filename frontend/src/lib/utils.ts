@@ -398,7 +398,7 @@ export const pollTransaction = async (txHash: string) => {
 };
 
 export function decodeJWT(jwt?: string) {
-  let jwtToDecode = jwt || getDataFromSession('pdfUserJwt');
+  const jwtToDecode = jwt;
 
   if (!jwtToDecode) {
     return null;

@@ -466,13 +466,14 @@
     "usernameFailedDescription": "GovTool hat nicht geantwortet und nichts wurde gespeichert. Versuche es erneut.",
     "usernameRejectedDescription": "GovTool hat diesen Benutzernamen nicht akzeptiert. Er ist möglicherweise schon vergeben; wähle einen anderen und versuche es erneut.",
     "signinTitle": "Bei GovTool angemeldet bleiben?",
-    "signinDescription": "1694.io kann deine GovTool-Anmeldung speichern, damit du nicht bei jedem Kommentar oder jeder Umfrage mit deinen Schlüsseln signieren musst.",
+    "signinDescription": "1694.io kann deine GovTool-Anmeldung für diese Browsersitzung verschlüsselt auf dem Server speichern. Beim Abmelden oder Wechseln des Wallet-Kontos wird sie entfernt. Dein Browser erhält niemals die GovTool-Zugangsdaten.",
     "keepSignin": "Ja, angemeldet bleiben",
     "declineSignin": "Nein, jedes Mal fragen",
     "signinFailedTitle": "Deine GovTool-Anmeldung konnte nicht gespeichert werden",
     "signinFailedDescription": "Es wurde nichts gespeichert. Versuche es erneut oder fahre fort und signiere jedes Mal.",
     "verificationRequired": "Du bist ein DRep! Wir müssen deinen DRep-Schlüssel prüfen.",
-    "verificationFailed": "DRep-Prüfung fehlgeschlagen. Versuche es erneut."
+    "verificationFailed": "DRep-Prüfung fehlgeschlagen. Versuche es erneut.",
+    "heldBy1694": "Von 1694.io verwahrt"
   },
   "walletSession": {
     "title": "Du wurdest abgemeldet",

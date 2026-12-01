@@ -466,13 +466,14 @@
     "usernameFailedDescription": "GovTool không phản hồi và chưa lưu gì. Hãy thử lại.",
     "usernameRejectedDescription": "GovTool không chấp nhận tên người dùng này. Có thể tên đã được dùng; hãy chọn tên khác và thử lại.",
     "signinTitle": "Duy trì đăng nhập vào GovTool?",
-    "signinDescription": "1694.io có thể lưu phiên đăng nhập GovTool, để bạn không phải ký bằng khóa mỗi khi bình luận hoặc bỏ phiếu trong khảo sát.",
+    "signinDescription": "1694.io có thể lưu thông tin đăng nhập GovTool được mã hóa trên máy chủ trong phiên trình duyệt này. Đăng xuất hoặc đổi tài khoản ví sẽ xóa thông tin đó. Trình duyệt của bạn không bao giờ nhận thông tin xác thực GovTool.",
     "keepSignin": "Có, duy trì đăng nhập",
     "declineSignin": "Không, hỏi tôi mỗi lần",
     "signinFailedTitle": "Không thể lưu phiên đăng nhập GovTool của bạn",
     "signinFailedDescription": "Chưa lưu gì. Bạn có thể thử lại, hoặc tiếp tục và ký mỗi lần.",
     "verificationRequired": "Bạn là DRep! Chúng tôi cần xác minh khóa DRep của bạn.",
-    "verificationFailed": "Xác minh DRep thất bại. Vui lòng thử lại."
+    "verificationFailed": "Xác minh DRep thất bại. Vui lòng thử lại.",
+    "heldBy1694": "Do 1694.io lưu giữ"
   },
   "walletSession": {
     "title": "Bạn đã được đăng xuất",

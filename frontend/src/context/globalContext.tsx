@@ -151,7 +151,7 @@ interface UserInfo {
   }>;
   externalLogins: Partial<{
     [OAuthProviderType.GOVTOOLS]: {
-      jwt: string;
+      authenticated: boolean;
       expiresAt: Date;
       metadata: ExternalOAuthMetadata[OAuthProviderType.GOVTOOLS];
     };
@@ -258,9 +258,7 @@ export type ModalProps = {
   [ModalType.ACTION]: ActionModalProps;
   [ModalType.TRANSACTION]: TxnModalState;
   [ModalType.SAVE_JWT]: {
-    jwt: string;
-    refreshToken?: string;
-    stakeKeyBech32: string;
+    stakeKeyBech32?: string;
     expiresAt?: Date;
     metadata?: ExternalOAuthMetadata[OAuthProviderType.GOVTOOLS];
     hideCloseButton?: boolean;
@@ -291,8 +289,6 @@ interface ModalContextState {
 
   saveJwtModal: {
     isOpen: boolean;
-    jwt: string | null;
-    refreshToken?: string | null;
     stakeKeyBech32: string | null;
     expiresAt?: Date;
     metadata?: ExternalOAuthMetadata[OAuthProviderType.GOVTOOLS] | null;
@@ -350,8 +346,6 @@ const defaultModalState: ModalContextState = {
   },
   saveJwtModal: {
     isOpen: false,
-    jwt: null,
-    refreshToken: null,
     stakeKeyBech32: null,
     expiresAt: undefined,
     metadata: null,
@@ -389,7 +383,7 @@ const INITIAL_USER = {
   },
   externalLogins: {
     [OAuthProviderType.GOVTOOLS]: {
-      jwt: null,
+      authenticated: false,
       expiresAt: undefined,
       metadata: null,
     },
@@ -626,13 +620,13 @@ const AccountGlobalProvider: React.FC<
       oAuthProviders.forEach((provider) => {
         switch (provider.provider) {
           case OAuthProviderType.GOVTOOLS:
-            if (provider.accessToken) {
+            if (provider.authenticated) {
               setUser((prevUser) => ({
                 ...prevUser,
                 externalLogins: {
                   ...prevUser.externalLogins,
                   [OAuthProviderType.GOVTOOLS]: {
-                    jwt: provider.accessToken,
+                    authenticated: true,
                     expiresAt: provider.expiresAt,
                     metadata: provider.metadata,
                   },
@@ -1185,8 +1179,6 @@ const AccountGlobalProvider: React.FC<
               ...prev,
               saveJwtModal: {
                 isOpen: true,
-                jwt: saveJwtProps?.jwt || null,
-                refreshToken: saveJwtProps?.refreshToken || null,
                 stakeKeyBech32: saveJwtProps?.stakeKeyBech32 || null,
                 expiresAt: saveJwtProps?.expiresAt,
                 metadata: saveJwtProps?.metadata || null,
@@ -1399,14 +1391,12 @@ const AccountGlobalProvider: React.FC<
         </div>
       )}
 
-      {modalState.saveJwtModal.isOpen &&
-        modalState.saveJwtModal.jwt &&
-        modalState.saveJwtModal.stakeKeyBech32 && (
-          <SaveJwtModal
-            {...modalState.saveJwtModal}
-            onClose={() => closeModal(ModalType.SAVE_JWT)}
-          />
-        )}
+      {modalState.saveJwtModal.isOpen && (
+        <SaveJwtModal
+          {...modalState.saveJwtModal}
+          onClose={() => closeModal(ModalType.SAVE_JWT)}
+        />
+      )}
 
       {modalState.delegationResult && (
         <DelegationResult {...modalState.delegationResult} />

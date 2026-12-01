@@ -10,11 +10,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useOAuth } from '@/hooks/useOAuth';
 import { useGetNotesQuery } from '@/hooks/useGetNotesQuery';
 import { useGetDRepTimelineQuery } from '@/hooks/useGetDRepTimelineQuery';
-import { OAuthProviderType } from '@/models/oauth';
-import {
-  createOAuth,
-  getOAuthProviders,
-} from '@/services/requests/oAuthQueries';
+import { getOAuthProviders } from '@/services/requests/oAuthQueries';
 import { getNotes } from '@/services/requests/getNotes';
 import { getDRepTimeline } from '@/services/requests/getDRepTimeline';
 
@@ -62,41 +58,16 @@ afterEach(() => {
   vi.resetAllMocks();
 });
 
-test('OAuth retains its public loading flag and invalidates the same provider keys', async () => {
-  const { client, wrapper } = harness();
-  const invalidation = vi.spyOn(client, 'invalidateQueries');
+test('OAuth reads metadata for the cookie session without importing browser credentials', async () => {
+  const { wrapper } = harness();
   vi.mocked(getOAuthProviders).mockResolvedValue([]);
-  let resolveCreate: (value: unknown) => void = () => {};
-  vi.mocked(createOAuth).mockReturnValue(
-    new Promise((resolve) => {
-      resolveCreate = resolve;
-    }),
-  );
   const { result } = renderHook(() => useOAuth('stake_test'), { wrapper });
   await waitFor(() =>
     expect(result.current.isLoadingOAuthProviders).toBe(false),
   );
-  const payload = {
-    provider: OAuthProviderType.GOVTOOLS,
-    stakeKeyBech32: 'stake_test',
-    accessToken: 'synthetic-token',
-  };
-  let pending: Promise<unknown>;
-  act(() => {
-    pending = result.current.createOAuth(payload);
-  });
-  await waitFor(() => expect(result.current.isCreatingOAuth).toBe(true));
-  await act(async () => {
-    resolveCreate({ id: 1 });
-    await pending;
-  });
-  await waitFor(() => expect(result.current.isCreatingOAuth).toBe(false));
-  expect(invalidation).toHaveBeenCalledWith({
-    queryKey: ['oauth', 'providers', 'stake_test'],
-  });
-  expect(invalidation).toHaveBeenCalledWith({
-    queryKey: ['oauth', 'provider', 'stake_test', OAuthProviderType.GOVTOOLS],
-  });
+  expect(getOAuthProviders).toHaveBeenCalledWith();
+  expect(result.current).not.toHaveProperty('createOAuth');
+  expect(result.current).not.toHaveProperty('updateOAuth');
 });
 
 test('an enabled query reports loading until its first result arrives', async () => {
