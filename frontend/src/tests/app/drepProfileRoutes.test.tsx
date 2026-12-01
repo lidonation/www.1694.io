@@ -1,5 +1,8 @@
 import { render, screen } from '@testing-library/react';
-import { createTranslator } from 'next-intl';
+import { createTranslator, NextIntlClientProvider } from 'next-intl';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { notesPage } from '../fixtures/profileNotes';
+import { SERVER_NOTES_PAGES } from '@/services/requests/getProfileNotes';
 import { beforeEach, expect, test, vi } from 'vitest';
 import ProfileNotesPage, {
   generateMetadata as notesMetadata,
@@ -10,7 +13,6 @@ import { generateMetadata as votesMetadata } from '@/app/[locale]/dreps/[drepid]
 import { generateMetadata as delegatorsMetadata } from '@/app/[locale]/dreps/[drepid]/delegators/layout';
 import { ComingLater } from '@/components/layout/ComingLater';
 import type { PublicDRepResult } from '@/services/requests/getPublicDRep';
-import { expectNoAxeViolations } from '../components/ui/helpers';
 import en from '../../../messages/en.json';
 import de from '../../../messages/de.json';
 import sw from '../../../messages/sw.json';
@@ -22,7 +24,7 @@ import { generateMetadata as voterMetadata } from '@/app/[locale]/voters/[voterI
 const id = 'drep1y2200we9c904un36tzaearntzzl63snffuul9qsk0te4utqfkke0w';
 const m = vi.hoisted(() => ({
   lookup: vi.fn(),
-  notesRequest: vi.fn(),
+  profileNotesFetch: vi.fn(),
 }));
 vi.mock('next-intl/server', () => ({
   getTranslations: async ({
@@ -43,7 +45,12 @@ vi.mock('next-intl/server', () => ({
 vi.mock('@/services/requests/getPublicDRep', () => ({
   getPublicDRep: m.lookup,
 }));
-vi.mock('@/services/requests/getNotes', () => ({ getNotes: m.notesRequest }));
+vi.mock('@/services/requests/getProfileNotes', async (importOriginal) => ({
+  ...(await importOriginal<
+    typeof import('@/services/requests/getProfileNotes')
+  >()),
+  getProfileNotes: m.profileNotesFetch,
+}));
 vi.mock('@/app/[locale]/dreps/[drepid]/not-found', () => ({
   default: () => null,
 }));
@@ -53,7 +60,7 @@ vi.mock('@/components/dreps/profile/ProfileFrame', () => ({
 
 const found = (name: string | null = 'Ada Lovelace'): PublicDRepResult => ({
   status: 'found',
-  drep: { view: id, drep_name: name } as never,
+  drep: { view: id, drep_name: name, drep_id: 7 } as never,
 });
 const titled = (title: string) => ({ absolute: `${title} | 1694.io` });
 const params = (locale = 'en', drepid = id) =>
@@ -93,13 +100,13 @@ test('the canonical uses the record’s own ID, whatever form the address used',
   );
 });
 
-test('Notes has a real title and canonical but is not indexed', async () => {
+test('Notes is indexable with its own query-free canonical', async () => {
   const meta = await notesMetadata({ params: params() });
   expect(meta.title).toEqual(titled('Ada Lovelace – Notes'));
   expect(meta.alternates?.canonical).toBe(
     `https://www.1694.io/en/dreps/${id}/notes`,
   );
-  expect(meta.robots).toEqual({ index: false, follow: true });
+  expect(meta.robots).toEqual({ index: true, follow: true });
 });
 
 test.each([
@@ -134,30 +141,55 @@ test('an unnamed DRep profile is titled by its missing-name label and an automat
   ).toEqual(titled('Always Abstain – Timeline'));
 });
 
-test('the Notes tab is a coming-soon placeholder that names the DRep and requests no notes', async () => {
-  const { container } = render(await ProfileNotesPage({ params: params() }));
-  expect(screen.getByText('Coming soon')).toBeVisible();
+test('a shared Notes URL server-renders public excerpts and real links without session credentials', async () => {
+  m.profileNotesFetch
+    .mockResolvedValueOnce(notesPage(23, 10, '14'))
+    .mockResolvedValueOnce(notesPage(13, 10, '4'));
+  const content = await ProfileNotesPage({
+    params: params(),
+    searchParams: Promise.resolve({ page: '2' }),
+  });
+  const tree = (
+    <NextIntlClientProvider locale="en" timeZone="UTC" messages={en}>
+      {content}
+    </NextIntlClientProvider>
+  );
+  const html = renderToStaticMarkup(tree);
+  expect(html).toContain('A plain-language explanation of the vote.');
+  expect(html).toContain('Ada Lovelace');
+  expect(html).not.toMatch(/Coming soon|Note 3</);
+  expect(html).toContain(`href="/en/dreps/${id}/notes?page=3"`);
   expect(
-    screen.getByRole('heading', { level: 3, name: 'Notes' }),
-  ).toBeVisible();
-  expect(
-    screen.getByText(
-      'Ada Lovelace’s notes will be listed here. Their votes and delegation changes are on the Timeline.',
-    ),
-  ).toBeVisible();
+    m.profileNotesFetch.mock.calls.map(([profile, cursor, credentials]) => [
+      profile,
+      cursor,
+      credentials,
+    ]),
+  ).toEqual([
+    [7, null, 'omit'],
+    [7, '14', 'omit'],
+  ]);
+  const { container } = render(tree);
+  expect(screen.getAllByRole('article')).toHaveLength(20);
   expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
-  expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
-  expect(screen.queryByRole('link')).not.toBeInTheDocument();
-  expect(container.textContent).not.toMatch(/\d/);
-  expect(m.notesRequest).not.toHaveBeenCalled();
-  await expectNoAxeViolations(container);
+  expect(container).not.toHaveTextContent('Coming soon');
 });
 
-test('the placeholder still renders when the record could not be read', async () => {
-  m.lookup.mockResolvedValue({ status: 'failed' });
-  render(await ProfileNotesPage({ params: params('de') }));
-  expect(screen.getByText('Demnächst verfügbar')).toBeVisible();
-  expect(screen.getByText(/drep1y2200…fkke0w/)).toBeVisible();
+test('a deep ?page= value seeds a bounded number of pages on the server', async () => {
+  m.profileNotesFetch.mockImplementation(
+    async (_profile: number, cursor: string | null) =>
+      notesPage(
+        cursor ? Number(cursor) - 1 : 2000,
+        10,
+        String(cursor ? Number(cursor) - 10 : 1990),
+        5000,
+      ),
+  );
+  await ProfileNotesPage({
+    params: params(),
+    searchParams: Promise.resolve({ page: '9999' }),
+  });
+  expect(m.profileNotesFetch).toHaveBeenCalledTimes(SERVER_NOTES_PAGES);
 });
 
 test('the embedded placeholder has no trail or home button of its own', () => {

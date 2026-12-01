@@ -91,6 +91,7 @@ export class NoteRepository extends Repository<Note> {
         'note.visibility AS visibility',
         'note."createdAt" AS "createdAt"',
         'note."updatedAt" AS "updatedAt"',
+        'note."editedAt" AS "editedAt"',
       ])
       .andWhere('note."drepId"=:profileDrepId', { profileDrepId: drepId });
     const sql = PROFILE_NOTES_SQL.replace(':visibleQuery', () =>

@@ -850,9 +850,7 @@
     },
     "back": "Quay lại danh sách DRep",
     "metaTitle": "{name} – {tab}",
-    "couldNotLoad": "Không thể tải hồ sơ này",
-    "notesBadge": "Sắp ra mắt",
-    "notesSoon": "Ghi chú của {name} sẽ được liệt kê tại đây. Phiếu bầu và thay đổi ủy quyền của họ có trong Dòng thời gian."
+    "couldNotLoad": "Không thể tải hồ sơ này"
   },
   "profileEdit": {
     "title": "Chỉnh sửa hồ sơ",

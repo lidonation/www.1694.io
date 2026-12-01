@@ -20,10 +20,8 @@ export const loadPublicDRep = cache(getPublicDRep);
 const branded = (title: string) => ({ absolute: siteTitle(title) });
 
 /**
- * Profile, Timeline, Votes and Delegators are separate indexable pages with
- * their own canonical. The canonical carries no query, so a Delegators page or
- * sort order points at the bare tab. Notes is not indexed until it has content,
- * and neither is a profile the server could not confirm.
+ * Profile tabs are separate indexable pages with query-free canonicals.
+ * A profile the server could not confirm is never indexed.
  */
 export async function profileTabMetadata(
   params: ProfileRouteParams,
@@ -84,7 +82,6 @@ export async function profileTabMetadata(
     ...publicRouteMetadata(
       locale,
       profileTabPath(result.drep.view || drepid, tab),
-      { query: '', indexable: tab !== 'notes' },
     ),
   };
 }

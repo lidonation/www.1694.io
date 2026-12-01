@@ -850,9 +850,7 @@
     },
     "back": "Zurück zu den DReps",
     "metaTitle": "{name} – {tab}",
-    "couldNotLoad": "Dieses Profil konnte nicht geladen werden",
-    "notesBadge": "Demnächst verfügbar",
-    "notesSoon": "Die Notizen von {name} werden hier aufgelistet. Abstimmungen und Delegationsänderungen stehen in der Zeitleiste."
+    "couldNotLoad": "Dieses Profil konnte nicht geladen werden"
   },
   "profileEdit": {
     "title": "Profil bearbeiten",

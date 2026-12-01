@@ -37,28 +37,18 @@ describe('Profile frame (#304)', () => {
     cy.location('pathname').should('eq', profile);
   });
 
-  it('opens Notes as a coming-soon page inside the frame without asking for notes', () => {
-    const noteRequests: string[] = [];
-    cy.intercept({ url: /\/api\/.*notes?(\/|\?|$)/i }, (request) => {
-      noteRequests.push(request.url);
-    });
+  it('opens the Notes list inside the frame at desktop and mobile widths', () => {
     cy.viewport(1280, 900);
     cy.visit(profile);
     links().contains('Notes').should('have.text', 'Notes').click();
     cy.location('pathname').should('eq', `${profile}/notes`);
     frame();
     current().should('have.text', 'Notes');
-    cy.get('[data-coming-later]').within(() => {
-      cy.contains('Coming soon').should('be.visible');
-      cy.get('h3').should('have.text', 'Notes').and('be.visible');
-      cy.contains(
-        'Ada Lovelace’s notes will be listed here. Their votes and delegation changes are on the Timeline.',
-      ).should('be.visible');
-    });
-    cy.get('head meta[name="robots"]')
-      .should('have.attr', 'content')
-      .and('include', 'noindex');
-    cy.then(() => expect(noteRequests).to.deep.eq([]));
+    cy.contains('Notes are written by this DRep on 1694.io.').should(
+      'be.visible',
+    );
+    cy.get('article[id^="note-card-"]').should('have.length', 10);
+    cy.get('[data-coming-later]').should('not.exist');
 
     cy.viewport(375, 812);
     cy.visit(profile);
@@ -70,7 +60,98 @@ describe('Profile frame (#304)', () => {
     cy.contains('[role="menuitemradio"]', 'Notes').click();
     cy.location('pathname').should('eq', `${profile}/notes`);
     cy.contains('button', 'Section: Notes').should('be.visible');
-    cy.get('[data-coming-later]').should('be.visible');
+    cy.get('article[id^="note-card-"]').should('have.length', 10);
+  });
+
+  it('keeps cumulative paging in the address and restores it after a reload or Back', () => {
+    const notes = `${profile}/notes`;
+    cy.viewport(1280, 900);
+    cy.visit(`${notes}?page=2`);
+    cy.get('article[id^="note-card-"]').should('have.length', 20);
+    cy.reload();
+    cy.get('article[id^="note-card-"]').should('have.length', 20);
+    cy.intercept({
+      method: 'GET',
+      pathname: '/api/notes/drep/7',
+      query: { cursor: '4' },
+    }).as('olderNotes');
+    cy.contains('a', 'Show older notes').click();
+    cy.wait('@olderNotes').its('response.statusCode').should('eq', 200);
+    cy.location('search').should('eq', '?page=3');
+    cy.get('article[id^="note-card-"]').should('have.length', 23);
+    cy.focused().should('have.attr', 'id', 'note-card-3');
+    cy.contains('a', 'Show older notes').should('not.exist');
+    cy.get('#note-card-3').contains('a', 'Read note').click();
+    cy.location('pathname').should('eq', `${notes}/3`);
+    cy.go('back');
+    cy.location('search').should('eq', '?page=3');
+    cy.get('article[id^="note-card-"]').should('have.length', 23);
+    cy.focused().should('have.attr', 'id', 'note-card-3');
+    cy.visit(`${notes}?page=99`);
+    cy.get('article[id^="note-card-"]').should('have.length', 23);
+  });
+
+  it('holds the sidebar at either edge on desktop and keeps list-first reading order at every width', () => {
+    const notes = `${profile}/notes?page=2`;
+    const about = () => cy.contains('button', 'About notes');
+    const sidebar = () => about().closest('aside');
+    cy.viewport(1280, 1050);
+    cy.visit(notes, {
+      onBeforeLoad(win) {
+        win.localStorage.setItem(
+          '1694.preferences',
+          JSON.stringify({ v: 1, theme: 'light' }),
+        );
+      },
+    });
+    cy.window().its('innerHeight').should('eq', 1050);
+    about().click().should('have.attr', 'aria-expanded', 'true');
+    about().click().should('have.attr', 'aria-expanded', 'false');
+    cy.scrollTo(0, 1500, { duration: 100 });
+    cy.window().its('scrollY').should('be.closeTo', 1500, 2);
+    sidebar().should(($aside) => {
+      expect($aside[0].getBoundingClientRect().top).to.be.closeTo(24, 2);
+    });
+    cy.scrollTo('bottom');
+    sidebar().should(($aside) => {
+      const footer = $aside[0].ownerDocument.querySelector('footer')!;
+      expect($aside[0].getBoundingClientRect().bottom).to.be.at.most(
+        footer.getBoundingClientRect().top,
+      );
+    });
+    cy.viewport(1280, 480);
+    cy.scrollTo('top');
+    about().focus();
+    cy.press(Cypress.Keyboard.Keys.ENTER);
+    about().should('have.attr', 'aria-expanded', 'true');
+    cy.scrollTo(0, 2000);
+    sidebar().should(($aside) => {
+      const node = $aside[0];
+      expect(node.getBoundingClientRect().bottom).to.be.closeTo(456, 2);
+      expect(node.scrollHeight).to.equal(node.clientHeight);
+    });
+    cy.scrollTo('top');
+    about().should('be.visible');
+    cy.press(Cypress.Keyboard.Keys.SPACE);
+    about().should('have.attr', 'aria-expanded', 'false');
+    about().blur();
+    for (const width of [1280, 768, 375]) {
+      cy.viewport(width, 900);
+      sidebar().should(($aside) => {
+        const node = $aside[0];
+        const doc = node.ownerDocument;
+        const older = doc.querySelector('a[href$="notes?page=3"]')!;
+        expect(doc.documentElement.scrollWidth).to.be.at.most(width + 1);
+        expect(
+          older.compareDocumentPosition(node) &
+            Node.DOCUMENT_POSITION_FOLLOWING,
+        ).not.to.eq(0);
+        expect(doc.defaultView!.getComputedStyle(node).position).to.eq(
+          width >= 1024 ? 'sticky' : 'static',
+        );
+      });
+    }
+    cy.screenshot('profile-notes-375-light');
   });
 
   it('goes back to the list view this tab left, or to the plain directory', () => {
