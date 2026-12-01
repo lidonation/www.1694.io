@@ -1,0 +1,44 @@
+import { expect, test, vi } from 'vitest';
+import { publicSitemapInventory, sitemapOrigin } from '@/lib/sitemapInventory';
+import { getDirectoryPage } from '@/services/requests/getDirectoryPage';
+import { getPublicDRep } from '@/services/requests/getPublicDRep';
+
+vi.mock('next/cache', () => ({ unstable_cache: (fn: unknown) => fn }));
+vi.mock('@/services/requests/getDirectoryPage', () => ({
+  getDirectoryPage: vi.fn(async () => ({
+    data: [],
+    totalItems: 0,
+    totalPages: 0,
+    currentPage: 1,
+  })),
+}));
+vi.mock('@/services/requests/getPublicDRep', () => ({
+  getPublicDRep: vi.fn(),
+}));
+
+test('cold requests coalesce and retry after rejection without reading session data', async () => {
+  const origin = sitemapOrigin();
+  expect(origin).toBe('https://www.1694.io');
+  const first = publicSitemapInventory(origin);
+  expect(publicSitemapInventory(origin)).toBe(first);
+  expect(await first).toHaveLength(19);
+  expect(getDirectoryPage).toHaveBeenCalledTimes(1);
+  expect(getPublicDRep).not.toHaveBeenCalled();
+  expect(vi.mocked(getDirectoryPage).mock.calls[0][0]).toMatchObject({
+    page: 1,
+    query: '',
+    sort: 'voting_power',
+    order: 'desc',
+  });
+  vi.mocked(getDirectoryPage).mockResolvedValueOnce(null);
+  await expect(publicSitemapInventory(origin)).rejects.toThrow();
+  expect(await publicSitemapInventory(origin)).toHaveLength(19);
+});
+
+test('the sitemap origin is the shared validated canonical origin', () => {
+  vi.stubEnv('SITE_ORIGIN', 'https://staging.example.org/');
+  expect(sitemapOrigin()).toBe('https://staging.example.org');
+  vi.stubEnv('SITE_ORIGIN', 'http://www.1694.io');
+  expect(() => sitemapOrigin()).toThrow('SITE_ORIGIN');
+  vi.unstubAllEnvs();
+});
