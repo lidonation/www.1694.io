@@ -3,12 +3,15 @@ import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { bareRoutePatterns, isBarePagePath } from '@/i18n/bareRoutes';
 
+// Production page files (next.config pageExtensions without dev.tsx).
+const pageFile = /^page\.(tsx|ts|jsx|js)$/;
+
 // Fail when a new page would otherwise silently become a bare-address 404.
 function pages(directory: string, prefix = ''): string[] {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
     if (entry.isDirectory())
       return pages(join(directory, entry.name), `${prefix}/${entry.name}`);
-    return entry.name === 'page.tsx' ? [prefix || '/'] : [];
+    return pageFile.test(entry.name) ? [prefix || '/'] : [];
   });
 }
 
@@ -20,6 +23,18 @@ describe('bare page route contract', () => {
         .sort(),
     );
   });
+  test.each(['page.tsx', 'page.ts', 'page.jsx', 'page.js'])(
+    'counts %s as a production page',
+    (name) => {
+      expect(pageFile.test(name)).toBe(true);
+    },
+  );
+  test.each(['page.dev.tsx', 'layout.tsx', 'page.tsx.snap'])(
+    'does not count %s as a production page',
+    (name) => {
+      expect(pageFile.test(name)).toBe(false);
+    },
+  );
   test.each([
     '/',
     '/dreps',
