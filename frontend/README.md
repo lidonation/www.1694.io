@@ -615,7 +615,7 @@ when adapting the fixture):
 
 ```sh
 NEXT_PUBLIC_BASE_URL_API=http://127.0.0.1:19460/api NEXT_PUBLIC_NETWORK_ID=0 pnpm build
-CHROME_BIN=/path/to/chrome node scripts/test-home-snapshot.mjs
+CHROME_BIN=/path/to/chrome pnpm test:home-snapshot-browser
 ```
 
 The fixture checks anonymous script-stripped HTML, fresh/partial/stale/down

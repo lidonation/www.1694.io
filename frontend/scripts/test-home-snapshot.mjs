@@ -231,7 +231,6 @@ try {
     dom.window.close();
   }
   mode = 'stale';
-  count = 812;
   const before = requests.length;
   await call('Page.navigate', { url: 'http://127.0.0.1:19461/en' });
   await until(
@@ -269,7 +268,6 @@ try {
     'public loads never forwarded visitor credentials',
   );
   const timings = [];
-  mode = 'fresh';
   count = 812;
   // Compare cold browser caches with both server processes already warm.
   await fetch('http://127.0.0.1:19461/en').then((r) => r.arrayBuffer());
