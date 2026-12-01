@@ -13,6 +13,8 @@ This document tracks the iterative loops of Spec-Driven Development for the 1694
 - **Bare locale outcomes (#429)**: Non-indexable cookie-free chooser for known paths, real missing-route/profile statuses and production response/browser regressions implemented for release review. Not deployed. See [localization contract](localization.md#missing-routes-and-maintenance-429).
 
 - **Weblate running-site screenshots (#463)**: Capture-only formatter recording, paired English fixture screenshots, rerun-safe API synchronization and a protected manual release job implemented for review. Live upload awaits the #461 component and masked/protected CI token. Not deployed. See [capture contract](implementation/463-weblate-screenshots.md).
+- **Production sitemap (#431)**: Bounded anonymous public inventory, production-only serving, origin robots reference and read-only edge/destination checker. #430 canonical policy is on the release branch; production/Cloudflare rollout acceptance remains pending. Not deployed. See [operation contract](implementation/431-production-sitemap.md).
+
 - **Preview indexing (#428)**: Environment-scoped public response headers for Gateway and legacy ingress are implemented for release review. Production retains per-page exclusions; live deployment SHA and HTTP smoke evidence remain rollout gates. See [policy contract](specs/preview-indexing.md).
 
 - **Automatic Impact actions (#457)**: Read-only counted-action rows, shared cast/count pagination, separate option summary and null vote provenance implemented for release review. UI adoption/strings remain #333 and governance/live checks remain #466/#455. Not deployed. See [integration record](implementation/457-automatic-impact-actions.md).

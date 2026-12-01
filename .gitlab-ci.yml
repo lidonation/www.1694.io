@@ -498,6 +498,7 @@ test_shared_gateway:
     - python3 ci/tests/browser-ci.test.py
     - python3 ci/tests/image-builds.test.py
     - python3 ci/tests/frontend-checks.test.py
+    - python3 ci/tests/sitemap-check.test.py
     - python3 ci/tests/weblate-screenshots.test.py
     - python3 ci/tests/cardano-fallback.test.py
     - python3 ci/tests/chart-search-indexing.test.py
