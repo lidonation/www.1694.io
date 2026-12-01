@@ -12,6 +12,8 @@ changes.
 
 ### Added
 
+- Retain partial Preview Phase 8 verification evidence and explicit release blockers for voting records, tallies, Impact and handoff destinations (#466). No application behavior change or release-acceptance claim.
+
 - Share trusted-origin canonicals, localized Home/About/CIP metadata and verified route-language alternates; preserve directory pagination and noindex filter variants (#430).
 - Copy an owner’s note into a vote rationale with private-source acknowledgement, owner-only reads, paged choices and independent metadata publishing (#335).
 

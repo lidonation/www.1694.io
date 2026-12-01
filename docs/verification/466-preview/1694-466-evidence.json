@@ -1,0 +1,726 @@
+{
+ "schema": "1694-337-evidence/1",
+ "ticket": 337,
+ "builds": {
+  "preview": "5de57c5cd8e934902fecc94c20d160a6de390358",
+  "mainnet": null
+ },
+ "recordedBy": "Q: scripted/source and Chromium verification; no human governance sign-off",
+ "exportedAt": "2026-12-01T16:55:01.294Z",
+ "cells": [
+  {
+   "id": "ENV-1",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #466 scope; not executed in this export. Mainnet belongs to #467; other checks belong to #337/#464/#465. Do not overwrite another ticket's evidence with these defaults.",
+   "method": "http",
+   "prerequisites": []
+  },
+  {
+   "id": "ENV-1",
+   "network": "mainnet",
+   "status": "blocked",
+   "evidence": "Outside #466 scope; not executed in this export. Mainnet belongs to #467; other checks belong to #337/#464/#465. Do not overwrite another ticket's evidence with these defaults.",
+   "method": "http",
+   "prerequisites": []
+  },
+  {
+   "id": "ENV-2",
+   "network": "mainnet",
+   "status": "blocked",
+   "evidence": "Outside #466 scope; not executed in this export. Mainnet belongs to #467; other checks belong to #337/#464/#465. Do not overwrite another ticket's evidence with these defaults.",
+   "method": "review",
+   "prerequisites": []
+  },
+  {
+   "id": "VOT-1",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #466 scope; not executed in this export. Mainnet belongs to #467; other checks belong to #337/#464/#465. Do not overwrite another ticket's evidence with these defaults.",
+   "method": "auto",
+   "prerequisites": [
+    319,
+    331
+   ]
+  },
+  {
+   "id": "VOT-1",
+   "network": "mainnet",
+   "status": "blocked",
+   "evidence": "Outside #466 scope; not executed in this export. Mainnet belongs to #467; other checks belong to #337/#464/#465. Do not overwrite another ticket's evidence with these defaults.",
+   "method": "auto",
+   "prerequisites": [
+    319,
+    331
+   ]
+  },
+  {
+   "id": "VOT-2",
+   "network": "preview",
+   "status": "blocked",
+   "evidence": "Five cast sets match GovTool (43/0/0/0/1). All five return registration_unavailable, so missed rows, closed totals and pre-registration expiry exclusion are not verified. See observations.json votes and HTML Voting record.",
+   "method": "hand",
+   "prerequisites": [
+    319,
+    331
+   ]
+  },
+  {
+   "id": "VOT-2",
+   "network": "mainnet",
+   "status": "blocked",
+   "evidence": "Outside #466 scope; not executed in this export. Mainnet belongs to #467; other checks belong to #337/#464/#465. Do not overwrite another ticket's evidence with these defaults.",
+   "method": "hand",
+   "prerequisites": [
+    319,
+    331
+   ]
+  },
+  {
+   "id": "VOT-3",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #466 scope; not executed in this export. Mainnet belongs to #467; other checks belong to #337/#464/#465. Do not overwrite another ticket's evidence with these defaults.",
+   "method": "fault",
+   "prerequisites": [
+    332,
+    452
+   ]
+  },
+  {
+   "id": "VOT-4",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #466 scope; not executed in this export. Mainnet belongs to #467; other checks belong to #337/#464/#465. Do not overwrite another ticket's evidence with these defaults.",
+   "method": "fault",
+   "prerequisites": [
+    332,
+    452
+   ]
+  },
+  {
+   "id": "VOT-5",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #466 scope; not executed in this export. Mainnet belongs to #467; other checks belong to #337/#464/#465. Do not overwrite another ticket's evidence with these defaults.",
+   "method": "http",
+   "prerequisites": [
+    331,
+    332
+   ]
+  },
+  {
+   "id": "VOT-5",
+   "network": "mainnet",
+   "status": "blocked",
+   "evidence": "Outside #466 scope; not executed in this export. Mainnet belongs to #467; other checks belong to #337/#464/#465. Do not overwrite another ticket's evidence with these defaults.",
+   "method": "http",
+   "prerequisites": [
+    331,
+    332
+   ]
+  },
+  {
+   "id": "VOT-6",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #466 scope; not executed in this export. Mainnet belongs to #467; other checks belong to #337/#464/#465. Do not overwrite another ticket's evidence with these defaults.",
+   "method": "auto",
+   "prerequisites": [
+    329,
+    331,
+    452
+   ]
+  },
+  {
+   "id": "VOT-7",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #466 scope; not executed in this export. Mainnet belongs to #467; other checks belong to #337/#464/#465. Do not overwrite another ticket's evidence with these defaults.",
+   "method": "auto",
+   "prerequisites": [
+    331
+   ]
+  },
+  {
+   "id": "VOT-8",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #466 scope; not executed in this export. Mainnet belongs to #467; other checks belong to #337/#464/#465. Do not overwrite another ticket's evidence with these defaults.",
+   "method": "auto",
+   "prerequisites": [
+    331,
+    334
+   ]
+  },
+  {
+   "id": "VOT-8",
+   "network": "mainnet",
+   "status": "blocked",
+   "evidence": "Outside #466 scope; not executed in this export. Mainnet belongs to #467; other checks belong to #337/#464/#465. Do not overwrite another ticket's evidence with these defaults.",
+   "method": "auto",
+   "prerequisites": [
+    331,
+    334
+   ]
+  },
+  {
+   "id": "TAL-1",
+   "network": "preview",
+   "status": "blocked",
+   "evidence": "Seven types plus ordinary/security parameter, bootstrap info and open samples captured. Bodies match spec. Site percentages/committee counts unavailable; no numeric three-way pass. See observations.json tallies.",
+   "method": "hand",
+   "prerequisites": [
+    320,
+    328,
+    331,
+    438,
+    440,
+    441,
+    442
+   ]
+  },
+  {
+   "id": "TAL-1",
+   "network": "mainnet",
+   "status": "blocked",
+   "evidence": "Outside #466 scope; not executed in this export. Mainnet belongs to #467; other checks belong to #337/#464/#465. Do not overwrite another ticket's evidence with these defaults.",
+   "method": "hand",
+   "prerequisites": [
+    320,
+    328,
+    331,
+    438,
+    440,
+    441,
+    442
+   ]
+  },
+  {
+   "id": "TAL-2",
+   "network": "preview",
+   "status": "blocked",
+   "evidence": "Only first closed-action reading retained at chain epoch 1498. No reading 24 hours later or confirmed changed delegation. Null percentages are not numeric stability proof.",
+   "method": "hand",
+   "prerequisites": [
+    320,
+    328,
+    331
+   ]
+  },
+  {
+   "id": "TAL-2",
+   "network": "mainnet",
+   "status": "blocked",
+   "evidence": "Outside #466 scope; not executed in this export. Mainnet belongs to #467; other checks belong to #337/#464/#465. Do not overwrite another ticket's evidence with these defaults.",
+   "method": "hand",
+   "prerequisites": [
+    320,
+    328,
+    331
+   ]
+  },
+  {
+   "id": "TAL-3",
+   "network": "preview",
+   "status": "blocked",
+   "evidence": "Governance reviewer not assigned; all three questions still open as of 2026-12-01. Release note explicitly retains this status. No human sign-off claimed.",
+   "method": "review",
+   "prerequisites": [
+    320,
+    322
+   ]
+  },
+  {
+   "id": "TAL-3",
+   "network": "mainnet",
+   "status": "blocked",
+   "evidence": "Outside #466 scope; not executed in this export. Mainnet belongs to #467; other checks belong to #337/#464/#465. Do not overwrite another ticket's evidence with these defaults.",
+   "method": "review",
+   "prerequisites": [
+    320,
+    322
+   ]
+  },
+  {
+   "id": "TL-1",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #466 scope; not executed in this export. Mainnet belongs to #467; other checks belong to #337/#464/#465. Do not overwrite another ticket's evidence with these defaults.",
+   "method": "wallet",
+   "prerequisites": [
+    321,
+    329
+   ]
+  },
+  {
+   "id": "TL-2",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #466 scope; not executed in this export. Mainnet belongs to #467; other checks belong to #337/#464/#465. Do not overwrite another ticket's evidence with these defaults.",
+   "method": "manual",
+   "prerequisites": [
+    329,
+    448
+   ]
+  },
+  {
+   "id": "TL-3",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #466 scope; not executed in this export. Mainnet belongs to #467; other checks belong to #337/#464/#465. Do not overwrite another ticket's evidence with these defaults.",
+   "method": "wallet",
+   "prerequisites": [
+    321,
+    329,
+    444
+   ]
+  },
+  {
+   "id": "TL-4",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #466 scope; not executed in this export. Mainnet belongs to #467; other checks belong to #337/#464/#465. Do not overwrite another ticket's evidence with these defaults.",
+   "method": "fault",
+   "prerequisites": [
+    330
+   ]
+  },
+  {
+   "id": "IMP-1",
+   "network": "preview",
+   "status": "blocked",
+   "evidence": "Mover current delegation confirmed by Koios, but site periods empty and history observed/unverified. No independently reconstructed change fixture or per-row chain comparison.",
+   "method": "hand",
+   "prerequisites": [
+    322,
+    333,
+    455
+   ]
+  },
+  {
+   "id": "IMP-1",
+   "network": "mainnet",
+   "status": "blocked",
+   "evidence": "Outside #466 scope; not executed in this export. Mainnet belongs to #467; other checks belong to #337/#464/#465. Do not overwrite another ticket's evidence with these defaults.",
+   "method": "hand",
+   "prerequisites": [
+    322,
+    333,
+    455
+   ]
+  },
+  {
+   "id": "IMP-2",
+   "network": "preview",
+   "status": "blocked",
+   "evidence": "Mover aggregates null with delegation_history_unavailable. No hand count, filter reconciliation, cross-change withdrawal or never-ratified/automatic case pass.",
+   "method": "hand",
+   "prerequisites": [
+    333,
+    456,
+    457
+   ]
+  },
+  {
+   "id": "IMP-3",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #466 scope; not executed in this export. Mainnet belongs to #467; other checks belong to #337/#464/#465. Do not overwrite another ticket's evidence with these defaults.",
+   "method": "auto",
+   "prerequisites": [
+    333,
+    455,
+    457
+   ]
+  },
+  {
+   "id": "IMP-4",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #466 scope; not executed in this export. Mainnet belongs to #467; other checks belong to #337/#464/#465. Do not overwrite another ticket's evidence with these defaults.",
+   "method": "auto",
+   "prerequisites": [
+    333,
+    336
+   ]
+  },
+  {
+   "id": "LNK-1",
+   "network": "preview",
+   "status": "fail",
+   "evidence": "24 destination cells recorded, 14 unique URLs. Cardanoscan challenge blocked 3; recent DRep not found on Cexplorer; registration wallet gate unverified. Common URLs reused and preference UI not fully exercised. See HTML 24-cell table.",
+   "method": "manual",
+   "prerequisites": [
+    324,
+    327
+   ]
+  },
+  {
+   "id": "LNK-1",
+   "network": "mainnet",
+   "status": "blocked",
+   "evidence": "Outside #466 scope; not executed in this export. Mainnet belongs to #467; other checks belong to #337/#464/#465. Do not overwrite another ticket's evidence with these defaults.",
+   "method": "manual",
+   "prerequisites": [
+    324,
+    327
+   ]
+  },
+  {
+   "id": "LNK-2",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #466 scope; not executed in this export. Mainnet belongs to #467; other checks belong to #337/#464/#465. Do not overwrite another ticket's evidence with these defaults.",
+   "method": "auto",
+   "prerequisites": [
+    324
+   ]
+  },
+  {
+   "id": "LNK-2",
+   "network": "mainnet",
+   "status": "blocked",
+   "evidence": "Outside #466 scope; not executed in this export. Mainnet belongs to #467; other checks belong to #337/#464/#465. Do not overwrite another ticket's evidence with these defaults.",
+   "method": "auto",
+   "prerequisites": [
+    324
+   ]
+  },
+  {
+   "id": "LNK-3",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #466 scope; not executed in this export. Mainnet belongs to #467; other checks belong to #337/#464/#465. Do not overwrite another ticket's evidence with these defaults.",
+   "method": "auto",
+   "prerequisites": [
+    324,
+    327
+   ]
+  },
+  {
+   "id": "LNK-4",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #466 scope; not executed in this export. Mainnet belongs to #467; other checks belong to #337/#464/#465. Do not overwrite another ticket's evidence with these defaults.",
+   "method": "auto",
+   "prerequisites": [
+    323,
+    324,
+    325,
+    327
+   ]
+  },
+  {
+   "id": "LNK-5",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #466 scope; not executed in this export. Mainnet belongs to #467; other checks belong to #337/#464/#465. Do not overwrite another ticket's evidence with these defaults.",
+   "method": "auto",
+   "prerequisites": [
+    324,
+    327
+   ]
+  },
+  {
+   "id": "RAT-1",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #466 scope; not executed in this export. Mainnet belongs to #467; other checks belong to #337/#464/#465. Do not overwrite another ticket's evidence with these defaults.",
+   "method": "wallet",
+   "prerequisites": [
+    331,
+    334
+   ]
+  },
+  {
+   "id": "RAT-2",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #466 scope; not executed in this export. Mainnet belongs to #467; other checks belong to #337/#464/#465. Do not overwrite another ticket's evidence with these defaults.",
+   "method": "wallet",
+   "prerequisites": [
+    334
+   ]
+  },
+  {
+   "id": "RAT-3",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #466 scope; not executed in this export. Mainnet belongs to #467; other checks belong to #337/#464/#465. Do not overwrite another ticket's evidence with these defaults.",
+   "method": "auto",
+   "prerequisites": [
+    334,
+    335
+   ]
+  },
+  {
+   "id": "RAT-4",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #466 scope; not executed in this export. Mainnet belongs to #467; other checks belong to #337/#464/#465. Do not overwrite another ticket's evidence with these defaults.",
+   "method": "wallet",
+   "prerequisites": [
+    335
+   ]
+  },
+  {
+   "id": "PRF-1",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #466 scope; not executed in this export. Mainnet belongs to #467; other checks belong to #337/#464/#465. Do not overwrite another ticket's evidence with these defaults.",
+   "method": "auto",
+   "prerequisites": [
+    323,
+    325
+   ]
+  },
+  {
+   "id": "PRF-1",
+   "network": "mainnet",
+   "status": "blocked",
+   "evidence": "Outside #466 scope; not executed in this export. Mainnet belongs to #467; other checks belong to #337/#464/#465. Do not overwrite another ticket's evidence with these defaults.",
+   "method": "auto",
+   "prerequisites": [
+    323,
+    325
+   ]
+  },
+  {
+   "id": "PRF-2",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #466 scope; not executed in this export. Mainnet belongs to #467; other checks belong to #337/#464/#465. Do not overwrite another ticket's evidence with these defaults.",
+   "method": "auto",
+   "prerequisites": [
+    323,
+    325
+   ]
+  },
+  {
+   "id": "PRF-3",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #466 scope; not executed in this export. Mainnet belongs to #467; other checks belong to #337/#464/#465. Do not overwrite another ticket's evidence with these defaults.",
+   "method": "auto",
+   "prerequisites": [
+    323,
+    325
+   ]
+  },
+  {
+   "id": "PRF-4",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #466 scope; not executed in this export. Mainnet belongs to #467; other checks belong to #337/#464/#465. Do not overwrite another ticket's evidence with these defaults.",
+   "method": "auto",
+   "prerequisites": [
+    323,
+    325
+   ]
+  },
+  {
+   "id": "PRF-5",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #466 scope; not executed in this export. Mainnet belongs to #467; other checks belong to #337/#464/#465. Do not overwrite another ticket's evidence with these defaults.",
+   "method": "auto",
+   "prerequisites": [
+    323,
+    325
+   ]
+  },
+  {
+   "id": "PRF-6",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #466 scope; not executed in this export. Mainnet belongs to #467; other checks belong to #337/#464/#465. Do not overwrite another ticket's evidence with these defaults.",
+   "method": "auto",
+   "prerequisites": [
+    325
+   ]
+  },
+  {
+   "id": "PRF-7",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #466 scope; not executed in this export. Mainnet belongs to #467; other checks belong to #337/#464/#465. Do not overwrite another ticket's evidence with these defaults.",
+   "method": "auto",
+   "prerequisites": [
+    323,
+    326,
+    334
+   ]
+  },
+  {
+   "id": "A11Y-1",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #466 scope; not executed in this export. Mainnet belongs to #467; other checks belong to #337/#464/#465. Do not overwrite another ticket's evidence with these defaults.",
+   "method": "sr",
+   "prerequisites": [
+    330,
+    331,
+    332,
+    333,
+    334
+   ]
+  },
+  {
+   "id": "A11Y-2",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #466 scope; not executed in this export. Mainnet belongs to #467; other checks belong to #337/#464/#465. Do not overwrite another ticket's evidence with these defaults.",
+   "method": "auto",
+   "prerequisites": [
+    330,
+    331,
+    332,
+    333,
+    334
+   ]
+  },
+  {
+   "id": "A11Y-3",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #466 scope; not executed in this export. Mainnet belongs to #467; other checks belong to #337/#464/#465. Do not overwrite another ticket's evidence with these defaults.",
+   "method": "auto",
+   "prerequisites": [
+    330,
+    331,
+    332,
+    333,
+    334
+   ]
+  },
+  {
+   "id": "A11Y-3",
+   "network": "mainnet",
+   "status": "blocked",
+   "evidence": "Outside #466 scope; not executed in this export. Mainnet belongs to #467; other checks belong to #337/#464/#465. Do not overwrite another ticket's evidence with these defaults.",
+   "method": "auto",
+   "prerequisites": [
+    330,
+    331,
+    332,
+    333,
+    334
+   ]
+  },
+  {
+   "id": "A11Y-4",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #466 scope; not executed in this export. Mainnet belongs to #467; other checks belong to #337/#464/#465. Do not overwrite another ticket's evidence with these defaults.",
+   "method": "manual",
+   "prerequisites": [
+    330,
+    331,
+    332,
+    333,
+    334
+   ]
+  },
+  {
+   "id": "A11Y-5",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #466 scope; not executed in this export. Mainnet belongs to #467; other checks belong to #337/#464/#465. Do not overwrite another ticket's evidence with these defaults.",
+   "method": "auto",
+   "prerequisites": [
+    330,
+    331,
+    332,
+    333
+   ]
+  },
+  {
+   "id": "L10N-1",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #466 scope; not executed in this export. Mainnet belongs to #467; other checks belong to #337/#464/#465. Do not overwrite another ticket's evidence with these defaults.",
+   "method": "auto",
+   "prerequisites": [
+    336,
+    461,
+    462
+   ]
+  },
+  {
+   "id": "TST-1",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #466 scope; not executed in this export. Mainnet belongs to #467; other checks belong to #337/#464/#465. Do not overwrite another ticket's evidence with these defaults.",
+   "method": "auto",
+   "prerequisites": [
+    325,
+    329,
+    331
+   ]
+  },
+  {
+   "id": "TST-2",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #466 scope; not executed in this export. Mainnet belongs to #467; other checks belong to #337/#464/#465. Do not overwrite another ticket's evidence with these defaults.",
+   "method": "auto",
+   "prerequisites": [
+    324
+   ]
+  },
+  {
+   "id": "TST-2",
+   "network": "mainnet",
+   "status": "blocked",
+   "evidence": "Outside #466 scope; not executed in this export. Mainnet belongs to #467; other checks belong to #337/#464/#465. Do not overwrite another ticket's evidence with these defaults.",
+   "method": "auto",
+   "prerequisites": [
+    324
+   ]
+  },
+  {
+   "id": "TST-3",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #466 scope; not executed in this export. Mainnet belongs to #467; other checks belong to #337/#464/#465. Do not overwrite another ticket's evidence with these defaults.",
+   "method": "review",
+   "prerequisites": [
+    331,
+    334
+   ]
+  },
+  {
+   "id": "REL-1",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #466 scope; not executed in this export. Mainnet belongs to #467; other checks belong to #337/#464/#465. Do not overwrite another ticket's evidence with these defaults.",
+   "method": "review",
+   "prerequisites": []
+  },
+  {
+   "id": "REL-1",
+   "network": "mainnet",
+   "status": "blocked",
+   "evidence": "Outside #466 scope; not executed in this export. Mainnet belongs to #467; other checks belong to #337/#464/#465. Do not overwrite another ticket's evidence with these defaults.",
+   "method": "review",
+   "prerequisites": []
+  },
+  {
+   "id": "REL-2",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #466 scope; not executed in this export. Mainnet belongs to #467; other checks belong to #337/#464/#465. Do not overwrite another ticket's evidence with these defaults.",
+   "method": "review",
+   "prerequisites": []
+  },
+  {
+   "id": "REL-2",
+   "network": "mainnet",
+   "status": "blocked",
+   "evidence": "Outside #466 scope; not executed in this export. Mainnet belongs to #467; other checks belong to #337/#464/#465. Do not overwrite another ticket's evidence with these defaults.",
+   "method": "review",
+   "prerequisites": []
+  }
+ ]
+}

@@ -8,6 +8,8 @@ This document tracks the iterative loops of Spec-Driven Development for the 1694
 
 ### In Progress
 
+- **Preview governance reconciliation (#466, blocked evidence)**: Five cast-record sets match GovTool, but eligibility totals, numeric tallies, changed-delegation Impact, the 24-hour reread and ledger sign-off remain unverified. The 24-cell handoff table retains failed/blocked destinations. No runtime fix or deployment; keep acceptance open. See [verification record](implementation/466-preview-reconciliation.md).
+
 - **Independent CIP archive (#433)**: The document now streams without awaiting optional archive page one. Existing source cache, provenance, sanitation and archive pagination remain unchanged. Six stream tests and five production HTTP fixture combinations pass locally; release review only, not deployed. See [delivery contract](implementation/433-cip-archive-streaming.md).
 
 - **Bare locale outcomes (#429)**: Non-indexable cookie-free chooser for known paths, real missing-route/profile statuses and production response/browser regressions implemented for release review. Not deployed. See [localization contract](localization.md#missing-routes-and-maintenance-429).
