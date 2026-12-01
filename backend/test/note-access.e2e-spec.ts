@@ -74,7 +74,7 @@ describe('notes: real PostgreSQL policy and optional cookie sessions', () => {
       CREATE TEMP TABLE signature (id int,"drepId" int,"voterId" text,drep_bech32 text,"stakeKey" text,signature text,"signatureKey" text,"lastSignedIn" timestamptz,type text);
       CREATE TEMP TABLE dreps (drep_id text,hex text,metadata jsonb);
       CREATE TEMP TABLE drep_delegators (drep_id text,stake_address text,updated_at timestamptz);
-      CREATE TEMP TABLE attachment (id int,"noteId" int,"commentId" int,"publicId" uuid,"originalName" text,"mediaType" text,"sizeBytes" int,"boundAt" timestamp,"deletedAt" timestamp);
+      CREATE TEMP TABLE attachment (id int,name text,legacy boolean,"noteId" int,"commentId" int,"publicId" uuid,"originalName" text,"mediaType" text,"sizeBytes" int,"boundAt" timestamp,"deletedAt" timestamp);
       CREATE TEMP TABLE note (id int,"drepId" int,"authorId" int,title text,content text,tag text,visibility text,"createdAt" timestamptz,"updatedAt" timestamptz,"deletedAt" timestamptz,version int DEFAULT 1,"editedAt" timestamp,"publishedAt" timestamp,links jsonb DEFAULT '[]',attachments jsonb DEFAULT '[]');
     `);
     const repository = new NoteRepository(db);
@@ -104,7 +104,7 @@ describe('notes: real PostgreSQL policy and optional cookie sessions', () => {
     liveDelegations = new Map([['follower', 'drep-a']]);
     delegationUnavailable = false;
     chainLookup.mockClear();
-    await db.query(`TRUNCATE drep,signature,dreps,drep_delegators,note;
+    await db.query(`TRUNCATE drep,signature,dreps,drep_delegators,note,attachment;
       INSERT INTO drep (id) VALUES (1),(2);
       INSERT INTO signature (id,"drepId","voterId",drep_bech32,"stakeKey") VALUES
        (1,1,'controller-a','drep-a','owner-a'),(2,2,'drep-b','drep-b','owner-b'),(3,null,null,null,'follower'),(4,null,'drep-a',null,'unclaimed'),(5,null,null,null,'stranger');
@@ -202,6 +202,24 @@ describe('notes: real PostgreSQL policy and optional cookie sessions', () => {
     expect(allowed.body.title).toBe('A delegation secret');
     const own = await get('/notes/3/single', cookie(1, 'owner-a')).expect(200);
     expect(own.body.title).toBe('A private secret');
+  });
+  it('returns a legacy image receipt only to readers of the text it belongs to', async () => {
+    await db.query(`INSERT INTO attachment(id,name,legacy,"noteId","publicId","originalName","mediaType","sizeBytes","boundAt")
+      VALUES (101,'new-upload-storage-name',false,1,'2eb039fd-bef9-4ca4-8229-34fb621ce3d2','chart.png','image/png',32,now()),
+             (102,'chart.png',true,2,'dfa410db-baff-48a3-801f-47a399bdcfcd','chart.png','image/png',32,now())`);
+    const publicNote = await get('/notes/1/single').expect(200);
+    expect(publicNote.body.uploads).toEqual([
+      expect.objectContaining({ id: 101 }),
+    ]);
+    expect(publicNote.body.uploads[0]).not.toHaveProperty('legacyUrl');
+    const denied = await get('/notes/2/single').expect(200);
+    expect(denied.body).not.toHaveProperty('uploads');
+    const allowed = await get('/notes/2/single', cookie(3, 'follower')).expect(
+      200,
+    );
+    expect(allowed.body.uploads).toEqual([
+      expect.objectContaining({ id: 102, legacyUrl: '/attachments/chart.png' }),
+    ]);
   });
   it('keeps the permission predicate on every page in both directions, with ten items and stable ties', async () => {
     await db.query(`INSERT INTO note (id,"drepId",title,content,visibility,"createdAt","updatedAt")
