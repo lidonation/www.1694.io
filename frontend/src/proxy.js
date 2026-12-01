@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { isLocale, locales } from '@/constants/locales';
 import { routing } from '@/i18n/routing';
 import { localeRedirectScript } from '@/i18n/redirect';
+import { isBarePagePath } from '@/i18n/bareRoutes';
 import english from '../messages/en.json';
 import { profileRouteResponse } from '@/lib/profileRoute';
 import { drepSiblingRoutes } from '@/lib/profileTabs';
@@ -59,7 +60,7 @@ async function profileResponse(request, parts) {
   }
 }
 
-export default function proxy(request) {
+export default async function proxy(request) {
   const { pathname, search } = request.nextUrl;
   if (
     /^\/(api|_next|static)(\/|$)/.test(pathname) ||
@@ -81,6 +82,34 @@ export default function proxy(request) {
     return handleLocale(request);
   }
 
+  const headers = {
+    'Content-Type': 'text/html; charset=utf-8',
+    'Cache-Control': 'private, no-store',
+    'X-Robots-Tag': 'noindex, follow',
+  };
+  if (!isBarePagePath(pathname)) {
+    return new NextResponse(
+      request.method === 'HEAD'
+        ? null
+        : `<!doctype html><html lang="${locales.defaultLocale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, follow"><title>${english.system.notFound} · 1694.io</title></head><body><main><h1>${english.system.notFound}</h1><a href="/${locales.defaultLocale}/">${english.system.goHome}</a></main></body></html>`,
+      { status: 404, headers },
+    );
+  }
+  // Reuse public-profile validity/existence checks, not a second entity policy.
+  const localized = new URL(request.url);
+  localized.pathname = `/${locales.defaultLocale}${pathname.split('/').map(decodeURIComponent).join('/')}`;
+  const profile = await profileRouteResponse(localized, {
+    lookup: isDocumentRequest(request),
+  });
+  if (profile && [404, 503].includes(profile.status)) {
+    const errorHeaders = new Headers(profile.headers);
+    errorHeaders.set('X-Robots-Tag', 'noindex, follow');
+    return new Response(request.method === 'HEAD' ? null : profile.body, {
+      status: profile.status,
+      headers: errorHeaders,
+    });
+  }
+
   const fallback = `/${locales.defaultLocale}${pathname}${search}`.replace(
     /[&"<>']/g,
     (character) =>
@@ -90,12 +119,11 @@ export default function proxy(request) {
   );
   // Only the browser can choose a stored language without sending it in a cookie.
   return new NextResponse(
-    `<!doctype html><html lang="${locales.defaultLocale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>1694.io</title><script>${localeRedirectScript}</script></head><body><a href="${fallback}">${english.common.continueInEnglish}</a></body></html>`,
+    request.method === 'HEAD'
+      ? null
+      : `<!doctype html><html lang="${locales.defaultLocale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, follow"><title>1694.io</title><script>${localeRedirectScript}</script></head><body><main><a href="${fallback}">${english.common.continueInEnglish}</a></main></body></html>`,
     {
-      headers: {
-        'Content-Type': 'text/html; charset=utf-8',
-        'Cache-Control': 'private, no-store',
-      },
+      headers,
     },
   );
 }

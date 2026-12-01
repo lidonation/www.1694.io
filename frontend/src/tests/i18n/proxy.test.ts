@@ -113,3 +113,111 @@ test.each([
     expect(response.status).not.toBe(503);
   },
 );
+
+test.each(['GET', 'HEAD'])(
+  '%s valid bare paths are explicitly non-indexable independent of cookies/headers',
+  async (method) => {
+    for (const path of [
+      '/',
+      '/dreps/list',
+      '/learn/cip-1694?search=a%26b&x=1',
+    ]) {
+      for (const headers of [
+        {},
+        {
+          cookie: 'NEXT_LOCALE=sw; language=ja',
+          'accept-language': 'de-DE',
+          'user-agent': 'Googlebot',
+        },
+      ]) {
+        const response = await proxy(
+          new NextRequest(`https://1694.io${path}`, { method, headers }),
+        );
+        expect(response.status).toBe(200);
+        expect(response.headers.get('x-robots-tag')).toBe('noindex, follow');
+        expect(response.headers.get('cache-control')).toBe('private, no-store');
+        expect(response.headers.get('set-cookie')).toBeNull();
+        expect(response.headers.get('location')).toBeNull();
+        const html = await response.text();
+        if (method === 'HEAD') expect(html).toBe('');
+        else
+          expect(html).toContain(
+            '<meta name="robots" content="noindex, follow">',
+          );
+      }
+    }
+  },
+);
+
+test.each(['GET', 'HEAD'])(
+  '%s missing bare routes are real non-indexable 404s, not choosers or home redirects',
+  async (method) => {
+    for (const path of [
+      '/release-audit-does-not-exist?x=1',
+      '/enough',
+      '/fr/dreps',
+      '/dreps/list/extra',
+      '/dev/components',
+    ]) {
+      const response = await proxy(
+        new NextRequest(`https://1694.io${path}`, { method }),
+      );
+      expect(response.status).toBe(404);
+      expect(response.headers.get('x-robots-tag')).toContain('noindex');
+      expect(response.headers.get('location')).toBeNull();
+      expect(response.headers.get('set-cookie')).toBeNull();
+      const html = await response.text();
+      expect(html).not.toContain('<script>');
+      if (method === 'HEAD') expect(html).toBe('');
+      else expect(html).toContain('Page not found');
+    }
+  },
+);
+
+test('bare malformed profiles reuse the existing 404 guard instead of a successful chooser', async () => {
+  const fetch = vi.fn();
+  vi.stubGlobal('fetch', fetch);
+  const response = await proxy(
+    new NextRequest('https://1694.io/dreps/invalid-id'),
+  );
+  expect(response.status).toBe(404);
+  expect(response.headers.get('x-robots-tag')).toContain('noindex');
+  expect(fetch).not.toHaveBeenCalled();
+});
+
+test.each([404, 503])(
+  'bare credential profile retains upstream %s before choosing language',
+  async (status) => {
+    const id = bech32.encode('drep', bech32.toWords(Buffer.alloc(28, 1)), 200);
+    vi.stubEnv('NEXT_PUBLIC_BASE_URL_API', 'http://backend.test');
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(new Response('', { status })),
+    );
+    const response = await proxy(
+      new NextRequest(`https://1694.io/dreps/${id}`),
+    );
+    expect(response.status).toBe(status);
+    expect(response.headers.get('x-robots-tag')).toContain('noindex');
+    expect(await response.text()).not.toContain('<script>');
+  },
+);
+
+test('encoded automatic profile IDs keep valid route semantics', async () => {
+  vi.stubEnv('NEXT_PUBLIC_BASE_URL_API', 'http://backend.test');
+  const fetch = vi
+    .fn()
+    .mockResolvedValue(Response.json({ view: 'drep_always_abstain' }));
+  vi.stubGlobal('fetch', fetch);
+  const response = await proxy(
+    new NextRequest('https://1694.io/dreps/%64rep_always_abstain'),
+  );
+  expect(response.status).toBe(200);
+  expect(response.headers.get('x-robots-tag')).toContain('noindex');
+  expect(fetch).toHaveBeenCalledExactlyOnceWith(
+    'http://backend.test/dreps/drep_always_abstain/voter',
+    expect.objectContaining({ cache: 'no-store', redirect: 'error' }),
+  );
+  expect(fetch.mock.calls[0][1].headers).toBeUndefined();
+  expect(await response.text()).toContain('/en/dreps/%64rep_always_abstain');
+});
