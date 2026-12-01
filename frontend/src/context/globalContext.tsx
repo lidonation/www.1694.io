@@ -77,7 +77,7 @@ import { useGetVoterClaimedProfilesQuery } from '@/hooks/useGetVoterClaimedProfi
 import { ClaimedProfile, SingleDRep } from '../../types/api';
 import { getSingleDRepViaVoterId } from '@/services/requests/getSingleDrepViaVoterId';
 import SaveJwtModal from '@/components/molecules/SaveJwtTokenModal';
-import { ExternalOAuthMetadata, OAuthProviderType } from '@/models/oauth';
+import { OAuthProviderType } from '@/models/oauth';
 import { useOAuth } from '@/hooks/useOAuth';
 
 function walletFromAccount(accountInfo): WalletState {
@@ -150,11 +150,7 @@ interface UserInfo {
     currentRegistrationStep: number;
   }>;
   externalLogins: Partial<{
-    [OAuthProviderType.GOVTOOLS]: {
-      authenticated: boolean;
-      expiresAt: Date;
-      metadata: ExternalOAuthMetadata[OAuthProviderType.GOVTOOLS];
-    };
+    [OAuthProviderType.GOVTOOLS]: { authenticated: boolean };
   }>;
 }
 
@@ -258,9 +254,6 @@ export type ModalProps = {
   [ModalType.ACTION]: ActionModalProps;
   [ModalType.TRANSACTION]: TxnModalState;
   [ModalType.SAVE_JWT]: {
-    stakeKeyBech32?: string;
-    expiresAt?: Date;
-    metadata?: ExternalOAuthMetadata[OAuthProviderType.GOVTOOLS];
     hideCloseButton?: boolean;
   };
 };
@@ -289,9 +282,6 @@ interface ModalContextState {
 
   saveJwtModal: {
     isOpen: boolean;
-    stakeKeyBech32: string | null;
-    expiresAt?: Date;
-    metadata?: ExternalOAuthMetadata[OAuthProviderType.GOVTOOLS] | null;
     hideCloseButton: boolean;
   };
 
@@ -346,9 +336,6 @@ const defaultModalState: ModalContextState = {
   },
   saveJwtModal: {
     isOpen: false,
-    stakeKeyBech32: null,
-    expiresAt: undefined,
-    metadata: null,
     hideCloseButton: false,
   },
 };
@@ -382,11 +369,7 @@ const INITIAL_USER = {
     [ProfileWorkflowStepKey.REVIEW]: 'pending',
   },
   externalLogins: {
-    [OAuthProviderType.GOVTOOLS]: {
-      authenticated: false,
-      expiresAt: undefined,
-      metadata: null,
-    },
+    [OAuthProviderType.GOVTOOLS]: { authenticated: false },
   },
 } as UserInfo;
 
@@ -625,11 +608,7 @@ const AccountGlobalProvider: React.FC<
                 ...prevUser,
                 externalLogins: {
                   ...prevUser.externalLogins,
-                  [OAuthProviderType.GOVTOOLS]: {
-                    authenticated: true,
-                    expiresAt: provider.expiresAt,
-                    metadata: provider.metadata,
-                  },
+                  [OAuthProviderType.GOVTOOLS]: { authenticated: true },
                 },
               }));
             }
@@ -1179,9 +1158,6 @@ const AccountGlobalProvider: React.FC<
               ...prev,
               saveJwtModal: {
                 isOpen: true,
-                stakeKeyBech32: saveJwtProps?.stakeKeyBech32 || null,
-                expiresAt: saveJwtProps?.expiresAt,
-                metadata: saveJwtProps?.metadata || null,
                 hideCloseButton: saveJwtProps?.hideCloseButton || false,
               },
             };
