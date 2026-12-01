@@ -19,7 +19,6 @@ import {
 } from './session-cookie';
 import { SignatureRepository } from 'src/repository/voltaire/signature.repository';
 import { DRepRepository } from 'src/repository/voltaire/dRep.repository';
-import { OAuthRepository } from 'src/repository/voltaire/oAuth.repository';
 import { QueueService } from 'src/queue/queue.service';
 
 vi.mock('src/utils/cardano-utils', () => ({
@@ -64,7 +63,6 @@ beforeAll(async () => {
             Promise.resolve({ id: 1, signatures: [{}] }),
         },
       },
-      { provide: OAuthRepository, useValue: {} },
       { provide: QueueService, useValue: {} },
       { provide: ClaimService, useValue: {} },
       {
