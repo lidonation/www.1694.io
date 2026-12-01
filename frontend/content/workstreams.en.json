@@ -1,5 +1,5 @@
 {
-  "compiled": "2026-11-27",
+  "compiled": "2026-12-01",
   "sections": [
     {
       "heading": "Constitution",
@@ -271,33 +271,41 @@
             "name": "Carrier not yet verified",
             "address": "https://github.com/cardano-foundation/CIPs"
           },
-          "detail": "Leios adds protocol parameters. We found no published amendment to the constitution’s guardrails for them yet.",
+          "detail": "CIP-0164 proposes new protocol parameters. The enacted Constitution’s Appendix I does not list Leios-specific guardrails.",
           "status": "Not found",
           "source": [
             {
-              "label": "Constitution repository",
-              "url": "https://github.com/IntersectMBO/cardano-constitution"
+              "label": "CIP-0164, proposed Leios protocol parameters",
+              "url": "https://github.com/cardano-foundation/CIPs/tree/master/CIP-0164#protocol-parameters"
+            },
+            {
+              "label": "Enacted Constitution text, Appendix I",
+              "url": "https://github.com/IntersectMBO/cardano-constitution/blob/3d4c0d9cc76ee4a4b02cc9742bd4d92bc408ffe2/cardano-constitution-2/cardano-constitution-2.txt#L367"
             }
           ],
-          "checked": "2026-11-17",
-          "attributionNote": "No published amendment found in the original 17 November compilation. Governance-follower confirmation is still required before go-live."
+          "checked": "2026-12-01",
+          "attributionNote": "Not found refers only to the enacted text reviewed here; it does not rule out draft amendments or identify a carrying group."
         },
         {
           "workstream": "Ouroboros Leios public testnet",
           "group": {
             "name": "Input Output",
-            "address": "https://iohk.io/"
+            "address": "https://www.iog.io/"
           },
-          "detail": "The throughput upgrade is open for testing on a testnet named Musashi Dojo",
+          "detail": "Musashi Dojo invites public testing of Ouroboros Leios before a mainnet hard fork.",
           "status": "Open",
           "source": [
             {
-              "label": "Ouroboros Leios",
+              "label": "Musashi Dojo, public testnet and operator instructions",
+              "url": "https://www.musashi.network/"
+            },
+            {
+              "label": "Ouroboros Leios project",
               "url": "https://leios.cardano-scaling.org/"
             }
           ],
-          "checked": "2026-11-21",
-          "attributionNote": "Input Output attribution is supported by the Leios project; public-testnet availability needs a fresh check before release."
+          "checked": "2026-12-01",
+          "attributionNote": "Input Output operates the testnet; independent stake pool operators run block producers."
         }
       ]
     },
@@ -474,20 +482,20 @@
             "name": "Carrier not yet verified",
             "address": "https://github.com/cardano-foundation/CIPs"
           },
-          "detail": "Enhancement and maintenance of the integrations already delivered. ₳ 23M. Enacted in epoch 639.",
+          "detail": "The ₳23M withdrawal for maintenance, enhancements and a new Fireblocks integration was enacted in epoch 639. Enactment does not confirm delivery.",
           "status": "Enacted",
           "source": [
             {
               "label": "\"Cardano Critical Integrations V2\"",
-              "url": "https://gov.tools/governance_actions/c05eed09c8706453c97c88d403c4ff43b7786a552fe8711aa07d3e6529ffd8ba#0"
+              "url": "https://gov.tools/outcomes/governance_actions/c05eed09c8706453c97c88d403c4ff43b7786a552fe8711aa07d3e6529ffd8ba#0"
             },
             {
-              "label": "\"Withdraw ₳70,000,000 for Cardano Critical Integrations Budget\"",
-              "url": "https://gov.tools/governance_actions/f8393f1ff814d3d52336a97712361fed933d9ef9e8d0909e1d31536a549fd22f#0"
+              "label": "\"Withdraw ₳70,000,000 for Cardano Critical Integrations Budget\" (year 1)",
+              "url": "https://gov.tools/outcomes/governance_actions/f8393f1ff814d3d52336a97712361fed933d9ef9e8d0909e1d31536a549fd22f#0"
             }
           ],
-          "checked": "2026-11-27",
-          "attributionNote": "The V2 action names Intersect as author, but the carrying group is not yet established. Do not infer a carrier from the first budget."
+          "checked": "2026-12-01",
+          "attributionNote": "Intersect is named as fund administrator. The steering committee assigns who handles each contract; the V2 action does not name a single group responsible for delivery."
         },
         {
           "workstream": "Cardano Builder DAO funding",

@@ -6,8 +6,10 @@ Keep the seven headings in their existing order; items appear in file order.
 
 Each item needs `workstream`, `group`, `detail`, `status`, at least one labelled
 HTTPS `source`, and an ISO `checked` date. `compiled` is the compilation date,
-not a claim that every source was checked that day. Do not advance `checked`
-unless the underlying source was read. Dates cannot be after `compiled`.
+not a claim that every source was checked that day. `checked` is the UTC date
+of the substantive source review and cannot be after `compiled`. Neither date
+is a publication date. The CIP reader’s separate “Source last changed” and
+“Last fetched” dates describe the CIP document, not these workstreams.
 Allowed badges: In force, Enacted, Expired, Replaced, Proposed, Open, Merged,
 In progress, Not found. “Merged” refers to a source PR, not CIP activation.
 
@@ -22,9 +24,8 @@ identity registry, not introduce a second copy of it.
 
 `attributionNote` makes uncertain attribution or a limited search explicit.
 An action author, administrator or submitting organisation is not necessarily
-its carrying group. Do not replace an unknown carrier with a design placeholder.
-Resolve the Critical Integrations V2 carrier, other explicitly unverified
-carriers, and the Leios guardrails “Not found” check before content sign-off.
+its carrying group. Keep unknown attribution explicit; never use a design
+placeholder as evidence.
 
 Run `node scripts/validate-workstreams.mjs` from `frontend` before committing.
 `pnpm build` runs that same validation before Next builds. The page also parses
@@ -47,8 +48,20 @@ carrier records as the validator, including optional local logos.
   merged-text rows link their original PRs and distinguish merge from CIP status.
 - All first-content source links returned HTTP 200 on 27 November. Link
   availability alone does not verify the accuracy of the linked content.
-- Sources not substantively rechecked keep their historical `checked` date;
-  the Leios public-testnet claim still needs a fresh substantive check.
+- The original “Not found” note for Leios guardrails described the limited
+  17 November search. The later evidence check narrows it to the enacted text.
+- Rows not substantively rechecked keep their historical `checked` dates.
 
-Upkeep is editorial: whoever changes the content verifies its sources and dates
-in the same MR. No Lido Nation content-owner role is implied.
+## Release sign-off
+
+1. In the content MR, list each reviewed assertion and its primary source. Read
+   the relevant passage or on-chain action and record what it establishes and
+   what it does not. A successful link response is not a content check.
+2. Keep the source’s historical qualifiers and distinguish proposal, enactment
+   and delivery. Narrow negative findings to the material actually searched.
+   Attribute only the role the source establishes. Update `checked` only for
+   rows reviewed, and set `compiled` to the date of the revised compilation.
+3. Before launch, have a named content reviewer confirm the evidence, wording
+   and remaining uncertainties in the MR. Record their name and actual review
+   date there; leave sign-off pending until they confirm. This is a release
+   review, not a permanent Lido Nation ownership assignment.
