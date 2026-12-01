@@ -32,7 +32,15 @@ function records() {
     active: true,
     retired: false,
     drep_name: 'Ada Lovelace',
-    metadata: { json_metadata: { body: { givenName: 'Ada Lovelace' } } },
+    metadata: {
+      json_metadata: {
+        body: {
+          givenName: 'Ada Lovelace',
+          objectives: 'Keep treasury decisions accountable to public goals.',
+          references: [{ label: 'Website', uri: 'https://example.org/ada' }],
+        },
+      },
+    },
   });
   cy.intercept('GET', `${api()}/dreps/*/governance-participation`, {
     participation: 0,
@@ -76,6 +84,52 @@ function records() {
       },
     ],
   }).as('voter');
+}
+
+for (const width of [375, 768, 1280, 1536]) {
+  it(`lays out the public profile at ${width}px`, () => {
+    records();
+    cy.viewport(width, 1000);
+    cy.visit(directory);
+    cy.get(`main a[href="${profile}"]`).filter(':visible').first().click();
+    cy.get('[data-profile-frame]').should(($frame) => {
+      const frame = $frame[0];
+      const bounds = (selector: string) => {
+        const element = frame.querySelector(selector);
+        expect(element, selector).not.to.be.null;
+        return element!.getBoundingClientRect();
+      };
+      const name = bounds('h1');
+      const delegate = bounds('[data-profile-delegate]');
+      const figures = bounds('dl');
+      const nav = bounds('[data-profile-nav]');
+      const statements = bounds('[data-profile-statements]');
+      expect(
+        frame.querySelector('[data-profile-statements]')?.textContent,
+      ).to.include('Objectives');
+      const cards = bounds('[data-profile-cards]');
+      expect(figures.top).to.be.at.least(delegate.bottom);
+      expect(nav.top).to.be.at.least(figures.bottom);
+      expect(statements.top).to.be.at.least(nav.bottom);
+      if (width >= 1280) {
+        expect(delegate.left).to.be.greaterThan(name.left);
+        expect(delegate.top).to.be.lessThan(name.bottom);
+        expect(cards.left).to.be.greaterThan(statements.right);
+      } else {
+        expect(delegate.top).to.be.at.least(name.bottom);
+        expect(cards.top).to.be.greaterThan(statements.bottom);
+      }
+      if (width === 1536) {
+        expect(statements.width).to.be.at.most(656);
+        const voting = bounds('[data-profile-cards] > :first-child');
+        const treasury = bounds('[data-profile-cards] > :nth-child(2)');
+        expect(treasury.left).to.be.greaterThan(voting.right);
+      }
+      expect(frame.ownerDocument.documentElement.scrollWidth).to.be.at.most(
+        width,
+      );
+    });
+  });
 }
 
 for (const width of [375, 1280]) {

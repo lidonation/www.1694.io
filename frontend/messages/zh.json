@@ -935,6 +935,7 @@
     "otherDetails": "其他详情",
     "links": "链接",
     "viewMetadata": "查看元数据文件",
+    "provenanceTitle": "信息来源",
     "provenance": "标识符、状态和指标来自链上。姓名、声明和链接由 DRep 提供。",
     "votingPowerDefinition": "在最近的纪元边界统计的、委托给此 DRep 的质押。",
     "liveStakeDefinition": "当前委托给此 DRep 的质押。",

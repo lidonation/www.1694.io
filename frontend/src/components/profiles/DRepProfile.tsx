@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { useState } from 'react';
 import type { SingleDRep } from '../../../types/api';
 import { votingOptionLabel } from '@/lib/drepDisplay';
+import { ProfileTabSection } from '@/components/dreps/profile/ProfileTabSection';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import {
@@ -27,6 +28,12 @@ import { ProfileParticipation } from '@/components/atoms/ProfileParticipation';
 import { authoredProfileName } from '@/lib/profileIdentity';
 import { profileKind, type MetadataState } from './profileStates';
 
+export type ProfileOverviewChrome = {
+  heading: ReactNode;
+  navigation: ReactNode;
+  sectionTitle: string;
+};
+
 function ProfilePicture({ src, name }: { src: string | null; name: string }) {
   const t = useTranslations('profileStates');
   const [broken, setBroken] = useState(false);
@@ -39,7 +46,7 @@ function ProfilePicture({ src, name }: { src: string | null; name: string }) {
       .join('')
       .toUpperCase() || '—';
   return (
-    <div className="bg-surface-sunken text-text-secondary flex size-28 shrink-0 items-center justify-center overflow-hidden rounded-xl text-3xl">
+    <div className="bg-surface-sunken text-text-secondary rounded-pill tablet:size-18 flex size-14 shrink-0 items-center justify-center overflow-hidden text-2xl">
       {src && !broken ? (
         <img
           className="size-full object-cover"
@@ -69,7 +76,9 @@ export function ProfileChainLoading() {
         <Skeleton className="h-6 w-full" />
         <Skeleton className="h-24 w-full" />
       </LoadingPlaceholder>
-      <ProfileDetails state={{ kind: 'loading' }} />
+      <LoadingPlaceholder label={t('loadingDetails')}>
+        <Skeleton className="h-24 w-full" />
+      </LoadingPlaceholder>
     </div>
   );
 }
@@ -86,6 +95,7 @@ export function DRepProfile({
   participationData,
   participationLoading,
   participationFailed,
+  frame,
 }: {
   drep: SingleDRep;
   metadataState: MetadataState;
@@ -98,6 +108,7 @@ export function DRepProfile({
   participationData?: DRepParticipation;
   participationLoading?: boolean;
   participationFailed?: boolean;
+  frame?: ProfileOverviewChrome;
 }) {
   const t = useTranslations('profileStates');
   const publicText = useTranslations('profilePublic');
@@ -119,12 +130,16 @@ export function DRepProfile({
   const image = /^ipfs:\/\/[a-z0-9]+(?:\/[^\s]*)?$/i.test(imageValue)
     ? imageValue
     : publicMetadataUrl(imageValue);
+  const primaryId = drep.chain_id
+    ? convertHexToCIP129(scripted, drep.chain_id.slice(-56)) || drep.view
+    : drep.view;
+  const legacyId = drep.view && drep.view !== primaryId ? drep.view : null;
   return (
     <article
-      className="text-text-primary grid min-w-0 gap-6 py-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]"
+      className="text-text-primary flex min-w-0 flex-col gap-6"
       data-profile-kind={kind}
     >
-      <div className="flex min-w-0 flex-col items-start gap-5 wrap-anywhere lg:col-span-2">
+      <header className="tablet:flex-row tablet:gap-5 flex min-w-0 flex-col items-start gap-4">
         {!automatic && (
           <ProfilePicture
             key={`${image || ''}-${name}`}
@@ -132,53 +147,49 @@ export function DRepProfile({
             name={authoredName}
           />
         )}
-        <div className="flex flex-wrap gap-2">
-          <Badge kind={drep.retired || !drep.active ? 'neutral' : 'success'}>
-            {drep.retired || !drep.active ? t('inactive') : t('active')}
-          </Badge>
-          {drep.retired && <Badge kind="warning">{t('retired')}</Badge>}
-          {scripted && !automatic && <Badge kind="info">{t('scripted')}</Badge>}
-          {automatic && <Badge kind="info">{t('automatic')}</Badge>}
-          {isDelegated && <Badge kind="success">{t('yourDRep')}</Badge>}
-        </div>
-        {automatic && (
-          <p className="type-body-small text-text-secondary">
-            {t('automaticExplanation')}
-          </p>
-        )}
-        {!isDelegated && (
-          <Button
-            pending={delegating}
-            pendingLabel={t('preparing')}
-            onClick={onDelegate}
-          >
-            {t('delegate')}
-          </Button>
-        )}
-        {!isDelegated && (
-          <p className="type-caption text-text-secondary">
-            {publicText('delegationExplanation')}
-          </p>
-        )}
-        {!automatic && (
-          <section className="border-border-subtle w-full min-w-0 rounded-lg border p-4">
-            <h2 className="type-title-sm mb-3">{t('drepId')}</h2>
-            {drep.chain_id && (
-              <div className="mb-4 min-w-0">
-                <p className="type-caption mb-1">CIP-129</p>
-                <DirectoryDRepId
-                  id={convertHexToCIP129(scripted, drep.chain_id.slice(-56))}
-                  name={name}
-                />
-              </div>
+        <div className="grid w-full min-w-0 flex-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,18.75rem)]">
+          <div className="flex min-w-0 flex-col items-start gap-1">
+            {frame?.heading}
+            {!automatic && primaryId && (
+              <DirectoryDRepId id={primaryId} name={name} />
             )}
-            <p className="type-caption mb-1">{t('legacyId')}</p>
-            <DirectoryDRepId id={drep.view || ''} name={name} />
-          </section>
-        )}
-        {!automatic && !scripted && ownerContent}
-      </div>
-      <div className="border-border-subtle min-w-0 border-y py-6 lg:col-span-2">
+            <div className="flex flex-wrap gap-2">
+              <Badge
+                kind={drep.retired || !drep.active ? 'neutral' : 'success'}
+              >
+                {drep.retired || !drep.active ? t('inactive') : t('active')}
+              </Badge>
+              {drep.retired && <Badge kind="warning">{t('retired')}</Badge>}
+              {scripted && !automatic && (
+                <Badge kind="info">{t('scripted')}</Badge>
+              )}
+              {automatic && <Badge kind="info">{t('automatic')}</Badge>}
+              {isDelegated && <Badge kind="success">{t('yourDRep')}</Badge>}
+            </div>
+            {automatic && (
+              <p className="type-body-small text-text-secondary">
+                {t('automaticExplanation')}
+              </p>
+            )}
+          </div>
+          {!isDelegated && (
+            <div className="tablet:items-start flex min-w-0 flex-col gap-2 lg:items-end lg:text-end">
+              <Button
+                data-profile-delegate=""
+                pending={delegating}
+                pendingLabel={t('preparing')}
+                onClick={onDelegate}
+              >
+                {t('delegate')}
+              </Button>
+              <p className="type-caption text-text-secondary">
+                {publicText('delegationExplanation')}
+              </p>
+            </div>
+          )}
+        </div>
+      </header>
+      <div className="border-border-subtle before:bg-accent relative min-w-0 border-t pt-4 before:absolute before:start-0 before:-top-0.5 before:h-0.75 before:w-10">
         <ProfileFigures
           drep={drep}
           automatic={automatic}
@@ -187,10 +198,11 @@ export function DRepProfile({
           }
         />
       </div>
-      <div className="bg-surface-raised border-border-subtle min-w-0 rounded-xl border p-5">
+      {frame?.navigation}
+      <ProfileTabSection title={frame?.sectionTitle}>
         {automatic ? (
-          <section>
-            <h2 className="type-title-sm mb-3">{t('howWorks')}</h2>
+          <section className="bg-surface-raised border-border-subtle max-w-[42.5rem] rounded-xl border p-5">
+            <h3 className="type-title-md mb-3">{t('howWorks')}</h3>
             <p>
               {drep.view === 'drep_always_abstain'
                 ? t('abstainBody')
@@ -202,22 +214,31 @@ export function DRepProfile({
             state={metadataState}
             onRetry={onRetryMetadata}
             sourceUrl={drep.metadata_url || drep.metadata?.url}
+            identifiers={
+              legacyId && (
+                <div className="min-w-0">
+                  <p className="type-caption">{t('legacyId')}</p>
+                  <DirectoryDRepId id={legacyId} name={name} />
+                </div>
+              )
+            }
+            votingCards={
+              <>
+                <ProfileVotingRecord
+                  drepId={drep.view || ''}
+                  data={participationData}
+                  loading={participationLoading}
+                  failed={participationFailed}
+                />
+                {!drep.retired && (
+                  <ProfileTreasury treasury={drep.profile_metrics?.treasury} />
+                )}
+              </>
+            }
+            ownerContent={!scripted && ownerContent}
           />
         )}
-      </div>
-      {!automatic && (
-        <div className="flex min-w-0 flex-col gap-6">
-          <ProfileVotingRecord
-            drepId={drep.view || ''}
-            data={participationData}
-            loading={participationLoading}
-            failed={participationFailed}
-          />
-          {!drep.retired && (
-            <ProfileTreasury treasury={drep.profile_metrics?.treasury} />
-          )}
-        </div>
-      )}
+      </ProfileTabSection>
     </article>
   );
 }

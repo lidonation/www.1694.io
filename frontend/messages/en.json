@@ -935,6 +935,7 @@
     "otherDetails": "Other details",
     "links": "Links",
     "viewMetadata": "View metadata file",
+    "provenanceTitle": "Where this comes from",
     "provenance": "IDs, status and figures come from the chain. The DRep supplied the name, statements and links.",
     "votingPowerDefinition": "The stake delegated to the DRep as counted at the last epoch boundary.",
     "liveStakeDefinition": "The stake delegated to the DRep now.",

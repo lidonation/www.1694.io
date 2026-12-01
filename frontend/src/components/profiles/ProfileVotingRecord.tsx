@@ -22,8 +22,8 @@ export function ProfileVotingRecord({
   const locale = useLocale();
   const format = new Intl.NumberFormat(locale);
   return (
-    <section className="bg-surface-raised border-border-subtle min-w-0 rounded-xl border p-5 wrap-anywhere">
-      <h2 className="type-title-sm mb-4">{t('votingRecord')}</h2>
+    <section className="bg-surface-raised border-border-subtle tablet:p-6 min-w-0 rounded-xl border p-5 wrap-anywhere">
+      <h3 className="type-title-md mb-4">{t('votingRecord')}</h3>
       {availableParticipation(data) && !loading && !failed ? (
         <>
           <p>

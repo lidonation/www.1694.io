@@ -17,6 +17,7 @@ import { useGetDRepParticipationQuery } from '@/hooks/useGetDRepParticipationQue
 import {
   DRepProfile,
   ProfileChainLoading,
+  type ProfileOverviewChrome,
 } from '@/components/profiles/DRepProfile';
 import {
   profileKind,
@@ -25,12 +26,14 @@ import {
 interface DynamicDRepProfileCardProps {
   drep: SingleDRep;
   voterId: string;
-  loading: boolean;
+  loading?: boolean;
+  frame?: ProfileOverviewChrome;
 }
 const DynamicDRepProfileCard: React.FC<DynamicDRepProfileCardProps> = ({
   drep,
   voterId,
   loading,
+  frame,
 }) => {
   const { requestSignIn, pendingIntent, takeIntent } = useAuth();
   const router = useRouter();
@@ -139,6 +142,7 @@ const DynamicDRepProfileCard: React.FC<DynamicDRepProfileCardProps> = ({
   return (
     <DRepProfile
       drep={drep}
+      frame={frame}
       metadataState={metadataState}
       onRetryMetadata={() => {
         void refetchMetadata();

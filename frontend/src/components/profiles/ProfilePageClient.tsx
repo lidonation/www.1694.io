@@ -1,23 +1,19 @@
 'use client';
-import { useGetSingleDRepQuery } from '@/hooks/useGetSingleDRepQuery';
-import DynamicDRepProfileCard from '@/components/atoms/DynamicDRepProfileCard';
-import { ProfileChainLoading } from './DRepProfile';
-import type { SingleDRep } from '../../../types/api';
 
-export function ProfilePageClient({
-  drepId,
-  initialDRep,
-}: {
-  drepId: string;
-  initialDRep?: SingleDRep;
-}) {
-  const { dRep, isDRepLoading } = useGetSingleDRepQuery(drepId, initialDRep);
-  if (!dRep) return <ProfileChainLoading />;
+import { useContext } from 'react';
+import DynamicDRepProfileCard from '@/components/atoms/DynamicDRepProfileCard';
+import { ProfileOverviewContext } from '@/components/dreps/profile/ProfileFrame';
+
+export function ProfilePageClient() {
+  const overview = useContext(ProfileOverviewContext);
+  if (!overview) return null;
+  const { drep, drepId, frame } = overview;
   return (
     <DynamicDRepProfileCard
-      drep={dRep}
+      key={drepId}
+      drep={drep}
       voterId={drepId}
-      loading={isDRepLoading}
+      frame={frame}
     />
   );
 }

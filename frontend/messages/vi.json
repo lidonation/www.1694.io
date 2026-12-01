@@ -935,6 +935,7 @@
     "otherDetails": "Thông tin khác",
     "links": "Liên kết",
     "viewMetadata": "Xem tệp siêu dữ liệu",
+    "provenanceTitle": "Nguồn thông tin",
     "provenance": "ID, trạng thái và số liệu lấy từ chuỗi. DRep cung cấp tên, tuyên bố và liên kết.",
     "votingPowerDefinition": "Stake được ủy quyền cho DRep, tính tại ranh giới epoch gần nhất.",
     "liveStakeDefinition": "Stake hiện được ủy quyền cho DRep.",
