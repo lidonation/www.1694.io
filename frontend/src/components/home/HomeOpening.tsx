@@ -55,11 +55,12 @@ export function GovernanceOutlook({
     refetchMetrics,
   } = useGetMetricsQuery();
   const now = useNow({ updateInterval: 60000 }).getTime();
-  const error = queryError || (initialUnavailable && !metrics);
-  const loading = queryLoading && !error;
   const data = metrics;
-  const stale =
-    !loading && (!error || !!data) && (error || isMetricsStale(data, now));
+  // A server failure stays an error until a real client response arrives.
+  const error = queryError || (initialUnavailable && !data);
+  const loading = queryLoading && !error;
+  // Retained figures after a failed refresh are stale; otherwise use provenance.
+  const stale = !loading && (error ? !!data : isMetricsStale(data, now));
   const live = !stale && !loading && !error && (data?.liveProposals ?? 0) > 0;
   return (
     <section
@@ -135,11 +136,13 @@ export function GovernanceOutlook({
             <p className="type-body-small text-text-secondary">
               {t('staleDescription')}
             </p>
-            <RefetchButton
-              label={t('checkAgain')}
-              fetching={isMetricsFetching}
-              onRefetch={refetchMetrics}
-            />
+            {error ? null : (
+              <RefetchButton
+                label={t('checkAgain')}
+                fetching={isMetricsFetching}
+                onRefetch={refetchMetrics}
+              />
+            )}
           </>
         ) : null}
         <div className="mt-space-3">

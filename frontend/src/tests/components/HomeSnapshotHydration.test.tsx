@@ -54,6 +54,7 @@ test.each(['outage', 'malformed'] as const)(
       expect(screen.getByRole('alert')).toHaveTextContent('We could not load'),
     );
     expect(screen.getByText('812 / 1,204')).toBeVisible();
+    expect(screen.getAllByRole('button', { name: /again/ })).toHaveLength(1);
     request.mockResolvedValueOnce({
       ...homeMetricsFixture,
       totalActiveDReps: 813,
