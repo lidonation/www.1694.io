@@ -55,9 +55,8 @@ with the UTF-8 CSV columns `source`, `target`, `explanation`. Every locale has t
 same unique English sources. Targets use the established profile, directory and
 voter terms first, with governance-reference terms where those have no equivalent.
 The English explanation distinguishes similar governance concepts for reviewers.
-Use standard CSV quoting for commas, embedded quotes and newlines. #461 must
-verify Weblate imports these as glossary components, not ordinary message files;
-if it requires TBX, migrate the glossaries and their tests together.
+Use standard CSV quoting for commas, embedded quotes and newlines. Weblate
+imports these CSV files as its glossary component (#461), so they stay CSV.
 
 When an English message equals a glossary source, its translation must equal
 that locale's target. This is strict in `governanceReference`, `preferences` and
@@ -101,6 +100,62 @@ ICU interpolation happens after the catalog merge.
 New screens use `useTranslations` or server `getTranslations` with a namespace.
 Existing screens keep their hardcoded English until their redesign. Do not put
 DRep-authored text or CIP content through the message translator.
+
+## Community translation
+
+Decided on 30 November 2026 after the
+[#336 design review](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/336):
+AI drafts every new string when its screen is built, and the community corrects
+and approves translations in self-hosted Weblate. Translators follow
+[`translating.md`](translating.md).
+
+**Where.** Project **1694.io** at <https://translate.2lovelaces.com/projects/1694-io/>:
+
+| Component | Files | Notes |
+| --- | --- | --- |
+| Interface | `frontend/messages/*.json`, base `en.json` | JSON nested structure; two-space indent, key order kept, final newline, as Prettier writes them. English is read-only in Weblate. |
+| Glossary | `frontend/messages/glossary/*.csv` | Shown beside every string that contains a term. Shares the Interface repository. |
+
+`known-english.json` and `known-glossary-drift.json` are not translation files;
+the component's language filter skips them.
+
+**English changes only in code.** Add or change English keys in a merge request
+with their AI drafts, as above. Weblate never edits `en.json`.
+
+**Repository to Weblate.** A push webhook on this project calls
+`https://translate.2lovelaces.com/hooks/gitlab/`. When a merge lands on
+`release/2.0.0`, Weblate pulls it within minutes; new keys arrive with their
+drafts as translated but not approved.
+
+**Weblate to repository.** The GitLab user `weblate` (Developer on this project
+only) pushes to `weblate/messages` and opens or updates one merge request into
+`release/2.0.0`. The "Squash Git commits" add-on makes one commit per language,
+with messages such as "Translate German (Weblate)". A maintainer merges after
+CI passes; the merge request goes through the same formatting, lint and message
+tests as any other. Switch the component's target branch to `main` when 2.0
+ships.
+
+**Review.** Reviews are on. Anyone signed in can translate and suggest; the
+reviewer group for each language
+([UI Build 8.42](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/462))
+approves. "Approved" in Weblate is the record of native-speaker review, with
+who approved what and when. The `icu-message-format` check runs on every string
+and is enforced: a broken plural or placeholder is stored as "needs editing",
+never as translated or approved.
+
+**This replaces the 21 November rule** of one reviewer merge request per
+language with screenshots in its description
+([UI Build 5.12](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/286)).
+Weblate's merge request carries the corrections, the approval record replaces
+the reviewer line, and
+[UI Build 8.43](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/463)
+puts the screenshots into Weblate.
+
+**Conflicts.** Weblate commits pending translations before it pulls, so a merge
+request that edits a translated catalog while Weblate holds unpushed changes can
+conflict. Prefer correcting existing translations in Weblate; when a code merge
+request must touch a translated value, merge Weblate's open merge request
+first.
 
 ## Formatting
 
