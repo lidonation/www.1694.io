@@ -1,3 +1,5 @@
+import { GovernanceEpoch } from '../entities/governance/governance-epoch.entity';
+import { ProposalWithdrawal } from '../entities/governance/proposal-withdrawal.entity';
 import { GovernanceStakeEpoch } from '../entities/governance/governance-stake-epoch.entity';
 import { GovernanceStakeEpochMember } from '../entities/governance/governance-stake-epoch-member.entity';
 import { Module } from '@nestjs/common';
@@ -30,6 +32,8 @@ import { ConfigModule } from '@nestjs/config';
         GovernanceStakeEpoch,
         GovernanceStakeEpochMember,
         Proposal,
+        GovernanceEpoch,
+        ProposalWithdrawal,
         ProposalMetadata,
         ProposalVote,
         SyncState,

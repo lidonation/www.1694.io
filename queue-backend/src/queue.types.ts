@@ -88,6 +88,8 @@ export type DrepVotesSyncJobResponse = {
 };
 
 export type ProposalsSyncJobData = {
+  backfill?: boolean;
+  syncOnly?: 'facts-backfill';
   forceRefresh?: boolean;
 };
 
