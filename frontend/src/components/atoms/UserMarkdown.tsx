@@ -79,6 +79,7 @@ export default function UserMarkdown({
                 target="_blank"
                 rel="noopener noreferrer nofollow ugc"
                 aria-label={`${label} ${t('opensInNewTab')}`}
+                aria-description={href}
                 className="text-action-primary underline after:ms-1 after:hidden after:content-[attr(href)] hover:after:inline focus:after:inline"
               >
                 {children} ↗

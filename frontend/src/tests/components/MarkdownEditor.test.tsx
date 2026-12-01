@@ -76,35 +76,52 @@ test('a guarded upload previews only in the editor that received its receipt', a
   const publicId = '2eb039fd-bef9-4ca4-8229-34fb621ce3d2';
   const url = uploadPath(publicId);
   const expected = new URL(url, UPLOAD_DEFAULT_API_ORIGIN).href;
-  vi.mocked(axiosInstance.post).mockResolvedValueOnce({
-    data: {
-      id: 1,
-      publicId,
-      url,
-      mediaType: 'image/png',
-      name: 'chart.png',
-      sizeBytes: 32,
-    },
-  });
+  const secondId = 'dfa410db-baff-48a3-801f-47a399bdcfcd';
+  const secondUrl = uploadPath(secondId);
+  const secondExpected = new URL(secondUrl, UPLOAD_DEFAULT_API_ORIGIN).href;
+  vi.mocked(axiosInstance.post)
+    .mockResolvedValueOnce({
+      data: {
+        id: 1,
+        publicId,
+        url,
+        mediaType: 'image/png',
+        name: 'chart.png',
+        sizeBytes: 32,
+      },
+    })
+    .mockResolvedValueOnce({
+      data: {
+        id: 2,
+        publicId: secondId,
+        url: secondUrl,
+        mediaType: 'image/png',
+        name: 'map.png',
+        sizeBytes: 32,
+      },
+    });
   const editor = renderEditor();
   fireEvent.click(screen.getByText('Add Attachment'));
   fireEvent.click(screen.getByText('Add file'));
   fireEvent.change(document.querySelector('input[type=file]')!, {
     target: {
-      files: [new File(['fixture'], 'chart.png', { type: 'image/png' })],
+      files: ['chart.png', 'map.png'].map(
+        (name) => new File(['fixture'], name, { type: 'image/png' }),
+      ),
     },
   });
   fireEvent.click(screen.getByRole('button', { name: 'Add File' }));
   const field = screen.getByPlaceholderText(
     'Write your note here...',
   ) as HTMLTextAreaElement;
-  await waitFor(() => expect(field.value).toContain(expected));
+  await waitFor(() => expect(field.value).toContain(secondExpected));
   const source = field.value;
   fireEvent.click(screen.getByText('Preview'));
-  expect(screen.getByRole('img', { name: 'image' })).toHaveAttribute(
-    'src',
-    expected,
-  );
+  expect(
+    screen
+      .getAllByRole('img', { name: 'image' })
+      .map((image) => image.getAttribute('src')),
+  ).toEqual([expected, secondExpected]);
 
   editor.unmount();
   renderEditor();
@@ -113,7 +130,8 @@ test('a guarded upload previews only in the editor that received its receipt', a
   });
   fireEvent.click(screen.getByText('Preview'));
   expect(screen.queryByRole('img', { name: 'image' })).not.toBeInTheDocument();
-  expect(screen.getByText(source)).toBeInTheDocument();
+  expect(screen.getByText(`![image](${expected})`)).toBeInTheDocument();
+  expect(screen.getByText(`![image](${secondExpected})`)).toBeInTheDocument();
 });
 
 test('Preview uses the same ranked headings and literal fallbacks without changing the draft', () => {

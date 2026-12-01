@@ -127,7 +127,9 @@ const CommentContent = ({ comment }: { comment: any }) => {
         <Box
           ref={contentRef}
           className={`${
-            expanded ? '' : 'line-clamp-3'
+            expanded
+              ? ''
+              : 'line-clamp-3 focus-within:line-clamp-none has-[a:hover]:line-clamp-none'
           } transition-all duration-300`}
         >
           <UserMarkdown

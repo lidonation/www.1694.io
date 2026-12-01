@@ -120,7 +120,7 @@ const TextEditOptions: React.FC<TextEditOptionsProps> = ({
   ) => {
     if (!files?.length) return;
     onImageUploads?.(files.map((file) => file.upload));
-    insertPayload(files.map((file) => file.markdown));
+    insertPayload([files.map((file) => file.markdown).join('\n\n')]);
   };
   const setLinkPayload = (links?: { markdown: string }[] | null) =>
     insertPayload(links?.map((link) => link.markdown));

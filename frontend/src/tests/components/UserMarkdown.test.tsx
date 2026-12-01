@@ -170,6 +170,7 @@ test('marks HTTPS links as new-tab navigation and keeps other destinations liter
     '[insecure](http://example.test)',
     'http://example.test/plain',
     '[relative](/internal)',
+    '[data](data:text/plain,example)',
     '[other](mailto:note@example.test)',
   ];
   const { container } = render(
@@ -187,6 +188,7 @@ test('marks HTTPS links as new-tab navigation and keeps other destinations liter
   expect(links).toHaveLength(3);
   expect(links[0]).toHaveAccessibleName('Reference opens in a new tab');
   expect(links[0]).toHaveAttribute('href', 'https://example.test/source');
+  expect(links[0]).toHaveAccessibleDescription('https://example.test/source');
   expect(links[0]).not.toHaveAttribute('title');
   for (const link of links) {
     expect(link).toHaveAccessibleName(/opens in a new tab$/);
