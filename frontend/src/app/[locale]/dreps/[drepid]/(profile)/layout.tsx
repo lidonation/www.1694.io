@@ -7,7 +7,7 @@ import {
   profileTabMetadata,
   type ProfileRouteParams,
 } from '@/lib/profileMetadata';
-import UnknownDRep from './not-found';
+import UnknownDRep from '../not-found';
 
 type LayoutProps = { children: ReactNode; params: ProfileRouteParams };
 

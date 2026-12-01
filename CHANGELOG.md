@@ -12,6 +12,7 @@ changes.
 
 ### Added
 
+- Add the standalone note reading route, author-bound guarded reads, safe metadata and session transitions, responsive audience cards, attachments and link destinations (#347). Live acceptance remains open.
 - Add session-based proposal discussion contracts, response-time weight receipts and server-derived poll tallies (#359). Verified sign-in, cycle/snapshot authorities and comment uploads remain integration blockers.
 
 - Store governance action withdrawals, submission epochs, provider epoch dates, anchor hash checks and successful-sync freshness, with an explicit quota-safe terminal-action backfill (#412).

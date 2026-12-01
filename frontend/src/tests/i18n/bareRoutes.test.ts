@@ -10,7 +10,10 @@ const pageFile = /^page\.(tsx|ts|jsx|js)$/;
 function pages(directory: string, prefix = ''): string[] {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
     if (entry.isDirectory())
-      return pages(join(directory, entry.name), `${prefix}/${entry.name}`);
+      return pages(
+        join(directory, entry.name),
+        entry.name.startsWith('(') ? prefix : `${prefix}/${entry.name}`,
+      );
     return pageFile.test(entry.name) ? [prefix || '/'] : [];
   });
 }
@@ -38,6 +41,7 @@ describe('bare page route contract', () => {
   test.each([
     '/',
     '/dreps',
+    '/dreps/test/notes/8',
     '/dreps/list/',
     '/learn/cip-1694',
     '/%64reps/list',

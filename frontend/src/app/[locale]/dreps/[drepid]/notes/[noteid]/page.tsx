@@ -1,0 +1,34 @@
+import { NextIntlClientProvider } from 'next-intl';
+import { getMessages } from 'next-intl/server';
+import { notFound } from 'next/navigation';
+import { isLocale } from '@/constants/locales';
+import { NoteDetail } from '@/components/dreps/notes/NoteDetail';
+import {
+  loadNoteDetailPage,
+  noteDetailMetadata,
+  type NoteRouteParams,
+} from '@/lib/noteDetailPage';
+import noteDetail from '../../../../../../../messages/note-detail.en.json';
+export const dynamic = 'force-dynamic';
+type Props = { params: NoteRouteParams };
+export async function generateMetadata({ params }: Props) {
+  const { locale, drepid, noteid } = await params;
+  if (!isLocale(locale)) notFound();
+  const result = await loadNoteDetailPage(drepid, noteid);
+  return noteDetailMetadata(locale, drepid, noteid, result.opening);
+}
+export default async function NoteDetailPage({ params }: Props) {
+  const { locale, drepid, noteid } = await params;
+  if (!isLocale(locale)) notFound();
+  const result = await loadNoteDetailPage(drepid, noteid);
+  const shared = await getMessages({ locale });
+  return (
+    <NextIntlClientProvider
+      locale={locale}
+      timeZone="UTC"
+      messages={{ noteDetail, ui: shared.ui, common: shared.common }}
+    >
+      <NoteDetail noteId={noteid} {...result} />
+    </NextIntlClientProvider>
+  );
+}
