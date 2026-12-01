@@ -1,0 +1,547 @@
+{
+  "temporaryCoordinateWrites": [
+    {
+      "id": "586dfea4-9c9a-57c4-b6cc-c0ecdaceb12d",
+      "name": "Impact: automatic option \u2014 1280 \u2014 dark",
+      "fromRevision": 2938,
+      "toRevision": 2939,
+      "changes": 380
+    },
+    {
+      "id": "d28aa554-072b-5e63-acba-02cd768343bb",
+      "name": "Impact: your own page \u2014 1280 \u2014 dark",
+      "fromRevision": 2939,
+      "toRevision": 2940,
+      "changes": 502
+    },
+    {
+      "id": "ccc9846c-4950-5825-b4f4-620b9ca45b20",
+      "name": "Impact \u2014 1280 \u2014 light \u2014 sw (draft)",
+      "fromRevision": 2940,
+      "toRevision": 2941,
+      "changes": 488
+    },
+    {
+      "id": "3c4c358a-3627-50c5-88ec-2741ebbfa00d",
+      "name": "Impact \u2014 768 \u2014 light",
+      "fromRevision": 2941,
+      "toRevision": 2942,
+      "changes": 490
+    },
+    {
+      "id": "d40cc482-abc3-5f52-a19e-56040b2b34f0",
+      "name": "Impact: never delegated \u2014 1280 \u2014 light",
+      "fromRevision": 2942,
+      "toRevision": 2943,
+      "changes": 85
+    },
+    {
+      "id": "87a7be6e-9379-59d3-9ece-e3f1dca9ca89",
+      "name": "Impact: explanation open \u2014 375 \u2014 light",
+      "fromRevision": 2943,
+      "toRevision": 2944,
+      "changes": 476
+    },
+    {
+      "id": "23b1a6f6-c109-5623-b328-171a0f95f2e9",
+      "name": "Impact \u2014 1280 \u2014 light \u2014 zh (draft)",
+      "fromRevision": 2944,
+      "toRevision": 2945,
+      "changes": 488
+    },
+    {
+      "id": "aa96395e-f54c-54fd-a4df-024aee4fb04e",
+      "name": "Impact: stale data \u2014 375 \u2014 light",
+      "fromRevision": 2945,
+      "toRevision": 2946,
+      "changes": 486
+    },
+    {
+      "id": "c3abe1cc-802f-55e4-abd7-57a2074f3b62",
+      "name": "Impact \u2014 375 \u2014 light",
+      "fromRevision": 2946,
+      "toRevision": 2947,
+      "changes": 477
+    },
+    {
+      "id": "b18493fb-b192-5d54-97cf-309d2a7971ba",
+      "name": "Impact \u2014 375 \u2014 dark",
+      "fromRevision": 2947,
+      "toRevision": 2948,
+      "changes": 476
+    },
+    {
+      "id": "b24182d0-8598-5abc-8316-621ee342323b",
+      "name": "Impact: your own page \u2014 375 \u2014 light",
+      "fromRevision": 2948,
+      "toRevision": 2949,
+      "changes": 480
+    },
+    {
+      "id": "80f28433-ecef-51aa-b439-bb0ca3eb68fc",
+      "name": "Impact \u2014 375 \u2014 light \u2014 ja (draft)",
+      "fromRevision": 2949,
+      "toRevision": 2950,
+      "changes": 466
+    },
+    {
+      "id": "85535ff8-5d07-55c7-9ea9-b527fc24ecf1",
+      "name": "Impact: could not load \u2014 1280 \u2014 dark",
+      "fromRevision": 2950,
+      "toRevision": 2951,
+      "changes": 87
+    },
+    {
+      "id": "33390228-0fb6-59cb-9292-e575585f8edd",
+      "name": "Impact \u2014 1280 \u2014 light \u2014 de (draft)",
+      "fromRevision": 2951,
+      "toRevision": 2952,
+      "changes": 488
+    },
+    {
+      "id": "689c0663-5637-5eb0-85d7-bdf8c0c75820",
+      "name": "Impact: automatic option \u2014 1280 \u2014 light",
+      "fromRevision": 2952,
+      "toRevision": 2953,
+      "changes": 380
+    },
+    {
+      "id": "dcd93287-832f-53a5-bc4e-b028c4e5c201",
+      "name": "Impact: could not load \u2014 1280 \u2014 light",
+      "fromRevision": 2953,
+      "toRevision": 2954,
+      "changes": 87
+    },
+    {
+      "id": "42cf6a47-bfe5-5441-8b68-31a3b4e62f09",
+      "name": "Impact \u2014 1280 \u2014 light \u2014 vi (draft)",
+      "fromRevision": 2954,
+      "toRevision": 2955,
+      "changes": 488
+    },
+    {
+      "id": "d89970f7-7e74-5626-b40d-9ece044d5c92",
+      "name": "Impact: never delegated \u2014 1280 \u2014 dark",
+      "fromRevision": 2955,
+      "toRevision": 2956,
+      "changes": 85
+    },
+    {
+      "id": "743e18e5-d005-541b-a674-a2e8566dff9b",
+      "name": "Impact: automatic option \u2014 375 \u2014 light",
+      "fromRevision": 2956,
+      "toRevision": 2957,
+      "changes": 358
+    },
+    {
+      "id": "d415d8a0-1324-5d0b-be3d-7b9a6c63c29e",
+      "name": "Impact \u2014 375 \u2014 light \u2014 sw (draft)",
+      "fromRevision": 2957,
+      "toRevision": 2958,
+      "changes": 466
+    },
+    {
+      "id": "ef4a58a7-ce5a-520e-bad9-313f9d897a46",
+      "name": "Impact: explanation open \u2014 1280 \u2014 dark",
+      "fromRevision": 2958,
+      "toRevision": 2959,
+      "changes": 498
+    },
+    {
+      "id": "972e7c90-f36a-5da8-8ce8-f6f0e5412a99",
+      "name": "Impact: no votes counted \u2014 375 \u2014 light",
+      "fromRevision": 2959,
+      "toRevision": 2960,
+      "changes": 71
+    },
+    {
+      "id": "64733e78-3515-5669-b42f-11f780c7da77",
+      "name": "Impact \u2014 375 \u2014 light \u2014 de (draft)",
+      "fromRevision": 2960,
+      "toRevision": 2961,
+      "changes": 466
+    },
+    {
+      "id": "2c21b553-906b-5302-b8af-d0a8ef958148",
+      "name": "Impact \u2014 1536 \u2014 light",
+      "fromRevision": 2961,
+      "toRevision": 2962,
+      "changes": 498
+    },
+    {
+      "id": "024c3847-53d6-572d-b6f0-582dc85b3555",
+      "name": "Impact \u2014 1280 \u2014 dark \u2014 de (draft)",
+      "fromRevision": 2962,
+      "toRevision": 2963,
+      "changes": 488
+    },
+    {
+      "id": "3d7cfc40-90e5-5dbe-b42b-ef183fc46ed5",
+      "name": "Impact: no votes counted \u2014 1280 \u2014 dark",
+      "fromRevision": 2963,
+      "toRevision": 2964,
+      "changes": 83
+    },
+    {
+      "id": "7fc678c6-a0b0-5bb9-9597-f1ab297a8007",
+      "name": "Impact: your own page \u2014 1280 \u2014 light",
+      "fromRevision": 2964,
+      "toRevision": 2965,
+      "changes": 502
+    },
+    {
+      "id": "8a919c03-e500-5b59-a7cf-0b829fe200ec",
+      "name": "Impact: could not load \u2014 375 \u2014 light",
+      "fromRevision": 2965,
+      "toRevision": 2966,
+      "changes": 75
+    },
+    {
+      "id": "c6fe90b1-fa22-519d-b3c2-68dfdf9ee527",
+      "name": "Impact: stale data \u2014 1280 \u2014 dark",
+      "fromRevision": 2966,
+      "toRevision": 2967,
+      "changes": 508
+    },
+    {
+      "id": "e79e90be-3dbf-58ee-a3aa-60a3b07175a7",
+      "name": "Impact \u2014 375 \u2014 light \u2014 vi (draft)",
+      "fromRevision": 2967,
+      "toRevision": 2968,
+      "changes": 466
+    },
+    {
+      "id": "3c53f864-0250-5ca8-a328-325f900f9a85",
+      "name": "Impact \u2014 375 \u2014 light \u2014 zh (draft)",
+      "fromRevision": 2968,
+      "toRevision": 2969,
+      "changes": 466
+    },
+    {
+      "id": "9939fd7d-0a46-512d-96e7-b98eaf4c89a8",
+      "name": "Impact: reference missing \u2014 1280 \u2014 light",
+      "fromRevision": 2969,
+      "toRevision": 2970,
+      "changes": 504
+    }
+  ],
+  "restorationAndNormalizedFinal8Journal": [
+    {
+      "id": "586dfea4-9c9a-57c4-b6cc-c0ecdaceb12d",
+      "name": "Impact: automatic option \u2014 1280 \u2014 dark",
+      "fromRevision": 2970,
+      "toRevision": 2971,
+      "changes": 380
+    },
+    {
+      "id": "d28aa554-072b-5e63-acba-02cd768343bb",
+      "name": "Impact: your own page \u2014 1280 \u2014 dark",
+      "fromRevision": 2971,
+      "toRevision": 2972,
+      "changes": 502
+    },
+    {
+      "id": "ccc9846c-4950-5825-b4f4-620b9ca45b20",
+      "name": "Impact \u2014 1280 \u2014 light \u2014 sw (draft)",
+      "fromRevision": 2972,
+      "toRevision": 2973,
+      "changes": 488
+    },
+    {
+      "id": "3c4c358a-3627-50c5-88ec-2741ebbfa00d",
+      "name": "Impact \u2014 768 \u2014 light",
+      "fromRevision": 2973,
+      "toRevision": 2974,
+      "changes": 490
+    },
+    {
+      "id": "d40cc482-abc3-5f52-a19e-56040b2b34f0",
+      "name": "Impact: never delegated \u2014 1280 \u2014 light",
+      "fromRevision": 2974,
+      "toRevision": 2975,
+      "changes": 85
+    },
+    {
+      "id": "87a7be6e-9379-59d3-9ece-e3f1dca9ca89",
+      "name": "Impact: explanation open \u2014 375 \u2014 light",
+      "fromRevision": 2975,
+      "toRevision": 2976,
+      "changes": 476
+    },
+    {
+      "id": "23b1a6f6-c109-5623-b328-171a0f95f2e9",
+      "name": "Impact \u2014 1280 \u2014 light \u2014 zh (draft)",
+      "fromRevision": 2976,
+      "toRevision": 2977,
+      "changes": 488
+    },
+    {
+      "id": "aa96395e-f54c-54fd-a4df-024aee4fb04e",
+      "name": "Impact: stale data \u2014 375 \u2014 light",
+      "fromRevision": 2977,
+      "toRevision": 2978,
+      "changes": 486
+    },
+    {
+      "id": "c3abe1cc-802f-55e4-abd7-57a2074f3b62",
+      "name": "Impact \u2014 375 \u2014 light",
+      "fromRevision": 2978,
+      "toRevision": 2979,
+      "changes": 477
+    },
+    {
+      "id": "b18493fb-b192-5d54-97cf-309d2a7971ba",
+      "name": "Impact \u2014 375 \u2014 dark",
+      "fromRevision": 2979,
+      "toRevision": 2980,
+      "changes": 476
+    },
+    {
+      "id": "b24182d0-8598-5abc-8316-621ee342323b",
+      "name": "Impact: your own page \u2014 375 \u2014 light",
+      "fromRevision": 2980,
+      "toRevision": 2981,
+      "changes": 480
+    },
+    {
+      "id": "80f28433-ecef-51aa-b439-bb0ca3eb68fc",
+      "name": "Impact \u2014 375 \u2014 light \u2014 ja (draft)",
+      "fromRevision": 2981,
+      "toRevision": 2982,
+      "changes": 466
+    },
+    {
+      "id": "85535ff8-5d07-55c7-9ea9-b527fc24ecf1",
+      "name": "Impact: could not load \u2014 1280 \u2014 dark",
+      "fromRevision": 2982,
+      "toRevision": 2983,
+      "changes": 87
+    },
+    {
+      "id": "33390228-0fb6-59cb-9292-e575585f8edd",
+      "name": "Impact \u2014 1280 \u2014 light \u2014 de (draft)",
+      "fromRevision": 2983,
+      "toRevision": 2984,
+      "changes": 488
+    },
+    {
+      "id": "689c0663-5637-5eb0-85d7-bdf8c0c75820",
+      "name": "Impact: automatic option \u2014 1280 \u2014 light",
+      "fromRevision": 2984,
+      "toRevision": 2985,
+      "changes": 380
+    },
+    {
+      "id": "dcd93287-832f-53a5-bc4e-b028c4e5c201",
+      "name": "Impact: could not load \u2014 1280 \u2014 light",
+      "fromRevision": 2985,
+      "toRevision": 2986,
+      "changes": 87
+    },
+    {
+      "id": "42cf6a47-bfe5-5441-8b68-31a3b4e62f09",
+      "name": "Impact \u2014 1280 \u2014 light \u2014 vi (draft)",
+      "fromRevision": 2986,
+      "toRevision": 2987,
+      "changes": 488
+    },
+    {
+      "id": "d89970f7-7e74-5626-b40d-9ece044d5c92",
+      "name": "Impact: never delegated \u2014 1280 \u2014 dark",
+      "fromRevision": 2987,
+      "toRevision": 2988,
+      "changes": 85
+    },
+    {
+      "id": "743e18e5-d005-541b-a674-a2e8566dff9b",
+      "name": "Impact: automatic option \u2014 375 \u2014 light",
+      "fromRevision": 2988,
+      "toRevision": 2989,
+      "changes": 358
+    },
+    {
+      "id": "d415d8a0-1324-5d0b-be3d-7b9a6c63c29e",
+      "name": "Impact \u2014 375 \u2014 light \u2014 sw (draft)",
+      "fromRevision": 2989,
+      "toRevision": 2990,
+      "changes": 466
+    },
+    {
+      "id": "ef4a58a7-ce5a-520e-bad9-313f9d897a46",
+      "name": "Impact: explanation open \u2014 1280 \u2014 dark",
+      "fromRevision": 2990,
+      "toRevision": 2991,
+      "changes": 498
+    },
+    {
+      "id": "972e7c90-f36a-5da8-8ce8-f6f0e5412a99",
+      "name": "Impact: no votes counted \u2014 375 \u2014 light",
+      "fromRevision": 2991,
+      "toRevision": 2992,
+      "changes": 71
+    },
+    {
+      "id": "64733e78-3515-5669-b42f-11f780c7da77",
+      "name": "Impact \u2014 375 \u2014 light \u2014 de (draft)",
+      "fromRevision": 2992,
+      "toRevision": 2993,
+      "changes": 466
+    },
+    {
+      "id": "2c21b553-906b-5302-b8af-d0a8ef958148",
+      "name": "Impact \u2014 1536 \u2014 light",
+      "fromRevision": 2993,
+      "toRevision": 2994,
+      "changes": 498
+    },
+    {
+      "id": "024c3847-53d6-572d-b6f0-582dc85b3555",
+      "name": "Impact \u2014 1280 \u2014 dark \u2014 de (draft)",
+      "fromRevision": 2994,
+      "toRevision": 2995,
+      "changes": 488
+    },
+    {
+      "id": "3d7cfc40-90e5-5dbe-b42b-ef183fc46ed5",
+      "name": "Impact: no votes counted \u2014 1280 \u2014 dark",
+      "fromRevision": 2995,
+      "toRevision": 2996,
+      "changes": 83
+    },
+    {
+      "id": "7fc678c6-a0b0-5bb9-9597-f1ab297a8007",
+      "name": "Impact: your own page \u2014 1280 \u2014 light",
+      "fromRevision": 2996,
+      "toRevision": 2997,
+      "changes": 502
+    },
+    {
+      "id": "8a919c03-e500-5b59-a7cf-0b829fe200ec",
+      "name": "Impact: could not load \u2014 375 \u2014 light",
+      "fromRevision": 2997,
+      "toRevision": 2998,
+      "changes": 75
+    },
+    {
+      "id": "c6fe90b1-fa22-519d-b3c2-68dfdf9ee527",
+      "name": "Impact: stale data \u2014 1280 \u2014 dark",
+      "fromRevision": 2998,
+      "toRevision": 2999,
+      "changes": 508
+    },
+    {
+      "id": "e79e90be-3dbf-58ee-a3aa-60a3b07175a7",
+      "name": "Impact \u2014 375 \u2014 light \u2014 vi (draft)",
+      "fromRevision": 2999,
+      "toRevision": 3000,
+      "changes": 466
+    },
+    {
+      "id": "3c53f864-0250-5ca8-a328-325f900f9a85",
+      "name": "Impact \u2014 375 \u2014 light \u2014 zh (draft)",
+      "fromRevision": 3000,
+      "toRevision": 3001,
+      "changes": 466
+    },
+    {
+      "id": "9939fd7d-0a46-512d-96e7-b98eaf4c89a8",
+      "name": "Impact: reference missing \u2014 1280 \u2014 light",
+      "fromRevision": 3001,
+      "toRevision": 3002,
+      "changes": 504
+    },
+    {
+      "id": "4480533c-fcb7-5238-bae0-5ad8ad4cf6cb",
+      "name": "Impact: loading \u2014 375 \u2014 light",
+      "fromRevision": 3002,
+      "toRevision": 3003,
+      "changes": 108
+    },
+    {
+      "id": "228164e6-07a5-5ea8-b629-0bebb8b72dd7",
+      "name": "Impact: loading \u2014 768 \u2014 light",
+      "fromRevision": 3003,
+      "toRevision": 3004,
+      "changes": 154
+    },
+    {
+      "id": "0a99de9e-5760-59cf-965f-714842014068",
+      "name": "Impact: loading \u2014 768 \u2014 dark",
+      "fromRevision": 3004,
+      "toRevision": 3005,
+      "changes": 166
+    },
+    {
+      "id": "32fe3097-d284-5699-98a3-ed1ae76954cb",
+      "name": "Impact: loading \u2014 375 \u2014 dark",
+      "fromRevision": 3005,
+      "toRevision": 3006,
+      "changes": 150
+    },
+    {
+      "id": "f57ab753-faa4-52b2-bab7-b7e45e4fb58c",
+      "name": "Impact: automatic option \u2014 768 \u2014 light",
+      "fromRevision": 3006,
+      "toRevision": 3007,
+      "changes": 404
+    },
+    {
+      "id": "f6f0ef47-33e4-5c76-96cf-d82d70251d12",
+      "name": "Impact: automatic option \u2014 768 \u2014 dark",
+      "fromRevision": 3007,
+      "toRevision": 3008,
+      "changes": 426
+    },
+    {
+      "id": "4c598e5e-40c1-5bc3-a7ca-f323cd0e5de3",
+      "name": "Impact: automatic option \u2014 375 \u2014 dark",
+      "fromRevision": 3008,
+      "toRevision": 3009,
+      "changes": 400
+    },
+    {
+      "id": "0356b05b-265c-5c31-baa3-24fe67281967",
+      "name": "Impact: always no confidence \u2014 1280 \u2014 light",
+      "fromRevision": 3009,
+      "toRevision": 3010,
+      "changes": 434
+    },
+    {
+      "id": "d431f7bc-9139-58bd-aefa-afdc9b7d22aa",
+      "name": "Impact: always no confidence \u2014 1280 \u2014 dark",
+      "fromRevision": 3010,
+      "toRevision": 3011,
+      "changes": 434
+    },
+    {
+      "id": "0e8d7b55-3345-524d-b403-a4639f988780",
+      "name": "Impact: always no confidence \u2014 768 \u2014 light",
+      "fromRevision": 3011,
+      "toRevision": 3012,
+      "changes": 404
+    },
+    {
+      "id": "a7253504-5fc5-57fb-a310-0116ca5cc21e",
+      "name": "Impact: always no confidence \u2014 768 \u2014 dark",
+      "fromRevision": 3012,
+      "toRevision": 3013,
+      "changes": 426
+    },
+    {
+      "id": "f9cc6f2c-938b-5374-9453-d81af623d4ed",
+      "name": "Impact: always no confidence \u2014 375 \u2014 light",
+      "fromRevision": 3013,
+      "toRevision": 3014,
+      "changes": 400
+    },
+    {
+      "id": "341a69f7-bde2-5a80-8da2-e2f179a04827",
+      "name": "Impact: always no confidence \u2014 375 \u2014 dark",
+      "fromRevision": 3014,
+      "toRevision": 3015,
+      "changes": 400
+    }
+  ],
+  "journalProvenance": "First19 restoration rows are retained writer receipts. Last26 are reconstructed from deterministic pending order, background stdout, and complete final3015 readback, not represented as retained API acknowledgements.",
+  "disclosure": "The stored final8 projection had unrelocated origins.32 boards were temporarily written before detecting this. Revision-fenced restoration returned reserved live origins before all final renders. Final genuine delta from2938 is44 boards;66 other subtrees are exact raw-object unchanged. Failed recovery overhead is excluded from continuation billing."
+}

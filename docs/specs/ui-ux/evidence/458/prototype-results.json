@@ -1,0 +1,971 @@
+{
+  "sha256": "46fdff4fa1a398f0b741ff7cfee6470be24954244f4f182dd89d64444ffa1e3d",
+  "layouts": [
+    {
+      "state": "ready",
+      "width": 375,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "ready",
+      "width": 375,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "ready",
+      "width": 768,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "ready",
+      "width": 768,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "ready",
+      "width": 1024,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "ready",
+      "width": 1024,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "ready",
+      "width": 1280,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "ready",
+      "width": 1280,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "own",
+      "width": 375,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "own",
+      "width": 375,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "own",
+      "width": 768,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "own",
+      "width": 768,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "own",
+      "width": 1024,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "own",
+      "width": 1024,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "own",
+      "width": 1280,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "own",
+      "width": 1280,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "filtered",
+      "width": 375,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "filtered",
+      "width": 375,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "filtered",
+      "width": 768,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "filtered",
+      "width": 768,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "filtered",
+      "width": 1024,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "filtered",
+      "width": 1024,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "filtered",
+      "width": 1280,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "filtered",
+      "width": 1280,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "launch",
+      "width": 375,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "launch",
+      "width": 375,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "launch",
+      "width": 768,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "launch",
+      "width": 768,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "launch",
+      "width": 1024,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "launch",
+      "width": 1024,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "launch",
+      "width": 1280,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "launch",
+      "width": 1280,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "auto",
+      "width": 375,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "auto",
+      "width": 375,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "auto",
+      "width": 768,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "auto",
+      "width": 768,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "auto",
+      "width": 1024,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "auto",
+      "width": 1024,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "auto",
+      "width": 1280,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "auto",
+      "width": 1280,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "autoOnly",
+      "width": 375,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "autoOnly",
+      "width": 375,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "autoOnly",
+      "width": 768,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "autoOnly",
+      "width": 768,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "autoOnly",
+      "width": 1024,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "autoOnly",
+      "width": 1024,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "autoOnly",
+      "width": 1280,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "autoOnly",
+      "width": 1280,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "autoNC",
+      "width": 375,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "autoNC",
+      "width": 375,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "autoNC",
+      "width": 768,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "autoNC",
+      "width": 768,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "autoNC",
+      "width": 1024,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "autoNC",
+      "width": 1024,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "autoNC",
+      "width": 1280,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "autoNC",
+      "width": 1280,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "noVotes",
+      "width": 375,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "noVotes",
+      "width": 375,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "noVotes",
+      "width": 768,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "noVotes",
+      "width": 768,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "noVotes",
+      "width": 1024,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "noVotes",
+      "width": 1024,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "noVotes",
+      "width": 1280,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "noVotes",
+      "width": 1280,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "never",
+      "width": 375,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "never",
+      "width": 375,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "never",
+      "width": 768,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "never",
+      "width": 768,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "never",
+      "width": 1024,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "never",
+      "width": 1024,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "never",
+      "width": 1280,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "never",
+      "width": 1280,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "historyUnknown",
+      "width": 375,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "historyUnknown",
+      "width": 375,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "historyUnknown",
+      "width": 768,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "historyUnknown",
+      "width": 768,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "historyUnknown",
+      "width": 1024,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "historyUnknown",
+      "width": 1024,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "historyUnknown",
+      "width": 1280,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "historyUnknown",
+      "width": 1280,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "loading",
+      "width": 375,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "loading",
+      "width": 375,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "loading",
+      "width": 768,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "loading",
+      "width": 768,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "loading",
+      "width": 1024,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "loading",
+      "width": 1024,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "loading",
+      "width": 1280,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "loading",
+      "width": 1280,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "failed",
+      "width": 375,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "failed",
+      "width": 375,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "failed",
+      "width": 768,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "failed",
+      "width": 768,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "failed",
+      "width": 1024,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "failed",
+      "width": 1024,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "failed",
+      "width": 1280,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "failed",
+      "width": 1280,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "stale",
+      "width": 375,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "stale",
+      "width": 375,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "stale",
+      "width": 768,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "stale",
+      "width": 768,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "stale",
+      "width": 1024,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "stale",
+      "width": 1024,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "stale",
+      "width": 1280,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "stale",
+      "width": 1280,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "refreshFailed",
+      "width": 375,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "refreshFailed",
+      "width": 375,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "refreshFailed",
+      "width": 768,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "refreshFailed",
+      "width": 768,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "refreshFailed",
+      "width": 1024,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "refreshFailed",
+      "width": 1024,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "refreshFailed",
+      "width": 1280,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "refreshFailed",
+      "width": 1280,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "reference",
+      "width": 375,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "reference",
+      "width": 375,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "reference",
+      "width": 768,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "reference",
+      "width": 768,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "reference",
+      "width": 1024,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "reference",
+      "width": 1024,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "reference",
+      "width": 1280,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "reference",
+      "width": 1280,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "period",
+      "width": 375,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "period",
+      "width": 375,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "period",
+      "width": 768,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "period",
+      "width": 768,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "period",
+      "width": 1024,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "period",
+      "width": 1024,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "period",
+      "width": 1280,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "period",
+      "width": 1280,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "unknownDrep",
+      "width": 375,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "unknownDrep",
+      "width": 375,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "unknownDrep",
+      "width": 768,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "unknownDrep",
+      "width": 768,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "unknownDrep",
+      "width": 1024,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "unknownDrep",
+      "width": 1024,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "unknownDrep",
+      "width": 1280,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "unknownDrep",
+      "width": 1280,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "pageEnd",
+      "width": 375,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "pageEnd",
+      "width": 375,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "pageEnd",
+      "width": 768,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "pageEnd",
+      "width": 768,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "pageEnd",
+      "width": 1024,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "pageEnd",
+      "width": 1024,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "pageEnd",
+      "width": 1280,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "pageEnd",
+      "width": 1280,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "dense",
+      "width": 375,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "dense",
+      "width": 375,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "dense",
+      "width": 768,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "dense",
+      "width": 768,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "dense",
+      "width": 1024,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "dense",
+      "width": 1024,
+      "theme": "dark",
+      "status": "pass"
+    },
+    {
+      "state": "dense",
+      "width": 1280,
+      "theme": "light",
+      "status": "pass"
+    },
+    {
+      "state": "dense",
+      "width": 1280,
+      "theme": "dark",
+      "status": "pass"
+    }
+  ],
+  "journeys": [
+    {
+      "name": "null totals retain cards and list, no chart",
+      "status": "pass"
+    },
+    {
+      "name": "counted rows have no DRep, vote date or rationale link",
+      "status": "pass"
+    },
+    {
+      "name": "automatic option precedes earlier DReps",
+      "status": "pass"
+    },
+    {
+      "name": "no confidence is no on other action types",
+      "status": "pass"
+    },
+    {
+      "name": "no confidence is yes on motion",
+      "status": "pass"
+    },
+    {
+      "name": "vote period and named rationale link",
+      "status": "pass"
+    },
+    {
+      "name": "votes and distinct action count",
+      "status": "pass"
+    },
+    {
+      "name": "unknown history differs from never delegated",
+      "status": "pass"
+    },
+    {
+      "name": "unconfirmed period notice and count",
+      "status": "pass"
+    },
+    {
+      "name": "unknown DRep recovery",
+      "status": "pass"
+    },
+    {
+      "name": "past-end recovery preserves selected DRep",
+      "status": "pass"
+    },
+    {
+      "name": "loading includes sidebar and both busy cards, no count",
+      "status": "pass"
+    },
+    {
+      "name": "treasury bubble keyboard open, escape, focus return",
+      "status": "pass"
+    }
+  ]
+}

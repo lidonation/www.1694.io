@@ -1,0 +1,159 @@
+{
+  "ocrVersion": "1.13.13",
+  "mode": "Solo inline lido-pr within lido-implement-feature; no independent time entry or comments",
+  "criticalBlockers": 0,
+  "minorImprovements": 0,
+  "componentReuseOpportunities": 0,
+  "nativeIssuesCorrected": [
+    "Unconfirmed-period notice overlapped source timestamp",
+    "Wide768 type tables inherited stacked phone rows",
+    "Mobile page-past-end notice overlapped treasury card",
+    "Retained grouped/flattened pager siblings and removed-card/hidden-footer gaps in recovery states"
+  ],
+  "checks": {
+    "unitTests": 57,
+    "ruffCheck": "pass",
+    "ruffFormat": "pass",
+    "compileall": "pass",
+    "diffWhitespace": "pass",
+    "prototypeLayouts": 152,
+    "prototypeJourneys": 13,
+    "nativeBoards": 110,
+    "nativeTextFit": "pass",
+    "contrast": "pass",
+    "remoteCI": "not checked",
+    "appBuild": "not applicable; design/docs only"
+  },
+  "graphLimitation": "New checker is not found in separately hosted index; remote change detector is not attached to scratch clone. Its result is not proof about this branch. Local diff/import review shows no existing application symbol touched.",
+  "files": [
+    {
+      "path": "docs/specs/ui-ux/07-activity-and-governance.md",
+      "status": "reviewed",
+      "method": "Direct whole-diff review against requirements and project OCR rules"
+    },
+    {
+      "path": "docs/specs/ui-ux/458-impact-design-contract.md",
+      "status": "reviewed",
+      "method": "Direct whole-diff review against requirements and project OCR rules"
+    },
+    {
+      "path": "docs/specs/ui-ux/assets/458-impact-prototype.html",
+      "status": "reviewed",
+      "method": "Exact approved-download SHA; reviewed DOM/script and embedded font provenance; fresh152-layout/13-journey run; synthetic fixture only"
+    },
+    {
+      "path": "docs/specs/ui-ux/checks/impact_boards.py",
+      "status": "reviewed",
+      "method": "Direct whole-diff review against requirements and project OCR rules"
+    },
+    {
+      "path": "docs/specs/ui-ux/checks/impact_contrast.py",
+      "status": "reviewed",
+      "method": "Direct whole-diff review against requirements and project OCR rules"
+    },
+    {
+      "path": "docs/specs/ui-ux/checks/impact_prototype.py",
+      "status": "reviewed",
+      "method": "Direct whole-diff review against requirements and project OCR rules"
+    },
+    {
+      "path": "docs/specs/ui-ux/checks/test_impact_boards.py",
+      "status": "reviewed",
+      "method": "Direct whole-diff review against requirements and project OCR rules"
+    },
+    {
+      "path": "docs/specs/ui-ux/evidence/458/boards.json",
+      "status": "reviewed",
+      "method": "Parsed and reconciled with native/prototype source, revision/ID coverage, exact unchanged proof and pass/fail records"
+    },
+    {
+      "path": "docs/specs/ui-ux/evidence/458/contrast.json",
+      "status": "reviewed",
+      "method": "Parsed and reconciled with native/prototype source, revision/ID coverage, exact unchanged proof and pass/fail records"
+    },
+    {
+      "path": "docs/specs/ui-ux/evidence/458/coordinate-recovery-audit.json",
+      "status": "reviewed",
+      "method": "Parsed and reconciled with native/prototype source, revision/ID coverage, exact unchanged proof and pass/fail records"
+    },
+    {
+      "path": "docs/specs/ui-ux/evidence/458/final-verification.json",
+      "status": "reviewed",
+      "method": "Parsed and reconciled with native/prototype source, revision/ID coverage, exact unchanged proof and pass/fail records"
+    },
+    {
+      "path": "docs/specs/ui-ux/evidence/458/final-write-receipts-r3051.json",
+      "status": "reviewed",
+      "method": "Parsed and reconciled with native/prototype source, revision/ID coverage, exact unchanged proof and pass/fail records"
+    },
+    {
+      "path": "docs/specs/ui-ux/evidence/458/final-write-receipts-r3075.json",
+      "status": "reviewed",
+      "method": "Parsed and reconciled with native/prototype source, revision/ID coverage, exact unchanged proof and pass/fail records"
+    },
+    {
+      "path": "docs/specs/ui-ux/evidence/458/final-write-receipts-r3085.json",
+      "status": "reviewed",
+      "method": "Parsed and reconciled with native/prototype source, revision/ID coverage, exact unchanged proof and pass/fail records"
+    },
+    {
+      "path": "docs/specs/ui-ux/evidence/458/final-write-receipts-r3089.json",
+      "status": "reviewed",
+      "method": "Parsed and reconciled with native/prototype source, revision/ID coverage, exact unchanged proof and pass/fail records"
+    },
+    {
+      "path": "docs/specs/ui-ux/evidence/458/index.json",
+      "status": "reviewed",
+      "method": "Parsed and reconciled with native/prototype source, revision/ID coverage, exact unchanged proof and pass/fail records"
+    },
+    {
+      "path": "docs/specs/ui-ux/evidence/458/native-render-results.json",
+      "status": "reviewed",
+      "method": "Parsed and reconciled with native/prototype source, revision/ID coverage, exact unchanged proof and pass/fail records"
+    },
+    {
+      "path": "docs/specs/ui-ux/evidence/458/prototype-results.json",
+      "status": "reviewed",
+      "method": "Parsed and reconciled with native/prototype source, revision/ID coverage, exact unchanged proof and pass/fail records"
+    },
+    {
+      "path": "docs/specs/ui-ux/evidence/458/recovery-write-receipts-r3039.json",
+      "status": "reviewed",
+      "method": "Parsed and reconciled with native/prototype source, revision/ID coverage, exact unchanged proof and pass/fail records"
+    },
+    {
+      "path": "docs/specs/ui-ux/evidence/458/review.json",
+      "status": "reviewed",
+      "method": "Parsed and reconciled with native/prototype source, revision/ID coverage, exact unchanged proof and pass/fail records"
+    },
+    {
+      "path": "docs/specs/ui-ux/evidence/458/unchanged-proof.json",
+      "status": "reviewed",
+      "method": "Parsed and reconciled with native/prototype source, revision/ID coverage, exact unchanged proof and pass/fail records"
+    },
+    {
+      "path": "docs/specs/ui-ux/evidence/458/local-checks.json",
+      "status": "reviewed",
+      "method": "Reconciled commands, exitcodes and57-test output with final branch"
+    }
+  ],
+  "skipped": [],
+  "visualReview": {
+    "method": "Actual native PNG inspection at full/cropped board sizes; representative sample, not manual reading of every110 board",
+    "boards": [
+      "97064c99-e4c2-5617-82c2-b6099c26d3b7",
+      "10749186-2a8b-5c74-860c-24a3c8d3a4a5",
+      "fc18c29a-b1b3-5181-bc9a-b9eb03bf22a7",
+      "10c50c26-a03f-58ba-997c-6eb04b795992",
+      "2f303e9b-dc4d-55d9-8f9f-fd5e313d2fb5",
+      "2c21b553-906b-5302-b8af-d0a8ef958148",
+      "743e18e5-d005-541b-a674-a2e8566dff9b",
+      "32fe3097-d284-5699-98a3-ed1ae76954cb",
+      "87a7be6e-9379-59d3-9ece-e3f1dca9ca89",
+      "b6cef2a6-edac-5418-96a3-da3798e963dd",
+      "f9cc6f2c-938b-5374-9453-d81af623d4ed"
+    ],
+    "openFindings": 0
+  },
+  "nativeRevision": 3089
+}

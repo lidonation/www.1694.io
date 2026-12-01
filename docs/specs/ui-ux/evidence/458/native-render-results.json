@@ -1,0 +1,1771 @@
+{
+  "finalReadbackRevision": 3089,
+  "renderRevisionCounts": {
+    "3085": 104,
+    "3089": 6
+  },
+  "boards": [
+    {
+      "id": "586dfea4-9c9a-57c4-b6cc-c0ecdaceb12d",
+      "name": "Impact: automatic option \u2014 1280 \u2014 dark",
+      "texts": 145,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight SemiBold",
+          "postScriptName": "SourceSans3ExtraLight-SemiBold",
+          "isCustomFont": true,
+          "glyphCount": 5
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "d28aa554-072b-5e63-acba-02cd768343bb",
+      "name": "Impact: your own page \u2014 1280 \u2014 dark",
+      "texts": 222,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight SemiBold",
+          "postScriptName": "SourceSans3ExtraLight-SemiBold",
+          "isCustomFont": true,
+          "glyphCount": 1
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "ccc9846c-4950-5825-b4f4-620b9ca45b20",
+      "name": "Impact \u2014 1280 \u2014 light \u2014 sw (draft)",
+      "texts": 221,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight SemiBold",
+          "postScriptName": "SourceSans3ExtraLight-SemiBold",
+          "isCustomFont": true,
+          "glyphCount": 5
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "3c4c358a-3627-50c5-88ec-2741ebbfa00d",
+      "name": "Impact \u2014 768 \u2014 light",
+      "texts": 216,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "d40cc482-abc3-5f52-a19e-56040b2b34f0",
+      "name": "Impact: never delegated \u2014 1280 \u2014 light",
+      "texts": 44,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight SemiBold",
+          "postScriptName": "SourceSans3ExtraLight-SemiBold",
+          "isCustomFont": true,
+          "glyphCount": 5
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "87a7be6e-9379-59d3-9ece-e3f1dca9ca89",
+      "name": "Impact: explanation open \u2014 375 \u2014 light",
+      "texts": 214,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "23b1a6f6-c109-5623-b328-171a0f95f2e9",
+      "name": "Impact \u2014 1280 \u2014 light \u2014 zh (draft)",
+      "texts": 221,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 1
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "aa96395e-f54c-54fd-a4df-024aee4fb04e",
+      "name": "Impact: stale data \u2014 375 \u2014 light",
+      "texts": 214,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "c3abe1cc-802f-55e4-abd7-57a2074f3b62",
+      "name": "Impact \u2014 375 \u2014 light",
+      "texts": 211,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "b18493fb-b192-5d54-97cf-309d2a7971ba",
+      "name": "Impact \u2014 375 \u2014 dark",
+      "texts": 211,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "b24182d0-8598-5abc-8316-621ee342323b",
+      "name": "Impact: your own page \u2014 375 \u2014 light",
+      "texts": 212,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight SemiBold",
+          "postScriptName": "SourceSans3ExtraLight-SemiBold",
+          "isCustomFont": true,
+          "glyphCount": 1
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "80f28433-ecef-51aa-b439-bb0ca3eb68fc",
+      "name": "Impact \u2014 375 \u2014 light \u2014 ja (draft)",
+      "texts": 211,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 1
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "85535ff8-5d07-55c7-9ea9-b527fc24ecf1",
+      "name": "Impact: could not load \u2014 1280 \u2014 dark",
+      "texts": 46,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight SemiBold",
+          "postScriptName": "SourceSans3ExtraLight-SemiBold",
+          "isCustomFont": true,
+          "glyphCount": 5
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "33390228-0fb6-59cb-9292-e575585f8edd",
+      "name": "Impact \u2014 1280 \u2014 light \u2014 de (draft)",
+      "texts": 221,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight SemiBold",
+          "postScriptName": "SourceSans3ExtraLight-SemiBold",
+          "isCustomFont": true,
+          "glyphCount": 5
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "689c0663-5637-5eb0-85d7-bdf8c0c75820",
+      "name": "Impact: automatic option \u2014 1280 \u2014 light",
+      "texts": 145,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight SemiBold",
+          "postScriptName": "SourceSans3ExtraLight-SemiBold",
+          "isCustomFont": true,
+          "glyphCount": 5
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "dcd93287-832f-53a5-bc4e-b028c4e5c201",
+      "name": "Impact: could not load \u2014 1280 \u2014 light",
+      "texts": 46,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight SemiBold",
+          "postScriptName": "SourceSans3ExtraLight-SemiBold",
+          "isCustomFont": true,
+          "glyphCount": 5
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "42cf6a47-bfe5-5441-8b68-31a3b4e62f09",
+      "name": "Impact \u2014 1280 \u2014 light \u2014 vi (draft)",
+      "texts": 221,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight SemiBold",
+          "postScriptName": "SourceSans3ExtraLight-SemiBold",
+          "isCustomFont": true,
+          "glyphCount": 5
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "d89970f7-7e74-5626-b40d-9ece044d5c92",
+      "name": "Impact: never delegated \u2014 1280 \u2014 dark",
+      "texts": 44,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight SemiBold",
+          "postScriptName": "SourceSans3ExtraLight-SemiBold",
+          "isCustomFont": true,
+          "glyphCount": 5
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "743e18e5-d005-541b-a674-a2e8566dff9b",
+      "name": "Impact: automatic option \u2014 375 \u2014 light",
+      "texts": 135,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "d415d8a0-1324-5d0b-be3d-7b9a6c63c29e",
+      "name": "Impact \u2014 375 \u2014 light \u2014 sw (draft)",
+      "texts": 211,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 6
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "ef4a58a7-ce5a-520e-bad9-313f9d897a46",
+      "name": "Impact: explanation open \u2014 1280 \u2014 dark",
+      "texts": 224,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight SemiBold",
+          "postScriptName": "SourceSans3ExtraLight-SemiBold",
+          "isCustomFont": true,
+          "glyphCount": 5
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "972e7c90-f36a-5da8-8ce8-f6f0e5412a99",
+      "name": "Impact: no votes counted \u2014 375 \u2014 light",
+      "texts": 40,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "64733e78-3515-5669-b42f-11f780c7da77",
+      "name": "Impact \u2014 375 \u2014 light \u2014 de (draft)",
+      "texts": 211,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 5
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "2c21b553-906b-5302-b8af-d0a8ef958148",
+      "name": "Impact \u2014 1536 \u2014 light",
+      "texts": 221,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight SemiBold",
+          "postScriptName": "SourceSans3ExtraLight-SemiBold",
+          "isCustomFont": true,
+          "glyphCount": 5
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "024c3847-53d6-572d-b6f0-582dc85b3555",
+      "name": "Impact \u2014 1280 \u2014 dark \u2014 de (draft)",
+      "texts": 221,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight SemiBold",
+          "postScriptName": "SourceSans3ExtraLight-SemiBold",
+          "isCustomFont": true,
+          "glyphCount": 5
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "3d7cfc40-90e5-5dbe-b42b-ef183fc46ed5",
+      "name": "Impact: no votes counted \u2014 1280 \u2014 dark",
+      "texts": 45,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight SemiBold",
+          "postScriptName": "SourceSans3ExtraLight-SemiBold",
+          "isCustomFont": true,
+          "glyphCount": 5
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "7fc678c6-a0b0-5bb9-9597-f1ab297a8007",
+      "name": "Impact: your own page \u2014 1280 \u2014 light",
+      "texts": 222,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight SemiBold",
+          "postScriptName": "SourceSans3ExtraLight-SemiBold",
+          "isCustomFont": true,
+          "glyphCount": 1
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "8a919c03-e500-5b59-a7cf-0b829fe200ec",
+      "name": "Impact: could not load \u2014 375 \u2014 light",
+      "texts": 41,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "c6fe90b1-fa22-519d-b3c2-68dfdf9ee527",
+      "name": "Impact: stale data \u2014 1280 \u2014 dark",
+      "texts": 224,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight SemiBold",
+          "postScriptName": "SourceSans3ExtraLight-SemiBold",
+          "isCustomFont": true,
+          "glyphCount": 5
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "e79e90be-3dbf-58ee-a3aa-60a3b07175a7",
+      "name": "Impact \u2014 375 \u2014 light \u2014 vi (draft)",
+      "texts": 211,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 9
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "3c53f864-0250-5ca8-a328-325f900f9a85",
+      "name": "Impact \u2014 375 \u2014 light \u2014 zh (draft)",
+      "texts": 211,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 1
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "9939fd7d-0a46-512d-96e7-b98eaf4c89a8",
+      "name": "Impact: reference missing \u2014 1280 \u2014 light",
+      "texts": 224,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight SemiBold",
+          "postScriptName": "SourceSans3ExtraLight-SemiBold",
+          "isCustomFont": true,
+          "glyphCount": 5
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "00c8c580-443d-522b-a101-2c39199f63c5",
+      "name": "Impact \u2014 1280 \u2014 light \u2014 ja (draft)",
+      "texts": 221,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 1
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "c74e4c1d-c2b4-5fcc-873f-cf1423c451d2",
+      "name": "Impact: stale data \u2014 1280 \u2014 light",
+      "texts": 224,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight SemiBold",
+          "postScriptName": "SourceSans3ExtraLight-SemiBold",
+          "isCustomFont": true,
+          "glyphCount": 5
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "4480533c-fcb7-5238-bae0-5ad8ad4cf6cb",
+      "name": "Impact: loading \u2014 375 \u2014 light",
+      "texts": 47,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "bdec75ef-f7bc-55fb-954f-8111803b5b3d",
+      "name": "Impact: explanation open \u2014 1280 \u2014 light",
+      "texts": 224,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight SemiBold",
+          "postScriptName": "SourceSans3ExtraLight-SemiBold",
+          "isCustomFont": true,
+          "glyphCount": 5
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "1e011826-a206-579e-ba10-4a208d43d720",
+      "name": "Impact: loading \u2014 1280 \u2014 light",
+      "texts": 52,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight SemiBold",
+          "postScriptName": "SourceSans3ExtraLight-SemiBold",
+          "isCustomFont": true,
+          "glyphCount": 5
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "12fffaa3-2d1f-563d-b4de-1764cae3f6e3",
+      "name": "Impact \u2014 1280 \u2014 dark",
+      "texts": 221,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight SemiBold",
+          "postScriptName": "SourceSans3ExtraLight-SemiBold",
+          "isCustomFont": true,
+          "glyphCount": 5
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "ff428dd1-b5cc-50f8-8042-7e1208b31082",
+      "name": "Impact: loading \u2014 1280 \u2014 dark",
+      "texts": 52,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight SemiBold",
+          "postScriptName": "SourceSans3ExtraLight-SemiBold",
+          "isCustomFont": true,
+          "glyphCount": 5
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "c5ded6fb-63c1-5f6e-9afc-de2f2de241a0",
+      "name": "Impact: no votes counted \u2014 1280 \u2014 light",
+      "texts": 45,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight SemiBold",
+          "postScriptName": "SourceSans3ExtraLight-SemiBold",
+          "isCustomFont": true,
+          "glyphCount": 5
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "9fff0f8c-05a1-554c-9724-41de6b373a22",
+      "name": "Impact: reference missing \u2014 1280 \u2014 dark",
+      "texts": 224,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight SemiBold",
+          "postScriptName": "SourceSans3ExtraLight-SemiBold",
+          "isCustomFont": true,
+          "glyphCount": 5
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "c973127c-feff-5d30-b563-e0bba0d0214a",
+      "name": "Impact: reference missing \u2014 375 \u2014 light",
+      "texts": 214,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "e8b7d3df-b0f1-5b8c-88cd-fd07b165a88b",
+      "name": "Impact \u2014 1280 \u2014 light",
+      "texts": 221,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight SemiBold",
+          "postScriptName": "SourceSans3ExtraLight-SemiBold",
+          "isCustomFont": true,
+          "glyphCount": 5
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "ceabf63b-1768-5bca-983b-977b208631b5",
+      "name": "Impact: never delegated \u2014 375 \u2014 light",
+      "texts": 39,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "10749186-2a8b-5c74-860c-24a3c8d3a4a5",
+      "name": "Impact: your own page \u2014 768 \u2014 light",
+      "texts": 211,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "9bc0ecf9-a5d6-5eec-9196-07b785252115",
+      "name": "Impact: your own page \u2014 768 \u2014 dark",
+      "texts": 216,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "07a7ed10-b388-50e7-9668-d38fc97be217",
+      "name": "Impact: your own page \u2014 375 \u2014 dark",
+      "texts": 211,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "38a4a697-9f48-5b23-863f-6f91e8af0a6b",
+      "name": "Impact: explanation open \u2014 768 \u2014 light",
+      "texts": 214,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "ba852383-7635-53b2-a1a7-db09b4b9a8ec",
+      "name": "Impact: explanation open \u2014 768 \u2014 dark",
+      "texts": 219,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "9da37ed7-1fcd-5bb7-83fd-ae078249c1eb",
+      "name": "Impact: explanation open \u2014 375 \u2014 dark",
+      "texts": 214,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "bc17e34a-8a06-512b-b1fe-ae28f20a433b",
+      "name": "Impact: never delegated \u2014 768 \u2014 light",
+      "texts": 39,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "7998bf06-4651-570a-b674-dd19b2e1beca",
+      "name": "Impact: never delegated \u2014 768 \u2014 dark",
+      "texts": 39,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "29f408b2-7bd5-5844-a41b-2b6812da2fcf",
+      "name": "Impact: never delegated \u2014 375 \u2014 dark",
+      "texts": 39,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "bbf6ff1f-2fa3-5a17-a0ad-2d76be387cff",
+      "name": "Impact: could not load \u2014 768 \u2014 light",
+      "texts": 41,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "b2612819-3ed5-506e-b1e4-9a857135cbd5",
+      "name": "Impact: could not load \u2014 768 \u2014 dark",
+      "texts": 41,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "9bf899f9-cbd1-5484-8a7a-795318080d71",
+      "name": "Impact: could not load \u2014 375 \u2014 dark",
+      "texts": 41,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "c477bc88-4651-5db7-8d96-ef737bffa5b7",
+      "name": "Impact: no votes counted \u2014 768 \u2014 light",
+      "texts": 40,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "e3464c7e-1326-57d4-aada-c6206b704b7a",
+      "name": "Impact: no votes counted \u2014 768 \u2014 dark",
+      "texts": 40,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "2cdc4131-7a92-5267-8db9-d3658226e864",
+      "name": "Impact: no votes counted \u2014 375 \u2014 dark",
+      "texts": 40,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "d2e388b8-ecd1-5c58-a07f-0ea8d44c6a31",
+      "name": "Impact: stale data \u2014 768 \u2014 light",
+      "texts": 214,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "4b6894b2-b78e-5089-8a19-12c16ee0a332",
+      "name": "Impact: stale data \u2014 768 \u2014 dark",
+      "texts": 219,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "0df88148-eeea-5318-a55a-d9f15af9e5a2",
+      "name": "Impact: stale data \u2014 375 \u2014 dark",
+      "texts": 214,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "c6957119-1c8f-50fb-bc03-118729702c6b",
+      "name": "Impact: reference missing \u2014 768 \u2014 light",
+      "texts": 214,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "3e989a8c-658c-58f6-8110-1b700ae377d5",
+      "name": "Impact: reference missing \u2014 768 \u2014 dark",
+      "texts": 219,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "6727a0d9-2058-54c7-90bd-a6be700318c1",
+      "name": "Impact: reference missing \u2014 375 \u2014 dark",
+      "texts": 214,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "97064c99-e4c2-5617-82c2-b6099c26d3b7",
+      "name": "Impact \u2014 768 \u2014 dark",
+      "texts": 211,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "228164e6-07a5-5ea8-b629-0bebb8b72dd7",
+      "name": "Impact: loading \u2014 768 \u2014 light",
+      "texts": 47,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "0a99de9e-5760-59cf-965f-714842014068",
+      "name": "Impact: loading \u2014 768 \u2014 dark",
+      "texts": 47,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "32fe3097-d284-5699-98a3-ed1ae76954cb",
+      "name": "Impact: loading \u2014 375 \u2014 dark",
+      "texts": 47,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "f57ab753-faa4-52b2-bab7-b7e45e4fb58c",
+      "name": "Impact: automatic option \u2014 768 \u2014 light",
+      "texts": 135,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "f6f0ef47-33e4-5c76-96cf-d82d70251d12",
+      "name": "Impact: automatic option \u2014 768 \u2014 dark",
+      "texts": 140,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "4c598e5e-40c1-5bc3-a7ca-f323cd0e5de3",
+      "name": "Impact: automatic option \u2014 375 \u2014 dark",
+      "texts": 135,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "0356b05b-265c-5c31-baa3-24fe67281967",
+      "name": "Impact: always no confidence \u2014 1280 \u2014 light",
+      "texts": 145,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "d431f7bc-9139-58bd-aefa-afdc9b7d22aa",
+      "name": "Impact: always no confidence \u2014 1280 \u2014 dark",
+      "texts": 145,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "0e8d7b55-3345-524d-b403-a4639f988780",
+      "name": "Impact: always no confidence \u2014 768 \u2014 light",
+      "texts": 135,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "a7253504-5fc5-57fb-a310-0116ca5cc21e",
+      "name": "Impact: always no confidence \u2014 768 \u2014 dark",
+      "texts": 140,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "f9cc6f2c-938b-5374-9453-d81af623d4ed",
+      "name": "Impact: always no confidence \u2014 375 \u2014 light",
+      "texts": 135,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "341a69f7-bde2-5a80-8da2-e2f179a04827",
+      "name": "Impact: always no confidence \u2014 375 \u2014 dark",
+      "texts": 135,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "2f303e9b-dc4d-55d9-8f9f-fd5e313d2fb5",
+      "name": "Impact: totals unavailable \u2014 1280 \u2014 light",
+      "texts": 164,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "ee5ea203-1686-5e64-a004-571f5e45c8bd",
+      "name": "Impact: totals unavailable \u2014 1280 \u2014 dark",
+      "texts": 164,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "1b529c87-f94b-5756-8ab2-9a14c5dec86f",
+      "name": "Impact: totals unavailable \u2014 768 \u2014 light",
+      "texts": 159,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "6725ad91-6a4c-5cd2-8359-d159ac219505",
+      "name": "Impact: totals unavailable \u2014 768 \u2014 dark",
+      "texts": 154,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "e8b7cae4-6b6f-55fd-8543-83bb738e1fce",
+      "name": "Impact: totals unavailable \u2014 375 \u2014 light",
+      "texts": 154,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "c5f48922-4eff-5f61-8429-abf758d7aeb8",
+      "name": "Impact: totals unavailable \u2014 375 \u2014 dark",
+      "texts": 154,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "deab2614-ac7a-55e8-96b3-1acb2c95f2ed",
+      "name": "Impact: unknown \u2014 1280 \u2014 light",
+      "texts": 46,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "55342501-fa35-5040-8ce2-158260a58208",
+      "name": "Impact: unknown \u2014 1280 \u2014 dark",
+      "texts": 46,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "9088609d-f97d-5fe3-aa35-32bb72ec1837",
+      "name": "Impact: unknown \u2014 768 \u2014 light",
+      "texts": 41,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "acc89c65-cf9a-5f90-912b-522846a08243",
+      "name": "Impact: unknown \u2014 768 \u2014 dark",
+      "texts": 41,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "c534483c-6ffd-5c6d-bde4-54a977a243e8",
+      "name": "Impact: unknown \u2014 375 \u2014 light",
+      "texts": 41,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "4dfe6d3e-aba0-5ae2-b3e4-2a9ccd156db6",
+      "name": "Impact: unknown \u2014 375 \u2014 dark",
+      "texts": 41,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "3abb7be5-bedc-5f4f-9a19-cdc90bdb70ad",
+      "name": "Impact: period unconfirmed \u2014 1280 \u2014 light",
+      "texts": 206,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3089
+    },
+    {
+      "id": "946aa24d-5701-5995-8f79-a31f5c3c9683",
+      "name": "Impact: period unconfirmed \u2014 1280 \u2014 dark",
+      "texts": 206,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3089
+    },
+    {
+      "id": "b73bf115-9765-510d-96f7-038744660b11",
+      "name": "Impact: period unconfirmed \u2014 768 \u2014 light",
+      "texts": 201,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3089
+    },
+    {
+      "id": "c03b0625-6dd7-505c-a5af-e4f3d7829dbd",
+      "name": "Impact: period unconfirmed \u2014 768 \u2014 dark",
+      "texts": 196,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3089
+    },
+    {
+      "id": "b6cef2a6-edac-5418-96a3-da3798e963dd",
+      "name": "Impact: period unconfirmed \u2014 375 \u2014 light",
+      "texts": 196,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3089
+    },
+    {
+      "id": "f1b5cbec-e489-52f6-a55b-cd1305c50763",
+      "name": "Impact: period unconfirmed \u2014 375 \u2014 dark",
+      "texts": 196,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3089
+    },
+    {
+      "id": "e59d3f32-25f1-5c96-8b8c-174aafa45a00",
+      "name": "Impact: DRep not in this record \u2014 1280 \u2014 light",
+      "texts": 65,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "43442a25-556e-5530-b913-2123bad8d629",
+      "name": "Impact: DRep not in this record \u2014 1280 \u2014 dark",
+      "texts": 65,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "9f291761-7947-5f7d-b2ae-71fb67a00acf",
+      "name": "Impact: DRep not in this record \u2014 768 \u2014 light",
+      "texts": 60,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "34e3d59d-e759-55b9-a5dd-cd6cadc5d6e9",
+      "name": "Impact: DRep not in this record \u2014 768 \u2014 dark",
+      "texts": 60,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "fc18c29a-b1b3-5181-bc9a-b9eb03bf22a7",
+      "name": "Impact: DRep not in this record \u2014 375 \u2014 light",
+      "texts": 60,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "62d1f6c7-78fa-5eff-8e81-1f4f5ac01936",
+      "name": "Impact: DRep not in this record \u2014 375 \u2014 dark",
+      "texts": 60,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "68e26375-1a8c-5bc4-8544-d7c0e4bec8e4",
+      "name": "Impact: page past end \u2014 1280 \u2014 light",
+      "texts": 129,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "ced51e2d-69e6-5398-a107-8a7988097d83",
+      "name": "Impact: page past end \u2014 1280 \u2014 dark",
+      "texts": 129,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "e3b5fcd4-e28a-5ac4-8e88-19cf42f1f9e0",
+      "name": "Impact: page past end \u2014 768 \u2014 light",
+      "texts": 124,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "031f1be1-3b1c-5d3d-84a6-d50a90c206eb",
+      "name": "Impact: page past end \u2014 768 \u2014 dark",
+      "texts": 124,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "8654b647-7bf8-5ccd-a624-301b7e39f381",
+      "name": "Impact: page past end \u2014 375 \u2014 light",
+      "texts": 124,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "e6394fb8-6757-5ee6-a937-acd2f7a88962",
+      "name": "Impact: page past end \u2014 375 \u2014 dark",
+      "texts": 124,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight",
+          "postScriptName": "SourceSans3ExtraLight-Regular",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "10c50c26-a03f-58ba-997c-6eb04b795992",
+      "name": "Impact \u2014 1024 \u2014 light",
+      "texts": 221,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight SemiBold",
+          "postScriptName": "SourceSans3ExtraLight-SemiBold",
+          "isCustomFont": true,
+          "glyphCount": 5
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    },
+    {
+      "id": "68f35657-5f48-5f19-ac36-ef4b072dbc62",
+      "name": "Impact \u2014 1024 \u2014 dark",
+      "texts": 221,
+      "glyphFonts": [
+        {
+          "familyName": "Source Sans 3 ExtraLight SemiBold",
+          "postScriptName": "SourceSans3ExtraLight-SemiBold",
+          "isCustomFont": true,
+          "glyphCount": 5
+        }
+      ],
+      "overflow": [],
+      "pageErrors": [],
+      "renderRevision": 3085
+    }
+  ],
+  "errors": [],
+  "note": "All110 rendered fresh at3085. Six period states rerendered at3089 after final timestamp clearance; other104 retained only on exact full-object subtree equality."
+}
