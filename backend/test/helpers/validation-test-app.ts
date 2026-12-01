@@ -1,17 +1,24 @@
 import { OptionalJwtAuthGuard } from 'src/auth/guards/optional-jwt.guard';
 import { MetadataRateGuard } from 'src/drep/metadata-rate.guard';
 import { expect } from 'vitest';
-import { INestApplication, Provider, Type } from '@nestjs/common';
+import {
+  ExecutionContext,
+  INestApplication,
+  Provider,
+  Type,
+} from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { JwtAuthGuard } from 'src/auth/guards/jwt.guard';
 
 /**
  * Boots one controller over HTTP with mocked services and the JWT guard
  * opened (authentication/rate-limit denial is covered separately), so request validation can be exercised end to end in unit tests.
+ * `session` is attached as `req.user` when given.
  */
 export const createValidationTestApp = async (
   controller: Type<unknown>,
   providers: Provider[],
+  session?: { stakeKey: string },
 ): Promise<INestApplication> => {
   const moduleRef = await Test.createTestingModule({
     controllers: [controller],
@@ -22,7 +29,14 @@ export const createValidationTestApp = async (
     .overrideGuard(OptionalJwtAuthGuard)
     .useValue({ canActivate: () => true })
     .overrideGuard(JwtAuthGuard)
-    .useValue({ canActivate: () => true })
+    .useValue({
+      canActivate: (context: ExecutionContext) => {
+        if (session)
+          context.switchToHttp().getRequest<{ user?: unknown }>().user =
+            session;
+        return true;
+      },
+    })
     .compile();
   const app = moduleRef.createNestApplication({ logger: false });
   await app.init();

@@ -7,7 +7,6 @@ import {
 import { profileRequestMessage } from '@/services/profileRequestMessage';
 import { useAccountFormDraft } from '@/hooks/useAccountFormDraft';
 import React, { useEffect, useMemo } from 'react';
-import { addressHexToBech32 } from '@/lib/cardano/address';
 import {
   profileFormResolver,
   type ProfileFormInput,
@@ -15,9 +14,8 @@ import {
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { useRouter } from 'next/navigation';
 import NewProfileForm from '../molecules/NewProfileForm';
-import { usePostNewDrepMutation } from '@/hooks/usePostNewDRepMutation';
+import { useClaimProfile } from '@/hooks/useClaimProfile';
 import { useGlobalNotifications } from '@/context/globalNotificationContext';
-import { convertDrepPhraseToCIP105, setItemToLocalStorage } from '@/lib';
 import { profileValuesFromMetadata } from '@/lib/metadataProcessor';
 import {
   PROFILE_DRAFT_SAVE_FAILED,
@@ -31,7 +29,6 @@ import {
 import ProfileDraftStatus from '../atoms/ProfileDraftStatus';
 import CopyToClipboard from '../atoms/CopyToClipboard';
 import { Typography } from '@mui/material';
-import { drepInput } from '@/models/drep';
 import { ProfileWorkflowStepKey } from '@/lib/enums';
 import { ModalType, useModals, useWallet } from '@/context/globalContext';
 import { useQueryClient } from '@tanstack/react-query';
@@ -54,7 +51,7 @@ const NewProfile = () => {
   });
   const queryClient = useQueryClient();
   const {
-    wallet: { address, stakeKey, dRepIdBech32, isConnected },
+    wallet: { address, isConnected },
     user: {
       dRepClaimInfo: {
         isCurrentOwnerOfDRepToClaim,
@@ -65,7 +62,6 @@ const NewProfile = () => {
         isFetchingMetadataForClaim,
       },
     },
-    loginSignTransaction,
     setUserInfo,
   } = useWallet();
   const draft = useProfileDraft(dRepIDToClaimBech32);
@@ -82,7 +78,7 @@ const NewProfile = () => {
   const { openModal, closeModal } = useModals();
   const { addSuccessAlert, addErrorAlert } = useGlobalNotifications();
   const router = useRouter();
-  const newDRepMutation = usePostNewDrepMutation();
+  const claimProfile = useClaimProfile();
 
   useEffect(() => {
     if (!draftReady) return;
@@ -193,26 +189,7 @@ const NewProfile = () => {
       }
       //we are confident that the DRep being claimed is the same as the user's DRep ID
       if (isCurrentOwnerOfDRepToClaim) {
-        const signatureResult = await loginSignTransaction(
-          dRepIDToClaimBech32,
-          [{ type: 'drep', value: dRepIDToClaimBech32 }],
-        );
-        if (!signatureResult?.signature || !signatureResult?.key) {
-          throw new Error('Failed to get signature');
-        }
-        const { signature, key } = signatureResult;
-        const stakeAddress = addressHexToBech32(stakeKey);
-        const formData: drepInput = {
-          signatures: [{ signature, key, type: 'drep' }],
-          stake_addr: stakeAddress,
-          voter_id: convertDrepPhraseToCIP105(dRepIdBech32),
-          drep_bech32: convertDrepPhraseToCIP105(dRepIDToClaimBech32),
-        };
-        const res = await newDRepMutation.mutateAsync({
-          drep: formData as any,
-        });
-        const { token } = res;
-        setItemToLocalStorage('token_1694', token);
+        await claimProfile(dRepIDToClaimBech32);
       }
       addSuccessAlert(
         !isCurrentOwnerOfDRepToClaim

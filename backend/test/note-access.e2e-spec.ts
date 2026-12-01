@@ -74,16 +74,13 @@ describe('notes: real PostgreSQL policy and optional cookie sessions', () => {
       CREATE TEMP TABLE signature (id int,"drepId" int,"voterId" text,drep_bech32 text,"stakeKey" text,signature text,"signatureKey" text,"lastSignedIn" timestamptz,type text);
       CREATE TEMP TABLE dreps (drep_id text,hex text,metadata jsonb);
       CREATE TEMP TABLE drep_delegators (drep_id text,stake_address text,updated_at timestamptz);
-      CREATE TEMP TABLE note (id int,"drepId" int,"authorId" int,title text,content text,tag text,visibility text,"createdAt" timestamptz,"updatedAt" timestamptz,"deletedAt" timestamptz);
+      CREATE TEMP TABLE note (id int,"drepId" int,"authorId" int,title text,content text,tag text,visibility text,"createdAt" timestamptz,"updatedAt" timestamptz,"deletedAt" timestamptz,version int DEFAULT 1,"editedAt" timestamp,"publishedAt" timestamp,links jsonb DEFAULT '[]',attachments jsonb DEFAULT '[]');
     `);
     const repository = new NoteRepository(db);
     const service = new NoteService(
       repository,
-      null!,
-      null!,
       { findByParent: vi.fn(async () => []) } as never,
       { getCommentsWithReactionsAndReplies: vi.fn(async () => []) } as never,
-      null!,
       { getStakeAddressInfo: chainLookup } as never,
     );
     const module = await Test.createTestingModule({

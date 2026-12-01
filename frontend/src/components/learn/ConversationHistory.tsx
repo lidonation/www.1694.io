@@ -2,20 +2,18 @@
 
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Link } from '@/components/ui/Link';
 import { Alert } from '@/components/ui/Alert';
 import { CommentMarkdown } from './CommentMarkdown';
+import { ConversationHistoryFrame } from './ConversationHistoryFrame';
 import {
-  HISTORY_ID,
   HISTORY_PAGE_SIZE,
   HISTORY_SOURCE,
   HISTORY_TOTAL,
   parseHistoryPage,
   type HistoryPage,
 } from '@/lib/cip1694/history';
-import './conversation-history.css';
 
 export function ConversationHistory({
   initial,
@@ -74,16 +72,7 @@ export function ConversationHistory({
     }
   }
   return (
-    <section
-      className="cip-history mt-12 flex min-w-0 flex-col gap-6"
-      aria-labelledby={HISTORY_ID}
-    >
-      <div className="flex flex-wrap items-center gap-3">
-        <h2 id={HISTORY_ID} className="type-title-md text-text-primary">
-          {t('title')}
-        </h2>
-        <Badge kind="neutral">{t('closed')}</Badge>
-      </div>
+    <ConversationHistoryFrame>
       <p className="type-body text-text-secondary">{t('intro')}</p>
       <ol className="flex min-w-0 flex-col gap-4" aria-label={t('comments')}>
         {comments.map((comment) => (
@@ -171,6 +160,6 @@ export function ConversationHistory({
           {t('original')}
         </Link>
       </div>
-    </section>
+    </ConversationHistoryFrame>
   );
 }

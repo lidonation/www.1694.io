@@ -128,6 +128,9 @@
           "description": "Records a view on chain, with no direct effect"
         }
       }
+    },
+    "workstreams": {
+      "mainnetSource": "mainnet"
     }
   },
   "system": {
@@ -1659,5 +1662,58 @@
     "totalsDefinition": "These totals count each governance action once, under the DRep this address was delegated to when the action was ratified. The list shows every vote cast while delegated, so the two can differ.",
     "tryAgain": "Try again",
     "browse": "Browse DReps"
+  },
+  "noteRationale": {
+    "entry": "Use as vote rationale",
+    "entryName": "Use as vote rationale: {title}",
+    "chooseSource": "Choose a source",
+    "chooseNote": "Choose a note",
+    "chooseVote": "Choose a vote",
+    "writeText": "Write text",
+    "useNote": "Use one of your notes",
+    "continue": "Continue",
+    "back": "Back",
+    "cancel": "Cancel",
+    "close": "Close",
+    "retry": "Try again",
+    "loadingNotes": "Loading your notes…",
+    "loadingVotes": "Loading your votes…",
+    "loadFailed": "We could not load your notes.",
+    "votesFailed": "We could not load your votes.",
+    "noNotes": "You have no notes yet. Notes you write are listed here.",
+    "noVotes": "You have no vote on an open action without a rationale.",
+    "chooseNoteHint": "Choose a note to continue.",
+    "chooseVoteHint": "Choose a vote to continue.",
+    "moreNotes": "Show 10 more notes",
+    "copyInfo": "This list includes notes only you can see. The text is copied; the note stays as it is.",
+    "copying": "Copying the text of “{title}”…",
+    "copyFailed": "We could not copy the note’s text",
+    "gone": "This note is no longer available",
+    "fromNote": "from your note “{title}”",
+    "changeSource": "Choose another source",
+    "fullText": "Show the full text",
+    "lessText": "Show less text",
+    "noText": "This note has no text to copy. Use Edit text to write a rationale.",
+    "unchanged": "Your note has not changed.",
+    "publishedUnchanged": "Your note has not changed. You can still edit or delete it under Notes.",
+    "ack": "I understand that this text will be public.",
+    "ackHint": "Tick “I understand that this text will be public.” to publish.",
+    "imagesRemoved": "{count, plural, one {One image in the note is not included.} other {# images in the note are not included.}} A rationale is text only, and the note’s images stay private to its readers.",
+    "storageFailed": "The vote status could not be read. Close and try again.",
+    "sharing": {
+      "everyone": "Shared with everyone",
+      "delegators": "Shared with delegators only",
+      "myself": "Only you can see it"
+    },
+    "warning": {
+      "delegators": "This note is for delegators only. As a rationale, its text becomes public.",
+      "myself": "Only you can see this note. As a rationale, its text becomes public."
+    },
+    "remains": {
+      "everyone": "It is still shared with everyone.",
+      "delegators": "The note itself stays visible to delegators only.",
+      "myself": "The note itself stays private: only you can see it."
+    },
+    "publishingInfo": "A rationale is published as a metadata file and anchored on chain with your vote. Anyone can read it, and it cannot be withdrawn."
   }
 }

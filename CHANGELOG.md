@@ -12,7 +12,14 @@ changes.
 
 ### Added
 
+- Server-seed dated public Home figures alongside the existing activity links, retain honest unavailable/stale states and keep the last successful figures during refresh failures (#435).
+
+- Add the fixture-backed public SEO response gate to the production browser inventory, with raw HTML/HTTP metadata, canonical/query, record source, status, localized navigation and environment-policy regression coverage (#436). Strict navigation checks currently expose four absent advertised route families.
+
+- Retain partial Preview Phase 8 verification evidence and explicit release blockers for voting records, tallies, Impact and handoff destinations (#466). No application behavior change or release-acceptance claim.
+
 - Share trusted-origin canonicals, localized Home/About/CIP metadata and verified route-language alternates; preserve directory pagination and noindex filter variants (#430).
+- Copy an owner’s note into a vote rationale with private-source acknowledgement, owner-only reads, paged choices and independent metadata publishing (#335).
 
 - Rebuild voter Impact with independent action-type and treasury totals, cast and automatic vote attribution, URL DRep filtering, explicit recovery states and six-language drafts (#333).
 
@@ -27,6 +34,10 @@ changes.
 - Locate a canonical governance action within a DRep voting record and return its five-row page atomically, with validated input and retryable lookup failures (#452).
 
 ### Fixed
+
+- Require a server-checked claim proof before a DRep profile is claimed: a one-time challenge bound to the session stake key and DRep, signed by the DRep key, recorded through the site-claim writer. Profile edits and note writes now require the verified profile owner (#469).
+
+- Serve responsive AVIF/WebP shell artwork without the 2.09 MB decorative PNG transfer; preserve themes, empty alternatives and layout, with production waterfall and visual regression coverage (#432).
 
 - Allow Weblate catalog-only corrections to tracked translation debt; retain shrinking-baseline guards and add an explicit stale-key prune command (#470).
 - Make bare locale choosers explicitly non-indexable and return real missing-route/profile errors without changing cookie-free stored language precedence (#429).

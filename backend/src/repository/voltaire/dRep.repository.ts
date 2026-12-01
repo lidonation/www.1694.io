@@ -1,4 +1,4 @@
-import { claimSiteProfile, type SiteClaimInput } from '../../common/site-claim';
+import { ownedProfileIds } from '../../common/profile-owner';
 import { loadGovernanceTallies } from 'src/governance/governance-tally-source';
 import {
   DREP_VOTES_PAGE_SIZE,
@@ -65,13 +65,10 @@ export class DRepRepository extends Repository<VoltaireDrep> {
     super(VoltaireDrep, voltaireDb.createEntityManager());
   }
 
-  async createClaim(input: SiteClaimInput) {
-    const result = await claimSiteProfile(this.voltaireDb, input);
-    return {
-      identifiers: [{ id: result.profileId }],
-      generatedMaps: [],
-      raw: [{ id: result.profileId }],
-    };
+  async isProfileOwner(profileId: number, stakeKey: string) {
+    return (await ownedProfileIds(this.voltaireDb, stakeKey)).includes(
+      Number(profileId),
+    );
   }
 
   async createDrep(drepData: any) {

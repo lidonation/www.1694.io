@@ -1,3 +1,4 @@
+import { ClaimService } from '../drep/claim.service';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import type { Server } from 'node:http';
 import type { INestApplication } from '@nestjs/common';
@@ -62,6 +63,7 @@ beforeAll(async () => {
       { provide: OAuthRepository, useValue: {} },
       { provide: GovtoolsOAuthProvider, useValue: {} },
       { provide: QueueService, useValue: {} },
+      { provide: ClaimService, useValue: {} },
       {
         provide: CardanoSignerService,
         useValue: { verifyAndConsume: () => Promise.resolve(stakeKey) },

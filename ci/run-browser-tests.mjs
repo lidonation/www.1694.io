@@ -1,4 +1,4 @@
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { once } from "node:events";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
@@ -83,6 +83,46 @@ async function command(args) {
 }
 
 try {
+  const inventory = loadInventory(frontend);
+  if (env.CYPRESS_SPEC && !inventory.active.includes(env.CYPRESS_SPEC))
+    throw new Error(
+      "CYPRESS_SPEC must name one active spec relative to cypress/e2e",
+    );
+  if (env.CYPRESS_SPEC && Number(env.CI_NODE_TOTAL || 1) > 1)
+    throw new Error("Focused selection cannot be combined with CI sharding");
+  // Provenance is informational: a missing git binary or an unreadable
+  // checkout must not abort the browser job. CI caches live untracked under
+  // frontend/ and are not source changes.
+  const git = (args) => {
+    try {
+      return execFileSync("git", args, {
+        cwd: frontend,
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "ignore"],
+      }).trim();
+    } catch {
+      return null;
+    }
+  };
+  const buildSha = env.CI_COMMIT_SHA || git(["rev-parse", "HEAD"]);
+  const status = git([
+    "status",
+    "--porcelain",
+    "--",
+    ".",
+    ":(exclude).pnpm-store",
+    ":(exclude)cache",
+  ]);
+  const sourceDirty = status === null ? null : !!status;
+  console.log(
+    JSON.stringify({
+      sourceDirty,
+      evidence: "local-production-build",
+      buildSha,
+      deploymentSha: null,
+      deploymentJob: null,
+    }),
+  );
   if (env.NEXT_PUBLIC_BASE_URL_API !== env.CYPRESS_BACKEND_URL) {
     throw new Error("NEXT_PUBLIC_BASE_URL_API must equal CYPRESS_BACKEND_URL");
   }
@@ -152,10 +192,11 @@ try {
   // runs its balanced share of the active specs.
   const total = Number(env.CI_NODE_TOTAL || 1);
   const shard = [];
-  if (total > 1) {
+  if (env.CYPRESS_SPEC) shard.push("--spec", `cypress/e2e/${env.CYPRESS_SPEC}`);
+  else if (total > 1) {
     const index = Number(env.CI_NODE_INDEX);
     const specs = shardSpecs(
-      loadInventory(frontend).active,
+      inventory.active,
       loadTimings(frontend),
       index,
       total,

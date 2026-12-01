@@ -13,8 +13,12 @@ import { profileLookupId } from '@/lib/profileRoute';
 import { NextIntlClientProvider } from 'next-intl';
 import messages from '../../../messages/en.json';
 import { votesRow, VOTES_DREP } from '../fixtures/votes';
+import { NoteRationaleEntry } from '@/components/votes/NoteRationaleEntry';
 import { VoteRationaleEntry } from '@/components/votes/OwnerVoteRationale';
 const m = vi.hoisted(() => ({
+  notes: vi.fn(),
+  note: vi.fn(),
+  voteList: vi.fn(),
   owner: true,
   authenticated: true,
   stake: 'stakeA' as string | undefined,
@@ -47,11 +51,16 @@ vi.mock('@/context/globalContext', () => ({
   useWallet: () => ({ buildVote: m.build, signAndSubmitTransaction: m.sign }),
 }));
 vi.mock('@/services/axiosInstance', () => ({ default: { get: vi.fn() } }));
+vi.mock('@/services/requests/getRationaleNotes', () => ({
+  getRationaleNotes: m.notes,
+  getRationaleNote: m.note,
+}));
 vi.mock('@/services/requests/verifyOwnership', () => ({
   verifyOwnership: m.verify,
 }));
 vi.mock('@/services/requests/getDRepGovActionsVotes', () => ({
   locateDRepGovAction: m.locate,
+  getDRepGovActionsVotes: m.voteList,
 }));
 vi.mock('@/services/requests/postPreparedProfileMetadata', () => ({
   postPreparedProfileMetadata: m.upload,
@@ -98,6 +107,7 @@ const show = () =>
   );
 async function openReview(text = '**Because** it matters') {
   fireEvent.click(screen.getByRole('button', { name: 'Add rationale' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Write text' }));
   await screen.findByRole('textbox', { name: 'Rationale' });
   fireEvent.input(screen.getByRole('textbox', { name: 'Rationale' }), {
     target: { value: text },
@@ -133,6 +143,18 @@ beforeEach(() => {
   sessionStorage.clear();
   localStorage.clear();
   action = { ...row(), gov_action_proposal_index: nextIndex++ };
+  m.notes.mockResolvedValue({ notes: [], nextCursor: null });
+  m.note.mockResolvedValue({
+    id: 1,
+    title: 'Private budget note',
+    sharing: 'myself',
+    text: '**Copied full text**',
+    imagesRemoved: 2,
+  });
+  m.voteList.mockImplementation(async () => ({
+    data: [action],
+    totalPages: 1,
+  }));
   m.owner = true;
   m.authenticated = true;
   m.stake = 'stakeA';
@@ -183,6 +205,7 @@ test('whitespace cannot advance; missing action identity explains unavailable Pu
   action.gov_action_proposal_index = undefined as never;
   show();
   fireEvent.click(screen.getByRole('button', { name: 'Add rationale' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Write text' }));
   const input = await screen.findByRole('textbox');
   fireEvent.input(input, { target: { value: '  \n' } });
   expect(screen.getByRole('button', { name: 'Review' })).toBeDisabled();
@@ -260,6 +283,8 @@ test('agent can discover named dialogs and safe actions; focus moves on state ch
     ).toBe(true);
   };
   await press('Add rationale');
+  await screen.findByRole('button', { name: 'Write text' });
+  await press('Write text');
   await screen.findByRole('textbox');
   expect(document.activeElement).toHaveTextContent('Write a rationale');
   fireEvent.input(screen.getByRole('textbox'), { target: { value: 'Reason' } });
@@ -533,4 +558,311 @@ test('a signing attempt from an ended session cannot submit after the same accou
   fireEvent.click(screen.getByRole('button', { name: 'Continue to signing' }));
   await screen.findByRole('heading', { name: 'Sign in to continue' });
   expect(m.exists).not.toHaveBeenCalled();
+});
+
+const noteCard = (id = 1, sharing = 'myself') => ({
+  id,
+  title: `Budget note ${id}`,
+  sharing,
+  createdAt: '2026-11-30T12:00:00Z',
+});
+async function chooseNote(id = 1) {
+  fireEvent.click(screen.getByRole('button', { name: 'Add rationale' }));
+  const useNote = await screen.findByRole('button', {
+    name: 'Use one of your notes',
+  });
+  await waitFor(() => expect(useNote).not.toBeDisabled());
+  fireEvent.click(useNote);
+  const radio = await screen.findByRole('radio', {
+    name: new RegExp(`Budget note ${id}`),
+  });
+  expect(radio).not.toBeChecked();
+  expect(screen.getByRole('button', { name: 'Continue' })).toBeDisabled();
+  fireEvent.click(radio);
+  fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+}
+test.each(['myself', 'delegators', 'everyone'])(
+  'copied %s note gates publication correctly and editing leaves the source alone',
+  async (sharing) => {
+    m.notes.mockResolvedValue({ notes: [noteCard()], nextCursor: null });
+    m.note.mockResolvedValue({
+      id: 1,
+      title: 'Private budget note',
+      sharing,
+      text: '**Copied full text**',
+      imagesRemoved: 2,
+    });
+    show();
+    await chooseNote();
+    await screen.findByText('Copied full text');
+    const publish = screen.getByRole('button', {
+      name: 'Publish with my vote',
+    });
+    if (sharing !== 'everyone') {
+      expect(publish).toBeDisabled();
+      expect(publish).toHaveAccessibleDescription(
+        'Tick “I understand that this text will be public.” to publish.',
+      );
+      fireEvent.click(screen.getByRole('checkbox'));
+    } else expect(screen.queryByRole('checkbox')).toBeNull();
+    expect(publish).not.toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Edit text' }));
+    expect(screen.getByRole('textbox')).toHaveValue('**Copied full text**');
+    fireEvent.input(screen.getByRole('textbox'), {
+      target: { value: 'Independent edit' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Review' }));
+    expect(screen.getByText('Independent edit')).toBeVisible();
+    expect(
+      screen.getByRole('button', { name: 'Publish with my vote' }),
+    ).not.toBeDisabled();
+    expect(m.note).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('Your note has not changed.')).toBeVisible();
+    if (sharing !== 'everyone')
+      expect(screen.getByRole('checkbox')).toBeChecked();
+  },
+);
+test('changing a source resets acknowledgement; an images-only note needs authored text', async () => {
+  m.notes.mockResolvedValue({ notes: [noteCard()], nextCursor: null });
+  show();
+  await chooseNote();
+  await screen.findByText('Copied full text');
+  fireEvent.click(screen.getByRole('checkbox'));
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Choose another source' }),
+  );
+  m.note.mockResolvedValue({
+    id: 1,
+    title: 'Image note',
+    sharing: 'myself',
+    text: '',
+    imagesRemoved: 1,
+  });
+  const useNote = await screen.findByRole('button', {
+    name: 'Use one of your notes',
+  });
+  await waitFor(() => expect(useNote).not.toBeDisabled());
+  fireEvent.click(useNote);
+  fireEvent.click(await screen.findByRole('radio'));
+  fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+  await screen.findByText(/This note has no text to copy/);
+  expect(screen.getByRole('checkbox')).not.toBeChecked();
+  fireEvent.click(screen.getByRole('checkbox'));
+  expect(
+    screen.getByRole('button', { name: 'Publish with my vote' }),
+  ).toBeDisabled();
+});
+test('copies the full note only on Continue and handles failure, retry and disappearance', async () => {
+  m.notes.mockResolvedValue({ notes: [noteCard()], nextCursor: null });
+  m.note.mockRejectedValueOnce(new Error('offline'));
+  show();
+  await chooseNote();
+  await screen.findByText('We could not copy the note’s text');
+  expect(
+    screen.getByRole('button', { name: 'Publish with my vote' }),
+  ).toBeDisabled();
+  m.note.mockRejectedValueOnce({ response: { status: 404 } });
+  fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+  await screen.findByText('This note is no longer available');
+  expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+  await screen.findByRole('button', { name: 'Use one of your notes' });
+});
+test('pages ten more notes on demand and focuses the first new radio', async () => {
+  m.notes
+    .mockResolvedValueOnce({ notes: [noteCard()], nextCursor: '1' })
+    .mockResolvedValueOnce({ notes: [noteCard(2)], nextCursor: null });
+  show();
+  fireEvent.click(screen.getByRole('button', { name: 'Add rationale' }));
+  const useNote = await screen.findByRole('button', {
+    name: 'Use one of your notes',
+  });
+  await waitFor(() => expect(useNote).not.toBeDisabled());
+  fireEvent.click(useNote);
+  expect(m.notes).toHaveBeenCalledTimes(1);
+  fireEvent.click(screen.getByRole('button', { name: 'Show 10 more notes' }));
+  const next = await screen.findByRole('radio', { name: /Budget note 2/ });
+  await waitFor(() => expect(next).toHaveFocus());
+  expect(m.notes.mock.calls[1][1]).toBe('1');
+});
+test('publishing a copied note uses the same transaction, retains sharing and never persists a note link', async () => {
+  const hash = 'cc'.repeat(32);
+  m.sign.mockImplementation(async (_t, _v, options) => {
+    options.review.onSubmitting(hash);
+    return { status: 'submitted', hash };
+  });
+  m.exists.mockResolvedValue(true);
+  m.notes.mockResolvedValue({ notes: [noteCard()], nextCursor: null });
+  show();
+  await chooseNote();
+  await screen.findByText('Copied full text');
+  fireEvent.click(screen.getByRole('checkbox'));
+  await host();
+  fireEvent.click(screen.getByRole('button', { name: 'Continue to signing' }));
+  await screen.findByText('Anchored on Preview with your Yes vote');
+  expect(
+    screen.getByText(
+      'Your note has not changed. You can still edit or delete it under Notes.',
+    ),
+  ).toBeVisible();
+  expect(
+    screen.getByText('The note itself stays private: only you can see it.'),
+  ).toBeVisible();
+  expect(m.build).toHaveBeenCalledTimes(1);
+  expect(m.upload).toHaveBeenCalledTimes(1);
+  expect(
+    JSON.stringify(
+      [...Array(localStorage.length)].map((_, i) =>
+        localStorage.getItem(localStorage.key(i)!),
+      ),
+    ),
+  ).not.toContain('Private budget note');
+});
+test('note entry selects only eligible cast votes, automatically choosing exactly one', async () => {
+  m.voteList.mockImplementation(async () => ({
+    data: [
+      action,
+      { ...action, rationale: { url: 'x', hash: 'y' } },
+      { ...action, vote: 'Did not vote' },
+      { ...action, status: 'expired' },
+    ],
+    totalPages: 1,
+  }));
+  render(
+    <NextIntlClientProvider locale="en" messages={messages}>
+      <NoteRationaleEntry
+        drepId={VOTES_DREP}
+        noteId={1}
+        title="Private budget note"
+      />
+    </NextIntlClientProvider>,
+  );
+  fireEvent.click(
+    screen.getByRole('button', {
+      name: 'Use as vote rationale: Private budget note',
+    }),
+  );
+  const radio = await screen.findByRole('radio');
+  expect(radio).toBeChecked();
+  expect(screen.getAllByRole('radio')).toHaveLength(1);
+  fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+  await screen.findByText('Copied full text');
+  expect(m.note).toHaveBeenCalledWith(1, expect.any(AbortSignal));
+});
+test('note entry is owner-only and has a reason and Close when no vote qualifies', async () => {
+  m.owner = false;
+  const renderEntry = () => (
+    <NextIntlClientProvider locale="en" messages={messages}>
+      <NoteRationaleEntry
+        drepId={VOTES_DREP}
+        noteId={1}
+        title="Private budget note"
+      />
+    </NextIntlClientProvider>
+  );
+  const view = render(renderEntry());
+  expect(screen.queryByRole('button')).toBeNull();
+  m.owner = true;
+  m.voteList.mockResolvedValue({ data: [], totalPages: 0 });
+  view.rerender(renderEntry());
+  fireEvent.click(screen.getByRole('button'));
+  await screen.findByText(
+    'You have no vote on an open action without a rationale.',
+  );
+  expect(screen.queryByRole('radio')).toBeNull();
+  expect(screen.getAllByRole('button', { name: 'Close' })).toHaveLength(2);
+});
+
+test('Back cancels an in-flight full-text read so stale private text cannot replace a new source', async () => {
+  m.notes.mockResolvedValue({ notes: [noteCard()], nextCursor: null });
+  let finish!: (value: unknown) => void;
+  m.note.mockReturnValue(
+    new Promise((resolve) => {
+      finish = resolve;
+    }),
+  );
+  show();
+  await chooseNote();
+  await screen.findByText('Copying the text of “Budget note 1”…');
+  fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Write text' }));
+  await act(async () => {
+    finish({
+      id: 1,
+      title: 'Private budget note',
+      sharing: 'myself',
+      text: 'STALE PRIVATE TEXT',
+      imagesRemoved: 0,
+    });
+  });
+  expect(screen.getByRole('textbox')).toHaveValue('');
+  expect(screen.queryByText('STALE PRIVATE TEXT')).toBeNull();
+  expect(m.note.mock.calls[0][1].aborted).toBe(true);
+});
+test('failed notes loads retry and empty notes explain their disabled source', async () => {
+  m.notes
+    .mockRejectedValueOnce(new Error('offline'))
+    .mockResolvedValueOnce({ notes: [], nextCursor: null });
+  show();
+  fireEvent.click(screen.getByRole('button', { name: 'Add rationale' }));
+  await screen.findAllByText('We could not load your notes.');
+  fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+  await screen.findByText(
+    'You have no notes yet. Notes you write are listed here.',
+  );
+  expect(
+    screen.getByRole('button', { name: 'Use one of your notes' }),
+  ).toBeDisabled();
+});
+
+test('vote-list failures retry without a preselection and closing returns focus to the same note', async () => {
+  m.voteList.mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce({
+    data: [
+      action,
+      {
+        ...action,
+        gov_action_proposal_id: 'another-action',
+        proposal: { ...action.proposal, title: 'Another eligible action' },
+      },
+    ],
+    totalPages: 1,
+  });
+  render(
+    <NextIntlClientProvider locale="en" messages={messages}>
+      <NoteRationaleEntry
+        drepId={VOTES_DREP}
+        noteId={1}
+        title="Private budget note"
+      />
+    </NextIntlClientProvider>,
+  );
+  const entry = screen.getByRole('button', {
+    name: 'Use as vote rationale: Private budget note',
+  });
+  entry.focus();
+  fireEvent.click(entry);
+  await screen.findByText('We could not load your votes.');
+  fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+  await screen.findByRole('radio', { name: /Another eligible action/ });
+  expect(
+    screen
+      .getAllByRole('radio')
+      .every((radio) => radio.getAttribute('aria-checked') === 'false'),
+  ).toBe(true);
+  expect(
+    screen.getByRole('button', { name: 'Continue' }),
+  ).toHaveAccessibleDescription('Choose a vote to continue.');
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+  await waitFor(() => expect(entry).toHaveFocus());
+});
+
+test('dirty dismissal from Choose a source still offers discard instead of trapping the dialog', async () => {
+  show();
+  await openReview();
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Choose another source' }),
+  );
+  fireEvent.click(await screen.findByRole('button', { name: 'Cancel' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Discard text' }));
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
 });

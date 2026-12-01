@@ -23,11 +23,8 @@ describe('single-note read service', () => {
     const chain = { getStakeAddressInfo: vi.fn() };
     const service = new NoteService(
       repository as never,
-      null!,
-      null!,
       reactions as never,
       comments as never,
-      null!,
       chain as never,
     );
     return { repository, reactions, comments, service, chain };
@@ -75,5 +72,55 @@ describe('single-note read service', () => {
       new HttpException('Cardano provider unavailable', 503),
     );
     await expect(lookup()).rejects.toBeInstanceOf(HttpException);
+  });
+});
+
+describe('owner-only rationale copy reads', () => {
+  const setup = (ownedDrepIds: number[]) => {
+    const repository = {
+      resolveReader: vi.fn().mockResolvedValue({
+        ownedDrepIds,
+        delegatedDrepIds: [1],
+        delegationCheckFailed: false,
+      }),
+      getProfileNotes: vi.fn().mockResolvedValue({ notes: [] }),
+      findReadTarget: vi
+        .fn()
+        .mockResolvedValue({ id: 1, drepId: 1, visibility: 'everyone' }),
+      findReadableById: vi
+        .fn()
+        .mockResolvedValue({ id: 1, content: 'Full text' }),
+    };
+    const service = new NoteService(
+      repository as never,
+      { findByParent: vi.fn() } as never,
+      { getCommentsWithReactionsAndReplies: vi.fn() } as never,
+      null!,
+    );
+    return { repository, service };
+  };
+  it.each([[[]], [[2]]])(
+    'refuses list and full-text copy for a non-owner session (%j)',
+    async (...[ids]) => {
+      const { service, repository } = setup(ids);
+      await expect(
+        service.getProfileNotes(1, { ownerOnly: 'true' }, 'other'),
+      ).rejects.toBeInstanceOf(NotFoundException);
+      await expect(
+        service.getSingleNote('1', 'other', true),
+      ).rejects.toBeInstanceOf(NotFoundException);
+      expect(repository.getProfileNotes).not.toHaveBeenCalled();
+      expect(repository.findReadableById).not.toHaveBeenCalled();
+    },
+  );
+  it('lets the owner copy with the normal visibility predicate and no writes', async () => {
+    const { service, repository } = setup([1]);
+    await expect(
+      service.getProfileNotes(1, { ownerOnly: 'true' }, 'owner'),
+    ).resolves.toMatchObject({ notes: [] });
+    await expect(
+      service.getSingleNote('1', 'owner', true),
+    ).resolves.toMatchObject({ content: 'Full text' });
+    expect(repository.getProfileNotes).toHaveBeenCalledTimes(1);
   });
 });

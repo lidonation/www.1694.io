@@ -1,3 +1,4 @@
+import { ClaimService } from '../drep/claim.service';
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 import { Test } from '@nestjs/testing';
 import { JwtModule, JwtService } from '@nestjs/jwt';
@@ -24,7 +25,6 @@ class ProtectedController {
 vi.mock('src/utils/cardano-utils', () => ({
   verifySignature: vi.fn(),
   verifySignatureFromLoginFile: vi.fn(),
-  verifyTxWitness: vi.fn(),
 }));
 
 let app: INestApplication;
@@ -55,6 +55,7 @@ beforeAll(async () => {
         },
       },
       { provide: CardanoSignerService, useValue: {} },
+      { provide: ClaimService, useValue: {} },
       {
         provide: AuthService,
         useValue: {

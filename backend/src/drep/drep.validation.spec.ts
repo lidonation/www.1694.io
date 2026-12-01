@@ -15,6 +15,7 @@ import { DrepController } from './drep.controller';
 import { DrepService } from './drep.service';
 import { VoterService } from 'src/voter/voter.service';
 import { MiscellaneousService } from 'src/miscellaneous/miscellaneous.service';
+import { ClaimService } from './claim.service';
 import {
   createValidationTestApp,
   expectValidationError,
@@ -44,14 +45,22 @@ describe('DrepController request validation', () => {
   const miscService = {
     getMedia: vi.fn(async (res) => res.json({ ok: true })),
   };
+  const claimService = {
+    issue: vi.fn(() => Promise.resolve({ challengeId: 'c' })),
+  };
   const http = () => request(app.getHttpServer());
 
   beforeAll(async () => {
-    app = await createValidationTestApp(DrepController, [
-      { provide: DrepService, useValue: drepService },
-      { provide: VoterService, useValue: voterService },
-      { provide: MiscellaneousService, useValue: miscService },
-    ]);
+    app = await createValidationTestApp(
+      DrepController,
+      [
+        { provide: DrepService, useValue: drepService },
+        { provide: VoterService, useValue: voterService },
+        { provide: MiscellaneousService, useValue: miscService },
+        { provide: ClaimService, useValue: claimService },
+      ],
+      { stakeKey: 'stake_session' },
+    );
   });
   afterAll(() => app.close());
   beforeEach(() => vi.clearAllMocks());
@@ -234,39 +243,77 @@ describe('DrepController request validation', () => {
     });
   });
 
-  describe('POST /dreps/new and /dreps/:id/update', () => {
-    // What NewProfile.tsx / UpdateProfileStep2.tsx send.
-    const drep = {
+  describe('POST /dreps/claim-challenge, /dreps/new and /dreps/:id/update', () => {
+    const claimProof = {
+      challengeId: '00000000-0000-4000-8000-000000000000',
+      kind: 'transaction',
+      key: 'a401',
+      signature: '8458',
+      body: 'a0',
+    };
+    // What the claim form sends; `signatures` is legacy and never trusted.
+    const claim = {
       signatures: [{ signature: '845846', key: 'a40101', type: 'drep' }],
+      stake_addr: 'stake_body',
+      voter_id: 'drep1voter',
+      drep_bech32: 'drep1claim',
+      claimProof,
+    };
+    const drep = {
+      signatures: claim.signatures,
       stake_addr: 'stake_test1uq',
       voter_id: 'drep1voter',
       drep_bech32: 'drep1claim',
     };
 
-    it('accepts the frontend payload', async () => {
-      await http().post('/dreps/new').send(drep).expect(201);
-      expect(drepService.registerDrep).toHaveBeenCalledWith(drep);
+    it('issues the challenge to the session claimant', async () => {
+      await http()
+        .post('/dreps/claim-challenge')
+        .send({ drepId: 'drep1claim', stakeKey: 'stake_body' })
+        .expect(201);
+      expect(claimService.issue).toHaveBeenCalledWith(
+        'stake_session',
+        'drep1claim',
+      );
+      const res = await http()
+        .post('/dreps/claim-challenge')
+        .send({})
+        .expect(400);
+      expectValidationError(res.body, 'body', 'drepId');
     });
 
-    it('strips unknown keys on update', async () => {
+    it('passes the session stake key, never the body one, and drops voter_id and unproved signatures', async () => {
+      await http().post('/dreps/new').send(claim).expect(201);
+      expect(drepService.registerDrep).toHaveBeenCalledWith(
+        { stake_addr: 'stake_body', drep_bech32: 'drep1claim', claimProof },
+        'stake_session',
+      );
+    });
+
+    it('strips unknown keys on update and passes the session for the owner check', async () => {
       await http()
         .post('/dreps/3/update')
         .send({ ...drep, deletedAt: '2020-01-01' })
         .expect(201);
-      expect(drepService.updateDrepInfo).toHaveBeenCalledWith(3, drep);
+      expect(drepService.updateDrepInfo).toHaveBeenCalledWith(
+        3,
+        drep,
+        'stake_session',
+      );
     });
 
     it.each([
-      ['signatures', { ...drep, signatures: [] }],
+      ['claimProof', { ...claim, claimProof: undefined }],
       [
-        'signatures.0.type',
-        { ...drep, signatures: [{ ...drep.signatures[0], type: 'owner' }] },
+        'claimProof.challengeId',
+        { ...claim, claimProof: { ...claimProof, challengeId: 'x' } },
       ],
       [
-        'signatures.0.key',
-        { ...drep, signatures: [{ signature: 'x', type: 'drep' }] },
+        'claimProof.kind',
+        { ...claim, claimProof: { ...claimProof, kind: 'x' } },
       ],
-      ['voter_id', { ...drep, voter_id: 5 }],
+      ['drep_bech32', { ...claim, drep_bech32: undefined }],
+      ['stake_addr', { ...claim, stake_addr: 5 }],
     ])('rejects a bad %s', async (path, body) => {
       const res = await http().post('/dreps/new').send(body).expect(400);
       expectValidationError(res.body, 'body', path);

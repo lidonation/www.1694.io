@@ -12,6 +12,7 @@ import request from 'supertest';
 import { AuthController } from './auth.controller';
 import { CardanoSignerService } from './cardano-signer.service';
 import { AuthService } from './auth.service';
+import { ClaimService } from '../drep/claim.service';
 import {
   createValidationTestApp,
   expectValidationError,
@@ -20,7 +21,6 @@ import {
 vi.mock('src/utils/cardano-utils', () => ({
   verifySignature: vi.fn(() => ({ payloadResultMatch: true })),
   verifySignatureFromLoginFile: vi.fn(() => ({ payloadResultMatch: true })),
-  verifyTxWitness: vi.fn(() => ({ publicKeyMatch: true })),
 }));
 import * as cardanoUtils from 'src/utils/cardano-utils';
 
@@ -39,18 +39,26 @@ describe('AuthController request validation', () => {
     updateOAuthProvider: vi.fn(async () => ({})),
     deleteOAuthProvider: vi.fn(async () => ({})),
   };
+  const claimService = {
+    verify: vi.fn(() => Promise.resolve({ publicKeyMatch: true })),
+  };
   const http = () => request(app.getHttpServer());
 
   beforeAll(async () => {
-    app = await createValidationTestApp(AuthController, [
-      { provide: AuthService, useValue: authService },
-      {
-        provide: CardanoSignerService,
-        useValue: {
-          createChallenge: vi.fn(() => Promise.resolve({ dataHex: '00' })),
+    app = await createValidationTestApp(
+      AuthController,
+      [
+        { provide: AuthService, useValue: authService },
+        { provide: ClaimService, useValue: claimService },
+        {
+          provide: CardanoSignerService,
+          useValue: {
+            createChallenge: vi.fn(() => Promise.resolve({ dataHex: '00' })),
+          },
         },
-      },
-    ]);
+      ],
+      { stakeKey: 'stake_session' },
+    );
   });
   afterAll(() => app.close());
   beforeEach(() => vi.clearAllMocks());
@@ -195,19 +203,42 @@ describe('AuthController request validation', () => {
       },
     );
 
-    it('POST /auth/witnesses/verify accepts { witnessSet, address }', async () => {
+    const proof = {
+      challengeId: '00000000-0000-4000-8000-000000000000',
+      kind: 'message',
+      key: 'a401',
+      signature: '8458',
+    };
+
+    it('POST /auth/witnesses/verify checks the proof for the session claimant', async () => {
       await http()
         .post('/auth/witnesses/verify')
-        .send({ witnessSet: pair, address: 'addr1' })
+        .send({ drepId: 'drep1claim', proof, stakeKey: 'stake_body' })
         .expect(201);
+      expect(claimService.verify).toHaveBeenCalledWith(
+        'stake_session',
+        'drep1claim',
+        proof,
+      );
     });
 
-    it('POST /auth/witnesses/verify rejects a missing address', async () => {
+    it.each([
+      ['drepId', { proof }],
+      [
+        'proof.challengeId',
+        { drepId: 'drep1claim', proof: { ...proof, challengeId: 'x' } },
+      ],
+      [
+        'proof.kind',
+        { drepId: 'drep1claim', proof: { ...proof, kind: 'witness' } },
+      ],
+    ])('POST /auth/witnesses/verify rejects a bad %s', async (path, body) => {
       const res = await http()
         .post('/auth/witnesses/verify')
-        .send({ witnessSet: pair })
+        .send(body)
         .expect(400);
-      expectValidationError(res.body, 'body', 'address');
+      expectValidationError(res.body, 'body', path);
+      expect(claimService.verify).not.toHaveBeenCalled();
     });
   });
 

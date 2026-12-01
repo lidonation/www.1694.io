@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { expect, test } from 'vitest';
-import { syncScreenshots } from '../../../scripts/weblate/upload.mjs';
+import { client, syncScreenshots } from '../../../scripts/weblate/upload.mjs';
 
 type FakeInit = { method?: string; body?: unknown };
 type RemoteImage = {
@@ -15,7 +15,7 @@ test('creates, links, replaces by name and removes obsolete links without duplic
   const request = async (path: string, init: FakeInit = {}) => {
     const method = init.method || 'GET';
     if (method !== 'GET') state.writes.push(`${method} ${path}`);
-    if (path === 'translations/site/interface/en/units/')
+    if (path === 'translations/site/interface/en/units/?page_size=1000')
       return {
         results: [
           { id: 11, context: 'preferences.title' },
@@ -23,7 +23,7 @@ test('creates, links, replaces by name and removes obsolete links without duplic
         ],
         next: null,
       };
-    if (path === 'components/site/interface/screenshots/')
+    if (path === 'components/site/interface/screenshots/?page_size=1000')
       return { results: state.images, next: null };
     if (path === 'screenshots/' && method === 'POST') {
       expect((init.body as FormData).get('project_slug')).toBe('site');
@@ -80,7 +80,7 @@ test('preflights missing keys and duplicate names before any write', async () =>
   const request = async (path: string, init: FakeInit = {}) => {
     if (init.method) writes++;
     return {
-      results: path.endsWith('units/')
+      results: path.endsWith('units/?page_size=1000')
         ? []
         : [
             { id: 1, name: 'x' },
@@ -140,12 +140,12 @@ test('pagination stays on the authorized API and authorization failure cannot mu
 test('same name in another translation is not replaced or linked', async () => {
   let created = false;
   const request = async (path: string, init: FakeInit = {}) => {
-    if (path.endsWith('units/'))
+    if (path.endsWith('units/?page_size=1000'))
       return {
         results: [{ id: 11, context: 'preferences.title' }],
         next: null,
       };
-    if (path === 'components/site/interface/screenshots/')
+    if (path === 'components/site/interface/screenshots/?page_size=1000')
       return {
         results: [
           {
@@ -183,4 +183,48 @@ test('same name in another translation is not replaced or linked', async () => {
     },
   );
   expect(created).toBe(true);
+});
+
+test('a throttled request waits for the Weblate window and retries once allowed', async () => {
+  const waits: number[] = [];
+  const calls: string[] = [];
+  const responses = [
+    new Response(null, { status: 429, headers: { 'Retry-After': '120' } }),
+    Response.json({ id: 7 }),
+  ];
+  const request = client('https://weblate.test/api/', 'secret', {
+    fetch: async (url: URL, init: RequestInit) => {
+      calls.push(`${init.method} ${url.href} ${init.body}`);
+      return responses.shift()!;
+    },
+    wait: async (ms: number) => {
+      waits.push(ms);
+    },
+  });
+  await expect(
+    request('units/11/screenshots/', {
+      method: 'POST',
+      body: { screenshot_id: 7 },
+    }),
+  ).resolves.toEqual({ id: 7 });
+  expect(waits).toEqual([120000]);
+  expect(calls).toEqual([
+    'POST https://weblate.test/api/units/11/screenshots/ {"screenshot_id":7}',
+    'POST https://weblate.test/api/units/11/screenshots/ {"screenshot_id":7}',
+  ]);
+});
+
+test('throttling past the wait budget fails without leaking the token', async () => {
+  const request = client('https://weblate.test/api/', 'secret', {
+    fetch: async () =>
+      new Response(null, {
+        status: 429,
+        headers: { 'X-RateLimit-Reset': '3000' },
+      }),
+    wait: async () => {},
+    maxWaitMs: 5000 * 1000,
+  });
+  const error = await request('units/?page_size=1000').catch((e: Error) => e);
+  expect(String(error)).toContain('still rate limited');
+  expect(String(error)).not.toContain('secret');
 });

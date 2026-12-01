@@ -8,12 +8,22 @@ This document tracks the iterative loops of Spec-Driven Development for the 1694
 
 ### In Progress
 
+- **Public SEO response gate (#436)**: Fixture-backed Vitest/Cypress checks cover raw metadata and HTTP alternates, canonical/query rules, source records, statuses and localized navigation using the existing production browser runner. Strict global-link assertions expose four missing advertised route families; delivery remains blocked, not release SEO acceptance. No deployment evidence is claimed. See [gate contract](specs/436-public-seo-gate.md).
+
+- **Preview governance reconciliation (#466, blocked evidence)**: Five cast-record sets match GovTool, but eligibility totals, numeric tallies, changed-delegation Impact, the 24-hour reread and ledger sign-off remain unverified. The 24-cell handoff table retains failed/blocked destinations. No runtime fix or deployment; keep acceptance open. See [verification record](implementation/466-preview-reconciliation.md).
+
+- **Independent CIP archive (#433)**: The document now streams without awaiting optional archive page one. Existing source cache, provenance, sanitation and archive pagination remain unchanged. Six stream tests and five production HTTP fixture combinations pass locally; release review only, not deployed. See [delivery contract](implementation/433-cip-archive-streaming.md).
+
 - **Bare locale outcomes (#429)**: Non-indexable cookie-free chooser for known paths, real missing-route/profile statuses and production response/browser regressions implemented for release review. Not deployed. See [localization contract](localization.md#missing-routes-and-maintenance-429).
 
 - **Weblate running-site screenshots (#463)**: Capture-only formatter recording, paired English fixture screenshots, rerun-safe API synchronization and a protected manual release job implemented for review. Live upload awaits the #461 component and masked/protected CI token. Not deployed. See [capture contract](implementation/463-weblate-screenshots.md).
+- **Production sitemap (#431)**: Bounded anonymous public inventory, production-only serving, origin robots reference and read-only edge/destination checker. #430 canonical policy is on the release branch; production/Cloudflare rollout acceptance remains pending. Not deployed. See [operation contract](implementation/431-production-sitemap.md).
+
 - **Preview indexing (#428)**: Environment-scoped public response headers for Gateway and legacy ingress are implemented for release review. Production retains per-page exclusions; live deployment SHA and HTTP smoke evidence remain rollout gates. See [policy contract](specs/preview-indexing.md).
 
 - **Automatic Impact actions (#457)**: Read-only counted-action rows, shared cast/count pagination, separate option summary and null vote provenance implemented for release review. UI adoption/strings remain #333 and governance/live checks remain #466/#455. Not deployed. See [integration record](implementation/457-automatic-impact-actions.md).
+
+- **Phase 8 translation drafts (#336)**: Machine-drafted German, Japanese, Swahili, Vietnamese and Simplified Chinese for every remaining Timeline string, so no Phase 8 namespace carries English-copy exceptions. Drafts await native-speaker approval in Weblate (#461–#463); reviewers and dates are recorded on #336.
 
 - **Home recent activity (#450)**: Shared Timeline entries, seven-item public SSR/hydration, sticky epoch headings, accessible DRep identity and 17 responsive browser journeys implemented for release review. No paging, deployment or merge. See [integration record](implementation/450-home-timeline.md).
 
@@ -30,6 +40,8 @@ This document tracks the iterative loops of Spec-Driven Development for the 1694
 - **Preferences dialog (#325)**: Seven immediate-save controls, reset/Undo, storage recovery, account/mobile entries and locale-remount recovery implemented for release review. Link destinations #324/#424 and translations #336 remain separate. See [dialog contract](implementation/325-preferences-dialog.md).
 
 - **External handoffs (#324)**: One network-aware URL builder, reactive explorer links, independent governance-view selection and safe external-link semantics. Internal governance-page availability stays off until #424. Nine explorer routes require human browser verification before merge. See [handoff contract](specs/external-handoffs.md).
+
+- **Claim proof on 2.0 (#469)**: `POST /dreps/new` claims only for the session stake key after a one-time challenge signed by the DRep key and checked on the server; profile edits and note writes require the verified owner. This is the shared claim proof #313 waits on. Preview acceptance (owner claims the #464 test DRep, a second wallet is refused) remains open.
 
 - **Profile ownership (#307)**: Six-state band, scoped draft notice, confirmed local-only discard, and workflow links implemented. The inline editor and sidebar are no longer rendered. Edit opens the linked DRep in #311's rechecked editor; #313 owns Claim completion. Penpot parity, community copy and live wallet acceptance remain open. See [integration contract](implementation/307-profile-ownership.md).
 
@@ -155,3 +167,11 @@ package, retaining Material/Emotion for remaining legacy screens and the Lab
 import ban. Regression guards cover dependencies and source imports, including
 legacy-exempt files. Submitted for release/2.0.0 review; no deployment.
 See [implementation contract](implementation/402-remove-mui-lab.md).
+
+### Public Home snapshot (#435)
+
+Implemented for release review: bounded concurrent public metrics/activity reads,
+shared query hydration, dated figures or explicit unavailable text, retained
+refresh data and production fixture/browser timing evidence. Directory/profile
+SSR and private/account data remain out of scope. See the [contract](specs/435-public-home-snapshot.md)
+and [verification](implementation/435-public-home-snapshot.md). No deployment.

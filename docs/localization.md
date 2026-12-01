@@ -347,6 +347,13 @@ duplicate names in English fail safely. Do not run two local uploaders at once.
 The CI resource group serializes its upload runs, and a started job is
 non-interruptible under automatic cancellation.
 
+Weblate limits each API user to 5,000 requests per hour by default, and a first
+upload links every captured key (about 8,000 requests for the current manifest).
+When Weblate answers 429 the uploader waits for its `Retry-After` window and
+retries, for at most 75 minutes in total, so the job allows two hours. Pages are
+listed 1,000 at a time. An instance administrator can raise the limit for the
+screenshot account with `API_RATELIMIT_USER_OVERRIDES` instead.
+
 An HTTP failure may leave part of the run updated. Rerun the same manifest to
 converge without adding copies. The uploader does not delete screenshots for
 states removed from a later manifest, or unrelated manually added screenshots.

@@ -1,3 +1,4 @@
+import { ClaimService } from './claim.service';
 // Partial infrastructure doubles exercise the public contract without constructing full TypeORM/BullMQ clients.
 import { describe, expect, it, vi } from 'vitest';
 import { ConfigService } from '@nestjs/config';
@@ -45,6 +46,7 @@ describe('public directory provenance over HTTP', () => {
       }) as DrepService;
       const app = await createValidationTestApp(DrepController, [
         { provide: DrepService, useValue: service },
+        { provide: ClaimService, useValue: {} },
         { provide: VoterService, useValue: {} },
         { provide: MiscellaneousService, useValue: {} },
       ]);

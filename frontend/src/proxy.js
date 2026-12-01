@@ -99,7 +99,7 @@ export default async function proxy(request) {
   const { pathname, search } = request.nextUrl;
   if (
     /^\/(api|_next|static)(\/|$)/.test(pathname) ||
-    /\.(svg|png|jpe?g|webp|gif|ico|css|js|map|woff2?|ttf|otf|pdf|txt|xml|json|webmanifest)$/i.test(
+    /\.(svg|png|jpe?g|avif|webp|gif|ico|css|js|map|woff2?|ttf|otf|pdf|txt|xml|json|webmanifest)$/i.test(
       pathname,
     )
   ) {

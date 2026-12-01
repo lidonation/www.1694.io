@@ -1,12 +1,15 @@
 'use client';
 import { getMetrics } from '@/services/requests/getGeneralMetrics';
 import { Metrics } from '../../types/commonTypes';
+import { metricsQueryKey, METRICS_REFRESH_AFTER_MS } from '../../types/metrics';
+import { metricsResponse } from '@/lib/metricsResponse';
 import { useQuery } from '@tanstack/react-query';
 
 export const useGetMetricsQuery = () => {
   const { data, isLoading, isError, isFetching, refetch } = useQuery<Metrics>({
-    queryKey: ['metrics'],
-    queryFn: async () => await getMetrics(),
+    queryKey: metricsQueryKey,
+    staleTime: METRICS_REFRESH_AFTER_MS,
+    queryFn: async () => metricsResponse.parse(await getMetrics()) as Metrics,
     refetchOnWindowFocus: false,
   });
 

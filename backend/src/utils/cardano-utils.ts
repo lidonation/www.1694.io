@@ -23,15 +23,6 @@ export interface SignatureVerificationResult {
   error?: string;
 }
 
-export interface WitnessVerificationResult {
-  workMode: string;
-  publicKeyHex: string;
-  publicKeyMatch: boolean;
-  addressHex: string;
-  signature: string;
-  witnessSetHex: string;
-}
-
 export interface ConvertedSignature {
   vkey: string;
   signature: string;
@@ -807,43 +798,4 @@ export function verifySignatureWithSignedMessage({
     payloadDataHex: payload_buffer.toString('hex'),
     messageHash: messageHex,
   };
-}
-
-/**
- * Verify transaction witness (can verify Ed25519 key pair only)
- */
-export async function verifyTxWitness(witnessData: {
-  witnessSet: {
-    vkey: string;
-    signature: string;
-  };
-  address: string;
-}): Promise<WitnessVerificationResult> {
-  try {
-    const publicKey = getPublicKeyFromVkey(witnessData.witnessSet.vkey);
-
-    const addressInfo = readAddr2hex(witnessData.address, publicKey.to_hex());
-
-    // Create witness set
-    const witnessSet = CardanoWasm.TransactionWitnessSet.new();
-    const vkeyWitnesses = CardanoWasm.Vkeywitnesses.new();
-    const vkeyWitness = CardanoWasm.Vkeywitness.new(
-      CardanoWasm.Vkey.new(publicKey),
-      CardanoWasm.Ed25519Signature.from_hex(witnessData.witnessSet.signature),
-    );
-    vkeyWitnesses.add(vkeyWitness);
-    witnessSet.set_vkeys(vkeyWitnesses);
-
-    return {
-      workMode: 'verify-witness',
-      publicKeyHex: witnessData.witnessSet.vkey,
-      publicKeyMatch: addressInfo.matchPubKey,
-      addressHex: addressInfo.hex,
-      signature: witnessData.witnessSet.signature,
-      witnessSetHex: witnessSet.to_hex(),
-    };
-  } catch (error) {
-    console.error('Error during witness verification:', error);
-    throw new Error(error.message || 'Witness verification failed');
-  }
 }

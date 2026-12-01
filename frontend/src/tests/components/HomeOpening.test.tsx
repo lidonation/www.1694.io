@@ -34,7 +34,6 @@ const fixture = () => ({
   totalActiveDReps: 812,
   totalLiveStake: 0,
   totalVotingPower: 99,
-  totalGovernanceActions: 999,
   totalRegisteredStakeAddresses: 1,
   totalProposals: 63,
   liveProposals: 7,

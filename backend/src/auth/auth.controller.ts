@@ -30,7 +30,6 @@ import {
   unifiedLoginSchema,
   updateOAuthSchema,
   verifyDRepSignatureSchema,
-  verifyWitnessSchema,
 } from './auth.dto';
 import type {
   CardanoSignerChallengeInput,
@@ -40,14 +39,17 @@ import type {
   UnifiedLoginDto,
   UpdateOAuthDto,
   VerifyDRepSignatureDto,
-  VerifyWitnessInput,
 } from './auth.dto';
+import { ClaimService } from '../drep/claim.service';
+import {
+  verifyClaimProofSchema,
+  type VerifyClaimProofInput,
+} from '../drep/claim.contract';
 import type { OAuthProviderType } from 'src/entities/oauth.entity';
 import { ZodValidationPipe } from 'src/common/validation';
 import {
   verifySignature,
   verifySignatureFromLoginFile,
-  verifyTxWitness,
 } from 'src/utils/cardano-utils';
 
 @Controller('auth')
@@ -55,6 +57,7 @@ export class AuthController {
   constructor(
     private authService: AuthService,
     private cardanoSigner: CardanoSignerService,
+    private claimService: ClaimService,
   ) {}
 
   @Post('cardano-signer/challenge')
@@ -129,12 +132,14 @@ export class AuthController {
     return verifySignatureFromLoginFile(payload);
   }
 
+  @UseGuards(JwtAuthGuard)
   @Post('witnesses/verify')
   async verifyWitness(
-    @Body(new ZodValidationPipe(verifyWitnessSchema))
-    payload: VerifyWitnessInput,
+    @Body(new ZodValidationPipe(verifyClaimProofSchema))
+    { drepId, proof }: VerifyClaimProofInput,
+    @Req() request: Request & { user: SessionInfo },
   ) {
-    return verifyTxWitness(payload);
+    return this.claimService.verify(request.user.stakeKey, drepId, proof);
   }
 
   @Get('oauth/providers')

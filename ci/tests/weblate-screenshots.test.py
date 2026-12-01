@@ -17,6 +17,8 @@ class WeblateJob(unittest.TestCase):
         self.assertIn('    - python3 ci/tests/weblate-screenshots.test.py', (ROOT / '.gitlab-ci.yml').read_text())
         self.assertEqual(job['needs'], ['build_frontend'])
         self.assertEqual(job['resource_group'], 'weblate-interface-screenshots')
+        # Covers capture plus one full Weblate rate-limit window on a first upload.
+        self.assertEqual(job['timeout'], '2h')
         self.assertEqual(len(job['rules']), 1)
         rule = job['rules'][0]
         self.assertEqual(rule['when'], 'manual')

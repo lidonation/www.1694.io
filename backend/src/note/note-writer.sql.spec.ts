@@ -1,0 +1,320 @@
+import 'reflect-metadata';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { DataSource } from 'typeorm';
+import type { INestApplication } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import { ConfigService } from '@nestjs/config';
+import { getDataSourceToken } from '@nestjs/typeorm';
+import { JwtService } from '@nestjs/jwt';
+import request from 'supertest';
+import type { Server } from 'node:http';
+import { randomUUID } from 'node:crypto';
+import { NoteController } from './note.controller';
+import { NoteService } from './note.service';
+import type { StoredNote } from './note-writer';
+import { NoteRepository } from '../repository/voltaire/note.repository';
+import { JwtStrategy } from '../auth/strategies/jwt.strategy';
+import { SESSION_COOKIE } from '../auth/session-cookie';
+import { Note } from '../entities/note.entity';
+import { Drep } from '../entities/drep.entity';
+import { Signature } from '../entities/signatures.entity';
+import { Reaction } from '../entities/reaction.entity';
+import { Comment } from '../entities/comment.entity';
+import { SessionBoundNoteWrites1796150000000 } from '../migrations/1796150000000-SessionBoundNoteWrites';
+
+describe.skipIf(!process.env.NOTES_WRITE_TEST_DATABASE_URL)(
+  'note writes: real HTTP, JWT, PostgreSQL and migration',
+  () => {
+    let db: DataSource;
+    let admin: DataSource;
+    let app: INestApplication;
+    const schema = `notes_${randomUUID().replaceAll('-', '')}`;
+    const jwt = new JwtService({ secret: 'notes-write-test-only' });
+    const cookie = (id = 1) =>
+      `${SESSION_COOKIE}=${jwt.sign({ sub: id, stakeKey: `stake${id}`, loginMethod: 'hot_wallet' }, { expiresIn: '1h' })}`;
+    const post = (path: string, body: object, actor = 1) =>
+      request(app.getHttpServer() as Server)
+        .post(path)
+        .set('Cookie', cookie(actor))
+        .send(body);
+    interface WriteResponse {
+      noteAdded: number;
+      version: number;
+      field?: string;
+      currentVersion?: number;
+      current?: object | null;
+      tag?: string[];
+    }
+    const bodyOf = (response: { body: unknown }) =>
+      response.body as WriteResponse;
+    const rows = <T>(sql: string) => db.query<T[]>(sql);
+    const payload = (patch = {}) => ({
+      title: 'Why I voted yes',
+      content: 'Because it helps the community.',
+      visibility: 'myself',
+      idempotencyKey: randomUUID(),
+      ...patch,
+    });
+    beforeAll(async () => {
+      const url = process.env.NOTES_WRITE_TEST_DATABASE_URL;
+      admin = await new DataSource({ type: 'postgres', url }).initialize();
+      await admin.query(`CREATE SCHEMA "${schema}"`);
+      db = await new DataSource({
+        type: 'postgres',
+        url,
+        entities: [Note, Drep, Signature, Reaction, Comment],
+        extra: { options: `-c search_path=${schema}`, max: 6 },
+      }).initialize();
+      await db.query(`CREATE TABLE drep (id serial PRIMARY KEY,"createdAt" timestamp DEFAULT now(),"updatedAt" timestamp DEFAULT now(),"deletedAt" timestamp);
+      CREATE TABLE signature (id int PRIMARY KEY,"drepId" int,"voterId" text,drep_bech32 text,"stakeKey" text,signature text,"signatureKey" text,"lastSignedIn" timestamp,type text);
+      CREATE TABLE note (id serial PRIMARY KEY,title text UNIQUE NOT NULL,content text,tag text,visibility text,"drepId" int,"authorId" int,"createdAt" timestamp DEFAULT now(),"updatedAt" timestamp DEFAULT now(),"deletedAt" timestamp);
+      CREATE TABLE attachment (id int PRIMARY KEY,parententity text,parentid int,"deletedAt" timestamp);
+      CREATE TABLE drep_delegators (drep_id text,stake_address text);
+      CREATE TABLE notification (id serial PRIMARY KEY,title text,message text,type text,recipient text);
+      INSERT INTO note (title,visibility) VALUES ('Existing note','everyone');`);
+      const runner = db.createQueryRunner();
+      await runner.connect();
+      await new SessionBoundNoteWrites1796150000000().up(runner);
+      await runner.release();
+      expect(
+        (
+          await rows<StoredNote>(
+            'SELECT "publishedAt",version,"editedAt" FROM note',
+          )
+        )[0],
+      ).toMatchObject({
+        publishedAt: expect.any(Date) as Date,
+        version: 1,
+        editedAt: null,
+      });
+      const service = new NoteService(
+        new NoteRepository(db),
+        null!,
+        null!,
+        null!,
+      );
+      const module = await Test.createTestingModule({
+        controllers: [NoteController],
+        providers: [
+          JwtStrategy,
+          {
+            provide: ConfigService,
+            useValue: { get: () => 'notes-write-test-only' },
+          },
+          { provide: getDataSourceToken(), useValue: db },
+          { provide: NoteService, useValue: service },
+        ],
+      }).compile();
+      app = module.createNestApplication({ logger: false });
+      await app.init();
+    });
+    beforeEach(async () => {
+      await db.query(`TRUNCATE note_publish_request,note,signature,drep,drep_delegators,notification,attachment RESTART IDENTITY;
+      INSERT INTO drep (id) VALUES (1),(2);
+      INSERT INTO signature (id,"drepId","voterId",drep_bech32,"stakeKey","lastSignedIn") VALUES
+      (1,1,'voter1','drep1','stake1',now()),(2,2,'voter2','drep2','stake2',now()),(3,NULL,NULL,NULL,'stake3',now());
+      INSERT INTO drep_delegators VALUES ('drep1','stake2');
+      INSERT INTO attachment VALUES (1,'drep',1,NULL),(2,'drep',2,NULL);`);
+    });
+    afterAll(async () => {
+      await app?.close();
+      await db?.destroy();
+      if (admin) {
+        await admin.query(`DROP SCHEMA "${schema}" CASCADE`);
+        await admin.destroy();
+      }
+    });
+    it('derives identity, rejects unclaimed and foreign-owner writes without moving notes', async () => {
+      const created = await post(
+        '/notes/new',
+        payload({
+          drep: 'drep2',
+          stake_addr: 'stake2',
+          author: 2,
+          tag: ['treasury'],
+        }),
+      ).expect(201);
+      const id = bodyOf(created).noteAdded;
+      expect(
+        (await rows<StoredNote>('SELECT "drepId","authorId" FROM note'))[0],
+      ).toEqual({ drepId: 1, authorId: 1 });
+      await post('/notes/new', payload(), 3).expect(403);
+      await post(
+        `/notes/${id}/update`,
+        { version: 1, title: 'Stolen' },
+        2,
+      ).expect(403);
+      const updated = await post(`/notes/${id}/update`, {
+        version: 1,
+        title: 'Owned',
+        drep: 'drep2',
+        author: 2,
+        id: 8,
+        createdAt: '2000-01-01',
+      }).expect(201);
+      expect(bodyOf(updated).tag).toEqual(['treasury']);
+      expect(bodyOf(updated).version).toBe(2);
+      expect(bodyOf(updated)).not.toHaveProperty('idempotencyKey');
+      const stale = await post(`/notes/${id}/update`, {
+        version: 1,
+        title: 'Stale',
+      }).expect(409);
+      expect(bodyOf(stale).current).toMatchObject({ tag: ['treasury'] });
+      expect(bodyOf(stale).current).not.toHaveProperty('idempotencyKey');
+      expect(
+        (
+          await rows<StoredNote>(
+            'SELECT id,"drepId","authorId",title FROM note',
+          )
+        )[0],
+      ).toEqual({ id, drepId: 1, authorId: 1, title: 'Owned' });
+      await db.query('UPDATE signature SET "drepId"=NULL WHERE id=1');
+      await post(`/notes/${id}/update`, {
+        version: 2,
+        title: 'Old session',
+      }).expect(403);
+    });
+    it('enforces only per-DRep titles on create and update', async () => {
+      const one = await post('/notes/new', payload()).expect(201);
+      await post('/notes/new', payload(), 2).expect(201);
+      const duplicate = await post('/notes/new', payload()).expect(409);
+      expect(bodyOf(duplicate).field).toBe('title');
+      const another = await post(
+        '/notes/new',
+        payload({ title: 'Another' }),
+      ).expect(201);
+      await post(`/notes/${bodyOf(another).noteAdded}/update`, {
+        version: 1,
+        title: 'Why I voted yes',
+      }).expect(409);
+      expect(bodyOf(one).version).toBe(1);
+    });
+    it('serializes simultaneous retry keys and versioned updates', async () => {
+      const input = payload({ visibility: 'everyone' });
+      const copies = await Promise.all(
+        Array.from({ length: 4 }, () => post('/notes/new', input).expect(201)),
+      );
+      expect(new Set(copies.map((res) => bodyOf(res).noteAdded)).size).toBe(1);
+      const id = bodyOf(copies[0]).noteAdded;
+      const writes = await Promise.all(
+        ['One update', 'Another update'].map((title) =>
+          post(`/notes/${id}/update`, { version: 1, title }),
+        ),
+      );
+      expect(writes.map((res) => res.status).sort()).toEqual([201, 409]);
+      expect(
+        bodyOf(writes.find((res) => res.status === 409)).currentVersion,
+      ).toBe(2);
+      expect(await db.query('SELECT id FROM notification')).toHaveLength(1);
+      expect(await db.query('SELECT id FROM note')).toHaveLength(1);
+    });
+    it('notifies once on first publication, never subsequent widening or edits', async () => {
+      const result = await post('/notes/new', payload()).expect(201);
+      const id = bodyOf(result).noteAdded;
+      expect(await db.query('SELECT * FROM notification')).toHaveLength(0);
+      for (const [index, visibility] of [
+        'everyone',
+        'myself',
+        'delegators',
+        'everyone',
+      ].entries())
+        await post(`/notes/${id}/update`, {
+          version: index + 1,
+          visibility,
+        }).expect(201);
+      const notifications = await rows<{ message: string }>(
+        'SELECT message FROM notification',
+      );
+      expect(notifications).toHaveLength(1);
+      expect(notifications[0].message).not.toContain('NaN');
+      expect(
+        (await rows<StoredNote>('SELECT "editedAt",version FROM note'))[0],
+      ).toMatchObject({ editedAt: expect.any(Date) as Date, version: 5 });
+    });
+    it('conflicts on soft or hard deleted notes and never reuses their retry key', async () => {
+      const input = payload();
+      const result = await post('/notes/new', input).expect(201);
+      await db.query('UPDATE note SET "deletedAt"=now() WHERE id=$1', [
+        bodyOf(result).noteAdded,
+      ]);
+      const response = await post(`/notes/${bodyOf(result).noteAdded}/update`, {
+        version: 1,
+        title: 'Deleted',
+      }).expect(409);
+      expect(bodyOf(response).current).toBeNull();
+      await post('/notes/new', input).expect(409);
+      await db.query('DELETE FROM note WHERE id=$1', [
+        bodyOf(result).noteAdded,
+      ]);
+      await post('/notes/new', input).expect(409);
+    });
+    it('rolls back publication if notification creation fails, and retry recovers once', async () => {
+      const input = payload({ visibility: 'everyone' });
+      await db.query(
+        `ALTER TABLE notification ADD CONSTRAINT test_failure CHECK (false)`,
+      );
+      await post('/notes/new', input).expect(500);
+      expect(await db.query('SELECT * FROM note')).toHaveLength(0);
+      await db.query('ALTER TABLE notification DROP CONSTRAINT test_failure');
+      await post('/notes/new', input).expect(201);
+      expect(await db.query('SELECT * FROM notification')).toHaveLength(1);
+    });
+    it('rejects foreign uploads and validates HTTPS links through HTTP', async () => {
+      await post('/notes/new', payload({ attachments: [2] })).expect(400);
+      await post(
+        '/notes/new',
+        payload({
+          attachments: [1],
+          links: [{ text: 'Site', url: 'https://example.org' }],
+        }),
+      ).expect(201);
+      await post(
+        '/notes/new',
+        payload({ links: [{ text: 'Site', url: 'http://example.org' }] }),
+      ).expect(400);
+      await post('/notes/new', payload({ content: 'x'.repeat(50001) })).expect(
+        413,
+      );
+      await post(
+        '/notes/new',
+        payload({ content: 'x'.repeat(50000), title: 'Boundary' }),
+      ).expect(201);
+    });
+    it('migration down refuses duplicate global titles without losing data, then roundtrips', async () => {
+      await post('/notes/new', payload()).expect(201);
+      await post('/notes/new', payload(), 2).expect(201);
+      const migration = new SessionBoundNoteWrites1796150000000();
+      const runner = db.createQueryRunner();
+      await runner.connect();
+      try {
+        await expect(migration.down(runner)).rejects.toMatchObject({
+          code: '23505',
+        });
+        expect(await rows<StoredNote>('SELECT * FROM note')).toHaveLength(2);
+        await db.query('DELETE FROM note WHERE "drepId"=2');
+        await migration.down(runner);
+        await migration.up(runner);
+        expect(await rows<StoredNote>('SELECT * FROM note')).toHaveLength(1);
+      } finally {
+        await runner.release();
+      }
+    });
+    it('does not turn a response activity timestamp into an edit', async () => {
+      await post('/notes/new', payload()).expect(201);
+      await new NoteRepository(db).updateTimestamp(1);
+      expect(
+        (await rows<StoredNote>('SELECT "editedAt",version FROM note'))[0],
+      ).toEqual({ editedAt: null, version: 1 });
+    });
+    it('rejects anonymous creates even with a forged identity', async () => {
+      await request(app.getHttpServer() as Server)
+        .post('/notes/new')
+        .send(payload({ drep: 'drep1', stake_addr: 'stake1' }))
+        .expect(401);
+    });
+    it('throws when the claimed profile has disappeared', async () => {
+      await db.query('DELETE FROM drep WHERE id=1');
+      await post('/notes/new', payload()).expect(404);
+    });
+  },
+);

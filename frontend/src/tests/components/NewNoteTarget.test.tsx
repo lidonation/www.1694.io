@@ -121,18 +121,19 @@ function fill() {
     target: { value: 'everyone' },
   });
 }
-test('menu note target is the published DRep and the draft owner, not the first profile', async () => {
+test('menu note target owns the device draft but the API derives identity from the session', async () => {
   renderUi(<NewNoteForm />);
   fill();
   fireEvent.click(screen.getByRole('button', { name: 'Save note' }));
   await waitFor(() =>
     expect(state.submit).toHaveBeenCalledWith({
       note: expect.objectContaining({
-        drep: 'second-profile',
-        stake_addr: 'stake-signed-in',
+        idempotencyKey: expect.any(String),
       }),
     }),
   );
+  expect(state.submit.mock.calls[0][0].note).not.toHaveProperty('drep');
+  expect(state.submit.mock.calls[0][0].note).not.toHaveProperty('stake_addr');
   expect(state.draft).toHaveBeenCalledWith(
     'new-note:second-profile',
     expect.any(Function),
