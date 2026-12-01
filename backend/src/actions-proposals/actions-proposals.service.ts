@@ -1,18 +1,21 @@
+import { BudgetInteractionService } from './budget-interaction.service';
+import type { Signature } from '../entities/signatures.entity';
+import type {
+  BudgetCommentInput,
+  BudgetVoteInput,
+  BudgetChangeInput,
+} from './budget-interaction.schemas';
 import { HttpService } from '@nestjs/axios';
 import {
   BadGatewayException,
-  HttpException,
   Injectable,
+  Optional,
   Logger,
   NotFoundException,
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { catchError, firstValueFrom } from 'rxjs';
-import type {
-  ProposalCommentInput,
-  ProxiedRecordInput,
-} from './actions-proposals.schemas';
 
 type UpstreamError = {
   response?: {
@@ -31,6 +34,7 @@ export class ActionsProposalsService {
   constructor(
     private configService: ConfigService,
     private httpService: HttpService,
+    @Optional() private readonly budget?: BudgetInteractionService,
   ) {
     this.BASE_URL = this.configService.get<string>('PDF_BASE_URL') || '';
     this.CX_BASE_URL = this.configService.get<string>('METRICS_BASE_URL') || '';
@@ -249,8 +253,27 @@ export class ActionsProposalsService {
     }
   }
 
-  createComment(commentData: ProposalCommentInput, authorization: string) {
-    return this.relayWrite('comments', commentData, authorization);
+  createComment(id: string, body: BudgetCommentInput, session: Signature) {
+    return this.interactions().createComment(id, body, session);
+  }
+  private interactions() {
+    if (!this.budget)
+      throw new ServiceUnavailableException(
+        'Budget interactions are unavailable.',
+      );
+    return this.budget;
+  }
+  eligibility(id: string, session?: Signature) {
+    return this.interactions().eligibility(id, session);
+  }
+  tally(id: string) {
+    return this.interactions().tally(id);
+  }
+  changeVote(id: string, body: BudgetChangeInput, session: Signature) {
+    return this.interactions().changeVote(id, body, session);
+  }
+  withdrawVote(id: string, session: Signature) {
+    return this.interactions().withdrawVote(id, session);
   }
 
   async findPoll(id: string): Promise<any> {
@@ -285,42 +308,7 @@ export class ActionsProposalsService {
     }
   }
 
-  createVote(voteData: ProxiedRecordInput, authorization: string) {
-    return this.relayWrite('bd-poll-votes', voteData, authorization);
-  }
-
-  private async relayWrite(
-    resource: 'comments' | 'bd-poll-votes',
-    payload: ProxiedRecordInput,
-    authorization: string,
-  ): Promise<unknown> {
-    try {
-      const { data } = await firstValueFrom(
-        this.httpService.post<unknown>(
-          `${this.BASE_URL}/${resource}`,
-          payload,
-          {
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: authorization,
-            },
-          },
-        ),
-      );
-      return data;
-    } catch (error) {
-      const status = (error as UpstreamError | null)?.response?.status;
-      // Axios errors can contain credentials and user content, even in messages.
-      this.logger.error(
-        `GovTool ${resource} write failed: status=${typeof status === 'number' ? status : 'no-response'}`,
-      );
-      if (status === 400 || status === 401 || status === 403) {
-        throw new HttpException('GovTool rejected the request', status);
-      }
-      if (typeof status === 'number') {
-        throw new BadGatewayException('GovTool write failed');
-      }
-      throw new ServiceUnavailableException('GovTool is unavailable');
-    }
+  createVote(id: string, body: BudgetVoteInput, session: Signature) {
+    return this.interactions().createVote(id, body, session);
   }
 }

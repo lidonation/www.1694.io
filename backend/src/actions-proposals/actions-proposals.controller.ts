@@ -1,30 +1,39 @@
+import type { Request } from 'express';
+import type { Signature } from '../entities/signatures.entity';
+import { JwtAuthGuard } from '../auth/guards/jwt.guard';
+import { OptionalJwtAuthGuard } from '../auth/guards/optional-jwt.guard';
 import {
-  BadRequestException,
+  budgetId,
+  budgetVoteSchema,
+  budgetChangeSchema,
+  BudgetCommentPipe,
+} from './budget-interaction.schemas';
+import type {
+  BudgetCommentInput,
+  BudgetVoteInput,
+  BudgetChangeInput,
+} from './budget-interaction.schemas';
+import {
   Body,
   Controller,
   Get,
-  Headers,
+  Header,
+  UseGuards,
+  Req,
+  Put,
+  Delete,
   Param,
   Post,
   Query,
-  UseGuards,
 } from '@nestjs/common';
-import { JwtAuthGuard } from 'src/auth/guards/jwt.guard';
 import { ActionsProposalsService } from './actions-proposals.service';
 import { ZodValidationPipe } from 'src/common/validation';
 import {
   actionsProposalIdParam,
   freshnessThresholdSchema,
   listActionsProposalsQuerySchema,
-  proposalCommentSchema,
-  proposalWriteIdSchema,
-  proxiedRecordSchema,
 } from './actions-proposals.schemas';
-import type {
-  ListActionsProposalsQuery,
-  ProposalCommentInput,
-  ProxiedRecordInput,
-} from './actions-proposals.schemas';
+import type { ListActionsProposalsQuery } from './actions-proposals.schemas';
 
 @Controller('actions-proposals')
 export class ActionsProposalsController {
@@ -92,27 +101,51 @@ export class ActionsProposalsController {
   @Post(':id/comments')
   @UseGuards(JwtAuthGuard)
   createComment(
-    @Param('id', new ZodValidationPipe(proposalWriteIdSchema)) id: string,
-    @Body(new ZodValidationPipe(proposalCommentSchema))
-    commentData: ProposalCommentInput,
-    @Headers('authorization') authorization: string,
+    @Param('id', new ZodValidationPipe(budgetId)) id: string,
+    @Body(new BudgetCommentPipe()) body: BudgetCommentInput,
+    @Req() req: Request & { user: Signature },
   ) {
-    if (commentData.data.bd_proposal_id !== id) {
-      throw new BadRequestException('Comment must belong to this proposal');
-    }
-    return this.actionsProposalsService.createComment(
-      commentData,
-      authorization,
-    );
+    return this.actionsProposalsService.createComment(id, body, req.user);
   }
-
-  @Post('/poll/votes')
+  @Post(':id/poll/votes')
   @UseGuards(JwtAuthGuard)
   createVote(
-    @Body(new ZodValidationPipe(proxiedRecordSchema))
-    voteData: ProxiedRecordInput,
-    @Headers('authorization') authorization: string,
+    @Param('id', new ZodValidationPipe(budgetId)) id: string,
+    @Body(new ZodValidationPipe(budgetVoteSchema)) body: BudgetVoteInput,
+    @Req() req: Request & { user: Signature },
   ) {
-    return this.actionsProposalsService.createVote(voteData, authorization);
+    return this.actionsProposalsService.createVote(id, body, req.user);
+  }
+  @Put(':id/poll/votes')
+  @UseGuards(JwtAuthGuard)
+  changeVote(
+    @Param('id', new ZodValidationPipe(budgetId)) id: string,
+    @Body(new ZodValidationPipe(budgetChangeSchema)) body: BudgetChangeInput,
+    @Req() req: Request & { user: Signature },
+  ) {
+    return this.actionsProposalsService.changeVote(id, body, req.user);
+  }
+  @Delete(':id/poll/votes')
+  @UseGuards(JwtAuthGuard)
+  withdrawVote(
+    @Param('id', new ZodValidationPipe(budgetId)) id: string,
+    @Req() req: Request & { user: Signature },
+  ) {
+    return this.actionsProposalsService.withdrawVote(id, req.user);
+  }
+  @Get(':id/eligibility')
+  @UseGuards(OptionalJwtAuthGuard)
+  @Header('Cache-Control', 'private, no-store')
+  @Header('Vary', 'Cookie')
+  eligibility(
+    @Param('id', new ZodValidationPipe(budgetId)) id: string,
+    @Req() req: Request & { user?: Signature },
+  ) {
+    return this.actionsProposalsService.eligibility(id, req.user);
+  }
+  @Get(':id/poll/tally')
+  @Header('Cache-Control', 'public, max-age=0, must-revalidate')
+  tally(@Param('id', new ZodValidationPipe(budgetId)) id: string) {
+    return this.actionsProposalsService.tally(id);
   }
 }

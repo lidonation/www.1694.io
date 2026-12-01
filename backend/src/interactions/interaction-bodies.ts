@@ -3,7 +3,8 @@ import * as bodyParser from 'body-parser';
 
 /**
  * Register before Nest init, with Nest's implicit parser disabled. Note
- * responses, reactions and proposal comment/poll writes share the 256 KB ceiling.
+ * responses, reactions and proposal comment/poll writes share the 256 KB ceiling,
+ * which holds a 50,000-unit source in any script (at most 3 UTF-8 bytes per unit).
  */
 export function configureInteractionBodies(app: INestApplication) {
   for (const path of ['/comments', '/reactions', '/actions-proposals']) {

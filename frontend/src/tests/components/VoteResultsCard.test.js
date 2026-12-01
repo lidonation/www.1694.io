@@ -1,60 +1,86 @@
 import { renderUi } from './ui/helpers';
 import { describe, test, expect, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import VoteResultsCard from '@/components/proposals/VoteResultsCard';
-
-const votes = vi.hoisted(() => ({ data: undefined }));
-vi.mock('@/hooks/usePollVotes', () => ({
-  usePollVotes: () => ({ data: votes.data, isLoading: false }),
+const result = vi.hoisted(() => ({
+  data: undefined,
+  isLoading: false,
+  isError: false,
+}));
+vi.mock('@/hooks/useProposalPollTally', () => ({
+  useProposalPollTally: () => result,
 }));
 beforeEach(() => {
-  votes.data = undefined;
+  result.data = undefined;
+  result.isLoading = false;
+  result.isError = false;
 });
-
-describe('VoteResultsCard honest empty state (issue 227)', () => {
-  test('renders no NaN/Invalid Date/undefined when poll missing', () => {
-    const { container } = render(
-      <VoteResultsCard poll={undefined} showFullDetails={false} />,
-    );
-    const text = container.textContent || '';
-    expect(text).not.toMatch(/NaN/);
-    expect(text).not.toMatch(/Invalid Date/);
-    expect(text).not.toMatch(/undefined/);
-    expect(screen.getByText(/Vote counts unavailable/i)).toBeInTheDocument();
+const poll = [
+  { id: '2', attributes: { bd_proposal_id: '1', poll_yes: 999, poll_no: 999 } },
+];
+describe('server poll tally', () => {
+  test('does not present legacy poll counters as the server result', () => {
+    renderUi(<VoteResultsCard poll={poll} />);
+    expect(
+      screen.getByText('Poll results are unavailable.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/999/)).not.toBeInTheDocument();
   });
-
-  test('renders Unknown power instead of NaN when vote powers missing', () => {
-    const poll = [{ id: '1', attributes: { poll_yes: 3, poll_no: 2 } }];
-    const { container } = render(
-      <VoteResultsCard poll={poll} showFullDetails={false} />,
-    );
-    const text = container.textContent || '';
-    expect(text).not.toMatch(/NaN/);
+  test('renders exact server counts, powers, shares and unknown count', () => {
+    result.data = {
+      state: 'live',
+      yes: {
+        count: 1001,
+        powerAda: '12.500001',
+        sharePercent: '62.5000',
+        unknownPowerCount: 4,
+      },
+      no: {
+        count: 2,
+        powerAda: '7.500001',
+        sharePercent: '37.5000',
+        unknownPowerCount: 1,
+      },
+    };
+    renderUi(<VoteResultsCard poll={poll} />);
+    expect(screen.getByText(/^1001 -/)).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /12\.500001/ })).toBeInTheDocument();
+    expect(screen.getByText(/62\.5000%/)).toBeInTheDocument();
+    expect(screen.getByText('4')).toBeInTheDocument();
+    expect(
+      screen.getByText('Shares use known voting power only.'),
+    ).toBeInTheDocument();
   });
-
-  test('treats null vote counts as unavailable, not zero', () => {
-    const poll = [{ id: '1', attributes: { poll_yes: null, poll_no: null } }];
-    render(<VoteResultsCard poll={poll} showFullDetails={false} />);
-    expect(screen.getByText(/Vote counts unavailable/i)).toBeInTheDocument();
-    expect(screen.queryByText(/0 total vote/i)).not.toBeInTheDocument();
+  test('does not show power or shares for a pending snapshot', () => {
+    result.data = {
+      state: 'pending',
+      yes: {
+        count: 3,
+        powerAda: null,
+        sharePercent: null,
+        unknownPowerCount: 3,
+      },
+      no: {
+        count: 1,
+        powerAda: null,
+        sharePercent: null,
+        unknownPowerCount: 1,
+      },
+    };
+    renderUi(<VoteResultsCard poll={poll} />);
+    expect(screen.getByText('Result pending.')).toBeInTheDocument();
+    expect(screen.queryByLabelText(/^₳/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/%/)).not.toBeInTheDocument();
   });
-});
-
-test('renders ada powers once with exact precision, not duplicate currency signs', () => {
-  votes.data = {
-    totalYesPower: '45000000000123456',
-    totalNoPower: '1000000',
-    totalVotingPower: '45000000001123456',
-    votes: [],
-  };
-  const { container } = renderUi(
-    <VoteResultsCard
-      poll={[{ id: '1', attributes: { poll_yes: 1, poll_no: 1 } }]}
-      showFullDetails={false}
-    />,
-  );
-  expect(container.textContent).not.toMatch(/₳\s*₳/);
-  expect(
-    screen.getByRole('img', { name: '₳\u00a045,000,000,000.123456' }),
-  ).toBeInTheDocument();
+  test('has no legacy client-side tally imports anywhere in proposal components', async () => {
+    const files = import.meta.glob('/src/components/proposals/**/*.{ts,tsx}', {
+      query: '?raw',
+      import: 'default',
+    });
+    for (const load of Object.values(files)) {
+      expect(await load()).not.toMatch(
+        /(?:from\s+|import\s*\()['"][^'"]*(?:usePollVotes|getBudgetDiscussionPollVotes|getDRepVotingPowerList)/,
+      );
+    }
+  });
 });

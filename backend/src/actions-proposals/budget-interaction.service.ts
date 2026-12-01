@@ -1,0 +1,516 @@
+import {
+  BadGatewayException,
+  BadRequestException,
+  ForbiddenException,
+  Inject,
+  Injectable,
+  Optional,
+  ServiceUnavailableException,
+} from '@nestjs/common';
+import { DataSource, type EntityManager } from 'typeorm';
+import { HttpService } from '@nestjs/axios';
+import { ConfigService } from '@nestjs/config';
+import { firstValueFrom } from 'rxjs';
+import { drepIdAliasKey } from '../governance/drep-stake.util';
+import { Drep } from '../entities/governance/drep.entity';
+import type { Signature } from '../entities/signatures.entity';
+import {
+  BUDGET_SESSION_CONTEXT,
+  BUDGET_CYCLE_CONTEXT,
+  BUDGET_SNAPSHOT_READER,
+} from './budget-interaction.contract';
+import type {
+  BudgetSessionContext,
+  BudgetCycleContext,
+  BudgetSnapshotReader,
+  BudgetEligibility,
+  BudgetTally,
+} from './budget-interaction.contract';
+import type {
+  BudgetCommentInput,
+  BudgetVoteInput,
+  BudgetChangeInput,
+} from './budget-interaction.schemas';
+import {
+  budgetUpstreamFailure,
+  readBudgetPage,
+  readBudgetRecord,
+} from './budget-upstream';
+import type { BudgetRecord } from './budget-upstream';
+
+const identifier = (v: unknown) =>
+  typeof v === 'string' || (typeof v === 'number' && Number.isSafeInteger(v))
+    ? String(v)
+    : null;
+const identityKey = (id: string) =>
+  /^[a-f0-9]{56,58}$/i.test(id)
+    ? `hex:${id.slice(-56).toLowerCase()}`
+    : drepIdAliasKey(id);
+const sameDrep = (a: string | null, b: string | null) =>
+  a === null ? b === null : b !== null && identityKey(a) === identityKey(b);
+const decimal = (v: unknown) =>
+  typeof v === 'string' && /^\d+(\.\d{1,6})?$/.test(v) ? v : null;
+const microAda = (v: string) => {
+  const [a, b = ''] = v.split('.');
+  return BigInt(a) * 1000000n + BigInt(b.padEnd(6, '0'));
+};
+type ResolvedSession = Awaited<ReturnType<BudgetSessionContext['resolve']>>;
+type GovToolSession = NonNullable<ResolvedSession['govTool']>;
+/** A GovTool token that is present and unexpired; otherwise sign-in is needed. */
+const usableGovTool = (
+  g: GovToolSession | null | undefined,
+): g is GovToolSession =>
+  !!g?.accessToken &&
+  Number.isFinite(g.expiresAt.getTime()) &&
+  g.expiresAt.getTime() > Date.now();
+const ada = (v: bigint) =>
+  `${v / 1000000n}.${(v % 1000000n).toString().padStart(6, '0')}`;
+
+@Injectable()
+export class BudgetInteractionService {
+  private readonly base: string;
+  constructor(
+    private readonly db: DataSource,
+    private readonly http: HttpService,
+    config: ConfigService,
+    @Optional()
+    @Inject(BUDGET_SESSION_CONTEXT)
+    private readonly sessions?: BudgetSessionContext,
+    @Optional()
+    @Inject(BUDGET_CYCLE_CONTEXT)
+    private readonly cycles?: BudgetCycleContext,
+    @Optional()
+    @Inject(BUDGET_SNAPSHOT_READER)
+    private readonly snapshots?: BudgetSnapshotReader,
+  ) {
+    this.base = config.get<string>('PDF_BASE_URL') ?? '';
+  }
+  private url(path: string) {
+    if (!this.base)
+      throw new ServiceUnavailableException(
+        'The proposal service is not configured.',
+      );
+    return `${this.base}${path}`;
+  }
+  private async get(path: string, params: Record<string, unknown>) {
+    try {
+      return (
+        await firstValueFrom(
+          this.http.get<unknown>(this.url(path), { params, timeout: 15000 }),
+        )
+      ).data;
+    } catch (e) {
+      if (e instanceof ServiceUnavailableException) throw e;
+      budgetUpstreamFailure(e);
+    }
+  }
+  private async send(
+    method: 'post' | 'put' | 'delete',
+    path: string,
+    body: unknown,
+    token: string,
+  ) {
+    try {
+      const headers = { Authorization: `Bearer ${token}` };
+      if (method === 'delete')
+        return (
+          await firstValueFrom(
+            this.http.delete<unknown>(this.url(path), {
+              headers,
+              timeout: 15000,
+            }),
+          )
+        ).data;
+      return (
+        await firstValueFrom(
+          this.http[method]<unknown>(this.url(path), body, {
+            headers,
+            timeout: 15000,
+          }),
+        )
+      ).data;
+    } catch (e) {
+      if (e instanceof ServiceUnavailableException) throw e;
+      budgetUpstreamFailure(e);
+    }
+  }
+  private async principal(session: Signature, resolved?: ResolvedSession) {
+    const p = resolved ?? (await this.sessions?.resolve(session));
+    const g = p?.govTool;
+    if (!p || !usableGovTool(g))
+      throw new ForbiddenException('Sign in to GovTool to continue.');
+    if (g.stakeKey !== session.stakeKey || !sameDrep(p.ownedDrepId, g.drepId))
+      throw new ForbiddenException(
+        'The GovTool sign-in does not match this session.',
+      );
+    return { ...p, govTool: g };
+  }
+  private async open(proposalId: string) {
+    if (!this.cycles)
+      throw new ServiceUnavailableException('The cycle status is unavailable.');
+    if (!(await this.cycles.isOpen(proposalId)))
+      throw new ForbiddenException('This cycle is closed.');
+  }
+  private async poll(proposalId: string, pollId?: string) {
+    const p = readBudgetPage(
+      await this.get('/bd-polls', {
+        'filters[bd_proposal_id][$eq]': proposalId,
+        ...(pollId ? { 'filters[id][$eq]': pollId } : {}),
+        'pagination[page]': 1,
+        'pagination[pageSize]': 1,
+        'sort[0]': 'createdAt:desc',
+      }),
+    ).data[0];
+    if (
+      !p ||
+      identifier(p.attributes.bd_proposal_id) !== proposalId ||
+      (pollId && p.id !== pollId)
+    )
+      throw new BadRequestException(
+        'This poll does not belong to this proposal.',
+      );
+    return p;
+  }
+  private assertPollOpen(p: BudgetRecord) {
+    if (p.attributes.is_poll_active !== true)
+      throw new ForbiddenException('This poll is closed.');
+  }
+  private async responses(pollId: string) {
+    const result: BudgetRecord[] = [];
+    const seen = new Set<string>();
+    let total: number | undefined;
+    for (let page = 1; ; page++) {
+      const p = readBudgetPage(
+        await this.get('/bd-poll-votes', {
+          'filters[bd_poll_id][$eq]': pollId,
+          'pagination[page]': page,
+          'pagination[pageSize]': 100,
+          'sort[0]': 'id:asc',
+        }),
+      );
+      if (
+        p.meta.pagination.page !== page ||
+        (total !== undefined && total !== p.meta.pagination.total)
+      )
+        throw new ServiceUnavailableException(
+          'Poll responses changed while reading. Try again.',
+        );
+      total = p.meta.pagination.total;
+      for (const row of p.data) {
+        if (
+          seen.has(row.id) ||
+          identifier(row.attributes.bd_poll_id) !== pollId ||
+          typeof row.attributes.vote_result !== 'boolean' ||
+          typeof row.attributes.drep_id !== 'string'
+        )
+          throw new BadGatewayException(
+            'The proposal service returned inconsistent poll responses.',
+          );
+        seen.add(row.id);
+        if (
+          row.attributes.withdrawn !== true &&
+          row.attributes.status !== 'withdrawn'
+        )
+          result.push(row);
+      }
+      if (page >= p.meta.pagination.pageCount) {
+        if (seen.size !== total)
+          throw new BadGatewayException(
+            'The proposal service returned an incomplete poll.',
+          );
+        return result;
+      }
+      if (!p.data.length)
+        throw new BadGatewayException(
+          'The proposal service returned an incomplete page.',
+        );
+    }
+  }
+  private async power(drepId: string | null) {
+    if (!drepId) return null;
+    const d = await this.db.getRepository(Drep).findOne({
+      where: [{ drepId }, { hex: drepId }],
+      select: { votingPowerAda: true },
+    });
+    return decimal(d?.votingPowerAda);
+  }
+  private own(rows: BudgetRecord[], drepId: string) {
+    const owned = rows.filter((r) =>
+      sameDrep(identifier(r.attributes.drep_id), drepId),
+    );
+    if (owned.length > 1)
+      throw new BadGatewayException(
+        'The proposal service returned duplicate responses.',
+      );
+    return owned[0];
+  }
+  private async remember(
+    pollId: string,
+    row: BudgetRecord,
+    drepId: string,
+    power: string | null,
+    manager: EntityManager,
+  ) {
+    await manager.query(
+      'INSERT INTO budget_response_weight(response_id,poll_id,drep_id,power_ada) VALUES($1,$2,$3,$4) ON CONFLICT(response_id) DO UPDATE SET poll_id=$2,drep_id=$3,power_ada=$4,recorded_at=clock_timestamp()',
+      [row.id, pollId, drepId, power],
+    );
+  }
+  async createComment(
+    proposalId: string,
+    input: BudgetCommentInput,
+    session: Signature,
+  ) {
+    const p = await this.principal(session);
+    await this.open(proposalId);
+    this.assertPollOpen(await this.poll(proposalId));
+    const body = {
+      data: {
+        bd_proposal_id: proposalId,
+        comment_text: input.data.comment_text,
+        ...(input.data.comment_parent_id
+          ? { comment_parent_id: input.data.comment_parent_id }
+          : {}),
+        ...(p.ownedDrepId ? { drep_id: p.ownedDrepId } : {}),
+      },
+    };
+    return this.send('post', '/comments', body, p.govTool.accessToken);
+  }
+  async createVote(
+    proposalId: string,
+    input: BudgetVoteInput,
+    session: Signature,
+  ) {
+    return this.mutate(
+      'post',
+      proposalId,
+      input.data.vote_result,
+      session,
+      input.data.bd_poll_id,
+    );
+  }
+  async changeVote(
+    proposalId: string,
+    input: BudgetChangeInput,
+    session: Signature,
+  ) {
+    return this.mutate('put', proposalId, input.data.vote_result, session);
+  }
+  async withdrawVote(proposalId: string, session: Signature) {
+    return this.mutate('delete', proposalId, undefined, session);
+  }
+  private async mutate(
+    method: 'post' | 'put' | 'delete',
+    proposalId: string,
+    result: boolean | undefined,
+    session: Signature,
+    pollId?: string,
+  ) {
+    const p = await this.principal(session);
+    if (!p.ownedDrepId)
+      throw new ForbiddenException('Only a DRep may respond to this poll.');
+    await this.open(proposalId);
+    const poll = await this.poll(proposalId, pollId);
+    this.assertPollOpen(poll);
+    return this.db.transaction(async (manager) => {
+      await manager.query(
+        'SELECT pg_advisory_xact_lock(hashtext($1),hashtext($2))',
+        [poll.id, identityKey(p.ownedDrepId)],
+      );
+      const current = await this.principal(session);
+      if (!sameDrep(current.ownedDrepId, p.ownedDrepId))
+        throw new ForbiddenException('Ownership changed. Try again.');
+      await this.open(proposalId);
+      this.assertPollOpen(await this.poll(proposalId, poll.id));
+      const own = this.own(await this.responses(poll.id), p.ownedDrepId);
+      if (method === 'post' && own)
+        throw new ForbiddenException('You have already responded.');
+      if (method !== 'post' && !own)
+        throw new ForbiddenException(
+          'There is no response owned by this session.',
+        );
+      if (method === 'delete') {
+        await this.send(
+          'delete',
+          `/bd-poll-votes/${own.id}`,
+          undefined,
+          p.govTool.accessToken,
+        );
+        await manager.query(
+          'DELETE FROM budget_response_weight WHERE response_id=$1',
+          [own.id],
+        );
+        return { withdrawn: true };
+      }
+      const power = await this.power(p.ownedDrepId);
+      const payload = {
+        data: {
+          ...(method === 'post' ? { bd_poll_id: poll.id } : {}),
+          vote_result: result,
+          drep_id: p.ownedDrepId,
+          drep_voting_power: power ?? '0',
+        },
+      };
+      const response = await this.send(
+        method,
+        method === 'post' ? '/bd-poll-votes' : `/bd-poll-votes/${own.id}`,
+        payload,
+        p.govTool.accessToken,
+      );
+      const saved = readBudgetRecord(response);
+      if (
+        identifier(saved.attributes.bd_poll_id) !== poll.id ||
+        !sameDrep(
+          typeof saved.attributes.drep_id === 'string'
+            ? saved.attributes.drep_id
+            : null,
+          p.ownedDrepId,
+        ) ||
+        saved.attributes.vote_result !== result ||
+        (method === 'put' && saved.id !== own.id)
+      )
+        throw new BadGatewayException(
+          'The proposal service returned a different response.',
+        );
+      await this.remember(poll.id, saved, p.ownedDrepId, power, manager);
+      return response;
+    });
+  }
+  async eligibility(
+    proposalId: string,
+    session?: Signature,
+  ): Promise<BudgetEligibility> {
+    const empty: BudgetEligibility = {
+      canComment: false,
+      canRespond: false,
+      canChange: false,
+      canWithdraw: false,
+      reason: 'signed_out',
+      drepId: null,
+      votingPowerAda: null,
+      response: null,
+    };
+    if (!session) return empty;
+    const raw = await this.sessions?.resolve(session);
+    if (!raw || !usableGovTool(raw.govTool))
+      return { ...empty, reason: 'govtool_sign_in_needed' };
+    const p = await this.principal(session, raw);
+    if (!this.cycles) return { ...empty, reason: 'unavailable' };
+    if (!(await this.cycles.isOpen(proposalId)))
+      return { ...empty, reason: 'poll_closed', drepId: p.ownedDrepId };
+    const poll = await this.poll(proposalId);
+    if (poll.attributes.is_poll_active !== true)
+      return { ...empty, reason: 'poll_closed', drepId: p.ownedDrepId };
+    const own = p.ownedDrepId
+      ? this.own(await this.responses(poll.id), p.ownedDrepId)
+      : undefined;
+    return {
+      ...empty,
+      canComment: true,
+      canRespond: !!p.ownedDrepId && !own,
+      canChange: !!own,
+      canWithdraw: !!own,
+      reason: !p.ownedDrepId ? 'not_a_drep' : own ? 'already_responded' : null,
+      drepId: p.ownedDrepId,
+      votingPowerAda: await this.power(p.ownedDrepId),
+      response: own
+        ? { id: own.id, vote_result: own.attributes.vote_result as boolean }
+        : null,
+    };
+  }
+  async tally(proposalId: string): Promise<BudgetTally> {
+    const [{ at }] = await this.db.query<{ at: Date }[]>(
+      'SELECT clock_timestamp() AS at',
+    );
+    const poll = await this.poll(proposalId);
+    const open = this.cycles ? await this.cycles.isOpen(proposalId) : false;
+    if (!open) {
+      const final = await this.snapshots?.read(proposalId, poll.id);
+      if (final) {
+        if (
+          final.state !== 'final' ||
+          final.proposalId !== proposalId ||
+          final.pollId !== poll.id ||
+          !final.snapshot
+        )
+          throw new ServiceUnavailableException(
+            'The final result is unavailable.',
+          );
+        return final;
+      }
+    }
+    const rows = await this.responses(poll.id);
+    await this.db.query(
+      'DELETE FROM budget_response_weight WHERE poll_id=$1 AND NOT(response_id=ANY($2::text[])) AND recorded_at<=$3',
+      [poll.id, rows.map((r) => r.id), at],
+    );
+    const pending = !open;
+    const weights = pending
+      ? []
+      : await this.db.query<
+          { response_id: string; drep_id: string; power_ada: string | null }[]
+        >(
+          'SELECT response_id,drep_id,power_ada FROM budget_response_weight WHERE poll_id=$1',
+          [poll.id],
+        );
+    const byId = new Map(weights.map((w) => [w.response_id, w]));
+    const sides = [
+      { count: 0, power: 0n, unknown: 0 },
+      { count: 0, power: 0n, unknown: 0 },
+    ];
+    for (const row of rows) {
+      const side = sides[row.attributes.vote_result === true ? 0 : 1];
+      side.count++;
+      const w = byId.get(row.id);
+      const power =
+        w && sameDrep(w.drep_id, identifier(row.attributes.drep_id))
+          ? decimal(w.power_ada)
+          : null;
+      if (power === null) side.unknown++;
+      else side.power += microAda(power);
+    }
+    const total = sides[0].power + sides[1].power;
+    const side = (s: (typeof sides)[number]) => ({
+      count: s.count,
+      powerAda: pending ? null : ada(s.power),
+      unknownPowerCount: s.unknown,
+      sharePercent:
+        pending || total === 0n
+          ? null
+          : (Number((s.power * 1000000n) / total) / 10000).toFixed(4),
+    });
+    const responders = rows.map((row) => {
+      const drepId = identifier(row.attributes.drep_id);
+      const weight = byId.get(row.id);
+      const power =
+        !pending && weight && sameDrep(weight.drep_id, drepId)
+          ? decimal(weight.power_ada)
+          : null;
+      return {
+        id: row.id,
+        drepId,
+        vote: row.attributes.vote_result === true,
+        createdAt:
+          typeof row.attributes.createdAt === 'string'
+            ? row.attributes.createdAt
+            : null,
+        powerAda: power,
+        sharePercent:
+          power === null || total === 0n
+            ? null
+            : (Number((microAda(power) * 1000000n) / total) / 10000).toFixed(4),
+      };
+    });
+    return {
+      proposalId,
+      pollId: poll.id,
+      state: pending ? 'pending' : 'live',
+      snapshot: null,
+      totalPowerAda: pending ? null : ada(total),
+      responders,
+      shareBasis: 'known_power',
+      yes: side(sides[0]),
+      no: side(sides[1]),
+    };
+  }
+}

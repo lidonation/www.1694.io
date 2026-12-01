@@ -1714,5 +1714,12 @@
       "myself": "笔记本身仍是私密的：仅你可见。"
     },
     "publishingInfo": "理由作为元数据文件发布，并随你的投票锚定到链上。任何人都可阅读，且无法撤回。"
+  },
+  "BudgetPollTally": {
+    "unavailable": "投票结果暂不可用。",
+    "pending": "结果待定。",
+    "knownOnly": "占比仅基于已知的投票权。",
+    "yesUnknown": "投票权未知的赞成者",
+    "noUnknown": "投票权未知的反对者"
   }
 }
