@@ -1659,5 +1659,58 @@
     "totalsDefinition": "Các tổng này tính mỗi hành động quản trị một lần theo DRep mà địa chỉ ủy quyền khi hành động được phê chuẩn. Danh sách hiển thị mọi phiếu trong thời gian ủy quyền nên hai bên có thể khác nhau.",
     "tryAgain": "Thử lại",
     "browse": "Duyệt DRep"
+  },
+  "noteRationale": {
+    "entry": "Dùng làm lý do bỏ phiếu",
+    "entryName": "Dùng làm lý do bỏ phiếu: {title}",
+    "chooseSource": "Chọn nguồn",
+    "chooseNote": "Chọn ghi chú",
+    "chooseVote": "Chọn phiếu bầu",
+    "writeText": "Viết văn bản",
+    "useNote": "Dùng một ghi chú của bạn",
+    "continue": "Tiếp tục",
+    "back": "Quay lại",
+    "cancel": "Hủy",
+    "close": "Đóng",
+    "retry": "Thử lại",
+    "loadingNotes": "Đang tải ghi chú của bạn…",
+    "loadingVotes": "Đang tải phiếu bầu của bạn…",
+    "loadFailed": "Không thể tải ghi chú của bạn.",
+    "votesFailed": "Không thể tải phiếu bầu của bạn.",
+    "noNotes": "Bạn chưa có ghi chú. Các ghi chú bạn viết sẽ xuất hiện ở đây.",
+    "noVotes": "Bạn không có phiếu bầu chưa có lý do trên hành động đang mở.",
+    "chooseNoteHint": "Chọn một ghi chú để tiếp tục.",
+    "chooseVoteHint": "Chọn một phiếu bầu để tiếp tục.",
+    "moreNotes": "Hiện thêm 10 ghi chú",
+    "copyInfo": "Danh sách này gồm cả ghi chú chỉ bạn xem được. Văn bản được sao chép; ghi chú giữ nguyên.",
+    "copying": "Đang sao chép văn bản của “{title}”…",
+    "copyFailed": "Không thể sao chép văn bản ghi chú",
+    "gone": "Ghi chú này không còn khả dụng",
+    "fromNote": "từ ghi chú “{title}” của bạn",
+    "changeSource": "Chọn nguồn khác",
+    "fullText": "Hiện toàn bộ văn bản",
+    "lessText": "Thu gọn văn bản",
+    "noText": "Ghi chú này không có văn bản để sao chép. Dùng Sửa văn bản để viết lý do.",
+    "unchanged": "Ghi chú của bạn không thay đổi.",
+    "publishedUnchanged": "Ghi chú của bạn không thay đổi. Bạn vẫn có thể sửa hoặc xóa trong Ghi chú.",
+    "ack": "Tôi hiểu rằng văn bản này sẽ được công khai.",
+    "ackHint": "Đánh dấu “Tôi hiểu rằng văn bản này sẽ được công khai.” để xuất bản.",
+    "imagesRemoved": "Không sao chép {count} hình ảnh trong ghi chú. Lý do chỉ gồm văn bản; hình ảnh vẫn chỉ dành cho người được đọc ghi chú.",
+    "storageFailed": "Không thể đọc trạng thái phiếu bầu. Hãy đóng rồi thử lại.",
+    "sharing": {
+      "everyone": "Chia sẻ với mọi người",
+      "delegators": "Chỉ chia sẻ với người ủy quyền",
+      "myself": "Chỉ bạn xem được"
+    },
+    "warning": {
+      "delegators": "Ghi chú này chỉ dành cho người ủy quyền. Khi dùng làm lý do, văn bản sẽ công khai.",
+      "myself": "Chỉ bạn xem được ghi chú này. Khi dùng làm lý do, văn bản sẽ công khai."
+    },
+    "remains": {
+      "everyone": "Ghi chú vẫn được chia sẻ với mọi người.",
+      "delegators": "Bản thân ghi chú vẫn chỉ dành cho người ủy quyền.",
+      "myself": "Bản thân ghi chú vẫn riêng tư: chỉ bạn xem được."
+    },
+    "publishingInfo": "Lý do được xuất bản dưới dạng tệp siêu dữ liệu và neo trên chuỗi cùng phiếu bầu của bạn. Ai cũng có thể đọc và không thể rút lại."
   }
 }

@@ -1659,5 +1659,58 @@
     "totalsDefinition": "这些总数将每项治理行动按其获批准时此地址委托的 DRep 计入一次。列表显示委托期间投出的每一票，因此两者可能不同。",
     "tryAgain": "重试",
     "browse": "浏览 DRep"
+  },
+  "noteRationale": {
+    "entry": "用作投票理由",
+    "entryName": "用作投票理由：{title}",
+    "chooseSource": "选择来源",
+    "chooseNote": "选择笔记",
+    "chooseVote": "选择投票",
+    "writeText": "撰写文本",
+    "useNote": "使用你的一篇笔记",
+    "continue": "继续",
+    "back": "返回",
+    "cancel": "取消",
+    "close": "关闭",
+    "retry": "重试",
+    "loadingNotes": "正在加载你的笔记…",
+    "loadingVotes": "正在加载你的投票…",
+    "loadFailed": "无法加载你的笔记。",
+    "votesFailed": "无法加载你的投票。",
+    "noNotes": "你还没有笔记。你撰写的笔记会列在这里。",
+    "noVotes": "你没有对开放提案投出的尚无理由的投票。",
+    "chooseNoteHint": "请选择笔记以继续。",
+    "chooseVoteHint": "请选择投票以继续。",
+    "moreNotes": "再显示10篇笔记",
+    "copyInfo": "此列表也包含仅你可见的笔记。文本会被复制，笔记本身保持不变。",
+    "copying": "正在复制“{title}”的文本…",
+    "copyFailed": "无法复制笔记文本",
+    "gone": "此笔记已不可用",
+    "fromNote": "来自你的笔记“{title}”",
+    "changeSource": "选择其他来源",
+    "fullText": "显示全文",
+    "lessText": "收起文本",
+    "noText": "此笔记没有可复制的文本。请使用“编辑文本”撰写理由。",
+    "unchanged": "你的笔记没有改变。",
+    "publishedUnchanged": "你的笔记没有改变。你仍可在笔记中编辑或删除它。",
+    "ack": "我理解此文本将公开。",
+    "ackHint": "勾选“我理解此文本将公开。”以发布。",
+    "imagesRemoved": "笔记中的{count}张图片未被包含。理由仅含文本，图片仍仅供笔记读者查看。",
+    "storageFailed": "无法读取投票状态。请关闭后重试。",
+    "sharing": {
+      "everyone": "与所有人共享",
+      "delegators": "仅与委托人共享",
+      "myself": "仅你可见"
+    },
+    "warning": {
+      "delegators": "此笔记仅供委托人阅读。用作理由后，其文本将公开。",
+      "myself": "此笔记仅你可见。用作理由后，其文本将公开。"
+    },
+    "remains": {
+      "everyone": "它仍与所有人共享。",
+      "delegators": "笔记本身仍仅供委托人查看。",
+      "myself": "笔记本身仍是私密的：仅你可见。"
+    },
+    "publishingInfo": "理由作为元数据文件发布，并随你的投票锚定到链上。任何人都可阅读，且无法撤回。"
   }
 }

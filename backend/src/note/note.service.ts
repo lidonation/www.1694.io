@@ -48,6 +48,8 @@ export class NoteService {
     sessionStakeKey?: string,
   ): Promise<ProfileNotesResponse> {
     const reader = await this.resolveReader(sessionStakeKey);
+    if (query.ownerOnly === 'true' && !reader.ownedDrepIds.includes(drepId))
+      throw new NotFoundException('This note is not available.');
     const updatedAt =
       sessionStakeKey && !reader.delegationCheckFailed
         ? new Date().toISOString()
@@ -98,7 +100,11 @@ export class NoteService {
     };
   }
 
-  async getSingleNote(noteId: string, sessionStakeKey?: string) {
+  async getSingleNote(
+    noteId: string,
+    sessionStakeKey?: string,
+    ownerOnly = false,
+  ) {
     const reader = await this.resolveReader(sessionStakeKey);
     const target = await this.noteRepository.findReadTarget(Number(noteId));
     const unavailable = () =>
@@ -108,7 +114,8 @@ export class NoteService {
         message: 'This note is not available.',
         delegationCheckFailed: reader.delegationCheckFailed,
       });
-    if (!target) throw unavailable();
+    if (!target || (ownerOnly && !reader.ownedDrepIds.includes(target.drepId)))
+      throw unavailable();
     const decision = getNoteReadDecision(
       target.visibility,
       target.drepId,

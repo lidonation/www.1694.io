@@ -6,6 +6,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  useId,
 } from 'react';
 import { useTranslations } from 'next-intl';
 import { Field, FieldLabel, FieldDescription } from '@ui-sdk/react/field';
@@ -53,6 +54,10 @@ import {
   CONFIGURED_NETWORK_NAME,
 } from '@/constants/urls';
 import type { DRepGovActionVote } from '../../../types/drep-votes';
+import { RationaleNotePicker } from './RationaleNotePicker';
+import { Checkbox } from '@/components/ui/Checkbox';
+import { getRationaleNote } from '@/services/requests/getRationaleNotes';
+import type { RationaleNoteSource } from '@/lib/noteRationale.types';
 import { AuthMethod } from '../../../types/auth';
 
 export function VotesOwnerBand({ drepId }: { drepId: string }) {
@@ -167,6 +172,8 @@ export function VoteRationaleEntry({
 }
 
 type Stage =
+  | 'source'
+  | 'copying'
   | 'checking'
   | 'write'
   | 'review'
@@ -176,7 +183,7 @@ type Stage =
   | 'timedOut'
   | 'published'
   | 'session';
-function RationaleDialog({
+export function RationaleDialog({
   drepId,
   action,
   receiptKey,
@@ -184,6 +191,8 @@ function RationaleDialog({
   stake,
   onClose,
   finalFocus,
+  initialNoteId,
+  initialNoteTitle,
 }: {
   drepId: string;
   action: DRepGovActionVote;
@@ -192,6 +201,8 @@ function RationaleDialog({
   stake: string;
   onClose: () => void;
   finalFocus: () => HTMLElement | null;
+  initialNoteId?: number;
+  initialNoteTitle?: string;
 }) {
   const auth = useAuth();
   const wallet = useWallet();
@@ -202,6 +213,47 @@ function RationaleDialog({
     initialReceipt?.state ?? 'checking',
   );
   const [text, setText] = useState('');
+  const n = useTranslations('noteRationale');
+  const hint = useId();
+  const [source, setSource] = useState<RationaleNoteSource | null>(null);
+  const [acknowledged, setAcknowledged] = useState(false);
+  const [copyError, setCopyError] = useState<'failed' | 'gone' | null>(null);
+  const [copyId, setCopyId] = useState(initialNoteId);
+  const [copyTitle, setCopyTitle] = useState(initialNoteTitle ?? '');
+  const [expanded, setExpanded] = useState(false);
+  const copying = useRef<AbortController | null>(null);
+  const requiresAcknowledgement = !!source && source.sharing !== 'everyone';
+  const copy = async (id: number, title = copyTitle) => {
+    setCopyTitle(title);
+    setFlow(null);
+    setAnchor(null);
+    setProblem(null);
+    copying.current?.abort();
+    const controller = new AbortController();
+    copying.current = controller;
+    setCopyId(id);
+    setSource(null);
+    setText('');
+    setAcknowledged(false);
+    setCopyError(null);
+    setStage('copying');
+    try {
+      const note = await getRationaleNote(id, controller.signal);
+      if (controller.signal.aborted || !current()) return;
+      setSource(note);
+      setText(note.text);
+      setExpanded(false);
+      setStage('review');
+    } catch (error) {
+      if (controller.signal.aborted) return;
+      setCopyError(
+        (error as { response?: { status?: number } })?.response?.status === 404
+          ? 'gone'
+          : 'failed',
+      );
+    }
+  };
+  useEffect(() => () => copying.current?.abort(), []);
   const [vote, setVote] = useState(action);
   const [problem, setProblem] = useState<
     RationaleBlock | 'failed' | 'changed' | 'declined' | null
@@ -298,7 +350,10 @@ function RationaleDialog({
       void Promise.resolve()
         .then(() => ready(true))
         .then(() => {
-          if (alive.current) setStage('write');
+          if (alive.current) {
+            if (initialNoteId !== undefined) void copy(initialNoteId);
+            else setStage('source');
+          }
         })
         .catch(failure);
     return () => {
@@ -367,7 +422,12 @@ function RationaleDialog({
     else onClose();
   };
   const prepareHosting = () => {
-    if (!text.trim() || rationaleEligibility(vote, true)) return;
+    if (
+      !text.trim() ||
+      rationaleEligibility(vote, true) ||
+      (requiresAcknowledgement && !acknowledged)
+    )
+      return;
     if (!flow) {
       const prepared = new ProfileHosting(
         { values: { comment: text }, baseHash: null, savedAt: Date.now() },
@@ -415,7 +475,13 @@ function RationaleDialog({
     setStage('hosting');
   };
   const sign = async () => {
-    if (signing.current || !anchor || receipt) return;
+    if (
+      signing.current ||
+      !anchor ||
+      receipt ||
+      (requiresAcknowledgement && !acknowledged)
+    )
+      return;
     signing.current = true;
     setInSigning(true);
     setProblem(null);
@@ -521,6 +587,8 @@ function RationaleDialog({
   const block =
     rationaleEligibility(action, true) ?? rationaleEligibility(vote, true);
   const titleKey: Record<Stage, string> = {
+    source: 'write',
+    copying: 'reviewTitle',
     write: 'write',
     review: 'reviewTitle',
     hosting: 'hosting',
@@ -551,6 +619,26 @@ function RationaleDialog({
         </>
       );
     switch (stage) {
+      case 'copying':
+        return (
+          <>
+            <Button disabled>{t('publish')}</Button>
+            {copyError === 'failed' && (
+              <Button onClick={() => copyId !== undefined && void copy(copyId)}>
+                {n('retry')}
+              </Button>
+            )}
+            <Button
+              variant="secondary"
+              onClick={() => {
+                copying.current?.abort();
+                setStage('source');
+              }}
+            >
+              {t('back')}
+            </Button>
+          </>
+        );
       case 'write':
         return (
           <>
@@ -568,8 +656,12 @@ function RationaleDialog({
             <Button
               disabled={
                 !text.trim() ||
+                (requiresAcknowledgement && !acknowledged) ||
                 !!block ||
                 (!!problem && problem !== 'declined' && problem !== 'failed')
+              }
+              aria-describedby={
+                requiresAcknowledgement && !acknowledged ? hint : undefined
               }
               onClick={prepareHosting}
             >
@@ -578,6 +670,17 @@ function RationaleDialog({
             <Button variant="secondary" onClick={edit}>
               {t('edit')}
             </Button>
+            {!initialNoteId && (
+              <Button
+                variant="text"
+                onClick={() => {
+                  copying.current?.abort();
+                  setStage('source');
+                }}
+              >
+                {n('changeSource')}
+              </Button>
+            )}
           </>
         );
       case 'hosting':
@@ -658,6 +761,21 @@ function RationaleDialog({
       network: CONFIGURED_NETWORK_NAME,
       choice: t(choiceLabels[receipt.choice]),
     });
+  if (stage === 'source' && !discard)
+    return (
+      <RationaleNotePicker
+        drepId={drepId}
+        onSelect={(id, title) => void copy(id, title)}
+        voteContext={vote.proposal?.title ?? vote.gov_action_proposal_id}
+        onWrite={() => {
+          setSource(null);
+          setAcknowledged(false);
+          edit();
+        }}
+        onClose={close}
+        finalFocus={finalFocus}
+      />
+    );
   return (
     <Modal
       open
@@ -670,7 +788,16 @@ function RationaleDialog({
       onOpenChange={(next) => {
         if (!next) close();
       }}
-      actions={renderActions()}
+      actions={
+        <div className="flex w-full flex-col gap-3">
+          {stage === 'review' && requiresAcknowledgement && !acknowledged && (
+            <p id={hint}>{n('ackHint')}</p>
+          )}
+          <div className="flex flex-col gap-3 md:flex-row">
+            {renderActions()}
+          </div>
+        </div>
+      }
     >
       <div
         className="flex min-w-0 flex-col gap-4 wrap-anywhere"
@@ -688,6 +815,18 @@ function RationaleDialog({
             {vote.gov_action_proposal_id}
           </p>
         </div>
+        {stage === 'copying' && (
+          <p role="status">
+            {n(
+              copyError === 'gone'
+                ? 'gone'
+                : copyError === 'failed'
+                  ? 'copyFailed'
+                  : 'copying',
+              { title: copyTitle },
+            )}
+          </p>
+        )}
         {stage === 'write' && (
           <Field className="flex min-w-0 flex-col gap-2">
             <FieldLabel className="type-label">{t('rationale')}</FieldLabel>
@@ -702,7 +841,46 @@ function RationaleDialog({
         )}
         {stage === 'review' && (
           <>
-            <RationalePreview text={text} />
+            {source && <p>{n('fromNote', { title: source.title })}</p>}
+            <blockquote className="border-border-control bg-surface-sunken border-s-4 p-4">
+              <div
+                className={!expanded && text.length > 900 ? 'line-clamp-6' : ''}
+              >
+                <RationalePreview text={text} />
+              </div>
+            </blockquote>
+            {text.length > 900 && (
+              <Button
+                variant="text"
+                aria-expanded={expanded}
+                onClick={() => setExpanded((value) => !value)}
+              >
+                {n(expanded ? 'lessText' : 'fullText')}
+              </Button>
+            )}
+            {source && (
+              <>
+                {source.imagesRemoved > 0 && (
+                  <p>{n('imagesRemoved', { count: source.imagesRemoved })}</p>
+                )}
+                {!text.trim() && <p role="status">{n('noText')}</p>}
+                <p>{n('unchanged')}</p>
+                {requiresAcknowledgement && (
+                  <>
+                    <p className="type-body-strong">
+                      {n(`warning.${source.sharing}`)}
+                    </p>
+                    <p>{n('publishingInfo')}</p>
+                    <p>{n(`remains.${source.sharing}`)}</p>
+                    <Checkbox
+                      label={n('ack')}
+                      checked={acknowledged}
+                      onCheckedChange={setAcknowledged}
+                    />
+                  </>
+                )}
+              </>
+            )}
             <div className="bg-status-warning-bg text-text-primary rounded-medium p-4">
               <p className="type-body-strong">{t('permanent')}</p>
               <p>{t('resend')}</p>
@@ -721,6 +899,12 @@ function RationaleDialog({
             onSession={toSession}
             notice={t('nothingSent')}
           />
+        )}
+        {stage === 'published' && source && (
+          <>
+            <p>{n('publishedUnchanged')}</p>
+            <p>{n(`remains.${source.sharing}`)}</p>
+          </>
         )}
         {stage === 'session' && <p>{h('sessionBody')}</p>}
         {stage === 'waiting' && (

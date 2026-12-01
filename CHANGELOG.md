@@ -13,6 +13,7 @@ changes.
 ### Added
 
 - Share trusted-origin canonicals, localized Home/About/CIP metadata and verified route-language alternates; preserve directory pagination and noindex filter variants (#430).
+- Copy an owner’s note into a vote rationale with private-source acknowledgement, owner-only reads, paged choices and independent metadata publishing (#335).
 
 - Rebuild voter Impact with independent action-type and treasury totals, cast and automatic vote attribution, URL DRep filtering, explicit recovery states and six-language drafts (#333).
 

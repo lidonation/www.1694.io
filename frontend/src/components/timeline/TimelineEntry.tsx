@@ -27,7 +27,16 @@ import { sourceLanguage } from '@/lib/sourceLanguage';
 import { profileTabPath } from '@/lib/profileTabs';
 import type { GovernanceReference } from '@/lib/governanceReference.types';
 import { Link as LocaleLink } from '@/navigation';
+import dynamic from 'next/dynamic';
 import { SignedAdaAmount } from './SignedAdaAmount';
+
+const NoteRationaleEntry = dynamic(
+  () =>
+    import('@/components/votes/NoteRationaleEntry').then(
+      (module) => module.NoteRationaleEntry,
+    ),
+  { ssr: false },
+);
 
 export interface TimelineDRep {
   id: string;
@@ -334,13 +343,22 @@ export function TimelineEntry({
             </p>
           ) : null}
           {drepId ? (
-            <span className="inline-flex min-h-11 items-center">
+            <span className="inline-flex min-h-11 flex-wrap items-center gap-3">
               <Link
                 href={`${profileTabPath(drepId, 'notes')}/${encodeURIComponent(timelineNoteId(typeof entry.noteId === 'string' ? entry.noteId : entry.id))}`}
                 aria-label={t('readNoteName', { title })}
               >
                 {t('readNote')}
               </Link>
+              <NoteRationaleEntry
+                drepId={drepId}
+                noteId={Number(
+                  timelineNoteId(
+                    typeof entry.noteId === 'string' ? entry.noteId : entry.id,
+                  ),
+                )}
+                title={title}
+              />
             </span>
           ) : null}
         </div>

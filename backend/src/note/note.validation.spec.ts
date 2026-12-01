@@ -83,9 +83,26 @@ describe('NoteController request validation', () => {
 
   it('GET /notes/:id/single validates the id', async () => {
     await http().get('/notes/5/single').expect(200);
-    expect(noteService.getSingleNote).toHaveBeenCalledWith('5', undefined);
+    expect(noteService.getSingleNote).toHaveBeenCalledWith(
+      '5',
+      undefined,
+      false,
+    );
     const res = await http().get('/notes/abc/single').expect(400);
     expectValidationError(res.body, 'param', 'id');
+  });
+
+  it('validates owner-only copy mode rather than coercing arbitrary strings', async () => {
+    await http().get('/notes/5/single?ownerOnly=true').expect(200);
+    expect(noteService.getSingleNote).toHaveBeenCalledWith(
+      '5',
+      undefined,
+      true,
+    );
+    await http().get('/notes/5/single?ownerOnly=garbage').expect(400);
+    await http()
+      .get('/notes/5/single?ownerOnly=true&ownerOnly=false')
+      .expect(400);
   });
 
   describe('POST /notes/new', () => {

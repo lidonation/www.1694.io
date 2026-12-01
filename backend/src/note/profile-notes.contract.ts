@@ -12,6 +12,7 @@ export type NoteSharing = z.infer<typeof noteSharingSchema>;
 
 export const profileNotesQuerySchema = z.object({
   cursor: int4IdString.optional(),
+  ownerOnly: z.enum(['true', 'false']).optional(),
   sharing: z.preprocess((value) => {
     if (value === '') return [];
     return typeof value === 'string' ? [value] : value;
