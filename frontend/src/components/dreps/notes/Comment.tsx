@@ -195,7 +195,7 @@ const Comment: React.FC<CommentProps> = ({
       </div>
 
       {typeof comment.content === 'string' && comment.content && (
-        <UserMarkdown source={comment.content} />
+        <UserMarkdown source={comment.content} uploads={comment.uploads} />
       )}
 
       <div className="flex flex-col justify-start gap-3 md:flex-row md:gap-5">

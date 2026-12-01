@@ -34,7 +34,12 @@ const UpdateNotePostForm = ({
         dataTestId={'post-tag-input'}
         isDisabled={isDisabled}
       />
-      <MarkdownEditor name="postText" control={control} errors={errors} />
+      <MarkdownEditor
+        name="postText"
+        control={control}
+        errors={errors}
+        previewNoteUploads
+      />
       <PostVisiblityInput
         registerVisibility={register}
         errors={errors}

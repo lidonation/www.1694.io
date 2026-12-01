@@ -4,18 +4,35 @@ import TextEditOptions from '../molecules/TextEditOptions';
 import { Controller } from 'react-hook-form';
 import UserMarkdown from './UserMarkdown';
 import { useWallet } from '@/context/globalContext';
+import type { UploadReceipt } from '../../../../backend/src/attachment/upload-contract';
 
 type MarkdownEditorProps = {
   control: any;
   errors: any;
   name: string;
+  previewNoteUploads?: boolean;
+  uploads?: readonly UploadReceipt[];
 };
 
-const MarkdownEditor = ({ control, errors, name }: MarkdownEditorProps) => {
+const MarkdownEditor = ({
+  control,
+  errors,
+  name,
+  previewNoteUploads,
+  uploads,
+}: MarkdownEditorProps) => {
   const [mode, setMode] = useState<'write' | 'preview'>('write');
   const {
-    wallet: { isConnected },
+    wallet: { isConnected, stakeKeyBech32 },
   } = useWallet();
+  const [noteUploads, setNoteUploads] = useState<{
+    owner: string;
+    receipts: UploadReceipt[];
+  }>();
+  const ownNoteUploads =
+    isConnected && noteUploads?.owner === stakeKeyBech32
+      ? noteUploads?.receipts
+      : undefined;
   return (
     <Controller
       name={name}
@@ -41,6 +58,20 @@ const MarkdownEditor = ({ control, errors, name }: MarkdownEditorProps) => {
               <div>
                 <TextEditOptions
                   active={isConnected}
+                  onImageUploads={
+                    previewNoteUploads && isConnected && stakeKeyBech32
+                      ? (receipts) =>
+                          setNoteUploads((previous) => ({
+                            owner: stakeKeyBech32,
+                            receipts: [
+                              ...(previous?.owner === stakeKeyBech32
+                                ? previous.receipts
+                                : []),
+                              ...receipts,
+                            ],
+                          }))
+                      : undefined
+                  }
                   setInitialMarkdown={(value) => {
                     if (typeof value === 'string') {
                       field.onChange(value);
@@ -62,6 +93,7 @@ const MarkdownEditor = ({ control, errors, name }: MarkdownEditorProps) => {
               <div className="min-h-40 w-full overflow-auto rounded-b-xl border p-2">
                 <UserMarkdown
                   source={typeof field.value === 'string' ? field.value : ''}
+                  uploads={previewNoteUploads ? ownNoteUploads : uploads}
                 />
               </div>
             )}

@@ -4,6 +4,10 @@ import type { ReactElement } from 'react';
 import { expect, test } from 'vitest';
 import UserMarkdown from '@/components/atoms/UserMarkdown';
 import { userMarkdownPlainText } from '@/lib/userMarkdown';
+import {
+  uploadPath,
+  UPLOAD_DEFAULT_API_ORIGIN,
+} from '../../../../backend/src/attachment/upload-contract';
 
 function render(tree: ReactElement) {
   return renderReact(
@@ -90,6 +94,51 @@ test('leaves image syntax literal without a guarded per-text upload contract', (
   expect(region(container).querySelector('img, a')).toBeNull();
   for (const chunk of chunks)
     expect(region(container).textContent).toContain(chunk);
+});
+
+test('each text displays only its own guarded image receipts, never name-based aliases', () => {
+  const publicId = '2eb039fd-bef9-4ca4-8229-34fb621ce3d2';
+  const otherId = 'dfa410db-baff-48a3-801f-47a399bdcfcd';
+  const first = {
+    id: 1,
+    publicId,
+    url: uploadPath(publicId),
+    mediaType: 'image/png' as const,
+    name: 'chart.png',
+    sizeBytes: 32,
+  };
+  const second = {
+    ...first,
+    id: 2,
+    publicId: otherId,
+    url: uploadPath(otherId),
+  };
+  const href = (path: string) => new URL(path, UPLOAD_DEFAULT_API_ORIGIN).href;
+  const remote = `https://example.test${first.url}`;
+  const insecure = href(first.url).replace('https:', 'http:');
+  const source = `![a](${first.url})\n\n![b](${href(second.url)})\n\n![legacy](${href('/attachments/chart.png')})\n\n![remote](${remote})\n\n![insecure](${insecure})\n\n![query](${href(first.url)}?anything=1)`;
+  const { container } = render(
+    <>
+      <UserMarkdown source={source} uploads={[first]} />
+      <UserMarkdown source={source} uploads={[second]} />
+    </>,
+  );
+  const [one, two] = container.querySelectorAll<HTMLElement>(
+    '[data-user-content]',
+  );
+  const a = within(one).getByRole('img', { name: 'a' });
+  expect(a).toHaveAttribute('src', href(first.url));
+  expect(a.getAttributeNames().sort()).toEqual(['alt', 'src']);
+  expect(within(one).getAllByRole('img')).toHaveLength(1);
+  expect(within(two).getByRole('img', { name: 'b' })).toHaveAttribute(
+    'src',
+    href(second.url),
+  );
+  expect(within(two).getAllByRole('img')).toHaveLength(1);
+  expect(one).toHaveTextContent(`![b](${href(second.url)})`);
+  expect(one).toHaveTextContent(`![legacy](${href('/attachments/chart.png')})`);
+  expect(two).toHaveTextContent(`![a](${first.url})`);
+  expect(userMarkdownPlainText(`![a](${first.url})`, [first])).toBe('a');
 });
 
 test('marks HTTPS links as new-tab navigation and keeps other destinations literal', () => {

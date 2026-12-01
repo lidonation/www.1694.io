@@ -217,7 +217,7 @@ const SingleNote = ({
           {note.note_title}
         </Typography>
         {typeof note.note_content === 'string' && note.note_content && (
-          <UserMarkdown source={note.note_content} />
+          <UserMarkdown source={note.note_content} uploads={note.uploads} />
         )}
         {!!note.note_note_tag && (
           <div className="flex flex-col gap-1">

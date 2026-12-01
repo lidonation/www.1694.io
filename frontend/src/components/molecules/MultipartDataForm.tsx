@@ -6,6 +6,11 @@ import { urls } from '@/constants';
 import axiosInstance from '@/services/axiosInstance';
 import { CircularProgress } from '@mui/material';
 import type { MarkdownEditorHandle } from '@/models/editor';
+import {
+  isUploadAddress,
+  UPLOAD_DEFAULT_API_ORIGIN,
+  type UploadReceipt,
+} from '../../../../backend/src/attachment/upload-contract';
 interface MultipartDataFormProps {
   activeForm: string;
   setImagePayload?: (payload: any) => void;
@@ -120,17 +125,30 @@ const MultipartDataForm = ({
           formData.append('attachment', file);
           formData.append('parentEntity', 'note');
           formData.append('parentId', null);
-          const mimeType = file.type;
-          const res = await axiosInstance.post(`/attachments/add`, formData);
-          return { name: res.data.name, type: mimeType };
+          const { data: upload } = await axiosInstance.post<UploadReceipt>(
+            `/attachments/add`,
+            formData,
+          );
+          return {
+            name: upload.name,
+            type: upload.mediaType ?? file.type,
+            upload,
+            markdown: '',
+          };
         }),
       );
       setIsUploading(false);
       insertedFiles.forEach((file) => {
         const encodedFileName = encodeURIComponent(file.name);
+        const base = urls.baseServerUrl || UPLOAD_DEFAULT_API_ORIGIN;
+        const address =
+          typeof file.upload.url === 'string' &&
+          isUploadAddress(file.upload.url, base)
+            ? new URL(file.upload.url, base).href
+            : `${urls.baseServerUrl}/attachments/${encodedFileName}`;
         const markdown = file.type.includes('pdf')
-          ? `[pdf](${urls.baseServerUrl}/attachments/${encodedFileName})`
-          : `![image](${urls.baseServerUrl}/attachments/${encodedFileName})`;
+          ? `[pdf](${address})`
+          : `![image](${address})`;
         if (editor)
           editor.focus(
             () => {

@@ -1,6 +1,14 @@
 import remarkGfm from 'remark-gfm';
 import remarkParse from 'remark-parse';
 import { unified, type Plugin } from 'unified';
+import { urls } from '@/constants/urls';
+import {
+  isUploadAddress,
+  uploadPath,
+  UPLOAD_DEFAULT_API_ORIGIN,
+  UPLOAD_MIMES,
+  type UploadReceipt,
+} from '../../../backend/src/attachment/upload-contract';
 
 const parser = unified().use(remarkParse).use(remarkGfm);
 type Root = ReturnType<typeof parser.parse>;
@@ -20,7 +28,60 @@ export function httpsDestination(value: string): string | undefined {
   }
 }
 
-function restrictMarkdown(tree: Root, source: string) {
+type ImageResolver = (src: string) => string | undefined;
+
+export function userMarkdownImageResolver(
+  uploads?: readonly UploadReceipt[],
+): ImageResolver {
+  const base = httpsDestination(
+    urls.baseServerUrl || UPLOAD_DEFAULT_API_ORIGIN,
+  );
+  const allowed = new Set<string>();
+  if (base && Array.isArray(uploads)) {
+    for (const receipt of uploads) {
+      if (
+        !receipt ||
+        !Number.isSafeInteger(receipt.id) ||
+        receipt.id < 1 ||
+        typeof receipt.publicId !== 'string' ||
+        typeof receipt.url !== 'string' ||
+        !UPLOAD_MIMES.some(
+          (mime) => mime.startsWith('image/') && mime === receipt.mediaType,
+        ) ||
+        !isUploadAddress(receipt.url, base)
+      )
+        continue;
+      try {
+        if (receipt.url === uploadPath(receipt.publicId)) {
+          allowed.add(new URL(receipt.url, base).href);
+        }
+      } catch {
+        // A malformed receipt never authorizes a request.
+      }
+    }
+  }
+  return (src) => {
+    if (
+      !base ||
+      !allowed.size ||
+      (!(src.startsWith('/') && !src.startsWith('//')) &&
+        !httpsDestination(src))
+    )
+      return;
+    try {
+      const address = new URL(src, base).href;
+      if (allowed.has(address)) return address;
+    } catch {
+      return undefined;
+    }
+  };
+}
+
+function restrictMarkdown(
+  tree: Root,
+  source: string,
+  resolveImage: ImageResolver,
+) {
   const headings: Heading[] = [];
   const raw = (node: Node) => {
     const start = node.position?.start.offset;
@@ -39,6 +100,10 @@ function restrictMarkdown(tree: Root, source: string) {
       case 'link':
         if (!httpsDestination(node.url)) return literal(node);
         return { ...node, title: null, children: node.children.map(inline) };
+      case 'image': {
+        const url = resolveImage(node.url);
+        return url ? { ...node, url, title: null } : literal(node);
+      }
       case 'strong':
       case 'emphasis':
         return { ...node, children: node.children.map(inline) };
@@ -82,13 +147,18 @@ function restrictMarkdown(tree: Root, source: string) {
   return children;
 }
 
-export const remarkUserMarkdown: Plugin<[], Root> = () => (tree, file) => {
-  tree.children = restrictMarkdown(tree, String(file));
-};
+export const remarkUserMarkdown: Plugin<[ImageResolver], Root> =
+  (resolveImage) => (tree, file) => {
+    tree.children = restrictMarkdown(tree, String(file), resolveImage);
+  };
 
-export function userMarkdownPlainText(source: string): string {
+export function userMarkdownPlainText(
+  source: string,
+  uploads?: readonly UploadReceipt[],
+): string {
   function inlineText(node: Inline): string {
     if (node.type === 'text') return node.value;
+    if (node.type === 'image') return node.alt || '';
     if (node.type === 'break') return ' ';
     if ('children' in node) return node.children.map(inlineText).join('');
     return '';
@@ -106,7 +176,11 @@ export function userMarkdownPlainText(source: string): string {
     return '';
   }
 
-  return restrictMarkdown(parser.parse(source), source)
+  return restrictMarkdown(
+    parser.parse(source),
+    source,
+    userMarkdownImageResolver(uploads),
+  )
     .map(blockText)
     .join(' ')
     .replace(/\s+/g, ' ')
