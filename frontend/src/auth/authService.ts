@@ -1,10 +1,10 @@
 import { setDraftOwner } from '@/lib/accountDrafts';
+import { clearLegacyGovtoolStorage } from './govtoolStorage';
 import { CONFIGURED_NETWORK_ID } from '@/constants';
 import { createWalletSession, type WalletSessionChange } from './walletSession';
 import {
   ACTIVE_PROVIDER_LS_KEY,
   WALLET_LS_KEY,
-  deleteDataFromSession,
   getItemFromLocalStorage,
   removeItemFromLocalStorage,
   setItemToLocalStorage,
@@ -361,14 +361,7 @@ export class AuthenticationService {
     this.activeProvider = null;
     setDraftOwner(null, CONFIGURED_NETWORK_ID);
     removeItemFromLocalStorage(ACTIVE_PROVIDER_LS_KEY);
-    if (typeof window !== 'undefined') {
-      try {
-        deleteDataFromSession('pdfUserJwt');
-        deleteDataFromSession('pdfUserRefreshToken');
-      } catch {
-        // Disabled browser storage must not prevent server-side sign-out.
-      }
-    }
+    clearLegacyGovtoolStorage();
     const logout = this.mutateSession(logoutSession);
     await Promise.all([logout, provider?.disconnect()]);
   }

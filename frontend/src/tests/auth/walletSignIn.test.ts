@@ -28,7 +28,6 @@ vi.mock('@/lib', () => ({
   setItemToLocalStorage: mocks.save,
   removeItemFromLocalStorage: vi.fn(),
   getItemFromLocalStorage: vi.fn(),
-  deleteDataFromSession: vi.fn(),
   convertAddressToBech32: (value: string) =>
     value === 'rewardHex' ? 'stake1test' : 'addr1test',
   fromBech32ToHex: vi.fn(),

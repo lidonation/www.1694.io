@@ -16,7 +16,6 @@ vi.mock('@/lib', () => ({
   setItemToLocalStorage: (k, v) => storage.set(k, v),
   getItemFromLocalStorage: (k) => storage.get(k),
   removeItemFromLocalStorage: (k) => storage.delete(k),
-  deleteDataFromSession: (k) => sessionStorage.removeItem(k),
   decodeToken: () => ({
     isExpired: false,
     decoded: { stakeKey: rewardAddressFromKeyHash(0, '11'.repeat(28)).bech32 },

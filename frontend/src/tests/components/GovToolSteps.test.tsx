@@ -39,7 +39,6 @@ vi.mock('@/context/globalContext', () => ({
     signMessage: mocks.sign,
   }),
 }));
-vi.mock('@/lib', () => ({ deleteDataFromSession: vi.fn() }));
 vi.mock('@/services/requests/getPdfChallenge', () => ({
   getPdfChallenge: mocks.challenge,
 }));

@@ -326,24 +326,6 @@ export const utf8ToHex = (str) => {
     .join('');
 };
 
-export const saveDataInSession = (key: string, value: string) => {
-  const data = { value, timestamp: new Date().getTime() };
-  sessionStorage.setItem(key, JSON.stringify(data));
-};
-
-export const getDataFromSession = (key: string) => {
-  const data = JSON.parse(sessionStorage.getItem(key));
-  if (data) {
-    return data.value;
-  } else {
-    return null;
-  }
-};
-
-export const deleteDataFromSession = (key: string) => {
-  sessionStorage.removeItem(key);
-};
-
 export const openInNewTab = (url) => {
   if (!url.startsWith('http://') && !url.startsWith('https://')) {
     url = 'https://' + url;
@@ -396,17 +378,6 @@ export const pollTransaction = async (txHash: string) => {
   }
   return false;
 };
-
-export function decodeJWT(jwt?: string) {
-  const jwtToDecode = jwt;
-
-  if (!jwtToDecode) {
-    return null;
-  }
-  const payload = jwtToDecode?.split('.')[1];
-  const decoded = atob(payload.replace(/-/g, '+').replace(/_/g, '/'));
-  return JSON.parse(decoded);
-}
 
 export const FRESHNESS_STALE_THRESHOLD_DAYS = 90;
 
