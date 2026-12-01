@@ -98,6 +98,11 @@ describe.skipIf(!url)('governance action facts on PostgreSQL', () => {
       type: 'postgres',
       url: isolated.toString(),
       entities: [Proposal, ProposalMetadata],
+      migrations: [
+        GovernanceActionFacts1796161000000,
+        GovernanceActionSorts1796161000001,
+      ],
+      migrationsTransactionMode: 'each',
       extra: { options: `-c search_path=${schema}` },
     }).initialize();
     await db.query(`CREATE SCHEMA ${schema}; CREATE TABLE proposals (
@@ -136,8 +141,11 @@ describe.skipIf(!url)('governance action facts on PostgreSQL', () => {
     await new GovernanceActionSorts1796161000001().down(runner);
     await migration.down(runner);
     expect(await db.query('SELECT id FROM proposals')).toEqual([{ id: 'old' }]);
-    await migration.up(runner);
-    await new GovernanceActionSorts1796161000001().up(runner);
+    const applied = await db.runMigrations();
+    expect(applied.map((m) => m.name)).toEqual([
+      'GovernanceActionFacts1796161000000',
+      'GovernanceActionSorts1796161000001',
+    ]);
     await runner.release();
   });
   beforeEach(async () => {
@@ -446,5 +454,37 @@ describe.skipIf(!url)('governance action facts on PostgreSQL', () => {
     expect(await db.query('SELECT * FROM cardano_sync_completion')).toEqual(
       completion,
     );
+  });
+  it('does not extrapolate unavailable future dates and retries them in a later run', async () => {
+    const provider = api();
+    const fixture = async (epoch: number | string) => {
+      const n = epoch === 'latest' ? 11 : Number(epoch);
+      return {
+        epoch: n,
+        start_time: 100000 + n * 86400,
+        end_time: 100000 + (n + 1) * 86400,
+      };
+    };
+    provider.getEpoch.mockImplementation(async (epoch) => {
+      if (epoch === 12)
+        throw Object.assign(new Error('Future epoch'), { status: 404 });
+      return fixture(epoch);
+    });
+    await worker(provider).process(job());
+    expect(
+      await db.query(
+        'SELECT epoch_no FROM governance_epochs ORDER BY epoch_no',
+      ),
+    ).toEqual([{ epoch_no: 10 }]);
+    expect(
+      provider.getEpoch.mock.calls.filter((c) => c[0] === 12),
+    ).toHaveLength(1);
+    provider.getEpoch.mockImplementation(fixture);
+    await worker(provider).process(job());
+    expect(
+      await db.query(
+        'SELECT epoch_no FROM governance_epochs ORDER BY epoch_no',
+      ),
+    ).toEqual([{ epoch_no: 10 }, { epoch_no: 12 }]);
   });
 });
