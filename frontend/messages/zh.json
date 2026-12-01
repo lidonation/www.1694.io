@@ -128,6 +128,9 @@
           "description": "在链上记录一种观点，没有直接效力"
         }
       }
+    },
+    "workstreams": {
+      "mainnetSource": "主网"
     }
   },
   "system": {

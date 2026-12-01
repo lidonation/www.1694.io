@@ -1,4 +1,7 @@
+import { useLocale, useTranslations } from 'next-intl';
 import Image from 'next/image';
+import { CONFIGURED_NETWORK } from '@/constants/urls';
+import { isMainnetUrl } from '@/lib/external/urls';
 import { OriginalLanguageNote } from './OriginalLanguageNote';
 import { Badge } from '@/components/ui/Badge';
 import { Link } from '@/components/ui/Link';
@@ -13,6 +16,8 @@ export function OngoingWorkstreams({
   content: WorkstreamsContent;
   carriers: Carrier[];
 }) {
+  const t = useTranslations('learn.workstreams');
+  const locale = useLocale();
   return (
     <section
       lang="en"
@@ -110,6 +115,17 @@ export function OngoingWorkstreams({
                         <li key={source.url}>
                           <Link href={source.url} external>
                             {source.label}
+                            {CONFIGURED_NETWORK === 'preview' &&
+                            isMainnetUrl(source.url) ? (
+                              <>
+                                {' '}
+                                <span lang={locale}>
+                                  <Badge kind="neutral">
+                                    {t('mainnetSource')}
+                                  </Badge>
+                                </span>
+                              </>
+                            ) : null}
                           </Link>
                         </li>
                       ))}

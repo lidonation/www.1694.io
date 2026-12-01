@@ -24,6 +24,21 @@ function explorerFor(
     : externalConfig.explorers.cardanoscan;
 }
 
+/** True when the URL's parsed hostname is a configured mainnet GovTool or explorer host. */
+export function isMainnetUrl(url: string): boolean {
+  try {
+    const { hostname } = new URL(url);
+    return [
+      externalConfig.govtool.mainnet,
+      ...Object.values(externalConfig.explorers).map(
+        (explorer) => explorer.hosts.mainnet,
+      ),
+    ].some((host) => new URL(host).hostname === hostname);
+  } catch {
+    return false;
+  }
+}
+
 export function explorerDestination(
   kind: ExplorerKind,
   explorer?: Explorer,
