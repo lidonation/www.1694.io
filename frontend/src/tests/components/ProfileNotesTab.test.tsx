@@ -1,0 +1,278 @@
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react';
+import { NextIntlClientProvider } from 'next-intl';
+import { afterEach, expect, test, vi } from 'vitest';
+import { ProfileNotesTab } from '@/components/dreps/notes/ProfileNotesTab';
+import type { ProfileNotesPage } from '@/services/requests/getProfileNotes';
+import { longTag, noteCard, notesPage } from '../fixtures/profileNotes';
+import profileNotes from '../../../messages/profile-notes.en.json';
+import { expectNoAxeViolations } from './ui/helpers';
+
+const controls = vi.hoisted(() => ({
+  fetch: vi.fn(),
+  signIn: vi.fn(),
+  generation: null as number | null,
+}));
+vi.mock('@/context/authContext', () => ({
+  useAuth: () => ({
+    isAuthenticated: controls.generation !== null,
+    requestSignIn: controls.signIn,
+  }),
+}));
+vi.mock('@/auth/sessionState', () => ({
+  sessionGeneration: () => controls.generation,
+}));
+vi.mock('@/services/requests/getProfileNotes', async (importOriginal) => ({
+  ...(await importOriginal<
+    typeof import('@/services/requests/getProfileNotes')
+  >()),
+  getProfileNotes: controls.fetch,
+}));
+
+const path = '/en/dreps/drep-test/notes';
+function tab(opening = notesPage(23, 10, '14')) {
+  return (
+    <NextIntlClientProvider
+      locale="en"
+      timeZone="UTC"
+      messages={{ profileNotes }}
+    >
+      <ProfileNotesTab
+        drepId="drep-test"
+        profileId={7}
+        author="Ada"
+        opening={{ ...opening, loadedPages: 1 }}
+      />
+    </NextIntlClientProvider>
+  );
+}
+
+afterEach(() => {
+  cleanup();
+  controls.generation = null;
+  vi.resetAllMocks();
+  window.history.replaceState(null, '', '/');
+});
+
+test('renders safe excerpts, actual edit dates, accessible reaction counts and only nonzero attachment counts', () => {
+  const base = notesPage(2, 2, null, 2);
+  const note = {
+    ...noteCard(2),
+    title: 'Budget vote',
+    excerpt: '<em>Plain text, not HTML</em>',
+    editedAt: '2026-10-05T00:00:00.000Z',
+    fileCount: 2,
+    responseCount: 9,
+  };
+  render(tab({ ...base, notes: [note, noteCard(1)] }));
+  const article = within(screen.getByRole('article', { name: 'Budget vote' }));
+  expect(article.getByRole('link', { name: 'Budget vote' })).toHaveAttribute(
+    'href',
+    `${path}/2`,
+  );
+  expect(article.getByRole('link', { name: 'Read note' })).toHaveAttribute(
+    'href',
+    `${path}/2`,
+  );
+  expect(article.getByText('Oct 3, 2026')).toHaveAttribute(
+    'datetime',
+    note.createdAt,
+  );
+  expect(article.getByText('Oct 5, 2026')).toHaveAttribute(
+    'datetime',
+    note.editedAt,
+  );
+  expect(article.getByText('Files: 2')).toBeVisible();
+  expect(article.queryByText(/Links:/)).not.toBeInTheDocument();
+  expect(article.getByText('budget')).toBeVisible();
+  expect(article.getByText('Thumbs down:')).toBeInTheDocument();
+  expect(article.getByText('9 responses')).toBeVisible();
+  expect(article.getByText(note.excerpt).querySelector('em')).toBeNull();
+  expect(
+    screen.queryByRole('link', { name: 'Show older notes' }),
+  ).not.toBeInTheDocument();
+});
+
+test('loads older notes without adding history entries and announces and focuses the first new card', async () => {
+  window.history.replaceState(null, '', path);
+  const length = window.history.length;
+  let resolve!: (page: ProfileNotesPage) => void;
+  controls.fetch.mockImplementation(
+    () =>
+      new Promise<ProfileNotesPage>((done) => {
+        resolve = done;
+      }),
+  );
+  render(tab(notesPage(33, 10, '24', 33)));
+  expect(screen.getAllByText('Showing 10 of 33')[0]).toBeVisible();
+  fireEvent.click(screen.getByRole('link', { name: 'Show older notes' }));
+  expect(
+    screen.getByRole('link', { name: 'Loading older notes…' }),
+  ).toBeVisible();
+  expect(screen.getAllByRole('article')).toHaveLength(10);
+  expect(controls.fetch.mock.calls[0].slice(0, 3)).toEqual([7, '24', 'omit']);
+  const next = notesPage(23, 10, '14', 33);
+  resolve({ ...next, numbers: { ...next.numbers!, reactionCount: 99 } });
+  expect((await screen.findAllByText('Showing 20 of 33'))[0]).toBeVisible();
+  expect(
+    within(screen.getByRole('region', { name: 'Notes in numbers' })).getByText(
+      '29',
+    ),
+  ).toBeVisible();
+  expect(screen.getAllByRole('article')).toHaveLength(20);
+  expect(screen.getByRole('article', { name: 'Note 23' })).toHaveFocus();
+  expect(screen.getByRole('status')).toHaveTextContent('10 older notes added.');
+  expect(window.location.search).toBe('?page=2');
+  fireEvent.click(screen.getByRole('link', { name: 'Show older notes' }));
+  expect(screen.getByRole('status')).toBeEmptyDOMElement();
+  resolve(notesPage(13, 10, '4', 33));
+  expect((await screen.findAllByText('Showing 30 of 33'))[0]).toBeVisible();
+  expect(screen.getByRole('article', { name: 'Note 13' })).toHaveFocus();
+  expect(screen.getByRole('status')).toHaveTextContent('10 older notes added.');
+  expect(window.location.search).toBe('?page=3');
+  expect(window.history.length).toBe(length);
+});
+
+test.each([
+  ['non-delegator', 'Your wallet does not delegate to this DRep', 'everyone'],
+  ['delegator', 'You delegate to this DRep', 'delegators'],
+  ['owner', 'You see every note you have written', 'myself'],
+] as const)(
+  'uses the %s server audience and drops restricted content on sign-out',
+  async (reader, sentence, sharing) => {
+    const rendered = render(tab());
+    expect(
+      screen.getByText(/Some notes may be shared with delegators only/),
+    ).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    expect(controls.signIn).toHaveBeenCalledOnce();
+    controls.generation = 1;
+    controls.fetch.mockResolvedValue({
+      ...notesPage(1, 1, null, 1),
+      reader,
+      notes: [{ ...noteCard(99), title: 'Session note', sharing }],
+    });
+    rendered.rerender(tab());
+    expect(
+      screen.queryByRole('button', { name: 'Sign in' }),
+    ).not.toBeInTheDocument();
+    const card = await screen.findByRole('article', { name: 'Session note' });
+    expect(screen.getByText(new RegExp(sentence))).toBeVisible();
+    expect(
+      screen.queryByRole('button', { name: 'Sign in' }),
+    ).not.toBeInTheDocument();
+    if (sharing !== 'everyone')
+      expect(
+        within(card).getByText(
+          sharing === 'myself' ? 'Only you' : 'Delegators only',
+        ),
+      ).toBeVisible();
+    controls.generation = null;
+    rendered.rerender(tab());
+    expect(screen.queryByText('Session note')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Sign in' })).toBeVisible();
+  },
+);
+
+test('About notes is closed on a fresh visit and the figures use server-provided totals and labels', async () => {
+  const rendered = render(tab(notesPage(23, 2, '22')));
+  const about = screen.getByRole('button', { name: 'About notes' });
+  expect(about).toHaveAttribute('aria-expanded', 'false');
+  expect(screen.queryByText('Written by')).not.toBeInTheDocument();
+  about.focus();
+  fireEvent.keyDown(about, { key: 'Enter' });
+  expect(about).toHaveAttribute('aria-expanded', 'true');
+  expect(screen.getByText('Written by')).toBeVisible();
+  expect(screen.getByText('Language')).toBeVisible();
+  await expectNoAxeViolations(rendered.container);
+  fireEvent.keyDown(about, { key: ' ' });
+  expect(about).toHaveAttribute('aria-expanded', 'false');
+  const numbers = within(
+    screen.getByRole('region', { name: 'Notes in numbers' }),
+  );
+  expect(numbers.getByText('Notes published')).toBeVisible();
+  expect(numbers.getByText('29')).toBeVisible();
+  expect(numbers.getByText('30')).toBeVisible();
+  expect(numbers.getByText('11 of 23')).toBeVisible();
+  expect(numbers.getByText('1.3')).toBeVisible();
+  expect(numbers.getByText('May')).toBeVisible();
+  expect(numbers.getAllByText('0')).toHaveLength(6);
+  expect(numbers.getByText(longTag)).toHaveAttribute('title', longTag);
+  fireEvent.click(about);
+  expect(about).toHaveAttribute('aria-expanded', 'true');
+  rendered.unmount();
+  const page = notesPage(23, 10, '14');
+  render(tab({ ...page, numbers: { ...page.numbers!, tags: [] } }));
+  expect(screen.getByRole('button', { name: 'About notes' })).toHaveAttribute(
+    'aria-expanded',
+    'false',
+  );
+  expect(screen.queryByText('Most used tags')).not.toBeInTheDocument();
+});
+
+test('merges tags that differ only by spacing or case and drops blank ones', () => {
+  const base = notesPage(1, 1, null, 1);
+  render(
+    tab({
+      ...base,
+      notes: [
+        {
+          ...noteCard(1),
+          tags: [' Budget ', 'budget', '  ', 'Treasury  2026'],
+        },
+      ],
+    }),
+  );
+  const tags = within(screen.getByRole('article', { name: 'Note 1' }))
+    .getAllByRole('listitem')
+    .map((item) => item.textContent);
+  expect(tags).toEqual(['Budget', 'Treasury 2026']);
+});
+
+test('a failed older page for a signed-in reader without a public opening reports the failure instead of a blank tab', async () => {
+  controls.generation = 1;
+  controls.fetch
+    .mockResolvedValueOnce({
+      ...notesPage(23, 10, '14'),
+      reader: 'delegator',
+    })
+    .mockRejectedValueOnce(new Error('offline'));
+  render(
+    <NextIntlClientProvider
+      locale="en"
+      timeZone="UTC"
+      messages={{ profileNotes }}
+    >
+      <ProfileNotesTab
+        drepId="drep-test"
+        profileId={7}
+        author="Ada"
+        opening={null}
+      />
+    </NextIntlClientProvider>,
+  );
+  fireEvent.click(
+    await screen.findByRole('link', { name: 'Show older notes' }),
+  );
+  expect(await screen.findByText('We could not load the notes.')).toBeVisible();
+  expect(screen.queryAllByRole('article')).toHaveLength(0);
+});
+
+test('Back to a note that is no longer listed still restores the scroll position once', () => {
+  const scrollTo = vi.fn();
+  vi.stubGlobal('scrollTo', scrollTo);
+  window.history.replaceState(
+    { __1694ProfileNotesReturn: { id: 999, top: 640 } },
+    '',
+    path,
+  );
+  render(tab());
+  expect(scrollTo).toHaveBeenCalledWith({ top: 640, behavior: 'instant' });
+  expect(window.history.state?.__1694ProfileNotesReturn).toBeUndefined();
+  vi.unstubAllGlobals();
+});

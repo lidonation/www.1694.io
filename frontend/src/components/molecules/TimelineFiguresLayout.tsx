@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/Button';
 import { AdaAmount, DateValue } from '@/components/formatting/Values';
 import { lovelaceAdaValue } from '@/lib/valueFormatters';
 import { focusRing } from '@/components/ui/classes';
+import { toggleOnActivationKey } from '@/components/ui/collapsibleKeys';
 import { useGetDRepTimelineFiguresQuery } from '@/hooks/useGetDRepTimelineFiguresQuery';
 import type { DRepTimelinePage } from '../../../types/drep-timeline';
 import type { TimelineFiguresResponse } from '../../../../backend/src/common/drep-timeline.contract';
@@ -192,13 +193,7 @@ function ReadingTimeline() {
       className="rounded-medium border-border-subtle bg-surface-raised text-text-primary border"
     >
       <CollapsibleTrigger
-        onKeyDown={(event) => {
-          // beta.10 suppresses native keyboard clicks in the browser harness.
-          if ((event.key === 'Enter' || event.key === ' ') && !event.repeat) {
-            event.preventDefault();
-            setOpen((value) => !value);
-          }
-        }}
+        onKeyDown={toggleOnActivationKey(setOpen)}
         className={`rounded-medium flex min-h-11 w-full items-center justify-between gap-2 px-4 py-3 text-left font-semibold ${focusRing}`}
       >
         Reading this timeline <span aria-hidden="true">⌄</span>

@@ -1,9 +1,12 @@
 import type { INestApplication } from '@nestjs/common';
 import * as bodyParser from 'body-parser';
 
-/** Register before Nest init, with Nest's implicit parser disabled. */
+/**
+ * Register before Nest init, with Nest's implicit parser disabled. Note
+ * responses, reactions and proposal comment/poll writes share the 256 KB ceiling.
+ */
 export function configureInteractionBodies(app: INestApplication) {
-  for (const path of ['/comments', '/reactions']) {
+  for (const path of ['/comments', '/reactions', '/actions-proposals']) {
     app.use(path, bodyParser.json({ limit: '256kb' }));
     app.use(
       path,

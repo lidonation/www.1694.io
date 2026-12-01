@@ -1,5 +1,15 @@
 import { z } from 'zod';
-import { pageNumber, pageSize, routeId } from 'src/common/validation';
+import {
+  nonBlankString,
+  numericIdString,
+  pageNumber,
+  pageSize,
+  routeId,
+} from 'src/common/validation';
+import {
+  SOURCE_CEILING,
+  SOURCE_TOO_LONG,
+} from 'src/interactions/source-ceiling';
 
 /** Query of GET /actions-proposals. Unknown keys are stripped. */
 export const listActionsProposalsQuerySchema = z.object({
@@ -27,11 +37,23 @@ export type ListActionsProposalsQuery = z.output<
  */
 export const freshnessThresholdSchema = z.string().optional();
 
+export const proposalWriteIdSchema = numericIdString.max(20);
+
+export const proposalCommentSchema = z.object({
+  data: z.object({
+    bd_proposal_id: proposalWriteIdSchema,
+    comment_parent_id: proposalWriteIdSchema.optional(),
+    comment_text: z
+      .string()
+      .max(SOURCE_CEILING, SOURCE_TOO_LONG)
+      .pipe(nonBlankString),
+  }),
+});
+export type ProposalCommentInput = z.output<typeof proposalCommentSchema>;
+
 /**
- * Body of POST /actions-proposals/:id/comments and /poll/votes:
- * `{ data: { … } }`, forwarded to the proposal discussion API, which owns
- * the record's validation. The wrapper is required; keys inside `data` are
- * passed through untouched, other top-level keys are stripped.
+ * Body of POST /actions-proposals/poll/votes. The wrapper is required; keys
+ * inside `data` are passed through untouched, other top-level keys are stripped.
  */
 export const proxiedRecordSchema = z.object({
   data: z.record(z.string(), z.unknown()),

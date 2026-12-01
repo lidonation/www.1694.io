@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Get,
@@ -6,17 +7,22 @@ import {
   Param,
   Post,
   Query,
+  UseGuards,
 } from '@nestjs/common';
+import { JwtAuthGuard } from 'src/auth/guards/jwt.guard';
 import { ActionsProposalsService } from './actions-proposals.service';
 import { ZodValidationPipe } from 'src/common/validation';
 import {
   actionsProposalIdParam,
   freshnessThresholdSchema,
   listActionsProposalsQuerySchema,
+  proposalCommentSchema,
+  proposalWriteIdSchema,
   proxiedRecordSchema,
 } from './actions-proposals.schemas';
 import type {
   ListActionsProposalsQuery,
+  ProposalCommentInput,
   ProxiedRecordInput,
 } from './actions-proposals.schemas';
 
@@ -84,11 +90,16 @@ export class ActionsProposalsController {
   }
 
   @Post(':id/comments')
+  @UseGuards(JwtAuthGuard)
   createComment(
-    @Body(new ZodValidationPipe(proxiedRecordSchema))
-    commentData: ProxiedRecordInput,
+    @Param('id', new ZodValidationPipe(proposalWriteIdSchema)) id: string,
+    @Body(new ZodValidationPipe(proposalCommentSchema))
+    commentData: ProposalCommentInput,
     @Headers('authorization') authorization: string,
   ) {
+    if (commentData.data.bd_proposal_id !== id) {
+      throw new BadRequestException('Comment must belong to this proposal');
+    }
     return this.actionsProposalsService.createComment(
       commentData,
       authorization,
@@ -96,6 +107,7 @@ export class ActionsProposalsController {
   }
 
   @Post('/poll/votes')
+  @UseGuards(JwtAuthGuard)
   createVote(
     @Body(new ZodValidationPipe(proxiedRecordSchema))
     voteData: ProxiedRecordInput,

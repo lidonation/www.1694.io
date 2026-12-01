@@ -32,6 +32,9 @@ filtered AS (
   SELECT key,COUNT(DISTINCT id)::int AS count,
     (array_agg(tag ORDER BY "createdAt",id,ordinality))[1] AS tag
   FROM tags GROUP BY key ORDER BY count DESC,key LIMIT 4
+), totals AS (
+  SELECT (SELECT COUNT(*)::int FROM visible) AS notes,
+    (SELECT COUNT(*)::int FROM responses) AS responses
 ), months AS (
   SELECT generate_series(
     date_trunc('month',:now::timestamptz AT TIME ZONE 'UTC')-interval '5 months',
@@ -43,7 +46,8 @@ SELECT jsonb_build_object(
       'id',p.id,'title',p.title,
       'excerpt',left(n.content,50000),
       'createdAt',to_char(p."createdAt",'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),
-      'updatedAt',to_char(p."updatedAt",'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),'sharing',p.visibility,
+      'updatedAt',to_char(p."updatedAt",'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),
+      'editedAt',to_char(p."editedAt",'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),'sharing',p.visibility,
       'tags',COALESCE(to_jsonb(string_to_array(p.tag,',')),'[]'::jsonb),
       'fileCount',(SELECT COUNT(*)::int FROM attachment a WHERE a.parentid=p.id AND a.parententity='note' AND a."attachmentType"<>'link' AND a."deletedAt" IS NULL),
       'linkCount',(SELECT COUNT(*)::int FROM attachment a WHERE a.parentid=p.id AND a.parententity='note' AND a."attachmentType"='link' AND a."deletedAt" IS NULL),
@@ -51,7 +55,7 @@ SELECT jsonb_build_object(
       'responseCount',COALESCE((SELECT count FROM response_counts WHERE note_id=p.id),0)
     ) AS card FROM page p JOIN note n ON n.id=p.id ORDER BY p."createdAt" DESC,p.id DESC LIMIT 10
   ) cards),'[]'::jsonb),
-  'total',(SELECT COUNT(*)::int FROM visible),
+  'total',totals.notes,
   'filteredTotal',(SELECT COUNT(*)::int FROM filtered),
   'nextCursor',CASE WHEN (SELECT COUNT(*) FROM page)>10 THEN
     (SELECT p.id::text FROM page p ORDER BY p."createdAt" DESC,p.id DESC OFFSET 9 LIMIT 1) ELSE NULL END,
@@ -60,13 +64,15 @@ SELECT jsonb_build_object(
     'delegators',(SELECT COUNT(*)::int FROM visible WHERE visibility='delegators'),
     'myself',(SELECT COUNT(*)::int FROM visible WHERE visibility='myself')) ELSE NULL END,
   'numbers',jsonb_build_object(
-    'total',(SELECT COUNT(*)::int FROM visible),
+    'total',totals.notes,
     'months',(SELECT jsonb_agg(jsonb_build_object('month',to_char(m.month,'YYYY-MM'),'count',
       (SELECT COUNT(*)::int FROM visible v WHERE v."createdAt">=m.month AND v."createdAt"<m.month+interval '1 month')) ORDER BY m.month) FROM months m),
     'reactions',(SELECT jsonb_object_agg(k.kind,COALESCE((SELECT SUM(r.count)::int FROM reactions r WHERE r.type=k.kind),0)) FROM reaction_kinds k),
-    'responseCount',(SELECT COUNT(*)::int FROM responses),
+    'reactionCount',(SELECT COALESCE(SUM(r.count),0)::int FROM reactions r JOIN reaction_kinds k ON k.kind=r.type),
+    'responseCount',totals.responses,
+    'averageResponses',COALESCE(totals.responses::numeric/NULLIF(totals.notes,0),0),
     'notesWithResponses',(SELECT COUNT(*)::int FROM response_counts),
     'tags',COALESCE((SELECT jsonb_agg(jsonb_build_object('tag',tag,'count',count) ORDER BY count DESC,key) FROM top_tags),'[]'::jsonb)
   )
-) AS result
+) AS result FROM totals
 `;
