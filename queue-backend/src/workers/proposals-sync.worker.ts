@@ -114,10 +114,14 @@ export class ProposalsSyncWorker extends WorkerHost {
             ].some((e) => e !== null && e !== undefined)
           )
             return 0;
-          const data = await this.blockfrostService.getProposal(
-            txHash,
-            certIndex,
-          );
+          let data: Awaited<ReturnType<BlockfrostService['getProposal']>>;
+          try {
+            data = await this.blockfrostService.getProposal(txHash, certIndex);
+          } catch (error) {
+            if (error instanceof ProviderDeferred) throw error;
+            if (error?.status === 404) return 0;
+            throw error;
+          }
           if (!data) throw new Error('Missing proposal data');
           let blockTime = existing?.blockTime ?? null;
           let submissionEpoch = existing?.submissionEpoch ?? null;
@@ -198,11 +202,17 @@ export class ProposalsSyncWorker extends WorkerHost {
               'DELETE FROM proposal_withdrawals WHERE proposal_id=$1',
               [data.id],
             );
-            for (const row of withdrawals?.rows ?? [])
+            const rows = withdrawals?.rows ?? [];
+            if (rows.length)
               await db.query(
                 `INSERT INTO proposal_withdrawals(proposal_id,stake_address,amount_lovelace,is_script)
-                VALUES($1,$2,$3,$4)`,
-                [data.id, row.stakeAddress, row.amountLovelace, row.isScript],
+                SELECT $1,* FROM unnest($2::text[],$3::bigint[],$4::boolean[])`,
+                [
+                  data.id,
+                  rows.map((row) => row.stakeAddress),
+                  rows.map((row) => row.amountLovelace),
+                  rows.map((row) => row.isScript),
+                ],
               );
           }
           return 1;

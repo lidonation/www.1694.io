@@ -455,6 +455,52 @@ describe.skipIf(!url)('governance action facts on PostgreSQL', () => {
       completion,
     );
   });
+  it('skips a proposal the provider no longer serves instead of failing the run', async () => {
+    const provider = api();
+    provider.getAllProposals.mockResolvedValue([
+      { tx_hash: 'a', cert_index: 0 },
+      { tx_hash: 'b', cert_index: 0 },
+    ]);
+    provider.getProposal.mockImplementation(async (id) => {
+      if (id === 'a')
+        throw Object.assign(new Error('Not found'), { status: 404 });
+      return proposal(id);
+    });
+    await worker(provider).process(job());
+    expect(await db.query('SELECT id FROM proposals')).toEqual([{ id: 'b' }]);
+    expect(
+      (await db.query('SELECT scope FROM cardano_sync_completion'))[0].scope,
+    ).toBe('proposals-sync:all');
+  });
+  it('writes every recipient of a large treasury action in one statement', async () => {
+    const provider = api();
+    const rows = Array.from({ length: 30 }, (_, i) => ({
+      stake_address: C.RewardAddress.new(
+        0,
+        C.Credential.from_keyhash(
+          C.Ed25519KeyHash.from_hex(i.toString(16).padStart(2, '0').repeat(28)),
+        ),
+      )
+        .to_address()
+        .to_bech32(),
+      amount: String(i + 1),
+    }));
+    provider.getProposalWithdrawals.mockResolvedValue(rows);
+    const w = worker(provider);
+    const query = vi.spyOn(db, 'query');
+    await w.process(job());
+    expect(
+      query.mock.calls.filter(([sql]) =>
+        /INSERT INTO proposal_withdrawals/.test(String(sql)),
+      ),
+    ).toHaveLength(1);
+    query.mockRestore();
+    expect(
+      await db.query(
+        'SELECT count(*)::int count, sum(amount_lovelace)::text total FROM proposal_withdrawals',
+      ),
+    ).toEqual([{ count: 30, total: '465' }]);
+  });
   it('does not extrapolate unavailable future dates and retries them in a later run', async () => {
     const provider = api();
     const fixture = async (epoch: number | string) => {
