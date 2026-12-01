@@ -1,7 +1,8 @@
 import 'cypress-axe';
+import sw from '../../../messages/sw.json';
 
 function openWallet() {
-  cy.get('[data-wallet-trigger]').click();
+  cy.get('[data-wallet-trigger]:visible').should('have.length', 1).click();
   cy.contains('[role=menuitem]', 'Preferences').click();
   cy.get('[role=dialog]').should('contain', 'Preferences');
 }
@@ -124,9 +125,9 @@ it('language navigation reopens Preferences on the same page, preserves URL and 
   cy.location('pathname').should('equal', '/sw');
   cy.location('search').should('equal', '?search=ada');
   cy.location('hash').should('equal', '#votes');
-  cy.get('[role=dialog]').should('contain', 'Preferences');
+  cy.get('[role=dialog]').should('contain', sw.preferences.title);
   cy.get('[role=dialog] [role=combobox]').should('contain', 'Kiswahili');
-  cy.contains('[role=dialog] button', 'Done').click();
+  cy.contains('[role=dialog] button', sw.preferences.done).click();
   cy.get('[data-wallet-trigger]').should('be.focused');
   cy.get('header button').filter('[aria-label*="Kiswahili"]').should('exist');
 });
@@ -160,6 +161,23 @@ it('storage refusal explains duration and Retry saves all selected values', () =
         .governanceActionView,
     ).to.equal('govtool'),
   );
+});
+
+it('shows the fallback and persists every governance action view before the internal page is available', () => {
+  cy.viewport(1280, 900);
+  cy.visit('/en');
+  openWallet();
+  cy.contains(
+    '[role=dialog]',
+    'Your choice is saved. Until the 1694.io action page is available, action links use GovTool and AdaStat.',
+  ).should('be.visible');
+  cy.contains('[role=radio][aria-checked=true]', /^1694\.io$/).should('exist');
+  for (const value of ['GovTool', 'AdaStat', '1694.io']) {
+    choose('Governance action view', value);
+    cy.reload();
+    openWallet();
+    cy.contains('[role=radio][aria-checked=true]', value).should('exist');
+  }
 });
 
 it('keyboard-only account entry opens Preferences and Done returns to the row', () => {

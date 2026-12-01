@@ -504,6 +504,7 @@ test_shared_gateway:
     - python3 ci/tests/chart-search-indexing.test.py
     - python3 ci/tests/search-indexing-smoke.test.py
     - python3 ci/tests/public-seo-gate.test.py
+    - python3 ci/tests/phase8-release-notes.test.py
     - python3 ci/tests/chart-gateway.test.py
     - python3 ci/tests/chart-probe-guard.test.py
     - python3 ci/tests/acme-enrollment.test.py
