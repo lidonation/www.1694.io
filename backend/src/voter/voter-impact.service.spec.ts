@@ -178,7 +178,7 @@ describe('complete impact history contract', () => {
 
 describe('automatic impact API contract', () => {
   it('returns counted rows and option summaries without changing the independent aggregate contract', async () => {
-    const { service, result, history, chain, query } = fixture();
+    const { service, result, history, chain, query, aggregates } = fixture();
     chain.getStakeAddressInfo.mockResolvedValue({
       drep_id: 'drep_always_abstain',
     });
@@ -230,11 +230,7 @@ describe('automatic impact API contract', () => {
         byDrep: [],
         byAutomatic: [{ kind: 'always_abstain', actions: 1, is_current: true }],
       },
-      aggregates: {
-        byType: null,
-        treasury: null,
-        reason: 'historical_votes_unavailable',
-      },
+      aggregates: await aggregates.load.mock.results[0].value,
       data: [
         {
           row_kind: 'counted',

@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { absentVoteKey } from '@/lib/governanceReference';
+import { absentVoteKey, isCountedVote } from '@/lib/governanceReference';
 import { Badge } from '@/components/ui/Badge';
 import type { BadgeMark, StatusKind } from '@/components/ui/feedback.types';
 import type {
@@ -54,7 +54,10 @@ export function ReferenceLabels({
       className="m-0 flex min-w-0 list-none flex-wrap items-center gap-2 p-0"
     >
       <li className="inline-flex min-w-0">
-        <Badge {...votes[vote]} outlined={vote === 'notVoted'}>
+        <Badge
+          {...votes[vote]}
+          outlined={vote === 'notVoted' || isCountedVote(vote)}
+        >
           {t(`vote.${vote === 'notVoted' ? absentVoteKey(status) : vote}`)}
         </Badge>
       </li>
