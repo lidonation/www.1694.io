@@ -1,9 +1,6 @@
 {
   "de": [
     "directory.list.votes",
-    "homePanels.abstain",
-    "homePanels.noConfidence",
-    "learn.aboutDreps.actions.6.label",
     "timeline.abstain",
     "timeline.heading",
     "timeline.noConfidence",
@@ -12,8 +9,6 @@
   ],
   "ja": [
     "directory.list.votes",
-    "homePanels.abstain",
-    "homePanels.noConfidence",
     "timeline.abstain",
     "timeline.heading",
     "timeline.noConfidence",
@@ -21,14 +16,6 @@
     "timeline.votes"
   ],
   "sw": [
-    "footer.notes",
-    "homeOpening.abstain",
-    "homeOpening.noConfidence",
-    "homePanels.abstain",
-    "homePanels.noConfidence",
-    "learn.aboutDreps.abstain",
-    "learn.aboutDreps.actions.6.label",
-    "learn.aboutDreps.noConfidence",
     "profileFrame.tabs.delegators",
     "profileStates.delegators",
     "timeline.abstain",
@@ -39,8 +26,6 @@
   ],
   "zh": [
     "directory.list.votes",
-    "homePanels.abstain",
-    "homePanels.noConfidence",
     "profileStates.delegators",
     "timeline.abstain",
     "timeline.heading",
@@ -49,11 +34,6 @@
     "timeline.votes"
   ],
   "vi": [
-    "footer.dreps",
-    "homePanels.abstain",
-    "homePanels.noConfidence",
-    "learn.aboutDreps.actions.6.label",
-    "shell.dreps",
     "timeline.abstain",
     "timeline.heading",
     "timeline.noConfidence",

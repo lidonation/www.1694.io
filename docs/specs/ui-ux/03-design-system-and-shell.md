@@ -639,7 +639,7 @@ Checked on 17 November 2026 on Penpot revision 234, covering every board except 
 | Foundation colours judged by eye | Approved by Darlington, 15 November 2026 |
 | Library | 1,561 component copies on pages 06 to 10, all pointing at a main component; no broken colour, text-style or component reference (section 8) |
 | Approval | **Not yet.** Components, shell, home, Learn, system pages and library are reviewed by the assistant and an independent reviewer, not yet by Darlington. **Action: Darlington:** review them |
-| Translations | Draft, by the assistant. A second model checked every string in the five languages and its corrections were applied (34 strings). Not checked by native speakers; members of the community will review them (Darlington, 16 November 2026). Swahili governance terms and "pochi" for wallet need that review most |
+| Translations | Draft, by the assistant. A second model checked every string in the five languages and its corrections were applied (34 strings). On 1 December 2026 ([#270](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/270)) the 41 home panel strings got model drafts and one English string now has one translation across these screens. Not checked by native speakers; members of the community review them in Weblate (section 11.5). Swahili governance terms and "pochi" for wallet need that review most |
 | Control size on phones | Accepted by Darlington on 16 November 2026: controls are 40 px tall at 375 px, above the 24 px WCAG 2.2 AA minimum and below the 44 px platform guideline |
 | Favicon at 16 px | Settled. The stacked numerals were not legible at that size, so the 16 px favicon is "16" on the ledger rule; see `02-brand-and-logo.md` |
 | Header | Redrawn on 16 November 2026 to Darlington's direction: icon-only buttons on the right, navigation centred. Not yet tested with users: a first-time visitor has to recognise the wallet icon to connect. The network label was moved out of the header into the wallet dropdown at his request, so on the preview site nothing in the header says it is a test network |
@@ -801,3 +801,19 @@ This is application verification, not new design approval. The browser was **Goo
 - **Not checked.** A screen reader; zoom to 200%; forced colours; contrast of the rail, marks and badge shapes; the five other languages for wording (the Timeline's strings are reused as they stand; "No recent activity" exists in English only in the prototype); clicks in Penpot's viewer on the two prototype boards. No independent design review.
 - **Not drawn.** The nothing-yet state; Pulse; an entry whose reference is incomplete, on the home page (the Timeline boards draw it).
 - **Not done.** The built home page ([#264](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/264)) still shows the earlier rows. Build tickets were filed on 29 November 2026 after Darlington's go-ahead: the API fields, the home page rebuild and the Pulse feed. Page `00 Read me` of the Penpot file does not mention this change.
+
+### 11.5 Language review record (#270)
+
+Community review happens in Weblate (<https://translate.2lovelaces.com/projects/1694-io/>), decided by Darlington on 30 November 2026. A language counts as reviewed when this phase's keys are approved there: the `shell`, `home`, `homeOpening`, `homePanels`, `learn`, `cipReader`, `cipHistory`, `system`, `comingLater`, `common`, `ui`, `feedback`, `notificationMenu` and `footer` namespaces, and the "Home" and "Sign out / switch wallet" strings. Terms follow the glossary of [#459](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/459). Ongoing workstreams and History of the conversation stay in English.
+
+| Language | Reviewer | Approved in Weblate |
+| --- | --- | --- |
+| German | Not yet | Not yet |
+| Japanese | Not yet | Not yet |
+| Swahili | Not yet | Not yet |
+| Chinese (Simplified) | Not yet | Not yet |
+| Vietnamese | Not yet | Not yet |
+
+On 1 December 2026 Weblate held no approved string in any of the five languages, and the home panel strings had no screenshot attached. The drafts reach Weblate when this change merges into `release/2.0.0`; the `weblate_screenshots` job attaches screenshots after a release build.
+
+Drafts that most need a reviewer's eye: Swahili "Mapigo" for Pulse and "Takwimu" for Analytics; German "Puls" for Pulse; Vietnamese "Nhịp đập" for Pulse; the German home panels use the formal "Sie", as the About DReps page does.
