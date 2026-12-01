@@ -212,6 +212,41 @@ who approved what and when. The `icu-message-format` check runs on every string
 and is enforced: a broken plural or placeholder is stored as "needs editing",
 never as translated or approved.
 
+**Reviewers.** Darlington names one native-speaker reviewer per language; they
+cover every translation phase. Who they are and when they got rights is
+recorded in one place,
+[`frontend/scripts/weblate/reviewers.json`](../frontend/scripts/weblate/reviewers.json)
+(`reviewer` is the Weblate username, `rightsGiven` the date). Each language has
+a project team **Review &lt;Language&gt;** holding only the _Review strings_ role,
+limited to that language and project `1694-io`. To add a reviewer once they
+have registered and accepted the contributor agreement:
+
+1. Fill in their row in `reviewers.json` and merge it.
+2. A Weblate administrator runs, with an admin API token:
+
+   ```bash
+   cd frontend
+   WEBLATE_TOKEN=… pnpm weblate:reviewers --apply
+   ```
+
+   This creates or repairs the six teams, adds each listed reviewer and removes
+   anyone the register does not list. It then checks, from Weblate's groups
+   and roles, that every listed reviewer can approve their own language and no
+   other: membership of the all-language project **Review** team (kept for
+   maintainers), a superuser account or a review permission granted to every
+   signed-in user each fail the check, and so does translation review being
+   switched off for the project. Without `--apply` it only checks;
+   `--require-complete` also fails while any language is still pending.
+   `WEBLATE_API_URL` defaults to `https://translate.2lovelaces.com/api/`.
+
+3. Through Darlington, send them the reviewer section of
+   [`translating.md`](translating.md#becoming-a-reviewer) and its list of
+   strings to read with particular care.
+
+Source review is off, so the English reviewer can approve English only after a
+maintainer turns on **Enable source reviews** for the project; until then the
+check reports it as a note rather than a failure.
+
 **This replaces the 21 November rule** of one reviewer merge request per
 language with screenshots in its description
 ([UI Build 5.12](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/286)).
