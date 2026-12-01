@@ -190,9 +190,14 @@ describe('canonical tally across API consumers', () => {
       new Date(),
     );
     const detail = await new ProposalsService(db, chain).getProposalById('a');
-    const impact = await new VoterService(db, chain, {
-      load: vi.fn().mockResolvedValue(null),
-    } as never).getGovActions('drep1', 1, 5);
+    const impact = await new VoterService(
+      db,
+      chain,
+      {
+        load: vi.fn().mockResolvedValue(null),
+      } as never,
+      { load: vi.fn() } as never,
+    ).getGovActions('drep1', 1, 5);
     const timeline = await new GovernanceService(
       db,
       new ConfigService(),

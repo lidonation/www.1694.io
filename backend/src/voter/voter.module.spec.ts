@@ -1,3 +1,4 @@
+import { ImpactAggregateStore } from './impact-aggregate-store';
 import 'reflect-metadata';
 import { describe, expect, it, vi } from 'vitest';
 import { Global, Module } from '@nestjs/common';
@@ -28,6 +29,9 @@ describe('voter history dependency wiring', () => {
       .useValue({})
       .compile();
     try {
+      expect(module.get(ImpactAggregateStore)).toBeInstanceOf(
+        ImpactAggregateStore,
+      );
       expect(module.get(VoterService)).toBeInstanceOf(VoterService);
       expect(module.get(ChainHistoryStore)).toBeInstanceOf(ChainHistoryStore);
       expect(Reflect.getMetadata('imports', DrepModule) as unknown[]).toContain(

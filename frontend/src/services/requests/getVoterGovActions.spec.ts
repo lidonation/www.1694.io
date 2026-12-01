@@ -1,8 +1,41 @@
+import type { ImpactAggregates } from '../../../types/voter-impact';
 import { describe, expect, it, vi } from 'vitest';
 import axiosInstance from '../axiosInstance';
 import { getVoterGovActions } from './getVoterGovActions';
 vi.mock('../axiosInstance', () => ({ default: { get: vi.fn() } }));
 describe('voter impact request', () => {
+  it('preserves independent availability and exact lovelace strings from the API', async () => {
+    const aggregates: ImpactAggregates = {
+      byType: [
+        {
+          type: 'info_action',
+          yes: 1,
+          no: 2,
+          abstain: 3,
+          noVote: 4,
+          total: 10,
+        },
+      ],
+      treasury: {
+        yes: { lovelace: '900719925474099300001', count: 1 },
+        no: { lovelace: '0', count: 0 },
+        abstainedOrNoVote: { lovelace: '0', count: 0 },
+        total: { lovelace: '900719925474099300001', count: 1 },
+      },
+      reason: null,
+      byTypeReason: null,
+      treasuryReason: null,
+    };
+    vi.mocked(axiosInstance.get).mockResolvedValue({ data: { aggregates } });
+    expect((await getVoterGovActions('stake1')).aggregates).toEqual(aggregates);
+    aggregates.treasury = null;
+    aggregates.reason = 'treasury_amounts_unavailable';
+    aggregates.treasuryReason = 'treasury_amounts_unavailable';
+    expect(
+      (await getVoterGovActions('stake1')).aggregates.byType,
+    ).not.toBeNull();
+  });
+
   it('encodes identity and optional filter/page size without serializing missing or blank values', async () => {
     const body = { data: [], history: { coverage: 'observed' } };
     vi.mocked(axiosInstance.get).mockResolvedValue({ data: body });

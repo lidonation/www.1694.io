@@ -34,6 +34,7 @@ function fixture(
     { query } as never,
     chain as never,
     { load: vi.fn().mockResolvedValue(null) } as never,
+    { load: vi.fn() } as never,
   );
 }
 
@@ -162,6 +163,7 @@ describe('voter current delegation', () => {
         { query } as never,
         chain as never,
         { load: vi.fn().mockResolvedValue(null) } as never,
+        { load: vi.fn() } as never,
       );
       await expect(service.getVoter(stake)).rejects.toMatchObject({ status });
     },
@@ -178,6 +180,7 @@ describe('voter current delegation', () => {
         { query } as never,
         chain as never,
         { load: vi.fn().mockResolvedValue(null) } as never,
+        { load: vi.fn() } as never,
       ).getVoter('drep1x');
       expect(result.total_stake).toBeNull();
     },
