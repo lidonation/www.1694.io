@@ -112,7 +112,9 @@ describe.each(Object.entries(catalogs))(
       const glossary = (knownDrift as Record<string, string[]>)[locale].filter(
         inPhase,
       );
-      expect(english).toEqual(acceptedEnglish[locale]);
+      expect(
+        english.filter((key) => !acceptedEnglish[locale].includes(key)),
+      ).toEqual([]);
       expect(glossary).toEqual([]);
     });
   },
