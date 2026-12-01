@@ -44,12 +44,12 @@ upstream `weblate/api/views.py` and `serializers.py`; online documentation retur
 The formatter hook delegates unchanged ICU/rich output to the pinned original
 formatter. It is installed only with `WEBLATE_CAPTURE=1` in the webpack fixture
 build. `.capture.ts` and `.capture.tsx` endpoints/pages are opt-in extensions.
-The ordinary production build was checked across 229 executable chunks and its
+The ordinary production build was checked across 233 executable chunks and its
 route manifest: neither runtime marker nor capture endpoint is present.
 
-Local Chromium capture: 78 PNGs, 39 paired states, all mandatory namespace leaves
-represented at both widths. Profile/component/locale/wallet journeys: 26 tests;
-directory: 6; Timeline: 2; Votes: 2. Captures contain fixture data, including
+Local Chromium capture: 122 PNGs, 61 paired states, all mandatory namespace leaves
+represented at both widths. Profile/component/locale/wallet journeys: 38 tests;
+directory: 6; Timeline: 2; Votes and new rationale dialogs: 5. Captures contain fixture data, including
 component-state galleries for rare and not-yet-default states. No live chain,
 wallet signing, community language approval or deployed screenshot acceptance is
 claimed. The exact combined orchestrator has not been run as one command; its
@@ -60,19 +60,27 @@ now checks asserted owner states and edit links instead of banning every `aside`
 which incorrectly rejected the newer Timeline/Votes context. The Votes fixture
 clock is fixed to its record timestamp instead of becoming stale with wall time.
 
-Frontend unit suite: 2,279 passing tests in 242 files (6 workers), including 9
+Frontend unit suite: 2,306 passing tests in 244 files (6 workers), including 9
 capture regression tests. Types, lint (0 errors, existing warnings), formatting
-and normal production build pass. Disposable PostgreSQL unit/SQL suites: backend
-1,019 and queue 223 pass with no skips; service lint, formatting and compilation
-pass. CI YAML contracts include the manual/protected/serialized upload boundary
+and normal production build pass. Disposable PostgreSQL unit/SQL suites: backend 1,046 pass and one fails on
+the untouched target as well (`voter-impact.service.spec.ts`, old aggregate
+expectation); queue 223 pass, with no skips. HTTP: 81 pass, with existing app
+bootstrap timeout and empty claim-suite blockers. Service lint, formatting and
+compilation pass. These unrelated backend failures are not hidden or weakened. CI YAML contracts include the manual/protected/serialized upload boundary
 and the new side-effect job's non-interruptible policy.
 
 GitNexus's registered index does not inspect this isolated checkout: impact was
 UNKNOWN and change detection returned zero despite the local diff. No graph-based
 safety claim is made; use the full-diff review and local verification instead.
 
+The latest release reconciliation includes #461 documentation, the Weblate
+Swahili trial and #334 rationale dialogs. Capture coverage now includes ownership,
+delegation review/signing/results, profile hosting/submission and the new rationale
+Write/Review/discard states. Removed only the stale `sw/shell.pulse` English-debt
+entry after the trial translated it; no translation was changed.
+
 Live blocker: the project had no Weblate CI variables when checked. No credentials
 were fabricated or requested in chat, no variables or protected-branch settings
-were changed, and no live upload was attempted. #461 must provide the component,
-version and scoped token. The protected manual job and its reviewer-view rerun
+were changed, and no live upload was attempted. The documented component is deployed but its public API returns 403; a scoped
+screenshot token and first authenticated acceptance run are still required. The protected manual job and its reviewer-view rerun
 check remain for a human; remote CI is not checked and no job is triggered here.

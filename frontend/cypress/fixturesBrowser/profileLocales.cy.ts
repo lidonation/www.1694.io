@@ -68,7 +68,7 @@ for (const [locale, messages] of Object.entries(
         totalPages: 1,
         totalItems: 1,
       });
-      cy.visit(`/${locale}/dreps/${id}`, {
+      (capture ? cy.weblateVisit : cy.visit)(`/${locale}/dreps/${id}`, {
         onBeforeLoad(win) {
           setThemePreference(win, 'light');
         },
@@ -87,7 +87,9 @@ for (const [locale, messages] of Object.entries(
         .should('have.attr', 'lang', '');
       fits(width);
       picture(`317-${locale}-profile-${width}`);
-      cy.visit(`/${locale}/dreps/${id}/delegators`);
+      (capture ? cy.weblateVisit : cy.visit)(
+        `/${locale}/dreps/${id}/delegators`,
+      );
       cy.contains('main', messages.delegators.address).should('be.visible');
       cy.contains(
         'main time:visible',
@@ -117,7 +119,9 @@ for (const [locale, messages] of Object.entries(
           },
         ],
       });
-      cy.visit(`/${locale}/voters/${fixtureStake}`);
+      (capture ? cy.weblateVisit : cy.visit)(
+        `/${locale}/voters/${fixtureStake}`,
+      );
       cy.contains('main', messages.voter.liveStake).should('be.visible');
       cy.contains('main span[translate="no"]', '山田 Amina Nguyễn').should(
         'have.attr',
@@ -148,16 +152,19 @@ for (const [locale, messages] of Object.entries(
           },
         },
       });
-      cy.visit(`/${locale}/dreps/workflow/profile/update/step1`, {
-        onBeforeLoad(win) {
-          win.indexedDB.deleteDatabase('profile-drafts');
-          win.localStorage.setItem(
-            `account-draft:0:${fixtureStake}:drep_id_claim_data`,
-            JSON.stringify(fixtureDRep),
-          );
-          setThemePreference(win, 'light');
+      (capture ? cy.weblateVisit : cy.visit)(
+        `/${locale}/dreps/workflow/profile/update/step1`,
+        {
+          onBeforeLoad(win) {
+            win.indexedDB.deleteDatabase('profile-drafts');
+            win.localStorage.setItem(
+              `account-draft:0:${fixtureStake}:drep_id_claim_data`,
+              JSON.stringify(fixtureDRep),
+            );
+            setThemePreference(win, 'light');
+          },
         },
-      });
+      );
       cy.get('#profileName').should('have.value', 'Ada').clear().type('   ');
       cy.contains('button', messages.profileEdit.review).click();
       cy.contains('a', messages.profileEdit.requiredName)

@@ -2,9 +2,17 @@
 import { expect, test } from 'vitest';
 import { syncScreenshots } from '../../../scripts/weblate/upload.mjs';
 
+type FakeInit = { method?: string; body?: unknown };
+type RemoteImage = {
+  id: number;
+  translation: string;
+  name: string;
+  units: string[];
+};
+
 test('creates, links, replaces by name and removes obsolete links without duplicates', async () => {
-  const state = { images: [] as any[], writes: [] as string[] };
-  const request = async (path: string, init: any = {}) => {
+  const state = { images: [] as RemoteImage[], writes: [] as string[] };
+  const request = async (path: string, init: FakeInit = {}) => {
     const method = init.method || 'GET';
     if (method !== 'GET') state.writes.push(`${method} ${path}`);
     if (path === 'translations/site/interface/en/units/')
@@ -18,13 +26,13 @@ test('creates, links, replaces by name and removes obsolete links without duplic
     if (path === 'components/site/interface/screenshots/')
       return { results: state.images, next: null };
     if (path === 'screenshots/' && method === 'POST') {
-      expect(init.body.get('project_slug')).toBe('site');
-      expect(init.body.get('component_slug')).toBe('interface');
-      expect(init.body.get('language_code')).toBe('en');
+      expect((init.body as FormData).get('project_slug')).toBe('site');
+      expect((init.body as FormData).get('component_slug')).toBe('interface');
+      expect((init.body as FormData).get('language_code')).toBe('en');
       const image = {
         id: 7,
         translation: 'https://weblate.test/api/translations/site/interface/en/',
-        name: init.body.get('name'),
+        name: String((init.body as FormData).get('name')),
         units: [],
       };
       state.images.push(image);
@@ -69,7 +77,7 @@ test('creates, links, replaces by name and removes obsolete links without duplic
 });
 test('preflights missing keys and duplicate names before any write', async () => {
   let writes = 0;
-  const request = async (path: string, init: any = {}) => {
+  const request = async (path: string, init: FakeInit = {}) => {
     if (init.method) writes++;
     return {
       results: path.endsWith('units/')
@@ -111,7 +119,7 @@ test('pagination stays on the authorized API and authorization failure cannot mu
   await expect(
     syncScreenshots([screenshot], {
       ...options,
-      request: async (_path: string, init: any = {}) => {
+      request: async (_path: string, init: FakeInit = {}) => {
         if (init.method) writes++;
         return { results: [], next: 'https://evil.test/api/units/' };
       },
@@ -120,7 +128,7 @@ test('pagination stays on the authorized API and authorization failure cannot mu
   await expect(
     syncScreenshots([screenshot], {
       ...options,
-      request: async (_path: string, init: any = {}) => {
+      request: async (_path: string, init: FakeInit = {}) => {
         if (init.method) writes++;
         throw new Error('Weblate GET returned 403');
       },
@@ -131,7 +139,7 @@ test('pagination stays on the authorized API and authorization failure cannot mu
 
 test('same name in another translation is not replaced or linked', async () => {
   let created = false;
-  const request = async (path: string, init: any = {}) => {
+  const request = async (path: string, init: FakeInit = {}) => {
     if (path.endsWith('units/'))
       return {
         results: [{ id: 11, context: 'preferences.title' }],
@@ -155,7 +163,7 @@ test('same name in another translation is not replaced or linked', async () => {
       return { url: 'https://weblate.test/api/screenshots/9/' };
     }
     expect(path).toBe('units/11/screenshots/');
-    expect(init.body.screenshot_id).toBe(9);
+    expect((init.body as { screenshot_id: number }).screenshot_id).toBe(9);
     return {};
   };
   await syncScreenshots(

@@ -26,7 +26,11 @@ const rows = Array.from({ length: 11 }, (_, i) => {
       );
   return row;
 });
-if (process.env.VOTES_BROWSER_RATIONALE === '1') rows[3].rationale = null;
+if (
+  process.env.VOTES_BROWSER_RATIONALE === '1' ||
+  process.env.WEBLATE_CAPTURE === '1'
+)
+  rows[3].rationale = null;
 function pageFor(params) {
   const page = Number(params.get('page') || 1);
   const filtered = rows.filter(

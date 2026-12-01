@@ -1,3 +1,4 @@
+import F from '../../src/tests/lib/cardano/cslFixtures.json';
 export {};
 for (const width of [375, 1280]) {
   for (const scenario of [
@@ -120,4 +121,48 @@ for (const width of [375, 1280]) {
       cy.weblate(`preferences-${mode}-bottom`);
     });
   }
+}
+
+for (const width of [375, 1280]) {
+  it(`Ownership and registration at ${width}px`, () => {
+    cy.viewport(width, 1000);
+    cy.weblateVisit('/en/dev/weblate?scenario=ownership');
+    cy.get('[data-ownership-ready=true]').should('exist');
+    cy.weblate('ownership-states');
+    cy.contains('button', 'Open registration step').click();
+    cy.get('[role=dialog]').should('be.visible');
+    cy.weblate('ownership-registration');
+  });
+  it(`Delegation review, signing and results at ${width}px`, () => {
+    cy.viewport(width, 1000);
+    cy.intercept('GET', '**/misc/epochs/first', { no: 1 });
+    cy.intercept('GET', '**/voters/*/delegation', {});
+    cy.intercept('GET', '**/dreps/epochs/latest/parameters', F.protocol);
+    cy.weblateVisit('/en/dev/weblate?scenario=delegation');
+    cy.get('[data-delegation-ready=true]').should('exist');
+    for (const state of [
+      'deposit',
+      'retired',
+      'signer',
+      'declined',
+      'rejected',
+      'submitted',
+      'confirmed',
+      'timedOut',
+    ]) {
+      cy.contains('button', new RegExp(`^${state}$`)).click();
+      cy.get('[role=dialog]').should('be.visible');
+      cy.weblate(`delegation-${state.toLowerCase()}`);
+      if (state === 'signer') {
+        cy.contains('button', 'Continue in wallet').click();
+        cy.contains('You signed in with CardanoSigner').should('be.visible');
+        cy.weblate('delegation-signer-choice');
+        cy.contains('button', 'Sign offline').click();
+        cy.contains('Upload the signed transaction').should('be.visible');
+        cy.weblate('delegation-offline');
+      }
+      cy.get('[role=dialog]').type('{esc}');
+      cy.get('[role=dialog]').should('not.exist');
+    }
+  });
 }

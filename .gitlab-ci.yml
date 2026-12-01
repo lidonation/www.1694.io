@@ -594,6 +594,7 @@ weblate_screenshots:
   timeout: 45m
   variables:
     GIT_DEPTH: "0"
+    WEBLATE_API_URL: https://translate.2lovelaces.com/api/
     CYPRESS_BROWSER: chrome
     CHROME_BIN: /usr/bin/google-chrome
     NODE_OPTIONS: --max-old-space-size=6144

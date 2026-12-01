@@ -10,6 +10,8 @@ import { openPreferences } from '@/components/preferences/dialogState';
 import { externalConfig } from '@/lib/external/config';
 import type { GovernanceReference } from '@/lib/governanceReference.types';
 import type { BodyTally } from '../../types/governance-tally';
+import { OwnershipGallery } from '@/app/[locale]/dev/ownership/OwnershipGallery';
+import DelegationGallery from '@/app/[locale]/dev/delegation/page.dev';
 import TalliesPage from '@/app/[locale]/dev/tallies/page.dev';
 
 const drepId = 'drep1y2200we9c904un36tzaearntzzl63snffuul9qsk0te4utqfkke0w';
@@ -49,7 +51,9 @@ export function CaptureScenarios({ scenario }: { scenario: string }) {
     };
   }, [scenario]);
   let content;
-  if (scenario.startsWith('preferences-')) content = null;
+  if (scenario === 'ownership') content = <OwnershipGallery />;
+  else if (scenario === 'delegation') content = <DelegationGallery />;
+  else if (scenario.startsWith('preferences-')) content = null;
   else if (scenario === 'reference-labels') {
     const types = [
       'treasury_withdrawals',

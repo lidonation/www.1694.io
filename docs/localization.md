@@ -253,7 +253,8 @@ pictures or exempt keys to make the gate pass.
 the self-hosted component. It must support the Weblate 2026.10 unit screenshot API.
 A maintainer configures these project CI variables, with no secret values in Git:
 
-- `WEBLATE_API_URL`: HTTPS API root, including its `/api/` suffix.
+- `WEBLATE_API_URL`: HTTPS API root, including its `/api/` suffix. The CI job
+  defaults to `https://translate.2lovelaces.com/api/`.
 - `WEBLATE_TOKEN`: **masked and protected**, with screenshot add/edit permissions
   on the Interface component's English translation. Do not use a site-admin token.
 - `WEBLATE_PROJECT` (default `1694-io`) and `WEBLATE_COMPONENT` (default `interface`):
