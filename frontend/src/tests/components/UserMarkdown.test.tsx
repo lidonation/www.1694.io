@@ -165,6 +165,48 @@ test('resolves a verified legacy alias to the same guarded file', () => {
   );
 });
 
+test('trusts a legacy alias by its own shape, not by the display name, and rejects malformed aliases', () => {
+  const publicId = '2eb039fd-bef9-4ca4-8229-34fb621ce3d2';
+  const url = uploadPath(publicId);
+  const upload = {
+    id: 1,
+    publicId,
+    url,
+    mediaType: 'image/png' as const,
+    name: 'Quarterly chart.png',
+    sizeBytes: 32,
+  };
+  const { container } = render(
+    <>
+      <UserMarkdown
+        source="![stored](/attachments/1700000000-chart.png)"
+        uploads={[
+          { ...upload, legacyUrl: '/attachments/1700000000-chart.png' },
+        ]}
+      />
+      <UserMarkdown
+        source="![nested](/attachments/a/b.png)"
+        uploads={[{ ...upload, legacyUrl: '/attachments/a/b.png' }]}
+      />
+      <UserMarkdown
+        source="![remote](https://example.test/attachments/c.png)"
+        uploads={[
+          { ...upload, legacyUrl: 'https://example.test/attachments/c.png' },
+        ]}
+      />
+    </>,
+  );
+  const [stored, nested, remote] = container.querySelectorAll<HTMLElement>(
+    '[data-user-content]',
+  );
+  expect(within(stored).getByRole('img', { name: 'stored' })).toHaveAttribute(
+    'src',
+    new URL(url, UPLOAD_DEFAULT_API_ORIGIN).href,
+  );
+  expect(within(nested).queryByRole('img')).not.toBeInTheDocument();
+  expect(within(remote).queryByRole('img')).not.toBeInTheDocument();
+});
+
 test('marks HTTPS links as new-tab navigation and keeps other destinations literal', () => {
   const denied = [
     '[insecure](http://example.test)',

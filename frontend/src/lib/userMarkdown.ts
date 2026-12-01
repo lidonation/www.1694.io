@@ -3,9 +3,9 @@ import remarkParse from 'remark-parse';
 import { unified, type Plugin } from 'unified';
 import { urls } from '@/constants/urls';
 import {
+  isLegacyUploadPath,
   isUploadAddress,
   isUploadId,
-  legacyUploadPath,
   uploadPath,
   UPLOAD_DEFAULT_API_ORIGIN,
   UPLOAD_MIMES,
@@ -58,8 +58,7 @@ export function userMarkdownImageResolver(
       allowed.set(address, address);
       if (
         typeof receipt.legacyUrl === 'string' &&
-        typeof receipt.name === 'string' &&
-        receipt.legacyUrl === legacyUploadPath(receipt.name)
+        isLegacyUploadPath(receipt.legacyUrl)
       ) {
         allowed.set(new URL(receipt.legacyUrl, base).href, address);
       }
@@ -143,10 +142,12 @@ function restrictMarkdown(
   }
 
   const children = tree.children.map(block);
-  const depths = [...new Set(headings.map((heading) => heading.depth))].sort();
+  // Shallowest authored depth becomes h4, the next h5, every deeper one h6.
+  const depths = [...new Set(headings.map((heading) => heading.depth))].sort(
+    (a, b) => a - b,
+  );
   for (const heading of headings) {
-    const rank = depths.indexOf(heading.depth);
-    heading.depth = rank === 0 ? 4 : rank === 1 ? 5 : 6;
+    heading.depth = Math.min(4 + depths.indexOf(heading.depth), 6) as 4 | 5 | 6;
   }
   return children;
 }

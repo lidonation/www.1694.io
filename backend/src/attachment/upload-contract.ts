@@ -1,6 +1,7 @@
 /** Shared with the note/response renderer (#344); no server-only imports. */
 export const UPLOAD_DEFAULT_API_ORIGIN = 'https://api.1694.io';
 export const UPLOAD_API_PATH = '/attachments/files/';
+export const LEGACY_UPLOAD_PATH = '/attachments/';
 export const UPLOAD_MAX_BYTES = 10_000_000;
 export const UPLOAD_UNUSED_MAX_BYTES = 100_000_000;
 export const UPLOAD_HOURLY_MAX = 20;
@@ -41,9 +42,22 @@ export function legacyUploadPath(name: string): string | undefined {
   )
     return;
   try {
-    return `/attachments/${encodeURIComponent(name)}`;
+    return `${LEGACY_UPLOAD_PATH}${encodeURIComponent(name)}`;
   } catch {
     return undefined;
+  }
+}
+/** A legacy alias is one encoded file name under the old address; no nesting, query or other host. */
+export function isLegacyUploadPath(path: string): boolean {
+  if (!path.startsWith(LEGACY_UPLOAD_PATH)) return false;
+  try {
+    return (
+      legacyUploadPath(
+        decodeURIComponent(path.slice(LEGACY_UPLOAD_PATH.length)),
+      ) === path
+    );
+  } catch {
+    return false;
   }
 }
 /** The configured API origin is trusted; a document's location/referrer is not. */
