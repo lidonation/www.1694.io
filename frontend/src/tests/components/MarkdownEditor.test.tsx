@@ -134,6 +134,33 @@ test('a guarded upload previews only in the editor that received its receipt', a
   expect(screen.getByText(`![image](${secondExpected})`)).toBeInTheDocument();
 });
 
+test('an upload response without a guarded address inserts nothing', async () => {
+  vi.mocked(axiosInstance.post).mockResolvedValueOnce({
+    data: {
+      id: 3,
+      publicId: 'not-a-uuid',
+      url: '/attachments/chart.png',
+      mediaType: 'image/png',
+      name: 'chart.png',
+      sizeBytes: 32,
+    },
+  });
+  renderEditor();
+  fireEvent.click(screen.getByText('Add Attachment'));
+  fireEvent.click(screen.getByText('Add file'));
+  fireEvent.change(document.querySelector('input[type=file]')!, {
+    target: {
+      files: [new File(['fixture'], 'chart.png', { type: 'image/png' })],
+    },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Add File' }));
+  await waitFor(() => expect(axiosInstance.post).toHaveBeenCalledOnce());
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  expect(screen.getByPlaceholderText('Write your note here...')).toHaveValue(
+    '',
+  );
+});
+
 test('Preview uses the same ranked headings and literal fallbacks without changing the draft', () => {
   renderEditor();
   const source =

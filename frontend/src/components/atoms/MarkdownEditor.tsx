@@ -11,7 +11,6 @@ type MarkdownEditorProps = {
   errors: any;
   name: string;
   previewNoteUploads?: boolean;
-  uploads?: readonly UploadReceipt[];
 };
 
 const MarkdownEditor = ({
@@ -19,7 +18,6 @@ const MarkdownEditor = ({
   errors,
   name,
   previewNoteUploads,
-  uploads,
 }: MarkdownEditorProps) => {
   const [mode, setMode] = useState<'write' | 'preview'>('write');
   const {
@@ -93,7 +91,7 @@ const MarkdownEditor = ({
               <div className="min-h-40 w-full overflow-auto rounded-b-xl border p-2">
                 <UserMarkdown
                   source={typeof field.value === 'string' ? field.value : ''}
-                  uploads={previewNoteUploads ? ownNoteUploads : uploads}
+                  uploads={ownNoteUploads}
                 />
               </div>
             )}

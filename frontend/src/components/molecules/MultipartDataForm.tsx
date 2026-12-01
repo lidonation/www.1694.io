@@ -119,6 +119,7 @@ const MultipartDataForm = ({
   const uploadFilesAndSendIds = async () => {
     try {
       setIsUploading(true);
+      const base = urls.baseServerUrl || UPLOAD_DEFAULT_API_ORIGIN;
       const insertedFiles = await Promise.all(
         Array.from(files as FileList).map(async (file) => {
           const formData = new FormData();
@@ -129,38 +130,26 @@ const MultipartDataForm = ({
             `/attachments/add`,
             formData,
           );
-          return {
-            name: upload.name,
-            type: upload.mediaType ?? file.type,
-            upload,
-            markdown: '',
-          };
+          // Only the guarded address renders; never fall back to the old /attachments/<name> form.
+          if (
+            typeof upload?.url !== 'string' ||
+            !isUploadAddress(upload.url, base)
+          )
+            throw new Error('Upload response has no guarded address');
+          const address = new URL(upload.url, base).href;
+          const markdown = (upload.mediaType ?? file.type).includes('pdf')
+            ? `[pdf](${address})`
+            : `![image](${address})`;
+          return { upload, markdown };
         }),
       );
       setIsUploading(false);
-      insertedFiles.forEach((file) => {
-        const encodedFileName = encodeURIComponent(file.name);
-        const base = urls.baseServerUrl || UPLOAD_DEFAULT_API_ORIGIN;
-        const address =
-          typeof file.upload.url === 'string' &&
-          isUploadAddress(file.upload.url, base)
-            ? new URL(file.upload.url, base).href
-            : `${urls.baseServerUrl}/attachments/${encodedFileName}`;
-        const markdown = file.type.includes('pdf')
-          ? `[pdf](${address})`
-          : `![image](${address})`;
-        if (editor)
-          editor.focus(
-            () => {
-              editor.insertMarkdown(markdown);
-            },
-            {
-              defaultSelection: 'rootEnd',
-            },
-          );
-        file['markdown'] = markdown;
-        return file;
-      });
+      if (editor)
+        insertedFiles.forEach(({ markdown }) =>
+          editor.focus(() => editor.insertMarkdown(markdown), {
+            defaultSelection: 'rootEnd',
+          }),
+        );
       setImagePayload(insertedFiles);
       setFiles(null);
       setPreview(null);
