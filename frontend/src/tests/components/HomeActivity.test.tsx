@@ -20,7 +20,9 @@ vi.mock('@/hooks/useGetMetricsQuery', () => ({
     const metrics = s.metricsUnknown
       ? undefined
       : {
-          updatedAt: s.metricsStale ? '2020-01-01' : new Date().toISOString(),
+          updatedAt: s.metricsStale
+            ? '2020-01-01'
+            : new Date(Date.now() - 60_000).toISOString(),
           epoch: s.metricsStale ? 592 : 594,
           chainEpoch: 594,
         };
