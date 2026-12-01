@@ -37,6 +37,8 @@ changes.
 
 ### Fixed
 
+- Guard note responses and reactions with session identity and live note visibility; add author-only id removal, flat reply paging, technical abuse limits and one-time ties of the writer's own guarded response uploads (#342).
+
 - Guard note and response uploads with session ownership, content and size limits, one-time ties, shared quotas, private RustFS storage and note-scoped API streaming; preserve legacy API addresses and retry object cleanup (#343).
 
 - Require a server-checked claim proof before a DRep profile is claimed: a one-time challenge bound to the session stake key and DRep, signed by the DRep key, recorded through the site-claim writer. Profile edits and note writes now require the verified profile owner (#469).

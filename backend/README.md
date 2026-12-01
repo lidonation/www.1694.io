@@ -1,3 +1,38 @@
+## Responses and reactions (#342)
+
+Writes to `/comments/:parentId/:parentEntity/add` and `/reactions/add|remove`
+require the cookie session. Body `voter`, `rootEntity` and `rootEntityId` do not
+select the author or note. Reads use the same live audience lookup as notes;
+hidden/missing parents are 404, and only-you notes have no interactions.
+
+`GET /comments/:parentId/:parentEntity?offset=0&limit=10` returns
+`{comments,total,nextOffset}`. The limit is 1–50 top-level responses; total
+includes replies. Replies are flattened without rewriting historical rows.
+Legacy embedded note arrays remain complete for existing callers. Remove with
+`POST /comments/:parentId/:parentEntity/remove` and `{id: responseId}`;
+text-and-voter removal is no longer supported. The exported frontend removal
+helper sends this id contract; the Remove control is part of #348. `GET /reactions/:parentId/:parentEntity`
+returns the readable target's current reaction rows.
+
+Markdown stays exact source. The response ceiling is 50,000 UTF-16 code units
+(413 above it); JSON and URL-encoded bodies on comments/reactions are limited to
+256 KiB. Other routes retain 50 MiB. Rolling quotas are shared in PostgreSQL by
+stake key: 10 response adds and 60 reaction mutations per minute (429 above it).
+Apply `1796156000000-InteractionRateLimits` before starting this revision; its
+hourly cleanup removes expired quota rows. Roll back application code before
+rolling the migration down. No new runtime environment variable is needed.
+
+Response uploads use the #343 guarded upload model: on add, only the writer's own
+pending `response` uploads for that note, referenced by their issued address in
+the Markdown, are tied once to the new response. The add answer and every page
+return `attachments` (ids) and `uploads` (receipts). Removing a response deletes
+its tied uploads with it; #343 queues the stored objects for deletion. External
+image syntax is never fetched by this API.
+
+For isolated acceptance tests set `INTERACTIONS_TEST_DATABASE_URL` to a disposable
+PostgreSQL database, then run `pnpm test src/interactions --maxWorkers=2`.
+The suite creates and drops its own schema. Never point it at a live database.
+
 ## Note deletion
 
 `DELETE /notes/:id` is owner-only and returns 204. Callers must confirm the

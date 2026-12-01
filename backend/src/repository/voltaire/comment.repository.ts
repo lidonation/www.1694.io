@@ -1,18 +1,21 @@
-import { uploadReceiptsByText } from '../../attachment/upload-bindings';
+import { readResponsePage } from '../../interactions/response-page';
 import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { Comment } from 'src/entities/comment.entity';
 import { DataSource, Repository } from 'typeorm';
-import { ReactionRepository } from './reactions.repository';
 
 @Injectable()
 export class CommentRepository extends Repository<Comment> {
   constructor(
     @InjectDataSource('default')
     private dataSource: DataSource,
-    private readonly reactionRepository: ReactionRepository,
   ) {
     super(Comment, dataSource.createEntityManager());
+  }
+
+  async createComment(comment: Partial<Comment>): Promise<Comment> {
+    const newComment = this.create(comment);
+    return this.save(newComment);
   }
 
   async findById(id: number) {
@@ -30,37 +33,18 @@ export class CommentRepository extends Repository<Comment> {
     parentId: number,
     parentEntity: string,
   ) {
-    const comments = await this.findByParent(parentId, parentEntity);
-    const uploadsByComment = await uploadReceiptsByText(
-      this.dataSource.manager,
-      comments.map((comment) => comment.id),
-      'response',
-    );
-
-    // Process each comment recursively
-    for (const comment of comments) {
-      const uploads = uploadsByComment.get(comment.id) ?? [];
-      comment['uploads'] = uploads;
-      comment['attachments'] = uploads.map((upload) => upload.id);
-      // Get reactions for this comment
-      comment.reactions = await this.reactionRepository.findByParent(
-        comment.id,
-        'comment',
+    if (parentEntity === 'note') {
+      const [note] = await this.dataSource.query<{ visibility: string }[]>(
+        'SELECT visibility FROM note WHERE id=$1 AND "deletedAt" IS NULL',
+        [parentId],
       );
-
-      // Get nested comments recursively
-      comment['comments'] = await this.getCommentsWithReactionsAndReplies(
-        comment.id,
-        'comment',
-      );
+      if (!note || note.visibility === 'myself') return [];
     }
-
-    // Sort by creation date (newest first)
-    const sortedComments = comments.sort(
-      (a, b) =>
-        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-    );
-
-    return sortedComments;
+    return (
+      await readResponsePage(this.dataSource, parentId, parentEntity, {
+        offset: 0,
+        limit: 2147483647,
+      })
+    ).comments;
   }
 }

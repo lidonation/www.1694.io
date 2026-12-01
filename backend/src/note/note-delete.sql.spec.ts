@@ -30,9 +30,8 @@ import { AttachmentController } from '../attachment/attachment.controller';
 import { AttachmentService } from '../attachment/attachment.service';
 import { NoteDeletionIntegrity1796160000000 } from '../migrations/1796160000000-NoteDeletionIntegrity';
 import { createNoteNotification } from '../notifications/note-notification';
-import { CommentsService } from '../comments/comments.service';
-import { ReactionsService } from '../reactions/reactions.service';
-import { NotificationsService } from '../notifications/notifications.service';
+import { InteractionService } from '../interactions/interactions.service';
+import { InteractionRateLimits1796156000000 } from '../migrations/1796156000000-InteractionRateLimits';
 import { AttachmentRepository } from '../repository/voltaire/attachment.repository';
 
 const testDatabaseUrl =
@@ -47,7 +46,10 @@ const unavailable = {
 describe.skipIf(!testDatabaseUrl)(
   'owner note deletion: HTTP and PostgreSQL',
   () => {
-    let db: DataSource, admin: DataSource, app: INestApplication;
+    let db: DataSource,
+      admin: DataSource,
+      app: INestApplication,
+      responses: InteractionService;
     const schema = `delete_${randomUUID().replaceAll('-', '')}`;
     const objects = new Map<string, Buffer>();
     const store = {
@@ -105,7 +107,7 @@ describe.skipIf(!testDatabaseUrl)(
       CREATE TABLE signature (id int PRIMARY KEY,"drepId" int,"voterId" text,drep_bech32 text,"stakeKey" text,signature text,"signatureKey" text,"lastSignedIn" timestamp,type text);
       CREATE TABLE note (id serial PRIMARY KEY,title text,content text,tag text,visibility text,"drepId" int,"authorId" int,"createdAt" timestamp DEFAULT now(),"updatedAt" timestamp DEFAULT now(),"deletedAt" timestamp,version int DEFAULT 1,"editedAt" timestamp,"publishedAt" timestamp,links jsonb DEFAULT '[]',attachments jsonb DEFAULT '[]');
       CREATE TABLE comment (id serial PRIMARY KEY,"parentEntity" text,"parentId" int,"noteId" int REFERENCES note,"commentId" int REFERENCES comment,content text,voter text,"deletedAt" timestamp,"createdAt" timestamp DEFAULT now());
-      CREATE TABLE reaction (id serial PRIMARY KEY,"parentEntity" text,"parentId" int,"commentId" int REFERENCES comment);
+      CREATE TABLE reaction (id serial PRIMARY KEY,"parentEntity" text,"parentId" int,"commentId" int REFERENCES comment,type text,voter text,"createdAt" timestamp DEFAULT now(),"deletedAt" timestamp,UNIQUE(voter,type,"parentId","parentEntity"));
       CREATE TABLE attachment (id serial PRIMARY KEY,parententity text,parentid int,"noteId" int REFERENCES note,"commentId" int REFERENCES comment,"drepId" int,name text,"url" bytea,"attachmentType" text,"createdAt" timestamp DEFAULT now(),"updatedAt" timestamp DEFAULT now(),"deletedAt" timestamp);
       CREATE TABLE notification (id serial PRIMARY KEY,title text,message text,type text,recipient text,"createdAt" timestamp DEFAULT now());
       CREATE TABLE drep_delegators (drep_id text,stake_address text);
@@ -114,7 +116,13 @@ describe.skipIf(!testDatabaseUrl)(
       await runner.connect();
       await new GuardedUploads1796151000000().up(runner);
       await new NoteDeletionIntegrity1796160000000().up(runner);
+      await new InteractionRateLimits1796156000000().up(runner);
       await runner.release();
+      responses = new InteractionService(
+        db,
+        { resolveReader: (stake?: string) => access.reader(stake) } as never,
+        new ConfigService({}),
+      );
       const service = new NoteService(new NoteRepository(db), null!, null!, {
         getStakeAddressInfo: () => Promise.resolve({ drep_id: null }),
       } as never);
@@ -150,7 +158,7 @@ describe.skipIf(!testDatabaseUrl)(
     });
     beforeEach(async () => {
       objects.clear();
-      await db.query(`TRUNCATE upload_event,upload_object_delete, notification,attachment,reaction,comment,note,signature,drep,note_publish_request RESTART IDENTITY CASCADE;
+      await db.query(`TRUNCATE upload_event,upload_object_delete,interaction_rate_event,notification,attachment,reaction,comment,note,signature,drep,note_publish_request RESTART IDENTITY CASCADE;
       INSERT INTO drep(id) VALUES(1),(2);
       INSERT INTO signature(id,"drepId","voterId",drep_bech32,"stakeKey") VALUES(1,1,'voter1','drep1','stake1'),(2,2,'voter2','drep2','stake2'),(3,NULL,NULL,NULL,'stake3');
       INSERT INTO note(id,title,content,visibility,"drepId","authorId",attachments) VALUES(1,'Private','Secret','myself',1,99,'[1]'),(2,'Other','Keep','everyone',1,1,'[]');
@@ -409,48 +417,14 @@ describe.skipIf(!testDatabaseUrl)(
     });
 
     it('response, reply and both reaction producers associate the actual note', async () => {
-      await db.query("UPDATE note SET visibility='everyone' WHERE id=1");
-      const notifications = new NotificationsService(null!, null!, null!, db);
-      const note = {
-        id: 1,
-        createdAt: new Date(),
-        author: { id: 1, stakeKey: 'stake1', voterId: 'voter1' },
-      };
-      const notes = {
-        findWithAuthor: () => Promise.resolve(note),
-        updateTimestamp: () => Promise.resolve(),
-      };
-      const comments = {
-        findById: () => Promise.resolve({ id: 14, voter: 'stake1' }),
-      };
-      const signatures = { findByStakeKey: () => Promise.resolve({ id: 1 }) };
-      const responses = new CommentsService(
-        comments as never,
-        notes as never,
-        signatures as never,
-        notifications,
-        db,
-        access as UploadAccess,
-        new ConfigService({}),
+      await db.query(
+        `UPDATE note SET visibility='everyone',"authorId"=1 WHERE id=1; UPDATE comment SET voter='stake1' WHERE id=14;
+        SELECT setval('reaction_id_seq',100)`,
       );
-      await responses.insertComment(1, 'note', 'Response', 'stake2', 'note', 1);
-      await responses.insertComment(
-        14,
-        'comment',
-        'Reply',
-        'stake2',
-        'note',
-        999,
-      );
-      const reactions = new ReactionsService(
-        { createReaction: () => Promise.resolve({ type: 'like' }) } as never,
-        signatures as never,
-        notes as never,
-        comments as never,
-        notifications,
-      );
-      await reactions.insertReaction(1, 'note', 'like', 'stake2');
-      await reactions.insertReaction(14, 'comment', 'like', 'stake2');
+      await responses.addComment(1, 'note', 'Response', 'stake2');
+      await responses.addComment(14, 'comment', 'Reply', 'stake2');
+      await responses.addReaction(1, 'note', 'like', 'stake2');
+      await responses.addReaction(14, 'comment', 'like', 'stake2');
       expect(
         await db.query(
           `SELECT title,"sourceNoteId" FROM notification WHERE id>4 ORDER BY id`,
@@ -467,38 +441,13 @@ describe.skipIf(!testDatabaseUrl)(
       );
     });
     it('answers child writes under a removed note with the unavailable 404', async () => {
+      await db.query(`UPDATE note SET visibility='everyone' WHERE id=1`);
       await remove(1, 1).expect(204);
-      const notes = {
-        findWithAuthor: () => Promise.resolve(null),
-        updateTimestamp: () => Promise.resolve(),
-      };
-      const insert = (sql: string) => () =>
-        db.query(sql).then(() => ({ id: 0, createdAt: new Date() }));
-      const responses = new CommentsService(
-        null!,
-        notes as never,
-        null!,
-        null!,
-        db,
-        access as UploadAccess,
-        new ConfigService({}),
-      );
       await expect(
-        responses.insertComment(14, 'comment', 'Late', 'stake2', 'note', 1),
+        responses.addComment(14, 'comment', 'Late', 'stake2'),
       ).rejects.toMatchObject({ response: unavailable });
-      const reactions = new ReactionsService(
-        {
-          createReaction: insert(
-            `INSERT INTO reaction ("parentEntity","parentId") VALUES('note',1)`,
-          ),
-        } as never,
-        null!,
-        notes as never,
-        null!,
-        null!,
-      );
       await expect(
-        reactions.insertReaction(1, 'note', 'like', 'stake2'),
+        responses.addReaction(1, 'note', 'like', 'stake2'),
       ).rejects.toMatchObject({ response: unavailable });
     });
 

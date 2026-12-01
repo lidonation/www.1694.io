@@ -7,6 +7,7 @@ import { VoterModule } from 'src/voter/voter.module';
 
 @Module({
   imports: [VoterModule, BlockfrostModule],
+  exports: [NoteService],
   controllers: [NoteController],
   providers: [NoteService, NotificationsService],
 })

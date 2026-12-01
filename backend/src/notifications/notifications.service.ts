@@ -1,4 +1,3 @@
-import { createNoteNotification } from './note-notification';
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { createNotificationDto } from 'src/dto/createNotificationDto';
@@ -63,23 +62,6 @@ export class NotificationsService {
       createdAt: creationTime || new Date(),
       recipient: Number(ownerId),
     });
-  }
-
-  createNoteNotification(
-    content: createNotificationDto,
-    ownerId: number,
-    parentId: number,
-    parentEntity: 'note' | 'comment',
-    creationTime?: Date,
-  ) {
-    return createNoteNotification(
-      this.voltaireDb,
-      content,
-      ownerId,
-      parentId,
-      parentEntity,
-      creationTime,
-    );
   }
 
   async markNotificationAsRead(notificationId: string) {
@@ -183,62 +165,6 @@ export class NotificationsService {
       console.log('Error while processing vote notifications', error);
       throw error;
     }
-  }
-
-  newCommentOnNoteNotification(
-    note_creation_date: number,
-    drepId: string,
-    voterId: string,
-  ) {
-    return {
-      title: 'New Comment',
-      message: `A [voter](/voters/${voterId}) has commented on your [note](/dreps/${drepId}?start=${note_creation_date - 5 * 24 * 60 * 60 * 1000}&end=${note_creation_date})`,
-      type: 'info' as const,
-    };
-  }
-
-  newReplyToCommentNotification(voterId: string) {
-    return {
-      title: 'New Reply',
-      message: `A [voter](/voters/${voterId}) has replied to your comment.`,
-      type: 'info' as const,
-    };
-  }
-
-  newReactionToNoteNotification(
-    reactionType: 'like' | 'dislike' | 'love' | 'rocket',
-    voterId: string,
-    drepId: string,
-    note_creation_date: number,
-  ) {
-    const reactionIcons = {
-      thumbsup: '👍',
-      thumbsdown: '👎',
-      like: '❤️',
-      rocket: '🚀',
-    };
-    return {
-      title: 'Note Reaction',
-      message: `A [voter](/voters/${voterId}) has reacted ${reactionIcons[reactionType]} to your [note](/dreps/${drepId}?start=${note_creation_date - 5 * 24 * 60 * 60 * 1000}&end=${note_creation_date})`,
-      type: 'info' as const,
-    };
-  }
-
-  newReactionForCommentNotification(
-    reactionType: 'like' | 'dislike' | 'love' | 'rocket',
-    voterId: string,
-  ) {
-    const reactionIcons = {
-      thumbsup: '👍',
-      thumbsdown: '👎',
-      like: '❤️',
-      rocket: '🚀',
-    };
-    return {
-      title: 'Comment Reaction',
-      message: `A [voter](/voters/${voterId}) has reacted ${reactionIcons[reactionType]} to your comment`,
-      type: 'info' as const,
-    };
   }
 
   newVoteOnProposalNotification(
