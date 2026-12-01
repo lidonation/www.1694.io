@@ -21,8 +21,6 @@ const makeService = () =>
       jwt,
       repository,
       drep,
-      {},
-      {},
       queue,
       signer,
     ] as unknown as ConstructorParameters<typeof AuthService>),

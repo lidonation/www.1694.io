@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import { OAuthProviderType } from 'src/entities/oauth.entity';
 
 /** `{ vkey, signature }` pair as produced by CIP-30 signData / a login file. */
 export const signaturePairSchema = z.object({
@@ -21,57 +20,6 @@ export const loginFileSignaturesSchema = z.object({
 export type LoginFileSignaturesInput = z.infer<
   typeof loginFileSignaturesSchema
 >;
-
-/**
- * Date given as an ISO string or epoch milliseconds (a JS `Date` arrives as
- * its ISO string). `null` clears the value.
- */
-const optionalDate = z
-  .union([
-    z
-      .string()
-      .refine((value) => !Number.isNaN(Date.parse(value)), 'Expected a date'),
-    z.number().int(),
-  ])
-  .nullish()
-  .transform((value) => {
-    if (value === null || value === undefined) return value;
-    return new Date(value);
-  })
-  .pipe(z.date().nullish());
-
-const optionalText = z.string().nullish();
-
-/** Body of POST /auth/oauth/add. Unknown keys stripped. */
-export const createOAuthSchema = z.object({
-  provider: z.enum(OAuthProviderType),
-  accessToken: z.string().min(1),
-  refreshToken: optionalText,
-  expiresAt: optionalDate,
-  metadata: z.record(z.string(), z.unknown()).nullish(),
-  providerUserId: optionalText,
-  stakeKeyBech32: z.string().min(1),
-});
-export type CreateOAuthDto = z.infer<typeof createOAuthSchema>;
-
-/** Body of POST /auth/oauth/update. Unknown keys stripped. */
-export const updateOAuthSchema = z.object({
-  stakeKeyBech32: z.string().min(1),
-  provider: z.enum(OAuthProviderType).optional(),
-  accessToken: z.string().min(1).optional(),
-  refreshToken: optionalText,
-  expiresAt: optionalDate,
-  metadata: z.record(z.string(), z.unknown()).nullish(),
-  providerUserId: optionalText,
-});
-export type UpdateOAuthDto = z.infer<typeof updateOAuthSchema>;
-
-/** Body of POST /auth/oauth/refresh. */
-export const refreshOAuthSchema = z.object({
-  stakeKeyBech32: z.string().min(1),
-  provider: z.enum(OAuthProviderType),
-});
-export type RefreshOAuthInput = z.infer<typeof refreshOAuthSchema>;
 
 export enum LoginMethod {
   HOT_WALLET = 'hot_wallet',
@@ -120,27 +68,6 @@ export const unifiedLoginSchema = z
       });
   });
 export type UnifiedLoginDto = z.infer<typeof unifiedLoginSchema>;
-
-/** Query of GET /auth/oauth/providers. */
-export const oAuthProvidersQuerySchema = z.object({
-  stakeKeyBech32: z.string().min(1),
-});
-
-/** Query of GET /auth/oauth/provider and /auth/oauth/provider/check. */
-export const oAuthProviderQuerySchema = z.object({
-  stakeKeyBech32: z.string().min(1),
-  provider: z.enum(OAuthProviderType),
-});
-
-/** Query of DELETE /auth/oauth/delete. */
-export const deleteOAuthQuerySchema = z.object({
-  stakeKeyBech32: z.string().min(1),
-  providerId: z
-    .string()
-    .regex(/^\d+$/, 'Expected an integer')
-    .transform(Number)
-    .pipe(z.number().int().min(1)),
-});
 
 export class JwtPayload {
   jti?: string;

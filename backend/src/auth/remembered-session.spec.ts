@@ -20,7 +20,6 @@ import {
 import { SignatureRepository } from 'src/repository/voltaire/signature.repository';
 import { DRepRepository } from 'src/repository/voltaire/dRep.repository';
 import { OAuthRepository } from 'src/repository/voltaire/oAuth.repository';
-import { GovtoolsOAuthProvider } from './providers/govtools-oauth.provider';
 import { QueueService } from 'src/queue/queue.service';
 
 vi.mock('src/utils/cardano-utils', () => ({
@@ -66,7 +65,6 @@ beforeAll(async () => {
         },
       },
       { provide: OAuthRepository, useValue: {} },
-      { provide: GovtoolsOAuthProvider, useValue: {} },
       { provide: QueueService, useValue: {} },
       { provide: ClaimService, useValue: {} },
       {
