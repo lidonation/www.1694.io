@@ -29,6 +29,8 @@ changes.
 
 ### Fixed
 
+- Require a server-checked claim proof before a DRep profile is claimed: a one-time challenge bound to the session stake key and DRep, signed by the DRep key, recorded through the site-claim writer. Profile edits and note writes now require the verified profile owner (#469).
+
 - Serve responsive AVIF/WebP shell artwork without the 2.09 MB decorative PNG transfer; preserve themes, empty alternatives and layout, with production waterfall and visual regression coverage (#432).
 
 - Allow Weblate catalog-only corrections to tracked translation debt; retain shrinking-baseline guards and add an explicit stale-key prune command (#470).

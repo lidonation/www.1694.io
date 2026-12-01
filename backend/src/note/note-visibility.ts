@@ -1,6 +1,7 @@
 import { Logger } from '@nestjs/common';
 import type { DataSource } from 'typeorm';
 import { drepIdAliasKey } from '../governance/drep-stake.util';
+import { ownedProfileIds } from '../common/profile-owner';
 import type { NoteReader } from './note-access.types';
 
 const logger = new Logger('NoteVisibility');
@@ -59,14 +60,7 @@ export async function resolveNoteReader(
   };
   if (!sessionStakeKey) return reader;
   try {
-    const claims = await db.query<{ id: number }[]>(
-      `
-    SELECT DISTINCT s."drepId" AS id FROM signature s
-    JOIN drep d ON d.id=s."drepId" AND d."deletedAt" IS NULL
-    WHERE s."stakeKey"=$1 AND NULLIF(s.drep_bech32,'') IS NOT NULL AND NULLIF(s."voterId",'') IS NOT NULL`,
-      [sessionStakeKey],
-    );
-    reader.ownedDrepIds = claims.map((row) => row.id);
+    reader.ownedDrepIds = await ownedProfileIds(db, sessionStakeKey);
     const delegatedId = currentDelegation
       ? await currentDelegation()
       : (

@@ -1,3 +1,4 @@
+import { ClaimService } from './claim.service';
 import type { Server } from 'node:http';
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import { Test } from '@nestjs/testing';
@@ -34,6 +35,7 @@ beforeAll(async () => {
     providers: [
       { provide: ConfigService, useValue: new ConfigService() },
       { provide: DrepService, useValue: service },
+      { provide: ClaimService, useValue: {} },
       { provide: VoterService, useValue: {} },
       { provide: MiscellaneousService, useValue: {} },
     ],

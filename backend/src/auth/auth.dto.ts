@@ -22,13 +22,6 @@ export type LoginFileSignaturesInput = z.infer<
   typeof loginFileSignaturesSchema
 >;
 
-/** Body of POST /auth/witnesses/verify. */
-export const verifyWitnessSchema = z.object({
-  witnessSet: signaturePairSchema,
-  address: z.string().min(1),
-});
-export type VerifyWitnessInput = z.infer<typeof verifyWitnessSchema>;
-
 /**
  * Date given as an ISO string or epoch milliseconds (a JS `Date` arrives as
  * its ISO string). `null` clears the value.

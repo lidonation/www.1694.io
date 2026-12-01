@@ -93,11 +93,8 @@ describe('owner-only rationale copy reads', () => {
     };
     const service = new NoteService(
       repository as never,
-      null!,
-      null!,
       { findByParent: vi.fn() } as never,
       { getCommentsWithReactionsAndReplies: vi.fn() } as never,
-      null!,
       null!,
     );
     return { repository, service };
