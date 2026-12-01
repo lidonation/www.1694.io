@@ -9,7 +9,8 @@ const epochOf = (value: number | null) =>
   Number.isInteger(value) && value! >= 0 ? value : null;
 
 export function votesFreshness(
-  data: DRepGovActionsVotes | undefined,
+  data:
+    Pick<DRepGovActionsVotes, 'updatedAt' | 'epoch' | 'chainEpoch'> | undefined,
   now: number,
 ): 'stale' | 'unknown' | 'current' {
   if (!data) return 'unknown';

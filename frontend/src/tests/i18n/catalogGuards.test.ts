@@ -33,7 +33,7 @@ test('new English copies fail, whole-value brands and quote/placeholder-only mes
   ).toBe(false);
 });
 
-test('baselines reject stale entries and added or reintroduced exceptions', () => {
+test('baselines report stale entries separately from added or untracked debt', () => {
   expect(
     baselineChanges(['new'], ['translated', 'new'], ['translated']),
   ).toEqual({ untracked: [], stale: ['translated'], added: ['new'] });

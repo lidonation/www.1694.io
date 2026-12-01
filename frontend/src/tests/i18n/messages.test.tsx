@@ -126,7 +126,16 @@ const readJson = (name: string) =>
   JSON.parse(readFileSync(resolve(catalogDirectory, name), 'utf8'));
 const source = catalogLeaves(english);
 const translatedLocales = locales.variants.filter((locale) => locale !== 'en');
-const emptyChanges = { untracked: [], stale: [], added: [] };
+// Stale keys are diagnostics: Weblate can correct catalogs, not baseline files.
+const emptyChanges = { untracked: [], added: [] };
+// A stale key still exempts that message, so a later revert to English or
+// glossary drift would pass unnoticed. Surface it until a developer prunes it.
+function warnStale(file: string, locale: string, stale: string[]) {
+  if (stale.length)
+    console.warn(
+      `${file} ${locale}: ${stale.length} stale key(s) still exempt (${stale.join(', ')}). Run pnpm i18n:prune-baselines.`,
+    );
+}
 const readGlossary = (locale: string) =>
   parseGlossary(
     readFileSync(resolve(catalogDirectory, `glossary/${locale}.csv`), 'utf8'),
@@ -204,6 +213,55 @@ describe('catalog-wide translation guards', () => {
     previousEnglishFile = baseFile('known-english.json');
     previousDriftFile = baseFile('known-glossary-drift.json');
   });
+  test('a Weblate catalog-only correction may leave stale English and glossary entries', () => {
+    const source = { 'shell.pulse': 'Pulse', 'shell.votes': 'Votes' };
+    const translated = { 'shell.pulse': 'msisimko', 'shell.votes': 'Kura' };
+    const glossary = [
+      { source: 'Votes', target: 'Kura', explanation: 'Votes cast.' },
+    ];
+    const englishBaseline = ['shell.pulse'];
+    const glossaryBaseline = ['shell.votes'];
+    expect(
+      baselineChanges(
+        englishCopies(source, translated),
+        englishBaseline,
+        englishBaseline,
+      ),
+    ).toMatchObject(emptyChanges);
+    expect(
+      baselineChanges(
+        glossaryDrift(source, translated, glossary),
+        glossaryBaseline,
+        glossaryBaseline,
+      ),
+    ).toMatchObject(emptyChanges);
+  });
+
+  test.each([
+    {
+      actual: englishCopies({ 'new.title': 'New' }, { 'new.title': 'New' }),
+      baseline: [],
+      expected: { untracked: ['new.title'], added: [] },
+    },
+    {
+      actual: glossaryDrift({ 'new.vote': 'Votes' }, { 'new.vote': 'Wrong' }, [
+        { source: 'Votes', target: 'Kura', explanation: 'Votes cast.' },
+      ]),
+      baseline: [],
+      expected: { untracked: ['new.vote'], added: [] },
+    },
+    {
+      actual: [],
+      baseline: ['translated'],
+      expected: { untracked: [], added: ['translated'] },
+    },
+  ])(
+    'new debt and added baseline keys remain failures: %j',
+    ({ actual, baseline, expected }) => {
+      expect(baselineChanges(actual, baseline, [])).toMatchObject(expected);
+    },
+  );
+
   test('glossaries have the same unique sources, explanations and nonempty targets in all six languages', () => {
     const englishGlossary = readGlossary('en');
     const sources = englishGlossary.map((entry) => entry.source).sort();
@@ -279,7 +337,7 @@ describe('catalog-wide translation guards', () => {
     }
   });
   test.each(translatedLocales)(
-    '%s has only tracked, still-present English debt and the baseline only shrinks',
+    '%s has only tracked English debt and the baseline only shrinks',
     (locale) => {
       const translated = catalogLeaves(readJson(`${locale}.json`));
       const previous = previousEnglishFile
@@ -288,13 +346,13 @@ describe('catalog-wide translation guards', () => {
             previousSource,
             catalogLeaves(JSON.parse(baseFile(`${locale}.json`)!)),
           );
-      expect(
-        baselineChanges(
-          englishCopies(source, translated),
-          readJson('known-english.json')[locale],
-          previous,
-        ),
-      ).toEqual(emptyChanges);
+      const changes = baselineChanges(
+        englishCopies(source, translated),
+        readJson('known-english.json')[locale],
+        previous,
+      );
+      expect(changes).toMatchObject(emptyChanges);
+      warnStale('known-english.json', locale, changes.stale);
     },
   );
   test.each(translatedLocales)(
@@ -311,7 +369,9 @@ describe('catalog-wide translation guards', () => {
             catalogLeaves(JSON.parse(baseFile(`${locale}.json`)!)),
             glossary,
           );
-      expect(baselineChanges(drift, baseline, previous)).toEqual(emptyChanges);
+      const changes = baselineChanges(drift, baseline, previous);
+      expect(changes).toMatchObject(emptyChanges);
+      warnStale('known-glossary-drift.json', locale, changes.stale);
       expect(
         baseline.filter((key) => !legacyNamespaces.has(key.split('.')[0])),
       ).toEqual([]);

@@ -70,11 +70,29 @@ Two JSON baselines map each translated locale to sorted, unique dotted keys:
 - `known-glossary-drift.json`: existing mismatches in older namespaces only.
   Older home/Learn/directory/profile corrections remain their own tickets.
 
-Both lists **may only shrink**. Translate or align an entry and remove its key
-in the same MR. Do not regenerate a baseline or add/reintroduce exceptions to
-make tests pass. Tests reject untranslated new keys, glossary drift in new work,
-added exceptions, stale entries and ICU argument/tag mismatches in every namespace.
-The first baseline introduction is bounded by the target-base catalogs.
+Both lists **may only shrink**. Translating or aligning an entry may leave its
+key in the baseline: stale entries do not fail catalog tests, and the message
+suite prints a warning naming them. A stale key still exempts its message, so a
+later revert to English would pass; prune it soon. This applies to merge requests and direct branch pushes,
+including `release/2.0.0`; there is no branch-specific stale-entry release gate.
+Tests still reject new untracked English copies, untracked glossary drift,
+added/reintroduced baseline keys and ICU argument/tag mismatches. Strict/new
+namespaces still cannot have glossary exceptions. The first baseline introduction
+is bounded by the target-base catalogs.
+
+Developers can remove stale entries from both files whenever convenient:
+
+```sh
+cd frontend
+pnpm i18n:prune-baselines
+pnpm test src/tests/i18n/catalogGuards.test.ts src/tests/i18n/messages.test.tsx src/tests/i18n/pruneBaselines.test.ts
+```
+
+The command uses the same English-copy and glossary rules as the tests, removes
+only stale keys, preserves all five locale sets and sorted keys, and leaves
+catalogs untouched. A second run changes nothing. Review and commit the two
+baseline diffs on a normal developer branch. Do not regenerate baselines or add
+exceptions to make tests pass; pruning does not bless untracked debt.
 
 The monotonic test reads Git history locally, without network requests. GitLab
 frontend jobs use `GIT_DEPTH: "0"`. MR checks use
@@ -111,10 +129,10 @@ and approves translations in self-hosted Weblate. Translators follow
 
 **Where.** Project **1694.io** at <https://translate.2lovelaces.com/projects/1694-io/>:
 
-| Component | Files | Notes |
-| --- | --- | --- |
+| Component | Files                                      | Notes                                                                                                                             |
+| --------- | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
 | Interface | `frontend/messages/*.json`, base `en.json` | JSON nested structure; two-space indent, key order kept, final newline, as Prettier writes them. English is read-only in Weblate. |
-| Glossary | `frontend/messages/glossary/*.csv` | Shown beside every string that contains a term. Shares the Interface repository. |
+| Glossary  | `frontend/messages/glossary/*.csv`         | Shown beside every string that contains a term. Shares the Interface repository.                                                  |
 
 `known-english.json` and `known-glossary-drift.json` are not translation files;
 the component's language filter skips them.
@@ -134,6 +152,14 @@ with messages such as "Translate German (Weblate)". A maintainer merges after
 CI passes; the merge request goes through the same formatting, lint and message
 tests as any other. Switch the component's target branch to `main` when 2.0
 ships.
+
+**Catalog-only corrections are allowed.** Weblate writes the six catalogs, not
+`known-english.json` or `known-glossary-drift.json`. Translating tracked English
+debt or aligning a legacy glossary term passes the catalog tests without editing
+those baselines. Stale keys can be pruned later by a developer using
+`pnpm i18n:prune-baselines` as above. Do not add cleanup commits to
+`weblate/messages`: Weblate rebases and force-pushes that branch, discarding them.
+New untracked debt and growing baselines still fail.
 
 **Review.** Reviews are on. Anyone signed in can translate and suggest; the
 reviewer group for each language

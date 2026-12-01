@@ -9,8 +9,9 @@ export const useGetVoterGovActionsQuery = (
   page?: number,
   drep?: string,
   perPage?: number,
+  enabled = true,
 ) => {
-  const { data, isLoading } = useQuery<VoterGovActions>({
+  const query = useQuery<VoterGovActions>({
     queryKey: [
       QUERY_KEYS.getVoterGovActions,
       voterIdentity,
@@ -20,9 +21,16 @@ export const useGetVoterGovActionsQuery = (
     ],
     queryFn: ({ signal }) =>
       getVoterGovActions(voterIdentity, page, drep, perPage, signal),
-    enabled: !!voterIdentity,
+    enabled: !!voterIdentity && enabled,
+    retry: false,
     refetchOnWindowFocus: false,
   });
 
-  return { voterGovActions: data, isVoterGovActionsLoading: isLoading };
+  return {
+    voterGovActions: query.data,
+    isVoterGovActionsLoading: query.isLoading,
+    isVoterGovActionsFetching: query.isFetching,
+    voterGovActionsError: query.error,
+    retryVoterGovActions: query.refetch,
+  };
 };
