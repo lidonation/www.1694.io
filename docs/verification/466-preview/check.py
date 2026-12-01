@@ -17,6 +17,7 @@ class EvidencePackage(unittest.TestCase):
         self.assertEqual(self.evidence['schema'], '1694-337-evidence/1')
         self.assertEqual(self.evidence['ticket'], 337)
         cells = self.evidence['cells']
+        self.assertEqual(len(cells), 64)
         keys = [(c['id'], c['network']) for c in cells]
         self.assertEqual(len(keys), len(set(keys)))
         owned = [c for c in cells if c['id'] in OWNED and c['network'] == 'preview']
@@ -27,6 +28,12 @@ class EvidencePackage(unittest.TestCase):
         # These checks cannot become passes merely because this package validates.
         for c in owned:
             self.assertIn(c['status'], {'blocked', 'fail', 'not-run'})
+        # Outside-scope defaults must never stand in for another ticket's evidence.
+        for c in cells:
+            if c in owned:
+                continue
+            self.assertIn(c['status'], {'not-run', 'blocked'}, c['id'])
+            self.assertTrue(c['evidence'].startswith('Outside #466 scope'), c['id'])
         self.assertIsNone(self.evidence['builds']['mainnet'])
         self.assertEqual(self.evidence['builds']['preview'],
                          self.observations['provenance']['deploymentSha'])
@@ -37,6 +44,11 @@ class EvidencePackage(unittest.TestCase):
                          {'long', 'no-votes', 'recent', 'retired', 'metadata-failure'})
         for row in comparisons:
             self.assertTrue(row['castSetEqual'])
+            # A truncated page or one-sided difference must not pass as a match.
+            self.assertEqual(row['siteRowsFetched'], row['siteTotalItems'], row['role'])
+            self.assertEqual(row['siteCastRows'], row['govtoolCastRows'], row['role'])
+            self.assertEqual(row['siteOnly'], [], row['role'])
+            self.assertEqual(row['govtoolOnly'], [], row['role'])
             self.assertIsNone(row['totals'])
             self.assertEqual(row['totalsReason'], 'registration_unavailable')
 

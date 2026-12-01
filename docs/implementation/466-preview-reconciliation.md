@@ -74,7 +74,9 @@ received during the window. No future reread or automatic timer was promised.
 
 ## Review, checks and release notes
 
-Four evidence-package tests pass. A missing-owned-cell mutation is rejected.
+Four evidence-package tests pass. A missing-owned-cell mutation is rejected, and so
+are an outside-scope cell turned into a pass, a dropped recorder cell, a truncated
+vote page and a one-sided cast difference.
 The initial checker also detected five missing reused link cells before delivery;
 the retained matrix has all 24 unique kind/explorer pairs. The original HTML
 recorder was used to export all 64 cells, without modifying its code.
