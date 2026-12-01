@@ -26,6 +26,21 @@ const text = unsetIfEmpty(z.string().min(1));
  * it returned before. Unknown keys pass through.
  */
 export const envSchema = z.looseObject({
+  RUSTFS_ENDPOINT: unsetIfEmpty(z.url({ protocol: /^https?$/ })),
+  RUSTFS_BUCKET: unsetIfEmpty(
+    z.string().regex(/^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/),
+  ),
+  RUSTFS_ACCESS_KEY_ID: text,
+  RUSTFS_SECRET_ACCESS_KEY: text,
+  RUSTFS_REGION: text,
+  PUBLIC_API_ORIGIN: unsetIfEmpty(
+    z
+      .url({ protocol: /^https?$/ })
+      .refine(
+        (value) => new URL(value).origin === value,
+        'Expected an API origin without a path',
+      ),
+  ),
   NODE_ENV: text,
   PORT: port,
   DATABASE_HOST: text,

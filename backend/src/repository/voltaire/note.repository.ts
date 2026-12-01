@@ -1,4 +1,8 @@
 import { deleteNote } from 'src/note/note-deleter';
+import {
+  uploadReceipts,
+  uploadReceiptsByText,
+} from '../../attachment/upload-bindings';
 import { writeNote } from 'src/note/note-writer';
 import type { createNoteDto, UpdateNoteDto } from 'src/dto';
 import type { Signature } from 'src/entities/signatures.entity';
@@ -139,6 +143,13 @@ export class NoteRepository extends Repository<Note> {
         .limit(10)
         .getRawMany(),
     ]);
+    const uploads = await uploadReceiptsByText(
+      this.dataSource.manager,
+      notes.map((note) => Number(note.note_id)),
+      'note',
+    );
+    for (const note of notes)
+      note.uploads = uploads.get(Number(note.note_id)) ?? [];
     if (direction === 'ASC') notes.reverse();
     return { notes, total };
   }
@@ -161,7 +172,15 @@ export class NoteRepository extends Repository<Note> {
   }
 
   async findReadableById(id: number, reader: NoteReader) {
-    return this.readableQuery(reader).andWhere('note.id=:id', { id }).getOne();
+    const note = await this.readableQuery(reader)
+      .andWhere('note.id=:id', { id })
+      .getOne();
+    return note
+      ? {
+          ...note,
+          uploads: await uploadReceipts(this.dataSource.manager, id, 'note'),
+        }
+      : null;
   }
 
   async findById(id: number) {

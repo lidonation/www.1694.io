@@ -26,9 +26,11 @@ describe('CommentsController request validation', () => {
   const http = () => request(app.getHttpServer());
 
   beforeAll(async () => {
-    app = await createValidationTestApp(CommentsController, [
-      { provide: CommentsService, useValue: commentsService },
-    ]);
+    app = await createValidationTestApp(
+      CommentsController,
+      [{ provide: CommentsService, useValue: commentsService }],
+      { stakeKey: 'session-stake' },
+    );
   });
   afterAll(() => app.close());
   beforeEach(() => vi.clearAllMocks());
@@ -63,7 +65,7 @@ describe('CommentsController request validation', () => {
       7,
       'comment',
       'Agreed',
-      'stake_test1uq',
+      'session-stake',
       'note',
       3,
     );
@@ -92,7 +94,7 @@ describe('CommentsController request validation', () => {
       7,
       'note',
       'x',
-      'v',
+      'session-stake',
     );
     const res = await http()
       .post('/comments/7/note/remove')

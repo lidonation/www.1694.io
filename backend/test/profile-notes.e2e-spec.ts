@@ -95,12 +95,12 @@ describe('profile notes: SQL aggregates and real cookie sessions', () => {
       CREATE TYPE pg_temp.profile_parent AS ENUM ('note','comment');
       CREATE TEMP TABLE reaction (id int,"parentId" int,"parentEntity" pg_temp.profile_parent,type pg_temp.profile_reaction_type,"deletedAt" timestamp);
       CREATE TEMP TABLE comment (id int,"parentId" int,"parentEntity" pg_temp.profile_parent,"deletedAt" timestamp);
-      CREATE TEMP TABLE attachment (id int,parentid int,parententity text,"attachmentType" text,"deletedAt" timestamp);
+      CREATE TEMP TABLE attachment (id int,parentid int,parententity text,"attachmentType" text,"deletedAt" timestamp,"noteId" int,"commentId" int,"publicId" uuid,"originalName" text,"mediaType" text,"sizeBytes" int,"boundAt" timestamp);
       CREATE TEMP TABLE drep (id int,"createdAt" timestamptz,"updatedAt" timestamptz,"deletedAt" timestamptz);
       CREATE TEMP TABLE signature (id int,"drepId" int,"voterId" text,drep_bech32 text,"stakeKey" text,signature text,"signatureKey" text,"lastSignedIn" timestamptz,type text);
       CREATE TEMP TABLE dreps (drep_id text,hex text,metadata jsonb);
       CREATE TEMP TABLE drep_delegators (drep_id text,stake_address text,updated_at timestamptz);
-      CREATE TEMP TABLE note (id int,"drepId" int,"authorId" int,title text,content text,tag text,visibility text,"createdAt" timestamp,"updatedAt" timestamp,"deletedAt" timestamp);
+      CREATE TEMP TABLE note (id int,"drepId" int,"authorId" int,title text,content text,tag text,visibility text,"createdAt" timestamp,"updatedAt" timestamp,"deletedAt" timestamp,version int DEFAULT 1,"editedAt" timestamp,"publishedAt" timestamp,links jsonb DEFAULT '[]',attachments jsonb DEFAULT '[]');
     `);
     const repository = new NoteRepository(db);
     const service = new NoteService(
@@ -161,7 +161,7 @@ describe('profile notes: SQL aggregates and real cookie sessions', () => {
       (20,2,'B secret','hidden','delegators','2026-11-20','2026-11-20');
       INSERT INTO reaction VALUES (1,13,'note','rocket',null),(2,1,'note','like',null),(3,1,'comment','like',null),(4,15,'note','thumbsup',null),(5,1,'note','like',now());
       INSERT INTO comment VALUES (1,13,'note',null),(2,1,'comment',null),(3,2,'comment',null),(4,1,'note',null),(5,15,'note',null),(6,20,'note',null),(7,1,'note',now()),(8,7,'comment',null);
-      INSERT INTO attachment VALUES (1,1,'note','pdf',null),(2,1,'note','link',null),(3,1,'note','png',now()),(4,1,'comment','jpg',null);`);
+      INSERT INTO attachment (id,parentid,parententity,"attachmentType","deletedAt") VALUES (1,1,'note','pdf',null),(2,1,'note','link',null),(3,1,'note','png',now()),(4,1,'comment','jpg',null);`);
   };
   it.each([
     [undefined, 12, 1, 1],

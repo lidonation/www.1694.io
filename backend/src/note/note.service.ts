@@ -150,6 +150,8 @@ export class NoteService {
     const note = await this.noteRepository.write(session, noteDto);
     return {
       noteAdded: note.id,
+      attachments: note.attachments,
+      uploads: note.uploads,
       message: 'Note added successfully!',
       version: note.version,
     };

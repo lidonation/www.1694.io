@@ -1,3 +1,5 @@
+import { GuardedUploadsService } from './guarded-uploads.service';
+import { NotFoundException } from '@nestjs/common';
 import {
   describe,
   it,
@@ -19,18 +21,27 @@ import {
 describe('AttachmentController request validation', () => {
   let app: INestApplication;
   const attachmentService = {
-    getSingleAttachmentByName: vi.fn(async () => null),
-    insertAttachment: vi.fn(async () => ({ name: 'a.png' })),
     getAttachmentFromIPFS: vi.fn(async (_hash, res) => res.send('ok')),
     uploadAttachmentToIPFS: vi.fn(async () => ({ cid: 'bafy' })),
+  };
+  const guarded = {
+    upload: vi.fn(async () => ({ id: 1, publicId: 'a' })),
+    read: vi.fn(async () => {
+      throw new NotFoundException('Attachment not found');
+    }),
   };
   const http = () => request(app.getHttpServer());
   const png = Buffer.from('89504e470d0a1a0a', 'hex');
 
   beforeAll(async () => {
-    app = await createValidationTestApp(AttachmentController, [
-      { provide: AttachmentService, useValue: attachmentService },
-    ]);
+    app = await createValidationTestApp(
+      AttachmentController,
+      [
+        { provide: AttachmentService, useValue: attachmentService },
+        { provide: GuardedUploadsService, useValue: guarded },
+      ],
+      { stakeKey: 'session-stake' },
+    );
   });
   afterAll(() => app.close());
   beforeEach(() => vi.clearAllMocks());
@@ -45,11 +56,10 @@ describe('AttachmentController request validation', () => {
       .field('parentEntity', 'note')
       .field('parentId', 'null')
       .expect(201);
-    expect(attachmentService.insertAttachment).toHaveBeenCalledWith(
+    expect(guarded.upload).toHaveBeenCalledWith(
       expect.objectContaining({ originalname: 'a.png' }),
-      'image/png',
-      undefined,
-      'note',
+      'session-stake',
+      { parentId: undefined, parentEntity: 'note' },
     );
   });
 
@@ -63,11 +73,10 @@ describe('AttachmentController request validation', () => {
       .field('parentEntity', 'drep')
       .field('parentId', '12')
       .expect(201);
-    expect(attachmentService.insertAttachment).toHaveBeenCalledWith(
+    expect(guarded.upload).toHaveBeenCalledWith(
       expect.anything(),
-      'image/png',
-      12,
-      'drep',
+      'session-stake',
+      { parentId: 12, parentEntity: 'drep' },
     );
   });
 
@@ -77,7 +86,7 @@ describe('AttachmentController request validation', () => {
       .field('parentEntity', 'note')
       .expect(400);
     expectValidationError(res.body, 'body', 'attachment');
-    expect(attachmentService.insertAttachment).not.toHaveBeenCalled();
+    expect(guarded.upload).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -95,7 +104,7 @@ describe('AttachmentController request validation', () => {
       .field(field, value)
       .expect(400);
     expectValidationError(res.body, 'body', field);
-    expect(attachmentService.insertAttachment).not.toHaveBeenCalled();
+    expect(guarded.upload).not.toHaveBeenCalled();
   });
 
   it('POST /attachments/ipfs/add requires a file', async () => {
@@ -112,9 +121,7 @@ describe('AttachmentController request validation', () => {
 
   it('GET routes pass their names through', async () => {
     await http().get('/attachments/a.png').expect(404);
-    expect(attachmentService.getSingleAttachmentByName).toHaveBeenCalledWith(
-      'a.png',
-    );
+    expect(guarded.read).toHaveBeenCalledWith('a.png', undefined);
     await http().get('/attachments/ipfs/bafy').expect(200);
   });
 });

@@ -15,7 +15,7 @@ export const addAttachmentSchema = z.object({
     .transform((value) =>
       value && /^\d+$/.test(value) ? Number(value) : undefined,
     )
-    .pipe(z.number().int().nonnegative().optional()),
+    .pipe(z.number().int().nonnegative().max(2147483647).optional()),
   parentEntity: z.enum(['drep', 'note', 'comment']).optional(),
 });
 export type AddAttachmentInput = z.output<typeof addAttachmentSchema>;

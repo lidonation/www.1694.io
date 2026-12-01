@@ -1,3 +1,9 @@
+import { Readable } from 'node:stream';
+import { bindResponseUploads } from '../attachment/upload-bindings';
+import { GuardedUploads1796151000000 } from '../migrations/1796151000000-GuardedUploads';
+import { GuardedUploadsService } from '../attachment/guarded-uploads.service';
+import { UploadAccess } from '../attachment/upload-access';
+import { PrivateUploadStore } from '../attachment/private-upload.store';
 import 'reflect-metadata';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { DataSource } from 'typeorm';
@@ -43,6 +49,27 @@ describe.skipIf(!testDatabaseUrl)(
   () => {
     let db: DataSource, admin: DataSource, app: INestApplication;
     const schema = `delete_${randomUUID().replaceAll('-', '')}`;
+    const objects = new Map<string, Buffer>();
+    const store = {
+      put: (key: string, bytes: Buffer) => {
+        objects.set(key, bytes);
+        return Promise.resolve();
+      },
+      get: (key: string) => Promise.resolve(Readable.from(objects.get(key))),
+      remove: (key: string) => {
+        objects.delete(key);
+        return Promise.resolve();
+      },
+    };
+    const access = {
+      reader: (stake?: string) =>
+        Promise.resolve({
+          ownedDrepIds:
+            stake === 'stake1' ? [1] : stake === 'stake2' ? [2] : [],
+          delegatedDrepIds: [],
+          delegationCheckFailed: false,
+        }),
+    };
     const jwt = new JwtService({ secret: 'delete-test-only' });
     const cookie = (id: number) =>
       `${SESSION_COOKIE}=${jwt.sign({ sub: id, stakeKey: `stake${id}`, loginMethod: 'hot_wallet' }, { expiresIn: '1h' })}`;
@@ -77,13 +104,15 @@ describe.skipIf(!testDatabaseUrl)(
       await db.query(`CREATE TABLE drep (id serial PRIMARY KEY,"createdAt" timestamp DEFAULT now(),"updatedAt" timestamp DEFAULT now(),"deletedAt" timestamp);
       CREATE TABLE signature (id int PRIMARY KEY,"drepId" int,"voterId" text,drep_bech32 text,"stakeKey" text,signature text,"signatureKey" text,"lastSignedIn" timestamp,type text);
       CREATE TABLE note (id serial PRIMARY KEY,title text,content text,tag text,visibility text,"drepId" int,"authorId" int,"createdAt" timestamp DEFAULT now(),"updatedAt" timestamp DEFAULT now(),"deletedAt" timestamp,version int DEFAULT 1,"editedAt" timestamp,"publishedAt" timestamp,links jsonb DEFAULT '[]',attachments jsonb DEFAULT '[]');
-      CREATE TABLE comment (id serial PRIMARY KEY,"parentEntity" text,"parentId" int,"noteId" int REFERENCES note,"commentId" int REFERENCES comment,content text,voter text);
+      CREATE TABLE comment (id serial PRIMARY KEY,"parentEntity" text,"parentId" int,"noteId" int REFERENCES note,"commentId" int REFERENCES comment,content text,voter text,"deletedAt" timestamp,"createdAt" timestamp DEFAULT now());
       CREATE TABLE reaction (id serial PRIMARY KEY,"parentEntity" text,"parentId" int,"commentId" int REFERENCES comment);
       CREATE TABLE attachment (id serial PRIMARY KEY,parententity text,parentid int,"noteId" int REFERENCES note,"commentId" int REFERENCES comment,"drepId" int,name text,"url" bytea,"attachmentType" text,"createdAt" timestamp DEFAULT now(),"updatedAt" timestamp DEFAULT now(),"deletedAt" timestamp);
       CREATE TABLE notification (id serial PRIMARY KEY,title text,message text,type text,recipient text,"createdAt" timestamp DEFAULT now());
+      CREATE TABLE drep_delegators (drep_id text,stake_address text);
       CREATE TABLE note_publish_request (drep_id int,key text,note_id int,PRIMARY KEY(drep_id,key));`);
       const runner = db.createQueryRunner();
       await runner.connect();
+      await new GuardedUploads1796151000000().up(runner);
       await new NoteDeletionIntegrity1796160000000().up(runner);
       await runner.release();
       const service = new NoteService(new NoteRepository(db), null!, null!, {
@@ -92,6 +121,14 @@ describe.skipIf(!testDatabaseUrl)(
       const module = await Test.createTestingModule({
         controllers: [NoteController, AttachmentController],
         providers: [
+          {
+            provide: GuardedUploadsService,
+            useValue: new GuardedUploadsService(
+              db,
+              store as unknown as PrivateUploadStore,
+              access as UploadAccess,
+            ),
+          },
           JwtStrategy,
           {
             provide: ConfigService,
@@ -112,17 +149,24 @@ describe.skipIf(!testDatabaseUrl)(
       await app.init();
     });
     beforeEach(async () => {
-      await db.query(`TRUNCATE notification,attachment,reaction,comment,note,signature,drep,note_publish_request RESTART IDENTITY CASCADE;
+      objects.clear();
+      await db.query(`TRUNCATE upload_event,upload_object_delete, notification,attachment,reaction,comment,note,signature,drep,note_publish_request RESTART IDENTITY CASCADE;
       INSERT INTO drep(id) VALUES(1),(2);
       INSERT INTO signature(id,"drepId","voterId",drep_bech32,"stakeKey") VALUES(1,1,'voter1','drep1','stake1'),(2,2,'voter2','drep2','stake2'),(3,NULL,NULL,NULL,'stake3');
-      INSERT INTO note(id,title,content,visibility,"drepId","authorId",attachments) VALUES(1,'Private','Secret','myself',1,99,'[1,2]'),(2,'Other','Keep','everyone',1,1,'[]');
+      INSERT INTO note(id,title,content,visibility,"drepId","authorId",attachments) VALUES(1,'Private','Secret','myself',1,99,'[1]'),(2,'Other','Keep','everyone',1,1,'[]');
       INSERT INTO comment(id,"parentEntity","parentId") VALUES(10,'note',1),(11,'note',1),(12,'note',1),(13,'comment',10),(14,'comment',13),(20,'note',2);
       INSERT INTO reaction(id,"parentEntity","parentId") VALUES(1,'note',1),(2,'comment',10),(3,'comment',14),(4,'note',2);
       INSERT INTO attachment(id,parententity,parentid,name,url,"attachmentType") VALUES(1,'note',1,'one',decode('1234','hex'),'pdf'),(2,'drep',1,'two',decode('5678','hex'),'pdf'),(3,'comment',14,'reply',decode('abcd','hex'),'pdf'),(4,'note',2,'keep',decode('efab','hex'),'pdf');
+      UPDATE attachment SET "originalName"=name,"mediaType"='application/pdf',"sizeBytes"=2,
+       "noteId"=CASE WHEN parententity='note' THEN parentid END,
+       "commentId"=CASE WHEN parententity='comment' THEN parentid END,
+       "intendedNoteId"=CASE WHEN parententity='comment' THEN 1 END,
+       "boundAt"=CASE WHEN parententity IN ('note','comment') THEN now() END;
       INSERT INTO notification(id,title,message,type,recipient,"sourceNoteId") VALUES(1,'New Note','private','info','2',1),(2,'New Reply','reply','info','1',1),(3,'New Note','other','info','2',2),(4,'Proposal Vote','vote','info','1',NULL);
       INSERT INTO note_publish_request VALUES(1,'original-key',1);
       SELECT setval(pg_get_serial_sequence('notification','id'),4);
       SELECT setval(pg_get_serial_sequence('note','id'),2);
+      SELECT setval(pg_get_serial_sequence('attachment','id'),4);
       UPDATE note SET "createdAt"='2026-11-30 12:00:00'::timestamp+id*interval '1 second';`);
     });
     afterAll(async () => {
@@ -134,10 +178,16 @@ describe.skipIf(!testDatabaseUrl)(
       }
     });
     it('only profile owner deletes, including recursive children, bytes and notifications; unrelated data and receipts remain', async () => {
-      await http().get('/attachments/one').expect(200);
+      await http().get('/attachments/one').expect(404);
+      await http().get('/attachments/one').set('Cookie', cookie(1)).expect(200);
       await remove(1, 1).expect(204);
-      for (const table of ['note', 'comment', 'reaction', 'attachment'])
+      for (const table of ['note', 'comment', 'reaction'])
         expect(await db.query(`SELECT id FROM ${table}`)).toHaveLength(1);
+      // Legacy profile-only orphans stay stored but cannot be rendered or served.
+      expect(await db.query('SELECT id FROM attachment ORDER BY id')).toEqual([
+        { id: 2 },
+        { id: 4 },
+      ]);
       expect(await db.query('SELECT id FROM notification ORDER BY id')).toEqual(
         [{ id: 3 }, { id: 4 }],
       );
@@ -359,6 +409,7 @@ describe.skipIf(!testDatabaseUrl)(
     });
 
     it('response, reply and both reaction producers associate the actual note', async () => {
+      await db.query("UPDATE note SET visibility='everyone' WHERE id=1");
       const notifications = new NotificationsService(null!, null!, null!, db);
       const note = {
         id: 1,
@@ -370,7 +421,6 @@ describe.skipIf(!testDatabaseUrl)(
         updateTimestamp: () => Promise.resolve(),
       };
       const comments = {
-        createComment: () => Promise.resolve({ id: 40, createdAt: new Date() }),
         findById: () => Promise.resolve({ id: 14, voter: 'stake1' }),
       };
       const signatures = { findByStakeKey: () => Promise.resolve({ id: 1 }) };
@@ -379,6 +429,9 @@ describe.skipIf(!testDatabaseUrl)(
         notes as never,
         signatures as never,
         notifications,
+        db,
+        access as UploadAccess,
+        new ConfigService({}),
       );
       await responses.insertComment(1, 'note', 'Response', 'stake2', 'note', 1);
       await responses.insertComment(
@@ -422,14 +475,13 @@ describe.skipIf(!testDatabaseUrl)(
       const insert = (sql: string) => () =>
         db.query(sql).then(() => ({ id: 0, createdAt: new Date() }));
       const responses = new CommentsService(
-        {
-          createComment: insert(
-            `INSERT INTO comment ("parentEntity","parentId") VALUES('comment',14)`,
-          ),
-        } as never,
+        null!,
         notes as never,
         null!,
         null!,
+        db,
+        access as UploadAccess,
+        new ConfigService({}),
       );
       await expect(
         responses.insertComment(14, 'comment', 'Late', 'stake2', 'note', 1),
@@ -467,7 +519,8 @@ describe.skipIf(!testDatabaseUrl)(
         { id: 2 },
         { id: 4 },
       ]);
-      await http().get('/attachments/two').expect(200);
+      // An old profile-only row is retained but never made readable by a URL in another note.
+      await http().get('/attachments/two').set('Cookie', cookie(1)).expect(404);
     });
 
     it.each(['everyone', 'delegators', 'myself'])(
@@ -487,6 +540,56 @@ describe.skipIf(!testDatabaseUrl)(
       const before = await snapshot();
       await remove(1, 1).expect(404).expect(unavailable);
       expect(await snapshot()).toEqual(before);
+    });
+    it('accepts guarded pending uploads under the integrity trigger and removes bound/pending RustFS objects with the note', async () => {
+      await db.query("UPDATE note SET visibility='everyone' WHERE id=1");
+      const png = Buffer.from(
+        '89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000b49444154789c636000020000050001a5f645400000000049454e44ae426082',
+        'hex',
+      );
+      const upload = await http()
+        .post('/attachments/add')
+        .set('Cookie', cookie(1))
+        .attach('attachment', png, 'a.png')
+        .field('parentEntity', 'note')
+        .field('parentId', '1')
+        .expect(201);
+      const image = await http()
+        .post('/attachments/responses/1')
+        .set('Cookie', cookie(3))
+        .attach('attachment', png, 'a.png')
+        .expect(201);
+      await http()
+        .post('/notes/1/update')
+        .set('Cookie', cookie(1))
+        .send({ version: 1, attachments: [Number(upload.body.id)] })
+        .expect(201);
+      await db.query(
+        `INSERT INTO comment(id,"parentId","parentEntity",content,voter) VALUES(41,1,'note',$1,'stake3')`,
+        [image.body.url],
+      );
+      await db.transaction((manager) =>
+        bindResponseUploads(
+          manager,
+          41,
+          1,
+          'stake3',
+          String(image.body.url),
+          'https://api.1694.io',
+        ),
+      );
+      expect(objects.size).toBe(2);
+      await remove(1, 1).expect(204);
+      expect(
+        await db.query('SELECT id FROM attachment WHERE NOT legacy'),
+      ).toEqual([]);
+      const moduleUploads = new GuardedUploadsService(
+        db,
+        store as unknown as PrivateUploadStore,
+        access as UploadAccess,
+      );
+      await moduleUploads.cleanup();
+      expect(objects.size).toBe(0);
     });
   },
 );

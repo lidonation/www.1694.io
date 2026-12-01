@@ -157,3 +157,9 @@ Site claim SQL tests require a disposable PostgreSQL URL in
 `QUOTA_TEST_DB_URL`). Both packages exercise the same claim transaction.
 Historical import is operator-only: see the
 [site-event recovery runbook](../docs/implementation/446-site-event-recovery.md).
+
+## Note and response files
+
+Guarded files use a private RustFS bucket and are always served through the API.
+See the [upload contract, configuration and operator runbook](../docs/implementation/343-guarded-uploads.md).
+The profile IPFS workflow is unchanged.
