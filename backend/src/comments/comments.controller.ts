@@ -1,4 +1,14 @@
-import { Body, Controller, Get, Param, Post } from '@nestjs/common';
+import type { Request } from 'express';
+import { JwtAuthGuard } from '../auth/guards/jwt.guard';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Post,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
 import { CommentsService } from './comments.service';
 import { ZodValidationPipe } from 'src/common/validation';
 import {
@@ -23,35 +33,39 @@ export class CommentsController {
     return this.commentsService.getComments(parentId, parentEntity);
   }
 
+  @UseGuards(JwtAuthGuard)
   @Post(':parentId/:parentEntity/add')
   async insertComment(
     @Param(new ZodValidationPipe(commentParentParamsSchema))
     { parentId, parentEntity }: CommentParentParams,
     @Body(new ZodValidationPipe(addCommentSchema))
-    { comment, voter, rootEntity, rootEntityId }: AddCommentInput,
+    { comment, rootEntity, rootEntityId }: AddCommentInput,
+    @Req() req: Request & { user: { stakeKey: string } },
   ) {
     return this.commentsService.insertComment(
       parentId,
       parentEntity,
       comment,
-      voter,
+      req.user?.stakeKey,
       rootEntity,
       rootEntityId,
     );
   }
 
+  @UseGuards(JwtAuthGuard)
   @Post(':parentId/:parentEntity/remove')
   async removeComment(
     @Param(new ZodValidationPipe(commentParentParamsSchema))
     { parentId, parentEntity }: CommentParentParams,
     @Body(new ZodValidationPipe(removeCommentSchema))
-    { comment, voter }: RemoveCommentInput,
+    { comment }: RemoveCommentInput,
+    @Req() req: Request & { user: { stakeKey: string } },
   ) {
     return this.commentsService.removeComment(
       parentId,
       parentEntity,
       comment,
-      voter,
+      req.user?.stakeKey,
     );
   }
 }

@@ -74,6 +74,7 @@ describe('notes: real PostgreSQL policy and optional cookie sessions', () => {
       CREATE TEMP TABLE signature (id int,"drepId" int,"voterId" text,drep_bech32 text,"stakeKey" text,signature text,"signatureKey" text,"lastSignedIn" timestamptz,type text);
       CREATE TEMP TABLE dreps (drep_id text,hex text,metadata jsonb);
       CREATE TEMP TABLE drep_delegators (drep_id text,stake_address text,updated_at timestamptz);
+      CREATE TEMP TABLE attachment (id int,"noteId" int,"commentId" int,"publicId" uuid,"originalName" text,"mediaType" text,"sizeBytes" int,"boundAt" timestamp,"deletedAt" timestamp);
       CREATE TEMP TABLE note (id int,"drepId" int,"authorId" int,title text,content text,tag text,visibility text,"createdAt" timestamptz,"updatedAt" timestamptz,"deletedAt" timestamptz,version int DEFAULT 1,"editedAt" timestamp,"publishedAt" timestamp,links jsonb DEFAULT '[]',attachments jsonb DEFAULT '[]');
     `);
     const repository = new NoteRepository(db);

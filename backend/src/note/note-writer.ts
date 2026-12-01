@@ -1,3 +1,8 @@
+import {
+  checkNoteUploads,
+  bindNoteUploads,
+  uploadReceipts,
+} from '../attachment/upload-bindings';
 import { notePublicationNotification } from '../notifications/note-publication-notification';
 import {
   BadRequestException,
@@ -5,7 +10,7 @@ import {
   ForbiddenException,
   NotFoundException,
 } from '@nestjs/common';
-import type { DataSource, EntityManager } from 'typeorm';
+import type { DataSource } from 'typeorm';
 import type { Signature } from '../entities/signatures.entity';
 import type { createNoteDto, UpdateNoteDto } from '../dto/createNoteDto';
 
@@ -38,34 +43,6 @@ const conflict = (current: StoredNote | null) =>
     currentVersion: current?.version ?? null,
     current: current && !current.deletedAt ? noteResponse(current) : null,
   });
-
-async function checkAttachments(
-  manager: EntityManager,
-  ids: number[],
-  drepId: number,
-) {
-  if (!ids.length) return;
-  const rows = await manager.query<{ id: number }[]>(
-    `SELECT a.id FROM attachment a WHERE a.id=ANY($1::int[]) AND a."deletedAt" IS NULL AND (
-    (a.parententity='drep' AND a.parentid=$2) OR
-    (a.parententity='note' AND EXISTS (SELECT 1 FROM note n WHERE n.id=a.parentid AND n."drepId"=$2 AND n."deletedAt" IS NULL))) FOR SHARE OF a`,
-    [ids, drepId],
-  );
-  if (new Set(rows.map((row) => row.id)).size !== new Set(ids).size)
-    throw new BadRequestException({
-      statusCode: 400,
-      message:
-        'An attachment is unavailable or does not belong to your profile.',
-      issues: [
-        {
-          location: 'body',
-          path: 'attachments',
-          code: 'custom',
-          message: 'Choose files uploaded to your profile.',
-        },
-      ],
-    });
-}
 
 /** Locks claim + profile + note; retries, updates and notification creation commit together. */
 export async function writeNote(
@@ -127,11 +104,20 @@ export async function writeNote(
             [receipt.note_id],
           );
           if (!existing || existing.deletedAt) throw conflict(existing ?? null);
-          return existing;
+          return {
+            ...existing,
+            uploads: await uploadReceipts(manager, existing.id, 'note'),
+          };
         }
       }
       if (input.attachments)
-        await checkAttachments(manager, input.attachments, claim.drepId);
+        await checkNoteUploads(
+          manager,
+          input.attachments,
+          claim.drepId,
+          session.stakeKey,
+          noteId,
+        );
       const firstPublication =
         !current?.publishedAt &&
         ['everyone', 'delegators'].includes(
@@ -173,6 +159,7 @@ export async function writeNote(
           ],
         );
       }
+      await bindNoteUploads(manager, saved.attachments, saved.id);
       if (noteId === undefined) {
         await manager.query(
           'INSERT INTO note_publish_request(drep_id,key,note_id) VALUES ($1,$2,$3)',
@@ -197,7 +184,10 @@ export async function writeNote(
           ],
         );
       }
-      return saved;
+      return {
+        ...saved,
+        uploads: await uploadReceipts(manager, saved.id, 'note'),
+      };
     });
   } catch (caught) {
     const error: unknown = caught;

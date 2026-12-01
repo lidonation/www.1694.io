@@ -1,3 +1,4 @@
+import { GuardedUploadsService } from './guarded-uploads.service';
 import { Jimp, JimpMime } from 'jimp';
 import {
   afterAll,
@@ -48,6 +49,7 @@ beforeAll(async () => {
     imports: [JwtModule.register({ secret: 'profile-upload-test-secret' })],
     controllers: [AttachmentController],
     providers: [
+      { provide: GuardedUploadsService, useValue: {} },
       JwtStrategy,
       {
         provide: ConfigService,
