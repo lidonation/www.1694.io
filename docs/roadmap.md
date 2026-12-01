@@ -134,3 +134,11 @@ comparisons remain blocked. See [implementation record](implementation/320-gover
 ### Site-wide Timeline fields (#449)
 
 Implemented for release 2.0 review: shared vote status/rationale references, bounded note previews, nullable chain epoch and enriched bidirectional paging regression coverage. No UI or deployment. Full backend app/claim E2E baseline failures remain recorded in the [implementation record](implementation/449-activity-timeline-fields.md).
+
+### MUI Lab cleanup (#402)
+
+The rebuilt Timeline no longer uses Lab. Remove its unused dependency and locked
+package, retaining Material/Emotion for remaining legacy screens and the Lab
+import ban. Regression guards cover dependencies and source imports, including
+legacy-exempt files. Submitted for release/2.0.0 review; no deployment.
+See [implementation contract](implementation/402-remove-mui-lab.md).
