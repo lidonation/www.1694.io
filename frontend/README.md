@@ -557,3 +557,16 @@ build only with that same port and `VOTES_BROWSER_REUSE_BUILD=1`. No deployed
 API or chain service is contacted. Cypress must be installed (`pnpm exec cypress
 install`). This covers the Votes tab and shared Select in directory/delegators;
 it is not live-chain, native-speaker or native screen-reader acceptance.
+
+### Voter Impact browser acceptance
+
+`pnpm test:impact-browser` builds the production app and tests the real voter route
+with intercepted public API fixtures, at 320, 375, 768, 1024, 1280 and 1536 px in
+light and dark. It covers filtering/reload/back, loading and unavailable totals,
+automatic rows, initial/refresh failures, period/reference notices and recovery.
+Use `CYPRESS_BROWSER` for an installed Chrome executable or Cypress browser name.
+Native Enter dispatch includes the carriage-return text, matching the existing
+profile keyboard verifier; synthetic `.type` alone does not activate this button.
+For a previously built fixture app, both `IMPACT_BROWSER_REUSE_BUILD=1` and its
+original `IMPACT_BROWSER_PORT` are required. No deployed service is contacted.
+Live-chain and assistive-technology acceptance remain in #337/#465/#466.

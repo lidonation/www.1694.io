@@ -95,7 +95,9 @@ test('an Impact vote names and links the DRep and does not repeat the rationale'
     'href',
     '/dreps/drep1xyz',
   );
-  expect(screen.getByText('While delegated to Ada DRep')).toBeInTheDocument();
+  expect(
+    screen.getByText('While delegated to Ada DRep · Dates unconfirmed'),
+  ).toBeInTheDocument();
   expect(screen.getByRole('group', { name: 'Final tally' })).toHaveTextContent(
     '58.4% Yes · 41.6% No · no threshold for info actions',
   );

@@ -1,0 +1,52 @@
+.impact-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+}
+.impact-main,
+.impact-side {
+  display: contents;
+}
+.impact-by-drep {
+  order: 0;
+}
+.impact-types {
+  order: 1;
+  container-type: inline-size;
+}
+.impact-treasury {
+  order: 2;
+}
+.impact-votes {
+  order: 3;
+}
+.impact-sources {
+  order: 4;
+}
+.impact-type-row {
+  display: grid;
+  gap: 0.75rem;
+}
+@container (min-width: 600px) {
+  .impact-type-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr) auto;
+    align-items: center;
+  }
+}
+@media (min-width: 1024px) {
+  .impact-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem);
+    align-items: start;
+  }
+  .impact-main,
+  .impact-side {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 1.5rem;
+  }
+  .impact-main > *,
+  .impact-side > * {
+    order: initial;
+  }
+}

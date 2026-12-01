@@ -25,7 +25,8 @@
     "test:tallies-browser": "DEV_BROWSER_PATH=/en/dev/tallies DEV_BROWSER_SPEC=cypress/dev/tallies.cy.ts node scripts/test-feedback-browser.mjs",
     "test:timeline-browser": "node scripts/test-timeline-browser.mjs",
     "test:home-activity-browser": "node scripts/test-home-activity-browser.mjs",
-    "test:rationale-browser": "VOTES_BROWSER_RATIONALE=1 VOTES_BROWSER_SPEC=cypress/dev/rationale.cy.ts node scripts/test-votes-browser.mjs"
+    "test:rationale-browser": "VOTES_BROWSER_RATIONALE=1 VOTES_BROWSER_SPEC=cypress/dev/rationale.cy.ts node scripts/test-votes-browser.mjs",
+    "test:impact-browser": "node scripts/test-impact-browser.mjs"
   },
   "dependencies": {
     "@emotion/cache": "11.14.0",
