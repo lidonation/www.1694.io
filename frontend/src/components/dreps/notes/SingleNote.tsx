@@ -1,7 +1,7 @@
 'use client';
 import { NoteEditedDate } from './NoteEditedDate';
 import { DateValue } from '@/components/formatting/Values';
-import React, { memo, useMemo, useState } from 'react';
+import React, { memo, useState } from 'react';
 import { Chip, Typography } from '@mui/material';
 import Button from '@/components/atoms/Button';
 import { postAddReaction } from '@/services/requests/postAddReaction';
@@ -12,9 +12,8 @@ import { SubmitHandler, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { postAddComment } from '@/services/requests/postAddComment';
 import { useGetSingleNoteQuery } from '@/hooks/useGetSingleNoteQuery';
-import { processContent } from '@/lib/ContentProcessor/processContent';
 import MarkdownEditor from '@/components/atoms/MarkdownEditor';
-import DisplayParsedContent from '@/components/atoms/DisplayParsedContent';
+import UserMarkdown from '@/components/atoms/UserMarkdown';
 import { ModalType, useModals } from '@/context/globalContext';
 import { summarizeReactions } from '@/lib/reactions';
 
@@ -198,11 +197,6 @@ const SingleNote = ({
     }
   };
 
-  const noteContent = useMemo(
-    () => processContent(note.note_content),
-    [note.note_content],
-  );
-
   const reactionIcons = {
     like: '/svgs/reactions/heart.svg',
     thumbsup: '/svgs/reactions/thumb-up.svg',
@@ -219,10 +213,12 @@ const SingleNote = ({
   return (
     <div className="flex flex-col gap-3 rounded-xl bg-white/70 shadow-md">
       <div className="flex flex-col gap-3 p-5">
-        <Typography className="font-black" variant="h5">
+        <Typography className="font-black" component="h2" variant="h5">
           {note.note_title}
         </Typography>
-        {!!noteContent && <DisplayParsedContent content={noteContent} />}
+        {typeof note.note_content === 'string' && note.note_content && (
+          <UserMarkdown source={note.note_content} />
+        )}
         {!!note.note_note_tag && (
           <div className="flex flex-col gap-1">
             <p className="text-sm">Tags</p>

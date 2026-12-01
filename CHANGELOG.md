@@ -37,6 +37,8 @@ changes.
 
 ### Fixed
 
+- Render note, response and budget proposal comment Markdown through one sanitised allow-list, including editor Preview. Unsupported markup and unverified image addresses stay as text (#344).
+
 - Guard note responses and reactions with session identity and live note visibility; add author-only id removal, flat reply paging, technical abuse limits and one-time ties of the writer's own guarded response uploads (#342).
 
 - Guard note and response uploads with session ownership, content and size limits, one-time ties, shared quotas, private RustFS storage and note-scoped API streaming; preserve legacy API addresses and retry object cleanup (#343).

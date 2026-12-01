@@ -2,6 +2,7 @@ import { test, expect, vi } from 'vitest';
 import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { useForm } from 'react-hook-form';
+import { NextIntlClientProvider } from 'next-intl';
 import MarkdownEditor from '@/components/atoms/MarkdownEditor';
 
 vi.mock('@/context/globalContext', () => ({
@@ -26,8 +27,20 @@ function EditorHarness() {
   );
 }
 
+function renderEditor() {
+  return render(
+    <NextIntlClientProvider
+      locale="en"
+      timeZone="UTC"
+      messages={{ ui: { opensInNewTab: 'opens in a new tab' } }}
+    >
+      <EditorHarness />
+    </NextIntlClientProvider>,
+  );
+}
+
 test('live note formatting, preview and attachment links do not depend on a removed editor stack', async () => {
-  render(<EditorHarness />);
+  renderEditor();
   const textarea = screen.getByPlaceholderText('Write your note here...');
   fireEvent.click(screen.getByAltText('Bold img'));
   expect(textarea).toHaveValue('**Bold Text**');
@@ -48,5 +61,30 @@ test('live note formatting, preview and attachment links do not depend on a remo
     expect(screen.getByPlaceholderText('Write your note here...')).toHaveValue(
       '**Bold Text**[Reference](https://example.test/reference)',
     ),
+  );
+});
+
+test('Preview uses the same ranked headings and literal fallbacks without changing the draft', () => {
+  renderEditor();
+  const source =
+    '## Decision\n\n#### Context\n\n<b>raw</b>\n\n![chart](https://images.example.test/chart.png)';
+  fireEvent.change(screen.getByPlaceholderText('Write your note here...'), {
+    target: { value: source },
+  });
+  fireEvent.click(screen.getByText('Preview'));
+  expect(screen.getByRole('heading', { level: 4 })).toHaveTextContent(
+    'Decision',
+  );
+  expect(screen.getByRole('heading', { level: 5 })).toHaveTextContent(
+    'Context',
+  );
+  expect(screen.getByText('<b>raw</b>')).toBeInTheDocument();
+  expect(
+    screen.getByText('![chart](https://images.example.test/chart.png)'),
+  ).toBeInTheDocument();
+  expect(screen.queryByRole('img', { name: 'chart' })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByText('Write'));
+  expect(screen.getByPlaceholderText('Write your note here...')).toHaveValue(
+    source,
   );
 });

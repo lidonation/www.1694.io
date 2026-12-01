@@ -1,6 +1,6 @@
 'use client';
 import { DateValue } from '@/components/formatting/Values';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { summarizeReactions } from '@/lib/reactions';
 import { Typography } from '@mui/material';
 import { useForm } from 'react-hook-form';
@@ -11,9 +11,8 @@ import { postAddComment } from '@/services/requests/postAddComment';
 import { convertString } from '@/lib';
 import { postRemoveReaction } from '@/services/requests/postRemoveReaction';
 import { postAddReaction } from '@/services/requests/postAddReaction';
-import { processContent } from '@/lib/ContentProcessor/processContent';
 import MarkdownEditor from '@/components/atoms/MarkdownEditor';
-import DisplayParsedContent from '@/components/atoms/DisplayParsedContent';
+import UserMarkdown from '@/components/atoms/UserMarkdown';
 
 type CommentProps = {
   parentNoteId: number;
@@ -64,10 +63,6 @@ const Comment: React.FC<CommentProps> = ({
   const [isHighlighted, setIsHighlighted] = useState(!!latestComment);
   const [currentLatestComment, setCurrentLatestComment] =
     useState(latestComment);
-  const commentContent = useMemo(
-    () => processContent(comment.content),
-    [comment.content],
-  );
 
   useEffect(() => {
     if (currentLatestComment) {
@@ -184,7 +179,11 @@ const Comment: React.FC<CommentProps> = ({
       }`}
     >
       <div className="flex items-center gap-4">
-        <Typography className="font-bold underline" variant="subtitle1">
+        <Typography
+          className="font-bold underline"
+          component="p"
+          variant="subtitle1"
+        >
           {convertString(comment.voter, true)}
         </Typography>
         <div className="bg-extra_gray flex items-center gap-2 rounded px-2">
@@ -195,7 +194,9 @@ const Comment: React.FC<CommentProps> = ({
         </div>
       </div>
 
-      {!!commentContent && <DisplayParsedContent content={commentContent} />}
+      {typeof comment.content === 'string' && comment.content && (
+        <UserMarkdown source={comment.content} />
+      )}
 
       <div className="flex flex-col justify-start gap-3 md:flex-row md:gap-5">
         {!isReplying && (

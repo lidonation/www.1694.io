@@ -2,9 +2,7 @@
 import React, { useState } from 'react';
 import TextEditOptions from '../molecules/TextEditOptions';
 import { Controller } from 'react-hook-form';
-import { Typography } from '@mui/material';
-import { marked } from 'marked';
-import { processContent } from '@/lib/ContentProcessor/processContent';
+import UserMarkdown from './UserMarkdown';
 import { useWallet } from '@/context/globalContext';
 
 type MarkdownEditorProps = {
@@ -23,7 +21,6 @@ const MarkdownEditor = ({ control, errors, name }: MarkdownEditorProps) => {
       name={name}
       control={control}
       render={({ field }) => {
-        const parts = processContent(field.value);
         return (
           <div className="flex flex-col">
             <div className="flex flex-row items-center justify-between rounded-t-xl border-t border-r border-l bg-slate-50 py-1">
@@ -63,22 +60,9 @@ const MarkdownEditor = ({ control, errors, name }: MarkdownEditorProps) => {
               />
             ) : (
               <div className="min-h-40 w-full overflow-auto rounded-b-xl border p-2">
-                {parts &&
-                  parts.map((item, index) => {
-                    if (typeof item === 'string') {
-                      return (
-                        <Typography
-                          key={index}
-                          dangerouslySetInnerHTML={{
-                            __html: marked.parse(item),
-                          }}
-                        />
-                      );
-                    } else if (React.isValidElement(item)) {
-                      return React.cloneElement(item, { key: index });
-                    }
-                    return null;
-                  })}
+                <UserMarkdown
+                  source={typeof field.value === 'string' ? field.value : ''}
+                />
               </div>
             )}
             {errors[name] && (
