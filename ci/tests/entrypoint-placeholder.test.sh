@@ -122,6 +122,16 @@ for shell in $TEST_SHELLS; do
   else
     check "$shell" 0 "no placeholder token survives"
   fi
+
+  # Files without a token are left alone. Rewriting all of .next once per key
+  # (sed -i swaps the inode) kept a CPU-limited pod past its liveness window.
+  setup_tree
+  printf 'const plain = "no tokens here";\n' > "$tmp/tree/chunk.js"
+  inode_before=$(ls -i "$tmp/tree/chunk.js" | awk '{ print $1 }')
+  run_entrypoint "$shell" 0 > /dev/null
+  inode_after=$(ls -i "$tmp/tree/chunk.js" | awk '{ print $1 }')
+  check "$shell" "$([ "$inode_before" = "$inode_after" ] && echo 0 || echo 1)" \
+    "files without placeholders are not rewritten"
   if grep -q "PRIVATE_VALUE\|secret-NEXT_PUBLIC_marker" "$tmp/report"; then
     check "$shell" 1 "non-NEXT_PUBLIC keys and values stay out of substitution logs"
   else

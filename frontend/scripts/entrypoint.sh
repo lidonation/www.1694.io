@@ -12,9 +12,14 @@ set -e
 # APP_ROOT overrides the scan root in tests (default /app/.next).
 APP_ROOT="${APP_ROOT:-/app/.next}"
 
-# Get NEXT_PUBLIC_ variables sorted by key length descending. Match the key,
-# not arbitrary values containing NEXT_PUBLIC_, so unrelated environment
-# values never enter substitution logs.
+# One sed program for every key, applied once to each file that carries a
+# token. Rewriting the whole tree once per key outran the liveness probe on a
+# CPU-limited pod. Keys sorted by length descending so a shorter key never
+# claims part of a longer one. Match the key, not arbitrary values containing
+# NEXT_PUBLIC_, so unrelated environment values never enter substitution logs.
+sed_program=$(mktemp)
+trap 'rm -f "$sed_program"' EXIT
+
 printenv | grep '^NEXT_PUBLIC_[A-Za-z0-9_]*=' | awk -F= '{ print length($1), $0 }' | sort -rn | cut -d' ' -f2- | while IFS='=' read -r key value; do
   if [ -n "$key" ] && [ -z "$value" ]; then
     echo "ERROR: $key is set but empty; refusing to ship its placeholder." >&2
@@ -28,21 +33,27 @@ printenv | grep '^NEXT_PUBLIC_[A-Za-z0-9_]*=' | awk -F= '{ print length($1), $0 
     printf 'Replacing %s...\n' "$key"
 
     # Delimited token first: unanchored, so it matches inside a longer
-    # string (the concatenated-URL case). The __ delimiters are what keep
-    # the match unmistakable, the job the quotes used to do.
-    # Keep all replacements in one tree scan per key. Legacy bare
-    # placeholders support images built before the template switch; remove
-    # those two expressions once every running image carries delimited tokens.
-    find "$APP_ROOT"/ -type f -exec sed -i \
-      -e "s|__${key}__|$safe_value|g" \
-      -e "s|\"$key\"|\"$safe_value\"|g" \
-      -e "s|'$key'|'$safe_value'|g" {} +
+    # string (the concatenated-URL case). Legacy bare placeholders support
+    # images built before the template switch; drop those two expressions
+    # once every running image carries delimited tokens.
+    printf '%s\n' \
+      "s|__${key}__|$safe_value|g" \
+      "s|\"$key\"|\"$safe_value\"|g" \
+      "s|'$key'|'$safe_value'|g" >> "$sed_program"
   fi
 done
 
+placeholder_pattern="__NEXT_PUBLIC_[A-Za-z0-9_]+__|\"NEXT_PUBLIC_[A-Za-z0-9_]+\"|'NEXT_PUBLIC_[A-Za-z0-9_]+'"
+
+if [ -s "$sed_program" ]; then
+  grep -rlE "$placeholder_pattern" "$APP_ROOT"/ | while IFS= read -r file; do
+    sed -i -f "$sed_program" "$file"
+  done
+fi
+rm -f "$sed_program"
+
 # A key missing from the runtime environment never enters the loop above.
 # Refuse to start if its build token remains, instead of serving broken links.
-placeholder_pattern="__NEXT_PUBLIC_[A-Za-z0-9_]+__|\"NEXT_PUBLIC_[A-Za-z0-9_]+\"|'NEXT_PUBLIC_[A-Za-z0-9_]+'"
 unresolved_file=$(find "$APP_ROOT"/ -type f -exec grep -lE "$placeholder_pattern" {} + 2>/dev/null | head -n 1)
 if [ -n "$unresolved_file" ]; then
   unresolved_token=$(grep -Eo "$placeholder_pattern" "$unresolved_file" | head -n 1)
