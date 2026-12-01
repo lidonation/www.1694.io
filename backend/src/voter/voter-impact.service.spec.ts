@@ -17,10 +17,16 @@ function fixture() {
     getStakeAddressInfo: vi.fn().mockResolvedValue({ drep_id: null }),
     getLatestBlock: vi.fn().mockResolvedValue({ epoch: 20 }),
   };
+  const history = { load: vi.fn().mockResolvedValue(null) };
   return {
+    history,
     query,
     chain,
-    service: new VoterService({ query } as never, chain as never),
+    service: new VoterService(
+      { query } as never,
+      chain as never,
+      history as never,
+    ),
   };
 }
 describe('impact API', () => {
@@ -104,5 +110,34 @@ describe('impact API', () => {
     await expect(
       service.getGovActions('drep1example', 1, 6),
     ).rejects.toMatchObject({ status: 503 });
+  });
+});
+
+describe('complete impact history contract', () => {
+  it('returns never_delegated only for a successful complete empty chain history', async () => {
+    const { service, history } = fixture();
+    history.load.mockResolvedValue([]);
+    expect(
+      await service.getGovActions('stake_test1address', 1, 6),
+    ).toMatchObject({
+      history: { coverage: 'complete', state: 'never_delegated', reason: null },
+      periods: [],
+    });
+  });
+  it('keeps observed delegation evidence, never never_delegated, when the complete source is unavailable', async () => {
+    const { service, history, chain } = fixture();
+    chain.getStakeAddressInfo.mockResolvedValue({
+      drep_id: 'drep_always_abstain',
+    });
+    history.load.mockResolvedValue(null);
+    expect(
+      await service.getGovActions('stake_test1address', 1, 6),
+    ).toMatchObject({
+      history: {
+        coverage: 'observed',
+        state: 'delegated',
+        reason: 'historical_coverage_unverified',
+      },
+    });
   });
 });

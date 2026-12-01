@@ -160,3 +160,70 @@ preview and mainnet, both normal and preserved Secret paths. Kubernetes lookup
 is replaced only in the throwaway test chart with dummy release-owned Secrets;
 real ownership checks and filtering are retained. A live rollout is still required
 for issue completion; offline fixtures do not establish deployed pod state.
+
+## Per-address vote delegation history (#455)
+
+This is an explicit, narrow exception to spec 03's removal of direct db-sync.
+The optional API reader never repurposes the application's default DataSource.
+The bundled Koios OpenAPI account_updates/account_update_history can identify a
+DRep delegation transaction but do not expose its target or certificate index.
+No compatible, complete native gateway endpoint was verified. The legacy
+getVoterDelegationHistory query also drops repeated targets and cannot be reused.
+#441's DRep alias normalization is reused; #445's indexer rows lack the source
+certificate order/retention proof necessary for a complete-address receipt.
+
+### Configuration and acceptance
+
+Set these only through the backend's normal environment-scoped secret input:
+
+- `VOTER_HISTORY_DBSYNC_URL`: PostgreSQL URL for a dedicated read-only db-sync role.
+  Permit SELECT on meta, block, tx, stake_address, delegation_vote,
+  stake_deregistration and drep_hash. Configure verified TLS where needed. Never
+  expose this URL to the frontend or log it. Do not copy the application DB URL.
+- `VOTER_HISTORY_NETWORK`: preview or mainnet; must match `CARDANO_NETWORK` and
+  db-sync's meta.network_name. A mismatch refuses complete-history reads.
+- `VOTER_HISTORY_DBSYNC_COMPLETE=true`: explicit operator attestation, only after
+  verifying full unpruned vote-delegation/deregistration history, no source
+  address/certificate filtering, correct Conway schema and ongoing rollback
+  handling. Schema access and an empty query alone do not establish completeness.
+  Missing/false keeps the feature disabled and history unknown.
+
+Migrate the application database before rollout (VoterChainHistory1796050000000).
+Keep the source gate off until both-network source retention is verified. Run
+manual app-preview only after review, then record actual Preview addresses for
+human → automatic → human → deregistration, repeat/same-transaction certificates,
+and a known never-delegated address. No Preview addresses or live databases were
+checked in this implementation. Fixtures are not live source acceptance.
+Production promotion and deployment remain human-operated. Disabling the gate
+immediately stops use of complete receipts; it does not delete stored evidence.
+
+### Cost and freshness
+
+A cold address uses a separate pool (maximum two connections; connection/acquire
+wait 1s), one read-only repeatable-read transaction, one tip query and 1–21
+keyset pages of up to 500 certificates. 10,000 certificates is the hard history
+limit; the extra page establishes exhaustion. Every SQL statement gets the
+remaining 5s snapshot budget, with no retries. Transaction setup/cleanup and
+application DB work are additional; this is not a 5s whole-HTTP latency claim.
+The source tip must be no more than 120s old or 60s ahead of the server clock.
+No era cutoff, target deduplication or synthetic deregistration is applied.
+
+Local persistence is one atomic receipt-and-certificate replacement under an
+address/network advisory lock. It uses a delete (cascading old certificates),
+receipt insert, and one JSONB bulk certificate insert, never one query per row.
+A warm request reads the receipt/certificates in one local query, in addition to
+existing current-delegation/vote/tally reads. Receipts expire after 60s: this also
+discovers same-target redelegations and source rollbacks that a current-target
+comparison alone cannot detect. Changed current targets refresh immediately;
+source/current disagreement, unavailable current provider, malformed/partial
+pages, timeout and failed writes return unknown rather than never_delegated.
+The source snapshot is complete through its recorded block, not an assertion
+that the chain cannot change during the receipt's bounded freshness window.
+At most 32 address reads are active per API process; identical pending reads
+coalesce, pool waits are bounded, and excess reads return unknown. No all-chain
+backfill or new scheduled/indexer job is installed.
+
+A deregistration closes the preceding period but is not itself a delegation
+period: A → Abstain → B → deregistration produces four certificate rows and
+three delegation periods. Same-block voting placement retains the existing
+conservative slot-boundary exclusions. Unknown open ends remain unusable.

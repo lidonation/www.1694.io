@@ -1,3 +1,5 @@
+import { ChainHistoryStore } from './chain-history-store';
+import { ChainHistorySource } from './chain-history-source';
 import { Module } from '@nestjs/common';
 import { VoterService } from './voter.service';
 import { VoterController } from './voter.controller';
@@ -6,7 +8,7 @@ import { BlockfrostModule } from '../blockfrost/blockfrost.module';
 @Module({
   imports: [BlockfrostModule],
   controllers: [VoterController],
-  providers: [VoterService],
+  providers: [VoterService, ChainHistorySource, ChainHistoryStore],
   exports: [VoterService],
 })
 export class VoterModule {}
