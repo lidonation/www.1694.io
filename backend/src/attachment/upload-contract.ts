@@ -21,6 +21,7 @@ export interface UploadReceipt {
   url: string;
   mediaType: UploadMime;
   sizeBytes: number;
+  legacyUrl?: string;
 }
 const uuid =
   '[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}';
@@ -30,6 +31,21 @@ export const uploadPath = (publicId: string) => {
   if (!isUploadId(publicId)) throw new Error('Invalid upload id');
   return `${UPLOAD_API_PATH}${publicId}`;
 };
+export function legacyUploadPath(name: string): string | undefined {
+  if (
+    !name ||
+    name.length > 512 ||
+    name === '.' ||
+    name === '..' ||
+    /[/\\]/.test(name)
+  )
+    return;
+  try {
+    return `/attachments/${encodeURIComponent(name)}`;
+  } catch {
+    return undefined;
+  }
+}
 /** The configured API origin is trusted; a document's location/referrer is not. */
 export function isUploadAddress(address: string, apiOrigin: string): boolean {
   try {

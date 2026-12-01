@@ -141,6 +141,30 @@ test('each text displays only its own guarded image receipts, never name-based a
   expect(userMarkdownPlainText(`![a](${first.url})`, [first])).toBe('a');
 });
 
+test('resolves a verified legacy alias to the same guarded file', () => {
+  const publicId = '2eb039fd-bef9-4ca4-8229-34fb621ce3d2';
+  const url = uploadPath(publicId);
+  const renderUpload = {
+    id: 1,
+    publicId,
+    url,
+    mediaType: 'image/png' as const,
+    name: 'chart copy.png',
+    sizeBytes: 32,
+    legacyUrl: '/attachments/chart%20copy.png',
+  };
+  render(
+    <UserMarkdown
+      source={`![old](${renderUpload.legacyUrl})`}
+      uploads={[renderUpload]}
+    />,
+  );
+  expect(screen.getByRole('img', { name: 'old' })).toHaveAttribute(
+    'src',
+    new URL(url, UPLOAD_DEFAULT_API_ORIGIN).href,
+  );
+});
+
 test('marks HTTPS links as new-tab navigation and keeps other destinations literal', () => {
   const denied = [
     '[insecure](http://example.test)',

@@ -4,6 +4,8 @@ import { unified, type Plugin } from 'unified';
 import { urls } from '@/constants/urls';
 import {
   isUploadAddress,
+  isUploadId,
+  legacyUploadPath,
   uploadPath,
   UPLOAD_DEFAULT_API_ORIGIN,
   UPLOAD_MIMES,
@@ -36,7 +38,7 @@ export function userMarkdownImageResolver(
   const base = httpsDestination(
     urls.baseServerUrl || UPLOAD_DEFAULT_API_ORIGIN,
   );
-  const allowed = new Set<string>();
+  const allowed = new Map<string, string>();
   if (base && Array.isArray(uploads)) {
     for (const receipt of uploads) {
       if (
@@ -44,19 +46,22 @@ export function userMarkdownImageResolver(
         !Number.isSafeInteger(receipt.id) ||
         receipt.id < 1 ||
         typeof receipt.publicId !== 'string' ||
-        typeof receipt.url !== 'string' ||
+        !isUploadId(receipt.publicId) ||
+        receipt.url !== uploadPath(receipt.publicId) ||
+        !isUploadAddress(receipt.url, base) ||
         !UPLOAD_MIMES.some(
           (mime) => mime.startsWith('image/') && mime === receipt.mediaType,
-        ) ||
-        !isUploadAddress(receipt.url, base)
+        )
       )
         continue;
-      try {
-        if (receipt.url === uploadPath(receipt.publicId)) {
-          allowed.add(new URL(receipt.url, base).href);
-        }
-      } catch {
-        // A malformed receipt never authorizes a request.
+      const address = new URL(receipt.url, base).href;
+      allowed.set(address, address);
+      if (
+        typeof receipt.legacyUrl === 'string' &&
+        typeof receipt.name === 'string' &&
+        receipt.legacyUrl === legacyUploadPath(receipt.name)
+      ) {
+        allowed.set(new URL(receipt.legacyUrl, base).href, address);
       }
     }
   }
@@ -69,8 +74,7 @@ export function userMarkdownImageResolver(
     )
       return;
     try {
-      const address = new URL(src, base).href;
-      if (allowed.has(address)) return address;
+      return allowed.get(new URL(src, base).href);
     } catch {
       return undefined;
     }
