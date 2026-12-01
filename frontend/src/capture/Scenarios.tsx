@@ -10,6 +10,7 @@ import { openPreferences } from '@/components/preferences/dialogState';
 import { externalConfig } from '@/lib/external/config';
 import type { GovernanceReference } from '@/lib/governanceReference.types';
 import type { BodyTally } from '../../types/governance-tally';
+import type { GovernanceTallyRowsProps } from '@/components/governance/governanceTally.types';
 import { OwnershipGallery } from '@/app/[locale]/dev/ownership/OwnershipGallery';
 import DelegationGallery from '@/app/[locale]/dev/delegation/page.dev';
 import TalliesPage from '@/app/[locale]/dev/tallies/page.dev';
@@ -200,23 +201,16 @@ export function CaptureScenarios({ scenario }: { scenario: string }) {
       seatedAbstain: null,
       availability: [],
     };
-    const tally = {
-      votingBodies: ['spo'] as const,
+    const tally: GovernanceTallyRowsProps['tally'] = {
+      votingBodies: ['spo'],
       tallies: [unavailable],
-      tallyState: 'open' as const,
+      tallyState: 'open',
       bootstrapPhase: false,
     };
     content = (
       <>
-        <GovernanceTallyRows
-          tally={{ ...tally, votingBodies: ['spo'] }}
-          onRetry={() => {}}
-        />
-        <GovernanceTallyRows
-          tally={{ ...tally, votingBodies: ['spo'] }}
-          onRetry={() => {}}
-          checking
-        />
+        <GovernanceTallyRows tally={tally} onRetry={() => {}} />
+        <GovernanceTallyRows tally={tally} onRetry={() => {}} checking />
         <TalliesPage />
       </>
     );

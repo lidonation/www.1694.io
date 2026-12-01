@@ -597,7 +597,8 @@ weblate_screenshots:
   dependencies: []
   needs: [build_frontend]
   resource_group: weblate-interface-screenshots
-  timeout: 45m
+  # A first upload can wait out Weblate's per-user hourly API limit.
+  timeout: 2h
   variables:
     GIT_DEPTH: "0"
     WEBLATE_API_URL: https://translate.2lovelaces.com/api/
