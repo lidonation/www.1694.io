@@ -10,6 +10,7 @@ import { ConfigService } from '@nestjs/config';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource, EntityManager } from 'typeorm';
+import { SOURCE_CEILING, SOURCE_TOO_LONG } from './source-ceiling';
 import { ReactionTypeName } from '../entities/reaction.entity';
 import { NoteService } from '../note/note.service';
 import { getNoteReadDecision } from '../note/note-visibility';
@@ -227,10 +228,8 @@ export class InteractionService {
     this.actor(stakeKey);
     if (typeof content !== 'string' || !content.trim())
       throw new BadRequestException('Write a response before sending.');
-    if (content.length > 50000)
-      throw new PayloadTooLargeException(
-        'This response is too long to send. The most the server accepts is 50,000 characters.',
-      );
+    if (content.length > SOURCE_CEILING)
+      throw new PayloadTooLargeException(SOURCE_TOO_LONG);
     return this.db.transaction(async (manager) => {
       const { note, parent } = await this.access(
         manager,
