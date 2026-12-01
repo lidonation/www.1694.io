@@ -1,3 +1,4 @@
+import { bech32 } from 'bech32';
 import { GovtoolSessionService } from '../auth/govtool-session.service';
 import {
   describe,
@@ -17,6 +18,8 @@ import {
   expectValidationError,
 } from '../../test/helpers/validation-test-app';
 
+const owner = bech32.encode('drep', bech32.toWords(Buffer.alloc(28, 2)));
+
 describe('ActionsProposalsController request validation', () => {
   let app: INestApplication;
   const service = {
@@ -34,7 +37,7 @@ describe('ActionsProposalsController request validation', () => {
         provide: GovtoolSessionService,
         useValue: {
           resolve: async () => ({
-            ownedDrepId: 'drep-test',
+            ownedDrepId: owner,
             govTool: { accessToken: 'server-credential' },
           }),
         },
@@ -108,6 +111,32 @@ describe('ActionsProposalsController request validation', () => {
       { data },
       'Bearer server-credential',
     );
+  });
+
+  it('POST /actions-proposals/poll/votes accepts the proven Owner in hex form', async () => {
+    const data = {
+      bd_poll_id: '1',
+      vote_result: true,
+      drep_id: Buffer.alloc(28, 2).toString('hex'),
+    };
+    await http()
+      .post('/actions-proposals/poll/votes')
+      .send({ data })
+      .expect(201);
+    expect(service.createVote).toHaveBeenLastCalledWith(
+      { data },
+      'Bearer server-credential',
+    );
+  });
+
+  it('POST /actions-proposals/poll/votes refuses a DRep other than the proven Owner', async () => {
+    vi.mocked(service.createVote).mockClear();
+    const other = bech32.encode('drep', bech32.toWords(Buffer.alloc(28, 1)));
+    await http()
+      .post('/actions-proposals/poll/votes')
+      .send({ data: { bd_poll_id: '1', vote_result: true, drep_id: other } })
+      .expect(403);
+    expect(service.createVote).not.toHaveBeenCalled();
   });
 
   it('passes comment Markdown at the ceiling unchanged and strips undeclared fields', async () => {

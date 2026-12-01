@@ -1,3 +1,4 @@
+import { govtoolDrepIdentity } from 'src/auth/govtool-identity';
 import { GovtoolSessionService } from 'src/auth/govtool-session.service';
 import type { GovtoolSession } from 'src/auth/govtool.contract';
 import type { Request } from 'express';
@@ -29,6 +30,16 @@ import type {
   ProposalCommentInput,
   ProxiedRecordInput,
 } from './actions-proposals.schemas';
+
+function isOwnedDrep(drepId: unknown, ownedDrepId: string) {
+  try {
+    return (
+      typeof drepId === 'string' && govtoolDrepIdentity(drepId) === ownedDrepId
+    );
+  } catch {
+    return false;
+  }
+}
 
 @Controller('actions-proposals')
 export class ActionsProposalsController {
@@ -120,10 +131,14 @@ export class ActionsProposalsController {
   ) {
     return this.actionsProposalsService.createVote(
       voteData,
-      await this.authorization(request.user, true),
+      await this.authorization(request.user, true, voteData.data.drep_id),
     );
   }
-  private async authorization(session: GovtoolSession, poll: boolean) {
+  private async authorization(
+    session: GovtoolSession,
+    poll: boolean,
+    drepId?: unknown,
+  ) {
     const context = await this.govtool.resolve(session);
     if (!context.govTool)
       throw new UnauthorizedException({
@@ -132,6 +147,12 @@ export class ActionsProposalsController {
       });
     if (poll && !context.ownedDrepId)
       throw new ForbiddenException('An owned DRep is required');
+    if (
+      poll &&
+      drepId !== undefined &&
+      !isOwnedDrep(drepId, context.ownedDrepId)
+    )
+      throw new ForbiddenException('The vote must use the proven Owner DRep');
     return `Bearer ${context.govTool.accessToken}`;
   }
 }
