@@ -1,0 +1,1338 @@
+{
+  "startedAt": "2026-12-01T18:33:17.658823+00:00",
+  "finishedAt": "2026-12-01T18:35:07.247800+00:00",
+  "browser": {
+    "browserName": "firefox",
+    "browserVersion": "161.0",
+    "moz:buildID": "20261118180411",
+    "moz:headless": true,
+    "moz:geckodriverVersion": "0.36.0"
+  },
+  "os": "macOS 27.2.1 (26B131)",
+  "deployment": {
+    "environment": "preview",
+    "id": 15468,
+    "job": 259889,
+    "pipeline": 39944,
+    "reportedSha": "a50227777a6b31453836a8575f53cfb94caac3ff",
+    "independentServedSha": false
+  },
+  "timeline": {
+    "viewport": [
+      1440,
+      600,
+      1440,
+      527
+    ],
+    "initial": "false",
+    "afterEnter": "true",
+    "afterSpace": "false",
+    "focus": {
+      "inDialog": false,
+      "label": "Reading this timeline\n⌄",
+      "role": null,
+      "tag": "BUTTON"
+    },
+    "geometry": [
+      {
+        "aside": {
+          "bottom": 1321,
+          "height": 862,
+          "top": 459
+        },
+        "cssTop": "24px",
+        "footer": {
+          "bottom": 6983,
+          "height": 547,
+          "top": 6436
+        },
+        "innerHeight": 527,
+        "layout": {
+          "bottom": 6404,
+          "height": 5945,
+          "top": 459
+        },
+        "position": "sticky",
+        "where": "top",
+        "y": 0
+      },
+      {
+        "aside": {
+          "bottom": 503,
+          "height": 862,
+          "top": -359
+        },
+        "cssTop": "-359px",
+        "footer": {
+          "bottom": 5483,
+          "height": 547,
+          "top": 4936
+        },
+        "innerHeight": 527,
+        "layout": {
+          "bottom": 4904,
+          "height": 5945,
+          "top": -1041
+        },
+        "position": "sticky",
+        "where": "mid-scroll",
+        "y": 1500
+      },
+      {
+        "aside": {
+          "bottom": 503,
+          "height": 862,
+          "top": -359
+        },
+        "cssTop": "-359px",
+        "footer": {
+          "bottom": 5233,
+          "height": 547,
+          "top": 4686
+        },
+        "innerHeight": 527,
+        "layout": {
+          "bottom": 4654,
+          "height": 5945,
+          "top": -1291
+        },
+        "position": "sticky",
+        "where": "continued-scroll",
+        "y": 1750
+      },
+      {
+        "aside": {
+          "bottom": 48,
+          "height": 862,
+          "top": -814
+        },
+        "cssTop": "-359px",
+        "footer": {
+          "bottom": 627,
+          "height": 547,
+          "top": 80
+        },
+        "innerHeight": 527,
+        "layout": {
+          "bottom": 48,
+          "height": 5945,
+          "top": -5897
+        },
+        "position": "sticky",
+        "where": "after-Skip-to-footer",
+        "y": 6356
+      }
+    ],
+    "skipFocus": {
+      "inDialog": false,
+      "label": "Cardano Voltaire Governance & Treasury Explorer\n\nExplore\nDReps\nOff-chain proposals\nOn-chai",
+      "role": null,
+      "tag": "FOOTER"
+    },
+    "figures": "Activity in numbers\nFrom this DRep’s on-chain record. Notes are not counted.\nVotes cast\n43\nYes\n38\nNo\n5\nAbstain\n0\nVotes by epoch\n0\n1493\n0\n1494\n0\n1495\n0\n1496\n0\n1497\n0\n1498\nVotes with a rationale\n0 of 43\n0\nDelegation changes\nEpochs 1498 to 1493\nJoined\n0\nLeft\n0\nNet voting power +₳ 0.00\nFigures last updated December 1, 2026 · Epoch 1,498\nCoverage of the figures is not confirmed.",
+    "olderControl": [],
+    "chip": {
+      "before": "true",
+      "after": "false",
+      "focus": {
+        "inDialog": false,
+        "label": "Delegations",
+        "role": null,
+        "tag": "BUTTON"
+      }
+    }
+  },
+  "settings": {
+    "zoom-200": {
+      "timeline": {
+        "dpr": 2,
+        "excerpt": "Home\n/\nDReps\n/\nSpannercode\nBack to DReps\nSpannercode\nSection: Timeline\nTimeline\nPause loading\nSkip to footer\nSource: Cardano preview\nPreview\n\nChain epoch 1498 · time of last update not available\n\nShow\n✓\nVotes\n✓\nDelegatio",
+        "headings": [
+          "Spannercode",
+          "Timeline",
+          "Epoch 572",
+          "Reading this timeline\n⌄",
+          "Activity in numbers",
+          "Explore",
+          "Elsewhere",
+          "Project"
+        ],
+        "inner": [
+          720,
+          408
+        ],
+        "motion": false,
+        "outer": [
+          720,
+          450
+        ],
+        "root": {
+          "h": 408,
+          "sh": 8797,
+          "sw": 720,
+          "w": 720
+        },
+        "target": {
+          "h": 7889,
+          "sh": 7889,
+          "sw": 720,
+          "w": 720
+        },
+        "url": "https://preview.1694.io/en/dreps/drep1y23y32wq2047y59509qyvjutk7dmqdgv09kkvegrh8r6elczx5rwf/timeline",
+        "viewportOver": [],
+        "browserSetting": {
+          "browserZoom": 2,
+          "full": 2,
+          "text": 1
+        },
+        "screenshot": "timeline-zoom-200"
+      },
+      "votes": {
+        "dpr": 2,
+        "excerpt": "Home\n/\nDReps\n/\nSpannercode\nBack to DReps\nSpannercode\nSection: Votes\nVotes\nSource: Cardano preview\nPreview\n\nChain epoch 1498 · time of last update not available\n\nVotes\n\nFreshness is unknown\n\nShowing the last successful re",
+        "headings": [
+          "Spannercode",
+          "Votes",
+          "Votes",
+          "Voting record",
+          "Withdraw ₳2,162,096 for Midgard - Optimistic Rollups administered by Intersect",
+          "Withdraw ₳96,817,080 for 2025 Input Output Engineering Core Development Proposal",
+          "Comes dolore cicuta collum ultra aduro.",
+          "Apto bardus confero ademptio volup numquam.",
+          "Claro sodalitas cerno aegrus nesciunt cunae.",
+          "Where this comes from",
+          "Explore",
+          "Elsewhere",
+          "Project"
+        ],
+        "inner": [
+          720,
+          408
+        ],
+        "motion": false,
+        "outer": [
+          720,
+          450
+        ],
+        "root": {
+          "h": 408,
+          "sh": 4219,
+          "sw": 720,
+          "w": 720
+        },
+        "target": {
+          "h": 3311,
+          "sh": 3311,
+          "sw": 720,
+          "w": 720
+        },
+        "url": "https://preview.1694.io/en/dreps/drep1y23y32wq2047y59509qyvjutk7dmqdgv09kkvegrh8r6elczx5rwf/votes",
+        "viewportOver": [],
+        "browserSetting": {
+          "browserZoom": 2,
+          "full": 2,
+          "text": 1
+        },
+        "screenshot": "votes-zoom-200"
+      },
+      "impact": {
+        "dpr": 2,
+        "excerpt": "Home\n/\nVoter\n/\nstake_test…c0w7lk\n\nVoter\n\nstake_test…c0w7lk\nCopy\n\nStake address\n\nstake_test1uqgykl0j0tdn689syxuasmg35hfjaqnd06t2fav38r7fyqcc0w7lk\n\nThis is public chain history, visible to anyone with this stake address.\n\n",
+        "headings": [
+          "stake_test…c0w7lk",
+          "Impact",
+          "Votes this delegation counted in",
+          "No votes counted yet",
+          "Where this comes from",
+          "Explore",
+          "Elsewhere",
+          "Project"
+        ],
+        "inner": [
+          720,
+          408
+        ],
+        "motion": false,
+        "outer": [
+          720,
+          450
+        ],
+        "root": {
+          "h": 408,
+          "sh": 2165,
+          "sw": 720,
+          "w": 720
+        },
+        "target": {
+          "h": 1257,
+          "sh": 1257,
+          "sw": 720,
+          "w": 720
+        },
+        "url": "https://preview.1694.io/en/voters/stake_test1uqgykl0j0tdn689syxuasmg35hfjaqnd06t2fav38r7fyqcc0w7lk/impact",
+        "viewportOver": [],
+        "browserSetting": {
+          "browserZoom": 2,
+          "full": 2,
+          "text": 1
+        },
+        "screenshot": "public-impact-zoom-200"
+      },
+      "preferences": {
+        "dpr": 2,
+        "excerpt": "Preferences\n\nKept in this browser on this device. They are not linked to your wallet, and nothing is sent to 1694.io.\n\nBlock explorer\n\nOpens every “View transaction”, address and DRep link.\n\nCardanoscan\nCexplorer\nAdaStat",
+        "headings": [
+          "Preferences",
+          "Cardano Voltaire Governance & Treasury Explorer",
+          "Governance Outlook",
+          "Are you a DRep?",
+          "Recent activity",
+          "Epoch 661",
+          "Epoch 660",
+          "Learn",
+          "About DReps",
+          "CIP-1694",
+          "On GovTool",
+          "Explore",
+          "Elsewhere",
+          "Project"
+        ],
+        "inner": [
+          720,
+          408
+        ],
+        "motion": false,
+        "outer": [
+          720,
+          450
+        ],
+        "root": {
+          "h": 408,
+          "sh": 5569,
+          "sw": 720,
+          "w": 720
+        },
+        "target": {
+          "h": 382,
+          "sh": 935,
+          "sw": 686,
+          "w": 686
+        },
+        "url": "https://preview.1694.io/en",
+        "viewportOver": [],
+        "browserSetting": {
+          "browserZoom": 2,
+          "full": 2,
+          "text": 1
+        },
+        "screenshot": "preferences-zoom-200"
+      }
+    },
+    "zoom-400": {
+      "timeline": {
+        "dpr": 4,
+        "excerpt": "Home\n/\nDReps\n/\nSpannercode\nBack to DReps\nSpannercode\nSection: Timeline\nTimeline\nPause loading\nSkip to footer\nSource: Cardano preview\nPreview\n\nChain epoch 1498 · time of last update not available\n\nShow\n✓\nVotes\n✓\nDelegatio",
+        "headings": [
+          "Spannercode",
+          "Timeline",
+          "Epoch 572",
+          "Reading this timeline\n⌄",
+          "Activity in numbers",
+          "Explore",
+          "Elsewhere",
+          "Project"
+        ],
+        "inner": [
+          360,
+          204
+        ],
+        "motion": false,
+        "outer": [
+          360,
+          225
+        ],
+        "root": {
+          "h": 204,
+          "sh": 11105,
+          "sw": 360,
+          "w": 360
+        },
+        "target": {
+          "h": 10197,
+          "sh": 10197,
+          "sw": 360,
+          "w": 360
+        },
+        "url": "https://preview.1694.io/en/dreps/drep1y23y32wq2047y59509qyvjutk7dmqdgv09kkvegrh8r6elczx5rwf/timeline",
+        "viewportOver": [],
+        "browserSetting": {
+          "browserZoom": 4,
+          "full": 4,
+          "text": 1
+        },
+        "screenshot": "timeline-zoom-400"
+      },
+      "votes": {
+        "dpr": 4,
+        "excerpt": "Home\n/\nDReps\n/\nSpannercode\nBack to DReps\nSpannercode\nSection: Votes\nVotes\nSource: Cardano preview\nPreview\n\nChain epoch 1498 · time of last update not available\n\nVotes\n\nFreshness is unknown\n\nShowing the last successful re",
+        "headings": [
+          "Spannercode",
+          "Votes",
+          "Votes",
+          "Voting record",
+          "Withdraw ₳2,162,096 for Midgard - Optimistic Rollups administered by Intersect",
+          "Withdraw ₳96,817,080 for 2025 Input Output Engineering Core Development Proposal",
+          "Comes dolore cicuta collum ultra aduro.",
+          "Apto bardus confero ademptio volup numquam.",
+          "Claro sodalitas cerno aegrus nesciunt cunae.",
+          "Where this comes from",
+          "Explore",
+          "Elsewhere",
+          "Project"
+        ],
+        "inner": [
+          360,
+          204
+        ],
+        "motion": false,
+        "outer": [
+          360,
+          225
+        ],
+        "root": {
+          "h": 204,
+          "sh": 4979,
+          "sw": 360,
+          "w": 360
+        },
+        "target": {
+          "h": 4071,
+          "sh": 4071,
+          "sw": 360,
+          "w": 360
+        },
+        "url": "https://preview.1694.io/en/dreps/drep1y23y32wq2047y59509qyvjutk7dmqdgv09kkvegrh8r6elczx5rwf/votes",
+        "viewportOver": [],
+        "browserSetting": {
+          "browserZoom": 4,
+          "full": 4,
+          "text": 1
+        },
+        "screenshot": "votes-zoom-400"
+      },
+      "impact": {
+        "dpr": 4,
+        "excerpt": "Home\n/\nVoter\n/\nstake_test…c0w7lk\n\nVoter\n\nstake_test…c0w7lk\nCopy\n\nStake address\n\nstake_test1uqgykl0j0tdn689syxuasmg35hfjaqnd06t2fav38r7fyqcc0w7lk\n\nThis is public chain history, visible to anyone with this stake address.\n\n",
+        "headings": [
+          "stake_test…c0w7lk",
+          "Impact",
+          "Votes this delegation counted in",
+          "No votes counted yet",
+          "Where this comes from",
+          "Explore",
+          "Elsewhere",
+          "Project"
+        ],
+        "inner": [
+          360,
+          204
+        ],
+        "motion": false,
+        "outer": [
+          360,
+          225
+        ],
+        "root": {
+          "h": 204,
+          "sh": 2527,
+          "sw": 360,
+          "w": 360
+        },
+        "target": {
+          "h": 1619,
+          "sh": 1619,
+          "sw": 360,
+          "w": 360
+        },
+        "url": "https://preview.1694.io/en/voters/stake_test1uqgykl0j0tdn689syxuasmg35hfjaqnd06t2fav38r7fyqcc0w7lk/impact",
+        "viewportOver": [],
+        "browserSetting": {
+          "browserZoom": 4,
+          "full": 4,
+          "text": 1
+        },
+        "screenshot": "public-impact-zoom-400"
+      },
+      "preferences": {
+        "dpr": 4,
+        "excerpt": "Preferences\n\nKept in this browser on this device. They are not linked to your wallet, and nothing is sent to 1694.io.\n\nBlock explorer\n\nOpens every “View transaction”, address and DRep link.\n\nCardanoscan\nCexplorer\nAdaStat",
+        "headings": [
+          "Preferences",
+          "Cardano Voltaire Governance & Treasury Explorer",
+          "Governance Outlook",
+          "Are you a DRep?",
+          "Recent activity",
+          "Epoch 661",
+          "Epoch 660",
+          "Learn",
+          "About DReps",
+          "CIP-1694",
+          "On GovTool",
+          "Explore",
+          "Elsewhere",
+          "Project"
+        ],
+        "inner": [
+          360,
+          204
+        ],
+        "motion": false,
+        "outer": [
+          360,
+          225
+        ],
+        "root": {
+          "h": 204,
+          "sh": 6703,
+          "sw": 360,
+          "w": 360
+        },
+        "target": {
+          "h": 178,
+          "sh": 1067,
+          "sw": 326,
+          "w": 326
+        },
+        "url": "https://preview.1694.io/en",
+        "viewportOver": [],
+        "browserSetting": {
+          "browserZoom": 4,
+          "full": 4,
+          "text": 1
+        },
+        "screenshot": "preferences-zoom-400"
+      }
+    },
+    "text-200": {
+      "timeline": {
+        "dpr": 1,
+        "excerpt": "Home\n/\nDReps\n/\nSpannercode\nBack to DReps\nSpannercode\nSection: Timeline\nTimeline\nPause loading\nSkip to footer\nSource: Cardano preview\nPreview\n\nChain epoch 1498 · time of last update not available\n\nShow\n✓\nVotes\n✓\nDelegatio",
+        "headings": [
+          "Spannercode",
+          "Timeline",
+          "Epoch 572",
+          "Reading this timeline\n⌄",
+          "Activity in numbers",
+          "Explore",
+          "Elsewhere",
+          "Project"
+        ],
+        "inner": [
+          1440,
+          815
+        ],
+        "motion": false,
+        "outer": [
+          1440,
+          900
+        ],
+        "root": {
+          "h": 815,
+          "sh": 16668,
+          "sw": 1440,
+          "w": 1440
+        },
+        "target": {
+          "h": 15683,
+          "sh": 15683,
+          "sw": 1440,
+          "w": 1440
+        },
+        "url": "https://preview.1694.io/en/dreps/drep1y23y32wq2047y59509qyvjutk7dmqdgv09kkvegrh8r6elczx5rwf/timeline",
+        "viewportOver": [],
+        "browserSetting": {
+          "browserZoom": 2,
+          "full": 1,
+          "text": 2
+        },
+        "screenshot": "timeline-text-200"
+      },
+      "votes": {
+        "dpr": 1,
+        "excerpt": "Home\n/\nDReps\n/\nSpannercode\nBack to DReps\nSpannercode\nSection: Votes\nVotes\nSource: Cardano preview\nPreview\n\nChain epoch 1498 · time of last update not available\n\nVotes\n\nFreshness is unknown\n\nShowing the last successful re",
+        "headings": [
+          "Spannercode",
+          "Votes",
+          "Votes",
+          "Voting record",
+          "Withdraw ₳2,162,096 for Midgard - Optimistic Rollups administered by Intersect",
+          "Withdraw ₳96,817,080 for 2025 Input Output Engineering Core Development Proposal",
+          "Comes dolore cicuta collum ultra aduro.",
+          "Apto bardus confero ademptio volup numquam.",
+          "Claro sodalitas cerno aegrus nesciunt cunae.",
+          "Where this comes from",
+          "Explore",
+          "Elsewhere",
+          "Project"
+        ],
+        "inner": [
+          1440,
+          815
+        ],
+        "motion": false,
+        "outer": [
+          1440,
+          900
+        ],
+        "root": {
+          "h": 815,
+          "sh": 7536,
+          "sw": 1440,
+          "w": 1440
+        },
+        "target": {
+          "h": 6551,
+          "sh": 6551,
+          "sw": 1440,
+          "w": 1440
+        },
+        "url": "https://preview.1694.io/en/dreps/drep1y23y32wq2047y59509qyvjutk7dmqdgv09kkvegrh8r6elczx5rwf/votes",
+        "viewportOver": [],
+        "browserSetting": {
+          "browserZoom": 2,
+          "full": 1,
+          "text": 2
+        },
+        "screenshot": "votes-text-200"
+      },
+      "impact": {
+        "dpr": 1,
+        "excerpt": "Home\n/\nVoter\n/\nstake_test…c0w7lk\n\nVoter\n\nstake_test…c0w7lk\nCopy\n\nStake address\n\nstake_test1uqgykl0j0tdn689syxuasmg35hfjaqnd06t2fav38r7fyqcc0w7lk\n\nThis is public chain history, visible to anyone with this stake address.\n\n",
+        "headings": [
+          "stake_test…c0w7lk",
+          "Impact",
+          "Votes this delegation counted in",
+          "No votes counted yet",
+          "Where this comes from",
+          "Explore",
+          "Elsewhere",
+          "Project"
+        ],
+        "inner": [
+          1440,
+          815
+        ],
+        "motion": false,
+        "outer": [
+          1440,
+          900
+        ],
+        "root": {
+          "h": 815,
+          "sh": 3446,
+          "sw": 1440,
+          "w": 1440
+        },
+        "target": {
+          "h": 2461,
+          "sh": 2461,
+          "sw": 1440,
+          "w": 1440
+        },
+        "url": "https://preview.1694.io/en/voters/stake_test1uqgykl0j0tdn689syxuasmg35hfjaqnd06t2fav38r7fyqcc0w7lk/impact",
+        "viewportOver": [],
+        "browserSetting": {
+          "browserZoom": 2,
+          "full": 1,
+          "text": 2
+        },
+        "screenshot": "public-impact-text-200"
+      },
+      "preferences": {
+        "dpr": 1,
+        "excerpt": "Preferences\n\nKept in this browser on this device. They are not linked to your wallet, and nothing is sent to 1694.io.\n\nBlock explorer\n\nOpens every “View transaction”, address and DRep link.\n\nCardanoscan\nCexplorer\nAdaStat",
+        "headings": [
+          "Preferences",
+          "Cardano Voltaire Governance & Treasury Explorer",
+          "Governance Outlook",
+          "Are you a DRep?",
+          "Recent activity",
+          "Epoch 661",
+          "Epoch 660",
+          "Learn",
+          "About DReps",
+          "CIP-1694",
+          "On GovTool",
+          "Explore",
+          "Elsewhere",
+          "Project"
+        ],
+        "inner": [
+          1440,
+          815
+        ],
+        "motion": false,
+        "outer": [
+          1440,
+          900
+        ],
+        "root": {
+          "h": 815,
+          "sh": 9710,
+          "sw": 1440,
+          "w": 1440
+        },
+        "target": {
+          "h": 789,
+          "sh": 1858,
+          "sw": 1406,
+          "w": 1406
+        },
+        "url": "https://preview.1694.io/en",
+        "viewportOver": [],
+        "browserSetting": {
+          "browserZoom": 2,
+          "full": 1,
+          "text": 2
+        },
+        "screenshot": "preferences-text-200"
+      }
+    },
+    "reduced": {
+      "timeline": {
+        "dpr": 1,
+        "excerpt": "Home\n/\nDReps\n/\nSpannercode\nBack to DReps\nSpannercode\nProfile\nTimeline\nVotes\nDelegators\nNotes\nTimeline\nPause loading\nSkip to footer\nSource: Cardano preview\nPreview\n\nChain epoch 1498 · time of last update not available\n\nSh",
+        "headings": [
+          "Spannercode",
+          "Timeline",
+          "Epoch 572",
+          "Reading this timeline\n⌄",
+          "Activity in numbers",
+          "Explore",
+          "Elsewhere",
+          "Project"
+        ],
+        "inner": [
+          1440,
+          815
+        ],
+        "motion": true,
+        "outer": [
+          1440,
+          900
+        ],
+        "root": {
+          "h": 815,
+          "sh": 6983,
+          "sw": 1440,
+          "w": 1440
+        },
+        "target": {
+          "h": 6364,
+          "sh": 6364,
+          "sw": 1440,
+          "w": 1440
+        },
+        "url": "https://preview.1694.io/en/dreps/drep1y23y32wq2047y59509qyvjutk7dmqdgv09kkvegrh8r6elczx5rwf/timeline",
+        "viewportOver": [],
+        "browserSetting": {
+          "browserZoom": 1,
+          "full": 1,
+          "text": 1
+        },
+        "screenshot": "timeline-reduced"
+      },
+      "votes": {
+        "dpr": 1,
+        "excerpt": "Home\n/\nDReps\n/\nSpannercode\nBack to DReps\nSpannercode\nProfile\nTimeline\nVotes\nDelegators\nNotes\nVotes\nSource: Cardano preview\nPreview\n\nChain epoch 1498 · time of last update not available\n\nVotes\n\nFreshness is unknown\n\nShowi",
+        "headings": [
+          "Spannercode",
+          "Votes",
+          "Votes",
+          "Voting record",
+          "Where this comes from",
+          "Withdraw ₳2,162,096 for Midgard - Optimistic Rollups administered by Intersect",
+          "Withdraw ₳96,817,080 for 2025 Input Output Engineering Core Development Proposal",
+          "Comes dolore cicuta collum ultra aduro.",
+          "Apto bardus confero ademptio volup numquam.",
+          "Claro sodalitas cerno aegrus nesciunt cunae.",
+          "Explore",
+          "Elsewhere",
+          "Project"
+        ],
+        "inner": [
+          1440,
+          815
+        ],
+        "motion": true,
+        "outer": [
+          1440,
+          900
+        ],
+        "root": {
+          "h": 815,
+          "sh": 3170,
+          "sw": 1440,
+          "w": 1440
+        },
+        "target": {
+          "h": 2551,
+          "sh": 2551,
+          "sw": 1440,
+          "w": 1440
+        },
+        "url": "https://preview.1694.io/en/dreps/drep1y23y32wq2047y59509qyvjutk7dmqdgv09kkvegrh8r6elczx5rwf/votes",
+        "viewportOver": [],
+        "browserSetting": {
+          "browserZoom": 1,
+          "full": 1,
+          "text": 1
+        },
+        "screenshot": "votes-reduced"
+      },
+      "impact": {
+        "dpr": 1,
+        "excerpt": "Home\n/\nVoter\n/\nstake_test…c0w7lk\n\nVoter\n\nstake_test…c0w7lk\nCopy\n\nStake address\n\nstake_test1uqgykl0j0tdn689syxuasmg35hfjaqnd06t2fav38r7fyqcc0w7lk\n\nThis is public chain history, visible to anyone with this stake address.\n\n",
+        "headings": [
+          "stake_test…c0w7lk",
+          "Impact",
+          "Votes this delegation counted in",
+          "No votes counted yet",
+          "Where this comes from",
+          "Explore",
+          "Elsewhere",
+          "Project"
+        ],
+        "inner": [
+          1440,
+          815
+        ],
+        "motion": true,
+        "outer": [
+          1440,
+          900
+        ],
+        "root": {
+          "h": 815,
+          "sh": 1838,
+          "sw": 1440,
+          "w": 1440
+        },
+        "target": {
+          "h": 1219,
+          "sh": 1219,
+          "sw": 1440,
+          "w": 1440
+        },
+        "url": "https://preview.1694.io/en/voters/stake_test1uqgykl0j0tdn689syxuasmg35hfjaqnd06t2fav38r7fyqcc0w7lk/impact",
+        "viewportOver": [],
+        "browserSetting": {
+          "browserZoom": 1,
+          "full": 1,
+          "text": 1
+        },
+        "screenshot": "public-impact-reduced"
+      },
+      "preferences": {
+        "dpr": 1,
+        "excerpt": "Preferences\n\nKept in this browser on this device. They are not linked to your wallet, and nothing is sent to 1694.io.\n\nBlock explorer\n\nOpens every “View transaction”, address and DRep link.\n\nCardanoscan\nCexplorer\nAdaStat",
+        "headings": [
+          "Preferences",
+          "Cardano Voltaire Governance & Treasury Explorer",
+          "Governance Outlook",
+          "Are you a DRep?",
+          "Recent activity",
+          "Epoch 661",
+          "Epoch 660",
+          "Learn",
+          "About DReps",
+          "CIP-1694",
+          "On GovTool",
+          "Explore",
+          "Elsewhere",
+          "Project"
+        ],
+        "inner": [
+          1440,
+          815
+        ],
+        "motion": true,
+        "outer": [
+          1440,
+          900
+        ],
+        "root": {
+          "h": 815,
+          "sh": 4699,
+          "sw": 1440,
+          "w": 1440
+        },
+        "target": {
+          "h": 789,
+          "sh": 987,
+          "sw": 558,
+          "w": 558
+        },
+        "url": "https://preview.1694.io/en",
+        "viewportOver": [],
+        "browserSetting": {
+          "browserZoom": 1,
+          "full": 1,
+          "text": 1
+        },
+        "screenshot": "preferences-reduced"
+      }
+    }
+  },
+  "keyboard": {
+    "scope": "Firefox keyboard and DOM only; not screen-reader output",
+    "preferences": {
+      "before": {
+        "inDialog": true,
+        "label": "Cardanoscan",
+        "role": "radio",
+        "tag": "BUTTON"
+      },
+      "after": {
+        "inDialog": true,
+        "label": "Cexplorer",
+        "role": "radio",
+        "tag": "BUTTON"
+      },
+      "checked": "Cexplorer",
+      "status": [
+        "Saved on this device"
+      ],
+      "afterEscape": {
+        "inDialog": false,
+        "label": "Preferences",
+        "role": "menuitem",
+        "tag": "DIV"
+      }
+    },
+    "votes": {
+      "filterPresent": true,
+      "opened": "true",
+      "focus": {
+        "inDialog": false,
+        "label": "All votes",
+        "role": "option",
+        "tag": "DIV"
+      },
+      "options": [
+        "All votes",
+        "Yes",
+        "No",
+        "Abstain",
+        "Did not vote / not voted yet"
+      ],
+      "pager": [
+        [
+          "DReps",
+          null,
+          "page"
+        ],
+        [
+          "Spannercode",
+          null,
+          "page"
+        ],
+        [
+          "Votes",
+          null,
+          "page"
+        ],
+        [
+          "1",
+          null,
+          "page"
+        ],
+        [
+          "2",
+          null,
+          null
+        ],
+        [
+          "3",
+          null,
+          null
+        ],
+        [
+          "4",
+          null,
+          null
+        ],
+        [
+          "5",
+          null,
+          null
+        ],
+        [
+          "9",
+          null,
+          null
+        ],
+        [
+          "Next",
+          null,
+          null
+        ]
+      ],
+      "rationaleAndTallies": [
+        "Tally unavailable · threshold 67%",
+        "Tally unavailable · threshold unavailable",
+        "Try tally again",
+        "Tally unavailable · threshold 67%",
+        "Tally unavailable · threshold unavailable",
+        "Try tally again",
+        "Tally unavailable · threshold 67%",
+        "Tally unavailable · threshold unavailable",
+        "Try tally again",
+        "Tally unavailable · threshold 67%",
+        "Tally unavailable · threshold unavailable",
+        "Try tally again",
+        "Tally unavailable · threshold 67%",
+        "Tally unavailable · threshold unavailable",
+        "Try tally again"
+      ],
+      "pagerInteraction": {
+        "before": "https://preview.1694.io/en/dreps/drep1y23y32wq2047y59509qyvjutk7dmqdgv09kkvegrh8r6elczx5rwf/votes",
+        "after": "https://preview.1694.io/en/dreps/drep1y23y32wq2047y59509qyvjutk7dmqdgv09kkvegrh8r6elczx5rwf/votes?page=2",
+        "focus": {
+          "inDialog": false,
+          "label": "Next",
+          "role": null,
+          "tag": "A"
+        },
+        "status": "43 governance actions · Freshness is unknown · Voting record unavailable"
+      }
+    },
+    "impact": {
+      "copyFocus": {
+        "inDialog": false,
+        "label": "Copy stake address",
+        "role": null,
+        "tag": "BUTTON"
+      },
+      "initialStatus": [
+        "",
+        "",
+        "0 governance actions"
+      ],
+      "statusAfterCopy": [
+        "Stake address copied.",
+        "",
+        "0 governance actions"
+      ],
+      "filter": []
+    }
+  },
+  "preferences400Focus": {
+    "focus": "Cardanoscan",
+    "clipRegion": {
+      "box": [
+        65,
+        77
+      ],
+      "h": 12,
+      "sh": 1079,
+      "y": 156
+    },
+    "controlBounds": [
+      "Cardanoscan",
+      53,
+      89
+    ]
+  },
+  "voteCount": {
+    "site": {
+      "votes": {
+        "no": 5,
+        "yes": 38,
+        "total": 43,
+        "abstain": 0,
+        "byEpoch": [
+          {
+            "count": 0,
+            "epoch": 1493
+          },
+          {
+            "count": 0,
+            "epoch": 1494
+          },
+          {
+            "count": 0,
+            "epoch": 1495
+          },
+          {
+            "count": 0,
+            "epoch": 1496
+          },
+          {
+            "count": 0,
+            "epoch": 1497
+          },
+          {
+            "count": 0,
+            "epoch": 1498
+          }
+        ],
+        "withRationale": 0
+      },
+      "delegationChanges": {
+        "left": 0,
+        "joined": 0,
+        "toEpoch": 1498,
+        "fromEpoch": 1493,
+        "netLovelace": "0"
+      }
+    },
+    "coverage": "unknown",
+    "sourceUpdatedAt": "2026-12-01T18:28:41.332Z",
+    "matchedActionTransactionChoiceTuples": [
+      [
+        "gov_action10ja27yjv4kk58z05y0t3y6l4u7nejy88r5wu5y6ahdlwwa09yp8qq655576",
+        "2d85e154a5862c771f8df0e464c3c2f4f47bfde74e8d2f1216d524d81c2a2658",
+        "yes"
+      ],
+      [
+        "gov_action12g0nlsknpq0f7aazl4r8v2ewgd7c5lr2n6w4z30elcxw55lkge5sqdkqztf",
+        "65c8bc177bdaf03838abd26a3d205ec044dfd8211a5dbfbe91d193ef371db756",
+        "yes"
+      ],
+      [
+        "gov_action12z2j4sglcs6e4e9pnprwmhmu7gq6gdd6cdpf6kc7pxh78xahynyqqhf0dzn",
+        "d4ced239b1fdf31e3058a61ed8d9b5218e17fa8d370151a18d545fab40aaa279",
+        "yes"
+      ],
+      [
+        "gov_action132s9697dnhp65n5tnddamther407fhgc2xvnn43qtnera8zsxl2qqzqkj2r",
+        "0d7984198764758701c678176807056827a0a2d7d52d4dbabfda09f8088fa4ea",
+        "no"
+      ],
+      [
+        "gov_action1383xg98ffxh5u2mq6s38y7j79wljys38vdzueu2gqftk5g867y6sqa0akun",
+        "1714f9bc3fce66a531cd9486ac478e1dd273ad35baa9f7cee3a86b3bab7a4278",
+        "yes"
+      ],
+      [
+        "gov_action144ct2ffp9cqatdk8y9hfhqtruflepd7s9qhcttjh6yjlwvhu3z4sqlqy3g3",
+        "1022ecefea0b05106c24f9616f4b2929c20fdc2cd5b4bf59ad7044ba533ce386",
+        "yes"
+      ],
+      [
+        "gov_action14shj3rt80jd5x5fn6m272yjkjrfe9cypketwvgs726apenzfwq8squmul6f",
+        "a348a928abaf87d27ada604fa3e666821ca729312cf1c2a7e028914212141cfd",
+        "no"
+      ],
+      [
+        "gov_action185407k4j2aly63tx8ucsg06av32p2ksduejazkwkeafz8wzgj8ssq97uccw",
+        "376d72fc6eaf1856f9750985299c67f6831adbb72e0022a1ac7851ab577f8f66",
+        "yes"
+      ],
+      [
+        "gov_action186qfn2zygprr3va50ez8q2k9lqpcchjg4yhmmz9w8thwdg83qhaqqz3wtvh",
+        "00bc75b1a8bb96b70eda34221443f1b4d5e498ee56f315146b8360457a1a6008",
+        "yes"
+      ],
+      [
+        "gov_action19tgg9f8ct49xd69mys8v69r6sdgj9r4apx2ma7gvf520v82tr8xqqnpd4l0",
+        "487be050c2d30961f32ac458e256320b7163dcfd1ec922f9dba34f6acbb6c30d",
+        "yes"
+      ],
+      [
+        "gov_action1a7hm6yur7crggsq9h5wd42zuwnqgkrpcnved6jymj5pwev4v6c8qqkf0yd7",
+        "921186b4f2851e60f7a6508df4e6954d72c0ff3fdae04db0c9db38bc7d34ba0a",
+        "yes"
+      ],
+      [
+        "gov_action1azejymxc2966pq0gywjpeq23dc9hp94dw8689fkpjdjda8d4n2csqm2yxdd",
+        "1fa3c8b8af890468bc657e4410d20eab28dc79513d0baddfbc10adec635ccf31",
+        "yes"
+      ],
+      [
+        "gov_action1cfdtevae68a534zywzy0pdgc66p0wf8mw4d5hhzdxr6zghhrukaqqkfkshp",
+        "197eb412992ffc6fdc9ea2b69a817dea02b0122f889fb9495c71abcd33d2cda1",
+        "no"
+      ],
+      [
+        "gov_action1cua5cqmy8e5sxze6vm2gjeuh55qq6pakh3va5zl5q6n4h9x5rljqqjqhwdz",
+        "64cb2f3d61d4a129aec338062e9ac11f854ce48cbdb99ba9238da5a41e16dc5a",
+        "yes"
+      ],
+      [
+        "gov_action1dxde3yz4ed82w5q7jq5d7f9y3739d9577lvzhe6hkltlvdw4wv9sqjknppq",
+        "25170d0415c643a704081a94d02fe8dffb26c4d87d56eb7ee0fc97253c883e07",
+        "no"
+      ],
+      [
+        "gov_action1e94fkkuxdzl3hyahux2ra6n40z726wuyrmk6lrskyrn42wt5ykusq52t96v",
+        "9c0a7f8fc5e7434db253f9dfc87ee73582ddd6f5b842ee02804a3106a07c4e48",
+        "yes"
+      ],
+      [
+        "gov_action1g8ssfnhffg4m5044h7qlx9wfa05zvnrwqs5k4g07j750c0hnkk2sq8xzhjt",
+        "020688acc7e6b95413a21c07f4e560653da6fca79aa307f8f87ae289fac118fe",
+        "yes"
+      ],
+      [
+        "gov_action1gg02yvu4s4mz4k7qq2un4jc8m5yqp8zpzn2tslxr9j69pkdw0pwqqkz4yuj",
+        "ca1a4863b925872cb1e2a05e5a697a17d39f3f73245782188f54ebf970a898bb",
+        "yes"
+      ],
+      [
+        "gov_action1hvhx2acz4nymetcgea9307vu2q6h4e6ta5g957c7grzx5336xgxsqz83nsm",
+        "14f36792c8aaaaa04a0c05c6f260bc07adf41eba8168e828a5cb46c2b3680f11",
+        "yes"
+      ],
+      [
+        "gov_action1j68hhen0g0q79t7p7c35qy8l0k34z2n0eqz0gfkfvgf2e8jul5qsqkculhn",
+        "8dbf0e4e267c090380171332d4c8b04058d866db7054e5a3ee437213156eecfc",
+        "yes"
+      ],
+      [
+        "gov_action1jmq8n4qkk08s5lnsuewv3xddtc3axrl77padvgpz7wyh44l6jy3qqh3vlsy",
+        "2742c6d2c038c578e3b8c377b5153b845e109004fc8d32a3b59d1eac9dd541b4",
+        "yes"
+      ],
+      [
+        "gov_action1jw2g8f434tvgp3m8ullad5qdqyyfyxyj8zjv4at2wg5falsczjcsq4k7nla",
+        "9c5aa6e184216c1189227926097ee2efcb11b38ccb959749f921a555298a642e",
+        "yes"
+      ],
+      [
+        "gov_action1krtw27rxmjws3d90wu8cjw2r5wglrjpmqhhz20mk5cx87fqvplksqvnyacf",
+        "1d820a36c10500e27f4d1142f7748cc2b88f31c76510b02c8d9d5575db72d3dd",
+        "yes"
+      ],
+      [
+        "gov_action1l2ca9y55h3qql52ux9qdrtzx0xp6a90grrs5528pljst7p6t7jqqqn5ezrk",
+        "7138957d70eb4f0cef49adaeb5038c6d29f805be0e65bb2f328a5e7a7ae168a3",
+        "yes"
+      ],
+      [
+        "gov_action1mtxg6tr9kdwz7jnr6rs5vpcycy5wt3a2a94nhy0y72jx836uyplsqy6zg5s",
+        "9bdc4c07ca4411b955dcd10b921b697425282f8fb4ab13a820c423190514d30d",
+        "yes"
+      ],
+      [
+        "gov_action1mwngqhgdftmn46n5qypqw8lu4zpacwkglklxnsnurc0qd36lxl8sqgrznzs",
+        "7dbc33277116cb61d82eba386c330feb4a18dbc706e6f788993db98973ee366b",
+        "yes"
+      ],
+      [
+        "gov_action1q56r04f02rne3w07tassnfrre5mtdjvk9nmknexqse7d4z4ct5sqq5nt8fl",
+        "7445a480799e8720009c4c384e8062d37ed8acba2df935110b87659f14830d3a",
+        "yes"
+      ],
+      [
+        "gov_action1qy4sftf4fpg6paxc75sgpa5nhl2ttzrzyx8stfrduz7gmuggcjcsqa5ld4t",
+        "f0ead440b2718f51a705a52e4aa9ef9e80a76a362dc92989df2dcc5b0deec6a7",
+        "yes"
+      ],
+      [
+        "gov_action1r7me8a4cgc8dta3utv8nezgev4lp7ux2e9nkl403dewhu60tgfdsqwlswzp",
+        "09bee4e22ace5b13280818d3ea4f5c950f14034ff163f329d40de59f9ec80fd5",
+        "yes"
+      ],
+      [
+        "gov_action1s0kp4avt4ckrc6xzz8z9sk96gdezpkzdgq8qsw5lhtydszsk6ptqqyvqs5r",
+        "fdb43f36de16886e09e943853b6f83dd856bfdd2b55ec41a1a3d906a5d0ce982",
+        "yes"
+      ],
+      [
+        "gov_action1sqq0n8nhsg9xt8cajxypl8snpawa9fzyaglktleqmm8maczjgkxsqva49vw",
+        "18437dba06eccd60c8e76c610a1e75c20180d6e92f362cbfc89c2c3cfb1b6e38",
+        "yes"
+      ],
+      [
+        "gov_action1t0wmlcfkn5twzrgymyd9uc7qf3569h902yppjv5h4taryda5pldqqee2zg5",
+        "a686877081690094a6bbdb99b41804b578c2105cef3befc49b02d97c4fd509a6",
+        "yes"
+      ],
+      [
+        "gov_action1tc89ng0yp777lxrapld50lgg5mcqhf4pvcdjd6aw00vz0mzqpegqqllcx6g",
+        "17b5ed6e008ad9afe6fce56a14571d239fc5590073e142436123a3adaff98f6a",
+        "no"
+      ],
+      [
+        "gov_action1td6lvf622mk9rq8eua6zrggxw7nzw8cxl38eez3sx0z7qhpk505sqajgusy",
+        "856b1255fd3f2be9f7ef088eaf1b5394b3c3bd1313d58540b537d11ed2f5ee28",
+        "yes"
+      ],
+      [
+        "gov_action1u3xfwtue8ynpk08a24ay34yyqajmg39mlmxjsh7ugx7n52jr6dtsq9gaaj6",
+        "c8554e89fc121af1fc413e6eb64b9ff223255a2dfc928e4c9fb37b28b725dde0",
+        "yes"
+      ],
+      [
+        "gov_action1urwx8vdhfsy3qgjajmtx5xaxt0ftl3ud0qjtjt8ls9ceege6j9dsqsm5yqz",
+        "8678b5a8bff992213ad7e238d2073e022b353d488d43d55d10e679a6517aba36",
+        "yes"
+      ],
+      [
+        "gov_action1v4gd03wrpf7h4ykcnlkcqvjchmkw35wr3hu50ucaq69gaqd6jupsqqr9gv3",
+        "fcd150a2cc24e37fb8dcb20eb165cd76fb9f635f65459c88f6dfd91110926156",
+        "yes"
+      ],
+      [
+        "gov_action1v9clnr6z3a4ytprr4ud8plsjwlplkeez3p36a2u4xa8k2af6lfjqqzljrsr",
+        "023815032ea209acedc5056f917bc6c92ef13552fdab8678a2c5172fb2aac72c",
+        "yes"
+      ],
+      [
+        "gov_action1vpw5ygawjmmym3eftag7cx9fwgthv5mndudrefqce48res0wst0qq9cywlm",
+        "0cf76648c413f33334a1fda28cf4b4b4d2f369f633d46e2edce930591f25e283",
+        "yes"
+      ],
+      [
+        "gov_action1x0xkl0sj967mxjvdkwy5qqy3v20gn7k3ml4ucnvcrcccr3s9jv9sq4d423f",
+        "5974ea4ea26c24937a5776813a6aa9376ec6a4bda7dcae0c9b4b81879809eb0e",
+        "yes"
+      ],
+      [
+        "gov_action1xkxnucmsftlxklff90mawwzex53vnq477l527safkavxegwtludsqe7aav8",
+        "618e93e1c1862a0543d7efcf15d7b6c6c4b307183728e59f79cf806ecdf3cbd1",
+        "yes"
+      ],
+      [
+        "gov_action1yksk4kj22l7jngdvta30tpwey0l78c3ny9gj8qxl6fm0d3emz3gsqlu2r8h",
+        "5401ee9356b54ec8f5e7a25cb6a16b03d124e2ea37b7ba100a5a5b7367e01260",
+        "yes"
+      ],
+      [
+        "gov_action1z0vpp2yn5u9q5wstax55672hltwhm5758dadndg2w3ha3j4lqxyqqcss43y",
+        "6099f348aadf8d76e3d60e31fe503bdc97e0fa6d5e36e25b0d9bab643812470c",
+        "yes"
+      ]
+    ],
+    "counts": {
+      "yes": 38,
+      "no": 5,
+      "abstain": 0
+    },
+    "anchor": {
+      "transaction": "376d72fc6eaf1856f9750985299c67f6831adbb72e0022a1ac7851ab577f8f66",
+      "action": "gov_action185407k4j2aly63tx8ucsg06av32p2ksduejazkwkeafz8wzgj8ssq97uccw",
+      "koios": {
+        "url": "https://metadata.cardanoapi.io/data/climate-change",
+        "hash": "580758091ec1921a919f2f46f9ae57b52045f0a93d5b637958d1b6d7aab5c015"
+      },
+      "govTool": {
+        "url": "https://metadata.cardanoapi.io/data/climate-change",
+        "hash": "580758091ec1921a919f2f46f9ae57b52045f0a93d5b637958d1b6d7aab5c015"
+      },
+      "siteVotesResponse": null,
+      "siteLinkedVote": "Voted Yes\nInfo action\nDropped\nSeptember 4, 2024 · Epoch unavailable · 05:47 UTC\nTitle unavailable\n\nThis action’s metadata could not be read. The action ID, type and vote come from the chain.\n\ngov_action185407k4j2aly…8ssq97uccw\n\nFinal tally\n\nDReps\n\nNot counted: this action was decided in the bootstrap phase, before DRep votes counted.\n\nStake pools\n\nTally unavailable · no threshold for info actions\n\nConstitutional Committee\n\nTally unavailable · no threshold for info actions\n\nTry tally again\n\nNo rationale published.\n\nView on GovTool\n(opens in a new tab)\nAdaStat\n(opens in a new tab)"
+    }
+  },
+  "screenshots": {
+    "format": "WebP from Firefox viewport captures",
+    "views": [
+      "timeline-600-expanded",
+      "timeline-600-sticky",
+      "timeline-600-footer",
+      "preferences-zoom-400-keyboard"
+    ]
+  }
+}

@@ -1,0 +1,726 @@
+{
+ "schema": "1694-337-evidence/1",
+ "ticket": 337,
+ "builds": {
+  "preview": "a50227777a6b31453836a8575f53cfb94caac3ff",
+  "mainnet": null
+ },
+ "recordedBy": "Preview verification for #465",
+ "exportedAt": "2026-12-01T19:02:18.234Z",
+ "cells": [
+  {
+   "id": "ENV-1",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #465 scope; untouched recorder default, not evidence.",
+   "method": "http",
+   "prerequisites": []
+  },
+  {
+   "id": "ENV-1",
+   "network": "mainnet",
+   "status": "blocked",
+   "evidence": "Outside #465 scope; untouched recorder default, not evidence.",
+   "method": "http",
+   "prerequisites": []
+  },
+  {
+   "id": "ENV-2",
+   "network": "mainnet",
+   "status": "blocked",
+   "evidence": "Outside #465 scope; untouched recorder default, not evidence.",
+   "method": "review",
+   "prerequisites": []
+  },
+  {
+   "id": "VOT-1",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #465 scope; untouched recorder default, not evidence.",
+   "method": "auto",
+   "prerequisites": [
+    319,
+    331
+   ]
+  },
+  {
+   "id": "VOT-1",
+   "network": "mainnet",
+   "status": "blocked",
+   "evidence": "Outside #465 scope; untouched recorder default, not evidence.",
+   "method": "auto",
+   "prerequisites": [
+    319,
+    331
+   ]
+  },
+  {
+   "id": "VOT-2",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #465 scope; untouched recorder default, not evidence.",
+   "method": "hand",
+   "prerequisites": [
+    319,
+    331
+   ]
+  },
+  {
+   "id": "VOT-2",
+   "network": "mainnet",
+   "status": "blocked",
+   "evidence": "Outside #465 scope; untouched recorder default, not evidence.",
+   "method": "hand",
+   "prerequisites": [
+    319,
+    331
+   ]
+  },
+  {
+   "id": "VOT-3",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #465 scope; untouched recorder default, not evidence.",
+   "method": "fault",
+   "prerequisites": [
+    332,
+    452
+   ]
+  },
+  {
+   "id": "VOT-4",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #465 scope; untouched recorder default, not evidence.",
+   "method": "fault",
+   "prerequisites": [
+    332,
+    452
+   ]
+  },
+  {
+   "id": "VOT-5",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #465 scope; untouched recorder default, not evidence.",
+   "method": "http",
+   "prerequisites": [
+    331,
+    332
+   ]
+  },
+  {
+   "id": "VOT-5",
+   "network": "mainnet",
+   "status": "blocked",
+   "evidence": "Outside #465 scope; untouched recorder default, not evidence.",
+   "method": "http",
+   "prerequisites": [
+    331,
+    332
+   ]
+  },
+  {
+   "id": "VOT-6",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #465 scope; untouched recorder default, not evidence.",
+   "method": "auto",
+   "prerequisites": [
+    329,
+    331,
+    452
+   ]
+  },
+  {
+   "id": "VOT-7",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #465 scope; untouched recorder default, not evidence.",
+   "method": "auto",
+   "prerequisites": [
+    331
+   ]
+  },
+  {
+   "id": "VOT-8",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #465 scope; untouched recorder default, not evidence.",
+   "method": "auto",
+   "prerequisites": [
+    331,
+    334
+   ]
+  },
+  {
+   "id": "VOT-8",
+   "network": "mainnet",
+   "status": "blocked",
+   "evidence": "Outside #465 scope; untouched recorder default, not evidence.",
+   "method": "auto",
+   "prerequisites": [
+    331,
+    334
+   ]
+  },
+  {
+   "id": "TAL-1",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #465 scope; untouched recorder default, not evidence.",
+   "method": "hand",
+   "prerequisites": [
+    320,
+    328,
+    331,
+    438,
+    440,
+    441,
+    442
+   ]
+  },
+  {
+   "id": "TAL-1",
+   "network": "mainnet",
+   "status": "blocked",
+   "evidence": "Outside #465 scope; untouched recorder default, not evidence.",
+   "method": "hand",
+   "prerequisites": [
+    320,
+    328,
+    331,
+    438,
+    440,
+    441,
+    442
+   ]
+  },
+  {
+   "id": "TAL-2",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #465 scope; untouched recorder default, not evidence.",
+   "method": "hand",
+   "prerequisites": [
+    320,
+    328,
+    331
+   ]
+  },
+  {
+   "id": "TAL-2",
+   "network": "mainnet",
+   "status": "blocked",
+   "evidence": "Outside #465 scope; untouched recorder default, not evidence.",
+   "method": "hand",
+   "prerequisites": [
+    320,
+    328,
+    331
+   ]
+  },
+  {
+   "id": "TAL-3",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #465 scope; untouched recorder default, not evidence.",
+   "method": "review",
+   "prerequisites": [
+    320,
+    322
+   ]
+  },
+  {
+   "id": "TAL-3",
+   "network": "mainnet",
+   "status": "blocked",
+   "evidence": "Outside #465 scope; untouched recorder default, not evidence.",
+   "method": "review",
+   "prerequisites": [
+    320,
+    322
+   ]
+  },
+  {
+   "id": "TL-1",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #465 scope; untouched recorder default, not evidence.",
+   "method": "wallet",
+   "prerequisites": [
+    321,
+    329
+   ]
+  },
+  {
+   "id": "TL-2",
+   "network": "preview",
+   "status": "fail",
+   "evidence": "Firefox 161.0/macOS 27.2.1: 1440×600 outer window; collapsed default, Enter/Space and sampled sticky/footer geometry verified. Koios and GovTool show 1 anchored vote of 43 vs Timeline 0 (follow-up #471). Koios returned no updates in the six-epoch window for seven current delegators only; complete joined/left/net remains unreconciled. iOS Safari and screen-reader checks not run (#473); Safari desktop AX only. See docs/implementation/465-accessibility-verification.md.",
+   "method": "manual",
+   "prerequisites": [
+    329,
+    448
+   ]
+  },
+  {
+   "id": "TL-3",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #465 scope; untouched recorder default, not evidence.",
+   "method": "wallet",
+   "prerequisites": [
+    321,
+    329,
+    444
+   ]
+  },
+  {
+   "id": "TL-4",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #465 scope; untouched recorder default, not evidence.",
+   "method": "fault",
+   "prerequisites": [
+    330
+   ]
+  },
+  {
+   "id": "IMP-1",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #465 scope; untouched recorder default, not evidence.",
+   "method": "hand",
+   "prerequisites": [
+    322,
+    333,
+    455
+   ]
+  },
+  {
+   "id": "IMP-1",
+   "network": "mainnet",
+   "status": "blocked",
+   "evidence": "Outside #465 scope; untouched recorder default, not evidence.",
+   "method": "hand",
+   "prerequisites": [
+    322,
+    333,
+    455
+   ]
+  },
+  {
+   "id": "IMP-2",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #465 scope; untouched recorder default, not evidence.",
+   "method": "hand",
+   "prerequisites": [
+    333,
+    456,
+    457
+   ]
+  },
+  {
+   "id": "IMP-3",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #465 scope; untouched recorder default, not evidence.",
+   "method": "auto",
+   "prerequisites": [
+    333,
+    455,
+    457
+   ]
+  },
+  {
+   "id": "IMP-4",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #465 scope; untouched recorder default, not evidence.",
+   "method": "auto",
+   "prerequisites": [
+    333,
+    336
+   ]
+  },
+  {
+   "id": "LNK-1",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #465 scope; untouched recorder default, not evidence.",
+   "method": "manual",
+   "prerequisites": [
+    324,
+    327
+   ]
+  },
+  {
+   "id": "LNK-1",
+   "network": "mainnet",
+   "status": "blocked",
+   "evidence": "Outside #465 scope; untouched recorder default, not evidence.",
+   "method": "manual",
+   "prerequisites": [
+    324,
+    327
+   ]
+  },
+  {
+   "id": "LNK-2",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #465 scope; untouched recorder default, not evidence.",
+   "method": "auto",
+   "prerequisites": [
+    324
+   ]
+  },
+  {
+   "id": "LNK-2",
+   "network": "mainnet",
+   "status": "blocked",
+   "evidence": "Outside #465 scope; untouched recorder default, not evidence.",
+   "method": "auto",
+   "prerequisites": [
+    324
+   ]
+  },
+  {
+   "id": "LNK-3",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #465 scope; untouched recorder default, not evidence.",
+   "method": "auto",
+   "prerequisites": [
+    324,
+    327
+   ]
+  },
+  {
+   "id": "LNK-4",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #465 scope; untouched recorder default, not evidence.",
+   "method": "auto",
+   "prerequisites": [
+    323,
+    324,
+    325,
+    327
+   ]
+  },
+  {
+   "id": "LNK-5",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #465 scope; untouched recorder default, not evidence.",
+   "method": "auto",
+   "prerequisites": [
+    324,
+    327
+   ]
+  },
+  {
+   "id": "RAT-1",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #465 scope; untouched recorder default, not evidence.",
+   "method": "wallet",
+   "prerequisites": [
+    331,
+    334
+   ]
+  },
+  {
+   "id": "RAT-2",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #465 scope; untouched recorder default, not evidence.",
+   "method": "wallet",
+   "prerequisites": [
+    334
+   ]
+  },
+  {
+   "id": "RAT-3",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #465 scope; untouched recorder default, not evidence.",
+   "method": "auto",
+   "prerequisites": [
+    334,
+    335
+   ]
+  },
+  {
+   "id": "RAT-4",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #465 scope; untouched recorder default, not evidence.",
+   "method": "wallet",
+   "prerequisites": [
+    335
+   ]
+  },
+  {
+   "id": "PRF-1",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #465 scope; untouched recorder default, not evidence.",
+   "method": "auto",
+   "prerequisites": [
+    323,
+    325
+   ]
+  },
+  {
+   "id": "PRF-1",
+   "network": "mainnet",
+   "status": "blocked",
+   "evidence": "Outside #465 scope; untouched recorder default, not evidence.",
+   "method": "auto",
+   "prerequisites": [
+    323,
+    325
+   ]
+  },
+  {
+   "id": "PRF-2",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #465 scope; untouched recorder default, not evidence.",
+   "method": "auto",
+   "prerequisites": [
+    323,
+    325
+   ]
+  },
+  {
+   "id": "PRF-3",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #465 scope; untouched recorder default, not evidence.",
+   "method": "auto",
+   "prerequisites": [
+    323,
+    325
+   ]
+  },
+  {
+   "id": "PRF-4",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #465 scope; untouched recorder default, not evidence.",
+   "method": "auto",
+   "prerequisites": [
+    323,
+    325
+   ]
+  },
+  {
+   "id": "PRF-5",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #465 scope; untouched recorder default, not evidence.",
+   "method": "auto",
+   "prerequisites": [
+    323,
+    325
+   ]
+  },
+  {
+   "id": "PRF-6",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #465 scope; untouched recorder default, not evidence.",
+   "method": "auto",
+   "prerequisites": [
+    325
+   ]
+  },
+  {
+   "id": "PRF-7",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #465 scope; untouched recorder default, not evidence.",
+   "method": "auto",
+   "prerequisites": [
+    323,
+    326,
+    334
+   ]
+  },
+  {
+   "id": "A11Y-1",
+   "network": "preview",
+   "status": "blocked",
+   "evidence": "2026-12-01; macOS 27.2.1, Safari 27.2 and VoiceOver 10: reader started but no verifiable announcement transcript could be collected. Paired iPhone unavailable and no iOS runtime; Windows/NVDA session unavailable. Neither Firefox 161.0 keyboard/DOM probes nor Safari AX output are transcripts. Owner dialogs, populated Impact filter and manual Load older control were unavailable/not run. Remaining manual verification: #473. See docs/implementation/465-accessibility-verification.md.",
+   "method": "sr",
+   "prerequisites": [
+    330,
+    331,
+    332,
+    333,
+    334
+   ]
+  },
+  {
+   "id": "A11Y-2",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #465 scope; untouched recorder default, not evidence.",
+   "method": "auto",
+   "prerequisites": [
+    330,
+    331,
+    332,
+    333,
+    334
+   ]
+  },
+  {
+   "id": "A11Y-3",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #465 scope; untouched recorder default, not evidence.",
+   "method": "auto",
+   "prerequisites": [
+    330,
+    331,
+    332,
+    333,
+    334
+   ]
+  },
+  {
+   "id": "A11Y-3",
+   "network": "mainnet",
+   "status": "blocked",
+   "evidence": "Outside #465 scope; untouched recorder default, not evidence.",
+   "method": "auto",
+   "prerequisites": [
+    330,
+    331,
+    332,
+    333,
+    334
+   ]
+  },
+  {
+   "id": "A11Y-4",
+   "network": "preview",
+   "status": "fail",
+   "evidence": "Firefox 161.0/macOS 27.2.1: 200%, 400%, 200% text-only, reduced-motion render captured for Timeline, Votes, public Impact and Preferences. At 400%, Preferences clipped focused settings in 12 CSS px (follow-up #472). A reduced-motion keyboard sample exercised Timeline disclosure/footer, Votes selects, Impact Copy and Preferences. Rationale dialogs blocked on the available live fixtures (#473). See docs/implementation/465-accessibility-verification.md and screenshots.",
+   "method": "manual",
+   "prerequisites": [
+    330,
+    331,
+    332,
+    333,
+    334
+   ]
+  },
+  {
+   "id": "A11Y-5",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #465 scope; untouched recorder default, not evidence.",
+   "method": "auto",
+   "prerequisites": [
+    330,
+    331,
+    332,
+    333
+   ]
+  },
+  {
+   "id": "L10N-1",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #465 scope; untouched recorder default, not evidence.",
+   "method": "auto",
+   "prerequisites": [
+    336,
+    461,
+    462
+   ]
+  },
+  {
+   "id": "TST-1",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #465 scope; untouched recorder default, not evidence.",
+   "method": "auto",
+   "prerequisites": [
+    325,
+    329,
+    331
+   ]
+  },
+  {
+   "id": "TST-2",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #465 scope; untouched recorder default, not evidence.",
+   "method": "auto",
+   "prerequisites": [
+    324
+   ]
+  },
+  {
+   "id": "TST-2",
+   "network": "mainnet",
+   "status": "blocked",
+   "evidence": "Outside #465 scope; untouched recorder default, not evidence.",
+   "method": "auto",
+   "prerequisites": [
+    324
+   ]
+  },
+  {
+   "id": "TST-3",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #465 scope; untouched recorder default, not evidence.",
+   "method": "review",
+   "prerequisites": [
+    331,
+    334
+   ]
+  },
+  {
+   "id": "REL-1",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #465 scope; untouched recorder default, not evidence.",
+   "method": "review",
+   "prerequisites": []
+  },
+  {
+   "id": "REL-1",
+   "network": "mainnet",
+   "status": "blocked",
+   "evidence": "Outside #465 scope; untouched recorder default, not evidence.",
+   "method": "review",
+   "prerequisites": []
+  },
+  {
+   "id": "REL-2",
+   "network": "preview",
+   "status": "not-run",
+   "evidence": "Outside #465 scope; untouched recorder default, not evidence.",
+   "method": "review",
+   "prerequisites": []
+  },
+  {
+   "id": "REL-2",
+   "network": "mainnet",
+   "status": "blocked",
+   "evidence": "Outside #465 scope; untouched recorder default, not evidence.",
+   "method": "review",
+   "prerequisites": []
+  }
+ ]
+}
