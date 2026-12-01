@@ -435,4 +435,16 @@ describe.skipIf(!url)('governance action facts on PostgreSQL', () => {
     ).toBe(true);
     expect(await db.query('SELECT * FROM cardano_sync_completion')).toEqual([]);
   });
+  it('rejects a mismatched backfill scope without stamping another run as completed', async () => {
+    await worker().process(job());
+    const completion = await db.query('SELECT * FROM cardano_sync_completion');
+    const invalid = job();
+    invalid.data = { syncOnly: 'facts-backfill' };
+    await expect(worker().process(invalid)).rejects.toThrow(
+      'Invalid proposals sync scope',
+    );
+    expect(await db.query('SELECT * FROM cardano_sync_completion')).toEqual(
+      completion,
+    );
+  });
 });

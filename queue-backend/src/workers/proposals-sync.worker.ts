@@ -48,8 +48,12 @@ export class ProposalsSyncWorker extends WorkerHost {
 
       try {
         const backfill = job.data.backfill === true;
-        if (backfill && job.data.syncOnly !== 'facts-backfill')
-          throw new Error('Backfill requires its own sync scope');
+        if (
+          backfill
+            ? job.data.syncOnly !== 'facts-backfill'
+            : job.data.syncOnly !== undefined
+        )
+          throw new Error('Invalid proposals sync scope');
         const proposalsCount = await this.syncProposals(backfill);
         await this.syncReferencedEpochs();
         const metadataCount = await this.syncProposalMetadata(backfill);
