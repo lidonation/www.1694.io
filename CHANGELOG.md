@@ -25,6 +25,7 @@ changes.
 ### Fixed
 
 - Allow Weblate catalog-only corrections to tracked translation debt; retain shrinking-baseline guards and add an explicit stale-key prune command (#470).
+- Make bare locale choosers explicitly non-indexable and return real missing-route/profile errors without changing cookie-free stored language precedence (#429).
 
 - Load Timeline figures independently through a bounded revision-aware public cache, keep list paging and private sessions responsive, and refresh figures when later page requests observe source changes (#448). Production-like performance acceptance and agreed budgets remain pending.
 

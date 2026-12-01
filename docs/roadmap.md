@@ -8,6 +8,8 @@ This document tracks the iterative loops of Spec-Driven Development for the 1694
 
 ### In Progress
 
+- **Bare locale outcomes (#429)**: Non-indexable cookie-free chooser for known paths, real missing-route/profile statuses and production response/browser regressions implemented for release review. Not deployed. See [localization contract](localization.md#missing-routes-and-maintenance-429).
+
 - **Weblate running-site screenshots (#463)**: Capture-only formatter recording, paired English fixture screenshots, rerun-safe API synchronization and a protected manual release job implemented for review. Live upload awaits the #461 component and masked/protected CI token. Not deployed. See [capture contract](implementation/463-weblate-screenshots.md).
 
 - **Automatic Impact actions (#457)**: Read-only counted-action rows, shared cast/count pagination, separate option summary and null vote provenance implemented for release review. UI adoption/strings remain #333 and governance/live checks remain #466/#455. Not deployed. See [integration record](implementation/457-automatic-impact-actions.md).

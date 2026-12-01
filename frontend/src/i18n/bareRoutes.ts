@@ -1,0 +1,58 @@
+// Keep in step with production pages; bareRoutes.test.ts checks filesystem parity.
+export const bareRoutePatterns = [
+  '/analytics',
+  '/cardano-governance-pulse',
+  '/dreps',
+  '/dreps/[drepid]',
+  '/dreps/[drepid]/delegators',
+  '/dreps/[drepid]/notes',
+  '/dreps/[drepid]/timeline',
+  '/dreps/[drepid]/votes',
+  '/dreps/list',
+  '/dreps/notes',
+  '/dreps/workflow/notes/[noteid]/update',
+  '/dreps/workflow/notes/new',
+  '/dreps/workflow/profile/new',
+  '/dreps/workflow/profile/success',
+  '/dreps/workflow/profile/update/hosting',
+  '/dreps/workflow/profile/update/step1',
+  '/dreps/workflow/profile/update/step2',
+  '/dreps/workflow/profile/update/step3',
+  '/dreps/workflow/profile/update/step4',
+  '/learn/cardano-governance-constitution',
+  '/learn/cip-1694',
+  '/',
+  '/profile-status',
+  '/proposals',
+  '/proposals/[proposalid]',
+  '/voters/[voterId]',
+  '/voters/[voterId]/impact',
+] as const;
+
+export function isBarePagePath(pathname: string): boolean {
+  let segments: string[];
+  try {
+    segments = pathname
+      .replace(/\/$/, '')
+      .split('/')
+      .slice(1)
+      .map(decodeURIComponent);
+  } catch {
+    return false;
+  }
+  if (
+    segments.some((segment) => segment.includes('/') || segment.includes('\\'))
+  )
+    return false;
+  return bareRoutePatterns.some((pattern) => {
+    const expected = pattern.replace(/\/$/, '').split('/').slice(1);
+    return (
+      expected.length === segments.length &&
+      expected.every((segment, index) =>
+        segment.startsWith('[')
+          ? Boolean(segments[index])
+          : segment === segments[index],
+      )
+    );
+  });
+}
