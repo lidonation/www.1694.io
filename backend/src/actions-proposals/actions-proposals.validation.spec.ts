@@ -87,17 +87,69 @@ describe('ActionsProposalsController request validation', () => {
     expect(service.getDatasetFreshness).toHaveBeenCalledWith(90);
   });
 
-  it.each([
-    ['/actions-proposals/5/comments', 'createComment'],
-    ['/actions-proposals/poll/votes', 'createVote'],
-  ] as const)('POST %s forwards { data } untouched', async (url, method) => {
-    const data = { bd_poll_id: '1', vote_result: true, anything: 'kept' };
+  it('POST /actions-proposals/poll/votes forwards the existing vote record', async () => {
+    const data = { bd_poll_id: '1', vote_result: true };
     await http()
-      .post(url)
+      .post('/actions-proposals/poll/votes')
       .set('authorization', 'Bearer pdf')
       .send({ data, extra: 'dropped' })
       .expect(201);
-    expect(service[method]).toHaveBeenCalledWith({ data }, 'Bearer pdf');
+    expect(service.createVote).toHaveBeenCalledWith({ data }, 'Bearer pdf');
+  });
+
+  it('passes comment Markdown at the ceiling unchanged and strips undeclared fields', async () => {
+    const source =
+      ' #### A heading\n <b>example</b> ![image](https://example.invalid/image.png)\n';
+    const data = {
+      bd_proposal_id: '5',
+      comment_parent_id: '2',
+      comment_text: source.padEnd(50_000, ' '),
+    };
+    await http()
+      .post('/actions-proposals/5/comments')
+      .set('authorization', 'Bearer pdf')
+      .send({ data: { ...data, drep_id: 'untrusted', extra: true } })
+      .expect(201);
+    expect(service.createComment).toHaveBeenCalledExactlyOnceWith(
+      { data },
+      'Bearer pdf',
+    );
+  });
+
+  it.each([
+    ['missing comment text', '5', { bd_proposal_id: '5' }],
+    ['blank comment text', '5', { bd_proposal_id: '5', comment_text: ' \n\t' }],
+    ['wrong proposal', '5', { bd_proposal_id: '6', comment_text: 'Hello' }],
+    [
+      'invalid proposal id',
+      'not-an-id',
+      { bd_proposal_id: '5', comment_text: 'Hello' },
+    ],
+    [
+      'invalid parent id',
+      '5',
+      { bd_proposal_id: '5', comment_parent_id: '0', comment_text: 'Hello' },
+    ],
+  ] as const)(
+    'rejects %s before forwarding the comment',
+    async (_case, id, data) => {
+      await http()
+        .post(`/actions-proposals/${id}/comments`)
+        .send({ data })
+        .expect(400);
+      expect(service.createComment).not.toHaveBeenCalled();
+    },
+  );
+
+  it('rejects a comment one character over the ceiling with the shared wording', async () => {
+    const result = await http()
+      .post('/actions-proposals/5/comments')
+      .send({ data: { bd_proposal_id: '5', comment_text: 'x'.repeat(50_001) } })
+      .expect(400);
+    expect((result.body as { message?: string }).message).toContain(
+      'This response is too long to send. The most the server accepts is 50,000 characters.',
+    );
+    expect(service.createComment).not.toHaveBeenCalled();
   });
 
   it.each(['/actions-proposals/5/comments', '/actions-proposals/poll/votes'])(

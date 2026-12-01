@@ -1,6 +1,7 @@
 import { HttpService } from '@nestjs/axios';
 import {
   BadGatewayException,
+  HttpException,
   Injectable,
   Logger,
   NotFoundException,
@@ -8,6 +9,10 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { catchError, firstValueFrom } from 'rxjs';
+import type {
+  ProposalCommentInput,
+  ProxiedRecordInput,
+} from './actions-proposals.schemas';
 
 type UpstreamError = {
   response?: {
@@ -244,29 +249,8 @@ export class ActionsProposalsService {
     }
   }
 
-  async createComment(commentData: any, authorization: string): Promise<any> {
-    try {
-      const url = `${this.BASE_URL}/comments`;
-      const { data } = await firstValueFrom(
-        this.httpService
-          .post(url, commentData, {
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: authorization,
-            },
-          })
-          .pipe(
-            catchError((error) => {
-              console.error('Error creating comment:', error);
-              throw error;
-            }),
-          ),
-      );
-      return data;
-    } catch (error) {
-      console.error('Error creating comment:', error);
-      throw error;
-    }
+  createComment(commentData: ProposalCommentInput, authorization: string) {
+    return this.relayWrite('comments', commentData, authorization);
   }
 
   async findPoll(id: string): Promise<any> {
@@ -301,28 +285,42 @@ export class ActionsProposalsService {
     }
   }
 
-  async createVote(voteData: any, authorization: string): Promise<any> {
+  createVote(voteData: ProxiedRecordInput, authorization: string) {
+    return this.relayWrite('bd-poll-votes', voteData, authorization);
+  }
+
+  private async relayWrite(
+    resource: 'comments' | 'bd-poll-votes',
+    payload: ProxiedRecordInput,
+    authorization: string,
+  ): Promise<unknown> {
     try {
-      const url = `${this.BASE_URL}/bd-poll-votes`;
       const { data } = await firstValueFrom(
-        this.httpService
-          .post(url, voteData, {
+        this.httpService.post<unknown>(
+          `${this.BASE_URL}/${resource}`,
+          payload,
+          {
             headers: {
               'Content-Type': 'application/json',
               Authorization: authorization,
             },
-          })
-          .pipe(
-            catchError((error) => {
-              console.error('Error creating vote:', error);
-              throw error;
-            }),
-          ),
+          },
+        ),
       );
       return data;
     } catch (error) {
-      console.error('Error creating vote:', error);
-      throw error;
+      const status = (error as UpstreamError | null)?.response?.status;
+      // Axios errors can contain credentials and user content, even in messages.
+      this.logger.error(
+        `GovTool ${resource} write failed: status=${typeof status === 'number' ? status : 'no-response'}`,
+      );
+      if (status === 400 || status === 401 || status === 403) {
+        throw new HttpException('GovTool rejected the request', status);
+      }
+      if (typeof status === 'number') {
+        throw new BadGatewayException('GovTool write failed');
+      }
+      throw new ServiceUnavailableException('GovTool is unavailable');
     }
   }
 }
