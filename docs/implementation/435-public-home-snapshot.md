@@ -18,6 +18,14 @@ Initial server failures use the existing localized unavailable panels; a genuine
 successful client response supersedes them. Unknown metrics provenance also
 suppresses the activity list's Current epoch claim.
 
+The allowlist follows the backend `GovernanceOutlookMetrics` wire shape. The
+legacy `totalGovernanceActions` field (renamed `totalProposals` in the backend)
+is not required: requiring it rejected every real response. Contract tests cover
+the release backend shape and the older minimal production shape. When stale
+figures are retained after a failed refresh, the error panel's Try again is the
+only retry control. Both public Home loads share `getPublicJson`, which holds the
+bounded, credential-free fetch boundary.
+
 ## Evidence
 
 Node 26.13.1, pnpm 12.21.0. Frontend formatting, lint (0 errors, 85 existing
