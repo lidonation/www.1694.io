@@ -7,7 +7,7 @@ import {
   waitFor,
 } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
-import { beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { createAgent } from '@ui-sdk/react/agent';
 import { VotesTab, VotingRecord } from '@/components/votes/VotesTab';
 import axiosInstance from '@/services/axiosInstance';
@@ -49,7 +49,9 @@ function show(ui: React.ReactNode) {
     rerenderContent: (content: React.ReactNode) => view.rerender(wrap(content)),
   };
 }
+afterEach(() => vi.useRealTimers());
 beforeEach(() => {
+  vi.setSystemTime(new Date('2026-11-30T10:01:00Z'));
   nav.params = 'page=3';
   vi.clearAllMocks();
   vi.spyOn(window.history, 'replaceState');

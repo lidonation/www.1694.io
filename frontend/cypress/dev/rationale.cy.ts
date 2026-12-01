@@ -61,12 +61,14 @@ function geometry() {
     expect(f.top).to.be.at.least(0);
   });
 }
-for (const width of [320, 390, 1280])
-  for (const theme of ['light', 'dark']) {
+const capture = Cypress.expose('weblateCapture') === true;
+for (const width of capture ? [375, 1280] : [320, 390, 1280])
+  for (const theme of capture ? ['light'] : ['light', 'dark']) {
     it(`Write/Review keeps long source, pinned actions and project serif at ${width} ${theme}`, () => {
       cy.viewport(width, 640);
       open(theme);
       cy.get('[data-rationale-stage=write]').should('be.visible');
+      if (capture) cy.weblate('rationale-write');
       cy.get('[data-slot=textarea]').type(text, {
         delay: 0,
         parseSpecialCharSequences: false,
@@ -84,13 +86,17 @@ for (const width of [320, 390, 1280])
         .should('have.css', 'font-family')
         .and('match', /Source[_ ]Serif[_ ]4/);
       cy.contains('button', 'Publish with my vote').should('be.visible');
-      cy.screenshot(`rationale-review-${width}-${theme}`, {
-        capture: 'viewport',
-      });
+      if (capture) cy.weblate('rationale-review');
+      else
+        cy.screenshot(`rationale-review-${width}-${theme}`, {
+          capture: 'viewport',
+        });
       cy.injectAxe();
       cy.checkA11y('[role=dialog]', {});
       cy.get('[role=dialog] button').first().click();
-      cy.contains('button', 'Keep writing').should('be.visible').click();
+      cy.contains('button', 'Keep writing').should('be.visible');
+      if (capture) cy.weblate('rationale-discard');
+      cy.contains('button', 'Keep writing').click();
       cy.contains('button', 'Edit text').click();
       cy.get('[data-slot=textarea]').should('have.value', text);
     });
