@@ -12,6 +12,8 @@ changes.
 
 ### Added
 
+- Store governance action withdrawals, submission epochs, provider epoch dates, anchor hash checks and successful-sync freshness, with an explicit quota-safe terminal-action backfill (#412).
+
 - Add an owner-only single-note hard-delete API with explicit recursive cleanup, transactional bytea removal, notification provenance and child-write concurrency guards (#341). Historical unlinked notifications remain an acceptance blocker.
 
 - Server-seed dated public Home figures alongside the existing activity links, retain honest unavailable/stale states and keep the last successful figures during refresh failures (#435).

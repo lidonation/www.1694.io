@@ -57,10 +57,16 @@ Blockfrost credential: retain that acceptance gate rather than claiming one.
 
 ## Rollout
 
-Apply the canonical backend migration once to the shared database before the
-queue image starts. The queue package contains an identical migration for
-independent deployments, not a second migration to run on the same database.
+Apply the canonical backend migrations once to the shared database before the
+queue image starts. The queue package contains identical migrations for
+independent deployments, not a second set to run on the same database.
+The schema migration is transactional. The separate sort-index migration runs
+outside a transaction with concurrent index builds; the API/CLI migrators use
+`migrationsTransactionMode: each`. An independent migrator must also use `each`
+(or `none`), never `all`. A failed concurrent build is dropped and retried.
 Do not enable schema synchronization. Explicitly enqueue the backfill after
 migration and deployment. Use the existing quota configuration without raising
-limits. Re-enqueueing backfill is idempotent. Verify stored recipient sums,
+limits. Enqueue with `pnpm --dir queue-backend job:trigger proposals-sync --backfill`.
+The flag is accepted only for `proposals-sync`, never the `all` trigger.
+Re-enqueueing backfill is idempotent and skips completed fact rows. Verify stored recipient sums,
 script credentials, submission/epoch dates and completion on Preview first.

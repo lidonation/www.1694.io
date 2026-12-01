@@ -76,6 +76,7 @@ describe('shared facts schema parity', () => {
     'entities/governance/proposal-withdrawal.entity.ts',
     'entities/governance/governance-epoch.entity.ts',
     'migrations/1796161000000-GovernanceActionFacts.ts',
+    'migrations/1796161000001-GovernanceActionSorts.ts',
   ])('mirrors %s in both services', (file) => {
     expect(readFileSync(resolve(__dirname, '../', file), 'utf8')).toBe(
       readFileSync(resolve(__dirname, '../../../backend/src', file), 'utf8'),

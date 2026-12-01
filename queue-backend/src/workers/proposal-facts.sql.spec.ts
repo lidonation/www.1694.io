@@ -1,3 +1,9 @@
+import { GovernanceActionSorts1796161000001 } from '../migrations/1796161000001-GovernanceActionSorts';
+import { of, throwError } from 'rxjs';
+import { blake2bHex } from 'blakejs';
+import { ConfigService } from '@nestjs/config';
+import { BlockfrostService } from '../blockfrost/blockfrost.service';
+import { RequestBudget } from '../blockfrost/request-budget';
 import {
   afterAll,
   beforeAll,
@@ -17,10 +23,13 @@ import { GovernanceActionFacts1796161000000 } from '../migrations/1796161000000-
 import { ProviderDeferred } from '../blockfrost/request-budget';
 import * as C from '@emurgo/cardano-serialization-lib-nodejs';
 
-const url = process.env.METRICS_TEST_DATABASE_URL;
+const url =
+  process.env.METRICS_TEST_DATABASE_URL ?? process.env.QUOTA_TEST_DB_URL;
 describe.skipIf(!url)('governance action facts on PostgreSQL', () => {
   let db: DataSource;
   const schema = `facts_${randomUUID().replaceAll('-', '')}`;
+  const database = schema;
+  let admin: DataSource;
   const migration = new GovernanceActionFacts1796161000000();
   const key = C.RewardAddress.new(
     0,
@@ -80,16 +89,18 @@ describe.skipIf(!url)('governance action facts on PostgreSQL', () => {
     return w;
   }
   beforeAll(async () => {
-    const admin = await new DataSource({ type: 'postgres', url }).initialize();
-    await admin.query(`CREATE SCHEMA ${schema}`);
-    await admin.destroy();
+    admin = await new DataSource({ type: 'postgres', url }).initialize();
+    // Advisory locks are database-wide: isolate this suite from other worker suites.
+    await admin.query(`CREATE DATABASE ${database}`);
+    const isolated = new URL(url);
+    isolated.pathname = `/${database}`;
     db = await new DataSource({
       type: 'postgres',
-      url,
+      url: isolated.toString(),
       entities: [Proposal, ProposalMetadata],
       extra: { options: `-c search_path=${schema}` },
     }).initialize();
-    await db.query(`CREATE TABLE proposals (
+    await db.query(`CREATE SCHEMA ${schema}; CREATE TABLE proposals (
       id text PRIMARY KEY, tx_hash text NOT NULL, cert_index integer NOT NULL,
       governance_type text NOT NULL, governance_description jsonb,
       deposit_lovelace bigint, return_stake_address text,
@@ -107,6 +118,14 @@ describe.skipIf(!url)('governance action facts on PostgreSQL', () => {
       "INSERT INTO proposals(id,tx_hash,cert_index,governance_type) VALUES ('old','old',0,'info_action')",
     );
     await migration.up(runner);
+    await new GovernanceActionSorts1796161000001().up(runner);
+    expect(
+      (
+        await db.query(
+          "SELECT count(*)::int count FROM pg_index i JOIN pg_class c ON c.oid=i.indexrelid WHERE c.relname IN ('idx_proposal_block_time','idx_proposal_expiration','idx_proposal_withdrawal_total') AND i.indisvalid AND c.relnamespace = current_schema()::regnamespace",
+        )
+      )[0].count,
+    ).toBe(3);
     expect(
       (
         await db.query(
@@ -114,9 +133,11 @@ describe.skipIf(!url)('governance action facts on PostgreSQL', () => {
         )
       )[0],
     ).toEqual({ id: 'old', submission_epoch: null, facts_version: 0 });
+    await new GovernanceActionSorts1796161000001().down(runner);
     await migration.down(runner);
     expect(await db.query('SELECT id FROM proposals')).toEqual([{ id: 'old' }]);
     await migration.up(runner);
+    await new GovernanceActionSorts1796161000001().up(runner);
     await runner.release();
   });
   beforeEach(async () => {
@@ -127,6 +148,8 @@ describe.skipIf(!url)('governance action facts on PostgreSQL', () => {
   afterAll(async () => {
     await db?.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);
     if (db?.isInitialized) await db.destroy();
+    await admin?.query(`DROP DATABASE IF EXISTS ${database}`);
+    if (admin?.isInitialized) await admin.destroy();
   });
   it('stores complete treasury recipients, exact total, submission block epoch and Preview dates', async () => {
     const provider = api();
@@ -241,6 +264,12 @@ describe.skipIf(!url)('governance action facts on PostgreSQL', () => {
         )
       )[0].count,
     ).toBe(1);
+    await worker(provider).process(job(true));
+    expect(provider.getProposal.mock.calls.map((c) => c[0])).toEqual([
+      'a',
+      'b',
+      'c',
+    ]);
   });
   it('reads every withdrawal page before publishing the total', async () => {
     const provider = api();
@@ -287,5 +316,123 @@ describe.skipIf(!url)('governance action facts on PostgreSQL', () => {
         await db.query('SELECT count(*)::int count FROM proposal_withdrawals')
       )[0].count,
     ).toBe(2);
+  });
+  it.each(['match', 'mismatch', 'unreachable'] as const)(
+    'persists %s and clears old validated JSON when the file is untrusted',
+    async (check) => {
+      const raw = Buffer.from('{"title":"Original"}');
+      const hash =
+        check === 'mismatch' ? '00'.repeat(32) : blake2bHex(raw, undefined, 32);
+      const provider = Object.assign(api(), {
+        getProposalMetadata: vi.fn().mockResolvedValue({
+          url: 'https://8.8.8.8/anchor',
+          hash,
+          bytes: check === 'unreachable' ? null : raw.toString('hex'),
+          json_metadata: { title: 'Unverified' },
+        }),
+      });
+      await db.query(
+        "INSERT INTO proposals(id,tx_hash,cert_index,governance_type) VALUES ('a','a',0,'treasury_withdrawals')",
+      );
+      await db.query(`INSERT INTO proposal_metadata(proposal_id,url,hash,json_metadata,version)
+      VALUES('a','old','old','{"title":"Old cached content"}','v2')`);
+      const http = {
+        get: vi.fn().mockReturnValue(throwError(() => new Error('offline'))),
+      };
+      await new ProposalsSyncWorker(provider as any, http as any, db).process(
+        job(),
+      );
+      expect(
+        await db.query(
+          'SELECT anchor_check,json_metadata FROM proposal_metadata',
+        ),
+      ).toEqual([
+        {
+          anchor_check: check,
+          json_metadata: check === 'match' ? { title: 'Original' } : null,
+        },
+      ]);
+    },
+  );
+  it('resumes a terminal backfill at the actual shared request budget without publishing partial recipients', async () => {
+    await db.query(
+      "INSERT INTO proposals(id,tx_hash,cert_index,governance_type,enacted_epoch) VALUES ('a','a',0,'treasury_withdrawals',10)",
+    );
+    const config = new ConfigService({
+      CARDANO_API_URL: 'https://provider.test/api',
+      CARDANO_API_PROJECT_ID: 'fixture',
+      CARDANO_DAILY_LIMIT: '4',
+      CARDANO_BATCH_DAILY_LIMIT: '4',
+      CARDANO_QUOTA_RESET_UTC_HOUR: '0',
+    });
+    const calls: string[] = [];
+    const raw = Buffer.from('{"title":"Original"}');
+    const http = {
+      get: vi.fn().mockImplementation((url: string) => {
+        const path = url.replace('https://provider.test/api', '');
+        calls.push(path);
+        let data: unknown;
+        if (path === '/governance/proposals/a/0')
+          data = { ...proposal(), enacted_epoch: 10 };
+        else if (path === '/txs/a')
+          data = { block_time: 150000, block: 'block' };
+        else if (path === '/blocks/block') data = { epoch: 10 };
+        else if (path.includes('/withdrawals?'))
+          data = [
+            { stake_address: key, amount: '1' },
+            { stake_address: script, amount: '2' },
+          ];
+        else if (path.startsWith('/epochs/')) {
+          const epoch = Number(path.split('/').pop());
+          data = {
+            epoch,
+            start_time: 100000 + epoch * 86400,
+            end_time: 100000 + (epoch + 1) * 86400,
+          };
+        } else if (path.endsWith('/metadata'))
+          data = {
+            url: 'https://metadata.example/anchor',
+            hash: blake2bHex(raw, undefined, 32),
+            bytes: raw.toString('hex'),
+          };
+        else throw new Error('Unexpected request ' + path);
+        return of({ data });
+      }),
+    };
+    const provider = new BlockfrostService(
+      config,
+      http as any,
+      new RequestBudget(config, db),
+    );
+    const w = new ProposalsSyncWorker(provider, http as any, db);
+    const continuation = job(true);
+    await expect(w.process(continuation)).rejects.toBeInstanceOf(
+      ProviderDeferred,
+    );
+    expect(calls).toHaveLength(4);
+    expect(await db.query('SELECT * FROM proposal_withdrawals')).toEqual([]);
+    expect(
+      (await db.query('SELECT facts_version FROM proposals'))[0].facts_version,
+    ).toBe(0);
+    expect(await db.query('SELECT * FROM cardano_sync_completion')).toEqual([]);
+    // Simulate the next admitted quota window without altering the durable run/stage.
+    await db.query(
+      'UPDATE cardano_request_budget SET used=0,batch_used=0; UPDATE cardano_sync_run SET next_run_at=NULL',
+    );
+    await w.process(continuation);
+    expect(new Set(calls).size).toBe(calls.length);
+    expect(calls.filter((p) => p.startsWith('/epochs/'))).toEqual([
+      '/epochs/10',
+      '/epochs/12',
+    ]);
+    expect(
+      (
+        await db.query('SELECT withdrawal_total_lovelace::text FROM proposals')
+      )[0].withdrawal_total_lovelace,
+    ).toBe('3');
+    expect(
+      (await db.query('SELECT finished FROM cardano_sync_run'))[0].finished,
+    ).toBe(true);
+    expect(await db.query('SELECT * FROM cardano_sync_completion')).toEqual([]);
   });
 });

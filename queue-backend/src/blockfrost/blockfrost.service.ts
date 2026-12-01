@@ -468,6 +468,7 @@ export class BlockfrostService {
         this.httpService.get(`${this.ipfsGatewayUrl}/ipfs/${ipfsPath}`, {
           timeout: 30000,
           maxRedirects: 0,
+          maxContentLength: 2 * 1024 * 1024,
           responseType: 'arraybuffer',
         }),
       );

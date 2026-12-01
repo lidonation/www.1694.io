@@ -27,20 +27,8 @@ export class GovernanceActionFacts1796161000000 implements MigrationInterface {
       scope text PRIMARY KEY, epoch integer NOT NULL CHECK (epoch >= 0),
       finished_at timestamptz NOT NULL
     )`);
-    await runner.query(
-      'CREATE INDEX idx_proposal_block_time ON proposals(block_time)',
-    );
-    await runner.query(
-      'CREATE INDEX idx_proposal_expiration ON proposals(expiration_epoch)',
-    );
-    await runner.query(
-      'CREATE INDEX idx_proposal_withdrawal_total ON proposals(withdrawal_total_lovelace)',
-    );
   }
   async down(runner: QueryRunner): Promise<void> {
-    await runner.query('DROP INDEX idx_proposal_withdrawal_total');
-    await runner.query('DROP INDEX idx_proposal_expiration');
-    await runner.query('DROP INDEX idx_proposal_block_time');
     await runner.query('DROP TABLE cardano_sync_completion');
     await runner.query('ALTER TABLE cardano_sync_run DROP COLUMN finished_at');
     await runner.query(

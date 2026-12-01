@@ -415,7 +415,12 @@ describe('Cluster IPFS gateway', () => {
     expect(http.get).toHaveBeenCalledTimes(1);
     expect(http.get).toHaveBeenCalledWith(
       'https://ipfs.cluster.test/ipfs/cid/metadata.json',
-      { timeout: 30000, maxRedirects: 0, responseType: 'arraybuffer' },
+      {
+        timeout: 30000,
+        maxRedirects: 0,
+        maxContentLength: 2 * 1024 * 1024,
+        responseType: 'arraybuffer',
+      },
     );
     expect(budget.acquire).not.toHaveBeenCalled();
   });

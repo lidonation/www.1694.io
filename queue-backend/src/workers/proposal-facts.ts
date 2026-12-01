@@ -17,9 +17,11 @@ export function decodeWithdrawals(value: unknown): {
   if (!Array.isArray(value)) throw new Error('Invalid withdrawals response');
   const seen = new Set<string>();
   let total = 0n;
-  const rows = value.map((row): WithdrawalFact => {
+  const rows = (value as unknown[]).map((value): WithdrawalFact => {
+    if (!value || typeof value !== 'object')
+      throw new Error('Invalid withdrawal');
+    const row = value as Record<string, unknown>;
     if (
-      !row ||
       typeof row.stake_address !== 'string' ||
       typeof row.amount !== 'string' ||
       !/^\d+$/.test(row.amount) ||

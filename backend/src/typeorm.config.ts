@@ -12,6 +12,7 @@ const datasource = new DataSource({
   password: process.env.DATABASE_PASSWORD,
   entities: ['src/entities/*.entity.{ts,js}'],
   migrations: ['src/migrations/**/*.{ts,js}'],
+  migrationsTransactionMode: 'each',
   extra: {
     charset: 'utf8mb4_unicode_ci',
   },

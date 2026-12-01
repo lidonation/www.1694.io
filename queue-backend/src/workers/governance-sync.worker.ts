@@ -26,8 +26,7 @@ import { ProposalMetadata } from '../entities/governance/proposal-metadata.entit
 import { ProposalVote } from '../entities/governance/proposal-vote.entity';
 import { DrepTimelineEvent } from '../entities/governance/drep-timeline-event.entity';
 import { HttpService } from '@nestjs/axios';
-import { firstValueFrom } from 'rxjs';
-import * as blake from 'blakejs';
+import { readProposalAnchor } from './proposal-anchor';
 
 @Injectable()
 @Processor(Queues.GOVERNANCE_SYNC, { lockDuration: LOCK_DURATION_HEAVY })
@@ -482,7 +481,9 @@ export class GovernanceSyncWorker extends WorkerHost {
       proposalsRepository
         .createQueryBuilder('p')
         .leftJoin(ProposalMetadata, 'm', 'm.proposalId = p.id')
-        .where('m.proposalId IS NULL OR m.error IS NOT NULL')
+        .where(
+          'm.proposalId IS NULL OR m.error IS NOT NULL OR m.anchorCheck IS NULL',
+        )
         .orWhere(
           `EXISTS (
         SELECT 1 FROM proposal_votes pv
@@ -502,90 +503,25 @@ export class GovernanceSyncWorker extends WorkerHost {
       totalVotesSynced += await syncItem(`metadata-votes:${p.id}`, async () => {
         let delta = 0;
         try {
-          let meta: any = null;
-          let url: string | null = null;
-          let hash: string | null = null;
-          let jsonMetadata: any = null;
-
-          try {
-            meta = await this.blockfrostService.getProposalMetadata(
-              p.txHash,
-              p.certIndex,
-            );
-            if (meta) {
-              url = meta.url;
-              hash = meta.hash;
-              jsonMetadata = meta.json_metadata;
-            }
-          } catch (e) {
-            if (e instanceof ProviderDeferred) throw e;
-
-            if (e.status !== 404) throw e;
-            this.logger.debug('Blockfrost metadata 404');
-          }
-
-          if (!jsonMetadata) {
-            const anchor = await this.getAnchorFromTimeline(
-              p.txHash,
-              p.certIndex,
-            );
-            if (anchor) {
-              url = anchor.url;
-              hash = anchor.hash;
-              jsonMetadata = await this.fetchMetadataManually(url, hash);
-            }
-          }
-
-          if (jsonMetadata) {
-            await metadataRepository.upsert(
-              {
-                proposalId: p.id,
-                url: url,
-                hash: hash,
-                jsonMetadata: jsonMetadata,
-                bytes: meta?.bytes || null,
-                version: 'v2',
-                error: null,
-              } as any,
-              {
-                conflictPaths: ['proposalId'],
-                skipUpdateIfNoValuesChanged: true,
-              },
-            );
-          } else if (url) {
-            await metadataRepository.upsert(
-              {
-                proposalId: p.id,
-                url,
-                hash,
-                error: {
-                  message: 'Metadata fetch failed',
-                  ts: new Date().toISOString(),
-                },
-                version: 'v2',
-              } as any,
-              {
-                conflictPaths: ['proposalId'],
-                skipUpdateIfNoValuesChanged: false,
-              },
-            );
-          } else {
-            await metadataRepository.upsert(
-              {
-                proposalId: p.id,
-                error: {
-                  message: 'No anchor found',
-                  status: 404,
-                  ts: new Date().toISOString(),
-                },
-                version: 'v2',
-              } as any,
-              {
-                conflictPaths: ['proposalId'],
-                skipUpdateIfNoValuesChanged: false,
-              },
-            );
-          }
+          const anchor = await readProposalAnchor(
+            this.blockfrostService,
+            this.httpService,
+            p.txHash,
+            p.certIndex,
+            () => this.getAnchorFromTimeline(p.txHash, p.certIndex),
+          );
+          // TypeORM's deep-partial type cannot express an arbitrary JSONB document.
+          await metadataRepository.upsert(
+            {
+              proposalId: p.id,
+              ...anchor,
+              version: 'v2',
+            } as ProposalMetadata,
+            {
+              conflictPaths: ['proposalId'],
+              skipUpdateIfNoValuesChanged: true,
+            },
+          );
 
           try {
             let page = 1,
@@ -680,76 +616,6 @@ export class GovernanceSyncWorker extends WorkerHost {
       if (e instanceof ProviderDeferred) throw e;
       return null;
     }
-  }
-
-  private async fetchMetadataManually(url: string, hash: string) {
-    const gateways = [
-      'https://ipfs.io/ipfs/',
-      'https://cloudflare-ipfs.com/ipfs/',
-      'https://dweb.link/ipfs/',
-      'https://gateway.pinata.cloud/ipfs/',
-    ];
-
-    let urlsToTry: string[];
-    if (url.startsWith('ipfs://')) {
-      const ipfsHash = url.replace('ipfs://', '');
-      urlsToTry = gateways.map((g) => `${g}${ipfsHash}`);
-    } else {
-      urlsToTry = [url];
-    }
-
-    for (const fetchUrl of urlsToTry) {
-      try {
-        let buffer: Buffer;
-
-        if (url.startsWith('ipfs://') && fetchUrl === urlsToTry[0]) {
-          const ipfsHash = url.replace('ipfs://', '');
-          try {
-            buffer = await this.blockfrostService.getIpfsContent(ipfsHash);
-          } catch (e) {
-            if (e instanceof ProviderDeferred) throw e;
-
-            this.logger.debug('Cluster IPFS fetch failed');
-            continue;
-          }
-        } else {
-          this.logger.debug('Fetching metadata manually');
-          const response = await firstValueFrom(
-            this.httpService.get(fetchUrl, {
-              timeout: 10000,
-              responseType: 'arraybuffer',
-            }),
-          );
-          buffer = Buffer.from(response.data);
-        }
-
-        const bufferToHash = Buffer.from(buffer);
-        const hashed = blake.blake2bHex(
-          new Uint8Array(bufferToHash),
-          undefined,
-          32,
-        );
-
-        if (hashed !== hash) {
-          this.logger.warn('Manual metadata hash mismatch');
-          continue;
-        }
-
-        try {
-          return JSON.parse(buffer.toString('utf8'));
-        } catch (e) {
-          if (e instanceof ProviderDeferred) throw e;
-
-          this.logger.warn('Failed to parse metadata as JSON');
-          return null;
-        }
-      } catch (e) {
-        if (e instanceof ProviderDeferred) throw e;
-
-        this.logger.debug('Manual metadata fetch failed');
-      }
-    }
-    return null;
   }
 
   private async updateDelegationCounts(): Promise<void> {
