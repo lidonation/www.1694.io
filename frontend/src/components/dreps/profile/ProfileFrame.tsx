@@ -2,7 +2,8 @@
 
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import type { ReactNode } from 'react';
+import { createContext, type ReactNode } from 'react';
+import type { ProfileOverviewChrome } from '@/components/profiles/DRepProfile';
 import UnknownDRep from '@/app/[locale]/dreps/[drepid]/not-found';
 import { RouteLoading } from '@/components/layout/RouteLoading';
 import { headerDestinations as routes } from '@/components/layout/header.types';
@@ -20,8 +21,13 @@ import { profileTabFromPath } from '@/lib/profileTabs';
 import { Link } from '@/navigation';
 import type { SingleDRep } from '../../../../types/api';
 import { ProfileNav } from './ProfileNav';
+import { ProfileTabSection } from './ProfileTabSection';
 
-const sectionTitleId = 'profile-section-title';
+export const ProfileOverviewContext = createContext<{
+  drep: SingleDRep;
+  drepId: string;
+  frame: ProfileOverviewChrome;
+} | null>(null);
 
 export function ProfileFrame({
   drepId,
@@ -66,6 +72,19 @@ export function ProfileFrame({
     abstain: directoryText('abstain'),
     noConfidence: directoryText('noConfidence'),
   });
+  const heading = (
+    <h1
+      className="type-title-xl max-w-full wrap-anywhere"
+      translate={language === undefined ? undefined : 'no'}
+      lang={language}
+    >
+      {name}
+    </h1>
+  );
+  const navigation = <ProfileNav drepId={drepId} current={tab} />;
+  const sectionTitle = t(`tabs.${tab}`);
+  const overview = tab === 'profile' && dRep;
+
   return (
     <div
       data-profile-frame=""
@@ -95,41 +114,44 @@ export function ProfileFrame({
           <Icon name="chevron-left" size={16} />
           {t('back')}
         </Link>
-        <h1
-          className="type-title-xl max-w-full wrap-anywhere"
-          translate={language === undefined ? undefined : 'no'}
-          lang={language}
+        {!overview && heading}
+      </div>
+      {overview ? (
+        <ProfileOverviewContext
+          value={{
+            drep: overview,
+            drepId,
+            frame: { heading, navigation, sectionTitle },
+          }}
         >
-          {name}
-        </h1>
-      </div>
-      <ProfileNav drepId={drepId} current={tab} />
-      <div className="flex min-w-0">
-        <section aria-labelledby={sectionTitleId} className="min-w-0 flex-1">
-          <h2 id={sectionTitleId} className="sr-only">
-            {t(`tabs.${tab}`)}
-          </h2>
-          {dRep ? (
-            children
-          ) : (
-            <div data-system-page="error" className="max-w-[40rem]">
-              <StatePanel
-                title={t('couldNotLoad')}
-                actions={[
-                  {
-                    onClick: () => void refetch(),
-                    children: system('tryAgain'),
-                  },
-                ]}
-              >
-                <Alert kind="warning" title={system('loadReason')}>
-                  {system('settingsSafe')}
-                </Alert>
-              </StatePanel>
-            </div>
-          )}
-        </section>
-      </div>
+          {children}
+        </ProfileOverviewContext>
+      ) : (
+        <>
+          {navigation}
+          <ProfileTabSection title={sectionTitle}>
+            {dRep ? (
+              children
+            ) : (
+              <div data-system-page="error" className="max-w-[40rem]">
+                <StatePanel
+                  title={t('couldNotLoad')}
+                  actions={[
+                    {
+                      onClick: () => void refetch(),
+                      children: system('tryAgain'),
+                    },
+                  ]}
+                >
+                  <Alert kind="warning" title={system('loadReason')}>
+                    {system('settingsSafe')}
+                  </Alert>
+                </StatePanel>
+              </div>
+            )}
+          </ProfileTabSection>
+        </>
+      )}
     </div>
   );
 }

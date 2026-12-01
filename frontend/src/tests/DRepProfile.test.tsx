@@ -2,6 +2,7 @@ import { fireEvent, screen } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import { renderUi, expectNoAxeViolations } from './components/ui/helpers';
 import { DRepProfile } from '@/components/profiles/DRepProfile';
+import { convertHexToCIP129 } from '@/lib';
 import type { SingleDRep } from '../../types/api';
 const drep = {
   view: 'drep1test',
@@ -32,6 +33,14 @@ test('absence retains chain identity, figures and delegation', () => {
   expect(screen.getByText('Voting power')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Delegate' })).toBeInTheDocument();
 });
+test('the same ID is not repeated as a legacy identifier', () => {
+  show({
+    drep: { ...drep, view: convertHexToCIP129(false, drep.chain_id!) },
+  });
+  expect(screen.getByRole('button', { name: /^Copy DRep ID/ })).toBeVisible();
+  expect(screen.queryByText('Legacy ID')).not.toBeInTheDocument();
+});
+
 test('failed requests can retry, malformed details cannot', () => {
   const v = show({ metadataState: { kind: 'failed', retryable: true } });
   fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
@@ -200,6 +209,15 @@ test('known statements are ordered and extra fields remain under Other details w
   const headings = screen.getAllByRole('heading').map((h) => h.textContent);
   expect(headings.indexOf('Objectives')).toBeLessThan(
     headings.indexOf('Motivations'),
+  );
+  expect(headings.indexOf('Other details')).toBeLessThan(
+    headings.indexOf('Voting record'),
+  );
+  expect(headings.indexOf('Voting record')).toBeLessThan(
+    headings.indexOf('Links'),
+  );
+  expect(headings.indexOf('Links')).toBeLessThan(
+    headings.indexOf('Where this comes from'),
   );
 });
 test('no authored name uses a dash avatar rather than invented initials', () => {

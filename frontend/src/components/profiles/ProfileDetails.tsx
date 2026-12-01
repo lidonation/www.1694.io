@@ -47,16 +47,75 @@ export function publicMetadataUrl(value: unknown): string | null {
 }
 
 function StatementHeading({ children }: { children?: ReactNode }) {
-  return <h3 className="type-title-sm">{children}</h3>;
+  return <h4 className="type-title-sm">{children}</h4>;
 }
 
 export function ProfileDetails({
   state,
   onRetry,
   sourceUrl,
+  votingCards,
+  identifiers,
+  ownerContent,
 }: {
   state: MetadataState;
   sourceUrl?: string | null;
+  onRetry?: () => void;
+  votingCards?: ReactNode;
+  identifiers?: ReactNode;
+  ownerContent?: ReactNode;
+}) {
+  const t = useTranslations('profilePublic');
+  const source = publicMetadataUrl(sourceUrl);
+  return (
+    <div className="wide:grid-cols-[minmax(0,41rem)_minmax(0,45rem)] wide:justify-between grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,31fr)_minmax(0,17fr)] lg:gap-12">
+      <div data-profile-statements="" className="max-w-[42.5rem] min-w-0">
+        <ProfileStatements state={state} onRetry={onRetry} />
+      </div>
+      <div
+        data-profile-cards=""
+        className="wide:grid-cols-2 tablet:gap-6 grid min-w-0 items-start gap-5"
+      >
+        {votingCards}
+        {state.kind === 'present' && (
+          <ProfileLinks references={state.body.references} />
+        )}
+        {(state.kind === 'present' || identifiers || source) && (
+          <section className={detailCard}>
+            <h3 className="type-title-md">{t('provenanceTitle')}</h3>
+            {state.kind === 'present' && (
+              <p className="type-body-small text-text-secondary">
+                {t('provenance')}
+              </p>
+            )}
+            {identifiers}
+            {source && (
+              <a
+                className="text-action-primary inline-flex items-center gap-1 self-start underline"
+                href={source}
+                target="_blank"
+                rel="noopener noreferrer nofollow ugc"
+              >
+                <span>{t('viewMetadata')}</span>
+                <ExternalMark />
+              </a>
+            )}
+          </section>
+        )}
+        {ownerContent}
+      </div>
+    </div>
+  );
+}
+
+const detailCard =
+  'bg-surface-raised border-border-subtle flex min-w-0 flex-col gap-3 rounded-xl border p-5 tablet:p-6';
+
+function ProfileStatements({
+  state,
+  onRetry,
+}: {
+  state: MetadataState;
   onRetry?: () => void;
 }) {
   const locale = useLocale();
@@ -72,13 +131,13 @@ export function ProfileDetails({
     );
   if (state.kind === 'absent')
     return (
-      <StatePanel title={t('noDetailsTitle')} headingLevel={2}>
+      <StatePanel title={t('noDetailsTitle')}>
         <p>{t('noDetailsBody')}</p>
       </StatePanel>
     );
   if (state.kind === 'failed' || state.kind === 'malformed')
     return (
-      <StatePanel title={t('failedTitle')} headingLevel={2}>
+      <StatePanel title={t('failedTitle')}>
         <p>
           {state.kind === 'malformed' ? t('malformedBody') : t('failedBody')}
         </p>
@@ -100,10 +159,9 @@ export function ProfileDetails({
     ...known,
   ]);
   const other = Object.entries(state.body).filter(([key]) => !hidden.has(key));
-  const source = publicMetadataUrl(sourceUrl);
   const statement = (key: string, value: unknown, heading: string) => (
     <section key={key} className="min-w-0">
-      <h2 className="type-title-sm mb-2">{heading}</h2>
+      <h3 className="type-title-lg mb-2">{heading}</h3>
       <div translate="no" lang={sourceLanguage(value)}>
         <ReactMarkdown
           skipHtml
@@ -159,16 +217,16 @@ export function ProfileDetails({
         .map((key) => statement(key, state.body[key], publicText(key)))}
       {other.length > 0 && (
         <section className="flex min-w-0 flex-col gap-4">
-          <h2 className="type-title-sm">{publicText('otherDetails')}</h2>
+          <h3 className="type-title-lg">{publicText('otherDetails')}</h3>
           {other.map(([key, value]) => (
             <div key={key} className="min-w-0">
-              <h3
+              <h4
                 className="type-label mb-2 wrap-anywhere"
                 translate="no"
                 lang=""
               >
                 {key}
-              </h3>
+              </h4>
               <p
                 className="wrap-anywhere whitespace-pre-wrap"
                 translate="no"
@@ -180,66 +238,53 @@ export function ProfileDetails({
           ))}
         </section>
       )}
-      {Array.isArray(state.body.references) &&
-        state.body.references.length > 0 && (
-          <section className="min-w-0">
-            <h2 className="type-title-sm mb-3">{publicText('links')}</h2>
-            <ul className="flex min-w-0 flex-col gap-3">
-              {state.body.references.map((reference, index) => {
-                const label = metadataText(reference?.label);
-                const raw = metadataText(reference?.uri);
-                const url = publicMetadataUrl(raw);
-                return (
-                  <li key={index} className="min-w-0 wrap-anywhere">
-                    {url ? (
-                      <a
-                        className="text-action-primary inline-flex max-w-full items-start gap-1 underline"
-                        href={url}
-                        target="_blank"
-                        rel="noopener noreferrer nofollow ugc"
-                      >
-                        <span className="min-w-0">
-                          {label && (
-                            <span
-                              className="block"
-                              translate="no"
-                              lang={sourceLanguage(reference?.label)}
-                            >
-                              {label}
-                            </span>
-                          )}
-                          <span>{raw}</span>
-                        </span>
-                        <ExternalMark />
-                      </a>
-                    ) : (
+    </div>
+  );
+}
+
+function ProfileLinks({ references }: { references: unknown }) {
+  const t = useTranslations('profilePublic');
+  if (!Array.isArray(references) || !references.length) return null;
+  return (
+    <section className={detailCard}>
+      <h3 className="type-title-md">{t('links')}</h3>
+      <ul className="flex min-w-0 flex-col gap-3">
+        {references.map((reference, index) => {
+          const label = metadataText(reference?.label);
+          const raw = metadataText(reference?.uri);
+          const url = publicMetadataUrl(raw);
+          return (
+            <li key={index} className="min-w-0 wrap-anywhere">
+              {url ? (
+                <a
+                  className="text-action-primary inline-flex max-w-full items-start gap-1 underline"
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer nofollow ugc"
+                >
+                  <span className="min-w-0">
+                    {label && (
                       <span
+                        className="block"
                         translate="no"
                         lang={sourceLanguage(reference?.label)}
                       >
-                        {label} {raw}
+                        {label}
                       </span>
                     )}
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        )}
-      <footer className="type-body-small text-text-secondary flex min-w-0 flex-col gap-3">
-        <p>{publicText('provenance')}</p>
-        {source && (
-          <a
-            className="text-action-primary inline-flex items-center gap-1 self-start underline"
-            href={source}
-            target="_blank"
-            rel="noopener noreferrer nofollow ugc"
-          >
-            <span>{publicText('viewMetadata')}</span>
-            <ExternalMark />
-          </a>
-        )}
-      </footer>
-    </div>
+                    <span>{raw}</span>
+                  </span>
+                  <ExternalMark />
+                </a>
+              ) : (
+                <span translate="no" lang={sourceLanguage(reference?.label)}>
+                  {label} {raw}
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }

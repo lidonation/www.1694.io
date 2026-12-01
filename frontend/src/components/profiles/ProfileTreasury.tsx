@@ -119,10 +119,10 @@ export function ProfileTreasury({
   return (
     <section
       ref={card}
-      className="bg-surface-raised border-border-subtle min-w-0 rounded-xl border p-5 wrap-anywhere"
+      className="bg-surface-raised border-border-subtle tablet:p-6 min-w-0 rounded-xl border p-5 wrap-anywhere"
     >
       <div className="mb-4 flex items-start justify-between gap-3">
-        <h2 className="type-title-sm">{t('treasury')}</h2>
+        <h3 className="type-title-md">{t('treasury')}</h3>
         <InfoBubble
           cardRef={card}
           label={t('definitionLabel', { figure: t('treasury') })}

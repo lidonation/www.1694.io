@@ -62,7 +62,7 @@ export function ProfileParticipation({
         </p>
       )}
       <progress
-        className="w-full max-w-[200px]"
+        className="bg-border-subtle rounded-pill [&::-moz-progress-bar]:bg-action-primary [&::-webkit-progress-bar]:bg-border-subtle [&::-webkit-progress-value]:bg-action-primary h-2 w-full max-w-[12.5rem] appearance-none overflow-clip"
         value={data.participation}
         max={data.total_actions}
         aria-hidden="true"

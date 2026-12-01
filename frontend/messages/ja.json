@@ -935,6 +935,7 @@
     "otherDetails": "その他の詳細",
     "links": "リンク",
     "viewMetadata": "メタデータファイルを表示",
+    "provenanceTitle": "情報の出所",
     "provenance": "識別子、状態、指標はチェーンに由来します。名前、声明、リンクは DRep が提供しました。",
     "votingPowerDefinition": "直近のエポック境界で集計された、この DRep に委任されたステークです。",
     "liveStakeDefinition": "現在この DRep に委任されているステークです。",

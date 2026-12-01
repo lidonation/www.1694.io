@@ -13,7 +13,7 @@ describe('Public profile (#305)', () => {
       window: { kind: 'since_registration', registration_epoch: 500 },
     });
   });
-  for (const width of [320, 375, 768, 1024, 1280])
+  for (const width of [320, 375, 768, 1024, 1280, 1536])
     for (const theme of ['light', 'dark']) {
       it(`keeps content and controls readable at ${width}px in ${theme}`, () => {
         cy.viewport(width, 900);
@@ -25,6 +25,12 @@ describe('Public profile (#305)', () => {
         cy.get('html').should('have.attr', 'data-theme', theme);
         cy.contains('41 of 46 actions').should('be.visible');
         cy.get('main [data-profile-kind]').should('be.visible');
+        cy.get('main progress').should(($bar) => {
+          const progress = $bar[0] as HTMLProgressElement;
+          expect(progress.value).to.eq(41);
+          expect(progress.max).to.eq(46);
+          expect(progress.getBoundingClientRect().height).to.eq(8);
+        });
         cy.contains('Published biography visible without JavaScript.').should(
           'be.visible',
         );

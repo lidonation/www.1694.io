@@ -935,6 +935,7 @@
     "otherDetails": "Weitere Angaben",
     "links": "Links",
     "viewMetadata": "Metadatendatei ansehen",
+    "provenanceTitle": "Woher diese Angaben stammen",
     "provenance": "IDs, Status und Kennzahlen stammen aus der Blockchain. Name, Aussagen und Links wurden vom DRep bereitgestellt.",
     "votingPowerDefinition": "Der an den DRep delegierte Stake, gezählt an der letzten Epochengrenze.",
     "liveStakeDefinition": "Der aktuell an den DRep delegierte Stake.",
