@@ -28,6 +28,8 @@ changes.
 
 ### Fixed
 
+- Serve responsive AVIF/WebP shell artwork without the 2.09 MB decorative PNG transfer; preserve themes, empty alternatives and layout, with production waterfall and visual regression coverage (#432).
+
 - Allow Weblate catalog-only corrections to tracked translation debt; retain shrinking-baseline guards and add an explicit stale-key prune command (#470).
 - Make bare locale choosers explicitly non-indexable and return real missing-route/profile errors without changing cookie-free stored language precedence (#429).
 
