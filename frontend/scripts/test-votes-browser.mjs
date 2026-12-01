@@ -25,6 +25,7 @@ const rows = Array.from({ length: 11 }, (_, i) => {
       );
   return row;
 });
+if (process.env.VOTES_BROWSER_RATIONALE === '1') rows[3].rationale = null;
 function pageFor(params) {
   const page = Number(params.get('page') || 1);
   const filtered = rows.filter(
@@ -249,12 +250,12 @@ try {
     configFile: 'cypress.dev.config.ts',
     config: {
       baseUrl: base,
-      specPattern: [
-        'cypress/dev/votes.cy.ts',
-        'cypress/dev/votesRecovery.cy.ts',
-      ],
+      specPattern: process.env.VOTES_BROWSER_SPEC
+        ? [process.env.VOTES_BROWSER_SPEC]
+        : ['cypress/dev/votes.cy.ts', 'cypress/dev/votesRecovery.cy.ts'],
     },
     expose: {
+      backendUrl: env.NEXT_PUBLIC_BASE_URL_API,
       votesId: VOTES_DREP,
       votesAction: voteActionId(5),
       votesApi: `http://127.0.0.1:${api.address().port}`,

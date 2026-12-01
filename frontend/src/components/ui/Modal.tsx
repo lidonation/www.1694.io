@@ -18,6 +18,7 @@ export type { ModalProps } from './navigation.types';
 
 const modalWidths = {
   default: 'w-[calc(100%-24px)] max-w-88',
+  rationale: 'w-[calc(100%-16px)] max-w-160',
   wallet: 'w-[calc(100%-32px)] max-w-none md:max-w-120',
   preferences: 'w-[calc(100vw-32px)] max-w-none md:max-w-140',
 } satisfies Record<NonNullable<ModalProps['size']>, string>;
@@ -38,18 +39,21 @@ export function Modal({
 }: ModalProps) {
   const t = useTranslations('common');
   const titleRef = useRef<HTMLHeadingElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!focusTitle || open === false) return;
+    if (size === 'rationale' && bodyRef.current) bodyRef.current.scrollTop = 0;
     const heading = titleRef.current;
     const dialog = heading?.closest('[role="dialog"]');
     if (
       heading &&
       dialog &&
-      !dialog.contains(heading.ownerDocument.activeElement)
+      (size === 'rationale' ||
+        !dialog.contains(heading.ownerDocument.activeElement))
     ) {
       heading.focus({ preventScroll: true });
     }
-  }, [focusTitle, open, title]);
+  }, [focusTitle, open, title, size]);
   return (
     <Dialog
       dismissible={dismissible}
@@ -65,13 +69,19 @@ export function Modal({
         className={cx(
           'rounded-large border-border-subtle bg-surface-raised text-text-primary fixed inset-0 m-auto grid h-fit max-h-[calc(100dvh-24px)] grid-rows-[auto_minmax(0,1fr)_auto] border',
           modalWidths[size],
+          size === 'rationale' && '[&_button]:min-h-11 [&_button]:min-w-11',
         )}
       >
         <div className="flex items-start justify-between gap-4 ps-6 pe-3 pt-3">
           <DialogTitle
             ref={titleRef}
             tabIndex={focusTitle ? -1 : undefined}
-            className="type-title-sm pt-3"
+            className={cx(
+              size === 'rationale'
+                ? 'type-title-lg outline-none'
+                : 'type-title-sm',
+              'pt-3',
+            )}
           >
             {title}
           </DialogTitle>
@@ -79,14 +89,24 @@ export function Modal({
             <DialogClose render={<IconButton icon="x" label={t('close')} />} />
           )}
         </div>
-        <div className="type-body-small overflow-y-auto px-6 pt-3">
+        <div
+          ref={bodyRef}
+          tabIndex={size === 'rationale' ? 0 : undefined}
+          className={cx(
+            'type-body-small min-w-0 overflow-y-auto overscroll-contain px-6 pt-3',
+            size === 'rationale' &&
+              'ui-focus:outline-2 ui-focus:outline-offset-[-2px] ui-focus:outline-focus-ring',
+          )}
+        >
           {children}
         </div>
         {actions ? (
           <div
             className={cx(
               'flex gap-3 px-6 pt-8 pb-5',
-              size === 'wallet' || size === 'preferences'
+              size === 'wallet' ||
+                size === 'preferences' ||
+                size === 'rationale'
                 ? 'flex-col items-stretch md:flex-row md:items-center [&>*]:w-full md:[&>*]:w-auto'
                 : 'flex-wrap items-center',
             )}

@@ -24,6 +24,7 @@ import {
   votesRequest,
 } from '@/lib/drepVotes';
 import { locateDRepGovAction } from '@/services/requests/getDRepGovActionsVotes';
+import { VoteRationaleEntry, VotesOwnerBand } from './OwnerVoteRationale';
 import { GovernanceReferenceCard } from '@/components/governance/GovernanceReferenceCard';
 import { GovernanceTallyRecovery } from '@/components/governance/GovernanceTallyRecovery';
 import { SelectButton } from '@/components/ui/SelectButton';
@@ -97,6 +98,7 @@ function ListVotes({
   );
   return (
     <VotesComposition
+      drepId={drepId}
       state={state}
       data={query.govActions}
       busy={query.isGovActionsFetching}
@@ -179,6 +181,7 @@ function TargetVotes({
   }, [action, page, path, state.filters, query.isFetching]);
   return (
     <VotesComposition
+      drepId={drepId}
       state={{ ...state, filters: {}, page: page?.currentPage ?? state.page }}
       data={page}
       busy={query.isFetching}
@@ -194,6 +197,7 @@ function TargetVotes({
 }
 
 export interface VotesCompositionProps {
+  drepId?: string;
   state: VotesState;
   data?: DRepGovActionsVotes;
   busy: boolean;
@@ -210,6 +214,7 @@ export interface VotesCompositionProps {
 
 // #332 owns the detailed state matrix inside this composition, not a second shell.
 export function VotesComposition({
+  drepId,
   state,
   data,
   busy,
@@ -447,6 +452,7 @@ export function VotesComposition({
       >
         {t('title')}
       </h2>
+      {drepId ? <VotesOwnerBand drepId={drepId} /> : null}
       {warning ? (
         <Alert kind="warning" announce={false} title={warningTitle}>
           <span>
@@ -569,6 +575,15 @@ export function VotesComposition({
                   <li key={reference.id}>
                     <GovernanceReferenceCard
                       reference={reference}
+                      actions={
+                        drepId ? (
+                          <VoteRationaleEntry
+                            drepId={drepId}
+                            action={action}
+                            available={!busy && !placeholder && !error}
+                          />
+                        ) : undefined
+                      }
                       muted={muted}
                       initialRationale={
                         reference.rationale

@@ -1,5 +1,11 @@
 'use client';
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
@@ -7,13 +13,16 @@ import { RadioGroup } from '@/components/ui/RadioGroup';
 import type { ProfileHosting } from '@/lib/profileHosting';
 import type { ProfileSigningAnchor } from '@/lib/profileHosting.types';
 
-export function downloadPreparedProfile(text: string) {
+export function downloadPreparedProfile(
+  text: string,
+  name = 'profile-metadata.jsonld',
+) {
   const url = URL.createObjectURL(
     new Blob([text], { type: 'application/ld+json;charset=utf-8' }),
   );
   const link = document.createElement('a');
   link.href = url;
-  link.download = 'profile-metadata.jsonld';
+  link.download = name;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 0);
 }
@@ -26,14 +35,21 @@ export function ProfileHostingView({
   networkName,
   storageKey,
   onContinue,
+  embedded = false,
+  notice,
+  onAnchorChange,
 }: {
+  onAnchorChange?: (anchor: ProfileSigningAnchor | null) => void;
+  embedded?: boolean;
+  notice?: ReactNode;
   flow: ProfileHosting;
   newPicture: boolean;
   drepId: string;
   network: number;
   networkName: string;
-  storageKey: string;
-  onContinue: (anchor: ProfileSigningAnchor) => void;
+  /** Page mode persists the address and owns its footer; embedded mode does neither. */
+  storageKey?: string;
+  onContinue?: (anchor: ProfileSigningAnchor) => void;
 }) {
   const t = useTranslations('profileHosting');
   const [mode, setMode] = useState<'ipfs' | 'self'>('ipfs');
@@ -46,13 +62,17 @@ export function ProfileHostingView({
   useEffect(() => {
     heading.current?.focus();
     try {
-      const address = sessionStorage.getItem(storageKey);
+      const address = storageKey ? sessionStorage.getItem(storageKey) : null;
       if (address) flow.setUrl(address);
     } catch {
       /* Session storage may be disabled; keep the in-memory address. */
     }
   }, [flow, storageKey]);
   const anchor = flow.anchor(mode);
+  useEffect(() => {
+    const ready = flow.anchor(mode);
+    onAnchorChange?.(ready ? { ...ready, drepId, network } : null);
+  }, [flow, mode, state, drepId, network, onAnchorChange]);
   const error = ['mismatch', 'unreachable', 'not-allowed'].includes(
     state.phase,
   );
@@ -60,24 +80,26 @@ export function ProfileHostingView({
   if (status === 'matched' && !anchor) status = 'prepared';
   return (
     <section
-      aria-labelledby="hosting-title"
+      aria-label={t('title')}
       className="text-text-primary mx-auto flex w-full max-w-4xl min-w-0 flex-col gap-6 p-4 md:p-8"
     >
-      <h1
-        ref={heading}
-        tabIndex={-1}
-        id="hosting-title"
-        className="type-title-xl"
-      >
-        {t('title')}
-      </h1>
+      {!embedded && (
+        <h1
+          ref={heading}
+          tabIndex={-1}
+          id="hosting-title"
+          className="type-title-xl"
+        >
+          {t('title')}
+        </h1>
+      )}
       <p className="type-label">
         {t('fee')} · {networkName}
       </p>
       <p className="type-body wrap-anywhere">
         {t('drep')}: {drepId}
       </p>
-      <p className="type-body">{t('nothingSent')}</p>
+      <p className="type-body">{notice ?? t('nothingSent')}</p>
       <RadioGroup
         label={t('choice')}
         name="metadata-hosting"
@@ -132,7 +154,11 @@ export function ProfileHostingView({
               variant="secondary"
               disabled={!state.file || state.busy}
               onClick={() => {
-                if (state.file) downloadPreparedProfile(state.file.text);
+                if (state.file)
+                  downloadPreparedProfile(
+                    state.file.text,
+                    embedded ? 'vote-rationale.jsonld' : undefined,
+                  );
               }}
             >
               {t('download')}
@@ -152,7 +178,7 @@ export function ProfileHostingView({
               onValueChange={(value) => {
                 flow.setUrl(value);
                 try {
-                  sessionStorage.setItem(storageKey, value);
+                  if (storageKey) sessionStorage.setItem(storageKey, value);
                 } catch {
                   /* Keep editing when storage is unavailable. */
                 }
@@ -189,23 +215,28 @@ export function ProfileHostingView({
         </dl>
       ) : null}
       <p className="type-body-small text-text-secondary">{t('invalidates')}</p>
-      <div className="flex flex-wrap gap-3">
-        <Button
-          disabled={!anchor}
-          onClick={() => {
-            const current = flow.anchor(mode);
-            if (current) onContinue({ ...current, drepId, network });
-          }}
-        >
-          {t('continue')}
-        </Button>
-        <Button variant="secondary" href="/dreps/workflow/profile/update/step4">
-          {t('back')}
-        </Button>
-        <Button variant="text" href="/dreps/workflow/profile/update/step1">
-          {t('edit')}
-        </Button>
-      </div>
+      {onContinue && (
+        <div className="flex flex-wrap gap-3">
+          <Button
+            disabled={!anchor}
+            onClick={() => {
+              const current = flow.anchor(mode);
+              if (current) onContinue({ ...current, drepId, network });
+            }}
+          >
+            {t('continue')}
+          </Button>
+          <Button
+            variant="secondary"
+            href="/dreps/workflow/profile/update/step4"
+          >
+            {t('back')}
+          </Button>
+          <Button variant="text" href="/dreps/workflow/profile/update/step1">
+            {t('edit')}
+          </Button>
+        </div>
+      )}
     </section>
   );
 }

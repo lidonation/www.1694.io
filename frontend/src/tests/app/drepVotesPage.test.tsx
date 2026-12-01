@@ -57,15 +57,22 @@ beforeEach(() => {
   vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {});
 });
 test('page three renders directly, five per page, actions not votes, real locale/filter anchors', () => {
-  nav.params = 'page=3&vote=did_not_vote';
-  show(<VotesTab drepId={VOTES_DREP} opening={opening()} />);
-  expect(screen.getByText('11 governance actions')).toBeInTheDocument();
-  expect(screen.getByText('Page 3 of 3 · 5 per page')).toBeInTheDocument();
-  expect(screen.getByRole('link', { name: 'Previous' })).toHaveAttribute(
-    'href',
-    '/en/dreps/id/votes?vote=did_not_vote&page=2',
-  );
-  expect(get).not.toHaveBeenCalled();
+  const clock = vi
+    .spyOn(Date, 'now')
+    .mockReturnValue(Date.parse('2026-11-30T12:00:00Z'));
+  try {
+    nav.params = 'page=3&vote=did_not_vote';
+    show(<VotesTab drepId={VOTES_DREP} opening={opening()} />);
+    expect(screen.getByText('11 governance actions')).toBeInTheDocument();
+    expect(screen.getByText('Page 3 of 3 · 5 per page')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Previous' })).toHaveAttribute(
+      'href',
+      '/en/dreps/id/votes?vote=did_not_vote&page=2',
+    );
+    expect(get).not.toHaveBeenCalled();
+  } finally {
+    clock.mockRestore();
+  }
 });
 test.each([
   ['Vote', 'Yes', 'vote=yes'],

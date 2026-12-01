@@ -1,10 +1,8 @@
 'use client';
 
-import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { VoteRationaleModal } from '@/components/molecules/VoteRationaleModal';
 import { Button } from '@/components/ui/Button';
-import { actionParts } from '@/lib/external/urls';
+import { votesTabActionHref } from '@/lib/governanceReference';
 import type { GovernanceReference } from '@/lib/governanceReference.types';
 
 export function AddVoteRationale({
@@ -15,41 +13,11 @@ export function AddVoteRationale({
   drepId: string;
 }) {
   const t = useTranslations('governanceReference');
-  const [open, setOpen] = useState(false);
-  let target: ReturnType<typeof actionParts>;
-  try {
-    target = actionParts(reference.link);
-  } catch {
-    return null;
-  }
-  if (!/^[a-fA-F0-9]{64}$/.test(target.txHash)) return null;
-  const vote = {
-    yes: 'Yes',
-    no: 'No',
-    abstain: 'Abstain',
-    notVoted: null,
-    countedAbstain: null,
-    countedYes: null,
-    countedNo: null,
-  }[reference.vote];
-  if (!vote) return null;
+  if (!['yes', 'no', 'abstain'].includes(reference.vote)) return null;
+  // Legacy timeline summaries are not the authoritative synced vote contract.
   return (
-    <div>
-      <Button variant="secondary" onClick={() => setOpen(true)}>
-        {t('addRationale')}
-      </Button>
-      <VoteRationaleModal
-        mode="edit"
-        open={open}
-        onClose={() => setOpen(false)}
-        extraData={{
-          vote,
-          voteTxHash: target.txHash,
-          voteTxIndex: target.index,
-          voterId: drepId,
-          isOwner: true,
-        }}
-      />
-    </div>
+    <Button variant="secondary" href={votesTabActionHref(drepId, reference.id)}>
+      {t('addRationale')}
+    </Button>
   );
 }
