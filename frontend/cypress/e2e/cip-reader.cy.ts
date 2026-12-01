@@ -1,3 +1,5 @@
+import workstreams from '../../content/workstreams.en.json';
+
 describe('CIP-1694 reader', () => {
   for (const width of [375, 768, 1024, 1280, 1536]) {
     for (const theme of ['light', 'dark']) {
@@ -123,7 +125,7 @@ describe('Ongoing workstreams', () => {
         cy.get('section[aria-labelledby="ongoing-workstreams"]').within(() => {
           cy.get('h3').should('have.length', 7);
           cy.get('article').should('have.length', 42);
-          cy.contains('Compiled on 2026-11-27').should('exist');
+          cy.contains(`Compiled on ${workstreams.compiled}.`).should('exist');
           cy.contains('a', 'Read the constitution').should(
             'have.attr',
             'href',

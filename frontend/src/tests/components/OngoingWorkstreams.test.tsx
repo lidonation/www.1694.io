@@ -44,7 +44,7 @@ describe('ongoing workstreams', () => {
         .getAllByRole('heading', { level: 4 })
         .map((h) => h.textContent),
     ).toEqual(data.sections.flatMap((s) => s.items.map((i) => i.workstream)));
-    expect(section).toHaveTextContent('Compiled on 2026-11-27');
+    expect(section).toHaveTextContent(`Compiled on ${data.compiled}`);
     expect(section).toHaveTextContent('shown in its original language');
     expect(
       screen.getByRole('link', { name: 'Read the constitution' }),
@@ -60,6 +60,57 @@ describe('ongoing workstreams', () => {
       }),
     ).toHaveAttribute('href', expect.stringContaining('2f2fc253'));
     expect(container.querySelectorAll('time')).toHaveLength(43);
+  });
+  it('shows the scope and source of each reviewed release claim', () => {
+    render(
+      <NextIntlClientProvider locale="en" messages={messages}>
+        <OngoingWorkstreams content={data} carriers={groups} />
+      </NextIntlClientProvider>,
+    );
+    const testnet = screen.getByRole('article', {
+      name: 'Ouroboros Leios public testnet',
+    });
+    expect(within(testnet).getByText('Open')).toBeVisible();
+    expect(testnet).toHaveTextContent('Carried by: Input Output');
+    expect(testnet).toHaveTextContent(/Musashi Dojo invites public testing/);
+    expect(
+      within(testnet).getByRole('link', { name: /Musashi Dojo/ }),
+    ).toHaveAttribute('href', 'https://www.musashi.network/');
+
+    const guardrails = screen.getByRole('article', {
+      name: 'Guardrails for the Leios parameters',
+    });
+    expect(within(guardrails).getByText('Not found')).toBeVisible();
+    expect(guardrails).toHaveTextContent(
+      'Carried by: Carrier not yet verified',
+    );
+    expect(guardrails).toHaveTextContent(
+      /Appendix I does not list Leios-specific guardrails/,
+    );
+    expect(
+      within(guardrails).getByRole('link', { name: /Enacted Constitution/ }),
+    ).toBeVisible();
+
+    const integrations = screen.getByRole('article', {
+      name: 'Cardano Critical Integrations, year 2',
+    });
+    expect(within(integrations).getByText('Enacted')).toBeVisible();
+    expect(integrations).toHaveTextContent(
+      'Carried by: Carrier not yet verified',
+    );
+    expect(integrations).toHaveTextContent(
+      /Intersect is named as fund administrator/,
+    );
+    expect(integrations).toHaveTextContent(/₳23M.*epoch 639/);
+    expect(
+      within(integrations).getByRole('link', {
+        name: /Cardano Critical Integrations V2/,
+      }),
+    ).toHaveAttribute('href', expect.stringContaining('c05eed09c8'));
+
+    for (const row of [testnet, guardrails, integrations]) {
+      expect(row).toHaveTextContent(/Last checked \d{4}-\d{2}-\d{2}$/);
+    }
   });
   it('takes group names and available directory links from the registry, while independent carrier names stay plain text', () => {
     const carriers = groups.map((group) =>
