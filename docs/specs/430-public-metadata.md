@@ -19,6 +19,10 @@ for delivered Home, About DReps and CIP-1694. Reuses `publicRouteMetadata`.
   segment-template differences. CIP uses a localized title and a truthful
   description of the original English document, not a purported translation.
   Native Next metadata serialization preserves Unicode and escapes entities.
+  The locale layout no longer supplies a site-wide English description: it
+  was untranslated on every non-English route. Routes without their own
+  description (proposals, noindex voter pages and Constitution/Pulse/Analytics
+  placeholders) emit none until their own ticket adds a localized one.
 - R4: An explicit language inventory governs both HTML and HTTP alternates.
   Home, About and directory have substantive localized editorial/interface
   content in all six catalogs. CIP's document, workstreams and conversation
