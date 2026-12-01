@@ -570,3 +570,32 @@ profile keyboard verifier; synthetic `.type` alone does not activate this button
 For a previously built fixture app, both `IMPACT_BROWSER_REUSE_BUILD=1` and its
 original `IMPACT_BROWSER_PORT` are required. No deployed service is contacted.
 Live-chain and assistive-technology acceptance remain in #337/#465/#466.
+
+## Public metadata and canonical policy
+
+`src/lib/publicMetadata.ts` is the canonical/alternate authority. `SITE_ORIGIN`
+may override the production default `https://www.1694.io`, but must be an HTTPS
+origin without credentials, path, query or fragment. Set the **same value at
+build and runtime**: static pages have pre-rendered metadata. Do not set only a
+runtime override on an image built for another origin. Request Host and forwarded
+headers are not configuration. Invalid configured values fail instead of emitting
+untrusted canonicals. No new variable is needed for the default production host.
+
+See [the route/locale/query contract](../docs/specs/430-public-metadata.md) before
+adding a public metadata consumer or sitemap entry. A locale-shaped URL is not
+proof of translated/indexable content. The explicit `publicRouteLanguages`
+inventory also governs the proxy's HTTP language links.
+
+After `pnpm build`, run the production raw-HTML/hydrated-document check with an
+installed local Chromium (no backend or remote infrastructure is required):
+
+```sh
+CHROME_BIN=/path/to/chromium pnpm test:metadata-browser
+```
+
+It owns local ports 19450–19452, seeds a temporary CIP source cache, serves a
+fixture public API, compares eight en/de page responses with the browser DOM,
+checks reciprocal HTTP/HTML alternatives and four exclusions, and tears down its
+own processes/cache. Keep those ports free. The local test API deliberately lacks
+the conversation archive; its warnings demonstrate that metadata remains stable
+when that independent source is unavailable. This is not deployed-host validation.

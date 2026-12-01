@@ -11,6 +11,7 @@ import '@/assets/styles/globals.css';
 import { AppThemeProvider } from '@/components/providers/AppThemeProvider';
 import { ThemeInitScript } from '@/components/providers/ThemeInitScript';
 import { brandMetadata, siteName, siteTitle } from '@/lib/brandMetadata';
+import { publicOrigin } from '@/lib/publicMetadata';
 import ClientAnalyticsWrapper from '@/components/analytics/ClientAnalyticsWrapper';
 
 export function generateStaticParams() {
@@ -21,12 +22,11 @@ export function generateStaticParams() {
 // Define common metadata for the application.
 export const metadata = {
   ...brandMetadata,
+  metadataBase: new URL(publicOrigin()),
   title: {
     default: siteName,
     template: siteTitle('%s'),
   },
-  description:
-    'DRep campaign platform on Cardano where DReps build profiles, share updates, and connect with delegators, with live voting history and CIP-1694 resources.',
 };
 
 async function RootLayout({ children, params }) {

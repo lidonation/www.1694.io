@@ -127,9 +127,13 @@ test.each([
     expect(meta.alternates.canonical).toBe(
       `https://www.1694.io/en/dreps/list${query}`,
     );
-    expect(meta.alternates.languages.ja).toBe(
-      `https://www.1694.io/ja/dreps/list${query}`,
-    );
+    if (index) {
+      expect(meta.alternates.languages.ja).toBe(
+        `https://www.1694.io/ja/dreps/list${query}`,
+      );
+    } else {
+      expect(meta.alternates.languages).toBeUndefined();
+    }
     expect(meta.robots).toEqual({ index, follow: true });
   },
 );

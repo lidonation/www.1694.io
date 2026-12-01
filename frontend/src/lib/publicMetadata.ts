@@ -1,26 +1,55 @@
 import type { Metadata } from 'next';
 import { locales, type Locale } from '@/constants/locales';
 
-const publicOrigin = 'https://www.1694.io';
+export type PublicMetadataPath =
+  '/' | '/dreps' | '/learn/cip-1694' | `/dreps/${string}`;
 
-// Public canonicals never take their origin, path or query from a request.
+export function publicOrigin(): string {
+  const configured = process.env.SITE_ORIGIN ?? 'https://www.1694.io';
+  const url = new URL(configured);
+  if (
+    url.protocol !== 'https:' ||
+    url.username ||
+    url.password ||
+    url.pathname !== '/' ||
+    url.search ||
+    url.hash
+  ) {
+    throw new Error(
+      'SITE_ORIGIN must be an HTTPS origin without credentials, path, query or fragment',
+    );
+  }
+  return url.origin;
+}
+
+// Only routes with verified localized main content belong in this inventory.
+export function publicRouteLanguages(path: string): readonly Locale[] {
+  return ['/', '/dreps', '/dreps/list'].includes(path) ? locales.variants : [];
+}
+
 export function publicRouteMetadata(
   locale: Locale,
-  path: '/dreps/list' | `/dreps/${string}`,
-  // A code-normalized query for a view of the route, never the raw request.
+  path: PublicMetadataPath,
+  // Code-normalized state, never a raw request URL or query string.
   variant: { query: string; indexable: boolean } = {
     query: '',
     indexable: true,
   },
 ): Pick<Metadata, 'alternates' | 'robots'> {
+  const origin = publicOrigin();
   const url = (language: Locale) =>
-    `${publicOrigin}/${language}${path}${variant.query && `?${variant.query}`}`;
+    `${origin}/${language}${path === '/' ? '' : path}${variant.query && `?${variant.query}`}`;
+  const languages = variant.indexable ? publicRouteLanguages(path) : [];
   return {
     alternates: {
       canonical: url(locale),
-      languages: Object.fromEntries(
-        locales.variants.map((language) => [language, url(language)]),
-      ),
+      ...(languages.length
+        ? {
+            languages: Object.fromEntries(
+              languages.map((language) => [language, url(language)]),
+            ),
+          }
+        : {}),
     },
     robots: { index: variant.indexable, follow: true },
   };

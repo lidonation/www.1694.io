@@ -6,11 +6,10 @@ import {
 import { getPublicHomeActivity } from '@/services/requests/getPublicHomeActivity';
 import { homeActivityQueryKey } from '../../../types/activity';
 import type { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
 import { LegacyCipRedirect } from '@/components/1694.io/LegacyCipRedirect';
 import { HomeOpening } from '@/components/home/HomeOpening';
 import { HomePanels } from '@/components/home/HomePanels';
-import { siteTitle } from '@/lib/brandMetadata';
+import { editorialMetadata } from '@/lib/editorialMetadata';
 
 export async function generateMetadata({
   params,
@@ -18,9 +17,7 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: 'shell' });
-  // A layout template does not apply to a page in the same route segment.
-  return { title: { absolute: siteTitle(t('home')) } };
+  return editorialMetadata(locale, 'home');
 }
 
 export default async function Page() {

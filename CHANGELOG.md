@@ -12,6 +12,8 @@ changes.
 
 ### Added
 
+- Share trusted-origin canonicals, localized Home/About/CIP metadata and verified route-language alternates; preserve directory pagination and noindex filter variants (#430).
+
 - Rebuild voter Impact with independent action-type and treasury totals, cast and automatic vote attribution, URL DRep filtering, explicit recovery states and six-language drafts (#333).
 
 - Exclude Preview responses from search indexing at the public routing boundary, preserve production page policies and provide a bounded deployment-evidence smoke check (#428).
