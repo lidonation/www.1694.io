@@ -1,7 +1,7 @@
 'use client';
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useState } from 'react';
+import { useState, useTransition } from 'react';
 import {
   directoryQuery,
   parseDirectoryState,
@@ -14,17 +14,28 @@ export function useDirectoryUrl() {
   const pathname = usePathname();
   const { replace } = useRouter();
   const current = searchParams.toString();
-  const [navigation, setNavigation] = useState({
+  const [isPending, startTransition] = useTransition();
+  const [navigation, setNavigation] = useState(() => ({
     observed: current,
     pending: [] as string[],
-  });
-  let pending = navigation.pending;
+    externalSearch: { query: searchParams.get('s') ?? '' },
+  }));
+  let { pending, externalSearch } = navigation;
   if (navigation.observed !== current) {
-    // An intermediate response acknowledges only its own write. A URL not
-    // written here is external navigation and supersedes all pending choices.
+    // An intermediate response acknowledges only its own write. Only an
+    // external change to the search term is allowed to replace the draft:
+    // compare with the term last written here, so a link that drops a
+    // pending search also brings the draft back to the term it applied.
     const acknowledged = pending.indexOf(current);
+    if (acknowledged < 0) {
+      const query = searchParams.get('s') ?? '';
+      const written = pending.at(-1) ?? navigation.observed;
+      if (query !== (new URLSearchParams(written).get('s') ?? '')) {
+        externalSearch = { query };
+      }
+    }
     pending = acknowledged < 0 ? [] : pending.slice(acknowledged + 1);
-    setNavigation({ observed: current, pending });
+    setNavigation({ observed: current, pending, externalSearch });
   }
   const effective = new URLSearchParams(pending.at(-1) ?? current);
   const state = parseDirectoryState(
@@ -36,8 +47,13 @@ export function useDirectoryUrl() {
     changes: Partial<Record<DirectoryParam, string | undefined>>,
   ) => {
     const next = directoryQuery(effective.toString(), changes);
-    setNavigation({ observed: current, pending: [...pending, next] });
-    replace(`${pathname}?${next}`);
+    if (next === effective.toString()) return;
+    setNavigation({
+      observed: current,
+      pending: [...pending, next],
+      externalSearch,
+    });
+    startTransition(() => replace(`${pathname}?${next}`, { scroll: false }));
   };
-  return { state, write };
+  return { state, write, externalSearch, isPending };
 }
