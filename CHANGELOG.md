@@ -39,6 +39,8 @@ changes.
 
 ### Fixed
 
+- Render note, response and budget proposal comment Markdown through one sanitised allow-list, including editor Preview. Unsupported markup and unverified image addresses stay as text (#344).
+
 - Recheck the CIP-1694 workstream summaries for Leios public testing, constitutional guardrails and year-two critical integrations; clarify where attribution remains unknown (#434).
 
 - Guard note responses and reactions with session identity and live note visibility; add author-only id removal, flat reply paging, technical abuse limits and one-time ties of the writer's own guarded response uploads (#342).

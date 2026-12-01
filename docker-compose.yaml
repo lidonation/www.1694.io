@@ -111,6 +111,7 @@ services:
       - ./frontend:/app
       - ./backend/src/activity/activity.types.ts:/backend/src/activity/activity.types.ts:ro
       - ./backend/src/common/drep-timeline.contract.ts:/backend/src/common/drep-timeline.contract.ts:ro
+      - ./backend/src/attachment/upload-contract.ts:/backend/src/attachment/upload-contract.ts:ro
       - /app/.next
     depends_on:
       - backend

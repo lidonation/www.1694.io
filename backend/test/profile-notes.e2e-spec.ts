@@ -95,7 +95,7 @@ describe('profile notes: SQL aggregates and real cookie sessions', () => {
       CREATE TYPE pg_temp.profile_parent AS ENUM ('note','comment');
       CREATE TEMP TABLE reaction (id int,"parentId" int,"parentEntity" pg_temp.profile_parent,type pg_temp.profile_reaction_type,"deletedAt" timestamp);
       CREATE TEMP TABLE comment (id int,"parentId" int,"parentEntity" pg_temp.profile_parent,"deletedAt" timestamp);
-      CREATE TEMP TABLE attachment (id int,parentid int,parententity text,"attachmentType" text,"deletedAt" timestamp,"noteId" int,"commentId" int,"publicId" uuid,"originalName" text,"mediaType" text,"sizeBytes" int,"boundAt" timestamp);
+      CREATE TEMP TABLE attachment (id int,name text,legacy boolean,parentid int,parententity text,"attachmentType" text,"deletedAt" timestamp,"noteId" int,"commentId" int,"publicId" uuid,"originalName" text,"mediaType" text,"sizeBytes" int,"boundAt" timestamp);
       CREATE TEMP TABLE drep (id int,"createdAt" timestamptz,"updatedAt" timestamptz,"deletedAt" timestamptz);
       CREATE TEMP TABLE signature (id int,"drepId" int,"voterId" text,drep_bech32 text,"stakeKey" text,signature text,"signatureKey" text,"lastSignedIn" timestamptz,type text);
       CREATE TEMP TABLE dreps (drep_id text,hex text,metadata jsonb);

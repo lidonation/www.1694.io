@@ -352,6 +352,11 @@ describe.skipIf(!process.env.UPLOADS_TEST_DATABASE_URL)(
       await expect(uploads.read('orphan.png', 'stake1')).rejects.toMatchObject({
         status: 404,
       });
+      const receipts = await uploadReceiptsByText(db.manager, [10, 11], 'note');
+      expect(receipts.get(10)).toEqual([
+        expect.objectContaining({ legacyUrl: '/attachments/old.png' }),
+      ]);
+      expect(receipts.get(11)).toEqual([]);
       await db.query(
         `UPDATE attachment SET "createdAt"=now()-interval '48 hours'`,
       );

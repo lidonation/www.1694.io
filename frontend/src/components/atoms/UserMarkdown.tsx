@@ -1,0 +1,102 @@
+import { memo, useMemo } from 'react';
+import { useTranslations } from 'next-intl';
+import ReactMarkdown, { type ExtraProps } from 'react-markdown';
+import rehypeSanitize from 'rehype-sanitize';
+import remarkBreaks from 'remark-breaks';
+import remarkGfm from 'remark-gfm';
+import {
+  httpsDestination,
+  remarkUserMarkdown,
+  userMarkdownImageResolver,
+} from '@/lib/userMarkdown';
+import type { UploadReceipt } from '../../../../backend/src/attachment/upload-contract';
+
+const schema = {
+  tagNames: [
+    'p',
+    'br',
+    'strong',
+    'em',
+    'a',
+    'ul',
+    'ol',
+    'li',
+    'h4',
+    'h5',
+    'h6',
+    'img',
+  ],
+  attributes: { a: ['href'], img: ['src', 'alt'] },
+  protocols: { href: ['https'], src: ['https'] },
+};
+
+type Element = NonNullable<ExtraProps['node']>;
+function linkText(node: Element): string {
+  if (node.tagName === 'br') return ' ';
+  if (node.tagName === 'img' && typeof node.properties.alt === 'string')
+    return node.properties.alt;
+  return node.children
+    .map((child) => {
+      if (child.type === 'text') return child.value;
+      if (child.type === 'element') return linkText(child);
+      return '';
+    })
+    .join('');
+}
+
+function UserMarkdown({
+  source,
+  uploads,
+}: {
+  source: string;
+  uploads?: readonly UploadReceipt[];
+}) {
+  const t = useTranslations('ui');
+  const resolveImage = useMemo(
+    () => userMarkdownImageResolver(uploads),
+    [uploads],
+  );
+  return (
+    <div
+      data-user-content
+      className="[&_h4]:type-prose-h4 [&_h5]:type-prose-h5 [&_h6]:type-prose-h6 min-w-0 wrap-anywhere [&_img]:max-w-full [&_li]:ms-6 [&_ol]:list-decimal [&_ul]:list-disc [&>p+p]:mt-3"
+    >
+      <ReactMarkdown
+        remarkPlugins={[
+          remarkGfm,
+          [remarkUserMarkdown, resolveImage],
+          remarkBreaks,
+        ]}
+        remarkRehypeOptions={{ allowDangerousHtml: false }}
+        rehypePlugins={[[rehypeSanitize, schema]]}
+        skipHtml
+        urlTransform={(url, key) =>
+          key === 'src' ? resolveImage(url) : httpsDestination(url)
+        }
+        components={{
+          a: ({ href, children, node }) => {
+            if (!href) return children;
+            const label = (node && linkText(node).trim()) || href;
+            return (
+              <a
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer nofollow ugc"
+                aria-label={`${label} ${t('opensInNewTab')}`}
+                aria-description={href}
+                className="text-action-primary underline after:ms-1 after:hidden after:content-[attr(href)] hover:after:inline focus:after:inline"
+              >
+                {children} ↗
+              </a>
+            );
+          },
+        }}
+      >
+        {source}
+      </ReactMarkdown>
+    </div>
+  );
+}
+
+/** Parsing is pure in source and uploads, so parent re-renders skip it. */
+export default memo(UserMarkdown);
