@@ -1,0 +1,114 @@
+import remarkGfm from 'remark-gfm';
+import remarkParse from 'remark-parse';
+import { unified, type Plugin } from 'unified';
+
+const parser = unified().use(remarkParse).use(remarkGfm);
+type Root = ReturnType<typeof parser.parse>;
+type Node = Root['children'][number];
+type Inline = Extract<Node, { type: 'paragraph' }>['children'][number];
+type ListItem = Extract<Node, { type: 'list' }>['children'][number];
+type Block = ListItem['children'][number];
+type Heading = Extract<Node, { type: 'heading' }>;
+
+export function httpsDestination(value: string): string | undefined {
+  if (!/^https:\/\//i.test(value)) return;
+  try {
+    const url = new URL(value);
+    if (url.protocol === 'https:') return url.href;
+  } catch {
+    return undefined;
+  }
+}
+
+function restrictMarkdown(tree: Root, source: string) {
+  const headings: Heading[] = [];
+  const raw = (node: Node) => {
+    const start = node.position?.start.offset;
+    const end = node.position?.end.offset;
+    return start === undefined || end === undefined
+      ? ''
+      : source.slice(start, end);
+  };
+  const literal = (node: Node) => ({ type: 'text' as const, value: raw(node) });
+
+  function inline(node: Inline): Inline {
+    switch (node.type) {
+      case 'text':
+      case 'break':
+        return node;
+      case 'link':
+        if (!httpsDestination(node.url)) return literal(node);
+        return { ...node, title: null, children: node.children.map(inline) };
+      case 'strong':
+      case 'emphasis':
+        return { ...node, children: node.children.map(inline) };
+      default:
+        return literal(node);
+    }
+  }
+
+  function listItem(item: ListItem): ListItem {
+    const children = item.children.map(block);
+    const first = children[0];
+    if (typeof item.checked === 'boolean' && first?.type === 'paragraph') {
+      const marker = /^(?:[-+*]|\d+[.)])[ \t]+(\[[ xX]\])/.exec(raw(item))?.[1];
+      if (marker) first.children.unshift({ type: 'text', value: `${marker} ` });
+    }
+    return { ...item, checked: null, children };
+  }
+
+  function block(node: Node): Block {
+    switch (node.type) {
+      case 'paragraph':
+        return { ...node, children: node.children.map(inline) };
+      case 'heading': {
+        const heading = { ...node, children: node.children.map(inline) };
+        headings.push(heading);
+        return heading;
+      }
+      case 'list':
+        return { ...node, children: node.children.map(listItem) };
+      default:
+        return { type: 'paragraph', children: [literal(node)] };
+    }
+  }
+
+  const children = tree.children.map(block);
+  const depths = [...new Set(headings.map((heading) => heading.depth))].sort();
+  for (const heading of headings) {
+    const rank = depths.indexOf(heading.depth);
+    heading.depth = rank === 0 ? 4 : rank === 1 ? 5 : 6;
+  }
+  return children;
+}
+
+export const remarkUserMarkdown: Plugin<[], Root> = () => (tree, file) => {
+  tree.children = restrictMarkdown(tree, String(file));
+};
+
+export function userMarkdownPlainText(source: string): string {
+  function inlineText(node: Inline): string {
+    if (node.type === 'text') return node.value;
+    if (node.type === 'break') return ' ';
+    if ('children' in node) return node.children.map(inlineText).join('');
+    return '';
+  }
+
+  function blockText(node: Block): string {
+    if (node.type === 'paragraph' || node.type === 'heading') {
+      return node.children.map(inlineText).join('');
+    }
+    if (node.type === 'list') {
+      return node.children
+        .map((item) => item.children.map(blockText).join(' '))
+        .join(' ');
+    }
+    return '';
+  }
+
+  return restrictMarkdown(parser.parse(source), source)
+    .map(blockText)
+    .join(' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
