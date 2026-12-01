@@ -3,11 +3,13 @@ import { firstValueFrom } from 'rxjs';
 import { blake2bHex } from 'blakejs';
 import { lookup } from 'node:dns/promises';
 import { BlockList, isIP } from 'node:net';
-import { BlockfrostService } from '../blockfrost/blockfrost.service';
+import {
+  BlockfrostService,
+  MAX_ANCHOR_BYTES,
+} from '../blockfrost/blockfrost.service';
 import { ProviderDeferred } from '../blockfrost/request-budget';
 import { staged } from '../blockfrost/sync-run';
 
-const MAX_BYTES = 2 * 1024 * 1024;
 // A hash-matched file is immutable, so only unchecked, missing or unverified anchors are read again.
 export const ANCHOR_NEEDS_SYNC =
   "m.proposalId IS NULL OR m.anchorCheck IS NULL OR (m.error IS NOT NULL AND m.anchorCheck <> 'match')";
@@ -56,7 +58,7 @@ const failure = (
   error: { message, ts: new Date().toISOString() },
 });
 function checkBytes(bytes: Buffer, hash: string): AnchorResult {
-  if (bytes.length > MAX_BYTES)
+  if (bytes.length > MAX_ANCHOR_BYTES)
     return failure('unreachable', 'Anchor exceeds size limit');
   if (blake2bHex(bytes, undefined, 32) !== hash?.toLowerCase())
     return failure('mismatch', 'Anchor hash mismatch');
@@ -111,7 +113,7 @@ async function publicGet(url: string, http: HttpService): Promise<Buffer> {
       responseType: 'arraybuffer',
       timeout: 10000,
       maxRedirects: 0,
-      maxContentLength: MAX_BYTES,
+      maxContentLength: MAX_ANCHOR_BYTES,
       proxy: false,
       lookup: (_host, options, callback) => {
         if ('all' in options && options.all)
@@ -203,7 +205,7 @@ export async function readProposalAnchor(
     providerAnchor &&
     typeof meta?.bytes === 'string' &&
     /^(?:[a-fA-F0-9]{2})+$/.test(meta.bytes) &&
-    meta.bytes.length <= MAX_BYTES * 2
+    meta.bytes.length <= MAX_ANCHOR_BYTES * 2
   )
     return {
       ...anchor,

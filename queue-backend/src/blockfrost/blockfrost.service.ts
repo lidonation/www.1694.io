@@ -20,6 +20,9 @@ interface RequestOptions {
   responseType?: 'json' | 'arraybuffer';
 }
 
+// Byte ceiling for governance anchor files from any IPFS or public gateway.
+export const MAX_ANCHOR_BYTES = 2 * 1024 * 1024;
+
 @Injectable()
 export class BlockfrostService {
   private readonly logger = new Logger(BlockfrostService.name);
@@ -468,7 +471,7 @@ export class BlockfrostService {
         this.httpService.get(`${this.ipfsGatewayUrl}/ipfs/${ipfsPath}`, {
           timeout: 30000,
           maxRedirects: 0,
-          maxContentLength: 2 * 1024 * 1024,
+          maxContentLength: MAX_ANCHOR_BYTES,
           responseType: 'arraybuffer',
         }),
       );
