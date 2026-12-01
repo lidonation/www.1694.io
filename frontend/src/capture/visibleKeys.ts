@@ -1,5 +1,24 @@
 import type { CaptureEntry } from '../../scripts/weblate/contracts';
 const normalize = (text: string) => text.replace(/\s+/gu, ' ').trim();
+const wordChar = /[\p{L}\p{N}]/u;
+// A short string ("No", "Vote") must not match inside a longer word ("Notes").
+function containsPhrase(page: string, phrase: string) {
+  if (!phrase) return false;
+  for (
+    let at = page.indexOf(phrase);
+    at !== -1;
+    at = page.indexOf(phrase, at + 1)
+  ) {
+    const before = page[at - 1];
+    const after = page[at + phrase.length];
+    if (
+      (!before || !wordChar.test(before) || !wordChar.test(phrase[0])) &&
+      (!after || !wordChar.test(after) || !wordChar.test(phrase.at(-1)!))
+    )
+      return true;
+  }
+  return false;
+}
 export function exposed(element: Element) {
   if (element.closest('[hidden],[aria-hidden="true"],dialog:not([open])'))
     return false;
@@ -61,9 +80,7 @@ export function visibleKeys(
       records
         .filter(
           ({ locale, text }) =>
-            locale === 'en' &&
-            normalize(text) &&
-            page.includes(normalize(text)),
+            locale === 'en' && containsPhrase(page, normalize(text)),
         )
         .map(({ key }) => key),
     ),

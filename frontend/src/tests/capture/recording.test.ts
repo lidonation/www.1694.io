@@ -31,3 +31,18 @@ test('only associates resolved strings present in exposed screenshot content', (
     ),
   ).toEqual(['a.search', 'preferences.title']);
 });
+test('does not associate a short string that only occurs inside a longer word', () => {
+  document.body.innerHTML = '<p>Votes cast</p><p>Notes</p><button>No</button>';
+  expect(
+    visibleKeys(
+      document,
+      [
+        { key: 'a.vote', text: 'Vote', locale: 'en' },
+        { key: 'a.note', text: 'Note', locale: 'en' },
+        { key: 'a.no', text: 'No', locale: 'en' },
+        { key: 'a.cast', text: 'Votes cast', locale: 'en' },
+      ],
+      () => true,
+    ),
+  ).toEqual(['a.cast', 'a.no']);
+});
