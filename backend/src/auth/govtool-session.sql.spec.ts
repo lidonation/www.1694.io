@@ -352,6 +352,37 @@ describe.skipIf(!url)(
       });
       expect(await service.status(s)).toMatchObject({ authenticated: false });
     });
+    it('keeps credentials through a transient GovTool outage during refresh', async () => {
+      const s = session();
+      await login(s, stake, Date.now() + 60000);
+      request.mockClear();
+      request.mockReturnValueOnce(
+        throwError(() => ({ code: 'ECONNRESET', config: { data: 'body' } })),
+      );
+      await expect(service.status(s)).rejects.toMatchObject({ status: 502 });
+      request.mockReturnValueOnce(of({ data: tokens() }));
+      expect(await service.status(s)).toMatchObject({ authenticated: true });
+    });
+    it('reads signed-out status without writing a session row', async () => {
+      const s = session();
+      expect(await service.status(s)).toMatchObject({ authenticated: false });
+      expect(
+        await db.query('SELECT id FROM govtool_session WHERE id=$1', [
+          s.govtoolSessionId,
+        ]),
+      ).toEqual([]);
+      await login(s);
+      const [before] = await db.query(
+        'SELECT encrypted_state FROM govtool_session WHERE id=$1',
+        [s.govtoolSessionId],
+      );
+      await service.status(s);
+      const [after] = await db.query(
+        'SELECT encrypted_state FROM govtool_session WHERE id=$1',
+        [s.govtoolSessionId],
+      );
+      expect(after.encrypted_state).toBe(before.encrypted_state);
+    });
     it('revocation survives concurrent operations and prevents exchange resurrection', async () => {
       const s = session();
       await login(s);

@@ -116,20 +116,22 @@ export class GovtoolSessionService {
       }
       if (state.stakeKey !== session.stakeKey)
         throw new ForbiddenException('GovTool session mismatch');
+      const loaded = JSON.stringify(state);
       let value: T | undefined;
       try {
         value = await operation(state, manager);
       } catch (error) {
         failure = error;
       }
-      await manager.query(
-        `INSERT INTO govtool_session(id,expires_at,encrypted_state) VALUES($1,$2,$3) ON CONFLICT(id) DO UPDATE SET encrypted_state=EXCLUDED.encrypted_state`,
-        [
-          session.govtoolSessionId,
-          session.expiresAt,
-          sealGovtool(this.key, session.govtoolSessionId, state),
-        ],
-      );
+      if (JSON.stringify(state) !== loaded)
+        await manager.query(
+          `INSERT INTO govtool_session(id,expires_at,encrypted_state) VALUES($1,$2,$3) ON CONFLICT(id) DO UPDATE SET encrypted_state=EXCLUDED.encrypted_state`,
+          [
+            session.govtoolSessionId,
+            session.expiresAt,
+            sealGovtool(this.key, session.govtoolSessionId, state),
+          ],
+        );
       return value;
     });
     if (failure) throw failure;
@@ -239,8 +241,11 @@ export class GovtoolSessionService {
           state.credentials.drepId,
         );
       } catch (error) {
-        delete state.credentials;
-        delete state.drepProof;
+        // A GovTool outage keeps the sign-in; a rejected or mismatched refresh ends it.
+        if (!(error instanceof BadGatewayException)) {
+          delete state.credentials;
+          delete state.drepProof;
+        }
         throw error;
       }
     }
