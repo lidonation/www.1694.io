@@ -1,3 +1,5 @@
+import { ChainHistoryStore } from './chain-history-store';
+import { certifiedPeriods } from './certified-periods';
 import type { ImpactContext } from 'src/common/voter-impact.types';
 import { getVoteFreshness } from 'src/governance/vote-freshness';
 import { drepIdAliasKey } from 'src/governance/drep-stake.util';
@@ -32,6 +34,7 @@ export class VoterService {
     @InjectDataSource('default')
     private readonly voltaireDb: DataSource,
     private readonly blockfrostService: BlockfrostService,
+    private readonly chainHistory: ChainHistoryStore,
   ) {}
   async getVoter(voterIdentity: string): Promise<VoterData> {
     try {
@@ -233,7 +236,13 @@ export class VoterService {
         drep_id: null,
         source: 'not_applicable' as const,
       };
-      const queryPeriods = buildImpactPeriods(events, current);
+      const certificates = direct
+        ? null
+        : await this.chainHistory.load(voterIdentity, current);
+      const complete = certificates !== null;
+      const queryPeriods = complete
+        ? certifiedPeriods(certificates, current)
+        : buildImpactPeriods(events, current);
       const periods = queryPeriods.map(
         ({ key: _key, start_slot: _start, end_slot: _end, ...period }) =>
           period,
@@ -258,13 +267,23 @@ export class VoterService {
       ]);
       let state: ImpactContext['history']['state'] = 'unknown';
       if (direct) state = 'not_applicable';
+      else if (complete)
+        state = certificates.some((c) => c.event_type === 'delegation')
+          ? 'delegated'
+          : 'never_delegated';
+      // Observed periods or a current target prove a delegation; their absence
+      // proves nothing, so the observed fallback never reports never_delegated.
       else if (periods.length || voter?.isDelegated) state = 'delegated';
+      let coverage: ImpactContext['history']['coverage'] = direct
+        ? 'not_applicable'
+        : 'observed';
+      if (complete) coverage = 'complete';
       const context: ImpactContext = {
         current_delegation: current,
         periods,
         history: {
-          coverage: direct ? 'not_applicable' : 'observed',
-          reason: direct ? null : 'historical_coverage_unverified',
+          coverage,
+          reason: direct || complete ? null : 'historical_coverage_unverified',
           state,
         },
         summary: {

@@ -30,10 +30,10 @@ export interface ImpactContext {
   current_delegation: CurrentDelegation;
   periods: ImpactPeriod[];
   history: {
-    coverage: 'observed' | 'not_applicable';
+    coverage: 'observed' | 'complete' | 'not_applicable';
     reason: 'historical_coverage_unverified' | null;
     /** Missing local events are never proof the address never delegated. */
-    state: 'delegated' | 'unknown' | 'not_applicable';
+    state: 'delegated' | 'never_delegated' | 'unknown' | 'not_applicable';
   };
   summary: ImpactSummary;
   aggregates: {

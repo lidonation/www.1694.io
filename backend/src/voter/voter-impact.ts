@@ -54,13 +54,15 @@ export function currentImpactKey(current: CurrentDelegation): string | null {
 }
 
 /** Groups the ID aliases of one DRep, from the stored hex when it is known. */
-function eventKey(event: Pick<ImpactEvent, 'drep_id' | 'chain_id'>): string {
+export function eventKey(
+  event: Pick<ImpactEvent, 'drep_id' | 'chain_id'>,
+): string {
   return event.chain_id
     ? drepAliasKey({ drepId: event.drep_id, hex: event.chain_id })
     : drepIdAliasKey(event.drep_id);
 }
 
-function periodKind(id: string): ImpactPeriod['kind'] {
+export function periodKind(id: string): ImpactPeriod['kind'] {
   if (id === 'drep_always_abstain') return 'always_abstain';
   if (id === 'drep_always_no_confidence') return 'always_no_confidence';
   return 'drep';

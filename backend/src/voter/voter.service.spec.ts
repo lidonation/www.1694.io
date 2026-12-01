@@ -30,7 +30,11 @@ function fixture(
           : Promise.resolve(info),
       ),
   };
-  return new VoterService({ query } as never, chain as never);
+  return new VoterService(
+    { query } as never,
+    chain as never,
+    { load: vi.fn().mockResolvedValue(null) } as never,
+  );
 }
 
 describe('voter current delegation', () => {
@@ -154,7 +158,11 @@ describe('voter current delegation', () => {
     async (failure, status) => {
       const query = vi.fn().mockResolvedValue([]);
       const chain = { getStakeAddressInfo: vi.fn().mockRejectedValue(failure) };
-      const service = new VoterService({ query } as never, chain as never);
+      const service = new VoterService(
+        { query } as never,
+        chain as never,
+        { load: vi.fn().mockResolvedValue(null) } as never,
+      );
       await expect(service.getVoter(stake)).rejects.toMatchObject({ status });
     },
   );
@@ -169,6 +177,7 @@ describe('voter current delegation', () => {
       const result = await new VoterService(
         { query } as never,
         chain as never,
+        { load: vi.fn().mockResolvedValue(null) } as never,
       ).getVoter('drep1x');
       expect(result.total_stake).toBeNull();
     },
