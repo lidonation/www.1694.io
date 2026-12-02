@@ -9,6 +9,7 @@ import { SubmitHandler, useForm } from 'react-hook-form';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useProfileOwnership } from '@/hooks/useProfileOwnership';
 import { useTranslations } from 'next-intl';
+import { PATHS } from '@/constants/paths';
 import { usePostNewNoteMutation } from '@/hooks/usePostNewNoteMutation';
 import { useGlobalNotifications } from '@/context/globalNotificationContext';
 import { useWallet, ModalType, useModals } from '@/context/globalContext';
@@ -108,7 +109,7 @@ function NoteFormForTarget({
       markSaved();
       reset(data);
       clearDraft();
-      router.push(`/dreps/workflow/notes/${noteAdded}/update`);
+      router.push(PATHS.editNote(noteAdded));
       addSuccessAlert('Note Created Successfully!');
       setIsLoading(false);
     } catch (error) {
