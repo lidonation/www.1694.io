@@ -128,7 +128,7 @@ test('each text displays only its own guarded image receipts, never name-based a
   );
   const a = within(one).getByRole('img', { name: 'a' });
   expect(a).toHaveAttribute('src', href(first.url));
-  expect(a.getAttributeNames().sort()).toEqual(['alt', 'src']);
+  expect(a.getAttributeNames().sort()).toEqual(['alt', 'crossorigin', 'src']);
   expect(within(one).getAllByRole('img')).toHaveLength(1);
   expect(within(two).getByRole('img', { name: 'b' })).toHaveAttribute(
     'src',
@@ -255,4 +255,27 @@ test('plain text removes supported formatting but retains literal source', () =>
       '## Decision\n\n1. *No*\n2. [Read](https://example.test)\n\n<b>raw</b>',
     ),
   ).toBe('Decision No Read <b>raw</b>');
+});
+
+test('approved upload images explicitly use credentials across the API origin', () => {
+  const publicId = 'c7ecb0d1-1b14-4fc2-b1c0-411f0deafdb1';
+  render(
+    <UserMarkdown
+      source={`![Private chart](${uploadPath(publicId)})`}
+      uploads={[
+        {
+          id: 1,
+          publicId,
+          url: uploadPath(publicId),
+          name: 'chart.png',
+          mediaType: 'image/png',
+          sizeBytes: 12,
+        },
+      ]}
+    />,
+  );
+  expect(screen.getByRole('img', { name: 'Private chart' })).toHaveAttribute(
+    'crossorigin',
+    'use-credentials',
+  );
 });

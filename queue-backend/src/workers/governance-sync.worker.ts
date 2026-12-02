@@ -1,3 +1,4 @@
+import { syncPoolMetadata } from './pool-metadata';
 import { VoteChainReader, persistChainVote } from './vote-chain';
 import { ProviderDeferred } from '../blockfrost/request-budget';
 import {
@@ -23,7 +24,6 @@ import { Drep } from '../entities/governance/drep.entity';
 import { DrepDelegator } from '../entities/governance/drep-delegator.entity';
 import { Proposal } from '../entities/governance/proposal.entity';
 import { ProposalMetadata } from '../entities/governance/proposal-metadata.entity';
-import { ProposalVote } from '../entities/governance/proposal-vote.entity';
 import { DrepTimelineEvent } from '../entities/governance/drep-timeline-event.entity';
 import { HttpService } from '@nestjs/axios';
 import { ANCHOR_NEEDS_SYNC, readProposalAnchor } from './proposal-anchor';
@@ -472,26 +472,24 @@ export class GovernanceSyncWorker extends WorkerHost {
     const metadataRepository = batchDatabase(this.dataSource).getRepository(
       ProposalMetadata,
     );
-    const votesRepository = batchDatabase(this.dataSource).getRepository(
-      ProposalVote,
-    );
 
     const reader = new VoteChainReader(this.blockfrostService);
+    const tip = await targets('action-votes-epoch', () =>
+      this.blockfrostService.getLatestEpoch(),
+    );
     const proposalTargets = await targets('metadata-vote-targets', () =>
       proposalsRepository
         .createQueryBuilder('p')
-        .leftJoin(ProposalMetadata, 'm', 'm.proposalId = p.id')
-        .where(ANCHOR_NEEDS_SYNC)
-        .orWhere(
-          `EXISTS (
-        SELECT 1 FROM proposal_votes pv
-        WHERE pv.proposal_id = p.id
-          AND pv.voter_role = 'drep'
-          AND (pv.voting_power_lovelace IS NULL OR pv.anchor_fetched = false OR pv.block_time IS NULL OR pv.vote_epoch IS NULL)
-        LIMIT 1
-      )`,
+        .leftJoinAndMapOne(
+          'p.metadata',
+          ProposalMetadata,
+          'm',
+          'm.proposal_id = p.id',
         )
-        .limit(500)
+        .leftJoin('sync_state', 'vs', "vs.key='action-votes:complete:' || p.id")
+        .where(
+          `vs.key IS NULL OR LEAST(p.ratified_epoch,p.dropped_epoch,p.expired_epoch) IS NULL OR (${ANCHOR_NEEDS_SYNC})`,
+        )
         .orderBy('p.id', 'ASC')
         .getMany(),
     );
@@ -501,25 +499,32 @@ export class GovernanceSyncWorker extends WorkerHost {
       totalVotesSynced += await syncItem(`metadata-votes:${p.id}`, async () => {
         let delta = 0;
         try {
-          const anchor = await readProposalAnchor(
-            this.blockfrostService,
-            this.httpService,
-            p.txHash,
-            p.certIndex,
-            () => this.getAnchorFromTimeline(p.txHash, p.certIndex),
-          );
-          // TypeORM's deep-partial type cannot express an arbitrary JSONB document.
-          await metadataRepository.upsert(
-            {
-              proposalId: p.id,
-              ...anchor,
-              version: 'v2',
-            } as ProposalMetadata,
-            {
-              conflictPaths: ['proposalId'],
-              skipUpdateIfNoValuesChanged: true,
-            },
-          );
+          const metadata = (p as Proposal & { metadata?: ProposalMetadata })
+            .metadata;
+          if (
+            !metadata?.anchorCheck ||
+            (metadata.error && metadata.anchorCheck !== 'match')
+          ) {
+            const anchor = await readProposalAnchor(
+              this.blockfrostService,
+              this.httpService,
+              p.txHash,
+              p.certIndex,
+              () => this.getAnchorFromTimeline(p.txHash, p.certIndex),
+            );
+            // TypeORM's deep-partial type cannot express an arbitrary JSONB document.
+            await metadataRepository.upsert(
+              {
+                proposalId: p.id,
+                ...anchor,
+                version: 'v2',
+              } as ProposalMetadata,
+              {
+                conflictPaths: ['proposalId'],
+                skipUpdateIfNoValuesChanged: true,
+              },
+            );
+          }
 
           try {
             let page = 1,
@@ -534,20 +539,13 @@ export class GovernanceSyncWorker extends WorkerHost {
               );
               if (!data || data.length === 0) break;
 
-              const others = [];
               for (const v of data) {
-                if (v.voter_role !== 'drep') {
-                  others.push({
-                    proposalId: p.id,
-                    txHash: v.tx_hash,
-                    certIndex: v.cert_index,
-                    voterRole: v.voter_role,
-                    voter: v.voter,
-                    vote: v.vote,
-                    votingPowerLovelace: v.voting_power ?? null,
-                  });
-                  continue;
-                }
+                if (
+                  !['drep', 'spo', 'constitutional_committee'].includes(
+                    v.voter_role,
+                  )
+                )
+                  throw new Error('Unsupported governance voter role');
                 await persistChainVote(
                   batchDatabase(this.dataSource),
                   reader,
@@ -556,23 +554,50 @@ export class GovernanceSyncWorker extends WorkerHost {
                     txHash: v.tx_hash,
                     certIndex: v.cert_index,
                     voter: v.voter,
+                    voterRole: v.voter_role,
                     proposalTxHash: p.txHash,
                     proposalIndex: p.certIndex,
                     vote: v.vote,
                   },
                   v.voting_power ?? null,
                 );
+                if (v.voter_role === 'spo')
+                  await syncPoolMetadata(
+                    batchDatabase(this.dataSource),
+                    this.blockfrostService,
+                    v.voter,
+                  );
               }
-              if (others.length > 0)
-                await votesRepository.upsert(others, {
-                  conflictPaths: ['proposalId', 'voter'],
-                  skipUpdateIfNoValuesChanged: false,
-                });
 
               delta += data.length;
               if (data.length < 100) hasMore = false;
               else page++;
               await new Promise((r) => setTimeout(r, 50));
+            }
+            const closed = [
+              p.ratifiedEpoch,
+              p.droppedEpoch,
+              p.expiredEpoch,
+            ].filter((e): e is number => typeof e === 'number');
+            if (
+              closed.length &&
+              Number.isSafeInteger(tip?.epoch) &&
+              tip.epoch >= Math.min(...closed) + 2
+            ) {
+              const missing = await batchDatabase(this.dataSource).query<
+                unknown[]
+              >(
+                `SELECT 1 FROM proposal_votes WHERE proposal_id=$1 AND
+                  (block_time IS NULL OR vote_epoch IS NULL OR NOT anchor_fetched OR
+                   (voter_role IN ('drep','spo') AND voting_power_lovelace IS NULL)) LIMIT 1`,
+                [p.id],
+              );
+              if (!missing.length)
+                await batchDatabase(this.dataSource).query(
+                  `INSERT INTO sync_state(key,last_processed_id,updated_at) VALUES($1,$2,now())
+                  ON CONFLICT(key) DO UPDATE SET last_processed_id=EXCLUDED.last_processed_id,updated_at=now()`,
+                  [`action-votes:complete:${p.id}`, tip.epoch],
+                );
             }
           } catch (e) {
             if (e instanceof ProviderDeferred) throw e;

@@ -412,6 +412,21 @@ export class BlockfrostService {
     });
   }
 
+  async getPoolMetadata(
+    poolId: string,
+  ): Promise<{ name?: string; ticker?: string } | null> {
+    try {
+      return await this.executeWithFallback({
+        method: 'GET',
+        endpoint: `/pools/${encodeURIComponent(poolId)}/metadata`,
+      });
+    } catch (error) {
+      if (error instanceof HttpException && error.getStatus() === 404)
+        return null;
+      throw error;
+    }
+  }
+
   async getAllDRepsWithPagination(page = 1, count = 100, order = 'asc') {
     return this.executeWithFallback<any>({
       method: 'GET',

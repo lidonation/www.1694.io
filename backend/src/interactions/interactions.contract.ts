@@ -1,7 +1,9 @@
+import type { ResponseIdentity } from './response-identity';
 import type { UploadReceipt } from '../attachment/upload-contract';
 
 /** Markdown stays source; rendering is #344. Upload ties follow #343. */
 export interface ResponseSource {
+  identity?: ResponseIdentity;
   id: number;
   parentId: number;
   parentEntity: 'note' | 'comment';

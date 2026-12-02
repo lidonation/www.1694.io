@@ -13,7 +13,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { postAddComment } from '@/services/requests/postAddComment';
 import { useGetSingleNoteQuery } from '@/hooks/useGetSingleNoteQuery';
 import MarkdownEditor from '@/components/atoms/MarkdownEditor';
-import UserMarkdown from '@/components/atoms/UserMarkdown';
 import { ModalType, useModals } from '@/context/globalContext';
 import { summarizeReactions } from '@/lib/reactions';
 
@@ -28,7 +27,7 @@ const SingleNote = ({
 }) => {
   const { openModal } = useModals();
 
-  const [performReload, setPerformReload] = useState(false);
+  const [threadRequested, setThreadRequested] = useState(false);
   const [currentComments, setCurrentComments] = useState(note?.comments || []);
   const [reactions, setReactions] = useState(
     () => summarizeReactions(note.reactions, currentVoter).counts,
@@ -53,10 +52,11 @@ const SingleNote = ({
   const [isCommenting, setIsCommenting] = useState(false);
   const [showResponses, setShowResponses] = useState(false);
   const [latestComment, setLatestComment] = useState<number | null>(null);
-  const { Note, isNoteLoading } = useGetSingleNoteQuery(
-    note?.note_id,
-    performReload,
-  );
+  const {
+    Note,
+    isNoteLoading,
+    refetch: refetchNote,
+  } = useGetSingleNoteQuery(note?.note_id, threadRequested);
 
   const FormSchema = z.object({
     comment: z.string().min(1, 'Comment is required'),
@@ -170,10 +170,8 @@ const SingleNote = ({
   };
 
   const handleRefetch = () => {
-    setPerformReload(true);
-    setTimeout(() => {
-      setPerformReload(false);
-    }, 100);
+    if (threadRequested) void refetchNote();
+    else setThreadRequested(true);
   };
 
   const saveComment: SubmitHandler<InputType> = async (data) => {
@@ -217,7 +215,7 @@ const SingleNote = ({
           {note.note_title}
         </Typography>
         {typeof note.note_content === 'string' && note.note_content && (
-          <UserMarkdown source={note.note_content} uploads={note.uploads} />
+          <Typography>{note.note_content}</Typography>
         )}
         {!!note.note_note_tag && (
           <div className="flex flex-col gap-1">
@@ -255,6 +253,7 @@ const SingleNote = ({
             variant="outlined"
             bgcolor="transparent"
             handleClick={() => {
+              if (!showResponses) handleRefetch();
               setShowResponses(!showResponses);
               if (latestComment) {
                 setLatestComment(null);
@@ -262,7 +261,10 @@ const SingleNote = ({
             }}
           >
             {showResponses ? 'Hide' : 'View'} Responses (
-            {countTotalComments(currentComments)})
+            {Note
+              ? countTotalComments(currentComments)
+              : (note.responseCount ?? countTotalComments(currentComments))}
+            )
           </Button>
         </div>
         <div className="flex gap-5">
