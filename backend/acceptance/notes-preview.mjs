@@ -105,6 +105,19 @@ function privateRead(response) {
   assert.match(response.headers['cache-control'] ?? '', /\bno-store\b/);
   assert.match(response.headers.vary ?? '', /(?:^|,\s*)Cookie(?:,|$)/i);
 }
+const requestFailures = [
+  'Deadline exceeded',
+  'Expected JSON',
+  'Response too large',
+];
+/** A payload-free failure category: never an assertion message, URL or body. */
+function failureReason(error) {
+  if (error instanceof assert.AssertionError) return 'unexpected response';
+  if (requestFailures.includes(error?.message)) return error.message;
+  if (typeof error?.code === 'string' && /^E[A-Z_]+$/.test(error.code))
+    return error.code;
+  return 'request failed';
+}
 const sorted = (ids) => [...ids].sort((a, b) => a - b);
 function sameAnswer(a, b) {
   assert.equal(a.status, b.status);
@@ -131,8 +144,8 @@ export async function verifyPreview({ apiUrl, fixture, sessions = {} }) {
     try {
       await action();
       checks.push({ name, status: 'pass' });
-    } catch {
-      checks.push({ name, status: 'fail' });
+    } catch (error) {
+      checks.push({ name, status: 'fail', reason: failureReason(error) });
     }
   };
   const blocked = (name) => checks.push({ name, status: 'blocked' });
@@ -257,13 +270,17 @@ export async function verifyPreview({ apiUrl, fixture, sessions = {} }) {
           const all = [];
           let path = '/notes/all';
           let total;
-          for (let page = 0; page < 100; page++) {
+          let pages = 1;
+          for (let page = 0; page < pages; page++) {
             const r = await get(base, path, cookie);
             privateRead(r);
             assert.equal(r.status, 200);
             assert.equal(r.body.delegationCheckFailed, false);
             total ??= r.body.total;
             assert.equal(r.body.total, total);
+            assert.ok(Number.isSafeInteger(total) && total >= 0);
+            // Every full page plus the empty page that ends the walk.
+            pages = Math.ceil(total / 10) + 1;
             assert.ok(r.body.notes.length <= 10);
             all.push(...r.body.notes.map((n) => n.id));
             if (!r.body.notes.length) break;
@@ -277,7 +294,7 @@ export async function verifyPreview({ apiUrl, fixture, sessions = {} }) {
           for (const n of forbidden) assert.ok(!all.includes(n));
           const newer = [];
           let cursor = all.at(-1);
-          for (let page = 0; page < 100 && cursor; page++) {
+          for (let page = 0; page < pages && cursor; page++) {
             const r = await get(
               base,
               `/notes/all?currentNoteCursor=${cursor}&request=after`,

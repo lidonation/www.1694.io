@@ -68,6 +68,7 @@ test('public feed leaks and missing cache protection fail without printing paylo
       async (url) => {
         const result = await verifyPreview({ apiUrl: url });
         assert.equal(result.checks[0].status, 'fail');
+        assert.equal(result.checks[0].reason, 'unexpected response');
         assert.ok(!JSON.stringify(result).includes('SECRET_SENTINEL'));
       },
     );
@@ -93,6 +94,7 @@ test('never follows redirects or forwards session cookies across origins', async
             sessions: { owner: '__Host-session1694=SECRET_COOKIE' },
           });
           assert.equal(result.checks[0].status, 'fail');
+          assert.equal(result.checks[0].reason, 'Expected JSON');
           assert.equal(received, false);
           assert.ok(!JSON.stringify(result).includes('SECRET_COOKIE'));
         },
@@ -140,13 +142,13 @@ test('forged query AND GET body identities are checked; every request is GET', a
 });
 
 test('complete read matrix passes its bounded checks; leaks and inconsistent totals fail', async () => {
-  for (const defect of [
-    null,
-    'private-leak',
-    'duplicate-page',
-    'aggregate-leak',
-    'unavailable-difference',
-  ]) {
+  const targets = {
+    'private-leak': /^S3 /,
+    'duplicate-page': /^S2 /,
+    'aggregate-leak': /^S2 /,
+    'unavailable-difference': /^S3 /,
+  };
+  for (const defect of [null, ...Object.keys(targets)]) {
     await server(
       (req, res) => {
         const url = new URL(req.url, 'http://localhost');
@@ -242,13 +244,54 @@ test('complete read matrix passes its bounded checks; leaks and inconsistent tot
         });
         const failed = result.checks.filter((c) => c.status === 'fail');
         if (defect === null) assert.deepEqual(failed, []);
-        else assert.ok(failed.length > 0, `must detect ${defect}`);
+        else {
+          assert.ok(failed.length > 0, `must detect ${defect}`);
+          for (const check of failed) {
+            assert.match(check.name, targets[defect], `${defect} only`);
+            assert.equal(check.reason, 'unexpected response');
+          }
+        }
         assert.equal(result.accepted, false);
         assert.ok(!JSON.stringify(result).includes('SECRET_SENTINEL'));
       },
     );
   }
 });
+test('global paging follows the reported total past 100 pages', async () => {
+  const feed = Array.from({ length: 1005 }, (_, i) => i + 1)
+    .filter((n) => ![13, 14, 15].includes(n))
+    .reverse();
+  await server(
+    (req, res) => {
+      const url = new URL(req.url, 'http://localhost');
+      if (url.pathname !== '/notes/all')
+        return reply(res, { message: 'unavailable' }, 404);
+      const cursor = Number(url.searchParams.get('currentNoteCursor'));
+      const after = url.searchParams.get('request') === 'after';
+      let page = cursor
+        ? feed.filter((n) => (after ? n > cursor : n < cursor))
+        : feed;
+      page = after ? page.slice(-10) : page.slice(0, 10);
+      reply(res, {
+        notes: page.map((id) => ({ id, sharing: 'everyone' })),
+        total: feed.length,
+        delegationCheckFailed: false,
+      });
+    },
+    async (url) => {
+      const result = await verifyPreview({
+        apiUrl: url,
+        fixture: { ...fixture(), missing: 5000 },
+      });
+      const paging = result.checks.find(
+        (c) =>
+          c.name === 'S1 anonymous global cursor paging in both directions',
+      );
+      assert.equal(paging?.status, 'pass');
+    },
+  );
+});
+
 test('rejects unsafe origins and malformed session values before sending', async () => {
   for (const apiUrl of [
     'http://example.org',
