@@ -672,3 +672,24 @@ implementations land. There is no exclusion list for broken advertised links.
 Proposal source/status migration and intentionally noindex voter routes retain
 their own implementation acceptance; this gate does not certify release-wide
 SEO readiness. See [the gate contract](../docs/specs/436-public-seo-gate.md).
+
+## Note device drafts (#350)
+
+`useNoteDraft` uses the existing profile draft persistence helper, appending a
+note namespace and note ID (`new` for creation) to its schema/account/network/
+DRep key. Profile keys are unchanged. Only the six note form fields and a
+saved timestamp are restored; unfinished files and auth material are not stored.
+Writes are serialized and superseded writes are skipped. A completed publish or
+save drains outstanding writes before retiring the exact draft; failures retain it.
+Discard restores the last published form baseline (empty for a new note).
+Edit drafts keep the published version they started from and save against it,
+so the server's version check rejects a stale draft rather than overwriting a
+newer edit.
+
+The shared `useUnsavedChanges` registry accepts optional `noteDraft` details.
+Without them, profile and other legacy guard behavior is unchanged. Note dialogs
+promise recovery only after a successful storage write, otherwise offering a
+clipboard action and selectable fallback. Native tab-close wording remains
+browser-controlled. Supplemental English strings in `note-draft.en.json` await
+translation under #354. The production fixture runner includes reload/discard
+and 401/same-wallet recovery checks, without a real wallet or deployed service.

@@ -1,4 +1,10 @@
 'use client';
+import { usePathname } from 'next/navigation';
+import { noteDraftRecovery } from '@/lib/noteDraftRecovery';
+import {
+  noteSessionMessage,
+  noteDraftText as nt,
+} from '@/lib/noteDraftMessages';
 import { useTranslations } from 'next-intl';
 import type { WalletSessionChange } from '@/auth/walletSession';
 import { Modal } from '../ui/Modal';
@@ -15,6 +21,8 @@ export function WalletSessionNotice({
   onDismiss: () => void;
 }) {
   const t = useTranslations('walletSession');
+  const pathname = usePathname();
+  const note = noteDraftRecovery(pathname);
   return (
     <Modal
       finalFocus={() =>
@@ -24,7 +32,7 @@ export function WalletSessionNotice({
       size="wallet"
       hideCloseButton
       focusTitle
-      title={t('title')}
+      title={note ? nt('sessionTitle') : t('title')}
       onOpenChange={(open) => {
         if (!open) onDismiss();
       }}
@@ -32,7 +40,7 @@ export function WalletSessionNotice({
         <>
           <Button onClick={onSignIn}>{t('signIn')}</Button>
           <Button variant="text" onClick={onDismiss}>
-            {t('notNow')}
+            {note ? nt('close') : t('notNow')}
           </Button>
         </>
       }
@@ -46,7 +54,9 @@ export function WalletSessionNotice({
         >
           {t('description', { address: change.stakeAddress })}
         </Alert>
-        <p>{t('nothingSent')}</p>
+        <p>
+          {note ? noteSessionMessage(note.edit, note.saved) : t('nothingSent')}
+        </p>
       </div>
     </Modal>
   );

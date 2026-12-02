@@ -19,6 +19,7 @@ export function useUnsavedChanges(options: UnsavedChangesOptions) {
         latest.current.dirty &&
         !(destination && latest.current.allowNavigation?.(destination)),
       work: () => latest.current.work ?? 'note',
+      noteDraft: () => latest.current.noteDraft?.(),
       markSaved: () => {
         latest.current = { ...latest.current, dirty: false };
       },

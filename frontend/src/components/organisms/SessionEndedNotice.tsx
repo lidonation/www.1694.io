@@ -1,4 +1,10 @@
 'use client';
+import { usePathname } from 'next/navigation';
+import { noteDraftRecovery } from '@/lib/noteDraftRecovery';
+import {
+  noteDraftText as nt,
+  noteSessionMessage,
+} from '@/lib/noteDraftMessages';
 import { useTranslations } from 'next-intl';
 import { Modal } from '../ui/Modal';
 import { Button } from '../ui/Button';
@@ -13,6 +19,8 @@ export function SessionEndedNotice({
   onDismiss: () => void;
 }) {
   const t = useTranslations('sessionEnded');
+  const pathname = usePathname();
+  const note = noteDraftRecovery(pathname);
   return (
     <Modal
       finalFocus={finalFocus}
@@ -21,17 +29,21 @@ export function SessionEndedNotice({
       hideCloseButton
       focusTitle
       size="wallet"
-      title={t('title')}
+      title={note ? nt('sessionTitle') : t('title')}
       actions={
         <>
-          <Button onClick={onSignIn}>{t('signIn')}</Button>
+          <Button onClick={onSignIn}>
+            {note ? nt('signIn') : t('signIn')}
+          </Button>
           <Button variant="text" onClick={onDismiss}>
-            {t('notNow')}
+            {note ? nt('close') : t('notNow')}
           </Button>
         </>
       }
     >
-      <p>{t('description')}</p>
+      <p>
+        {note ? noteSessionMessage(note.edit, note.saved) : t('description')}
+      </p>
     </Modal>
   );
 }

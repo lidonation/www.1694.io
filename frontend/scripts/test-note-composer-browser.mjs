@@ -149,7 +149,10 @@ try {
     expose: { backendUrl: env.CYPRESS_BACKEND_URL },
     config: {
       baseUrl: base,
-      specPattern: 'cypress/e2e/NewNote/newNote.cy.ts',
+      specPattern: [
+        'cypress/e2e/NewNote/newNote.cy.ts',
+        'cypress/e2e/NewNote/deviceDraft.cy.ts',
+      ],
       retries: 0,
       video: false,
     },

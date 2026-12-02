@@ -1,6 +1,5 @@
 import { openDB, type IDBPDatabase } from 'idb';
 import { draftOwner } from './accountDrafts';
-import { deleteKeysFromIndexedDB } from './indexedDb';
 
 /**
  * The only module that reads or writes a profile draft. A draft belongs to one
@@ -13,6 +12,7 @@ export type ProfileDraftScope = {
   stakeAddress: string;
   drepId: string;
   network: number;
+  noteDraftId?: string;
 };
 
 export type ProfileDraftValues = Record<string, unknown>;
@@ -73,11 +73,17 @@ function database() {
   return connection;
 }
 
-const keyOf = ({ network, stakeAddress, drepId }: ProfileDraftScope) => [
+const keyOf = ({
+  network,
+  stakeAddress,
+  drepId,
+  noteDraftId,
+}: ProfileDraftScope) => [
   PROFILE_DRAFT_SCHEMA_VERSION,
   network,
   stakeAddress,
   drepId,
+  ...(noteDraftId ? ['note', noteDraftId] : []),
 ];
 
 const isSignedInScope = (scope: ProfileDraftScope) => {
@@ -285,6 +291,7 @@ export async function clearLegacyProfileDrafts() {
       else if (LEGACY_SCOPE.test(key) && key.endsWith(':profile-context'))
         dropLegacyContextMetadata(key);
     }
+    const { deleteKeysFromIndexedDB } = await import('./indexedDb');
     await deleteKeysFromIndexedDB(isLegacyKey);
     localStorage.setItem(LEGACY_CLEARED_KEY, '1');
   } catch {
