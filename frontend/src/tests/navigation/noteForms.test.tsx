@@ -56,11 +56,6 @@ function Fields({ register }: { register: (name: string) => object }) {
     </>
   );
 }
-vi.mock('@/components/molecules/NewNotePostForm', () => ({
-  default: (props: { register: (name: string) => object }) => (
-    <Fields {...props} />
-  ),
-}));
 vi.mock('@/components/molecules/UpdateNotePostForm', () => ({
   default: (props: { register: (name: string) => object }) => (
     <Fields {...props} />
