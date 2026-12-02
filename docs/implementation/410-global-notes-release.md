@@ -45,3 +45,58 @@ GitNexus index predates this implementation; local indexing is used where possib
 
 Pending execution. Individual checks and human approvals will be recorded without
 upgrading blocked or not-run entries into passes.
+
+## Repeatable checks and evidence boundaries
+
+```sh
+CYPRESS_BROWSER=/path/to/chromium pnpm --dir frontend test:global-notes-release
+pnpm --dir frontend test src/tests/lib/globalNotesRelease.test.ts src/tests/components/Footer.test.tsx src/tests/lib/footerContract.test.ts --maxWorkers=2
+```
+
+The release command builds Next with the fixture API address, copies public/static
+assets into its standalone tree exactly as the production Dockerfile does, and
+runs the existing first-page suite plus the release matrix. It owns loopback ports,
+its API server and Next child, then tears them down. Default Electron remains
+supported; this run selects installed Chromium explicitly. The dedicated release
+config gives the native window enough width for 1536px capture; a narrow runner
+window can crop an element screenshot even when runtime overflow checks pass.
+The 48 locale/width/theme combinations each protect a requested variant, not 48
+independent linguistic approvals. Browser API role stubs prove presentation only;
+PostgreSQL HTTP tests separately prove authorization against multiple DReps.
+
+Test-first proof: the release-record test failed when its evidence file was absent.
+A temporary local flag mutation then failed on the outstanding checks/languages;
+the real flag was immediately restored to false. No activation is committed.
+The initial whole-document raw-HTML heading assertion was corrected: Next streams
+inert loading fallbacks alongside the settled page. Extraction uses the global
+reader root, while the browser asserts exactly one hydrated h1 and h2/h3 order.
+
+Before first push the branch was rebased onto refreshed target `884a077e`.
+The target brought #352 and #372, including the three proposal fixture typing
+repairs found in the initial baseline; this run's equivalent repair commit was
+dropped. The delivered diff contains no proposal changes. The first six-worker
+frontend run exposed a draft-persistence timing failure; its isolated rerun and
+the complete two-worker suite passed without changing that test or its hook.
+Backend tests need isolated database URLs for all SQL families, a separate app
+database with migrations, loopback Redis and a disposable GovTool encryption key
+for whole-app tests. Unit tests deliberately omit network configuration to test
+unconfigured fail-closed behavior; whole-app tests set it explicitly. No live
+credential, remote database or chain provider is used.
+
+The native-viewer attempt and read revision 3089 are recorded in durable
+[prototype evidence](https://qm.2lovelaces.io/files?file=d2fb9b81c2904871ac6c7521e55c3585).
+There is no loaded-frame screenshot: frame loading and capture both timed out.
+The previous 1856 inventory and footer-to-list pass are preserved, not re-approved.
+No design source was mutated. Final board-parity/header/date/loading and page-17
+overlap review remain blocked; the canvas report is not a runtime CSS diagnosis.
+`impeccable-design` was unavailable; no use of it or final design approval is claimed.
+
+Native Chromium/Playwright checks against the standalone fixture build separately
+executed Tab from Sign in to the first author, Enter and Space to open sign-in,
+Escape and focus return. Reduced-motion emulation matched the media preference
+and had zero running animations in the global reader subtree. A 320 CSS-pixel
+viewport reflowed without horizontal scrolling. These results do not establish
+actual 200%/400% browser zoom, screen-reader speech or all interactive target
+exceptions. The retained release Cypress suite is the durable regression path;
+`native-keyboard-motion.json` in the verification bundle records the independent
+bounded execution and revision.

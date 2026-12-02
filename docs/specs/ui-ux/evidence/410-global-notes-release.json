@@ -1,8 +1,8 @@
 {
   "issue": "voltaire/www.1694.io#410",
-  "testedRevision": "3cc483b20231bd6a8946e53f303df50408d3bb8c",
-  "observedAt": "2026-12-02T12:23:34.931909Z",
-  "environment": "Isolated local Linux; Node 26.13.1/pnpm 12.21.0; loopback fixture APIs and PostgreSQL 17. Not a deployed environment.",
+  "testedRevision": "7d3e3eda4c4dd628af50c6d280568b8e75fc80cb",
+  "observedAt": "2026-12-02T13:05:19.261339Z",
+  "environment": "Isolated local Linux; Node 26.13.1/pnpm 12.21.0; Next standalone build; Chromium 158, loopback fixture APIs, PostgreSQL 17 and Redis. Not deployed.",
   "checks": [
     {
       "id": "footer",
@@ -16,7 +16,7 @@
     {
       "id": "reader-matrix",
       "status": "blocked",
-      "reason": "Backend role matrix can run independently; integrated authenticated browser matrix is blocked on #409.",
+      "reason": "PostgreSQL HTTP multi-author/role permission matrix passes; first-page fixture role presentation passes. Integrated lifecycle browser matrix blocked on absent #409.",
       "evidence": [
         "docs/implementation/410-global-notes-release.md",
         "docs/specs/ui-ux/08-notes-and-publishing.md#31-the-global-notes-page-drepsnotes"
@@ -61,16 +61,17 @@
     {
       "id": "prototype",
       "status": "blocked",
-      "reason": "Historical footer-to-list pass retained; subsequent native walkthrough remains unproven. Current attempt not yet executed.",
+      "reason": "Penpot revision3089: exact signed-out prototype frame and screenshot capture timed out. No loaded forward/Back proof; historical1856 pass not upgraded.",
       "evidence": [
         "docs/implementation/410-global-notes-release.md",
-        "docs/specs/ui-ux/08-notes-and-publishing.md#31-the-global-notes-page-drepsnotes"
+        "docs/specs/ui-ux/08-notes-and-publishing.md#31-the-global-notes-page-drepsnotes",
+        "https://qm.2lovelaces.io/files?file=d2fb9b81c2904871ac6c7521e55c3585"
       ]
     },
     {
       "id": "keyboard-screen-reader",
       "status": "blocked",
-      "reason": "Automated DOM and focus checks do not establish native screen-reader output; human execution pending.",
+      "reason": "Independent Chromium native Tab/Enter/Space/Escape/focus return passed. Cypress durable checks under final retest; native screen-reader speech still pending.",
       "evidence": [
         "docs/implementation/410-global-notes-release.md",
         "docs/specs/ui-ux/08-notes-and-publishing.md#31-the-global-notes-page-drepsnotes"
@@ -79,7 +80,7 @@
     {
       "id": "contrast-targets-motion-zoom",
       "status": "blocked",
-      "reason": "Limited browser automation planned; all intended targets and real zoom review remain unapproved.",
+      "reason": "48 bounded viewport/theme/locale scans, sign-in44px target and native reduced-motion/320CSSpx reflow executed; full intended-target and real zoom/human review still pending.",
       "evidence": [
         "docs/implementation/410-global-notes-release.md",
         "docs/specs/ui-ux/08-notes-and-publishing.md#31-the-global-notes-page-drepsnotes"
@@ -87,11 +88,11 @@
     },
     {
       "id": "built-seo-privacy",
-      "status": "blocked",
-      "reason": "Built-version fixture checks not yet executed; deployment/indexability not claimed.",
+      "status": "pass",
+      "reason": "Six-locale standalone anonymous raw HTML/metadata/canonical/robots and unsafe-title/total rejection checks pass. Full release indexability/destination/pagination gates remain blocked separately.",
       "evidence": [
-        "docs/implementation/410-global-notes-release.md",
-        "docs/specs/ui-ux/08-notes-and-publishing.md#31-the-global-notes-page-drepsnotes"
+        "frontend/scripts/test-global-notes-browser.mjs",
+        "docs/implementation/410-global-notes-release.md"
       ]
     },
     {

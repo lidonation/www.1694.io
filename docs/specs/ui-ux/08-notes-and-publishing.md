@@ -4,11 +4,12 @@ Design specification for [#242](https://gitlab.2lovelaces.io/voltaire/www.1694.i
 
 | | |
 | --- | --- |
-| Status | Design approval and recorded open checks remain pending; #407 global-list API contract and #408 first-page global reader implemented for release review on 2 December 2026 |
+| Status | Design approval and recorded open checks remain pending; #407 global-list API contract and #408 first-page global reader implemented for release review on 2 December 2026; #410 release validation is blocked and the footer remains off |
 | Review baseline | Documentation review: 22 November 2026. Design-pass evidence checked against the revision-1736 read-back; existing application-code baselines below remain historical and were not revalidated by this docs-only pass. Design approval and the open checks remain pending. |
 | Target | Branch from and merge into **`release/2.0.0`** |
 | API amendment baseline | #407: `release/2.0.0` at `577ebf7a6f637b290c6143494f4ca19b9f379b24`, read on 2 December 2026. Data-contract implementation requested by Darlington; numbered-page restoration is the disclosed implementation default, not new design approval |
 | Global reader amendment baseline | #408: `release/2.0.0` at `219640f427b89f3d214b218ffa74ec90fb133b4c`, read on 2 December 2026. Darlington requested implementation of #408; its 24 November baseline selection authorizes this slice, not design approval |
+| Release-readiness code baseline | #410: refreshed `release/2.0.0` at `884a077e56bb1b63fe4be9e0e93b45ac9e8f5d68` on 2 December 2026; exact tested feature revision and bounded results are in [the release record](evidence/410-global-notes-release.json). This is not design or linguistic approval |
 | Code baseline (historical) | `release/2.0.0` at `5f7bbef861ab74c5bafd3a5fadd12ad9da9a6a87`, read on 19 November 2026. Code links below are pinned to that commit |
 | Dependencies | [01 — brief](01-redesign-brief.md), [03 — system and shell](03-design-system-and-shell.md), [04 — wallet, ownership and preferences](04-wallet-and-ownership.md), [06 — profiles](06-profiles-and-metadata.md), [07 — activity and governance](07-activity-and-governance.md) |
 | Decisions | Darlington reviewed the boards and this document on 19 November 2026 and merged it ([!535](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/merge_requests/535)). He then answered three questions, and section 13 records the result: landing on the note after publishing and the deferral of moderation are **decided**; the Notes tab loads **ten notes a page** and shows them in **two columns on large desktop**; **an only-you note can be the source of a rationale**. He then settled the last open point of that review: **responses support Markdown** ("Yes, markdown in responses"; section 6.3). The same day he **confirmed the large-desktop width of 1536 px and extended it to every page** ("1536px is godd"; "Yes, every page should get 1536"; sections 5.4, 12.1 and 13.1, and spec 03, section 2.4). Seven defaults he was shown and did not speak to stand as merged. One earlier instruction is his: the visibility faults found in the source "should be fixed with the new tickets", so section 2.1 states them as build requirements. Later that day he asked for the side column of the Notes tab to change: **About notes closed by default, the column kept in view while the list scrolls, and three or four figures about the notes with charts under it** (section 5.5; section 13.1, item 14). On 21 November 2026 he confirmed the seven standing defaults ("The defaults are good"; section 13.2), accepted the side-column figures as drawn for now ("This is fine for now"), and settled three points of the global Notes page and what happens to an old upload with no recorded note (section 13.4, items 37 to 42) |
@@ -128,6 +129,50 @@ Darlington requested implementation of #408 against its selected 24 November bas
 The dynamic route fetches only page 1 without credentials, forwarded cookies, authorization headers or shared caching. It renders public summaries, author links and publication dates into anonymous HTML. A malformed response, a restricted summary or viewer reaction in an anonymous response, an impossible count, or a missing canonical author ID fails the whole read: no partial list with a misleading total and no broken numeric-profile link. A missing display name falls back to the canonical ID. On failure the browser retries the same first page with the current session mode. No fabricated total is displayed while loading or after an error. Signed-in summaries are fetched only in the browser; no restricted content enters the server payload. The ownership hook's confirmed claimed-owner state gates Write a note, independently of wallet connection.
 
 #408 replaces the old nested/bidirectional feed but intentionally exposes only the first ten summaries. #409 still owns Show older notes, prefix restoration, global/profile return context, Back/scroll/focus restoration and complete session/delegation freshness. The first-page reader already aborts unmounted requests and keys state by session generation/account, so an old in-flight read cannot populate the new reader. #410 still owns footer activation and final native-viewer, design-parity, accessibility and linguistic release acceptance. See the [implementation record](../../implementation/408-global-notes.md) for executable checks and remaining limitations.
+
+#### Release-readiness checkpoint (#410, 2 December 2026)
+
+The footer is **not enabled**. A green first-page fixture suite is not the
+Global Notes release gate. The structured [release record](evidence/410-global-notes-release.json)
+and [implementation/evidence index](../../implementation/410-global-notes-release.md)
+separate implemented first-page checks from blocked integrated journeys.
+
+The retained footer is #259's implementation and single constant. Existing
+six-locale off/on tests protect exact Explore order and no header/mobile entry.
+A new guard requires every mandatory check and all six named, dated language
+approvals before the real constant may be true. Changing a record is not an
+approval: the reviewer must inspect its evidence on the tested revision.
+
+Built-version checks use the same standalone packaging as the production image,
+with loopback fixture APIs. Anonymous extraction is checked independently of
+hydration for public summaries, author/date, localized title/description and
+canonical URL, and rejects deliberately unsafe restricted summaries/totals.
+Next's inert streamed loading fallbacks are not a second active page: one h1
+and heading order are checked again on the hydrated implementation. This is not
+a deployed indexability or release-wide link-crawl certification.
+
+#409 remains absent from the refreshed target. The request still reads page 1;
+load-more, prefix URL restoration, global return context, older-page retry and
+full account/network/delegation invalidation therefore remain release blockers.
+Backend visibility tests across multiple authors/roles do not replace that
+integrated browser matrix. Do not invent page-2 evidence or expose the footer.
+
+Native Penpot file metadata read revision **3089** in this run. An attempt to
+open the exact page-12 signed-out frame `6a00af24-a337-5254-9dd8-6bb19cfb0231`
+in the native viewer timed out; even the capture timed out. No loaded source,
+forward destination or Back frame was proven. Password login is disabled by
+Penpot; the read-only token was scoped to its API host for the native attempt.
+The historical revision-1856 footer-to-list pass remains historical, not a new
+pass. The exact board inventory remains in the adjacent 392 record; current
+exports, final header/date/loading variants and page-17 canvas-overlap review
+are blocked. Canvas spacing must not be used to diagnose runtime CSS.
+
+English, German, Japanese, Swahili, Vietnamese and Chinese reviewers are all
+**pending**: no names, review dates or linguistic corrections were supplied.
+Catalog/layout checks do not approve language. No design exception was accepted
+by Darlington. Native screen-reader output, complete keyboard/zoom review and
+final board parity remain required human checks. No WCAG conformance claim is
+made by screenshots or axe scans.
 
 #### Boards, copy and evidence
 
