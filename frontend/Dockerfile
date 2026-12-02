@@ -28,6 +28,8 @@ COPY ./frontend .
 COPY backend/src/activity/activity.types.ts /backend/src/activity/activity.types.ts
 COPY backend/src/common/drep-timeline.contract.ts /backend/src/common/drep-timeline.contract.ts
 COPY backend/src/attachment/upload-contract.ts /backend/src/attachment/upload-contract.ts
+# Token contract tests are included in the production TypeScript check.
+COPY docs/specs/ui-ux/assets/tokens.json /docs/specs/ui-ux/assets/tokens.json
 
 ENV NEXT_TELEMETRY_DISABLED=1
 # next build exhausts Node's default heap (~2GB in a memory-limited build
