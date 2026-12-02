@@ -1,0 +1,81 @@
+import { z } from 'zod';
+import type { CycleProposalList } from './cycleProposalList';
+
+const text = z.string().min(1);
+const asset = text.regex(
+  /^\/images\/funding-groups\/[a-z0-9-]+\.(png|svg|webp)$/,
+);
+const http = z
+  .url()
+  .refine((v) => ['https:', 'http:'].includes(new URL(v).protocol));
+const source = z.object({
+  key: text,
+  label: text,
+  url: http,
+  readAt: z.iso.date(),
+});
+export const cycleState = z.enum(['not-started', 'open', 'closed', 'ongoing']);
+export const fundingGroupSchema = z.object({
+  slug: text,
+  name: text,
+  kindLabel: text,
+  description: text,
+  logo: z.object({
+    light: asset,
+    dark: asset,
+    icon: asset.nullable(),
+    lightTreatment: text,
+    darkTreatment: text,
+  }),
+  participation: z.object({ label: text, url: http }).nullable(),
+  relatedOrganisation: z
+    .object({ name: text, relation: text, url: http })
+    .nullable(),
+  cycles: z.array(
+    z.object({
+      slug: text,
+      label: text,
+      state: cycleState,
+      position: z.number(),
+      hasRecords: z.boolean(),
+    }),
+  ),
+  defaultCycle: text.nullable(),
+  filters: z.array(
+    z.object({
+      key: text,
+      label: text,
+      values: z.array(z.object({ value: text, label: text })),
+    }),
+  ),
+  mechanism: z.object({ kind: text }),
+  sources: z.array(source),
+});
+export const fundingCycleSchema = z.object({
+  group: fundingGroupSchema.omit({ cycles: true, defaultCycle: true }),
+  cycle: z.object({
+    slug: text,
+    label: text,
+    state: cycleState,
+    startDate: z.iso.date(),
+    endDate: z.iso.date(),
+    dateMeaning: text,
+    sources: z.array(source),
+  }),
+});
+export type FundingGroup = z.infer<typeof fundingGroupSchema>;
+export type FundingCycle = z.infer<typeof fundingCycleSchema>['cycle'];
+export type ProposalFrameSeed = {
+  query: string;
+  groups?: FundingGroup[];
+  detail?: z.infer<typeof fundingCycleSchema>;
+  result?: CycleProposalList;
+};
+
+/**
+ * Catalogue treatments are editorial prose ("Official white file on fixed dark
+ * neutral plate"); a light-mode logo that needs a dark plate says so there.
+ */
+export function logoPlate(treatment: string): 'dark' | 'light' {
+  return /\bdark\b[^.]*\b(plate|tile)\b/i.test(treatment) ? 'dark' : 'light';
+}

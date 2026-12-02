@@ -2,6 +2,20 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
+import { useFrameTranslations } from '@/components/proposals/useFrameTranslations';
+import { ProposalGroupCard } from '@/components/proposals/ProposalGroupCard';
+import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
+import {
+  changeProposalScope,
+  correctedProposalAddress,
+  dropsPollSort,
+  supportsPoll,
+} from '@/lib/proposalScope';
+import type {
+  FundingGroup,
+  FundingCycle,
+  ProposalFrameSeed,
+} from '@/lib/fundingGroups';
 import { useGetActionsProposalsQuery } from '@/hooks/useGetActionsProposalsQuery';
 import { ProposalDownloadButton } from '@/components/molecules/ProposalDownloadButton';
 import { CycleProposalCard } from '@/components/molecules/CycleProposalCard';
@@ -12,68 +26,81 @@ import { Alert } from '@/components/ui/Alert';
 import axiosInstance from '@/services/axiosInstance';
 import type { CycleProposalList } from '@/services/requests/getActionsProposals';
 
-type Group = {
-  slug: string;
-  name: string;
-  cycles: { slug: string; label: string }[];
-  filters: {
-    key: string;
-    label: string;
-    values: { value: string; label: string }[];
-  }[];
-  mechanism: { kind: string };
-};
-const shared = new Set([
-  'group',
-  'cycle',
-  'search',
-  'sort',
-  'order',
-  'page',
-  'onchain',
-]);
 const sorts = [
   { value: 'updatedAt', label: 'Last modified' },
   { value: 'alphabetical', label: 'Alphabetical' },
   { value: 'budget', label: 'Budget' },
 ];
 
-function correctionNotice(result?: CycleProposalList) {
+function correctionNotice(
+  t: ReturnType<typeof useFrameTranslations>,
+  result?: CycleProposalList,
+) {
   const notices = [
     result?.corrections.group
-      ? `Unknown group “${result?.corrections.group}”; showing ${result?.groupName}.`
+      ? t('unknownGroup', {
+          value: result.corrections.group,
+          group: result.groupName,
+        })
       : '',
     result?.corrections.cycle
-      ? `Unknown cycle “${result?.corrections.cycle}”; showing ${result?.cycleLabel ?? 'no dated cycle'}.`
+      ? t('unknownCycle', {
+          value: result.corrections.cycle,
+          cycle: result.cycleLabel ?? t('noDatedCycle'),
+        })
       : '',
     result?.droppedFilters.length
-      ? `Removed filters: ${result?.droppedFilters.join(', ')}.`
+      ? t('droppedFilters', { filters: result.droppedFilters.join(', ') })
       : '',
   ].filter(Boolean);
   return notices.join(' ');
 }
 
-function ProposalsPage() {
+function ProposalsPage({ seed }: { seed?: ProposalFrameSeed } = {}) {
+  const t = useFrameTranslations();
   const params = useSearchParams();
   const router = useRouter();
   const query = Object.fromEntries(params.entries());
-  const [notice, setNotice] = useState('');
+  const address = params.toString();
+  const seeded =
+    seed?.query === new URLSearchParams(query).toString() ? seed : undefined;
+  // Corrections clear once the address is normalized and refetched, so the
+  // notice is held in state: from the server seed, then from browser reads.
+  const [notice, setNotice] = useState(() =>
+    correctionNotice(t, seeded?.result),
+  );
   const {
     actionsProposals: result,
     isActionsProposalsLoading: loading,
     error,
-  } = useGetActionsProposalsQuery(query, (data) => {
-    const message = correctionNotice(data);
-    if (message) setNotice(message);
-  });
+  } = useGetActionsProposalsQuery(
+    query,
+    (data) => {
+      const message = correctionNotice(t, data);
+      if (message) setNotice(message);
+    },
+    seeded?.result,
+  );
   const menu = useQuery({
     queryKey: ['funding-groups'],
     queryFn: async () =>
-      (await axiosInstance.get<Group[]>('/funding-groups')).data,
+      (await axiosInstance.get<FundingGroup[]>('/funding-groups')).data,
+    initialData: seed?.groups,
   });
   const group = menu.data?.find(
-    (g) => g.slug === (result?.group ?? query.group ?? 'intersect'),
+    (g) => g.slug === (result?.group ?? query.group),
   );
+  const cycleDetail = useQuery({
+    queryKey: ['funding-cycle', result?.group, result?.cycle],
+    enabled: Boolean(result?.cycle),
+    queryFn: async () =>
+      (
+        await axiosInstance.get<{ cycle: FundingCycle }>(
+          `/funding-groups/${encodeURIComponent(result!.group)}/cycles/${encodeURIComponent(result!.cycle!)}`,
+        )
+      ).data,
+    initialData: seeded?.detail,
+  });
   const freshness = useQuery({
     queryKey: ['cycle-freshness', result?.group, result?.cycle],
     enabled: Boolean(result?.cycle),
@@ -88,35 +115,22 @@ function ProposalsPage() {
         })
       ).data,
   });
-  const address = params.toString();
   useEffect(() => {
     if (!result) return;
-    const corrected = new URLSearchParams(address);
-    corrected.set('group', result.group);
-    if (result.cycle) corrected.set('cycle', result.cycle);
-    else corrected.delete('cycle');
-    for (const key of result.droppedFilters) corrected.delete(key);
-    if (corrected.toString() !== address)
+    const corrected = correctedProposalAddress(address, result);
+    if (corrected !== address)
       router.replace(`?${corrected}`, { scroll: false });
   }, [result, address, router]);
 
   const change = (key: string, value: string) => {
-    const next = new URLSearchParams(address);
-    if (value) next.set(key, value);
-    else next.delete(key);
-    if (key !== 'page') next.delete('page');
-    if (key === 'group') {
-      const target = menu.data?.find((g) => g.slug === value);
-      if (
-        target?.mechanism.kind !== 'drep-poll' &&
-        ['pollYesShare', 'pollResponses'].includes(next.get('sort') ?? '')
-      )
-        next.delete('sort');
-      next.delete('cycle');
-      for (const name of [...next.keys()])
-        if (!shared.has(name)) next.delete(name);
-    }
-    setNotice('');
+    const target =
+      key === 'group' ? menu.data?.find((g) => g.slug === value) : undefined;
+    const next = changeProposalScope(address, key, value, target);
+    setNotice(
+      key === 'group' && dropsPollSort(query.sort, target)
+        ? t('incompatibleSort')
+        : '',
+    );
     router.replace(`?${next}`, { scroll: false });
   };
   const apply = (event: FormEvent<HTMLFormElement>) => {
@@ -135,27 +149,37 @@ function ProposalsPage() {
   const page = result?.current_page ?? 1;
   return (
     <div className="base_container text-text-primary gap-space-5 py-space-6 flex min-h-screen flex-col">
+      <Breadcrumbs
+        items={[
+          { label: t('home'), href: '/' },
+          { label: t('proposals') },
+          { label: t('offChain') },
+        ]}
+      />
       <header className="gap-space-2 flex flex-col">
-        <h1 className="type-title-xl">Budget proposals</h1>
-        <p className="type-body text-text-secondary">
-          {result
-            ? `${result.groupName} · ${result.cycleLabel ?? 'No dated cycle published'}`
-            : 'Loading the group and cycle…'}
-        </p>
-        {result?.readAt && (
-          <p className="type-body-small text-text-secondary">
-            Snapshot read {result.readAt}. Titles are shown as published by
-            their source.
-          </p>
-        )}
-        {freshness.data?.final && (
-          <p className="type-body-small">This cycle’s record is final.</p>
-        )}
+        <h1 className="type-title-xl">{t('title')}</h1>
+        <p className="type-body text-text-secondary">{t('introduction')}</p>
       </header>
-      {(notice || correctionNotice(result)) && (
-        <Alert kind="info" title="Address updated">
-          {notice || correctionNotice(result)}
+      {(notice || correctionNotice(t, result)) && (
+        <Alert kind="info" title={t('addressUpdated')}>
+          {notice || correctionNotice(t, result)}
         </Alert>
+      )}
+      {group && menu.data && (
+        <ProposalGroupCard
+          group={group}
+          groups={menu.data}
+          cycle={cycleDetail.data?.cycle}
+          cycleSlug={result?.cycle}
+          cycleError={cycleDetail.isError}
+          onChange={change}
+        />
+      )}
+      <div data-slot="mandate-action" className="empty:hidden" />
+      <div data-slot="cycle-summary" className="empty:hidden" />
+      <div data-slot="cycle-figures" className="empty:hidden" />
+      {freshness.data?.final && !cycleDetail.data?.cycle && (
+        <p className="type-body-small">This cycle’s record is final.</p>
       )}
       {freshness.data?.stale && (
         <Alert kind="warning" title="Data may be stale">
@@ -173,6 +197,7 @@ function ProposalsPage() {
         </Alert>
       )}
       <form
+        data-slot="proposal-toolbar"
         onSubmit={apply}
         aria-label="Proposal controls"
         className="gap-space-3 flex flex-wrap items-end"
@@ -184,27 +209,6 @@ function ProposalsPage() {
           name="search"
           defaultValue={query.search ?? ''}
         />
-        {menu.data && (
-          <SelectButton
-            label="Group"
-            showLabel
-            options={menu.data.map((g) => ({ value: g.slug, label: g.name }))}
-            value={group?.slug ?? ''}
-            onValueChange={(v) => change('group', v)}
-          />
-        )}
-        {group && group.cycles.length > 0 && (
-          <SelectButton
-            label="Cycle"
-            showLabel
-            options={group.cycles.map((c) => ({
-              value: c.slug,
-              label: c.label,
-            }))}
-            value={query.cycle ?? result?.cycle ?? ''}
-            onValueChange={(v) => change('cycle', v)}
-          />
-        )}
         <SelectButton
           label="On chain"
           showLabel
@@ -220,7 +224,7 @@ function ProposalsPage() {
           label="Sort"
           showLabel
           options={
-            group?.mechanism.kind === 'drep-poll'
+            supportsPoll(group)
               ? [...sorts, { value: 'pollYesShare', label: 'Poll yes share' }]
               : sorts
           }
@@ -245,9 +249,12 @@ function ProposalsPage() {
             defaultValue={query[filter.key] ?? ''}
           />
         ))}
-        <Button type="submit">Apply search and filters</Button>
+        <Button type="submit" variant="secondary">
+          Apply search and filters
+        </Button>
       </form>
       <section
+        data-slot="proposal-count-download"
         aria-label="Cycle counts and download"
         className="gap-space-4 flex flex-wrap items-center justify-between"
       >
@@ -264,53 +271,57 @@ function ProposalsPage() {
           disabled={loading || Boolean(error) || !result?.cycle}
         />
       </section>
-      {error && (
-        <Alert kind="danger" title="Proposal source unavailable">
-          This cycle’s list could not be loaded. No missing record is shown as
-          zero.
-        </Alert>
-      )}
-      {!error && loading && <p aria-live="polite">Loading proposals…</p>}
-      {!error && !loading && result?.recordState === 'no-cycle' && (
-        <p>No source-dated cycle is published for this group yet.</p>
-      )}
-      {!error &&
-        !loading &&
-        result?.recordState !== 'no-cycle' &&
-        !result?.data.length && <p>No proposals match your criteria.</p>}
-      {!error && !loading && Boolean(result?.data.length) && (
-        <ul className="gap-space-5 tablet:grid-cols-2 desktop:grid-cols-3 grid grid-cols-1">
-          {result?.data.map((proposal) => (
-            <li key={proposal.id} className="min-w-0">
-              <CycleProposalCard proposal={proposal} />
-            </li>
-          ))}
-        </ul>
-      )}
-      {result && result.last_page > 1 && (
-        <nav
-          aria-label="Proposal pages"
-          className="gap-space-4 flex items-center"
-        >
-          <Button
-            variant="secondary"
-            disabled={page <= 1}
-            onClick={() => change('page', String(page - 1))}
+      <div data-slot="proposal-cards" className="gap-space-5 flex flex-col">
+        {error && (
+          <Alert kind="danger" title="Proposal source unavailable">
+            This cycle’s list could not be loaded. No missing record is shown as
+            zero.
+          </Alert>
+        )}
+        {!error && loading && <p aria-live="polite">Loading proposals…</p>}
+        {!error && !loading && result?.recordState === 'no-cycle' && (
+          <p>No source-dated cycle is published for this group yet.</p>
+        )}
+        {!error &&
+          !loading &&
+          result?.recordState !== 'no-cycle' &&
+          !result?.data.length && <p>No proposals match your criteria.</p>}
+        {!error && !loading && Boolean(result?.data.length) && (
+          <ul className="gap-space-5 tablet:grid-cols-2 desktop:grid-cols-3 grid grid-cols-1">
+            {result?.data.map((proposal) => (
+              <li key={proposal.id} className="min-w-0">
+                <CycleProposalCard proposal={proposal} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      <div data-slot="proposal-pager" className="empty:hidden">
+        {result && result.last_page > 1 && (
+          <nav
+            aria-label="Proposal pages"
+            className="gap-space-4 flex items-center"
           >
-            Previous page
-          </Button>
-          <span>
-            Page {page} of {result.last_page}
-          </span>
-          <Button
-            variant="secondary"
-            disabled={page >= result.last_page}
-            onClick={() => change('page', String(page + 1))}
-          >
-            Next page
-          </Button>
-        </nav>
-      )}
+            <Button
+              variant="secondary"
+              disabled={page <= 1}
+              onClick={() => change('page', String(page - 1))}
+            >
+              Previous page
+            </Button>
+            <span>
+              Page {page} of {result.last_page}
+            </span>
+            <Button
+              variant="secondary"
+              disabled={page >= result.last_page}
+              onClick={() => change('page', String(page + 1))}
+            >
+              Next page
+            </Button>
+          </nav>
+        )}
+      </div>
     </div>
   );
 }

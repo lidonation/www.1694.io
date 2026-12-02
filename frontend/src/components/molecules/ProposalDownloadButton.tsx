@@ -37,9 +37,9 @@ export function ProposalDownloadButton({
   return (
     <div className="gap-space-2 flex flex-col">
       <Button
+        variant="secondary"
         onClick={download}
         disabled={disabled}
-        pendingLabel="Preparing download…"
         pendingAnnouncement="Preparing download"
       >
         Download Proposals (CSV)
