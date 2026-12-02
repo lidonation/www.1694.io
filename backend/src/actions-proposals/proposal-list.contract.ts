@@ -51,6 +51,10 @@ export const proposalListRowSchema = z.object({
   filters: z.record(z.string(), z.array(z.string())),
   poll: z
     .object({
+      proposalId: z
+        .string()
+        .regex(/^[1-9]\d{0,14}$/)
+        .optional(),
       yesShare: z.number().min(0).max(100),
       responses: z.int().nonnegative(),
     })

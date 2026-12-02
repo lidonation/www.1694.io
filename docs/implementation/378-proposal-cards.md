@@ -42,3 +42,11 @@ is separate work. Governance action availability remains governed by the existin
 shared feature flag, not switched on here. No funding data or poll snapshot is invented.
 The index does not contain the new cycle components; remote GitNexus is not this
 checkout. Direct import/caller and git-diff review supplement it, not a graph pass.
+
+Contract refinement: `poll.proposalId` is an optional, explicitly imported numeric
+provider identity. A chain ID is never guessed to be a GovTool proposal ID. Existing
+rows without a poll do not make a per-card tally request. Closed imported polls
+without a provider identity show pending shares with the held response count.
+A tally read failure is unavailable, not proof that the final snapshot is pending.
+CardPoll therefore has an explicit unavailable state. This uses the existing tally
+API; no direct GovTool read or credential is introduced in a card.
