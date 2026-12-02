@@ -10,8 +10,9 @@ follow the owner's selection. Figures never follow chips. Browser state uses
 `sharing`, drops `page` on selection and preserves all unrelated parameters.
 Anonymous server rendering never sends a sharing selection or a session.
 
-Owner actions require both the server's owner response and the profile hook's
-`owner-claimed` state. Checking/unavailable never render only-you notes or owner
+On the tab, owner actions require both the server's owner response and the profile
+hook's `owner-claimed` state. On a readable note's detail page, the existing server-
+verified ownership hook gates the same opt-in actions. Checking/unavailable never render only-you notes or owner
 counts. Reusable cards accept actions explicitly; default/global use has none.
 Delete belongs to #352 as explicitly specified by #346. Existing #335 supplies
 the functional vote chooser; existing workflow route supplies editing.
@@ -40,8 +41,7 @@ are used instead. Target is release/2.0.0. No migration or infrastructure change
   local Preview-shaped fixture API. Native Chrome Enter/Escape and focus-return
   checks passed. The focused 16-check profile frame rerun also compares overflow
   against the document's actual client width at 320, 375, 768, 1280 and 1536 px.
-- `pnpm test --maxWorkers=3`: 282 files, 2,745 tests passed, with two additional
-  composed-owner-action tests passing separately. Six workers caused an unrelated
+- `pnpm test --maxWorkers=3`: 283 files, 2,747 tests passed on the committed head. Six workers caused an unrelated
   Mesh-import timeout under concurrent browser work; three workers retained every
   test and its original deadline. No retries/skips or timeout changes were added.
 - `pnpm lint`, `pnpm typecheck`, `pnpm format`: passed. Lint retains 85 existing
