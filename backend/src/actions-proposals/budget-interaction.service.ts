@@ -462,6 +462,19 @@ export class BudgetInteractionService {
   }
 
   async tally(proposalId: string): Promise<BudgetTally> {
+    const stored = await this.snapshots?.readProposal?.(proposalId);
+    if (stored) {
+      if (
+        stored.state !== 'final' ||
+        stored.proposalId !== proposalId ||
+        !stored.pollId ||
+        !stored.snapshot
+      )
+        throw new ServiceUnavailableException(
+          'The final result is unavailable.',
+        );
+      return stored;
+    }
     const [{ at }] = await this.db.query<{ at: Date }[]>(
       'SELECT clock_timestamp() AS at',
     );

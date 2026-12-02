@@ -1,6 +1,7 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
+import { BudgetSnapshotStore } from '../actions-proposals/budget-snapshot.store';
 import type { FundingGroup, FundingCycle } from './funding-groups.schema';
 
 type GroupRow = {
@@ -23,7 +24,10 @@ type CycleRow = {
 
 @Injectable()
 export class FundingGroupsService {
-  constructor(@InjectDataSource() private readonly db: DataSource) {}
+  constructor(
+    @InjectDataSource() private readonly db: DataSource,
+    @Optional() private readonly snapshots?: BudgetSnapshotStore,
+  ) {}
 
   async findAll() {
     // One statement gives menu identities, cycles and defaults one consistent view.
@@ -93,6 +97,10 @@ export class FundingGroupsService {
         ...c.record,
         steps: [...c.record.steps].sort((a, b) => a.position - b.position),
         actions: c.actions,
+        snapshot:
+          c.record.state === 'closed'
+            ? ((await this.snapshots?.readCycle(group, cycle)) ?? null)
+            : null,
       },
     };
   }

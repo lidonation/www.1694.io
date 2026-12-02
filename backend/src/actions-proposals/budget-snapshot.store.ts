@@ -1,0 +1,114 @@
+import { Injectable, ServiceUnavailableException } from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
+import type { BudgetSnapshotReference } from './budget-snapshot.contract';
+import type { EntityManager } from 'typeorm';
+import { DataSource } from 'typeorm';
+import type { BudgetSnapshotReader } from './budget-interaction.contract';
+import type {
+  BudgetCloseCapture,
+  BudgetClosePoll,
+  BudgetFinalTally,
+} from './budget-snapshot.contract';
+import { materializeBudgetClose } from './budget-snapshot';
+
+type CloseRow = {
+  id: string;
+  epoch: number | null;
+  captured_at: Date;
+  source: string;
+  threshold: BudgetCloseCapture['threshold'];
+  powers: BudgetCloseCapture['powers'];
+};
+
+/** Internal producer hook only. The caller must fence the complete upstream cycle
+ * response set at closure and call inside the very transaction changing cycle state.
+ * It is NOT a historical import or an HTTP endpoint. Without that source, omit this
+ * hook: power capture alone never publishes a final result.
+ */
+export async function stageBudgetCycleClose(
+  manager: EntityManager,
+  group: string,
+  cycle: string,
+  polls: BudgetClosePoll[],
+): Promise<void> {
+  if (!manager.queryRunner?.isTransactionActive)
+    throw new Error('A close transaction is required.');
+  const [row]: CloseRow[] = await manager.query(
+    `
+    SELECT c.* FROM budget_cycle_close c JOIN funding_cycles f ON f.group_slug=c.group_slug AND f.slug=c.cycle_slug
+    WHERE c.group_slug=$1 AND c.cycle_slug=$2 AND c.close_txid=txid_current() AND f.record->>'state'='closed' FOR UPDATE OF c`,
+    [group, cycle],
+  );
+  if (!row || row.epoch === null)
+    throw new ServiceUnavailableException(
+      'A referenced close-time power capture is required.',
+    );
+  const existing: unknown[] = await manager.query(
+    'SELECT 1 FROM budget_cycle_capture WHERE snapshot_id=$1',
+    [row.id],
+  );
+  if (existing.length) return;
+  const results = materializeBudgetClose({
+    reference: {
+      id: row.id,
+      epoch: row.epoch,
+      capturedAt: row.captured_at.toISOString(),
+      source: row.source,
+    },
+    threshold: row.threshold,
+    powers: row.powers,
+    polls,
+  });
+  await manager.query(
+    'INSERT INTO budget_cycle_capture(snapshot_id,results) VALUES($1,$2::jsonb)',
+    [row.id, JSON.stringify(results)],
+  );
+}
+
+@Injectable()
+export class BudgetSnapshotStore implements BudgetSnapshotReader {
+  constructor(@InjectDataSource() private readonly db: DataSource) {}
+  async readCycle(
+    group: string,
+    cycle: string,
+  ): Promise<BudgetSnapshotReference | null> {
+    const [row]: CloseRow[] = await this.db.query(
+      `SELECT c.* FROM budget_cycle_close c
+      JOIN budget_cycle_snapshot s ON s.id=c.id WHERE c.group_slug=$1 AND c.cycle_slug=$2`,
+      [group, cycle],
+    );
+    return row && row.epoch !== null
+      ? {
+          id: row.id,
+          epoch: row.epoch,
+          capturedAt: row.captured_at.toISOString(),
+          source: row.source,
+        }
+      : null;
+  }
+  async read(
+    proposalId: string,
+    pollId: string,
+  ): Promise<BudgetFinalTally | null> {
+    return this.lookup(proposalId, pollId);
+  }
+  async readProposal(proposalId: string): Promise<BudgetFinalTally | null> {
+    return this.lookup(proposalId);
+  }
+  private async lookup(
+    proposalId: string,
+    pollId?: string,
+  ): Promise<BudgetFinalTally | null> {
+    const rows: { result: BudgetFinalTally }[] = await this.db.query(
+      `
+      SELECT r.result FROM budget_poll_result r JOIN budget_cycle_snapshot s ON s.id=r.snapshot_id
+      WHERE r.proposal_id=$1 ${pollId === undefined ? '' : 'AND r.poll_id=$2'}`,
+      pollId === undefined ? [proposalId] : [proposalId, pollId],
+    );
+    if (rows.length > 1)
+      throw new ServiceUnavailableException(
+        'The final poll selection is ambiguous.',
+      );
+    return rows[0]?.result ?? null;
+  }
+}
