@@ -198,3 +198,40 @@ Historical import is operator-only: see the
 Guarded files use a private RustFS bucket and are always served through the API.
 See the [upload contract, configuration and operator runbook](../docs/implementation/343-guarded-uploads.md).
 The profile IPFS workflow is unchanged.
+
+## Governance action list
+
+`GET /governance-actions` is the public on-chain list. `q` searches the title,
+CIP-129 id and transaction hash as a literal, case-insensitive substring. `type`
+uses the seven public hyphenated slugs; `status` is `voting`, `ratified`, `enacted`,
+`expired` or `dropped`. `sort` is `newest` (default), `oldest`, `ending` or
+`withdrawal`. `page` defaults to 1 and `pageSize` to 10 (maximum 100). Invalid
+known values return the shared validation error. Unknown keys are stripped.
+
+The response is `{data,totalItems,currentPage,itemsPerPage,totalPages,updatedAt,
+epoch,chainEpoch,stale}`. Exact amounts are `withdrawalTotalLovelace` decimal
+strings, not floating-point ada. Status and voting-expiry dates come from stored
+provider epoch boundaries; unavailable future dates remain null. Group and cycle
+are `{slug,name}` and `{slug,label}`; `isMandate` is a boolean only for a unique
+curated association. No link or ambiguous links return all three as null.
+
+Freshness comes only from the last successful full proposals sync, never row
+write times or backfill. `stale` is true beyond two epochs, false through two,
+and null when provenance is unknown/inconsistent. Clients must not render null
+as fresh. With no observed chain epoch, explicit terminal facts still apply;
+non-terminal actions retain the legacy voting fallback. `GET /proposals?query=`
+and detail/votes routes are unchanged. Apply the existing #412 and #369
+migrations before running this version; no new migration or environment is added.
+
+See the [contract and verification record](../docs/implementation/413-governance-actions-list.md).
+Run the new SQL/HTTP tests with `GOVERNANCE_ACTIONS_TEST_DATABASE_URL` (or
+`METRICS_TEST_DATABASE_URL`) set to a disposable local PostgreSQL database and
+`pnpm test src/governance-actions --maxWorkers=6`. Fixtures use session-local
+temporary tables and never modify a shared dataset.
+
+The retained `test/governance-actions.e2e-spec.ts` also checks the registered
+AppModule route and real legacy search against a separately migrated disposable
+whole-app database. Use the existing e2e service variables and fixture URLs, a
+local Redis, and disposable JWT/session-encryption keys. Its chain-tip response
+is a fixture; it is not live chain acceptance. Match the require-based TypeORM
+entity loader when adding whole-app repository-backed assertions.

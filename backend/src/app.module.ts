@@ -10,6 +10,7 @@ import { VoterModule } from './voter/voter.module';
 import { CommentsModule } from './comments/comments.module';
 import { ReactionsModule } from './reactions/reactions.module';
 import { ProposalsModule } from './proposals/proposals.module';
+import { GovernanceActionsModule } from './governance-actions/governance-actions.module';
 import { MiscellaneousModule } from './miscellaneous/miscellaneous.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { BlockfrostModule } from './blockfrost/blockfrost.module';
@@ -61,6 +62,7 @@ import { FundingGroupsModule } from './funding-groups/funding-groups.module';
     CommentsModule,
     ReactionsModule,
     ProposalsModule,
+    GovernanceActionsModule,
     MiscellaneousModule,
     NotificationsModule,
     BlockfrostModule,
