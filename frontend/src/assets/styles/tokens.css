@@ -24,6 +24,11 @@
   --status-info-bg: #e2f2f6;
   --overlay-scrim: color-mix(in srgb, #000000 55%, transparent);
   --state-hover: color-mix(in srgb, #0033ad 12%, transparent);
+  --data-1: #0033ad;
+  --data-2: #993c06;
+  --data-3: #146c82;
+  --data-4: #4f5a70;
+  --data-5: #1a6b38;
 }
 
 [data-theme='dark'] {
@@ -50,6 +55,11 @@
   --status-info-bg: #082c35;
   --overlay-scrim: color-mix(in srgb, #000000 55%, transparent);
   --state-hover: color-mix(in srgb, #8fb0ff 12%, transparent);
+  --data-1: #8fb0ff;
+  --data-2: #ff8a47;
+  --data-3: #a0d3e0;
+  --data-4: #a3aec4;
+  --data-5: #6fdf8e;
 }
 
 @theme inline static {
@@ -76,6 +86,11 @@
   --color-status-info-bg: var(--status-info-bg);
   --color-overlay-scrim: var(--overlay-scrim);
   --color-state-hover: var(--state-hover);
+  --color-data-1: var(--data-1);
+  --color-data-2: var(--data-2);
+  --color-data-3: var(--data-3);
+  --color-data-4: var(--data-4);
+  --color-data-5: var(--data-5);
   --color-primary-100: var(--surface-sunken);
   --color-primary-200: var(--border-control);
   --color-primary-300: var(--action-primary);

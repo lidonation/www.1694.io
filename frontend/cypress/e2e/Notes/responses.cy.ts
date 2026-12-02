@@ -1,4 +1,7 @@
-export {};
+import messages from '../../../messages/en.json';
+const likeLabel = messages.noteResponses.reactionLabel
+  .replace('{kind}', messages.noteResponses.like)
+  .replace('{count}', '0');
 const row = {
   id: 11,
   parentId: 8,
@@ -224,13 +227,13 @@ describe('Note responses', () => {
     cy.intercept('POST', '**/reactions/add', { statusCode: 500, body: {} }).as(
       'reaction',
     );
-    cy.get('button[aria-label="Like, 0"]').click();
+    cy.get(`button[aria-label=${JSON.stringify(likeLabel)}]`).click();
     cy.wait('@reaction').its('request.body').should('deep.equal', {
       parentId: 8,
       parentEntity: 'note',
       type: 'like',
     });
-    cy.get('button[aria-label="Like, 0"]').should(
+    cy.get(`button[aria-label=${JSON.stringify(likeLabel)}]`).should(
       'have.attr',
       'aria-pressed',
       'false',

@@ -102,6 +102,7 @@ This covers `backend/` only. `queue-backend` takes no HTTP input and keeps no va
 | `GET /proposals/:id` | non-empty ≤ 512 | — | — |
 | `GET /metrics` | `s?`, `category?`, `committee?` single strings | strip | `getAllMetrics` |
 | `GET /metrics/catalyst-proposals/:username` | non-empty ≤ 512 | — | — |
+| `GET /analytics/treasury` | `from?`, `to?` nonnegative int4 epochs; future end clamped; reversed range 400; absent period last 73 epochs | strip | Analytics Treasury (#477); UI consumer follows in #481 |
 | `GET /healthz/*`, `/misc/epochs/first`, `/misc/metrics`, `/dreps/epochs/latest/parameters` | no input | — | — |
 
 ## Behaviour a client can notice

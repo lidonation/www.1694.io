@@ -6,10 +6,16 @@ import { ProviderDeferred } from '../blockfrost/request-budget';
 
 const setup = () => {
   const query = vi.fn().mockResolvedValue([]);
+  const assertGovernanceSourceFresh = vi.fn().mockResolvedValue({ ok: false });
+  const db = {
+    query,
+    transaction: (work: (manager: unknown) => Promise<unknown>) =>
+      work({ query }),
+  };
   const worker = new GovernanceSyncWorker(
+    { assertGovernanceSourceFresh } as any,
     {} as any,
-    {} as any,
-    { query } as any,
+    db as any,
   );
   vi.spyOn(batch, 'runBatch').mockImplementation(
     async (_db, _job, _token, work) => work(),
@@ -22,7 +28,7 @@ const setup = () => {
     'syncProposalMetadataAndVotes',
   ] as const)
     vi.spyOn(worker as any, method).mockResolvedValue(0);
-  return { worker, query };
+  return { worker, query, assertGovernanceSourceFresh };
 };
 afterEach(() => {
   vi.restoreAllMocks();
@@ -57,6 +63,41 @@ describe('successful DRep sync marker', () => {
     vi.mocked(worker['syncProposals']).mockRejectedValue(error);
     await expect(worker.process({ data: {} } as any)).rejects.toBe(error);
     expect(query).not.toHaveBeenCalled();
+  });
+});
+
+describe('epoch counts', () => {
+  it.each([100, 101])(
+    'does not attribute an observation across an epoch boundary (end %d)',
+    async (end) => {
+      const { worker, query, assertGovernanceSourceFresh } = setup();
+      assertGovernanceSourceFresh
+        .mockResolvedValueOnce({ ok: true, epoch: 100 })
+        .mockResolvedValueOnce({ ok: true, epoch: end });
+      await worker.process({ data: {} } as any);
+      const inserts = query.mock.calls.filter(([sql]) =>
+        String(sql).includes('INSERT INTO drep_analytics_epoch'),
+      );
+      if (end === 100)
+        expect(inserts).toEqual([[expect.any(String), [100, true]]]);
+      else expect(inserts).toEqual([]);
+    },
+  );
+  it('keeps the governance sync when the observation cannot be written', async () => {
+    const { worker, query, assertGovernanceSourceFresh } = setup();
+    assertGovernanceSourceFresh.mockResolvedValue({ ok: true, epoch: 100 });
+    query.mockImplementation((sql: string) =>
+      sql.includes('INSERT INTO drep_analytics_epoch')
+        ? Promise.reject(new Error('relation does not exist'))
+        : Promise.resolve([]),
+    );
+    const result = await worker.process({ data: {} } as any);
+    expect(result.success).toBe(true);
+    expect(
+      query.mock.calls.some(([sql]) =>
+        String(sql).includes("'dreps:last-success'"),
+      ),
+    ).toBe(true);
   });
 });
 

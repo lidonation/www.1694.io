@@ -1,6 +1,7 @@
 # Project Roadmap
 
 - **Governance action routes (#416)**: List, action and votes frames, canonical ID redirects, shared URL parameters and typed public reads implemented with local HTTP/browser acceptance. Content remains noindex; list/detail/votes content tickets and language review remain separate. See [delivery record](implementation/416-governance-action-routes.md).
+- **Shared Analytics charts (#480)**: Card, SVG lines/bands/bars/marks, exact-value tables, reading strip, five data roles and all local fixture states implemented for review. Tab/API wiring remains with the corresponding Analytics tickets; native/linguistic acceptance remains #483/#484. No deployment. See [consumer contract](implementation/480-analytics-charts.md).
 - **Proposal route migration (#374)**: Current budget list/detail moved to the canonical governance-proposals addresses, permanent locale/query-preserving bookmark redirects and three shared noindex placeholders implemented for review. Local production route/browser coverage passes; no redesign or deployment. See [delivery contract](implementation/374-proposal-routes.md).
 - **Notes localization (#354, blocked community acceptance)**: Canonical six-language Notes drafts, locale-preserving runtime paths and running-site screenshot capture prepared. Human reviewers and approval dates remain pending in Weblate; no deployment. See [delivery contract](implementation/354-notes-localization.md).
 
@@ -22,6 +23,8 @@ This document tracks the iterative loops of Spec-Driven Development for the 1694
 ## Current Milestones
 
 ### In Progress
+
+- **Treasury analytics API (#477)**: `/analytics/treasury` serves exact lovelace series, donation evidence, withdrawal lifecycle and running totals, the curated mainnet limit and reconciled funding-group amounts. Local PostgreSQL/HTTP coverage is included; UI work remains in #479–#481 and live db-sync verification remains a rollout prerequisite. See [API contract](specs/477-treasury-analytics.md).
 
 - **Note hard delete (#341, blocked Draft)**: Owner-only DELETE, recursive transactional cleanup, bytea removal and new notification provenance implemented. Historical reply/reaction notifications cannot be safely attributed; existing claim-proof and integration baseline failures remain. No rollout or acceptance claim. See [contract](specs/note-hard-delete.md).
 
@@ -214,3 +217,10 @@ Implemented the shared wide-tier card grid, note/conversation columns, safe live
 - Draft implementation: immutable close capture and poll result storage, final/pending readers and durable queue publication.
 - Production blocked on a verified coordinated upstream close producer, complete poll membership and close-time power provenance. Historical Intersect 2025 stays pending.
 - [Implementation and recovery rules](implementation/373-budget-snapshots.md).
+
+### Notes acceptance checkpoint (#355)
+
+Read-only Preview verification support and local regression evidence, not release
+acceptance. The controlled real-wallet matrix, native screen-reader/mobile-browser
+checks and deployed storage observations remain pending. The global Notes footer
+stays disabled under #410. See the [verification record](implementation/355-notes-preview-verification.md).

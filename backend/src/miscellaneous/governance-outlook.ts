@@ -1,3 +1,4 @@
+import type { DRepVotingPowerLovelace } from 'src/analytics/drep-analytics.types';
 import type { GovernanceVotingPower, StakeFreshness } from 'src/common/types';
 import {
   drepAliasKey,
@@ -72,32 +73,33 @@ export function representedSnapshots<T extends StakeSnapshotRow>(
 export function getVotingPower(
   rows: StakeSnapshotRow[],
 ): GovernanceVotingPower {
-  const amounts: Record<
-    'dreps' | 'abstain' | 'noConfidence',
-    Array<string | null>
-  > = {
-    dreps: [],
-    abstain: [],
-    noConfidence: [],
-  };
-  for (const row of representedSnapshots(rows)) {
-    if (!isVotingOption(row.drep_id)) amounts.dreps.push(row.amount_lovelace);
-    else if (row.drep_id === 'drep_always_abstain')
-      amounts.abstain.push(row.amount_lovelace);
-    else amounts.noConfidence.push(row.amount_lovelace);
-  }
-  const delegatedToDReps = sumLovelaceAsAda(amounts.dreps);
-  const alwaysAbstain = sumLovelaceAsAda(amounts.abstain);
-  const alwaysNoConfidence = sumLovelaceAsAda(amounts.noConfidence);
+  const power = getVotingPowerLovelace(rows);
   return {
-    delegatedToDReps,
-    alwaysAbstain,
-    alwaysNoConfidence,
-    total: sumLovelaceAsAda([
-      ...amounts.dreps,
-      ...amounts.abstain,
-      ...amounts.noConfidence,
-    ]),
+    delegatedToDReps: sumLovelaceAsAda([power.delegatedToDReps]),
+    alwaysAbstain: sumLovelaceAsAda([power.alwaysAbstain]),
+    alwaysNoConfidence: sumLovelaceAsAda([power.alwaysNoConfidence]),
+    total: sumLovelaceAsAda([power.total]),
+  };
+}
+
+export function getVotingPowerLovelace(
+  rows: StakeSnapshotRow[],
+): DRepVotingPowerLovelace {
+  let delegatedToDReps = 0n;
+  let alwaysAbstain = 0n;
+  let alwaysNoConfidence = 0n;
+  for (const row of representedSnapshots(rows)) {
+    if (!row.amount_lovelace || !/^\d+$/.test(row.amount_lovelace)) continue;
+    const amount = BigInt(row.amount_lovelace);
+    if (!isVotingOption(row.drep_id)) delegatedToDReps += amount;
+    else if (row.drep_id === 'drep_always_abstain') alwaysAbstain += amount;
+    else alwaysNoConfidence += amount;
+  }
+  return {
+    delegatedToDReps: delegatedToDReps.toString(),
+    alwaysAbstain: alwaysAbstain.toString(),
+    alwaysNoConfidence: alwaysNoConfidence.toString(),
+    total: (delegatedToDReps + alwaysAbstain + alwaysNoConfidence).toString(),
   };
 }
 
