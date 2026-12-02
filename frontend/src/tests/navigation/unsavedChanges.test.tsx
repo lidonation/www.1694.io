@@ -33,7 +33,7 @@ function Editor() {
         onChange={(e) => setText(e.target.value)}
       />
       <Link href="/en/learn">Header link</Link>
-      <button onClick={() => nav.push('/en/proposals?x=1')}>
+      <button onClick={() => nav.push('/en/cardano-governance-proposals?x=1')}>
         Programmatic
       </button>
       <button
@@ -92,7 +92,7 @@ test('leave continues the exact programmatic destination once', async () => {
   );
   await waitFor(() =>
     expect(router.push).toHaveBeenCalledExactlyOnceWith(
-      '/en/proposals?x=1',
+      '/en/cardano-governance-proposals?x=1',
       undefined,
     ),
   );
@@ -183,7 +183,7 @@ test('leaving unsaved work needs approval through the agent bridge; Keep editing
   expect(accepted.ok, accepted.error?.message).toBe(true);
   await waitFor(() =>
     expect(router.push).toHaveBeenCalledExactlyOnceWith(
-      '/en/proposals?x=1',
+      '/en/cardano-governance-proposals?x=1',
       undefined,
     ),
   );

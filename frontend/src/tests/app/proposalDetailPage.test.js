@@ -1,11 +1,11 @@
 import { describe, test, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import ProposalDetailPage from '@/app/[locale]/proposals/[proposalid]/page';
+import ProposalDetailPage from '@/app/[locale]/cardano-governance-proposals/[id]/page';
 import { useGetActionProposalQuery } from '@/hooks/useGetActionProposalQuery';
 import { useGetActionProposalPollQuery } from '@/hooks/useGetActionProposalPollQuery';
 
 vi.mock('next/navigation', () => ({
-  useParams: () => ({ proposalid: '20' }),
+  useParams: () => ({ id: '20', locale: 'en' }),
 }));
 
 vi.mock('@/hooks/useGetActionProposalQuery', () => ({
@@ -79,6 +79,8 @@ describe('proposal detail error states', () => {
     });
 
     render(<ProposalDetailPage />);
+    expect(useGetActionProposalQuery).toHaveBeenCalledWith(20);
+    expect(useGetActionProposalPollQuery).toHaveBeenCalledWith(20);
 
     expect(
       screen.getByText(/Proposal details are currently unavailable/i),
@@ -115,6 +117,8 @@ describe('proposal detail error states', () => {
     });
 
     render(<ProposalDetailPage />);
+    expect(useGetActionProposalQuery).toHaveBeenCalledWith(20);
+    expect(useGetActionProposalPollQuery).toHaveBeenCalledWith(20);
 
     expect(
       screen.getByText(/Poll results are currently unavailable/i),

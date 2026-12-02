@@ -24,8 +24,8 @@ export const bareRoutePatterns = [
   '/learn/cip-1694',
   '/',
   '/profile-status',
-  '/proposals',
-  '/proposals/[proposalid]',
+  '/cardano-governance-proposals',
+  '/cardano-governance-proposals/[id]',
   '/voters/[voterId]',
   '/voters/[voterId]/impact',
 ] as const;

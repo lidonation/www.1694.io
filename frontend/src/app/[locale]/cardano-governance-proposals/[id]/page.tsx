@@ -15,7 +15,7 @@ import CatalystParticipation from '@/components/proposals/CatalystParticipation'
 import { useUserParticipationQuery } from '@/hooks/useUserCatalystParticipationQuery';
 
 function ProposalDetailPage() {
-  const { proposalid } = useParams();
+  const { id: proposalid, locale } = useParams();
   const { actionProposal, isActionProposalLoading, isActionProposalError } =
     useGetActionProposalQuery(Number(proposalid));
   const { poll, isPollLoading, isPollError } = useGetActionProposalPollQuery(
@@ -43,11 +43,11 @@ function ProposalDetailPage() {
         crumbs={[
           {
             label: 'Proposals',
-            href: `/proposals`,
+            href: `/${locale}/cardano-governance-proposals`,
           },
           {
             label: breadcrumbLabel,
-            href: `/proposals/${proposalid}`,
+            href: `/${locale}/cardano-governance-proposals/${proposalid}`,
           },
         ]}
       />

@@ -24,6 +24,7 @@ import {
   Share as ShareIcon,
 } from '@mui/icons-material';
 import Link from 'next/link';
+import { useLocale } from 'next-intl';
 import { useUserParticipationQuery } from '@/hooks/useUserCatalystParticipationQuery';
 import { useGetActionProposalPollQuery } from '@/hooks/useGetActionProposalPollQuery';
 import ProposalVotesBadge from './proposalVotesBadge';
@@ -40,6 +41,7 @@ const StyledBadge = styled(Badge)(({ theme }) => ({
 }));
 
 function ProposalCard({ proposal }: { proposal: any }) {
+  const locale = useLocale();
   const [shareAnchorEl, setShareAnchorEl] = useState(null);
   const [disableShare, setDisableShare] = useState(false);
   const openShare = Boolean(shareAnchorEl);
@@ -55,7 +57,7 @@ function ProposalCard({ proposal }: { proposal: any }) {
 
   const handleShareClick = (event) => setShareAnchorEl(event.currentTarget);
   const handleShareClose = () => setShareAnchorEl(null);
-  const proposalUrl = `${window.location.origin}/proposals/${proposal?.govToolProposalId}`;
+  const proposalUrl = `${window.location.origin}/${locale}/cardano-governance-proposals/${proposal?.govToolProposalId}`;
   return (
     <Card
       sx={{
@@ -89,7 +91,7 @@ function ProposalCard({ proposal }: { proposal: any }) {
           >
             <Box>
               <Link
-                href={`/proposals/${proposal?.govToolProposalId}`}
+                href={`/${locale}/cardano-governance-proposals/${proposal?.govToolProposalId}`}
                 passHref
                 legacyBehavior
               >
@@ -317,7 +319,9 @@ function ProposalCard({ proposal }: { proposal: any }) {
               </IconButton>
             </span>
           </Tooltip>
-          <Link href={`/proposals/${proposal?.govToolProposalId}`}>
+          <Link
+            href={`/${locale}/cardano-governance-proposals/${proposal?.govToolProposalId}`}
+          >
             <Button variant="contained" size="small">
               View Details
             </Button>

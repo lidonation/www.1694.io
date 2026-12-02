@@ -40,3 +40,14 @@ test('a known zero budget stays zero', () => {
   renderUi(<ProposalCard proposal={{ adaAmount: 0 }} />);
   expect(screen.getByRole('img', { name: '₳\u00a00.00' })).toBeInTheDocument();
 });
+
+test('proposal links target the localized canonical detail address', () => {
+  renderUi(
+    <ProposalCard
+      proposal={{ govToolProposalId: 20, proposalName: 'A budget proposal' }}
+    />,
+  );
+  expect(
+    screen.getByRole('link', { name: 'A budget proposal' }),
+  ).toHaveAttribute('href', '/en/cardano-governance-proposals/20');
+});

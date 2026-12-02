@@ -14,6 +14,9 @@ import {
 import { directoryCanonical, parseDirectoryState } from '@/lib/directory';
 
 const handleLocale = createMiddleware(routing);
+const legacyProposalPath = new RegExp(
+  `^/(?:(${locales.variants.join('|')})/)?proposals(?:/[^/]+)?$`,
+);
 
 // Client navigations and prefetches never show an HTTP status to a reader,
 // so they skip the upstream existence read instead of fanning out one per link.
@@ -97,6 +100,14 @@ function qualifyAlternates(response, request, parts) {
 
 export default async function proxy(request) {
   const { pathname, search } = request.nextUrl;
+  if (legacyProposalPath.test(pathname)) {
+    const destination = new URL(request.url);
+    destination.pathname = pathname.replace(
+      '/proposals',
+      '/cardano-governance-proposals',
+    );
+    return NextResponse.redirect(destination, 308);
+  }
   if (
     /^\/(api|_next|static)(\/|$)/.test(pathname) ||
     /\.(svg|png|jpe?g|avif|webp|gif|ico|css|js|map|woff2?|ttf|otf|pdf|txt|xml|json|webmanifest)$/i.test(

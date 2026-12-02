@@ -91,7 +91,7 @@ describe('#370 browser list reads', () => {
   });
 });
 
-import ProposalsPage from '@/app/[locale]/proposals/page';
+import ProposalsPage from '@/app/[locale]/cardano-governance-proposals/content';
 import fixture from '../../cypress/fixtures/cycle-proposal-list.json';
 import { createAgent } from '@ui-sdk/react/agent';
 import { act } from 'react';

@@ -37,7 +37,7 @@ describe('Proposal detail honest error (227)', () => {
       },
     ).as('getPoll');
 
-    cy.visit('/en/proposals/20');
+    cy.visit('/en/cardano-governance-proposals/20');
     cy.wait('@getProposal');
     cy.wait('@getPoll');
 
@@ -78,7 +78,7 @@ describe('Proposal detail honest error (227)', () => {
       },
     ).as('getPollFail');
 
-    cy.visit('/en/proposals/20');
+    cy.visit('/en/cardano-governance-proposals/20');
     cy.wait('@getProposalOk');
     cy.wait('@getPollFail');
     cy.wait('@getComments');

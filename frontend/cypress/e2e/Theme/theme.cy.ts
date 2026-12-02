@@ -162,7 +162,7 @@ describe('device theme before first paint', () => {
       newestUpdatedAt: '2026-11-21T00:00:00Z',
       ageDays: 0,
     });
-    cy.visit('/en/proposals');
+    cy.visit('/en/cardano-governance-proposals');
     cy.contains('Representative proposal').should(
       'have.css',
       'color',
