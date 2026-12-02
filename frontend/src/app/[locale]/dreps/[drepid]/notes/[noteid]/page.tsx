@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import { isLocale } from '@/constants/locales';
+import { NotePublishBanner } from '@/components/dreps/notes/NotePublishBanner';
 import { NoteDetail } from '@/components/dreps/notes/NoteDetail';
 import { ScopedMessagesProvider } from '@/components/providers/ScopedMessagesProvider';
 import {
@@ -26,6 +27,7 @@ export default async function NoteDetailPage({ params }: Props) {
     <ScopedMessagesProvider
       messages={{ noteDetail, noteResponses, profileNotes }}
     >
+      <NotePublishBanner noteId={noteid} />
       <NoteDetail noteId={noteid} {...result} />
     </ScopedMessagesProvider>
   );

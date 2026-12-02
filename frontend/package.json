@@ -35,6 +35,7 @@
     "test:seo": "sh ../ci/run-public-seo-tests.sh",
     "test:metadata-browser": "node scripts/test-metadata-browser.mjs",
     "test:note-browser": "node scripts/test-note-browser.mjs",
+    "test:note-composer-browser": "node scripts/test-note-composer-browser.mjs",
     "test:responses-browser": "DEV_BROWSER_PATH=/en/dev/note-responses DEV_BROWSER_SPEC=cypress/e2e/Notes/responses.cy.ts node scripts/test-feedback-browser.mjs"
   },
   "dependencies": {
