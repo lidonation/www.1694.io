@@ -12,6 +12,7 @@ import type {
   GovernanceActionsPage,
 } from './governance-actions.types';
 import { governanceActionsSql } from './governance-actions.sql';
+import { actionFreshness, isoDate } from './governance-action-freshness';
 
 @Injectable()
 export class GovernanceActionsService {
@@ -39,7 +40,6 @@ export class GovernanceActionsService {
       (query.page - 1) * query.pageSize,
     ]);
     const totalItems = Number(page.total_items);
-    const updatedAt = isoDate(page.updated_at);
     return {
       data: page.data.map((row) => ({
         ...row,
@@ -51,21 +51,7 @@ export class GovernanceActionsService {
       currentPage: query.page,
       itemsPerPage: query.pageSize,
       totalPages: Math.ceil(totalItems / query.pageSize),
-      updatedAt,
-      epoch: page.epoch,
-      chainEpoch,
-      stale:
-        updatedAt !== null &&
-        page.epoch !== null &&
-        chainEpoch !== null &&
-        chainEpoch >= page.epoch
-          ? chainEpoch - page.epoch > 2
-          : null,
+      ...actionFreshness(page, chainEpoch),
     };
   }
-}
-function isoDate(raw: Date | string | null): string | null {
-  if (raw === null) return null;
-  const time = new Date(raw).getTime();
-  return Number.isFinite(time) ? new Date(time).toISOString() : null;
 }

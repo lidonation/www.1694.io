@@ -92,15 +92,22 @@ describe('profile image upload boundary', () => {
       loginMethod: 'hot_wallet',
       exp: 1,
     });
+    // A small multipart request without a boundary fails parsing, without
+    // racing an early 401 against the writes of a large streamed payload.
+    const malformed = (cookie: string) =>
+      request(app.getHttpServer())
+        .post('/attachments/ipfs/add')
+        .set('Cookie', cookie)
+        .set('Content-Type', 'multipart/form-data')
+        .send('invalid multipart body');
     for (const cookie of [
       '',
       '__Host-session1694=invalid',
       `__Host-session1694=${expired}`,
     ]) {
-      await post(image(png, L.imageBytes + 1), false)
-        .set('Cookie', cookie)
-        .expect(401);
+      await malformed(cookie).expect(401);
     }
+    await malformed(`__Host-session1694=${token}`).expect(400);
     expect(upload).not.toHaveBeenCalled();
   });
   it.each([

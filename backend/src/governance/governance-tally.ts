@@ -246,7 +246,9 @@ export function calculateTally(
   action: TallyAction,
   allVotes: TallyVote[],
   context: TallyContext,
-): GovernanceTally {
+  includeCommitteeNonVoters = false,
+): GovernanceTally & { committeeDidNotVote?: number | null } {
+  let committeeDidNotVote: number | null = null;
   const type = action.governance_type ?? '';
   const update =
     type === 'parameter_change'
@@ -327,6 +329,10 @@ export function calculateTally(
             (m) => choices.get(m.voter) === 'abstain',
           ).length;
           seatedNo = membersSeated - seatedYes - seatedAbstain;
+          if (includeCommitteeNonVoters)
+            committeeDidNotVote = eligible.filter(
+              (m) => !choices.has(m.voter),
+            ).length;
           const denominator = seatedYes + seatedNo;
           ratio = {
             yesPercentage: percentage(BigInt(seatedYes), BigInt(denominator)),
@@ -393,5 +399,6 @@ export function calculateTally(
     tallyState,
     evaluationEpoch: context.epoch,
     tallies,
+    ...(includeCommitteeNonVoters ? { committeeDidNotVote } : {}),
   };
 }

@@ -13,10 +13,30 @@ const ordering: Record<GovernanceActionsQuery['sort'], string> = {
 };
 
 /** Trusted title: a JSON string or CIP `@value` string from a matching, readable anchor. */
-const TITLE_SQL = `CASE WHEN m.error IS NULL AND (m.anchor_check IS NULL OR m.anchor_check = 'match') THEN
-        CASE WHEN jsonb_typeof(m.json_metadata->'body'->'title') = 'string' THEN m.json_metadata->'body'->>'title'
-             WHEN jsonb_typeof(m.json_metadata->'body'->'title'->'@value') = 'string' THEN m.json_metadata->'body'->'title'->>'@value'
-        END END`;
+const READABLE_ANCHOR =
+  "m.error IS NULL AND (m.anchor_check IS NULL OR m.anchor_check = 'match')";
+const anchorText = (
+  field: 'title' | 'abstract',
+) => `CASE WHEN ${READABLE_ANCHOR} THEN
+  CASE WHEN jsonb_typeof(m.json_metadata->'body'->'${field}') = 'string' THEN m.json_metadata->'body'->>'${field}'
+       WHEN jsonb_typeof(m.json_metadata->'body'->'${field}'->'@value') = 'string' THEN m.json_metadata->'body'->'${field}'->>'@value'
+  END END`;
+export const TITLE_SQL = anchorText('title');
+export const ABSTRACT_SQL = anchorText('abstract');
+export const STATUS_SQL = `CASE
+      WHEN p.enacted_epoch IS NOT NULL THEN 'enacted'
+      WHEN p.ratified_epoch IS NOT NULL THEN 'ratified'
+      WHEN p.expired_epoch IS NOT NULL THEN 'expired'
+      WHEN p.dropped_epoch IS NOT NULL THEN 'dropped'
+      WHEN p.expiration_epoch < $1::integer THEN 'expired'
+      ELSE 'voting' END`;
+export const TYPE_SQL = `CASE p.governance_type ${Object.entries(
+  governanceActionTypes,
+)
+  .map(([publicType, stored]) => `WHEN '${stored}' THEN '${publicType}'`)
+  .join(' ')} END`;
+export const SYNC_COMPLETION_JOIN =
+  "LEFT JOIN cardano_sync_completion completion ON completion.scope='proposals-sync:all'";
 
 /**
  * Values are bound; only the validated ordering and static type mapping enter SQL.
@@ -26,19 +46,10 @@ const TITLE_SQL = `CASE WHEN m.error IS NULL AND (m.anchor_check IS NULL OR m.an
 export function governanceActionsSql(
   sort: GovernanceActionsQuery['sort'],
 ): string {
-  const types = Object.entries(governanceActionTypes)
-    .map(([publicType, stored]) => `WHEN '${stored}' THEN '${publicType}'`)
-    .join(' ');
   return `WITH lifecycle AS (
     SELECT p.id, p.tx_hash, p.cert_index, p.governance_type, p.block_time,
       p.submission_epoch, p.expiration_epoch, p.ratified_epoch, p.enacted_epoch,
-      p.expired_epoch, p.dropped_epoch, p.withdrawal_total_lovelace, CASE
-      WHEN enacted_epoch IS NOT NULL THEN 'enacted'
-      WHEN ratified_epoch IS NOT NULL THEN 'ratified'
-      WHEN expired_epoch IS NOT NULL THEN 'expired'
-      WHEN dropped_epoch IS NOT NULL THEN 'dropped'
-      WHEN expiration_epoch < $1::integer THEN 'expired'
-      ELSE 'voting' END AS status
+      p.expired_epoch, p.dropped_epoch, p.withdrawal_total_lovelace, ${STATUS_SQL} AS status
     FROM proposals p
   ), filtered AS MATERIALIZED (
     SELECT * FROM lifecycle l WHERE ($2::text = '' OR l.id ILIKE $2 OR l.tx_hash ILIKE $2
@@ -50,7 +61,7 @@ export function governanceActionsSql(
   ), rows AS (
     SELECT p.position, jsonb_build_object(
       'id',p.id, 'txHash',p.tx_hash, 'certIndex',p.cert_index, 'title',${TITLE_SQL},
-      'type',CASE p.governance_type ${types} END, 'status',p.status,
+      'type',${TYPE_SQL}, 'status',p.status,
       'statusEpoch',s.epoch, 'statusDate',CASE WHEN s.ends_epoch THEN e.end_time ELSE e.start_time END,
       'expirationEpoch',CASE WHEN p.status='voting' THEN p.expiration_epoch END,
       'expirationDate',CASE WHEN p.status='voting' THEN e.end_time END,
@@ -82,5 +93,5 @@ export function governanceActionsSql(
   ) SELECT COALESCE((SELECT jsonb_agg(record ORDER BY position) FROM rows),'[]'::jsonb) AS data,
     (SELECT COUNT(*) FROM filtered) AS total_items,
     completion.finished_at AS updated_at, completion.epoch
-    FROM (SELECT 1) singleton LEFT JOIN cardano_sync_completion completion ON completion.scope='proposals-sync:all'`;
+    FROM (SELECT 1) singleton ${SYNC_COMPLETION_JOIN}`;
 }
