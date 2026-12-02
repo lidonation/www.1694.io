@@ -18,14 +18,17 @@ export const TREASURY_HISTORY_SQL = `SELECT
   ) m),'[]'::jsonb) AS movements`;
 
 /** Never fall back to zero for a missing recipient row or unnormalised action. */
-export const TREASURY_WITHDRAWALS_SQL = `SELECT p.id,p.tx_hash,p.cert_index,
-  p.submission_epoch,p.enacted_epoch,p.ratified_epoch,p.dropped_epoch,p.expired_epoch,
-  p.expiration_epoch,p.facts_version,p.withdrawal_total_lovelace::text,
-  p.updated_at::text,
-  (SELECT sum(w.amount_lovelace)::text FROM proposal_withdrawals w WHERE w.proposal_id=p.id) AS amount
-  FROM proposals p WHERE p.governance_type='treasury_withdrawals'
-    AND (p.submission_epoch <= $1 OR p.submission_epoch IS NULL)
-  ORDER BY p.submission_epoch,p.id`;
+export const TREASURY_WITHDRAWALS_SQL = `SELECT
+  (SELECT epoch FROM cardano_sync_completion WHERE scope='proposals-sync:all') AS latest_epoch,
+  (SELECT finished_at::text FROM cardano_sync_completion WHERE scope='proposals-sync:all') AS read_at,
+  COALESCE((SELECT jsonb_agg(to_jsonb(w) ORDER BY submission_epoch,id) FROM (
+    SELECT p.id,p.tx_hash,p.cert_index,p.submission_epoch,p.enacted_epoch,p.ratified_epoch,
+      p.dropped_epoch,p.expired_epoch,p.expiration_epoch,p.facts_version,p.withdrawal_total_lovelace::text,
+      (SELECT sum(w.amount_lovelace)::text FROM proposal_withdrawals w WHERE w.proposal_id=p.id) AS amount
+    FROM proposals p WHERE p.governance_type='treasury_withdrawals'
+      AND (p.submission_epoch <= LEAST($1,(SELECT epoch FROM cardano_sync_completion WHERE scope='proposals-sync:all'))
+        OR p.submission_epoch IS NULL)
+  ) w),'[]'::jsonb) AS rows`;
 
 export const TREASURY_GROUPS_SQL = `SELECT g.slug,g.record->>'name' AS name,
   COALESCE((SELECT jsonb_agg(jsonb_build_object('action',a.action_id,'url',a.source,'readAt',a.read_at::text)

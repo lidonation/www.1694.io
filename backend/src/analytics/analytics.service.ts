@@ -71,7 +71,11 @@ type WithdrawalRow = {
   facts_version: number;
   withdrawal_total_lovelace: string | null;
   amount: string | null;
-  updated_at: string | null;
+};
+type WithdrawalSnapshot = {
+  latest_epoch: number | null;
+  read_at: string | null;
+  rows: WithdrawalRow[];
 };
 type GroupRow = {
   slug: string;
@@ -94,9 +98,11 @@ function part<T>(
   data: T | null,
   reasons: string[] = [],
 ): AnalyticsPart<T> {
+  let status: AnalyticsPart<T>['status'] = 'complete';
+  if (data === null) status = 'unavailable';
+  else if (reasons.length) status = 'partial';
   return {
-    status:
-      data === null ? 'unavailable' : reasons.length ? 'partial' : 'complete',
+    status,
     source,
     onRecordFrom,
     data,
@@ -223,25 +229,32 @@ export class AnalyticsService {
           : ('chain' as const),
     };
     const [withdrawalResult, groupResult] = await Promise.allSettled([
-      this.db.query<WithdrawalRow[]>(TREASURY_WITHDRAWALS_SQL, [to]),
+      this.db.query<WithdrawalSnapshot[]>(TREASURY_WITHDRAWALS_SQL, [to]),
       this.db.query<GroupRow[]>(TREASURY_GROUPS_SQL),
     ]);
-    const proposals =
-      withdrawalResult.status === 'fulfilled' ? withdrawalResult.value : null;
+    const snapshot =
+      withdrawalResult.status === 'fulfilled'
+        ? withdrawalResult.value[0]
+        : null;
+    const hasReceipt =
+      snapshot?.latest_epoch !== null &&
+      snapshot?.latest_epoch !== undefined &&
+      snapshot?.read_at !== null;
+    const proposalTo = hasReceipt ? Math.min(to, snapshot.latest_epoch) : to;
+    const proposals = hasReceipt
+      ? snapshot.rows.filter(
+          (p) =>
+            p.submission_epoch === null || p.submission_epoch <= proposalTo,
+        )
+      : null;
     const proposalSource: AnalyticsSource = {
       name: WITHDRAWAL_SOURCE,
-      readAtKind: 'record_update',
-      latestEpoch: null,
-      readAt: proposals?.length
-        ? timestamp(
-            proposals
-              .map((p) => p.updated_at)
-              .filter((t): t is string => t !== null)
-              .sort()
-              .at(-1) ?? null,
-          )
-        : null,
+      readAtKind: 'successful_sync',
+      latestEpoch: snapshot?.latest_epoch ?? null,
+      readAt: timestamp(snapshot?.read_at ?? null),
     };
+    const proposalReasons =
+      hasReceipt && to > proposalTo ? ['proposals_behind'] : [];
     const governanceStart =
       network === 'mainnet'
         ? 507
@@ -250,16 +263,19 @@ export class AnalyticsService {
             to,
           );
     const known = proposals !== null && knownWithdrawals(proposals);
+    const withdrawalFailure =
+      withdrawalResult.status === 'rejected'
+        ? 'source_read_failed'
+        : 'proposal_receipt_or_facts_incomplete';
     const withdrawals = known
       ? part(
           proposalSource,
           governanceStart,
-          withdrawalData(proposals, from, to, governanceStart),
+          withdrawalData(proposals, from, proposalTo, governanceStart),
+          proposalReasons,
         )
       : part<TreasuryWithdrawalData>(proposalSource, governanceStart, null, [
-          proposals === null
-            ? 'source_read_failed'
-            : 'withdrawal_facts_incomplete',
+          withdrawalFailure,
         ]);
     const history =
       historyResult &&
@@ -391,7 +407,7 @@ export class AnalyticsService {
       [
         ...reasons,
         ...incomplete,
-        ...(!known ? ['withdrawals_unavailable'] : []),
+        ...(!known ? ['withdrawals_unavailable'] : proposalReasons),
       ],
     );
     const limit = MAINNET_NET_CHANGE_LIMIT;
@@ -401,35 +417,37 @@ export class AnalyticsService {
         : part(
             {
               name: 'curated Net Change Limit / proposals',
-              readAtKind: 'curated_read',
-              latestEpoch: null,
-              readAt: limit.readAt,
+              readAtKind: 'successful_sync',
+              latestEpoch: proposalSource.latestEpoch,
+              readAt: proposalSource.readAt,
             },
             limit.firstEpoch,
             {
               ...limit,
               inForce: to >= limit.firstEpoch && to <= limit.lastEpoch,
-              throughEpoch: Math.min(to, limit.lastEpoch),
+              throughEpoch: Math.min(proposalTo, limit.lastEpoch),
               withdrawn: known
                 ? proposals
                     .filter(
                       (p) =>
                         p.enacted_epoch !== null &&
                         p.enacted_epoch >= limit.firstEpoch &&
-                        p.enacted_epoch <= Math.min(to, limit.lastEpoch),
+                        p.enacted_epoch <=
+                          Math.min(proposalTo, limit.lastEpoch),
                     )
                     .reduce((n, p) => n + BigInt(p.amount), 0n)
                     .toString()
                 : null,
             },
-            known ? [] : ['withdrawals_unavailable'],
+            known ? proposalReasons : ['withdrawals_unavailable'],
           );
     const byGroup = this.groups(
       groupResult,
       known ? proposals : null,
       from,
-      to,
-      proposalSource.readAt,
+      proposalTo,
+      proposalSource,
+      proposalReasons,
       network === 'mainnet' ? 571 : governanceStart,
     );
     return {
@@ -451,7 +469,8 @@ export class AnalyticsService {
     proposals: WithdrawalRow[] | null,
     from: number,
     to: number,
-    readAt: string | null,
+    source: AnalyticsSource,
+    reasons: string[],
     start: number,
   ): AnalyticsPart<TreasuryGroupData> {
     if (result.status === 'rejected')
@@ -500,13 +519,13 @@ export class AnalyticsService {
     return part(
       {
         name: GROUP_SOURCE,
-        latestEpoch: null,
-        readAt,
-        readAtKind: 'record_update',
+        latestEpoch: source.latestEpoch,
+        readAt: source.readAt,
+        readAtKind: source.readAtKind,
       },
       start,
       { groups, noGroupLinked, total: total.toString() },
-      ambiguous ? ['ambiguous_group_links'] : [],
+      [...reasons, ...(ambiguous ? ['ambiguous_group_links'] : [])],
     );
   }
 }

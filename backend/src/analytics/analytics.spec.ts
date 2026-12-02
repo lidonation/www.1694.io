@@ -46,7 +46,8 @@ describe.skipIf(!url)('Treasury analytics PostgreSQL and HTTP', () => {
     await runner.connect();
     await runner.query(`CREATE SCHEMA ${schema}; SET search_path TO ${schema}`);
     await new AddTreasuryHistory1796218000000().up(runner);
-    await runner.query(`CREATE TABLE proposals (
+    await runner.query(`CREATE TABLE cardano_sync_completion (scope text PRIMARY KEY,epoch int,finished_at timestamptz);
+      CREATE TABLE proposals (
       id text PRIMARY KEY, tx_hash text, cert_index int, governance_type text,
       submission_epoch int, enacted_epoch int, ratified_epoch int, dropped_epoch int,
       expired_epoch int, expiration_epoch int, facts_version int,
@@ -74,7 +75,8 @@ describe.skipIf(!url)('Treasury analytics PostgreSQL and HTTP', () => {
     chain.getLatestEpoch.mockResolvedValue({ epoch: 615 });
     config.set('CARDANO_NETWORK', 'mainnet');
     await runner.query(`TRUNCATE treasury_epochs, treasury_movements, treasury_history_sync,
-      proposals, proposal_withdrawals, funding_groups, funding_cycle_actions CASCADE;
+      proposals, proposal_withdrawals, funding_groups, funding_cycle_actions,cardano_sync_completion CASCADE;
+      INSERT INTO cardano_sync_completion VALUES ('proposals-sync:all',615,'2026-12-02T10:06:00Z');
       INSERT INTO treasury_epochs (network,epoch,treasury,reserves,fees,deposits_stake,deposits_drep,deposits_proposal,
         treasury_delta,income_fees,income_reserves,withdrawals_paid,withdrawals_unpaid,read_at)
       SELECT 'mainnet', e, 9007199254740993+e, 2000, 3, 4, 5, 6, 8, 2, 6,
@@ -210,10 +212,9 @@ describe.skipIf(!url)('Treasury analytics PostgreSQL and HTTP', () => {
       { epoch: 614, amount: '20', count: 1, runningTotal: '180' },
     ]);
     expect(r.netChangeLimit.data.withdrawn).toBe('170');
-    const rows = await runner.query<{ governance_description: unknown }[]>(
-      ENACTED_WITHDRAWALS_SQL,
-      [614],
-    );
+    const rows = (await runner.query(ENACTED_WITHDRAWALS_SQL, [614])) as {
+      governance_description: unknown;
+    }[];
     expect(Number(r.withdrawals.data.series[0].runningTotal) / 1000000).toBe(
       sumEnactedWithdrawals(rows),
     );
@@ -366,6 +367,7 @@ describe.skipIf(!url)('Treasury analytics PostgreSQL and HTTP', () => {
 
   it('R4 stops the limit sum at its last epoch even after it is no longer in force', async () => {
     chain.getLatestEpoch.mockResolvedValue({ epoch: 800 });
+    await runner.query('UPDATE cardano_sync_completion SET epoch=800');
     await runner.query(
       "UPDATE proposals SET submission_epoch=713,enacted_epoch=714 WHERE id='future'",
     );
@@ -397,5 +399,30 @@ describe.skipIf(!url)('Treasury analytics PostgreSQL and HTTP', () => {
         'ALTER TABLE unavailable_withdrawals RENAME TO proposal_withdrawals',
       );
     }
+  });
+  it('R6 uses completed full-sync receipts, not fresh row edits or partial backfills', async () => {
+    await runner.query(`UPDATE cardano_sync_completion SET epoch=613;
+      INSERT INTO cardano_sync_completion VALUES ('proposals-sync:facts-backfill',615,now());
+      UPDATE proposals SET updated_at=now()`);
+    let r = await service.treasury({ from: 612, to: 615 });
+    expect(r.withdrawals.status).toBe('partial');
+    expect(r.withdrawals.source).toMatchObject({
+      latestEpoch: 613,
+      readAt: '2026-12-02T10:06:00.000Z',
+      readAtKind: 'successful_sync',
+    });
+    expect(r.withdrawals.data?.series.at(-1)?.epoch).toBe(613);
+    expect(r.withdrawals.data?.enacted.amount).toBe('160');
+    expect(r.netChangeLimit.data?.withdrawn).toBe('150');
+    expect(r.byGroup.data?.total).toBe('160');
+    expect(r.out.data?.find((e) => e.epoch === 614)?.enacted).toBeNull();
+    await runner.query(
+      "DELETE FROM cardano_sync_completion WHERE scope='proposals-sync:all'",
+    );
+    r = await service.treasury({ from: 612, to: 615 });
+    expect(r.withdrawals.data).toBeNull();
+    expect(r.byGroup.data).toBeNull();
+    expect(r.netChangeLimit.data?.withdrawn).toBeNull();
+    expect(r.pots.data).not.toBeNull();
   });
 });
