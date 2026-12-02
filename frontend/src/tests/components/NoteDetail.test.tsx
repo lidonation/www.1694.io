@@ -14,10 +14,10 @@ import {
   getNoteDetail,
   type NoteDetail as Result,
 } from '@/services/requests/getNoteDetail';
-import messages from '../../../messages/note-detail.en.json';
-import en from '../../../messages/en.json';
+import messagesCatalog from '../../../messages/en.json';
 import { startSession, clearSession } from '@/auth/sessionState';
 import { AuthMethod } from '../../../types/auth';
+const messages = messagesCatalog.noteDetail;
 vi.mock('@/hooks/useProfileOwnership', () => ({
   useProfileOwnership: () => ({ state: 'visitor', isOwner: false }),
 }));
@@ -65,7 +65,7 @@ function element(opening: Result | null = null) {
       timeZone="UTC"
       messages={{
         noteDetail: messages,
-        common: en.common,
+        common: messagesCatalog.common,
         ui: { breadcrumb: 'Breadcrumb' },
       }}
     >
@@ -173,15 +173,17 @@ test('focus revalidates public notes in place without blanking the page', async 
   expect(screen.queryByText('Public body')).toBeNull();
   expect(getNoteDetail).toHaveBeenCalledTimes(2);
 });
-test('restricted server HTML and metadata never contain title/text; private and missing metadata are identical', () => {
+test('restricted server HTML and metadata never contain title/text; private and missing metadata are identical', async () => {
   const html = renderToStaticMarkup(element(gate));
   expect(html).not.toMatch(/Private title|Private body/);
   expect(html).toContain('This note is for delegators.');
-  expect(noteDetailMetadata('en', author.id, '8', readable)).toEqual(
-    noteDetailMetadata('en', author.id, '8', { status: 'unavailable' }),
+  expect(await noteDetailMetadata('en', author.id, '8', readable)).toEqual(
+    await noteDetailMetadata('en', author.id, '8', {
+      status: 'unavailable',
+    }),
   );
   expect(
-    JSON.stringify(noteDetailMetadata('en', author.id, '8', gate)),
+    JSON.stringify(await noteDetailMetadata('en', author.id, '8', gate)),
   ).not.toMatch(/Private/);
   const unknown = renderToStaticMarkup(element({ status: 'unavailable' }));
   expect(unknown).toContain(messages.unavailable);
@@ -193,7 +195,7 @@ test('explicit global return context is used by both breadcrumb and mobile All n
     <NextIntlClientProvider
       locale="en"
       timeZone="UTC"
-      messages={{ ...en, noteDetail: messages }}
+      messages={{ ...messagesCatalog, noteDetail: messages }}
     >
       <NoteDetail
         noteId="8"

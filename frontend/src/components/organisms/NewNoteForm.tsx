@@ -7,14 +7,9 @@ import { useWallet } from '@/context/globalContext';
 import { useProfileOwnership } from '@/hooks/useProfileOwnership';
 import { StatePanel } from '@/components/ui/StatePanel';
 import { NoteComposer } from '@/components/dreps/notes/NoteComposer';
-import { NoteComposerMessages } from '@/components/dreps/notes/NoteComposerMessages';
 
 export default function NewNoteForm() {
-  return (
-    <NoteComposerMessages>
-      <NoteEditorAccess />
-    </NoteComposerMessages>
-  );
+  return <NoteEditorAccess />;
 }
 function NoteEditorAccess() {
   const t = useTranslations('noteComposer');

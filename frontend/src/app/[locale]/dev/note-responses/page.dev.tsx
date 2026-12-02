@@ -6,8 +6,8 @@ import { setDraftOwner } from '@/lib/accountDrafts';
 import { AuthMethod } from '../../../../../types/auth';
 import { NoteReading } from '@/components/dreps/notes/NoteReading';
 import common from '../../../../../messages/en.json';
-import noteDetail from '../../../../../messages/note-detail.en.json';
-import noteResponses from '../../../../../messages/note-responses.en.json';
+const noteDetail = common.noteDetail;
+const noteResponses = common.noteResponses;
 class FixtureService extends AuthenticationService {
   override async reconnect() {
     setDraftOwner('stake_reader', 0);

@@ -1,6 +1,7 @@
 # Project Roadmap
 
 - **Proposal route migration (#374)**: Current budget list/detail moved to the canonical governance-proposals addresses, permanent locale/query-preserving bookmark redirects and three shared noindex placeholders implemented for review. Local production route/browser coverage passes; no redesign or deployment. See [delivery contract](implementation/374-proposal-routes.md).
+- **Notes localization (#354, blocked community acceptance)**: Canonical six-language Notes drafts, locale-preserving runtime paths and running-site screenshot capture prepared. Human reviewers and approval dates remain pending in Weblate; no deployment. See [delivery contract](implementation/354-notes-localization.md).
 
 - **Large-desktop layouts (#356)**: Phase 2 to 8 layouts, percentage columns, shared five-tab profile frame and reading-order checks implemented for review. Local fixture checks only; live Penpot parity, native-screen-reader acceptance and language approval remain unverified. No deployment. See [delivery contract](implementation/356-large-desktop-layouts.md).
 

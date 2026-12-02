@@ -3,15 +3,11 @@ import { notFound } from 'next/navigation';
 import { isLocale } from '@/constants/locales';
 import { NotePublishBanner } from '@/components/dreps/notes/NotePublishBanner';
 import { NoteDetail } from '@/components/dreps/notes/NoteDetail';
-import { ScopedMessagesProvider } from '@/components/providers/ScopedMessagesProvider';
 import {
   loadNoteDetailPage,
   noteDetailMetadata,
   type NoteRouteParams,
 } from '@/lib/noteDetailPage';
-import profileNotes from '../../../../../../../messages/profile-notes.en.json';
-import noteDetail from '../../../../../../../messages/note-detail.en.json';
-import noteResponses from '../../../../../../../messages/note-responses.en.json';
 export const dynamic = 'force-dynamic';
 type Props = {
   params: NoteRouteParams;
@@ -38,11 +34,9 @@ export default async function NoteDetailPage({ params, searchParams }: Props) {
     `/dreps/${encodeURIComponent(drepid)}/notes`,
   );
   return (
-    <ScopedMessagesProvider
-      messages={{ noteDetail, noteResponses, profileNotes }}
-    >
+    <>
       <NotePublishBanner noteId={noteid} />
       <NoteDetail noteId={noteid} {...result} returnHref={returnHref} />
-    </ScopedMessagesProvider>
+    </>
   );
 }

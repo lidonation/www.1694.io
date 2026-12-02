@@ -10,7 +10,9 @@ import { profileDisplayName } from '@/lib/drepDisplay';
 import { noteAuthorFromDRep, type NoteAuthorProfile } from '@/lib/noteAuthor';
 import { siteTitle } from '@/lib/brandMetadata';
 import { publicOrigin } from '@/lib/publicMetadata';
-import messages from '../../messages/note-detail.en.json';
+import { createTranslator } from 'next-intl';
+import type { Locale } from '@/constants/locales';
+import { getLocaleMessages } from '@/i18n/messages';
 
 export type NoteRouteParams = Promise<{
   locale: string;
@@ -51,16 +53,21 @@ export const loadNoteDetailPage = cache(
     };
   },
 );
-export function noteDetailMetadata(
-  locale: string,
+export async function noteDetailMetadata(
+  locale: Locale,
   drepid: string,
   noteid: string,
   result: NoteDetail,
-): Metadata {
+): Promise<Metadata> {
+  const t = createTranslator({
+    locale,
+    messages: await getLocaleMessages(locale),
+    namespace: 'noteDetail',
+  });
   const readable =
     result.status === 'readable' && result.note.visibility === 'everyone';
-  const title = readable ? result.note.title : messages.note;
-  const description = messages.source;
+  const title = readable ? result.note.title : t('note');
+  const description = t('source');
   const canonical = `${publicOrigin()}/${encodeURIComponent(locale)}/dreps/${encodeURIComponent(drepid)}/notes/${encodeURIComponent(noteid)}`;
   return {
     title: { absolute: siteTitle(title) },

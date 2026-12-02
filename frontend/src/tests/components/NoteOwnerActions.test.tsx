@@ -10,10 +10,10 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { NoteOwnerActions } from '@/components/dreps/notes/NoteOwnerActions';
 import { NoteList } from '@/components/dreps/notes/ProfileNotesTab';
 import { NoteReading } from '@/components/dreps/notes/NoteReading';
-import noteDetail from '../../../messages/note-detail.en.json';
-import en from '../../../messages/en.json';
-import profileNotes from '../../../messages/profile-notes.en.json';
+import noteDetailCatalog from '../../../messages/en.json';
 import { noteCard } from '../fixtures/profileNotes';
+const noteDetail = noteDetailCatalog.noteDetail;
+const profileNotes = noteDetailCatalog.profileNotes;
 const owner = vi.hoisted(() => ({
   state: 'owner-claimed',
   votes: vi.fn(async () => ({ data: [], totalPages: 1 })),
@@ -36,7 +36,10 @@ vi.mock('@/services/requests/getDRepGovActionsVotes', () => ({
 afterEach(cleanup);
 test('the same card is passive by default even for its owner', () => {
   render(
-    <NextIntlClientProvider locale="en" messages={{ ...en, profileNotes }}>
+    <NextIntlClientProvider
+      locale="en"
+      messages={{ ...noteDetailCatalog, profileNotes }}
+    >
       <NoteList entries={[{ note: noteCard(7), href: '/note/7' }]} />
     </NextIntlClientProvider>,
   );
@@ -49,7 +52,10 @@ test('the same card is passive by default even for its owner', () => {
 });
 test('the detail management panel opens the existing Choose a vote dialog and returns focus on close', async () => {
   render(
-    <NextIntlClientProvider locale="en" messages={{ ...en, profileNotes }}>
+    <NextIntlClientProvider
+      locale="en"
+      messages={{ ...noteDetailCatalog, profileNotes }}
+    >
       <NoteOwnerActions
         panel
         drepId="drep1author"
@@ -73,14 +79,19 @@ test('the detail management panel opens the existing Choose a vote dialog and re
   expect(
     await screen.findByRole('dialog', { name: 'Choose a vote' }),
   ).toBeVisible();
-  expect(await screen.findByText(en.noteRationale.noVotes)).toBeVisible();
+  expect(
+    await screen.findByText(noteDetailCatalog.noteRationale.noVotes),
+  ).toBeVisible();
   fireEvent.click(screen.getByText('Close', { selector: 'button' }));
   await waitFor(() => expect(entry).toHaveFocus());
 });
 
 test('only the owner gets the audience shortcut, which targets the sharing choice', () => {
   const view = render(
-    <NextIntlClientProvider locale="en" messages={{ ...en, profileNotes }}>
+    <NextIntlClientProvider
+      locale="en"
+      messages={{ ...noteDetailCatalog, profileNotes }}
+    >
       <NoteOwnerActions
         audience
         drepId="drep1author"
@@ -94,7 +105,10 @@ test('only the owner gets the audience shortcut, which targets the sharing choic
   ).toHaveAttribute('href', '/en/dreps/workflow/notes/7/update?focus=sharing');
   owner.state = 'visitor';
   view.rerender(
-    <NextIntlClientProvider locale="en" messages={{ ...en, profileNotes }}>
+    <NextIntlClientProvider
+      locale="en"
+      messages={{ ...noteDetailCatalog, profileNotes }}
+    >
       <NoteOwnerActions
         audience
         drepId="drep1author"
@@ -108,7 +122,10 @@ test('only the owner gets the audience shortcut, which targets the sharing choic
 });
 test('private-note rationale control warns that the rationale is public but the note stays private', () => {
   render(
-    <NextIntlClientProvider locale="en" messages={{ ...en, profileNotes }}>
+    <NextIntlClientProvider
+      locale="en"
+      messages={{ ...noteDetailCatalog, profileNotes }}
+    >
       <NoteOwnerActions
         panel
         sharing="myself"
@@ -127,7 +144,7 @@ test('the reading page offers one rationale chooser; the phone header copy is Ed
     <NextIntlClientProvider
       locale="en"
       timeZone="UTC"
-      messages={{ ...en, profileNotes, noteDetail }}
+      messages={{ ...noteDetailCatalog, profileNotes, noteDetail }}
     >
       <NoteReading
         author={{ id: 'drep1author', profileId: 7, name: 'Ada Lovelace' }}

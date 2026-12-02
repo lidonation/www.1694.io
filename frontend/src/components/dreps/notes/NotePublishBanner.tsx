@@ -5,13 +5,8 @@ import { useAuth } from '@/context/authContext';
 import { Alert } from '@/components/ui/Alert';
 import { hasNoteSaveReceipt } from '@/lib/noteEdit';
 import { readNotePublishReceipt } from '@/lib/notePublishReceipt';
-import { NoteComposerMessages } from './NoteComposerMessages';
 export function NotePublishBanner({ noteId }: { noteId: string }) {
-  return (
-    <NoteComposerMessages>
-      <PublishConfirmation noteId={noteId} />
-    </NoteComposerMessages>
-  );
+  return <PublishConfirmation noteId={noteId} />;
 }
 function PublishConfirmation({ noteId }: { noteId: string }) {
   const t = useTranslations('noteComposer');
@@ -30,7 +25,7 @@ function PublishConfirmation({ noteId }: { noteId: string }) {
   let title = sharing === 'myself' ? 'savedTitle' : 'publishedTitle';
   if (saved) title = 'changesSaved';
   return (
-    <div className="wide:max-w-180 py-4" lang="en">
+    <div className="wide:max-w-180 py-4">
       <Alert kind="success" title={t(title)}>
         {saved
           ? t('changesSavedBody')

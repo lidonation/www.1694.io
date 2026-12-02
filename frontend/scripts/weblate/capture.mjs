@@ -14,7 +14,13 @@ for (const signal of ['SIGINT', 'SIGTERM'])
     child?.kill(signal);
   });
 // Builds share .next and ports embedded in their bundles; do not parallelize.
-for (const suite of ['profile', 'directory', 'timeline', 'votes']) {
+for (const suite of [
+  'profile',
+  'directory',
+  'timeline',
+  'votes',
+  'note-composer',
+]) {
   child = spawn(process.execPath, [`scripts/test-${suite}-browser.mjs`], {
     env,
     stdio: 'inherit',

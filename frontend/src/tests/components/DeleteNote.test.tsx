@@ -1,6 +1,5 @@
 import * as noteDraft from '@/lib/noteDraft';
 import { readNoteDeleteReceipt } from '@/lib/noteDeletion';
-import { NoteDeleteMessages } from '@/components/dreps/notes/DeleteNote';
 import { NoteDeletedBanner } from '@/components/dreps/notes/NoteDeletedBanner';
 import { createAgent } from '@ui-sdk/react/agent';
 import { setDraftOwner, accountDraftKey } from '@/lib/accountDrafts';
@@ -17,7 +16,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { NoteOwnerActions } from '@/components/dreps/notes/NoteOwnerActions';
 import en from '../../../messages/en.json';
-import profileNotes from '../../../messages/profile-notes.en.json';
+const profileNotes = en.profileNotes;
 const controls = vi.hoisted(() => ({
   state: 'owner-claimed',
   generation: 1 as number | null,
@@ -245,9 +244,7 @@ test('device-storage failure warns without claiming the successful server delete
   expect(receipt?.draftClearFailed).toBe(true);
   render(
     <NextIntlClientProvider locale="en" messages={en}>
-      <NoteDeleteMessages>
-        <NoteDeletedBanner note={receipt} />
-      </NoteDeleteMessages>
+      <NoteDeletedBanner note={receipt} />
     </NextIntlClientProvider>,
   );
   expect(screen.getByText('Note deleted.')).toBeVisible();

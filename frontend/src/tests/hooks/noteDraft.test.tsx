@@ -6,6 +6,7 @@ import {
   screen,
   waitFor,
 } from '@testing-library/react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { useNoteDraft } from '@/hooks/useNoteDraft';
@@ -29,6 +30,7 @@ function Editor({
 }) {
   const form = useForm({ defaultValues: emptyNote });
   const draft = useNoteDraft({ drepId, noteId, form, seed: emptyNote });
+  const [cleared, setCleared] = useState(false);
   return (
     <>
       <input
@@ -39,16 +41,31 @@ function Editor({
       <textarea aria-label="Text" {...form.register('postText')} />
       <output>{draft.restoredAt ? 'Restored' : draft.state}</output>
       <button onClick={() => void draft.discard()}>Discard</button>
-      <button onClick={() => void draft.clear()}>Success</button>
+      <button
+        data-complete={cleared}
+        onClick={async () => {
+          await draft.clear();
+          setCleared(true);
+        }}
+      >
+        Success
+      </button>
     </>
   );
+}
+/** Waits for the restored editor, then flushes passive effects so typing reaches its subscriptions. */
+async function editorReady() {
+  await waitFor(() =>
+    expect(screen.getByLabelText('Title')).not.toBeDisabled(),
+  );
+  await act(async () => {
+    await Promise.resolve();
+  });
 }
 test('typing persists, remount restores, discard clears form and only its stored draft', async () => {
   const scope = key();
   const view = render(<Editor drepId={scope.drepId} />);
-  await waitFor(() =>
-    expect(screen.getByLabelText('Title')).not.toBeDisabled(),
-  );
+  await editorReady();
   fireEvent.change(screen.getByLabelText('Title'), {
     target: { value: 'My draft' },
   });
@@ -75,9 +92,7 @@ test('storage errors preserve text without claiming saved', async () => {
     .spyOn(await import('@/lib/noteDraft'), 'saveNoteDraft')
     .mockResolvedValue(null);
   render(<Editor drepId={scope.drepId} />);
-  await waitFor(() =>
-    expect(screen.getByLabelText('Title')).not.toBeDisabled(),
-  );
+  await editorReady();
   fireEvent.change(screen.getByLabelText('Text'), {
     target: { value: 'Do not lose this' },
   });
@@ -95,16 +110,18 @@ test('edit draft uses its note, and a success retires queued writes', async () =
   });
   fireEvent.click(screen.getByText('Success'));
   await waitFor(() =>
-    expect(screen.getByRole('status')).toHaveTextContent('none'),
+    expect(screen.getByText('Success')).toHaveAttribute(
+      'data-complete',
+      'true',
+    ),
   );
+  expect(screen.getByRole('status')).toHaveTextContent('none');
   expect(await loadNoteDraft(scope)).toBeNull();
 });
 test('account change prevents writes from a still-mounted editor', async () => {
   const scope = key();
   render(<Editor drepId={scope.drepId} />);
-  await waitFor(() =>
-    expect(screen.getByLabelText('Title')).not.toBeDisabled(),
-  );
+  await editorReady();
   await act(async () => {
     fireEvent.change(screen.getByLabelText('Text'), {
       target: { value: 'Account A work' },
@@ -125,23 +142,25 @@ test('cleared site storage offers no stale cached draft on reopen', async () => 
   const db = await openDB('profile-drafts');
   await db.delete('drafts', [1, 0, 'stakeA', scope.drepId, 'note', 'new']);
   render(<Editor drepId={scope.drepId} />);
-  await waitFor(() =>
-    expect(screen.getByLabelText('Title')).not.toBeDisabled(),
-  );
+  await editorReady();
   expect(screen.queryByText('Restored')).not.toBeInTheDocument();
   expect(screen.getByLabelText('Text')).toHaveValue('');
 });
 test('discard after a successful save returns to that latest saved baseline', async () => {
   const scope = { ...key(), noteId: '7' };
   render(<Editor drepId={scope.drepId} noteId="7" />);
-  await waitFor(() =>
-    expect(screen.getByLabelText('Title')).not.toBeDisabled(),
-  );
+  await editorReady();
   fireEvent.change(screen.getByLabelText('Title'), {
     target: { value: 'Saved update' },
   });
   fireEvent.click(screen.getByText('Success'));
-  await screen.findByText('none');
+  await waitFor(() =>
+    expect(screen.getByText('Success')).toHaveAttribute(
+      'data-complete',
+      'true',
+    ),
+  );
+  expect(screen.getByRole('status')).toHaveTextContent('none');
   fireEvent.change(screen.getByLabelText('Title'), {
     target: { value: 'Later unsaved edit' },
   });

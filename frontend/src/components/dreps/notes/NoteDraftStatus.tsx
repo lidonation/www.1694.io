@@ -1,11 +1,10 @@
 'use client';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
-import { useLocale, useNow } from 'next-intl';
+import { useLocale, useNow, useTranslations } from 'next-intl';
 import { useTimeOfDayFormatter } from '@/components/formatting/Values';
 import { usePreferences } from '@/hooks/usePreferences';
 import { dateValue } from '@/lib/valueFormatters';
-import { noteDraftText as t } from '@/lib/noteDraftMessages';
 import type { NoteDraftState } from '@/lib/noteDraft.types';
 
 export function NoteDraftStatus({
@@ -19,6 +18,7 @@ export function NoteDraftStatus({
   edit?: boolean;
   onDiscard: () => Promise<boolean | void>;
 }) {
+  const t = useTranslations('noteDraft');
   const locale = useLocale();
   const { preferences } = usePreferences();
   const now = useNow({

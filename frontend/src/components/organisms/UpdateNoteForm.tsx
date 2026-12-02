@@ -9,18 +9,15 @@ import {
 } from '@/services/requests/getEditableNote';
 import { isNoteId } from '@/services/requests/getNoteDetail';
 import { NoteComposer } from '@/components/dreps/notes/NoteComposer';
-import { NoteComposerMessages } from '@/components/dreps/notes/NoteComposerMessages';
 import { StatePanel } from '@/components/ui/StatePanel';
 
 export default function UpdateNoteForm({ noteId }: { noteId: number }) {
   const { isAuthenticated, accountInfo } = useAuth();
   return (
-    <NoteComposerMessages>
-      <EditAccess
-        key={`${noteId}:${isAuthenticated}:${accountInfo?.stakeKeyBech32}:${sessionGeneration()}`}
-        noteId={noteId}
-      />
-    </NoteComposerMessages>
+    <EditAccess
+      key={`${noteId}:${isAuthenticated}:${accountInfo?.stakeKeyBech32}:${sessionGeneration()}`}
+      noteId={noteId}
+    />
   );
 }
 function EditAccess({ noteId }: { noteId: number }) {

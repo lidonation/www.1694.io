@@ -1,43 +1,7 @@
 {
-  "de": [
-    "directory.list.votes",
-    "timeline.abstain",
-    "timeline.heading",
-    "timeline.noConfidence",
-    "timeline.notes",
-    "timeline.votes"
-  ],
-  "ja": [
-    "directory.list.votes",
-    "timeline.abstain",
-    "timeline.heading",
-    "timeline.noConfidence",
-    "timeline.notes",
-    "timeline.votes"
-  ],
-  "sw": [
-    "profileFrame.tabs.delegators",
-    "profileStates.delegators",
-    "timeline.abstain",
-    "timeline.heading",
-    "timeline.noConfidence",
-    "timeline.notes",
-    "timeline.votes"
-  ],
-  "zh": [
-    "directory.list.votes",
-    "profileStates.delegators",
-    "timeline.abstain",
-    "timeline.heading",
-    "timeline.noConfidence",
-    "timeline.notes",
-    "timeline.votes"
-  ],
-  "vi": [
-    "timeline.abstain",
-    "timeline.heading",
-    "timeline.noConfidence",
-    "timeline.notes",
-    "timeline.votes"
-  ]
+  "de": ["directory.list.votes"],
+  "ja": ["directory.list.votes"],
+  "sw": ["profileFrame.tabs.delegators", "profileStates.delegators"],
+  "zh": ["directory.list.votes", "profileStates.delegators"],
+  "vi": []
 }

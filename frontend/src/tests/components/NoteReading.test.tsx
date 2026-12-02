@@ -1,11 +1,11 @@
 import { render, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { beforeEach, expect, test, vi } from 'vitest';
-import messages from '../../../messages/note-detail.en.json';
-import en from '../../../messages/en.json';
+import messagesCatalog from '../../../messages/en.json';
 import { NoteReading } from '@/components/dreps/notes/NoteReading';
 import { urls } from '@/constants/urls';
 import type { ReadableNote } from '@/services/requests/getNoteDetail';
+const messages = messagesCatalog.noteDetail;
 vi.mock('@/navigation', () => ({
   Link: ({ children, href, ...props }) => (
     <a href={href} {...props}>
@@ -56,7 +56,7 @@ function view(sharing: ReadableNote['visibility'] = 'everyone') {
     <NextIntlClientProvider
       locale="en"
       timeZone="UTC"
-      messages={{ noteDetail: messages, ui: en.ui }}
+      messages={{ noteDetail: messages, ui: messagesCatalog.ui }}
     >
       <NoteReading author={author} note={{ ...note, visibility: sharing }} />
     </NextIntlClientProvider>,
@@ -100,7 +100,7 @@ test('small files keep a meaningful localized size instead of 0 MB', () => {
     <NextIntlClientProvider
       locale="en"
       timeZone="UTC"
-      messages={{ noteDetail: messages, ui: en.ui }}
+      messages={{ noteDetail: messages, ui: messagesCatalog.ui }}
     >
       <NoteReading
         author={author}

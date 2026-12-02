@@ -1,10 +1,7 @@
 'use client';
 import { usePathname } from 'next/navigation';
 import { noteDraftRecovery } from '@/lib/noteDraftRecovery';
-import {
-  noteDraftText as nt,
-  noteSessionMessage,
-} from '@/lib/noteDraftMessages';
+import { noteSessionMessage } from '@/lib/noteDraftMessages';
 import { useTranslations } from 'next-intl';
 import { Modal } from '../ui/Modal';
 import { Button } from '../ui/Button';
@@ -18,6 +15,7 @@ export function SessionEndedNotice({
   onSignIn: () => void;
   onDismiss: () => void;
 }) {
+  const nt = useTranslations('noteDraft');
   const t = useTranslations('sessionEnded');
   const pathname = usePathname();
   const note = noteDraftRecovery(pathname);
@@ -42,7 +40,9 @@ export function SessionEndedNotice({
       }
     >
       <p>
-        {note ? noteSessionMessage(note.edit, note.saved) : t('description')}
+        {note
+          ? nt(noteSessionMessage(note.edit, note.saved))
+          : t('description')}
       </p>
     </Modal>
   );

@@ -1,10 +1,7 @@
 'use client';
 import { usePathname } from 'next/navigation';
 import { noteDraftRecovery } from '@/lib/noteDraftRecovery';
-import {
-  noteSessionMessage,
-  noteDraftText as nt,
-} from '@/lib/noteDraftMessages';
+import { noteSessionMessage } from '@/lib/noteDraftMessages';
 import { useTranslations } from 'next-intl';
 import type { WalletSessionChange } from '@/auth/walletSession';
 import { Modal } from '../ui/Modal';
@@ -20,6 +17,7 @@ export function WalletSessionNotice({
   onSignIn: () => void;
   onDismiss: () => void;
 }) {
+  const nt = useTranslations('noteDraft');
   const t = useTranslations('walletSession');
   const pathname = usePathname();
   const note = noteDraftRecovery(pathname);
@@ -55,7 +53,9 @@ export function WalletSessionNotice({
           {t('description', { address: change.stakeAddress })}
         </Alert>
         <p>
-          {note ? noteSessionMessage(note.edit, note.saved) : t('nothingSent')}
+          {note
+            ? nt(noteSessionMessage(note.edit, note.saved))
+            : t('nothingSent')}
         </p>
       </div>
     </Modal>

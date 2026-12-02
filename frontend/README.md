@@ -690,6 +690,7 @@ The shared `useUnsavedChanges` registry accepts optional `noteDraft` details.
 Without them, profile and other legacy guard behavior is unchanged. Note dialogs
 promise recovery only after a successful storage write, otherwise offering a
 clipboard action and selectable fallback. Native tab-close wording remains
-browser-controlled. Supplemental English strings in `note-draft.en.json` await
-translation under #354. The production fixture runner includes reload/discard
+browser-controlled. Notes messages live in the six canonical catalogs under `noteDraft`,
+`noteComposer`, `noteDetail`, `noteDelete`, `noteResponses` and `profileNotes`.
+Drafts are not human approval; community review for #354 happens in Weblate. The production fixture runner includes reload/discard
 and 401/same-wallet recovery checks, without a real wallet or deployed service.

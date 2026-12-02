@@ -3,20 +3,14 @@ import { Suspense } from 'react';
 import { useTranslations } from 'next-intl';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import NewNoteForm from '@/components/organisms/NewNoteForm';
-import { NoteComposerMessages } from '@/components/dreps/notes/NoteComposerMessages';
 export default function NewNotePage() {
-  return (
-    <NoteComposerMessages>
-      <WriteNotePage />
-    </NoteComposerMessages>
-  );
+  return <WriteNotePage />;
 }
 function WriteNotePage() {
   const t = useTranslations('noteComposer');
   return (
     <div
       data-note-composer-page=""
-      lang="en"
       className="text-text-primary min-w-0 space-y-6 py-6"
     >
       <Breadcrumbs

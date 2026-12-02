@@ -1,4 +1,5 @@
 import './profileFixture';
+import { captureView } from '../../src/capture/captureView';
 import { visibleKeys } from '../../src/capture/visibleKeys';
 import type { CaptureEntry } from '../../scripts/weblate/contracts';
 beforeEach(() => {
@@ -43,12 +44,12 @@ Cypress.Commands.add('weblate', (state: string) => {
       records.push(...registry.values());
       return win.document.fonts.ready;
     });
-  // Full-page PNGs show every un-clipped page row; scrollable dialogs are captured
-  // as separate, explicit states after scrolling their content into view.
+  // Fixed dialogs must not be repeated by full-page screenshot stitching.
   cy.document().then((doc) => {
-    const keys = visibleKeys(doc, records);
+    const view = captureView(doc);
+    const keys = visibleKeys(doc, records, view.isVisible);
     expect(keys.length, `rendered keys for ${name}`).to.be.greaterThan(0);
-    cy.screenshot(name, { capture: 'fullPage', overwrite: true });
+    cy.screenshot(name, { capture: view.capture, overwrite: true });
     cy.task('weblate:record', { name, file: `${name}.png`, width, keys });
   });
 });

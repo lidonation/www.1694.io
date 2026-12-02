@@ -1,3 +1,4 @@
+import { captureOptions } from './weblate/browser-options.mjs';
 import assert from 'node:assert/strict';
 import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -143,21 +144,28 @@ try {
     await delay(500);
   }
   assert.ok(ready, 'Next must become ready');
-  const result = await require('cypress').run({
-    browser: process.env.CYPRESS_BROWSER ?? 'electron',
-    configFile: 'cypress.config.ts',
-    expose: { backendUrl: env.CYPRESS_BACKEND_URL },
-    config: {
-      baseUrl: base,
-      specPattern: [
-        'cypress/e2e/NewNote/newNote.cy.ts',
-        'cypress/e2e/Notes/editNote.cy.ts',
-        'cypress/e2e/NewNote/deviceDraft.cy.ts',
-      ],
-      retries: 0,
-      video: false,
-    },
-  });
+  const result = await require('cypress').run(
+    captureOptions(
+      'notes',
+      {
+        browser: process.env.CYPRESS_BROWSER ?? 'electron',
+        configFile: 'cypress.config.ts',
+        expose: { backendUrl: env.CYPRESS_BACKEND_URL },
+        config: {
+          baseUrl: base,
+          specPattern: [
+            'cypress/e2e/NewNote/newNote.cy.ts',
+            'cypress/e2e/Notes/editNote.cy.ts',
+            'cypress/e2e/NewNote/deviceDraft.cy.ts',
+            'cypress/e2e/Locales/notesMessages.cy.ts',
+          ],
+          retries: 0,
+          video: false,
+        },
+      },
+      env.CYPRESS_BACKEND_URL,
+    ),
+  );
   if (result.status === 'failed' || result.totalFailed || !result.totalTests)
     throw new Error('Note browser checks failed');
   console.log(

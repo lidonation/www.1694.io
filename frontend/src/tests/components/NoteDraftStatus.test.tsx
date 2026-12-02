@@ -7,9 +7,9 @@ import { NoteDraftStatus } from '@/components/dreps/notes/NoteDraftStatus';
 import { UnsavedChangesProvider } from '@/components/providers/UnsavedChangesProvider';
 import { useUnsavedChanges } from '@/hooks/useUnsavedChanges';
 import messages from '../../../messages/en.json';
-import text from '../../../messages/note-draft.en.json';
 import { setNoteDraftRecovery } from '@/lib/noteDraftRecovery';
 import { SessionEndedNotice } from '@/components/organisms/SessionEndedNotice';
+const text = messages.noteDraft;
 vi.mock('next/navigation', async (original) => ({
   ...(await original<typeof import('next/navigation')>()),
   usePathname: () => '/en/dreps/workflow/notes/new',

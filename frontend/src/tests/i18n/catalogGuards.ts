@@ -49,6 +49,8 @@ const invariantValues = new Set([
   'UTC',
   'ada',
   '1694.io',
+  '{type} · {size} MB',
+  '{count} / 255',
 ]);
 export function invariantMessage(message: string): boolean {
   if (invariantValues.has(message)) return true;
@@ -57,6 +59,7 @@ export function invariantMessage(message: string): boolean {
     parse(message).every(
       (element) =>
         element.type === TYPE.argument ||
+        element.type === TYPE.number ||
         (element.type === TYPE.literal &&
           /^[\s“”‘’"'«»„「」『』‹›:·…—–()[\],./!?%\-]*$/.test(element.value)),
     )
