@@ -88,6 +88,24 @@ local git diff instead and do not treat its empty output as evidence.
   only the existing dependency-free upload contract crosses the package boundary.
   The existing Docker/compose packaging test is retained and passes.
 
+### lido-pr-fix review fixes (2026-12-02)
+
+- A 4xx answer (other than the title conflict) now shows its own `rejected`
+  copy and unlocks editing; only an unanswered or 5xx/408 write keeps the
+  "may or may not have been published" retry with the same key.
+- Device drafts restore field by field: an invalid link, a stale upload type
+  or a malformed field is dropped on its own instead of discarding the whole
+  draft. A stored pending request stays strict, because it must be replayed
+  exactly with its idempotency key.
+- The publish guard is released whenever the form is still mounted.
+- Sharing choices (`NOTE_SHARING`) and writer limits (`NOTE_LIMITS`) live in
+  `frontend/src/lib/noteComposer.types.ts`, mirroring
+  `backend/src/dto/createNoteDto.ts` without importing the server Zod DTO.
+- `NoteComposerMessages` is the one provider for the English-only
+  `noteComposer` namespace (page, form and note-page banner).
+- The ownership-unavailable panel is titled "Write a note" so its heading and
+  body are not the same sentence.
+
 ## Final acceptance
 
 2026-12-02, Node 26.13.1 and pnpm 12.21.0:
