@@ -27,6 +27,12 @@ function visit(theme: string) {
   });
   cy.intercept('GET', `${api}/misc/stake-addr/*/payment`, []);
   cy.intercept('GET', `${api}/notes/7/single`, savedNote);
+  cy.intercept('GET', `${api}/reactions/7/note`, []);
+  cy.intercept('GET', `${api}/comments/7/note?*`, {
+    comments: [],
+    total: 0,
+    nextOffset: null,
+  });
   cy.visit('/en/dreps/workflow/notes/new', {
     onBeforeLoad(win) {
       win.cardano = {};
@@ -76,14 +82,15 @@ for (const width of [320, 375, 768, 1280, 1536])
         cy.document().then((doc) =>
           expect(doc.documentElement.scrollWidth).to.be.at.most(width),
         );
-        cy.get('[data-note-composer-page]').screenshot(
-          `write-note-${width}-${theme}`,
-        );
+        cy.get('[data-note-composer-page]')
+          .filter(':visible')
+          .should('have.length', 1)
+          .screenshot(`write-note-${width}-${theme}`);
         cy.injectAxe();
         cy.checkA11y('form', { includedImpacts: ['critical', 'serious'] });
         cy.get('header a[href="/en"]').first().click();
         cy.get('[role=alertdialog]').should('be.visible');
-        cy.contains('button', 'Keep editing').click();
+        cy.contains('button', 'Keep writing').click();
         cy.get('#note-title').should('have.value', savedNote.title);
         cy.contains('button', 'Publish note').click();
         cy.wait('@create');
@@ -158,8 +165,9 @@ describe('Long attachment names and tags', () => {
     cy.document().then((doc) =>
       expect(doc.documentElement.scrollWidth).to.be.at.most(375),
     );
-    cy.get('[data-note-composer-page]').screenshot(
-      'write-note-long-file-and-tag',
-    );
+    cy.get('[data-note-composer-page]')
+      .filter(':visible')
+      .should('have.length', 1)
+      .screenshot('write-note-long-file-and-tag');
   });
 });

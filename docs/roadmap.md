@@ -185,3 +185,11 @@ shared query hydration, dated figures or explicit unavailable text, retained
 refresh data and production fixture/browser timing evidence. Directory/profile
 SSR and private/account data remain out of scope. See the [contract](specs/435-public-home-snapshot.md)
 and [verification](implementation/435-public-home-snapshot.md). No deployment.
+
+### Note device drafts (#350)
+
+Implemented for release review: exact account/DRep/network/note-scoped device
+drafts, restore/discard, privacy status, storage-aware leave warnings and session
+recovery. Reuses profile persistence and the shared navigation guard. Local
+verification and remaining acceptance are recorded in
+[the implementation record](implementation/350-note-device-drafts.md). No deployment.

@@ -1,3 +1,5 @@
+import 'fake-indexeddb/auto';
+import { saveNoteDraft, clearNoteDraft, loadNoteDraft } from '@/lib/noteDraft';
 import Link from 'next/link';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
@@ -6,7 +8,7 @@ import { AppRouterContext } from 'next/dist/shared/lib/app-router-context.shared
 import messages from '../../../messages/en.json';
 import { UnsavedChangesProvider } from '@/components/providers/UnsavedChangesProvider';
 import UpdateNoteForm from '@/components/organisms/UpdateNoteForm';
-import { captureDraftKey, setDraftOwner } from '@/lib/accountDrafts';
+import { setDraftOwner } from '@/lib/accountDrafts';
 const mocks = vi.hoisted(() => ({
   mutate: vi.fn(),
   target: '',
@@ -46,9 +48,16 @@ vi.mock('@/context/globalNotificationContext', () => ({
     addErrorAlert: mocks.error,
   }),
 }));
-function Fields({ register }: { register: (name: string) => object }) {
+function Fields({
+  register,
+  draftStatus,
+}: {
+  register: (name: string) => object;
+  draftStatus?: React.ReactNode;
+}) {
   return (
     <>
+      {draftStatus}
       <input aria-label="Title" {...register('postTitle')} />
       <textarea aria-label="Text" {...register('postText')} />
       <input aria-label="Sharing" {...register('postVisibility')} />
@@ -57,9 +66,10 @@ function Fields({ register }: { register: (name: string) => object }) {
   );
 }
 vi.mock('@/components/molecules/UpdateNotePostForm', () => ({
-  default: (props: { register: (name: string) => object }) => (
-    <Fields {...props} />
-  ),
+  default: (props: {
+    register: (name: string) => object;
+    draftStatus?: React.ReactNode;
+  }) => <Fields {...props} />,
 }));
 const router = {
   bfcacheId: 'test',
@@ -91,18 +101,25 @@ function mount(update: boolean, values: typeof initial | null = initial) {
 }
 const unload = () =>
   fireEvent(window, new Event('beforeunload', { cancelable: true }));
-beforeEach(() => {
+beforeEach(async () => {
   vi.clearAllMocks();
   mocks.target = '';
   localStorage.clear();
   sessionStorage.clear();
   setDraftOwner('stake', 0);
+  await clearNoteDraft({
+    stakeAddress: 'stake',
+    network: 0,
+    drepId: 'drep',
+    noteId: '7',
+  });
   mocks.mutate.mockResolvedValue({ noteAdded: 7, version: 4 });
 });
 for (const update of [true]) {
   const name = update ? 'edit' : 'new';
   test(`${name}: initial form is clean, edits warn, successful save is clean and clears device draft`, async () => {
     mount(update);
+    await waitFor(() => expect(screen.getByLabelText('Title')).toBeEnabled());
     expect(unload()).toBe(true);
     fireEvent.change(screen.getByLabelText('Title'), {
       target: { value: 'Changed title' },
@@ -118,14 +135,12 @@ for (const update of [true]) {
     await waitFor(() => expect(mocks.success).toHaveBeenCalled());
     expect(unload()).toBe(true);
     expect(
-      localStorage.getItem(
-        captureDraftKey()(`form:${update ? 'note:7' : 'new-note:drep'}`)!,
-      ),
-    ).toBeNull();
-    expect(
-      sessionStorage.getItem(
-        captureDraftKey()(`form:${update ? 'note:7' : 'new-note:drep'}`)!,
-      ),
+      await loadNoteDraft({
+        stakeAddress: 'stake',
+        network: 0,
+        drepId: 'drep',
+        noteId: '7',
+      }),
     ).toBeNull();
     if (!update)
       expect(router.push).toHaveBeenCalledWith(
@@ -138,14 +153,16 @@ for (const update of [true]) {
     expect(unload()).toBe(false);
   });
   test(`${name}: restored draft is dirty, including after server seed arrives`, async () => {
-    localStorage.setItem(
-      captureDraftKey()(`form:${update ? 'note:7' : 'new-note:drep'}`)!,
-      JSON.stringify({
+    await saveNoteDraft(
+      { stakeAddress: 'stake', network: 0, drepId: 'drep', noteId: '7' },
+      {
         postTitle: 'Device draft',
         postText: 'Unsent content here',
         postTag: [],
         postVisibility: 'myself',
-      }),
+        links: [],
+        uploads: [],
+      },
     );
     const view = mount(update, update ? null : initial);
     if (update) expect(screen.getByLabelText('Title')).toBeDisabled();
@@ -173,6 +190,7 @@ for (const update of [true]) {
   test(`${name}: a failed save keeps the warning and device text`, async () => {
     mocks.mutate.mockRejectedValue(new Error('offline'));
     mount(update);
+    await waitFor(() => expect(screen.getByLabelText('Title')).toBeEnabled());
     fireEvent.change(screen.getByLabelText('Title'), {
       target: { value: 'Changed title' },
     });
@@ -186,10 +204,23 @@ for (const update of [true]) {
     await waitFor(() => expect(mocks.error).toHaveBeenCalled());
     expect(unload()).toBe(false);
     expect(screen.getByLabelText('Text')).toHaveValue('Changed content here');
+    await waitFor(async () =>
+      expect(
+        (
+          await loadNoteDraft({
+            stakeAddress: 'stake',
+            network: 0,
+            drepId: 'drep',
+            noteId: '7',
+          })
+        )?.values.postText,
+      ).toBe('Changed content here'),
+    );
   });
 }
-test('reverting edits to the server baseline leaves no unsaved work', () => {
+test('reverting edits to the server baseline leaves no unsaved work', async () => {
   mount(true);
+  await waitFor(() => expect(screen.getByLabelText('Title')).toBeEnabled());
   fireEvent.change(screen.getByLabelText('Title'), {
     target: { value: 'Changed title' },
   });
@@ -202,6 +233,7 @@ test('reverting edits to the server baseline leaves no unsaved work', () => {
 
 test('edit: sends the loaded version and advances only after a successful save', async () => {
   mount(true);
+  await waitFor(() => expect(screen.getByLabelText('Title')).toBeEnabled());
   fireEvent.change(screen.getByLabelText('Title'), {
     target: { value: 'First edit' },
   });
@@ -220,6 +252,7 @@ test('edit: a conflict preserves text and reports the server problem', async () 
     response: { data: { message: 'Load the current version before saving.' } },
   });
   mount(true);
+  await waitFor(() => expect(screen.getByLabelText('Title')).toBeEnabled());
   fireEvent.change(screen.getByLabelText('Title'), {
     target: { value: 'Unsent edit' },
   });
@@ -231,4 +264,85 @@ test('edit: a conflict preserves text and reports the server problem', async () 
   );
   expect(screen.getByLabelText('Title')).toHaveValue('Unsent edit');
   expect(unload()).toBe(false);
+});
+test('edit: a draft started from an older version saves against that version', async () => {
+  const scope = {
+    stakeAddress: 'stake',
+    network: 0,
+    drepId: 'drep',
+    noteId: '7',
+  };
+  await saveNoteDraft(
+    scope,
+    {
+      postTitle: 'Stale device draft',
+      postText: 'Written before another edit',
+      postTag: [],
+      postVisibility: 'myself',
+      links: [],
+      uploads: [],
+    },
+    2,
+  );
+  mount(true);
+  await waitFor(() =>
+    expect(screen.getByLabelText('Title')).toHaveValue('Stale device draft'),
+  );
+  fireEvent.change(screen.getByLabelText('Text'), {
+    target: { value: 'Still based on version two' },
+  });
+  await waitFor(async () =>
+    expect((await loadNoteDraft(scope))?.values.postText).toBe(
+      'Still based on version two',
+    ),
+  );
+  expect((await loadNoteDraft(scope))?.baseVersion).toBe(2);
+  fireEvent.click(screen.getByRole('button', { name: 'Save note' }));
+  await waitFor(() => expect(mocks.mutate).toHaveBeenCalledTimes(1));
+  // The server rejects version 2 because version 3 is published: no lost update.
+  expect(mocks.mutate.mock.calls[0][0].note.version).toBe(2);
+});
+test('edit: new typing records the loaded version with the device draft', async () => {
+  const scope = {
+    stakeAddress: 'stake',
+    network: 0,
+    drepId: 'drep',
+    noteId: '7',
+  };
+  mount(true);
+  await waitFor(() => expect(screen.getByLabelText('Title')).toBeEnabled());
+  fireEvent.change(screen.getByLabelText('Title'), {
+    target: { value: 'Typed on version three' },
+  });
+  await waitFor(async () =>
+    expect((await loadNoteDraft(scope))?.baseVersion).toBe(3),
+  );
+});
+test('edit: discarding a stale draft saves against the published version again', async () => {
+  await saveNoteDraft(
+    { stakeAddress: 'stake', network: 0, drepId: 'drep', noteId: '7' },
+    {
+      postTitle: 'Stale device draft',
+      postText: 'Written before another edit',
+      postTag: [],
+      postVisibility: 'myself',
+      links: [],
+      uploads: [],
+    },
+    2,
+  );
+  mount(true);
+  await waitFor(() =>
+    expect(screen.getByLabelText('Title')).toHaveValue('Stale device draft'),
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Discard this draft' }));
+  await waitFor(() =>
+    expect(screen.getByLabelText('Title')).toHaveValue(initial.title),
+  );
+  fireEvent.change(screen.getByLabelText('Title'), {
+    target: { value: 'Fresh edit' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Save note' }));
+  await waitFor(() => expect(mocks.mutate).toHaveBeenCalledTimes(1));
+  expect(mocks.mutate.mock.calls[0][0].note.version).toBe(3);
 });

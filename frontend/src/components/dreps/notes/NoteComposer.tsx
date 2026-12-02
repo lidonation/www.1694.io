@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useForm, type PathValue } from 'react-hook-form';
 import { useTranslations } from 'next-intl';
 import { Textarea } from '@ui-sdk/react/textarea';
@@ -8,7 +8,8 @@ import { FileInput, FileInputTrigger } from '@ui-sdk/react/file-input';
 import { Field, FieldLabel, FieldDescription } from '@ui-sdk/react/field';
 import { useRouter } from '@/navigation';
 import { usePostNewNoteMutation } from '@/hooks/usePostNewNoteMutation';
-import { useAccountFormDraft } from '@/hooks/useAccountFormDraft';
+import { useNoteDraft } from '@/hooks/useNoteDraft';
+import { NoteDraftStatus } from './NoteDraftStatus';
 import { useAccountDraftKey } from '@/hooks/useAccountDraftKey';
 import { useUnsavedChanges } from '@/hooks/useUnsavedChanges';
 import { useGlobalNotifications } from '@/context/globalNotificationContext';
@@ -103,19 +104,21 @@ export function NoteComposer({ targetId }: { targetId: string }) {
   const mutation = usePostNewNoteMutation();
   const router = useRouter();
   const { addSuccessAlert } = useGlobalNotifications();
+  const draft = useNoteDraft({
+    drepId: targetId,
+    form: { watch, reset, getValues },
+    seed: emptyNote,
+  });
   const { markSaved } = useUnsavedChanges({
     dirty: isDirty || jobs.length > 0 || !!tagText || !!linkText || !!linkUrl,
+    noteDraft: () => {
+      const details = draft.leaveDetails();
+      // Unfinished uploads and unadded tag/link text are never stored.
+      const pendingInput =
+        jobs.length > 0 || !!tagText || !!linkText || !!linkUrl;
+      return { ...details, saved: details.saved && !pendingInput };
+    },
   });
-  const restoreDraft = useCallback(
-    (data: NoteComposerValues) =>
-      reset(restoredNoteValues(data), { keepDefaultValues: true }),
-    [reset],
-  );
-  const clearDraft = useAccountFormDraft(
-    `new-note:${targetId}`,
-    watch,
-    restoreDraft,
-  );
   useEffect(() => {
     mounted.current = true;
     if (requestKey) {
@@ -185,7 +188,7 @@ export function NoteComposer({ targetId }: { targetId: string }) {
     }
   };
   const publish = async () => {
-    if (gate.current) return;
+    if (gate.current || !draft.ready) return;
     if (!pending.current) {
       const validTitle = validateText('postTitle');
       const validText = validateText('postText');
@@ -251,7 +254,7 @@ export function NoteComposer({ targetId }: { targetId: string }) {
       forgetRequest();
       markSaved();
       reset(getValues());
-      clearDraft();
+      await draft.clear();
       setJobs([]);
       setTagText('');
       setLinkText('');
@@ -263,9 +266,11 @@ export function NoteComposer({ targetId }: { targetId: string }) {
         `/dreps/${encodeURIComponent(targetId)}/notes/${response.noteAdded}`,
       );
     } catch (error: unknown) {
-      if (!current()) return;
       const status = (error as { response?: { status?: number } })?.response
         ?.status;
+      // A 401 is a known rejection, even when it unmounted this editor.
+      if (status === 401) forgetRequest();
+      if (!current()) return;
       if (
         status === 409 &&
         (error as { response?: { data?: { field?: string } } }).response?.data
@@ -398,7 +403,7 @@ export function NoteComposer({ targetId }: { targetId: string }) {
     setAddingLink(false);
     clearErrors('links');
   };
-  const locked = busy || !!pending.current;
+  const locked = !draft.ready || busy || !!pending.current;
   const errorFields = (Object.keys(fieldIds) as ErrorField[]).filter(
     (field) => errors[field],
   );
@@ -426,6 +431,7 @@ export function NoteComposer({ targetId }: { targetId: string }) {
           void publish();
         }}
         className="min-w-0 space-y-6"
+        data-draft-ready={draft.ready}
         aria-label={t('heading')}
       >
         {errorFields.length > 0 && (
@@ -792,7 +798,23 @@ export function NoteComposer({ targetId }: { targetId: string }) {
             )}
           </div>
         )}
-        <p className="type-body-small text-text-secondary">{t('draft')}</p>
+        <NoteDraftStatus
+          restoredAt={draft.restoredAt}
+          state={draft.state}
+          onDiscard={async () => {
+            if (!(await draft.discard())) return false;
+            for (const controller of activeUploads.current.values())
+              controller.abort();
+            activeUploads.current.clear();
+            forgetRequest();
+            setFailed(null);
+            setJobs([]);
+            setTagText('');
+            setLinkText('');
+            setLinkUrl('');
+            return true;
+          }}
+        />
         <div className="flex flex-wrap items-center gap-3">
           <Button
             type="submit"
