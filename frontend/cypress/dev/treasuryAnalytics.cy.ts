@@ -20,10 +20,13 @@ describe('Treasury analytics', () => {
         cy.viewport(width, 1000);
         cy.visit('/en/analytics?from=670&to=671', {
           onBeforeLoad(win) {
-            win.localStorage.setItem('1694-theme', theme);
+            win.localStorage.setItem(
+              '1694.preferences',
+              JSON.stringify({ v: 1, theme }),
+            );
           },
         });
-        cy.get('html').invoke('attr', 'data-theme', theme);
+        cy.get('html').should('have.attr', 'data-theme', theme);
         cy.wait('@treasury').its('request.url').should('include', 'from=670');
         cy.get('[data-chart-card]').should('have.length', 9);
         cy.get('#treasury-flow [data-chart-svg]').should('have.length', 2);
@@ -39,6 +42,7 @@ describe('Treasury analytics', () => {
         });
         cy.contains('button', 'Tables').click();
         cy.location('search').should('include', 'view=table');
+        cy.get('html').should('have.attr', 'data-theme', theme);
         cy.get('[data-chart-svg]').should('not.exist');
         cy.get('#treasury-donations')
           .find('td, dd')
