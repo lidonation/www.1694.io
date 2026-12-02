@@ -1,3 +1,4 @@
+import { ProposalVotesService } from './proposal-votes.service';
 import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
@@ -23,6 +24,10 @@ describe('ProposalsController request validation', () => {
   beforeAll(async () => {
     app = await createValidationTestApp(ProposalsController, [
       { provide: ProposalsService, useValue: service },
+      {
+        provide: ProposalVotesService,
+        useValue: { list: vi.fn(async () => ({})) },
+      },
     ]);
   });
   afterAll(() => app.close());
@@ -31,6 +36,18 @@ describe('ProposalsController request validation', () => {
     await http().get('/proposals').query({ query: 'abcd#0' }).expect(200);
     expect(service.getProposalByQuery).toHaveBeenCalledWith('abcd#0');
     await http().get('/proposals?query=').expect(200);
+  });
+
+  it('validates vote body, paging and repeated values at the HTTP boundary', async () => {
+    await http().get('/proposals/action/votes').expect(200);
+    for (const query of [
+      'body=x',
+      'page=0',
+      'pageSize=101',
+      'vote=yes&vote=no',
+      'q=a&q=b',
+    ])
+      await http().get(`/proposals/action/votes?${query}`).expect(400);
   });
 
   it('GET /proposals rejects a missing query', async () => {

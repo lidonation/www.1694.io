@@ -18,6 +18,12 @@ describe.skipIf(!url)('latest vote persistence on PostgreSQL', () => {
     await runner.query(
       `CREATE TEMP TABLE proposal_votes (id bigserial, proposal_id text, tx_hash text, cert_index integer, voter_role text, voter text, vote text, block_time timestamptz, vote_epoch integer, block_slot bigint, tx_index integer, anchor_url text, anchor_hash text, anchor_fetched boolean, voting_power_lovelace bigint, updated_at timestamptz, UNIQUE (proposal_id,voter));`,
     );
+    await runner.query(`CREATE TEMP TABLE drep_epoch_stake (drep_id text,epoch_no integer,amount_lovelace bigint);
+      CREATE TEMP TABLE governance_stake_epochs (body text,epoch_no integer,complete boolean);
+      CREATE TEMP TABLE governance_stake_epoch_members (body text,epoch_no integer,voter text,amount_lovelace bigint)`);
+    await runner.query(
+      `CREATE TEMP TABLE proposal_vote_history (proposal_id text,voter text,voter_role text,tx_hash text,cert_index integer,vote text,vote_epoch integer,block_slot bigint,tx_index integer,PRIMARY KEY(proposal_id,voter,voter_role,tx_hash,cert_index))`,
+    );
   });
   afterAll(async () => {
     await runner?.release();
@@ -131,6 +137,14 @@ describe.skipIf(!url)('latest vote persistence on PostgreSQL', () => {
       anchor_url: 'ipfs://anchor',
       cert_index: 2,
     });
+    expect(
+      await runner.query(
+        "SELECT tx_hash,vote_epoch FROM proposal_vote_history WHERE proposal_id='action' ORDER BY block_slot,tx_index",
+      ),
+    ).toEqual([
+      { tx_hash: 'first', vote_epoch: 2 },
+      { tx_hash: 'rationale', vote_epoch: 2 },
+    ]);
     await write('clear', '11', 0, null);
     expect(
       (await runner.query('SELECT * FROM proposal_votes'))[0],
@@ -141,6 +155,56 @@ describe.skipIf(!url)('latest vote persistence on PostgreSQL', () => {
       ),
     ).toEqual([{ count: 1 }]);
   });
+  it('retains vote changes for all bodies under arbitrary replay order', async () => {
+    for (const role of ['drep', 'spo', 'constitutional_committee'] as const) {
+      const proposalId = `property-${role}`;
+      const order = [8, 2, 11, 0, 9, 4, 7, 10, 1, 6, 3, 5, 11, 0];
+      for (const i of order)
+        await runner.query(
+          UPSERT_CHAIN_VOTE_SQL,
+          chainVoteParams(
+            proposalId,
+            {
+              voterRole: role,
+              voter: 'voter',
+              txHash: `tx-${i}`,
+              certIndex: 0,
+              proposalTxHash: 'action',
+              proposalIndex: 0,
+              vote: i % 2 ? 'no' : 'yes',
+            },
+            {
+              blockTime: new Date(1000 + i),
+              voteEpoch: i,
+              blockSlot: String(i + 1),
+              txIndex: 0,
+              anchorUrl: null,
+              anchorHash: null,
+              anchorFetched: true,
+            },
+            role === 'constitutional_committee' ? null : String(i),
+          ),
+        );
+      expect(
+        (
+          await runner.query(
+            'SELECT vote,tx_hash,vote_epoch FROM proposal_votes WHERE proposal_id=$1',
+            [proposalId],
+          )
+        )[0],
+      ).toEqual({ vote: 'no', tx_hash: 'tx-11', vote_epoch: 11 });
+      const history = await runner.query(
+        'SELECT vote,vote_epoch FROM proposal_vote_history WHERE proposal_id=$1 ORDER BY block_slot',
+        [proposalId],
+      );
+      expect(history).toHaveLength(12);
+      expect(history[10]).toEqual({ vote: 'yes', vote_epoch: 10 });
+      await runner.query('DELETE FROM proposal_votes WHERE proposal_id=$1', [
+        proposalId,
+      ]);
+    }
+  });
+
   it('keeps residual dates null while unresolved, then repairs the same row without duplicates', async () => {
     await runner.query(`CREATE TEMP TABLE proposals(id text,tx_hash text,cert_index int);
       INSERT INTO proposals VALUES('residual','proposal-tx',0);
