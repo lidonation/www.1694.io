@@ -18,6 +18,12 @@ const savedNote = {
 function visit(theme: string) {
   const api = Cypress.expose('backendUrl');
   stubDRepSession();
+  cy.intercept('GET', `${api}/reactions/7/note`, []);
+  cy.intercept('GET', `${api}/comments/7/note?*`, {
+    comments: [],
+    total: 0,
+    nextOffset: null,
+  });
   cy.intercept('GET', `${api}/auth/oauth/providers*`, []);
   cy.intercept('GET', `${api}/voters/*/delegation`, {});
   cy.intercept('GET', `${api}/dreps/*/voter`, {
@@ -76,7 +82,7 @@ for (const width of [320, 375, 768, 1280, 1536])
         cy.document().then((doc) =>
           expect(doc.documentElement.scrollWidth).to.be.at.most(width),
         );
-        cy.get('[data-note-composer-page]').screenshot(
+        cy.get('[data-note-composer-page]:visible').screenshot(
           `write-note-${width}-${theme}`,
         );
         cy.injectAxe();
@@ -158,7 +164,7 @@ describe('Long attachment names and tags', () => {
     cy.document().then((doc) =>
       expect(doc.documentElement.scrollWidth).to.be.at.most(375),
     );
-    cy.get('[data-note-composer-page]').screenshot(
+    cy.get('[data-note-composer-page]:visible').screenshot(
       'write-note-long-file-and-tag',
     );
   });

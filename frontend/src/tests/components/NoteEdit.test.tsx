@@ -1,0 +1,249 @@
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
+import { beforeEach, expect, test, vi } from 'vitest';
+import { createAgent } from '@ui-sdk/react/agent';
+import { NextIntlClientProvider } from 'next-intl';
+import { NoteComposer } from '@/components/dreps/notes/NoteComposer';
+import { UnsavedChangesProvider } from '@/components/providers/UnsavedChangesProvider';
+import { setDraftOwner } from '@/lib/accountDrafts';
+import messages from '../../../messages/en.json';
+import composer from '../../../messages/note-composer.en.json';
+import type { EditableNote } from '@/services/requests/getEditableNote';
+vi.mock('next/navigation', () => ({
+  useSearchParams: () => new URLSearchParams(),
+}));
+const state = vi.hoisted(() => ({
+  save: vi.fn(),
+  push: vi.fn(),
+  success: vi.fn(),
+}));
+vi.mock('@/hooks/usePostNewNoteMutation', () => ({
+  usePostNewNoteMutation: () => ({ mutateAsync: vi.fn() }),
+}));
+vi.mock('@/services/requests/postUpdateDRepNote', () => ({
+  postUpdateDRepNote: (...args: unknown[]) =>
+    state.save({ noteId: args[0], note: args[1] }),
+}));
+vi.mock('@/context/globalNotificationContext', () => ({
+  useGlobalNotifications: () => ({ addSuccessAlert: state.success }),
+}));
+vi.mock('@/navigation', () => ({
+  useRouter: () => ({ push: state.push }),
+  Link: ({ href, children, ...rest }: React.ComponentProps<'a'>) => (
+    <a href={href} {...rest}>
+      {children}
+    </a>
+  ),
+}));
+const note: EditableNote = {
+  id: 7,
+  author: { drepId: 2, voterId: 'drep' },
+  title: 'Stored title',
+  content: 'Stored note content',
+  tag: ['Treasury'],
+  visibility: 'delegators',
+  version: 3,
+  createdAt: '2026-07-07T00:00:00.000Z',
+  publishedAt: '2026-07-07T00:00:00.000Z',
+  editedAt: '2026-07-09T00:00:00.000Z',
+  links: [],
+  uploads: [],
+  comments: [{ comments: [{ comments: [] }] }, {}],
+};
+function mount(changes: Partial<EditableNote> = {}) {
+  return render(
+    <NextIntlClientProvider
+      locale="en-GB"
+      messages={{ ...messages, noteComposer: composer }}
+    >
+      <UnsavedChangesProvider>
+        <NoteComposer targetId="drep" edit={{ ...note, ...changes }} />
+      </UnsavedChangesProvider>
+    </NextIntlClientProvider>,
+  );
+}
+function save() {
+  fireEvent.submit(screen.getByRole('form', { name: 'Edit note' }));
+}
+function everyone() {
+  fireEvent.click(screen.getByRole('radio', { name: /^Everyone/ }));
+}
+beforeEach(() => {
+  vi.clearAllMocks();
+  sessionStorage.clear();
+  localStorage.clear();
+  setDraftOwner('stake', 0);
+  state.save.mockResolvedValue({ id: 7, version: 4 });
+});
+test('loads stored fields, status and editable-only versioned payload', async () => {
+  mount();
+  expect(screen.getByLabelText('Title')).toHaveValue(note.title);
+  expect(screen.getByText(/Published on 7 July 2026/)).toHaveTextContent(
+    'last edited on 9 July 2026',
+  );
+  save();
+  await waitFor(() => expect(state.save).toHaveBeenCalledTimes(1));
+  expect(state.save.mock.calls[0][0]).toEqual({
+    noteId: 7,
+    note: {
+      title: note.title,
+      content: note.content,
+      tag: note.tag,
+      visibility: 'delegators',
+      links: [],
+      attachments: [],
+      version: 3,
+    },
+  });
+  expect(state.push).toHaveBeenCalledWith('/dreps/drep/notes/7');
+});
+test('widening shows recursive response count, defaults to Keep, cancels and then confirms once', async () => {
+  mount();
+  everyone();
+  expect(
+    screen.getByText(/anyone can read it and its 3 responses/),
+  ).toBeVisible();
+  save();
+  const dialog = await screen.findByRole('dialog', {
+    name: 'Share this note with everyone?',
+  });
+  const keep = within(dialog).getByRole('button', {
+    name: 'Keep delegators only',
+  });
+  await waitFor(() => expect(keep).toHaveFocus());
+  expect(state.save).not.toHaveBeenCalled();
+  fireEvent.click(keep);
+  await waitFor(() =>
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
+  );
+  expect(
+    screen.getByRole('radio', { name: /^Delegators only/ }),
+  ).toHaveAttribute('aria-checked', 'true');
+  everyone();
+  save();
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Share with everyone' }),
+  );
+  await waitFor(() => expect(state.save).toHaveBeenCalledTimes(1));
+  expect(state.save.mock.calls[0][0].note.visibility).toBe('everyone');
+});
+test('Escape restores delegators and returns focus to sharing', async () => {
+  mount();
+  everyone();
+  save();
+  const dialog = await screen.findByRole('dialog');
+  fireEvent.keyDown(dialog, { key: 'Escape' });
+  await waitFor(() =>
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
+  );
+  expect(
+    screen.getByRole('radio', { name: /^Delegators only/ }),
+  ).toHaveAttribute('aria-checked', 'true');
+  expect(state.save).not.toHaveBeenCalled();
+});
+test('narrowing saves without confirmation and explains unrecalled copies', async () => {
+  mount({ visibility: 'everyone' });
+  fireEvent.click(screen.getByRole('radio', { name: /^Delegators only/ }));
+  expect(screen.getByText(/cannot be recalled/)).toBeVisible();
+  save();
+  await waitFor(() => expect(state.save).toHaveBeenCalledOnce());
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+});
+test('first publication and a previously published private note use different success receipts', async () => {
+  const view = mount({ visibility: 'myself', publishedAt: null });
+  expect(
+    screen.getByRole('button', { name: 'Save for only me' }),
+  ).toBeVisible();
+  everyone();
+  save();
+  await waitFor(() =>
+    expect(state.success).toHaveBeenCalledWith('Note published'),
+  );
+  view.unmount();
+  state.success.mockClear();
+  mount({ visibility: 'myself' });
+  everyone();
+  save();
+  await waitFor(() =>
+    expect(state.success).toHaveBeenCalledWith('Changes saved'),
+  );
+});
+test('server conflict keeps work, offers current note and prevents retrying a stale version', async () => {
+  state.save.mockRejectedValue({
+    response: { status: 409, data: { currentVersion: 4 } },
+  });
+  mount();
+  fireEvent.change(screen.getByLabelText('Title'), {
+    target: { value: 'My unsent work' },
+  });
+  save();
+  expect(await screen.findByText(/changed or was deleted/)).toBeVisible();
+  expect(screen.getByLabelText('Title')).toHaveValue('My unsent work');
+  expect(
+    screen.getByRole('link', { name: 'View the current version' }),
+  ).toHaveAttribute('href', '/dreps/drep/notes/7');
+  save();
+  expect(state.save).toHaveBeenCalledOnce();
+});
+test('failure retains fields and saving prevents duplicate requests', async () => {
+  let reject!: (e: unknown) => void;
+  state.save.mockImplementation(
+    () =>
+      new Promise((_r, j) => {
+        reject = j;
+      }),
+  );
+  mount();
+  save();
+  save();
+  expect(state.save).toHaveBeenCalledOnce();
+  expect(
+    screen
+      .getAllByRole('status')
+      .some((el) => el.textContent?.includes('Saving your changes')),
+  ).toBe(true);
+  await act(async () => reject({ response: { status: 500 } }));
+  expect(screen.getByLabelText('Title')).toHaveValue(note.title);
+  expect(screen.getByText(/changes were not saved/)).toBeVisible();
+});
+test('SDK agent can discover and change the edit fields', async () => {
+  mount();
+  const agent = createAgent();
+  const result = await agent.act({
+    steps: [{ ref: 'Title', action: 'setValue', args: ['Agent edited title'] }],
+  });
+  expect(result.ok).toBe(true);
+  expect(screen.getByLabelText('Title')).toHaveValue('Agent edited title');
+  for (const c of agent
+    .snapshot()
+    .filter((c) => !c.offPage && c.component !== 'more'))
+    expect(c.label).toBeTruthy();
+});
+
+test('confirmation cannot be dismissed or submitted twice during its update', async () => {
+  let resolve!: (value: unknown) => void;
+  state.save.mockImplementation(
+    () =>
+      new Promise((r) => {
+        resolve = r;
+      }),
+  );
+  mount();
+  everyone();
+  save();
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Share with everyone' }),
+  );
+  const dialog = screen.getByRole('dialog');
+  fireEvent.keyDown(dialog, { key: 'Escape' });
+  fireEvent.click(screen.getByRole('button', { name: 'Keep delegators only' }));
+  expect(dialog).toBeVisible();
+  expect(state.save).toHaveBeenCalledOnce();
+  await act(async () => resolve({ id: 7, version: 4 }));
+});

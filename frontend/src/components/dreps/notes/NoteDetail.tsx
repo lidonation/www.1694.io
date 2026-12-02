@@ -158,6 +158,7 @@ function NoteReader({
                 drepId={author.id}
                 noteId={result.note.id}
                 title={result.note.title}
+                sharing={result.note.visibility}
               />
             )
           }

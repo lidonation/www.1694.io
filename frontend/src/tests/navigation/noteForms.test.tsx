@@ -1,234 +1,177 @@
-import Link from 'next/link';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { NextIntlClientProvider } from 'next-intl';
-import { AppRouterContext } from 'next/dist/shared/lib/app-router-context.shared-runtime';
 import messages from '../../../messages/en.json';
 import { UnsavedChangesProvider } from '@/components/providers/UnsavedChangesProvider';
 import UpdateNoteForm from '@/components/organisms/UpdateNoteForm';
 import { captureDraftKey, setDraftOwner } from '@/lib/accountDrafts';
 const mocks = vi.hoisted(() => ({
-  mutate: vi.fn(),
-  target: '',
-  success: vi.fn(),
-  error: vi.fn(),
+  read: vi.fn(),
+  save: vi.fn(),
+  authenticated: true,
+  stake: 'stake',
+  push: vi.fn(),
 }));
-vi.mock('next/navigation', async (original) => ({
-  ...(await original<typeof import('next/navigation')>()),
-  useSearchParams: () =>
-    new URLSearchParams(mocks.target ? { drep: mocks.target } : {}),
+vi.mock('@/services/requests/getEditableNote', () => ({
+  getEditableNote: mocks.read,
 }));
-vi.mock('@/hooks/useProfileOwnership', () => ({
-  useProfileOwnership: () => ({ state: 'owner-claimed' }),
+vi.mock('@/services/requests/postUpdateDRepNote', () => ({
+  postUpdateDRepNote: (...args: unknown[]) => mocks.save(...args),
 }));
-vi.mock('@/context/globalContext', () => ({
-  useWallet: () => ({
-    wallet: {
-      dRepIdBech32: 'drep',
-      stakeKey: 'hex',
-      isDRep: true,
-      isConnected: true,
-    },
-  }),
-  useModals: () => ({ openModal: vi.fn() }),
-  ModalType: { DREP_ERROR: 'drep' },
-}));
-vi.mock('@/lib/cardano/address', () => ({ addressHexToBech32: () => 'stake' }));
 vi.mock('@/hooks/usePostNewNoteMutation', () => ({
-  usePostNewNoteMutation: () => ({ mutateAsync: mocks.mutate }),
+  usePostNewNoteMutation: () => ({ mutateAsync: vi.fn() }),
 }));
-vi.mock('@/hooks/usePostUpdateNoteMutation', () => ({
-  usePostUpdateNoteMutation: () => ({ mutateAsync: mocks.mutate }),
+vi.mock('@/context/authContext', () => ({
+  useAuth: () => ({
+    isAuthenticated: mocks.authenticated,
+    accountInfo: { stakeKeyBech32: mocks.stake },
+    requestSignIn: vi.fn(),
+  }),
 }));
 vi.mock('@/context/globalNotificationContext', () => ({
-  useGlobalNotifications: () => ({
-    addSuccessAlert: mocks.success,
-    addErrorAlert: mocks.error,
-  }),
+  useGlobalNotifications: () => ({ addSuccessAlert: vi.fn() }),
 }));
-function Fields({ register }: { register: (name: string) => object }) {
-  return (
-    <>
-      <input aria-label="Title" {...register('postTitle')} />
-      <textarea aria-label="Text" {...register('postText')} />
-      <input aria-label="Sharing" {...register('postVisibility')} />
-      <button type="submit">Save note</button>
-    </>
-  );
-}
-vi.mock('@/components/molecules/UpdateNotePostForm', () => ({
-  default: (props: { register: (name: string) => object }) => (
-    <Fields {...props} />
+vi.mock('next/navigation', () => ({
+  useSearchParams: () => new URLSearchParams(),
+}));
+vi.mock('@/navigation', () => ({
+  useRouter: () => ({ push: mocks.push }),
+  Link: ({ href, children, ...rest }: React.ComponentProps<'a'>) => (
+    <a href={href} {...rest}>
+      {children}
+    </a>
   ),
 }));
-const router = {
-  bfcacheId: 'test',
-  push: vi.fn(),
-  replace: vi.fn(),
-  back: vi.fn(),
-  forward: vi.fn(),
-  refresh: vi.fn(),
-  prefetch: vi.fn(),
-};
 const initial = {
+  id: 7,
   title: 'Saved title',
   content: 'Saved content here',
   tag: [],
   visibility: 'myself',
   version: 3,
+  createdAt: '2026-07-07T00:00:00.000Z',
+  publishedAt: null,
+  editedAt: null,
+  author: { drepId: 2, voterId: 'drep' },
+  links: [],
+  uploads: [],
+  comments: [],
 };
-function mount(update: boolean, values: typeof initial | null = initial) {
-  return render(
-    <AppRouterContext.Provider value={router}>
-      <NextIntlClientProvider locale="en" messages={messages}>
-        <UnsavedChangesProvider>
-          {update ? <UpdateNoteForm noteId={7} initialValues={values} /> : null}
-          <Link href="/en/learn">Leave editor</Link>
-        </UnsavedChangesProvider>
-      </NextIntlClientProvider>
-    </AppRouterContext.Provider>,
+function editor() {
+  return (
+    <NextIntlClientProvider locale="en" messages={messages}>
+      <UnsavedChangesProvider>
+        <UpdateNoteForm noteId={7} />
+      </UnsavedChangesProvider>
+    </NextIntlClientProvider>
   );
 }
 const unload = () =>
   fireEvent(window, new Event('beforeunload', { cancelable: true }));
+const save = () =>
+  fireEvent.submit(screen.getByRole('form', { name: 'Edit note' }));
 beforeEach(() => {
   vi.clearAllMocks();
-  mocks.target = '';
-  localStorage.clear();
+  mocks.authenticated = true;
+  mocks.stake = 'stake';
   sessionStorage.clear();
+  localStorage.clear();
   setDraftOwner('stake', 0);
-  mocks.mutate.mockResolvedValue({ noteAdded: 7, version: 4 });
+  mocks.read.mockResolvedValue(initial);
+  mocks.save.mockResolvedValue({ id: 7, version: 4 });
 });
-for (const update of [true]) {
-  const name = update ? 'edit' : 'new';
-  test(`${name}: initial form is clean, edits warn, successful save is clean and clears device draft`, async () => {
-    mount(update);
-    expect(unload()).toBe(true);
-    fireEvent.change(screen.getByLabelText('Title'), {
-      target: { value: 'Changed title' },
-    });
-    fireEvent.change(screen.getByLabelText('Text'), {
-      target: { value: 'Changed content here' },
-    });
-    fireEvent.change(screen.getByLabelText('Sharing'), {
-      target: { value: 'myself' },
-    });
-    expect(unload()).toBe(false);
-    fireEvent.click(screen.getByRole('button', { name: 'Save note' }));
-    await waitFor(() => expect(mocks.success).toHaveBeenCalled());
-    expect(unload()).toBe(true);
-    expect(
-      localStorage.getItem(
-        captureDraftKey()(`form:${update ? 'note:7' : 'new-note:drep'}`)!,
-      ),
-    ).toBeNull();
-    expect(
-      sessionStorage.getItem(
-        captureDraftKey()(`form:${update ? 'note:7' : 'new-note:drep'}`)!,
-      ),
-    ).toBeNull();
-    if (!update)
-      expect(router.push).toHaveBeenCalledWith(
-        '/dreps/workflow/notes/7/update',
-        undefined,
-      );
-    fireEvent.change(screen.getByLabelText('Text'), {
-      target: { value: 'Another unsent edit' },
-    });
-    expect(unload()).toBe(false);
-  });
-  test(`${name}: restored draft is dirty, including after server seed arrives`, async () => {
-    localStorage.setItem(
-      captureDraftKey()(`form:${update ? 'note:7' : 'new-note:drep'}`)!,
-      JSON.stringify({
-        postTitle: 'Device draft',
-        postText: 'Unsent content here',
-        postTag: [],
-        postVisibility: 'myself',
+test('no fields exist before the owner-only answer; failed authorization never renders fields', async () => {
+  let reject!: (e: unknown) => void;
+  mocks.read.mockImplementation(
+    () =>
+      new Promise((_r, j) => {
+        reject = j;
       }),
-    );
-    const view = mount(update, update ? null : initial);
-    if (update) expect(screen.getByLabelText('Title')).toBeDisabled();
-    if (update)
-      view.rerender(
-        <AppRouterContext.Provider value={router}>
-          <NextIntlClientProvider locale="en" messages={messages}>
-            <UnsavedChangesProvider>
-              <UpdateNoteForm noteId={7} initialValues={initial} />
-              <Link href="/en/learn">Leave editor</Link>
-            </UnsavedChangesProvider>
-          </NextIntlClientProvider>
-        </AppRouterContext.Provider>,
-      );
-    await waitFor(() =>
-      expect(screen.getByLabelText('Title')).toHaveValue('Device draft'),
-    );
-    if (update) expect(screen.getByLabelText('Title')).toBeEnabled();
-    expect(unload()).toBe(false);
-    fireEvent.click(screen.getByText('Leave editor'));
-    expect(await screen.findByRole('alertdialog')).toHaveAccessibleName(
-      'Leave without saving?',
-    );
-  });
-  test(`${name}: a failed save keeps the warning and device text`, async () => {
-    mocks.mutate.mockRejectedValue(new Error('offline'));
-    mount(update);
-    fireEvent.change(screen.getByLabelText('Title'), {
-      target: { value: 'Changed title' },
-    });
-    fireEvent.change(screen.getByLabelText('Text'), {
-      target: { value: 'Changed content here' },
-    });
-    fireEvent.change(screen.getByLabelText('Sharing'), {
-      target: { value: 'myself' },
-    });
-    fireEvent.click(screen.getByRole('button', { name: 'Save note' }));
-    await waitFor(() => expect(mocks.error).toHaveBeenCalled());
-    expect(unload()).toBe(false);
-    expect(screen.getByLabelText('Text')).toHaveValue('Changed content here');
-  });
-}
-test('reverting edits to the server baseline leaves no unsaved work', () => {
-  mount(true);
+  );
+  render(editor());
+  expect(screen.queryByLabelText('Title')).not.toBeInTheDocument();
+  reject({ response: { status: 404 } });
+  expect(await screen.findByText('This note is not available')).toBeVisible();
+  expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+});
+test('signed-out edit does not request content', () => {
+  mocks.authenticated = false;
+  render(editor());
+  expect(mocks.read).not.toHaveBeenCalled();
+  expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+});
+test('account change removes old authorized text immediately and ignores its late read', async () => {
+  const view = render(editor());
+  expect(await screen.findByLabelText('Title')).toHaveValue(initial.title);
+  mocks.stake = 'another';
+  mocks.read.mockReturnValue(new Promise(() => {}));
+  view.rerender(editor());
+  expect(screen.queryByLabelText('Title')).not.toBeInTheDocument();
+});
+test('initial form is clean, edits warn, save clears the version-scoped device draft', async () => {
+  render(editor());
+  await screen.findByLabelText('Title');
+  expect(unload()).toBe(true);
   fireEvent.change(screen.getByLabelText('Title'), {
     target: { value: 'Changed title' },
+  });
+  expect(unload()).toBe(false);
+  save();
+  await waitFor(() => expect(mocks.push).toHaveBeenCalled());
+  expect(unload()).toBe(true);
+  expect(
+    sessionStorage.getItem(captureDraftKey()('form:note:7:v3')!),
+  ).toBeNull();
+});
+test('restores device text only for the loaded version and leaves it dirty', async () => {
+  sessionStorage.setItem(
+    captureDraftKey()('form:note:7:v3')!,
+    JSON.stringify({
+      postTitle: 'Device draft',
+      postText: 'Unsent content here',
+      postTag: [],
+      postVisibility: 'myself',
+      links: [],
+      uploads: [],
+    }),
+  );
+  render(editor());
+  expect(await screen.findByLabelText('Title')).toHaveValue('Device draft');
+  expect(unload()).toBe(false);
+});
+test('an older version draft does not replace newer server content', async () => {
+  sessionStorage.setItem(
+    captureDraftKey()('form:note:7:v2')!,
+    JSON.stringify({ postTitle: 'Stale draft' }),
+  );
+  render(editor());
+  expect(await screen.findByLabelText('Title')).toHaveValue(initial.title);
+  expect(unload()).toBe(true);
+});
+test('failed save preserves dirty work and its device copy', async () => {
+  mocks.save.mockRejectedValue({ response: { status: 500 } });
+  render(editor());
+  await screen.findByLabelText('Title');
+  fireEvent.change(screen.getByLabelText('Title'), {
+    target: { value: 'Unsent edit' },
+  });
+  save();
+  expect(await screen.findByText(/changes were not saved/)).toBeVisible();
+  expect(unload()).toBe(false);
+  expect(screen.getByLabelText('Title')).toHaveValue('Unsent edit');
+  expect(
+    sessionStorage.getItem(captureDraftKey()('form:note:7:v3')!),
+  ).toContain('Unsent edit');
+});
+test('reverting edits to the server baseline removes the warning', async () => {
+  render(editor());
+  await screen.findByLabelText('Title');
+  fireEvent.change(screen.getByLabelText('Title'), {
+    target: { value: 'Changed' },
   });
   expect(unload()).toBe(false);
   fireEvent.change(screen.getByLabelText('Title'), {
     target: { value: initial.title },
   });
   expect(unload()).toBe(true);
-});
-
-test('edit: sends the loaded version and advances only after a successful save', async () => {
-  mount(true);
-  fireEvent.change(screen.getByLabelText('Title'), {
-    target: { value: 'First edit' },
-  });
-  fireEvent.click(screen.getByRole('button', { name: 'Save note' }));
-  await waitFor(() => expect(mocks.success).toHaveBeenCalledTimes(1));
-  expect(mocks.mutate.mock.calls[0][0].note.version).toBe(3);
-  fireEvent.change(screen.getByLabelText('Title'), {
-    target: { value: 'Second edit' },
-  });
-  fireEvent.click(screen.getByRole('button', { name: 'Save note' }));
-  await waitFor(() => expect(mocks.success).toHaveBeenCalledTimes(2));
-  expect(mocks.mutate.mock.calls[1][0].note.version).toBe(4);
-});
-test('edit: a conflict preserves text and reports the server problem', async () => {
-  mocks.mutate.mockRejectedValueOnce({
-    response: { data: { message: 'Load the current version before saving.' } },
-  });
-  mount(true);
-  fireEvent.change(screen.getByLabelText('Title'), {
-    target: { value: 'Unsent edit' },
-  });
-  fireEvent.click(screen.getByRole('button', { name: 'Save note' }));
-  await waitFor(() =>
-    expect(mocks.error).toHaveBeenCalledWith(
-      'Load the current version before saving.',
-    ),
-  );
-  expect(screen.getByLabelText('Title')).toHaveValue('Unsent edit');
-  expect(unload()).toBe(false);
 });

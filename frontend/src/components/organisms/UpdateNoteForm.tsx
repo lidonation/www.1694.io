@@ -1,129 +1,102 @@
 'use client';
-import { useUnsavedChanges } from '@/hooks/useUnsavedChanges';
-import { useAccountFormDraft } from '@/hooks/useAccountFormDraft';
-import React, { useEffect, useState, useCallback, useRef } from 'react';
-import { z } from 'zod';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { SubmitHandler, useForm } from 'react-hook-form';
-import UpdateNotePostForm from '../molecules/UpdateNotePostForm';
-import { usePostUpdateNoteMutation } from '@/hooks/usePostUpdateNoteMutation';
-import { useGlobalNotifications } from '@/context/globalNotificationContext';
-import { useWallet, ModalType, useModals } from '@/context/globalContext';
+import { useEffect, useState } from 'react';
+import { useTranslations } from 'next-intl';
+import { useAuth } from '@/context/authContext';
+import { sessionGeneration } from '@/auth/sessionState';
+import {
+  getEditableNote,
+  type EditableNote,
+} from '@/services/requests/getEditableNote';
+import { NoteComposer } from '@/components/dreps/notes/NoteComposer';
+import { NoteComposerMessages } from '@/components/dreps/notes/NoteComposerMessages';
+import { StatePanel } from '@/components/ui/StatePanel';
 
-const FormSchema = z.object({
-  postTitle: z
-    .string()
-    .min(3, "Title can't be less than 3 chars")
-    .max(255, "Title can't be more than 255 chars"),
-  postTag: z.array(z.string()).nullable().optional(),
-  postText: z.string().min(10, "Content can't be less than 10 chars"),
-  postVisibility: z.string().min(1, "Visibilty status can't be empty"),
-});
-type InputType = z.infer<typeof FormSchema>;
-
-const UpdateNoteForm = ({ noteId, initialValues }) => {
-  const {
-    register,
-    handleSubmit,
-    control,
-    formState: { errors, isDirty },
-    reset,
-    watch,
-  } = useForm<InputType>({
-    resolver: zodResolver(FormSchema),
-    defaultValues: {
-      postTitle: '',
-      postTag: [],
-      postText: '',
-      postVisibility: '',
-    },
-  });
-  const [isLoading, setIsLoading] = useState(false);
-  const version = useRef<number>(initialValues?.version);
-  const { markSaved } = useUnsavedChanges({ dirty: isDirty });
-  const restoreDraft = useCallback(
-    (values: InputType) => reset(values, { keepDefaultValues: true }),
-    [reset],
-  );
-
-  const mutation = usePostUpdateNoteMutation();
-  const {
-    wallet: { isDRep, isConnected },
-  } = useWallet();
-  const { openModal } = useModals();
-  const { addSuccessAlert, addErrorAlert } = useGlobalNotifications();
-
-  useEffect(() => {
-    if (initialValues) {
-      version.current = initialValues.version;
-      reset({
-        postTitle: initialValues.title ?? '',
-        postTag: initialValues.tag ?? [],
-        postText: initialValues.content ?? '',
-        postVisibility: initialValues.visibility ?? '',
-      });
-    }
-  }, [initialValues, reset]);
-  const updateNote: SubmitHandler<InputType> = async (data) => {
-    try {
-      if (!isDRep) {
-        openModal(ModalType.DREP_ERROR);
-        return;
-      }
-      setIsLoading(true);
-      const { postTag, postText, postTitle, postVisibility } = data;
-      const updatedNote = {
-        title: postTitle,
-        tag: postTag ?? [],
-        content: postText,
-        visibility: postVisibility,
-        version: version.current,
-      };
-      const saved = await mutation.mutateAsync({
-        noteId: noteId,
-        note: updatedNote,
-      });
-      version.current = saved.version;
-
-      markSaved();
-      reset(data);
-      clearDraft();
-      addSuccessAlert('Note Updated Successfully!');
-      setIsLoading(false);
-    } catch (error) {
-      addErrorAlert(error?.response?.data?.message || 'Error updating note');
-      console.log(error);
-      setIsLoading(false);
-    }
-  };
-  const onError = (err) => {
-    console.log(err);
-  };
-
-  const clearDraft = useAccountFormDraft(
-    `note:${noteId}`,
-    watch,
-    restoreDraft,
-    initialValues,
-  );
-
+export default function UpdateNoteForm({ noteId }: { noteId: number }) {
+  const { isAuthenticated, accountInfo } = useAuth();
   return (
-    <form
-      className="mt-4 mb-48 rounded-3xl bg-slate-50 p-5 shadow-lg"
-      onSubmit={(event) => void handleSubmit(updateNote, onError)(event)}
-    >
-      <fieldset disabled={isLoading || !initialValues} className="min-w-0">
-        <UpdateNotePostForm
-          register={register}
-          control={control}
-          errors={errors}
-          createdAt={initialValues?.createdAt}
-          isLoading={isLoading}
-          isDisabled={!isConnected}
-        />
-      </fieldset>
-    </form>
+    <NoteComposerMessages>
+      <EditAccess
+        key={`${noteId}:${isAuthenticated}:${accountInfo?.stakeKeyBech32}:${sessionGeneration()}`}
+        noteId={noteId}
+      />
+    </NoteComposerMessages>
   );
-};
-
-export default UpdateNoteForm;
+}
+function EditAccess({ noteId }: { noteId: number }) {
+  const t = useTranslations('noteComposer');
+  const { isAuthenticated, isAuthenticating, requestSignIn } = useAuth();
+  const [note, setNote] = useState<EditableNote | null>(null);
+  const [state, setState] = useState<'loading' | 'unavailable' | 'failed'>(
+    'loading',
+  );
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    const controller = new AbortController();
+    const generation = sessionGeneration();
+    void getEditableNote(
+      String(noteId),
+      AbortSignal.any([controller.signal, AbortSignal.timeout(9000)]),
+    )
+      .then((loaded) => {
+        if (!controller.signal.aborted && generation === sessionGeneration())
+          setNote(loaded);
+      })
+      .catch((error: unknown) => {
+        if (controller.signal.aborted || generation !== sessionGeneration())
+          return;
+        const status = (error as { response?: { status: number } })?.response
+          ?.status;
+        setState(
+          status && [401, 403, 404].includes(status) ? 'unavailable' : 'failed',
+        );
+      });
+    return () => controller.abort();
+  }, [noteId, isAuthenticated, attempt]);
+  if (isAuthenticating) return <p role="status">{t('checking')}</p>;
+  if (!isAuthenticated)
+    return (
+      <StatePanel
+        headingLevel={2}
+        title={t('signIn')}
+        actions={[
+          {
+            children: t('signIn'),
+            onClick: () => requestSignIn({ kind: 'write-note' }),
+          },
+        ]}
+      >
+        {t('signedOut')}
+      </StatePanel>
+    );
+  if (note)
+    return (
+      <NoteComposer
+        key={`${note.id}:${note.version}`}
+        targetId={note.author.voterId || String(note.author.drepId)}
+        edit={note}
+      />
+    );
+  if (state === 'loading') return <p role="status">{t('checking')}</p>;
+  return (
+    <StatePanel
+      headingLevel={2}
+      title={t(state === 'failed' ? 'editHeading' : 'notAvailable')}
+      actions={
+        state === 'failed'
+          ? [
+              {
+                children: t('retry'),
+                onClick: () => {
+                  setState('loading');
+                  setAttempt((n) => n + 1);
+                },
+              },
+            ]
+          : [{ children: t('back'), href: '/dreps/notes' }]
+      }
+    >
+      {t(state === 'failed' ? 'loadFailed' : 'notAvailableBody')}
+    </StatePanel>
+  );
+}
