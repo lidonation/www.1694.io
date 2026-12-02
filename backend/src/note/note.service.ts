@@ -14,6 +14,9 @@ import { CommentRepository } from 'src/repository/voltaire/comment.repository';
 import { NoteRepository } from 'src/repository/voltaire/note.repository';
 import { ReactionRepository } from 'src/repository/voltaire/reactions.repository';
 
+import type { GetAllNotesQuery } from './note.schemas';
+import type { GlobalNotesResponse } from './global-notes.contract';
+
 @Injectable()
 export class NoteService {
   constructor(
@@ -77,34 +80,15 @@ export class NoteService {
 
   async getAllNotes(
     sessionStakeKey?: string,
-    currentNote?: number,
-    request?: string,
-  ) {
+    query: GetAllNotesQuery = {},
+  ): Promise<GlobalNotesResponse> {
     const reader = await this.resolveReader(sessionStakeKey);
     const page = await this.noteRepository.getNotesWithVisibility(
       reader,
-      currentNote,
-      request,
+      query,
+      sessionStakeKey,
     );
-    const notes = await Promise.all(
-      page.notes.map(async (note) => ({
-        ...note,
-        reactions: await this.reactionsRepository.findByParent(
-          note.note_id,
-          'note',
-        ),
-        comments:
-          await this.commentRepository.getCommentsWithReactionsAndReplies(
-            note.note_id,
-            'note',
-          ),
-      })),
-    );
-    return {
-      ...page,
-      notes,
-      delegationCheckFailed: reader.delegationCheckFailed,
-    };
+    return { ...page, delegationCheckFailed: reader.delegationCheckFailed };
   }
 
   async getSingleNote(

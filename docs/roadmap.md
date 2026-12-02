@@ -1,5 +1,7 @@
 # Project Roadmap
 
+- **Global Notes summaries (#407)**: Session-filtered typed cards, readable totals, ten-note numbered/cursor pages and bounded child counts implemented for release review. Page restoration uses bounded requests; #408/#409 own the new reader UI/lifecycle and #410 retains native/visual/locale checks. No deployment. See [delivery record](implementation/407-global-notes-api.md).
+
 - **Profile localization preparation (#317)**: Six draft Phase 7 catalogs, ICU/error coverage, source-language boundaries and localized profile/voter metadata. Includes merged #315 hosting; native-speaker review, final #316 submission inventory and full running-state acceptance remain pending. Not deployed. See [localization contract](implementation/317-profile-localization.md).
 
 This document tracks the iterative loops of Spec-Driven Development for the 1694.io platform.

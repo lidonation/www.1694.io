@@ -1,8 +1,5 @@
 import { deleteNote } from 'src/note/note-deleter';
-import {
-  uploadReceipts,
-  uploadReceiptsByText,
-} from '../../attachment/upload-bindings';
+import { uploadReceipts } from '../../attachment/upload-bindings';
 import { writeNote } from 'src/note/note-writer';
 import type { createNoteDto, UpdateNoteDto } from 'src/dto';
 import type { Signature } from 'src/entities/signatures.entity';
@@ -12,6 +9,13 @@ import type {
   ProfileNotesPage,
   ProfileNotesQuery,
 } from 'src/note/profile-notes.contract';
+import { GLOBAL_NOTES_SQL } from 'src/note/global-notes.sql';
+import {
+  GLOBAL_NOTES_PAGE_SIZE,
+  type GlobalNotesPage,
+} from 'src/note/global-notes.contract';
+import { authorImageUrl } from 'src/note/author-image-url';
+import type { GetAllNotesQuery } from 'src/note/note.schemas';
 import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { Note } from 'src/entities/note.entity';
@@ -73,10 +77,6 @@ export class NoteRepository extends Repository<Note> {
     return this.createQueryBuilder('note').where(sql, parameters);
   }
 
-  private authorQuery() {
-    return this.createQueryBuilder('note').addSelect(noteAuthorSql, 'author');
-  }
-
   async getProfileNotes(
     drepId: number,
     reader: NoteReader,
@@ -119,40 +119,49 @@ export class NoteRepository extends Repository<Note> {
 
   async getNotesWithVisibility(
     reader: NoteReader,
-    currentNote?: number,
-    request?: string,
-  ) {
-    const { sql, parameters } = noteVisibilityPredicate(reader);
-    const query = this.authorQuery().where(sql, parameters);
-    if (currentNote !== undefined) {
-      const comparison = request === 'after' ? '>' : '<';
-      const cursorReadable = noteVisibilityPredicate(reader, 'cursor').sql;
-      query.andWhere(
-        `(note."createdAt",note.id) ${comparison}
-        (SELECT cursor."createdAt",cursor.id FROM note cursor WHERE cursor.id=:currentNote AND cursor."deletedAt" IS NULL AND ${cursorReadable})`,
-        { currentNote },
-      );
-    }
-    // Newer pages take the nearest ten, then restore newest-first order.
-    const direction =
-      currentNote !== undefined && request === 'after' ? 'ASC' : 'DESC';
-    const [total, notes] = await Promise.all([
-      this.readableQuery(reader).getCount(),
-      query
-        .orderBy('note.createdAt', direction)
-        .addOrderBy('note.id', direction)
-        .limit(10)
-        .getRawMany(),
+    query: GetAllNotesQuery = {},
+    viewerStakeKey?: string,
+  ): Promise<GlobalNotesPage> {
+    const page =
+      query.currentNoteCursor === undefined ? (query.page ?? 1) : null;
+    const visible = this.readableQuery(reader).select([
+      'note.id AS id',
+      'note."drepId" AS "drepId"',
+      'note.visibility AS visibility',
+      'COALESCE(note."publishedAt",note."createdAt") AS published',
     ]);
-    const uploads = await uploadReceiptsByText(
-      this.dataSource.manager,
-      notes.map((note) => Number(note.note_id)),
-      'note',
+    const sql = GLOBAL_NOTES_SQL.replace(':visibleQuery', () =>
+      visible.getQuery(),
     );
-    for (const note of notes)
-      note.uploads = uploads.get(Number(note.note_id)) ?? [];
-    if (direction === 'ASC') notes.reverse();
-    return { notes, total };
+    const [statement, parameters] =
+      this.dataSource.driver.escapeQueryWithParameters(sql, {
+        ...visible.getParameters(),
+        viewerStakeKey: viewerStakeKey ?? null,
+        cursor: query.currentNoteCursor ?? null,
+        newer:
+          query.currentNoteCursor !== undefined && query.request === 'after',
+        pageSize: GLOBAL_NOTES_PAGE_SIZE,
+        offset: page === null ? 0 : (page - 1) * GLOBAL_NOTES_PAGE_SIZE,
+      });
+    const [row] = await this.dataSource.query<
+      {
+        result: Pick<
+          GlobalNotesPage,
+          'notes' | 'total' | 'hasMore' | 'nextCursor'
+        >;
+      }[]
+    >(statement, parameters);
+    const result = row.result;
+    for (const note of result.notes) {
+      note.excerpt = noteExcerpt(note.excerpt);
+      note.author.imageUrl = authorImageUrl(note.author.imageUrl);
+    }
+    return {
+      ...result,
+      page,
+      pageSize: GLOBAL_NOTES_PAGE_SIZE,
+      totalPages: Math.ceil(result.total / GLOBAL_NOTES_PAGE_SIZE),
+    };
   }
 
   async findReadTarget(id: number) {

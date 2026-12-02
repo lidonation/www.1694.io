@@ -57,21 +57,30 @@ describe('NoteController request validation', () => {
         )
         .expect(200);
       expect(voterService.getAdaHolderCurrentDelegation).not.toHaveBeenCalled();
-      expect(noteService.getAllNotes).toHaveBeenCalledWith(
-        undefined,
-        12,
-        undefined,
-      );
+      expect(noteService.getAllNotes).toHaveBeenCalledWith(undefined, {
+        currentNoteCursor: 12,
+      });
     });
     it('works with no query at all', async () => {
       await http().get('/notes/all').expect(200);
-      expect(noteService.getAllNotes).toHaveBeenCalledWith(
-        undefined,
-        undefined,
-        undefined,
-      );
+      expect(noteService.getAllNotes).toHaveBeenCalledWith(undefined, {});
     });
 
+    it.each(['0', '-1', '1.5', 'abc', '2147483648', '1e2', ''])(
+      'rejects invalid page %s',
+      async (page) => {
+        await http().get('/notes/all').query({ page }).expect(400);
+        expect(noteService.getAllNotes).not.toHaveBeenCalled();
+      },
+    );
+    it('validates numbered pages and rejects mixed or repeated paging', async () => {
+      await http().get('/notes/all?page=3&stakeKey=owner').expect(200);
+      expect(noteService.getAllNotes).toHaveBeenCalledWith(undefined, {
+        page: 3,
+      });
+      await http().get('/notes/all?page=1&page=2').expect(400);
+      await http().get('/notes/all?page=2&currentNoteCursor=1').expect(400);
+    });
     it('rejects a non-numeric cursor', async () => {
       const res = await http()
         .get('/notes/all')
