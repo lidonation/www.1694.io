@@ -34,6 +34,18 @@ export function resolveActionId(input: string): string {
   }
 }
 
+/** CIP-129 ID for a resolved `<tx hash>#<index>` reference. */
+export function canonicalActionId(ref: string): string {
+  const [txHash, index] = ref.split('#');
+  return bech32.encode(
+    'gov_action',
+    bech32.toWords(
+      Buffer.concat([Buffer.from(txHash, 'hex'), Buffer.from([Number(index)])]),
+    ),
+    128,
+  );
+}
+
 @Injectable()
 export class ProposalVotesService {
   constructor(
@@ -58,17 +70,7 @@ export class ProposalVotesService {
     );
     if (!action) throw new NotFoundException('Governance action not found');
     const id = action.id;
-    const [txHash, index] = resolvedId.split('#');
-    const canonicalId = bech32.encode(
-      'gov_action',
-      bech32.toWords(
-        Buffer.concat([
-          Buffer.from(txHash, 'hex'),
-          Buffer.from([Number(index)]),
-        ]),
-      ),
-      128,
-    );
+    const canonicalId = canonicalActionId(resolvedId);
     const closures = [
       action.ratified_epoch,
       action.dropped_epoch,
