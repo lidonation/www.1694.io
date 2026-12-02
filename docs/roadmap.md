@@ -197,3 +197,9 @@ drafts, restore/discard, privacy status, storage-aware leave warnings and sessio
 recovery. Reuses profile persistence and the shared navigation guard. Local
 verification and remaining acceptance are recorded in
 [the implementation record](implementation/350-note-device-drafts.md). No deployment.
+
+### Budget close snapshots (#373)
+
+- Draft implementation: immutable close capture and poll result storage, final/pending readers and durable queue publication.
+- Production blocked on a verified coordinated upstream close producer, complete poll membership and close-time power provenance. Historical Intersect 2025 stays pending.
+- [Implementation and recovery rules](implementation/373-budget-snapshots.md).
