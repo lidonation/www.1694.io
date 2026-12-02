@@ -1,11 +1,27 @@
 import { z } from 'zod';
-import { nonNegativeIntLike, numericIdString } from 'src/common/validation';
+import { numericIdString } from 'src/common/validation';
 
 /** Caller identities (including legacy bracket keys) are stripped, never trusted. */
-export const getAllNotesQuerySchema = z.object({
-  currentNoteCursor: nonNegativeIntLike.optional(),
-  request: z.enum(['before', 'after']).optional(),
-});
+const positiveInt4Query = z
+  .string()
+  .regex(/^[1-9]\d{0,9}$/)
+  .transform(Number)
+  .pipe(z.number().int().max(2147483647));
+export const getAllNotesQuerySchema = z
+  .object({
+    page: positiveInt4Query.optional(),
+    currentNoteCursor: positiveInt4Query.optional(),
+    request: z.enum(['before', 'after']).optional(),
+  })
+  .refine(
+    (value) =>
+      value.page === undefined ||
+      (value.currentNoteCursor === undefined && value.request === undefined),
+    {
+      path: ['page'],
+      message: 'Choose numbered or cursor paging, not both.',
+    },
+  );
 
 export type GetAllNotesQuery = z.output<typeof getAllNotesQuerySchema>;
 

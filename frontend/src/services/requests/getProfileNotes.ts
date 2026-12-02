@@ -25,6 +25,8 @@ const card = z.object({
   reactions,
   responseCount: count,
 });
+export const profileNoteCardSchema = card;
+
 const numbers = z.object({
   total: count,
   months: z

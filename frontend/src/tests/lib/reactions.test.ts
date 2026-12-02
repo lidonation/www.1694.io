@@ -21,3 +21,18 @@ test('treats missing reactions as all zero', () => {
     counts: { like: 0, thumbsup: 0, thumbsdown: 0, rocket: 0 },
   });
 });
+
+test('reads bounded count rows and viewer flags without inventing voter identities', () => {
+  expect(
+    summarizeReactions(
+      [
+        { type: 'like', count: 200000, mine: true },
+        { type: 'rocket', count: 2, mine: false },
+      ],
+      'me',
+    ),
+  ).toEqual({
+    counts: { like: 200000, thumbsup: 0, thumbsdown: 0, rocket: 2 },
+    mine: { like: true },
+  });
+});

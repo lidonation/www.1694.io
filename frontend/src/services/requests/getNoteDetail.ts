@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { uploadReceiptSchema as upload } from './uploadReceiptSchema';
 import { endSession, sessionGeneration } from '@/auth/sessionState';
 import { urls } from '@/constants/urls';
 import { isUploadAddress } from '../../../../backend/src/attachment/upload-contract';
@@ -6,22 +7,6 @@ import { isUploadAddress } from '../../../../backend/src/attachment/upload-contr
 const author = z.object({
   drepId: z.int().positive(),
   voterId: z.string().nullable(),
-});
-const upload = z.object({
-  id: z.int().positive(),
-  publicId: z.string().uuid(),
-  name: z.string(),
-  url: z.string(),
-  mediaType: z.enum([
-    'image/png',
-    'image/jpeg',
-    'image/gif',
-    'image/webp',
-    'application/pdf',
-  ]),
-  sizeBytes: z.int().nonnegative(),
-  caption: z.string().optional(),
-  legacyUrl: z.string().optional(),
 });
 const note = z.object({
   id: z.int().positive(),

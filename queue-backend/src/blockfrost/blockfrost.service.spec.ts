@@ -64,6 +64,7 @@ describe('Cardano gateway routing', () => {
     ['getTransaction', ['hash'], '/txs/hash'],
     ['getTransactionCbor', ['hash'], '/txs/hash/cbor'],
     ['getBlock', ['block'], '/blocks/block'],
+    ['getPoolMetadata', ['pool1'], '/pools/pool1/metadata'],
   ] as const)(
     'routes %s through the authenticated gateway without changing its response',
     async (method, args, endpoint) => {
@@ -465,4 +466,24 @@ describe('Cluster IPFS gateway', () => {
       );
     },
   );
+});
+
+describe('pool metadata absence', () => {
+  it('returns null for a genuine 404, never for a provider deferral', async () => {
+    const { service, http } = setup();
+    http.get.mockReturnValueOnce(
+      throwError(() => ({
+        response: { status: 404, data: { message: 'not found' } },
+      })),
+    );
+    await expect(service.getPoolMetadata('pool')).resolves.toBeNull();
+    http.get.mockReturnValue(
+      throwError(() => ({
+        response: { status: 429, data: { message: 'limited' } },
+      })),
+    );
+    await expect(service.getPoolMetadata('pool')).rejects.toBeInstanceOf(
+      ProviderDeferred,
+    );
+  });
 });

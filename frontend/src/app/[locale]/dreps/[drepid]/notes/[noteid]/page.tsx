@@ -9,6 +9,7 @@ import {
 } from '@/lib/noteDetailPage';
 import profileNotes from '../../../../../../../messages/profile-notes.en.json';
 import noteDetail from '../../../../../../../messages/note-detail.en.json';
+import noteResponses from '../../../../../../../messages/note-responses.en.json';
 export const dynamic = 'force-dynamic';
 type Props = { params: NoteRouteParams };
 export async function generateMetadata({ params }: Props) {
@@ -22,7 +23,9 @@ export default async function NoteDetailPage({ params }: Props) {
   if (!isLocale(locale)) notFound();
   const result = await loadNoteDetailPage(drepid, noteid);
   return (
-    <ScopedMessagesProvider messages={{ noteDetail, profileNotes }}>
+    <ScopedMessagesProvider
+      messages={{ noteDetail, noteResponses, profileNotes }}
+    >
       <NoteDetail noteId={noteid} {...result} />
     </ScopedMessagesProvider>
   );

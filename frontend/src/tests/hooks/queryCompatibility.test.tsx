@@ -94,7 +94,18 @@ test('an enabled query reports loading until its first result arrives', async ()
 
 test('note pagination retains the previous batch until the next batch resolves', async () => {
   const { wrapper } = harness();
-  const first = [{ note_id: 3 }];
+  const first: Awaited<ReturnType<typeof getNotes>> = [
+    {
+      note_id: 3,
+      note_title: 'Public',
+      note_content: 'Excerpt',
+      note_note_tag: '',
+      note_createdAt: '2026-01-01T00:00:00.000Z',
+      note_editedAt: null,
+      responseCount: 0,
+      reactions: [],
+    },
+  ];
   let resolveNext: (value: unknown) => void = () => {};
   vi.mocked(getNotes)
     .mockResolvedValueOnce(first)

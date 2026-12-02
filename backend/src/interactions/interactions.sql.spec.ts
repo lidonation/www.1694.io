@@ -97,6 +97,42 @@ describe.skipIf(!process.env.INTERACTIONS_TEST_DATABASE_URL)(
         await admin.destroy();
       }
     });
+    it('hydrates authoritative author and live completed profile claims for roots and replies', async () => {
+      const root = await add(1, 'note', 'Author response', 'stake1');
+      await add(root.id, 'comment', 'Reader reply', 'stake2');
+      const page = await service.comments(1, 'note', 'stake3');
+      expect(page.comments[0]).toMatchObject({
+        identity: {
+          isAuthor: true,
+          claimedProfile: { id: 1, voterId: 'voter1' },
+        },
+      });
+      expect(page.comments[0].comments[0]).toMatchObject({
+        identity: { isAuthor: false, claimedProfile: null },
+      });
+      await db.query(
+        `UPDATE signature SET "drepId"=2,"voterId"='uncompleted' WHERE "stakeKey"='stake2'`,
+      );
+      let changed = await service.comments(1, 'note');
+      expect(changed.comments[0].comments[0]).toMatchObject({
+        identity: { claimedProfile: null },
+      });
+      await db.query(
+        `UPDATE signature SET drep_bech32='drep2' WHERE "stakeKey"='stake2'`,
+      );
+      changed = await service.comments(1, 'note');
+      expect(changed.comments[0].comments[0]).toMatchObject({
+        identity: {
+          isAuthor: false,
+          claimedProfile: { id: 2, voterId: 'uncompleted' },
+        },
+      });
+      await db.query(`UPDATE drep SET "deletedAt"=now() WHERE id=2`);
+      changed = await service.comments(1, 'note');
+      expect(changed.comments[0].comments[0]).toMatchObject({
+        identity: { claimedProfile: null },
+      });
+    });
     it('uses the shared live audience decision including delegation failure', async () => {
       await add(2, 'note', 'private', 'stake2');
       await expect(service.comments(2, 'note', 'stake3')).rejects.toMatchObject(
@@ -159,6 +195,20 @@ describe.skipIf(!process.env.INTERACTIONS_TEST_DATABASE_URL)(
       await service.removeComment(1, 'note', top.id, 'stake1');
       expect(await rows('SELECT * FROM comment')).toEqual([]);
       expect(await rows('SELECT * FROM reaction')).toEqual([]);
+    });
+    it('removes an own reply only through its own stored parent route', async () => {
+      const top = await add();
+      const reply = await add(top.id, 'comment', 'reply', 'stake2');
+      await expect(
+        service.removeComment(1, 'note', reply.id, 'stake2'),
+      ).rejects.toMatchObject({ status: 404 });
+      await service.removeComment(
+        reply.parentId,
+        reply.parentEntity,
+        reply.id,
+        'stake2',
+      );
+      expect(await rows('SELECT id FROM comment')).toEqual([{ id: top.id }]);
     });
     it('flattens historical deep trees without changing stored parents, counts and pages', async () => {
       const a = await add();
