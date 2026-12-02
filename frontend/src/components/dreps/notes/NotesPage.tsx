@@ -14,7 +14,7 @@ import {
   Skeleton,
 } from '@/components/ui/LoadingPlaceholder';
 import { readGlobalNotesPage } from '@/services/requests/readGlobalNotesPage';
-import type { GlobalNotesResponse } from '@/services/requests/globalNotes.contract';
+import type { ReadableGlobalNotes } from '@/services/requests/globalNotes.contract';
 import { NoteListCard } from './NoteListCard';
 
 const control = cx(
@@ -30,7 +30,7 @@ export function GlobalNotesContent({
   onRetry,
   onSignIn,
 }: {
-  list: GlobalNotesResponse | null;
+  list: ReadableGlobalNotes | null;
   failed: boolean;
   signedIn: boolean;
   ownerConfirmed: boolean;
@@ -79,7 +79,7 @@ export function GlobalNotesContent({
           className="grid list-none grid-cols-1 gap-6 min-[1536px]:grid-cols-2"
         >
           {list.notes.map((note) => {
-            const id = note.author.voterId!;
+            const id = note.author.voterId;
             const authorPath = `/dreps/${encodeURIComponent(id)}/notes`;
             return (
               <li key={note.id} className="min-w-0">
@@ -150,7 +150,7 @@ export function GlobalNotesContent({
 export default function NotesPage({
   opening,
 }: {
-  opening: GlobalNotesResponse | null;
+  opening: ReadableGlobalNotes | null;
 }) {
   const { isAuthenticated, isAuthenticating, accountInfo } = useAuth();
   const generation = sessionGeneration();
@@ -175,16 +175,19 @@ function NotesReader({
   generation,
   ownerConfirmed,
 }: {
-  opening: GlobalNotesResponse | null;
+  opening: ReadableGlobalNotes | null;
   signedIn: boolean;
   generation: number | null;
   ownerConfirmed: boolean;
 }) {
   const { requestSignIn } = useAuth();
-  const [list, setList] = useState(signedIn ? null : opening);
+  // Anonymous readers already have the public first page from the server.
+  const serverPage = signedIn ? null : opening;
+  const [list, setList] = useState(serverPage);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
+    if (serverPage && attempt === 0) return;
     const controller = new AbortController();
     void readGlobalNotesPage(
       signedIn ? 'include' : 'omit',
@@ -202,7 +205,7 @@ function NotesReader({
       },
     );
     return () => controller.abort();
-  }, [signedIn, generation, attempt]);
+  }, [signedIn, generation, attempt, serverPage]);
   const retry = () => {
     setList(null);
     setFailed(false);

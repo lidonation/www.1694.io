@@ -12,7 +12,7 @@ import { createAgent } from '@ui-sdk/react/agent';
 import NotesPage, {
   GlobalNotesContent,
 } from '@/components/dreps/notes/NotesPage';
-import type { GlobalNotesResponse } from '@/services/requests/globalNotes.contract';
+import type { ReadableGlobalNotes } from '@/services/requests/globalNotes.contract';
 import { noteCard } from '../fixtures/profileNotes';
 import en from '../../../messages/en.json';
 import { expectNoAxeViolations } from './ui/helpers';
@@ -40,7 +40,7 @@ vi.mock('@/hooks/useProfileOwnership', () => ({
 vi.mock('@/services/requests/readGlobalNotesPage', () => ({
   readGlobalNotesPage: controls.fetch,
 }));
-export const opening = (): GlobalNotesResponse => ({
+const opening = (): ReadableGlobalNotes => ({
   notes: [7, 6].map((id) => ({
     ...noteCard(id),
     publishedAt: '2026-10-03T00:00:00.000Z',
@@ -196,10 +196,10 @@ test('initial error retries the first page; ownership checking hides Write; old 
   controls.authenticated = true;
   controls.generation = 1;
   controls.ownership = 'checking';
-  let finish: (value: GlobalNotesResponse) => void = () => {};
+  let finish: (value: ReadableGlobalNotes) => void = () => {};
   controls.fetch.mockImplementationOnce(
     () =>
-      new Promise<GlobalNotesResponse>((resolve) => {
+      new Promise<ReadableGlobalNotes>((resolve) => {
         finish = resolve;
       }),
   );
@@ -217,4 +217,15 @@ test('initial error retries the first page; ownership checking hides Write; old 
   await waitFor(() =>
     expect(screen.queryByText('OLD_PRIVATE_TITLE')).not.toBeInTheDocument(),
   );
+});
+
+test('anonymous reader keeps the server-rendered first page without a duplicate browser read', async () => {
+  controls.fetch.mockRejectedValue(new Error('offline'));
+  render(wrap(<NotesPage opening={opening()} />));
+  expect(screen.getByText('Showing 2 of 2')).toBeInTheDocument();
+  await act(async () => {});
+  expect(controls.fetch).not.toHaveBeenCalled();
+  expect(
+    screen.queryByText('We could not load the notes'),
+  ).not.toBeInTheDocument();
 });

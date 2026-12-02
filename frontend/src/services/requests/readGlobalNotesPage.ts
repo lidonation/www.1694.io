@@ -1,13 +1,15 @@
 import { urls } from '@/constants/urls';
 import {
+  GLOBAL_NOTES_PAGE_SIZE,
   globalNotesResponse,
   type GlobalNotesResponse,
+  type ReadableGlobalNotes,
 } from './globalNotes.contract';
 
 export async function readGlobalNotesPage(
   credentials: 'omit' | 'include',
   signal?: AbortSignal,
-): Promise<GlobalNotesResponse> {
+): Promise<ReadableGlobalNotes> {
   const response = await fetch(
     `${urls.baseServerUrl.replace(/\/$/, '')}/notes/all?page=1`,
     {
@@ -20,18 +22,25 @@ export async function readGlobalNotesPage(
   );
   if (!response.ok) throw new Error('Notes unavailable');
   const result = globalNotesResponse.parse(await response.json());
+  const { notes } = result;
   if (
+    !notes.every(hasCanonicalAuthor) ||
     result.page !== 1 ||
-    result.totalPages !== Math.ceil(result.total / 10) ||
-    result.notes.length !== Math.min(10, result.total) ||
-    new Set(result.notes.map(({ id }) => id)).size !== result.notes.length ||
-    result.notes.some(
-      (note) =>
-        !note.author.voterId?.trim() ||
-        (credentials === 'omit' &&
-          (note.sharing !== 'everyone' || note.viewerReactions.length > 0)),
-    )
+    result.totalPages !== Math.ceil(result.total / GLOBAL_NOTES_PAGE_SIZE) ||
+    notes.length !== Math.min(GLOBAL_NOTES_PAGE_SIZE, result.total) ||
+    new Set(notes.map(({ id }) => id)).size !== notes.length ||
+    (credentials === 'omit' &&
+      notes.some(
+        (note) =>
+          note.sharing !== 'everyone' || note.viewerReactions.length > 0,
+      ))
   )
     throw new Error('Unexpected notes audience or summaries');
-  return result;
+  return { ...result, notes };
+}
+
+function hasCanonicalAuthor(
+  note: GlobalNotesResponse['notes'][number],
+): note is ReadableGlobalNotes['notes'][number] {
+  return !!note.author.voterId?.trim();
 }

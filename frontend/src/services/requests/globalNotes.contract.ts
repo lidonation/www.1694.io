@@ -1,9 +1,14 @@
 import { z } from 'zod';
 import { profileNoteCardSchema } from './getProfileNotes';
 
-const GLOBAL_NOTES_PAGE_SIZE = 10;
+export const GLOBAL_NOTES_PAGE_SIZE = 10;
 export const positivePage = z.int().positive().max(2147483647);
-const reactionType = z.enum(['like', 'thumbsup', 'thumbsdown', 'rocket']);
+export const reactionType = z.enum([
+  'like',
+  'thumbsup',
+  'thumbsdown',
+  'rocket',
+]);
 export const globalNotesResponse = z.object({
   notes: z
     .array(
@@ -32,3 +37,10 @@ export const globalNotesResponse = z.object({
   delegationCheckFailed: z.boolean(),
 });
 export type GlobalNotesResponse = z.infer<typeof globalNotesResponse>;
+
+/** A first page whose every author has the canonical DRep ID used for profile links. */
+export type ReadableGlobalNotes = Omit<GlobalNotesResponse, 'notes'> & {
+  notes: (GlobalNotesResponse['notes'][number] & {
+    author: { voterId: string };
+  })[];
+};

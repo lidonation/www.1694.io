@@ -1,10 +1,11 @@
-import { z } from 'zod';
 import axiosInstance from '../axiosInstance';
-
-import { globalNotesResponse, positivePage } from './globalNotes.contract';
+import {
+  globalNotesResponse,
+  positivePage,
+  reactionType,
+  type GlobalNotesResponse,
+} from './globalNotes.contract';
 export type { GlobalNotesResponse } from './globalNotes.contract';
-import type { GlobalNotesResponse } from './globalNotes.contract';
-const reactionType = z.enum(['like', 'thumbsup', 'thumbsdown', 'rocket']);
 
 /** Restore pages 1..min(n,totalPages); each response remains at most ten summaries. */
 export async function getGlobalNotes(

@@ -6,7 +6,6 @@ function fixture(mode: string) {
 describe('Global Notes first-page presentation', () => {
   beforeEach(() => {
     fixture('public');
-    cy.intercept('GET', '**/notes/all?page=1').as('firstPage');
   });
   for (const width of [375, 768, 1280, 1536]) {
     for (const theme of ['light', 'dark']) {
@@ -85,7 +84,6 @@ describe('Global Notes first-page presentation', () => {
   it('uses localized labels without changing author content, and opens sign-in in place', () => {
     cy.viewport(375, 900);
     cy.visit('/de/dreps/notes');
-    cy.wait('@firstPage');
     cy.get(`${root} h1`).should('have.text', 'Notizen');
     cy.get(`${root} article a`)
       .first()
@@ -93,7 +91,6 @@ describe('Global Notes first-page presentation', () => {
       .and('match', /^\/de\/dreps\/.+\/notes$/);
     cy.contains(root, 'Ada Lovelace').should('be.visible');
     cy.visit('/en/dreps/notes');
-    cy.wait('@firstPage');
     cy.contains(`${root} button`, 'Sign in').click();
     cy.get('dialog[open], [role="dialog"]').should('be.visible');
     cy.location('pathname').should('eq', '/en/dreps/notes');
