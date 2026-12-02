@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { proposalListSchema } from '../actions-proposals/proposal-list.contract';
 
 const text = z.string().trim().min(1);
 const slug = text.regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
@@ -85,6 +86,7 @@ export const groupSchema = z.object({
 });
 export const cycleSchema = z
   .object({
+    proposalList: proposalListSchema.optional(),
     groupSlug: slug,
     slug,
     label: text,
@@ -178,6 +180,34 @@ export const catalogueSchema = z
           code: 'custom',
           message: `Missing mandate action for ${c.slug}`,
         });
+    }
+    for (const c of data.cycles) {
+      if (!c.proposalList) continue;
+      unique(
+        c.proposalList.rows.map((r) => r.id),
+        'proposal row id',
+      );
+      for (const row of c.proposalList.rows) {
+        for (const key of row.reachedSteps)
+          if (!c.steps.some((step) => step.key === key))
+            ctx.addIssue({
+              code: 'custom',
+              message: `Unknown step ${key} for ${c.slug}`,
+            });
+        if (row.action && !c.actions.some((a) => a.id === row.action.id))
+          ctx.addIssue({
+            code: 'custom',
+            message: `Unknown action ${row.action.id} for ${c.slug}`,
+          });
+        if (
+          row.kind === 'award' &&
+          (row.action || !row.recipientAddress || !row.distributionTransaction)
+        )
+          ctx.addIssue({
+            code: 'custom',
+            message: `Award ${row.id} requires a recipient and distribution transaction, not its own action`,
+          });
+      }
     }
     for (const c of data.cycles)
       for (const action of c.actions) {

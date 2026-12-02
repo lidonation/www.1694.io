@@ -1,0 +1,297 @@
+import {
+  BadRequestException,
+  Injectable,
+  ServiceUnavailableException,
+} from '@nestjs/common';
+import { FundingGroupsService } from '../funding-groups/funding-groups.service';
+import {
+  proposalListSchema,
+  type ProposalFigure,
+} from './proposal-list.contract';
+
+const sharedKeys = new Set([
+  'group',
+  'cycle',
+  'search',
+  'sort',
+  'order',
+  'page',
+  'onchain',
+]);
+type Query = Record<string, unknown>;
+
+@Injectable()
+export class CycleProposalsService {
+  constructor(private readonly groups: FundingGroupsService) {}
+
+  private async resolve(query: Query) {
+    const menu = await this.groups.findAll();
+    const requestedGroup =
+      typeof query.group === 'string' ? query.group : 'intersect';
+    const group =
+      menu.find((g) => g.slug === requestedGroup) ??
+      menu.find((g) => g.slug === 'intersect');
+    if (!group)
+      throw new ServiceUnavailableException(
+        'Default funding group is not configured.',
+      );
+    const corrections: { group?: string; cycle?: string } = {};
+    if (group.slug !== requestedGroup) corrections.group = requestedGroup;
+    const requestedCycle =
+      typeof query.cycle === 'string' ? query.cycle : undefined;
+    const selected =
+      !corrections.group &&
+      requestedCycle &&
+      group.cycles.some((c) => c.slug === requestedCycle)
+        ? requestedCycle
+        : group.defaultCycle;
+    if (requestedCycle && requestedCycle !== selected)
+      corrections.cycle = requestedCycle;
+    if (!selected) return { group, cycle: null, corrections };
+    const record = await this.groups.findCycle(group.slug, selected);
+    return { ...record, corrections };
+  }
+
+  private async select(query: Query) {
+    const scope = await this.resolve(query);
+    const allowed = new Set(scope.group.filters.map((f) => f.key));
+    const droppedFilters = Object.keys(query).filter(
+      (key) =>
+        !sharedKeys.has(key) && !allowed.has(key) && query[key] !== undefined,
+    );
+    const sort = typeof query.sort === 'string' ? query.sort : 'updatedAt';
+    if (
+      ['pollYesShare', 'pollResponses'].includes(sort) &&
+      scope.group.mechanism.kind !== 'drep-poll'
+    )
+      throw new BadRequestException(
+        'Poll-dependent sorting is available only for DRep-poll groups.',
+      );
+    const payload = scope.cycle?.proposalList;
+    if (scope.cycle && !payload)
+      throw new ServiceUnavailableException({
+        code: 'cycle_list_not_imported',
+        group: scope.group.slug,
+        cycle: scope.cycle.slug,
+        message: 'This cycle proposal list has not been imported.',
+      });
+    const parsed = payload ? proposalListSchema.safeParse(payload) : null;
+    if (parsed && !parsed.success)
+      throw new ServiceUnavailableException(
+        'The cycle proposal snapshot is invalid.',
+      );
+    const list = parsed?.success ? parsed.data : null;
+    const rows = (list?.rows ?? []).map((row) => {
+      if (
+        row.action &&
+        !scope.cycle?.actions.some((a) => a.id === row.action.id)
+      )
+        throw new ServiceUnavailableException(
+          'A proposal references an action outside this cycle.',
+        );
+      const reached = scope.cycle?.steps
+        .filter((s) => row.reachedSteps.includes(s.key))
+        .sort((a, b) => b.position - a.position);
+      if (
+        !reached?.length ||
+        row.reachedSteps.some(
+          (key) => !scope.cycle?.steps.some((s) => s.key === key),
+        )
+      )
+        throw new ServiceUnavailableException(
+          'A proposal references an unknown cycle step.',
+        );
+      return {
+        ...row,
+        group: scope.group.slug,
+        cycle: scope.cycle.slug,
+        status: {
+          key: reached[0].key,
+          label: reached[0].label,
+          ...row.statusEvidence,
+        },
+        action: row.action
+          ? {
+              ...row.action,
+              shortId: `${row.action.id.slice(0, 8)}…${row.action.id.slice(-5)}`,
+            }
+          : null,
+      };
+    });
+    const cycleTotals = {
+      onchain: rows.filter((r) => r.action !== null).length,
+      submittedNotImported: list?.submittedNotImported ?? {
+        availability: 'not imported' as const,
+        reason: 'No cycle proposal record has been imported.',
+      },
+    };
+    const search = (
+      typeof query.search === 'string' ? query.search : ''
+    ).toLocaleLowerCase();
+    const filtered = rows.filter((row) => {
+      if (
+        search &&
+        !`${row.title}\n${row.vendor?.value ?? ''}\n${row.recipientAddress ?? ''}`
+          .toLocaleLowerCase()
+          .includes(search)
+      )
+        return false;
+      if (query.onchain === 'linked' && !row.action) return false;
+      if (query.onchain === 'not-linked' && row.action) return false;
+      return [...allowed].every((key) => {
+        const values =
+          typeof query[key] === 'string'
+            ? query[key].split(',').filter(Boolean)
+            : [];
+        return (
+          !values.length ||
+          values.some((value) => row.filters[key]?.includes(value))
+        );
+      });
+    });
+    const direction = query.order === 'asc' ? 1 : -1;
+    const sortValue = (row: (typeof rows)[number]): string | number | null => {
+      if (sort === 'budget')
+        return 'value' in row.requested ? row.requested.value : null;
+      if (sort === 'alphabetical') return row.title;
+      if (sort === 'conversationRate') return row.commentsCount ?? null;
+      if (sort === 'pollYesShare') return row.poll?.yesShare ?? null;
+      if (sort === 'pollResponses') return row.poll?.responses ?? null;
+      return row.updatedAt;
+    };
+    filtered.sort((a, b) => {
+      const x = sortValue(a),
+        y = sortValue(b);
+      if (x === null || y === null) {
+        if (x === y) return a.id.localeCompare(b.id);
+        return x === null ? 1 : -1;
+      }
+      const compare =
+        typeof x === 'number' && typeof y === 'number'
+          ? x - y
+          : String(x).localeCompare(String(y), 'en');
+      return compare * direction || a.id.localeCompare(b.id);
+    });
+    return { scope, list, rows: filtered, cycleTotals, droppedFilters };
+  }
+
+  async findAll(query: Query) {
+    const { scope, list, rows, cycleTotals, droppedFilters } =
+      await this.select(query);
+    const page = typeof query.page === 'number' ? query.page : 1;
+    return {
+      group: scope.group.slug,
+      cycle: scope.cycle?.slug ?? null,
+      corrections: scope.corrections,
+      droppedFilters,
+      groupName: scope.group.name,
+      cycleLabel: scope.cycle?.label ?? null,
+      recordState: scope.cycle ? 'imported' : 'no-cycle',
+      readAt: list?.readAt ?? null,
+      data: rows.slice((page - 1) * 12, page * 12),
+      total: rows.length,
+      current_page: page,
+      per_page: 12,
+      last_page: Math.max(1, Math.ceil(rows.length / 12)),
+      cycleTotals,
+    };
+  }
+
+  async getFreshness(query: Query) {
+    const { group, cycle } = await this.resolve(query);
+    const final = cycle?.state === 'closed';
+    return {
+      group: group.slug,
+      cycle: cycle?.slug ?? null,
+      final,
+      stale: cycle?.state === 'open' && cycle.stale,
+      basis: final ? 'final-snapshot' : 'manual-cycle-flag',
+      readAt: cycle?.proposalList?.readAt ?? null,
+    };
+  }
+
+  async download(query: Query) {
+    const { scope, rows } = await this.select(query);
+    const cell = (value: string | number | null | undefined) => {
+      let text = String(value ?? '');
+      if (/^[\s\p{Cc}]*[=+@-]/u.test(text)) text = `'${text}`;
+      return `"${text.replaceAll('"', '""')}"`;
+    };
+    const figure = (primary: ProposalFigure, report?: ProposalFigure) => {
+      let chosen = primary;
+      if (primary.availability !== 'measured') {
+        if (report?.availability === 'measured') chosen = report;
+        else if (!('value' in primary) && report && 'value' in report)
+          chosen = report;
+      }
+      return 'value' in chosen
+        ? [
+            chosen.value,
+            chosen.availability,
+            chosen.source.name,
+            chosen.source.url,
+            chosen.source.readAt,
+            chosen.mark,
+            chosen.note,
+          ]
+        : [
+            chosen.availability,
+            chosen.availability,
+            '',
+            '',
+            '',
+            '',
+            chosen.reason,
+          ];
+    };
+    const header = [
+      'group',
+      'cycle',
+      'id',
+      'kind',
+      'title',
+      'vendor',
+      'status',
+      'action_id',
+      'action_type',
+      'action_status',
+      'drep_yes_share',
+      'recipient_address',
+      'distribution_transaction',
+      ...['requested', 'awarded', 'paid'].flatMap((key) => [
+        key,
+        `${key}_availability`,
+        `${key}_source`,
+        `${key}_source_url`,
+        `${key}_read_at`,
+        `${key}_mark`,
+        `${key}_note`,
+      ]),
+    ];
+    const lines = rows.map((row) => [
+      scope.group.slug,
+      scope.cycle?.slug,
+      row.id,
+      row.kind,
+      row.title,
+      row.vendor?.value ?? 'not imported',
+      row.status.label,
+      row.action?.id,
+      row.action?.type,
+      row.action?.status,
+      row.action?.drepYesShare,
+      row.recipientAddress,
+      row.distributionTransaction,
+      ...figure(row.requested, row.reportedFigures?.requested),
+      ...figure(row.awarded, row.reportedFigures?.awarded),
+      ...figure(row.paid, row.reportedFigures?.paid),
+    ]);
+    return {
+      filename: `proposals-${scope.group.slug}-${scope.cycle?.slug ?? 'no-cycle'}.csv`,
+      csv:
+        [header, ...lines]
+          .map((line) => line.map(cell).join(','))
+          .join('\r\n') + '\r\n',
+    };
+  }
+}
