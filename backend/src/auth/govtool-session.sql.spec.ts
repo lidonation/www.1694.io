@@ -1,3 +1,8 @@
+import type { RegistryPoll } from '../actions-proposals/budget-registry.contract';
+import { BudgetInteractionService } from '../actions-proposals/budget-interaction.service';
+import { BUDGET_CYCLE_CONTEXT } from '../actions-proposals/budget-interaction.contract';
+import { BUDGET_POLL_REGISTRY } from '../actions-proposals/budget-registry.contract';
+import type { FactoryProvider } from '@nestjs/common';
 import { GovtoolSessions1796161000000 } from '../migrations/1796161000000-GovtoolSessions';
 import { Test } from '@nestjs/testing';
 import { getDataSourceToken } from '@nestjs/typeorm';
@@ -5,6 +10,8 @@ import requestHttp from 'supertest';
 import { GovtoolController } from './govtool.controller';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { SESSION_COOKIE } from './session-cookie';
+import { ActionsProposalsController } from '../actions-proposals/actions-proposals.controller';
+import { ActionsProposalsService } from '../actions-proposals/actions-proposals.service';
 import { BUDGET_SESSION_CONTEXT } from '../actions-proposals/budget-interaction.contract';
 import { GovtoolModule } from './govtool.module';
 import { AuthController } from './auth.controller';
@@ -316,6 +323,24 @@ describe.skipIf(!url)(
       });
       expect(request).not.toHaveBeenCalled();
     });
+    it('budget session resolution does not refresh before later local refusals', async () => {
+      const s = session();
+      await login(s, stake, Date.now() + 60000);
+      request.mockClear();
+      const before = await db.query(
+        'SELECT encrypted_state FROM govtool_session WHERE id=$1',
+        [s.govtoolSessionId],
+      );
+      const local = await service.resolve(s, false);
+      expect(
+        await db.query(
+          'SELECT encrypted_state FROM govtool_session WHERE id=$1',
+          [s.govtoolSessionId],
+        ),
+      ).toEqual(before);
+      expect(local.govTool?.accessToken).toBeTruthy();
+      expect(request).not.toHaveBeenCalled();
+    });
     it('serializes refresh across instances and keeps rotating credentials on the server', async () => {
       const s = session();
       await login(s, stake, Date.now() + 60000);
@@ -405,6 +430,7 @@ describe.skipIf(!url)(
         PDF_BASE_URL: 'https://govtool.example',
         GOVTOOL_SESSION_ENCRYPTION_KEY: encryption.toString('hex'),
       });
+      const post = vi.fn(() => of({ data: { data: { id: 99 } } }));
       const s = session();
       const cookie = (sessionInfo = s, secret = 'cookie-test-secret') =>
         `${SESSION_COOKIE}=${new JwtService({ secret }).sign({ sub: 1, stakeKey: sessionInfo.stakeKey, jti: sessionInfo.govtoolSessionId, loginMethod: 'hot_wallet', exp: Math.floor(Date.parse(sessionInfo.expiresAt) / 1000) })}`;
@@ -429,33 +455,54 @@ describe.skipIf(!url)(
             )[0],
         }),
       };
+      let localOpen = true;
+      const localPoll: RegistryPoll = {
+        proposalId: '5',
+        pollId: '7',
+        open: true,
+        responses: [],
+      };
       const module = await Test.createTestingModule({
-        controllers: [GovtoolController, AuthController],
+        controllers: [
+          GovtoolController,
+          ActionsProposalsController,
+          AuthController,
+        ],
         providers: [
           GovtoolSessionService,
           JwtStrategy,
+          ActionsProposalsService,
+          BudgetInteractionService,
           {
-            provide: BUDGET_SESSION_CONTEXT,
-            useExisting: GovtoolSessionService,
+            provide: BUDGET_CYCLE_CONTEXT,
+            useValue: { isOpen: async () => localOpen },
           },
+          {
+            provide: BUDGET_POLL_REGISTRY,
+            useValue: {
+              withCurrent: async (
+                _id: string,
+                operation: (
+                  p: unknown,
+                  m: unknown,
+                  begin: () => Promise<void>,
+                ) => unknown,
+              ) => operation(localPoll, db.manager, async () => {}),
+            },
+          },
+          (
+            Reflect.getMetadata('providers', GovtoolModule) as FactoryProvider[]
+          ).find((p) => p.provide === BUDGET_SESSION_CONTEXT),
           { provide: getDataSourceToken(), useValue: dataSource },
           { provide: JwtService, useValue: jwt },
           { provide: ConfigService, useValue: config },
-          { provide: HttpService, useValue: { request } },
+          { provide: HttpService, useValue: { request, post } },
           { provide: AuthService, useValue: {} },
           { provide: ClaimService, useValue: {} },
           { provide: CardanoSignerService, useValue: {} },
         ],
       }).compile();
-      expect(
-        Reflect.getMetadata('providers', GovtoolModule) as unknown[],
-      ).toContainEqual({
-        provide: BUDGET_SESSION_CONTEXT,
-        useExisting: GovtoolSessionService,
-      });
-      expect(module.get(BUDGET_SESSION_CONTEXT)).toBe(
-        module.get(GovtoolSessionService),
-      );
+      expect(module.get(BUDGET_SESSION_CONTEXT)).toHaveProperty('resolve');
       const app = module.createNestApplication({ logger: false });
       await app.init();
       try {
@@ -473,7 +520,8 @@ describe.skipIf(!url)(
           .set('Cookie', cookie())
           .send({ identifier: stake })
           .expect(201);
-        request.mockReturnValueOnce(of({ data: tokens() }));
+        const exchangedTokens = tokens();
+        request.mockReturnValueOnce(of({ data: exchangedTokens }));
         const response = await http()
           .post('/auth/govtool/login')
           .set('Cookie', cookie())
@@ -485,12 +533,92 @@ describe.skipIf(!url)(
           .expect(201);
         expect(JSON.stringify(response.body)).not.toMatch(/jwt|Token|header\./);
         expect(response.headers['cache-control']).toBe('no-store');
-        const context = module.get(BUDGET_SESSION_CONTEXT);
-        expect((await context.resolve(s)).govTool?.accessToken).toBe(token());
-        expect(await context.resolve(session())).toEqual({
-          ownedDrepId: null,
-          govTool: null,
-        });
+        const body = {
+          data: { bd_proposal_id: '5', comment_text: 'private-comment' },
+        };
+        await http()
+          .post('/actions-proposals/5/comments')
+          .set('Cookie', cookie())
+          .set('Authorization', 'Bearer browser-token')
+          .send(body)
+          .expect(201);
+        expect(post).toHaveBeenLastCalledWith(
+          'https://govtool.example/comments',
+          body,
+          {
+            headers: { Authorization: `Bearer ${exchangedTokens.jwt}` },
+            timeout: 15000,
+          },
+        );
+        post.mockClear();
+        request.mockClear();
+        await http()
+          .post('/actions-proposals/5/poll/votes')
+          .set('Cookie', cookie())
+          .send({ data: { bd_poll_id: '7', vote_result: true } })
+          .expect(403);
+        await http()
+          .post('/actions-proposals/5/comments')
+          .set('Cookie', cookie(session()))
+          .send(body)
+          .expect(403);
+        expect(post).not.toHaveBeenCalled();
+        expect(request).not.toHaveBeenCalled();
+        // A real independently proved Owner now reaches all local registry refusals.
+        await login(s, drep);
+        request.mockClear();
+        post.mockClear();
+        const encryptedBefore = await db.query(
+          'SELECT encrypted_state FROM govtool_session WHERE id=$1',
+          [s.govtoolSessionId],
+        );
+        await http()
+          .post('/actions-proposals/5/poll/votes')
+          .set('Cookie', cookie())
+          .send({ data: { bd_poll_id: '999', vote_result: true } })
+          .expect(400);
+        for (const method of ['put', 'delete'] as const)
+          await http()
+            [method]('/actions-proposals/5/poll/votes')
+            .set('Cookie', cookie())
+            .send({ data: { vote_result: true, response_id: 'someone-else' } })
+            .expect(403);
+        localOpen = false;
+        await http()
+          .post('/actions-proposals/5/poll/votes')
+          .set('Cookie', cookie())
+          .send({ data: { bd_poll_id: '7', vote_result: true } })
+          .expect(403);
+        localOpen = true;
+        localPoll.open = false;
+        await http()
+          .post('/actions-proposals/5/comments')
+          .set('Cookie', cookie())
+          .send(body)
+          .expect(403);
+        localPoll.open = true;
+        await db.query('UPDATE dreps SET retired=true WHERE drep_id=$1', [
+          drep,
+        ]);
+        try {
+          await http()
+            .post('/actions-proposals/5/poll/votes')
+            .set('Cookie', cookie())
+            .send({ data: { bd_poll_id: '7', vote_result: true } })
+            .expect(403);
+        } finally {
+          await db.query('UPDATE dreps SET retired=false WHERE drep_id=$1', [
+            drep,
+          ]);
+        }
+        expect(post).not.toHaveBeenCalled();
+        expect(request).not.toHaveBeenCalled();
+        expect(
+          await db.query(
+            'SELECT encrypted_state FROM govtool_session WHERE id=$1',
+            [s.govtoolSessionId],
+          ),
+        ).toEqual(encryptedBefore);
         await http().post('/auth/logout').set('Cookie', cookie()).expect(201);
         request.mockClear();
         await http()

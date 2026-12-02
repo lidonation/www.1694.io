@@ -517,7 +517,9 @@ export async function verifySignature(
     ];
 
     // Convert to CBOR for verification
-    const Sig_structure_cbor_hex = cbor.encode(Sig_structure).toString('hex');
+    const Sig_structure_cbor_hex = (
+      await cbor.encodeAsync(Sig_structure)
+    ).toString('hex');
 
     // Load signature
     if (!Buffer.isBuffer(signature_buffer)) {

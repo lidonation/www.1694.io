@@ -76,6 +76,7 @@ export class GovtoolSessionService {
   private async withState<T>(
     session: GovtoolSession,
     operation: (state: State, manager: EntityManager) => Promise<T>,
+    persist = true,
   ): Promise<T> {
     if (
       !session.govtoolSessionId ||
@@ -95,9 +96,10 @@ export class GovtoolSessionService {
       );
       if (!(Date.parse(session.expiresAt) > Date.now()))
         throw new UnauthorizedException('Session expired');
-      await manager.query(
-        `DELETE FROM govtool_session WHERE id IN (SELECT id FROM govtool_session WHERE expires_at <= clock_timestamp() LIMIT 100 FOR UPDATE SKIP LOCKED)`,
-      );
+      if (persist)
+        await manager.query(
+          `DELETE FROM govtool_session WHERE id IN (SELECT id FROM govtool_session WHERE expires_at <= clock_timestamp() LIMIT 100 FOR UPDATE SKIP LOCKED)`,
+        );
       const rows: { encrypted_state: string }[] = await manager.query(
         'SELECT encrypted_state FROM govtool_session WHERE id=$1 AND expires_at > clock_timestamp()',
         [session.govtoolSessionId],
@@ -123,7 +125,7 @@ export class GovtoolSessionService {
       } catch (error) {
         failure = error;
       }
-      if (JSON.stringify(state) !== loaded)
+      if (persist && JSON.stringify(state) !== loaded)
         await manager.query(
           `INSERT INTO govtool_session(id,expires_at,encrypted_state) VALUES($1,$2,$3) ON CONFLICT(id) DO UPDATE SET encrypted_state=EXCLUDED.encrypted_state`,
           [
@@ -394,47 +396,51 @@ export class GovtoolSessionService {
         true,
       );
   }
-  async resolve(identity: GovtoolSession | Signature) {
+  async resolve(identity: GovtoolSession | Signature, refresh = true) {
     const session = identity as GovtoolSession;
-    return this.withState(session, async (state, manager) => {
-      this.requireActive(state);
-      if (!state.credentials) return { ownedDrepId: null, govTool: null };
-      let ownedDrepId: string | null = null;
-      if (state.drepProof) {
-        // Re-run the Owner test from the independent key proof; a claim flag is not authority.
-        await this.checkProof(state.drepProof);
-        ownedDrepId = canonicalClaimDrep(state.drepProof.identifier);
-        const drep = DRep.from_bech32(ownedDrepId);
-        const registration: { active: boolean; retired: boolean }[] =
-          await manager.query(
-            'SELECT active, retired FROM dreps WHERE drep_id = ANY($1::text[]) AND has_script = false',
-            [[ownedDrepId, drep.to_bech32(true)]],
-          );
+    return this.withState(
+      session,
+      async (state, manager) => {
+        this.requireActive(state);
+        if (!state.credentials) return { ownedDrepId: null, govTool: null };
+        let ownedDrepId: string | null = null;
+        if (state.drepProof) {
+          // Re-run the Owner test from the independent key proof; a claim flag is not authority.
+          await this.checkProof(state.drepProof);
+          ownedDrepId = canonicalClaimDrep(state.drepProof.identifier);
+          const drep = DRep.from_bech32(ownedDrepId);
+          const registration: { active: boolean; retired: boolean }[] =
+            await manager.query(
+              'SELECT active, retired FROM dreps WHERE drep_id = ANY($1::text[]) AND has_script = false',
+              [[ownedDrepId, drep.to_bech32(true)]],
+            );
+          if (
+            registration.length !== 1 ||
+            registration[0].active !== true ||
+            registration[0].retired !== false
+          )
+            throw new ForbiddenException(
+              'The session no longer has an active Owner DRep',
+            );
+        }
+        const credentials = state.credentials;
         if (
-          registration.length !== 1 ||
-          registration[0].active !== true ||
-          registration[0].retired !== false
+          credentials.stakeKey !== session.stakeKey ||
+          credentials.drepId !== ownedDrepId
         )
-          throw new ForbiddenException(
-            'The session no longer has an active Owner DRep',
-          );
-      }
-      const credentials = state.credentials;
-      if (
-        credentials.stakeKey !== session.stakeKey ||
-        credentials.drepId !== ownedDrepId
-      )
-        throw new ForbiddenException('GovTool identity mismatch');
-      const current = await this.fresh(state);
-      return {
-        ownedDrepId,
-        govTool: {
-          stakeKey: session.stakeKey,
-          drepId: ownedDrepId,
-          accessToken: current.jwt,
-          expiresAt: new Date(current.expiresAt),
-        },
-      };
-    });
+          throw new ForbiddenException('GovTool identity mismatch');
+        const current = refresh ? await this.fresh(state) : state.credentials;
+        return {
+          ownedDrepId,
+          govTool: {
+            stakeKey: session.stakeKey,
+            drepId: ownedDrepId,
+            accessToken: current.jwt,
+            expiresAt: new Date(current.expiresAt),
+          },
+        };
+      },
+      refresh,
+    );
   }
 }

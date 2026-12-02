@@ -1,3 +1,5 @@
+> Maintained successor for authority integration and current operations: [474-budget-authorities.md](474-budget-authorities.md). Historical evidence and limitations below describe !756, not the integrated head.
+
 # #359 — budget discussion contracts
 
 Target: release/2.0.0, initial base 71e62feb; refreshed/rebased onto fc12236d. Not a complete acceptance package.

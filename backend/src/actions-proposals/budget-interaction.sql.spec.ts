@@ -1,3 +1,6 @@
+import { BudgetPollRegistry1796166000000 } from '../migrations/1796166000000-BudgetPollRegistry';
+import { budgetDrepKey } from './budget-identity';
+import type { BudgetPollRegistry } from './budget-registry.contract';
 import 'reflect-metadata';
 import {
   describe,
@@ -95,6 +98,39 @@ describe.skipIf(!process.env.BUDGET_TEST_DATABASE_URL)(
         return of({ data: { data: { id: '10' } } });
       }),
     };
+    const registry: BudgetPollRegistry = {
+      withCurrent: (proposalId, operation) =>
+        db.transaction(async (manager) => {
+          await manager.query(
+            'SELECT pg_advisory_xact_lock(hashtext($1),hashtext($2))',
+            ['fixture-registry', '1'],
+          );
+          return operation(
+            {
+              proposalId: '1',
+              pollId: '2',
+              open: pollOpen,
+              responses: rows
+                .filter(
+                  (r) =>
+                    r.attributes.withdrawn !== true &&
+                    r.attributes.status !== 'withdrawn',
+                )
+                .map((r) => ({
+                  id: r.id,
+                  drepKey: budgetDrepKey(
+                    typeof r.attributes.drep_id === 'string'
+                      ? r.attributes.drep_id
+                      : '',
+                  ),
+                  vote: r.attributes.vote_result === true,
+                })),
+            },
+            manager,
+            async () => {},
+          );
+        }),
+    };
     beforeAll(async () => {
       admin = await new DataSource({
         type: 'postgres',
@@ -114,6 +150,7 @@ describe.skipIf(!process.env.BUDGET_TEST_DATABASE_URL)(
       await runner.connect();
       try {
         await new BudgetResponseWeights1796156001000().up(runner);
+        await new BudgetPollRegistry1796166000000().up(runner);
       } finally {
         await runner.release();
       }
@@ -124,6 +161,7 @@ describe.skipIf(!process.env.BUDGET_TEST_DATABASE_URL)(
         context,
         { isOpen: async () => cycleOpen },
         { read: async () => snapshot },
+        registry,
       );
     });
     beforeEach(async () => {
@@ -136,7 +174,7 @@ describe.skipIf(!process.env.BUDGET_TEST_DATABASE_URL)(
       snapshot = null;
       vi.clearAllMocks();
       await db.query(
-        "TRUNCATE budget_response_weight,dreps; INSERT INTO dreps VALUES ('drepA','raw','12.500001')",
+        "TRUNCATE budget_poll_registry_response,budget_poll_registry,budget_response_weight,dreps; INSERT INTO dreps VALUES ('drepA','raw','12.500001'); INSERT INTO budget_poll_registry VALUES('1','2','fixture',true,true)",
       );
     });
     afterAll(async () => {
@@ -325,6 +363,23 @@ describe.skipIf(!process.env.BUDGET_TEST_DATABASE_URL)(
       });
       expect(http.get).toHaveBeenCalledTimes(12);
     });
+    it('uses the same complete set for more than 1,000 responders on each side', async () => {
+      rows = Array.from({ length: 2002 }, (_, i) => ({
+        id: String(i + 1),
+        attributes: {
+          bd_poll_id: '2',
+          drep_id: `external${i}`,
+          vote_result: i < 1001,
+        },
+      }));
+      const result = await service.tally('1');
+      expect(result.yes.count).toBe(1001);
+      expect(result.no.count).toBe(1001);
+      expect(result.yes.unknownPowerCount).toBe(1001);
+      expect(result.no.unknownPowerCount).toBe(1001);
+      expect(result.responders).toHaveLength(2002);
+      expect(http.get).toHaveBeenCalledTimes(22);
+    });
     it('excludes returned withdrawn records and rejects incomplete pages', async () => {
       rows = [
         {
@@ -337,7 +392,16 @@ describe.skipIf(!process.env.BUDGET_TEST_DATABASE_URL)(
           },
         },
       ];
-      expect((await service.tally('1')).yes.count).toBe(0);
+      const withdrawn = await service.tally('1');
+      expect(withdrawn.yes.count).toBe(0);
+      expect(withdrawn.responders).toEqual([
+        expect.objectContaining({
+          id: '1',
+          withdrawn: true,
+          powerAda: null,
+          sharePercent: null,
+        }),
+      ]);
       http.get.mockImplementationOnce(() =>
         of({
           data: page([
@@ -401,6 +465,8 @@ describe.skipIf(!process.env.BUDGET_TEST_DATABASE_URL)(
         { get: () => 'https://test.invalid/api' } as unknown as ConfigService,
         context,
         { isOpen: async () => cycleOpen },
+        undefined,
+        registry,
       );
       const outcomes = await Promise.allSettled([
         create(),
