@@ -68,7 +68,7 @@ describe('#370 cycle list API integration', () => {
   for (const width of [375, 768, 1280]) {
     it(`renders source rows and final freshness without overflow at ${width}px in both themes`, () => {
       cy.viewport(width, 900);
-      cy.visit('/en/proposals');
+      cy.visit('/en/cardano-governance-proposals');
       cy.wait('@list');
       cy.contains('This cycle’s record is final.').should('be.visible');
       cy.get('article').should('have.length', 2);
@@ -92,7 +92,7 @@ describe('#370 cycle list API integration', () => {
       headers: { 'content-type': 'text/csv' },
       body: 'title\r\nMidgard\r\n',
     }).as('csv');
-    cy.visit('/en/proposals?page=2');
+    cy.visit('/en/cardano-governance-proposals?page=2');
     cy.wait('@list');
     cy.get('form[aria-label="Proposal controls"] input[type="search"]')
       .filter(':visible')
@@ -108,7 +108,7 @@ describe('#370 cycle list API integration', () => {
     });
   });
   it('names dropped filters, corrects the URL, and shows the no-cycle group honestly', () => {
-    cy.visit('/en/proposals?unknown-filter=value');
+    cy.visit('/en/cardano-governance-proposals?unknown-filter=value');
     cy.contains('Removed filters: unknown-filter.').should('be.visible');
     cy.location('search').should('not.include', 'unknown-filter');
     cy.contains('[role="combobox"]', 'Group')
@@ -122,7 +122,7 @@ describe('#370 cycle list API integration', () => {
   });
   it('drops a poll-only sort when selecting a non-poll group', () => {
     cy.visit(
-      '/en/proposals?group=intersect&cycle=2025-cardano-budget&sort=pollYesShare',
+      '/en/cardano-governance-proposals?group=intersect&cycle=2025-cardano-budget&sort=pollYesShare',
     );
     cy.wait('@list');
     cy.contains('[role="combobox"]', 'Group')
@@ -139,7 +139,7 @@ describe('#370 cycle list API integration', () => {
       { method: 'GET', pathname: '/actions-proposals' },
       { statusCode: 503, body: {} },
     );
-    cy.visit('/en/proposals');
+    cy.visit('/en/cardano-governance-proposals');
     cy.contains('Proposal source unavailable', { timeout: 20000 }).should(
       'be.visible',
     );

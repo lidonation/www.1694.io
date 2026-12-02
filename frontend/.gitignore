@@ -41,6 +41,7 @@ next-env.d.ts
 
 cypress/videos/*
 cypress/screenshots/*
+cypress/downloads/*
 # Last successfully fetched CIP source; configure CIP1694_CACHE_DIR for persistence.
 /.cache/
 

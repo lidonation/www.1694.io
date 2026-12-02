@@ -2,7 +2,12 @@ import type { Metadata } from 'next';
 import { locales, type Locale } from '@/constants/locales';
 
 export type PublicMetadataPath =
-  '/' | '/dreps' | '/learn/cip-1694' | `/dreps/${string}`;
+  | '/'
+  | '/dreps'
+  | '/learn/cip-1694'
+  | `/dreps/${string}`
+  | '/cardano-governance-proposals'
+  | `/cardano-governance-proposals/${string}`;
 
 export function publicOrigin(): string {
   const configured = process.env.SITE_ORIGIN ?? 'https://www.1694.io';

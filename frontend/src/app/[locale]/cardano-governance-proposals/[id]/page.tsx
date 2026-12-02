@@ -1,5 +1,6 @@
 'use client';
 import BreadCrumbs from '@/components/molecules/BreadCrumbs';
+import { headerDestinations } from '@/components/layout/header.types';
 import { useGetActionProposalQuery } from '@/hooks/useGetActionProposalQuery';
 import { useParams } from 'next/navigation';
 import React from 'react';
@@ -15,7 +16,7 @@ import CatalystParticipation from '@/components/proposals/CatalystParticipation'
 import { useUserParticipationQuery } from '@/hooks/useUserCatalystParticipationQuery';
 
 function ProposalDetailPage() {
-  const { proposalid } = useParams();
+  const { id: proposalid, locale } = useParams();
   const { actionProposal, isActionProposalLoading, isActionProposalError } =
     useGetActionProposalQuery(Number(proposalid));
   const { poll, isPollLoading, isPollError } = useGetActionProposalPollQuery(
@@ -43,11 +44,11 @@ function ProposalDetailPage() {
         crumbs={[
           {
             label: 'Proposals',
-            href: `/proposals`,
+            href: `/${locale}${headerDestinations.offChain}`,
           },
           {
             label: breadcrumbLabel,
-            href: `/proposals/${proposalid}`,
+            href: `/${locale}${headerDestinations.offChain}/${proposalid}`,
           },
         ]}
       />

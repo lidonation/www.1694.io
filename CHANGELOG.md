@@ -12,6 +12,7 @@ changes.
 
 ### Added
 
+- Move budget proposal pages to `/cardano-governance-proposals`, retain old bookmarks through permanent locale/query-preserving redirects, and add honest noindex placeholders for on-chain actions, MBOs/groups and Cardano entities (#374).
 - Serve a single governance action record with canonical identity, dated lifecycle, voting-body tallies, treasury evidence, curated off-chain origin, anchor status, and sync freshness (#414).
 - Store Cardano treasury pots and flows by closed epoch, with transaction input addresses, forfeited deposits, and explicit completeness and freshness from a read-only db-sync source (#476).
 - Apply the shared 1536px tier across Phases 2 to 8, including power-share table columns, bounded readers/forms/dialogs, shortest-column profile cards, consistent five-tab profile chrome and split activity cards (#356). Notes body layouts remain #353.
