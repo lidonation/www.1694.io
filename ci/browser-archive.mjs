@@ -61,7 +61,15 @@ export async function startArchiveFixture(origin) {
       "utf8",
     ),
   );
-  const actionFixture = JSON.parse(await readFile(new URL("../frontend/cypress/fixtures/governance-action-route.json", import.meta.url), "utf8"));
+  const actionFixture = JSON.parse(
+    await readFile(
+      new URL(
+        "../frontend/cypress/fixtures/governance-action-route.json",
+        import.meta.url,
+      ),
+      "utf8",
+    ),
+  );
   const profileStatuses = new Map();
   let publicSeo = false;
   const server = createServer(async (request, response) => {
@@ -101,7 +109,7 @@ export async function startArchiveFixture(origin) {
       let status = 404;
       if (id === actionFixture.record.id) status = 200;
       else if (id === actionFixture.unavailableId) status = 503;
-      response.writeHead(status, {"Content-Type":"application/json"});
+      response.writeHead(status, { "Content-Type": "application/json" });
       response.end(JSON.stringify(status === 200 ? actionFixture.record : {}));
       return;
     }
