@@ -38,5 +38,13 @@
     "pattern": "*/1 * * * *",
     "data": {},
     "opts": {}
+  },
+  {
+    "queue": "budget-snapshots",
+    "id": "budget-snapshots-recurring",
+    "name": "budget-snapshots-job",
+    "pattern": "*/1 * * * *",
+    "data": {},
+    "opts": {}
   }
 ]

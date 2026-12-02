@@ -1,3 +1,4 @@
+import { BudgetSnapshotWorker } from './budget-snapshots/budget-snapshot.worker';
 import { DelegatorStakeEpochWorker } from './workers/delegator-stake-epoch.worker';
 import { DRepStakeEpochWorker } from './workers/drep-stake-epoch.worker';
 import { PoolStakeSync } from './workers/pool-stake-sync';
@@ -62,6 +63,7 @@ import { SyncTriggerController } from './sync-trigger.controller';
         },
       }),
     }),
+    BullModule.registerQueue({ name: Queues.BUDGET_SNAPSHOTS }),
     BullModule.registerQueue({
       name: Queues.DREP_CLAIM,
     }),
@@ -139,6 +141,7 @@ import { SyncTriggerController } from './sync-trigger.controller';
   controllers: [SyncTriggerController],
   providers: [
     AppService,
+    BudgetSnapshotWorker,
     DrepClaimWorker,
     StakeSyncWorker,
     CommitteeStateWorker,

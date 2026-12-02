@@ -67,6 +67,23 @@ const usableGovTool = (
 const ada = (v: bigint) =>
   `${v / 1000000n}.${(v % 1000000n).toString().padStart(6, '0')}`;
 
+/** A stored final is served only when it names this proposal (and poll) and a snapshot. */
+function finalTally(
+  final: BudgetTally,
+  proposalId: string,
+  pollId?: string,
+): BudgetTally {
+  if (
+    final.state !== 'final' ||
+    final.proposalId !== proposalId ||
+    !final.pollId ||
+    (pollId !== undefined && final.pollId !== pollId) ||
+    !final.snapshot
+  )
+    throw new ServiceUnavailableException('The final result is unavailable.');
+  return final;
+}
+
 @Injectable()
 export class BudgetInteractionService {
   private readonly base: string;
@@ -462,25 +479,17 @@ export class BudgetInteractionService {
   }
 
   async tally(proposalId: string): Promise<BudgetTally> {
+    const byProposal = typeof this.snapshots?.readProposal === 'function';
+    const stored = await this.snapshots?.readProposal?.(proposalId);
+    if (stored) return finalTally(stored, proposalId);
     const [{ at }] = await this.db.query<{ at: Date }[]>(
       'SELECT clock_timestamp() AS at',
     );
     const poll = await this.poll(proposalId);
     const open = this.cycles ? await this.cycles.isOpen(proposalId) : false;
-    if (!open) {
+    if (!open && !byProposal) {
       const final = await this.snapshots?.read(proposalId, poll.id);
-      if (final) {
-        if (
-          final.state !== 'final' ||
-          final.proposalId !== proposalId ||
-          final.pollId !== poll.id ||
-          !final.snapshot
-        )
-          throw new ServiceUnavailableException(
-            'The final result is unavailable.',
-          );
-        return final;
-      }
+      if (final) return finalTally(final, proposalId, poll.id);
     }
     const allRows = await this.responses(poll.id);
     const rows = allRows.filter(

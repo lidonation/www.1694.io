@@ -21,6 +21,8 @@ export interface BudgetCycleContext {
   isOpen(proposalId: string): Promise<boolean>;
 }
 export interface BudgetSnapshotReader {
+  /** Final lookup independent of mutable/deleted upstream poll metadata. */
+  readProposal?(proposalId: string): Promise<BudgetTally | null>;
   read(proposalId: string, pollId: string): Promise<BudgetTally | null>;
 }
 export interface BudgetTallySide {

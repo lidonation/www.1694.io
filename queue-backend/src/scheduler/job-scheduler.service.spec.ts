@@ -12,6 +12,7 @@ describe('recurring scheduler compatibility', () => {
       Queues.PROPOSALS_SYNC,
       Queues.DREP_VOTES_SYNC,
       Queues.TIMELINE_WATCHER,
+      Queues.BUDGET_SNAPSHOTS,
     ];
     const mocks = queues.map(() => ({
       add: vi.fn(),
@@ -51,6 +52,12 @@ describe('recurring scheduler compatibility', () => {
         {},
       ],
     ];
+    expected.push([
+      'budget-snapshots-recurring',
+      '*/1 * * * *',
+      JobTypes.BUDGET_SNAPSHOTS,
+      {},
+    ]);
     mocks.forEach((queue, index) => {
       const [id, pattern, name, data] = expected[index];
       expect(queue.add).not.toHaveBeenCalled();

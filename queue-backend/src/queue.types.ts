@@ -1,4 +1,5 @@
 export enum Queues {
+  BUDGET_SNAPSHOTS = 'budget-snapshots',
   DELEGATOR_STAKE_EPOCH = 'delegator-stake-epoch',
   DREP_STAKE_EPOCH = 'drep-stake-epoch',
   COMMITTEE_STATE = 'committee-state',
@@ -11,6 +12,7 @@ export enum Queues {
 }
 
 export enum JobTypes {
+  BUDGET_SNAPSHOTS = 'budget-snapshots-job',
   DREP_CLAIM = 'drep-claim-job',
   STAKE_SYNC = 'stake-sync-job',
   GOVERNANCE_SYNC = 'governance-sync-job',
