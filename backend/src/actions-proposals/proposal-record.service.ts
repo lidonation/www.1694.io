@@ -1,0 +1,247 @@
+import { Injectable, ServiceUnavailableException } from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
+import { DataSource } from 'typeorm';
+import { FundingGroupsService } from '../funding-groups/funding-groups.service';
+import {
+  CycleMandateService,
+  readIndexedAction,
+} from '../funding-groups/cycle-mandate.service';
+import { ProposalsService } from '../proposals/proposals.service';
+import { proposalListSchema } from './proposal-list.contract';
+import type {
+  ContractSnapshot,
+  ProposalDetailInput,
+} from './proposal-detail.contract';
+
+const missing = (reason: string) => ({
+  availability: 'not imported' as const,
+  reason,
+});
+
+/** A contract reader supplies source-dated snapshots; progress is computed from its actual milestone rows. */
+export function contractProgress(
+  contracts: ContractSnapshot[],
+  aggregate?: ProposalDetailInput['adaParts'],
+) {
+  const matched = contracts.some((c) => c.link === 'matched');
+  if (!contracts.length)
+    return {
+      mode: 'unavailable' as const,
+      contracts,
+      matched,
+      ...missing('No vendor contract data has been imported.'),
+    };
+  if (contracts.some((c) => c.currency !== 'ADA')) {
+    const complete = contracts.every((c) => c.milestones !== undefined);
+    const milestones = contracts.flatMap((c) => c.milestones ?? []);
+    return {
+      mode: 'milestones' as const,
+      contracts,
+      matched,
+      availability: complete
+        ? ('measured' as const)
+        : ('not imported' as const),
+      completed: complete
+        ? milestones.filter((m) => m.state === 'paid').length
+        : null,
+      total: complete ? milestones.length : null,
+    };
+  }
+  if (aggregate)
+    return {
+      mode: 'ada' as const,
+      contracts,
+      matched,
+      availability: 'measured' as const,
+      parts: aggregate,
+    };
+  const complete = contracts.every((c) => c.parts !== undefined);
+  return {
+    mode: 'ada' as const,
+    contracts,
+    matched,
+    availability: complete ? ('measured' as const) : ('not imported' as const),
+    parts: complete
+      ? contracts.reduce(
+          (sum, c) => ({
+            paid: sum.paid + c.parts.paid,
+            scheduled: sum.scheduled + c.parts.scheduled,
+            paused: sum.paused + c.parts.paused,
+            cancelled: sum.cancelled + c.parts.cancelled,
+          }),
+          { paid: 0, scheduled: 0, paused: 0, cancelled: 0 },
+        )
+      : null,
+  };
+}
+
+@Injectable()
+export class ProposalRecordService {
+  constructor(
+    @InjectDataSource() private readonly db: DataSource,
+    private readonly groups: FundingGroupsService,
+    private readonly actions: ProposalsService,
+    private readonly mandates: CycleMandateService,
+  ) {}
+
+  async findOne(id: string) {
+    const matches = await this.db.query<
+      Array<{ group_slug: string; slug: string }>
+    >(
+      `SELECT c.group_slug,c.slug FROM funding_cycles c
+       WHERE EXISTS(SELECT 1 FROM jsonb_array_elements(COALESCE(c.record->'proposalList'->'rows','[]'::jsonb)) r
+         WHERE r->>'id'=$1 OR COALESCE(r->'detail'->'legacyIds','[]'::jsonb) ? $1) LIMIT 2`,
+      [id],
+    );
+    if (!matches.length) return null;
+    if (matches.length !== 1)
+      throw new ServiceUnavailableException(
+        'Proposal membership is ambiguous.',
+      );
+    const { group, cycle } = await this.groups.findCycle(
+      matches[0].group_slug,
+      matches[0].slug,
+    );
+    const parsed = proposalListSchema.safeParse(cycle.proposalList);
+    if (!parsed.success)
+      throw new ServiceUnavailableException(
+        'The cycle proposal snapshot is invalid.',
+      );
+    const rows = parsed.data.rows.filter(
+      (r) => r.id === id || r.detail?.legacyIds.includes(id),
+    );
+    if (rows.length !== 1)
+      throw new ServiceUnavailableException(
+        'Proposal membership is inconsistent.',
+      );
+    const row = rows[0];
+    const steps = [...cycle.steps].sort((a, b) => a.position - b.position);
+    if (
+      !row.reachedSteps.length ||
+      row.reachedSteps.some((key) => !steps.some((s) => s.key === key))
+    )
+      throw new ServiceUnavailableException(
+        'A proposal references an unknown cycle step.',
+      );
+    if (row.action && !cycle.actions.some((a) => a.id === row.action.id))
+      throw new ServiceUnavailableException(
+        'A proposal references an action outside this cycle.',
+      );
+    if (
+      row.kind === 'award' &&
+      (row.action ||
+        group.fundingModel !== 'lump-sum' ||
+        !row.recipientAddress ||
+        !row.distributionTransaction)
+    )
+      throw new ServiceUnavailableException('Invalid lump-sum award record.');
+    const current = Math.max(
+      ...steps
+        .filter((s) => row.reachedSteps.includes(s.key))
+        .map((s) => s.position),
+    );
+    const detail = row.detail;
+    const distribution = contractProgress(
+      detail?.contracts ?? [],
+      detail?.adaParts,
+    );
+    const [action, mandateAction] = await Promise.all([
+      row.action
+        ? readIndexedAction(
+            this.actions,
+            row.action.id,
+            'The linked action has not been indexed.',
+          )
+        : Promise.resolve<null>(null),
+      this.mandates.read(cycle),
+    ]);
+    const sources = [...group.sources, ...cycle.sources].map((s) => ({
+      name: s.label,
+      url: s.url,
+      readAt: s.readAt,
+    }));
+    sources.push(...(detail?.sources ?? []));
+    for (const figure of [
+      row.requested,
+      row.awarded,
+      row.paid,
+      ...Object.values(row.reportedFigures ?? {}),
+    ])
+      if ('source' in figure) sources.push(figure.source);
+    const uniqueSources = [
+      ...new Map(sources.map((s) => [JSON.stringify(s), s])).values(),
+    ];
+    let vendor: unknown = row.vendor;
+    let requested = row.requested;
+    let paid = row.paid;
+    if (row.kind === 'award') {
+      vendor = {
+        availability: 'not published',
+        reason: 'The recipient name is not published.',
+      };
+      requested = {
+        availability: 'not published',
+        reason: 'The recipient amount asked for is not published.',
+      };
+    }
+    if (distribution.mode === 'milestones')
+      paid = {
+        availability: 'not published',
+        reason:
+          'This contract pays in a non-ADA asset; use milestone progress, not ADA paid of ADA awarded.',
+      };
+    return {
+      id: row.id,
+      kind: row.kind,
+      title: row.title,
+      group: {
+        slug: group.slug,
+        name: group.name,
+        fundingModel: group.fundingModel,
+        mechanism: group.mechanism,
+      },
+      cycle: {
+        slug: cycle.slug,
+        label: cycle.label,
+        state: cycle.state,
+        startDate: cycle.startDate,
+        endDate: cycle.endDate,
+        stale: cycle.stale,
+      },
+      steps: steps.map((step) => {
+        let state = 'not reached';
+        if (detail?.completed || step.position < current) state = 'reached';
+        else if (step.position === current) state = 'at this step';
+        return { ...step, state };
+      }),
+      vendor,
+      administrator: detail?.administrator ?? null,
+      requested,
+      awarded: row.awarded,
+      paid,
+      reportedFigures: row.reportedFigures ?? null,
+      roundReportedFigures: [
+        ...group.reportedFigures,
+        ...cycle.reportedFigures,
+      ],
+      action,
+      mandateAction,
+      lumpSumAction: row.kind === 'award' ? mandateAction : null,
+      recipientAddress: row.recipientAddress,
+      distributionTransaction: row.distributionTransaction,
+      distribution: {
+        ...distribution,
+        noMatchedContract:
+          detail?.noMatchedContract ??
+          missing('Unmatched contract balance has not been imported.'),
+      },
+      returned:
+        detail?.returned ??
+        missing('Treasury return scan has not been imported.'),
+      offchainText: missing(
+        'No off-chain proposal source text has been imported for this record.',
+      ),
+      sources: uniqueSources,
+    };
+  }
+}
