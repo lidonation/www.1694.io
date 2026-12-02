@@ -5,7 +5,6 @@ const locales = ['en', 'de', 'ja', 'sw', 'zh', 'vi'];
 const query =
   '?search=Amaru%20%26%20friends&page=2&categories=a,b&committees=c&sort=budget&order=asc&categories=again';
 const placeholders = [
-  ['cardano-governance-actions', 'onChain'],
   ['cardano-mbos-groups', 'mbos'],
   ['cardano-funded-entities', 'entities'],
 ] as const;
@@ -66,7 +65,7 @@ describe('proposal route migration (#374)', () => {
     }
   });
 
-  it('serves all three noindex placeholders in six locales and preserves real 404s', () => {
+  it('serves remaining noindex placeholders in six locales and preserves real 404s', () => {
     for (const [path] of placeholders) {
       for (const prefix of ['', ...locales.map((locale) => `/${locale}`)]) {
         cy.request({ url: `${prefix}/${path}`, followRedirect: false }).then(

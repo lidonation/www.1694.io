@@ -12,6 +12,7 @@ changes.
 
 ### Added
 
+- Add governance action list, record and votes route frames, canonical CIP-129 redirects, shared validated URL state, typed public API reads and distinct HTTP 404/503 responses; keep unfinished content noindex (#416).
 - Add reusable SVG Analytics chart cards, full-value tables and keyboard/touch readings, five semantic series colours, honest states and phone six-epoch bar scaling on a fixed-data development page (#480).
 - Add a read-only Notes Preview verifier and retain bounded local API/browser evidence (#355). The live real-wallet matrix, native screen-reader/browser acceptance and deployed upload/storage checks remain unverified; this is not release acceptance.
 - Serve DRep voting power, concentration, counts, delegating addresses and action turnout by epoch, with source freshness and gaps before observations begin (#478).

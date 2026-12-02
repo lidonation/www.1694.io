@@ -2060,5 +2060,14 @@
     "cancel": "キャンセル",
     "removeFailed": "返信を削除できませんでした。再試行してください。",
     "removed": "あなたの返信と、それに対するすべての返答を削除しました。"
+  },
+  "governanceActionRoutes": {
+    "listTitle": "ガバナンスアクション",
+    "actionTitle": "ガバナンスアクション",
+    "votesTitle": "投票者",
+    "votesBreadcrumb": "投票",
+    "notFound": "ガバナンスアクションが見つかりません",
+    "unavailable": "ガバナンスアクションを読み込めませんでした",
+    "backToList": "ガバナンスアクション一覧に戻る"
   }
 }

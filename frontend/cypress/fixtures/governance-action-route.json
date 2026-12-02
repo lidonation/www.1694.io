@@ -1,0 +1,12 @@
+{
+  "record": {
+    "id": "gov_action14w46h2at4w46h2at4w46h2at4w46h2at4w46h2at4w46h2at4w4sqm3jkgp",
+    "title": "Public governance action: a long title that must stay complete in the heading but end with an ellipsis in its breadcrumb",
+    "type": "info",
+    "votes": {
+      "votingBodies": ["drep", "spo", "committee"]
+    }
+  },
+  "unknownId": "gov_action1ehxumnwdehxumnwdehxumnwdehxumnwdehxumnwdehxumnwdehxsqggmf6t",
+  "unavailableId": "gov_action1alh7lml0alh7lml0alh7lml0alh7lml0alh7lml0alh7lml0alhsqhw8kxk"
+}

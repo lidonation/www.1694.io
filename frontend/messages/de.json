@@ -2060,5 +2060,14 @@
     "cancel": "Abbrechen",
     "removeFailed": "Deine Antwort konnte nicht entfernt werden. Versuche es erneut.",
     "removed": "Deine Antwort und alle Erwiderungen darauf wurden entfernt."
+  },
+  "governanceActionRoutes": {
+    "listTitle": "Governance-Aktionen",
+    "actionTitle": "Governance-Aktion",
+    "votesTitle": "Wer hat abgestimmt",
+    "votesBreadcrumb": "Abstimmungen",
+    "notFound": "Governance-Aktion nicht gefunden",
+    "unavailable": "Die Governance-Aktion konnte nicht geladen werden",
+    "backToList": "Zurück zu den Governance-Aktionen"
   }
 }

@@ -2060,5 +2060,14 @@
     "cancel": "Cancel",
     "removeFailed": "Your response could not be removed. Try again.",
     "removed": "Your response and any replies were removed."
+  },
+  "governanceActionRoutes": {
+    "listTitle": "Governance actions",
+    "actionTitle": "Governance action",
+    "votesTitle": "Who voted",
+    "votesBreadcrumb": "Votes",
+    "notFound": "Governance action not found",
+    "unavailable": "We could not load the governance action",
+    "backToList": "Back to governance actions"
   }
 }
