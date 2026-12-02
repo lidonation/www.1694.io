@@ -39,4 +39,9 @@ describe('drepDisplay', () => {
     expect(formatPercentChange(10)).toBe('+10%');
     expect(formatPercentChange(-0.5)).toBe('-0.5%');
   });
+
+  test('formats the change in the interface locale', () => {
+    expect(formatPercentChange(1.25, 'de')).toBe('+1,25\u00a0%');
+    expect(formatPercentChange(-0.4, 'en')).toBe('-0.4%');
+  });
 });

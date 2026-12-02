@@ -3,7 +3,9 @@ import { AdaAmount, DateValue } from '@/components/formatting/Values';
 
 import { useEffect, useRef } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useFormatter, useTranslations, useLocale } from 'next-intl';
+import { useGetSingleDRepQuery } from '@/hooks/useGetSingleDRepQuery';
+import { votingPowerShare } from '@/lib/votingPowerShare';
 import { useGetDRepDelegatorsQuery } from '@/hooks/useGetDRepDelegators';
 import {
   delegationDuration,
@@ -25,6 +27,9 @@ import { Skeleton } from '../ui/LoadingPlaceholder';
 
 export default function DRepDelegators({ voterId }: { voterId: string }) {
   const t = useTranslations('delegators');
+  const locale = useLocale();
+  const { dRep } = useGetSingleDRepQuery(voterId);
+  const votingPower = dRep?.voting_power;
   const format = useFormatter();
   const params = useSearchParams();
   const pathname = usePathname();
@@ -81,11 +86,17 @@ export default function DRepDelegators({ voterId }: { voterId: string }) {
     isEpoch(row.delegationEpoch)
       ? t('epoch', { epoch: format.number(row.delegationEpoch) })
       : unavailable;
-  const date = (row: Delegator) => {
+  const date = (row: Delegator, hideEpoch = false) => {
     if (!isEpoch(row.delegationEpoch) || !row.delegationTime) return null;
     const timestamp = new Date(row.delegationTime);
     if (!Number.isFinite(timestamp.getTime())) return null;
-    return <DateValue value={timestamp} epoch={row.delegationEpoch} />;
+    return (
+      <DateValue
+        value={timestamp}
+        epoch={row.delegationEpoch}
+        hideEpoch={hideEpoch}
+      />
+    );
   };
   const amount = (row: Delegator) => {
     const value = indexedAda(row.votingPower);
@@ -111,7 +122,7 @@ export default function DRepDelegators({ voterId }: { voterId: string }) {
       header: t('address'),
       cell: identity,
       mono: true,
-      className: 'w-[35%] lg:w-[30%]',
+      className: 'w-[35%] lg:w-[30%] wide:w-[28%]',
     },
     {
       key: 'power',
@@ -120,7 +131,18 @@ export default function DRepDelegators({ voterId }: { voterId: string }) {
       align: 'end',
       mono: true,
       cell: amount,
-      className: 'w-[22%] lg:w-[20%]',
+      className: 'w-[22%] lg:w-[20%] wide:w-[15%]',
+    },
+    {
+      key: 'share',
+      sortKey: 'power',
+      header: t('share'),
+      sortable: true,
+      mono: true,
+      align: 'end',
+      className: 'hidden wide:table-cell wide:w-[15%]',
+      cell: (row) =>
+        votingPowerShare(row.votingPower, votingPower, locale, 'delegator'),
     },
     {
       key: 'epoch',
@@ -130,21 +152,39 @@ export default function DRepDelegators({ voterId }: { voterId: string }) {
         const chainDate = date(row);
         return (
           <span>
-            {epoch(row)}
-            {chainDate && (
-              <span className="hidden lg:inline"> · {chainDate}</span>
-            )}{' '}
-            · <span>{duration(row)}</span>
+            <span className="wide:hidden">
+              {epoch(row)}
+              {chainDate && (
+                <span className="hidden lg:inline"> · {chainDate}</span>
+              )}{' '}
+              · <span>{duration(row)}</span>
+            </span>
+            <span className="wide:inline hidden">
+              {date(row, true) ?? unavailable}
+            </span>
           </span>
         );
       },
-      className: 'w-[27%] lg:w-[37%]',
+      className: 'w-[27%] lg:w-[37%] wide:w-[17%]',
+    },
+    {
+      key: 'epoch-number',
+      header: t('epochHeading'),
+      className: 'hidden wide:table-cell wide:w-[15%]',
+      cell: (row) => (
+        <span>
+          {isEpoch(row.delegationEpoch)
+            ? format.number(row.delegationEpoch)
+            : unavailable}{' '}
+          · {duration(row)}
+        </span>
+      ),
     },
     {
       key: 'voter',
       header: t('profile'),
       cell: voterLink,
-      className: 'w-[16%] lg:w-[13%]',
+      className: 'w-[16%] lg:w-[13%] wide:w-[10%]',
     },
   ];
   const rows = result?.data ?? [];

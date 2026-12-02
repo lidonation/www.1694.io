@@ -1,3 +1,8 @@
+vi.mock('@/hooks/useGetMetricsQuery', () => ({
+  useGetMetricsQuery: () => ({
+    metrics: { votingPower: { total: 1000000000 } },
+  }),
+}));
 import { beforeEach, describe, test, expect, vi } from 'vitest';
 import React from 'react';
 import {
@@ -186,11 +191,12 @@ describe('DRepsTable listing polish (cardano.org review)', () => {
     const named = row(
       'drep1y2200we9c904un36tzaearntzzl63snffuul9qsk0te4utqfkke0w',
     );
-    expect(named.textContent).not.toMatch(/%/);
+    expect(named.querySelectorAll('td')[4].textContent).not.toMatch(/%/);
+    expect(named.querySelectorAll('td')[5]).toHaveTextContent('—');
     const changed = row(
       'drep1ytfwpmt2fvdnyvlswyjyggpf8unnamedexample0000000000',
     );
-    expect(within(changed).getByText('+10%')).toBeInTheDocument();
+    expect(within(changed).getAllByText('+10%')[0]).toBeInTheDocument();
   });
 });
 
@@ -256,7 +262,7 @@ test('the four numeric headings sort the API and URL, preserving filters and res
   navigation.params = 's=ada&on_chain=inactive&page=3';
   const { rerender } = render(<DRepsTable sort="voting_power" order="desc" />);
   const table = screen.getByRole('table');
-  expect(within(table).getAllByRole('columnheader')).toHaveLength(6);
+  expect(within(table).getAllByRole('columnheader')).toHaveLength(8);
   fireEvent.click(within(table).getByRole('button', { name: 'Voting power' }));
   const params = new URLSearchParams(
     navigation.replace.mock.calls[0][0].split('?')[1],

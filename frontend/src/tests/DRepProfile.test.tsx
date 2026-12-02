@@ -294,3 +294,38 @@ test('JSON-LD extension values show their text and the source is not endorsed', 
     screen.getByRole('link', { name: /View metadata file/ }),
   ).toHaveAttribute('rel', 'noopener noreferrer nofollow ugc');
 });
+
+test('tab content reuses identity, delegation and figures without rendering Profile details', () => {
+  show({
+    content: <div>Votes tab fixture</div>,
+    frame: {
+      heading: <h1>Ada Lovelace</h1>,
+      navigation: <nav aria-label="Profile sections">Votes</nav>,
+      sectionTitle: 'Votes',
+    },
+  });
+  expect(screen.getByText('Votes tab fixture')).toBeInTheDocument();
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+    'Ada Lovelace',
+  );
+  expect(screen.getByRole('button', { name: 'Delegate' })).toBeInTheDocument();
+  expect(screen.getByText('Voting power')).toBeInTheDocument();
+  expect(screen.queryByText('No details published')).not.toBeInTheDocument();
+});
+
+test('the frame band renders above the tab navigation', () => {
+  show({
+    content: <div>Notes tab fixture</div>,
+    frame: {
+      heading: <h1>Ada Lovelace</h1>,
+      navigation: <nav aria-label="Profile sections">Notes</nav>,
+      sectionTitle: 'Notes',
+      band: <section aria-label="Owner band">You manage this profile</section>,
+    },
+  });
+  const band = screen.getByRole('region', { name: 'Owner band' });
+  const nav = screen.getByRole('navigation', { name: 'Profile sections' });
+  expect(
+    band.compareDocumentPosition(nav) & Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+});

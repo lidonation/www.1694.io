@@ -93,10 +93,12 @@ export function DateValue({
   value,
   epoch,
   now,
+  hideEpoch = false,
 }: {
   value: InstantValue;
   epoch?: number | null;
   now?: number;
+  hideEpoch?: boolean;
 }) {
   const locale = useLocale();
   const t = useTranslations('valueFormatting');
@@ -126,13 +128,17 @@ export function DateValue({
       ) : (
         '—'
       )}
-      {' · '}
-      {epoch !== null &&
-      epoch !== undefined &&
-      Number.isInteger(epoch) &&
-      epoch >= 0
-        ? t('epoch', { epoch })
-        : t('unknownEpoch')}
+      {!hideEpoch && (
+        <>
+          {' · '}
+          {epoch !== null &&
+          epoch !== undefined &&
+          Number.isInteger(epoch) &&
+          epoch >= 0
+            ? t('epoch', { epoch })
+            : t('unknownEpoch')}
+        </>
+      )}
     </span>
   );
 }

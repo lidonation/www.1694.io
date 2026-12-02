@@ -18,7 +18,7 @@ export type { ModalProps } from './navigation.types';
 
 const modalWidths = {
   default: 'w-[calc(100%-24px)] max-w-88',
-  rationale: 'w-[calc(100%-16px)] max-w-160',
+  rationale: 'w-[calc(100%-16px)] max-w-140',
   wallet: 'w-[calc(100%-32px)] max-w-none md:max-w-120',
   preferences: 'w-[calc(100vw-32px)] max-w-none md:max-w-140',
 } satisfies Record<NonNullable<ModalProps['size']>, string>;

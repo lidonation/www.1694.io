@@ -121,41 +121,52 @@ export function GovernanceReferenceCard({
       aria-labelledby={titleId}
       data-muted={muted || undefined}
       className={cx(
-        'governance-reference border-border-subtle bg-surface-raised rounded-large data-muted:bg-surface-sunken flex min-w-0 scroll-mt-24 flex-col gap-4 border p-4 md:p-6',
+        'governance-reference reference-card-container border-border-subtle bg-surface-raised rounded-large data-muted:bg-surface-sunken flex min-w-0 scroll-mt-24 flex-col gap-4 border p-4 md:p-6',
         focusRing,
       )}
     >
-      <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-        <ReferenceLabels reference={reference} />
-        <VoteDate reference={reference} />
-      </div>
-      {drep}
-      <div className="flex min-w-0 flex-col gap-2">
-        <h3
-          id={titleId}
-          className="type-title-sm wrap-anywhere"
-          translate={reference.title ? 'no' : undefined}
-          lang={reference.title ? sourceLanguage(reference.title) : undefined}
-        >
-          {title}
-        </h3>
-        {detail ? (
-          <p className="type-body-small text-text-secondary">{detail}</p>
-        ) : null}
-        <ActionId id={reference.id} />
-      </div>
-      {tally}
-      {rationale}
       <div
-        data-reference-links=""
-        className="flex min-w-0 flex-wrap items-center gap-x-6 gap-y-2 empty:hidden"
+        className="reference-full-layout flex min-w-0 flex-col gap-4"
+        style={{
+          gridTemplateRows: `repeat(${3 + Number(Boolean(drep)) + Number(Boolean(rationale)) + Number(Boolean(actions))}, auto)`,
+        }}
       >
-        <ReferenceLinks
-          reference={reference}
-          currentActionId={currentActionId}
-        />
+        <div className="reference-top flex min-w-0 flex-wrap items-center justify-between gap-2">
+          <ReferenceLabels reference={reference} />
+          <VoteDate reference={reference} />
+        </div>
+        <div className="reference-left reference-title flex min-w-0 flex-col gap-2">
+          <h3
+            id={titleId}
+            className="type-title-sm wrap-anywhere"
+            translate={reference.title ? 'no' : undefined}
+            lang={reference.title ? sourceLanguage(reference.title) : undefined}
+          >
+            {title}
+          </h3>
+          {detail ? (
+            <p className="type-body-small text-text-secondary">{detail}</p>
+          ) : null}
+          <ActionId id={reference.id} />
+        </div>
+        {drep && <div className="reference-left min-w-0">{drep}</div>}
+        {tally && (
+          <div data-reference-tally="" className="reference-tally min-w-0">
+            {tally}
+          </div>
+        )}
+        {rationale && <div className="reference-left min-w-0">{rationale}</div>}
+        <div
+          data-reference-links=""
+          className="reference-left flex min-w-0 flex-wrap items-center gap-x-6 gap-y-2 empty:hidden"
+        >
+          <ReferenceLinks
+            reference={reference}
+            currentActionId={currentActionId}
+          />
+        </div>
+        {actions && <div className="reference-left min-w-0">{actions}</div>}
       </div>
-      {actions}
     </article>
   );
 }

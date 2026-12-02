@@ -1,5 +1,7 @@
 'use client';
 
+import './profile-details.css';
+import { useShortestColumns } from '@/hooks/useShortestColumns';
 import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import ReactMarkdown from 'react-markdown';
@@ -65,6 +67,7 @@ export function ProfileDetails({
   identifiers?: ReactNode;
   ownerContent?: ReactNode;
 }) {
+  const cards = useShortestColumns();
   const t = useTranslations('profilePublic');
   const source = publicMetadataUrl(sourceUrl);
   return (
@@ -73,8 +76,9 @@ export function ProfileDetails({
         <ProfileStatements state={state} onRetry={onRetry} />
       </div>
       <div
+        ref={cards}
         data-profile-cards=""
-        className="wide:grid-cols-2 tablet:gap-6 grid min-w-0 items-start gap-5"
+        className="profile-side-cards wide:grid-cols-2 tablet:gap-6 grid min-w-0 items-start gap-5"
       >
         {votingCards}
         {state.kind === 'present' && (

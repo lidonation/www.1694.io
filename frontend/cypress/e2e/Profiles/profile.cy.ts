@@ -132,7 +132,7 @@ for (const width of [375, 768, 1280, 1536]) {
   });
 }
 
-for (const width of [375, 1280]) {
+for (const width of [375, 1280, 1536]) {
   for (const theme of ['light', 'dark']) {
     it(`visitor → profile → Delegators → voter → Back at ${width}px in ${theme}`, () => {
       records();
@@ -154,11 +154,20 @@ for (const width of [375, 1280]) {
       cy.location('pathname').should('eq', `${profile}/delegators`);
       cy.wait('@delegators');
       cy.contains('1,001 delegation records').should('be.visible');
-      cy.get('section[aria-label="Delegators"]')
-        .find('span, dd')
-        .filter(':visible')
-        .contains(/^29 epochs$/)
-        .should('be.visible');
+      if (width === 1536) {
+        cy.get('table tbody tr')
+          .first()
+          .find('td')
+          .eq(4)
+          .should('be.visible')
+          .and('contain.text', '571 · 29 epochs');
+      } else {
+        cy.get('section[aria-label="Delegators"]')
+          .find('span, dd')
+          .filter(':visible')
+          .contains(/^29 epochs$/)
+          .should('be.visible');
+      }
       cy.get('nav[aria-label="Pagination"]').contains('button', 'Next').click();
       cy.wait('@delegators').its('request.url').should('include', 'page=2');
       cy.location('search').should('contain', 'page=2');

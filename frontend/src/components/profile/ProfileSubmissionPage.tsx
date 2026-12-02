@@ -188,7 +188,7 @@ function SubmissionSession({ scope }: { scope: ProfileDraftScope }) {
   else if (operation) statusMessage = t(`body.${operation.state}`);
   return (
     <section
-      className="text-text-primary mx-auto flex w-full max-w-4xl min-w-0 flex-col gap-6 px-4 py-6"
+      className="text-text-primary wide:max-w-[47rem] mx-auto flex w-full max-w-4xl min-w-0 flex-col gap-6 px-4 py-6"
       data-profile-operation={operation?.state ?? 'none'}
     >
       <header>

@@ -70,6 +70,30 @@ describe('Table', () => {
     expect(power.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
   });
 
+  test('an aliased sort column shows the mark but leaves aria-sort to the sorted column', () => {
+    renderTable({
+      columns: [
+        ...columns,
+        {
+          key: 'share',
+          sortKey: 'power',
+          header: 'Share',
+          cell: () => '1%',
+          sortable: true,
+        },
+      ],
+      onSortChange: () => {},
+    });
+    const table = screen.getByRole('table');
+    const share = within(table).getByRole('columnheader', { name: /Share/ });
+    expect(share).not.toHaveAttribute('aria-sort');
+    expect(share.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    expect(
+      within(table).getByRole('columnheader', { name: /Voting power/ }),
+    ).toHaveAttribute('aria-sort', 'descending');
+    expect(table.querySelectorAll('th[aria-sort]')).toHaveLength(1);
+  });
+
   test('IDs and figures use the mono face, figures align right, names truncate', () => {
     renderTable();
     const table = screen.getByRole('table');

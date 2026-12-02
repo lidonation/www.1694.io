@@ -8,12 +8,14 @@ import {
 import { useRef, useState, useEffect, type ReactNode } from 'react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@ui-sdk/react/tooltip';
 import Image from 'next/image';
-import { useTranslations, useNow, useFormatter } from 'next-intl';
+import { useTranslations, useNow, useFormatter, useLocale } from 'next-intl';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useWallet } from '@/context/globalContext';
 import { useGetAdaHolderCurrentDelegationQuery } from '@/hooks/useGetAdaHolderCurrentDelegationQuery';
 import { useGetSingleDRepQuery } from '@/hooks/useGetSingleDRepQuery';
 import { matchesDirectoryDelegation } from '@/lib/directoryDelegation';
+import { useGetMetricsQuery } from '@/hooks/useGetMetricsQuery';
+import { votingPowerShare } from '@/lib/votingPowerShare';
 import { useGetDRepsQuery } from '@/hooks/useGetDRepsQuery';
 import { AutomatedVotingOptionDelegationId } from '@/models/enums';
 import {
@@ -142,6 +144,7 @@ function AdaFigure({ value }: { value: DirectoryDRep['voting_power'] }) {
 }
 
 function StakeFigure({ drep }: { drep: DirectoryDRep }) {
+  const locale = useLocale();
   const change = liveStakeChangePercent(drep.live_stake, drep.voting_power);
   return (
     <div>
@@ -149,11 +152,11 @@ function StakeFigure({ drep }: { drep: DirectoryDRep }) {
       {change !== null && (
         <div
           className={cx(
-            'type-caption mt-1',
+            'type-caption wide:hidden mt-1',
             change > 0 ? 'text-status-success' : 'text-status-danger',
           )}
         >
-          {formatPercentChange(change)}
+          {formatPercentChange(change, locale)}
         </div>
       )}
     </div>
@@ -161,6 +164,8 @@ function StakeFigure({ drep }: { drep: DirectoryDRep }) {
 }
 
 export default function DRepsTable(props: DRepsTableProps) {
+  const locale = useLocale();
+  const { metrics } = useGetMetricsQuery();
   const {
     query,
     page,
@@ -390,39 +395,73 @@ export default function DRepsTable(props: DRepsTableProps) {
     className,
   });
   // Cards show identity and status above, then every figure column.
-  const isFigure = (column: TableColumn<DirectoryDRep>) => Boolean(column.mono);
+  const isFigure = (column: TableColumn<DirectoryDRep>) =>
+    Boolean(column.mono) && !['share', 'change'].includes(column.key);
   const columns: TableColumn<DirectoryDRep>[] = [
     {
       key: 'drep',
       header: t('drep'),
       cell: (drep) => identity(drep),
-      className: 'w-[55%] lg:w-[34%]',
+      className: 'w-[55%] lg:w-[34%] wide:w-[484px]',
     },
     {
       key: 'status',
       header: t('status'),
       cell: status,
-      className: 'hidden lg:table-cell lg:w-[14%]',
+      className: 'hidden lg:table-cell lg:w-[14%] wide:w-[9%]',
     },
     numeric(
       'voting_power',
       t('power'),
       (drep) => <AdaFigure value={drep.voting_power} />,
-      'w-[25%] lg:w-[15%]',
+      'w-[25%] lg:w-[15%] wide:w-[11%]',
     ),
+    {
+      key: 'share',
+      header: t('share'),
+      mono: true,
+      align: 'end',
+      className: 'hidden wide:table-cell wide:w-[10%]',
+      cell: (drep) =>
+        votingPowerShare(
+          drep.voting_power,
+          metrics?.votingPower?.total,
+          locale,
+          'directory',
+        ),
+    },
     numeric(
       'live_stake',
       t('stake'),
       (drep) => <StakeFigure drep={drep} />,
-      'hidden lg:table-cell lg:w-[15%]',
+      'hidden lg:table-cell lg:w-[15%] wide:w-[11%]',
     ),
+    {
+      key: 'change',
+      header: t('change'),
+      mono: true,
+      align: 'end',
+      className: 'hidden wide:table-cell wide:w-[8%]',
+      cell: (drep) => {
+        const change = liveStakeChangePercent(
+          drep.live_stake,
+          drep.voting_power,
+        );
+        return change === null ? '—' : formatPercentChange(change, locale);
+      },
+    },
     numeric(
       'delegators',
       t('delegators'),
       (drep) => countValue(drep.delegation_vote_count),
-      'w-[20%] lg:w-[12%]',
+      'w-[20%] lg:w-[12%] wide:w-[9%]',
     ),
-    numeric('votes', t('votes'), votes, 'hidden lg:table-cell lg:w-[10%]'),
+    numeric(
+      'votes',
+      t('votes'),
+      votes,
+      'hidden lg:table-cell lg:w-[10%] wide:w-[8%]',
+    ),
   ];
 
   function sortBy(key: string) {

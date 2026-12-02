@@ -1,5 +1,7 @@
 # Project Roadmap
 
+- **Large-desktop layouts (#356)**: Phase 2 to 8 layouts, percentage columns, shared five-tab profile frame and reading-order checks implemented for review. Local fixture checks only; live Penpot parity, native-screen-reader acceptance and language approval remain unverified. No deployment. See [delivery contract](implementation/356-large-desktop-layouts.md).
+
 - **Proposal record API (#372)**: Source-aware cycle steps, canonical indexed action details/tallies, matched contract distribution, scoped returns, mandate composition and legacy-source compatibility implemented for review. Actual stablecoin milestone import and deferred group cycles remain blocked on source data/#371/#369; no deployment. See [delivery contract](implementation/372-proposal-record.md).
 
 - **Global Notes lifecycle (#409)**: URL-restored ten-note prefixes, retryable continuation, contextual detail/author navigation, Back focus/scroll and session-aware audience isolation implemented for release review. Public HTML remains cookie-free; final activation and native/linguistic approval stay in #410. No deployment. See [delivery record](implementation/409-notes-reader-state.md).

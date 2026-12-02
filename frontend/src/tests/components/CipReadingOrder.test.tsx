@@ -4,7 +4,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import messages from '../../../messages/en.json';
 import CipReader from '@/components/1694.io/CipReader';
 
-it('reads the contents, document and appended sections before the metadata side column', () => {
+it('reads the source card immediately after the title, then contents and document as specified at large desktop', () => {
   const { container } = render(
     <NextIntlClientProvider locale="en" messages={messages}>
       <CipReader
@@ -36,7 +36,11 @@ it('reads the contents, document and appended sections before the metadata side 
   expect(
     contents.compareDocumentPosition(body) & Node.DOCUMENT_POSITION_FOLLOWING,
   ).toBeTruthy();
+  const head = container.querySelector('.cip-head')!;
   expect(
-    body.compareDocumentPosition(source) & Node.DOCUMENT_POSITION_FOLLOWING,
+    head.compareDocumentPosition(source) & Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+  expect(
+    source.compareDocumentPosition(contents) & Node.DOCUMENT_POSITION_FOLLOWING,
   ).toBeTruthy();
 });

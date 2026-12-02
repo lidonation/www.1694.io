@@ -748,7 +748,9 @@
       "notOnPage": "DRep này không có trên trang danh sách hiện tại.",
       "openProfile": "Mở hồ sơ của họ",
       "abstain": "Luôn bỏ phiếu trắng",
-      "noConfidence": "Luôn bất tín nhiệm"
+      "noConfidence": "Luôn bất tín nhiệm",
+      "share": "Tỷ lệ quyền biểu quyết",
+      "change": "Thay đổi"
     },
     "idControls": {
       "copy": "Sao chép ID DRep",
@@ -1012,7 +1014,9 @@
       "copiedFor": "Đã sao chép địa chỉ stake {name}",
       "showFor": "Hiện toàn bộ địa chỉ stake {name}",
       "title": "Toàn bộ địa chỉ stake"
-    }
+    },
+    "share": "Tỷ lệ quyền biểu quyết",
+    "epochHeading": "Kỷ nguyên"
   },
   "claimEntry": {
     "invalidTitle": "Chọn hồ sơ DRep",

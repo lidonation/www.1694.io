@@ -748,7 +748,9 @@
       "notOnPage": "Hawapo kwenye ukurasa huu wa orodha.",
       "openProfile": "Fungua wasifu wao",
       "abstain": "Jizuie kila wakati",
-      "noConfidence": "Kila wakati kutokuwa na imani"
+      "noConfidence": "Kila wakati kutokuwa na imani",
+      "share": "Sehemu ya nguvu",
+      "change": "Mabadiliko"
     },
     "idControls": {
       "copy": "Nakili kitambulisho cha DRep",
@@ -1012,7 +1014,9 @@
       "copiedFor": "Anwani ya stake {name} imenakiliwa",
       "showFor": "Onyesha anwani kamili ya stake {name}",
       "title": "Anwani kamili ya stake"
-    }
+    },
+    "share": "Sehemu ya nguvu ya kura",
+    "epochHeading": "Enzi"
   },
   "claimEntry": {
     "invalidTitle": "Chagua wasifu wa DRep",

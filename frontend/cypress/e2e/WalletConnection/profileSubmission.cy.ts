@@ -61,7 +61,7 @@ describe('Profile operation receipts', () => {
       .and('include', '/step4');
     cy.contains('a', 'Back to editing').should('be.visible');
   });
-  for (const width of capture ? [375, 1280] : [375, 768, 1280, 1536])
+  for (const width of capture ? [375, 1280, 1536] : [375, 768, 1280, 1536])
     for (const theme of capture ? ['light'] : ['light', 'dark']) {
       it(`reconciles one original hash without duplicates at ${width} ${theme}`, () => {
         cy.viewport(width, 1000);

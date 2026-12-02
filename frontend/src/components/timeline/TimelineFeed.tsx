@@ -608,7 +608,7 @@ function TimelineFeedSession({
       <div
         className={
           hasList
-            ? 'grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_18.75rem]'
+            ? 'wide:gap-12 grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_18.75rem]'
             : 'min-w-0'
         }
       >

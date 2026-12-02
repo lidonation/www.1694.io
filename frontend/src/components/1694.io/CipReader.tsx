@@ -57,6 +57,54 @@ export default function CipReader({
           {document?.title ?? t('subtitle')}
         </p>
       </div>
+      {document ? (
+        <aside
+          className="cip-source flex flex-col gap-4"
+          data-cip-source
+          aria-label={t('source')}
+        >
+          <div className="flex flex-wrap gap-2">
+            <Badge kind="neutral">{t('sourceBadge')}</Badge>
+            <Badge kind={document.status === 'Active' ? 'success' : 'neutral'}>
+              {document.status}
+            </Badge>
+          </div>
+          <dl className="type-body-small">
+            <dt className="text-text-secondary">{t('status')}</dt>
+            <dd lang="en">{document.status}</dd>
+            <dt className="text-text-secondary">{t('created')}</dt>
+            <dd>
+              <time dateTime={document.created}>{document.created}</time>
+            </dd>
+            <dt className="text-text-secondary">{t('changed')}</dt>
+            <dd>
+              <time dateTime={document.changedAt}>
+                {timestamp(document.changedAt)}
+              </time>
+            </dd>
+            <dt className="text-text-secondary">{t('commit')}</dt>
+            <dd>
+              <a
+                className="text-action-primary underline"
+                href={`https://github.com/cardano-foundation/CIPs/commit/${document.commit}`}
+              >
+                <code>{document.commit.slice(0, 7)}</code>
+              </a>
+            </dd>
+            <dt className="text-text-secondary">{t('fetched')}</dt>
+            <dd>
+              <time dateTime={document.fetchedAt}>
+                {timestamp(document.fetchedAt)}
+              </time>
+            </dd>
+          </dl>
+          <Link href={CIP_SOURCE} external>
+            {t('github')}
+          </Link>
+          <p className="type-caption text-text-secondary">{t('newTab')}</p>
+          <OriginalLanguageNote />
+        </aside>
+      ) : null}
       {document || workstreams || history ? (
         <TableOfContents
           headings={[
@@ -117,54 +165,6 @@ export default function CipReader({
         {workstreams}
         {history}
       </div>
-      {document ? (
-        <aside
-          className="cip-source flex flex-col gap-4"
-          data-cip-source
-          aria-label={t('source')}
-        >
-          <div className="flex flex-wrap gap-2">
-            <Badge kind="neutral">{t('sourceBadge')}</Badge>
-            <Badge kind={document.status === 'Active' ? 'success' : 'neutral'}>
-              {document.status}
-            </Badge>
-          </div>
-          <dl className="type-body-small">
-            <dt className="text-text-secondary">{t('status')}</dt>
-            <dd lang="en">{document.status}</dd>
-            <dt className="text-text-secondary">{t('created')}</dt>
-            <dd>
-              <time dateTime={document.created}>{document.created}</time>
-            </dd>
-            <dt className="text-text-secondary">{t('changed')}</dt>
-            <dd>
-              <time dateTime={document.changedAt}>
-                {timestamp(document.changedAt)}
-              </time>
-            </dd>
-            <dt className="text-text-secondary">{t('commit')}</dt>
-            <dd>
-              <a
-                className="text-action-primary underline"
-                href={`https://github.com/cardano-foundation/CIPs/commit/${document.commit}`}
-              >
-                <code>{document.commit.slice(0, 7)}</code>
-              </a>
-            </dd>
-            <dt className="text-text-secondary">{t('fetched')}</dt>
-            <dd>
-              <time dateTime={document.fetchedAt}>
-                {timestamp(document.fetchedAt)}
-              </time>
-            </dd>
-          </dl>
-          <Link href={CIP_SOURCE} external>
-            {t('github')}
-          </Link>
-          <p className="type-caption text-text-secondary">{t('newTab')}</p>
-          <OriginalLanguageNote />
-        </aside>
-      ) : null}
     </div>
   );
 }

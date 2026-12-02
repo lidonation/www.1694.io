@@ -32,6 +32,8 @@ export type ProfileOverviewChrome = {
   heading: ReactNode;
   navigation: ReactNode;
   sectionTitle: string;
+  /** Owner band shown above the tab navigation (the Notes tab, spec 08). */
+  band?: ReactNode;
 };
 
 function ProfilePicture({ src, name }: { src: string | null; name: string }) {
@@ -96,6 +98,7 @@ export function DRepProfile({
   participationLoading,
   participationFailed,
   frame,
+  content,
 }: {
   drep: SingleDRep;
   metadataState: MetadataState;
@@ -109,6 +112,7 @@ export function DRepProfile({
   participationLoading?: boolean;
   participationFailed?: boolean;
   frame?: ProfileOverviewChrome;
+  content?: ReactNode;
 }) {
   const t = useTranslations('profileStates');
   const publicText = useTranslations('profilePublic');
@@ -134,6 +138,45 @@ export function DRepProfile({
     ? convertHexToCIP129(scripted, drep.chain_id.slice(-56)) || drep.view
     : drep.view;
   const legacyId = drep.view && drep.view !== primaryId ? drep.view : null;
+  // Profile tab body; the other tabs pass their own `content`.
+  const details = automatic ? (
+    <section className="bg-surface-raised border-border-subtle max-w-[42.5rem] rounded-xl border p-5">
+      <h3 className="type-title-md mb-3">{t('howWorks')}</h3>
+      <p>
+        {drep.view === 'drep_always_abstain'
+          ? t('abstainBody')
+          : t('noConfidenceBody')}
+      </p>
+    </section>
+  ) : (
+    <ProfileDetails
+      state={metadataState}
+      onRetry={onRetryMetadata}
+      sourceUrl={drep.metadata_url || drep.metadata?.url}
+      identifiers={
+        legacyId && (
+          <div className="min-w-0">
+            <p className="type-caption">{t('legacyId')}</p>
+            <DirectoryDRepId id={legacyId} name={name} />
+          </div>
+        )
+      }
+      votingCards={
+        <>
+          <ProfileVotingRecord
+            drepId={drep.view || ''}
+            data={participationData}
+            loading={participationLoading}
+            failed={participationFailed}
+          />
+          {!drep.retired && (
+            <ProfileTreasury treasury={drep.profile_metrics?.treasury} />
+          )}
+        </>
+      }
+      ownerContent={!scripted && ownerContent}
+    />
+  );
   return (
     <article
       className="text-text-primary flex min-w-0 flex-col gap-6"
@@ -198,46 +241,10 @@ export function DRepProfile({
           }
         />
       </div>
+      {frame?.band}
       {frame?.navigation}
       <ProfileTabSection title={frame?.sectionTitle}>
-        {automatic ? (
-          <section className="bg-surface-raised border-border-subtle max-w-[42.5rem] rounded-xl border p-5">
-            <h3 className="type-title-md mb-3">{t('howWorks')}</h3>
-            <p>
-              {drep.view === 'drep_always_abstain'
-                ? t('abstainBody')
-                : t('noConfidenceBody')}
-            </p>
-          </section>
-        ) : (
-          <ProfileDetails
-            state={metadataState}
-            onRetry={onRetryMetadata}
-            sourceUrl={drep.metadata_url || drep.metadata?.url}
-            identifiers={
-              legacyId && (
-                <div className="min-w-0">
-                  <p className="type-caption">{t('legacyId')}</p>
-                  <DirectoryDRepId id={legacyId} name={name} />
-                </div>
-              )
-            }
-            votingCards={
-              <>
-                <ProfileVotingRecord
-                  drepId={drep.view || ''}
-                  data={participationData}
-                  loading={participationLoading}
-                  failed={participationFailed}
-                />
-                {!drep.retired && (
-                  <ProfileTreasury treasury={drep.profile_metrics?.treasury} />
-                )}
-              </>
-            }
-            ownerContent={!scripted && ownerContent}
-          />
-        )}
+        {content === undefined ? details : content}
       </ProfileTabSection>
     </article>
   );

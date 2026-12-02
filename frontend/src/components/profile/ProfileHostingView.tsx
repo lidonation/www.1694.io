@@ -81,7 +81,7 @@ export function ProfileHostingView({
   return (
     <section
       aria-label={t('title')}
-      className="text-text-primary mx-auto flex w-full max-w-4xl min-w-0 flex-col gap-6 p-4 md:p-8"
+      className="text-text-primary wide:max-w-[49rem] mx-auto flex w-full max-w-4xl min-w-0 flex-col gap-6 p-4 md:p-8"
     >
       {!embedded && (
         <h1

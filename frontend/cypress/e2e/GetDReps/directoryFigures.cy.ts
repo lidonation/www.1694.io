@@ -178,7 +178,7 @@ describe('Directory governance figures', () => {
   }
 
   for (const locale of ['de', 'ja']) {
-    for (const width of [375, 768, 1280]) {
+    for (const width of [375, 768, 1280, 1536]) {
       it(`wraps ${locale} labels at ${width}px without overflow`, () => {
         open(width, `/${locale}/dreps/list`);
         if (width < 768)

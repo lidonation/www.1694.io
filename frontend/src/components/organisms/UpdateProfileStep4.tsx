@@ -170,7 +170,7 @@ function ProfileReview({ id }: { id: string }) {
   const issues = profileMetadataIssues(document, limits, CONFIGURED_NETWORK_ID);
   if (issues.length)
     return (
-      <section className="mx-auto flex w-full max-w-4xl flex-col gap-4 p-6">
+      <section className="wide:max-w-[48rem] mx-auto flex w-full max-w-4xl flex-col gap-4 p-6">
         <h1 className="type-title-xl">{t('title')}</h1>
         <StatePanel headingLevel={2} title={t('invalidTitle')}>
           <p>{t('invalidBody')}</p>
@@ -239,7 +239,7 @@ function ProfileReview({ id }: { id: string }) {
   return (
     <section
       aria-labelledby="profile-review-title"
-      className="text-text-primary mx-auto flex w-full max-w-4xl min-w-0 flex-col gap-6 px-4 py-6"
+      className="text-text-primary wide:max-w-[47rem] mx-auto flex w-full max-w-4xl min-w-0 flex-col gap-6 px-4 py-6"
     >
       <header className="flex min-w-0 flex-col gap-3">
         <h1 id="profile-review-title" className="type-title-xl">
