@@ -63,7 +63,9 @@ export function NoteListCard({
       aria-labelledby={heading}
       className={cx(
         'border-border-subtle bg-surface-raised rounded-large min-w-0 border p-4 sm:p-6',
-        authorIdentity ? 'flex h-full flex-col gap-3' : 'space-y-3',
+        authorIdentity
+          ? 'flex h-full flex-col gap-3'
+          : 'wide:flex wide:h-full wide:flex-col wide:gap-3 wide:space-y-0 space-y-3',
         focusRing,
       )}
     >
@@ -147,7 +149,7 @@ export function NoteListCard({
       <div
         className={cx(
           'border-border-subtle flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t pt-3',
-          authorIdentity && 'mt-auto',
+          authorIdentity ? 'mt-auto' : 'wide:mt-auto',
         )}
       >
         <div className="type-body-small text-text-secondary flex flex-wrap items-center gap-x-3 gap-y-2">

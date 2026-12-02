@@ -197,3 +197,7 @@ drafts, restore/discard, privacy status, storage-aware leave warnings and sessio
 recovery. Reuses profile persistence and the shared navigation guard. Local
 verification and remaining acceptance are recorded in
 [the implementation record](implementation/350-note-device-drafts.md). No deployment.
+
+### Wide Notes layouts (#353)
+
+Implemented the shared wide-tier card grid, note/conversation columns, safe live Write/Edit preview and scoped note-dialog widths in [MR !779](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/merge_requests/779), targeting `release/2.0.0`. The review integrates the now-merged #352 deletion UI from !776 and adds wide deletion acceptance. See the MR for final local check results and readiness. No merge or deployment of !779. See [implementation and verification](implementation/353-wide-notes.md).

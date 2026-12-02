@@ -69,7 +69,7 @@ function state(deletes: number, deleted: boolean) {
     .its('body')
     .should('deep.equal', { deletes, deleted });
 }
-for (const width of [375, 768, 1280])
+for (const width of [375, 768, 1280, 1536, 1920])
   for (const theme of ['light', 'dark']) {
     describe(`Delete note ${width}px ${theme}`, () => {
       beforeEach(() => cy.viewport(width, 900));
@@ -81,6 +81,20 @@ for (const width of [375, 768, 1280])
           .should('contain.text', '8 responses and its reactions')
           .and('contain.text', 'It is on chain and stays there.');
         cy.contains('[role=dialog] button', 'Cancel').should('be.focused');
+        cy.get('[role=dialog]').should((dialog) => {
+          const box = dialog[0].getBoundingClientRect();
+          expect(box.width).to.be.closeTo(
+            Math.min(
+              dialog[0].ownerDocument.body.getBoundingClientRect().width - 32,
+              width >= 1536 ? 520 : 480,
+            ),
+            1,
+          );
+          expect(box.left + box.width / 2).to.be.closeTo(
+            dialog[0].ownerDocument.body.getBoundingClientRect().width / 2,
+            1,
+          );
+        });
         state(0, false);
         cy.press(Cypress.Keyboard.Keys.TAB);
         cy.focused().closest('[role=dialog]').should('exist');
@@ -109,6 +123,14 @@ for (const width of [375, 768, 1280])
         cy.contains('button', 'Delegators only · 1').should('be.visible');
         cy.contains('button', 'Only you · 1').should('be.visible');
         cy.contains('Note deleted.').should('not.be.focused');
+        cy.get('[aria-live=polite]')
+          .filter(':contains("Note deleted.")')
+          .should((banner) => {
+            if (width >= 1536)
+              expect(banner[0].getBoundingClientRect().width).to.be.at.most(
+                720,
+              );
+          });
         cy.get('main').screenshot(`note-deleted-${width}-${theme}`);
         state(1, true);
         cy.visit(`${path}/7`);
@@ -159,7 +181,7 @@ describe('Other entry points and recovery', () => {
     state(1, true);
   });
   it('failure keeps the note; Escape is refused while pending; Try again succeeds', () => {
-    cy.viewport(375, 900);
+    cy.viewport(1536, 900);
     setup('card', 'dark', 1);
     cy.intercept('DELETE', `${Cypress.expose('backendUrl')}/notes/7`, (req) =>
       req.continue((res) => {
@@ -176,8 +198,16 @@ describe('Other entry points and recovery', () => {
       'The note is unchanged and still visible.',
     ).should('be.visible');
     cy.get('#note-card-7').should('exist');
+    cy.get('[role=dialog]').should((dialog) => {
+      const box = dialog[0].getBoundingClientRect();
+      expect(box.width).to.be.closeTo(520, 1);
+      expect(box.left + box.width / 2).to.be.closeTo(
+        dialog[0].ownerDocument.body.getBoundingClientRect().width / 2,
+        1,
+      );
+    });
     state(1, false);
-    cy.get('[role=dialog]').screenshot('delete-failed-375-dark');
+    cy.get('[role=dialog]').screenshot('delete-failed-1536-dark');
     cy.contains('[role=dialog] button', 'Try again').click();
     cy.wait('@delete');
     cy.contains('Note deleted.').should('be.visible');

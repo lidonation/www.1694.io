@@ -63,13 +63,28 @@ const olderControl = cx(
   outlinedControl,
 );
 
+function NoteCardPlaceholder() {
+  return (
+    <div
+      data-note-placeholder=""
+      className="border-border-subtle rounded-large space-y-4 border p-6"
+    >
+      <Skeleton className="h-5 w-1/4" />
+      <Skeleton className="h-8 w-3/4" />
+      <Skeleton className="h-20 w-full" />
+    </div>
+  );
+}
+
 export function NoteList({
   entries,
   onRead,
   ownerDrepId,
+  loadingOlder = false,
   onDeleted,
   fallbackFocus,
 }: {
+  loadingOlder?: boolean;
   ownerDrepId?: string;
   onDeleted?: (note: ProfileNoteCard) => void;
   fallbackFocus?: () => HTMLElement | null;
@@ -80,9 +95,12 @@ export function NoteList({
   ) => void;
 }) {
   return (
-    <ol role="list" className="list-none space-y-4">
+    <ol
+      role="list"
+      className="wide:grid wide:grid-cols-2 wide:gap-6 wide:space-y-0 list-none space-y-4"
+    >
       {entries.map(({ note, href, author }) => (
-        <li key={note.id}>
+        <li key={note.id} className="min-w-0">
           <NoteListCard
             note={note}
             href={href}
@@ -104,6 +122,19 @@ export function NoteList({
           />
         </li>
       ))}
+      {loadingOlder &&
+        Array.from({ length: 6 }, (_, index) => (
+          <li
+            key={`loading-${index}`}
+            aria-hidden="true"
+            className={cx(
+              'wide:block hidden',
+              index === 0 && 'wide:col-start-1',
+            )}
+          >
+            <NoteCardPlaceholder />
+          </li>
+        ))}
     </ol>
   );
 }
@@ -363,7 +394,11 @@ function NotesReader({
         error !== 'initial' &&
           list &&
           hasNotes &&
-          'lg:grid-cols-[minmax(0,1fr)_300px]',
+          'wide:gap-x-12 lg:grid-cols-[minmax(0,1fr)_300px]',
+        !list &&
+          profileId !== null &&
+          error === null &&
+          'wide:grid-cols-[minmax(0,1fr)_300px] wide:gap-x-12',
       )}
     >
       <section
@@ -443,16 +478,16 @@ function NotesReader({
         ) : null}
         {!list && profileId !== null && error === null ? (
           <LoadingPlaceholder label={t('loading')}>
-            {[1, 2, 3].map((id) => (
-              <div
-                key={id}
-                className="border-border-subtle rounded-large space-y-4 border p-6"
-              >
-                <Skeleton className="h-5 w-1/4" />
-                <Skeleton className="h-8 w-3/4" />
-                <Skeleton className="h-20 w-full" />
-              </div>
-            ))}
+            <div className="wide:grid wide:grid-cols-2 wide:gap-6 wide:space-y-0 space-y-4">
+              {Array.from({ length: 6 }, (_, index) => (
+                <div
+                  key={index}
+                  className={index > 2 ? 'wide:block hidden' : undefined}
+                >
+                  <NoteCardPlaceholder />
+                </div>
+              ))}
+            </div>
           </LoadingPlaceholder>
         ) : null}
         {error !== 'initial' &&
@@ -474,6 +509,7 @@ function NotesReader({
               author,
               href: `${path}/${note.id}`,
             }))}
+            loadingOlder={older}
             ownerDrepId={owner ? drepId : undefined}
             onRead={rememberPosition}
             onDeleted={noteDeleted}
