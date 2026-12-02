@@ -1,5 +1,5 @@
 import { accountDraftKey } from './accountDrafts';
-import type { NoteSharing } from './noteComposer.types';
+import { isNoteSharing, type NoteSharing } from './noteComposer.types';
 const receipts = new Map<string, NoteSharing>();
 const keyFor = (id: string) => accountDraftKey(`published-note:${id}`);
 export function keepNotePublishReceipt(id: string, sharing: NoteSharing) {
@@ -21,7 +21,5 @@ export function readNotePublishReceipt(id: string): NoteSharing | null {
   } catch {
     /* Use the in-memory receipt. */
   }
-  return value === 'everyone' || value === 'delegators' || value === 'myself'
-    ? value
-    : null;
+  return isNoteSharing(value) ? value : null;
 }

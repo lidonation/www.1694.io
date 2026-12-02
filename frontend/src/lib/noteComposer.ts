@@ -5,36 +5,52 @@ import {
 import type { NoteComposerValues, NoteLink } from './noteComposer.types';
 import type { noteInput, CreateNoteInput } from '@/models/note';
 import { z } from 'zod';
-import { emptyNote } from './noteComposer.types';
+import { emptyNote, NOTE_LIMITS, NOTE_SHARING } from './noteComposer.types';
 
-const draftSchema = z.object({
-  postTitle: z.string().default(''),
-  postText: z.string().default(''),
-  postTag: z.array(z.string()).default([]),
-  postVisibility: z
-    .enum(['everyone', 'delegators', 'myself'])
-    .catch('everyone'),
-  links: z
-    .array(
-      z.object({ text: z.string(), url: z.string() }).refine(validNoteLink),
-    )
-    .default([]),
-  uploads: z
-    .array(
-      z.object({
-        id: z.number().int().positive(),
-        publicId: z.string(),
-        name: z.string(),
-        url: z.string(),
-        mediaType: z.enum(UPLOAD_MIMES),
-        sizeBytes: z.number().nonnegative(),
-      }),
-    )
-    .default([]),
+const linkSchema = z
+  .object({ text: z.string(), url: z.string() })
+  .refine(validNoteLink);
+const uploadSchema = z.object({
+  id: z.number().int().positive(),
+  publicId: z.string(),
+  name: z.string(),
+  url: z.string(),
+  mediaType: z.enum(UPLOAD_MIMES),
+  sizeBytes: z.number().nonnegative(),
 });
+/** Keeps the valid entries of a stored list instead of discarding the whole draft. */
+const validEntries = <T extends z.ZodType>(entry: T) =>
+  z
+    .array(z.unknown())
+    .catch([])
+    .default([])
+    .transform((items) =>
+      items.flatMap((item) => {
+        const parsed = entry.safeParse(item);
+        return parsed.success ? [parsed.data as z.output<T>] : [];
+      }),
+    );
+// A device draft restores field by field: one stale link or upload (for example
+// after the upload policy narrows) must not wipe the title and text.
+const draftSchema = z.object({
+  postTitle: z.string().catch('').default(''),
+  postText: z.string().catch('').default(''),
+  postTag: z.array(z.string()).catch([]).default([]),
+  postVisibility: z.enum(NOTE_SHARING).catch('everyone'),
+  links: validEntries(linkSchema),
+  uploads: validEntries(uploadSchema),
+});
+// A pending write must be replayed byte-for-byte with its key, so it is strict.
 const requestSchema = z.object({
   note: z.object({ idempotencyKey: z.string().min(8).max(128) }),
-  values: draftSchema,
+  values: z.object({
+    postTitle: z.string(),
+    postText: z.string(),
+    postTag: z.array(z.string()),
+    postVisibility: z.enum(NOTE_SHARING),
+    links: z.array(linkSchema),
+    uploads: z.array(uploadSchema),
+  }),
 });
 
 export const noteUploadKinds = new Intl.ListFormat('en', {
@@ -54,8 +70,8 @@ export function validNoteLink(link: NoteLink): boolean {
     const url = new URL(link.url);
     return (
       !!link.text.trim() &&
-      link.text.trim().length <= 255 &&
-      link.url.length <= 2048 &&
+      link.text.trim().length <= NOTE_LIMITS.linkTextMax &&
+      link.url.length <= NOTE_LIMITS.linkUrlMax &&
       link.url.startsWith('https://') &&
       url.protocol === 'https:' &&
       !url.username &&
@@ -105,19 +121,14 @@ export function withPublishDeadline<T>(
 
 export function restoredNoteValues(value: unknown): NoteComposerValues {
   const parsed = draftSchema.safeParse(value);
-  return parsed.success
-    ? {
-        ...parsed.data,
-        postVisibility: parsed.data.postVisibility ?? 'everyone',
-      }
-    : { ...emptyNote };
+  return parsed.success ? { ...emptyNote, ...parsed.data } : { ...emptyNote };
 }
 export function restoredNoteRequest(
   value: unknown,
 ): { note: CreateNoteInput; values: NoteComposerValues } | null {
   const parsed = requestSchema.safeParse(value);
   if (!parsed.success) return null;
-  const values = restoredNoteValues(parsed.data.values);
+  const { values } = parsed.data;
   return {
     note: {
       ...notePayload(values),

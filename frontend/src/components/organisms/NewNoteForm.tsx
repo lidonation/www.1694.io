@@ -64,7 +64,7 @@ function NoteEditorAccess() {
     return (
       <StatePanel
         headingLevel={2}
-        title={t('unavailable')}
+        title={t('heading')}
         actions={[
           { children: t('retry'), onClick: () => void ownership.retry() },
         ]}

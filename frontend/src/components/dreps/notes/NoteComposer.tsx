@@ -34,7 +34,9 @@ import {
 } from '@/lib/noteComposer';
 import {
   emptyNote,
+  NOTE_LIMITS,
   NOTE_PUBLISH_TIMEOUT,
+  NOTE_SHARING,
   type NoteComposerValues,
   type NoteSharing,
 } from '@/lib/noteComposer.types';
@@ -88,7 +90,9 @@ export function NoteComposer({ targetId }: { targetId: string }) {
   const [linkUrl, setLinkUrl] = useState('');
   const [tab, setTab] = useState('write');
   const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
+  // 'uncertain': no answer, so the same request is replayed; 'rejected': the
+  // server answered with a client error, so the work is editable again.
+  const [failed, setFailed] = useState<'uncertain' | 'rejected' | null>(null);
   const [summaryFocus, setSummaryFocus] = useState(0);
   const summary = useRef<HTMLDivElement>(null);
   const gate = useRef(false);
@@ -122,7 +126,7 @@ export function NoteComposer({ targetId }: { targetId: string }) {
         if (stored) {
           pending.current = stored;
           reset(stored.values, { keepDefaultValues: true });
-          setFailed(true);
+          setFailed('uncertain');
         }
       } catch {
         /* A malformed receipt must not prevent writing. */
@@ -156,11 +160,15 @@ export function NoteComposer({ targetId }: { targetId: string }) {
     const data = getValues();
     const text = field === 'postTitle' ? data.postTitle.trim() : data.postText;
     let message = '';
-    if (field === 'postTitle' && (text.length < 3 || text.length > 255))
+    if (
+      field === 'postTitle' &&
+      (text.length < NOTE_LIMITS.titleMin || text.length > NOTE_LIMITS.titleMax)
+    )
       message = t('titleError');
-    if (field === 'postText' && text.length < 10)
+    if (field === 'postText' && text.length < NOTE_LIMITS.textMin)
       message = t('noteShort', { count: text.length });
-    if (field === 'postText' && text.length > 50_000) message = t('noteLong');
+    if (field === 'postText' && text.length > NOTE_LIMITS.textMax)
+      message = t('noteLong');
     if (message) problem(field, message);
     else clearErrors(field);
     return !message;
@@ -228,7 +236,7 @@ export function NoteComposer({ targetId }: { targetId: string }) {
     }
     gate.current = true;
     setBusy(true);
-    setFailed(false);
+    setFailed(null);
     try {
       const response: { noteAdded?: number | string } =
         await withPublishDeadline(
@@ -268,10 +276,12 @@ export function NoteComposer({ targetId }: { targetId: string }) {
         setSummaryFocus((n) => n + 1);
       } else if (status && status >= 400 && status < 500 && status !== 408) {
         forgetRequest();
-        setFailed(true);
-      } else setFailed(true);
+        setFailed('rejected');
+      } else setFailed('uncertain');
     } finally {
-      if (current()) {
+      // Release the guard whenever the form is still on screen; a stale
+      // session must not leave it permanently locked.
+      if (mounted.current) {
         gate.current = false;
         setBusy(false);
       }
@@ -362,7 +372,11 @@ export function NoteComposer({ targetId }: { targetId: string }) {
     const tag = normaliseTag(tagText);
     const tags = getValues('postTag');
     if (!tag) return;
-    if (tag.length > 64 || tag.includes(',') || tags.length >= 20) {
+    if (
+      tag.length > NOTE_LIMITS.tagMax ||
+      tag.includes(',') ||
+      tags.length >= NOTE_LIMITS.items
+    ) {
       problem('postTag', t('tagError'));
       return;
     }
@@ -373,11 +387,9 @@ export function NoteComposer({ targetId }: { targetId: string }) {
   };
   const addLink = () => {
     const link = { text: linkText.trim(), url: linkUrl.trim() };
-    if (!validNoteLink(link) || getValues('links').length >= 20) {
-      problem(
-        'links',
-        t(getValues('links').length >= 20 ? 'linkLimit' : 'linkError'),
-      );
+    const full = getValues('links').length >= NOTE_LIMITS.items;
+    if (full || !validNoteLink(link)) {
+      problem('links', t(full ? 'linkLimit' : 'linkError'));
       return;
     }
     change('links', [...getValues('links'), link]);
@@ -457,7 +469,7 @@ export function NoteComposer({ targetId }: { targetId: string }) {
             <Input
               id={fieldIds.postTitle}
               required
-              maxLength={255}
+              maxLength={NOTE_LIMITS.titleMax}
               {...register('postTitle', {
                 onBlur: () => leaveField('postTitle'),
               })}
@@ -549,7 +561,7 @@ export function NoteComposer({ targetId }: { targetId: string }) {
               onValueChange={(files) => {
                 if (
                   getValues('uploads').length + jobs.length + files.length >
-                  20
+                  NOTE_LIMITS.items
                 ) {
                   problem('uploads', t('fileLimit'));
                   return;
@@ -756,12 +768,10 @@ export function NoteComposer({ targetId }: { targetId: string }) {
               onValueChange={(value) =>
                 change('postVisibility', value as NoteSharing)
               }
-              options={(['everyone', 'delegators', 'myself'] as const).map(
-                (value) => ({
-                  value,
-                  label: `${t(value)} — ${t(`${value}Description`)}`,
-                }),
-              )}
+              options={NOTE_SHARING.map((value) => ({
+                value,
+                label: `${t(value)} — ${t(`${value}Description`)}`,
+              }))}
             />
             <p className="type-body-small text-text-secondary">{t('notify')}</p>
           </div>
@@ -771,8 +781,8 @@ export function NoteComposer({ targetId }: { targetId: string }) {
             role="alert"
             className="border-status-danger space-y-3 rounded border p-4"
           >
-            <p>{t('failure')}</p>
-            {pending.current && (
+            <p>{t(failed === 'rejected' ? 'rejected' : 'failure')}</p>
+            {failed === 'uncertain' && pending.current && (
               <>
                 <p>{t('uncertain')}</p>
                 <Link href={`/dreps/${encodeURIComponent(targetId)}/notes`}>

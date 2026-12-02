@@ -488,3 +488,26 @@ test('a selected-profile success clears only that profile draft and releases the
   expect(unload()).toBe(true);
   expect(sessionStorage.getItem(otherKey)).toContain('Other profile');
 });
+test('a rejected publish says the note was not accepted, not that the service was silent, and unlocks editing', async () => {
+  state.submit.mockRejectedValueOnce({ response: { status: 403 } });
+  mount();
+  fill();
+  publish();
+  await screen.findByText(composer.rejected);
+  expect(screen.queryByText(composer.failure)).not.toBeInTheDocument();
+  expect(screen.queryByText(composer.uncertain)).not.toBeInTheDocument();
+  expect(screen.getByLabelText('Title')).toBeEnabled();
+  expect(
+    sessionStorage.getItem(captureDraftKey()('note-request:drep')!),
+  ).toBeNull();
+});
+test('an unavailable ownership check names the page once and offers a retry', () => {
+  state.ownership = 'unavailable';
+  mount();
+  expect(
+    screen.getByRole('heading', { level: 2, name: composer.heading }),
+  ).toBeVisible();
+  expect(screen.getAllByText(composer.unavailable)).toHaveLength(1);
+  fireEvent.click(screen.getByRole('button', { name: composer.retry }));
+  expect(state.retry).toHaveBeenCalled();
+});

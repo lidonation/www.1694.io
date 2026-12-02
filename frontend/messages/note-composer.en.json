@@ -56,6 +56,7 @@
   "publishing": "Publishing…",
   "publishingLine": "Publishing your note…",
   "failure": "We could not publish your note. Nothing was lost: your text, attachments and sharing choice are still here. The notes service did not respond.",
+  "rejected": "We could not publish your note. Nothing was lost: your text, attachments and sharing choice are still here. 1694.io did not accept it. Check your note and try again.",
   "uncertain": "Your note may or may not have been published. Check your notes or try again to check the same request safely before changing it.",
   "retry": "Try again",
   "checkNotes": "Check your notes",

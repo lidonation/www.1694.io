@@ -69,3 +69,49 @@ test('restored legacy drafts have safe defaults and malformed pending writes can
   expect(restoredNoteRequest({ note: { idempotencyKey: 'bad' } })).toBeNull();
   expect(noteUploadKinds).toBe('PNG, JPG, GIF, WebP, or PDF');
 });
+
+test('a stale link or upload is dropped without discarding the rest of the device draft', async () => {
+  const { restoredNoteValues, restoredNoteRequest } =
+    await import('@/lib/noteComposer');
+  const link = { text: 'Report', url: 'https://example.org/report' };
+  const upload = {
+    id: 8,
+    publicId: '11111111-1111-4111-8111-111111111111',
+    name: 'minutes.pdf',
+    url: '/attachments/files/11111111-1111-4111-8111-111111111111',
+    mediaType: 'application/pdf',
+    sizeBytes: 12,
+  };
+  const stored = {
+    postTitle: 'Kept title',
+    postText: 'A body that is kept',
+    postTag: ['kept'],
+    postVisibility: 'delegators',
+    links: [link, { text: 'Old', url: 'http://example.org' }],
+    uploads: [upload, { ...upload, id: 9, mediaType: 'image/svg+xml' }],
+  };
+  expect(restoredNoteValues(stored)).toEqual({
+    ...stored,
+    links: [link],
+    uploads: [upload],
+  });
+  expect(restoredNoteValues({ postTitle: 4, postText: 'Body text' })).toEqual(
+    expect.objectContaining({ postTitle: '', postText: 'Body text' }),
+  );
+  expect(
+    restoredNoteRequest({
+      note: { idempotencyKey: 'a'.repeat(36) },
+      values: stored,
+    }),
+  ).toBeNull();
+  expect(
+    restoredNoteRequest({
+      note: { idempotencyKey: 'a'.repeat(36) },
+      values: { ...stored, links: [link], uploads: [upload] },
+    })?.note,
+  ).toMatchObject({
+    idempotencyKey: 'a'.repeat(36),
+    links: [link],
+    attachments: [8],
+  });
+});
