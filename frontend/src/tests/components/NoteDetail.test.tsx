@@ -165,7 +165,7 @@ test('focus revalidates public notes in place without blanking the page', async 
   expect(await screen.findByText('Public body')).toBeVisible();
   fireEvent.focus(window);
   expect(screen.getByText('Public body')).toBeVisible();
-  expect(screen.queryByRole('status')).toBeNull();
+  expect(screen.queryByText(messages.loading)).toBeNull();
   await act(async () => pending.resolve({ status: 'unavailable' }));
   expect(
     await screen.findByRole('heading', { name: 'This note is not available.' }),
@@ -186,4 +186,27 @@ test('restricted server HTML and metadata never contain title/text; private and 
   const unknown = renderToStaticMarkup(element({ status: 'unavailable' }));
   expect(unknown).toContain(messages.unavailable);
   expect(unknown).not.toMatch(/Private title|Private body/);
+});
+
+test('explicit global return context is used by both breadcrumb and mobile All notes', () => {
+  render(
+    <NextIntlClientProvider
+      locale="en"
+      timeZone="UTC"
+      messages={{ ...en, noteDetail: messages }}
+    >
+      <NoteDetail
+        noteId="8"
+        author={author}
+        opening={gate}
+        returnHref="/dreps/notes?page=2&network=preview"
+      />
+    </NextIntlClientProvider>,
+  );
+  for (const name of [messages.notes, messages.allNotes])
+    for (const link of screen.getAllByRole('link', { name }))
+      expect(link).toHaveAttribute(
+        'href',
+        '/dreps/notes?page=2&network=preview',
+      );
 });

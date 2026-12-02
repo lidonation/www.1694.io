@@ -29,5 +29,6 @@ export interface GlobalNotesPage {
 }
 
 export interface GlobalNotesResponse extends GlobalNotesPage {
+  readerScope: string;
   delegationCheckFailed: boolean;
 }

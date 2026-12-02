@@ -38,7 +38,8 @@
     "test:note-browser": "node scripts/test-note-browser.mjs",
     "test:note-composer-browser": "node scripts/test-note-composer-browser.mjs",
     "test:responses-browser": "DEV_BROWSER_PATH=/en/dev/note-responses DEV_BROWSER_SPEC=cypress/e2e/Notes/responses.cy.ts node scripts/test-feedback-browser.mjs",
-    "test:global-notes-browser": "node scripts/test-global-notes-browser.mjs"
+    "test:global-notes-browser": "node scripts/test-global-notes-browser.mjs",
+    "test:wide-notes-browser": "DEV_BROWSER_WIDTH=2560 NEXT_PUBLIC_NETWORK_ID=0 NEXT_PUBLIC_NETWORK_MODE=preview NEXT_PUBLIC_BASE_URL_API=/api DEV_BROWSER_PATH=/en/dev/wide-notes DEV_BROWSER_SPEC=cypress/dev/notesWide.cy.ts node scripts/test-feedback-browser.mjs"
   },
   "dependencies": {
     "@emotion/cache": "11.14.0",

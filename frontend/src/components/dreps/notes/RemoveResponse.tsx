@@ -71,7 +71,7 @@ export function RemoveResponse({
         finalFocus={() =>
           trigger.current?.isConnected ? trigger.current : fallbackFocus()
         }
-        className="rounded-large border-border-subtle bg-surface-raised text-text-primary fixed inset-0 m-auto h-fit max-h-[calc(100dvh-24px)] w-[calc(100%-24px)] max-w-120 space-y-4 overflow-y-auto overscroll-contain border p-6"
+        className="rounded-large border-border-subtle bg-surface-raised text-text-primary wide:max-w-130 fixed inset-0 m-auto h-fit max-h-[calc(100dvh-24px)] w-[calc(100%-24px)] max-w-120 space-y-4 overflow-y-auto overscroll-contain border p-6"
       >
         <DialogTitle className="type-title-sm">{t('removeTitle')}</DialogTitle>
         <blockquote

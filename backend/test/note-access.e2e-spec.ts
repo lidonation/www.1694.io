@@ -164,6 +164,25 @@ describe('notes: real PostgreSQL policy and optional cookie sessions', () => {
     await db.query('UPDATE signature SET "drepId"=NULL WHERE id=1');
     expect((await feed(cookie(1, 'owner-a'))).total).toBe(2);
   });
+  it('changes the opaque global audience marker on live delegation, ownership and expired-session changes', async () => {
+    const actor = cookie(3, 'follower');
+    const allowed = await feed(actor);
+    expect(allowed.readerScope).toMatch(/^[a-f0-9]{64}$/);
+    expect((await feed(actor, { page: 2 })).readerScope).toBe(
+      allowed.readerScope,
+    );
+    liveDelegations.delete('follower');
+    expect((await feed(actor)).readerScope).not.toBe(allowed.readerScope);
+    const own = await feed(cookie(1, 'owner-a'));
+    await db.query('UPDATE signature SET "drepId"=NULL WHERE id=1');
+    expect((await feed(cookie(1, 'owner-a'))).readerScope).not.toBe(
+      own.readerScope,
+    );
+    expect((await feed(cookie(3, 'follower', '-1s'))).readerScope).toBe(
+      (await feed()).readerScope,
+    );
+    expect(JSON.stringify(allowed)).not.toContain('follower');
+  });
   it('makes private, deleted, and unknown IDs byte-identical for visitors and other wallets', async () => {
     for (const session of [
       undefined,

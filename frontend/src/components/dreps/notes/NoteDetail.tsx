@@ -28,6 +28,7 @@ export type NoteDetailProps = {
   noteId: string;
   author: NoteAuthorProfile;
   opening: DetailResult | null;
+  returnHref?: string;
 };
 export function NoteDetail(props: NoteDetailProps) {
   const { isAuthenticated, accountInfo } = useAuth();
@@ -51,6 +52,7 @@ function NoteReader({
   opening,
   signedIn,
   generation,
+  returnHref,
 }: NoteDetailProps & { signedIn: boolean; generation: number | null }) {
   const t = useTranslations('noteDetail');
   const { requestSignIn, accountInfo } = useAuth();
@@ -129,7 +131,8 @@ function NoteReader({
       document.title = siteTitle(t('note'));
     };
   }, [title, t]);
-  const allNotes = `/dreps/${encodeURIComponent(author.id)}/notes`;
+  const allNotes =
+    returnHref || `/dreps/${encodeURIComponent(author.id)}/notes`;
   const retry = () => {
     setResult(null);
     setAttempt((value) => value + 1);

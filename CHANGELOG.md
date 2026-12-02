@@ -12,6 +12,7 @@ changes.
 
 ### Added
 
+- Restore the global Notes reader's ten-at-a-time URL paging with retryable Show older notes, contextual detail/author return, Back focus and scroll, and session-scoped audience checks through an opaque `readerScope` marker; deploy the backend before the frontend (#409). Footer activation and final design/linguistic approval remain #410.
 - Add immutable budget-poll close capture, referenced final/pending reads and idempotent queue publication (#373). Production finalization remains gated on a verified coordinated close source; historical cycles stay pending.
 - Add owner-only note deletion from cards, Manage and Edit, with explicit permanent confirmation, retry, reduced list counts, device-draft cleanup and on-chain rationale protection (#352).
 - Rebuild owner-only note editing with version checks, explicit audience-widening confirmation, publication/save feedback and responsive owner controls (#351).

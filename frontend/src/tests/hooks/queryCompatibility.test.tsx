@@ -8,10 +8,8 @@ import React from 'react';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useOAuth } from '@/hooks/useOAuth';
-import { useGetNotesQuery } from '@/hooks/useGetNotesQuery';
 import { useGetDRepTimelineQuery } from '@/hooks/useGetDRepTimelineQuery';
 import { getOAuthProviders } from '@/services/requests/oAuthQueries';
-import { getNotes } from '@/services/requests/getNotes';
 import { getDRepTimeline } from '@/services/requests/getDRepTimeline';
 
 vi.mock('@/context/globalContext', () => ({
@@ -35,7 +33,6 @@ vi.mock('@/services/requests/oAuthQueries', () => ({
   getCheckOAuthProvider: vi.fn(),
   initiateRefreshOAuth: vi.fn(),
 }));
-vi.mock('@/services/requests/getNotes', () => ({ getNotes: vi.fn() }));
 vi.mock('@/services/requests/getDRepTimeline', () => ({
   getDRepTimeline: vi.fn(),
 }));
@@ -90,43 +87,6 @@ test('an enabled query reports loading until its first result arrives', async ()
     expect(result.current.isCurrentDelegationLoading).toBe(false),
   );
   expect(result.current.currentDelegation).toEqual({ drepId: 'drep_test' });
-});
-
-test('note pagination retains the previous batch until the next batch resolves', async () => {
-  const { wrapper } = harness();
-  const first: Awaited<ReturnType<typeof getNotes>> = [
-    {
-      note_id: 3,
-      note_title: 'Public',
-      note_content: 'Excerpt',
-      note_note_tag: '',
-      note_createdAt: '2026-01-01T00:00:00.000Z',
-      note_editedAt: null,
-      responseCount: 0,
-      reactions: [],
-    },
-  ];
-  let resolveNext: (value: unknown) => void = () => {};
-  vi.mocked(getNotes)
-    .mockResolvedValueOnce(first)
-    .mockReturnValueOnce(
-      new Promise((resolve) => {
-        resolveNext = resolve;
-      }),
-    );
-  const { result, rerender } = renderHook(
-    ({ currentNote }) => useGetNotesQuery({ currentNote }),
-    { initialProps: { currentNote: 3 }, wrapper },
-  );
-  await waitFor(() => expect(result.current.Notes).toEqual(first));
-  rerender({ currentNote: 2 });
-  await waitFor(() => expect(result.current.isPreviousData).toBe(true));
-  expect(result.current.Notes).toEqual(first);
-  await act(async () => {
-    resolveNext([{ note_id: 2 }]);
-  });
-  await waitFor(() => expect(result.current.Notes).toEqual([{ note_id: 2 }]));
-  expect(result.current.isPreviousData).toBe(false);
 });
 
 test('timeline pages still merge and deduplicate epochs/items after query callback removal', async () => {

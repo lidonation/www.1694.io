@@ -778,6 +778,7 @@ export function RationaleDialog({
     );
   return (
     <Modal
+      noteDialog={initialNoteId !== undefined}
       open
       size="rationale"
       title={title}

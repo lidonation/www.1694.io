@@ -1739,7 +1739,11 @@
     "error": "Hatukuweza kupakia maelezo",
     "retry": "Jaribu tena",
     "unchecked": "Hatukuweza kukagua ukabidhi wako. Maelezo ya wakabidhi pekee hayaonyeshwi wala kuhesabiwa hapa.",
-    "list": "Maelezo ya hivi karibuni"
+    "list": "Maelezo ya hivi karibuni",
+    "older": "Onyesha maelezo ya zamani",
+    "loadingOlder": "Inapakia maelezo ya zamani…",
+    "olderFailed": "Hatukuweza kupakia maelezo ya zamani. Jaribu tena.",
+    "added": "Maelezo {count, number} ya zamani yameongezwa."
   },
   "profileNotes": {
     "delegatorsOnly": "Wakabidhi pekee",

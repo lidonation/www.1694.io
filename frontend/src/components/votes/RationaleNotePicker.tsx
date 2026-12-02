@@ -85,6 +85,7 @@ export function RationaleNotePicker({
         : t('chooseNoteHint');
   return (
     <Modal
+      noteDialog
       open
       size="rationale"
       title={t(mode === 'source' ? 'chooseSource' : 'chooseNote')}

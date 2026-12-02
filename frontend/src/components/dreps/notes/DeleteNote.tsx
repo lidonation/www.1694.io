@@ -173,7 +173,7 @@ function DeleteConfirmation({
             ? trigger.current
             : (fallbackFocus?.() ?? null)
         }
-        className="rounded-large border-border-subtle bg-surface-raised text-text-primary fixed inset-0 m-auto grid h-fit max-h-[calc(100dvh-24px)] w-[calc(100%-32px)] max-w-120 grid-rows-[auto_minmax(0,1fr)_auto] gap-4 border p-6"
+        className="rounded-large border-border-subtle bg-surface-raised text-text-primary wide:max-w-130 fixed inset-0 m-auto grid h-fit max-h-[calc(100dvh-24px)] w-[calc(100%-32px)] max-w-120 grid-rows-[auto_minmax(0,1fr)_auto] gap-4 border p-6"
         lang="en"
       >
         <header className="flex items-start justify-between gap-4">

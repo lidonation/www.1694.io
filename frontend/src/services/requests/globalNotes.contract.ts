@@ -35,12 +35,15 @@ export const globalNotesResponse = z.object({
     .regex(/^[1-9]\d{0,9}$/)
     .nullable(),
   delegationCheckFailed: z.boolean(),
+  readerScope: z.string().regex(/^[a-f0-9]{64}$/),
 });
 export type GlobalNotesResponse = z.infer<typeof globalNotesResponse>;
 
-/** A first page whose every author has the canonical DRep ID used for profile links. */
+/** A page whose every author has the canonical DRep ID used for profile links. */
 export type ReadableGlobalNotes = Omit<GlobalNotesResponse, 'notes'> & {
   notes: (GlobalNotesResponse['notes'][number] & {
     author: { voterId: string };
   })[];
 };
+
+export type GlobalNotesList = ReadableGlobalNotes & { loadedPages: number };

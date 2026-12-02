@@ -6,6 +6,7 @@ import {
   within,
   waitFor,
 } from '@testing-library/react';
+import { Activity, StrictMode } from 'react';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, expect, test, vi } from 'vitest';
 import { createAgent } from '@ui-sdk/react/agent';
@@ -20,6 +21,8 @@ const controls = vi.hoisted(() => ({
   authenticated: false,
   generation: null as number | null,
   ownership: 'visitor',
+  session: vi.fn(),
+  endSession: vi.fn(),
   fetch: vi.fn(),
   signIn: vi.fn(),
 }));
@@ -27,12 +30,19 @@ vi.mock('@/context/authContext', () => ({
   useAuth: () => ({
     isAuthenticated: controls.authenticated,
     isAuthenticating: false,
-    accountInfo: { dRepInfo: { dRepIdBech32: 'drep_ada' } },
+    accountInfo: {
+      stakeKey: 'stake_reader',
+      dRepInfo: { dRepIdBech32: 'drep_ada' },
+    },
     requestSignIn: controls.signIn,
   }),
 }));
+vi.mock('@/services/requests/authSession', () => ({
+  getAuthSession: controls.session,
+}));
 vi.mock('@/auth/sessionState', () => ({
   sessionGeneration: () => controls.generation,
+  endSession: controls.endSession,
 }));
 vi.mock('@/hooks/useProfileOwnership', () => ({
   useProfileOwnership: () => ({ state: controls.ownership }),
@@ -60,6 +70,7 @@ const opening = (): ReadableGlobalNotes => ({
   hasMore: false,
   nextCursor: null,
   delegationCheckFailed: false,
+  readerScope: 'a'.repeat(64),
 });
 function wrap(ui: React.ReactNode) {
   return (
@@ -87,6 +98,7 @@ afterEach(() => {
   controls.authenticated = false;
   controls.generation = null;
   controls.ownership = 'visitor';
+  window.history.replaceState(null, '', '/');
   vi.resetAllMocks();
 });
 test('global frame has exact source/reader copy, one h1, readable count and canonical author/title/read links with ID fallback', async () => {
@@ -194,6 +206,10 @@ test('initial error retries the first page; ownership checking hides Write; old 
   fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
   await screen.findByText('Showing 2 of 2');
   controls.authenticated = true;
+  controls.session.mockResolvedValue({
+    stakeKey: 'stake_reader',
+    expiresAt: '2099-01-01T00:00:00Z',
+  });
   controls.generation = 1;
   controls.ownership = 'checking';
   let finish: (value: ReadableGlobalNotes) => void = () => {};
@@ -228,4 +244,276 @@ test('anonymous reader keeps the server-rendered first page without a duplicate 
   expect(
     screen.queryByText('We could not load the notes'),
   ).not.toBeInTheDocument();
+});
+
+function paged(page = 1, total = 23): ReadableGlobalNotes {
+  const data = opening();
+  return {
+    ...data,
+    notes: Array.from(
+      { length: Math.min(10, Math.max(0, total - (page - 1) * 10)) },
+      (_, i) => ({
+        ...data.notes[0],
+        id: total - (page - 1) * 10 - i,
+        title: `Entry ${total - (page - 1) * 10 - i}`,
+      }),
+    ),
+    total,
+    page,
+    totalPages: Math.ceil(total / 10),
+    hasMore: page < Math.ceil(total / 10),
+    nextCursor: page < Math.ceil(total / 10) ? '14' : null,
+  };
+}
+test('older loads once, keeps cards/count while pending, retries without advancing, then focuses and announces', async () => {
+  window.history.replaceState(null, '', '/en/dreps/notes?network=preview');
+  const originalHistory = window.history.length;
+  controls.fetch.mockRejectedValueOnce(Error('offline'));
+  render(wrap(<NotesPage opening={paged()} />));
+  const older = screen.getByRole('link', { name: 'Show older notes' });
+  expect(older).toHaveAttribute('href', expect.stringContaining('page=2'));
+  fireEvent.click(older);
+  await screen.findByText('We could not load older notes. Try again.');
+  expect(screen.getAllByRole('article')).toHaveLength(10);
+  expect(window.location.search).not.toContain('page=2');
+  let finish: (value: ReadableGlobalNotes) => void = () => {};
+  controls.fetch.mockImplementationOnce(
+    () =>
+      new Promise<ReadableGlobalNotes>((resolve) => {
+        finish = resolve;
+      }),
+  );
+  fireEvent.click(older);
+  fireEvent.click(older);
+  expect(screen.getByText('Showing 10 of 23')).toBeInTheDocument();
+  await waitFor(() => expect(controls.fetch).toHaveBeenCalledTimes(2));
+  await act(async () => finish(paged(2)));
+  expect(screen.getAllByRole('article')).toHaveLength(20);
+  expect(document.activeElement?.id).toBe('note-card-13');
+  expect(screen.getByText('10 older notes added.')).toBeInTheDocument();
+  expect(window.location.search).toContain('page=2');
+  expect(window.location.search).toContain('network=preview');
+  expect(window.history.length).toBe(originalHistory);
+  expect(screen.getByRole('link', { name: 'Entry 23' })).toHaveAttribute(
+    'href',
+    expect.stringContaining('notesFrom=global'),
+  );
+});
+test('shared page URL and Back rebuild twenty readable cards, bounded at the end', async () => {
+  window.history.replaceState(null, '', '/en/dreps/notes?page=2');
+  controls.fetch.mockImplementation(async (_credentials, _signal, page = 1) =>
+    paged(page),
+  );
+  render(wrap(<NotesPage opening={paged()} requestedPage={2} />));
+  await screen.findByText('Showing 20 of 23');
+  window.history.replaceState(
+    null,
+    '',
+    '/en/dreps/notes?page=9999999999999999',
+  );
+  fireEvent.popState(window);
+  await screen.findByText('Showing 23 of 23');
+  expect(
+    screen.queryByRole('link', { name: 'Show older notes' }),
+  ).not.toBeInTheDocument();
+});
+test('focus revalidation removes restricted cards and totals before a delayed response, and ignores it on signout', async () => {
+  controls.authenticated = true;
+  controls.generation = 1;
+  controls.ownership = 'owner-claimed';
+  controls.session.mockResolvedValue({
+    stakeKey: 'stake_reader',
+    expiresAt: '2099-01-01T00:00:00Z',
+  });
+  const privateData = opening();
+  privateData.notes[0].title = 'PRIVATE_SENTINEL';
+  privateData.notes[0].sharing = 'myself';
+  controls.fetch.mockResolvedValueOnce(privateData);
+  const { rerender } = render(wrap(<NotesPage opening={opening()} />));
+  await screen.findByText('PRIVATE_SENTINEL');
+  let finish: (value: ReadableGlobalNotes) => void = () => {};
+  controls.fetch.mockImplementationOnce(
+    () =>
+      new Promise<ReadableGlobalNotes>((resolve) => {
+        finish = resolve;
+      }),
+  );
+  fireEvent.focus(window);
+  expect(screen.queryByText('PRIVATE_SENTINEL')).not.toBeInTheDocument();
+  expect(screen.queryByText(/Showing/)).not.toBeInTheDocument();
+  await act(async () => {});
+  controls.authenticated = false;
+  controls.generation = null;
+  rerender(wrap(<NotesPage opening={opening()} />));
+  await act(async () => finish(privateData));
+  expect(screen.queryByText('PRIVATE_SENTINEL')).not.toBeInTheDocument();
+});
+
+test('account and ownership changes immediately hide the previous reader, even if a stale request resolves', async () => {
+  controls.authenticated = true;
+  controls.generation = 1;
+  controls.ownership = 'owner-claimed';
+  controls.session.mockResolvedValue({
+    stakeKey: 'stake_reader',
+    expiresAt: '2099-01-01T00:00:00Z',
+  });
+  const data = opening();
+  data.notes[0].title = 'OWNER_PRIVATE';
+  data.notes[0].sharing = 'myself';
+  controls.fetch.mockResolvedValueOnce(data);
+  const { rerender } = render(wrap(<NotesPage opening={opening()} />));
+  await screen.findByText('OWNER_PRIVATE');
+  controls.fetch.mockImplementation(() => new Promise(() => {}));
+  controls.ownership = 'not-owner';
+  rerender(wrap(<NotesPage opening={opening()} />));
+  expect(screen.queryByText('OWNER_PRIVATE')).not.toBeInTheDocument();
+  expect(screen.queryByText(/Showing/)).not.toBeInTheDocument();
+  controls.generation = 2;
+  rerender(wrap(<NotesPage opening={opening()} />));
+  expect(screen.queryByText('OWNER_PRIVATE')).not.toBeInTheDocument();
+});
+test('pagehide strips restricted cards before the page can enter the back-forward cache', async () => {
+  controls.authenticated = true;
+  controls.generation = 1;
+  controls.session.mockResolvedValue({
+    stakeKey: 'stake_reader',
+    expiresAt: '2099-01-01T00:00:00Z',
+  });
+  const data = opening();
+  data.notes[0].title = 'BFCACHE_PRIVATE';
+  data.notes[0].sharing = 'delegators';
+  controls.fetch.mockResolvedValue(data);
+  render(wrap(<NotesPage opening={opening()} />));
+  await screen.findByText('BFCACHE_PRIVATE');
+  fireEvent(window, new Event('pagehide'));
+  expect(screen.queryByText('BFCACHE_PRIVATE')).not.toBeInTheDocument();
+  expect(screen.queryByText(/Showing/)).not.toBeInTheDocument();
+});
+
+test('Strict Mode preserves an anonymous continuation through effect reconnection', async () => {
+  controls.fetch.mockImplementation(async (_credentials, _signal, page = 1) =>
+    paged(page),
+  );
+  render(
+    wrap(
+      <StrictMode>
+        <NotesPage opening={paged()} />
+      </StrictMode>,
+    ),
+  );
+  fireEvent.click(screen.getByRole('link', { name: 'Show older notes' }));
+  await screen.findByText('Showing 20 of 23');
+  expect(screen.getAllByRole('article')).toHaveLength(20);
+});
+test('Activity reactivation revalidates the signed-in audience before it can redisplay restricted data', async () => {
+  controls.authenticated = true;
+  controls.generation = 1;
+  controls.session.mockResolvedValue({
+    stakeKey: 'stake_reader',
+    expiresAt: '2099-01-01T00:00:00Z',
+  });
+  const data = opening();
+  data.notes[0].title = 'HIDDEN_PRIVATE';
+  data.notes[0].sharing = 'delegators';
+  const publicOpening = opening();
+  controls.fetch
+    .mockResolvedValueOnce(data)
+    .mockImplementation(() => new Promise(() => {}));
+  const { rerender } = render(
+    wrap(
+      <Activity mode="visible">
+        <NotesPage opening={publicOpening} />
+      </Activity>,
+    ),
+  );
+  await screen.findByText('HIDDEN_PRIVATE');
+  rerender(
+    wrap(
+      <Activity mode="hidden">
+        <NotesPage opening={publicOpening} />
+      </Activity>,
+    ),
+  );
+  await act(async () => {});
+  rerender(
+    wrap(
+      <Activity mode="visible">
+        <NotesPage opening={publicOpening} />
+      </Activity>,
+    ),
+  );
+  await act(async () => {});
+  expect(screen.queryByText('HIDDEN_PRIVATE')).not.toBeInTheDocument();
+  expect(screen.queryByText(/Showing/)).not.toBeInTheDocument();
+});
+test.each([
+  { stakeKey: 'other_account', expiresAt: '2099-01-01T00:00:00Z' },
+  { stakeKey: 'stake_reader', expiresAt: '2000-01-01T00:00:00Z' },
+])(
+  'a different or expired cookie session cannot authorize even the initial signed-in read: %j',
+  async (session) => {
+    controls.authenticated = true;
+    controls.generation = 1;
+    controls.session.mockResolvedValue(session);
+    render(wrap(<NotesPage opening={opening()} />));
+    await waitFor(() => expect(controls.endSession).toHaveBeenCalledWith(1));
+    expect(controls.fetch).not.toHaveBeenCalled();
+    expect(screen.queryByText(/Showing/)).not.toBeInTheDocument();
+  },
+);
+
+test('a delegation removal replaces the same-session list and count on revalidation', async () => {
+  controls.authenticated = true;
+  controls.generation = 1;
+  controls.session.mockResolvedValue({
+    stakeKey: 'stake_reader',
+    expiresAt: '2099-01-01T00:00:00Z',
+  });
+  const data = opening();
+  data.notes.push({
+    ...data.notes[0],
+    id: 8,
+    title: 'DELEGATION_REVOKED',
+    sharing: 'delegators',
+  });
+  data.total = 3;
+  controls.fetch.mockResolvedValueOnce(data).mockResolvedValue(opening());
+  render(wrap(<NotesPage opening={opening()} />));
+  await screen.findByText('Showing 3 of 3');
+  fireEvent.focus(window);
+  expect(screen.queryByText('DELEGATION_REVOKED')).not.toBeInTheDocument();
+  await screen.findByText('Showing 2 of 2');
+  expect(screen.queryByText('DELEGATION_REVOKED')).not.toBeInTheDocument();
+});
+
+test('Back to a smaller prefix never reuses a deeper server opening', async () => {
+  window.history.replaceState(null, '', '/en/dreps/notes?page=2');
+  const deep = {
+    ...paged(),
+    notes: [...paged().notes, ...paged(2).notes],
+    loadedPages: 2,
+  };
+  controls.fetch.mockImplementation(async (_credentials, _signal, page = 1) =>
+    paged(page),
+  );
+  render(wrap(<NotesPage opening={deep} requestedPage={2} />));
+  expect(screen.getAllByRole('article')).toHaveLength(20);
+  window.history.replaceState(null, '', '/en/dreps/notes?page=1');
+  fireEvent.popState(window);
+  await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(10));
+});
+
+test('anonymous focus and visibility changes keep the public prefix without re-reading it', async () => {
+  window.history.replaceState(null, '', '/en/dreps/notes?page=2');
+  controls.fetch.mockImplementation(async (_credentials, _signal, page = 1) =>
+    paged(page),
+  );
+  render(wrap(<NotesPage opening={paged()} requestedPage={2} />));
+  await screen.findByText('Showing 20 of 23');
+  const reads = controls.fetch.mock.calls.length;
+  fireEvent.focus(window);
+  fireEvent(document, new Event('visibilitychange'));
+  await act(async () => {});
+  expect(controls.fetch).toHaveBeenCalledTimes(reads);
+  expect(screen.getAllByRole('article')).toHaveLength(20);
 });

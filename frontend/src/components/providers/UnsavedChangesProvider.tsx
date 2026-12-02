@@ -23,6 +23,7 @@ import { useTranslations } from 'next-intl';
 import { Textarea } from '@ui-sdk/react/textarea';
 import { noteDraftText as nt, noteLeaveMessage } from '@/lib/noteDraftMessages';
 import type { NoteLeaveDetails } from '@/lib/noteDraft.types';
+import { cx } from '@/components/ui/classes';
 import { Button } from '@/components/ui/Button';
 import { watchNavigationHistory } from '@/lib/navigationHistory';
 import type {
@@ -217,7 +218,10 @@ export function UnsavedChangesProvider({ children }: { children: ReactNode }) {
               finalFocus={() =>
                 editor.current?.isConnected ? editor.current : null
               }
-              className="rounded-large border-border-subtle bg-surface-raised text-text-primary fixed inset-0 m-auto h-fit max-h-[calc(100dvh-32px)] w-[calc(100%-32px)] max-w-120 overflow-y-auto border p-6"
+              className={cx(
+                'rounded-large border-border-subtle bg-surface-raised text-text-primary fixed inset-0 m-auto h-fit max-h-[calc(100dvh-32px)] w-[calc(100%-32px)] max-w-120 overflow-y-auto border p-6',
+                noteDraft && 'wide:max-w-130',
+              )}
             >
               <AlertDialogTitle className="type-title-sm">
                 {noteTitle ?? t('title')}
