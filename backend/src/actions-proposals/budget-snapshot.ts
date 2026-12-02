@@ -50,6 +50,10 @@ const share = (value: bigint, total: bigint) => {
   const units = (value * 1000000n) / total;
   return `${units / 10000n}.${(units % 10000n).toString().padStart(4, '0')}`;
 };
+const byCodePoint = (a: string, b: string) => {
+  if (a === b) return 0;
+  return a < b ? -1 : 1;
+};
 const unique = (values: string[]) => {
   if (new Set(values).size !== values.length)
     throw new Error('Duplicate close-time identity.');
@@ -66,7 +70,7 @@ export function materializeBudgetClose(
     capture.powers.map((p) => [budgetDrepKey(p.drepId), p.powerAda]),
   );
   return [...capture.polls]
-    .sort((a, b) => a.pollId.localeCompare(b.pollId))
+    .sort((a, b) => byCodePoint(a.pollId, b.pollId))
     .map((poll) => {
       unique(poll.responses.map((r) => r.id));
       unique(poll.responses.map((r) => budgetDrepKey(r.drepId)));
@@ -75,7 +79,7 @@ export function materializeBudgetClose(
         { count: 0, power: 0n, unknown: 0 },
       ];
       const responders = [...poll.responses]
-        .sort((a, b) => a.id.localeCompare(b.id))
+        .sort((a, b) => byCodePoint(a.id, b.id))
         .map((row) => {
           const power = row.withdrawn
             ? null

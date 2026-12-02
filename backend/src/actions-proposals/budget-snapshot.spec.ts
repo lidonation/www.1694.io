@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { materializeBudgetClose } from './budget-snapshot';
 import type { BudgetCloseCapture } from './budget-snapshot.contract';
 
-export const closeCapture = (): BudgetCloseCapture => ({
+const closeCapture = (): BudgetCloseCapture => ({
   reference: {
     id: 'snapshot-test',
     epoch: 600,

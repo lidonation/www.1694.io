@@ -92,6 +92,7 @@ describe('public immutable final/pending/live reader', () => {
   it.each([false, true])(
     'closed pending and open live share counts without making pending power live (open=%s)',
     async (open) => {
+      const read = vi.fn(() => Promise.resolve(null));
       const http = {
         get: vi.fn((url: string) =>
           of({
@@ -127,12 +128,10 @@ describe('public immutable final/pending/live reader', () => {
         config,
         undefined,
         { isOpen: () => Promise.resolve(open) },
-        {
-          read: () => Promise.resolve(null),
-          readProposal: () => Promise.resolve(null),
-        },
+        { read, readProposal: () => Promise.resolve(null) },
       );
       const r = await s.tally('1');
+      expect(read).not.toHaveBeenCalled();
       expect(r.state).toBe(open ? 'live' : 'pending');
       expect(r.yes.count).toBe(1);
       expect(r.snapshot).toBeNull();
