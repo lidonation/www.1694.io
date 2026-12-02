@@ -18,6 +18,8 @@ changes.
 - Add four note reaction toggles and a wallet-scoped response conversation with paged one-level replies, secure Markdown Preview, server-proven author badges and own-response removal (#348). Existing whole-app e2e prerequisites still block acceptance.
 - Add the standalone note reading route, author-bound guarded reads, safe metadata and session transitions, responsive audience cards, attachments and link destinations (#347). Live acceptance remains open.
 
+- Add the public whole-cycle funding summary endpoint with dated source provenance, distinct unpublished, unimported and failed figures, and supported chart series (#371). Live vendor contracts, deferred cycle dates and Intersect 2026 returns remain source gates.
+
 - Add local-only budget refusal checks, serialized poll registry storage and crash-safe mutation intents (#474); production synchronization, cycle and final-snapshot producers remain required.
 
 - Add session-based proposal discussion contracts, response-time weight receipts and server-derived poll tallies (#359). Verified sign-in, cycle/snapshot authorities and comment uploads remain integration blockers.
