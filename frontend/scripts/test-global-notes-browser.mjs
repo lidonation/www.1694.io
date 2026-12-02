@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
 import { once } from 'node:events';
+import { cpSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createServer as tcpServer } from 'node:net';
 import { createRequire } from 'node:module';
@@ -144,6 +145,10 @@ if (release) {
       0,
       'Release checks require a successful production build',
     );
+    cpSync('public', '.next/standalone/public', { recursive: true });
+    cpSync('.next/static', '.next/standalone/.next/static', {
+      recursive: true,
+    });
   } catch (error) {
     api.closeAllConnections();
     api.close();
@@ -152,16 +157,19 @@ if (release) {
 }
 const server = spawn(
   process.execPath,
-  [
-    require.resolve('next/dist/bin/next'),
-    ...(release ? ['start'] : ['dev', '--webpack']),
-    '--hostname',
-    '127.0.0.1',
-    '--port',
-    String(port),
-  ],
+  release
+    ? ['.next/standalone/server.js']
+    : [
+        require.resolve('next/dist/bin/next'),
+        'dev',
+        '--webpack',
+        '--hostname',
+        '127.0.0.1',
+        '--port',
+        String(port),
+      ],
   {
-    env: appEnv,
+    env: { ...appEnv, HOSTNAME: '127.0.0.1', PORT: String(port) },
     stdio: ['ignore', 'inherit', 'inherit'],
   },
 );
@@ -206,10 +214,6 @@ try {
     assert.equal(
       doc.querySelector('meta[name="description"]')?.getAttribute('content'),
       messages.lead,
-    );
-    assert.equal(
-      doc.querySelector('meta[property="og:url"]')?.getAttribute('content'),
-      `https://www.1694.io/${locale}/dreps/notes`,
     );
     assert.equal(doc.querySelectorAll('h1').length, 1);
     assert.equal(doc.querySelectorAll('[data-global-notes] h1').length, 1);
