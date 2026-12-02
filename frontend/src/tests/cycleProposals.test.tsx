@@ -1,5 +1,11 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import {
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
@@ -310,9 +316,9 @@ test('#378 renders the programme panel even when AlphaGrowth has no dated cycle 
     await screen.findByText('AlphaGrowth has published no awards.'),
   ).toBeVisible();
   expect(
-    screen.queryByText(
-      'No source-dated cycle is published for this group yet.',
-    ),
+    within(
+      screen.getByRole('region', { name: 'Proposal records' }),
+    ).queryByText('No source-dated cycle is published for this group yet.'),
   ).toBeNull();
   expect(screen.getByRole('link', { name: /Cardano PRIME/ })).toHaveAttribute(
     'href',

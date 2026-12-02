@@ -64,6 +64,19 @@ try {
   }
   if (!ready)
     throw new Error('Development components page did not become ready');
+  // Compile additional fixture routes before Cypress connects to the dev HMR socket.
+  for (const path of (process.env.DEV_BROWSER_WARM_PATHS ?? '')
+    .split(',')
+    .filter(Boolean)) {
+    if (!path.startsWith('/') || path.startsWith('//'))
+      throw new Error('Warm paths must be local routes');
+    const response = await fetch(`http://127.0.0.1:${port}${path}`, {
+      signal: AbortSignal.timeout(120000),
+    });
+    await response.body?.cancel();
+    if (!response.ok)
+      throw new Error(`Fixture warmup failed: ${response.status}`);
+  }
   const result = await require('cypress').run({
     configFile: 'cypress.dev.config.ts',
     browser: process.env.CYPRESS_BROWSER ?? 'electron',

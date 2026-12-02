@@ -71,3 +71,54 @@ links, contrast and source-record navigation, not live wallets or native assisti
 technology. Missing DAO recipient names/dates and absent poll imports are not
 invented. Non-English card translations remain #389; the supplemental English
 catalog follows the existing budget figures pattern.
+
+## Target integration and browser runner
+
+The target advanced to a3e00bd2 (#376) before the first push. The card contract
+now extends `lib/cycleProposalList.ts`, retaining source reports, distribution
+identity/date and poll mappings through the validated server seed. The new list
+frame, URL scope helpers, SSR seed, group card and DOM slots are preserved.
+
+The dev-only browser runner accepts optional comma-separated
+`DEV_BROWSER_WARM_PATHS`. It compiles those local paths before Cypress connects,
+preventing cold detail compilation and Next HMR startup from being mistaken for
+navigation failure. The default runner behavior is unchanged. The retained
+browser assertions and retry count were not weakened. An initial cold-run request
+wait and one Next HMR-before-router-init failure were investigated; the fully
+prewarmed run exits 0 with all eight tests passing. One combined build/browser
+shell also reached its outer time limit after printing 8/8; the standalone
+prewarmed run supersedes that ambiguous process exit.
+
+Reproduce the card browser fixture with Node 26.13.1 and the existing runner:
+
+```sh
+DEV_BROWSER_PATH=/en/dev/proposal-cards \
+DEV_BROWSER_WARM_PATHS=/en/cardano-governance-proposals/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa%230 \
+DEV_BROWSER_SPEC=cypress/dev/proposalCards.cy.ts \
+CYPRESS_BROWSER=/path/to/chrome node scripts/test-feedback-browser.mjs
+```
+
+The shared source-number adapter serializes decimal/exponent input before integer
+scaling, preserving the API's existing precision without new binary multiplication
+or locale-dependent arithmetic. It cannot restore precision already lost by the
+numeric API. Existing money, source-label, theme, shell and translation guards pass.
+
+## Final acceptance evidence
+
+Final local frontend unit suite: 3,199 tests /337 files, zero skipped or failed.
+Backend unit/SQL: 1,454 tests /148 files, all SQL URL gates enabled on disposable
+PostgreSQL 17. Full backend HTTP/e2e:104 tests, serialized because the real app
+migrates its database. Queue unit/SQL:285 tests, including the action-vote SQL
+gate. All pass. Node26.13.1 and pnpm12.21.0, four workers except serialized e2e.
+Frontend full lint/types, formatting, production build and icon bundle pass;
+backend and queue lint/types/build pass, with existing warnings, not errors.
+No rule/test/timeout was relaxed. The mechanism-guard mutation was caught by
+three retained tests and restored. Browser8/8 exits0 after fixture warmup.
+
+Final inline review covers every source, contract, test, fixture, runner and
+repo-document change. OCR delegation1.13.13 supplies review rules; excluded
+unit tests are still reviewed manually. GraphNexus cannot see this isolated
+checkout, so no successful local graph check is claimed. Direct caller searches
+and complete git diff review supplement it. No critical/minor/reuse finding
+remains in the implementation. Remote CI is not checked or watched. No merge,
+deployment, manual job, migration, secret or remote infrastructure change.

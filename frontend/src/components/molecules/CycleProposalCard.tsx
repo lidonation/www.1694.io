@@ -24,6 +24,8 @@ import { FigureBySource } from '@/components/budget/FigureBySource';
 import { useProposalCardTranslations } from '@/components/budget/useProposalCardTranslations';
 
 function Amount({ label, figure }: { label: string; figure: ProposalFigure }) {
+  const missingState =
+    figure.availability === 'not published' ? 'not-published' : 'not-imported';
   return 'value' in figure ? (
     <div>
       <dt className="type-label text-text-secondary">{label}</dt>
@@ -35,14 +37,7 @@ function Amount({ label, figure }: { label: string; figure: ProposalFigure }) {
     <div>
       <dt className="type-label text-text-secondary">{label}</dt>
       <dd>
-        <FigureStub
-          metric={label}
-          state={
-            figure.availability === 'not published'
-              ? 'not-published'
-              : 'not-imported'
-          }
-        />
+        <FigureStub metric={label} state={missingState} />
       </dd>
     </div>
   );
@@ -273,6 +268,36 @@ function Poll({
     </figure>
   );
 }
+function AwardBody({
+  proposal,
+  context,
+}: {
+  proposal: CycleProposal;
+  context: ProposalCardContext;
+}) {
+  const t = useProposalCardTranslations();
+  const address = proposal.recipientAddress;
+  const shortAddress =
+    address && address.length > 28
+      ? `${address.slice(0, 14)}…${address.slice(-8)}`
+      : address;
+  const recipientName = proposal.recipientName ? (
+    <p>{proposal.recipientName}</p>
+  ) : (
+    <FigureStub metric={t('recipientName')} state="not-imported" />
+  );
+  return (
+    <>
+      {address && (
+        <p className="type-body-small" title={address}>
+          {t('recipient')}: <span>{shortAddress}</span>
+        </p>
+      )}
+      {recipientName}
+      <AwardFigure proposal={proposal} context={context} />
+    </>
+  );
+}
 export function CycleProposalCard({
   proposal,
   context,
@@ -284,7 +309,6 @@ export function CycleProposalCard({
 }) {
   const t = useProposalCardTranslations();
   const titleId = useId();
-  const address = proposal.recipientAddress;
   const href = `${headerDestinations.offChain}/${encodeURIComponent(proposal.id)}?${new URLSearchParams({ group: proposal.group, cycle: proposal.cycle })}`;
   return (
     <article
@@ -309,24 +333,7 @@ export function CycleProposalCard({
       </header>
       <OnChainLine proposal={proposal} context={context} />
       {proposal.kind === 'award' ? (
-        <>
-          {address && (
-            <p className="type-body-small" title={address}>
-              {t('recipient')}:{' '}
-              <span>
-                {address.length > 28
-                  ? `${address.slice(0, 14)}…${address.slice(-8)}`
-                  : address}
-              </span>
-            </p>
-          )}
-          {proposal.recipientName ? (
-            <p>{proposal.recipientName}</p>
-          ) : (
-            <FigureStub metric={t('recipientName')} state="not-imported" />
-          )}
-          <AwardFigure proposal={proposal} context={context} />
-        </>
+        <AwardBody proposal={proposal} context={context} />
       ) : (
         <>
           <dl>

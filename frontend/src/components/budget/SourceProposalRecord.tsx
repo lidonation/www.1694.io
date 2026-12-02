@@ -68,6 +68,10 @@ export function SourceProposalRecord({
       <dl className="gap-space-5 tablet:grid-cols-3 grid w-full grid-cols-1">
         {(['requested', 'awarded', 'paid'] as const).map((metric) => {
           const value = data[metric];
+          const missingState =
+            value.availability === 'not published'
+              ? 'not-published'
+              : 'not-imported';
           return (
             <div key={metric} className="gap-space-2 flex min-w-0 flex-col">
               <dt className="type-label text-text-secondary">{t(metric)}</dt>
@@ -75,14 +79,7 @@ export function SourceProposalRecord({
                 {'value' in value ? (
                   <AdaAmount value={value.value} />
                 ) : (
-                  <FigureStub
-                    metric={t(metric)}
-                    state={
-                      value.availability === 'not published'
-                        ? 'not-published'
-                        : 'not-imported'
-                    }
-                  />
+                  <FigureStub metric={t(metric)} state={missingState} />
                 )}
               </dd>
             </div>
