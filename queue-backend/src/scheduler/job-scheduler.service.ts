@@ -9,6 +9,8 @@ export class JobSchedulerService implements OnModuleInit {
   private readonly logger = new Logger(JobSchedulerService.name);
 
   constructor(
+    @InjectQueue(Queues.BUDGET_SNAPSHOTS)
+    private budgetSnapshotsQueue: Queue,
     @InjectQueue(Queues.STAKE_SYNC)
     private stakeSyncQueue: Queue,
     @InjectQueue(Queues.GOVERNANCE_SYNC)
@@ -28,6 +30,7 @@ export class JobSchedulerService implements OnModuleInit {
   async scheduleRecurringJobs() {
     try {
       const queues: Record<string, Queue> = {
+        [Queues.BUDGET_SNAPSHOTS]: this.budgetSnapshotsQueue,
         [Queues.STAKE_SYNC]: this.stakeSyncQueue,
         [Queues.GOVERNANCE_SYNC]: this.governanceSyncQueue,
         [Queues.PROPOSALS_SYNC]: this.proposalsSyncQueue,

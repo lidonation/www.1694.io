@@ -5,6 +5,7 @@ import { Queues } from '../queue.types';
 
 @Module({
   imports: [
+    BullModule.registerQueue({ name: Queues.BUDGET_SNAPSHOTS }),
     BullModule.registerQueue({
       name: Queues.STAKE_SYNC,
     }),
