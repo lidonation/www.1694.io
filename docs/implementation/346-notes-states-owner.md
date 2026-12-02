@@ -14,6 +14,12 @@ On the tab, owner actions require both the server's owner response and the profi
 hook's `owner-claimed` state. On a readable note's detail page, the existing server-
 verified ownership hook gates the same opt-in actions. Checking/unavailable never render only-you notes or owner
 counts. Reusable cards accept actions explicitly; default/global use has none.
+A settled ownership answer for a DRep/voter pair is reused by every observer
+(`staleTime: Infinity`); each owner card and rationale chooser mounts one, and a
+refetch on mount would flip the state to checking and remount the list.
+`retry()` still re-checks and a wallet switch uses a new query key.
+Route catalogs are added with `ScopedMessagesProvider`, never by resending the
+layout's app catalog.
 Delete belongs to #352 as explicitly specified by #346. Existing #335 supplies
 the functional vote chooser; existing workflow route supplies editing.
 
