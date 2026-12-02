@@ -1,5 +1,6 @@
 'use client';
 import BreadCrumbs from '@/components/molecules/BreadCrumbs';
+import { headerDestinations } from '@/components/layout/header.types';
 import { useGetActionProposalQuery } from '@/hooks/useGetActionProposalQuery';
 import { useParams } from 'next/navigation';
 import React from 'react';
@@ -43,11 +44,11 @@ function ProposalDetailPage() {
         crumbs={[
           {
             label: 'Proposals',
-            href: `/${locale}/cardano-governance-proposals`,
+            href: `/${locale}${headerDestinations.offChain}`,
           },
           {
             label: breadcrumbLabel,
-            href: `/${locale}/cardano-governance-proposals/${proposalid}`,
+            href: `/${locale}${headerDestinations.offChain}/${proposalid}`,
           },
         ]}
       />

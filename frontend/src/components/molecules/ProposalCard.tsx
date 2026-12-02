@@ -25,6 +25,7 @@ import {
 } from '@mui/icons-material';
 import Link from 'next/link';
 import { useLocale } from 'next-intl';
+import { headerDestinations } from '@/components/layout/header.types';
 import { useUserParticipationQuery } from '@/hooks/useUserCatalystParticipationQuery';
 import { useGetActionProposalPollQuery } from '@/hooks/useGetActionProposalPollQuery';
 import ProposalVotesBadge from './proposalVotesBadge';
@@ -57,7 +58,8 @@ function ProposalCard({ proposal }: { proposal: any }) {
 
   const handleShareClick = (event) => setShareAnchorEl(event.currentTarget);
   const handleShareClose = () => setShareAnchorEl(null);
-  const proposalUrl = `${window.location.origin}/${locale}/cardano-governance-proposals/${proposal?.govToolProposalId}`;
+  const proposalPath = `/${locale}${headerDestinations.offChain}/${proposal?.govToolProposalId}`;
+  const proposalUrl = `${window.location.origin}${proposalPath}`;
   return (
     <Card
       sx={{
@@ -90,11 +92,7 @@ function ProposalCard({ proposal }: { proposal: any }) {
             }}
           >
             <Box>
-              <Link
-                href={`/${locale}/cardano-governance-proposals/${proposal?.govToolProposalId}`}
-                passHref
-                legacyBehavior
-              >
+              <Link href={proposalPath} passHref legacyBehavior>
                 <Typography
                   component="a"
                   variant="h6"
@@ -319,9 +317,7 @@ function ProposalCard({ proposal }: { proposal: any }) {
               </IconButton>
             </span>
           </Tooltip>
-          <Link
-            href={`/${locale}/cardano-governance-proposals/${proposal?.govToolProposalId}`}
-          >
+          <Link href={proposalPath}>
             <Button variant="contained" size="small">
               View Details
             </Button>

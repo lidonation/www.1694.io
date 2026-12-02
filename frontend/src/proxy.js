@@ -12,6 +12,7 @@ import {
   publicRouteLanguages,
 } from '@/lib/publicMetadata';
 import { directoryCanonical, parseDirectoryState } from '@/lib/directory';
+import { headerDestinations } from '@/components/layout/header.types';
 
 const handleLocale = createMiddleware(routing);
 const legacyProposalPath = new RegExp(
@@ -104,7 +105,7 @@ export default async function proxy(request) {
     const destination = new URL(request.url);
     destination.pathname = pathname.replace(
       '/proposals',
-      '/cardano-governance-proposals',
+      headerDestinations.offChain,
     );
     return NextResponse.redirect(destination, 308);
   }
