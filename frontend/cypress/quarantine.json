@@ -1,7 +1,1 @@
-[
-  {
-    "spec": "NewNote/newNote.cy.ts",
-    "reason": "Requires a real backend, authorized wallet and persisted note across tests.",
-    "ticket": "https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/355"
-  }
-]
+[]

@@ -53,3 +53,23 @@ local git diff instead and do not treat its empty output as evidence.
   with the same key before editing again, preventing an edited retry from creating
   a second note after a lost response.
 - Routine release deploys are shared operations, not triggered or billed here.
+
+## Local verification and review notes
+
+- Initial contract tests failed on the missing composer policy module, then passed.
+- Full frontend run on Node 26.13.1/pnpm 12.21.0: 282 files, 2,744 tests passed
+  before final SDK file-input/draft hardening; final focused/full rechecks follow.
+- Backend/queue format, lint, TypeScript and build passed. With disposable local
+  PostgreSQL, queue: 224 passed/41 skipped; backend: 1,065 passed/162 skipped,
+  two failures in unchanged `claim-proof.spec.ts`/`claim.service.spec.ts`.
+  Neither the claim implementation nor its tests are changed by this MR.
+- The original NewNote Cypress suite depended on obsolete create payload and
+  edit-route behavior. It now covers the real Write a note route with local
+  session/API fixtures; Edit unit/navigation coverage remains in `noteForms`.
+  Real-wallet and live storage acceptance are still #355, not a local fixture claim.
+- `test:note-composer-browser` owns a disposable loopback HTTP API, CIP source
+  cache, production build and Next process. It uses no deployed services or
+  credentials. The create response is a fixture, not proof of API permissions.
+- Readable success copy is keyed to the account and note ID, never a URL parameter.
+  It persists for the current browser session; it does not certify current note
+  visibility after subsequent edits (the note's own audience panel does that).

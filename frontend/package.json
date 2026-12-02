@@ -34,7 +34,8 @@
     "test:impact-browser": "node scripts/test-impact-browser.mjs",
     "test:seo": "sh ../ci/run-public-seo-tests.sh",
     "test:metadata-browser": "node scripts/test-metadata-browser.mjs",
-    "test:note-browser": "node scripts/test-note-browser.mjs"
+    "test:note-browser": "node scripts/test-note-browser.mjs",
+    "test:note-composer-browser": "node scripts/test-note-composer-browser.mjs"
   },
   "dependencies": {
     "@emotion/cache": "11.14.0",
