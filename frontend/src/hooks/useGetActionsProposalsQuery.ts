@@ -1,44 +1,28 @@
 'use client';
 import { QUERY_KEYS } from '@/constants/queryKeys';
 import { useQuery } from '@tanstack/react-query';
-import { getActionsProposals } from '@/services/requests/getActionsProposals';
+import {
+  getActionsProposals,
+  type ProposalListQuery,
+  type CycleProposalList,
+} from '@/services/requests/getActionsProposals';
 
 export const useGetActionsProposalsQuery = (
-  page = 1,
-  pageSize = 12,
-  search = '',
-  category: string[] = [],
-  committee: string[] = [],
-  sortBy = 'createdAt',
-  sortOrder = 'desc',
+  query: ProposalListQuery = {},
+  onResponse?: (data: CycleProposalList) => void,
 ) => {
-  const { data, isLoading } = useQuery({
-    queryKey: [
-      QUERY_KEYS.getActionsProposalsKey,
-      page,
-      pageSize,
-      search,
-      category,
-      committee,
-      sortBy,
-      sortOrder,
-    ],
-    queryFn: async () =>
-      await getActionsProposals(
-        page,
-        pageSize,
-        search,
-        category,
-        committee,
-        sortBy,
-        sortOrder,
-      ),
+  const { data, isLoading, error } = useQuery({
+    queryKey: [QUERY_KEYS.getActionsProposalsKey, query],
+    queryFn: async ({ signal }) => {
+      const result = await getActionsProposals(query, signal);
+      if (!signal.aborted) onResponse?.(result);
+      return result;
+    },
     refetchOnWindowFocus: false,
-    placeholderData: (previousData) => previousData,
   });
-
   return {
     actionsProposals: data,
     isActionsProposalsLoading: isLoading,
+    error,
   };
 };

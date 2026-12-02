@@ -1,3 +1,6 @@
+import 'fake-indexeddb/auto';
+import { AuthMethod } from '../../../types/auth';
+import { loadNoteDraft, clearNoteDraft, saveNoteDraft } from '@/lib/noteDraft';
 import {
   act,
   fireEvent,
@@ -70,8 +73,8 @@ vi.mock('@/navigation', () => ({
     </a>
   ),
 }));
-function mount() {
-  return render(
+async function mount() {
+  const view = render(
     <NextIntlClientProvider
       locale="en"
       messages={{ ...messages, noteComposer: composer }}
@@ -81,7 +84,25 @@ function mount() {
       </UnsavedChangesProvider>
     </NextIntlClientProvider>,
   );
+  if (
+    state.authenticated &&
+    state.ownership === 'owner-claimed' &&
+    !state.checking
+  )
+    await waitFor(() =>
+      expect(document.querySelector('form')).toHaveAttribute(
+        'data-draft-ready',
+        'true',
+      ),
+    );
+  return view;
 }
+const draftScope = (drepId = state.target) => ({
+  stakeAddress: 'stake',
+  network: 0,
+  drepId,
+  noteId: 'new',
+});
 function fill() {
   fireEvent.change(screen.getByLabelText('Title'), {
     target: { value: 'Useful title' },
@@ -102,7 +123,7 @@ const receipt = {
   sizeBytes: 12,
   url: '/attachments/files/11111111-1111-4111-8111-111111111111',
 };
-beforeEach(() => {
+beforeEach(async () => {
   vi.clearAllMocks();
   state.authenticated = true;
   state.checking = false;
@@ -111,13 +132,15 @@ beforeEach(() => {
   sessionStorage.clear();
   localStorage.clear();
   setDraftOwner('stake', 0);
+  await clearNoteDraft(draftScope('drep'));
+  await clearNoteDraft(draftScope('another-profile'));
   state.submit.mockResolvedValue({ noteAdded: 73 });
   state.post.mockResolvedValue({ data: receipt });
 });
 afterEach(() => vi.useRealTimers());
 
-test('new note starts on Everyone, full sharing sentences are accessible, and device line is above actions before typing', () => {
-  mount();
+test('new note starts on Everyone, full sharing sentences are accessible, and device line is above actions before typing', async () => {
+  await mount();
   expect(
     screen.getByRole('radio', { name: /Everyone — Anyone, signed in or not/ }),
   ).toBeChecked();
@@ -139,7 +162,7 @@ test('new note starts on Everyone, full sharing sentences are accessible, and de
   ).toBeTruthy();
 });
 test('empty title, four body characters and large PDF produce a focused linked three-error summary', async () => {
-  mount();
+  await mount();
   fireEvent.change(screen.getByRole('textbox', { name: 'Note' }), {
     target: { value: 'Four' },
   });
@@ -174,7 +197,7 @@ test('empty title, four body characters and large PDF produce a focused linked t
 test.each(['image/svg+xml', 'video/quicktime'])(
   'refuses %s without touching the rest of the form',
   async (type) => {
-    mount();
+    await mount();
     fill();
     fireEvent.change(uploadInput(), {
       target: { files: [new File(['bad'], 'bad.file', { type })] },
@@ -191,7 +214,7 @@ test('GIF uploads as a row, not Markdown, and its ID is submitted without caller
   state.post.mockResolvedValue({
     data: { ...receipt, name: 'test.gif', mediaType: 'image/gif' },
   });
-  mount();
+  await mount();
   fill();
   fireEvent.change(uploadInput(), {
     target: { files: [new File(['gif'], 'test.gif', { type: 'image/gif' })] },
@@ -214,7 +237,7 @@ test('upload progress blocks publishing, cancellation aborts and allows publishi
     config.onUploadProgress({ loaded: 5, total: 10 });
     return new Promise(() => {});
   });
-  mount();
+  await mount();
   fill();
   fireEvent.change(uploadInput(), {
     target: { files: [new File(['gif'], 'test.gif', { type: 'image/gif' })] },
@@ -228,8 +251,8 @@ test('upload progress blocks publishing, cancellation aborts and allows publishi
   publish();
   await waitFor(() => expect(state.submit).toHaveBeenCalledTimes(1));
 });
-test('links reject http and javascript and tags normalize, deduplicate and remove by Backspace', () => {
-  mount();
+test('links reject http and javascript and tags normalize, deduplicate and remove by Backspace', async () => {
+  await mount();
   fireEvent.click(screen.getByRole('button', { name: 'Add a link' }));
   fireEvent.input(screen.getByLabelText('Link text'), {
     target: { value: 'Source' },
@@ -265,7 +288,7 @@ test('409 preserves fields and sharing and focuses the title-conflict summary', 
   state.submit.mockRejectedValueOnce({
     response: { status: 409, data: { field: 'title' } },
   });
-  mount();
+  await mount();
   fill();
   fireEvent.click(screen.getByRole('radio', { name: /Only me —/ }));
   expect(
@@ -284,14 +307,14 @@ test('409 preserves fields and sharing and focuses the title-conflict summary', 
   expect(screen.getAllByText(composer.titleTaken)).toHaveLength(2);
 });
 test('30-second uncertain timeout keeps work, ignores late response, retries same key, and double press sends once', async () => {
-  vi.useFakeTimers();
   let resolve!: (value: unknown) => void;
   state.submit.mockReturnValueOnce(
     new Promise((done) => {
       resolve = done;
     }),
   );
-  mount();
+  await mount();
+  vi.useFakeTimers();
   fill();
   await act(async () => {
     publish();
@@ -310,7 +333,9 @@ test('30-second uncertain timeout keeps work, ignores late response, retries sam
   );
   await act(async () => resolve({ noteAdded: 73 }));
   expect(state.push).not.toHaveBeenCalled();
+  vi.useRealTimers();
   await act(async () => publish());
+  await waitFor(() => expect(state.push).toHaveBeenCalled());
   expect(state.submit).toHaveBeenCalledTimes(2);
   expect(state.submit.mock.calls[1][0].note.idempotencyKey).toBe(
     state.submit.mock.calls[0][0].note.idempotencyKey,
@@ -319,7 +344,7 @@ test('30-second uncertain timeout keeps work, ignores late response, retries sam
 });
 test('success alone clears the account draft and request; failure retains text and attachments', async () => {
   state.submit.mockRejectedValueOnce(new Error('offline'));
-  mount();
+  await mount();
   fill();
   fireEvent.change(uploadInput(), {
     target: {
@@ -330,7 +355,7 @@ test('success alone clears the account draft and request; failure retains text a
   publish();
   await screen.findByText(composer.failure);
   expect(
-    sessionStorage.getItem(captureDraftKey()('form:new-note:drep')!),
+    JSON.stringify((await loadNoteDraft(draftScope()))?.values ?? null),
   ).toContain('Useful title');
   expect(
     screen.getByRole('button', { name: 'Remove minutes.pdf' }),
@@ -339,8 +364,8 @@ test('success alone clears the account draft and request; failure retains text a
   await waitFor(() => expect(state.push).toHaveBeenCalled());
   expect(state.submit.mock.calls[1][0].note.attachments).toEqual([8]);
   expect(
-    sessionStorage.getItem(captureDraftKey()('form:new-note:drep')!),
-  ).toBeNull();
+    JSON.stringify((await loadNoteDraft(draftScope()))?.values ?? null),
+  ).toBe('null');
   expect(
     sessionStorage.getItem(captureDraftKey()('note-request:drep')!),
   ).toBeNull();
@@ -351,16 +376,16 @@ test.each([
   'not-owner',
   'checking',
   'unavailable',
-])('no form or note requests while ownership is %s', (ownership) => {
+])('no form or note requests while ownership is %s', async (ownership) => {
   state.ownership = ownership;
   if (ownership === 'visitor') state.authenticated = false;
-  mount();
+  await mount();
   expect(screen.queryByRole('form')).not.toBeInTheDocument();
   expect(state.submit).not.toHaveBeenCalled();
   expect(state.post).not.toHaveBeenCalled();
 });
 test('Preview uses the shared allow-list without interpreting raw HTML or remote images', async () => {
-  mount();
+  await mount();
   fireEvent.change(screen.getByRole('textbox', { name: 'Note' }), {
     target: {
       value:
@@ -398,7 +423,7 @@ test.each(['everyone', 'delegators', 'myself'] as const)(
 
 test('UI SDK agents can name and fill the composer, but cannot publish without confirmation', async () => {
   const agent = createAgent();
-  mount();
+  await mount();
   const components = agent
     .snapshot()
     .filter((entry) => !entry.offPage && entry.component !== 'more');
@@ -427,7 +452,7 @@ test('UI SDK agents can name and fill the composer, but cannot publish without c
   expect(result!.ok, result!.error?.message).toBe(true);
   expect(screen.getByLabelText('Title')).toHaveValue('An authored title');
   expect(
-    sessionStorage.getItem(captureDraftKey()('form:new-note:drep')!),
+    JSON.stringify((await loadNoteDraft(draftScope()))?.values ?? null),
   ).toContain('An authored title');
   await act(async () => {
     result = await agent.act({
@@ -438,7 +463,7 @@ test('UI SDK agents can name and fill the composer, but cannot publish without c
   expect(state.submit).not.toHaveBeenCalled();
 });
 test('links, attachment receipts and sharing changes are included in the device copy', async () => {
-  mount();
+  await mount();
   fill();
   fireEvent.click(screen.getByRole('radio', { name: /Only me —/ }));
   fireEvent.change(uploadInput(), {
@@ -447,22 +472,23 @@ test('links, attachment receipts and sharing changes are included in the device 
     },
   });
   await screen.findByText('minutes.pdf');
-  const saved = JSON.parse(
-    sessionStorage.getItem(captureDraftKey()('form:new-note:drep')!)!,
+  await waitFor(async () =>
+    expect((await loadNoteDraft(draftScope()))?.values.uploads).toHaveLength(1),
   );
+  const saved = (await loadNoteDraft(draftScope()))!.values;
   expect(saved.postVisibility).toBe('myself');
   expect(saved.uploads[0].id).toBe(8);
 });
 
 test('remounting after an uncertain publish restores the exact pending request and keeps its key', async () => {
   state.submit.mockRejectedValueOnce(new Error('offline'));
-  const view = mount();
+  const view = await mount();
   fill();
   publish();
   await screen.findByText(composer.failure);
   const key = state.submit.mock.calls[0][0].note.idempotencyKey;
   view.unmount();
-  mount();
+  await mount();
   expect(screen.getByLabelText('Title')).toHaveValue('Useful title');
   expect(screen.getByLabelText('Title')).toBeDisabled();
   fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
@@ -476,7 +502,7 @@ test('a selected-profile success clears only that profile draft and releases the
     otherKey,
     JSON.stringify({ postTitle: 'Other profile' }),
   );
-  mount();
+  await mount();
   fill();
   const unload = () =>
     fireEvent(window, new Event('beforeunload', { cancelable: true }));
@@ -490,7 +516,7 @@ test('a selected-profile success clears only that profile draft and releases the
 });
 test('a rejected publish says the note was not accepted, not that the service was silent, and unlocks editing', async () => {
   state.submit.mockRejectedValueOnce({ response: { status: 403 } });
-  mount();
+  await mount();
   fill();
   publish();
   await screen.findByText(composer.rejected);
@@ -501,13 +527,46 @@ test('a rejected publish says the note was not accepted, not that the service wa
     sessionStorage.getItem(captureDraftKey()('note-request:drep')!),
   ).toBeNull();
 });
-test('an unavailable ownership check names the page once and offers a retry', () => {
+test('an unavailable ownership check names the page once and offers a retry', async () => {
   state.ownership = 'unavailable';
-  mount();
+  await mount();
   expect(
     screen.getByRole('heading', { level: 2, name: composer.heading }),
   ).toBeVisible();
   expect(screen.getAllByText(composer.unavailable)).toHaveLength(1);
   fireEvent.click(screen.getByRole('button', { name: composer.retry }));
   expect(state.retry).toHaveBeenCalled();
+});
+
+test('a rejected 401 retires the retry receipt so same-account sign-in restores editable work', async () => {
+  const { startSession, endSession, sessionGeneration, clearSession } =
+    await import('@/auth/sessionState');
+  const session = {
+    stakeKey: 'stake',
+    loginMethod: AuthMethod.HOT_WALLET,
+    expiresAt: '2099-01-01',
+  };
+  startSession(session);
+  state.submit.mockImplementationOnce(async () => {
+    endSession(sessionGeneration());
+    throw { response: { status: 401 } };
+  });
+  const view = await mount();
+  fill();
+  await waitFor(async () =>
+    expect((await loadNoteDraft(draftScope()))?.values.postText).toBe(
+      'A useful note body',
+    ),
+  );
+  publish();
+  await waitFor(() => expect(state.submit).toHaveBeenCalledOnce());
+  view.unmount();
+  startSession(session);
+  await mount();
+  expect(screen.getByLabelText('Title')).toBeEnabled();
+  expect(screen.getByLabelText('Title')).toHaveValue('Useful title');
+  expect(
+    sessionStorage.getItem(captureDraftKey()('note-request:drep')!),
+  ).toBeNull();
+  clearSession();
 });

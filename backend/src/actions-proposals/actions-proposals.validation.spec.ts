@@ -21,6 +21,10 @@ describe('ActionsProposalsController request validation', () => {
   const service = {
     findAll: vi.fn(async () => ({})),
     getDatasetFreshness: vi.fn(async () => ({})),
+    download: vi.fn(async () => ({
+      filename: 'proposals-intersect-cycle.csv',
+      csv: 'title\r\nvalue\r\n',
+    })),
     findOne: vi.fn(async () => ({})),
     createComment: vi.fn(async () => ({})),
     createVote: vi.fn(async () => ({})),
@@ -42,21 +46,22 @@ describe('ActionsProposalsController request validation', () => {
       .get('/actions-proposals')
       .query({
         page: 2,
-        pageSize: 12,
-        s: 'treasury',
-        sortBy: 'updatedAt',
-        sortOrder: 'desc',
-        category: 'a,b',
+        group: 'intersect',
+        cycle: '2025-cardano-budget',
+        search: 'treasury',
+        sort: 'updatedAt',
+        order: 'desc',
+        categories: 'a,b',
       })
       .expect(200);
     expect(service.findAll).toHaveBeenCalledWith({
       page: 2,
-      pageSize: 12,
+      group: 'intersect',
+      cycle: '2025-cardano-budget',
       search: 'treasury',
-      sortBy: 'updatedAt',
-      sortOrder: 'desc',
-      category: ['a', 'b'],
-      committee: [],
+      sort: 'updatedAt',
+      order: 'desc',
+      categories: 'a,b',
     });
   });
 
@@ -65,28 +70,48 @@ describe('ActionsProposalsController request validation', () => {
     expect(service.findAll).toHaveBeenCalledWith(
       expect.objectContaining({
         page: 1,
-        pageSize: 12,
         search: '',
-        sortOrder: 'asc',
+        order: 'desc',
       }),
     );
   });
 
   it.each([
     ['page', { page: 'x' }],
-    ['pageSize', { pageSize: '1000' }],
-    ['sortOrder', { sortOrder: 'random' }],
+    ['order', { order: 'random' }],
+    ['onchain', { onchain: 'maybe' }],
+    ['group', { group: '../invalid' }],
   ])('GET /actions-proposals rejects a bad %s', async (path, query) => {
     const res = await http().get('/actions-proposals').query(query).expect(400);
     expectValidationError(res.body, 'query', path);
   });
 
-  it('GET /actions-proposals/freshness still clamps in the handler', async () => {
+  it('freshness ignores the retired threshold and forwards group/cycle', async () => {
     await http()
       .get('/actions-proposals/freshness')
-      .query({ thresholdDays: 'invalid' })
+      .query({ group: 'amaru', thresholdDays: 'invalid' })
       .expect(200);
-    expect(service.getDatasetFreshness).toHaveBeenCalledWith(90);
+    expect(service.getDatasetFreshness).toHaveBeenCalledWith(
+      expect.objectContaining({ group: 'amaru' }),
+    );
+    expect(service.getDatasetFreshness.mock.calls[0][0]).not.toHaveProperty(
+      'thresholdDays',
+    );
+  });
+  it('download is CSV, not captured by the dynamic detail route', async () => {
+    const r = await http()
+      .get('/actions-proposals/download')
+      .query({ categories: 'Core', page: 3 })
+      .expect(200);
+    expect(r.headers['content-type']).toContain('text/csv');
+    expect(r.headers['content-disposition']).toContain(
+      'attachment; filename="proposals-intersect-cycle.csv"',
+    );
+    expect(r.text).toBe('title\r\nvalue\r\n');
+    expect(service.findOne).not.toHaveBeenCalled();
+    expect(service.download).toHaveBeenCalledWith(
+      expect.objectContaining({ categories: 'Core' }),
+    );
   });
 
   it('strips unknown comment hints and uses the route proposal and session', async () => {

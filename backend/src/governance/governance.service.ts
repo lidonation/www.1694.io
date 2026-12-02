@@ -435,6 +435,11 @@ export class GovernanceService {
       : 'unavailable';
   }
 
+  /** Public provenance must use an observed network epoch, never a clock estimate. */
+  getChainEpoch(): Promise<number | null> {
+    return this.getCurrentEpoch(false);
+  }
+
   private async getCurrentEpoch(): Promise<number>;
   private async getCurrentEpoch(allowEstimate: false): Promise<number | null>;
   private async getCurrentEpoch(allowEstimate = true): Promise<number | null> {

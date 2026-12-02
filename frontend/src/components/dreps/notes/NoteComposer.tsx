@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useForm, type PathValue } from 'react-hook-form';
 import { useTranslations, useFormatter } from 'next-intl';
 import { Textarea } from '@ui-sdk/react/textarea';
@@ -18,7 +18,8 @@ import {
 import { NoteWidenDialog } from './NoteWidenDialog';
 import { useSearchParams } from 'next/navigation';
 import { usePostNewNoteMutation } from '@/hooks/usePostNewNoteMutation';
-import { useAccountFormDraft } from '@/hooks/useAccountFormDraft';
+import { useNoteDraft } from '@/hooks/useNoteDraft';
+import { NoteDraftStatus } from './NoteDraftStatus';
 import { useAccountDraftKey } from '@/hooks/useAccountDraftKey';
 import { useUnsavedChanges } from '@/hooks/useUnsavedChanges';
 import { useGlobalNotifications } from '@/context/globalNotificationContext';
@@ -40,7 +41,6 @@ import {
   validNoteLink,
   withPublishDeadline,
   restoredNoteRequest,
-  restoredNoteValues,
 } from '@/lib/noteComposer';
 import {
   emptyNote,
@@ -143,28 +143,31 @@ export function NoteComposer({
   const mutation = usePostNewNoteMutation();
   const router = useRouter();
   const { addSuccessAlert } = useGlobalNotifications();
+  const [seed] = useState(() => (edit ? editValues(edit) : emptyNote));
+  const draft = useNoteDraft({
+    drepId: targetId,
+    noteId: edit ? String(edit.id) : undefined,
+    form: { watch, reset, getValues },
+    seed,
+    baseVersion: edit ? () => version.current ?? null : undefined,
+  });
+  const { restoredBaseVersion } = draft;
+  useEffect(() => {
+    // A restored edit draft saves against the version it was written on, so
+    // a stale draft gets a conflict instead of overwriting newer changes.
+    if (edit && restoredBaseVersion !== null)
+      version.current = restoredBaseVersion;
+  }, [edit, restoredBaseVersion]);
   const { markSaved } = useUnsavedChanges({
     dirty: isDirty || jobs.length > 0 || !!tagText || !!linkText || !!linkUrl,
+    noteDraft: () => {
+      const details = draft.leaveDetails();
+      // Unfinished uploads and unadded tag/link text are never stored.
+      const pendingInput =
+        jobs.length > 0 || !!tagText || !!linkText || !!linkUrl;
+      return { ...details, saved: details.saved && !pendingInput };
+    },
   });
-  const restoreDraft = useCallback(
-    (
-      data:
-        | NoteComposerValues
-        | ((current: NoteComposerValues) => NoteComposerValues),
-    ) =>
-      reset(
-        restoredNoteValues(
-          typeof data === 'function' ? data(getValues()) : data,
-        ),
-        { keepDefaultValues: true },
-      ),
-    [reset, getValues],
-  );
-  const clearDraft = useAccountFormDraft(
-    edit ? `note:${edit.id}:v${edit.version}` : `new-note:${targetId}`,
-    watch,
-    restoreDraft,
-  );
   useEffect(() => {
     mounted.current = true;
     if (!edit && requestKey) {
@@ -238,7 +241,7 @@ export function NoteComposer({
     }
   };
   const publish = async (confirmed = false) => {
-    if (gate.current || conflict) return;
+    if (gate.current || conflict || !draft.ready) return;
     if (!pending.current) {
       const validTitle = validateText('postTitle');
       const validText = validateText('postText');
@@ -337,7 +340,7 @@ export function NoteComposer({
       forgetRequest();
       markSaved();
       reset(getValues());
-      clearDraft();
+      await draft.clear();
       setJobs([]);
       setTagText('');
       setLinkText('');
@@ -348,9 +351,11 @@ export function NoteComposer({
       addSuccessAlert(t(successTitle));
       router.push(`/dreps/${encodeURIComponent(targetId)}/notes/${savedId}`);
     } catch (error: unknown) {
-      if (!current()) return;
       const status = (error as { response?: { status?: number } })?.response
         ?.status;
+      // A 401 is a known rejection, even when it unmounted this editor.
+      if (status === 401) forgetRequest();
+      if (!current()) return;
       if (
         edit &&
         (status === 404 ||
@@ -497,7 +502,7 @@ export function NoteComposer({
     setAddingLink(false);
     clearErrors('links');
   };
-  const locked = busy || conflict || !!pending.current;
+  const locked = !draft.ready || busy || conflict || !!pending.current;
   const errorFields = (Object.keys(fieldIds) as ErrorField[]).filter(
     (field) => errors[field],
   );
@@ -534,6 +539,7 @@ export function NoteComposer({
           void publish();
         }}
         className="min-w-0 space-y-6"
+        data-draft-ready={draft.ready}
         aria-label={t(edit ? 'editHeading' : 'heading')}
       >
         {errorFields.length > 0 && (
@@ -936,9 +942,25 @@ export function NoteComposer({
             )}
           </div>
         )}
-        <p className="type-body-small text-text-secondary">
-          {t(edit ? 'editDraft' : 'draft')}
-        </p>
+        <NoteDraftStatus
+          edit={!!edit}
+          restoredAt={draft.restoredAt}
+          state={draft.state}
+          onDiscard={async () => {
+            if (!(await draft.discard())) return false;
+            version.current = edit?.version;
+            for (const controller of activeUploads.current.values())
+              controller.abort();
+            activeUploads.current.clear();
+            forgetRequest();
+            setFailed(null);
+            setJobs([]);
+            setTagText('');
+            setLinkText('');
+            setLinkUrl('');
+            return true;
+          }}
+        />
         <div className="flex flex-wrap items-center gap-3">
           <Button
             type="submit"

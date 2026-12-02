@@ -107,6 +107,5 @@
   "changeAudience": "Change who can read it",
   "editNote": "Edit note",
   "rationalePublic": "A rationale is public and permanent. The note itself stays as it is.",
-  "rationalePrivate": "A rationale is public and permanent, even when it is made from a note only you can see. The note itself stays private.",
-  "editDraft": "Unsaved changes are kept only in this browser on this device. They are not on 1694.io until you save. They are lost if this browser’s site data is cleared."
+  "rationalePrivate": "A rationale is public and permanent, even when it is made from a note only you can see. The note itself stays private."
 }

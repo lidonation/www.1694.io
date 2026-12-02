@@ -1,3 +1,4 @@
+import 'fake-indexeddb/auto';
 import {
   act,
   fireEvent,
@@ -12,6 +13,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { NoteComposer } from '@/components/dreps/notes/NoteComposer';
 import { UnsavedChangesProvider } from '@/components/providers/UnsavedChangesProvider';
 import { setDraftOwner } from '@/lib/accountDrafts';
+import { clearNoteDraft } from '@/lib/noteDraft';
 import messages from '../../../messages/en.json';
 import composer from '../../../messages/note-composer.en.json';
 import type { EditableNote } from '@/services/requests/getEditableNote';
@@ -56,8 +58,8 @@ const note: EditableNote = {
   uploads: [],
   comments: [{ comments: [{ comments: [] }] }, {}],
 };
-function mount(changes: Partial<EditableNote> = {}) {
-  return render(
+async function mount(changes: Partial<EditableNote> = {}) {
+  const view = render(
     <NextIntlClientProvider
       locale="en-GB"
       messages={{ ...messages, noteComposer: composer }}
@@ -67,6 +69,13 @@ function mount(changes: Partial<EditableNote> = {}) {
       </UnsavedChangesProvider>
     </NextIntlClientProvider>,
   );
+  await waitFor(() =>
+    expect(document.querySelector('form')).toHaveAttribute(
+      'data-draft-ready',
+      'true',
+    ),
+  );
+  return view;
 }
 function save() {
   fireEvent.submit(screen.getByRole('form', { name: 'Edit note' }));
@@ -74,15 +83,21 @@ function save() {
 function everyone() {
   fireEvent.click(screen.getByRole('radio', { name: /^Everyone/ }));
 }
-beforeEach(() => {
+beforeEach(async () => {
   vi.clearAllMocks();
   sessionStorage.clear();
   localStorage.clear();
   setDraftOwner('stake', 0);
+  await clearNoteDraft({
+    stakeAddress: 'stake',
+    network: 0,
+    drepId: 'drep',
+    noteId: '7',
+  });
   state.save.mockResolvedValue({ id: 7, version: 4 });
 });
 test('loads stored fields, status and editable-only versioned payload', async () => {
-  mount();
+  await mount();
   expect(screen.getByLabelText('Title')).toHaveValue(note.title);
   expect(screen.getByText(/Published on 7 July 2026/)).toHaveTextContent(
     'last edited on 9 July 2026',
@@ -101,10 +116,12 @@ test('loads stored fields, status and editable-only versioned payload', async ()
       version: 3,
     },
   });
-  expect(state.push).toHaveBeenCalledWith('/dreps/drep/notes/7');
+  await waitFor(() =>
+    expect(state.push).toHaveBeenCalledWith('/dreps/drep/notes/7'),
+  );
 });
 test('widening shows recursive response count, defaults to Keep, cancels and then confirms once', async () => {
-  mount();
+  await mount();
   everyone();
   expect(
     screen.getByText(/anyone can read it and its 3 responses/),
@@ -134,7 +151,7 @@ test('widening shows recursive response count, defaults to Keep, cancels and the
   expect(state.save.mock.calls[0][0].note.visibility).toBe('everyone');
 });
 test('Escape restores delegators and returns focus to sharing', async () => {
-  mount();
+  await mount();
   everyone();
   save();
   const dialog = await screen.findByRole('dialog');
@@ -148,7 +165,7 @@ test('Escape restores delegators and returns focus to sharing', async () => {
   expect(state.save).not.toHaveBeenCalled();
 });
 test('narrowing saves without confirmation and explains unrecalled copies', async () => {
-  mount({ visibility: 'everyone' });
+  await mount({ visibility: 'everyone' });
   fireEvent.click(screen.getByRole('radio', { name: /^Delegators only/ }));
   expect(screen.getByText(/cannot be recalled/)).toBeVisible();
   save();
@@ -156,7 +173,7 @@ test('narrowing saves without confirmation and explains unrecalled copies', asyn
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 });
 test('first publication and a previously published private note use different success receipts', async () => {
-  const view = mount({ visibility: 'myself', publishedAt: null });
+  const view = await mount({ visibility: 'myself', publishedAt: null });
   expect(
     screen.getByRole('button', { name: 'Save for only me' }),
   ).toBeVisible();
@@ -167,7 +184,7 @@ test('first publication and a previously published private note use different su
   );
   view.unmount();
   state.success.mockClear();
-  mount({ visibility: 'myself' });
+  await mount({ visibility: 'myself' });
   everyone();
   save();
   await waitFor(() =>
@@ -178,7 +195,7 @@ test('server conflict keeps work, offers current note and prevents retrying a st
   state.save.mockRejectedValue({
     response: { status: 409, data: { currentVersion: 4 } },
   });
-  mount();
+  await mount();
   fireEvent.change(screen.getByLabelText('Title'), {
     target: { value: 'My unsent work' },
   });
@@ -199,7 +216,7 @@ test('failure retains fields and saving prevents duplicate requests', async () =
         reject = j;
       }),
   );
-  mount();
+  await mount();
   save();
   save();
   expect(state.save).toHaveBeenCalledOnce();
@@ -213,7 +230,7 @@ test('failure retains fields and saving prevents duplicate requests', async () =
   expect(screen.getByText(/changes were not saved/)).toBeVisible();
 });
 test('SDK agent can discover and change the edit fields', async () => {
-  mount();
+  await mount();
   const agent = createAgent();
   const result = await agent.act({
     steps: [{ ref: 'Title', action: 'setValue', args: ['Agent edited title'] }],
@@ -234,7 +251,7 @@ test('confirmation cannot be dismissed or submitted twice during its update', as
         resolve = r;
       }),
   );
-  mount();
+  await mount();
   everyone();
   save();
   fireEvent.click(
@@ -251,7 +268,7 @@ test('confirmation cannot be dismissed or submitted twice during its update', as
 test('editing does not erase an uncertain new-note request for the same author', async () => {
   const key = 'account-draft:0:stake:note-request:drep';
   sessionStorage.setItem(key, 'uncertain-create');
-  mount();
+  await mount();
   save();
   await waitFor(() => expect(state.push).toHaveBeenCalled());
   expect(sessionStorage.getItem(key)).toBe('uncertain-create');

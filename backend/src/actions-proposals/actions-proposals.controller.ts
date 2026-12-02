@@ -1,4 +1,4 @@
-import type { Request } from 'express';
+import type { Response, Request } from 'express';
 import type { Signature } from '../entities/signatures.entity';
 import { JwtAuthGuard } from '../auth/guards/jwt.guard';
 import { OptionalJwtAuthGuard } from '../auth/guards/optional-jwt.guard';
@@ -25,12 +25,12 @@ import {
   Param,
   Post,
   Query,
+  Res,
 } from '@nestjs/common';
 import { ActionsProposalsService } from './actions-proposals.service';
 import { ZodValidationPipe } from 'src/common/validation';
 import {
   actionsProposalIdParam,
-  freshnessThresholdSchema,
   listActionsProposalsQuerySchema,
 } from './actions-proposals.schemas';
 import type { ListActionsProposalsQuery } from './actions-proposals.schemas';
@@ -43,38 +43,33 @@ export class ActionsProposalsController {
   @Get('')
   findAll(
     @Query(new ZodValidationPipe(listActionsProposalsQuerySchema))
-    {
-      page,
-      pageSize,
-      s: search,
-      sortBy,
-      sortOrder,
-      category,
-      committee,
-    }: ListActionsProposalsQuery,
+    query: ListActionsProposalsQuery,
   ) {
-    return this.actionsProposalsService.findAll({
-      page,
-      pageSize,
-      search,
-      sortBy,
-      sortOrder,
-      category: category ? category.split(',') : [],
-      committee: committee ? committee.split(',') : [],
-    });
+    return this.actionsProposalsService.findAll(query);
   }
 
   @Get('freshness')
   getFreshness(
-    @Query('thresholdDays', new ZodValidationPipe(freshnessThresholdSchema))
-    thresholdDays?: string,
+    @Query(new ZodValidationPipe(listActionsProposalsQuerySchema))
+    query: ListActionsProposalsQuery,
   ) {
-    const parsed = thresholdDays ? Number(thresholdDays) : 90;
-    const days =
-      Number.isFinite(parsed) && parsed > 0
-        ? Math.max(1, Math.min(Math.floor(parsed), 3650))
-        : 90;
-    return this.actionsProposalsService.getDatasetFreshness(days);
+    return this.actionsProposalsService.getDatasetFreshness(query);
+  }
+
+  @Get('download')
+  async download(
+    @Query(new ZodValidationPipe(listActionsProposalsQuerySchema))
+    query: ListActionsProposalsQuery,
+    @Res() response: Response,
+  ) {
+    const file = await this.actionsProposalsService.download(query);
+    response.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    response.setHeader(
+      'Content-Disposition',
+      `attachment; filename="${file.filename}"`,
+    );
+    response.setHeader('Cache-Control', 'no-store');
+    response.send(file.csv);
   }
 
   @Get(':id')

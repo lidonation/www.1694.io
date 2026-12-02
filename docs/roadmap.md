@@ -1,5 +1,7 @@
 # Project Roadmap
 
+- **Governance actions list API (#413)**: Ten-row server pages, title/id/hash search, type/status filters, four sorts, stored dates, exact withdrawal totals, curated group/cycle/mandate and retained full-sync freshness implemented. Full local backend and whole-app checks pass on the current release base; ready for review, not deployed. See [delivery record](implementation/413-governance-actions-list.md).
+
 - **Global Notes summaries (#407)**: Session-filtered typed cards, readable totals, ten-note numbered/cursor pages and bounded child counts implemented for release review. Page restoration uses bounded requests; #408/#409 own the new reader UI/lifecycle and #410 retains native/visual/locale checks. No deployment. See [delivery record](implementation/407-global-notes-api.md).
 
 - **Profile localization preparation (#317)**: Six draft Phase 7 catalogs, ICU/error coverage, source-language boundaries and localized profile/voter metadata. Includes merged #315 hosting; native-speaker review, final #316 submission inventory and full running-state acceptance remain pending. Not deployed. See [localization contract](implementation/317-profile-localization.md).
@@ -183,3 +185,11 @@ shared query hydration, dated figures or explicit unavailable text, retained
 refresh data and production fixture/browser timing evidence. Directory/profile
 SSR and private/account data remain out of scope. See the [contract](specs/435-public-home-snapshot.md)
 and [verification](implementation/435-public-home-snapshot.md). No deployment.
+
+### Note device drafts (#350)
+
+Implemented for release review: exact account/DRep/network/note-scoped device
+drafts, restore/discard, privacy status, storage-aware leave warnings and session
+recovery. Reuses profile persistence and the shared navigation guard. Local
+verification and remaining acceptance are recorded in
+[the implementation record](implementation/350-note-device-drafts.md). No deployment.
