@@ -4,7 +4,7 @@ import { headerDestinations as routes } from '@/components/layout/header.types';
 import type { ComingLaterProps } from '@/components/layout/comingLater.types';
 
 export type ComingLaterPage =
-  'analytics' | 'pulse' | 'constitution' | 'onChain' | 'mbos' | 'entities';
+  'pulse' | 'constitution' | 'onChain' | 'mbos' | 'entities';
 
 export async function comingLaterMetadata(
   locale: string,

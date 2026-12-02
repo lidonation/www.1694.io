@@ -40,7 +40,10 @@ vi.mock('next-intl/server', () => ({
     createTranslator({
       locale,
       messages: (
-        { en, de, sw, vi: viMessages, ja, zh } as Record<string, typeof en>
+        { en, de, sw, vi: viMessages, ja, zh } as Record<
+          string,
+          import('next-intl').AbstractIntlMessages
+        >
       )[locale],
       namespace: namespace as never,
     }),

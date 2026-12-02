@@ -22,7 +22,9 @@ export function RouteNavigation({
           key={item.href}
           href={item.href}
           prefetch={false}
-          aria-current={pathname === item.href ? 'page' : undefined}
+          aria-current={
+            pathname === item.href.split(/[?#]/, 1)[0] ? 'page' : undefined
+          }
           className={cx(
             'type-label text-text-secondary rounded-small aria-[current=page]:text-text-primary aria-[current=page]:after:bg-action-primary ui-hover:text-text-primary relative shrink-0 py-3 whitespace-nowrap after:absolute after:inset-x-0 after:bottom-0 after:h-0.75 aria-[current=page]:font-semibold',
             focusRing,

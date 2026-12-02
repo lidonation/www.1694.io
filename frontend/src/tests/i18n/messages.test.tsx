@@ -19,6 +19,9 @@ import { getLocaleMessages, mergeMessages } from '@/i18n/messages';
 import { IntlProvider } from '@/components/providers/IntlProvider';
 
 const keys = (value: object) => Object.keys(catalogLeaves(value)).sort();
+// #479 ships the frame in English; #483 supplies the other five catalogs.
+const awaitsAnalyticsTranslation = (locale: string, key: string) =>
+  locale !== 'en' && key.startsWith('analytics.');
 afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
@@ -33,7 +36,11 @@ describe('message catalogs', () => {
       const sourceKeys = keys(english);
       const catalogKeys = keys(catalog);
       expect({
-        missing: sourceKeys.filter((key) => !catalogKeys.includes(key)),
+        missing: sourceKeys.filter(
+          (key) =>
+            !catalogKeys.includes(key) &&
+            !awaitsAnalyticsTranslation(locale, key),
+        ),
         extra: catalogKeys.filter((key) => !sourceKeys.includes(key)),
       }).toEqual({ missing: [], extra: [] });
       for (const namespace of ['shell', 'home', 'learn', 'system', 'common']) {
@@ -320,10 +327,16 @@ describe('catalog-wide translation guards', () => {
     '%s preserves all ICU argument and tag identities',
     (locale) => {
       const translated = catalogLeaves(readJson(`${locale}.json`));
-      for (const [key, message] of Object.entries(source))
+      for (const [key, message] of Object.entries(source)) {
+        if (
+          translated[key] === undefined &&
+          awaitsAnalyticsTranslation(locale, key)
+        )
+          continue;
         expect(icuArguments(translated[key]), `${locale}:${key}`).toEqual(
           icuArguments(message),
         );
+      }
     },
   );
   test('both baselines have exactly the five translated locale sets', () => {
@@ -360,7 +373,11 @@ describe('catalog-wide translation guards', () => {
     (locale) => {
       const translated = catalogLeaves(readJson(`${locale}.json`));
       const glossary = readGlossary(locale);
-      const drift = glossaryDrift(source, translated, glossary);
+      const drift = glossaryDrift(source, translated, glossary).filter(
+        (key) =>
+          translated[key] !== undefined ||
+          !awaitsAnalyticsTranslation(locale, key),
+      );
       const baseline: string[] = readJson('known-glossary-drift.json')[locale];
       const previous = previousDriftFile
         ? JSON.parse(previousDriftFile)[locale]
