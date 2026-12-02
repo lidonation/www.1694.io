@@ -16,7 +16,7 @@ The repository changes are generic verification support only:
   fixture and session cookies injected through environment variables. It never
   follows redirects or prints note contents/cookies. Missing prerequisites remain
   blocked and produce a nonzero exit; it cannot grant overall product acceptance.
-- Seven self-tests, including positive role matrices and seeded failures for
+- Eight self-tests, including positive role matrices and seeded failures for
   disclosure, duplicate pages, inconsistent aggregates and unavailable answers.
 - Repair of the authored-Markdown browser regression for the current note and
   response contracts, preserving heading, link and unverified-image assertions.

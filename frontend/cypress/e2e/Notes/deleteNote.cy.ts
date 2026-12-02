@@ -39,6 +39,10 @@ function setup(
     active: true,
   });
   cy.intercept('GET', `${api}/dreps/*/metadata`, {});
+  cy.intercept('GET', `${api}/dreps/*/governance-participation`, {
+    statusCode: 503,
+    body: {},
+  });
   stubDRepSession();
   cy.intercept('GET', `${api}/auth/oauth/providers*`, []);
   cy.intercept('GET', `${api}/voters/*/delegation`, {});
