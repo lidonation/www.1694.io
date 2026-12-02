@@ -8,19 +8,22 @@ import { createRequire } from 'node:module';
 import { setTimeout as delay } from 'node:timers/promises';
 const require = createRequire(import.meta.url);
 const release = process.env.GLOBAL_NOTES_RELEASE === '1';
+function git(...args) {
+  try {
+    return execFileSync('git', args, {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+  } catch {
+    return null;
+  }
+}
+const status = git('status', '--porcelain', '--untracked-files=normal');
 console.log(
   JSON.stringify({
     kind: 'global-notes-source',
-    revision: execFileSync('git', ['rev-parse', 'HEAD'], {
-      encoding: 'utf8',
-    }).trim(),
-    sourceDirty: Boolean(
-      execFileSync(
-        'git',
-        ['status', '--porcelain', '--untracked-files=normal'],
-        { encoding: 'utf8' },
-      ).trim(),
-    ),
+    revision: git('rev-parse', 'HEAD'),
+    sourceDirty: status === null ? null : Boolean(status),
     mode: release ? 'production' : 'development',
     node: process.version,
     deployed: false,
@@ -216,10 +219,8 @@ try {
       messages.lead,
     );
     assert.equal(doc.querySelectorAll('[data-global-notes] h1').length, 1);
-    assert.equal(
-      doc.querySelectorAll('[data-global-notes] article').length,
-      10,
-    );
+    const cards = doc.querySelectorAll('[data-global-notes] article').length;
+    assert.equal(cards, 10);
     assert.match(doc.body.textContent, /Public governance note/);
     assert.match(doc.body.textContent, /A public excerpt/);
     assert.match(doc.body.textContent, /Ada Lovelace/);
@@ -241,7 +242,7 @@ try {
         kind: 'global-notes-raw-html',
         locale,
         status: response.status,
-        cards: 10,
+        cards,
         robots:
           doc.querySelector('meta[name="robots"]')?.getAttribute('content') ??
           null,
