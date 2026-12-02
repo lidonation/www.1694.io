@@ -27,18 +27,11 @@ function PublishConfirmation({ noteId }: { noteId: string }) {
     () => false,
   );
   if ((!sharing && !saved) || !accountInfo) return null;
+  let title = sharing === 'myself' ? 'savedTitle' : 'publishedTitle';
+  if (saved) title = 'changesSaved';
   return (
     <div className="py-4" lang="en">
-      <Alert
-        kind="success"
-        title={t(
-          saved
-            ? 'changesSaved'
-            : sharing === 'myself'
-              ? 'savedTitle'
-              : 'publishedTitle',
-        )}
-      >
+      <Alert kind="success" title={t(title)}>
         {saved
           ? t('changesSavedBody')
           : t(

@@ -19,3 +19,29 @@ test('invalid IDs never request content', async () => {
   ).rejects.toThrow();
   expect(get).not.toHaveBeenCalled();
 });
+
+test('requires a loaded version and refuses a mismatched note ID', async () => {
+  const note = {
+    id: 8,
+    author: { drepId: 2, voterId: 'drep' },
+    title: 'Title',
+    content: 'Note content',
+    tag: [],
+    visibility: 'myself',
+    version: 3,
+    createdAt: '2026-07-07T00:00:00.000Z',
+    publishedAt: null,
+    editedAt: null,
+    links: [],
+    uploads: [],
+    comments: [],
+  };
+  get.mockResolvedValue({ data: note });
+  await expect(
+    getEditableNote('7', new AbortController().signal),
+  ).rejects.toThrow('Mismatched');
+  get.mockResolvedValue({ data: { ...note, id: 7, version: undefined } });
+  await expect(
+    getEditableNote('7', new AbortController().signal),
+  ).rejects.toThrow();
+});

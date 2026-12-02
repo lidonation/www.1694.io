@@ -247,3 +247,12 @@ test('confirmation cannot be dismissed or submitted twice during its update', as
   expect(state.save).toHaveBeenCalledOnce();
   await act(async () => resolve({ id: 7, version: 4 }));
 });
+
+test('editing does not erase an uncertain new-note request for the same author', async () => {
+  const key = 'account-draft:0:stake:note-request:drep';
+  sessionStorage.setItem(key, 'uncertain-create');
+  mount();
+  save();
+  await waitFor(() => expect(state.push).toHaveBeenCalled());
+  expect(sessionStorage.getItem(key)).toBe('uncertain-create');
+});

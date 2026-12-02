@@ -19,9 +19,11 @@ export function responseCount(comments: unknown[]): number {
     return total + 1 + (Array.isArray(replies) ? responseCount(replies) : 0);
   }, 0);
 }
+const saveReceipts = new Map<string, boolean>();
 export function keepNoteSaveReceipt(id: string) {
   const key = accountDraftKey(`saved-note:${id}`);
   if (!key) return;
+  saveReceipts.set(key, true);
   try {
     sessionStorage.setItem(key, 'saved');
   } catch {
@@ -31,6 +33,7 @@ export function keepNoteSaveReceipt(id: string) {
 export function hasNoteSaveReceipt(id: string): boolean {
   const key = accountDraftKey(`saved-note:${id}`);
   if (!key) return false;
+  if (saveReceipts.has(key)) return saveReceipts.get(key)!;
   try {
     return sessionStorage.getItem(key) === 'saved';
   } catch {
@@ -40,6 +43,7 @@ export function hasNoteSaveReceipt(id: string): boolean {
 export function clearNoteSaveReceipt(id: string) {
   const key = accountDraftKey(`saved-note:${id}`);
   if (!key) return;
+  saveReceipts.set(key, false);
   try {
     sessionStorage.removeItem(key);
   } catch {

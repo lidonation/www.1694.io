@@ -132,7 +132,8 @@ export function NoteComposer({
   const mounted = useRef(true);
   const pending = useRef<PendingWrite | null>(null);
   const generation = useRef(sessionGeneration());
-  const requestKey = useAccountDraftKey()(`note-request:${targetId}`);
+  const requestKeys = useAccountDraftKey();
+  const requestKey = edit ? null : requestKeys(`note-request:${targetId}`);
   const mutation = usePostNewNoteMutation();
   const router = useRouter();
   const { addSuccessAlert } = useGlobalNotifications();
@@ -335,17 +336,10 @@ export function NoteComposer({
       setTagText('');
       setLinkText('');
       setLinkUrl('');
-      addSuccessAlert(
-        t(
-          edit
-            ? firstPublication
-              ? 'publishedTitle'
-              : 'changesSaved'
-            : sharing === 'myself'
-              ? 'savedTitle'
-              : 'publishedTitle',
-        ),
-      );
+      let successTitle = sharing === 'myself' ? 'savedTitle' : 'publishedTitle';
+      if (edit)
+        successTitle = firstPublication ? 'publishedTitle' : 'changesSaved';
+      addSuccessAlert(t(successTitle));
       router.push(`/dreps/${encodeURIComponent(targetId)}/notes/${savedId}`);
     } catch (error: unknown) {
       if (!current()) return;
@@ -512,7 +506,16 @@ export function NoteComposer({
     ) : null;
   let actionLabel = t('publish');
   if (values.postVisibility === 'myself') actionLabel = t('privateSave');
+  if (edit)
+    actionLabel = t(
+      values.postVisibility === 'myself' ? 'savePrivate' : 'saveChanges',
+    );
   if (failed) actionLabel = t('retry');
+  let statusMessage = 'privateStatus';
+  if (edit?.publishedAt)
+    statusMessage = edit.editedAt ? 'publishedEdited' : 'publishedStatus';
+  let failureMessage = failed === 'rejected' ? 'rejected' : 'failure';
+  if (edit) failureMessage = 'saveFailure';
   return (
     <div
       lang="en"
@@ -563,18 +566,11 @@ export function NoteComposer({
         )}
         {edit && (
           <p className="type-body text-text-secondary">
-            {t(
-              edit.publishedAt
-                ? edit.editedAt
-                  ? 'publishedEdited'
-                  : 'publishedStatus'
-                : 'privateStatus',
-              {
-                published: date(edit.publishedAt || edit.createdAt),
-                edited: date(edit.editedAt || edit.createdAt),
-                sharing: t(`${edit.visibility}Status`),
-              },
-            )}
+            {t(statusMessage, {
+              published: date(edit.publishedAt || edit.createdAt),
+              edited: date(edit.editedAt || edit.createdAt),
+              sharing: t(`${edit.visibility}Status`),
+            })}
           </p>
         )}
         <fieldset disabled={locked} className="min-w-0 space-y-6">
@@ -925,15 +921,7 @@ export function NoteComposer({
             role="alert"
             className="border-status-danger space-y-3 rounded border p-4"
           >
-            <p>
-              {t(
-                edit
-                  ? 'saveFailure'
-                  : failed === 'rejected'
-                    ? 'rejected'
-                    : 'failure',
-              )}
-            </p>
+            <p>{t(failureMessage)}</p>
             {!edit && failed === 'uncertain' && pending.current && (
               <>
                 <p>{t('uncertain')}</p>
@@ -942,7 +930,9 @@ export function NoteComposer({
             )}
           </div>
         )}
-        <p className="type-body-small text-text-secondary">{t('draft')}</p>
+        <p className="type-body-small text-text-secondary">
+          {t(edit ? 'editDraft' : 'draft')}
+        </p>
         <div className="flex flex-wrap items-center gap-3">
           <Button
             type="submit"
@@ -952,13 +942,7 @@ export function NoteComposer({
             pendingAnnouncement={t(edit ? 'savingLine' : 'publishingLine')}
             data-agent-confirm={t('publishConfirm')}
           >
-            {edit
-              ? t(
-                  values.postVisibility === 'myself'
-                    ? 'savePrivate'
-                    : 'saveChanges',
-                )
-              : actionLabel}
+            {actionLabel}
           </Button>
           <Button type="button" href={noteHref} variant="text">
             {t('cancel')}
