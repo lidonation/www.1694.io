@@ -53,6 +53,7 @@ Original audit: every page under `frontend/src/app/[locale]/`; later planned rou
 | 18 | Not found, loading | Plain 404 that prints the URL; skeleton loaders | **Redesign** in the shell | #237 |
 | 19 | `/cardano-mbos-groups` | Planned footer destination in spec 09; not an existing route in the original audit | **Design**, [spec 15](15-mbos-and-groups.md): six-entry recipient/administrator directory design with proposed kind/name controls; four researched funding processes, PRAGMA has none. Historical render evidence exists; r2244 copy-repair visual verification is pending (spec 15 §13) | #362 |
 | 20 | `/cardano-mbos-groups/<slug>` | New proposed detail route, not an existing implementation | **Design**, [spec 15](15-mbos-and-groups.md): sourced identity/relationships and date-gated process records; separate from entity ownership/claims (#364). Historical render evidence exists; r2244 copy-repair visual verification is pending (spec 15 §13) | #362 |
+| 21 | `/analytics`, `/analytics/dreps`, `/analytics/governance-actions`, `/analytics/voting-bodies`, `/analytics/delegation` | Not an existing route in the original audit. Added to the header, the mobile menu and the footer on 17 November 2026; [#260](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/260) ships a "Page to build later" page at `/analytics` | **Design**, [spec 11](11-analytics.md): a tabbed page, one route per tab. The frame, Treasury and DReps are drawn; the other three tabs have their chart lists and data requirements | #272 |
 
 Overlays, which are not routes but need designs:
 
@@ -118,6 +119,11 @@ Severity: **High** blocks a primary job or misleads; **Medium** causes friction;
 │   └── On chain                 /cardano-governance-actions            governance actions (#361, spec 14); Off chain is /cardano-governance-proposals (spec 09)
 │       └── Governance action    /cardano-governance-actions/[id]
 │           └── Votes            /cardano-governance-actions/[id]/votes   who voted, and how (spec 14, section 5.10)
+├── Analytics                    /analytics            Treasury tab (#272, spec 11); each tab is its own route
+│   ├── DReps                    /analytics/dreps
+│   ├── Governance actions       /analytics/governance-actions   chart list fixed in spec 11, not drawn
+│   ├── Voting bodies            /analytics/voting-bodies        chart list fixed in spec 11, not drawn
+│   └── Delegation               /analytics/delegation           chart list fixed in spec 11, not drawn
 ├── Learn
 │   ├── About DReps              /dreps                kept, linked from the directory (#232)
 │   ├── CIP-1694                 /learn/cip-1694       moved from / (D1)
@@ -192,6 +198,7 @@ State columns: **L** loading · **E** empty · **Er** error / source unavailable
 | Screen | Ticket | L | E | Er | P | S | Perm | Screen-specific states |
 | --- | --- | :-: | :-: | :-: | :-: | :-: | :-: | --- |
 | MBOs & Groups directory and group detail | [#362](15-mbos-and-groups.md#13-completion-coverage-and-evidence--26-november-2026) | ✓ | ✓ | ✓ | ✓ | ✓ | – | Read-only recipient/administrator/both; entity-linked/unlinked; no own process; dates unavailable; historical records; unknown/disputed/verified-zero; source and caller-return recovery. Expanded 1536 px coverage; tested evidence and runtime limits in spec 15 §13 |
+| Analytics: the frame, Treasury and DReps tabs | [#272](11-analytics.md#9-states) | ✓ | – | ✓ | ✓ | – | – | charts or tables; period menu, choosing epochs, epochs not valid; reading a value; a definition open; one source down; a period before the data begins; period dropped from the address; two tabs built; section select on a phone; also drawn at 1536 px ([spec 11](11-analytics.md), section 10.1) |
 | Header, footer, mobile menu | #237 | – | – | – | – | – | ✓ | mainnet / preview label; language switcher; theme switch; wallet disconnected, connecting, connected |
 | Home | #237 | ✓ | – | ✓ | ✓ | – | – | recent activity unavailable |
 | Learn › About DReps | #237 | – | – | – | – | – | ✓ | — |
