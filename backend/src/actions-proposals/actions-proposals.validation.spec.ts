@@ -20,7 +20,9 @@ describe('ActionsProposalsController request validation', () => {
   let app: INestApplication;
   const service = {
     findAll: vi.fn(async () => ({})),
-    getDatasetFreshness: vi.fn(async () => ({})),
+    getDatasetFreshness: vi.fn((_query: Record<string, unknown>) =>
+      Promise.resolve({}),
+    ),
     download: vi.fn(async () => ({
       filename: 'proposals-intersect-cycle.csv',
       csv: 'title\r\nvalue\r\n',

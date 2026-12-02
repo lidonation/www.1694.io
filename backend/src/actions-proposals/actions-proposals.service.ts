@@ -1,3 +1,5 @@
+import { ProposalRecordService } from './proposal-record.service';
+import { ACTION_REFERENCE } from '../proposals/proposals.service';
 import { CycleProposalsService } from './cycle-proposals.service';
 import { BudgetInteractionService } from './budget-interaction.service';
 import type { Signature } from '../entities/signatures.entity';
@@ -36,6 +38,7 @@ export class ActionsProposalsService {
     private httpService: HttpService,
     @Optional() private readonly budget?: BudgetInteractionService,
     @Optional() private readonly lists?: CycleProposalsService,
+    @Optional() private readonly records?: ProposalRecordService,
   ) {
     this.BASE_URL = this.configService.get<string>('PDF_BASE_URL') || '';
   }
@@ -80,8 +83,34 @@ export class ActionsProposalsService {
     return this.lists.download(query);
   }
   async findOne(id: string): Promise<any> {
+    const pendingRecord = this.records?.findOne(id) ?? Promise.resolve(null);
+    if (ACTION_REFERENCE.test(id)) {
+      const record = await pendingRecord;
+      if (record) return { data: null, record };
+    }
+    const [data, record] = await Promise.all([
+      this.readDocument(id),
+      pendingRecord,
+    ]);
+    if (!this.records) return data;
+    return {
+      ...data,
+      record: record
+        ? {
+            ...record,
+            offchainText: {
+              availability: 'imported',
+              format: 'source',
+              value: data as unknown,
+            },
+          }
+        : null,
+    };
+  }
+
+  private async readDocument(id: string): Promise<any> {
     try {
-      const url = `${this.BASE_URL}/bds/${id}`;
+      const url = `${this.BASE_URL}/bds/${encodeURIComponent(id)}`;
       const { data } = await firstValueFrom(
         this.httpService
           .get(url, {

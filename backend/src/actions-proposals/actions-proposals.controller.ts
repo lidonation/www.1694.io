@@ -73,6 +73,7 @@ export class ActionsProposalsController {
   }
 
   @Get(':id')
+  @Header('Cache-Control', 'public, max-age=60')
   findOne(
     @Param('id', new ZodValidationPipe(actionsProposalIdParam)) id: string,
   ) {
