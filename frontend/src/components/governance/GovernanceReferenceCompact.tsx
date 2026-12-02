@@ -1,5 +1,6 @@
 'use client';
 
+import './reference-card.css';
 import { useId, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/components/ui/Link';
@@ -20,7 +21,7 @@ function RationaleQuote({ reference }: { reference: GovernanceReference }) {
     <p
       translate="no"
       lang={sourceLanguage(rationale.text)}
-      className="type-body-small text-text-secondary line-clamp-2 wrap-anywhere"
+      className="reference-excerpt type-body-small text-text-secondary line-clamp-2 wrap-anywhere"
     >
       {t('rationaleQuote', { text: rationale.text })}
     </p>
@@ -51,44 +52,48 @@ export function GovernanceReferenceCompact({
   return (
     <article
       aria-labelledby={titleId}
-      className="border-border-subtle bg-surface-raised rounded-large flex min-w-0 flex-col gap-3 border p-4"
+      className="reference-card-container border-border-subtle bg-surface-raised rounded-large flex min-w-0 flex-col gap-3 border p-4"
     >
-      <ReferenceLabels reference={reference} showStatus={showStatus} />
-      <div className="flex min-w-0 flex-col gap-2">
-        <Heading
-          id={titleId}
-          title={title}
-          className="type-title-sm line-clamp-3 wrap-anywhere md:line-clamp-2"
-        >
-          {title}
-        </Heading>
-        {detail ? (
-          <p className="type-body-small text-text-secondary">{detail}</p>
-        ) : null}
-        <ActionId id={reference.id} />
-      </div>
-      {reference.vote === 'notVoted' ? null : (
-        <RationaleQuote reference={reference} />
-      )}
-      <div className="flex min-w-0 flex-wrap items-center gap-x-6 gap-y-4 empty:hidden [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center">
-        <ReferenceLinks reference={reference} single context={linkContext} />
-        {drepId && reference.found && (
-          <Link
-            href={votesTabActionHref(drepId, reference.id)}
-            aria-label={
-              linkContext
-                ? t('withContext', {
-                    label: t('rationaleAndTally'),
-                    context: linkContext,
-                  })
-                : undefined
-            }
+      <div className="reference-compact-layout flex min-w-0 flex-col gap-3">
+        <div className="reference-top">
+          <ReferenceLabels reference={reference} showStatus={showStatus} />
+        </div>
+        <div className="reference-left reference-title flex min-w-0 flex-col gap-2">
+          <Heading
+            id={titleId}
+            title={title}
+            className="type-title-sm line-clamp-3 wrap-anywhere md:line-clamp-2"
           >
-            {t('rationaleAndTally')}
-          </Link>
+            {title}
+          </Heading>
+          {detail ? (
+            <p className="type-body-small text-text-secondary">{detail}</p>
+          ) : null}
+          <ActionId id={reference.id} />
+        </div>
+        {reference.vote === 'notVoted' ? null : (
+          <RationaleQuote reference={reference} />
         )}
+        <div className="reference-left flex min-w-0 flex-wrap items-center gap-x-6 gap-y-4 empty:hidden [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center">
+          <ReferenceLinks reference={reference} single context={linkContext} />
+          {drepId && reference.found && (
+            <Link
+              href={votesTabActionHref(drepId, reference.id)}
+              aria-label={
+                linkContext
+                  ? t('withContext', {
+                      label: t('rationaleAndTally'),
+                      context: linkContext,
+                    })
+                  : undefined
+              }
+            >
+              {t('rationaleAndTally')}
+            </Link>
+          )}
+        </div>
+        {actions && <div className="reference-left min-w-0">{actions}</div>}
       </div>
-      {actions}
     </article>
   );
 }

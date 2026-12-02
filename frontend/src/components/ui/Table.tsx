@@ -57,7 +57,8 @@ function Header<Row>({
   onSortChange?: (key: string) => void;
   compact?: boolean;
 }) {
-  const direction = sort?.key === column.key ? sort.direction : undefined;
+  const direction =
+    sort?.key === (column.sortKey ?? column.key) ? sort.direction : undefined;
   const content = (
     <span
       className={cx(
@@ -73,7 +74,8 @@ function Header<Row>({
     <th
       scope="col"
       aria-label={column.sortFromDesktop ? column.header : undefined}
-      aria-sort={direction}
+      // Only one header carries aria-sort; an alias column (sortKey) shows the mark only.
+      aria-sort={column.sortKey ? undefined : direction}
       style={column.width ? { width: column.width } : undefined}
       className={cx(
         'type-label h-10 align-middle',
@@ -86,7 +88,7 @@ function Header<Row>({
       {column.sortable && onSortChange ? (
         <button
           type="button"
-          onClick={() => onSortChange(column.key)}
+          onClick={() => onSortChange(column.sortKey ?? column.key)}
           className={cx(
             'rounded-small ui-hover:text-text-primary min-h-6 cursor-pointer',
             column.sortFromDesktop && 'hidden lg:inline-flex',

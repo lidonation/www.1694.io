@@ -1,3 +1,8 @@
+vi.mock('@/hooks/useGetMetricsQuery', () => ({
+  useGetMetricsQuery: () => ({
+    metrics: { votingPower: { total: 1000000000 } },
+  }),
+}));
 import { beforeEach, expect, test, vi } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';

@@ -484,3 +484,28 @@ test.each<ReferenceVote>(['countedAbstain', 'countedYes', 'countedNo'])(
     expect(screen.queryByText('Date unknown')).not.toBeInTheDocument();
   },
 );
+
+test('full layout exposes a tally column only when a tally exists and retains reading order', () => {
+  const view = show(
+    <GovernanceReferenceCard
+      reference={reference()}
+      tally={<div>Tally fixture</div>}
+    />,
+  );
+  expect(
+    view.container.querySelector('[data-reference-tally]'),
+  ).toHaveTextContent('Tally fixture');
+  expect(view.container.querySelector('.reference-full-layout')).toHaveStyle({
+    gridTemplateRows: 'repeat(4, auto)',
+  });
+  const title = screen.getByRole('heading', { name: 'Fund the thing' });
+  const tally = screen.getByText('Tally fixture');
+  expect(
+    title.compareDocumentPosition(tally) & Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+  view.unmount();
+  const noTally = show(
+    <GovernanceReferenceCard reference={reference({ found: false })} />,
+  );
+  expect(noTally.container.querySelector('[data-reference-tally]')).toBeNull();
+});

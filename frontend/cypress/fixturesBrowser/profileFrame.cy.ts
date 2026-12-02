@@ -57,7 +57,11 @@ describe('Profile frame (#304)', () => {
     cy.get('[role="menuitemradio"]').then(($rows) =>
       expect([...$rows].map((row) => row.textContent)).to.deep.eq(tabs),
     );
-    cy.contains('[role="menuitemradio"]', 'Notes').click();
+    cy.press(Cypress.Keyboard.Keys.END);
+    cy.focused()
+      .should('have.attr', 'role', 'menuitemradio')
+      .and('contain.text', 'Notes');
+    cy.press(Cypress.Keyboard.Keys.ENTER);
     cy.location('pathname').should('eq', `${profile}/notes`);
     cy.contains('button', 'Section: Notes').should('be.visible');
     cy.get('article[id^="note-card-"]').should('have.length', 10);
@@ -81,8 +85,13 @@ describe('Profile frame (#304)', () => {
     cy.get('article[id^="note-card-"]').should('have.length', 23);
     cy.focused().should('have.attr', 'id', 'note-card-3');
     cy.contains('a', 'Show older notes').should('not.exist');
+    cy.intercept('GET', `${Cypress.expose('backendUrl')}/notes/3/single`, {
+      statusCode: 404,
+      body: {},
+    }).as('missingNoteDetail');
     cy.get('#note-card-3').contains('a', 'Read note').click();
     cy.location('pathname').should('eq', `${notes}/3`);
+    cy.wait('@missingNoteDetail').its('response.statusCode').should('eq', 404);
     cy.go('back');
     cy.location('search').should('eq', '?page=3');
     cy.get('article[id^="note-card-"]').should('have.length', 23);

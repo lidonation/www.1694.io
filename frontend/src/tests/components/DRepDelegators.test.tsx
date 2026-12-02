@@ -1,3 +1,6 @@
+vi.mock('@/hooks/useGetSingleDRepQuery', () => ({
+  useGetSingleDRepQuery: () => ({ dRep: { voting_power: 1000000000 } }),
+}));
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { NextIntlClientProvider } from 'next-intl';
@@ -78,11 +81,11 @@ function rerenderView(v: ReturnType<typeof view>) {
   );
 }
 
-test('reads exact URL state and renders four semantic columns, labelled cards and records, not people', async () => {
+test('reads URL state and renders six column definitions with two wide-only columns, labelled cards and records', async () => {
   const v = view();
   expect(hook).toHaveBeenLastCalledWith('drep1example', 3, 24, 'epoch', 'asc');
   const table = screen.getByRole('table');
-  expect(within(table).getAllByRole('columnheader')).toHaveLength(4);
+  expect(within(table).getAllByRole('columnheader')).toHaveLength(6);
   expect(screen.getByText('75 delegation records')).toBeInTheDocument();
   expect(
     within(table).getByRole('img', { name: '₳\u00a04,218,402.11' }),
@@ -289,7 +292,7 @@ test('formats amounts, epochs and plural messages with the active German locale'
   expect(within(table).getByText('23 Epochen')).toBeInTheDocument();
   expect(within(table).getByText('1 Epoche')).toBeInTheDocument();
   expect(within(table).getByText('0 Epochen')).toBeInTheDocument();
-  expect(within(table).getByText('14. März 2026')).toBeInTheDocument();
+  expect(within(table).getAllByText('14. März 2026')[0]).toBeInTheDocument();
   expect(screen.getAllByText('Delegiert seit').length).toBeGreaterThan(0);
   expect(screen.getAllByText('Delegationsdauer')).toHaveLength(3);
 });
@@ -308,4 +311,24 @@ test('preserves the indexed decimal string in exact voting power', () => {
   expect(
     screen.getAllByRole('img', { name: '₳\u00a045,000,000,000.123456' }),
   ).toHaveLength(2);
+});
+
+test('wide share aliases Stake sorting and Epoch has its own duration cell', () => {
+  view();
+  const table = screen.getByRole('table');
+  const share = within(table).getByRole('columnheader', {
+    name: 'Share of voting power',
+  });
+  expect(share).toHaveClass('hidden', 'wide:table-cell');
+  expect(
+    within(table).getByRole('columnheader', { name: 'Epoch' }),
+  ).toHaveClass('hidden', 'wide:table-cell');
+  fireEvent.click(within(share).getByRole('button'));
+  expect(nav.push).toHaveBeenLastCalledWith(
+    expect.stringContaining('sort=power'),
+    { scroll: false },
+  );
+  expect(
+    table.querySelectorAll('tbody tr')[0].querySelectorAll('td')[4],
+  ).toHaveTextContent('571 · 23 epochs');
 });

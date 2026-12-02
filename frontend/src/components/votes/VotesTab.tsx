@@ -468,46 +468,7 @@ export function VotesComposition({
           {r('referenceDetail')}
         </Alert>
       ) : null}
-      <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
-        <aside
-          className="flex min-w-0 flex-col gap-4 lg:col-start-2 lg:row-start-1"
-          aria-label={t('record')}
-        >
-          {!data && busy && !error ? (
-            <div
-              data-record-loading=""
-              aria-busy="true"
-              className="border-border-subtle bg-surface-raised rounded-large flex flex-col gap-4 border p-5"
-            >
-              <h3 className="type-title-sm">{t('record')}</h3>
-              <Skeleton className="h-5 w-3/4" />
-              <Skeleton className="h-8 w-full" />
-              <Skeleton className="h-20 w-full" />
-            </div>
-          ) : (
-            <VotingRecord data={data} />
-          )}
-          {data && !data.totals ? (
-            <Button variant="secondary" disabled={busy} onClick={checkAgain}>
-              {busy ? r('checkingShort') : r('checkAgain')}
-            </Button>
-          ) : null}
-          <div className="border-border-subtle bg-surface-raised rounded-large hidden flex-col gap-3 border p-5 lg:flex">
-            <h3 className="type-title-sm">{t('where')}</h3>
-            <p className="type-body-small text-text-secondary">
-              {t('whereChain')}
-            </p>
-            <p className="type-body-small text-text-secondary">
-              {t('whereMetadata')}
-            </p>
-            <p className="type-body-small text-text-secondary">
-              {t('whereTallies')}
-            </p>
-            <p className="type-body-small text-text-secondary">
-              {t('whereLinks')}
-            </p>
-          </div>
-        </aside>
+      <div className="wide:gap-12 wide:grid-cols-[minmax(0,1fr)_18.75rem] grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
         <div className="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-1">
           <div
             className="grid min-w-0 gap-3 md:grid-cols-3"
@@ -631,6 +592,45 @@ export function VotesComposition({
             {t('whereLinks')}
           </p>
         </div>
+        <aside
+          className="order-first flex min-w-0 flex-col gap-4 lg:order-none lg:col-start-2 lg:row-start-1"
+          aria-label={t('record')}
+        >
+          {!data && busy && !error ? (
+            <div
+              data-record-loading=""
+              aria-busy="true"
+              className="border-border-subtle bg-surface-raised rounded-large flex flex-col gap-4 border p-5"
+            >
+              <h3 className="type-title-sm">{t('record')}</h3>
+              <Skeleton className="h-5 w-3/4" />
+              <Skeleton className="h-8 w-full" />
+              <Skeleton className="h-20 w-full" />
+            </div>
+          ) : (
+            <VotingRecord data={data} />
+          )}
+          {data && !data.totals ? (
+            <Button variant="secondary" disabled={busy} onClick={checkAgain}>
+              {busy ? r('checkingShort') : r('checkAgain')}
+            </Button>
+          ) : null}
+          <div className="border-border-subtle bg-surface-raised rounded-large hidden flex-col gap-3 border p-5 lg:flex">
+            <h3 className="type-title-sm">{t('where')}</h3>
+            <p className="type-body-small text-text-secondary">
+              {t('whereChain')}
+            </p>
+            <p className="type-body-small text-text-secondary">
+              {t('whereMetadata')}
+            </p>
+            <p className="type-body-small text-text-secondary">
+              {t('whereTallies')}
+            </p>
+            <p className="type-body-small text-text-secondary">
+              {t('whereLinks')}
+            </p>
+          </div>
+        </aside>
       </div>
     </section>
   );

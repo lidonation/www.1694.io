@@ -65,7 +65,7 @@ describe('DRep nav opens the list, list links back to overview (issue 232)', () 
   });
 });
 
-for (const width of [375, 1280]) {
+for (const width of [375, 1280, 1536]) {
   it(`search/filter/sort/page/profile/Back retains the URL at ${width}px`, () => {
     cy.viewport(width, 900);
     cy.fixture<typeof import('../../fixtures/directoryAcceptance.json')>(

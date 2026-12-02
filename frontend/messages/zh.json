@@ -748,7 +748,9 @@
       "notOnPage": "此 DRep 不在列表的当前页面上。",
       "openProfile": "打开其个人资料",
       "abstain": "始终弃权",
-      "noConfidence": "始终不信任"
+      "noConfidence": "始终不信任",
+      "share": "投票权占比",
+      "change": "变化"
     },
     "idControls": {
       "copy": "复制 DRep ID",
@@ -1012,7 +1014,9 @@
       "copiedFor": "已复制质押地址 {name}",
       "showFor": "显示完整质押地址 {name}",
       "title": "完整质押地址"
-    }
+    },
+    "share": "投票权占比",
+    "epochHeading": "纪元"
   },
   "claimEntry": {
     "invalidTitle": "选择 DRep 资料",

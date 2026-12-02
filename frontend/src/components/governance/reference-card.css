@@ -24,3 +24,66 @@
 .governance-reference[data-muted] a * {
   color: var(--action-primary);
 }
+
+.reference-card-container {
+  container-type: inline-size;
+}
+@container (min-width: 1000px) {
+  .reference-full-layout:has(> .reference-tally:not(:empty)) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 440px;
+    column-gap: 48px;
+    align-items: start;
+  }
+  .reference-full-layout > .reference-top {
+    grid-column: 1 / -1;
+  }
+  .reference-full-layout > .reference-left {
+    grid-column: 1;
+  }
+  .reference-full-layout > .reference-tally {
+    grid-column: 2;
+    grid-row: 2 / -1;
+  }
+}
+@container (min-width: 800px) {
+  .reference-compact-layout:has(> .reference-excerpt),
+  .timeline-note-layout:has(> .timeline-note-excerpt) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 24px;
+    align-items: start;
+  }
+  .reference-compact-layout > .reference-top {
+    grid-column: 1 / -1;
+  }
+  .reference-compact-layout > .reference-title,
+  .timeline-note-layout > .reference-title {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .reference-compact-layout > .reference-left,
+  .timeline-note-layout > .reference-left {
+    grid-column: 1;
+  }
+  .reference-compact-layout > .reference-excerpt,
+  .timeline-note-layout > .timeline-note-excerpt {
+    grid-column: 2;
+    grid-row: 2 / span 3;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+  }
+  /* The note link sits below its title without moving DOM nodes. */
+  .timeline-note-layout > .reference-left {
+    grid-row: 3;
+  }
+}
+
+.reference-full-layout:not(:has(> .reference-tally:not(:empty)))
+  > .reference-left {
+  max-inline-size: 720px;
+}
+
+.reference-tally:empty {
+  display: none;
+}

@@ -78,6 +78,7 @@ export type PaginationProps = {
 export type SortDirection = 'ascending' | 'descending';
 
 export type TableColumn<Row> = {
+  sortKey?: string;
   key: string;
   header: string;
   cell: (row: Row) => ReactNode;

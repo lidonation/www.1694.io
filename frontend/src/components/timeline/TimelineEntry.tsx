@@ -324,43 +324,47 @@ export function TimelineEntry({
           </p>
         );
       return (
-        <div className="flex min-w-0 flex-col gap-2">
-          {audience}
-          <h4
-            className="type-title-sm wrap-anywhere"
-            translate="no"
-            lang={sourceLanguage(title)}
-          >
-            {title}
-          </h4>
-          {entry.preview ? (
-            <p
-              className="type-body-small line-clamp-3 wrap-anywhere"
+        <div className="reference-card-container min-w-0">
+          <div className="timeline-note-layout flex min-w-0 flex-col gap-2">
+            {audience}
+            <h4
+              className="reference-title type-title-sm wrap-anywhere"
               translate="no"
-              lang={sourceLanguage(entry.preview ?? '')}
+              lang={sourceLanguage(title)}
             >
-              {entry.preview}
-            </p>
-          ) : null}
-          {drepId ? (
-            <span className="inline-flex min-h-11 flex-wrap items-center gap-3">
-              <Link
-                href={`${profileTabPath(drepId, 'notes')}/${encodeURIComponent(timelineNoteId(typeof entry.noteId === 'string' ? entry.noteId : entry.id))}`}
-                aria-label={t('readNoteName', { title })}
+              {title}
+            </h4>
+            {entry.preview ? (
+              <p
+                className="timeline-note-excerpt type-body-small line-clamp-2 wrap-anywhere"
+                translate="no"
+                lang={sourceLanguage(entry.preview ?? '')}
               >
-                {t('readNote')}
-              </Link>
-              <NoteRationaleEntry
-                drepId={drepId}
-                noteId={Number(
-                  timelineNoteId(
-                    typeof entry.noteId === 'string' ? entry.noteId : entry.id,
-                  ),
-                )}
-                title={title}
-              />
-            </span>
-          ) : null}
+                {entry.preview}
+              </p>
+            ) : null}
+            {drepId ? (
+              <span className="reference-left inline-flex min-h-11 flex-wrap items-center gap-3">
+                <Link
+                  href={`${profileTabPath(drepId, 'notes')}/${encodeURIComponent(timelineNoteId(typeof entry.noteId === 'string' ? entry.noteId : entry.id))}`}
+                  aria-label={t('readNoteName', { title })}
+                >
+                  {t('readNote')}
+                </Link>
+                <NoteRationaleEntry
+                  drepId={drepId}
+                  noteId={Number(
+                    timelineNoteId(
+                      typeof entry.noteId === 'string'
+                        ? entry.noteId
+                        : entry.id,
+                    ),
+                  )}
+                  title={title}
+                />
+              </span>
+            ) : null}
+          </div>
         </div>
       );
     }

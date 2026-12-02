@@ -139,3 +139,17 @@ test('a missing date retains a known epoch, while invalid epochs are not invente
   expect(container).toHaveTextContent('Epoch unavailable');
   expect(container).not.toHaveTextContent('Epoch -1');
 });
+
+test('date-only cells omit the epoch when a separate Epoch column carries it', () => {
+  const { container } = render(
+    <NextIntlClientProvider locale="en" messages={messages}>
+      <DateValue value={when} epoch={571} hideEpoch />
+    </NextIntlClientProvider>,
+  );
+  expect(container).toHaveTextContent('July 8, 2026');
+  expect(container).not.toHaveTextContent('Epoch 571');
+  expect(container.querySelector('time')).toHaveAttribute(
+    'dateTime',
+    new Date(when).toISOString(),
+  );
+});

@@ -1,5 +1,6 @@
 'use client';
 
+import DynamicDRepProfileCard from '@/components/atoms/DynamicDRepProfileCard';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { createContext, type ReactNode } from 'react';
@@ -115,7 +116,7 @@ export function ProfileFrame({
           <Icon name="chevron-left" size={16} />
           {t('back')}
         </Link>
-        {!overview && heading}
+        {!overview && !dRep && heading}
       </div>
       {overview ? (
         <ProfileOverviewContext
@@ -129,29 +130,43 @@ export function ProfileFrame({
         </ProfileOverviewContext>
       ) : (
         <>
-          {tab === 'notes' && <NotesOwnershipBand drepId={drepId} />}
-          {navigation}
-          <ProfileTabSection title={sectionTitle}>
-            {dRep ? (
-              children
-            ) : (
-              <div data-system-page="error" className="max-w-[40rem]">
-                <StatePanel
-                  title={t('couldNotLoad')}
-                  actions={[
-                    {
-                      onClick: () => void refetch(),
-                      children: system('tryAgain'),
-                    },
-                  ]}
-                >
-                  <Alert kind="warning" title={system('loadReason')}>
-                    {system('settingsSafe')}
-                  </Alert>
-                </StatePanel>
-              </div>
-            )}
-          </ProfileTabSection>
+          {dRep ? (
+            <DynamicDRepProfileCard
+              drep={resolvedDRep}
+              voterId={drepId}
+              frame={{
+                heading,
+                navigation,
+                sectionTitle,
+                band:
+                  tab === 'notes' ? (
+                    <NotesOwnershipBand drepId={drepId} />
+                  ) : undefined,
+              }}
+              content={children}
+            />
+          ) : (
+            <>
+              {navigation}
+              <ProfileTabSection title={sectionTitle}>
+                <div data-system-page="error" className="max-w-[40rem]">
+                  <StatePanel
+                    title={t('couldNotLoad')}
+                    actions={[
+                      {
+                        onClick: () => void refetch(),
+                        children: system('tryAgain'),
+                      },
+                    ]}
+                  >
+                    <Alert kind="warning" title={system('loadReason')}>
+                      {system('settingsSafe')}
+                    </Alert>
+                  </StatePanel>
+                </div>
+              </ProfileTabSection>
+            </>
+          )}
         </>
       )}
     </div>

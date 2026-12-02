@@ -56,12 +56,25 @@ function url(value: string) {
   cy.get('input[type=url]').clear().type(value);
 }
 describe('Profile hosting with isolated API', () => {
-  for (const width of capture ? [375, 1280] : [320, 375, 768, 1024, 1280])
+  for (const width of capture
+    ? [375, 1280, 1536]
+    : [320, 375, 768, 1024, 1280, 1536])
     for (const theme of capture ? ['light'] : ['light', 'dark']) {
       it(`self-host outcomes and exact download at ${width} in ${theme}`, () => {
         cy.viewport(width, 900);
         setup(theme);
         openHosting();
+        if (width === 1536)
+          cy.contains('button', 'Continue to signing')
+            .closest('section')
+            .should((el) => {
+              const style = getComputedStyle(el[0]);
+              expect(
+                el[0].clientWidth -
+                  parseFloat(style.paddingLeft) -
+                  parseFloat(style.paddingRight),
+              ).to.be.at.most(720);
+            });
         cy.contains('button', 'Continue to signing').should('be.disabled');
         cy.contains('label', 'Use my own URL').click();
         let downloaded: Blob;

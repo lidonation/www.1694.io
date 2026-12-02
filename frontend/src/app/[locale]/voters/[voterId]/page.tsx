@@ -12,7 +12,7 @@ export default function Overview() {
       <h2 id="voter-overview" className="sr-only">
         {t('overview')}
       </h2>
-      <div className="grid min-w-0 grid-cols-1 gap-8 min-[1536px]:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+      <div className="wide:gap-6 wide:grid-cols-12 wide:[&>section:first-child]:col-span-4 wide:[&>section:last-child]:col-span-8 grid min-w-0 grid-cols-1 gap-8">
         <VoterCurrentDelegation voterData={voterData} />
         <VoterDelegationHistory
           voterData={voterData}

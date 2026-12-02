@@ -748,7 +748,9 @@
       "notOnPage": "Dieser DRep ist nicht auf dieser Seite der Liste.",
       "openProfile": "Profil öffnen",
       "abstain": "Immer enthalten",
-      "noConfidence": "Immer Misstrauen"
+      "noConfidence": "Immer Misstrauen",
+      "share": "Anteil am Stimmgewicht",
+      "change": "Änderung"
     },
     "idControls": {
       "copy": "DRep-ID kopieren",
@@ -1012,7 +1014,9 @@
       "copiedFor": "Stake-Adresse {name} kopiert",
       "showFor": "Vollständige Stake-Adresse {name} anzeigen",
       "title": "Vollständige Stake-Adresse"
-    }
+    },
+    "share": "Anteil am Stimmgewicht",
+    "epochHeading": "Epoche"
   },
   "claimEntry": {
     "invalidTitle": "Wähle ein DRep-Profil",

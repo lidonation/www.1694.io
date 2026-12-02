@@ -22,7 +22,7 @@ describe('Timeline reflow', () => {
       }),
     ),
   );
-  for (const width of [1280, 768, 375, 320])
+  for (const width of [1536, 1280, 768, 375, 320])
     for (const theme of ['light', 'dark'])
       it(`reflows and preserves sticky/target geometry at ${width}px ${theme}`, () => {
         cy.viewport(width, 900);

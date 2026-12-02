@@ -32,6 +32,30 @@ vi.mock('@/services/requests/getSingleDrepViaVoterId', () => ({
   getSingleDRepViaVoterId: m.request,
 }));
 
+vi.mock('@/components/atoms/DynamicDRepProfileCard', () => ({
+  default: ({
+    frame,
+    content,
+  }: {
+    frame: {
+      heading: React.ReactNode;
+      navigation: React.ReactNode;
+      sectionTitle: string;
+      band?: React.ReactNode;
+    };
+    content?: React.ReactNode;
+  }) => (
+    <div data-shared-profile-chrome="">
+      {frame.heading}
+      {frame.band !== undefined && <div data-profile-band="">{frame.band}</div>}
+      {frame.navigation}
+      <ProfileTabSection title={frame.sectionTitle}>
+        {content}
+      </ProfileTabSection>
+    </div>
+  ),
+}));
+
 const record = (id: string, name: string | null = 'Ada Lovelace') =>
   ({ view: id, drep_id: 42, drep_name: name }) as SingleDRep;
 
@@ -408,3 +432,30 @@ test('automatic headings use translated option labels and inherit the interface 
   expect(title).not.toHaveAttribute('lang', '');
   expect(title).not.toHaveAttribute('translate', 'no');
 });
+
+test.each(['timeline', 'votes', 'delegators', 'notes'])(
+  'keeps the identity-and-figures presentation around %s instead of replacing it with a heading',
+  (tab) => {
+    const { container } = view({ tab });
+    expect(
+      container.querySelector('[data-shared-profile-chrome]'),
+    ).toContainElement(screen.getByText('Tab content'));
+  },
+);
+
+test('the Notes owner band stays above the tab navigation (spec 08)', () => {
+  view({ tab: 'notes' });
+  const band = document.querySelector('[data-profile-band]');
+  expect(band).not.toBeNull();
+  expect(
+    band!.compareDocumentPosition(nav()) & Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+});
+
+test.each(['timeline', 'votes', 'delegators'])(
+  'the %s tab has no owner band slot',
+  (tab) => {
+    view({ tab });
+    expect(document.querySelector('[data-profile-band]')).toBeNull();
+  },
+);

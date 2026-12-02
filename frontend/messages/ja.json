@@ -748,7 +748,9 @@
       "notOnPage": "このDRepは一覧のこのページには表示されていません。",
       "openProfile": "プロフィールを開く",
       "abstain": "常に棄権",
-      "noConfidence": "常に不信任"
+      "noConfidence": "常に不信任",
+      "share": "投票力の割合",
+      "change": "変化"
     },
     "idControls": {
       "copy": "DRep ID をコピー",
@@ -1012,7 +1014,9 @@
       "copiedFor": "ステークアドレス {name} をコピーしました",
       "showFor": "ステークアドレス {name} 全体を表示",
       "title": "完全なステークアドレス"
-    }
+    },
+    "share": "投票力の割合",
+    "epochHeading": "エポック"
   },
   "claimEntry": {
     "invalidTitle": "DRep プロフィールを選択",

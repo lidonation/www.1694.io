@@ -68,10 +68,11 @@ export function liveStakeChangePercent(
   return change === 0 ? null : change; // also true for -0
 }
 
-/** "+1.25%" / "-0.4%" for a change from liveStakeChangePercent. */
-export function formatPercentChange(change: number): string {
-  return `${new Intl.NumberFormat('en-US', {
+/** "+1.25%" / "-0.4%" (in `locale`) for a change from liveStakeChangePercent. */
+export function formatPercentChange(change: number, locale = 'en-US'): string {
+  return new Intl.NumberFormat(locale, {
+    style: 'percent',
     signDisplay: 'exceptZero',
     maximumFractionDigits: 2,
-  }).format(change)}%`;
+  }).format(change / 100);
 }

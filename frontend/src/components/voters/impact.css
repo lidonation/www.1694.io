@@ -50,3 +50,10 @@
     order: initial;
   }
 }
+
+@media (min-width: 96rem) {
+  .impact-layout {
+    grid-template-columns: minmax(0, 1fr) 300px;
+    column-gap: 48px;
+  }
+}

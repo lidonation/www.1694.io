@@ -748,7 +748,9 @@
       "notOnPage": "They are not on this page of the list.",
       "openProfile": "Open their profile",
       "abstain": "Always Abstain",
-      "noConfidence": "Always No Confidence"
+      "noConfidence": "Always No Confidence",
+      "share": "Share of power",
+      "change": "Change"
     },
     "idControls": {
       "copy": "Copy DRep ID",
@@ -1012,7 +1014,9 @@
       "copiedFor": "Copied stake address {name}",
       "showFor": "Show full stake address {name}",
       "title": "Full stake address"
-    }
+    },
+    "share": "Share of voting power",
+    "epochHeading": "Epoch"
   },
   "claimEntry": {
     "invalidTitle": "Choose a DRep profile",

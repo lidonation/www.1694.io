@@ -28,12 +28,14 @@ interface DynamicDRepProfileCardProps {
   voterId: string;
   loading?: boolean;
   frame?: ProfileOverviewChrome;
+  content?: React.ReactNode;
 }
 const DynamicDRepProfileCard: React.FC<DynamicDRepProfileCardProps> = ({
   drep,
   voterId,
   loading,
   frame,
+  content,
 }) => {
   const { requestSignIn, pendingIntent, takeIntent } = useAuth();
   const router = useRouter();
@@ -143,6 +145,7 @@ const DynamicDRepProfileCard: React.FC<DynamicDRepProfileCardProps> = ({
     <DRepProfile
       drep={drep}
       frame={frame}
+      content={content}
       metadataState={metadataState}
       onRetryMetadata={() => {
         void refetchMetadata();

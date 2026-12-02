@@ -41,13 +41,17 @@ const edit = '/en/dreps/workflow/profile/update/step1';
 const name = () => cy.get('#profileName');
 const home = () => cy.get('header a[href="/en"]').first();
 describe('Unified profile editor, isolated API', () => {
-  for (const width of [320, 375, 768, 1024, 1280])
+  for (const width of [320, 375, 768, 1024, 1280, 1536])
     for (const theme of ['light', 'dark']) {
       it(`details, links, errors, and leave protection at ${width} in ${theme}`, () => {
         cy.viewport(width, 900);
         cy.visit(edit, { onBeforeLoad: setup(theme) });
         name().should('have.value', 'Ada Lovelace');
         cy.get('form').should('contain.text', 'Links');
+        if (width === 1536)
+          cy.get('#profile_form').should((el) =>
+            expect(el[0].getBoundingClientRect().width).to.be.at.most(720),
+          );
         cy.get('#paymentAddress').should('have.value', '');
         cy.get('[aria-label="Profile progress"] li').should('have.length', 2);
         cy.document().should((doc) =>
@@ -128,7 +132,7 @@ describe('Unified profile editor, isolated API', () => {
 });
 
 describe('Advanced metadata and JSON-LD', () => {
-  for (const width of [320, 375, 768, 1024, 1280])
+  for (const width of [320, 375, 768, 1024, 1280, 1536])
     for (const theme of ['light', 'dark']) {
       it(`round trip and validation at ${width} in ${theme}`, () => {
         cy.viewport(width, 900);
@@ -217,7 +221,7 @@ describe('Advanced metadata and JSON-LD', () => {
 });
 
 describe('Review and publish, isolated API', () => {
-  for (const width of [320, 375, 768, 1024, 1280])
+  for (const width of [320, 375, 768, 1024, 1280, 1536])
     for (const theme of ['light', 'dark']) {
       it(`readable changes and consequences at ${width} in ${theme}`, () => {
         cy.viewport(width, 900);
@@ -227,6 +231,17 @@ describe('Review and publish, isolated API', () => {
           .type('Clear decisions and open participation');
         cy.contains('button', 'Review changes').click();
         cy.contains('h2', 'Changes to your profile').should('be.visible');
+        if (width === 1536)
+          cy.get('section[aria-labelledby=profile-review-title]').should(
+            (el) => {
+              const style = getComputedStyle(el[0]);
+              expect(
+                el[0].clientWidth -
+                  parseFloat(style.paddingLeft) -
+                  parseFloat(style.paddingRight),
+              ).to.be.at.most(720);
+            },
+          );
         cy.contains('p', 'Make governance understandable').should('be.visible');
         cy.contains('p', 'Clear decisions and open participation').should(
           'be.visible',
