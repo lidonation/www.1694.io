@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { NoteConversation } from './NoteConversation';
 import { useFormatter, useTranslations } from 'next-intl';
 import { Link } from '@/navigation';
 import { Badge } from '@/components/ui/Badge';
@@ -277,6 +278,7 @@ export function NoteReading({
             </ul>
           </section>
         )}
+        {note.visibility !== 'myself' && <NoteConversation noteId={note.id} />}
         {note.visibility === 'myself' && (
           <p className="type-body-small text-text-secondary">
             {t('privateInteractions')}
