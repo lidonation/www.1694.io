@@ -7,6 +7,7 @@ type ExplorerConfig = {
 };
 
 export const externalConfig: {
+  internalHosts: readonly string[];
   internalPageAvailable: boolean;
   internalActionPath: string;
   govtoolPaths: {
@@ -19,6 +20,8 @@ export const externalConfig: {
   govtool: Record<Network, string>;
   explorers: Record<Explorer, ExplorerConfig>;
 } = {
+  // Hosts whose HTTPS links stay in-app; fixed, so server and browser agree.
+  internalHosts: ['www.1694.io', '1694.io'],
   internalPageAvailable: false,
   internalActionPath: '/cardano-governance-actions/',
   govtoolPaths: {

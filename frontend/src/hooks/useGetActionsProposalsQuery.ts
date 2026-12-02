@@ -10,6 +10,7 @@ import {
 export const useGetActionsProposalsQuery = (
   query: ProposalListQuery = {},
   onResponse?: (data: CycleProposalList) => void,
+  initialData?: CycleProposalList,
 ) => {
   const { data, isLoading, error } = useQuery({
     queryKey: [QUERY_KEYS.getActionsProposalsKey, query],
@@ -18,6 +19,7 @@ export const useGetActionsProposalsQuery = (
       if (!signal.aborted) onResponse?.(result);
       return result;
     },
+    initialData,
     refetchOnWindowFocus: false,
   });
   return {

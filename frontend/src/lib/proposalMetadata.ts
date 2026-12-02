@@ -1,3 +1,5 @@
+import type { CycleProposalList } from './cycleProposalList';
+import { correctedProposalAddress, proposalQuery } from './proposalScope';
 import type { Metadata } from 'next';
 import type { Locale } from '@/constants/locales';
 import { headerDestinations } from '@/components/layout/header.types';
@@ -18,7 +20,17 @@ const listKeys = [
   'onchain',
 ] as const;
 
-export function proposalListMetadata(locale: Locale, params: Query): Metadata {
+export function proposalListMetadata(
+  locale: Locale,
+  params: Query,
+  result?: CycleProposalList,
+): Metadata {
+  if (result)
+    params = Object.fromEntries(
+      new URLSearchParams(
+        correctedProposalAddress(proposalQuery(params), result),
+      ),
+    );
   const canonical = new URLSearchParams();
   for (const key of listKeys) {
     const raw = params[key];
@@ -29,10 +41,16 @@ export function proposalListMetadata(locale: Locale, params: Query): Metadata {
     canonical.set(key, value);
   }
   return {
-    title: 'Budget proposals',
+    title: ['Budget proposals', result?.groupName, result?.cycleLabel]
+      .filter(Boolean)
+      .join(' · '),
     ...publicRouteMetadata(locale, listPath, {
       query: canonical.toString(),
-      indexable: [...canonical.keys()].every((key) => key === 'page'),
+      indexable:
+        (result ? Boolean(result.cycle) : true) &&
+        [...canonical.keys()].every((key) =>
+          ['page', ...(result ? ['group', 'cycle'] : [])].includes(key),
+        ),
     }),
   };
 }

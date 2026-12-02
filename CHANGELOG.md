@@ -12,6 +12,7 @@ changes.
 
 ### Added
 
+- Rebuild the budget proposals frame with data-driven group/cycle cards, URL-only scope, and anonymous server-rendered archive metadata (#376).
 - Replace the Analytics placeholder with the Treasury frame, shareable epoch and view controls, and explicit data states. Historical tab content follows separately (#479).
 - Add governance action list, record and votes route frames, canonical CIP-129 redirects, shared validated URL state, typed public API reads and distinct HTTP 404/503 responses; keep unfinished content noindex (#416).
 - Add reusable SVG Analytics chart cards, full-value tables and keyboard/touch readings, five semantic series colours, honest states and phone six-epoch bar scaling on a fixed-data development page (#480).

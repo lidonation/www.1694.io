@@ -2,7 +2,11 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { getActionsProposals } from '@/services/requests/getActionsProposals';
+import {
+  getActionsProposals,
+  type CycleProposalList,
+} from '@/services/requests/getActionsProposals';
+import type { ProposalFrameSeed } from '@/lib/fundingGroups';
 import { ProposalDownloadButton } from '@/components/molecules/ProposalDownloadButton';
 import axiosInstance from '@/services/axiosInstance';
 import messages from '../../messages/en.json';
@@ -102,11 +106,22 @@ vi.mock('next/navigation', async (importOriginal) => ({
   useRouter: () => ({ replace: nav.replace }),
 }));
 const agent = createAgent();
+import catalogue from '../../../backend/src/funding-groups/data/catalogue.json';
 const groups = [
   {
+    ...catalogue.groups[0],
+    defaultCycle: '2025-cardano-budget',
     slug: 'intersect',
     name: 'Intersect',
-    cycles: [{ slug: '2025-cardano-budget', label: '2025 Cardano Budget' }],
+    cycles: [
+      {
+        slug: '2025-cardano-budget',
+        label: '2025 Cardano Budget',
+        state: 'closed',
+        position: 1,
+        hasRecords: true,
+      },
+    ],
     filters: [],
     mechanism: { kind: 'drep-poll' },
   },
@@ -118,12 +133,14 @@ test('page names its controls, preserves a complete submitted search, and canoni
     data:
       url === '/funding-groups'
         ? groups
-        : url === '/actions-proposals/freshness'
-          ? { final: true, stale: false }
-          : { ...fixture, data: [] },
+        : String(url).startsWith('/funding-groups/')
+          ? { group: catalogue.groups[0], cycle: catalogue.cycles[0] }
+          : url === '/actions-proposals/freshness'
+            ? { final: true, stale: false }
+            : { ...fixture, data: [] },
   }));
   wrap(<ProposalsPage />);
-  await screen.findByText('This cycle’s record is final.');
+  await screen.findByRole('heading', { name: 'Intersect', level: 2 });
   expect(nav.replace).toHaveBeenCalledWith(
     '?page=2&group=intersect&cycle=2025-cardano-budget',
     { scroll: false },
@@ -163,7 +180,7 @@ test('page names its controls, preserves a complete submitted search, and canoni
 });
 
 test.each(['pollYesShare', 'pollResponses', 'alphabetical'])(
-  'switching to a non-poll group keeps only compatible sorts (%s)',
+  'switching group preserves the shared sort (%s)',
   async (sort) => {
     nav.address = `group=intersect&cycle=2025-cardano-budget&sort=${sort}&page=2&categories=Core&search=Midgard`;
     nav.replace.mockClear();
@@ -173,6 +190,8 @@ test.each(['pollYesShare', 'pollResponses', 'alphabetical'])(
           ? [
               ...groups,
               {
+                ...catalogue.groups[1],
+                defaultCycle: null,
                 slug: 'amaru',
                 name: 'Amaru',
                 cycles: [],
@@ -180,12 +199,14 @@ test.each(['pollYesShare', 'pollResponses', 'alphabetical'])(
                 mechanism: { kind: 'committee' },
               },
             ]
-          : url === '/actions-proposals/freshness'
-            ? { final: true, stale: false }
-            : { ...fixture, data: [] },
+          : String(url).startsWith('/funding-groups/')
+            ? { group: catalogue.groups[0], cycle: catalogue.cycles[0] }
+            : url === '/actions-proposals/freshness'
+              ? { final: true, stale: false }
+              : { ...fixture, data: [] },
     }));
     wrap(<ProposalsPage />);
-    await screen.findByText('This cycle’s record is final.');
+    await screen.findByRole('heading', { name: 'Intersect', level: 2 });
     await act(async () => {
       const result = await agent.act({
         steps: [{ ref: 'Group', action: 'setValue', args: ['amaru'] }],
@@ -201,3 +222,51 @@ test.each(['pollYesShare', 'pollResponses', 'alphabetical'])(
     expect(address.get('sort')).toBe(sort === 'alphabetical' ? sort : null);
   },
 );
+
+test('a server-seeded correction notice survives the normalized address and its refetch', async () => {
+  nav.address = 'group=pragma';
+  nav.replace.mockClear();
+  get.mockImplementation(async (url) => ({
+    data:
+      url === '/funding-groups'
+        ? groups
+        : String(url).startsWith('/funding-groups/')
+          ? { group: catalogue.groups[0], cycle: catalogue.cycles[0] }
+          : url === '/actions-proposals/freshness'
+            ? { final: true, stale: false }
+            : fixture,
+  }));
+  const seed = {
+    query: 'group=pragma',
+    groups,
+    result: {
+      ...fixture,
+      corrections: { group: 'pragma' },
+    } as CycleProposalList,
+  } as ProposalFrameSeed;
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  const tree = () => (
+    <NextIntlClientProvider locale="en" messages={messages}>
+      <QueryClientProvider client={client}>
+        <ProposalsPage seed={seed} />
+      </QueryClientProvider>
+    </NextIntlClientProvider>
+  );
+  const view = render(tree());
+  expect(screen.getByText(/Unknown group “pragma”/)).toBeVisible();
+  await waitFor(() =>
+    expect(nav.replace).toHaveBeenCalledWith(
+      '?group=intersect&cycle=2025-cardano-budget',
+      { scroll: false },
+    ),
+  );
+  nav.address = 'group=intersect&cycle=2025-cardano-budget';
+  view.rerender(tree());
+  await screen.findByRole('heading', { name: 'Intersect', level: 2 });
+  await waitFor(() =>
+    expect(get).toHaveBeenCalledWith('/actions-proposals', expect.anything()),
+  );
+  expect(screen.getByText(/Unknown group “pragma”/)).toBeVisible();
+});

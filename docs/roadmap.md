@@ -224,3 +224,7 @@ Read-only Preview verification support and local regression evidence, not releas
 acceptance. The controlled real-wallet matrix, native screen-reader/mobile-browser
 checks and deployed storage observations remain pending. The global Notes footer
 stays disabled under #410. See the [verification record](implementation/355-notes-preview-verification.md).
+
+### Budget proposals list frame (#376)
+
+- Data-driven group/cycle frame, official logos, participation/related links, URL-only state and anonymous server-rendered archive snapshot implemented; MR review pending. Later toolbar/cards/summary/figures/mandate/translations/Preview acceptance remain with their own tickets.

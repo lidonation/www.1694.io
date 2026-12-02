@@ -1,27 +1,15 @@
 export {};
 import fixture from '../../fixtures/cycle-proposal-list.json';
-const groups = [
-  {
-    slug: 'intersect',
-    name: 'Intersect',
-    cycles: [{ slug: '2025-cardano-budget', label: '2025 Cardano Budget' }],
-    filters: [
-      {
-        key: 'categories',
-        label: 'Category',
-        values: [{ value: 'Core', label: 'Core' }],
-      },
-    ],
-    mechanism: { kind: 'drep-poll' },
-  },
-  {
-    slug: 'amaru',
-    name: 'Amaru',
-    cycles: [],
-    filters: [],
-    mechanism: { kind: 'committee' },
-  },
-];
+import catalogue from '../../../../backend/src/funding-groups/data/catalogue.json';
+const groups = catalogue.groups.slice(0, 2).map((group) => ({
+  ...group,
+  cycles: catalogue.cycles
+    .filter((c) => c.groupSlug === group.slug)
+    .map((c) => ({ ...c, hasRecords: true })),
+  defaultCycle:
+    catalogue.cycles.filter((c) => c.groupSlug === group.slug).at(-1)?.slug ??
+    null,
+}));
 function setup() {
   cy.intercept('GET', '**/auth/session', { statusCode: 401, body: {} });
   cy.intercept('GET', '**/epochs/latest/parameters', { epoch: 594 });
@@ -30,6 +18,10 @@ function setup() {
     start_time: 1506203091,
   });
   cy.intercept('GET', '**/funding-groups', groups);
+  cy.intercept('GET', '**/funding-groups/*/cycles/*', {
+    group: catalogue.groups[0],
+    cycle: catalogue.cycles[0],
+  });
   cy.intercept(
     { method: 'GET', pathname: '/actions-proposals/freshness' },
     { final: true, stale: false, readAt: '2026-11-19' },
@@ -70,7 +62,7 @@ describe('#370 cycle list API integration', () => {
       cy.viewport(width, 900);
       cy.visit('/en/cardano-governance-proposals');
       cy.wait('@list');
-      cy.contains('This cycle’s record is final.').should('be.visible');
+      cy.contains('is closed and its record is final.').should('be.visible');
       cy.get('article').should('have.length', 2);
       cy.contains('Milestone payments').should('be.visible');
       cy.location('search')
@@ -111,9 +103,8 @@ describe('#370 cycle list API integration', () => {
     cy.visit('/en/cardano-governance-proposals?unknown-filter=value');
     cy.contains('Removed filters: unknown-filter.').should('be.visible');
     cy.location('search').should('not.include', 'unknown-filter');
-    cy.contains('[role="combobox"]', 'Group')
-      .focus()
-      .type('{downarrow}{downarrow}{enter}');
+    cy.contains('[role="combobox"]', 'Group').click();
+    cy.contains('[role="option"]', 'Amaru').click();
     cy.location('search').should('include', 'group=amaru');
     cy.contains(
       'No source-dated cycle is published for this group yet.',
@@ -125,9 +116,8 @@ describe('#370 cycle list API integration', () => {
       '/en/cardano-governance-proposals?group=intersect&cycle=2025-cardano-budget&sort=pollYesShare',
     );
     cy.wait('@list');
-    cy.contains('[role="combobox"]', 'Group')
-      .focus()
-      .type('{downarrow}{downarrow}{enter}');
+    cy.contains('[role="combobox"]', 'Group').click();
+    cy.contains('[role="option"]', 'Amaru').click();
     cy.location('search').should('include', 'group=amaru');
     cy.location('search').should('not.include', 'sort=');
     cy.contains(
