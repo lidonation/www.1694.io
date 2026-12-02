@@ -1,15 +1,19 @@
 import 'cypress-axe';
+import de from '../../messages/de.json';
+import en from '../../messages/en.json';
+import ja from '../../messages/ja.json';
+import sw from '../../messages/sw.json';
+import vi from '../../messages/vi.json';
+import zh from '../../messages/zh.json';
 import { fixtureStake } from '../support/accountFixtures';
 const root = '[data-global-notes]';
 const id = 'drep1y2200we9c904un36tzaearntzzl63snffuul9qsk0te4utqfkke0w';
-const titles = {
-  en: 'Notes',
-  de: 'Notizen',
-  ja: 'ノート',
-  sw: 'Maelezo',
-  vi: 'Ghi chú',
-  zh: '笔记',
-};
+const titles = Object.fromEntries(
+  Object.entries({ en, de, ja, sw, vi, zh }).map(([locale, messages]) => [
+    locale,
+    messages.globalNotes.title,
+  ]),
+);
 function fixture() {
   cy.request(`${Cypress.expose('globalNotesApi')}/__fixture?mode=public`);
 }
