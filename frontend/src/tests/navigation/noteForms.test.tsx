@@ -15,6 +15,9 @@ const mocks = vi.hoisted(() => ({
   stake: 'stake',
   push: vi.fn(),
 }));
+vi.mock('@/hooks/useProfileOwnership', () => ({
+  useProfileOwnership: () => ({ state: 'visitor' }),
+}));
 vi.mock('@/services/requests/getEditableNote', () => ({
   getEditableNote: mocks.read,
 }));

@@ -4,6 +4,8 @@ import { DataSource } from 'typeorm';
 import { BlockfrostModule } from '../blockfrost/blockfrost.module';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
 import { loadGovernanceTallies } from '../governance/governance-tally-source';
+import { ProposalsModule } from '../proposals/proposals.module';
+import { CycleMandateService } from './cycle-mandate.service';
 import { CycleSummaryController } from './cycle-summary.controller';
 import { VENDOR_CONTRACT_READER } from './cycle-summary.contract';
 import { SnapshotVendorContracts } from './cycle-summary-evidence';
@@ -16,10 +18,11 @@ import { FundingGroupsController } from './funding-groups.controller';
 import { FundingGroupsService } from './funding-groups.service';
 
 @Module({
-  imports: [BlockfrostModule],
+  imports: [BlockfrostModule, ProposalsModule],
   controllers: [FundingGroupsController, CycleSummaryController],
   providers: [
     FundingGroupsService,
+    CycleMandateService,
     CycleSummaryService,
     { provide: VENDOR_CONTRACT_READER, useClass: SnapshotVendorContracts },
     {
@@ -31,6 +34,6 @@ import { FundingGroupsService } from './funding-groups.service';
           (await loadGovernanceTallies(db, chain, [id])).get(id),
     },
   ],
-  exports: [FundingGroupsService],
+  exports: [FundingGroupsService, CycleMandateService],
 })
 export class FundingGroupsModule {}

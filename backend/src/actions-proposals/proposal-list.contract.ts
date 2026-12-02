@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { proposalDetailInputSchema } from './proposal-detail.contract';
 
 const text = z.string().min(1);
 const source = z.object({ name: text, url: z.url(), readAt: z.iso.date() });
@@ -18,6 +19,7 @@ export const proposalFigureSchema = z.union([
 ]);
 export const proposalListRowSchema = z.object({
   id: text,
+  detail: proposalDetailInputSchema.optional(),
   kind: z.enum(['proposal', 'award', 'programme']),
   title: text,
   vendor: z.object({ value: text, source, mark: text, note: text }).nullable(),

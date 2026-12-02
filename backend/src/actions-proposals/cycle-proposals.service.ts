@@ -1,6 +1,8 @@
+import { CycleMandateService } from '../funding-groups/cycle-mandate.service';
 import {
   BadRequestException,
   Injectable,
+  Optional,
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { FundingGroupsService } from '../funding-groups/funding-groups.service';
@@ -22,7 +24,10 @@ type Query = Record<string, unknown>;
 
 @Injectable()
 export class CycleProposalsService {
-  constructor(private readonly groups: FundingGroupsService) {}
+  constructor(
+    private readonly groups: FundingGroupsService,
+    @Optional() private readonly mandates?: CycleMandateService,
+  ) {}
 
   private async resolve(query: Query) {
     const menu = await this.groups.findAll();
@@ -101,8 +106,10 @@ export class CycleProposalsService {
         throw new ServiceUnavailableException(
           'A proposal references an unknown cycle step.',
         );
+      const publicRow = { ...row };
+      delete publicRow.detail;
       return {
-        ...row,
+        ...publicRow,
         group: scope.group.slug,
         cycle: scope.cycle.slug,
         status: {
@@ -185,6 +192,9 @@ export class CycleProposalsService {
       corrections: scope.corrections,
       droppedFilters,
       groupName: scope.group.name,
+      mandateAction: this.mandates
+        ? await this.mandates.read(scope.cycle)
+        : null,
       cycleLabel: scope.cycle?.label ?? null,
       recordState: scope.cycle ? 'imported' : 'no-cycle',
       readAt: list?.readAt ?? null,

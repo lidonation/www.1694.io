@@ -1,3 +1,4 @@
+import { AppRouterContext } from 'next/dist/shared/lib/app-router-context.shared-runtime';
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { NextIntlClientProvider } from 'next-intl';
@@ -83,12 +84,25 @@ test('owner cards reuse the settled ownership check instead of refetching it and
         timeZone="UTC"
         messages={{ ...en, profileNotes }}
       >
-        <ProfileNotesTab
-          drepId={drepId}
-          profileId={7}
-          author="Ada"
-          opening={{ ...page, loadedPages: 1 }}
-        />
+        <AppRouterContext.Provider
+          value={
+            {
+              push: vi.fn(),
+              replace: vi.fn(),
+              refresh: vi.fn(),
+              back: vi.fn(),
+              forward: vi.fn(),
+              prefetch: vi.fn(),
+            } as never
+          }
+        >
+          <ProfileNotesTab
+            drepId={drepId}
+            profileId={7}
+            author="Ada"
+            opening={{ ...page, loadedPages: 1 }}
+          />
+        </AppRouterContext.Provider>
       </NextIntlClientProvider>
     </QueryClientProvider>,
   );

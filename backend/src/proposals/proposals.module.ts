@@ -8,5 +8,6 @@ import { ProposalsService } from './proposals.service';
   imports: [BlockfrostModule],
   controllers: [ProposalsController],
   providers: [ProposalsService, ProposalVotesService],
+  exports: [ProposalsService],
 })
 export class ProposalsModule {}

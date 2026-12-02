@@ -1,3 +1,6 @@
+import { startSession, clearSession } from '@/auth/sessionState';
+import { AuthMethod } from '../../../types/auth';
+import { deleteNote } from '@/services/requests/deleteNote';
 import 'fake-indexeddb/auto';
 import {
   act,
@@ -13,7 +16,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { NoteComposer } from '@/components/dreps/notes/NoteComposer';
 import { UnsavedChangesProvider } from '@/components/providers/UnsavedChangesProvider';
 import { setDraftOwner } from '@/lib/accountDrafts';
-import { clearNoteDraft } from '@/lib/noteDraft';
+import { loadNoteDraft, clearNoteDraft } from '@/lib/noteDraft';
 import messages from '../../../messages/en.json';
 import composer from '../../../messages/note-composer.en.json';
 import type { EditableNote } from '@/services/requests/getEditableNote';
@@ -22,12 +25,19 @@ vi.mock('next/navigation', () => ({
 }));
 const state = vi.hoisted(() => ({
   save: vi.fn(),
+  replace: vi.fn(),
+  refresh: vi.fn(),
+  ownership: 'visitor',
   push: vi.fn(),
   success: vi.fn(),
 }));
 vi.mock('@/hooks/usePostNewNoteMutation', () => ({
   usePostNewNoteMutation: () => ({ mutateAsync: vi.fn() }),
 }));
+vi.mock('@/hooks/useProfileOwnership', () => ({
+  useProfileOwnership: () => ({ state: state.ownership }),
+}));
+vi.mock('@/services/requests/deleteNote', () => ({ deleteNote: vi.fn() }));
 vi.mock('@/services/requests/postUpdateDRepNote', () => ({
   postUpdateDRepNote: (...args: unknown[]) =>
     state.save({ noteId: args[0], note: args[1] }),
@@ -36,7 +46,11 @@ vi.mock('@/context/globalNotificationContext', () => ({
   useGlobalNotifications: () => ({ addSuccessAlert: state.success }),
 }));
 vi.mock('@/navigation', () => ({
-  useRouter: () => ({ push: state.push }),
+  useRouter: () => ({
+    push: state.push,
+    replace: state.replace,
+    refresh: state.refresh,
+  }),
   Link: ({ href, children, ...rest }: React.ComponentProps<'a'>) => (
     <a href={href} {...rest}>
       {children}
@@ -85,6 +99,8 @@ function everyone() {
 }
 beforeEach(async () => {
   vi.clearAllMocks();
+  clearSession();
+  state.ownership = 'visitor';
   sessionStorage.clear();
   localStorage.clear();
   setDraftOwner('stake', 0);
@@ -294,4 +310,40 @@ test('success feedback survives refused device storage', async () => {
     write.mockRestore();
     read.mockRestore();
   }
+});
+
+test('Edit opens confirmation only, uses the stored title and flushes its device draft on success', async () => {
+  state.ownership = 'owner-claimed';
+  startSession({
+    stakeKey: 'stake',
+    loginMethod: AuthMethod.HOT_WALLET,
+    expiresAt: '2030-01-01T00:00:00.000Z',
+  });
+  vi.mocked(deleteNote).mockResolvedValue(undefined);
+  await mount();
+  fireEvent.change(screen.getByLabelText('Title'), {
+    target: { value: 'Unsent changed title' },
+  });
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Delete note: Stored title' }),
+  );
+  const dialog = await screen.findByRole('dialog', {
+    name: 'Delete this note?',
+  });
+  expect(dialog).toHaveTextContent('Stored title');
+  expect(dialog).toHaveTextContent('3 responses and its reactions');
+  expect(deleteNote).not.toHaveBeenCalled();
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Delete note' }));
+  await waitFor(() =>
+    expect(state.replace).toHaveBeenCalledWith('/dreps/drep/notes'),
+  );
+  expect(
+    await loadNoteDraft({
+      stakeAddress: 'stake',
+      network: 0,
+      drepId: 'drep',
+      noteId: '7',
+    }),
+  ).toBeNull();
+  expect(state.save).not.toHaveBeenCalled();
 });

@@ -15,6 +15,7 @@ import {
   responseCount,
   editValues,
 } from '@/lib/noteEdit';
+import { DeleteNote } from './DeleteNote';
 import { NoteWidenDialog } from './NoteWidenDialog';
 import { useSearchParams } from 'next/navigation';
 import { usePostNewNoteMutation } from '@/hooks/usePostNewNoteMutation';
@@ -972,6 +973,16 @@ export function NoteComposer({
           >
             {actionLabel}
           </Button>
+          {edit && (
+            <DeleteNote
+              id={edit.id}
+              drepId={targetId}
+              title={edit.title}
+              responseCount={responseCount(edit.comments)}
+              disabled={locked || confirmSharing || addingLink}
+              clearDraft={() => draft.clear()}
+            />
+          )}
           <Button type="button" href={noteHref} variant="text">
             {t('cancel')}
           </Button>

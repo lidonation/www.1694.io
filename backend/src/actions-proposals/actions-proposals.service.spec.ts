@@ -114,6 +114,7 @@ describe('ActionsProposalsService upstream mapping (issues 226, 227)', () => {
 });
 
 // #370 uses curated membership/snapshots, never a cross-cycle upstream search.
+import { proposalListSchema } from './proposal-list.contract';
 import { CycleProposalsService } from './cycle-proposals.service';
 import catalogue from '../funding-groups/data/catalogue.json';
 import lists from '../funding-groups/data/proposal-lists-2026-11-19.json';
@@ -123,7 +124,9 @@ function cycleFixture() {
   const group = structuredClone(catalogue.groups[0]);
   const cycle = {
     ...structuredClone(catalogue.cycles[0]),
-    proposalList: structuredClone(lists[0].proposalList),
+    proposalList: proposalListSchema.parse(
+      structuredClone(lists[0].proposalList),
+    ),
   };
   const registry = {
     findAll: vi.fn(async () => [
@@ -247,6 +250,8 @@ describe('#370 group/cycle lists', () => {
       availability: 'not published',
       reason: 'No scan published.',
     };
+    if (!('value' in row.awarded))
+      throw new Error('Expected measured award fixture');
     row.awarded = {
       ...row.awarded,
       availability: 'measured',
@@ -484,3 +489,78 @@ describe.skipIf(!process.env.FUNDING_TEST_DATABASE_URL)(
     });
   },
 );
+
+describe('proposal detail legacy source compatibility (#372)', () => {
+  test('legacy record retains source text without converting Markdown or source HTML into rendered HTML', async () => {
+    const text = '<script>alert(1)</script> **problem**';
+    const upstream = {
+      data: {
+        id: 'legacy-document',
+        attributes: {
+          problem_statement: text,
+          supporting_links: ['https://example.test'],
+        },
+      },
+    };
+    const http = { get: vi.fn().mockReturnValue(of({ data: upstream })) };
+    const records = {
+      findOne: vi.fn().mockResolvedValue({ id: 'canonical-record' }),
+    };
+    const service = new ActionsProposalsService(
+      { get: () => 'http://pdf' } as never,
+      http as never,
+      undefined,
+      undefined,
+      records as never,
+    );
+    const answer = await service.findOne('legacy-document');
+    expect(answer.data).toEqual(upstream.data);
+    expect(answer.record.offchainText).toEqual({
+      availability: 'imported',
+      format: 'source',
+      value: upstream,
+    });
+    expect(answer.data.attributes.problem_statement).toBe(text);
+  });
+  test('a legacy document is requested while its record is still being composed', async () => {
+    const upstream = { data: { id: 'legacy-document' } };
+    const http = { get: vi.fn().mockReturnValue(of({ data: upstream })) };
+    let finish: (value: unknown) => void = () => undefined;
+    const records = {
+      findOne: vi.fn(
+        () =>
+          new Promise((resolve) => {
+            finish = resolve;
+          }),
+      ),
+    };
+    const service = new ActionsProposalsService(
+      { get: () => 'http://pdf' } as never,
+      http as never,
+      undefined,
+      undefined,
+      records as never,
+    );
+    const pending = service.findOne('legacy-document');
+    await Promise.resolve();
+    expect(http.get).toHaveBeenCalledTimes(1);
+    finish(null);
+    expect(await pending).toEqual({ ...upstream, record: null });
+  });
+  test('a curated chain record never requests a discussion document with the action ID', async () => {
+    const http = { get: vi.fn() };
+    const records = { findOne: vi.fn().mockResolvedValue({ id: 'curated' }) };
+    const service = new ActionsProposalsService(
+      { get: () => 'http://pdf' } as never,
+      http as never,
+      undefined,
+      undefined,
+      records as never,
+    );
+    expect(await service.findOne(`${'a'.repeat(64)}#2`)).toEqual({
+      data: null,
+      record: { id: 'curated' },
+    });
+    expect(http.get).not.toHaveBeenCalled();
+  });
+});

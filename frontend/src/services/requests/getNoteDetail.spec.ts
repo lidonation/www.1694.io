@@ -33,11 +33,14 @@ const read = () => getNoteDetail('8', 7, 'omit', new AbortController().signal);
 test('readable note projects a validated data contract, without private relations', async () => {
   answer({
     ...readable,
-    comments: [{ secret: 1 }],
+    comments: [{ comments: [{ comments: [] }] }, {}],
     reactions: [],
     authorStakeKey: 'secret',
   });
-  expect(await read()).toEqual({ status: 'readable', note: readable });
+  expect(await read()).toEqual({
+    status: 'readable',
+    note: { ...readable, responseCount: 3 },
+  });
   expect(fetcher.mock.calls[0][1]).toMatchObject({
     cache: 'no-store',
     credentials: 'omit',

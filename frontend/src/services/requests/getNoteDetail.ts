@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { responseCount } from '@/lib/noteEdit';
 import { uploadReceiptSchema as upload } from './uploadReceiptSchema';
 import { endSession, sessionGeneration } from '@/auth/sessionState';
 import { urls } from '@/constants/urls';
@@ -26,6 +27,7 @@ const note = z.object({
     .transform((value) => value ?? []),
   links: z.array(z.object({ text: z.string(), url: z.string() })).default([]),
   uploads: z.array(upload).default([]),
+  responseCount: z.int().nonnegative().optional(),
 });
 export type ReadableNote = z.infer<typeof note>;
 export type NoteUpload = ReadableNote['uploads'][number];
@@ -94,7 +96,12 @@ export async function getNoteDetail(
         ? { status: 'for_delegators', author: target }
         : { status: 'unavailable' };
     }
-    const parsed = note.parse(value);
+    const parsed = note.parse({
+      ...value,
+      responseCount: responseCount(
+        Array.isArray(value?.comments) ? value.comments : [],
+      ),
+    });
     if (parsed.author.drepId !== profileId || parsed.id !== Number(noteId))
       return { status: 'unavailable' };
     if (credentials === 'omit' && parsed.visibility !== 'everyone')
