@@ -1,4 +1,8 @@
 import type { SessionInfo } from '../../types/auth';
+import type {
+  NoteReactionKind,
+  NoteResponse,
+} from '@/services/requests/noteInteractions.contract';
 
 let generation = 0;
 let active: SessionInfo | null = null;
@@ -30,4 +34,11 @@ export function onSessionEnded(listener: () => void) {
 export type SignInIntent =
   | { kind: 'delegate'; drepId: string; isRetired?: boolean }
   | { kind: 'claim'; drepId: string }
-  | { kind: 'write-note' };
+  | { kind: 'write-note' }
+  | {
+      kind: 'note-reaction';
+      noteId: number;
+      parentId: number;
+      parentEntity: NoteResponse['parentEntity'];
+      reaction: NoteReactionKind;
+    };

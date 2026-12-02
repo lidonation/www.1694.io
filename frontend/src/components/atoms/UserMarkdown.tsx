@@ -74,6 +74,11 @@ function UserMarkdown({
           key === 'src' ? resolveImage(url) : httpsDestination(url)
         }
         components={{
+          // Private uploads are served by the API, never the public Next image optimizer.
+          img: ({ src, alt }) => (
+            // eslint-disable-next-line @next/next/no-img-element -- Reader-authorized API stream.
+            <img src={src} alt={alt ?? ''} crossOrigin="use-credentials" />
+          ),
           a: ({ href, children, node }) => {
             if (!href) return children;
             const label = (node && linkText(node).trim()) || href;

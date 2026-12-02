@@ -27,6 +27,7 @@ import {
   replyToCommentNotification,
 } from '../notifications/interaction-notifications';
 import { descendantsSql, readResponsePage } from './response-page';
+import { responseIdentities } from './response-identity';
 import type { ResponsePaging, ResponseSource } from './interactions.contract';
 
 type NoteTarget = {
@@ -210,7 +211,15 @@ export class InteractionService {
       const { note } = await this.access(manager, id, entity, stakeKey);
       if (note.visibility === 'myself')
         return { comments: [], total: 0, nextOffset: null };
-      return readResponsePage(manager, id, entity, paging);
+      const page = await readResponsePage(manager, id, entity, paging);
+      const rows = page.comments.flatMap((row) => [row, ...row.comments]);
+      const identities = await responseIdentities(
+        manager,
+        [...new Set(rows.map((row) => row.voter))],
+        note.authorId,
+      );
+      for (const row of rows) row.identity = identities.get(row.voter);
+      return page;
     });
   }
   reactions(id: number, entity: string, stakeKey?: string) {

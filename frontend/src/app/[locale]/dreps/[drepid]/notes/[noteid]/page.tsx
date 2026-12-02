@@ -9,6 +9,7 @@ import {
   type NoteRouteParams,
 } from '@/lib/noteDetailPage';
 import noteDetail from '../../../../../../../messages/note-detail.en.json';
+import noteResponses from '../../../../../../../messages/note-responses.en.json';
 export const dynamic = 'force-dynamic';
 type Props = { params: NoteRouteParams };
 export async function generateMetadata({ params }: Props) {
@@ -26,7 +27,12 @@ export default async function NoteDetailPage({ params }: Props) {
     <NextIntlClientProvider
       locale={locale}
       timeZone="UTC"
-      messages={{ noteDetail, ui: shared.ui, common: shared.common }}
+      messages={{
+        noteDetail,
+        noteResponses,
+        ui: shared.ui,
+        common: shared.common,
+      }}
     >
       <NoteDetail noteId={noteid} {...result} />
     </NextIntlClientProvider>
