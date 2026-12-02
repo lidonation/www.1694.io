@@ -12,6 +12,7 @@ changes.
 
 ### Added
 
+- Restore the global Notes reader's ten-at-a-time URL paging with retryable Show older notes, contextual detail/author return, Back focus and scroll, and session-scoped audience checks through an opaque `readerScope` marker; deploy the backend before the frontend (#409). Footer activation and final design/linguistic approval remain #410.
 - Add owner-only note deletion from cards, Manage and Edit, with explicit permanent confirmation, retry, reduced list counts, device-draft cleanup and on-chain rationale protection (#352).
 - Rebuild owner-only note editing with version checks, explicit audience-widening confirmation, publication/save feedback and responsive owner controls (#351).
 - Keep scoped note device drafts through reload, interrupted sessions and failed requests, with restored/discard controls, browser-only status and storage-aware leave warnings (#350).

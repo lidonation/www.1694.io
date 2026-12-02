@@ -2,6 +2,7 @@ import { urls } from '@/constants/urls';
 import {
   GLOBAL_NOTES_PAGE_SIZE,
   globalNotesResponse,
+  positivePage,
   type GlobalNotesResponse,
   type ReadableGlobalNotes,
 } from './globalNotes.contract';
@@ -9,9 +10,10 @@ import {
 export async function readGlobalNotesPage(
   credentials: 'omit' | 'include',
   signal?: AbortSignal,
+  page = 1,
 ): Promise<ReadableGlobalNotes> {
   const response = await fetch(
-    `${urls.baseServerUrl.replace(/\/$/, '')}/notes/all?page=1`,
+    `${urls.baseServerUrl.replace(/\/$/, '')}/notes/all?page=${positivePage.parse(page)}`,
     {
       credentials,
       cache: 'no-store',
@@ -25,9 +27,15 @@ export async function readGlobalNotesPage(
   const { notes } = result;
   if (
     !notes.every(hasCanonicalAuthor) ||
-    result.page !== 1 ||
+    result.page !== page ||
     result.totalPages !== Math.ceil(result.total / GLOBAL_NOTES_PAGE_SIZE) ||
-    notes.length !== Math.min(GLOBAL_NOTES_PAGE_SIZE, result.total) ||
+    notes.length !==
+      Math.min(
+        GLOBAL_NOTES_PAGE_SIZE,
+        Math.max(0, result.total - (page - 1) * GLOBAL_NOTES_PAGE_SIZE),
+      ) ||
+    result.hasMore !== page < result.totalPages ||
+    (result.nextCursor !== null) !== result.hasMore ||
     new Set(notes.map(({ id }) => id)).size !== notes.length ||
     (credentials === 'omit' &&
       notes.some(

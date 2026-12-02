@@ -1739,7 +1739,11 @@
     "error": "Không thể tải ghi chú",
     "retry": "Thử lại",
     "unchecked": "Không thể kiểm tra việc ủy quyền của bạn. Ghi chú chỉ dành cho người ủy quyền không được hiển thị hoặc tính ở đây.",
-    "list": "Ghi chú mới nhất"
+    "list": "Ghi chú mới nhất",
+    "older": "Hiện ghi chú cũ hơn",
+    "loadingOlder": "Đang tải ghi chú cũ hơn…",
+    "olderFailed": "Không thể tải ghi chú cũ hơn. Thử lại.",
+    "added": "Đã thêm {count, number} ghi chú cũ hơn."
   },
   "profileNotes": {
     "delegatorsOnly": "Chỉ người ủy quyền",

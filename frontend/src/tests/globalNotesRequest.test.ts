@@ -23,6 +23,7 @@ const response = () => ({
   nextCursor: null,
   hasMore: false,
   delegationCheckFailed: false,
+  readerScope: 'a'.repeat(64),
 });
 afterEach(() => vi.unstubAllGlobals());
 function supply(value: unknown) {
@@ -97,4 +98,20 @@ test('root catalogs reuse the scoped profile-card copy for every shared key', as
   const source: Record<string, string> = scoped;
   for (const [key, value] of Object.entries(shared))
     expect(source[key], key).toBe(value);
+});
+
+test('later pages validate their own offset/cardinality and reject contradictory continuation metadata', async () => {
+  const data = { ...response(), page: 2, total: 11, totalPages: 2 };
+  const fetcher = supply(data);
+  expect(await readGlobalNotesPage('omit', undefined, 2)).toEqual(data);
+  expect(fetcher.mock.calls[0][0]).toMatch(/page=2$/);
+  for (const bad of [
+    { ...data, hasMore: true },
+    { ...data, nextCursor: '7' },
+    { ...data, readerScope: undefined },
+    { ...data, notes: [] },
+  ]) {
+    supply(bad);
+    await expect(readGlobalNotesPage('omit', undefined, 2)).rejects.toThrow();
+  }
 });

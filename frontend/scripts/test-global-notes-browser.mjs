@@ -59,17 +59,18 @@ const notes = Array.from({ length: 10 }, (_, index) => ({
   },
   viewerReactions: [],
 }));
-function data() {
+function data(page = 1) {
   if (mode === 'empty')
     return {
       notes: [],
       total: 0,
-      page: 1,
+      page,
       pageSize: 10,
       totalPages: 0,
       hasMore: false,
       nextCursor: null,
       delegationCheckFailed: false,
+      readerScope: 'a'.repeat(64),
     };
   const unsafe = mode === 'unsafe';
   const summaries = unsafe
@@ -78,16 +79,22 @@ function data() {
           ? { ...note, title: 'RESTRICTED_TITLE_SENTINEL', sharing: 'myself' }
           : note,
       )
-    : notes;
+    : notes.map((note) => ({
+        ...note,
+        id: note.id - (page - 1) * 10,
+        title:
+          page === 1 ? note.title : `Older note ${note.id - (page - 1) * 10}`,
+      }));
   return {
     notes: summaries,
     total: unsafe ? 9876543 : 20,
-    page: 1,
+    page,
     pageSize: 10,
     totalPages: unsafe ? 987655 : 2,
-    hasMore: true,
-    nextCursor: '21',
+    hasMore: page < 2,
+    nextCursor: page < 2 ? '21' : null,
     delegationCheckFailed: false,
+    readerScope: 'a'.repeat(64),
   };
 }
 const api = createServer((req, res) => {
@@ -107,13 +114,50 @@ const api = createServer((req, res) => {
     cookie: req.headers.cookie,
   });
   if (url.pathname === '/api/notes/all') {
-    assert.equal(url.search, '?page=1');
+    const page = Number(url.searchParams.get('page'));
+    assert.ok([1, 2].includes(page));
     if (mode === 'error') {
       res.statusCode = 503;
       return res.end('{}');
     }
-    return res.end(JSON.stringify(data()));
+    return res.end(JSON.stringify(data(page)));
   }
+  if (url.pathname === '/api/notes/drep/7')
+    return res.end(
+      JSON.stringify({
+        notes,
+        total: 20,
+        filteredTotal: 20,
+        nextCursor: '21',
+        reader: 'anonymous',
+        numbers: null,
+      }),
+    );
+  if (url.pathname.endsWith('/voter'))
+    return res.end(
+      JSON.stringify({
+        view: id,
+        drep_id: 7,
+        drep_name: 'Ada Lovelace',
+        type: 'drep',
+        active: true,
+      }),
+    );
+  if (/\/notes\/\d+\/single$/.test(url.pathname))
+    return res.end(
+      JSON.stringify({
+        id: Number(url.pathname.split('/').at(-2)),
+        author: { drepId: 7, voterId: id },
+        title: 'Public governance note',
+        content: 'Full readable note body.',
+        createdAt: notes[0].createdAt,
+        editedAt: null,
+        visibility: 'everyone',
+        tag: [],
+        links: [],
+        uploads: [],
+      }),
+    );
   if (url.pathname.endsWith('/epochs/latest/parameters'))
     return res.end(JSON.stringify({ epoch: 594 }));
   if (url.pathname.endsWith('/misc/epochs/first'))
@@ -250,6 +294,24 @@ try {
     );
     dom.window.close();
   }
+  for (const page of ['2', '99999999999999999999']) {
+    const html = await (
+      await fetch(`${base}/en/dreps/notes?page=${page}`)
+    ).text();
+    const dom = new JSDOM(html);
+    assert.equal(
+      dom.window.document.querySelectorAll('[data-global-notes] article')
+        .length,
+      20,
+    );
+    assert.equal(
+      dom.window.document
+        .querySelector('link[rel="canonical"]')
+        ?.getAttribute('href'),
+      'https://www.1694.io/en/dreps/notes',
+    );
+    dom.window.close();
+  }
   mode = 'unsafe';
   const unsafe = await (await fetch(`${base}/en/dreps/notes`)).text();
   assert.doesNotMatch(unsafe, /RESTRICTED_TITLE_SENTINEL|9876543/);
@@ -267,12 +329,18 @@ try {
       : 'cypress.dev.config.ts',
     config: {
       baseUrl: base,
-      specPattern: release
-        ? [
-            'cypress/fixturesBrowser/globalNotes.cy.ts',
-            'cypress/fixturesBrowser/globalNotesRelease.cy.ts',
-          ]
-        : 'cypress/fixturesBrowser/globalNotes.cy.ts',
+      specPattern:
+        process.env.GLOBAL_NOTES_BROWSER_SPEC ||
+        (release
+          ? [
+              'cypress/fixturesBrowser/globalNotes.cy.ts',
+              'cypress/e2e/Notes/globalNotes.cy.ts',
+              'cypress/fixturesBrowser/globalNotesRelease.cy.ts',
+            ]
+          : [
+              'cypress/fixturesBrowser/globalNotes.cy.ts',
+              'cypress/e2e/Notes/globalNotes.cy.ts',
+            ]),
     },
     expose: { globalNotesApi: `http://127.0.0.1:${api.address().port}` },
   });
