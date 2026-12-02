@@ -70,6 +70,9 @@ export async function startArchiveFixture(origin) {
       "utf8",
     ),
   );
+  const actionList = JSON.parse(
+    await readFile(new URL("../frontend/cypress/fixtures/governance-action-list.json", import.meta.url), "utf8"),
+  );
   const profileStatuses = new Map();
   let publicSeo = false;
   const server = createServer(async (request, response) => {
@@ -104,13 +107,37 @@ export async function startArchiveFixture(origin) {
       }
       return;
     }
+    if (request.method === "GET" && path.pathname === "/governance-actions") {
+      const page = Number(path.searchParams.get("page") || 1);
+      const query = (path.searchParams.get("q") || "").toLowerCase();
+      const type = path.searchParams.get("type");
+      const status = path.searchParams.get("status");
+      const rows = actionList.data.filter((row) =>
+        (!query || [row.title, row.id, row.txHash].some((value) => value.toLowerCase().includes(query))) &&
+        (!type || row.type === type) && (!status || row.status === status),
+      );
+      if (path.searchParams.get("sort") === "oldest") rows.reverse();
+      response.writeHead(200, { "Content-Type": "application/json" });
+      response.end(JSON.stringify({
+        ...actionList, data: rows.slice((page - 1) * 10, page * 10),
+        totalItems: rows.length, totalPages: Math.ceil(rows.length / 10),
+        currentPage: page, itemsPerPage: 10,
+      }));
+      return;
+    }
     if (request.method === "GET" && path.pathname.startsWith("/governance-actions/")) {
       const id = path.pathname.slice("/governance-actions/".length);
       let status = 404;
       if (id === actionFixture.record.id) status = 200;
       else if (id === actionFixture.unavailableId) status = 503;
+      const listed = actionList.data.find(row => row.id === id);
+      if (listed) status = 200;
       response.writeHead(status, { "Content-Type": "application/json" });
-      response.end(JSON.stringify(status === 200 ? actionFixture.record : {}));
+      let record = {};
+      if (status === 200) record = actionFixture.record;
+      if (listed && id !== actionFixture.record.id)
+        record = { ...actionFixture.record, id, title: listed.title, type: listed.type };
+      response.end(JSON.stringify(record));
       return;
     }
     if (publicSeo && request.method === "GET" && path.pathname === "/dreps") {
