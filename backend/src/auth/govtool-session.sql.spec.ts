@@ -188,7 +188,8 @@ describe.skipIf(!url)(
     beforeEach(() => request.mockReset());
     it('exchanges a real holder proof, encrypts storage, exposes metadata only and isolates sessions', async () => {
       const s = session();
-      const result = await login(s);
+      const expiry = Date.now() + 3600000;
+      const result = await login(s, stake, expiry);
       expect(result).toEqual({
         authenticated: true,
         staySignedIn: false,
@@ -200,7 +201,9 @@ describe.skipIf(!url)(
       );
       expect(row.encrypted_state).not.toContain('server-only-refresh');
       expect(row.encrypted_state).not.toContain('header.');
-      expect((await service.resolve(s)).govTool?.accessToken).toBe(token());
+      expect((await service.resolve(s)).govTool?.accessToken).toBe(
+        token(null, expiry),
+      );
       expect(await service.resolve(session())).toEqual({
         ownedDrepId: null,
         govTool: null,
