@@ -16,6 +16,7 @@ import type { Metrics } from 'src/common/types';
 import type { DRepAnalytics } from './drep-analytics.types';
 import { DRepAnalyticsService } from './drep-analytics.service';
 import { AnalyticsController } from './analytics.controller';
+import { AnalyticsService } from './analytics.service';
 
 const url =
   process.env.METRICS_TEST_DATABASE_URL ?? process.env.QUOTA_TEST_DB_URL;
@@ -84,7 +85,7 @@ describe.skipIf(!url)('DRep analytics with PostgreSQL', () => {
     } as unknown as DataSource;
     const config = new ConfigService({ CARDANO_NETWORK: 'preview' });
     analytics = new DRepAnalyticsService(local, chain, config);
-    controller = new AnalyticsController(analytics);
+    controller = new AnalyticsController(analytics, {} as AnalyticsService);
     directory = new MiscellaneousService(
       local,
       chain,
@@ -102,6 +103,7 @@ describe.skipIf(!url)('DRep analytics with PostgreSQL', () => {
       controllers: [AnalyticsController, MiscellaneousController],
       providers: [
         { provide: DRepAnalyticsService, useValue: analytics },
+        { provide: AnalyticsService, useValue: {} },
         { provide: MiscellaneousService, useValue: directory },
       ],
     }).compile();

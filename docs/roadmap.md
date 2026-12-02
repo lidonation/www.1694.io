@@ -24,6 +24,8 @@ This document tracks the iterative loops of Spec-Driven Development for the 1694
 
 ### In Progress
 
+- **Treasury analytics API (#477)**: `/analytics/treasury` serves exact lovelace series, donation evidence, withdrawal lifecycle and running totals, the curated mainnet limit and reconciled funding-group amounts. Local PostgreSQL/HTTP coverage is included; UI work remains in #479–#481 and live db-sync verification remains a rollout prerequisite. See [API contract](specs/477-treasury-analytics.md).
+
 - **Note hard delete (#341, blocked Draft)**: Owner-only DELETE, recursive transactional cleanup, bytea removal and new notification provenance implemented. Historical reply/reaction notifications cannot be safely attributed; existing claim-proof and integration baseline failures remain. No rollout or acceptance claim. See [contract](specs/note-hard-delete.md).
 
 - **Public SEO response gate (#436)**: Fixture-backed Vitest/Cypress checks cover raw metadata and HTTP alternates, canonical/query rules, source records, statuses and localized navigation using the existing production browser runner. Strict global-link assertions expose four missing advertised route families; delivery remains blocked, not release SEO acceptance. No deployment evidence is claimed. See [gate contract](specs/436-public-seo-gate.md).

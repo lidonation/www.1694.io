@@ -1,11 +1,12 @@
 import { Module } from '@nestjs/common';
-import { BlockfrostModule } from 'src/blockfrost/blockfrost.module';
+import { BlockfrostModule } from '../blockfrost/blockfrost.module';
 import { AnalyticsController } from './analytics.controller';
+import { AnalyticsService } from './analytics.service';
 import { DRepAnalyticsService } from './drep-analytics.service';
 
 @Module({
   imports: [BlockfrostModule],
   controllers: [AnalyticsController],
-  providers: [DRepAnalyticsService],
+  providers: [AnalyticsService, DRepAnalyticsService],
 })
 export class AnalyticsModule {}
