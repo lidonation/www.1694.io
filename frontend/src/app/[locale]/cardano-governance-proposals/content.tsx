@@ -18,13 +18,17 @@ import type {
 } from '@/lib/fundingGroups';
 import { useGetActionsProposalsQuery } from '@/hooks/useGetActionsProposalsQuery';
 import { ProposalDownloadButton } from '@/components/molecules/ProposalDownloadButton';
-import { CycleProposalCard } from '@/components/molecules/CycleProposalCard';
+import { ProposalCardList } from '@/components/budget/ProposalCardList';
+import { ConnectedProposalCard } from '@/components/budget/ConnectedProposalCard';
 import { Field } from '@/components/ui/Field';
 import { SelectButton } from '@/components/ui/SelectButton';
 import { Button } from '@/components/ui/Button';
 import { Alert } from '@/components/ui/Alert';
 import axiosInstance from '@/services/axiosInstance';
-import type { CycleProposalList } from '@/services/requests/getActionsProposals';
+import type {
+  CycleProposalList,
+  ProposalCardContext,
+} from '@/services/requests/getActionsProposals';
 
 const sorts = [
   { value: 'updatedAt', label: 'Last modified' },
@@ -146,6 +150,15 @@ function ProposalsPage({ seed }: { seed?: ProposalFrameSeed } = {}) {
     setNotice('');
     router.replace(`?${next}`, { scroll: false });
   };
+  const cardContext: ProposalCardContext = result?.cardContext ?? {
+    groupName: result?.groupName ?? '',
+    cycleLabel: result?.cycleLabel ?? null,
+    cycleState: null,
+    mechanism: 'none-published',
+    hasAwardReports: false,
+    programmeRecord: null,
+  };
+  const programme = result?.group === 'alphagrowth';
   const page = result?.current_page ?? 1;
   return (
     <div className="base_container text-text-primary gap-space-5 py-space-6 flex min-h-screen flex-col">
@@ -279,22 +292,36 @@ function ProposalsPage({ seed }: { seed?: ProposalFrameSeed } = {}) {
           </Alert>
         )}
         {!error && loading && <p aria-live="polite">Loading proposals…</p>}
-        {!error && !loading && result?.recordState === 'no-cycle' && (
-          <p>No source-dated cycle is published for this group yet.</p>
-        )}
+        {!error &&
+          !loading &&
+          result?.recordState === 'no-cycle' &&
+          !programme && (
+            <p>No source-dated cycle is published for this group yet.</p>
+          )}
         {!error &&
           !loading &&
           result?.recordState !== 'no-cycle' &&
+          !programme &&
           !result?.data.length && <p>No proposals match your criteria.</p>}
-        {!error && !loading && Boolean(result?.data.length) && (
-          <ul className="gap-space-5 tablet:grid-cols-2 desktop:grid-cols-3 grid grid-cols-1">
-            {result?.data.map((proposal) => (
-              <li key={proposal.id} className="min-w-0">
-                <CycleProposalCard proposal={proposal} />
-              </li>
-            ))}
-          </ul>
-        )}
+        {!error &&
+          !loading &&
+          result &&
+          (programme || Boolean(result.data.length)) && (
+            <section aria-label="Proposal records">
+              <h2 className="sr-only">Proposal records</h2>
+              <ProposalCardList
+                group={result.group}
+                proposals={result.data}
+                context={cardContext}
+                renderCard={(proposal) => (
+                  <ConnectedProposalCard
+                    proposal={proposal}
+                    context={cardContext}
+                  />
+                )}
+              />
+            </section>
+          )}
       </div>
       <div data-slot="proposal-pager" className="empty:hidden">
         {result && result.last_page > 1 && (

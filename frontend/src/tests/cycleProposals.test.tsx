@@ -270,3 +270,52 @@ test('a server-seeded correction notice survives the normalized address and its 
   );
   expect(screen.getByText(/Unknown group “pragma”/)).toBeVisible();
 });
+
+test('#378 renders the programme panel even when AlphaGrowth has no dated cycle or rows', async () => {
+  nav.address = 'group=alphagrowth';
+  get.mockImplementation(async (url) => ({
+    data:
+      url === '/funding-groups'
+        ? [
+            {
+              ...groups[0],
+              slug: 'alphagrowth',
+              name: 'AlphaGrowth',
+              cycles: [],
+              mechanism: { kind: 'operating-group' },
+            },
+          ]
+        : {
+            ...fixture,
+            group: 'alphagrowth',
+            groupName: 'AlphaGrowth',
+            cycle: null,
+            data: [],
+            recordState: 'no-cycle',
+            cardContext: {
+              groupName: 'AlphaGrowth',
+              cycleLabel: null,
+              cycleState: null,
+              mechanism: 'operating-group',
+              hasAwardReports: false,
+              programmeRecord: {
+                label: 'Cardano PRIME',
+                url: 'https://alphagrowth.io/cardano-prime/',
+              },
+            },
+          },
+  }));
+  wrap(<ProposalsPage />);
+  expect(
+    await screen.findByText('AlphaGrowth has published no awards.'),
+  ).toBeVisible();
+  expect(
+    screen.queryByText(
+      'No source-dated cycle is published for this group yet.',
+    ),
+  ).toBeNull();
+  expect(screen.getByRole('link', { name: /Cardano PRIME/ })).toHaveAttribute(
+    'href',
+    'https://alphagrowth.io/cardano-prime/',
+  );
+});

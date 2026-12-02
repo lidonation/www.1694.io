@@ -162,6 +162,60 @@ describe('#370 group/cycle lists', () => {
     });
     expect(result.data).toHaveLength(12);
   });
+  test('#378 supplies registry-defined mechanism/cycle and whole-cycle award report presence', async () => {
+    const { service, group, cycle } = cycleFixture();
+    const first = await service.findAll({});
+    expect(first.cardContext).toMatchObject({
+      mechanism: 'drep-poll',
+      cycleState: cycle.state,
+      cycleLabel: cycle.label,
+      hasAwardReports: false,
+      programmeRecord: null,
+    });
+    const award = cycle.proposalList.rows[15];
+    award.kind = 'award';
+    award.reportedFigures = {
+      awarded: structuredClone(cycle.proposalList.rows[0].requested),
+    };
+    const filtered = await service.findAll({ search: 'no match' });
+    expect(filtered.cardContext.hasAwardReports).toBe(true);
+    group.slug = 'alphagrowth';
+    group.mechanism = {
+      ...group.mechanism,
+      kind: 'operating-group',
+      recordedAt: [
+        {
+          label: 'Cardano PRIME',
+          url: 'https://alphagrowth.io/cardano-prime/',
+        },
+      ],
+    };
+    const programme = await service.findAll({ group: 'alphagrowth' });
+    expect(programme.cardContext.programmeRecord).toEqual(
+      group.mechanism.recordedAt[0],
+    );
+    expect(programme.cardContext.mechanism).toBe('operating-group');
+  });
+  test('#378 preserves optional award identity/date and explicit poll provider identity; rejects invalid dates', async () => {
+    const { service, cycle } = cycleFixture();
+    cycle.proposalList.rows[0].recipientName = 'Recipient as published';
+    cycle.proposalList.rows[0].distributionDate = '2025-09-29';
+    cycle.proposalList.rows[0].poll = {
+      proposalId: '123',
+      yesShare: 72,
+      responses: 9,
+    };
+    const result = await service.findAll({
+      search: cycle.proposalList.rows[0].title,
+    });
+    expect(result.data[0]).toMatchObject({
+      recipientName: 'Recipient as published',
+      distributionDate: '2025-09-29',
+      poll: { proposalId: '123' },
+    });
+    cycle.proposalList.rows[0].distributionDate = '2025-02-31';
+    await expect(service.findAll({})).rejects.toThrow('snapshot is invalid');
+  });
   test('group alone uses its own default; unknown identities are named corrections', async () => {
     const { service, group, cycle } = cycleFixture();
     group.slug = 'amaru';
