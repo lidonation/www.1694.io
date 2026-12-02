@@ -60,8 +60,9 @@ describe('Global Notes first-page presentation', () => {
           .and('not.contain.text', 'Notes in numbers')
           .and('not.contain.text', 'Use as vote rationale');
         cy.get(`${root} a[href*="workflow/notes/new"]`).should('not.exist');
-        cy.get(root).screenshot(`global-notes-${width}-${theme}`, {
-          scale: true,
+        cy.screenshot(`global-notes-${width}-${theme}`, {
+          capture: 'fullPage',
+          scale: false,
         });
         cy.injectAxe();
         cy.checkA11y(root, { includedImpacts: ['critical', 'serious'] });
