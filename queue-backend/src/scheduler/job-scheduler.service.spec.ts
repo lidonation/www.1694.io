@@ -13,7 +13,7 @@ describe('recurring scheduler compatibility', () => {
       Queues.DREP_VOTES_SYNC,
       Queues.TIMELINE_WATCHER,
       Queues.BUDGET_SNAPSHOTS,
-      'treasury-history',
+      Queues.TREASURY_HISTORY,
     ];
     const mocks = queues.map(() => ({
       add: vi.fn(),
