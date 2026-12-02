@@ -53,13 +53,12 @@
   "emptyBody": "{name} has not published a note that you can read. Their votes and delegation changes are on the Timeline.",
   "privateInteractions": "Only you can see this note, so nobody can respond to it.",
   "ownerEmptyTitle": "You have not written a note yet",
-  "ownerEmptyBody": "Use a note to explain your votes, share your thinking or keep delegators informed. Notes are not on chain and can be edited or deleted.",
+  "ownerEmptyBody": "Use a note to explain a vote before or after you cast it, to announce a call, or to answer your delegators. A note is not on chain, and you can edit or delete it.",
   "write": "Write a note",
   "edit": "Edit",
   "show": "Show:",
   "everyone": "Everyone",
   "noMatches": "No notes match your Show choices.",
   "numbersOwnerSource": "Counts cover every note you have written.",
-  "ownerBand": "You manage this profile. Changes to profile details end in a transaction. Notes do not.",
-  "editProfile": "Edit profile"
+  "manage": "Manage this note"
 }

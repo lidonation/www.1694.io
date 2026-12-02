@@ -20,6 +20,7 @@ import { profileNameLanguage, publicProfileName } from '@/lib/profileIdentity';
 import { profileTabFromPath } from '@/lib/profileTabs';
 import { Link } from '@/navigation';
 import type { SingleDRep } from '../../../../types/api';
+import { NotesOwnershipBand } from '../notes/NotesOwnershipBand';
 import { ProfileNav } from './ProfileNav';
 import { ProfileTabSection } from './ProfileTabSection';
 
@@ -128,6 +129,7 @@ export function ProfileFrame({
         </ProfileOverviewContext>
       ) : (
         <>
+          {tab === 'notes' && <NotesOwnershipBand drepId={drepId} />}
           {navigation}
           <ProfileTabSection title={sectionTitle}>
             {dRep ? (

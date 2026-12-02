@@ -56,6 +56,7 @@ const records = {
   [option]: { view: option, type: 'voting_option', active: true },
 };
 const requests = [];
+let notesState = 'normal';
 const api = createHttpServer((req, res) => {
   res.setHeader('Access-Control-Allow-Origin', req.headers.origin || '*');
   res.setHeader('Access-Control-Allow-Credentials', 'true');
@@ -69,10 +70,38 @@ const api = createHttpServer((req, res) => {
     browser: Boolean(req.headers.origin),
   });
   const voter = pathname.match(/^\/api\/dreps\/([^/]+)\/voter$/)?.[1];
-  if (voter && records[voter]) return res.end(JSON.stringify(records[voter]));
+  if (voter && records[voter]) {
+    let record = records[voter];
+    if (notesState === 'long' && record.metadata)
+      record = {
+        ...record,
+        metadata: {
+          json_metadata: {
+            body: {
+              ...record.metadata.json_metadata.body,
+              givenName:
+                'Ada Lovelace and the international governance research group '.repeat(
+                  5,
+                ),
+            },
+          },
+        },
+      };
+    return res.end(JSON.stringify(record));
+  }
+  if (pathname === '/api/__notes-state') {
+    notesState = searchParams.get('state') || 'normal';
+    return res.end('{}');
+  }
   if (pathname === '/api/notes/drep/7') {
+    if (notesState === 'failed') {
+      res.statusCode = 503;
+      return res.end('{}');
+    }
     const delegated = req.headers.cookie?.includes('notesFixture=delegator');
-    const total = delegated ? 24 : 23;
+    let total = delegated ? 24 : 23;
+    if (notesState === 'empty') total = 0;
+    if (notesState === 'long') total = 1284;
     const cursor = Number(searchParams.get('cursor') ?? total + 1);
     const reactions = { like: 1, thumbsup: 2, thumbsdown: 0, rocket: 3 };
     const date = '2026-11-05T00:00:00.000Z';
@@ -80,12 +109,13 @@ const api = createHttpServer((req, res) => {
       { length: Math.min(10, cursor - 1) },
       (_, index) => {
         const noteId = cursor - index - 1;
+        let title = `Public note ${noteId}`;
+        if (noteId === 24) title = 'Delegator-only fixture title';
+        if (notesState === 'long')
+          title = 'A long governance title '.repeat(30);
         return {
           id: noteId,
-          title:
-            noteId === 24
-              ? 'Delegator-only fixture title'
-              : `Public note ${noteId}`,
+          title,
           excerpt: 'This excerpt is published and readable without JavaScript.',
           createdAt: date,
           editedAt: null,
@@ -105,24 +135,36 @@ const api = createHttpServer((req, res) => {
         nextCursor: last > 1 ? String(last) : null,
         reader: delegated ? 'delegator' : 'anonymous',
         filteredTotal: total,
-        numbers: {
-          total,
-          months: ['06', '07', '08', '09', '10', '11'].map((month) => ({
-            month: `2026-${month}`,
-            count: month === '11' ? total : 0,
-          })),
-          reactions: {
-            like: total,
-            thumbsup: 2 * total,
-            thumbsdown: 0,
-            rocket: 3 * total,
-          },
-          reactionCount: 6 * total,
-          responseCount: 0,
-          averageResponses: 0,
-          notesWithResponses: 0,
-          tags: [{ tag: 'governance', count: total }],
-        },
+        numbers:
+          notesState === 'figures-failed'
+            ? null
+            : {
+                total,
+                months: ['06', '07', '08', '09', '10', '11'].map((month) => ({
+                  month: `2026-${month}`,
+                  count: month === '11' ? total : 0,
+                })),
+                reactions: {
+                  like: notesState === 'long' ? 123456 : total,
+                  thumbsup: 2 * total,
+                  thumbsdown: 0,
+                  rocket: 3 * total,
+                },
+                reactionCount:
+                  notesState === 'long' ? 123456 + 5 * total : 6 * total,
+                responseCount: notesState === 'long' ? 1539 : 0,
+                averageResponses: notesState === 'long' ? 1.2 : 0,
+                notesWithResponses: notesState === 'long' ? 1197 : 0,
+                tags: [
+                  {
+                    tag:
+                      notesState === 'long'
+                        ? 'governance'.repeat(30)
+                        : 'governance',
+                    count: total,
+                  },
+                ],
+              },
       }),
     );
   }

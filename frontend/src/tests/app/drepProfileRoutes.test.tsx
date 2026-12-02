@@ -26,7 +26,11 @@ const m = vi.hoisted(() => ({
   lookup: vi.fn(),
   profileNotesFetch: vi.fn(),
 }));
+vi.mock('@/hooks/useProfileOwnership', () => ({
+  useProfileOwnership: () => ({ state: 'visitor', isOwner: false }),
+}));
 vi.mock('next-intl/server', () => ({
+  getMessages: async () => ({}),
   getTranslations: async ({
     locale,
     namespace,

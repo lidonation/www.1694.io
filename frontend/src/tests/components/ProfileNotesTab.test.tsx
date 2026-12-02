@@ -5,12 +5,15 @@ import {
   render,
   screen,
   within,
+  waitFor,
 } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, expect, test, vi } from 'vitest';
 import { ProfileNotesTab } from '@/components/dreps/notes/ProfileNotesTab';
 import type { ProfileNotesPage } from '@/services/requests/getProfileNotes';
 import { longTag, noteCard, notesPage } from '../fixtures/profileNotes';
+import en from '../../../messages/en.json';
+import { createAgent } from '@ui-sdk/react/agent';
 import profileNotes from '../../../messages/profile-notes.en.json';
 import { expectNoAxeViolations } from './ui/helpers';
 
@@ -18,12 +21,26 @@ const controls = vi.hoisted(() => ({
   fetch: vi.fn(),
   signIn: vi.fn(),
   generation: null as number | null,
+  ownership: 'owner-claimed',
 }));
 vi.mock('@/context/authContext', () => ({
   useAuth: () => ({
     isAuthenticated: controls.generation !== null,
     requestSignIn: controls.signIn,
   }),
+}));
+vi.mock('@/hooks/useProfileOwnership', () => ({
+  useProfileOwnership: () => ({
+    state: controls.ownership,
+    isOwner: controls.ownership === 'owner-claimed',
+  }),
+}));
+vi.mock('@/components/votes/NoteRationaleEntry', () => ({
+  NoteRationaleEntry: ({ title }: { title: string }) => (
+    <button aria-label={`Use ${title} as vote rationale`}>
+      Use as vote rationale
+    </button>
+  ),
 }));
 vi.mock('@/auth/sessionState', () => ({
   sessionGeneration: () => controls.generation,
@@ -41,7 +58,7 @@ function tab(opening = notesPage(23, 10, '14')) {
     <NextIntlClientProvider
       locale="en"
       timeZone="UTC"
-      messages={{ profileNotes }}
+      messages={{ ...en, profileNotes }}
     >
       <ProfileNotesTab
         drepId="drep-test"
@@ -56,6 +73,7 @@ function tab(opening = notesPage(23, 10, '14')) {
 afterEach(() => {
   cleanup();
   controls.generation = null;
+  controls.ownership = 'owner-claimed';
   vi.resetAllMocks();
   window.history.replaceState(null, '', '/');
 });
@@ -178,6 +196,7 @@ test.each([
         ),
       ).toBeVisible();
     controls.generation = null;
+    controls.ownership = 'owner-claimed';
     rendered.rerender(tab());
     expect(screen.queryByText('Session note')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Sign in' })).toBeVisible();
@@ -251,7 +270,7 @@ test('a failed older page for a signed-in reader without a public opening report
     <NextIntlClientProvider
       locale="en"
       timeZone="UTC"
-      messages={{ profileNotes }}
+      messages={{ ...en, profileNotes }}
     >
       <ProfileNotesTab
         drepId="drep-test"
@@ -290,7 +309,7 @@ test('loading has placeholders, failure is isolated, retry recovers and empty do
     <NextIntlClientProvider
       locale="en"
       timeZone="UTC"
-      messages={{ profileNotes }}
+      messages={{ ...en, profileNotes }}
     >
       <ProfileNotesTab
         drepId="drep-test"
@@ -354,4 +373,167 @@ test('titles retain their full accessible text while visually clamped and privat
   ).toBeVisible();
   expect(screen.queryByText('Heart:')).not.toBeInTheDocument();
   expect(screen.getAllByText('Showing 1 of 1,284')[0]).toBeVisible();
+});
+
+const ownerPage = () => ({
+  ...notesPage(3, 3, null, 3),
+  reader: 'owner' as const,
+  total: 3,
+  sharingCounts: { everyone: 1, delegators: 1, myself: 1 },
+  notes: [
+    noteCard(3),
+    { ...noteCard(2), sharing: 'delegators' as const },
+    { ...noteCard(1), sharing: 'myself' as const },
+  ],
+});
+
+test('owner chips use server counts, filter the URL, restore Back and keep unfiltered figures even with no matches', async () => {
+  controls.generation = 1;
+  window.history.replaceState(null, '', `${path}?page=2&keep=yes`);
+  controls.fetch.mockImplementation(
+    async (_id, _cursor, _credentials, _signal, sharing) => {
+      const page = ownerPage();
+      const notes = sharing
+        ? page.notes.filter((note) => sharing.includes(note.sharing))
+        : page.notes;
+      return { ...page, notes, filteredTotal: notes.length };
+    },
+  );
+  render(tab());
+  const everyone = await screen.findByRole('button', { name: 'Everyone · 1' });
+  expect(everyone).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getAllByRole('link', { name: 'Edit' })).toHaveLength(3);
+  expect(
+    screen.getAllByRole('button', { name: /Use Note .* as vote rationale/ }),
+  ).toHaveLength(3);
+  expect(
+    screen.getByText('Counts cover every note you have written.'),
+  ).toBeVisible();
+  fireEvent.click(everyone);
+  await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(2));
+  expect(window.location.search).toContain('keep=yes');
+  expect(window.location.search).not.toContain('page=');
+  expect(new URLSearchParams(window.location.search).getAll('sharing')).toEqual(
+    ['delegators', 'myself'],
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Delegators only · 1' }));
+  await screen.findByRole('button', { name: 'Only you · 1' });
+  fireEvent.click(screen.getByRole('button', { name: 'Only you · 1' }));
+  expect(
+    await screen.findByText('No notes match your Show choices.'),
+  ).toBeVisible();
+  expect(screen.getByRole('complementary')).toBeVisible();
+  expect(
+    screen.getByText('Counts cover every note you have written.'),
+  ).toBeVisible();
+  window.history.replaceState(null, '', `${path}?sharing=everyone`);
+  fireEvent.popState(window);
+  expect(await screen.findByRole('article', { name: 'Note 3' })).toBeVisible();
+  expect(screen.getAllByRole('article')).toHaveLength(1);
+});
+
+test.each(['checking', 'unavailable', 'not-owner'])(
+  'owner controls and private cards disappear while ownership is %s',
+  async (state) => {
+    controls.generation = 1;
+    controls.ownership = state;
+    controls.fetch.mockResolvedValue(ownerPage());
+    render(tab());
+    await act(async () => {});
+    expect(
+      screen.queryByRole('button', { name: /Everyone ·/ }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('link', { name: 'Edit' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(
+        'Only you can see this note, so nobody can respond to it.',
+      ),
+    ).not.toBeInTheDocument();
+  },
+);
+
+test('an agent discovers and toggles the Show chips through UI SDK', async () => {
+  controls.generation = 1;
+  controls.fetch.mockResolvedValue(ownerPage());
+  render(tab());
+  await screen.findByRole('button', { name: 'Everyone · 1' });
+  const agent = createAgent();
+  const entries = agent
+    .snapshot()
+    .filter((entry) => !entry.offPage && entry.component !== 'more');
+  for (const entry of entries) expect(entry.label).toBeTruthy();
+  for (const label of ['Everyone · 1', 'Delegators only · 1', 'Only you · 1'])
+    expect(entries.map((entry) => entry.label)).toContain(label);
+  await act(async () => {
+    expect(
+      (
+        await agent.act({
+          steps: [{ ref: 'Everyone · 1', action: 'setPressed', args: [false] }],
+        })
+      ).ok,
+    ).toBe(true);
+  });
+  expect(screen.getByRole('button', { name: 'Everyone · 1' })).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  );
+});
+
+test('an owner empty state explains notes and offers writing; losing ownership removes private material immediately', async () => {
+  controls.generation = 1;
+  controls.fetch.mockResolvedValue({
+    ...ownerPage(),
+    notes: [],
+    total: 0,
+    filteredTotal: 0,
+    sharingCounts: { everyone: 0, delegators: 0, myself: 0 },
+  });
+  const rendered = render(tab());
+  expect(
+    await screen.findByText('You have not written a note yet'),
+  ).toBeVisible();
+  expect(
+    screen.getByText(/Use a note to explain a vote before or after/),
+  ).toBeVisible();
+  expect(screen.getByRole('link', { name: 'Write a note' })).toHaveAttribute(
+    'href',
+    '/en/dreps/workflow/notes/new',
+  );
+  expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
+  controls.fetch.mockResolvedValue(ownerPage());
+  rendered.unmount();
+  const second = render(tab());
+  await screen.findByRole('button', { name: 'Only you · 1' });
+  expect(
+    screen.getByText(
+      'Only you can see this note, so nobody can respond to it.',
+    ),
+  ).toBeVisible();
+  controls.ownership = 'checking';
+  second.rerender(tab());
+  expect(
+    screen.queryByRole('button', { name: 'Only you · 1' }),
+  ).not.toBeInTheDocument();
+  expect(
+    screen.queryByText(
+      'Only you can see this note, so nobody can respond to it.',
+    ),
+  ).not.toBeInTheDocument();
+});
+
+test('paging cannot restore private owner cards while the independent ownership check is unavailable', async () => {
+  controls.generation = 1;
+  controls.ownership = 'unavailable';
+  controls.fetch.mockResolvedValue(ownerPage());
+  render(tab());
+  await act(async () => {});
+  fireEvent.click(screen.getByRole('link', { name: 'Show older notes' }));
+  await act(async () => {});
+  expect(
+    screen.queryByText(
+      'Only you can see this note, so nobody can respond to it.',
+    ),
+  ).not.toBeInTheDocument();
 });

@@ -1,3 +1,4 @@
+import { getMessages } from 'next-intl/server';
 import { NextIntlClientProvider } from 'next-intl';
 import profileNotes from '../../../../../../../messages/profile-notes.en.json';
 import { ProfileNotesTab } from '@/components/dreps/notes/ProfileNotesTab';
@@ -32,6 +33,7 @@ export default async function ProfileNotesPage({
     params,
     searchParams,
   ]);
+  const messages = await getMessages();
   const result = await loadPublicDRep(drepid);
   const drep = result.status === 'found' ? result.drep : null;
   const id = drep?.drep_id;
@@ -51,7 +53,7 @@ export default async function ProfileNotesPage({
     <NextIntlClientProvider
       locale={locale}
       timeZone="UTC"
-      messages={{ profileNotes }}
+      messages={{ ...messages, profileNotes }}
     >
       <ProfileNotesTab
         drepId={drep?.view || drepid}

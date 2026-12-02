@@ -33,3 +33,43 @@ current release/2.0.0, AGENTS.md, CLAUDE.md, frontend README, docs/specs/ui-ux/0
 spec 04 ownership, stack decisions and #345 implementation contract. Referenced
 `.claude/docs` constitution/spec directory is absent; the tracked current specs
 are used instead. Target is release/2.0.0. No migration or infrastructure change.
+
+## Verification and review
+
+- Production build, anonymous raw HTML and 67 Cypress checks passed using the
+  local Preview-shaped fixture API. Native Chrome Enter/Escape and focus-return
+  checks passed. The focused 16-check profile frame rerun also compares overflow
+  against the document's actual client width at 320, 375, 768, 1280 and 1536 px.
+- `pnpm test --maxWorkers=3`: 282 files, 2,745 tests passed, with two additional
+  composed-owner-action tests passing separately. Six workers caused an unrelated
+  Mesh-import timeout under concurrent browser work; three workers retained every
+  test and its original deadline. No retries/skips or timeout changes were added.
+- `pnpm lint`, `pnpm typecheck`, `pnpm format`: passed. Lint retains 85 existing
+  warnings outside changed files, not a clean-warning claim.
+- The real #335 chooser is exercised through the shared owner panel, including
+  its empty-vote state, dismissal and focus return. Global/default cards remain
+  passive even for an owner. The paging regression test prevents Only you cards
+  returning while the independent ownership hook is unavailable.
+- Penpot file revision 3089: inspected all six #346 board trees and their text,
+  dimensions and layout references with the authorized API. Owner-empty copy
+  matches the live board. Local 1280 and mobile renders were inspected for
+  hierarchy, wrapping and clipping. Pixel-perfect design parity and live wallet
+  verification are not claimed. Live network/wallet acceptance remains #355;
+  Delete UI remains the explicit #352 boundary; 1536 two-column redesign is #353.
+- A fresh local GitNexus index supplies LOW targeted production-symbol impacts.
+  The aggregate map reports CRITICAL across 637 flows because the local test
+  fixture callback `api` is name-resolved across unrelated API call paths. Manual
+  diff review confirms no backend/remote API or infrastructure edits. The additive
+  `PATHS.editNote` route leaves all existing path properties unchanged.
+- Final review uses OCR delegation rules only, never another model. Initial review
+  found a pagination path that could restore owner cards while the independent
+  ownership state was unavailable; the retained red-first regression now passes.
+
+## Operations and boundaries
+
+No migrations, environment variables, secrets, manual job runs, deployments or
+remote CI monitoring. Existing manual `app-preview` remains human-controlled with
+`DEPLOY_WEBSITE`; production is only on `main` with deployments enabled. English
+strings live in `messages/profile-notes.en.json`; other languages remain #354.
+GitLab work item 4002 exposes no STATUS widget in its current widget inventory.
+Its status labels are not changed through an unrelated label mutation.

@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { Link } from '@/navigation';
 import { Badge } from '@/components/ui/Badge';
@@ -159,7 +159,9 @@ function NoteFile({ file }: { file: NoteUpload }) {
 export function NoteReading({
   note,
   author,
+  actions,
 }: {
+  actions?: ReactNode;
   note: ReadableNote;
   author: NoteAuthorProfile;
 }) {
@@ -283,7 +285,10 @@ export function NoteReading({
           </p>
         )}
       </article>
-      <NoteAudience sharing={note.visibility} name={author.name} />
+      <div className="min-w-0 space-y-4">
+        <NoteAudience sharing={note.visibility} name={author.name} />
+        {actions}
+      </div>
     </div>
   );
 }

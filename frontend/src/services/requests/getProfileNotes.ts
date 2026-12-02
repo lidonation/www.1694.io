@@ -1,4 +1,8 @@
 import { z } from 'zod';
+import {
+  notesSharingQuery,
+  type NotesSharing,
+} from '@/lib/profileNotesSharing';
 import { urls } from '@/constants/urls';
 
 const count = z.int().nonnegative();
@@ -41,6 +45,11 @@ const numbers = z.object({
 const page = z.object({
   notes: z.array(card).max(10),
   filteredTotal: count,
+  total: count.optional(),
+  sharingCounts: z
+    .object({ everyone: count, delegators: count, myself: count })
+    .nullable()
+    .optional(),
   nextCursor: z
     .string()
     .regex(/^[1-9]\d{0,9}$/)
@@ -78,8 +87,13 @@ export async function getProfileNotes(
   cursor: string | null,
   credentials: 'omit' | 'include',
   signal: AbortSignal,
+  sharing?: readonly NotesSharing[],
 ): Promise<ProfileNotesPage> {
-  const query = cursor ? `?${new URLSearchParams({ cursor })}` : '';
+  const params = new URLSearchParams(
+    sharing && credentials === 'include' ? notesSharingQuery(sharing) : '',
+  );
+  if (cursor) params.set('cursor', cursor);
+  const query = params.size ? `?${params}` : '';
   const response = await fetch(
     `${urls.baseServerUrl.replace(/\/$/, '')}/notes/drep/${profileId}${query}`,
     {

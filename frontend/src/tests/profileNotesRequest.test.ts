@@ -89,3 +89,19 @@ test('refuses to serialize a personalized or inconsistent response as public HTM
   await expect(getProfileNotes(17, null, 'omit', signal)).rejects.toThrow();
   await expect(getProfileNotes(17, null, 'omit', signal)).rejects.toThrow();
 });
+
+test('owner sharing is explicit and never enters anonymous server reads', async () => {
+  const fetch = vi.fn(async (_url: string, _options: RequestInit) =>
+    Response.json(notesPage(0, 0, null, 0)),
+  );
+  vi.stubGlobal('fetch', fetch);
+  const signal = new AbortController().signal;
+  await getProfileNotes(7, null, 'include', signal, ['myself']);
+  await getProfileNotes(7, null, 'include', signal, []);
+  await getProfileNotes(7, null, 'omit', signal, ['myself']);
+  expect(fetch.mock.calls.map((call) => call[0])).toEqual([
+    'https://api.example.test/api/notes/drep/7?sharing=myself',
+    'https://api.example.test/api/notes/drep/7?sharing=',
+    'https://api.example.test/api/notes/drep/7',
+  ]);
+});

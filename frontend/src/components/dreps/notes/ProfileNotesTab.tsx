@@ -1,11 +1,21 @@
 'use client';
 
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
-import { useTranslations } from 'next-intl';
+import { useFormatter, useTranslations } from 'next-intl';
 import {
   LoadingPlaceholder,
   Skeleton,
 } from '@/components/ui/LoadingPlaceholder';
+import { Toggle } from '@ui-sdk/react/toggle';
+import { useProfileOwnership } from '@/hooks/useProfileOwnership';
+import {
+  notesSharing,
+  notesSharingQuery,
+  readNotesSharing,
+  type NotesSharing,
+} from '@/lib/profileNotesSharing';
+import { PATHS } from '@/constants/paths';
+import { NoteOwnerActions } from './NoteOwnerActions';
 import { Button } from '@ui-sdk/react/button';
 import { sessionGeneration } from '@/auth/sessionState';
 import { useAuth } from '@/context/authContext';
@@ -42,7 +52,9 @@ const olderControl = cx(
 export function NoteList({
   entries,
   onRead,
+  ownerDrepId,
 }: {
+  ownerDrepId?: string;
   entries: { note: ProfileNoteCard; href: string; author?: string }[];
   onRead?: (
     event: MouseEvent<HTMLAnchorElement>,
@@ -57,6 +69,15 @@ export function NoteList({
             note={note}
             href={href}
             author={author}
+            actions={
+              ownerDrepId && (
+                <NoteOwnerActions
+                  drepId={ownerDrepId}
+                  noteId={note.id}
+                  title={note.title}
+                />
+              )
+            }
             onRead={onRead && ((event) => onRead(event, note))}
           />
         </li>
@@ -67,11 +88,39 @@ export function NoteList({
 
 export function ProfileNotesTab(props: Props) {
   const { isAuthenticated } = useAuth();
+  const ownership = useProfileOwnership(props.drepId);
+  const [selection, setSelection] = useState<NotesSharing[]>([...notesSharing]);
+  useEffect(() => {
+    const restore = () =>
+      setSelection((current) => {
+        const next = readNotesSharing(
+          new URLSearchParams(window.location.search),
+        );
+        return notesSharingQuery(current) === notesSharingQuery(next)
+          ? current
+          : next;
+      });
+    restore();
+    window.addEventListener('popstate', restore);
+    return () => window.removeEventListener('popstate', restore);
+  }, []);
+  const choose = (next: NotesSharing[]) => {
+    const url = new URL(window.location.href);
+    url.searchParams.delete('sharing');
+    url.searchParams.delete('page');
+    for (const [key, value] of new URLSearchParams(notesSharingQuery(next)))
+      url.searchParams.append(key, value);
+    window.history.pushState(null, '', url);
+    setSelection(next);
+  };
   const generation = isAuthenticated ? sessionGeneration() : null;
   return (
     <NotesReader
-      key={`${props.drepId}:${props.requestedPage ?? 1}:${generation ?? 'anonymous'}`}
+      key={`${props.drepId}:${props.requestedPage ?? 1}:${generation ?? 'anonymous'}:${ownership.state}`}
       {...props}
+      ownerConfirmed={ownership.state === 'owner-claimed'}
+      selection={selection}
+      onSelection={choose}
       credentials={generation === null ? 'omit' : 'include'}
     />
   );
@@ -83,8 +132,17 @@ function NotesReader({
   author,
   opening,
   credentials,
-}: Props & { credentials: 'omit' | 'include' }) {
+  ownerConfirmed,
+  selection,
+  onSelection,
+}: Props & {
+  credentials: 'omit' | 'include';
+  ownerConfirmed: boolean;
+  selection: NotesSharing[];
+  onSelection: (values: NotesSharing[]) => void;
+}) {
   const t = useTranslations('profileNotes');
+  const format = useFormatter();
   const { requestSignIn } = useAuth();
   const [list, setList] = useState(opening);
   const [attempt, setAttempt] = useState(0);
@@ -125,12 +183,20 @@ function NotesReader({
       ]);
       busy.current = true;
       void loadProfileNotes(target, (cursor) =>
-        getProfileNotes(profileId, cursor, credentials, signal),
+        getProfileNotes(
+          profileId,
+          cursor,
+          credentials,
+          signal,
+          ownerConfirmed && credentials === 'include' ? selection : undefined,
+        ),
       ).then(
         (loaded) => {
           if (controller.signal.aborted) return;
           busy.current = false;
-          setList(loaded);
+          setList(
+            loaded.reader === 'owner' && !ownerConfirmed ? opening : loaded,
+          );
         },
         () => {
           if (controller.signal.aborted) return;
@@ -144,7 +210,7 @@ function NotesReader({
       request.current = null;
       busy.current = false;
     };
-  }, [credentials, opening, profileId, attempt]);
+  }, [credentials, opening, profileId, attempt, ownerConfirmed, selection]);
 
   useEffect(() => {
     if (added)
@@ -197,7 +263,13 @@ function NotesReader({
     ]);
     try {
       const next = await loadOlderProfileNotes(list, (cursor) =>
-        getProfileNotes(profileId, cursor, credentials, signal),
+        getProfileNotes(
+          profileId,
+          cursor,
+          credentials,
+          signal,
+          ownerConfirmed && credentials === 'include' ? selection : undefined,
+        ),
       );
       if (controller.signal.aborted) return;
       const url = new URL(window.location.href);
@@ -213,7 +285,7 @@ function NotesReader({
           ? { id: newNotes[0].id, count: newNotes.length }
           : null,
       );
-      setList(next);
+      setList(next.reader === 'owner' && !ownerConfirmed ? opening : next);
     } catch {
       if (controller.signal.aborted) return;
       // The failed continuation may have followed an access change.
@@ -239,17 +311,32 @@ function NotesReader({
   const reader = usingPublicOpening
     ? 'unchecked'
     : (list?.reader ?? 'anonymous');
+  const owner = reader === 'owner' && ownerConfirmed;
+  const unfilteredTotal =
+    list?.total ?? list?.numbers?.total ?? list?.filteredTotal ?? 0;
+  const hasNotes = !!list && unfilteredTotal > 0;
   const showing =
     list &&
     t('showing', { shown: list.notes.length, total: list.filteredTotal });
-  const olderHref = list ? `${path}?page=${list.loadedPages + 1}` : path;
+  const sharingLabels = {
+    everyone: 'everyone',
+    delegators: 'delegatorsOnly',
+    myself: 'onlyYou',
+  } as const;
+  let emptyTitle = 'emptyTitle';
+  if (owner) emptyTitle = hasNotes ? 'noMatches' : 'ownerEmptyTitle';
+  const olderParams = new URLSearchParams(
+    owner ? notesSharingQuery(selection) : '',
+  );
+  if (list) olderParams.set('page', String(list.loadedPages + 1));
+  const olderHref = `${path}?${olderParams}`;
   return (
     <div
       className={cx(
         'grid min-w-0 gap-6',
-        !error &&
+        error !== 'initial' &&
           list &&
-          list.filteredTotal > 0 &&
+          hasNotes &&
           'lg:grid-cols-[minmax(0,1fr)_300px]',
       )}
     >
@@ -260,7 +347,43 @@ function NotesReader({
       >
         <p className="type-body-small text-text-secondary">{t('source')}</p>
         <div className="space-y-2">
-          {showing && <p className="type-action tabular-nums">{showing}</p>}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            {showing && error !== 'initial' && (
+              <p className="type-action tabular-nums">{showing}</p>
+            )}
+            {owner && (
+              <Link href={PATHS.newNote} className={olderControl}>
+                {t('write')}
+              </Link>
+            )}
+          </div>
+          {owner && list?.sharingCounts && (
+            <div className="space-y-2">
+              <p className="type-action">{t('show')}</p>
+              <div className="flex flex-wrap gap-2">
+                {notesSharing.map((value) => (
+                  <Toggle
+                    key={value}
+                    pressed={selection.includes(value)}
+                    onPressedChange={(pressed) =>
+                      onSelection(
+                        notesSharing.filter((item) =>
+                          item === value ? pressed : selection.includes(item),
+                        ),
+                      )
+                    }
+                    className={cx(
+                      olderControl,
+                      'data-pressed:bg-action-primary data-pressed:text-action-on-primary',
+                    )}
+                  >
+                    {t(sharingLabels[value])} ·{' '}
+                    {format.number(list.sharingCounts![value])}
+                  </Toggle>
+                ))}
+              </div>
+            </div>
+          )}
           {!checkingReader && (
             <p className="type-body-small text-text-secondary">{t(reader)}</p>
           )}
@@ -304,9 +427,10 @@ function NotesReader({
           ((list && list.notes.length === 0) ||
             (!list && profileId === null)) && (
             <div className="border-border-subtle bg-surface-raised rounded-large max-w-180 space-y-3 border p-6">
-              <h3 className="type-title-sm">{t('emptyTitle')}</h3>
+              <h3 className="type-title-sm">{t(emptyTitle)}</h3>
               <p className="type-body-small text-text-secondary wrap-anywhere">
-                {t('emptyBody', { name: author })}
+                {(!owner || !hasNotes) &&
+                  t(owner ? 'ownerEmptyBody' : 'emptyBody', { name: author })}
               </p>
             </div>
           )}
@@ -317,6 +441,7 @@ function NotesReader({
               author,
               href: `${path}/${note.id}`,
             }))}
+            ownerDrepId={owner ? drepId : undefined}
             onRead={rememberPosition}
           />
         )}
@@ -341,8 +466,8 @@ function NotesReader({
           {added && t('added', { count: added.count })}
         </output>
       </section>
-      {error !== 'initial' && list && list.filteredTotal > 0 && (
-        <NotesSideColumn numbers={list.numbers} />
+      {error !== 'initial' && hasNotes && list && (
+        <NotesSideColumn numbers={list.numbers} owner={owner} />
       )}
     </div>
   );

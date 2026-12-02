@@ -154,6 +154,80 @@ describe('Profile frame (#304)', () => {
     cy.screenshot('profile-notes-375-light');
   });
 
+  it('isolates Notes failures, retries and keeps Timeline usable (#346)', () => {
+    const backend = Cypress.expose('backendUrl');
+    cy.request(`${backend}/__notes-state?state=failed`);
+    cy.visit(`${profile}/notes`);
+    frame();
+    cy.contains(
+      'The notes service did not respond. The rest of this profile is not affected.',
+    ).should('be.visible');
+    cy.get('main aside').should('not.exist');
+    cy.contains('button', 'Try again').should('be.visible');
+    cy.request(`${backend}/__notes-state?state=empty`);
+    cy.contains('button', 'Try again').click();
+    cy.contains('No notes yet.').should('be.visible');
+    cy.get('main aside').should('not.exist');
+    cy.intercept('GET', `${backend}/dreps/*/activity?*`, {
+      items: [],
+      nextCursor: null,
+      prevCursor: null,
+      relocated: false,
+      count: 0,
+      updatedGroups: [],
+      headCursor: null,
+    }).as('timelineAfterNotes');
+    cy.intercept('GET', `${backend}/dreps/*/activity/figures`, {
+      statusCode: 503,
+      body: {},
+    });
+    cy.get('main nav[data-profile-nav]').contains('Timeline').click();
+    cy.wait('@timelineAfterNotes');
+    current().should('have.text', 'Timeline');
+    cy.request(`${backend}/__notes-state?state=normal`);
+  });
+
+  it('keeps independent figures failure and long content bounded (#346)', () => {
+    const backend = Cypress.expose('backendUrl');
+    cy.request(`${backend}/__notes-state?state=figures-failed`);
+    cy.visit(`${profile}/notes`);
+    cy.contains('The figures could not be loaded.').should('be.visible');
+    cy.get('article[id^="note-card-"]').should('have.length', 10);
+    cy.contains('button', 'About notes')
+      .click()
+      .should('have.attr', 'aria-expanded', 'true');
+    cy.request(`${backend}/__notes-state?state=long`);
+    for (const width of [1536, 1280, 768, 375, 320]) {
+      cy.viewport(width, 900);
+      cy.visit(`${profile}/notes`);
+      cy.contains('Showing 10 of 1,284').should('be.visible');
+      cy.get('article h3')
+        .first()
+        .should('have.css', '-webkit-line-clamp', '3');
+      cy.contains('1,197 of 1,284').should(($value: JQuery<HTMLElement>) => {
+        const value = $value![0];
+        const label = value.previousElementSibling!;
+        const row = value.parentElement!;
+        if (
+          value.getBoundingClientRect().width +
+            label.getBoundingClientRect().width +
+            8 >
+          row.clientWidth
+        )
+          expect(value.getBoundingClientRect().top).to.be.greaterThan(
+            label.getBoundingClientRect().top,
+          );
+      });
+      cy.document().then((doc) =>
+        expect(doc.documentElement.scrollWidth).to.be.at.most(
+          doc.documentElement.clientWidth + 1,
+        ),
+      );
+      cy.screenshot(`notes-long-${width}-light`, { capture: 'viewport' });
+    }
+    cy.request(`${backend}/__notes-state?state=normal`);
+  });
+
   it('goes back to the list view this tab left, or to the plain directory', () => {
     cy.viewport(1280, 900);
     cy.visit(profile);

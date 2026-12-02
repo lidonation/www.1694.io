@@ -30,7 +30,13 @@ function Bar({ ratio }: { ratio: string }) {
   );
 }
 
-function NotesInNumbers({ numbers }: { numbers: ProfileNotesPage['numbers'] }) {
+function NotesInNumbers({
+  numbers,
+  owner = false,
+}: {
+  numbers: ProfileNotesPage['numbers'];
+  owner?: boolean;
+}) {
   const heading = useId();
   const t = useTranslations('profileNotes');
   const format = useFormatter();
@@ -46,7 +52,7 @@ function NotesInNumbers({ numbers }: { numbers: ProfileNotesPage['numbers'] }) {
           {t('numbers')}
         </h3>
         <p className="type-body-small text-text-secondary">
-          {t('numbersSource')}
+          {t(owner ? 'numbersOwnerSource' : 'numbersSource')}
         </p>
       </div>
       {!numbers ? (
@@ -187,8 +193,10 @@ function AboutNotes() {
 
 export function NotesSideColumn({
   numbers,
+  owner = false,
 }: {
   numbers: ProfileNotesPage['numbers'];
+  owner?: boolean;
 }) {
   const column = useStickyAside(true);
   return (
@@ -197,7 +205,7 @@ export function NotesSideColumn({
       className="flex w-full max-w-[35rem] min-w-0 flex-col gap-4 self-start lg:sticky lg:top-[var(--sticky-aside-top,24px)]"
     >
       <AboutNotes />
-      <NotesInNumbers numbers={numbers} />
+      <NotesInNumbers numbers={numbers} owner={owner} />
     </aside>
   );
 }
