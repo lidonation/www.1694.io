@@ -12,6 +12,7 @@ import messages from '../../../messages/en.json';
 import ProfileSubmissionPage from '@/components/profile/ProfileSubmissionPage';
 import {
   beginProfileOperation,
+  PROFILE_CONFIRMATION_WINDOW,
   transitionProfileOperation,
   writeProfileOperation,
 } from '@/lib/profileOperation';
@@ -142,7 +143,9 @@ test('confirmed old metadata retains the draft; only the submitted hash publishe
 });
 test('a late status is unknown, not failure; Check status reconciles the same hash', async () => {
   const op = seed();
-  const now = vi.spyOn(Date, 'now').mockReturnValue(op.startedAt + 300001);
+  const now = vi
+    .spyOn(Date, 'now')
+    .mockReturnValue(op.updatedAt + PROFILE_CONFIRMATION_WINDOW + 1);
   mount();
   expect(
     await screen.findByRole('heading', {
