@@ -12,6 +12,7 @@ changes.
 
 ### Added
 
+- Add reusable SVG Analytics chart cards, full-value tables and keyboard/touch readings, five semantic series colours, honest states and phone six-epoch bar scaling on a fixed-data development page (#480).
 - Add a read-only Notes Preview verifier and retain bounded local API/browser evidence (#355). The live real-wallet matrix, native screen-reader/browser acceptance and deployed upload/storage checks remain unverified; this is not release acceptance.
 - Serve DRep voting power, concentration, counts, delegating addresses and action turnout by epoch, with source freshness and gaps before observations begin (#478).
 - Serve network-scoped Treasury analytics with exact epoch series, donation evidence, withdrawal lifecycle totals, curated Net Change Limit and reconciled group amounts, with independent source availability and freshness (#477).
