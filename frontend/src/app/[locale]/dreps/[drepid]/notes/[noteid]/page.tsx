@@ -2,6 +2,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getMessages } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { isLocale } from '@/constants/locales';
+import { NotePublishBanner } from '@/components/dreps/notes/NotePublishBanner';
 import { NoteDetail } from '@/components/dreps/notes/NoteDetail';
 import {
   loadNoteDetailPage,
@@ -34,6 +35,7 @@ export default async function NoteDetailPage({ params }: Props) {
         common: shared.common,
       }}
     >
+      <NotePublishBanner noteId={noteid} />
       <NoteDetail noteId={noteid} {...result} />
     </NextIntlClientProvider>
   );

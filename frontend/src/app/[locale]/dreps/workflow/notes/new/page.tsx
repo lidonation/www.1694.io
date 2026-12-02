@@ -1,45 +1,37 @@
 'use client';
-import BreadCrumbs from '@/components/molecules/BreadCrumbs';
-import ViewDraftsButton from '@/components/molecules/ViewDraftsButton';
+import { Suspense } from 'react';
+import { useTranslations } from 'next-intl';
+import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import NewNoteForm from '@/components/organisms/NewNoteForm';
-import { SignInToContinue } from '@/components/organisms/SignInToContinue';
-import React, { Suspense } from 'react';
-
-const NewNotePage = () => {
+import { NoteComposerMessages } from '@/components/dreps/notes/NoteComposerMessages';
+export default function NewNotePage() {
   return (
-    <div>
-      <SignInToContinue />
-      <BreadCrumbs
-        crumbs={[
-          {
-            label: 'Notes',
-            href: `/dreps/notes`,
-          },
-          {
-            label: `New`,
-            href: `/dreps/workflow/notes/new`,
-          },
+    <NoteComposerMessages>
+      <WriteNotePage />
+    </NoteComposerMessages>
+  );
+}
+function WriteNotePage() {
+  const t = useTranslations('noteComposer');
+  return (
+    <div
+      data-note-composer-page=""
+      lang="en"
+      className="text-text-primary min-w-0 space-y-6 py-6"
+    >
+      <Breadcrumbs
+        items={[
+          { label: t('back'), href: '/dreps/notes' },
+          { label: t('heading') },
         ]}
       />
-      <div className="drep_radial_bg mt-4 flex items-center justify-center">
-        <div className="form_container h-full">
-          <div className="w-full bg-white p-10">
-            <div className="flex flex-row items-center justify-between">
-              <h2 className="w-[85%] shrink grow basis-0 text-4xl leading-10 font-bold">
-                New Note
-              </h2>
-              <div className="flex w-[15%] items-center justify-center text-center text-base leading-4 font-medium">
-                <ViewDraftsButton />
-              </div>
-            </div>
-            <Suspense fallback={null}>
-              <NewNoteForm />
-            </Suspense>
-          </div>
-        </div>
-      </div>
+      <header className="space-y-2">
+        <h1 className="type-title-xl">{t('heading')}</h1>
+        <p className="type-body text-text-secondary">{t('intro')}</p>
+      </header>
+      <Suspense fallback={<p role="status">{t('checking')}</p>}>
+        <NewNoteForm />
+      </Suspense>
     </div>
   );
-};
-
-export default NewNotePage;
+}

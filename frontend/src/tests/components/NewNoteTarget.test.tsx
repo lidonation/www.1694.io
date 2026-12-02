@@ -85,46 +85,25 @@ vi.mock('@/components/molecules/BreadCrumbs', () => ({ default: () => null }));
 vi.mock('@/components/molecules/ViewDraftsButton', () => ({
   default: () => null,
 }));
-vi.mock('@/components/molecules/NewNotePostForm', () => ({
-  default: ({
-    register,
-    isDisabled,
-  }: {
-    register: (name: string) => object;
-    isDisabled: boolean;
-  }) => (
-    <>
-      <input aria-label="Title" {...register('postTitle')} />
-      <input aria-label="Text" {...register('postText')} />
-      <input aria-label="Visibility" {...register('postVisibility')} />
-      <button type="submit" disabled={isDisabled}>
-        Save note
-      </button>
-    </>
-  ),
-}));
 beforeEach(() => {
   state.connected = true;
   state.target = 'second-profile';
   state.ownership = 'owner-claimed';
   vi.clearAllMocks();
-  state.submit.mockResolvedValue({ noteAdded: 'note-id' });
+  state.submit.mockResolvedValue({ noteAdded: 73 });
 });
 function fill() {
   fireEvent.change(screen.getByLabelText('Title'), {
     target: { value: 'Useful title' },
   });
-  fireEvent.change(screen.getByLabelText('Text'), {
+  fireEvent.change(screen.getByRole('textbox', { name: 'Note' }), {
     target: { value: 'A useful note body' },
-  });
-  fireEvent.change(screen.getByLabelText('Visibility'), {
-    target: { value: 'everyone' },
   });
 }
 test('menu note target owns the device draft but the API derives identity from the session', async () => {
   renderUi(<NewNoteForm />);
   fill();
-  fireEvent.click(screen.getByRole('button', { name: 'Save note' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Publish note' }));
   await waitFor(() =>
     expect(state.submit).toHaveBeenCalledWith({
       note: expect.objectContaining({
@@ -151,13 +130,7 @@ test.each([
   async (ownership) => {
     state.ownership = ownership;
     renderUi(<NewNoteForm />);
-    fill();
-    expect(screen.getByRole('button', { name: 'Save note' })).toBeDisabled();
-    await act(async () =>
-      fireEvent.submit(
-        screen.getByRole('button', { name: 'Save note' }).closest('form')!,
-      ),
-    );
+    expect(screen.queryByRole('form')).not.toBeInTheDocument();
     expect(state.submit).not.toHaveBeenCalled();
   },
 );
@@ -177,7 +150,7 @@ test('the signed-out note page offers sign-in without opening it on provider ren
   const view = renderUi(<NewNotePage />);
   view.rerender(<NewNotePage />);
   expect(state.openModal).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole('button', { name: 'Sign in first' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
   expect(state.requestSignIn).toHaveBeenCalledOnce();
   expect(state.requestSignIn).toHaveBeenCalledWith({ kind: 'write-note' });
 });
