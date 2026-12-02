@@ -131,6 +131,19 @@ export function TreasuryCard({
     points: readonly P[],
     keys: readonly (keyof P & string)[],
   ) => treasuryRows(points, data.network, keys);
+  const definitionKeys = {
+    reserves: 'd3b',
+    deposits: 'depositsDefinition',
+    flow: 'd4b',
+  } as const;
+  const definitionKey =
+    id in definitionKeys
+      ? definitionKeys[id as keyof typeof definitionKeys]
+      : 'd2b';
+  const plotLabels: Partial<Record<CardId, string>> = {
+    flow: t('in'),
+    withdrawals: t('enactedEpoch'),
+  };
   const plot = (
     part: Part,
     kind: ChartKind,
@@ -151,15 +164,7 @@ export function TreasuryCard({
           ? 'endUnit'
           : 'epochUnit',
       )}
-      definition={t(
-        id === 'reserves'
-          ? 'd3b'
-          : id === 'deposits'
-            ? 'depositsDefinition'
-            : id === 'flow'
-              ? 'd4b'
-              : 'd2b',
-      )}
+      definition={t(definitionKey)}
       definitionsHref="#analytics-definitions"
       source={part.source.name}
       onRecordFrom={part.onRecordFrom ?? data.period.from}
@@ -177,13 +182,7 @@ export function TreasuryCard({
       sentence={() => sentence}
       embedded={embedded}
       stepped={stepped}
-      plotLabel={
-        !embedded && id === 'flow'
-          ? t('in')
-          : !embedded && id === 'withdrawals'
-            ? t('enactedEpoch')
-            : undefined
-      }
+      plotLabel={embedded ? undefined : plotLabels[id]}
       sourceCaption={t('source', {
         source: part.source.name,
         from: part.onRecordFrom ?? t('unknown'),
@@ -298,10 +297,7 @@ export function TreasuryCard({
           true,
           t('out'),
         )}
-        {view === 'table' &&
-        income.some(
-          (p) => p.epoch < (data.network === 'preview' ? 646 : 507),
-        ) ? (
+        {view === 'table' && income.some((p) => p.potTransfers !== '0') ? (
           <Table
             caption={t('potTransfers')}
             columns={[
@@ -312,9 +308,7 @@ export function TreasuryCard({
                 cell: (p) => <FullMoney value={p.potTransfers} />,
               },
             ]}
-            rows={income.filter(
-              (p) => p.epoch < (data.network === 'preview' ? 646 : 507),
-            )}
+            rows={income.filter((p) => p.potTransfers !== '0')}
             getRowKey={(p) => String(p.epoch)}
           />
         ) : null}

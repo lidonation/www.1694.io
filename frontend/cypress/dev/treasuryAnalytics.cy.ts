@@ -76,7 +76,9 @@ describe('Treasury analytics', () => {
 function checkAxe() {
   cy.readFile('node_modules/axe-core/axe.min.js').then((source) => {
     cy.window().then(async (win) => {
-      win.eval(source);
+      const script = win.document.createElement('script');
+      script.textContent = source;
+      win.document.head.append(script);
       const result = await (
         win as typeof win & {
           axe: {
