@@ -1,20 +1,30 @@
-/** One statement keeps the checkpoint, range and movement evidence in one snapshot. */
-export const TREASURY_HISTORY_SQL = `SELECT
+/**
+ * One statement keeps the checkpoint, range and movement evidence in one snapshot.
+ * $2 is the requested first epoch; when absent the default 73-epoch window is
+ * derived here from the horizon (chain epoch $4, else the held checkpoint), so an
+ * open-ended request never reads the whole history.
+ */
+export const TREASURY_HISTORY_SQL = `WITH h AS (
+  SELECT latest_epoch, read_at FROM treasury_history_sync WHERE network=$1
+), w AS (
+  SELECT COALESCE($2::int, GREATEST(0, LEAST($3::int, COALESCE($4::int, h.latest_epoch)) - 72)) AS lo,
+    LEAST($3::int, h.latest_epoch) AS hi
+  FROM h
+)
+SELECT
   (SELECT min(epoch) FROM treasury_epochs WHERE network=$1) AS first_epoch,
-  (SELECT latest_epoch FROM treasury_history_sync WHERE network=$1) AS latest_epoch,
-  (SELECT read_at::text FROM treasury_history_sync WHERE network=$1) AS read_at,
+  (SELECT latest_epoch FROM h) AS latest_epoch,
+  (SELECT read_at::text FROM h) AS read_at,
   COALESCE((SELECT jsonb_agg(to_jsonb(e) ORDER BY epoch) FROM (
     SELECT epoch, treasury::text, reserves::text, fees::text, deposits_stake::text,
       deposits_drep::text, deposits_proposal::text, income_fees::text, income_reserves::text,
       withdrawals_paid::text, withdrawals_unpaid::text, legacy_treasury_rewards::text,
       complete, income_derived, incomplete_reason
-    FROM treasury_epochs WHERE network=$1 AND epoch BETWEEN $2 AND $3
-      AND epoch <= (SELECT latest_epoch FROM treasury_history_sync WHERE network=$1)
+    FROM treasury_epochs, w WHERE network=$1 AND epoch BETWEEN w.lo AND w.hi
   ) e),'[]'::jsonb) AS epochs,
   COALESCE((SELECT jsonb_agg(to_jsonb(m) ORDER BY epoch,kind,reference) FROM (
     SELECT epoch, kind, reference, amount::text, tx_hash, occurred_at::text, paying_addresses
-    FROM treasury_movements WHERE network=$1 AND epoch BETWEEN $2 AND $3
-      AND epoch <= (SELECT latest_epoch FROM treasury_history_sync WHERE network=$1)
+    FROM treasury_movements, w WHERE network=$1 AND epoch BETWEEN w.lo AND w.hi
   ) m),'[]'::jsonb) AS movements`;
 
 /** Never fall back to zero for a missing recipient row or unnormalised action. */

@@ -2,13 +2,14 @@ import {
   BadRequestException,
   Inject,
   Injectable,
+  Logger,
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
-import { currentChainEpoch } from '../governance/profile-metrics';
+import { cachedChainEpoch } from '../governance/profile-metrics';
 import { MAINNET_NET_CHANGE_LIMIT } from './net-change-limit';
 import {
   TREASURY_GROUPS_SQL,
@@ -182,6 +183,8 @@ function withdrawalData(
 
 @Injectable()
 export class AnalyticsService {
+  private readonly logger = new Logger(AnalyticsService.name);
+
   constructor(
     @InjectDataSource() private readonly db: DataSource,
     @Inject(ConfigService) private readonly config: ConfigService,
@@ -194,18 +197,25 @@ export class AnalyticsService {
       throw new ServiceUnavailableException(
         'Treasury analytics is not configured for this network',
       );
+    // The shared epoch is cached and coalesced; it bounds the history read to the period.
+    const chainEpoch = await cachedChainEpoch(this.chain);
+    if (chainEpoch === null)
+      this.logger.warn(
+        'Chain epoch unavailable; using the treasury checkpoint',
+      );
     // Query only held records; an arbitrarily distant requested end cannot allocate a huge series.
-    const [chainEpoch, historyResult] = await Promise.all([
-      currentChainEpoch(this.chain),
-      this.db
-        .query<HistoryRow[]>(TREASURY_HISTORY_SQL, [
-          network,
-          query.from ?? 0,
-          query.to ?? 2147483647,
-        ])
-        .then((rows) => rows[0] ?? null)
-        .catch<HistoryRow | null>(() => null),
-    ]);
+    const historyResult = await this.db
+      .query<HistoryRow[]>(TREASURY_HISTORY_SQL, [
+        network,
+        query.from ?? null,
+        query.to ?? 2147483647,
+        chainEpoch,
+      ])
+      .then((rows) => rows[0] ?? null)
+      .catch<HistoryRow | null>((error: unknown) => {
+        this.sourceFailed(HISTORY_SOURCE, error);
+        return null;
+      });
     const horizon = chainEpoch ?? historyResult?.latest_epoch;
     if (horizon === null || horizon === undefined)
       throw new ServiceUnavailableException(
@@ -232,6 +242,10 @@ export class AnalyticsService {
       this.db.query<WithdrawalSnapshot[]>(TREASURY_WITHDRAWALS_SQL, [to]),
       this.db.query<GroupRow[]>(TREASURY_GROUPS_SQL),
     ]);
+    if (withdrawalResult.status === 'rejected')
+      this.sourceFailed(WITHDRAWAL_SOURCE, withdrawalResult.reason);
+    if (groupResult.status === 'rejected')
+      this.sourceFailed(GROUP_SOURCE, groupResult.reason);
     const snapshot =
       withdrawalResult.status === 'fulfilled'
         ? withdrawalResult.value[0]
@@ -462,6 +476,12 @@ export class AnalyticsService {
       netChangeLimit,
       byGroup,
     };
+  }
+
+  /** Responses carry only a bounded reason; the cause stays in the server log. */
+  private sourceFailed(source: string, error: unknown) {
+    const reason = error instanceof Error ? error.message : 'unknown error';
+    this.logger.warn(`Treasury analytics source ${source} failed: ${reason}`);
   }
 
   private groups(

@@ -13,11 +13,12 @@ import { DataSource, type QueryRunner } from 'typeorm';
 import { Test } from '@nestjs/testing';
 import type { TreasuryAnalytics } from './analytics.types';
 import type { Server } from 'node:http';
-import type { INestApplication } from '@nestjs/common';
+import { Logger, type INestApplication } from '@nestjs/common';
 import { getDataSourceToken } from '@nestjs/typeorm';
 import { ConfigService } from '@nestjs/config';
 import request from 'supertest';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
+import { resetProfileMetricsCache } from '../governance/profile-metrics';
 import { AddTreasuryHistory1796218000000 } from '../migrations/1796218000000-AddTreasuryHistory';
 import {
   ENACTED_WITHDRAWALS_SQL,
@@ -37,6 +38,7 @@ describe.skipIf(!url)('Treasury analytics PostgreSQL and HTTP', () => {
     getLatestEpoch: vi.fn(() => Promise.resolve({ epoch: 615 })),
   };
   const config = new ConfigService({ CARDANO_NETWORK: 'mainnet' });
+  const reads: { sql: string; rows: unknown }[] = [];
   const a = 'a'.repeat(64),
     b = 'b'.repeat(64),
     c = 'c'.repeat(64);
@@ -56,7 +58,11 @@ describe.skipIf(!url)('Treasury analytics PostgreSQL and HTTP', () => {
       CREATE TABLE funding_groups (slug text PRIMARY KEY, record jsonb);
       CREATE TABLE funding_cycle_actions (group_slug text, cycle_slug text, action_id text, source text, read_at date);`);
     const source = {
-      query: (sql: string, params?: unknown[]) => runner.query(sql, params),
+      query: async (sql: string, params?: unknown[]) => {
+        const rows: unknown = await runner.query(sql, params);
+        reads.push({ sql, rows });
+        return rows;
+      },
     };
     const module = await Test.createTestingModule({
       controllers: [AnalyticsController],
@@ -72,6 +78,8 @@ describe.skipIf(!url)('Treasury analytics PostgreSQL and HTTP', () => {
     await app.init();
   });
   beforeEach(async () => {
+    resetProfileMetricsCache();
+    chain.getLatestEpoch.mockClear();
     chain.getLatestEpoch.mockResolvedValue({ epoch: 615 });
     config.set('CARDANO_NETWORK', 'mainnet');
     await runner.query(`TRUNCATE treasury_epochs, treasury_movements, treasury_history_sync,
@@ -424,5 +432,48 @@ describe.skipIf(!url)('Treasury analytics PostgreSQL and HTTP', () => {
     expect(r.byGroup.data).toBeNull();
     expect(r.netChangeLimit.data?.withdrawn).toBeNull();
     expect(r.pots.data).not.toBeNull();
+  });
+
+  it('R1 reads only the default 73-epoch window when the first epoch is absent', async () => {
+    await runner.query(`INSERT INTO treasury_epochs (network,epoch,treasury,reserves,fees,deposits_stake,deposits_drep,deposits_proposal,
+        treasury_delta,income_fees,income_reserves,withdrawals_paid,withdrawals_unpaid,read_at)
+      VALUES ('mainnet',500,1,1,1,1,1,1,1,1,1,0,0,'2026-12-02T10:00:00Z');
+      INSERT INTO treasury_movements VALUES
+        ('mainnet',500,'donation','old',3,repeat('9',64),'2026-12-02T10:00:00Z','[]')`);
+    reads.length = 0;
+    const r = await service.treasury({});
+    expect(r.period).toMatchObject({ from: 543, to: 615 });
+    const history = reads.find((q) => q.sql.includes('treasury_epochs'))
+      ?.rows as {
+      epochs: { epoch: number }[];
+      movements: { epoch: number }[];
+    }[];
+    expect(history[0].epochs.map((e) => e.epoch)).toEqual([612, 613, 614]);
+    expect(history[0].movements.every((m) => m.epoch >= 543)).toBe(true);
+    expect(r.pots.onRecordFrom).toBe(500);
+  });
+
+  it('R6 shares the cached chain epoch and logs source failures without exposing them', async () => {
+    const warn = vi
+      .spyOn(Logger.prototype, 'warn')
+      .mockImplementation(() => {});
+    await runner.query(
+      'ALTER TABLE funding_groups RENAME TO unavailable_groups',
+    );
+    try {
+      await service.treasury({ from: 612, to: 614 });
+      const r = (await get().expect(200)).body as TreasuryAnalytics;
+      expect(chain.getLatestEpoch).toHaveBeenCalledTimes(1);
+      expect(r.byGroup.reasons).toEqual(['source_read_failed']);
+      expect(JSON.stringify(r)).not.toContain('unavailable_groups');
+      expect(warn).toHaveBeenCalledWith(
+        expect.stringContaining('curated funding groups / proposals failed'),
+      );
+    } finally {
+      warn.mockRestore();
+      await runner.query(
+        'ALTER TABLE unavailable_groups RENAME TO funding_groups',
+      );
+    }
   });
 });
