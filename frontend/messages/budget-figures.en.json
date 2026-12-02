@@ -1,0 +1,20 @@
+{
+  "onChain": "On chain",
+  "sourceName": "{source}, read {date}",
+  "sourceLabel": "{source} · read <date></date>",
+  "figureName": "{source}: {value}",
+  "adaSpeech": "{value} ada",
+  "quotation": "“{text}”",
+  "difference": "The two differ by {value}.",
+  "agreement": "Both say {value}",
+  "ownConflict": "These do not agree, and the group's pages do not explain why",
+  "noGroupFigure": "No figure from the group",
+  "groupOnly": "This is {group}'s own figure.",
+  "notPublished": "Not published",
+  "notImported": "Not imported yet",
+  "unpublishedName": "{metric}: not published",
+  "unimportedName": "{metric}: not imported yet",
+  "unpublishedExplanation": "The organisation has not published this figure.",
+  "unimportedExplanation": "This figure exists in the group's tool but has not been imported yet.",
+  "linkWallet": "Link the organisation's wallet"
+}
