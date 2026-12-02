@@ -20,6 +20,7 @@ interface Props {
   href: string;
   author?: string;
   actions?: ReactNode;
+  authorIdentity?: { name: string; id: string; href: string };
   onRead?: MouseEventHandler<HTMLAnchorElement>;
 }
 
@@ -34,7 +35,14 @@ function displayTags(tags: string[]) {
   return [...seen.values()];
 }
 
-export function NoteListCard({ note, href, author, actions, onRead }: Props) {
+export function NoteListCard({
+  note,
+  href,
+  author,
+  authorIdentity,
+  actions,
+  onRead,
+}: Props) {
   const heading = useId();
   const t = useTranslations('profileNotes');
   const format = useFormatter();
@@ -54,10 +62,33 @@ export function NoteListCard({ note, href, author, actions, onRead }: Props) {
       tabIndex={-1}
       aria-labelledby={heading}
       className={cx(
-        'border-border-subtle bg-surface-raised rounded-large min-w-0 space-y-3 border p-4 sm:p-6',
+        'border-border-subtle bg-surface-raised rounded-large min-w-0 border p-4 sm:p-6',
+        authorIdentity ? 'flex h-full flex-col gap-3' : 'space-y-3',
         focusRing,
       )}
     >
+      {authorIdentity && (
+        <header className="border-border-subtle border-b pb-3">
+          <Link
+            href={authorIdentity.href}
+            prefetch={false}
+            className={cx(
+              'type-body-strong text-text-primary inline-flex min-h-11 max-w-full flex-col justify-center hover:underline',
+              focusRing,
+            )}
+          >
+            <span className="wrap-anywhere">
+              {authorIdentity.name || authorIdentity.id}
+            </span>
+            {authorIdentity.name &&
+              authorIdentity.name !== authorIdentity.id && (
+                <span className="type-mono-small text-text-secondary wrap-anywhere">
+                  {authorIdentity.id}
+                </span>
+              )}
+          </Link>
+        </header>
+      )}
       <div className="type-caption text-text-secondary flex flex-wrap items-center gap-x-3 gap-y-2">
         {date(note.createdAt)}
         {edited && (
@@ -113,7 +144,12 @@ export function NoteListCard({ note, href, author, actions, onRead }: Props) {
           ))}
         </ul>
       )}
-      <div className="border-border-subtle flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t pt-3">
+      <div
+        className={cx(
+          'border-border-subtle flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t pt-3',
+          authorIdentity && 'mt-auto',
+        )}
+      >
         <div className="type-body-small text-text-secondary flex flex-wrap items-center gap-x-3 gap-y-2">
           {note.sharing === 'myself' ? (
             <p>{t('privateInteractions')}</p>
@@ -144,7 +180,11 @@ export function NoteListCard({ note, href, author, actions, onRead }: Props) {
             focusRing,
           )}
         >
-          {t('read')} <Icon name="arrow-right" size={16} />
+          {t('read')}
+          {authorIdentity && (
+            <span className="sr-only">: {note.title}</span>
+          )}{' '}
+          <Icon name="arrow-right" size={16} />
         </Link>
         {actions}
       </div>

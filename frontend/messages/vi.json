@@ -1722,5 +1722,38 @@
     "knownOnly": "Tỷ lệ chỉ dựa trên quyền biểu quyết đã biết.",
     "yesUnknown": "Người trả lời Có chưa rõ quyền biểu quyết",
     "noUnknown": "Người trả lời Không chưa rõ quyền biểu quyết"
+  },
+  "globalNotes": {
+    "title": "Ghi chú",
+    "home": "Trang chủ",
+    "breadcrumb": "Đường dẫn điều hướng",
+    "lead": "Ghi chú do các DRep viết trên 1694.io. Chúng không nằm trên chuỗi.",
+    "anonymous": "Một số ghi chú có thể chỉ được chia sẻ với người ủy quyền. Đăng nhập để xem những ghi chú được chia sẻ với bạn.",
+    "signedIn": "Ghi chú chỉ dành cho người ủy quyền chỉ được hiển thị và tính ở đây đối với các DRep mà bạn ủy quyền. Chúng được đánh dấu.",
+    "signIn": "Đăng nhập",
+    "write": "Viết ghi chú",
+    "showing": "Hiển thị {shown, number} trên {total, number}",
+    "loading": "Đang tải ghi chú…",
+    "emptyTitle": "Chưa có ghi chú",
+    "emptyBody": "Chưa có ghi chú nào bạn có thể đọc. Hãy quay lại sau.",
+    "error": "Không thể tải ghi chú",
+    "retry": "Thử lại",
+    "unchecked": "Không thể kiểm tra việc ủy quyền của bạn. Ghi chú chỉ dành cho người ủy quyền không được hiển thị hoặc tính ở đây.",
+    "list": "Ghi chú mới nhất"
+  },
+  "profileNotes": {
+    "delegatorsOnly": "Chỉ người ủy quyền",
+    "onlyYou": "Chỉ bạn",
+    "edited": "Đã sửa <date></date>",
+    "files": "Tệp: {count, number}",
+    "links": "Liên kết: {count, number}",
+    "like": "Trái tim",
+    "thumbsup": "Thích",
+    "thumbsdown": "Không thích",
+    "rocket": "Tên lửa",
+    "reactionLabel": "{kind}:",
+    "responses": "{count, number} phản hồi",
+    "read": "Đọc ghi chú",
+    "privateInteractions": "Chỉ bạn mới có thể xem ghi chú này, nên không ai có thể phản hồi."
   }
 }

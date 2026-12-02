@@ -1722,5 +1722,38 @@
     "knownOnly": "割合は確認済みの投票力のみを基にしています。",
     "yesUnknown": "投票力が不明な賛成回答者",
     "noUnknown": "投票力が不明な反対回答者"
+  },
+  "globalNotes": {
+    "title": "ノート",
+    "home": "ホーム",
+    "breadcrumb": "パンくずリスト",
+    "lead": "1694.ioでDRepが書いたノートです。オンチェーンには記録されません。",
+    "anonymous": "委任者のみに共有されるノートもあります。サインインすると、あなたに共有されたノートを表示できます。",
+    "signedIn": "委任者限定のノートは、あなたが委任しているDRepのものだけがここに表示・集計されます。該当するノートには印が付きます。",
+    "signIn": "サインイン",
+    "write": "ノートを書く",
+    "showing": "{total, number}件中{shown, number}件を表示",
+    "loading": "ノートを読み込み中…",
+    "emptyTitle": "まだノートはありません",
+    "emptyBody": "現在読めるノートはありません。後でもう一度ご確認ください。",
+    "error": "ノートを読み込めませんでした",
+    "retry": "再試行",
+    "unchecked": "委任状況を確認できませんでした。委任者限定のノートは表示・集計されません。",
+    "list": "最新のノート"
+  },
+  "profileNotes": {
+    "delegatorsOnly": "委任者のみ",
+    "onlyYou": "自分のみ",
+    "edited": "編集済み <date></date>",
+    "files": "ファイル：{count, number}",
+    "links": "リンク：{count, number}",
+    "like": "ハート",
+    "thumbsup": "高評価",
+    "thumbsdown": "低評価",
+    "rocket": "ロケット",
+    "reactionLabel": "{kind}：",
+    "responses": "返信{count, number}件",
+    "read": "ノートを読む",
+    "privateInteractions": "このノートは自分だけが閲覧できるため、他の人は返信できません。"
   }
 }

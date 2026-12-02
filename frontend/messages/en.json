@@ -1722,5 +1722,38 @@
     "knownOnly": "Shares use known voting power only.",
     "yesUnknown": "Yes responders with unknown power",
     "noUnknown": "No responders with unknown power"
+  },
+  "globalNotes": {
+    "title": "Notes",
+    "home": "Home",
+    "breadcrumb": "Breadcrumb",
+    "lead": "Notes written by DReps on 1694.io. They are not on chain.",
+    "anonymous": "Some notes may be shared with delegators only. Sign in to see the ones shared with you.",
+    "signedIn": "Notes shared with delegators only are shown and counted here only for the DReps you delegate to. They are marked.",
+    "signIn": "Sign in",
+    "write": "Write a note",
+    "showing": "Showing {shown, number} of {total, number}",
+    "loading": "Loading notes…",
+    "emptyTitle": "No notes yet",
+    "emptyBody": "There are no notes you can read yet. Come back later.",
+    "error": "We could not load the notes",
+    "retry": "Try again",
+    "unchecked": "We could not check your delegation. Notes shared with delegators only are not shown or counted here.",
+    "list": "Latest notes"
+  },
+  "profileNotes": {
+    "delegatorsOnly": "Delegators only",
+    "onlyYou": "Only you",
+    "edited": "Edited <date></date>",
+    "files": "Files: {count, number}",
+    "links": "Links: {count, number}",
+    "like": "Heart",
+    "thumbsup": "Thumbs up",
+    "thumbsdown": "Thumbs down",
+    "rocket": "Rocket",
+    "reactionLabel": "{kind}:",
+    "responses": "{count, plural, one {# response} other {# responses}}",
+    "read": "Read note",
+    "privateInteractions": "Only you can see this note, so nobody can respond to it."
   }
 }
