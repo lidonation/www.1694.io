@@ -55,7 +55,9 @@ export type CycleSeries = {
   byScope: AvailableFigure<
     { label: string; awarded: Lovelace; returned: Lovelace }[]
   >;
-  releases: AvailableFigure<{ label: string; amount: Lovelace }[]>;
+  releases: AvailableFigure<
+    { label: string; amount: Lovelace; withdrawn: boolean }[]
+  >;
   plannedSplit: AvailableFigure<{ label: string; amount: Lovelace }[]>;
 };
 
