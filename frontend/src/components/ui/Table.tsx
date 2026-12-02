@@ -116,6 +116,8 @@ export function Table<Row>({
   onSortChange,
   'data-preview-row': previewRow,
   density = 'default',
+  tableFrom = 'md',
+  cardColumns = 1,
   getRowTestId,
   getRowClassName,
   renderCard,
@@ -123,7 +125,12 @@ export function Table<Row>({
   const listLabel = useId();
   return (
     <>
-      <div className="rounded-medium border-border-subtle bg-surface-raised hidden overflow-hidden border md:block">
+      <div
+        className={cx(
+          'rounded-medium border-border-subtle bg-surface-raised hidden overflow-hidden border',
+          tableFrom === 'lg' ? 'lg:block' : 'md:block',
+        )}
+      >
         <table className="w-full table-fixed border-collapse">
           <caption className="sr-only">{caption}</caption>
           <thead className="bg-surface-sunken">
@@ -175,7 +182,14 @@ export function Table<Row>({
       <span id={listLabel} hidden>
         {caption}
       </span>
-      <ul aria-labelledby={listLabel} className="flex flex-col gap-3 md:hidden">
+      <ul
+        aria-labelledby={listLabel}
+        className={cx(
+          'grid grid-cols-1 gap-3',
+          tableFrom === 'lg' ? 'lg:hidden' : 'md:hidden',
+          cardColumns === 2 && 'md:grid-cols-2',
+        )}
+      >
         {rows.map((row) => (
           <li
             key={getRowKey(row)}
