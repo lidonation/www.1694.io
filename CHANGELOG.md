@@ -12,6 +12,8 @@ changes.
 
 ### Added
 
+- Add a read-only Notes Preview verifier and retain bounded local API/browser evidence (#355). The live real-wallet matrix, native screen-reader/browser acceptance and deployed upload/storage checks remain unverified; this is not release acceptance.
+
 - Move budget proposal pages to `/cardano-governance-proposals`, retain old bookmarks through permanent locale/query-preserving redirects, and add honest noindex placeholders for on-chain actions, MBOs/groups and Cardano entities (#374).
 - Serve a single governance action record with canonical identity, dated lifecycle, voting-body tallies, treasury evidence, curated off-chain origin, anchor status, and sync freshness (#414).
 - Store Cardano treasury pots and flows by closed epoch, with transaction input addresses, forfeited deposits, and explicit completeness and freshness from a read-only db-sync source (#476).
