@@ -16,8 +16,9 @@ The repository changes are generic verification support only:
   fixture and session cookies injected through environment variables. It never
   follows redirects or prints note contents/cookies. Missing prerequisites remain
   blocked and produce a nonzero exit; it cannot grant overall product acceptance.
-- Eight self-tests, including positive role matrices and seeded failures for
-  disclosure, duplicate pages, inconsistent aggregates and unavailable answers.
+- Nine self-tests, including positive role matrices, a feed longer than 100
+  pages, and seeded failures for disclosure, duplicate pages, inconsistent
+  aggregates and unavailable answers, each tied to the check it must fail.
 - Repair of the authored-Markdown browser regression for the current note and
   response contracts, preserving heading, link and unverified-image assertions.
 - An explicit unavailable governance-participation fixture for deletion tests;
@@ -45,6 +46,9 @@ values; never paste credentials into a report or commit a fixture from a live
 account. The implementation and self-tests define the synthetic input contract.
 
 The verifier exits 1 on failed or blocked observations, 2 on invalid configuration.
+A failed check carries a payload-free `reason`: `unexpected response`, `Deadline
+exceeded`, `Expected JSON`, `Response too large`, a network error code, or
+`request failed`. It never includes URLs, bodies, cookies or assertion values.
 It always reports overall acceptance as false: read checks cannot approve writes,
 native assistive technology or real-wallet journeys. It is not an automatic CI
 or deployment gate and makes no live-state inference from local mocks.
