@@ -1,8 +1,12 @@
 'use client';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Field, FieldLabel, FieldDescription } from '@ui-sdk/react/field';
 import { Textarea } from '@ui-sdk/react/textarea';
+import { FileInputDropzone } from '@ui-sdk/react/file-input';
+import { sessionGeneration } from '@/auth/sessionState';
+import { ComposerImageUpload } from '@/components/molecules/ComposerImageUpload';
+import { uploadNoteResponseImage } from '@/services/requests/uploadNoteResponseImage';
 import { Button } from '@/components/ui/Button';
 import { cx, inputBase } from '@/components/ui/classes';
 import UserMarkdown from '@/components/atoms/UserMarkdown';
@@ -13,29 +17,37 @@ import {
 } from '@/services/requests/noteInteractions';
 import type { UploadReceipt } from '../../../../../backend/src/attachment/upload-contract';
 
-export function ResponseComposer({
-  noteId,
-  replyTo,
-  onSent,
-  onCancel,
-  pendingUploads = [],
-  imageAction,
-}: {
+type Props = {
   noteId: number;
   replyTo?: number;
   onSent: () => void;
   onCancel?: () => void;
-  pendingUploads?: readonly UploadReceipt[];
-  imageAction?: ReactNode;
-}) {
-  const t = useTranslations('noteResponses');
-  const key = useAccountDraftKey()(
-    `note-response:${noteId}:${replyTo ?? 'root'}`,
+};
+
+export function ResponseComposer(props: Props) {
+  const scope = `note-response:${props.noteId}:${props.replyTo ?? 'root'}`;
+  const draftKey = useAccountDraftKey()(scope);
+  return (
+    <ResponseDraft
+      key={`${sessionGeneration()}:${draftKey ?? scope}`}
+      {...props}
+      draftKey={draftKey}
+    />
   );
+}
+
+function ResponseDraft({
+  noteId,
+  replyTo,
+  onSent,
+  onCancel,
+  draftKey,
+}: Props & { draftKey: string | null }) {
+  const t = useTranslations('noteResponses');
   const [text, setText] = useState(() => {
     try {
-      return key && typeof window !== 'undefined'
-        ? (sessionStorage.getItem(key) ?? '')
+      return draftKey && typeof window !== 'undefined'
+        ? (sessionStorage.getItem(draftKey) ?? '')
         : '';
     } catch {
       return '';
@@ -44,24 +56,50 @@ export function ResponseComposer({
   const [preview, setPreview] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<'sendFailed' | 'tooLong' | null>(null);
+  const [uploads, setUploads] = useState<UploadReceipt[]>([]);
   const busy = useRef(false);
   const alive = useRef(true);
   const box = useRef<HTMLTextAreaElement>(null);
+  const imageCaret = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    const field = box.current;
+    if (!field || imageCaret.current === null) return;
+    field.setSelectionRange(imageCaret.current, imageCaret.current);
+    imageCaret.current = null;
+    const active = field.ownerDocument.activeElement;
+    if (
+      !preview &&
+      (active === field.ownerDocument.body ||
+        (active?.closest('form') === field.form &&
+          active?.matches('[data-slot="file-input-trigger"]')))
+    )
+      field.focus();
+  }, [text, preview]);
   useEffect(() => {
     alive.current = true;
     return () => {
       alive.current = false;
     };
-  }, [key]);
+  }, []);
   const change = (value: string) => {
     setText(value);
     try {
-      if (key) sessionStorage.setItem(key, value);
+      if (draftKey) sessionStorage.setItem(draftKey, value);
     } catch {
       /* Keep the live draft when storage is unavailable. */
     }
   };
-  const send = async () => {
+  const insertImage = (receipt: UploadReceipt) => {
+    const field = box.current;
+    if (!field) return;
+    const { value, selectionStart } = field;
+    imageCaret.current = selectionStart + 2;
+    change(
+      `${value.slice(0, selectionStart)}![](${receipt.url})${value.slice(selectionStart)}`,
+    );
+    setUploads((previous) => [...previous, receipt]);
+  };
+  const send = async (clearImageFeedback: () => void) => {
     if (busy.current || !text.trim()) return;
     busy.current = true;
     setPending(true);
@@ -73,13 +111,15 @@ export function ResponseComposer({
         text,
       );
       try {
-        if (key) sessionStorage.removeItem(key);
+        if (draftKey) sessionStorage.removeItem(draftKey);
       } catch {
         /* Successful sends must not depend on device storage. */
       }
       if (alive.current) {
         setText('');
         setPreview(false);
+        setUploads([]);
+        clearImageFeedback();
         onSent();
       }
     } catch (error) {
@@ -97,71 +137,112 @@ export function ResponseComposer({
     }
   };
   return (
-    <form
-      className="space-y-3"
-      onSubmit={(event) => {
-        event.preventDefault();
-        void send();
-      }}
+    <ComposerImageUpload
+      context="response"
+      upload={(file, signal) => uploadNoteResponseImage(noteId, file, signal)}
+      onUploaded={insertImage}
+      disabled={pending}
     >
-      {preview ? (
-        <section
-          aria-label={t('previewTitle')}
-          className="border-border-control bg-surface-raised rounded-medium border p-4"
-          translate="no"
+      {({ descriptionId, picker, feedback, uploading, clearFeedback }) => (
+        <form
+          className="space-y-3"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (!uploading) void send(clearFeedback);
+          }}
         >
-          <UserMarkdown source={text} uploads={pendingUploads} />
-        </section>
-      ) : (
-        <Field disabled={pending} className="space-y-2">
-          <FieldLabel className="type-label">
-            {t(replyTo ? 'replyWrite' : 'write')}
-          </FieldLabel>
-          <Textarea
-            ref={box}
-            value={text}
-            onValueChange={change}
-            rows={5}
-            disabled={pending}
-            className={cx(inputBase, 'rounded-medium h-auto min-h-32 p-3')}
-          />
-          <FieldDescription className="type-body-small text-text-secondary">
-            {t('hint')} {t('privacy')}
-          </FieldDescription>
-        </Field>
-      )}
-      <div aria-live="polite" className="type-body-small text-status-danger">
-        {error ? t(error) : null}
-      </div>
-      <div className="flex min-w-0 flex-wrap items-center gap-3">
-        <Button
-          type="submit"
-          disabled={!text.trim()}
-          pending={pending}
-          pendingLabel={t('sending')}
-          data-agent-confirm={t('send')}
-        >
-          {t(error ? 'retry' : 'send')}
-        </Button>
-        {!!text.trim() && (
-          <Button
-            variant="secondary"
-            disabled={pending}
-            onClick={() => {
-              setPreview((value) => !value);
-              if (preview) requestAnimationFrame(() => box.current?.focus());
-            }}
+          <Field disabled={pending} className="space-y-2">
+            {preview ? (
+              <section
+                aria-label={t('previewTitle')}
+                className="border-border-control bg-surface-raised rounded-medium border p-4"
+                translate="no"
+              >
+                <UserMarkdown source={text} uploads={uploads} />
+              </section>
+            ) : (
+              <FieldLabel className="type-label">
+                {t(replyTo ? 'replyWrite' : 'write')}
+              </FieldLabel>
+            )}
+            <div>
+              <FileInputDropzone hidden={preview}>
+                <Textarea
+                  ref={box}
+                  render={(props) => (
+                    <textarea
+                      {...props}
+                      aria-describedby={[
+                        descriptionId,
+                        props['aria-describedby'],
+                      ]
+                        .filter(Boolean)
+                        .join(' ')}
+                    />
+                  )}
+                  value={text}
+                  onValueChange={change}
+                  rows={5}
+                  disabled={pending}
+                  className={cx(
+                    inputBase,
+                    'rounded-medium h-auto min-h-32 p-3',
+                  )}
+                />
+              </FileInputDropzone>
+              {feedback}
+            </div>
+            {!preview && (
+              <FieldDescription className="type-body-small text-text-secondary">
+                {t('hint', { addImage: t('addImage') })} {t('privacy')}
+              </FieldDescription>
+            )}
+          </Field>
+          <div
+            aria-live="polite"
+            className="type-body-small text-status-danger"
           >
-            {t(preview ? 'edit' : 'preview')}
-          </Button>
-        )}
-        {imageAction}
-        {onCancel && (
-          <Button variant="text" disabled={pending} onClick={onCancel}>
-            {t('cancelReply')}
-          </Button>
-        )}
-      </div>
-    </form>
+            {error ? t(error) : null}
+          </div>
+          <div className="gap-space-3 flex min-w-0 flex-wrap items-center">
+            <Button
+              type="submit"
+              disabled={!text.trim() || uploading}
+              pending={pending}
+              pendingLabel={t('sending')}
+              data-agent-confirm={t('send')}
+            >
+              {t(error ? 'retry' : 'send')}
+            </Button>
+            <div
+              className={cx(
+                'gap-x-space-1 flex min-w-0 flex-wrap items-center',
+                replyTo ? 'basis-full' : 'tablet:basis-auto basis-full',
+              )}
+            >
+              {!!text.trim() && (
+                <Button
+                  variant="text"
+                  disabled={pending}
+                  onClick={() => {
+                    setPreview((value) => !value);
+                    if (preview)
+                      requestAnimationFrame(() => box.current?.focus());
+                  }}
+                >
+                  {t(preview ? 'edit' : 'preview')}
+                </Button>
+              )}
+              {(!preview || uploading) && picker}
+              {onCancel && (
+                <Button variant="text" disabled={pending} onClick={onCancel}>
+                  {t('cancelReply')}
+                </Button>
+              )}
+            </div>
+          </div>
+        </form>
+      )}
+    </ComposerImageUpload>
   );
 }

@@ -63,6 +63,7 @@ test.each([
   'circle-check',
   'circle-x',
   'heart',
+  'image',
   'info',
   'loader-circle',
   'lock',
