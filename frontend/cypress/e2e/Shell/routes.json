@@ -1,9 +1,12 @@
 [
   "[...rest]/page.tsx",
   "analytics/page.tsx",
+  "cardano-funded-entities/page.tsx",
+  "cardano-governance-actions/page.tsx",
   "cardano-governance-proposals/[id]/page.tsx",
   "cardano-governance-proposals/page.tsx",
   "cardano-governance-pulse/page.tsx",
+  "cardano-mbos-groups/page.tsx",
   "dreps/[drepid]/delegators/page.tsx",
   "dreps/[drepid]/notes/[noteid]/page.tsx",
   "dreps/[drepid]/notes/page.tsx",

@@ -1,6 +1,9 @@
 // Keep in step with production pages; bareRoutes.test.ts checks filesystem parity.
 export const bareRoutePatterns = [
   '/analytics',
+  '/cardano-governance-actions',
+  '/cardano-mbos-groups',
+  '/cardano-funded-entities',
   '/cardano-governance-pulse',
   '/dreps',
   '/dreps/[drepid]',

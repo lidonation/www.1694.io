@@ -255,7 +255,10 @@
     "home": "Zur Startseite",
     "analytics": "Diagramme zu den Zahlen des Governance-Ausblicks.",
     "pulse": "Der vollständige Aktivitätsverlauf: Abstimmungen, Notizen und Delegationen.",
-    "constitution": "Die geltende Verfassung, ihre Geschichte und ihre Leitplanken."
+    "constitution": "Die geltende Verfassung, ihre Geschichte und ihre Leitplanken.",
+    "onChain": "Die Seite zu Governance-Aktionen wird derzeit gestaltet.",
+    "mbos": "Die Seite zu MBOs und Gruppen wird derzeit gestaltet.",
+    "entities": "Die Seite zu Cardano-Organisationen wird derzeit gestaltet."
   },
   "cipReader": {
     "home": "Startseite",

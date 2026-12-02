@@ -47,6 +47,19 @@ describe('Proposal detail honest error (227)', () => {
     assertNoBrokenValues();
   });
 
+  it('an old bookmarked detail opens the same proposal at the new address', () => {
+    cy.intercept('GET', proposalUrl, { statusCode: 503, body: {} });
+    cy.intercept('GET', pollUrl, { statusCode: 503, body: {} });
+    cy.visit('/en/proposals/20');
+    cy.location('pathname').should(
+      'equal',
+      '/en/cardano-governance-proposals/20',
+    );
+    cy.contains('Proposal details are currently unavailable').should(
+      'be.visible',
+    );
+  });
+
   it('shows poll unavailable note when only the poll fails', () => {
     cy.intercept(
       { method: 'GET', url: proposalUrl },

@@ -55,5 +55,80 @@ risk is unknown, not low. Direct source-reference review supplements it.
 
 ## Verification
 
-Pending. No remote CI, deployment, merge or native accessibility acceptance
-is claimed. No remote manual job will be triggered by this task.
+Local verification is complete as detailed below. No remote CI, deployment,
+merge or native accessibility acceptance is claimed. No remote manual job will be triggered by this task.
+
+## Implementation and evidence
+
+R1–R3/R5: `d2efb0b1` moves the list byte-for-byte to `content.tsx`, adds
+server metadata wrappers, moves the existing detail page to `[id]` and updates
+only its parameter alias and breadcrumb addresses. ProposalCard's ordinary and
+copied links retain locale. There was no list layout left to move.
+
+The proxy handles only the exact old list and one-segment detail, before locale
+selection. It returns 308 for GET and HEAD and preserves all query values,
+including repeated keys. The live Next/Cypress request stack normalizes encoding
+(spaces may use `+` instead of `%20`) and groups repeated keys; byte-for-byte
+encoding/order is not the contract. The production assertion compares decoded
+key/value multisets while preserving repeated values, not a collapsed object.
+A config-redirect experiment was discarded because its testing helper collapsed
+repeated values; no configuration experiment remains in this diff.
+
+R4 reuses the established ComingLater component and metadata helper. Titles use
+the existing navigation names (On chain / MBOs & Groups / Cardano Entities);
+new six-language draft sentences explicitly say each subject is being designed.
+No on-chain action detail or votes placeholder is created. The original shared
+heading, badge, spacing, breadcrumb and home-action presentation is unchanged.
+
+### Local verification
+
+Runtime: Node 26.13.1, pnpm 12.21.0, lockfile frozen; no dependency changes.
+All frontend Vitest tests pass: **2,996**, zero failures/skips (six workers).
+`pnpm format`, `pnpm lint`, `pnpm typecheck` (app and Cypress), and `pnpm build`
+pass. Lint retains pre-existing warnings outside the changed files; changed
+migration/runtime files have no lint warnings. Existing test-library/translation
+baseline diagnostics remain warnings, not skipped assertions.
+
+Production Chrome for Testing 158, no retries: **24/24** Cypress tests pass:
+14 route/placeholder tests, seven existing cycle-list journeys, three detail
+error/bookmark journeys. The HTTP matrix covers bare plus six locales, old
+list/detail, GET/HEAD, all six historic query keys and repeated categories,
+one-hop 308, direct 200 canonical destinations, all three placeholder families
+and real unknown-route 404s. Twelve placeholder renders cover three pages ×
+375/1280 px × light/dark, with real fonts, no horizontal overflow, named focused
+home actions and axe on main including colour contrast. Six existing list
+screenshots cover 375/768/1280 px in both themes. Unit coverage also checks all
+18 localized placeholder combinations. Screenshots are evidence of rendering,
+not Penpot pixel-parity or native-screen-reader sign-off. Neither a real live
+bookmark/data request nor native-speaker approval is claimed.
+
+Reproduce from `frontend/` (Node 26.13.1, pnpm 12.21.0):
+
+```sh
+pnpm install --frozen-lockfile
+pnpm format && pnpm lint && pnpm typecheck
+pnpm test --maxWorkers=6
+NEXT_TELEMETRY_DISABLED=1 NODE_OPTIONS=--max-old-space-size=6144 \
+NEXT_PUBLIC_NETWORK_ID=0 NEXT_PUBLIC_NETWORK_MODE=testnet \
+NEXT_PUBLIC_BASE_URL_API=http://127.0.0.1:19450 \
+NEXT_PUBLIC_BASE_URL_GOVTOOL_API=https://be.preview.gov.tools \
+NEXT_PUBLIC_IPFS_GATEWAY=https://ipfs.io \
+NEXT_PUBLIC_PDF_BASE_URL=https://pdf.example.invalid pnpm build
+CYPRESS_BROWSER=/path/to/chrome pnpm test:proposal-routes
+```
+
+The focused browser runner requires that loopback-API production build (do not
+reuse a build pointing at a live API), starts its own standalone server on
+19451, uses the existing Cypress fixtures/intercepts, disables retries, and
+stops only its own server. Tests are automatically included by the existing
+Cypress inventory, without CI changes. Backend/queue code is untouched, so their
+suites and the unrelated full browser inventory were not run for this migration.
+
+GitNexus's pre-commit `detect_changes` cannot inspect the isolated scratch clone:
+its server owns a different repository root and rejects this clone as a foreign
+worktree. This is a tooling limitation, not a clean graph result. Manual full
+diff/call-site review and the route filesystem/browser matrices replace it here.
+Remote CI remains not checked. No manual jobs need running to review the MR.
+Existing release jobs `app-preview`, `production`, and optional
+`weblate_screenshots` remain human-operated and untouched; no new rollout step,
+environment variable, migration, seed or deployment requirement is introduced.
