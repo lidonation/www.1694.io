@@ -204,6 +204,7 @@ export function NoteReading({
           {actions && (
             <div className="lg:hidden">
               <NoteOwnerActions
+                mobile
                 drepId={author.id}
                 noteId={note.id}
                 title={note.title}

@@ -9,6 +9,8 @@ import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, expect, test, vi } from 'vitest';
 import { NoteOwnerActions } from '@/components/dreps/notes/NoteOwnerActions';
 import { NoteList } from '@/components/dreps/notes/ProfileNotesTab';
+import { NoteReading } from '@/components/dreps/notes/NoteReading';
+import noteDetail from '../../../messages/note-detail.en.json';
 import en from '../../../messages/en.json';
 import profileNotes from '../../../messages/profile-notes.en.json';
 import { noteCard } from '../fixtures/profileNotes';
@@ -119,4 +121,43 @@ test('private-note rationale control warns that the rationale is public but the 
   expect(
     screen.getByText(/even when it is made from a note only you can see/),
   ).toBeVisible();
+});
+test('the reading page offers one rationale chooser; the phone header copy is Edit only', () => {
+  render(
+    <NextIntlClientProvider
+      locale="en"
+      timeZone="UTC"
+      messages={{ ...en, profileNotes, noteDetail }}
+    >
+      <NoteReading
+        author={{ id: 'drep1author', profileId: 7, name: 'Ada Lovelace' }}
+        note={{
+          id: 8,
+          author: { drepId: 7, voterId: 'drep1author' },
+          title: 'Treasury',
+          content: 'Private reasoning.',
+          language: 'en',
+          createdAt: '2026-11-20T00:00:00.000Z',
+          editedAt: null,
+          visibility: 'myself',
+          tag: [],
+          links: [],
+          uploads: [],
+        }}
+        actions={
+          <NoteOwnerActions
+            panel
+            drepId="drep1author"
+            noteId={8}
+            title="Treasury"
+            sharing="myself"
+          />
+        }
+      />
+    </NextIntlClientProvider>,
+  );
+  expect(
+    screen.getAllByRole('button', { name: 'Use as vote rationale: Treasury' }),
+  ).toHaveLength(1);
+  expect(screen.getAllByRole('link', { name: 'Edit note' })).toHaveLength(2);
 });
