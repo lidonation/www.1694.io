@@ -1,0 +1,134 @@
+import {
+  fixtureDRep as drep,
+  stubDRepSession,
+} from '../../support/accountFixtures';
+import type { CardanoBrowserWallet } from '@/models/wallet';
+
+const api = () => Cypress.expose('backendUrl');
+function reads() {
+  cy.intercept('GET', '**/auth/oauth/providers*', []);
+  cy.intercept('GET', '**/voters/*/delegation', {});
+  cy.intercept('GET', '**/misc/stake-addr/*/payment', []);
+  cy.intercept('GET', '**/dreps/verify-ownership*', { result: true });
+  cy.intercept('GET', '**/dreps/*/claimed-profiles', (req) => {
+    const voter = decodeURIComponent(
+      new URL(req.url).pathname.split('/').at(-2)!,
+    );
+    req.reply([{ claimedDRepBech32: voter }]);
+  });
+}
+function browserWallet(win: Cypress.AUTWindow) {
+  win.cardano = {
+    eternl: {
+      name: 'Eternl',
+      apiVersion: '1.0.0',
+      supportedExtensions: [{ cip: 95 }],
+      icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg"/>',
+      isEnabled: async () => false,
+      enable: async () => ({
+        getNetworkId: async () => 0,
+        getBalance: async () => '1a000f4240',
+        getChangeAddress: async () => `60${'00'.repeat(28)}`,
+        getRewardAddresses: async () => [`e0${'11'.repeat(28)}`],
+        signData: async () => ({
+          signature: 'fixture-signature',
+          key: 'fixture-key',
+        }),
+        cip95: {
+          getPubDRepKey: async () => '11'.repeat(32),
+          getRegisteredPubStakeKeys: async () => [],
+          getUnregisteredPubStakeKeys: async () => [],
+        },
+      }),
+    } as unknown as CardanoBrowserWallet,
+  };
+}
+function fill() {
+  cy.get('#note-title')
+    .should('be.enabled')
+    .clear()
+    .type('An interrupted draft');
+  cy.get('#note-text')
+    .clear()
+    .type('Keep this unpublished note through sign-in.');
+  cy.contains('label', 'Delegators only').click();
+}
+for (const width of [375, 1280]) {
+  it(`restores after reload and discards only this browser draft at ${width}px`, () => {
+    cy.viewport(width, 900);
+    stubDRepSession();
+    reads();
+    cy.visit('/en/dreps/workflow/notes/new');
+    fill();
+    cy.get('header a[href="/en"]').first().click();
+    cy.get('[role=alertdialog]').should(
+      'contain.text',
+      'so you can carry on later',
+    );
+    cy.contains('button', 'Keep writing').click();
+    cy.reload();
+    cy.contains('[role=status]', 'Draft restored.').should('be.visible');
+    cy.get('#note-title').should('have.value', 'An interrupted draft');
+    cy.contains("They are lost if this browser's site data is cleared.").should(
+      'be.visible',
+    );
+    cy.contains('button', 'Discard this draft').click();
+    cy.get('#note-title').should('have.value', '');
+    cy.reload();
+    cy.get('#note-title').should('be.enabled').and('have.value', '');
+    cy.contains('Draft restored.').should('not.exist');
+  });
+  it(`401, same-wallet sign-in and sharing recovery at ${width}px`, () => {
+    cy.viewport(width, 900);
+    reads();
+    cy.intercept('GET', '**/auth/session', { statusCode: 401, body: {} });
+    cy.intercept('GET', '**/dreps/*/profile-data', { isDrep: true });
+    cy.intercept('GET', '**/dreps/*/is-registered', { registered: true });
+    cy.intercept('POST', '**/auth/logout', { success: true });
+    cy.intercept('POST', '**/auth/login', (req) =>
+      req.reply({
+        session: {
+          stakeKey: req.body.stakeKey ?? 'fixture-stake',
+          loginMethod: 'hot_wallet',
+          expiresAt: '2099-01-01',
+        },
+      }),
+    ).as('login');
+    cy.intercept('POST', `${api()}/notes/new`, {
+      statusCode: 401,
+      body: {},
+    }).as('expired');
+    cy.visit('/en/dreps/workflow/notes/new', { onBeforeLoad: browserWallet });
+    cy.contains('button', 'Sign in', { timeout: 60000 }).click();
+    cy.contains('button', 'Eternl').click();
+    cy.wait('@login');
+    fill();
+    // Opening the leave dialog confirms the last IndexedDB transaction completed.
+    cy.get('header a[href="/en"]').first().click();
+    cy.get('[role=alertdialog]').should(
+      'contain.text',
+      'so you can carry on later',
+    );
+    cy.contains('button', 'Keep writing').click();
+    cy.contains('button', 'Publish note').click();
+    cy.wait('@expired');
+    cy.contains('h2', 'Your session has ended').should('be.visible');
+    cy.get('[role=dialog]')
+      .should('contain.text', 'with its sharing choice')
+      .and('contain.text', 'need to be added again');
+    cy.contains('button', 'Sign in again').click();
+    cy.contains('button', 'Eternl').click();
+    cy.wait('@login');
+    cy.get('#note-title')
+      .should('be.enabled')
+      .and('have.value', 'An interrupted draft');
+    cy.get('#note-text').should(
+      'have.value',
+      'Keep this unpublished note through sign-in.',
+    );
+    cy.contains('label', 'Delegators only')
+      .find('[role=radio]')
+      .should('have.attr', 'aria-checked', 'true');
+    cy.contains('[role=status]', 'Draft restored.').should('be.visible');
+  });
+}

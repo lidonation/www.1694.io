@@ -20,6 +20,9 @@ import {
   AlertDialogTitle,
 } from '@ui-sdk/react/alert-dialog';
 import { useTranslations } from 'next-intl';
+import { Textarea } from '@ui-sdk/react/textarea';
+import { noteDraftText as nt, noteLeaveMessage } from '@/lib/noteDraftMessages';
+import type { NoteLeaveDetails } from '@/lib/noteDraft.types';
 import { Button } from '@/components/ui/Button';
 import { watchNavigationHistory } from '@/lib/navigationHistory';
 import type {
@@ -37,9 +40,14 @@ export function UnsavedChangesProvider({ children }: { children: ReactNode }) {
   const [hasGuards, setHasGuards] = useState(false);
   const editor = useRef<HTMLElement | null>(null);
   const suppressUnload = useRef(false);
-  const pendingRef = useRef<{ proceed: () => void; work: UnsavedWork } | null>(
-    null,
+  const [copyState, setCopyState] = useState<'none' | 'copied' | 'failed'>(
+    'none',
   );
+  const pendingRef = useRef<{
+    proceed: () => void;
+    work: UnsavedWork;
+    noteDraft?: NoteLeaveDetails;
+  } | null>(null);
   const [pending, setPending] = useState<typeof pendingRef.current>(null);
   const t = useTranslations('unsavedChanges');
   const blockingGuard = useCallback(
@@ -56,7 +64,12 @@ export function UnsavedChangesProvider({ children }: { children: ReactNode }) {
         return;
       }
       if (pendingRef.current) return;
-      const next = { proceed, work: guard.work() };
+      const next = {
+        proceed,
+        work: guard.work(),
+        noteDraft: guard.noteDraft?.(),
+      };
+      setCopyState('none');
       pendingRef.current = next;
       setPending(next);
     },
@@ -181,6 +194,13 @@ export function UnsavedChangesProvider({ children }: { children: ReactNode }) {
     setPending(null);
     if (leave) next?.proceed();
   };
+  const descriptionKey =
+    pending?.work === 'profile' ? 'profileDescription' : 'noteDescription';
+  const noteDraft = pending?.noteDraft;
+  const titleKey = noteDraft?.edit ? 'editLeaveTitle' : 'leaveTitle';
+  const noteTitle = noteDraft ? nt(titleKey) : null;
+  const keepKey = noteDraft?.edit ? 'keepEditing' : 'keepWriting';
+  const noteKeep = noteDraft ? nt(keepKey) : null;
   return (
     <UnsavedChangesContext.Provider value={registry}>
       <AppRouterContext.Provider value={hasGuards ? guardedRouter : router}>
@@ -200,18 +220,47 @@ export function UnsavedChangesProvider({ children }: { children: ReactNode }) {
               className="rounded-large border-border-subtle bg-surface-raised text-text-primary fixed inset-0 m-auto h-fit max-h-[calc(100dvh-32px)] w-[calc(100%-32px)] max-w-120 overflow-y-auto border p-6"
             >
               <AlertDialogTitle className="type-title-sm">
-                {t('title')}
+                {noteTitle ?? t('title')}
               </AlertDialogTitle>
               <AlertDialogDescription className="type-body mt-3">
-                {t(
-                  pending?.work === 'profile'
-                    ? 'profileDescription'
-                    : 'noteDescription',
-                )}
+                {noteDraft
+                  ? noteLeaveMessage(noteDraft.edit, noteDraft.saved)
+                  : t(descriptionKey)}
               </AlertDialogDescription>
+              {noteDraft && !noteDraft.saved && (
+                <div className="mt-3 space-y-3">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={async () => {
+                      try {
+                        await navigator.clipboard.writeText(noteDraft.copy());
+                        setCopyState('copied');
+                      } catch {
+                        setCopyState('failed');
+                      }
+                    }}
+                  >
+                    {nt('copy')}
+                  </Button>
+                  {copyState !== 'none' && (
+                    <p role="status">
+                      {nt(copyState === 'copied' ? 'copied' : 'copyFailed')}
+                    </p>
+                  )}
+                  {copyState === 'failed' && (
+                    <Textarea
+                      aria-label={nt('copyLabel')}
+                      readOnly
+                      value={noteDraft.copy()}
+                      className="border-border-subtle min-h-32 w-full rounded border p-3"
+                    />
+                  )}
+                </div>
+              )}
               <div className="mt-5 flex flex-wrap gap-3">
                 <AlertDialogClose
-                  render={<Button>{t('keepEditing')}</Button>}
+                  render={<Button>{noteKeep ?? t('keepEditing')}</Button>}
                 />
                 <Button
                   variant="text"

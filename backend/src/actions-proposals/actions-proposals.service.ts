@@ -1,3 +1,4 @@
+import { CycleProposalsService } from './cycle-proposals.service';
 import { BudgetInteractionService } from './budget-interaction.service';
 import type { Signature } from '../entities/signatures.entity';
 import type {
@@ -29,15 +30,14 @@ type UpstreamError = {
 @Injectable()
 export class ActionsProposalsService {
   private readonly BASE_URL: string;
-  private readonly CX_BASE_URL: string;
 
   constructor(
     private configService: ConfigService,
     private httpService: HttpService,
     @Optional() private readonly budget?: BudgetInteractionService,
+    @Optional() private readonly lists?: CycleProposalsService,
   ) {
     this.BASE_URL = this.configService.get<string>('PDF_BASE_URL') || '';
-    this.CX_BASE_URL = this.configService.get<string>('METRICS_BASE_URL') || '';
   }
 
   private readonly logger = new Logger(ActionsProposalsService.name);
@@ -64,124 +64,20 @@ export class ActionsProposalsService {
       throw new BadGatewayException(`${context} upstream error`);
     throw new ServiceUnavailableException(`${context} unavailable`);
   }
-  async findAll({
-    page = 1,
-    pageSize = 12,
-    search = '',
-    sortBy = 'updatedAt',
-    sortOrder = 'desc',
-    category = [],
-    committee = [],
-  }: {
-    page?: number;
-    pageSize?: number;
-    search?: string;
-    sortBy?: string;
-    sortOrder?: 'asc' | 'desc';
-    category?: string | string[];
-    committee?: string | string[];
-  }): Promise<any> {
-    try {
-      let backendSortField = 'updatedAt';
-      switch (sortBy) {
-        case 'budget':
-          backendSortField = 'adaAmount';
-          break;
-        case 'alphabetical':
-          backendSortField = 'proposalName';
-          break;
-        case 'lastModified':
-          backendSortField = 'updatedAt';
-          break;
-        case 'conversationRate':
-          backendSortField = 'commentsCount';
-          break;
-        default:
-          backendSortField = 'updatedAt';
-      }
-
-      if (!this.CX_BASE_URL)
-        throw new ServiceUnavailableException(
-          'Budget proposals upstream is not configured (METRICS_BASE_URL unset)',
-        );
-      const url = `${this.CX_BASE_URL}/cardano/budget-proposals`;
-      const sanitizedSearch = search ? search.replace(/'/g, "''") : '';
-
-      const params: any = {
-        s: sanitizedSearch,
-        page,
-        limit: pageSize,
-        sortBy: backendSortField,
-        sortOrder,
-        category,
-        committee,
-      };
-      const { data } = await firstValueFrom(
-        this.httpService.get(url, { params }).pipe(
-          catchError((error) => {
-            console.error(
-              'Error fetching filtered proposals:',
-              error?.response?.data || error,
-            );
-            throw error;
-          }),
-        ),
-      );
-
-      return data;
-    } catch (error) {
-      console.error(
-        'Error fetching proposals:',
-        error?.response?.data || error,
-      );
-      throw error;
-    }
+  findAll(query: Record<string, unknown>) {
+    if (!this.lists)
+      throw new ServiceUnavailableException('Cycle list service unavailable.');
+    return this.lists.findAll(query);
   }
-  async getDatasetFreshness(thresholdDays = 90): Promise<{
-    newestUpdatedAt: string | null;
-    ageDays: number | null;
-    stale: boolean;
-    thresholdDays: number;
-  }> {
-    if (!this.CX_BASE_URL)
-      throw new ServiceUnavailableException(
-        'Budget proposals upstream is not configured (METRICS_BASE_URL unset)',
-      );
-    const url = `${this.CX_BASE_URL}/cardano/budget-proposals`;
-    try {
-      const { data } = await firstValueFrom(
-        this.httpService.get(url, {
-          params: { page: 1, limit: 1, sortBy: 'updatedAt', sortOrder: 'desc' },
-        }),
-      );
-      const rows = Array.isArray(data?.data) ? data.data : [];
-      const newestUpdatedAt: string | null =
-        rows.length > 0 && rows[0]?.updatedAt
-          ? String(rows[0].updatedAt)
-          : null;
-      if (!newestUpdatedAt)
-        return { newestUpdatedAt, ageDays: null, stale: true, thresholdDays };
-      const ageMs = Date.now() - new Date(newestUpdatedAt).getTime();
-      if (!Number.isFinite(ageMs))
-        return {
-          newestUpdatedAt: null,
-          ageDays: null,
-          stale: true,
-          thresholdDays,
-        };
-      const ageDays = Math.max(0, Math.floor(ageMs / 86400000));
-      return {
-        newestUpdatedAt,
-        ageDays,
-        stale: ageMs > thresholdDays * 86400000,
-        thresholdDays,
-      };
-    } catch (error) {
-      if (error instanceof ServiceUnavailableException) throw error;
-      throw new ServiceUnavailableException(
-        'Budget proposals upstream unavailable',
-      );
-    }
+  getDatasetFreshness(query: Record<string, unknown> = {}) {
+    if (!this.lists)
+      throw new ServiceUnavailableException('Cycle list service unavailable.');
+    return this.lists.getFreshness(query);
+  }
+  download(query: Record<string, unknown>) {
+    if (!this.lists)
+      throw new ServiceUnavailableException('Cycle list service unavailable.');
+    return this.lists.download(query);
   }
   async findOne(id: string): Promise<any> {
     try {

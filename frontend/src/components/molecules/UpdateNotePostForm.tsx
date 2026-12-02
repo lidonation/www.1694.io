@@ -12,6 +12,7 @@ const UpdateNotePostForm = ({
   createdAt,
   isLoading,
   isDisabled,
+  draftStatus,
 }) => {
   return (
     <div className="mt-3 flex flex-col gap-3">
@@ -45,6 +46,7 @@ const UpdateNotePostForm = ({
         errors={errors}
         isDisabled={isDisabled}
       />
+      {draftStatus}
       <PostSubmitArea
         isUpdating={true}
         noteCreatedAt={createdAt}

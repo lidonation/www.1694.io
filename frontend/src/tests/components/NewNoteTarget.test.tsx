@@ -31,7 +31,14 @@ const state = vi.hoisted(() => ({
   ownership: 'owner-claimed',
   submit: vi.fn(),
   push: vi.fn(),
-  draft: vi.fn((..._args: unknown[]) => vi.fn()),
+  draft: vi.fn((..._args: unknown[]) => ({
+    ready: true,
+    state: 'none',
+    restoredAt: null,
+    clear: async () => true,
+    discard: async () => {},
+    leaveDetails: () => ({ edit: false, saved: true, copy: () => '' }),
+  })),
   requestSignIn: vi.fn(),
 }));
 vi.mock('@/context/authContext', () => ({
@@ -72,8 +79,8 @@ vi.mock('@/context/globalNotificationContext', () => ({
 vi.mock('@/hooks/useProfileOwnership', () => ({
   useProfileOwnership: () => ({ state: state.ownership }),
 }));
-vi.mock('@/hooks/useAccountFormDraft', () => ({
-  useAccountFormDraft: (...args: unknown[]) => state.draft(...args),
+vi.mock('@/hooks/useNoteDraft', () => ({
+  useNoteDraft: (...args: unknown[]) => state.draft(...args),
 }));
 vi.mock('@/hooks/usePostNewNoteMutation', () => ({
   usePostNewNoteMutation: () => ({ mutateAsync: state.submit }),
@@ -114,9 +121,10 @@ test('menu note target owns the device draft but the API derives identity from t
   expect(state.submit.mock.calls[0][0].note).not.toHaveProperty('drep');
   expect(state.submit.mock.calls[0][0].note).not.toHaveProperty('stake_addr');
   expect(state.draft).toHaveBeenCalledWith(
-    'new-note:second-profile',
-    expect.any(Function),
-    expect.any(Function),
+    expect.objectContaining({
+      drepId: 'second-profile',
+      form: expect.any(Object),
+    }),
   );
 });
 test.each([
