@@ -157,7 +157,11 @@ const previewUrls = [
   ),
 ];
 
-function renderSource(url: string, locale = 'en', catalog = messages) {
+function renderSource(
+  url: string,
+  locale = 'en',
+  catalog: import('next-intl').AbstractIntlMessages = messages,
+) {
   const item = data.sections[0].items[0];
   return render(
     <NextIntlClientProvider locale={locale} messages={catalog}>

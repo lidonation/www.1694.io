@@ -1,5 +1,4 @@
 const placeholders = [
-  ['analytics', 'Analytics', 'Charts behind the Governance Outlook figures.'],
   [
     'cardano-governance-pulse',
     'Pulse',
@@ -95,14 +94,5 @@ describe('reader and coming-later routes', () => {
     cy.request({ url: '/en/learn/constitution', failOnStatusCode: false })
       .its('status')
       .should('eq', 404);
-  });
-
-  it('keeps the new routes available in all six locales', () => {
-    for (const locale of ['en', 'de', 'ja', 'sw', 'zh', 'vi']) {
-      cy.visit(`/${locale}/analytics`);
-      cy.get('html').should('have.attr', 'lang', locale);
-      cy.get('main h1').should('not.be.empty');
-      cy.get('main a').last().should('have.attr', 'href', `/${locale}`);
-    }
   });
 });

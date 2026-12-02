@@ -1,14 +1,27 @@
-import { ComingLater } from '@/components/layout/ComingLater';
-import { comingLaterMetadata, getComingLaterProps } from '@/lib/comingLater';
+import type { Metadata } from 'next';
+import { connection } from 'next/server';
+import { getTranslations } from 'next-intl/server';
+import { TreasuryAnalytics } from '@/components/analytics/TreasuryAnalytics';
+import { siteName } from '@/lib/brandMetadata';
 
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ locale: string }>;
-}) {
-  return comingLaterMetadata((await params).locale, 'analytics');
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale });
+  return {
+    title: {
+      absolute: `${t('analytics.tabs.treasury')} · ${t('shell.analytics')} · ${siteName}`,
+    },
+    robots: { index: false, follow: true },
+  };
 }
 
 export default async function Page() {
-  return <ComingLater {...await getComingLaterProps('analytics')} />;
+  // The frame reads the period and view from the query string, so render per
+  // request instead of prerendering a page without them.
+  await connection();
+  return <TreasuryAnalytics />;
 }
