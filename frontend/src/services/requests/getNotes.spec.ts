@@ -19,6 +19,7 @@ const envelope = {
   hasMore: true,
   nextCursor: '1',
   delegationCheckFailed: false,
+  readerScope: 'a'.repeat(64),
 };
 beforeEach(() => vi.clearAllMocks());
 describe('global notes request compatibility', () => {

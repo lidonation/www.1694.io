@@ -124,3 +124,41 @@ describe('owner-only rationale copy reads', () => {
     expect(repository.getProfileNotes).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('global list reader scope', () => {
+  it('is stable for reordered permission sets and changes on account, ownership, delegation or failed verification', async () => {
+    const reader = {
+      ownedDrepIds: [2, 1],
+      delegatedDrepIds: [3],
+      delegationCheckFailed: false,
+    };
+    const repository = {
+      resolveReader: vi.fn().mockResolvedValue(reader),
+      getNotesWithVisibility: vi.fn().mockResolvedValue({ notes: [] }),
+    };
+    const service = new NoteService(repository as never, null!, null!, null!);
+    const first = await service.getAllNotes('account-a');
+    expect(first.readerScope).toMatch(/^[a-f0-9]{64}$/);
+    reader.ownedDrepIds.reverse();
+    expect((await service.getAllNotes('account-a')).readerScope).toBe(
+      first.readerScope,
+    );
+    expect((await service.getAllNotes('account-b')).readerScope).not.toBe(
+      first.readerScope,
+    );
+    reader.delegatedDrepIds = [];
+    expect((await service.getAllNotes('account-a')).readerScope).not.toBe(
+      first.readerScope,
+    );
+    reader.delegatedDrepIds = [3];
+    reader.ownedDrepIds = [];
+    expect((await service.getAllNotes('account-a')).readerScope).not.toBe(
+      first.readerScope,
+    );
+    reader.ownedDrepIds = [1, 2];
+    reader.delegationCheckFailed = true;
+    expect((await service.getAllNotes('account-a')).readerScope).not.toBe(
+      first.readerScope,
+    );
+  });
+});

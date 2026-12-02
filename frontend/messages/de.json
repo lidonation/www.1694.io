@@ -1739,7 +1739,11 @@
     "error": "Die Notizen konnten nicht geladen werden",
     "retry": "Erneut versuchen",
     "unchecked": "Deine Delegation konnte nicht geprüft werden. Notizen nur für Delegierende werden hier nicht angezeigt oder gezählt.",
-    "list": "Neueste Notizen"
+    "list": "Neueste Notizen",
+    "older": "Ältere Notizen anzeigen",
+    "loadingOlder": "Ältere Notizen werden geladen…",
+    "olderFailed": "Ältere Notizen konnten nicht geladen werden. Erneut versuchen.",
+    "added": "{count, plural, one {# ältere Notiz hinzugefügt.} other {# ältere Notizen hinzugefügt.}}"
   },
   "profileNotes": {
     "delegatorsOnly": "Nur Delegierende",

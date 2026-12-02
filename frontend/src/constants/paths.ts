@@ -1,6 +1,7 @@
 export const PATHS = {
   error: '/error',
   drepList: '/dreps/list',
+  notes: '/dreps/notes',
   drepProfile: (drepId: string) => `/dreps/${encodeURIComponent(drepId)}`,
   claimDrepProfile: (drepId: string) =>
     `/dreps/workflow/profile/new?drep=${encodeURIComponent(drepId)}`,
