@@ -1,14 +1,15 @@
-import { describe, it, beforeEach } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Test, TestingModule } from '@nestjs/testing';
-import { INestApplication } from '@nestjs/common';
-import request from 'supertest';
-import { App } from 'supertest/types';
-import { AppModule } from './../src/app.module';
+import type { INestApplication } from '@nestjs/common';
+import { getQueueToken } from '@nestjs/bullmq';
+import type { Queue } from 'bullmq';
+import { AppModule } from '../src/app.module';
+import { Queues } from '../src/queue.types';
 
-describe('AppController (e2e)', () => {
-  let app: INestApplication<App>;
+describe('queue application (e2e)', () => {
+  let app: INestApplication;
 
-  beforeEach(async () => {
+  beforeAll(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
     }).compile();
@@ -17,10 +18,17 @@ describe('AppController (e2e)', () => {
     await app.init();
   });
 
-  it('/ (GET)', () => {
-    return request(app.getHttpServer())
-      .get('/')
-      .expect(200)
-      .expect('Hello World!');
+  afterAll(async () => {
+    await app?.close();
+  });
+
+  it('registers the treasury scheduler on the live BullMQ connection', async () => {
+    const queue = app.get<Queue>(getQueueToken(Queues.TREASURY_HISTORY));
+    expect(
+      await queue.getJobScheduler('treasury-history-recurring'),
+    ).toMatchObject({
+      name: 'treasury-history-job',
+      pattern: '*/15 * * * *',
+    });
   });
 });

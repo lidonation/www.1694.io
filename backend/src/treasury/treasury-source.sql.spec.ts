@@ -236,6 +236,22 @@ describe.skipIf(!url)('treasury db-sync accounting on PostgreSQL', () => {
     });
   });
 
+  it('uses block production to scale the reserve share without changing total income', async () => {
+    await runner.startTransaction();
+    try {
+      await runner.query(
+        'UPDATE epoch_param SET decentralisation=0 WHERE epoch_no=509',
+      );
+      expect(await read(510)).toMatchObject({
+        income_fees: '30',
+        income_reserves: '0',
+        incomplete_reason: null,
+      });
+    } finally {
+      await runner.rollbackTransaction();
+    }
+  });
+
   it('does not infer income from missing inputs or a balance delta that disagrees with the other pots', async () => {
     expect(await read(511)).toMatchObject({
       treasury_delta: '39',
@@ -348,7 +364,10 @@ describe.skipIf(!url)('treasury db-sync accounting on PostgreSQL', () => {
     await runner.query(
       'TRUNCATE treasury_history_sync, treasury_movements, treasury_epochs',
     );
-    const empty = new ConfigService({ TREASURY_HISTORY_SYNC_ENABLED: 'true' });
+    const empty = new ConfigService({
+      TREASURY_HISTORY_SYNC_ENABLED: 'true',
+      VOTER_HISTORY_DBSYNC_URL: '',
+    });
     const worker = new TreasuryHistoryWorker(
       empty,
       new ChainHistorySource(empty),
