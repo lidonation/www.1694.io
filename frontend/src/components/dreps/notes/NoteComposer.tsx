@@ -80,6 +80,12 @@ const fieldIds = {
   uploads: 'note-files',
 } as const;
 type ErrorField = keyof typeof fieldIds;
+/** Wider audiences rank higher; a lower rank on edit narrows who can read. */
+const SHARING_REACH: Record<NoteSharing, number> = {
+  everyone: 2,
+  delegators: 1,
+  myself: 0,
+};
 
 export function NoteComposer({
   targetId,
@@ -899,8 +905,8 @@ export function NoteComposer({
                 </p>
               )}
             {edit &&
-              { everyone: 2, delegators: 1, myself: 0 }[values.postVisibility] <
-                { everyone: 2, delegators: 1, myself: 0 }[edit.visibility] && (
+              SHARING_REACH[values.postVisibility] <
+                SHARING_REACH[edit.visibility] && (
                 <p className="type-body-small text-text-secondary">
                   {t('narrowWarning')}
                 </p>
