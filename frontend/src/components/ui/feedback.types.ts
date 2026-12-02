@@ -39,7 +39,7 @@ export type SkeletonProps = Pick<ComponentProps<'div'>, 'className'>;
 export type InfoBubbleProps = {
   label: string;
   title: string;
-  children: string;
+  children: ReactNode;
   cardRef: RefObject<HTMLElement | null>;
 };
 export type InfoBubbleGeometry = CSSProperties & {

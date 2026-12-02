@@ -1,0 +1,331 @@
+'use client';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
+import { useLocale } from 'next-intl';
+import { InfoBubble } from '@/components/ui/InfoBubble';
+import { Badge } from '@/components/ui/Badge';
+import { Button } from '@/components/ui/Button';
+import {
+  LoadingPlaceholder,
+  Skeleton,
+} from '@/components/ui/LoadingPlaceholder';
+import { Table, type TableColumn } from '@/components/ui/Table';
+import { focusRing, cx } from '@/components/ui/classes';
+import type { ChartCardProps, ChartRow, ChartValue } from './chart.types';
+import { chartRows, chartGeometry, formatChartValue } from './chartGeometry';
+import { SeriesMark, seriesColors } from './SeriesMark';
+import { useChartTranslations } from './useChartTranslations';
+import { ChartReading } from './chartReading';
+import { ChartPlot } from './ChartPlot';
+
+export function ChartCard(props: ChartCardProps) {
+  const { title, series, unit, period, view = 'chart' } = props;
+  const id = useId();
+  const card = useRef<HTMLDivElement>(null);
+  const plot = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(600);
+  const [phone, setPhone] = useState(false);
+  const [selected, setSelected] = useState<number | undefined>();
+  const [expanded, setExpanded] = useState(false);
+  const locale = useLocale();
+  const t = useChartTranslations();
+  // Malformed rows (bad numbers, duplicate ids or epochs, negative stacks)
+  // show the honest error state instead of throwing out of render and taking
+  // the whole page down with them.
+  let rows: ChartRow[] = [];
+  let invalid = false;
+  try {
+    rows = chartRows({
+      ...props,
+      rows: props.rows.filter((row) => row.epoch >= props.onRecordFrom),
+    });
+  } catch (error) {
+    if (!(error instanceof RangeError)) throw error;
+    invalid = true;
+  }
+  const status = invalid ? 'error' : (props.status ?? 'ready');
+  const model = { ...props, rows };
+  const epochs = [...new Set(rows.map((r) => r.epoch))];
+  const selectedIndex = selected === undefined ? -1 : epochs.indexOf(selected);
+  const selectedEpoch = selectedIndex < 0 ? undefined : selected;
+  const selectedRows =
+    selectedEpoch === undefined
+      ? []
+      : rows.filter((r) => r.epoch === selectedEpoch);
+  const format = (value: ChartValue | null) =>
+    formatChartValue(value, unit, locale);
+  const date = (value: string) =>
+    new Intl.DateTimeFormat(locale, {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'UTC',
+    }).format(new Date(value));
+  const reading = selectedRows.length
+    ? t('reading', {
+        epoch: t('readingEpoch', {
+          epoch: selectedEpoch!,
+          date: date(selectedRows[0].ended),
+        }),
+        figures: selectedRows
+          .map((row) => {
+            const figures = series
+              .map((s) =>
+                t('readingValue', {
+                  series: s.label,
+                  value: format(row.values[s.key]),
+                }),
+              )
+              .join(' · ');
+            return row.label || props.kind === 'marks'
+              ? t('readingItem', { item: row.label ?? row.id, figures })
+              : figures;
+          })
+          .join(' · '),
+      })
+    : '';
+  useLayoutEffect(() => {
+    if (!plot.current) return;
+    const node = plot.current;
+    const measure = () => {
+      setWidth(Math.max(200, node.getBoundingClientRect().width || 600));
+      setPhone(window.innerWidth < 768);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [status, view]);
+  const columns: TableColumn<ChartRow>[] = [
+    { key: 'epoch', header: t('epoch'), cell: (row) => row.epoch, mono: true },
+    ...(width < 900 && series.length >= 4
+      ? []
+      : [
+          {
+            key: 'ended',
+            header: t('ended'),
+            cell: (row: ChartRow) => date(row.ended),
+          },
+        ]),
+    ...(props.kind === 'marks'
+      ? [
+          {
+            key: 'item',
+            header: t('item'),
+            cell: (row: ChartRow) => row.label ?? row.id,
+          },
+        ]
+      : []),
+    ...series.map((s) => ({
+      key: s.key,
+      header: s.label,
+      cell: (row: ChartRow) => format(row.values[s.key]),
+      mono: true,
+      align: 'end' as const,
+    })),
+  ];
+  const visibleRows = rows.toReversed().slice(0, expanded ? undefined : 6);
+  const hasData = rows.some((row) =>
+    series.some((s) => row.values[s.key] !== null),
+  );
+  const geometry =
+    status === 'ready' && hasData && view === 'chart'
+      ? chartGeometry(model, width, phone)
+      : undefined;
+  const choose = (clientX: number) => {
+    const rect = plot.current?.getBoundingClientRect();
+    if (!geometry || !rect || !rect.width) return;
+    const target = geometry.epochAt(
+      ((clientX - rect.left) / rect.width) * width,
+    );
+    setSelected(
+      epochs.reduce<number | undefined>(
+        (best, epoch) =>
+          best === undefined ||
+          Math.abs(epoch - target) < Math.abs(best - target)
+            ? epoch
+            : best,
+        undefined,
+      ),
+    );
+  };
+  const renderBody = () => {
+    if (status === 'loading')
+      return (
+        <LoadingPlaceholder label={t('loading')}>
+          <Skeleton className="h-64 w-full" />
+        </LoadingPlaceholder>
+      );
+    if (status === 'error')
+      return (
+        <div className="flex min-h-[320px] flex-col items-start justify-center gap-4">
+          <p>{t('error')}</p>
+          <Button variant="secondary" onClick={props.onRetry}>
+            {t('retry')}
+          </Button>
+        </div>
+      );
+    if (!hasData)
+      return (
+        <p className="type-body-small flex min-h-[320px] items-center">
+          {t('empty')}
+        </p>
+      );
+    if (view === 'table' || !geometry)
+      return (
+        <>
+          <Table
+            caption={title}
+            columns={columns}
+            rows={visibleRows}
+            getRowKey={(row) => row.id}
+          />
+          {rows.length > 6 && !expanded && (
+            <Button variant="secondary" onClick={() => setExpanded(true)}>
+              {t(props.kind === 'marks' ? 'showAllItems' : 'showAll', {
+                count: rows.length,
+              })}
+            </Button>
+          )}
+        </>
+      );
+    return (
+      <>
+        <p
+          data-testid="chart-reading"
+          className="type-caption border-border-subtle min-h-16 border-b py-2 wrap-anywhere"
+        >
+          {reading}
+        </p>
+        <ChartReading
+          count={epochs.length}
+          index={selectedIndex}
+          onIndexChange={(index) =>
+            setSelected(index < 0 ? undefined : epochs[index])
+          }
+          aria-labelledby={`${id}-title`}
+          aria-describedby={`${id}-keys ${id}-sentence`}
+          className={cx('rounded', focusRing)}
+          onPointerMove={(event) => {
+            if (event.pointerType !== 'touch') choose(event.clientX);
+          }}
+          onPointerDown={(event) => choose(event.clientX)}
+        >
+          <ChartPlot
+            model={model}
+            geometry={geometry}
+            width={width}
+            locale={locale}
+            selectedEpoch={selectedEpoch}
+            onRecordFrom={props.onRecordFrom}
+            averageLabel={t('average', { value: format(geometry.average) })}
+          />
+        </ChartReading>
+        <p id={`${id}-keys`} className="sr-only">
+          {t('keys')}
+        </p>
+        <p
+          data-testid="chart-live"
+          aria-live="polite"
+          aria-atomic="true"
+          className="sr-only"
+        >
+          {reading}
+        </p>
+      </>
+    );
+  };
+  return (
+    <div
+      ref={card}
+      data-chart-card
+      data-chart-kind={props.kind}
+      className="bg-surface-raised border-border-subtle rounded-medium text-text-primary min-w-0 border p-4 md:p-5"
+    >
+      <div className="flex min-h-11 items-center justify-between gap-4">
+        <h3 id={`${id}-title`} className="type-title-sm min-w-0 wrap-anywhere">
+          {title}
+        </h3>
+        <InfoBubble label={t('about', { title })} title={title} cardRef={card}>
+          {props.definition}{' '}
+          <a
+            className="text-action-primary underline"
+            href={props.definitionsHref}
+          >
+            {t('definitions')}
+          </a>
+        </InfoBubble>
+      </div>
+      <p className="type-caption text-text-secondary">
+        {props.unitDescription}
+        {props.kind === 'bars' && phone ? ` · ${t('grouped')}` : ''}
+      </p>
+      <div className="my-2 flex flex-wrap gap-2">
+        {series.some((s) => s.derived) && (
+          <Badge kind="neutral" outlined mark="ring">
+            {t('derived')}
+          </Badge>
+        )}
+        {props.curated && (
+          <Badge kind="neutral" outlined mark="ring">
+            {t('curated')}
+          </Badge>
+        )}
+      </div>
+      <div ref={plot} className="min-h-[320px] min-w-0">
+        {renderBody()}
+      </div>
+      {status === 'loading' && series.length > 1 && (
+        <Skeleton className="mt-3 h-6 w-3/4" />
+      )}
+      {status === 'loading' && <Skeleton className="mt-3 h-12 w-full" />}
+      {status === 'ready' && hasData && series.length > 1 && (
+        <ul
+          data-legend
+          className="type-caption mt-3 flex flex-wrap gap-x-5 gap-y-2"
+        >
+          {series.map((s, i) => (
+            <li key={s.key} className="flex min-w-0 items-center gap-2">
+              <svg
+                width={16}
+                height={16}
+                aria-hidden="true"
+                className="shrink-0"
+                style={{ color: seriesColors[i] }}
+              >
+                <SeriesMark index={i} outline={s.derived} />
+              </svg>
+              <span className="wrap-anywhere">
+                {s.label}{' '}
+                <span className="font-mono">
+                  {format(rows.at(-1)!.values[s.key])}
+                </span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {status === 'ready' && hasData && (
+        <p id={`${id}-sentence`} className="type-body-small mt-3 wrap-anywhere">
+          {props.sentence({ rows, series, format })}
+        </p>
+      )}
+      {period.from < props.onRecordFrom && (
+        <p className="type-caption text-text-secondary mt-2">
+          {t('missing', { epoch: props.onRecordFrom })}
+        </p>
+      )}
+      {props.stale && (
+        <p className="type-caption text-status-warning mt-2">
+          {t('stale', { epoch: rows.at(-1)?.epoch ?? props.updatedEpoch })}
+        </p>
+      )}
+      <p className="type-caption text-text-secondary border-border-subtle mt-4 border-t pt-3 wrap-anywhere">
+        {t('source', {
+          source: props.source,
+          from: props.onRecordFrom,
+          updated: props.updatedEpoch,
+        })}
+      </p>
+    </div>
+  );
+}
