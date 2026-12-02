@@ -517,6 +517,8 @@ One rule is decided for Pulse ahead of its design (21 November 2026; section 5.3
 
 They are not designed yet. In the prototype each is a placeholder board marked "Page to build later". Each has a design ticket: Analytics [#272](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/272), Pulse [#273](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/273), Constitution [#274](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/274). The decisions below were taken ahead of those designs on 21 November 2026; the ones marked Q are Q's under Darlington's delegation, not his words (section 11.0a).
 
+**Analytics is designed (2 December 2026):** the frame, the Treasury tab and the DReps tab are in [spec 11](11-analytics.md) and on Penpot page `27 Analytics`; the prototype's Analytics board is the Treasury tab. The three other tabs are not drawn yet.
+
 **Analytics is a tabbed page (decided by Darlington, 21 November 2026):** "tabs for each set in this order: treasury, drep, governance actions". The tabs, in order:
 
 | Tab | Route | Decided by |
