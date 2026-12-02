@@ -27,6 +27,7 @@ import { ProposalMetadata } from '../entities/governance/proposal-metadata.entit
 import { DrepTimelineEvent } from '../entities/governance/drep-timeline-event.entity';
 import { HttpService } from '@nestjs/axios';
 import { ANCHOR_NEEDS_SYNC, readProposalAnchor } from './proposal-anchor';
+import { RECORD_DREP_EPOCH_SQL } from './drep-analytics-epoch';
 
 @Injectable()
 @Processor(Queues.GOVERNANCE_SYNC, { lockDuration: LOCK_DURATION_HEAVY })
@@ -51,6 +52,13 @@ export class GovernanceSyncWorker extends WorkerHost {
 
       try {
         const { syncOnly } = job.data;
+        const startEpoch = syncOnly
+          ? null
+          : await targets('drep-analytics-start-epoch', async () => {
+              const source =
+                await this.blockfrostService.assertGovernanceSourceFresh();
+              return source.ok ? (source.epoch ?? null) : null;
+            });
         let drepsCount = 0,
           proposalsCount = 0,
           votesCount = 0,
@@ -66,6 +74,13 @@ export class GovernanceSyncWorker extends WorkerHost {
           proposalsCount = await this.syncProposals();
         if (!syncOnly || syncOnly === 'metadata-votes')
           votesCount = await this.syncProposalMetadataAndVotes();
+
+        if (startEpoch !== null) {
+          const source =
+            await this.blockfrostService.assertGovernanceSourceFresh();
+          if (source.ok && source.epoch === startEpoch)
+            await this.recordDRepEpochCounts(startEpoch);
+        }
 
         if (!syncOnly || syncOnly === 'dreps') {
           await batchDatabase(this.dataSource).query(`
@@ -103,6 +118,19 @@ export class GovernanceSyncWorker extends WorkerHost {
         throw error;
       }
     });
+  }
+
+  /** A savepoint keeps a failed analytics observation from rolling back the sync. */
+  private async recordDRepEpochCounts(epoch: number): Promise<void> {
+    try {
+      await batchDatabase(this.dataSource).transaction((manager) =>
+        manager.query(RECORD_DREP_EPOCH_SQL, [epoch, !multiDaySnapshot()]),
+      );
+    } catch (error) {
+      this.logger.warn(
+        `DRep epoch counts not recorded for epoch ${epoch}: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
   }
 
   private async syncDReps(): Promise<number> {
