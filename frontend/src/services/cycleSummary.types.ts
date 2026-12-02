@@ -131,4 +131,3 @@ export type CycleSummary = CycleSummaryBase &
         };
       }
   );
-
