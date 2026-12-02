@@ -261,7 +261,9 @@ try {
   mode = 'public';
   const result = await require('cypress').run({
     browser: process.env.CYPRESS_BROWSER ?? 'electron',
-    configFile: 'cypress.dev.config.ts',
+    configFile: release
+      ? 'cypress.global-notes-release.config.ts'
+      : 'cypress.dev.config.ts',
     config: {
       baseUrl: base,
       specPattern: release
