@@ -111,12 +111,11 @@ describe('Global Notes bounded release checks (#410)', () => {
       cy.intercept('GET', '**/notes/all?page=1', (req) => {
         req.continue((res) => {
           res.body.notes[0].title = `${role} visible fixture`;
-          res.body.notes[0].sharing =
-            role === 'owner'
-              ? 'myself'
-              : role === 'delegator'
-                ? 'delegators'
-                : 'everyone';
+          res.body.notes[0].sharing = {
+            owner: 'myself',
+            delegator: 'delegators',
+            'non-delegator': 'everyone',
+          }[role];
         });
       }).as('signedRead');
       cy.visit('/en/dreps/notes');

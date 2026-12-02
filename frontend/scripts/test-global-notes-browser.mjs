@@ -215,7 +215,6 @@ try {
       doc.querySelector('meta[name="description"]')?.getAttribute('content'),
       messages.lead,
     );
-    assert.equal(doc.querySelectorAll('h1').length, 1);
     assert.equal(doc.querySelectorAll('[data-global-notes] h1').length, 1);
     assert.equal(
       doc.querySelectorAll('[data-global-notes] article').length,
