@@ -57,11 +57,11 @@ const initial = {
   uploads: [],
   comments: [],
 };
-function editor() {
+function editor(noteId = 7) {
   return (
     <NextIntlClientProvider locale="en" messages={messages}>
       <UnsavedChangesProvider>
-        <UpdateNoteForm noteId={7} />
+        <UpdateNoteForm noteId={noteId} />
       </UnsavedChangesProvider>
     </NextIntlClientProvider>
   );
@@ -93,6 +93,12 @@ test('no fields exist before the owner-only answer; failed authorization never r
   reject({ response: { status: 404 } });
   expect(await screen.findByText('This note is not available')).toBeVisible();
   expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+});
+test('a malformed route ID is unavailable without a request or a retry loop', () => {
+  render(editor(Number('abc')));
+  expect(mocks.read).not.toHaveBeenCalled();
+  expect(screen.getByText('This note is not available')).toBeVisible();
+  expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
 });
 test('signed-out edit does not request content', () => {
   mocks.authenticated = false;

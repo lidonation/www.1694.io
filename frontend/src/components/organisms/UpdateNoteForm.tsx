@@ -7,6 +7,7 @@ import {
   getEditableNote,
   type EditableNote,
 } from '@/services/requests/getEditableNote';
+import { isNoteId } from '@/services/requests/getNoteDetail';
 import { NoteComposer } from '@/components/dreps/notes/NoteComposer';
 import { NoteComposerMessages } from '@/components/dreps/notes/NoteComposerMessages';
 import { StatePanel } from '@/components/ui/StatePanel';
@@ -30,8 +31,9 @@ function EditAccess({ noteId }: { noteId: number }) {
     'loading',
   );
   const [attempt, setAttempt] = useState(0);
+  const validId = isNoteId(String(noteId));
   useEffect(() => {
-    if (!isAuthenticated) return;
+    if (!isAuthenticated || !validId) return;
     const controller = new AbortController();
     const generation = sessionGeneration();
     void getEditableNote(
@@ -52,7 +54,7 @@ function EditAccess({ noteId }: { noteId: number }) {
         );
       });
     return () => controller.abort();
-  }, [noteId, isAuthenticated, attempt]);
+  }, [noteId, validId, isAuthenticated, attempt]);
   if (isAuthenticating) return <p role="status">{t('checking')}</p>;
   if (!isAuthenticated)
     return (
@@ -77,13 +79,15 @@ function EditAccess({ noteId }: { noteId: number }) {
         edit={note}
       />
     );
-  if (state === 'loading') return <p role="status">{t('checking')}</p>;
+  const failed = validId && state === 'failed';
+  if (validId && state === 'loading')
+    return <p role="status">{t('checking')}</p>;
   return (
     <StatePanel
       headingLevel={2}
-      title={t(state === 'failed' ? 'editHeading' : 'notAvailable')}
+      title={t(failed ? 'editHeading' : 'notAvailable')}
       actions={
-        state === 'failed'
+        failed
           ? [
               {
                 children: t('retry'),
@@ -96,7 +100,7 @@ function EditAccess({ noteId }: { noteId: number }) {
           : [{ children: t('back'), href: '/dreps/notes' }]
       }
     >
-      {t(state === 'failed' ? 'loadFailed' : 'notAvailableBody')}
+      {t(failed ? 'loadFailed' : 'notAvailableBody')}
     </StatePanel>
   );
 }
