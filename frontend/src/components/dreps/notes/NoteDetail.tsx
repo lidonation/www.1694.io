@@ -21,6 +21,7 @@ import {
 import { getPublicDRep } from '@/services/requests/getPublicDRep';
 import { noteAuthorFromDRep } from '@/lib/noteAuthor';
 import type { NoteAuthorProfile } from '@/lib/noteAuthor';
+import { NoteOwnerActions } from './NoteOwnerActions';
 import { NoteAuthorRow, NoteReading } from './NoteReading';
 
 export type NoteDetailProps = {
@@ -146,7 +147,22 @@ function NoteReader({
         </div>
       );
     if (result.status === 'readable')
-      return <NoteReading note={result.note} author={author} />;
+      return (
+        <NoteReading
+          note={result.note}
+          author={author}
+          actions={
+            signedIn && (
+              <NoteOwnerActions
+                panel
+                drepId={author.id}
+                noteId={result.note.id}
+                title={result.note.title}
+              />
+            )
+          }
+        />
+      );
     if (result.status === 'for_delegators')
       return (
         <section className="mx-auto max-w-180 space-y-5">

@@ -18,6 +18,9 @@ import messages from '../../../messages/note-detail.en.json';
 import en from '../../../messages/en.json';
 import { startSession, clearSession } from '@/auth/sessionState';
 import { AuthMethod } from '../../../types/auth';
+vi.mock('@/hooks/useProfileOwnership', () => ({
+  useProfileOwnership: () => ({ state: 'visitor', isOwner: false }),
+}));
 const auth = vi.hoisted(() => ({
   isAuthenticated: false,
   accountInfo: { stakeKeyBech32: 'stake_reader', addressBech32: 'addr_reader' },

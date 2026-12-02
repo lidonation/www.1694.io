@@ -70,7 +70,7 @@ export function NoteListCard({ note, href, author, actions, onRead }: Props) {
           </span>
         )}
       </div>
-      <h3 id={heading} className="type-title-sm wrap-anywhere">
+      <h3 id={heading} className="type-title-sm line-clamp-3 wrap-anywhere">
         <Link
           href={href}
           prefetch={false}
@@ -115,19 +115,25 @@ export function NoteListCard({ note, href, author, actions, onRead }: Props) {
       )}
       <div className="border-border-subtle flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t pt-3">
         <div className="type-body-small text-text-secondary flex flex-wrap items-center gap-x-3 gap-y-2">
-          {noteReactionKinds.map((kind) => (
-            <span key={kind} className="inline-flex items-center gap-1">
-              <Icon name={noteReactionIcons[kind]} size={16} />
-              <span className="sr-only">
-                {t('reactionLabel', { kind: t(kind) })}
+          {note.sharing === 'myself' ? (
+            <p>{t('privateInteractions')}</p>
+          ) : (
+            <>
+              {noteReactionKinds.map((kind) => (
+                <span key={kind} className="inline-flex items-center gap-1">
+                  <Icon name={noteReactionIcons[kind]} size={16} />
+                  <span className="sr-only">
+                    {t('reactionLabel', { kind: t(kind) })}
+                  </span>
+                  {format.number(note.reactions[kind])}
+                </span>
+              ))}
+              <span className="inline-flex items-center gap-1">
+                <Icon name="message-circle" size={16} />
+                {t('responses', { count: note.responseCount })}
               </span>
-              {format.number(note.reactions[kind])}
-            </span>
-          ))}
-          <span className="inline-flex items-center gap-1">
-            <Icon name="message-circle" size={16} />
-            {t('responses', { count: note.responseCount })}
-          </span>
+            </>
+          )}
         </div>
         <Link
           href={href}

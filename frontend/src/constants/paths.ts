@@ -11,4 +11,5 @@ export const PATHS = {
     `/dreps/workflow/profile/update/step4?drep=${encodeURIComponent(drepId)}`,
   profileOperationResult: '/dreps/workflow/profile/success',
   newNote: '/dreps/workflow/notes/new',
+  editNote: (noteId: number) => `/dreps/workflow/notes/${noteId}/update`,
 };

@@ -1,4 +1,4 @@
-import { NextIntlClientProvider } from 'next-intl';
+import { ScopedMessagesProvider } from '@/components/providers/ScopedMessagesProvider';
 import profileNotes from '../../../../../../../messages/profile-notes.en.json';
 import { ProfileNotesTab } from '@/components/dreps/notes/ProfileNotesTab';
 import { profileDisplayName } from '@/lib/drepDisplay';
@@ -28,10 +28,7 @@ export default async function ProfileNotesPage({
   params,
   searchParams,
 }: PageProps) {
-  const [{ drepid, locale }, search] = await Promise.all([
-    params,
-    searchParams,
-  ]);
+  const [{ drepid }, search] = await Promise.all([params, searchParams]);
   const result = await loadPublicDRep(drepid);
   const drep = result.status === 'found' ? result.drep : null;
   const id = drep?.drep_id;
@@ -48,11 +45,7 @@ export default async function ProfileNotesPage({
     ).catch(() => null);
   }
   return (
-    <NextIntlClientProvider
-      locale={locale}
-      timeZone="UTC"
-      messages={{ profileNotes }}
-    >
+    <ScopedMessagesProvider messages={{ profileNotes }}>
       <ProfileNotesTab
         drepId={drep?.view || drepid}
         profileId={profileId}
@@ -60,6 +53,6 @@ export default async function ProfileNotesPage({
         opening={opening}
         requestedPage={requestedPage}
       />
-    </NextIntlClientProvider>
+    </ScopedMessagesProvider>
   );
 }
