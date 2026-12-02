@@ -605,7 +605,7 @@ export function NoteComposer({ targetId }: { targetId: string }) {
                       )
                     }
                   >
-                    {t('remove', { name: file.name })}
+                    {t('removeLabel')}
                   </Button>
                 </li>
               ))}
@@ -638,19 +638,21 @@ export function NoteComposer({ targetId }: { targetId: string }) {
                       <Button
                         variant="text"
                         type="button"
+                        aria-label={t('retryFile', { name: job.file.name })}
                         onClick={() => void upload(job.file, job.id)}
                       >
-                        {t('retryFile', { name: job.file.name })}
+                        {t('retry')}
                       </Button>
                     )}
                     <Button
                       variant="text"
                       type="button"
-                      onClick={() => removeJob(job)}
-                    >
-                      {t(job.error ? 'remove' : 'cancelUpload', {
+                      aria-label={t(job.error ? 'remove' : 'cancelUpload', {
                         name: job.file.name,
                       })}
+                      onClick={() => removeJob(job)}
+                    >
+                      {t(job.error ? 'removeLabel' : 'cancel')}
                     </Button>
                   </div>
                 </li>
@@ -692,7 +694,7 @@ export function NoteComposer({ targetId }: { targetId: string }) {
                       )
                     }
                   >
-                    {t('remove', { name: link.text })}
+                    {t('removeLabel')}
                   </Button>
                 </li>
               ))}
@@ -736,7 +738,10 @@ export function NoteComposer({ targetId }: { targetId: string }) {
                       clearErrors('postTag');
                     }}
                   >
-                    {tag} ×
+                    <span className="max-w-44 truncate" title={tag}>
+                      {tag}
+                    </span>{' '}
+                    ×
                   </Button>
                 </li>
               ))}

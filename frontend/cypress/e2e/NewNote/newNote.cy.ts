@@ -123,3 +123,43 @@ describe('Add a link', () => {
     cy.contains('button', 'Add a link').should('be.focused');
   });
 });
+
+describe('Long attachment names and tags', () => {
+  it('keeps the complete accessible names without overflowing a phone', () => {
+    cy.viewport(375, 900);
+    visit('light');
+    const name = 'x'.repeat(220) + '.gif';
+    const api = Cypress.expose('backendUrl');
+    cy.intercept('POST', `${api}/attachments/add`, {
+      id: 11,
+      publicId: '11111111-1111-4111-8111-111111111111',
+      name,
+      mediaType: 'image/gif',
+      sizeBytes: 6,
+      url: '/attachments/files/11111111-1111-4111-8111-111111111111',
+    }).as('upload');
+    cy.get('input[type=file]').selectFile(
+      {
+        contents: Cypress.Buffer.from('GIF89a'),
+        fileName: name,
+        mimeType: 'image/gif',
+      },
+      { force: true },
+    );
+    cy.wait('@upload');
+    cy.get('button[aria-label]')
+      .filter((_, el) => el.getAttribute('aria-label') === `Remove ${name}`)
+      .should('have.text', 'Remove');
+    const tag = 'LongTag'.repeat(9);
+    cy.get('#note-tags').type(`${tag}{enter}`);
+    cy.get('button[aria-label]')
+      .filter((_, el) => el.getAttribute('aria-label') === `Remove ${tag}`)
+      .should('be.visible');
+    cy.document().then((doc) =>
+      expect(doc.documentElement.scrollWidth).to.be.at.most(375),
+    );
+    cy.get('[data-note-composer-page]').screenshot(
+      'write-note-long-file-and-tag',
+    );
+  });
+});

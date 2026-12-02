@@ -74,5 +74,6 @@
   "publishedDelegators": "It is shared with your delegators only and is on their Timeline and Notes tab. Your delegators have been notified.",
   "publishedMyself": "It is visible only to you and is not on the Timeline. Your delegators have not been notified.",
   "useLink": "Use this link",
-  "publishConfirm": "Saves this note to 1694.io with the selected sharing choice"
+  "publishConfirm": "Saves this note to 1694.io with the selected sharing choice",
+  "removeLabel": "Remove"
 }
