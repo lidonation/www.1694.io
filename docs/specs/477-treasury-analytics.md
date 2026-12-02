@@ -14,6 +14,7 @@ Partial local history has only held epochs, its actual `onRecordFrom`, a latest
 epoch/read timestamp and completeness reasons. The request period stays visible;
 series stop at their own last available epoch. Complete describes coverage of
 local records, not proof the proposal indexer has caught up with the chain.
+`source.readAtKind` distinguishes successful sync, record update and curated read.
 Proposal timestamps are row update times, not a successful sync receipt; its
 latest observed epoch is unknown. The db-sync record has an atomic sync receipt.
 

@@ -10,6 +10,7 @@ export interface AnalyticsSource {
   name: string;
   latestEpoch: number | null;
   readAt: string | null;
+  readAtKind: 'successful_sync' | 'record_update' | 'curated_read' | null;
 }
 
 /** Complete describes the returned local records, not an assertion of chain sync. */
