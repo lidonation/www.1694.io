@@ -106,7 +106,30 @@ describe('Global Notes bounded release checks (#410)', () => {
       cy.get(`${root} article a`).first().should('have.focus');
       cy.contains(`${root} button`, 'Sign in').focus();
       cy.contains(`${root} button`, 'Sign in').should('have.focus');
-      cy.press(key);
+      if (key === Cypress.Keyboard.Keys.ENTER) {
+        cy.then(async () => {
+          // cy.press Enter omits button activation in this runner; keep native input.
+          const params = {
+            key: 'Enter',
+            code: 'Enter',
+            windowsVirtualKeyCode: 13,
+            nativeVirtualKeyCode: 13,
+          };
+          await Cypress.automation('remote:debugger:protocol', {
+            command: 'Input.dispatchKeyEvent',
+            params: {
+              ...params,
+              type: 'keyDown',
+              text: '\r',
+              unmodifiedText: '\r',
+            },
+          });
+          await Cypress.automation('remote:debugger:protocol', {
+            command: 'Input.dispatchKeyEvent',
+            params: { ...params, type: 'keyUp' },
+          });
+        });
+      } else cy.press(key);
       cy.get('dialog[open], [role="dialog"]').should('be.visible');
       cy.press(Cypress.Keyboard.Keys.ESC);
       cy.get('dialog[open], [role="dialog"]').should('not.exist');

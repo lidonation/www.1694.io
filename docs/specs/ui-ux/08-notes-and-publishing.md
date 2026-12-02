@@ -161,7 +161,7 @@ Native Penpot file metadata read revision **3089** in this run. An attempt to
 open the exact page-12 signed-out frame `6a00af24-a337-5254-9dd8-6bb19cfb0231`
 in the native viewer timed out; even the capture timed out. No loaded source,
 forward destination or Back frame was proven. Password login is disabled by
-Penpot; the read-only token was scoped to its API host for the native attempt.
+Penpot; the authorized token was sent only to its API host for read requests during the native attempt.
 The historical revision-1856 footer-to-list pass remains historical, not a new
 pass. The exact board inventory remains in the adjacent 392 record; current
 exports, final header/date/loading variants and page-17 canvas-overlap review

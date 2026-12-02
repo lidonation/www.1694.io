@@ -56,8 +56,8 @@ pnpm --dir frontend test src/tests/lib/globalNotesRelease.test.ts src/tests/comp
 The release command builds Next with the fixture API address, copies public/static
 assets into its standalone tree exactly as the production Dockerfile does, and
 runs the existing first-page suite plus the release matrix. It owns loopback ports,
-its API server and Next child, then tears them down. Default Electron remains
-supported; this run selects installed Chromium explicitly. The dedicated release
+its API server and Next child, then tears them down. The command defaults to
+Electron; this run explicitly selects installed Chromium. Electron parity is not claimed. The dedicated release
 config gives the native window enough width for 1536px capture; a narrow runner
 window can crop an element screenshot even when runtime overflow checks pass.
 The 48 locale/width/theme combinations each protect a requested variant, not 48
@@ -100,3 +100,13 @@ actual 200%/400% browser zoom, screen-reader speech or all interactive target
 exceptions. The retained release Cypress suite is the durable regression path;
 `native-keyboard-motion.json` in the verification bundle records the independent
 bounded execution and revision.
+
+Cypress's `cy.press(Enter)` did not synthesize button activation in this runner,
+although independent native Playwright Enter passed. The retained Enter regression
+therefore sends Chromium's native `Input.dispatchKeyEvent` keyDown/keyUp with
+Enter/code 13 and carriage-return text through Cypress's existing debugger
+transport. It still requires a visible dialog and Escape/focus return; no assertion
+or key case was skipped. A focused reuse of the unchanged standalone application
+build proved both key cases before the final clean-source full run. Full-page
+captures avoid the element-screenshot subject race and preserve shell/footer
+context; all layout and semantic assertions remain unchanged.
