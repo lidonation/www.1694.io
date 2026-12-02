@@ -13,8 +13,11 @@ import {
 } from '@/lib/publicMetadata';
 import { directoryCanonical, parseDirectoryState } from '@/lib/directory';
 import { headerDestinations } from '@/components/layout/header.types';
-
-import { governanceActionRouteResponse } from '@/lib/governanceActionRoute';
+import {
+  governanceActionPath,
+  governanceActionRouteResponse,
+} from '@/lib/governanceActionRoute';
+import { escapeHtml, renderLoopbackStatus } from '@/lib/loopbackStatus';
 
 const handleLocale = createMiddleware(routing);
 const legacyProposalPath = new RegExp(
@@ -39,42 +42,25 @@ async function profileResponse(request, parts) {
   });
   if (!response || ![404, 503].includes(response.status))
     return response || handleLocale(request);
-  const port = process.env.PORT || '3000';
-  if (!/^[0-9]{1,5}$/.test(port) || Number(port) < 1 || Number(port) > 65535)
-    return response;
   // Next rewrites lose the error status when a loading boundary streams.
-  // Render the shared error surface over loopback, without forwarding identity.
-  const destination = new URL(
-    `http://127.0.0.1:${port}/${parts[0]}/profile-status`,
+  const rendered = await renderLoopbackStatus(
+    `/${parts[0]}/profile-status`,
+    { id: parts[2], status: String(response.status) },
+    response.status,
+    {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Cache-Control': 'private, no-store',
+      'X-Robots-Tag': 'noindex',
+      ...(response.status === 503 ? { 'Retry-After': '30' } : {}),
+    },
   );
-  destination.searchParams.set('id', parts[2]);
-  destination.searchParams.set('status', String(response.status));
-  try {
-    const rendered = await fetch(destination, {
-      cache: 'no-store',
-      redirect: 'error',
-      signal: AbortSignal.timeout(10000),
-      headers: { Accept: 'text/html' },
-    });
-    if (!rendered.ok) return response;
-    return new Response(rendered.body, {
-      status: response.status,
-      headers: {
-        'Content-Type': 'text/html; charset=utf-8',
-        'Cache-Control': 'private, no-store',
-        'X-Robots-Tag': 'noindex',
-        ...(response.status === 503 ? { 'Retry-After': '30' } : {}),
-      },
-    });
-  } catch {
-    return response;
-  }
+  return rendered || response;
 }
 
 function qualifyAlternates(response, request, parts) {
   // next-intl knows locale syntax, not whether a translated public page exists.
   response.headers.delete('link');
-  if (parts[1] === 'cardano-governance-actions')
+  if (`/${parts[1]}` === governanceActionPath)
     response.headers.set('X-Robots-Tag', 'noindex, follow');
   const path = parts.length === 1 ? '/' : `/${parts.slice(1).join('/')}`;
   if (response.status !== 200 || !publicRouteLanguages(path).length)
@@ -174,13 +160,7 @@ export default async function proxy(request) {
     });
   }
 
-  const fallback = `/${locales.defaultLocale}${pathname}${search}`.replace(
-    /[&"<>']/g,
-    (character) =>
-      ({ '&': '&amp;', '"': '&quot;', '<': '&lt;', '>': '&gt;', "'": '&#39;' })[
-        character
-      ],
-  );
+  const fallback = escapeHtml(`/${locales.defaultLocale}${pathname}${search}`);
   // Only the browser can choose a stored language without sending it in a cookie.
   return new NextResponse(
     request.method === 'HEAD'

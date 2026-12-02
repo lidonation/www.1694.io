@@ -3,6 +3,7 @@ import { isLocale, locales, type Locale } from '@/constants/locales';
 import { getLocaleMessages } from '@/i18n/messages';
 import { getGovernanceAction } from '@/services/requests/governanceActions';
 import { canonicalGovernanceActionId } from './governanceActionId';
+import { escapeHtml, renderLoopbackStatus } from './loopbackStatus';
 
 export const governanceActionPath = headerDestinations.onChain;
 export const governanceActionStatusPath = '/governance-action-status';
@@ -20,47 +21,22 @@ async function failure(
     ...(status === 503 ? { 'Retry-After': '30' } : {}),
   };
   if (head) return new Response(null, { status, headers });
-  const port = process.env.PORT || '3000';
-  if (
-    isLocale(url.pathname.split('/')[1]) &&
-    /^[0-9]{1,5}$/.test(port) &&
-    Number(port) > 0 &&
-    Number(port) <= 65535
-  ) {
-    const destination = new URL(
-      `http://127.0.0.1:${port}/${locale}${governanceActionStatusPath}`,
+  // Bare paths keep the language chooser policy, so only localized paths
+  // render the full shell.
+  if (isLocale(url.pathname.split('/')[1])) {
+    const rendered = await renderLoopbackStatus(
+      `/${locale}${governanceActionStatusPath}`,
+      { status: String(status) },
+      status,
+      headers,
     );
-    destination.searchParams.set('status', String(status));
-    try {
-      const rendered = await fetch(destination, {
-        cache: 'no-store',
-        credentials: 'omit',
-        redirect: 'error',
-        signal: AbortSignal.timeout(10000),
-        headers: { Accept: 'text/html' },
-      });
-      if (rendered.ok) return new Response(rendered.body, { status, headers });
-    } catch {
-      /* The fallback still preserves the error status if rendering fails. */
-    }
+    if (rendered) return rendered;
   }
   const messages = await getLocaleMessages(locale);
   const t = messages.governanceActionRoutes as Record<string, string>;
-  const escape = (text: string) =>
-    text.replace(
-      /[&<>"']/g,
-      (c) =>
-        ({
-          '&': '&amp;',
-          '<': '&lt;',
-          '>': '&gt;',
-          '"': '&quot;',
-          "'": '&#39;',
-        })[c]!,
-    );
   const title = t[status === 404 ? 'notFound' : 'unavailable'];
   return new Response(
-    `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, follow"><title>${escape(title)} | 1694.io</title></head><body><main><h1>${escape(title)}</h1><a href="/${locale}${governanceActionPath}">${escape(t.backToList)}</a></main></body></html>`,
+    `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, follow"><title>${escapeHtml(title)} | 1694.io</title></head><body><main><h1>${escapeHtml(title)}</h1><a href="/${locale}${governanceActionPath}">${escapeHtml(t.backToList)}</a></main></body></html>`,
     { status, headers },
   );
 }
