@@ -64,19 +64,26 @@ const page =
       ? number
       : undefined;
   };
+// Mirror the backend query limits so a valid URL never fails upstream: list
+// search 512 raw characters and a page whose 100-row offset is a safe integer;
+// votes search 200 trimmed characters and at most a million pages.
+const LIST_QUERY_MAX = 512;
+const LIST_PAGE_MAX = Math.floor(Number.MAX_SAFE_INTEGER / 100);
+const VOTES_QUERY_MAX = 200;
+const VOTES_PAGE_MAX = 1_000_000;
 const listRules = {
-  q: query(512),
+  q: query(LIST_QUERY_MAX),
   type: choice(actionTypes),
   status: choice(actionStatuses),
   sort: choice(actionListSorts),
-  page: page(Math.floor(Number.MAX_SAFE_INTEGER / 100)),
+  page: page(LIST_PAGE_MAX),
 };
 const votesRules = {
   body: choice(actionBodies),
   vote: choice(actionVotes),
-  q: query(200, true),
+  q: query(VOTES_QUERY_MAX, true),
   sort: choice(actionVoteSorts),
-  page: page(1000000),
+  page: page(VOTES_PAGE_MAX),
 };
 
 function parse<T>(
