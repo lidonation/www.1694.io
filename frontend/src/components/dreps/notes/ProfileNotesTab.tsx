@@ -33,6 +33,13 @@ import {
 } from '@/services/requests/getProfileNotes';
 import { NoteListCard } from './NoteListCard';
 import { NotesSideColumn } from './NotesSideColumn';
+import { NoteDeleteMessages } from './DeleteNote';
+import { NoteDeletedBanner } from './NoteDeletedBanner';
+import {
+  clearNoteDeleteReceipt,
+  readNoteDeleteReceipt,
+  withoutDeletedNote,
+} from '@/lib/noteDeletion';
 
 type Props = {
   drepId: string;
@@ -60,8 +67,12 @@ export function NoteList({
   entries,
   onRead,
   ownerDrepId,
+  onDeleted,
+  fallbackFocus,
 }: {
   ownerDrepId?: string;
+  onDeleted?: (note: ProfileNoteCard) => void;
+  fallbackFocus?: () => HTMLElement | null;
   entries: { note: ProfileNoteCard; href: string; author?: string }[];
   onRead?: (
     event: MouseEvent<HTMLAnchorElement>,
@@ -82,6 +93,10 @@ export function NoteList({
                   drepId={ownerDrepId}
                   noteId={note.id}
                   title={note.title}
+                  sharing={note.sharing}
+                  responseCount={note.responseCount}
+                  onDeleted={onDeleted && (() => onDeleted(note))}
+                  fallbackFocus={fallbackFocus}
                 />
               )
             }
@@ -148,6 +163,7 @@ function NotesReader({
   const t = useTranslations('profileNotes');
   const { requestSignIn } = useAuth();
   const [list, setList] = useState(opening);
+  const [deleted, setDeleted] = useState(() => readNoteDeleteReceipt(drepId));
   const [attempt, setAttempt] = useState(0);
   const [older, setOlder] = useState(false);
   const [error, setError] = useState<'initial' | 'older' | null>(null);
@@ -214,6 +230,10 @@ function NotesReader({
       busy.current = false;
     };
   }, [credentials, opening, profileId, attempt, ownerConfirmed, sharingKey]);
+
+  useEffect(() => {
+    if (deleted) clearNoteDeleteReceipt(drepId);
+  }, [deleted, drepId]);
 
   useEffect(() => {
     if (added)
@@ -298,6 +318,18 @@ function NotesReader({
     }
   };
 
+  const noteDeleted = (note: ProfileNoteCard) => {
+    request.current?.abort();
+    busy.current = false;
+    setAdded(null);
+    setDeleted(
+      readNoteDeleteReceipt(drepId) ?? { id: note.id, title: note.title },
+    );
+    setList((current) => current && withoutDeletedNote(current, note.id));
+    setError(null);
+    setAttempt((value) => value + 1);
+  };
+
   const retry = () => {
     setError(null);
     setList(null);
@@ -336,9 +368,13 @@ function NotesReader({
     >
       <section
         ref={root}
+        tabIndex={-1}
         aria-label={t('heading')}
         className="min-w-0 space-y-4"
       >
+        <NoteDeleteMessages>
+          <NoteDeletedBanner note={ownerConfirmed ? deleted : null} />
+        </NoteDeleteMessages>
         <p className="type-body-small text-text-secondary">{t('source')}</p>
         <div className="space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -440,6 +476,11 @@ function NotesReader({
             }))}
             ownerDrepId={owner ? drepId : undefined}
             onRead={rememberPosition}
+            onDeleted={noteDeleted}
+            fallbackFocus={() =>
+              root.current?.querySelector<HTMLElement>('a,button') ??
+              root.current
+            }
           />
         )}
         {list?.nextCursor && (

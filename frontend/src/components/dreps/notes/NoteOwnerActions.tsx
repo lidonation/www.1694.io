@@ -5,6 +5,7 @@ import { useProfileOwnership } from '@/hooks/useProfileOwnership';
 import { PATHS } from '@/constants/paths';
 import { Link } from '@/navigation';
 import { cx, focusRing } from '@/components/ui/classes';
+import { DeleteNote } from './DeleteNote';
 import type { NoteSharing } from '@/lib/noteComposer.types';
 import { NoteComposerMessages } from './NoteComposerMessages';
 import { NoteRationaleEntry } from '@/components/votes/NoteRationaleEntry';
@@ -14,6 +15,9 @@ export function NoteOwnerActions({
   noteId,
   title,
   panel = false,
+  responseCount = 0,
+  onDeleted,
+  fallbackFocus,
   sharing = 'everyone',
   audience = false,
   mobile = false,
@@ -22,6 +26,9 @@ export function NoteOwnerActions({
   noteId: number;
   title: string;
   panel?: boolean;
+  responseCount?: number;
+  onDeleted?: () => void;
+  fallbackFocus?: () => HTMLElement | null;
   sharing?: NoteSharing;
   audience?: boolean;
   mobile?: boolean;
@@ -36,6 +43,9 @@ export function NoteOwnerActions({
         noteId={noteId}
         title={title}
         panel={panel}
+        responseCount={responseCount}
+        onDeleted={onDeleted}
+        fallbackFocus={fallbackFocus}
         sharing={sharing}
         audience={audience}
         mobile={mobile}
@@ -50,6 +60,9 @@ function OwnerControls({
   noteId,
   title,
   panel,
+  responseCount,
+  onDeleted,
+  fallbackFocus,
   sharing,
   audience,
   manageLabel,
@@ -60,6 +73,9 @@ function OwnerControls({
   noteId: number;
   title: string;
   panel: boolean;
+  responseCount: number;
+  onDeleted?: () => void;
+  fallbackFocus?: () => HTMLElement | null;
   sharing: NoteSharing;
   audience: boolean;
   manageLabel: string;
@@ -90,6 +106,17 @@ function OwnerControls({
       >
         {editLabel ?? t('editNote')}
       </Link>
+      {!mobile && (
+        <DeleteNote
+          id={noteId}
+          drepId={drepId}
+          title={title}
+          responseCount={responseCount}
+          compact={!panel}
+          onDeleted={onDeleted}
+          fallbackFocus={fallbackFocus}
+        />
+      )}
       {!mobile && (
         <div className="space-y-2">
           <p
