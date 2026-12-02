@@ -185,9 +185,11 @@ export function Table<Row>({
       <ul
         aria-labelledby={listLabel}
         className={cx(
-          'grid grid-cols-1 gap-3',
+          'gap-3',
+          cardColumns === 2
+            ? 'grid grid-cols-1 md:grid-cols-2'
+            : 'flex flex-col',
           tableFrom === 'lg' ? 'lg:hidden' : 'md:hidden',
-          cardColumns === 2 && 'md:grid-cols-2',
         )}
       >
         {rows.map((row) => (

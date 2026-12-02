@@ -11,6 +11,8 @@ import {
   publicRouteMetadata,
   publicRouteLanguages,
 } from '@/lib/publicMetadata';
+import { actionListCanonical } from '@/lib/onChainActionList';
+import { parseActionListParams } from '@/lib/governanceActionParams';
 import { directoryCanonical, parseDirectoryState } from '@/lib/directory';
 import { headerDestinations } from '@/components/layout/header.types';
 import {
@@ -60,7 +62,14 @@ async function profileResponse(request, parts) {
 function qualifyAlternates(response, request, parts) {
   // next-intl knows locale syntax, not whether a translated public page exists.
   response.headers.delete('link');
-  if (`/${parts[1]}` === governanceActionPath)
+  if (
+    `/${parts[1]}` === governanceActionPath &&
+    (parts.length !== 2 ||
+      parts[0] !== 'en' ||
+      !actionListCanonical(
+        parseActionListParams(request.nextUrl.searchParams).state,
+      ).indexable)
+  )
     response.headers.set('X-Robots-Tag', 'noindex, follow');
   const path = parts.length === 1 ? '/' : `/${parts.slice(1).join('/')}`;
   if (response.status !== 200 || !publicRouteLanguages(path).length)

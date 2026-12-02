@@ -2131,5 +2131,53 @@
     "notFound": "Governance action not found",
     "unavailable": "We could not load the governance action",
     "backToList": "Back to governance actions"
+  },
+  "governanceActionList": {
+    "lead": "Every governance action submitted on Cardano: what it asks for, where it stands, how each voting body voted, and the budget proposals it carries.",
+    "what": "What is a governance action?",
+    "search": "Search by title, action ID or transaction hash",
+    "any": "Any",
+    "clear": "Clear filters",
+    "sortBy": "Sort by",
+    "sort": {
+      "newest": "Newest first",
+      "oldest": "Oldest first",
+      "ending": "Voting ends soonest",
+      "withdrawal": "Largest withdrawal"
+    },
+    "columns": {
+      "action": "Governance action",
+      "type": "Type",
+      "status": "Status",
+      "group": "Group and cycle",
+      "withdrawal": "Withdrawal"
+    },
+    "count": "{count, plural, one {# governance action} other {# governance actions}}",
+    "matchCount": "{count, plural, one {# governance action matches} other {# governance actions match}}",
+    "queryCount": "{count, plural, one {# result} other {# results}} for “{query}”",
+    "inVoting": "In voting",
+    "date": {
+      "voting": "Voting ends in epoch {epoch, number, ::group-off}",
+      "ratified": "Ratified in epoch {epoch, number, ::group-off}",
+      "enacted": "Enacted in epoch {epoch, number, ::group-off}",
+      "expired": "Expired in epoch {epoch, number, ::group-off}",
+      "dropped": "Dropped in epoch {epoch, number, ::group-off}"
+    },
+    "dateUnavailable": "Status date unavailable",
+    "noGroup": "no group linked",
+    "mandate": "Mandate action",
+    "copied": "Governance action ID copied",
+    "results": "Governance actions",
+    "sourceMainnet": "Source: Cardano mainnet",
+    "sourcePreview": "Source: Cardano preview",
+    "epoch": "Epoch {epoch, number, ::group-off}",
+    "epochUnavailable": "Epoch unavailable",
+    "updated": "updated",
+    "stale": "Data may be stale",
+    "loading": "Loading governance actions…",
+    "empty": "No governance actions yet",
+    "nothingMatches": "No governance actions match",
+    "unavailable": "We could not load governance actions",
+    "retry": "Try again"
   }
 }

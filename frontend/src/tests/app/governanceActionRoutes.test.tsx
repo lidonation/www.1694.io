@@ -18,6 +18,7 @@ import * as status from '@/app/[locale]/governance-action-status/page';
 import { getGovernanceAction } from '@/services/requests/governanceActions';
 vi.mock('@/services/requests/governanceActions', () => ({
   getGovernanceAction: vi.fn(),
+  getGovernanceActions: vi.fn().mockResolvedValue({ kind: 'unavailable' }),
 }));
 vi.mock('next-intl/server', () => ({
   getTranslations: async (

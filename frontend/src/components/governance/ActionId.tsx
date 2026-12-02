@@ -40,6 +40,8 @@ export function ActionId({
     current.timer = setTimeout(() => setOutcome(null), 4000);
   };
 
+  let message = outcome ? t(outcome) : '';
+  if (outcome === 'copied' && copiedMessage) message = copiedMessage;
   if (!id) return null;
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-2">
@@ -62,11 +64,7 @@ export function ActionId({
         aria-atomic="true"
         className="type-caption text-text-secondary empty:hidden"
       >
-        {outcome === 'copied'
-          ? (copiedMessage ?? t('copied'))
-          : outcome
-            ? t(outcome)
-            : ''}
+        {message}
       </span>
     </div>
   );
