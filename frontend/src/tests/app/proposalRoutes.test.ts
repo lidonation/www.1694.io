@@ -47,13 +47,10 @@ test.each([
 });
 
 function sourceFiles(directory: string): string[] {
-  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) =>
-    entry.isDirectory()
-      ? sourceFiles(join(directory, entry.name))
-      : /\.[jt]sx?$/.test(entry.name)
-        ? [join(directory, entry.name)]
-        : [],
-  );
+  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    if (entry.isDirectory()) return sourceFiles(join(directory, entry.name));
+    return /\.[jt]sx?$/.test(entry.name) ? [join(directory, entry.name)] : [];
+  });
 }
 
 test('no production source emits an old proposal href or navigation target', () => {
@@ -61,7 +58,7 @@ test('no production source emits an old proposal href or navigation target', () 
     (file) =>
       !file.includes('/tests/') &&
       !file.endsWith('/proxy.js') &&
-      /(?:["'`])(?:\$\{window.location.origin\})?(?:\/[a-z]{2})?\/proposals(?:[\/\?"'`])/.test(
+      /["'`](?:\$\{[^}]+\})?(?:\/(?:[a-z]{2}|\$\{[^}]+\}))?\/proposals(?=[\/\?"'`])/.test(
         readFileSync(file, 'utf8'),
       ),
   );
