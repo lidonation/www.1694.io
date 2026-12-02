@@ -127,3 +127,17 @@ test.each([
     'Who can read this',
   );
 });
+
+test('audience precedes conversation in source order; private notes have no conversation controls', () => {
+  const { container } = view('myself');
+  const text = container.textContent!;
+  expect(text.indexOf('Tags')).toBeLessThan(text.indexOf('Who can read this'));
+  expect(text.indexOf('Who can read this')).toBeLessThan(
+    text.indexOf(
+      'Only you can see this note, so there are no reactions or responses',
+    ),
+  );
+  expect(
+    screen.queryByRole('button', { name: /sign in to respond/i }),
+  ).toBeNull();
+});

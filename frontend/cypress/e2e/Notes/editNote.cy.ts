@@ -1,6 +1,7 @@
 import 'cypress-axe';
 import {
   fixtureDRep as drep,
+  fixtureStake,
   setThemePreference,
   stubDRepSession,
 } from '../../support/accountFixtures';
@@ -21,7 +22,17 @@ const stored = {
 };
 function visit(theme: string, note: object = stored) {
   const api = Cypress.expose('backendUrl');
+  let cleared: Promise<void> = Promise.resolve();
   stubDRepSession();
+  cy.intercept('GET', `${api}/auth/session`, (request) =>
+    cleared.then(() =>
+      request.reply({
+        stakeKey: fixtureStake,
+        loginMethod: 'cardano_signer',
+        expiresAt: '2099-01-01T00:00:00.000Z',
+      }),
+    ),
+  );
   cy.intercept('GET', `${api}/reactions/7/note`, []);
   cy.intercept('GET', `${api}/comments/7/note?*`, {
     comments: [],
@@ -42,11 +53,19 @@ function visit(theme: string, note: object = stored) {
   }).as('read');
   cy.visit('/en/dreps/workflow/notes/7/update', {
     onBeforeLoad(win) {
+      cleared = new Promise((resolve, reject) => {
+        const deletion = win.indexedDB.deleteDatabase('profile-drafts');
+        deletion.onsuccess = () => resolve();
+        deletion.onerror = () => reject(deletion.error);
+        deletion.onblocked = () =>
+          reject(new Error('Fixture draft cleanup is blocked'));
+      });
       win.cardano = {};
       setThemePreference(win, theme);
     },
   });
-  cy.get('#note-title').should('have.value', stored.title);
+  cy.get('form').should('have.attr', 'data-draft-ready', 'true');
+  cy.get('#note-title').should('be.enabled').and('have.value', stored.title);
 }
 for (const width of [375, 1280])
   for (const theme of ['light', 'dark'])

@@ -165,7 +165,7 @@ test('focus revalidates public notes in place without blanking the page', async 
   expect(await screen.findByText('Public body')).toBeVisible();
   fireEvent.focus(window);
   expect(screen.getByText('Public body')).toBeVisible();
-  expect(screen.queryByRole('status')).toBeNull();
+  expect(screen.queryByText(messages.loading)).toBeNull();
   await act(async () => pending.resolve({ status: 'unavailable' }));
   expect(
     await screen.findByRole('heading', { name: 'This note is not available.' }),

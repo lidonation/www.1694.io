@@ -40,7 +40,7 @@ export function NoteWidenDialog({
       <DialogContent
         initialFocus={() => keep.current}
         finalFocus={finalFocus}
-        className="rounded-large border-border-subtle bg-surface-raised text-text-primary fixed inset-0 m-auto h-fit max-h-[calc(100dvh-24px)] w-[calc(100%-24px)] max-w-140 space-y-4 overflow-y-auto overscroll-contain border p-6"
+        className="rounded-large border-border-subtle bg-surface-raised text-text-primary wide:max-w-130 fixed inset-0 m-auto h-fit max-h-[calc(100dvh-24px)] w-[calc(100%-24px)] max-w-140 space-y-4 overflow-y-auto overscroll-contain border p-6"
       >
         <DialogTitle className="type-title-md">{t('widenTitle')}</DialogTitle>
         <p className="type-body-strong wrap-anywhere" translate="no">

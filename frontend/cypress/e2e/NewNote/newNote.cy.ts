@@ -79,12 +79,12 @@ for (const width of [320, 375, 768, 1280, 1536])
         cy.get('#note-title').type(savedNote.title).blur();
         cy.get('#note-text').type(savedNote.content).blur();
         cy.get('#note-tags').type('sample{enter}');
-        cy.contains('[role=tab]', 'Preview').click();
+        if (width < 1536) cy.contains('[role=tab]', 'Preview').click();
         cy.contains('This is how readers will see the text.').should(
           'be.visible',
         );
         cy.get('[data-user-content]').should('contain.text', savedNote.content);
-        cy.contains('[role=tab]', 'Write').click();
+        if (width < 1536) cy.contains('[role=tab]', 'Write').click();
         cy.document().then((doc) =>
           expect(doc.documentElement.scrollWidth).to.be.at.most(width),
         );

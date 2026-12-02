@@ -254,3 +254,14 @@ test('device-storage failure warns without claiming the successful server delete
   expect(screen.getByText('Device draft not cleared')).toBeVisible();
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 });
+
+test('confirmation and failure keep their narrow cap and opt into the wide note-dialog cap', async () => {
+  controls.remove.mockRejectedValue(new Error('offline'));
+  mount();
+  fireEvent.click(screen.getByRole('button', { name: /Delete.*Treasury/ }));
+  const dialog = await screen.findByRole('dialog');
+  expect(dialog).toHaveClass('max-w-120', 'wide:max-w-130');
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Delete note' }));
+  await screen.findByRole('button', { name: 'Try again' });
+  expect(dialog).toHaveClass('max-w-120', 'wide:max-w-130');
+});

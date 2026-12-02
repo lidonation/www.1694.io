@@ -27,6 +27,7 @@ export function Modal({
   dismissible = true,
   finalFocus,
   size = 'default',
+  noteDialog = false,
   focusTitle = false,
   hideCloseButton = false,
   open,
@@ -69,6 +70,7 @@ export function Modal({
         className={cx(
           'rounded-large border-border-subtle bg-surface-raised text-text-primary fixed inset-0 m-auto grid h-fit max-h-[calc(100dvh-24px)] grid-rows-[auto_minmax(0,1fr)_auto] border',
           modalWidths[size],
+          noteDialog && 'wide:max-w-130',
           size === 'rationale' && '[&_button]:min-h-11 [&_button]:min-w-11',
         )}
       >
