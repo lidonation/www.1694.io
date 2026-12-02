@@ -45,6 +45,8 @@ export const proposalListRowSchema = z.object({
     })
     .nullable(),
   recipientAddress: text.nullable(),
+  distributionDate: z.iso.date().nullable().optional(),
+  recipientName: text.nullable().optional(),
   distributionTransaction: text.regex(/^[a-f0-9]{64}$/).nullable(),
   filters: z.record(z.string(), z.array(z.string())),
   poll: z
