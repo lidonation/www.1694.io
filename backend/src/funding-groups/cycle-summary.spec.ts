@@ -221,7 +221,11 @@ describe('public whole-cycle summary', () => {
       tallyState: 'final',
       tallies: [],
     };
-    tallyRead.mockResolvedValueOnce(tally);
+    tallyRead.mockResolvedValueOnce({
+      ...tally,
+      drep_yes_count: 3,
+      drep_yes_stake: 1.5,
+    } as GovernanceTally);
     const { cards, series, bySource } = bodyOf(
       await get(route('cardano-builder-dao', 'round-1')).expect(200),
       'lump-sum',
@@ -235,10 +239,10 @@ describe('public whole-cycle summary', () => {
     expect(tallyRead).toHaveBeenCalledWith(
       scope('round-1').cycle.mandateActionId,
     );
-    expect(cards.lumpSum.vote).toMatchObject({
-      state: 'measured',
-      value: tally,
-    });
+    expect(cards.lumpSum.vote).toMatchObject({ state: 'measured' });
+    expect('value' in cards.lumpSum.vote && cards.lumpSum.vote.value).toEqual(
+      tally,
+    );
     expect(cards.returnedToTreasury).toMatchObject({
       value: {
         amount: '0',
@@ -305,6 +309,33 @@ describe('public whole-cycle summary', () => {
     expect(cards.reachedChain.linked).toMatchObject({ value: 39 });
     expect(series).not.toHaveProperty('withdrawalsByMonth');
     expect(series).not.toHaveProperty('awardedAndDistributed');
+  });
+
+  it('does not cache a lump-sum summary whose mandate tally failed', async () => {
+    tallyRead.mockRejectedValueOnce(new Error('Database offline'));
+    const { cards } = bodyOf(
+      await get(route('cardano-builder-dao', 'round-1'))
+        .expect(200)
+        .expect('Cache-Control', 'no-store'),
+      'lump-sum',
+    );
+    expect(cards.lumpSum.vote.state).toBe('failed');
+    expect(cards.awards.applications).toMatchObject({
+      state: 'reported',
+      value: 27,
+    });
+  });
+
+  it('treats group-level publications as reporting for closed per-proposal comparisons', async () => {
+    const { bySource } = bodyOf(
+      await get(route('intersect', '2025-cardano-budget')).expect(200),
+      'closed-per-proposal',
+    );
+    expect(bySource.map(({ reportState }) => reportState)).toEqual([
+      'no figure from the group',
+      'no figure from the group',
+      'no figure from the group',
+    ]);
   });
 
   it('never presents unattributed donations as zero or as part of the selected cycle', async () => {

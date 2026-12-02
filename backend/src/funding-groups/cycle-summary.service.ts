@@ -38,6 +38,23 @@ const adaToLovelace = (value: number) => {
     : null;
 };
 
+const reportsAnything = (group: FundingGroup, cycle: FundingCycle) =>
+  [...group.reportedFigures, ...cycle.reportedFigures].some(
+    (figure) => figure.mark === 'reported',
+  );
+
+const reasonOf = (error: unknown) =>
+  error instanceof Error ? error.message : 'unknown error';
+
+/** True when any figure in the response is a failed read, so it must not be cached. */
+export const hasFailedFigure = (value: unknown): boolean =>
+  Array.isArray(value)
+    ? value.some(hasFailedFigure)
+    : typeof value === 'object' &&
+      value !== null &&
+      ((value as { state?: unknown }).state === 'failed' ||
+        Object.values(value).some(hasFailedFigure));
+
 const fromReport = (
   row: FundingCycle['reportedFigures'][number],
 ): AvailableFigure<number | string> => ({
@@ -287,9 +304,7 @@ export class CycleSummaryService {
       'value' in payment.distribution
         ? { ...payment.distribution, value: payment.distribution.value.paid }
         : payment.distribution;
-    const groupReports = cycle.reportedFigures.some(
-      (figure) => figure.mark === 'reported',
-    );
+    const groupReports = reportsAnything(group, cycle);
     base.bySource = [
       compare(cycle, 'awarded_ada', awarded, groupReports),
       compare(cycle, 'distributed_ada', paid, groupReports),
@@ -344,8 +359,10 @@ export class CycleSummaryService {
         throw new Error('Inconsistent award distribution');
       }
       return figures;
-    } catch {
-      this.logger.warn('Cycle vendor contract figures could not be read.');
+    } catch (error) {
+      this.logger.warn(
+        `Cycle vendor contract figures could not be read for ${group}/${cycle}: ${reasonOf(error)}`,
+      );
       return {
         distribution: failed(
           'Cycle vendor contract figures could not be read.',
@@ -386,10 +403,7 @@ export class CycleSummaryService {
     const applications =
       snapshot?.applications === undefined
         ? notPublishedByGroup
-        : (countFrom(cycle, {
-            count: snapshot.applications,
-            source: 'cbdao_tw2_anchor',
-          }) ?? unknown);
+        : (countFrom(cycle, snapshot.applications) ?? unknown);
     const distributed =
       snapshot?.distributed === undefined
         ? notPublishedByGroup
@@ -413,10 +427,7 @@ export class CycleSummaryService {
         },
       ];
     }
-    const groupReports = [
-      ...group.reportedFigures,
-      ...cycle.reportedFigures,
-    ].some((figure) => figure.mark === 'reported');
+    const groupReports = reportsAnything(group, cycle);
     const returns = base.series.returnedToTreasury;
     base.bySource = [
       compare(cycle, 'lump_sum_ada', received, groupReports),
@@ -441,13 +452,31 @@ export class CycleSummaryService {
       const tally = await this.tally(id);
       if (!tally)
         return notImported('The mandate action tally has not been indexed.');
-      return measured(tally, {
+      const {
+        votingBodies,
+        securityRelevant,
+        bootstrapPhase,
+        tallyState,
+        evaluationEpoch,
+        tallies,
+      } = tally;
+      const value: GovernanceTally = {
+        votingBodies,
+        securityRelevant,
+        bootstrapPhase,
+        tallyState,
+        evaluationEpoch,
+        tallies,
+      };
+      return measured(value, {
         name: '1694.io governance action tally',
         url: `/proposals/${encodeURIComponent(id)}`,
         readAt: new Date().toISOString().slice(0, 10),
       });
-    } catch {
-      this.logger.warn('Cycle mandate tally could not be read.');
+    } catch (error) {
+      this.logger.warn(
+        `Cycle mandate tally could not be read for ${id}: ${reasonOf(error)}`,
+      );
       return failed('Cycle mandate tally could not be read.');
     }
   }

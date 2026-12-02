@@ -234,7 +234,7 @@
       "received": "12000000000000",
       "awards": 20,
       "distributed": "5541336000000",
-      "applications": 27
+      "applications": { "count": 27, "source": "cbdao_tw2_anchor" }
     },
     "treasury": {
       "amount": "0",

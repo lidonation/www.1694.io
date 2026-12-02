@@ -26,7 +26,7 @@ type CycleEvidence = {
     enactedOn: string;
     received: Lovelace;
     awards?: number;
-    applications?: number;
+    applications?: CountEvidence;
     distributed?: Lovelace;
     released?: Lovelace;
     recipientFiguresUnpublished?: boolean;
