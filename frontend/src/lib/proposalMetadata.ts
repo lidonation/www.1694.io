@@ -1,6 +1,9 @@
 import type { Metadata } from 'next';
 import type { Locale } from '@/constants/locales';
+import { headerDestinations } from '@/components/layout/header.types';
 import { publicRouteMetadata } from './publicMetadata';
+
+const listPath = headerDestinations.offChain;
 
 type Query = Record<string, string | string[] | undefined>;
 const listKeys = [
@@ -27,7 +30,7 @@ export function proposalListMetadata(locale: Locale, params: Query): Metadata {
   }
   return {
     title: 'Budget proposals',
-    ...publicRouteMetadata(locale, '/cardano-governance-proposals', {
+    ...publicRouteMetadata(locale, listPath, {
       query: canonical.toString(),
       indexable: [...canonical.keys()].every((key) => key === 'page'),
     }),
@@ -35,11 +38,15 @@ export function proposalListMetadata(locale: Locale, params: Query): Metadata {
 }
 
 export function proposalDetailMetadata(locale: Locale, id: string): Metadata {
+  // The page reads Number(id): only plain digits name a record, and leading
+  // zeros are aliases of the same record, so they share one canonical.
+  const numeric = /^\d+$/.test(id);
   return {
     title: 'Budget proposal',
     ...publicRouteMetadata(
       locale,
-      `/cardano-governance-proposals/${encodeURIComponent(id)}`,
+      `${listPath}/${numeric ? id.replace(/^0+(?=\d)/, '') : encodeURIComponent(id)}`,
+      { query: '', indexable: numeric },
     ),
   };
 }

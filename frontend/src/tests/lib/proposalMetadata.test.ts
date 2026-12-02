@@ -62,3 +62,17 @@ test('detail has a canonical new address, independent of incidental query state'
     'https://www.1694.io/ja/cardano-governance-proposals/123',
   );
 });
+
+test('detail canonical collapses numeric aliases and never indexes a non-numeric id', () => {
+  expect(proposalDetailMetadata('en', '020')).toEqual(
+    proposalDetailMetadata('en', '20'),
+  );
+  for (const id of ['abc', '20abc', '-1', '1.5', '']) {
+    const meta = proposalDetailMetadata('en', id);
+    expect(meta.robots).toEqual({ index: false, follow: true });
+  }
+  expect(proposalDetailMetadata('en', '20').robots).toEqual({
+    index: true,
+    follow: true,
+  });
+});
