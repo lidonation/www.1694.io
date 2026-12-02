@@ -386,11 +386,11 @@ test.each(['everyone', 'delegators', 'myself'] as const)(
     );
     expect(
       screen.getByText(
-        sharing === 'myself'
-          ? composer.publishedMyself
-          : sharing === 'everyone'
-            ? composer.publishedEveryone
-            : composer.publishedDelegators,
+        {
+          myself: composer.publishedMyself,
+          everyone: composer.publishedEveryone,
+          delegators: composer.publishedDelegators,
+        }[sharing],
       ),
     ).toBeVisible();
   },
@@ -452,4 +452,39 @@ test('links, attachment receipts and sharing changes are included in the device 
   );
   expect(saved.postVisibility).toBe('myself');
   expect(saved.uploads[0].id).toBe(8);
+});
+
+test('remounting after an uncertain publish restores the exact pending request and keeps its key', async () => {
+  state.submit.mockRejectedValueOnce(new Error('offline'));
+  const view = mount();
+  fill();
+  publish();
+  await screen.findByText(composer.failure);
+  const key = state.submit.mock.calls[0][0].note.idempotencyKey;
+  view.unmount();
+  mount();
+  expect(screen.getByLabelText('Title')).toHaveValue('Useful title');
+  expect(screen.getByLabelText('Title')).toBeDisabled();
+  fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+  await waitFor(() => expect(state.push).toHaveBeenCalled());
+  expect(state.submit.mock.calls[1][0].note.idempotencyKey).toBe(key);
+});
+test('a selected-profile success clears only that profile draft and releases the unsaved warning', async () => {
+  state.target = 'another-profile';
+  const otherKey = captureDraftKey()('form:new-note:drep')!;
+  sessionStorage.setItem(
+    otherKey,
+    JSON.stringify({ postTitle: 'Other profile' }),
+  );
+  mount();
+  fill();
+  const unload = () =>
+    fireEvent(window, new Event('beforeunload', { cancelable: true }));
+  expect(unload()).toBe(false);
+  publish();
+  await waitFor(() =>
+    expect(state.push).toHaveBeenCalledWith('/dreps/another-profile/notes/73'),
+  );
+  expect(unload()).toBe(true);
+  expect(sessionStorage.getItem(otherKey)).toContain('Other profile');
 });

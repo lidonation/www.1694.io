@@ -50,3 +50,22 @@ test('one server file policy accepts GIF and refuses SVG and oversize PDFs', () 
     fileProblem({ size: 14_200_000, type: 'application/pdf' } as File),
   ).toBe('size');
 });
+
+test('restored legacy drafts have safe defaults and malformed pending writes cannot lock the form', async () => {
+  const { restoredNoteValues, restoredNoteRequest, noteUploadKinds } =
+    await import('@/lib/noteComposer');
+  expect(
+    restoredNoteValues({
+      postTitle: 'Legacy title',
+      postText: 'A useful body',
+      postVisibility: '',
+    }),
+  ).toMatchObject({
+    postTitle: 'Legacy title',
+    postVisibility: 'everyone',
+    uploads: [],
+    links: [],
+  });
+  expect(restoredNoteRequest({ note: { idempotencyKey: 'bad' } })).toBeNull();
+  expect(noteUploadKinds).toBe('PNG, JPG, GIF, WebP, or PDF');
+});

@@ -38,11 +38,11 @@ function PublishConfirmation({ noteId }: { noteId: string }) {
         title={t(sharing === 'myself' ? 'savedTitle' : 'publishedTitle')}
       >
         {t(
-          sharing === 'everyone'
-            ? 'publishedEveryone'
-            : sharing === 'delegators'
-              ? 'publishedDelegators'
-              : 'publishedMyself',
+          {
+            everyone: 'publishedEveryone',
+            delegators: 'publishedDelegators',
+            myself: 'publishedMyself',
+          }[sharing],
         )}
       </Alert>
     </div>

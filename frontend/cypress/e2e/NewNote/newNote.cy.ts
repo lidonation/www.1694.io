@@ -76,7 +76,9 @@ for (const width of [320, 375, 768, 1280, 1536])
         cy.document().then((doc) =>
           expect(doc.documentElement.scrollWidth).to.be.at.most(width),
         );
-        cy.get('form').screenshot(`write-note-${width}-${theme}`);
+        cy.get('[data-note-composer-page]').screenshot(
+          `write-note-${width}-${theme}`,
+        );
         cy.injectAxe();
         cy.checkA11y('form', { includedImpacts: ['critical', 'serious'] });
         cy.get('header a[href="/en"]').first().click();
@@ -113,5 +115,11 @@ describe('Add a link', () => {
     cy.focused().clear().type('https://example.org/source');
     cy.contains('button', 'Use this link').click();
     cy.contains('example.org').should('be.visible');
+    cy.contains('button', 'Add a link').should('be.focused');
+    cy.contains('button', 'Add a link').click();
+    cy.get('[role=dialog]').should('be.visible').screenshot('note-add-link');
+    cy.get('body').type('{esc}');
+    cy.get('[role=dialog]').should('not.exist');
+    cy.contains('button', 'Add a link').should('be.focused');
   });
 });

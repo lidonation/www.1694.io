@@ -10,6 +10,19 @@ import { createServer as tcpServer } from 'node:net';
 import { createRequire } from 'node:module';
 import { setTimeout as delay } from 'node:timers/promises';
 const require = createRequire(import.meta.url);
+const { execFileSync } = await import('node:child_process');
+console.log(
+  JSON.stringify({
+    buildSha: execFileSync('git', ['rev-parse', 'HEAD'], {
+      encoding: 'utf8',
+    }).trim(),
+    sourceDirty: !!execFileSync('git', ['status', '--porcelain'], {
+      encoding: 'utf8',
+    }).trim(),
+    deploymentSha: null,
+    method: 'local production fixture',
+  }),
+);
 const { bech32 } = require('bech32');
 const id = bech32.encode('drep', bech32.toWords(new Uint8Array(28).fill(1)));
 const sourceCache = await mkdtemp(join(tmpdir(), 'note-composer-'));
@@ -24,8 +37,6 @@ await writeFile(
     ),
   ),
 );
-const publicId = 'c7ecb0d1-1b14-4fc2-b1c0-411f0deafdb1';
-const requests = [];
 const api = createServer((req, res) => {
   res.setHeader('Access-Control-Allow-Origin', req.headers.origin || '*');
   res.setHeader('Access-Control-Allow-Credentials', 'true');
@@ -33,7 +44,6 @@ const api = createServer((req, res) => {
   res.setHeader('Content-Type', 'application/json');
   if (req.method === 'OPTIONS') return res.end();
   const { pathname } = new URL(req.url, 'http://localhost');
-  requests.push({ pathname, cookie: req.headers.cookie });
   if (pathname.endsWith('/voter'))
     return res.end(
       JSON.stringify({
@@ -49,19 +59,6 @@ const api = createServer((req, res) => {
   if (pathname.endsWith('/misc/epochs/first'))
     return res.end(JSON.stringify({ no: 0, start_time: 1506203091 }));
   const note = pathname.match(/\/notes\/(\d+)\/single$/)?.[1];
-  if (note === '2')
-    return res.end(
-      JSON.stringify({
-        status: 'for_delegators',
-        author: { drepId: 7, voterId: id },
-        title: 'RESTRICTED_TITLE_SENTINEL',
-        content: 'RESTRICTED_BODY_SENTINEL',
-      }),
-    );
-  if (note === '4') {
-    res.statusCode = 503;
-    return res.end('{}');
-  }
   if (note === '7')
     return res.end(
       JSON.stringify({
@@ -74,22 +71,9 @@ const api = createServer((req, res) => {
         visibility: 'everyone',
         tag: ['Governance'],
         links: [{ text: 'Source document', url: 'https://example.org/report' }],
-        uploads: [
-          {
-            id: 1,
-            publicId,
-            url: `/attachments/files/${publicId}`,
-            mediaType: 'application/pdf',
-            name: 'A very long attachment filename that needs middle truncation and its complete accessible name.pdf',
-            sizeBytes: 1200000,
-          },
-        ],
+        uploads: [],
       }),
     );
-  if (pathname.includes('/attachments/files/')) {
-    res.setHeader('Content-Type', 'application/pdf');
-    return res.end('%PDF-1.0\n');
-  }
   res.statusCode = pathname.endsWith('/auth/session') ? 401 : 404;
   res.end('{}');
 });
@@ -110,7 +94,10 @@ const env = {
   NEXT_PUBLIC_NETWORK_MODE: 'preview',
 };
 const build = spawn('pnpm', ['build'], { env, stdio: 'inherit' });
+const stopBuild = () => build.kill('SIGTERM');
+process.once('SIGTERM', stopBuild);
 const [buildCode] = await once(build, 'exit');
+process.removeListener('SIGTERM', stopBuild);
 if (buildCode !== 0) {
   api.close();
   await rm(sourceCache, { recursive: true, force: true });

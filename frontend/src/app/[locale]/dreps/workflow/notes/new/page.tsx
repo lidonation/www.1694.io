@@ -24,7 +24,11 @@ export default function NewNotePage() {
 function WriteNotePage() {
   const t = useTranslations('noteComposer');
   return (
-    <div className="text-text-primary min-w-0 space-y-6 py-6">
+    <div
+      data-note-composer-page=""
+      lang="en"
+      className="text-text-primary min-w-0 space-y-6 py-6"
+    >
       <Breadcrumbs
         items={[
           { label: t('back'), href: '/dreps/notes' },

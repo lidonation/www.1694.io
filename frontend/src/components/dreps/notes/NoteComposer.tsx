@@ -15,6 +15,7 @@ import { useGlobalNotifications } from '@/context/globalNotificationContext';
 import { sessionGeneration } from '@/auth/sessionState';
 import { Button } from '@/components/ui/Button';
 import { Tabs } from '@/components/ui/Tabs';
+import { Modal } from '@/components/ui/Modal';
 import { RadioGroup } from '@/components/ui/RadioGroup';
 import { Link } from '@/components/ui/Link';
 import { cx, focusRing, inputBase } from '@/components/ui/classes';
@@ -82,6 +83,7 @@ export function NoteComposer({ targetId }: { targetId: string }) {
   const activeUploads = useRef(new Map<string, AbortController>());
   const [tagText, setTagText] = useState('');
   const [addingLink, setAddingLink] = useState(false);
+  const linkTrigger = useRef<HTMLButtonElement>(null);
   const [linkText, setLinkText] = useState('');
   const [linkUrl, setLinkUrl] = useState('');
   const [tab, setTab] = useState('write');
@@ -145,6 +147,7 @@ export function NoteComposer({ targetId }: { targetId: string }) {
     setValue(name, value as PathValue<NoteComposerValues, K>, {
       shouldDirty: true,
     });
+    // The draft hook saves change events, including programmatic UI SDK edits.
     void register(name).onChange({ type: 'change', target: { name, value } });
   };
   const problem = (field: ErrorField, message: string) =>
@@ -152,16 +155,12 @@ export function NoteComposer({ targetId }: { targetId: string }) {
   const validateText = (field: 'postTitle' | 'postText') => {
     const data = getValues();
     const text = field === 'postTitle' ? data.postTitle.trim() : data.postText;
-    const message =
-      field === 'postTitle'
-        ? text.length < 3 || text.length > 255
-          ? t('titleError')
-          : ''
-        : text.length < 10
-          ? t('noteShort', { count: text.length })
-          : text.length > 50_000
-            ? t('noteLong')
-            : '';
+    let message = '';
+    if (field === 'postTitle' && (text.length < 3 || text.length > 255))
+      message = t('titleError');
+    if (field === 'postText' && text.length < 10)
+      message = t('noteShort', { count: text.length });
+    if (field === 'postText' && text.length > 50_000) message = t('noteLong');
     if (message) problem(field, message);
     else clearErrors(field);
     return !message;
@@ -400,6 +399,9 @@ export function NoteComposer({ targetId }: { targetId: string }) {
         {String(errors[field]?.message)}
       </p>
     ) : null;
+  let actionLabel = t('publish');
+  if (values.postVisibility === 'myself') actionLabel = t('privateSave');
+  if (failed) actionLabel = t('retry');
   return (
     <div
       lang="en"
@@ -656,59 +658,14 @@ export function NoteComposer({ targetId }: { targetId: string }) {
             </ul>
             {errorLine('uploads')}
             <Button
+              ref={linkTrigger}
               type="button"
               variant="secondary"
+              disabled={locked}
               onClick={() => setAddingLink(true)}
             >
               {t('addLink')}
             </Button>
-            {addingLink && (
-              <div className="border-border-subtle space-y-3 rounded border p-4">
-                <Field disabled={locked}>
-                  <FieldLabel>{t('linkText')}</FieldLabel>
-                  <Input
-                    id={fieldIds.links}
-                    value={linkText}
-                    onValueChange={setLinkText}
-                    className={cx(inputBase, 'rounded-medium px-3')}
-                  />
-                </Field>
-                <Field disabled={locked}>
-                  <FieldLabel>{t('linkUrl')}</FieldLabel>
-                  <Input
-                    value={linkUrl}
-                    onValueChange={setLinkUrl}
-                    type="url"
-                    autoCapitalize="none"
-                    autoCorrect="off"
-                    spellCheck={false}
-                    aria-invalid={!!errors.links}
-                    aria-describedby={
-                      errors.links ? 'note-links-error' : undefined
-                    }
-                    className={cx(inputBase, 'rounded-medium px-3')}
-                  />
-                </Field>
-                <div className="flex flex-wrap gap-2">
-                  <Button type="button" variant="secondary" onClick={addLink}>
-                    {t('useLink')}
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="text"
-                    onClick={() => {
-                      setAddingLink(false);
-                      setLinkText('');
-                      setLinkUrl('');
-                      clearErrors('links');
-                    }}
-                  >
-                    {t('cancel')}
-                  </Button>
-                </div>
-              </div>
-            )}
-            {errorLine('links')}
             <ul className="space-y-2">
               {values.links.map((link, index) => (
                 <li
@@ -829,11 +786,7 @@ export function NoteComposer({ targetId }: { targetId: string }) {
             pendingAnnouncement={t('publishingLine')}
             data-agent-confirm={t('publishConfirm')}
           >
-            {failed
-              ? t('retry')
-              : values.postVisibility === 'myself'
-                ? t('privateSave')
-                : t('publish')}
+            {actionLabel}
           </Button>
           <Button
             type="button"
@@ -867,6 +820,61 @@ export function NoteComposer({ targetId }: { targetId: string }) {
           ))}
         </ul>
       </aside>
+      <Modal
+        title={t('addLink')}
+        open={addingLink}
+        onOpenChange={(open) => {
+          setAddingLink(open);
+          if (!open) {
+            clearErrors('links');
+          }
+        }}
+        finalFocus={() => linkTrigger.current}
+      >
+        <div className="space-y-3">
+          <Field disabled={locked}>
+            <FieldLabel>{t('linkText')}</FieldLabel>
+            <Input
+              id={fieldIds.links}
+              value={linkText}
+              onValueChange={setLinkText}
+              className={cx(inputBase, 'rounded-medium px-3')}
+            />
+          </Field>
+          <Field disabled={locked}>
+            <FieldLabel>{t('linkUrl')}</FieldLabel>
+            <Input
+              value={linkUrl}
+              onValueChange={setLinkUrl}
+              type="url"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              aria-invalid={!!errors.links}
+              aria-describedby={errors.links ? 'note-links-error' : undefined}
+              className={cx(inputBase, 'rounded-medium px-3')}
+            />
+          </Field>
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" variant="secondary" onClick={addLink}>
+              {t('useLink')}
+            </Button>
+            <Button
+              type="button"
+              variant="text"
+              onClick={() => {
+                setAddingLink(false);
+                setLinkText('');
+                setLinkUrl('');
+                clearErrors('links');
+              }}
+            >
+              {t('cancel')}
+            </Button>
+          </div>
+          {errorLine('links')}
+        </div>
+      </Modal>
     </div>
   );
 }
