@@ -101,12 +101,14 @@ function ProposalsPage({ seed }: { seed?: ProposalFrameSeed } = {}) {
     summaryGroup?.cycles.find((c) => c.slug === query.cycle) ??
     summaryGroup?.cycles.find((c) => c.slug === summaryGroup.defaultCycle);
   const cycleDetail = useQuery({
-    queryKey: ['funding-cycle', result?.group, result?.cycle],
-    enabled: Boolean(result?.cycle),
+    queryKey: ['funding-cycle', summaryGroup?.slug, summaryCycle?.slug],
+    enabled: Boolean(summaryGroup && summaryCycle),
+    staleTime: 60_000,
+    refetchOnWindowFocus: false,
     queryFn: async () =>
       (
         await axiosInstance.get<{ cycle: FundingCycle }>(
-          `/funding-groups/${encodeURIComponent(result!.group)}/cycles/${encodeURIComponent(result!.cycle!)}`,
+          `/funding-groups/${encodeURIComponent(summaryGroup!.slug)}/cycles/${encodeURIComponent(summaryCycle!.slug)}`,
         )
       ).data,
     initialData: seeded?.detail,
@@ -156,6 +158,31 @@ function ProposalsPage({ seed }: { seed?: ProposalFrameSeed } = {}) {
     setNotice('');
     router.replace(`?${next}`, { scroll: false });
   };
+  const renderSummary = () => {
+    if (!menu.data)
+      return (
+        <CycleSummaryCards
+          groupName=""
+          loading={!menu.isError}
+          error={menu.isError}
+        />
+      );
+    if (!summaryGroup || !summaryCycle) return null;
+    let fallbackKind: 'lump-sum' | 'open-per-proposal' | 'closed-per-proposal' =
+      'closed-per-proposal';
+    if (summaryGroup.fundingModel === 'lump-sum') fallbackKind = 'lump-sum';
+    else if (['open', 'not-started'].includes(summaryCycle.state))
+      fallbackKind = 'open-per-proposal';
+    return (
+      <CycleSummaryRegion
+        group={summaryGroup.slug}
+        cycle={summaryCycle.slug}
+        groupName={summaryGroup.name}
+        cycleLabel={summaryCycle.label}
+        fallbackKind={fallbackKind}
+      />
+    );
+  };
   const page = result?.current_page ?? 1;
   return (
     <div className="base_container text-text-primary gap-space-5 py-space-6 flex min-h-screen flex-col">
@@ -187,27 +214,7 @@ function ProposalsPage({ seed }: { seed?: ProposalFrameSeed } = {}) {
       )}
       <div data-slot="mandate-action" className="empty:hidden" />
       <div data-slot="cycle-summary" className="empty:hidden">
-        {!menu.data ? (
-          <CycleSummaryCards
-            groupName=""
-            loading={!menu.isError}
-            error={menu.isError}
-          />
-        ) : summaryGroup && summaryCycle ? (
-          <CycleSummaryRegion
-            group={summaryGroup.slug}
-            cycle={summaryCycle.slug}
-            groupName={summaryGroup.name}
-            cycleLabel={summaryCycle.label}
-            fallbackKind={
-              summaryGroup.fundingModel === 'lump-sum'
-                ? 'lump-sum'
-                : ['open', 'not-started'].includes(summaryCycle.state)
-                  ? 'open-per-proposal'
-                  : 'closed-per-proposal'
-            }
-          />
-        ) : null}
+        {renderSummary()}
       </div>
       <div data-slot="cycle-figures" className="empty:hidden" />
       {freshness.data?.final && !cycleDetail.data?.cycle && (

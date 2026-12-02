@@ -26,29 +26,29 @@ vi.mock('@/hooks/usePreferences', () => ({
 
 test('real list page retains one cycle summary request while search, onchain and category parameters change', async () => {
   const get = vi.mocked(axiosInstance.get);
-  get.mockImplementation(async (url) => ({
-    data:
-      url === '/funding-groups'
-        ? [
-            {
-              ...catalogue.groups[0],
-              slug: 'intersect',
-              name: 'Intersect',
-              defaultCycle: '2025',
-              fundingModel: 'per-proposal',
-              cycles: [{ slug: '2025', label: '2025', state: 'closed' }],
-              filters: [],
-              mechanism: { kind: 'drep-poll' },
-            },
-          ]
-        : String(url).endsWith('/summary')
-          ? closed
-          : String(url).endsWith('/cycles/2025')
-            ? { cycle: { ...catalogue.cycles[0], slug: '2025' } }
-            : url === '/actions-proposals/freshness'
-              ? { final: true, stale: false }
-              : { ...list, group: 'intersect', cycle: '2025', data: [] },
-  }));
+  get.mockImplementation(async (url) => {
+    if (url === '/funding-groups')
+      return {
+        data: [
+          {
+            ...catalogue.groups[0],
+            slug: 'intersect',
+            name: 'Intersect',
+            defaultCycle: '2025',
+            fundingModel: 'per-proposal',
+            cycles: [{ slug: '2025', label: '2025', state: 'closed' }],
+            filters: [],
+            mechanism: { kind: 'drep-poll' },
+          },
+        ],
+      };
+    if (String(url).endsWith('/summary')) return { data: closed };
+    if (String(url).endsWith('/cycles/2025'))
+      return { data: { cycle: { ...catalogue.cycles[0], slug: '2025' } } };
+    if (url === '/actions-proposals/freshness')
+      return { data: { final: true, stale: false } };
+    return { data: { ...list, group: 'intersect', cycle: '2025', data: [] } };
+  });
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
@@ -86,4 +86,7 @@ test('real list page retains one cycle summary request while search, onchain and
   }
   expect(reads()[0][0]).toBe('/funding-groups/intersect/cycles/2025/summary');
   expect(reads()[0][1]).not.toHaveProperty('params');
+  expect(
+    get.mock.calls.filter(([url]) => String(url).endsWith('/cycles/2025')),
+  ).toHaveLength(1);
 });

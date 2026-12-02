@@ -12,6 +12,8 @@ changes.
 
 ### Added
 
+- Add four whole-cycle proposal summary cards for open, closed and lump-sum funding, source comparisons and honest missing/error states, independent of list filters (#379). Verified locally with Preview-configured public fixtures and no wallet; live source, native-reader and real-wallet acceptance remain #390.
+
 - Rebuild the budget proposals frame with data-driven group/cycle cards, URL-only scope, and anonymous server-rendered archive metadata (#376).
 - Replace the Analytics placeholder with the Treasury frame, shareable epoch and view controls, and explicit data states. Historical tab content follows separately (#479).
 - Add governance action list, record and votes route frames, canonical CIP-129 redirects, shared validated URL state, typed public API reads and distinct HTTP 404/503 responses; keep unfinished content noindex (#416).

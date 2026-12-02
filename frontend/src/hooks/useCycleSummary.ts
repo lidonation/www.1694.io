@@ -6,7 +6,7 @@ import { parseCycleSummary } from '@/services/cycleSummary.schema';
 
 export function useCycleSummary(group?: string, cycle?: string) {
   return useQuery({
-    queryKey: ['cycle-summary', group, cycle],
+    queryKey: ['cycle-summary-cards', group, cycle],
     enabled: Boolean(group && cycle),
     queryFn: async ({ signal }) => {
       const response = await axiosInstance.get<unknown>(
@@ -18,6 +18,7 @@ export function useCycleSummary(group?: string, cycle?: string) {
         throw new Error('Summary scope does not match the selected cycle');
       return data;
     },
+    retry: false,
     staleTime: 60_000,
     refetchOnWindowFocus: false,
   });

@@ -18,7 +18,7 @@ describe('#379 cycle summary', () => {
                 expect(
                   getComputedStyle(grid[0]).gridTemplateColumns.split(' ')
                     .length,
-                ).to.equal(width < 768 ? 1 : width < 1280 ? 2 : 4);
+                ).to.equal({ 375: 1, 768: 2, 1280: 4, 1536: 4 }[width]);
                 expect(grid[0].scrollWidth).to.be.at.most(
                   grid[0].clientWidth + 1,
                 );
@@ -29,6 +29,10 @@ describe('#379 cycle summary', () => {
       if (width === 375 || width === 1280)
         cy.get('[data-theme="light"] > [data-summary-sample="1"]').screenshot(
           `cycle-summary-${width}-light`,
+        );
+      if (width === 375 || width === 1280)
+        cy.get('[data-theme="dark"] > [data-summary-sample="1"]').screenshot(
+          `cycle-summary-${width}-dark`,
         );
       cy.get('[data-summary-state="loading"] [data-skeleton]').should(
         'have.length',
@@ -52,10 +56,14 @@ describe('#379 cycle summary', () => {
       .first()
       .should('have.css', 'background-image')
       .and('contain', 'linear-gradient');
-    cy.checkA11y(
-      '[data-summary-sample]',
-      { rules: { region: { enabled: false } } },
-      (violations) => {
+    cy.get('[data-summary-sample]').each((sample) => {
+      cy.get('[data-summary-sample], [data-summary-state]').invoke(
+        'attr',
+        'hidden',
+        '',
+      );
+      cy.wrap(sample).invoke('removeAttr', 'hidden');
+      cy.checkA11y(sample[0], undefined, (violations) => {
         if (violations.length)
           throw new Error(
             JSON.stringify(
@@ -68,7 +76,11 @@ describe('#379 cycle summary', () => {
               })),
             ),
           );
-      },
+      });
+    });
+    cy.get('[data-summary-sample], [data-summary-state]').invoke(
+      'removeAttr',
+      'hidden',
     );
   });
   it('keeps API selection independent of list filters', () => {

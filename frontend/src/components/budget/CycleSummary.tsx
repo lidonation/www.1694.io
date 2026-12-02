@@ -110,8 +110,8 @@ function SummaryFigure({
       </>
     );
   const reports =
-    comparison?.reports.map(({ figure: report }, index) => ({
-      id: `report-${index}`,
+    comparison?.reports.map(({ figure: report }) => ({
+      id: `${report.source.url}|${report.source.readAt}|${report.source.name}|${report.value}`,
       label: report.source.name,
       readAt: report.source.readAt,
       value: reportedValue(report.value, amount),
@@ -235,6 +235,7 @@ export function CycleSummaryRegion({
         throw new Error('Cycle steps unavailable');
       return data;
     },
+    retry: false,
     staleTime: 60_000,
     refetchOnWindowFocus: false,
   });
@@ -442,6 +443,7 @@ export function CycleSummaryCards({
   } else if (data?.kind === 'lump-sum') {
     const c = data.cards;
     const lump = c.lumpSum;
+    const action = 'value' in lump.action ? lump.action.value : undefined;
     const awards = c.awards;
     const paid = c.distribution;
     const round = data.group === 'cardano-builder-dao' ? cycleLabel : undefined;
@@ -453,23 +455,14 @@ export function CycleSummaryCards({
         failed: hasFailure(lump),
         details: (
           <>
-            {'value' in lump.action ? (
+            {action ? (
               <p>
                 {t.rich('actionDate', {
-                  date: () => (
-                    <DateValue
-                      hideEpoch
-                      value={
-                        'value' in lump.action
-                          ? lump.action.value.enactedOn
-                          : null
-                      }
-                    />
-                  ),
+                  date: () => <DateValue hideEpoch value={action.enactedOn} />,
                 })}
               </p>
             ) : (
-              figure(lump.action, t('action'))
+              missingDetail(lump.action, t('action'))
             )}
             {'value' in lump.vote ? (
               <div>
@@ -492,7 +485,8 @@ export function CycleSummaryCards({
                         : undefined;
                     return (
                       <li key={body}>
-                        {tally?.yesPercentage != null
+                        {tally?.yesPercentage !== null &&
+                        tally?.yesPercentage !== undefined
                           ? t('vote', {
                               body: t(body),
                               percent: count(tally.yesPercentage),
@@ -681,7 +675,7 @@ export function CycleSummaryCards({
           'value' in limit.limit &&
           BigInt(limit.limit.value) >= BigInt(limit.requested.value)
             ? [
-                { key: 'submissions', value: limit.requested.value },
+                { key: 'requested', value: limit.requested.value },
                 {
                   key: 'remaining',
                   value: (
@@ -694,30 +688,31 @@ export function CycleSummaryCards({
     ];
   }
   if (data) {
-    const secondary =
-      data.kind === 'closed-per-proposal'
-        ? [
-            missingDetail(data.cards.reachedChain.submitted, t('submissions')),
-            null,
-            missingDetail(
-              data.cards.awardedAndDistributed.awarded,
-              t('awardedSource'),
-            ),
-            null,
-          ]
-        : data.kind === 'lump-sum'
-          ? [
-              null,
-              missingDetail(data.cards.awards.applications, t('applications')),
-              missingDetail(data.cards.distribution.received, t('received')),
-              null,
-            ]
-          : [
-              missingDetail(data.cards.submissions.requested, t('requested')),
-              null,
-              null,
-              missingDetail(data.cards.requestLimit.limit, t('limit')),
-            ];
+    let secondary: ReactNode[];
+    if (data.kind === 'closed-per-proposal')
+      secondary = [
+        missingDetail(data.cards.reachedChain.submitted, t('submissions')),
+        null,
+        missingDetail(
+          data.cards.awardedAndDistributed.awarded,
+          t('awardedSource'),
+        ),
+        null,
+      ];
+    else if (data.kind === 'lump-sum')
+      secondary = [
+        null,
+        missingDetail(data.cards.awards.applications, t('applications')),
+        missingDetail(data.cards.distribution.received, t('received')),
+        null,
+      ];
+    else
+      secondary = [
+        missingDetail(data.cards.submissions.requested, t('requested')),
+        null,
+        null,
+        missingDetail(data.cards.requestLimit.limit, t('limit')),
+      ];
     cards = cards.map((card, index) => ({
       ...card,
       details: (
@@ -729,18 +724,41 @@ export function CycleSummaryCards({
     }));
   }
   if (!cards.length) {
-    const labels =
-      fallbackKind === 'lump-sum'
-        ? (['received', 'awards', 'distributed', 'returned'] as const)
-        : fallbackKind === 'closed-per-proposal'
-          ? (['reached', 'outcome', 'payments', 'returned'] as const)
-          : (['submissions', 'step', 'poll', 'limit'] as const);
+    let labels: (keyof typeof english)[] = [
+      'submissions',
+      'step',
+      'poll',
+      'limit',
+    ];
+    if (fallbackKind === 'lump-sum')
+      labels = ['received', 'awards', 'distributed', 'returned'];
+    else if (fallbackKind === 'closed-per-proposal')
+      labels = ['reached', 'outcome', 'payments', 'returned'];
     cards = labels.map((key) => ({
       key,
       label: t(key),
       body: <FigureStub metric={t(key)} state="not-imported" />,
     }));
   }
+  const renderContent = (card: Card) => {
+    if (loading) return <Skeleton className="h-24 w-full" />;
+    if (error || card.failed)
+      return (
+        <>
+          <span className="type-title-lg">—</span>
+          <p className="type-body-small">{t('failed')}</p>
+        </>
+      );
+    return (
+      <>
+        {card.body}
+        <div className="type-body-small text-text-secondary gap-space-2 flex flex-col">
+          {card.details}
+        </div>
+        {card.parts && <SummaryBar parts={card.parts} amount={card.amount} />}
+      </>
+    );
+  };
   return (
     <section
       aria-labelledby={`${id}-title`}
@@ -765,24 +783,7 @@ export function CycleSummaryCards({
             className="border-border-subtle bg-surface-raised p-space-4 gap-space-3 rounded-medium flex min-w-0 flex-col border wrap-anywhere"
           >
             <h3 className="type-title-sm text-text-secondary">{card.label}</h3>
-            {loading ? (
-              <Skeleton className="h-24 w-full" />
-            ) : error || card.failed ? (
-              <>
-                <span className="type-title-lg">—</span>
-                <p className="type-body-small">{t('failed')}</p>
-              </>
-            ) : (
-              <>
-                {card.body}
-                <div className="type-body-small text-text-secondary gap-space-2 flex flex-col">
-                  {card.details}
-                </div>
-                {card.parts && (
-                  <SummaryBar parts={card.parts} amount={card.amount} />
-                )}
-              </>
-            )}
+            {renderContent(card)}
           </article>
         ))}
       </div>

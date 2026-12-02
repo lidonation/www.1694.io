@@ -18,8 +18,15 @@ export default function CycleSummaryVerification() {
           key={theme}
           className="bg-surface-page text-text-primary p-space-4 space-y-space-5"
         >
-          {[closed, lump, open, hidden].map((data, index) => (
-            <div data-summary-sample={index} key={index}>
+          {(
+            [
+              ['0', closed],
+              ['1', lump],
+              ['2', open],
+              ['3', hidden],
+            ] as const
+          ).map(([sampleId, data]) => (
+            <div data-summary-sample={sampleId} key={sampleId}>
               <CycleSummaryCards
                 data={data}
                 groupName={data.group}

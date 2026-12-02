@@ -127,7 +127,22 @@ describe('cycle summary #379', () => {
   test('request key and transport ignore all list filters, refetch only on cycle changes', async () => {
     const get = vi.mocked(axiosInstance.get);
     get.mockReset();
-    get.mockResolvedValue({ data: closed });
+    const next = structuredClone(closed);
+    next.cycle = '2026';
+    next.cards.reachedChain.linked = {
+      state: 'measured',
+      source: {
+        name: 'Koios',
+        url: 'https://koios.rest',
+        readAt: '2026-11-19T23:59:59Z',
+      },
+      value: 40,
+    };
+    get.mockImplementation(async (url) => {
+      if (String(url).includes('cardano-builder-dao')) return { data: lump };
+      if (String(url).includes('/2026/')) return { data: next };
+      return { data: closed };
+    });
     const client = new QueryClient({
       defaultOptions: { queries: { retry: false } },
     });
@@ -149,7 +164,25 @@ describe('cycle summary #379', () => {
     );
     expect(get.mock.calls[0][1]).not.toHaveProperty('params');
     rerender(view('search=other', '2026'));
-    await waitFor(() => expect(get).toHaveBeenCalledTimes(2));
+    await screen.findByText('40');
+    expect(screen.queryByText('39')).toBeNull();
+    expect(get).toHaveBeenCalledTimes(2);
+    rerender(
+      wrap(
+        <CycleSummaryRegion
+          group="cardano-builder-dao"
+          cycle="round-1"
+          {...context}
+        />,
+        'light',
+        client,
+      ),
+    );
+    await screen.findByRole('heading', { name: 'Lump sum received' });
+    expect(
+      screen.queryByRole('heading', { name: 'Reached the chain' }),
+    ).toBeNull();
+    expect(get).toHaveBeenCalledTimes(3);
   });
   test.each(['light', 'dark'])(
     'has no axe violations in %s for every set',
@@ -215,7 +248,7 @@ test('a failed refresh hides cached data rather than rendering stale figures', a
     .mockResolvedValueOnce({ data: closed })
     .mockRejectedValue(new Error('offline'));
   const client = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
+    defaultOptions: { queries: { retry: 3 } },
   });
   render(
     wrap(
@@ -225,7 +258,7 @@ test('a failed refresh hides cached data rather than rendering stale figures', a
     ),
   );
   await screen.findByText('39');
-  await client.invalidateQueries({ queryKey: ['cycle-summary'] });
+  await client.invalidateQueries({ queryKey: ['cycle-summary-cards'] });
   await waitFor(() =>
     expect(screen.getAllByText('The figure could not be loaded.')).toHaveLength(
       4,
@@ -299,4 +332,27 @@ test('Amaru keeps the known awarded amount while paid out is not published', () 
   );
   expect(within(card).getByText('Not published')).toBeVisible();
   expect(card.textContent).not.toContain('215,560');
+});
+
+test('request-limit legend names amounts, and an over-limit request does not draw a false remainder', () => {
+  const { rerender } = render(
+    wrap(<CycleSummaryCards data={open} {...context} />),
+  );
+  let card = screen
+    .getByRole('heading', { name: 'Requested against the limit in force' })
+    .closest('article')!;
+  expect(within(card).getAllByRole('listitem')[0]).toHaveTextContent(
+    'Ada requested:',
+  );
+  const over = structuredClone(open);
+  if ('value' in over.cards.requestLimit.limit)
+    over.cards.requestLimit.limit.value = '1000000';
+  rerender(wrap(<CycleSummaryCards data={over} {...context} />));
+  card = screen
+    .getByRole('heading', { name: 'Requested against the limit in force' })
+    .closest('article')!;
+  expect(card).toHaveTextContent(
+    'Requested amount exceeds the limit in force.',
+  );
+  expect(card.querySelector('[data-bar-part]')).toBeNull();
 });
