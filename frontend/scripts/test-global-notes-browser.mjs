@@ -1,0 +1,215 @@
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { createServer } from 'node:http';
+import { createServer as tcpServer } from 'node:net';
+import { createRequire } from 'node:module';
+import { setTimeout as delay } from 'node:timers/promises';
+const require = createRequire(import.meta.url);
+const id = 'drep1y2200we9c904un36tzaearntzzl63snffuul9qsk0te4utqfkke0w';
+const requests = [];
+let mode = 'public';
+const notes = Array.from({ length: 10 }, (_, index) => ({
+  id: 30 - index,
+  title: index === 0 ? 'Public governance note' : `Public note ${30 - index}`,
+  excerpt:
+    index === 0
+      ? 'A public excerpt for readers without a wallet.'
+      : `${'Long content '.repeat(30)}${'x'.repeat(150)}`,
+  createdAt: '2026-10-03T00:00:00.000Z',
+  publishedAt: '2026-10-03T00:00:00.000Z',
+  updatedAt: '2026-10-03T00:00:00.000Z',
+  editedAt: null,
+  sharing: 'everyone',
+  tags: index === 0 ? [] : ['governance'.repeat(12), 'Budget'],
+  fileCount: index === 0 ? 0 : 1,
+  linkCount: 0,
+  reactions: { like: 1, thumbsup: 2, thumbsdown: 0, rocket: 0 },
+  responseCount: index,
+  author: {
+    drepId: 7,
+    voterId: id,
+    displayName:
+      ['Ada Lovelace', ''][index] ??
+      'A very long author name that wraps rather than overflowing the card',
+    imageUrl: null,
+  },
+  viewerReactions: [],
+}));
+function data() {
+  if (mode === 'empty')
+    return {
+      notes: [],
+      total: 0,
+      page: 1,
+      pageSize: 10,
+      totalPages: 0,
+      hasMore: false,
+      nextCursor: null,
+      delegationCheckFailed: false,
+    };
+  const unsafe = mode === 'unsafe';
+  const summaries = unsafe
+    ? notes.map((note, index) =>
+        index === 0
+          ? { ...note, title: 'RESTRICTED_TITLE_SENTINEL', sharing: 'myself' }
+          : note,
+      )
+    : notes;
+  return {
+    notes: summaries,
+    total: unsafe ? 9876543 : 20,
+    page: 1,
+    pageSize: 10,
+    totalPages: unsafe ? 987655 : 2,
+    hasMore: true,
+    nextCursor: '21',
+    delegationCheckFailed: false,
+  };
+}
+const api = createServer((req, res) => {
+  res.setHeader('Access-Control-Allow-Origin', req.headers.origin || '*');
+  res.setHeader('Access-Control-Allow-Credentials', 'true');
+  res.setHeader('Access-Control-Allow-Headers', '*');
+  res.setHeader('Content-Type', 'application/json');
+  if (req.method === 'OPTIONS') return res.end();
+  const url = new URL(req.url, 'http://localhost');
+  if (url.pathname === '/__fixture') {
+    mode = url.searchParams.get('mode') || 'public';
+    return res.end('{}');
+  }
+  requests.push({
+    path: url.pathname,
+    query: url.search,
+    cookie: req.headers.cookie,
+  });
+  if (url.pathname === '/api/notes/all') {
+    assert.equal(url.search, '?page=1');
+    if (mode === 'error') {
+      res.statusCode = 503;
+      return res.end('{}');
+    }
+    return res.end(JSON.stringify(data()));
+  }
+  if (url.pathname.endsWith('/epochs/latest/parameters'))
+    return res.end(JSON.stringify({ epoch: 594 }));
+  if (url.pathname.endsWith('/misc/epochs/first'))
+    return res.end(JSON.stringify({ no: 0, start_time: 1506203091 }));
+  res.statusCode = url.pathname.endsWith('/auth/session') ? 401 : 404;
+  res.end('{}');
+});
+api.listen(0, '127.0.0.1');
+await once(api, 'listening');
+const listener = tcpServer();
+listener.listen(0, '127.0.0.1');
+await once(listener, 'listening');
+const port = listener.address().port;
+await new Promise((resolve) => listener.close(resolve));
+const server = spawn(
+  process.execPath,
+  [
+    require.resolve('next/dist/bin/next'),
+    'dev',
+    '--webpack',
+    '--hostname',
+    '127.0.0.1',
+    '--port',
+    String(port),
+  ],
+  {
+    env: {
+      ...process.env,
+      NEXT_TELEMETRY_DISABLED: '1',
+      NEXT_PUBLIC_BASE_URL_API: `http://127.0.0.1:${api.address().port}/api`,
+      NEXT_PUBLIC_NETWORK_ID: '0',
+      NEXT_PUBLIC_NETWORK_MODE: 'preview',
+    },
+    stdio: ['ignore', 'inherit', 'inherit'],
+  },
+);
+const base = `http://localhost:${port}`;
+const stop = () => {
+  server.kill('SIGTERM');
+  api.closeAllConnections();
+  api.close();
+};
+process.once('exit', stop);
+try {
+  let ready = false;
+  const deadline = Date.now() + 120000;
+  while (Date.now() < deadline) {
+    if (server.exitCode !== null) throw new Error('Next exited');
+    try {
+      const r = await fetch(`${base}/api/healthz`, {
+        signal: AbortSignal.timeout(3000),
+      });
+      await r.body?.cancel();
+      if (r.ok) {
+        ready = true;
+        break;
+      }
+    } catch {}
+    await delay(500);
+  }
+  assert.ok(ready, 'Next must become ready');
+  const { JSDOM } = require('jsdom');
+  for (const locale of ['en', 'de', 'ja', 'sw', 'vi', 'zh']) {
+    const response = await fetch(`${base}/${locale}/dreps/notes`, {
+      headers: { Cookie: 'private-test=must-not-be-forwarded' },
+      signal: AbortSignal.timeout(120000),
+    });
+    assert.equal(response.status, 200);
+    const raw = await response.text();
+    const dom = new JSDOM(raw);
+    const doc = dom.window.document;
+    assert.equal(doc.querySelectorAll('[data-global-notes] h1').length, 1);
+    assert.equal(
+      doc.querySelectorAll('[data-global-notes] article').length,
+      10,
+    );
+    assert.match(doc.body.textContent, /Public governance note/);
+    assert.match(doc.body.textContent, /A public excerpt/);
+    assert.match(doc.body.textContent, /Ada Lovelace/);
+    assert.equal(
+      doc.querySelector('[data-global-notes] time')?.getAttribute('datetime'),
+      notes[0].publishedAt,
+    );
+    assert.equal(
+      doc.querySelector('link[rel="canonical"]')?.getAttribute('href'),
+      `https://www.1694.io/${locale}/dreps/notes`,
+    );
+    assert.equal(doc.querySelectorAll('[data-profile-frame]').length, 0);
+    assert.equal(
+      doc.querySelector('[data-global-notes] article a')?.getAttribute('href'),
+      `/${locale}/dreps/${id}/notes`,
+    );
+    dom.window.close();
+  }
+  mode = 'unsafe';
+  const unsafe = await (await fetch(`${base}/en/dreps/notes`)).text();
+  assert.doesNotMatch(unsafe, /RESTRICTED_TITLE_SENTINEL|9876543/);
+  assert.ok(
+    requests
+      .filter(({ path }) => path === '/api/notes/all')
+      .every(({ cookie }) => !cookie),
+  );
+  assert.ok(!requests.some(({ path }) => /\/figures$|\/stats$/.test(path)));
+  mode = 'public';
+  const result = await require('cypress').run({
+    browser: process.env.CYPRESS_BROWSER ?? 'electron',
+    configFile: 'cypress.dev.config.ts',
+    config: {
+      baseUrl: base,
+      specPattern: 'cypress/fixturesBrowser/globalNotes.cy.ts',
+    },
+    expose: { globalNotesApi: `http://127.0.0.1:${api.address().port}` },
+  });
+  if (result.status === 'failed' || result.totalFailed || !result.totalTests)
+    throw new Error('Global Notes browser checks failed');
+  console.log(
+    'Global Notes public HTML, metadata, six locales and browser checks passed.',
+  );
+} finally {
+  process.removeListener('exit', stop);
+  stop();
+}

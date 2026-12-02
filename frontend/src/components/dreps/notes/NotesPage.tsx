@@ -38,6 +38,67 @@ export function GlobalNotesContent({
   onSignIn: () => void;
 }) {
   const t = useTranslations('globalNotes');
+  const renderContent = () => {
+    if (failed)
+      return (
+        <section
+          className="border-border-subtle bg-surface-raised rounded-large flex max-w-[720px] flex-col items-start gap-4 border p-6"
+          aria-labelledby="global-notes-error"
+        >
+          <h2 id="global-notes-error" className="type-title-sm">
+            {t('error')}
+          </h2>
+          <Button className={control} onClick={onRetry}>
+            {t('retry')}
+          </Button>
+        </section>
+      );
+    if (!list)
+      return (
+        <LoadingPlaceholder label={t('loading')}>
+          <Skeleton className="h-8 w-40" />
+          <Skeleton className="h-64 w-full" />
+          <Skeleton className="h-64 w-full" />
+        </LoadingPlaceholder>
+      );
+    if (list.notes.length === 0)
+      return (
+        <section className="border-border-subtle bg-surface-raised rounded-large max-w-[720px] space-y-3 border p-6">
+          <h2 className="type-title-sm">{t('emptyTitle')}</h2>
+          <p className="type-body text-text-secondary">{t('emptyBody')}</p>
+        </section>
+      );
+    return (
+      <>
+        <h2 className="sr-only">{t('list')}</h2>
+        <p className="type-body-small text-text-secondary" role="status">
+          {t('showing', { shown: list.notes.length, total: list.total })}
+        </p>
+        <ol
+          role="list"
+          className="grid list-none grid-cols-1 gap-6 min-[1536px]:grid-cols-2"
+        >
+          {list.notes.map((note) => {
+            const id = note.author.voterId!;
+            const authorPath = `/dreps/${encodeURIComponent(id)}/notes`;
+            return (
+              <li key={note.id} className="min-w-0">
+                <NoteListCard
+                  note={{ ...note, createdAt: note.publishedAt }}
+                  href={`${authorPath}/${note.id}`}
+                  authorIdentity={{
+                    name: note.author.displayName.trim(),
+                    id,
+                    href: authorPath,
+                  }}
+                />
+              </li>
+            );
+          })}
+        </ol>
+      </>
+    );
+  };
   return (
     <div
       data-global-notes
@@ -80,59 +141,7 @@ export function GlobalNotesContent({
             </p>
           )}
         </header>
-        {failed ? (
-          <section
-            className="border-border-subtle bg-surface-raised rounded-large flex max-w-[720px] flex-col items-start gap-4 border p-6"
-            aria-labelledby="global-notes-error"
-          >
-            <h2 id="global-notes-error" className="type-title-sm">
-              {t('error')}
-            </h2>
-            <Button className={control} onClick={onRetry}>
-              {t('retry')}
-            </Button>
-          </section>
-        ) : !list ? (
-          <LoadingPlaceholder label={t('loading')}>
-            <Skeleton className="h-8 w-40" />
-            <Skeleton className="h-64 w-full" />
-            <Skeleton className="h-64 w-full" />
-          </LoadingPlaceholder>
-        ) : list.notes.length === 0 ? (
-          <section className="border-border-subtle bg-surface-raised rounded-large max-w-[720px] space-y-3 border p-6">
-            <h2 className="type-title-sm">{t('emptyTitle')}</h2>
-            <p className="type-body text-text-secondary">{t('emptyBody')}</p>
-          </section>
-        ) : (
-          <>
-            <h2 className="sr-only">{t('list')}</h2>
-            <p className="type-body-small text-text-secondary" role="status">
-              {t('showing', { shown: list.notes.length, total: list.total })}
-            </p>
-            <ol
-              role="list"
-              className="grid list-none grid-cols-1 gap-6 min-[1536px]:grid-cols-2"
-            >
-              {list.notes.map((note) => {
-                const id = note.author.voterId!;
-                const authorPath = `/dreps/${encodeURIComponent(id)}/notes`;
-                return (
-                  <li key={note.id} className="min-w-0">
-                    <NoteListCard
-                      note={{ ...note, createdAt: note.publishedAt }}
-                      href={`${authorPath}/${note.id}`}
-                      authorIdentity={{
-                        name: note.author.displayName.trim(),
-                        id,
-                        href: authorPath,
-                      }}
-                    />
-                  </li>
-                );
-              })}
-            </ol>
-          </>
-        )}
+        {renderContent()}
       </div>
     </div>
   );

@@ -1,5 +1,7 @@
 # Project Roadmap
 
+- **Global Notes reader (#408)**: Public-only server-rendered first ten summaries, shared cards with linked author identities, six-language copy and metadata, owner-gated writing and responsive global layout implemented for release review. #409 retains paging/return/session lifecycle; #410 retains activation and final design/linguistic approval. No deployment. See [delivery record](implementation/408-global-notes.md).
+
 - **Global Notes summaries (#407)**: Session-filtered typed cards, readable totals, ten-note numbered/cursor pages and bounded child counts implemented for release review. Page restoration uses bounded requests; #408/#409 own the new reader UI/lifecycle and #410 retains native/visual/locale checks. No deployment. See [delivery record](implementation/407-global-notes-api.md).
 
 - **Profile localization preparation (#317)**: Six draft Phase 7 catalogs, ICU/error coverage, source-language boundaries and localized profile/voter metadata. Includes merged #315 hosting; native-speaker review, final #316 submission inventory and full running-state acceptance remain pending. Not deployed. See [localization contract](implementation/317-profile-localization.md).
