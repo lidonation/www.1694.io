@@ -12,11 +12,12 @@ Every amount is a decimal lovelace string. A source failure gives `unavailable`,
 its source name, a bounded reason and null data, never a synthetic zero.
 Partial local history has only held epochs, its actual `onRecordFrom`, a latest
 epoch/read timestamp and completeness reasons. The request period stays visible;
-series stop at their own last available epoch. Complete describes coverage of
-local records, not proof the proposal indexer has caught up with the chain.
-`source.readAtKind` distinguishes successful sync, record update and curated read.
-Proposal timestamps are row update times, not a successful sync receipt; its
-latest observed epoch is unknown. The db-sync record has an atomic sync receipt.
+series stop at their own last available epoch. Complete describes coverage through the requested epoch, not just a successful
+SQL read. `source.readAtKind` distinguishes successful sync and curated read.
+Proposals use the existing `cardano_sync_completion` receipt for
+`proposals-sync:all`, not row timestamps or facts-backfill runs. Missing receipts
+mean unavailable, and a behind receipt marks partial and stops series at that
+epoch. The db-sync record also has an atomic sync receipt.
 
 History is network-scoped. The local proposal/funding tables are already scoped
 to the deployment's network. No configured mainnet limit is applied on Preview.
@@ -66,3 +67,27 @@ README.md, backend README, treasury history implementation notes, request
 validation and Governance Outlook patterns. No `.claude` constitution/specs,
 `.spec`, adjacent project guidance or external plan exists in this fresh clone.
 Current project specs under `docs/specs` and the ticket govern this work.
+
+## Verification and rollout
+
+No migration or new runtime setting is introduced. Deploy the API before the
+Treasury UI. The #476 migrations and its verified db-sync backfill are prerequisites
+for complete history. Without that source, withdrawal parts still work when the
+chain epoch is available. The limit is curated and mainnet-only.
+
+The local test fixture uses the #476 treasury migration on an isolated PostgreSQL
+17 database, with real SQL and HTTP, exact values above Number precision,
+multiple withdrawal recipients, failures of each source, gaps, lifecycle
+boundaries, both networks, group conflicts and limit boundaries. Normal tests
+use six workers; application acceptance uses one worker to avoid shared-app
+fixture interference. No UI, screenshot or accessibility change is claimed.
+
+The release baseline omitted two existing Cypress specs from shard timings:
+`Locales/notesMessages.cy.ts` and `Proposals/routes.cy.ts`. Their entries use the
+existing scheduler's median weight provisionally, not a measured runtime. This
+repairs the inventory guard without changing CI or quarantining any test.
+
+The remote GitNexus connector cannot read this isolated checkout for diff
+analysis. AppModule impact was LOW (one direct importer, no indexed process);
+local diff review and OCR file rules cover the actual changed files. No native
+issue-branch relationship is inferred from the branch name.
