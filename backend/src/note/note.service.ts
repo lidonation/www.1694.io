@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import type { Signature } from '../entities/signatures.entity';
 import { noteResponse } from './note-writer';
 import type {
@@ -88,7 +89,21 @@ export class NoteService {
       query,
       sessionStakeKey,
     );
-    return { ...page, delegationCheckFailed: reader.delegationCheckFailed };
+    const readerScope = createHash('sha256')
+      .update(
+        JSON.stringify([
+          sessionStakeKey ?? null,
+          [...reader.ownedDrepIds].sort((a, b) => a - b),
+          [...reader.delegatedDrepIds].sort((a, b) => a - b),
+          reader.delegationCheckFailed,
+        ]),
+      )
+      .digest('hex');
+    return {
+      ...page,
+      delegationCheckFailed: reader.delegationCheckFailed,
+      readerScope,
+    };
   }
 
   async getSingleNote(

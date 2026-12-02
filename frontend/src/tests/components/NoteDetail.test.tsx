@@ -187,3 +187,26 @@ test('restricted server HTML and metadata never contain title/text; private and 
   expect(unknown).toContain(messages.unavailable);
   expect(unknown).not.toMatch(/Private title|Private body/);
 });
+
+test('explicit global return context is used by both breadcrumb and mobile All notes', () => {
+  render(
+    <NextIntlClientProvider
+      locale="en"
+      timeZone="UTC"
+      messages={{ ...en, noteDetail: messages }}
+    >
+      <NoteDetail
+        noteId="8"
+        author={author}
+        opening={gate}
+        returnHref="/dreps/notes?page=2&network=preview"
+      />
+    </NextIntlClientProvider>,
+  );
+  for (const name of [messages.notes, messages.allNotes])
+    for (const link of screen.getAllByRole('link', { name }))
+      expect(link).toHaveAttribute(
+        'href',
+        '/dreps/notes?page=2&network=preview',
+      );
+});

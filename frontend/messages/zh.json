@@ -1739,7 +1739,11 @@
     "error": "无法加载笔记",
     "retry": "重试",
     "unchecked": "无法检查你的委托情况。此处不显示或统计仅限委托人的笔记。",
-    "list": "最新笔记"
+    "list": "最新笔记",
+    "older": "显示更早的笔记",
+    "loadingOlder": "正在加载更早的笔记…",
+    "olderFailed": "无法加载更早的笔记。请重试。",
+    "added": "已添加 {count, number} 条更早的笔记。"
   },
   "profileNotes": {
     "delegatorsOnly": "仅限委托人",

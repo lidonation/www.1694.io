@@ -1739,7 +1739,11 @@
     "error": "We could not load the notes",
     "retry": "Try again",
     "unchecked": "We could not check your delegation. Notes shared with delegators only are not shown or counted here.",
-    "list": "Latest notes"
+    "list": "Latest notes",
+    "older": "Show older notes",
+    "loadingOlder": "Loading older notes…",
+    "olderFailed": "We could not load older notes. Try again.",
+    "added": "{count, plural, one {# older note added.} other {# older notes added.}}"
   },
   "profileNotes": {
     "delegatorsOnly": "Delegators only",
