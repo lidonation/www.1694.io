@@ -1,6 +1,5 @@
 import { Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
-import type { BudgetSnapshotReference } from './budget-snapshot.contract';
 import type { EntityManager } from 'typeorm';
 import { DataSource } from 'typeorm';
 import type { BudgetSnapshotReader } from './budget-interaction.contract';
@@ -8,6 +7,7 @@ import type {
   BudgetCloseCapture,
   BudgetClosePoll,
   BudgetFinalTally,
+  BudgetSnapshotReference,
 } from './budget-snapshot.contract';
 import { materializeBudgetClose } from './budget-snapshot';
 
@@ -48,6 +48,13 @@ export async function stageBudgetCycleClose(
     [row.id],
   );
   if (existing.length) return;
+  const captured: unknown[] = await manager.query(
+    `SELECT 1 FROM budget_cycle_capture p, jsonb_array_elements(p.results) r
+    WHERE r->>'pollId' = ANY($1::text[]) LIMIT 1`,
+    [polls.map((poll) => poll.pollId)],
+  );
+  if (captured.length)
+    throw new Error('A poll already belongs to another close capture.');
   const results = materializeBudgetClose({
     reference: {
       id: row.id,
@@ -72,8 +79,8 @@ export class BudgetSnapshotStore implements BudgetSnapshotReader {
     group: string,
     cycle: string,
   ): Promise<BudgetSnapshotReference | null> {
-    const [row]: CloseRow[] = await this.db.query(
-      `SELECT c.* FROM budget_cycle_close c
+    const [row]: Omit<CloseRow, 'threshold' | 'powers'>[] = await this.db.query(
+      `SELECT c.id,c.epoch,c.captured_at,c.source FROM budget_cycle_close c
       JOIN budget_cycle_snapshot s ON s.id=c.id WHERE c.group_slug=$1 AND c.cycle_slug=$2`,
       [group, cycle],
     );

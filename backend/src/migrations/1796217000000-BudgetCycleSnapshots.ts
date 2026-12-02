@@ -32,10 +32,16 @@ export class BudgetCycleSnapshots1796217000000 implements MigrationInterface {
           ORDER BY c.captured_at,c.id LIMIT batch_size FOR UPDATE OF c SKIP LOCKED
         LOOP
           IF EXISTS(SELECT 1 FROM budget_cycle_snapshot s WHERE s.id=item.id) THEN CONTINUE; END IF;
-          INSERT INTO budget_cycle_snapshot(id) VALUES(item.id);
-          INSERT INTO budget_poll_result(poll_id,proposal_id,snapshot_id,result)
-            SELECT r->>'pollId',r->>'proposalId',item.id,r FROM jsonb_array_elements(item.results) r;
-          published := published + 1;
+          -- Each cycle publishes all polls or none; one bad capture stays pending without blocking later cycles.
+          BEGIN
+            INSERT INTO budget_cycle_snapshot(id) VALUES(item.id);
+            INSERT INTO budget_poll_result(poll_id,proposal_id,snapshot_id,result)
+              SELECT r->>'pollId',r->>'proposalId',item.id,r FROM jsonb_array_elements(item.results) r;
+            SET CONSTRAINTS ALL IMMEDIATE;
+            published := published + 1;
+          EXCEPTION WHEN OTHERS THEN
+            RAISE WARNING 'Budget snapshot % left pending: %', item.id, SQLERRM;
+          END;
         END LOOP;
         RETURN published;
       END $$;

@@ -9,8 +9,10 @@ import {
   BudgetSnapshotStore,
   stageBudgetCycleClose,
 } from './budget-snapshot.store';
-import type { BudgetFinalTally } from './budget-snapshot.contract';
-import type { BudgetClosePoll } from './budget-snapshot.contract';
+import type {
+  BudgetClosePoll,
+  BudgetFinalTally,
+} from './budget-snapshot.contract';
 
 // Deliberate close-source fixture; this is not evidence that deployed GovTool is coordinated.
 const polls: BudgetClosePoll[] = [
@@ -48,6 +50,7 @@ describe.skipIf(!process.env.BUDGET_TEST_DATABASE_URL)(
     let db: DataSource, admin: DataSource;
     const schema = `close_${randomUUID().replaceAll('-', '')}`;
     const key = ['intersect', '2025-cardano-budget'];
+    const second = 'second-close';
     beforeAll(async () => {
       admin = await new DataSource({
         type: 'postgres',
@@ -84,6 +87,10 @@ describe.skipIf(!process.env.BUDGET_TEST_DATABASE_URL)(
         'TRUNCATE budget_poll_result,budget_cycle_snapshot,budget_cycle_capture,budget_cycle_close,dreps',
       );
       await db.query(
+        'DELETE FROM funding_cycles WHERE group_slug=$1 AND slug=$2',
+        [key[0], second],
+      );
+      await db.query(
         "UPDATE funding_cycles SET record=jsonb_set(record,'{state}','\"open\"') WHERE group_slug=$1 AND slug=$2",
         key,
       );
@@ -109,6 +116,20 @@ describe.skipIf(!process.env.BUDGET_TEST_DATABASE_URL)(
           { proposalId: '3', pollId: '4', responses: [] },
         ]);
         return manager.query<CloseRecord[]>('SELECT * FROM budget_cycle_close');
+      });
+    const closeSecond = (secondPolls: BudgetClosePoll[]) =>
+      db.transaction(async (manager) => {
+        await manager.query(
+          `INSERT INTO funding_cycles(group_slug,slug,position,start_date,end_date,record)
+          SELECT group_slug,$2,999,start_date,end_date,jsonb_set(record,'{state}','"open"')
+          FROM funding_cycles WHERE group_slug=$1 AND slug=$3`,
+          [key[0], second, key[1]],
+        );
+        await manager.query(
+          "UPDATE funding_cycles SET record=jsonb_set(record,'{state}','\"closed\"') WHERE group_slug=$1 AND slug=$2",
+          [key[0], second],
+        );
+        await stageBudgetCycleClose(manager, key[0], second, secondPolls);
       });
     it('captures every DRep once at the state transition, stages only returned responses and threshold', async () => {
       const [row] = await close();
@@ -181,24 +202,50 @@ describe.skipIf(!process.env.BUDGET_TEST_DATABASE_URL)(
         db.query('DELETE FROM budget_cycle_snapshot'),
       ).rejects.toThrow('immutable');
     });
-    it('rolls every poll and the published marker back together on finalization failure', async () => {
-      await close();
+    it('rolls a failing cycle back whole and keeps publishing later cycles', async () => {
+      const [first] = await close();
+      await closeSecond([{ proposalId: '5', pollId: '6', responses: [] }]);
       await db.query(
         "ALTER TABLE budget_poll_result ADD CONSTRAINT publication_failure CHECK(poll_id<>'4')",
       );
-      await expect(
-        db.query('SELECT finalize_budget_cycle_snapshots(50)'),
-      ).rejects.toThrow('publication_failure');
-      expect(await db.query('SELECT * FROM budget_poll_result')).toEqual([]);
-      expect(await db.query('SELECT * FROM budget_cycle_snapshot')).toEqual([]);
-      await db.query(
-        'ALTER TABLE budget_poll_result DROP CONSTRAINT publication_failure',
-      );
+      try {
+        expect(
+          await db.query<{ n: number }[]>(
+            'SELECT finalize_budget_cycle_snapshots(50) AS n',
+          ),
+        ).toEqual([{ n: 1 }]);
+        expect(
+          await db.query(
+            'SELECT poll_id FROM budget_poll_result ORDER BY poll_id',
+          ),
+        ).toEqual([{ poll_id: '6' }]);
+        expect(
+          await db.query('SELECT 1 FROM budget_cycle_snapshot WHERE id=$1', [
+            first.id,
+          ]),
+        ).toEqual([]);
+      } finally {
+        await db.query(
+          'ALTER TABLE budget_poll_result DROP CONSTRAINT publication_failure',
+        );
+      }
       expect(
         await db.query<{ n: number }[]>(
           'SELECT finalize_budget_cycle_snapshots(50) AS n',
         ),
       ).toEqual([{ n: 1 }]);
+      expect(await new BudgetSnapshotStore(db).read('1', '2')).toMatchObject({
+        snapshot: first.id,
+      });
+    });
+    it('refuses to capture a poll that already belongs to another close', async () => {
+      await close();
+      await expect(closeSecond(polls)).rejects.toThrow('another close capture');
+      expect(
+        await db.query('SELECT 1 FROM budget_cycle_close WHERE cycle_slug=$1', [
+          second,
+        ]),
+      ).toEqual([]);
     });
     it('ignores a non-poll mechanism and bounds finalization batch input', async () => {
       await db.query(

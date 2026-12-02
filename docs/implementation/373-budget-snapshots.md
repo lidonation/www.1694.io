@@ -43,10 +43,12 @@ this MR does not infer a permission from dates or an incomplete proposal map.
 
 `budget_cycle_close` freezes powers/reference/threshold. `budget_cycle_capture`
 holds fully materialized final results. The queue's `budget-snapshots` scheduler runs
-once per minute and calls `finalize_budget_cycle_snapshots(50)`. It publishes the
-snapshot marker and every poll result in one SQL statement/transaction, using
-row locks and `SKIP LOCKED` for concurrent workers. A second run changes nothing.
-A failure rolls all publication back. All four tables reject updates and deletes.
+once per minute and calls `finalize_budget_cycle_snapshots(50)`. Each cycle's
+snapshot marker and every one of its poll results publish together in a
+subtransaction, using row locks and `SKIP LOCKED` for concurrent workers. A second
+run changes nothing. A failing cycle rolls back whole, stays pending with a database
+warning, and does not block later cycles. The staging hook refuses a poll ID that
+another close already captured. All four tables reject updates and deletes.
 A power-only event has no result capture and is never published by the job.
 
 `materializeBudgetClose` is the one writer of final per-DRep rows. BigInt arithmetic
