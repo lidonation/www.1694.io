@@ -599,6 +599,26 @@ test('a failed signed-in check offers one retry and the recovered paging link ke
   ).toHaveAttribute('href', `${path}?page=2`);
 });
 
+test('loading retains three narrow placeholders and three additional wide placeholders', () => {
+  controls.fetch.mockReturnValue(new Promise(() => {}));
+  const { container } = render(
+    <NextIntlClientProvider
+      locale="en"
+      timeZone="UTC"
+      messages={{ ...en, profileNotes }}
+    >
+      <ProfileNotesTab
+        drepId="drep-test"
+        profileId={7}
+        author="Ada"
+        opening={null}
+      />
+    </NextIntlClientProvider>,
+  );
+  expect(screen.getByText('Loading notes…')).toBeVisible();
+  expect(container.querySelectorAll('[data-note-placeholder]')).toHaveLength(6);
+});
+
 test('confirmed card deletion removes the note and chips immediately while authoritative refresh is still pending', async () => {
   controls.generation = 1;
   const page = {

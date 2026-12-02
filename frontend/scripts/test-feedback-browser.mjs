@@ -53,7 +53,7 @@ try {
       const response = await fetch(
         `http://127.0.0.1:${port}${process.env.DEV_BROWSER_PATH ?? '/en/dev/components'}`,
         {
-          signal: AbortSignal.timeout(5000),
+          signal: AbortSignal.timeout(Math.max(1, deadline - Date.now())),
         },
       );
       ready = response.ok;

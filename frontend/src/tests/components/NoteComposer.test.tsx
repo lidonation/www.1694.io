@@ -21,6 +21,7 @@ import { setDraftOwner, captureDraftKey } from '@/lib/accountDrafts';
 import { keepNotePublishReceipt } from '@/lib/notePublishReceipt';
 
 const state = vi.hoisted(() => ({
+  wide: false,
   authenticated: true,
   checking: false,
   ownership: 'owner-claimed',
@@ -32,6 +33,7 @@ const state = vi.hoisted(() => ({
   signIn: vi.fn(),
   retry: vi.fn(),
 }));
+vi.mock('@/hooks/useWideLayout', () => ({ useWideLayout: () => state.wide }));
 vi.mock('@/context/authContext', () => ({
   useAuth: () => ({
     isAuthenticated: state.authenticated,
@@ -125,6 +127,7 @@ const receipt = {
 };
 beforeEach(async () => {
   vi.clearAllMocks();
+  state.wide = false;
   state.authenticated = true;
   state.checking = false;
   state.ownership = 'owner-claimed';
@@ -569,4 +572,29 @@ test('a rejected 401 retires the retry receipt so same-account sign-in restores 
     sessionStorage.getItem(captureDraftKey()('note-request:drep')!),
   ).toBeNull();
   clearSession();
+});
+
+test('wide preview replaces tabs, updates safely without live announcements and is locked while publishing', async () => {
+  state.wide = true;
+  state.submit.mockReturnValue(new Promise(() => {}));
+  await mount();
+  expect(screen.queryByRole('tablist')).toBeNull();
+  const pane = screen.getByRole('region', { name: 'Preview' });
+  expect(pane).toHaveTextContent(
+    'Nothing to preview yet. What you write appears here as readers will see it.',
+  );
+  expect(pane).not.toHaveAttribute('aria-live');
+  fill();
+  fireEvent.change(screen.getByRole('textbox', { name: 'Note' }), {
+    target: {
+      value: '<script>alert(1)</script>\n![bad](https://evil.example/x.png)',
+    },
+  });
+  expect(pane).toHaveTextContent('<script>alert(1)</script>');
+  expect(pane.querySelector('script')).toBeNull();
+  expect(pane.querySelector('img')).toBeNull();
+  expect(screen.getAllByRole('textbox', { name: 'Note' })).toHaveLength(1);
+  publish();
+  await waitFor(() => expect(pane).toHaveAttribute('inert'));
+  expect(screen.getByRole('textbox', { name: 'Note' })).toBeDisabled();
 });

@@ -1,5 +1,11 @@
 import 'fake-indexeddb/auto';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import { useForm } from 'react-hook-form';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { useNoteDraft } from '@/hooks/useNoteDraft';
@@ -99,8 +105,10 @@ test('account change prevents writes from a still-mounted editor', async () => {
   await waitFor(() =>
     expect(screen.getByLabelText('Title')).not.toBeDisabled(),
   );
-  fireEvent.change(screen.getByLabelText('Text'), {
-    target: { value: 'Account A work' },
+  await act(async () => {
+    fireEvent.change(screen.getByLabelText('Text'), {
+      target: { value: 'Account A work' },
+    });
   });
   await screen.findByText('saved');
   setDraftOwner('stakeB', 0);

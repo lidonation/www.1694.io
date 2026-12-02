@@ -155,6 +155,7 @@ function NoteVoteChooser({
     );
   return (
     <Modal
+      noteDialog
       open
       size="rationale"
       title={t('chooseVote')}

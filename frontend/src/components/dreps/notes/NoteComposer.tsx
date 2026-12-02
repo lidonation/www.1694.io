@@ -19,6 +19,7 @@ import { DeleteNote } from './DeleteNote';
 import { NoteWidenDialog } from './NoteWidenDialog';
 import { useSearchParams } from 'next/navigation';
 import { usePostNewNoteMutation } from '@/hooks/usePostNewNoteMutation';
+import { useWideLayout } from '@/hooks/useWideLayout';
 import { useNoteDraft } from '@/hooks/useNoteDraft';
 import { NoteDraftStatus } from './NoteDraftStatus';
 import { useAccountDraftKey } from '@/hooks/useAccountDraftKey';
@@ -95,6 +96,7 @@ export function NoteComposer({
   targetId: string;
   edit?: EditableNote;
 }) {
+  const wide = useWideLayout();
   const format = useFormatter();
   const date = (value: string) =>
     format.dateTime(new Date(value), { dateStyle: 'long', timeZone: 'UTC' });
@@ -528,10 +530,46 @@ export function NoteComposer({
     statusMessage = edit.editedAt ? 'publishedEdited' : 'publishedStatus';
   let failureMessage = failed === 'rejected' ? 'rejected' : 'failure';
   if (edit) failureMessage = 'saveFailure';
+  const textInput = (
+    <Textarea
+      id={fieldIds.postText}
+      required
+      disabled={locked}
+      {...register('postText', {
+        onBlur: () => leaveField('postText'),
+      })}
+      value={values.postText}
+      onValueChange={(value) => change('postText', value)}
+      aria-label={t('note')}
+      aria-invalid={!!errors.postText}
+      aria-describedby={`note-hint ${errors.postText ? 'note-text-error' : ''}`}
+      rows={10}
+      className={cx(inputBase, 'rounded-medium h-auto min-h-60 resize-y p-3')}
+    />
+  );
+  const previewCaption = (
+    <p className="type-body-small text-text-secondary">{t('previewHint')}</p>
+  );
+  let previewBody = null;
+  if (values.postText.trim())
+    previewBody = (
+      <UserMarkdown source={values.postText} uploads={values.uploads} />
+    );
+  else if (wide)
+    previewBody = (
+      <p className="type-body text-text-secondary">{t('previewEmpty')}</p>
+    );
+  const preview = (
+    <div className="space-y-3">
+      {!wide && previewCaption}
+      {previewBody}
+      {wide && previewCaption}
+    </div>
+  );
   return (
     <div
       lang="en"
-      className="grid min-w-0 items-start gap-8 lg:grid-cols-[minmax(0,720px)_minmax(240px,300px)] lg:justify-between"
+      className="wide:grid-cols-[45rem_35rem] grid min-w-0 items-start gap-8 lg:grid-cols-[minmax(0,720px)_minmax(240px,300px)] lg:justify-between"
     >
       <form
         noValidate
@@ -618,54 +656,29 @@ export function NoteComposer({
             <h2 id="note-label" className="type-label">
               {t('note')}
             </h2>
-            <Tabs
-              label={t('note')}
-              value={tab}
-              onValueChange={setTab}
-              tabs={[
-                {
-                  value: 'write',
-                  label: t('write'),
-                  disabled: locked,
-                  content: (
-                    <Textarea
-                      id={fieldIds.postText}
-                      required
-                      disabled={locked}
-                      {...register('postText', {
-                        onBlur: () => leaveField('postText'),
-                      })}
-                      value={values.postText}
-                      onValueChange={(value) => change('postText', value)}
-                      aria-label={t('note')}
-                      aria-invalid={!!errors.postText}
-                      aria-describedby={`note-hint ${errors.postText ? 'note-text-error' : ''}`}
-                      rows={10}
-                      className={cx(
-                        inputBase,
-                        'rounded-medium h-auto min-h-60 resize-y p-3',
-                      )}
-                    />
-                  ),
-                },
-                {
-                  value: 'preview',
-                  label: t('preview'),
-                  disabled: locked,
-                  content: (
-                    <div className="space-y-3">
-                      <p className="type-body-small text-text-secondary">
-                        {t('previewHint')}
-                      </p>
-                      <UserMarkdown
-                        source={values.postText}
-                        uploads={values.uploads}
-                      />
-                    </div>
-                  ),
-                },
-              ]}
-            />
+            {wide ? (
+              textInput
+            ) : (
+              <Tabs
+                label={t('note')}
+                value={tab}
+                onValueChange={setTab}
+                tabs={[
+                  {
+                    value: 'write',
+                    label: t('write'),
+                    disabled: locked,
+                    content: textInput,
+                  },
+                  {
+                    value: 'preview',
+                    label: t('preview'),
+                    disabled: locked,
+                    content: preview,
+                  },
+                ]}
+              />
+            )}
             {errorLine('postText')}
             <p id="note-hint" className="type-body-small text-text-secondary">
               {t('noteHint')}
@@ -991,26 +1004,41 @@ export function NoteComposer({
           {busy ? t(edit ? 'savingLine' : 'publishingLine') : null}
         </p>
       </form>
-      <aside
-        aria-labelledby="before-publish"
-        className="border-border-subtle bg-surface-raised rounded-large space-y-4 border p-5"
-      >
-        <h2 id="before-publish" className="type-title-sm">
-          {t(edit ? 'beforeSave' : 'before')}
-        </h2>
-        <ul className="type-body-small text-text-secondary space-y-4">
-          {(
-            [
-              'beforeChain',
-              'beforeChange',
-              'beforeResponses',
-              'beforeRationale',
-            ] as const
-          ).map((key) => (
-            <li key={key}>{t(key)}</li>
-          ))}
-        </ul>
-      </aside>
+      <div className="min-w-0 space-y-6">
+        {wide && (
+          <section
+            aria-labelledby="note-wide-preview"
+            aria-busy={busy}
+            inert={locked}
+            className="min-w-0 space-y-4 wrap-anywhere"
+          >
+            <h2 id="note-wide-preview" className="type-title-sm">
+              {t('preview')}
+            </h2>
+            {preview}
+          </section>
+        )}
+        <aside
+          aria-labelledby="before-publish"
+          className="border-border-subtle bg-surface-raised rounded-large space-y-4 border p-5"
+        >
+          <h2 id="before-publish" className="type-title-sm">
+            {t(edit ? 'beforeSave' : 'before')}
+          </h2>
+          <ul className="type-body-small text-text-secondary space-y-4">
+            {(
+              [
+                'beforeChain',
+                'beforeChange',
+                'beforeResponses',
+                'beforeRationale',
+              ] as const
+            ).map((key) => (
+              <li key={key}>{t(key)}</li>
+            ))}
+          </ul>
+        </aside>
+      </div>
       {edit && (
         <NoteWidenDialog
           open={confirmSharing}
@@ -1027,6 +1055,7 @@ export function NoteComposer({
         />
       )}
       <Modal
+        noteDialog
         title={t('addLink')}
         open={addingLink}
         onOpenChange={(open) => {
