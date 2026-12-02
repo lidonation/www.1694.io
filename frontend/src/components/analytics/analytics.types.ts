@@ -39,7 +39,7 @@ export type AnalyticsData =
   | { status: 'loading' | 'error' }
   | {
       status: 'ready';
-      metrics: Metrics;
+      metrics: Pick<Metrics, 'epoch' | 'chainEpoch' | 'updatedAt'>;
       currentEpoch: number;
       refreshingFailed?: boolean;
       unavailableSources?: readonly string[];

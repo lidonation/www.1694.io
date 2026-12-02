@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 export type ChartValue = number | string;
 export type ChartKind = 'line' | 'bands' | 'bars' | 'marks';
 export type ChartUnit = 'ada' | 'count' | 'percent' | 'epochs';
@@ -16,6 +17,7 @@ export type ChartModel = {
   rows: readonly ChartRow[];
   period: { from: number; to: number };
   startAtZero?: boolean;
+  stepped?: boolean;
 };
 export type ChartSentenceContext = {
   rows: readonly ChartRow[];
@@ -24,6 +26,10 @@ export type ChartSentenceContext = {
 };
 export type ChartCardProps = ChartModel & {
   title: string;
+  embedded?: boolean;
+  plotLabel?: string;
+  sourceCaption?: string;
+  children?: ReactNode;
   definition: string;
   definitionsHref: string;
   unitDescription: string;

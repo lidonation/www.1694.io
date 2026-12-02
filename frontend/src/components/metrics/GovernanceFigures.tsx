@@ -223,7 +223,7 @@ export function MetricsSource({
   stale,
   now,
 }: {
-  metrics?: Metrics;
+  metrics?: Pick<Metrics, 'epoch' | 'chainEpoch' | 'updatedAt'>;
   loading?: boolean;
   stale?: boolean;
   now: number;
