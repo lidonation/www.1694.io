@@ -12,6 +12,8 @@ changes.
 
 ### Added
 
+- Add a read-only Notes Preview verifier and retain bounded local API/browser evidence (#355). The live real-wallet matrix, native screen-reader/browser acceptance and deployed upload/storage checks remain unverified; this is not release acceptance.
+- Serve DRep voting power, concentration, counts, delegating addresses and action turnout by epoch, with source freshness and gaps before observations begin (#478).
 - Serve network-scoped Treasury analytics with exact epoch series, donation evidence, withdrawal lifecycle totals, curated Net Change Limit and reconciled group amounts, with independent source availability and freshness (#477).
 - Move budget proposal pages to `/cardano-governance-proposals`, retain old bookmarks through permanent locale/query-preserving redirects, and add honest noindex placeholders for on-chain actions, MBOs/groups and Cardano entities (#374).
 - Serve a single governance action record with canonical identity, dated lifecycle, voting-body tallies, treasury evidence, curated off-chain origin, anchor status, and sync freshness (#414).

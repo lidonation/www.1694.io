@@ -209,8 +209,8 @@ describe.skipIf(!databaseUrl)(
           top100: 100,
         });
         expect(metrics.drepTurnout).toMatchObject({
-          percentage: null,
-          actionCount: 0,
+          percentage: 0,
+          actionCount: 1,
         });
       } finally {
         await app.close();

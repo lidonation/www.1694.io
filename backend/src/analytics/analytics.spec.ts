@@ -26,6 +26,7 @@ import {
 } from '../miscellaneous/governance-outlook';
 import { AnalyticsController } from './analytics.controller';
 import { AnalyticsService } from './analytics.service';
+import { DRepAnalyticsService } from './drep-analytics.service';
 
 const url = process.env.QUOTA_TEST_DB_URL;
 describe.skipIf(!url)('Treasury analytics PostgreSQL and HTTP', () => {
@@ -68,6 +69,7 @@ describe.skipIf(!url)('Treasury analytics PostgreSQL and HTTP', () => {
       controllers: [AnalyticsController],
       providers: [
         AnalyticsService,
+        { provide: DRepAnalyticsService, useValue: {} },
         { provide: getDataSourceToken(), useValue: source },
         { provide: ConfigService, useValue: config },
         { provide: BlockfrostService, useValue: chain },

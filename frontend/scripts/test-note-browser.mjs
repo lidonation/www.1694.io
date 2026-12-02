@@ -168,7 +168,14 @@ try {
   const result = await require('cypress').run({
     browser: process.env.CYPRESS_BROWSER ?? 'electron',
     configFile: 'cypress.dev.config.ts',
-    config: { baseUrl: base, specPattern: 'cypress/e2e/Notes/note.cy.ts' },
+    config: {
+      baseUrl: base,
+      specPattern: [
+        'cypress/e2e/Notes/note.cy.ts',
+        'cypress/e2e/Notes/userMarkdown.cy.ts',
+      ],
+    },
+    expose: { backendUrl: `http://127.0.0.1:${api.address().port}/api` },
   });
   if (result.status === 'failed' || result.totalFailed || !result.totalTests)
     throw new Error('Note browser checks failed');

@@ -33,6 +33,7 @@ import {
 
 import {
   CLOSED_ACTIONS_SQL,
+  DIRECTORY_COUNT_SQL,
   TURNOUT_VOTES_SQL,
   TURNOUT_STAKE_SQL,
   getConcentration,
@@ -315,10 +316,10 @@ export class MiscellaneousService {
         chainEpoch,
       ] = await Promise.all([
         this.voltaireDb.query<Array<{ count: string }>>(
-          'SELECT COUNT(*) as count FROM dreps',
+          DIRECTORY_COUNT_SQL.registered,
         ),
         this.voltaireDb.query<Array<{ count: string }>>(
-          'SELECT COUNT(*) as count FROM dreps WHERE active = true AND retired = false',
+          DIRECTORY_COUNT_SQL.active,
         ),
         this.voltaireDb.query<Array<{ total: string | null }>>(
           'SELECT SUM(COALESCE(voting_power_ada::numeric, 0)) as total FROM dreps WHERE active = true',
@@ -327,7 +328,7 @@ export class MiscellaneousService {
           TOTAL_LIVE_STAKE_SQL,
         ),
         this.voltaireDb.query<Array<{ count: string }>>(
-          'SELECT COUNT(DISTINCT stake_address) as count FROM drep_delegators',
+          DIRECTORY_COUNT_SQL.delegatingAddresses,
         ),
         this.voltaireDb.query<StakeSnapshotRow[]>(OUTLOOK_STAKE_SQL, [
           [...VOTING_OPTION_IDS],

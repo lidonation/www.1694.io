@@ -215,3 +215,10 @@ Implemented the shared wide-tier card grid, note/conversation columns, safe live
 - Draft implementation: immutable close capture and poll result storage, final/pending readers and durable queue publication.
 - Production blocked on a verified coordinated upstream close producer, complete poll membership and close-time power provenance. Historical Intersect 2025 stays pending.
 - [Implementation and recovery rules](implementation/373-budget-snapshots.md).
+
+### Notes acceptance checkpoint (#355)
+
+Read-only Preview verification support and local regression evidence, not release
+acceptance. The controlled real-wallet matrix, native screen-reader/mobile-browser
+checks and deployed storage observations remain pending. The global Notes footer
+stays disabled under #410. See the [verification record](implementation/355-notes-preview-verification.md).

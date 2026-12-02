@@ -36,7 +36,9 @@
     "job:trigger:all": "npm run job:trigger all",
     "job:trigger:all-force": "npm run job:trigger all -- --force",
     "lint:fix": "eslint \"{src,apps,libs,test}/**/*.ts\" --fix",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:notes-verifier": "node --test acceptance/notes-preview.test.mjs",
+    "verify:notes-preview": "node acceptance/notes-preview.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "3.1000.0",
