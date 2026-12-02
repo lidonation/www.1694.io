@@ -40,8 +40,11 @@ export function claimSigner(seed = 7) {
   }
 
   /** CIP-30 signData style COSE_Sign1 over `message`. */
-  function signedMessage(message: string, challengeId = 'test'): ClaimProof {
-    const header = cbor.encode(
+  async function signedMessage(
+    message: string,
+    challengeId = 'test',
+  ): Promise<ClaimProof> {
+    const header = await cbor.encodeAsync(
       new Map<unknown, unknown>([
         [1, -8],
         ['address', Buffer.from(publicKey.hash().to_bytes())],
@@ -51,8 +54,8 @@ export function claimSigner(seed = 7) {
     return {
       challengeId,
       kind: 'message',
-      key: cbor
-        .encode(
+      key: (
+        await cbor.encodeAsync(
           new Map<number, unknown>([
             [1, 1],
             [3, -8],
@@ -60,21 +63,26 @@ export function claimSigner(seed = 7) {
             [-2, Buffer.from(publicKey.as_bytes())],
           ]),
         )
-        .toString('hex'),
-      signature: cbor
-        .encode([
+      ).toString('hex'),
+      signature: (
+        await cbor.encodeAsync([
           header,
           new Map(),
           payload,
           Buffer.from(
             privateKey
               .sign(
-                cbor.encode(['Signature1', header, Buffer.alloc(0), payload]),
+                await cbor.encodeAsync([
+                  'Signature1',
+                  header,
+                  Buffer.alloc(0),
+                  payload,
+                ]),
               )
               .to_bytes(),
           ),
         ])
-        .toString('hex'),
+      ).toString('hex'),
     };
   }
 

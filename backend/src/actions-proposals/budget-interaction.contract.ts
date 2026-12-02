@@ -4,7 +4,7 @@ export const BUDGET_SESSION_CONTEXT = Symbol('BUDGET_SESSION_CONTEXT');
 export const BUDGET_CYCLE_CONTEXT = Symbol('BUDGET_CYCLE_CONTEXT');
 export const BUDGET_SNAPSHOT_READER = Symbol('BUDGET_SNAPSHOT_READER');
 
-/** Implemented by the verified server-side exchange, never by browser OAuth rows. */
+/** Verified server exchange. resolve must recheck Owner/binding locally, without network refresh. */
 export interface BudgetSessionContext {
   resolve(session: Signature): Promise<{
     ownedDrepId: string | null;
@@ -16,6 +16,7 @@ export interface BudgetSessionContext {
     } | null;
   }>;
 }
+/** Authoritative local cycle state; must never query GovTool during refusal checks. */
 export interface BudgetCycleContext {
   isOpen(proposalId: string): Promise<boolean>;
 }
@@ -29,6 +30,7 @@ export interface BudgetTallySide {
   sharePercent: string | null;
 }
 export interface BudgetResponder {
+  withdrawn?: boolean;
   id: string;
   drepId: string;
   vote: boolean;

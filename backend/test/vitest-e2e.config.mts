@@ -10,6 +10,7 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
+    setupFiles: ['test/typeorm-loader.ts'],
     include: ['test/**/*.e2e-spec.ts'],
   },
 });

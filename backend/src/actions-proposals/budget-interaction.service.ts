@@ -1,3 +1,8 @@
+import { BUDGET_POLL_REGISTRY } from './budget-registry.contract';
+import type {
+  BudgetPollRegistry,
+  RegistryPoll,
+} from './budget-registry.contract';
 import {
   BadGatewayException,
   BadRequestException,
@@ -11,7 +16,7 @@ import { DataSource, type EntityManager } from 'typeorm';
 import { HttpService } from '@nestjs/axios';
 import { ConfigService } from '@nestjs/config';
 import { firstValueFrom } from 'rxjs';
-import { drepIdAliasKey } from '../governance/drep-stake.util';
+import { budgetDrepKey as identityKey } from './budget-identity';
 import { Drep } from '../entities/governance/drep.entity';
 import type { Signature } from '../entities/signatures.entity';
 import {
@@ -42,10 +47,6 @@ const identifier = (v: unknown) =>
   typeof v === 'string' || (typeof v === 'number' && Number.isSafeInteger(v))
     ? String(v)
     : null;
-const identityKey = (id: string) =>
-  /^[a-f0-9]{56,58}$/i.test(id)
-    ? `hex:${id.slice(-56).toLowerCase()}`
-    : drepIdAliasKey(id);
 const sameDrep = (a: string | null, b: string | null) =>
   a === null ? b === null : b !== null && identityKey(a) === identityKey(b);
 const decimal = (v: unknown) =>
@@ -82,6 +83,9 @@ export class BudgetInteractionService {
     @Optional()
     @Inject(BUDGET_SNAPSHOT_READER)
     private readonly snapshots?: BudgetSnapshotReader,
+    @Optional()
+    @Inject(BUDGET_POLL_REGISTRY)
+    private readonly registry?: BudgetPollRegistry,
   ) {
     this.base = config.get<string>('PDF_BASE_URL') ?? '';
   }
@@ -171,10 +175,6 @@ export class BudgetInteractionService {
       );
     return p;
   }
-  private assertPollOpen(p: BudgetRecord) {
-    if (p.attributes.is_poll_active !== true)
-      throw new ForbiddenException('This poll is closed.');
-  }
   private async responses(pollId: string) {
     const result: BudgetRecord[] = [];
     const seen = new Set<string>();
@@ -207,11 +207,7 @@ export class BudgetInteractionService {
             'The proposal service returned inconsistent poll responses.',
           );
         seen.add(row.id);
-        if (
-          row.attributes.withdrawn !== true &&
-          row.attributes.status !== 'withdrawn'
-        )
-          result.push(row);
+        result.push(row);
       }
       if (page >= p.meta.pagination.pageCount) {
         if (seen.size !== total)
@@ -234,16 +230,6 @@ export class BudgetInteractionService {
     });
     return decimal(d?.votingPowerAda);
   }
-  private own(rows: BudgetRecord[], drepId: string) {
-    const owned = rows.filter((r) =>
-      sameDrep(identifier(r.attributes.drep_id), drepId),
-    );
-    if (owned.length > 1)
-      throw new BadGatewayException(
-        'The proposal service returned duplicate responses.',
-      );
-    return owned[0];
-  }
   private async remember(
     pollId: string,
     row: BudgetRecord,
@@ -261,21 +247,55 @@ export class BudgetInteractionService {
     input: BudgetCommentInput,
     session: Signature,
   ) {
-    const p = await this.principal(session);
-    await this.open(proposalId);
-    this.assertPollOpen(await this.poll(proposalId));
-    const body = {
-      data: {
-        bd_proposal_id: proposalId,
-        comment_text: input.data.comment_text,
-        ...(input.data.comment_parent_id
-          ? { comment_parent_id: input.data.comment_parent_id }
-          : {}),
-        ...(p.ownedDrepId ? { drep_id: p.ownedDrepId } : {}),
-      },
-    };
-    return this.send('post', '/comments', body, p.govTool.accessToken);
+    await this.principal(session);
+    return this.withPoll(proposalId, async (poll, _manager, beginMutation) => {
+      const p = await this.principal(session);
+      await this.open(proposalId);
+      this.assertLocalPoll(poll, proposalId);
+      await beginMutation();
+      return this.send(
+        'post',
+        '/comments',
+        {
+          data: {
+            bd_proposal_id: proposalId,
+            comment_text: input.data.comment_text,
+            ...(input.data.comment_parent_id
+              ? { comment_parent_id: input.data.comment_parent_id }
+              : {}),
+            ...(p.ownedDrepId ? { drep_id: p.ownedDrepId } : {}),
+          },
+        },
+        p.govTool.accessToken,
+      );
+    });
   }
+  private withPoll<T>(
+    proposalId: string,
+    operation: (
+      poll: RegistryPoll,
+      manager: EntityManager,
+      beginMutation: () => Promise<void>,
+    ) => Promise<T>,
+  ) {
+    if (!this.registry)
+      throw new ServiceUnavailableException(
+        'The local poll authority is unavailable.',
+      );
+    return this.registry.withCurrent(proposalId, operation);
+  }
+  private assertLocalPoll(
+    poll: RegistryPoll,
+    proposalId: string,
+    pollId?: string,
+  ) {
+    if (poll.proposalId !== proposalId || (pollId && poll.pollId !== pollId))
+      throw new BadRequestException(
+        'This poll does not belong to this proposal.',
+      );
+    if (!poll.open) throw new ForbiddenException('This poll is closed.');
+  }
+
   async createVote(
     proposalId: string,
     input: BudgetVoteInput,
@@ -310,19 +330,15 @@ export class BudgetInteractionService {
     if (!p.ownedDrepId)
       throw new ForbiddenException('Only a DRep may respond to this poll.');
     await this.open(proposalId);
-    const poll = await this.poll(proposalId, pollId);
-    this.assertPollOpen(poll);
-    return this.db.transaction(async (manager) => {
-      await manager.query(
-        'SELECT pg_advisory_xact_lock(hashtext($1),hashtext($2))',
-        [poll.id, identityKey(p.ownedDrepId)],
-      );
+    return this.withPoll(proposalId, async (poll, manager, beginMutation) => {
       const current = await this.principal(session);
       if (!sameDrep(current.ownedDrepId, p.ownedDrepId))
         throw new ForbiddenException('Ownership changed. Try again.');
       await this.open(proposalId);
-      this.assertPollOpen(await this.poll(proposalId, poll.id));
-      const own = this.own(await this.responses(poll.id), p.ownedDrepId);
+      this.assertLocalPoll(poll, proposalId, pollId);
+      const own = poll.responses.find(
+        (r) => r.drepKey === identityKey(current.ownedDrepId),
+      );
       if (method === 'post' && own)
         throw new ForbiddenException('You have already responded.');
       if (method !== 'post' && !own)
@@ -330,52 +346,67 @@ export class BudgetInteractionService {
           'There is no response owned by this session.',
         );
       if (method === 'delete') {
+        await beginMutation();
         await this.send(
           'delete',
           `/bd-poll-votes/${own.id}`,
           undefined,
-          p.govTool.accessToken,
+          current.govTool.accessToken,
         );
         await manager.query(
           'DELETE FROM budget_response_weight WHERE response_id=$1',
           [own.id],
         );
+        await manager.query(
+          'DELETE FROM budget_poll_registry_response WHERE response_id=$1',
+          [own.id],
+        );
         return { withdrawn: true };
       }
-      const power = await this.power(p.ownedDrepId);
-      const payload = {
-        data: {
-          ...(method === 'post' ? { bd_poll_id: poll.id } : {}),
-          vote_result: result,
-          drep_id: p.ownedDrepId,
-          drep_voting_power: power ?? '0',
-        },
-      };
+      const power = await this.power(current.ownedDrepId);
+      if (power === null)
+        throw new ServiceUnavailableException(
+          'Current DRep power is unavailable.',
+        );
+      await beginMutation();
       const response = await this.send(
         method,
         method === 'post' ? '/bd-poll-votes' : `/bd-poll-votes/${own.id}`,
-        payload,
-        p.govTool.accessToken,
+        {
+          data: {
+            ...(method === 'post' ? { bd_poll_id: poll.pollId } : {}),
+            vote_result: result,
+            drep_id: current.ownedDrepId,
+            drep_voting_power: power,
+          },
+        },
+        current.govTool.accessToken,
       );
       const saved = readBudgetRecord(response);
       if (
-        identifier(saved.attributes.bd_poll_id) !== poll.id ||
-        !sameDrep(
-          typeof saved.attributes.drep_id === 'string'
-            ? saved.attributes.drep_id
-            : null,
-          p.ownedDrepId,
-        ) ||
+        identifier(saved.attributes.bd_poll_id) !== poll.pollId ||
+        !sameDrep(identifier(saved.attributes.drep_id), current.ownedDrepId) ||
         saved.attributes.vote_result !== result ||
         (method === 'put' && saved.id !== own.id)
       )
         throw new BadGatewayException(
           'The proposal service returned a different response.',
         );
-      await this.remember(poll.id, saved, p.ownedDrepId, power, manager);
+      await this.remember(
+        poll.pollId,
+        saved,
+        current.ownedDrepId,
+        power,
+        manager,
+      );
+      await manager.query(
+        'INSERT INTO budget_poll_registry_response(poll_id,response_id,drep_key,vote) VALUES($1,$2,$3,$4) ON CONFLICT(poll_id,drep_key) DO UPDATE SET response_id=$2,vote=$4',
+        [poll.pollId, saved.id, identityKey(current.ownedDrepId), result],
+      );
       return response;
     });
   }
+
   async eligibility(
     proposalId: string,
     session?: Signature,
@@ -398,26 +429,38 @@ export class BudgetInteractionService {
     if (!this.cycles) return { ...empty, reason: 'unavailable' };
     if (!(await this.cycles.isOpen(proposalId)))
       return { ...empty, reason: 'poll_closed', drepId: p.ownedDrepId };
-    const poll = await this.poll(proposalId);
-    if (poll.attributes.is_poll_active !== true)
-      return { ...empty, reason: 'poll_closed', drepId: p.ownedDrepId };
-    const own = p.ownedDrepId
-      ? this.own(await this.responses(poll.id), p.ownedDrepId)
-      : undefined;
-    return {
-      ...empty,
-      canComment: true,
-      canRespond: !!p.ownedDrepId && !own,
-      canChange: !!own,
-      canWithdraw: !!own,
-      reason: !p.ownedDrepId ? 'not_a_drep' : own ? 'already_responded' : null,
-      drepId: p.ownedDrepId,
-      votingPowerAda: await this.power(p.ownedDrepId),
-      response: own
-        ? { id: own.id, vote_result: own.attributes.vote_result as boolean }
-        : null,
-    };
+    if (!this.registry)
+      return { ...empty, reason: 'unavailable', drepId: p.ownedDrepId };
+    try {
+      return await this.withPoll(proposalId, async (poll) => {
+        if (poll.proposalId !== proposalId || !poll.open)
+          return { ...empty, reason: 'poll_closed', drepId: p.ownedDrepId };
+        const own = p.ownedDrepId
+          ? poll.responses.find((r) => r.drepKey === identityKey(p.ownedDrepId))
+          : undefined;
+        return {
+          ...empty,
+          canComment: true,
+          canRespond: !!p.ownedDrepId && !own,
+          canChange: !!own,
+          canWithdraw: !!own,
+          reason: !p.ownedDrepId
+            ? 'not_a_drep'
+            : own
+              ? 'already_responded'
+              : null,
+          drepId: p.ownedDrepId,
+          votingPowerAda: await this.power(p.ownedDrepId),
+          response: own ? { id: own.id, vote_result: own.vote } : null,
+        };
+      });
+    } catch (error) {
+      if (error instanceof ServiceUnavailableException)
+        return { ...empty, reason: 'unavailable', drepId: p.ownedDrepId };
+      throw error;
+    }
   }
+
   async tally(proposalId: string): Promise<BudgetTally> {
     const [{ at }] = await this.db.query<{ at: Date }[]>(
       'SELECT clock_timestamp() AS at',
@@ -439,20 +482,54 @@ export class BudgetInteractionService {
         return final;
       }
     }
-    const rows = await this.responses(poll.id);
+    const allRows = await this.responses(poll.id);
+    const rows = allRows.filter(
+      (row) =>
+        row.attributes.withdrawn !== true &&
+        row.attributes.status !== 'withdrawn',
+    );
     await this.db.query(
       'DELETE FROM budget_response_weight WHERE poll_id=$1 AND NOT(response_id=ANY($2::text[])) AND recorded_at<=$3',
       [poll.id, rows.map((r) => r.id), at],
     );
     const pending = !open;
-    const weights = pending
-      ? []
-      : await this.db.query<
-          { response_id: string; drep_id: string; power_ada: string | null }[]
-        >(
-          'SELECT response_id,drep_id,power_ada FROM budget_response_weight WHERE poll_id=$1',
-          [poll.id],
-        );
+    let weights: {
+      response_id: string;
+      drep_id: string;
+      power_ada: string | null;
+    }[] = [];
+    if (!pending && this.registry) {
+      try {
+        weights = await this.withPoll(proposalId, async (local, manager) => {
+          if (
+            local.pollId !== poll.id ||
+            !local.open ||
+            local.responses.length !== rows.length
+          )
+            return [];
+          const active = new Map(rows.map((r) => [r.id, r]));
+          if (
+            local.responses.some((r) => {
+              const upstream = active.get(r.id);
+              return (
+                !upstream ||
+                r.drepKey !==
+                  identityKey(identifier(upstream.attributes.drep_id)) ||
+                r.vote !== upstream.attributes.vote_result
+              );
+            })
+          )
+            return [];
+          return manager.query(
+            'SELECT response_id,drep_id,power_ada FROM budget_response_weight WHERE poll_id=$1',
+            [poll.id],
+          );
+        });
+      } catch (error) {
+        if (!(error instanceof ServiceUnavailableException)) throw error;
+      }
+    }
+
     const byId = new Map(weights.map((w) => [w.response_id, w]));
     const sides = [
       { count: 0, power: 0n, unknown: 0 },
@@ -479,15 +556,19 @@ export class BudgetInteractionService {
           ? null
           : (Number((s.power * 1000000n) / total) / 10000).toFixed(4),
     });
-    const responders = rows.map((row) => {
+    const responders = allRows.map((row) => {
+      const withdrawn =
+        row.attributes.withdrawn === true ||
+        row.attributes.status === 'withdrawn';
       const drepId = identifier(row.attributes.drep_id);
       const weight = byId.get(row.id);
       const power =
-        !pending && weight && sameDrep(weight.drep_id, drepId)
+        !pending && !withdrawn && weight && sameDrep(weight.drep_id, drepId)
           ? decimal(weight.power_ada)
           : null;
       return {
         id: row.id,
+        withdrawn,
         drepId,
         vote: row.attributes.vote_result === true,
         createdAt:

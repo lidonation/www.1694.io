@@ -37,6 +37,8 @@ export function readBudgetRecord(value: unknown) {
     );
   return result.data.data;
 }
+/** A definitive upstream rejection: the write was not applied, so nothing is ambiguous. */
+export class BudgetUpstreamRefusal extends HttpException {}
 export function budgetUpstreamFailure(error: unknown): never {
   const status =
     typeof error === 'object' &&
@@ -48,7 +50,7 @@ export function budgetUpstreamFailure(error: unknown): never {
       ? error.response.status
       : null;
   if (typeof status === 'number' && [400, 401, 403, 404].includes(status))
-    throw new HttpException(
+    throw new BudgetUpstreamRefusal(
       'The proposal service refused this request.',
       status,
     );

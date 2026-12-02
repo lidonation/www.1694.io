@@ -59,10 +59,14 @@ describe('Claim proof', () => {
   });
   it('accepts a fresh CIP30 message and rejects a static message', async () => {
     await expect(
-      checkClaimProof(signedMessage(`1694.io claim:${nonce}`), drep, nonce),
+      checkClaimProof(
+        await signedMessage(`1694.io claim:${nonce}`),
+        drep,
+        nonce,
+      ),
     ).resolves.toBeUndefined();
     await expect(
-      checkClaimProof(signedMessage('Verify DRep'), drep, nonce),
+      checkClaimProof(await signedMessage('Verify DRep'), drep, nonce),
     ).rejects.toThrow();
   });
   it('canonicalizes CIP129 key IDs and refuses scripts and automatic IDs', () => {

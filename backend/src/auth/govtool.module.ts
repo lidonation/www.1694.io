@@ -8,7 +8,14 @@ import { GovtoolController } from './govtool.controller';
   controllers: [GovtoolController],
   providers: [
     GovtoolSessionService,
-    { provide: BUDGET_SESSION_CONTEXT, useExisting: GovtoolSessionService },
+    {
+      provide: BUDGET_SESSION_CONTEXT,
+      inject: [GovtoolSessionService],
+      useFactory: (service: GovtoolSessionService) => ({
+        resolve: (session: Parameters<GovtoolSessionService['resolve']>[0]) =>
+          service.resolve(session, false),
+      }),
+    },
   ],
   exports: [GovtoolSessionService, BUDGET_SESSION_CONTEXT],
 })
