@@ -7,6 +7,7 @@ import {
   within,
 } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
+import { expectNoAxeViolations } from './ui/helpers';
 vi.mock('@/navigation', () => ({
   Link: ({ children, href, ...props }) => (
     <a href={href} {...props}>
@@ -14,12 +15,14 @@ vi.mock('@/navigation', () => ({
     </a>
   ),
 }));
-import { beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { NoteReading } from '@/components/dreps/notes/NoteReading';
 import detailMessages from '../../../messages/note-detail.en.json';
 import { createAgent } from '@ui-sdk/react/agent';
 import { NoteConversation } from '@/components/dreps/notes/NoteConversation';
 import { ResponseComposer } from '@/components/dreps/notes/ResponseComposer';
+import { ComposerImageUpload } from '@/components/molecules/ComposerImageUpload';
+import type { UploadComposerImage } from '@/services/requests/composerImageUpload.contract';
 import * as api from '@/services/requests/noteInteractions';
 import { getPublicDRep } from '@/services/requests/getPublicDRep';
 import messages from '../../../messages/note-responses.en.json';
@@ -114,6 +117,8 @@ beforeEach(() => {
   vi.mocked(api.removeNoteResponse).mockResolvedValue();
   vi.mocked(api.setNoteReaction).mockResolvedValue();
 });
+afterEach(() => vi.restoreAllMocks());
+
 test('four ordered toggles expose count/pressed, optimistic rollback announces failure', async () => {
   show();
   const like = await screen.findByRole('button', { name: 'Like, 1' });
@@ -178,7 +183,7 @@ test('empty composer disables send; Preview/Edit keeps source, uses shared Markd
   expect(screen.getByRole('button', { name: messages.send })).toBeDisabled();
   expect(screen.queryByRole('button', { name: messages.preview })).toBeNull();
   expect(box).toHaveAccessibleDescription(
-    `${messages.hint} ${messages.privacy}`,
+    `Markdown works here: headings, bold, italic, lists and links. Use "Add an image" for pictures. ${messages.privacy}`,
   );
   const text =
     '# First\n### Next\n\n- one\n  - two\n\n<b>raw</b> [Safe](https://example.org)';
@@ -446,16 +451,220 @@ const secondUpload = {
   publicId: 'dfa410db-baff-48a3-801f-47a399bdcfcd',
   url: '/attachments/files/dfa410db-baff-48a3-801f-47a399bdcfcd',
 };
-test('preview passes only pending own uploads and leaves other uploads/hosts literal', () => {
-  render(
+function imageFile(type = 'image/png', size = 10) {
+  return new File([new Uint8Array(size)], 'picture.png', { type });
+}
+
+function openImageComposer() {
+  const view = render(wrap(<ResponseComposer noteId={8} onSent={vi.fn()} />));
+  return {
+    ...view,
+    box: screen.getByRole<HTMLTextAreaElement>('textbox'),
+    fileInput:
+      view.container.querySelector<HTMLInputElement>('input[type=file]')!,
+  };
+}
+
+test('picker uploads only the file; text can change before caret insertion', async () => {
+  const pending = Promise.withResolvers<Response>();
+  const fetchUpload = vi
+    .spyOn(globalThis, 'fetch')
+    .mockReturnValue(pending.promise);
+  const { box, fileInput, container } = openImageComposer();
+  const picker = screen.getByRole('button', { name: 'Add an image' });
+  const open = vi.spyOn(fileInput, 'click');
+  await expectNoAxeViolations(container);
+  picker.focus();
+  fireEvent.click(picker);
+  expect(open).toHaveBeenCalledOnce();
+  const file = imageFile();
+  fireEvent.change(fileInput, { target: { files: [file] } });
+  const [url, options] = fetchUpload.mock.calls[0];
+  expect(url).toMatch(/\/attachments\/responses\/8$/);
+  expect(options).toMatchObject({ method: 'POST', credentials: 'include' });
+  expect([...(options?.body as FormData).entries()]).toEqual([
+    ['attachment', file],
+  ]);
+  expect(screen.getByRole('button', { name: 'Uploading…' })).toBeDisabled();
+  expect(
+    container.querySelector('[aria-live="polite"]:not(:empty).sr-only'),
+  ).toHaveTextContent('Uploading…');
+  fireEvent.input(box, { target: { value: 'New unsent words' } });
+  box.setSelectionRange(4, 10);
+  expect(screen.getByRole('button', { name: messages.send })).toBeDisabled();
+  fireEvent.submit(box.form!);
+  expect(api.addNoteResponse).not.toHaveBeenCalled();
+  await expectNoAxeViolations(container);
+  await act(async () => pending.resolve(Response.json(firstUpload)));
+  expect(box).toHaveValue(`New ![](${firstUpload.url})unsent words`);
+  expect(box).toHaveFocus();
+  expect(box.selectionStart).toBe(6);
+  expect(box.selectionEnd).toBe(6);
+  expect(screen.getByRole('button', { name: messages.send })).toBeEnabled();
+  expect(screen.getByRole('button', { name: 'Add an image' })).toBeEnabled();
+});
+
+test('the shared comment control uses its supplied uploader and comment refusal copy', async () => {
+  const upload = vi
+    .fn<UploadComposerImage>()
+    .mockResolvedValue({ kind: 'type' });
+  const { container } = render(
     wrap(
-      <ResponseComposer
-        noteId={8}
-        onSent={vi.fn()}
-        pendingUploads={[firstUpload]}
-      />,
+      <ComposerImageUpload
+        context="comment"
+        upload={upload}
+        disabled={false}
+        onUploaded={vi.fn()}
+      >
+        {({ picker, feedback }) => (
+          <>
+            {picker}
+            {feedback}
+          </>
+        )}
+      </ComposerImageUpload>,
     ),
   );
+  const file = imageFile();
+  fireEvent.change(container.querySelector('input[type=file]')!, {
+    target: { files: [file] },
+  });
+  expect(
+    await screen.findByText(
+      'Only PNG, JPG, GIF and WebP images can be added to a comment.',
+    ),
+  ).toBeVisible();
+  expect(upload).toHaveBeenCalledExactlyOnceWith(file, expect.any(AbortSignal));
+});
+
+test('normal text paste keeps the browser default and does not upload', () => {
+  const fetchUpload = vi.spyOn(globalThis, 'fetch');
+  const { box } = openImageComposer();
+  box.focus();
+  expect(
+    fireEvent.paste(box, {
+      clipboardData: { files: [], items: [], types: ['text/plain'] },
+    }),
+  ).toBe(true);
+  expect(fetchUpload).not.toHaveBeenCalled();
+});
+
+const sizeRefusal = 'The file is 14.2 MB. The limit is 10 MB.';
+const typeRefusal =
+  'Only PNG, JPG, GIF and WebP images can be added to a response.';
+const quotaRefusal = 'You have reached the upload limit. Try again later.';
+const uploadFailure =
+  'The image could not be uploaded. Your text is still in the box.';
+
+test.each([
+  { file: () => imageFile('image/png', 14_200_000), message: sizeRefusal },
+  {
+    file: () => imageFile('image/png', 10_040_000),
+    message: 'The file is 10.1 MB. The limit is 10 MB.',
+  },
+  { file: () => imageFile('application/pdf'), message: typeRefusal },
+  {
+    reply: () => Response.json({ sizeBytes: 14_200_000 }, { status: 413 }),
+    message: sizeRefusal,
+  },
+  {
+    reply: () =>
+      Response.json(
+        { issues: [{ location: 'body', path: 'attachment', code: 'custom' }] },
+        { status: 400 },
+      ),
+    message: typeRefusal,
+  },
+  { reply: () => Response.json({}, { status: 429 }), message: quotaRefusal },
+])(
+  'refuses without changing the draft: $message',
+  async ({ file, reply, message }) => {
+    const fetchUpload = vi.spyOn(globalThis, 'fetch');
+    if (reply) fetchUpload.mockResolvedValue(reply());
+    const { box, fileInput, container } = openImageComposer();
+    fireEvent.input(box, { target: { value: 'Draft untouched' } });
+    fireEvent.change(fileInput, {
+      target: { files: [file?.() ?? imageFile()] },
+    });
+    expect(await screen.findByText(message)).toHaveAttribute(
+      'aria-live',
+      'polite',
+    );
+    expect(box).toHaveAccessibleDescription(expect.stringContaining(message));
+    expect(box).toHaveValue('Draft untouched');
+    expect(fetchUpload).toHaveBeenCalledTimes(reply ? 1 : 0);
+    expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
+    if (message === quotaRefusal) await expectNoAxeViolations(container);
+  },
+);
+
+test('storage addresses fail closed and Try again uploads the same file', async () => {
+  const fetchUpload = vi
+    .spyOn(globalThis, 'fetch')
+    .mockResolvedValueOnce(
+      Response.json({
+        ...firstUpload,
+        url: `https://objects.example${firstUpload.url}`,
+      }),
+    )
+    .mockResolvedValueOnce(Response.json(firstUpload));
+  const { box, fileInput } = openImageComposer();
+  const file = imageFile();
+  fireEvent.input(box, { target: { value: 'Draft' } });
+  fireEvent.change(fileInput, { target: { files: [file] } });
+  expect(await screen.findByText(uploadFailure)).toHaveAttribute(
+    'aria-live',
+    'polite',
+  );
+  expect(box).toHaveAccessibleDescription(
+    expect.stringContaining(uploadFailure),
+  );
+  expect(box).toHaveValue('Draft');
+  fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+  await waitFor(() => expect(box).toHaveValue(`Draft![](${firstUpload.url})`));
+  expect(
+    (fetchUpload.mock.calls[1][1]?.body as FormData).get('attachment'),
+  ).toBe(file);
+});
+
+test('signing out hides the main and open reply image controls and aborts the upload', async () => {
+  vi.mocked(api.getNoteResponses).mockResolvedValue({
+    comments: [row()],
+    total: 1,
+    nextOffset: null,
+  });
+  const pending = Promise.withResolvers<Response>();
+  const fetchUpload = vi
+    .spyOn(globalThis, 'fetch')
+    .mockReturnValue(pending.promise);
+  const view = show();
+  const article = (await screen.findByText('Hello')).closest('article')!;
+  fireEvent.click(
+    within(article).getByRole('button', { name: messages.reply }),
+  );
+  expect(screen.getAllByRole('button', { name: 'Add an image' })).toHaveLength(
+    2,
+  );
+  fireEvent.change(article.querySelector('input[type=file]')!, {
+    target: { files: [imageFile()] },
+  });
+  expect(fetchUpload.mock.calls[0][0]).toMatch(/\/attachments\/responses\/8$/);
+  auth.isAuthenticated = false;
+  clearSession();
+  view.rerender(wrap(<NoteConversation noteId={8} />));
+  expect(
+    screen.queryByRole('button', { name: /Add an image|Uploading…/ }),
+  ).toBeNull();
+  expect(screen.queryByRole('textbox')).toBeNull();
+  expect(fetchUpload.mock.calls[0][1]?.signal?.aborted).toBe(true);
+  await act(async () => pending.resolve(Response.json(firstUpload)));
+});
+
+test('preview passes only pending own uploads and leaves other uploads/hosts literal', async () => {
+  vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json(firstUpload));
+  const { box, fileInput } = openImageComposer();
+  fireEvent.change(fileInput, { target: { files: [imageFile()] } });
+  await waitFor(() => expect(box).toHaveValue(`![](${firstUpload.url})`));
   fireEvent.input(screen.getByRole('textbox'), {
     target: {
       value: `![Own](${firstUpload.url})\n\n![Other](${secondUpload.url})\n\n![Remote](https://other.example/a.png)`,
@@ -472,6 +681,27 @@ test('preview passes only pending own uploads and leaves other uploads/hosts lit
     screen.getByText('![Remote](https://other.example/a.png)'),
   ).toBeVisible();
 });
+test('removing the image sends only the remaining Markdown and makes no cleanup request', async () => {
+  const fetchUpload = vi
+    .spyOn(globalThis, 'fetch')
+    .mockResolvedValue(Response.json(firstUpload));
+  const { box, fileInput } = openImageComposer();
+  fireEvent.input(box, { target: { value: 'Keep this text' } });
+  fireEvent.change(fileInput, { target: { files: [imageFile()] } });
+  await waitFor(() =>
+    expect(box).toHaveValue(`Keep this text![](${firstUpload.url})`),
+  );
+  fireEvent.input(box, { target: { value: 'Keep this text' } });
+  fireEvent.click(screen.getByRole('button', { name: messages.send }));
+  await waitFor(() => expect(box).toHaveValue(''));
+  expect(api.addNoteResponse).toHaveBeenCalledExactlyOnceWith(
+    8,
+    'note',
+    'Keep this text',
+  );
+  expect(fetchUpload).toHaveBeenCalledOnce();
+});
+
 test('two response sources show only their own tied upload receipts', async () => {
   const source = `![A](${firstUpload.url})\n\n![B](${secondUpload.url})`;
   vi.mocked(api.getNoteResponses).mockResolvedValue({

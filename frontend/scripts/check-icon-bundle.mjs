@@ -58,6 +58,7 @@ assert.deepEqual(
     'circle-check.mjs',
     'circle-x.mjs',
     'heart.mjs',
+    'image.mjs',
     'info.mjs',
     'loader-circle.mjs',
     'lock-keyhole.mjs',

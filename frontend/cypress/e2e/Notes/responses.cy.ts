@@ -11,6 +11,16 @@ const row = {
   comments: [],
   identity: { isAuthor: false, claimedProfile: null },
 };
+const responseBox = '[data-response-fixture] textarea';
+const image = {
+  id: 42,
+  publicId: '2eb039fd-bef9-4ca4-8229-34fb621ce3d2',
+  name: 'chart.png',
+  url: '/attachments/files/2eb039fd-bef9-4ca4-8229-34fb621ce3d2',
+  mediaType: 'image/png',
+  sizeBytes: 184,
+};
+const imageFixture = 'response-image.png';
 function setup() {
   cy.intercept('GET', '**/reactions/8/note', []).as('reactions');
   cy.intercept('GET', '**/comments/8/note?*', {
@@ -101,6 +111,110 @@ describe('Note responses', () => {
       .contains('Responses (0)')
       .should('have.focus');
   });
+  it('retries an image without losing the draft and shows it in Preview and the sent response', () => {
+    setup();
+    const draft = 'A chart: ';
+    cy.intercept('POST', '**/attachments/responses/8', {
+      statusCode: 503,
+      body: {},
+    }).as('imageFailure');
+    cy.get(responseBox).type(draft);
+    const picker = '[data-response-fixture] input[type=file]';
+    cy.contains('button', 'Preview').focus();
+    cy.press(Cypress.Keyboard.Keys.TAB);
+    cy.contains('button', 'Add an image').should('have.focus');
+    cy.get(picker).selectFile(
+      {
+        contents: `cypress/fixtures/${imageFixture}`,
+        fileName: image.name,
+        mimeType: image.mediaType,
+      },
+      { force: true },
+    );
+    cy.wait('@imageFailure');
+    cy.contains(
+      'The image could not be uploaded. Your text is still in the box.',
+    ).should('be.visible');
+    cy.get(responseBox).should('have.value', draft);
+    cy.intercept('POST', '**/attachments/responses/8', {
+      statusCode: 201,
+      body: image,
+    }).as('imageRetry');
+    cy.intercept({ method: 'GET', pathname: image.url }, (request) => {
+      request.reply({
+        headers: {
+          'content-type': image.mediaType,
+          'access-control-allow-origin': String(request.headers.origin),
+          'access-control-allow-credentials': 'true',
+        },
+        fixture: `${imageFixture},null`,
+      });
+    }).as('imageBytes');
+    cy.contains('button', 'Try again').click();
+    cy.wait('@imageRetry');
+    cy.get(responseBox)
+      .should('have.focus')
+      .and('have.value', `${draft}![](${image.url})`);
+    cy.focused().type('Chart showing growth');
+    cy.contains('button', 'Preview').click();
+    cy.wait('@imageBytes');
+    cy.get<HTMLImageElement>('img[alt="Chart showing growth"]')
+      .should('be.visible')
+      .and(($image) => expect($image[0].naturalWidth).to.equal(72));
+    const comment = `${draft}![Chart showing growth](${image.url})`;
+    cy.intercept('POST', '**/comments/8/note/add', { body: { id: 12 } }).as(
+      'sendImage',
+    );
+    cy.intercept('GET', '**/comments/8/note?*', {
+      comments: [{ ...row, content: comment, uploads: [image] }],
+      total: 1,
+      nextOffset: null,
+    });
+    cy.contains('button', 'Send response').click();
+    cy.wait('@sendImage').its('request.body').should('deep.equal', { comment });
+    cy.get<HTMLImageElement>('article img[alt="Chart showing growth"]')
+      .should('be.visible')
+      .and(($image) => expect($image[0].naturalWidth).to.equal(72));
+  });
+  for (const gesture of ['paste', 'drop'] as const) {
+    it(`uploads an image on ${gesture} without a file picker`, () => {
+      setup();
+      cy.intercept('POST', '**/attachments/responses/8', {
+        statusCode: 201,
+        body: image,
+      }).as('uploadGesture');
+      cy.fixture(imageFixture, null).then((png: Uint8Array) =>
+        cy
+          .get<HTMLTextAreaElement>(responseBox)
+          .focus()
+          .then(([$box]) => {
+            const win = $box.ownerDocument.defaultView as Window &
+              typeof globalThis;
+            const transfer = new win.DataTransfer();
+            transfer.items.add(
+              new win.File([new Uint8Array(png)], image.name, {
+                type: image.mediaType,
+              }),
+            );
+            const event =
+              gesture === 'paste'
+                ? new win.ClipboardEvent('paste', {
+                    bubbles: true,
+                    cancelable: true,
+                    clipboardData: transfer,
+                  })
+                : new win.DragEvent('drop', {
+                    bubbles: true,
+                    cancelable: true,
+                    dataTransfer: transfer,
+                  });
+            $box.dispatchEvent(event);
+          }),
+      );
+      cy.wait('@uploadGesture');
+      cy.get(responseBox).should('have.value', `![](${image.url})`);
+    });
+  }
   it('reaction rollback and response failure do not replace the note', () => {
     cy.intercept('GET', '**/comments/8/note?*', { statusCode: 503, body: {} });
     cy.intercept('GET', '**/reactions/8/note', []);

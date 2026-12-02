@@ -126,7 +126,7 @@ function ResponseRow({
           />
         )}
       </div>
-      {replying && (
+      {replying && signedIn && (
         <ResponseComposer
           noteId={noteId}
           replyTo={rootId}
