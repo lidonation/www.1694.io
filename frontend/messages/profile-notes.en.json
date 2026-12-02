@@ -58,6 +58,7 @@
   "edit": "Edit",
   "show": "Show:",
   "everyone": "Everyone",
+  "chip": "{label} \u00b7 {count, number}",
   "noMatches": "No notes match your Show choices.",
   "numbersOwnerSource": "Counts cover every note you have written.",
   "manage": "Manage this note"

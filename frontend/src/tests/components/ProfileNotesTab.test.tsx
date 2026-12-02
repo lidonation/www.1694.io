@@ -537,3 +537,19 @@ test('paging cannot restore private owner cards while the independent ownership 
     ),
   ).not.toBeInTheDocument();
 });
+
+test('a failed signed-in check offers one retry and the recovered paging link keeps a clean query', async () => {
+  controls.generation = 1;
+  controls.ownership = 'not-owner';
+  controls.fetch
+    .mockRejectedValueOnce(new Error('offline'))
+    .mockResolvedValueOnce({ ...notesPage(23, 10, '14'), reader: 'delegator' });
+  render(tab());
+  expect(await screen.findByText('We could not load the notes.')).toBeVisible();
+  expect(screen.getAllByRole('button', { name: 'Try again' })).toHaveLength(1);
+  fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+  expect(await screen.findByText(/You delegate to this DRep/)).toBeVisible();
+  expect(
+    screen.getByRole('link', { name: 'Show older notes' }),
+  ).toHaveAttribute('href', `${path}?page=2`);
+});
