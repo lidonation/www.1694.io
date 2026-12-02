@@ -1,0 +1,71 @@
+import { z } from 'zod';
+
+const text = z.string().min(1);
+const source = z.object({ name: text, url: z.url(), readAt: z.iso.date() });
+export const proposalFigureSchema = z.union([
+  z.object({
+    availability: z.enum(['measured', 'reported']),
+    value: z.number().finite().nonnegative(),
+    unit: z.literal('ADA'),
+    source,
+    mark: z.enum(['verified', 'reported', 'derived', 'matched']),
+    note: text,
+  }),
+  z.object({
+    availability: z.enum(['not published', 'not imported']),
+    reason: text,
+  }),
+]);
+export const proposalListRowSchema = z.object({
+  id: text,
+  kind: z.enum(['proposal', 'award', 'programme']),
+  title: text,
+  vendor: z.object({ value: text, source, mark: text, note: text }).nullable(),
+  requested: proposalFigureSchema,
+  awarded: proposalFigureSchema,
+  paid: proposalFigureSchema,
+  reportedFigures: z
+    .object({
+      requested: proposalFigureSchema.optional(),
+      awarded: proposalFigureSchema.optional(),
+      paid: proposalFigureSchema.optional(),
+    })
+    .optional(),
+  reachedSteps: z.array(text).min(1),
+  statusEvidence: z.object({ mark: text, note: text }),
+  action: z
+    .object({
+      id: text.regex(/^[a-f0-9]{64}#\d+$/),
+      type: text,
+      status: text,
+      drepYesShare: z.number().min(0).max(100).nullable(),
+      source,
+    })
+    .nullable(),
+  recipientAddress: text.nullable(),
+  distributionTransaction: text.regex(/^[a-f0-9]{64}$/).nullable(),
+  filters: z.record(z.string(), z.array(z.string())),
+  poll: z
+    .object({
+      yesShare: z.number().min(0).max(100),
+      responses: z.int().nonnegative(),
+    })
+    .nullable(),
+  commentsCount: z.int().nonnegative().nullable().optional(),
+  updatedAt: z.iso.datetime().nullable(),
+});
+export const proposalListSchema = z.object({
+  readAt: z.iso.date(),
+  rows: z.array(proposalListRowSchema),
+  submittedNotImported: z.union([
+    z.object({
+      availability: z.literal('measured'),
+      value: z.int().nonnegative(),
+      source,
+      note: text,
+    }),
+    z.object({ availability: z.literal('not imported'), reason: text }),
+  ]),
+});
+export type ProposalFigure = z.infer<typeof proposalFigureSchema>;
+export type ProposalListRow = z.infer<typeof proposalListRowSchema>;

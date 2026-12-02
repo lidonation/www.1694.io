@@ -1,0 +1,184 @@
+{
+  "group": "intersect",
+  "cycle": "2025-cardano-budget",
+  "groupName": "Intersect",
+  "cycleLabel": "2025 Cardano Budget",
+  "data": [
+    {
+      "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#0",
+      "kind": "proposal",
+      "title": "Withdraw ₳2,162,096 for Midgard - Optimistic Rollups administered by Intersect",
+      "vendor": {
+        "value": "Midgard",
+        "source": {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        },
+        "mark": "matched",
+        "note": "Taken from the vendor contract label."
+      },
+      "requested": {
+        "availability": "measured",
+        "value": 2162096.0,
+        "unit": "ADA",
+        "source": {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        "mark": "verified",
+        "note": "Amount asked for in the on-chain treasury withdrawal. The amount in the original off-chain proposal can differ."
+      },
+      "awarded": {
+        "availability": "measured",
+        "value": 2162096.0,
+        "unit": "ADA",
+        "source": {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        "mark": "verified",
+        "note": "Awarded = withdrawn from the Cardano treasury on enactment. 0 when the action was not enacted."
+      },
+      "paid": {
+        "availability": "measured",
+        "value": 1823371.0,
+        "unit": "ADA",
+        "source": {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        },
+        "mark": "matched",
+        "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+      },
+      "reachedSteps": ["milestone-payments"],
+      "statusEvidence": {
+        "mark": "matched",
+        "note": "Research step: milestone_payments_in_progress. Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+      },
+      "action": {
+        "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#0",
+        "type": "TreasuryWithdrawals",
+        "status": "enacted",
+        "drepYesShare": 74.67,
+        "source": {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        "shortId": "8ad3d454…"
+      },
+      "recipientAddress": null,
+      "distributionTransaction": null,
+      "filters": {},
+      "poll": null,
+      "updatedAt": null,
+      "group": "intersect",
+      "cycle": "2025-cardano-budget",
+      "status": {
+        "key": "milestone-payments",
+        "label": "Milestone payments",
+        "mark": "matched",
+        "note": "Research step: milestone_payments_in_progress. Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+      }
+    },
+    {
+      "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#1",
+      "kind": "proposal",
+      "title": "Withdraw ₳96,817,080 for 2025 Input Output Engineering Core Development Proposal",
+      "vendor": {
+        "value": "Input Output Engineering Core Development Proposal (1of6)",
+        "source": {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        },
+        "mark": "matched",
+        "note": "Taken from the vendor contract label."
+      },
+      "requested": {
+        "availability": "measured",
+        "value": 96817080.0,
+        "unit": "ADA",
+        "source": {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        "mark": "verified",
+        "note": "Amount asked for in the on-chain treasury withdrawal. The amount in the original off-chain proposal can differ."
+      },
+      "awarded": {
+        "availability": "measured",
+        "value": 96817080.0,
+        "unit": "ADA",
+        "source": {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        "mark": "verified",
+        "note": "Awarded = withdrawn from the Cardano treasury on enactment. 0 when the action was not enacted."
+      },
+      "paid": {
+        "availability": "measured",
+        "value": 83574212.0,
+        "unit": "ADA",
+        "source": {
+          "name": "Treasury contracts dashboard API used by treasury.sundae.fi (Intersect treasury and vendor contract instances, milestones)",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        },
+        "mark": "matched",
+        "note": "Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+      },
+      "reachedSteps": ["milestone-payments"],
+      "statusEvidence": {
+        "mark": "matched",
+        "note": "Research step: milestone_payments_in_progress. Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+      },
+      "action": {
+        "id": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#1",
+        "type": "TreasuryWithdrawals",
+        "status": "enacted",
+        "drepYesShare": 75.04,
+        "source": {
+          "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        "shortId": "8ad3d454…"
+      },
+      "recipientAddress": null,
+      "distributionTransaction": null,
+      "filters": {},
+      "poll": null,
+      "updatedAt": null,
+      "group": "intersect",
+      "cycle": "2025-cardano-budget",
+      "status": {
+        "key": "milestone-payments",
+        "label": "Milestone payments",
+        "mark": "matched",
+        "note": "Research step: milestone_payments_in_progress. Figures are read from the vendor contract(s). The link from this governance action to the contract(s) was matched by project code and title by the researcher; neither source states it as a field."
+      }
+    }
+  ],
+  "total": 39,
+  "last_page": 4,
+  "current_page": 1,
+  "corrections": {},
+  "droppedFilters": [],
+  "cycleTotals": {
+    "onchain": 39,
+    "submittedNotImported": {
+      "availability": "measured",
+      "value": 155
+    }
+  },
+  "readAt": "2026-11-19",
+  "recordState": "imported"
+}

@@ -1,0 +1,148 @@
+export {};
+import fixture from '../../fixtures/cycle-proposal-list.json';
+const groups = [
+  {
+    slug: 'intersect',
+    name: 'Intersect',
+    cycles: [{ slug: '2025-cardano-budget', label: '2025 Cardano Budget' }],
+    filters: [
+      {
+        key: 'categories',
+        label: 'Category',
+        values: [{ value: 'Core', label: 'Core' }],
+      },
+    ],
+    mechanism: { kind: 'drep-poll' },
+  },
+  {
+    slug: 'amaru',
+    name: 'Amaru',
+    cycles: [],
+    filters: [],
+    mechanism: { kind: 'committee' },
+  },
+];
+function setup() {
+  cy.intercept('GET', '**/auth/session', { statusCode: 401, body: {} });
+  cy.intercept('GET', '**/epochs/latest/parameters', { epoch: 594 });
+  cy.intercept('GET', '**/misc/epochs/first', {
+    no: 0,
+    start_time: 1506203091,
+  });
+  cy.intercept('GET', '**/funding-groups', groups);
+  cy.intercept(
+    { method: 'GET', pathname: '/actions-proposals/freshness' },
+    { final: true, stale: false, readAt: '2026-11-19' },
+  );
+  cy.intercept({ method: 'GET', pathname: '/actions-proposals' }, (req) => {
+    const query = new URL(req.url).searchParams;
+    const body = structuredClone(fixture);
+    body.current_page = Number(query.get('page') ?? '1');
+    body.droppedFilters = query.has('unknown-filter') ? ['unknown-filter'] : [];
+    if (
+      query.get('search') &&
+      !fixture.data[0].title
+        .toLowerCase()
+        .includes(query.get('search')!.toLowerCase())
+    ) {
+      body.data = [];
+      body.total = 0;
+      body.last_page = 1;
+    }
+    if (query.get('group') === 'amaru')
+      Object.assign(body, {
+        group: 'amaru',
+        groupName: 'Amaru',
+        cycle: null,
+        cycleLabel: null,
+        data: [],
+        total: 0,
+        last_page: 1,
+        recordState: 'no-cycle',
+      });
+    req.reply(body);
+  }).as('list');
+}
+describe('#370 cycle list API integration', () => {
+  beforeEach(setup);
+  for (const width of [375, 768, 1280]) {
+    it(`renders source rows and final freshness without overflow at ${width}px in both themes`, () => {
+      cy.viewport(width, 900);
+      cy.visit('/en/proposals');
+      cy.wait('@list');
+      cy.contains('This cycle’s record is final.').should('be.visible');
+      cy.get('article').should('have.length', 2);
+      cy.contains('Milestone payments').should('be.visible');
+      cy.location('search')
+        .should('include', 'group=intersect')
+        .and('include', 'cycle=2025-cardano-budget');
+      cy.get('body').then(($body) =>
+        expect($body[0].scrollWidth).to.be.at.most(width),
+      );
+      cy.screenshot(`cycle-list-${width}-light`);
+      cy.get('html').invoke('attr', 'data-theme', 'dark');
+      cy.get('body').then(($body) =>
+        expect($body[0].scrollWidth).to.be.at.most(width),
+      );
+      cy.screenshot(`cycle-list-${width}-dark`);
+    });
+  }
+  it('search changes the URL, resets page, and downloads through one filtered CSV request', () => {
+    cy.intercept('GET', '**/actions-proposals/download*', {
+      headers: { 'content-type': 'text/csv' },
+      body: 'title\r\nMidgard\r\n',
+    }).as('csv');
+    cy.visit('/en/proposals?page=2');
+    cy.wait('@list');
+    cy.get('form[aria-label="Proposal controls"] input[type="search"]')
+      .filter(':visible')
+      .should('have.length', 1)
+      .type('Midgard{enter}');
+    cy.location('search')
+      .should('include', 'search=Midgard')
+      .and('not.include', 'page=2');
+    cy.contains('button', 'Download Proposals (CSV)').click();
+    cy.wait('@csv').then(({ request }) => {
+      expect(request.url).to.include('search=Midgard');
+      expect(new URL(request.url).searchParams.has('page')).to.equal(false);
+    });
+  });
+  it('names dropped filters, corrects the URL, and shows the no-cycle group honestly', () => {
+    cy.visit('/en/proposals?unknown-filter=value');
+    cy.contains('Removed filters: unknown-filter.').should('be.visible');
+    cy.location('search').should('not.include', 'unknown-filter');
+    cy.contains('[role="combobox"]', 'Group')
+      .focus()
+      .type('{downarrow}{downarrow}{enter}');
+    cy.location('search').should('include', 'group=amaru');
+    cy.contains(
+      'No source-dated cycle is published for this group yet.',
+    ).should('be.visible');
+    cy.contains('button', 'Download Proposals (CSV)').should('be.disabled');
+  });
+  it('drops a poll-only sort when selecting a non-poll group', () => {
+    cy.visit(
+      '/en/proposals?group=intersect&cycle=2025-cardano-budget&sort=pollYesShare',
+    );
+    cy.wait('@list');
+    cy.contains('[role="combobox"]', 'Group')
+      .focus()
+      .type('{downarrow}{downarrow}{enter}');
+    cy.location('search').should('include', 'group=amaru');
+    cy.location('search').should('not.include', 'sort=');
+    cy.contains(
+      'No source-dated cycle is published for this group yet.',
+    ).should('be.visible');
+  });
+  it('source errors are not disguised as empty results or zero figures', () => {
+    cy.intercept(
+      { method: 'GET', pathname: '/actions-proposals' },
+      { statusCode: 503, body: {} },
+    );
+    cy.visit('/en/proposals');
+    cy.contains('Proposal source unavailable', { timeout: 20000 }).should(
+      'be.visible',
+    );
+    cy.get('article').should('not.exist');
+  });
+});
