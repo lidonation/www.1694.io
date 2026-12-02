@@ -1722,5 +1722,38 @@
     "knownOnly": "Die Anteile beziehen sich nur auf bekannte Stimmgewichte.",
     "yesUnknown": "Ja-Antworten mit unbekanntem Stimmgewicht",
     "noUnknown": "Nein-Antworten mit unbekanntem Stimmgewicht"
+  },
+  "globalNotes": {
+    "title": "Notizen",
+    "home": "Startseite",
+    "breadcrumb": "Brotkrumennavigation",
+    "lead": "Notizen von DReps auf 1694.io. Sie sind nicht auf der Blockchain.",
+    "anonymous": "Einige Notizen sind möglicherweise nur für Delegierende freigegeben. Melde dich an, um die mit dir geteilten Notizen zu sehen.",
+    "signedIn": "Notizen nur für Delegierende werden hier nur für die DReps angezeigt und gezählt, an die du delegierst. Sie sind gekennzeichnet.",
+    "signIn": "Anmelden",
+    "write": "Notiz schreiben",
+    "showing": "{shown, number} von {total, number} angezeigt",
+    "loading": "Notizen werden geladen…",
+    "emptyTitle": "Noch keine Notizen",
+    "emptyBody": "Es gibt noch keine Notizen, die du lesen kannst. Schau später wieder vorbei.",
+    "error": "Die Notizen konnten nicht geladen werden",
+    "retry": "Erneut versuchen",
+    "unchecked": "Deine Delegation konnte nicht geprüft werden. Notizen nur für Delegierende werden hier nicht angezeigt oder gezählt.",
+    "list": "Neueste Notizen"
+  },
+  "profileNotes": {
+    "delegatorsOnly": "Nur Delegierende",
+    "onlyYou": "Nur du",
+    "edited": "Bearbeitet <date></date>",
+    "files": "Dateien: {count, number}",
+    "links": "Verweise: {count, number}",
+    "like": "Herz",
+    "thumbsup": "Daumen hoch",
+    "thumbsdown": "Daumen runter",
+    "rocket": "Rakete",
+    "reactionLabel": "{kind}:",
+    "responses": "{count, plural, one {# Antwort} other {# Antworten}}",
+    "read": "Notiz lesen",
+    "privateInteractions": "Nur du kannst diese Notiz sehen, daher kann niemand darauf antworten."
   }
 }

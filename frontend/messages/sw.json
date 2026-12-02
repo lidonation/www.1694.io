@@ -1722,5 +1722,38 @@
     "knownOnly": "Asilimia zinatumia nguvu ya kura inayojulikana tu.",
     "yesUnknown": "Waliojibu Ndiyo wenye nguvu ya kura isiyojulikana",
     "noUnknown": "Waliojibu Hapana wenye nguvu ya kura isiyojulikana"
+  },
+  "globalNotes": {
+    "title": "Maelezo",
+    "home": "Mwanzo",
+    "breadcrumb": "Njia ya ukurasa",
+    "lead": "Maandishi yaliyoandikwa na DRep kwenye 1694.io. Hayako kwenye mnyororo.",
+    "anonymous": "Baadhi ya maandishi yanaweza kushirikiwa na wakabidhi pekee. Ingia ili kuona yaliyoshirikiwa nawe.",
+    "signedIn": "Maandishi ya wakabidhi pekee yanaonyeshwa na kuhesabiwa hapa kwa DRep unaowakabidhi tu. Yamewekewa alama.",
+    "signIn": "Ingia",
+    "write": "Andika maandishi",
+    "showing": "Inaonyesha {shown, number} kati ya {total, number}",
+    "loading": "Inapakia maandishi…",
+    "emptyTitle": "Bado hakuna maandishi",
+    "emptyBody": "Bado hakuna maandishi unayoweza kusoma. Rudi baadaye.",
+    "error": "Hatukuweza kupakia maandishi",
+    "retry": "Jaribu tena",
+    "unchecked": "Hatukuweza kukagua ukabidhi wako. Maandishi ya wakabidhi pekee hayaonyeshwi wala kuhesabiwa hapa.",
+    "list": "Maandishi ya hivi karibuni"
+  },
+  "profileNotes": {
+    "delegatorsOnly": "Wakabidhi pekee",
+    "onlyYou": "Wewe pekee",
+    "edited": "Yamehaririwa <date></date>",
+    "files": "Faili: {count, number}",
+    "links": "Viungo: {count, number}",
+    "like": "Moyo",
+    "thumbsup": "Kidole juu",
+    "thumbsdown": "Kidole chini",
+    "rocket": "Roketi",
+    "reactionLabel": "{kind}:",
+    "responses": "{count, plural, one {Jibu #} other {Majibu #}}",
+    "read": "Soma maandishi",
+    "privateInteractions": "Ni wewe pekee unayeweza kuona maandishi haya, kwa hiyo hakuna anayeweza kuyajibu."
   }
 }

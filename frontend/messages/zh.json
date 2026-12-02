@@ -1722,5 +1722,38 @@
     "knownOnly": "占比仅基于已知的投票权。",
     "yesUnknown": "投票权未知的赞成者",
     "noUnknown": "投票权未知的反对者"
+  },
+  "globalNotes": {
+    "title": "笔记",
+    "home": "首页",
+    "breadcrumb": "面包屑导航",
+    "lead": "DRep 在 1694.io 上撰写的笔记。它们不在链上。",
+    "anonymous": "有些笔记可能仅与委托人分享。登录即可查看与你分享的笔记。",
+    "signedIn": "此处仅显示和统计你所委托的 DRep 分享给委托人的专属笔记。这些笔记已标记。",
+    "signIn": "登录",
+    "write": "撰写笔记",
+    "showing": "已显示 {shown, number} 条，共 {total, number} 条",
+    "loading": "正在加载笔记…",
+    "emptyTitle": "暂无笔记",
+    "emptyBody": "目前没有你可以阅读的笔记。请稍后再来。",
+    "error": "无法加载笔记",
+    "retry": "重试",
+    "unchecked": "无法检查你的委托情况。此处不显示或统计仅限委托人的笔记。",
+    "list": "最新笔记"
+  },
+  "profileNotes": {
+    "delegatorsOnly": "仅限委托人",
+    "onlyYou": "仅自己",
+    "edited": "已编辑 <date></date>",
+    "files": "文件：{count, number}",
+    "links": "链接：{count, number}",
+    "like": "爱心",
+    "thumbsup": "赞",
+    "thumbsdown": "踩",
+    "rocket": "火箭",
+    "reactionLabel": "{kind}：",
+    "responses": "{count, number} 条回复",
+    "read": "阅读笔记",
+    "privateInteractions": "只有你能看到此笔记，因此其他人无法回复。"
   }
 }
