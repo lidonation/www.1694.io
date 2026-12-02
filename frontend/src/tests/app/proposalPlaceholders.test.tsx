@@ -3,7 +3,6 @@ import { createTranslator, NextIntlClientProvider } from 'next-intl';
 import { expect, test, vi } from 'vitest';
 import { locales, type Locale } from '@/constants/locales';
 import { expectNoAxeViolations } from '../components/ui/helpers';
-import * as actions from '@/app/[locale]/cardano-governance-actions/page';
 import * as mbos from '@/app/[locale]/cardano-mbos-groups/page';
 import * as entities from '@/app/[locale]/cardano-funded-entities/page';
 import en from '../../../messages/en.json';
@@ -30,7 +29,6 @@ vi.mock('next/navigation', async (original) => ({
 }));
 
 const pages = [
-  { key: 'onChain', page: actions, subject: 'governance actions' },
   { key: 'mbos', page: mbos, subject: 'MBOs and groups' },
   { key: 'entities', page: entities, subject: 'Cardano entities' },
 ] as const;

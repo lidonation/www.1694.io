@@ -2060,5 +2060,14 @@
     "cancel": "Hủy",
     "removeFailed": "Không thể xóa phản hồi của bạn. Hãy thử lại.",
     "removed": "Đã xóa phản hồi của bạn và mọi câu trả lời."
+  },
+  "governanceActionRoutes": {
+    "listTitle": "Hành động quản trị",
+    "actionTitle": "Hành động quản trị",
+    "votesTitle": "Những người đã bỏ phiếu",
+    "votesBreadcrumb": "Phiếu bầu",
+    "notFound": "Không tìm thấy hành động quản trị",
+    "unavailable": "Không thể tải hành động quản trị",
+    "backToList": "Quay lại danh sách hành động quản trị"
   }
 }

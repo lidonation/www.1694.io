@@ -1,5 +1,6 @@
 # Project Roadmap
 
+- **Governance action routes (#416)**: List, action and votes frames, canonical ID redirects, shared URL parameters and typed public reads implemented with local HTTP/browser acceptance. Content remains noindex; list/detail/votes content tickets and language review remain separate. See [delivery record](implementation/416-governance-action-routes.md).
 - **Proposal route migration (#374)**: Current budget list/detail moved to the canonical governance-proposals addresses, permanent locale/query-preserving bookmark redirects and three shared noindex placeholders implemented for review. Local production route/browser coverage passes; no redesign or deployment. See [delivery contract](implementation/374-proposal-routes.md).
 - **Notes localization (#354, blocked community acceptance)**: Canonical six-language Notes drafts, locale-preserving runtime paths and running-site screenshot capture prepared. Human reviewers and approval dates remain pending in Weblate; no deployment. See [delivery contract](implementation/354-notes-localization.md).
 

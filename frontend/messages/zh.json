@@ -2060,5 +2060,14 @@
     "cancel": "取消",
     "removeFailed": "无法移除你的回复。请重试。",
     "removed": "你的回复及其所有答复已移除。"
+  },
+  "governanceActionRoutes": {
+    "listTitle": "治理行动",
+    "actionTitle": "治理行动",
+    "votesTitle": "投票者",
+    "votesBreadcrumb": "投票",
+    "notFound": "未找到治理行动",
+    "unavailable": "无法加载治理行动",
+    "backToList": "返回治理行动列表"
   }
 }

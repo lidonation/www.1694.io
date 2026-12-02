@@ -53,14 +53,33 @@ function sourceFiles(directory: string): string[] {
   });
 }
 
+function emitsLegacyNavigation(source: string): boolean {
+  // The backend deliberately retains /proposals/:id/votes for on-chain votes.
+  const navigationSource = source.replace(
+    /read\(\s*`\/proposals\/\$\{canonical\}\/votes`/g,
+    'read(API_VOTES_RESOURCE',
+  );
+  return /["'`](?:\$\{[^}]+\})?(?:\/(?:[a-z]{2}|\$\{[^}]+\}))?\/proposals(?=[\/\?"'`])/.test(
+    navigationSource,
+  );
+}
+
+test('the legacy-page guard distinguishes the retained votes API from navigation even in request modules', () => {
+  expect(
+    emitsLegacyNavigation('read(`/proposals/${canonical}/votes`, schema)'),
+  ).toBe(false);
+  expect(
+    emitsLegacyNavigation('router.push(`/proposals/${canonical}/votes`)'),
+  ).toBe(true);
+  expect(emitsLegacyNavigation('const href = "/proposals/20"')).toBe(true);
+});
+
 test('no production source emits an old proposal href or navigation target', () => {
   const stale = sourceFiles(join(process.cwd(), 'src')).filter(
     (file) =>
       !file.includes('/tests/') &&
       !file.endsWith('/proxy.js') &&
-      /["'`](?:\$\{[^}]+\})?(?:\/(?:[a-z]{2}|\$\{[^}]+\}))?\/proposals(?=[\/\?"'`])/.test(
-        readFileSync(file, 'utf8'),
-      ),
+      emitsLegacyNavigation(readFileSync(file, 'utf8')),
   );
   expect(stale).toEqual([]);
 });

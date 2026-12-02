@@ -576,3 +576,14 @@ test("public SEO fixture provides anonymous directory and published profile sour
     await fixture.close();
   }
 });
+
+test("governance action fixture distinguishes known records, missing IDs and service outages", async () => {
+  const data = JSON.parse(await readFile(new URL("../../frontend/cypress/fixtures/governance-action-route.json", import.meta.url), "utf8"));
+  const fixture = await startArchiveFixture("http://127.0.0.1:0");
+  try {
+    const known = await fetch(`${fixture.origin}/governance-actions/${data.record.id}`);
+    assert.equal(known.status, 200);assert.deepEqual(await known.json(),data.record);
+    assert.equal((await fetch(`${fixture.origin}/governance-actions/${data.unknownId}`)).status,404);
+    assert.equal((await fetch(`${fixture.origin}/governance-actions/${data.unavailableId}`)).status,503);
+  } finally {await fixture.close();}
+});

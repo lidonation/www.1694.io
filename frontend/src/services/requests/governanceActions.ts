@@ -1,0 +1,92 @@
+import { z } from 'zod';
+import {
+  type ActionListState,
+  type ActionVotesState,
+  writeActionListParams,
+  writeActionVotesParams,
+} from '@/lib/governanceActionParams';
+import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
+import {
+  type ActionRead,
+  governanceActionsPage,
+  governanceActionFrameRecord,
+  governanceActionVotesPage,
+} from './governanceActions.contract';
+
+async function read<T>(
+  path: string,
+  schema: z.ZodType<T>,
+  params = new URLSearchParams(),
+  signal?: AbortSignal,
+): Promise<ActionRead<T>> {
+  try {
+    const base = process.env.NEXT_PUBLIC_BASE_URL_API?.replace(/\/$/, '');
+    if (!base) return { kind: 'unavailable' };
+    const url = new URL(`${base}${path}`);
+    if (!['http:', 'https:'].includes(url.protocol))
+      return { kind: 'unavailable' };
+    url.search = params.toString();
+    const response = await fetch(url, {
+      cache: 'no-store',
+      credentials: 'omit',
+      redirect: 'error',
+      headers: { Accept: 'application/json' },
+      signal: signal
+        ? AbortSignal.any([signal, AbortSignal.timeout(5000)])
+        : AbortSignal.timeout(5000),
+    });
+    if (response.status === 404) return { kind: 'not-found' };
+    if (!response.ok) return { kind: 'unavailable' };
+    const parsed = schema.safeParse(await response.json());
+    return parsed.success
+      ? { kind: 'ok', data: parsed.data }
+      : { kind: 'unavailable' };
+  } catch {
+    return { kind: 'unavailable' };
+  }
+}
+
+export function getGovernanceActions(
+  state: ActionListState,
+  signal?: AbortSignal,
+) {
+  const params = writeActionListParams(state);
+  params.set('pageSize', '10');
+  return read('/governance-actions', governanceActionsPage, params, signal);
+}
+
+export async function getGovernanceAction(id: string, signal?: AbortSignal) {
+  const canonical = canonicalGovernanceActionId(id);
+  if (!canonical) return { kind: 'not-found' } as const;
+  const result = await read(
+    `/governance-actions/${canonical}`,
+    governanceActionFrameRecord,
+    undefined,
+    signal,
+  );
+  return result.kind === 'ok' && result.data.id !== canonical
+    ? ({ kind: 'unavailable' } as const)
+    : result;
+}
+
+export async function getGovernanceActionVotes(
+  id: string,
+  state: ActionVotesState,
+  signal?: AbortSignal,
+) {
+  const canonical = canonicalGovernanceActionId(id);
+  if (!canonical) return { kind: 'not-found' } as const;
+  const params = writeActionVotesParams(state);
+  // API defaults to DReps, independently of the page's eligible-body default.
+  params.set('body', state.body);
+  params.set('pageSize', '10');
+  const result = await read(
+    `/proposals/${canonical}/votes`,
+    governanceActionVotesPage,
+    params,
+    signal,
+  );
+  return result.kind === 'ok' && result.data.canonicalId !== canonical
+    ? ({ kind: 'unavailable' } as const)
+    : result;
+}

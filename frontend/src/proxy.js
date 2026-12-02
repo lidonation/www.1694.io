@@ -14,6 +14,8 @@ import {
 import { directoryCanonical, parseDirectoryState } from '@/lib/directory';
 import { headerDestinations } from '@/components/layout/header.types';
 
+import { governanceActionRouteResponse } from '@/lib/governanceActionRoute';
+
 const handleLocale = createMiddleware(routing);
 const legacyProposalPath = new RegExp(
   `^/(?:(${locales.variants.join('|')})/)?proposals(?:/[^/]+)?$`,
@@ -72,6 +74,8 @@ async function profileResponse(request, parts) {
 function qualifyAlternates(response, request, parts) {
   // next-intl knows locale syntax, not whether a translated public page exists.
   response.headers.delete('link');
+  if (parts[1] === 'cardano-governance-actions')
+    response.headers.set('X-Robots-Tag', 'noindex, follow');
   const path = parts.length === 1 ? '/' : `/${parts.slice(1).join('/')}`;
   if (response.status !== 200 || !publicRouteLanguages(path).length)
     return response;
@@ -101,6 +105,14 @@ function qualifyAlternates(response, request, parts) {
 
 export default async function proxy(request) {
   const { pathname, search } = request.nextUrl;
+  const actionResponse = await governanceActionRouteResponse(
+    new URL(request.url),
+    {
+      lookup: isDocumentRequest(request),
+      head: request.method === 'HEAD',
+    },
+  );
+  if (actionResponse) return actionResponse;
   if (legacyProposalPath.test(pathname)) {
     const destination = new URL(request.url);
     destination.pathname = pathname.replace(

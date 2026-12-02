@@ -2060,5 +2060,14 @@
     "cancel": "Ghairi",
     "removeFailed": "Jibu lako halikuweza kuondolewa. Jaribu tena.",
     "removed": "Jibu lako na majibu yoyote yaliyolifuatilia yameondolewa."
+  },
+  "governanceActionRoutes": {
+    "listTitle": "Hatua za utawala",
+    "actionTitle": "Hatua ya utawala",
+    "votesTitle": "Waliopiga kura",
+    "votesBreadcrumb": "Kura",
+    "notFound": "Hatua ya utawala haikupatikana",
+    "unavailable": "Hatukuweza kupakia hatua ya utawala",
+    "backToList": "Rudi kwenye hatua za utawala"
   }
 }

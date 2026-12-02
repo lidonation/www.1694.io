@@ -52,5 +52,8 @@
   "Notes/note.cy.ts": 12,
   "Notes/responses.cy.ts": 12,
   "Notes/userMarkdown.cy.ts": 12,
-  "Proposals/cycle-list.cy.ts": 12
+  "Proposals/cycle-list.cy.ts": 12,
+  "GovernanceActions/routes.cy.ts": 34,
+  "Proposals/routes.cy.ts": 20,
+  "Locales/notesMessages.cy.ts": 12
 }
