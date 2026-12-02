@@ -1,0 +1,160 @@
+{
+  "issue": "voltaire/www.1694.io#410",
+  "testedRevision": "3cc483b20231bd6a8946e53f303df50408d3bb8c",
+  "observedAt": "2026-12-02T12:23:34.931909Z",
+  "environment": "Isolated local Linux; Node 26.13.1/pnpm 12.21.0; loopback fixture APIs and PostgreSQL 17. Not a deployed environment.",
+  "checks": [
+    {
+      "id": "footer",
+      "status": "pass",
+      "reason": "Existing off/on, exact order, six-locale and header-exclusion guards retained. Activation stays off.",
+      "evidence": [
+        "docs/implementation/410-global-notes-release.md",
+        "frontend/src/tests/lib/footerContract.test.ts"
+      ]
+    },
+    {
+      "id": "reader-matrix",
+      "status": "blocked",
+      "reason": "Backend role matrix can run independently; integrated authenticated browser matrix is blocked on #409.",
+      "evidence": [
+        "docs/implementation/410-global-notes-release.md",
+        "docs/specs/ui-ux/08-notes-and-publishing.md#31-the-global-notes-page-drepsnotes"
+      ]
+    },
+    {
+      "id": "navigation-restoration",
+      "status": "blocked",
+      "reason": "#409 absent from target; no global return-context or prefix restoration acceptance.",
+      "evidence": [
+        "docs/implementation/410-global-notes-release.md",
+        "docs/specs/ui-ux/08-notes-and-publishing.md#31-the-global-notes-page-drepsnotes"
+      ]
+    },
+    {
+      "id": "paging-recovery",
+      "status": "blocked",
+      "reason": "#409 absent from target; first-page request only, no load-more control.",
+      "evidence": [
+        "docs/implementation/410-global-notes-release.md",
+        "docs/specs/ui-ux/08-notes-and-publishing.md#31-the-global-notes-page-drepsnotes"
+      ]
+    },
+    {
+      "id": "session-invalidation",
+      "status": "blocked",
+      "reason": "First-page cancellation tests exist; full delegation/network/session browser matrix awaits #409.",
+      "evidence": [
+        "docs/implementation/410-global-notes-release.md",
+        "docs/specs/ui-ux/08-notes-and-publishing.md#31-the-global-notes-page-drepsnotes"
+      ]
+    },
+    {
+      "id": "board-parity",
+      "status": "blocked",
+      "reason": "Exact inventory revision 1856 retained. Latest native exports, final header/date/loading variants and page-17 overlap review not yet validated.",
+      "evidence": [
+        "docs/implementation/410-global-notes-release.md",
+        "docs/specs/ui-ux/08-notes-and-publishing.md#31-the-global-notes-page-drepsnotes"
+      ]
+    },
+    {
+      "id": "prototype",
+      "status": "blocked",
+      "reason": "Historical footer-to-list pass retained; subsequent native walkthrough remains unproven. Current attempt not yet executed.",
+      "evidence": [
+        "docs/implementation/410-global-notes-release.md",
+        "docs/specs/ui-ux/08-notes-and-publishing.md#31-the-global-notes-page-drepsnotes"
+      ]
+    },
+    {
+      "id": "keyboard-screen-reader",
+      "status": "blocked",
+      "reason": "Automated DOM and focus checks do not establish native screen-reader output; human execution pending.",
+      "evidence": [
+        "docs/implementation/410-global-notes-release.md",
+        "docs/specs/ui-ux/08-notes-and-publishing.md#31-the-global-notes-page-drepsnotes"
+      ]
+    },
+    {
+      "id": "contrast-targets-motion-zoom",
+      "status": "blocked",
+      "reason": "Limited browser automation planned; all intended targets and real zoom review remain unapproved.",
+      "evidence": [
+        "docs/implementation/410-global-notes-release.md",
+        "docs/specs/ui-ux/08-notes-and-publishing.md#31-the-global-notes-page-drepsnotes"
+      ]
+    },
+    {
+      "id": "built-seo-privacy",
+      "status": "blocked",
+      "reason": "Built-version fixture checks not yet executed; deployment/indexability not claimed.",
+      "evidence": [
+        "docs/implementation/410-global-notes-release.md",
+        "docs/specs/ui-ux/08-notes-and-publishing.md#31-the-global-notes-page-drepsnotes"
+      ]
+    },
+    {
+      "id": "pagination-extraction",
+      "status": "blocked",
+      "reason": "#409 absent; stable crawlable public pagination cannot pass on a first-page-only route.",
+      "evidence": [
+        "docs/implementation/410-global-notes-release.md",
+        "docs/specs/ui-ux/08-notes-and-publishing.md#31-the-global-notes-page-drepsnotes"
+      ]
+    },
+    {
+      "id": "advertised-destinations",
+      "status": "blocked",
+      "reason": "All-destination crawl and integrated Back journeys not yet complete; footer route families also have separate implementation dependencies.",
+      "evidence": [
+        "docs/implementation/410-global-notes-release.md",
+        "docs/specs/ui-ux/08-notes-and-publishing.md#31-the-global-notes-page-drepsnotes"
+      ]
+    }
+  ],
+  "languageReviews": [
+    {
+      "locale": "en",
+      "reviewer": null,
+      "reviewedAt": null,
+      "status": "pending",
+      "corrections": null
+    },
+    {
+      "locale": "de",
+      "reviewer": null,
+      "reviewedAt": null,
+      "status": "pending",
+      "corrections": null
+    },
+    {
+      "locale": "ja",
+      "reviewer": null,
+      "reviewedAt": null,
+      "status": "pending",
+      "corrections": null
+    },
+    {
+      "locale": "sw",
+      "reviewer": null,
+      "reviewedAt": null,
+      "status": "pending",
+      "corrections": null
+    },
+    {
+      "locale": "vi",
+      "reviewer": null,
+      "reviewedAt": null,
+      "status": "pending",
+      "corrections": null
+    },
+    {
+      "locale": "zh",
+      "reviewer": null,
+      "reviewedAt": null,
+      "status": "pending",
+      "corrections": null
+    }
+  ]
+}

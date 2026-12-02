@@ -1,11 +1,30 @@
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { createServer } from 'node:http';
 import { createServer as tcpServer } from 'node:net';
 import { createRequire } from 'node:module';
 import { setTimeout as delay } from 'node:timers/promises';
 const require = createRequire(import.meta.url);
+const release = process.env.GLOBAL_NOTES_RELEASE === '1';
+console.log(
+  JSON.stringify({
+    kind: 'global-notes-source',
+    revision: execFileSync('git', ['rev-parse', 'HEAD'], {
+      encoding: 'utf8',
+    }).trim(),
+    sourceDirty: Boolean(
+      execFileSync(
+        'git',
+        ['status', '--porcelain', '--untracked-files=normal'],
+        { encoding: 'utf8' },
+      ).trim(),
+    ),
+    mode: release ? 'production' : 'development',
+    node: process.version,
+    deployed: false,
+  }),
+);
 const id = 'drep1y2200we9c904un36tzaearntzzl63snffuul9qsk0te4utqfkke0w';
 const requests = [];
 let mode = 'public';
@@ -105,25 +124,44 @@ listener.listen(0, '127.0.0.1');
 await once(listener, 'listening');
 const port = listener.address().port;
 await new Promise((resolve) => listener.close(resolve));
+const appEnv = {
+  ...process.env,
+  NEXT_TELEMETRY_DISABLED: '1',
+  NEXT_PUBLIC_BASE_URL_API: `http://127.0.0.1:${api.address().port}/api`,
+  NEXT_PUBLIC_NETWORK_ID: '0',
+  NEXT_PUBLIC_NETWORK_MODE: 'preview',
+};
+if (release) {
+  try {
+    const build = spawn(
+      process.execPath,
+      [require.resolve('next/dist/bin/next'), 'build', '--webpack'],
+      { env: appEnv, stdio: 'inherit' },
+    );
+    const [code] = await once(build, 'exit');
+    assert.equal(
+      code,
+      0,
+      'Release checks require a successful production build',
+    );
+  } catch (error) {
+    api.closeAllConnections();
+    api.close();
+    throw error;
+  }
+}
 const server = spawn(
   process.execPath,
   [
     require.resolve('next/dist/bin/next'),
-    'dev',
-    '--webpack',
+    ...(release ? ['start'] : ['dev', '--webpack']),
     '--hostname',
     '127.0.0.1',
     '--port',
     String(port),
   ],
   {
-    env: {
-      ...process.env,
-      NEXT_TELEMETRY_DISABLED: '1',
-      NEXT_PUBLIC_BASE_URL_API: `http://127.0.0.1:${api.address().port}/api`,
-      NEXT_PUBLIC_NETWORK_ID: '0',
-      NEXT_PUBLIC_NETWORK_MODE: 'preview',
-    },
+    env: appEnv,
     stdio: ['ignore', 'inherit', 'inherit'],
   },
 );
@@ -162,6 +200,18 @@ try {
     const raw = await response.text();
     const dom = new JSDOM(raw);
     const doc = dom.window.document;
+    const messages = require(`../messages/${locale}.json`).globalNotes;
+    assert.equal(doc.documentElement.lang, locale);
+    assert.ok(doc.title.startsWith(messages.title));
+    assert.equal(
+      doc.querySelector('meta[name="description"]')?.getAttribute('content'),
+      messages.lead,
+    );
+    assert.equal(
+      doc.querySelector('meta[property="og:url"]')?.getAttribute('content'),
+      `https://www.1694.io/${locale}/dreps/notes`,
+    );
+    assert.equal(doc.querySelectorAll('h1').length, 1);
     assert.equal(doc.querySelectorAll('[data-global-notes] h1').length, 1);
     assert.equal(
       doc.querySelectorAll('[data-global-notes] article').length,
@@ -183,6 +233,17 @@ try {
       doc.querySelector('[data-global-notes] article a')?.getAttribute('href'),
       `/${locale}/dreps/${id}/notes`,
     );
+    console.log(
+      JSON.stringify({
+        kind: 'global-notes-raw-html',
+        locale,
+        status: response.status,
+        cards: 10,
+        robots:
+          doc.querySelector('meta[name="robots"]')?.getAttribute('content') ??
+          null,
+      }),
+    );
     dom.window.close();
   }
   mode = 'unsafe';
@@ -200,12 +261,20 @@ try {
     configFile: 'cypress.dev.config.ts',
     config: {
       baseUrl: base,
-      specPattern: 'cypress/fixturesBrowser/globalNotes.cy.ts',
+      specPattern: release
+        ? [
+            'cypress/fixturesBrowser/globalNotes.cy.ts',
+            'cypress/fixturesBrowser/globalNotesRelease.cy.ts',
+          ]
+        : 'cypress/fixturesBrowser/globalNotes.cy.ts',
     },
     expose: { globalNotesApi: `http://127.0.0.1:${api.address().port}` },
   });
   if (result.status === 'failed' || result.totalFailed || !result.totalTests)
     throw new Error('Global Notes browser checks failed');
+  console.log(
+    `Global Notes mode: ${release ? 'production build' : 'development'}`,
+  );
   console.log(
     'Global Notes public HTML, metadata, six locales and browser checks passed.',
   );

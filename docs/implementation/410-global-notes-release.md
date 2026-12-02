@@ -5,15 +5,15 @@ Target: `release/2.0.0`. Started 2026-12-02T12:08:21Z; inspected baseline
 
 ## Locked requirements
 
-| ID | Release requirement | Planned evidence |
-| --- | --- | --- |
-| R1 | Reuse the #259 footer, one localized Explore link after CIP-1694 and before MBOs, no header/mobile entry, fail closed | Existing Footer/footerContract tests plus release-record guard |
-| R2 | Four reader roles, multiple authors and three audiences; navigation/Back/page restoration, paging recovery and cache invalidation | PostgreSQL note-access tests; implemented browser matrix after #409 lands |
-| R3 | 375/768/1280/1536, both themes, long content and all six locales against exact boards; final loading/header/date and page-17 overlap evidence | Existing global browser suite plus locale/reflow checks; design comparison separately |
-| R4 | One h1, ordered headings, keyboard/focus, announcements, contrast, intended 44px targets, reduced motion and zoom/reflow | Browser semantic/axe checks; native keyboard checks; human screen-reader/zoom review separately |
-| R5 | Named reviewer, date and corrections for en/de/ja/sw/vi/zh; prototype result and accepted exceptions confirmed by Darlington | Explicit pending review register; never infer approval from merge |
-| R6 | Built-version anonymous extraction/privacy, localized metadata, stable public pagination and working advertised destinations | Production-mode fixture harness; #409-dependent pagination remains blocked |
-| R7 | Update spec 08 and revision/environment/evidence record with pass/fail/blocked results | Adjacent structured release evidence and this record |
+| ID  | Release requirement                                                                                                                           | Planned evidence                                                                                |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| R1  | Reuse the #259 footer, one localized Explore link after CIP-1694 and before MBOs, no header/mobile entry, fail closed                         | Existing Footer/footerContract tests plus release-record guard                                  |
+| R2  | Four reader roles, multiple authors and three audiences; navigation/Back/page restoration, paging recovery and cache invalidation             | PostgreSQL note-access tests; implemented browser matrix after #409 lands                       |
+| R3  | 375/768/1280/1536, both themes, long content and all six locales against exact boards; final loading/header/date and page-17 overlap evidence | Existing global browser suite plus locale/reflow checks; design comparison separately           |
+| R4  | One h1, ordered headings, keyboard/focus, announcements, contrast, intended 44px targets, reduced motion and zoom/reflow                      | Browser semantic/axe checks; native keyboard checks; human screen-reader/zoom review separately |
+| R5  | Named reviewer, date and corrections for en/de/ja/sw/vi/zh; prototype result and accepted exceptions confirmed by Darlington                  | Explicit pending review register; never infer approval from merge                               |
+| R6  | Built-version anonymous extraction/privacy, localized metadata, stable public pagination and working advertised destinations                  | Production-mode fixture harness; #409-dependent pagination remains blocked                      |
+| R7  | Update spec 08 and revision/environment/evidence record with pass/fail/blocked results                                                        | Adjacent structured release evidence and this record                                            |
 
 ## Decisions and boundaries
 
