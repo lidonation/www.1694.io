@@ -10,6 +10,14 @@ export const HISTORY_MAX_CERTIFICATES = 10_000;
 const SOURCE_BUDGET_MS = 5000;
 const uint = z.string().regex(/^\d+$/);
 const hash = z.string().regex(/^[a-f0-9]{64}$/);
+const tipSchema = z.object({
+  block_hash: hash,
+  slot: uint,
+  time: z.coerce.date(),
+  network: z.enum(['mainnet', 'preview']),
+});
+type SnapshotQuery = <T>(sql: string, params?: unknown[]) => Promise<T[]>;
+
 export const certificateSchema = z
   .object({
     tx_hash: hash,
@@ -113,41 +121,50 @@ export class ChainHistorySource implements OnModuleDestroy {
     }
     return this.db;
   }
-  async read(address: string): Promise<ChainHistory> {
+  async readSnapshot<T>(
+    read: (query: SnapshotQuery, tip: z.infer<typeof tipSchema>) => Promise<T>,
+  ): Promise<T> {
     const network = this.network();
     if (!network) throw new Error('History source is not configured');
     const runner = (await this.connection()).createQueryRunner();
-    await runner.connect();
     try {
+      await runner.connect();
       await runner.startTransaction('REPEATABLE READ');
       await runner.query('SET TRANSACTION READ ONLY');
       const deadline = Date.now() + SOURCE_BUDGET_MS;
-      const query = async <T>(
+      const query: SnapshotQuery = async <Row>(
         sql: string,
         params: unknown[] = [],
-      ): Promise<T> => {
+      ) => {
         const remaining = deadline - Date.now();
         if (remaining <= 0) throw new Error('History source timeout');
         await runner.query(
           `SET LOCAL statement_timeout = ${Math.min(remaining, SOURCE_BUDGET_MS)}`,
         );
-        return runner.query(sql, params) as Promise<T>;
+        return runner.query(sql, params) as Promise<Row[]>;
       };
-      const [tip] = z
-        .array(
-          z.object({
-            block_hash: hash,
-            slot: uint,
-            time: z.coerce.date(),
-            network: z.literal(network),
-          }),
-        )
+      const [tip] = tipSchema
+        .array()
         .length(1)
         .parse(await query<unknown>(HISTORY_TIP_SQL));
+      if (tip.network !== network)
+        throw new Error('History source network mismatch');
       // db-sync block times are UTC timestamps without timezone.
       const age = Date.now() - tip.time.getTime();
       if (age < -60_000 || age > 120_000)
         throw new Error('History source tip is stale');
+      const result = await read(query, tip);
+      await runner.commitTransaction();
+      return result;
+    } catch (error) {
+      if (runner.isTransactionActive) await runner.rollbackTransaction();
+      throw error;
+    } finally {
+      await runner.release();
+    }
+  }
+  async read(address: string): Promise<ChainHistory> {
+    return this.readSnapshot(async (query, tip) => {
       const certificates: ChainCertificate[] = [];
       let cursor: [string, number, number] = ['-1', -1, -1];
       for (
@@ -174,9 +191,8 @@ export class ChainHistorySource implements OnModuleDestroy {
         if (certificates.length > HISTORY_MAX_CERTIFICATES)
           throw new Error('History exceeds certificate budget');
         if (rows.length < HISTORY_PAGE_SIZE) {
-          await runner.commitTransaction();
           return {
-            network,
+            network: tip.network,
             block_hash: tip.block_hash,
             slot: tip.slot,
             certificates,
@@ -184,12 +200,7 @@ export class ChainHistorySource implements OnModuleDestroy {
         }
       }
       throw new Error('History exceeds page budget');
-    } catch (error) {
-      if (runner.isTransactionActive) await runner.rollbackTransaction();
-      throw error;
-    } finally {
-      await runner.release();
-    }
+    });
   }
   impactNetwork() {
     return this.config.get<string>('VOTER_IMPACT_DBSYNC_COMPLETE') === 'true'

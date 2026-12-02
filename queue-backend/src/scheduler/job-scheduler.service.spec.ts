@@ -13,6 +13,7 @@ describe('recurring scheduler compatibility', () => {
       Queues.DREP_VOTES_SYNC,
       Queues.TIMELINE_WATCHER,
       Queues.BUDGET_SNAPSHOTS,
+      Queues.TREASURY_HISTORY,
     ];
     const mocks = queues.map(() => ({
       add: vi.fn(),
@@ -56,6 +57,12 @@ describe('recurring scheduler compatibility', () => {
       'budget-snapshots-recurring',
       '*/1 * * * *',
       JobTypes.BUDGET_SNAPSHOTS,
+      {},
+    ]);
+    expected.push([
+      'treasury-history-recurring',
+      '*/15 * * * *',
+      'treasury-history-job',
       {},
     ]);
     mocks.forEach((queue, index) => {

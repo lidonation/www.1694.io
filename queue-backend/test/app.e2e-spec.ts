@@ -1,9 +1,12 @@
-import { afterAll, beforeAll, describe, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Test, TestingModule } from '@nestjs/testing';
-import { INestApplication } from '@nestjs/common';
+import type { INestApplication } from '@nestjs/common';
+import { getQueueToken } from '@nestjs/bullmq';
+import type { Queue } from 'bullmq';
 import request from 'supertest';
-import { App } from 'supertest/types';
-import { AppModule } from './../src/app.module';
+import type { App } from 'supertest/types';
+import { AppModule } from '../src/app.module';
+import { Queues } from '../src/queue.types';
 
 describe('Queue application (e2e)', () => {
   let app: INestApplication<App>;
@@ -24,5 +27,15 @@ describe('Queue application (e2e)', () => {
       .get('/queues/')
       .expect('Content-Type', /html/)
       .expect(200);
+  });
+
+  it('registers the treasury scheduler on the live BullMQ connection', async () => {
+    const queue = app.get<Queue>(getQueueToken(Queues.TREASURY_HISTORY));
+    expect(
+      await queue.getJobScheduler('treasury-history-recurring'),
+    ).toMatchObject({
+      name: 'treasury-history-job',
+      pattern: '*/15 * * * *',
+    });
   });
 });

@@ -9,6 +9,7 @@ export enum Queues {
   DREP_VOTES_SYNC = 'drep-votes-sync',
   PROPOSALS_SYNC = 'proposals-sync',
   TIMELINE_WATCHER = 'timeline-watcher',
+  TREASURY_HISTORY = 'treasury-history',
 }
 
 export enum JobTypes {

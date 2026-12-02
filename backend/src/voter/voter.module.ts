@@ -15,6 +15,6 @@ import { BlockfrostModule } from '../blockfrost/blockfrost.module';
     ChainHistoryStore,
     ImpactAggregateStore,
   ],
-  exports: [VoterService],
+  exports: [VoterService, ChainHistorySource],
 })
 export class VoterModule {}
