@@ -5,7 +5,7 @@ Design specification for [#272](https://gitlab.2lovelaces.io/voltaire/www.1694.i
 | | |
 | --- | --- |
 | Ticket | [#272](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/272) |
-| Status | Drawn and ready for design review. The frame, the Treasury tab and the DReps tab are drawn; Governance actions, Voting bodies and Delegation have their chart lists and data requirements here and are not drawn (section 7). Translations are unreviewed drafts. No accessibility conformance and no implementation is claimed |
+| Status | Drawn; the choices of section 15 were approved by Darlington on 2 December 2026. The frame, the Treasury tab and the DReps tab are drawn; Governance actions, Voting bodies and Delegation have their chart lists and data requirements here and are not drawn (section 7). Translations are unreviewed drafts. No accessibility conformance and no implementation is claimed |
 | Code baseline | `release/2.0.0` at `46ce5d92`, read 2 December 2026 |
 | Governing references | [Brief](01-redesign-brief.md), [shell, tokens and home](03-design-system-and-shell.md) (sections 2.4, 5 and 6.3), [directory figures](05-drep-discovery.md) (section 3.1), [tabs as routes](07-activity-and-governance.md) (section 3), [governance actions](14-governance-actions.md), [groups](15-mbos-and-groups.md) |
 | Design source | Penpot file `1694.io 2.0`, page **`27 Analytics`** ([open](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=fcecc0ac-8353-511a-a022-864ac5fe99ab&board-id=07d5a791-a537-5f7d-ae68-b38ef48233ee)), written at revisions 3090 to 3129: 130 boards, 51,272 objects. Prototype page `12`, revision 3130. The file was at revision 3089 before this ticket |
@@ -103,7 +103,7 @@ The frontend has no chart library. This section says what any chart on the page 
 | Position | In and Out are separate charts, not colours |
 | Words | The sentence under the chart and the table say the same thing without the chart |
 
-Series colours are existing roles, in this order: `action-primary`, `accent-text`, `status-info`, `text-secondary`, `status-success`. A band of a stacked chart is its series colour at 22% with a 2 px line of the full colour on top. See section 12 for the proposal to give these five their own names.
+Series colours are `data-1` to `data-5`, which take the values of the existing roles `action-primary`, `accent-text`, `status-info`, `text-secondary`, `status-success` in that order (decided 2 December 2026, section 12). A band of a stacked chart is its series colour at 22% with a 2 px line of the full colour on top.
 
 ### 4.3 Reading a value
 
@@ -124,16 +124,37 @@ Key figures: **In the treasury** (the balance at the last epoch, and its change 
 | # | Card | Kind | What it shows | Source | Served today | On record from |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Treasury balance | Line, full width | The balance at the end of each epoch | Koios `totals.treasury` (db-sync `ada_pots`) | Current epoch only: [`getMetricsTreasury`](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/46ce5d92e/backend/src/miscellaneous/miscellaneous.service.ts#L403) reads Koios when `KOIOS_TREASURY_URL` is set. No history | Epoch 209 |
-| 2 | Money in and out | Two bar charts: In (from the reserves, from fees, donations, stacked) and Out (withdrawals) | Per epoch | In = the change in the balance plus what was withdrawn in the epoch. "From fees" = the epoch's fees × `treasury_growth_rate` (0.2 at epoch 671); "from the reserves" = the rest less donations. Both are **Derived** and outlined | No | Epoch 209 |
+| 2 | Money in and out | Two bar charts: In (from the reserves, from fees, donations, stacked) and Out (withdrawals) | Per epoch | Section 5.1. Donations are read, not derived. The epoch's income is the change in the balance, plus withdrawals paid, less donations; it is split into "from fees" and "from the reserves" in the proportion of the fee pot to the monetary expansion in that epoch's reward pot. The two parts are **Derived** and outlined | No | Epoch 209 |
 | 3 | Withdrawals enacted | Bars per epoch, and the running total as a stepped line under it | Each epoch's enacted withdrawals; the total since governance began | Local `proposals` of type `treasury_withdrawals` with `enacted_epoch`, amounts from [`proposal_withdrawals.amount_lovelace`](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/46ce5d92e/backend/src/entities/governance/proposal-withdrawal.entity.ts) | The list and the current total are served; no series | Epoch 507 (first governance action) |
 | 4 | Requested, enacted and expired | One stacked bar and four rows | Ada asked for in every withdrawal action, split into enacted, in voting and expired, each with its count | The same two tables, by lifecycle epoch | No totals | Epoch 507 |
 | 5 | Withdrawn against the Net Change Limit | A figure, a bar to the limit with the limit marked, a bar of epochs passed, three rows | Withdrawn since the limit's first epoch against the limit | The limit is **Curated**: 500,000,000 ada for epochs 613 to 713, the text of the info action [Net Change Limit: Cardano Treasury (Epochs 613-713)](https://gov.tools/governance_actions/a75645e0871f3dbb6207df867d9bd6a1a3a5befa40d68df6da651db4d6607fbf#0), read 21 November 2026. Withdrawn: as card 3 | No | Epoch 613 |
-| 6 | Donations to the treasury | Bars per epoch | Ada donated in each epoch | **Not in Koios `totals`**: `treasury_donation` is null for every epoch (read 2 December 2026). db-sync holds it per transaction (`tx.treasury_donation`). See section 8, finding 1 | No | Epoch 507 (Conway) |
+| 6 | Donations to the treasury | Bars per epoch | Ada donated in each epoch, by the rule of section 5.1 | db-sync: `tx.treasury_donation` summed by the epoch of the transaction's block, plus deposits forfeited to the treasury. Koios `totals` does not carry it (section 8, finding 1) | No | Epoch 507 (Conway) for donations in a transaction; forfeited pool deposits from epoch 209 |
 | 7 | Reserves remaining | Line | The reserves at the end of each epoch | Koios `totals.reserves` | No | Epoch 209 |
 | 8 | Deposits held | Stacked bands | Stake address, DRep and governance action deposits at the end of each epoch | Koios `totals.deposits_stake`, `deposits_drep`, `deposits_proposal` | No | Epoch 209; the last two from epoch 507 |
 | 9 | Withdrawals by group | One bar per group, and "No group linked" | Ada enacted in the period by the group whose published record names the action. Each group's name links to its page | The curated table of group, cycle and action of [UI Build 10.3](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/369) | Not until that lands | Epoch 571 (first enacted withdrawal) |
 
 The sentence under card 8 says that deposits are returned to their owners and are not treasury money, because the card stands on the Treasury tab.
+
+### 5.1 How ada enters the treasury, and what counts as a donation
+
+Read from the ledger implementation ([`cardano-ledger`](https://github.com/IntersectMBO/cardano-ledger/tree/eac9a8b9b21c07f33a5191bd4294648b2303fc40) at `eac9a8b9`, 2 December 2026). The treasury changes only at an epoch boundary. There are five ways in and one way out.
+
+| # | Way in | Ledger rule | Counted on the page as | db-sync source |
+| --- | --- | --- | --- | --- |
+| 1 | **The treasury's share of the reward pot.** The pot is the epoch's fees plus the monetary expansion taken from the reserves (`rho` × reserves, scaled down when fewer blocks were made than expected). The treasury takes `tau` of the pot, 0.2 today | [`startStep`](https://github.com/IntersectMBO/cardano-ledger/blob/eac9a8b9b21c07f33a5191bd4294648b2303fc40/eras/shelley/impl/src/Cardano/Ledger/Shelley/LedgerState/PulsingReward.hs#L121-L141) | Income: **from fees** and **from the reserves**, in the proportion of the two parts of the pot | `ada_pots` (treasury, reserves, fees), `epoch_param.treasury_growth_rate` and `monetary_expand_rate` |
+| 2 | **Rewards whose account is not registered** when they are paid. They go to the treasury instead of the account. (Rewards a pool did not earn go back to the reserves, not to the treasury) | [`applyRUpdFiltered`](https://github.com/IntersectMBO/cardano-ledger/blob/eac9a8b9b21c07f33a5191bd4294648b2303fc40/eras/shelley/impl/src/Cardano/Ledger/Shelley/LedgerState/IncrementalStake.hs#L95-L127) | Income, with way 1: it is reward-pot money | Not recorded as a row; it is inside the change of `ada_pots.treasury` |
+| 3 | **A donation in a transaction.** Since Conway a transaction can carry a treasury donation, paid from its inputs. Donations of valid transactions are added up during the epoch and moved to the treasury at its end | [`updateTreasuryDonation`](https://github.com/IntersectMBO/cardano-ledger/blob/eac9a8b9b21c07f33a5191bd4294648b2303fc40/eras/conway/impl/src/Cardano/Ledger/Conway/Rules/Utxo.hs#L216-L225), [`epochTransition`](https://github.com/IntersectMBO/cardano-ledger/blob/eac9a8b9b21c07f33a5191bd4294648b2303fc40/eras/conway/impl/src/Cardano/Ledger/Conway/Rules/Epoch.hs#L351-L359) | **Donation** | [`tx.treasury_donation`](https://github.com/IntersectMBO/cardano-db-sync/blob/c49b7268a2f33ed0eb2e3341ad8fa15005fddfad/doc/schema.md), by the epoch of the transaction's block; the paying addresses from `tx_in` and `tx_out` |
+| 4 | **A governance action deposit that cannot be returned**, because its return account is not registered when the action is enacted, expires or is dropped | [`epochTransition`](https://github.com/IntersectMBO/cardano-ledger/blob/eac9a8b9b21c07f33a5191bd4294648b2303fc40/eras/conway/impl/src/Cardano/Ledger/Conway/Rules/Epoch.hs#L332-L354) | **Donation**, kind "Deposit not returned" | `gov_action_proposal` (deposit, return address, the epoch it ended) with no matching `reward_rest` row of type `proposal_refund` **(check: builder)** |
+| 5 | **A stake pool deposit that cannot be returned**, because the pool's reward account is not registered when the pool retires | [`poolReapTransition`](https://github.com/IntersectMBO/cardano-ledger/blob/eac9a8b9b21c07f33a5191bd4294648b2303fc40/eras/shelley/impl/src/Cardano/Ledger/Shelley/Rules/PoolReap.hs#L175-L206) | **Donation**, kind "Deposit not returned" | `pool_retire` and `pool_update` (deposit, reward address) with no refund **(check: builder)** |
+
+Way out: an enacted treasury withdrawal. A withdrawal to an account that is not registered is not paid and **stays in the treasury** ([`applyEnactedWithdrawals`](https://github.com/IntersectMBO/cardano-ledger/blob/eac9a8b9b21c07f33a5191bd4294648b2303fc40/eras/conway/impl/src/Cardano/Ledger/Conway/Rules/Epoch.hs#L213-L246)), so "Out" counts what was paid, and the difference from what was enacted is shown in the table as "Not paid". Before Conway, ada could also be moved between the reserves and the treasury by certificate (db-sync `pot_transfer`); it is shown as its own line in the table for epochs before 507 and is not a donation.
+
+**The rule (decided by Darlington, 2 December 2026):** "Anything that's not coming from inflation or fees that comes from a utxo is considered donation." Ways 1 and 2 are inflation and fees. Ways 3, 4 and 5 come from a UTxO: a donation named in a transaction, or a deposit that was paid from one and never went back. **Decided by Q under that rule, open to change:** the two forfeited deposits count in the donation totals and are listed with the kind "Deposit not returned", so the reader can tell them from a donation someone chose to make.
+
+**The source is db-sync (decided by Darlington, 2 December 2026):** "We will have dbsync so we can use for source." The backend already holds an optional read-only db-sync connection for voter history ([`ChainHistorySource`](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/00917ca8196d19264ea471452508b333351a8bb9/backend/src/voter/chain-history-source.ts#L76-L116)).
+
+**Naming a donor (decided by Darlington, 2 December 2026):** "User will need add prove they control the wallet." A donation is shown with its transaction and its paying address and with no name. A person or organisation can put a name to a donation only after proving they control a wallet that paid it, by signing with it; nothing is named from a guess, a label list or a claim alone. This is not drawn. It follows the wallet verification of [UI/UX 17](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/364) and has its own design ticket (section 13).
+
 
 ## 6. DReps tab (`/analytics/dreps`)
 
@@ -159,8 +180,8 @@ The chart lists are fixed here so the data work can be ticketed. They are drawn 
 
 ## 8. Findings from reading the data
 
-1. **Koios `totals` does not carry donations or withdrawals.** The ticket expected `treasury_donation` and `treasury_withdrawal` in the same row as the pots. Both are null for every epoch (2 December 2026). Withdrawals come from the local proposals tables (cards 3 to 5). Donations need another source: db-sync `tx.treasury_donation` summed per epoch, or the indexer. The API ticket for treasury history must settle it.
-2. **The treasury can rise by more than its epoch income.** Between epochs 667 and 668 the balance rose by ₳ 3.55M as usual; in two epochs of the last year it rose by about ₳ 20M more than the usual income. The pots do not say why. Ada returned by a funded project arrives as a donation, so the design shows such a rise as a donation **only when the donation source confirms it**; until then "In" is one derived figure and is not split. The boards split it for the drawing and are marked Sample data.
+1. **Koios `totals` does not carry donations or withdrawals.** The ticket expected `treasury_donation` and `treasury_withdrawal` in the same row as the pots. Both are null for every epoch (2 December 2026). Withdrawals come from the local proposals tables (cards 3 to 5). **Closed 2 December 2026:** donations are read from db-sync (section 5.1).
+2. **The treasury can rise by more than its epoch income.** In two epochs of the last year it rose by about ₳ 20M more than the usual income. The pots do not say why; the ledger allows only the five ways in of section 5.1, so such a rise is a donation in a transaction or a forfeited deposit, and db-sync will say which. Not verified: there was no db-sync to read on 2 December 2026. The boards split the income for the drawing and are marked Sample data.
 3. **"From fees" is small.** At a growth rate of 0.2 the fees part is about ₳ 8K an epoch against about ₳ 3.6M from the reserves, so its bar is a hairline. It is kept because it is true and the table shows the figure; the sentence under the chart says "nearly all of it from the reserves".
 4. **The amount per withdrawal action is held** in `proposal_withdrawals.amount_lovelace`, which closes the ticket's "(check: builder, where the amount is held)".
 5. **The current treasury balance already reads Koios** (`KOIOS_TREASURY_URL`), which is the choice [#261](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/261) left open. The history can read the same source.
@@ -219,7 +240,7 @@ Proposed additions to the library, drawn on this page as plain shapes and **not 
 | **Series marks** | The five shapes of section 4.2, 10 px |
 | **View switch** | The two-part Charts or Tables control (section 3.2) |
 | **Badge, outlined** kinds Derived and Curated | The outlined badge of spec 15 with two more labels |
-| **Colour roles `data-1` to `data-5`** | Aliases of `action-primary`, `accent-text`, `status-info`, `text-secondary`, `status-success`, so that a chart does not borrow a status colour by name. No new value |
+| **Colour roles `data-1` to `data-5`** | Aliases of `action-primary`, `accent-text`, `status-info`, `text-secondary`, `status-success`, so that a chart does not borrow a status colour by name. No new value. **Decided by Darlington, 2 December 2026** ("lets go with your recommendation"): the five are named. They are added to the token file and its generated CSS in the build, and to the Penpot library, by the tickets of section 13 |
 
 ## 13. Tickets owed
 
@@ -290,9 +311,9 @@ Not filed by this ticket. In the order they unblock each other:
 | 6 | Minor, open | Money in: outlined bars | 73 outlined bars side by side read as a fence at 588 px | Open. Outline is the derived cue (4.2); an alternative is one outline round the whole stack |
 | 7 | Minor, open | Requested, enacted and expired | The card is shorter than its neighbour and leaves empty space above the source line | Open, cosmetic |
 
-## 15. Decisions made in this pass, and what is open
+## 15. Decisions
 
-Decided by Q in drawing the page, each open to Darlington's change:
+**Approved by Darlington on 2 December 2026** ("okay"), as drawn:
 
 1. The default period is the last 73 epochs (about a year), and a period is two epochs in the address.
 2. Charts or tables is one switch for the whole tab, not one per chart.
@@ -302,9 +323,15 @@ Decided by Q in drawing the page, each open to Darlington's change:
 6. No download and no embed in this pass.
 7. A tab that is not built is hidden, not disabled.
 
+**Decided by Darlington on 2 December 2026:**
+
+8. What a donation is, and db-sync as its source (section 5.1).
+9. A donor is named only after proving control of a paying wallet (section 5.1).
+10. The five series colours are named `data-1` to `data-5` (section 12).
+11. The owed tickets are filed in To Do (section 13).
+
 Open:
 
-1. **Donations: the source** (finding 1), and whether a rise that the donation source does not explain is shown at all (finding 2).
+1. **Forfeited deposits inside the donation totals** (section 5.1): Q's reading of the rule, to confirm.
 2. **The Net Change Limit after epoch 713.** The card shows the limit in force; whether earlier limits are kept as history is not decided.
-3. **Series colours**: accept the five existing roles, or name `data-1` to `data-5` (section 12).
-4. **The Swahili, Vietnamese, German, Japanese and Chinese drafts** need their reviewers.
+3. **The Swahili, Vietnamese, German, Japanese and Chinese drafts** need their reviewers.
