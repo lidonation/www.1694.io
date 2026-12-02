@@ -1,14 +1,14 @@
-import { notFound, permanentRedirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import type { Locale } from '@/constants/locales';
 import { GovernanceActionFrame } from '@/components/governance/GovernanceActionFrame';
 import { GovernanceActionError } from '@/components/governance/GovernanceActionError';
-import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
 import {
   actionFrameLabels,
   actionFrameMetadata,
-  readActionFrame,
+  actionPathSegment,
   defaultActionBody,
+  loadActionFrame,
+  readActionFrame,
 } from '@/lib/governanceActionPage';
 import { governanceActionPath } from '@/lib/governanceActionRoute';
 import {
@@ -36,20 +36,14 @@ export async function generateMetadata({ params, searchParams }: Props) {
   return actionFrameMetadata(
     locale,
     title,
-    `/${canonicalGovernanceActionId(id) ?? encodeURIComponent(id)}/votes`,
+    `${actionPathSegment(id)}/votes`,
     writeActionVotesParams(state, {}, body).toString(),
   );
 }
 export default async function Page({ params }: Props) {
   const { locale, id } = await params;
-  const canonical = canonicalGovernanceActionId(id);
-  if (!canonical) notFound();
-  if (canonical !== id)
-    permanentRedirect(`/${locale}${governanceActionPath}/${canonical}/votes`);
-  const action = await readActionFrame(canonical);
-  if (action.kind === 'not-found') notFound();
-  if (action.kind === 'unavailable')
-    return <GovernanceActionError status={503} />;
+  const record = await loadActionFrame(locale, id, '/votes');
+  if (!record) return <GovernanceActionError status={503} />;
   const labels = await actionFrameLabels(locale);
   const t = await getTranslations({
     locale,
@@ -59,8 +53,8 @@ export default async function Page({ params }: Props) {
     <GovernanceActionFrame
       kind="votes"
       title={t('votesTitle')}
-      actionTitle={action.data.title}
-      actionPath={`${governanceActionPath}/${canonical}`}
+      actionTitle={record.title}
+      actionPath={`${governanceActionPath}/${record.id}`}
       labels={labels}
     />
   );

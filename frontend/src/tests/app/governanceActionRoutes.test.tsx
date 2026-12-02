@@ -108,10 +108,11 @@ test('desktop and mobile action/votes trails have the specified hierarchy and pu
     const { container, unmount } = render(
       <NextIntlClientProvider locale="en" messages={messages}>
         <GovernanceActionFrame
-          kind={kind}
+          {...(kind === 'votes'
+            ? { kind, actionPath: `/cardano-governance-actions/${id}` }
+            : { kind })}
           title={kind === 'action' ? record.title : 'Who voted'}
           actionTitle={record.title}
-          actionPath={`/cardano-governance-actions/${id}`}
           labels={labels}
         />
       </NextIntlClientProvider>,

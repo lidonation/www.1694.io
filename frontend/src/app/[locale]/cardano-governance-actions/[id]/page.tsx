@@ -1,15 +1,14 @@
-import { notFound, permanentRedirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import type { Locale } from '@/constants/locales';
 import { GovernanceActionFrame } from '@/components/governance/GovernanceActionFrame';
 import { GovernanceActionError } from '@/components/governance/GovernanceActionError';
-import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
 import {
   actionFrameLabels,
   actionFrameMetadata,
+  actionPathSegment,
+  loadActionFrame,
   readActionFrame,
 } from '@/lib/governanceActionPage';
-import { governanceActionPath } from '@/lib/governanceActionRoute';
 
 type Props = { params: Promise<{ locale: Locale; id: string }> };
 export async function generateMetadata({ params }: Props) {
@@ -21,28 +20,18 @@ export async function generateMetadata({ params }: Props) {
   const action = await readActionFrame(id);
   let title = t(action.kind === 'not-found' ? 'notFound' : 'unavailable');
   if (action.kind === 'ok') title = action.data.title || t('actionTitle');
-  return actionFrameMetadata(
-    locale,
-    title,
-    `/${canonicalGovernanceActionId(id) ?? encodeURIComponent(id)}`,
-  );
+  return actionFrameMetadata(locale, title, actionPathSegment(id));
 }
 export default async function Page({ params }: Props) {
   const { locale, id } = await params;
-  const canonical = canonicalGovernanceActionId(id);
-  if (!canonical) notFound();
-  if (canonical !== id)
-    permanentRedirect(`/${locale}${governanceActionPath}/${canonical}`);
-  const action = await readActionFrame(canonical);
-  if (action.kind === 'not-found') notFound();
-  if (action.kind === 'unavailable')
-    return <GovernanceActionError status={503} />;
+  const record = await loadActionFrame(locale, id);
+  if (!record) return <GovernanceActionError status={503} />;
   const labels = await actionFrameLabels(locale);
   return (
     <GovernanceActionFrame
       kind="action"
-      title={action.data.title || labels.action}
-      actionTitle={action.data.title}
+      title={record.title || labels.action}
+      actionTitle={record.title}
       labels={labels}
     />
   );

@@ -12,12 +12,14 @@ export type ActionFrameLabels = {
 export type ActionFrameKind = 'list' | 'action' | 'votes';
 
 type Props = {
-  kind: ActionFrameKind;
   title: string;
   labels: ActionFrameLabels;
-  actionPath?: string;
   actionTitle?: string | null;
-};
+} & (
+  | { kind: Exclude<ActionFrameKind, 'votes'>; actionPath?: never }
+  // The votes trail links back to its action, so the path is required.
+  | { kind: 'votes'; actionPath: string }
+);
 
 export function GovernanceActionFrame({
   kind,
