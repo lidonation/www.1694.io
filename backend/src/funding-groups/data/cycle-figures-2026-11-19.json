@@ -225,34 +225,7 @@
       "amount": "0",
       "scanned": "Transactions spending from the Amaru scope treasury addresses for this withdrawal; other Amaru addresses were not scanned.",
       "transactions": []
-    },
-    "byScope": [
-      {
-        "label": null,
-        "awarded": "1450000000000",
-        "returned": "0"
-      },
-      {
-        "label": null,
-        "awarded": "1160000000000",
-        "returned": "0"
-      },
-      {
-        "label": null,
-        "awarded": "2575000000000",
-        "returned": "0"
-      },
-      {
-        "label": null,
-        "awarded": "4057000000000",
-        "returned": "0"
-      },
-      {
-        "label": null,
-        "awarded": "900000000000",
-        "returned": "0"
-      }
-    ]
+    }
   },
   "cardano-builder-dao/round-1": {
     "lump": {

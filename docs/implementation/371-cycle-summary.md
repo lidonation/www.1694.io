@@ -33,6 +33,7 @@ set. Lump-sum groups use the lump-sum set regardless of cycle state.
   scope. Do not manufacture zero from missing or unattributed records.
 - Lump-sum voting uses `loadGovernanceTallies`; percentages and memberships that
   the shared tally cannot establish stay unavailable there, not recomputed here.
+  The tally's source URL is relative to the API and points to its proposal record.
 
 An open cycle can supply curated `reportedFigures`: `submitted_count`,
 `requested_ada`, `current_step`, `current_step_ends_at`, `above_threshold_count`,

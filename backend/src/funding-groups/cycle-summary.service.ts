@@ -12,6 +12,7 @@ import type {
 } from './cycle-summary.contract';
 import { VENDOR_CONTRACT_READER } from './cycle-summary.contract';
 import {
+  chainSnapshot,
   contractSnapshot,
   evidenceFor,
   failed,
@@ -68,15 +69,14 @@ function compare(
       }
       return { figure: fromReport(row), difference };
     });
+  const absent = groupReports
+    ? 'no figure from the group'
+    : 'group does not report';
   return {
     metric,
     primary,
     reports,
-    reportState: reports.length
-      ? 'reported'
-      : groupReports
-        ? 'no figure from the group'
-        : 'group does not report',
+    reportState: reports.length ? 'reported' : absent,
   };
 }
 
@@ -89,7 +89,11 @@ function countFrom(
   return source
     ? {
         state: 'reported',
-        source: { name: source.label, url: source.url, readAt: source.readAt },
+        source: {
+          name: source.label,
+          url: source.url,
+          readAt: chainSnapshot.readAt,
+        },
         value: evidence.count,
       }
     : undefined;
@@ -327,22 +331,17 @@ export class CycleSummaryService {
       };
     try {
       const figures = await this.vendor.read(group, cycle, awarded.value);
-      if ('value' in figures.distribution) {
-        const distribution = figures.distribution.value;
-        const parts = [
-          distribution.paid,
-          distribution.scheduled,
-          distribution.paused,
-          distribution.cancelled,
-          distribution.unmatched,
-        ];
-        if (
-          parts.some((part) => !/^\d+$/.test(part)) ||
-          parts.reduce((total, part) => total + BigInt(part), 0n) !==
-            BigInt(awarded.value)
-        ) {
-          throw new Error('Inconsistent award distribution');
-        }
+      if (!('value' in figures.distribution))
+        return { distribution: figures.distribution };
+      const { paid, scheduled, paused, cancelled, unmatched } =
+        figures.distribution.value;
+      const parts = [paid, scheduled, paused, cancelled, unmatched];
+      if (
+        parts.some((part) => !/^\d+$/.test(part)) ||
+        parts.reduce((total, part) => total + BigInt(part), 0n) !==
+          BigInt(awarded.value)
+      ) {
+        throw new Error('Inconsistent award distribution');
       }
       return figures;
     } catch {
@@ -444,7 +443,7 @@ export class CycleSummaryService {
         return notImported('The mandate action tally has not been indexed.');
       return measured(tally, {
         name: '1694.io governance action tally',
-        url: `https://gov.tools/outcomes/governance_actions/${id}`,
+        url: `/proposals/${encodeURIComponent(id)}`,
         readAt: new Date().toISOString().slice(0, 10),
       });
     } catch {

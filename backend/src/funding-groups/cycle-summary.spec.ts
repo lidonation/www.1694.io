@@ -317,6 +317,14 @@ describe('public whole-cycle summary', () => {
     expect(series).not.toHaveProperty('returnedToTreasury');
   });
 
+  it('omits by-scope figures when the recorded scopes have no published labels', async () => {
+    const { series } = bodyOf(
+      await get(route('amaru', 'amaru-treasury-withdrawal-2026')).expect(200),
+      'closed-per-proposal',
+    );
+    expect(series).not.toHaveProperty('byScope');
+  });
+
   it('does not serve historical records across funding groups', async () => {
     await get(route('amaru', 'round-1')).expect(404);
   });
