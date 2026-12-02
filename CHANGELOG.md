@@ -12,6 +12,7 @@ changes.
 
 ### Added
 
+- Add owner-only note deletion from cards, Manage and Edit, with explicit permanent confirmation, retry, reduced list counts, device-draft cleanup and on-chain rationale protection (#352).
 - Rebuild owner-only note editing with version checks, explicit audience-widening confirmation, publication/save feedback and responsive owner controls (#351).
 - Keep scoped note device drafts through reload, interrupted sessions and failed requests, with restored/discard controls, browser-only status and storage-aware leave warnings (#350).
 - Add isolated Notes loading, neutral empty and retry states, delegation-check recovery, owner sharing chips persisted in the URL, unfiltered owner figures and reusable owner actions (#346). Local fixture verification only; live wallet acceptance remains #355.

@@ -1,3 +1,4 @@
+import { AppRouterContext } from 'next/dist/shared/lib/app-router-context.shared-runtime';
 import {
   act,
   cleanup,
@@ -9,6 +10,9 @@ import {
 } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, expect, test, vi } from 'vitest';
+import { deleteNote } from '@/services/requests/deleteNote';
+import { keepNoteDeleteReceipt } from '@/lib/noteDeletion';
+import { setDraftOwner } from '@/lib/accountDrafts';
 import { ProfileNotesTab } from '@/components/dreps/notes/ProfileNotesTab';
 import type { ProfileNotesPage } from '@/services/requests/getProfileNotes';
 import { longTag, noteCard, notesPage } from '../fixtures/profileNotes';
@@ -52,6 +56,8 @@ vi.mock('@/services/requests/getProfileNotes', async (importOriginal) => ({
   getProfileNotes: controls.fetch,
 }));
 
+vi.mock('@/services/requests/deleteNote', () => ({ deleteNote: vi.fn() }));
+
 const path = '/en/dreps/drep-test/notes';
 function tab(opening = notesPage(23, 10, '14')) {
   return (
@@ -60,12 +66,25 @@ function tab(opening = notesPage(23, 10, '14')) {
       timeZone="UTC"
       messages={{ ...en, profileNotes }}
     >
-      <ProfileNotesTab
-        drepId="drep-test"
-        profileId={7}
-        author="Ada"
-        opening={{ ...opening, loadedPages: 1 }}
-      />
+      <AppRouterContext.Provider
+        value={
+          {
+            push: vi.fn(),
+            replace: vi.fn(),
+            refresh: vi.fn(),
+            back: vi.fn(),
+            forward: vi.fn(),
+            prefetch: vi.fn(),
+          } as never
+        }
+      >
+        <ProfileNotesTab
+          drepId="drep-test"
+          profileId={7}
+          author="Ada"
+          opening={{ ...opening, loadedPages: 1 }}
+        />
+      </AppRouterContext.Provider>
     </NextIntlClientProvider>
   );
 }
@@ -272,12 +291,25 @@ test('a failed older page for a signed-in reader without a public opening report
       timeZone="UTC"
       messages={{ ...en, profileNotes }}
     >
-      <ProfileNotesTab
-        drepId="drep-test"
-        profileId={7}
-        author="Ada"
-        opening={null}
-      />
+      <AppRouterContext.Provider
+        value={
+          {
+            push: vi.fn(),
+            replace: vi.fn(),
+            refresh: vi.fn(),
+            back: vi.fn(),
+            forward: vi.fn(),
+            prefetch: vi.fn(),
+          } as never
+        }
+      >
+        <ProfileNotesTab
+          drepId="drep-test"
+          profileId={7}
+          author="Ada"
+          opening={null}
+        />
+      </AppRouterContext.Provider>
     </NextIntlClientProvider>,
   );
   fireEvent.click(
@@ -311,12 +343,25 @@ test('loading has placeholders, failure is isolated, retry recovers and empty do
       timeZone="UTC"
       messages={{ ...en, profileNotes }}
     >
-      <ProfileNotesTab
-        drepId="drep-test"
-        profileId={7}
-        author="Ada"
-        opening={null}
-      />
+      <AppRouterContext.Provider
+        value={
+          {
+            push: vi.fn(),
+            replace: vi.fn(),
+            refresh: vi.fn(),
+            back: vi.fn(),
+            forward: vi.fn(),
+            prefetch: vi.fn(),
+          } as never
+        }
+      >
+        <ProfileNotesTab
+          drepId="drep-test"
+          profileId={7}
+          author="Ada"
+          opening={null}
+        />
+      </AppRouterContext.Provider>
     </NextIntlClientProvider>,
   );
   expect(screen.getByText('Loading notes…')).toBeVisible();
@@ -552,4 +597,53 @@ test('a failed signed-in check offers one retry and the recovered paging link ke
   expect(
     screen.getByRole('link', { name: 'Show older notes' }),
   ).toHaveAttribute('href', `${path}?page=2`);
+});
+
+test('confirmed card deletion removes the note and chips immediately while authoritative refresh is still pending', async () => {
+  controls.generation = 1;
+  const page = {
+    ...notesPage(7, 2, null, 2),
+    reader: 'owner' as const,
+    total: 3,
+    sharingCounts: { everyone: 1, delegators: 1, myself: 1 },
+  };
+  page.notes[1].sharing = 'delegators';
+  controls.fetch
+    .mockResolvedValueOnce(page)
+    .mockImplementation(() => new Promise(() => {}));
+  vi.mocked(deleteNote).mockResolvedValue(undefined);
+  render(tab(page));
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Delete: Note 7' }),
+  );
+  const dialog = await screen.findByRole('dialog');
+  expect(deleteNote).not.toHaveBeenCalled();
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Delete note' }));
+  expect(await screen.findByText('Note deleted.')).toBeVisible();
+  expect(
+    screen.queryByRole('article', { name: 'Note 7' }),
+  ).not.toBeInTheDocument();
+  expect(screen.getByText('Showing 1 of 1')).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Everyone · 0' })).toBeVisible();
+  expect(
+    screen.getByRole('button', { name: 'Delegators only · 1' }),
+  ).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Only you · 1' })).toBeVisible();
+  expect(deleteNote).toHaveBeenCalledExactlyOnceWith(7, 1);
+  expect(screen.getByText('Note deleted.')).not.toHaveFocus();
+});
+
+test('the deletion banner from Edit or Manage is shown once, not on every later visit to Notes', async () => {
+  controls.generation = 1;
+  setDraftOwner('stake_banner', 0);
+  const page = { ...notesPage(7, 2, null, 2), reader: 'owner' as const };
+  controls.fetch.mockResolvedValue(page);
+  keepNoteDeleteReceipt('drep-test', { id: 9, title: 'Gone note' });
+  const first = render(tab(page));
+  expect(await screen.findByText('Note deleted.')).toBeVisible();
+  first.unmount();
+  render(tab(page));
+  expect(await screen.findByRole('article', { name: 'Note 7' })).toBeVisible();
+  expect(screen.queryByText('Note deleted.')).not.toBeInTheDocument();
+  setDraftOwner(null, 0);
 });
