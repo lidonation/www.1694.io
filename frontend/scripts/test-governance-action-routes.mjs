@@ -3,6 +3,7 @@ import { once } from 'node:events';
 import { cpSync } from 'node:fs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { createRequire } from 'node:module';
+import { createServer } from 'node:net';
 import { startArchiveFixture } from '../../ci/browser-archive.mjs';
 
 const require = createRequire(import.meta.url);
@@ -10,6 +11,9 @@ const base = 'http://127.0.0.1:19461';
 let api;
 let server;
 try {
+  const probe = createServer().listen(19461, '127.0.0.1');
+  await once(probe, 'listening');
+  await new Promise((resolve) => probe.close(resolve));
   api = await startArchiveFixture('http://127.0.0.1:19460');
   cpSync('public', '.next/standalone/public', { recursive: true });
   cpSync('.next/static', '.next/standalone/.next/static', { recursive: true });

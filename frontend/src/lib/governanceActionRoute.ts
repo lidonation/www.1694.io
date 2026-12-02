@@ -1,9 +1,10 @@
+import { headerDestinations } from '@/components/layout/header.types';
 import { isLocale, locales, type Locale } from '@/constants/locales';
 import { getLocaleMessages } from '@/i18n/messages';
 import { getGovernanceAction } from '@/services/requests/governanceActions';
 import { canonicalGovernanceActionId } from './governanceActionId';
 
-export const governanceActionPath = '/cardano-governance-actions';
+export const governanceActionPath = headerDestinations.onChain;
 export const governanceActionStatusPath = '/governance-action-status';
 
 async function failure(

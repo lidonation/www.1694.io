@@ -41,3 +41,11 @@ CI is not triggered manually, polled or watched. No backend, database, indexer, 
 ## Deployment handoff
 
 After human review and merge, the release coordinator uses the existing manual `app-preview` job with website deployment enabled, then checks the route/alias/status behavior against the indexed service. Routine deployment is shared across the release, not separately billed here. `production` on main is a separate manual promotion; `weblate_screenshots` is optional/manual/allow-failure on protected release builds. No new environment variable, secret or migration is introduced. Existing #413/#414/#415 API deployment must precede use of the new frontend requests. No remote job is touched by this run.
+
+## Inline review
+
+OCR 1.13.13 selects 40 changed files, including eight default-excluded test files that were also reviewed. No lockfile, generated or vendored changes are skipped. The remote GitNexus index does not observe this isolated clone; its zero-change report is not evidence that this diff is safe. Direct full diff review and local tests are authoritative for this checkout.
+
+The six review pillars covered parser boundaries and prototype keys, trusted-origin URLs, checksum and identity verification, anonymous bounded reads, untrusted titles, noindex/status behavior, shared shell ownership, component/style conventions, test value and resource cleanup. No frontend tracing/metrics instrumentation was found. Review removed nested conditionals, reused the existing header destination constant and added an occupied-port check before the focused harness can interact with a listener. No remaining implementation findings. Raw HTTP and browser checks, not a render-only test, establish error statuses. Automated axe is not a manual assistive-technology sign-off.
+
+GitLab documents that `Related to` marks an issue related without closing it; project auto-close remains enabled and unchanged. The instance custom closing pattern is not exposed by the available settings response. No issue-created branch or explicit auto-closing relationship is used; the MR carries a non-closing reference, with related-MR read-back checked after creation. Native branch association is unverified.

@@ -21,11 +21,9 @@ describe('governance action route frames (#416)', () => {
   it('serves every route under all locales and bare, preserving valid state and noindex', () => {
     for (const prefix of ['', ...locales.map((locale) => `/${locale}`)])
       for (const suffix of ['', `/${record.id}`, `/${record.id}/votes`]) {
-        const query = !suffix
-          ? listQuery
-          : suffix.endsWith('/votes')
-            ? voteQuery
-            : '';
+        let query = '';
+        if (!suffix) query = listQuery;
+        else if (suffix.endsWith('/votes')) query = voteQuery;
         cy.request({
           url: `${prefix}${path}${suffix}${query}`,
           followRedirect: false,
@@ -172,9 +170,10 @@ describe('governance action route frames (#416)', () => {
               .focus()
               .should('have.focus');
           }
-          cy.screenshot(
-            `416-${suffix.endsWith('votes') ? 'votes' : suffix ? 'action' : 'list'}-${width}-${theme}`,
-          );
+          let pageName = 'list';
+          if (suffix.endsWith('votes')) pageName = 'votes';
+          else if (suffix) pageName = 'action';
+          cy.screenshot(`416-${pageName}-${width}-${theme}`);
         }
       });
   it('retains list and votes state through reload and back navigation', () => {

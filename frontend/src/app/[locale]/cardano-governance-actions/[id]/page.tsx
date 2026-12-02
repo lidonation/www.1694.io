@@ -19,10 +19,8 @@ export async function generateMetadata({ params }: Props) {
     namespace: 'governanceActionRoutes',
   });
   const action = await readActionFrame(id);
-  const title =
-    action.kind === 'ok'
-      ? action.data.title || t('actionTitle')
-      : t(action.kind === 'not-found' ? 'notFound' : 'unavailable');
+  let title = t(action.kind === 'not-found' ? 'notFound' : 'unavailable');
+  if (action.kind === 'ok') title = action.data.title || t('actionTitle');
   return actionFrameMetadata(
     locale,
     title,

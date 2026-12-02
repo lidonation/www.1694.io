@@ -98,7 +98,9 @@ export async function startArchiveFixture(origin) {
     }
     if (request.method === "GET" && path.pathname.startsWith("/governance-actions/")) {
       const id = path.pathname.slice("/governance-actions/".length);
-      const status = id === actionFixture.record.id ? 200 : id === actionFixture.unavailableId ? 503 : 404;
+      let status = 404;
+      if (id === actionFixture.record.id) status = 200;
+      else if (id === actionFixture.unavailableId) status = 503;
       response.writeHead(status, {"Content-Type":"application/json"});
       response.end(JSON.stringify(status === 200 ? actionFixture.record : {}));
       return;

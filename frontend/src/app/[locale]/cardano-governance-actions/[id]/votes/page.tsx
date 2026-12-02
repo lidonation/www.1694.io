@@ -30,10 +30,9 @@ export async function generateMetadata({ params, searchParams }: Props) {
   const action = await readActionFrame(id);
   const body = action.kind === 'ok' ? defaultActionBody(action.data) : 'dreps';
   const { state } = parseActionVotesParams(await searchParams, body);
-  const title =
-    action.kind === 'ok'
-      ? `${t('votesTitle')} · ${action.data.title || t('actionTitle')}`
-      : t(action.kind === 'not-found' ? 'notFound' : 'unavailable');
+  let title = t(action.kind === 'not-found' ? 'notFound' : 'unavailable');
+  if (action.kind === 'ok')
+    title = `${t('votesTitle')} · ${action.data.title || t('actionTitle')}`;
   return actionFrameMetadata(
     locale,
     title,

@@ -1,3 +1,4 @@
+import { headerDestinations } from '@/components/layout/header.types';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import type { BreadcrumbItem } from '@/components/ui/navigation.types';
 
@@ -25,7 +26,7 @@ export function GovernanceActionFrame({
   actionPath,
   actionTitle,
 }: Props) {
-  const listPath = '/cardano-governance-actions';
+  const listPath = headerDestinations.onChain;
   const root: BreadcrumbItem[] = [
     { label: labels.home, href: '/' },
     { label: labels.proposals },
@@ -36,20 +37,13 @@ export function GovernanceActionFrame({
     ...(actionTitle ? { sourceLanguage: 'und' } : {}),
     ...(kind === 'votes' ? { href: actionPath } : {}),
   };
-  const desktop =
-    kind === 'list'
-      ? root
-      : [
-          ...root,
-          action,
-          ...(kind === 'votes' ? [{ label: labels.votes }] : []),
-        ];
+  const desktop = [...root];
+  if (kind !== 'list') desktop.push(action);
+  if (kind === 'votes') desktop.push({ label: labels.votes });
   const mobile: BreadcrumbItem[] =
-    kind === 'list'
-      ? [{ label: labels.onChain }]
-      : kind === 'action'
-        ? [{ label: labels.onChain, href: listPath }, { label: labels.action }]
-        : [{ label: labels.action, href: actionPath }, { label: labels.votes }];
+    kind === 'action'
+      ? [{ label: labels.onChain, href: listPath }, { label: labels.action }]
+      : [{ label: labels.action, href: actionPath }, { label: labels.votes }];
   return (
     <div className="pt-space-6 pb-space-9" data-action-frame={kind}>
       {kind === 'list' ? (
