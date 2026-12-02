@@ -3,6 +3,7 @@ import { useSyncExternalStore } from 'react';
 import { useTranslations } from 'next-intl';
 import { useAuth } from '@/context/authContext';
 import { Alert } from '@/components/ui/Alert';
+import { hasNoteSaveReceipt } from '@/lib/noteEdit';
 import { readNotePublishReceipt } from '@/lib/notePublishReceipt';
 import { NoteComposerMessages } from './NoteComposerMessages';
 export function NotePublishBanner({ noteId }: { noteId: string }) {
@@ -20,20 +21,26 @@ function PublishConfirmation({ noteId }: { noteId: string }) {
     () => (isAuthenticated ? readNotePublishReceipt(noteId) : null),
     () => null,
   );
-  if (!sharing || !accountInfo) return null;
+  const saved = useSyncExternalStore(
+    () => () => {},
+    () => isAuthenticated && hasNoteSaveReceipt(noteId),
+    () => false,
+  );
+  if ((!sharing && !saved) || !accountInfo) return null;
+  let title = sharing === 'myself' ? 'savedTitle' : 'publishedTitle';
+  if (saved) title = 'changesSaved';
   return (
     <div className="py-4" lang="en">
-      <Alert
-        kind="success"
-        title={t(sharing === 'myself' ? 'savedTitle' : 'publishedTitle')}
-      >
-        {t(
-          {
-            everyone: 'publishedEveryone',
-            delegators: 'publishedDelegators',
-            myself: 'publishedMyself',
-          }[sharing],
-        )}
+      <Alert kind="success" title={t(title)}>
+        {saved
+          ? t('changesSavedBody')
+          : t(
+              {
+                everyone: 'publishedEveryone',
+                delegators: 'publishedDelegators',
+                myself: 'publishedMyself',
+              }[sharing!],
+            )}
       </Alert>
     </div>
   );

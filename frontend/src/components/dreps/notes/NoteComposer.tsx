@@ -1,12 +1,22 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { useForm, type PathValue } from 'react-hook-form';
-import { useTranslations } from 'next-intl';
+import { useTranslations, useFormatter } from 'next-intl';
 import { Textarea } from '@ui-sdk/react/textarea';
 import { Input } from '@ui-sdk/react/input';
 import { FileInput, FileInputTrigger } from '@ui-sdk/react/file-input';
 import { Field, FieldLabel, FieldDescription } from '@ui-sdk/react/field';
 import { useRouter } from '@/navigation';
+import { postUpdateDRepNote } from '@/services/requests/postUpdateDRepNote';
+import type { EditableNote } from '@/services/requests/getEditableNote';
+import {
+  keepNoteSaveReceipt,
+  clearNoteSaveReceipt,
+  responseCount,
+  editValues,
+} from '@/lib/noteEdit';
+import { NoteWidenDialog } from './NoteWidenDialog';
+import { useSearchParams } from 'next/navigation';
 import { usePostNewNoteMutation } from '@/hooks/usePostNewNoteMutation';
 import { useNoteDraft } from '@/hooks/useNoteDraft';
 import { NoteDraftStatus } from './NoteDraftStatus';
@@ -31,7 +41,6 @@ import {
   validNoteLink,
   withPublishDeadline,
   restoredNoteRequest,
-  restoredNoteValues,
 } from '@/lib/noteComposer';
 import {
   emptyNote,
@@ -42,7 +51,7 @@ import {
   type NoteSharing,
 } from '@/lib/noteComposer.types';
 import { keepNotePublishReceipt } from '@/lib/notePublishReceipt';
-import type { CreateNoteInput } from '@/models/note';
+import type { CreateNoteInput, UpdateNoteInput } from '@/models/note';
 import {
   UPLOAD_MIMES,
   UPLOAD_MAX_BYTES,
@@ -58,7 +67,10 @@ type UploadJob = {
   error?: string;
   controller: AbortController;
 };
-type PendingWrite = { note: CreateNoteInput; values: NoteComposerValues };
+type PendingWrite = {
+  note: CreateNoteInput | UpdateNoteInput;
+  values: NoteComposerValues;
+};
 const fieldIds = {
   postTitle: 'note-title',
   postText: 'note-text',
@@ -68,8 +80,32 @@ const fieldIds = {
   uploads: 'note-files',
 } as const;
 type ErrorField = keyof typeof fieldIds;
+/** Wider audiences rank higher; a lower rank on edit narrows who can read. */
+const SHARING_REACH: Record<NoteSharing, number> = {
+  everyone: 2,
+  delegators: 1,
+  myself: 0,
+};
 
-export function NoteComposer({ targetId }: { targetId: string }) {
+export function NoteComposer({
+  targetId,
+  edit,
+}: {
+  targetId: string;
+  edit?: EditableNote;
+}) {
+  const format = useFormatter();
+  const date = (value: string) =>
+    format.dateTime(new Date(value), { dateStyle: 'long', timeZone: 'UTC' });
+  const search = useSearchParams();
+  const [confirmSharing, setConfirmSharing] = useState(false);
+  const [conflict, setConflict] = useState(false);
+  const version = useRef(edit?.version);
+  const sharingChoice = useRef<HTMLDivElement>(null);
+  const noteHref = edit
+    ? `/dreps/${encodeURIComponent(targetId)}/notes/${edit.id}`
+    : `/dreps/${encodeURIComponent(targetId)}/notes`;
+
   const t = useTranslations('noteComposer');
   const {
     register,
@@ -80,7 +116,9 @@ export function NoteComposer({ targetId }: { targetId: string }) {
     setError,
     clearErrors,
     formState: { errors, isDirty },
-  } = useForm<NoteComposerValues>({ defaultValues: emptyNote });
+  } = useForm<NoteComposerValues>({
+    defaultValues: edit ? editValues(edit) : emptyNote,
+  });
   const values = watch();
   const [jobs, setJobs] = useState<UploadJob[]>([]);
   const activeUploads = useRef(new Map<string, AbortController>());
@@ -100,15 +138,26 @@ export function NoteComposer({ targetId }: { targetId: string }) {
   const mounted = useRef(true);
   const pending = useRef<PendingWrite | null>(null);
   const generation = useRef(sessionGeneration());
-  const requestKey = useAccountDraftKey()(`note-request:${targetId}`);
+  const requestKeys = useAccountDraftKey();
+  const requestKey = edit ? null : requestKeys(`note-request:${targetId}`);
   const mutation = usePostNewNoteMutation();
   const router = useRouter();
   const { addSuccessAlert } = useGlobalNotifications();
+  const [seed] = useState(() => (edit ? editValues(edit) : emptyNote));
   const draft = useNoteDraft({
     drepId: targetId,
+    noteId: edit ? String(edit.id) : undefined,
     form: { watch, reset, getValues },
-    seed: emptyNote,
+    seed,
+    baseVersion: edit ? () => version.current ?? null : undefined,
   });
+  const { restoredBaseVersion } = draft;
+  useEffect(() => {
+    // A restored edit draft saves against the version it was written on, so
+    // a stale draft gets a conflict instead of overwriting newer changes.
+    if (edit && restoredBaseVersion !== null)
+      version.current = restoredBaseVersion;
+  }, [edit, restoredBaseVersion]);
   const { markSaved } = useUnsavedChanges({
     dirty: isDirty || jobs.length > 0 || !!tagText || !!linkText || !!linkUrl,
     noteDraft: () => {
@@ -121,7 +170,7 @@ export function NoteComposer({ targetId }: { targetId: string }) {
   });
   useEffect(() => {
     mounted.current = true;
-    if (requestKey) {
+    if (!edit && requestKey) {
       try {
         const stored = restoredNoteRequest(
           JSON.parse(sessionStorage.getItem(requestKey) || 'null'),
@@ -141,7 +190,11 @@ export function NoteComposer({ targetId }: { targetId: string }) {
       for (const controller of uploads.values()) controller.abort();
       uploads.clear();
     };
-  }, [requestKey, reset]);
+  }, [requestKey, reset, edit]);
+  useEffect(() => {
+    if (edit && search.get('focus') === 'sharing')
+      sharingChoice.current?.focus();
+  }, [edit, search]);
   useEffect(() => {
     if (summaryFocus) summary.current?.focus();
   }, [summaryFocus]);
@@ -187,8 +240,8 @@ export function NoteComposer({ targetId }: { targetId: string }) {
       /* Editing remains available without storage. */
     }
   };
-  const publish = async () => {
-    if (gate.current || !draft.ready) return;
+  const publish = async (confirmed = false) => {
+    if (gate.current || conflict || !draft.ready) return;
     if (!pending.current) {
       const validTitle = validateText('postTitle');
       const validText = validateText('postText');
@@ -223,15 +276,25 @@ export function NoteComposer({ targetId }: { targetId: string }) {
         setSummaryFocus((n) => n + 1);
         return;
       }
+      if (
+        edit?.visibility === 'delegators' &&
+        getValues('postVisibility') === 'everyone' &&
+        !confirmed
+      ) {
+        setConfirmSharing(true);
+        return;
+      }
       pending.current = {
         values: getValues(),
         note: {
           ...notePayload(getValues()),
-          idempotencyKey: crypto.randomUUID(),
+          ...(edit
+            ? { version: version.current! }
+            : { idempotencyKey: crypto.randomUUID() }),
         },
       };
       try {
-        if (requestKey)
+        if (!edit && requestKey)
           sessionStorage.setItem(requestKey, JSON.stringify(pending.current));
       } catch {
         /* The same mounted form still retains its retry key. */
@@ -241,16 +304,39 @@ export function NoteComposer({ targetId }: { targetId: string }) {
     setBusy(true);
     setFailed(null);
     try {
-      const response: { noteAdded?: number | string } =
-        await withPublishDeadline(
-          mutation.mutateAsync({ note: pending.current.note }),
-          NOTE_PUBLISH_TIMEOUT,
-        );
+      const response: {
+        noteAdded?: number | string;
+        id?: number;
+        version?: number;
+      } = await withPublishDeadline(
+        edit
+          ? postUpdateDRepNote(edit.id, pending.current.note as UpdateNoteInput)
+          : mutation.mutateAsync({
+              note: pending.current.note as CreateNoteInput,
+            }),
+        NOTE_PUBLISH_TIMEOUT,
+      );
       if (!current()) return;
-      if (!response.noteAdded || !/^\d+$/.test(String(response.noteAdded)))
+      const savedId = edit ? response.id : response.noteAdded;
+      if (
+        !savedId ||
+        !/^\d+$/.test(String(savedId)) ||
+        (edit &&
+          (savedId !== edit.id ||
+            !Number.isInteger(response.version) ||
+            response.version! <= version.current!))
+      )
         throw new Error('Uncertain publish response');
       const sharing = pending.current.note.visibility as NoteSharing;
-      keepNotePublishReceipt(String(response.noteAdded), sharing);
+      const firstPublication =
+        !!edit && !edit.publishedAt && sharing !== 'myself';
+      if (edit) {
+        version.current = response.version;
+        if (firstPublication) {
+          clearNoteSaveReceipt(String(savedId));
+          keepNotePublishReceipt(String(savedId), sharing);
+        } else keepNoteSaveReceipt(String(savedId));
+      } else keepNotePublishReceipt(String(savedId), sharing);
       forgetRequest();
       markSaved();
       reset(getValues());
@@ -259,12 +345,11 @@ export function NoteComposer({ targetId }: { targetId: string }) {
       setTagText('');
       setLinkText('');
       setLinkUrl('');
-      addSuccessAlert(
-        t(sharing === 'myself' ? 'savedTitle' : 'publishedTitle'),
-      );
-      router.push(
-        `/dreps/${encodeURIComponent(targetId)}/notes/${response.noteAdded}`,
-      );
+      let successTitle = sharing === 'myself' ? 'savedTitle' : 'publishedTitle';
+      if (edit)
+        successTitle = firstPublication ? 'publishedTitle' : 'changesSaved';
+      addSuccessAlert(t(successTitle));
+      router.push(`/dreps/${encodeURIComponent(targetId)}/notes/${savedId}`);
     } catch (error: unknown) {
       const status = (error as { response?: { status?: number } })?.response
         ?.status;
@@ -272,6 +357,16 @@ export function NoteComposer({ targetId }: { targetId: string }) {
       if (status === 401) forgetRequest();
       if (!current()) return;
       if (
+        edit &&
+        (status === 404 ||
+          (status === 409 &&
+            !(error as { response?: { data?: { field?: string } } }).response
+              ?.data?.field))
+      ) {
+        forgetRequest();
+        setConfirmSharing(false);
+        setConflict(true);
+      } else if (
         status === 409 &&
         (error as { response?: { data?: { field?: string } } }).response?.data
           ?.field === 'title'
@@ -282,8 +377,12 @@ export function NoteComposer({ targetId }: { targetId: string }) {
       } else if (status && status >= 400 && status < 500 && status !== 408) {
         forgetRequest();
         setFailed('rejected');
-      } else setFailed('uncertain');
+      } else {
+        setFailed('uncertain');
+        if (edit) forgetRequest();
+      }
     } finally {
+      if (edit && mounted.current) setConfirmSharing(false);
       // Release the guard whenever the form is still on screen; a stale
       // session must not leave it permanently locked.
       if (mounted.current) {
@@ -403,7 +502,7 @@ export function NoteComposer({ targetId }: { targetId: string }) {
     setAddingLink(false);
     clearErrors('links');
   };
-  const locked = !draft.ready || busy || !!pending.current;
+  const locked = !draft.ready || busy || conflict || !!pending.current;
   const errorFields = (Object.keys(fieldIds) as ErrorField[]).filter(
     (field) => errors[field],
   );
@@ -418,7 +517,16 @@ export function NoteComposer({ targetId }: { targetId: string }) {
     ) : null;
   let actionLabel = t('publish');
   if (values.postVisibility === 'myself') actionLabel = t('privateSave');
+  if (edit)
+    actionLabel = t(
+      values.postVisibility === 'myself' ? 'savePrivate' : 'saveChanges',
+    );
   if (failed) actionLabel = t('retry');
+  let statusMessage = 'privateStatus';
+  if (edit?.publishedAt)
+    statusMessage = edit.editedAt ? 'publishedEdited' : 'publishedStatus';
+  let failureMessage = failed === 'rejected' ? 'rejected' : 'failure';
+  if (edit) failureMessage = 'saveFailure';
   return (
     <div
       lang="en"
@@ -432,7 +540,7 @@ export function NoteComposer({ targetId }: { targetId: string }) {
         }}
         className="min-w-0 space-y-6"
         data-draft-ready={draft.ready}
-        aria-label={t('heading')}
+        aria-label={t(edit ? 'editHeading' : 'heading')}
       >
         {errorFields.length > 0 && (
           <div
@@ -467,6 +575,15 @@ export function NoteComposer({ targetId }: { targetId: string }) {
               ))}
             </ul>
           </div>
+        )}
+        {edit && (
+          <p className="type-body text-text-secondary">
+            {t(statusMessage, {
+              published: date(edit.publishedAt || edit.createdAt),
+              edited: date(edit.editedAt || edit.createdAt),
+              sharing: t(`${edit.visibility}Status`),
+            })}
+          </p>
         )}
         <fieldset disabled={locked} className="min-w-0 space-y-6">
           <legend className="sr-only">{t('heading')}</legend>
@@ -765,7 +882,12 @@ export function NoteComposer({ targetId }: { targetId: string }) {
               ))}
             </ul>
           </Field>
-          <div id={fieldIds.postVisibility} tabIndex={-1} className="space-y-3">
+          <div
+            ref={sharingChoice}
+            id={fieldIds.postVisibility}
+            tabIndex={-1}
+            className="space-y-3"
+          >
             <RadioGroup
               name="postVisibility"
               label={t('sharing')}
@@ -779,30 +901,54 @@ export function NoteComposer({ targetId }: { targetId: string }) {
                 label: `${t(value)} — ${t(`${value}Description`)}`,
               }))}
             />
-            <p className="type-body-small text-text-secondary">{t('notify')}</p>
+            <p className="type-body-small text-text-secondary">
+              {t(edit ? 'editNotify' : 'notify')}
+            </p>
+            {edit?.visibility === 'delegators' &&
+              values.postVisibility === 'everyone' && (
+                <p className="border-status-warning type-body-small rounded border p-3">
+                  {t('widenWarning', { count: responseCount(edit.comments) })}
+                </p>
+              )}
+            {edit &&
+              SHARING_REACH[values.postVisibility] <
+                SHARING_REACH[edit.visibility] && (
+                <p className="type-body-small text-text-secondary">
+                  {t('narrowWarning')}
+                </p>
+              )}
           </div>
         </fieldset>
+        {conflict && (
+          <div
+            role="alert"
+            className="border-status-warning space-y-3 rounded border p-4"
+          >
+            <p>{t('conflict')}</p>
+            <Link href={noteHref}>{t('currentVersion')}</Link>
+          </div>
+        )}
         {failed && (
           <div
             role="alert"
             className="border-status-danger space-y-3 rounded border p-4"
           >
-            <p>{t(failed === 'rejected' ? 'rejected' : 'failure')}</p>
-            {failed === 'uncertain' && pending.current && (
+            <p>{t(failureMessage)}</p>
+            {!edit && failed === 'uncertain' && pending.current && (
               <>
                 <p>{t('uncertain')}</p>
-                <Link href={`/dreps/${encodeURIComponent(targetId)}/notes`}>
-                  {t('checkNotes')}
-                </Link>
+                <Link href={noteHref}>{t('checkNotes')}</Link>
               </>
             )}
           </div>
         )}
         <NoteDraftStatus
+          edit={!!edit}
           restoredAt={draft.restoredAt}
           state={draft.state}
           onDiscard={async () => {
             if (!(await draft.discard())) return false;
+            version.current = edit?.version;
             for (const controller of activeUploads.current.values())
               controller.abort();
             activeUploads.current.clear();
@@ -819,22 +965,19 @@ export function NoteComposer({ targetId }: { targetId: string }) {
           <Button
             type="submit"
             pending={busy}
-            pendingLabel={t('publishing')}
-            pendingAnnouncement={t('publishingLine')}
+            disabled={conflict}
+            pendingLabel={t(edit ? 'saving' : 'publishing')}
+            pendingAnnouncement={t(edit ? 'savingLine' : 'publishingLine')}
             data-agent-confirm={t('publishConfirm')}
           >
             {actionLabel}
           </Button>
-          <Button
-            type="button"
-            href={`/dreps/${encodeURIComponent(targetId)}/notes`}
-            variant="text"
-          >
+          <Button type="button" href={noteHref} variant="text">
             {t('cancel')}
           </Button>
         </div>
         <p role="status" className="type-body-small">
-          {busy ? t('publishingLine') : null}
+          {busy ? t(edit ? 'savingLine' : 'publishingLine') : null}
         </p>
       </form>
       <aside
@@ -842,7 +985,7 @@ export function NoteComposer({ targetId }: { targetId: string }) {
         className="border-border-subtle bg-surface-raised rounded-large space-y-4 border p-5"
       >
         <h2 id="before-publish" className="type-title-sm">
-          {t('before')}
+          {t(edit ? 'beforeSave' : 'before')}
         </h2>
         <ul className="type-body-small text-text-secondary space-y-4">
           {(
@@ -857,6 +1000,21 @@ export function NoteComposer({ targetId }: { targetId: string }) {
           ))}
         </ul>
       </aside>
+      {edit && (
+        <NoteWidenDialog
+          open={confirmSharing}
+          busy={busy}
+          title={values.postTitle}
+          count={responseCount(edit.comments)}
+          onKeep={() => {
+            if (gate.current) return;
+            setConfirmSharing(false);
+            change('postVisibility', 'delegators');
+          }}
+          onConfirm={() => void publish(true)}
+          finalFocus={() => sharingChoice.current}
+        />
+      )}
       <Modal
         title={t('addLink')}
         open={addingLink}

@@ -18,6 +18,12 @@ const savedNote = {
 function visit(theme: string) {
   const api = Cypress.expose('backendUrl');
   stubDRepSession();
+  cy.intercept('GET', `${api}/reactions/7/note`, []);
+  cy.intercept('GET', `${api}/comments/7/note?*`, {
+    comments: [],
+    total: 0,
+    nextOffset: null,
+  });
   cy.intercept('GET', `${api}/auth/oauth/providers*`, []);
   cy.intercept('GET', `${api}/voters/*/delegation`, {});
   cy.intercept('GET', `${api}/dreps/*/voter`, {

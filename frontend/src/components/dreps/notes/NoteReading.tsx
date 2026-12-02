@@ -1,5 +1,6 @@
 'use client';
 import { useState, type ReactNode } from 'react';
+import { NoteOwnerActions } from './NoteOwnerActions';
 import { NoteConversation } from './NoteConversation';
 import { useFormatter, useTranslations } from 'next-intl';
 import { Link } from '@/navigation';
@@ -57,7 +58,9 @@ export function NoteAuthorRow({ author }: { author: NoteAuthorProfile }) {
 export function NoteAudience({
   sharing,
   name,
+  controls,
 }: {
+  controls?: ReactNode;
   sharing: ReadableNote['visibility'];
   name: string;
 }) {
@@ -79,6 +82,7 @@ export function NoteAudience({
       <p className="type-body-small text-text-secondary wrap-anywhere">
         {t(audience, { name })}
       </p>
+      {controls}
     </aside>
   );
 }
@@ -197,6 +201,17 @@ export function NoteReading({
             )}
           </p>
           <NoteAuthorRow author={author} />
+          {actions && (
+            <div className="lg:hidden">
+              <NoteOwnerActions
+                mobile
+                drepId={author.id}
+                noteId={note.id}
+                title={note.title}
+                sharing={note.visibility}
+              />
+            </div>
+          )}
         </header>
         <div
           lang={note.language}
@@ -288,7 +303,21 @@ export function NoteReading({
         )}
       </article>
       <div className="min-w-0 space-y-4">
-        <NoteAudience sharing={note.visibility} name={author.name} />
+        <NoteAudience
+          sharing={note.visibility}
+          name={author.name}
+          controls={
+            actions && (
+              <NoteOwnerActions
+                audience
+                drepId={author.id}
+                noteId={note.id}
+                title={note.title}
+                sharing={note.visibility}
+              />
+            )
+          }
+        />
         {actions}
       </div>
     </div>

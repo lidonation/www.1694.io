@@ -9,6 +9,8 @@ import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, expect, test, vi } from 'vitest';
 import { NoteOwnerActions } from '@/components/dreps/notes/NoteOwnerActions';
 import { NoteList } from '@/components/dreps/notes/ProfileNotesTab';
+import { NoteReading } from '@/components/dreps/notes/NoteReading';
+import noteDetail from '../../../messages/note-detail.en.json';
 import en from '../../../messages/en.json';
 import profileNotes from '../../../messages/profile-notes.en.json';
 import { noteCard } from '../fixtures/profileNotes';
@@ -38,7 +40,9 @@ test('the same card is passive by default even for its owner', () => {
       <NoteList entries={[{ note: noteCard(7), href: '/note/7' }]} />
     </NextIntlClientProvider>,
   );
-  expect(screen.queryByRole('link', { name: 'Edit' })).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole('link', { name: 'Edit note' }),
+  ).not.toBeInTheDocument();
   expect(
     screen.queryByRole('button', { name: /vote rationale/ }),
   ).not.toBeInTheDocument();
@@ -57,7 +61,7 @@ test('the detail management panel opens the existing Choose a vote dialog and re
   expect(
     screen.getByRole('heading', { name: 'Manage this note' }),
   ).toBeVisible();
-  expect(screen.getByRole('link', { name: 'Edit' })).toHaveAttribute(
+  expect(screen.getByRole('link', { name: 'Edit note' })).toHaveAttribute(
     'href',
     '/en/dreps/workflow/notes/7/update',
   );
@@ -72,4 +76,88 @@ test('the detail management panel opens the existing Choose a vote dialog and re
   expect(await screen.findByText(en.noteRationale.noVotes)).toBeVisible();
   fireEvent.click(screen.getByText('Close', { selector: 'button' }));
   await waitFor(() => expect(entry).toHaveFocus());
+});
+
+test('only the owner gets the audience shortcut, which targets the sharing choice', () => {
+  const view = render(
+    <NextIntlClientProvider locale="en" messages={{ ...en, profileNotes }}>
+      <NoteOwnerActions
+        audience
+        drepId="drep1author"
+        noteId={7}
+        title="Treasury"
+      />
+    </NextIntlClientProvider>,
+  );
+  expect(
+    screen.getByRole('link', { name: 'Change who can read it' }),
+  ).toHaveAttribute('href', '/en/dreps/workflow/notes/7/update?focus=sharing');
+  owner.state = 'visitor';
+  view.rerender(
+    <NextIntlClientProvider locale="en" messages={{ ...en, profileNotes }}>
+      <NoteOwnerActions
+        audience
+        drepId="drep1author"
+        noteId={7}
+        title="Treasury"
+      />
+    </NextIntlClientProvider>,
+  );
+  expect(screen.queryByRole('link')).not.toBeInTheDocument();
+  owner.state = 'owner-claimed';
+});
+test('private-note rationale control warns that the rationale is public but the note stays private', () => {
+  render(
+    <NextIntlClientProvider locale="en" messages={{ ...en, profileNotes }}>
+      <NoteOwnerActions
+        panel
+        sharing="myself"
+        drepId="drep1author"
+        noteId={7}
+        title="Treasury"
+      />
+    </NextIntlClientProvider>,
+  );
+  expect(
+    screen.getByText(/even when it is made from a note only you can see/),
+  ).toBeVisible();
+});
+test('the reading page offers one rationale chooser; the phone header copy is Edit only', () => {
+  render(
+    <NextIntlClientProvider
+      locale="en"
+      timeZone="UTC"
+      messages={{ ...en, profileNotes, noteDetail }}
+    >
+      <NoteReading
+        author={{ id: 'drep1author', profileId: 7, name: 'Ada Lovelace' }}
+        note={{
+          id: 8,
+          author: { drepId: 7, voterId: 'drep1author' },
+          title: 'Treasury',
+          content: 'Private reasoning.',
+          language: 'en',
+          createdAt: '2026-11-20T00:00:00.000Z',
+          editedAt: null,
+          visibility: 'myself',
+          tag: [],
+          links: [],
+          uploads: [],
+        }}
+        actions={
+          <NoteOwnerActions
+            panel
+            drepId="drep1author"
+            noteId={8}
+            title="Treasury"
+            sharing="myself"
+          />
+        }
+      />
+    </NextIntlClientProvider>,
+  );
+  expect(
+    screen.getAllByRole('button', { name: 'Use as vote rationale: Treasury' }),
+  ).toHaveLength(1);
+  expect(screen.getAllByRole('link', { name: 'Edit note' })).toHaveLength(2);
 });
