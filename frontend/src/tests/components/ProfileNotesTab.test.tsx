@@ -18,8 +18,8 @@ import type { ProfileNotesPage } from '@/services/requests/getProfileNotes';
 import { longTag, noteCard, notesPage } from '../fixtures/profileNotes';
 import en from '../../../messages/en.json';
 import { createAgent } from '@ui-sdk/react/agent';
-import profileNotes from '../../../messages/profile-notes.en.json';
 import { expectNoAxeViolations } from './ui/helpers';
+const profileNotes = en.profileNotes;
 
 const controls = vi.hoisted(() => ({
   fetch: vi.fn(),

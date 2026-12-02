@@ -13,12 +13,12 @@ import { beforeEach, afterEach, expect, test, vi } from 'vitest';
 import { createAgent } from '@ui-sdk/react/agent';
 import { NextIntlClientProvider } from 'next-intl';
 import messages from '../../../messages/en.json';
-import composer from '../../../messages/note-composer.en.json';
 import NewNoteForm from '@/components/organisms/NewNoteForm';
 import { NotePublishBanner } from '@/components/dreps/notes/NotePublishBanner';
 import { UnsavedChangesProvider } from '@/components/providers/UnsavedChangesProvider';
 import { setDraftOwner, captureDraftKey } from '@/lib/accountDrafts';
 import { keepNotePublishReceipt } from '@/lib/notePublishReceipt';
+const composer = messages.noteComposer;
 
 const state = vi.hoisted(() => ({
   wide: false,
@@ -597,4 +597,25 @@ test('wide preview replaces tabs, updates safely without live announcements and 
   publish();
   await waitFor(() => expect(pane).toHaveAttribute('inert'));
   expect(screen.getByRole('textbox', { name: 'Note' })).toBeDisabled();
+});
+
+test('upload quota uses the shared refusal and preserves the authored draft', async () => {
+  state.post.mockRejectedValueOnce({
+    isAxiosError: true,
+    response: { status: 429 },
+  });
+  await mount();
+  fill();
+  fireEvent.change(uploadInput(), {
+    target: {
+      files: [new File(['pdf'], 'minutes.pdf', { type: 'application/pdf' })],
+    },
+  });
+  expect(
+    await screen.findByText(messages.noteResponses.imageQuota),
+  ).toBeVisible();
+  expect(screen.getByLabelText('Title')).toHaveValue('Useful title');
+  expect(screen.getByRole('textbox', { name: 'Note' })).toHaveValue(
+    'A useful note body',
+  );
 });

@@ -89,17 +89,6 @@ test('transport failures reject and cancellation is passed through', async () =>
   expect(fetcher.mock.calls[0][1].signal).toBe(controller.signal);
 });
 
-test('root catalogs reuse the scoped profile-card copy for every shared key', async () => {
-  const [{ default: en }, { default: scoped }] = await Promise.all([
-    import('../../messages/en.json'),
-    import('../../messages/profile-notes.en.json'),
-  ]);
-  const shared = en.profileNotes as Record<string, string>;
-  const source: Record<string, string> = scoped;
-  for (const [key, value] of Object.entries(shared))
-    expect(source[key], key).toBe(value);
-});
-
 test('later pages validate their own offset/cardinality and reject contradictory continuation metadata', async () => {
   const data = { ...response(), page: 2, total: 11, totalPages: 2 };
   const fetcher = supply(data);

@@ -33,7 +33,6 @@ import {
 } from '@/services/requests/getProfileNotes';
 import { NoteListCard } from './NoteListCard';
 import { NotesSideColumn } from './NotesSideColumn';
-import { NoteDeleteMessages } from './DeleteNote';
 import { NoteDeletedBanner } from './NoteDeletedBanner';
 import {
   clearNoteDeleteReceipt,
@@ -407,9 +406,7 @@ function NotesReader({
         aria-label={t('heading')}
         className="min-w-0 space-y-4"
       >
-        <NoteDeleteMessages>
-          <NoteDeletedBanner note={ownerConfirmed ? deleted : null} />
-        </NoteDeleteMessages>
+        <NoteDeletedBanner note={ownerConfirmed ? deleted : null} />
         <p className="type-body-small text-text-secondary">{t('source')}</p>
         <div className="space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-3">

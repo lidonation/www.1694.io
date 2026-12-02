@@ -10,7 +10,7 @@ import { verifyOwnership } from '@/services/requests/verifyOwnership';
 import { getVoterClaimedProfiles } from '@/services/requests/getVoterClaimedProfiles';
 import { notesPage } from '../fixtures/profileNotes';
 import en from '../../../messages/en.json';
-import profileNotes from '../../../messages/profile-notes.en.json';
+const profileNotes = en.profileNotes;
 
 const drepId = bech32.encode(
   'drep',

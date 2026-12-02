@@ -21,7 +21,7 @@ import {
 } from '@ui-sdk/react/alert-dialog';
 import { useTranslations } from 'next-intl';
 import { Textarea } from '@ui-sdk/react/textarea';
-import { noteDraftText as nt, noteLeaveMessage } from '@/lib/noteDraftMessages';
+import { noteLeaveMessage } from '@/lib/noteDraftMessages';
 import type { NoteLeaveDetails } from '@/lib/noteDraft.types';
 import { cx } from '@/components/ui/classes';
 import { Button } from '@/components/ui/Button';
@@ -50,6 +50,7 @@ export function UnsavedChangesProvider({ children }: { children: ReactNode }) {
     noteDraft?: NoteLeaveDetails;
   } | null>(null);
   const [pending, setPending] = useState<typeof pendingRef.current>(null);
+  const nt = useTranslations('noteDraft');
   const t = useTranslations('unsavedChanges');
   const blockingGuard = useCallback(
     (url?: URL) => [...guards.current].find((guard) => guard.blocks(url)),
@@ -228,7 +229,7 @@ export function UnsavedChangesProvider({ children }: { children: ReactNode }) {
               </AlertDialogTitle>
               <AlertDialogDescription className="type-body mt-3">
                 {noteDraft
-                  ? noteLeaveMessage(noteDraft.edit, noteDraft.saved)
+                  ? nt(noteLeaveMessage(noteDraft.edit, noteDraft.saved))
                   : t(descriptionKey)}
               </AlertDialogDescription>
               {noteDraft && !noteDraft.saved && (

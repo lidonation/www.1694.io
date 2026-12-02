@@ -17,7 +17,7 @@ vi.mock('@/navigation', () => ({
 }));
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { NoteReading } from '@/components/dreps/notes/NoteReading';
-import detailMessages from '../../../messages/note-detail.en.json';
+import detailMessagesCatalog from '../../../messages/en.json';
 import { createAgent } from '@ui-sdk/react/agent';
 import { NoteConversation } from '@/components/dreps/notes/NoteConversation';
 import { ResponseComposer } from '@/components/dreps/notes/ResponseComposer';
@@ -25,7 +25,7 @@ import { ComposerImageUpload } from '@/components/molecules/ComposerImageUpload'
 import type { UploadComposerImage } from '@/services/requests/composerImageUpload.contract';
 import * as api from '@/services/requests/noteInteractions';
 import { getPublicDRep } from '@/services/requests/getPublicDRep';
-import messages from '../../../messages/note-responses.en.json';
+const messages = detailMessagesCatalog.noteResponses;
 import {
   clearSession,
   startSession,
@@ -37,6 +37,7 @@ import type {
   NoteResponse,
   NoteResponsePage,
 } from '@/services/requests/noteInteractions.contract';
+const detailMessages = detailMessagesCatalog.noteDetail;
 const auth = vi.hoisted(() => ({
   isAuthenticated: true,
   accountInfo: { stakeKeyBech32: 'stake_reader' },
@@ -121,11 +122,11 @@ afterEach(() => vi.restoreAllMocks());
 
 test('four ordered toggles expose count/pressed, optimistic rollback announces failure', async () => {
   show();
-  const like = await screen.findByRole('button', { name: 'Like, 1' });
+  const like = await screen.findByRole('button', { name: 'Heart, 1' });
   expect(like).toHaveAttribute('aria-pressed', 'true');
   const buttons = within(like.parentElement!).getAllByRole('button');
   expect(buttons.map((b) => b.getAttribute('aria-label'))).toEqual([
-    'Like, 1',
+    'Heart, 1',
     'Thumbs up, 0',
     'Thumbs down, 0',
     'Rocket, 0',
@@ -428,7 +429,7 @@ test('more responses appends once, keeps existing rows after a failure, and disa
     });
   show();
   fireEvent.click(
-    await screen.findByRole('button', { name: 'Show 1 more responses' }),
+    await screen.findByRole('button', { name: 'Show 1 more response' }),
   );
   expect(await screen.findByText(messages.loadFailed)).toBeVisible();
   expect(screen.getByText('Hello')).toBeVisible();
@@ -742,7 +743,7 @@ test('a stale more-page response cannot overwrite a reload after sending', async
     });
   show();
   fireEvent.click(
-    await screen.findByRole('button', { name: 'Show 1 more responses' }),
+    await screen.findByRole('button', { name: 'Show 1 more response' }),
   );
   fireEvent.input(screen.getByRole('textbox'), {
     target: { value: 'New draft' },

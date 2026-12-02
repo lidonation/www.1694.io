@@ -1,5 +1,3 @@
-import { ScopedMessagesProvider } from '@/components/providers/ScopedMessagesProvider';
-import profileNotes from '../../../../../../../messages/profile-notes.en.json';
 import { ProfileNotesTab } from '@/components/dreps/notes/ProfileNotesTab';
 import { profileDisplayName } from '@/lib/drepDisplay';
 import {
@@ -45,14 +43,12 @@ export default async function ProfileNotesPage({
     ).catch(() => null);
   }
   return (
-    <ScopedMessagesProvider messages={{ profileNotes }}>
-      <ProfileNotesTab
-        drepId={drep?.view || drepid}
-        profileId={profileId}
-        author={profileDisplayName(drep, drepid)}
-        opening={opening}
-        requestedPage={requestedPage}
-      />
-    </ScopedMessagesProvider>
+    <ProfileNotesTab
+      drepId={drep?.view || drepid}
+      profileId={profileId}
+      author={profileDisplayName(drep, drepid)}
+      opening={opening}
+      requestedPage={requestedPage}
+    />
   );
 }

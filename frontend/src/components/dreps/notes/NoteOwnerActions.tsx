@@ -7,7 +7,6 @@ import { Link } from '@/navigation';
 import { cx, focusRing } from '@/components/ui/classes';
 import { DeleteNote } from './DeleteNote';
 import type { NoteSharing } from '@/lib/noteComposer.types';
-import { NoteComposerMessages } from './NoteComposerMessages';
 import { NoteRationaleEntry } from '@/components/votes/NoteRationaleEntry';
 
 export function NoteOwnerActions({
@@ -37,22 +36,20 @@ export function NoteOwnerActions({
   const t = useTranslations('profileNotes');
   if (state !== 'owner-claimed') return null;
   return (
-    <NoteComposerMessages>
-      <OwnerControls
-        drepId={drepId}
-        noteId={noteId}
-        title={title}
-        panel={panel}
-        responseCount={responseCount}
-        onDeleted={onDeleted}
-        fallbackFocus={fallbackFocus}
-        sharing={sharing}
-        audience={audience}
-        mobile={mobile}
-        editLabel={!panel && !mobile ? t('edit') : undefined}
-        manageLabel={t('manage')}
-      />
-    </NoteComposerMessages>
+    <OwnerControls
+      drepId={drepId}
+      noteId={noteId}
+      title={title}
+      panel={panel}
+      responseCount={responseCount}
+      onDeleted={onDeleted}
+      fallbackFocus={fallbackFocus}
+      sharing={sharing}
+      audience={audience}
+      mobile={mobile}
+      editLabel={!panel && !mobile ? t('edit') : undefined}
+      manageLabel={t('manage')}
+    />
   );
 }
 function OwnerControls({

@@ -351,7 +351,7 @@ export function NoteConversation({ noteId }: { noteId: number }) {
               {pending
                 ? t('loadingMore')
                 : t('more', {
-                    count: format.number(Math.max(0, page.total - displayed)),
+                    count: Math.max(0, page.total - displayed),
                   })}
             </Button>
           )}

@@ -12,7 +12,6 @@ import {
 } from '@ui-sdk/react/dialog';
 import { Button } from '@ui-sdk/react/button';
 import { Icon } from '@/components/ui/Icon';
-import { ScopedMessagesProvider } from '@/components/providers/ScopedMessagesProvider';
 import { useRouter } from '@/navigation';
 import { profileTabPath } from '@/lib/profileTabs';
 import { useProfileOwnership } from '@/hooks/useProfileOwnership';
@@ -25,21 +24,7 @@ import {
   keepNoteDeleteReceipt,
 } from '@/lib/noteDeletion';
 import { cx, focusRing, outlinedControl } from '@/components/ui/classes';
-import messages from '../../../../messages/note-delete.en.json';
 
-const scopedMessages = { noteDelete: messages };
-/** Adds the English-only `noteDelete` namespace (#354 translates it). */
-export function NoteDeleteMessages({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  return (
-    <ScopedMessagesProvider messages={scopedMessages}>
-      {children}
-    </ScopedMessagesProvider>
-  );
-}
 type DeleteNoteProps = DeleteNoteTarget & {
   compact?: boolean;
   disabled?: boolean;
@@ -52,13 +37,11 @@ export function DeleteNote(props: DeleteNoteProps) {
   const generation = sessionGeneration();
   if (ownership.state !== 'owner-claimed' || generation === null) return null;
   return (
-    <NoteDeleteMessages>
-      <DeleteConfirmation
-        key={`${props.id}:${generation}`}
-        {...props}
-        generation={generation}
-      />
-    </NoteDeleteMessages>
+    <DeleteConfirmation
+      key={`${props.id}:${generation}`}
+      {...props}
+      generation={generation}
+    />
   );
 }
 function DeleteConfirmation({
@@ -174,7 +157,6 @@ function DeleteConfirmation({
             : (fallbackFocus?.() ?? null)
         }
         className="rounded-large border-border-subtle bg-surface-raised text-text-primary wide:max-w-130 fixed inset-0 m-auto grid h-fit max-h-[calc(100dvh-24px)] w-[calc(100%-32px)] max-w-120 grid-rows-[auto_minmax(0,1fr)_auto] gap-4 border p-6"
-        lang="en"
       >
         <header className="flex items-start justify-between gap-4">
           <DialogTitle className="type-title-sm">

@@ -33,6 +33,7 @@ import { RadioGroup } from '@/components/ui/RadioGroup';
 import { Link } from '@/components/ui/Link';
 import { cx, focusRing, inputBase } from '@/components/ui/classes';
 import UserMarkdown from '@/components/atoms/UserMarkdown';
+import { isAxiosError } from 'axios';
 import axiosInstance from '@/services/axiosInstance';
 import { urls } from '@/constants';
 import {
@@ -110,6 +111,7 @@ export function NoteComposer({
     : `/dreps/${encodeURIComponent(targetId)}/notes`;
 
   const t = useTranslations('noteComposer');
+  const responseT = useTranslations('noteResponses');
   const {
     register,
     watch,
@@ -457,9 +459,10 @@ export function NoteComposer({
       clearErrors('uploads');
     } catch (error: unknown) {
       if (!current() || controller.signal.aborted) return;
-      const message = fileProblem(file)
-        ? (error as Error).message
-        : t('fileFailed', { name: file.name });
+      let message = t('fileFailed', { name: file.name });
+      if (fileProblem(file)) message = (error as Error).message;
+      else if (isAxiosError(error) && error.response?.status === 429)
+        message = responseT('imageQuota');
       setJobs((previous) =>
         previous.map((job) =>
           job.id === id ? { ...job, error: message } : job,
@@ -567,10 +570,7 @@ export function NoteComposer({
     </div>
   );
   return (
-    <div
-      lang="en"
-      className="wide:grid-cols-[45rem_35rem] grid min-w-0 items-start gap-8 lg:grid-cols-[minmax(0,720px)_minmax(240px,300px)] lg:justify-between"
-    >
+    <div className="wide:grid-cols-[45rem_35rem] grid min-w-0 items-start gap-8 lg:grid-cols-[minmax(0,720px)_minmax(240px,300px)] lg:justify-between">
       <form
         noValidate
         onSubmit={(event) => {

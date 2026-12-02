@@ -1,6 +1,9 @@
 // @vitest-environment node
 import { expect, test } from 'vitest';
-import { validateManifest } from '../../../scripts/weblate/manifest.mjs';
+import {
+  notesNamespaces,
+  validateManifest,
+} from '../../../scripts/weblate/manifest.mjs';
 import { apiPath, client } from '../../../scripts/weblate/upload.mjs';
 const catalog = {
   preferences: { title: 'Preferences' },
@@ -78,4 +81,39 @@ test('normal production output must exclude the capture runtime and route', asyn
   } finally {
     await rm(root, { recursive: true, force: true });
   }
+});
+
+test('a catalog with Notes cannot upload a manifest that omits an entire Notes surface at either width', () => {
+  const extended = {
+    ...catalog,
+    ...Object.fromEntries(
+      notesNamespaces.map((name) => [name, { title: 'UI text' }]),
+    ),
+  };
+  expect(() => validateManifest({ version: 1, screenshots }, extended)).toThrow(
+    'Notes',
+  );
+  const complete = screenshots.map((screen) => ({
+    ...screen,
+    keys: [...screen.keys, ...notesNamespaces.map((name) => `${name}.title`)],
+  }));
+  expect(
+    validateManifest({ version: 1, screenshots: complete }, extended),
+  ).toBeTruthy();
+  expect(() =>
+    validateManifest(
+      {
+        version: 1,
+        screenshots: complete.map((screen) =>
+          screen.width === 375
+            ? {
+                ...screen,
+                keys: screen.keys.filter((key) => key !== 'noteDraft.title'),
+              }
+            : screen,
+        ),
+      },
+      extended,
+    ),
+  ).toThrow('Notes');
 });

@@ -122,3 +122,11 @@ test('missing catalog history fails with the way to supply it', () => {
     /refs\/heads\/no-such-catalog-base[\s\S]*CATALOG_BASE_REF/,
   );
 });
+
+test('number-placeholder-only copy is invariant, prose around a number is not', () => {
+  expect(invariantMessage('{label} · {count, number}')).toBe(true);
+  expect(invariantMessage('Count: {count, number}')).toBe(false);
+  expect(invariantMessage('{type} · {size} MB')).toBe(true);
+  expect(invariantMessage('{count} / 255')).toBe(true);
+  expect(invariantMessage('Upload {size} MB')).toBe(false);
+});

@@ -18,8 +18,8 @@ import { UnsavedChangesProvider } from '@/components/providers/UnsavedChangesPro
 import { setDraftOwner } from '@/lib/accountDrafts';
 import { loadNoteDraft, clearNoteDraft } from '@/lib/noteDraft';
 import messages from '../../../messages/en.json';
-import composer from '../../../messages/note-composer.en.json';
 import type { EditableNote } from '@/services/requests/getEditableNote';
+const composer = messages.noteComposer;
 vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
 }));

@@ -6,10 +6,10 @@ import { NoteReading } from '@/components/dreps/notes/NoteReading';
 import { NoteComposer } from '@/components/dreps/notes/NoteComposer';
 import { ProfileNotesTab } from '@/components/dreps/notes/ProfileNotesTab';
 import common from '../../../../../messages/en.json';
-import noteDetail from '../../../../../messages/note-detail.en.json';
-import noteResponses from '../../../../../messages/note-responses.en.json';
-import noteComposer from '../../../../../messages/note-composer.en.json';
-import profileNotes from '../../../../../messages/profile-notes.en.json';
+const noteDetail = common.noteDetail;
+const noteResponses = common.noteResponses;
+const noteComposer = common.noteComposer;
+const profileNotes = common.profileNotes;
 
 const author = { id: 'drep_author', profileId: 7, name: 'Ada Lovelace' };
 const note = {

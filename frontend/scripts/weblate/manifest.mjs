@@ -6,6 +6,15 @@ export function catalogKeys(catalog, prefix = '') {
     return typeof value === 'string' ? [full] : catalogKeys(value, full);
   });
 }
+/** Catalog namespaces that make up the Notes UI; each must appear in a capture. */
+export const notesNamespaces = [
+  'profileNotes',
+  'noteComposer',
+  'noteDetail',
+  'noteDraft',
+  'noteDelete',
+  'noteResponses',
+];
 export function validateManifest(manifest, catalog) {
   if (
     manifest.version !== 1 ||
@@ -13,7 +22,8 @@ export function validateManifest(manifest, catalog) {
     !manifest.screenshots.length
   )
     throw new Error('Empty or unsupported screenshot manifest');
-  const known = new Set(catalogKeys(catalog));
+  const knownKeys = catalogKeys(catalog);
+  const known = new Set(knownKeys);
   const names = new Set();
   const states = new Map();
   const covered = new Map([
@@ -53,13 +63,21 @@ export function validateManifest(manifest, catalog) {
   }
   for (const [state, widths] of states)
     if (widths.size !== 2) throw new Error(`Missing paired width: ${state}`);
-  const required = [...known].filter((key) =>
+  const required = knownKeys.filter((key) =>
     /^(governanceReference|preferences)\./.test(key),
   );
   for (const [width, keys] of covered) {
     const missing = required.filter((key) => !keys.has(key));
     if (missing.length)
       throw new Error(`Missing ${width}px coverage: ${missing.join(', ')}`);
+    for (const namespace of notesNamespaces) {
+      const prefix = `${namespace}.`;
+      if (
+        knownKeys.some((key) => key.startsWith(prefix)) &&
+        ![...keys].some((key) => key.startsWith(prefix))
+      )
+        throw new Error(`Missing Notes surface at ${width}px: ${namespace}`);
+    }
     if (![...keys].some((key) => key.startsWith('timeline.')))
       throw new Error(`No Timeline strings captured at ${width}px`);
   }
