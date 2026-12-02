@@ -80,8 +80,9 @@ describe('Global Notes bounded release checks (#410)', () => {
           });
           cy.injectAxe();
           cy.checkA11y(root, { includedImpacts: ['critical', 'serious'] });
-          cy.get(root).screenshot(`release-${locale}-${width}-${theme}`, {
-            scale: true,
+          cy.screenshot(`release-${locale}-${width}-${theme}`, {
+            capture: 'fullPage',
+            scale: false,
           });
         });
       }
@@ -91,14 +92,16 @@ describe('Global Notes bounded release checks (#410)', () => {
     Cypress.Keyboard.Keys.ENTER,
     Cypress.Keyboard.Keys.SPACE,
   ]) {
-    it(`opens sign-in with native ${key} and returns focus on Escape`, () => {
+    it(`reopens sign-in with native ${key} and returns focus on Escape`, () => {
       cy.intercept('GET', '**/auth/session', { statusCode: 401 }).as(
         'readySession',
       );
       cy.visit('/en/dreps/notes');
       cy.wait('@readySession');
-      cy.window().then((win) => win.focus());
-      cy.contains(`${root} button`, 'Sign in').focus().should('have.focus');
+      cy.contains(`${root} button`, 'Sign in').click();
+      cy.get('dialog[open], [role="dialog"]').should('be.visible');
+      cy.press(Cypress.Keyboard.Keys.ESC);
+      cy.contains(`${root} button`, 'Sign in').should('have.focus');
       cy.press(Cypress.Keyboard.Keys.TAB);
       cy.get(`${root} article a`).first().should('have.focus');
       cy.contains(`${root} button`, 'Sign in').focus();
@@ -155,6 +158,6 @@ describe('Global Notes bounded release checks (#410)', () => {
     cy.document().then((doc) => {
       expect(doc.documentElement.scrollWidth).to.be.at.most(320);
     });
-    cy.get(root).screenshot('release-reflow-320', { scale: false });
+    cy.screenshot('release-reflow-320', { capture: 'fullPage', scale: false });
   });
 });
