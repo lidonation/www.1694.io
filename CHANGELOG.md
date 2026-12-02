@@ -13,7 +13,6 @@ changes.
 ### Added
 
 - Add isolated Notes loading, neutral empty and retry states, delegation-check recovery, owner sharing chips persisted in the URL, unfiltered owner figures and reusable owner actions (#346). Local fixture verification only; live wallet acceptance remains #355.
-
 - Add the standalone note reading route, author-bound guarded reads, safe metadata and session transitions, responsive audience cards, attachments and link destinations (#347). Live acceptance remains open.
 - Add session-based proposal discussion contracts, response-time weight receipts and server-derived poll tallies (#359). Verified sign-in, cycle/snapshot authorities and comment uploads remain integration blockers.
 
