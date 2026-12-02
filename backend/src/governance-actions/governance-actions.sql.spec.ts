@@ -13,6 +13,7 @@ import type { INestApplication } from '@nestjs/common';
 import { DataSource, type QueryRunner } from 'typeorm';
 import request from 'supertest';
 import { GovernanceService } from 'src/governance/governance.service';
+import { GovernanceActionRecordService } from './governance-action-record.service';
 import { GovernanceActionsController } from './governance-actions.controller';
 import { GovernanceActionsService } from './governance-actions.service';
 import { governanceActionsQuerySchema } from './governance-actions.schemas';
@@ -71,6 +72,7 @@ describe.skipIf(!url)(
       );
       app = await createValidationTestApp(GovernanceActionsController, [
         { provide: GovernanceActionsService, useValue: service },
+        { provide: GovernanceActionRecordService, useValue: {} },
       ]);
     });
     beforeEach(async () => {

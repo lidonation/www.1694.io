@@ -8,7 +8,6 @@ import { loadStakeEpochs, poolVoterId } from './stake-epoch-source';
 import type { DataSource } from 'typeorm';
 import type { BlockfrostService } from 'src/blockfrost/blockfrost.service';
 import type {
-  GovernanceTally,
   TallyAction,
   TallyContext,
   TallyVote,
@@ -38,7 +37,7 @@ export const TALLY_INPUTS_SQL = `SELECT
     FROM (${TALLY_VOTES_SQL}) v) AS votes,
   (SELECT COALESCE(jsonb_agg(c.snapshot), '[]'::jsonb) FROM (${COMMITTEE_EPOCHS_SQL}) c) AS committee_epochs`;
 
-export interface TallyEnvelope extends GovernanceTally {
+export interface TallyEnvelope extends ReturnType<typeof calculateTally> {
   /** Compatibility only until #328: same immutable vote facts, no live stake. */
   drep_yes_count: number;
   drep_no_count: number;
@@ -119,7 +118,7 @@ function asAda(value: string | null | undefined): number | null {
     ? null
     : Number(value) / 1_000_000;
 }
-function envelope(tally: GovernanceTally): TallyEnvelope {
+function envelope(tally: ReturnType<typeof calculateTally>): TallyEnvelope {
   const drep = tally.tallies.find((t) => t.body === 'drep');
   const spo = tally.tallies.find((t) => t.body === 'spo');
   const cc = tally.tallies.find((t) => t.body === 'committee');
@@ -152,6 +151,7 @@ export async function loadGovernanceTallies(
   db: DataSource,
   chain: BlockfrostService,
   proposalIds: string[],
+  options: { includeCommitteeNonVoters?: boolean } = {},
 ): Promise<Map<string, TallyEnvelope>> {
   const ids = [...new Set(proposalIds)];
   if (ids.length === 0) return new Map();
@@ -233,7 +233,12 @@ export async function loadGovernanceTallies(
       return [
         action.id,
         envelope(
-          calculateTally(action, votesByAction.get(action.id) ?? [], context),
+          calculateTally(
+            action,
+            votesByAction.get(action.id) ?? [],
+            context,
+            options.includeCommitteeNonVoters,
+          ),
         ),
       ];
     }),
