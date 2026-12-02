@@ -1,0 +1,376 @@
+{
+  "intersect/2025-cardano-budget": {
+    "closed": {
+      "linked": 39,
+      "governance": {
+        "enacted": 37,
+        "notRatified": 2,
+        "inVoting": 0
+      },
+      "awarded": "270531507000000",
+      "submitted": {
+        "count": 194,
+        "source": "ix_info_2025"
+      }
+    },
+    "treasury": {
+      "amount": "23063600000000",
+      "scanned": "2025 withdrawal-related transactions spending from the Intersect treasury contract: two treasury donations attributed to this cycle.",
+      "transactions": [
+        {
+          "txId": "ce63f0c11391080ea89d50f84bd27f13ce56a591ea0cbb6b89ed097e3a4419d4",
+          "date": "2026-11-06T19:57:07Z",
+          "amount": "21000000000000"
+        },
+        {
+          "txId": "c1a4d36ec88489fb834bb7d24e34bef518c0ea8901f82a06915f7427edc07555",
+          "date": "2026-11-10T21:43:45Z",
+          "amount": "2063600000000"
+        }
+      ]
+    },
+    "steps": [
+      {
+        "key": "submission",
+        "count": 194,
+        "source": "ix_info_2025"
+      },
+      {
+        "key": "drep-signalling",
+        "count": 40,
+        "source": "ix_info_2025"
+      },
+      {
+        "key": "budget-info-action",
+        "count": 39,
+        "source": "ix_info_2025"
+      },
+      {
+        "key": "treasury-withdrawal",
+        "count": 39,
+        "source": "koios"
+      }
+    ],
+    "vendor": {
+      "distribution": {
+        "paid": "215562262830000",
+        "scheduled": "989619000000",
+        "paused": "14300529170000",
+        "cancelled": "28019774000000",
+        "unmatched": "11659322000000"
+      },
+      "monthly": [
+        {
+          "month": "2025-08",
+          "amount": "21559110000"
+        },
+        {
+          "month": "2025-09",
+          "amount": "963491420000"
+        },
+        {
+          "month": "2025-10",
+          "amount": "7475667000000"
+        },
+        {
+          "month": "2025-11",
+          "amount": "49819681000000"
+        },
+        {
+          "month": "2025-12",
+          "amount": "22619903330000"
+        },
+        {
+          "month": "2026-01",
+          "amount": "15659829000000"
+        },
+        {
+          "month": "2026-02",
+          "amount": "61920099350000"
+        },
+        {
+          "month": "2026-03",
+          "amount": "10846401500000"
+        },
+        {
+          "month": "2026-04",
+          "amount": "570153070000"
+        },
+        {
+          "month": "2026-05",
+          "amount": "6939548000000"
+        },
+        {
+          "month": "2026-06",
+          "amount": "7852130590000"
+        },
+        {
+          "month": "2026-07",
+          "amount": "7189365020000"
+        },
+        {
+          "month": "2026-08",
+          "amount": "7738251000000"
+        },
+        {
+          "month": "2026-09",
+          "amount": "10711939470000"
+        },
+        {
+          "month": "2026-10",
+          "amount": "4535467000000"
+        },
+        {
+          "month": "2026-11",
+          "amount": "698776970000"
+        }
+      ]
+    }
+  },
+  "intersect/cardano-budget-2026": {
+    "closed": {
+      "linked": 11,
+      "governance": {
+        "enacted": 10,
+        "notRatified": 1,
+        "inVoting": 0
+      },
+      "awarded": "36724179000000"
+    },
+    "treasuryUnknown": "The additional donations seen from the Intersect treasury contract could not be attributed to this cycle.",
+    "vendorUnknown": "This cycle includes stablecoin milestones. The archived ADA-only milestone amounts are not a complete distribution of the awarded funds."
+  },
+  "amaru/amaru-treasury-withdrawal-2025": {
+    "closed": {
+      "linked": 1,
+      "governance": {
+        "enacted": 1,
+        "notRatified": 0,
+        "inVoting": 0
+      },
+      "awarded": "1500000000000",
+      "paymentsUnpublished": true
+    },
+    "treasury": {
+      "amount": "920400000000",
+      "scanned": "Transactions spending from the Amaru scope treasury addresses for this withdrawal; other Amaru addresses were not scanned.",
+      "transactions": [
+        {
+          "txId": "9bdd86ac951af6aae0bcf12afc7d84149f991b31daaed6d2d95239a6c37023a5",
+          "date": "2026-02-12T16:05:01Z",
+          "amount": "11900000000"
+        },
+        {
+          "txId": "e54fdd5ad3cf91a7d34da2b9c795a1a841b9c727c44935bdc83af349e5ca080d",
+          "date": "2026-02-12T16:07:21Z",
+          "amount": "168750000000"
+        },
+        {
+          "txId": "80ac843c71d5c4933877ab671bf377b34bc90abfc4df8287a3e92af806152c48",
+          "date": "2026-02-12T16:08:31Z",
+          "amount": "39750000000"
+        },
+        {
+          "txId": "c05d3cffea09c5f4b2f8613ff8524c1c3c7aab82b88e57965c86dc0f34d8f2ed",
+          "date": "2026-02-12T16:09:31Z",
+          "amount": "400000000000"
+        },
+        {
+          "txId": "2d8871c264e32bef3ad728738beba5a8b4c78edccaf51e8c3ab693ff697f21fc",
+          "date": "2026-02-12T16:40:51Z",
+          "amount": "300000000000"
+        }
+      ]
+    },
+    "byScope": [
+      {
+        "label": "marketing",
+        "awarded": "100000000000",
+        "returned": "39750000000"
+      },
+      {
+        "label": "mercenaries",
+        "awarded": "500000000000",
+        "returned": "400000000000"
+      },
+      {
+        "label": "consensus",
+        "awarded": "300000000000",
+        "returned": "11900000000"
+      },
+      {
+        "label": "ledger",
+        "awarded": "300000000000",
+        "returned": "168750000000"
+      },
+      {
+        "label": "contingency",
+        "awarded": "300000000000",
+        "returned": "300000000000"
+      }
+    ]
+  },
+  "amaru/amaru-treasury-withdrawal-2026": {
+    "closed": {
+      "linked": 1,
+      "governance": {
+        "enacted": 1,
+        "notRatified": 0,
+        "inVoting": 0
+      },
+      "awarded": "10142000000000",
+      "paymentsUnpublished": true
+    },
+    "treasury": {
+      "amount": "0",
+      "scanned": "Transactions spending from the Amaru scope treasury addresses for this withdrawal; other Amaru addresses were not scanned.",
+      "transactions": []
+    },
+    "byScope": [
+      {
+        "label": null,
+        "awarded": "1450000000000",
+        "returned": "0"
+      },
+      {
+        "label": null,
+        "awarded": "1160000000000",
+        "returned": "0"
+      },
+      {
+        "label": null,
+        "awarded": "2575000000000",
+        "returned": "0"
+      },
+      {
+        "label": null,
+        "awarded": "4057000000000",
+        "returned": "0"
+      },
+      {
+        "label": null,
+        "awarded": "900000000000",
+        "returned": "0"
+      }
+    ]
+  },
+  "cardano-builder-dao/round-1": {
+    "lump": {
+      "actionId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#26",
+      "enactedOn": "2025-08-17",
+      "received": "12000000000000",
+      "awards": 20,
+      "distributed": "5541336000000",
+      "applications": 27
+    },
+    "treasury": {
+      "amount": "0",
+      "scanned": "None in the two distribution transactions. Other transactions of the DAO were not scanned.",
+      "transactions": []
+    },
+    "monthly": [
+      {
+        "month": "2025-09",
+        "amount": "5541336000000"
+      }
+    ],
+    "steps": [
+      {
+        "key": "membership",
+        "count": 38,
+        "source": "cbdao_tw2_anchor"
+      },
+      {
+        "key": "funding-polls",
+        "count": 27,
+        "source": "cbdao_tw2_anchor"
+      },
+      {
+        "key": "distribution",
+        "count": 20,
+        "source": "koios"
+      }
+    ]
+  },
+  "cardano-builder-dao/round-2": {
+    "lump": {
+      "actionId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#26",
+      "enactedOn": "2025-08-17",
+      "received": "12000000000000",
+      "awards": 14,
+      "distributed": "5682679000000"
+    },
+    "treasury": {
+      "amount": "0",
+      "scanned": "None in the two distribution transactions. Other transactions of the DAO were not scanned.",
+      "transactions": []
+    },
+    "monthly": [
+      {
+        "month": "2026-03",
+        "amount": "5682679000000"
+      }
+    ]
+  },
+  "alphagrowth/cardano-prime": {
+    "lump": {
+      "actionId": "529dccaadaa000746c22f1682574cb3f436eeba4d19710b90791a54226dc96d7#0",
+      "enactedOn": "2026-08-17",
+      "received": "120000000000000",
+      "released": "118800000000000",
+      "recipientFiguresUnpublished": true
+    },
+    "treasury": {
+      "amount": "0",
+      "scanned": "None attributed to this programme at the Intersect treasury contract address in the reviewed transactions. Recipient addresses were not scanned.",
+      "transactions": []
+    },
+    "releases": [
+      {
+        "label": "M1.1 Initial mobilization and funding release",
+        "amount": "12000000000000",
+        "withdrawn": true
+      },
+      {
+        "label": "M1.2 Operating Group and custody readiness; balance release",
+        "amount": "106800000000000",
+        "withdrawn": true
+      },
+      {
+        "label": "M1.3 Program Completion",
+        "amount": "240000000000",
+        "withdrawn": false
+      }
+    ],
+    "plannedSplit": [
+      {
+        "label": "Ecosystem Grants",
+        "amount": "35000000000000"
+      },
+      {
+        "label": "LP Incentives",
+        "amount": "27000000000000"
+      },
+      {
+        "label": "Performance Fee Reserve (returned if unearned)",
+        "amount": "29000000000000"
+      },
+      {
+        "label": "Marketing & BD",
+        "amount": "15000000000000"
+      },
+      {
+        "label": "AG Fixed Advisory Fee",
+        "amount": "11000000000000"
+      },
+      {
+        "label": "Legal & Compliance",
+        "amount": "1000000000000"
+      },
+      {
+        "label": "Independent Audit",
+        "amount": "2000000000000"
+      }
+    ]
+  }
+}

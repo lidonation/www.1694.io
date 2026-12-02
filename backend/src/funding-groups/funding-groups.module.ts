@@ -1,9 +1,36 @@
 import { Module } from '@nestjs/common';
+import { getDataSourceToken } from '@nestjs/typeorm';
+import { DataSource } from 'typeorm';
+import { BlockfrostModule } from '../blockfrost/blockfrost.module';
+import { BlockfrostService } from '../blockfrost/blockfrost.service';
+import { loadGovernanceTallies } from '../governance/governance-tally-source';
+import { CycleSummaryController } from './cycle-summary.controller';
+import { VENDOR_CONTRACT_READER } from './cycle-summary.contract';
+import { SnapshotVendorContracts } from './cycle-summary-evidence';
+import {
+  CycleSummaryService,
+  MANDATE_TALLY_READER,
+  type MandateTallyReader,
+} from './cycle-summary.service';
 import { FundingGroupsController } from './funding-groups.controller';
 import { FundingGroupsService } from './funding-groups.service';
+
 @Module({
-  controllers: [FundingGroupsController],
-  providers: [FundingGroupsService],
+  imports: [BlockfrostModule],
+  controllers: [FundingGroupsController, CycleSummaryController],
+  providers: [
+    FundingGroupsService,
+    CycleSummaryService,
+    { provide: VENDOR_CONTRACT_READER, useClass: SnapshotVendorContracts },
+    {
+      provide: MANDATE_TALLY_READER,
+      inject: [getDataSourceToken(), BlockfrostService],
+      useFactory:
+        (db: DataSource, chain: BlockfrostService): MandateTallyReader =>
+        async (id) =>
+          (await loadGovernanceTallies(db, chain, [id])).get(id),
+    },
+  ],
   exports: [FundingGroupsService],
 })
 export class FundingGroupsModule {}
