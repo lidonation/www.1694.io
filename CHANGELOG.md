@@ -12,6 +12,8 @@ changes.
 
 ### Added
 
+- Rebuild owner-only note editing with version checks, explicit audience-widening confirmation, publication/save feedback and responsive owner controls (#351).
+
 - Add isolated Notes loading, neutral empty and retry states, delegation-check recovery, owner sharing chips persisted in the URL, unfiltered owner figures and reusable owner actions (#346). Local fixture verification only; live wallet acceptance remains #355.
 - Add four note reaction toggles and a wallet-scoped response conversation with paged one-level replies, secure Markdown Preview, server-proven author badges and own-response removal (#348). Existing whole-app e2e prerequisites still block acceptance.
 - Add the standalone note reading route, author-bound guarded reads, safe metadata and session transitions, responsive audience cards, attachments and link destinations (#347). Live acceptance remains open.
