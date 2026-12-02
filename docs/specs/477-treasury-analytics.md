@@ -23,7 +23,10 @@ History is network-scoped. The local proposal/funding tables are already scoped
 to the deployment's network. No configured mainnet limit is applied on Preview.
 The chain epoch is read via the existing gateway; on failure the stored treasury
 checkpoint is the conservative horizon (`horizonSource=treasury_history`). If
-neither is available the API returns 503, not an invented epoch.
+neither is available the API returns 503, not an invented epoch. The chain epoch uses the shared
+60-second cached read, and the history read is bounded to the resolved period
+(including the default 73-epoch window), never the whole record. Each source
+failure is logged server-side; the response carries only the bounded reason.
 
 Pots are usable even when income reconciliation failed. Income and donation
 parts surface incomplete epochs and never convert null income to zero. Out
