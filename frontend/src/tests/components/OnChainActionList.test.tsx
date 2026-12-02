@@ -93,6 +93,7 @@ test('table and cards show authoritative facts, internal links, missing titles a
   expect(rows[0]).toHaveTextContent('July 18, 2025');
   expect(rows[0]).toHaveTextContent('v2.1 · Mandate action');
   expect(rows[0]).toHaveTextContent('1,500,000.00');
+  expect(within(rows[0]).getByRole('link')).toHaveClass('text-action-primary');
   expect(within(rows[0]).getByRole('link')).toHaveAttribute(
     'href',
     `/en/cardano-governance-actions/${id}`,
@@ -104,12 +105,14 @@ test('table and cards show authoritative facts, internal links, missing titles a
     expect.stringContaining('/en/cardano-governance-actions/'),
   );
   expect(rows[1].querySelector('td:last-child')).toHaveTextContent('—');
-  expect(within(rows[1]).getByLabelText('no group linked')).toHaveTextContent(
-    '—',
-  );
+  expect(
+    within(rows[1]).getByRole('img', { name: 'no group linked' }),
+  ).toHaveTextContent('—');
   expect(container.querySelector('table')?.parentElement).toHaveClass(
     'lg:block',
   );
+  for (const card of container.querySelectorAll('section>ul>li'))
+    expect(card).toHaveClass('bg-surface-raised');
 });
 test('a copy target is separate from the stretched title link and copies the canonical full ID', async () => {
   const writeText = vi.fn().mockResolvedValue(undefined);

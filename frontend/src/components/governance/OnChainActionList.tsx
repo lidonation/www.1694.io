@@ -109,7 +109,7 @@ export function OnChainActionList({
       className={cx(
         'type-body-strong rounded-small after:absolute after:inset-0 after:z-0',
         card ? 'line-clamp-3' : 'line-clamp-2',
-        row.title ? 'text-text-primary' : 'text-text-secondary',
+        row.title ? 'text-action-primary' : 'text-text-secondary',
         focusRing,
       )}
     >
@@ -163,7 +163,9 @@ export function OnChainActionList({
         </p>
       </div>
     ) : (
-      <span aria-label={t('noGroup')}>—</span>
+      <span role="img" aria-label={t('noGroup')}>
+        —
+      </span>
     );
   const withdrawal = (row: Action) =>
     row.type === 'treasury-withdrawal'
@@ -246,7 +248,7 @@ export function OnChainActionList({
         getRowKey={(row) => row.id}
         tableFrom="lg"
         cardColumns={2}
-        getRowClassName={() => 'relative isolate'}
+        getRowClassName={() => 'bg-surface-raised relative isolate'}
         renderCard={(row) => (
           <div className="gap-space-3 flex min-w-0 flex-col">
             <div className="gap-space-2 flex flex-wrap items-center">
@@ -285,7 +287,10 @@ export function OnChainActionList({
           className="type-caption text-text-secondary gap-space-2 flex flex-wrap items-center"
           data-action-source
         >
-          <Badge kind={network === 'preview' ? 'warning' : 'neutral'}>
+          <Badge
+            kind={network === 'preview' ? 'warning' : 'info'}
+            mark="square"
+          >
             {t(network === 'preview' ? 'sourcePreview' : 'sourceMainnet')}
           </Badge>
           <span>

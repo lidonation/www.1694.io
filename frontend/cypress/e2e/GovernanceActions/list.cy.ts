@@ -110,7 +110,8 @@ describe('On chain action list (#417)', () => {
         cy.get('@copyId').should('have.been.calledOnce');
         cy.injectAxe();
         cy.checkA11y('[data-on-chain-list]');
-        cy.screenshot(`actions-${width}-${theme}`, { capture: 'viewport' });
+        cy.scrollTo('top');
+        cy.screenshot(`actions-${width}-${theme}`, { capture: 'fullPage' });
         visibleResults()
           .first()
           .then(($row) => {
