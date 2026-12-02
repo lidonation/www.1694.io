@@ -13,7 +13,6 @@ changes.
 ### Added
 
 - Add immutable budget-poll close capture, referenced final/pending reads and idempotent queue publication (#373). Production finalization remains gated on a verified coordinated close source; historical cycles stay pending.
-
 - Add owner-only note deletion from cards, Manage and Edit, with explicit permanent confirmation, retry, reduced list counts, device-draft cleanup and on-chain rationale protection (#352).
 - Rebuild owner-only note editing with version checks, explicit audience-widening confirmation, publication/save feedback and responsive owner controls (#351).
 - Keep scoped note device drafts through reload, interrupted sessions and failed requests, with restored/discard controls, browser-only status and storage-aware leave warnings (#350).

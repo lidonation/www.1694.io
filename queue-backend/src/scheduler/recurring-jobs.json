@@ -20,22 +20,15 @@
     "id": "proposals-sync-recurring",
     "name": "proposals-sync-job",
     "pattern": "0 */6 * * *",
-    "data": {
-      "forceRefresh": false
-    },
-    "opts": {
-      "removeOnComplete": 5,
-      "removeOnFail": 5
-    }
+    "data": { "forceRefresh": false },
+    "opts": { "removeOnComplete": 5, "removeOnFail": 5 }
   },
   {
     "queue": "drep-votes-sync",
     "id": "drep-votes-sync-recurring",
     "name": "drep-votes-sync-job",
     "pattern": "0 0 * * 0",
-    "data": {
-      "forceRefresh": false
-    },
+    "data": { "forceRefresh": false },
     "opts": {}
   },
   {
