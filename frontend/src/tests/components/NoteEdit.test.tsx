@@ -256,3 +256,25 @@ test('editing does not erase an uncertain new-note request for the same author',
   await waitFor(() => expect(state.push).toHaveBeenCalled());
   expect(sessionStorage.getItem(key)).toBe('uncertain-create');
 });
+
+test('success feedback survives refused device storage', async () => {
+  const { keepNoteSaveReceipt, hasNoteSaveReceipt, clearNoteSaveReceipt } =
+    await import('@/lib/noteEdit');
+  const write = vi
+    .spyOn(Storage.prototype, 'setItem')
+    .mockImplementation(() => {
+      throw new Error('Storage refused');
+    });
+  const read = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+    throw new Error('Storage refused');
+  });
+  try {
+    keepNoteSaveReceipt('99');
+    expect(hasNoteSaveReceipt('99')).toBe(true);
+    clearNoteSaveReceipt('99');
+    expect(hasNoteSaveReceipt('99')).toBe(false);
+  } finally {
+    write.mockRestore();
+    read.mockRestore();
+  }
+});
