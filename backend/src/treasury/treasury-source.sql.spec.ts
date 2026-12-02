@@ -360,6 +360,30 @@ describe.skipIf(!url)('treasury db-sync accounting on PostgreSQL', () => {
     }
   });
 
+  it('stops at a missing closing snapshot instead of skipping that epoch', async () => {
+    await runner.query(`TRUNCATE treasury_history_sync, treasury_movements, treasury_epochs;
+      CREATE TABLE held_pots AS SELECT * FROM ada_pots WHERE epoch_no = 509;
+      DELETE FROM ada_pots WHERE epoch_no = 509`);
+    try {
+      const worker = new TreasuryHistoryWorker(config, source, store);
+      expect(
+        await worker.process({ name: TREASURY_HISTORY_JOB }),
+      ).toMatchObject({ status: 'source_gap', stored: 4 });
+      expect(
+        await runner.query('SELECT latest_epoch FROM treasury_history_sync'),
+      ).toEqual([{ latest_epoch: 507 }]);
+      expect(
+        await runner.query(
+          'SELECT count(*)::int AS n FROM treasury_epochs WHERE epoch > 507',
+        ),
+      ).toEqual([{ n: 0 }]);
+    } finally {
+      await runner.query(
+        `INSERT INTO ada_pots SELECT * FROM held_pots; DROP TABLE held_pots`,
+      );
+    }
+  });
+
   it('skips a missing db-sync without connecting or saving zeroes', async () => {
     await runner.query(
       'TRUNCATE treasury_history_sync, treasury_movements, treasury_epochs',

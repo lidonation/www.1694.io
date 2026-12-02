@@ -50,7 +50,9 @@ reuse the very same network-guarded, read-only db-sync pool as voter history.
 A poll starts with the first held epoch and publishes at most eight new epochs;
 only closing snapshots at least `k` blocks deep (2160 mainnet, 432 Preview)
 are eligible. This deliberately delays the latest close to avoid persisting a
-short rollback. Polls run every 15 minutes and never reinsert an epoch.
+short rollback. Polls run every 15 minutes and never reinsert an epoch. If
+the next epoch's closing `ada_pots` row is missing, the poll stops with
+`source_gap` and logs a warning instead of skipping that epoch.
 
 Keep `TREASURY_HISTORY_SYNC_ENABLED` unset or `false` until the db-sync owner:
 

@@ -53,7 +53,8 @@ async function persistEpoch(
   );
 }
 
-type Stop = 'synced' | 'busy' | 'no_closed_epoch' | 'source_behind';
+type Stop =
+  'synced' | 'busy' | 'no_closed_epoch' | 'source_behind' | 'source_gap';
 type Step =
   | { status: 'stored'; epoch: number; issue: TreasuryIssue | null }
   | { status: Stop };
@@ -76,21 +77,33 @@ export async function syncTreasuryHistory(
         [network],
       );
       const latest = checkpoint?.latest_epoch ?? -1;
-      const { sourceEpoch, snapshot } = await source.readSnapshot(
+      const { sourceEpoch, snapshot, gap } = await source.readSnapshot(
         async (query, tip) => {
           const [horizon] = await query<{
             source_epoch: number | null;
             next_epoch: number | null;
           }>(HORIZON_SQL, [latest, tip.block_hash, CONFIRMATIONS[network]]);
+          // A missing ada_pots row must stop the sync, never skip an epoch.
+          if (
+            latest >= 0 &&
+            horizon.next_epoch !== null &&
+            horizon.next_epoch !== latest + 1
+          )
+            return {
+              sourceEpoch: horizon.source_epoch,
+              snapshot: null,
+              gap: true,
+            };
           const snapshot =
             horizon.next_epoch === null
               ? null
               : await readTreasuryEpoch(query, network, horizon.next_epoch);
           if (horizon.next_epoch !== null && !snapshot)
             throw new Error('Treasury boundary disappeared');
-          return { sourceEpoch: horizon.source_epoch, snapshot };
+          return { sourceEpoch: horizon.source_epoch, snapshot, gap: false };
         },
       );
+      if (gap) return { status: 'source_gap' };
       if (sourceEpoch === null || sourceEpoch < latest)
         return { status: latest < 0 ? 'no_closed_epoch' : 'source_behind' };
       const readAt = new Date();

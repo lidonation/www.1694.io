@@ -42,6 +42,10 @@ export class TreasuryHistoryWorker extends WorkerHost {
         this.logger.warn(
           `Treasury db-sync (${network}) is behind the stored checkpoint`,
         );
+      if (result.status === 'source_gap')
+        this.logger.warn(
+          `Treasury db-sync (${network}) has no closing snapshot for the next epoch; sync stopped`,
+        );
       if (result.incomplete.length) {
         this.logger.warn(
           `Incomplete treasury epochs (${network}): ${result.incomplete
