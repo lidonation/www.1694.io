@@ -87,3 +87,65 @@ local git diff instead and do not treat its empty output as evidence.
   Restoring a request now derives its payload from the typed local snapshot;
   only the existing dependency-free upload contract crosses the package boundary.
   The existing Docker/compose packaging test is retained and passes.
+
+## Final acceptance
+
+2026-12-02, Node 26.13.1 and pnpm 12.21.0:
+
+| Check | Result |
+| --- | --- |
+| Frontend full Vitest | 282 files, 2,749 tests passed |
+| Final focused composer/policy/ownership/navigation | 41 tests passed |
+| Production browser | 12 tests passed; 320/375/768/1280/1536px, light/dark; serious/critical axe checks; link-dialog Escape/focus; long file/tag reflow |
+| Frontend format/lint/application and Cypress types | Passed, existing lint warnings remain |
+| Backend and queue format/lint/types/build | Passed |
+| Backend full unit/SQL, all fixture database URLs enabled | 1,227 passed; 2 unchanged claim-proof failures |
+| Queue full unit/SQL, disposable role with CREATEDB | 265 passed |
+| Backend integration command | 83 passed; whole-AppModule boot timeout and a file with no tests prevent the command from passing |
+| Queue integration command | Whole-AppModule boot timeout; not passed |
+| Inline adversarial review | No remaining findings in this change; OCR 1.13.13 rules used |
+| Remote CI | Not checked; no manual trigger/retry/watch |
+
+Browser provenance: clean `a5762fae`; later `8fc41094` only removes the
+unreferenced old new-note wrapper and its unused test mock. The remaining Edit
+navigation suite passed again after that removal. Renders inspected: phone
+light, desktop dark and Add a link. No pixel-perfect comparison or native
+screen-reader/real-wallet acceptance is claimed. Penpot layout was read at
+revision 3089; broader design workflow acceptance remains separate.
+
+The backend and queue trees and lockfiles are byte-identical to the integration
+branch. Their existing claim-proof failures and missing whole-app test wiring
+are recorded as Ready blockers, not repaired by widening a note-editor ticket.
+The MR stays Draft and #349's status stays unchanged.
+
+Manual jobs: none for review. `app-preview` and main-only `production` require
+separate release approval; optional `weblate_screenshots` is unrelated. No new
+environment variable, secret, migration or deployment step is introduced.
+
+The project enables auto-closing referenced issues. No issue-created branch or
+explicit closing relationship is requested. The MR uses non-closing `Refs`;
+custom self-managed closing-pattern safety is not independently established,
+so native development linking is not claimed. No project setting is changed.
+
+| Requirement | Retained evidence | Commits |
+| --- | --- | --- |
+| R1 | `NewNote/newNote.cy.ts` page/h1/reflow assertions | `13bdbf41`, `71c03747` |
+| R2 | `NoteComposer.test.tsx`, `noteComposer.test.ts`, existing backend writer limits | `13bdbf41`, `71c03747` |
+| R3 | Composer file/policy tests; browser long-file row | `13bdbf41`, `dffe1f8f` |
+| R4 | Composer link/tag tests; browser HTTPS and reflow | `13bdbf41`, `71c03747`, `dffe1f8f` |
+| R5 | Composer default/full radio names/private button | `13bdbf41` |
+| R6 | Composer focused summary, real sizes, field blur and title conflict | `13bdbf41`, `71c03747` |
+| R7 | Composer double press, 29/30 seconds, late answer, same-key remount | `13bdbf41`, `71c03747`, `a5762fae` |
+| R8 | Composer success/draft clearing/three banners; browser note-page journey | `13bdbf41`, `71c03747` |
+| R9 | Composer gate tests and `NewNoteTarget.test.tsx` | `13bdbf41` |
+| R10 | Composer initial browser-only line and failure retention | `13bdbf41` |
+| R11 | SDK agent test, shared packaging test, lint/types, production browser | `13bdbf41`, `71c03747`, `a5762fae`, `8fc41094` |
+
+## Development time
+
+One feature entry, on #349: development 55m (context/contracts 10m,
+fields/publishing 20m, verification/review 25m), estimated human review 150m,
+go-live 0m (routine release operations shared with the release), total 205m.
+Review estimate uses approximately 1,734 application changed lines at 15/min
+and 993 test/doc changed lines at 30/min, plus ownership review; conservatively
+rounded down. No separate entry is added for the inline review.
