@@ -2,6 +2,10 @@
 
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { useTranslations } from 'next-intl';
+import {
+  LoadingPlaceholder,
+  Skeleton,
+} from '@/components/ui/LoadingPlaceholder';
 import { Button } from '@ui-sdk/react/button';
 import { sessionGeneration } from '@/auth/sessionState';
 import { useAuth } from '@/context/authContext';
@@ -83,6 +87,7 @@ function NotesReader({
   const t = useTranslations('profileNotes');
   const { requestSignIn } = useAuth();
   const [list, setList] = useState(opening);
+  const [attempt, setAttempt] = useState(0);
   const [older, setOlder] = useState(false);
   const [error, setError] = useState<'initial' | 'older' | null>(null);
   const [added, setAdded] = useState<{ id: number; count: number } | null>(
@@ -109,7 +114,8 @@ function NotesReader({
         : null;
     if (
       profileId !== null &&
-      (credentials === 'include' ||
+      (attempt > 0 ||
+        credentials === 'include' ||
         !opening ||
         (opening.nextCursor && target > opening.loadedPages))
     ) {
@@ -138,7 +144,7 @@ function NotesReader({
       request.current = null;
       busy.current = false;
     };
-  }, [credentials, opening, profileId]);
+  }, [credentials, opening, profileId, attempt]);
 
   useEffect(() => {
     if (added)
@@ -222,6 +228,11 @@ function NotesReader({
     }
   };
 
+  const retry = () => {
+    setError(null);
+    setList(null);
+    setAttempt((value) => value + 1);
+  };
   const usingPublicOpening = credentials === 'include' && list === opening;
   const checkingReader =
     usingPublicOpening && profileId !== null && error === null;
@@ -233,7 +244,15 @@ function NotesReader({
     t('showing', { shown: list.notes.length, total: list.filteredTotal });
   const olderHref = list ? `${path}?page=${list.loadedPages + 1}` : path;
   return (
-    <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+    <div
+      className={cx(
+        'grid min-w-0 gap-6',
+        !error &&
+          list &&
+          list.filteredTotal > 0 &&
+          'lg:grid-cols-[minmax(0,1fr)_300px]',
+      )}
+    >
       <section
         ref={root}
         aria-label={t('heading')}
@@ -251,17 +270,47 @@ function NotesReader({
             </Button>
           )}
         </div>
+        {reader === 'unchecked' && !checkingReader && (
+          <Button onClick={retry} className={olderControl}>
+            {t('tryAgain')}
+          </Button>
+        )}
         {error === 'initial' ? (
-          <p className="type-body-small">{t('loadFailed')}</p>
+          <div className="border-border-subtle bg-surface-raised rounded-large max-w-180 space-y-4 border p-6">
+            <h3 className="type-title-sm">{t('loadFailed')}</h3>
+            <p className="type-body-small text-text-secondary">
+              {t('loadReason')}
+            </p>
+            <Button onClick={retry} className={olderControl}>
+              {t('tryAgain')}
+            </Button>
+          </div>
         ) : null}
         {!list && profileId !== null && error === null ? (
-          <p className="type-body-small">{t('loading')}</p>
+          <LoadingPlaceholder label={t('loading')}>
+            {[1, 2, 3].map((id) => (
+              <div
+                key={id}
+                className="border-border-subtle rounded-large space-y-4 border p-6"
+              >
+                <Skeleton className="h-5 w-1/4" />
+                <Skeleton className="h-8 w-3/4" />
+                <Skeleton className="h-20 w-full" />
+              </div>
+            ))}
+          </LoadingPlaceholder>
         ) : null}
-        {((list && list.notes.length === 0) ||
-          (!list && profileId === null)) && (
-          <p className="type-body-small text-text-secondary">{t('empty')}</p>
-        )}
-        {list && list.notes.length > 0 && (
+        {error !== 'initial' &&
+          ((list && list.notes.length === 0) ||
+            (!list && profileId === null)) && (
+            <div className="border-border-subtle bg-surface-raised rounded-large max-w-180 space-y-3 border p-6">
+              <h3 className="type-title-sm">{t('emptyTitle')}</h3>
+              <p className="type-body-small text-text-secondary wrap-anywhere">
+                {t('emptyBody', { name: author })}
+              </p>
+            </div>
+          )}
+        {error !== 'initial' && list && list.notes.length > 0 && (
           <NoteList
             entries={list.notes.map((note) => ({
               note,
@@ -292,7 +341,7 @@ function NotesReader({
           {added && t('added', { count: added.count })}
         </output>
       </section>
-      {list && list.filteredTotal > 0 && (
+      {error !== 'initial' && list && list.filteredTotal > 0 && (
         <NotesSideColumn numbers={list.numbers} />
       )}
     </div>

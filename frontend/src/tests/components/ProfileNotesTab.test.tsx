@@ -281,3 +281,77 @@ test('Back to a note that is no longer listed still restores the scroll position
   expect(window.history.state?.__1694ProfileNotesReturn).toBeUndefined();
   vi.unstubAllGlobals();
 });
+
+test('loading has placeholders, failure is isolated, retry recovers and empty does not reveal restricted notes', async () => {
+  controls.fetch
+    .mockRejectedValueOnce(new Error('offline'))
+    .mockResolvedValueOnce(notesPage(0, 0, null, 0));
+  render(
+    <NextIntlClientProvider
+      locale="en"
+      timeZone="UTC"
+      messages={{ profileNotes }}
+    >
+      <ProfileNotesTab
+        drepId="drep-test"
+        profileId={7}
+        author="Ada"
+        opening={null}
+      />
+    </NextIntlClientProvider>,
+  );
+  expect(screen.getByText('Loading notes…')).toBeVisible();
+  expect(document.querySelectorAll('[data-skeleton]').length).toBeGreaterThan(
+    0,
+  );
+  expect(
+    await screen.findByText(
+      'The notes service did not respond. The rest of this profile is not affected.',
+    ),
+  ).toBeVisible();
+  expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+  expect(await screen.findByText('No notes yet.')).toBeVisible();
+  expect(
+    screen.getByText(
+      'Ada has not published a note that you can read. Their votes and delegation changes are on the Timeline.',
+    ),
+  ).toBeVisible();
+  expect(controls.fetch).toHaveBeenCalledTimes(2);
+  expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
+  expect(screen.queryByText(/Coming soon/)).not.toBeInTheDocument();
+});
+
+test('a delegation check failure stays above the list and can be retried', async () => {
+  controls.generation = 1;
+  controls.fetch
+    .mockResolvedValueOnce({ ...notesPage(1, 1, null, 1), reader: 'unchecked' })
+    .mockResolvedValueOnce({
+      ...notesPage(1, 1, null, 1),
+      reader: 'delegator',
+    });
+  render(tab());
+  expect(
+    await screen.findByText(/We could not check your delegation/),
+  ).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+  expect(await screen.findByText(/You delegate to this DRep/)).toBeVisible();
+});
+
+test('titles retain their full accessible text while visually clamped and private cards have no interaction counts', () => {
+  const title = 'Long title '.repeat(30).trim();
+  const page = notesPage(1, 1, null, 1284);
+  render(
+    tab({ ...page, notes: [{ ...noteCard(1), title, sharing: 'myself' }] }),
+  );
+  expect(screen.getByRole('heading', { name: title })).toHaveClass(
+    'line-clamp-3',
+  );
+  expect(
+    screen.getByText(
+      'Only you can see this note, so nobody can respond to it.',
+    ),
+  ).toBeVisible();
+  expect(screen.queryByText('Heart:')).not.toBeInTheDocument();
+  expect(screen.getAllByText('Showing 1 of 1,284')[0]).toBeVisible();
+});
