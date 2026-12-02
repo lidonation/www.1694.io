@@ -1,25 +1,15 @@
 'use client';
 import { useSyncExternalStore } from 'react';
-import {
-  NextIntlClientProvider,
-  useMessages,
-  useLocale,
-  useTranslations,
-} from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { useAuth } from '@/context/authContext';
 import { Alert } from '@/components/ui/Alert';
 import { readNotePublishReceipt } from '@/lib/notePublishReceipt';
-import messages from '../../../../messages/note-composer.en.json';
+import { NoteComposerMessages } from './NoteComposerMessages';
 export function NotePublishBanner({ noteId }: { noteId: string }) {
-  const shared = useMessages();
-  const locale = useLocale();
   return (
-    <NextIntlClientProvider
-      locale={locale}
-      messages={{ ...shared, noteComposer: messages }}
-    >
+    <NoteComposerMessages>
       <PublishConfirmation noteId={noteId} />
-    </NextIntlClientProvider>
+    </NoteComposerMessages>
   );
 }
 function PublishConfirmation({ noteId }: { noteId: string }) {

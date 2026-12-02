@@ -3,14 +3,13 @@ import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { cipSourceSnapshot } from '../../ci/browser-archive.mjs';
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { createServer } from 'node:http';
 import { createServer as tcpServer } from 'node:net';
 import { createRequire } from 'node:module';
 import { setTimeout as delay } from 'node:timers/promises';
 const require = createRequire(import.meta.url);
-const { execFileSync } = await import('node:child_process');
 console.log(
   JSON.stringify({
     buildSha: execFileSync('git', ['rev-parse', 'HEAD'], {

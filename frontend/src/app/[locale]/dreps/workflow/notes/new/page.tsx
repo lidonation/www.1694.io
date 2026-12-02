@@ -1,24 +1,14 @@
 'use client';
 import { Suspense } from 'react';
-import {
-  NextIntlClientProvider,
-  useMessages,
-  useLocale,
-  useTranslations,
-} from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import NewNoteForm from '@/components/organisms/NewNoteForm';
-import messages from '../../../../../../../messages/note-composer.en.json';
+import { NoteComposerMessages } from '@/components/dreps/notes/NoteComposerMessages';
 export default function NewNotePage() {
-  const shared = useMessages();
-  const locale = useLocale();
   return (
-    <NextIntlClientProvider
-      locale={locale}
-      messages={{ ...shared, noteComposer: messages }}
-    >
+    <NoteComposerMessages>
       <WriteNotePage />
-    </NextIntlClientProvider>
+    </NoteComposerMessages>
   );
 }
 function WriteNotePage() {

@@ -1,10 +1,5 @@
 'use client';
-import {
-  NextIntlClientProvider,
-  useMessages,
-  useLocale,
-  useTranslations,
-} from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import { accountDestinations } from '@/components/layout/header.types';
 import { useAuth } from '@/context/authContext';
@@ -12,18 +7,13 @@ import { useWallet } from '@/context/globalContext';
 import { useProfileOwnership } from '@/hooks/useProfileOwnership';
 import { StatePanel } from '@/components/ui/StatePanel';
 import { NoteComposer } from '@/components/dreps/notes/NoteComposer';
-import messages from '../../../messages/note-composer.en.json';
+import { NoteComposerMessages } from '@/components/dreps/notes/NoteComposerMessages';
 
 export default function NewNoteForm() {
-  const shared = useMessages();
-  const locale = useLocale();
   return (
-    <NextIntlClientProvider
-      locale={locale}
-      messages={{ ...shared, noteComposer: messages }}
-    >
+    <NoteComposerMessages>
       <NoteEditorAccess />
-    </NextIntlClientProvider>
+    </NoteComposerMessages>
   );
 }
 function NoteEditorAccess() {
