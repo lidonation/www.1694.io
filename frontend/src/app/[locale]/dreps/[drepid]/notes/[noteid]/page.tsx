@@ -1,8 +1,7 @@
-import { NextIntlClientProvider } from 'next-intl';
-import { getMessages } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { isLocale } from '@/constants/locales';
 import { NoteDetail } from '@/components/dreps/notes/NoteDetail';
+import { ScopedMessagesProvider } from '@/components/providers/ScopedMessagesProvider';
 import {
   loadNoteDetailPage,
   noteDetailMetadata,
@@ -22,14 +21,9 @@ export default async function NoteDetailPage({ params }: Props) {
   const { locale, drepid, noteid } = await params;
   if (!isLocale(locale)) notFound();
   const result = await loadNoteDetailPage(drepid, noteid);
-  const shared = await getMessages({ locale });
   return (
-    <NextIntlClientProvider
-      locale={locale}
-      timeZone="UTC"
-      messages={{ ...shared, noteDetail, profileNotes }}
-    >
+    <ScopedMessagesProvider messages={{ noteDetail, profileNotes }}>
       <NoteDetail noteId={noteid} {...result} />
-    </NextIntlClientProvider>
+    </ScopedMessagesProvider>
   );
 }
