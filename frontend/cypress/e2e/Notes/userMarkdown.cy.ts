@@ -1,3 +1,5 @@
+import { headingViolations } from '../../support/headingHierarchy';
+
 const drep = 'drep1y2200we9c904un36tzaearntzzl63snffuul9qsk0te4utqfkke0w';
 const outside = 'https://markdown-image.example.invalid/chart.png';
 const reference = 'https://reference.example.invalid/report.pdf?edition=2';
@@ -65,11 +67,23 @@ it('renders stored notes and responses as safe source, with h4-h6 headings and n
       expect($bodies[1].textContent).to.contain(`![restricted](${legacy})`);
       expect($bodies[1].querySelector('strong')?.textContent).to.eq('Agreed.');
     });
+  cy.get('main').then(($main) =>
+    expect(headingViolations($main[0])).to.deep.eq([]),
+  );
   cy.get(`[data-user-content] a[href="${reference}"]`)
-    .should('have.attr', 'target', '_blank')
+    .should('have.attr', 'aria-label', 'Reference opens in a new tab')
+    .and('have.attr', 'target', '_blank')
     .and('have.attr', 'rel', 'noopener noreferrer nofollow ugc')
     .focus()
-    .should('be.focused');
+    .should('be.focused')
+    .should(($link) => {
+      const style = $link[0].ownerDocument.defaultView!.getComputedStyle(
+        $link[0],
+        '::after',
+      );
+      expect(style.display).to.eq('inline');
+      expect(style.content).to.contain(reference);
+    });
   cy.get('[data-user-content] a[href^="javascript:"]').should('not.exist');
   cy.window().its('__notesXss').should('not.exist');
   cy.get('@outsideImage.all').should('have.length', 0);
