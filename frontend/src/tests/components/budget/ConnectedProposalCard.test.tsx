@@ -11,7 +11,13 @@ import { renderUi } from '../ui/helpers';
 let authenticated = true;
 const hash = 'a'.repeat(56);
 let drep = hash;
-let data: any;
+let data: {
+  proposalId: string;
+  state: 'live' | 'final' | 'pending';
+  yes: { count: number; sharePercent: string | null };
+  no: { count: number; sharePercent: string | null };
+  responders: { drepId: string; vote: boolean; withdrawn?: boolean }[];
+};
 let fetching = false;
 let error = false;
 const useTally = vi.fn();

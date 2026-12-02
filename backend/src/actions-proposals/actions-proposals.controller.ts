@@ -72,6 +72,14 @@ export class ActionsProposalsController {
     response.send(file.csv);
   }
 
+  @Get('records/:id')
+  @Header('Cache-Control', 'public, max-age=60')
+  findSourceRecord(
+    @Param('id', new ZodValidationPipe(actionsProposalIdParam)) id: string,
+  ) {
+    return this.actionsProposalsService.findSourceRecord(id);
+  }
+
   @Get(':id')
   @Header('Cache-Control', 'public, max-age=60')
   findOne(

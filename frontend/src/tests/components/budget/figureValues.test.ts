@@ -62,3 +62,20 @@ test('zero checks are exact for every numeric kind and only numeric kinds qualif
   expect(isNumericFigure({ kind: 'quote', text: '0' })).toBe(false);
   expect(isNumericFigure({ kind: 'not-published' })).toBe(false);
 });
+
+test('numeric API ADA adaptation handles exponent notation and rounds only at the lovelace boundary', async () => {
+  const { adaSourceValue } = await import('@/components/budget/figureValues');
+  expect(adaSourceValue(0)).toEqual({ kind: 'ada', lovelace: '0' });
+  expect(adaSourceValue(0.000001)).toEqual({ kind: 'ada', lovelace: '1' });
+  expect(adaSourceValue(0.0000005)).toEqual({ kind: 'ada', lovelace: '1' });
+  expect(adaSourceValue(1e21)).toEqual({
+    kind: 'ada',
+    lovelace: '1000000000000000000000000000',
+  });
+  expect(adaSourceValue(277066.8)).toEqual({
+    kind: 'ada',
+    lovelace: '277066800000',
+  });
+  expect(() => adaSourceValue(Infinity)).toThrow('Invalid ADA');
+  expect(() => adaSourceValue(-1)).toThrow('Invalid ADA');
+});

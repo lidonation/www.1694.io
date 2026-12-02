@@ -18,6 +18,7 @@ import type {
 } from '@/lib/fundingGroups';
 import { useGetActionsProposalsQuery } from '@/hooks/useGetActionsProposalsQuery';
 import { ProposalDownloadButton } from '@/components/molecules/ProposalDownloadButton';
+import { useProposalCardTranslations } from '@/components/budget/useProposalCardTranslations';
 import { ProposalCardList } from '@/components/budget/ProposalCardList';
 import { ConnectedProposalCard } from '@/components/budget/ConnectedProposalCard';
 import { Field } from '@/components/ui/Field';
@@ -62,6 +63,7 @@ function correctionNotice(
 
 function ProposalsPage({ seed }: { seed?: ProposalFrameSeed } = {}) {
   const t = useFrameTranslations();
+  const cardT = useProposalCardTranslations();
   const params = useSearchParams();
   const router = useRouter();
   const query = Object.fromEntries(params.entries());
@@ -307,8 +309,8 @@ function ProposalsPage({ seed }: { seed?: ProposalFrameSeed } = {}) {
           !loading &&
           result &&
           (programme || Boolean(result.data.length)) && (
-            <section aria-label="Proposal records">
-              <h2 className="sr-only">Proposal records</h2>
+            <section aria-label={cardT('records')}>
+              <h2 className="sr-only">{cardT('records')}</h2>
               <ProposalCardList
                 group={result.group}
                 proposals={result.data}

@@ -42,40 +42,29 @@ export function ConnectedProposalCard({
     tally?.responders.find(
       (row) => !row.withdrawn && drepIdentity(row.drepId) === ownId,
     );
-  const poll: CardPoll | undefined = tally
-    ? {
-        state: tally.state,
-        yesShare: tally.yes.sharePercent,
-        noShare: tally.no.sharePercent,
-        responses: tally.yes.count + tally.no.count,
-        ...(ownId && !result.isFetching
-          ? {
-              ownResponse: own
-                ? own.vote
-                  ? ('yes' as const)
-                  : ('no' as const)
-                : null,
-            }
-          : {}),
-      }
-    : enabled && result.isError && proposal.poll
-      ? {
-          state: 'unavailable',
-          yesShare: null,
-          noShare: null,
-          responses: proposal.poll.responses,
-        }
-      : enabled &&
-          !pollProposalId &&
-          context.cycleState === 'closed' &&
-          proposal.poll
-        ? {
-            state: 'pending',
-            yesShare: null,
-            noShare: null,
-            responses: proposal.poll.responses,
-          }
-        : undefined;
+  let poll: CardPoll | undefined;
+  if (tally) {
+    poll = {
+      state: tally.state,
+      yesShare: tally.yes.sharePercent,
+      noShare: tally.no.sharePercent,
+      responses: tally.yes.count + tally.no.count,
+    };
+    if (ownId && !result.isFetching) {
+      poll.ownResponse = null;
+      if (own) poll.ownResponse = own.vote ? 'yes' : 'no';
+    }
+  } else if (enabled && proposal.poll) {
+    const unavailable = result.isError;
+    const unmappedClosed = !pollProposalId && context.cycleState === 'closed';
+    if (unavailable || unmappedClosed)
+      poll = {
+        state: unavailable ? 'unavailable' : 'pending',
+        yesShare: null,
+        noShare: null,
+        responses: proposal.poll.responses,
+      };
+  }
   return (
     <CycleProposalCard proposal={proposal} context={context} poll={poll} />
   );

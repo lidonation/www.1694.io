@@ -1,4 +1,5 @@
 'use client';
+import { SourceProposalRecord } from '@/components/budget/SourceProposalRecord';
 import BreadCrumbs from '@/components/molecules/BreadCrumbs';
 import { headerDestinations } from '@/components/layout/header.types';
 import { useGetActionProposalQuery } from '@/hooks/useGetActionProposalQuery';
@@ -17,10 +18,14 @@ import { useUserParticipationQuery } from '@/hooks/useUserCatalystParticipationQ
 
 function ProposalDetailPage() {
   const { id: proposalid, locale } = useParams();
+  const sourceId =
+    typeof proposalid === 'string' && !/^\d+$/.test(proposalid)
+      ? proposalid
+      : undefined;
   const { actionProposal, isActionProposalLoading, isActionProposalError } =
-    useGetActionProposalQuery(Number(proposalid));
+    useGetActionProposalQuery(sourceId ?? Number(proposalid));
   const { poll, isPollLoading, isPollError } = useGetActionProposalPollQuery(
-    Number(proposalid),
+    sourceId ? undefined : Number(proposalid),
   );
   const proposal = actionProposal?.data;
   const proposalName =
@@ -37,6 +42,15 @@ function ProposalDetailPage() {
     proposal?.attributes?.creator?.data?.attributes?.govtool_username || '';
   const { data: proposalMetrics, isLoading } =
     useUserParticipationQuery(username);
+
+  if (sourceId)
+    return (
+      <SourceProposalRecord
+        record={actionProposal?.record}
+        loading={isActionProposalLoading}
+        error={isActionProposalError}
+      />
+    );
 
   return (
     <Box>

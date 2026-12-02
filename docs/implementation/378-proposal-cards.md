@@ -37,8 +37,9 @@ retained regression/browser coverage; full review/verification and delivery.
 
 The live list uses CycleProposalCard, not the unused legacy ProposalCard. The legacy
 component and numeric off-chain detail page remain in their separate redesign work.
-Card destinations retain row IDs and group/cycle query context; the record-detail UI
-is separate work. Governance action availability remains governed by the existing
+Card destinations retain row IDs and group/cycle query context. A minimal read-only
+source record view exposes title, group, cycle and three funding facts; the full
+record-detail redesign remains separate work. Governance action availability remains governed by the existing
 shared feature flag, not switched on here. No funding data or poll snapshot is invented.
 The index does not contain the new cycle components; remote GitNexus is not this
 checkout. Direct import/caller and git-diff review supplement it, not a graph pass.
@@ -50,3 +51,23 @@ without a provider identity show pending shares with the held response count.
 A tally read failure is unavailable, not proof that the final snapshot is pending.
 CardPoll therefore has an explicit unavailable state. This uses the existing tally
 API; no direct GovTool read or credential is introduced in a card.
+
+## Navigation integration
+
+`GET /actions-proposals/records/:id` reads only the existing curated record service,
+returns 404 for absent records and never contacts the discussion provider. This
+keeps award and chain identifiers out of the numeric provider API. Numeric legacy
+requests and their concurrent document/record reads are unchanged. The frontend
+selects this explicit source-only read for nonnumeric route IDs. New source views
+validate their public fields, display no poll/write affordance, and retain group
+and cycle in the back link. This is a narrow card-navigation integration, not the
+full #384 identity/distribution/timeline design.
+
+## Verification scope
+
+Penpot read timed out; no fresh pixel-level parity sign-off is claimed. Written
+spec and local Chromium fixture checks cover card reflow, independent native
+links, contrast and source-record navigation, not live wallets or native assistive
+technology. Missing DAO recipient names/dates and absent poll imports are not
+invented. Non-English card translations remain #389; the supplemental English
+catalog follows the existing budget figures pattern.

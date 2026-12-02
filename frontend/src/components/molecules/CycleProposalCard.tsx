@@ -1,5 +1,6 @@
 'use client';
-import { useId } from 'react';
+import { useId, type ReactNode } from 'react';
+import { headerDestinations } from '@/components/layout/header.types';
 import { Link as ChainIcon, Unlink } from 'lucide-react';
 import {
   Progress,
@@ -17,6 +18,7 @@ import { useExternalLinks } from '@/hooks/useExternalLinks';
 import { Link } from '@/components/ui/Link';
 import { Badge } from '@/components/ui/Badge';
 import { AdaAmount, DateValue } from '@/components/formatting/Values';
+import { adaSourceValue } from '@/components/budget/figureValues';
 import { FigureStub } from '@/components/budget/FigureStub';
 import { FigureBySource } from '@/components/budget/FigureBySource';
 import { useProposalCardTranslations } from '@/components/budget/useProposalCardTranslations';
@@ -45,17 +47,6 @@ function Amount({ label, figure }: { label: string; figure: ProposalFigure }) {
     </div>
   );
 }
-function lovelace(value: number) {
-  // The list API is numeric ADA; stringify before scaling to avoid binary multiplication drift.
-  return value
-    .toLocaleString('en-US', {
-      useGrouping: false,
-      minimumFractionDigits: 6,
-      maximumFractionDigits: 6,
-    })
-    .replace('.', '')
-    .replace(/^0+(?=\d)/, '');
-}
 function AwardFigure({
   proposal,
   context,
@@ -79,14 +70,14 @@ function AwardFigure({
       chain={{
         id: 'chain',
         readAt: proposal.awarded.source.readAt,
-        value: { kind: 'ada', lovelace: lovelace(proposal.awarded.value) },
+        value: adaSourceValue(proposal.awarded.value),
       }}
       reports={[
         {
           id: 'group',
           label: report.source.name,
           readAt: report.source.readAt,
-          value: { kind: 'ada', lovelace: lovelace(report.value) },
+          value: adaSourceValue(report.value),
         },
       ]}
     />
@@ -102,98 +93,94 @@ function OnChainLine({
   const t = useProposalCardTranslations();
   const { governance } = useExternalLinks();
   const action = proposal.action;
-  const handoff = action ? governance(action.id, { single: true })[0] : null;
-  const line = action ? `${t('onChain')} · ${action.type}` : '';
-  return (
-    <div
-      data-testid="onchain-line"
-      className="type-body-small text-text-secondary gap-space-2 flex min-w-0 flex-col"
-    >
-      {action ? (
-        <>
-          <span className="gap-space-2 flex items-start">
-            <ChainIcon
-              aria-hidden="true"
-              data-chain-icon="linked"
-              size={16}
-              className="mt-1 shrink-0"
-            />
-            {handoff ? (
-              <ExternalLink
-                handoff={handoff}
-                label={
-                  handoff.external
-                    ? t('actionExternal', {
-                        line,
-                        destination: handoff.destination,
-                      })
-                    : t('actionInternal', { line, status: action.status })
-                }
-              />
-            ) : (
-              <span>
-                {line} · {action.status}
-              </span>
-            )}
-          </span>
-          <p>
-            {action.shortId} ·{' '}
-            {action.drepYesShare === null
-              ? t('drepUnknown')
-              : t('drepYes', { share: action.drepYesShare })}
-          </p>
-        </>
-      ) : proposal.kind === 'award' ? (
-        <>
-          <p className="gap-space-2 flex items-start">
-            <ChainIcon
-              aria-hidden="true"
-              data-chain-icon="linked"
-              size={16}
-              className="mt-1 shrink-0"
-            />
-            {t('lumpSum')}
-          </p>
-          <p>
-            {proposal.distributionDate ? (
-              <>
-                {t('distribution', {
-                  cycle: context.cycleLabel ?? proposal.cycle,
-                })}{' '}
-                <DateValue value={proposal.distributionDate} />.
-              </>
-            ) : (
-              t('distributionUnknown')
-            )}
-          </p>
-          {proposal.distributionTransaction && (
-            <ExplorerLink
-              kind="transaction"
-              id={proposal.distributionTransaction}
-              label={t('distributionLink')}
-            />
-          )}
-        </>
-      ) : (
-        <p className="gap-space-2 flex items-center">
-          <Unlink
+  let content: ReactNode;
+  if (action) {
+    const handoff = governance(action.id, { single: true })[0];
+    const line = `${t('onChain')} · ${action.type}`;
+    const label = handoff?.external
+      ? t('actionExternal', { line, destination: handoff.destination })
+      : t('actionInternal', { line, status: action.status });
+    content = (
+      <>
+        <span className="gap-space-2 flex items-center">
+          <ChainIcon
             aria-hidden="true"
-            data-chain-icon="unlinked"
+            data-chain-icon="linked"
             size={16}
             className="shrink-0"
           />
-          {t('notOnChain')}
+          {handoff ? (
+            <ExternalLink handoff={handoff} label={label} />
+          ) : (
+            <span>{label}</span>
+          )}
+        </span>
+        <p>
+          {action.shortId} ·{' '}
+          {action.drepYesShare === null
+            ? t('drepUnknown')
+            : t('drepYes', { share: action.drepYesShare })}
         </p>
-      )}
+      </>
+    );
+  } else if (proposal.kind === 'award') {
+    content = (
+      <>
+        <p className="gap-space-2 flex items-start">
+          <ChainIcon
+            aria-hidden="true"
+            data-chain-icon="linked"
+            size={16}
+            className="mt-1 shrink-0"
+          />
+          {t('lumpSum')}
+        </p>
+        <p>
+          {proposal.distributionDate ? (
+            <>
+              {t('distribution', {
+                cycle: context.cycleLabel ?? proposal.cycle,
+              })}{' '}
+              <DateValue value={proposal.distributionDate} />.
+            </>
+          ) : (
+            t('distributionUnknown')
+          )}
+        </p>
+        {proposal.distributionTransaction && (
+          <ExplorerLink
+            kind="transaction"
+            id={proposal.distributionTransaction}
+            label={t('distributionLink')}
+          />
+        )}
+      </>
+    );
+  } else {
+    content = (
+      <p className="gap-space-2 flex items-center">
+        <Unlink
+          aria-hidden="true"
+          data-chain-icon="unlinked"
+          size={16}
+          className="shrink-0"
+        />
+        {t('notOnChain')}
+      </p>
+    );
+  }
+  return (
+    <div
+      data-testid="onchain-line"
+      className="type-body-small text-text-secondary gap-space-2 flex min-w-0 flex-col [&_a]:min-h-11"
+    >
+      {content}
     </div>
   );
 }
 function Paid({ proposal }: { proposal: CycleProposal }) {
   const t = useProposalCardTranslations();
-  if (
-    proposal.action?.status.toLowerCase().replace(/[-_]/g, ' ') ===
-    'not ratified'
-  )
+  if ('value' in proposal.awarded && proposal.awarded.value === 0)
     return <p className="type-body-small">{t('nothingAwarded')}</p>;
   const { paid, awarded } = proposal;
   const known = 'value' in paid && 'value' in awarded;
@@ -232,15 +219,18 @@ function Poll({
     !finalPending &&
     poll.yesShare !== null &&
     poll.noShare !== null;
+  let responseLabel: 'notResponded' | 'respondedYes' | 'respondedNo' =
+    'notResponded';
+  if (poll.ownResponse === 'yes') responseLabel = 'respondedYes';
+  if (poll.ownResponse === 'no') responseLabel = 'respondedNo';
   return (
     <figure
       data-testid="poll-result"
       aria-label={t('pollName')}
       className="gap-space-2 flex flex-col"
     >
-      {finalPending ? (
-        <p>{t('pending')}</p>
-      ) : held ? (
+      {finalPending ? <p>{t('pending')}</p> : null}
+      {held ? (
         <>
           <svg
             viewBox="0 0 100 4"
@@ -268,9 +258,8 @@ function Poll({
             <span>{t('no', { share: poll.noShare! })}</span>
           </p>
         </>
-      ) : (
-        <p>{t('pollUnavailable')}</p>
-      )}
+      ) : null}
+      {!finalPending && !held && <p>{t('pollUnavailable')}</p>}
       <figcaption className="type-body-small text-text-secondary gap-space-1 flex flex-col">
         <span>{t('responses', { count: poll.responses })}</span>
         {held && <span>{t('knownPower')}</span>}
@@ -278,15 +267,7 @@ function Poll({
           <span>{t('pollOpen')}</span>
         )}
         {poll.ownResponse !== undefined && !finalPending && (
-          <span>
-            {t(
-              poll.ownResponse === null
-                ? 'notResponded'
-                : poll.ownResponse === 'yes'
-                  ? 'respondedYes'
-                  : 'respondedNo',
-            )}
-          </span>
+          <span>{t(responseLabel)}</span>
         )}
       </figcaption>
     </figure>
@@ -304,7 +285,7 @@ export function CycleProposalCard({
   const t = useProposalCardTranslations();
   const titleId = useId();
   const address = proposal.recipientAddress;
-  const href = `/cardano-governance-proposals/${encodeURIComponent(proposal.id)}?${new URLSearchParams({ group: proposal.group, cycle: proposal.cycle })}`;
+  const href = `${headerDestinations.offChain}/${encodeURIComponent(proposal.id)}?${new URLSearchParams({ group: proposal.group, cycle: proposal.cycle })}`;
   return (
     <article
       aria-labelledby={titleId}

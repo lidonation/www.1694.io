@@ -21,7 +21,7 @@ export function ProposalCardList({
   renderCard?: (proposal: CycleProposal) => ReactNode;
 }) {
   const t = useProposalCardTranslations();
-  if (group === 'alphagrowth' || proposals[0]?.kind === 'programme')
+  if (group === 'alphagrowth' || proposals[0]?.group === 'alphagrowth')
     return (
       <article
         aria-label={t('programme')}

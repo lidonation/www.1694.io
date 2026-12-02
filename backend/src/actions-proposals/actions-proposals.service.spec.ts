@@ -618,3 +618,25 @@ describe('proposal detail legacy source compatibility (#372)', () => {
     expect(http.get).not.toHaveBeenCalled();
   });
 });
+
+test('#378 reads a curated award directly without making a discussion-provider request', async () => {
+  const http = { get: vi.fn() };
+  const records = {
+    findOne: vi.fn().mockResolvedValue({ id: 'award-1', kind: 'award' }),
+  };
+  const service = new ActionsProposalsService(
+    { get: () => 'http://pdf' } as never,
+    http as never,
+    undefined,
+    undefined,
+    records as never,
+  );
+  expect(await service.findSourceRecord('award-1')).toEqual({
+    record: { id: 'award-1', kind: 'award' },
+  });
+  expect(http.get).not.toHaveBeenCalled();
+  records.findOne.mockResolvedValue(null);
+  await expect(service.findSourceRecord('missing')).rejects.toBeInstanceOf(
+    NotFoundException,
+  );
+});

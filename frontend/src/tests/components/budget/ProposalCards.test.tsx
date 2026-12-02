@@ -86,6 +86,7 @@ function card(
 test('row status words, h3 title, omitted unknown vendor and one named proposal destination', () => {
   const { container } = card();
   expect(screen.getByText(row.status.label)).toBeVisible();
+  expect(screen.queryByText('Not on chain')).toBeNull();
   expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent(
     row.title,
   );
@@ -170,7 +171,11 @@ test('unpublished is a stub, not zero; non-ratified is explicit', () => {
   expect(screen.getByText('Not published')).toBeVisible();
   expect(screen.queryByRole('progressbar')).toBeNull();
   first.unmount();
-  card({ ...row, action: { ...row.action!, status: 'Not ratified' } });
+  card({
+    ...row,
+    awarded: figure(0),
+    action: { ...row.action!, status: 'expired' },
+  });
   expect(screen.getByText('Nothing was awarded')).toBeVisible();
   expect(screen.queryByRole('progressbar')).toBeNull();
 });
@@ -325,3 +330,12 @@ test.each(['proposal', 'award', 'programme'] as const)(
     await expectNoAxeViolations(container);
   },
 );
+
+test('an award with no imported distribution date says so without inventing a date', () => {
+  card(
+    { ...row, kind: 'award', action: null },
+    { ...context, mechanism: 'dao-member-vote' },
+  );
+  expect(screen.getByText('Distribution date not imported.')).toBeVisible();
+  expect(screen.queryByText('Not on chain')).toBeNull();
+});

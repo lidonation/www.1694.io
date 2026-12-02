@@ -34,5 +34,10 @@
   "noAwardReport": "The group publishes no figure for a single award, so each card shows one figure.",
   "noAlphaAwards": "AlphaGrowth has published no awards.",
   "programme": "Programme",
-  "programmeUnavailable": "Programme record not imported."
+  "programmeUnavailable": "Programme record not imported.",
+  "records": "Proposal records",
+  "backToProposals": "Back to proposals",
+  "loadingProposal": "Loading proposal…",
+  "proposalUnavailable": "This proposal record could not be loaded.",
+  "proposalRecord": "Proposal record"
 }

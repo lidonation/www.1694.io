@@ -22,7 +22,7 @@ const amount = (value: number) => ({
   note: 'Sample verification data',
 });
 const base: CycleProposal = {
-  id: '123',
+  id: 'a'.repeat(64) + '#0',
   kind: 'proposal',
   group: 'intersect',
   cycle: 'sample',
@@ -84,7 +84,7 @@ const award: CycleProposal = {
 };
 export default function ProposalCardsVerification() {
   return (
-    <main className="space-y-space-6 p-space-4">
+    <div className="space-y-space-6 p-space-4">
       <h1 className="type-title-lg">
         Proposal card verification — sample data, not live records
       </h1>
@@ -140,6 +140,7 @@ export default function ProposalCardsVerification() {
               proposal={{
                 ...base,
                 id: 'not-ratified',
+                awarded: amount(0),
                 title: 'Not ratified proposal',
                 action: { ...base.action!, status: 'Not ratified' },
               }}
@@ -190,6 +191,6 @@ export default function ProposalCardsVerification() {
           />
         </section>
       ))}
-    </main>
+    </div>
   );
 }
