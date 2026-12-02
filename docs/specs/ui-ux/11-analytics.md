@@ -1,23 +1,23 @@
 # 11 — Analytics
 
-Design specification for [#272](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/272). **Design only.** No route, endpoint, query, chart code or translation file is implemented by this document.
+Design specification for [#272](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/272) and, for the Governance actions, Voting bodies and Delegation tabs, [#489](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/489). **Design only.** No route, endpoint, query, chart code or translation file is implemented by this document.
 
 | | |
 | --- | --- |
-| Ticket | [#272](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/272) |
-| Status | Drawn; the choices of section 15 were approved by Darlington on 2 December 2026. The frame, the Treasury tab and the DReps tab are drawn; Governance actions, Voting bodies and Delegation have their chart lists and data requirements here and are not drawn (section 7). Translations are unreviewed drafts. No accessibility conformance and no implementation is claimed |
+| Ticket | [#272](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/272) (the frame, Treasury, DReps); [#489](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/489) (Governance actions, Voting bodies, Delegation) |
+| Status | Drawn; the choices of section 15 were approved by Darlington on 2 December 2026. All five tabs are drawn. The Governance actions, Voting bodies and Delegation tabs were drawn on 2 December 2026 in [#489](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/489) (section 7) and **approved by Darlington the same day** (section 15, items 12 to 16). Translations are unreviewed drafts. No accessibility conformance and no implementation is claimed |
 | Code baseline | `release/2.0.0` at `46ce5d92`, read 2 December 2026 |
 | Governing references | [Brief](01-redesign-brief.md), [shell, tokens and home](03-design-system-and-shell.md) (sections 2.4, 5 and 6.3), [directory figures](05-drep-discovery.md) (section 3.1), [tabs as routes](07-activity-and-governance.md) (section 3), [governance actions](14-governance-actions.md), [groups](15-mbos-and-groups.md) |
-| Design source | Penpot file `1694.io 2.0`, page **`27 Analytics`** ([open](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=fcecc0ac-8353-511a-a022-864ac5fe99ab&board-id=07d5a791-a537-5f7d-ae68-b38ef48233ee)), written at revisions 3090 to 3129: 130 boards, 51,272 objects. Prototype page `12`, revision 3130. The file was at revision 3089 before this ticket |
-| Chain figures on the boards | Read from Koios on 2 December 2026, epoch 671: treasury, reserves, fees and deposits per epoch (`totals`), registered DReps and their voting power per epoch (`drep_epoch_summary`), treasury withdrawal actions (`proposal_list`). Every other series on the boards is sample data and carries a "Sample data" badge on the board; the badge is not part of the page |
+| Design source | Penpot file `1694.io 2.0`, page **`27 Analytics`** ([open](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=fcecc0ac-8353-511a-a022-864ac5fe99ab&board-id=07d5a791-a537-5f7d-ae68-b38ef48233ee)), written at revisions 3090 to 3129: 130 boards, 51,272 objects. Prototype page `12`, revision 3130. The file was at revision 3089 before this ticket. [#489](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/489) added 150 boards (59,087 objects) to the same page at revisions 3132 to 3176 and three boards to page `12` at revision 3177; the page now holds 280 boards. On Darlington's approval, 62 boards of #272 were redrawn in place at revisions 3178 to 3239 and the prototype's DReps board at 3240 (section 14.6) |
+| Chain figures on the boards | Read from Koios on 2 December 2026, epoch 671: treasury, reserves, fees and deposits per epoch (`totals`), registered DReps and their voting power per epoch (`drep_epoch_summary`), treasury withdrawal actions (`proposal_list`), and since revision 3178 the voting power on the two automatic options (`drep_voting_power_history`), so the DReps tab's Voting power card is real. Every other series on the boards is sample data and carries a "Sample data" badge on the board; the badge is not part of the page. For [#489](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/489), read from Koios the same day: every governance action with its type and the epochs it was submitted, ratified, enacted, expired or dropped (`proposal_list`, 166 actions), the votes on each (`proposal_voting_summary`), staked ada per epoch (`epoch_info.active_stake`), the voting power on the two automatic options per epoch (`drep_voting_power_history`) and the committee's term ends and threshold (`committee_info`). Sample on those boards: committee members' names and the seat history, delegation events, delegators and the size bands |
 
 ## 1. Job, scope and boundaries
 
 A visitor arrives from **View analytics** on the home page, or from Analytics in the header, the mobile menu or the footer. They want to see how the treasury, the DReps and governance have changed from epoch to epoch, and to be able to check each number: what it counts, its unit, where it comes from and how fresh it is. No wallet is needed and nothing on the page can be changed by the reader except the period and the view.
 
-In scope: the frame of the page (header, tab row, period, chart-or-table switch, key figures, the anatomy of a chart card and of its table, definitions, every state), the Treasury tab and the DReps tab in full, and the chart list with its data requirement for the three tabs that are not drawn.
+In scope: the frame of the page (header, tab row, period, chart-or-table switch, key figures, the anatomy of a chart card and of its table, definitions, every state), and the five tabs in full: Treasury and DReps (#272), Governance actions, Voting bodies and Delegation (#489, section 7).
 
-Out of scope: application code; the three remaining tabs as drawings (one further design ticket, section 13); per-DRep rankings, which stay in the directory ([spec 05](05-drep-discovery.md)); budget proposals and off-chain funding, which have their own pages ([spec 09](09-budget-proposals.md), [spec 15](15-mbos-and-groups.md)) and are reached from "Withdrawals by group"; downloads and embeds (not asked for; section 15, item 6).
+Out of scope: application code; per-DRep rankings, which stay in the directory ([spec 05](05-drep-discovery.md)); budget proposals and off-chain funding, which have their own pages ([spec 09](09-budget-proposals.md), [spec 15](15-mbos-and-groups.md)) and are reached from "Withdrawals by group"; downloads and embeds (not asked for; section 15, item 6).
 
 ## 2. Routes and what the address carries
 
@@ -27,9 +27,9 @@ Each tab is its own page, as on a profile ([spec 07, section 3](07-activity-and-
 | --- | --- | --- |
 | Treasury | `/analytics` | Yes |
 | DReps | `/analytics/dreps` | Yes |
-| Governance actions | `/analytics/governance-actions` | No, section 7 |
-| Voting bodies | `/analytics/voting-bodies` | No, section 7 |
-| Delegation | `/analytics/delegation` | No, section 7 |
+| Governance actions | `/analytics/governance-actions` | Yes, section 7 |
+| Voting bodies | `/analytics/voting-bodies` | Yes, section 7 |
+| Delegation | `/analytics/delegation` | Yes, section 7 |
 
 Browser title: "Treasury · Analytics · 1694.io", and so on for each tab.
 
@@ -115,7 +115,7 @@ The same figures, newest epoch first, full figures, right-aligned in `Source Cod
 
 ### 4.5 A wide time series on a phone
 
-The whole period stays on the screen at 375 px; nothing scrolls sideways. A line keeps every epoch, since a line needs no width per point. **Bars are grouped six epochs to a bar** (30 days) and the unit line says so; the table still lists every epoch. Three epoch labels show. The reading panel takes the top of the chart.
+The whole period stays on the screen at 375 px; nothing scrolls sideways. A line keeps every epoch, since a line needs no width per point. **Bars are grouped six epochs to a bar** (30 days) and the unit line says so; **the scale is then the scale of the bars drawn**, not of single epochs; the table still lists every epoch. Three epoch labels show. The reading panel takes the top of the chart.
 
 ## 5. Treasury tab (`/analytics`)
 
@@ -168,15 +168,93 @@ The five figures of the directory ([spec 05, section 3.1](05-drep-discovery.md#3
 | 4 | Addresses delegating to DReps | Line | Distinct stake addresses delegating to a DRep at the start of each epoch | Local `drep_delegators` is the present state only. **The history is new data** | Current count only | The epoch the history starts being kept; earlier epochs show "Not on record before epoch N" in the chart |
 | 5 | DRep turnout per governance action | One mark per closed action at its closing epoch, 0 to 100%, and a line for the average of the last 6 epochs | The share of active DRep voting power that voted. **Derived** | Local `proposal_votes.voting_power_lovelace` against active voting power | The 6-epoch average only (`ceb622fe9`) | Epoch 508 |
 
-## 7. The three tabs that are not drawn
+## 7. Governance actions, Voting bodies and Delegation tabs
 
-The chart lists are fixed here so the data work can be ticketed. They are drawn in the further design ticket of section 13, on this frame, with no new part.
+Designed in [#489](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/489). The three tabs stand on the frame of section 3, the chart card of section 3.3, the chart rules of section 4 and the states of section 9, all unchanged. Section 7.4 lists the five places where these tabs ask more of those parts than Treasury and DReps did, and why. The seven types of action are always listed in the order of the type badges in [spec 14, section 4.2](14-governance-actions.md): Treasury withdrawal, Parameter change, Hard fork, Committee update, New constitution, No confidence, Info action.
 
-| Tab | Charts | Source | Served today | On record from |
-| --- | --- | --- | --- | --- |
-| Governance actions | Actions submitted per epoch by type · outcomes by type (enacted, expired, dropped, live) · the number live over time · epochs from submission to ratification and to enactment · deposits locked | Local `proposals`, `proposal_votes`, `governance_epochs` | The list and per-action figures; no totals or series | Epoch 507 |
-| Voting bodies | For each type of action, how DReps, the Constitutional Committee and stake pools voted and what share of each body took part, showing only the bodies that vote on that type ([spec 07, section 7.2](07-activity-and-governance.md)) · committee seats, term ends and size against the minimum | `voter_role` on `proposal_votes`; committee from local `committee_epoch_states` and `committee_epoch_members`; pool voting power from `governance_stake_epochs` (body `spo`) or Koios `pool_voting_power_history` | Per-action tallies only | Votes from epoch 507; pool voting power in Koios from epoch 209 |
-| Delegation | Ada with a governance delegation against ada without, per epoch · delegations and changes of DRep per epoch, by count and by ada · delegators per epoch · delegations by size, with the band under ₳ 500 that Pulse groups ([#273](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/273)) as its own band | Delegation events in local `drep_timeline_event`; `drep_epoch_stake`. Total staked ada per epoch is not stored | Nothing | Epoch 508; total staked ada needs a new series |
+### 7.1 Governance actions tab (`/analytics/governance-actions`)
+
+Key figures: **Submitted in the period** (and the count since governance began), **In voting now** (and how many of them are treasury withdrawals), **Enacted in the period** (of the number whose voting closed), **Median time to enactment** (in epochs, with the days and the number of actions).
+
+| # | Card | Kind | What it shows | Source | On record from |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Actions submitted, by type | Bars, **one row per type** on one epoch axis, full width | For each of the seven types: its count in the period beside its name, and a bar per epoch. Every row has the same scale. A type with none keeps its row and reads 0 | Local `proposals` by submission epoch ([UI Build 12.10](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/485)) | Epoch 507 |
+| 2 | Outcomes by type | One stacked bar and one line of figures per type | The actions **submitted in the period**, as they stood at the last epoch: enacted, expired, dropped, live. The figures are written under each bar ("31 enacted · 32 expired · 4 live"), so the bar is decoration. A type with none reads "None submitted" | The same, with the status of [UI Build 11.1](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/412) | Epoch 507 |
+| 3 | Time to ratification and enactment | One mark per enacted action at the epoch it was ratified, and a line at the median of the period. Under the chart, a row per type: the number enacted and "Median 7 epochs to ratification, 8 to enactment" | Epochs from submission to ratification. An info action reads "Cannot be enacted"; a type with none enacted reads "None enacted in the period" | The same | Epoch 507 |
+| 4 | Governance actions in voting | Line from zero, filled | The number in voting at the end of each epoch | The same | Epoch 507 |
+| 5 | Deposits locked | Line from zero, filled | Ada held in governance action deposits at the end of each epoch | db-sync `ada_pots`, the pot stored by [UI Build 12.1](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/476) | Epoch 507 |
+
+Definitions: Epoch, Governance action, Submitted, Ratified and enacted, Expired, Dropped, Live, Deposit.
+
+Rules that are particular to this tab:
+
+- **Seven types are told apart by position, not by colour.** The library has five series marks (section 4.2), so seven types cannot share one plot. Each type has its own labelled row and every row is drawn in the first series colour. No chart on the three tabs puts more than five series in one plot.
+- **"Live" is in voting, or ratified and waiting to be enacted.** It is the fourth outcome beside enacted, expired and dropped.
+- **An info action cannot be enacted**, so every info action ends as expired. The sentence under Outcomes says so, and its row under Time reads "Cannot be enacted".
+- **Outcomes covers the actions submitted in the period**, so that it obeys the period like every other card. The count since governance began is in the first key figure.
+- **Enactment is not a second series.** Every action enacted so far was enacted one epoch after it was ratified (finding 7), so the chart plots the time to ratification and the sentence and the rows give the time to enactment.
+
+### 7.2 Voting bodies tab (`/analytics/voting-bodies`)
+
+Key figures: **Governance actions closed** (voting ended in the period), **DRep turnout**, **Stake pool turnout**, **Committee turnout**, each the average over the closed actions that body could vote on, with their number.
+
+| # | Card | Kind | What it shows | Source | On record from |
+| --- | --- | --- | --- | --- | --- |
+| 1 | How each body voted, by type | A grid from 1024 px: a row per type, a column per voting body. Below 1024 px a block per type, its bodies side by side at 768 px and one under the other at 375 px. Full width | For each body that votes on the type: "Yes 53.8% · No 23.3% · Abstain 22.9%", a decorative bar, and "Turnout 83.1%". **Derived** | `voter_role` and voting power on local `proposal_votes`; which bodies vote from the tally function of [UI Build 8.2](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/320) ([UI Build 12.11](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/486)) | Epoch 507 |
+| 2 | Share of each body that took part | Three small charts of marks, one per body, each from 0 to 100%, with a line at the average of the period. Full width | One mark per closed action at the epoch its voting closed: the share of the body that voted. **Derived** | The same | Epoch 507 |
+| 3 | Committee seats against the minimum | A figure ("7 members", "minimum 7"), a bar with the minimum marked, the sentence "A decision of the committee needs 2 of every 3 seated members to vote Yes.", and a stepped line of seated members against the minimum | Seated members at the start of each epoch | Local `committee_epoch_states` | Epoch 507 |
+| 4 | When committee terms end | A list, the same in both views | Each seated member: name, shortened cold credential, the epoch and date the term ends, and the epochs left. Soonest first | Local `committee_epoch_members` | Epoch 507 |
+
+Definitions: Epoch, Voting body, Closed action, Share of the votes cast, Turnout, Minimum size, Term.
+
+Rules that are particular to this tab:
+
+- **Cards 1 and 2 both take the full width**; section 3 gives the full width to the first card only. The grid needs it from 1024 px, and three charts on one epoch axis read best at full width.
+- **All types at once; no type selector.** The point of the tab is the comparison across types and bodies, which a selector would hide, and a selector would add a third thing to the address. Seven rows of three cells fit one card. If a later version adds a per-type history it can take `?type=`; nothing here needs it.
+- **A body that does not vote on a type is named in words and has no bar and no figure**: "Stake pools do not vote on this type.", "The Constitutional Committee does not vote on this type." It is never drawn as zero ([spec 07, section 7.2](07-activity-and-governance.md)). On a parameter change stake pools vote only when a security parameter is touched: the cell then reads "Turnout 51.9% · voted on 2 of 6", and when none of the period's actions touched one, "Stake pools vote only when a security parameter is touched; none was."
+- **A type with no closed action in the period** has its row and the sentence "No action of this type closed in the period."
+- **Shares are of the votes cast, and this differs from the tally on an action's page.** There a vote not cast counts as No, because that is how the ledger ratifies ([spec 07, section 7.2](07-activity-and-governance.md)). Here the question is how the body voted when it voted, so a vote not cast is in turnout and nowhere else. The definition "Share of the votes cast" says this in the page. DReps and stake pools are measured by voting power, the committee by seated members; the card says which under each body's name.
+- **An average is the average of the actions**, not a total of voting power over all of them: each closed action counts once.
+- **Turnout** is the share of the body that voted on an action: active DRep voting power, stake pool voting power, or seated committee members.
+- **Yes, No and Abstain** are the first, second and fourth series (circle, square, triangle); the figures are written before each bar.
+
+### 7.3 Delegation tab (`/analytics/delegation`)
+
+Key figures: **Staked ada with a governance delegation** (a share, with the two amounts), **Delegators** (and the change over the period), **Changed DRep in the period** (and the ada that moved with them), **Delegations under ₳ 500** (their share of delegators, and of the ada delegated to DReps).
+
+| # | Card | Kind | What it shows | Source | On record from |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Ada with a governance delegation | Stacked bands, full width | Staked ada at the start of each epoch in three parts: delegated to a DRep, on an automatic option, with no governance delegation | db-sync `epoch_stake` and the snapshots of [UI Build 12.3](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/478) ([UI Build 12.12](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/487)) | Epoch 508 |
+| 2 | Delegations and changes of DRep | Two bar charts, By number of addresses and By ada, each stacked: first delegations, changes of DRep, delegations removed | Per epoch | Local `drep_timeline_event` | Epoch 508 |
+| 3 | Delegations by size | A row per band with two figures and two bars: the band's share of delegators and its share of the ada delegated to DReps, at the last epoch | The five bands below | The delegator history of UI Build 12.3 | The epoch that history starts |
+| 4 | Delegators | Line | Distinct stake addresses delegating to a DRep at the start of each epoch | The same series as card 4 of the DReps tab | The epoch that history starts |
+| 5 | Delegators by size of delegation | Stacked bands, five series | The number of delegators in each band at the start of each epoch | The same | The epoch that history starts |
+
+**The size bands.** Under ₳ 500 · ₳ 500 to ₳ 10K · ₳ 10K to ₳ 100K · ₳ 100K to ₳ 1M · ₳ 1M and more. Each band includes its lower edge and stops short of its upper edge. The first edge is the one Pulse groups by ([#273](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/273)); the others are powers of ten, which need no explaining; five bands is the number of series marks, so the bands can share one plot.
+
+Definitions: Epoch, Governance delegation, Automatic option, Staked ada, Delegator, First delegation, change and removal, Size bands.
+
+Rules that are particular to this tab:
+
+- **Three parts, not two.** Ada on always abstain or always no confidence has a governance delegation but no DRep votes with it; at epoch 671 it is nearly twice the ada delegated to DReps (finding 9). Drawn as one part "with" it would hide that.
+- **A change of DRep is counted once**, not as a removal and a first delegation.
+- **The delegator series is the DReps tab's**, served once; before the epoch its history starts the charts show "Not on record before epoch N".
+
+### 7.4 What these tabs ask of the frame that Treasury and DReps did not
+
+No chart kind, colour, text style or library part is new. Five things are used in a way the first two tabs did not need:
+
+| # | What | Where | Why |
+| --- | --- | --- | --- |
+| 1 | **A card of rows on one epoch axis**: bars of the bars kind, one row per series, a shared axis under the last row, the same scale in every row | Actions submitted, by type | Seven series against five marks (7.1). On a phone each bar is six epochs, as section 4.5 |
+| 2 | **Figures above a chart or rows under it, inside one card** | Committee seats against the minimum; Time to ratification and enactment | The figure and the series, or the chart and its per-type medians, are one answer; two cards would split it |
+| 3 | **A table whose rows are not epochs**, and **a table too wide for its card** | Outcomes by type, How each body voted, Delegations by size; Share of each body that took part lists actions | In the table view such a card is a real table of its own rows (type, body, band, action). Where the columns do not fit the card at any width, the table becomes one block per row, as section 4.4 does on a phone. No column heading is cut short |
+| 4 | **On a phone the scale of grouped bars is the scale of the bars drawn**, six epochs each | Delegations and changes of DRep | The first two tabs were drawn with the scale of single epochs; it is now the rule for every bar chart (section 4.5) and the Treasury phone boards are redrawn (finding 12) |
+| 5 | **The "Last update" label stands above a short chart**, not inside it | The three small charts of Share of each body that took part, stale state | Inside a chart 100 px tall the label lay on the average line |
+
+**Reading a value** (section 4.3) works as on the first two tabs and is not drawn again. On Actions submitted, by type the reading line crosses all seven rows and the panel lists the types with a count above zero in that epoch; on the three small charts of turnout the panel names the actions that closed in that epoch with each body's turnout.
+
+**Legends.** A card whose bars are explained by figures written beside them (Outcomes by type, How each body voted, Delegations by size) still carries a legend in the chart view, and none in the table view.
 
 ## 8. Findings from reading the data
 
@@ -185,10 +263,17 @@ The chart lists are fixed here so the data work can be ticketed. They are drawn 
 3. **"From fees" is small.** At a growth rate of 0.2 the fees part is about ₳ 8K an epoch against about ₳ 3.6M from the reserves, so its bar is a hairline. It is kept because it is true and the table shows the figure; the sentence under the chart says "nearly all of it from the reserves".
 4. **The amount per withdrawal action is held** in `proposal_withdrawals.amount_lovelace`, which closes the ticket's "(check: builder, where the amount is held)".
 5. **The current treasury balance already reads Koios** (`KOIOS_TREASURY_URL`), which is the choice [#261](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/261) left open. The history can read the same source.
+6. **No motion of no confidence has been submitted on mainnet** (166 actions to 2 December 2026: 111 treasury withdrawals, 36 info actions, 9 parameter changes, 4 committee updates, 4 new constitutions, 2 hard forks). The tabs therefore draw a type with no actions as a matter of course: a row that reads 0, "None submitted", "No action of this type closed in the period".
+7. **Every action enacted so far (81) was enacted exactly one epoch after it was ratified.** Time to enactment is time to ratification plus one, so the chart plots one and states the other (section 7.1). If the ledger ever delays an enactment the sentence must be generated from the data, not fixed.
+8. **Deposits locked are not 100,000 ada times the number in voting.** At the end of epoch 671 the pot held ₳ 500,000 with four actions in voting: a deposit stays locked until the epoch after its action ends. The two charts have the same shape and are not the same series; [UI Build 12.10](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/485) is right to take deposits from the pot and not from the count.
+9. **The voting power on the two automatic options is in Koios per epoch** (`drep_voting_power_history` for `drep_always_abstain` and `drep_always_no_confidence`): ₳ 10.52B and ₳ 0.13B at epoch 671, against ₳ 5.45B delegated to DReps. The DReps tab's Voting power card (section 6, card 1) was drawn in #272 with a sample split of about ₳ 4.2B on always abstain. **Redrawn on the real series** on Darlington's approval of 2 December 2026 (section 14.6); the card no longer carries a Sample data badge, and it agrees with the first card of the Delegation tab.
+10. **Voting power is not a part of staked ada.** A stake address can delegate its vote without delegating to a pool, and voting power counts rewards. "No governance delegation" must be counted address by address; on the boards it is staked ada less the delegated total, which is close and not exact. [UI Build 12.12](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/487) needs this said.
+11. **Stake pool turnout is low and uneven**: an average of 18.8% over the 20 actions pools could vote on in the period, from 0.1% to 60.2%, and 7.5% on info actions, against 81.5% for DReps and 87.7% for the committee. One chart of three series on one scale would bury it; three small charts keep each body readable (section 7.2).
+12. **A defect on the #272 phone boards, found here.** On `Treasury — 375` the "In" chart of Money in and out set its scale from single epochs while each bar is six epochs, so the two donation bars rose out of the chart. **Fixed** on Darlington's approval of 2 December 2026: the rule of section 4.5 now holds for every bar chart, and the Treasury phone boards are redrawn (section 14.6).
 
 ## 9. States
 
-Each state is drawn at 375, 768 and 1280 px in light and dark. They agree with the Governance Outlook ([spec 03, section 5](03-design-system-and-shell.md#5-home)): the same source badge, the same stale badge and rule, the same "Try again".
+Each state is drawn at 375, 768 and 1280 px in light and dark; for the three tabs of [#489](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/489) the five states they have boards for (default, tables, loading, stale, one source down) are also drawn at 1536 px. They agree with the Governance Outlook ([spec 03, section 5](03-design-system-and-shell.md#5-home)): the same source badge, the same stale badge and rule, the same "Try again".
 
 | State | Board family | What changes |
 | --- | --- | --- |
@@ -206,6 +291,18 @@ Each state is drawn at 375, 768 and 1280 px in light and dark. They agree with t
 | Two tabs built | `Treasury: two tabs built` | Section 2 |
 | Section select open | `Treasury: section select open` (375 px only) | Section 3 |
 
+The Governance actions, Voting bodies and Delegation tabs take every state above from the frame. Five are drawn for each of them, with these board families:
+
+| State | Board families | What is particular |
+| --- | --- | --- |
+| Default | `Governance actions`, `Voting bodies`, `Delegation` | Section 7 |
+| Tables | `…: as tables` | Section 7.4, row 3 |
+| Loading | `…: loading` | As Treasury |
+| Stale | `…: stale data` | Every chart, row of bars and figure stops at epoch 668. Outcomes and the committee's terms are stated as they stood at that epoch |
+| One source down | `…: one source down` | Governance actions: the deposit figures per epoch, so Deposits locked shows the panel and nothing else changes. Voting bodies: stake pool voting power per epoch, so both charts that use it show the panel and Stake pool turnout reads "—"; the committee's two cards are complete. Delegation: staked ada per epoch (db-sync), so Ada with a governance delegation shows the panel and its key figure reads "—" |
+
+Not drawn for these three tabs, because the frame's boards already show them and nothing in them depends on the tab: could not load, the period menu and its two states, a definition open, period dropped from the address, section select open, and reading a value (described in section 7.4). A period before the data begins is the DReps board's state with the tab's own first epoch.
+
 Not applicable, with the reason: **empty** in the sense of "no records at all" (the treasury series exist on every network from its first epoch; the nearest case is the period before the data, above); **permission variants** (the page is the same for a visitor, a connected holder and a DRep); **success** (nothing is submitted).
 
 ## 10. Widths
@@ -218,12 +315,12 @@ Not applicable, with the reason: **empty** in the sense of "no records at all" (
 
 ### 10.1 At 1536 px
 
-The 1280 px layout is not stretched. **The extra width is a side column** of 320 px at the right, beside the key figures and the charts: "On this tab", the charts of the tab as links that move focus to each card, and "About these figures", which says what Derived and Curated mean. The charts keep two to a row in the remaining 1,096 px, so a half-width chart is 536 px wide against 588 px at 1280 px and no chart is drawn wider than at 1280 px except the first. The side column follows the charts in the document, so reading order is the charts first. Definitions stand in three columns; no line of running text is longer than at 1280 px. Drawn: `Treasury — 1536` and `DReps — 1536`, light and dark. Other states and the languages take the same layout.
+The 1280 px layout is not stretched. **The extra width is a side column** of 320 px at the right, beside the key figures and the charts: "On this tab", the charts of the tab as links that move focus to each card, and "About these figures", which says what Derived and Curated mean. The charts keep two to a row in the remaining 1,096 px, so a half-width chart is 536 px wide against 588 px at 1280 px and no chart is drawn wider than at 1280 px except the first. The side column follows the charts in the document, so reading order is the charts first. Definitions stand in three columns; no line of running text is longer than at 1280 px. Drawn: `Treasury — 1536` and `DReps — 1536`, light and dark, and for Governance actions, Voting bodies and Delegation every one of their five states. The other states and the languages take the same layout. In the side column a chart's title is a link of one line; the titles of section 7 are written to fit it.
 
 ## 11. Themes, languages and accessibility
 
 - **Themes.** Every board is drawn in light and dark from the same roles; no chart colour is set by hand.
-- **Languages.** The default state of both tabs is drawn in German, Swahili, Vietnamese, Japanese and Simplified Chinese at 1280 and 375 px in light, and in Japanese at 1280 px in dark ([brief, section 7](01-redesign-brief.md#7-coverage-matrix)). Interface strings come from `frontend/messages/<locale>.json`. **The translations on the boards are unreviewed drafts** and go to the community reviewers with the other drafts. Epoch numbers, ada amounts and source names are not translated; dates follow the locale.
+- **Languages.** The default state of all five tabs is drawn in German, Swahili, Vietnamese, Japanese and Simplified Chinese at 1280 and 375 px in light, and, for Treasury and DReps, in Japanese at 1280 px in dark ([brief, section 7](01-redesign-brief.md#7-coverage-matrix)). Interface strings come from `frontend/messages/<locale>.json`. **The translations on the boards are unreviewed drafts** and go to the community reviewers with the other drafts. Epoch numbers, ada amounts and source names are not translated; dates follow the locale.
 - **Sentences are built from whole messages with placeholders**, never from fragments, because word order differs: the Japanese sentence for the Net Change Limit puts its two epoch counts in the other order.
 - **Accessibility expectations** (intended, not tested): the tab row is a `nav` of links; the chart is one tab stop with arrow-key reading (4.3); the sentence under each chart is its text alternative and is not hidden; the table view is reachable from the keyboard and is a real table; no information is in colour alone (4.2); text and marks meet 4.5:1 and 3:1 on their surfaces in both themes; every target is at least 44 px; nothing moves on its own, and the reading line follows the pointer without animation.
 
@@ -262,7 +359,24 @@ Filed on 2 December 2026 in To Do, at Darlington's instruction. The thirteen bui
 | 12 | [[UI Build 12.12] Add the delegation series for Analytics: ada with and without a governance delegation, delegations and changes of DRep per epoch, delegators, and delegations by size](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/487) | [UI/UX 22](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/489), [UI Build 12.3](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/478) |
 | 13 | [[UI Build 12.13] Add the Analytics parts to the Penpot library: the header with Analytics current, the chart card, the series marks, the view switch, the outlined badges and the five series colours](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/488) | – |
 | 14 | [UI/UX 22: Design the Governance actions, Voting bodies and Delegation tabs of Analytics](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/489) | [UI Build 12.10](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/485), [UI Build 12.11](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/486), [UI Build 12.12](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/487) |
+| 16 | [[UI Build 12.14] Build the Governance actions tab: actions submitted by type, outcomes, time to ratification and enactment, the number in voting and deposits locked](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/491) | [UI Build 12.10](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/485), [UI Build 12.4](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/479), [UI Build 12.5](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/480) |
+| 17 | [[UI Build 12.15] Build the Voting bodies tab: how DReps, stake pools and the committee voted by type of action, the share of each body that took part, committee seats and terms](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/492) | [UI Build 12.11](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/486), [UI Build 12.4](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/479), [UI Build 12.5](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/480), [UI Build 12.14](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/491) |
+| 18 | [[UI Build 12.16] Build the Delegation tab: ada with a governance delegation, delegations and changes of DRep, delegators, and delegations by size](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/493) | [UI Build 12.12](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/487), [UI Build 12.4](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/479), [UI Build 12.5](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/480), [UI Build 12.14](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/491) |
 | 15 | [UI/UX 23: Design naming the donor of a treasury donation, after they prove they control the wallet that paid it](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/490) | [UI Build 12.1](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/476), [UI Build 12.6](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/481) |
+
+### 13.1 Filed for #489
+
+Filed on 2 December 2026 in To Do, on Darlington's approval of the three tabs: rows 16 to 18 above. **The order to complete the Analytics tickets in, which is their order on the board**: UI Build 12.2 to 12.7, then the three data tickets 12.10, 12.11 and 12.12, then the three tabs 12.14, 12.15 and 12.16, then 12.8 (translation) and 12.9 (verification), which now cover five tabs and were moved after them, then 12.13. UI Build 12.14 comes before the other two tabs because it adds to the chart card what all three use (section 7.4, rows 1 to 3).
+
+Changed in existing tickets the same day:
+
+| Ticket | Change |
+| --- | --- |
+| [UI Build 12.10](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/485) | Outcomes are of the actions **submitted in the period**, as they stood at its last epoch. Time taken is served per enacted action with its ratification epoch, and the median per type over the actions enacted in the period. The key figures. Finding 8: the deposit pot is not the count in voting times the deposit |
+| [UI Build 12.11](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/486) | Per type and body: the **average over the closed actions** of the share of votes cast that were Yes, No and Abstain, the average turnout, the number of actions the body voted on and the number closed. Turnout per closed action with its ID. The committee's members with name, cold credential and term end, the minimum size and the threshold |
+| [UI Build 12.12](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/487) | **Three parts**, not two, the third counted address by address (finding 10). The five size bands of section 7.3 replace the four placeholders. Delegators per band per epoch, and each band's share of the ada delegated to DReps |
+| [UI Build 12.8](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/483), [UI Build 12.9](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/484) | Cover the three new tabs too; blocked by them |
+| [UI Build 12.5](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/480) | A note: the phone scale rule of section 4.5 |
 
 ## 14. Penpot source, coverage and checks
 
@@ -304,7 +418,7 @@ Filed on 2 December 2026 in To Do, at Darlington's instruction. The thirteen bui
 | Visual | Independent design critique (`/impeccable-design`) | — | **not-run**: the skill is not available here |
 | Behaviour | Prototype walked in Penpot's viewer | — | **not-run**. The links were verified in the file data (above), not clicked |
 | Behaviour | Keyboard, focus order, screen reader, reduced motion | — | **not-run**: specified in sections 4.3 and 11; a drawing cannot show them |
-| Data | One epoch by hand against Koios | Epochs 667, 668, 670 and 671 of `totals` read directly; the boards' treasury, reserves, fees and deposit figures are that read | **pass** for those series. Donations, the active count, the three-way voting power split, concentration, delegating addresses, turnout and the group split are sample data |
+| Data | One epoch by hand against Koios | Epochs 667, 668, 670 and 671 of `totals` read directly; the boards' treasury, reserves, fees and deposit figures are that read | **pass** for those series. Donations, the active count, concentration, delegating addresses, turnout and the group split are sample data |
 | Languages | Native review of the five drafts | — | **not-run**: unreviewed drafts |
 | Implementation parity | — | — | **not-applicable**: nothing is built |
 
@@ -319,6 +433,77 @@ Filed on 2 December 2026 in To Do, at Darlington's instruction. The thirteen bui
 | 5 | Minor, open | Reading a value at 375 px | The panel covers the top half of a 200 px chart | Open. Proposed: on a phone the reading is a strip above the chart, not over it |
 | 6 | Minor, open | Money in: outlined bars | 73 outlined bars side by side read as a fence at 588 px | Open. Outline is the derived cue (4.2); an alternative is one outline round the whole stack |
 | 7 | Minor, open | Requested, enacted and expired | The card is shorter than its neighbour and leaves empty space above the source line | Open, cosmetic |
+
+### 14.5 The Governance actions, Voting bodies and Delegation tabs (#489)
+
+| | |
+| --- | --- |
+| Page | `27 Analytics`: 150 boards and 59,087 objects **added** at revisions 3132 to 3176. The 130 boards of #272 were first rebuilt and compared with the live page, object by object, and are untouched |
+| Main boards | [`Governance actions — 1280 — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=fcecc0ac-8353-511a-a022-864ac5fe99ab&board-id=e3f1621d-50df-592c-9e19-86f86676c3f8) · [`Voting bodies — 1280 — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=fcecc0ac-8353-511a-a022-864ac5fe99ab&board-id=8fc94af0-6976-577e-815d-b4fe3feb1ba7) · [`Delegation — 1280 — light`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=fcecc0ac-8353-511a-a022-864ac5fe99ab&board-id=8eee4f26-e1ea-5ec1-be1d-48ddecc42384) |
+| Prototype | Page `12 Prototype`, revision 3177: three boards added to the right of the last board, [`Analytics: Governance actions`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=6777a122-d2ec-582c-86e2-35ba65969e18&board-id=7200edff-4518-5f53-bf16-865ac378395a), [`Analytics: Voting bodies`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=6777a122-d2ec-582c-86e2-35ba65969e18&board-id=6c74efd8-e927-5ef4-9ba8-3a5acb2678df) and [`Analytics: Delegation`](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=6777a122-d2ec-582c-86e2-35ba65969e18&board-id=957b4ff5-6058-5e7a-a97d-4e59dd717e1b). The tab rows of all five Analytics boards open each other; on the two boards that existed only six hotspots were added |
+| Generator and reports | [1694-489-analytics-generator-and-reports.tgz](https://qm.2lovelaces.io/files?file=57b7603ceaef41d7bddb5f3202acc48c) (the module of the three tabs, the Koios read, the draft translations, the writers, the reports) |
+| Renders | [1694-489-native-renders-r3177.tgz](https://qm.2lovelaces.io/files?file=94d7319939164cf5b8992f7b1ac2e8dc): Penpot's own render of the 150 boards and the three prototype boards, with the measurements |
+
+Coverage, 150 boards:
+
+| Family (each of the three tabs) | 375 | 768 | 1280 | 1536 | Themes | Languages |
+| --- | :-: | :-: | :-: | :-: | --- | --- |
+| Default | ✓ | ✓ | ✓ | ✓ | light, dark | de, sw, vi, ja, zh at 1280 and 375, light |
+| As tables | ✓ | ✓ | ✓ | ✓ | light, dark | en |
+| Loading | ✓ | ✓ | ✓ | ✓ | light, dark | en |
+| Stale data | ✓ | ✓ | ✓ | ✓ | light, dark | en |
+| One source down | ✓ | ✓ | ✓ | ✓ | light, dark | en |
+
+Not drawn: the states listed at the end of section 9; a language in dark; 320 px and 200% zoom.
+
+| Layer | Check | Method | Result |
+| --- | --- | --- | --- |
+| Structural | The 130 boards on the page are not changed by the build | Each rebuilt and compared with the read-back at revision 3131 by the signature of every object (type, name, box, fills, text); then, after the write, every one of the 51,272 objects read back and compared with its state before | **pass**: 130 of 130 identical before; 0 of 51,272 changed or missing after |
+| Structural | The boards as written equal the build | Read-back of page 27 at revision 3176, object by object | **pass**: 59,087 of 59,087, none missing, none extra, the new boards after the old in the order built |
+| Structural | Nothing else changed | Pointer of every other page before and after; component index, colour and text-style counts | **pass**: only page 27 changed in the first write and only page 12 in the second; library unchanged |
+| Structural | Prototype | Read-back of page 12 at revision 3177 | **pass**: 1,483 objects added, 0 of the 28,340 that existed changed or missing, 0 links to a missing board, each of the five boards has a link to the other four |
+| Structural | Library use | Reconciliation against the live library at revision 3131 | **pass with the exception of #272**: 1,076 copies linked; 0 missing colour or text styles; 75 Header copies are plain shapes for want of an "Analytics current" variant ([UI Build 12.13](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/488)) |
+| Structural | Penpot's own validator | — | **not-run** |
+| Visual | Containment, minimum size, overlap of targets, contrast | lido-design `geometry_audit` over the 150 boards, 138,781 checks | **pass**: 0 failed. The first run failed 8 contrast checks, one real defect: on the stale Voting bodies boards the "Last update" label lay on the average line of the committee chart. Fixed before the write (section 7.4, row 5) |
+| Visual | Text fits its box | Penpot's own render of every board, each text block measured against its box | **pass**: 153 boards, 29,214 text blocks, none wider or taller than its box by more than 1.5 px. (The offline estimate flagged 9 that begin with the ada sign; the native measurement settles it, as in #272) |
+| Visual | Rendered review by eye | Penpot renders of: Governance actions 1280 light, Voting bodies stale 1536 dark, Delegation 375 light, Voting bodies one source down 375 dark, Governance actions as tables 375 light, Delegation 375 light in Japanese, Voting bodies 768 dark, Delegation as tables 768 light. Generator previews of every family during drawing, including German and Japanese at 1280 px and Swahili, Vietnamese and Chinese at 375 px | **done for those boards; not every board was looked at** |
+| Visual | Independent design critique (`/impeccable-design`) | — | **not-run**: the skill is not available here |
+| Behaviour | Prototype walked in Penpot's viewer | — | **not-run**. The links were verified in the file data, not clicked |
+| Behaviour | Keyboard, focus order, screen reader, reduced motion | — | **not-run**: specified in sections 4.3, 7.4 and 11 |
+| Data | The figures on the boards | Koios read of 2 December 2026 (section head). Turnout is worked out from `proposal_voting_summary` by Q's reading of its fields: votes cast over the body's active voting power, the committee over seven seats | **Real**: every Governance actions figure; votes, shares and turnout; staked ada and the three parts of card 1 of Delegation; term ends and threshold. **Sample, badged**: committee names and seat history; delegation events; delegators; size bands. **Not checked by a second source** |
+| Languages | Native review of the five drafts | — | **not-run**: unreviewed drafts, 184 new strings in each language |
+| Implementation parity | — | — | **not-applicable**: nothing is built |
+
+Findings from the rendered review of these tabs:
+
+| # | Severity | Where | Finding | Status |
+| --- | --- | --- | --- | --- |
+| 1 | Major, fixed | Delegations and changes of DRep at 375 px | Six-epoch bars rose far out of a chart scaled for single epochs | Fixed: the scale is of the bars drawn (section 4.5), and the #272 Treasury phone boards are redrawn (section 14.6) |
+| 2 | Major, fixed | Share of each body that took part, stale | The "Last update" label lay on the average line | Fixed: the label stands above a short chart |
+| 3 | Major, fixed | When committee terms end at 375 px | The credential and the date ran into each other | Fixed: the date goes under the credential on a narrow card |
+| 4 | Major, fixed | Delegators by size, table view | Five column headings were cut short at half width | Fixed: short band names in the legend and the table, and a table that does not fit becomes blocks (section 7.4, row 3) |
+| 5 | Minor, fixed | Delegations by size | Ten bars one under another made the card twice the height of its neighbour | Fixed: the two bars of a band stand side by side from 440 px |
+| 6 | Minor, open | Actions submitted, by type, table view on a phone and a tablet | One block per epoch lists seven types and most are 0 | Open. Proposed: in the block form list only the types with a count, and "None submitted" for an epoch with none |
+| 7 | Minor, open | Actions submitted, by type | With one scale for all rows a single action is a bar 4 px tall beside the 11 of epoch 638 | Open. The count beside each name and the table carry it; a scale per row would lose the comparison |
+| 8 | Minor, open | Delegators by size of delegation | The three upper bands are thin and their end marks overlap | Open. The legend gives each figure; an alternative is to draw this card as shares of 100% |
+| 9 | Minor, open | How each body voted, at 375 px | The card is about 2,300 px tall | Open. The table view is shorter; an alternative is to open one type at a time on a phone |
+| 10 | Minor, open | Outcomes by type | Shorter than its neighbour, with empty space above the source line | Open, cosmetic, as finding 7 of 14.4 |
+| 11 | Minor, open | Time to ratification and enactment | Actions ratified in the same epoch after the same wait are one mark on another | Open. The table lists each action; the rows under the chart give the count per type |
+
+### 14.6 Boards of #272 redrawn in place (2 December 2026)
+
+Approved by Darlington. Two changes to the generator, and every board they alter replaced: findings 9 and 12 of section 8.
+
+| | |
+| --- | --- |
+| What changed | (1) On a phone the scale of a bar chart is the scale of the six-epoch bars drawn. (2) The DReps Voting power card draws the real always abstain and always no confidence series; its Sample data badge is gone and the board is 32 px shorter |
+| Boards | 62 on page `27`: the 26 `Treasury…` boards at 375 px that show charts, and the 36 `DReps…` boards that show charts, in every state, theme and language. Each keeps its id, its place and its layer position; no other board moved. Revisions 3178 to 3239 |
+| Prototype | Page `12`: `Analytics: DReps` redrawn at revision 3240 with its id, place, layer position, 12 hotspots and the 4 links into it kept |
+| Read-back | **pass**: 23,033 of 23,033 new objects equal the build; 0 of the 87,215 other objects of page 27 changed or missing; board order the same; on page 12, 0 other objects changed and 0 links to a missing board; no other page and no library entry changed |
+| Geometry and contrast | `geometry_audit` over the 62 boards, 55,436 checks: **pass with the exception of 14.3**, 20 overlap flags, all of them the open "Choose epochs" menu on its four boards |
+| Text fit | Penpot's own render of the 63 boards: 11,361 text blocks, none over its box |
+| By eye | Penpot renders of Treasury 375 light, DReps 375 dark and DReps 1536 light. Not every board was looked at |
+| Renders and writer | [1694-489-fix-native-renders-r3240.tgz](https://qm.2lovelaces.io/files?file=14c833a05e964333a23c43e593ef1431); the writer and its report are in the generator archive of 14.5 |
 
 ## 15. Decisions
 
@@ -339,8 +524,22 @@ Filed on 2 December 2026 in To Do, at Darlington's instruction. The thirteen bui
 10. The five series colours are named `data-1` to `data-5` (section 12).
 11. The owed tickets are filed in To Do (section 13).
 
+**Proposed by Q in drawing the three tabs of #489 and approved by Darlington on 2 December 2026** ("the five choices are good"):
+
+12. **Key figures.** Governance actions: submitted in the period, in voting now, enacted in the period, median time to enactment. Voting bodies: actions closed, and the turnout of DReps, stake pools and the committee. Delegation: the share of staked ada with a governance delegation, delegators, addresses that changed DRep, delegations under ₳ 500.
+13. **Definitions.** The lists at the end of sections 7.1, 7.2 and 7.3.
+14. **Seven types without colour.** One labelled row per type on a shared epoch axis, all in one colour; no plot has more than five series (section 7.1).
+15. **Size bands.** Under ₳ 500, ₳ 500 to ₳ 10K, ₳ 10K to ₳ 100K, ₳ 100K to ₳ 1M, ₳ 1M and more; the lower edge is inside the band (section 7.3).
+16. **Voting bodies shows all types at once**, with no type selector (section 7.2).
+
+Also decided in drawing them: Outcomes covers the actions submitted in the period; "Live" is the fourth outcome; shares are of the votes cast and turnout is separate; an average counts each action once; Delegation's first card has three parts, not two; committee members are shown by name with their cold credential.
+
 Open:
 
 1. **Forfeited deposits inside the donation totals** (section 5.1): Q's reading of the rule, to confirm.
 2. **The Net Change Limit after epoch 713.** The card shows the limit in force; whether earlier limits are kept as history is not decided.
-3. **The Swahili, Vietnamese, German, Japanese and Chinese drafts** need their reviewers.
+3. **The Swahili, Vietnamese, German, Japanese and Chinese drafts** need their reviewers, now with 184 more strings each.
+4. **Where a committee member's name comes from.** The boards show names, as the Who voted card of [spec 14, section 5.4a](14-governance-actions.md) does; the chain holds none. The source is the builder's to confirm in [UI Build 12.11](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/486); without one the row shows the credential alone.
+5. **The turnout denominators** (section 14.5, Data): Q's reading of the Koios fields, to be settled by the tally function of UI Build 8.2.
+6. ~~Findings 9 and 12 of section 8~~ Done on 2 December 2026 (section 14.6).
+7. **The open findings 6 to 11 of section 14.5.**
