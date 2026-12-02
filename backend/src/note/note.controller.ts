@@ -37,14 +37,10 @@ export class NoteController {
   @Header('Vary', 'Cookie')
   getAllNotes(
     @Query(new ZodValidationPipe(getAllNotesQuerySchema))
-    { currentNoteCursor: currentNote, request }: GetAllNotesQuery,
+    query: GetAllNotesQuery,
     @Req() req: Request & { user?: Signature },
   ) {
-    return this.noteService.getAllNotes(
-      req.user?.stakeKey,
-      currentNote,
-      request,
-    );
+    return this.noteService.getAllNotes(req.user?.stakeKey, query);
   }
 
   @Get('/drep/:id')

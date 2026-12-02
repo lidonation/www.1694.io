@@ -27,15 +27,7 @@ import { Drep } from '../src/entities/drep.entity';
 import { Reaction } from '../src/entities/reaction.entity';
 import { Comment } from '../src/entities/comment.entity';
 
-interface Feed {
-  notes: {
-    note_id: number;
-    note_title: string;
-    author: { drepId: number; voterId: string };
-  }[];
-  total: number;
-  delegationCheckFailed: boolean;
-}
+type Feed = import('../src/note/global-notes.contract').GlobalNotesResponse;
 describe('notes: real PostgreSQL policy and optional cookie sessions', () => {
   let db: DataSource;
   let app: INestApplication;
@@ -74,8 +66,10 @@ describe('notes: real PostgreSQL policy and optional cookie sessions', () => {
       CREATE TEMP TABLE signature (id int,"drepId" int,"voterId" text,drep_bech32 text,"stakeKey" text,signature text,"signatureKey" text,"lastSignedIn" timestamptz,type text);
       CREATE TEMP TABLE dreps (drep_id text,hex text,metadata jsonb);
       CREATE TEMP TABLE drep_delegators (drep_id text,stake_address text,updated_at timestamptz);
-      CREATE TEMP TABLE attachment (id int,name text,legacy boolean,"noteId" int,"commentId" int,"publicId" uuid,"originalName" text,"mediaType" text,"sizeBytes" int,"boundAt" timestamp,"deletedAt" timestamp);
-      CREATE TEMP TABLE note (id int,"drepId" int,"authorId" int,title text,content text,tag text,visibility text,"createdAt" timestamptz,"updatedAt" timestamptz,"deletedAt" timestamptz,version int DEFAULT 1,"editedAt" timestamp,"publishedAt" timestamp,links jsonb DEFAULT '[]',attachments jsonb DEFAULT '[]');
+      CREATE TEMP TABLE attachment (id int,name text,legacy boolean,"noteId" int,"commentId" int,"publicId" uuid,"originalName" text,"mediaType" text,"sizeBytes" int,"boundAt" timestamp,"deletedAt" timestamp,parentid int,parententity text,"attachmentType" text);
+      CREATE TEMP TABLE reaction (id int,"parentId" int,"parentEntity" text,type text,"deletedAt" timestamp,voter text);
+      CREATE TEMP TABLE comment (id int,"parentId" int,"parentEntity" text,"deletedAt" timestamp);
+      CREATE TEMP TABLE note (id int,"drepId" int,"authorId" int,title text,content text,tag text,visibility text,"createdAt" timestamp,"updatedAt" timestamp,"deletedAt" timestamp,version int DEFAULT 1,"editedAt" timestamp,"publishedAt" timestamp,links jsonb DEFAULT '[]',attachments jsonb DEFAULT '[]');
     `);
     const repository = new NoteRepository(db);
     const service = new NoteService(
@@ -104,7 +98,7 @@ describe('notes: real PostgreSQL policy and optional cookie sessions', () => {
     liveDelegations = new Map([['follower', 'drep-a']]);
     delegationUnavailable = false;
     chainLookup.mockClear();
-    await db.query(`TRUNCATE drep,signature,dreps,drep_delegators,note,attachment;
+    await db.query(`TRUNCATE drep,signature,dreps,drep_delegators,note,attachment,reaction,comment;
       INSERT INTO drep (id) VALUES (1),(2);
       INSERT INTO signature (id,"drepId","voterId",drep_bech32,"stakeKey") VALUES
        (1,1,'controller-a','drep-a','owner-a'),(2,2,'drep-b','drep-b','owner-b'),(3,null,null,null,'follower'),(4,null,'drep-a',null,'unclaimed'),(5,null,null,null,'stranger');
@@ -130,7 +124,7 @@ describe('notes: real PostgreSQL policy and optional cookie sessions', () => {
     'returns only readable global notes and total (%s)',
     async (session, ids) => {
       const body = await feed(session);
-      expect(body.notes.map((n) => n.note_id)).toEqual(ids);
+      expect(body.notes.map((n) => n.id)).toEqual(ids);
       expect(body.total).toBe(ids.length);
       expect(body.notes.every((n) => n.author.voterId && n.author.drepId)).toBe(
         true,
@@ -234,9 +228,9 @@ describe('notes: real PostgreSQL policy and optional cookie sessions', () => {
       expect(page.notes).toHaveLength(10);
       const total = page.total;
       for (let i = 0; i < 5 && page.notes.length; i++) {
-        all.push(...page.notes.map((n) => n.note_id));
+        all.push(...page.notes.map((n) => n.id));
         page = await feed(session, {
-          currentNoteCursor: page.notes.at(-1).note_id,
+          currentNoteCursor: page.notes.at(-1).id,
           request: 'before',
         });
         expect(page.total).toBe(total);
@@ -254,9 +248,9 @@ describe('notes: real PostgreSQL policy and optional cookie sessions', () => {
         request: 'after',
       });
       for (let i = 0; i < 5 && page.notes.length; i++) {
-        newer.push(...page.notes.map((n) => n.note_id));
+        newer.push(...page.notes.map((n) => n.id));
         page = await feed(session, {
-          currentNoteCursor: page.notes[0].note_id,
+          currentNoteCursor: page.notes[0].id,
           request: 'after',
         });
       }
@@ -268,7 +262,7 @@ describe('notes: real PostgreSQL policy and optional cookie sessions', () => {
   it('fails closed visibly when delegation lookup fails, including counts and detail', async () => {
     delegationUnavailable = true;
     const body = await feed(cookie(3, 'follower'));
-    expect(body.notes.map((n) => n.note_id)).toEqual([4, 1]);
+    expect(body.notes.map((n) => n.id)).toEqual([4, 1]);
     expect(body.total).toBe(2);
     expect(body.delegationCheckFailed).toBe(true);
     const detail = await get('/notes/2/single', cookie(3, 'follower')).expect(
@@ -293,7 +287,7 @@ describe('notes: real PostgreSQL policy and optional cookie sessions', () => {
     );
     const page = await feed(cookie(1, 'owner-a'));
     expect(page.delegationCheckFailed).toBe(false);
-    expect(page.notes.map((n) => n.note_id)).toContain(3);
+    expect(page.notes.map((n) => n.id)).toContain(3);
   });
   it('treats an incomplete provider account response as a failed check, not nondelegation', async () => {
     chainLookup.mockResolvedValueOnce({});
@@ -303,14 +297,14 @@ describe('notes: real PostgreSQL policy and optional cookie sessions', () => {
   });
   it('uses only the session stake key against live chain state, never the stale index', async () => {
     await db.query("UPDATE drep_delegators SET drep_id='drep-b'");
-    expect(
-      (await feed(cookie(3, 'follower'))).notes.map((n) => n.note_id),
-    ).toEqual([4, 2, 1]);
+    expect((await feed(cookie(3, 'follower'))).notes.map((n) => n.id)).toEqual([
+      4, 2, 1,
+    ]);
     expect(chainLookup).toHaveBeenLastCalledWith('follower');
     liveDelegations.set('follower', 'drep-b');
-    expect(
-      (await feed(cookie(3, 'follower'))).notes.map((n) => n.note_id),
-    ).toEqual([5, 4, 1]);
+    expect((await feed(cookie(3, 'follower'))).notes.map((n) => n.id)).toEqual([
+      5, 4, 1,
+    ]);
     chainLookup.mockClear();
     await feed();
     expect(chainLookup).not.toHaveBeenCalled();
@@ -323,6 +317,146 @@ describe('notes: real PostgreSQL policy and optional cookie sessions', () => {
     );
     expect(pages[0]).toEqual(pages[1]);
     expect(pages[1]).toEqual(pages[2]);
+  });
+  it('pages and restores the exact 20/22/23 readable set with stable equal-date order', async () => {
+    await db.query(`TRUNCATE note;
+      INSERT INTO note (id,"drepId",title,content,visibility,"createdAt","updatedAt")
+      SELECT n,CASE WHEN n%2=0 THEN 2 ELSE 1 END,'Public '||n,'public','everyone','2026-02-01','2026-02-01' FROM generate_series(1,20) n;
+      INSERT INTO note (id,"drepId",title,content,visibility,"createdAt","updatedAt") VALUES
+       (21,1,'Delegate 21','secret','delegators','2026-02-01','2026-02-01'),
+       (22,1,'Delegate 22','secret','delegators','2026-02-01','2026-02-01'),
+       (23,1,'Private 23','private','myself','2026-02-01','2026-02-01'),
+       (24,2,'Hidden B','hidden','myself','2026-02-01','2026-02-01');`);
+    for (const [session, total] of [
+      [undefined, 20],
+      [cookie(5, 'stranger'), 20],
+      [cookie(3, 'follower'), 22],
+      [cookie(1, 'owner-a'), 23],
+    ] as const) {
+      const restored: number[] = [];
+      for (let page = 1; page <= 4; page++) {
+        const body = await feed(session, { page });
+        const expected = Array.from(
+          { length: total },
+          (_, i) => total - i,
+        ).slice((page - 1) * 10, page * 10);
+        expect(body.notes.map((n) => n.id)).toEqual(expected);
+        expect(body).toMatchObject({
+          total,
+          page,
+          pageSize: 10,
+          totalPages: Math.ceil(total / 10),
+          hasMore: page * 10 < total,
+        });
+        restored.push(...body.notes.map((n) => n.id));
+        expect(JSON.stringify(body)).not.toContain('Hidden B');
+      }
+      expect(restored).toEqual(
+        Array.from({ length: total }, (_, i) => total - i),
+      );
+      const excessive = await feed(session, { page: 2147483647 });
+      expect(excessive.notes).toEqual([]);
+      expect(excessive.hasMore).toBe(false);
+      expect(excessive.total).toBe(total);
+    }
+    await db.query('TRUNCATE note');
+    expect(await feed()).toMatchObject({
+      notes: [],
+      total: 0,
+      page: 1,
+      totalPages: 0,
+      hasMore: false,
+      nextCursor: null,
+    });
+  });
+  it('returns safe summaries and canonical metadata without thread hydration, in one list statement', async () => {
+    await db.query(`INSERT INTO dreps(drep_id,hex,metadata) VALUES ('drep-a','',
+      '{"json_metadata":{"body":{"givenName":{"@value":"Ada"},"image":{"contentUrl":"https://example.test/ada.png"}}}}');
+      UPDATE note SET content='<script>secret()</script><p>Hello <b>world</b></p>'||repeat(' end',500),tag='governance,treasury',links='[{"text":"source","url":"https://example.test"}]',"publishedAt"='2026-02-01',"editedAt"='2026-02-02' WHERE id=1;
+      INSERT INTO reaction VALUES (1,1,'note','like',null,'owner-a'),(2,1,'note','rocket',null,'follower'),(3,1,'comment','like',null,'owner-a'),(4,1,'note','like',now(),'owner-a');
+      INSERT INTO comment VALUES (10,1,'note',null),(11,10,'comment',null),(12,1,'note',now()),(13,12,'comment',null),(14,2,'note',null);
+      INSERT INTO attachment(id,"noteId","commentId","boundAt",legacy,parentid,parententity,"attachmentType") VALUES
+      (1,1,null,now(),false,1,'note','png'),(2,null,null,null,true,1,'note','link'),(3,1,10,now(),false,10,'comment','png');`);
+    const queries = vi.spyOn(db, 'query');
+    const body = await feed();
+    expect(queries).toHaveBeenCalledTimes(1);
+    queries.mockRestore();
+    const card = body.notes[0];
+    expect(card).toMatchObject({
+      id: 1,
+      title: 'A public',
+      author: {
+        drepId: 1,
+        voterId: 'drep-a',
+        displayName: 'Ada',
+        imageUrl: 'https://example.test/ada.png',
+      },
+      publishedAt: '2026-02-01T00:00:00.000Z',
+      editedAt: '2026-02-02T00:00:00.000Z',
+      sharing: 'everyone',
+      tags: ['governance', 'treasury'],
+      fileCount: 1,
+      linkCount: 2,
+      reactions: { like: 1, rocket: 1, thumbsup: 0, thumbsdown: 0 },
+      responseCount: 2,
+    });
+    expect(card.excerpt).toMatch(/^Hello world/);
+    expect(card.excerpt.length).toBeLessThanOrEqual(320);
+    expect(Object.keys(card).sort()).toEqual(
+      [
+        'id',
+        'title',
+        'author',
+        'publishedAt',
+        'createdAt',
+        'updatedAt',
+        'editedAt',
+        'sharing',
+        'tags',
+        'excerpt',
+        'fileCount',
+        'linkCount',
+        'reactions',
+        'responseCount',
+        'viewerReactions',
+      ].sort(),
+    );
+    expect(body).not.toHaveProperty('numbers');
+    expect(JSON.stringify(body)).not.toMatch(
+      /secret|stakeKey|signatureKey|comments|uploads|note_content/,
+    );
+    expect(body.notes[1].author).toEqual({
+      drepId: 2,
+      voterId: 'drep-b',
+      displayName: 'drep-b',
+      imageUrl: null,
+    });
+    await db.query(
+      `UPDATE dreps SET metadata='{"json_metadata":{"body":{"givenName":{},"image":{"contentUrl":"javascript:bad()"}}}}'`,
+    );
+    expect((await feed()).notes[0].author).toMatchObject({
+      displayName: 'drep-a',
+      imageUrl: null,
+    });
+    expect(card.viewerReactions).toEqual([]);
+    const own = await feed(cookie(1, 'owner-a'));
+    expect(own.notes.find((n) => n.id === 1)?.viewerReactions).toEqual([
+      'like',
+    ]);
+    expect(own.notes.find((n) => n.id === 3)).toMatchObject({
+      responseCount: 0,
+      reactions: { like: 0, thumbsup: 0, thumbsdown: 0, rocket: 0 },
+    });
+  });
+  it('uses a fresh readable snapshot after inserts, deletes, visibility and session changes', async () => {
+    const before = await feed(cookie(1, 'owner-a'), { page: 1 });
+    await db.query(`INSERT INTO note(id,"drepId",title,content,visibility,"createdAt","updatedAt") VALUES(100,2,'Inserted','public','everyone','2026-03-01','2026-03-01');
+      UPDATE note SET "deletedAt"=now() WHERE id=4;
+      UPDATE note SET visibility='myself' WHERE id=1;`);
+    const after = await feed(undefined, { page: 1 });
+    expect(before.total).toBe(4);
+    expect(after.notes.map((n) => n.id)).toEqual([100]);
+    expect(after.total).toBe(1);
   });
   it('does not allow public caching for either reader', async () => {
     for (const session of [undefined, cookie(1, 'owner-a')]) {
