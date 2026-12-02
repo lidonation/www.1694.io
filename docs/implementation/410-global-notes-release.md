@@ -43,8 +43,35 @@ GitNexus index predates this implementation; local indexing is used where possib
 
 ## Results
 
-Pending execution. Individual checks and human approvals will be recorded without
-upgrading blocked or not-run entries into passes.
+Local bounded checks pass: frontend **2,904 tests**, backend **1,385 unit/SQL
+and 94 HTTP integration tests**, queue **279 tests**, and standalone Chromium
+**65 browser checks** with no skips/retries. Formatting, lint (existing unrelated
+warnings retained), both frontend type projects, backend/queue types and builds,
+workstream preflight and the production standalone build pass. The release guard
+and existing footer tests pass; no footer activation is committed.
+
+The final target refresh is `46ce5d92` (#371 backend-only integration). Integrated
+checks ran at `4756761b4c612c4f4174ce814be14fc4e4ea5279`. The clean browser build
+is `75ee1742535b68fc0b5f09dc658f303622fa3cd4`; its frontend git tree
+`1610fe79b9d0bd991ecf859a416ee85fef81dbcb` is identical after that rebase.
+The verification bundle retains this exact browser source as a Git bundle,
+source provenance, full-page captures and final logs. No deployed SHA is claimed.
+
+The concurrent final frontend run hit the pre-existing Mesh dynamic-import
+5-second timeout. Isolated Mesh passed in 1.2 seconds; the full two-worker suite
+then passed without competing builds. No timeout, test or hook was changed.
+Representative full-width English dark and mobile Japanese dark captures were
+inspected for hierarchy, wrapping and clipping; this is not exact-board parity.
+
+Release acceptance remains blocked on #409, native/global prototype proof,
+current design comparisons, named/dates/corrections for all six languages,
+native screen-reader/real zoom/full-target review, and complete pagination/link
+and deployment-specific SEO checks. No accepted exception. The MR stays Draft
+and the issue status stays unchanged. Remote CI is **not checked**; no remote
+job was manually triggered, retried, approved or watched.
+
+Human release jobs, only after blockers: shared `app-preview`, `production`
+after promotion, and `weblate_screenshots`. Untouched, no new operations step.
 
 ## Repeatable checks and evidence boundaries
 
@@ -110,3 +137,7 @@ or key case was skipped. A focused reuse of the unchanged standalone application
 build proved both key cases before the final clean-source full run. Full-page
 captures avoid the element-screenshot subject race and preserve shell/footer
 context; all layout and semantic assertions remain unchanged.
+
+Durable final [verification bundle](https://qm.2lovelaces.io/files?file=03ad22379d494528b1f650bfdfb0f3bf) contains 57 full-page captures,
+source/tree provenance, the exact browser-build Git bundle, native motion/keyboard
+results, final checks and the documented concurrent-load failure/retest.

@@ -1,7 +1,7 @@
 {
   "issue": "voltaire/www.1694.io#410",
-  "testedRevision": "7d3e3eda4c4dd628af50c6d280568b8e75fc80cb",
-  "observedAt": "2026-12-02T13:05:19.261339Z",
+  "testedRevision": "4756761b4c612c4f4174ce814be14fc4e4ea5279",
+  "observedAt": "2026-12-02T13:40:13.530546Z",
   "environment": "Isolated local Linux; Node 26.13.1/pnpm 12.21.0; Next standalone build; Chromium 158, loopback fixture APIs, PostgreSQL 17 and Redis. Not deployed.",
   "checks": [
     {
@@ -71,7 +71,7 @@
     {
       "id": "keyboard-screen-reader",
       "status": "blocked",
-      "reason": "Independent Chromium native Tab/Enter/Space/Escape/focus return passed. Cypress durable checks under final retest; native screen-reader speech still pending.",
+      "reason": "Cypress native Enter/Space/Tab/Escape/focus return passes, with native Chromium Enter input transport; independent native proof retained. Native screen-reader speech remains pending.",
       "evidence": [
         "docs/implementation/410-global-notes-release.md",
         "docs/specs/ui-ux/08-notes-and-publishing.md#31-the-global-notes-page-drepsnotes"
@@ -157,5 +157,20 @@
       "status": "pending",
       "corrections": null
     }
-  ]
+  ],
+  "browserBuildRevision": "75ee1742535b68fc0b5f09dc658f303622fa3cd4",
+  "frontendTree": "1610fe79b9d0bd991ecf859a416ee85fef81dbcb",
+  "refreshedTarget": "46ce5d92ed066c06ae09cf406ddef7db81a83b77",
+  "localResults": {
+    "frontend": 2904,
+    "backendUnitSql": 1385,
+    "backendHttp": 94,
+    "queue": 279,
+    "browser": 65,
+    "browserSkips": 0,
+    "browserRetries": 0,
+    "deployed": false,
+    "remoteCi": "not checked"
+  },
+  "verificationBundle": "https://qm.2lovelaces.io/files?file=03ad22379d494528b1f650bfdfb0f3bf"
 }
