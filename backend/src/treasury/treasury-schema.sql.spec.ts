@@ -56,6 +56,16 @@ describe.skipIf(!url)('treasury history schema on PostgreSQL', () => {
     await expect(
       runner.query(`UPDATE treasury_epochs SET income_fees=1`),
     ).rejects.toThrow(/check constraint/);
+    await runner.query(`UPDATE treasury_epochs SET incomplete_reason=NULL, treasury_delta=3,
+      income_fees=1, income_reserves=2 WHERE network='preview'`);
+    expect(
+      await runner.query(
+        `SELECT complete, income_derived FROM treasury_epochs ORDER BY network`,
+      ),
+    ).toEqual([
+      { complete: false, income_derived: false },
+      { complete: true, income_derived: true },
+    ]);
   });
 
   it('can be rolled back and reapplied without leaving tables behind', async () => {

@@ -21,6 +21,7 @@ export class AddTreasuryHistory1796218000000 implements MigrationInterface {
         'missing_opening', 'missing_reward_pot', 'missing_inputs', 'unverified_deposit', 'unreconciled'
       )),
       complete boolean GENERATED ALWAYS AS (incomplete_reason IS NULL) STORED,
+      income_derived boolean GENERATED ALWAYS AS (income_fees IS NOT NULL) STORED,
       source text NOT NULL DEFAULT 'db-sync' CHECK (source = 'db-sync'),
       read_at timestamptz NOT NULL,
       PRIMARY KEY (network, epoch),
