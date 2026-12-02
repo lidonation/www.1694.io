@@ -3,6 +3,10 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { useFrameTranslations } from '@/components/proposals/useFrameTranslations';
+import {
+  CycleSummaryCards,
+  CycleSummaryRegion,
+} from '@/components/budget/CycleSummary';
 import { ProposalGroupCard } from '@/components/proposals/ProposalGroupCard';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import {
@@ -90,6 +94,12 @@ function ProposalsPage({ seed }: { seed?: ProposalFrameSeed } = {}) {
   const group = menu.data?.find(
     (g) => g.slug === (result?.group ?? query.group),
   );
+  const summaryGroup =
+    menu.data?.find((g) => g.slug === (query.group ?? 'intersect')) ??
+    menu.data?.find((g) => g.slug === 'intersect');
+  const summaryCycle =
+    summaryGroup?.cycles.find((c) => c.slug === query.cycle) ??
+    summaryGroup?.cycles.find((c) => c.slug === summaryGroup.defaultCycle);
   const cycleDetail = useQuery({
     queryKey: ['funding-cycle', result?.group, result?.cycle],
     enabled: Boolean(result?.cycle),
@@ -176,7 +186,29 @@ function ProposalsPage({ seed }: { seed?: ProposalFrameSeed } = {}) {
         />
       )}
       <div data-slot="mandate-action" className="empty:hidden" />
-      <div data-slot="cycle-summary" className="empty:hidden" />
+      <div data-slot="cycle-summary" className="empty:hidden">
+        {!menu.data ? (
+          <CycleSummaryCards
+            groupName=""
+            loading={!menu.isError}
+            error={menu.isError}
+          />
+        ) : summaryGroup && summaryCycle ? (
+          <CycleSummaryRegion
+            group={summaryGroup.slug}
+            cycle={summaryCycle.slug}
+            groupName={summaryGroup.name}
+            cycleLabel={summaryCycle.label}
+            fallbackKind={
+              summaryGroup.fundingModel === 'lump-sum'
+                ? 'lump-sum'
+                : ['open', 'not-started'].includes(summaryCycle.state)
+                  ? 'open-per-proposal'
+                  : 'closed-per-proposal'
+            }
+          />
+        ) : null}
+      </div>
       <div data-slot="cycle-figures" className="empty:hidden" />
       {freshness.data?.final && !cycleDetail.data?.cycle && (
         <p className="type-body-small">This cycle’s record is final.</p>
