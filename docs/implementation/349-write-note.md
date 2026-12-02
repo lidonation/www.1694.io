@@ -73,3 +73,17 @@ local git diff instead and do not treat its empty output as evidence.
 - Readable success copy is keyed to the account and note ID, never a URL parameter.
   It persists for the current browser session; it does not certify current note
   visibility after subsequent edits (the note's own audience panel does that).
+
+### Final review fixes
+
+- Retain UI SDK state changes in the existing account draft store, not only
+  native input events; request receipts retain the exact values and retry key.
+- Use the shared Modal outside the editor's form for Add a link, with Escape
+  dismissal and explicit focus return to its trigger. Native-dialog guidance is
+  subordinate to the project's locked UI SDK component policy.
+- Keep long filename/link remove controls short while retaining full accessible
+  names; constrain visible tag chips without truncating their accessible names.
+- A packaging recheck caught an inappropriate import of the server's Zod DTO.
+  Restoring a request now derives its payload from the typed local snapshot;
+  only the existing dependency-free upload contract crosses the package boundary.
+  The existing Docker/compose packaging test is retained and passes.

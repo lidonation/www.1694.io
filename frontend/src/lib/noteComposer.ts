@@ -6,7 +6,6 @@ import type { NoteComposerValues, NoteLink } from './noteComposer.types';
 import type { noteInput, CreateNoteInput } from '@/models/note';
 import { z } from 'zod';
 import { emptyNote } from './noteComposer.types';
-import { createNoteSchema } from '../../../backend/src/dto/createNoteDto';
 
 const draftSchema = z.object({
   postTitle: z.string().default(''),
@@ -33,7 +32,10 @@ const draftSchema = z.object({
     )
     .default([]),
 });
-const requestSchema = z.object({ note: createNoteSchema, values: draftSchema });
+const requestSchema = z.object({
+  note: z.object({ idempotencyKey: z.string().min(8).max(128) }),
+  values: draftSchema,
+});
 
 export const noteUploadKinds = new Intl.ListFormat('en', {
   type: 'disjunction',
@@ -114,10 +116,13 @@ export function restoredNoteRequest(
   value: unknown,
 ): { note: CreateNoteInput; values: NoteComposerValues } | null {
   const parsed = requestSchema.safeParse(value);
-  return parsed.success
-    ? {
-        note: { ...parsed.data.note, tag: parsed.data.note.tag ?? [] },
-        values: restoredNoteValues(parsed.data.values),
-      }
-    : null;
+  if (!parsed.success) return null;
+  const values = restoredNoteValues(parsed.data.values);
+  return {
+    note: {
+      ...notePayload(values),
+      idempotencyKey: parsed.data.note.idempotencyKey,
+    },
+    values,
+  };
 }
