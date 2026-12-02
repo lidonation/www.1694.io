@@ -1,3 +1,4 @@
+import { bodyVoteFixture } from './action-votes.fixtures';
 import type { BlockfrostService } from '../blockfrost/blockfrost.service';
 import type { DataSource } from 'typeorm';
 import type { HttpService } from '@nestjs/axios';
@@ -23,8 +24,9 @@ async function runSync(
   path: 'governance' | 'per-drep',
   stored: Record<string, unknown>[] = [],
   residual: Record<string, unknown>[] = [],
+  role: 'drep' | 'spo' | 'constitutional_committee' = 'drep',
 ) {
-  const f = voteFixture();
+  const f = role === 'drep' ? voteFixture() : bodyVoteFixture(role);
   const vote = {
     tx_hash: f.txHash,
     cert_index: f.certIndex,
@@ -32,7 +34,7 @@ async function runSync(
     proposal_tx_hash: f.proposalTxHash,
     proposal_cert_index: f.proposalIndex,
     voter: f.voter,
-    voter_role: 'drep',
+    voter_role: role,
     vote: f.vote,
   };
   const chain = {
@@ -50,6 +52,9 @@ async function runSync(
     }),
     getBlock: vi.fn().mockResolvedValue({ epoch: 4 }),
     getLatestEpoch: vi.fn().mockResolvedValue({ epoch: 4 }),
+    getPoolMetadata: vi
+      .fn()
+      .mockResolvedValue({ name: 'Pool name', ticker: 'POOL' }),
   };
   const votesRepo = {
     findOne: vi
@@ -59,6 +64,7 @@ async function runSync(
   };
   const builder = {
     leftJoin: vi.fn(),
+    leftJoinAndMapOne: vi.fn(),
     where: vi.fn(),
     orWhere: vi.fn(),
     limit: vi.fn(),
@@ -67,6 +73,7 @@ async function runSync(
   };
   for (const key of [
     'leftJoin',
+    'leftJoinAndMapOne',
     'where',
     'orWhere',
     'limit',
@@ -137,6 +144,7 @@ for (const path of ['governance', 'per-drep'] as const) {
         'ipfs://vote-anchor',
         '33'.repeat(32),
         null,
+        'drep',
       ]);
       expect(chain.getTransactionCbor).toHaveBeenCalledTimes(1);
     });
@@ -194,4 +202,19 @@ describe('per-drep residual vote repair', () => {
       [4],
     );
   });
+});
+
+describe('governance ingestion for every voting body', () => {
+  it.each(['spo', 'constitutional_committee'] as const)(
+    'stores chain time, epoch, anchor and role for %s',
+    async (role) => {
+      const { db, f, chain } = await runSync('governance', [], [], role);
+      expect(db.query).toHaveBeenCalledWith(
+        UPSERT_CHAIN_VOTE_SQL,
+        expect.arrayContaining([f.voter, role, 4, 'ipfs://rationale']),
+      );
+      if (role === 'spo')
+        expect(chain.getPoolMetadata).toHaveBeenCalledWith(f.voter);
+    },
+  );
 });
