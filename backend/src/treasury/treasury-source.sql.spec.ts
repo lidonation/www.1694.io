@@ -1,6 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { DataSource, type QueryRunner } from 'typeorm';
+import { ConfigService } from '@nestjs/config';
+import { ChainHistorySource } from '../voter/chain-history-source';
+import { AddTreasuryHistory1796218000000 } from '../migrations/1796218000000-AddTreasuryHistory';
+import { TREASURY_HISTORY_JOB } from './treasury-history.types';
+import { TreasuryHistoryWorker } from './treasury-history.worker';
 import { readTreasuryEpoch } from './treasury-source';
 
 const url =
@@ -10,6 +15,9 @@ describe.skipIf(!url)('treasury db-sync accounting on PostgreSQL', () => {
   const schema = `treasury_source_${randomUUID().replaceAll('-', '')}`;
   let db: DataSource;
   let runner: QueryRunner;
+  let store: DataSource;
+  let config: ConfigService;
+  let source: ChainHistorySource;
   const read = (epoch: number) =>
     readTreasuryEpoch(
       (sql, params) => runner.query(sql, params),
@@ -22,7 +30,9 @@ describe.skipIf(!url)('treasury db-sync accounting on PostgreSQL', () => {
     runner = db.createQueryRunner();
     await runner.connect();
     await runner.query(`CREATE SCHEMA ${schema}; SET search_path TO ${schema};
-      CREATE TABLE block(id bigint PRIMARY KEY, epoch_no int, slot_no bigint, block_no bigint, time timestamp);
+      CREATE TABLE block(id bigint PRIMARY KEY, epoch_no int, slot_no bigint, block_no bigint, time timestamp, hash bytea);
+      CREATE TABLE meta(network_name text);
+      INSERT INTO meta VALUES ('mainnet');
       CREATE TABLE ada_pots(block_id bigint, epoch_no int, slot_no bigint, treasury bigint, reserves bigint,
         fees bigint, deposits_stake bigint, deposits_drep bigint, deposits_proposal bigint, rewards bigint);
       CREATE TABLE epoch_param(epoch_no int, protocol_major int, monetary_expand_rate float8,
@@ -44,9 +54,10 @@ describe.skipIf(!url)('treasury db-sync accounting on PostgreSQL', () => {
       CREATE TABLE pool_update(hash_id bigint, registered_tx_id bigint, cert_index int, reward_addr_id bigint, deposit bigint);
       CREATE TABLE pool_hash(id bigint PRIMARY KEY, view text);
       CREATE TABLE reward(addr_id bigint, pool_id bigint, spendable_epoch int, type text, amount bigint);
-      INSERT INTO block SELECT n, n, n * 1000, n * 100, '2026-11-01 00:00+00'::timestamp + (n-508)*interval '1 day'
-        FROM generate_series(504,513) AS n;
+      INSERT INTO block SELECT n, n, n * 1000, n * 100, '2026-11-01 00:00+00'::timestamp + (n-508)*interval '1 day',
+        decode(lpad(to_hex(n),64,'0'),'hex') FROM generate_series(504,514) AS n;
       INSERT INTO ada_pots SELECT id, epoch_no, slot_no, 10000, 1000, 60, 1, 0, 0, 1000 FROM block;
+      INSERT INTO block VALUES (1000, 514, 514999, 53460, now() AT TIME ZONE 'UTC', decode(repeat('ab',32),'hex'));
       INSERT INTO epoch_param SELECT n, CASE WHEN n>=507 THEN 9 ELSE 8 END, .04, .2, .8 FROM generate_series(504,513) AS n;
       INSERT INTO stake_address VALUES (1, 'stake_one'), (2, 'stake_two'), (3, 'stake_unregistered'), (4, 'stake_deregistered');
       INSERT INTO tx SELECT n, block_id, n, decode(lpad(to_hex(n),64,'0'),'hex'), n <> 4, donation
@@ -72,12 +83,29 @@ describe.skipIf(!url)('treasury db-sync accounting on PostgreSQL', () => {
         WHEN 510 THEN 10246 WHEN 511 THEN 10276 WHEN 512 THEN 10315 ELSE 10365 END,
         rewards=CASE epoch_no WHEN 507 THEN 1030 WHEN 508 THEN 1060 WHEN 509 THEN 1110
           WHEN 510 THEN 1157 WHEN 511 THEN 1182 WHEN 512 THEN 1212 ELSE 1242 END
-        WHERE epoch_no>=507;
+        WHERE epoch_no BETWEEN 507 AND 513;
       UPDATE ada_pots SET deposits_stake=9, deposits_drep=10, deposits_proposal=11 WHERE epoch_no=508;
     `);
+    await new AddTreasuryHistory1796218000000().up(runner);
+    const scoped = new URL(url);
+    scoped.searchParams.set('options', `-c search_path=${schema}`);
+    store = await new DataSource({
+      type: 'postgres',
+      url: scoped.toString(),
+    }).initialize();
+    config = new ConfigService({
+      CARDANO_NETWORK: 'mainnet',
+      VOTER_HISTORY_NETWORK: 'mainnet',
+      VOTER_HISTORY_DBSYNC_COMPLETE: 'true',
+      VOTER_HISTORY_DBSYNC_URL: scoped.toString(),
+      TREASURY_HISTORY_SYNC_ENABLED: 'true',
+    });
+    source = new ChainHistorySource(config);
   });
 
   afterAll(async () => {
+    await source?.onModuleDestroy();
+    if (store?.isInitialized) await store.destroy();
     await runner?.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);
     await runner?.release();
     if (db?.isInitialized) await db.destroy();
@@ -111,6 +139,21 @@ describe.skipIf(!url)('treasury db-sync accounting on PostgreSQL', () => {
         ],
       },
     ]);
+  });
+
+  it('reads paying addresses on db-sync deployments with a separate address table', async () => {
+    const original = await read(507);
+    await runner.startTransaction();
+    try {
+      await runner.query(`CREATE TABLE address(id bigint PRIMARY KEY, address text);
+        INSERT INTO address VALUES (1, 'addr_one'), (2, 'addr_two');
+        ALTER TABLE tx_out ADD COLUMN address_id bigint;
+        UPDATE tx_out o SET address_id = a.id FROM address a WHERE o.address = a.address;
+        ALTER TABLE tx_out DROP COLUMN address`);
+      expect(await read(507)).toEqual(original);
+    } finally {
+      await runner.rollbackTransaction();
+    }
   });
 
   it('links only forfeited proposal/pool deposits and counts only paid withdrawals', async () => {
@@ -153,6 +196,23 @@ describe.skipIf(!url)('treasury db-sync accounting on PostgreSQL', () => {
     ]);
   });
 
+  it('does not turn a missing refund for a registered recipient into a donation', async () => {
+    await runner.startTransaction();
+    try {
+      await runner.query(`DELETE FROM reward WHERE pool_id=2`);
+      const epoch = await read(509);
+      expect(epoch).toMatchObject({
+        incomplete_reason: 'unverified_deposit',
+        income_fees: null,
+      });
+      expect(epoch?.movements).not.toContainEqual(
+        expect.objectContaining({ reference: 'pool_returned' }),
+      );
+    } finally {
+      await runner.rollbackTransaction();
+    }
+  });
+
   it('retains signed pre-Conway transfers separately from donations and stores a no-movement epoch', async () => {
     expect(await read(506)).toMatchObject({
       treasury_delta: '30',
@@ -190,5 +250,117 @@ describe.skipIf(!url)('treasury db-sync accounting on PostgreSQL', () => {
       income_reserves: null,
       incomplete_reason: 'unreconciled',
     });
+  });
+
+  it('backs up a bounded section from the first epoch, checkpoints incomplete rows, and does not rewrite them', async () => {
+    const worker = new TreasuryHistoryWorker(config, source, store);
+    const process = () => worker.process({ name: TREASURY_HISTORY_JOB });
+    expect(await process()).toMatchObject({ status: 'synced', stored: 8 });
+    expect(
+      await runner.query(
+        'SELECT min(epoch) AS first, max(epoch) AS last FROM treasury_epochs',
+      ),
+    ).toEqual([{ first: 504, last: 511 }]);
+    expect(await process()).toMatchObject({ status: 'synced', stored: 1 });
+    const checkpoint = () =>
+      runner.query(
+        `SELECT latest_epoch, read_at FROM treasury_history_sync WHERE network='mainnet'`,
+      ) as Promise<{ latest_epoch: number; read_at: Date }[]>;
+    const newest = await checkpoint();
+    expect(newest.map((row) => row.latest_epoch)).toEqual([512]);
+    expect(newest[0].read_at).toBeInstanceOf(Date);
+    expect(
+      await runner.query(`SELECT epoch, complete, income_derived, incomplete_reason FROM treasury_epochs
+      WHERE epoch IN (507,511,512) ORDER BY epoch`),
+    ).toEqual([
+      {
+        epoch: 507,
+        complete: true,
+        income_derived: true,
+        incomplete_reason: null,
+      },
+      {
+        epoch: 511,
+        complete: false,
+        income_derived: false,
+        incomplete_reason: 'missing_inputs',
+      },
+      {
+        epoch: 512,
+        complete: false,
+        income_derived: false,
+        incomplete_reason: 'unreconciled',
+      },
+    ]);
+    const donations = () =>
+      runner.query(
+        `SELECT * FROM treasury_movements WHERE epoch=507`,
+      ) as Promise<unknown[]>;
+    const storedDonations = await donations();
+    expect(storedDonations).toMatchObject([
+      { amount: '100', kind: 'donation' },
+    ]);
+    const rows = (await runner.query(
+      'SELECT epoch, read_at FROM treasury_epochs ORDER BY epoch',
+    )) as unknown[];
+    expect(await process()).toMatchObject({ status: 'synced', stored: 0 });
+    expect(
+      await runner.query(
+        'SELECT epoch, read_at FROM treasury_epochs ORDER BY epoch',
+      ),
+    ).toEqual(rows);
+    expect(await donations()).toEqual(storedDonations);
+    const beforeFailure = await checkpoint();
+    await runner.query(`UPDATE meta SET network_name='preview'`);
+    try {
+      await expect(process()).rejects.toThrow('Treasury history sync failed');
+      expect(await checkpoint()).toEqual(beforeFailure);
+    } finally {
+      await runner.query(`UPDATE meta SET network_name='mainnet'`);
+    }
+  });
+
+  it('does not advance past an epoch whose movements fail to persist', async () => {
+    await runner.query(`TRUNCATE treasury_history_sync, treasury_movements, treasury_epochs;
+      ALTER TABLE treasury_movements ADD CONSTRAINT reject_donation_fixture CHECK (kind <> 'donation')`);
+    try {
+      const worker = new TreasuryHistoryWorker(config, source, store);
+      await expect(
+        worker.process({ name: TREASURY_HISTORY_JOB }),
+      ).rejects.toThrow('Treasury history sync failed');
+      expect(
+        await runner.query('SELECT max(epoch) AS last FROM treasury_epochs'),
+      ).toEqual([{ last: 506 }]);
+      expect(
+        await runner.query('SELECT latest_epoch FROM treasury_history_sync'),
+      ).toEqual([{ latest_epoch: 506 }]);
+      expect(
+        await runner.query('SELECT * FROM treasury_movements WHERE epoch=507'),
+      ).toEqual([]);
+    } finally {
+      await runner.query(
+        `ALTER TABLE treasury_movements DROP CONSTRAINT reject_donation_fixture`,
+      );
+    }
+  });
+
+  it('skips a missing db-sync without connecting or saving zeroes', async () => {
+    await runner.query(
+      'TRUNCATE treasury_history_sync, treasury_movements, treasury_epochs',
+    );
+    const empty = new ConfigService({ TREASURY_HISTORY_SYNC_ENABLED: 'true' });
+    const worker = new TreasuryHistoryWorker(
+      empty,
+      new ChainHistorySource(empty),
+      store,
+    );
+    expect(await worker.process({ name: TREASURY_HISTORY_JOB })).toEqual({
+      status: 'source_not_configured',
+      stored: 0,
+    });
+    expect(await runner.query('SELECT * FROM treasury_epochs')).toEqual([]);
+    expect(await runner.query('SELECT * FROM treasury_history_sync')).toEqual(
+      [],
+    );
   });
 });

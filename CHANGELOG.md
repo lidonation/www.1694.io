@@ -12,6 +12,7 @@ changes.
 
 ### Added
 
+- Store Cardano treasury pots and flows by closed epoch, with transaction input addresses, forfeited deposits, and explicit completeness and freshness from a read-only db-sync source (#476).
 - Apply the shared 1536px tier across Phases 2 to 8, including power-share table columns, bounded readers/forms/dialogs, shortest-column profile cards, consistent five-tab profile chrome and split activity cards (#356). Notes body layouts remain #353.
 - Restore the global Notes reader's ten-at-a-time URL paging with retryable Show older notes, contextual detail/author return, Back focus and scroll, and session-scoped audience checks through an opaque `readerScope` marker; deploy the backend before the frontend (#409). Footer activation and final design/linguistic approval remain #410.
 - Add immutable budget-poll close capture, referenced final/pending reads and idempotent queue publication (#373). Production finalization remains gated on a verified coordinated close source; historical cycles stay pending.

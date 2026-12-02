@@ -46,5 +46,13 @@
     "pattern": "*/1 * * * *",
     "data": {},
     "opts": {}
+  },
+  {
+    "queue": "treasury-history",
+    "id": "treasury-history-recurring",
+    "name": "treasury-history-job",
+    "pattern": "*/15 * * * *",
+    "data": {},
+    "opts": { "removeOnComplete": 5, "removeOnFail": 5 }
   }
 ]

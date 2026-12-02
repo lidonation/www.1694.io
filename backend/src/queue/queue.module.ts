@@ -14,12 +14,16 @@ import { DRepClaimQueueEvents } from './listeners/queue.events';
 import { BlockfrostModule } from '../blockfrost/blockfrost.module';
 import { GovernanceModule } from '../governance/governance.module';
 import { redisConnectionOptions } from '../common/redis-connection';
+import { TREASURY_HISTORY_QUEUE } from '../treasury/treasury-history.types';
+import { TreasuryHistoryWorker } from '../treasury/treasury-history.worker';
+import { VoterModule } from '../voter/voter.module';
 
 @Global()
 @Module({
   imports: [
     BlockfrostModule,
     GovernanceModule,
+    VoterModule,
     BullModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
@@ -37,12 +41,13 @@ import { redisConnectionOptions } from '../common/redis-connection';
         },
       }),
     }),
-    BullModule.registerQueue({
-      name: Queues.DREP_CLAIM,
-    }),
+    BullModule.registerQueue(
+      { name: Queues.DREP_CLAIM },
+      { name: TREASURY_HISTORY_QUEUE },
+    ),
   ],
   controllers: [],
-  providers: [QueueService, DRepClaimQueueEvents],
+  providers: [QueueService, DRepClaimQueueEvents, TreasuryHistoryWorker],
   exports: [QueueService],
 })
 export class QueueModule {}
