@@ -45,7 +45,7 @@ describe('Off-chain proposal frame (#383)', () => {
         cy.get('nav[aria-label="On this page"]').should(
           width >= 1536 ? 'be.visible' : 'not.be.visible',
         );
-        cy.get('[data-slot="source-stack"]').then(($column) => {
+        cy.get('[data-slot="source-stack"]').should(($column) => {
           if (width >= 1024)
             expect(
               Math.round($column[0].getBoundingClientRect().width),
