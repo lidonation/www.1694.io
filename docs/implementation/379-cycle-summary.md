@@ -180,5 +180,13 @@ The initial run reused a dependency tree that changed concurrently; missing
 modules invalidated that run. Its result is superseded by the isolated run.
 Adversarial review covers every changed file, including the captured JSON and
 test files excluded by OCR's default path filter. No remaining code findings.
-Remote CI is not checked. Nothing is pushed, merged or deployed pending the
-requested push/MR approval. No time entry is added because this is a fix.
+Remote CI is not checked. This verification initially completed before push/MR
+approval. No time entry is added because this is a fix.
+
+
+Push/MR approval was granted on 3 December 2026. Before the first push, rebase
+onto release `098a48c722c5dae685083dfc9d16f9ffaf2e4796` preserved the upstream
+proposal-list selectors and metadata-request assertions. The correction retains
+only additional summary-placeholder and captured-response assertions in those
+two files. Full frontend verification is repeated after the rebase. No merge,
+deployment, remote CI trigger or pipeline watch is part of this delivery.
