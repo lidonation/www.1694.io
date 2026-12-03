@@ -16,6 +16,7 @@ changes.
 
 ### Added
 
+- Provision backend-only claim confirmation SMTP settings from Mailtrap Sandbox on protected Preview deploys and the shared transactional relay on Mainnet (#495). Claim delivery follows in #508.
 - Add four whole-cycle proposal summary cards for open, closed and lump-sum funding, source comparisons and honest missing/error states, independent of list filters (#379). Verified locally with Preview-configured public fixtures and no wallet; live source, native-reader and real-wallet acceptance remain #390.
 - Rebuild the budget proposals frame with data-driven group/cycle cards, URL-only scope, and anonymous server-rendered archive metadata (#376).
 - Build the On chain governance action list with server-rendered facts, shareable discovery controls, 1024px table/tablet cards, full-ID copy and ten-row crawlable paging (#417).
