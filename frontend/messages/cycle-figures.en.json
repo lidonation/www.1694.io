@@ -41,5 +41,7 @@
   "aggregateCoverage": "The two distribution transactions, not all DAO transactions.",
   "stepFallback": "Step: {step}",
   "measure": "Measure",
-  "aggregateDateMismatch": "The round figures were read on different dates, so no combined total is shown."
+  "aggregateDateMismatch": "The round figures were read on different dates, so no combined total is shown.",
+  "tableShown": "Table view is shown.",
+  "chartShown": "Chart view is shown."
 }

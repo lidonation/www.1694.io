@@ -118,6 +118,7 @@ function FigureChart({ chart }: { chart: Chart }) {
       {chart.note}
       <ChartTableSwitch
         table={table}
+        description={t(table ? 'tableShown' : 'chartShown')}
         action={t(table ? 'chart' : 'table')}
         onChange={setTable}
         controls={`${id}-data`}

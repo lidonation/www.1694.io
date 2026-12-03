@@ -25,7 +25,7 @@ test('omits empty series, writes exact numbers and units, and switches the same 
   expect(table.textContent).toContain('194');
   const toggle = within(card).getByRole('button', { name: /Show as a table/ });
   fireEvent.click(toggle);
-  expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  expect(toggle).toHaveAccessibleDescription('Table view is shown.');
   expect(within(card).getByRole('table')).toBeVisible();
   expect(container.querySelectorAll('[data-bar-part]').length).toBeGreaterThan(
     0,
@@ -160,5 +160,5 @@ test('named table switch is discoverable and operable by the UI SDK agent', asyn
     screen.getByRole('button', {
       name: /Show as a chart: Where proposals dropped out/,
     }),
-  ).toHaveAttribute('aria-pressed', 'true');
+  ).toHaveAccessibleDescription('Table view is shown.');
 });
