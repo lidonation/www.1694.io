@@ -39,6 +39,7 @@ export function ConnectedProposalCard({
       : undefined;
   const eligibility = usePollEligibility(
     enabled && isAuthenticated ? pollProposalId : undefined,
+    { list: true },
   );
   const reader =
     !eligibility.isFetching && !eligibility.isError

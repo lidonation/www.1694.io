@@ -6,6 +6,7 @@ import { sessionGeneration } from '@/auth/sessionState';
 import { usePollGovtoolSignIn } from '@/hooks/usePollGovtoolSignIn';
 import {
   getPollEligibility,
+  pollEligibilityKey,
   usePollEligibility,
 } from '@/hooks/usePollEligibility';
 import { postProposalVote } from '@/services/requests/postProposalVote';
@@ -56,7 +57,7 @@ function CurrentProposalResponse({
   const generation = sessionGeneration();
   const client = useQueryClient();
   const signIn = usePollGovtoolSignIn();
-  const key = ['proposalPollEligibility', id, generation];
+  const key = pollEligibilityKey(id, generation);
   const query = usePollEligibility(id);
   const current = () => {
     if (generation !== sessionGeneration())
