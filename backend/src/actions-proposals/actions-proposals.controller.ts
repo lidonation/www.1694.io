@@ -1,3 +1,6 @@
+import { FileInterceptor } from '@nestjs/platform-express';
+import { UploadSizeFilter } from '../attachment/upload-validation';
+import { UPLOAD_MAX_BYTES } from '../attachment/upload-contract';
 import type { Response, Request } from 'express';
 import type { Signature } from '../entities/signatures.entity';
 import { JwtAuthGuard } from '../auth/guards/jwt.guard';
@@ -15,6 +18,9 @@ import type {
 } from './budget-interaction.schemas';
 import {
   Body,
+  UseFilters,
+  UseInterceptors,
+  UploadedFile,
   Controller,
   Get,
   Header,
@@ -100,6 +106,22 @@ export class ActionsProposalsController {
     @Param('id', new ZodValidationPipe(actionsProposalIdParam)) id: string,
   ) {
     return this.actionsProposalsService.findPoll(id);
+  }
+
+  @Post(':id/comments/images')
+  @UseGuards(JwtAuthGuard)
+  @UseFilters(UploadSizeFilter)
+  @UseInterceptors(
+    FileInterceptor('attachment', {
+      limits: { fileSize: UPLOAD_MAX_BYTES, files: 1, fields: 0 },
+    }),
+  )
+  uploadCommentImage(
+    @Param('id', new ZodValidationPipe(budgetId)) id: string,
+    @UploadedFile() file: Express.Multer.File,
+    @Req() req: Request & { user: Signature },
+  ) {
+    return this.actionsProposalsService.uploadCommentImage(id, file, req.user);
   }
 
   @Post(':id/comments')

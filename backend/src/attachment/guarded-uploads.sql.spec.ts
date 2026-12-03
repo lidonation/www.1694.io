@@ -1,5 +1,19 @@
+import { ActionsProposalsController } from '../actions-proposals/actions-proposals.controller';
+import { ActionsProposalsService } from '../actions-proposals/actions-proposals.service';
+import { BudgetCommentUploads1796320000000 } from '../migrations/1796320000000-BudgetCommentUploads';
+import {
+  BudgetCommentUploads,
+  verifyBudgetComment,
+} from './budget-comment-uploads';
+import { BudgetInteractionService } from '../actions-proposals/budget-interaction.service';
+import type { BudgetPollRegistry } from '../actions-proposals/budget-registry.contract';
+import type { Signature } from '../entities/signatures.entity';
+import { of, throwError } from 'rxjs';
 import { Test } from '@nestjs/testing';
-import type { INestApplication } from '@nestjs/common';
+import {
+  ServiceUnavailableException,
+  type INestApplication,
+} from '@nestjs/common';
 import type { Server } from 'node:http';
 import request from 'supertest';
 import { JwtService } from '@nestjs/jwt';
@@ -46,6 +60,49 @@ describe.skipIf(!process.env.UPLOADS_TEST_DATABASE_URL)(
     let admin: DataSource;
     let uploads: GuardedUploadsService;
     let app: INestApplication;
+    let budgetUploads: BudgetCommentUploads;
+    let budget: BudgetInteractionService;
+    let cycleOpen = true;
+    let mutationRefused = false;
+    const source = 'https://govtool.test/api';
+    const budgetTarget = { source, proposalId: '1' };
+    let published: { id: string; attributes: object };
+    const relay = {
+      post: vi.fn((_url: string, body: { data: object }) => {
+        published = { id: '10', attributes: body.data };
+        return of({ data: { data: published } });
+      }),
+      get: vi.fn(() => of({ data: { data: published } })),
+    };
+    const session = { id: 2, stakeKey: 'stake2' } as Signature;
+    const image = (stake = 'stake2', proposalId = '1') =>
+      uploads.upload(file(), stake, {
+        kind: 'budget-comment',
+        budget: { source, proposalId },
+      });
+    const publish = async (
+      content: string,
+      externalId = '10',
+      stake = 'stake2',
+      proposalId = '1',
+    ) => {
+      const verified = verifyBudgetComment(
+        {
+          data: {
+            id: externalId,
+            attributes: { bd_proposal_id: proposalId, comment_text: content },
+          },
+        },
+        { source, proposalId, parentId: null, content },
+      );
+      const id = await budgetUploads.remember(
+        verified,
+        stake,
+        'https://api.1694.io',
+      );
+      await db.transaction((manager) => budgetUploads.bind(manager, id));
+      return id;
+    };
     const jwt = new JwtService({ secret: 'upload-boundary-test' });
     const cookie = (actor = 1) =>
       `__Host-session1694=${jwt.sign({ sub: actor, stakeKey: `stake${actor}`, loginMethod: 'hot_wallet' }, { expiresIn: '1h' })}`;
@@ -146,16 +203,66 @@ describe.skipIf(!process.env.UPLOADS_TEST_DATABASE_URL)(
       ).toEqual([]);
       await migration.up(runner);
       await new InteractionRateLimits1796156000000().up(runner);
+      await new BudgetCommentUploads1796320000000().up(runner);
       await runner.release();
+      budgetUploads = new BudgetCommentUploads(db, true);
       uploads = new GuardedUploadsService(
         db,
         store as unknown as PrivateUploadStore,
         access as unknown as UploadAccess,
+        budgetUploads,
+      );
+      const registry: BudgetPollRegistry = {
+        withCurrent: (_id, operation) =>
+          db.transaction((manager) =>
+            operation(
+              { proposalId: '1', pollId: '2', open: true, responses: [] },
+              manager,
+              async () => {
+                if (mutationRefused)
+                  throw new ServiceUnavailableException(
+                    'A mutation is already in progress.',
+                  );
+              },
+            ),
+          ),
+      };
+      budget = new BudgetInteractionService(
+        db,
+        relay as never,
+        new ConfigService({ PDF_BASE_URL: source }),
+        {
+          resolve: async () => ({
+            ownedDrepId: null,
+            govTool: {
+              stakeKey: 'stake2',
+              drepId: null,
+              accessToken: 'fixture',
+              expiresAt: new Date(Date.now() + 60000),
+            },
+          }),
+        },
+        { isOpen: async () => cycleOpen },
+        undefined,
+        registry,
+        budgetUploads,
+        uploads,
       );
       const module = await Test.createTestingModule({
-        controllers: [AttachmentController, CommentsController],
+        controllers: [
+          AttachmentController,
+          CommentsController,
+          ActionsProposalsController,
+        ],
         providers: [
           { provide: AttachmentService, useValue: {} },
+          {
+            provide: ActionsProposalsService,
+            useValue: {
+              uploadCommentImage: budget.uploadCommentImage.bind(budget),
+              createComment: budget.createComment.bind(budget),
+            },
+          },
           { provide: GuardedUploadsService, useValue: uploads },
           { provide: CommentsService, useValue: commentsService() },
           JwtStrategy,
@@ -191,6 +298,11 @@ describe.skipIf(!process.env.UPLOADS_TEST_DATABASE_URL)(
       }
     });
     beforeEach(async () => {
+      cycleOpen = true;
+      mutationRefused = false;
+      await db.query(
+        'TRUNCATE budget_comment_publication,budget_comment_attempt CASCADE',
+      );
       objects.clear();
       vi.clearAllMocks();
       access.reader.mockImplementation(accessReader);
@@ -198,6 +310,415 @@ describe.skipIf(!process.env.UPLOADS_TEST_DATABASE_URL)(
   INSERT INTO drep VALUES (1,NULL),(2,NULL);
   INSERT INTO signature VALUES (1,1,'voter1','drep1','stake1'),(4,2,'voter4','drep2','stake4'),(2,NULL,NULL,NULL,'stake2'),(3,NULL,NULL,NULL,'stake3');
   INSERT INTO note (id,"drepId",visibility) VALUES (10,1,'delegators'),(11,1,'everyone'),(12,1,'myself'),(13,2,'everyone');`);
+    });
+    it('uses the real cookie session and policy through the budget upload route', async () => {
+      await http()
+        .post('/actions-proposals/1/comments/images')
+        .attach('attachment', png, 'chart.png')
+        .expect(401);
+      cycleOpen = false;
+      await postFile('/actions-proposals/1/comments/images', 2).expect(403);
+      expect(store.put).not.toHaveBeenCalled();
+      cycleOpen = true;
+      await postFile('/actions-proposals/1/comments/images', 3).expect(403);
+      const uploaded = await postFile(
+        '/actions-proposals/1/comments/images',
+        2,
+      ).expect(201);
+      const saved = uploaded.body as {
+        publicId: string;
+        url: string;
+        id: number;
+      };
+      await http().get(saved.url).expect(404);
+      const result = await http()
+        .post('/actions-proposals/1/comments')
+        .set('Cookie', cookie(2))
+        .send({
+          data: {
+            comment_text: `![x](${saved.url})`,
+            stakeKey: 'stake3',
+            externalId: '900',
+          },
+        })
+        .expect(201);
+      expect(result.body).toMatchObject({
+        data: { id: '10', attributes: { tiedUploadIds: [saved.id] } },
+      });
+      await http()
+        .get(saved.url)
+        .expect(200)
+        .expect('Content-Type', /image\/png/);
+    });
+    it('keeps the production purpose held and refuses closed-cycle uploads before storage', async () => {
+      const held = new GuardedUploadsService(
+        db,
+        store as never,
+        access as never,
+        new BudgetCommentUploads(db),
+      );
+      await expect(
+        held.upload(file(), 'stake2', {
+          kind: 'budget-comment',
+          budget: budgetTarget,
+        }),
+      ).rejects.toMatchObject({ status: 503 });
+      cycleOpen = false;
+      await expect(
+        budget.uploadCommentImage('1', file(), session),
+      ).rejects.toMatchObject({ status: 403 });
+      expect(store.put).not.toHaveBeenCalled();
+      expect(await rows('SELECT * FROM attachment')).toEqual([]);
+      expect(await rows('SELECT * FROM upload_object_delete')).toEqual([]);
+    });
+    it('shares pending privacy, validated publication and every-read receipts', async () => {
+      const saved = await budget.uploadCommentImage('1', file(), session);
+      await expect(uploads.read(saved.publicId)).rejects.toMatchObject({
+        status: 404,
+      });
+      await expect(
+        uploads.read(saved.publicId, 'stake3'),
+      ).rejects.toMatchObject({ status: 404 });
+      expect((await uploads.read(saved.publicId, 'stake2')).url).toBe(
+        saved.url,
+      );
+      const content = `# Source\n![chart](${saved.url})`;
+      const result = await budget.createComment(
+        '1',
+        { data: { comment_text: content } },
+        session,
+      );
+      expect(result).toMatchObject({
+        data: {
+          attributes: { comment_text: content, tiedUploadIds: [saved.id] },
+        },
+      });
+      expect((await uploads.read(saved.publicId)).url).toBe(saved.url);
+      const rowsToRead = [
+        {
+          id: '10',
+          attributes: { bd_proposal_id: '1', comment_text: content },
+        },
+        {
+          id: '11',
+          attributes: { bd_proposal_id: '1', comment_text: content },
+        },
+      ];
+      const read = await budgetUploads.decorate(source, '1', rowsToRead);
+      expect(read.map((r) => r.attributes.tiedUploadIds)).toEqual([
+        [saved.id],
+        [],
+      ]);
+      expect(read[0].attributes.uploads[0]).toEqual(saved);
+      expect(
+        (await budgetUploads.decorate(source + '/other', '1', rowsToRead))[0]
+          .attributes.uploads,
+      ).toEqual([]);
+      expect(
+        (await budgetUploads.decorate(source, '2', rowsToRead))[0].attributes
+          .uploads,
+      ).toEqual([]);
+      expect(
+        (
+          await budgetUploads.decorate(source, '1', [
+            {
+              ...rowsToRead[0],
+              attributes: {
+                ...rowsToRead[0].attributes,
+                comment_text: 'edited',
+              },
+            },
+          ])
+        )[0].attributes.uploads,
+      ).toEqual([]);
+    });
+    it('refuses ambiguous repeated and competing publication attempts independently of the poll registry', async () => {
+      const expected = {
+        ...budgetTarget,
+        parentId: null,
+        content: 'uncertain',
+      };
+      const claims = await Promise.allSettled([
+        budgetUploads.claim(expected, 'stake2'),
+        budgetUploads.claim(expected, 'stake2'),
+      ]);
+      expect(claims.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
+      await expect(
+        budgetUploads.claim(expected, 'stake2'),
+      ).rejects.toMatchObject({ status: 503 });
+      await budgetUploads.refused(expected, 'stake2');
+      expect(await budgetUploads.claim(expected, 'stake2')).toBeNull();
+      await publish('uncertain');
+      expect(await budgetUploads.claim(expected, 'stake2')).toBe('10');
+    });
+    it('returns a verified identical retry without another remote POST', async () => {
+      const saved = await image();
+      const input = { data: { comment_text: `![x](${saved.url})` } };
+      await budget.createComment('1', input, session);
+      await expect(
+        budget.createComment('1', input, session),
+      ).resolves.toMatchObject({
+        data: { id: '10', attributes: { tiedUploadIds: [saved.id] } },
+      });
+      expect(relay.post).toHaveBeenCalledTimes(1);
+      expect(relay.get).toHaveBeenCalledTimes(1);
+    });
+    it('does not republish ambiguous or invalid success but permits definitive refusal retries', async () => {
+      const saved = await image();
+      const input = { data: { comment_text: `![x](${saved.url})` } };
+      relay.post.mockImplementationOnce(() =>
+        throwError(() => new Error('timeout')),
+      );
+      await expect(
+        budget.createComment('1', input, session),
+      ).rejects.toMatchObject({ status: 503 });
+      await expect(
+        budget.createComment('1', input, session),
+      ).rejects.toMatchObject({ status: 503 });
+      expect(relay.post).toHaveBeenCalledTimes(1);
+      expect(await rows('SELECT * FROM budget_comment_publication')).toEqual(
+        [],
+      );
+      await expect(uploads.read(saved.publicId)).rejects.toMatchObject({
+        status: 404,
+      });
+      const other = { data: { comment_text: 'definitive refusal' } };
+      relay.post.mockImplementationOnce(() =>
+        throwError(() => ({ response: { status: 403 } })),
+      );
+      await expect(
+        budget.createComment('1', other, session),
+      ).rejects.toMatchObject({ status: 403 });
+      await expect(
+        budget.createComment('1', other, session),
+      ).resolves.toMatchObject({ data: { id: '10' } });
+      relay.post.mockReturnValueOnce(
+        of({
+          data: {
+            data: {
+              id: '11',
+              attributes: {
+                bd_proposal_id: '999',
+                comment_text: 'bad success',
+              },
+            },
+          },
+        }),
+      );
+      await expect(
+        budget.createComment(
+          '1',
+          { data: { comment_text: 'bad success' } },
+          session,
+        ),
+      ).rejects.toMatchObject({ status: 502 });
+      await expect(
+        budget.createComment(
+          '1',
+          { data: { comment_text: 'bad success' } },
+          session,
+        ),
+      ).rejects.toMatchObject({ status: 503 });
+    });
+    it('releases the attempt fence when the local mutation guard refuses before any POST', async () => {
+      const input = { data: { comment_text: 'guard refused first' } };
+      mutationRefused = true;
+      await expect(
+        budget.createComment('1', input, session),
+      ).rejects.toMatchObject({ status: 503 });
+      expect(relay.post).not.toHaveBeenCalled();
+      expect(await rows('SELECT * FROM budget_comment_attempt')).toEqual([]);
+      mutationRefused = false;
+      await expect(
+        budget.createComment('1', input, session),
+      ).resolves.toMatchObject({ data: { id: '10' } });
+      expect(relay.post).toHaveBeenCalledTimes(1);
+    });
+    it('refuses an unconfigured proposal service before fencing a publication attempt', async () => {
+      const unconfigured = new BudgetInteractionService(
+        db,
+        relay as never,
+        new ConfigService({}),
+        {
+          resolve: async () => ({
+            ownedDrepId: null,
+            govTool: {
+              stakeKey: 'stake2',
+              drepId: null,
+              accessToken: 'fixture',
+              expiresAt: new Date(Date.now() + 60000),
+            },
+          }),
+        },
+        { isOpen: async () => true },
+        undefined,
+        {
+          withCurrent: (_id, operation) =>
+            db.transaction((manager) =>
+              operation(
+                { proposalId: '1', pollId: '2', open: true, responses: [] },
+                manager,
+                async () => {},
+              ),
+            ),
+        },
+        budgetUploads,
+        uploads,
+      );
+      await expect(
+        unconfigured.createComment(
+          '1',
+          { data: { comment_text: 'no source yet' } },
+          session,
+        ),
+      ).rejects.toMatchObject({ status: 503 });
+      expect(relay.post).not.toHaveBeenCalled();
+      expect(await rows('SELECT * FROM budget_comment_attempt')).toEqual([]);
+    });
+    it('never transfers another purpose, uploader, proposal or bound image', async () => {
+      const own = await image();
+      const wrongProposal = await image('stake2', '2');
+      const wrongUploader = await image('stake3');
+      const response = await upload('stake2', { kind: 'response', noteId: 11 });
+      const note = await upload('stake1', { parentId: 11 });
+      const content = [own, wrongProposal, wrongUploader, response, note]
+        .map((u) => `![x](${u.url})`)
+        .join(' ');
+      await publish(content);
+      const result = await rows<{ id: number; boundAt: Date | null }>(
+        'SELECT id,"boundAt" FROM attachment ORDER BY id',
+      );
+      expect(result.filter((r) => r.boundAt).map((r) => r.id)).toEqual([
+        own.id,
+      ]);
+      await publish(content, '11');
+      const read = await budgetUploads.decorate(source, '1', [
+        {
+          id: '11',
+          attributes: { bd_proposal_id: '1', comment_text: content },
+        },
+      ]);
+      expect(read[0].attributes.uploads).toEqual([]);
+      await expect(publish('different', '10')).rejects.toMatchObject({
+        status: 502,
+      });
+    });
+    it('reconciles an independently saved verified receipt after transaction rollback, without publishing twice', async () => {
+      const saved = await image();
+      const content = `![x](${saved.url})`;
+      const verified = verifyBudgetComment(
+        {
+          data: {
+            id: '10',
+            attributes: { bd_proposal_id: '1', comment_text: content },
+          },
+        },
+        { ...budgetTarget, parentId: null, content },
+      );
+      const id = await budgetUploads.remember(
+        verified,
+        'stake2',
+        'https://api.1694.io',
+      );
+      await expect(
+        db.transaction(async (manager) => {
+          await budgetUploads.bind(manager, id);
+          throw new Error('lost local commit');
+        }),
+      ).rejects.toThrow();
+      await expect(uploads.read(saved.publicId)).rejects.toMatchObject({
+        status: 404,
+      });
+      await Promise.all([budgetUploads.recover(), budgetUploads.recover()]);
+      expect((await uploads.read(saved.publicId)).id).toBe(saved.id);
+      expect(
+        await budgetUploads.remember(verified, 'stake2', 'https://api.1694.io'),
+      ).toBe(id);
+    });
+    it('expires wrong and untied references at 24h but preserves the intended publication', async () => {
+      const bound = await image(),
+        old = await image();
+      await publish(`![x](${bound.url})`);
+      await db.query(
+        `UPDATE attachment SET "createdAt"=clock_timestamp()-interval '23 hours'`,
+      );
+      await uploads.cleanup();
+      expect(await rows('SELECT id FROM attachment')).toHaveLength(2);
+      await db.query(
+        `UPDATE attachment SET "createdAt"=clock_timestamp()-interval '24 hours'`,
+      );
+      await publish(`![x](${old.url})`, '11');
+      await uploads.cleanup();
+      expect(await rows('SELECT id FROM attachment')).toEqual([
+        { id: bound.id },
+      ]);
+    });
+    it('serializes one shared hourly quota across concurrent mixed purposes', async () => {
+      await db.query(
+        `INSERT INTO upload_event(stake_key) SELECT 'stake1' FROM generate_series(1,18)`,
+      );
+      const results = await Promise.allSettled([
+        image('stake1'),
+        upload(),
+        upload('stake1', { kind: 'response', noteId: 11 }),
+      ]);
+      expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(2);
+      const failure = results.find(
+        (r): r is PromiseRejectedResult => r.status === 'rejected',
+      );
+      expect(failure?.reason).toMatchObject({ status: 429 });
+      expect(store.put).toHaveBeenCalledTimes(2);
+      expect(await rows('SELECT id FROM attachment')).toHaveLength(2);
+    });
+    it('shares unused-byte accounting and refuses disguised/nonimage/oversized budget files', async () => {
+      const saved = await upload('stake1');
+      await db.query(
+        'UPDATE attachment SET "sizeBytes"=100000000 WHERE id=$1',
+        [saved.id],
+      );
+      await expect(image('stake1')).rejects.toMatchObject({ status: 429 });
+      for (const bytes of [
+        Buffer.from('%PDF-1.7\n'),
+        Buffer.from('<svg></svg>'),
+        Buffer.from('<html>bad</html>'),
+        Buffer.alloc(10000001),
+      ])
+        await expect(
+          uploads.upload(file(bytes), 'stake2', {
+            kind: 'budget-comment',
+            budget: budgetTarget,
+          }),
+        ).rejects.toHaveProperty('status');
+      expect(store.put).toHaveBeenCalledTimes(1);
+    });
+    it('accepts a content-sniffed 10,000,000-byte budget image and guards rollback state', async () => {
+      const exact = Buffer.concat([png, Buffer.alloc(10000000 - png.length)]);
+      const saved = await uploads.upload(file(exact), 'stake2', {
+        kind: 'budget-comment',
+        budget: budgetTarget,
+      });
+      expect(saved.sizeBytes).toBe(10000000);
+      const runner = db.createQueryRunner();
+      await runner.connect();
+      const migration = new BudgetCommentUploads1796320000000();
+      try {
+        await expect(migration.down(runner)).rejects.toThrow(
+          'guarded lifecycle',
+        );
+        await db.query('DELETE FROM attachment');
+        const expected = {
+          ...budgetTarget,
+          content: 'ambiguous',
+          parentId: null,
+        };
+        await budgetUploads.claim(expected, 'stake2');
+        await expect(migration.down(runner)).rejects.toThrow('ambiguous');
+        await budgetUploads.refused(expected, 'stake2');
+        await migration.down(runner);
+        await migration.up(runner);
+      } finally {
+        await runner.release();
+      }
     });
     it('requires a claimed owner for note uploads and derives the uploader', async () => {
       await expect(upload('')).rejects.toMatchObject({ status: 401 });

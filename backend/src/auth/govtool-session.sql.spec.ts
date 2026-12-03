@@ -433,7 +433,10 @@ describe.skipIf(!url)(
         PDF_BASE_URL: 'https://govtool.example',
         GOVTOOL_SESSION_ENCRYPTION_KEY: encryption.toString('hex'),
       });
-      const post = vi.fn(() => of({ data: { data: { id: 99 } } }));
+      const post = vi.fn(
+        (_url: string, body: { data: Record<string, unknown> }) =>
+          of({ data: { data: { id: 99, attributes: body.data } } }),
+      );
       const s = session();
       const cookie = (sessionInfo = s, secret = 'cookie-test-secret') =>
         `${SESSION_COOKIE}=${new JwtService({ secret }).sign({ sub: 1, stakeKey: sessionInfo.stakeKey, jti: sessionInfo.govtoolSessionId, loginMethod: 'hot_wallet', exp: Math.floor(Date.parse(sessionInfo.expiresAt) / 1000) })}`;

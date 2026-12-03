@@ -170,3 +170,11 @@ fixture, verifies signed private PUT/GET/DELETE and the absence of public ACLs.
 It is not a claim that the live RustFS endpoint was reached. SQL/HTTP tests cover
 session guards, quota concurrency, first binding, cross-text references,
 visibility changes, 24-hour expiry, object-deletion retries and legacy copies.
+
+## Budget comment extension (#475)
+
+[Budget provenance and recovery](475-budget-comment-uploads.md) extends this same
+store, quota lock and lifecycle with a separate external-comment identity. Its purpose
+has no production release provider and carries this runbook's live-store hold forward.
+Local note/response IDs never stand in for external provenance. Do not enable it from
+fixture evidence or clear an ambiguous publication fingerprint to retry a POST.

@@ -44,6 +44,12 @@ export class Attachment extends BaseEntity {
   intendedNoteId: number;
   @Column({ type: 'integer', nullable: true })
   intendedDrepId: number;
+  @Column({ type: 'text', nullable: true })
+  budgetSource: string;
+  @Column({ type: 'text', nullable: true })
+  intendedProposalId: string;
+  @Column({ type: 'uuid', nullable: true })
+  budgetPublicationId: string;
   @Column({ type: 'timestamp', nullable: true })
   boundAt: Date;
   @Column({ default: true })

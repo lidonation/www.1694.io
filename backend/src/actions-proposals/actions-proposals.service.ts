@@ -175,7 +175,7 @@ export class ActionsProposalsService {
             }),
           ),
       );
-      return data;
+      return this.budget ? await this.budget.commentReceipts(id, data) : data;
     } catch (error) {
       if (
         error instanceof NotFoundException ||
@@ -185,6 +185,14 @@ export class ActionsProposalsService {
         throw error;
       this.mapUpstreamError(error, `Comments for proposal ${id}`);
     }
+  }
+
+  uploadCommentImage(
+    id: string,
+    file: Express.Multer.File,
+    session: Signature,
+  ) {
+    return this.interactions().uploadCommentImage(id, file, session);
   }
 
   createComment(id: string, body: BudgetCommentInput, session: Signature) {

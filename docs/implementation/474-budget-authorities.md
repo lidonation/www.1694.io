@@ -143,3 +143,11 @@ Real wallet/session/storage/browser and deployed GovTool PUT/DELETE/withdrawal/M
 acceptance remains with #360/#390 and downstream UI #385–#388. Darlington confirms the
 deployed service through his existing report; no external communication is performed.
 No Ready, issue-status change, merge, Preview or production deployment is authorized.
+
+## Budget image publication (#475)
+
+[Budget upload provenance](475-budget-comment-uploads.md) adds an independent comment
+attempt fence and verified receipt recovery. Poll-registry replacement does not release
+an ambiguous comment attempt. The authoritative source must reconcile that exact
+publication before permitting a retry; file reconciliation alone never clears the poll
+intent. The upload purpose has no production release provider and remains disabled.

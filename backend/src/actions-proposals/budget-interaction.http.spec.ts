@@ -22,6 +22,7 @@ import { SESSION_COOKIE } from '../auth/session-cookie';
 describe('budget discussion HTTP boundary', () => {
   let app: INestApplication;
   const service = {
+    uploadCommentImage: vi.fn(async () => ({})),
     createComment: vi.fn(async () => ({})),
     createVote: vi.fn(async () => ({})),
     changeVote: vi.fn(async () => ({})),
@@ -60,6 +61,7 @@ describe('budget discussion HTTP boundary', () => {
   beforeEach(() => vi.clearAllMocks());
   const routes = [
     ['post', '/actions-proposals/1/comments'],
+    ['post', '/actions-proposals/1/comments/images'],
     ['post', '/actions-proposals/1/poll/votes'],
     ['put', '/actions-proposals/1/poll/votes'],
     ['delete', '/actions-proposals/1/poll/votes'],
@@ -83,6 +85,32 @@ describe('budget discussion HTTP boundary', () => {
       for (const m of Object.values(service)) expect(m).not.toHaveBeenCalled();
     },
   );
+  it('accepts a session-bound multipart image and rejects oversized and identity fields', async () => {
+    await request(app.getHttpServer())
+      .post('/actions-proposals/1/comments/images')
+      .set('Cookie', cookie())
+      .attach('attachment', Buffer.from('bytes'), 'test.png')
+      .expect(201);
+    expect(service.uploadCommentImage).toHaveBeenCalledWith(
+      '1',
+      expect.objectContaining({ originalname: 'test.png' }),
+      expect.objectContaining({ stakeKey: 'stakeA' }),
+    );
+    service.uploadCommentImage.mockClear();
+    await request(app.getHttpServer())
+      .post('/actions-proposals/1/comments/images')
+      .set('Cookie', cookie())
+      .field('stakeKey', 'stakeB')
+      .attach('attachment', Buffer.from('bytes'), 'test.png')
+      .expect(400);
+    const r = await request(app.getHttpServer())
+      .post('/actions-proposals/1/comments/images')
+      .set('Cookie', cookie())
+      .attach('attachment', Buffer.alloc(10000001), 'test.png')
+      .expect(413);
+    expect(r.body.limitBytes).toBe(10000000);
+    expect(service.uploadCommentImage).not.toHaveBeenCalled();
+  });
   it('ignores author/proposal/power hints and preserves 50,000 source characters', async () => {
     const source =
       ' # h\n<script>x</script>![x](https://other.invalid/image) '.padEnd(
