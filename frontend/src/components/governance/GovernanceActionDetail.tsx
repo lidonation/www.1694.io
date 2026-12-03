@@ -4,7 +4,6 @@ import { useState, useSyncExternalStore, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import { DateValue } from '@/components/formatting/Values';
 import english from '../../../messages/governance-action-detail.en.json';
 import { useFeatureTranslations } from '@/hooks/useFeatureTranslations';
 import { useExternalLinks } from '@/hooks/useExternalLinks';
@@ -22,6 +21,7 @@ import { GovernanceTallyRows } from './GovernanceTallyRows';
 import { ActionTreasury, ActionOrigin } from './GovernanceActionFunding';
 import { ActionIdentity, ActionAbstract } from './GovernanceActionIdentity';
 import { GovernanceActionSteps } from './GovernanceActionSteps';
+import { ActionPageFreshness } from './ActionPageFreshness';
 import { actionStatusBadges, actionTypeKeys } from './actionPresentation';
 
 const subscribeHydration = () => () => {};
@@ -144,26 +144,15 @@ export function GovernanceActionDetail({
         >
           {copyResult}
         </span>
-        <div
-          className="type-caption text-text-secondary gap-space-2 flex flex-wrap items-center"
-          data-action-source
-        >
-          <Badge
-            kind={network === 'preview' ? 'warning' : 'info'}
-            mark="square"
-          >
-            {list(network === 'preview' ? 'sourcePreview' : 'sourceMainnet')}
-          </Badge>
-          <span>
-            {record.epoch === null
-              ? list('epochUnavailable')
-              : list('epoch', { epoch: record.epoch })}
-            {' · '}
-            {list.rich('updated', {
-              date: () => <DateValue value={record.updatedAt} hideEpoch />,
-            })}
-          </span>
-          {record.stale && <Badge kind="warning">{list('stale')}</Badge>}
+        <div data-action-source>
+          <ActionPageFreshness
+            freshness={{
+              epoch: record.epoch ?? null,
+              updatedAt: record.updatedAt ?? null,
+              stale: record.stale ?? null,
+            }}
+            network={network}
+          />
         </div>
       </div>
       <div
@@ -172,7 +161,7 @@ export function GovernanceActionDetail({
       >
         <div className="gap-space-6 flex min-w-0 flex-col" data-action-main>
           {record.status === 'voting' && (
-            <GovToolCta actionId={{ id: record.id }} />
+            <GovToolCta actionId={{ id: record.id }} network={network} />
           )}
           <GovernanceActionSteps record={record} />
           <ActionVotes record={record} />

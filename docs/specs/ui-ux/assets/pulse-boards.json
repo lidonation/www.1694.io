@@ -6,28 +6,29 @@
   "id": "5640230f-9eb0-5cde-bfcb-46aa5c5653c8",
   "name": "30 Pulse"
  },
- "revision": 13,
+ "revision": 55,
  "readBack": {
-  "objects": 16480,
+  "objects": 18518,
   "types": {
-   "frame": 274,
-   "text": 8757,
-   "rect": 5225,
+   "frame": 273,
+   "rect": 5751,
    "path": 1101,
-   "group": 1124
+   "text": 9907,
+   "group": 1486
   },
   "componentInstances": 146,
-  "shapeFills": 5772,
-  "shapeFillsWithLibraryColour": 5031,
-  "textRuns": 9467,
-  "textRunsWithLibraryTypography": 8759,
-  "textRunsWithLibraryColour": 9467
+  "shapeFills": 6296,
+  "shapeFillsWithLibraryColour": 5556,
+  "textRuns": 10683,
+  "textRunsWithLibraryTypography": 9836,
+  "textRunsWithLibraryColour": 10683
  },
  "prototype": {
   "page": "6777a122-d2ec-582c-86e2-35ba65969e18",
   "board": "be5e7896-1be7-53dd-a30a-c89f85d4dbc0",
   "name": "Pulse",
-  "file": "567e025f-9099-812e-8008-f346ae1e37b3"
+  "file": "567e025f-9099-812e-8008-f346ae1e37b3",
+  "fileRevision": 3342
  },
  "boards": [
   {
@@ -39,7 +40,7 @@
    "lang": "en",
    "state": "default",
    "crop": false,
-   "objects": 213
+   "objects": 244
   },
   {
    "name": "Pulse — 1280 — light — waiting, many",
@@ -50,7 +51,7 @@
    "lang": "en",
    "state": "waiting-many",
    "crop": true,
-   "objects": 99
+   "objects": 130
   },
   {
    "name": "Pulse — 1280 — light — waiting, one",
@@ -61,7 +62,7 @@
    "lang": "en",
    "state": "waiting-one",
    "crop": true,
-   "objects": 99
+   "objects": 130
   },
   {
    "name": "Pulse — 1280 — light — opened at a position",
@@ -72,7 +73,7 @@
    "lang": "en",
    "state": "anchored",
    "crop": true,
-   "objects": 91
+   "objects": 122
   },
   {
    "name": "Pulse — 1280 — light — loading newer above",
@@ -83,7 +84,7 @@
    "lang": "en",
    "state": "loading-newer",
    "crop": true,
-   "objects": 87
+   "objects": 118
   },
   {
    "name": "Pulse — 1280 — light — position not found",
@@ -94,7 +95,7 @@
    "lang": "en",
    "state": "anchor-missing",
    "crop": true,
-   "objects": 83
+   "objects": 114
   },
   {
    "name": "Pulse — 1280 — light — paused",
@@ -105,7 +106,7 @@
    "lang": "en",
    "state": "paused",
    "crop": false,
-   "objects": 185
+   "objects": 216
   },
   {
    "name": "Pulse — 1280 — light — reconnecting",
@@ -116,7 +117,7 @@
    "lang": "en",
    "state": "reconnecting",
    "crop": false,
-   "objects": 181
+   "objects": 212
   },
   {
    "name": "Pulse — 1280 — light — live updates unavailable",
@@ -127,29 +128,29 @@
    "lang": "en",
    "state": "unavailable",
    "crop": false,
-   "objects": 183
+   "objects": 214
   },
   {
    "name": "Pulse — 1280 — light — loading",
    "id": "5ff1bfaf-98fb-5503-a89e-72267d761c34",
    "w": 1280,
-   "h": 1549,
+   "h": 1599,
    "theme": "light",
    "lang": "en",
    "state": "loading",
    "crop": false,
-   "objects": 104
+   "objects": 119
   },
   {
    "name": "Pulse — 1280 — light — could not load",
    "id": "b4e512f3-70f3-5874-ad8e-81c212e9a27c",
    "w": 1280,
-   "h": 1277,
+   "h": 1599,
    "theme": "light",
    "lang": "en",
    "state": "error",
    "crop": false,
-   "objects": 107
+   "objects": 122
   },
   {
    "name": "Pulse — 1280 — light — stale",
@@ -160,18 +161,18 @@
    "lang": "en",
    "state": "stale",
    "crop": false,
-   "objects": 183
+   "objects": 214
   },
   {
    "name": "Pulse — 1280 — light — no results",
    "id": "83d98289-ffe2-5552-92e8-7fca103b85c2",
    "w": 1280,
-   "h": 1309,
+   "h": 1752,
    "theme": "light",
    "lang": "en",
    "state": "no-results",
    "crop": false,
-   "objects": 104
+   "objects": 135
   },
   {
    "name": "Pulse — 1280 — light — filtered",
@@ -182,7 +183,7 @@
    "lang": "en",
    "state": "filtered",
    "crop": false,
-   "objects": 233
+   "objects": 264
   },
   {
    "name": "Pulse — 1280 — light — loading older",
@@ -193,7 +194,7 @@
    "lang": "en",
    "state": "loading-older",
    "crop": true,
-   "objects": 81
+   "objects": 112
   },
   {
    "name": "Pulse — 1280 — light — older failed",
@@ -204,7 +205,7 @@
    "lang": "en",
    "state": "failed-older",
    "crop": true,
-   "objects": 81
+   "objects": 112
   },
   {
    "name": "Pulse — 1280 — light — small delegations open",
@@ -215,7 +216,7 @@
    "lang": "en",
    "state": "group-open",
    "crop": true,
-   "objects": 94
+   "objects": 125
   },
   {
    "name": "Pulse — 1280 — light — new epoch",
@@ -226,7 +227,7 @@
    "lang": "en",
    "state": "epoch-boundary",
    "crop": false,
-   "objects": 211
+   "objects": 242
   },
   {
    "name": "Pulse — 1280 — light — start of the record",
@@ -237,7 +238,7 @@
    "lang": "en",
    "state": "start-of-record",
    "crop": true,
-   "objects": 83
+   "objects": 114
   },
   {
    "name": "Pulse — 1280 — dark",
@@ -248,7 +249,7 @@
    "lang": "en",
    "state": "default",
    "crop": false,
-   "objects": 213
+   "objects": 244
   },
   {
    "name": "Pulse — 1280 — dark — waiting, many",
@@ -259,7 +260,7 @@
    "lang": "en",
    "state": "waiting-many",
    "crop": true,
-   "objects": 99
+   "objects": 130
   },
   {
    "name": "Pulse — 1280 — dark — waiting, one",
@@ -270,7 +271,7 @@
    "lang": "en",
    "state": "waiting-one",
    "crop": true,
-   "objects": 99
+   "objects": 130
   },
   {
    "name": "Pulse — 1280 — dark — opened at a position",
@@ -281,7 +282,7 @@
    "lang": "en",
    "state": "anchored",
    "crop": true,
-   "objects": 91
+   "objects": 122
   },
   {
    "name": "Pulse — 1280 — dark — loading newer above",
@@ -292,7 +293,7 @@
    "lang": "en",
    "state": "loading-newer",
    "crop": true,
-   "objects": 87
+   "objects": 118
   },
   {
    "name": "Pulse — 1280 — dark — position not found",
@@ -303,7 +304,7 @@
    "lang": "en",
    "state": "anchor-missing",
    "crop": true,
-   "objects": 83
+   "objects": 114
   },
   {
    "name": "Pulse — 1280 — dark — paused",
@@ -314,7 +315,7 @@
    "lang": "en",
    "state": "paused",
    "crop": false,
-   "objects": 185
+   "objects": 216
   },
   {
    "name": "Pulse — 1280 — dark — reconnecting",
@@ -325,7 +326,7 @@
    "lang": "en",
    "state": "reconnecting",
    "crop": false,
-   "objects": 181
+   "objects": 212
   },
   {
    "name": "Pulse — 1280 — dark — live updates unavailable",
@@ -336,29 +337,29 @@
    "lang": "en",
    "state": "unavailable",
    "crop": false,
-   "objects": 183
+   "objects": 214
   },
   {
    "name": "Pulse — 1280 — dark — loading",
    "id": "39d3ba3f-e638-5647-b775-f22e4117906d",
    "w": 1280,
-   "h": 1549,
+   "h": 1599,
    "theme": "dark",
    "lang": "en",
    "state": "loading",
    "crop": false,
-   "objects": 104
+   "objects": 119
   },
   {
    "name": "Pulse — 1280 — dark — could not load",
    "id": "efab99e8-6c9f-5674-8f98-003127750797",
    "w": 1280,
-   "h": 1277,
+   "h": 1599,
    "theme": "dark",
    "lang": "en",
    "state": "error",
    "crop": false,
-   "objects": 107
+   "objects": 122
   },
   {
    "name": "Pulse — 1280 — dark — stale",
@@ -369,18 +370,18 @@
    "lang": "en",
    "state": "stale",
    "crop": false,
-   "objects": 183
+   "objects": 214
   },
   {
    "name": "Pulse — 1280 — dark — no results",
    "id": "0ceb2fe7-9836-5569-a61c-13e84f0cfc31",
    "w": 1280,
-   "h": 1309,
+   "h": 1752,
    "theme": "dark",
    "lang": "en",
    "state": "no-results",
    "crop": false,
-   "objects": 104
+   "objects": 135
   },
   {
    "name": "Pulse — 1280 — dark — filtered",
@@ -391,7 +392,7 @@
    "lang": "en",
    "state": "filtered",
    "crop": false,
-   "objects": 233
+   "objects": 264
   },
   {
    "name": "Pulse — 1280 — dark — loading older",
@@ -402,7 +403,7 @@
    "lang": "en",
    "state": "loading-older",
    "crop": true,
-   "objects": 81
+   "objects": 112
   },
   {
    "name": "Pulse — 1280 — dark — older failed",
@@ -413,7 +414,7 @@
    "lang": "en",
    "state": "failed-older",
    "crop": true,
-   "objects": 81
+   "objects": 112
   },
   {
    "name": "Pulse — 1280 — dark — small delegations open",
@@ -424,7 +425,7 @@
    "lang": "en",
    "state": "group-open",
    "crop": true,
-   "objects": 94
+   "objects": 125
   },
   {
    "name": "Pulse — 1280 — dark — new epoch",
@@ -435,7 +436,7 @@
    "lang": "en",
    "state": "epoch-boundary",
    "crop": false,
-   "objects": 211
+   "objects": 242
   },
   {
    "name": "Pulse — 1280 — dark — start of the record",
@@ -446,18 +447,18 @@
    "lang": "en",
    "state": "start-of-record",
    "crop": true,
-   "objects": 83
+   "objects": 114
   },
   {
    "name": "Pulse — 768 — light",
    "id": "b7a4383d-b3e8-5a70-ba36-989b3107571f",
    "w": 768,
-   "h": 2774,
+   "h": 2912,
    "theme": "light",
    "lang": "en",
    "state": "default",
    "crop": false,
-   "objects": 203
+   "objects": 218
   },
   {
    "name": "Pulse — 768 — light — waiting, many",
@@ -518,89 +519,89 @@
    "name": "Pulse — 768 — light — paused",
    "id": "0caf895c-d7bc-5436-a94c-7aebbd3f04b6",
    "w": 768,
-   "h": 2268,
+   "h": 2406,
    "theme": "light",
    "lang": "en",
    "state": "paused",
    "crop": false,
-   "objects": 175
+   "objects": 190
   },
   {
    "name": "Pulse — 768 — light — reconnecting",
    "id": "cb4f1ea3-2df6-5f54-8f79-0865e7e4a528",
    "w": 768,
-   "h": 2268,
+   "h": 2406,
    "theme": "light",
    "lang": "en",
    "state": "reconnecting",
    "crop": false,
-   "objects": 171
+   "objects": 186
   },
   {
    "name": "Pulse — 768 — light — live updates unavailable",
    "id": "e87e764f-7c4a-5cf7-a6cf-30422655d3c9",
    "w": 768,
-   "h": 2320,
+   "h": 2458,
    "theme": "light",
    "lang": "en",
    "state": "unavailable",
    "crop": false,
-   "objects": 173
+   "objects": 188
   },
   {
    "name": "Pulse — 768 — light — loading",
    "id": "4fd158a9-9c2d-5d36-b259-1cd4671c8fd0",
    "w": 768,
-   "h": 1677,
+   "h": 1815,
    "theme": "light",
    "lang": "en",
    "state": "loading",
    "crop": false,
-   "objects": 94
+   "objects": 109
   },
   {
    "name": "Pulse — 768 — light — could not load",
    "id": "3e1850db-66d1-585d-a725-4b0ec36c9d50",
    "w": 768,
-   "h": 1357,
+   "h": 1495,
    "theme": "light",
    "lang": "en",
    "state": "error",
    "crop": false,
-   "objects": 97
+   "objects": 112
   },
   {
    "name": "Pulse — 768 — light — stale",
    "id": "6cd475f7-215b-5ae0-8d4c-27572e2f0d3a",
    "w": 768,
-   "h": 2384,
+   "h": 2522,
    "theme": "light",
    "lang": "en",
    "state": "stale",
    "crop": false,
-   "objects": 173
+   "objects": 188
   },
   {
    "name": "Pulse — 768 — light — no results",
    "id": "aa1669ae-f3da-5478-b5e1-4f5ea132f984",
    "w": 768,
-   "h": 1361,
+   "h": 1499,
    "theme": "light",
    "lang": "en",
    "state": "no-results",
    "crop": false,
-   "objects": 94
+   "objects": 109
   },
   {
    "name": "Pulse — 768 — light — filtered",
    "id": "2ae74c5e-5541-52a9-a46a-aae0aa6f4dad",
    "w": 768,
-   "h": 2939,
+   "h": 3077,
    "theme": "light",
    "lang": "en",
    "state": "filtered",
    "crop": false,
-   "objects": 223
+   "objects": 238
   },
   {
    "name": "Pulse — 768 — light — loading older",
@@ -639,12 +640,12 @@
    "name": "Pulse — 768 — light — new epoch",
    "id": "2d5a2ad7-87ef-52c5-9d96-e6a767786ed2",
    "w": 768,
-   "h": 2644,
+   "h": 2782,
    "theme": "light",
    "lang": "en",
    "state": "epoch-boundary",
    "crop": false,
-   "objects": 201
+   "objects": 216
   },
   {
    "name": "Pulse — 768 — light — start of the record",
@@ -661,12 +662,12 @@
    "name": "Pulse — 768 — dark",
    "id": "4f7e84f4-3253-5cf3-89c7-fb13c734a0a9",
    "w": 768,
-   "h": 2774,
+   "h": 2912,
    "theme": "dark",
    "lang": "en",
    "state": "default",
    "crop": false,
-   "objects": 203
+   "objects": 218
   },
   {
    "name": "Pulse — 768 — dark — waiting, many",
@@ -727,89 +728,89 @@
    "name": "Pulse — 768 — dark — paused",
    "id": "607b123f-b29f-5d6a-8c0c-a91cdf76e540",
    "w": 768,
-   "h": 2268,
+   "h": 2406,
    "theme": "dark",
    "lang": "en",
    "state": "paused",
    "crop": false,
-   "objects": 175
+   "objects": 190
   },
   {
    "name": "Pulse — 768 — dark — reconnecting",
    "id": "4066fb43-b7d4-5bc0-b7f8-f959f3805aa7",
    "w": 768,
-   "h": 2268,
+   "h": 2406,
    "theme": "dark",
    "lang": "en",
    "state": "reconnecting",
    "crop": false,
-   "objects": 171
+   "objects": 186
   },
   {
    "name": "Pulse — 768 — dark — live updates unavailable",
    "id": "9e806250-2042-5993-b355-0e313bf294cf",
    "w": 768,
-   "h": 2320,
+   "h": 2458,
    "theme": "dark",
    "lang": "en",
    "state": "unavailable",
    "crop": false,
-   "objects": 173
+   "objects": 188
   },
   {
    "name": "Pulse — 768 — dark — loading",
    "id": "24c88212-72af-5c27-a6fd-efd10dcce8cb",
    "w": 768,
-   "h": 1677,
+   "h": 1815,
    "theme": "dark",
    "lang": "en",
    "state": "loading",
    "crop": false,
-   "objects": 94
+   "objects": 109
   },
   {
    "name": "Pulse — 768 — dark — could not load",
    "id": "601a5002-f8d2-582f-9c4d-cf81cf5644b9",
    "w": 768,
-   "h": 1357,
+   "h": 1495,
    "theme": "dark",
    "lang": "en",
    "state": "error",
    "crop": false,
-   "objects": 97
+   "objects": 112
   },
   {
    "name": "Pulse — 768 — dark — stale",
    "id": "748166d6-1c52-5e00-97ac-bde6ee0c4ad1",
    "w": 768,
-   "h": 2384,
+   "h": 2522,
    "theme": "dark",
    "lang": "en",
    "state": "stale",
    "crop": false,
-   "objects": 173
+   "objects": 188
   },
   {
    "name": "Pulse — 768 — dark — no results",
    "id": "08bda52b-020c-50d6-b35d-696f8cecde8b",
    "w": 768,
-   "h": 1361,
+   "h": 1499,
    "theme": "dark",
    "lang": "en",
    "state": "no-results",
    "crop": false,
-   "objects": 94
+   "objects": 109
   },
   {
    "name": "Pulse — 768 — dark — filtered",
    "id": "0fd8c06e-c8d0-52dd-b735-acbabc4fb4ae",
    "w": 768,
-   "h": 2939,
+   "h": 3077,
    "theme": "dark",
    "lang": "en",
    "state": "filtered",
    "crop": false,
-   "objects": 223
+   "objects": 238
   },
   {
    "name": "Pulse — 768 — dark — loading older",
@@ -842,18 +843,18 @@
    "lang": "en",
    "state": "group-open",
    "crop": true,
-   "objects": 90
+   "objects": 91
   },
   {
    "name": "Pulse — 768 — dark — new epoch",
    "id": "d7b5b38e-32d5-59da-b2e8-c4cb4fac22c9",
    "w": 768,
-   "h": 2644,
+   "h": 2782,
    "theme": "dark",
    "lang": "en",
    "state": "epoch-boundary",
    "crop": false,
-   "objects": 201
+   "objects": 216
   },
   {
    "name": "Pulse — 768 — dark — start of the record",
@@ -870,12 +871,12 @@
    "name": "Pulse — 375 — light",
    "id": "56fb9ad9-01bf-5f99-b858-6d9fdc36401d",
    "w": 375,
-   "h": 3339,
+   "h": 3477,
    "theme": "light",
    "lang": "en",
    "state": "default",
    "crop": false,
-   "objects": 181
+   "objects": 196
   },
   {
    "name": "Pulse — 375 — light — waiting, many",
@@ -936,89 +937,89 @@
    "name": "Pulse — 375 — light — paused",
    "id": "86898b3b-b572-5b8b-bd99-739e7ac84935",
    "w": 375,
-   "h": 2729,
+   "h": 2867,
    "theme": "light",
    "lang": "en",
    "state": "paused",
    "crop": false,
-   "objects": 156
+   "objects": 171
   },
   {
    "name": "Pulse — 375 — light — reconnecting",
    "id": "da7af38b-8f8f-5372-a5e4-1d4392091d23",
    "w": 375,
-   "h": 2777,
+   "h": 2915,
    "theme": "light",
    "lang": "en",
    "state": "reconnecting",
    "crop": false,
-   "objects": 152
+   "objects": 167
   },
   {
    "name": "Pulse — 375 — light — live updates unavailable",
    "id": "927ca6cb-1b98-5604-9ec8-c303c4688f8b",
    "w": 375,
-   "h": 2777,
+   "h": 2915,
    "theme": "light",
    "lang": "en",
    "state": "unavailable",
    "crop": false,
-   "objects": 154
+   "objects": 169
   },
   {
    "name": "Pulse — 375 — light — loading",
    "id": "71c7d223-8697-5227-8a78-5a3f9575210c",
    "w": 375,
-   "h": 1951,
+   "h": 2089,
    "theme": "light",
    "lang": "en",
    "state": "loading",
    "crop": false,
-   "objects": 83
+   "objects": 98
   },
   {
    "name": "Pulse — 375 — light — could not load",
    "id": "d6bf7e45-0d1e-57c2-bfa7-91f94bd81d59",
    "w": 375,
-   "h": 1667,
+   "h": 1805,
    "theme": "light",
    "lang": "en",
    "state": "error",
    "crop": false,
-   "objects": 86
+   "objects": 101
   },
   {
    "name": "Pulse — 375 — light — stale",
    "id": "6a0ec433-b9a6-5cc9-b8b5-79d989b02ec4",
    "w": 375,
-   "h": 2876,
+   "h": 3014,
    "theme": "light",
    "lang": "en",
    "state": "stale",
    "crop": false,
-   "objects": 154
+   "objects": 169
   },
   {
    "name": "Pulse — 375 — light — no results",
    "id": "e0987675-c931-5767-8138-008595ce97d5",
    "w": 375,
-   "h": 1803,
+   "h": 1941,
    "theme": "light",
    "lang": "en",
    "state": "no-results",
    "crop": false,
-   "objects": 91
+   "objects": 106
   },
   {
    "name": "Pulse — 375 — light — filtered",
    "id": "b8d31f3d-5a38-5781-8fff-04a15436e9ef",
    "w": 375,
-   "h": 3681,
+   "h": 3819,
    "theme": "light",
    "lang": "en",
    "state": "filtered",
    "crop": false,
-   "objects": 213
+   "objects": 228
   },
   {
    "name": "Pulse — 375 — light — loading older",
@@ -1057,12 +1058,12 @@
    "name": "Pulse — 375 — light — new epoch",
    "id": "35777e46-f3a1-5b1b-9460-abbba8db9f24",
    "w": 375,
-   "h": 3132,
+   "h": 3270,
    "theme": "light",
    "lang": "en",
    "state": "epoch-boundary",
    "crop": false,
-   "objects": 181
+   "objects": 196
   },
   {
    "name": "Pulse — 375 — light — start of the record",
@@ -1079,12 +1080,12 @@
    "name": "Pulse — 375 — dark",
    "id": "b9c647f2-5287-5af7-a4a2-197c89e1c89f",
    "w": 375,
-   "h": 3339,
+   "h": 3477,
    "theme": "dark",
    "lang": "en",
    "state": "default",
    "crop": false,
-   "objects": 181
+   "objects": 196
   },
   {
    "name": "Pulse — 375 — dark — waiting, many",
@@ -1145,89 +1146,89 @@
    "name": "Pulse — 375 — dark — paused",
    "id": "ba5b975a-df42-5062-80bc-5947e785e9e8",
    "w": 375,
-   "h": 2729,
+   "h": 2867,
    "theme": "dark",
    "lang": "en",
    "state": "paused",
    "crop": false,
-   "objects": 156
+   "objects": 171
   },
   {
    "name": "Pulse — 375 — dark — reconnecting",
    "id": "ecb346bd-3f82-5256-b22f-54885e6de647",
    "w": 375,
-   "h": 2777,
+   "h": 2915,
    "theme": "dark",
    "lang": "en",
    "state": "reconnecting",
    "crop": false,
-   "objects": 152
+   "objects": 167
   },
   {
    "name": "Pulse — 375 — dark — live updates unavailable",
    "id": "feed630d-b779-5097-8578-e3543dcd4cc5",
    "w": 375,
-   "h": 2777,
+   "h": 2915,
    "theme": "dark",
    "lang": "en",
    "state": "unavailable",
    "crop": false,
-   "objects": 154
+   "objects": 169
   },
   {
    "name": "Pulse — 375 — dark — loading",
    "id": "1f153d65-b1e3-5923-b93d-e6113ca378a6",
    "w": 375,
-   "h": 1951,
+   "h": 2089,
    "theme": "dark",
    "lang": "en",
    "state": "loading",
    "crop": false,
-   "objects": 83
+   "objects": 98
   },
   {
    "name": "Pulse — 375 — dark — could not load",
    "id": "04a3e319-7a3d-5dc2-9f33-6c27c38f6f9a",
    "w": 375,
-   "h": 1667,
+   "h": 1805,
    "theme": "dark",
    "lang": "en",
    "state": "error",
    "crop": false,
-   "objects": 86
+   "objects": 101
   },
   {
    "name": "Pulse — 375 — dark — stale",
    "id": "2361c91b-f49f-5f04-bc44-9335a7245015",
    "w": 375,
-   "h": 2876,
+   "h": 3014,
    "theme": "dark",
    "lang": "en",
    "state": "stale",
    "crop": false,
-   "objects": 154
+   "objects": 169
   },
   {
    "name": "Pulse — 375 — dark — no results",
    "id": "5cf09f00-7b82-56bd-aa44-b19fb3e24dc7",
    "w": 375,
-   "h": 1803,
+   "h": 1941,
    "theme": "dark",
    "lang": "en",
    "state": "no-results",
    "crop": false,
-   "objects": 91
+   "objects": 106
   },
   {
    "name": "Pulse — 375 — dark — filtered",
    "id": "b363a932-d051-5347-9000-dfb790d63bf4",
    "w": 375,
-   "h": 3681,
+   "h": 3819,
    "theme": "dark",
    "lang": "en",
    "state": "filtered",
    "crop": false,
-   "objects": 213
+   "objects": 228
   },
   {
    "name": "Pulse — 375 — dark — loading older",
@@ -1266,12 +1267,12 @@
    "name": "Pulse — 375 — dark — new epoch",
    "id": "2e3c85d1-812a-5068-a6ad-c519ae1dd7f4",
    "w": 375,
-   "h": 3132,
+   "h": 3270,
    "theme": "dark",
    "lang": "en",
    "state": "epoch-boundary",
    "crop": false,
-   "objects": 181
+   "objects": 196
   },
   {
    "name": "Pulse — 375 — dark — start of the record",
@@ -1293,7 +1294,7 @@
    "lang": "en",
    "state": "default",
    "crop": false,
-   "objects": 213
+   "objects": 244
   },
   {
    "name": "Pulse — 1536 — dark",
@@ -1304,7 +1305,7 @@
    "lang": "en",
    "state": "default",
    "crop": false,
-   "objects": 213
+   "objects": 244
   },
   {
    "name": "Pulse — 1280 — light — ja",
@@ -1315,7 +1316,7 @@
    "lang": "ja",
    "state": "default",
    "crop": false,
-   "objects": 213
+   "objects": 244
   },
   {
    "name": "Pulse — 1280 — light — sw",
@@ -1326,7 +1327,7 @@
    "lang": "sw",
    "state": "default",
    "crop": false,
-   "objects": 213
+   "objects": 244
   },
   {
    "name": "Pulse — 1280 — light — zh",
@@ -1337,7 +1338,7 @@
    "lang": "zh",
    "state": "default",
    "crop": false,
-   "objects": 213
+   "objects": 244
   },
   {
    "name": "Pulse — 1280 — light — de",
@@ -1348,7 +1349,7 @@
    "lang": "de",
    "state": "default",
    "crop": false,
-   "objects": 213
+   "objects": 244
   },
   {
    "name": "Pulse — 1280 — light — vi",
@@ -1359,7 +1360,7 @@
    "lang": "vi",
    "state": "default",
    "crop": false,
-   "objects": 213
+   "objects": 244
   },
   {
    "name": "Pulse — 1280 — dark — ja",
@@ -1370,62 +1371,62 @@
    "lang": "ja",
    "state": "default",
    "crop": false,
-   "objects": 213
+   "objects": 244
   },
   {
    "name": "Pulse — 375 — light — ja",
    "id": "cb34b783-155b-55a5-aad3-2b8fdfa47e39",
    "w": 375,
-   "h": 3303,
+   "h": 3457,
    "theme": "light",
    "lang": "ja",
    "state": "default",
    "crop": false,
-   "objects": 181
+   "objects": 196
   },
   {
    "name": "Pulse — 375 — light — sw",
    "id": "e47dae06-0da4-55ea-9eba-f1f904404fd2",
    "w": 375,
-   "h": 3605,
+   "h": 3743,
    "theme": "light",
    "lang": "sw",
    "state": "default",
    "crop": false,
-   "objects": 181
+   "objects": 196
   },
   {
    "name": "Pulse — 375 — light — zh",
    "id": "e92543e7-510e-5e90-ac5b-aa6028866bbf",
    "w": 375,
-   "h": 3235,
+   "h": 3373,
    "theme": "light",
    "lang": "zh",
    "state": "default",
    "crop": false,
-   "objects": 181
+   "objects": 196
   },
   {
    "name": "Pulse — 375 — light — de",
    "id": "f48be7ce-70cb-58d1-946c-2a1a52de7920",
    "w": 375,
-   "h": 3617,
+   "h": 3755,
    "theme": "light",
    "lang": "de",
    "state": "default",
    "crop": false,
-   "objects": 181
+   "objects": 196
   },
   {
    "name": "Pulse — 375 — light — vi",
    "id": "172e1022-607f-562c-8590-800d3e06d719",
    "w": 375,
-   "h": 3445,
+   "h": 3583,
    "theme": "light",
    "lang": "vi",
    "state": "default",
    "crop": false,
-   "objects": 181
+   "objects": 196
   }
  ],
  "library": {

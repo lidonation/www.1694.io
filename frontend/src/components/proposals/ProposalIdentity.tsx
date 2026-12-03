@@ -67,7 +67,7 @@ function ProposalIdentity({
         {hasProposal && poll ? (
           <VoteResultsCard
             poll={poll}
-            showFullDetails={false}
+            group={proposal?.record?.group ?? proposal?.group}
             isPollLoading={isPollLoading || isProposalLoading}
           />
         ) : (

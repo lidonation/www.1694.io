@@ -162,7 +162,7 @@ describe('full card', () => {
     await expectNoAxeViolations(container);
   });
 
-  test('copy puts the whole ID on the clipboard and announces Copied', async () => {
+  test('copy puts the whole ID on the clipboard and announces the governance action outcome', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', {
       value: { writeText },
@@ -178,7 +178,9 @@ describe('full card', () => {
       expect(
         screen
           .getAllByRole('status')
-          .some((status) => status.textContent === 'Copied'),
+          .some(
+            (status) => status.textContent === 'Governance action ID copied',
+          ),
       ).toBe(true),
     );
   });

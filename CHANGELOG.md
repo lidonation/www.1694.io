@@ -18,6 +18,8 @@ changes.
 
 ### Added
 
+- Extend the site-wide activity API with Pulse filters, scoped cursors, whole-epoch counts/dates, attributed delegation groups and bounded group members; reuse DRep search and add action-title suggestions (#548).
+
 - Serve governance action Analytics totals, epoch/type series, historical outcomes, voting, timing medians and exact deposit pots with independent source freshness (#485).
 
 - Complete governance action treasury, provenance, anchor verification/recovery and full identity cards with source-aware figures and explorer preferences (#420).
@@ -82,6 +84,8 @@ changes.
 - Reuse Timeline entries on Home with sticky epoch groups, accessible DRep links, seven public server-rendered events, query hydration and responsive state/browser verification (#450).
 
 - Locate a canonical governance action within a DRep voting record and return its five-row page atomically, with validated input and retryable lookup failures (#452).
+
+- Add governance action loading, error/not-found, stale-data recovery, copied-ID and Preview-network states, preserving visible server HTML and last-read cards during failed refreshes (#421).
 
 ### Fixed
 

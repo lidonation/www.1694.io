@@ -1,6 +1,7 @@
 import { Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
+import { historicalPollSummary } from './historical-poll';
 import { FundingGroupsService } from '../funding-groups/funding-groups.service';
 import {
   CycleMandateService,
@@ -219,6 +220,10 @@ export class ProposalRecordService {
       requested,
       awarded: row.awarded,
       paid,
+      poll: row.poll ? { proposalId: row.poll.proposalId } : null,
+      historicalPoll: row.poll?.proposalId
+        ? null
+        : historicalPollSummary(group.slug, cycle.slug, row.action?.id),
       reportedFigures: row.reportedFigures ?? null,
       roundReportedFigures: [
         ...group.reportedFigures,

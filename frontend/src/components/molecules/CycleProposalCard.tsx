@@ -27,6 +27,7 @@ import {
   missingFigureState,
 } from '@/components/budget/figureValues';
 import { FigureStub } from '@/components/budget/FigureStub';
+import { isPollMechanism } from '@/lib/proposalScope';
 import { FigureBySource } from '@/components/budget/FigureBySource';
 import { useProposalCardTranslations } from '@/components/budget/useProposalCardTranslations';
 
@@ -360,7 +361,7 @@ export function CycleProposalCard({
           <Paid proposal={proposal} />
         </>
       )}
-      {context.mechanism === 'drep-poll' &&
+      {isPollMechanism(context.mechanism) &&
         proposal.kind === 'proposal' &&
         poll && <Poll poll={poll} context={context} />}
       <footer className="mt-auto [&>a]:static! [&>a]:min-h-11 [&>a]:after:absolute [&>a]:after:inset-0">

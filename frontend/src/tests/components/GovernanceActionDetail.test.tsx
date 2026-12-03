@@ -7,8 +7,14 @@ import fixture from '../../../cypress/fixtures/governance-action-route.json';
 import { resetPreferences, setPreference } from '@/lib/preferences/store';
 import { renderUi, expectNoAxeViolations } from './ui/helpers';
 
+vi.mock('next/navigation', async (original) => ({
+  ...(await original<object>()),
+  useRouter: () => ({ refresh: vi.fn() }),
+}));
+
 const agent = createAgent();
 beforeEach(() => resetPreferences());
+
 const labels = {
   home: 'Home',
   proposals: 'Proposals',

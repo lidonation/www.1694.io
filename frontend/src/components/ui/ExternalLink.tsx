@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { useExternalLinks } from '@/hooks/useExternalLinks';
 import type { ExplorerKind, Handoff, LinkId } from '@/lib/external/types';
+import { ActionPageLinkPending } from '@/components/governance/ActionPageNavigation';
 import { Link } from './Link';
 
 /** The accessible name of a link to a handoff: external ones say they open a new tab. */
@@ -38,6 +39,9 @@ export function ExternalLink({
       aria-label={name}
     >
       {children ?? label}
+      {!handoff.external && handoff.destination === '1694.io' && (
+        <ActionPageLinkPending />
+      )}
     </Link>
   );
 }

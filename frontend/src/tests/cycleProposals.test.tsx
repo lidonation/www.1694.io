@@ -443,7 +443,7 @@ test('cycle details remain mounted while a filtered list request is still pendin
       });
     if (String(url).endsWith('/summary')) return { data: previewIntersect };
     if (url === '/funding-groups') return { data: groups };
-    if (String(url).startsWith('/funding-groups/'))
+    if (String(url) === '/funding-groups/intersect/cycles/2025-cardano-budget')
       return {
         data: { group: catalogue.groups[0], cycle: catalogue.cycles[0] },
       };

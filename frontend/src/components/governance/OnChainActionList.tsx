@@ -25,6 +25,7 @@ import {
 } from '@/lib/governanceActionParams';
 import { useActionListUrl } from '@/hooks/useActionListUrl';
 import type { GovernanceActionsPage } from '@/services/requests/governanceActions.contract';
+import { ActionPageLinkPending } from './ActionPageNavigation';
 import { ActionId } from './ActionId';
 import { actionStatusBadges, actionTypeKeys } from './actionPresentation';
 import { StatePanel } from '@/components/ui/StatePanel';
@@ -143,6 +144,7 @@ export function OnChainActionList({
       <span {...(row.title ? { lang: 'und', translate: 'no' as const } : {})}>
         {row.title ?? reference('titleUnavailable')}
       </span>
+      <ActionPageLinkPending />
     </Link>
   );
   const identity = (row: Action) => (

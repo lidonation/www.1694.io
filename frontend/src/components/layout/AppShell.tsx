@@ -2,6 +2,7 @@ import { Suspense, type ReactNode } from 'react';
 import { Background } from '@/components/atoms/Background';
 import { Header } from '@/components/atoms/Header';
 import Footer from '@/components/atoms/Footer';
+import { ActionPageNavigation } from '@/components/governance/ActionPageNavigation';
 import { Container } from './Container';
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -16,7 +17,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Header />
         </Suspense>
         <main id="content" tabIndex={-1} className="min-w-0 flex-1">
-          <Container>{children}</Container>
+          <Container>
+            <ActionPageNavigation>{children}</ActionPageNavigation>
+          </Container>
         </main>
         <Footer />
       </div>
