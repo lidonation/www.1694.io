@@ -201,3 +201,15 @@ commit, the complete catalog file passed all 52 tests. Across the full run and
 catalog-file rerun, all 355 files / 3,324 unique tests are covered and pass.
 No test source, assertion, timeout, retry or tolerance was relaxed to obtain this
 result. The isolated gallery axe check passed unchanged. Remote CI is not checked.
+
+## Review follow-up: rendering day-precision reads
+
+Accepting calendar dates at the boundary was not enough to preserve precision:
+`instant()` parsed `2026-11-19` as UTC midnight, so the summary exposed
+`datetime="2026-11-19T00:00:00.000Z"`, `DateValue`'s exact accessible name read
+"… at 00:00:00 UTC", and relative dates could resolve to hours. `isCalendarDate`
+(`frontend/src/lib/valueFormatters.ts`) now keeps the published date in the
+`datetime` attribute, drops the time style from the exact label and compares
+calendar dates by UTC day ("today", "yesterday"). Timestamps are unchanged.
+Covered by `valueFormatters.test.ts`, `Values.test.tsx` and the captured-response
+assertion in `CycleSummaryPage.test.tsx`.
