@@ -6,7 +6,7 @@ import {
   readActionDetail,
   loadActionDetail,
 } from '@/lib/governanceActionDetailPage';
-import { publicOrigin } from '@/lib/publicMetadata';
+import { metaDescription, publicOrigin } from '@/lib/publicMetadata';
 import { governanceActionPath } from '@/lib/governanceActionRoute';
 import { GovernanceActionError } from '@/components/governance/GovernanceActionError';
 import {
@@ -26,8 +26,9 @@ export async function generateMetadata({ params }: Props) {
   let title = t(action.kind === 'not-found' ? 'notFound' : 'unavailable');
   if (action.kind === 'ok') title = action.data.title || t('actionTitle');
   const metadata = actionFrameMetadata(locale, title, actionPathSegment(id));
-  if (action.kind === 'ok')
-    metadata.description = action.data.anchor.abstract ?? undefined;
+  const description =
+    action.kind === 'ok' ? metaDescription(action.data.anchor.abstract) : null;
+  if (description) metadata.description = description;
   return metadata;
 }
 export default async function Page({ params }: Props) {

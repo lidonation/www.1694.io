@@ -192,3 +192,32 @@ test('ratified, enacted and expired steps retain real dates and distinct ending 
     expired.container.querySelector('[data-step="expiry"]'),
   ).toHaveAttribute('data-state', 'ended');
 });
+
+test('missing epochs read as natural sentences instead of nesting the fallback label', () => {
+  const r = record();
+  r.submissionEpoch = null;
+  r.lifecycle.submission = { epoch: null, date: '2025-07-18T00:00:00.000Z' };
+  r.lifecycle.votingDeadline = {
+    epoch: null,
+    date: null,
+    epochsLeft: null,
+  };
+  const { container } = show(r);
+  expect(container).not.toHaveTextContent(/epoch Epoch unavailable/i);
+  expect(screen.getByText('Submitted · July 18, 2025')).toBeVisible();
+  expect(
+    container.querySelector('[data-step="submission"] p'),
+  ).toHaveTextContent('Epoch unavailable · July 18, 2025');
+  expect(container.querySelector('[data-step="voting"] p')).toHaveTextContent(
+    'Open until the end of the voting period · Date unavailable',
+  );
+});
+
+test('ended steps announce their outcome once to screen readers', () => {
+  const r = record();
+  r.status = 'expired';
+  const { container } = show(r);
+  expect(container.querySelector('[data-step="expiry"] h3')).toHaveTextContent(
+    /^Expired$/,
+  );
+});

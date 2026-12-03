@@ -60,3 +60,15 @@ export function publicRouteMetadata(
     robots: { index: variant.indexable, follow: true },
   };
 }
+
+const META_DESCRIPTION_LIMIT = 160;
+
+/** Collapses whitespace and cuts at a word boundary within search snippet length. */
+export function metaDescription(text: string | null): string | undefined {
+  const flat = text?.replace(/\s+/g, ' ').trim();
+  if (!flat) return undefined;
+  if (flat.length <= META_DESCRIPTION_LIMIT) return flat;
+  const cut = flat.slice(0, META_DESCRIPTION_LIMIT - 1);
+  const space = cut.lastIndexOf(' ');
+  return `${(space > 0 ? cut.slice(0, space) : cut).trimEnd()}…`;
+}

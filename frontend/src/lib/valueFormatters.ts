@@ -33,6 +33,22 @@ export function instant(value: InstantValue): Date | null {
   return Number.isFinite(date.getTime()) ? date : null;
 }
 
+/** Calendar date in UTC, e.g. "July 18, 2025"; null when the instant is invalid. */
+export function longDateValue(
+  value: InstantValue,
+  locale: string,
+): string | null {
+  const date = instant(value);
+  return date
+    ? new Intl.DateTimeFormat(locale, {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+        timeZone: 'UTC',
+      }).format(date)
+    : null;
+}
+
 export function dateValue(
   value: InstantValue,
   locale: string,
@@ -41,13 +57,7 @@ export function dateValue(
 ): string {
   const date = instant(value);
   if (!date) return '—';
-  if (preference === 'date')
-    return new Intl.DateTimeFormat(locale, {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-      timeZone: 'UTC',
-    }).format(date);
+  if (preference === 'date') return longDateValue(date, locale) ?? '—';
   const seconds = (date.getTime() - now) / 1000;
   const units = [
     ['year', 31536000],

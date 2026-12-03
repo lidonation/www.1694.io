@@ -3,12 +3,12 @@
 import { useState, useSyncExternalStore, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Badge } from '@/components/ui/Badge';
-import type { StatusKind, BadgeMark } from '@/components/ui/feedback.types';
 import { Button } from '@/components/ui/Button';
 import { DateValue } from '@/components/formatting/Values';
 import english from '../../../messages/governance-action-detail.en.json';
 import { useFeatureTranslations } from '@/hooks/useFeatureTranslations';
 import { handleCopyText } from '@/lib/utils';
+import { longDateValue } from '@/lib/valueFormatters';
 import type { GovernanceActionDetailRecord } from '@/services/requests/governanceActionDetail.contract';
 import {
   GovernanceActionFrame,
@@ -18,31 +18,11 @@ import { ActionId } from './ActionId';
 import { GovToolCta } from './GovToolCta';
 import { GovernanceTallyRows } from './GovernanceTallyRows';
 import { GovernanceActionSteps } from './GovernanceActionSteps';
+import { actionStatusBadges, actionTypeKeys } from './actionPresentation';
 
 const subscribeHydration = () => () => {};
 const clientReady = () => true;
 const serverReady = () => false;
-
-const typeKeys = {
-  'treasury-withdrawal': 'treasury_withdrawals',
-  'parameter-change': 'parameter_change',
-  'hard-fork': 'hard_fork_initiation',
-  'committee-update': 'new_committee',
-  'new-constitution': 'new_constitution',
-  'no-confidence': 'no_confidence',
-  info: 'info_action',
-} as const;
-
-const statusStyles: Record<
-  GovernanceActionDetailRecord['status'],
-  { kind: StatusKind; mark: BadgeMark }
-> = {
-  voting: { kind: 'info', mark: 'ring' },
-  ratified: { kind: 'success', mark: 'dot' },
-  enacted: { kind: 'success', mark: 'dot' },
-  expired: { kind: 'neutral', mark: 'dash' },
-  dropped: { kind: 'neutral', mark: 'square' },
-};
 
 export function GovernanceActionDetail({
   record,
@@ -69,14 +49,8 @@ export function GovernanceActionDetail({
     clientReady,
     serverReady,
   );
-  const submissionDate = record.submissionDate
-    ? new Intl.DateTimeFormat(locale, {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-        timeZone: 'UTC',
-      }).format(new Date(record.submissionDate))
-    : t('dateUnavailable');
+  const submissionDate =
+    longDateValue(record.submissionDate, locale) ?? t('dateUnavailable');
   const badges = (
     <div
       className="gap-space-2 mt-space-6 flex flex-wrap items-center"
@@ -84,12 +58,12 @@ export function GovernanceActionDetail({
     >
       {record.type && (
         <Badge kind="neutral">
-          {reference(`type.${typeKeys[record.type]}`)}
+          {reference(`type.${actionTypeKeys[record.type]}`)}
         </Badge>
       )}
-      <Badge {...statusStyles[record.status]}>
+      <Badge {...actionStatusBadges[record.status]}>
         {record.status === 'voting'
-          ? t('inVoting')
+          ? list('inVoting')
           : reference(`status.${record.status}`)}
       </Badge>
       {record.isMandate && <Badge kind="neutral">{t('mandate')}</Badge>}
@@ -112,7 +86,7 @@ export function GovernanceActionDetail({
         <ActionId id={record.id} />
         <p className="type-body text-text-secondary">
           {t('submitted', {
-            epoch: record.submissionEpoch ?? t('epochUnavailable'),
+            epoch: record.submissionEpoch ?? 'none',
             date: submissionDate,
           })}
         </p>

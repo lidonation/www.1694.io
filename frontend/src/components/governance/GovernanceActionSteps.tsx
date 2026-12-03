@@ -4,6 +4,7 @@ import { useLocale } from 'next-intl';
 import english from '../../../messages/governance-action-detail.en.json';
 import { useFeatureTranslations } from '@/hooks/useFeatureTranslations';
 import { cx } from '@/components/ui/classes';
+import { longDateValue } from '@/lib/valueFormatters';
 import type { GovernanceActionDetailRecord } from '@/services/requests/governanceActionDetail.contract';
 
 type Point = GovernanceActionDetailRecord['lifecycle']['submission'] | null;
@@ -69,17 +70,9 @@ export function GovernanceActionSteps({
   }
   const pointText = (step: Step) => {
     if (step.state === 'notReached') return t('notReached');
-    const date = step.point?.date
-      ? new Intl.DateTimeFormat(locale, {
-          day: 'numeric',
-          month: 'long',
-          year: 'numeric',
-          timeZone: 'UTC',
-        }).format(new Date(step.point.date))
-      : t('dateUnavailable');
     return t(step.detail ?? 'epochDate', {
-      epoch: step.point?.epoch ?? t('epochUnavailable'),
-      date,
+      epoch: step.point?.epoch ?? 'none',
+      date: longDateValue(step.point?.date, locale) ?? t('dateUnavailable'),
     });
   };
   return (
@@ -117,13 +110,10 @@ export function GovernanceActionSteps({
             <div className="gap-space-1 flex min-w-0 flex-col">
               <h3 className="type-body-strong">
                 {t(`step.${step.name}`)}
-                <span className="sr-only">
-                  {' '}
-                  ·{' '}
-                  {step.state === 'ended'
-                    ? t(`step.${step.name}`)
-                    : t(step.state)}
-                </span>
+                {/* An ended step's name already states its outcome. */}
+                {step.state !== 'ended' && (
+                  <span className="sr-only"> · {t(step.state)}</span>
+                )}
               </h3>
               <p className="type-body-small text-text-secondary">
                 {pointText(step)}

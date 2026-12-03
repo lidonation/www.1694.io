@@ -176,6 +176,24 @@ test('record and votes frames derive titles and body-default canonicals from the
   expect(actionMetadata.alternates?.canonical).toBe(
     `https://www.1694.io/en/cardano-governance-actions/${id}`,
   );
+  const parsed = governanceActionDetailRecord.parse(fixture.record);
+  vi.mocked(getGovernanceActionDetail).mockResolvedValueOnce({
+    kind: 'ok',
+    data: {
+      ...parsed,
+      anchor: { abstract: `Long\n\n  abstract ${'word '.repeat(600)}` },
+    },
+  });
+  const long = (await action.generateMetadata({ params })).description;
+  expect(long?.length).toBeLessThanOrEqual(160);
+  expect(long).toMatch(/^Long abstract word .*…$/);
+  vi.mocked(getGovernanceActionDetail).mockResolvedValueOnce({
+    kind: 'ok',
+    data: { ...parsed, anchor: { abstract: null } },
+  });
+  expect(await action.generateMetadata({ params })).not.toHaveProperty(
+    'description',
+  );
   const voteProps = {
     params,
     searchParams: Promise.resolve({
