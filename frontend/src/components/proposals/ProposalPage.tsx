@@ -8,6 +8,7 @@ import { ExternalLink } from '@/components/ui/ExternalLink';
 import { Alert } from '@/components/ui/Alert';
 import { AdaAmount, DateValue } from '@/components/formatting/Values';
 import UserMarkdown from '@/components/atoms/UserMarkdown';
+import { ActionId } from '@/components/governance/ActionId';
 import { MandateActionCard } from '@/components/budget/MandateActionCard';
 import { FigureStub } from '@/components/budget/FigureStub';
 import { headerDestinations } from '@/components/layout/header.types';
@@ -28,6 +29,14 @@ import {
 } from '@/lib/proposalDetail';
 import { supportsPoll } from '@/lib/proposalScope';
 import { DecisionCard, type PollResult } from './DecisionCard';
+import {
+  ProposalOnchain,
+  ProposalFact,
+  ProposalActionLink,
+  ProposalOnchainSources,
+} from '@/components/budget/ProposalOnchain';
+import { useOnchainTranslations } from '@/components/budget/useOnchainTranslations';
+import { isOnchainProposal, onchainSections } from '@/lib/proposalOnchain';
 import { useDetailTranslations } from './useDetailTranslations';
 
 export type PollState = 'loading' | 'none' | 'available' | 'failed';
@@ -57,6 +66,7 @@ export function ProposalPage({
   catalyst?: CatalystRecord;
 }) {
   const t = useDetailTranslations();
+  const ot = useOnchainTranslations();
   const locale = useLocale();
   const format = useFormatter();
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>(
@@ -64,6 +74,15 @@ export function ProposalPage({
   );
   const detail = result.status === 'found' ? result.value : undefined;
   const record = detail?.record;
+  const onchain = isOnchainProposal(record);
+  let vendorLine = ot('notPublished');
+  if (record?.onchain?.vendor?.value)
+    vendorLine = ot('vendor', { name: record.onchain.vendor.value });
+  else if (record?.onchain?.administrator)
+    vendorLine = ot('administrator', { name: record.onchain.administrator });
+  const statusStep =
+    record?.onchain?.steps?.find((step) => step.state === 'at this step') ??
+    record?.onchain?.steps?.filter((step) => step.state === 'reached').at(-1);
   const document = detail?.document;
   const attributes = document?.attributes;
   let title = t('failed');
@@ -226,16 +245,18 @@ export function ProposalPage({
                   <Badge
                     kind={record.cycle.state === 'open' ? 'success' : 'neutral'}
                   >
-                    {t(
-                      (
-                        {
-                          open: 'stateOpen',
-                          closed: 'stateClosed',
-                          'not-started': 'stateNotStarted',
-                          ongoing: 'stateOngoing',
-                        } as const
-                      )[record.cycle.state],
-                    )}
+                    {onchain && statusStep
+                      ? statusStep.label
+                      : t(
+                          (
+                            {
+                              open: 'stateOpen',
+                              closed: 'stateClosed',
+                              'not-started': 'stateNotStarted',
+                              ongoing: 'stateOngoing',
+                            } as const
+                          )[record.cycle.state],
+                        )}
                   </Badge>
                 </>
               ) : (
@@ -249,37 +270,67 @@ export function ProposalPage({
                 </Badge>
               )}
             </div>
-            <h1 className="type-title-xl max-w-[1100px]" translate="no">
-              {title}
+            <h1
+              className="type-title-xl max-w-[1100px] [&_.ada-title-glyph]:font-sans"
+              translate="no"
+            >
+              {onchain
+                ? title.split('₳').map((part, i) => (
+                    <span key={i}>
+                      {i > 0 && <span className="ada-title-glyph">₳</span>}
+                      {part}
+                    </span>
+                  ))
+                : title}
             </h1>
-            <dl className="type-body-small gap-x-space-5 gap-y-space-2 text-text-secondary flex flex-wrap">
-              <div>
-                <dt className="inline">{t('proposer')}: </dt>
-                <dd className="inline" translate="no">
-                  {proposer || t('notPublished')}
-                </dd>
+            {onchain ? (
+              <div className="type-body-small text-text-secondary space-y-space-2">
+                <p>{vendorLine}</p>
+                {record?.onchain?.distribution?.contracts.map((contract) => (
+                  <div
+                    key={contract.id}
+                    className="gap-space-2 flex min-w-0 flex-wrap items-center"
+                  >
+                    <span>{ot('contract')}:</span>
+                    <ActionId
+                      id={contract.id}
+                      displayId={contract.id}
+                      copyLabel={ot('copy', { label: ot('contract') })}
+                    />
+                  </div>
+                ))}
               </div>
-              <div>
-                <dt className="inline">{t('committee')}: </dt>
-                <dd className="inline" translate="no">
-                  {summary?.committee_name?.data?.attributes.committee_name ||
-                    t('notPublished')}
-                </dd>
-              </div>
-              <div>
-                <dt className="inline">{t('edited')}: </dt>
-                <dd className="inline">
-                  {attributes?.updatedAt &&
-                  Number.isFinite(Date.parse(attributes.updatedAt)) ? (
-                    <DateValue value={attributes.updatedAt} hideEpoch />
-                  ) : (
-                    t('notImported')
-                  )}
-                </dd>
-              </div>
-            </dl>
+            ) : (
+              <dl className="type-body-small gap-x-space-5 gap-y-space-2 text-text-secondary flex flex-wrap">
+                <div>
+                  <dt className="inline">{t('proposer')}: </dt>
+                  <dd className="inline" translate="no">
+                    {proposer || t('notPublished')}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="inline">{t('committee')}: </dt>
+                  <dd className="inline" translate="no">
+                    {summary?.committee_name?.data?.attributes.committee_name ||
+                      t('notPublished')}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="inline">{t('edited')}: </dt>
+                  <dd className="inline">
+                    {attributes?.updatedAt &&
+                    Number.isFinite(Date.parse(attributes.updatedAt)) ? (
+                      <DateValue value={attributes.updatedAt} hideEpoch />
+                    ) : (
+                      t('notImported')
+                    )}
+                  </dd>
+                </div>
+              </dl>
+            )}
             <div className="gap-space-4 flex flex-wrap items-center">
-              {discussion && (
+              {onchain && record && <ProposalActionLink record={record} />}
+              {!onchain && discussion && (
                 <ExternalLink handoff={discussion} label={t('govtool')} />
               )}
               <Button
@@ -326,63 +377,84 @@ export function ProposalPage({
           {closed && (
             <p className="type-body-small text-text-secondary">{t('closed')}</p>
           )}
-          <dl className="gap-space-4 tablet:grid-cols-3 grid min-w-0">
-            <div className={panel}>
-              <dt className="type-label text-text-secondary mb-space-3">
-                {t('requested')}
-              </dt>
-              <dd className="type-title-md">
-                {requested === undefined ? (
-                  missingFact(t('requested'))
-                ) : (
-                  <AdaAmount value={requested} context="signing" />
+          {onchain && record ? (
+            <dl className="gap-space-4 tablet:grid-cols-3 grid min-w-0">
+              {(['requested', 'awarded', 'paid'] as const).map((metric) => (
+                <div key={metric} className={panel}>
+                  <dt className="type-label text-text-secondary mb-space-3">
+                    {ot(metric)}
+                  </dt>
+                  <dd className="type-title-md">
+                    <ProposalFact
+                      label={ot(metric)}
+                      figure={
+                        metric === 'requested'
+                          ? record.requested
+                          : record.onchain?.[metric]
+                      }
+                    />
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          ) : (
+            <dl className="gap-space-4 tablet:grid-cols-3 grid min-w-0">
+              <div className={panel}>
+                <dt className="type-label text-text-secondary mb-space-3">
+                  {t('requested')}
+                </dt>
+                <dd className="type-title-md">
+                  {requested === undefined ? (
+                    missingFact(t('requested'))
+                  ) : (
+                    <AdaAmount value={requested} context="signing" />
+                  )}
+                </dd>
+              </div>
+              <div className={panel}>
+                <dt className="type-label text-text-secondary mb-space-3">
+                  {t('usd')}
+                </dt>
+                <dd className="type-title-md">
+                  {usd === undefined ? (
+                    <FigureStub metric={t('usd')} state="not-published" />
+                  ) : (
+                    format.number(usd, { style: 'currency', currency: 'USD' })
+                  )}
+                </dd>
+                {rate !== undefined && (
+                  <p className="type-body-small mt-space-2">
+                    {t('rate', { rate: format.number(rate) })}
+                  </p>
                 )}
-              </dd>
-            </div>
-            <div className={panel}>
-              <dt className="type-label text-text-secondary mb-space-3">
-                {t('usd')}
-              </dt>
-              <dd className="type-title-md">
-                {usd === undefined ? (
-                  <FigureStub metric={t('usd')} state="not-published" />
-                ) : (
-                  format.number(usd, { style: 'currency', currency: 'USD' })
-                )}
-              </dd>
-              {rate !== undefined && (
-                <p className="type-body-small mt-space-2">
-                  {t('rate', { rate: format.number(rate) })}
-                </p>
-              )}
-            </div>
-            <div className={panel}>
-              <dt className="type-label text-text-secondary mb-space-3">
-                {t('contract')}
-              </dt>
-              <dd className="type-body" translate="no">
-                {contract || (
-                  <FigureStub metric={t('contract')} state="not-published" />
-                )}
-              </dd>
-            </div>
-          </dl>
-          <div data-slot="onchain" className="empty:hidden">
-            {record?.action ? slots.onchain : null}
-          </div>
+              </div>
+              <div className={panel}>
+                <dt className="type-label text-text-secondary mb-space-3">
+                  {t('contract')}
+                </dt>
+                <dd className="type-body" translate="no">
+                  {contract || (
+                    <FigureStub metric={t('contract')} state="not-published" />
+                  )}
+                </dd>
+              </div>
+            </dl>
+          )}
           <div className="gap-space-6 grid min-w-0 items-start min-[1024px]:grid-cols-[minmax(0,1fr)_300px] min-[1024px]:grid-rows-[auto_1fr] min-[1536px]:grid-cols-[160px_minmax(0,1fr)_416px]">
             <nav
               aria-label={t('toc')}
               className="sticky top-24 hidden min-[1536px]:col-start-1 min-[1536px]:row-span-2 min-[1536px]:block"
             >
               <ul className="space-y-space-3">
-                {fields.map((name) => (
+                {(onchain ? onchainSections : fields).map((name) => (
                   <li key={name}>
                     <a
                       className="type-body-small text-action-primary underline focus-visible:outline-2"
                       href={`#${name}`}
                     >
-                      {t(name)}
+                      {onchain
+                        ? ot(name as (typeof onchainSections)[number])
+                        : t(name as (typeof fields)[number])}
                     </a>
                   </li>
                 ))}
@@ -409,96 +481,105 @@ export function ProposalPage({
               data-slot="proposal-body"
               className="space-y-space-7 type-body max-w-[720px] min-w-0 min-[1024px]:col-start-1 min-[1024px]:row-span-2 min-[1024px]:row-start-1 min-[1536px]:col-start-2"
             >
-              {heading('problem', text(summary?.problem_statement))}
-              {heading('benefit', text(summary?.proposal_benefit))}
-              {heading(
-                'costs',
-                <div
-                  role="region"
-                  tabIndex={0}
-                  aria-labelledby="costs-title"
-                  className="border-border-subtle rounded-large min-w-0 overflow-auto border focus-visible:outline-2"
-                >
-                  <table className="w-full min-w-[400px] border-collapse text-start">
-                    <thead className="bg-surface-sunken">
-                      <tr>
-                        <th
-                          scope="col"
-                          className="type-label p-space-3 text-start"
-                        >
-                          {t('costDescription')}
-                        </th>
-                        <th
-                          scope="col"
-                          className="type-label p-space-3 text-end"
-                        >
-                          {t('costAmount')}
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        <td className="p-space-3">
-                          {text(costing?.cost_breakdown)}
-                        </td>
-                        <td className="p-space-3 text-end">
-                          {requestedAmount}
-                        </td>
-                      </tr>
-                    </tbody>
-                    <tfoot className="border-border-subtle border-t">
-                      <tr>
-                        <th
-                          scope="row"
-                          className="type-label p-space-3 text-start"
-                        >
-                          {t('total')}
-                        </th>
-                        <td className="p-space-3 text-end">
-                          {requestedAmount}
-                        </td>
-                      </tr>
-                    </tfoot>
-                  </table>
-                </div>,
-              )}
-              {heading(
-                'links',
-                sourceLinks.length ? (
-                  <ul className="space-y-space-3">
-                    {sourceLinks.map((source, i) => (
-                      <li key={`${source.prop_link}-${i}`}>
-                        {source.prop_link &&
-                        httpsDestination(source.prop_link) ? (
-                          <Link external href={source.prop_link}>
-                            {source.prop_link_text || source.prop_link}
-                          </Link>
-                        ) : (
-                          <span translate="no">
-                            {[source.prop_link_text, source.prop_link]
-                              .filter(Boolean)
-                              .join(' — ')}
-                          </span>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="type-body-small text-text-secondary">
-                    {t('notPublished')}
-                  </p>
-                ),
-              )}
-              {heading(
-                'who',
+              {onchain && record ? (
+                <div data-slot="onchain" className="space-y-space-6">
+                  {slots.onchain ?? <ProposalOnchain record={record} />}
+                </div>
+              ) : (
                 <>
-                  {proposer && <p translate="no">{proposer}</p>}
-                  {text(
-                    attributes?.bd_proposal_ownership?.data?.attributes
-                      .social_handles,
+                  {heading('problem', text(summary?.problem_statement))}
+                  {heading('benefit', text(summary?.proposal_benefit))}
+                  {heading(
+                    'costs',
+                    <div
+                      role="region"
+                      tabIndex={0}
+                      aria-labelledby="costs-title"
+                      className="border-border-subtle rounded-large min-w-0 overflow-auto border focus-visible:outline-2"
+                    >
+                      <table className="w-full min-w-[400px] border-collapse text-start">
+                        <thead className="bg-surface-sunken">
+                          <tr>
+                            <th
+                              scope="col"
+                              className="type-label p-space-3 text-start"
+                            >
+                              {t('costDescription')}
+                            </th>
+                            <th
+                              scope="col"
+                              className="type-label p-space-3 text-end"
+                            >
+                              {t('costAmount')}
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr>
+                            <td className="p-space-3">
+                              {text(costing?.cost_breakdown)}
+                            </td>
+                            <td className="p-space-3 text-end">
+                              {requestedAmount}
+                            </td>
+                          </tr>
+                        </tbody>
+                        <tfoot className="border-border-subtle border-t">
+                          <tr>
+                            <th
+                              scope="row"
+                              className="type-label p-space-3 text-start"
+                            >
+                              {t('total')}
+                            </th>
+                            <td className="p-space-3 text-end">
+                              {requestedAmount}
+                            </td>
+                          </tr>
+                        </tfoot>
+                      </table>
+                    </div>,
                   )}
-                  {detailFields?.experience && text(detailFields.experience)}
-                </>,
+                  {heading(
+                    'links',
+                    sourceLinks.length ? (
+                      <ul className="space-y-space-3">
+                        {sourceLinks.map((source, i) => (
+                          <li key={`${source.prop_link}-${i}`}>
+                            {source.prop_link &&
+                            httpsDestination(source.prop_link) ? (
+                              <Link external href={source.prop_link}>
+                                {source.prop_link_text || source.prop_link}
+                              </Link>
+                            ) : (
+                              <span translate="no">
+                                {[source.prop_link_text, source.prop_link]
+                                  .filter(Boolean)
+                                  .join(' — ')}
+                              </span>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="type-body-small text-text-secondary">
+                        {t('notPublished')}
+                      </p>
+                    ),
+                  )}
+                  {heading(
+                    'who',
+                    <>
+                      {proposer && <p translate="no">{proposer}</p>}
+                      {text(
+                        attributes?.bd_proposal_ownership?.data?.attributes
+                          .social_handles,
+                      )}
+                      {detailFields?.experience &&
+                        text(detailFields.experience)}
+                    </>,
+                  )}
+                </>
               )}
             </div>
             <div
@@ -549,6 +630,9 @@ export function ProposalPage({
                 <h2 id="sources-title" className="type-title-sm mb-space-3">
                   {t('sources')}
                 </h2>
+                {onchain && record && (
+                  <ProposalOnchainSources record={record} />
+                )}
                 {record?.sources.length ? (
                   <ul className="space-y-space-4">
                     {record.sources.map((source, i) => (

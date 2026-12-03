@@ -3,6 +3,7 @@ import {
   decisionMechanismSchema,
   decisionFigureSchema,
 } from './decisionMechanism';
+import { proposalOnchainSchema } from './proposalOnchain';
 import { mandateActionField } from './mandateAction';
 import { headerDestinations } from '@/components/layout/header.types';
 
@@ -60,7 +61,8 @@ const figure = z.union([
     reason: z.string(),
   }),
 ]);
-export const proposalRecordSchema = z.object({
+const recordSchema = z.object({
+  onchain: proposalOnchainSchema.optional(),
   id: z.string(),
   title: z.string().min(1),
   kind: z.string(),
@@ -112,6 +114,11 @@ export const proposalRecordSchema = z.object({
     })
     .optional(),
 });
+export const proposalRecordSchema = z.preprocess((value) => {
+  if (!value || typeof value !== 'object') return value;
+  const parsed = proposalOnchainSchema.safeParse(value);
+  return { ...value, onchain: parsed.success ? parsed.data : undefined };
+}, recordSchema);
 export const proposalDetailEnvelope = z.object({
   data: proposalDocumentSchema.nullish(),
   record: proposalRecordSchema.nullish(),
@@ -148,6 +155,10 @@ export function detailFromEnvelope(input: unknown): ProposalDetail | null {
 }
 export function proposalTitle(detail: ProposalDetail) {
   return (
+    (detail.record?.onchain?.action?.availability === 'imported' &&
+    detail.record.onchain.action.action.title?.trim()
+      ? detail.record.onchain.action.action.title
+      : undefined) ??
     detail.record?.title ??
     detail.document?.attributes.bd_proposal_detail?.data?.attributes
       .proposal_name ??
