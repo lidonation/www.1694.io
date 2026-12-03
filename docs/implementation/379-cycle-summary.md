@@ -156,3 +156,29 @@ The graph service could not inspect this sandbox worktree and did not index
 `parseCycleSummary`; the sole production caller was checked by imports instead.
 The schema change affects only source-date acceptance on the summary path;
 its existing count, money, scope and failed-source guards remain intact.
+
+The full-suite pass also uncovered stale assertions from before summary
+integration: the server toolbar tests counted summary articles as proposal
+records, and the pending-list test counted the initial summary read as a detail
+refetch. Those tests now scope records to their named region, retain the four
+summary placeholders, and distinguish one summary request from zero metadata
+requests. All 17 tests in those two files pass in isolation. Cypress now submits
+search with Enter, matching the current toolbar rather than a removed button.
+Both browser scenarios pass on a warmed local server, with all axe rules, both
+themes and the existing four viewport checks. The captured response renders all
+four expected figures before and after applying search. No tolerance, retry or
+timeout was changed. The first cold browser attempt exceeded the harness startup
+deadline while loading fonts; a separately started server solved the warmup.
+
+Final follow-up verification (Node 26.13.1, pnpm 12.21.0, frozen lockfile,
+independent dependency installation): 351 frontend test files / 3,305 tests pass
+with two workers. Production build, both application/Cypress type checks, full
+lint (zero errors, 81 existing warnings) and full formatting pass. Cypress has
+two passing scenarios and four representative screenshots. Backend and queue
+code are unchanged, so their suites were not rerun for this frontend-only fix.
+The initial run reused a dependency tree that changed concurrently; missing
+modules invalidated that run. Its result is superseded by the isolated run.
+Adversarial review covers every changed file, including the captured JSON and
+test files excluded by OCR's default path filter. No remaining code findings.
+Remote CI is not checked. Nothing is pushed, merged or deployed pending the
+requested push/MR approval. No time entry is added because this is a fix.

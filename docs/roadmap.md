@@ -232,7 +232,7 @@ stays disabled under #410. See the [verification record](implementation/355-note
 
 ### Budget cycle summary cards (#379)
 
-- Preview follow-up: accept calendar-date source provenance as well as timestamps; replay the captured Intersect response through validation, the list page and browser filter checks. Verification in progress; not deployed.
+- Preview follow-up: accept calendar-date source provenance as well as timestamps; replay the captured Intersect response through validation, the list page and browser filter checks. Verified locally; awaiting push/MR approval, not deployed.
 
 - Four API-selected cycle summary cards now occupy the #376 frame slot, with
   group/cycle-only reads, source comparisons, exact ADA and honest missing states.

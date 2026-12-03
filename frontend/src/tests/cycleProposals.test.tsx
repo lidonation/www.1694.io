@@ -15,6 +15,7 @@ import {
 import type { ProposalFrameSeed } from '@/lib/fundingGroups';
 import { ProposalDownloadButton } from '@/components/molecules/ProposalDownloadButton';
 import axiosInstance from '@/services/axiosInstance';
+import previewIntersect from '@/tests/fixtures/cycleSummary.preview-intersect.json';
 import messages from '../../messages/en.json';
 vi.mock('@/services/axiosInstance', () => ({ default: { get: vi.fn() } }));
 const get = vi.mocked(axiosInstance.get);
@@ -429,6 +430,7 @@ test('cycle details remain mounted while a filtered list request is still pendin
       return new Promise((resolve) => {
         finish = resolve;
       });
+    if (String(url).endsWith('/summary')) return { data: previewIntersect };
     if (url === '/funding-groups') return { data: groups };
     if (String(url).startsWith('/funding-groups/'))
       return {
@@ -464,5 +466,11 @@ test('cycle details remain mounted while a filtered list request is still pendin
         String(url) === '/funding-groups/intersect/cycles/2025-cardano-budget',
     ),
   ).toHaveLength(0);
+  expect(
+    get.mock.calls.filter(([url]) => String(url).endsWith('/summary')),
+  ).toHaveLength(1);
+  expect(
+    screen.getByRole('region', { name: 'Cycle summary' }),
+  ).toHaveTextContent('39 of 194');
   await act(async () => finish({ data: { ...fixture, data: [], total: 0 } }));
 });

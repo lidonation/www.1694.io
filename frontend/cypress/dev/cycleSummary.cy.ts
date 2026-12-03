@@ -159,8 +159,7 @@ describe('#379 cycle summary', () => {
         });
     };
     assertSummary();
-    cy.get('input[name="search"]').type('hello');
-    cy.contains('button', 'Apply search and filters').click();
+    cy.get('input[name="search"]').type('hello{enter}');
     cy.location('search').should('contain', 'search=hello');
     assertSummary();
     cy.get('@summary.all').should('have.length', 1);
