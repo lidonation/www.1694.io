@@ -128,3 +128,5 @@ export const summaryPath = (group: string, cycle: string) =>
 export function parseCycleSummary(value: unknown): CycleSummary {
   return { ...response.parse(value), series: {} } as CycleSummary;
 }
+
+export { tally as governanceTallySchema };
