@@ -8,7 +8,7 @@ import type {
   ProposalCardContext,
   CardPoll,
 } from '@/services/requests/getActionsProposals';
-import { profileLookupId as drepIdentity } from '@/lib/profileRoute';
+import { usePollEligibility } from '@/hooks/usePollEligibility';
 import { pollProviderId } from '@/lib/cycleProposalList';
 
 export function ConnectedProposalCard({
@@ -20,7 +20,7 @@ export function ConnectedProposalCard({
   context: ProposalCardContext;
   snapshotPending?: boolean;
 }) {
-  const { isAuthenticated, accountInfo } = useAuth();
+  const { isAuthenticated } = useAuth();
   const enabled =
     !snapshotPending &&
     isPollMechanism(context.mechanism) &&
@@ -37,16 +37,16 @@ export function ConnectedProposalCard({
     !result.isError
       ? result.data
       : undefined;
-  const drep = accountInfo?.dRepInfo;
-  const ownId =
-    isAuthenticated && drep?.isDRep
-      ? drepIdentity(drep.dRepIdBech32 ?? drep.dRepId ?? '')
-      : null;
-  const own =
-    ownId &&
-    tally?.responders.find(
-      (row) => !row.withdrawn && drepIdentity(row.drepId) === ownId,
-    );
+  const eligibility = usePollEligibility(
+    enabled && isAuthenticated ? pollProposalId : undefined,
+  );
+  const reader =
+    !eligibility.isFetching && !eligibility.isError
+      ? eligibility.data
+      : undefined;
+  const knownDrep =
+    !!reader?.drepId && (reader.canRespond || !!reader.response);
+  const own = reader?.response;
   let poll: CardPoll | undefined;
   if (snapshotPending && context.cycleState === 'closed' && proposal.poll) {
     poll = {
@@ -62,9 +62,9 @@ export function ConnectedProposalCard({
       noShare: tally.no.sharePercent,
       responses: tally.yes.count + tally.no.count,
     };
-    if (ownId && !result.isFetching) {
+    if (knownDrep && !result.isFetching) {
       poll.ownResponse = null;
-      if (own) poll.ownResponse = own.vote ? 'yes' : 'no';
+      if (own) poll.ownResponse = own.vote_result ? 'yes' : 'no';
     }
   } else if (enabled && proposal.poll) {
     const unavailable = result.isError;

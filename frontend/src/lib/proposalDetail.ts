@@ -135,7 +135,12 @@ export type ProposalDetailResult =
   | { status: 'not-found' | 'failed' };
 export type ProposalSlots = Partial<
   Record<
-    'response' | 'decision' | 'mandate' | 'onchain' | 'comments',
+    | 'response'
+    | 'ownResponse'
+    | 'decision'
+    | 'mandate'
+    | 'onchain'
+    | 'comments',
     import('react').ReactNode
   >
 >;

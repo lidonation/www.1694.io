@@ -45,7 +45,7 @@ export type PollDialogState =
   | 'ended'
   | 'closed';
 export type PollFailure =
-  'not-published' | 'declined' | 'ended' | 'closed' | 'uncertain';
+  'not-published' | 'declined' | 'ended' | 'closed' | 'uncertain' | 'changed';
 export class PollResponseError extends Error {
   constructor(public readonly outcome: PollFailure) {
     super(outcome);

@@ -465,9 +465,13 @@ export function ProposalPage({
               className="space-y-space-4 min-w-0 min-[1024px]:col-start-2 min-[1024px]:row-start-1 min-[1536px]:col-start-3"
             >
               <div data-slot="response">
-                {closed || !hasPollMechanism ? null : slots.response}
+                {!hasPollMechanism
+                  ? null
+                  : closed
+                    ? slots.ownResponse
+                    : slots.response}
               </div>
-              <div data-slot="decision" className={panel}>
+              <div id="decision" data-slot="decision" className={panel}>
                 {slots.decision ?? (
                   <DecisionCard
                     group={record?.group ?? { name: '' }}

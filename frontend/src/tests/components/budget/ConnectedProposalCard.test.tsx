@@ -1,3 +1,4 @@
+import { profileLookupId } from '@/lib/profileRoute';
 import { screen } from '@testing-library/react';
 import { expect, test, vi, beforeEach } from 'vitest';
 import { bech32 } from 'bech32';
@@ -25,6 +26,32 @@ vi.mock('@/context/authContext', () => ({
   useAuth: () => ({
     isAuthenticated: authenticated,
     accountInfo: { dRepInfo: { isDRep: true, dRepId: drep } },
+  }),
+}));
+vi.mock('@/hooks/usePollEligibility', () => ({
+  usePollEligibility: (id: string) => ({
+    isFetching: fetching,
+    isError: error,
+    data:
+      id && authenticated && drep
+        ? {
+            drepId: drep,
+            canRespond: true,
+            response: data?.responders.find(
+              (row) =>
+                !row.withdrawn &&
+                profileLookupId(row.drepId) === profileLookupId(drep),
+            )
+              ? {
+                  vote_result: data.responders.find(
+                    (row) =>
+                      !row.withdrawn &&
+                      profileLookupId(row.drepId) === profileLookupId(drep),
+                  ).vote,
+                }
+              : null,
+          }
+        : undefined,
   }),
 }));
 vi.mock('@/hooks/useProposalPollTally', () => ({

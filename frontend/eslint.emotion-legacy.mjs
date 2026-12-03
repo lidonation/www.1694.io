@@ -43,6 +43,5 @@ export default [
   'src/components/proposals/CatalystParticipation.tsx',
   'src/components/proposals/ProposalComments.tsx',
   'src/components/proposals/ProposalDetails.tsx',
-  'src/components/proposals/VotingSection.tsx',
   'src/context/globalNotificationContext.tsx',
 ];
