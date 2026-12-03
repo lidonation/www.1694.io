@@ -17,6 +17,7 @@ export class ProposalsService {
   ) {}
 
   async getProposalByQuery(query: string) {
+    const pattern = `%${query.replace(/[\\%_]/g, '\\$&')}%`;
     const proposals = await this.dataSource
       .getRepository(Proposal)
       .createQueryBuilder('proposal')
@@ -27,12 +28,18 @@ export class ProposalsService {
         'metadata.error',
         'metadata.anchorCheck',
       ])
-      .where('proposal.id ILIKE :query', { query: `%${query}%` })
-      .orWhere('proposal.txHash ILIKE :query', { query: `%${query}%` })
-      .orWhere('proposal.governanceType ILIKE :query', { query: `%${query}%` })
-      .orWhere("metadata.json_metadata->'body'->>'title' ILIKE :query", {
-        query: `%${query}%`,
-      })
+      .where('proposal.id ILIKE :query', { query: pattern })
+      .orWhere('proposal.txHash ILIKE :query', { query: pattern })
+      .orWhere('proposal.governanceType ILIKE :query', { query: pattern })
+      // Match only the title proposalContent() would return, never an untrusted anchor's.
+      .orWhere(
+        `COALESCE(metadata.anchor_check,'match')='match'
+          AND COALESCE(jsonb_typeof(metadata.error),'null')='null'
+          AND COALESCE(metadata.json_metadata->'body'->'title'->>'@value',
+            CASE WHEN jsonb_typeof(metadata.json_metadata->'body'->'title')='string'
+              THEN metadata.json_metadata->'body'->>'title' END) ILIKE :query`,
+        { query: pattern },
+      )
       .orderBy('proposal.createdAt', 'DESC')
       .limit(20)
       .getMany();
