@@ -6,7 +6,7 @@ const count = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
 const source = z.object({
   name: z.string().min(1),
   url: z.string(),
-  readAt: z.iso.datetime({ offset: true }),
+  readAt: z.union([z.iso.date(), z.iso.datetime({ offset: true })]),
 });
 const missing = z.object({
   state: z.enum(['not published', 'not imported', 'failed']),

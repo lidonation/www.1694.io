@@ -41,3 +41,45 @@ test('anonymous frame parsing retains the funding model and own step labels need
     catalogue.cycles[0].steps.map(({ key, label }) => ({ key, label })),
   );
 });
+
+// Captured from Preview deployment 15697 on 3 December 2026, without alteration.
+import previewIntersect from '@/tests/fixtures/cycleSummary.preview-intersect.json';
+
+test('accepts the deployed Intersect response including date-only source provenance', () => {
+  expect(parseCycleSummary(previewIntersect).cards).toEqual(
+    previewIntersect.cards,
+  );
+});
+
+test.each([
+  '2026-11-19',
+  '2024-02-29',
+  '2026-11-19T23:59:59Z',
+  '2026-11-19T23:59:59+03:00',
+])(
+  'accepts a source read date or timestamp %s without inventing time precision',
+  (readAt) => {
+    const data = structuredClone(closed);
+    if ('value' in data.cards.returnedToTreasury)
+      data.cards.returnedToTreasury.source.readAt = readAt;
+    const parsed = parseCycleSummary(data);
+    if (parsed.kind !== 'closed-per-proposal')
+      throw new Error('Expected closed cycle');
+    expect(parsed.cards.returnedToTreasury.source?.readAt).toBe(readAt);
+  },
+);
+
+test.each([
+  '2026-02-29',
+  '2026-11-31',
+  '2026-13-01',
+  '2026-1-01',
+  '19 November 2026',
+  '2026-11-19T',
+  '',
+])('rejects malformed or impossible source read dates %s', (readAt) => {
+  const data = structuredClone(closed);
+  if ('value' in data.cards.returnedToTreasury)
+    data.cards.returnedToTreasury.source.readAt = readAt;
+  expect(() => parseCycleSummary(data)).toThrow();
+});

@@ -113,3 +113,46 @@ rerun with two workers, without timeout or retry changes.
   cold-start deadline on this contended host; no test timeout was relaxed.
 - Remote CI was not checked. The manual app-preview, production and optional
   allowed-failure weblate_screenshots jobs were not triggered. No merge or deploy.
+
+## Preview response correction (3 December 2026)
+
+Follow-up started 2026-12-03T09:17:21Z after the Preview comment on #379.
+The deployed Intersect summary returns HTTP 200, but its source `readAt` values
+are calendar dates (`2026-11-19`), as emitted by `cycle-summary-evidence.ts`.
+The card boundary accepted only date-time strings, rejecting every card before
+rendering. Accept ISO calendar dates or offset-aware ISO timestamps, preserving
+the published precision; impossible dates and malformed timestamps still fail.
+No API payload, UI layout, cache key, monetary validation or missing-data rule
+changes. Import/caller inspection limits the production impact to
+`useCycleSummary` and its summary region; the graph did not contain the parser.
+The legacy `.claude/docs` constitution remains absent; current release and budget
+specifications apply. No new contracts or dependencies are introduced.
+
+The unaltered public response from
+`https://preview-api.1694.io/funding-groups/intersect/cycles/2025-cardano-budget/summary`
+was captured on 3 December 2026 in
+`frontend/src/tests/fixtures/cycleSummary.preview-intersect.json` (JSON whitespace
+only normalized). Service validation, the real list-page integration and Cypress
+now consume that response instead of a timestamp-only synthetic summary.
+
+Follow-up requirements:
+
+| ID | Contract | Verification |
+| --- | --- | --- |
+| F1 | The deployed Intersect response passes the card boundary without altering source precision | `cycleSummary.test.ts`: captured response, calendar dates, leap date, timestamps and malformed-date rejection |
+| F2 | All four cards show the correct live response figures, not request failures | `CycleSummaryPage.test.tsx`, `cycleSummary.cy.ts`: 39 of 194; 37 enacted, 2 not ratified, 0 in voting; ₳ 215,562,262.83 paid of ₳ 270,531,507.00 awarded; ₳ 23,063,600.00 returned in 2 transactions |
+| F3 | List search/filter/pagination changes neither the summary nor its request scope | `CycleSummaryPage.test.tsx`: stable full summary and exactly one group/cycle-only request; Cypress repeats after applying search |
+
+Before the fix, four regression cases failed: the deployed response, two valid
+calendar-date cases and the real list-page render. With the boundary corrected,
+all 23 focused service/page tests passed. The final focused run on pinned Node
+26.13.1 passes all 41 service/page/summary tests, including both-theme axe checks.
+Existing summary tests retain explicit
+unavailable/error/zero behavior; those states are not replaced with sample values.
+#371's genuinely absent evidence and #390's deployment acceptance remain separate.
+No deployment or remote CI action is authorized by this correction.
+
+The graph service could not inspect this sandbox worktree and did not index
+`parseCycleSummary`; the sole production caller was checked by imports instead.
+The schema change affects only source-date acceptance on the summary path;
+its existing count, money, scope and failed-source guards remain intact.

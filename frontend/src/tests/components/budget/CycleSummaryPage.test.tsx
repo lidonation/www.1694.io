@@ -1,15 +1,16 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import { test, expect, vi } from 'vitest';
 import { NextIntlClientProvider } from 'next-intl';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import ProposalsPage from '@/app/[locale]/cardano-governance-proposals/content';
 import axiosInstance from '@/services/axiosInstance';
+import previewIntersect from '@/tests/fixtures/cycleSummary.preview-intersect.json';
 import { closed } from '@/tests/fixtures/cycleSummary';
 import list from '../../../../cypress/fixtures/cycle-proposal-list.json';
 import messages from '../../../../messages/en.json';
 import catalogue from '../../../../../backend/src/funding-groups/data/catalogue.json';
 const nav = vi.hoisted(() => ({
-  address: 'group=intersect&cycle=2025',
+  address: 'group=intersect&cycle=2025-cardano-budget',
   replace: vi.fn(),
 }));
 vi.mock('next/navigation', async (original) => ({
@@ -24,7 +25,7 @@ vi.mock('@/hooks/usePreferences', () => ({
   }),
 }));
 
-test('real list page retains one cycle summary request while search, onchain and category parameters change', async () => {
+test('deployed Intersect response renders all four cards and stays unchanged across list filters', async () => {
   const get = vi.mocked(axiosInstance.get);
   get.mockImplementation(async (url) => {
     if (url === '/funding-groups')
@@ -34,20 +35,37 @@ test('real list page retains one cycle summary request while search, onchain and
             ...catalogue.groups[0],
             slug: 'intersect',
             name: 'Intersect',
-            defaultCycle: '2025',
+            defaultCycle: '2025-cardano-budget',
             fundingModel: 'per-proposal',
-            cycles: [{ slug: '2025', label: '2025', state: 'closed' }],
+            cycles: [
+              {
+                slug: '2025-cardano-budget',
+                label: '2025-cardano-budget',
+                state: 'closed',
+              },
+            ],
             filters: [],
             mechanism: { kind: 'drep-poll' },
           },
         ],
       };
-    if (String(url).endsWith('/summary')) return { data: closed };
-    if (String(url).endsWith('/cycles/2025'))
-      return { data: { cycle: { ...catalogue.cycles[0], slug: '2025' } } };
+    if (String(url).endsWith('/summary')) return { data: previewIntersect };
+    if (String(url).endsWith('/cycles/2025-cardano-budget'))
+      return {
+        data: {
+          cycle: { ...catalogue.cycles[0], slug: '2025-cardano-budget' },
+        },
+      };
     if (url === '/actions-proposals/freshness')
       return { data: { final: true, stale: false } };
-    return { data: { ...list, group: 'intersect', cycle: '2025', data: [] } };
+    return {
+      data: {
+        ...list,
+        group: 'intersect',
+        cycle: '2025-cardano-budget',
+        data: [],
+      },
+    };
   });
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
@@ -61,6 +79,28 @@ test('real list page retains one cycle summary request while search, onchain and
   );
   const { rerender } = render(view());
   await screen.findByText('39');
+  const summary = screen.getByRole('region', { name: 'Cycle summary' });
+  const card = (name: string) =>
+    within(summary).getByRole('heading', { name }).closest('article')!;
+  const assertCards = () => {
+    expect(within(summary).getAllByRole('heading', { level: 3 })).toHaveLength(
+      4,
+    );
+    expect(card('Reached the chain')).toHaveTextContent('39 of 194');
+    expect(card('Governance outcome')).toHaveTextContent(
+      /37 enacted.*2 not ratified.*0 in voting/,
+    );
+    expect(card('Awarded and distributed')).toHaveTextContent('215,562,262.83');
+    expect(card('Awarded and distributed')).toHaveTextContent('270,531,507.00');
+    expect(card('Returned to treasury')).toHaveTextContent('23,063,600.00');
+    expect(card('Returned to treasury')).toHaveTextContent('2 transactions');
+    expect(
+      within(summary).queryByText('The figure could not be loaded.'),
+    ).toBeNull();
+    expect(summary).not.toHaveTextContent('—');
+  };
+  assertCards();
+  const initialSummary = summary.textContent;
   const reads = () =>
     get.mock.calls.filter(([url]) => String(url).endsWith('/summary'));
   expect(reads()).toHaveLength(1);
@@ -69,25 +109,36 @@ test('real list page retains one cycle summary request while search, onchain and
     'search=hello&onchain=linked',
     'search=hello&onchain=linked&categories=core&page=2',
   ]) {
-    nav.address = `group=intersect&cycle=2025&${extra}`;
+    nav.address = `group=intersect&cycle=2025-cardano-budget&${extra}`;
     rerender(view());
     await waitFor(() =>
       expect(
         get.mock.calls.some(
           ([url, options]) =>
             url === '/actions-proposals' &&
-            (options?.params as Record<string, string> | undefined)?.search ===
-              'hello',
+            [...new URLSearchParams(extra)].every(
+              ([key, value]) =>
+                String(
+                  (options?.params as Record<string, unknown> | undefined)?.[
+                    key
+                  ],
+                ) === value,
+            ),
         ),
       ).toBe(true),
     );
-    expect(screen.getByText('39')).toBeVisible();
+    assertCards();
+    expect(summary.textContent).toBe(initialSummary);
     expect(reads()).toHaveLength(1);
   }
-  expect(reads()[0][0]).toBe('/funding-groups/intersect/cycles/2025/summary');
+  expect(reads()[0][0]).toBe(
+    '/funding-groups/intersect/cycles/2025-cardano-budget/summary',
+  );
   expect(reads()[0][1]).not.toHaveProperty('params');
   expect(
-    get.mock.calls.filter(([url]) => String(url).endsWith('/cycles/2025')),
+    get.mock.calls.filter(([url]) =>
+      String(url).endsWith('/cycles/2025-cardano-budget'),
+    ),
   ).toHaveLength(1);
 });
 
