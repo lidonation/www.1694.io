@@ -14,6 +14,11 @@ describe('analytics period', () => {
     expect(analyticsPeriod('1', '4096', 6000)).toEqual({ from: 1, to: 4096 });
     expect(() => analyticsPeriod('0', '4096', 6000)).toThrow('4096 epochs');
   });
+  it('accepts already-validated integer epochs without a string round trip', () => {
+    expect(analyticsPeriod(599, 671, 700)).toEqual({ from: 599, to: 671 });
+    expect(() => analyticsPeriod(1.5, 10, 100)).toThrow();
+    expect(() => analyticsPeriod(-1, 10, 100)).toThrow();
+  });
   it.each([
     ['abc', '100'],
     [['90', '91'], '100'],

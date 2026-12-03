@@ -1,8 +1,15 @@
 import { Controller, Get, Header, Inject, Query } from '@nestjs/common';
 import { ZodValidationPipe } from '../common/validation';
-import { treasuryQuerySchema, type TreasuryQuery } from './analytics.schemas';
+import {
+  treasuryQuerySchema,
+  type TreasuryQuery,
+  analyticsPeriodQuerySchema,
+  type AnalyticsPeriodQuery,
+} from './analytics.schemas';
 import { AnalyticsService } from './analytics.service';
 import { DRepAnalyticsService } from './drep-analytics.service';
+import { VotingBodiesAnalyticsService } from './voting-bodies-analytics.service';
+import type { VotingBodiesAnalytics } from './voting-bodies-analytics.types';
 import type { DRepAnalytics } from './drep-analytics.types';
 
 @Controller('analytics')
@@ -10,6 +17,8 @@ export class AnalyticsController {
   constructor(
     private readonly drepAnalytics: DRepAnalyticsService,
     @Inject(AnalyticsService) private readonly analytics: AnalyticsService,
+    @Inject(VotingBodiesAnalyticsService)
+    private readonly votingBodiesAnalytics: VotingBodiesAnalyticsService,
   ) {}
 
   @Get('dreps')
@@ -18,6 +27,15 @@ export class AnalyticsController {
     @Query('to') to?: unknown,
   ): Promise<DRepAnalytics> {
     return this.drepAnalytics.getDReps(from, to);
+  }
+
+  @Get('voting-bodies')
+  @Header('Cache-Control', 'public, max-age=60')
+  votingBodies(
+    @Query(new ZodValidationPipe(analyticsPeriodQuerySchema))
+    query: AnalyticsPeriodQuery,
+  ): Promise<VotingBodiesAnalytics> {
+    return this.votingBodiesAnalytics.getVotingBodies(query.from, query.to);
   }
 
   @Get('treasury')

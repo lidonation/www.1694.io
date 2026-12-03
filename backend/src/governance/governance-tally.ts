@@ -19,6 +19,10 @@ const BODY_RULES: Readonly<Record<string, readonly VotingBody[]>> = {
   treasury_withdrawals: ['drep', 'committee'],
   info_action: ['drep', 'spo', 'committee'],
 };
+export const GOVERNANCE_ACTION_TYPES: readonly string[] = Object.freeze(
+  Object.keys(BODY_RULES),
+);
+
 const ACTION_THRESHOLDS: Readonly<Record<string, readonly [string, string?]>> =
   {
     no_confidence: ['dvt_motion_no_confidence', 'pvt_motion_no_confidence'],
@@ -114,7 +118,7 @@ function parameterUpdate(description: unknown) {
 }
 
 /** Non-negative integer facts remain exact even above Number.MAX_SAFE_INTEGER. */
-function amount(value: unknown): bigint | null {
+export function lovelaceAmount(value: unknown): bigint | null {
   return typeof value === 'string' && /^\d+$/.test(value)
     ? BigInt(value)
     : null;
@@ -128,7 +132,11 @@ function fraction(value: unknown): number | null {
   const n = Number(value);
   return Number.isFinite(n) && n >= 0 && n <= 1 ? n : null;
 }
-function percentage(numerator: bigint, denominator: bigint): number {
+/** 0-100 with six decimals of exact integer arithmetic; a zero denominator is 0. */
+export function sharePercentage(
+  numerator: bigint,
+  denominator: bigint,
+): number {
   return denominator === 0n
     ? 0
     : Number((numerator * 100_000_000n) / denominator) / 1_000_000;
@@ -155,7 +163,7 @@ function stakeRatio(
     const key = keyFor(body, member.voter);
     if (seen.has(key)) return null; // A duplicate distribution is not complete evidence.
     seen.add(key);
-    const stake = amount(member.stakeLovelace);
+    const stake = lovelaceAmount(member.stakeLovelace);
     if (stake === null) return null;
     if (!member.active) continue;
     let choice = choices.get(key);
@@ -176,8 +184,8 @@ function stakeRatio(
     else if (choice !== 'abstain') no += stake;
   }
   return {
-    yesPercentage: percentage(yes, yes + no),
-    noPercentage: percentage(no, yes + no),
+    yesPercentage: sharePercentage(yes, yes + no),
+    noPercentage: sharePercentage(no, yes + no),
   };
 }
 
@@ -294,7 +302,8 @@ export function calculateTally(
       let total = 0n;
       for (const v of votes.filter((v) => v.vote.toLowerCase() === choice)) {
         const n =
-          amount(v.voting_power_lovelace) ?? amount(v.epoch_stake_lovelace);
+          lovelaceAmount(v.voting_power_lovelace) ??
+          lovelaceAmount(v.epoch_stake_lovelace);
         if (n === null) return null;
         total += n;
       }
@@ -335,8 +344,14 @@ export function calculateTally(
             ).length;
           const denominator = seatedYes + seatedNo;
           ratio = {
-            yesPercentage: percentage(BigInt(seatedYes), BigInt(denominator)),
-            noPercentage: percentage(BigInt(seatedNo), BigInt(denominator)),
+            yesPercentage: sharePercentage(
+              BigInt(seatedYes),
+              BigInt(denominator),
+            ),
+            noPercentage: sharePercentage(
+              BigInt(seatedNo),
+              BigInt(denominator),
+            ),
           };
         }
       }

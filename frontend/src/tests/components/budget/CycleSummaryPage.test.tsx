@@ -78,7 +78,13 @@ test('deployed Intersect response renders all four cards and shares one summary 
     </NextIntlClientProvider>
   );
   const { rerender } = render(view());
-  await screen.findByText('39');
+  await waitFor(() => {
+    const current = screen.getByRole('region', { name: 'Cycle summary' });
+    const reached = within(current)
+      .getByRole('heading', { name: 'Reached the chain' })
+      .closest('article');
+    expect(reached).toHaveTextContent('39 of 194');
+  });
   const summary = screen.getByRole('region', { name: 'Cycle summary' });
   const card = (name: string) =>
     within(summary).getByRole('heading', { name }).closest('article')!;
@@ -195,7 +201,11 @@ test('an unknown group resolves the summary to the default group and its default
       </QueryClientProvider>
     </NextIntlClientProvider>,
   );
-  await screen.findByText('39');
+  await waitFor(() =>
+    expect(get.mock.calls.map(([url]) => String(url))).toContain(
+      '/funding-groups/intersect/cycles/2025/summary',
+    ),
+  );
   const urls = get.mock.calls.map(([url]) => String(url));
   expect(urls).toContain('/funding-groups/intersect/cycles/2025/summary');
   expect(urls.filter((url) => url.includes('/cycles/2024'))).toEqual([]);

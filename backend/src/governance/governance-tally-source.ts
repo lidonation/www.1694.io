@@ -62,7 +62,7 @@ const parameterCaches = new WeakMap<
   Map<number, { until: number; value: Promise<Params> }>
 >();
 
-async function epochParameters(
+export async function epochParameters(
   chain: BlockfrostService,
   epoch: number,
 ): Promise<Params> {
@@ -146,6 +146,31 @@ function envelope(tally: ReturnType<typeof calculateTally>): TallyEnvelope {
   };
 }
 
+/** Descending chain order and normalized aliases must identify one final vote per member. */
+export function tallyVotesByAction(
+  rows: Array<TallyVote & { proposal_id: string }>,
+) {
+  const votesByAction = new Map<string, TallyVote[]>();
+  const seen = new Set<string>();
+  const invalidPoolVoters = new Set<string>();
+  for (const row of rows) {
+    const pool = row.voter_role === 'spo' ? poolVoterId(row.voter) : null;
+    if (row.voter_role === 'spo' && pool === null)
+      invalidPoolVoters.add(row.proposal_id);
+    const voter =
+      row.voter_role === 'drep'
+        ? drepIdAliasKey(row.voter)
+        : (pool ?? row.voter);
+    const key = JSON.stringify([row.proposal_id, row.voter_role, voter]);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const votes = votesByAction.get(row.proposal_id) ?? [];
+    votes.push(pool === null ? row : { ...row, voter: pool });
+    votesByAction.set(row.proposal_id, votes);
+  }
+  return { votesByAction, invalidPoolVoters };
+}
+
 /** Bounded fact/snapshot batch queries; chain parameters are cached by exact epoch. */
 export async function loadGovernanceTallies(
   db: DataSource,
@@ -193,24 +218,7 @@ export async function loadGovernanceTallies(
       }),
     );
   }
-  const votesByAction = new Map<string, TallyVote[]>();
-  const seen = new Set<string>();
-  const invalidPoolVoters = new Set<string>();
-  for (const row of rows) {
-    const pool = row.voter_role === 'spo' ? poolVoterId(row.voter) : null;
-    if (row.voter_role === 'spo' && pool === null)
-      invalidPoolVoters.add(row.proposal_id);
-    const voter =
-      row.voter_role === 'drep'
-        ? drepIdAliasKey(row.voter)
-        : (pool ?? row.voter);
-    const key = JSON.stringify([row.proposal_id, row.voter_role, voter]);
-    if (seen.has(key)) continue;
-    seen.add(key);
-    const votes = votesByAction.get(row.proposal_id) ?? [];
-    votes.push(pool === null ? row : { ...row, voter: pool });
-    votesByAction.set(row.proposal_id, votes);
-  }
+  const { votesByAction, invalidPoolVoters } = tallyVotesByAction(rows);
   return new Map(
     actions.map((action) => {
       const epoch = epochs.get(action.id) ?? null;

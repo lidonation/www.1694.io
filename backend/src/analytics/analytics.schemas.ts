@@ -12,3 +12,7 @@ export const treasuryQuerySchema = z
     message: 'First epoch must not be after last epoch',
   });
 export type TreasuryQuery = z.output<typeof treasuryQuerySchema>;
+
+/** Shared epoch query validation for analytics tabs. */
+export const analyticsPeriodQuerySchema = treasuryQuerySchema;
+export type AnalyticsPeriodQuery = TreasuryQuery;
