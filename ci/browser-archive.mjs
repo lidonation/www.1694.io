@@ -113,7 +113,7 @@ export async function startArchiveFixture(origin) {
       const type = path.searchParams.get("type");
       const status = path.searchParams.get("status");
       const rows = actionList.data.filter((row) =>
-        (!query || [row.title, row.id, row.txHash].some((value) => value.toLowerCase().includes(query))) &&
+        (!query || [row.title, row.id, row.txHash].some((value) => value?.toLowerCase().includes(query))) &&
         (!type || row.type === type) && (!status || row.status === status),
       );
       if (path.searchParams.get("sort") === "oldest") rows.reverse();
