@@ -3,6 +3,7 @@ import {
   activityQuerySchema,
   activityHeadSchema,
   activityPageSchema,
+  activityScope,
 } from './activity.schemas';
 import { encodeActivityCursor, decodeActivityCursor } from './activity.cursor';
 
@@ -119,5 +120,51 @@ describe('activity response contract', () => {
       expect(
         activityPageSchema.safeParse({ ...page, chainEpoch }).success,
       ).toBe(false);
+  });
+});
+
+describe('Pulse filter scope', () => {
+  it('parses all filters and normalizes category order and repetitions', () => {
+    const parse = activityQuerySchema.parse;
+    const filtered = parse({
+      category: 'n,va,n',
+      type: 'info_action',
+      drep: 'drep1',
+      action: 'action1',
+    });
+    expect(filtered).toMatchObject({
+      category: ['n', 'va'],
+      type: 'info_action',
+      drep: 'drep1',
+      action: 'action1',
+    });
+    expect(activityScope(filtered)).toBe(
+      activityScope(
+        parse({
+          category: 'va,n',
+          type: 'info_action',
+          drep: 'drep1',
+          action: 'action1',
+        }),
+      ),
+    );
+    expect(activityScope(parse({ category: 'va,d,n' }))).toBe(
+      activityScope(parse({})),
+    );
+    for (const input of [
+      { category: 'wat' },
+      { category: '' },
+      { type: 'wat' },
+      { drep: '' },
+      { action: ['a', 'b'] },
+    ])
+      expect(activityQuerySchema.safeParse(input).success).toBe(false);
+    const token = encodeActivityCursor(
+      { time: '1', kind: 'vote', id: '1' },
+      activityScope(filtered),
+    );
+    expect(() =>
+      decodeActivityCursor(token, activityScope(parse({}))),
+    ).toThrow();
   });
 });

@@ -37,8 +37,20 @@ export interface ActivityItem extends ActivityPosition {
   stakeAddress?: string;
   count?: number;
   day?: string;
+  drepCount?: number;
+}
+export interface ActivityEpoch {
+  epoch: number;
+  start: string;
+  end: string;
+  count: number;
+}
+export interface ActivityGroupPage {
+  items: ActivityItem[];
+  nextCursor: string | null;
 }
 export interface ActivityPage {
+  epochs?: ActivityEpoch[];
   /** Unknown when the chain provider is unavailable; never inferred from event dates. */
   chainEpoch?: number | null;
   items: ActivityItem[];

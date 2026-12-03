@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { createHash } from 'node:crypto';
+import { GOVERNANCE_ACTION_TYPES } from '../common/drep-votes.types';
 import { intLike } from 'src/common/validation';
 import { ACTIVITY_LIMIT, TIMELINE_NOTE_PREVIEW_LENGTH } from './activity.types';
 import { decodeActivityCursor } from './activity.cursor';
@@ -26,6 +28,15 @@ const amount = z
     ).toString();
   });
 const base = z.object({
+  category: z
+    .string()
+    .max(16)
+    .transform((value) => [...new Set(value.split(','))].sort())
+    .pipe(z.array(z.enum(['va', 'd', 'n'])).min(1))
+    .optional(),
+  type: z.enum(GOVERNANCE_ACTION_TYPES).optional(),
+  drep: z.string().min(1).max(128).optional(),
+  action: z.string().min(1).max(128).optional(),
   limit: intLike
     .pipe(z.number().int().min(1))
     .transform((value) => Math.min(value, ACTIVITY_LIMIT))
@@ -54,7 +65,20 @@ export const activityHeadSchema = base
   });
 export type ActivityQuery = z.output<typeof activityQuerySchema>;
 export function activityScope(query: ActivityQuery): string {
-  return `${query.groupSmallDelegations ? 'grouped' : 'raw'}:${query.minDelegationAda ?? 'all'}`;
+  const baseScope = `${query.groupSmallDelegations ? 'grouped' : 'raw'}:${query.minDelegationAda ?? 'all'}`;
+  const category = query.category?.length === 3 ? undefined : query.category;
+  if (!category && !query.type && !query.drep && !query.action)
+    return baseScope;
+  return `${baseScope}:${createHash('sha256')
+    .update(
+      JSON.stringify([
+        category ?? null,
+        query.type ?? null,
+        query.drep ?? null,
+        query.action ?? null,
+      ]),
+    )
+    .digest('hex')}`;
 }
 
 export const activityItemSchema = z.object({
@@ -90,9 +114,20 @@ export const activityItemSchema = z.object({
   stakeAddress: z.string().optional(),
   count: z.number().int().optional(),
   day: z.string().optional(),
+  drepCount: z.number().int().nonnegative().optional(),
 });
 /** Response contract; the PostgreSQL E2E suite parses every page it reads. */
 export const activityPageSchema = z.object({
+  epochs: z
+    .array(
+      z.object({
+        epoch: z.number().int(),
+        start: z.string().datetime(),
+        end: z.string().datetime(),
+        count: z.number().int().nonnegative(),
+      }),
+    )
+    .optional(),
   items: z.array(activityItemSchema),
   chainEpoch: z.number().int().nonnegative().nullable().optional(),
   nextCursor: z.string().nullable(),
@@ -102,3 +137,21 @@ export const activityPageSchema = z.object({
   updatedGroups: z.array(activityItemSchema),
   headCursor: z.string().nullable(),
 });
+
+export const activityGroupDaySchema = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/)
+  .refine((value) => {
+    const date = new Date(value);
+    return (
+      Number.isFinite(date.getTime()) &&
+      date.toISOString().slice(0, 10) === value
+    );
+  }, 'Invalid UTC day');
+export const activityGroupQuerySchema = base.pick({
+  limit: true,
+  cursor: true,
+  drep: true,
+  minDelegationAda: true,
+});
+export type ActivityGroupQuery = z.output<typeof activityGroupQuerySchema>;
