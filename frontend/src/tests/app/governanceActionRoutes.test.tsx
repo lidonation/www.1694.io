@@ -319,3 +319,33 @@ test('error surface metadata uses the error as the localized title and stays noi
   expect(metadata.title).toBe(t('governanceActionRoutes.unavailable'));
   expect(metadata.robots).toEqual({ index: false, follow: true });
 });
+
+test('votes metadata indexes only the default public ordering, including crawlable later pages', async () => {
+  vi.mocked(getGovernanceAction).mockResolvedValue({
+    kind: 'ok',
+    data: record,
+  });
+  const params = Promise.resolve({ locale: 'en' as const, id });
+  const cases: [Record<string, string>, boolean][] = [
+    [{}, true],
+    [{ page: '2' }, true],
+    [{ q: 'Alice' }, false],
+    [{ vote: 'yes' }, false],
+    [{ sort: 'newest' }, false],
+    [{ body: 'committee' }, false],
+  ];
+  for (const [searchParams, index] of cases) {
+    const metadata = await votes.generateMetadata({
+      params,
+      searchParams: Promise.resolve(searchParams),
+    });
+    expect(metadata.robots, JSON.stringify(searchParams)).toEqual({
+      index,
+      follow: true,
+    });
+    expect(metadata.title).toBe(`Who voted · ${record.title}`);
+    expect(metadata.alternates?.canonical).toContain(
+      `/en/cardano-governance-actions/${id}/votes`,
+    );
+  }
+});
