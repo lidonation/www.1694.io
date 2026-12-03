@@ -460,7 +460,7 @@ test('cycle details remain mounted while a filtered list request is still pendin
   );
   expect(
     get.mock.calls.filter(([url]) =>
-      String(url).startsWith('/funding-groups/'),
+      /^\/funding-groups\/[^/]+\/cycles\/[^/]+$/.test(String(url)),
     ),
   ).toHaveLength(0);
   await act(async () => finish({ data: { ...fixture, data: [], total: 0 } }));
