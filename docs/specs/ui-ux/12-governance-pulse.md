@@ -3,9 +3,9 @@
 | | |
 | --- | --- |
 | Ticket | [#273](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/273) |
-| Status | **Designed, 3 December 2026.** The ten points of section 2 are decided. 127 boards are in their own Penpot file, `1694.io — 30 Pulse (optimized)`, and the prototype board in `1694.io 2.0` is replaced (section 11). The translations are drafts and no person has reviewed the boards yet |
+| Status | **Designed; API handoff updated by #548, 3 December 2026.** The ten points of section 2 are decided. 127 boards are in their own Penpot file, `1694.io — 30 Pulse (optimized)`, and the prototype board in `1694.io 2.0` is replaced (section 11). The translations are drafts and no person has reviewed the boards yet |
 | Route | `/cardano-governance-pulse` |
-| Code baseline | `release/2.0.0` at `63b3d8058bf5ab47d41e0287be467f780f6fd11c` |
+| Code baseline | `release/2.0.0` at `41865105641c894b261be7d6e8c893e851919bc2` |
 | Builds on | [spec 03, section 5.4](03-design-system-and-shell.md#54-recent-activity-in-the-timeline-presentation-29-november-2026), [spec 07, sections 19 and 23](07-activity-and-governance.md#19-amendment-29-november-2026-the-timelines-entries-on-the-home-page-and-on-pulse), [the site-wide activity API](../site-wide-activity.md) |
 | Build | [UI Build 3.13, #451](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/451), which waits for this ticket in full |
 
@@ -32,9 +32,9 @@ Items 1 to 6 answer the six points #273 left open. Items 7 to 10 came out of bui
 | 1 | Where the jump link sits | On the epoch heading only. The date in the left column is plain text | One sticky target per group; the date repeats on every entry and would make thirty identical links a day |
 | 2 | Small delegations | One entry for each UTC day: "14 small delegations", "Under ₳ 500 each", the total with its sign, "to 9 DReps", and Show all 14, which opens the list in place. It sits in the day's place in the rail on a sunken panel, not a card | It is the Timeline's bundle with a different summary; the API already groups by UTC day |
 | 3 | Filters | The Timeline's Show chips (Votes, Delegations, Notes). Beside them: Type of governance action (a select) and One DRep or one governance action (one field with suggestions). What is on shows as removable chips with Clear all filters | One row of chips stays the same in the three places; the rest is additive |
-| 4 | A count beside the epoch | **Yes** (changed by Darlington; proposed as none). The heading ends with the number of events in the whole epoch, "26 events", not the number loaded. It follows the filters, a group of small delegations counts as one, and it rises as events arrive | The API does not return it yet: [#548](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/548) |
+| 4 | A count beside the epoch | **Yes** (changed by Darlington; proposed as none). The heading ends with the number of events in the whole epoch, "26 events", not the number loaded. It follows the filters, a group of small delegations counts as one, and it rises as events arrive | The API returns filtered whole-epoch counts in `epochs` (section 9): [#548](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/548) |
 | 5 | A live arrival | It enters at the top of the current epoch's group, directly under the heading, with a two-second outline that reduced motion removes. The first event of a new epoch opens a new group above; "Current epoch" moves to it; the change is announced once ("Epoch 595 has begun.") | The heading is sticky, so the reader sees the group change without anything else moving |
-| 6 | A side column | One card from 1024 px, Reading Pulse: where the data comes from, the ₳ 500 rule, how live arrival behaves. No Activity in numbers | Keeps the entry at the Timeline's 852 px so the three places match; the figures need counts the API does not return |
+| 6 | A side column | From 1024 px: **three cards of figures for the current epoch**, then Reading Pulse (where the data comes from, the ₳ 500 rule, how live arrival behaves). The column is kept in view while the feed scrolls. **Changed by Darlington on 3 December 2026**, after the first decision of "no Activity in numbers": "add some useful panes above the current one here with two or 3 metrics cards about pulse data that is sticky on scroll like we have on other pages". Section 3.1 | The figures give the feed a scale: how much has happened this epoch, and of what kind |
 | 7 | What "at the top" means | The reader has not scrolled past the first entry. With the page header and filters still on screen the feed is live | On a phone the first entry starts below the first screen; otherwise the feed would open held |
 | 8 | A type or one action is chosen | Only votes are shown. Delegations and Notes turn off, stay visible and say why | A delegation or a note belongs to no governance action |
 | 9 | The waiting control and Back to latest | One control. With events waiting it reads "12 new events ↑"; opened at a position with none waiting it reads "Back to latest ↑". It sits in the sticky bar from 768 px and floats under the epoch heading below that, so showing it never moves the page | Two controls that both go to the newest would compete |
@@ -48,11 +48,31 @@ In order, which is also the keyboard order:
 2. **Header.** The breadcrumb Home / Pulse; `h1` "Governance Pulse" in `title-xl`, as on the other inner pages; one sentence, "Votes, notes and delegations from every DRep, as they are recorded. Newest first."; the source badge "Source: Cardano mainnet" and "Updated 21:02 UTC · within about a minute of the chain".
 3. **Filters** (section 4).
 4. **The bar**, sticky under anything fixed to the top: the live state (section 5), Pause updates, the waiting control, and Skip the feed at the end.
-5. **Reading Pulse** below 1024 px, closed.
+5. Below 1024 px: **the epoch figures** as three small cards in one row (section 3.1), then **Reading Pulse**, closed. From 1024 px both are the side column beside the feed.
 6. **The feed**, under a visually hidden `h2` "Activity". An epoch group is a `section` with its sticky `h3`, the epoch's dates, "Current epoch" where it applies and the epoch's count. **Each epoch's entries are one `role="feed"`, labelled by that epoch's heading**, and each entry is an `article` titled by its `h4`, with `aria-posinset` its place in the epoch and `aria-setsize` the epoch's count. One feed for the whole page is not possible with epoch headings inside it: a feed may hold only articles, and the automated scan rejected it (section 12).
 7. **Footer.**
 
 The entries are those of spec 03 section 5.4 with both options on (the DRep line, the time on every entry). An epoch with nothing in it between two shown groups is the Timeline's one line, "No activity in epoch 591."; with filters on it reads "No matching activity in epochs 589 to 591."
+
+### 3.1 The epoch figures
+
+Three cards under the small heading "Epoch 594 so far" and the line "All activity. Filters do not change these figures." They are built from the parts of the Timeline's Numbers card ([spec 07](07-activity-and-governance.md)): a label, a figure in `title-md`, and the labelled bar with its number.
+
+| Card | Figure | Under it, from 1024 px |
+| --- | --- | --- |
+| Votes | Votes cast by DReps in the current epoch | Yes, No and Abstained, each a bar and its number |
+| Delegations | Delegations to DReps recorded in the current epoch, the small ones counted one by one | "to 7 DReps" and "Newly delegated ₳ …" |
+| Notes | Notes published in the current epoch | "by 4 DReps" |
+
+1. **The whole epoch, not the filtered view.** A filter narrows the feed; the cards keep saying what the chain did. The count beside an epoch heading is the one that follows the filters. A reader comparing the two has the sentence under the heading.
+2. **Not a count of what is loaded.** The figures come from the API (section 9). Delegations in a group of small delegations are counted singly here and as one entry in the heading's count, so the three figures can add up to more than "26 events".
+3. **Live.** The figures follow each head response, also while the reader is further down and events wait: the cards are not part of the list, so nothing the reader is reading moves. Paused, they stop with everything else and catch up on Resume. They are not announced; the one polite count of arrivals is enough.
+4. **A new epoch.** The heading becomes "Epoch 595 so far" and the figures start again.
+5. **Opened at an older position**, the cards still describe the current epoch, which is what the heading says.
+6. **States.** Loading: a dash for each figure. Could not load: a dash, and "Could not load the figures." in place of the sentence. Stale: the last figures, and "As of 8 July 2026, 13:41 UTC".
+7. **Kept in view.** From 1024 px the side column is sticky under the bar, as the Timeline's is. At 1280 × 900 the three cards and Reading Pulse fit with the bar. In a shorter window the cards stay and the end of Reading Pulse leaves the screen first.
+8. **Below 1024 px** the cards are a row of three before the feed with the label and the figure only, 118 px with the heading. They are not sticky there: the bar and the epoch heading already are, and a third fixed band would leave a phone too little of the feed.
+9. Colour is never alone: every bar has its word and its number. The bars are hidden from assistive technology; the words and numbers are read.
 
 ## 4. Filters and the address
 
@@ -69,7 +89,7 @@ Everything that decides what is shown is in the address; nothing is restored fro
 1. The last Show chip that is on cannot be turned off, as on the Timeline.
 2. `type` or `action` shows votes only (proposal 8). `drep` narrows all three kinds; a group of small delegations then counts and lists only that DRep's.
 3. Changing any filter removes `at`, returns to the top and announces "Filters changed. Showing the newest matching events."
-4. The field for one DRep or one action takes a name, a DRep ID or an action ID and offers matches; a value that matches nothing changes nothing and says so. Where its suggestions come from is **(check: builder)**.
+4. The field for one DRep or one action takes a name, a DRep ID or an action ID and offers matches; a value that matches nothing changes nothing and says so. Suggestions use `GET dreps?s=…` and `GET proposals?query=…`; #548 adds action-title matching and a nullable title label (section 9).
 5. An unknown value of `category`, `type`, `drep` or `action` is ignored. A malformed `at` opens the top.
 6. No results: a sunken panel, "No activity matches these filters", one sentence and Clear all filters. The filters stay in the address.
 
@@ -106,9 +126,9 @@ Everything that decides what is shown is in the address; nothing is restored fro
 
 | State | What shows | In the prototype |
 | --- | --- | --- |
-| Loading the first page | "Loading activity…", one placeholder heading, three placeholder cards | `?state=loading` |
-| Could not load | Sunken panel: "Could not load activity", one sentence, Try again | `?state=error` |
-| Stale | Warning line with the date and time of the last update; no "Current epoch"; the bar says live updates are unavailable | `?state=stale` |
+| Loading the first page | "Loading activity…", one placeholder heading, three placeholder cards; a dash in each epoch figure | `?state=loading` |
+| Could not load | Sunken panel: "Could not load activity", one sentence, Try again; "Could not load the figures." | `?state=error` |
+| Stale | Warning line with the date and time of the last update; no "Current epoch"; the bar says live updates are unavailable; the figures say "As of" that time | `?state=stale` |
 | No results | Section 4, item 6 | `?type=hard_fork` |
 | A period with no activity | The one-line gap between groups | Epoch 591 |
 | Waiting, one and many | Section 5 | `?held=1`, `?held=12` |
@@ -120,22 +140,27 @@ Everything that decides what is shown is in the address; nothing is restored fro
 
 | Width | Layout |
 | --- | --- |
-| 375 px | One column. The date sits above each entry. More filters and Reading Pulse closed. The waiting control floats under the epoch heading |
+| 375 px | One column. The date sits above each entry. The epoch figures in a row of three. More filters and Reading Pulse closed. The waiting control floats under the epoch heading |
 | 768 px | The date column and rail. All filters open. The waiting control is in the bar |
-| 1280 px | The feed at 852 px and the 300 px side column, kept in view |
+| 1280 px | The feed at 852 px and the 300 px side column with the epoch figures and Reading Pulse, kept in view |
 | 1536 px | As the Timeline at 1536 px ([spec 07, section 11.1](07-activity-and-governance.md#111-at-1536-px)): the extra width is for **the DRep's words beside the action**. A vote with a rationale, and a note, have two columns; the excerpt runs to four lines. Running text is no wider than at 1280 px |
 
-Long content, from the fixture: a DRep name of 124 characters wraps to two lines and is cut; a DRep with no name reads "No name provided" and the ID; a nine-digit ada amount wraps under the stake address; an action title of 163 characters is cut at three lines below 768 px and two from there.
+Long content, from the fixture (the "Newly delegated" amount of about four billion ada is a stress value for width, not a likely epoch): a DRep name of 124 characters wraps to two lines and is cut; a DRep with no name reads "No name provided" and the ID; a nine-digit ada amount wraps under the stake address; an action title of 163 characters is cut at three lines below 768 px and two from there.
 
-## 9. What the API does not offer yet
+## 9. API handoff built in #548
 
-| Need | Today | Until then |
+The API extension follows Darlington's 3 December 2026 decisions; the UI still ships in the build tickets below. See the [complete API contract](../site-wide-activity.md#pulse-extension-548), including indexed-read and cold epoch-count costs.
+
+| Need | Built contract | Consumer |
 | --- | --- | --- |
-| Filter by kind, action type, DRep and action | `GET misc/activity` takes none of them | The filters cannot ship. [#548](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/548), item 1. Darlington, 3 December 2026: "lets update and exiting build ticket or close the gaps with new ones" |
-| Suggestions for the DRep or action field | Not known | #548, item 5 |
-| The members of a group of small delegations, and the number of DReps | The group returns `count` and `day` only | #548, item 4; without them the entry has no Show all |
-| A count for an epoch | Not returned | #548, item 2 |
-| The epoch's dates for the heading, and an epoch on every item | The page returns `chainEpoch`; a group of small delegations has a null epoch | #548, items 2 and 3 |
+| Kind, action type, DRep and action filters | Both `misc/activity` routes accept `category=va,d,n`, `type`, `drep`, `action`. Type/action intersect the kind selection and return votes only. Filters bind cursors and cache keys | #549 normalizes unknown browser URL values before calling the strict API, which returns 400 for unknown kind/type |
+| DRep/action suggestions | Existing `dreps?s=…` supports name/ID/hex; `proposals?query=…` now also searches titles and returns a nullable trusted `title`, capped at 20 | #549 uses canonical IDs and falls back to the ID as label |
+| Small-delegation summary and members | Group `count`, `day`, exact total `amountAda`, optional distinct `drepCount`; members page via `misc/activity/groups/:day` with `limit`, `cursor`, `drep`, `minDelegationAda` | #550 opens the list in place and retains the feed filters. Inline members are deliberately omitted because busy days are unbounded |
+| Whole-epoch count and UTC dates | Optional `epochs` array with `epoch`, `start` (inclusive), `end` (exclusive), `count`, for each epoch represented by page items or changed groups, including head updates. Group counts once | #451 updates the heading from each returned summary rather than incrementing by raw member count |
+| An epoch on every item | Notes derive one from creation time; a group takes its earliest member's epoch and stable position; indexed delegation epochs have an event-time fallback | #451 groups without an unknown-epoch bucket; response schemas continue to accept older payloads |
+| The epoch figures: votes with Yes, No and Abstained, delegations with the number of DReps and the ada, notes with the number of DReps | Not part of #548; no route returns them yet, and the Timeline's figures are for one DRep | [UI Build 3.20, #554](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/554); without it the cards cannot ship |
+
+Closed summaries cache for 60 seconds; current epoch totals are fresh on each uncached/head request. The existing first-page cache is 15 seconds. Dates use the backend's configured five-day epoch anchor; no provider-tip epoch is inferred. Eight operator indexes in the existing activity script must be installed before rollout.
 
 ### 9.1 Build tickets, in the order they are done
 
@@ -147,6 +172,8 @@ Filed and ordered at the top of To Do on 3 December 2026 (Darlington: "lets move
 | 2 | [UI Build 3.13, #451](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/451) | The feed: the page, the bar, paging both ways, live arrival, the epoch count, the states. Returned to To Do from In Progress | #548, #329 |
 | 3 | [UI Build 3.15, #549](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/549) | The filters and the address that carries them | #451, #548 |
 | 4 | [UI Build 3.16, #550](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/550) | The group of small delegations, opened and updated live | #451, #548 |
+| 4a | [UI Build 3.20, #554](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/554) | The API for the epoch figures: votes by choice, delegations with their DReps and ada, notes with their DReps | —; first in To Do, can run beside #548 |
+| 4b | [UI Build 3.21, #555](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/555) | The three cards above Reading Pulse, kept in view | #451, #554 |
 | 5 | [UI Build 3.17, #551](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/551) | The Pulse parts as library components; Pulse, Home and the Timeline relinked | This ticket; can run beside 1 to 4 |
 | 6 | [UI Build 3.18, #552](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/552) | The five other languages and the community review | #451, #549, #550 |
 | 7 | [UI Build 3.19, #553](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/553) | Verification on Preview and a mainnet build: live, Safari, a screen reader | All of the above but 5 |
@@ -162,9 +189,9 @@ The default state is drawn in English, Japanese, Swahili, Simplified Chinese, Ge
 
 ## 11. Penpot boards
 
-File [1694.io — 30 Pulse (optimized)](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=2d587c4e-4c2a-80b4-8009-0a4ab1860adc&page-id=5640230f-9eb0-5cde-bfcb-46aa5c5653c8), page `30 Pulse`, revision **13**: 127 boards, 16,480 objects. The [manifest](assets/pulse-boards.json) lists every board with its ID.
+File [1694.io — 30 Pulse (optimized)](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=2d587c4e-4c2a-80b4-8009-0a4ab1860adc&page-id=5640230f-9eb0-5cde-bfcb-46aa5c5653c8), page `30 Pulse`, revision **55**: 127 boards, 18,518 objects. The [manifest](assets/pulse-boards.json) lists every board with its ID.
 
-The boards were first written to page `30 Pulse` of `1694.io 2.0` at revision 3340. On 3 December 2026 Darlington asked for them in their own file, because the full file kept crashing his browser. They were written again from the same plan, with the same page and board IDs, into this file, which takes its colours, text styles and the Header and Footer components from `1694.io — Shared design library (optimized clean)`, as the other per-page files do. All 127 boards rendered from the new file are pixel-identical to the renders from the old page. The page was then removed from `1694.io 2.0` (revision 3341). The file-revision figures in section 12 are of the first writing.
+The boards were first written to page `30 Pulse` of `1694.io 2.0` at revision 3340. On 3 December 2026 Darlington asked for them in their own file, because the full file kept crashing his browser. They were written again from the same plan, with the same page and board IDs, into this file, which takes its colours, text styles and the Header and Footer components from `1694.io — Shared design library (optimized clean)`, as the other per-page files do. All 127 boards rendered from the new file are pixel-identical to the renders from the old page. The page was then removed from `1694.io 2.0` (revision 3341). On the same day the epoch figures (section 3.1) were added and all 127 boards drawn again under the same IDs; the Pulse board on `12 Prototype` of `1694.io 2.0` was drawn again too (revision 3342) and its 86 incoming links still arrive.
 
 | State | 1280 px | 768 px | 375 px |
 | --- | --- | --- | --- |
@@ -194,7 +221,7 @@ The boards were first written to page `30 Pulse` of `1694.io 2.0` at revision 33
 
 **How the boards are made.** Each board is drawn from the prototype in the state named: a script reads the laid-out page in Chromium and writes native Penpot rectangles, paths and text, grouped and named by region (Page header, Filters, Bar, Epoch 594 / Heading, Entry / Vote / …). The Header and Footer are instances of the library components, copied from the Home board of the same width, theme and language, with the selected mark moved under Pulse. Boards marked "viewport" are one screen of a scrolled page, as the sticky boards of #454 are; a still board cannot show scrolling.
 
-**From the library.** 9,467 of 9,467 text runs carry a library colour and 8,759 a library text style; 5,031 of 5,772 filled shapes carry a library colour; 146 Header and Footer instances.
+**From the library.** 10,683 of 10,683 text runs carry a library colour and 9,836 a library text style; 5,556 of 6,296 filled shapes carry a library colour; 146 Header and Footer instances. The cards of the epoch figures are drawn shapes like the entries (exception 1).
 
 **Exceptions, and one proposal for the library.**
 
@@ -206,10 +233,10 @@ The boards were first written to page `30 Pulse` of `1694.io 2.0` at revision 33
 
 | Layer | Check | Result |
 | --- | --- | --- |
-| Structural | [`checks/pulse_boards.py`](checks/pulse_boards.py): the manifest holds every promised state, width, theme and language. Read-back of page `30 Pulse` at revision 3340: 127 boards, the same IDs and the same 16,480 objects as written | pass |
-| Visual, native | All 127 boards rendered with Penpot's own renderer: no page error; no text taller or wider than its box (the first pass found 49, all fixed: a long DRep name on three lines at 375 px, select and field text cut in Japanese and Chinese); Source Sans 3, Source Code Pro, Source Serif 4 and the Noto faces loaded. Each render compared with the browser's picture of the same state: a median of 3.3% of pixels differ, 5.9% at most, from type rendering. Fifteen boards inspected by eye at 375, 768 and 1280 px, light and dark, in four languages, eight of them after the last fix | pass, with the open findings below |
-| Contrast | 7,084 text runs across the 127 states against the surface behind them: the lowest is 5.22:1 ("Current epoch" on its badge, light) | pass at 4.5:1. Not a whole-page WCAG claim |
-| Behaviour | [`checks/pulse_prototype.py`](checks/pulse_prototype.py): 35 journeys in Chromium, Firefox and WebKit at 1280, 375 and 320 px with reduced motion | pass, 315 of 315 |
+| Structural | [`checks/pulse_boards.py`](checks/pulse_boards.py): the manifest holds every promised state, width, theme and language. Read-back of page `30 Pulse` in its own file at revision 55: 127 boards, the same IDs and the same 18,518 objects as written | pass |
+| Visual, native | All 127 boards rendered with Penpot's own renderer: no page error; no text taller or wider than its box (the first pass found 49, all fixed: a long DRep name on three lines at 375 px, select and field text cut in Japanese and Chinese); Source Sans 3, Source Code Pro, Source Serif 4 and the Noto faces loaded. Each render compared with the browser's picture of the same state: a median of 3.3% of pixels differ, 5.9% at most, from type rendering. Fifteen boards inspected by eye at 375, 768 and 1280 px, light and dark, in four languages, eight of them after the last fix. After the epoch figures were added all 127 were rendered again: no page error and no text outside its box; nine were inspected by eye, and the first look found the amount running into its label, now fixed by putting the label first. The pixel comparison with the browser was not repeated for this pass | pass, with the open findings below |
+| Contrast | 8,234 text runs across the 127 states against the surface behind them: the lowest is 5.22:1 ("Current epoch" on its badge, light) | pass at 4.5:1. Not a whole-page WCAG claim |
+| Behaviour | [`checks/pulse_prototype.py`](checks/pulse_prototype.py): 43 journeys in Chromium, Firefox and WebKit at 1280, 375 and 320 px with reduced motion, eight of them on the epoch figures | pass, 387 of 387 |
 | Accessibility, automated | axe-core 4.10 (WCAG 2.0 to 2.2 A and AA, and best practice) on 11 states at 1280 and 375 px | 0 violations in 22 runs, after three fixes. Contrast undetermined by axe on 10 runs; see the row above |
 | Accessibility, a person | A screen reader | **not-run**; see below |
 
@@ -230,4 +257,4 @@ The boards were first written to page `30 Pulse` of `1694.io 2.0` at revision 33
 
 The [prototype](assets/pulse-prototype.html) is a fixture descended from the [#454 prototype](assets/endless-timeline-prototype.html) and makes no request. It embeds Source Sans 3 and Source Code Pro but not Source Serif 4, so the page title falls back to a system serif where that font is not installed.
 
-Durable copies: [prototype](https://qm.2lovelaces.io/files?file=9b0e6f5948f44da98111718e839ccdd9), [native and browser renders, scan, contrast and journey results](https://qm.2lovelaces.io/files?file=98f76afa947f4c83b35dd8398e2dc314), [authoring source and the plan that was written](https://qm.2lovelaces.io/files?file=1aaae6d055954789a9b6dc806427ff43). The plan is a record, never something to replay over a newer page.
+Durable copies, with the epoch figures: [prototype](https://qm.2lovelaces.io/files?file=abb05c423cb9434f9310b3a6bd51fbaf), [native renders of the 127 boards and of the prototype board, scan and journey results](https://qm.2lovelaces.io/files?file=c267095914944f2f82a1c87616a82e32), [authoring source and the plan that was written](https://qm.2lovelaces.io/files?file=0a5d6e006f2c42ed8d9bb54b58699d2b). The plan is a record, never something to replay over a newer page.

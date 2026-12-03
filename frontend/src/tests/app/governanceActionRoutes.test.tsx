@@ -17,7 +17,7 @@ import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
 import * as list from '@/app/[locale]/cardano-governance-actions/page';
 import * as action from '@/app/(public-actions)/[locale]/cardano-governance-actions/[id]/page';
 import * as votes from '@/app/(public-actions)/[locale]/cardano-governance-actions/[id]/votes/page';
-import * as status from '@/app/[locale]/governance-action-status/page';
+import * as status from '@/app/(public-actions)/[locale]/governance-action-status/page';
 import {
   getGovernanceAction,
   getGovernanceActionVotes,
@@ -301,7 +301,8 @@ test('client route misses are not a successful empty action shell', async () => 
   vi.mocked(getGovernanceAction).mockResolvedValue({ kind: 'not-found' });
   vi.mocked(getGovernanceActionDetail).mockResolvedValue({ kind: 'not-found' });
   const params = Promise.resolve({ locale: 'en' as const, id });
-  await expect(action.default({ params })).rejects.toThrow('NOT_FOUND');
+  const page = await action.default({ params });
+  expect(page.props).toMatchObject({ result: { kind: 'not-found' }, id });
   await expect(
     votes.default({ params, searchParams: Promise.resolve({}) }),
   ).rejects.toThrow('NOT_FOUND');

@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { IconButton } from '@/components/ui/IconButton';
 import { shortenActionId } from '@/lib/governanceReference';
 import { handleCopyText } from '@/lib/utils';
+import { useActionPageStatesCopy } from './useActionPageStatesCopy';
 
 /** The action's ID: shortened for reading, copied whole. */
 export function ActionId({
@@ -19,6 +20,7 @@ export function ActionId({
   copyLabel?: string;
 }) {
   const t = useTranslations('governanceReference');
+  const { t: state, lang: stateLang } = useActionPageStatesCopy();
   const [outcome, setOutcome] = useState<'copied' | 'copyFailed' | null>(null);
   const scope = useRef({
     mounted: true,
@@ -43,7 +45,7 @@ export function ActionId({
   };
 
   let message = outcome ? t(outcome) : '';
-  if (outcome === 'copied' && copiedMessage) message = copiedMessage;
+  if (outcome === 'copied') message = copiedMessage ?? state('copied');
   if (!id) return null;
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-2">
@@ -62,6 +64,7 @@ export function ActionId({
         }
       />
       <span
+        lang={outcome === 'copied' && !copiedMessage ? stateLang : undefined}
         role="status"
         aria-atomic="true"
         className="type-caption text-text-secondary empty:hidden"

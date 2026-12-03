@@ -1,6 +1,7 @@
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { once } from "node:events";
+import { decisionFixtureResponse } from "../frontend/scripts/decision-fixture.mjs";
 
 // Mirrors PAGE_SIZE in backend/src/cip-history/history.controller.ts.
 export const ARCHIVE_PAGE_SIZE = 20;
@@ -99,6 +100,12 @@ export async function startArchiveFixture(origin) {
   let publicSeo = false;
   const server = createServer(async (request, response) => {
     const path = new URL(request.url, url);
+    const decision = request.method === "GET" && decisionFixtureResponse(path.pathname);
+    if (decision) {
+      response.writeHead(decision.status, { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" });
+      response.end(JSON.stringify(decision.body));
+      return;
+    }
     if (
       request.method === "POST" &&
       ["/__profile-fixture", "/__public-seo-fixture"].includes(path.pathname)

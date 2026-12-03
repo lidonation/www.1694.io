@@ -51,3 +51,39 @@ test('rejects out-of-range shares before they can become SVG bar widths', async 
   });
   expect(result.current.data).toBeUndefined();
 });
+test('rejects a response belonging to a different proposal', async () => {
+  vi.mocked(axios.get).mockResolvedValue({
+    data: { ...tally, proposalId: '21' },
+  });
+  const { result } = renderHook(() => useProposalPollTally('20'), { wrapper });
+  await waitFor(() => expect(result.current.isError).toBe(true), {
+    timeout: 3000,
+  });
+});
+
+test('refuses a final result without a stored snapshot name', async () => {
+  vi.mocked(axios.get).mockResolvedValue({
+    data: { ...tally, snapshot: null },
+  });
+  const { result } = renderHook(() => useProposalPollTally('20'), { wrapper });
+  await waitFor(() => expect(result.current.isError).toBe(true), {
+    timeout: 3000,
+  });
+});
+
+test('a 404 means no poll and is not retried', async () => {
+  const { AxiosError } = await import('axios');
+  vi.mocked(axios.get).mockReset();
+  vi.mocked(axios.get).mockRejectedValue(
+    new AxiosError('Not Found', 'ERR_BAD_REQUEST', undefined, undefined, {
+      status: 404,
+      statusText: 'Not Found',
+      headers: {},
+      config: { headers: {} as never },
+      data: {},
+    }),
+  );
+  const { result } = renderHook(() => useProposalPollTally('20'), { wrapper });
+  await waitFor(() => expect(result.current.isError).toBe(true));
+  expect(axios.get).toHaveBeenCalledTimes(1);
+});

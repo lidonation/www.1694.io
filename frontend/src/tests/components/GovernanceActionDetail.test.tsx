@@ -5,6 +5,11 @@ import { governanceActionDetailRecord } from '@/services/requests/governanceActi
 import fixture from '../../../cypress/fixtures/governance-action-route.json';
 import { renderUi, expectNoAxeViolations } from './ui/helpers';
 
+vi.mock('next/navigation', async (original) => ({
+  ...(await original<object>()),
+  useRouter: () => ({ refresh: vi.fn() }),
+}));
+
 const labels = {
   home: 'Home',
   proposals: 'Proposals',

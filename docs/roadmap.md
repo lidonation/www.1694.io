@@ -1,6 +1,7 @@
 # Project Roadmap
 
 - **Action votes page (#423)**: Implemented locally for review: URL-backed body/search/vote/sort/page, shared voter identity and badges, ten-row public paging, full vote details and responsive states. Translation remains #425; no deployment or live design-parity claim.
+- **Governance action page states (#421)**: Loading feedback without hiding public HTML, distinct 404/503 recovery, safe typed IDs, retained stale cards through failed refreshes, precise ID-copy feedback and Preview-safe handoffs. Uses the merged #419 page and #422 voter card; translation remains #425. No deployment.
 
 - **Who voted card (#422)**: The action page's card with one tab per voting body that votes (a select button below 768 px), the five largest DReps and pools by voting power and every committee member, copyable IDs, vote badges and "View all" to the votes page on the chosen body, implemented for review with local unit and production-fixture browser checks. The vote badge, voter table and body switch are shared with the votes page (#423); placing the card under Votes in the two-column frame follows #419; other languages remain #425. No deployment.
 - **Cycle figures (#380)**: Data-driven charts, raw-HTML tables, narrow-card month rows, mobile disclosure and DAO round source comparisons implemented for release review. Missing Intersect enacted-step evidence and live/native/design acceptance remain explicit limits; no deployment. See [consumer contract](implementation/380-cycle-figures.md).

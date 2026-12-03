@@ -6,8 +6,10 @@ const result = vi.hoisted(() => ({
   data: undefined,
   isLoading: false,
   isError: false,
+  refetch: vi.fn(),
 }));
-vi.mock('@/hooks/useProposalPollTally', () => ({
+vi.mock('@/hooks/useProposalPollTally', async (importOriginal) => ({
+  ...(await importOriginal()),
   useProposalPollTally: () => result,
 }));
 beforeEach(() => {
@@ -15,20 +17,27 @@ beforeEach(() => {
   result.isLoading = false;
   result.isError = false;
 });
+const group = {
+  name: 'Intersect',
+  mechanism: { kind: 'drep-poll', title: 'DRep poll' },
+};
 const poll = [
   { id: '2', attributes: { bd_proposal_id: '1', poll_yes: 999, poll_no: 999 } },
 ];
 describe('server poll tally', () => {
   test('does not present legacy poll counters as the server result', () => {
-    renderUi(<VoteResultsCard poll={poll} />);
+    renderUi(<VoteResultsCard group={group} poll={poll} />);
     expect(
-      screen.getByText('Poll results are unavailable.'),
+      screen.getByText('No DRep poll has been published for this proposal.'),
     ).toBeInTheDocument();
     expect(screen.queryByText(/999/)).not.toBeInTheDocument();
   });
   test('renders exact server counts, powers, shares and unknown count', () => {
     result.data = {
       state: 'live',
+      totalPowerAda: '20.000002',
+      responders: [],
+      snapshot: null,
       yes: {
         count: 1001,
         powerAda: '12.500001',
@@ -42,11 +51,13 @@ describe('server poll tally', () => {
         unknownPowerCount: 1,
       },
     };
-    renderUi(<VoteResultsCard poll={poll} />);
-    expect(screen.getByText(/^1001 -/)).toBeInTheDocument();
+    renderUi(<VoteResultsCard group={group} poll={poll} />);
+    expect(screen.getByText('1,001')).toBeInTheDocument();
     expect(screen.getByRole('img', { name: /12\.500001/ })).toBeInTheDocument();
     expect(screen.getByText(/62\.5000%/)).toBeInTheDocument();
-    expect(screen.getByText('4')).toBeInTheDocument();
+    expect(
+      screen.getByText('5 DReps have unknown voting power.'),
+    ).toBeInTheDocument();
     expect(
       screen.getByText('Shares use known voting power only.'),
     ).toBeInTheDocument();
@@ -54,6 +65,9 @@ describe('server poll tally', () => {
   test('does not show power or shares for a pending snapshot', () => {
     result.data = {
       state: 'pending',
+      totalPowerAda: null,
+      responders: [],
+      snapshot: null,
       yes: {
         count: 3,
         powerAda: null,
@@ -67,8 +81,8 @@ describe('server poll tally', () => {
         unknownPowerCount: 1,
       },
     };
-    renderUi(<VoteResultsCard poll={poll} />);
-    expect(screen.getByText('Result pending.')).toBeInTheDocument();
+    renderUi(<VoteResultsCard group={group} poll={poll} />);
+    expect(screen.getByText('Closed · result pending')).toBeInTheDocument();
     expect(screen.queryByLabelText(/^₳/)).not.toBeInTheDocument();
     expect(screen.queryByText(/%/)).not.toBeInTheDocument();
   });
@@ -83,4 +97,17 @@ describe('server poll tally', () => {
       );
     }
   });
+});
+
+test('a 404 tally is no poll, not a failure with a retry', () => {
+  result.isError = true;
+  result.error = { isAxiosError: true, response: { status: 404 } };
+  renderUi(<VoteResultsCard group={group} poll={poll} />);
+  expect(
+    screen.getByText('No DRep poll has been published for this proposal.'),
+  ).toBeInTheDocument();
+  expect(
+    screen.queryByRole('button', { name: 'Try again' }),
+  ).not.toBeInTheDocument();
+  result.error = undefined;
 });
