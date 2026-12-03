@@ -107,6 +107,10 @@ test('the compact card asks for the single link and renders the one it gets', ()
   governance.mockReturnValue([internal]);
   show(<GovernanceReferenceCompact reference={reference} />);
   expect(links()).toEqual([['View the action', internal.href]]);
+  expect(screen.getByRole('link').querySelector('svg')).toHaveAttribute(
+    'aria-hidden',
+    'true',
+  );
   expect(governance).toHaveBeenCalledWith(reference.link, {
     single: true,
     currentActionId: undefined,

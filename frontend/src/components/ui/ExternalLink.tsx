@@ -10,10 +10,12 @@ export function ExternalLink({
   handoff,
   label,
   children,
+  arrow,
 }: {
   handoff: Handoff;
   label: string;
   children?: ReactNode;
+  arrow?: boolean;
 }) {
   const t = useTranslations('ui');
   let name = label;
@@ -26,6 +28,7 @@ export function ExternalLink({
     <Link
       href={handoff.href}
       external={handoff.external}
+      arrow={arrow && !handoff.external}
       data-govtool-only={handoff.govtoolOnly || undefined}
       aria-label={name}
     >
@@ -83,6 +86,7 @@ export function GovernanceLinks({
           <ExternalLink
             key={handoff.destination}
             handoff={handoff}
+            arrow={single}
             label={
               handoff.external
                 ? text

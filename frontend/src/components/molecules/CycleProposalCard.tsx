@@ -119,6 +119,7 @@ function OnChainLine({
               {!handoff.external && <span>{label}</span>}
               <ExternalLink
                 handoff={handoff}
+                arrow
                 label={
                   handoff.external
                     ? label

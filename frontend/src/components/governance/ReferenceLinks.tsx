@@ -56,6 +56,7 @@ export function ReferenceLinks({
       <ExternalLink
         key={handoff.href}
         handoff={handoff}
+        arrow={single}
         label={subject ? t('withContext', { label, context: subject }) : label}
       >
         {label}
