@@ -21,5 +21,7 @@
   "item": "Item",
   "showAll": "Show all {count} epochs",
   "showAllItems": "Show all {count} items",
-  "average": "Average: {value}"
+  "average": "Average: {value}",
+  "sourceWithoutStart": "Source: {source} · Updated in epoch {updated}",
+  "readingEpochOnly": "Epoch {epoch}."
 }
