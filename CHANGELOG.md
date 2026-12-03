@@ -10,6 +10,10 @@ changes.
 
 ## [UNRELEASED] — 2.0.0
 
+### Fixed
+
+- Include the shared proposal catalogue in the frontend Docker builder so proposal contract tests pass the production TypeScript check.
+
 ### Added
 
 - Rebuild the budget proposals frame with data-driven group/cycle cards, URL-only scope, and anonymous server-rendered archive metadata (#376).
