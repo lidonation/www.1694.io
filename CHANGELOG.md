@@ -18,6 +18,8 @@ changes.
 
 ### Added
 
+- Extend the site-wide activity API with Pulse filters, scoped cursors, whole-epoch counts/dates, attributed delegation groups and bounded group members; reuse DRep search and add action-title suggestions (#548).
+
 - Serve governance action Analytics totals, epoch/type series, historical outcomes, voting, timing medians and exact deposit pots with independent source freshness (#485).
 
 - Complete governance action treasury, provenance, anchor verification/recovery and full identity cards with source-aware figures and explorer preferences (#420).
