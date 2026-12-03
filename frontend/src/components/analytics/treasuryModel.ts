@@ -3,16 +3,53 @@ import { lovelaceAdaValue } from '@/lib/valueFormatters';
 import type { ChartRow } from '@/components/charts/chart.types';
 import type { TreasuryAnalytics, TreasuryLimitData } from './treasury.types';
 
+const ZERO = BigInt(0);
+const RATIO_SCALE = BigInt(1_000_000);
+
+/** Exact lovelace, or null when the API value is missing or not an integer string. */
+export function toLovelace(value: string | null | undefined): bigint | null {
+  return value !== null && value !== undefined && /^-?\d+$/.test(value)
+    ? BigInt(value)
+    : null;
+}
+
+/** Exact sum of lovelace strings; one missing or malformed value makes it unavailable. */
+export function lovelaceTotal(
+  values: readonly (string | null | undefined)[],
+): string | null {
+  let sum = ZERO;
+  for (const value of values) {
+    const amount = toLovelace(value);
+    if (amount === null) return null;
+    sum += amount;
+  }
+  return String(sum);
+}
+
+/** part / whole as a Number in [0, ∞), computed in BigInt to keep exact ada. */
+export function lovelaceRatio(
+  part: string | null | undefined,
+  whole: string | null | undefined,
+): number | null {
+  const numerator = toLovelace(part);
+  const denominator = toLovelace(whole);
+  if (numerator === null || denominator === null || denominator <= ZERO)
+    return null;
+  return Number((numerator * RATIO_SCALE) / denominator) / Number(RATIO_SCALE);
+}
+
 export function treasuryFigures(data: TreasuryAnalytics) {
   const pots = data.pots.status === 'unavailable' ? [] : (data.pots.data ?? []);
   const first = pots.find((p) => p.epoch === data.period.from);
   const last = pots.find((p) => p.epoch === data.period.to);
+  const firstBalance = toLovelace(first?.balance);
+  const lastBalance = toLovelace(last?.balance);
   return {
-    balance: last?.balance ?? null,
+    balance: lastBalance === null ? null : String(lastBalance),
     change:
-      first && last
-        ? String(BigInt(last.balance) - BigInt(first.balance))
-        : null,
+      firstBalance === null || lastBalance === null
+        ? null
+        : String(lastBalance - firstBalance),
     withdrawn:
       data.withdrawals.status === 'complete'
         ? (data.withdrawals.data?.period.amount ?? null)
@@ -23,11 +60,8 @@ export function treasuryFigures(data: TreasuryAnalytics) {
         : null,
     donated:
       data.donations.status === 'complete'
-        ? String(
-            (data.donations.data?.series ?? []).reduce(
-              (total, p) => total + BigInt(p.amount),
-              BigInt(0),
-            ),
+        ? lovelaceTotal(
+            (data.donations.data?.series ?? []).map((p) => p.amount),
           )
         : null,
   };
@@ -51,22 +85,20 @@ export function treasuryRows<T extends { epoch: number }>(
   }));
 }
 
+const clamp = (value: number) => Math.max(0, Math.min(1, value));
+
 export function limitProgress(data: TreasuryLimitData) {
-  const ratio =
-    data.withdrawn === null || BigInt(data.amount) <= BigInt(0)
-      ? null
-      : Number(
-          (BigInt(data.withdrawn) * BigInt(1_000_000)) / BigInt(data.amount),
-        ) / 1_000_000;
+  const ratio = lovelaceRatio(data.withdrawn, data.amount);
+  const span = Math.max(0, data.lastEpoch - data.firstEpoch);
+  const passed = Math.max(
+    0,
+    Math.min(data.lastEpoch, data.throughEpoch) - data.firstEpoch,
+  );
   return {
-    withdrawn: ratio === null ? null : Math.max(0, Math.min(1, ratio)),
-    epochs: Math.max(
-      0,
-      Math.min(
-        1,
-        (data.throughEpoch - data.firstEpoch) /
-          (data.lastEpoch - data.firstEpoch),
-      ),
-    ),
+    withdrawn: ratio === null ? null : clamp(ratio),
+    // A single-epoch limit has nothing left to pass once its epoch is reached.
+    epochs: span === 0 ? 1 : clamp(passed / span),
+    passed,
+    span,
   };
 }
