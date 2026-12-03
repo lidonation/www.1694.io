@@ -356,3 +356,33 @@ test('request-limit legend names amounts, and an over-limit request does not dra
   );
   expect(card.querySelector('[data-bar-part]')).toBeNull();
 });
+test('a failed step-label read fails only the step card, not the three valid figures', async () => {
+  const get = vi.mocked(axiosInstance.get);
+  get.mockReset();
+  get.mockImplementation(async (url) => {
+    if (String(url).endsWith('/summary')) return { data: open };
+    throw new Error('offline');
+  });
+  render(
+    wrap(
+      <CycleSummaryRegion
+        group="intersect"
+        cycle="open"
+        groupName="Intersect"
+      />,
+    ),
+  );
+  await waitFor(() =>
+    expect(screen.getAllByText('The figure could not be loaded.')).toHaveLength(
+      1,
+    ),
+  );
+  const step = screen
+    .getByRole('heading', { name: 'Step now' })
+    .closest('article')!;
+  expect(step).toHaveTextContent('The figure could not be loaded.');
+  const submissions = screen
+    .getByRole('heading', { name: 'Proposals submitted' })
+    .closest('article')!;
+  expect(submissions).toHaveTextContent('25');
+});

@@ -1,10 +1,10 @@
 'use client';
 
-import { useId, useMemo, type ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import axiosInstance from '@/services/axiosInstance';
-import { createTranslator, useLocale, useMessages, useNow } from 'next-intl';
+import { useLocale, useNow } from 'next-intl';
 import { useCycleSummary } from '@/hooks/useCycleSummary';
+import { fundingCycleQuery } from '@/hooks/useFundingCycle';
 import { adaValue, lovelaceAdaValue } from '@/lib/valueFormatters';
 import { DateValue } from '@/components/formatting/Values';
 import { Skeleton } from '@/components/ui/LoadingPlaceholder';
@@ -17,13 +17,16 @@ import type {
   CycleSummary,
   Returns,
 } from '@/services/cycleSummary.types';
-import english from '../../../messages/cycle-summary.en.json';
+import { useSummaryTranslations } from './useSummaryTranslations';
+import type english from '../../../messages/cycle-summary.en.json';
 
 type Context = {
   groupName: string;
   fallbackKind?: CycleSummary['kind'];
   cycleLabel?: string;
   steps?: readonly { key: string; label: string }[];
+  /** The step-label read failed: the step card says so, the others stand. */
+  stepsFailed?: boolean;
 };
 type Part = { key: keyof typeof english; value: string | number };
 type Card = {
@@ -31,34 +34,49 @@ type Card = {
   label: string;
   body: ReactNode;
   details?: ReactNode;
+  /** Stub for a secondary figure the card's sentence needs but cannot have. */
+  missing?: ReactNode;
   parts?: Part[];
   amount?: boolean;
   failed?: boolean;
 };
-const fills = [
-  'none',
-  'repeating-linear-gradient(45deg, transparent 0 3px, currentColor 3px 4px)',
-  'radial-gradient(currentColor 1px, transparent 1px)',
-  'repeating-linear-gradient(90deg, transparent 0 3px, currentColor 3px 4px)',
-  'repeating-linear-gradient(0deg, transparent 0 3px, currentColor 3px 4px)',
-];
+// Ordered non-colour patterns shared by a bar part and its legend swatch:
+// solid, diagonal, dotted, vertical and horizontal fills, each with an outline.
 const patterns = [
-  'bg-action-primary border-action-primary',
-  'border-action-primary bg-transparent border-dashed',
-  'bg-border-control border-text-secondary',
-  'border-text-primary bg-transparent border-dotted',
-  'bg-border-subtle border-text-primary',
+  { className: 'bg-action-primary border-action-primary' },
+  {
+    className: 'border-action-primary bg-transparent border-dashed',
+    style: {
+      backgroundImage:
+        'repeating-linear-gradient(45deg, transparent 0 3px, currentColor 3px 4px)',
+    },
+  },
+  {
+    className: 'bg-border-control border-text-secondary',
+    style: {
+      backgroundImage: 'radial-gradient(currentColor 1px, transparent 1px)',
+      backgroundSize: '4px 4px',
+    },
+  },
+  {
+    className: 'border-text-primary bg-transparent border-dotted',
+    style: {
+      backgroundImage:
+        'repeating-linear-gradient(90deg, transparent 0 3px, currentColor 3px 4px)',
+    },
+  },
+  {
+    className: 'bg-border-subtle border-text-primary',
+    style: {
+      backgroundImage:
+        'repeating-linear-gradient(0deg, transparent 0 3px, currentColor 3px 4px)',
+    },
+  },
 ];
+const pattern = (index: number) => patterns[index % patterns.length];
 
-function useSummaryTranslations() {
-  const locale = useLocale();
-  const shared = useMessages();
-  const overrides = shared.cycleSummary as Partial<typeof english> | undefined;
-  return useMemo(
-    () => createTranslator({ locale, messages: { ...english, ...overrides } }),
-    [locale, overrides],
-  );
-}
+// Spec 09: Cardano Builder DAO's award and distribution cards name the round.
+const ROUND_LABELLED_GROUPS = new Set(['cardano-builder-dao']);
 
 function hasFailure(value: unknown): boolean {
   if (!value || typeof value !== 'object') return false;
@@ -182,10 +200,9 @@ function SummaryBar({ parts, amount }: { parts: Part[]; amount?: boolean }) {
             <span
               key={part.key}
               data-bar-part={part.key}
-              className={`h-full border ${patterns[index % patterns.length]}`}
+              className={`h-full border ${pattern(index).className}`}
               style={{
-                backgroundImage: fills[index % fills.length],
-                backgroundSize: index === 2 ? '4px 4px' : undefined,
+                ...pattern(index).style,
                 width: `${Number((BigInt(part.value) * BigInt(10000)) / total) / 100}%`,
               }}
             />
@@ -197,11 +214,8 @@ function SummaryBar({ parts, amount }: { parts: Part[]; amount?: boolean }) {
           <li key={part.key} className="gap-space-2 flex items-start">
             <span
               aria-hidden="true"
-              className={`mt-1 h-3 w-3 shrink-0 border ${patterns[index % patterns.length]}`}
-              style={{
-                backgroundImage: fills[index % fills.length],
-                backgroundSize: index === 2 ? '4px 4px' : undefined,
-              }}
+              className={`mt-1 h-3 w-3 shrink-0 border ${pattern(index).className}`}
+              style={pattern(index).style}
             />
             <span>
               {t(part.key)}: {text(part.value)}
@@ -221,34 +235,22 @@ export function CycleSummaryRegion({
   const query = useCycleSummary(group, cycle);
   const needsSteps =
     query.data?.kind === 'open-per-proposal' && !context.steps?.length;
+  const base = fundingCycleQuery(group, cycle);
   const metadata = useQuery({
-    queryKey: ['funding-cycle', group, cycle],
-    enabled: Boolean(group && cycle && needsSteps),
-    queryFn: async ({ signal }) => {
-      const { data } = await axiosInstance.get<{
-        cycle: { steps: { key: string; label: string }[] };
-      }>(
-        `/funding-groups/${encodeURIComponent(group!)}/cycles/${encodeURIComponent(cycle!)}`,
-        { signal },
-      );
-      if (!Array.isArray(data.cycle?.steps))
-        throw new Error('Cycle steps unavailable');
-      return data;
-    },
-    retry: false,
-    staleTime: 60_000,
-    refetchOnWindowFocus: false,
+    ...base,
+    enabled: Boolean(base.enabled && needsSteps),
   });
   return (
     <CycleSummaryCards
       {...context}
       steps={context.steps?.length ? context.steps : metadata.data?.cycle.steps}
+      stepsFailed={needsSteps && metadata.isError}
       data={query.data}
       loading={
         Boolean(group && cycle) &&
         (query.isPending || (needsSteps && metadata.isPending))
       }
-      error={query.isError || (needsSteps && metadata.isError)}
+      error={query.isError}
     />
   );
 }
@@ -261,6 +263,7 @@ export function CycleSummaryCards({
   cycleLabel,
   fallbackKind,
   steps = [],
+  stepsFailed = false,
 }: Context & { data?: CycleSummary; loading?: boolean; error?: boolean }) {
   const t = useSummaryTranslations();
   const locale = useLocale();
@@ -335,6 +338,7 @@ export function CycleSummaryCards({
         label: t('reached'),
         body: figure(reached.linked, t('reached')),
         failed: hasFailure(reached),
+        missing: missingDetail(reached.submitted, t('submissions')),
         details: 'value' in reached.linked && 'value' in reached.submitted && (
           <p>
             {t('reachedSentence', {
@@ -396,6 +400,7 @@ export function CycleSummaryCards({
           </>
         ),
         failed: hasFailure(payments),
+        missing: missingDetail(payments.awarded, t('awardedSource')),
         details: (
           <>
             {'value' in payments.paid && 'value' in payments.awarded && (
@@ -446,7 +451,9 @@ export function CycleSummaryCards({
     const action = 'value' in lump.action ? lump.action.value : undefined;
     const awards = c.awards;
     const paid = c.distribution;
-    const round = data.group === 'cardano-builder-dao' ? cycleLabel : undefined;
+    const round = ROUND_LABELLED_GROUPS.has(data.group)
+      ? cycleLabel
+      : undefined;
     cards = [
       {
         key: 'received',
@@ -478,7 +485,7 @@ export function CycleSummaryCards({
                   )}
                   {lump.vote.value.votingBodies.map((body) => {
                     const tally =
-                      lump.vote.state !== 'failed' && 'value' in lump.vote
+                      'value' in lump.vote
                         ? lump.vote.value.tallies.find(
                             (row) => row.body === body,
                           )
@@ -508,6 +515,7 @@ export function CycleSummaryCards({
         label: round ? t('awardsIn', { round }) : t('awards'),
         body: figure(awards.made, t('awards'), 'awards_count'),
         failed: hasFailure(awards),
+        missing: missingDetail(awards.applications, t('applications')),
         details: 'value' in awards.made && 'value' in awards.applications && (
           <p>
             {t('awardsSentence', {
@@ -539,6 +547,7 @@ export function CycleSummaryCards({
           true,
         ),
         failed: hasFailure(paid.distributed) || hasFailure(paid.received),
+        missing: missingDetail(paid.received, t('received')),
         details: 'value' in paid.distributed && 'value' in paid.received && (
           <p>
             {t('distributedSentence', {
@@ -580,6 +589,7 @@ export function CycleSummaryCards({
         label: t('submissions'),
         body: figure(c.submissions.count, t('submissions')),
         failed: hasFailure(c.submissions),
+        missing: missingDetail(c.submissions.requested, t('requested')),
         details: 'value' in c.submissions.count &&
           'value' in c.submissions.requested && (
             <p>
@@ -593,7 +603,7 @@ export function CycleSummaryCards({
       {
         key: 'step',
         label: t('step'),
-        failed: hasFailure(step),
+        failed: hasFailure(step) || stepsFailed,
         body:
           'value' in step ? (
             <>
@@ -656,6 +666,7 @@ export function CycleSummaryCards({
         label: t('limit'),
         failed: hasFailure(limit),
         body: figure(limit.requested, t('limit'), undefined, true),
+        missing: missingDetail(limit.limit, t('limit')),
         details: 'value' in limit.requested && 'value' in limit.limit && (
           <>
             <p>
@@ -686,42 +697,6 @@ export function CycleSummaryCards({
             : undefined,
       },
     ];
-  }
-  if (data) {
-    let secondary: ReactNode[];
-    if (data.kind === 'closed-per-proposal')
-      secondary = [
-        missingDetail(data.cards.reachedChain.submitted, t('submissions')),
-        null,
-        missingDetail(
-          data.cards.awardedAndDistributed.awarded,
-          t('awardedSource'),
-        ),
-        null,
-      ];
-    else if (data.kind === 'lump-sum')
-      secondary = [
-        null,
-        missingDetail(data.cards.awards.applications, t('applications')),
-        missingDetail(data.cards.distribution.received, t('received')),
-        null,
-      ];
-    else
-      secondary = [
-        missingDetail(data.cards.submissions.requested, t('requested')),
-        null,
-        null,
-        missingDetail(data.cards.requestLimit.limit, t('limit')),
-      ];
-    cards = cards.map((card, index) => ({
-      ...card,
-      details: (
-        <>
-          {card.details}
-          {secondary[index]}
-        </>
-      ),
-    }));
   }
   if (!cards.length) {
     let labels: (keyof typeof english)[] = [
@@ -754,6 +729,7 @@ export function CycleSummaryCards({
         {card.body}
         <div className="type-body-small text-text-secondary gap-space-2 flex flex-col">
           {card.details}
+          {card.missing}
         </div>
         {card.parts && <SummaryBar parts={card.parts} amount={card.amount} />}
       </>
