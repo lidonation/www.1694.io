@@ -1014,6 +1014,31 @@
 .board .shell,.board #lab,.board footer,.board #skip-footer+*{display:none}
 .board .page{padding-top:32px;padding-bottom:48px}
 @media (max-width:767px){.board .page{padding-top:24px}}
+
+/* epoch figures: three cards above Reading Pulse; the side column keeps them in view from 1024 px */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 20px}
+.stats-top{grid-column:1/-1}
+.stats-top h2{margin:0;font-size:14px;line-height:20px;font-weight:600;color:var(--text-primary)}
+.stats-top .cap{margin:0;font-size:12px;line-height:16px;color:var(--text-secondary)}
+.stat{background:var(--surface-raised);border:1px solid var(--border-subtle);border-radius:8px;padding:12px;min-width:0}
+.stat h3{margin:0;font-size:12px;line-height:16px;font-weight:600;color:var(--text-secondary);overflow-wrap:anywhere}
+.stat .num{margin:4px 0 0;font-size:20px;line-height:28px;font-weight:600;color:var(--text-primary)}
+.stat .det{display:none}
+.stat .det p{margin:0;font-size:14px;line-height:20px;color:var(--text-secondary)}
+.stat .det .mono{color:var(--text-primary)}.stat .det span+.mono{margin-left:6px}
+.bar{display:grid;grid-template-columns:76px minmax(0,1fr) 24px;gap:8px;align-items:center;font-size:12px;line-height:16px;color:var(--text-secondary);margin:0 0 4px}
+.bar i{display:block;height:8px;border-radius:4px;background:var(--surface-sunken)}
+.bar i b{display:block;height:8px;border-radius:4px;min-width:2px}
+.bar .y{background:var(--status-success)}.bar .n{background:var(--status-danger)}.bar .a{background:var(--text-secondary)}
+.bar span:last-child{text-align:right;color:var(--text-primary)}
+@media (min-width:1024px){
+  .stats{grid-template-columns:minmax(0,1fr);gap:8px;margin-bottom:16px}
+  .stat{padding:12px 16px}
+  .stat h3{font-size:14px;line-height:20px;color:var(--text-primary)}
+  .stat .num{font-size:22px;line-height:30px;margin:2px 0 4px}
+  .stat .det{display:block}
+}
+.board #lab{display:none}
 </style>
 </head>
 <body>
@@ -1044,6 +1069,12 @@
   </div>
   <div class="grid">
     <aside class="side" aria-label="About Pulse">
+      <section class="stats" id="stats" aria-labelledby="stats-h">
+        <div class="stats-top"><h2 id="stats-h">Epoch 594 so far</h2><p class="cap" id="stats-cap">All activity. Filters do not change these figures.</p></div>
+        <div class="stat" id="st-v"><h3>Votes</h3><p class="num">—</p><div class="det"></div></div>
+        <div class="stat" id="st-d"><h3>Delegations</h3><p class="num">—</p><div class="det"></div></div>
+        <div class="stat" id="st-n"><h3>Notes</h3><p class="num">—</p><div class="det"></div></div>
+      </section>
       <details class="scard nums" id="reading">
         <summary><h2>Reading Pulse</h2></summary>
         <p>Votes and delegations are recorded on chain and appear here within about a minute. Notes are written by DReps on 1694.io.</p>
@@ -1175,12 +1206,20 @@ const TR = {
   "The event this link pointed to is not in the record with these filters. Showing the nearest later event.": ["このリンクが指すイベントは、このフィルターでは記録にありません。直後のイベントを表示しています。", "Tukio ambalo kiungo hiki kilielekeza halipo kwenye rekodi kwa vichujio hivi. Linaonyeshwa tukio la baadaye lililo karibu zaidi.", "此链接指向的事件不在当前筛选条件下的记录中。正在显示最接近的较新事件。", "Das Ereignis, auf das dieser Link zeigte, ist mit diesen Filtern nicht in der Aufzeichnung. Angezeigt wird das nächste spätere Ereignis.", "Sự kiện mà liên kết này trỏ tới không có trong bản ghi với các bộ lọc này. Đang hiển thị sự kiện sau đó gần nhất."],
   "This list was last updated on 8 July 2026 at 13:41 UTC and may be missing newer events. Use Refresh to try again.": ["この一覧の最終更新は2026年7月8日 13:41 UTCで、新しいイベントが含まれていない可能性があります。「更新」で再試行してください。", "Orodha hii ilisasishwa mara ya mwisho tarehe 8 Julai 2026 saa 13:41 UTC na huenda inakosa matukio mapya. Tumia Onyesha upya kujaribu tena.", "此列表最后更新于 2026年7月8日 13:41 UTC，可能缺少较新的事件。请使用“刷新”重试。", "Diese Liste wurde zuletzt am 8. Juli 2026 um 13:41 UTC aktualisiert; neuere Ereignisse fehlen möglicherweise. Mit „Aktualisieren“ erneut versuchen.", "Danh sách này được cập nhật lần cuối lúc 13:41 UTC ngày 8 tháng 7 năm 2026 và có thể thiếu các sự kiện mới hơn. Dùng Làm mới để thử lại."],
   "Last updated 8 July 2026, 13:41 UTC": ["最終更新：2026年7月8日 13:41 UTC", "Ilisasishwa mwisho 8 Julai 2026, 13:41 UTC", "最后更新：2026年7月8日 13:41 UTC", "Zuletzt aktualisiert: 8. Juli 2026, 13:41 UTC", "Cập nhật lần cuối: 13:41 UTC, 8 tháng 7, 2026"],
+  "Yes": ["賛成", "Ndiyo", "赞成", "Ja", "Thuận"],
+  "No": ["反対", "Hapana", "反对", "Nein", "Chống"],
+  "Newly delegated": ["新規委任", "Zimekabidhiwa upya", "新增委托", "Neu delegiert", "Mới ủy quyền"],
+  "All activity. Filters do not change these figures.": ["すべてのアクティビティ。フィルターはこの数値に影響しません。", "Shughuli zote. Vichujio havibadilishi takwimu hizi.", "全部动态。筛选不会改变这些数字。", "Alle Aktivität. Filter ändern diese Zahlen nicht.", "Toàn bộ hoạt động. Bộ lọc không thay đổi các số liệu này."],
+  "Could not load the figures.": ["数値を読み込めませんでした。", "Imeshindwa kupakia takwimu.", "无法加载这些数字。", "Die Zahlen konnten nicht geladen werden.", "Không thể tải số liệu."],
+  "As of 8 July 2026, 13:41 UTC": ["2026年7月8日 13:41 UTC 時点", "Kufikia 8 Julai 2026, 13:41 UTC", "截至 2026年7月8日 13:41 UTC", "Stand: 8. Juli 2026, 13:41 UTC", "Tính đến 13:41 UTC, 8 tháng 7, 2026"],
   "Home": ["ホーム", "Mwanzo", "首页", "Start", "Trang chủ"],
   "Activity": ["アクティビティ", "Shughuli", "动态", "Aktivität", "Hoạt động"],
   "DReps": ["DRep", "DRep", "DRep", "DReps", "DRep"], "Proposals": ["提案", "Mapendekezo", "提案", "Vorschläge", "Đề xuất"], "Analytics": ["分析", "Uchambuzi", "分析", "Analysen", "Phân tích"], "Learn": ["学ぶ", "Jifunze", "学习", "Lernen", "Tìm hiểu"],
 };
 const LI = ["ja", "sw", "zh", "de", "vi"].indexOf(LANG);
 const PT = [ // [pattern, per-language template]
+  [/^Epoch (\d+) so far$/, ["エポック $1 のこれまで", "Epoch $1 hadi sasa", "纪元 $1 至今", "Epoche $1 bisher", "Epoch $1 đến nay"]],
+  [/^by (\d+) DReps?$/, ["DRep $1 人による", "na DRep $1", "来自 $1 位 DRep", "von $1 DReps", "bởi $1 DRep"]],
   [/^Epoch (\d+)$/, ["エポック $1", "Epoch $1", "纪元 $1", "Epoche $1", "Epoch $1"]],
   [/^([\d.,]+) events$/, ["$1 件", "Matukio $1", "$1 条事件", "$1 Ereignisse", "$1 sự kiện"]],
   [/^1 event$/, ["1 件", "Tukio 1", "1 条事件", "1 Ereignis", "1 sự kiện"]],
@@ -1428,6 +1467,24 @@ function load(direction, explicit) {
   }, 450);
 }
 /* ---------- live arrival ---------- */
+/* ---------- epoch figures: the whole current epoch, whatever is filtered; from the API, never counted from what is loaded ---------- */
+function updateStats() {
+  $("stats-h").textContent = `Epoch ${currentEpoch} so far`;
+  $("stats-cap").textContent = snap === "error" ? "Could not load the figures." : snap === "stale" ? "As of 8 July 2026, 13:41 UTC" : "All activity. Filters do not change these figures.";
+  if (snap === "loading" || snap === "error") return;
+  if (paused) return; // paused: the figures stop with everything else
+  const e = ALL.concat(pending).filter((i) => i.epoch === currentEpoch);
+  const vs = e.filter((i) => i.kind === "v"), ns = e.filter((i) => i.kind === "n");
+  const ds = e.filter((i) => i.kind === "d").concat(e.filter((i) => i.kind === "g").flatMap((g) => g.members));
+  const c = (k) => vs.filter((i) => i.vote === k).length, pct = (k) => (vs.length ? Math.round((100 * c(k)) / vs.length) : 0);
+  const bar = (label, k, cls) => `<p class="bar"><span>${label}</span><i aria-hidden="true"><b class="${cls}" style="width:${pct(k)}%"></b></i><span>${ni.format(c(k))}</span></p>`;
+  const set = (id, num, det) => { $(id).querySelector(".num").textContent = ni.format(num); $(id).querySelector(".det").innerHTML = det; };
+  set("st-v", vs.length, bar("Yes", "yes", "y") + bar("No", "no", "n") + bar("Abstained", "abstain", "a"));
+  const nd = new Set(ds.map((i) => i.drep.id)).size, sum = ds.reduce((t, i) => t + BigInt(i.lovelace), 0n);
+  set("st-d", ds.length, `<p>to ${nd} DRep${nd === 1 ? "" : "s"}</p><p><span>Newly delegated</span><span class="mono">${ada(sum)}</span></p>`);
+  const nn = new Set(ns.map((i) => i.drep.id)).size;
+  set("st-n", ns.length, `<p>by ${nn} DRep${nn === 1 ? "" : "s"}</p>`);
+}
 function arrive(items) {
   for (const i of items) {
     if (i.epoch > currentEpoch) currentEpoch = i.epoch;
@@ -1435,6 +1492,7 @@ function arrive(items) {
     else pending.push(i);
   }
   $("updated").textContent = `Updated ${hm(clock)} · within about a minute of the chain`;
+  updateStats();
   sync(true);
 }
 function release() {
@@ -1553,7 +1611,7 @@ $("f-narrow").addEventListener("change", (e) => {
 function start() {
   generation++; inFlight = { older: false, newer: false }; statuses = { older: "idle", newer: "idle" };
   feed.replaceChildren(); loaded = []; $("notice").hidden = true; $("stale").hidden = snap !== "stale";
-  renderFilters();
+  renderFilters(); updateStats();
   $("updated").textContent = snap === "stale" ? "Last updated 8 July 2026, 13:41 UTC" : `Updated ${hm(clock)} · within about a minute of the chain`;
   if (snap === "loading") { feed.setAttribute("aria-busy", "true"); feed.innerHTML = `<p class="cap">Loading activity…</p><div class="sk h"></div><div class="sk skw"></div><div class="sk skw"></div><div class="sk skw"></div>`; return sync(); }
   if (snap === "error") { feed.innerHTML = `<div class="panel"><h3>Could not load activity</h3><p>1694.io could not reach its record of the chain. Nothing is wrong with your connection to this page.</p><button class="btn" onclick="location.search=''">Try again</button></div>`; conn = "unavailable"; return sync(); }
@@ -1580,7 +1638,7 @@ function start() {
 }
 /* ---------- controls ---------- */
 const pause = (v) => { paused = v; if (!paused && liveNow()) release(); sync(); if (!paused) observe(); };
-$("pause").onclick = () => { pause(!paused); say(paused ? "Updates and loading paused." : "Updates resumed."); };
+$("pause").onclick = () => { pause(!paused); updateStats(); say(paused ? "Updates and loading paused." : "Updates resumed."); };
 $("wait").onclick = goNewest;
 $("refresh").onclick = () => { location.search = ""; };
 $("skip-footer").onclick = (e) => { e.preventDefault(); pause(true); $("footer").focus(); $("footer").scrollIntoView(); };

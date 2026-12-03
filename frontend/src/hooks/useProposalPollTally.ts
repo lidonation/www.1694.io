@@ -1,6 +1,7 @@
 'use client';
 import { useQuery } from '@tanstack/react-query';
 import axiosInstance from '@/services/axiosInstance';
+import { isAxiosError } from 'axios';
 import { z } from 'zod';
 const amount = z
   .string()
@@ -17,11 +18,19 @@ const side = z.object({
   sharePercent: share,
   unknownPowerCount: z.number().int().nonnegative(),
 });
-const tally = z.object({
+export const proposalPollTallySchema = z.object({
   proposalId: z.string(),
   pollId: z.string(),
   state: z.enum(['live', 'final', 'pending']),
   snapshot: z.string().nullable(),
+  snapshotReference: z
+    .object({
+      id: z.string(),
+      epoch: z.number().int().nonnegative(),
+      capturedAt: z.iso.datetime(),
+      source: z.string(),
+    })
+    .optional(),
   shareBasis: z.literal('known_power'),
   totalPowerAda: amount,
   yes: side,
@@ -38,18 +47,29 @@ const tally = z.object({
     }),
   ),
 });
+export type ProposalPollTally = z.infer<typeof proposalPollTallySchema>;
+export const isNoPollError = (error: unknown) =>
+  isAxiosError(error) && error.response?.status === 404;
 export const useProposalPollTally = (proposalId: string | undefined) =>
   useQuery({
     queryKey: ['proposalPollTally', proposalId],
-    queryFn: async () =>
-      tally.parse(
+    queryFn: async ({ signal }) => {
+      const result = proposalPollTallySchema.parse(
         (
           await axiosInstance.get(
             `/actions-proposals/${encodeURIComponent(proposalId)}/poll/tally`,
+            { signal },
           )
         ).data,
-      ),
+      );
+      if (result.state === 'final' && !result.snapshot)
+        throw new Error('Final poll result has no snapshot');
+      if (result.proposalId !== proposalId)
+        throw new Error('Poll proposal identity mismatch');
+      return result;
+    },
     enabled: !!proposalId,
     staleTime: 0,
-    retry: 1,
+    // A 404 means the proposal has no poll; retrying only delays that answer.
+    retry: (failures, error) => failures < 1 && !isNoPollError(error),
   });

@@ -14,14 +14,18 @@ const shared = new Set([
 // Poll-only sorts are rejected by the list API outside DRep-poll groups.
 const pollSorts = new Set(['pollYesShare', 'pollResponses']);
 
-export function supportsPoll(group?: Pick<FundingGroup, 'mechanism'>) {
-  return group?.mechanism.kind === 'drep-poll';
+export function isPollMechanism(kind: string | undefined) {
+  return kind === 'drep-poll';
+}
+
+export function supportsPoll(group?: { mechanism?: { kind: string } }) {
+  return isPollMechanism(group?.mechanism?.kind);
 }
 
 /** True when moving to `group` must drop the current poll-only `sort`. */
 export function dropsPollSort(
   sort: string | null | undefined,
-  group?: Pick<FundingGroup, 'mechanism'>,
+  group?: { mechanism?: { kind: string } },
 ) {
   return pollSorts.has(sort ?? '') && !supportsPoll(group);
 }
