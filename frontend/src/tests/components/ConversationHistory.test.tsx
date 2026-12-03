@@ -182,16 +182,21 @@ it('appends through the short final page, then removes load more', async () => {
   // Start two pages from the end with every earlier comment already loaded,
   // so the test covers a full page and the short last page without paying
   // for 37 clicks over an ever-growing list.
-  view({
+  const { container } = view({
     ...page(36),
     comments: Array.from({ length: 36 }, (_, i) => page(i + 1).comments).flat(),
   });
   for (const n of [37, 38]) {
     fireEvent.click(screen.getByRole('button', { name: /Show the next/ }));
-    await screen.findByText(`Comment ${Math.min(n * 20, 753)}`);
+    const last = Math.min(n * 20, 753);
+    await waitFor(() =>
+      expect(
+        document.getElementById(`cip-history-conversation:${last}`),
+      ).toHaveTextContent(`Comment ${last}`),
+    );
   }
   expect(fetcher).toHaveBeenCalledTimes(2);
-  expect(screen.getAllByRole('article')).toHaveLength(753);
+  expect(container.querySelectorAll('article')).toHaveLength(753);
   expect(screen.queryByRole('button', { name: /Show the next/ })).toBeNull();
   expect(screen.getByText('All comments are shown.')).toBeInTheDocument();
   fetcher.mockRestore();

@@ -3,6 +3,13 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { editProposalQuery } from '@/lib/proposalToolbar';
 
+const SCOPE_KEYS = ['group', 'cycle'] as const;
+
+/** True when the Group or Cycle differs between two addresses. */
+function scopeDiffers(a: URLSearchParams, b: URLSearchParams) {
+  return SCOPE_KEYS.some((key) => a.get(key) !== b.get(key));
+}
+
 export function useProposalUrl() {
   const params = useSearchParams();
   const router = useRouter();
@@ -16,12 +23,9 @@ export function useProposalUrl() {
   if (navigation.observed !== current) {
     const acknowledged = pending.indexOf(current);
     const previous = new URLSearchParams(pending.at(-1) ?? navigation.observed);
-    const scopeChanged = ['group', 'cycle'].some(
-      (key) => params.get(key) !== previous.get(key),
-    );
     if (
       acknowledged < 0 &&
-      (scopeChanged ||
+      (scopeDiffers(params, previous) ||
         (params.get('search') ?? '') !== (previous.get('search') ?? ''))
     )
       externalSearch = { query: params.get('search') ?? '' };
@@ -37,7 +41,11 @@ export function useProposalUrl() {
       pending: [...pending, next],
       externalSearch,
     });
-    router.replace(`?${next}`, { scroll: false });
+    // Group/Cycle selections are navigations Back should undo; other edits
+    // refine the same view and replace the entry.
+    if (scopeDiffers(new URLSearchParams(effective), new URLSearchParams(next)))
+      router.push(`?${next}`, { scroll: false });
+    else router.replace(`?${next}`, { scroll: false });
   };
   return {
     query: Object.fromEntries(new URLSearchParams(effective)),

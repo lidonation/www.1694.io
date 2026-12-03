@@ -60,6 +60,11 @@ async function profileResponse(request, parts) {
   return rendered || response;
 }
 
+function indexableActionList(searchParams) {
+  const { state, dropped } = parseActionListParams(searchParams);
+  return dropped.length === 0 && actionListCanonical(state).indexable;
+}
+
 function qualifyAlternates(response, request, parts) {
   // next-intl knows locale syntax, not whether a translated public page exists.
   response.headers.delete('link');
@@ -67,9 +72,7 @@ function qualifyAlternates(response, request, parts) {
     `/${parts[1]}` === governanceActionPath &&
     (parts.length !== 2 ||
       parts[0] !== 'en' ||
-      !actionListCanonical(
-        parseActionListParams(request.nextUrl.searchParams).state,
-      ).indexable)
+      !indexableActionList(request.nextUrl.searchParams))
   )
     response.headers.set('X-Robots-Tag', 'noindex, follow');
   const path = parts.length === 1 ? '/' : `/${parts.slice(1).join('/')}`;

@@ -2,9 +2,6 @@ export {};
 import 'cypress-axe';
 const path = '/en/cardano-governance-proposals';
 function visit(query = '', theme = 'light') {
-  cy.intercept('GET', 'http://127.0.0.1:19450/**', (request) =>
-    request.continue(),
-  );
   cy.intercept('GET', '**/auth/session', { statusCode: 401, body: {} });
   cy.visit(`${path}${query}`, {
     onBeforeLoad(win) {
@@ -28,6 +25,15 @@ function choose(label: string, value: string) {
   cy.contains('[role="option"]', value).click();
 }
 describe('#376 group card and URL frame', () => {
+  // The fixture API serves this spec; let it answer instead of the support
+  // file's unstubbed-request guard.
+  beforeEach(() => {
+    cy.intercept(
+      'GET',
+      `${Cypress.expose('backendUrl') as string}/**`,
+      (request) => request.continue(),
+    );
+  });
   it('server renders identity, cycle and useful rows with a normalized canonical', () => {
     cy.request({
       url: `${path}?group=nope&cycle=nope`,
@@ -42,7 +48,9 @@ describe('#376 group card and URL frame', () => {
       expect(doc.querySelector('#proposal-group-name')?.textContent).to.equal(
         'Intersect',
       );
-      expect(doc.querySelector('article')?.textContent).to.contain('Midgard');
+      expect(
+        doc.querySelector('[data-slot=proposal-cards] article')?.textContent,
+      ).to.contain('Midgard');
       expect(
         doc.querySelector('link[rel="canonical"]')?.getAttribute('href'),
       ).to.contain('group=intersect&cycle=cardano-budget-2026');
@@ -75,6 +83,57 @@ describe('#376 group card and URL frame', () => {
       cy.get('#proposal-group-name').should('have.text', 'Intersect');
     });
   });
+  it('preserves actual menu selections through Back, Forward, reload and a shared address', () => {
+    cy.visit('/en');
+    cy.visit(`${path}?group=intersect&cycle=2025-cardano-budget`);
+    cy.get('#proposal-group-name').should('have.text', 'Intersect');
+    cy.location('search').should('include', 'cycle=2025-cardano-budget');
+    cy.location('href').then((initial) => {
+      choose('Group', 'Amaru');
+      cy.get('#proposal-group-name').should('have.text', 'Amaru');
+      cy.location('search').should('include', 'group=amaru');
+      cy.location('href').then((amaru) => {
+        cy.go('back');
+        cy.location('href').should('equal', initial);
+        cy.get('#proposal-group-name').should('have.text', 'Intersect');
+        cy.contains('[role="combobox"]', 'Cycle:').should('contain', '2025');
+        cy.go('forward');
+        cy.location('href').should('equal', amaru);
+        cy.get('#proposal-group-name').should('have.text', 'Amaru');
+        cy.reload();
+        cy.get('#proposal-group-name').should('have.text', 'Amaru');
+        cy.go('back');
+        cy.location('href').should('equal', initial);
+        choose('Cycle', 'Cardano Budget 2026');
+        cy.location('search').should('include', 'cycle=cardano-budget-2026');
+        cy.go('back');
+        cy.location('href').should('equal', initial);
+        cy.contains('[role="combobox"]', 'Cycle:').should('contain', '2025');
+        cy.go('forward');
+        cy.location('search').should('include', 'cycle=cardano-budget-2026');
+        cy.contains('[role="combobox"]', 'Cycle:').should('contain', '2026');
+        cy.visit(amaru);
+        cy.get('#proposal-group-name').should('have.text', 'Amaru');
+        cy.location('href').should('equal', amaru);
+      });
+    });
+  });
+  for (const query of ['', '?group=unknown&cycle=unknown']) {
+    it(`normalizes ${query || 'default scope'} without adding a history entry`, () => {
+      cy.visit('/en');
+      cy.visit(`${path}${query}`);
+      cy.location('search')
+        .should('include', 'group=intersect')
+        .and('include', 'cycle=cardano-budget-2026');
+      cy.get('#proposal-group-name').should('have.text', 'Intersect');
+      cy.go('back');
+      cy.location('pathname').should('equal', '/en');
+      cy.go('forward');
+      cy.location('search')
+        .should('include', 'group=intersect')
+        .and('include', 'cycle=cardano-budget-2026');
+    });
+  }
   it('normalizes unknown identities and unsupported filters once with notices and ignores saved legacy values', () => {
     visit('?group=pragma&cycle=nope&unknown-filter=x');
     cy.contains('Unknown group “pragma”').should('be.visible');
@@ -82,7 +141,11 @@ describe('#376 group card and URL frame', () => {
       .should('include', 'group=intersect')
       .and('include', 'cycle=cardano-budget-2026')
       .and('not.include', 'unknown-filter');
-    cy.get('form input[name="categories"]').should('have.value', '');
+    cy.location('search').should('not.include', 'categories=');
+    cy.get('[data-slot=proposal-toolbar] input[type=search]').should(
+      'have.value',
+      '',
+    );
     cy.window().then((win) => {
       expect(
         JSON.parse(win.localStorage.getItem('proposal_filters')!),
@@ -113,9 +176,10 @@ describe('#376 group card and URL frame', () => {
         );
         cy.injectAxe();
         cy.checkA11y('[data-slot="group-card"]');
-        cy.contains('[role="combobox"]', 'Group:')
-          .focus()
-          .trigger('keydown', { key: 'ArrowDown' });
+        cy.contains('[role="combobox"]', 'Group:').focus();
+        cy.contains('[role="combobox"]', 'Group:').trigger('keydown', {
+          key: 'ArrowDown',
+        });
         cy.get('[role="listbox"]').should('be.visible');
         cy.checkA11y('[data-slot="group-card"]');
         cy.focused().type('{esc}');

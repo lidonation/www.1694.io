@@ -136,3 +136,32 @@ Desktop light and phone dark crops were inspected. Native issue/MR association
 is verified in both directions for project13 issue376 (global4044) and MR796,
 with the exact feature/target branches; closes_issues returned empty. No separate
 issue-created branch or closing Development workflow was used.
+
+## History regression follow-up — 3 December 2026
+
+Started 2026-12-03T09:17:49Z, from release/2.0.0 (f29e560).
+The latest issue comment reproduces Group selection replacing the current entry.
+The shared URL hook introduced for the toolbar sent every edit through replace;
+the old browser test navigated with explicit visits before testing Back, masking
+that regression.
+
+Follow-up requirements:
+- H1: deliberate Group/Cycle edits push history; Back and Forward restore both.
+- H2: initial/default and invalid-URL normalization remain replacements.
+- H3: reload and shared addresses preserve the selected scope; discovery edits
+  retain replace/no-op behavior and the optimistic pending-navigation queue.
+
+The hook chooses push only when the effective group or cycle actually changes.
+Normalization stays in the page effect, unchanged. No API/type/dependency or
+visual contract changes. Tests cover hook writes, pending acknowledgements,
+page control wiring, actual menu Back/Forward, reload, sharing, and normalization.
+Test selectors now scope proposal-card assertions to their named region rather
+than also counting newer cycle-summary articles/headings. The metadata-cache
+assertion distinguishes detail reads from the newer summary request. The browser
+fixture explicitly stubs an unavailable summary without disabling unstubbed-call
+protection. Existing filter-storage assertions remain.
+
+GitNexus impact(useProposalUrl) returned UNKNOWN/not found; detect_changes cannot
+access the isolated checkout. Direct import search finds one production caller,
+the proposals list content component. Manual whole-diff review supplements the
+unavailable graph; no graph-based safety claim.

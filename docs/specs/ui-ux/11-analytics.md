@@ -5,7 +5,7 @@ Design specification for [#272](https://gitlab.2lovelaces.io/voltaire/www.1694.i
 | | |
 | --- | --- |
 | Ticket | [#272](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/272) (the frame, Treasury, DReps); [#489](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/489) (Governance actions, Voting bodies, Delegation); [#490](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/490) (naming the donor of a donation, section 5.2) |
-| Status | Drawn; the choices of section 15 were approved by Darlington on 2 December 2026. All five tabs are drawn. The Governance actions, Voting bodies and Delegation tabs were drawn on 2 December 2026 in [#489](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/489) (section 7) and **approved by Darlington the same day** (section 15, items 12 to 16). Translations are unreviewed drafts.  Naming the donor of a donation was drawn on 3 December 2026 in [#490](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/490) on the ten decisions of section 5.2.1; its defaults and its one open question (section 15) wait for Darlington. No accessibility conformance and no implementation is claimed |
+| Status | Drawn; the choices of section 15 were approved by Darlington on 2 December 2026. All five tabs are drawn. The Governance actions, Voting bodies and Delegation tabs were drawn on 2 December 2026 in [#489](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/489) (section 7) and **approved by Darlington the same day** (section 15, items 12 to 16). Translations are unreviewed drafts.  Naming the donor of a donation was drawn on 3 December 2026 in [#490](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/490) on the ten decisions of section 5.2.1; its defaults and the stake-key question were decided by Darlington the same day (section 15, items 17 to 23) and its build tickets are filed (section 13.2). No accessibility conformance and no implementation is claimed |
 | Code baseline | `release/2.0.0` at `46ce5d92`, read 2 December 2026 |
 | Governing references | [Brief](01-redesign-brief.md), [shell, tokens and home](03-design-system-and-shell.md) (sections 2.4, 5 and 6.3), [directory figures](05-drep-discovery.md) (section 3.1), [tabs as routes](07-activity-and-governance.md) (section 3), [governance actions](14-governance-actions.md), [groups](15-mbos-and-groups.md) |
 | Design source | Penpot file `1694.io 2.0`, page **`27 Analytics`** ([open](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=fcecc0ac-8353-511a-a022-864ac5fe99ab&board-id=07d5a791-a537-5f7d-ae68-b38ef48233ee)), written at revisions 3090 to 3129: 130 boards, 51,272 objects. Prototype page `12`, revision 3130. The file was at revision 3089 before this ticket. [#489](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/489) added 150 boards (59,087 objects) to the same page at revisions 3132 to 3176 and three boards to page `12` at revision 3177; the page now holds 280 boards. On Darlington's approval, 62 boards of #272 were redrawn in place at revisions 3178 to 3239 and the prototype's DReps board at 3240 (section 14.6) |
@@ -220,7 +220,7 @@ The name is never the only thing on the line and is never told by colour: the ad
 
 Every dialog that ends without a name says so ("Nothing was named", "Nothing was changed").
 
-**A wallet that already carries a name** (`the wallet already carries a name`). Two people can hold the same key. Whoever controls the wallet decides its name, so a new proof may replace the name; the dialog shows the name in place and says the earlier one leaves at once. *Taken as a default in this pass; to confirm (section 15).*
+**A wallet that already carries a name** (`the wallet already carries a name`). Two people can hold the same key. Whoever controls the wallet decides its name, so a new proof may replace the name; the dialog shows the name in place and says the earlier one leaves at once. *Approved by Darlington on 3 December 2026 (section 15, item 17).*
 
 #### 5.2.4 The challenge, as the wallet shows it
 
@@ -243,7 +243,7 @@ For a DRep profile the name line is `Name: <the profile's name> (<DRep ID>)`. Th
 
 #### 5.2.5 My donations
 
-Boards `My donations…` and `Account menu: My donations`. A row **My donations** in the account menu, shown only when the signed-in wallet paid at least one donation. The page lists the donations paid from the signed-in wallet, each as a card with its state in words: **Named** (Remove name), **Last confirmed `<date>`** (Prove again, Remove name), **No name** (Add your name). States: `none from this wallet` (says to sign in with the wallet that paid), `sign in first`. *The address `/my-donations` is a default; to confirm (section 15).*
+Boards `My donations…` and `Account menu: My donations`. A row **My donations** in the account menu, shown only when the signed-in wallet paid at least one donation. The page lists the donations paid from the signed-in wallet, each as a card with its state in words: **Named** (Remove name), **Last confirmed `<date>`** (Prove again, Remove name), **No name** (Add your name). States: `none from this wallet` (says to sign in with the wallet that paid), `sign in first`. *Approved by Darlington on 3 December 2026 (section 15, item 19).*
 
 #### 5.2.6 Each proof case, against what the server can check today
 
@@ -263,7 +263,7 @@ Read at `release/2.0.0` `a3e00bd2`, [`CardanoSignerService`](https://gitlab.2lov
 
 So the design asks the signer for nothing it cannot verify; what is new is the challenge's text and the lookup of who paid.
 
-**What a name does not prove, and one limit to weigh.** The proof is of the stake key. An address can be built with one person's payment key and another's stake key, so the holder of a stake key can name a donation paid from an address that carries their stake part although someone else spent the ada. This cannot be used to name someone against their will (a name always needs the named party's own signature), and for an ordinary wallet both keys are one person's. It is why the statement says "controls a wallet that paid" and not "donated". *Open for Darlington (section 15): accept this, or also ask for a payment-key signature, which the server cannot check today.*
+**What a name does not prove, and one limit to weigh.** The proof is of the stake key. An address can be built with one person's payment key and another's stake key, so the holder of a stake key can name a donation paid from an address that carries their stake part although someone else spent the ada. This cannot be used to name someone against their will (a name always needs the named party's own signature), and for an ordinary wallet both keys are one person's. It is why the statement says "controls a wallet that paid" and not "donated". **Decided by Darlington on 3 December 2026** ("I think just stake key works for now"): the stake key alone is the proof in this version; no payment-key signature is asked for (section 15, item 23).
 
 #### 5.2.7 States and coverage
 
@@ -284,7 +284,7 @@ Not drawn: the other five languages (the challenge is English in every locale; t
 
 #### 5.2.8 Privacy
 
-Naming is opt-in and reversible, and the dialog says so before the signature. Nothing is inferred: no label list, no ADA Handle, no guess from a profile's own addresses. Removing a name takes it off every page at once; the public pages keep no trace of it. *Whether the server keeps a private record of removed names for abuse handling is a default to confirm (section 15): this pass assumes it does, unseen by the public.* If a DRep profile is unclaimed or an entity's claim is withdrawn or revoked, every donor name that came from it leaves with it.
+Naming is opt-in and reversible, and the dialog says so before the signature. Nothing is inferred: no label list, no ADA Handle, no guess from a profile's own addresses. Removing a name takes it off every page at once; the public pages keep no trace of it. The server keeps a private record of removed names for abuse handling, unseen by the public (approved by Darlington on 3 December 2026; section 15, item 20). If a DRep profile is unclaimed or an entity's claim is withdrawn or revoked, every donor name that came from it leaves with it.
 
 ## 6. DReps tab (`/analytics/dreps`)
 
@@ -508,20 +508,23 @@ Changed in existing tickets the same day:
 | [UI Build 12.8](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/483), [UI Build 12.9](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/484) | Cover the three new tabs too; blocked by them |
 | [UI Build 12.5](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/480) | A note: the phone scale rule of section 4.5 |
 
-### 13.2 Proposed for #490 (not filed)
+### 13.2 Filed for #490
 
-To be written in full and filed after Darlington has looked at the boards. Proposed order, after [UI Build 12.16](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/493) and before [UI Build 12.8](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/483):
+Filed on 3 December 2026 in To Do, on Darlington's instruction ("go and file them in completion order"). Naming a donor needs the entity record, the claims API and the wallet-link challenge of the Entities set, so on the board the nine tickets stand after [UI Build 13.23](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/518) and before [UI Build 13.24](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/519), in the order below, which is the order to complete them in. Blocking is written in each ticket; the tracker records the links as related.
 
-| Proposed | Ticket | Blocked by |
+| # | Ticket | Blocked by |
 | --- | --- | --- |
-| UI Build 12.17 | Store a donor's name: one name for each paying wallet of a donation, with the profile it comes from, the method, the date proved, and when it was removed | [UI Build 12.1](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/476), [UI Build 13.1](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/496) |
-| UI Build 12.18 | Add the donor-naming API: the challenge that names the donations and the name, the check that the stake address paid, name, replace and remove, and "my donations" | 12.17, [UI Build 13.21](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/516) (the second kind of challenge, built once) |
-| UI Build 12.19 | Return donor lines in the Treasury analytics API: the paying wallets of a donation grouped by stake address, each with its name or the reason it cannot carry one. `donorName: null` becomes a list | 12.17 |
-| UI Build 12.20 | Build the donor line and the rows of the Donations table | [UI Build 12.6](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/481), 12.19 |
-| UI Build 12.21 | Build naming a donation: the dialogs and their seventeen states | 12.18, 12.20 |
-| UI Build 12.22 | Build My donations and its row in the account menu | 12.18 |
-| UI Build 12.23 | Add the Donor line to the Penpot library and the journey to the prototype page | — |
-| Amend | [UI Build 12.8](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/483) (translate) and [UI Build 12.9](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/484) (verify) cover donor naming too | 12.21, 12.22 |
+| [UI Build 12.17](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/538) | Store a donor's name: one name for each paying wallet of a donation, where it comes from, when it was proved and when it was removed | 12.1, 13.1 |
+| [UI Build 12.18](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/539) | Add the donor-naming API: the challenge, the check that the stake address paid, name, replace, remove, and "my donations" | 12.17, 13.21, 13.13 |
+| [UI Build 12.19](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/540) | Return donor lines in the Treasury analytics API | 12.17 |
+| [UI Build 12.20](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/541) | Build the donor line and the rows of the Donations table | 12.6, 12.19 |
+| [UI Build 12.21](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/542) | Build naming a donation: the dialogs and their seventeen states | 12.18, 12.20, 13.23 |
+| [UI Build 12.22](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/543) | Build My donations and its row in the account menu | 12.18, 12.21 |
+| [UI Build 12.23](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/544) | Add the Donor line to the Penpot library and the naming journey to the prototype page | — |
+| [UI Build 12.24](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/545) | Translate the donor naming strings and run the community review | 12.21, 12.22 |
+| [UI Build 12.25](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/546) | Verify donor naming on Preview | 12.21, 12.22, 12.24 |
+
+The proposal was seven tickets and an amendment to [UI Build 12.8](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/483) and [UI Build 12.9](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/484). Translation and verification are two tickets of their own instead (12.24, 12.25), so that 12.8 and 12.9 do not wait for the Entities work; 12.8 and 12.9 are unchanged.
 
 ## 14. Penpot source, coverage and checks
 
@@ -739,7 +742,7 @@ Also decided in drawing them: Outcomes covers the actions submitted in the perio
 
 **Decided by Darlington on 3 December 2026, for naming a donor (#490):** the ten decisions of section 5.2.1.
 
-**Taken by Q in drawing #490 at their defaults; to confirm:**
+**Proposed by Q in drawing #490 and approved by Darlington on 3 December 2026** ("all ok"):
 
 17. **A new proof may replace the name a wallet already carries** for a donation, since whoever controls the wallet decides its name (section 5.2.3).
 18. **Removing a name asks for no signature**, only the signed-in session of that wallet (section 5.2.3).
@@ -747,6 +750,10 @@ Also decided in drawing them: Outcomes covers the actions submitted in the perio
 20. **A removed name leaves no public trace**; the server keeps a private record (section 5.2.8).
 21. **When a profile is unclaimed or an entity's claim ends, the donor names taken from it leave with it** (section 5.2.8).
 22. **Paying addresses are grouped by stake address** into one line per wallet (section 5.2.2).
+
+**Decided by Darlington on 3 December 2026:**
+
+23. **The stake key alone is the proof.** A name proves the stake key of a paying address, not who spent the ada; no payment-key signature is asked for in this version (section 5.2.6).
 
 Open:
 
@@ -757,4 +764,3 @@ Open:
 5. **The turnout denominators** (section 14.5, Data): Q's reading of the Koios fields, to be settled by the tally function of UI Build 8.2.
 6. ~~Findings 9 and 12 of section 8~~ Done on 2 December 2026 (section 14.6).
 7. **The open findings 6 to 11 of section 14.5.**
-8. **A name proves the stake key, not who spent the ada** (section 5.2.6). Accept it, or also ask for a payment-key signature, which the server cannot check today.

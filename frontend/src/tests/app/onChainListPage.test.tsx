@@ -126,3 +126,49 @@ test('empty and out-of-range public pages cannot produce an indexable crawl spac
     ).toEqual({ index: false, follow: true });
   }
 });
+
+test('empty, no-match, stale, dropped and outage states are readable before hydration', async () => {
+  const render = async (query: Record<string, string> = {}) =>
+    renderToStaticMarkup(
+      <NextIntlClientProvider locale="en" messages={messages}>
+        {await Page({ params, searchParams: Promise.resolve(query) })}
+      </NextIntlClientProvider>,
+    );
+  vi.mocked(getGovernanceActions).mockResolvedValue({
+    kind: 'ok',
+    data: { ...data, data: [], totalItems: 0, totalPages: 0 },
+  });
+  expect(await render()).toContain('<h2');
+  expect(await render()).toContain('No governance actions yet');
+  expect(await render({ q: 'nothing' })).toContain(
+    'No governance actions match',
+  );
+  vi.mocked(getGovernanceActions).mockResolvedValue({
+    kind: 'ok',
+    data: {
+      ...data,
+      stale: true,
+      epoch: 668,
+      updatedAt: '2026-11-20T00:00:00Z',
+    },
+  });
+  const stale = await render();
+  expect(stale).toContain('Data may be stale');
+  expect(stale).toContain('Check again');
+  expect(stale).not.toContain('datePublished');
+  expect(await render({ status: 'banana' })).toContain('status=banana');
+  expect(
+    (
+      await generateMetadata({
+        params,
+        searchParams: Promise.resolve({ status: 'banana' }),
+      })
+    ).robots,
+  ).toEqual({ index: false, follow: true });
+  vi.mocked(getGovernanceActions).mockResolvedValue({ kind: 'unavailable' });
+  const html = await render();
+  expect(html).toMatch(/<h1[^>]*>We could not load governance actions<\/h1>/);
+  expect(html).toContain('role="alert"');
+  expect(html).not.toContain('data-action-source');
+  expect(html).not.toContain('0 governance actions');
+});
