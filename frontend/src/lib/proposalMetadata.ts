@@ -19,6 +19,9 @@ const listKeys = [
   'cycle',
   'onchain',
 ] as const;
+// Ad-click and campaign tags never change the list, so they do not block indexing.
+const isTrackingParam = (key: string) =>
+  key === 'gclid' || key === 'fbclid' || key.startsWith('utm_');
 
 export function proposalListMetadata(
   locale: Locale,
@@ -31,6 +34,8 @@ export function proposalListMetadata(
         correctedProposalAddress(proposalQuery(params), result),
       ),
     );
+  if (result && params.page)
+    params = { ...params, page: String(result.current_page) };
   const canonical = new URLSearchParams();
   for (const key of listKeys) {
     const raw = params[key];
@@ -48,9 +53,14 @@ export function proposalListMetadata(
       query: canonical.toString(),
       indexable:
         (result ? Boolean(result.cycle) : true) &&
-        [...canonical.keys()].every((key) =>
-          ['page', ...(result ? ['group', 'cycle'] : [])].includes(key),
-        ),
+        Object.entries(params).every(([key, raw]) => {
+          const value = Array.isArray(raw) ? raw.at(-1) : raw;
+          return (
+            !value ||
+            ['page', ...(result ? ['group', 'cycle'] : [])].includes(key) ||
+            isTrackingParam(key)
+          );
+        }),
     }),
   };
 }
