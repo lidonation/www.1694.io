@@ -70,8 +70,14 @@ export const proposalRecordSchema = z.object({
     stale: z.boolean().optional(),
   }),
   requested: figure,
-  action: z.unknown().optional(),
-  mandateAction: z.unknown().optional(),
+  action: z
+    .unknown()
+    .optional()
+    .transform((value) => value != null),
+  mandateAction: z
+    .unknown()
+    .optional()
+    .transform((value) => value != null),
   sources: z.array(
     z.object({ name: z.string(), url: z.string(), readAt: z.string() }),
   ),
@@ -137,3 +143,9 @@ export function publicAmount(value: unknown): number | undefined {
 export function proposalPath(id: string) {
   return `/cardano-governance-proposals/${encodeURIComponent(/^\d+$/.test(id) ? id.replace(/^0+(?=\d)/, '') : id)}` as const;
 }
+
+export const catalystRecordSchema = z.object({
+  proposals: z.number().int().nonnegative(),
+  funded_proposals: z.number().int().nonnegative(),
+  completed_proposals: z.number().int().nonnegative(),
+});
