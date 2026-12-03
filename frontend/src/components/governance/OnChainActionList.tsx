@@ -20,6 +20,7 @@ import {
   actionTypes,
   actionStatuses,
   actionListSorts,
+  parseActionListParams,
   writeActionListParams,
   type ActionListState,
 } from '@/lib/governanceActionParams';
@@ -83,7 +84,8 @@ export function OnChainActionList({
       previous.type !== observedState.type ||
       previous.status !== observedState.status ||
       previous.sort !== observedState.sort ||
-      result.kind !== 'ok'
+      result.kind !== 'ok' ||
+      result.data.data.length === 0
     )
       return;
     const selector = window.matchMedia('(min-width: 1024px)').matches
@@ -94,14 +96,15 @@ export function OnChainActionList({
   const normalized = writeActionListParams(observedState).toString();
   const hasDropped = dropped.length > 0;
   useEffect(() => {
-    if (!hasDropped) return;
+    const search = new URLSearchParams(window.location.search);
+    if (parseActionListParams(search).dropped.length === 0) return;
     // Normalize without refetching: keep the server-rendered explanation visible.
     window.history.replaceState(
       window.history.state,
       '',
       `${window.location.pathname}${normalized ? `?${normalized}` : ''}${window.location.hash}`,
     );
-  }, [hasDropped, normalized]);
+  }, [normalized]);
   const { state, write, isPending, externalSearch } =
     useActionListUrl(observedState);
   const [draft, setDraft] = useState(externalSearch.query);

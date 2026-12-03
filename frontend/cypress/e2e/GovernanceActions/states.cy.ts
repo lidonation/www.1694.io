@@ -83,6 +83,17 @@ describe('On chain states (#418)', () => {
         doc.querySelector('link[rel="canonical"]')?.getAttribute('href'),
       ).to.equal('https://www.1694.io' + path);
     });
+    cy.request(path + '?status=voting&utm_source=x').then(
+      ({ body, headers }) => {
+        expect(headers['x-robots-tag']).to.equal('noindex, follow');
+        const doc = new DOMParser().parseFromString(body, 'text/html');
+        doc.querySelectorAll('script').forEach((node) => node.remove());
+        expect(doc.body.textContent).not.to.contain('utm_source');
+        expect(
+          doc.querySelector('link[rel="canonical"]')?.getAttribute('href'),
+        ).to.equal('https://www.1694.io' + path + '?status=voting');
+      },
+    );
   });
   it('resolved states are visible with hydration bundles blocked', () => {
     cy.intercept('**/_next/static/**/*.js', { statusCode: 200, body: '' });

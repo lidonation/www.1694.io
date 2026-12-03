@@ -253,3 +253,41 @@ test('initial loading preserves filters from the direct address', () => {
     'Enacted',
   );
 });
+
+test('an out-of-range empty page does not move focus to the pager', () => {
+  const data = { ...empty, data: [], totalItems: 11, totalPages: 2 };
+  const { container, rerender } = view({ kind: 'ok', data });
+  rerender(
+    <NextIntlClientProvider locale="en" messages={messages}>
+      <OnChainActionList
+        state={parseActionListParams({ page: '3' }).state}
+        result={{ kind: 'ok', data: { ...data, currentPage: 3 } }}
+      />
+    </NextIntlClientProvider>,
+  );
+  expect(container.contains(document.activeElement)).toBe(false);
+});
+
+test('tracking keys are removed from the address without a filter warning', () => {
+  window.history.replaceState(
+    null,
+    '',
+    '/en/cardano-governance-actions?status=voting&utm_source=x#top',
+  );
+  const replace = vi.spyOn(window.history, 'replaceState');
+  renderUi(
+    <OnChainActionList
+      state={parseActionListParams({ status: 'voting' }).state}
+      result={{ kind: 'ok', data: empty }}
+      network="preview"
+    />,
+  );
+  expect(replace).toHaveBeenLastCalledWith(
+    window.history.state,
+    '',
+    '/en/cardano-governance-actions?status=voting#top',
+  );
+  expect(screen.queryByText(/Some filters were removed/)).toBeNull();
+  replace.mockRestore();
+  window.history.replaceState(null, '', '/');
+});

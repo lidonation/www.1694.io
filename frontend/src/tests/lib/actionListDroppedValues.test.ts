@@ -27,7 +27,12 @@ test('dropped values include duplicates and unknown keys, never lose valid filte
     expect(actionListDroppedValues(input, dropped)).toContain(
       `status=${value.slice(0, 160)}`,
     );
-    expect(actionListDroppedValues(input, dropped)).toContain('tracking=x, y');
+    expect(dropped).toContain('tracking');
+    expect(
+      actionListDroppedValues(input, dropped).some((value) =>
+        value.startsWith('tracking='),
+      ),
+    ).toBe(false);
     expect(state.type).toBe('info');
     const canonical = writeActionListParams(state).toString();
     const again = parseActionListParams(new URLSearchParams(canonical));
@@ -37,4 +42,15 @@ test('dropped values include duplicates and unknown keys, never lose valid filte
   expect(
     actionListDroppedValues({ status: ['voting', 'enacted'] }, ['status']),
   ).toEqual(['status=voting, enacted']);
+});
+
+test('only list filters are named; tracking keys are dropped silently and values never split a character', () => {
+  const input = { utm_source: 'x', fbclid: 'y', sort: 'banana' };
+  const { dropped } = parseActionListParams(input);
+  expect(dropped).toEqual(['utm_source', 'fbclid', 'sort']);
+  expect(actionListDroppedValues(input, dropped)).toEqual(['sort=banana']);
+  const emoji = '😀'.repeat(200);
+  expect(actionListDroppedValues({ q: emoji }, ['q'])).toEqual([
+    `q=${'😀'.repeat(160)}`,
+  ]);
 });
