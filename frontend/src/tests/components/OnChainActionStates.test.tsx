@@ -214,6 +214,11 @@ test('pagination keeps old rows while pending then focuses the first new action'
   const { container, rerender } = view({ kind: 'ok', data });
   fireEvent.click(screen.getByRole('link', { name: 'Next' }));
   await screen.findByText('Loading page 2…');
+  for (const theme of ['light', 'dark']) {
+    document.documentElement.dataset.theme = theme;
+    await expectNoAxeViolations(container);
+  }
+  delete document.documentElement.dataset.theme;
   expect(screen.getByRole('table')).toHaveTextContent('First page action');
   const next = {
     ...data,
