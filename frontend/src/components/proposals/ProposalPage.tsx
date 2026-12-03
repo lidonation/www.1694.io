@@ -9,6 +9,7 @@ import { Alert } from '@/components/ui/Alert';
 import { AdaAmount, DateValue } from '@/components/formatting/Values';
 import UserMarkdown from '@/components/atoms/UserMarkdown';
 import { FigureStub } from '@/components/budget/FigureStub';
+import { headerDestinations } from '@/components/layout/header.types';
 import { budgetProposalHandoff } from '@/lib/proposalDetailHandoff';
 import { httpsDestination } from '@/lib/userMarkdown';
 import { publicOrigin } from '@/lib/publicMetadata';
@@ -62,30 +63,25 @@ export function ProposalPage({
   const record = detail?.record;
   const document = detail?.document;
   const attributes = document?.attributes;
-  const title = detail
-    ? proposalTitle(detail)
-    : t(
-        loading
-          ? 'loading'
-          : result.status === 'not-found'
-            ? 'notFound'
-            : 'failed',
-      );
+  let title = t('failed');
+  if (loading) title = t('loading');
+  else if (detail) title = proposalTitle(detail);
+  else if (result.status === 'not-found') title = t('notFound');
   const query = record
     ? `?${new URLSearchParams({ group: record.group.slug, cycle: record.cycle.slug })}`
     : '';
-  const list = `/cardano-governance-proposals${query}`;
+  const lastCrumb = record ? 4 : 3;
+  const list = `${headerDestinations.offChain}${query}`;
   const canonical =
     canonicalUrl ?? `${publicOrigin()}/${locale}${proposalPath(id)}`;
   const proposer = attributes?.creator?.data?.attributes.govtool_username;
   const summary = attributes?.bd_psapb?.data?.attributes;
   const costing = attributes?.bd_costing?.data?.attributes;
   const detailFields = attributes?.bd_proposal_detail?.data?.attributes;
-  const requested = record
-    ? 'value' in record.requested
-      ? record.requested.value
-      : undefined
-    : publicAmount(costing?.ada_amount);
+  let requested = publicAmount(costing?.ada_amount);
+  if (record)
+    requested =
+      'value' in record.requested ? record.requested.value : undefined;
   const usd = /^(USD|US dollars?|United States dollars?)$/i.test(
     costing?.preferred_currency?.data?.attributes.currency_name ?? '',
   )
@@ -94,16 +90,20 @@ export function ProposalPage({
   const contract =
     detailFields?.contract_type_name?.data?.attributes.contract_type_name;
   const closed = record?.cycle.state === 'closed';
-  const sourceId =
-    document?.id === undefined
-      ? /^[1-9]\d{0,14}$/.test(id) && document
-        ? id
-        : undefined
-      : String(document.id);
+  let sourceId = document?.id === undefined ? undefined : String(document.id);
+  if (!sourceId && document && /^[1-9]\d{0,14}$/.test(id)) sourceId = id;
   const discussion =
     sourceId && /^[1-9]\d{0,14}$/.test(sourceId)
       ? budgetProposalHandoff(sourceId)
       : undefined;
+  let pollMessage: 'noPoll' | 'pollAvailable' | 'loading' | 'pollUnavailable' =
+    'pollUnavailable';
+  if (pollState === 'none') pollMessage = 'noPoll';
+  else if (pollState === 'available') pollMessage = 'pollAvailable';
+  else if (pollState === 'loading') pollMessage = 'loading';
+  let copyMessage = '';
+  if (copyState === 'copied') copyMessage = t('copied');
+  else if (copyState === 'failed') copyMessage = t('copyFailed');
   const sourceLinks =
     attributes?.bd_further_information?.data?.attributes.proposal_links ?? [];
   const text = (value: string | null | undefined) =>
@@ -147,7 +147,7 @@ export function ProposalPage({
           {[
             { label: t('home'), href: '/' },
             { label: t('proposals') },
-            { label: t('offchain'), href: '/cardano-governance-proposals' },
+            { label: t('offchain'), href: headerDestinations.offChain },
             ...(record ? [{ label: record.group.name, href: list }] : []),
             { label: title },
           ].map((crumb, index) => (
@@ -159,9 +159,7 @@ export function ProposalPage({
               {crumb.href ? (
                 <Link href={crumb.href}>{crumb.label}</Link>
               ) : (
-                <span
-                  aria-current={index === (record ? 4 : 3) ? 'page' : undefined}
-                >
+                <span aria-current={index === lastCrumb ? 'page' : undefined}>
                   {crumb.label}
                 </span>
               )}
@@ -170,7 +168,7 @@ export function ProposalPage({
         </ol>
       </nav>
       <Link href={list}>{t('back')}</Link>
-      {loading ? (
+      {loading && (
         <>
           <h1 className="type-title-xl">{t('loading')}</h1>
           <div
@@ -196,7 +194,8 @@ export function ProposalPage({
             ))}
           </div>
         </>
-      ) : !detail ? (
+      )}
+      {!loading && !detail && (
         <div className={panel}>
           <h1 className="type-title-lg">{title}</h1>
           <p className="type-body my-space-4">
@@ -208,7 +207,8 @@ export function ProposalPage({
             </Button>
           )}
         </div>
-      ) : (
+      )}
+      {!loading && detail && (
         <>
           <header className="space-y-space-4">
             <div className="gap-space-2 flex flex-wrap">
@@ -291,11 +291,7 @@ export function ProposalPage({
                 {t('copy')}
               </Button>
               <span role="status" className="type-body-small">
-                {copyState === 'copied'
-                  ? t('copied')
-                  : copyState === 'failed'
-                    ? t('copyFailed')
-                    : ''}
+                {copyMessage}
               </span>
               {copyState === 'failed' && (
                 <code className="type-body-small select-all">{canonical}</code>
@@ -413,17 +409,7 @@ export function ProposalPage({
                       <h2 className="type-title-sm mb-space-3">
                         {t('decision')}
                       </h2>
-                      <p className="type-body-small">
-                        {t(
-                          pollState === 'none'
-                            ? 'noPoll'
-                            : pollState === 'available'
-                              ? 'pollAvailable'
-                              : pollState === 'loading'
-                                ? 'loading'
-                                : 'pollUnavailable',
-                        )}
-                      </p>
+                      <p className="type-body-small">{t(pollMessage)}</p>
                     </>
                   ))}
               </section>

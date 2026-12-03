@@ -9,7 +9,7 @@ import { useUserParticipationQuery } from '@/hooks/useUserCatalystParticipationQ
 import { getActionProposalPoll } from '@/services/requests/getActionProposalPoll';
 import axiosInstance from '@/services/axiosInstance';
 import { isAxiosError } from 'axios';
-import { ProposalPage } from './ProposalPage';
+import { ProposalPage, type PollState } from './ProposalPage';
 
 export function ProposalDetailClient({
   id,
@@ -85,14 +85,15 @@ export function ProposalDetailClient({
     staleTime: 60_000,
   });
   const metrics = catalystRecordSchema.safeParse(catalyst.data);
+  let pollState: PollState | undefined = poll.data;
+  if (poll.isFetching) pollState = 'loading';
+  else if (poll.isError) pollState = 'failed';
   return (
     <ProposalPage
       id={id}
       canonicalUrl={canonicalUrl}
       catalyst={metrics.success ? metrics.data : undefined}
-      pollState={
-        poll.isFetching ? 'loading' : poll.isError ? 'failed' : poll.data
-      }
+      pollState={pollState}
       freshness={{
         stale: freshness.data?.stale ?? record?.cycle.stale,
         failed: freshness.isError,

@@ -1,6 +1,7 @@
 import { cache } from 'react';
 import { urls } from '@/constants/urls';
 import {
+  canonicalProposalId,
   detailFromEnvelope,
   type ProposalDetailResult,
 } from '@/lib/proposalDetail';
@@ -29,9 +30,7 @@ async function read(path: string) {
 export async function getProposalDetail(
   id: string,
 ): Promise<ProposalDetailResult> {
-  const encoded = encodeURIComponent(
-    /^\d+$/.test(id) ? id.replace(/^0+(?=\d)/, '') : id,
-  );
+  const encoded = encodeURIComponent(canonicalProposalId(id));
   const numeric = /^\d+$/.test(id);
   const primary = await read(
     `actions-proposals/${numeric ? '' : 'records/'}${encoded}`,

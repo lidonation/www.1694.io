@@ -1,3 +1,4 @@
+import { headerDestinations } from '@/components/layout/header.types';
 import { isLocale, locales } from '@/constants/locales';
 import { getProposalDetail } from '@/services/requests/getProposalDetail';
 import english from '../../messages/proposal-detail.en.json';
@@ -11,7 +12,7 @@ export async function proposalDetailRouteResponse(
   const localized = isLocale(parts[0]);
   const locale = localized ? parts.shift()! : locales.defaultLocale;
   if (
-    parts[0] !== 'cardano-governance-proposals' ||
+    parts[0] !== headerDestinations.offChain.slice(1) ||
     parts.length !== 2 ||
     !lookup
   )
@@ -45,7 +46,7 @@ export async function proposalDetailRouteResponse(
   }
   const title = status === 404 ? english.notFound : english.failed;
   return new Response(
-    `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, follow"><title>${escapeHtml(title)} | 1694.io</title></head><body><main><h1>${escapeHtml(title)}</h1><a href="/${locale}/cardano-governance-proposals">${escapeHtml(english.back)}</a></main></body></html>`,
+    `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, follow"><title>${escapeHtml(title)} | 1694.io</title></head><body><main><h1>${escapeHtml(title)}</h1><a href="/${locale}${headerDestinations.offChain}">${escapeHtml(english.back)}</a></main></body></html>`,
     { status, headers },
   );
 }
