@@ -95,9 +95,12 @@ for (const locale of locales.variants)
         {await list.default({ params, searchParams: Promise.resolve({}) })}
       </NextIntlClientProvider>,
     );
-    expect(screen.getAllByRole('heading')).toHaveLength(1);
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(
+      t('governanceActionList.unavailable'),
+    );
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      String(metadata.title),
+      t('governanceActionList.unavailable'),
     );
     expect(container.querySelector('[data-coming-later]')).toBeNull();
     if (locale === 'en') await expectNoAxeViolations(container);

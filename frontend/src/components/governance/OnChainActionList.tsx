@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useTransition } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useDebouncedCallback } from 'use-debounce';
 import { useRouter } from 'next/navigation';
@@ -20,15 +20,17 @@ import {
   actionTypes,
   actionStatuses,
   actionListSorts,
+  parseActionListParams,
   writeActionListParams,
   type ActionListState,
 } from '@/lib/governanceActionParams';
 import { useActionListUrl } from '@/hooks/useActionListUrl';
-import type {
-  ActionRead,
-  GovernanceActionsPage,
-} from '@/services/requests/governanceActions.contract';
+import type { GovernanceActionsPage } from '@/services/requests/governanceActions.contract';
 import { ActionId } from './ActionId';
+import { StatePanel } from '@/components/ui/StatePanel';
+import { Alert } from '@/components/ui/Alert';
+import { ActionListLoading } from './ActionListLoading';
+import type { ActionListProps } from './actionListStates.types';
 
 const governanceActionPath = headerDestinations.onChain;
 const statusMarks: Record<Action['status'], BadgeMark> = {
@@ -61,16 +63,48 @@ export function OnChainActionList({
   state: observedState,
   result,
   network = 'mainnet',
-}: {
-  state: ActionListState;
-  result: ActionRead<GovernanceActionsPage>;
-  network?: 'mainnet' | 'preview';
-}) {
+  loading = false,
+  dropped = [],
+}: ActionListProps) {
   const t = useTranslations('governanceActionList');
   const reference = useTranslations('governanceReference');
   const locale = useLocale();
   const formatAda = useAdaFormatter();
   const { refresh } = useRouter();
+  const [refreshing, startRefresh] = useTransition();
+  const retry = () => startRefresh(() => refresh());
+  const results = useRef<HTMLElement>(null);
+  const previousState = useRef(observedState);
+  useEffect(() => {
+    const previous = previousState.current;
+    previousState.current = observedState;
+    if (
+      previous.page === observedState.page ||
+      previous.q !== observedState.q ||
+      previous.type !== observedState.type ||
+      previous.status !== observedState.status ||
+      previous.sort !== observedState.sort ||
+      result.kind !== 'ok' ||
+      result.data.data.length === 0
+    )
+      return;
+    const selector = window.matchMedia('(min-width: 1024px)').matches
+      ? 'table tbody a'
+      : 'ul li a';
+    results.current?.querySelector<HTMLAnchorElement>(selector)?.focus();
+  }, [observedState, result]);
+  const normalized = writeActionListParams(observedState).toString();
+  const hasDropped = dropped.length > 0;
+  useEffect(() => {
+    const search = new URLSearchParams(window.location.search);
+    if (parseActionListParams(search).dropped.length === 0) return;
+    // Normalize without refetching: keep the server-rendered explanation visible.
+    window.history.replaceState(
+      window.history.state,
+      '',
+      `${window.location.pathname}${normalized ? `?${normalized}` : ''}${window.location.hash}`,
+    );
+  }, [normalized]);
   const { state, write, isPending, externalSearch } =
     useActionListUrl(observedState);
   const [draft, setDraft] = useState(externalSearch.query);
@@ -96,7 +130,23 @@ export function OnChainActionList({
     write({ q: '', type: undefined, status: undefined });
     searchForm.current?.querySelector('input')?.focus();
   };
-  const data = result.kind === 'ok' ? result.data : null;
+  const [lastRead, setLastRead] = useState({
+    result,
+    stale:
+      result.kind === 'ok' && result.data.stale === true ? result.data : null,
+  });
+  let retained = lastRead.stale;
+  if (lastRead.result !== result) {
+    if (result.kind === 'ok') {
+      if (result.data.stale === true) retained = result.data;
+      else if (result.data.stale === false) retained = null;
+    }
+    setLastRead({ result, stale: retained });
+  }
+  const data = result.kind === 'ok' ? result.data : retained;
+  const stale = data?.stale === true || retained !== null;
+  const failed = !loading && result.kind !== 'ok';
+  const busy = loading || isPending || refreshing;
   const typeLabel = (type: Action['type']) =>
     reference(`type.${typeKeys[type]}`);
   const statusLabel = (status: Action['status']) =>
@@ -224,21 +274,58 @@ export function OnChainActionList({
         query: observedState.q,
       });
   }
+  const noMatch = Boolean(observedState.q || filtered);
+  let statusText = failed ? '' : count;
+  if (busy)
+    statusText = t(
+      state.page !== observedState.page ? 'loadingPage' : 'loading',
+      { page: state.page },
+    );
+  const freshness = data && (
+    <span>
+      {data.epoch === null
+        ? t('epochUnavailable')
+        : t('epoch', { epoch: data.epoch })}
+      {' · '}
+      {t.rich('updated', {
+        date: () => <DateValue value={data.updatedAt} hideEpoch />,
+      })}
+    </span>
+  );
   const renderResults = () => {
+    if (loading) return <ActionListLoading label={t('loading')} />;
     if (!data)
       return (
-        <div className="gap-space-3 flex flex-col items-start">
-          <p className="type-body text-text-secondary">{t('unavailable')}</p>
-          <Button variant="secondary" onClick={refresh}>
-            {t('retry')}
-          </Button>
+        <div role="alert">
+          <StatePanel
+            headingLevel={2}
+            title={t('unavailable')}
+            actions={[
+              {
+                children: t('retry'),
+                variant: 'secondary',
+                onClick: retry,
+                disabled: busy,
+              },
+            ]}
+          >
+            {t('failureHelp')}
+          </StatePanel>
         </div>
       );
     if (!data.data.length)
       return (
-        <p className="type-body text-text-secondary">
-          {t(observedState.q || filtered ? 'nothingMatches' : 'empty')}
-        </p>
+        <StatePanel
+          headingLevel={2}
+          title={t(noMatch ? 'nothingMatches' : 'empty')}
+          actions={
+            noMatch
+              ? [{ children: t('clear'), variant: 'secondary', onClick: clear }]
+              : []
+          }
+        >
+          {t(noMatch ? 'noMatchHelp' : 'emptyHelp')}
+        </StatePanel>
       );
     return (
       <Table
@@ -282,7 +369,7 @@ export function OnChainActionList({
           {t('what')}
         </Link>
       </header>
-      {data && (
+      {data && !failed && (
         <div
           className="type-caption text-text-secondary gap-space-2 flex flex-wrap items-center"
           data-action-source
@@ -293,17 +380,33 @@ export function OnChainActionList({
           >
             {t(network === 'preview' ? 'sourcePreview' : 'sourceMainnet')}
           </Badge>
-          <span>
-            {data.epoch === null
-              ? t('epochUnavailable')
-              : t('epoch', { epoch: data.epoch })}
-            {' · '}
-            {t.rich('updated', {
-              date: () => <DateValue value={data.updatedAt} hideEpoch />,
-            })}
-          </span>
-          {data.stale && <Badge kind="warning">{t('stale')}</Badge>}
+          {!stale && freshness}
         </div>
+      )}
+      {data && stale && (
+        <div
+          className="gap-space-3 flex flex-col items-start"
+          data-action-stale
+        >
+          <Badge kind="warning">{t('stale')}</Badge>
+          <p className="type-body-small text-text-secondary">
+            {t('staleHelp')}
+          </p>
+          <p className="type-caption text-text-secondary">{freshness}</p>
+          <Button variant="secondary" onClick={retry} disabled={busy}>
+            {t('checkAgain')}
+          </Button>
+        </div>
+      )}
+      {hasDropped && (
+        <Alert kind="warning" title={t('droppedTitle')}>
+          {t('droppedHelp', { values: dropped.join(', ') })}
+        </Alert>
+      )}
+      {failed && data && (
+        <Alert kind="danger" title={t('unavailable')}>
+          {t('failureHelp')}
+        </Alert>
       )}
       <div className="gap-space-3 grid min-w-0 lg:grid-cols-[minmax(0,1fr)_auto]">
         <form
@@ -407,13 +510,15 @@ export function OnChainActionList({
         </div>
       </div>
       <section
+        ref={results}
         aria-label={t('results')}
-        aria-busy={isPending}
         className="gap-space-4 flex min-w-0 flex-col [overflow-anchor:none]"
       >
-        <p role="status" className="type-body-small text-text-secondary">
-          {isPending ? t('loading') : count}
-        </p>
+        {!loading && (
+          <p role="status" className="type-body-small text-text-secondary">
+            {statusText}
+          </p>
+        )}
         {renderResults()}
         {data && data.totalPages > 1 && (
           <Pagination
@@ -422,6 +527,8 @@ export function OnChainActionList({
             pageSize={data.itemsPerPage}
             getHref={pageHref}
             compactOnMobile
+            onPageChange={(page) => change({ page })}
+            disabled={busy}
           />
         )}
       </section>

@@ -10,6 +10,7 @@ import {
   parseActionListParams,
   type ActionSearchParams,
 } from '@/lib/governanceActionParams';
+import { actionListDroppedValues } from '@/lib/actionListDroppedValues';
 import { CONFIGURED_NETWORK } from '@/constants/urls';
 
 type Props = {
@@ -22,7 +23,8 @@ export async function generateMetadata({ params, searchParams }: Props) {
     locale,
     namespace: 'governanceActionRoutes',
   });
-  const { state } = parseActionListParams(await searchParams);
+  const input = await searchParams;
+  const { state, dropped } = parseActionListParams(input);
   const variant = actionListCanonical(state);
   const result = await readActionList(variant.query);
   return {
@@ -31,6 +33,7 @@ export async function generateMetadata({ params, searchParams }: Props) {
       ...variant,
       indexable:
         variant.indexable &&
+        dropped.length === 0 &&
         locale === 'en' &&
         result.kind === 'ok' &&
         result.data.data.length > 0 &&
@@ -44,20 +47,26 @@ export default async function Page({ params, searchParams }: Props) {
     locale,
     namespace: 'governanceActionRoutes',
   });
-  const { state } = parseActionListParams(await searchParams);
+  const input = await searchParams;
+  const { state, dropped } = parseActionListParams(input);
+  const states = await getTranslations({
+    locale,
+    namespace: 'governanceActionList',
+  });
   // Same key as generateMetadata, so the request-scoped cache reads once.
   const result = await readActionList(actionListCanonical(state).query);
   return (
     <>
       <GovernanceActionFrame
         kind="list"
-        title={t('listTitle')}
+        title={result.kind === 'ok' ? t('listTitle') : states('unavailable')}
         labels={await actionFrameLabels(locale)}
       />
       <OnChainActionList
         state={state}
         result={result}
         network={CONFIGURED_NETWORK}
+        dropped={actionListDroppedValues(input, dropped)}
       />
     </>
   );
