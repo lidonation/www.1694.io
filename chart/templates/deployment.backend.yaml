@@ -114,6 +114,10 @@ spec:
                 name: "{{ $.Chart.Name }}-frontend-secrets"
             - secretRef:
                 name: "{{ $.Chart.Name }}-backend-secrets"
+            {{- if ne (include "www-1694.claimMailMode" $) "disabled" }}
+            - secretRef:
+                name: "{{ $.Chart.Name }}-claim-mail-secrets"
+            {{- end }}
           livenessProbe:
             httpGet:
               path: /healthz/live
