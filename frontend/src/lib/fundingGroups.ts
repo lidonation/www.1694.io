@@ -19,6 +19,7 @@ export const fundingGroupSchema = z.object({
   slug: text,
   name: text,
   kindLabel: text,
+  fundingModel: z.enum(['per-proposal', 'lump-sum']).optional(),
   description: text,
   logo: z.object({
     light: asset,
@@ -60,6 +61,7 @@ export const fundingCycleSchema = z.object({
     startDate: z.iso.date(),
     endDate: z.iso.date(),
     dateMeaning: text,
+    steps: z.array(z.object({ key: text, label: text })).optional(),
     sources: z.array(source),
   }),
 });

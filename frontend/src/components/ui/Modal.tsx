@@ -30,6 +30,7 @@ export function Modal({
   noteDialog = false,
   focusTitle = false,
   hideCloseButton = false,
+  largeTargets = false,
   open,
   defaultOpen,
   onOpenChange,
@@ -70,6 +71,8 @@ export function Modal({
         className={cx(
           'rounded-large border-border-subtle bg-surface-raised text-text-primary fixed inset-0 m-auto grid h-fit max-h-[calc(100dvh-24px)] grid-rows-[auto_minmax(0,1fr)_auto] border',
           modalWidths[size],
+          largeTargets &&
+            '[&_button:not([role=checkbox])]:min-h-11 [&_button:not([role=checkbox])]:min-w-11',
           noteDialog && 'wide:max-w-130',
           size === 'rationale' && '[&_button]:min-h-11 [&_button]:min-w-11',
         )}

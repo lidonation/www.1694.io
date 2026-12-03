@@ -1,0 +1,33 @@
+{
+  "search": "Search proposals",
+  "searchPlaceholder": "Search by name",
+  "onchain": "On chain",
+  "linked": "Linked to an action",
+  "unlinked": "Not linked to an action",
+  "filters": "Filters",
+  "filterCount": "Filters ({count})",
+  "apply": "Apply filters",
+  "applied": "Applied filters",
+  "sort": "Sort",
+  "asc": "Ascending",
+  "desc": "Descending",
+  "sorts": {
+    "updatedAt": "Last modified",
+    "alphabetical": "Name",
+    "budget": "Budget",
+    "conversationRate": "Conversation rate",
+    "pollYesShare": "Poll yes share",
+    "pollResponses": "Poll responses"
+  },
+  "proposals": "Proposals",
+  "count": "{count, plural, one {# proposal} other {# proposals}}",
+  "onchainCount": "{count, plural, one {# proposal with an on-chain record} other {# proposals with an on-chain record}}",
+  "notImported": "{count, plural, one {# submitted proposal did not reach the chain and is not imported yet.} other {# submitted proposals did not reach the chain and are not imported yet.}}",
+  "notImportedUnknown": "The number submitted without an imported record is not available.",
+  "download": "Download CSV",
+  "preparing": "Preparing download…",
+  "preparingAnnouncement": "Preparing download",
+  "downloadError": "Download unavailable",
+  "downloadRetry": "Please try the download again.",
+  "pages": "Proposal pages"
+}

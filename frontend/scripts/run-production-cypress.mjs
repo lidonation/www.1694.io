@@ -19,6 +19,7 @@ export async function runProductionCypress({
   backendUrl,
   env = {},
   readyPath = '/en/cardano-governance-actions',
+  verify,
 }) {
   const base = `http://127.0.0.1:${port}`;
   let server;
@@ -59,6 +60,7 @@ export async function runProductionCypress({
       await delay(250);
     }
     if (!ready) throw new Error('Production server did not become ready');
+    if (verify) await verify(base);
     const result = await require('cypress').run({
       browser: process.env.CYPRESS_BROWSER ?? 'electron',
       config: {
