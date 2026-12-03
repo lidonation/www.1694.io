@@ -1,11 +1,14 @@
 import { renderUi } from '../components/ui/helpers';
-import { describe, test, expect, vi } from 'vitest';
+import { afterEach, describe, test, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import ProposalDetailPage from '@/app/[locale]/cardano-governance-proposals/[id]/page';
 import { useGetActionProposalQuery } from '@/hooks/useGetActionProposalQuery';
 import { useGetActionProposalPollQuery } from '@/hooks/useGetActionProposalPollQuery';
 
 const route = vi.hoisted(() => ({ id: '20' }));
+afterEach(() => {
+  route.id = '20';
+});
 vi.mock('next/navigation', async (original) => ({
   ...(await original()),
   useParams: () => ({ id: route.id, locale: 'en' }),
@@ -158,5 +161,4 @@ test('source-backed chain route preserves its ID and does not request a numeric 
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
     'Source title',
   );
-  route.id = '20';
 });

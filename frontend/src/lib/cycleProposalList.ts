@@ -17,11 +17,24 @@ const figure = z.union([
     reason: z.string(),
   }),
 ]);
+/** Discussion-provider proposal IDs are positive integers; chain and award IDs are not. */
+export const numericProposalId = /^\d+$/;
+/** An explicitly imported GovTool poll identity (never inferred from a chain ID). */
+export const pollProviderId = /^[1-9]\d{0,14}$/;
+export const isNumericProposalId = (id: unknown): id is string =>
+  typeof id === 'string' && numericProposalId.test(id);
+export const cardMechanisms = [
+  'drep-poll',
+  'dao-member-vote',
+  'committee',
+  'operating-group',
+  'none-published',
+] as const;
 const cardContext = z.object({
   groupName: z.string(),
   cycleLabel: z.string().nullable(),
   cycleState: z.enum(['not-started', 'open', 'closed', 'ongoing']).nullable(),
-  mechanism: z.string(),
+  mechanism: z.enum(cardMechanisms),
   hasAwardReports: z.boolean(),
   programmeRecord: z
     .object({
@@ -94,10 +107,7 @@ export const cycleProposalListSchema = z.object({
         .optional(),
       poll: z
         .object({
-          proposalId: z
-            .string()
-            .regex(/^[1-9]\d{0,14}$/)
-            .optional(),
+          proposalId: z.string().regex(pollProviderId).optional(),
           yesShare: z.number().min(0).max(100),
           responses: z.number().int().nonnegative(),
         })

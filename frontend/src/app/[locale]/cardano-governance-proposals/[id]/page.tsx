@@ -1,5 +1,6 @@
 'use client';
 import { SourceProposalRecord } from '@/components/budget/SourceProposalRecord';
+import { isNumericProposalId } from '@/lib/cycleProposalList';
 import BreadCrumbs from '@/components/molecules/BreadCrumbs';
 import { headerDestinations } from '@/components/layout/header.types';
 import { useGetActionProposalQuery } from '@/hooks/useGetActionProposalQuery';
@@ -19,7 +20,7 @@ import { useUserParticipationQuery } from '@/hooks/useUserCatalystParticipationQ
 function ProposalDetailPage() {
   const { id: proposalid, locale } = useParams();
   const sourceId =
-    typeof proposalid === 'string' && !/^\d+$/.test(proposalid)
+    typeof proposalid === 'string' && !isNumericProposalId(proposalid)
       ? proposalid
       : undefined;
   const { actionProposal, isActionProposalLoading, isActionProposalError } =

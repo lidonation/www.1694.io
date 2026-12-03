@@ -8,6 +8,7 @@ import type {
   CardPoll,
 } from '@/services/requests/getActionsProposals';
 import { profileLookupId as drepIdentity } from '@/lib/profileRoute';
+import { pollProviderId } from '@/lib/cycleProposalList';
 
 export function ConnectedProposalCard({
   proposal,
@@ -23,7 +24,7 @@ export function ConnectedProposalCard({
     Boolean(proposal.poll);
   const pollProposalId =
     proposal.poll?.proposalId ??
-    (/^[1-9]\d{0,14}$/.test(proposal.id) ? proposal.id : undefined);
+    (pollProviderId.test(proposal.id) ? proposal.id : undefined);
   const result = useProposalPollTally(enabled ? pollProposalId : undefined);
   const tally =
     enabled &&

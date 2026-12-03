@@ -5,6 +5,7 @@ import { Link } from '@/components/ui/Link';
 import { Badge } from '@/components/ui/Badge';
 import { headerDestinations } from '@/components/layout/header.types';
 import { FigureStub } from './FigureStub';
+import { missingFigureState } from './figureValues';
 import { useProposalCardTranslations } from './useProposalCardTranslations';
 
 const figure = z.union([
@@ -68,10 +69,6 @@ export function SourceProposalRecord({
       <dl className="gap-space-5 tablet:grid-cols-3 grid w-full grid-cols-1">
         {(['requested', 'awarded', 'paid'] as const).map((metric) => {
           const value = data[metric];
-          const missingState =
-            value.availability === 'not published'
-              ? 'not-published'
-              : 'not-imported';
           return (
             <div key={metric} className="gap-space-2 flex min-w-0 flex-col">
               <dt className="type-label text-text-secondary">{t(metric)}</dt>
@@ -79,7 +76,10 @@ export function SourceProposalRecord({
                 {'value' in value ? (
                   <AdaAmount value={value.value} />
                 ) : (
-                  <FigureStub metric={t(metric)} state={missingState} />
+                  <FigureStub
+                    metric={t(metric)}
+                    state={missingFigureState(value.availability)}
+                  />
                 )}
               </dd>
             </div>
