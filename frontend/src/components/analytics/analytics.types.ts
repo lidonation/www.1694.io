@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { ChartCardProps } from '@/components/charts/chart.types';
-import type { Metrics } from '../../../types/commonTypes';
+import type { MetricsFreshness } from '../../../types/commonTypes';
 
 export type AnalyticsTab =
   'treasury' | 'dreps' | 'governance-actions' | 'voting-bodies' | 'delegation';
@@ -39,7 +39,7 @@ export type AnalyticsData =
   | { status: 'loading' | 'error' }
   | {
       status: 'ready';
-      metrics: Pick<Metrics, 'epoch' | 'chainEpoch' | 'updatedAt'>;
+      metrics: MetricsFreshness;
       currentEpoch: number;
       refreshingFailed?: boolean;
       unavailableSources?: readonly string[];

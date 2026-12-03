@@ -1,4 +1,5 @@
-export interface AnalyticsPeriod {
+/** The period the API served, which may be clamped from the requested one. */
+export interface TreasuryPeriod {
   from: number;
   to: number;
   requestedTo: number | null;
@@ -96,7 +97,7 @@ export interface TreasuryGroupData {
 export interface TreasuryAnalytics {
   network: 'mainnet' | 'preview';
   chainEpoch: number | null;
-  period: AnalyticsPeriod;
+  period: TreasuryPeriod;
   pots: AnalyticsPart<TreasuryPotsPoint[]>;
   income: AnalyticsPart<TreasuryIncomePoint[]>;
   donations: AnalyticsPart<{

@@ -56,6 +56,11 @@ export type Notification = {
   isPersistent: boolean;
   recipient: string;
 };
+/** The freshness fields an analytics frame or source line reads from metrics. */
+export type MetricsFreshness = Pick<
+  Metrics,
+  'epoch' | 'chainEpoch' | 'updatedAt'
+>;
 export type Metrics = {
   votingPowerConcentration?: {
     top10: number;
