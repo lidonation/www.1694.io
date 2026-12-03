@@ -212,16 +212,16 @@ function ProposalsPage({
       />
     );
   };
+  const selectedState = cycleDetail.data?.cycle.state ?? summaryCycle?.state;
   const cardContext: ProposalCardContext = result?.cardContext ?? {
     groupName: result?.groupName ?? '',
     cycleLabel: result?.cycleLabel ?? null,
-    cycleState: cycleDetail.data?.cycle.state ?? summaryCycle?.state ?? null,
+    cycleState: selectedState ?? null,
     mechanism: 'none-published',
     hasAwardReports: false,
     programmeRecord: null,
   };
   const programme = cardContext.mechanism === 'operating-group';
-  const selectedState = cycleDetail.data?.cycle.state ?? summaryCycle?.state;
   const snapshotPending =
     selectedState === 'closed' &&
     summaryGroup?.mechanism.kind === 'drep-poll' &&
@@ -251,7 +251,7 @@ function ProposalsPage({
       // Let the pager finish restoring its own focus before moving into results.
       const frame = requestAnimationFrame(() => {
         cards.current
-          ?.querySelector<HTMLAnchorElement>('li:first-child article footer a')
+          ?.querySelector<HTMLAnchorElement>('[data-proposal-card] footer a')
           ?.focus();
         lastPage.current = { discovery, page: result.current_page };
       });
