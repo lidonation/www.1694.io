@@ -1,4 +1,5 @@
-import { describe, test, expect, vi, beforeEach } from 'vitest';
+import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
+import ProposalStatus from '@/app/[locale]/proposal-detail-status/page';
 import ProposalDetailPage from '@/app/[locale]/cardano-governance-proposals/[id]/page';
 import { generateMetadata } from '@/app/[locale]/cardano-governance-proposals/[id]/layout';
 import { loadProposalDetail } from '@/services/requests/getProposalDetail';
@@ -16,6 +17,7 @@ vi.mock('next/navigation', () => ({
 }));
 const params = Promise.resolve({ locale: 'en', id: '20' });
 beforeEach(() => vi.clearAllMocks());
+afterEach(() => vi.unstubAllEnvs());
 describe('server proposal route', () => {
   test('unknown records return the framework 404 rather than an unavailable page', async () => {
     loadProposalDetail.mockResolvedValue({ status: 'not-found' });
@@ -64,4 +66,15 @@ describe('server proposal route', () => {
     ).toBe('Still known');
     expect((await generateMetadata({ params })).title).toBe('Still known');
   });
+});
+
+test('status recovery keeps the configured canonical origin and addressed record', async () => {
+  vi.stubEnv('SITE_ORIGIN', 'https://preview.example');
+  const page = await ProposalStatus({
+    params: Promise.resolve({ locale: 'de' }),
+    searchParams: Promise.resolve({ id: '00020', status: '503' }),
+  });
+  expect(page.props.canonicalUrl).toBe(
+    'https://preview.example/de/cardano-governance-proposals/20',
+  );
 });
