@@ -72,7 +72,7 @@ export function ProposalFilterRail({ group, query, write }: Props) {
     <aside
       aria-label={t('filters')}
       data-proposal-filters="rail"
-      className="border-border-subtle rounded-large bg-surface-raised p-space-4 wide:block hidden w-76 shrink-0 self-start border"
+      className="border-border-subtle rounded-large bg-surface-raised p-space-4 wide:sticky wide:top-4 wide:block hidden max-h-[calc(100dvh-2rem)] w-76 shrink-0 self-start overflow-y-auto border"
     >
       <h2 className="type-title-sm mb-space-4">{t('filters')}</h2>
       <FilterFields filters={filters} query={query} write={write} />

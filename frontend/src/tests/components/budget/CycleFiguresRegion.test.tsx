@@ -28,6 +28,9 @@ test('seeded HTML stays cycle-scoped; failed refresh hides cached marks and a na
       </QueryClientProvider>
     </NextIntlClientProvider>,
   );
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Show the cycle figures' }),
+  );
   expect(
     screen.getByRole('heading', { name: 'When money moved' }),
   ).toBeVisible();
@@ -42,6 +45,9 @@ test('seeded HTML stays cycle-scoped; failed refresh hides cached marks and a na
     screen.queryByRole('heading', { name: 'When money moved' }),
   ).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Retry cycle figures' }));
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Show the cycle figures' }),
+  );
   await screen.findByRole('heading', { name: 'When money moved' });
   expect(get).toHaveBeenLastCalledWith(
     '/funding-groups/sample/cycles/2025/summary',

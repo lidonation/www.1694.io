@@ -18,6 +18,12 @@ const view = (data = chartSample) => (
 );
 test('omits empty series, writes exact numbers and units, and switches the same data to a table', () => {
   const { container } = render(view());
+  const disclosure = screen.getByRole('button', {
+    name: 'Show the cycle figures',
+  });
+  expect(disclosure).toHaveAttribute('aria-expanded', 'false');
+  fireEvent.click(disclosure);
+  expect(disclosure).toHaveAttribute('aria-expanded', 'true');
   const card = screen
     .getByRole('heading', { name: 'Where proposals dropped out' })
     .closest('article')!;
@@ -41,6 +47,9 @@ test('no cards for absent or empty series; measured zero is retained with scan s
   );
   expect(screen.queryByRole('heading', { level: 3 })).not.toBeInTheDocument();
   rerender(view());
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Show the cycle figures' }),
+  );
   expect(
     screen.getAllByText('Two distribution transactions only').length,
   ).toBeGreaterThan(0);
@@ -58,6 +67,9 @@ test.each(['light', 'dark'])(
   async (theme) => {
     const { container } = render(<main data-theme={theme}>{view()}</main>);
     expect((await axe.run(container)).violations).toEqual([]);
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Show the cycle figures' }),
+    );
     for (const button of screen.getAllByRole('button', {
       name: /Show as a table/,
     }))
@@ -120,6 +132,9 @@ test('DAO follows charts with round and combined source cards, keeps quotations 
     </NextIntlClientProvider>
   );
   const { container, rerender } = render(wrapper(data));
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Show the cycle figures' }),
+  );
   const card = screen
     .getByRole('heading', { name: 'Both rounds' })
     .closest('article')!;
@@ -166,6 +181,9 @@ test('named table switch is discoverable and operable by the UI SDK agent', asyn
   const { createAgent } = await import('@ui-sdk/react/agent');
   const { act } = await import('@testing-library/react');
   render(view());
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Show the cycle figures' }),
+  );
   const agent = createAgent();
   const label = 'Show as a table: Where proposals dropped out';
   expect(agent.snapshot().some((entry) => entry.label === label)).toBe(true);
