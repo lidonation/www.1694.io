@@ -52,8 +52,13 @@ export async function startActionStatesFixture() {
       .writeHead(200, { 'Content-Type': 'application/json' })
       .end(JSON.stringify(body));
   });
-  server.listen(19471, '127.0.0.1');
-  await once(server, 'listening');
+  try {
+    server.listen(19471, '127.0.0.1');
+    await once(server, 'listening');
+  } catch (error) {
+    await upstream.close();
+    throw error;
+  }
   return {
     origin: 'http://127.0.0.1:19471',
     close: async () => {

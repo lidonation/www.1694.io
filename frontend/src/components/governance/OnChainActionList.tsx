@@ -134,13 +134,10 @@ export function OnChainActionList({
   });
   let retained = lastRead.stale;
   if (lastRead.result !== result) {
-    if (result.kind === 'ok')
-      retained =
-        result.data.stale === true
-          ? result.data
-          : result.data.stale === false
-            ? null
-            : retained;
+    if (result.kind === 'ok') {
+      if (result.data.stale === true) retained = result.data;
+      else if (result.data.stale === false) retained = null;
+    }
     setLastRead({ result, stale: retained });
   }
   const data = result.kind === 'ok' ? result.data : retained;
@@ -274,6 +271,24 @@ export function OnChainActionList({
         query: observedState.q,
       });
   }
+  const noMatch = Boolean(observedState.q || filtered);
+  let statusText = failed ? '' : count;
+  if (busy)
+    statusText = t(
+      state.page !== observedState.page ? 'loadingPage' : 'loading',
+      { page: state.page },
+    );
+  const freshness = data && (
+    <span>
+      {data.epoch === null
+        ? t('epochUnavailable')
+        : t('epoch', { epoch: data.epoch })}
+      {' · '}
+      {t.rich('updated', {
+        date: () => <DateValue value={data.updatedAt} hideEpoch />,
+      })}
+    </span>
+  );
   const renderResults = () => {
     if (loading) return <ActionListLoading label={t('loading')} />;
     if (!data)
@@ -299,20 +314,14 @@ export function OnChainActionList({
       return (
         <StatePanel
           headingLevel={2}
-          title={t(observedState.q || filtered ? 'nothingMatches' : 'empty')}
+          title={t(noMatch ? 'nothingMatches' : 'empty')}
           actions={
-            observedState.q || filtered
+            noMatch
               ? [{ children: t('clear'), variant: 'secondary', onClick: clear }]
               : []
           }
         >
-          {t(
-            observedState.q || filtered
-              ? 'noMatchHelp'
-              : network === 'preview'
-                ? 'emptyPreviewHelp'
-                : 'emptyHelp',
-          )}
+          {t(noMatch ? 'noMatchHelp' : 'emptyHelp')}
         </StatePanel>
       );
     return (
@@ -368,15 +377,7 @@ export function OnChainActionList({
           >
             {t(network === 'preview' ? 'sourcePreview' : 'sourceMainnet')}
           </Badge>
-          <span>
-            {data.epoch === null
-              ? t('epochUnavailable')
-              : t('epoch', { epoch: data.epoch })}
-            {' · '}
-            {t.rich('updated', {
-              date: () => <DateValue value={data.updatedAt} hideEpoch />,
-            })}
-          </span>
+          {!stale && freshness}
         </div>
       )}
       {data && stale && (
@@ -388,13 +389,7 @@ export function OnChainActionList({
           <p className="type-body-small text-text-secondary">
             {t('staleHelp')}
           </p>
-          {failed && (
-            <p className="type-caption text-text-secondary">
-              {data.epoch === null
-                ? t('epochUnavailable')
-                : t('epoch', { epoch: data.epoch })}
-            </p>
-          )}
+          <p className="type-caption text-text-secondary">{freshness}</p>
           <Button variant="secondary" onClick={retry} disabled={busy}>
             {t('checkAgain')}
           </Button>
@@ -518,14 +513,7 @@ export function OnChainActionList({
       >
         {!loading && (
           <p role="status" className="type-body-small text-text-secondary">
-            {busy
-              ? t(
-                  state.page !== observedState.page ? 'loadingPage' : 'loading',
-                  { page: state.page },
-                )
-              : failed
-                ? ''
-                : count}
+            {statusText}
           </p>
         )}
         {renderResults()}
@@ -536,10 +524,7 @@ export function OnChainActionList({
             pageSize={data.itemsPerPage}
             getHref={pageHref}
             compactOnMobile
-            onPageChange={(page) => {
-              search.cancel();
-              write({ page });
-            }}
+            onPageChange={(page) => change({ page })}
             disabled={busy}
           />
         )}

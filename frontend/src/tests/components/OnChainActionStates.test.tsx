@@ -231,6 +231,14 @@ test('pagination keeps old rows while pending then focuses the first new action'
   expect(container.querySelector('ul li a')).toHaveFocus();
   expect(screen.getByRole('table')).not.toHaveTextContent('First page action');
   await act(async () => finish());
+  fireEvent.change(screen.getByRole('searchbox'), {
+    target: { value: 'new query' },
+  });
+  fireEvent.click(screen.getByRole('link', { name: 'Previous' }));
+  expect(navigation.push).toHaveBeenLastCalledWith(
+    '/en/cardano-governance-actions?q=new+query',
+    { scroll: false },
+  );
 });
 
 test('initial loading preserves filters from the direct address', () => {
