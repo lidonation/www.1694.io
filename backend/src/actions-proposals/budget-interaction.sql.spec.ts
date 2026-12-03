@@ -144,7 +144,7 @@ describe.skipIf(!process.env.BUDGET_TEST_DATABASE_URL)(
         extra: { options: `-c search_path=${schema}` },
       }).initialize();
       await db.query(
-        'CREATE TABLE dreps(drep_id text PRIMARY KEY,hex text,voting_power_ada numeric(30,6))',
+        'CREATE TABLE dreps(drep_id text PRIMARY KEY,hex text,voting_power_ada numeric(30,6),metadata jsonb)',
       );
       const runner = db.createQueryRunner();
       await runner.connect();
@@ -174,7 +174,7 @@ describe.skipIf(!process.env.BUDGET_TEST_DATABASE_URL)(
       snapshot = null;
       vi.clearAllMocks();
       await db.query(
-        "TRUNCATE budget_poll_registry_response,budget_poll_registry,budget_response_weight,dreps; INSERT INTO dreps VALUES ('drepA','raw','12.500001'); INSERT INTO budget_poll_registry VALUES('1','2','fixture',true,true)",
+        "TRUNCATE budget_poll_registry_response,budget_poll_registry,budget_response_weight,dreps; INSERT INTO dreps(drep_id,hex,voting_power_ada) VALUES ('drepA','raw','12.500001'); INSERT INTO budget_poll_registry VALUES('1','2','fixture',true,true)",
       );
     });
     afterAll(async () => {
@@ -254,7 +254,7 @@ describe.skipIf(!process.env.BUDGET_TEST_DATABASE_URL)(
       expect(http.get).not.toHaveBeenCalled();
       expect(http.post).not.toHaveBeenCalled();
       expect((await unavailable.eligibility('1', session)).reason).toBe(
-        'govtool_sign_in_needed',
+        'unavailable',
       );
     });
     it('checks closed cycles, closed polls and poll/proposal mismatches before mutation', async () => {

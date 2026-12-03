@@ -1,0 +1,8 @@
+{
+  "signed_out": "Are you a DRep? Sign in with the wallet that holds your DRep key.",
+  "not_a_drep": "This sign-in is not an active DRep. You can still comment on this proposal.",
+  "govtool_sign_in_needed": "Sign in to GovTool to verify who is responding. Nothing will be published by signing in.",
+  "poll_closed": "The poll is closed. You can read the proposal and see the result.",
+  "already_responded": "Your response has been published. You can read the poll result.",
+  "unavailable": "We could not verify whether you can respond. You can still read the proposal. Try checking again."
+}
