@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { useState, useSyncExternalStore, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Badge } from '@/components/ui/Badge';
+import type { StatusKind, BadgeMark } from '@/components/ui/feedback.types';
 import { Button } from '@/components/ui/Button';
 import { DateValue } from '@/components/formatting/Values';
 import english from '../../../messages/governance-action-detail.en.json';
@@ -18,6 +19,10 @@ import { GovToolCta } from './GovToolCta';
 import { GovernanceTallyRows } from './GovernanceTallyRows';
 import { GovernanceActionSteps } from './GovernanceActionSteps';
 
+const subscribeHydration = () => () => {};
+const clientReady = () => true;
+const serverReady = () => false;
+
 const typeKeys = {
   'treasury-withdrawal': 'treasury_withdrawals',
   'parameter-change': 'parameter_change',
@@ -27,6 +32,17 @@ const typeKeys = {
   'no-confidence': 'no_confidence',
   info: 'info_action',
 } as const;
+
+const statusStyles: Record<
+  GovernanceActionDetailRecord['status'],
+  { kind: StatusKind; mark: BadgeMark }
+> = {
+  voting: { kind: 'info', mark: 'ring' },
+  ratified: { kind: 'success', mark: 'dot' },
+  enacted: { kind: 'success', mark: 'dot' },
+  expired: { kind: 'neutral', mark: 'dash' },
+  dropped: { kind: 'neutral', mark: 'square' },
+};
 
 export function GovernanceActionDetail({
   record,
@@ -48,8 +64,11 @@ export function GovernanceActionDetail({
   const list = useTranslations('governanceActionList');
   const locale = useLocale();
   const [copyResult, setCopyResult] = useState('');
-  const [interactive, setInteractive] = useState(false);
-  useEffect(() => setInteractive(true), []);
+  const interactive = useSyncExternalStore(
+    subscribeHydration,
+    clientReady,
+    serverReady,
+  );
   const submissionDate = record.submissionDate
     ? new Intl.DateTimeFormat(locale, {
         day: 'numeric',
@@ -68,24 +87,7 @@ export function GovernanceActionDetail({
           {reference(`type.${typeKeys[record.type]}`)}
         </Badge>
       )}
-      <Badge
-        kind={
-          record.status === 'voting'
-            ? 'info'
-            : ['ratified', 'enacted'].includes(record.status)
-              ? 'success'
-              : 'neutral'
-        }
-        mark={
-          record.status === 'voting'
-            ? 'ring'
-            : record.status === 'dropped'
-              ? 'square'
-              : record.status === 'expired'
-                ? 'dash'
-                : 'dot'
-        }
-      >
+      <Badge {...statusStyles[record.status]}>
         {record.status === 'voting'
           ? t('inVoting')
           : reference(`status.${record.status}`)}

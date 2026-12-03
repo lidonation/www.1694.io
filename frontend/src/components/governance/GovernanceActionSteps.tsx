@@ -14,6 +14,20 @@ type Step = {
   state: 'reached' | 'current' | 'notReached' | 'ended';
   detail?: 'votingUntil' | 'votingClosed' | 'expected';
 };
+const markClasses: Record<Step['state'], string> = {
+  reached: 'border-action-primary bg-action-primary text-action-on-primary',
+  current:
+    'border-action-primary bg-surface-raised ring-action-primary/20 ring-4',
+  ended: 'border-text-secondary text-text-secondary rounded-small',
+  notReached: 'border-border-control bg-surface-raised',
+};
+const marks: Record<Step['state'], string> = {
+  reached: '✓',
+  current: '',
+  ended: '×',
+  notReached: '',
+};
+
 export function GovernanceActionSteps({
   record,
 }: {
@@ -42,15 +56,13 @@ export function GovernanceActionSteps({
         point: life.ratification,
         state: status === 'voting' ? 'notReached' : 'reached',
       });
+      let enactmentState: Step['state'] = 'reached';
+      if (status === 'voting') enactmentState = 'notReached';
+      else if (status === 'ratified') enactmentState = 'current';
       steps.push({
         name: 'enactment',
         point: status === 'ratified' ? life.expectedEnactment : life.enactment,
-        state:
-          status === 'voting'
-            ? 'notReached'
-            : status === 'ratified'
-              ? 'current'
-              : 'reached',
+        state: enactmentState,
         ...(status === 'ratified' ? { detail: 'expected' as const } : {}),
       });
     }
@@ -97,20 +109,10 @@ export function GovernanceActionSteps({
               aria-hidden="true"
               className={cx(
                 'relative flex size-6 shrink-0 items-center justify-center rounded-full border-2',
-                step.state === 'reached'
-                  ? 'border-action-primary bg-action-primary text-action-on-primary'
-                  : step.state === 'current'
-                    ? 'border-action-primary bg-surface-raised ring-action-primary/20 ring-4'
-                    : step.state === 'ended'
-                      ? 'border-text-secondary text-text-secondary rounded-small'
-                      : 'border-border-control bg-surface-raised',
+                markClasses[step.state],
               )}
             >
-              {step.state === 'reached'
-                ? '✓'
-                : step.state === 'ended'
-                  ? '×'
-                  : ''}
+              {marks[step.state]}
             </span>
             <div className="gap-space-1 flex min-w-0 flex-col">
               <h3 className="type-body-strong">

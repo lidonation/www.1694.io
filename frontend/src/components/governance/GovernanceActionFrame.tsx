@@ -33,6 +33,9 @@ export function GovernanceActionFrame({
   beforeTitle,
 }: Props) {
   const listPath = headerDestinations.onChain;
+  let bottomSpace = 'pb-space-9';
+  if (kind === 'list') bottomSpace = 'pb-space-3';
+  else if (beforeTitle) bottomSpace = 'pb-space-4';
   const root: BreadcrumbItem[] = [
     { label: labels.home, href: '/' },
     { label: labels.proposals },
@@ -51,17 +54,7 @@ export function GovernanceActionFrame({
       ? [{ label: labels.onChain, href: listPath }, { label: labels.action }]
       : [{ label: labels.action, href: actionPath }, { label: labels.votes }];
   return (
-    <div
-      className={cx(
-        'pt-space-6',
-        kind === 'list'
-          ? 'pb-space-3'
-          : beforeTitle
-            ? 'pb-space-4'
-            : 'pb-space-9',
-      )}
-      data-action-frame={kind}
-    >
+    <div className={cx('pt-space-6', bottomSpace)} data-action-frame={kind}>
       {kind === 'list' ? (
         <Breadcrumbs items={root} />
       ) : (
