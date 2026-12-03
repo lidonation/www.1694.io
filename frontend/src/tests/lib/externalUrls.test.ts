@@ -77,7 +77,7 @@ for (const network of networks) {
     });
     for (const view of ['1694', 'govtool', 'adastat'] as const) {
       test(`${view}: ordered, single and self-page rules`, () => {
-        const options = { network, view, internalPageAvailable: true };
+        const options = { network, view };
         const list = governanceActionLinks({ id: hash, index: 1 }, options);
         const expected = {
           '1694': ['1694.io'],
@@ -155,8 +155,8 @@ test('Cardanoscan default and unavailable-kind fallback use matching destination
     externalConfig.explorers.cexplorer.paths.mainnet.stakeAddress = original;
   }
 });
-test('availability flag defaults off and invalid indices are rejected', () => {
-  expect(externalConfig.internalPageAvailable).toBe(false);
+test('availability flag defaults on and invalid indices are rejected', () => {
+  expect(externalConfig.internalPageAvailable).toBe(true);
   for (const index of [-1, 1.5, 65536])
     expect(() => externalUrl('adastatAction', { id: hash, index })).toThrow();
 });

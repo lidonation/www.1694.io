@@ -1,14 +1,19 @@
-import { fireEvent, screen, within } from '@testing-library/react';
-import { expect, test, vi } from 'vitest';
+import { createAgent } from '@ui-sdk/react/agent';
+import { act, fireEvent, screen, within } from '@testing-library/react';
+import { beforeEach, expect, test, vi } from 'vitest';
 import { GovernanceActionDetail } from '@/components/governance/GovernanceActionDetail';
 import { governanceActionDetailRecord } from '@/services/requests/governanceActionDetail.contract';
 import fixture from '../../../cypress/fixtures/governance-action-route.json';
+import { resetPreferences, setPreference } from '@/lib/preferences/store';
 import { renderUi, expectNoAxeViolations } from './ui/helpers';
 
 vi.mock('next/navigation', async (original) => ({
   ...(await original<object>()),
   useRouter: () => ({ refresh: vi.fn() }),
 }));
+
+const agent = createAgent();
+beforeEach(() => resetPreferences());
 
 const labels = {
   home: 'Home',
@@ -225,4 +230,55 @@ test('ended steps announce their outcome once to screen readers', () => {
   expect(container.querySelector('[data-step="expiry"] h3')).toHaveTextContent(
     /^Expired$/,
   );
+});
+
+test.each(['1694', 'govtool', 'adastat'] as const)(
+  'head follows %s and updates without reload',
+  (view) => {
+    setPreference('governanceActionView', view);
+    const { container } = show();
+    const head = container.querySelector('[data-action-head-links]')!;
+    const links = within(head as HTMLElement).queryAllByRole('link');
+    expect(links).toHaveLength(view === '1694' ? 0 : 1);
+    if (view !== '1694') {
+      expect(links[0]).toHaveTextContent(
+        view === 'govtool' ? 'Open on GovTool' : 'Open on AdaStat',
+      );
+      expect(links[0]).toHaveAttribute('target', '_blank');
+      expect(links[0]).toHaveAttribute('rel', 'noopener noreferrer');
+      expect(
+        links[0].compareDocumentPosition(
+          screen.getByRole('button', { name: 'Copy link' }),
+        ) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    }
+    act(() => setPreference('governanceActionView', '1694'));
+    expect(within(head as HTMLElement).queryAllByRole('link')).toHaveLength(0);
+    expect(
+      screen.getByRole('link', { name: /Vote on GovTool/ }),
+    ).toBeInTheDocument();
+  },
+);
+
+test('the head link and copy action have names an agent can discover and operate', async () => {
+  setPreference('governanceActionView', 'govtool');
+  show();
+  const entries = agent
+    .snapshot()
+    .filter((entry) => !entry.offPage && entry.component !== 'more');
+  for (const entry of entries) expect(entry.label).toBeTruthy();
+  const labels = entries.map((entry) => entry.label);
+  expect(labels).toContain('Open on GovTool, opens in a new tab');
+  expect(labels).toContain('Copy link');
+  const clicked = vi.fn((event) => event.preventDefault());
+  screen
+    .getByRole('link', { name: 'Open on GovTool, opens in a new tab' })
+    .addEventListener('click', clicked);
+  await act(async () => {
+    const result = await agent.act({
+      steps: [{ ref: 'Open on GovTool, opens in a new tab', action: 'press' }],
+    });
+    expect(result.ok, result.error?.message).toBe(true);
+  });
+  expect(clicked).toHaveBeenCalledOnce();
 });

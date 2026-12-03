@@ -24,7 +24,7 @@ export const externalConfig: {
 } = {
   // Hosts whose HTTPS links stay in-app; fixed, so server and browser agree.
   internalHosts: ['www.1694.io', '1694.io'],
-  internalPageAvailable: false,
+  internalPageAvailable: true,
   internalActionPath: '/cardano-governance-actions/',
   govtoolPaths: {
     home: '/',

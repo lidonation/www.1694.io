@@ -13,7 +13,11 @@ import type {
   ProposalCardContext,
   CardPoll,
 } from '@/services/requests/getActionsProposals';
-import { ExternalLink, ExplorerLink } from '@/components/ui/ExternalLink';
+import {
+  ExternalLink,
+  ExplorerLink,
+  GovernanceLinks,
+} from '@/components/ui/ExternalLink';
 import { useExternalLinks } from '@/hooks/useExternalLinks';
 import { Link } from '@/components/ui/Link';
 import { Badge } from '@/components/ui/Badge';
@@ -104,17 +108,21 @@ function OnChainLine({
       : t('actionInternal', { type: action.type, status: action.status });
     content = (
       <>
-        <span className="gap-space-2 flex items-center">
+        <span className="gap-space-2 flex min-w-0 flex-wrap items-center">
           <ChainIcon
             aria-hidden="true"
             data-chain-icon="linked"
             size={16}
             className="shrink-0"
           />
-          {handoff ? (
+          {handoff?.external ? (
             <ExternalLink handoff={handoff} label={label} />
           ) : (
             <span>{label}</span>
+          )}
+          {/* The summary carries no action title, so the shared link names it unavailable. */}
+          {handoff && !handoff.external && (
+            <GovernanceLinks id={action.id} single />
           )}
         </span>
         <p>

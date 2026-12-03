@@ -38,5 +38,6 @@
     "drep": "DReps",
     "spo": "Stake pools",
     "committee": "Constitutional committee"
-  }
+  },
+  "openView": "Open on {destination}"
 }
