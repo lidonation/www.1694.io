@@ -24,7 +24,7 @@ vi.mock('@/hooks/usePreferences', () => ({
   }),
 }));
 
-test('real list page retains one cycle summary request while search, onchain and category parameters change', async () => {
+test('real list page shares one summary read between cards and charts while search, onchain and category parameters change', async () => {
   const get = vi.mocked(axiosInstance.get);
   get.mockImplementation(async (url) => {
     if (url === '/funding-groups')
