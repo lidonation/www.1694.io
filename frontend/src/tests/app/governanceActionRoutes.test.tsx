@@ -362,7 +362,7 @@ test('votes page labels its action link with the catalogued, localized term', as
     params: Promise.resolve({ locale: 'de' as const, id }),
     searchParams: Promise.resolve({}),
   };
-  const messages = await getLocaleMessages('de');
+  const messages = (await getLocaleMessages('de')) as typeof en;
   render(
     <NextIntlClientProvider locale="de" messages={messages}>
       {await votes.default(props)}
