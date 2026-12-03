@@ -66,6 +66,7 @@ function qualifyAlternates(response, request, parts) {
     `/${parts[1]}` === governanceActionPath &&
     (parts.length !== 2 ||
       parts[0] !== 'en' ||
+      parseActionListParams(request.nextUrl.searchParams).dropped.length > 0 ||
       !actionListCanonical(
         parseActionListParams(request.nextUrl.searchParams).state,
       ).indexable)

@@ -2178,6 +2178,15 @@
     "empty": "No governance actions yet",
     "nothingMatches": "No governance actions match",
     "unavailable": "We could not load governance actions",
-    "retry": "Try again"
+    "retry": "Try again",
+    "loadingPage": "Loading page {page, number, ::group-off}…",
+    "emptyPreviewHelp": "No governance action has been submitted on this network. When one is, it appears here within one epoch.",
+    "emptyHelp": "No governance action has been submitted on this network. When one is, it appears here within one epoch.",
+    "noMatchHelp": "Try a shorter search, or clear a filter. You can search by the title, the governance action ID or the transaction hash.",
+    "failureHelp": "The data source did not respond. Nothing is wrong with the actions themselves.",
+    "staleHelp": "The list shows the last data read. Statuses may have changed since then.",
+    "checkAgain": "Check again",
+    "droppedTitle": "Some filters were removed from the address",
+    "droppedHelp": "We could not use {values}. The list is shown without those values."
   }
 }

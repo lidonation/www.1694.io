@@ -694,3 +694,23 @@ browser-controlled. Notes messages live in the six canonical catalogs under `not
 `noteComposer`, `noteDetail`, `noteDelete`, `noteResponses` and `profileNotes`.
 Drafts are not human approval; community review for #354 happens in Weblate. The production fixture runner includes reload/discard
 and 401/same-wallet recovery checks, without a real wallet or deployed service.
+
+### On chain list states
+
+`pnpm test:action-states-browser` serves the production build against a
+loopback-only fixture and checks the loading, paging, empty, no-match, outage,
+stale and dropped-filter states. Build first with `pnpm build`. It never uses a
+live indexer or submits a transaction. The fixture reserves ports 19470–19472.
+
+The API's `stale` flag is authoritative; the list computes no staleness age.
+A failed refresh retains the last stale list. Only a successful `stale: false`
+read clears an existing warning; unknown freshness cannot establish currency.
+
+Invalid or repeated URL values are omitted from the API query, named in a
+server-rendered warning, and assigned the normalized canonical URL. The raw
+invalid variant is `noindex, follow`. After hydration, `history.replaceState`
+normalizes the address without a refetch or a second history entry; the warning
+remains until the next server navigation. Valid filters and pagination survive.
+State content and metadata are server rendered, including in the resolved HTML
+stream before React hydrates. Do not treat an indexer's read time as a source's
+publication date. English copy is here; other languages belong to #425.
