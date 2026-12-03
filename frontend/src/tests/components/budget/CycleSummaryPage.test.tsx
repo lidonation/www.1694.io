@@ -100,6 +100,11 @@ test('deployed Intersect response renders all four cards and stays unchanged acr
     expect(summary).not.toHaveTextContent('—');
   };
   assertCards();
+  const readDates = [...summary.querySelectorAll('time')].map((time) =>
+    time.getAttribute('datetime'),
+  );
+  expect(readDates.length).toBeGreaterThan(0);
+  expect(new Set(readDates)).toEqual(new Set(['2026-11-19']));
   const initialSummary = summary.textContent;
   const reads = () =>
     get.mock.calls.filter(([url]) => String(url).endsWith('/summary'));

@@ -8,6 +8,7 @@ import {
   adaValue,
   dateValue,
   instant,
+  isCalendarDate,
   timeOfDayValue,
 } from '@/lib/valueFormatters';
 import type {
@@ -110,10 +111,11 @@ export function DateValue({
         : undefined,
   });
   const date = instant(value);
+  const calendar = isCalendarDate(value);
   const exact = date
     ? new Intl.DateTimeFormat(locale, {
         dateStyle: 'full',
-        timeStyle: 'long',
+        ...(calendar ? {} : { timeStyle: 'long' as const }),
         timeZone: 'UTC',
       }).format(date)
     : '';
@@ -121,8 +123,13 @@ export function DateValue({
     <span aria-live="off">
       {date ? (
         <ExactValue exact={exact}>
-          <time dateTime={date.toISOString()}>
-            {dateValue(date, locale, preferences.dates, now ?? clock.getTime())}
+          <time dateTime={calendar ? value : date.toISOString()}>
+            {dateValue(
+              calendar ? value : date,
+              locale,
+              preferences.dates,
+              now ?? clock.getTime(),
+            )}
           </time>
         </ExactValue>
       ) : (

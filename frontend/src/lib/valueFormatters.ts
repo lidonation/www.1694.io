@@ -33,6 +33,11 @@ export function instant(value: InstantValue): Date | null {
   return Number.isFinite(date.getTime()) ? date : null;
 }
 
+// A source read published with day precision (YYYY-MM-DD) carries no time of day.
+export function isCalendarDate(value: InstantValue): value is string {
+  return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
+}
+
 export function dateValue(
   value: InstantValue,
   locale: string,
@@ -48,7 +53,10 @@ export function dateValue(
       year: 'numeric',
       timeZone: 'UTC',
     }).format(date);
-  const seconds = (date.getTime() - now) / 1000;
+  const calendar = isCalendarDate(value);
+  // Compare calendar dates by UTC day so a midnight parse never reads as hours.
+  const reference = calendar ? Math.floor(now / 86_400_000) * 86_400_000 : now;
+  const seconds = (date.getTime() - reference) / 1000;
   const units = [
     ['year', 31536000],
     ['month', 2592000],
@@ -58,8 +66,9 @@ export function dateValue(
     ['second', 1],
   ] as const;
   const [unit, size] =
-    units.find(([, size]) => Math.abs(seconds) >= size) ??
-    units[units.length - 1];
+    units.find(
+      ([, size]) => Math.abs(seconds) >= size || (calendar && size === 86400),
+    ) ?? units[units.length - 1];
   return new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(
     Math.round(seconds / size),
     unit,
