@@ -2,7 +2,7 @@ import 'cypress-axe';
 
 describe('Off-chain proposal frame (#383)', () => {
   beforeEach(() => {
-    cy.intercept('GET', '**/actions-proposals/20/polls', {
+    cy.intercept('GET', '**/actions-proposals/20/poll/tally', {
       statusCode: 404,
       body: {},
     });

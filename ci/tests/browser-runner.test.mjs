@@ -676,3 +676,44 @@ test("governance action fixture distinguishes known records, missing IDs and ser
     await fixture.close();
   }
 });
+
+test("every shard serves the #385 mechanism and result-state fixture routes", async () => {
+  const fixture = await startArchiveFixture("http://127.0.0.1:0");
+  try {
+    for (const [id, kind] of [
+      ["201", "drep-poll"],
+      ["206", "dao-member-vote"],
+      ["207", "committee"],
+      ["208", "operating-group"],
+    ]) {
+      const response = await fetch(`${fixture.origin}/actions-proposals/${id}`);
+      assert.equal(response.status, 200);
+      assert.equal((await response.json()).record.group.mechanism.kind, kind);
+    }
+    for (const [id, state] of [
+      ["201", "live"],
+      ["202", "final"],
+      ["203", "pending"],
+    ]) {
+      const result = await (
+        await fetch(`${fixture.origin}/actions-proposals/${id}/poll/tally`)
+      ).json();
+      assert.equal(result.state, state);
+      assert.equal(result.proposalId, id);
+    }
+    assert.equal(
+      (await fetch(`${fixture.origin}/actions-proposals/204/poll/tally`)).status,
+      503,
+    );
+    assert.equal(
+      (await fetch(`${fixture.origin}/actions-proposals/205/poll/tally`)).status,
+      404,
+    );
+    const historic = await (
+      await fetch(`${fixture.origin}/actions-proposals/209`)
+    ).json();
+    assert.equal(historic.record.historicalPoll.passed, true);
+  } finally {
+    await fixture.close();
+  }
+});

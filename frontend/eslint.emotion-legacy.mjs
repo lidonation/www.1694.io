@@ -41,10 +41,8 @@ export default [
   'src/components/organisms/UpdateProfileStep2.tsx',
   'src/components/proposals/BudgetDiscussionInfoSegment.tsx',
   'src/components/proposals/CatalystParticipation.tsx',
-  'src/components/proposals/DRepVoteCard.tsx',
   'src/components/proposals/ProposalComments.tsx',
   'src/components/proposals/ProposalDetails.tsx',
-  'src/components/proposals/VoteResultsCard.tsx',
   'src/components/proposals/VotingSection.tsx',
   'src/context/globalNotificationContext.tsx',
 ];
