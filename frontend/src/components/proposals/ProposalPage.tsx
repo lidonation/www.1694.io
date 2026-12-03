@@ -126,6 +126,7 @@ export function ProposalPage({
     fallbackPoll = { status: 'failed', retry: onRetry };
   const hasPollMechanism = supportsPoll(record?.group);
   const closed = record?.cycle.state === 'closed';
+  const responseSlot = closed ? slots.ownResponse : slots.response;
   const sourceId = proposalSourceId(detail, id);
   const discussion = sourceId ? budgetProposalHandoff(sourceId) : undefined;
   let copyMessage = '';
@@ -465,11 +466,7 @@ export function ProposalPage({
               className="space-y-space-4 min-w-0 min-[1024px]:col-start-2 min-[1024px]:row-start-1 min-[1536px]:col-start-3"
             >
               <div data-slot="response">
-                {!hasPollMechanism
-                  ? null
-                  : closed
-                    ? slots.ownResponse
-                    : slots.response}
+                {hasPollMechanism ? responseSlot : null}
               </div>
               <div id="decision" data-slot="decision" className={panel}>
                 {slots.decision ?? (

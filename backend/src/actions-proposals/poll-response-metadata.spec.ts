@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { pollResponseMetadata } from './poll-response-metadata';
+import { pollDrepName, pollResponseMetadata } from './poll-response-metadata';
 test('reason text and next action are server-provided, with exact identity and unknown power preserved', () => {
   expect(pollResponseMetadata('not_a_drep', 'preview')).toMatchObject({
     reasonText:
@@ -28,10 +28,16 @@ function fixture() {
   let expired = false;
   const db = {
     getRepository: () => ({
-      findOne: async ({ select }) =>
-        select.metadata
-          ? { metadata: { body: { givenName: { '@value': 'Verified DRep' } } } }
-          : { votingPowerAda: '42.123456' },
+      findOne: ({ select }: { select: { metadata?: boolean } }) =>
+        Promise.resolve(
+          select.metadata
+            ? {
+                metadata: {
+                  body: { givenName: { '@value': 'Verified DRep' } },
+                },
+              }
+            : { votingPowerAda: '42.123456' },
+        ),
     }),
   };
   const http = { get: vi.fn(), post: vi.fn() };
@@ -40,17 +46,18 @@ function fixture() {
     http as unknown as HttpService,
     new ConfigService({ CARDANO_NETWORK: 'preview' }),
     {
-      resolve: async () => ({
-        ownedDrepId: owner,
-        govTool: {
-          stakeKey: 'stake-server',
-          drepId: owner,
-          accessToken: 'test-only',
-          expiresAt: new Date(Date.now() + (expired ? -1000 : 60000)),
-        },
-      }),
+      resolve: () =>
+        Promise.resolve({
+          ownedDrepId: owner,
+          govTool: {
+            stakeKey: 'stake-server',
+            drepId: owner,
+            accessToken: 'test-only',
+            expiresAt: new Date(Date.now() + (expired ? -1000 : 60000)),
+          },
+        }),
     },
-    { isOpen: async () => open },
+    { isOpen: () => Promise.resolve(open) },
     undefined,
     {
       withCurrent: async (_id, operation) =>
@@ -132,4 +139,13 @@ test('closed cycles retain the verified owner response even when GovTool sign-in
     drepId: null,
     signing: null,
   });
+});
+
+test.each([
+  null,
+  [],
+  { body: { givenName: { other: 'x' } } },
+  { givenName: 3 },
+])('invalid names are never trusted: %j', (value) => {
+  expect(pollDrepName(value)).toBeNull();
 });

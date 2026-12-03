@@ -1,5 +1,7 @@
 # Project Roadmap
 
+- **DRep poll response review (#386)**: Server-authoritative eligibility and response metadata, review-before-publication, recoverable signing/publishing states, read-only closed responses and server-backed list participation implemented for review. Change/Withdraw remains #387, translations #389 and live wallet/service acceptance #390. No deployment. See [implementation contract](implementation/386-poll-response.md).
+
 - **Action votes page (#423)**: Implemented locally for review: URL-backed body/search/vote/sort/page, shared voter identity and badges, ten-row public paging, full vote details and responsive states. Translation remains #425; no deployment or live design-parity claim.
 - **Governance action page states (#421)**: Loading feedback without hiding public HTML, distinct 404/503 recovery, safe typed IDs, retained stale cards through failed refreshes, precise ID-copy feedback and Preview-safe handoffs. Uses the merged #419 page and #422 voter card; translation remains #425. No deployment.
 

@@ -1,10 +1,13 @@
 'use client';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
 import { useAuth } from '@/context/authContext';
 import { sessionGeneration } from '@/auth/sessionState';
 import { usePollGovtoolSignIn } from '@/hooks/usePollGovtoolSignIn';
-import axiosInstance from '@/services/axiosInstance';
+import {
+  getPollEligibility,
+  usePollEligibility,
+} from '@/hooks/usePollEligibility';
 import { postProposalVote } from '@/services/requests/postProposalVote';
 import { supportsPoll } from '@/lib/proposalScope';
 import {
@@ -12,11 +15,7 @@ import {
   proposalTitle,
   type ProposalDetail,
 } from '@/lib/proposalDetail';
-import {
-  PollResponseError,
-  pollEligibilitySchema,
-  type PollEligibility,
-} from '@/lib/pollResponse';
+import { PollResponseError, type PollEligibility } from '@/lib/pollResponse';
 import { PollResponse } from './PollResponse';
 export function ProposalResponse({
   id,
@@ -58,29 +57,13 @@ function CurrentProposalResponse({
   const client = useQueryClient();
   const signIn = usePollGovtoolSignIn();
   const key = ['proposalPollEligibility', id, generation];
-  const read = async (signal?: AbortSignal) =>
-    pollEligibilitySchema.parse(
-      (
-        await axiosInstance.get(`/actions-proposals/${id}/eligibility`, {
-          signal,
-          headers: { 'Cache-Control': 'no-store' },
-        })
-      ).data,
-    );
-  const query = useQuery({
-    queryKey: key,
-    queryFn: ({ signal }) => read(signal),
-    retry: false,
-    staleTime: 0,
-    refetchOnWindowFocus: true,
-    gcTime: 0,
-  });
+  const query = usePollEligibility(id);
   const current = () => {
     if (generation !== sessionGeneration())
       throw new PollResponseError('ended');
   };
   const refresh = async () => {
-    const next = await read();
+    const next = await getPollEligibility(id);
     current();
     client.setQueryData(key, next);
     return next;
@@ -144,8 +127,6 @@ function CurrentProposalResponse({
             'getActionProposalPollKey',
             'getUserProposalVoteKey',
             'getActionsProposalsKey',
-            'cycle-proposals',
-            'proposal-list',
           ].map((name) => client.invalidateQueries({ queryKey: [name] })),
         );
         await client.invalidateQueries({ queryKey: key });
@@ -154,7 +135,7 @@ function CurrentProposalResponse({
   };
   return (
     <PollResponse
-      key={`${id}:${generation}`}
+      key={`${id}:${generation}:${detail.record?.cycle.slug}:${proposalTitle(detail)}`}
       proposal={proposalTitle(detail)}
       cycle={detail.record?.cycle.label ?? ''}
       eligibility={query.data}

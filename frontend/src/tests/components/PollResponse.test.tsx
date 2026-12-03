@@ -156,11 +156,13 @@ test.each([
     chooseAndReview();
     fireEvent.click(screen.getByRole('button', { name: 'Publish response' }));
     await screen.findByRole('heading', { name: title, level: 2 });
-    expect(
-      screen.getByRole('radio', {
-        name: 'Yes: include it in the next Cardano budget',
-      }),
-    ).toBeChecked();
+    if (outcome !== 'closed') {
+      expect(
+        screen.getByRole('radio', {
+          name: 'Yes: include it in the next Cardano budget',
+        }),
+      ).toBeChecked();
+    } else expect(screen.queryByRole('radio')).not.toBeInTheDocument();
     const dialog = screen.getByRole('dialog');
     expect(
       within(dialog).queryByRole('button', { name: 'Publish response' }),

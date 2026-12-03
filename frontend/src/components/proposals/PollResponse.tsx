@@ -43,13 +43,14 @@ export function PollResponse({
   const [state, setState] = useState<PollDialogState | null>(null);
   const [step, setStep] = useState<PollSigningProgress>('stake');
   const [published, setPublished] = useState<boolean | null>(null);
+  const [closedObserved, setClosedObserved] = useState(false);
   const [uncertain, setUncertain] = useState(false);
   const [updated, setUpdated] = useState(false);
   const inFlight = useRef(false);
   const attempt = useRef<AbortController | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const trigger = useRef<HTMLElement | null>(null);
-  const isClosed = closed || e?.reason === 'poll_closed';
+  const isClosed = closed || closedObserved || e?.reason === 'poll_closed';
   const canRespond =
     !!e?.canRespond &&
     e.reason === null &&
@@ -58,14 +59,14 @@ export function PollResponse({
     !!e.network &&
     !isClosed;
   const own = e?.response?.vote_result ?? published;
-  const displayState =
-    state && isClosed && !['published', 'publishing'].includes(state)
-      ? 'closed'
-      : state === 'review' && !canRespond
-        ? e?.reason === 'govtool_sign_in_needed'
-          ? 'ended'
-          : null
-        : state;
+  let displayState = state;
+  if (state && isClosed && !['published', 'publishing'].includes(state))
+    displayState = 'closed';
+  else if (state === 'review' && !canRespond)
+    displayState = e?.reason === 'govtool_sign_in_needed' ? 'ended' : null;
+  let responseLabel = t('unknown');
+  if (choice === 'yes') responseLabel = t('yesShort');
+  else if (choice === 'no') responseLabel = t('noShort');
   useEffect(() => () => attempt.current?.abort(), []);
   const close = () => {
     if (inFlight.current && state === 'publishing') return;
@@ -96,6 +97,7 @@ export function PollResponse({
     } catch (error) {
       const outcome =
         error instanceof PollResponseError ? error.outcome : 'uncertain';
+      if (outcome === 'closed') setClosedObserved(true);
       if (outcome === 'changed') {
         setUpdated(true);
         setState('review');
@@ -136,14 +138,7 @@ export function PollResponse({
       {[
         [t('proposal'), proposal],
         [t('cycle'), cycle],
-        [
-          t('response'),
-          choice === 'yes'
-            ? t('yesShort')
-            : choice === 'no'
-              ? t('noShort')
-              : t('unknown'),
-        ],
+        [t('response'), responseLabel],
         [
           t('respondingAs'),
           `${e?.drepName || t('unknown')} · ${e?.drepId || t('unknown')}`,

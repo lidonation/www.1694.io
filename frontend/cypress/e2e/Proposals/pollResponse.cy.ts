@@ -124,7 +124,9 @@ for (const theme of ['light', 'dark']) {
       cy.get('[role=dialog]').then((dialog) =>
         expect(dialog[0].scrollWidth).to.be.at.most(dialog[0].clientWidth),
       );
-      cy.screenshot(`poll-response-${theme}-375-review`);
+      cy.screenshot(`poll-response-${theme}-375-review`, {
+        capture: 'viewport',
+      });
     });
   });
 }

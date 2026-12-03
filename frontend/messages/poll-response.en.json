@@ -48,6 +48,7 @@
   "openResponse": "Only your latest response counts. You can change or withdraw it while the poll is open.",
   "closedResponse": "The poll is closed, so this response is final: it can no longer be changed or withdrawn.",
   "unavailable": "We could not verify whether you can respond. You can still read the proposal. Try checking again.",
-  "loading": "Checking whether you can respond…",
-  "reviewUpdated": "Your eligibility or response details changed. Review the current details before continuing."
+  "loading": "Checking whether you can respond\u2026",
+  "reviewUpdated": "Your eligibility or response details changed. Review the current details before continuing.",
+  "closedReadOnly": "This poll is closed. You can read the proposal and see the result."
 }

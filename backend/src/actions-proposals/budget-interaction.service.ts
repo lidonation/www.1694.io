@@ -1,4 +1,4 @@
-import { pollResponseMetadata } from './poll-response-metadata';
+import { pollDrepName, pollResponseMetadata } from './poll-response-metadata';
 import { BUDGET_POLL_REGISTRY } from './budget-registry.contract';
 import type {
   BudgetPollRegistry,
@@ -438,10 +438,7 @@ export class BudgetInteractionService {
         where: [{ drepId: result.drepId }, { hex: result.drepId }],
         select: { metadata: true },
       });
-      const name = drep?.metadata?.body?.givenName ?? drep?.metadata?.givenName;
-      const text = typeof name === 'string' ? name : name?.['@value'];
-      if (typeof text === 'string' && text.trim())
-        drepName = text.slice(0, 500);
+      drepName = pollDrepName(drep?.metadata);
     }
     return {
       ...result,

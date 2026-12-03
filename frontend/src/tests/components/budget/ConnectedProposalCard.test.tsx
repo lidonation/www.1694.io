@@ -29,30 +29,22 @@ vi.mock('@/context/authContext', () => ({
   }),
 }));
 vi.mock('@/hooks/usePollEligibility', () => ({
-  usePollEligibility: (id: string) => ({
-    isFetching: fetching,
-    isError: error,
-    data:
-      id && authenticated && drep
-        ? {
-            drepId: drep,
-            canRespond: true,
-            response: data?.responders.find(
-              (row) =>
-                !row.withdrawn &&
-                profileLookupId(row.drepId) === profileLookupId(drep),
-            )
-              ? {
-                  vote_result: data.responders.find(
-                    (row) =>
-                      !row.withdrawn &&
-                      profileLookupId(row.drepId) === profileLookupId(drep),
-                  ).vote,
-                }
-              : null,
-          }
-        : undefined,
-  }),
+  usePollEligibility: (id: string) => {
+    let reader;
+    if (id && authenticated && drep) {
+      const own = data?.responders.find(
+        (row) =>
+          !row.withdrawn &&
+          profileLookupId(row.drepId) === profileLookupId(drep),
+      );
+      reader = {
+        drepId: drep,
+        canRespond: true,
+        response: own ? { vote_result: own.vote } : null,
+      };
+    }
+    return { isFetching: fetching, isError: error, data: reader };
+  },
 }));
 vi.mock('@/hooks/useProposalPollTally', () => ({
   useProposalPollTally: (id: string) => {
