@@ -47,3 +47,21 @@ test('scope-checks and deduplicates selected DAO round, preserving a failed sibl
     readCycleFigures('other', '2025', async () => summary),
   ).rejects.toThrow('scope');
 });
+
+test('anonymous frame parsing preserves aggregate group quotations for source cards', async () => {
+  const { fundingGroupSchema } = await import('@/lib/fundingGroups');
+  const { default: catalogue } =
+    await import('../../../../backend/src/funding-groups/data/catalogue.json');
+  const group = catalogue.groups.find(
+    (group) => group.slug === 'cardano-builder-dao',
+  )!;
+  const parsed = fundingGroupSchema.parse({
+    ...group,
+    cycles: [],
+    defaultCycle: null,
+  });
+  expect(parsed.reportedFigures?.map((figure) => figure.value)).toEqual([
+    '11.1 M ADA across 34 proposals',
+    '29 projects, 18 funded',
+  ]);
+});

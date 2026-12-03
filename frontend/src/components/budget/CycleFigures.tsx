@@ -1,0 +1,587 @@
+'use client';
+import { useId, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useLocale } from 'next-intl';
+import type { FundingGroup } from '@/lib/fundingGroups';
+import {
+  Collapsible,
+  CollapsiblePanel,
+  CollapsibleTrigger,
+} from '@ui-sdk/react/collapsible';
+import { useQuery } from '@tanstack/react-query';
+import axiosInstance from '@/services/axiosInstance';
+import {
+  readCycleFigures,
+  type CycleFigures,
+  type CycleFiguresSeed,
+} from '@/services/cycleFigures.schema';
+import { adaValue, lovelaceAdaValue } from '@/lib/valueFormatters';
+import { Button } from '@/components/ui/Button';
+import { cx, outlinedControl } from '@/components/ui/classes';
+import { ChartTableSwitch } from '@/components/charts/ChartTableSwitch';
+import { BudgetBar, type BudgetBarPart } from './BudgetBar';
+import { FigureBySource, FigureSourceGrid } from './FigureBySource';
+import type { FigureSource } from './figures.types';
+import { useCycleFiguresTranslations } from './useCycleFiguresTranslations';
+
+type Source = {
+  state: 'measured' | 'reported';
+  source: { name: string; url: string; readAt: string };
+};
+type Row = {
+  key: string;
+  label: string;
+  parts: BudgetBarPart[];
+  source: Source;
+};
+type Chart = {
+  key: string;
+  title: string;
+  rows: Row[];
+  amount?: boolean;
+  monthly?: boolean;
+  note?: ReactNode;
+};
+export type GroupReport = NonNullable<FundingGroup['reportedFigures']>[number];
+type Context = {
+  groupName: string;
+  steps?: readonly { key: string; label: string }[];
+  groupReports?: readonly GroupReport[];
+};
+const subscribe = (changed: () => void) => {
+  const media = window.matchMedia('(max-width: 767px)');
+  media.addEventListener('change', changed);
+  return () => media.removeEventListener('change', changed);
+};
+const mobileSnapshot = () => window.matchMedia('(max-width: 767px)').matches;
+const serverMobile = () => true;
+const cardClass =
+  'bg-surface-raised border-border-subtle rounded-medium p-space-5 gap-space-4 flex min-w-0 flex-col border';
+
+function Sources({ rows }: { rows: Row[] }) {
+  const t = useCycleFiguresTranslations();
+  const sources = [
+    ...new Map(
+      rows.map((row) => [
+        JSON.stringify([row.source.state, row.source.source]),
+        row.source,
+      ]),
+    ).values(),
+  ];
+  return (
+    <div className="type-caption text-text-secondary space-y-space-2">
+      {sources.map(({ source, state }) => (
+        <p key={`${source.url}/${source.name}/${source.readAt}/${state}`}>
+          {t('source', {
+            state: t(state),
+            source: `${rows
+              .filter(
+                (row) =>
+                  row.source.state === state &&
+                  row.source.source.name === source.name &&
+                  row.source.source.readAt === source.readAt,
+              )
+              .map((row) => row.label)
+              .join(', ')} · ${source.name}`,
+            date: source.readAt,
+          })}
+        </p>
+      ))}
+    </div>
+  );
+}
+
+function FigureChart({ chart }: { chart: Chart }) {
+  const id = useId();
+  const t = useCycleFiguresTranslations();
+  const locale = useLocale();
+  const [table, setTable] = useState(false);
+  const format = (value: string | number) =>
+    chart.amount
+      ? adaValue(lovelaceAdaValue(value), locale, 'full', 'signing')
+      : new Intl.NumberFormat(locale).format(Number(value));
+  const maximum = chart.rows.reduce(
+    (max, row) =>
+      row.parts.reduce(
+        (n, p) => (BigInt(p.value) > n ? BigInt(p.value) : n),
+        max,
+      ),
+    BigInt(0),
+  );
+  return (
+    <article
+      className={cx(cardClass, '@container')}
+      data-cycle-chart={chart.key}
+    >
+      <h3 id={`${id}-title`} className="type-title-sm">
+        {chart.title}
+      </h3>
+      {chart.note}
+      <ChartTableSwitch
+        table={table}
+        action={t(table ? 'chart' : 'table')}
+        onChange={setTable}
+        controls={`${id}-data`}
+        label={t('viewName', {
+          action: t(table ? 'chart' : 'table'),
+          title: chart.title,
+        })}
+      />
+      <div id={`${id}-data`}>
+        {!table && (
+          <div data-cycle-marks>
+            {chart.monthly ? (
+              <>
+                <p className="type-caption">{t('millions')}</p>
+                <ul
+                  data-month-columns
+                  className="gap-space-2 hidden h-64 items-end @min-[480px]:flex"
+                >
+                  {chart.rows.map((row) => {
+                    const value = row.parts[0].value;
+                    const million = new Intl.NumberFormat(locale, {
+                      maximumFractionDigits: 3,
+                    }).format(Number(BigInt(value)) / 1e12);
+                    return (
+                      <li
+                        key={row.key}
+                        className="gap-space-2 flex h-full min-w-0 flex-1 flex-col items-center justify-end"
+                      >
+                        <span className="type-caption text-center wrap-anywhere tabular-nums">
+                          {t('millionValue', { value: million })}
+                        </span>
+                        <span
+                          aria-hidden="true"
+                          className="border-text-primary bg-action-primary w-full border"
+                          style={{
+                            height: `${maximum > 0 ? Number((BigInt(value) * BigInt(6500)) / maximum) / 100 : 0}%`,
+                          }}
+                        />
+                        <span className="type-caption text-center wrap-anywhere">
+                          {row.label}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <ul
+                  data-month-rows
+                  className="gap-space-3 flex flex-col @min-[480px]:hidden"
+                >
+                  {chart.rows.map((row) => (
+                    <li
+                      key={row.key}
+                      className="flex flex-wrap justify-between gap-2"
+                    >
+                      <span>{row.label}</span>
+                      <span className="tabular-nums">
+                        {format(row.parts[0].value)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : (
+              <div className="space-y-space-4">
+                {chart.rows.map((row) => (
+                  <div key={row.key} className="space-y-space-2">
+                    <p className="type-caption-strong">{row.label}</p>
+                    {row.parts.map((part) => (
+                      <BudgetBar
+                        key={part.key}
+                        parts={[part]}
+                        amount={chart.amount}
+                        maximum={maximum}
+                      />
+                    ))}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+        <div className={table ? 'min-w-0' : 'sr-only'}>
+          <table className="type-body-small w-full table-fixed border-collapse wrap-anywhere">
+            <caption className="sr-only">{chart.title}</caption>
+            <thead>
+              <tr>
+                <th scope="col" className="p-2 text-start">
+                  {t('item')}
+                </th>
+                <th scope="col" className="p-2 text-start">
+                  {t('measure')}
+                </th>
+                <th scope="col" className="p-2 text-end">
+                  {t(chart.amount ? 'amount' : 'count')}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {chart.rows.flatMap((row) =>
+                row.parts.map((part) => (
+                  <tr
+                    key={`${row.key}/${part.key}`}
+                    className="border-border-subtle border-t"
+                  >
+                    <th scope="row" className="p-2 text-start">
+                      {row.label}
+                    </th>
+                    <td className="p-2">{part.label}</td>
+                    <td className="p-2 text-end tabular-nums">
+                      {format(part.value)}
+                    </td>
+                  </tr>
+                )),
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <Sources rows={chart.rows} />
+    </article>
+  );
+}
+
+function SourceCards({
+  data,
+  groupName,
+  groupReports = [],
+}: Context & { data: CycleFiguresSeed }) {
+  const t = useCycleFiguresTranslations();
+  if (data.summary.group !== 'cardano-builder-dao') return null;
+  const metric = (summary: CycleFigures | null) =>
+    summary?.bySource.find((row) => row.metric === 'distributed_ada');
+  const round1 = metric(data.rounds[0] ?? null);
+  const round2 = metric(data.rounds[1] ?? null);
+  const first = round1?.primary;
+  const second = round2?.primary;
+  const combined =
+    first &&
+    second &&
+    first.state === 'measured' &&
+    second.state === 'measured' &&
+    first.source.readAt === second.source.readAt &&
+    'value' in first &&
+    'value' in second &&
+    typeof first.value === 'string' &&
+    typeof second.value === 'string'
+      ? {
+          ...first,
+          value: (BigInt(first.value) + BigInt(second.value)).toString(),
+        }
+      : undefined;
+  const toReport = (report: GroupReport): FigureSource => {
+    const raw =
+      typeof report.value === 'number' ? Math.round(report.value * 1e6) : null;
+    return {
+      id: `${report.url}/${report.metric}/${report.readAt}/${report.sourceName}/${report.value}`,
+      label: report.sourceName,
+      readAt: report.readAt,
+      value:
+        raw !== null && Number.isSafeInteger(raw) && raw >= 0
+          ? { kind: 'ada', lovelace: String(raw) }
+          : { kind: 'quote', text: String(report.value) },
+    };
+  };
+  return (
+    <section className="space-y-space-4">
+      <h3 className="type-title-sm">{t('roundSources')}</h3>
+      <FigureSourceGrid>
+        {(
+          [
+            { key: 'round1', comparison: round1, combined: false },
+            { key: 'round2', comparison: round2, combined: false },
+            { key: 'both', comparison: undefined, combined: true },
+          ] as const
+        ).map(({ key, comparison, combined: both }) => {
+          const primary = both ? combined : comparison?.primary;
+          const chain =
+            primary &&
+            primary.state === 'measured' &&
+            'value' in primary &&
+            typeof primary.value === 'string'
+              ? {
+                  id: 'chain',
+                  readAt: primary.source.readAt,
+                  value: { kind: 'ada' as const, lovelace: primary.value },
+                }
+              : undefined;
+          const reports: FigureSource[] = both
+            ? groupReports
+                .filter(
+                  (report) =>
+                    ['distributed', 'projects'].includes(report.metric) &&
+                    report.mark === 'reported',
+                )
+                .map(toReport)
+            : (comparison?.reports ?? []).map(({ figure }) =>
+                toReport({
+                  metric: comparison!.metric,
+                  value: figure.value,
+                  sourceName: figure.source.name,
+                  url: figure.source.url,
+                  readAt: figure.source.readAt,
+                  mark: figure.state,
+                }),
+              );
+          return (
+            <article key={key} className={cardClass}>
+              <h4 className="type-title-sm">{t(key)}</h4>
+              {!chain && (
+                <p>
+                  {t(
+                    both &&
+                      first &&
+                      second &&
+                      first.source?.readAt !== second.source?.readAt
+                      ? 'aggregateDateMismatch'
+                      : 'sourceUnavailable',
+                  )}
+                </p>
+              )}
+              <FigureBySource
+                metric={t('distributed')}
+                groupName={groupName}
+                chain={chain}
+                groupReports
+                reports={reports}
+                showAgreement
+              />
+              {both && <p className="type-caption">{t('aggregateCoverage')}</p>}
+            </article>
+          );
+        })}
+      </FigureSourceGrid>
+    </section>
+  );
+}
+
+export function CycleFiguresCards({
+  data,
+  groupName,
+  steps = [],
+  groupReports,
+}: Context & { data: CycleFiguresSeed }) {
+  const t = useCycleFiguresTranslations();
+  const [expanded, setExpanded] = useState(false);
+  const mobile = useSyncExternalStore(subscribe, mobileSnapshot, serverMobile);
+  const series = data.summary.series;
+  const charts: Chart[] = [];
+  const part = (
+    key: string,
+    value: string | number,
+    label: string,
+    styleIndex = 0,
+  ): BudgetBarPart => ({ key, value, label, styleIndex });
+  // The on-chain split is already summary card 1; do not repeat it below.
+  if (series.steps?.length)
+    charts.push({
+      key: 'steps',
+      title: t('steps'),
+      rows: series.steps.map((step) => ({
+        key: step.key,
+        label:
+          steps.find((s) => s.key === step.key)?.label ??
+          t('stepFallback', { step: step.key }),
+        source: step.count,
+        parts: [
+          part(
+            step.key,
+            step.count.value,
+            steps.find((s) => s.key === step.key)?.label ?? step.key,
+          ),
+        ],
+      })),
+    });
+  if (series.awardedAndDistributed?.length)
+    charts.push({
+      key: 'awarded',
+      title: t('awarded'),
+      amount: true,
+      rows: series.awardedAndDistributed.map((round) => ({
+        key: round.round,
+        label: round.round,
+        source: round.amounts,
+        parts: [
+          part('awarded', round.amounts.value.awarded, t('awardedLabel')),
+          part(
+            'distributed',
+            round.amounts.value.distributed,
+            t('distributed'),
+            1,
+          ),
+        ],
+      })),
+    });
+  if (series.withdrawalsByMonth?.value.length)
+    charts.push({
+      key: 'monthly',
+      title: t('monthly'),
+      amount: true,
+      monthly: true,
+      rows: series.withdrawalsByMonth.value.map((month) => ({
+        key: month.month,
+        label: month.month,
+        source: series.withdrawalsByMonth!,
+        parts: [part('amount', month.amount, t('amount'))],
+      })),
+    });
+  if (series.returnedToTreasury)
+    charts.push({
+      key: 'returned',
+      title: t('returned'),
+      amount: true,
+      note: (
+        <p className="type-body-small">
+          {series.returnedToTreasury.value.scanned}
+        </p>
+      ),
+      rows: [
+        {
+          key: 'returned',
+          label: t('returnedLabel'),
+          source: series.returnedToTreasury,
+          parts: [
+            part(
+              'returned',
+              series.returnedToTreasury.value.amount,
+              t('returnedLabel'),
+            ),
+          ],
+        },
+      ],
+    });
+  if (series.byScope?.value.length)
+    charts.push({
+      key: 'scope',
+      title: t('scope'),
+      amount: true,
+      rows: series.byScope.value.map((scope) => ({
+        key: scope.label,
+        label: scope.label,
+        source: series.byScope!,
+        parts: [
+          part('awarded', scope.awarded, t('awardedLabel')),
+          part('returned', scope.returned, t('returnedLabel'), 1),
+        ],
+      })),
+    });
+  if (series.releases?.value.length)
+    charts.push({
+      key: 'releases',
+      title: t('releases'),
+      amount: true,
+      rows: series.releases.value.map((release) => ({
+        key: release.label,
+        label: release.label,
+        source: series.releases!,
+        parts: [
+          part(
+            'amount',
+            release.amount,
+            t(release.withdrawn ? 'paid' : 'notWithdrawn'),
+            release.withdrawn ? 0 : 1,
+          ),
+        ],
+      })),
+    });
+  if (series.plannedSplit?.value.length)
+    charts.push({
+      key: 'planned',
+      title: t('planned'),
+      amount: true,
+      note: (
+        <p className="type-body-small font-bold">{t('actualUnpublished')}</p>
+      ),
+      rows: series.plannedSplit.value.map((scope) => ({
+        key: scope.label,
+        label: scope.label,
+        source: series.plannedSplit!,
+        parts: [part('amount', scope.amount, t('reported'), 1)],
+      })),
+    });
+  if (!charts.length && data.summary.group !== 'cardano-builder-dao')
+    return null;
+  return (
+    <section
+      aria-label={t('title')}
+      className="space-y-space-4"
+      data-cycle-figures
+    >
+      <h2 className="type-title-md">{t('title')}</h2>
+      <Collapsible open={!mobile || expanded} onOpenChange={setExpanded}>
+        <CollapsibleTrigger
+          className={cx(
+            outlinedControl,
+            'rounded-pill px-space-4 min-h-11 md:hidden',
+          )}
+        >
+          {t(expanded ? 'hide' : 'show')}
+        </CollapsibleTrigger>
+        <CollapsiblePanel keepMounted className="space-y-space-5">
+          <p className="type-body-small">{t('wholeCycle')}</p>
+          <div className="gap-space-5 grid grid-cols-1 lg:grid-cols-2">
+            {charts.map((chart) => (
+              <FigureChart key={chart.key} chart={chart} />
+            ))}
+          </div>
+          <SourceCards
+            data={data}
+            groupName={groupName}
+            groupReports={groupReports}
+          />
+        </CollapsiblePanel>
+      </Collapsible>
+    </section>
+  );
+}
+
+export function CycleFiguresRegion({
+  group,
+  cycle,
+  seed,
+  ...context
+}: Context & { group?: string; cycle?: string; seed?: CycleFiguresSeed }) {
+  const t = useCycleFiguresTranslations();
+  const query = useQuery({
+    queryKey: ['cycle-figures', group, cycle],
+    enabled: Boolean(group && cycle),
+    queryFn: ({ signal }) =>
+      readCycleFigures(
+        group!,
+        cycle!,
+        async (path) => (await axiosInstance.get(`/${path}`, { signal })).data,
+      ),
+    initialData:
+      seed && seed.summary.group === group && seed.summary.cycle === cycle
+        ? seed
+        : undefined,
+    retry: false,
+    staleTime: 60_000,
+    refetchOnWindowFocus: false,
+  });
+  if (!group || !cycle) return null;
+  if (query.isError)
+    return (
+      <div>
+        <p>{t('failed')}</p>
+        <Button variant="secondary" onClick={() => query.refetch()}>
+          {t('retry')}
+        </Button>
+      </div>
+    );
+  if (!query.data) return <p aria-live="polite">{t('loading')}</p>;
+  return (
+    <>
+      <CycleFiguresCards
+        key={`${group}/${cycle}`}
+        {...context}
+        data={query.data}
+      />
+      {query.data.rounds.some((round) => round === null) && (
+        <Button variant="secondary" onClick={() => query.refetch()}>
+          {t('retry')}
+        </Button>
+      )}
+    </>
+  );
+}

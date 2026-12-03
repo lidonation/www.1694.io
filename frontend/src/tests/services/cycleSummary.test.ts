@@ -41,3 +41,10 @@ test('anonymous frame parsing retains the funding model and own step labels need
     catalogue.cycles[0].steps.map(({ key, label }) => ({ key, label })),
   );
 });
+
+test('accepts the real API date-only source stamps', () => {
+  const data = structuredClone(closed);
+  if ('value' in data.cards.returnedToTreasury)
+    data.cards.returnedToTreasury.source.readAt = '2026-11-19';
+  expect(parseCycleSummary(data).cards).toEqual(data.cards);
+});

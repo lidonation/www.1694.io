@@ -51,6 +51,18 @@ export const fundingGroupSchema = z.object({
   ),
   mechanism: z.object({ kind: text }),
   sources: z.array(source),
+  reportedFigures: z
+    .array(
+      z.object({
+        metric: text,
+        value: z.union([z.string(), z.number().nonnegative().finite()]),
+        sourceName: text,
+        url: http,
+        readAt: z.iso.date(),
+        mark: text,
+      }),
+    )
+    .optional(),
 });
 export const fundingCycleSchema = z.object({
   group: fundingGroupSchema.omit({ cycles: true, defaultCycle: true }),

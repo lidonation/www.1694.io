@@ -8,6 +8,7 @@ import { fundingCycleQuery } from '@/hooks/useFundingCycle';
 import { adaValue, lovelaceAdaValue } from '@/lib/valueFormatters';
 import { DateValue } from '@/components/formatting/Values';
 import { Skeleton } from '@/components/ui/LoadingPlaceholder';
+import { BudgetBar } from './BudgetBar';
 import { FigureBySource } from './FigureBySource';
 import { FigureStub } from './FigureStub';
 import type { BudgetFigureValue, FigureSource } from './figures.types';
@@ -40,41 +41,6 @@ type Card = {
   amount?: boolean;
   failed?: boolean;
 };
-// Ordered non-colour patterns shared by a bar part and its legend swatch:
-// solid, diagonal, dotted, vertical and horizontal fills, each with an outline.
-const patterns = [
-  { className: 'bg-action-primary border-action-primary' },
-  {
-    className: 'border-action-primary bg-transparent border-dashed',
-    style: {
-      backgroundImage:
-        'repeating-linear-gradient(45deg, transparent 0 3px, currentColor 3px 4px)',
-    },
-  },
-  {
-    className: 'bg-border-control border-text-secondary',
-    style: {
-      backgroundImage: 'radial-gradient(currentColor 1px, transparent 1px)',
-      backgroundSize: '4px 4px',
-    },
-  },
-  {
-    className: 'border-text-primary bg-transparent border-dotted',
-    style: {
-      backgroundImage:
-        'repeating-linear-gradient(90deg, transparent 0 3px, currentColor 3px 4px)',
-    },
-  },
-  {
-    className: 'bg-border-subtle border-text-primary',
-    style: {
-      backgroundImage:
-        'repeating-linear-gradient(0deg, transparent 0 3px, currentColor 3px 4px)',
-    },
-  },
-];
-const pattern = (index: number) => patterns[index % patterns.length];
-
 // Spec 09: Cardano Builder DAO's award and distribution cards name the round.
 const ROUND_LABELLED_GROUPS = new Set(['cardano-builder-dao']);
 
@@ -180,50 +146,11 @@ function SummaryFigure({
 
 function SummaryBar({ parts, amount }: { parts: Part[]; amount?: boolean }) {
   const t = useSummaryTranslations();
-  const locale = useLocale();
-  const total = parts.reduce(
-    (sum, part) => sum + BigInt(part.value),
-    BigInt(0),
-  );
-  const text = (value: string | number) =>
-    amount
-      ? adaValue(lovelaceAdaValue(value), locale, 'full', 'signing')
-      : new Intl.NumberFormat(locale).format(Number(value));
   return (
-    <div className="gap-space-2 flex min-w-0 flex-col">
-      {total > BigInt(0) && (
-        <div
-          aria-hidden="true"
-          className="border-border-control flex h-3 overflow-hidden rounded-sm border"
-        >
-          {parts.map((part, index) => (
-            <span
-              key={part.key}
-              data-bar-part={part.key}
-              className={`h-full border ${pattern(index).className}`}
-              style={{
-                ...pattern(index).style,
-                width: `${Number((BigInt(part.value) * BigInt(10000)) / total) / 100}%`,
-              }}
-            />
-          ))}
-        </div>
-      )}
-      <ul className="gap-space-2 type-caption flex flex-col">
-        {parts.map((part, index) => (
-          <li key={part.key} className="gap-space-2 flex items-start">
-            <span
-              aria-hidden="true"
-              className={`mt-1 h-3 w-3 shrink-0 border ${pattern(index).className}`}
-              style={pattern(index).style}
-            />
-            <span>
-              {t(part.key)}: {text(part.value)}
-            </span>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <BudgetBar
+      parts={parts.map((part) => ({ ...part, label: t(part.key) }))}
+      amount={amount}
+    />
   );
 }
 

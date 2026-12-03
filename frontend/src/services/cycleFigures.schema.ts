@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { CycleSummaryBase } from './cycleSummary.types';
 
 const amount = z.string().regex(/^\d+$/);
 const count = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
@@ -22,7 +23,7 @@ const returns = z.object({
     z.object({ txId: z.string(), date: z.string(), amount }),
   ),
 });
-export const cycleFiguresSchema = z.object({
+const schema = z.object({
   group: z.string().min(1),
   cycle: z.string().min(1),
   series: z.object({
@@ -86,7 +87,8 @@ export const cycleFiguresSchema = z.object({
     }),
   ),
 });
-export type CycleFigures = z.infer<typeof cycleFiguresSchema>;
+export type CycleFigures = CycleSummaryBase;
+export const cycleFiguresSchema = schema as z.ZodType<CycleFigures>;
 export type CycleFiguresSeed = {
   summary: CycleFigures;
   rounds: (CycleFigures | null)[];
