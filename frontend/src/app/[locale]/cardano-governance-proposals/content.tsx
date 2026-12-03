@@ -160,7 +160,7 @@ function ProposalsPage({ seed }: { seed?: ProposalFrameSeed } = {}) {
     hasAwardReports: false,
     programmeRecord: null,
   };
-  const programme = result?.group === 'alphagrowth';
+  const programme = cardContext.mechanism === 'operating-group';
   const page = result?.current_page ?? 1;
   return (
     <div className="base_container text-text-primary gap-space-5 py-space-6 flex min-h-screen flex-col">
@@ -312,7 +312,6 @@ function ProposalsPage({ seed }: { seed?: ProposalFrameSeed } = {}) {
             <section aria-label={cardT('records')}>
               <h2 className="sr-only">{cardT('records')}</h2>
               <ProposalCardList
-                group={result.group}
                 proposals={result.data}
                 context={cardContext}
                 renderCard={(proposal) => (

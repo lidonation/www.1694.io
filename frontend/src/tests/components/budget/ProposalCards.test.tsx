@@ -1,5 +1,5 @@
 import { screen, within } from '@testing-library/react';
-import { expect, test, vi } from 'vitest';
+import { afterEach, expect, test, vi } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { CycleProposalCard } from '@/components/molecules/CycleProposalCard';
 import { ProposalCardList } from '@/components/budget/ProposalCardList';
@@ -10,8 +10,8 @@ import type {
   CardPoll,
 } from '@/services/requests/getActionsProposals';
 import { renderUi, expectNoAxeViolations } from '../ui/helpers';
+import cardMessages from '../../../../messages/proposal-cards.en.json';
 import { updatePreferences, resetPreferences } from '@/lib/preferences/store';
-import { afterEach } from 'vitest';
 
 vi.mock('next/navigation', async (original) => ({
   ...(await original<object>()),
@@ -190,7 +190,7 @@ test('poll uses both API shares unchanged, never 100 minus yes; pending suppress
   expect(screen.getByText('8 DReps responded')).toBeVisible();
   expect(screen.queryByText(/81.25/)).toBeNull();
 });
-test.each(['dao-member-vote', 'committee', 'operating-group'])(
+test.each(['dao-member-vote', 'committee', 'operating-group'] as const)(
   'mechanism %s excludes poll even if a result is supplied',
   (mechanism) => {
     card(row, { ...context, mechanism });
@@ -251,7 +251,7 @@ test('DAO list explanation and source figures react to award report presence', (
     group: 'cardano-builder-dao',
     action: null,
   };
-  const scope = {
+  const scope: ProposalCardContext = {
     ...context,
     groupName: 'Cardano Builder DAO',
     mechanism: 'dao-member-vote',
@@ -298,7 +298,6 @@ test('AlphaGrowth is one programme panel with stub and programme record, never a
           url: 'https://alphagrowth.io/cardano-prime/',
         },
       }}
-      group="alphagrowth"
     />,
   );
   expect(
@@ -310,6 +309,39 @@ test('AlphaGrowth is one programme panel with stub and programme record, never a
   );
   expect(container.querySelector('ul')).toBeNull();
   expect(screen.getAllByRole('article')).toHaveLength(1);
+});
+test('the programme panel follows the registry mechanism and group name, not a slug', () => {
+  renderUi(
+    <ProposalCardList
+      proposals={[]}
+      context={{
+        ...context,
+        groupName: 'Renamed operating group',
+        mechanism: 'operating-group',
+      }}
+    />,
+  );
+  expect(
+    screen.getByText('Renamed operating group has published no awards.'),
+  ).toBeVisible();
+  expect(screen.getByText('Programme record not imported.')).toBeVisible();
+});
+test('award recipient and distribution sentences are whole translated messages', () => {
+  card(
+    {
+      ...row,
+      kind: 'award',
+      action: null,
+      recipientAddress: 'addr1' + 'x'.repeat(90),
+      distributionDate: '2025-09-29',
+    },
+    { ...context, mechanism: 'dao-member-vote' },
+  );
+  expect(screen.getByText(/^Recipient: addr1x{9}…x{8}$/)).toBeVisible();
+  const sentence = screen.getByText(/^Paid in the Round 1 transaction,/);
+  expect(sentence.textContent).toMatch(/2025.*\.$/);
+  expect(cardMessages.distribution).toMatch(/<date><\/date>\.$/);
+  expect(cardMessages.actionInternal).toContain('{type}');
 });
 test('every message file avoids board-only research wording', () => {
   for (const name of readdirSync('messages').filter((name) =>

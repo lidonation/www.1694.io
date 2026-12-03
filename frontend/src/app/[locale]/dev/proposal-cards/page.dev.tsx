@@ -177,7 +177,6 @@ export default function ProposalCardsVerification() {
             />
           </div>
           <ProposalCardList
-            group="alphagrowth"
             proposals={[]}
             context={{
               ...context,

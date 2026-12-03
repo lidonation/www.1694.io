@@ -179,7 +179,6 @@ describe('#370 group/cycle lists', () => {
     };
     const filtered = await service.findAll({ search: 'no match' });
     expect(filtered.cardContext.hasAwardReports).toBe(true);
-    group.slug = 'alphagrowth';
     group.mechanism = {
       ...group.mechanism,
       kind: 'operating-group',
@@ -190,7 +189,7 @@ describe('#370 group/cycle lists', () => {
         },
       ],
     };
-    const programme = await service.findAll({ group: 'alphagrowth' });
+    const programme = await service.findAll({});
     expect(programme.cardContext.programmeRecord).toEqual(
       group.mechanism.recordedAt[0],
     );

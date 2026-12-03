@@ -91,3 +91,8 @@ export function adaSourceValue(value: number): NumericFigure {
     lovelace: ((BigInt(digits) + divisor / BigInt(2)) / divisor).toString(),
   };
 }
+
+/** Maps an absent figure's availability to the FigureStub state. */
+export function missingFigureState(availability: string) {
+  return availability === 'not published' ? 'not-published' : 'not-imported';
+}

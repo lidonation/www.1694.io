@@ -12,22 +12,22 @@ import { useProposalCardTranslations } from './useProposalCardTranslations';
 export function ProposalCardList({
   proposals,
   context,
-  group,
   renderCard,
 }: {
   proposals: CycleProposal[];
   context: ProposalCardContext;
-  group?: string;
   renderCard?: (proposal: CycleProposal) => ReactNode;
 }) {
   const t = useProposalCardTranslations();
-  if (group === 'alphagrowth' || proposals[0]?.group === 'alphagrowth')
+  if (context.mechanism === 'operating-group')
     return (
       <article
         aria-label={t('programme')}
         className="border-border-subtle bg-surface-raised rounded-medium p-space-5 gap-space-4 flex min-w-0 flex-col items-start border"
       >
-        <h3 className="type-title-sm">{t('noAlphaAwards')}</h3>
+        <h3 className="type-title-sm">
+          {t('noProgrammeAwards', { group: context.groupName })}
+        </h3>
         <FigureStub metric={t('awarded')} state="not-published" />
         {context.programmeRecord ? (
           <Link external href={context.programmeRecord.url}>

@@ -206,7 +206,7 @@ export class CycleProposalsService {
           ),
         ),
         programmeRecord:
-          scope.group.slug === 'alphagrowth'
+          scope.group.mechanism.kind === 'operating-group'
             ? (scope.group.mechanism.recordedAt[0] ?? null)
             : null,
       },

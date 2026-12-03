@@ -11,7 +11,8 @@ project-specific overrides were found in this isolated checkout.
 ## Locked presentation contract
 
 The list supplies `cardContext` with mechanism and cycle state from the selected
-registry record, not from a guessed group slug. The row supplies its status words,
+registry record, not from a guessed group slug. The programme panel and its record
+link follow the `operating-group` mechanism; no component compares group slugs. The row supplies its status words,
 figures and optional per-award source figures, distribution date and recipient name.
 Missing imported dates/names remain missing; historical data is not backfilled.
 `CardPoll` takes both shares from the existing authoritative tally API; never derive
@@ -27,7 +28,8 @@ The response state is not stored separately from that tally.
 - R4: DRep-mechanism-only poll; API shares, responses/open/own response; closed pending hides shares.
 - R5: whole-card native navigation with independent links and no nested anchors.
 - R6: award address/name/date/transaction and conditional per-source figures/list explanation.
-- R7: AlphaGrowth is one programme panel with unpublished stub and programme record link.
+- R7: an `operating-group` mechanism (today only AlphaGrowth) is one programme panel,
+  named from the group, with unpublished stub and programme record link.
 - R8: English messages, shared components/tokens, accessible names, reflow and themes.
 
 Slices: contract; API context and card forms; poll connection and list integration;
@@ -105,19 +107,19 @@ numeric API. Existing money, source-label, theme, shell and translation guards p
 
 ## Final acceptance evidence
 
-Final local frontend unit suite: 3,199 tests /337 files, zero skipped or failed.
-Backend unit/SQL: 1,454 tests /148 files, all SQL URL gates enabled on disposable
-PostgreSQL 17. Full backend HTTP/e2e:104 tests, serialized because the real app
-migrates its database. Queue unit/SQL:285 tests, including the action-vote SQL
-gate. All pass. Node26.13.1 and pnpm12.21.0, four workers except serialized e2e.
+Final local frontend unit suite: 3,199 tests / 337 files, zero skipped or failed.
+Backend unit/SQL: 1,454 tests / 148 files, all SQL URL gates enabled on disposable
+PostgreSQL 17. Full backend HTTP/e2e: 104 tests, serialized because the real app
+migrates its database. Queue unit/SQL: 285 tests, including the action-vote SQL
+gate. All pass. Node 26.13.1 and pnpm 12.21.0, four workers except serialized e2e.
 Frontend full lint/types, formatting, production build and icon bundle pass;
 backend and queue lint/types/build pass, with existing warnings, not errors.
 No rule/test/timeout was relaxed. The mechanism-guard mutation was caught by
-three retained tests and restored. Browser8/8 exits0 after fixture warmup.
+three retained tests and restored. Browser 8/8 exits 0 after fixture warmup.
 
 Final inline review covers every source, contract, test, fixture, runner and
-repo-document change. OCR delegation1.13.13 supplies review rules; excluded
-unit tests are still reviewed manually. GraphNexus cannot see this isolated
+repo-document change. OCR delegation 1.13.13 supplies review rules; excluded
+unit tests are still reviewed manually. GitNexus cannot see this isolated
 checkout, so no successful local graph check is claimed. Direct caller searches
 and complete git diff review supplement it. No critical/minor/reuse finding
 remains in the implementation. Remote CI is not checked or watched. No merge,

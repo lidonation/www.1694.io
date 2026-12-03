@@ -18,14 +18,15 @@ import { useExternalLinks } from '@/hooks/useExternalLinks';
 import { Link } from '@/components/ui/Link';
 import { Badge } from '@/components/ui/Badge';
 import { AdaAmount, DateValue } from '@/components/formatting/Values';
-import { adaSourceValue } from '@/components/budget/figureValues';
+import {
+  adaSourceValue,
+  missingFigureState,
+} from '@/components/budget/figureValues';
 import { FigureStub } from '@/components/budget/FigureStub';
 import { FigureBySource } from '@/components/budget/FigureBySource';
 import { useProposalCardTranslations } from '@/components/budget/useProposalCardTranslations';
 
 function Amount({ label, figure }: { label: string; figure: ProposalFigure }) {
-  const missingState =
-    figure.availability === 'not published' ? 'not-published' : 'not-imported';
   return 'value' in figure ? (
     <div>
       <dt className="type-label text-text-secondary">{label}</dt>
@@ -37,7 +38,10 @@ function Amount({ label, figure }: { label: string; figure: ProposalFigure }) {
     <div>
       <dt className="type-label text-text-secondary">{label}</dt>
       <dd>
-        <FigureStub metric={label} state={missingState} />
+        <FigureStub
+          metric={label}
+          state={missingFigureState(figure.availability)}
+        />
       </dd>
     </div>
   );
@@ -91,10 +95,12 @@ function OnChainLine({
   let content: ReactNode;
   if (action) {
     const handoff = governance(action.id, { single: true })[0];
-    const line = `${t('onChain')} · ${action.type}`;
     const label = handoff?.external
-      ? t('actionExternal', { line, destination: handoff.destination })
-      : t('actionInternal', { line, status: action.status });
+      ? t('actionExternal', {
+          type: action.type,
+          destination: handoff.destination,
+        })
+      : t('actionInternal', { type: action.type, status: action.status });
     content = (
       <>
         <span className="gap-space-2 flex items-center">
@@ -111,14 +117,18 @@ function OnChainLine({
           )}
         </span>
         <p>
-          {action.shortId} ·{' '}
-          {action.drepYesShare === null
-            ? t('drepUnknown')
-            : t('drepYes', { share: action.drepYesShare })}
+          {t('actionIdentity', {
+            shortId: action.shortId,
+            drepShare:
+              action.drepYesShare === null
+                ? t('drepUnknown')
+                : t('drepYes', { share: action.drepYesShare }),
+          })}
         </p>
       </>
     );
   } else if (proposal.kind === 'award') {
+    const distributionDate = proposal.distributionDate;
     content = (
       <>
         <p className="gap-space-2 flex items-start">
@@ -131,16 +141,12 @@ function OnChainLine({
           {t('lumpSum')}
         </p>
         <p>
-          {proposal.distributionDate ? (
-            <>
-              {t('distribution', {
+          {distributionDate
+            ? t.rich('distribution', {
                 cycle: context.cycleLabel ?? proposal.cycle,
-              })}{' '}
-              <DateValue value={proposal.distributionDate} />.
-            </>
-          ) : (
-            t('distributionUnknown')
-          )}
+                date: () => <DateValue value={distributionDate} />,
+              })
+            : t('distributionUnknown')}
         </p>
         {proposal.distributionTransaction && (
           <ExplorerLink
@@ -209,11 +215,15 @@ function Poll({
   const finalPending =
     poll.state === 'pending' ||
     (context.cycleState === 'closed' && poll.state === 'live');
-  const held =
+  const { yesShare, noShare } = poll;
+  const shares =
     poll.state !== 'unavailable' &&
     !finalPending &&
-    poll.yesShare !== null &&
-    poll.noShare !== null;
+    yesShare !== null &&
+    noShare !== null
+      ? { yes: yesShare, no: noShare }
+      : null;
+  const held = shares !== null;
   let responseLabel: 'notResponded' | 'respondedYes' | 'respondedNo' =
     'notResponded';
   if (poll.ownResponse === 'yes') responseLabel = 'respondedYes';
@@ -225,7 +235,7 @@ function Poll({
       className="gap-space-2 flex flex-col"
     >
       {finalPending ? <p>{t('pending')}</p> : null}
-      {held ? (
+      {shares ? (
         <>
           <svg
             viewBox="0 0 100 4"
@@ -236,21 +246,21 @@ function Poll({
             <rect
               x="0"
               y="0"
-              width={poll.yesShare!}
+              width={shares.yes}
               height="4"
               className="fill-action-primary"
             />
             <rect
-              x={poll.yesShare!}
+              x={shares.yes}
               y="0"
-              width={poll.noShare!}
+              width={shares.no}
               height="4"
               className="fill-text-secondary"
             />
           </svg>
           <p className="gap-space-3 flex flex-wrap justify-between">
-            <span>{t('yes', { share: poll.yesShare! })}</span>
-            <span>{t('no', { share: poll.noShare! })}</span>
+            <span>{t('yes', { share: shares.yes })}</span>
+            <span>{t('no', { share: shares.no })}</span>
           </p>
         </>
       ) : null}
@@ -290,7 +300,7 @@ function AwardBody({
     <>
       {address && (
         <p className="type-body-small" title={address}>
-          {t('recipient')}: <span>{shortAddress}</span>
+          {t('recipientAddress', { address: shortAddress })}
         </p>
       )}
       {recipientName}
