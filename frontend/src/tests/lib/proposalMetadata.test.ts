@@ -1,3 +1,4 @@
+import { cycleProposalListSchema } from '@/lib/cycleProposalList';
 import { expect, test } from 'vitest';
 import {
   proposalListMetadata,
@@ -75,4 +76,30 @@ test('detail canonical collapses numeric aliases and never indexes a non-numeric
     index: true,
     follow: true,
   });
+});
+
+test('a record-defined filter outside the built-in keys is never implicitly indexable', () => {
+  expect(proposalListMetadata('en', { track: 'Core' }).robots).toEqual({
+    index: false,
+    follow: true,
+  });
+});
+
+test('a resolved last-page clamp is also reflected in the server canonical', async () => {
+  const { default: fixture } =
+    await import('../../../cypress/fixtures/cycle-proposal-list.json');
+  const meta = proposalListMetadata('en', { page: '999' }, {
+    ...fixture,
+    current_page: 4,
+  } as never);
+  expect(
+    new URL(String(meta.alternates?.canonical)).searchParams.get('page'),
+  ).toBe('4');
+});
+
+test('ad-click and campaign tags alone keep a page indexable', () => {
+  for (const key of ['gclid', 'fbclid', 'utm_campaign'])
+    expect(
+      proposalListMetadata('en', { page: '2', [key]: 'x' }).robots,
+    ).not.toEqual({ index: false, follow: true });
 });
