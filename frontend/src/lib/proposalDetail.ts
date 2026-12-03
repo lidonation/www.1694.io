@@ -141,6 +141,20 @@ export function publicAmount(value: unknown): number | undefined {
   const n = Number(value);
   return Number.isFinite(n) && n >= 0 ? n : undefined;
 }
+/**
+ * The numeric source-document ID behind a detail, for GovTool and poll reads.
+ * A document without its own ID belongs to the numeric route ID it was read
+ * from; record-only or non-numeric details have none.
+ */
+export function proposalSourceId(
+  detail: ProposalDetail | undefined,
+  routeId: string,
+): string | undefined {
+  const document = detail?.document;
+  if (!document) return undefined;
+  const id = document.id === undefined ? routeId : String(document.id);
+  return /^[1-9]\d{0,14}$/.test(id) ? id : undefined;
+}
 export function canonicalProposalId(id: string) {
   return /^\d+$/.test(id) ? id.replace(/^0+(?=\d)/, '') : id;
 }
@@ -153,3 +167,4 @@ export const catalystRecordSchema = z.object({
   funded_proposals: z.number().int().nonnegative(),
   completed_proposals: z.number().int().nonnegative(),
 });
+export type CatalystRecord = z.infer<typeof catalystRecordSchema>;

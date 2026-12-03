@@ -99,6 +99,37 @@ test('GovTool budget discussions use the configured network and exact proposal, 
   );
 });
 
+test('Catalyst Explorer search encodes the proposer as one query value', async () => {
+  const { catalystExplorerSearch } =
+    await import('@/lib/proposalDetailHandoff');
+  const url = new URL(catalystExplorerSearch('Ada & friends?x=1'));
+  expect(url.origin + url.pathname).toBe(
+    'https://www.lidonation.com/en/catalyst-explorer',
+  );
+  expect([...url.searchParams]).toEqual([['search', 'Ada & friends?x=1']]);
+});
+
+test('source IDs come from the document, else its numeric route, never a record-only detail', async () => {
+  const { proposalSourceId } = await import('@/lib/proposalDetail');
+  const document = { attributes: {} };
+  const detail = (id?: number | string) => ({
+    document: id === undefined ? document : { ...document, id },
+    record: null,
+    sourceFailed: false,
+  });
+  expect(proposalSourceId(detail(20), 'ignored')).toBe('20');
+  expect(proposalSourceId(detail(), '21')).toBe('21');
+  expect(proposalSourceId(detail(), 'a'.repeat(64) + '#0')).toBeUndefined();
+  expect(proposalSourceId(detail('0'), '21')).toBeUndefined();
+  expect(
+    proposalSourceId(
+      { document: null, record: null, sourceFailed: false },
+      '21',
+    ),
+  ).toBeUndefined();
+  expect(proposalSourceId(undefined, '21')).toBeUndefined();
+});
+
 test('only action presence crosses the frame boundary, not unrelated source fields', async () => {
   const { envelope } = await import('@/dev/fixtures/proposalDetail');
   const result = detailFromEnvelope({

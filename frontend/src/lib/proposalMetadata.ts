@@ -3,6 +3,7 @@ import {
   proposalTitle,
   type ProposalDetailResult,
 } from './proposalDetail';
+import english from '../../messages/proposal-detail.en.json';
 import type { CycleProposalList } from './cycleProposalList';
 import { correctedProposalAddress, proposalQuery } from './proposalScope';
 import type { Metadata } from 'next';
@@ -80,7 +81,7 @@ export function proposalDetailMetadata(
     title:
       result?.status === 'found'
         ? proposalTitle(result.value)
-        : 'Budget proposal',
+        : english.proposal,
     ...(result?.status === 'found'
       ? {
           description: [
