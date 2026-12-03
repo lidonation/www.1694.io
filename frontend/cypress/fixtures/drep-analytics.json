@@ -1,0 +1,2288 @@
+{
+  "period": {
+    "from": 599,
+    "to": 671
+  },
+  "chainEpoch": 671,
+  "votingPower": {
+    "source": "DRep epoch stake snapshots",
+    "status": "complete",
+    "onRecordFromEpoch": 508,
+    "latestEpoch": 671,
+    "updatedAt": "2026-12-03T08:00:00.000Z",
+    "points": [
+      {
+        "epoch": 599,
+        "delegatedToDReps": "4500000000000000",
+        "alwaysAbstain": "4000000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "8700000000000000"
+      },
+      {
+        "epoch": 600,
+        "delegatedToDReps": "4510000000000000",
+        "alwaysAbstain": "4005000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "8715000000000000"
+      },
+      {
+        "epoch": 601,
+        "delegatedToDReps": "4520000000000000",
+        "alwaysAbstain": "4010000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "8730000000000000"
+      },
+      {
+        "epoch": 602,
+        "delegatedToDReps": "4530000000000000",
+        "alwaysAbstain": "4015000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "8745000000000000"
+      },
+      {
+        "epoch": 603,
+        "delegatedToDReps": "4540000000000000",
+        "alwaysAbstain": "4020000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "8760000000000000"
+      },
+      {
+        "epoch": 604,
+        "delegatedToDReps": "4550000000000000",
+        "alwaysAbstain": "4025000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "8775000000000000"
+      },
+      {
+        "epoch": 605,
+        "delegatedToDReps": "4560000000000000",
+        "alwaysAbstain": "4030000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "8790000000000000"
+      },
+      {
+        "epoch": 606,
+        "delegatedToDReps": "4570000000000000",
+        "alwaysAbstain": "4035000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "8805000000000000"
+      },
+      {
+        "epoch": 607,
+        "delegatedToDReps": "4580000000000000",
+        "alwaysAbstain": "4040000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "8820000000000000"
+      },
+      {
+        "epoch": 608,
+        "delegatedToDReps": "4590000000000000",
+        "alwaysAbstain": "4045000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "8835000000000000"
+      },
+      {
+        "epoch": 609,
+        "delegatedToDReps": "4600000000000000",
+        "alwaysAbstain": "4050000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "8850000000000000"
+      },
+      {
+        "epoch": 610,
+        "delegatedToDReps": "4610000000000000",
+        "alwaysAbstain": "4055000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "8865000000000000"
+      },
+      {
+        "epoch": 611,
+        "delegatedToDReps": "4620000000000000",
+        "alwaysAbstain": "4060000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "8880000000000000"
+      },
+      {
+        "epoch": 612,
+        "delegatedToDReps": "4630000000000000",
+        "alwaysAbstain": "4065000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "8895000000000000"
+      },
+      {
+        "epoch": 613,
+        "delegatedToDReps": "4640000000000000",
+        "alwaysAbstain": "4070000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "8910000000000000"
+      },
+      {
+        "epoch": 614,
+        "delegatedToDReps": "4650000000000000",
+        "alwaysAbstain": "4075000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "8925000000000000"
+      },
+      {
+        "epoch": 615,
+        "delegatedToDReps": "4660000000000000",
+        "alwaysAbstain": "4080000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "8940000000000000"
+      },
+      {
+        "epoch": 616,
+        "delegatedToDReps": "4670000000000000",
+        "alwaysAbstain": "4085000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "8955000000000000"
+      },
+      {
+        "epoch": 617,
+        "delegatedToDReps": "4680000000000000",
+        "alwaysAbstain": "4090000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "8970000000000000"
+      },
+      {
+        "epoch": 618,
+        "delegatedToDReps": "4690000000000000",
+        "alwaysAbstain": "4095000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "8985000000000000"
+      },
+      {
+        "epoch": 619,
+        "delegatedToDReps": "4700000000000000",
+        "alwaysAbstain": "4100000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "9000000000000000"
+      },
+      {
+        "epoch": 620,
+        "delegatedToDReps": "4710000000000000",
+        "alwaysAbstain": "4105000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "9015000000000000"
+      },
+      {
+        "epoch": 621,
+        "delegatedToDReps": "4720000000000000",
+        "alwaysAbstain": "4110000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "9030000000000000"
+      },
+      {
+        "epoch": 622,
+        "delegatedToDReps": "4730000000000000",
+        "alwaysAbstain": "4115000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "9045000000000000"
+      },
+      {
+        "epoch": 623,
+        "delegatedToDReps": "4740000000000000",
+        "alwaysAbstain": "4120000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "9060000000000000"
+      },
+      {
+        "epoch": 624,
+        "delegatedToDReps": "4750000000000000",
+        "alwaysAbstain": "4125000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "9075000000000000"
+      },
+      {
+        "epoch": 625,
+        "delegatedToDReps": "4760000000000000",
+        "alwaysAbstain": "4130000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "9090000000000000"
+      },
+      {
+        "epoch": 626,
+        "delegatedToDReps": "4770000000000000",
+        "alwaysAbstain": "4135000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "9105000000000000"
+      },
+      {
+        "epoch": 627,
+        "delegatedToDReps": "4780000000000000",
+        "alwaysAbstain": "4140000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "9120000000000000"
+      },
+      {
+        "epoch": 628,
+        "delegatedToDReps": "4790000000000000",
+        "alwaysAbstain": "4145000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "9135000000000000"
+      },
+      {
+        "epoch": 629,
+        "delegatedToDReps": "4800000000000000",
+        "alwaysAbstain": "4150000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "9150000000000000"
+      },
+      {
+        "epoch": 630,
+        "delegatedToDReps": "4810000000000000",
+        "alwaysAbstain": "4155000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "9165000000000000"
+      },
+      {
+        "epoch": 631,
+        "delegatedToDReps": "4820000000000000",
+        "alwaysAbstain": "4160000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "9180000000000000"
+      },
+      {
+        "epoch": 632,
+        "delegatedToDReps": "4830000000000000",
+        "alwaysAbstain": "4165000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "9195000000000000"
+      },
+      {
+        "epoch": 633,
+        "delegatedToDReps": "4840000000000000",
+        "alwaysAbstain": "4170000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "9210000000000000"
+      },
+      {
+        "epoch": 634,
+        "delegatedToDReps": "4850000000000000",
+        "alwaysAbstain": "4175000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "9225000000000000"
+      },
+      {
+        "epoch": 635,
+        "delegatedToDReps": "4860000000000000",
+        "alwaysAbstain": "4180000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "9240000000000000"
+      },
+      {
+        "epoch": 636,
+        "delegatedToDReps": "4870000000000000",
+        "alwaysAbstain": "4185000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "9255000000000000"
+      },
+      {
+        "epoch": 637,
+        "delegatedToDReps": "4880000000000000",
+        "alwaysAbstain": "4190000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "9270000000000000"
+      },
+      {
+        "epoch": 638,
+        "delegatedToDReps": "4890000000000000",
+        "alwaysAbstain": "4195000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "9285000000000000"
+      },
+      {
+        "epoch": 639,
+        "delegatedToDReps": "4900000000000000",
+        "alwaysAbstain": "4200000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "9300000000000000"
+      },
+      {
+        "epoch": 640,
+        "delegatedToDReps": "4910000000000000",
+        "alwaysAbstain": "4205000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "9315000000000000"
+      },
+      {
+        "epoch": 641,
+        "delegatedToDReps": "4920000000000000",
+        "alwaysAbstain": "4210000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "9330000000000000"
+      },
+      {
+        "epoch": 642,
+        "delegatedToDReps": "4930000000000000",
+        "alwaysAbstain": "4215000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "9345000000000000"
+      },
+      {
+        "epoch": 643,
+        "delegatedToDReps": "4940000000000000",
+        "alwaysAbstain": "4220000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "9360000000000000"
+      },
+      {
+        "epoch": 644,
+        "delegatedToDReps": "4950000000000000",
+        "alwaysAbstain": "4225000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "9375000000000000"
+      },
+      {
+        "epoch": 645,
+        "delegatedToDReps": "4960000000000000",
+        "alwaysAbstain": "4230000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "9390000000000000"
+      },
+      {
+        "epoch": 646,
+        "delegatedToDReps": "4970000000000000",
+        "alwaysAbstain": "4235000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "9405000000000000"
+      },
+      {
+        "epoch": 647,
+        "delegatedToDReps": "4980000000000000",
+        "alwaysAbstain": "4240000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "9420000000000000"
+      },
+      {
+        "epoch": 648,
+        "delegatedToDReps": "4990000000000000",
+        "alwaysAbstain": "4245000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "9435000000000000"
+      },
+      {
+        "epoch": 649,
+        "delegatedToDReps": "5000000000000000",
+        "alwaysAbstain": "4250000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "9450000000000000"
+      },
+      {
+        "epoch": 650,
+        "delegatedToDReps": "5010000000000000",
+        "alwaysAbstain": "4255000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "9465000000000000"
+      },
+      {
+        "epoch": 651,
+        "delegatedToDReps": "5020000000000000",
+        "alwaysAbstain": "4260000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "9480000000000000"
+      },
+      {
+        "epoch": 652,
+        "delegatedToDReps": "5030000000000000",
+        "alwaysAbstain": "4265000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "9495000000000000"
+      },
+      {
+        "epoch": 653,
+        "delegatedToDReps": "5040000000000000",
+        "alwaysAbstain": "4270000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "9510000000000000"
+      },
+      {
+        "epoch": 654,
+        "delegatedToDReps": "5050000000000000",
+        "alwaysAbstain": "4275000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "9525000000000000"
+      },
+      {
+        "epoch": 655,
+        "delegatedToDReps": "5060000000000000",
+        "alwaysAbstain": "4280000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "9540000000000000"
+      },
+      {
+        "epoch": 656,
+        "delegatedToDReps": "5070000000000000",
+        "alwaysAbstain": "4285000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "9555000000000000"
+      },
+      {
+        "epoch": 657,
+        "delegatedToDReps": "5080000000000000",
+        "alwaysAbstain": "4290000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "9570000000000000"
+      },
+      {
+        "epoch": 658,
+        "delegatedToDReps": "5090000000000000",
+        "alwaysAbstain": "4295000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "9585000000000000"
+      },
+      {
+        "epoch": 659,
+        "delegatedToDReps": "5100000000000000",
+        "alwaysAbstain": "4300000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "9600000000000000"
+      },
+      {
+        "epoch": 660,
+        "delegatedToDReps": "5110000000000000",
+        "alwaysAbstain": "4305000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "9615000000000000"
+      },
+      {
+        "epoch": 661,
+        "delegatedToDReps": "5120000000000000",
+        "alwaysAbstain": "4310000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "9630000000000000"
+      },
+      {
+        "epoch": 662,
+        "delegatedToDReps": "5130000000000000",
+        "alwaysAbstain": "4315000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "9645000000000000"
+      },
+      {
+        "epoch": 663,
+        "delegatedToDReps": "5140000000000000",
+        "alwaysAbstain": "4320000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "9660000000000000"
+      },
+      {
+        "epoch": 664,
+        "delegatedToDReps": "5150000000000000",
+        "alwaysAbstain": "4325000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "9675000000000000"
+      },
+      {
+        "epoch": 665,
+        "delegatedToDReps": "5160000000000000",
+        "alwaysAbstain": "4330000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "9690000000000000"
+      },
+      {
+        "epoch": 666,
+        "delegatedToDReps": "5170000000000000",
+        "alwaysAbstain": "4335000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "9705000000000000"
+      },
+      {
+        "epoch": 667,
+        "delegatedToDReps": "5180000000000000",
+        "alwaysAbstain": "4340000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "9720000000000000"
+      },
+      {
+        "epoch": 668,
+        "delegatedToDReps": "5190000000000000",
+        "alwaysAbstain": "4345000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "9735000000000000"
+      },
+      {
+        "epoch": 669,
+        "delegatedToDReps": "5200000000000000",
+        "alwaysAbstain": "4350000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "9750000000000000"
+      },
+      {
+        "epoch": 670,
+        "delegatedToDReps": "5210000000000000",
+        "alwaysAbstain": "4355000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "9765000000000000"
+      },
+      {
+        "epoch": 671,
+        "delegatedToDReps": "5220000000000000",
+        "alwaysAbstain": "4360000000000000",
+        "alwaysNoConfidence": "200000000000000",
+        "total": "9780000000000000"
+      }
+    ]
+  },
+  "concentration": {
+    "source": "DRep epoch stake snapshots",
+    "status": "complete",
+    "onRecordFromEpoch": 508,
+    "latestEpoch": 671,
+    "updatedAt": "2026-12-03T08:00:00.000Z",
+    "points": [
+      {
+        "epoch": 599,
+        "top10": 38.4,
+        "top25": 56.2,
+        "top50": 71.6,
+        "top100": 86.9
+      },
+      {
+        "epoch": 600,
+        "top10": 38.379999999999995,
+        "top25": 56.18,
+        "top50": 71.58,
+        "top100": 86.88000000000001
+      },
+      {
+        "epoch": 601,
+        "top10": 38.36,
+        "top25": 56.160000000000004,
+        "top50": 71.55999999999999,
+        "top100": 86.86
+      },
+      {
+        "epoch": 602,
+        "top10": 38.339999999999996,
+        "top25": 56.14,
+        "top50": 71.53999999999999,
+        "top100": 86.84
+      },
+      {
+        "epoch": 603,
+        "top10": 38.32,
+        "top25": 56.120000000000005,
+        "top50": 71.52,
+        "top100": 86.82000000000001
+      },
+      {
+        "epoch": 604,
+        "top10": 38.3,
+        "top25": 56.1,
+        "top50": 71.5,
+        "top100": 86.80000000000001
+      },
+      {
+        "epoch": 605,
+        "top10": 38.28,
+        "top25": 56.080000000000005,
+        "top50": 71.47999999999999,
+        "top100": 86.78
+      },
+      {
+        "epoch": 606,
+        "top10": 38.26,
+        "top25": 56.06,
+        "top50": 71.46,
+        "top100": 86.76
+      },
+      {
+        "epoch": 607,
+        "top10": 38.24,
+        "top25": 56.040000000000006,
+        "top50": 71.44,
+        "top100": 86.74000000000001
+      },
+      {
+        "epoch": 608,
+        "top10": 38.22,
+        "top25": 56.02,
+        "top50": 71.41999999999999,
+        "top100": 86.72
+      },
+      {
+        "epoch": 609,
+        "top10": 38.199999999999996,
+        "top25": 56.0,
+        "top50": 71.39999999999999,
+        "top100": 86.7
+      },
+      {
+        "epoch": 610,
+        "top10": 38.18,
+        "top25": 55.980000000000004,
+        "top50": 71.38,
+        "top100": 86.68
+      },
+      {
+        "epoch": 611,
+        "top10": 38.16,
+        "top25": 55.96,
+        "top50": 71.36,
+        "top100": 86.66000000000001
+      },
+      {
+        "epoch": 612,
+        "top10": 38.14,
+        "top25": 55.940000000000005,
+        "top50": 71.33999999999999,
+        "top100": 86.64
+      },
+      {
+        "epoch": 613,
+        "top10": 38.12,
+        "top25": 55.92,
+        "top50": 71.32,
+        "top100": 86.62
+      },
+      {
+        "epoch": 614,
+        "top10": 38.1,
+        "top25": 55.900000000000006,
+        "top50": 71.3,
+        "top100": 86.60000000000001
+      },
+      {
+        "epoch": 615,
+        "top10": 38.08,
+        "top25": 55.88,
+        "top50": 71.28,
+        "top100": 86.58000000000001
+      },
+      {
+        "epoch": 616,
+        "top10": 38.059999999999995,
+        "top25": 55.86,
+        "top50": 71.25999999999999,
+        "top100": 86.56
+      },
+      {
+        "epoch": 617,
+        "top10": 38.04,
+        "top25": 55.84,
+        "top50": 71.24,
+        "top100": 86.54
+      },
+      {
+        "epoch": 618,
+        "top10": 38.019999999999996,
+        "top25": 55.82,
+        "top50": 71.22,
+        "top100": 86.52000000000001
+      },
+      {
+        "epoch": 619,
+        "top10": 38.0,
+        "top25": 55.800000000000004,
+        "top50": 71.19999999999999,
+        "top100": 86.5
+      },
+      {
+        "epoch": 620,
+        "top10": 37.98,
+        "top25": 55.78,
+        "top50": 71.17999999999999,
+        "top100": 86.48
+      },
+      {
+        "epoch": 621,
+        "top10": 37.96,
+        "top25": 55.760000000000005,
+        "top50": 71.16,
+        "top100": 86.46000000000001
+      },
+      {
+        "epoch": 622,
+        "top10": 37.94,
+        "top25": 55.74,
+        "top50": 71.14,
+        "top100": 86.44000000000001
+      },
+      {
+        "epoch": 623,
+        "top10": 37.92,
+        "top25": 55.720000000000006,
+        "top50": 71.11999999999999,
+        "top100": 86.42
+      },
+      {
+        "epoch": 624,
+        "top10": 37.9,
+        "top25": 55.7,
+        "top50": 71.1,
+        "top100": 86.4
+      },
+      {
+        "epoch": 625,
+        "top10": 37.879999999999995,
+        "top25": 55.68,
+        "top50": 71.08,
+        "top100": 86.38000000000001
+      },
+      {
+        "epoch": 626,
+        "top10": 37.86,
+        "top25": 55.660000000000004,
+        "top50": 71.05999999999999,
+        "top100": 86.36
+      },
+      {
+        "epoch": 627,
+        "top10": 37.839999999999996,
+        "top25": 55.64,
+        "top50": 71.03999999999999,
+        "top100": 86.34
+      },
+      {
+        "epoch": 628,
+        "top10": 37.82,
+        "top25": 55.620000000000005,
+        "top50": 71.02,
+        "top100": 86.32000000000001
+      },
+      {
+        "epoch": 629,
+        "top10": 37.8,
+        "top25": 55.6,
+        "top50": 71.0,
+        "top100": 86.30000000000001
+      },
+      {
+        "epoch": 630,
+        "top10": 37.78,
+        "top25": 55.580000000000005,
+        "top50": 70.97999999999999,
+        "top100": 86.28
+      },
+      {
+        "epoch": 631,
+        "top10": 37.76,
+        "top25": 55.56,
+        "top50": 70.96,
+        "top100": 86.26
+      },
+      {
+        "epoch": 632,
+        "top10": 37.74,
+        "top25": 55.540000000000006,
+        "top50": 70.94,
+        "top100": 86.24000000000001
+      },
+      {
+        "epoch": 633,
+        "top10": 37.72,
+        "top25": 55.52,
+        "top50": 70.91999999999999,
+        "top100": 86.22
+      },
+      {
+        "epoch": 634,
+        "top10": 37.699999999999996,
+        "top25": 55.5,
+        "top50": 70.89999999999999,
+        "top100": 86.2
+      },
+      {
+        "epoch": 635,
+        "top10": 37.68,
+        "top25": 55.480000000000004,
+        "top50": 70.88,
+        "top100": 86.18
+      },
+      {
+        "epoch": 636,
+        "top10": 37.66,
+        "top25": 55.46,
+        "top50": 70.86,
+        "top100": 86.16000000000001
+      },
+      {
+        "epoch": 637,
+        "top10": 37.64,
+        "top25": 55.440000000000005,
+        "top50": 70.83999999999999,
+        "top100": 86.14
+      },
+      {
+        "epoch": 638,
+        "top10": 37.62,
+        "top25": 55.42,
+        "top50": 70.82,
+        "top100": 86.12
+      },
+      {
+        "epoch": 639,
+        "top10": 37.6,
+        "top25": 55.400000000000006,
+        "top50": 70.8,
+        "top100": 86.10000000000001
+      },
+      {
+        "epoch": 640,
+        "top10": 37.58,
+        "top25": 55.38,
+        "top50": 70.78,
+        "top100": 86.08000000000001
+      },
+      {
+        "epoch": 641,
+        "top10": 37.559999999999995,
+        "top25": 55.36,
+        "top50": 70.75999999999999,
+        "top100": 86.06
+      },
+      {
+        "epoch": 642,
+        "top10": 37.54,
+        "top25": 55.34,
+        "top50": 70.74,
+        "top100": 86.04
+      },
+      {
+        "epoch": 643,
+        "top10": 37.519999999999996,
+        "top25": 55.32,
+        "top50": 70.72,
+        "top100": 86.02000000000001
+      },
+      {
+        "epoch": 644,
+        "top10": 37.5,
+        "top25": 55.300000000000004,
+        "top50": 70.69999999999999,
+        "top100": 86.0
+      },
+      {
+        "epoch": 645,
+        "top10": 37.48,
+        "top25": 55.28,
+        "top50": 70.67999999999999,
+        "top100": 85.98
+      },
+      {
+        "epoch": 646,
+        "top10": 37.46,
+        "top25": 55.260000000000005,
+        "top50": 70.66,
+        "top100": 85.96000000000001
+      },
+      {
+        "epoch": 647,
+        "top10": 37.44,
+        "top25": 55.24,
+        "top50": 70.64,
+        "top100": 85.94000000000001
+      },
+      {
+        "epoch": 648,
+        "top10": 37.42,
+        "top25": 55.220000000000006,
+        "top50": 70.61999999999999,
+        "top100": 85.92
+      },
+      {
+        "epoch": 649,
+        "top10": 37.4,
+        "top25": 55.2,
+        "top50": 70.6,
+        "top100": 85.9
+      },
+      {
+        "epoch": 650,
+        "top10": 37.379999999999995,
+        "top25": 55.18,
+        "top50": 70.58,
+        "top100": 85.88000000000001
+      },
+      {
+        "epoch": 651,
+        "top10": 37.36,
+        "top25": 55.160000000000004,
+        "top50": 70.55999999999999,
+        "top100": 85.86
+      },
+      {
+        "epoch": 652,
+        "top10": 37.339999999999996,
+        "top25": 55.14,
+        "top50": 70.53999999999999,
+        "top100": 85.84
+      },
+      {
+        "epoch": 653,
+        "top10": 37.32,
+        "top25": 55.120000000000005,
+        "top50": 70.52,
+        "top100": 85.82000000000001
+      },
+      {
+        "epoch": 654,
+        "top10": 37.3,
+        "top25": 55.1,
+        "top50": 70.5,
+        "top100": 85.80000000000001
+      },
+      {
+        "epoch": 655,
+        "top10": 37.28,
+        "top25": 55.080000000000005,
+        "top50": 70.47999999999999,
+        "top100": 85.78
+      },
+      {
+        "epoch": 656,
+        "top10": 37.26,
+        "top25": 55.06,
+        "top50": 70.46,
+        "top100": 85.76
+      },
+      {
+        "epoch": 657,
+        "top10": 37.24,
+        "top25": 55.040000000000006,
+        "top50": 70.44,
+        "top100": 85.74000000000001
+      },
+      {
+        "epoch": 658,
+        "top10": 37.22,
+        "top25": 55.02,
+        "top50": 70.41999999999999,
+        "top100": 85.72
+      },
+      {
+        "epoch": 659,
+        "top10": 37.199999999999996,
+        "top25": 55.0,
+        "top50": 70.39999999999999,
+        "top100": 85.7
+      },
+      {
+        "epoch": 660,
+        "top10": 37.18,
+        "top25": 54.980000000000004,
+        "top50": 70.38,
+        "top100": 85.68
+      },
+      {
+        "epoch": 661,
+        "top10": 37.16,
+        "top25": 54.96,
+        "top50": 70.36,
+        "top100": 85.66000000000001
+      },
+      {
+        "epoch": 662,
+        "top10": 37.14,
+        "top25": 54.940000000000005,
+        "top50": 70.33999999999999,
+        "top100": 85.64
+      },
+      {
+        "epoch": 663,
+        "top10": 37.12,
+        "top25": 54.92,
+        "top50": 70.32,
+        "top100": 85.62
+      },
+      {
+        "epoch": 664,
+        "top10": 37.1,
+        "top25": 54.900000000000006,
+        "top50": 70.3,
+        "top100": 85.60000000000001
+      },
+      {
+        "epoch": 665,
+        "top10": 37.08,
+        "top25": 54.88,
+        "top50": 70.28,
+        "top100": 85.58000000000001
+      },
+      {
+        "epoch": 666,
+        "top10": 37.059999999999995,
+        "top25": 54.86,
+        "top50": 70.25999999999999,
+        "top100": 85.56
+      },
+      {
+        "epoch": 667,
+        "top10": 37.04,
+        "top25": 54.84,
+        "top50": 70.24,
+        "top100": 85.54
+      },
+      {
+        "epoch": 668,
+        "top10": 37.019999999999996,
+        "top25": 54.82,
+        "top50": 70.22,
+        "top100": 85.52000000000001
+      },
+      {
+        "epoch": 669,
+        "top10": 37.0,
+        "top25": 54.800000000000004,
+        "top50": 70.19999999999999,
+        "top100": 85.5
+      },
+      {
+        "epoch": 670,
+        "top10": 36.98,
+        "top25": 54.78,
+        "top50": 70.17999999999999,
+        "top100": 85.48
+      },
+      {
+        "epoch": 671,
+        "top10": 36.96,
+        "top25": 54.760000000000005,
+        "top50": 70.16,
+        "top100": 85.46000000000001
+      }
+    ]
+  },
+  "activeDReps": {
+    "source": "DRep epoch stake snapshots",
+    "status": "complete",
+    "onRecordFromEpoch": 640,
+    "latestEpoch": 671,
+    "updatedAt": "2026-12-03T08:00:00.000Z",
+    "points": [
+      {
+        "epoch": 640,
+        "count": 700
+      },
+      {
+        "epoch": 641,
+        "count": 703
+      },
+      {
+        "epoch": 642,
+        "count": 706
+      },
+      {
+        "epoch": 643,
+        "count": 709
+      },
+      {
+        "epoch": 644,
+        "count": 712
+      },
+      {
+        "epoch": 645,
+        "count": 715
+      },
+      {
+        "epoch": 646,
+        "count": 718
+      },
+      {
+        "epoch": 647,
+        "count": 721
+      },
+      {
+        "epoch": 648,
+        "count": 724
+      },
+      {
+        "epoch": 649,
+        "count": 727
+      },
+      {
+        "epoch": 650,
+        "count": 730
+      },
+      {
+        "epoch": 651,
+        "count": 733
+      },
+      {
+        "epoch": 652,
+        "count": 736
+      },
+      {
+        "epoch": 653,
+        "count": 739
+      },
+      {
+        "epoch": 654,
+        "count": 742
+      },
+      {
+        "epoch": 655,
+        "count": 745
+      },
+      {
+        "epoch": 656,
+        "count": 748
+      },
+      {
+        "epoch": 657,
+        "count": 751
+      },
+      {
+        "epoch": 658,
+        "count": 754
+      },
+      {
+        "epoch": 659,
+        "count": 757
+      },
+      {
+        "epoch": 660,
+        "count": 760
+      },
+      {
+        "epoch": 661,
+        "count": 763
+      },
+      {
+        "epoch": 662,
+        "count": 766
+      },
+      {
+        "epoch": 663,
+        "count": 769
+      },
+      {
+        "epoch": 664,
+        "count": 772
+      },
+      {
+        "epoch": 665,
+        "count": 775
+      },
+      {
+        "epoch": 666,
+        "count": 778
+      },
+      {
+        "epoch": 667,
+        "count": 781
+      },
+      {
+        "epoch": 668,
+        "count": 784
+      },
+      {
+        "epoch": 669,
+        "count": 787
+      },
+      {
+        "epoch": 670,
+        "count": 790
+      },
+      {
+        "epoch": 671,
+        "count": 793
+      }
+    ]
+  },
+  "registeredDReps": {
+    "source": "DRep epoch stake snapshots",
+    "status": "complete",
+    "onRecordFromEpoch": 508,
+    "latestEpoch": 671,
+    "updatedAt": "2026-12-03T08:00:00.000Z",
+    "points": [
+      {
+        "epoch": 599,
+        "count": 1060
+      },
+      {
+        "epoch": 600,
+        "count": 1062
+      },
+      {
+        "epoch": 601,
+        "count": 1064
+      },
+      {
+        "epoch": 602,
+        "count": 1066
+      },
+      {
+        "epoch": 603,
+        "count": 1068
+      },
+      {
+        "epoch": 604,
+        "count": 1070
+      },
+      {
+        "epoch": 605,
+        "count": 1072
+      },
+      {
+        "epoch": 606,
+        "count": 1074
+      },
+      {
+        "epoch": 607,
+        "count": 1076
+      },
+      {
+        "epoch": 608,
+        "count": 1078
+      },
+      {
+        "epoch": 609,
+        "count": 1080
+      },
+      {
+        "epoch": 610,
+        "count": 1082
+      },
+      {
+        "epoch": 611,
+        "count": 1084
+      },
+      {
+        "epoch": 612,
+        "count": 1086
+      },
+      {
+        "epoch": 613,
+        "count": 1088
+      },
+      {
+        "epoch": 614,
+        "count": 1090
+      },
+      {
+        "epoch": 615,
+        "count": 1092
+      },
+      {
+        "epoch": 616,
+        "count": 1094
+      },
+      {
+        "epoch": 617,
+        "count": 1096
+      },
+      {
+        "epoch": 618,
+        "count": 1098
+      },
+      {
+        "epoch": 619,
+        "count": 1100
+      },
+      {
+        "epoch": 620,
+        "count": 1102
+      },
+      {
+        "epoch": 621,
+        "count": 1104
+      },
+      {
+        "epoch": 622,
+        "count": 1106
+      },
+      {
+        "epoch": 623,
+        "count": 1108
+      },
+      {
+        "epoch": 624,
+        "count": 1110
+      },
+      {
+        "epoch": 625,
+        "count": 1112
+      },
+      {
+        "epoch": 626,
+        "count": 1114
+      },
+      {
+        "epoch": 627,
+        "count": 1116
+      },
+      {
+        "epoch": 628,
+        "count": 1118
+      },
+      {
+        "epoch": 629,
+        "count": 1120
+      },
+      {
+        "epoch": 630,
+        "count": 1122
+      },
+      {
+        "epoch": 631,
+        "count": 1124
+      },
+      {
+        "epoch": 632,
+        "count": 1126
+      },
+      {
+        "epoch": 633,
+        "count": 1128
+      },
+      {
+        "epoch": 634,
+        "count": 1130
+      },
+      {
+        "epoch": 635,
+        "count": 1132
+      },
+      {
+        "epoch": 636,
+        "count": 1134
+      },
+      {
+        "epoch": 637,
+        "count": 1136
+      },
+      {
+        "epoch": 638,
+        "count": 1138
+      },
+      {
+        "epoch": 639,
+        "count": 1140
+      },
+      {
+        "epoch": 640,
+        "count": 1142
+      },
+      {
+        "epoch": 641,
+        "count": 1144
+      },
+      {
+        "epoch": 642,
+        "count": 1146
+      },
+      {
+        "epoch": 643,
+        "count": 1148
+      },
+      {
+        "epoch": 644,
+        "count": 1150
+      },
+      {
+        "epoch": 645,
+        "count": 1152
+      },
+      {
+        "epoch": 646,
+        "count": 1154
+      },
+      {
+        "epoch": 647,
+        "count": 1156
+      },
+      {
+        "epoch": 648,
+        "count": 1158
+      },
+      {
+        "epoch": 649,
+        "count": 1160
+      },
+      {
+        "epoch": 650,
+        "count": 1162
+      },
+      {
+        "epoch": 651,
+        "count": 1164
+      },
+      {
+        "epoch": 652,
+        "count": 1166
+      },
+      {
+        "epoch": 653,
+        "count": 1168
+      },
+      {
+        "epoch": 654,
+        "count": 1170
+      },
+      {
+        "epoch": 655,
+        "count": 1172
+      },
+      {
+        "epoch": 656,
+        "count": 1174
+      },
+      {
+        "epoch": 657,
+        "count": 1176
+      },
+      {
+        "epoch": 658,
+        "count": 1178
+      },
+      {
+        "epoch": 659,
+        "count": 1180
+      },
+      {
+        "epoch": 660,
+        "count": 1182
+      },
+      {
+        "epoch": 661,
+        "count": 1184
+      },
+      {
+        "epoch": 662,
+        "count": 1186
+      },
+      {
+        "epoch": 663,
+        "count": 1188
+      },
+      {
+        "epoch": 664,
+        "count": 1190
+      },
+      {
+        "epoch": 665,
+        "count": 1192
+      },
+      {
+        "epoch": 666,
+        "count": 1194
+      },
+      {
+        "epoch": 667,
+        "count": 1196
+      },
+      {
+        "epoch": 668,
+        "count": 1198
+      },
+      {
+        "epoch": 669,
+        "count": 1200
+      },
+      {
+        "epoch": 670,
+        "count": 1202
+      },
+      {
+        "epoch": 671,
+        "count": 1204
+      }
+    ]
+  },
+  "delegatingAddresses": {
+    "source": "DRep epoch stake snapshots",
+    "status": "complete",
+    "onRecordFromEpoch": 640,
+    "latestEpoch": 671,
+    "updatedAt": "2026-12-03T08:00:00.000Z",
+    "points": [
+      {
+        "epoch": 640,
+        "count": 1200000
+      },
+      {
+        "epoch": 641,
+        "count": 1203500
+      },
+      {
+        "epoch": 642,
+        "count": 1207000
+      },
+      {
+        "epoch": 643,
+        "count": 1210500
+      },
+      {
+        "epoch": 644,
+        "count": 1214000
+      },
+      {
+        "epoch": 645,
+        "count": 1217500
+      },
+      {
+        "epoch": 646,
+        "count": 1221000
+      },
+      {
+        "epoch": 647,
+        "count": 1224500
+      },
+      {
+        "epoch": 648,
+        "count": 1228000
+      },
+      {
+        "epoch": 649,
+        "count": 1231500
+      },
+      {
+        "epoch": 650,
+        "count": 1235000
+      },
+      {
+        "epoch": 651,
+        "count": 1238500
+      },
+      {
+        "epoch": 652,
+        "count": 1242000
+      },
+      {
+        "epoch": 653,
+        "count": 1245500
+      },
+      {
+        "epoch": 654,
+        "count": 1249000
+      },
+      {
+        "epoch": 655,
+        "count": 1252500
+      },
+      {
+        "epoch": 656,
+        "count": 1256000
+      },
+      {
+        "epoch": 657,
+        "count": 1259500
+      },
+      {
+        "epoch": 658,
+        "count": 1263000
+      },
+      {
+        "epoch": 659,
+        "count": 1266500
+      },
+      {
+        "epoch": 660,
+        "count": 1270000
+      },
+      {
+        "epoch": 661,
+        "count": 1273500
+      },
+      {
+        "epoch": 662,
+        "count": 1277000
+      },
+      {
+        "epoch": 663,
+        "count": 1280500
+      },
+      {
+        "epoch": 664,
+        "count": 1284000
+      },
+      {
+        "epoch": 665,
+        "count": 1287500
+      },
+      {
+        "epoch": 666,
+        "count": 1291000
+      },
+      {
+        "epoch": 667,
+        "count": 1294500
+      },
+      {
+        "epoch": 668,
+        "count": 1298000
+      },
+      {
+        "epoch": 669,
+        "count": 1301500
+      },
+      {
+        "epoch": 670,
+        "count": 1305000
+      },
+      {
+        "epoch": 671,
+        "count": 1308500
+      }
+    ]
+  },
+  "turnout": {
+    "source": "DRep epoch stake snapshots",
+    "status": "complete",
+    "onRecordFromEpoch": 508,
+    "latestEpoch": 671,
+    "updatedAt": "2026-12-03T08:00:00.000Z",
+    "points": [
+      {
+        "actionId": "0000000000000000000000000000000000000000000000000000000000000258#0",
+        "closedEpoch": 600,
+        "percentage": 0,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "actionId": "0000000000000000000000000000000000000000000000000000000000000259#0",
+        "closedEpoch": 600,
+        "percentage": 42,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "actionId": "000000000000000000000000000000000000000000000000000000000000025e#0",
+        "closedEpoch": 606,
+        "percentage": 47,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "actionId": "000000000000000000000000000000000000000000000000000000000000025f#0",
+        "closedEpoch": 606,
+        "percentage": 48,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "actionId": "0000000000000000000000000000000000000000000000000000000000000264#0",
+        "closedEpoch": 612,
+        "percentage": 53,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "actionId": "0000000000000000000000000000000000000000000000000000000000000265#0",
+        "closedEpoch": 612,
+        "percentage": 54,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "actionId": "000000000000000000000000000000000000000000000000000000000000026a#0",
+        "closedEpoch": 618,
+        "percentage": 59,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "actionId": "000000000000000000000000000000000000000000000000000000000000026b#0",
+        "closedEpoch": 618,
+        "percentage": 60,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "actionId": "0000000000000000000000000000000000000000000000000000000000000270#0",
+        "closedEpoch": 624,
+        "percentage": 65,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "actionId": "0000000000000000000000000000000000000000000000000000000000000271#0",
+        "closedEpoch": 624,
+        "percentage": 66,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "actionId": "0000000000000000000000000000000000000000000000000000000000000276#0",
+        "closedEpoch": 630,
+        "percentage": 71,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "actionId": "0000000000000000000000000000000000000000000000000000000000000277#0",
+        "closedEpoch": 630,
+        "percentage": 72,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "actionId": "000000000000000000000000000000000000000000000000000000000000027c#0",
+        "closedEpoch": 636,
+        "percentage": 77,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "actionId": "000000000000000000000000000000000000000000000000000000000000027d#0",
+        "closedEpoch": 636,
+        "percentage": 78,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "actionId": "0000000000000000000000000000000000000000000000000000000000000282#0",
+        "closedEpoch": 642,
+        "percentage": 43,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "actionId": "0000000000000000000000000000000000000000000000000000000000000283#0",
+        "closedEpoch": 642,
+        "percentage": 44,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "actionId": "0000000000000000000000000000000000000000000000000000000000000288#0",
+        "closedEpoch": 648,
+        "percentage": 49,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "actionId": "0000000000000000000000000000000000000000000000000000000000000289#0",
+        "closedEpoch": 648,
+        "percentage": 50,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "actionId": "000000000000000000000000000000000000000000000000000000000000028e#0",
+        "closedEpoch": 654,
+        "percentage": 55,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "actionId": "000000000000000000000000000000000000000000000000000000000000028f#0",
+        "closedEpoch": 654,
+        "percentage": 56,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "actionId": "0000000000000000000000000000000000000000000000000000000000000294#0",
+        "closedEpoch": 660,
+        "percentage": 61,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "actionId": "0000000000000000000000000000000000000000000000000000000000000295#0",
+        "closedEpoch": 660,
+        "percentage": 62,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "actionId": "000000000000000000000000000000000000000000000000000000000000029a#0",
+        "closedEpoch": 666,
+        "percentage": 67,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "actionId": "000000000000000000000000000000000000000000000000000000000000029b#0",
+        "closedEpoch": 666,
+        "percentage": 68,
+        "denominator": "epoch_snapshot"
+      }
+    ],
+    "rollingAverage": [
+      {
+        "epoch": 599,
+        "percentage": 60.0,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 600,
+        "percentage": 60.05,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 601,
+        "percentage": 60.1,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 602,
+        "percentage": 60.15,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 603,
+        "percentage": 60.2,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 604,
+        "percentage": 60.25,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 605,
+        "percentage": 60.3,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 606,
+        "percentage": 60.35,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 607,
+        "percentage": 60.4,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 608,
+        "percentage": 60.45,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 609,
+        "percentage": 60.5,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 610,
+        "percentage": 60.55,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 611,
+        "percentage": 60.6,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 612,
+        "percentage": 60.65,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 613,
+        "percentage": 60.7,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 614,
+        "percentage": 60.75,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 615,
+        "percentage": 60.8,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 616,
+        "percentage": 60.85,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 617,
+        "percentage": 60.9,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 618,
+        "percentage": 60.95,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 619,
+        "percentage": 61.0,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 620,
+        "percentage": 61.05,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 621,
+        "percentage": 61.1,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 622,
+        "percentage": 61.15,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 623,
+        "percentage": 61.2,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 624,
+        "percentage": 61.25,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 625,
+        "percentage": 61.3,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 626,
+        "percentage": 61.35,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 627,
+        "percentage": 61.4,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 628,
+        "percentage": 61.45,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 629,
+        "percentage": 61.5,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 630,
+        "percentage": 61.55,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 631,
+        "percentage": 61.6,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 632,
+        "percentage": 61.65,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 633,
+        "percentage": 61.7,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 634,
+        "percentage": 61.75,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 635,
+        "percentage": 61.8,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 636,
+        "percentage": 61.85,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 637,
+        "percentage": 61.9,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 638,
+        "percentage": 61.95,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 639,
+        "percentage": 62.0,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 640,
+        "percentage": 62.05,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 641,
+        "percentage": 62.1,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 642,
+        "percentage": 62.15,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 643,
+        "percentage": 62.2,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 644,
+        "percentage": 62.25,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 645,
+        "percentage": 62.3,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 646,
+        "percentage": 62.35,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 647,
+        "percentage": 62.4,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 648,
+        "percentage": 62.45,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 649,
+        "percentage": 62.5,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 650,
+        "percentage": 62.55,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 651,
+        "percentage": 62.6,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 652,
+        "percentage": 62.65,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 653,
+        "percentage": 62.7,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 654,
+        "percentage": 62.75,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 655,
+        "percentage": 62.8,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 656,
+        "percentage": 62.85,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 657,
+        "percentage": 62.9,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 658,
+        "percentage": 62.95,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 659,
+        "percentage": 63.0,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 660,
+        "percentage": 63.05,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 661,
+        "percentage": 63.1,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 662,
+        "percentage": 63.15,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 663,
+        "percentage": 63.2,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 664,
+        "percentage": 63.25,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 665,
+        "percentage": 63.3,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 666,
+        "percentage": 63.35,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 667,
+        "percentage": 63.4,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 668,
+        "percentage": 63.45,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 669,
+        "percentage": 63.5,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 670,
+        "percentage": 63.55,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      },
+      {
+        "epoch": 671,
+        "percentage": 63.6,
+        "actionCount": 5,
+        "windowEpochs": 6,
+        "denominator": "epoch_snapshot"
+      }
+    ]
+  }
+}

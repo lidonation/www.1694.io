@@ -44,7 +44,14 @@ export function ChartCard(props: ChartCardProps) {
   }
   const status = invalid ? 'error' : (props.status ?? 'ready');
   const model = { ...props, rows };
-  const epochs = [...new Set(rows.map((r) => r.epoch))];
+  const epochs = [
+    ...new Set([
+      ...rows.map((r) => r.epoch),
+      ...(props.rollingAverage
+        ?.filter((p) => p.epoch >= period.from && p.epoch <= period.to)
+        .map((p) => p.epoch) ?? []),
+    ]),
+  ].sort((a, b) => a - b);
   const selectedIndex = selected === undefined ? -1 : epochs.indexOf(selected);
   const selectedEpoch = selectedIndex < 0 ? undefined : selected;
   const selectedRows =
@@ -60,7 +67,16 @@ export function ChartCard(props: ChartCardProps) {
       year: 'numeric',
       timeZone: 'UTC',
     }).format(new Date(value));
-  const reading = selectedRows.length
+  const selectedAverage = props.rollingAverage?.find(
+    (point) => point.epoch === selectedEpoch,
+  );
+  const averageReading = selectedAverage
+    ? t('readingValue', {
+        series: props.averageLabel ?? '',
+        value: format(selectedAverage.value),
+      })
+    : '';
+  let reading = selectedRows.length
     ? t('reading', {
         epoch: t('readingEpoch', {
           epoch: selectedEpoch!,
@@ -83,6 +99,8 @@ export function ChartCard(props: ChartCardProps) {
           .join(' · '),
       })
     : '';
+  if (!reading && selectedAverage)
+    reading = t('readingEpochOnly', { epoch: selectedEpoch! });
   useLayoutEffect(() => {
     if (!plot.current) return;
     const node = plot.current;
@@ -124,9 +142,14 @@ export function ChartCard(props: ChartCardProps) {
     })),
   ];
   const visibleRows = rows.toReversed().slice(0, expanded ? undefined : 6);
-  const hasData = rows.some((row) =>
-    series.some((s) => row.values[s.key] !== null),
-  );
+  const hasData =
+    rows.some((row) => series.some((s) => row.values[s.key] !== null)) ||
+    props.rollingAverage?.some(
+      (point) =>
+        point.epoch >= period.from &&
+        point.epoch <= period.to &&
+        point.value !== null,
+    );
   const geometry =
     status === 'ready' && hasData && view === 'chart'
       ? chartGeometry(model, width, phone)
@@ -175,7 +198,7 @@ export function ChartCard(props: ChartCardProps) {
         <>
           <Table
             caption={title}
-            columns={columns}
+            columns={props.tableColumns ? [...props.tableColumns] : columns}
             rows={visibleRows}
             getRowKey={(row) => row.id}
           />
@@ -194,7 +217,7 @@ export function ChartCard(props: ChartCardProps) {
           data-testid="chart-reading"
           className="type-caption border-border-subtle min-h-16 border-b py-2 wrap-anywhere"
         >
-          {reading}
+          {[reading, averageReading].filter(Boolean).join(' ')}
         </p>
         <ChartReading
           count={epochs.length}
@@ -218,7 +241,12 @@ export function ChartCard(props: ChartCardProps) {
             width={width}
             locale={locale}
             selectedEpoch={selectedEpoch}
-            onRecordFrom={props.onRecordFrom}
+            onRecordFrom={Math.max(
+              props.recordStartKnown === false
+                ? period.from
+                : props.onRecordFrom,
+              ...(props.coverage?.map(({ epoch }) => epoch) ?? []),
+            )}
             averageLabel={t('average', { value: format(geometry.average) })}
           />
         </ChartReading>
@@ -231,7 +259,7 @@ export function ChartCard(props: ChartCardProps) {
           aria-atomic="true"
           className="sr-only"
         >
-          {reading}
+          {[reading, averageReading].filter(Boolean).join(' ')}
         </p>
       </>
     );
@@ -302,39 +330,64 @@ export function ChartCard(props: ChartCardProps) {
         <Skeleton className="mt-3 h-6 w-3/4" />
       )}
       {status === 'loading' && <Skeleton className="mt-3 h-12 w-full" />}
-      {status === 'ready' && hasData && series.length > 1 && (
-        <ul
-          data-legend
-          className="type-caption mt-3 flex flex-wrap gap-x-5 gap-y-2"
-        >
-          {series.map((s, i) => (
-            <li key={s.key} className="flex min-w-0 items-center gap-2">
-              <svg
-                width={16}
-                height={16}
-                aria-hidden="true"
-                className="shrink-0"
-                style={{ color: seriesColors[i] }}
-              >
-                <SeriesMark index={i} outline={s.derived} />
-              </svg>
-              <span className="wrap-anywhere">
-                {s.label}{' '}
-                <span className="font-mono">
-                  {format(rows.at(-1)!.values[s.key])}
+      {status === 'ready' &&
+        hasData &&
+        (series.length > 1 || props.rollingAverage) && (
+          <ul
+            data-legend
+            className="type-caption mt-3 flex flex-wrap gap-x-5 gap-y-2"
+          >
+            {series.map((s, i) => (
+              <li key={s.key} className="flex min-w-0 items-center gap-2">
+                <svg
+                  width={16}
+                  height={16}
+                  aria-hidden="true"
+                  className="shrink-0"
+                  style={{ color: seriesColors[i] }}
+                >
+                  <SeriesMark index={i} outline={s.derived} />
+                </svg>
+                <span className="wrap-anywhere">
+                  {s.label}{' '}
+                  <span className="font-mono">
+                    {format(rows.at(-1)?.values[s.key] ?? null)}
+                  </span>
                 </span>
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
+              </li>
+            ))}
+          </ul>
+        )}
+      {status === 'ready' &&
+        hasData &&
+        props.rollingAverage &&
+        props.averageLabel && (
+          <p className="type-caption mt-2 flex items-center gap-2">
+            <svg
+              width="18"
+              height="18"
+              aria-hidden="true"
+              style={{ color: seriesColors[1] }}
+            >
+              <SeriesMark index={1} outline />
+            </svg>
+            {props.averageLabel}
+          </p>
+        )}
       {props.children}
       {!props.embedded && status === 'ready' && hasData && (
         <p id={`${id}-sentence`} className="type-body-small mt-3 wrap-anywhere">
           {props.sentence({ rows, series, format })}
         </p>
       )}
-      {period.from < props.onRecordFrom && (
+      {props.coverage
+        ?.filter(({ epoch }) => period.from < epoch)
+        .map(({ label, epoch }) => (
+          <p key={label} className="type-caption text-text-secondary mt-2">
+            {label}: {t('missing', { epoch })}
+          </p>
+        ))}
+      {props.recordStartKnown !== false && period.from < props.onRecordFrom && (
         <p className="type-caption text-text-secondary mt-2">
           {t('missing', { epoch: props.onRecordFrom })}
         </p>
@@ -347,11 +400,16 @@ export function ChartCard(props: ChartCardProps) {
       {!props.embedded && (
         <p className="type-caption text-text-secondary border-border-subtle mt-4 border-t pt-3 wrap-anywhere">
           {props.sourceCaption ??
-            t('source', {
-              source: props.source,
-              from: props.onRecordFrom,
-              updated: props.updatedEpoch,
-            })}
+            t(
+              props.recordStartKnown === false
+                ? 'sourceWithoutStart'
+                : 'source',
+              {
+                source: props.source,
+                from: props.onRecordFrom,
+                updated: props.updatedEpoch ?? '—',
+              },
+            )}
         </p>
       )}
     </div>
