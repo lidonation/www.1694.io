@@ -8,6 +8,7 @@ import {
 } from './analytics.schemas';
 import { AnalyticsService } from './analytics.service';
 import { DRepAnalyticsService } from './drep-analytics.service';
+import { GovernanceActionAnalyticsService } from './governance-action-analytics.service';
 import { VotingBodiesAnalyticsService } from './voting-bodies-analytics.service';
 import type { VotingBodiesAnalytics } from './voting-bodies-analytics.types';
 import type { DRepAnalytics } from './drep-analytics.types';
@@ -16,6 +17,8 @@ import type { DRepAnalytics } from './drep-analytics.types';
 export class AnalyticsController {
   constructor(
     private readonly drepAnalytics: DRepAnalyticsService,
+    @Inject(GovernanceActionAnalyticsService)
+    private readonly governanceActionsAnalytics: GovernanceActionAnalyticsService,
     @Inject(AnalyticsService) private readonly analytics: AnalyticsService,
     @Inject(VotingBodiesAnalyticsService)
     private readonly votingBodiesAnalytics: VotingBodiesAnalyticsService,
@@ -27,6 +30,14 @@ export class AnalyticsController {
     @Query('to') to?: unknown,
   ): Promise<DRepAnalytics> {
     return this.drepAnalytics.getDReps(from, to);
+  }
+
+  @Get('governance-actions')
+  @Header('Cache-Control', 'public, max-age=60')
+  governanceActions(
+    @Query(new ZodValidationPipe(treasuryQuerySchema)) query: TreasuryQuery,
+  ) {
+    return this.governanceActionsAnalytics.getActions(query);
   }
 
   @Get('voting-bodies')

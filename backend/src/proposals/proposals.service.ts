@@ -17,17 +17,37 @@ export class ProposalsService {
   ) {}
 
   async getProposalByQuery(query: string) {
+    const pattern = `%${query.replace(/[\\%_]/g, '\\$&')}%`;
     const proposals = await this.dataSource
       .getRepository(Proposal)
       .createQueryBuilder('proposal')
-      .where('proposal.id ILIKE :query', { query: `%${query}%` })
-      .orWhere('proposal.txHash ILIKE :query', { query: `%${query}%` })
-      .orWhere('proposal.governanceType ILIKE :query', { query: `%${query}%` })
+      .leftJoin('proposal.metadata', 'metadata')
+      .addSelect([
+        'metadata.proposalId',
+        'metadata.jsonMetadata',
+        'metadata.error',
+        'metadata.anchorCheck',
+      ])
+      .where('proposal.id ILIKE :query', { query: pattern })
+      .orWhere('proposal.txHash ILIKE :query', { query: pattern })
+      .orWhere('proposal.governanceType ILIKE :query', { query: pattern })
+      // Match only the title proposalContent() would return, never an untrusted anchor's.
+      .orWhere(
+        `COALESCE(metadata.anchor_check,'match')='match'
+          AND COALESCE(jsonb_typeof(metadata.error),'null')='null'
+          AND COALESCE(metadata.json_metadata->'body'->'title'->>'@value',
+            CASE WHEN jsonb_typeof(metadata.json_metadata->'body'->'title')='string'
+              THEN metadata.json_metadata->'body'->>'title' END) ILIKE :query`,
+        { query: pattern },
+      )
       .orderBy('proposal.createdAt', 'DESC')
       .limit(20)
       .getMany();
 
-    return proposals.map((p) => this.serializeProposal(p));
+    return proposals.map((p) => ({
+      ...this.serializeProposal(p),
+      title: this.proposalContent(p).title,
+    }));
   }
 
   async getProposalById(id: string) {
@@ -103,23 +123,7 @@ export class ProposalsService {
     const reached = terminal.find(([, epoch]) => typeof epoch === 'number');
     let status: string = reached?.[0] ?? 'unknown';
     if (!reached && tally?.tallyState === 'open') status = 'voting';
-    const metadata = proposal.metadata;
-    const trusted =
-      metadata &&
-      !metadata.error &&
-      (metadata.anchorCheck === 'match' ||
-        metadata.anchorCheck === null ||
-        metadata.anchorCheck === undefined);
-    const body: unknown = trusted ? metadata.jsonMetadata : null;
-    const object = (value: unknown): Record<string, unknown> =>
-      value && typeof value === 'object' && !Array.isArray(value)
-        ? (value as Record<string, unknown>)
-        : {};
-    const rawTitle = object(object(body).body).title;
-    let title: string | null = null;
-    if (typeof rawTitle === 'string') title = rawTitle;
-    else if (typeof object(rawTitle)['@value'] === 'string')
-      title = object(rawTitle)['@value'] as string;
+    const { title, body } = this.proposalContent(proposal);
     const endEpoch =
       proposal.enactedEpoch ??
       proposal.ratifiedEpoch ??
@@ -172,6 +176,27 @@ export class ProposalsService {
       votes: tally?.voteCounts ?? {},
       ...tally,
     };
+  }
+
+  private proposalContent(proposal: Proposal) {
+    const metadata = proposal.metadata;
+    const trusted =
+      metadata &&
+      !metadata.error &&
+      (metadata.anchorCheck === 'match' ||
+        metadata.anchorCheck === null ||
+        metadata.anchorCheck === undefined);
+    const body: unknown = trusted ? metadata.jsonMetadata : null;
+    const object = (value: unknown): Record<string, unknown> =>
+      value && typeof value === 'object' && !Array.isArray(value)
+        ? (value as Record<string, unknown>)
+        : {};
+    const rawTitle = object(object(body).body).title;
+    let title: string | null = null;
+    if (typeof rawTitle === 'string') title = rawTitle;
+    else if (typeof object(rawTitle)['@value'] === 'string')
+      title = object(rawTitle)['@value'] as string;
+    return { title, body };
   }
 
   private serializeProposal(proposal: Proposal) {

@@ -49,7 +49,8 @@
     "test:cycle-summary-browser": "DEV_BROWSER_PATH=/en/dev/cycle-summary DEV_BROWSER_SPEC=cypress/dev/cycleSummary.cy.ts node scripts/test-feedback-browser.mjs",
     "test:proposal-toolbar": "node scripts/test-proposal-toolbar.mjs",
     "test:action-cards-browser": "node scripts/test-action-cards-browser.mjs",
-    "test:proposal-detail-browser": "node scripts/test-proposal-detail-browser.mjs"
+    "test:proposal-detail-browser": "node scripts/test-proposal-detail-browser.mjs",
+    "test:action-votes-browser": "node scripts/test-action-votes-browser.mjs"
   },
   "dependencies": {
     "@emotion/cache": "11.14.0",

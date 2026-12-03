@@ -3,14 +3,14 @@
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/Button';
-import type { LinkId } from '@/lib/external/types';
+import type { LinkId, Network } from '@/lib/external/types';
 import { externalHandoff } from '@/lib/external/urls';
 
-function voteHandoff(actionId: LinkId) {
+function voteHandoff(actionId: LinkId, network?: Network) {
   try {
-    return externalHandoff('vote', actionId);
+    return externalHandoff('vote', actionId, { network });
   } catch {
-    return externalHandoff('govtoolHome');
+    return externalHandoff('govtoolHome', '', { network });
   }
 }
 
@@ -18,9 +18,15 @@ function voteHandoff(actionId: LinkId) {
  * Voting is something only GovTool can do, so this link does not follow the
  * reader's governance action view.
  */
-export function GovToolCta({ actionId }: { actionId: LinkId }) {
+export function GovToolCta({
+  actionId,
+  network,
+}: {
+  actionId: LinkId;
+  network?: Network;
+}) {
   const t = useTranslations('governanceReference.govtool');
-  const handoff = voteHandoff(actionId);
+  const handoff = voteHandoff(actionId, network);
   return (
     <aside
       aria-label={t('title')}

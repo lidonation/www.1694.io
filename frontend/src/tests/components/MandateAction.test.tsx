@@ -78,6 +78,10 @@ for (const compact of [true, false]) {
       const links = screen.getAllByRole('link');
       expect(links).toHaveLength(view === '1694' ? 1 : 2);
       expect(links[0]).toHaveTextContent('View the action');
+      expect(links[0]).toHaveAccessibleName(
+        'View the action: The on-chain mandate title',
+      );
+      expect(links[0]).not.toHaveAttribute('target');
       expect(links[0].getAttribute('href')).toContain(
         '/cardano-governance-actions/',
       );

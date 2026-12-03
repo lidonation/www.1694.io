@@ -57,5 +57,13 @@
   "GovernanceActions/routes.cy.ts": 34,
   "GovernanceActions/whoVoted.cy.ts": 4,
   "Locales/notesMessages.cy.ts": 12,
-  "Proposals/routes.cy.ts": 20
+  "Proposals/routes.cy.ts": 20,
+  "GovernanceActions/votes.cy.ts": 60,
+  "ProposalDetail/decisionWidget.cy.ts": 93,
+  "Accessibility/analytics.cy.ts": 12,
+  "GovernanceActions/action.cy.ts": 12,
+  "GovernanceActions/list.cy.ts": 12,
+  "GovernanceActions/states.cy.ts": 12,
+  "Proposals/groupAndCycle.cy.ts": 12,
+  "Proposals/toolbar.cy.ts": 12
 }

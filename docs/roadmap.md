@@ -1,5 +1,8 @@
 # Project Roadmap
 
+- **Action votes page (#423)**: Implemented locally for review: URL-backed body/search/vote/sort/page, shared voter identity and badges, ten-row public paging, full vote details and responsive states. Translation remains #425; no deployment or live design-parity claim.
+- **Governance action page states (#421)**: Loading feedback without hiding public HTML, distinct 404/503 recovery, safe typed IDs, retained stale cards through failed refreshes, precise ID-copy feedback and Preview-safe handoffs. Uses the merged #419 page and #422 voter card; translation remains #425. No deployment.
+
 - **Who voted card (#422)**: The action page's card with one tab per voting body that votes (a select button below 768 px), the five largest DReps and pools by voting power and every committee member, copyable IDs, vote badges and "View all" to the votes page on the chosen body, implemented for review with local unit and production-fixture browser checks. The vote badge, voter table and body switch are shared with the votes page (#423); placing the card under Votes in the two-column frame follows #419; other languages remain #425. No deployment.
 - **Cycle figures (#380)**: Data-driven charts, raw-HTML tables, narrow-card month rows, mobile disclosure and DAO round source comparisons implemented for release review. Missing Intersect enacted-step evidence and live/native/design acceptance remain explicit limits; no deployment. See [consumer contract](implementation/380-cycle-figures.md).
 - **Cycle mandate cards (#381)**: Opt-in governance-reference presentation, compact list mandate and full proposal aside; canonical tallies, lifecycle/withdrawal facts and shared handoffs. Fixture verification complete; Preview/native screen-reader acceptance remains #390 and the merged #383 page supplies the decision/source-stack layout. Not deployed. See [integration record](implementation/381-mandate-action.md).
@@ -244,3 +247,11 @@ stays disabled under #410. See the [verification record](implementation/355-note
   [implementation notes](implementation/379-cycle-summary.md). Live returns for
   unimported cycles remain gated by #371; translations and human Preview/wallet
   acceptance remain #389 and #390. MR review pending.
+
+### Governance action analytics API (#485)
+
+- Period-bounded submitted/type counts, outcomes, voting, timing medians and key
+  figures, plus exact treasury proposal-deposit pots with independent freshness.
+- Backend-only; the tab remains #491. No migration or new runtime setting.
+- [Contract](specs/485-governance-action-analytics.md) and
+  [verification/rollout](implementation/485-governance-action-analytics.md).

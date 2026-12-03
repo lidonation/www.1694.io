@@ -1,8 +1,13 @@
-import { Controller, Get, Header, Query } from '@nestjs/common';
+import { Controller, Get, Header, Query, Param } from '@nestjs/common';
 import { ZodValidationPipe } from 'src/common/validation';
 import { ActivityService } from './activity.service';
-import { activityQuerySchema, activityHeadSchema } from './activity.schemas';
-import type { ActivityQuery } from './activity.schemas';
+import {
+  activityQuerySchema,
+  activityHeadSchema,
+  activityGroupDaySchema,
+  activityGroupQuerySchema,
+} from './activity.schemas';
+import type { ActivityQuery, ActivityGroupQuery } from './activity.schemas';
 
 @Controller('misc/activity')
 export class ActivityController {
@@ -21,5 +26,14 @@ export class ActivityController {
     @Query(new ZodValidationPipe(activityHeadSchema)) query: ActivityQuery,
   ) {
     return this.activity.getActivity(query, true);
+  }
+  @Get('groups/:day')
+  @Header('Cache-Control', 'no-store')
+  getGroupMembers(
+    @Param('day', new ZodValidationPipe(activityGroupDaySchema)) day: string,
+    @Query(new ZodValidationPipe(activityGroupQuerySchema))
+    query: ActivityGroupQuery,
+  ) {
+    return this.activity.getGroupMembers(day, query);
   }
 }

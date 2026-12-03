@@ -1,4 +1,8 @@
 import { z } from 'zod';
+import {
+  decisionMechanismSchema,
+  decisionFigureSchema,
+} from './decisionMechanism';
 import { mandateActionField } from './mandateAction';
 import { headerDestinations } from '@/components/layout/header.types';
 
@@ -63,7 +67,7 @@ export const proposalRecordSchema = z.object({
   group: z.object({
     slug: z.string(),
     name: z.string(),
-    mechanism: z.object({ kind: z.string() }),
+    mechanism: decisionMechanismSchema.optional(),
   }),
   cycle: z.object({
     slug: z.string(),
@@ -71,6 +75,27 @@ export const proposalRecordSchema = z.object({
     state: z.enum(['not-started', 'open', 'closed', 'ongoing']),
     stale: z.boolean().optional(),
   }),
+  poll: z
+    .object({
+      proposalId: z
+        .string()
+        .regex(/^[1-9]\d{0,14}$/)
+        .optional(),
+    })
+    .nullish(),
+  historicalPoll: z
+    .object({
+      passed: z.boolean(),
+      submitted: z.number().int().nonnegative(),
+      passedCount: z.number().int().nonnegative(),
+      closedAt: z.iso.datetime(),
+      readAt: z.string().optional(),
+      respondingStake: z.string(),
+      sourceName: z.string(),
+      sourceUrl: z.string(),
+    })
+    .nullish(),
+  roundReportedFigures: z.array(decisionFigureSchema).optional(),
   requested: figure,
   action: z
     .unknown()

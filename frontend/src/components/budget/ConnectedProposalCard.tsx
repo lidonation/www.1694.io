@@ -1,6 +1,7 @@
 'use client';
 import { useAuth } from '@/context/authContext';
 import { useProposalPollTally } from '@/hooks/useProposalPollTally';
+import { isPollMechanism } from '@/lib/proposalScope';
 import { CycleProposalCard } from '@/components/molecules/CycleProposalCard';
 import type {
   CycleProposal,
@@ -22,7 +23,7 @@ export function ConnectedProposalCard({
   const { isAuthenticated, accountInfo } = useAuth();
   const enabled =
     !snapshotPending &&
-    context.mechanism === 'drep-poll' &&
+    isPollMechanism(context.mechanism) &&
     proposal.kind === 'proposal' &&
     Boolean(proposal.poll);
   const pollProposalId =

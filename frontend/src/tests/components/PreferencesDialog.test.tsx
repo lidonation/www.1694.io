@@ -368,3 +368,21 @@ test.each(['de', 'ja'] as const)(
     ).toBeInTheDocument();
   },
 );
+
+test('live default uses exact sentences for every saved choice, never the temporary fallback', async () => {
+  expect(externalConfig.internalPageAvailable).toBe(true);
+  await open();
+  for (const [label, value] of [
+    ['1694.io', '1694'],
+    ['GovTool', 'govtool'],
+    ['AdaStat', 'adastat'],
+  ] as const) {
+    await choose('Governance action view', label);
+    expect(
+      screen.getByText(messages.preferences.governanceAvailable[value]),
+    ).toBeVisible();
+    expect(
+      screen.queryByText(messages.preferences.governanceUnavailable),
+    ).toBeNull();
+  }
+});

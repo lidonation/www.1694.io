@@ -1,8 +1,23 @@
 {
   "counts": {
-    "dreps": { "yes": 198, "no": 8, "abstain": 1, "didNotVote": 0 },
-    "pools": { "yes": 540, "no": 20, "abstain": 3, "didNotVote": 0 },
-    "committee": { "yes": 6, "no": 0, "abstain": 0, "didNotVote": 1 }
+    "dreps": {
+      "yes": 198,
+      "no": 8,
+      "abstain": 1,
+      "didNotVote": 0
+    },
+    "pools": {
+      "yes": 540,
+      "no": 20,
+      "abstain": 3,
+      "didNotVote": 0
+    },
+    "committee": {
+      "yes": 6,
+      "no": 0,
+      "abstain": 0,
+      "didNotVote": 1
+    }
   },
   "items": {
     "dreps": [
@@ -11,7 +26,17 @@
         "name": "Lovelace Fellowship",
         "vote": "yes",
         "votingPowerLovelace": "912345678901234",
-        "epoch": 643
+        "epoch": 643,
+        "isScript": true,
+        "date": "2026-11-25T00:00:00Z",
+        "replacedVote": {
+          "vote": "no",
+          "epoch": 643
+        },
+        "rationale": {
+          "url": "https://example.com/vote.json",
+          "hash": null
+        }
       },
       {
         "voterId": "drep1yfhyq6tztjksqqpd5lglje3nm4pz4k5qj6rksk8ah8x8fqcv0vp8g",
@@ -49,7 +74,12 @@
         "ticker": "LOVE",
         "vote": "yes",
         "votingPowerLovelace": "70000000000000",
-        "epoch": 643
+        "epoch": 643,
+        "date": "2026-11-25T00:00:00Z",
+        "rationale": {
+          "url": "https://example.com/pool-vote.json",
+          "hash": null
+        }
       },
       {
         "voterId": "pool1z5uqdk7dzdxaae5633fqfcu2eqzy3a3rgtuvy087fdld7yws0xt",

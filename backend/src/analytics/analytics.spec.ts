@@ -24,6 +24,7 @@ import {
   ENACTED_WITHDRAWALS_SQL,
   sumEnactedWithdrawals,
 } from '../miscellaneous/governance-outlook';
+import { GovernanceActionAnalyticsService } from './governance-action-analytics.service';
 import { AnalyticsController } from './analytics.controller';
 import { VotingBodiesAnalyticsService } from './voting-bodies-analytics.service';
 import { AnalyticsService } from './analytics.service';
@@ -69,6 +70,7 @@ describe.skipIf(!url)('Treasury analytics PostgreSQL and HTTP', () => {
     const module = await Test.createTestingModule({
       controllers: [AnalyticsController],
       providers: [
+        { provide: GovernanceActionAnalyticsService, useValue: {} },
         { provide: VotingBodiesAnalyticsService, useValue: {} },
         AnalyticsService,
         { provide: DRepAnalyticsService, useValue: {} },

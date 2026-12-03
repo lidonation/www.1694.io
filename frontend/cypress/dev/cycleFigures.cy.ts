@@ -8,10 +8,8 @@ describe('Cycle figures', () => {
         cy.get('html').invoke('attr', 'data-theme', theme);
         const toggle = '[data-slot="collapsible-trigger"]';
         cy.get(toggle).should('have.attr', 'aria-controls');
-        if (width < 768) {
-          cy.get(toggle).should('have.attr', 'aria-expanded', 'false').click();
-          cy.get(toggle).should('have.attr', 'aria-expanded', 'true');
-        }
+        cy.get(toggle).should('have.attr', 'aria-expanded', 'false').click();
+        cy.get(toggle).should('have.attr', 'aria-expanded', 'true');
         cy.get('[data-cycle-chart="steps"]').should('be.visible');
         cy.location('search').should('equal', '');
         cy.get('[data-cycle-chart="monthly"]').then((card) => {

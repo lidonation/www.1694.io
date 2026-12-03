@@ -1,5 +1,5 @@
 'use client';
-import { useId, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { useLocale } from 'next-intl';
 import { BUILDER_DAO_GROUP, type FundingGroup } from '@/lib/fundingGroups';
 import {
@@ -46,13 +46,6 @@ type Context = {
   steps?: readonly { key: string; label: string }[];
   groupReports?: readonly GroupReport[];
 };
-const subscribe = (changed: () => void) => {
-  const media = window.matchMedia('(max-width: 767px)');
-  media.addEventListener('change', changed);
-  return () => media.removeEventListener('change', changed);
-};
-const mobileSnapshot = () => window.matchMedia('(max-width: 767px)').matches;
-const serverMobile = () => true;
 // Tallest monthly column as a percentage of the plot height, in hundredths,
 // leaving room above it for the value label.
 const COLUMN_PEAK_HUNDREDTHS = BigInt(6500);
@@ -363,7 +356,6 @@ export function CycleFiguresCards({
 }: Context & { data: CycleFiguresSeed }) {
   const t = useCycleFiguresTranslations();
   const [expanded, setExpanded] = useState(false);
-  const mobile = useSyncExternalStore(subscribe, mobileSnapshot, serverMobile);
   const series = data.summary.series;
   const charts: Chart[] = [];
   const part = (
@@ -504,12 +496,9 @@ export function CycleFiguresCards({
       data-cycle-figures
     >
       <h2 className="type-title-md">{t('title')}</h2>
-      <Collapsible open={!mobile || expanded} onOpenChange={setExpanded}>
+      <Collapsible open={expanded} onOpenChange={setExpanded}>
         <CollapsibleTrigger
-          className={cx(
-            outlinedControl,
-            'rounded-pill px-space-4 min-h-11 md:hidden',
-          )}
+          className={cx(outlinedControl, 'rounded-pill px-space-4 min-h-11')}
         >
           {t(expanded ? 'hide' : 'show')}
         </CollapsibleTrigger>

@@ -1,7 +1,7 @@
 import { NextIntlClientProvider } from 'next-intl';
 import messages from '../../../../messages/en.json';
 import { act, screen } from '@testing-library/react';
-import { expect, test, vi } from 'vitest';
+import { beforeEach, afterEach, expect, test, vi } from 'vitest';
 import { ExplorerLink, GovernanceLinks } from '@/components/ui/ExternalLink';
 import { setPreference, resetPreferences } from '@/lib/preferences/store';
 import { externalConfig } from '@/lib/external/config';
@@ -12,6 +12,14 @@ vi.mock('@/navigation', () => ({
     <a {...props}>{children}</a>
   ),
 }));
+
+const originalGate = externalConfig.internalPageAvailable;
+beforeEach(() => {
+  externalConfig.internalPageAvailable = false;
+});
+afterEach(() => {
+  externalConfig.internalPageAvailable = originalGate;
+});
 
 test('existing transaction link updates without reload; named, keyboard reachable, safe new tab', async () => {
   resetPreferences();
@@ -97,4 +105,21 @@ test('governance links retain the action index', () => {
     expect.stringContaining(`${hash}0a`),
   );
   expect(links[0]).toHaveAccessibleName('View on GovTool, opens in a new tab');
+});
+
+test('enabled default gives a title-specific internal action label without external decoration', () => {
+  externalConfig.internalPageAvailable = true;
+  resetPreferences();
+  renderUi(
+    <GovernanceLinks
+      id={{ id: 'ab'.repeat(32), index: 0 }}
+      title="Budget mandate"
+    />,
+  );
+  const link = screen.getByRole('link', {
+    name: 'View the action: Budget mandate',
+  });
+  expect(link).toHaveTextContent('View the action');
+  expect(link).not.toHaveAttribute('target');
+  expect(link.querySelector('svg')).toBeNull();
 });

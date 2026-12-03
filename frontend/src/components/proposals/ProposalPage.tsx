@@ -26,6 +26,8 @@ import {
   type ProposalDetailResult,
   type ProposalSlots,
 } from '@/lib/proposalDetail';
+import { supportsPoll } from '@/lib/proposalScope';
+import { DecisionCard, type PollResult } from './DecisionCard';
 import { useDetailTranslations } from './useDetailTranslations';
 
 export type PollState = 'loading' | 'none' | 'available' | 'failed';
@@ -99,14 +101,14 @@ export function ProposalPage({
     ) : (
       <AdaAmount value={requested} context="signing" />
     );
+  let fallbackPoll: PollResult = { status: 'loading' };
+  if (pollState === 'none') fallbackPoll = { status: 'none' };
+  else if (pollState === 'failed')
+    fallbackPoll = { status: 'failed', retry: onRetry };
+  const hasPollMechanism = supportsPoll(record?.group);
   const closed = record?.cycle.state === 'closed';
   const sourceId = proposalSourceId(detail, id);
   const discussion = sourceId ? budgetProposalHandoff(sourceId) : undefined;
-  let pollMessage: 'noPoll' | 'pollAvailable' | 'loading' | 'pollUnavailable' =
-    'pollUnavailable';
-  if (pollState === 'none') pollMessage = 'noPoll';
-  else if (pollState === 'available') pollMessage = 'pollAvailable';
-  else if (pollState === 'loading') pollMessage = 'loading';
   let copyMessage = '';
   if (copyState === 'copied') copyMessage = t('copied');
   else if (copyState === 'failed') copyMessage = t('copyFailed');
@@ -390,26 +392,18 @@ export function ProposalPage({
               data-slot="decision-stack"
               className="space-y-space-4 min-w-0 min-[1024px]:col-start-2 min-[1024px]:row-start-1 min-[1536px]:col-start-3"
             >
-              <div data-slot="response">{closed ? null : slots.response}</div>
-              <section
-                data-slot="decision"
-                aria-label={t('decision')}
-                className={
-                  record?.group.mechanism.kind === 'drep-poll' || slots.decision
-                    ? panel
-                    : 'empty:hidden'
-                }
-              >
-                {slots.decision ??
-                  (record?.group.mechanism.kind === 'drep-poll' && (
-                    <>
-                      <h2 className="type-title-sm mb-space-3">
-                        {t('decision')}
-                      </h2>
-                      <p className="type-body-small">{t(pollMessage)}</p>
-                    </>
-                  ))}
-              </section>
+              <div data-slot="response">
+                {closed || !hasPollMechanism ? null : slots.response}
+              </div>
+              <div data-slot="decision" className={panel}>
+                {slots.decision ?? (
+                  <DecisionCard
+                    group={record?.group ?? { name: '' }}
+                    figures={record?.roundReportedFigures}
+                    poll={fallbackPoll}
+                  />
+                )}
+              </div>
             </div>
             <div
               data-slot="proposal-body"

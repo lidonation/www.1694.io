@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { decisionMechanismSchema } from './decisionMechanism';
 import { mandateActionField } from './mandateAction';
 import type { CycleProposalList } from './cycleProposalList';
 
@@ -54,7 +55,7 @@ export const fundingGroupSchema = z.object({
       values: z.array(z.object({ value: text, label: text })),
     }),
   ),
-  mechanism: z.object({ kind: text }),
+  mechanism: decisionMechanismSchema,
   sources: z.array(source),
   reportedFigures: z
     .array(

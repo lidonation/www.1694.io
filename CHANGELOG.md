@@ -18,8 +18,16 @@ changes.
 
 ### Added
 
+- Extend the site-wide activity API with Pulse filters, scoped cursors, whole-epoch counts/dates, attributed delegation groups and bounded group members; reuse DRep search and add action-title suggestions (#548).
+
+- Serve governance action Analytics totals, epoch/type series, historical outcomes, voting, timing medians and exact deposit pots with independent source freshness (#485).
+
 - Complete governance action treasury, provenance, anchor verification/recovery and full identity cards with source-aware figures and explorer preferences (#420).
 - Add recoverable proposal list states, retained paging with new-card focus, open-only source freshness and closed snapshot-pending notices; keep summary and list failures independent (#382).
+
+- Activate 1694.io governance action links, choice-specific Preferences wording and selected external action-head buttons (#424).
+
+- Build the governance action votes page with public server-rendered rows, shareable filters, body tabs, responsive cards, safe rationale links and recovery states (#423).
 
 - Add source-dated whole-cycle charts, exact HTML tables, narrow-card monthly rows, mobile disclosure and DAO round comparisons, reusing summary bars and source figures (#380). Live design/source acceptance remains separate.
 
@@ -80,6 +88,8 @@ changes.
 - Reuse Timeline entries on Home with sticky epoch groups, accessible DRep links, seven public server-rendered events, query hydration and responsive state/browser verification (#450).
 
 - Locate a canonical governance action within a DRep voting record and return its five-row page atomically, with validated input and retryable lookup failures (#452).
+
+- Add governance action loading, error/not-found, stale-data recovery, copied-ID and Preview-network states, preserving visible server HTML and last-read cards during failed refreshes (#421).
 
 ### Fixed
 

@@ -36,6 +36,7 @@ import {
   correctedProposalAddress,
   dropsPollSort,
   resolveProposalScope,
+  supportsPoll,
 } from '@/lib/proposalScope';
 import type { FundingGroup, ProposalFrameSeed } from '@/lib/fundingGroups';
 import { fundingCycleQuery } from '@/hooks/useFundingCycle';
@@ -224,7 +225,7 @@ function ProposalsPage({
   const programme = cardContext.mechanism === 'operating-group';
   const snapshotPending =
     selectedState === 'closed' &&
-    summaryGroup?.mechanism.kind === 'drep-poll' &&
+    supportsPoll(summaryGroup) &&
     cycleDetail.data?.cycle.snapshot === null;
   const paging = isFetching && isPlaceholderData;
   const cards = useRef<HTMLDivElement>(null);
