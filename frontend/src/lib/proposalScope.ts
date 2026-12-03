@@ -69,3 +69,27 @@ export function correctedProposalAddress(
   for (const key of result.droppedFilters) next.delete(key);
   return next.toString();
 }
+
+/** The list API's default group when the address names none or an unknown one. */
+export const DEFAULT_FUNDING_GROUP = 'intersect';
+
+/**
+ * Resolves the group/cycle the list API will serve for `query`, from the menu
+ * alone, so group/cycle-only reads do not wait on (or refetch with) filtered
+ * list reads. Mirrors CycleProposalsService.resolve: an unknown group falls
+ * back to the default group and its default cycle, ignoring the requested cycle.
+ */
+export function resolveProposalScope<
+  G extends Pick<FundingGroup, 'slug' | 'defaultCycle'> & {
+    cycles: readonly { slug: string }[];
+  },
+>(groups: readonly G[] | undefined, query: { group?: string; cycle?: string }) {
+  const requested = query.group ?? DEFAULT_FUNDING_GROUP;
+  const exact = groups?.find((g) => g.slug === requested);
+  const group = exact ?? groups?.find((g) => g.slug === DEFAULT_FUNDING_GROUP);
+  const cycles: readonly G['cycles'][number][] = group?.cycles ?? [];
+  const cycle =
+    (exact && cycles.find((c) => c.slug === query.cycle)) ||
+    cycles.find((c) => c.slug === group?.defaultCycle);
+  return { group, cycle };
+}

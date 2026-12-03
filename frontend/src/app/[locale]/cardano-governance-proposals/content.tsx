@@ -13,13 +13,11 @@ import {
   changeProposalScope,
   correctedProposalAddress,
   dropsPollSort,
+  resolveProposalScope,
   supportsPoll,
 } from '@/lib/proposalScope';
-import type {
-  FundingGroup,
-  FundingCycle,
-  ProposalFrameSeed,
-} from '@/lib/fundingGroups';
+import type { FundingGroup, ProposalFrameSeed } from '@/lib/fundingGroups';
+import { fundingCycleQuery } from '@/hooks/useFundingCycle';
 import { useGetActionsProposalsQuery } from '@/hooks/useGetActionsProposalsQuery';
 import { ProposalDownloadButton } from '@/components/molecules/ProposalDownloadButton';
 import { CycleProposalCard } from '@/components/molecules/CycleProposalCard';
@@ -94,24 +92,20 @@ function ProposalsPage({ seed }: { seed?: ProposalFrameSeed } = {}) {
   const group = menu.data?.find(
     (g) => g.slug === (result?.group ?? query.group),
   );
-  const summaryGroup =
-    menu.data?.find((g) => g.slug === (query.group ?? 'intersect')) ??
-    menu.data?.find((g) => g.slug === 'intersect');
-  const summaryCycle =
-    summaryGroup?.cycles.find((c) => c.slug === query.cycle) ??
-    summaryGroup?.cycles.find((c) => c.slug === summaryGroup.defaultCycle);
+  const { group: summaryGroup, cycle: summaryCycle } = resolveProposalScope(
+    menu.data,
+    query,
+  );
+  // The server seed is read for the list API's scope; only reuse it under the
+  // same key, so another cycle's metadata is never cached as this one's.
+  const seededDetail =
+    seeded?.result?.group === summaryGroup?.slug &&
+    seeded?.result?.cycle === summaryCycle?.slug
+      ? seeded?.detail
+      : undefined;
   const cycleDetail = useQuery({
-    queryKey: ['funding-cycle', summaryGroup?.slug, summaryCycle?.slug],
-    enabled: Boolean(summaryGroup && summaryCycle),
-    staleTime: 60_000,
-    refetchOnWindowFocus: false,
-    queryFn: async () =>
-      (
-        await axiosInstance.get<{ cycle: FundingCycle }>(
-          `/funding-groups/${encodeURIComponent(summaryGroup!.slug)}/cycles/${encodeURIComponent(summaryCycle!.slug)}`,
-        )
-      ).data,
-    initialData: seeded?.detail,
+    ...fundingCycleQuery(summaryGroup?.slug, summaryCycle?.slug),
+    initialData: seededDetail,
   });
   const freshness = useQuery({
     queryKey: ['cycle-freshness', result?.group, result?.cycle],

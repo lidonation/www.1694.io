@@ -90,3 +90,57 @@ test('real list page retains one cycle summary request while search, onchain and
     get.mock.calls.filter(([url]) => String(url).endsWith('/cycles/2025')),
   ).toHaveLength(1);
 });
+
+test('an unknown group resolves the summary to the default group and its default cycle, as the list API does', async () => {
+  nav.address = 'group=retired-group&cycle=2024';
+  const get = vi.mocked(axiosInstance.get);
+  get.mockReset();
+  get.mockImplementation(async (url) => {
+    if (url === '/funding-groups')
+      return {
+        data: [
+          {
+            ...catalogue.groups[0],
+            slug: 'intersect',
+            name: 'Intersect',
+            defaultCycle: '2025',
+            fundingModel: 'per-proposal',
+            cycles: [
+              { slug: '2025', label: '2025', state: 'closed' },
+              { slug: '2024', label: '2024', state: 'closed' },
+            ],
+            filters: [],
+            mechanism: { kind: 'drep-poll' },
+          },
+        ],
+      };
+    if (String(url).endsWith('/summary')) return { data: closed };
+    if (String(url).includes('/cycles/'))
+      return { data: { cycle: { ...catalogue.cycles[0], slug: '2025' } } };
+    if (url === '/actions-proposals/freshness')
+      return { data: { final: true, stale: false } };
+    return {
+      data: {
+        ...list,
+        group: 'intersect',
+        cycle: '2025',
+        corrections: { group: 'retired-group', cycle: '2024' },
+        data: [],
+      },
+    };
+  });
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  render(
+    <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+      <QueryClientProvider client={client}>
+        <ProposalsPage />
+      </QueryClientProvider>
+    </NextIntlClientProvider>,
+  );
+  await screen.findByText('39');
+  const urls = get.mock.calls.map(([url]) => String(url));
+  expect(urls).toContain('/funding-groups/intersect/cycles/2025/summary');
+  expect(urls.filter((url) => url.includes('/cycles/2024'))).toEqual([]);
+});

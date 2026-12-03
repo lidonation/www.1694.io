@@ -4,6 +4,7 @@ import {
   correctedProposalAddress,
   dropsPollSort,
   proposalQuery,
+  resolveProposalScope,
 } from '@/lib/proposalScope';
 import fixture from '../../cypress/fixtures/cycle-proposal-list.json';
 const poll = { kind: 'drep-poll' };
@@ -73,4 +74,37 @@ test('poll-sort compatibility follows the target group and the last-value query 
   expect(
     proposalQuery({ group: ['old', 'new'], search: '', page: undefined }),
   ).toBe('group=new&search=');
+});
+
+test('summary scope mirrors the list API: unknown groups fall back to the default group and its default cycle', () => {
+  const groups = [
+    {
+      slug: 'intersect',
+      defaultCycle: '2025',
+      cycles: [{ slug: '2025' }, { slug: '2024' }],
+    },
+    { slug: 'amaru', defaultCycle: null, cycles: [] },
+  ];
+  const scope = (query: { group?: string; cycle?: string }) => {
+    const { group, cycle } = resolveProposalScope(groups, query);
+    return [group?.slug, cycle?.slug];
+  };
+  expect(scope({})).toEqual(['intersect', '2025']);
+  expect(scope({ group: 'intersect', cycle: '2024' })).toEqual([
+    'intersect',
+    '2024',
+  ]);
+  expect(scope({ group: 'intersect', cycle: 'missing' })).toEqual([
+    'intersect',
+    '2025',
+  ]);
+  expect(scope({ group: 'retired', cycle: '2024' })).toEqual([
+    'intersect',
+    '2025',
+  ]);
+  expect(scope({ group: 'amaru' })).toEqual(['amaru', undefined]);
+  expect(resolveProposalScope(undefined, {})).toEqual({
+    group: undefined,
+    cycle: undefined,
+  });
 });
