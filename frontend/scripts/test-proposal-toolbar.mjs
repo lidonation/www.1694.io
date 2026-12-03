@@ -42,6 +42,15 @@ const api = createServer((req, res) => {
     res.end(JSON.stringify(groups));
     return;
   }
+  if (url.pathname.endsWith('/summary')) {
+    res.end(
+      readFileSync(
+        'src/tests/fixtures/cycleSummary.preview-intersect.json',
+        'utf8',
+      ),
+    );
+    return;
+  }
   if (url.pathname.includes('/cycles/')) {
     res.end(JSON.stringify({ group: groups[0], cycle: catalogue.cycles[0] }));
     return;
@@ -91,6 +100,7 @@ try {
     port: 23771,
     specs: [
       'cypress/e2e/Proposals/toolbar.cy.ts',
+      'cypress/e2e/Proposals/states.cy.ts',
       'cypress/fixturesBrowser/proposalToolbar.cy.ts',
     ],
     label: 'Proposal toolbar',
@@ -102,7 +112,7 @@ try {
           await fetch(`${base}/en/cardano-governance-proposals?page=${page}`)
         ).text();
         assert.equal(
-          (html.match(/<article\b/g) || []).length,
+          (html.match(/data-proposal-card=/g) || []).length,
           page === 4 ? 3 : 12,
         );
         assert(html.includes('Proposal pages'));
@@ -112,7 +122,8 @@ try {
       const empty = await (
         await fetch(`${base}/en/cardano-governance-proposals?search=unmatched`)
       ).text();
-      assert(empty.includes('No proposals match your criteria.'));
+      assert(empty.includes('No proposals match'));
+      assert(empty.includes('Clear filters'));
       assert(!empty.includes('aria-label="Proposal pages"'));
       console.log('4 raw HTTP list pages verified.');
     },

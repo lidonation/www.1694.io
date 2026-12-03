@@ -25,7 +25,7 @@ describe('#377 URL toolbar (isolated public source fixture)', () => {
       cy.visit(path);
       cy.get('[data-slot="group-card"] h2').should('have.text', 'Intersect');
       cy.contains('39 proposals with an on-chain record').should('be.visible');
-      cy.get('article').should('have.length', 12);
+      cy.get('[data-proposal-card]').should('have.length', 12);
       cy.contains('button', 'Download CSV').then(($e) =>
         expect($e[0].getBoundingClientRect().height).to.be.at.least(44),
       );
@@ -38,7 +38,7 @@ describe('#377 URL toolbar (isolated public source fixture)', () => {
       cy.get('[data-proposal-filters="sheet"]').should(
         width < 1024 ? 'be.visible' : 'not.be.visible',
       );
-      cy.get('article')
+      cy.get('[data-proposal-card]')
         .first()
         .parent()
         .parent()
@@ -150,12 +150,12 @@ describe('#377 URL toolbar (isolated public source fixture)', () => {
       .and('include', 'order=asc');
     cy.get('nav[aria-label="Proposal pages"]').contains('a', '2').click();
     cy.location('search').should('include', 'page=2');
-    cy.get('article h3')
+    cy.get('[data-proposal-card] h3')
       .filter(':visible')
       .first()
       .should('have.text', 'Core proposal 13');
     cy.reload();
-    cy.get('article h3')
+    cy.get('[data-proposal-card] h3')
       .filter(':visible')
       .first()
       .should('have.text', 'Core proposal 13');
@@ -165,7 +165,7 @@ describe('#377 URL toolbar (isolated public source fixture)', () => {
       .and('include', 'track=Core')
       .and('include', 'search=Core')
       .and('include', 'sort=budget');
-    cy.get('article h3')
+    cy.get('[data-proposal-card] h3')
       .filter(':visible')
       .first()
       .should('have.text', 'Core proposal 1');
@@ -173,9 +173,9 @@ describe('#377 URL toolbar (isolated public source fixture)', () => {
   it('clamps a page beyond the last, and shows no phantom pager for no matches', () => {
     cy.visit(`${path}&page=999`);
     cy.location('search').should('include', 'page=4');
-    cy.get('article').should('have.length', 3);
+    cy.get('[data-proposal-card]').should('have.length', 3);
     cy.get('input[type="search"]').filter(':visible').type('unmatched');
-    cy.contains('No proposals match your criteria.').should('be.visible');
+    cy.contains('No proposals match').should('be.visible');
     cy.get('nav[aria-label="Proposal pages"]').should('not.exist');
   });
 });

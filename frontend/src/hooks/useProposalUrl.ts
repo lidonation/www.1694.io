@@ -41,9 +41,12 @@ export function useProposalUrl() {
       pending: [...pending, next],
       externalSearch,
     });
-    // Group/Cycle selections are navigations Back should undo; other edits
-    // refine the same view and replace the entry.
-    if (scopeDiffers(new URLSearchParams(effective), new URLSearchParams(next)))
+    // Scope and page selections are navigations Back should undo; discovery
+    // edits refine the same view and replace the entry.
+    if (
+      scopeDiffers(new URLSearchParams(effective), new URLSearchParams(next)) ||
+      changes.page !== undefined
+    )
       router.push(`?${next}`, { scroll: false });
     else router.replace(`?${next}`, { scroll: false });
   };

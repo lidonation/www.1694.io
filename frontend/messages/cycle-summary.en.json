@@ -1,6 +1,6 @@
 {
   "region": "Cycle summary",
-  "loading": "Loading cycle summary\u2026",
+  "loading": "Loading cycle summary…",
   "failed": "The figure could not be loaded.",
   "submissions": "Proposals submitted",
   "step": "Step now",
@@ -55,5 +55,7 @@
   "applications": "Applications",
   "requested": "Ada requested",
   "action": "Treasury action",
-  "awardedSentence": "{awarded} awarded."
+  "awardedSentence": "{awarded} awarded.",
+  "unavailableTitle": "Summary unavailable",
+  "unavailableBody": "The summary source could not be loaded. Proposal records remain available."
 }

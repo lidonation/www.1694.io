@@ -7,6 +7,7 @@ import { useCycleSummary } from '@/hooks/useCycleSummary';
 import { fundingCycleQuery } from '@/hooks/useFundingCycle';
 import { adaValue, lovelaceAdaValue } from '@/lib/valueFormatters';
 import { DateValue } from '@/components/formatting/Values';
+import { Alert } from '@/components/ui/Alert';
 import { Skeleton } from '@/components/ui/LoadingPlaceholder';
 import { BUILDER_DAO_GROUP } from '@/lib/fundingGroups';
 import { BudgetBar } from './BudgetBar';
@@ -161,6 +162,7 @@ export function CycleSummaryRegion({
   ...context
 }: Context & { group?: string; cycle?: string }) {
   const query = useCycleSummary(group, cycle);
+  const t = useSummaryTranslations();
   const needsSteps =
     query.data?.kind === 'open-per-proposal' && !context.steps?.length;
   const base = fundingCycleQuery(group, cycle);
@@ -169,17 +171,26 @@ export function CycleSummaryRegion({
     enabled: Boolean(base.enabled && needsSteps),
   });
   return (
-    <CycleSummaryCards
-      {...context}
-      steps={context.steps?.length ? context.steps : metadata.data?.cycle.steps}
-      stepsFailed={needsSteps && metadata.isError}
-      data={query.data}
-      loading={
-        Boolean(group && cycle) &&
-        (query.isPending || (needsSteps && metadata.isPending))
-      }
-      error={query.isError}
-    />
+    <>
+      {query.isError && (
+        <Alert kind="danger" title={t('unavailableTitle')}>
+          {t('unavailableBody')}
+        </Alert>
+      )}
+      <CycleSummaryCards
+        {...context}
+        steps={
+          context.steps?.length ? context.steps : metadata.data?.cycle.steps
+        }
+        stepsFailed={needsSteps && metadata.isError}
+        data={query.data}
+        loading={
+          Boolean(group && cycle) &&
+          (query.isPending || (needsSteps && metadata.isPending))
+        }
+        error={query.isError}
+      />
+    </>
   );
 }
 
