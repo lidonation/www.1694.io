@@ -1,3 +1,4 @@
+import { governanceActionDetailRecord } from './governanceActionDetail.contract';
 import { z } from 'zod';
 import {
   type ActionListState,
@@ -87,6 +88,18 @@ export async function getGovernanceActionVotes(
     signal,
   );
   return result.kind === 'ok' && result.data.canonicalId !== canonical
+    ? ({ kind: 'unavailable' } as const)
+    : result;
+}
+
+export async function getGovernanceActionDetail(id: string) {
+  const canonical = canonicalGovernanceActionId(id);
+  if (!canonical) return { kind: 'not-found' } as const;
+  const result = await read(
+    `/governance-actions/${canonical}`,
+    governanceActionDetailRecord,
+  );
+  return result.kind === 'ok' && result.data.id !== canonical
     ? ({ kind: 'unavailable' } as const)
     : result;
 }
