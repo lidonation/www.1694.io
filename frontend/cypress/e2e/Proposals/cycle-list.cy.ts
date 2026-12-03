@@ -86,14 +86,14 @@ describe('#370 cycle list API integration', () => {
     }).as('csv');
     cy.visit('/en/cardano-governance-proposals?page=2');
     cy.wait('@list');
-    cy.get('form[aria-label="Proposal controls"] input[type="search"]')
+    cy.get('form[aria-label="Search proposals"] input[type="search"]')
       .filter(':visible')
       .should('have.length', 1)
       .type('Midgard{enter}');
     cy.location('search')
       .should('include', 'search=Midgard')
       .and('not.include', 'page=2');
-    cy.contains('button', 'Download Proposals (CSV)').click();
+    cy.contains('button', 'Download CSV').click();
     cy.wait('@csv').then(({ request }) => {
       expect(request.url).to.include('search=Midgard');
       expect(new URL(request.url).searchParams.has('page')).to.equal(false);
@@ -109,7 +109,7 @@ describe('#370 cycle list API integration', () => {
     cy.contains(
       'No source-dated cycle is published for this group yet.',
     ).should('be.visible');
-    cy.contains('button', 'Download Proposals (CSV)').should('be.disabled');
+    cy.contains('button', 'Download CSV').should('be.disabled');
   });
   it('drops a poll-only sort when selecting a non-poll group', () => {
     cy.visit(
