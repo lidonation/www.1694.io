@@ -16,7 +16,7 @@ import {
 import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
 import * as list from '@/app/[locale]/cardano-governance-actions/page';
 import * as action from '@/app/(public-actions)/[locale]/cardano-governance-actions/[id]/page';
-import * as votes from '@/app/[locale]/cardano-governance-actions/[id]/votes/page';
+import * as votes from '@/app/(public-actions)/[locale]/cardano-governance-actions/[id]/votes/page';
 import * as status from '@/app/(public-actions)/[locale]/governance-action-status/page';
 import {
   getGovernanceAction,
@@ -319,4 +319,78 @@ test('error surface metadata uses the error as the localized title and stays noi
   });
   expect(metadata.title).toBe(t('governanceActionRoutes.unavailable'));
   expect(metadata.robots).toEqual({ index: false, follow: true });
+});
+
+test('votes metadata indexes only the default public ordering, including crawlable later pages', async () => {
+  vi.mocked(getGovernanceAction).mockResolvedValue({
+    kind: 'ok',
+    data: record,
+  });
+  const params = Promise.resolve({ locale: 'en' as const, id });
+  const cases: [Record<string, string>, boolean][] = [
+    [{}, true],
+    [{ page: '2' }, true],
+    [{ q: 'Alice' }, false],
+    [{ vote: 'yes' }, false],
+    [{ sort: 'newest' }, false],
+    [{ body: 'committee' }, false],
+  ];
+  for (const [searchParams, index] of cases) {
+    const metadata = await votes.generateMetadata({
+      params,
+      searchParams: Promise.resolve(searchParams),
+    });
+    expect(metadata.robots, JSON.stringify(searchParams)).toEqual({
+      index,
+      follow: true,
+    });
+    expect(metadata.title).toBe(`Who voted · ${record.title}`);
+    expect(metadata.alternates?.canonical).toContain(
+      `/en/cardano-governance-actions/${id}/votes`,
+    );
+  }
+});
+
+test('votes page labels its action link with the catalogued, localized term', async () => {
+  vi.mocked(getGovernanceAction).mockResolvedValue({
+    kind: 'ok',
+    data: record,
+  });
+  vi.mocked(getGovernanceActionDetail).mockResolvedValue({
+    kind: 'unavailable',
+  });
+  const props = {
+    params: Promise.resolve({ locale: 'de' as const, id }),
+    searchParams: Promise.resolve({}),
+  };
+  const messages = (await getLocaleMessages('de')) as typeof en;
+  render(
+    <NextIntlClientProvider locale="de" messages={messages}>
+      {await votes.default(props)}
+    </NextIntlClientProvider>,
+  );
+  const link = screen
+    .getAllByRole('link', { name: record.title })
+    .find((element) => element.closest('p'));
+  expect(link?.closest('p')).toHaveTextContent(
+    `${messages.governanceActionRoutes.actionTitle} · ${record.title}`,
+  );
+});
+
+test('votes page starts its freshness read alongside the action frame read', async () => {
+  let settle!: (read: { kind: 'ok'; data: typeof record }) => void;
+  vi.mocked(getGovernanceAction).mockImplementation(
+    () => new Promise((resolve) => (settle = resolve)),
+  );
+  vi.mocked(getGovernanceActionDetail).mockResolvedValue({
+    kind: 'unavailable',
+  });
+  const page = votes.default({
+    params: Promise.resolve({ locale: 'en' as const, id }),
+    searchParams: Promise.resolve({}),
+  });
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  expect(getGovernanceActionDetail).toHaveBeenCalledWith(id);
+  settle({ kind: 'ok', data: record });
+  await page;
 });

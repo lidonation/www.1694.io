@@ -1,6 +1,7 @@
 import { governanceActionDetailRecord } from './governanceActionDetail.contract';
 import { z } from 'zod';
 import {
+  ACTION_VOTES_PAGE_SIZE,
   type ActionListState,
   type ActionVotesState,
   writeActionListParams,
@@ -73,7 +74,10 @@ export async function getGovernanceAction(id: string, signal?: AbortSignal) {
 export async function getGovernanceActionVotes(
   id: string,
   state: ActionVotesState,
-  { signal, pageSize = 10 }: { signal?: AbortSignal; pageSize?: number } = {},
+  {
+    signal,
+    pageSize = ACTION_VOTES_PAGE_SIZE,
+  }: { signal?: AbortSignal; pageSize?: number } = {},
 ) {
   const canonical = canonicalGovernanceActionId(id);
   if (!canonical) return { kind: 'not-found' } as const;

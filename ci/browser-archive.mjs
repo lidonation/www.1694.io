@@ -161,12 +161,45 @@ export async function startArchiveFixture(origin) {
     }
     const votesOf = path.pathname.match(/^\/proposals\/([^/]+)\/votes$/);
     if (request.method === "GET" && votesOf) {
+      if (path.searchParams.get("q") === "fixture-failed") {
+        response.writeHead(503, { "Content-Type": "application/json" });
+        response.end(JSON.stringify({ error: "fixture unavailable" }));
+        return;
+      }
       // The fixture action has votes; every other listed action has none.
       const voted = votesOf[1] === actionFixture.record.id;
       const body = path.searchParams.get("body") || "dreps";
       const size = Number(path.searchParams.get("pageSize") || 10);
       const zero = { yes: 0, no: 0, abstain: 0, didNotVote: 0 };
-      const rows = (voted && Object.hasOwn(actionVotes.items, body) ? actionVotes.items[body] : []).slice(0, size);
+      const source = voted && Object.hasOwn(actionVotes.items, body) ? actionVotes.items[body] : [];
+      const expanded = [...source];
+      if (source.length && body !== "committee") {
+        const counts = actionVotes.counts[body];
+        for (const vote of ["yes", "no", "abstain"]) {
+          const missing = counts[vote] - source.filter(row => row.vote === vote).length;
+          for (let n = 0; n < missing; n++) expanded.push({
+            voterId: `${body === "dreps" ? "drep1" : "pool1"}fixture${vote}${n}`,
+            name: `Fixture ${body} ${vote} ${n}`, vote,
+            votingPowerLovelace: String(1000000 + n), epoch: 643,
+          });
+        }
+      }
+      const q = (path.searchParams.get("q") || "").toLowerCase();
+      const vote = path.searchParams.get("vote");
+      const sort = path.searchParams.get("sort") || "power";
+      const filtered = expanded.filter(row => (!vote || row.vote === vote) &&
+        (!q || [row.name, row.voterId, row.ticker].some(value => value?.toLowerCase().includes(q))));
+      filtered.sort((a,b) => {
+        if (sort === "power") {
+          const left = BigInt(a.votingPowerLovelace || "0");
+          const right = BigInt(b.votingPowerLovelace || "0");
+          if (left === right) return a.voterId.localeCompare(b.voterId);
+          return left > right ? -1 : 1;
+        }
+        return (sort === "newest" ? -1 : 1) * ((a.epoch || 0) - (b.epoch || 0));
+      });
+      const page = Number(path.searchParams.get("page") || 1);
+      const rows = filtered.slice((page - 1) * size, page * size);
       response.writeHead(200, { "Content-Type": "application/json" });
       response.end(JSON.stringify({
         id: `${"ab".repeat(32)}#0`, canonicalId: votesOf[1],
@@ -175,7 +208,7 @@ export async function startArchiveFixture(origin) {
           powerEpoch: null, powerSource: null, date: null, txHash: null,
           rationale: null, replacedVote: null, ...row,
         })),
-        meta: { totalItems: rows.length, currentPage: 1, itemsPerPage: size, totalPages: 1 },
+        meta: { totalItems: filtered.length, currentPage: page, itemsPerPage: size, totalPages: Math.ceil(filtered.length / size) },
         counts: voted ? actionVotes.counts : { dreps: zero, pools: zero, committee: zero },
         committeeState: "available",
       }));

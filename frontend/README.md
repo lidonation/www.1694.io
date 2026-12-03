@@ -811,3 +811,33 @@ unpublished-awards case explicitly says those amounts are unavailable; it does
 not copy numbers from unverified anchor text. Group links use the existing
 `cardano-mbos-groups` route, which is currently a coming-later page. No group
 profile or entity claiming feature is introduced here.
+
+### Governance action votes page (#423)
+
+`/cardano-governance-actions/<id>/votes` lives in the public-actions route
+shell so the initial HTML contains the heading, public rows and pager without
+requiring the streaming fallback to be replaced by JavaScript. It uses #415's
+votes endpoint and #416's validated address contract (`body`, `q`, `vote`,
+`sort`, `page`); changes other than paging reset the page. Ten rows are requested.
+Out-of-range pages redirect to the last available page. Ineligible bodies use
+the action's eligible-body default (including the bootstrap rule).
+
+`ActionVotesTable` decorates the shared voter columns from #422 with script
+labels, vote replacement, date and rationale. DRep rationale links use the
+profile Votes tab's `action` query; pool/committee anchors allow only absolute
+HTTP(S) or IPFS addresses without user credentials, open in a new tab and use
+`noopener noreferrer`. The committee has no voting-power column.
+
+The default body's power-sorted public pages are indexable with record-specific
+titles and self canonicals. Search, vote, other-body and alternate-sort pages
+remain `noindex,follow`; no translated body alternatives are advertised. New
+English messages live in `messages/governance-action-votes.en.json` and use the
+established feature-message fallback; community translation remains #425.
+
+Run `pnpm test:action-votes-browser` after a production build configured with
+`NEXT_PUBLIC_BASE_URL_API=http://127.0.0.1:19460`. The local fixture and app use
+ports 19460 and 19561 and refuse occupied listeners. The command covers both
+this page and the existing Who voted card; the fixture applies votes search,
+filtering, sorting and pagination to stable public data. No remote service or
+wallet is needed. Penpot visual parity and live source review are separate
+acceptance checks, not implied by passing these fixtures.
