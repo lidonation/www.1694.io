@@ -5,6 +5,15 @@
     "preserveExistingAppEnv": {
       "type": "boolean"
     },
+    "claimMail": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "enum": ["disabled", "sandbox", "live"]
+        }
+      }
+    },
     "httpRoute": {
       "type": "object",
       "required": [
