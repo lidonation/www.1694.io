@@ -1,6 +1,6 @@
 'use client';
-import { useId, useRef, useState, type ReactNode } from 'react';
-import { useLocale } from 'next-intl';
+import { useRef, useState, type ReactNode } from 'react';
+import { useFormatter, useLocale } from 'next-intl';
 import { ChartCard } from '@/components/charts/ChartCard';
 import type {
   ChartKind,
@@ -14,6 +14,8 @@ import { InfoBubble } from '@/components/ui/InfoBubble';
 import { StatePanel } from '@/components/ui/StatePanel';
 import { ExplorerLink, ExternalLink } from '@/components/ui/ExternalLink';
 import { Link } from '@/components/ui/Link';
+import { PATHS } from '@/constants/paths';
+import { recordHandoff } from '@/lib/external/recordHandoff';
 import { adaValue, lovelaceAdaValue } from '@/lib/valueFormatters';
 import type { AnalyticsContent, AnalyticsView } from './analytics.types';
 import type {
@@ -21,46 +23,73 @@ import type {
   TreasuryAnalytics as Response,
   TreasuryDonation,
 } from './treasury.types';
-import { treasuryFigures, treasuryRows, limitProgress } from './treasuryModel';
+import {
+  limitProgress,
+  lovelaceRatio,
+  lovelaceTotal,
+  toLovelace,
+  treasuryFigures,
+  treasuryRows,
+} from './treasuryModel';
 import { useTreasuryTranslations } from './useTreasuryTranslations';
 import { seriesColors } from '@/components/charts/SeriesMark';
 
 type T = ReturnType<typeof useTreasuryTranslations>;
 type Part = AnalyticsPart<unknown>;
-const total = (values: readonly (string | null)[]) =>
-  values.some((v) => v === null)
-    ? null
-    : String(values.reduce<bigint>((sum, v) => sum + BigInt(v!), BigInt(0)));
+const CARD_IDS = [
+  'balance',
+  'flow',
+  'withdrawals',
+  'requested',
+  'limit',
+  'donations',
+  'reserves',
+  'deposits',
+  'groups',
+] as const;
+type CardId = (typeof CARD_IDS)[number];
+const DEFINITIONS = [
+  ['d1', 'd1b'],
+  ['d2', 'd2b'],
+  ['d3', 'd3b'],
+  ['d4', 'd4b'],
+  ['d5', 'd5b'],
+  ['d6', 'd6b'],
+] as const;
+// Donation evidence shows this many rows until the reader asks for all.
+const DONATION_PREVIEW_ROWS = 6;
 
-export function useTreasuryContent(
-  data: Response | undefined,
-  retry: () => void,
-): AnalyticsContent {
-  const t = useTreasuryTranslations();
+/** Lovelace as ada; `full` is the exact signing format used in tables and lists. */
+function useTreasuryMoney() {
   const locale = useLocale();
-  const money = (value: string | null, full = false) =>
+  return (value: string | null, full = false) =>
     adaValue(
       lovelaceAdaValue(value),
       locale,
       full ? 'full' : 'short',
       full ? 'signing' : 'headline',
     );
+}
+
+function sourceLine(part: Part, t: T) {
+  return t('source', {
+    source: part.source.name,
+    from: part.onRecordFrom ?? t('unknown'),
+    updated: part.source.latestEpoch ?? t('unknown'),
+  });
+}
+
+export function useTreasuryContent(
+  data: Response | undefined,
+  retry: () => void,
+): AnalyticsContent {
+  const t = useTreasuryTranslations();
+  const money = useTreasuryMoney();
   const figures = data ? treasuryFigures(data) : null;
-  const definitions = [1, 2, 3, 4, 5, 6].map((n) => ({
-    term: t(`d${n}` as 'd1'),
-    description: t(`d${n}b` as 'd1b'),
+  const definitions = DEFINITIONS.map(([term, description]) => ({
+    term: t(term),
+    description: t(description),
   }));
-  const ids = [
-    'balance',
-    'flow',
-    'withdrawals',
-    'requested',
-    'limit',
-    'donations',
-    'reserves',
-    'deposits',
-    'groups',
-  ] as const;
   return {
     figures: [
       {
@@ -80,7 +109,7 @@ export function useTreasuryContent(
       { label: t('keyDonated'), value: money(figures?.donated ?? null) },
     ],
     definitions,
-    charts: ids.map((id) => ({
+    charts: CARD_IDS.map((id) => ({
       id: `treasury-${id}`,
       title: t(id),
       unit: t('epochUnit'),
@@ -94,16 +123,6 @@ export function useTreasuryContent(
   };
 }
 
-type CardId =
-  | 'balance'
-  | 'flow'
-  | 'withdrawals'
-  | 'requested'
-  | 'limit'
-  | 'donations'
-  | 'reserves'
-  | 'deposits'
-  | 'groups';
 export function TreasuryCard({
   id,
   data,
@@ -116,9 +135,8 @@ export function TreasuryCard({
   retry: () => void;
 }) {
   const t = useTreasuryTranslations();
-  const locale = useLocale();
-  const money = (value: string | null) =>
-    adaValue(lovelaceAdaValue(value), locale, 'short', 'headline');
+  const format = useFormatter();
+  const money = useTreasuryMoney();
   const pots = data.pots.data ?? [];
   const last = pots.find((p) => p.epoch === data.period.to);
   const figures = treasuryFigures(data);
@@ -151,9 +169,18 @@ export function TreasuryCard({
     keys: ChartSeries[],
     sentence: string,
     children?: ReactNode,
-    embedded = false,
-    title = t(id),
-    stepped = false,
+    {
+      embedded = false,
+      title = t(id),
+      stepped = false,
+      // Off when an embedded plot repeats its parent card's part.
+      notice = true,
+    }: {
+      embedded?: boolean;
+      title?: string;
+      stepped?: boolean;
+      notice?: boolean;
+    } = {},
   ) => (
     <ChartCard
       title={title}
@@ -183,13 +210,9 @@ export function TreasuryCard({
       embedded={embedded}
       stepped={stepped}
       plotLabel={embedded ? undefined : plotLabels[id]}
-      sourceCaption={t('source', {
-        source: part.source.name,
-        from: part.onRecordFrom ?? t('unknown'),
-        updated: part.source.latestEpoch ?? t('unknown'),
-      })}
+      sourceCaption={sourceLine(part, t)}
     >
-      <PartNotice part={part} t={t} />
+      {notice ? <PartNotice part={part} t={t} /> : null}
       {children}
     </ChartCard>
   );
@@ -230,7 +253,7 @@ export function TreasuryCard({
       t('depositsSentence', {
         amount: money(
           last
-            ? total([
+            ? lovelaceTotal([
                 last.depositsStake,
                 last.depositsDrep,
                 last.depositsProposal,
@@ -255,7 +278,7 @@ export function TreasuryCard({
       t('flowSentence', {
         income: money(
           data.income.status === 'complete'
-            ? total(
+            ? lovelaceTotal(
                 income.flatMap((p) => [
                   p.fromReserves,
                   p.fromFees,
@@ -265,7 +288,9 @@ export function TreasuryCard({
             : null,
         ),
         paid: money(
-          data.out.status === 'complete' ? total(out.map((p) => p.paid)) : null,
+          data.out.status === 'complete'
+            ? lovelaceTotal(out.map((p) => p.paid))
+            : null,
         ),
       }),
       <>
@@ -284,9 +309,7 @@ export function TreasuryCard({
                   (key) => ({
                     key,
                     header: t(key),
-                    cell: (p: (typeof out)[number]) => (
-                      <FullMoney value={p[key]} />
-                    ),
+                    cell: (p: (typeof out)[number]) => money(p[key], true),
                   }),
                 ),
               ]}
@@ -294,8 +317,7 @@ export function TreasuryCard({
               getRowKey={(p) => String(p.epoch)}
             />
           ) : null,
-          true,
-          t('out'),
+          { embedded: true, title: t('out') },
         )}
         {view === 'table' && income.some((p) => p.potTransfers !== '0') ? (
           <Table
@@ -305,7 +327,7 @@ export function TreasuryCard({
               {
                 key: 'amount',
                 header: t('potTransfers'),
-                cell: (p) => <FullMoney value={p.potTransfers} />,
+                cell: (p) => money(p.potTransfers, true),
               },
             ]}
             rows={income.filter((p) => p.potTransfers !== '0')}
@@ -313,8 +335,6 @@ export function TreasuryCard({
           />
         ) : null}
       </>,
-      false,
-      t('flow'),
     );
   }
   if (id === 'withdrawals') {
@@ -325,7 +345,7 @@ export function TreasuryCard({
       rows(wd?.series ?? [], ['amount']),
       [series('amount', t('enactedEpoch'))],
       t('withdrawalsSentence', {
-        count: wd?.period.count ?? '—',
+        count: figures.count ?? '—',
         amount: money(figures.withdrawn),
         running: money(wd?.series.at(-1)?.runningTotal ?? null),
       }),
@@ -336,9 +356,12 @@ export function TreasuryCard({
         [series('runningTotal', t('runningTotal'))],
         '',
         null,
-        true,
-        t('runningTotal'),
-        true,
+        {
+          embedded: true,
+          title: t('runningTotal'),
+          stepped: true,
+          notice: false,
+        },
       ),
     );
   }
@@ -391,7 +414,7 @@ export function TreasuryCard({
                 <span
                   key={i}
                   style={{
-                    width: `${BigInt(wd.requested.amount) === BigInt(0) ? 0 : Number((BigInt(p.amount) * BigInt(10000)) / BigInt(wd.requested.amount)) / 100}%`,
+                    width: `${(lovelaceRatio(p.amount, wd.requested.amount) ?? 0) * 100}%`,
                     background: seriesColors[i],
                   }}
                 />
@@ -405,7 +428,7 @@ export function TreasuryCard({
                 >
                   <dt>{t(label as 'enacted')}</dt>
                   <dd className="font-mono">
-                    <FullMoney value={p.amount} /> · {p.count} {t('actions')}
+                    {money(p.amount, true)} · {p.count} {t('actions')}
                   </dd>
                 </div>
               ))}
@@ -418,6 +441,10 @@ export function TreasuryCard({
   if (id === 'limit') {
     const limit = data.netChangeLimit.data;
     const progress = limit ? limitProgress(limit) : null;
+    const action = limit ? recordHandoff(limit.url, 'GovTool') : undefined;
+    const limitAmount = toLovelace(limit?.amount);
+    const withdrawn = toLovelace(limit?.withdrawn);
+    const readOn = limit ? new Date(limit.readAt) : null;
     return (
       <FigureCard
         title={t(id)}
@@ -431,16 +458,12 @@ export function TreasuryCard({
         curated
         retry={retry}
         sentence={
-          limit
+          limit && progress
             ? t('limitSentence', {
                 withdrawn: money(limit.withdrawn),
                 limit: money(limit.amount),
-                passed: Math.max(
-                  0,
-                  Math.min(limit.lastEpoch, limit.throughEpoch) -
-                    limit.firstEpoch,
-                ),
-                epochs: limit.lastEpoch - limit.firstEpoch,
+                passed: progress.passed,
+                epochs: progress.span,
               })
             : ''
         }
@@ -457,9 +480,9 @@ export function TreasuryCard({
                   ['withdrawnSoFar', limit.withdrawn],
                   [
                     'left',
-                    limit.withdrawn === null
+                    limitAmount === null || withdrawn === null
                       ? null
-                      : String(BigInt(limit.amount) - BigInt(limit.withdrawn)),
+                      : String(limitAmount - withdrawn),
                   ],
                 ] as const
               ).map(([label, amount]) => (
@@ -468,9 +491,7 @@ export function TreasuryCard({
                   className="type-body-small flex flex-wrap justify-between gap-2 py-2"
                 >
                   <dt>{t(label)}</dt>
-                  <dd className="font-mono">
-                    <FullMoney value={amount} />
-                  </dd>
+                  <dd className="font-mono">{money(amount, true)}</dd>
                 </div>
               ))}
             </dl>
@@ -479,40 +500,47 @@ export function TreasuryCard({
                 {t('notInForce')}
               </p>
             ) : null}
-            {limit.withdrawn !== null &&
-            BigInt(limit.withdrawn) > BigInt(limit.amount) ? (
+            {limitAmount !== null &&
+            withdrawn !== null &&
+            withdrawn > limitAmount ? (
               <p className="type-body-small text-status-warning">
                 {t('overLimit')}
               </p>
             ) : null}
             <p className="type-caption text-text-secondary">
-              {t('limitSource', { date: limit.readAt })}
+              {t('limitSource', {
+                date:
+                  readOn && !Number.isNaN(readOn.getTime())
+                    ? format.dateTime(readOn, {
+                        dateStyle: 'long',
+                        timeZone: 'UTC',
+                      })
+                    : limit.readAt,
+              })}
             </p>
-            <ExternalLink
-              label={t('readAction')}
-              handoff={{
-                href: limit.url,
-                external: true,
-                destination: 'Gov.tools',
-                govtoolOnly: false,
-              }}
-            />
+            {action ? (
+              <ExternalLink label={t('readAction')} handoff={action} />
+            ) : null}
           </div>
         ) : null}
       </FigureCard>
     );
   }
   const group = data.byGroup.data;
-  const linked = group ? total(group.groups.map((g) => g.amount)) : null;
+  const linked = group
+    ? lovelaceTotal(group.groups.map((g) => g.amount))
+    : null;
   const groups = group
     ? [
         ...group.groups,
         { slug: '', name: t('noGroup'), ...group.noGroupLinked },
       ]
     : [];
-  const maximum = groups.reduce(
-    (max, g) => (BigInt(g.amount) > max ? BigInt(g.amount) : max),
-    BigInt(0),
+  const maximum = String(
+    groups.reduce((max, g) => {
+      const amount = toLovelace(g.amount);
+      return amount !== null && amount > max ? amount : max;
+    }, BigInt(0)),
   );
   return (
     <FigureCard
@@ -536,27 +564,16 @@ export function TreasuryCard({
           <li key={g.slug} className="grid gap-2">
             <div className="type-body-small flex flex-wrap justify-between gap-2">
               {g.slug ? (
-                <Link
-                  href={`/cardano-mbos-groups/${encodeURIComponent(g.slug)}`}
-                >
-                  {g.name}
-                </Link>
+                <Link href={PATHS.mbosGroup(g.slug)}>{g.name}</Link>
               ) : (
                 <span>{g.name}</span>
               )}
-              <span className="font-mono">
-                <FullMoney value={g.amount} />
-              </span>
+              <span className="font-mono">{money(g.amount, true)}</span>
             </div>
             <RatioBar
               label={g.name}
               showLabel={false}
-              ratio={
-                maximum === BigInt(0)
-                  ? 0
-                  : Number((BigInt(g.amount) * BigInt(1_000_000)) / maximum) /
-                    1_000_000
-              }
+              ratio={lovelaceRatio(g.amount, maximum) ?? 0}
             />
           </li>
         ))}
@@ -565,10 +582,6 @@ export function TreasuryCard({
   );
 }
 
-function FullMoney({ value }: { value: string | null }) {
-  const locale = useLocale();
-  return adaValue(lovelaceAdaValue(value), locale, 'full', 'signing');
-}
 function RatioBar({
   label,
   ratio,
@@ -635,7 +648,6 @@ function FigureCard({
   retry: () => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const id = useId();
   const t = useTreasuryTranslations();
   return (
     <div
@@ -644,9 +656,7 @@ function FigureCard({
       className="bg-surface-raised border-border-subtle rounded-medium text-text-primary min-w-0 border p-4 md:p-5"
     >
       <div className="flex min-h-11 items-center justify-between gap-4">
-        <h3 id={id} className="type-title-sm min-w-0 wrap-anywhere">
-          {title}
-        </h3>
+        <h3 className="type-title-sm min-w-0 wrap-anywhere">{title}</h3>
         <InfoBubble title={title} label={t('about', { title })} cardRef={ref}>
           {definition}{' '}
           <a
@@ -680,17 +690,14 @@ function FigureCard({
       )}
       <PartNotice part={part} t={t} />
       <p className="type-caption text-text-secondary border-border-subtle mt-4 border-t pt-3 wrap-anywhere">
-        {t('source', {
-          source: part.source.name,
-          from: part.onRecordFrom ?? t('unknown'),
-          updated: part.source.latestEpoch ?? t('unknown'),
-        })}
+        {sourceLine(part, t)}
       </p>
     </div>
   );
 }
 function DonationRows({ rows }: { rows: TreasuryDonation[] }) {
   const t = useTreasuryTranslations();
+  const money = useTreasuryMoney();
   const [all, setAll] = useState(false);
   if (!rows.length)
     return <p className="type-body-small mt-4">{t('noDonations')}</p>;
@@ -698,11 +705,11 @@ function DonationRows({ rows }: { rows: TreasuryDonation[] }) {
     <div className="mt-4 grid gap-3">
       <Table
         caption={t('donations')}
-        rows={rows.slice(0, all ? undefined : 6)}
+        rows={all ? rows : rows.slice(0, DONATION_PREVIEW_ROWS)}
         getRowKey={(r) => r.reference}
         renderCard={(r) => (
           <dl className="grid gap-2">
-            {donationCells(r, t).map(([label, value]) => (
+            {donationCells(r, t, money).map(([label, value]) => (
               <div key={label}>
                 <dt className="type-caption text-text-secondary">{label}</dt>
                 <dd className="type-body-small wrap-anywhere">{value}</dd>
@@ -720,7 +727,7 @@ function DonationRows({ rows }: { rows: TreasuryDonation[] }) {
           {
             key: 'amount',
             header: t('amount'),
-            cell: (r) => <FullMoney value={r.amount} />,
+            cell: (r) => money(r.amount, true),
           },
           {
             key: 'address',
@@ -740,7 +747,7 @@ function DonationRows({ rows }: { rows: TreasuryDonation[] }) {
           },
         ]}
       />
-      {rows.length > 6 && !all ? (
+      {rows.length > DONATION_PREVIEW_ROWS && !all ? (
         <Button variant="secondary" onClick={() => setAll(true)}>
           {t('showRows', { count: rows.length })}
         </Button>
@@ -761,11 +768,15 @@ function DonationTransaction({ row }: { row: TreasuryDonation }) {
     </ExplorerLink>
   );
 }
-function donationCells(row: TreasuryDonation, t: T): [string, ReactNode][] {
+function donationCells(
+  row: TreasuryDonation,
+  t: T,
+  money: ReturnType<typeof useTreasuryMoney>,
+): [string, ReactNode][] {
   return [
     [t('epoch'), row.epoch],
     [t('transaction'), <DonationTransaction key="tx" row={row} />],
-    [t('amount'), <FullMoney key="amount" value={row.amount} />],
+    [t('amount'), money(row.amount, true)],
     [
       t('address'),
       row.payingAddresses?.map((a) => a.address).join(', ') ||

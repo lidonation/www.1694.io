@@ -1,9 +1,15 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { NextIntlClientProvider } from 'next-intl';
 import { createAgent } from '@ui-sdk/react/agent';
 import en from '../../../messages/en.json';
-import metrics from '../../../cypress/fixtures/governance-outlook.json';
 import { treasuryFixture } from '../fixtures/treasury';
 import { TreasuryAnalytics } from '@/components/analytics/TreasuryAnalytics';
 import { useTreasuryAnalytics } from '@/hooks/useTreasuryAnalytics';
@@ -15,20 +21,6 @@ vi.mock('next/navigation', async (original) => ({
   useParams: () => ({ locale: 'en' }),
   useSearchParams: () => new URLSearchParams(window.location.search),
   useRouter: () => ({ push: vi.fn() }),
-}));
-vi.mock('@/hooks/useGetMetricsQuery', () => ({
-  useGetMetricsQuery: () => ({
-    metrics: {
-      ...metrics,
-      chainEpoch: 671,
-      epoch: 671,
-      updatedAt: '2026-12-02T12:00:00Z',
-    },
-    isMetricsLoading: false,
-    isMetricsError: false,
-    isMetricsFetching: false,
-    refetchMetrics: vi.fn(),
-  }),
 }));
 vi.mock('@/hooks/useTreasuryAnalytics', () => ({
   useTreasuryAnalytics: vi.fn(),
@@ -149,4 +141,43 @@ test('agent can open a card definition by its accessible name', async () => {
     });
   });
   expect(await screen.findByRole('dialog')).toHaveTextContent('treasury');
+});
+test('partial withdrawals neither mix a partial count with an unavailable total nor repeat the notice', () => {
+  const data = treasuryFixture();
+  data.withdrawals = {
+    ...data.withdrawals,
+    status: 'partial',
+    reasons: ['Epoch 670 is missing'],
+  };
+  page(data);
+  const card = screen.getByRole('region', { name: 'Withdrawals enacted' });
+  expect(card).toHaveTextContent('— withdrawals were enacted');
+  expect(
+    within(card).getAllByText(/These figures are incomplete/),
+  ).toHaveLength(1);
+});
+test('the NCL links only to an http(s) action and shows a formatted read date', () => {
+  const data = treasuryFixture();
+  page(data);
+  const card = () =>
+    screen.getByRole('region', {
+      name: 'Withdrawn against the Net Change Limit',
+    });
+  expect(within(card()).getByRole('link')).toHaveAttribute(
+    'href',
+    data.netChangeLimit.data!.url,
+  );
+  expect(card()).toHaveTextContent('Read on November 21, 2026.');
+  cleanup();
+  data.netChangeLimit.data!.url = 'javascript:alert(1)';
+  page(data);
+  expect(within(card()).queryByRole('link')).not.toBeInTheDocument();
+});
+test('malformed amounts render as unavailable instead of breaking the tab', () => {
+  const data = treasuryFixture();
+  data.byGroup.data!.groups[0].amount = '1.5';
+  data.withdrawals.data!.requested.amount = 'oops';
+  data.netChangeLimit.data!.amount = '';
+  const { container } = page(data);
+  expect(container.querySelectorAll('[data-chart-card]')).toHaveLength(9);
 });
