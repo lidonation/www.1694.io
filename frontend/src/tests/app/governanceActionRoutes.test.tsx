@@ -16,7 +16,7 @@ import {
 import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
 import * as list from '@/app/[locale]/cardano-governance-actions/page';
 import * as action from '@/app/(public-actions)/[locale]/cardano-governance-actions/[id]/page';
-import * as votes from '@/app/[locale]/cardano-governance-actions/[id]/votes/page';
+import * as votes from '@/app/(public-actions)/[locale]/cardano-governance-actions/[id]/votes/page';
 import * as status from '@/app/[locale]/governance-action-status/page';
 import {
   getGovernanceAction,

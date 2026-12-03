@@ -23,7 +23,15 @@ function voterName(body: VoterBody, row: GovernanceActionVote) {
 }
 
 /** Name and ID of one voter. Only a DRep has a page on 1694.io. */
-function Voter({ body, row }: { body: VoterBody; row: GovernanceActionVote }) {
+function Voter({
+  body,
+  row,
+  scriptLabel,
+}: {
+  body: VoterBody;
+  row: GovernanceActionVote;
+  scriptLabel?: string;
+}) {
   const t = useTranslations('governanceActionVoters');
   const ui = useTranslations('ui');
   const name = voterName(body, row);
@@ -57,12 +65,19 @@ function Voter({ body, row }: { body: VoterBody; row: GovernanceActionVote }) {
   return (
     <div className="gap-space-1 flex min-w-0 flex-col" data-voter={body}>
       {label}
-      <ActionId
-        id={row.voterId}
-        displayId={shortId}
-        copyLabel={t('copyId', { voter: name ?? shortId })}
-        copiedMessage={t('idCopied')}
-      />
+      <div className="gap-space-2 flex min-w-0 flex-wrap items-center">
+        <ActionId
+          id={row.voterId}
+          displayId={shortId}
+          copyLabel={t('copyId', { voter: name ?? shortId })}
+          copiedMessage={t('idCopied')}
+        />
+        {body === 'dreps' && row.isScript === true && scriptLabel && (
+          <span className="type-caption text-text-secondary">
+            {scriptLabel}
+          </span>
+        )}
+      </div>
     </div>
   );
 }
@@ -78,6 +93,7 @@ function Unknown({ label }: { label: string }) {
 /** The columns of a voter row, shared by the Who voted card and the votes page. */
 export function useVoterColumns(
   body: VoterBody,
+  scriptLabel?: string,
 ): TableColumn<GovernanceActionVote>[] {
   const t = useTranslations('governanceActionVoters');
   const formatAda = useAdaFormatter();
@@ -87,7 +103,7 @@ export function useVoterColumns(
       key: 'voter',
       header: t(committee ? 'columns.member' : 'columns.voter'),
       width: committee ? '60%' : '46%',
-      cell: (row) => <Voter body={body} row={row} />,
+      cell: (row) => <Voter body={body} row={row} scriptLabel={scriptLabel} />,
     },
     {
       key: 'vote',
