@@ -16,11 +16,14 @@ test.each(['-1', 'NaN', '1.2', null])(
     expect(() => parseCycleSummary(data)).toThrow();
   },
 );
-test('rejects malformed read date and missing card', () => {
+test('rejects a nonexistent calendar date for source provenance', () => {
   const data = structuredClone(closed);
   if ('value' in data.cards.returnedToTreasury)
-    data.cards.returnedToTreasury.source.readAt = 'invalid';
+    data.cards.returnedToTreasury.source.readAt = '2026-02-29';
   expect(() => parseCycleSummary(data)).toThrow();
+});
+
+test('rejects a missing card', () => {
   expect(() => parseCycleSummary({ ...closed, cards: {} })).toThrow();
 });
 
@@ -42,9 +45,9 @@ test('anonymous frame parsing retains the funding model and own step labels need
   );
 });
 
-test('accepts the real API date-only source stamps', () => {
+test('still accepts an offset timestamp for source provenance', () => {
   const data = structuredClone(closed);
   if ('value' in data.cards.returnedToTreasury)
-    data.cards.returnedToTreasury.source.readAt = '2026-11-19';
+    data.cards.returnedToTreasury.source.readAt = '2026-11-19T23:59:59Z';
   expect(parseCycleSummary(data).cards).toEqual(data.cards);
 });
