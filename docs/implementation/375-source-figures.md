@@ -30,7 +30,8 @@ consumed unchanged. No new widget role or interaction behavior is needed.
 `figures.types.ts` defines presentation input, not a speculative backend DTO.
 ADA is an integer lovelace string (exact bigint comparison); counts are safe
 nonnegative integers; percentages are finite numbers from 0 to 100. Source
-readAt is an ISO instant. Adapters in #371/#372 consumers must supply validated
+readAt is an ISO calendar date (`YYYY-MM-DD`), as the funding-groups API
+returns it; the cycle summary parser also tolerates an offset ISO timestamp. Adapters in #371/#372 consumers must supply validated
 values, source labels and stable IDs. No network request is made by components.
 Quoted text is never parsed as a number. Missing states are explicit unions,
 not nulls or falsy amounts. A group's overall reporting state is independent of

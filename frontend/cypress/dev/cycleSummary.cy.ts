@@ -83,15 +83,16 @@ describe('#379 cycle summary', () => {
       'hidden',
     );
   });
-  it('keeps API selection independent of list filters', () => {
+  it('renders date-only source figures and keeps the summary independent of list filters', () => {
+    const cycle = '2025-cardano-budget';
     cy.intercept('GET', '**/funding-groups', [
       {
         ...catalogue.groups[0],
         slug: 'intersect',
         name: 'Intersect',
-        defaultCycle: '2025',
+        defaultCycle: cycle,
         fundingModel: 'per-proposal',
-        cycles: [{ slug: '2025', label: '2025', state: 'closed' }],
+        cycles: [{ slug: cycle, label: '2025', state: 'closed' }],
         filters: [],
         mechanism: { kind: 'drep-poll' },
       },
@@ -106,9 +107,9 @@ describe('#379 cycle summary', () => {
         mechanism: { kind: 'dao-member-vote' },
       },
     ]);
-    cy.intercept('GET', '**/funding-groups/intersect/cycles/2025', {
+    cy.intercept('GET', `**/funding-groups/intersect/cycles/${cycle}`, {
       group: catalogue.groups[0],
-      cycle: { ...catalogue.cycles[0], slug: '2025' },
+      cycle: catalogue.cycles[0],
     });
     cy.intercept('GET', '**/actions-proposals?*', {
       fixture: 'cycle-proposal-list.json',
@@ -117,16 +118,13 @@ describe('#379 cycle summary', () => {
       final: true,
       stale: false,
     });
-    cy.intercept(
-      'GET',
-      '**/funding-groups/intersect/cycles/2025/summary',
-      closed,
-    ).as('summary');
-    cy.visit('/en/cardano-governance-proposals?group=intersect&cycle=2025');
+    cy.intercept('GET', `**/funding-groups/intersect/cycles/${cycle}/summary`, {
+      ...closed,
+      cycle,
+    }).as('summary');
+    cy.visit(`/en/cardano-governance-proposals?group=intersect&cycle=${cycle}`);
     cy.wait('@summary').its('request.url').should('not.contain', '?');
-    cy.contains('h3', 'Reached the chain').should('be.visible');
     cy.get('input[name="search"]').type('hello');
-    cy.contains('button', 'Apply search and filters').click();
     cy.location('search').should('contain', 'search=hello');
     cy.get('@summary.all').should('have.length', 1);
     cy.contains('h3', 'Reached the chain')

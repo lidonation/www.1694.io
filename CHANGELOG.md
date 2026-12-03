@@ -12,6 +12,7 @@ changes.
 
 ### Fixed
 
+- Show budget cycle summary figures when the API provides source read dates without timestamps.
 - Preserve browser Back/Forward for deliberate proposal Group and Cycle selections while keeping URL normalization and discovery edits as replacements (#376).
 - Include the shared proposal catalogue in the frontend Docker builder so proposal contract tests pass the production TypeScript check.
 
