@@ -105,7 +105,7 @@ test('an Impact vote names and links the DRep and does not repeat the rationale'
   expect(screen.queryByText('No rationale published.')).toBeNull();
   expect(screen.queryByText('Rationale')).toBeNull();
   expect(
-    screen.getByRole('link', { name: /^View on GovTool/ }),
+    screen.getByRole('link', { name: 'View the action: Fund the thing' }),
   ).toBeInTheDocument();
 });
 

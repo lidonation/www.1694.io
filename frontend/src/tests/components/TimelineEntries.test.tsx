@@ -70,12 +70,12 @@ describe('Timeline entries', () => {
     expect(
       screen.getByRole('link', { name: /Rationale and tally: Fund the node/ }),
     ).toBeVisible();
-    const external = screen.getByRole('link', {
-      name: /View on .*Fund the node/,
+    const actionLink = screen.getByRole('link', {
+      name: /View the action: Fund the node/,
     });
-    expect(external).toBeVisible();
+    expect(actionLink).toBeVisible();
     // The subject belongs to the accessible name only; the heading already shows it.
-    expect(external).not.toHaveTextContent('Fund the node');
+    expect(actionLink).not.toHaveTextContent('Fund the node');
     expect(
       screen.getByRole('link', { name: /Rationale and tally: Fund the node/ }),
     ).toHaveTextContent(/^Rationale and tally$/);

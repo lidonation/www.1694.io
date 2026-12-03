@@ -150,28 +150,15 @@ describe('full card', () => {
     );
     expect(container.querySelector('time')).toBeInTheDocument();
     expectVoteAndId();
-    const govtool = screen.getByRole('link', {
-      name: 'View on GovTool, opens in a new tab',
+    const internal = screen.getByRole('link', {
+      name: 'View the action: Fund the thing',
     });
-    const adastat = screen.getByRole('link', {
-      name: 'AdaStat, opens in a new tab',
-    });
-    expect(govtool).toHaveAttribute(
+    expect(internal).toHaveAttribute(
       'href',
-      expect.stringContaining('gov.tools'),
+      expect.stringContaining('/cardano-governance-actions/'),
     );
-    expect(adastat).toHaveAttribute(
-      'href',
-      expect.stringContaining('adastat.net/governances/'),
-    );
-    for (const link of [govtool, adastat]) {
-      expect(link).toHaveAttribute('target', '_blank');
-      expect(link).toHaveAttribute('rel', 'noopener noreferrer');
-    }
-    expect(
-      govtool.compareDocumentPosition(adastat) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
+    expect(internal).not.toHaveAttribute('target');
+    expect(screen.queryByRole('link', { name: /GovTool|AdaStat/ })).toBeNull();
     await expectNoAxeViolations(container);
   });
 
@@ -226,7 +213,9 @@ describe('full card', () => {
     expect(
       screen.getByText(/The action ID, type and vote come from the chain/),
     ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /GovTool/ })).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: 'View the action: Title unavailable' }),
+    ).toBeInTheDocument();
     expectVoteAndId();
   });
 
@@ -371,7 +360,7 @@ describe('compact card', () => {
       <GovernanceReferenceCompact drepId="drep1xyz" reference={reference()} />,
     );
     expect(
-      screen.getByRole('link', { name: 'View on GovTool, opens in a new tab' }),
+      screen.getByRole('link', { name: 'View the action: Fund the thing' }),
     ).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /AdaStat/ })).toBeNull();
     expect(

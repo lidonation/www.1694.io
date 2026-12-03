@@ -1,3 +1,4 @@
+import { createAgent } from '@ui-sdk/react/agent';
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { GovernanceActionDetail } from '@/components/governance/GovernanceActionDetail';
@@ -7,6 +8,7 @@ import { renderUi, expectNoAxeViolations } from './ui/helpers';
 
 import { resetPreferences, setPreference } from '@/lib/preferences/store';
 
+const agent = createAgent();
 const labels = {
   home: 'Home',
   proposals: 'Proposals',
@@ -252,3 +254,26 @@ test.each(['1694', 'govtool', 'adastat'] as const)(
     ).toBeInTheDocument();
   },
 );
+
+test('the head link and copy action have names an agent can discover and operate', async () => {
+  setPreference('governanceActionView', 'govtool');
+  show();
+  const entries = agent
+    .snapshot()
+    .filter((entry) => !entry.offPage && entry.component !== 'more');
+  for (const entry of entries) expect(entry.label).toBeTruthy();
+  const labels = entries.map((entry) => entry.label);
+  expect(labels).toContain('Open on GovTool, opens in a new tab');
+  expect(labels).toContain('Copy link');
+  const clicked = vi.fn((event) => event.preventDefault());
+  screen
+    .getByRole('link', { name: 'Open on GovTool, opens in a new tab' })
+    .addEventListener('click', clicked);
+  await act(async () => {
+    const result = await agent.act({
+      steps: [{ ref: 'Open on GovTool, opens in a new tab', action: 'press' }],
+    });
+    expect(result.ok, result.error?.message).toBe(true);
+  });
+  expect(clicked).toHaveBeenCalledOnce();
+});

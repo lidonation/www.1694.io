@@ -100,6 +100,19 @@ describe('governance action detail (#419)', () => {
 
 describe('governance action preference activation (#424)', () => {
   beforeEach(() => {
+    cy.intercept('GET', '**/actions-proposals/20/polls', {
+      statusCode: 404,
+      body: {},
+    });
+    cy.intercept('GET', '**/actions-proposals/freshness?*', {
+      stale: true,
+      final: false,
+    });
+    cy.intercept('GET', '**/metrics/catalyst-proposals/*', {
+      proposals: 4,
+      funded_proposals: 2,
+      completed_proposals: 1,
+    });
     cy.intercept('**/auth/session', { statusCode: 401, body: {} });
   });
   for (const width of [375, 1280])
