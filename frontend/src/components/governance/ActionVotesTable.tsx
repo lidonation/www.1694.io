@@ -128,7 +128,7 @@ export function ActionVotesTable({
             {facts.map((column) => (
               <div
                 key={column.key}
-                className="gap-space-1 flex min-w-0 flex-col lg:[&_[data-voter]>a]:truncate lg:[&_[data-voter]>span]:truncate"
+                className="gap-space-1 flex min-w-0 flex-col"
               >
                 <dt className="type-caption-strong text-text-secondary">
                   {column.header}

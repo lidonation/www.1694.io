@@ -16,6 +16,7 @@ import { useActionVotesUrl } from '@/hooks/useActionVotesUrl';
 import english from '../../../messages/governance-action-votes.en.json';
 import type { ActionVotesPageProps } from '@/lib/actionVotesPage.types';
 import {
+  ACTION_VOTES_PAGE_SIZE,
   parseActionVotesParams,
   actionVoteSorts,
   actionVotes,
@@ -41,9 +42,10 @@ export function ActionVotesPage({
   const list = useTranslations('governanceActionList');
   const { refresh } = useRouter();
   const [refreshing, startRefresh] = useTransition();
+  const defaultBody = bodies[0] ?? 'dreps';
   const { state, write, href, isPending, externalSearch } = useActionVotesUrl(
     observed,
-    bodies[0] ?? 'dreps',
+    defaultBody,
   );
   const [draft, setDraft] = useState(externalSearch.query);
   const [source, setSource] = useState(externalSearch);
@@ -60,22 +62,22 @@ export function ActionVotesPage({
   useEffect(() => {
     const parsed = parseActionVotesParams(
       new URLSearchParams(window.location.search),
-      bodies[0] ?? 'dreps',
+      defaultBody,
     );
     const allowed = bodies.includes(parsed.state.body);
     if (!parsed.dropped.length && allowed) return;
-    if (!allowed) parsed.state.body = bodies[0] ?? 'dreps';
+    if (!allowed) parsed.state.body = defaultBody;
     const query = writeActionVotesParams(
       parsed.state,
       {},
-      bodies[0] ?? 'dreps',
+      defaultBody,
     ).toString();
     window.history.replaceState(
       window.history.state,
       '',
       `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`,
     );
-  }, [bodies]);
+  }, [bodies, defaultBody]);
   const change = (changes: Partial<ActionVotesState>) => {
     search.cancel();
     write({ q: draft, ...changes });
@@ -162,7 +164,7 @@ export function ActionVotesPage({
           <Pagination
             page={observed.page}
             pageCount={data.meta.totalPages}
-            pageSize={10}
+            pageSize={ACTION_VOTES_PAGE_SIZE}
             getHref={href}
             onPageChange={(page) => change({ page })}
             compactOnMobile
