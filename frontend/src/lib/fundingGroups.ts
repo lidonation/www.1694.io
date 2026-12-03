@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { mandateActionField } from './mandateAction';
 import type { CycleProposalList } from './cycleProposalList';
 
 const text = z.string().min(1);
@@ -69,6 +70,7 @@ export const fundingGroupSchema = z.object({
     .optional(),
 });
 export const fundingCycleSchema = z.object({
+  mandateAction: mandateActionField.optional(),
   group: fundingGroupSchema.omit({ cycles: true, defaultCycle: true }),
   cycle: z.object({
     slug: text,

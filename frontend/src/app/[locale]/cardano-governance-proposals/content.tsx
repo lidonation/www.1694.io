@@ -17,6 +17,7 @@ import {
   CycleSummaryCards,
   CycleSummaryRegion,
 } from '@/components/budget/CycleSummary';
+import { MandateActionCard } from '@/components/budget/MandateActionCard';
 import { ProposalGroupCard } from '@/components/proposals/ProposalGroupCard';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import {
@@ -237,7 +238,7 @@ function ProposalsPage({
           onChange={change}
         />
       )}
-      <div data-slot="mandate-action" className="empty:hidden" />
+      <MandateActionCard mandate={cycleDetail.data?.mandateAction} compact />
       <div data-slot="cycle-summary" className="empty:hidden">
         {renderSummary()}
       </div>

@@ -22,6 +22,8 @@ import { VoteRationale } from './VoteRationale';
 
 export type GovernanceReferenceCardProps = {
   reference: GovernanceReference;
+  mandate?: { label: string; details?: ReactNode; beforeLinks?: ReactNode };
+  externalLabel?: (destination: string) => string;
   /** The Votes list mutes a not-voted row; the card itself never decides to. */
   muted?: boolean;
   /** Tally rows for the bodies that vote on this type of action. */
@@ -75,6 +77,8 @@ function VoteDate({ reference }: { reference: GovernanceReference }) {
 
 export function GovernanceReferenceCard({
   reference,
+  mandate,
+  externalLabel,
   muted,
   tally,
   drep,
@@ -87,10 +91,12 @@ export function GovernanceReferenceCard({
 }: GovernanceReferenceCardProps) {
   const t = useTranslations('governanceReference');
   const titleId = useId();
+  const labelId = useId();
+  const Title = mandate ? 'p' : 'h3';
   const { title, detail } = useReferenceTitle(reference);
   const voted = reference.vote !== 'notVoted';
   let rationale: ReactNode = null;
-  if (!hideRationale && voted) {
+  if (!mandate && !hideRationale && voted) {
     rationale = (
       <VoteRationale
         anchor={reference.rationale}
@@ -101,7 +107,7 @@ export function GovernanceReferenceCard({
         }
       />
     );
-  } else if (!hideRationale) {
+  } else if (!mandate && !hideRationale) {
     rationale = (
       <p className="type-body-small text-text-secondary">
         {t(
@@ -118,32 +124,44 @@ export function GovernanceReferenceCard({
     <article
       tabIndex={-1}
       id={anchor ? actionAnchorId(reference.id) : undefined}
-      aria-labelledby={titleId}
+      aria-labelledby={mandate ? labelId : titleId}
       data-muted={muted || undefined}
       className={cx(
         'governance-reference reference-card-container border-border-subtle bg-surface-raised rounded-large data-muted:bg-surface-sunken flex min-w-0 scroll-mt-24 flex-col gap-4 border p-4 md:p-6',
         focusRing,
       )}
     >
+      {mandate && (
+        <h2 id={labelId} className="type-caption-strong text-text-secondary">
+          {mandate.label}
+        </h2>
+      )}
       <div
-        className="reference-full-layout flex min-w-0 flex-col gap-4"
-        style={{
-          gridTemplateRows: `repeat(${3 + Number(Boolean(drep)) + Number(Boolean(rationale)) + Number(Boolean(actions))}, auto)`,
-        }}
+        className={cx(
+          !mandate && 'reference-full-layout',
+          'flex min-w-0 flex-col gap-4',
+        )}
+        style={
+          mandate
+            ? undefined
+            : {
+                gridTemplateRows: `repeat(${3 + Number(Boolean(drep)) + Number(Boolean(rationale)) + Number(Boolean(actions))}, auto)`,
+              }
+        }
       >
         <div className="reference-top flex min-w-0 flex-wrap items-center justify-between gap-2">
-          <ReferenceLabels reference={reference} />
-          <VoteDate reference={reference} />
+          <ReferenceLabels reference={reference} showVote={!mandate} />
+          {!mandate && <VoteDate reference={reference} />}
         </div>
         <div className="reference-left reference-title flex min-w-0 flex-col gap-2">
-          <h3
+          <Title
             id={titleId}
             className="type-title-sm wrap-anywhere"
             translate={reference.title ? 'no' : undefined}
             lang={reference.title ? sourceLanguage(reference.title) : undefined}
           >
             {title}
-          </h3>
+          </Title>
           {detail ? (
             <p className="type-body-small text-text-secondary">{detail}</p>
           ) : null}
@@ -156,6 +174,8 @@ export function GovernanceReferenceCard({
           </div>
         )}
         {rationale && <div className="reference-left min-w-0">{rationale}</div>}
+        {mandate?.details}
+        {mandate?.beforeLinks}
         <div
           data-reference-links=""
           className="reference-left flex min-w-0 flex-wrap items-center gap-x-6 gap-y-2 empty:hidden"
@@ -163,6 +183,7 @@ export function GovernanceReferenceCard({
           <ReferenceLinks
             reference={reference}
             currentActionId={currentActionId}
+            externalLabel={externalLabel}
           />
         </div>
         {actions && <div className="reference-left min-w-0">{actions}</div>}

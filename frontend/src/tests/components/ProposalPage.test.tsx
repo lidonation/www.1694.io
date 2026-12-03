@@ -147,3 +147,39 @@ test('clipboard refusal leaves a selectable canonical address without a success 
   ).toHaveClass('select-all');
   expect(screen.queryByText('Link copied')).not.toBeInTheDocument();
 });
+
+test('full mandate survives the envelope boundary and occupies the source stack after the decision', async () => {
+  const { mandate } = await import('../fixtures/mandate');
+  const value = {
+    status: 'found' as const,
+    value: detailFromEnvelope({
+      ...envelope,
+      record: { ...envelope.record, mandateAction: mandate },
+    })!,
+  };
+  const { container, unmount } = renderUi(
+    <ProposalPage
+      id="20"
+      result={value}
+      onRetry={vi.fn()}
+      slots={{ decision: <p>Decision widget</p> }}
+    />,
+  );
+  const card = screen.getByRole('article', { name: 'Mandate action' });
+  expect(card).toHaveTextContent('The on-chain mandate title');
+  expect(card.querySelectorAll('[data-tally-bar]')).toHaveLength(3);
+  expect(
+    container.querySelector('[data-slot="source-stack"]'),
+  ).toContainElement(card);
+  expect(
+    screen.getByText('Decision widget').compareDocumentPosition(card) &
+      Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+  unmount();
+  value.value.record!.mandateAction = null;
+  const next = renderUi(
+    <ProposalPage id="20" result={value} onRetry={vi.fn()} />,
+  );
+  expect(next.container.querySelector('[data-slot="mandate"]')).toBeNull();
+  expect(screen.queryByRole('heading', { name: 'Mandate action' })).toBeNull();
+});

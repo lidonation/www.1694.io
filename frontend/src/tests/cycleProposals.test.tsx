@@ -1,3 +1,4 @@
+import { mandate } from './fixtures/mandate';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import {
   render,
@@ -457,14 +458,20 @@ test('cycle details remain mounted while a filtered list request is still pendin
           query: nav.address,
           result: fixture as CycleProposalList,
           groups,
-          detail: { group: catalogue.groups[0], cycle: catalogue.cycles[0] },
+          detail: {
+            group: catalogue.groups[0],
+            cycle: catalogue.cycles[0],
+            mandateAction: mandate,
+          },
         } as ProposalFrameSeed
       }
     />,
   );
+  expect(screen.getByText('The on-chain mandate title')).toBeInTheDocument();
   const before = screen.getByRole('region', { name: 'Intersect' }).textContent;
-  const detailReadsBeforeSearch = get.mock.calls.filter(([url]) =>
-    String(url).startsWith('/funding-groups/'),
+  const detailReadsBeforeSearch = get.mock.calls.filter(
+    ([url]) =>
+      String(url) === '/funding-groups/intersect/cycles/2025-cardano-budget',
   ).length;
   fireEvent.change(screen.getByRole('searchbox'), {
     target: { value: 'pending' },
@@ -479,6 +486,7 @@ test('cycle details remain mounted while a filtered list request is still pendin
         String(url) === '/funding-groups/intersect/cycles/2025-cardano-budget',
     ),
   ).toHaveLength(detailReadsBeforeSearch);
+  expect(screen.getByText('The on-chain mandate title')).toBeInTheDocument();
   expect(
     get.mock.calls.filter(([url]) => String(url).endsWith('/summary')),
   ).toHaveLength(1);

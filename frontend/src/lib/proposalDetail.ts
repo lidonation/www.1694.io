@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { mandateActionField } from './mandateAction';
 import { headerDestinations } from '@/components/layout/header.types';
 
 const text = z.string().nullish();
@@ -75,10 +76,7 @@ export const proposalRecordSchema = z.object({
     .unknown()
     .optional()
     .transform((value) => value !== null && value !== undefined),
-  mandateAction: z
-    .unknown()
-    .optional()
-    .transform((value) => value !== null && value !== undefined),
+  mandateAction: mandateActionField.optional(),
   sources: z.array(
     z.object({ name: z.string(), url: z.string(), readAt: z.string() }),
   ),

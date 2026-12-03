@@ -34,12 +34,14 @@ const statuses: Record<ReferenceStatus, StatusKind> = {
 export function ReferenceLabels({
   reference,
   showStatus = true,
+  showVote = true,
 }: {
   reference: Pick<
     GovernanceReference,
     'vote' | 'type' | 'status' | 'openUntilEpoch'
   >;
   showStatus?: boolean;
+  showVote?: boolean;
 }) {
   const t = useTranslations('governanceReference');
   const { vote, type, status, openUntilEpoch } = reference;
@@ -52,14 +54,16 @@ export function ReferenceLabels({
       aria-label={t('labels')}
       className="m-0 flex min-w-0 list-none flex-wrap items-center gap-2 p-0"
     >
-      <li className="inline-flex min-w-0">
-        <Badge
-          {...votes[vote]}
-          outlined={vote === 'notVoted' || isCountedVote(vote)}
-        >
-          {t(`vote.${vote === 'notVoted' ? absentVoteKey(status) : vote}`)}
-        </Badge>
-      </li>
+      {showVote && (
+        <li className="inline-flex min-w-0">
+          <Badge
+            {...votes[vote]}
+            outlined={vote === 'notVoted' || isCountedVote(vote)}
+          >
+            {t(`vote.${vote === 'notVoted' ? absentVoteKey(status) : vote}`)}
+          </Badge>
+        </li>
+      )}
       <li className="inline-flex min-w-0">
         <Badge kind="neutral">{t(`type.${type}`)}</Badge>
       </li>

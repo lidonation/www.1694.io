@@ -10,6 +10,8 @@ export function GovernanceTallyRows({
   tally,
   infoAction = false,
   muted = false,
+  compact = false,
+  stacked = false,
   onRetry,
   checking = false,
 }: GovernanceTallyRowsProps) {
@@ -71,7 +73,11 @@ export function GovernanceTallyRows({
     }
     // A zero denominator has no segment to draw, so no empty track either.
     const bar = row.yesPercentage! > 0 || row.noPercentage! > 0;
-    return { text: `${figures} · ${suffix}`, bar, unavailable: false };
+    return {
+      text: compact ? figures : `${figures} · ${suffix}`,
+      bar,
+      unavailable: false,
+    };
   }
 
   // One result per body drives both the rows and the retry offer, so a
@@ -85,22 +91,34 @@ export function GovernanceTallyRows({
     return { body, row, result };
   });
 
+  let rowLayout =
+    'grid min-w-0 gap-x-4 gap-y-1 md:grid-cols-[10rem_minmax(0,1fr)]';
+  if (stacked) rowLayout = 'grid min-w-0 gap-y-1';
+  if (compact) rowLayout = 'flex min-w-0 flex-wrap gap-x-2 gap-y-1';
   return (
     <div
       role="group"
       aria-labelledby={labelId}
       className="flex min-w-0 flex-col gap-3"
     >
-      <p id={labelId} className="type-caption-strong text-text-secondary">
+      <p
+        id={labelId}
+        className={
+          compact ? 'sr-only' : 'type-caption-strong text-text-secondary'
+        }
+      >
         {t(tally.tallyState ?? 'unknown')}
       </p>
-      <ul className="m-0 flex min-w-0 list-none flex-col gap-3 p-0">
+      <ul
+        className={
+          compact
+            ? 'm-0 flex min-w-0 list-none flex-wrap gap-x-4 gap-y-1 p-0'
+            : 'm-0 flex min-w-0 list-none flex-col gap-3 p-0'
+        }
+      >
         {results.map(({ body, row, result }) => {
           return (
-            <li
-              key={body}
-              className="grid min-w-0 gap-x-4 gap-y-1 md:grid-cols-[10rem_minmax(0,1fr)]"
-            >
+            <li key={body} className={rowLayout}>
               <span className="type-caption-strong text-text-primary">
                 {t(`body.${body}`)}
               </span>
@@ -108,7 +126,7 @@ export function GovernanceTallyRows({
                 <p className="type-caption text-text-secondary wrap-anywhere">
                   {result.text}
                 </p>
-                {result.bar && row ? (
+                {!compact && result.bar && row ? (
                   <TallyBar row={row} infoAction={infoAction} muted={muted} />
                 ) : null}
               </div>
