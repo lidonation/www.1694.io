@@ -108,6 +108,8 @@ export type TableProps<Row> = {
   onSortChange?: (key: string) => void;
   'data-preview-row'?: string;
   density?: 'default' | 'compact';
+  tableFrom?: 'md' | 'lg';
+  cardColumns?: 1 | 2;
   getRowTestId?: (row: Row) => string;
   getRowClassName?: (row: Row) => string;
   renderCard?: (row: Row) => ReactNode;

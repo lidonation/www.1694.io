@@ -577,6 +577,48 @@ test("public SEO fixture provides anonymous directory and published profile sour
   }
 });
 
+test("governance action list fixture filters, pages by ten and serves listed records", async () => {
+  const data = JSON.parse(
+    await readFile(
+      new URL(
+        "../../frontend/cypress/fixtures/governance-action-list.json",
+        import.meta.url,
+      ),
+      "utf8",
+    ),
+  );
+  const fixture = await startArchiveFixture("http://127.0.0.1:0");
+  try {
+    const first = await (
+      await fetch(`${fixture.origin}/governance-actions`)
+    ).json();
+    assert.equal(first.data.length, Math.min(10, data.data.length));
+    assert.equal(first.totalItems, data.data.length);
+    assert.equal(first.totalPages, Math.ceil(data.data.length / 10));
+    const [row] = data.data;
+    const typed = await (
+      await fetch(`${fixture.origin}/governance-actions?type=${row.type}`)
+    ).json();
+    assert.ok(typed.data.length > 0);
+    assert.ok(typed.data.every((item) => item.type === row.type));
+    const searched = await (
+      await fetch(
+        `${fixture.origin}/governance-actions?q=${row.txHash.slice(0, 12)}`,
+      )
+    ).json();
+    assert.ok(searched.data.some((item) => item.id === row.id));
+    // Rows other than the shared route record borrow it with their own facts.
+    const listed = data.data[1];
+    const record = await fetch(
+      `${fixture.origin}/governance-actions/${listed.id}`,
+    );
+    assert.equal(record.status, 200);
+    assert.equal((await record.json()).title, listed.title);
+  } finally {
+    await fixture.close();
+  }
+});
+
 test("governance action fixture distinguishes known records, missing IDs and service outages", async () => {
   const data = JSON.parse(
     await readFile(

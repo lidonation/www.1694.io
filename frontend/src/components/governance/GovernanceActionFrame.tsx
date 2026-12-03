@@ -1,4 +1,5 @@
 import { headerDestinations } from '@/components/layout/header.types';
+import { cx } from '@/components/ui/classes';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import type { BreadcrumbItem } from '@/components/ui/navigation.types';
 
@@ -47,7 +48,13 @@ export function GovernanceActionFrame({
       ? [{ label: labels.onChain, href: listPath }, { label: labels.action }]
       : [{ label: labels.action, href: actionPath }, { label: labels.votes }];
   return (
-    <div className="pt-space-6 pb-space-9" data-action-frame={kind}>
+    <div
+      className={cx(
+        'pt-space-6',
+        kind === 'list' ? 'pb-space-3' : 'pb-space-9',
+      )}
+      data-action-frame={kind}
+    >
       {kind === 'list' ? (
         <Breadcrumbs items={root} />
       ) : (

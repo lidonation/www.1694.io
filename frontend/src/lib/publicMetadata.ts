@@ -6,6 +6,7 @@ export type PublicMetadataPath =
   | '/dreps'
   | '/learn/cip-1694'
   | `/dreps/${string}`
+  | '/cardano-governance-actions'
   | '/cardano-governance-proposals'
   | `/cardano-governance-proposals/${string}`;
 

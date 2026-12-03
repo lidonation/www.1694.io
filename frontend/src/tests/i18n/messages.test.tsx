@@ -19,9 +19,10 @@ import { getLocaleMessages, mergeMessages } from '@/i18n/messages';
 import { IntlProvider } from '@/components/providers/IntlProvider';
 
 const keys = (value: object) => Object.keys(catalogLeaves(value)).sort();
-// #479 ships the frame in English; #483 supplies the other five catalogs.
-const awaitsAnalyticsTranslation = (locale: string, key: string) =>
-  locale !== 'en' && key.startsWith('analytics.');
+// #479/#417 ship English first; #483/#425 own the remaining catalogs.
+const awaitsPageTranslation = (locale: string, key: string) =>
+  locale !== 'en' &&
+  (key.startsWith('analytics.') || key.startsWith('governanceActionList.'));
 afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
@@ -38,8 +39,7 @@ describe('message catalogs', () => {
       expect({
         missing: sourceKeys.filter(
           (key) =>
-            !catalogKeys.includes(key) &&
-            !awaitsAnalyticsTranslation(locale, key),
+            !catalogKeys.includes(key) && !awaitsPageTranslation(locale, key),
         ),
         extra: catalogKeys.filter((key) => !sourceKeys.includes(key)),
       }).toEqual({ missing: [], extra: [] });
@@ -328,10 +328,7 @@ describe('catalog-wide translation guards', () => {
     (locale) => {
       const translated = catalogLeaves(readJson(`${locale}.json`));
       for (const [key, message] of Object.entries(source)) {
-        if (
-          translated[key] === undefined &&
-          awaitsAnalyticsTranslation(locale, key)
-        )
+        if (translated[key] === undefined && awaitsPageTranslation(locale, key))
           continue;
         expect(icuArguments(translated[key]), `${locale}:${key}`).toEqual(
           icuArguments(message),
@@ -375,8 +372,7 @@ describe('catalog-wide translation guards', () => {
       const glossary = readGlossary(locale);
       const drift = glossaryDrift(source, translated, glossary).filter(
         (key) =>
-          translated[key] !== undefined ||
-          !awaitsAnalyticsTranslation(locale, key),
+          translated[key] !== undefined || !awaitsPageTranslation(locale, key),
       );
       const baseline: string[] = readJson('known-glossary-drift.json')[locale];
       const previous = previousDriftFile

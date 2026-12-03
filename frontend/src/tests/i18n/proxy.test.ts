@@ -303,3 +303,27 @@ test('bare automatic profile IDs check the public lookup before choosing', async
   expect(fetch.mock.calls[0][1].headers).toBeUndefined();
   expect(await response.text()).toContain('/en/dreps/drep_always_abstain');
 });
+
+test('only the ready English unfiltered list sheds the placeholder noindex header', async () => {
+  for (const path of [
+    '/en/cardano-governance-actions',
+    '/en/cardano-governance-actions?page=2',
+  ]) {
+    const response = await proxy(
+      new NextRequest(`https://host.invalid${path}`, { headers: { rsc: '1' } }),
+    );
+    expect(response.headers.get('x-robots-tag')).toBeNull();
+    expect(response.headers.get('link')).toBeNull();
+  }
+  for (const path of [
+    '/de/cardano-governance-actions',
+    '/en/cardano-governance-actions?q=Amaru',
+    '/en/cardano-governance-actions?type=info',
+    '/en/cardano-governance-actions?sort=oldest',
+  ]) {
+    const response = await proxy(
+      new NextRequest(`https://host.invalid${path}`, { headers: { rsc: '1' } }),
+    );
+    expect(response.headers.get('x-robots-tag')).toBe('noindex, follow');
+  }
+});
