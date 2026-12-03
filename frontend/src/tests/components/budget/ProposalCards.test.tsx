@@ -17,9 +17,10 @@ vi.mock('next/navigation', async (original) => ({
   ...(await original<object>()),
   usePathname: () => '/en/cardano-governance-proposals',
 }));
+const originalGate = externalConfig.internalPageAvailable;
 afterEach(() => {
   resetPreferences();
-  externalConfig.internalPageAvailable = true;
+  externalConfig.internalPageAvailable = originalGate;
 });
 export const context: ProposalCardContext = {
   groupName: 'Intersect',

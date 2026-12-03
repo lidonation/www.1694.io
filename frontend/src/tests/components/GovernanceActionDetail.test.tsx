@@ -4,11 +4,11 @@ import { beforeEach, expect, test, vi } from 'vitest';
 import { GovernanceActionDetail } from '@/components/governance/GovernanceActionDetail';
 import { governanceActionDetailRecord } from '@/services/requests/governanceActionDetail.contract';
 import fixture from '../../../cypress/fixtures/governance-action-route.json';
+import { resetPreferences, setPreference } from '@/lib/preferences/store';
 import { renderUi, expectNoAxeViolations } from './ui/helpers';
 
-import { resetPreferences, setPreference } from '@/lib/preferences/store';
-
 const agent = createAgent();
+beforeEach(() => resetPreferences());
 const labels = {
   home: 'Home',
   proposals: 'Proposals',
@@ -226,7 +226,6 @@ test('ended steps announce their outcome once to screen readers', () => {
   );
 });
 
-beforeEach(() => resetPreferences());
 test.each(['1694', 'govtool', 'adastat'] as const)(
   'head follows %s and updates without reload',
   (view) => {
