@@ -1,4 +1,6 @@
 'use client';
+import { CycleFiguresRegion } from '@/components/budget/CycleFigures';
+import type { CycleFiguresSeed } from '@/services/cycleFigures.schema';
 import { useProposalUrl } from '@/hooks/useProposalUrl';
 import { useProposalTranslations } from '@/hooks/useProposalTranslations';
 import {
@@ -61,7 +63,10 @@ function correctionNotice(
   return notices.join(' ');
 }
 
-function ProposalsPage({ seed }: { seed?: ProposalFrameSeed } = {}) {
+function ProposalsPage({
+  seed,
+  figuresSeed,
+}: { seed?: ProposalFrameSeed; figuresSeed?: CycleFiguresSeed } = {}) {
   const t = useFrameTranslations();
   const tt = useProposalTranslations();
   const cardT = useProposalCardTranslations();
@@ -236,7 +241,16 @@ function ProposalsPage({ seed }: { seed?: ProposalFrameSeed } = {}) {
       <div data-slot="cycle-summary" className="empty:hidden">
         {renderSummary()}
       </div>
-      <div data-slot="cycle-figures" className="empty:hidden" />
+      <div data-slot="cycle-figures" className="empty:hidden">
+        <CycleFiguresRegion
+          group={summaryGroup?.slug}
+          cycle={summaryCycle?.slug}
+          groupName={summaryGroup?.name ?? ''}
+          steps={cycleDetail.data?.cycle.steps}
+          groupReports={summaryGroup?.reportedFigures}
+          seed={figuresSeed}
+        />
+      </div>
       {freshness.data?.final && !cycleDetail.data?.cycle && (
         <p className="type-body-small">This cycle’s record is final.</p>
       )}

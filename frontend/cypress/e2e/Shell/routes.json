@@ -33,6 +33,7 @@
   "learn/cip-1694/page.tsx",
   "page.tsx",
   "profile-status/page.tsx",
+  "proposal-detail-status/page.tsx",
   "voters/[voterId]/impact/page.tsx",
   "voters/[voterId]/page.tsx"
 ]

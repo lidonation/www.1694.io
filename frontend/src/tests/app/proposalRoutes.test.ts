@@ -1,8 +1,12 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { NextRequest } from 'next/server';
 import proxy from '@/proxy';
+
+vi.mock('@/services/requests/getProposalDetail', () => ({
+  getProposalDetail: vi.fn().mockResolvedValue({ status: 'found', value: {} }),
+}));
 
 const prefixes = ['', '/en', '/de', '/ja', '/sw', '/zh', '/vi'];
 const query =

@@ -1,3 +1,9 @@
+import {
+  proposalPath,
+  proposalTitle,
+  type ProposalDetailResult,
+} from './proposalDetail';
+import english from '../../messages/proposal-detail.en.json';
 import type { CycleProposalList } from './cycleProposalList';
 import { correctedProposalAddress, proposalQuery } from './proposalScope';
 import type { Metadata } from 'next';
@@ -65,16 +71,33 @@ export function proposalListMetadata(
   };
 }
 
-export function proposalDetailMetadata(locale: Locale, id: string): Metadata {
-  // The page reads Number(id): only plain digits name a record, and leading
-  // zeros are aliases of the same record, so they share one canonical.
+export function proposalDetailMetadata(
+  locale: Locale,
+  id: string,
+  result?: ProposalDetailResult,
+): Metadata {
   const numeric = /^\d+$/.test(id);
   return {
-    title: 'Budget proposal',
-    ...publicRouteMetadata(
-      locale,
-      `${listPath}/${numeric ? id.replace(/^0+(?=\d)/, '') : encodeURIComponent(id)}`,
-      { query: '', indexable: numeric },
-    ),
+    title:
+      result?.status === 'found'
+        ? proposalTitle(result.value)
+        : english.proposal,
+    ...(result?.status === 'found'
+      ? {
+          description: [
+            proposalTitle(result.value),
+            result.value.record?.group.name,
+            result.value.record?.cycle.label,
+          ]
+            .filter(Boolean)
+            .join(' · '),
+        }
+      : {}),
+    ...publicRouteMetadata(locale, proposalPath(id), {
+      query: '',
+      indexable: result
+        ? result.status === 'found' && !result.value.sourceFailed
+        : numeric,
+    }),
   };
 }

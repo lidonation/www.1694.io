@@ -461,6 +461,9 @@ test('cycle details remain mounted while a filtered list request is still pendin
     />,
   );
   const before = screen.getByRole('region', { name: 'Intersect' }).textContent;
+  const detailReadsBeforeSearch = get.mock.calls.filter(([url]) =>
+    String(url).startsWith('/funding-groups/'),
+  ).length;
   fireEvent.change(screen.getByRole('searchbox'), {
     target: { value: 'pending' },
   });
@@ -473,6 +476,6 @@ test('cycle details remain mounted while a filtered list request is still pendin
       ([url]) =>
         String(url) === '/funding-groups/intersect/cycles/2025-cardano-budget',
     ),
-  ).toHaveLength(0);
+  ).toHaveLength(detailReadsBeforeSearch);
   await act(async () => finish({ data: { ...fixture, data: [], total: 0 } }));
 });
