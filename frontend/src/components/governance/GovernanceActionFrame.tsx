@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { headerDestinations } from '@/components/layout/header.types';
 import { cx } from '@/components/ui/classes';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
@@ -16,6 +17,7 @@ type Props = {
   title: string;
   labels: ActionFrameLabels;
   actionTitle?: string | null;
+  beforeTitle?: ReactNode;
 } & (
   | { kind: Exclude<ActionFrameKind, 'votes'>; actionPath?: never }
   // The votes trail links back to its action, so the path is required.
@@ -28,6 +30,7 @@ export function GovernanceActionFrame({
   labels,
   actionPath,
   actionTitle,
+  beforeTitle,
 }: Props) {
   const listPath = headerDestinations.onChain;
   const root: BreadcrumbItem[] = [
@@ -51,7 +54,11 @@ export function GovernanceActionFrame({
     <div
       className={cx(
         'pt-space-6',
-        kind === 'list' ? 'pb-space-3' : 'pb-space-9',
+        kind === 'list'
+          ? 'pb-space-3'
+          : beforeTitle
+            ? 'pb-space-4'
+            : 'pb-space-9',
       )}
       data-action-frame={kind}
     >
@@ -67,8 +74,15 @@ export function GovernanceActionFrame({
           </div>
         </>
       )}
+      {beforeTitle}
       <h1
-        className="type-title-xl text-text-primary mt-space-8 break-words"
+        className={cx(
+          'type-title-xl break-words',
+          beforeTitle ? 'mt-space-4' : 'mt-space-8',
+          beforeTitle && !actionTitle
+            ? 'text-text-secondary'
+            : 'text-text-primary',
+        )}
         {...(kind === 'action' && actionTitle
           ? { lang: 'und', translate: 'no' as const }
           : {})}

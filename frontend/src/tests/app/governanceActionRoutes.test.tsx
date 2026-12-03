@@ -1,3 +1,6 @@
+import fixture from '../../../cypress/fixtures/governance-action-route.json';
+import { governanceActionDetailRecord } from '@/services/requests/governanceActionDetail.contract';
+import { getGovernanceActionDetail } from '@/services/requests/governanceActions';
 import en from '../../../messages/en.json';
 import { render, screen } from '@testing-library/react';
 import { createTranslator, NextIntlClientProvider } from 'next-intl';
@@ -12,12 +15,13 @@ import {
 } from '@/lib/governanceActionPage';
 import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
 import * as list from '@/app/[locale]/cardano-governance-actions/page';
-import * as action from '@/app/[locale]/cardano-governance-actions/[id]/page';
+import * as action from '@/app/(public-actions)/[locale]/cardano-governance-actions/[id]/page';
 import * as votes from '@/app/[locale]/cardano-governance-actions/[id]/votes/page';
 import * as status from '@/app/[locale]/governance-action-status/page';
 import { getGovernanceAction } from '@/services/requests/governanceActions';
 vi.mock('@/services/requests/governanceActions', () => ({
   getGovernanceAction: vi.fn(),
+  getGovernanceActionDetail: vi.fn(),
   getGovernanceActions: vi.fn().mockResolvedValue({ kind: 'unavailable' }),
 }));
 vi.mock('next-intl/server', () => ({
@@ -158,8 +162,20 @@ test('record and votes frames derive titles and body-default canonicals from the
     kind: 'ok',
     data: record,
   });
+  vi.mocked(getGovernanceActionDetail).mockResolvedValue({
+    kind: 'ok',
+    data: {
+      ...governanceActionDetailRecord.parse(fixture.record),
+      title: record.title,
+    },
+  });
   const params = Promise.resolve({ locale: 'en' as const, id });
-  expect((await action.generateMetadata({ params })).title).toBe(record.title);
+  const actionMetadata = await action.generateMetadata({ params });
+  expect(actionMetadata.title).toBe(record.title);
+  expect(actionMetadata.description).toBe(fixture.record.anchor.abstract);
+  expect(actionMetadata.alternates?.canonical).toBe(
+    `https://www.1694.io/en/cardano-governance-actions/${id}`,
+  );
   const voteProps = {
     params,
     searchParams: Promise.resolve({
@@ -195,6 +211,7 @@ test('record and votes frames derive titles and body-default canonicals from the
 });
 test('client route misses are not a successful empty action shell', async () => {
   vi.mocked(getGovernanceAction).mockResolvedValue({ kind: 'not-found' });
+  vi.mocked(getGovernanceActionDetail).mockResolvedValue({ kind: 'not-found' });
   const params = Promise.resolve({ locale: 'en' as const, id });
   await expect(action.default({ params })).rejects.toThrow('NOT_FOUND');
   await expect(
