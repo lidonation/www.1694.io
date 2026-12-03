@@ -81,6 +81,16 @@ describe.skipIf(!url)(
         await admin.destroy();
       }
     });
+    it('suggests actions by title as well as canonical ID and transaction hash', async () => {
+      for (const query of ['Source title', id, hash]) {
+        const matches = await service.getProposalByQuery(query);
+        expect(matches.map((item) => item.id)).toContain(id);
+        expect(matches.find((item) => item.id === id)?.title).toBe(
+          'Source title',
+        );
+      }
+      expect(await service.getProposalByQuery("absent' OR 1=1 --")).toEqual([]);
+    });
     it('CIP-129 and transaction reference return the same canonical ID and every exact recipient', async () => {
       const action = await service.getProposalById(`${hash}#9`);
       expect(action).toEqual(await service.getProposalById(id));
