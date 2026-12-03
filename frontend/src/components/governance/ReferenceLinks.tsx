@@ -49,12 +49,14 @@ export function ReferenceLinks({
           : handoff.destination;
       if (externalLabel) label = externalLabel(handoff.destination);
     }
-    // The subject extends only the accessible name; the visible text stays short.
+    const subject = handoff.external
+      ? context
+      : reference.title || t('titleUnavailable');
     return (
       <ExternalLink
         key={handoff.href}
         handoff={handoff}
-        label={context ? t('withContext', { label, context }) : label}
+        label={subject ? t('withContext', { label, context: subject }) : label}
       >
         {label}
       </ExternalLink>

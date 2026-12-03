@@ -58,14 +58,17 @@ export function GovernanceLinks({
   single,
   currentActionId,
   label,
+  title,
 }: {
   id: LinkId;
   single?: boolean;
   currentActionId?: string;
   label?: string;
+  title?: string | null;
 }) {
   const { governance } = useExternalLinks();
   const t = useTranslations('ui');
+  const reference = useTranslations('governanceReference');
   const links = governance(id, { single, currentActionId });
   if (!links.length) return label ? <>{label}</> : null;
   return (
@@ -74,13 +77,23 @@ export function GovernanceLinks({
         let text = t('viewInternalAction');
         if (handoff.external)
           text = t('viewExternalAction', { destination: handoff.destination });
-        if (label) text = `${label} - ${handoff.destination}`;
+        if (label && handoff.external)
+          text = `${label} - ${handoff.destination}`;
         return (
           <ExternalLink
             key={handoff.destination}
             handoff={handoff}
-            label={text}
-          />
+            label={
+              handoff.external
+                ? text
+                : reference('withContext', {
+                    label: text,
+                    context: title || reference('titleUnavailable'),
+                  })
+            }
+          >
+            {text}
+          </ExternalLink>
         );
       })}
     </>

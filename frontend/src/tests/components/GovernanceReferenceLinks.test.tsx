@@ -91,6 +91,9 @@ test.each([
       currentActionId: 'x',
     });
     expect(screen.getAllByRole('link')[0]).not.toHaveAttribute('target');
+    expect(screen.getAllByRole('link')[0]).toHaveAccessibleName(
+      'View the action: A title',
+    );
   },
 );
 

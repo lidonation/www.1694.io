@@ -19,7 +19,7 @@ vi.mock('next/navigation', async (original) => ({
 }));
 afterEach(() => {
   resetPreferences();
-  externalConfig.internalPageAvailable = false;
+  externalConfig.internalPageAvailable = true;
 });
 export const context: ProposalCardContext = {
   groupName: 'Intersect',
@@ -124,6 +124,13 @@ test.each(['1694', 'govtool', 'adastat'] as const)(
           ? 'gov.tools'
           : 'adastat.net',
     );
+    if (view === '1694') {
+      expect(action[0]).toHaveTextContent('View the action');
+      expect(action[0]).toHaveAccessibleName(
+        'View the action: Title unavailable',
+      );
+      expect(action[0]).not.toHaveAttribute('target');
+    }
     if (view !== '1694')
       expect(action[0]).toHaveAttribute('rel', 'noopener noreferrer');
     expect(
@@ -134,6 +141,7 @@ test.each(['1694', 'govtool', 'adastat'] as const)(
   },
 );
 test('disabled internal action page uses the shared external fallback; unlinked has a different icon and no action link', () => {
+  externalConfig.internalPageAvailable = false;
   const first = card();
   expect(
     within(screen.getByTestId('onchain-line'))

@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/Button';
 import { DateValue } from '@/components/formatting/Values';
 import english from '../../../messages/governance-action-detail.en.json';
 import { useFeatureTranslations } from '@/hooks/useFeatureTranslations';
+import { useExternalLinks } from '@/hooks/useExternalLinks';
 import { handleCopyText } from '@/lib/utils';
 import { longDateValue } from '@/lib/valueFormatters';
 import type { GovernanceActionDetailRecord } from '@/services/requests/governanceActionDetail.contract';
@@ -47,6 +48,8 @@ export function GovernanceActionDetail({
   const reference = useTranslations('governanceReference');
   const list = useTranslations('governanceActionList');
   const locale = useLocale();
+  const { governance } = useExternalLinks();
+  const headLinks = governance(record.id, { currentActionId: record.id });
   const [copyResult, setCopyResult] = useState('');
   const interactive = useSyncExternalStore(
     subscribeHydration,
@@ -100,19 +103,37 @@ export function GovernanceActionDetail({
             date: submissionDate,
           })}
         </p>
-        <Button
-          disabled={!interactive}
-          variant="secondary"
-          onClick={() =>
-            handleCopyText(
-              copyUrl,
-              () => setCopyResult(t('linkCopied')),
-              () => setCopyResult(t('copyFailed')),
-            )
-          }
+        <div
+          className="gap-space-3 flex flex-wrap items-center"
+          data-action-head-links
         >
-          {t('copyLink')}
-        </Button>
+          {headLinks.map((handoff) => (
+            <Button
+              key={handoff.href}
+              href={handoff.href}
+              external={handoff.external}
+              variant="secondary"
+              aria-label={t('openViewName', {
+                destination: handoff.destination,
+              })}
+            >
+              {t('openView', { destination: handoff.destination })}
+            </Button>
+          ))}
+          <Button
+            disabled={!interactive}
+            variant="secondary"
+            onClick={() =>
+              handleCopyText(
+                copyUrl,
+                () => setCopyResult(t('linkCopied')),
+                () => setCopyResult(t('copyFailed')),
+              )
+            }
+          >
+            {t('copyLink')}
+          </Button>
+        </div>
         <span
           aria-live="polite"
           aria-atomic="true"

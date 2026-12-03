@@ -1,4 +1,6 @@
 'use client';
+
+import { useTranslations } from 'next-intl';
 import { useId, type ReactNode } from 'react';
 import { headerDestinations } from '@/components/layout/header.types';
 import { Link as ChainIcon, Unlink } from 'lucide-react';
@@ -90,6 +92,8 @@ function OnChainLine({
   context: ProposalCardContext;
 }) {
   const t = useProposalCardTranslations();
+  const ui = useTranslations('ui');
+  const reference = useTranslations('governanceReference');
   const { governance } = useExternalLinks();
   const action = proposal.action;
   let content: ReactNode;
@@ -103,7 +107,7 @@ function OnChainLine({
       : t('actionInternal', { type: action.type, status: action.status });
     content = (
       <>
-        <span className="gap-space-2 flex items-center">
+        <span className="gap-space-2 flex min-w-0 flex-wrap items-center">
           <ChainIcon
             aria-hidden="true"
             data-chain-icon="linked"
@@ -111,7 +115,22 @@ function OnChainLine({
             className="shrink-0"
           />
           {handoff ? (
-            <ExternalLink handoff={handoff} label={label} />
+            <>
+              {!handoff.external && <span>{label}</span>}
+              <ExternalLink
+                handoff={handoff}
+                label={
+                  handoff.external
+                    ? label
+                    : reference('withContext', {
+                        label: ui('viewInternalAction'),
+                        context: reference('titleUnavailable'),
+                      })
+                }
+              >
+                {handoff.external ? label : ui('viewInternalAction')}
+              </ExternalLink>
+            </>
           ) : (
             <span>{label}</span>
           )}

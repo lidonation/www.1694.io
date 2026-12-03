@@ -89,6 +89,9 @@ export async function startArchiveFixture(origin) {
       "utf8",
     ),
   );
+  const proposalDetail = JSON.parse(
+    await readFile(new URL('../frontend/cypress/fixtures/proposal-detail.json', import.meta.url), 'utf8'),
+  );
   const actionList = JSON.parse(
     await readFile(new URL("../frontend/cypress/fixtures/governance-action-list.json", import.meta.url), "utf8"),
   );
@@ -150,6 +153,11 @@ export async function startArchiveFixture(origin) {
         totalItems: rows.length, totalPages: Math.ceil(rows.length / 10),
         currentPage: page, itemsPerPage: 10,
       }));
+      return;
+    }
+    if (request.method === 'GET' && path.pathname === '/actions-proposals/20') {
+      response.writeHead(200, { 'Content-Type': 'application/json' });
+      response.end(JSON.stringify(proposalDetail));
       return;
     }
     const votesOf = path.pathname.match(/^\/proposals\/([^/]+)\/votes$/);

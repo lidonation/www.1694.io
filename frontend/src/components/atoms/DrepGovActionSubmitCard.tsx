@@ -163,6 +163,7 @@ const DrepGovActionSubmitCard = ({
       {/* Footer link */}
       <GovernanceLinks
         id={{ id: hash || cardData?.txHash || '', index: 0 }}
+        title={cardData?.title}
         single
       />
     </div>

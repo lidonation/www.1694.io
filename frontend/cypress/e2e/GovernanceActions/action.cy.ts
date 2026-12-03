@@ -97,3 +97,103 @@ describe('governance action detail (#419)', () => {
       );
     });
 });
+
+describe('governance action preference activation (#424)', () => {
+  beforeEach(() => {
+    cy.intercept('**/auth/session', { statusCode: 401, body: {} });
+  });
+  for (const width of [375, 1280])
+    for (const theme of ['light', 'dark'])
+      it(`${width}px ${theme}: saves GovTool, follows mandate action and uses the selected head link`, () => {
+        cy.viewport(width, 1000);
+        cy.visit('/en/cardano-governance-proposals/20', {
+          onBeforeLoad(win) {
+            win.localStorage.setItem(
+              '1694.preferences',
+              JSON.stringify({ v: 1, theme }),
+            );
+          },
+        });
+        cy.get('[data-wallet-trigger]:visible').click();
+        cy.contains('[role=menuitem]', 'Preferences').click();
+        cy.get('[role=dialog] [role=radiogroup]')
+          .filter(
+            (_, el) =>
+              el.ownerDocument.getElementById(
+                el.getAttribute('aria-labelledby')!,
+              )?.textContent === 'Governance action view',
+          )
+          .contains('[role=radio]', /^GovTool$/)
+          .click();
+        cy.contains(
+          '[role=dialog]',
+          'Action links show the 1694.io page first, then GovTool. Where there is room for one link, it opens GovTool.',
+        ).should('be.visible');
+        cy.contains('[role=dialog] button', 'Done').click();
+        cy.contains('article', 'The on-chain mandate title').within(() => {
+          cy.get('[data-reference-links] a').should('have.length', 2);
+          cy.contains('a', 'View the action')
+            .should('not.have.attr', 'target')
+            .and(
+              'have.attr',
+              'aria-label',
+              'View the action: The on-chain mandate title',
+            )
+            .click();
+        });
+        cy.location('pathname').should('equal', path);
+        cy.get('[data-action-head-links] a')
+          .should('have.length', 1)
+          .and('contain', 'Open on GovTool')
+          .and('have.attr', 'target', '_blank');
+        cy.get('[data-action-head-links]').should('not.contain', 'AdaStat');
+        cy.contains('a', 'Vote on GovTool').should('be.visible');
+        cy.document().then((doc) =>
+          expect(doc.documentElement.scrollWidth).to.be.at.most(width),
+        );
+        cy.injectAxe();
+        cy.checkA11y('[data-governance-action-detail]');
+        cy.screenshot(`424-head-${width}-${theme}`, { capture: 'viewport' });
+      });
+
+  it('initial action HTML is deterministic despite a saved external choice and links land without a bootstrap redirect', () => {
+    cy.visit(path, {
+      onBeforeLoad(win) {
+        win.localStorage.setItem(
+          '1694.preferences',
+          JSON.stringify({ v: 1, governanceActionView: 'adastat' }),
+        );
+      },
+    });
+    cy.get('[data-action-head-links] a').should('contain', 'Open on AdaStat');
+    cy.request({ url: path, followRedirect: false }).then(
+      ({ status, headers, body }) => {
+        expect(status).to.equal(200);
+        expect(headers.location).to.equal(undefined);
+        const doc = new DOMParser().parseFromString(body, 'text/html');
+        doc
+          .querySelectorAll('script,style,template')
+          .forEach((el) => el.remove());
+        expect(doc.querySelector('main h1')?.textContent).to.equal(
+          fixture.record.title,
+        );
+        expect(doc.querySelector('[data-action-head-links] a')).to.equal(null);
+        expect(
+          doc.querySelector('link[rel=canonical]')?.getAttribute('href'),
+        ).to.equal(`https://www.1694.io${path}`);
+        expect(
+          doc.querySelector('meta[name=robots]')?.getAttribute('content'),
+        ).to.contain('noindex');
+      },
+    );
+    cy.request('/en/cardano-governance-proposals/20').then(({ body }) => {
+      const doc = new DOMParser().parseFromString(body, 'text/html');
+      const links = [...doc.querySelectorAll('[data-reference-links] a')];
+      expect(links).to.have.length(1);
+      expect(links[0].getAttribute('href')).to.equal(path);
+      cy.request({ url: links[0].getAttribute('href')!, followRedirect: false })
+        .its('status')
+        .should('equal', 200);
+    });
+  });
+});

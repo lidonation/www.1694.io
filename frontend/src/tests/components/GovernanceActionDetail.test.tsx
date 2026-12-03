@@ -1,9 +1,11 @@
-import { fireEvent, screen, within } from '@testing-library/react';
-import { expect, test, vi } from 'vitest';
+import { act, fireEvent, screen, within } from '@testing-library/react';
+import { beforeEach, expect, test, vi } from 'vitest';
 import { GovernanceActionDetail } from '@/components/governance/GovernanceActionDetail';
 import { governanceActionDetailRecord } from '@/services/requests/governanceActionDetail.contract';
 import fixture from '../../../cypress/fixtures/governance-action-route.json';
 import { renderUi, expectNoAxeViolations } from './ui/helpers';
+
+import { resetPreferences, setPreference } from '@/lib/preferences/store';
 
 const labels = {
   home: 'Home',
@@ -221,3 +223,32 @@ test('ended steps announce their outcome once to screen readers', () => {
     /^Expired$/,
   );
 });
+
+beforeEach(() => resetPreferences());
+test.each(['1694', 'govtool', 'adastat'] as const)(
+  'head follows %s and updates without reload',
+  (view) => {
+    setPreference('governanceActionView', view);
+    const { container } = show();
+    const head = container.querySelector('[data-action-head-links]')!;
+    const links = within(head as HTMLElement).queryAllByRole('link');
+    expect(links).toHaveLength(view === '1694' ? 0 : 1);
+    if (view !== '1694') {
+      expect(links[0]).toHaveTextContent(
+        view === 'govtool' ? 'Open on GovTool' : 'Open on AdaStat',
+      );
+      expect(links[0]).toHaveAttribute('target', '_blank');
+      expect(links[0]).toHaveAttribute('rel', 'noopener noreferrer');
+      expect(
+        links[0].compareDocumentPosition(
+          screen.getByRole('button', { name: 'Copy link' }),
+        ) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    }
+    act(() => setPreference('governanceActionView', '1694'));
+    expect(within(head as HTMLElement).queryAllByRole('link')).toHaveLength(0);
+    expect(
+      screen.getByRole('link', { name: /Vote on GovTool/ }),
+    ).toBeInTheDocument();
+  },
+);
