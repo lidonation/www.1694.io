@@ -18,6 +18,7 @@ import { AnalyticsController } from './analytics.controller';
 import { AnalyticsService } from './analytics.service';
 import { DRepAnalyticsService } from './drep-analytics.service';
 import { VotingBodiesAnalyticsService } from './voting-bodies-analytics.service';
+import { GovernanceActionAnalyticsService } from './governance-action-analytics.service';
 import { BODY_COMMITTEE_SQL } from './voting-bodies-analytics.sql';
 import { TALLY_VOTES_SQL } from '../governance/governance-tally-source';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
@@ -95,6 +96,7 @@ describe.skipIf(!url)('Voting bodies analytics PostgreSQL and HTTP', () => {
       controllers: [AnalyticsController],
       providers: [
         { provide: VotingBodiesAnalyticsService, useValue: service },
+        { provide: GovernanceActionAnalyticsService, useValue: {} },
         { provide: DRepAnalyticsService, useValue: dreps },
         { provide: AnalyticsService, useValue: {} },
       ],

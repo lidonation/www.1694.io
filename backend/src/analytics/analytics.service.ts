@@ -1,5 +1,4 @@
 import {
-  BadRequestException,
   Inject,
   Injectable,
   Logger,
@@ -10,6 +9,7 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
 import { cachedChainEpoch } from '../governance/profile-metrics';
+import { clampedPeriod } from './analytics-period';
 import { MAINNET_NET_CHANGE_LIMIT } from './net-change-limit';
 import {
   TREASURY_GROUPS_SQL,
@@ -221,18 +221,10 @@ export class AnalyticsService {
       throw new ServiceUnavailableException(
         'The current epoch and treasury history are unavailable',
       );
-    const to = Math.min(query.to ?? horizon, horizon);
-    const from = query.from ?? Math.max(0, to - 72);
-    if (from > to)
-      throw new BadRequestException({
-        code: 'invalid_period',
-        message: 'First epoch must not be after last epoch after clamping',
-      });
+    const clamped = clampedPeriod(query, horizon);
+    const { from, to } = clamped;
     const period = {
-      from,
-      to,
-      requestedTo: query.to ?? null,
-      clamped: query.to !== undefined && query.to > to,
+      ...clamped,
       horizonSource:
         chainEpoch === null
           ? ('treasury_history' as const)

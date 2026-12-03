@@ -244,3 +244,11 @@ stays disabled under #410. See the [verification record](implementation/355-note
   [implementation notes](implementation/379-cycle-summary.md). Live returns for
   unimported cycles remain gated by #371; translations and human Preview/wallet
   acceptance remain #389 and #390. MR review pending.
+
+### Governance action analytics API (#485)
+
+- Period-bounded submitted/type counts, outcomes, voting, timing medians and key
+  figures, plus exact treasury proposal-deposit pots with independent freshness.
+- Backend-only; the tab remains #491. No migration or new runtime setting.
+- [Contract](specs/485-governance-action-analytics.md) and
+  [verification/rollout](implementation/485-governance-action-analytics.md).
