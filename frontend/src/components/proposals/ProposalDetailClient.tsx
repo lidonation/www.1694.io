@@ -3,14 +3,12 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getProposalDetail } from '@/services/requests/getProposalDetail';
 import {
   catalystRecordSchema,
-  proposalSourceId,
   type ProposalDetailResult,
 } from '@/lib/proposalDetail';
 import { useUserParticipationQuery } from '@/hooks/useUserCatalystParticipationQuery';
-import { getActionProposalPoll } from '@/services/requests/getActionProposalPoll';
 import axiosInstance from '@/services/axiosInstance';
-import { isAxiosError } from 'axios';
-import { ProposalPage, type PollState } from './ProposalPage';
+import { ProposalPage } from './ProposalPage';
+import { ProposalDecision } from './ProposalDecision';
 
 export function ProposalDetailClient({
   id,
@@ -48,26 +46,6 @@ export function ProposalDetailClient({
     detail?.document?.attributes.creator?.data?.attributes.govtool_username ??
     '';
   const catalyst = useUserParticipationQuery(username);
-  const sourceId = proposalSourceId(detail, id);
-  const pollId = sourceId === undefined ? undefined : Number(sourceId);
-  const poll = useQuery({
-    queryKey: ['proposal-detail-poll-presence', pollId],
-    enabled: record?.group.mechanism.kind === 'drep-poll' && !!pollId,
-    queryFn: async () => {
-      try {
-        return (await getActionProposalPoll(pollId!))?.data
-          ? ('available' as const)
-          : ('none' as const);
-      } catch (error) {
-        if (isAxiosError(error) && error.response?.status === 404)
-          return 'none' as const;
-        throw error;
-      }
-    },
-    retry: false,
-    refetchOnWindowFocus: false,
-    staleTime: 60_000,
-  });
   const freshness = useQuery({
     queryKey: ['cycle-freshness', record?.group.slug, record?.cycle.slug],
     enabled: record?.cycle.state === 'open',
@@ -83,15 +61,16 @@ export function ProposalDetailClient({
     staleTime: 60_000,
   });
   const metrics = catalystRecordSchema.safeParse(catalyst.data);
-  let pollState: PollState | undefined = poll.data;
-  if (poll.isFetching) pollState = 'loading';
-  else if (poll.isError) pollState = 'failed';
   return (
     <ProposalPage
       id={id}
       canonicalUrl={canonicalUrl}
       catalyst={metrics.success ? metrics.data : undefined}
-      pollState={pollState}
+      slots={{
+        decision: detail ? (
+          <ProposalDecision key={id} id={id} detail={detail} />
+        ) : undefined,
+      }}
       freshness={{
         stale: freshness.data?.stale ?? record?.cycle.stale,
         failed: freshness.isError,

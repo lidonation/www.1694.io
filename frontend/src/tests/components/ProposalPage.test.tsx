@@ -183,3 +183,38 @@ test('full mandate survives the envelope boundary and occupies the source stack 
   expect(next.container.querySelector('[data-slot="mandate"]')).toBeNull();
   expect(screen.queryByRole('heading', { name: 'Mandate action' })).toBeNull();
 });
+
+test.each([
+  'committee',
+  'dao-member-vote',
+  'operating-group',
+  'none-published',
+])('nonpoll %s suppresses an injected response slot even when open', (kind) => {
+  const value = found();
+  value.value.record!.group.mechanism = {
+    kind,
+    title: 'Recorded decision',
+    how: 'Recorded process',
+  };
+  renderUi(
+    <ProposalPage
+      id="20"
+      result={value}
+      onRetry={vi.fn()}
+      slots={{ response: <button>Review response</button> }}
+    />,
+  );
+  expect(
+    screen.queryByRole('button', { name: 'Review response' }),
+  ).not.toBeInTheDocument();
+  expect(
+    screen.getByRole('heading', { name: 'Recorded decision', level: 2 }),
+  ).toBeInTheDocument();
+});
+
+test('the decision slot does not wrap the decision card in a second region', () => {
+  renderUi(<ProposalPage id="20" result={found()} onRetry={vi.fn()} />);
+  expect(
+    screen.queryByRole('region', { name: 'Group decision' }),
+  ).not.toBeInTheDocument();
+});
