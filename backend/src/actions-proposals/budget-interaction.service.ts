@@ -1,3 +1,4 @@
+import { pollDrepName, pollResponseMetadata } from './poll-response-metadata';
 import { BUDGET_POLL_REGISTRY } from './budget-registry.contract';
 import type {
   BudgetPollRegistry,
@@ -87,6 +88,7 @@ function finalTally(
 @Injectable()
 export class BudgetInteractionService {
   private readonly base: string;
+  private readonly network: string | null;
   constructor(
     private readonly db: DataSource,
     private readonly http: HttpService,
@@ -105,6 +107,7 @@ export class BudgetInteractionService {
     private readonly registry?: BudgetPollRegistry,
   ) {
     this.base = config.get<string>('PDF_BASE_URL') ?? '';
+    this.network = config.get<string>('CARDANO_NETWORK') ?? null;
   }
   private url(path: string) {
     if (!this.base)
@@ -428,35 +431,78 @@ export class BudgetInteractionService {
     proposalId: string,
     session?: Signature,
   ): Promise<BudgetEligibility> {
+    const result = await this.baseEligibility(proposalId, session);
+    let drepName: string | null = null;
+    if (result.drepId) {
+      const drep = await this.db.getRepository(Drep).findOne({
+        where: [{ drepId: result.drepId }, { hex: result.drepId }],
+        select: { metadata: true },
+      });
+      drepName = pollDrepName(drep?.metadata);
+    }
+    return {
+      ...result,
+      ...pollResponseMetadata(result.reason, this.network),
+      drepName,
+      signing: session
+        ? { stakeKey: session.stakeKey, drepId: result.drepId }
+        : null,
+    };
+  }
+  private async baseEligibility(
+    proposalId: string,
+    session?: Signature,
+  ): Promise<BudgetEligibility> {
     const empty: BudgetEligibility = {
       canComment: false,
       canRespond: false,
       canChange: false,
       canWithdraw: false,
       reason: 'signed_out',
+      pollId: null,
       drepId: null,
       votingPowerAda: null,
       response: null,
     };
-    if (!session) return empty;
-    const raw = await this.sessions?.resolve(session);
-    if (!raw || !usableGovTool(raw.govTool))
-      return { ...empty, reason: 'govtool_sign_in_needed' };
-    const p = await this.principal(session, raw);
     if (!this.cycles) return { ...empty, reason: 'unavailable' };
-    if (!(await this.cycles.isOpen(proposalId)))
-      return { ...empty, reason: 'poll_closed', drepId: p.ownedDrepId };
+    const cycleOpen = await this.cycles.isOpen(proposalId);
+    if (!session)
+      return cycleOpen ? empty : { ...empty, reason: 'poll_closed' };
+    const raw = await this.sessions?.resolve(session);
+    if (!raw)
+      return {
+        ...empty,
+        reason: cycleOpen ? 'govtool_sign_in_needed' : 'poll_closed',
+      };
+    const needsSignIn = !usableGovTool(raw.govTool);
+    if (needsSignIn && cycleOpen)
+      return {
+        ...empty,
+        reason: 'govtool_sign_in_needed',
+        drepId: raw.ownedDrepId,
+      };
+    // The provider independently rechecks Owner proofs, including when its GovTool token has expired.
+    const p = needsSignIn ? raw : await this.principal(session, raw);
     if (!this.registry)
       return { ...empty, reason: 'unavailable', drepId: p.ownedDrepId };
     try {
       return await this.withPoll(proposalId, async (poll) => {
-        if (poll.proposalId !== proposalId || !poll.open)
-          return { ...empty, reason: 'poll_closed', drepId: p.ownedDrepId };
+        if (poll.proposalId !== proposalId)
+          return { ...empty, reason: 'unavailable' };
         const own = p.ownedDrepId
           ? poll.responses.find((r) => r.drepKey === identityKey(p.ownedDrepId))
           : undefined;
+        if (!cycleOpen || !poll.open)
+          return {
+            ...empty,
+            reason: 'poll_closed',
+            drepId: p.ownedDrepId,
+            pollId: poll.pollId,
+            response: own ? { id: own.id, vote_result: own.vote } : null,
+          };
         return {
           ...empty,
+          pollId: poll.pollId,
           canComment: true,
           canRespond: !!p.ownedDrepId && !own,
           canChange: !!own,

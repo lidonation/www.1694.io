@@ -8,7 +8,13 @@ import { sessionGeneration } from '@/auth/sessionState';
 import { AuthMethod } from '../../types/auth';
 import { ModalType, useModals, useWallet } from '@/context/globalContext';
 import { useGlobalNotifications } from '@/context/globalNotificationContext';
+import type { PollSigningProgress } from '@/lib/pollResponse';
 
+export interface GovtoolLoginOptions {
+  signal?: AbortSignal;
+  onProgress?: (step: PollSigningProgress) => void;
+  quiet?: boolean;
+}
 export const usePdfTokenManager = () => {
   const { signMessage } = useWallet();
   const { openModal } = useModals();
@@ -34,15 +40,18 @@ export const usePdfTokenManager = () => {
     dRepId: string = null,
     isDRep = false,
     activeWallet: string,
+    options: GovtoolLoginOptions = {},
   ) => {
     const generation = sessionGeneration();
     const current = () => {
-      if (generation !== sessionGeneration())
-        throw new Error('Session changed');
+      if (generation !== sessionGeneration() || options.signal?.aborted)
+        throw new Error('Session changed or cancelled');
     };
     try {
       clearLegacyGovtoolStorage();
-      const sign = async (identifier: string, type: 'stake' | 'drep') => {
+      const sign = async (identifier: string, type: PollSigningProgress) => {
+        current();
+        options.onProgress?.(type);
         const { message } = await getPdfChallenge({
           query: `?identifier=${encodeURIComponent(identifier)}`,
         });
@@ -77,7 +86,8 @@ export const usePdfTokenManager = () => {
       if (!status.staySignedIn) openModal(ModalType.SAVE_JWT, {});
       return { loginSuccess: true };
     } catch {
-      addErrorAlert('GovTool sign-in failed. Please try again.');
+      if (!options.quiet)
+        addErrorAlert('GovTool sign-in failed. Please try again.');
       return { loginFailed: true };
     }
   };
@@ -86,12 +96,13 @@ export const usePdfTokenManager = () => {
     dRepId: string = null,
     isDRep = false,
     activeWallet: string,
+    options: GovtoolLoginOptions = {},
   ) => {
     const generation = sessionGeneration();
     const result = await validateAndRefreshToken();
     if (generation !== sessionGeneration()) return { loginFailed: true };
     if (!result.tokenExists)
-      return performFullLogin(stakeKey, dRepId, isDRep, activeWallet);
+      return performFullLogin(stakeKey, dRepId, isDRep, activeWallet, options);
     return { loginSuccess: true };
   };
   return { validateAndRefreshToken, performFullLogin, ensureAuthenticated };

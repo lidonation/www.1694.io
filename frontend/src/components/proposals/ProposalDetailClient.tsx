@@ -9,6 +9,7 @@ import { useUserParticipationQuery } from '@/hooks/useUserCatalystParticipationQ
 import axiosInstance from '@/services/axiosInstance';
 import { ProposalPage } from './ProposalPage';
 import { ProposalDecision } from './ProposalDecision';
+import { ProposalResponse } from './ProposalResponse';
 
 export function ProposalDetailClient({
   id,
@@ -61,12 +62,17 @@ export function ProposalDetailClient({
     staleTime: 60_000,
   });
   const metrics = catalystRecordSchema.safeParse(catalyst.data);
+  const response = detail ? (
+    <ProposalResponse key={id} id={id} detail={detail} />
+  ) : undefined;
   return (
     <ProposalPage
       id={id}
       canonicalUrl={canonicalUrl}
       catalyst={metrics.success ? metrics.data : undefined}
       slots={{
+        response,
+        ownResponse: response,
         decision: detail ? (
           <ProposalDecision key={id} id={id} detail={detail} />
         ) : undefined,

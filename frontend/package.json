@@ -51,6 +51,7 @@
     "test:action-cards-browser": "node scripts/test-action-cards-browser.mjs",
     "test:proposal-detail-browser": "node scripts/test-proposal-detail-browser.mjs",
     "test:action-votes-browser": "node scripts/test-action-votes-browser.mjs",
+    "test:poll-response-browser": "node scripts/test-poll-response-browser.mjs",
     "test:pulse-browser": "node scripts/test-pulse-browser.mjs"
   },
   "dependencies": {

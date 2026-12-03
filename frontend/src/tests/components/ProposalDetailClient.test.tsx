@@ -1,3 +1,6 @@
+vi.mock('@/components/proposals/ProposalResponse', () => ({
+  ProposalResponse: () => null,
+}));
 import { expect, test, vi } from 'vitest';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
