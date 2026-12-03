@@ -10,7 +10,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <a className="shell-skip-link" href="#content">
         Skip to content
       </a>
-      <Background>{null}</Background>
+      <Background />
       <div className="flex min-h-screen flex-col">
         <Suspense fallback={null}>
           <Header />

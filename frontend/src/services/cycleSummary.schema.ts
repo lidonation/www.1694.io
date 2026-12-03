@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { governanceTally } from './governanceTally.schema';
 import type { CycleSummary } from './cycleSummary.types';
 
 const amount = z.string().regex(/^\d+$/);
@@ -28,34 +29,6 @@ const returned = figure(
     ),
   }),
 );
-const body = z.enum(['drep', 'spo', 'committee']);
-const percentage = z.number().min(0).max(100).nullable();
-const tally = z.object({
-  votingBodies: z.array(body),
-  securityRelevant: z.boolean().nullable(),
-  bootstrapPhase: z.boolean().nullable(),
-  tallyState: z.enum(['open', 'final', 'unknown']),
-  evaluationEpoch: count.nullable(),
-  tallies: z.array(
-    z.object({
-      body,
-      yes: count,
-      no: count,
-      abstain: count,
-      yesStakeLovelace: amount.nullable(),
-      noStakeLovelace: amount.nullable(),
-      abstainStakeLovelace: amount.nullable(),
-      yesPercentage: percentage,
-      noPercentage: percentage,
-      threshold: percentage,
-      membersSeated: count.nullable(),
-      seatedYes: count.nullable(),
-      seatedNo: count.nullable(),
-      seatedAbstain: count.nullable(),
-      availability: z.array(z.string()),
-    }),
-  ),
-});
 const base = z.object({
   group: z.string().min(1),
   cycle: z.string().min(1),
@@ -133,7 +106,7 @@ const response = z.discriminatedUnion('kind', [
               .refine((value) => Number.isFinite(Date.parse(value))),
           }),
         ),
-        vote: figure(tally),
+        vote: figure(governanceTally),
       }),
       awards: z.object({ made: number, applications: number }),
       distribution: z.object({
