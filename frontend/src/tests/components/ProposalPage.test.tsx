@@ -4,7 +4,6 @@ import { createAgent } from '@ui-sdk/react/agent';
 import { renderUi, expectNoAxeViolations } from './ui/helpers';
 import { ProposalPage } from '@/components/proposals/ProposalPage';
 import { detailFromEnvelope } from '@/lib/proposalDetail';
-
 import { envelope } from '@/dev/fixtures/proposalDetail';
 function found() {
   return { status: 'found' as const, value: detailFromEnvelope(envelope)! };

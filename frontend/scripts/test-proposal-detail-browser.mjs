@@ -58,10 +58,13 @@ try {
         throw new Error(`Unknown record returned ${absent.status}`);
       const failed = await fetch(`${base}/en/cardano-governance-proposals/503`);
       if (
-        failed.status === 404 ||
+        failed.status !== 503 ||
+        !failed.headers.get('retry-after') ||
         !(await failed.text()).includes('This proposal could not be loaded')
       )
-        throw new Error('Failure misrepresented as missing');
+        throw new Error(
+          `Failure returned ${failed.status} instead of a retryable 503`,
+        );
       const partial = await fetch(`${base}/en/cardano-governance-proposals/21`);
       if (!(await partial.text()).includes('Libraries for all'))
         throw new Error('Failed external text erased known identity');

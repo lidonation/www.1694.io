@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getProposalDetail } from '@/services/requests/getProposalDetail';
 import {
   catalystRecordSchema,
+  proposalSourceId,
   type ProposalDetailResult,
 } from '@/lib/proposalDetail';
 import { useUserParticipationQuery } from '@/hooks/useUserCatalystParticipationQuery';
@@ -47,11 +48,8 @@ export function ProposalDetailClient({
     detail?.document?.attributes.creator?.data?.attributes.govtool_username ??
     '';
   const catalyst = useUserParticipationQuery(username);
-  const documentId =
-    detail?.document?.id ?? (detail?.document ? id : undefined);
-  const pollId = /^[1-9]\d{0,14}$/.test(String(documentId))
-    ? Number(documentId)
-    : undefined;
+  const sourceId = proposalSourceId(detail, id);
+  const pollId = sourceId === undefined ? undefined : Number(sourceId);
   const poll = useQuery({
     queryKey: ['proposal-detail-poll-presence', pollId],
     enabled: record?.group.mechanism.kind === 'drep-poll' && !!pollId,

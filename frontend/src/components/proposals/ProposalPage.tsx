@@ -10,24 +10,24 @@ import { AdaAmount, DateValue } from '@/components/formatting/Values';
 import UserMarkdown from '@/components/atoms/UserMarkdown';
 import { FigureStub } from '@/components/budget/FigureStub';
 import { headerDestinations } from '@/components/layout/header.types';
-import { budgetProposalHandoff } from '@/lib/proposalDetailHandoff';
+import {
+  budgetProposalHandoff,
+  catalystExplorerSearch,
+} from '@/lib/proposalDetailHandoff';
 import { httpsDestination } from '@/lib/userMarkdown';
 import { publicOrigin } from '@/lib/publicMetadata';
 import {
   proposalPath,
+  proposalSourceId,
   proposalTitle,
   publicAmount,
+  type CatalystRecord,
   type ProposalDetailResult,
   type ProposalSlots,
 } from '@/lib/proposalDetail';
 import { useDetailTranslations } from './useDetailTranslations';
 
 export type PollState = 'loading' | 'none' | 'available' | 'failed';
-export type CatalystRecord = {
-  proposals: number;
-  funded_proposals: number;
-  completed_proposals: number;
-};
 const panel =
   'bg-surface-raised border-border-subtle rounded-large border p-space-5 min-w-0';
 const fields = ['problem', 'benefit', 'costs', 'links', 'who'] as const;
@@ -70,7 +70,6 @@ export function ProposalPage({
   const query = record
     ? `?${new URLSearchParams({ group: record.group.slug, cycle: record.cycle.slug })}`
     : '';
-  const lastCrumb = record ? 4 : 3;
   const list = `${headerDestinations.offChain}${query}`;
   const canonical =
     canonicalUrl ?? `${publicOrigin()}/${locale}${proposalPath(id)}`;
@@ -89,13 +88,19 @@ export function ProposalPage({
     : undefined;
   const contract =
     detailFields?.contract_type_name?.data?.attributes.contract_type_name;
+  const rate =
+    usd === undefined
+      ? undefined
+      : publicAmount(costing?.usd_to_ada_conversion_rate);
+  const requestedAmount =
+    requested === undefined ? (
+      t('notPublished')
+    ) : (
+      <AdaAmount value={requested} context="signing" />
+    );
   const closed = record?.cycle.state === 'closed';
-  let sourceId = document?.id === undefined ? undefined : String(document.id);
-  if (!sourceId && document && /^[1-9]\d{0,14}$/.test(id)) sourceId = id;
-  const discussion =
-    sourceId && /^[1-9]\d{0,14}$/.test(sourceId)
-      ? budgetProposalHandoff(sourceId)
-      : undefined;
+  const sourceId = proposalSourceId(detail, id);
+  const discussion = sourceId ? budgetProposalHandoff(sourceId) : undefined;
   let pollMessage: 'noPoll' | 'pollAvailable' | 'loading' | 'pollUnavailable' =
     'pollUnavailable';
   if (pollState === 'none') pollMessage = 'noPoll';
@@ -116,11 +121,7 @@ export function ProposalPage({
       <p className="text-text-secondary type-body-small">{t('textMissing')}</p>
     );
   const heading = (name: (typeof fields)[number], children: ReactNode) => (
-    <section
-      id={name}
-
-      className="space-y-space-4 scroll-mt-24"
-    >
+    <section id={name} className="space-y-space-4 scroll-mt-24">
       <h2 id={`${name}-title`} className="type-title-md">
         {t(name)}
       </h2>
@@ -137,6 +138,13 @@ export function ProposalPage({
       }
     />
   );
+  const crumbs: { label: string; href?: string }[] = [
+    { label: t('home'), href: '/' },
+    { label: t('proposals') },
+    { label: t('offchain'), href: headerDestinations.offChain },
+    ...(record ? [{ label: record.group.name, href: list }] : []),
+    { label: title },
+  ];
   return (
     <article
       className="base_container text-text-primary py-space-6 space-y-space-6 min-w-0 wrap-anywhere"
@@ -144,13 +152,7 @@ export function ProposalPage({
     >
       <nav aria-label={t('breadcrumb')} className="tablet:block hidden">
         <ol className="type-body-small gap-space-2 flex min-w-0 flex-wrap">
-          {[
-            { label: t('home'), href: '/' },
-            { label: t('proposals') },
-            { label: t('offchain'), href: headerDestinations.offChain },
-            ...(record ? [{ label: record.group.name, href: list }] : []),
-            { label: title },
-          ].map((crumb, index) => (
+          {crumbs.map((crumb, index) => (
             <li
               key={`${index}-${crumb.label}`}
               className="gap-space-2 flex min-w-0"
@@ -159,7 +161,11 @@ export function ProposalPage({
               {crumb.href ? (
                 <Link href={crumb.href}>{crumb.label}</Link>
               ) : (
-                <span aria-current={index === lastCrumb ? 'page' : undefined}>
+                <span
+                  aria-current={
+                    index === crumbs.length - 1 ? 'page' : undefined
+                  }
+                >
                   {crumb.label}
                 </span>
               )}
@@ -171,11 +177,7 @@ export function ProposalPage({
       {loading && (
         <>
           <h1 className="type-title-xl">{t('loading')}</h1>
-          <div
-            aria-busy="true"
-
-            className="gap-space-5 grid"
-          >
+          <div aria-busy="true" className="gap-space-5 grid">
             {[
               'title',
               'facts',
@@ -299,14 +301,14 @@ export function ProposalPage({
             </div>
           </header>
           {detail.sourceFailed && (
-            <Alert kind="warning" title={t('proposal')}>
-              {t('sourceFailed')}
-            </Alert>
-          )}
-          {detail.sourceFailed && (
-            <Button variant="secondary" onClick={onRetry}>
-              {t('retry')}
-            </Button>
+            <>
+              <Alert kind="warning" title={t('proposal')}>
+                {t('sourceFailed')}
+              </Alert>
+              <Button variant="secondary" onClick={onRetry}>
+                {t('retry')}
+              </Button>
+            </>
           )}
           {record?.cycle.state === 'open' && freshness?.stale && (
             <Alert kind="warning" title={t('stale')}>
@@ -345,17 +347,11 @@ export function ProposalPage({
                   format.number(usd, { style: 'currency', currency: 'USD' })
                 )}
               </dd>
-              {usd !== undefined &&
-                publicAmount(costing?.usd_to_ada_conversion_rate) !==
-                  undefined && (
-                  <p className="type-body-small mt-space-2">
-                    {t('rate', {
-                      rate: format.number(
-                        publicAmount(costing!.usd_to_ada_conversion_rate)!,
-                      ),
-                    })}
-                  </p>
-                )}
+              {rate !== undefined && (
+                <p className="type-body-small mt-space-2">
+                  {t('rate', { rate: format.number(rate) })}
+                </p>
+              )}
             </div>
             <div className={panel}>
               <dt className="type-label text-text-secondary mb-space-3">
@@ -451,11 +447,7 @@ export function ProposalPage({
                           {text(costing?.cost_breakdown)}
                         </td>
                         <td className="p-space-3 text-end">
-                          {requested === undefined ? (
-                            t('notPublished')
-                          ) : (
-                            <AdaAmount value={requested} context="signing" />
-                          )}
+                          {requestedAmount}
                         </td>
                       </tr>
                     </tbody>
@@ -468,11 +460,7 @@ export function ProposalPage({
                           {t('total')}
                         </th>
                         <td className="p-space-3 text-end">
-                          {requested === undefined ? (
-                            t('notPublished')
-                          ) : (
-                            <AdaAmount value={requested} context="signing" />
-                          )}
+                          {requestedAmount}
                         </td>
                       </tr>
                     </tfoot>
@@ -552,10 +540,7 @@ export function ProposalPage({
                 )}
                 {proposer && (
                   <div className="mt-space-3">
-                    <Link
-                      external
-                      href={`https://www.lidonation.com/en/catalyst-explorer?search=${encodeURIComponent(proposer)}`}
-                    >
+                    <Link external href={catalystExplorerSearch(proposer)}>
                       {t('catalystLink')}
                     </Link>
                   </div>

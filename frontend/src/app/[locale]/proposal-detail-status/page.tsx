@@ -19,7 +19,6 @@ export default async function ProposalStatus({
     <ProposalDetailClient
       id={query.id ?? ''}
       canonicalUrl={`${publicOrigin()}/${locale}${proposalPath(query.id ?? '')}`}
-
       seed={{ status: query.status === '503' ? 'failed' : 'not-found' }}
     />
   );
