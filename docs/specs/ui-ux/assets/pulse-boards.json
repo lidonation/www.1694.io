@@ -1,12 +1,12 @@
 {
  "ticket": 273,
- "file": "567e025f-9099-812e-8008-f346ae1e37b3",
- "fileName": "1694.io 2.0",
+ "file": "2d587c4e-4c2a-80b4-8009-0a4ab1860adc",
+ "fileName": "1694.io — 30 Pulse (optimized)",
  "page": {
   "id": "5640230f-9eb0-5cde-bfcb-46aa5c5653c8",
   "name": "30 Pulse"
  },
- "revision": 3340,
+ "revision": 13,
  "readBack": {
   "objects": 16480,
   "types": {
@@ -26,7 +26,8 @@
  "prototype": {
   "page": "6777a122-d2ec-582c-86e2-35ba65969e18",
   "board": "be5e7896-1be7-53dd-a30a-c89f85d4dbc0",
-  "name": "Pulse"
+  "name": "Pulse",
+  "file": "567e025f-9099-812e-8008-f346ae1e37b3"
  },
  "boards": [
   {
@@ -1426,5 +1427,15 @@
    "crop": false,
    "objects": 181
   }
- ]
+ ],
+ "library": {
+  "file": "ab3a8046-4d50-817c-8009-01b72e8ab66c",
+  "name": "1694.io — Shared design library (optimized clean)"
+ },
+ "movedFrom": {
+  "file": "567e025f-9099-812e-8008-f346ae1e37b3",
+  "fileName": "1694.io 2.0",
+  "revision": 3340,
+  "pageRemovedAtRevision": 3341
+ }
 }
