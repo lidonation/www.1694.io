@@ -34,7 +34,7 @@ function wrap(view: React.ReactNode) {
 beforeEach(() => vi.clearAllMocks());
 describe('#370 browser list reads', () => {
   test('sends canonical group/cycle/search/filter/sort keys without legacy s or an unbounded page size', async () => {
-    get.mockResolvedValue({ data: { data: [] } });
+    get.mockResolvedValue({ data: fixture });
     const query = {
       group: 'amaru',
       cycle: 'round-1',
@@ -75,9 +75,7 @@ describe('#370 browser list reads', () => {
         }}
       />,
     );
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Download Proposals (CSV)' }),
-    );
+    fireEvent.click(screen.getByRole('button', { name: 'Download CSV' }));
     await waitFor(() => expect(click).toHaveBeenCalledOnce());
     expect(get).toHaveBeenCalledWith('/actions-proposals/download', {
       params: { group: 'intersect', cycle: 'round-1', search: 'Core' },
@@ -89,14 +87,12 @@ describe('#370 browser list reads', () => {
   test('download failure is accessible and permits retry', async () => {
     get.mockRejectedValue(new Error('offline'));
     wrap(<ProposalDownloadButton query={{ group: 'amaru' }} />);
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Download Proposals (CSV)' }),
-    );
+    fireEvent.click(screen.getByRole('button', { name: 'Download CSV' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Download unavailable',
     );
     expect(
-      screen.getByRole('button', { name: 'Download Proposals (CSV)' }),
+      screen.getByRole('button', { name: 'Download CSV' }),
     ).not.toBeDisabled();
   });
 });
@@ -148,7 +144,7 @@ test('page names its controls, preserves a complete submitted search, and canoni
   wrap(<ProposalsPage />);
   await screen.findByRole('heading', { name: 'Intersect', level: 2 });
   expect(nav.replace).toHaveBeenCalledWith(
-    '?page=2&group=intersect&cycle=2025-cardano-budget',
+    '?page=1&group=intersect&cycle=2025-cardano-budget',
     { scroll: false },
   );
   const components = agent
@@ -160,11 +156,8 @@ test('page names its controls, preserves a complete submitted search, and canoni
     'Search proposals',
     'Group',
     'Cycle',
-    'On chain',
     'Sort',
-    'Order',
-    'Apply search and filters',
-    'Download Proposals (CSV)',
+    'Download CSV',
   ])
     expect(labels).toContain(label);
   await act(async () => {
@@ -179,10 +172,13 @@ test('page names its controls, preserves a complete submitted search, and canoni
     });
     expect(result.ok).toBe(true);
   });
-  fireEvent.submit(screen.getByRole('form', { name: 'Proposal controls' }));
-  expect(nav.replace).toHaveBeenLastCalledWith('?search=Midgard+full+query', {
-    scroll: false,
-  });
+  fireEvent.submit(screen.getByRole('search', { name: 'Search proposals' }));
+  expect(nav.replace).toHaveBeenLastCalledWith(
+    '?page=1&search=Midgard+full+query',
+    {
+      scroll: false,
+    },
+  );
 });
 
 test.each(['pollYesShare', 'pollResponses', 'alphabetical'])(
@@ -223,7 +219,7 @@ test.each(['pollYesShare', 'pollResponses', 'alphabetical'])(
     expect(address.get('group')).toBe('amaru');
     expect(address.get('search')).toBe('Midgard');
     expect(address.has('cycle')).toBe(false);
-    expect(address.has('page')).toBe(false);
+    expect(address.get('page')).toBe('1');
     expect(address.has('categories')).toBe(false);
     expect(address.get('sort')).toBe(sort === 'alphabetical' ? sort : null);
   },
@@ -324,4 +320,148 @@ test('#378 renders the programme panel even when AlphaGrowth has no dated cycle 
     'href',
     'https://alphagrowth.io/cardano-prime/',
   );
+});
+test('CSV stays pending and ignores double activation while sending the complete filtered scope', async () => {
+  let finish!: (value: unknown) => void;
+  get.mockImplementation(
+    () =>
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+  );
+  wrap(
+    <ProposalDownloadButton
+      query={{
+        group: 'intersect',
+        cycle: '2025-cardano-budget',
+        search: 'Core',
+        categories: 'Core,Tools',
+        onchain: 'linked',
+        sort: 'budget',
+        order: 'asc',
+        page: '8',
+      }}
+    />,
+  );
+  const button = screen.getByRole('button', { name: 'Download CSV' });
+  fireEvent.click(button);
+  fireEvent.click(button);
+  expect(get).toHaveBeenCalledTimes(1);
+  expect(button).toHaveAttribute('aria-busy', 'true');
+  expect(button).toHaveTextContent('Preparing download…');
+  expect(get).toHaveBeenCalledWith('/actions-proposals/download', {
+    params: {
+      group: 'intersect',
+      cycle: '2025-cardano-budget',
+      search: 'Core',
+      categories: 'Core,Tools',
+      onchain: 'linked',
+      sort: 'budget',
+      order: 'asc',
+    },
+    responseType: 'blob',
+  });
+  const click = vi
+    .spyOn(HTMLAnchorElement.prototype, 'click')
+    .mockImplementation(() => {});
+  await act(async () => finish({ data: new Blob(['csv']) }));
+  expect(click).toHaveBeenCalledOnce();
+  expect(button).not.toHaveAttribute('aria-busy');
+  click.mockRestore();
+});
+
+test('changing discovery state updates the count but keeps the cycle freshness request cached', async () => {
+  nav.address = 'group=intersect&cycle=2025-cardano-budget';
+  get.mockImplementation(async (url, config) => {
+    if (url === '/funding-groups') return { data: groups };
+    if (String(url).startsWith('/funding-groups/'))
+      return {
+        data: { group: catalogue.groups[0], cycle: catalogue.cycles[0] },
+      };
+    if (url === '/actions-proposals/freshness')
+      return { data: { final: true, stale: false } };
+    return {
+      data: {
+        ...fixture,
+        data: [],
+        total: (config?.params as Record<string, string> | undefined)?.search
+          ? 1
+          : 39,
+      },
+    };
+  });
+  wrap(<ProposalsPage />);
+  await screen.findByText('39 proposals with an on-chain record');
+  const countFreshness = () =>
+    get.mock.calls.filter(([url]) =>
+      String(url).startsWith('/funding-groups/')
+        ? { group: catalogue.groups[0], cycle: catalogue.cycles[0] }
+        : url === '/actions-proposals/freshness',
+    ).length;
+  const before = countFreshness();
+  const detailBefore = get.mock.calls.filter(([url]) =>
+    String(url).startsWith('/funding-groups/'),
+  ).length;
+  fireEvent.change(screen.getByRole('searchbox'), {
+    target: { value: 'Midgard' },
+  });
+  await screen.findByText('1 proposal with an on-chain record');
+  expect(countFreshness()).toBe(before);
+  expect(
+    get.mock.calls.filter(([url]) => String(url).startsWith('/funding-groups/'))
+      .length,
+  ).toBe(detailBefore);
+  expect(
+    screen.getByText(
+      '155 submitted proposals did not reach the chain and are not imported yet.',
+    ),
+  ).toBeInTheDocument();
+});
+
+test('cycle details remain mounted while a filtered list request is still pending', async () => {
+  nav.address = 'group=intersect&cycle=2025-cardano-budget';
+  let finish!: (value: unknown) => void;
+  get.mockImplementation(async (url, config) => {
+    if (
+      url === '/actions-proposals' &&
+      (config?.params as Record<string, string>)?.search
+    )
+      return new Promise((resolve) => {
+        finish = resolve;
+      });
+    if (url === '/funding-groups') return { data: groups };
+    if (String(url).startsWith('/funding-groups/'))
+      return {
+        data: { group: catalogue.groups[0], cycle: catalogue.cycles[0] },
+      };
+    if (url === '/actions-proposals/freshness')
+      return { data: { final: true, stale: false } };
+    return { data: fixture };
+  });
+  wrap(
+    <ProposalsPage
+      seed={
+        {
+          query: nav.address,
+          result: fixture as CycleProposalList,
+          groups,
+          detail: { group: catalogue.groups[0], cycle: catalogue.cycles[0] },
+        } as ProposalFrameSeed
+      }
+    />,
+  );
+  const before = screen.getByRole('region', { name: 'Intersect' }).textContent;
+  fireEvent.change(screen.getByRole('searchbox'), {
+    target: { value: 'pending' },
+  });
+  await waitFor(() => expect(finish).toBeTypeOf('function'));
+  expect(screen.getByRole('region', { name: 'Intersect' }).textContent).toBe(
+    before,
+  );
+  expect(
+    get.mock.calls.filter(([url]) =>
+      String(url).startsWith('/funding-groups/'),
+    ),
+  ).toHaveLength(0);
+  await act(async () => finish({ data: { ...fixture, data: [], total: 0 } }));
 });

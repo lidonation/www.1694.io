@@ -1,5 +1,8 @@
 import axiosInstance from '../axiosInstance';
-import type { CycleProposalList } from '@/lib/cycleProposalList';
+import {
+  cycleProposalListSchema,
+  type CycleProposalList,
+} from '@/lib/cycleProposalList';
 
 export type ProposalListQuery = Record<string, string>;
 export type {
@@ -17,5 +20,5 @@ export const getActionsProposals = async (
     params: query,
     ...(signal ? { signal } : {}),
   });
-  return response.data;
+  return cycleProposalListSchema.parse(response.data);
 };

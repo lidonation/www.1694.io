@@ -228,3 +228,12 @@ stays disabled under #410. See the [verification record](implementation/355-note
 ### Budget proposals list frame (#376)
 
 - Data-driven group/cycle frame, official logos, participation/related links, URL-only state and anonymous server-rendered archive snapshot implemented; MR review pending. Later toolbar/cards/summary/figures/mandate/translations/Preview acceptance remain with their own tickets.
+
+### Budget cycle summary cards (#379)
+
+- Four API-selected cycle summary cards now occupy the #376 frame slot, with
+  group/cycle-only reads, source comparisons, exact ADA and honest missing states.
+  Local fixture and accessibility checks are recorded in the
+  [implementation notes](implementation/379-cycle-summary.md). Live returns for
+  unimported cycles remain gated by #371; translations and human Preview/wallet
+  acceptance remain #389 and #390. MR review pending.
