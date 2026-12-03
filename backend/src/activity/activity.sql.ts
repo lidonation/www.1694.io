@@ -39,6 +39,7 @@ const votePredicate = `v.voter_role = 'drep' AND v.block_time IS NOT NULL AND ${
   AND ($12::text IS NULL OR v.proposal_id=$12)
   AND ($10::text IS NULL OR EXISTS (SELECT 1 FROM proposals p WHERE p.id=v.proposal_id AND p.governance_type=$10))`;
 const notePredicate = `n.visibility = 'everyone' AND n."deletedAt" IS NULL AND ${kindEnabled('n')} AND $10::text IS NULL AND $12::text IS NULL
+  AND ($11::text IS NULL OR n."drepId"=ANY(ARRAY(SELECT s."drepId" FROM signature s WHERE COALESCE(NULLIF(s."voterId",''),NULLIF(s.drep_bech32,''))=$11)))
   AND ($11::text IS NULL OR $11=(SELECT COALESCE(NULLIF(s."voterId",''),NULLIF(s.drep_bech32,'')) FROM signature s WHERE s."drepId"=n."drepId" AND COALESCE(NULLIF(s."voterId",''),NULLIF(s.drep_bech32,'')) IS NOT NULL ORDER BY s.id LIMIT 1))`;
 const noteIdentity = `COALESCE(NULLIF(s."voterId",''),NULLIF(s.drep_bech32,''))`;
 const delegationPredicate = (alias: string) =>
@@ -61,7 +62,24 @@ function voteTable(
   ) v WHERE action_type.governance_type=$10) v`;
 }
 
-function bounds(source: DataSource, position: boolean, typeFiltered: boolean) {
+function noteTable(
+  drepFiltered: boolean,
+  predicate: string,
+  order = 'DESC',
+  limit?: number,
+): string {
+  if (!drepFiltered) return 'note n';
+  return `(SELECT n.* FROM (SELECT DISTINCT s."drepId" FROM signature s WHERE ${noteIdentity}=$11) actor
+    CROSS JOIN LATERAL (SELECT n.* FROM note n WHERE n."drepId"=actor."drepId" AND ${predicate}
+      ORDER BY n."createdAt" ${order},n.id::text COLLATE "C" ${order} ${limit === undefined ? '' : `LIMIT ${limit}`}) n) n`;
+}
+
+function bounds(
+  source: DataSource,
+  position: boolean,
+  typeFiltered: boolean,
+  drepFiltered: boolean,
+) {
   const events = eventsTable(source);
   const streams = (grouped: boolean) => [
     {
@@ -72,7 +90,7 @@ function bounds(source: DataSource, position: boolean, typeFiltered: boolean) {
     {
       table: 'note n',
       column: 'n."createdAt"',
-      where: `${notePredicate} AND EXISTS (SELECT 1 FROM signature s WHERE s."drepId"=n."drepId" AND ${noteIdentity} IS NOT NULL)`,
+      where: `${notePredicate} AND (SELECT ${noteIdentity} FROM signature s WHERE s."drepId"=n."drepId" AND ${noteIdentity} IS NOT NULL ORDER BY s.id LIMIT 1) IS NOT NULL`,
     },
     {
       table: `${events} e`,
@@ -84,10 +102,15 @@ function bounds(source: DataSource, position: boolean, typeFiltered: boolean) {
     const [cmp, order, agg] = older
       ? ['<', 'DESC', 'min']
       : ['>', 'ASC', 'max'];
-    const rows = streams(grouped).map(
-      ({ table, column, where }) =>
-        `(SELECT ${agg}(t) FROM (SELECT ${column} AS t FROM ${column === 'v.block_time' ? voteTable(typeFiltered, `${where}${position ? ` AND ${column} ${cmp} ${since}` : ''}`, order, count) : table} WHERE ${where}${position ? ` AND ${column} ${cmp} ${since}` : ''} ORDER BY ${column} ${order} LIMIT ${count}) b)`,
-    );
+    const rows = streams(grouped).map(({ table, column, where }) => {
+      const predicate = `${where}${position ? ` AND ${column} ${cmp} ${since}` : ''}`;
+      let from = table;
+      if (column === 'v.block_time')
+        from = voteTable(typeFiltered, predicate, order, count);
+      if (column === 'n."createdAt"')
+        from = noteTable(drepFiltered, predicate, order, count);
+      return `(SELECT ${agg}(t) FROM (SELECT ${column} AS t FROM ${from} WHERE ${predicate} ORDER BY ${column} ${order} LIMIT ${count}) b)`;
+    });
     if (!grouped) return rows;
     // Walk distinct UTC days of grouped delegations through the index, one probe per day.
     const next = (from: string | null) =>
@@ -118,13 +141,19 @@ export function activitySourceSql(
   head = false,
   window?: ActivityWindow & { grouped: boolean; position: boolean },
   typeFiltered = false,
+  drepFiltered = false,
 ): string {
   const delegationSince = utcDay(since);
   let windowSql = '';
   let range = (_name: string, column: string) => `${column} IS NOT NULL`;
   if (!head && window) {
     // Each source gets its own window, so a sparse source cannot widen a dense one.
-    const { side } = bounds(source, window.position, typeFiltered);
+    const { side } = bounds(
+      source,
+      window.position,
+      typeFiltered,
+      drepFiltered,
+    );
     const lows = side(window.older, true, window.grouped);
     const highs =
       window.newer === null ? null : side(window.newer, false, window.grouped);
@@ -168,9 +197,10 @@ export function activitySourceSql(
         : delegationWindow,
     )
     .getQuery();
+  const noteRange = `${notePredicate}${head ? ` AND n."createdAt" >= ${since}` : ` AND ${range('notes', 'n."createdAt"')}`}`;
   const voteRange = `${votePredicate} AND ${head ? `v.block_time >= ${since}` : range('votes', 'v.block_time')}`;
   return `WITH ${windowSql}votes AS (${timelineVotesSql(voteRange).replace('FROM proposal_votes v', `FROM ${voteTable(typeFiltered, voteRange)}`)}),
-  notes AS (${timelineNotesSql(`${notePredicate}${head ? ` AND n."createdAt" >= ${since}` : ` AND ${range('notes', 'n."createdAt"')}`}`, false, `n.id,n."drepId",n.title,n."createdAt",${TIMELINE_NOTE_PREVIEW_SQL} AS preview`)}),
+  notes AS (${timelineNotesSql(noteRange, false, `n.id,n."drepId",n.title,n."createdAt",${TIMELINE_NOTE_PREVIEW_SQL} AS preview`).replace('FROM note n', `FROM ${noteTable(drepFiltered, noteRange)}`)}),
   delegations AS (${delegations}),
   raw_events AS (
     SELECT (extract(epoch FROM v.block_time) * 1000000)::bigint AS time,
@@ -218,6 +248,7 @@ export function activitySourceSql(
 export function activityLatestSql(
   source: DataSource,
   typeFiltered = false,
+  drepFiltered = false,
 ): string {
   const events = eventsTable(source);
   return `SELECT * FROM (
@@ -225,7 +256,7 @@ export function activityLatestSql(
       FROM ${voteTable(typeFiltered, votePredicate, 'DESC', 1)} WHERE ${votePredicate} ORDER BY v.block_time DESC, v.id::text COLLATE "C" DESC LIMIT 1)
     UNION ALL
     (SELECT (extract(epoch FROM n."createdAt") * 1000000)::bigint, 'note', n.id::text
-      FROM note n WHERE ${notePredicate} AND EXISTS (SELECT 1 FROM signature s WHERE s."drepId"=n."drepId" AND ${noteIdentity} IS NOT NULL)
+      FROM ${noteTable(drepFiltered, notePredicate, 'DESC', 1)} WHERE ${notePredicate} AND (SELECT ${noteIdentity} FROM signature s WHERE s."drepId"=n."drepId" AND ${noteIdentity} IS NOT NULL ORDER BY s.id LIMIT 1) IS NOT NULL
       ORDER BY n."createdAt" DESC, n.id::text COLLATE "C" DESC LIMIT 1)
     UNION ALL
     (SELECT (extract(epoch FROM e.timestamp) * 1000000)::bigint, 'delegation', e.id::text

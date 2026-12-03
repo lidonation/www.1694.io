@@ -22,3 +22,6 @@ CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_activity_delegations_drep_time
 CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_activity_delegations_epoch_time
   ON drep_timeline_event (epoch, timestamp DESC, id DESC)
   WHERE event_type = 'delegation' AND drep_id IS NOT NULL;
+CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_activity_public_notes_drep_time
+  ON note ("drepId", "createdAt" DESC, id DESC)
+  WHERE visibility = 'everyone' AND "deletedAt" IS NULL;

@@ -135,7 +135,7 @@ export class ActivityService {
       older: newer ? 2 : query.limit + 1,
       newer: newer ? query.limit + 2 : position ? 2 : null,
     };
-    const sql = `${activitySourceSql(this.source, head, window, !!query.type)},
+    const sql = `${activitySourceSql(this.source, head, window, !!query.type, !!query.drep)},
       anchor AS (SELECT * FROM feed WHERE ${key('feed')} >= ${requested} ORDER BY time,kind,id LIMIT 1),
       head_batch AS (SELECT * FROM filtered WHERE ${key('filtered')} > ${requested} ORDER BY time,kind,id LIMIT $7),
       head_bound AS (SELECT * FROM head_batch ORDER BY time DESC,kind DESC,id DESC LIMIT 1),
@@ -153,7 +153,7 @@ export class ActivityService {
         ${!!position && !head} AND NOT EXISTS (SELECT 1 FROM feed WHERE ${key('feed')} = ${requested}) AS relocated,
         EXISTS (SELECT 1 FROM feed f, oldest o WHERE ${key('f')} < ${key('o')}) AS has_older,
         EXISTS (SELECT 1 FROM feed f, newest n WHERE ${key('f')} > ${key('n')}) AS has_newer,
-        (SELECT jsonb_build_object('time',time::text,'kind',kind,'id',id) FROM ${head ? 'head_bound' : `(${activityLatestSql(this.source, !!query.type)}) latest`}) AS head`;
+        (SELECT jsonb_build_object('time',time::text,'kind',kind,'id',id) FROM ${head ? 'head_bound' : `(${activityLatestSql(this.source, !!query.type, !!query.drep)}) latest`}) AS head`;
     const parameters = [
       this.config.get<string>('CARDANO_EPOCH_ANCHOR_MS', '1506203091000'),
       query.minDelegationAda ?? null,

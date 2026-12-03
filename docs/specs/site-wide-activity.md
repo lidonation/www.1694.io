@@ -25,7 +25,7 @@ Source: [work item 262](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work
 
 ### Read bounds
 
-The page/head query retains its indexed source windows and the original plan budgets: fewer than 4,000 vote/event row visits at limit 7, scaled by limit/7 at 100. Type-filtered windows probe each matching action's `(proposal_id, block_time)` index instead of walking unrelated votes when a type is rare or absent. Tests cover each filter, their combination and absent IDs/types in raw/grouped first, older, newer and anchored requests at both limits (176 plans).
+The page/head query retains its indexed source windows and the original plan budgets: fewer than 4,000 vote/event/note row visits at limit 7, scaled by limit/7 at 100. Type-filtered windows probe each matching action's `(proposal_id, block_time)` index instead of walking unrelated votes when a type is rare or absent. Tests cover each filter, their combination and absent IDs/types in raw/grouped first, older, newer and anchored requests at both limits (176 plans).
 
 Epoch totals are one **additional batched query**, never one query per item or a count of the history-wide union. Vote/note counts read each requested epoch's timestamp interval; delegations read the epoch index (or the bounded time interval for a missing indexed epoch). Group attribution probes only the corresponding UTC days. A cold exact count costs the number of matching rows in those epochs, independently of page size; it is not claimed to fit the page-window row-visit cap on a dense epoch. Closed summaries avoid repeating that count for 60 seconds. Current epochs stay uncached except for the existing first-page cache. No-new-event head polls do not read summaries. This distinction is explicitly tested, not hidden in the page read budget.
 
@@ -55,7 +55,7 @@ psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f backend/scripts/activity-indexes.sql
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f backend/scripts/activity-indexes-down.sql
 ```
 
-The same idempotent script now adds four indexes for #548: votes by DRep/time and action/time, delegations by DRep/time and epoch/time. Seven activity indexes in total must be valid before rollout. Rollback removes all seven. Existing installs must rerun the script; no TypeORM migration or data backfill is required.
+The same idempotent script now adds five indexes for #548: votes by DRep/time and action/time, delegations by DRep/time and epoch/time, and public notes by DRep/time. Eight activity indexes in total must be valid before rollout. Rollback removes all eight. Existing installs must rerun the script; no TypeORM migration or data backfill is required.
 
 The endpoint does not write feed data or need schema-column changes. The shared freshness lookup reads the existing `sync_state` vote marker but only its independently validated `chainEpoch` is exposed here; the marker is not represented as feed freshness. No operator command was run against a remote database during implementation.
 

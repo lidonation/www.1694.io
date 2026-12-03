@@ -671,7 +671,7 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
     const indexes: unknown = await source.query(
       `SELECT indexname FROM pg_indexes WHERE schemaname LIKE 'pg_temp_%' AND indexname LIKE 'idx_activity_%'`,
     );
-    expect(indexes).toHaveLength(7);
+    expect(indexes).toHaveLength(8);
     await run('activity-indexes-down.sql');
     expect(
       await source.query(
@@ -817,6 +817,10 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
   }, 60_000);
   it('keeps cursor pages off historical rows with the rollout indexes', async () => {
     await source.query(`
+      INSERT INTO note SELECT n,1,'N'||n,'text','everyone','2020-01-01T00:00:00Z'::timestamptz+n*interval '1 second',now(),null FROM generate_series(1000,20999) n;
+      CREATE INDEX idx_activity_notes_plan ON note("createdAt" DESC,id DESC) WHERE visibility='everyone' AND "deletedAt" IS NULL;
+      CREATE INDEX idx_activity_notes_drep_plan ON note("drepId","createdAt" DESC,id DESC) WHERE visibility='everyone' AND "deletedAt" IS NULL;
+      ANALYZE note;
       INSERT INTO proposal_votes (id,proposal_id,voter,voter_role,vote,block_time) SELECT n,'action1','drep1','drep','abstain','2020-01-01T00:00:00Z'::timestamptz+n*interval '1 second' FROM generate_series(1000,20999) n;
       INSERT INTO drep_timeline_event SELECT n,'delegation','2020-01-01T00:00:00Z'::timestamptz+n*interval '10 minutes',650,'drep1','stake'||n,jsonb_build_object('total_stake',(n%3*400000000)::text) FROM generate_series(1000,20999) n;
       CREATE INDEX idx_activity_votes_test ON proposal_votes (block_time DESC,id DESC) WHERE voter_role='drep' AND block_time IS NOT NULL;
@@ -894,7 +898,8 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
           const walk = (node: PlanNode) => {
             if (
               node['Relation Name'] === 'proposal_votes' ||
-              node['Relation Name'] === 'drep_timeline_event'
+              node['Relation Name'] === 'drep_timeline_event' ||
+              node['Relation Name'] === 'note'
             ) {
               expect(node['Node Type']).toMatch(/Index|Bitmap Heap/);
               touched +=
@@ -905,12 +910,11 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
           };
           walk(plan[0]['QUERY PLAN'][0].Plan);
           // The original seven-row budget scales with limit; grouped pages read whole UTC days.
-          if (page.items.length && view.category !== 'n')
-            expect(touched).toBeGreaterThan(0);
+          if (page.items.length) expect(touched).toBeGreaterThan(0);
           expect(touched).toBeLessThan((4000 * Number(limit)) / 7);
         }
     }
-  }, 60_000);
+  }, 180_000);
   it('validates and clamps over HTTP and rejects cursors from another view', async () => {
     const http = () => request(app.getHttpServer() as Server);
     await http().get('/misc/activity?limit=7&cursor=').expect(200);

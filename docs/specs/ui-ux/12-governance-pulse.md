@@ -139,7 +139,7 @@ The API extension follows Darlington's 3 December 2026 decisions; the UI still s
 | Whole-epoch count and UTC dates | Optional `epochs` array with `epoch`, `start` (inclusive), `end` (exclusive), `count`, for each epoch represented by page items or changed groups, including head updates. Group counts once | #451 updates the heading from each returned summary rather than incrementing by raw member count |
 | An epoch on every item | Notes derive one from creation time; a group takes its earliest member's epoch and stable position; indexed delegation epochs have an event-time fallback | #451 groups without an unknown-epoch bucket; response schemas continue to accept older payloads |
 
-Closed summaries cache for 60 seconds; current epoch totals are fresh on each uncached/head request. The existing first-page cache is 15 seconds. Dates use the backend's configured five-day epoch anchor; no provider-tip epoch is inferred. Seven operator indexes in the existing activity script must be installed before rollout.
+Closed summaries cache for 60 seconds; current epoch totals are fresh on each uncached/head request. The existing first-page cache is 15 seconds. Dates use the backend's configured five-day epoch anchor; no provider-tip epoch is inferred. Eight operator indexes in the existing activity script must be installed before rollout.
 
 ### 9.1 Build tickets, in the order they are done
 
