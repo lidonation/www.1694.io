@@ -48,3 +48,15 @@ it('serves a source-dated proposal with the real registered providers even befor
     body.record.mandateAction,
   );
 });
+
+it('#378 serves source-only records over HTTP and returns 404 for an absent record', async () => {
+  const id = lists[0].proposalList.rows[0].id;
+  const response = await request(app.getHttpServer() as Server)
+    .get(`/actions-proposals/records/${encodeURIComponent(id)}`)
+    .expect(200);
+  expect(response.headers['cache-control']).toBe('public, max-age=60');
+  expect((response.body as { record: { id: string } }).record.id).toBe(id);
+  await request(app.getHttpServer() as Server)
+    .get('/actions-proposals/records/absent-source-record')
+    .expect(404);
+});

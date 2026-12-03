@@ -9,6 +9,8 @@ export type {
   CycleProposal,
   CycleProposalList,
   ProposalFigure,
+  ProposalCardContext,
+  CardPoll,
 } from '@/lib/cycleProposalList';
 export const getActionsProposals = async (
   query: ProposalListQuery = {},

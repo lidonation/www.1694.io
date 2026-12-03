@@ -86,7 +86,9 @@ test('valid canonical routes have noindex and prefetches do not fan out service 
       new NextRequest(`http://app.test${path}`, { headers: { rsc: '1' } }),
     );
     expect(response.status).toBe(200);
-    expect(response.headers.get('x-robots-tag')).toContain('noindex');
+    if (path === '/en/cardano-governance-actions')
+      expect(response.headers.get('x-robots-tag')).toBeNull();
+    else expect(response.headers.get('x-robots-tag')).toContain('noindex');
   }
   expect(fetchMock).not.toHaveBeenCalled();
 });

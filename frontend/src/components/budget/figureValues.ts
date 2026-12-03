@@ -71,3 +71,28 @@ export function figureDifference(
     return { kind: left.kind as 'count' | 'percent', value: Math.abs(a - b) };
   return null;
 }
+
+export function adaSourceValue(value: number): NumericFigure {
+  if (!Number.isFinite(value) || value < 0)
+    throw new RangeError('Invalid ADA source value');
+  // Numeric API values are already rounded; decimal serialization avoids further binary scaling drift.
+  const [mantissa, exponent = '0'] = value.toString().split(/[eE]/);
+  const [whole, fraction = ''] = mantissa.split('.');
+  const digits = whole + fraction;
+  const places = Number(exponent) - fraction.length + 6;
+  if (places >= 0)
+    return {
+      kind: 'ada',
+      lovelace: (BigInt(digits) * BigInt(10) ** BigInt(places)).toString(),
+    };
+  const divisor = BigInt(10) ** BigInt(-places);
+  return {
+    kind: 'ada',
+    lovelace: ((BigInt(digits) + divisor / BigInt(2)) / divisor).toString(),
+  };
+}
+
+/** Maps an absent figure's availability to the FigureStub state. */
+export function missingFigureState(availability: string) {
+  return availability === 'not published' ? 'not-published' : 'not-imported';
+}

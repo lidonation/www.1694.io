@@ -44,6 +44,7 @@
     "test:proposal-routes": "node scripts/test-proposal-routes.mjs",
     "test:governance-action-routes": "node scripts/test-governance-action-routes.mjs",
     "test:treasury-browser": "DEV_BROWSER_PRODUCTION=1 DEV_BROWSER_WIDTH=1800 DEV_BROWSER_PATH=/en/analytics DEV_BROWSER_SPEC=cypress/dev/treasuryAnalytics.cy.ts node scripts/test-feedback-browser.mjs",
+    "test:action-list-browser": "node scripts/test-action-list-browser.mjs",
     "test:cycle-summary-browser": "DEV_BROWSER_PATH=/en/dev/cycle-summary DEV_BROWSER_SPEC=cypress/dev/cycleSummary.cy.ts node scripts/test-feedback-browser.mjs",
     "test:proposal-toolbar": "node scripts/test-proposal-toolbar.mjs"
   },

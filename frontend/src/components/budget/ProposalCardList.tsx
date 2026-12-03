@@ -1,0 +1,63 @@
+'use client';
+import type { ReactNode } from 'react';
+import type {
+  CycleProposal,
+  ProposalCardContext,
+} from '@/services/requests/getActionsProposals';
+import { CycleProposalCard } from '@/components/molecules/CycleProposalCard';
+import { FigureStub } from './FigureStub';
+import { Link } from '@/components/ui/Link';
+import { useProposalCardTranslations } from './useProposalCardTranslations';
+
+export function ProposalCardList({
+  proposals,
+  context,
+  renderCard,
+}: {
+  proposals: CycleProposal[];
+  context: ProposalCardContext;
+  renderCard?: (proposal: CycleProposal) => ReactNode;
+}) {
+  const t = useProposalCardTranslations();
+  if (context.mechanism === 'operating-group')
+    return (
+      <article
+        aria-label={t('programme')}
+        className="border-border-subtle bg-surface-raised rounded-medium p-space-5 gap-space-4 flex min-w-0 flex-col items-start border"
+      >
+        <h3 className="type-title-sm">
+          {t('noProgrammeAwards', { group: context.groupName })}
+        </h3>
+        <FigureStub metric={t('awarded')} state="not-published" />
+        {context.programmeRecord ? (
+          <Link external href={context.programmeRecord.url}>
+            {context.programmeRecord.label}
+          </Link>
+        ) : (
+          <p>{t('programmeUnavailable')}</p>
+        )}
+      </article>
+    );
+  const awards = proposals.some((row) => row.kind === 'award');
+  return (
+    <div className="gap-space-4 flex min-w-0 flex-col">
+      {awards && (
+        <p className="type-body-small text-text-secondary">
+          {t('chainAmounts')}
+          {!context.hasAwardReports && <> {t('noAwardReport')}</>}
+        </p>
+      )}
+      <ul className="gap-space-5 tablet:grid-cols-2 desktop:grid-cols-3 grid grid-cols-1">
+        {proposals.map((proposal) => (
+          <li key={proposal.id} className="min-w-0">
+            {renderCard ? (
+              renderCard(proposal)
+            ) : (
+              <CycleProposalCard proposal={proposal} context={context} />
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

@@ -7,7 +7,15 @@ import { shortenActionId } from '@/lib/governanceReference';
 import { handleCopyText } from '@/lib/utils';
 
 /** The action's ID: shortened for reading, copied whole. */
-export function ActionId({ id }: { id: string }) {
+export function ActionId({
+  id,
+  displayId,
+  copiedMessage,
+}: {
+  id: string;
+  displayId?: string;
+  copiedMessage?: string;
+}) {
   const t = useTranslations('governanceReference');
   const [outcome, setOutcome] = useState<'copied' | 'copyFailed' | null>(null);
   const scope = useRef({
@@ -32,11 +40,13 @@ export function ActionId({ id }: { id: string }) {
     current.timer = setTimeout(() => setOutcome(null), 4000);
   };
 
+  let message = outcome ? t(outcome) : '';
+  if (outcome === 'copied' && copiedMessage) message = copiedMessage;
   if (!id) return null;
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-2">
       <span className="type-mono min-w-0 wrap-anywhere" translate="no">
-        {shortenActionId(id)}
+        {displayId ?? shortenActionId(id)}
       </span>
       <IconButton
         icon={outcome === 'copied' ? 'check' : 'copy'}
@@ -54,7 +64,7 @@ export function ActionId({ id }: { id: string }) {
         aria-atomic="true"
         className="type-caption text-text-secondary empty:hidden"
       >
-        {outcome ? t(outcome) : ''}
+        {message}
       </span>
     </div>
   );

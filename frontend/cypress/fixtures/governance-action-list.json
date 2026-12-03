@@ -1,0 +1,584 @@
+{
+  "data": [
+    {
+      "id": "gov_action14w46h2at4w46h2at4w46h2at4w46h2at4w46h2at4w46h2at4w4sqm3jkgp",
+      "txHash": "abababababababababababababababababababababababababababababababab",
+      "certIndex": 0,
+      "title": "Amaru browser acceptance action 1",
+      "type": "treasury-withdrawal",
+      "status": "enacted",
+      "statusEpoch": 571,
+      "statusDate": "2025-07-18T00:00:00Z",
+      "expirationEpoch": 673,
+      "expirationDate": "2026-12-15T00:00:00Z",
+      "submissionEpoch": 570,
+      "submissionDate": "2025-07-13T00:00:00Z",
+      "withdrawalTotalLovelace": "1500000000000",
+      "group": {
+        "slug": "amaru",
+        "name": "Amaru"
+      },
+      "cycle": {
+        "slug": "acceptance",
+        "label": "v2.1"
+      },
+      "isMandate": true
+    },
+    {
+      "id": "gov_action1qgpqyqszqgpqyqszqgpqyqszqgpqyqszqgpqyqszqgpqyqszqgpqqsdk7dl",
+      "txHash": "0202020202020202020202020202020202020202020202020202020202020202",
+      "certIndex": 0,
+      "title": "Amaru browser acceptance action 2",
+      "type": "info",
+      "status": "enacted",
+      "statusEpoch": 571,
+      "statusDate": "2025-07-18T00:00:00Z",
+      "expirationEpoch": 673,
+      "expirationDate": "2026-12-15T00:00:00Z",
+      "submissionEpoch": 571,
+      "submissionDate": "2025-07-13T00:00:00Z",
+      "withdrawalTotalLovelace": null,
+      "group": {
+        "slug": "amaru",
+        "name": "Amaru"
+      },
+      "cycle": {
+        "slug": "acceptance",
+        "label": "v2.1"
+      },
+      "isMandate": false
+    },
+    {
+      "id": "gov_action1qvpsxqcrqvpsxqcrqvpsxqcrqvpsxqcrqvpsxqcrqvpsxqcrqvpsqsg6mah",
+      "txHash": "0303030303030303030303030303030303030303030303030303030303030303",
+      "certIndex": 0,
+      "title": "Amaru browser acceptance action 3",
+      "type": "info",
+      "status": "enacted",
+      "statusEpoch": 571,
+      "statusDate": "2025-07-18T00:00:00Z",
+      "expirationEpoch": 673,
+      "expirationDate": "2026-12-15T00:00:00Z",
+      "submissionEpoch": 572,
+      "submissionDate": "2025-07-13T00:00:00Z",
+      "withdrawalTotalLovelace": null,
+      "group": {
+        "slug": "amaru",
+        "name": "Amaru"
+      },
+      "cycle": {
+        "slug": "acceptance",
+        "label": "v2.1"
+      },
+      "isMandate": false
+    },
+    {
+      "id": "gov_action1qszqgpqyqszqgpqyqszqgpqyqszqgpqyqszqgpqyqszqgpqyqszqq53cjjk",
+      "txHash": "0404040404040404040404040404040404040404040404040404040404040404",
+      "certIndex": 0,
+      "title": "Amaru browser acceptance action 4",
+      "type": "treasury-withdrawal",
+      "status": "enacted",
+      "statusEpoch": 571,
+      "statusDate": "2025-07-18T00:00:00Z",
+      "expirationEpoch": 673,
+      "expirationDate": "2026-12-15T00:00:00Z",
+      "submissionEpoch": 573,
+      "submissionDate": "2025-07-13T00:00:00Z",
+      "withdrawalTotalLovelace": "1500000000000",
+      "group": {
+        "slug": "amaru",
+        "name": "Amaru"
+      },
+      "cycle": {
+        "slug": "acceptance",
+        "label": "v2.1"
+      },
+      "isMandate": false
+    },
+    {
+      "id": "gov_action1q5zs2pg9q5zs2pg9q5zs2pg9q5zs2pg9q5zs2pg9q5zs2pg9q5zsq555hz7",
+      "txHash": "0505050505050505050505050505050505050505050505050505050505050505",
+      "certIndex": 0,
+      "title": "Amaru browser acceptance action 5",
+      "type": "info",
+      "status": "enacted",
+      "statusEpoch": 571,
+      "statusDate": "2025-07-18T00:00:00Z",
+      "expirationEpoch": 673,
+      "expirationDate": "2026-12-15T00:00:00Z",
+      "submissionEpoch": 574,
+      "submissionDate": "2025-07-13T00:00:00Z",
+      "withdrawalTotalLovelace": null,
+      "group": {
+        "slug": "amaru",
+        "name": "Cardano Builder DAO administered by Intersect"
+      },
+      "cycle": {
+        "slug": "acceptance",
+        "label": "v2.1"
+      },
+      "isMandate": false
+    },
+    {
+      "id": "gov_action1qcrqvpsxqcrqvpsxqcrqvpsxqcrqvpsxqcrqvpsxqcrqvpsxqcrqqwmpaxt",
+      "txHash": "0606060606060606060606060606060606060606060606060606060606060606",
+      "certIndex": 0,
+      "title": "Amaru browser acceptance action 6",
+      "type": "info",
+      "status": "enacted",
+      "statusEpoch": 571,
+      "statusDate": "2025-07-18T00:00:00Z",
+      "expirationEpoch": 673,
+      "expirationDate": "2026-12-15T00:00:00Z",
+      "submissionEpoch": 575,
+      "submissionDate": "2025-07-13T00:00:00Z",
+      "withdrawalTotalLovelace": null,
+      "group": {
+        "slug": "amaru",
+        "name": "Amaru"
+      },
+      "cycle": {
+        "slug": "acceptance",
+        "label": "v2.1"
+      },
+      "isMandate": false
+    },
+    {
+      "id": "gov_action1qurswpc8qurswpc8qurswpc8qurswpc8qurswpc8qurswpc8qursqw7dckr",
+      "txHash": "0707070707070707070707070707070707070707070707070707070707070707",
+      "certIndex": 0,
+      "title": "Amaru browser acceptance action 7",
+      "type": "treasury-withdrawal",
+      "status": "enacted",
+      "statusEpoch": 571,
+      "statusDate": "2025-07-18T00:00:00Z",
+      "expirationEpoch": 673,
+      "expirationDate": "2026-12-15T00:00:00Z",
+      "submissionEpoch": 576,
+      "submissionDate": "2025-07-13T00:00:00Z",
+      "withdrawalTotalLovelace": "1500000000000",
+      "group": {
+        "slug": "amaru",
+        "name": "Amaru"
+      },
+      "cycle": {
+        "slug": "acceptance",
+        "label": "v2.1"
+      },
+      "isMandate": false
+    },
+    {
+      "id": "gov_action1pqyqszqgpqyqszqgpqyqszqgpqyqszqgpqyqszqgpqyqszqgpqyqq9lwk8d",
+      "txHash": "0808080808080808080808080808080808080808080808080808080808080808",
+      "certIndex": 0,
+      "title": "Amaru browser acceptance action 8: support independent audits of the ledger, consensus libraries and long-term developer education across the Cardano ecosystem",
+      "type": "info",
+      "status": "enacted",
+      "statusEpoch": 571,
+      "statusDate": "2025-07-18T00:00:00Z",
+      "expirationEpoch": 673,
+      "expirationDate": "2026-12-15T00:00:00Z",
+      "submissionEpoch": 577,
+      "submissionDate": "2025-07-13T00:00:00Z",
+      "withdrawalTotalLovelace": null,
+      "group": {
+        "slug": "amaru",
+        "name": "Amaru"
+      },
+      "cycle": {
+        "slug": "acceptance",
+        "label": "v2.1"
+      },
+      "isMandate": false
+    },
+    {
+      "id": "gov_action1pyysjzgfpyysjzgfpyysjzgfpyysjzgfpyysjzgfpyysjzgfpyysq96znh9",
+      "txHash": "0909090909090909090909090909090909090909090909090909090909090909",
+      "certIndex": 0,
+      "title": "Amaru browser acceptance action 9",
+      "type": "info",
+      "status": "enacted",
+      "statusEpoch": 571,
+      "statusDate": "2025-07-18T00:00:00Z",
+      "expirationEpoch": 673,
+      "expirationDate": "2026-12-15T00:00:00Z",
+      "submissionEpoch": 578,
+      "submissionDate": "2025-07-13T00:00:00Z",
+      "withdrawalTotalLovelace": null,
+      "group": {
+        "slug": "amaru",
+        "name": "Amaru"
+      },
+      "cycle": {
+        "slug": "acceptance",
+        "label": "v2.1"
+      },
+      "isMandate": false
+    },
+    {
+      "id": "gov_action1pg9q5zs2pg9q5zs2pg9q5zs2pg9q5zs2pg9q5zs2pg9q5zs2pg9qql4hens",
+      "txHash": "0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a",
+      "certIndex": 0,
+      "title": "Amaru browser acceptance action 10",
+      "type": "treasury-withdrawal",
+      "status": "enacted",
+      "statusEpoch": 571,
+      "statusDate": "2025-07-18T00:00:00Z",
+      "expirationEpoch": 673,
+      "expirationDate": "2026-12-15T00:00:00Z",
+      "submissionEpoch": 579,
+      "submissionDate": "2025-07-13T00:00:00Z",
+      "withdrawalTotalLovelace": "1500000000000",
+      "group": {
+        "slug": "amaru",
+        "name": "Amaru"
+      },
+      "cycle": {
+        "slug": "acceptance",
+        "label": "v2.1"
+      },
+      "isMandate": false
+    },
+    {
+      "id": "gov_action1pv9skzctpv9skzctpv9skzctpv9skzctpv9skzctpv9skzctpv9sqlsmurc",
+      "txHash": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b",
+      "certIndex": 0,
+      "title": "Amaru browser acceptance action 11",
+      "type": "info",
+      "status": "enacted",
+      "statusEpoch": 571,
+      "statusDate": "2025-07-18T00:00:00Z",
+      "expirationEpoch": 673,
+      "expirationDate": "2026-12-15T00:00:00Z",
+      "submissionEpoch": 580,
+      "submissionDate": "2025-07-13T00:00:00Z",
+      "withdrawalTotalLovelace": null,
+      "group": {
+        "slug": "amaru",
+        "name": "Amaru"
+      },
+      "cycle": {
+        "slug": "acceptance",
+        "label": "v2.1"
+      },
+      "isMandate": false
+    },
+    {
+      "id": "gov_action1psxqcrqvpsxqcrqvpsxqcrqvpsxqcrqvpsxqcrqvpsxqcrqvpsxqqmfe4ve",
+      "txHash": "0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c",
+      "certIndex": 0,
+      "title": "Amaru browser acceptance action 12",
+      "type": "info",
+      "status": "enacted",
+      "statusEpoch": 571,
+      "statusDate": "2025-07-18T00:00:00Z",
+      "expirationEpoch": 673,
+      "expirationDate": "2026-12-15T00:00:00Z",
+      "submissionEpoch": 581,
+      "submissionDate": "2025-07-13T00:00:00Z",
+      "withdrawalTotalLovelace": null,
+      "group": {
+        "slug": "amaru",
+        "name": "Amaru"
+      },
+      "cycle": {
+        "slug": "acceptance",
+        "label": "v2.1"
+      },
+      "isMandate": false
+    },
+    {
+      "id": "gov_action1p5xs6rgdp5xs6rgdp5xs6rgdp5xs6rgdp5xs6rgdp5xs6rgdp5xsqmv4su3",
+      "txHash": "0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d",
+      "certIndex": 0,
+      "title": "Amaru browser acceptance action 13",
+      "type": "treasury-withdrawal",
+      "status": "enacted",
+      "statusEpoch": 571,
+      "statusDate": "2025-07-18T00:00:00Z",
+      "expirationEpoch": 673,
+      "expirationDate": "2026-12-15T00:00:00Z",
+      "submissionEpoch": 582,
+      "submissionDate": "2025-07-13T00:00:00Z",
+      "withdrawalTotalLovelace": "1500000000000",
+      "group": {
+        "slug": "amaru",
+        "name": "Amaru"
+      },
+      "cycle": {
+        "slug": "acceptance",
+        "label": "v2.1"
+      },
+      "isMandate": false
+    },
+    {
+      "id": "gov_action1pc8qurswpc8qurswpc8qurswpc8qurswpc8qurswpc8qurswpc8qqprq6cy",
+      "txHash": "0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e",
+      "certIndex": 0,
+      "title": "Amaru browser acceptance action 14",
+      "type": "info",
+      "status": "enacted",
+      "statusEpoch": 571,
+      "statusDate": "2025-07-18T00:00:00Z",
+      "expirationEpoch": 673,
+      "expirationDate": "2026-12-15T00:00:00Z",
+      "submissionEpoch": 583,
+      "submissionDate": "2025-07-13T00:00:00Z",
+      "withdrawalTotalLovelace": null,
+      "group": {
+        "slug": "amaru",
+        "name": "Amaru"
+      },
+      "cycle": {
+        "slug": "acceptance",
+        "label": "v2.1"
+      },
+      "isMandate": false
+    },
+    {
+      "id": "gov_action1pu8s7rc0pu8s7rc0pu8s7rc0pu8s7rc0pu8s7rc0pu8s7rc0pu8sqpxvlgv",
+      "txHash": "0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f",
+      "certIndex": 0,
+      "title": "Amaru browser acceptance action 15",
+      "type": "info",
+      "status": "enacted",
+      "statusEpoch": 571,
+      "statusDate": "2025-07-18T00:00:00Z",
+      "expirationEpoch": 673,
+      "expirationDate": "2026-12-15T00:00:00Z",
+      "submissionEpoch": 584,
+      "submissionDate": "2025-07-13T00:00:00Z",
+      "withdrawalTotalLovelace": null,
+      "group": {
+        "slug": "amaru",
+        "name": "Amaru"
+      },
+      "cycle": {
+        "slug": "acceptance",
+        "label": "v2.1"
+      },
+      "isMandate": false
+    },
+    {
+      "id": "gov_action1zqgpqyqszqgpqyqszqgpqyqszqgpqyqszqgpqyqszqgpqyqszqgqq6ghuzm",
+      "txHash": "1010101010101010101010101010101010101010101010101010101010101010",
+      "certIndex": 0,
+      "title": "Amaru browser acceptance action 16",
+      "type": "treasury-withdrawal",
+      "status": "enacted",
+      "statusEpoch": 571,
+      "statusDate": "2025-07-18T00:00:00Z",
+      "expirationEpoch": 673,
+      "expirationDate": "2026-12-15T00:00:00Z",
+      "submissionEpoch": 585,
+      "submissionDate": "2025-07-13T00:00:00Z",
+      "withdrawalTotalLovelace": "1500000000000",
+      "group": {
+        "slug": "amaru",
+        "name": "Amaru"
+      },
+      "cycle": {
+        "slug": "acceptance",
+        "label": "v2.1"
+      },
+      "isMandate": false
+    },
+    {
+      "id": "gov_action1zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zygsq6dmejn",
+      "txHash": "1111111111111111111111111111111111111111111111111111111111111111",
+      "certIndex": 0,
+      "title": "Amaru browser acceptance action 17",
+      "type": "info",
+      "status": "enacted",
+      "statusEpoch": 571,
+      "statusDate": "2025-07-18T00:00:00Z",
+      "expirationEpoch": 673,
+      "expirationDate": "2026-12-15T00:00:00Z",
+      "submissionEpoch": 586,
+      "submissionDate": "2025-07-13T00:00:00Z",
+      "withdrawalTotalLovelace": null,
+      "group": {
+        "slug": "amaru",
+        "name": "Amaru"
+      },
+      "cycle": {
+        "slug": "acceptance",
+        "label": "v2.1"
+      },
+      "isMandate": false
+    },
+    {
+      "id": "gov_action1zgfpyysjzgfpyysjzgfpyysjzgfpyysjzgfpyysjzgfpyysjzgfqqqzwnkx",
+      "txHash": "1212121212121212121212121212121212121212121212121212121212121212",
+      "certIndex": 0,
+      "title": "Amaru browser acceptance action 18",
+      "type": "info",
+      "status": "enacted",
+      "statusEpoch": 571,
+      "statusDate": "2025-07-18T00:00:00Z",
+      "expirationEpoch": 673,
+      "expirationDate": "2026-12-15T00:00:00Z",
+      "submissionEpoch": 587,
+      "submissionDate": "2025-07-13T00:00:00Z",
+      "withdrawalTotalLovelace": null,
+      "group": {
+        "slug": "amaru",
+        "name": "Amaru"
+      },
+      "cycle": {
+        "slug": "acceptance",
+        "label": "v2.1"
+      },
+      "isMandate": false
+    },
+    {
+      "id": "gov_action1zvf3xycnzvf3xycnzvf3xycnzvf3xycnzvf3xycnzvf3xycnzvfsqq8zkxw",
+      "txHash": "1313131313131313131313131313131313131313131313131313131313131313",
+      "certIndex": 0,
+      "title": "Amaru browser acceptance action 19",
+      "type": "treasury-withdrawal",
+      "status": "enacted",
+      "statusEpoch": 571,
+      "statusDate": "2025-07-18T00:00:00Z",
+      "expirationEpoch": 673,
+      "expirationDate": "2026-12-15T00:00:00Z",
+      "submissionEpoch": 588,
+      "submissionDate": "2025-07-13T00:00:00Z",
+      "withdrawalTotalLovelace": "1500000000000",
+      "group": {
+        "slug": "amaru",
+        "name": "Amaru"
+      },
+      "cycle": {
+        "slug": "acceptance",
+        "label": "v2.1"
+      },
+      "isMandate": false
+    },
+    {
+      "id": "gov_action1zs2pg9q5zs2pg9q5zs2pg9q5zs2pg9q5zs2pg9q5zs2pg9q5zs2qqy7qlf0",
+      "txHash": "1414141414141414141414141414141414141414141414141414141414141414",
+      "certIndex": 0,
+      "title": "Amaru browser acceptance action 20",
+      "type": "info",
+      "status": "enacted",
+      "statusEpoch": 571,
+      "statusDate": "2025-07-18T00:00:00Z",
+      "expirationEpoch": 673,
+      "expirationDate": "2026-12-15T00:00:00Z",
+      "submissionEpoch": 589,
+      "submissionDate": "2025-07-13T00:00:00Z",
+      "withdrawalTotalLovelace": null,
+      "group": {
+        "slug": "amaru",
+        "name": "Amaru"
+      },
+      "cycle": {
+        "slug": "acceptance",
+        "label": "v2.1"
+      },
+      "isMandate": false
+    },
+    {
+      "id": "gov_action1z52329g4z52329g4z52329g4z52329g4z52329g4z52329g4z52sqymv6e8",
+      "txHash": "1515151515151515151515151515151515151515151515151515151515151515",
+      "certIndex": 0,
+      "title": "Amaru browser acceptance action 21",
+      "type": "info",
+      "status": "voting",
+      "statusEpoch": 571,
+      "statusDate": "2025-07-18T00:00:00Z",
+      "expirationEpoch": 673,
+      "expirationDate": "2026-12-15T00:00:00Z",
+      "submissionEpoch": 590,
+      "submissionDate": "2025-07-13T00:00:00Z",
+      "withdrawalTotalLovelace": null,
+      "group": {
+        "slug": "amaru",
+        "name": "Amaru"
+      },
+      "cycle": {
+        "slug": "acceptance",
+        "label": "v2.1"
+      },
+      "isMandate": false
+    },
+    {
+      "id": "gov_action1zctpv9skzctpv9skzctpv9skzctpv9skzctpv9skzctpv9skzctqq75esaj",
+      "txHash": "1616161616161616161616161616161616161616161616161616161616161616",
+      "certIndex": 0,
+      "title": "Amaru browser acceptance action 22",
+      "type": "treasury-withdrawal",
+      "status": "voting",
+      "statusEpoch": 571,
+      "statusDate": "2025-07-18T00:00:00Z",
+      "expirationEpoch": 673,
+      "expirationDate": "2026-12-15T00:00:00Z",
+      "submissionEpoch": 591,
+      "submissionDate": "2025-07-13T00:00:00Z",
+      "withdrawalTotalLovelace": "1500000000000",
+      "group": {
+        "slug": "amaru",
+        "name": "Amaru"
+      },
+      "cycle": {
+        "slug": "acceptance",
+        "label": "v2.1"
+      },
+      "isMandate": false
+    },
+    {
+      "id": "gov_action1zut3w9chzut3w9chzut3w9chzut3w9chzut3w9chzut3w9chzutsq7344d6",
+      "txHash": "1717171717171717171717171717171717171717171717171717171717171717",
+      "certIndex": 0,
+      "title": "Amaru browser acceptance action 23",
+      "type": "info",
+      "status": "voting",
+      "statusEpoch": 571,
+      "statusDate": "2025-07-18T00:00:00Z",
+      "expirationEpoch": 673,
+      "expirationDate": "2026-12-15T00:00:00Z",
+      "submissionEpoch": 592,
+      "submissionDate": "2025-07-13T00:00:00Z",
+      "withdrawalTotalLovelace": null,
+      "group": {
+        "slug": "amaru",
+        "name": "Amaru"
+      },
+      "cycle": {
+        "slug": "acceptance",
+        "label": "v2.1"
+      },
+      "isMandate": false
+    },
+    {
+      "id": "gov_action1rqvpsxqcrqvpsxqcrqvpsxqcrqvpsxqcrqvpsxqcrqvpsxqcrqvqq4skmu5",
+      "txHash": "1818181818181818181818181818181818181818181818181818181818181818",
+      "certIndex": 0,
+      "title": "Amaru browser acceptance action 24",
+      "type": "info",
+      "status": "voting",
+      "statusEpoch": 571,
+      "statusDate": "2025-07-18T00:00:00Z",
+      "expirationEpoch": 673,
+      "expirationDate": "2026-12-15T00:00:00Z",
+      "submissionEpoch": 593,
+      "submissionDate": "2025-07-13T00:00:00Z",
+      "withdrawalTotalLovelace": null,
+      "group": {
+        "slug": "amaru",
+        "name": "Amaru"
+      },
+      "cycle": {
+        "slug": "acceptance",
+        "label": "v2.1"
+      },
+      "isMandate": false
+    }
+  ],
+  "updatedAt": "2026-12-02T00:00:00Z",
+  "epoch": 670,
+  "chainEpoch": 670,
+  "stale": false
+}

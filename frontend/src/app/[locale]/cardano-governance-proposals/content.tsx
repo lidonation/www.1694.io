@@ -27,10 +27,15 @@ import type { FundingGroup, ProposalFrameSeed } from '@/lib/fundingGroups';
 import { fundingCycleQuery } from '@/hooks/useFundingCycle';
 import { useGetActionsProposalsQuery } from '@/hooks/useGetActionsProposalsQuery';
 import { ProposalDownloadButton } from '@/components/molecules/ProposalDownloadButton';
-import { CycleProposalCard } from '@/components/molecules/CycleProposalCard';
+import { useProposalCardTranslations } from '@/components/budget/useProposalCardTranslations';
+import { ProposalCardList } from '@/components/budget/ProposalCardList';
+import { ConnectedProposalCard } from '@/components/budget/ConnectedProposalCard';
 import { Alert } from '@/components/ui/Alert';
 import axiosInstance from '@/services/axiosInstance';
-import type { CycleProposalList } from '@/services/requests/getActionsProposals';
+import type {
+  CycleProposalList,
+  ProposalCardContext,
+} from '@/services/requests/getActionsProposals';
 
 function correctionNotice(
   t: ReturnType<typeof useFrameTranslations>,
@@ -59,6 +64,7 @@ function correctionNotice(
 function ProposalsPage({ seed }: { seed?: ProposalFrameSeed } = {}) {
   const t = useFrameTranslations();
   const tt = useProposalTranslations();
+  const cardT = useProposalCardTranslations();
   const state = useProposalUrl();
   const params = useSearchParams();
   const router = useRouter();
@@ -186,6 +192,15 @@ function ProposalsPage({ seed }: { seed?: ProposalFrameSeed } = {}) {
       />
     );
   };
+  const cardContext: ProposalCardContext = result?.cardContext ?? {
+    groupName: result?.groupName ?? '',
+    cycleLabel: result?.cycleLabel ?? null,
+    cycleState: null,
+    mechanism: 'none-published',
+    hasAwardReports: false,
+    programmeRecord: null,
+  };
+  const programme = cardContext.mechanism === 'operating-group';
   const page = result?.current_page ?? 1;
   const unavailable =
     Boolean(error) || Boolean(seeded && !seeded.result && !result);
@@ -283,22 +298,34 @@ function ProposalsPage({ seed }: { seed?: ProposalFrameSeed } = {}) {
             {!unavailable && loading && (
               <p aria-live="polite">Loading proposals…</p>
             )}
-            {!unavailable && !loading && result?.recordState === 'no-cycle' && (
-              <p>No source-dated cycle is published for this group yet.</p>
-            )}
+            {!unavailable &&
+              !loading &&
+              result?.recordState === 'no-cycle' &&
+              !programme && (
+                <p>No source-dated cycle is published for this group yet.</p>
+              )}
             {!unavailable &&
               !loading &&
               result?.recordState !== 'no-cycle' &&
+              !programme &&
               !result?.data.length && <p>No proposals match your criteria.</p>}
-            {!unavailable && !loading && Boolean(result?.data.length) && (
-              <ul className="gap-space-5 tablet:grid-cols-2 desktop:grid-cols-3 grid grid-cols-1">
-                {result?.data.map((proposal) => (
-                  <li key={proposal.id} className="min-w-0">
-                    <CycleProposalCard proposal={proposal} />
-                  </li>
-                ))}
-              </ul>
-            )}
+            {!unavailable &&
+              !loading &&
+              result &&
+              (programme || Boolean(result.data.length)) && (
+                <section aria-label={cardT('records')}>
+                  <ProposalCardList
+                    proposals={result.data}
+                    context={cardContext}
+                    renderCard={(proposal) => (
+                      <ConnectedProposalCard
+                        proposal={proposal}
+                        context={cardContext}
+                      />
+                    )}
+                  />
+                </section>
+              )}
           </div>
           {result && result.last_page > 1 && (
             <div
