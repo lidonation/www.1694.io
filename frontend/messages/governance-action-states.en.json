@@ -1,0 +1,13 @@
+{
+  "loading": "Loading the governance action…",
+  "unavailable": "We could not load this governance action",
+  "unavailableDescription": "The governance action data is temporarily unavailable.",
+  "notFound": "Governance action not found",
+  "notFoundDescription": "No governance action was found for this ID on this network.",
+  "backToList": "All governance actions",
+  "retry": "Try again",
+  "checkAgain": "Check again",
+  "checking": "Checking…",
+  "staleDescription": "This page shows the last data read. The action’s status and votes may have changed since then.",
+  "copied": "Governance action ID copied"
+}

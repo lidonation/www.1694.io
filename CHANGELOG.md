@@ -84,6 +84,8 @@ changes.
 
 - Locate a canonical governance action within a DRep voting record and return its five-row page atomically, with validated input and retryable lookup failures (#452).
 
+- Add governance action loading, error/not-found, stale-data recovery, copied-ID and Preview-network states, preserving visible server HTML and last-read cards during failed refreshes (#421).
+
 ### Fixed
 
 - Hold the GovTool sign-in on the server, encrypted per browser session: the backend runs the challenge, proof exchange, refresh and username calls and attaches credentials to comment and poll relays, so the browser no longer stores or sends GovTool tokens. Needs the new `GOVTOOL_SESSION_ENCRYPTION_KEY` secret and migration `1796161000000-GovtoolSessions` (#360).

@@ -1,5 +1,5 @@
-import { localeRouteRoots } from '../localeRouteRoots';
 // @vitest-environment node
+import { localeRouteRoots } from '../localeRouteRoots';
 import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { expect, test } from 'vitest';
