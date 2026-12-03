@@ -67,28 +67,3 @@ test.each([true, false])(
     ).toBeVisible();
   },
 );
-
-test('source records show the full cycle mandate in the aside; absent mandate has no aside or heading', async () => {
-  const { mandate } = await import('../../fixtures/mandate');
-  const { container, unmount } = renderUi(
-    <SourceProposalRecord
-      record={{ ...record, mandateAction: mandate }}
-      loading={false}
-      error={false}
-    />,
-  );
-  expect(screen.getByRole('complementary')).toContainElement(
-    screen.getByRole('heading', { name: 'Mandate action' }),
-  );
-  expect(container.querySelectorAll('[data-tally-bar]')).toHaveLength(3);
-  unmount();
-  renderUi(
-    <SourceProposalRecord
-      record={{ ...record, mandateAction: null }}
-      loading={false}
-      error={false}
-    />,
-  );
-  expect(screen.queryByRole('heading', { name: 'Mandate action' })).toBeNull();
-  expect(screen.queryByRole('complementary')).toBeNull();
-});

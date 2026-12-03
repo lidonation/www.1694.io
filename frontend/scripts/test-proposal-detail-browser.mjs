@@ -48,6 +48,8 @@ try {
         'Libraries for all',
         'Readable benefits',
         'Source record',
+        'Mandate action',
+        'The on-chain mandate title',
       ])
         if (!withoutScripts.includes(text))
           throw new Error(`Missing server-rendered ${text}`);

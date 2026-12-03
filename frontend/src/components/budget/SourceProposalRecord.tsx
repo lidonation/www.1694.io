@@ -1,7 +1,5 @@
 'use client';
 import { z } from 'zod';
-import { MandateActionCard } from './MandateActionCard';
-import { mandateFromRecord } from '@/lib/mandateAction';
 import { AdaAmount } from '@/components/formatting/Values';
 import { Link } from '@/components/ui/Link';
 import { Badge } from '@/components/ui/Badge';
@@ -68,36 +66,26 @@ export function SourceProposalRecord({
         </Badge>
       </div>
       <h1 className="type-title-xl">{data.title}</h1>
-      <div
-        className={`gap-space-5 grid w-full min-w-0 grid-cols-1 ${mandateFromRecord(record) !== null && mandateFromRecord(record) !== undefined ? 'lg:grid-cols-[minmax(0,1fr)_22rem]' : ''}`}
-      >
-        <dl className="gap-space-5 tablet:grid-cols-3 grid w-full grid-cols-1 content-start">
-          {(['requested', 'awarded', 'paid'] as const).map((metric) => {
-            const value = data[metric];
-            return (
-              <div key={metric} className="gap-space-2 flex min-w-0 flex-col">
-                <dt className="type-label text-text-secondary">{t(metric)}</dt>
-                <dd className="type-body">
-                  {'value' in value ? (
-                    <AdaAmount value={value.value} />
-                  ) : (
-                    <FigureStub
-                      metric={t(metric)}
-                      state={missingFigureState(value.availability)}
-                    />
-                  )}
-                </dd>
-              </div>
-            );
-          })}
-        </dl>
-        {mandateFromRecord(record) !== null &&
-          mandateFromRecord(record) !== undefined && (
-            <aside className="min-w-0">
-              <MandateActionCard mandate={mandateFromRecord(record)} />
-            </aside>
-          )}
-      </div>
+      <dl className="gap-space-5 tablet:grid-cols-3 grid w-full grid-cols-1">
+        {(['requested', 'awarded', 'paid'] as const).map((metric) => {
+          const value = data[metric];
+          return (
+            <div key={metric} className="gap-space-2 flex min-w-0 flex-col">
+              <dt className="type-label text-text-secondary">{t(metric)}</dt>
+              <dd className="type-body">
+                {'value' in value ? (
+                  <AdaAmount value={value.value} />
+                ) : (
+                  <FigureStub
+                    metric={t(metric)}
+                    state={missingFigureState(value.availability)}
+                  />
+                )}
+              </dd>
+            </div>
+          );
+        })}
+      </dl>
     </article>
   );
 }

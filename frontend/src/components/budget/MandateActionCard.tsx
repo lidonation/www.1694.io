@@ -10,7 +10,6 @@ import { DateValue, useAdaFormatter } from '@/components/formatting/Values';
 import { referenceStatus, referenceType } from '@/lib/governanceReference';
 import type { GovernanceReference } from '@/lib/governanceReference.types';
 import { canonicalActionId } from '@/lib/external/urls';
-import type { BodyTally } from '../../../types/governance-tally';
 import { mandateActionSchema } from '@/lib/mandateAction';
 import { instant, lovelaceAdaValue } from '@/lib/valueFormatters';
 
@@ -78,19 +77,6 @@ export function MandateActionCard({
   const tally = action
     ? {
         ...action,
-        tallies: action.tallies?.map((row): BodyTally => ({
-          ...row,
-          yesStakeLovelace: row.yesStakeLovelace ?? null,
-          noStakeLovelace: row.noStakeLovelace ?? null,
-          abstainStakeLovelace: row.abstainStakeLovelace ?? null,
-          yesPercentage: row.yesPercentage ?? null,
-          noPercentage: row.noPercentage ?? null,
-          threshold: row.threshold ?? null,
-          membersSeated: row.membersSeated ?? null,
-          seatedYes: row.seatedYes ?? null,
-          seatedNo: row.seatedNo ?? null,
-          seatedAbstain: row.seatedAbstain ?? null,
-        })),
         votingBodies: action.votingBodies?.filter(
           (body) => !treasury || body !== 'spo',
         ),

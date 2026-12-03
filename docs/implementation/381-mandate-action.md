@@ -23,17 +23,17 @@ The remote GitNexus index resolves obsolete proposal paths and not current gover
 
 ## Contract and slices
 
-Use the #372 envelope (`imported` action / `not imported` ID+reason / null), validating action identity and canonical tally fields. Export the existing cycle-summary tally schema rather than maintaining a second tally contract. Unknown partial facts remain unavailable, never zero.
+Use the #372 envelope (`imported` action / `not imported` ID+reason / null), validating action identity and canonical tally fields. Use the shared governanceTally schema extracted by #380 rather than maintaining a second tally contract. Unknown partial facts remain unavailable, never zero.
 
 Slices: contract; tests first; opt-in shared presentation and wrapper; route integration; verification and inline adversarial review.
 
 ## Verification
 
 - Initial component test failed because MandateActionCard did not exist; shared-card implementation then passed 93 focused checks.
-- Full frontend suite: 358 files, 3,358 tests pass. Format, lint (0 errors; 81 pre-existing warnings), both TypeScript projects and production build pass.
-- Browser: nine checks pass at 375/768/1280/1536 px, light/dark, seven fixture states in both forms; per-card axe including rendered contrast, geometry/reflow, Treasury pool exclusion and source-record route. Fixture pages deliberately show repeated independent forms, so axe is scoped per card to avoid treating repeated CTA fixture landmarks as one production page. No axe rule disabled. The harness injects the unbundled axe script into the application window (Cypress-bundled axe runs in another realm).
+- Initial base: 358 files, 3,358 tests passed. Rebased final results are recorded below.
+- Browser: eight checks pass at 375/768/1280/1536 px, light/dark, seven fixture states in both forms; per-card axe including rendered contrast, geometry/reflow, Treasury pool exclusion and twelve additional production proposal checks including anonymous raw HTML with mandate facts. Fixture pages deliberately show repeated independent forms, so axe is scoped per card to avoid treating repeated CTA fixture landmarks as one production page. No axe rule disabled. The harness injects the unbundled axe script into the application window (Cypress-bundled axe runs in another realm).
 - Screenshots are evidence of rendering, not by-eye design sign-off. Penpot text/structure and implemented token geometry compared; full pixel parity, native screen-reader and live Preview data acceptance remain #390.
-- List uses the independent group/cycle metadata query and server seed, never filter-dependent list state. Numeric pages place the mandate below their existing decision widgets; source-only pages have no decision widget until #383 lands, so this ticket supplies their mandate aside without importing that MR.
+- List uses the independent group/cycle metadata query and server seed, never filter-dependent list state. After #383 merged, both numeric and source-only pages use ProposalPage: the default mandate fills its source-stack slot after the decision. No legacy page changes remain. Both envelope boundaries validate and retain only mandate fields; malformed mandates show an isolated warning instead of erasing the proposal.
 - No backend or queue code changes; their independent test/infrastructure suites were not run.
 - No remote CI observation, triggering, manual jobs, merge or deployment.
 
@@ -47,3 +47,15 @@ pnpm test --maxWorkers=6
 NEXT_PUBLIC_NETWORK_ID=1 NEXT_PUBLIC_BASE_URL_API=/api/ pnpm build
 NEXT_PUBLIC_NETWORK_ID=1 NEXT_PUBLIC_BASE_URL_API=/api/ DEV_BROWSER_WIDTH=1600 DEV_BROWSER_PATH=/en/dev/mandate-action DEV_BROWSER_WARM_PATHS=/en/cardano-governance-proposals/1 DEV_BROWSER_SPEC=cypress/dev/mandateAction.cy.ts pnpm test:feedback-browser
 ```
+
+## Target refresh and final review
+
+Before first push, fetched release HEAD 63b3d805. #376/#380/#383/#419 had merged. Rebased locally, removed superseded legacy integration, adopted the shared governanceTally schema and connected ProposalPage's intended mandate slot. The action link availability flag remains false in the shared builder, so this feature does not switch it globally.
+
+Review corrections: preserve whitespace-only title fallback; remove introduced nested ternaries/loose equality; reuse canonical lovelace conversion and the shared tally type instead of a field-normalization copy. Updated the pending-search regression's before/after request predicate to count the same exact metadata endpoint, excluding #380's separate summary request; also assert the mandate remains visible throughout. Browser fixture visits once, then changes viewport/theme without data mutations; avoids the development HMR reload race without retries or ignored exceptions. Production navigation has twelve independent checks.
+
+OCR 1.13.13 supplied per-file rules. Review every source, test, fixture and doc in the final diff. No frontend tracing/metrics instrumentation changed. GitNexus connector still cannot access the isolated checkout; graph result unavailable. No claim of graph completeness.
+
+Final local result on Node 26.13.1/pnpm 12.21.0: 368 test files and 3,412 tests pass at six workers; format, lint (0 errors, 81 legacy warnings), both type projects and production build pass. Twelve production proposal journeys/raw-HTML checks plus eight responsive/theme/axe checks pass (20 browser checks). The final upstream refresh remains 63b3d805. No code change since these checks other than this evidence record.
+
+Association safety: project auto-close is enabled; instance issue_closing_pattern is null (default). GitLab's current managing-issues documentation distinguishes non-closing Related to references. Use Related to #381 only, never closing keywords; verify native related-MR read-back and empty closes_issues.

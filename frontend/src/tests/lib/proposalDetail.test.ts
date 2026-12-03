@@ -142,3 +142,20 @@ test('only action presence crosses the frame boundary, not unrelated source fiel
   expect(result?.record?.action).toBe(true);
   expect(JSON.stringify(result)).not.toContain('privateField');
 });
+
+test('mandate facts are retained only through their bounded shared contract', async () => {
+  const { envelope } = await import('@/dev/fixtures/proposalDetail');
+  const { mandate } = await import('../fixtures/mandate');
+  const read = (value: unknown) =>
+    detailFromEnvelope({
+      ...envelope,
+      record: { ...envelope.record, mandateAction: value },
+    })?.record?.mandateAction;
+  expect(read({ ...mandate, privateToken: 'must-not-survive' })).toEqual(
+    mandate,
+  );
+  expect(read(null)).toBeNull();
+  expect(read({ availability: 'imported', action: {} })).toEqual({
+    availability: 'unreadable',
+  });
+});

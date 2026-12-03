@@ -8,6 +8,7 @@ import { ExternalLink } from '@/components/ui/ExternalLink';
 import { Alert } from '@/components/ui/Alert';
 import { AdaAmount, DateValue } from '@/components/formatting/Values';
 import UserMarkdown from '@/components/atoms/UserMarkdown';
+import { MandateActionCard } from '@/components/budget/MandateActionCard';
 import { FigureStub } from '@/components/budget/FigureStub';
 import { headerDestinations } from '@/components/layout/header.types';
 import {
@@ -510,9 +511,13 @@ export function ProposalPage({
               data-slot="source-stack"
               className="space-y-space-4 min-w-0 min-[1024px]:col-start-2 min-[1024px]:row-start-2 min-[1536px]:col-start-3"
             >
-              <div data-slot="mandate" className="empty:hidden">
-                {record?.mandateAction ? slots.mandate : null}
-              </div>
+              {record?.mandateAction && (
+                <div data-slot="mandate">
+                  {slots.mandate ?? (
+                    <MandateActionCard mandate={record.mandateAction} />
+                  )}
+                </div>
+              )}
               <section className={panel} aria-labelledby="catalyst-title">
                 <h2 id="catalyst-title" className="type-title-sm mb-space-3">
                   {t('catalyst')}

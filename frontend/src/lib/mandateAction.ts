@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { governanceTallySchema } from '@/services/cycleSummary.schema';
+import { governanceTally } from '@/services/governanceTally.schema';
 
 const epoch = z.number().int().nonnegative().nullable().optional();
 const point = z.object({ epoch, date: z.string().nullable().optional() });
@@ -22,14 +22,14 @@ export const mandateActionSchema = z.discriminatedUnion('availability', [
       enactedEpoch: epoch,
       withdrawalTotalLovelace: z.string().regex(/^\d+$/).nullable().optional(),
       lifecycle: z.object({ submission: point, end: point }).optional(),
-      ...governanceTallySchema.partial().shape,
+      ...governanceTally.partial().shape,
     }),
   }),
 ]);
 export type MandateAction = z.infer<typeof mandateActionSchema>;
 
-export function mandateFromRecord(record: unknown): unknown {
-  return record && typeof record === 'object' && 'mandateAction' in record
-    ? record.mandateAction
-    : null;
-}
+export const mandateActionField = z.unknown().transform((value) => {
+  if (value === null || value === undefined) return null;
+  const parsed = mandateActionSchema.safeParse(value);
+  return parsed.success ? parsed.data : { availability: 'unreadable' as const };
+});
