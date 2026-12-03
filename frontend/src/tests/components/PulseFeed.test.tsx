@@ -1,0 +1,269 @@
+import { act, fireEvent, screen, within } from '@testing-library/react';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { createAgent } from '@ui-sdk/react/agent';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { PulseFeed } from '@/components/pulse/PulseFeed';
+import type { ActivityItem, ActivityPage } from '../../../types/activity';
+import { renderUi, expectNoAxeViolations } from './ui/helpers';
+const s = vi.hoisted(() => ({ get: vi.fn(), params: new URLSearchParams() }));
+vi.mock('@/services/requests/getPulse', () => ({ getPulse: s.get }));
+vi.mock('next/navigation', () => ({
+  useSearchParams: () => s.params,
+  usePathname: () => '/en/cardano-governance-pulse',
+}));
+vi.mock('@/navigation', () => ({
+  Link: ({ children, ...props }: React.ComponentProps<'a'>) => (
+    <a {...props}>{children}</a>
+  ),
+}));
+const row = (
+  id: string,
+  epoch: number | null = 594,
+  extra = {},
+): ActivityItem => ({
+  id,
+  time: String(1000 + Number(id.replace(/\D/g, '') || 0)),
+  kind: 'note',
+  cursor: `cursor-${id}`,
+  timestamp: '2026-12-01T10:00:00Z',
+  epoch,
+  drep: { id: 'drep1alice', name: 'Ada Lovelace' },
+  title: `Note ${id}`,
+  preview: 'A governance note.',
+  ...extra,
+});
+const page = (items: ActivityItem[], extra = {}): ActivityPage => ({
+  items,
+  nextCursor: null,
+  prevCursor: null,
+  headCursor: 'head',
+  relocated: false,
+  count: items.length,
+  updatedGroups: [],
+  chainEpoch: 594,
+  epochs: [
+    {
+      epoch: 594,
+      start: '2026-11-30T00:00:00Z',
+      end: '2026-12-05T00:00:00Z',
+      count: 123,
+    },
+  ],
+  ...extra,
+});
+const show = (p: ActivityPage, at?: string) =>
+  renderUi(
+    <QueryClientProvider client={new QueryClient()}>
+      <main>
+        <PulseFeed opening={{ page: p, at, updatedAt: Date.now() }} />
+      </main>
+      <footer>Footer</footer>
+    </QueryClientProvider>,
+  );
+beforeEach(() => {
+  vi.clearAllMocks();
+  s.get.mockReset();
+  s.params = new URLSearchParams();
+  history.replaceState(null, '', '/en/cardano-governance-pulse');
+});
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
+test('builds labelled per-epoch feeds and articles with whole counts, DRep identity, time, groups and gaps', async () => {
+  const { container } = show(
+    page([
+      row('1'),
+      row('2'),
+      row('3', 591),
+      row('4', 591, {
+        kind: 'delegation_group',
+        count: 14,
+        day: '2026-12-01',
+        amountAda: '2800.125',
+      }),
+    ]),
+  );
+  expect(
+    screen.getByRole('heading', { level: 1, name: 'Governance Pulse' }),
+  ).toBeVisible();
+  expect(screen.getAllByRole('feed')).toHaveLength(2);
+  expect(screen.getByText('123 events')).toBeVisible();
+  expect(screen.getAllByText('Current epoch')).toHaveLength(1);
+  expect(
+    within(screen.getByRole('feed', { name: 'Epoch 594' })).getAllByRole(
+      'article',
+    ),
+  ).toHaveLength(2);
+  expect(container.querySelector('[data-entry-id="note:1"]')).toHaveAttribute(
+    'aria-setsize',
+    '123',
+  );
+  expect(screen.getByText('14 small delegations')).toBeVisible();
+  expect(screen.getByText('No activity in epochs 592 to 593.')).toBeVisible();
+  expect(screen.getAllByText('Ada Lovelace')).toHaveLength(3);
+  expect(screen.getByRole('link', { name: 'Epoch 594' })).toHaveAttribute(
+    'href',
+    expect.stringContaining('at=cursor-1'),
+  );
+  await expectNoAxeViolations(container);
+});
+test('opening at a position focuses that article, preserves Back history and exposes back to latest', () => {
+  show(page([row('2')], { prevCursor: 'up' }), 'cursor-2');
+  expect(document.activeElement).toHaveAttribute('data-entry-id', 'note:2');
+  expect(document.activeElement).not.toHaveAttribute('aria-posinset');
+  expect(
+    screen.getAllByRole('button', { name: 'Back to latest ↑' }),
+  ).toHaveLength(2);
+});
+test('Pause precedes the feed, Skip pauses and focuses the reachable footer', () => {
+  show(page([row('1')], { nextCursor: 'down' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Pause updates' }));
+  expect(screen.getByText('Paused')).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Skip the feed' }));
+  expect(document.activeElement?.tagName).toBe('FOOTER');
+  expect(screen.getByRole('button', { name: 'Resume updates' })).toBeVisible();
+});
+test('failed older load keeps the feed and Try again recovers', async () => {
+  s.get
+    .mockRejectedValueOnce(new Error('offline'))
+    .mockResolvedValueOnce(page([row('0', 593)]));
+  show(page([row('1')], { nextCursor: 'down' }));
+  await act(async () => {
+    fireEvent.click(screen.getByRole('button', { name: 'Load older events' }));
+  });
+  expect(screen.getByText('Could not load older events.')).toBeVisible();
+  expect(screen.getByText('Note 1')).toBeVisible();
+  await act(async () => {
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+  });
+  expect(screen.getByText('Note 0')).toBeVisible();
+});
+
+test('agent can pause updates through the canonical named UI SDK control', async () => {
+  show(page([row('1')]));
+  const agent = createAgent();
+  const result = await agent.act({
+    steps: [{ ref: 'Pause updates', action: 'press' }],
+  });
+  expect(result.ok).toBe(true);
+  expect(screen.getByText('Paused')).toBeVisible();
+});
+
+test('first new-epoch arrival moves Current epoch and announces it once without moving focus', async () => {
+  vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+  s.get.mockResolvedValue(
+    page([row('2', 595)], {
+      chainEpoch: 595,
+      epochs: [
+        {
+          epoch: 595,
+          start: '2026-12-05T00:00:00Z',
+          end: '2026-12-10T00:00:00Z',
+          count: 1,
+        },
+      ],
+    }),
+  );
+  const { container } = show(page([row('1')]));
+  const original = container.querySelector<HTMLElement>(
+    '[data-entry-id="note:1"]',
+  )!;
+  original.focus();
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(15000);
+  });
+  expect(document.activeElement).toBe(original);
+  expect(
+    within(screen.getByText('Current epoch').closest('section')!).getByRole(
+      'heading',
+      { name: 'Epoch 595' },
+    ),
+  ).toBeVisible();
+  expect(screen.getByRole('status')).toHaveTextContent('Epoch 595 has begun.');
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(15000);
+  });
+  expect(screen.getAllByRole('heading', { name: 'Epoch 595' })).toHaveLength(1);
+});
+test('repeated head failure retains the list, marks stale, suppresses Current epoch and Refresh recovers', async () => {
+  vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+  s.get.mockRejectedValue(new Error('offline'));
+  show(page([row('1')]));
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(45000);
+  });
+  expect(screen.getByText('Note 1')).toBeVisible();
+  expect(screen.queryByText('Current epoch')).toBeNull();
+  expect(screen.getByText('Live updates unavailable')).toBeVisible();
+  s.get.mockResolvedValue(page([]));
+  await act(async () => {
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
+  });
+  expect(screen.getByText('Current epoch')).toBeVisible();
+  expect(screen.getByText('Live')).toBeVisible();
+});
+test('unknown epoch links never claim epoch zero', () => {
+  show(page([row('1', null)]));
+  expect(screen.getByRole('link', { name: 'Epoch unavailable' })).toBeVisible();
+  expect(screen.queryByText('Epoch 0')).toBeNull();
+});
+
+test('an epoch link restores its loaded entry in place, rather than reusing a stale same-route server seed', () => {
+  const { container } = show(page([row('1'), row('2', 593)]));
+  const length = history.length;
+  fireEvent.click(screen.getByRole('link', { name: 'Epoch 593' }));
+  expect(document.activeElement).toBe(
+    container.querySelector('[data-entry-id="note:2"]'),
+  );
+  expect(location.search).toContain('at=cursor-2');
+  expect(history.length).toBe(length);
+});
+
+test('an unavailable first read keeps a retryable failure and recovers to the honest empty state', async () => {
+  vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) =>
+    window.setTimeout(() => callback(performance.now()), 0),
+  );
+  s.get
+    .mockRejectedValueOnce(new Error('offline'))
+    .mockResolvedValueOnce(page([]));
+  renderUi(
+    <QueryClientProvider client={new QueryClient()}>
+      <main>
+        <PulseFeed />
+      </main>
+    </QueryClientProvider>,
+  );
+  expect(screen.getByText('Loading activity…')).toBeInTheDocument();
+  expect(
+    await screen.findByRole('heading', { name: 'Could not load activity' }),
+  ).toBeVisible();
+  expect(screen.getByText('Live updates unavailable')).toBeVisible();
+  await act(async () => {
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+  });
+  expect(
+    screen.getByRole('heading', { name: 'No activity yet' }),
+  ).toBeVisible();
+  expect(screen.queryByText('Could not load activity')).toBeNull();
+});
+
+test('an unseeded first read is not announced or highlighted as new arrivals', async () => {
+  vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) =>
+    window.setTimeout(() => callback(performance.now()), 0),
+  );
+  s.get.mockResolvedValueOnce(page([row('2'), row('1')]));
+  renderUi(
+    <QueryClientProvider client={new QueryClient()}>
+      <main>
+        <PulseFeed />
+      </main>
+    </QueryClientProvider>,
+  );
+  expect(
+    await screen.findByRole('heading', { name: 'Note 2' }),
+  ).toBeInTheDocument();
+  await act(async () => {});
+  expect(screen.getByRole('status')).toHaveTextContent('');
+  expect(document.querySelector('[data-fresh]')).toBeNull();
+});

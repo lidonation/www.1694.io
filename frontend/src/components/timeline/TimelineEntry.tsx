@@ -1,6 +1,12 @@
 'use client';
 
-import { useId, useRef, useState, type ReactNode } from 'react';
+import {
+  useId,
+  useRef,
+  useState,
+  type ReactNode,
+  type HTMLAttributes,
+} from 'react';
 import { useTranslations } from 'next-intl';
 import { Button as UiButton } from '@ui-sdk/react/button';
 import type { DelegationTarget } from '../../../../backend/src/common/drep-timeline.contract';
@@ -50,6 +56,7 @@ export interface TimelineEntryProps {
   showAllTimes?: boolean;
   voteReference?: GovernanceReference;
   omitUnknownStatus?: boolean;
+  articleProps?: HTMLAttributes<HTMLElement>;
 }
 const short = (value: string) =>
   value.length > 30 ? `${value.slice(0, 16)}…${value.slice(-10)}` : value;
@@ -95,9 +102,11 @@ export function TimelineSignedAmount({ entry }: { entry: TimelineApiEntry }) {
 function DelegationBody({
   entry,
   compact = false,
+  headingId,
 }: {
   entry: TimelineApiEntry;
   compact?: boolean;
+  headingId?: string;
 }) {
   const t = useTranslations('timeline');
   const leaving = entry.type === 'undelegation';
@@ -149,7 +158,11 @@ function DelegationBody({
   }
   return (
     <div className="type-body-small flex min-w-0 flex-col gap-2 wrap-anywhere">
-      {!compact ? <h4 className="type-label">{t(title)}</h4> : null}
+      {!compact ? (
+        <h4 id={headingId} className="type-label">
+          {t(title)}
+        </h4>
+      ) : null}
       {addressLine ?? <p>{t('notAvailable')}</p>}
       {context}
       {address && !compact ? (
@@ -279,7 +292,10 @@ export function TimelineEntry({
   showAllTimes = false,
   voteReference,
   omitUnknownStatus = false,
+  articleProps,
 }: TimelineEntryProps) {
+  const headingId = useId();
+  const Root = articleProps ? 'article' : 'li';
   const t = useTranslations('timeline');
   const labels = useTranslations('homePanels');
   const drepName = drep?.name?.trim() || labels('noName');
@@ -309,6 +325,7 @@ export function TimelineEntry({
           reference={reference}
           drepId={drepId}
           headingLevel={4}
+          headingId={articleProps ? headingId : undefined}
           linkContext={context}
           showStatus={!omitUnknownStatus || reference.status !== 'unknown'}
         />
@@ -328,6 +345,7 @@ export function TimelineEntry({
           <div className="timeline-note-layout flex min-w-0 flex-col gap-2">
             {audience}
             <h4
+              id={articleProps ? headingId : undefined}
               className="reference-title type-title-sm wrap-anywhere"
               translate="no"
               lang={sourceLanguage(title)}
@@ -369,7 +387,13 @@ export function TimelineEntry({
       );
     }
     if (bundle) return <TimelineDelegationBundle entry={entry} />;
-    if (delegation) return <DelegationBody entry={entry} />;
+    if (delegation)
+      return (
+        <DelegationBody
+          headingId={articleProps ? headingId : undefined}
+          entry={entry}
+        />
+      );
     return (
       <div className="flex flex-col gap-2">
         <h4 className="type-label">{profileTitle}</h4>
@@ -388,7 +412,9 @@ export function TimelineEntry({
     );
   };
   return (
-    <li
+    <Root
+      {...articleProps}
+      aria-labelledby={articleProps ? headingId : undefined}
       data-entry-id={entry.id}
       className={cx(
         'grid min-w-0 gap-3 py-4 md:grid-cols-[7.5rem_minmax(0,1fr)]',
@@ -464,6 +490,6 @@ export function TimelineEntry({
           {body()}
         </div>
       </div>
-    </li>
+    </Root>
   );
 }

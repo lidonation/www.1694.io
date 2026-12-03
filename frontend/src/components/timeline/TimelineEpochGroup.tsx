@@ -1,6 +1,7 @@
 'use client';
-import type { ReactNode } from 'react';
+import type { ReactNode, MouseEventHandler } from 'react';
 import { useLocale, useNow, useTranslations } from 'next-intl';
+import { Link } from '@/components/ui/Link';
 import { usePreferences } from '@/hooks/usePreferences';
 import { dateValue } from '@/lib/valueFormatters';
 import { epochHeadingId, timelineEventCount } from '@/lib/timeline';
@@ -12,11 +13,19 @@ export function TimelineEpochGroup({
   showCount = true,
   children,
   opening = false,
+  headingHref,
+  onHeadingClick,
+  eventCount,
+  feed = false,
 }: {
   epoch: Omit<TimelineApiEpoch, 'epochNo'> & { epochNo: number | null };
   chainEpoch?: number | null;
   showCount?: boolean;
   opening?: boolean;
+  headingHref?: string;
+  onHeadingClick?: MouseEventHandler<HTMLAnchorElement>;
+  eventCount?: number;
+  feed?: boolean;
   children: ReactNode;
 }) {
   const t = useTranslations('timeline');
@@ -28,6 +37,14 @@ export function TimelineEpochGroup({
     value
       ? dateValue(new Date(value), locale, preferences.dates, now.getTime())
       : '—';
+  const Entries = feed ? 'div' : 'ol';
+  const heading =
+    epoch.epochNo === null
+      ? values('unknownEpoch')
+      : t('epoch', { epoch: epoch.epochNo });
+  const headingId =
+    epoch.epochNo === null ? 'epoch-unknown' : epochHeadingId(epoch.epochNo);
+  const feedLabel = feed ? headingId : undefined;
   return (
     <section data-timeline-epoch={epoch.epochNo} className="relative min-w-0">
       <div
@@ -44,9 +61,13 @@ export function TimelineEpochGroup({
           data-opening={opening || undefined}
           className="type-title-sm outline-focus-ring scroll-mt-4 data-opening:[scroll-initial-target:nearest]"
         >
-          {epoch.epochNo === null
-            ? values('unknownEpoch')
-            : t('epoch', { epoch: epoch.epochNo })}
+          {headingHref ? (
+            <Link href={headingHref} onClick={onHeadingClick}>
+              {heading}
+            </Link>
+          ) : (
+            heading
+          )}
         </h3>
         {epoch.startTime && epoch.endTime ? (
           <p className="type-caption text-text-secondary">
@@ -60,13 +81,19 @@ export function TimelineEpochGroup({
         ) : null}
         {showCount ? (
           <p className="type-caption text-text-secondary ms-auto">
-            {t('eventCount', { count: timelineEventCount(epoch.items) })}
+            {t('eventCount', {
+              count: eventCount ?? timelineEventCount(epoch.items),
+            })}
           </p>
         ) : null}
       </div>
-      <ol className="before:bg-border-control relative m-0 list-none p-0 before:absolute before:inset-y-0 before:hidden before:w-0.5 md:before:left-[8.25rem] md:before:block">
+      <Entries
+        role={feed ? 'feed' : undefined}
+        aria-labelledby={feedLabel}
+        className="before:bg-border-control relative m-0 list-none p-0 before:absolute before:inset-y-0 before:hidden before:w-0.5 md:before:left-[8.25rem] md:before:block"
+      >
         {children}
-      </ol>
+      </Entries>
     </section>
   );
 }
