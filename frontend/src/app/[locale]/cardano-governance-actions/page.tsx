@@ -8,9 +8,9 @@ import { GovernanceActionFrame } from '@/components/governance/GovernanceActionF
 import { actionFrameLabels } from '@/lib/governanceActionPage';
 import {
   parseActionListParams,
-  writeActionListParams,
   type ActionSearchParams,
 } from '@/lib/governanceActionParams';
+import { CONFIGURED_NETWORK } from '@/constants/urls';
 
 type Props = {
   params: Promise<{ locale: Locale }>;
@@ -45,7 +45,8 @@ export default async function Page({ params, searchParams }: Props) {
     namespace: 'governanceActionRoutes',
   });
   const { state } = parseActionListParams(await searchParams);
-  const result = await readActionList(writeActionListParams(state).toString());
+  // Same key as generateMetadata, so the request-scoped cache reads once.
+  const result = await readActionList(actionListCanonical(state).query);
   return (
     <>
       <GovernanceActionFrame
@@ -56,9 +57,7 @@ export default async function Page({ params, searchParams }: Props) {
       <OnChainActionList
         state={state}
         result={result}
-        network={
-          process.env.NEXT_PUBLIC_NETWORK_ID === '0' ? 'preview' : 'mainnet'
-        }
+        network={CONFIGURED_NETWORK}
       />
     </>
   );
