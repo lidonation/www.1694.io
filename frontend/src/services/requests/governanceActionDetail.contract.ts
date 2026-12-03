@@ -1,3 +1,4 @@
+import type { BodyTally } from '../../../types/governance-tally';
 import { z } from 'zod';
 import { actionStatuses } from '@/lib/governanceActionParams';
 import { governanceActionFrameRecord } from './governanceActions.contract';
@@ -54,7 +55,7 @@ export const governanceActionDetailRecord = governanceActionFrameRecord.extend({
         seatedAbstain: count.nullable(),
         availability: z.array(z.string()),
       }),
-    ),
+    ) as z.ZodType<BodyTally[]>,
     cast: z.array(
       z.object({
         body,
