@@ -79,6 +79,15 @@ export const fundingCycleSchema = z.object({
     startDate: z.iso.date(),
     endDate: z.iso.date(),
     dateMeaning: text,
+    snapshot: z
+      .object({
+        id: text,
+        epoch: z.number().int().nonnegative(),
+        capturedAt: text,
+        source: text,
+      })
+      .nullable()
+      .optional(),
     steps: z.array(z.object({ key: text, label: text })).optional(),
     sources: z.array(source),
   }),
