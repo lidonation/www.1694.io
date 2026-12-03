@@ -1,16 +1,15 @@
 import { Suspense } from 'react';
+import { DeferredWhoVotedCard } from '@/components/governance/WhoVotedCard';
 import { CONFIGURED_NETWORK } from '@/constants/urls';
 import { getTranslations } from 'next-intl/server';
+import { permanentRedirect } from 'next/navigation';
+import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
 import type { Locale } from '@/constants/locales';
-import { GovernanceActionDetail } from '@/components/governance/GovernanceActionDetail';
-import {
-  readActionDetail,
-  loadActionDetail,
-} from '@/lib/governanceActionDetailPage';
+import { GovernanceActionPageRead } from '@/components/governance/GovernanceActionPageRead';
+import { readActionDetail } from '@/lib/governanceActionDetailPage';
 import { metaDescription, publicOrigin } from '@/lib/publicMetadata';
 import { governanceActionPath } from '@/lib/governanceActionRoute';
 import { GovernanceActionError } from '@/components/governance/GovernanceActionError';
-import { DeferredWhoVotedCard } from '@/components/governance/WhoVotedCard';
 import {
   actionFrameLabels,
   actionFrameMetadata,
@@ -47,22 +46,30 @@ export async function generateMetadata({ params }: Props) {
 }
 export default async function Page({ params }: Props) {
   const { locale, id } = await params;
-  const record = await loadActionDetail(locale, id);
-  if (!record) return <GovernanceActionError status={503} />;
-  // Not awaited: the card streams in, so the votes reads never delay the page.
-  const voters = loadWhoVoted(record);
+  const canonical = canonicalGovernanceActionId(id);
+  if (!canonical) return <GovernanceActionError status={404} id={id} />;
+  if (canonical !== id)
+    permanentRedirect(`/${locale}${governanceActionPath}/${canonical}`);
+  const result = await readActionDetail(canonical);
   const labels = await actionFrameLabels(locale);
   return (
-    <GovernanceActionDetail
-      record={record}
+    <GovernanceActionPageRead
+      key={canonical}
+      id={id}
+      result={result}
+      whoVoted={
+        result.kind === 'ok' ? (
+          <Suspense>
+            <DeferredWhoVotedCard
+              actionId={canonical}
+              read={loadWhoVoted(result.data)}
+            />
+          </Suspense>
+        ) : undefined
+      }
       network={CONFIGURED_NETWORK}
       labels={labels}
-      copyUrl={`${publicOrigin()}/${locale}${governanceActionPath}/${record.id}`}
-      whoVoted={
-        <Suspense>
-          <DeferredWhoVotedCard actionId={record.id} read={voters} />
-        </Suspense>
-      }
+      copyUrl={`${publicOrigin()}/${locale}${governanceActionPath}/${canonical}`}
     />
   );
 }

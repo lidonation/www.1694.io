@@ -1,6 +1,8 @@
 const withNextIntl = require('next-intl/plugin')();
 const nextConfig = {
   output: 'standalone',
+  // Preserve Flight headers so the proxy distinguishes refreshes from documents.
+  skipProxyUrlNormalize: true,
   // `*.dev.tsx` routes, like /dev/components, are left out of production builds.
   pageExtensions: [
     'tsx',

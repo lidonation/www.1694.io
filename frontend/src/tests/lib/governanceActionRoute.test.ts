@@ -104,3 +104,66 @@ test('percent-encoded canonical spelling also redirects to one stable entity add
     `http://app.test/en/cardano-governance-actions/${id}`,
   );
 });
+
+test('unknown typed text is escaped in the pre-hydration fallback and passed safely to the shell', async () => {
+  const typed = '<img src=x onerror=alert(1)> & "typed"';
+  const mock = vi.fn().mockRejectedValue(new Error('renderer unavailable'));
+  vi.stubGlobal('fetch', mock);
+  const response = await proxy(
+    new NextRequest(
+      `http://app.test/en/cardano-governance-actions/${encodeURIComponent(typed)}`,
+    ),
+  );
+  expect(response.status).toBe(404);
+  const html = await response.text();
+  expect(html).toContain(
+    '&lt;img src=x onerror=alert(1)&gt; &amp; &quot;typed&quot;',
+  );
+  expect(html).not.toContain('<img');
+  expect(html).toContain('Governance action not found');
+  expect(html).toContain('All governance actions');
+  const renderUrl = new URL(String(mock.mock.calls[0][0]));
+  expect(renderUrl.origin).toBe('http://127.0.0.1:3000');
+  expect(renderUrl.pathname).toBe('/en/governance-action-status');
+  expect(renderUrl.searchParams.get('id')).toBe(typed);
+});
+test('an outage fallback offers a real document retry at the same encoded address', async () => {
+  vi.stubEnv('NEXT_PUBLIC_BASE_URL_API', 'http://api.test');
+  vi.stubGlobal(
+    'fetch',
+    vi
+      .fn()
+      .mockImplementation((url) =>
+        String(url).startsWith('http://api.test')
+          ? Promise.resolve(new Response('{}', { status: 500 }))
+          : Promise.reject(new Error('no renderer')),
+      ),
+  );
+  const response = await proxy(
+    new NextRequest(
+      `http://app.test/en/cardano-governance-actions/${id}?q=A%26B`,
+    ),
+  );
+  const html = await response.text();
+  expect(response.status).toBe(503);
+  expect(html).toContain('We could not load this governance action');
+  expect(html).toContain('Try again');
+  expect(html).toContain(`href="/en/cardano-governance-actions/${id}?q=A%26B"`);
+  expect(html).not.toContain('All governance actions');
+});
+test('a translated locale fallback keeps its catalogued heading and list link', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('no renderer')));
+  const german = (await import('../../../messages/de.json')).default
+    .governanceActionRoutes;
+  const response = await proxy(
+    new NextRequest('http://app.test/de/cardano-governance-actions/nope'),
+  );
+  const html = await response.text();
+  expect(response.status).toBe(404);
+  expect(html).toContain('<html lang="de">');
+  expect(html).toContain(`<h1>${german.notFound}</h1>`);
+  expect(html).toContain(german.backToList);
+  expect(html).toContain(
+    '<p lang="en">No governance action was found for this ID on this network.</p>',
+  );
+});
