@@ -36,8 +36,8 @@ test('validates actual API date-only sources and rejects invalid values instead 
     ).toThrow();
 });
 test('scope-checks and deduplicates selected DAO round, preserving a failed sibling as missing', async () => {
-  const read = vi.fn(async (path: string) => {
-    if (path.includes('/round-2/')) throw new Error('Unavailable');
+  const read = vi.fn(async (_group: string, slug: string) => {
+    if (slug === 'round-2') throw new Error('Unavailable');
     return { ...summary, group: 'cardano-builder-dao', cycle: 'round-1' };
   });
   const data = await readCycleFigures('cardano-builder-dao', 'round-1', read);

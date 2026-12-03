@@ -14,6 +14,10 @@ const source = z.object({
   url: http,
   readAt: z.iso.date(),
 });
+// Spec 09: Cardano Builder DAO reports its distribution per round, so its
+// cards name the round and its figures compare both round summaries.
+export const BUILDER_DAO_GROUP = 'cardano-builder-dao';
+export const BUILDER_DAO_ROUNDS = ['round-1', 'round-2'] as const;
 export const cycleState = z.enum(['not-started', 'open', 'closed', 'ongoing']);
 export const fundingGroupSchema = z.object({
   slug: text,

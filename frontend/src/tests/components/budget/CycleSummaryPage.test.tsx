@@ -24,7 +24,7 @@ vi.mock('@/hooks/usePreferences', () => ({
   }),
 }));
 
-test('real list page retains stable card and chart reads while search, onchain and category parameters change', async () => {
+test('real list page shares one summary read between cards and charts while search, onchain and category parameters change', async () => {
   const get = vi.mocked(axiosInstance.get);
   get.mockImplementation(async (url) => {
     if (url === '/funding-groups')
@@ -63,7 +63,7 @@ test('real list page retains stable card and chart reads while search, onchain a
   await screen.findByText('39');
   const reads = () =>
     get.mock.calls.filter(([url]) => String(url).endsWith('/summary'));
-  expect(reads()).toHaveLength(2);
+  expect(reads()).toHaveLength(1);
   for (const extra of [
     'search=hello',
     'search=hello&onchain=linked',
@@ -82,7 +82,7 @@ test('real list page retains stable card and chart reads while search, onchain a
       ).toBe(true),
     );
     expect(screen.getByText('39')).toBeVisible();
-    expect(reads()).toHaveLength(2);
+    expect(reads()).toHaveLength(1);
   }
   expect(reads()[0][0]).toBe('/funding-groups/intersect/cycles/2025/summary');
   expect(reads()[0][1]).not.toHaveProperty('params');

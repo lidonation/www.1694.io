@@ -42,6 +42,16 @@ const patterns = [
 ];
 const pattern = (index: number) => patterns[index % patterns.length];
 
+/** Exact display value: lovelace as full ada, or a locale-grouped count. */
+export const formatBudgetValue = (
+  value: string | number,
+  locale: string,
+  amount?: boolean,
+) =>
+  amount
+    ? adaValue(lovelaceAdaValue(value), locale, 'full', 'signing')
+    : new Intl.NumberFormat(locale).format(Number(value));
+
 export function BudgetBar({
   parts,
   amount,
@@ -54,10 +64,6 @@ export function BudgetBar({
   const locale = useLocale();
   const total =
     maximum ?? parts.reduce((sum, part) => sum + BigInt(part.value), BigInt(0));
-  const text = (value: string | number) =>
-    amount
-      ? adaValue(lovelaceAdaValue(value), locale, 'full', 'signing')
-      : new Intl.NumberFormat(locale).format(Number(value));
   return (
     <div className="gap-space-2 flex min-w-0 flex-col">
       {total > BigInt(0) && (
@@ -87,7 +93,7 @@ export function BudgetBar({
               style={pattern(part.styleIndex ?? index).style}
             />
             <span>
-              {part.label}: {text(part.value)}
+              {part.label}: {formatBudgetValue(part.value, locale, amount)}
             </span>
           </li>
         ))}

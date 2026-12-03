@@ -1,38 +1,20 @@
 import { z } from 'zod';
+import { BUILDER_DAO_GROUP, BUILDER_DAO_ROUNDS } from '@/lib/fundingGroups';
 import type { CycleSummaryBase } from './cycleSummary.types';
-
-const amount = z.string().regex(/^\d+$/);
-const count = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
-const date = z.union([z.iso.date(), z.iso.datetime({ offset: true })]);
-const source = z.object({
-  name: z.string().min(1),
-  url: z.string(),
-  readAt: date,
-});
-const available = <T extends z.ZodType>(value: T) =>
-  z.object({ state: z.enum(['measured', 'reported']), source, value });
-const missing = z.object({
-  state: z.enum(['not published', 'not imported', 'failed']),
-  source: source.nullable(),
-  reason: z.string(),
-});
-const returns = z.object({
+import {
   amount,
-  scanned: z.string(),
-  transactions: z.array(
-    z.object({ txId: z.string(), date: z.string(), amount }),
-  ),
-});
+  available,
+  comparison,
+  count,
+  figure,
+  returns,
+} from './cycleSummary.schema';
+
 const schema = z.object({
   group: z.string().min(1),
   cycle: z.string().min(1),
   series: z.object({
-    onChain: z
-      .union([
-        available(z.object({ linked: count, notLinked: count })),
-        missing,
-      ])
-      .optional(),
+    onChain: figure(z.object({ linked: count, notLinked: count })).optional(),
     steps: z
       .array(z.object({ key: z.string(), count: available(count) }))
       .optional(),
@@ -67,25 +49,7 @@ const schema = z.object({
       z.array(z.object({ label: z.string(), amount })),
     ).optional(),
   }),
-  bySource: z.array(
-    z.object({
-      metric: z.string(),
-      primary: z.union([available(z.union([amount, count])), missing]),
-      reports: z.array(
-        z.object({
-          figure: available(
-            z.union([z.number().nonnegative().finite(), z.string()]),
-          ),
-          difference: z.union([z.string(), z.number(), z.null()]),
-        }),
-      ),
-      reportState: z.enum([
-        'reported',
-        'no figure from the group',
-        'group does not report',
-      ]),
-    }),
-  ),
+  bySource: z.array(comparison),
 });
 export type CycleFigures = CycleSummaryBase;
 export const cycleFiguresSchema = schema as z.ZodType<CycleFigures>;
@@ -93,18 +57,17 @@ export type CycleFiguresSeed = {
   summary: CycleFigures;
   rounds: (CycleFigures | null)[];
 };
-export const summaryPath = (group: string, cycle: string) =>
-  `funding-groups/${encodeURIComponent(group)}/cycles/${encodeURIComponent(cycle)}/summary`;
+
+/** Reads one group/cycle summary response; callers own transport and caching. */
+export type SummaryReader = (group: string, cycle: string) => Promise<unknown>;
 
 export async function readCycleFigures(
   group: string,
   cycle: string,
-  read: (path: string) => Promise<unknown>,
+  read: SummaryReader,
 ): Promise<CycleFiguresSeed> {
   const scoped = async (slug: string) => {
-    const result = cycleFiguresSchema.parse(
-      await read(summaryPath(group, slug)),
-    );
+    const result = cycleFiguresSchema.parse(await read(group, slug));
     if (result.group !== group || result.cycle !== slug)
       throw new Error('Cycle figures scope mismatch');
     return result;
@@ -116,8 +79,8 @@ export async function readCycleFigures(
   };
   const summary = once(cycle);
   const rounds =
-    group === 'cardano-builder-dao'
-      ? ['round-1', 'round-2'].map((slug) => once(slug).catch(() => null))
+    group === BUILDER_DAO_GROUP
+      ? BUILDER_DAO_ROUNDS.map((slug) => once(slug).catch(() => null))
       : [];
   return { summary: await summary, rounds: await Promise.all(rounds) };
 }

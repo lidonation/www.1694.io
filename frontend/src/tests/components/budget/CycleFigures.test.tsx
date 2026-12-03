@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { test, expect } from 'vitest';
 import axe from 'axe-core';
 import { CycleFiguresCards } from '@/components/budget/CycleFigures';
+import type { CycleFiguresSeed } from '@/services/cycleFigures.schema';
 import { chartSample } from '@/tests/fixtures/cycleFigures';
 import messages from '../../../../messages/en.json';
 const view = (data = chartSample) => (
@@ -92,7 +93,7 @@ test('DAO follows charts with round and combined source cards, keeps quotations 
       makeRound('round-2', '5682679000000'),
     ],
   };
-  const wrapper = (sample: typeof data) => (
+  const wrapper = (sample: CycleFiguresSeed) => (
     <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
       <CycleFiguresCards
         data={sample}
@@ -141,6 +142,24 @@ test('DAO follows charts with round and combined source cards, keeps quotations 
   expect(card.textContent?.replace(/\u00a0/g, ' ')).not.toContain(
     '₳ 11,224,015',
   );
+  const failed: CycleFiguresSeed = {
+    ...data,
+    rounds: [
+      data.rounds[0],
+      {
+        ...data.rounds[1],
+        bySource: [
+          {
+            ...data.rounds[1].bySource[0],
+            primary: { state: 'failed', source: null, reason: 'Timed out' },
+          },
+        ],
+      },
+    ],
+  };
+  rerender(wrapper(failed));
+  expect(card.textContent).toContain('The chain figure could not be loaded');
+  expect(card.textContent).not.toContain('read on different dates');
 });
 
 test('named table switch is discoverable and operable by the UI SDK agent', async () => {

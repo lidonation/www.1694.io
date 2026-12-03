@@ -8,6 +8,7 @@ import { fundingCycleQuery } from '@/hooks/useFundingCycle';
 import { adaValue, lovelaceAdaValue } from '@/lib/valueFormatters';
 import { DateValue } from '@/components/formatting/Values';
 import { Skeleton } from '@/components/ui/LoadingPlaceholder';
+import { BUILDER_DAO_GROUP } from '@/lib/fundingGroups';
 import { BudgetBar } from './BudgetBar';
 import { FigureBySource } from './FigureBySource';
 import { FigureStub } from './FigureStub';
@@ -42,7 +43,7 @@ type Card = {
   failed?: boolean;
 };
 // Spec 09: Cardano Builder DAO's award and distribution cards name the round.
-const ROUND_LABELLED_GROUPS = new Set(['cardano-builder-dao']);
+const ROUND_LABELLED_GROUPS = new Set([BUILDER_DAO_GROUP]);
 
 function hasFailure(value: unknown): boolean {
   if (!value || typeof value !== 'object') return false;

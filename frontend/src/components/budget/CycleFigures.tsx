@@ -1,24 +1,23 @@
 'use client';
 import { useId, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { useLocale } from 'next-intl';
-import type { FundingGroup } from '@/lib/fundingGroups';
+import { BUILDER_DAO_GROUP, type FundingGroup } from '@/lib/fundingGroups';
 import {
   Collapsible,
   CollapsiblePanel,
   CollapsibleTrigger,
 } from '@ui-sdk/react/collapsible';
-import { useQuery } from '@tanstack/react-query';
-import axiosInstance from '@/services/axiosInstance';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { cycleSummaryResponseQuery } from '@/hooks/useCycleSummary';
 import {
   readCycleFigures,
   type CycleFigures,
   type CycleFiguresSeed,
 } from '@/services/cycleFigures.schema';
-import { adaValue, lovelaceAdaValue } from '@/lib/valueFormatters';
 import { Button } from '@/components/ui/Button';
 import { cx, outlinedControl } from '@/components/ui/classes';
 import { ChartTableSwitch } from '@/components/charts/ChartTableSwitch';
-import { BudgetBar, type BudgetBarPart } from './BudgetBar';
+import { BudgetBar, formatBudgetValue, type BudgetBarPart } from './BudgetBar';
 import { FigureBySource, FigureSourceGrid } from './FigureBySource';
 import type { FigureSource } from './figures.types';
 import { useCycleFiguresTranslations } from './useCycleFiguresTranslations';
@@ -54,38 +53,41 @@ const subscribe = (changed: () => void) => {
 };
 const mobileSnapshot = () => window.matchMedia('(max-width: 767px)').matches;
 const serverMobile = () => true;
+// Tallest monthly column as a percentage of the plot height, in hundredths,
+// leaving room above it for the value label.
+const COLUMN_PEAK_HUNDREDTHS = BigInt(6500);
 const cardClass =
   'bg-surface-raised border-border-subtle rounded-medium p-space-5 gap-space-4 flex min-w-0 flex-col border';
 
 function Sources({ rows }: { rows: Row[] }) {
   const t = useCycleFiguresTranslations();
-  const sources = [
-    ...new Map(
-      rows.map((row) => [
-        JSON.stringify([row.source.state, row.source.source]),
-        row.source,
-      ]),
-    ).values(),
-  ];
+  // One line per distinct source stamp, naming the rows it covers.
+  const sources = new Map<string, { source: Source; labels: string[] }>();
+  for (const row of rows) {
+    const key = JSON.stringify([row.source.state, row.source.source]);
+    const entry = sources.get(key) ?? { source: row.source, labels: [] };
+    entry.labels.push(row.label);
+    sources.set(key, entry);
+  }
   return (
     <div className="type-caption text-text-secondary space-y-space-2">
-      {sources.map(({ source, state }) => (
-        <p key={`${source.url}/${source.name}/${source.readAt}/${state}`}>
-          {t('source', {
-            state: t(state),
-            source: `${rows
-              .filter(
-                (row) =>
-                  row.source.state === state &&
-                  row.source.source.name === source.name &&
-                  row.source.source.readAt === source.readAt,
-              )
-              .map((row) => row.label)
-              .join(', ')} · ${source.name}`,
-            date: source.readAt,
-          })}
-        </p>
-      ))}
+      {[...sources].map(
+        ([
+          key,
+          {
+            source: { source, state },
+            labels,
+          },
+        ]) => (
+          <p key={key}>
+            {t('source', {
+              state: t(state),
+              source: `${labels.join(', ')} · ${source.name}`,
+              date: source.readAt,
+            })}
+          </p>
+        ),
+      )}
     </div>
   );
 }
@@ -96,9 +98,7 @@ function FigureChart({ chart }: { chart: Chart }) {
   const locale = useLocale();
   const [table, setTable] = useState(false);
   const format = (value: string | number) =>
-    chart.amount
-      ? adaValue(lovelaceAdaValue(value), locale, 'full', 'signing')
-      : new Intl.NumberFormat(locale).format(Number(value));
+    formatBudgetValue(value, locale, chart.amount);
   const maximum = chart.rows.reduce(
     (max, row) =>
       row.parts.reduce(
@@ -154,7 +154,7 @@ function FigureChart({ chart }: { chart: Chart }) {
                           aria-hidden="true"
                           className="border-text-primary bg-action-primary w-full border"
                           style={{
-                            height: `${maximum > 0 ? Number((BigInt(value) * BigInt(6500)) / maximum) / 100 : 0}%`,
+                            height: `${maximum > 0 ? Number((BigInt(value) * COLUMN_PEAK_HUNDREDTHS) / maximum) / 100 : 0}%`,
                           }}
                         />
                         <span className="type-caption text-center wrap-anywhere">
@@ -248,23 +248,25 @@ function SourceCards({
   groupReports = [],
 }: Context & { data: CycleFiguresSeed }) {
   const t = useCycleFiguresTranslations();
-  if (data.summary.group !== 'cardano-builder-dao') return null;
+  if (data.summary.group !== BUILDER_DAO_GROUP) return null;
   const metric = (summary: CycleFigures | null) =>
     summary?.bySource.find((row) => row.metric === 'distributed_ada');
   const round1 = metric(data.rounds[0] ?? null);
   const round2 = metric(data.rounds[1] ?? null);
   const first = round1?.primary;
   const second = round2?.primary;
-  const combined =
-    first &&
-    second &&
-    first.state === 'measured' &&
-    second.state === 'measured' &&
-    first.source.readAt === second.source.readAt &&
+  const bothMeasured =
+    first?.state === 'measured' &&
+    second?.state === 'measured' &&
     'value' in first &&
     'value' in second &&
     typeof first.value === 'string' &&
-    typeof second.value === 'string'
+    typeof second.value === 'string';
+  // Only two measured round values read on the same date make a total.
+  const datesDiffer =
+    bothMeasured && first.source.readAt !== second.source.readAt;
+  const combined =
+    bothMeasured && !datesDiffer
       ? {
           ...first,
           value: (BigInt(first.value) + BigInt(second.value)).toString(),
@@ -314,26 +316,23 @@ function SourceCards({
                     report.mark === 'reported',
                 )
                 .map(toReport)
-            : (comparison?.reports ?? []).map(({ figure }) =>
+            : (comparison?.reports.map(({ figure }) =>
                 toReport({
-                  metric: comparison!.metric,
+                  metric: comparison.metric,
                   value: figure.value,
                   sourceName: figure.source.name,
                   url: figure.source.url,
                   readAt: figure.source.readAt,
                   mark: figure.state,
                 }),
-              );
+              ) ?? []);
           return (
             <article key={key} className={cardClass}>
               <h4 className="type-title-sm">{t(key)}</h4>
               {!chain && (
                 <p>
                   {t(
-                    both &&
-                      first &&
-                      second &&
-                      first.source?.readAt !== second.source?.readAt
+                    both && datesDiffer
                       ? 'aggregateDateMismatch'
                       : 'sourceUnavailable',
                   )}
@@ -378,20 +377,17 @@ export function CycleFiguresCards({
     charts.push({
       key: 'steps',
       title: t('steps'),
-      rows: series.steps.map((step) => ({
-        key: step.key,
-        label:
+      rows: series.steps.map((step) => {
+        const label =
           steps.find((s) => s.key === step.key)?.label ??
-          t('stepFallback', { step: step.key }),
-        source: step.count,
-        parts: [
-          part(
-            step.key,
-            step.count.value,
-            steps.find((s) => s.key === step.key)?.label ?? step.key,
-          ),
-        ],
-      })),
+          t('stepFallback', { step: step.key });
+        return {
+          key: step.key,
+          label,
+          source: step.count,
+          parts: [part(step.key, step.count.value, label)],
+        };
+      }),
     });
   if (series.awardedAndDistributed?.length)
     charts.push({
@@ -500,8 +496,7 @@ export function CycleFiguresCards({
         parts: [part('amount', scope.amount, t('reported'), 1)],
       })),
     });
-  if (!charts.length && data.summary.group !== 'cardano-builder-dao')
-    return null;
+  if (!charts.length && data.summary.group !== BUILDER_DAO_GROUP) return null;
   return (
     <section
       aria-label={t('title')}
@@ -543,14 +538,13 @@ export function CycleFiguresRegion({
   ...context
 }: Context & { group?: string; cycle?: string; seed?: CycleFiguresSeed }) {
   const t = useCycleFiguresTranslations();
+  const client = useQueryClient();
   const query = useQuery({
     queryKey: ['cycle-figures', group, cycle],
     enabled: Boolean(group && cycle),
-    queryFn: ({ signal }) =>
-      readCycleFigures(
-        group!,
-        cycle!,
-        async (path) => (await axiosInstance.get(`/${path}`, { signal })).data,
+    queryFn: () =>
+      readCycleFigures(group!, cycle!, (scope, slug) =>
+        client.fetchQuery(cycleSummaryResponseQuery(scope, slug)),
       ),
     initialData:
       seed && seed.summary.group === group && seed.summary.cycle === cycle
