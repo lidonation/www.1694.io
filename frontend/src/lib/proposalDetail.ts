@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { headerDestinations } from '@/components/layout/header.types';
 
 const text = z.string().nullish();
 const amount = z.union([z.number(), z.string()]).nullish();
@@ -73,11 +74,11 @@ export const proposalRecordSchema = z.object({
   action: z
     .unknown()
     .optional()
-    .transform((value) => value != null),
+    .transform((value) => value !== null && value !== undefined),
   mandateAction: z
     .unknown()
     .optional()
-    .transform((value) => value != null),
+    .transform((value) => value !== null && value !== undefined),
   sources: z.array(
     z.object({ name: z.string(), url: z.string(), readAt: z.string() }),
   ),
@@ -140,8 +141,11 @@ export function publicAmount(value: unknown): number | undefined {
   const n = Number(value);
   return Number.isFinite(n) && n >= 0 ? n : undefined;
 }
+export function canonicalProposalId(id: string) {
+  return /^\d+$/.test(id) ? id.replace(/^0+(?=\d)/, '') : id;
+}
 export function proposalPath(id: string) {
-  return `/cardano-governance-proposals/${encodeURIComponent(/^\d+$/.test(id) ? id.replace(/^0+(?=\d)/, '') : id)}` as const;
+  return `${headerDestinations.offChain}/${encodeURIComponent(canonicalProposalId(id))}` as const;
 }
 
 export const catalystRecordSchema = z.object({
