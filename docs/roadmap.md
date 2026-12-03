@@ -229,7 +229,6 @@ stays disabled under #410. See the [verification record](implementation/355-note
 
 - Data-driven group/cycle frame, official logos, participation/related links, URL-only state and anonymous server-rendered archive snapshot implemented; MR review pending. Later toolbar/cards/summary/figures/mandate/translations/Preview acceptance remain with their own tickets.
 
-
 ### Budget cycle summary cards (#379)
 
 - Four API-selected cycle summary cards now occupy the #376 frame slot, with

@@ -81,6 +81,13 @@ and projects the card fields, not chart series. Future chart consumers must not
 accidentally consume a card-only projection from a full-response cache key.
 The frame's detail cache is selected from the menu scope and has the same 60s
 staleness policy, so filtering the list does not re-fetch cycle metadata either.
+The menu scope comes from `resolveProposalScope` (frontend/src/lib/proposalScope.ts),
+which mirrors the list API's resolution: an unknown group falls back to the
+default group and its default cycle, ignoring the requested cycle. The server
+seed's cycle detail is reused only when its scope matches that key. The frame and
+the summary share one query definition, `fundingCycleQuery`
+(frontend/src/hooks/useFundingCycle.ts). A failed step-label read fails only the
+step card; the other three cards keep their figures.
 
 Browser checks exercise 375/768/1280/1536px and both themes, all three sets,
 unpublished, loading and error states. Axe runs each sample as the sole visible
