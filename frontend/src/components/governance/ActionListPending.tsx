@@ -3,12 +3,11 @@
 import { useSearchParams } from 'next/navigation';
 import { parseActionListParams } from '@/lib/governanceActionParams';
 import { OnChainActionList } from './OnChainActionList';
+import type { ActionListProps } from './actionListStates.types';
 
 export function ActionListPending({
   network,
-}: {
-  network: 'mainnet' | 'preview';
-}) {
+}: Pick<ActionListProps, 'network'>) {
   const params = useSearchParams();
   return (
     <OnChainActionList
