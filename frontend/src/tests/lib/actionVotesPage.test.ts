@@ -15,7 +15,7 @@ const record = {
     bootstrapPhase: false,
   },
 };
-test('loads ten votes using the existing search/filter/sort contract', async () => {
+test('forwards the validated body, search, vote, sort and page contract', async () => {
   vi.mocked(getGovernanceActionVotes).mockResolvedValueOnce({
     kind: 'unavailable',
   });
@@ -59,4 +59,31 @@ test('unknown body is dropped and bootstrap default cannot be DReps', async () =
     page: 1,
     vote: 'yes',
   });
+});
+
+test('an out-of-range page performs one bounded read of the last available page', async () => {
+  const page = {
+    id: 'action',
+    canonicalId: 'action',
+    items: [],
+    meta: { totalItems: 15, currentPage: 99, itemsPerPage: 10, totalPages: 2 },
+    counts: {
+      dreps: { yes: 15, no: 0, abstain: 0, didNotVote: 0 },
+      pools: { yes: 0, no: 0, abstain: 0, didNotVote: 0 },
+      committee: null,
+    },
+    committeeState: 'unavailable' as const,
+  };
+  const read = vi.mocked(getGovernanceActionVotes).mockClear();
+  read.mockResolvedValueOnce({ kind: 'ok', data: page }).mockResolvedValueOnce({
+    kind: 'ok',
+    data: { ...page, meta: { ...page.meta, currentPage: 2 } },
+  });
+  const loaded = await loadActionVotesPage(record, { page: '99' });
+  expect(loaded.state.page).toBe(2);
+  expect(read).toHaveBeenCalledTimes(2);
+  expect(read).toHaveBeenLastCalledWith(
+    'action',
+    expect.objectContaining({ page: 2 }),
+  );
 });

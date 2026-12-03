@@ -43,13 +43,16 @@ const data: GovernanceActionVotesPage = {
 };
 const view = (overrides: Partial<Parameters<typeof ActionVotesPage>[0]> = {}) =>
   renderUi(
-    <ActionVotesPage
-      actionId="action"
-      bodies={['dreps', 'pools', 'committee']}
-      state={parseActionVotesParams({}).state}
-      result={{ kind: 'ok', data }}
-      {...overrides}
-    />,
+    <>
+      <h1>Who voted</h1>
+      <ActionVotesPage
+        actionId="action"
+        bodies={['dreps', 'pools', 'committee']}
+        state={parseActionVotesParams({}).state}
+        result={{ kind: 'ok', data }}
+        {...overrides}
+      />
+    </>,
   );
 
 test('full DRep rows have five columns, script, changed vote, date, and an action-focused rationale link', () => {
@@ -116,19 +119,15 @@ for (const state of ['empty', 'no-match', 'failed', 'loading'] as const)
         committee: { ...counts, yes: 0, no: 0, abstain: 0 },
       },
     };
+    let stateData = data;
+    if (state === 'empty') stateData = empty;
+    if (state === 'no-match') stateData = { ...data, items: [] };
+    const result =
+      state === 'failed'
+        ? { kind: 'unavailable' as const }
+        : { kind: 'ok' as const, data: stateData };
     const { container } = view({
-      result:
-        state === 'failed'
-          ? { kind: 'unavailable' }
-          : {
-              kind: 'ok',
-              data:
-                state === 'empty'
-                  ? empty
-                  : state === 'no-match'
-                    ? { ...data, items: [] }
-                    : data,
-            },
+      result,
       loading: state === 'loading',
       state: parseActionVotesParams(state === 'no-match' ? { q: 'nobody' } : {})
         .state,
@@ -229,6 +228,15 @@ test('UI SDK agents discover and change the named page controls', async () => {
   });
   expect(nav.push).toHaveBeenLastCalledWith(
     expect.stringContaining('vote=yes'),
+    { scroll: false },
+  );
+  await act(async () => {
+    await agent.act({
+      steps: [{ ref: 'Sort by', action: 'setValue', args: ['newest'] }],
+    });
+  });
+  expect(nav.push).toHaveBeenLastCalledWith(
+    expect.stringContaining('?vote=yes&sort=newest'),
     { scroll: false },
   );
 });

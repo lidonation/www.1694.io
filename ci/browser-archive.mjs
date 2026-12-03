@@ -182,9 +182,15 @@ export async function startArchiveFixture(origin) {
       const sort = path.searchParams.get("sort") || "power";
       const filtered = expanded.filter(row => (!vote || row.vote === vote) &&
         (!q || [row.name, row.voterId, row.ticker].some(value => value?.toLowerCase().includes(q))));
-      filtered.sort((a,b) => sort === "power"
-        ? (BigInt(a.votingPowerLovelace || "0") > BigInt(b.votingPowerLovelace || "0") ? -1 : BigInt(a.votingPowerLovelace || "0") < BigInt(b.votingPowerLovelace || "0") ? 1 : a.voterId.localeCompare(b.voterId))
-        : (sort === "newest" ? -1 : 1) * ((a.epoch || 0) - (b.epoch || 0)));
+      filtered.sort((a,b) => {
+        if (sort === "power") {
+          const left = BigInt(a.votingPowerLovelace || "0");
+          const right = BigInt(b.votingPowerLovelace || "0");
+          if (left === right) return a.voterId.localeCompare(b.voterId);
+          return left > right ? -1 : 1;
+        }
+        return (sort === "newest" ? -1 : 1) * ((a.epoch || 0) - (b.epoch || 0));
+      });
       const page = Number(path.searchParams.get("page") || 1);
       const rows = filtered.slice((page - 1) * size, page * size);
       response.writeHead(200, { "Content-Type": "application/json" });

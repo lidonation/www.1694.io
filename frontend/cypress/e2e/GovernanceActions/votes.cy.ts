@@ -85,7 +85,15 @@ describe('Action votes page (#423)', () => {
           .contains('Changed from No in epoch 643')
           .should('be.visible');
         cy.injectAxe();
-        cy.checkA11y('main');
+        cy.checkA11y('main', undefined, (violations) => {
+          expect(
+            violations.map(({ id, nodes }) => ({
+              id,
+              targets: nodes.map((node) => node.target),
+            })),
+            'axe violations',
+          ).to.deep.equal([]);
+        });
         cy.document().then((doc) =>
           expect(doc.documentElement.scrollWidth).to.be.at.most(width),
         );
@@ -109,10 +117,11 @@ describe('Action votes page (#423)', () => {
   for (const theme of ['light', 'dark'])
     for (const state of ['empty', 'no-match', 'failed'] as const)
       it(`${state} state in ${theme} is accessible`, () => {
+        const query = state === 'failed' ? 'fixture-failed' : 'no-such-voter';
         const address =
           state === 'empty'
             ? `${base}/${list.data[1].id}/votes`
-            : `${path}?q=${state === 'failed' ? 'fixture-failed' : 'no-such-voter'}`;
+            : `${path}?q=${query}`;
         cy.visit(address, {
           onBeforeLoad(win) {
             win.localStorage.setItem(
@@ -121,19 +130,47 @@ describe('Action votes page (#423)', () => {
             );
           },
         });
-        votes().should(
-          'contain',
-          state === 'empty'
-            ? 'No votes have been cast yet'
-            : state === 'failed'
-              ? 'We could not load the votes'
-              : 'No votes match',
-        );
+        const headings = {
+          empty: 'No votes have been cast yet',
+          'no-match': 'No votes match',
+          failed: 'We could not load the votes',
+        };
+        votes().should('contain', headings[state]);
         if (state === 'empty')
           votes().find('input,[role="tablist"]').should('not.exist');
         if (state === 'failed')
           votes().find('[data-action-source]').should('not.exist');
         cy.injectAxe();
-        cy.checkA11y('main');
+        cy.checkA11y('main', undefined, (violations) => {
+          expect(
+            violations.map(({ id, nodes }) => ({
+              id,
+              targets: nodes.map((node) => node.target),
+            })),
+            'axe violations',
+          ).to.deep.equal([]);
+        });
       });
+  for (const theme of ['light', 'dark'])
+    it(`loading in ${theme} keeps controls usable`, () => {
+      visit(1280, theme);
+      cy.intercept(
+        { method: 'GET', pathname: path, query: { vote: 'no' } },
+        (request) => {
+          request.on('response', (response) => {
+            response.setDelay(1500);
+          });
+        },
+      );
+      votes().contains('[role="combobox"]', 'Vote: Any').click();
+      cy.contains('[role="option"]', 'No').click();
+      votes().contains('Loading votes…').should('be.visible');
+      votes().find('input[type="search"]').should('be.enabled');
+      votes()
+        .find('[role="combobox"]:visible')
+        .should('not.have.attr', 'aria-disabled', 'true');
+      cy.injectAxe();
+      cy.checkA11y('main');
+      votes().should('contain', '8 votes match');
+    });
 });

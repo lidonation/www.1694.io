@@ -39,48 +39,44 @@ export function ActionVotesTable({
   const shared = useTranslations('governanceActionVoters');
 
   const base = useVoterColumns(body, t('script'));
-  const columns: TableColumn<GovernanceActionVote>[] = base.map((column) => ({
-    ...column,
-    width:
-      column.key === 'voter'
-        ? body === 'committee'
-          ? '34%'
-          : '30%'
-        : column.key === 'power'
-          ? '20%'
-          : undefined,
-    cell: (row) => (
-      <div
-        className={cx(
-          'gap-space-1 flex min-w-0 flex-col lg:[&_[data-voter]>a]:truncate lg:[&_[data-voter]>span]:truncate',
-          column.align === 'end'
-            ? 'items-end'
-            : column.key === 'voter'
-              ? undefined
-              : 'items-start',
-        )}
-      >
-        {column.cell(row)}
-        {column.key === 'vote' && row.replacedVote && (
-          <span className="type-caption text-text-secondary">
-            {row.replacedVote.epoch === null
-              ? t('changedUnknown', {
-                  vote: shared(`vote.${row.replacedVote.vote}`),
-                })
-              : t('changed', {
-                  vote: shared(`vote.${row.replacedVote.vote}`),
-                  epoch: row.replacedVote.epoch,
-                })}
-          </span>
-        )}
-        {column.key === 'voted' && row.date && (
-          <span className="type-caption text-text-secondary">
-            <DateValue value={row.date} hideEpoch />
-          </span>
-        )}
-      </div>
-    ),
-  }));
+  const columns: TableColumn<GovernanceActionVote>[] = base.map((column) => {
+    let width: string | undefined;
+    if (column.key === 'voter') width = body === 'committee' ? '34%' : '30%';
+    if (column.key === 'power') width = '20%';
+    let alignment = column.key === 'voter' ? undefined : 'items-start';
+    if (column.align === 'end') alignment = 'items-end';
+    return {
+      ...column,
+      width,
+      cell: (row) => (
+        <div
+          className={cx(
+            'gap-space-1 flex min-w-0 flex-col lg:[&_[data-voter]>a]:truncate lg:[&_[data-voter]>span]:truncate',
+            alignment,
+          )}
+        >
+          {column.cell(row)}
+          {column.key === 'vote' && row.replacedVote && (
+            <span className="type-caption text-text-secondary">
+              {row.replacedVote.epoch === null
+                ? t('changedUnknown', {
+                    vote: shared(`vote.${row.replacedVote.vote}`),
+                  })
+                : t('changed', {
+                    vote: shared(`vote.${row.replacedVote.vote}`),
+                    epoch: row.replacedVote.epoch,
+                  })}
+            </span>
+          )}
+          {column.key === 'voted' && row.date && (
+            <span className="type-caption text-text-secondary">
+              <DateValue value={row.date} hideEpoch />
+            </span>
+          )}
+        </div>
+      ),
+    };
+  });
   columns.push({
     key: 'rationale',
     header: t('rationale'),

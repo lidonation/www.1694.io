@@ -96,21 +96,81 @@ export function ActionVotesPage({
   const empty = known && options.every((option) => option.cast === 0);
   const filtered = !!(observed.q || observed.vote);
   const count = data?.meta.totalItems ?? 0;
-  const countLabel = observed.q
-    ? t('queryCount', { count, query: observed.q })
-    : observed.vote
-      ? t('matches', { count })
-      : t('count', {
-          body: observed.body,
-          count: data?.counts[observed.body]
-            ? votesCast(data.counts[observed.body])
-            : 0,
-          members:
-            observed.body === 'committee' && data?.counts.committee
-              ? votesCast(data.counts.committee) +
-                data.counts.committee.didNotVote
-              : 0,
-        });
+  let countLabel = t('count', {
+    body: observed.body,
+    count: data?.counts[observed.body]
+      ? votesCast(data.counts[observed.body])
+      : 0,
+    members:
+      observed.body === 'committee' && data?.counts.committee
+        ? votesCast(data.counts.committee) + data.counts.committee.didNotVote
+        : 0,
+  });
+  if (observed.vote) countLabel = t('matches', { count });
+  if (observed.q) countLabel = t('queryCount', { count, query: observed.q });
+  const renderResults = () => {
+    if (busy) return <ActionListLoading label={t('loading')} />;
+    if (failed)
+      return (
+        <StatePanel
+          headingLevel={2}
+          title={shared('unavailable')}
+          actions={[
+            {
+              children: shared('retry'),
+              variant: 'secondary',
+              onClick: () => startRefresh(() => refresh()),
+            },
+          ]}
+        >
+          {shared('unavailableHelp')}
+        </StatePanel>
+      );
+    if (observed.body === 'committee' && data?.committeeState === 'unavailable')
+      return <p>{shared('committeeUnknown')}</p>;
+    return (
+      <>
+        <p role="status" className="type-body-small text-text-secondary">
+          {countLabel}
+        </p>
+        {data?.items.length ? (
+          <ActionVotesTable
+            actionId={actionId}
+            body={observed.body}
+            rows={data.items}
+          />
+        ) : (
+          <StatePanel
+            headingLevel={2}
+            title={t('noMatch')}
+            actions={
+              filtered
+                ? [
+                    {
+                      children: t('clear'),
+                      variant: 'secondary',
+                      onClick: clear,
+                    },
+                  ]
+                : []
+            }
+          >
+            {t('noMatchHelp')}
+          </StatePanel>
+        )}
+        {data && data.meta.totalPages > 1 && (
+          <Pagination
+            page={observed.page}
+            pageCount={data.meta.totalPages}
+            pageSize={10}
+            getHref={href}
+            onPageChange={(page) => change({ page })}
+            compactOnMobile
+          />
+        )}
+      </>
+    );
+  };
   const panel = (
     <div className="gap-space-6 flex min-w-0 flex-col">
       <form
@@ -183,68 +243,20 @@ export function ActionVotesPage({
         </div>
       </form>
       <div aria-busy={busy} className="gap-space-4 flex min-w-0 flex-col">
-        {busy ? (
-          <ActionListLoading label={t('loading')} />
-        ) : failed ? (
-          <StatePanel
-            title={shared('unavailable')}
-            actions={[
-              {
-                children: shared('retry'),
-                variant: 'secondary',
-                onClick: () => startRefresh(() => refresh()),
-              },
-            ]}
-          >
-            {shared('unavailableHelp')}
-          </StatePanel>
-        ) : observed.body === 'committee' &&
-          data?.committeeState === 'unavailable' ? (
-          <p>{shared('committeeUnknown')}</p>
-        ) : (
-          <>
-            <p role="status" className="type-body-small text-text-secondary">
-              {countLabel}
-            </p>
-            {data?.items.length ? (
-              <ActionVotesTable
-                actionId={actionId}
-                body={observed.body}
-                rows={data.items}
-              />
-            ) : (
-              <StatePanel
-                title={t('noMatch')}
-                actions={
-                  filtered
-                    ? [
-                        {
-                          children: t('clear'),
-                          variant: 'secondary',
-                          onClick: clear,
-                        },
-                      ]
-                    : []
-                }
-              >
-                {t('noMatchHelp')}
-              </StatePanel>
-            )}
-            {data && data.meta.totalPages > 1 && (
-              <Pagination
-                page={observed.page}
-                pageCount={data.meta.totalPages}
-                pageSize={10}
-                getHref={href}
-                onPageChange={(page) => change({ page })}
-                compactOnMobile
-              />
-            )}
-          </>
-        )}
+        {renderResults()}
       </div>
     </div>
   );
+  let bodyPanel = panel;
+  if (options.length)
+    bodyPanel = (
+      <VotingBodySwitch
+        bodies={options}
+        value={state.body}
+        onValueChange={(body) => change({ body })}
+        renderPanel={() => panel}
+      />
+    );
   return (
     <div
       className="gap-space-6 pb-space-9 flex min-w-0 flex-col"
@@ -279,19 +291,12 @@ export function ActionVotesPage({
         </div>
       )}
       {!busy && !failed && empty ? (
-        <StatePanel title={t('noVotes')}>{shared('noVotesHelp')}</StatePanel>
+        <StatePanel headingLevel={2} title={t('noVotes')}>
+          {shared('noVotesHelp')}
+        </StatePanel>
       ) : (
         <>
-          {options.length ? (
-            <VotingBodySwitch
-              bodies={options}
-              value={state.body}
-              onValueChange={(body) => change({ body })}
-              renderPanel={() => panel}
-            />
-          ) : (
-            panel
-          )}
+          {bodyPanel}
           <p className="type-caption text-text-secondary">{t('excluded')}</p>
         </>
       )}
