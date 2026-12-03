@@ -114,11 +114,14 @@ describe('On chain action list (#417)', () => {
         cy.screenshot(`actions-${width}-${theme}`, { capture: 'fullPage' });
         visibleResults()
           .first()
-          .then(($row) => {
-            const box = $row[0].getBoundingClientRect();
-            cy.wrap($row).click(box.width - 20, box.height - 20);
+          .find('a')
+          .first()
+          .invoke('attr', 'href')
+          .then((href) => {
+            // Copy feedback can wrap and expire; compute the target at action time.
+            visibleResults().first().click('center');
+            cy.location('pathname').should('equal', href);
           });
-        cy.location('pathname').should('match', /\/gov_action1/);
       });
   it('search/filter/page survive opening an action, Back and reload; clear preserves sort', () => {
     cy.viewport(1280, 1000);

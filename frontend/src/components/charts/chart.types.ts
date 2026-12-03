@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { TableColumn } from '@/components/ui/Table';
 export type ChartValue = number | string;
 export type ChartKind = 'line' | 'bands' | 'bars' | 'marks';
 export type ChartUnit = 'ada' | 'count' | 'percent' | 'epochs';
@@ -18,6 +19,8 @@ export type ChartModel = {
   period: { from: number; to: number };
   startAtZero?: boolean;
   stepped?: boolean;
+  domain?: readonly [number, number];
+  rollingAverage?: readonly { epoch: number; value: number | null }[];
 };
 export type ChartSentenceContext = {
   rows: readonly ChartRow[];
@@ -35,8 +38,12 @@ export type ChartCardProps = ChartModel & {
   unitDescription: string;
   source: string;
   onRecordFrom: number;
-  updatedEpoch: number;
+  updatedEpoch: number | null;
   curated?: boolean;
+  recordStartKnown?: boolean;
+  tableColumns?: readonly TableColumn<ChartRow>[];
+  averageLabel?: string;
+  coverage?: readonly { label: string; epoch: number }[];
   view?: 'chart' | 'table';
   status?: 'ready' | 'loading' | 'error';
   onRetry: () => void;

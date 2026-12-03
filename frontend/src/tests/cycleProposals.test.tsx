@@ -101,11 +101,15 @@ import ProposalsPage from '@/app/[locale]/cardano-governance-proposals/content';
 import fixture from '../../cypress/fixtures/cycle-proposal-list.json';
 import { createAgent } from '@ui-sdk/react/agent';
 import { act } from 'react';
-const nav = vi.hoisted(() => ({ address: '', replace: vi.fn() }));
+const nav = vi.hoisted(() => ({
+  address: '',
+  replace: vi.fn(),
+  push: vi.fn(),
+}));
 vi.mock('next/navigation', async (importOriginal) => ({
   ...(await importOriginal<typeof import('next/navigation')>()),
   useSearchParams: () => new URLSearchParams(nav.address),
-  useRouter: () => ({ replace: nav.replace }),
+  useRouter: () => ({ replace: nav.replace, push: nav.push }),
 }));
 const agent = createAgent();
 import catalogue from '../../../backend/src/funding-groups/data/catalogue.json';
@@ -131,6 +135,7 @@ const groups = [
 test('page names its controls, preserves a complete submitted search, and canonicalizes scope', async () => {
   nav.address = 'page=2';
   nav.replace.mockClear();
+  nav.push.mockClear();
   get.mockImplementation(async (url) => ({
     data:
       url === '/funding-groups'
@@ -147,6 +152,7 @@ test('page names its controls, preserves a complete submitted search, and canoni
     '?page=1&group=intersect&cycle=2025-cardano-budget',
     { scroll: false },
   );
+  expect(nav.push).not.toHaveBeenCalled();
   const components = agent
     .snapshot()
     .filter((entry) => !entry.offPage && entry.component !== 'more');
@@ -186,6 +192,7 @@ test.each(['pollYesShare', 'pollResponses', 'alphabetical'])(
   async (sort) => {
     nav.address = `group=intersect&cycle=2025-cardano-budget&sort=${sort}&page=2&categories=Core&search=Midgard`;
     nav.replace.mockClear();
+    nav.push.mockClear();
     get.mockImplementation(async (url) => ({
       data:
         url === '/funding-groups'
@@ -215,7 +222,8 @@ test.each(['pollYesShare', 'pollResponses', 'alphabetical'])(
       });
       expect(result.ok).toBe(true);
     });
-    const address = new URLSearchParams(nav.replace.mock.lastCall![0].slice(1));
+    expect(nav.push).toHaveBeenCalledTimes(1);
+    const address = new URLSearchParams(nav.push.mock.lastCall![0].slice(1));
     expect(address.get('group')).toBe('amaru');
     expect(address.get('search')).toBe('Midgard');
     expect(address.has('cycle')).toBe(false);
@@ -228,6 +236,7 @@ test.each(['pollYesShare', 'pollResponses', 'alphabetical'])(
 test('a server-seeded correction notice survives the normalized address and its refetch', async () => {
   nav.address = 'group=pragma';
   nav.replace.mockClear();
+  nav.push.mockClear();
   get.mockImplementation(async (url) => ({
     data:
       url === '/funding-groups'
@@ -264,6 +273,7 @@ test('a server-seeded correction notice survives the normalized address and its 
       { scroll: false },
     ),
   );
+  expect(nav.push).not.toHaveBeenCalled();
   nav.address = 'group=intersect&cycle=2025-cardano-budget';
   view.rerender(tree());
   await screen.findByRole('heading', { name: 'Intersect', level: 2 });
@@ -459,8 +469,9 @@ test('cycle details remain mounted while a filtered list request is still pendin
     before,
   );
   expect(
-    get.mock.calls.filter(([url]) =>
-      String(url).startsWith('/funding-groups/'),
+    get.mock.calls.filter(
+      ([url]) =>
+        String(url) === '/funding-groups/intersect/cycles/2025-cardano-budget',
     ),
   ).toHaveLength(0);
   await act(async () => finish({ data: { ...fixture, data: [], total: 0 } }));

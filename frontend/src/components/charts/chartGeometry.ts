@@ -157,10 +157,12 @@ export function chartGeometry(
     : Math.floor(low / step) * step;
   if (!Number.isFinite(min)) min = 0;
   if (min === high && min > 0) min -= step;
-  const max = Math.max(min + step * 2, Math.ceil(high / step) * step);
+  let max = Math.max(min + step * 2, Math.ceil(high / step) * step);
+  if (model.domain) [min, max] = model.domain;
+  const tickStep = model.domain ? (max - min) / 4 : step;
   const ticks = Array.from(
-    { length: Math.round((max - min) / step) + 1 },
-    (_, i) => Number((min + i * step).toPrecision(12)),
+    { length: Math.round((max - min) / tickStep) + 1 },
+    (_, i) => Number((min + i * tickStep).toPrecision(12)),
   );
   const y = (n: number) => bottom - ((n - min) / (max - min)) * (bottom - top);
   let labelCount = 7;

@@ -711,3 +711,53 @@ initial HTML, whole-ID/canonical-link copying, preferences, responsive columns,
 contrast/axe and breadcrumb return. For an explicit no-script smoke check, load
 the action in a browser context with JavaScript disabled and confirm its heading,
 status, votes and GovTool link are visible, with no wallet needed.
+
+### On chain list states
+
+`pnpm test:action-states-browser` serves the production build against a
+loopback-only fixture and checks the loading, paging, empty, no-match, outage,
+stale and dropped-filter states. Build first with `pnpm build`. It never uses a
+live indexer or submits a transaction. The fixture reserves ports 19470–19472.
+
+The API's `stale` flag is authoritative; the list computes no staleness age.
+A failed refresh retains the last stale list. Only a successful `stale: false`
+read clears an existing warning; unknown freshness cannot establish currency.
+
+Invalid or repeated URL values are omitted from the API query, named in a
+server-rendered warning, and assigned the normalized canonical URL. The raw
+invalid variant is `noindex, follow`. After hydration, `history.replaceState`
+normalizes the address without a refetch or a second history entry; the warning
+remains until the next server navigation. Valid filters and pagination survive.
+State content and metadata are server rendered, including in the resolved HTML
+stream before React hydrates. Do not treat an indexer's read time as a source's
+publication date. English copy is here; other languages belong to #425.
+
+### DReps analytics verification
+
+The production route is `/en/analytics/dreps`. Its fixture is
+`cypress/fixtures/drep-analytics.json`; `cypress/dev/drepAnalytics.cy.ts` covers
+375, 768, 1280 and 1536 px in both themes, chart and table views, keyboard
+readings, no-history recovery, source retry and an axe scan. Fixture dates and
+values are test data, not a live-chain comparison.
+
+```sh
+NEXT_PUBLIC_NETWORK_ID=1 NEXT_PUBLIC_BASE_URL_API=/api/ pnpm build
+DEV_BROWSER_PRODUCTION=1 DEV_BROWSER_WIDTH=1600 \
+  DEV_BROWSER_PATH=/en/analytics/dreps \
+  DEV_BROWSER_SPEC=cypress/dev/drepAnalytics.cy.ts pnpm test:feedback-browser
+pnpm test --maxWorkers=6
+pnpm format && pnpm lint && pnpm typecheck
+```
+
+The production browser mode avoids development hot-reloader initialization
+races. The runner owns and stops its local Next server. Directory parity,
+historical gaps, fixed percentage scales, rolling averages and response
+validation also have focused tests in `DRepAnalytics.test.tsx`,
+`DRepChartExtensions.test.tsx` and `getDRepAnalytics.test.ts`.
+
+The tab consumes `GET analytics/dreps`, including per-series coverage and
+freshness; it does not reconstruct turnout or concentration in the browser.
+Non-English copy uses the chart catalog's English fallback pattern until
+[language review](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/483).
+[Live-chain and native screen-reader acceptance](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/484)
+is separate from the fixture-backed checks above.

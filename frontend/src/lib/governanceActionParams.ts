@@ -20,6 +20,7 @@ export const actionListSorts = [
   'ending',
   'withdrawal',
 ] as const;
+export const actionListKeys = ['q', 'type', 'status', 'sort', 'page'] as const;
 export const actionBodies = ['dreps', 'pools', 'committee'] as const;
 export const actionVotes = ['yes', 'no', 'abstain'] as const;
 export const actionVoteSorts = ['power', 'newest', 'oldest'] as const;
@@ -159,13 +160,7 @@ export function writeActionListParams(
   state: ActionListState,
   changes: Partial<ActionListState> = {},
 ): URLSearchParams {
-  return write(state, changes, parseActionListParams({}).state, [
-    'q',
-    'type',
-    'status',
-    'sort',
-    'page',
-  ]);
+  return write(state, changes, parseActionListParams({}).state, actionListKeys);
 }
 
 export function writeActionVotesParams(
