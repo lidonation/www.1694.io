@@ -1,0 +1,19 @@
+{{- range $component, $app := dict "backend" "nestjs" "frontend" "nextjs" }}
+{{- $workload := index $.Values $component }}
+{{- if gt (int $workload.replicaCount) 0 }}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: "{{ $.Chart.Name }}-{{ $component }}"
+  namespace: {{ $.Values.namespace }}
+spec:
+  # Voluntary evictions (e.g. node drains) must leave one Ready pod. For a
+  # singleton, scale up first and wait for a Ready replica on another node.
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: {{ $app | quote }}
+      service: {{ $workload.labels.service | quote }}
+{{- end }}
+{{- end }}
