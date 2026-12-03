@@ -4,7 +4,115 @@
     "title": "Public governance action: a long title that must stay complete in the heading but end with an ellipsis in its breadcrumb",
     "type": "info",
     "votes": {
-      "votingBodies": ["drep", "spo", "committee"]
+      "votingBodies": ["drep", "spo", "committee"],
+      "securityRelevant": false,
+      "bootstrapPhase": false,
+      "tallyState": "open",
+      "evaluationEpoch": 670,
+      "tallies": [
+        {
+          "body": "drep",
+          "yes": 198,
+          "no": 8,
+          "abstain": 1,
+          "yesStakeLovelace": "198000000",
+          "noStakeLovelace": "8000000",
+          "abstainStakeLovelace": "1000000",
+          "yesPercentage": 60,
+          "noPercentage": 40,
+          "threshold": null,
+          "membersSeated": null,
+          "seatedYes": null,
+          "seatedNo": null,
+          "seatedAbstain": null,
+          "availability": []
+        },
+        {
+          "body": "spo",
+          "yes": 198,
+          "no": 8,
+          "abstain": 1,
+          "yesStakeLovelace": "198000000",
+          "noStakeLovelace": "8000000",
+          "abstainStakeLovelace": "1000000",
+          "yesPercentage": 60,
+          "noPercentage": 40,
+          "threshold": null,
+          "membersSeated": null,
+          "seatedYes": null,
+          "seatedNo": null,
+          "seatedAbstain": null,
+          "availability": []
+        },
+        {
+          "body": "committee",
+          "yes": 198,
+          "no": 8,
+          "abstain": 1,
+          "yesStakeLovelace": "198000000",
+          "noStakeLovelace": "8000000",
+          "abstainStakeLovelace": "1000000",
+          "yesPercentage": 60,
+          "noPercentage": 40,
+          "threshold": null,
+          "membersSeated": 7,
+          "seatedYes": 6,
+          "seatedNo": 1,
+          "seatedAbstain": 0,
+          "availability": []
+        }
+      ],
+      "cast": [
+        {
+          "body": "drep",
+          "yes": 198,
+          "no": 8,
+          "abstain": 1,
+          "didNotVote": null
+        },
+        {
+          "body": "spo",
+          "yes": 198,
+          "no": 8,
+          "abstain": 1,
+          "didNotVote": null
+        },
+        {
+          "body": "committee",
+          "yes": 6,
+          "no": 0,
+          "abstain": 0,
+          "didNotVote": 1
+        }
+      ]
+    },
+    "status": "voting",
+    "isMandate": true,
+    "submissionEpoch": 570,
+    "submissionDate": "2025-07-18T00:00:00.000Z",
+    "updatedAt": "2026-12-03T08:00:00.000Z",
+    "epoch": 670,
+    "chainEpoch": 670,
+    "stale": false,
+    "anchor": {
+      "abstract": "A public summary of this governance action."
+    },
+    "lifecycle": {
+      "submission": {
+        "epoch": 570,
+        "date": "2025-07-18T00:00:00.000Z"
+      },
+      "votingCloses": null,
+      "ratification": null,
+      "enactment": null,
+      "expiry": null,
+      "drop": null,
+      "votingDeadline": {
+        "epoch": 673,
+        "date": "2026-12-15T00:00:00.000Z",
+        "epochsLeft": 4
+      },
+      "expectedEnactment": null
     }
   },
   "unknownId": "gov_action1ehxumnwdehxumnwdehxumnwdehxumnwdehxumnwdehxumnwdehxsqggmf6t",

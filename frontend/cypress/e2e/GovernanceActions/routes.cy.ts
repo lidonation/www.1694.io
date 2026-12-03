@@ -14,7 +14,7 @@ function setup() {
   cy.intercept('**/misc/epochs/first', { no: 0, start_time: 1506203091 });
 }
 function visibleTrail() {
-  return cy.get('main nav').filter(':visible');
+  return cy.get('main [data-action-frame] nav').filter(':visible');
 }
 describe('governance action route frames (#416)', () => {
   beforeEach(setup);
@@ -141,6 +141,9 @@ describe('governance action route frames (#416)', () => {
             },
           });
           cy.document().then((doc) => doc.fonts.ready);
+          cy.get('main [data-system-page="loading"]', {
+            timeout: 15000,
+          }).should('not.exist');
           cy.get('main h1').should('have.length', 1).and('have.text', title);
           cy.get('main [data-coming-later]').should('not.exist');
           visibleTrail()

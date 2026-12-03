@@ -12,7 +12,6 @@ import { SelectButton } from '@/components/ui/SelectButton';
 import { Pagination } from '@/components/ui/Pagination';
 import { Table, type TableColumn } from '@/components/ui/Table';
 import { cx, focusRing } from '@/components/ui/classes';
-import type { StatusKind, BadgeMark } from '@/components/ui/feedback.types';
 import { DateValue, useAdaFormatter } from '@/components/formatting/Values';
 import { lovelaceAdaValue } from '@/lib/valueFormatters';
 import { headerDestinations } from '@/components/layout/header.types';
@@ -27,37 +26,15 @@ import {
 import { useActionListUrl } from '@/hooks/useActionListUrl';
 import type { GovernanceActionsPage } from '@/services/requests/governanceActions.contract';
 import { ActionId } from './ActionId';
+import { actionStatusBadges, actionTypeKeys } from './actionPresentation';
 import { StatePanel } from '@/components/ui/StatePanel';
 import { Alert } from '@/components/ui/Alert';
 import { ActionListLoading } from './ActionListLoading';
 import type { ActionListProps } from './actionListStates.types';
 
 const governanceActionPath = headerDestinations.onChain;
-const statusMarks: Record<Action['status'], BadgeMark> = {
-  voting: 'ring',
-  ratified: 'dot',
-  enacted: 'dot',
-  expired: 'dash',
-  dropped: 'square',
-};
 
 type Action = GovernanceActionsPage['data'][number];
-const typeKeys = {
-  'treasury-withdrawal': 'treasury_withdrawals',
-  'parameter-change': 'parameter_change',
-  'hard-fork': 'hard_fork_initiation',
-  'committee-update': 'new_committee',
-  'new-constitution': 'new_constitution',
-  'no-confidence': 'no_confidence',
-  info: 'info_action',
-} as const;
-const statusKinds: Record<Action['status'], StatusKind> = {
-  voting: 'info',
-  ratified: 'success',
-  enacted: 'success',
-  expired: 'neutral',
-  dropped: 'neutral',
-};
 
 export function OnChainActionList({
   state: observedState,
@@ -148,7 +125,7 @@ export function OnChainActionList({
   const failed = !loading && result.kind !== 'ok';
   const busy = loading || isPending || refreshing;
   const typeLabel = (type: Action['type']) =>
-    reference(`type.${typeKeys[type]}`);
+    reference(`type.${actionTypeKeys[type]}`);
   const statusLabel = (status: Action['status']) =>
     status === 'voting' ? t('inVoting') : reference(`status.${status}`);
   const title = (row: Action, card = false) => (
@@ -178,9 +155,7 @@ export function OnChainActionList({
     </div>
   );
   const status = (row: Action) => (
-    <Badge kind={statusKinds[row.status]} mark={statusMarks[row.status]}>
-      {statusLabel(row.status)}
-    </Badge>
+    <Badge {...actionStatusBadges[row.status]}>{statusLabel(row.status)}</Badge>
   );
   const date = (row: Action) => {
     const epoch =

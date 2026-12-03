@@ -695,6 +695,23 @@ browser-controlled. Notes messages live in the six canonical catalogs under `not
 Drafts are not human approval; community review for #354 happens in Weblate. The production fixture runner includes reload/discard
 and 401/same-wallet recovery checks, without a real wallet or deployed service.
 
+### Governance action detail (#419)
+
+The public action detail uses `(public-actions)/[locale]`, reusing the normal
+locale shell but not its streaming loading boundary. Keep the main content out
+of the decorative `Background` Suspense boundary: without JavaScript, a streamed
+hidden subtree is not readable. The votes route keeps its existing frame.
+`getGovernanceActionDetail` validates the record separately from the minimal
+frame contract used by votes and route preflight. English-only detail strings
+live in `messages/governance-action-detail.en.json` until #425. Identity and source
+card slots belong to #420; their DOM order follows the main cards at all widths.
+
+Run `pnpm test:governance-action-routes` against a production build to cover
+initial HTML, whole-ID/canonical-link copying, preferences, responsive columns,
+contrast/axe and breadcrumb return. For an explicit no-script smoke check, load
+the action in a browser context with JavaScript disabled and confirm its heading,
+status, votes and GovTool link are visible, with no wallet needed.
+
 ### Off-chain proposal detail (#383)
 
 The server-loaded `/cardano-governance-proposals/:id` frame and its public-data,
