@@ -10,6 +10,10 @@ changes.
 
 ## [UNRELEASED] — 2.0.0
 
+### Fixed
+
+- Include the shared proposal catalogue in the frontend Docker builder so proposal contract tests pass the production TypeScript check.
+
 ### Added
 
 - Add four whole-cycle proposal summary cards for open, closed and lump-sum funding, source comparisons and honest missing/error states, independent of list filters (#379). Verified locally with Preview-configured public fixtures and no wallet; live source, native-reader and real-wallet acceptance remain #390.
