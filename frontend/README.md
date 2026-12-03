@@ -788,3 +788,26 @@ Non-English copy uses the chart catalog's English fallback pattern until
 [language review](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/483).
 [Live-chain and native screen-reader acceptance](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/484)
 is separate from the fixture-backed checks above.
+
+### Governance action record cards (#420)
+
+The detail page validates treasury, origin, anchor verification and identity from
+one record response. It reuses `FigureBySource`, `FigureStub`, the cycle summary
+bar and the configured anchor/explorer link builders. Unknown figures never become
+zero. A poll snapshot timestamp is labelled as the recorded final result, not a
+closing date. Deposit state is a lifecycle expectation, not proof of a credit.
+
+Build with `NEXT_PUBLIC_IPFS_GATEWAY=https://ipfs.io`, then run
+`pnpm test:action-cards-browser`. Its loopback fixture uses ports 19460–19461 and
+covers six record states, mobile/desktop, both themes, axe including contrast,
+keyboard copying and initial server HTML. No chain writes or live indexer are used.
+The CI archive fixture serves the same records to every browser shard. Full-page
+evidence screenshots are opt-in through the `capture420` Cypress expose value.
+Unit acceptance lives in `GovernanceActionCards.test.tsx` and
+`GovernanceActionIdentity.test.tsx`.
+
+The record API does not expose a lump-sum mandate's planned-use amounts. The
+unpublished-awards case explicitly says those amounts are unavailable; it does
+not copy numbers from unverified anchor text. Group links use the existing
+`cardano-mbos-groups` route, which is currently a coming-later page. No group
+profile or entity claiming feature is introduced here.

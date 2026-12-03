@@ -95,7 +95,10 @@
     "chainEpoch": 670,
     "stale": false,
     "anchor": {
-      "abstract": "A public summary of this governance action."
+      "abstract": "A public summary of this governance action.",
+      "url": "https://example.com/anchor.json",
+      "hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "state": "match"
     },
     "lifecycle": {
       "submission": {
@@ -113,6 +116,20 @@
         "epochsLeft": 4
       },
       "expectedEnactment": null
+    },
+    "treasury": null,
+    "origin": {
+      "kind": "none",
+      "proposals": [],
+      "mandates": []
+    },
+    "identity": {
+      "txHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "certIndex": 0,
+      "depositLovelace": "100000000000",
+      "depositState": "held",
+      "depositReturnAddress": "stake1xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "entity": null
     }
   },
   "unknownId": "gov_action1ehxumnwdehxumnwdehxumnwdehxumnwdehxumnwdehxumnwdehxsqggmf6t",

@@ -27,11 +27,22 @@ export async function generateMetadata({ params }: Props) {
   });
   const action = await readActionDetail(id);
   let title = t(action.kind === 'not-found' ? 'notFound' : 'unavailable');
-  if (action.kind === 'ok') title = action.data.title || t('actionTitle');
+  if (action.kind === 'ok') {
+    title = action.data.title || t('actionTitle');
+    if (action.data.anchor.state === 'unreachable') {
+      const reference = await getTranslations({
+        locale,
+        namespace: 'governanceReference',
+      });
+      title = reference('titleUnavailable');
+    }
+  }
   const metadata = actionFrameMetadata(locale, title, actionPathSegment(id));
-  const description =
-    action.kind === 'ok' ? metaDescription(action.data.anchor.abstract) : null;
-  if (description) metadata.description = description;
+  if (action.kind === 'ok' && action.data.anchor.state === 'match') {
+    const description = metaDescription(action.data.anchor.abstract);
+    if (description) metadata.description = description;
+  }
+
   return metadata;
 }
 export default async function Page({ params }: Props) {

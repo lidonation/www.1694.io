@@ -429,6 +429,34 @@ test("serves pinned, paginated archive data and rejects unexpected requests", as
   await assert.rejects(fetch(fixture.origin));
 });
 
+test("every shard serves the #420 action card records and the #383 proposal detail", async () => {
+  const cards = JSON.parse(
+    await readFile(
+      new URL(
+        "../../frontend/cypress/fixtures/governance-action-cards.json",
+        import.meta.url,
+      ),
+      "utf8",
+    ),
+  );
+  const fixture = await startArchiveFixture("http://127.0.0.1:0");
+  try {
+    for (const { record } of cards.cases) {
+      const response = await fetch(
+        `${fixture.origin}/governance-actions/${record.id}`,
+      );
+      assert.equal(response.status, 200);
+      assert.deepEqual(await response.json(), record);
+    }
+    assert.equal(
+      (await fetch(`${fixture.origin}/actions-proposals/20`)).status,
+      200,
+    );
+  } finally {
+    await fixture.close();
+  }
+});
+
 test("never binds an external or ambiguous API origin", async () => {
   for (const origin of [
     "https://example.com",
