@@ -8,15 +8,23 @@ import {
   activitySourceSql,
   activityRowSql,
   activityLatestSql,
+  activityEpochCountSql,
+  activityGroupMembersSql,
 } from './activity.sql';
 import { decodeActivityCursor, encodeActivityCursor } from './activity.cursor';
 import { activityScope } from './activity.schemas';
-import type { ActivityQuery } from './activity.schemas';
-import { ACTIVITY_CACHE_MS, ACTIVITY_CACHE_ENTRIES } from './activity.types';
+import type { ActivityQuery, ActivityGroupQuery } from './activity.schemas';
+import {
+  ACTIVITY_CACHE_MS,
+  ACTIVITY_CACHE_ENTRIES,
+  ACTIVITY_EPOCH_DURATION_MS,
+} from './activity.types';
 import type {
   ActivityItem,
   ActivityPage,
   ActivityPosition,
+  ActivityEpoch,
+  ActivityGroupPage,
 } from './activity.types';
 
 interface QueryResult {
@@ -39,6 +47,10 @@ export class ActivityService {
   >();
   /** Concurrent first-page misses share one query instead of each reading the database. */
   private readonly pending = new Map<string, Promise<ActivityPage>>();
+  private readonly epochCache = new Map<
+    string,
+    { expires: number; value: ActivityEpoch }
+  >();
   constructor(
     @InjectDataSource('default') private readonly source: DataSource,
     private readonly config: ConfigService,
@@ -123,7 +135,7 @@ export class ActivityService {
       older: newer ? 2 : query.limit + 1,
       newer: newer ? query.limit + 2 : position ? 2 : null,
     };
-    const sql = `${activitySourceSql(this.source, head, window)},
+    const sql = `${activitySourceSql(this.source, head, window, !!query.type)},
       anchor AS (SELECT * FROM feed WHERE ${key('feed')} >= ${requested} ORDER BY time,kind,id LIMIT 1),
       head_batch AS (SELECT * FROM filtered WHERE ${key('filtered')} > ${requested} ORDER BY time,kind,id LIMIT $7),
       head_bound AS (SELECT * FROM head_batch ORDER BY time DESC,kind DESC,id DESC LIMIT 1),
@@ -141,8 +153,8 @@ export class ActivityService {
         ${!!position && !head} AND NOT EXISTS (SELECT 1 FROM feed WHERE ${key('feed')} = ${requested}) AS relocated,
         EXISTS (SELECT 1 FROM feed f, oldest o WHERE ${key('f')} < ${key('o')}) AS has_older,
         EXISTS (SELECT 1 FROM feed f, newest n WHERE ${key('f')} > ${key('n')}) AS has_newer,
-        (SELECT jsonb_build_object('time',time::text,'kind',kind,'id',id) FROM ${head ? 'head_bound' : `(${activityLatestSql(this.source)}) latest`}) AS head`;
-    const rows = await this.source.query<QueryResult[]>(sql, [
+        (SELECT jsonb_build_object('time',time::text,'kind',kind,'id',id) FROM ${head ? 'head_bound' : `(${activityLatestSql(this.source, !!query.type)}) latest`}) AS head`;
+    const parameters = [
       this.config.get<string>('CARDANO_EPOCH_ANCHOR_MS', '1506203091000'),
       query.minDelegationAda ?? null,
       query.groupSmallDelegations,
@@ -151,7 +163,12 @@ export class ActivityService {
       position?.id ?? null,
       query.limit,
       chainEpoch,
-    ]);
+      query.category ?? null,
+      query.type ?? null,
+      query.drep ?? null,
+      query.action ?? null,
+    ];
+    const rows = await this.source.query<QueryResult[]>(sql, parameters);
     const row = rows[0];
     const withCursor = (item: Omit<ActivityItem, 'cursor'>): ActivityItem => ({
       ...item,
@@ -175,6 +192,126 @@ export class ActivityService {
         ? encodeActivityCursor(watermark, `head:${scope}`)
         : null,
     };
+    const epochs = [
+      ...new Set(
+        [...items, ...page.updatedGroups]
+          .map((item) => item.epoch)
+          .filter((epoch): epoch is number => epoch !== null),
+      ),
+    ];
+    page.epochs = await this.epochSummaries(
+      epochs,
+      scope,
+      parameters,
+      chainEpoch,
+    );
     return page;
+  }
+
+  private async epochSummaries(
+    epochs: number[],
+    scope: string,
+    parameters: unknown[],
+    chainEpoch: number | null,
+  ): Promise<ActivityEpoch[]> {
+    const current = Math.floor(
+      (Date.now() - Number(parameters[0])) / ACTIVITY_EPOCH_DURATION_MS,
+    );
+    const closed = (epoch: number) => epoch < (chainEpoch ?? current);
+    const missing = epochs.filter(
+      (epoch) =>
+        !closed(epoch) ||
+        (this.epochCache.get(`${scope}:${epoch}`)?.expires ?? 0) <= Date.now(),
+    );
+    const fresh = new Map<number, ActivityEpoch>();
+    for (const epoch of epochs) {
+      const cached = this.epochCache.get(`${scope}:${epoch}`);
+      if (cached) fresh.set(epoch, cached.value);
+    }
+    if (missing.length) {
+      const rows = await this.source.query<{ epoch: number; count: string }[]>(
+        activityEpochCountSql(this.source),
+        [...parameters, missing],
+      );
+      for (const row of rows) {
+        const start =
+          Number(parameters[0]) + row.epoch * ACTIVITY_EPOCH_DURATION_MS;
+        const value = {
+          epoch: row.epoch,
+          start: new Date(start).toISOString(),
+          end: new Date(start + ACTIVITY_EPOCH_DURATION_MS).toISOString(),
+          count: Number(row.count),
+        };
+        fresh.set(row.epoch, value);
+        if (closed(row.epoch)) {
+          for (const [id, entry] of this.epochCache)
+            if (entry.expires <= Date.now()) this.epochCache.delete(id);
+          if (this.epochCache.size >= 256) {
+            for (const oldest of this.epochCache.keys()) {
+              this.epochCache.delete(oldest);
+              break;
+            }
+          }
+          this.epochCache.set(`${scope}:${row.epoch}`, {
+            expires: Date.now() + 60_000,
+            value,
+          });
+        }
+      }
+    }
+    return epochs
+      .sort((a, b) => b - a)
+      .map((epoch) =>
+        structuredClone(
+          fresh.get(epoch) ?? this.epochCache.get(`${scope}:${epoch}`).value,
+        ),
+      );
+  }
+
+  async getGroupMembers(
+    day: string,
+    query: ActivityGroupQuery,
+  ): Promise<ActivityGroupPage> {
+    const feedQuery: ActivityQuery = {
+      ...query,
+      category: ['d'],
+      groupSmallDelegations: true,
+      loadDirection: 'older',
+    };
+    const scope = `members:${day}:${activityScope(feedQuery)}`;
+    const position = query.cursor
+      ? decodeActivityCursor(query.cursor, scope)
+      : undefined;
+    if (position && position.kind !== 'delegation')
+      throw new BadRequestException('Invalid member cursor');
+    const rows = await this.source.query<Omit<ActivityItem, 'cursor'>[]>(
+      activityGroupMembersSql(this.source),
+      [
+        this.config.get<string>('CARDANO_EPOCH_ANCHOR_MS', '1506203091000'),
+        query.minDelegationAda ?? null,
+        true,
+        position?.time ?? null,
+        position?.kind ?? null,
+        position?.id ?? null,
+        query.limit,
+        null,
+        ['d'],
+        null,
+        query.drep ?? null,
+        null,
+        day,
+      ],
+    );
+    const items = rows.slice(0, query.limit).map((item) => ({
+      ...item,
+      cursor: encodeActivityCursor(
+        { time: item.time, kind: item.kind, id: item.id },
+        scope,
+      ),
+    }));
+    return {
+      items,
+      nextCursor: rows.length > query.limit ? items.at(-1).cursor : null,
+    };
   }
 }

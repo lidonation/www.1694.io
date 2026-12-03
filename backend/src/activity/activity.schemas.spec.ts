@@ -4,6 +4,7 @@ import {
   activityHeadSchema,
   activityPageSchema,
   activityScope,
+  activityGroupDaySchema,
 } from './activity.schemas';
 import { encodeActivityCursor, decodeActivityCursor } from './activity.cursor';
 
@@ -125,7 +126,7 @@ describe('activity response contract', () => {
 
 describe('Pulse filter scope', () => {
   it('parses all filters and normalizes category order and repetitions', () => {
-    const parse = activityQuerySchema.parse;
+    const parse = (input: unknown) => activityQuerySchema.parse(input);
     const filtered = parse({
       category: 'n,va,n',
       type: 'info_action',
@@ -167,4 +168,13 @@ describe('Pulse filter scope', () => {
       decodeActivityCursor(token, activityScope(parse({}))),
     ).toThrow();
   });
+});
+
+describe('Pulse group day validation', () => {
+  it.each(['0000-01-01', '2026-02-29', '2026-02-30', '2026-1-01', 'garbage'])(
+    'rejects invalid date %s',
+    (day) => expect(activityGroupDaySchema.safeParse(day).success).toBe(false),
+  );
+  it('accepts leap days', () =>
+    expect(activityGroupDaySchema.parse('2028-02-29')).toBe('2028-02-29'));
 });

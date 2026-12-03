@@ -144,6 +144,7 @@ export const activityGroupDaySchema = z
   .refine((value) => {
     const date = new Date(value);
     return (
+      !value.startsWith('0000-') &&
       Number.isFinite(date.getTime()) &&
       date.toISOString().slice(0, 10) === value
     );
