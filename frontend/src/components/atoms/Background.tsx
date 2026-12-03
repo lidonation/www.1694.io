@@ -52,7 +52,7 @@ export const Background = ({
   isReverted = false,
   opacity = 1,
 }: {
-  children: ReactNode;
+  children?: ReactNode;
   isReverted?: boolean;
   opacity?: number;
 }) => {

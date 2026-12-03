@@ -1,8 +1,8 @@
 import type { CycleSummary } from '@/services/cycleSummary.types';
-const source = {
+export const source = {
   name: 'Koios',
   url: 'https://koios.rest',
-  readAt: '2026-11-19T23:59:59Z',
+  readAt: '2026-11-19',
 };
 const measured = <T>(value: T) => ({
   state: 'measured' as const,

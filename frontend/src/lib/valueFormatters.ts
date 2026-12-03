@@ -38,6 +38,22 @@ export function isCalendarDate(value: InstantValue): value is string {
   return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
 }
 
+/** Calendar date in UTC, e.g. "July 18, 2025"; null when the instant is invalid. */
+export function longDateValue(
+  value: InstantValue,
+  locale: string,
+): string | null {
+  const date = instant(value);
+  return date
+    ? new Intl.DateTimeFormat(locale, {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+        timeZone: 'UTC',
+      }).format(date)
+    : null;
+}
+
 export function dateValue(
   value: InstantValue,
   locale: string,
@@ -46,13 +62,7 @@ export function dateValue(
 ): string {
   const date = instant(value);
   if (!date) return '—';
-  if (preference === 'date')
-    return new Intl.DateTimeFormat(locale, {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-      timeZone: 'UTC',
-    }).format(date);
+  if (preference === 'date') return longDateValue(date, locale) ?? '—';
   const calendar = isCalendarDate(value);
   // Compare calendar dates by UTC day so a midnight parse never reads as hours.
   const reference = calendar ? Math.floor(now / 86_400_000) * 86_400_000 : now;

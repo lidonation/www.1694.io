@@ -695,6 +695,54 @@ browser-controlled. Notes messages live in the six canonical catalogs under `not
 Drafts are not human approval; community review for #354 happens in Weblate. The production fixture runner includes reload/discard
 and 401/same-wallet recovery checks, without a real wallet or deployed service.
 
+### Governance action detail (#419)
+
+The public action detail uses `(public-actions)/[locale]`, reusing the normal
+locale shell but not its streaming loading boundary. Keep the main content out
+of the decorative `Background` Suspense boundary: without JavaScript, a streamed
+hidden subtree is not readable. The votes route keeps its existing frame.
+`getGovernanceActionDetail` validates the record separately from the minimal
+frame contract used by votes and route preflight. English-only detail strings
+live in `messages/governance-action-detail.en.json` until #425. Identity and source
+card slots belong to #420; their DOM order follows the main cards at all widths.
+
+Run `pnpm test:governance-action-routes` against a production build to cover
+initial HTML, whole-ID/canonical-link copying, preferences, responsive columns,
+contrast/axe and breadcrumb return. For an explicit no-script smoke check, load
+the action in a browser context with JavaScript disabled and confirm its heading,
+status, votes and GovTool link are visible, with no wallet needed.
+
+### Off-chain proposal detail (#383)
+
+The server-loaded `/cardano-governance-proposals/:id` frame and its public-data,
+status, source-content and named widget-slot contracts are documented in
+[the implementation notes](../docs/implementation/383-offchain-proposal-page.md).
+`pnpm test:proposal-detail-browser` runs a self-owned loopback API/production
+browser fixture after building with
+`NEXT_PUBLIC_BASE_URL_API=http://127.0.0.1:19583 NEXT_PUBLIC_NETWORK_ID=0`.
+No deployed API, wallet or private account is needed. The companion development
+fixture covers long-content reflow and named states in both themes.
+
+### On chain list states
+
+`pnpm test:action-states-browser` serves the production build against a
+loopback-only fixture and checks the loading, paging, empty, no-match, outage,
+stale and dropped-filter states. Build first with `pnpm build`. It never uses a
+live indexer or submits a transaction. The fixture reserves ports 19470–19472.
+
+The API's `stale` flag is authoritative; the list computes no staleness age.
+A failed refresh retains the last stale list. Only a successful `stale: false`
+read clears an existing warning; unknown freshness cannot establish currency.
+
+Invalid or repeated URL values are omitted from the API query, named in a
+server-rendered warning, and assigned the normalized canonical URL. The raw
+invalid variant is `noindex, follow`. After hydration, `history.replaceState`
+normalizes the address without a refetch or a second history entry; the warning
+remains until the next server navigation. Valid filters and pagination survive.
+State content and metadata are server rendered, including in the resolved HTML
+stream before React hydrates. Do not treat an indexer's read time as a source's
+publication date. English copy is here; other languages belong to #425.
+
 ### DReps analytics verification
 
 The production route is `/en/analytics/dreps`. Its fixture is

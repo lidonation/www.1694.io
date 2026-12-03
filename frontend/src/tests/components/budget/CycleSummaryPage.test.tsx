@@ -25,7 +25,7 @@ vi.mock('@/hooks/usePreferences', () => ({
   }),
 }));
 
-test('deployed Intersect response renders all four cards and stays unchanged across list filters', async () => {
+test('deployed Intersect response renders all four cards and shares one summary read across list filters', async () => {
   const get = vi.mocked(axiosInstance.get);
   get.mockImplementation(async (url) => {
     if (url === '/funding-groups')

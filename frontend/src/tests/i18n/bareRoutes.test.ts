@@ -1,3 +1,4 @@
+import { localeRouteRoots } from '../localeRouteRoots';
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
@@ -21,7 +22,8 @@ function pages(directory: string, prefix = ''): string[] {
 describe('bare page route contract', () => {
   test('covers exactly production locale pages, except the missing-route catch-all', () => {
     expect([...bareRoutePatterns].sort()).toEqual(
-      pages(join(process.cwd(), 'src/app/[locale]'))
+      localeRouteRoots(join(process.cwd(), 'src/app'))
+        .flatMap((root) => pages(root))
         .filter((path) => path !== '/[...rest]')
         .sort(),
     );

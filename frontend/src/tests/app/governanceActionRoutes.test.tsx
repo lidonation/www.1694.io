@@ -1,3 +1,6 @@
+import fixture from '../../../cypress/fixtures/governance-action-route.json';
+import { governanceActionDetailRecord } from '@/services/requests/governanceActionDetail.contract';
+import { getGovernanceActionDetail } from '@/services/requests/governanceActions';
 import en from '../../../messages/en.json';
 import { render, screen } from '@testing-library/react';
 import { createTranslator, NextIntlClientProvider } from 'next-intl';
@@ -12,12 +15,13 @@ import {
 } from '@/lib/governanceActionPage';
 import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
 import * as list from '@/app/[locale]/cardano-governance-actions/page';
-import * as action from '@/app/[locale]/cardano-governance-actions/[id]/page';
+import * as action from '@/app/(public-actions)/[locale]/cardano-governance-actions/[id]/page';
 import * as votes from '@/app/[locale]/cardano-governance-actions/[id]/votes/page';
 import * as status from '@/app/[locale]/governance-action-status/page';
 import { getGovernanceAction } from '@/services/requests/governanceActions';
 vi.mock('@/services/requests/governanceActions', () => ({
   getGovernanceAction: vi.fn(),
+  getGovernanceActionDetail: vi.fn(),
   getGovernanceActions: vi.fn().mockResolvedValue({ kind: 'unavailable' }),
 }));
 vi.mock('next-intl/server', () => ({
@@ -95,9 +99,12 @@ for (const locale of locales.variants)
         {await list.default({ params, searchParams: Promise.resolve({}) })}
       </NextIntlClientProvider>,
     );
-    expect(screen.getAllByRole('heading')).toHaveLength(1);
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(
+      t('governanceActionList.unavailable'),
+    );
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      String(metadata.title),
+      t('governanceActionList.unavailable'),
     );
     expect(container.querySelector('[data-coming-later]')).toBeNull();
     if (locale === 'en') await expectNoAxeViolations(container);
@@ -158,8 +165,38 @@ test('record and votes frames derive titles and body-default canonicals from the
     kind: 'ok',
     data: record,
   });
+  vi.mocked(getGovernanceActionDetail).mockResolvedValue({
+    kind: 'ok',
+    data: {
+      ...governanceActionDetailRecord.parse(fixture.record),
+      title: record.title,
+    },
+  });
   const params = Promise.resolve({ locale: 'en' as const, id });
-  expect((await action.generateMetadata({ params })).title).toBe(record.title);
+  const actionMetadata = await action.generateMetadata({ params });
+  expect(actionMetadata.title).toBe(record.title);
+  expect(actionMetadata.description).toBe(fixture.record.anchor.abstract);
+  expect(actionMetadata.alternates?.canonical).toBe(
+    `https://www.1694.io/en/cardano-governance-actions/${id}`,
+  );
+  const parsed = governanceActionDetailRecord.parse(fixture.record);
+  vi.mocked(getGovernanceActionDetail).mockResolvedValueOnce({
+    kind: 'ok',
+    data: {
+      ...parsed,
+      anchor: { abstract: `Long\n\n  abstract ${'word '.repeat(600)}` },
+    },
+  });
+  const long = (await action.generateMetadata({ params })).description;
+  expect(long?.length).toBeLessThanOrEqual(160);
+  expect(long).toMatch(/^Long abstract word .*…$/);
+  vi.mocked(getGovernanceActionDetail).mockResolvedValueOnce({
+    kind: 'ok',
+    data: { ...parsed, anchor: { abstract: null } },
+  });
+  expect(await action.generateMetadata({ params })).not.toHaveProperty(
+    'description',
+  );
   const voteProps = {
     params,
     searchParams: Promise.resolve({
@@ -195,6 +232,7 @@ test('record and votes frames derive titles and body-default canonicals from the
 });
 test('client route misses are not a successful empty action shell', async () => {
   vi.mocked(getGovernanceAction).mockResolvedValue({ kind: 'not-found' });
+  vi.mocked(getGovernanceActionDetail).mockResolvedValue({ kind: 'not-found' });
   const params = Promise.resolve({ locale: 'en' as const, id });
   await expect(action.default({ params })).rejects.toThrow('NOT_FOUND');
   await expect(

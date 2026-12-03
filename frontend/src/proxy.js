@@ -5,6 +5,7 @@ import { routing } from '@/i18n/routing';
 import { localeRedirectScript } from '@/i18n/redirect';
 import { isBarePagePath } from '@/i18n/bareRoutes';
 import english from '../messages/en.json';
+import { proposalDetailRouteResponse } from '@/lib/proposalDetailRoute';
 import { profileRouteResponse } from '@/lib/profileRoute';
 import { drepSiblingRoutes } from '@/lib/profileTabs';
 import {
@@ -59,6 +60,11 @@ async function profileResponse(request, parts) {
   return rendered || response;
 }
 
+function indexableActionList(searchParams) {
+  const { state, dropped } = parseActionListParams(searchParams);
+  return dropped.length === 0 && actionListCanonical(state).indexable;
+}
+
 function qualifyAlternates(response, request, parts) {
   // next-intl knows locale syntax, not whether a translated public page exists.
   response.headers.delete('link');
@@ -66,9 +72,7 @@ function qualifyAlternates(response, request, parts) {
     `/${parts[1]}` === governanceActionPath &&
     (parts.length !== 2 ||
       parts[0] !== 'en' ||
-      !actionListCanonical(
-        parseActionListParams(request.nextUrl.searchParams).state,
-      ).indexable)
+      !indexableActionList(request.nextUrl.searchParams))
   )
     response.headers.set('X-Robots-Tag', 'noindex, follow');
   const path = parts.length === 1 ? '/' : `/${parts.slice(1).join('/')}`;
@@ -108,6 +112,11 @@ export default async function proxy(request) {
     },
   );
   if (actionResponse) return actionResponse;
+  const proposalResponse = await proposalDetailRouteResponse(
+    new URL(request.url),
+    { lookup: isDocumentRequest(request), head: request.method === 'HEAD' },
+  );
+  if (proposalResponse) return proposalResponse;
   if (legacyProposalPath.test(pathname)) {
     const destination = new URL(request.url);
     destination.pathname = pathname.replace(

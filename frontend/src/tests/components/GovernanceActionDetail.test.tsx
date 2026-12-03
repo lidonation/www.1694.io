@@ -1,0 +1,223 @@
+import { fireEvent, screen, within } from '@testing-library/react';
+import { expect, test, vi } from 'vitest';
+import { GovernanceActionDetail } from '@/components/governance/GovernanceActionDetail';
+import { governanceActionDetailRecord } from '@/services/requests/governanceActionDetail.contract';
+import fixture from '../../../cypress/fixtures/governance-action-route.json';
+import { renderUi, expectNoAxeViolations } from './ui/helpers';
+
+const labels = {
+  home: 'Home',
+  proposals: 'Proposals',
+  onChain: 'On chain',
+  action: 'Action',
+  votes: 'Votes',
+};
+const record = () =>
+  governanceActionDetailRecord.parse(structuredClone(fixture.record));
+function show(r = record()) {
+  return renderUi(
+    <GovernanceActionDetail
+      record={r}
+      labels={labels}
+      copyUrl="https://www.1694.io/en/test"
+    />,
+  );
+}
+test('renders complete title, badges, submission, freshness and copies whole ID and link', async () => {
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  Object.defineProperty(navigator, 'clipboard', {
+    configurable: true,
+    value: { writeText },
+  });
+  show();
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+    fixture.record.title,
+  );
+  expect(screen.getByText('Mandate action')).toBeVisible();
+  expect(screen.getByText(/Submitted in epoch 570/)).toHaveTextContent(
+    'July 18, 2025',
+  );
+  fireEvent.click(
+    screen.getByRole('button', { name: /Copy governance action ID/ }),
+  );
+  await vi.waitFor(() =>
+    expect(writeText).toHaveBeenCalledWith(fixture.record.id),
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Copy link' }));
+  await vi.waitFor(() =>
+    expect(writeText).toHaveBeenCalledWith('https://www.1694.io/en/test'),
+  );
+});
+for (const status of [
+  'voting',
+  'ratified',
+  'enacted',
+  'expired',
+  'dropped',
+] as const)
+  test(`${status}: ordered status steps and only open voting offers GovTool`, () => {
+    const r = record();
+    r.status = status;
+    if (status === 'ratified')
+      r.lifecycle.expectedEnactment = { epoch: 674, date: null };
+    const { container } = show(r);
+    expect(screen.queryByText('Voting happens on GovTool') !== null).toBe(
+      status === 'voting',
+    );
+    const steps = within(
+      screen.getByRole('list', { name: 'Status' }),
+    ).getAllByRole('listitem');
+    expect(steps.map((s) => s.getAttribute('data-step'))).toEqual(
+      status === 'dropped'
+        ? ['submission', 'drop']
+        : status === 'expired'
+          ? ['submission', 'voting', 'expiry']
+          : ['submission', 'voting', 'ratification', 'enactment'],
+    );
+    if (status === 'voting') {
+      expect(screen.getAllByText('Not reached')).toHaveLength(2);
+      expect(screen.getByText('4 epochs left')).toBeVisible();
+      expect(container.querySelector('[data-step="voting"]')).toHaveAttribute(
+        'aria-current',
+        'step',
+      );
+    }
+    if (status === 'expired')
+      expect(
+        screen.getByText(/An info action cannot be ratified/),
+      ).toBeVisible();
+    if (status === 'dropped')
+      expect(screen.getByText(/Another action of the same kind/)).toBeVisible();
+  });
+test('reuses tallies, includes cast committee nonvoters, info omits counts-as-No, bootstrap stays not counted', () => {
+  const r = record();
+  r.votes.bootstrapPhase = true;
+  show(r);
+  expect(screen.getByText(/Not counted/)).toBeVisible();
+  expect(screen.getByText(/6 Yes · 0 No · 0 Abstain/)).toHaveTextContent(
+    '1 did not vote',
+  );
+  expect(
+    screen.queryByText('Stake that did not vote counts as No.'),
+  ).not.toBeInTheDocument();
+});
+test('empty votes, missing data, security-relevant eligibility, and no mandate', () => {
+  const r = record();
+  r.type = 'parameter-change';
+  r.isMandate = false;
+  r.title = null;
+  r.votes.securityRelevant = true;
+  r.votes.cast.forEach((c) => Object.assign(c, { yes: 0, no: 0, abstain: 0 }));
+  r.votes.tallies = [];
+  show(r);
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+    'Title unavailable',
+  );
+  expect(screen.queryByText('Mandate action')).toBeNull();
+  expect(screen.getByText('No votes have been cast yet.')).toBeVisible();
+  expect(
+    screen.getByText(/Stake that did not vote counts as No\./),
+  ).toBeVisible();
+  expect(screen.getByText(/This parameter change touches/)).toBeVisible();
+  expect(screen.getAllByText(/Tally unavailable/).length).toBeGreaterThan(0);
+});
+for (const theme of ['light', 'dark'])
+  test(`axe ${theme} and side slots follow main in DOM`, async () => {
+    document.documentElement.dataset.theme = theme;
+    const { container } = renderUi(
+      <GovernanceActionDetail
+        record={record()}
+        labels={labels}
+        copyUrl="https://www.1694.io"
+        identity={<section>Identity slot</section>}
+        source={<section>Source slot</section>}
+      />,
+    );
+    expect(container.querySelector('[data-action-columns]')).toHaveClass(
+      'lg:grid-cols-[minmax(0,1fr)_360px]',
+      '2xl:grid-cols-[minmax(0,1fr)_400px]',
+    );
+    expect(
+      container.querySelector('[data-action-columns]')?.children[1],
+    ).toHaveTextContent('Identity slotSource slot');
+    // jsdom has no Tailwind layout: apply the desktop breadcrumb visibility.
+    (container.querySelector('.md\\:hidden') as HTMLElement).style.display =
+      'none';
+    await expectNoAxeViolations(container);
+    delete document.documentElement.dataset.theme;
+  });
+
+test('ratified, enacted and expired steps retain real dates and distinct ending marks', () => {
+  const r = record();
+  r.status = 'ratified';
+  r.type = 'treasury-withdrawal';
+  const point = { epoch: 669, date: '2026-11-25T00:00:00.000Z' };
+  r.lifecycle.votingCloses = point;
+  r.lifecycle.ratification = point;
+  r.lifecycle.expectedEnactment = {
+    epoch: 670,
+    date: '2026-11-30T00:00:00.000Z',
+  };
+  const { container, unmount } = show(r);
+  expect(
+    screen.getByText('Closed in epoch 669 · November 25, 2026'),
+  ).toBeVisible();
+  expect(
+    screen.getByText('Expected at the start of epoch 670 · November 30, 2026'),
+  ).toBeVisible();
+  expect(screen.getByText(/It reached every threshold/)).toBeVisible();
+  expect(container.querySelector('[data-step="ratification"]')).toHaveAttribute(
+    'data-state',
+    'reached',
+  );
+  expect(container.querySelector('[data-step="enactment"]')).toHaveAttribute(
+    'data-state',
+    'current',
+  );
+  unmount();
+  r.status = 'enacted';
+  r.lifecycle.enactment = r.lifecycle.expectedEnactment;
+  const enacted = show(r);
+  expect(
+    enacted.container.querySelector('[data-step="enactment"]'),
+  ).toHaveAttribute('data-state', 'reached');
+  enacted.unmount();
+  r.status = 'expired';
+  r.lifecycle.expiry = point;
+  const expired = show(r);
+  expect(
+    screen.getByText('It did not reach its thresholds before its deadline.'),
+  ).toBeVisible();
+  expect(
+    expired.container.querySelector('[data-step="expiry"]'),
+  ).toHaveAttribute('data-state', 'ended');
+});
+
+test('missing epochs read as natural sentences instead of nesting the fallback label', () => {
+  const r = record();
+  r.submissionEpoch = null;
+  r.lifecycle.submission = { epoch: null, date: '2025-07-18T00:00:00.000Z' };
+  r.lifecycle.votingDeadline = {
+    epoch: null,
+    date: null,
+    epochsLeft: null,
+  };
+  const { container } = show(r);
+  expect(container).not.toHaveTextContent(/epoch Epoch unavailable/i);
+  expect(screen.getByText('Submitted · July 18, 2025')).toBeVisible();
+  expect(
+    container.querySelector('[data-step="submission"] p'),
+  ).toHaveTextContent('Epoch unavailable · July 18, 2025');
+  expect(container.querySelector('[data-step="voting"] p')).toHaveTextContent(
+    'Open until the end of the voting period · Date unavailable',
+  );
+});
+
+test('ended steps announce their outcome once to screen readers', () => {
+  const r = record();
+  r.status = 'expired';
+  const { container } = show(r);
+  expect(container.querySelector('[data-step="expiry"] h3')).toHaveTextContent(
+    /^Expired$/,
+  );
+});

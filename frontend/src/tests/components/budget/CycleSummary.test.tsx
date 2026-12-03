@@ -21,6 +21,7 @@ import {
   lump,
   open,
   returns,
+  source,
   unpublished,
 } from '@/tests/fixtures/cycleSummary';
 function wrap(
@@ -131,11 +132,7 @@ describe('cycle summary #379', () => {
     next.cycle = '2026';
     next.cards.reachedChain.linked = {
       state: 'measured',
-      source: {
-        name: 'Koios',
-        url: 'https://koios.rest',
-        readAt: '2026-11-19T23:59:59Z',
-      },
+      source,
       value: 40,
     };
     get.mockImplementation(async (url) => {

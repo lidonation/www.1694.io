@@ -1,0 +1,42 @@
+{
+  "copyLink": "Copy link",
+  "linkCopied": "Link copied",
+  "copyFailed": "Could not copy the link. Copy it from your address bar.",
+  "submitted": "Submitted{epoch, select, none {} other { in epoch {epoch}}} · {date}",
+  "dateUnavailable": "Date unavailable",
+  "status": "Status",
+  "votes": "Votes",
+  "mandate": "Mandate action",
+  "step": {
+    "submission": "Submitted",
+    "voting": "Voting",
+    "ratification": "Ratified",
+    "enactment": "Enacted",
+    "expiry": "Expired",
+    "drop": "Dropped"
+  },
+  "reached": "Reached",
+  "current": "Current step",
+  "notReached": "Not reached",
+  "epochDate": "{epoch, select, none {Epoch unavailable} other {Epoch {epoch}}} · {date}",
+  "votingUntil": "Open until the end of {epoch, select, none {the voting period} other {epoch {epoch}}} · {date}",
+  "epochsLeft": "{count, plural, one {# epoch left} other {# epochs left}}",
+  "votingClosed": "Closed{epoch, select, none {} other { in epoch {epoch}}} · {date}",
+  "expected": "Expected at the start of {epoch, select, none {the next epoch} other {epoch {epoch}}} · {date}",
+  "ratified": "It reached every threshold. It takes effect at the next epoch boundary.",
+  "expired": "It did not reach its thresholds before its deadline.",
+  "infoExpired": "An info action cannot be ratified or enacted. It ran its full term and the vote stands as a signal.",
+  "dropped": "Another action of the same kind was enacted first, so this one could no longer take effect.",
+  "noVotes": "No votes have been cast yet.",
+  "cast": "Votes cast",
+  "counts": "{yes, number} Yes · {no, number} No · {abstain, number} Abstain",
+  "didNotVote": "{count, number} did not vote",
+  "whoVotes": "{bodies} vote on this type of action.",
+  "nonVoters": "Stake that did not vote counts as No.",
+  "security": "This parameter change touches a security-relevant parameter, so stake pools vote on it too.",
+  "body": {
+    "drep": "DReps",
+    "spo": "Stake pools",
+    "committee": "Constitutional committee"
+  }
+}

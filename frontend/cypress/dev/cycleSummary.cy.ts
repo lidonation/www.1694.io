@@ -83,7 +83,7 @@ describe('#379 cycle summary', () => {
       'hidden',
     );
   });
-  it('keeps API selection independent of list filters', () => {
+  it('renders date-only source figures and keeps the summary independent of list filters', () => {
     cy.intercept('GET', '**/funding-groups', [
       {
         ...catalogue.groups[0],

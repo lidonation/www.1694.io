@@ -12,9 +12,13 @@ changes.
 
 ### Fixed
 
+- Show budget cycle summary figures when the API provides source read dates without timestamps.
+- Preserve browser Back/Forward for deliberate proposal Group and Cycle selections while keeping URL normalization and discovery edits as replacements (#376).
 - Include the shared proposal catalogue in the frontend Docker builder so proposal contract tests pass the production TypeScript check.
 
 ### Added
+
+- Add source-dated whole-cycle charts, exact HTML tables, narrow-card monthly rows, mobile disclosure and DAO round comparisons, reusing summary bars and source figures (#380). Live design/source acceptance remains separate.
 
 - Provision backend-only claim confirmation SMTP settings from Mailtrap Sandbox on protected Preview deploys and the shared transactional relay on Mainnet (#495). Claim delivery follows in #508.
 - Add four whole-cycle proposal summary cards for open, closed and lump-sum funding, source comparisons and honest missing/error states, independent of list filters (#379). Verified locally with Preview-configured public fixtures and no wallet; live source, native-reader and real-wallet acceptance remain #390.

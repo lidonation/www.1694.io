@@ -1,5 +1,7 @@
 # Project Roadmap
 
+- **Cycle figures (#380)**: Data-driven charts, raw-HTML tables, narrow-card month rows, mobile disclosure and DAO round source comparisons implemented for release review. Missing Intersect enacted-step evidence and live/native/design acceptance remain explicit limits; no deployment. See [consumer contract](implementation/380-cycle-figures.md).
+
 - **On chain action list (#417)**: Server-rendered facts, URL-backed search/type/status/sort, shared table/cards and full-ID copy, and crawlable ten-row paging implemented for release review. Detailed recovery/stale states remain #418 and other languages #425; no deployment. See [delivery record](implementation/417-on-chain-list.md).
 - **Governance action routes (#416)**: List, action and votes frames, canonical ID redirects, shared URL parameters and typed public reads implemented with local HTTP/browser acceptance. Detail/votes frames remain noindex; #417 supplies the list content and bounded indexability, while the other content tickets and language review remain separate. See [delivery record](implementation/416-governance-action-routes.md).
 - **Shared Analytics charts (#480)**: Card, SVG lines/bands/bars/marks, exact-value tables, reading strip, five data roles and all local fixture states implemented for review. Tab/API wiring remains with the corresponding Analytics tickets; native/linguistic acceptance remains #483/#484. No deployment. See [consumer contract](implementation/480-analytics-charts.md).

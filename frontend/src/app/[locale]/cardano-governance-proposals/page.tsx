@@ -1,6 +1,7 @@
 import type { Locale } from '@/constants/locales';
 import { proposalListMetadata } from '@/lib/proposalMetadata';
 import ProposalsPage from './content';
+import { getCycleFiguresSeed } from '@/services/requests/getCycleFiguresSeed';
 import { getProposalFrame } from '@/services/requests/getProposalFrame';
 import { proposalQuery } from '@/lib/proposalScope';
 
@@ -29,5 +30,9 @@ export default async function Page({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const query = proposalQuery(await searchParams);
-  return <ProposalsPage seed={await getProposalFrame(query)} />;
+  const seed = await getProposalFrame(query);
+  const figures = seed.result?.cycle
+    ? await getCycleFiguresSeed(seed.result.group, seed.result.cycle)
+    : undefined;
+  return <ProposalsPage seed={seed} figuresSeed={figures} />;
 }
