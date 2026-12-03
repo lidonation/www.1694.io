@@ -201,7 +201,7 @@ export function ChartPlot({
             )}
           />
         ))}
-      {model.kind === 'marks' && (
+      {model.kind === 'marks' && !model.rollingAverage && (
         <g>
           <line
             data-average
@@ -221,6 +221,30 @@ export function ChartPlot({
             {averageLabel}
           </text>
         </g>
+      )}
+      {model.rollingAverage && (
+        <path
+          data-rolling-average
+          fill="none"
+          stroke={seriesColors[1]}
+          strokeWidth={2}
+          d={path(
+            model.rollingAverage
+              .filter(
+                ({ epoch }) =>
+                  epoch >= model.period.from && epoch <= model.period.to,
+              )
+              .flatMap((point, index, points) => {
+                const next =
+                  point.value === null
+                    ? null
+                    : { x: g.x(point.epoch), y: g.y(point.value) };
+                return index > 0 && point.epoch !== points[index - 1].epoch + 1
+                  ? [null, next]
+                  : [next];
+              }),
+          )}
+        />
       )}
       {model.kind !== 'bars' &&
         model.series.map((s, i) => {

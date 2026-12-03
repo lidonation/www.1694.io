@@ -35,13 +35,12 @@ test.each([1, 2, 3])(
     );
     const doc = new DOMParser().parseFromString(html, 'text/html');
     expect(
-      doc.querySelectorAll('[data-slot="proposal-cards"] article'),
+      doc.querySelectorAll('[data-slot=proposal-cards] article'),
     ).toHaveLength(fixture.data.length);
     expect(
-      [...doc.querySelectorAll('h2.sr-only')].filter(
-        (heading) => heading.textContent === 'Proposals',
-      ),
-    ).toHaveLength(1);
+      doc.querySelector('[data-slot=proposal-toolbar] ~ h2.sr-only')
+        ?.textContent,
+    ).toBe('Proposals');
     const anchors = [
       ...doc.querySelectorAll('nav[aria-label="Proposal pages"] a[href]'),
     ];
@@ -57,8 +56,7 @@ test.each([1, 2, 3])(
       expect(Number(query.get('page'))).toBeLessThanOrEqual(3);
     }
     expect(
-      doc.querySelectorAll('[data-slot="proposal-cards"] article a[href]')
-        .length,
+      doc.querySelectorAll('[data-slot=proposal-cards] article a[href]').length,
     ).toBeGreaterThan(0);
   },
 );
@@ -98,6 +96,6 @@ test('a failed server source renders an honest error before JavaScript, with no 
   expect(html).toContain('Proposal source unavailable');
   const doc = new DOMParser().parseFromString(html, 'text/html');
   expect(
-    doc.querySelectorAll('[data-slot="proposal-cards"] article'),
+    doc.querySelectorAll('[data-slot=proposal-cards] article'),
   ).toHaveLength(0);
 });

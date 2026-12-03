@@ -1,0 +1,253 @@
+import { beforeEach, expect, test, vi } from 'vitest';
+import { screen, within } from '@testing-library/react';
+import { renderUi } from './ui/helpers';
+import { DRepAnalyticsView } from '@/components/analytics/DRepAnalytics';
+import { DirectoryFigures } from '@/components/directory/DirectoryFigures';
+import snapshot from '../../../cypress/fixtures/governance-outlook.json';
+import type { DRepAnalyticsResponse } from '@/components/analytics/drepAnalytics.types';
+
+vi.mock('next/navigation', async (original) => ({
+  ...(await original<typeof import('next/navigation')>()),
+  usePathname: () => '/en/analytics/dreps',
+  useParams: () => ({ locale: 'en' }),
+  useSearchParams: () => new URLSearchParams(window.location.search),
+  useRouter: () => ({ push: vi.fn() }),
+}));
+const metrics = {
+  ...snapshot,
+  chainEpoch: 671,
+  epoch: 671,
+  updatedAt: new Date().toISOString(),
+  totalActiveDReps: 812,
+  totalRegisteredDReps: 1204,
+  votingPower: {
+    delegatedToDReps: 5210000000,
+    alwaysAbstain: 4380000000,
+    alwaysNoConfidence: 212460000,
+    total: 9802460000,
+  },
+  votingPowerConcentration: {
+    top10: 38.4,
+    top25: 56.2,
+    top50: 71.6,
+    top100: 86.9,
+  },
+  drepTurnout: {
+    percentage: 64.2,
+    actionCount: 9,
+    windowEpochs: 6 as const,
+    denominator: 'epoch_snapshot' as const,
+    voteCount: 0,
+    storedPowerVoteCount: 0,
+    missingPowerVoteCount: 0,
+  },
+};
+vi.mock('@/hooks/useGetMetricsQuery', () => ({
+  useGetMetricsQuery: () => ({
+    metrics,
+    isMetricsLoading: false,
+    isMetricsError: false,
+  }),
+}));
+function series<T>(points: T[], from = 508) {
+  return {
+    source: 'Chain snapshots',
+    status: 'complete' as const,
+    onRecordFromEpoch: from,
+    latestEpoch: 671,
+    updatedAt: metrics.updatedAt,
+    points,
+  };
+}
+export function fixture(): DRepAnalyticsResponse {
+  return {
+    period: { from: 599, to: 671 },
+    chainEpoch: 671,
+    votingPower: series([
+      {
+        epoch: 671,
+        delegatedToDReps: '5210000000000000',
+        alwaysAbstain: '4380000000000000',
+        alwaysNoConfidence: '212460000000000',
+        total: '9802460000000000',
+      },
+    ]),
+    concentration: series([
+      { epoch: 671, ...metrics.votingPowerConcentration },
+    ]),
+    activeDReps: series([{ epoch: 671, count: 812 }], 640),
+    registeredDReps: series([{ epoch: 671, count: 1204 }]),
+    delegatingAddresses: series([{ epoch: 671, count: 1312044 }], 640),
+    turnout: {
+      ...series([
+        {
+          actionId: 'a'.repeat(64) + '#0',
+          closedEpoch: 670,
+          percentage: 40,
+          denominator: 'epoch_snapshot' as const,
+        },
+        {
+          actionId: 'b'.repeat(64) + '#0',
+          closedEpoch: 670,
+          percentage: 0,
+          denominator: 'epoch_snapshot' as const,
+        },
+      ]),
+      rollingAverage: [
+        {
+          epoch: 671,
+          percentage: 64.2,
+          actionCount: 9,
+          windowEpochs: 6,
+          denominator: 'epoch_snapshot',
+        },
+      ],
+    },
+  };
+}
+beforeEach(() =>
+  window.history.replaceState(null, '', '/en/analytics/dreps?from=599&to=671'),
+);
+function page(response = fixture()) {
+  return renderUi(
+    <DRepAnalyticsView
+      response={response}
+      period={response.period}
+      loading={false}
+      error={false}
+      refreshing={false}
+      onRetry={vi.fn()}
+    />,
+  );
+}
+test('five cards have sources, sentences, directory labels and four last-epoch figures', () => {
+  const { container } = page();
+  expect(container.querySelectorAll('[data-chart-card]')).toHaveLength(5);
+  const figures = screen.getByRole('region', { name: 'Key figures' });
+  expect(within(figures).getByText('812 / 1,204')).toBeInTheDocument();
+  expect(within(figures).getByText('38%')).toBeInTheDocument();
+  expect(within(figures).getByText('64%')).toBeInTheDocument();
+  expect(
+    container.querySelectorAll('[data-chart-card] p[id$="sentence"]'),
+  ).toHaveLength(5);
+  expect(screen.getAllByText(/Source: Chain snapshots/)).toHaveLength(5);
+});
+test('current figures agree with the directory rendered from the same metrics', () => {
+  const { container } = page();
+  renderUi(<DirectoryFigures />);
+  const text =
+    container.querySelector('#analytics-figures')!.parentElement!.textContent!;
+  for (const value of ['812 / 1,204', '₳ 9.8B', '38%', '64%'])
+    expect(text).toContain(value);
+  expect(screen.getAllByText('812 / 1,204')).toHaveLength(2);
+  expect(screen.getAllByText(/₳\s9\.8B/)).toHaveLength(2);
+});
+test('partial histories shade the missing interval without suppressing the registered line', () => {
+  const { container } = page();
+  expect(
+    screen.getAllByText(/Not on record before epoch 640/).length,
+  ).toBeGreaterThanOrEqual(2);
+  expect(
+    container.querySelector('#drep-addresses [data-unrecorded]'),
+  ).toBeInTheDocument();
+  expect(container.querySelectorAll('#drep-counts [data-line]')).toHaveLength(
+    2,
+  );
+});
+test('period before governance shows no-data recovery on every card', () => {
+  const response = fixture();
+  response.period = { from: 435, to: 507 };
+  window.history.replaceState(null, '', '/en/analytics/dreps?from=435&to=507');
+  page(response);
+  expect(
+    screen.getAllByRole('heading', { name: 'No data for these epochs' }),
+  ).toHaveLength(5);
+  expect(
+    screen.getAllByRole('button', { name: /Show from epoch/ }),
+  ).toHaveLength(5);
+});
+test('historical key figures never silently fall back to current metrics', () => {
+  const response = fixture();
+  response.period = { from: 599, to: 650 };
+  window.history.replaceState(null, '', '/en/analytics/dreps?from=599&to=650');
+  page(response);
+  const section = screen.getByRole('region', { name: 'Key figures' });
+  expect(within(section).queryByText('812 / 1,204')).not.toBeInTheDocument();
+  expect(within(section).getAllByText('—')).toHaveLength(4);
+});
+test('turnout table lists linked actions at their closing epoch, including a real zero', () => {
+  window.history.replaceState(
+    null,
+    '',
+    '/en/analytics/dreps?from=599&to=671&view=table',
+  );
+  const { container } = page();
+  const table = within(
+    container.querySelector('#drep-turnout') as HTMLElement,
+  ).getByRole('table');
+  expect(
+    within(table).getByRole('columnheader', { name: 'Governance action' }),
+  ).toBeInTheDocument();
+  expect(within(table).getAllByRole('link')).toHaveLength(2);
+  expect(within(table).getAllByText('670')).toHaveLength(2);
+  expect(within(table).getByText('0%')).toBeInTheDocument();
+  expect(within(table).queryByText('671')).not.toBeInTheDocument();
+  expect(within(table).getAllByRole('link')[0].getAttribute('href')).toMatch(
+    /cardano-governance-actions\/gov_action/,
+  );
+});
+test('one failed source leaves other cards available', () => {
+  const response = fixture();
+  response.concentration.status = 'unavailable';
+  response.concentration.points = [];
+  const { container } = page(response);
+  expect(
+    within(
+      container.querySelector('#drep-concentration') as HTMLElement,
+    ).getByText('This chart could not be loaded'),
+  ).toBeInTheDocument();
+  expect(container.querySelectorAll('[data-chart-svg]')).toHaveLength(4);
+});
+
+test('the page provenance comes from history rather than a separate current metrics read', () => {
+  const response = fixture();
+  for (const series of [
+    response.votingPower,
+    response.concentration,
+    response.activeDReps,
+    response.registeredDReps,
+    response.delegatingAddresses,
+    response.turnout,
+  ])
+    series.latestEpoch = 669;
+  page(response);
+  expect(screen.getAllByText(/669/).length).toBeGreaterThan(0);
+});
+
+test('key figures read the period the API served when the address asks past the chain', () => {
+  const response = fixture();
+  window.history.replaceState(null, '', '/en/analytics/dreps?from=599&to=700');
+  renderUi(
+    <DRepAnalyticsView
+      response={response}
+      period={{ from: 599, to: 700 }}
+      loading={false}
+      error={false}
+      refreshing={false}
+      onRetry={vi.fn()}
+    />,
+  );
+  const figures = screen.getByRole('region', { name: 'Key figures' });
+  expect(within(figures).getByText('812 / 1,204')).toBeInTheDocument();
+  expect(within(figures).getByText('64%')).toBeInTheDocument();
+});
+
+test('the counts card leaves an unknown update epoch unknown rather than epoch 0', () => {
+  const response = fixture();
+  response.activeDReps.latestEpoch = null;
+  response.registeredDReps.latestEpoch = null;
+  const { container } = page(response);
+  const card = container.querySelector('#drep-counts') as HTMLElement;
+  expect(card.textContent).toContain('Updated in epoch —');
+  expect(card.textContent).not.toContain('Updated in epoch 0');
+});
