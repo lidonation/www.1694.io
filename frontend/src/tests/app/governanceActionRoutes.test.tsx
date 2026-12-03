@@ -375,3 +375,21 @@ test('votes page labels its action link with the catalogued, localized term', as
     `${messages.governanceActionRoutes.actionTitle} · ${record.title}`,
   );
 });
+
+test('votes page starts its freshness read alongside the action frame read', async () => {
+  let settle!: (read: { kind: 'ok'; data: typeof record }) => void;
+  vi.mocked(getGovernanceAction).mockImplementation(
+    () => new Promise((resolve) => (settle = resolve)),
+  );
+  vi.mocked(getGovernanceActionDetail).mockResolvedValue({
+    kind: 'unavailable',
+  });
+  const page = votes.default({
+    params: Promise.resolve({ locale: 'en' as const, id }),
+    searchParams: Promise.resolve({}),
+  });
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  expect(getGovernanceActionDetail).toHaveBeenCalledWith(id);
+  settle({ kind: 'ok', data: record });
+  await page;
+});

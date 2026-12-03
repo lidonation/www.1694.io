@@ -17,6 +17,7 @@ import {
   readActionFrame,
 } from '@/lib/governanceActionPage';
 import { governanceActionPath } from '@/lib/governanceActionRoute';
+import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
 import {
   parseActionVotesParams,
   writeActionVotesParams,
@@ -58,25 +59,28 @@ export async function generateMetadata({ params, searchParams }: Props) {
 }
 export default async function Page({ params, searchParams }: Props) {
   const { locale, id } = await params;
+  // Freshness comes from the detail read; start it with the frame read so the
+  // two upstream requests overlap. An alias redirects, so it is not read.
+  const freshnessRead =
+    canonicalGovernanceActionId(id) === id ? readActionDetail(id) : undefined;
   const record = await loadActionFrame(locale, id, '/votes');
   if (!record) return <GovernanceActionError status={503} />;
+  const query = await searchParams;
   const [labels, loaded, detail] = await Promise.all([
     actionFrameLabels(locale),
-    loadActionVotesPage(record, await searchParams),
-    readActionDetail(record.id),
+    loadActionVotesPage(record, query),
+    freshnessRead,
   ]);
-  const requested = parseActionVotesParams(
-    await searchParams,
-    loaded.bodies[0] ?? 'dreps',
-  ).state;
+  const defaultBody = defaultActionBody(record);
+  const requested = parseActionVotesParams(query, defaultBody).state;
   if (requested.page !== loaded.state.page) {
-    const query = writeActionVotesParams(
+    const target = writeActionVotesParams(
       loaded.state,
       {},
-      loaded.bodies[0] ?? 'dreps',
+      defaultBody,
     ).toString();
     redirect(
-      `/${locale}${governanceActionPath}/${record.id}/votes${query ? `?${query}` : ''}`,
+      `/${locale}${governanceActionPath}/${record.id}/votes${target ? `?${target}` : ''}`,
     );
   }
   const t = await getTranslations({
@@ -109,7 +113,7 @@ export default async function Page({ params, searchParams }: Props) {
         actionId={record.id}
         {...loaded}
         freshness={
-          detail.kind === 'ok'
+          detail?.kind === 'ok'
             ? {
                 updatedAt: detail.data.updatedAt ?? null,
                 epoch: detail.data.epoch ?? null,
