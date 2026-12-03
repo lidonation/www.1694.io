@@ -1,4 +1,4 @@
-import { act, screen, within } from '@testing-library/react';
+import { act, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { ActionVotesPage } from '@/components/governance/ActionVotesPage';
 import { parseActionVotesParams } from '@/lib/governanceActionParams';
@@ -239,4 +239,25 @@ test('UI SDK agents discover and change the named page controls', async () => {
     expect.stringContaining('?vote=yes&sort=newest'),
     { scroll: false },
   );
+});
+
+test('surrounding search whitespace never navigates, resets paging or erases the draft', async () => {
+  vi.useFakeTimers();
+  try {
+    view({ state: parseActionVotesParams({ q: 'Alice' }).state });
+    const input = screen.getByRole('searchbox', {
+      name: 'Search by name or ID',
+    });
+    fireEvent.input(input, { target: { value: 'Alice ' } });
+    act(() => vi.advanceTimersByTime(400));
+    expect(nav.push).not.toHaveBeenCalled();
+    expect(input).toHaveValue('Alice ');
+    act(() => screen.getByRole('link', { name: /next/i }).click());
+    expect(nav.push).toHaveBeenLastCalledWith(
+      expect.stringContaining('?q=Alice&page=2'),
+      { scroll: false },
+    );
+  } finally {
+    vi.useRealTimers();
+  }
 });

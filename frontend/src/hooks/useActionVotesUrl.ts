@@ -34,7 +34,15 @@ export function useActionVotesUrl(
     defaultBody,
   ).state;
   const write = (changes: Partial<ActionVotesState>) => {
-    const next = writeActionVotesParams(state, changes, defaultBody).toString();
+    // The URL holds the trimmed query the server reads back; writing the raw
+    // draft would never be acknowledged and would reset paging.
+    const normalized =
+      changes.q === undefined ? changes : { ...changes, q: changes.q.trim() };
+    const next = writeActionVotesParams(
+      state,
+      normalized,
+      defaultBody,
+    ).toString();
     if (next === (pending.at(-1) ?? current)) return;
     setNavigation({
       observed: current,
