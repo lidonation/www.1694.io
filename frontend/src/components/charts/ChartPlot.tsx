@@ -27,9 +27,12 @@ export function ChartPlot({
 }) {
   const path = (points: ({ x: number; y: number } | null)[]) =>
     points
-      .map((p, i) =>
-        p ? `${i === 0 || !points[i - 1] ? 'M' : 'L'}${p.x},${p.y}` : '',
-      )
+      .map((point, index) => {
+        if (!point) return '';
+        if (index === 0 || !points[index - 1]) return `M${point.x},${point.y}`;
+        if (model.stepped) return `H${point.x} V${point.y}`;
+        return `L${point.x},${point.y}`;
+      })
       .join(' ');
   const epochAnchor = (index: number, count: number) => {
     if (index === 0) return 'start';

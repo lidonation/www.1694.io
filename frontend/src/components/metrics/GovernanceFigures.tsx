@@ -2,7 +2,7 @@
 import { AdaAmount, DateValue } from '@/components/formatting/Values';
 
 import { useFormatter, useTranslations } from 'next-intl';
-import type { Metrics } from '../../../types/commonTypes';
+import type { Metrics, MetricsFreshness } from '../../../types/commonTypes';
 import { Skeleton } from '@/components/ui/LoadingPlaceholder';
 import { Badge } from '@/components/ui/Badge';
 import { NetworkLabel } from '@/components/ui/NetworkLabel';
@@ -223,7 +223,7 @@ export function MetricsSource({
   stale,
   now,
 }: {
-  metrics?: Metrics;
+  metrics?: MetricsFreshness;
   loading?: boolean;
   stale?: boolean;
   now: number;

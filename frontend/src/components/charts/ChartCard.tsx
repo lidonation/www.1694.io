@@ -203,7 +203,9 @@ export function ChartCard(props: ChartCardProps) {
             setSelected(index < 0 ? undefined : epochs[index])
           }
           aria-labelledby={`${id}-title`}
-          aria-describedby={`${id}-keys ${id}-sentence`}
+          aria-describedby={
+            props.embedded ? `${id}-keys` : `${id}-keys ${id}-sentence`
+          }
           className={cx('rounded', focusRing)}
           onPointerMove={(event) => {
             if (event.pointerType !== 'touch') choose(event.clientX);
@@ -237,40 +239,62 @@ export function ChartCard(props: ChartCardProps) {
   return (
     <div
       ref={card}
-      data-chart-card
+      data-chart-card={props.embedded ? undefined : true}
       data-chart-kind={props.kind}
-      className="bg-surface-raised border-border-subtle rounded-medium text-text-primary min-w-0 border p-4 md:p-5"
+      className={
+        props.embedded
+          ? 'text-text-primary mt-4 min-w-0'
+          : 'bg-surface-raised border-border-subtle rounded-medium text-text-primary min-w-0 border p-4 md:p-5'
+      }
     >
-      <div className="flex min-h-11 items-center justify-between gap-4">
-        <h3 id={`${id}-title`} className="type-title-sm min-w-0 wrap-anywhere">
+      {props.embedded ? (
+        <h4 id={`${id}-title`} className="type-label">
           {title}
-        </h3>
-        <InfoBubble label={t('about', { title })} title={title} cardRef={card}>
-          {props.definition}{' '}
-          <a
-            className="text-action-primary underline"
-            href={props.definitionsHref}
-          >
-            {t('definitions')}
-          </a>
-        </InfoBubble>
-      </div>
-      <p className="type-caption text-text-secondary">
-        {props.unitDescription}
-        {props.kind === 'bars' && phone ? ` · ${t('grouped')}` : ''}
-      </p>
-      <div className="my-2 flex flex-wrap gap-2">
-        {series.some((s) => s.derived) && (
-          <Badge kind="neutral" outlined mark="ring">
-            {t('derived')}
-          </Badge>
-        )}
-        {props.curated && (
-          <Badge kind="neutral" outlined mark="ring">
-            {t('curated')}
-          </Badge>
-        )}
-      </div>
+        </h4>
+      ) : (
+        <>
+          <div className="flex min-h-11 items-center justify-between gap-4">
+            <h3
+              id={`${id}-title`}
+              className="type-title-sm min-w-0 wrap-anywhere"
+            >
+              {title}
+            </h3>
+            <InfoBubble
+              label={t('about', { title })}
+              title={title}
+              cardRef={card}
+            >
+              {props.definition}{' '}
+              <a
+                className="text-action-primary underline"
+                href={props.definitionsHref}
+              >
+                {t('definitions')}
+              </a>
+            </InfoBubble>
+          </div>
+          <p className="type-caption text-text-secondary">
+            {props.unitDescription}
+            {props.kind === 'bars' && phone ? ` · ${t('grouped')}` : ''}
+          </p>
+          <div className="my-2 flex flex-wrap gap-2">
+            {series.some((s) => s.derived) && (
+              <Badge kind="neutral" outlined mark="ring">
+                {t('derived')}
+              </Badge>
+            )}
+            {props.curated && (
+              <Badge kind="neutral" outlined mark="ring">
+                {t('curated')}
+              </Badge>
+            )}
+          </div>
+        </>
+      )}
+      {props.plotLabel ? (
+        <h4 className="type-label mt-3">{props.plotLabel}</h4>
+      ) : null}
       <div ref={plot} className="min-h-[320px] min-w-0">
         {renderBody()}
       </div>
@@ -304,7 +328,8 @@ export function ChartCard(props: ChartCardProps) {
           ))}
         </ul>
       )}
-      {status === 'ready' && hasData && (
+      {props.children}
+      {!props.embedded && status === 'ready' && hasData && (
         <p id={`${id}-sentence`} className="type-body-small mt-3 wrap-anywhere">
           {props.sentence({ rows, series, format })}
         </p>
@@ -319,13 +344,16 @@ export function ChartCard(props: ChartCardProps) {
           {t('stale', { epoch: rows.at(-1)?.epoch ?? props.updatedEpoch })}
         </p>
       )}
-      <p className="type-caption text-text-secondary border-border-subtle mt-4 border-t pt-3 wrap-anywhere">
-        {t('source', {
-          source: props.source,
-          from: props.onRecordFrom,
-          updated: props.updatedEpoch,
-        })}
-      </p>
+      {!props.embedded && (
+        <p className="type-caption text-text-secondary border-border-subtle mt-4 border-t pt-3 wrap-anywhere">
+          {props.sourceCaption ??
+            t('source', {
+              source: props.source,
+              from: props.onRecordFrom,
+              updated: props.updatedEpoch,
+            })}
+        </p>
+      )}
     </div>
   );
 }

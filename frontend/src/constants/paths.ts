@@ -13,4 +13,6 @@ export const PATHS = {
   profileOperationResult: '/dreps/workflow/profile/success',
   newNote: '/dreps/workflow/notes/new',
   editNote: (noteId: number) => `/dreps/workflow/notes/${noteId}/update`,
+  mbosGroup: (slug: string) =>
+    `/cardano-mbos-groups/${encodeURIComponent(slug)}`,
 };

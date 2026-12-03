@@ -15,8 +15,9 @@ const server = spawn(
   process.execPath,
   [
     require.resolve('next/dist/bin/next'),
-    'dev',
-    '--webpack',
+    ...(process.env.DEV_BROWSER_PRODUCTION === '1'
+      ? ['start']
+      : ['dev', '--webpack']),
     '--hostname',
     '127.0.0.1',
     '--port',
