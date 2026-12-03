@@ -52,6 +52,12 @@ export interface BudgetTally {
   no: BudgetTallySide;
 }
 export interface BudgetEligibility {
+  reasonText?: string | null;
+  drepName?: string | null;
+  network?: string | null;
+  publishedTo?: 'GovTool';
+  pollId?: string | null;
+  signing?: { stakeKey: string; drepId: string | null } | null;
   canComment: boolean;
   canRespond: boolean;
   canChange: boolean;
