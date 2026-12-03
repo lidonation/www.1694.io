@@ -91,6 +91,10 @@ export function GovernanceTallyRows({
     return { body, row, result };
   });
 
+  let rowLayout =
+    'grid min-w-0 gap-x-4 gap-y-1 md:grid-cols-[10rem_minmax(0,1fr)]';
+  if (stacked) rowLayout = 'grid min-w-0 gap-y-1';
+  if (compact) rowLayout = 'flex min-w-0 flex-wrap gap-x-2 gap-y-1';
   return (
     <div
       role="group"
@@ -114,16 +118,7 @@ export function GovernanceTallyRows({
       >
         {results.map(({ body, row, result }) => {
           return (
-            <li
-              key={body}
-              className={
-                compact
-                  ? 'flex min-w-0 flex-wrap gap-x-2 gap-y-1'
-                  : stacked
-                    ? 'grid min-w-0 gap-y-1'
-                    : 'grid min-w-0 gap-x-4 gap-y-1 md:grid-cols-[10rem_minmax(0,1fr)]'
-              }
-            >
+            <li key={body} className={rowLayout}>
               <span className="type-caption-strong text-text-primary">
                 {t(`body.${body}`)}
               </span>

@@ -69,7 +69,7 @@ export function SourceProposalRecord({
       </div>
       <h1 className="type-title-xl">{data.title}</h1>
       <div
-        className={`gap-space-5 grid w-full min-w-0 grid-cols-1 ${mandateFromRecord(record) != null ? 'lg:grid-cols-[minmax(0,1fr)_22rem]' : ''}`}
+        className={`gap-space-5 grid w-full min-w-0 grid-cols-1 ${mandateFromRecord(record) !== null && mandateFromRecord(record) !== undefined ? 'lg:grid-cols-[minmax(0,1fr)_22rem]' : ''}`}
       >
         <dl className="gap-space-5 tablet:grid-cols-3 grid w-full grid-cols-1 content-start">
           {(['requested', 'awarded', 'paid'] as const).map((metric) => {
@@ -91,11 +91,12 @@ export function SourceProposalRecord({
             );
           })}
         </dl>
-        {mandateFromRecord(record) != null && (
-          <aside className="min-w-0">
-            <MandateActionCard mandate={mandateFromRecord(record)} />
-          </aside>
-        )}
+        {mandateFromRecord(record) !== null &&
+          mandateFromRecord(record) !== undefined && (
+            <aside className="min-w-0">
+              <MandateActionCard mandate={mandateFromRecord(record)} />
+            </aside>
+          )}
       </div>
     </article>
   );

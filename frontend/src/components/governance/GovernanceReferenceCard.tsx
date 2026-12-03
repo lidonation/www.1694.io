@@ -132,7 +132,7 @@ export function GovernanceReferenceCard({
       )}
     >
       {mandate && (
-        <h2 id={labelId} className="type-title-sm">
+        <h2 id={labelId} className="type-caption-strong text-text-secondary">
           {mandate.label}
         </h2>
       )}

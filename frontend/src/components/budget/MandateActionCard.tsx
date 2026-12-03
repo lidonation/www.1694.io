@@ -46,9 +46,10 @@ export function MandateActionCard({
     );
   const data = result.data;
   const action = data.availability === 'imported' ? data.action : null;
+  const missingId = data.availability === 'not imported' ? data.id : '';
   const link = action
     ? { id: action.id, txHash: action.txHash, index: action.certIndex }
-    : { id: data.availability === 'not imported' ? data.id : '' };
+    : { id: missingId };
   let id = link.id;
   try {
     id = canonicalActionId(link);
@@ -66,7 +67,7 @@ export function MandateActionCard({
     vote: 'notVoted',
     type,
     status,
-    title: action?.title ?? null,
+    title: action?.title?.trim() ? action.title : null,
     openUntilEpoch: action?.expirationEpoch ?? null,
     votedAt: null,
     votedEpoch: null,
@@ -111,18 +112,13 @@ export function MandateActionCard({
   )
     meaning += ` · ${adaAmount === null ? t('withdrawalUnknown') : t('withdrawn', { amount: ada(adaAmount, 'signing') })}`;
   const lifecycle = (key: 'submission' | 'end') => {
+    let label: 'submitted' | 'ended' | 'votingEnds' = 'submitted';
+    if (key === 'end')
+      label = status === 'voting_open' ? 'votingEnds' : 'ended';
     const point = action?.lifecycle?.[key];
     return (
       <div className="flex min-w-0 flex-col gap-1">
-        <dt className="type-caption-strong">
-          {t(
-            key === 'submission'
-              ? 'submitted'
-              : status === 'voting_open'
-                ? 'votingEnds'
-                : 'ended',
-          )}
-        </dt>
+        <dt className="type-caption-strong">{t(label)}</dt>
         <dd className="type-caption text-text-secondary">
           {instant(point?.date) ? (
             <DateValue value={point?.date} epoch={point?.epoch} />
@@ -138,25 +134,28 @@ export function MandateActionCard({
       </div>
     );
   };
+  let rows = null;
+  if (tally?.votingBodies?.length)
+    rows = (
+      <GovernanceTallyRows
+        tally={tally}
+        infoAction={type === 'info_action'}
+        compact={compact}
+        stacked
+      />
+    );
+  else if (action)
+    rows = (
+      <p className="type-caption text-text-secondary">
+        {t('tallyUnavailable')}
+      </p>
+    );
   return (
     <GovernanceReferenceCard
       reference={reference}
       anchor={false}
       externalLabel={(destination) => t('openOn', { destination })}
-      tally={
-        tally?.votingBodies?.length ? (
-          <GovernanceTallyRows
-            tally={tally}
-            infoAction={type === 'info_action'}
-            compact={compact}
-            stacked
-          />
-        ) : action ? (
-          <p className="type-caption text-text-secondary">
-            {t('tallyUnavailable')}
-          </p>
-        ) : null
-      }
+      tally={rows}
       mandate={{
         label: t('heading'),
         details: (
@@ -188,18 +187,20 @@ export function MandateActionCard({
                   <dl className="flex min-w-0 flex-col gap-3">
                     {lifecycle('submission')}
                     {lifecycle('end')}
-                    {treasury && action.enactedEpoch == null && (
-                      <div>
-                        <dt className="type-caption-strong">
-                          {t('withdrawal')}
-                        </dt>
-                        <dd>
-                          {adaAmount === null
-                            ? t('withdrawalUnknown')
-                            : ada(adaAmount, 'signing')}
-                        </dd>
-                      </div>
-                    )}
+                    {treasury &&
+                      (action.enactedEpoch === null ||
+                        action.enactedEpoch === undefined) && (
+                        <div>
+                          <dt className="type-caption-strong">
+                            {t('withdrawal')}
+                          </dt>
+                          <dd>
+                            {adaAmount === null
+                              ? t('withdrawalUnknown')
+                              : ada(adaAmount, 'signing')}
+                          </dd>
+                        </div>
+                      )}
                   </dl>
                 )}
               </>
