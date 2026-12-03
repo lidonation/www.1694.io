@@ -3,9 +3,9 @@
 | | |
 | --- | --- |
 | Ticket | [#273](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/273) |
-| Status | **Designed, 3 December 2026.** The ten points of section 2 are decided. 127 boards are in their own Penpot file, `1694.io — 30 Pulse (optimized)`, and the prototype board in `1694.io 2.0` is replaced (section 11). The translations are drafts and no person has reviewed the boards yet |
+| Status | **Designed; API handoff updated by #548, 3 December 2026.** The ten points of section 2 are decided. 127 boards are in their own Penpot file, `1694.io — 30 Pulse (optimized)`, and the prototype board in `1694.io 2.0` is replaced (section 11). The translations are drafts and no person has reviewed the boards yet |
 | Route | `/cardano-governance-pulse` |
-| Code baseline | `release/2.0.0` at `63b3d8058bf5ab47d41e0287be467f780f6fd11c` |
+| Code baseline | `release/2.0.0` at `41865105641c894b261be7d6e8c893e851919bc2` |
 | Builds on | [spec 03, section 5.4](03-design-system-and-shell.md#54-recent-activity-in-the-timeline-presentation-29-november-2026), [spec 07, sections 19 and 23](07-activity-and-governance.md#19-amendment-29-november-2026-the-timelines-entries-on-the-home-page-and-on-pulse), [the site-wide activity API](../site-wide-activity.md) |
 | Build | [UI Build 3.13, #451](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/451), which waits for this ticket in full |
 
@@ -32,7 +32,7 @@ Items 1 to 6 answer the six points #273 left open. Items 7 to 10 came out of bui
 | 1 | Where the jump link sits | On the epoch heading only. The date in the left column is plain text | One sticky target per group; the date repeats on every entry and would make thirty identical links a day |
 | 2 | Small delegations | One entry for each UTC day: "14 small delegations", "Under ₳ 500 each", the total with its sign, "to 9 DReps", and Show all 14, which opens the list in place. It sits in the day's place in the rail on a sunken panel, not a card | It is the Timeline's bundle with a different summary; the API already groups by UTC day |
 | 3 | Filters | The Timeline's Show chips (Votes, Delegations, Notes). Beside them: Type of governance action (a select) and One DRep or one governance action (one field with suggestions). What is on shows as removable chips with Clear all filters | One row of chips stays the same in the three places; the rest is additive |
-| 4 | A count beside the epoch | **Yes** (changed by Darlington; proposed as none). The heading ends with the number of events in the whole epoch, "26 events", not the number loaded. It follows the filters, a group of small delegations counts as one, and it rises as events arrive | The API does not return it yet: [#548](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/548) |
+| 4 | A count beside the epoch | **Yes** (changed by Darlington; proposed as none). The heading ends with the number of events in the whole epoch, "26 events", not the number loaded. It follows the filters, a group of small delegations counts as one, and it rises as events arrive | The API returns filtered whole-epoch counts in `epochs` (section 9): [#548](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/548) |
 | 5 | A live arrival | It enters at the top of the current epoch's group, directly under the heading, with a two-second outline that reduced motion removes. The first event of a new epoch opens a new group above; "Current epoch" moves to it; the change is announced once ("Epoch 595 has begun.") | The heading is sticky, so the reader sees the group change without anything else moving |
 | 6 | A side column | From 1024 px: **three cards of figures for the current epoch**, then Reading Pulse (where the data comes from, the ₳ 500 rule, how live arrival behaves). The column is kept in view while the feed scrolls. **Changed by Darlington on 3 December 2026**, after the first decision of "no Activity in numbers": "add some useful panes above the current one here with two or 3 metrics cards about pulse data that is sticky on scroll like we have on other pages". Section 3.1 | The figures give the feed a scale: how much has happened this epoch, and of what kind |
 | 7 | What "at the top" means | The reader has not scrolled past the first entry. With the page header and filters still on screen the feed is live | On a phone the first entry starts below the first screen; otherwise the feed would open held |
@@ -89,7 +89,7 @@ Everything that decides what is shown is in the address; nothing is restored fro
 1. The last Show chip that is on cannot be turned off, as on the Timeline.
 2. `type` or `action` shows votes only (proposal 8). `drep` narrows all three kinds; a group of small delegations then counts and lists only that DRep's.
 3. Changing any filter removes `at`, returns to the top and announces "Filters changed. Showing the newest matching events."
-4. The field for one DRep or one action takes a name, a DRep ID or an action ID and offers matches; a value that matches nothing changes nothing and says so. Where its suggestions come from is **(check: builder)**.
+4. The field for one DRep or one action takes a name, a DRep ID or an action ID and offers matches; a value that matches nothing changes nothing and says so. Suggestions use `GET dreps?s=…` and `GET proposals?query=…`; #548 adds action-title matching and a nullable title label (section 9).
 5. An unknown value of `category`, `type`, `drep` or `action` is ignored. A malformed `at` opens the top.
 6. No results: a sunken panel, "No activity matches these filters", one sentence and Clear all filters. The filters stay in the address.
 
@@ -147,16 +147,20 @@ Everything that decides what is shown is in the address; nothing is restored fro
 
 Long content, from the fixture (the "Newly delegated" amount of about four billion ada is a stress value for width, not a likely epoch): a DRep name of 124 characters wraps to two lines and is cut; a DRep with no name reads "No name provided" and the ID; a nine-digit ada amount wraps under the stake address; an action title of 163 characters is cut at three lines below 768 px and two from there.
 
-## 9. What the API does not offer yet
+## 9. API handoff built in #548
 
-| Need | Today | Until then |
+The API extension follows Darlington's 3 December 2026 decisions; the UI still ships in the build tickets below. See the [complete API contract](../site-wide-activity.md#pulse-extension-548), including indexed-read and cold epoch-count costs.
+
+| Need | Built contract | Consumer |
 | --- | --- | --- |
-| Filter by kind, action type, DRep and action | `GET misc/activity` takes none of them | The filters cannot ship. [#548](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/548), item 1. Darlington, 3 December 2026: "lets update and exiting build ticket or close the gaps with new ones" |
-| Suggestions for the DRep or action field | Not known | #548, item 5 |
-| The members of a group of small delegations, and the number of DReps | The group returns `count` and `day` only | #548, item 4; without them the entry has no Show all |
-| A count for an epoch | Not returned | #548, item 2 |
-| The epoch figures: votes with Yes, No and Abstained, delegations with the number of DReps and the ada, notes with the number of DReps | No route returns them; the Timeline's figures are for one DRep | [UI Build 3.20, #554](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/554); without it the cards cannot ship |
-| The epoch's dates for the heading, and an epoch on every item | The page returns `chainEpoch`; a group of small delegations has a null epoch | #548, items 2 and 3 |
+| Kind, action type, DRep and action filters | Both `misc/activity` routes accept `category=va,d,n`, `type`, `drep`, `action`. Type/action intersect the kind selection and return votes only. Filters bind cursors and cache keys | #549 normalizes unknown browser URL values before calling the strict API, which returns 400 for unknown kind/type |
+| DRep/action suggestions | Existing `dreps?s=…` supports name/ID/hex; `proposals?query=…` now also searches titles and returns a nullable trusted `title`, capped at 20 | #549 uses canonical IDs and falls back to the ID as label |
+| Small-delegation summary and members | Group `count`, `day`, exact total `amountAda`, optional distinct `drepCount`; members page via `misc/activity/groups/:day` with `limit`, `cursor`, `drep`, `minDelegationAda` | #550 opens the list in place and retains the feed filters. Inline members are deliberately omitted because busy days are unbounded |
+| Whole-epoch count and UTC dates | Optional `epochs` array with `epoch`, `start` (inclusive), `end` (exclusive), `count`, for each epoch represented by page items or changed groups, including head updates. Group counts once | #451 updates the heading from each returned summary rather than incrementing by raw member count |
+| An epoch on every item | Notes derive one from creation time; a group takes its earliest member's epoch and stable position; indexed delegation epochs have an event-time fallback | #451 groups without an unknown-epoch bucket; response schemas continue to accept older payloads |
+| The epoch figures: votes with Yes, No and Abstained, delegations with the number of DReps and the ada, notes with the number of DReps | Not part of #548; no route returns them yet, and the Timeline's figures are for one DRep | [UI Build 3.20, #554](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/554); without it the cards cannot ship |
+
+Closed summaries cache for 60 seconds; current epoch totals are fresh on each uncached/head request. The existing first-page cache is 15 seconds. Dates use the backend's configured five-day epoch anchor; no provider-tip epoch is inferred. Eight operator indexes in the existing activity script must be installed before rollout.
 
 ### 9.1 Build tickets, in the order they are done
 

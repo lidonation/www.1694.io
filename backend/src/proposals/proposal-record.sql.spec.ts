@@ -81,6 +81,67 @@ describe.skipIf(!url)(
         await admin.destroy();
       }
     });
+    it('suggests actions by title as well as canonical ID and transaction hash', async () => {
+      for (const query of ['Source title', id, hash]) {
+        const matches = await service.getProposalByQuery(query);
+        expect(matches.map((item) => item.id)).toContain(id);
+        expect(matches.find((item) => item.id === id)?.title).toBe(
+          'Source title',
+        );
+      }
+      expect(await service.getProposalByQuery("absent' OR 1=1 --")).toEqual([]);
+    });
+    it('suggests only titles the API would show and treats LIKE wildcards literally', async () => {
+      const spoofed = 'gov_action1spoofed';
+      const valued = 'gov_action1valued';
+      await db.getRepository(Proposal).save([
+        {
+          id: spoofed,
+          txHash: 'c'.repeat(64),
+          certIndex: 0,
+          governanceType: 'info_action',
+          factsVersion: 1,
+        },
+        {
+          id: valued,
+          txHash: 'd'.repeat(64),
+          certIndex: 0,
+          governanceType: 'info_action',
+          factsVersion: 1,
+        },
+      ]);
+      await db.getRepository(ProposalMetadata).save([
+        {
+          proposalId: spoofed,
+          version: 'v1',
+          anchorCheck: 'mismatch',
+          jsonMetadata: { body: { title: 'Forged label' } },
+        },
+        {
+          proposalId: valued,
+          version: 'v1',
+          anchorCheck: 'match',
+          jsonMetadata: { body: { title: { '@value': 'Typed label' } } },
+        },
+      ]);
+      try {
+        expect(await service.getProposalByQuery('Forged')).toEqual([]);
+        expect(
+          (await service.getProposalByQuery('Typed label')).map((item) => [
+            item.id,
+            item.title,
+          ]),
+        ).toEqual([[valued, 'Typed label']]);
+        expect(await service.getProposalByQuery('@value')).toEqual([]);
+        expect(await service.getProposalByQuery('gov_action1indexe_')).toEqual(
+          [],
+        );
+        expect(await service.getProposalByQuery('%')).toEqual([]);
+      } finally {
+        await db.getRepository(ProposalMetadata).delete([spoofed, valued]);
+        await db.getRepository(Proposal).delete([spoofed, valued]);
+      }
+    });
     it('CIP-129 and transaction reference return the same canonical ID and every exact recipient', async () => {
       const action = await service.getProposalById(`${hash}#9`);
       expect(action).toEqual(await service.getProposalById(id));

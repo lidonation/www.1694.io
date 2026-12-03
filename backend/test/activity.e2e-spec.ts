@@ -23,6 +23,7 @@ import { ActivityController } from '../src/activity/activity.controller';
 import {
   activityPageSchema,
   activityQuerySchema,
+  activityScope,
 } from '../src/activity/activity.schemas';
 import {
   encodeActivityCursor,
@@ -54,10 +55,14 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
     items.map((i) => `${i.kind}:${i.id}`);
   /** Feed SQL only: the shared 60-second freshness reader may refresh between calls. */
   const feedCalls = (spy: { mock: { calls: unknown[][] } }) =>
-    spy.mock.calls.filter(([sql]) => sql !== VOTE_FRESHNESS_SQL) as [
-      string,
-      unknown[],
-    ][];
+    spy.mock.calls.filter(
+      ([sql]) =>
+        sql !== VOTE_FRESHNESS_SQL &&
+        !(
+          typeof sql === 'string' &&
+          sql.startsWith('/* activity epoch summaries */')
+        ),
+    ) as [string, unknown[]][];
   const makeService = () =>
     new ActivityService(source, new ConfigService(), {
       getLatestBlock: vi.fn().mockResolvedValue({ epoch: 650 }),
@@ -117,6 +122,263 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
     await source?.destroy();
   });
 
+  it('filters kinds, action type, DRep and action, including scoped head and groups', async () => {
+    expect(ids((await feed({ category: 'n' })).items)).toEqual(['note:1']);
+    expect(ids((await feed({ category: 'va' })).items)).toEqual([
+      'vote:1',
+      'vote:2',
+    ]);
+    expect(ids((await feed({ action: 'action1' })).items)).toEqual([
+      'vote:1',
+      'vote:2',
+    ]);
+    await source.query("UPDATE proposals SET governance_type='info_action'");
+    expect(
+      ids((await feed({ type: 'info_action', drep: 'drep2' })).items),
+    ).toEqual(['vote:2']);
+    expect((await feed({ category: 'n', type: 'info_action' })).items).toEqual(
+      [],
+    );
+    const view = { drep: 'drep1', groupSmallDelegations: 'true' };
+    const page = await feed(view);
+    expect(
+      page.items.every(
+        (i) => i.drep?.id === 'drep1' || i.kind === 'delegation_group',
+      ),
+    ).toBe(true);
+    expect(page.items.find((i) => i.kind === 'delegation_group')).toMatchObject(
+      { count: 1, drepCount: 1, amountAda: '499.990000', epoch: 650 },
+    );
+    await source.query(
+      `INSERT INTO drep_timeline_event VALUES (10,'delegation','2026-11-25T10:01:00Z',650,'drep2','stake10','{"total_stake":"1000000"}')`,
+    );
+    expect((await head(page.headCursor, view)).updatedGroups).toEqual([]);
+    await source.query(
+      `INSERT INTO drep_timeline_event VALUES (11,'delegation','2026-11-25T10:02:00Z',650,'drep1','stake11','{"total_stake":"1000000"}')`,
+    );
+    const update = await head(page.headCursor, view);
+    expect(update.count).toBe(0);
+    expect(update.updatedGroups[0]).toMatchObject({
+      count: 2,
+      drepCount: 1,
+      amountAda: '500.990000',
+    });
+    const current = await feed({ category: 'n', limit: '1' });
+    await request(app.getHttpServer() as Server)
+      .get('/misc/activity')
+      .query({ cursor: current.items[0].cursor, category: 'va' })
+      .expect(400);
+    for (const route of ['/misc/activity', '/misc/activity/head'])
+      await request(app.getHttpServer() as Server)
+        .get(route)
+        .query({ category: 'bad', cursor: page.headCursor })
+        .expect(400);
+  });
+  it('returns exact whole-epoch counts and dates, including notes and changed groups', async () => {
+    const page = await feed({ limit: '1' });
+    const all = await feed({ limit: '100' });
+    for (const entry of page.epochs ?? []) {
+      expect(entry.count).toBe(
+        all.items.filter((i) => i.epoch === entry.epoch).length,
+      );
+      expect(
+        new Date(entry.end).getTime() - new Date(entry.start).getTime(),
+      ).toBe(432000000);
+    }
+    expect(page.epochs).toHaveLength(1);
+    expect(all.items.every((i) => i.epoch !== null)).toBe(true);
+    expect(all.epochs?.find((e) => e.epoch === 650)?.count).toBe(3);
+    const grouped = await feed({ groupSmallDelegations: 'true' });
+    expect(
+      grouped.items.find((i) => i.kind === 'delegation_group'),
+    ).toHaveProperty('epoch', 650);
+    const epoch = grouped.epochs.find((e) => e.epoch === 650);
+    await source.query(
+      `INSERT INTO drep_timeline_event VALUES (10,'delegation','2026-11-25T10:01:00Z',650,'drep2','stake10','{"total_stake":"1000000"}')`,
+    );
+    const update = await head(grouped.headCursor, {
+      groupSmallDelegations: 'true',
+    });
+    expect(update.epochs.find((e) => e.epoch === 650)?.count).toBe(epoch.count);
+  });
+  it('pages a small-delegation day in place with scope-bound member cursors', async () => {
+    const response = await request(app.getHttpServer() as Server)
+      .get('/misc/activity/groups/2026-11-25')
+      .query({ limit: 1 })
+      .expect(200);
+    expect((response.body as { items: unknown[] }).items[0]).toMatchObject({
+      kind: 'delegation',
+      id: '2',
+      drep: { id: 'drep1' },
+      amountAda: '499.990000',
+      stakeAddress: 'stake2',
+    });
+    expect(
+      (response.body as { nextCursor: string | null }).nextCursor,
+    ).toBeNull();
+    await request(app.getHttpServer() as Server)
+      .get('/misc/activity/groups/2026-02-30')
+      .expect(400);
+    await request(app.getHttpServer() as Server)
+      .get('/misc/activity/groups/2026-11-25')
+      .query({ drep: 'drep2' })
+      .expect(200)
+      .expect((r) =>
+        expect((r.body as { items: unknown[] }).items).toEqual([]),
+      );
+  });
+  it('assigns a boundary-day group to its earliest member and counts it once', async () => {
+    await source.query(`TRUNCATE proposal_votes,note,drep_timeline_event;
+      INSERT INTO drep_timeline_event VALUES
+      (1,'delegation','2026-11-25T00:00:00Z',650,'drep1','stake1','{"total_stake":"1000000"}'),
+      (2,'delegation','2026-11-25T23:59:59Z',651,'drep2','stake2','{"total_stake":"2000000"}'),
+      (3,'delegation','2026-11-25T23:59:59Z',651,'drep2','stake3','{"total_stake":"500000000"}');`);
+    const grouped = await feed({ groupSmallDelegations: 'true' });
+    expect(
+      grouped.items.find((i) => i.kind === 'delegation_group'),
+    ).toMatchObject({
+      epoch: 650,
+      count: 2,
+      drepCount: 2,
+      amountAda: '3.000000',
+    });
+    expect(grouped.epochs.map((e) => [e.epoch, e.count])).toEqual([
+      [651, 1],
+      [650, 1],
+    ]);
+    const scoped = await feed({ groupSmallDelegations: 'true', drep: 'drep2' });
+    expect(
+      scoped.items.find((i) => i.kind === 'delegation_group'),
+    ).toMatchObject({ epoch: 651, count: 1, drepCount: 1 });
+    expect(scoped.epochs.map((e) => [e.epoch, e.count])).toEqual([[651, 2]]);
+  });
+  it('bounds member payloads and binds their cursor to the day, DRep and minimum', async () => {
+    await source.query(
+      `INSERT INTO drep_timeline_event SELECT n,'delegation','2026-11-25T11:00:00Z'::timestamptz,650,'drep2','stake'||n,'{"total_stake":"1000000"}'::jsonb FROM generate_series(10,215) n`,
+    );
+    const read = async (input: Record<string, unknown> = {}) =>
+      (
+        await request(app.getHttpServer() as Server)
+          .get('/misc/activity/groups/2026-11-25')
+          .query(input)
+          .expect(200)
+      ).body as { items: ActivityPage['items']; nextCursor: string | null };
+    const collected: string[] = [];
+    let page = await read({ limit: '1000' });
+    expect(page.items).toHaveLength(100);
+    const cursor = page.nextCursor;
+    while (true) {
+      collected.push(...ids(page.items));
+      if (!page.nextCursor) break;
+      page = await read({ cursor: page.nextCursor });
+    }
+    expect(collected).toHaveLength(207);
+    expect(new Set(collected).size).toBe(207);
+    for (const input of [{ drep: 'drep1' }, { minDelegationAda: '1' }])
+      await request(app.getHttpServer() as Server)
+        .get('/misc/activity/groups/2026-11-25')
+        .query({ ...input, cursor })
+        .expect(400);
+    await request(app.getHttpServer() as Server)
+      .get('/misc/activity/groups/2026-11-24')
+      .query({ cursor })
+      .expect(400);
+    const filtered = await read({ drep: 'drep1', minDelegationAda: '1' });
+    expect(ids(filtered.items)).toEqual(['delegation:2']);
+  });
+  it('refreshes current epoch totals for a new head row but not a group-only update', async () => {
+    const view = { drep: 'drep1', groupSmallDelegations: 'true' };
+    const initial = await feed(view);
+    await source.query(
+      `INSERT INTO drep_timeline_event VALUES (10,'delegation','2026-11-25T10:01:00Z',650,'drep1','stake10','{"total_stake":"500000000"}')`,
+    );
+    const update = await head(initial.headCursor, view);
+    expect(update.count).toBe(1);
+    expect(update.epochs.find((e) => e.epoch === 650)?.count).toBe(
+      initial.epochs.find((e) => e.epoch === 650).count + 1,
+    );
+    await source.query(
+      `INSERT INTO drep_timeline_event VALUES (11,'delegation','2026-11-25T10:02:00Z',650,'drep1','stake11','{"total_stake":"1000000"}')`,
+    );
+    const groupUpdate = await head(update.headCursor, view);
+    expect(groupUpdate.count).toBe(0);
+    expect(groupUpdate.epochs).toEqual(update.epochs);
+  });
+  it('walks every filtered page, anchor and head without gaps in raw and grouped views', async () => {
+    await source.query(`UPDATE proposals SET governance_type='info_action';
+      INSERT INTO proposal_votes (id,proposal_id,voter,voter_role,vote,block_time)
+        SELECT n,'action1','drep'||(n%2+1),'drep','yes','2026-11-25T09:00:00Z'::timestamptz+n*interval '1 second' FROM generate_series(20,35) n;`);
+    for (const grouped of ['true', 'false'])
+      for (const filters of [
+        { category: 'va' },
+        { category: 'n' },
+        { category: 'd' },
+        { category: 'n,va' },
+        { type: 'info_action' },
+        { drep: 'drep1' },
+        { action: 'action1' },
+        {
+          type: 'info_action',
+          action: 'action1',
+          drep: 'drep1',
+          category: 'va',
+        },
+      ]) {
+        const view = { ...filters, groupSmallDelegations: grouped };
+        const all = await feed({ ...view, limit: '100' });
+        let page = await feed({ ...view, limit: '2' });
+        const walked = [...page.items];
+        while (page.nextCursor) {
+          page = await feed({ ...view, limit: '2', cursor: page.nextCursor });
+          walked.push(...page.items);
+        }
+        expect(walked).toEqual(all.items);
+        const reverse = [...page.items];
+        while (page.prevCursor) {
+          page = await feed({
+            ...view,
+            limit: '2',
+            cursor: page.prevCursor,
+            loadDirection: 'newer',
+          });
+          reverse.unshift(...page.items);
+        }
+        expect(reverse).toEqual(all.items);
+        for (let i = 0; i < all.items.length; i++) {
+          expect(
+            (await feed({ ...view, limit: '2', at: all.items[i].cursor }))
+              .items,
+          ).toEqual(all.items.slice(i, i + 2));
+        }
+        if (all.items.length) {
+          let updates = await head(
+            all.items.at(-1).kind === 'delegation_group'
+              ? encodeActivityCursor(
+                  { time: all.items.at(-1).time, kind: 'delegation', id: '0' },
+                  'head:' + activityScope(q(view)),
+                )
+              : all.items.at(-1).cursor,
+            { ...view, limit: '2' },
+          );
+          const arrivals = [...updates.items];
+          for (let step = 0; step < all.items.length + 2; step++) {
+            if (!updates.headCursor) break;
+            const next = await head(updates.headCursor, {
+              ...view,
+              limit: '2',
+            });
+            if (next.headCursor === updates.headCursor) break;
+            updates = next;
+            arrivals.unshift(...updates.items);
+          }
+          expect(new Set(ids(arrivals)).size).toBe(arrivals.length);
+        }
+        for (const epoch of all.epochs ?? [])
+          expect(epoch.count).toBe(
+            all.items.filter((i) => i.epoch === epoch.epoch).length,
+          );
+      }
+  }, 60_000);
   it('returns public mixed events, exact microseconds, names and canonical payloads', async () => {
     const page = await feed();
     expect(ids(page.items)).toEqual([
@@ -343,7 +605,7 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
     const first = await feed();
     first.items.length = 0;
     expect((await feed()).items).toHaveLength(6);
-    expect(spy).toHaveBeenCalledTimes(1);
+    expect(feedCalls(spy)).toHaveLength(1);
     expect(ids((await feed({ loadDirection: 'newer' })).items)).toEqual([
       'vote:1',
       'vote:2',
@@ -353,17 +615,63 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
       'delegation:3',
     ]);
     await feed({ minDelegationAda: '500' });
-    expect(spy).toHaveBeenCalledTimes(2);
+    expect(feedCalls(spy)).toHaveLength(2);
     await head(first.headCursor);
-    expect(spy).toHaveBeenCalledTimes(3);
+    expect(feedCalls(spy)).toHaveLength(3);
     clock.mockReturnValue(16000);
     await feed();
-    expect(spy).toHaveBeenCalledTimes(4);
+    expect(feedCalls(spy)).toHaveLength(4);
     clock.mockReturnValue(32000);
     const burst = await Promise.all([feed(), feed(), feed()]);
-    expect(spy).toHaveBeenCalledTimes(5);
+    expect(feedCalls(spy)).toHaveLength(5);
     burst[0].items.length = 0;
     expect(burst[1].items).toHaveLength(6);
+  });
+  it('batches epoch totals, caches only closed epochs and refreshes after backfill TTL', async () => {
+    const config = new ConfigService({
+      CARDANO_EPOCH_ANCHOR_MS: String(
+        Date.parse('2026-11-25T00:00:00Z') - 640 * 432000000,
+      ),
+    });
+    service = new ActivityService(source, config, {
+      getLatestBlock: vi.fn().mockResolvedValue({ epoch: 650 }),
+    } as unknown as BlockfrostService);
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(0);
+    const spy = vi.spyOn(source, 'query');
+    const summaries = () =>
+      spy.mock.calls.filter(([sql]) =>
+        sql.startsWith('/* activity epoch summaries */'),
+      );
+    const initial = await feed();
+    expect(summaries()).toHaveLength(1);
+    expect(summaries()[0][1]?.[12]).toHaveLength(2);
+    initial.epochs.find((epoch) => epoch.epoch === 640).count = -1;
+    const anchored = await feed({ at: initial.items[0].cursor, limit: '1' });
+    expect(anchored.epochs[0].count).toBe(3);
+    expect(summaries()).toHaveLength(1);
+    await source.query(
+      `INSERT INTO note VALUES (6,1,'Backfill','text','everyone','2026-11-25T10:00:01Z',now(),null)`,
+    );
+    clock.mockReturnValue(60_001);
+    const refreshed = await feed({ at: initial.items[0].cursor, limit: '1' });
+    expect(refreshed.epochs[0].count).toBe(4);
+    expect(summaries()).toHaveLength(2);
+  });
+  it('shares one in-flight current-epoch total between concurrent readers of a view', async () => {
+    const spy = vi.spyOn(source, 'query');
+    const summaries = () =>
+      spy.mock.calls.filter(([sql]) =>
+        sql.startsWith('/* activity epoch summaries */'),
+      );
+    const top = await feed({ limit: '1' });
+    const before = summaries().length;
+    const pages = await Promise.all(
+      [1, 2, 3].map(() => feed({ at: top.items[0].cursor, limit: '1' })),
+    );
+    expect(summaries().length - before).toBe(1);
+    expect(pages[1].epochs).toEqual(pages[0].epochs);
+    pages[0].epochs[0].count = -1;
+    expect(pages[2].epochs[0].count).not.toBe(-1);
   });
   it('creates idempotent concurrent partial head-query indexes and reverses them', async () => {
     const run = async (file: string) => {
@@ -379,7 +687,7 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
     const indexes: unknown = await source.query(
       `SELECT indexname FROM pg_indexes WHERE schemaname LIKE 'pg_temp_%' AND indexname LIKE 'idx_activity_%'`,
     );
-    expect(indexes).toHaveLength(3);
+    expect(indexes).toHaveLength(8);
     await run('activity-indexes-down.sql');
     expect(
       await source.query(
@@ -525,10 +833,18 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
   }, 60_000);
   it('keeps cursor pages off historical rows with the rollout indexes', async () => {
     await source.query(`
+      INSERT INTO note SELECT n,1,'N'||n,'text','everyone','2020-01-01T00:00:00Z'::timestamptz+n*interval '1 second',now(),null FROM generate_series(1000,20999) n;
+      CREATE INDEX idx_activity_notes_plan ON note("createdAt" DESC,id DESC) WHERE visibility='everyone' AND "deletedAt" IS NULL;
+      CREATE INDEX idx_activity_notes_drep_plan ON note("drepId","createdAt" DESC,id DESC) WHERE visibility='everyone' AND "deletedAt" IS NULL;
+      ANALYZE note;
       INSERT INTO proposal_votes (id,proposal_id,voter,voter_role,vote,block_time) SELECT n,'action1','drep1','drep','abstain','2020-01-01T00:00:00Z'::timestamptz+n*interval '1 second' FROM generate_series(1000,20999) n;
       INSERT INTO drep_timeline_event SELECT n,'delegation','2020-01-01T00:00:00Z'::timestamptz+n*interval '10 minutes',650,'drep1','stake'||n,jsonb_build_object('total_stake',(n%3*400000000)::text) FROM generate_series(1000,20999) n;
       CREATE INDEX idx_activity_votes_test ON proposal_votes (block_time DESC,id DESC) WHERE voter_role='drep' AND block_time IS NOT NULL;
       CREATE INDEX idx_activity_delegations_test ON drep_timeline_event (timestamp DESC,id DESC) WHERE event_type='delegation' AND drep_id IS NOT NULL;
+      CREATE INDEX idx_activity_votes_drep_plan ON proposal_votes(voter,block_time DESC,id DESC) WHERE voter_role='drep' AND block_time IS NOT NULL;
+      CREATE INDEX idx_activity_votes_action_plan ON proposal_votes(proposal_id,block_time DESC,id DESC) WHERE voter_role='drep' AND block_time IS NOT NULL;
+      CREATE INDEX idx_activity_events_drep_plan ON drep_timeline_event(drep_id,timestamp DESC,id DESC) WHERE event_type='delegation' AND drep_id IS NOT NULL;
+      UPDATE proposals SET governance_type='info_action';
       ANALYZE proposal_votes; ANALYZE drep_timeline_event;
     `);
     interface PlanNode {
@@ -539,9 +855,29 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
       'Rows Removed by Filter'?: number;
       Plans?: PlanNode[];
     }
-    for (const view of [{}, { groupSmallDelegations: 'true' }]) {
+    const views = ['false', 'true'].flatMap((groupSmallDelegations) =>
+      [
+        {},
+        { category: 'va' },
+        { category: 'd' },
+        { category: 'n' },
+        { type: 'info_action' },
+        { drep: 'drep1' },
+        { action: 'action1' },
+        {
+          category: 'va',
+          type: 'info_action',
+          drep: 'drep1',
+          action: 'action1',
+        },
+        { drep: 'absent' },
+        { action: 'absent' },
+        { type: 'new_constitution' },
+      ].map((filters) => ({ ...filters, groupSmallDelegations })),
+    );
+    for (const [viewIndex, view] of views.entries()) {
       const page = await feed({ ...view, limit: '100' });
-      const middle = page.items[50].cursor;
+      const middle = page.items[Math.floor(page.items.length / 2)]?.cursor;
       for (const limit of ['7', '100'])
         for (const input of [
           {},
@@ -561,14 +897,15 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
             mkdirSync(process.env.ACTIVITY_PLAN_OUTPUT_DIR, {
               recursive: true,
             });
-            const mode = 'groupSmallDelegations' in view ? 'grouped' : 'raw';
+            const mode =
+              view.groupSmallDelegations === 'true' ? 'grouped' : 'raw';
             let direction = 'first';
             if ('cursor' in input) direction = input.loadDirection ?? 'older';
             if ('at' in input) direction = 'at';
             writeFileSync(
               resolve(
                 process.env.ACTIVITY_PLAN_OUTPUT_DIR,
-                `limit-${limit}-${mode}-${direction}.json`,
+                `view-${viewIndex}-limit-${limit}-${mode}-${direction}.json`,
               ),
               JSON.stringify(plan, null, 2),
             );
@@ -577,7 +914,8 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
           const walk = (node: PlanNode) => {
             if (
               node['Relation Name'] === 'proposal_votes' ||
-              node['Relation Name'] === 'drep_timeline_event'
+              node['Relation Name'] === 'drep_timeline_event' ||
+              node['Relation Name'] === 'note'
             ) {
               expect(node['Node Type']).toMatch(/Index|Bitmap Heap/);
               touched +=
@@ -588,11 +926,11 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
           };
           walk(plan[0]['QUERY PLAN'][0].Plan);
           // The original seven-row budget scales with limit; grouped pages read whole UTC days.
-          expect(touched).toBeGreaterThan(0);
+          if (page.items.length) expect(touched).toBeGreaterThan(0);
           expect(touched).toBeLessThan((4000 * Number(limit)) / 7);
         }
     }
-  });
+  }, 180_000);
   it('validates and clamps over HTTP and rejects cursors from another view', async () => {
     const http = () => request(app.getHttpServer() as Server);
     await http().get('/misc/activity?limit=7&cursor=').expect(200);

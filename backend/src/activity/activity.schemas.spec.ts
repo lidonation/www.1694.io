@@ -3,6 +3,8 @@ import {
   activityQuerySchema,
   activityHeadSchema,
   activityPageSchema,
+  activityScope,
+  activityGroupDaySchema,
 } from './activity.schemas';
 import { encodeActivityCursor, decodeActivityCursor } from './activity.cursor';
 
@@ -120,4 +122,59 @@ describe('activity response contract', () => {
         activityPageSchema.safeParse({ ...page, chainEpoch }).success,
       ).toBe(false);
   });
+});
+
+describe('Pulse filter scope', () => {
+  it('parses all filters and normalizes category order and repetitions', () => {
+    const parse = (input: unknown) => activityQuerySchema.parse(input);
+    const filtered = parse({
+      category: 'n,va,n',
+      type: 'info_action',
+      drep: 'drep1',
+      action: 'action1',
+    });
+    expect(filtered).toMatchObject({
+      category: ['n', 'va'],
+      type: 'info_action',
+      drep: 'drep1',
+      action: 'action1',
+    });
+    expect(activityScope(filtered)).toBe(
+      activityScope(
+        parse({
+          category: 'va,n',
+          type: 'info_action',
+          drep: 'drep1',
+          action: 'action1',
+        }),
+      ),
+    );
+    expect(activityScope(parse({ category: 'va,d,n' }))).toBe(
+      activityScope(parse({})),
+    );
+    for (const input of [
+      { category: 'wat' },
+      { category: '' },
+      { type: 'wat' },
+      { drep: '' },
+      { action: ['a', 'b'] },
+    ])
+      expect(activityQuerySchema.safeParse(input).success).toBe(false);
+    const token = encodeActivityCursor(
+      { time: '1', kind: 'vote', id: '1' },
+      activityScope(filtered),
+    );
+    expect(() =>
+      decodeActivityCursor(token, activityScope(parse({}))),
+    ).toThrow();
+  });
+});
+
+describe('Pulse group day validation', () => {
+  it.each(['0000-01-01', '2026-02-29', '2026-02-30', '2026-1-01', 'garbage'])(
+    'rejects invalid date %s',
+    (day) => expect(activityGroupDaySchema.safeParse(day).success).toBe(false),
+  );
+  it('accepts leap days', () =>
+    expect(activityGroupDaySchema.parse('2028-02-29')).toBe('2028-02-29'));
 });
