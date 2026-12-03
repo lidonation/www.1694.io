@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { CONFIGURED_NETWORK } from '@/constants/urls';
 import { getTranslations } from 'next-intl/server';
 import type { Locale } from '@/constants/locales';
@@ -9,10 +10,12 @@ import {
 import { metaDescription, publicOrigin } from '@/lib/publicMetadata';
 import { governanceActionPath } from '@/lib/governanceActionRoute';
 import { GovernanceActionError } from '@/components/governance/GovernanceActionError';
+import { DeferredWhoVotedCard } from '@/components/governance/WhoVotedCard';
 import {
   actionFrameLabels,
   actionFrameMetadata,
   actionPathSegment,
+  loadWhoVoted,
 } from '@/lib/governanceActionPage';
 
 type Props = { params: Promise<{ locale: Locale; id: string }> };
@@ -35,6 +38,8 @@ export default async function Page({ params }: Props) {
   const { locale, id } = await params;
   const record = await loadActionDetail(locale, id);
   if (!record) return <GovernanceActionError status={503} />;
+  // Not awaited: the card streams in, so the votes reads never delay the page.
+  const voters = loadWhoVoted(record);
   const labels = await actionFrameLabels(locale);
   return (
     <GovernanceActionDetail
@@ -42,6 +47,11 @@ export default async function Page({ params }: Props) {
       network={CONFIGURED_NETWORK}
       labels={labels}
       copyUrl={`${publicOrigin()}/${locale}${governanceActionPath}/${record.id}`}
+      whoVoted={
+        <Suspense>
+          <DeferredWhoVotedCard actionId={record.id} read={voters} />
+        </Suspense>
+      }
     />
   );
 }

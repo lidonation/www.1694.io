@@ -743,6 +743,22 @@ State content and metadata are server rendered, including in the resolved HTML
 stream before React hydrates. Do not treat an indexer's read time as a source's
 publication date. English copy is here; other languages belong to #425.
 
+### Who voted card (#422)
+
+The action page server-renders the card from `GET /proposals/:id/votes`: the
+five largest DReps and pools by voting power and every committee member (one
+read per voting body that votes on the type; no DReps in the bootstrap phase).
+The chosen body is the card's own state, not part of the address; "View all"
+opens the votes page with `?body=`, left out for the action's default body as
+in the votes page's canonical address. The card streams in under a Suspense
+boundary, so a slow votes read never holds back the rest of the page. The vote badge, voter table and body switch
+(`VoteBadge`, `ActionVoterTable`, `VotingBodySwitch`) are shared with the votes
+page. `pnpm test:governance-action-routes` (after `pnpm build` with
+`NEXT_PUBLIC_BASE_URL_API=http://127.0.0.1:19460`) runs
+`whoVoted.cy.ts` against the loopback fixture at 375 and 1280 px in both
+themes, with axe including contrast. English copy is here; other languages
+belong to #425.
+
 ### DReps analytics verification
 
 The production route is `/en/analytics/dreps`. Its fixture is

@@ -1,5 +1,6 @@
 # Project Roadmap
 
+- **Who voted card (#422)**: The action page's card with one tab per voting body that votes (a select button below 768 px), the five largest DReps and pools by voting power and every committee member, copyable IDs, vote badges and "View all" to the votes page on the chosen body, implemented for review with local unit and production-fixture browser checks. The vote badge, voter table and body switch are shared with the votes page (#423); placing the card under Votes in the two-column frame follows #419; other languages remain #425. No deployment.
 - **Cycle figures (#380)**: Data-driven charts, raw-HTML tables, narrow-card month rows, mobile disclosure and DAO round source comparisons implemented for release review. Missing Intersect enacted-step evidence and live/native/design acceptance remain explicit limits; no deployment. See [consumer contract](implementation/380-cycle-figures.md).
 
 - **On chain action list (#417)**: Server-rendered facts, URL-backed search/type/status/sort, shared table/cards and full-ID copy, and crawlable ten-row paging implemented for release review. Detailed recovery/stale states remain #418 and other languages #425; no deployment. See [delivery record](implementation/417-on-chain-list.md).

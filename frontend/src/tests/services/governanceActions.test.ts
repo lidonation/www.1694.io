@@ -18,7 +18,7 @@ const record = () => ({
   id: id(),
   title: '<title>',
   type: 'info',
-  votes: { votingBodies: ['drep', 'spo', 'committee'] },
+  votes: { votingBodies: ['drep', 'spo', 'committee'], bootstrapPhase: false },
 });
 function stub(data: unknown, status = 200) {
   const fetchMock = vi
@@ -56,7 +56,11 @@ test('preserves not-found versus service, bad response and wrong-record failures
   for (const data of [
     {},
     { ...record(), id: canonicalGovernanceActionId('cd'.repeat(32)) },
-    { ...record(), votes: { votingBodies: ['unknown'] } },
+    {
+      ...record(),
+      votes: { votingBodies: ['unknown'], bootstrapPhase: false },
+    },
+    { ...record(), votes: { votingBodies: ['drep'] } },
   ]) {
     stub(data);
     expect((await getGovernanceAction(id())).kind).toBe('unavailable');
@@ -102,14 +106,22 @@ test('calls list and votes APIs with shared state and bounded page size, validat
     await getGovernanceActionVotes(
       id(),
       parseActionVotesParams({ body: 'pools', vote: 'yes' }).state,
-      signal,
+      { signal },
     ),
   ).toEqual({ kind: 'ok', data: votes });
   const [voteUrl, options] = votesFetch.mock.calls[0];
   expect(voteUrl.pathname).toBe(`/api/proposals/${id()}/votes`);
   expect(voteUrl.searchParams.get('body')).toBe('pools');
   expect(voteUrl.searchParams.get('vote')).toBe('yes');
+  expect(voteUrl.searchParams.get('pageSize')).toBe('10');
   expect(options.signal.aborted).toBe(false);
+  const wide = stub(votes);
+  await getGovernanceActionVotes(id(), parseActionVotesParams({}).state, {
+    pageSize: 100,
+  });
+  const wideUrl = wide.mock.calls[0][0] as URL;
+  expect(wideUrl.searchParams.get('body')).toBe('dreps');
+  expect(wideUrl.searchParams.get('pageSize')).toBe('100');
   stub({ data: [] });
   expect(
     (await getGovernanceActions(parseActionListParams({}).state)).kind,

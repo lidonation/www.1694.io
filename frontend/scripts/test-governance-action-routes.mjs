@@ -11,6 +11,7 @@ try {
     specs: [
       'cypress/e2e/GovernanceActions/routes.cy.ts',
       'cypress/e2e/GovernanceActions/action.cy.ts',
+      'cypress/e2e/GovernanceActions/whoVoted.cy.ts',
       'cypress/e2e/Proposals/routes.cy.ts',
     ],
   });

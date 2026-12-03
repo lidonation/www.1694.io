@@ -54,6 +54,7 @@ export const governanceActionFrameRecord = z.object({
   type: z.enum(actionTypes).nullable(),
   votes: z.object({
     votingBodies: z.array(z.enum(['drep', 'spo', 'committee'])),
+    bootstrapPhase: z.boolean().nullable(),
   }),
 });
 const vote = z.enum(['yes', 'no', 'abstain']);
@@ -100,5 +101,6 @@ export type GovernanceActionFrameRecord = z.infer<
 export type GovernanceActionVotesPage = z.infer<
   typeof governanceActionVotesPage
 >;
+export type GovernanceActionVote = GovernanceActionVotesPage['items'][number];
 export type ActionRead<T> =
   { kind: 'ok'; data: T } | { kind: 'not-found' } | { kind: 'unavailable' };

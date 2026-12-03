@@ -2,7 +2,7 @@ import fixture from '../../../cypress/fixtures/governance-action-route.json';
 import { governanceActionDetailRecord } from '@/services/requests/governanceActionDetail.contract';
 import { getGovernanceActionDetail } from '@/services/requests/governanceActions';
 import en from '../../../messages/en.json';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { createTranslator, NextIntlClientProvider } from 'next-intl';
 import { afterEach, expect, test, vi } from 'vitest';
 import { locales, type Locale } from '@/constants/locales';
@@ -18,11 +18,15 @@ import * as list from '@/app/[locale]/cardano-governance-actions/page';
 import * as action from '@/app/(public-actions)/[locale]/cardano-governance-actions/[id]/page';
 import * as votes from '@/app/[locale]/cardano-governance-actions/[id]/votes/page';
 import * as status from '@/app/[locale]/governance-action-status/page';
-import { getGovernanceAction } from '@/services/requests/governanceActions';
+import {
+  getGovernanceAction,
+  getGovernanceActionVotes,
+} from '@/services/requests/governanceActions';
 vi.mock('@/services/requests/governanceActions', () => ({
   getGovernanceAction: vi.fn(),
   getGovernanceActionDetail: vi.fn(),
   getGovernanceActions: vi.fn().mockResolvedValue({ kind: 'unavailable' }),
+  getGovernanceActionVotes: vi.fn().mockResolvedValue({ kind: 'unavailable' }),
 }));
 vi.mock('next-intl/server', () => ({
   getTranslations: async (
@@ -60,7 +64,10 @@ const record = {
   title:
     'A very long published action title about the future of Cardano & governance',
   type: 'info' as const,
-  votes: { votingBodies: ['spo' as const, 'committee' as const] },
+  votes: {
+    votingBodies: ['spo' as const, 'committee' as const],
+    bootstrapPhase: false,
+  },
 };
 test('body defaults follow eligibility in DReps, pools, committee order, never response order', () => {
   expect(defaultActionBody(record)).toBe('pools');
@@ -73,6 +80,12 @@ test('body defaults follow eligibility in DReps, pools, committee order, never r
       votes: { votingBodies: ['committee', 'drep', 'spo'] },
     }),
   ).toBe('dreps');
+  expect(
+    defaultActionBody({
+      ...record,
+      votes: { votingBodies: ['drep', 'committee'], bootstrapPhase: true },
+    }),
+  ).toBe('committee');
 });
 for (const locale of locales.variants)
   test(`${locale}: titles, canonical state, noindex and one list heading replace ComingLater`, async () => {
@@ -220,6 +233,26 @@ test('record and votes frames derive titles and body-default canonicals from the
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
     record.title,
   );
+  expect(
+    await screen.findByRole('heading', {
+      level: 3,
+      name: 'We could not load the votes',
+    }),
+  ).toBeInTheDocument();
+  // Who voted sits under Votes in the main column.
+  const main = document.querySelector('[data-action-main]')!;
+  expect(
+    [...main.querySelectorAll('h2')].map((heading) => heading.textContent),
+  ).toEqual(expect.arrayContaining(['Votes', 'Who voted']));
+  const headings = [...main.querySelectorAll('h2')].map(
+    (heading) => heading.textContent,
+  );
+  expect(headings.indexOf('Who voted')).toBe(headings.indexOf('Votes') + 1);
+  expect(
+    vi
+      .mocked(getGovernanceActionVotes)
+      .mock.calls.map(([, state]) => state.body),
+  ).toEqual(['dreps', 'pools', 'committee']);
   unmount();
   render(
     <NextIntlClientProvider locale="en" messages={messages}>
@@ -229,6 +262,37 @@ test('record and votes frames derive titles and body-default canonicals from the
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
     'Who voted',
   );
+});
+test('a pending votes read does not hold back the action page; the card streams in', async () => {
+  vi.mocked(getGovernanceActionDetail).mockResolvedValue({
+    kind: 'ok',
+    data: governanceActionDetailRecord.parse(fixture.record),
+  });
+  let settle!: (read: { kind: 'unavailable' }) => void;
+  const pending = new Promise<{ kind: 'unavailable' }>(
+    (resolve) => (settle = resolve),
+  );
+  vi.mocked(getGovernanceActionVotes).mockImplementation(() => pending);
+  const params = Promise.resolve({ locale: 'en' as const, id });
+  render(
+    <NextIntlClientProvider
+      locale="en"
+      messages={await getLocaleMessages('en')}
+    >
+      {await action.default({ params })}
+    </NextIntlClientProvider>,
+  );
+  expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
+  expect(
+    screen.queryByRole('heading', { level: 2, name: 'Who voted' }),
+  ).toBeNull();
+  await act(async () => settle({ kind: 'unavailable' }));
+  expect(
+    await screen.findByRole('heading', { level: 2, name: 'Who voted' }),
+  ).toBeInTheDocument();
+  vi.mocked(getGovernanceActionVotes).mockResolvedValue({
+    kind: 'unavailable',
+  });
 });
 test('client route misses are not a successful empty action shell', async () => {
   vi.mocked(getGovernanceAction).mockResolvedValue({ kind: 'not-found' });
