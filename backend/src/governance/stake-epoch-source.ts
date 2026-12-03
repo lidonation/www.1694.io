@@ -189,12 +189,17 @@ async function readEpochs(
   return values;
 }
 
+/** Snapshot-backed tallies stay off until the producer is signed off for this deployment. */
+export function stakeTalliesEnabled(): boolean {
+  return process.env.GOVERNANCE_STAKE_TALLIES_ENABLED === 'true';
+}
+
 /** Shared DRep/SPO read: one query for each batch of missing distinct epochs, never per action. */
 export async function loadStakeEpochs(
   db: DataSource,
   requested: number[],
 ): Promise<Map<number, StakeEpochDistributions>> {
-  if (process.env.GOVERNANCE_STAKE_TALLIES_ENABLED !== 'true') return new Map();
+  if (!stakeTalliesEnabled()) return new Map();
   const epochs = [
     ...new Set(requested.filter((e) => Number.isSafeInteger(e) && e >= 0)),
   ];

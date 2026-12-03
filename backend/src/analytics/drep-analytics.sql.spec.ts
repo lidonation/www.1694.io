@@ -16,6 +16,7 @@ import type { Metrics } from 'src/common/types';
 import type { DRepAnalytics } from './drep-analytics.types';
 import { DRepAnalyticsService } from './drep-analytics.service';
 import { AnalyticsController } from './analytics.controller';
+import { VotingBodiesAnalyticsService } from './voting-bodies-analytics.service';
 import { AnalyticsService } from './analytics.service';
 
 const url =
@@ -85,7 +86,11 @@ describe.skipIf(!url)('DRep analytics with PostgreSQL', () => {
     } as unknown as DataSource;
     const config = new ConfigService({ CARDANO_NETWORK: 'preview' });
     analytics = new DRepAnalyticsService(local, chain, config);
-    controller = new AnalyticsController(analytics, {} as AnalyticsService);
+    controller = new AnalyticsController(
+      analytics,
+      {} as AnalyticsService,
+      {} as VotingBodiesAnalyticsService,
+    );
     directory = new MiscellaneousService(
       local,
       chain,
@@ -102,6 +107,7 @@ describe.skipIf(!url)('DRep analytics with PostgreSQL', () => {
     const module = await Test.createTestingModule({
       controllers: [AnalyticsController, MiscellaneousController],
       providers: [
+        { provide: VotingBodiesAnalyticsService, useValue: {} },
         { provide: DRepAnalyticsService, useValue: analytics },
         { provide: AnalyticsService, useValue: {} },
         { provide: MiscellaneousService, useValue: directory },

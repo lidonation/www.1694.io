@@ -25,6 +25,7 @@ import {
   sumEnactedWithdrawals,
 } from '../miscellaneous/governance-outlook';
 import { AnalyticsController } from './analytics.controller';
+import { VotingBodiesAnalyticsService } from './voting-bodies-analytics.service';
 import { AnalyticsService } from './analytics.service';
 import { DRepAnalyticsService } from './drep-analytics.service';
 
@@ -68,6 +69,7 @@ describe.skipIf(!url)('Treasury analytics PostgreSQL and HTTP', () => {
     const module = await Test.createTestingModule({
       controllers: [AnalyticsController],
       providers: [
+        { provide: VotingBodiesAnalyticsService, useValue: {} },
         AnalyticsService,
         { provide: DRepAnalyticsService, useValue: {} },
         { provide: getDataSourceToken(), useValue: source },

@@ -8,6 +8,13 @@ const MAX_EPOCH = 2_147_483_647;
 
 function epoch(value: unknown, name: string): number | undefined {
   if (value === undefined) return undefined;
+  if (
+    typeof value === 'number' &&
+    Number.isSafeInteger(value) &&
+    value >= 0 &&
+    value <= MAX_EPOCH
+  )
+    return value;
   if (typeof value === 'string' && /^\d{1,10}$/.test(value)) {
     const n = Number(value);
     if (n <= MAX_EPOCH) return n;
