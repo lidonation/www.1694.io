@@ -23,13 +23,24 @@ const anchorText = (
   END END`;
 export const TITLE_SQL = anchorText('title');
 export const ABSTRACT_SQL = anchorText('abstract');
-export const STATUS_SQL = `CASE
-      WHEN p.enacted_epoch IS NOT NULL THEN 'enacted'
-      WHEN p.ratified_epoch IS NOT NULL THEN 'ratified'
-      WHEN p.expired_epoch IS NOT NULL THEN 'expired'
-      WHEN p.dropped_epoch IS NOT NULL THEN 'dropped'
-      WHEN p.expiration_epoch < $1::integer THEN 'expired'
+/** Static SQL fragments only; historical reads mask lifecycle events after the epoch. */
+export function governanceActionStatusSql(
+  at: string,
+  historical = false,
+): string {
+  const occurred = (column: string) =>
+    historical
+      ? `p.${column} IS NOT NULL AND p.${column} <= ${at}`
+      : `p.${column} IS NOT NULL`;
+  return `CASE
+      WHEN ${occurred('enacted_epoch')} THEN 'enacted'
+      WHEN ${occurred('ratified_epoch')} THEN 'ratified'
+      WHEN ${occurred('expired_epoch')} THEN 'expired'
+      WHEN ${occurred('dropped_epoch')} THEN 'dropped'
+      WHEN p.expiration_epoch < ${at} THEN 'expired'
       ELSE 'voting' END`;
+}
+export const STATUS_SQL = governanceActionStatusSql('$1::integer');
 export const TYPE_SQL = `CASE p.governance_type ${Object.entries(
   governanceActionTypes,
 )

@@ -18,6 +18,8 @@ changes.
 
 ### Added
 
+- Serve governance action Analytics totals, epoch/type series, historical outcomes, voting, timing medians and exact deposit pots with independent source freshness (#485).
+
 - Complete governance action treasury, provenance, anchor verification/recovery and full identity cards with source-aware figures and explorer preferences (#420).
 
 - Add source-dated whole-cycle charts, exact HTML tables, narrow-card monthly rows, mobile disclosure and DAO round comparisons, reusing summary bars and source figures (#380). Live design/source acceptance remains separate.

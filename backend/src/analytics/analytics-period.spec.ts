@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { analyticsPeriod } from './analytics-period';
+import { analyticsPeriod, clampedPeriod } from './analytics-period';
 
 describe('analytics period', () => {
   it('defaults to 73 inclusive epochs, clamps future ends and allows queries before records exist', () => {
@@ -27,5 +27,29 @@ describe('analytics period', () => {
     ['101', '120'],
   ])('rejects an invalid or reversed range (%j, %j)', (from, to) => {
     expect(() => analyticsPeriod(from, to, 100)).toThrow();
+  });
+  it('clamps a validated query to the horizon with the shared default', () => {
+    expect(clampedPeriod({}, 671)).toEqual({
+      from: 599,
+      to: 671,
+      requestedTo: null,
+      clamped: false,
+    });
+    expect(clampedPeriod({ from: 600, to: 900 }, 671)).toEqual({
+      from: 600,
+      to: 671,
+      requestedTo: 900,
+      clamped: true,
+    });
+    expect(clampedPeriod({ to: 10 }, 671)).toMatchObject({ from: 0, to: 10 });
+    expect(() => clampedPeriod({ from: 700 }, 671)).toThrow(
+      'after last epoch after clamping',
+    );
+    expect(clampedPeriod({ from: 0, to: 9999 }, 10000)).toMatchObject({
+      to: 9999,
+    });
+    expect(() => clampedPeriod({ from: 0, to: 9999 }, 10000, 4096)).toThrow(
+      '4096 epochs',
+    );
   });
 });

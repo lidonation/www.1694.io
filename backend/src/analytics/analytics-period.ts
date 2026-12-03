@@ -24,6 +24,34 @@ function epoch(value: unknown, name: string): number | undefined {
   );
 }
 
+/**
+ * Clamps an already-validated query to the horizon and applies the default
+ * period. Shared by the Treasury and governance action endpoints.
+ */
+export function clampedPeriod(
+  query: { from?: number; to?: number },
+  horizon: number,
+  maxEpochs?: number,
+): { from: number; to: number; requestedTo: number | null; clamped: boolean } {
+  const to = Math.min(query.to ?? horizon, horizon);
+  const from = query.from ?? Math.max(0, to - DEFAULT_PERIOD_EPOCHS + 1);
+  if (from > to)
+    throw new BadRequestException({
+      code: 'invalid_period',
+      message: 'First epoch must not be after last epoch after clamping',
+    });
+  if (maxEpochs !== undefined && to - from >= maxEpochs)
+    throw new BadRequestException(
+      `A period cannot exceed ${maxEpochs} epochs.`,
+    );
+  return {
+    from,
+    to,
+    requestedTo: query.to ?? null,
+    clamped: query.to !== undefined && query.to > to,
+  };
+}
+
 export function analyticsPeriod(
   first: unknown,
   last: unknown,

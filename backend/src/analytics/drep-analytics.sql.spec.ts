@@ -15,6 +15,7 @@ import { MiscellaneousController } from 'src/miscellaneous/miscellaneous.control
 import type { Metrics } from 'src/common/types';
 import type { DRepAnalytics } from './drep-analytics.types';
 import { DRepAnalyticsService } from './drep-analytics.service';
+import { GovernanceActionAnalyticsService } from './governance-action-analytics.service';
 import { AnalyticsController } from './analytics.controller';
 import { VotingBodiesAnalyticsService } from './voting-bodies-analytics.service';
 import { AnalyticsService } from './analytics.service';
@@ -88,6 +89,7 @@ describe.skipIf(!url)('DRep analytics with PostgreSQL', () => {
     analytics = new DRepAnalyticsService(local, chain, config);
     controller = new AnalyticsController(
       analytics,
+      {} as GovernanceActionAnalyticsService,
       {} as AnalyticsService,
       {} as VotingBodiesAnalyticsService,
     );
@@ -107,6 +109,7 @@ describe.skipIf(!url)('DRep analytics with PostgreSQL', () => {
     const module = await Test.createTestingModule({
       controllers: [AnalyticsController, MiscellaneousController],
       providers: [
+        { provide: GovernanceActionAnalyticsService, useValue: {} },
         { provide: VotingBodiesAnalyticsService, useValue: {} },
         { provide: DRepAnalyticsService, useValue: analytics },
         { provide: AnalyticsService, useValue: {} },
