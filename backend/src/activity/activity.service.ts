@@ -18,6 +18,8 @@ import {
   ACTIVITY_CACHE_MS,
   ACTIVITY_CACHE_ENTRIES,
   ACTIVITY_EPOCH_DURATION_MS,
+  ACTIVITY_EPOCH_CACHE_MS,
+  ACTIVITY_EPOCH_CACHE_ENTRIES,
 } from './activity.types';
 import type {
   ActivityItem,
@@ -26,6 +28,29 @@ import type {
   ActivityEpoch,
   ActivityGroupPage,
 } from './activity.types';
+
+interface CacheEntry<T> {
+  expires: number;
+  value: T;
+}
+/** Bounded TTL cache write: drop expired entries, then the oldest when full. */
+function storeBounded<T>(
+  cache: Map<string, CacheEntry<T>>,
+  key: string,
+  value: T,
+  ttl: number,
+  max: number,
+) {
+  const now = Date.now();
+  for (const [id, entry] of cache) if (entry.expires <= now) cache.delete(id);
+  if (cache.size >= max) {
+    for (const oldest of cache.keys()) {
+      cache.delete(oldest);
+      break;
+    }
+  }
+  cache.set(key, { expires: now + ttl, value });
+}
 
 interface QueryResult {
   items: Omit<ActivityItem, 'cursor'>[];
@@ -47,9 +72,11 @@ export class ActivityService {
   >();
   /** Concurrent first-page misses share one query instead of each reading the database. */
   private readonly pending = new Map<string, Promise<ActivityPage>>();
-  private readonly epochCache = new Map<
+  private readonly epochCache = new Map<string, CacheEntry<ActivityEpoch>>();
+  /** Concurrent readers of one view share a count, so live arrivals cost one query. */
+  private readonly pendingEpochs = new Map<
     string,
-    { expires: number; value: ActivityEpoch }
+    Promise<{ epoch: number; count: string }[]>
   >();
   constructor(
     @InjectDataSource('default') private readonly source: DataSource,
@@ -96,18 +123,13 @@ export class ActivityService {
 
   private remember(cacheKey: string, page: ActivityPage) {
     if ((this.cache.get(cacheKey)?.expires ?? 0) > Date.now()) return;
-    for (const [id, entry] of this.cache)
-      if (entry.expires <= Date.now()) this.cache.delete(id);
-    if (this.cache.size >= ACTIVITY_CACHE_ENTRIES) {
-      for (const oldest of this.cache.keys()) {
-        this.cache.delete(oldest);
-        break;
-      }
-    }
-    this.cache.set(cacheKey, {
-      expires: Date.now() + ACTIVITY_CACHE_MS,
-      value: structuredClone(page),
-    });
+    storeBounded(
+      this.cache,
+      cacheKey,
+      structuredClone(page),
+      ACTIVITY_CACHE_MS,
+      ACTIVITY_CACHE_ENTRIES,
+    );
   }
 
   private async load(
@@ -214,58 +236,53 @@ export class ActivityService {
     parameters: unknown[],
     chainEpoch: number | null,
   ): Promise<ActivityEpoch[]> {
+    const anchor = Number(parameters[0]);
     const current = Math.floor(
-      (Date.now() - Number(parameters[0])) / ACTIVITY_EPOCH_DURATION_MS,
+      (Date.now() - anchor) / ACTIVITY_EPOCH_DURATION_MS,
     );
     const closed = (epoch: number) => epoch < (chainEpoch ?? current);
-    const missing = epochs.filter(
-      (epoch) =>
-        !closed(epoch) ||
-        (this.epochCache.get(`${scope}:${epoch}`)?.expires ?? 0) <= Date.now(),
-    );
-    const fresh = new Map<number, ActivityEpoch>();
+    const summaries = new Map<number, ActivityEpoch>();
+    const missing: number[] = [];
     for (const epoch of epochs) {
       const cached = this.epochCache.get(`${scope}:${epoch}`);
-      if (cached) fresh.set(epoch, cached.value);
+      if (closed(epoch) && cached && cached.expires > Date.now())
+        summaries.set(epoch, cached.value);
+      else missing.push(epoch);
     }
     if (missing.length) {
-      const rows = await this.source.query<{ epoch: number; count: string }[]>(
-        activityEpochCountSql(this.source),
-        [...parameters, missing],
-      );
-      for (const row of rows) {
-        const start =
-          Number(parameters[0]) + row.epoch * ACTIVITY_EPOCH_DURATION_MS;
-        const value = {
+      missing.sort((a, b) => a - b);
+      const key = `${scope}:${missing.join(',')}`;
+      const load =
+        this.pendingEpochs.get(key) ??
+        this.source
+          .query<{ epoch: number; count: string }[]>(
+            activityEpochCountSql(this.source),
+            [...parameters, missing],
+          )
+          .finally(() => this.pendingEpochs.delete(key));
+      this.pendingEpochs.set(key, load);
+      for (const row of await load) {
+        const start = anchor + row.epoch * ACTIVITY_EPOCH_DURATION_MS;
+        const value: ActivityEpoch = {
           epoch: row.epoch,
           start: new Date(start).toISOString(),
           end: new Date(start + ACTIVITY_EPOCH_DURATION_MS).toISOString(),
           count: Number(row.count),
         };
-        fresh.set(row.epoch, value);
-        if (closed(row.epoch)) {
-          for (const [id, entry] of this.epochCache)
-            if (entry.expires <= Date.now()) this.epochCache.delete(id);
-          if (this.epochCache.size >= 256) {
-            for (const oldest of this.epochCache.keys()) {
-              this.epochCache.delete(oldest);
-              break;
-            }
-          }
-          this.epochCache.set(`${scope}:${row.epoch}`, {
-            expires: Date.now() + 60_000,
+        summaries.set(row.epoch, value);
+        if (closed(row.epoch))
+          storeBounded(
+            this.epochCache,
+            `${scope}:${row.epoch}`,
             value,
-          });
-        }
+            ACTIVITY_EPOCH_CACHE_MS,
+            ACTIVITY_EPOCH_CACHE_ENTRIES,
+          );
       }
     }
-    return epochs
-      .sort((a, b) => b - a)
-      .map((epoch) =>
-        structuredClone(
-          fresh.get(epoch) ?? this.epochCache.get(`${scope}:${epoch}`).value,
-        ),
-      );
+    return [...summaries.values()]
+      .sort((a, b) => b.epoch - a.epoch)
+      .map((summary) => structuredClone(summary));
   }
 
   async getGroupMembers(

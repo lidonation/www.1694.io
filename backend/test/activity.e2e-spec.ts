@@ -657,6 +657,22 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
     expect(refreshed.epochs[0].count).toBe(4);
     expect(summaries()).toHaveLength(2);
   });
+  it('shares one in-flight current-epoch total between concurrent readers of a view', async () => {
+    const spy = vi.spyOn(source, 'query');
+    const summaries = () =>
+      spy.mock.calls.filter(([sql]) =>
+        sql.startsWith('/* activity epoch summaries */'),
+      );
+    const top = await feed({ limit: '1' });
+    const before = summaries().length;
+    const pages = await Promise.all(
+      [1, 2, 3].map(() => feed({ at: top.items[0].cursor, limit: '1' })),
+    );
+    expect(summaries().length - before).toBe(1);
+    expect(pages[1].epochs).toEqual(pages[0].epochs);
+    pages[0].epochs[0].count = -1;
+    expect(pages[2].epochs[0].count).not.toBe(-1);
+  });
   it('creates idempotent concurrent partial head-query indexes and reverses them', async () => {
     const run = async (file: string) => {
       const sql = readFileSync(resolve('scripts', file), 'utf8');
