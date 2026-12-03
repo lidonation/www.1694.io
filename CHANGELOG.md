@@ -12,6 +12,7 @@ changes.
 
 ### Fixed
 
+- Preserve browser Back/Forward for deliberate proposal Group and Cycle selections while keeping URL normalization and discovery edits as replacements (#376).
 - Include the shared proposal catalogue in the frontend Docker builder so proposal contract tests pass the production TypeScript check.
 
 ### Added

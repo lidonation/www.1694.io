@@ -22,6 +22,10 @@ function setup() {
     group: catalogue.groups[0],
     cycle: catalogue.cycles[0],
   });
+  cy.intercept('GET', '**/funding-groups/*/cycles/*/summary', {
+    statusCode: 503,
+    body: {},
+  });
   cy.intercept(
     { method: 'GET', pathname: '/actions-proposals/freshness' },
     { final: true, stale: false, readAt: '2026-11-19' },
@@ -63,7 +67,7 @@ describe('#370 cycle list API integration', () => {
       cy.visit('/en/cardano-governance-proposals');
       cy.wait('@list');
       cy.contains('is closed and its record is final.').should('be.visible');
-      cy.get('article').should('have.length', 2);
+      cy.get('[data-slot=proposal-cards] article').should('have.length', 2);
       cy.contains('Milestone payments').should('be.visible');
       cy.location('search')
         .should('include', 'group=intersect')
@@ -133,6 +137,6 @@ describe('#370 cycle list API integration', () => {
     cy.contains('Proposal source unavailable', { timeout: 20000 }).should(
       'be.visible',
     );
-    cy.get('article').should('not.exist');
+    cy.get('[data-slot=proposal-cards] article').should('not.exist');
   });
 });
