@@ -39,6 +39,5 @@
     "spo": "Stake pools",
     "committee": "Constitutional committee"
   },
-  "openView": "Open on {destination}",
-  "openViewName": "Open on {destination}, opens in a new tab"
+  "openView": "Open on {destination}"
 }

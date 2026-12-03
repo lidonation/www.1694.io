@@ -6,6 +6,17 @@ import { useExternalLinks } from '@/hooks/useExternalLinks';
 import type { ExplorerKind, Handoff, LinkId } from '@/lib/external/types';
 import { Link } from './Link';
 
+/** The accessible name of a link to a handoff: external ones say they open a new tab. */
+export function useExternalLinkName() {
+  const t = useTranslations('ui');
+  return (label: string, handoff: Handoff) => {
+    if (!handoff.external) return label;
+    if (label.includes(handoff.destination))
+      return `${label}, ${t('opensInNewTab')}`;
+    return t('externalLinkName', { label, destination: handoff.destination });
+  };
+}
+
 export function ExternalLink({
   handoff,
   label,
@@ -17,13 +28,7 @@ export function ExternalLink({
   children?: ReactNode;
   arrow?: boolean;
 }) {
-  const t = useTranslations('ui');
-  let name = label;
-  if (handoff.external) {
-    name = t('externalLinkName', { label, destination: handoff.destination });
-    if (label.includes(handoff.destination))
-      name = `${label}, ${t('opensInNewTab')}`;
-  }
+  const name = useExternalLinkName()(label, handoff);
   return (
     <Link
       href={handoff.href}

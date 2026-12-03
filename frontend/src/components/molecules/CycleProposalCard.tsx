@@ -1,6 +1,4 @@
 'use client';
-
-import { useTranslations } from 'next-intl';
 import { useId, type ReactNode } from 'react';
 import { headerDestinations } from '@/components/layout/header.types';
 import { Link as ChainIcon, Unlink } from 'lucide-react';
@@ -15,7 +13,11 @@ import type {
   ProposalCardContext,
   CardPoll,
 } from '@/services/requests/getActionsProposals';
-import { ExternalLink, ExplorerLink } from '@/components/ui/ExternalLink';
+import {
+  ExternalLink,
+  ExplorerLink,
+  GovernanceLinks,
+} from '@/components/ui/ExternalLink';
 import { useExternalLinks } from '@/hooks/useExternalLinks';
 import { Link } from '@/components/ui/Link';
 import { Badge } from '@/components/ui/Badge';
@@ -92,8 +94,6 @@ function OnChainLine({
   context: ProposalCardContext;
 }) {
   const t = useProposalCardTranslations();
-  const ui = useTranslations('ui');
-  const reference = useTranslations('governanceReference');
   const { governance } = useExternalLinks();
   const action = proposal.action;
   let content: ReactNode;
@@ -114,26 +114,14 @@ function OnChainLine({
             size={16}
             className="shrink-0"
           />
-          {handoff ? (
-            <>
-              {!handoff.external && <span>{label}</span>}
-              <ExternalLink
-                handoff={handoff}
-                arrow
-                label={
-                  handoff.external
-                    ? label
-                    : reference('withContext', {
-                        label: ui('viewInternalAction'),
-                        context: reference('titleUnavailable'),
-                      })
-                }
-              >
-                {handoff.external ? label : ui('viewInternalAction')}
-              </ExternalLink>
-            </>
+          {handoff?.external ? (
+            <ExternalLink handoff={handoff} label={label} />
           ) : (
             <span>{label}</span>
+          )}
+          {/* The summary carries no action title, so the shared link names it unavailable. */}
+          {handoff && !handoff.external && (
+            <GovernanceLinks id={action.id} single />
           )}
         </span>
         <p>

@@ -8,6 +8,7 @@ import { DateValue } from '@/components/formatting/Values';
 import english from '../../../messages/governance-action-detail.en.json';
 import { useFeatureTranslations } from '@/hooks/useFeatureTranslations';
 import { useExternalLinks } from '@/hooks/useExternalLinks';
+import { useExternalLinkName } from '@/components/ui/ExternalLink';
 import { handleCopyText } from '@/lib/utils';
 import { longDateValue } from '@/lib/valueFormatters';
 import type { GovernanceActionDetailRecord } from '@/services/requests/governanceActionDetail.contract';
@@ -50,6 +51,7 @@ export function GovernanceActionDetail({
   const locale = useLocale();
   const { governance } = useExternalLinks();
   const headLinks = governance(record.id, { currentActionId: record.id });
+  const linkName = useExternalLinkName();
   const [copyResult, setCopyResult] = useState('');
   const interactive = useSyncExternalStore(
     subscribeHydration,
@@ -113,9 +115,10 @@ export function GovernanceActionDetail({
               href={handoff.href}
               external={handoff.external}
               variant="secondary"
-              aria-label={t('openViewName', {
-                destination: handoff.destination,
-              })}
+              aria-label={linkName(
+                t('openView', { destination: handoff.destination }),
+                handoff,
+              )}
             >
               {t('openView', { destination: handoff.destination })}
             </Button>
