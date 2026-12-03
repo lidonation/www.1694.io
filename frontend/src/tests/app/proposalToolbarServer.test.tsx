@@ -38,6 +38,9 @@ test.each([1, 2, 3])(
       doc.querySelectorAll('[data-slot=proposal-cards] article'),
     ).toHaveLength(fixture.data.length);
     expect(
+      doc.querySelectorAll('[data-cycle-summary-grid] article'),
+    ).toHaveLength(4);
+    expect(
       doc.querySelector('[data-slot=proposal-toolbar] ~ h2.sr-only')
         ?.textContent,
     ).toBe('Proposals');
@@ -98,4 +101,7 @@ test('a failed server source renders an honest error before JavaScript, with no 
   expect(
     doc.querySelectorAll('[data-slot=proposal-cards] article'),
   ).toHaveLength(0);
+  expect(
+    doc.querySelectorAll('[data-cycle-summary-grid] [data-skeleton]'),
+  ).toHaveLength(4);
 });

@@ -153,3 +153,20 @@ test('date-only cells omit the epoch when a separate Epoch column carries it', (
     new Date(when).toISOString(),
   );
 });
+
+test('a calendar date is exposed without an invented midnight time', () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date('2026-12-03T14:02:00Z'));
+  const { container } = render(
+    <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+      <DateValue hideEpoch value="2026-11-19" />
+    </NextIntlClientProvider>,
+  );
+  expect(container.querySelector('time')).toHaveAttribute(
+    'datetime',
+    '2026-11-19',
+  );
+  const exact = screen.getByRole('img');
+  expect(exact).toHaveAccessibleName('Thursday, November 19, 2026');
+  expect(exact.getAttribute('title')).not.toMatch(/00:00|UTC/);
+});
