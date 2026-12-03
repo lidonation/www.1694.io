@@ -5,6 +5,7 @@ import { routing } from '@/i18n/routing';
 import { localeRedirectScript } from '@/i18n/redirect';
 import { isBarePagePath } from '@/i18n/bareRoutes';
 import english from '../messages/en.json';
+import { proposalDetailRouteResponse } from '@/lib/proposalDetailRoute';
 import { profileRouteResponse } from '@/lib/profileRoute';
 import { drepSiblingRoutes } from '@/lib/profileTabs';
 import {
@@ -111,6 +112,11 @@ export default async function proxy(request) {
     },
   );
   if (actionResponse) return actionResponse;
+  const proposalResponse = await proposalDetailRouteResponse(
+    new URL(request.url),
+    { lookup: isDocumentRequest(request), head: request.method === 'HEAD' },
+  );
+  if (proposalResponse) return proposalResponse;
   if (legacyProposalPath.test(pathname)) {
     const destination = new URL(request.url);
     destination.pathname = pathname.replace(

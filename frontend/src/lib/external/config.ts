@@ -14,8 +14,10 @@ export const externalConfig: {
     home: string;
     registerDrep: string;
     discussion: string;
+    budgetDiscussion: string;
     action: string;
   };
+  catalystExplorerSearch: string;
   adastatActionPath: string;
   govtool: Record<Network, string>;
   explorers: Record<Explorer, ExplorerConfig>;
@@ -28,8 +30,10 @@ export const externalConfig: {
     home: '/',
     registerDrep: '/register_drep',
     discussion: '/proposal_discussion',
+    budgetDiscussion: '/budget_discussion/',
     action: '/governance_actions/',
   },
+  catalystExplorerSearch: 'https://www.lidonation.com/en/catalyst-explorer',
   adastatActionPath: '/governances/',
   govtool: {
     mainnet: 'https://gov.tools',

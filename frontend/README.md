@@ -695,6 +695,17 @@ browser-controlled. Notes messages live in the six canonical catalogs under `not
 Drafts are not human approval; community review for #354 happens in Weblate. The production fixture runner includes reload/discard
 and 401/same-wallet recovery checks, without a real wallet or deployed service.
 
+### Off-chain proposal detail (#383)
+
+The server-loaded `/cardano-governance-proposals/:id` frame and its public-data,
+status, source-content and named widget-slot contracts are documented in
+[the implementation notes](../docs/implementation/383-offchain-proposal-page.md).
+`pnpm test:proposal-detail-browser` runs a self-owned loopback API/production
+browser fixture after building with
+`NEXT_PUBLIC_BASE_URL_API=http://127.0.0.1:19583 NEXT_PUBLIC_NETWORK_ID=0`.
+No deployed API, wallet or private account is needed. The companion development
+fixture covers long-content reflow and named states in both themes.
+
 ### On chain list states
 
 `pnpm test:action-states-browser` serves the production build against a
