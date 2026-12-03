@@ -1,11 +1,18 @@
-import { describe, test, expect, vi } from 'vitest';
+import { renderUi } from '../components/ui/helpers';
+import { afterEach, describe, test, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import ProposalDetailPage from '@/app/[locale]/cardano-governance-proposals/[id]/page';
 import { useGetActionProposalQuery } from '@/hooks/useGetActionProposalQuery';
 import { useGetActionProposalPollQuery } from '@/hooks/useGetActionProposalPollQuery';
 
-vi.mock('next/navigation', () => ({
-  useParams: () => ({ id: '20', locale: 'en' }),
+const route = vi.hoisted(() => ({ id: '20' }));
+afterEach(() => {
+  route.id = '20';
+});
+vi.mock('next/navigation', async (original) => ({
+  ...(await original()),
+  useParams: () => ({ id: route.id, locale: 'en' }),
+  usePathname: () => '/en/cardano-governance-proposals/record',
 }));
 
 vi.mock('@/hooks/useGetActionProposalQuery', () => ({
@@ -128,4 +135,30 @@ describe('proposal detail error states', () => {
     expect(screen.getByTestId('proposal-comments')).toBeInTheDocument();
     expect(screen.queryByTestId('voting-section')).not.toBeInTheDocument();
   });
+});
+
+test('source-backed chain route preserves its ID and does not request a numeric poll', () => {
+  route.id = 'a'.repeat(64) + '#0';
+  const missing = { availability: 'not imported', reason: 'No fixture amount' };
+  useGetActionProposalQuery.mockReturnValue({
+    actionProposal: {
+      record: {
+        title: 'Source title',
+        group: { slug: 'intersect', name: 'Intersect' },
+        cycle: { slug: 'round-1', label: 'Round 1' },
+        requested: missing,
+        awarded: missing,
+        paid: missing,
+      },
+    },
+    isActionProposalLoading: false,
+    isActionProposalError: false,
+  });
+  useGetActionProposalPollQuery.mockReturnValue({});
+  renderUi(<ProposalDetailPage />);
+  expect(useGetActionProposalQuery).toHaveBeenLastCalledWith(route.id);
+  expect(useGetActionProposalPollQuery).toHaveBeenLastCalledWith(undefined);
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+    'Source title',
+  );
 });

@@ -6,10 +6,15 @@ const amount = z
   .string()
   .regex(/^\d+(\.\d+)?$/)
   .nullable();
+const share = z
+  .string()
+  .regex(/^\d+(\.\d+)?$/)
+  .refine((value) => Number(value) <= 100)
+  .nullable();
 const side = z.object({
   count: z.number().int().nonnegative(),
   powerAda: amount,
-  sharePercent: amount,
+  sharePercent: share,
   unknownPowerCount: z.number().int().nonnegative(),
 });
 const tally = z.object({
@@ -23,12 +28,13 @@ const tally = z.object({
   no: side,
   responders: z.array(
     z.object({
+      withdrawn: z.boolean().optional(),
       id: z.string(),
       drepId: z.string(),
       vote: z.boolean(),
       createdAt: z.string().nullable(),
       powerAda: amount,
-      sharePercent: amount,
+      sharePercent: share,
     }),
   ),
 });
@@ -37,8 +43,11 @@ export const useProposalPollTally = (proposalId: string | undefined) =>
     queryKey: ['proposalPollTally', proposalId],
     queryFn: async () =>
       tally.parse(
-        (await axiosInstance.get(`/actions-proposals/${proposalId}/poll/tally`))
-          .data,
+        (
+          await axiosInstance.get(
+            `/actions-proposals/${encodeURIComponent(proposalId)}/poll/tally`,
+          )
+        ).data,
       ),
     enabled: !!proposalId,
     staleTime: 0,

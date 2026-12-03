@@ -192,6 +192,24 @@ export class CycleProposalsService {
       corrections: scope.corrections,
       droppedFilters,
       groupName: scope.group.name,
+      cardContext: {
+        groupName: scope.group.name,
+        cycleLabel: scope.cycle?.label ?? null,
+        cycleState: scope.cycle?.state ?? null,
+        mechanism: scope.group.mechanism.kind,
+        hasAwardReports: Boolean(
+          scope.cycle?.proposalList?.rows.some(
+            (row) =>
+              row.kind === 'award' &&
+              row.reportedFigures?.awarded &&
+              'value' in row.reportedFigures.awarded,
+          ),
+        ),
+        programmeRecord:
+          scope.group.mechanism.kind === 'operating-group'
+            ? (scope.group.mechanism.recordedAt[0] ?? null)
+            : null,
+      },
       mandateAction: this.mandates
         ? await this.mandates.read(scope.cycle)
         : null,

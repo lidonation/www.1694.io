@@ -82,6 +82,15 @@ export class ActionsProposalsService {
       throw new ServiceUnavailableException('Cycle list service unavailable.');
     return this.lists.download(query);
   }
+  async findSourceRecord(id: string) {
+    if (!this.records)
+      throw new ServiceUnavailableException(
+        'Proposal record service unavailable.',
+      );
+    const record = await this.records.findOne(id);
+    if (!record) throw new NotFoundException('Proposal record not found.');
+    return { record };
+  }
   async findOne(id: string): Promise<any> {
     const pendingRecord = this.records?.findOne(id) ?? Promise.resolve(null);
     if (ACTION_REFERENCE.test(id)) {
