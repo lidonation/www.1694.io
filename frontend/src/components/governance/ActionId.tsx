@@ -11,10 +11,12 @@ export function ActionId({
   id,
   displayId,
   copiedMessage,
+  copyLabel,
 }: {
   id: string;
   displayId?: string;
   copiedMessage?: string;
+  copyLabel?: string;
 }) {
   const t = useTranslations('governanceReference');
   const [outcome, setOutcome] = useState<'copied' | 'copyFailed' | null>(null);
@@ -50,7 +52,7 @@ export function ActionId({
       </span>
       <IconButton
         icon={outcome === 'copied' ? 'check' : 'copy'}
-        label={t('copyId')}
+        label={copyLabel ?? t('copyId')}
         onClick={() =>
           handleCopyText(
             id,

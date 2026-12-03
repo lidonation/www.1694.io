@@ -17,6 +17,7 @@ export function Tabs({
   value,
   defaultValue,
   onValueChange,
+  listFrom,
 }: TabsProps) {
   return (
     <UiTabs
@@ -27,7 +28,10 @@ export function Tabs({
     >
       <TabsList
         aria-label={label}
-        className="border-border-subtle flex max-w-full gap-7 overflow-x-auto border-b"
+        className={cx(
+          'border-border-subtle max-w-full gap-7 overflow-x-auto border-b',
+          listFrom === 'md' ? 'hidden md:flex' : 'flex',
+        )}
       >
         {tabs.map((tab) => (
           <TabsTab

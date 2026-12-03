@@ -2187,5 +2187,45 @@
     "checkAgain": "Check again",
     "droppedTitle": "Some filters were removed from the address",
     "droppedHelp": "We could not use {values}. The list is shown without those values."
+  },
+  "governanceActionVoters": {
+    "title": "Who voted",
+    "bodyLabel": "Voting body",
+    "body": {
+      "dreps": "DReps",
+      "pools": "Stake pools",
+      "committee": "Constitutional committee"
+    },
+    "bodyCount": "{body} ({count, number})",
+    "largest": "The five largest by voting power.",
+    "everyMember": "Every member of the committee.",
+    "caption": "{body, select, dreps {DReps} pools {Stake pools} other {Committee members}} and how they voted",
+    "columns": {
+      "voter": "Voter",
+      "member": "Member",
+      "vote": "Vote",
+      "power": "Voting power",
+      "voted": "Voted"
+    },
+    "vote": {
+      "yes": "Yes",
+      "no": "No",
+      "abstain": "Abstain",
+      "didNotVote": "Did not vote"
+    },
+    "unnamedPool": "Unnamed pool",
+    "copyId": "Copy the ID of {voter}",
+    "idCopied": "ID copied",
+    "epoch": "Epoch {epoch, number, ::group-off}",
+    "epochUnknown": "epoch unknown",
+    "powerUnknown": "voting power unknown",
+    "viewAll": "{count, plural, one {View the vote} other {View all # votes}}",
+    "noVotes": "No votes have been cast yet.",
+    "noVotesHelp": "When a DRep, a stake pool or a committee member votes, the vote is listed here.",
+    "noBodyVotes": "{body, select, dreps {No DRep has voted yet.} pools {No stake pool has voted yet.} other {No committee member has voted yet.}}",
+    "committeeUnknown": "The members of the committee for this action are not known yet, so their votes cannot be listed.",
+    "unavailable": "We could not load the votes",
+    "unavailableHelp": "The data source did not respond. Nothing is wrong with the votes themselves.",
+    "retry": "Try again"
   }
 }

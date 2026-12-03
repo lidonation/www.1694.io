@@ -4,22 +4,21 @@ import { useTranslations } from 'next-intl';
 import { absentVoteKey, isCountedVote } from '@/lib/governanceReference';
 import { Badge } from '@/components/ui/Badge';
 import type { BadgeMark, StatusKind } from '@/components/ui/feedback.types';
+import { voteBadgeStyles } from './VoteBadge';
 import type {
   GovernanceReference,
   ReferenceStatus,
   ReferenceVote,
 } from '@/lib/governanceReference.types';
 
-// Marks follow the board: a dot for Yes, a square for No. Abstain takes a dash
-// so the three differ by shape as well as colour.
 const votes: Record<ReferenceVote, { kind: StatusKind; mark?: BadgeMark }> = {
-  yes: { kind: 'success' },
-  no: { kind: 'danger' },
-  abstain: { kind: 'neutral', mark: 'dash' },
-  countedAbstain: { kind: 'neutral', mark: 'dash' },
-  countedYes: { kind: 'success' },
-  countedNo: { kind: 'danger' },
-  notVoted: { kind: 'neutral', mark: 'ring' },
+  yes: voteBadgeStyles.yes,
+  no: voteBadgeStyles.no,
+  abstain: voteBadgeStyles.abstain,
+  countedAbstain: voteBadgeStyles.abstain,
+  countedYes: voteBadgeStyles.yes,
+  countedNo: voteBadgeStyles.no,
+  notVoted: voteBadgeStyles.didNotVote,
 };
 
 const statuses: Record<ReferenceStatus, StatusKind> = {

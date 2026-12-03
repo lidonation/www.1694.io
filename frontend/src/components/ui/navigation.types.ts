@@ -15,6 +15,8 @@ export type TabsProps = {
   value?: string;
   defaultValue?: string;
   onValueChange?: (value: string) => void;
+  // Hides the tab list below this width; another control must set `value` there.
+  listFrom?: 'md';
 };
 
 // A level without `href` has no page of its own and renders as plain text.

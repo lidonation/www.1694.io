@@ -4,10 +4,24 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import type { Locale } from '@/constants/locales';
 import type { ActionFrameLabels } from '@/components/governance/GovernanceActionFrame';
-import { getGovernanceAction } from '@/services/requests/governanceActions';
+import {
+  getGovernanceAction,
+  getGovernanceActionVotes,
+} from '@/services/requests/governanceActions';
 import type { GovernanceActionFrameRecord } from '@/services/requests/governanceActions.contract';
 import { canonicalGovernanceActionId } from './governanceActionId';
-import { actionBodies, type ActionVotesState } from './governanceActionParams';
+import {
+  actionVoterBodies,
+  committeePageSize,
+  largestVotersShown,
+  votesCast,
+  type GovernanceActionVoters,
+  type WhoVotedRead,
+} from './actionVoters';
+import {
+  parseActionVotesParams,
+  type ActionVotesState,
+} from './governanceActionParams';
 import { governanceActionPath } from './governanceActionRoute';
 import { publicOrigin } from './publicMetadata';
 
@@ -55,12 +69,7 @@ export async function actionFrameLabels(
 export function defaultActionBody(
   record: GovernanceActionFrameRecord,
 ): ActionVotesState['body'] {
-  const map = { dreps: 'drep', pools: 'spo', committee: 'committee' } as const;
-  return (
-    actionBodies.find((body) =>
-      record.votes.votingBodies.includes(map[body]),
-    ) ?? 'dreps'
-  );
+  return actionVoterBodies(record.votes)[0] ?? 'dreps';
 }
 
 export function actionFrameMetadata(
@@ -76,4 +85,35 @@ export function actionFrameMetadata(
       canonical: `${publicOrigin()}/${locale}${governanceActionPath}${suffix}${query ? `?${query}` : ''}`,
     },
   };
+}
+
+/** The Who voted card: the largest voters of each body, every committee seat. */
+export async function loadWhoVoted(
+  record: Pick<GovernanceActionFrameRecord, 'id' | 'votes'>,
+): Promise<WhoVotedRead> {
+  const bodies = actionVoterBodies(record.votes);
+  const reads = await Promise.all(
+    bodies.map((body) =>
+      getGovernanceActionVotes(
+        record.id,
+        parseActionVotesParams({}, body).state,
+        {
+          pageSize:
+            body === 'committee' ? committeePageSize : largestVotersShown,
+        },
+      ),
+    ),
+  );
+  const voters: GovernanceActionVoters[] = [];
+  for (const [index, read] of reads.entries()) {
+    if (read.kind !== 'ok') return { kind: 'unavailable' };
+    const body = bodies[index];
+    const counts = read.data.counts[body];
+    voters.push({
+      body,
+      cast: counts ? votesCast(counts) : null,
+      rows: read.data.items,
+    });
+  }
+  return { kind: 'ok', bodies: voters };
 }

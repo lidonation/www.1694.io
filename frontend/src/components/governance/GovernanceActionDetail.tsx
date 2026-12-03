@@ -30,6 +30,7 @@ export function GovernanceActionDetail({
   copyUrl,
   identity,
   source,
+  whoVoted,
   network = 'mainnet',
 }: {
   record: GovernanceActionDetailRecord;
@@ -37,6 +38,7 @@ export function GovernanceActionDetail({
   copyUrl: string;
   identity?: ReactNode;
   source?: ReactNode;
+  whoVoted?: ReactNode;
   network?: 'mainnet' | 'preview';
 }) {
   const t = useFeatureTranslations('governanceActionDetail', english);
@@ -142,6 +144,7 @@ export function GovernanceActionDetail({
           )}
           <GovernanceActionSteps record={record} />
           <ActionVotes record={record} />
+          {whoVoted}
         </div>
         <div className="gap-space-6 flex min-w-0 flex-col" data-action-side>
           {identity}
