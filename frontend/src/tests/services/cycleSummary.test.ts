@@ -1,6 +1,8 @@
 import { test, expect } from 'vitest';
 import { parseCycleSummary } from '@/services/cycleSummary.schema';
 import { closed, lump, open } from '@/tests/fixtures/cycleSummary';
+// Captured from Preview deployment 15697 on 3 December 2026, without alteration.
+import previewIntersect from '@/tests/fixtures/cycleSummary.preview-intersect.json';
 
 test.each([closed, lump, open])(
   'accepts the #371 card contract $kind',
@@ -16,11 +18,14 @@ test.each(['-1', 'NaN', '1.2', null])(
     expect(() => parseCycleSummary(data)).toThrow();
   },
 );
-test('rejects malformed read date and missing card', () => {
+test('rejects a nonexistent calendar date for source provenance', () => {
   const data = structuredClone(closed);
   if ('value' in data.cards.returnedToTreasury)
-    data.cards.returnedToTreasury.source.readAt = 'invalid';
+    data.cards.returnedToTreasury.source.readAt = '2026-02-29';
   expect(() => parseCycleSummary(data)).toThrow();
+});
+
+test('rejects a missing card', () => {
   expect(() => parseCycleSummary({ ...closed, cards: {} })).toThrow();
 });
 
@@ -42,9 +47,48 @@ test('anonymous frame parsing retains the funding model and own step labels need
   );
 });
 
-test('accepts the real API date-only source stamps', () => {
+test('accepts the deployed Intersect response including date-only source provenance', () => {
+  expect(parseCycleSummary(previewIntersect).cards).toEqual(
+    previewIntersect.cards,
+  );
+});
+
+test.each([
+  '2026-11-19',
+  '2024-02-29',
+  '2026-11-19T23:59:59Z',
+  '2026-11-19T23:59:59+03:00',
+])(
+  'accepts a source read date or timestamp %s without inventing time precision',
+  (readAt) => {
+    const data = structuredClone(closed);
+    if ('value' in data.cards.returnedToTreasury)
+      data.cards.returnedToTreasury.source.readAt = readAt;
+    const parsed = parseCycleSummary(data);
+    if (parsed.kind !== 'closed-per-proposal')
+      throw new Error('Expected closed cycle');
+    expect(parsed.cards.returnedToTreasury.source?.readAt).toBe(readAt);
+  },
+);
+
+test.each([
+  '2026-02-29',
+  '2026-11-31',
+  '2026-13-01',
+  '2026-1-01',
+  '19 November 2026',
+  '2026-11-19T',
+  '',
+])('rejects malformed or impossible source read dates %s', (readAt) => {
   const data = structuredClone(closed);
   if ('value' in data.cards.returnedToTreasury)
-    data.cards.returnedToTreasury.source.readAt = '2026-11-19';
+    data.cards.returnedToTreasury.source.readAt = readAt;
+  expect(() => parseCycleSummary(data)).toThrow();
+});
+
+test('still accepts an offset timestamp for source provenance', () => {
+  const data = structuredClone(closed);
+  if ('value' in data.cards.returnedToTreasury)
+    data.cards.returnedToTreasury.source.readAt = '2026-11-19T23:59:59Z';
   expect(parseCycleSummary(data).cards).toEqual(data.cards);
 });

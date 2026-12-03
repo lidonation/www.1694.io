@@ -73,14 +73,14 @@ export async function getGovernanceAction(id: string, signal?: AbortSignal) {
 export async function getGovernanceActionVotes(
   id: string,
   state: ActionVotesState,
-  signal?: AbortSignal,
+  { signal, pageSize = 10 }: { signal?: AbortSignal; pageSize?: number } = {},
 ) {
   const canonical = canonicalGovernanceActionId(id);
   if (!canonical) return { kind: 'not-found' } as const;
   const params = writeActionVotesParams(state);
   // API defaults to DReps, independently of the page's eligible-body default.
   params.set('body', state.body);
-  params.set('pageSize', '10');
+  params.set('pageSize', String(pageSize));
   const result = await read(
     `/proposals/${canonical}/votes`,
     governanceActionVotesPage,

@@ -1,6 +1,7 @@
 // Mirrors the public #371 response; amounts are integer lovelace strings.
 import type { GovernanceTally } from '../../types/governance-tally';
 
+// Source reads may have day precision (YYYY-MM-DD) or an ISO timestamp.
 export type FigureSource = { name: string; url: string; readAt: string };
 
 export type AvailableFigure<T> = {

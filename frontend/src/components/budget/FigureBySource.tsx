@@ -3,7 +3,7 @@
 import { useLocale, useNow } from 'next-intl';
 import type { ReactNode } from 'react';
 import { usePreferences } from '@/hooks/usePreferences';
-import { dateValue, instant } from '@/lib/valueFormatters';
+import { dateValue, instant, isCalendarDate } from '@/lib/valueFormatters';
 import { Icon } from '@/components/ui/Icon';
 import { cx } from '@/components/ui/classes';
 import { FigureStub } from './FigureStub';
@@ -53,9 +53,11 @@ function SourceRow({
   const date = instant(source.readAt);
   if (!date) throw new RangeError('Invalid source read date');
   const dateLocale = locale === 'en' ? 'en-GB' : locale;
-  const absolute = dateValue(date, dateLocale, 'date', now.getTime());
+  // Keep day-precision reads as dates rather than an invented UTC midnight.
+  const read = isCalendarDate(source.readAt) ? source.readAt : date;
+  const absolute = dateValue(read, dateLocale, 'date', now.getTime());
   const readDate = dateValue(
-    date,
+    read,
     dateLocale,
     preferences.dates,
     now.getTime(),
@@ -70,7 +72,12 @@ function SourceRow({
       {t.rich('sourceLabel', {
         source: source.label,
         date: () => (
-          <time dateTime={date.toISOString()} className="whitespace-nowrap">
+          <time
+            dateTime={
+              isCalendarDate(source.readAt) ? source.readAt : date.toISOString()
+            }
+            className="whitespace-nowrap"
+          >
             {readDate}
           </time>
         ),

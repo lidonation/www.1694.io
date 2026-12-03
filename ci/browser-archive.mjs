@@ -73,6 +73,9 @@ export async function startArchiveFixture(origin) {
   const actionList = JSON.parse(
     await readFile(new URL("../frontend/cypress/fixtures/governance-action-list.json", import.meta.url), "utf8"),
   );
+  const actionVotes = JSON.parse(
+    await readFile(new URL("../frontend/cypress/fixtures/governance-action-votes.json", import.meta.url), "utf8"),
+  );
   const profileStatuses = new Map();
   let publicSeo = false;
   const server = createServer(async (request, response) => {
@@ -122,6 +125,28 @@ export async function startArchiveFixture(origin) {
         ...actionList, data: rows.slice((page - 1) * 10, page * 10),
         totalItems: rows.length, totalPages: Math.ceil(rows.length / 10),
         currentPage: page, itemsPerPage: 10,
+      }));
+      return;
+    }
+    const votesOf = path.pathname.match(/^\/proposals\/([^/]+)\/votes$/);
+    if (request.method === "GET" && votesOf) {
+      // The fixture action has votes; every other listed action has none.
+      const voted = votesOf[1] === actionFixture.record.id;
+      const body = path.searchParams.get("body") || "dreps";
+      const size = Number(path.searchParams.get("pageSize") || 10);
+      const zero = { yes: 0, no: 0, abstain: 0, didNotVote: 0 };
+      const rows = (voted && Object.hasOwn(actionVotes.items, body) ? actionVotes.items[body] : []).slice(0, size);
+      response.writeHead(200, { "Content-Type": "application/json" });
+      response.end(JSON.stringify({
+        id: `${"ab".repeat(32)}#0`, canonicalId: votesOf[1],
+        items: rows.map((row) => ({
+          name: null, ticker: null, isScript: null, votingPowerLovelace: null,
+          powerEpoch: null, powerSource: null, date: null, txHash: null,
+          rationale: null, replacedVote: null, ...row,
+        })),
+        meta: { totalItems: rows.length, currentPage: 1, itemsPerPage: size, totalPages: 1 },
+        counts: voted ? actionVotes.counts : { dreps: zero, pools: zero, committee: zero },
+        committeeState: "available",
       }));
       return;
     }

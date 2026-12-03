@@ -113,3 +113,103 @@ rerun with two workers, without timeout or retry changes.
   cold-start deadline on this contended host; no test timeout was relaxed.
 - Remote CI was not checked. The manual app-preview, production and optional
   allowed-failure weblate_screenshots jobs were not triggered. No merge or deploy.
+
+## Preview response correction (3 December 2026)
+
+Follow-up started 2026-12-03T09:17:21Z after the Preview comment on #379.
+The deployed Intersect summary returns HTTP 200, but its source `readAt` values
+are calendar dates (`2026-11-19`), as emitted by `cycle-summary-evidence.ts`.
+The card boundary accepted only date-time strings, rejecting every card before
+rendering. Accept ISO calendar dates or offset-aware ISO timestamps, preserving
+the published precision; impossible dates and malformed timestamps still fail.
+No API payload, UI layout, cache key, monetary validation or missing-data rule
+changes. Import/caller inspection limits the production impact to
+`useCycleSummary` and its summary region; the graph did not contain the parser.
+The legacy `.claude/docs` constitution remains absent; current release and budget
+specifications apply. No new contracts or dependencies are introduced.
+
+The unaltered public response from
+`https://preview-api.1694.io/funding-groups/intersect/cycles/2025-cardano-budget/summary`
+was captured on 3 December 2026 in
+`frontend/src/tests/fixtures/cycleSummary.preview-intersect.json` (JSON whitespace
+only normalized). Service validation, the real list-page integration and Cypress
+now consume that response instead of a timestamp-only synthetic summary.
+
+Follow-up requirements:
+
+| ID | Contract | Verification |
+| --- | --- | --- |
+| F1 | The deployed Intersect response passes the card boundary without altering source precision | `cycleSummary.test.ts`: captured response, calendar dates, leap date, timestamps and malformed-date rejection |
+| F2 | All four cards show the correct live response figures, not request failures | `CycleSummaryPage.test.tsx`, `cycleSummary.cy.ts`: 39 of 194; 37 enacted, 2 not ratified, 0 in voting; ₳ 215,562,262.83 paid of ₳ 270,531,507.00 awarded; ₳ 23,063,600.00 returned in 2 transactions |
+| F3 | List search/filter/pagination changes neither the summary nor its request scope | `CycleSummaryPage.test.tsx`: stable full summary and exactly one group/cycle-only request; Cypress repeats after applying search |
+
+Before the fix, four regression cases failed: the deployed response, two valid
+calendar-date cases and the real list-page render. With the boundary corrected,
+all 23 focused service/page tests passed. The final focused run on pinned Node
+26.13.1 passes all 41 service/page/summary tests, including both-theme axe checks.
+Existing summary tests retain explicit
+unavailable/error/zero behavior; those states are not replaced with sample values.
+#371's genuinely absent evidence and #390's deployment acceptance remain separate.
+No deployment or remote CI action is authorized by this correction.
+
+The graph service could not inspect this sandbox worktree and did not index
+`parseCycleSummary`; the sole production caller was checked by imports instead.
+The schema change affects only source-date acceptance on the summary path;
+its existing count, money, scope and failed-source guards remain intact.
+
+The full-suite pass also uncovered stale assertions from before summary
+integration: the server toolbar tests counted summary articles as proposal
+records, and the pending-list test counted the initial summary read as a detail
+refetch. Those tests now scope records to their named region, retain the four
+summary placeholders, and distinguish one summary request from zero metadata
+requests. All 17 tests in those two files pass in isolation. Cypress now submits
+search with Enter, matching the current toolbar rather than a removed button.
+Both browser scenarios pass on a warmed local server, with all axe rules, both
+themes and the existing four viewport checks. The captured response renders all
+four expected figures before and after applying search. No tolerance, retry or
+timeout was changed. The first cold browser attempt exceeded the harness startup
+deadline while loading fonts; a separately started server solved the warmup.
+
+Final follow-up verification (Node 26.13.1, pnpm 12.21.0, frozen lockfile,
+independent dependency installation): 351 frontend test files / 3,305 tests pass
+with two workers. Production build, both application/Cypress type checks, full
+lint (zero errors, 81 existing warnings) and full formatting pass. Cypress has
+two passing scenarios and four representative screenshots. Backend and queue
+code are unchanged, so their suites were not rerun for this frontend-only fix.
+The initial run reused a dependency tree that changed concurrently; missing
+modules invalidated that run. Its result is superseded by the isolated run.
+Adversarial review covers every changed file, including the captured JSON and
+test files excluded by OCR's default path filter. No remaining code findings.
+Remote CI is not checked. This verification initially completed before push/MR
+approval. No time entry is added because this is a fix.
+
+
+Push/MR approval was granted on 3 December 2026. Before the first push, rebase
+onto release `098a48c722c5dae685083dfc9d16f9ffaf2e4796` preserved the upstream
+proposal-list selectors and metadata-request assertions. The correction retains
+only additional summary-placeholder and captured-response assertions in those
+two files. Full frontend verification is repeated after the rebase. No merge,
+deployment, remote CI trigger or pipeline watch is part of this delivery.
+
+Post-rebase verification: build, application/Cypress types, lint (0 errors,
+81 existing warnings), formatting and both browser scenarios passed. The shared
+computer's full run hit nine five-second timeouts and one timed owner-link read.
+An unchanged isolated checkout with one worker passed 354 files / 3,302 tests;
+22 catalog checks could not run because the transferred checkout initially lacked
+`origin/release/2.0.0`. After restoring that reference to the verified release
+commit, the complete catalog file passed all 52 tests. Across the full run and
+catalog-file rerun, all 355 files / 3,324 unique tests are covered and pass.
+No test source, assertion, timeout, retry or tolerance was relaxed to obtain this
+result. The isolated gallery axe check passed unchanged. Remote CI is not checked.
+
+## Review follow-up: rendering day-precision reads
+
+Accepting calendar dates at the boundary was not enough to preserve precision:
+`instant()` parsed `2026-11-19` as UTC midnight, so the summary exposed
+`datetime="2026-11-19T00:00:00.000Z"`, `DateValue`'s exact accessible name read
+"… at 00:00:00 UTC", and relative dates could resolve to hours. `isCalendarDate`
+(`frontend/src/lib/valueFormatters.ts`) now keeps the published date in the
+`datetime` attribute, drops the time style from the exact label and compares
+calendar dates by UTC day ("today", "yesterday"). Timestamps are unchanged.
+Covered by `valueFormatters.test.ts`, `Values.test.tsx` and the captured-response
+assertion in `CycleSummaryPage.test.tsx`.

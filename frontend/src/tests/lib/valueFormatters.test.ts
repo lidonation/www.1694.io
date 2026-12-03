@@ -5,6 +5,7 @@ import {
   timeOfDayValue,
   instant,
   lovelaceAdaValue,
+  isCalendarDate,
 } from '@/lib/valueFormatters';
 
 const date = '2026-07-08T14:02:00Z';
@@ -84,4 +85,13 @@ test('signing conversion preserves every lovelace without a Number round trip', 
     expect(BigInt(ada.replace('.', ''))).toBe(units);
     expect(adaValue(ada, 'en', 'short', 'signing')).not.toMatch(/[KMB]/);
   }
+});
+
+test('calendar dates keep day precision in relative and absolute formatting', () => {
+  const now = Date.parse('2026-11-19T21:00:00Z');
+  expect(isCalendarDate('2026-11-19')).toBe(true);
+  expect(isCalendarDate('2026-11-19T00:00:00Z')).toBe(false);
+  expect(dateValue('2026-11-19', 'en', 'relative', now)).toBe('today');
+  expect(dateValue('2026-11-18', 'en', 'relative', now)).toBe('yesterday');
+  expect(dateValue('2026-11-19', 'en', 'date', now)).toBe('November 19, 2026');
 });

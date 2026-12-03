@@ -1,5 +1,6 @@
 # Project Roadmap
 
+- **Who voted card (#422)**: The action page's card with one tab per voting body that votes (a select button below 768 px), the five largest DReps and pools by voting power and every committee member, copyable IDs, vote badges and "View all" to the votes page on the chosen body, implemented for review with local unit and production-fixture browser checks. The vote badge, voter table and body switch are shared with the votes page (#423); placing the card under Votes in the two-column frame follows #419; other languages remain #425. No deployment.
 - **Cycle figures (#380)**: Data-driven charts, raw-HTML tables, narrow-card month rows, mobile disclosure and DAO round source comparisons implemented for release review. Missing Intersect enacted-step evidence and live/native/design acceptance remain explicit limits; no deployment. See [consumer contract](implementation/380-cycle-figures.md).
 - **Cycle mandate cards (#381)**: Opt-in governance-reference presentation, compact list mandate and full proposal aside; canonical tallies, lifecycle/withdrawal facts and shared handoffs. Fixture verification complete; Preview/native screen-reader acceptance remains #390 and the merged #383 page supplies the decision/source-stack layout. Not deployed. See [integration record](implementation/381-mandate-action.md).
 
@@ -234,6 +235,8 @@ stays disabled under #410. See the [verification record](implementation/355-note
 - Data-driven group/cycle frame, official logos, participation/related links, URL-only state and anonymous server-rendered archive snapshot implemented; MR review pending. Later toolbar/cards/summary/figures/mandate/translations/Preview acceptance remain with their own tickets.
 
 ### Budget cycle summary cards (#379)
+
+- Preview follow-up: accept calendar-date source provenance as well as timestamps; replay the captured Intersect response through validation, the list page and browser filter checks. Verified locally; follow-up MR delivery approved, not deployed.
 
 - Four API-selected cycle summary cards now occupy the #376 frame slot, with
   group/cycle-only reads, source comparisons, exact ADA and honest missing states.

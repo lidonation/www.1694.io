@@ -1,0 +1,395 @@
+import {
+  act,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
+import { afterEach, expect, test, vi } from 'vitest';
+import { WhoVotedCard } from '@/components/governance/WhoVotedCard';
+import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
+import { shortenDRepId } from '@/lib/drepListIdentity';
+import type { GovernanceActionVoters, WhoVotedRead } from '@/lib/actionVoters';
+import type { GovernanceActionVote } from '@/services/requests/governanceActions.contract';
+import { expectNoAxeViolations, renderUi } from './ui/helpers';
+
+const navigation = vi.hoisted(() => ({ refresh: vi.fn() }));
+vi.mock('next/navigation', async (original) => ({
+  ...(await original<object>()),
+  useRouter: () => navigation,
+  usePathname: () => '/en/cardano-governance-actions',
+}));
+afterEach(() => vi.clearAllMocks());
+
+const actionId = canonicalGovernanceActionId('ab'.repeat(32))!;
+const drepId = (n: number) => `drep1${String(n).repeat(54)}`.slice(0, 58);
+const vote = (
+  voterId: string,
+  changes: Partial<GovernanceActionVote> = {},
+): GovernanceActionVote => ({
+  voterId,
+  name: null,
+  ticker: null,
+  isScript: null,
+  vote: 'yes',
+  votingPowerLovelace: null,
+  powerEpoch: null,
+  powerSource: null,
+  epoch: 643,
+  date: '2026-11-20T00:00:00Z',
+  txHash: null,
+  rationale: null,
+  replacedVote: null,
+  ...changes,
+});
+const dreps: GovernanceActionVoters = {
+  body: 'dreps',
+  cast: 207,
+  rows: [
+    vote(drepId(1), { name: 'Alice', votingPowerLovelace: '90000000000000' }),
+    vote(drepId(2), {
+      name: 'Bob',
+      vote: 'no',
+      votingPowerLovelace: '70000000000000',
+    }),
+    vote(drepId(3), { votingPowerLovelace: '50000000000000' }),
+    vote(drepId(4), {
+      name: 'Dana',
+      vote: 'abstain',
+      votingPowerLovelace: '30000000000000',
+    }),
+    vote(drepId(5), { name: 'Eve', votingPowerLovelace: '10000000000000' }),
+  ],
+};
+const committee: GovernanceActionVoters = {
+  body: 'committee',
+  cast: 6,
+  rows: [
+    ...[1, 2, 3, 4, 5, 6].map((n) =>
+      vote(`cc_cold1member${n}`, { name: `Member ${n}` }),
+    ),
+    vote('cc_cold1member7', { name: 'Member 7', vote: null, epoch: null }),
+  ],
+};
+const pools: GovernanceActionVoters = {
+  body: 'pools',
+  cast: 563,
+  rows: [
+    vote('pool1named', { name: 'Lovelace Pool', votingPowerLovelace: '5' }),
+    vote('pool1unnamed', { votingPowerLovelace: '4' }),
+  ],
+};
+const ok = (...bodies: GovernanceActionVoters[]): WhoVotedRead => ({
+  kind: 'ok',
+  bodies,
+});
+const view = (read: WhoVotedRead) =>
+  renderUi(<WhoVotedCard actionId={actionId} read={read} />);
+// A tab repeats its label, hidden, to reserve the width of the bold one.
+const tabs = () =>
+  screen.queryAllByRole('tab').map((tab) => tab.firstElementChild?.textContent);
+const table = () => within(screen.getByRole('table'));
+const voterNames = () =>
+  table()
+    .getAllByRole('row')
+    .slice(1)
+    .map(
+      (row) =>
+        within(row).getAllByRole('cell')[0].querySelector('[data-voter]')
+          ?.firstElementChild?.textContent,
+    );
+function chooseTab(name: string) {
+  act(() => screen.getByRole('tab', { name }).click());
+}
+
+test('an action DReps and the committee vote on has their two tabs with counts, a hard fork three', () => {
+  const { unmount } = view(ok(dreps, committee));
+  expect(screen.getByRole('region', { name: 'Who voted' })).toBeInTheDocument();
+  expect(
+    screen.getByRole('heading', { level: 2, name: 'Who voted' }),
+  ).toBeInTheDocument();
+  expect(screen.getByRole('tablist', { name: 'Voting body' })).toBeVisible();
+  expect(tabs()).toEqual(['DReps (207)', 'Constitutional committee (6)']);
+  unmount();
+  view(ok(dreps, pools, committee));
+  expect(tabs()).toEqual([
+    'DReps (207)',
+    'Stake pools (563)',
+    'Constitutional committee (6)',
+  ]);
+});
+
+test('DReps list the five largest by power in order; the committee every member, without power', () => {
+  view(ok(dreps, committee));
+  expect(screen.getByRole('tab', { name: 'DReps (207)' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+  expect(
+    screen.getByText('The five largest by voting power.'),
+  ).toBeInTheDocument();
+  expect(voterNames()).toEqual([
+    'Alice',
+    'Bob',
+    'No name provided',
+    'Dana',
+    'Eve',
+  ]);
+  expect(
+    table()
+      .getAllByRole('columnheader')
+      .map((cell) => cell.textContent),
+  ).toEqual(['Voter', 'Vote', 'Voting power', 'Voted']);
+  const first = within(table().getAllByRole('row')[1]);
+  expect(first.getByText('Yes')).toBeInTheDocument();
+  expect(first.getByText('₳ 90,000,000.00')).toBeInTheDocument();
+  expect(first.getByText('Epoch 643')).toBeInTheDocument();
+  expect(within(table().getAllByRole('row')[2]).getByText('No')).toBeVisible();
+  expect(
+    within(table().getAllByRole('row')[4]).getByText('Abstain'),
+  ).toBeVisible();
+
+  chooseTab('Constitutional committee (6)');
+  expect(
+    screen.getByText('Every member of the committee.'),
+  ).toBeInTheDocument();
+  expect(voterNames()).toHaveLength(7);
+  expect(
+    table()
+      .getAllByRole('columnheader')
+      .map((cell) => cell.textContent),
+  ).toEqual(['Member', 'Vote', 'Voted']);
+  const absent = within(table().getAllByRole('row')[7]);
+  expect(absent.getByText('Did not vote')).toBeInTheDocument();
+  expect(absent.getByRole('img', { name: 'epoch unknown' })).toHaveTextContent(
+    '—',
+  );
+});
+
+test('below 768 px each voter is a card with the name first, then labelled facts', () => {
+  view(ok(dreps, committee));
+  const cards = within(
+    screen.getByRole('list', { name: 'DReps and how they voted' }),
+  ).getAllByRole('listitem');
+  expect(cards).toHaveLength(5);
+  const first = within(cards[0]);
+  expect(first.getByRole('link', { name: 'Alice' })).toBeInTheDocument();
+  expect(first.getAllByRole('term').map((term) => term.textContent)).toEqual([
+    'Vote',
+    'Voting power',
+    'Voted',
+  ]);
+  expect(
+    first
+      .getAllByRole('definition')
+      .map((value) => value.textContent?.replace(/\s/g, ' ')),
+  ).toEqual(['Yes', '₳ 90,000,000.00', 'Epoch 643']);
+  chooseTab('Constitutional committee (6)');
+  const member = within(
+    within(
+      screen.getByRole('list', {
+        name: 'Committee members and how they voted',
+      }),
+    ).getAllByRole('listitem')[6],
+  );
+  expect(member.getAllByRole('term').map((term) => term.textContent)).toEqual([
+    'Vote',
+    'Voted',
+  ]);
+  expect(member.getByText('Did not vote')).toBeInTheDocument();
+});
+
+test('a DRep name links to the profile; pools and committee members are plain text; missing names say so', () => {
+  view(ok(dreps, pools, committee));
+  const alice = table().getByRole('link', { name: 'Alice' });
+  expect(alice).toHaveAttribute('href', `/en/dreps/${drepId(1)}`);
+  // A link differs from the plain names by more than its colour.
+  expect(alice).toHaveClass('underline');
+  const unnamed = table().getByText('No name provided');
+  expect(unnamed).toHaveClass('text-text-secondary');
+  expect(unnamed.closest('a')).toBeNull();
+  expect(table().getAllByRole('link')).toHaveLength(4);
+
+  chooseTab('Stake pools (563)');
+  expect(voterNames()).toEqual(['Lovelace Pool', 'Unnamed pool']);
+  expect(table().queryAllByRole('link')).toHaveLength(0);
+  expect(table().getByText('Unnamed pool')).toHaveClass('text-text-secondary');
+
+  chooseTab('Constitutional committee (6)');
+  expect(table().getByText('Member 1')).toBeInTheDocument();
+  expect(table().queryAllByRole('link')).toHaveLength(0);
+});
+
+test('a pool known only by its ticker shows the ticker, and a nameless member shows the ID alone', () => {
+  view(
+    ok(
+      {
+        ...pools,
+        rows: [
+          vote('pool1ticker', { ticker: 'ADA', votingPowerLovelace: '1' }),
+        ],
+      },
+      { ...committee, rows: [vote('cc_cold1nameless')] },
+    ),
+  );
+  expect(voterNames()).toEqual(['ADA']);
+  chooseTab('Constitutional committee (6)');
+  const cell = within(table().getAllByRole('row')[1]).getAllByRole('cell')[0];
+  expect(cell).toHaveTextContent(/^cc_cold1nameless/);
+  expect(
+    within(cell).getByRole('button', {
+      name: 'Copy the ID of cc_cold1nameless',
+    }),
+  ).toBeInTheDocument();
+});
+
+test('the copy button copies the whole voter ID behind the short one', async () => {
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  Object.defineProperty(navigator, 'clipboard', {
+    configurable: true,
+    value: { writeText },
+  });
+  view(ok(dreps));
+  const row = within(table().getAllByRole('row')[1]);
+  expect(row.getByText(shortenDRepId(drepId(1)))).toHaveTextContent(
+    /^drep1\d{8}…\d{5}$/,
+  );
+  fireEvent.click(row.getByRole('button', { name: 'Copy the ID of Alice' }));
+  await waitFor(() => expect(writeText).toHaveBeenCalledWith(drepId(1)));
+  expect(await row.findByText('ID copied')).toBeInTheDocument();
+});
+
+test('"View all" counts every vote cast and carries the chosen body to the votes page', () => {
+  view(ok(dreps, committee));
+  const link = () => screen.getByRole('link', { name: 'View all 213 votes' });
+  expect(link()).toHaveAttribute(
+    'href',
+    `/en/cardano-governance-actions/${actionId}/votes`,
+  );
+  chooseTab('Constitutional committee (6)');
+  expect(link()).toHaveAttribute(
+    'href',
+    `/en/cardano-governance-actions/${actionId}/votes?body=committee`,
+  );
+});
+
+test('with no votes there are no tabs and no link', () => {
+  view(
+    ok(
+      { body: 'dreps', cast: 0, rows: [] },
+      {
+        body: 'committee',
+        cast: 0,
+        rows: [vote('cc_cold1member1', { vote: null })],
+      },
+    ),
+  );
+  expect(screen.getByText('No votes have been cast yet.')).toBeVisible();
+  expect(
+    screen.getByText(
+      'When a DRep, a stake pool or a committee member votes, the vote is listed here.',
+    ),
+  ).toBeVisible();
+  expect(screen.queryByRole('tablist')).toBeNull();
+  expect(screen.queryByRole('combobox')).toBeNull();
+  expect(screen.queryByRole('link')).toBeNull();
+  expect(screen.queryByRole('table')).toBeNull();
+});
+
+test('an action with no known voting body has no card', () => {
+  const { container } = view(ok());
+  expect(container).toBeEmptyDOMElement();
+});
+
+test('a body with no votes says so, and a committee whose members are unknown is not called empty', () => {
+  view(
+    ok(
+      { body: 'dreps', cast: 0, rows: [] },
+      { body: 'committee', cast: null, rows: [] },
+    ),
+  );
+  expect(tabs()).toEqual(['DReps (0)', 'Constitutional committee']);
+  expect(screen.queryByText('No votes have been cast yet.')).toBeNull();
+  expect(screen.getByText('No DRep has voted yet.')).toBeVisible();
+  expect(screen.queryByRole('link')).toBeNull();
+  chooseTab('Constitutional committee');
+  expect(
+    screen.getByText(
+      'The members of the committee for this action are not known yet, so their votes cannot be listed.',
+    ),
+  ).toBeVisible();
+});
+
+test('below 768 px the bodies are one select button, and choosing an option changes the rows', async () => {
+  view(ok(dreps, pools, committee));
+  const select = screen.getByRole('combobox', { name: /^Voting body/ });
+  expect(select.closest('.md\\:hidden')).not.toBeNull();
+  expect(screen.getByRole('tablist')).toHaveClass('hidden', 'md:flex');
+  expect(select).toHaveTextContent('Voting body: DReps (207)');
+  select.focus();
+  fireEvent.keyDown(select, { key: 'ArrowDown' });
+  fireEvent.click(
+    await screen.findByRole('option', { name: 'Stake pools (563)' }),
+  );
+  expect(voterNames()).toEqual(['Lovelace Pool', 'Unnamed pool']);
+  expect(
+    screen.getByRole('tab', { name: 'Stake pools (563)' }),
+  ).toHaveAttribute('aria-selected', 'true');
+  expect(screen.getByRole('link', { name: /View all/ })).toHaveAttribute(
+    'href',
+    expect.stringMatching(/\?body=pools$/),
+  );
+});
+
+test('the tabs are operable by keyboard', () => {
+  view(ok(dreps, pools, committee));
+  act(() => screen.getByRole('tab', { name: 'DReps (207)' }).focus());
+  act(() => {
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowRight' });
+  });
+  expect(screen.getByRole('tab', { name: 'Stake pools (563)' })).toHaveFocus();
+  expect(voterNames()).toEqual(['Lovelace Pool', 'Unnamed pool']);
+  act(() => {
+    fireEvent.keyDown(document.activeElement!, { key: 'End' });
+  });
+  expect(voterNames()).toHaveLength(7);
+});
+
+test('a failed read says so and offers to try again', () => {
+  view({ kind: 'unavailable' });
+  expect(
+    screen.getByRole('heading', {
+      level: 3,
+      name: 'We could not load the votes',
+    }),
+  ).toBeInTheDocument();
+  expect(screen.queryByRole('tablist')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+  expect(navigation.refresh).toHaveBeenCalledOnce();
+});
+
+test.each(['light', 'dark'])(
+  'the card has no automated accessibility violations in %s',
+  async (theme) => {
+    for (const read of [
+      { kind: 'unavailable' } as const,
+      ok({ body: 'dreps', cast: 0, rows: [] }),
+    ]) {
+      const { container, unmount } = renderUi(
+        <div data-theme={theme}>
+          <WhoVotedCard actionId={actionId} read={read} />
+        </div>,
+      );
+      await expectNoAxeViolations(container);
+      unmount();
+    }
+    const { container } = renderUi(
+      <div data-theme={theme}>
+        <WhoVotedCard actionId={actionId} read={ok(dreps, pools, committee)} />
+      </div>,
+    );
+    await expectNoAxeViolations(container);
+    chooseTab('Constitutional committee (6)');
+    await expectNoAxeViolations(container);
+  },
+);

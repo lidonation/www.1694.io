@@ -1,0 +1,267 @@
+{
+  "group": "intersect",
+  "cycle": "2025-cardano-budget",
+  "bySource": [
+    {
+      "metric": "awarded_ada",
+      "primary": {
+        "state": "measured",
+        "source": {
+          "name": "Koios chain snapshot",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        "value": "270531507000000"
+      },
+      "reports": [],
+      "reportState": "no figure from the group"
+    },
+    {
+      "metric": "distributed_ada",
+      "primary": {
+        "state": "measured",
+        "source": {
+          "name": "Sundae treasury contracts snapshot",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        },
+        "value": "215562262830000"
+      },
+      "reports": [],
+      "reportState": "no figure from the group"
+    },
+    {
+      "metric": "returned_ada",
+      "primary": {
+        "state": "measured",
+        "source": {
+          "name": "Koios chain transaction snapshot",
+          "url": "https://api.koios.rest/api/v1/tx_info",
+          "readAt": "2026-11-19"
+        },
+        "value": "23063600000000"
+      },
+      "reports": [],
+      "reportState": "no figure from the group"
+    }
+  ],
+  "series": {
+    "steps": [
+      {
+        "key": "submission",
+        "count": {
+          "state": "reported",
+          "source": {
+            "name": "Budget Info Action: Cardano Blockchain Ecosystem Budget - 275M ada Administered by Intersect",
+            "url": "https://gov.tools/outcomes/governance_actions/e14de8d9dc4f4ddf3fe9250a8a926e20f10e99b86bd0610b77d7a054981591ee#0",
+            "readAt": "2026-11-19"
+          },
+          "value": 194
+        }
+      },
+      {
+        "key": "drep-signalling",
+        "count": {
+          "state": "reported",
+          "source": {
+            "name": "Budget Info Action: Cardano Blockchain Ecosystem Budget - 275M ada Administered by Intersect",
+            "url": "https://gov.tools/outcomes/governance_actions/e14de8d9dc4f4ddf3fe9250a8a926e20f10e99b86bd0610b77d7a054981591ee#0",
+            "readAt": "2026-11-19"
+          },
+          "value": 40
+        }
+      },
+      {
+        "key": "budget-info-action",
+        "count": {
+          "state": "reported",
+          "source": {
+            "name": "Budget Info Action: Cardano Blockchain Ecosystem Budget - 275M ada Administered by Intersect",
+            "url": "https://gov.tools/outcomes/governance_actions/e14de8d9dc4f4ddf3fe9250a8a926e20f10e99b86bd0610b77d7a054981591ee#0",
+            "readAt": "2026-11-19"
+          },
+          "value": 39
+        }
+      },
+      {
+        "key": "treasury-withdrawal",
+        "count": {
+          "state": "measured",
+          "source": {
+            "name": "Koios chain snapshot",
+            "url": "https://api.koios.rest/api/v1/proposal_list",
+            "readAt": "2026-11-19"
+          },
+          "value": 39
+        }
+      }
+    ],
+    "returnedToTreasury": {
+      "state": "measured",
+      "source": {
+        "name": "Koios chain transaction snapshot",
+        "url": "https://api.koios.rest/api/v1/tx_info",
+        "readAt": "2026-11-19"
+      },
+      "value": {
+        "amount": "23063600000000",
+        "scanned": "2025 withdrawal-related transactions spending from the Intersect treasury contract: two treasury donations attributed to this cycle.",
+        "transactions": [
+          {
+            "txId": "ce63f0c11391080ea89d50f84bd27f13ce56a591ea0cbb6b89ed097e3a4419d4",
+            "date": "2026-11-06T19:57:07Z",
+            "amount": "21000000000000"
+          },
+          {
+            "txId": "c1a4d36ec88489fb834bb7d24e34bef518c0ea8901f82a06915f7427edc07555",
+            "date": "2026-11-10T21:43:45Z",
+            "amount": "2063600000000"
+          }
+        ]
+      }
+    },
+    "onChain": {
+      "state": "reported",
+      "source": {
+        "name": "Budget Info Action: Cardano Blockchain Ecosystem Budget - 275M ada Administered by Intersect",
+        "url": "https://gov.tools/outcomes/governance_actions/e14de8d9dc4f4ddf3fe9250a8a926e20f10e99b86bd0610b77d7a054981591ee#0",
+        "readAt": "2026-11-19"
+      },
+      "value": { "linked": 39, "notLinked": 155 }
+    },
+    "awardedAndDistributed": [
+      {
+        "round": "2025-cardano-budget",
+        "amounts": {
+          "state": "measured",
+          "source": {
+            "name": "Sundae treasury contracts snapshot",
+            "url": "https://treasury.sundae.fi/",
+            "readAt": "2026-11-19"
+          },
+          "value": {
+            "awarded": "270531507000000",
+            "distributed": "215562262830000"
+          }
+        }
+      }
+    ],
+    "withdrawalsByMonth": {
+      "state": "measured",
+      "source": {
+        "name": "Sundae treasury contracts snapshot",
+        "url": "https://treasury.sundae.fi/",
+        "readAt": "2026-11-19"
+      },
+      "value": [
+        { "month": "2025-08", "amount": "21559110000" },
+        { "month": "2025-09", "amount": "963491420000" },
+        { "month": "2025-10", "amount": "7475667000000" },
+        { "month": "2025-11", "amount": "49819681000000" },
+        { "month": "2025-12", "amount": "22619903330000" },
+        { "month": "2026-01", "amount": "15659829000000" },
+        { "month": "2026-02", "amount": "61920099350000" },
+        { "month": "2026-03", "amount": "10846401500000" },
+        { "month": "2026-04", "amount": "570153070000" },
+        { "month": "2026-05", "amount": "6939548000000" },
+        { "month": "2026-06", "amount": "7852130590000" },
+        { "month": "2026-07", "amount": "7189365020000" },
+        { "month": "2026-08", "amount": "7738251000000" },
+        { "month": "2026-09", "amount": "10711939470000" },
+        { "month": "2026-10", "amount": "4535467000000" },
+        { "month": "2026-11", "amount": "698776970000" }
+      ]
+    }
+  },
+  "kind": "closed-per-proposal",
+  "cards": {
+    "reachedChain": {
+      "linked": {
+        "state": "measured",
+        "source": {
+          "name": "Koios chain snapshot",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        "value": 39
+      },
+      "submitted": {
+        "state": "reported",
+        "source": {
+          "name": "Budget Info Action: Cardano Blockchain Ecosystem Budget - 275M ada Administered by Intersect",
+          "url": "https://gov.tools/outcomes/governance_actions/e14de8d9dc4f4ddf3fe9250a8a926e20f10e99b86bd0610b77d7a054981591ee#0",
+          "readAt": "2026-11-19"
+        },
+        "value": 194
+      }
+    },
+    "governanceOutcome": {
+      "state": "measured",
+      "source": {
+        "name": "Koios chain snapshot",
+        "url": "https://api.koios.rest/api/v1/proposal_list",
+        "readAt": "2026-11-19"
+      },
+      "value": { "enacted": 37, "notRatified": 2, "inVoting": 0 }
+    },
+    "awardedAndDistributed": {
+      "awarded": {
+        "state": "measured",
+        "source": {
+          "name": "Koios chain snapshot",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19"
+        },
+        "value": "270531507000000"
+      },
+      "distribution": {
+        "state": "measured",
+        "source": {
+          "name": "Sundae treasury contracts snapshot",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        },
+        "value": {
+          "paid": "215562262830000",
+          "scheduled": "989619000000",
+          "paused": "14300529170000",
+          "cancelled": "28019774000000",
+          "unmatched": "11659322000000"
+        }
+      },
+      "paid": {
+        "state": "measured",
+        "source": {
+          "name": "Sundae treasury contracts snapshot",
+          "url": "https://treasury.sundae.fi/",
+          "readAt": "2026-11-19"
+        },
+        "value": "215562262830000"
+      }
+    },
+    "returnedToTreasury": {
+      "state": "measured",
+      "source": {
+        "name": "Koios chain transaction snapshot",
+        "url": "https://api.koios.rest/api/v1/tx_info",
+        "readAt": "2026-11-19"
+      },
+      "value": {
+        "amount": "23063600000000",
+        "scanned": "2025 withdrawal-related transactions spending from the Intersect treasury contract: two treasury donations attributed to this cycle.",
+        "transactions": [
+          {
+            "txId": "ce63f0c11391080ea89d50f84bd27f13ce56a591ea0cbb6b89ed097e3a4419d4",
+            "date": "2026-11-06T19:57:07Z",
+            "amount": "21000000000000"
+          },
+          {
+            "txId": "c1a4d36ec88489fb834bb7d24e34bef518c0ea8901f82a06915f7427edc07555",
+            "date": "2026-11-10T21:43:45Z",
+            "amount": "2063600000000"
+          }
+        ]
+      }
+    }
+  }
+}
