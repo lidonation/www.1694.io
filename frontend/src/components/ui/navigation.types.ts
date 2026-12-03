@@ -122,6 +122,7 @@ export type ModalProps = {
   noteDialog?: boolean;
   focusTitle?: boolean;
   hideCloseButton?: boolean;
+  largeTargets?: boolean;
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;

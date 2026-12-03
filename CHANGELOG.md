@@ -10,8 +10,13 @@ changes.
 
 ## [UNRELEASED] — 2.0.0
 
+### Fixed
+
+- Include the shared proposal catalogue in the frontend Docker builder so proposal contract tests pass the production TypeScript check.
+
 ### Added
 
+- Add four whole-cycle proposal summary cards for open, closed and lump-sum funding, source comparisons and honest missing/error states, independent of list filters (#379). Verified locally with Preview-configured public fixtures and no wallet; live source, native-reader and real-wallet acceptance remain #390.
 - Rebuild the budget proposals frame with data-driven group/cycle cards, URL-only scope, and anonymous server-rendered archive metadata (#376).
 - Build the On chain governance action list with server-rendered facts, shareable discovery controls, 1024px table/tablet cards, full-ID copy and ten-row crawlable paging (#417).
 - Replace the Analytics placeholder with the Treasury frame, shareable epoch and view controls, and explicit data states. Historical tab content follows separately (#479).

@@ -1,5 +1,6 @@
 'use client';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { useProposalTranslations } from '@/hooks/useProposalTranslations';
 import { Button } from '@/components/ui/Button';
 import { Alert } from '@/components/ui/Alert';
 import axiosInstance from '@/services/axiosInstance';
@@ -12,8 +13,14 @@ export function ProposalDownloadButton({
   query: ProposalListQuery;
   disabled?: boolean;
 }) {
+  const t = useProposalTranslations();
+  const inflight = useRef(false);
+  const [pending, setPending] = useState(false);
   const [error, setError] = useState(false);
   const download = async () => {
+    if (inflight.current) return;
+    inflight.current = true;
+    setPending(true);
     setError(false);
     const params = { ...query };
     delete params.page;
@@ -32,21 +39,25 @@ export function ProposalDownloadButton({
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch {
       setError(true);
+    } finally {
+      inflight.current = false;
+      setPending(false);
     }
   };
   return (
-    <div className="gap-space-2 flex flex-col">
+    <div className="gap-space-2 flex flex-col [&_button]:min-h-11">
       <Button
-        variant="secondary"
         onClick={download}
         disabled={disabled}
-        pendingAnnouncement="Preparing download"
+        pending={pending}
+        pendingLabel={t('preparing')}
+        pendingAnnouncement={t('preparingAnnouncement')}
       >
-        Download Proposals (CSV)
+        {t('download')}
       </Button>
       {error && (
-        <Alert kind="danger" title="Download unavailable">
-          Please try the download again.
+        <Alert kind="danger" title={t('downloadError')}>
+          {t('downloadRetry')}
         </Alert>
       )}
     </div>

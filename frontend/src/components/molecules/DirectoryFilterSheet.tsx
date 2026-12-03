@@ -3,9 +3,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Button } from '@/components/ui/Button';
 import { Checkbox } from '@/components/ui/Checkbox';
-import { Modal } from '@/components/ui/Modal';
+import { FilterSheet } from './FilterSheet';
 import { RadioGroup } from '@/components/ui/RadioGroup';
 import type { SelectOption } from '@/components/ui/controls.types';
 import { QUERY_KEYS } from '@/constants/queryKeys';
@@ -49,31 +48,23 @@ export function DirectoryFilterSheet({
     refetchOnWindowFocus: false,
   });
   return (
-    <Modal
+    <FilterSheet
       title={t('sheetTitle')}
       open={open}
       onOpenChange={(next) => {
         if (next) setPending(filters);
         setOpen(next);
       }}
-      trigger={
-        <Button variant="secondary">
-          {t('filtersButton', {
-            count: appliedDirectoryFilters(filters).length,
-          })}
-        </Button>
+      triggerLabel={t('filtersButton', {
+        count: appliedDirectoryFilters(filters).length,
+      })}
+      applyLabel={
+        total === undefined ? t('showUnknown') : t('show', { count: total })
       }
-      actions={
-        <Button
-          fullWidth
-          onClick={() => {
-            setOpen(false);
-            onApply(pending);
-          }}
-        >
-          {total === undefined ? t('showUnknown') : t('show', { count: total })}
-        </Button>
-      }
+      onApply={() => {
+        setOpen(false);
+        onApply(pending);
+      }}
     >
       <div className="gap-space-4 flex flex-col">
         {groups.map(({ key, label, options }) => (
@@ -101,6 +92,6 @@ export function DirectoryFilterSheet({
           }
         />
       </div>
-    </Modal>
+    </FilterSheet>
   );
 }

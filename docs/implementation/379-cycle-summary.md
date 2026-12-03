@@ -1,0 +1,115 @@
+# Cycle summary cards (#379)
+
+Started 2026-12-02T21:04:21Z. Base and target: release/2.0.0.
+
+## Sources and decisions
+
+Read ticket #379 and notes, linked #245/#371/#375/#376/#382/#389/#390 context,
+root AGENTS/CLAUDE/README/CONTRIBUTING, frontend README, release stack decisions,
+budget spec 09 and the #371/#375 implementation contracts. Legacy .claude
+constitution/spec paths are absent; current docs/specs apply. Isolated checkout
+has no hidden or adjacent project guidance. The graph points to the superseded
+/proposals page; text/import inspection supplements its unknown impact result.
+
+The existing directory figures have no four-card h3 shell and use a phone fold,
+so consume their token vocabulary, not their layout or missing-data dashes.
+Reuse FigureBySource, FigureStub, Skeleton and the #326 value formatters unchanged.
+Static cards add no widget roles. Existing links/formatters supply UI SDK behavior.
+#376 frame/group-card work, #380 charts, #389 translations and #390 human/native
+acceptance remain separate. The #376 frame merged during verification; after rebasing onto a3e00bd2 the summary fills its named cycle-summary slot beneath the group card.
+The menu's defaultCycle resolves selection independently of filtered list reads. Its fundingModel survives anonymous server parsing; cycle step labels survive that parsing too, and the open summary reuses the frame's group/cycle detail cache.
+No API sample data is persisted. Source text and step labels remain as published.
+
+## Locked contract and slices
+
+Frontend DTO mirrors backend cycle-summary.contract.ts (existing #371 contract).
+Only group and cycle enter the summary request/query key; abort on scope change.
+S1: contract and request hook. S2: three four-card sets and source adapter.
+S3: list integration, regression/a11y/browser checks, docs and adversarial review.
+
+## Requirements
+
+| ID | Contract |
+| --- | --- |
+| R1 | Three exclusive sets of four cards, driven by API kind |
+| R2 | Group/cycle-only request; filtering never changes summary or refetches |
+| R3 | Source figures, chain first, own-report difference/agreement; no-group row |
+| R4 | Zero return and scoped scan; missing is a stub, failed is never stale |
+| R5 | Lump-sum action date and only eligible voting bodies |
+| R6 | Ordered textual bar legends with non-colour patterns |
+| R7 | Four skeletons/four request-error cards; partial source errors explicit |
+| R8 | Hidden h2/four h3, token layout 1/2/4 at 768/1280, both themes |
+| R9 | Catalog strings, full exact ADA outside bars, group's own step/deadline |
+
+## Upstream limitation
+
+#371 cannot supply numeric scoped returns for some not-imported cycles (notably
+Intersect 2026). Preserve its not-imported state instead of manufacturing zero.
+Numeric zero is displayed when measured. This upstream evidence gate remains.
+
+## Validation and review notes
+
+The request validates the #371 card payload at the browser boundary. Chart series
+are not consumed by this ticket. Read timestamps and nonnegative exact amounts
+are checked before rendering; malformed or mismatched scope becomes a request
+failure. Optional fundingModel and cycle steps are retained by the existing
+server frame parser without changing the backend contract.
+
+Use the canonical tablet (48rem) and desktop (80rem) tokens. A browser check caught
+an arbitrary px breakpoint being ordered before the rem tablet rule; both now
+use the project tokens. No new motion, font, design token, dependency or widget.
+Bar and legend share their ordered parts and use solid, diagonal, dotted,
+vertical and horizontal fills plus outlines; their text retains zero segments.
+The formatter's date-only option suppresses irrelevant epoch-unavailable labels.
+An available awarded amount is retained even when recipient payments are not
+published. API reasons explain unimported scoped return scans without fake zero.
+
+Design check: the current token system and retained design-spec references were
+used. Live Penpot board parity and native screen-reader acceptance are not claimed.
+The optional impeccable-design skill was not available. The read-only cards add
+no controls; the existing shared stubs, date tooltips and frame keep UI SDK
+behavior. #390 owns live Preview/wallet/human acceptance; this run uses local
+Preview configuration, mocked public responses, no wallet and no chain writes.
+
+GitLab documents Related to as a non-closing relationship. Project automatic
+closing is enabled; application-settings API does not expose a custom pattern.
+The MR uses only Related to and Refs, with the related-MR and closes-issues
+readbacks checked before delivery; no closing keyword or native closing link.
+
+The card query has its own cycle-summary-cards cache namespace because it validates
+and projects the card fields, not chart series. Future chart consumers must not
+accidentally consume a card-only projection from a full-response cache key.
+The frame's detail cache is selected from the menu scope and has the same 60s
+staleness policy, so filtering the list does not re-fetch cycle metadata either.
+The menu scope comes from `resolveProposalScope` (frontend/src/lib/proposalScope.ts),
+which mirrors the list API's resolution: an unknown group falls back to the
+default group and its default cycle, ignoring the requested cycle. The server
+seed's cycle detail is reused only when its scope matches that key. The frame and
+the summary share one query definition, `fundingCycleQuery`
+(frontend/src/hooks/useFundingCycle.ts). A failed step-label read fails only the
+step card; the other three cards keep their figures.
+
+Browser checks exercise 375/768/1280/1536px and both themes, all three sets,
+unpublished, loading and error states. Axe runs each sample as the sole visible
+summary landmark (the production page has one), with all rules enabled; it does
+not disable landmark-unique to conceal duplicate example names. Representative
+375/1280 screenshots retain source hierarchy, full amounts, bar patterns and scan
+text. Visual reading of both sizes found no clipped text; live Penpot parity is
+not certified. Two unrelated five-second frontend tests hit contention at six
+workers and passed unchanged in a one-worker diagnosis; the complete suite is
+rerun with two workers, without timeout or retry changes.
+
+## Final local verification
+
+- Frontend: 335 test files / 3,184 tests passed with two workers; focused current
+  summary coverage also passed. Type-check, lint (0 errors, 81 existing warnings),
+  format and production build passed.
+- Backend: 148 files / 1,451 tests passed against disposable PostgreSQL.
+- Queue: 30 files / 285 tests passed against the same disposable instance after
+  backend checks. Both packages' types, lint, formatting checks and builds passed.
+- Cypress: two scenarios passed, all axe rules enabled, four viewports and both
+  themes. Four representative light/dark screenshots were retained for the HTML
+  handoff. A separately started local server avoided the common runner's 120s
+  cold-start deadline on this contended host; no test timeout was relaxed.
+- Remote CI was not checked. The manual app-preview, production and optional
+  allowed-failure weblate_screenshots jobs were not triggered. No merge or deploy.

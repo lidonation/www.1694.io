@@ -28,6 +28,8 @@ COPY ./frontend .
 COPY backend/src/activity/activity.types.ts /backend/src/activity/activity.types.ts
 COPY backend/src/common/drep-timeline.contract.ts /backend/src/common/drep-timeline.contract.ts
 COPY backend/src/attachment/upload-contract.ts /backend/src/attachment/upload-contract.ts
+# Proposal contract tests also participate in the production TypeScript check.
+COPY backend/src/funding-groups/data/catalogue.json /backend/src/funding-groups/data/catalogue.json
 # Token contract tests are included in the production TypeScript check.
 COPY docs/specs/ui-ux/assets/tokens.json /docs/specs/ui-ux/assets/tokens.json
 

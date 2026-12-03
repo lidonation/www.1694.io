@@ -38,7 +38,7 @@ export function CycleProposalCard({ proposal }: { proposal: CycleProposal }) {
       >
         {proposal.status.label} · {proposal.status.mark}
       </p>
-      <h2 className="type-title-sm">{proposal.title}</h2>
+      <h3 className="type-title-sm">{proposal.title}</h3>
       <p className="type-body-small">
         Vendor: {proposal.vendor?.value ?? 'not imported'}
       </p>
