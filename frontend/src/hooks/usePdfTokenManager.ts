@@ -8,10 +8,11 @@ import { sessionGeneration } from '@/auth/sessionState';
 import { AuthMethod } from '../../types/auth';
 import { ModalType, useModals, useWallet } from '@/context/globalContext';
 import { useGlobalNotifications } from '@/context/globalNotificationContext';
+import type { PollSigningProgress } from '@/lib/pollResponse';
 
 export interface GovtoolLoginOptions {
   signal?: AbortSignal;
-  onProgress?: (step: 'stake' | 'drep') => void;
+  onProgress?: (step: PollSigningProgress) => void;
   quiet?: boolean;
 }
 export const usePdfTokenManager = () => {
@@ -48,7 +49,7 @@ export const usePdfTokenManager = () => {
     };
     try {
       clearLegacyGovtoolStorage();
-      const sign = async (identifier: string, type: 'stake' | 'drep') => {
+      const sign = async (identifier: string, type: PollSigningProgress) => {
         current();
         options.onProgress?.(type);
         const { message } = await getPdfChallenge({

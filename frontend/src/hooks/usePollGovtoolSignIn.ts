@@ -2,8 +2,11 @@
 import { useWallet } from '@/context/globalContext';
 import { getGovtoolStatus } from '@/services/requests/govtoolSession';
 import { usePdfTokenManager } from './usePdfTokenManager';
-import { PollResponseError, type PollEligibility } from '@/lib/pollResponse';
-import type { PollSigningProgress } from '@/components/proposals/PollResponse';
+import {
+  PollResponseError,
+  type PollEligibility,
+  type PollSigningProgress,
+} from '@/lib/pollResponse';
 
 // Wallet key candidates are only proof-collection inputs, never eligibility or display authority.
 export function usePollGovtoolSignIn() {

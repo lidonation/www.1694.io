@@ -62,18 +62,17 @@ export function ProposalDetailClient({
     staleTime: 60_000,
   });
   const metrics = catalystRecordSchema.safeParse(catalyst.data);
+  const response = detail ? (
+    <ProposalResponse key={id} id={id} detail={detail} />
+  ) : undefined;
   return (
     <ProposalPage
       id={id}
       canonicalUrl={canonicalUrl}
       catalyst={metrics.success ? metrics.data : undefined}
       slots={{
-        response: detail ? (
-          <ProposalResponse key={id} id={id} detail={detail} />
-        ) : undefined,
-        ownResponse: detail ? (
-          <ProposalResponse key={id} id={id} detail={detail} />
-        ) : undefined,
+        response,
+        ownResponse: response,
         decision: detail ? (
           <ProposalDecision key={id} id={id} detail={detail} />
         ) : undefined,

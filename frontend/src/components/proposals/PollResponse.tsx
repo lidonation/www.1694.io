@@ -8,9 +8,9 @@ import {
   PollResponseError,
   type PollEligibility,
   type PollDialogState,
+  type PollSigningProgress,
 } from '@/lib/pollResponse';
 import { usePollResponseTranslations } from './usePollResponseTranslations';
-export type PollSigningProgress = 'stake' | 'drep';
 export interface PollResponseProps {
   proposal: string;
   cycle: string;
@@ -51,12 +51,13 @@ export function PollResponse({
   const heading = useRef<HTMLHeadingElement>(null);
   const trigger = useRef<HTMLElement | null>(null);
   const isClosed = closed || closedObserved || e?.reason === 'poll_closed';
+  const network = e?.network ?? null;
   const canRespond =
     !!e?.canRespond &&
     e.reason === null &&
     !!e.drepId &&
     !!e.pollId &&
-    !!e.network &&
+    !!network &&
     !isClosed;
   const own = e?.response?.vote_result ?? published;
   let displayState = state;
@@ -189,7 +190,7 @@ export function PollResponse({
           ]}
         />
         <p>
-          {t('public', { destination: e.publishedTo, network: e.network! })}
+          {t('public', { destination: e.publishedTo, network: network ?? '' })}
         </p>
         <dl>
           <dt className="type-label">{t('respondingAs')}</dt>

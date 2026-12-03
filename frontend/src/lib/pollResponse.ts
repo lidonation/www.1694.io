@@ -35,6 +35,7 @@ export const pollEligibilitySchema = z.object({
     .optional(),
 });
 export type PollEligibility = z.infer<typeof pollEligibilitySchema>;
+export type PollSigningProgress = 'stake' | 'drep';
 export type PollDialogState =
   | 'review'
   | 'waiting'
