@@ -1,6 +1,8 @@
 import { test, expect } from 'vitest';
 import { parseCycleSummary } from '@/services/cycleSummary.schema';
 import { closed, lump, open } from '@/tests/fixtures/cycleSummary';
+// Captured from Preview deployment 15697 on 3 December 2026, without alteration.
+import previewIntersect from '@/tests/fixtures/cycleSummary.preview-intersect.json';
 
 test.each([closed, lump, open])(
   'accepts the #371 card contract $kind',
@@ -41,9 +43,6 @@ test('anonymous frame parsing retains the funding model and own step labels need
     catalogue.cycles[0].steps.map(({ key, label }) => ({ key, label })),
   );
 });
-
-// Captured from Preview deployment 15697 on 3 December 2026, without alteration.
-import previewIntersect from '@/tests/fixtures/cycleSummary.preview-intersect.json';
 
 test('accepts the deployed Intersect response including date-only source provenance', () => {
   expect(parseCycleSummary(previewIntersect).cards).toEqual(
