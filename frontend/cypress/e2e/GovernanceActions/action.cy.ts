@@ -143,15 +143,18 @@ describe('governance action preference activation (#424)', () => {
           'Action links show the 1694.io page first, then GovTool. Where there is room for one link, it opens GovTool.',
         ).should('be.visible');
         cy.contains('[role=dialog] button', 'Done').click();
+        cy.press(Cypress.Keyboard.Keys.ESC);
+        cy.get('[role=menu]').should('not.exist');
         cy.contains('article', 'The on-chain mandate title').within(() => {
           cy.get('[data-reference-links] a').should('have.length', 2);
           cy.contains('a', 'View the action')
-            .should('not.have.attr', 'target')
-            .and(
-              'have.attr',
-              'aria-label',
-              'View the action: The on-chain mandate title',
-            )
+            .should(($link) => {
+              expect($link).not.to.have.attr('target');
+              expect($link).to.have.attr(
+                'aria-label',
+                'View the action: The on-chain mandate title',
+              );
+            })
             .click();
         });
         cy.location('pathname').should('equal', path);
