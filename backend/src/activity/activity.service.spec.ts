@@ -26,23 +26,33 @@ describe('activity chain epoch', () => {
         andWhere: vi.fn().mockReturnThis(),
         getQuery: () => 'SELECT 1',
       };
-      const query = vi.fn((sql: string, _parameters?: unknown[]) =>
-        Promise.resolve(
-          sql === VOTE_FRESHNESS_SQL
-            ? [{ updated_at: '2026-11-25', epoch: '999' }]
-            : [
-                {
-                  items: [],
-                  updated_groups: [],
-                  count: '0',
-                  relocated: false,
-                  has_older: false,
-                  has_newer: false,
-                  head: null,
-                },
-              ],
-        ),
-      );
+      const query = vi.fn((sql: string, parameters?: unknown[]) => {
+        if (sql === VOTE_FRESHNESS_SQL)
+          return Promise.resolve([{ updated_at: '2026-11-25', epoch: '999' }]);
+        if (sql.startsWith('/* activity figures */'))
+          return Promise.resolve([
+            {
+              figures: {
+                epoch: parameters?.[2],
+                sourceUpdatedAt: null,
+                votes: { total: 0, yes: 0, no: 0, abstain: 0 },
+                delegations: { count: 0, dreps: 0, lovelace: '0' },
+                notes: { count: 0, dreps: 0 },
+              },
+            },
+          ]);
+        return Promise.resolve([
+          {
+            items: [],
+            updated_groups: [],
+            count: '0',
+            relocated: false,
+            has_older: false,
+            has_newer: false,
+            head: null,
+          },
+        ]);
+      });
       const source = {
         getMetadata: () => ({ tableName: 'drep_timeline_event' }),
         getRepository: () => ({ createQueryBuilder: () => builder }),
@@ -60,7 +70,9 @@ describe('activity chain epoch', () => {
       expect(page.chainEpoch).toBe(expected);
       // The same validated epoch, or null, drives the shared action status SQL.
       const feedCall = query.mock.calls.find(
-        ([sql]) => sql !== VOTE_FRESHNESS_SQL,
+        ([sql]) =>
+          sql !== VOTE_FRESHNESS_SQL &&
+          !sql.startsWith('/* activity figures */'),
       );
       expect(feedCall?.[1]?.[7]).toBe(expected);
       expect(page.items).toEqual([]);

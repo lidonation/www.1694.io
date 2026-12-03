@@ -317,3 +317,8 @@ export function activityGroupMembersSql(source: DataSource): string {
       AND ($4::bigint IS NULL OR (e.timestamp,e.id::text COLLATE "C") < (${since},$6::text COLLATE "C"))
     ORDER BY e.timestamp DESC,e.id::text COLLATE "C" DESC LIMIT ($7+1)`;
 }
+
+export {
+  amount as activityDelegationAmountSql,
+  noteIdentity as activityNoteIdentitySql,
+};

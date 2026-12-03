@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
+  activityFiguresSchema,
   activityQuerySchema,
   activityHeadSchema,
   activityPageSchema,
@@ -177,4 +178,36 @@ describe('Pulse group day validation', () => {
   );
   it('accepts leap days', () =>
     expect(activityGroupDaySchema.parse('2028-02-29')).toBe('2028-02-29'));
+});
+
+describe('activity epoch figures contract', () => {
+  const figures = {
+    epoch: 650,
+    sourceUpdatedAt: null,
+    votes: { total: 12, yes: 8, no: 2, abstain: 2 },
+    delegations: { count: 20, dreps: 7, lovelace: '9007199254740993000' },
+    notes: { count: 4, dreps: 4 },
+  };
+  it('keeps exact lovelace strings and permits an empty epoch freshness', () => {
+    expect(activityFiguresSchema.parse(figures)).toEqual(figures);
+    expect(
+      activityFiguresSchema.parse({
+        ...figures,
+        sourceUpdatedAt: '2026-11-25T10:00:00.000Z',
+      }).sourceUpdatedAt,
+    ).toBe('2026-11-25T10:00:00.000Z');
+  });
+  it.each([
+    { epoch: -1 },
+    { sourceUpdatedAt: 'not a time' },
+    { votes: { total: 13, yes: 8, no: 2, abstain: 2 } },
+    { notes: { count: 4, dreps: 5 } },
+    { delegations: { count: 20, dreps: 21, lovelace: '1' } },
+    { delegations: { count: 20, dreps: 7, lovelace: 9007199254740992 } },
+    { delegations: { count: 20, dreps: 7, lovelace: '-1' } },
+  ])('rejects invalid or inconsistent figures %j', (change) => {
+    expect(
+      activityFiguresSchema.safeParse({ ...figures, ...change }).success,
+    ).toBe(false);
+  });
 });

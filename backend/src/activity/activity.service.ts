@@ -12,8 +12,13 @@ import {
   activityGroupMembersSql,
 } from './activity.sql';
 import { decodeActivityCursor, encodeActivityCursor } from './activity.cursor';
-import { activityScope } from './activity.schemas';
-import type { ActivityQuery, ActivityGroupQuery } from './activity.schemas';
+import { activityFiguresSql } from './activity.figures.sql';
+import { activityFiguresSchema, activityScope } from './activity.schemas';
+import type {
+  ActivityFigures,
+  ActivityQuery,
+  ActivityGroupQuery,
+} from './activity.schemas';
 import {
   ACTIVITY_CACHE_MS,
   ACTIVITY_CACHE_ENTRIES,
@@ -78,11 +83,68 @@ export class ActivityService {
     string,
     Promise<{ epoch: number; count: string }[]>
   >();
+  private figuresCache: CacheEntry<ActivityFigures> | undefined;
+  private pendingFigures:
+    { epoch: number; value: Promise<ActivityFigures> } | undefined;
+
   constructor(
     @InjectDataSource('default') private readonly source: DataSource,
     private readonly config: ConfigService,
     private readonly chain: BlockfrostService,
   ) {}
+
+  private epochAnchor() {
+    return this.config.get<string>('CARDANO_EPOCH_ANCHOR_MS', '1506203091000');
+  }
+
+  /** The configured epoch clock rolls over even while the indexer or chain provider is behind. */
+  private currentEpoch() {
+    const anchor = Number(this.epochAnchor());
+    const epoch = Math.max(
+      0,
+      Math.floor((Date.now() - anchor) / ACTIVITY_EPOCH_DURATION_MS),
+    );
+    return { epoch, start: anchor + epoch * ACTIVITY_EPOCH_DURATION_MS };
+  }
+
+  async getFigures(): Promise<ActivityFigures> {
+    const { epoch, start } = this.currentEpoch();
+    const cached = this.figuresCache;
+    if (cached?.value.epoch === epoch && cached.expires > Date.now())
+      return structuredClone(cached.value);
+    if (this.pendingFigures?.epoch === epoch)
+      return structuredClone(await this.pendingFigures.value);
+    const value = this.source
+      .query<{ figures: ActivityFigures }[]>(activityFiguresSql(this.source), [
+        new Date(start).toISOString(),
+        new Date(start + ACTIVITY_EPOCH_DURATION_MS).toISOString(),
+        epoch,
+      ])
+      .then(([row]) => {
+        const figures = activityFiguresSchema.parse(row.figures);
+        // Do not let an old request that crossed an epoch boundary replace the new epoch.
+        if (this.currentEpoch().epoch === epoch) {
+          this.figuresCache = {
+            value: figures,
+            expires: Math.min(
+              Date.now() + ACTIVITY_CACHE_MS,
+              start + ACTIVITY_EPOCH_DURATION_MS,
+            ),
+          };
+        }
+        return figures;
+      })
+      .catch((error: unknown) => {
+        if (cached?.value.epoch === epoch) return cached.value;
+        throw error;
+      })
+      .finally(() => {
+        if (this.pendingFigures?.value === value)
+          this.pendingFigures = undefined;
+      });
+    this.pendingFigures = { epoch, value };
+    return structuredClone(await value);
+  }
 
   async getActivity(query: ActivityQuery, head = false): Promise<ActivityPage> {
     const scope = activityScope(query);
@@ -101,7 +163,7 @@ export class ActivityService {
           );
       } else position = decodeActivityCursor(token, scope);
     }
-    const cacheKey = `${scope}:${query.limit}`;
+    const cacheKey = `${this.currentEpoch().epoch}:${scope}:${query.limit}`;
     const cacheable = !head && !token;
     // Without an anchor, both directions open at the newest page.
     if (cacheable) {
@@ -110,7 +172,7 @@ export class ActivityService {
         return structuredClone(cached.value);
       const load =
         this.pending.get(cacheKey) ??
-        this.load(query, head, scope, position).finally(() =>
+        this.loadFirstPage(query, scope).finally(() =>
           this.pending.delete(cacheKey),
         );
       this.pending.set(cacheKey, load);
@@ -118,7 +180,32 @@ export class ActivityService {
       this.remember(cacheKey, page);
       return structuredClone(page);
     }
-    return this.load(query, head, scope, position);
+    if (!head) return this.load(query, head, scope, position);
+    // Head and figures are independent reads; run them together.
+    const [page, figures] = await Promise.all([
+      this.load(query, head, scope, position),
+      this.getFigures(),
+    ]);
+    page.figures = figures;
+    return page;
+  }
+
+  private async loadFirstPage(
+    query: ActivityQuery,
+    scope: string,
+  ): Promise<ActivityPage> {
+    const [page] = await Promise.all([
+      this.load(query, false, scope, undefined),
+      // Warm the shared snapshot without making the feed depend on the cards' availability.
+      this.getFigures().catch(() => undefined),
+    ]);
+    return page;
+  }
+
+  /** Expire with the figures snapshot, but never drop to zero when it is stale or failed. */
+  private pageCacheMs() {
+    const left = (this.figuresCache?.expires ?? 0) - Date.now();
+    return left > 0 ? Math.min(left, ACTIVITY_CACHE_MS) : ACTIVITY_CACHE_MS;
   }
 
   private remember(cacheKey: string, page: ActivityPage) {
@@ -127,7 +214,7 @@ export class ActivityService {
       this.cache,
       cacheKey,
       structuredClone(page),
-      ACTIVITY_CACHE_MS,
+      this.pageCacheMs(),
       ACTIVITY_CACHE_ENTRIES,
     );
   }
@@ -177,7 +264,7 @@ export class ActivityService {
         EXISTS (SELECT 1 FROM feed f, newest n WHERE ${key('f')} > ${key('n')}) AS has_newer,
         (SELECT jsonb_build_object('time',time::text,'kind',kind,'id',id) FROM ${head ? 'head_bound' : `(${activityLatestSql(this.source, !!query.type, !!query.drep)}) latest`}) AS head`;
     const parameters = [
-      this.config.get<string>('CARDANO_EPOCH_ANCHOR_MS', '1506203091000'),
+      this.epochAnchor(),
       query.minDelegationAda ?? null,
       query.groupSmallDelegations,
       position?.time ?? null,
@@ -237,9 +324,7 @@ export class ActivityService {
     chainEpoch: number | null,
   ): Promise<ActivityEpoch[]> {
     const anchor = Number(parameters[0]);
-    const current = Math.floor(
-      (Date.now() - anchor) / ACTIVITY_EPOCH_DURATION_MS,
-    );
+    const { epoch: current } = this.currentEpoch();
     const closed = (epoch: number) => epoch < (chainEpoch ?? current);
     const summaries = new Map<number, ActivityEpoch>();
     const missing: number[] = [];
@@ -304,7 +389,7 @@ export class ActivityService {
     const rows = await this.source.query<Omit<ActivityItem, 'cursor'>[]>(
       activityGroupMembersSql(this.source),
       [
-        this.config.get<string>('CARDANO_EPOCH_ANCHOR_MS', '1506203091000'),
+        this.epochAnchor(),
         query.minDelegationAda ?? null,
         true,
         position?.time ?? null,
