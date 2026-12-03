@@ -13,12 +13,15 @@ import { pollProviderId } from '@/lib/cycleProposalList';
 export function ConnectedProposalCard({
   proposal,
   context,
+  snapshotPending = false,
 }: {
   proposal: CycleProposal;
   context: ProposalCardContext;
+  snapshotPending?: boolean;
 }) {
   const { isAuthenticated, accountInfo } = useAuth();
   const enabled =
+    !snapshotPending &&
     context.mechanism === 'drep-poll' &&
     proposal.kind === 'proposal' &&
     Boolean(proposal.poll);
@@ -44,7 +47,14 @@ export function ConnectedProposalCard({
       (row) => !row.withdrawn && drepIdentity(row.drepId) === ownId,
     );
   let poll: CardPoll | undefined;
-  if (tally) {
+  if (snapshotPending && context.cycleState === 'closed' && proposal.poll) {
+    poll = {
+      state: 'pending',
+      yesShare: null,
+      noShare: null,
+      responses: proposal.poll.responses,
+    };
+  } else if (tally) {
     poll = {
       state: tally.state,
       yesShare: tally.yes.sharePercent,

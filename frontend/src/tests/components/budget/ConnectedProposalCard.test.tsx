@@ -182,3 +182,14 @@ test('a failed final tally read is unavailable, not a pending snapshot', () => {
   expect(screen.getByText('Poll shares unavailable')).toBeVisible();
   expect(screen.queryByText('Final shares pending')).toBeNull();
 });
+
+test('cycle snapshot pending never manufactures a response count for a proposal with no imported poll', () => {
+  renderUi(
+    <ConnectedProposalCard
+      proposal={{ ...proposal, poll: null }}
+      context={{ ...context, cycleState: 'closed' }}
+      snapshotPending
+    />,
+  );
+  expect(screen.queryByTestId('poll-result')).toBeNull();
+});

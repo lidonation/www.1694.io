@@ -481,8 +481,9 @@ test('cycle details remain mounted while a filtered list request is still pendin
     before,
   );
   expect(
-    get.mock.calls.filter(([url]) =>
-      String(url).startsWith('/funding-groups/'),
+    get.mock.calls.filter(
+      ([url]) =>
+        String(url) === '/funding-groups/intersect/cycles/2025-cardano-budget',
     ),
   ).toHaveLength(detailReadsBeforeSearch);
   expect(screen.getByText('The on-chain mandate title')).toBeInTheDocument();

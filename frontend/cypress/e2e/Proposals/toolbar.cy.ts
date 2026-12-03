@@ -1,3 +1,4 @@
+import summary from '../../../src/tests/fixtures/cycleSummary.preview-intersect.json';
 import catalogue from '../../../../backend/src/funding-groups/data/catalogue.json';
 import fixture from '../../fixtures/cycle-proposal-list.json';
 const groups = catalogue.groups.map((g) => ({
@@ -20,6 +21,11 @@ describe('#377 toolbar public-route smoke', () => {
       final: true,
       stale: false,
     });
+    cy.intercept(
+      'GET',
+      `${backend}/funding-groups/*/cycles/*/summary`,
+      summary,
+    );
     cy.intercept({ method: 'GET', pathname: '/actions-proposals' }, fixture);
   });
   for (const width of [375, 1536])

@@ -26,6 +26,7 @@ export function ProposalGroupCard({
   cycle,
   cycleSlug,
   cycleError,
+  snapshotPending,
   onChange,
 }: {
   group: FundingGroup;
@@ -33,6 +34,7 @@ export function ProposalGroupCard({
   cycle?: FundingCycle;
   cycleSlug?: string | null;
   cycleError?: boolean;
+  snapshotPending?: boolean;
   onChange: (key: string, value: string) => void;
 }) {
   const t = useFrameTranslations();
@@ -152,7 +154,9 @@ export function ProposalGroupCard({
       {cycle && (
         <div className="gap-space-2 flex flex-col">
           <p className="type-body">
-            {t(`meaning.${cycle.state}`, { cycle: cycle.label })}
+            {snapshotPending && state === 'closed'
+              ? t('snapshotPending')
+              : t(`meaning.${cycle.state}`, { cycle: cycle.label })}
           </p>
           <p className="type-body-small text-text-secondary">
             {t('dates', { start: cycle.startDate, end: cycle.endDate })} ·{' '}

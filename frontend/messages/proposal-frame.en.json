@@ -33,5 +33,6 @@
   "unavailable": "Group record unavailable",
   "unavailableBody": "The group record could not be loaded. Please reload to retry.",
   "closeSources": "Close sources",
-  "incompatibleSort": "The poll-only sort was removed because this group does not use a DRep poll."
+  "incompatibleSort": "The poll-only sort was removed because this group does not use a DRep poll.",
+  "snapshotPending": "The voting-power snapshot has not been recorded. Final shares are pending."
 }

@@ -83,7 +83,8 @@ test('an empty server list has readable content and no phantom next page', () =>
       </QueryClientProvider>
     </NextIntlClientProvider>,
   );
-  expect(html).toContain('No proposals match your criteria.');
+  expect(html).toContain(proposalToolbar.noMatches);
+  expect(html).toContain(proposalToolbar.clearFilters);
   expect(html).not.toContain('aria-label="Proposal pages"');
 });
 
@@ -96,7 +97,8 @@ test('a failed server source renders an honest error before JavaScript, with no 
       </QueryClientProvider>
     </NextIntlClientProvider>,
   );
-  expect(html).toContain('Proposal source unavailable');
+  expect(html).toContain(proposalToolbar.listUnavailable);
+  expect(html).toContain(proposalToolbar.tryAgain);
   const doc = new DOMParser().parseFromString(html, 'text/html');
   expect(
     doc.querySelectorAll('[data-slot=proposal-cards] article'),

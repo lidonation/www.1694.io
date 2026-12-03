@@ -8,8 +8,19 @@ import {
   ProposalFilterRail,
 } from '@/components/molecules/ProposalToolbar';
 import { Pagination } from '@/components/ui/Pagination';
-import { countsOnchainRecords, editProposalQuery } from '@/lib/proposalToolbar';
-import { useEffect, useState } from 'react';
+import {
+  countsOnchainRecords,
+  editProposalQuery,
+  proposalFilters,
+  filterValues,
+} from '@/lib/proposalToolbar';
+import { useEffect, useRef, useState } from 'react';
+import { StatePanel } from '@/components/ui/StatePanel';
+import {
+  LoadingPlaceholder,
+  Skeleton,
+} from '@/components/ui/LoadingPlaceholder';
+import { DateValue } from '@/components/formatting/Values';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { useFrameTranslations } from '@/components/proposals/useFrameTranslations';
@@ -87,6 +98,9 @@ function ProposalsPage({
     actionsProposals: result,
     isActionsProposalsLoading: loading,
     error,
+    isFetching,
+    isPlaceholderData,
+    refetch,
   } = useGetActionsProposalsQuery(
     query,
     (data) => {
@@ -141,7 +155,7 @@ function ProposalsPage({
       ).data,
   });
   useEffect(() => {
-    if (!result || address !== effective) return;
+    if (!result || isPlaceholderData || address !== effective) return;
     const correctedParams = new URLSearchParams(
       correctedProposalAddress(address, result),
     );
@@ -153,7 +167,7 @@ function ProposalsPage({
     const corrected = correctedParams.toString();
     if (corrected !== address)
       router.replace(`?${corrected}`, { scroll: false });
-  }, [result, address, effective, router]);
+  }, [result, isPlaceholderData, address, effective, router]);
 
   const change = (key: string, value: string) => {
     const target =
@@ -201,12 +215,96 @@ function ProposalsPage({
   const cardContext: ProposalCardContext = result?.cardContext ?? {
     groupName: result?.groupName ?? '',
     cycleLabel: result?.cycleLabel ?? null,
-    cycleState: null,
+    cycleState: cycleDetail.data?.cycle.state ?? summaryCycle?.state ?? null,
     mechanism: 'none-published',
     hasAwardReports: false,
     programmeRecord: null,
   };
   const programme = cardContext.mechanism === 'operating-group';
+  const selectedState = cycleDetail.data?.cycle.state ?? summaryCycle?.state;
+  const snapshotPending =
+    selectedState === 'closed' &&
+    summaryGroup?.mechanism.kind === 'drep-poll' &&
+    cycleDetail.data?.cycle.snapshot === null;
+  const paging = isFetching && isPlaceholderData;
+  const cards = useRef<HTMLDivElement>(null);
+  const discovery = JSON.stringify(
+    Object.entries(query)
+      .filter(([key]) => key !== 'page')
+      .sort(([a], [b]) => a.localeCompare(b)),
+  );
+  const lastPage = useRef<{ discovery: string; page: number } | null>(null);
+  useEffect(() => {
+    if (
+      !result ||
+      isPlaceholderData ||
+      isFetching ||
+      error ||
+      loading ||
+      address !== effective
+    )
+      return;
+    if (
+      lastPage.current?.discovery === discovery &&
+      lastPage.current.page !== result.current_page
+    ) {
+      // Let the pager finish restoring its own focus before moving into results.
+      const frame = requestAnimationFrame(() => {
+        cards.current
+          ?.querySelector<HTMLAnchorElement>('li:first-child article footer a')
+          ?.focus();
+        lastPage.current = { discovery, page: result.current_page };
+      });
+      return () => cancelAnimationFrame(frame);
+    }
+    lastPage.current = { discovery, page: result.current_page };
+  }, [
+    result,
+    discovery,
+    isPlaceholderData,
+    isFetching,
+    error,
+    loading,
+    address,
+    effective,
+  ]);
+  const filters = proposalFilters(
+    group,
+    tt('onchain'),
+    tt('linked'),
+    tt('unlinked'),
+  );
+  const applied = filters.flatMap((filter) => {
+    const values = filterValues(query, filter.key);
+    return values.length
+      ? [
+          tt('filterApplied', {
+            filter: filter.label,
+            values: values
+              .map(
+                (value) =>
+                  filter.values.find((option) => option.value === value)
+                    ?.label ?? value,
+              )
+              .join(', '),
+          }),
+        ]
+      : [];
+  });
+  const clearFilters = () =>
+    state.write(
+      Object.fromEntries(
+        ['search', ...filters.map((filter) => filter.key)].map((key) => [
+          key,
+          undefined,
+        ]),
+      ),
+    );
+  const noRecords =
+    selectedState === 'open' && summaryCycle?.hasRecords === false;
+  const sources = cycleDetail.data?.cycle.sources ?? group?.sources;
+  const sourceNames =
+    sources?.map((source) => source.label).join('; ') || tt('unknownSource');
   const page = result?.current_page ?? 1;
   const unavailable =
     Boolean(error) || Boolean(seeded && !seeded.result && !result);
@@ -235,10 +333,20 @@ function ProposalsPage({
           cycle={cycleDetail.data?.cycle}
           cycleSlug={scopeCycle}
           cycleError={cycleDetail.isError}
+          snapshotPending={snapshotPending}
           onChange={change}
         />
       )}
-      <MandateActionCard mandate={cycleDetail.data?.mandateAction} compact />
+      {!group && menu.isPending && (
+        <div data-slot="group-loading">
+          <LoadingPlaceholder label={tt('loadingGroup')}>
+            <Skeleton className="h-48 w-full" />
+          </LoadingPlaceholder>
+        </div>
+      )}
+      {selectedState !== 'open' && (
+        <MandateActionCard mandate={cycleDetail.data?.mandateAction} compact />
+      )}
       <div data-slot="cycle-summary" className="empty:hidden">
         {renderSummary()}
       </div>
@@ -252,22 +360,32 @@ function ProposalsPage({
           seed={figuresSeed}
         />
       </div>
-      {freshness.data?.final && !cycleDetail.data?.cycle && (
-        <p className="type-body-small">This cycle’s record is final.</p>
+      {selectedState === 'closed' && !cycleDetail.data?.cycle && (
+        <p className="type-body-small">{tt('finalRecord')}</p>
       )}
-      {freshness.data?.stale && (
-        <Alert kind="warning" title="Data may be stale">
-          This open cycle has been flagged for a source update.
-        </Alert>
-      )}
+      {selectedState === 'open' &&
+        freshness.data?.stale &&
+        !freshness.data.final && (
+          <Alert kind="warning" title={tt('staleTitle')}>
+            {tt.rich('staleBody', {
+              date: () =>
+                freshness.data.readAt ? (
+                  <DateValue value={freshness.data.readAt} />
+                ) : (
+                  tt('unknownDate')
+                ),
+              source: sourceNames,
+            })}
+          </Alert>
+        )}
       {freshness.isError && (
-        <Alert kind="warning" title="Freshness unavailable">
-          The cycle’s freshness could not be checked.
+        <Alert kind="warning" title={tt('freshnessUnavailable')}>
+          {tt('freshnessUnavailableBody')}
         </Alert>
       )}
       {menu.isError && (
-        <Alert kind="warning" title="Group controls unavailable">
-          The group record could not be loaded. Please reload to retry.
+        <Alert kind="warning" title={tt('groupsUnavailable')}>
+          {tt('groupsUnavailableBody')}
         </Alert>
       )}
       <div className="gap-space-5 flex min-w-0">
@@ -277,53 +395,121 @@ function ProposalsPage({
           <h2 className="sr-only">{tt('proposals')}</h2>
           <section
             data-slot="proposal-count-download"
-            aria-label="Cycle counts and download"
+            aria-label={tt('countsRegion')}
             className="gap-space-4 flex flex-wrap items-center justify-between"
           >
-            {result && (
-              <div aria-live="polite" className="type-body-small">
-                <p>
-                  {tt(countsOnchainRecords(result) ? 'onchainCount' : 'count', {
-                    count: result.total,
-                  })}
-                </p>
-                {countsOnchainRecords(result) && (
-                  <p className="text-text-secondary">
-                    {result.cycleTotals.submittedNotImported.value === undefined
-                      ? tt('notImportedUnknown')
-                      : tt('notImported', {
-                          count: result.cycleTotals.submittedNotImported.value,
-                        })}
+            <div
+              role="status"
+              aria-label={tt('resultStatus')}
+              className="type-body-small"
+            >
+              {paging
+                ? tt('loadingPage', { page: Number(query.page) || 1 })
+                : null}
+              {!paging && !unavailable && result && (
+                <>
+                  <p>
+                    {tt(
+                      countsOnchainRecords(result) ? 'onchainCount' : 'count',
+                      {
+                        count: result.total,
+                      },
+                    )}
                   </p>
-                )}
-              </div>
-            )}
+                  {result.total === 0 &&
+                    !noRecords &&
+                    result.recordState !== 'no-cycle' &&
+                    !programme && <p>{tt('noMatches')}</p>}
+                  {countsOnchainRecords(result) && (
+                    <p className="text-text-secondary">
+                      {result.cycleTotals.submittedNotImported.value ===
+                      undefined
+                        ? tt('notImportedUnknown')
+                        : tt('notImported', {
+                            count:
+                              result.cycleTotals.submittedNotImported.value,
+                          })}
+                    </p>
+                  )}
+                  {result.current_page > 1 && (
+                    <p>{tt('pageLoaded', { page: result.current_page })}</p>
+                  )}
+                </>
+              )}
+            </div>
             <ProposalDownloadButton
               query={query}
               disabled={loading || unavailable || !result?.cycle}
             />
           </section>
-          <div data-slot="proposal-cards" className="gap-space-5 flex flex-col">
+          <div
+            ref={cards}
+            data-slot="proposal-cards"
+            aria-busy={loading || paging}
+            className="gap-space-5 flex flex-col"
+          >
             {unavailable && (
-              <Alert kind="danger" title="Proposal source unavailable">
-                This cycle’s list could not be loaded. No missing record is
-                shown as zero.
-              </Alert>
+              <div role="alert">
+                <StatePanel
+                  title={tt('listUnavailable')}
+                  actions={[
+                    {
+                      children: tt('tryAgain'),
+                      onClick: () => {
+                        void refetch();
+                      },
+                    },
+                  ]}
+                >
+                  {tt('listUnavailableBody')}
+                </StatePanel>
+              </div>
             )}
             {!unavailable && loading && (
-              <p aria-live="polite">Loading proposals…</p>
+              <LoadingPlaceholder label={tt('loading')}>
+                <div className="gap-space-5 tablet:grid-cols-2 desktop:grid-cols-3 grid grid-cols-1">
+                  {Array.from({ length: 12 }, (_, index) => (
+                    <div key={index} data-proposal-skeleton>
+                      <Skeleton className="h-80 w-full" />
+                    </div>
+                  ))}
+                </div>
+              </LoadingPlaceholder>
             )}
             {!unavailable &&
               !loading &&
               result?.recordState === 'no-cycle' &&
               !programme && (
-                <p>No source-dated cycle is published for this group yet.</p>
+                <StatePanel title={tt('noCycle')}>
+                  {tt('noCycleBody')}
+                </StatePanel>
               )}
             {!unavailable &&
               !loading &&
-              result?.recordState !== 'no-cycle' &&
+              result &&
+              result.recordState !== 'no-cycle' &&
               !programme &&
-              !result?.data.length && <p>No proposals match your criteria.</p>}
+              !result.data.length &&
+              (noRecords ? (
+                <StatePanel title={tt('noRecords')}>
+                  {tt('noRecordsBody')}
+                </StatePanel>
+              ) : (
+                <StatePanel
+                  title={tt('noMatches')}
+                  actions={[
+                    { children: tt('clearFilters'), onClick: clearFilters },
+                  ]}
+                >
+                  <p>{tt('noMatchesBody')}</p>
+                  {query.search && (
+                    <p>{tt('searchApplied', { search: query.search })}</p>
+                  )}
+                  {applied.map((filter) => (
+                    <p key={filter}>{filter}</p>
+                  ))}
+                </StatePanel>
+              ))}
             {!unavailable &&
               !loading &&
               result &&
@@ -336,15 +522,17 @@ function ProposalsPage({
                       <ConnectedProposalCard
                         proposal={proposal}
                         context={cardContext}
+                        snapshotPending={snapshotPending}
                       />
                     )}
                   />
                 </section>
               )}
           </div>
-          {result && result.last_page > 1 && (
+          {!unavailable && result && result.last_page > 1 && (
             <div
               data-slot="proposal-pager"
+              aria-busy={paging}
               className="[&_a]:min-h-11 [&_a]:min-w-11 [&_button]:min-h-11 [&_button]:min-w-11"
             >
               <Pagination
@@ -353,6 +541,8 @@ function ProposalsPage({
                 pageCount={result.last_page}
                 pageSize={12}
                 compactOnMobile
+                disabled={paging}
+                onPageChange={(target) => state.write({ page: String(target) })}
                 getHref={(target) =>
                   `?${editProposalQuery(effective, { page: String(target) })}`
                 }
