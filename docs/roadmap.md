@@ -1,5 +1,7 @@
 # Project Roadmap
 
+- **Governance Pulse feed (#451)**: Server-restored cursor paging in both directions, sticky epoch feeds, held arrivals, pause/retry/skip and bounded entry bodies implemented for review. Partial-epoch absolute ARIA positions remain blocked on API ordinals. Filters #549, group expansion #550, localization #552, native acceptance #553 and figure cards #555 remain separate. No deployment. See [reader contract](implementation/451-governance-pulse.md).
+
 - **Action votes page (#423)**: Implemented locally for review: URL-backed body/search/vote/sort/page, shared voter identity and badges, ten-row public paging, full vote details and responsive states. Translation remains #425; no deployment or live design-parity claim.
 - **Governance action page states (#421)**: Loading feedback without hiding public HTML, distinct 404/503 recovery, safe typed IDs, retained stale cards through failed refreshes, precise ID-copy feedback and Preview-safe handoffs. Uses the merged #419 page and #422 voter card; translation remains #425. No deployment.
 

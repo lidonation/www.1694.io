@@ -36,6 +36,7 @@ export function GovernanceReferenceCompact({
   headingLevel = 3,
   linkContext,
   showStatus = true,
+  headingId,
 }: {
   reference: GovernanceReference;
   /** Whose Votes tab "Rationale and tally" opens; without it the link is left out. */
@@ -44,9 +45,11 @@ export function GovernanceReferenceCompact({
   headingLevel?: 3 | 4;
   linkContext?: string;
   showStatus?: boolean;
+  headingId?: string;
 }) {
   const t = useTranslations('governanceReference');
-  const titleId = useId();
+  const generatedTitleId = useId();
+  const titleId = headingId ?? generatedTitleId;
   const Heading = headingLevel === 4 ? 'h4' : 'h3';
   const { title, detail } = useReferenceTitle(reference);
   return (

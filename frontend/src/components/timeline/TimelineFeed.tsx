@@ -1,4 +1,5 @@
 'use client';
+import { useEndlessPaging } from '@/hooks/useEndlessPaging';
 import { useTimelineHeadingClearance } from '@/hooks/useTimelineHeadingClearance';
 
 import {
@@ -262,21 +263,24 @@ function TimelineFeedSession({
       });
   }, [paused, query.data]);
 
-  useEffect(() => {
-    if (!hasList || paused || typeof IntersectionObserver === 'undefined')
-      return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries)
-          if (entry.isIntersecting)
-            void load(entry.target === older.current ? 'older' : 'newer');
-      },
-      { rootMargin: '240px 0px' },
-    );
-    if (query.hasPreviousPage && newer.current) observer.observe(newer.current);
-    if (query.hasNextPage && older.current) observer.observe(older.current);
-    return () => observer.disconnect();
-  }, [hasList, paused, load, query.hasPreviousPage, query.hasNextPage]);
+  useEndlessPaging({
+    older,
+    newer,
+    olderEnabled:
+      hasList &&
+      !paused &&
+      query.hasNextPage &&
+      !query.isFetching &&
+      !query.isFetchNextPageError,
+    newerEnabled:
+      hasList &&
+      !paused &&
+      query.hasPreviousPage &&
+      !query.isFetching &&
+      !query.isFetchPreviousPageError,
+    load,
+    margin: '240px 0px',
+  });
 
   useEffect(() => {
     if (!ready || opened.current || !position) return;
