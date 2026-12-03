@@ -1,164 +1,67 @@
-import { renderUi } from '../components/ui/helpers';
-import { afterEach, describe, test, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { describe, test, expect, vi, beforeEach } from 'vitest';
 import ProposalDetailPage from '@/app/[locale]/cardano-governance-proposals/[id]/page';
-import { useGetActionProposalQuery } from '@/hooks/useGetActionProposalQuery';
-import { useGetActionProposalPollQuery } from '@/hooks/useGetActionProposalPollQuery';
+import { generateMetadata } from '@/app/[locale]/cardano-governance-proposals/[id]/layout';
+import { loadProposalDetail } from '@/services/requests/getProposalDetail';
 
-const route = vi.hoisted(() => ({ id: '20' }));
-afterEach(() => {
-  route.id = '20';
-});
-vi.mock('next/navigation', async (original) => ({
-  ...(await original()),
-  useParams: () => ({ id: route.id, locale: 'en' }),
-  usePathname: () => '/en/cardano-governance-proposals/record',
+vi.mock('@/services/requests/getProposalDetail', () => ({
+  loadProposalDetail: vi.fn(),
 }));
-
-vi.mock('@/hooks/useGetActionProposalQuery', () => ({
-  useGetActionProposalQuery: vi.fn(),
+vi.mock('@/components/proposals/ProposalDetailClient', () => ({
+  ProposalDetailClient: () => null,
 }));
-
-vi.mock('@/hooks/useGetActionProposalPollQuery', () => ({
-  useGetActionProposalPollQuery: vi.fn(),
+vi.mock('next/navigation', () => ({
+  notFound: () => {
+    throw new Error('NEXT_HTTP_ERROR_FALLBACK;404');
+  },
 }));
-
-vi.mock('@/hooks/useUserCatalystParticipationQuery', () => ({
-  useUserParticipationQuery: () => ({ data: undefined, isLoading: false }),
-}));
-
-vi.mock('@/context/globalContext', () => ({
-  useWallet: () => ({
-    wallet: { isConnected: false, isDRep: false },
-  }),
-}));
-
-vi.mock('@/components/molecules/BreadCrumbs', () => ({
-  __esModule: true,
-  default: ({ crumbs }) => (
-    <div data-testid="breadcrumbs">
-      {crumbs.map((crumb) => crumb.label).join(' / ')}
-    </div>
-  ),
-}));
-
-vi.mock('@/components/proposals/ProposalIdentity', () => ({
-  __esModule: true,
-  default: () => <div data-testid="proposal-identity" />,
-}));
-
-vi.mock('@/components/proposals/ProposalDetails', () => ({
-  __esModule: true,
-  default: () => <div data-testid="proposal-details" />,
-}));
-
-vi.mock('@/components/proposals/ProposalComments', () => ({
-  __esModule: true,
-  default: () => <div data-testid="proposal-comments" />,
-}));
-
-vi.mock('@/components/proposals/VoteResultsCard', () => ({
-  __esModule: true,
-  default: () => <div data-testid="vote-results-card" />,
-}));
-
-vi.mock('@/components/proposals/VotingSection', () => ({
-  __esModule: true,
-  default: () => <div data-testid="voting-section" />,
-}));
-
-vi.mock('@/components/proposals/CatalystParticipation', () => ({
-  __esModule: true,
-  default: () => <div data-testid="catalyst-participation" />,
-}));
-
-describe('proposal detail error states', () => {
-  test('does not render proposal content when proposal request fails', () => {
-    useGetActionProposalQuery.mockReturnValue({
-      actionProposal: undefined,
-      isActionProposalLoading: false,
-      isActionProposalError: true,
-    });
-    useGetActionProposalPollQuery.mockReturnValue({
-      poll: undefined,
-      isPollLoading: false,
-      isPollError: true,
-    });
-
-    render(<ProposalDetailPage />);
-    expect(useGetActionProposalQuery).toHaveBeenCalledWith(20);
-    expect(useGetActionProposalPollQuery).toHaveBeenCalledWith(20);
-
-    expect(
-      screen.getByText(/Proposal details are currently unavailable/i),
-    ).toBeInTheDocument();
-    expect(screen.getByTestId('breadcrumbs')).toHaveTextContent(
-      'Proposal unavailable',
-    );
-    expect(screen.queryByTestId('proposal-identity')).not.toBeInTheDocument();
-    expect(screen.queryByTestId('proposal-details')).not.toBeInTheDocument();
-    expect(screen.queryByTestId('proposal-comments')).not.toBeInTheDocument();
-    expect(
-      screen.queryByTestId('catalyst-participation'),
-    ).not.toBeInTheDocument();
+const params = Promise.resolve({ locale: 'en', id: '20' });
+beforeEach(() => vi.clearAllMocks());
+describe('server proposal route', () => {
+  test('unknown records return the framework 404 rather than an unavailable page', async () => {
+    loadProposalDetail.mockResolvedValue({ status: 'not-found' });
+    await expect(ProposalDetailPage({ params })).rejects.toThrow('404');
   });
-
-  test('keeps proposal content when only poll request fails', () => {
-    useGetActionProposalQuery.mockReturnValue({
-      actionProposal: {
-        data: {
-          attributes: {
-            bd_proposal_detail: {
-              data: { attributes: { proposal_name: 'Proposal 20' } },
-            },
-          },
-        },
-      },
-      isActionProposalLoading: false,
-      isActionProposalError: false,
-    });
-    useGetActionProposalPollQuery.mockReturnValue({
-      poll: undefined,
-      isPollLoading: false,
-      isPollError: true,
-    });
-
-    render(<ProposalDetailPage />);
-    expect(useGetActionProposalQuery).toHaveBeenCalledWith(20);
-    expect(useGetActionProposalPollQuery).toHaveBeenCalledWith(20);
-
-    expect(
-      screen.getByText(/Poll results are currently unavailable/i),
-    ).toBeInTheDocument();
-    expect(screen.getByTestId('proposal-identity')).toBeInTheDocument();
-    expect(screen.getByTestId('proposal-details')).toBeInTheDocument();
-    expect(screen.getByTestId('proposal-comments')).toBeInTheDocument();
-    expect(screen.queryByTestId('voting-section')).not.toBeInTheDocument();
+  test('request failure keeps the public recovery page and cannot be indexed', async () => {
+    loadProposalDetail.mockResolvedValue({ status: 'failed' });
+    const page = await ProposalDetailPage({ params });
+    expect(page.props.seed).toEqual({ status: 'failed' });
+    expect((await generateMetadata({ params })).robots.index).toBe(false);
   });
-});
-
-test('source-backed chain route preserves its ID and does not request a numeric poll', () => {
-  route.id = 'a'.repeat(64) + '#0';
-  const missing = { availability: 'not imported', reason: 'No fixture amount' };
-  useGetActionProposalQuery.mockReturnValue({
-    actionProposal: {
+  test('identity and text are seeded on the server with record-specific metadata', async () => {
+    const value = {
       record: {
-        title: 'Source title',
-        group: { slug: 'intersect', name: 'Intersect' },
-        cycle: { slug: 'round-1', label: 'Round 1' },
-        requested: missing,
-        awarded: missing,
-        paid: missing,
+        title: 'Libraries',
+        group: { name: 'Group' },
+        cycle: { label: 'Round two' },
       },
-    },
-    isActionProposalLoading: false,
-    isActionProposalError: false,
+      document: { attributes: {} },
+      sourceFailed: false,
+    };
+    loadProposalDetail.mockResolvedValue({ status: 'found', value });
+    const page = await ProposalDetailPage({ params });
+    expect(page.props.seed.value).toBe(value);
+    expect(page.props.canonicalUrl).toBe(
+      'https://www.1694.io/en/cardano-governance-proposals/20',
+    );
+    const metadata = await generateMetadata({ params });
+    expect(metadata.title).toBe('Libraries');
+    expect(metadata.description).toBe('Libraries · Group · Round two');
+    expect(metadata.robots.index).toBe(true);
   });
-  useGetActionProposalPollQuery.mockReturnValue({});
-  renderUi(<ProposalDetailPage />);
-  expect(useGetActionProposalQuery).toHaveBeenLastCalledWith(route.id);
-  expect(useGetActionProposalPollQuery).toHaveBeenLastCalledWith(undefined);
-  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-    'Source title',
-  );
+  test('failed external text leaves a known identity rather than a false 404', async () => {
+    const value = {
+      record: {
+        title: 'Still known',
+        group: { name: 'Group' },
+        cycle: { label: 'Round' },
+      },
+      document: null,
+      sourceFailed: true,
+    };
+    loadProposalDetail.mockResolvedValue({ status: 'found', value });
+    expect(
+      (await ProposalDetailPage({ params })).props.seed.value.record.title,
+    ).toBe('Still known');
+    expect((await generateMetadata({ params })).title).toBe('Still known');
+  });
 });

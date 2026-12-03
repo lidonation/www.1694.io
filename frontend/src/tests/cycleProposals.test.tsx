@@ -451,6 +451,9 @@ test('cycle details remain mounted while a filtered list request is still pendin
     />,
   );
   const before = screen.getByRole('region', { name: 'Intersect' }).textContent;
+  const detailReadsBeforeSearch = get.mock.calls.filter(([url]) =>
+    String(url).startsWith('/funding-groups/'),
+  ).length;
   fireEvent.change(screen.getByRole('searchbox'), {
     target: { value: 'pending' },
   });
@@ -462,6 +465,6 @@ test('cycle details remain mounted while a filtered list request is still pendin
     get.mock.calls.filter(([url]) =>
       String(url).startsWith('/funding-groups/'),
     ),
-  ).toHaveLength(0);
+  ).toHaveLength(detailReadsBeforeSearch);
   await act(async () => finish({ data: { ...fixture, data: [], total: 0 } }));
 });

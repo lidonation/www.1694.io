@@ -34,8 +34,14 @@ test.each([1, 2, 3])(
       </NextIntlClientProvider>,
     );
     const doc = new DOMParser().parseFromString(html, 'text/html');
-    expect(doc.querySelectorAll('article')).toHaveLength(fixture.data.length);
-    expect(doc.querySelector('h2.sr-only')?.textContent).toBe('Proposals');
+    expect(
+      doc.querySelectorAll('[data-slot="proposal-cards"] article'),
+    ).toHaveLength(fixture.data.length);
+    expect(
+      [...doc.querySelectorAll('h2')].filter(
+        (node) => node.textContent === 'Proposals',
+      ),
+    ).toHaveLength(1);
     const anchors = [
       ...doc.querySelectorAll('nav[aria-label="Proposal pages"] a[href]'),
     ];
@@ -87,5 +93,8 @@ test('a failed server source renders an honest error before JavaScript, with no 
     </NextIntlClientProvider>,
   );
   expect(html).toContain('Proposal source unavailable');
-  expect(html).not.toContain('<article');
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  expect(
+    doc.querySelectorAll('[data-slot="proposal-cards"] article'),
+  ).toHaveLength(0);
 });

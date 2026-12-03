@@ -1,0 +1,150 @@
+import { expect, test, vi } from 'vitest';
+import { fireEvent, screen, within } from '@testing-library/react';
+import { createAgent } from '@ui-sdk/react/agent';
+import { renderUi, expectNoAxeViolations } from './ui/helpers';
+import { ProposalPage } from '@/components/proposals/ProposalPage';
+import { detailFromEnvelope } from '@/lib/proposalDetail';
+
+import { envelope } from '@/dev/fixtures/proposalDetail';
+function found() {
+  return { status: 'found' as const, value: detailFromEnvelope(envelope)! };
+}
+test('renders record context, safe source text and single outline without truncating identifiers', () => {
+  const { container } = renderUi(
+    <ProposalPage
+      id="20"
+      result={found()}
+      onRetry={vi.fn()}
+      pollState="none"
+    />,
+  );
+  expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+    'Libraries for all',
+  );
+  const crumbs = screen.getByRole('navigation', {
+    name: 'Proposal breadcrumb',
+  });
+  expect(
+    within(crumbs).getByRole('link', { name: 'Our group' }),
+  ).toHaveAttribute(
+    'href',
+    '/en/cardano-governance-proposals?group=group&cycle=round-2',
+  );
+  expect(
+    within(crumbs).queryByRole('link', { name: 'Proposals' }),
+  ).not.toBeInTheDocument();
+  expect(screen.getByRole('heading', { level: 4 })).toHaveTextContent(
+    'Heading',
+  );
+  expect(container.querySelector('script, img')).toBeNull();
+  expect(container.textContent).toContain('<script>alert(1)</script>');
+  expect(screen.getByRole('link', { name: /Safe source/ })).toHaveAttribute(
+    'rel',
+    'noopener noreferrer',
+  );
+  expect(
+    screen.queryByRole('link', { name: /Unsafe source/ }),
+  ).not.toBeInTheDocument();
+  expect(
+    container
+      .querySelector('[data-slot="response"]')!
+      .compareDocumentPosition(
+        container.querySelector('[data-slot="proposal-body"]')!,
+      ) & Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+  expect(screen.getByRole('table')).toHaveTextContent('Total requested');
+  expect(
+    screen.getByText('No DRep poll has been published for this proposal.'),
+  ).toBeInTheDocument();
+});
+test('closed cycles cannot render a stale warning or response action', async () => {
+  const value = found();
+  value.value.record!.cycle.state = 'closed';
+  const { container } = renderUi(
+    <ProposalPage
+      id="20"
+      result={value}
+      onRetry={vi.fn()}
+      freshness={{ stale: true }}
+      slots={{ response: <button>Respond now</button> }}
+    />,
+  );
+  expect(screen.queryByText('Data may be stale')).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole('button', { name: 'Respond now' }),
+  ).not.toBeInTheDocument();
+  expect(screen.getByText(/read-only for everyone/)).toBeInTheDocument();
+  await expectNoAxeViolations(container);
+});
+test('three states stay distinct and retry is an SDK named action', () => {
+  const retry = vi.fn();
+  const agent = createAgent();
+  renderUi(
+    <ProposalPage id="20" result={{ status: 'failed' }} onRetry={retry} />,
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+  expect(retry).toHaveBeenCalledOnce();
+  expect(agent.snapshot().some((x) => x.label === 'Try again')).toBe(true);
+});
+test.each(['loading', 'failed', 'not-found'] as const)(
+  'accessible %s state with list recovery',
+  async (status) => {
+    const { container } = renderUi(
+      <ProposalPage
+        id="20"
+        result={{ status: status === 'loading' ? 'failed' : status }}
+        loading={status === 'loading'}
+        onRetry={vi.fn()}
+      />,
+    );
+    expect(
+      screen.getByRole('link', { name: 'Back to proposals' }),
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    await expectNoAxeViolations(container);
+  },
+);
+test('copies canonical address, excluding query and fragment', async () => {
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  Object.defineProperty(navigator, 'clipboard', {
+    configurable: true,
+    value: { writeText },
+  });
+  renderUi(
+    <ProposalPage
+      id="20"
+      result={found()}
+      onRetry={vi.fn()}
+      canonicalUrl="https://www.1694.io/en/cardano-governance-proposals/20"
+    />,
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Copy link' }));
+  expect(writeText).toHaveBeenCalledWith(
+    'https://www.1694.io/en/cardano-governance-proposals/20',
+  );
+  expect(await screen.findByText('Link copied')).toBeInTheDocument();
+});
+
+test('clipboard refusal leaves a selectable canonical address without a success claim', async () => {
+  Object.defineProperty(navigator, 'clipboard', {
+    configurable: true,
+    value: { writeText: vi.fn().mockRejectedValue(new Error('Denied')) },
+  });
+  renderUi(
+    <ProposalPage
+      id="20"
+      result={found()}
+      onRetry={vi.fn()}
+      canonicalUrl="https://www.1694.io/en/cardano-governance-proposals/20"
+    />,
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Copy link' }));
+  expect(
+    await screen.findByText('Copy failed. Select and copy the address below.'),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByText('https://www.1694.io/en/cardano-governance-proposals/20'),
+  ).toHaveClass('select-all');
+  expect(screen.queryByText('Link copied')).not.toBeInTheDocument();
+});
