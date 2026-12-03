@@ -20,6 +20,14 @@ export class ActivityController {
   ) {
     return this.activity.getActivity(query);
   }
+  /** Current epoch, all activity. A changed vote counts its latest choice per DRep/action;
+   * the feed still lists every recorded vote. Delegations are individual incoming entries.
+   */
+  @Get('figures')
+  @Header('Cache-Control', 'no-store')
+  getFigures() {
+    return this.activity.getFigures();
+  }
   @Get('head')
   @Header('Cache-Control', 'no-store')
   getHead(

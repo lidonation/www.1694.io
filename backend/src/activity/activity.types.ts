@@ -52,7 +52,15 @@ export interface ActivityGroupPage {
   items: ActivityItem[];
   nextCursor: string | null;
 }
+export interface ActivityFigures {
+  epoch: number;
+  sourceUpdatedAt: string | null;
+  votes: { total: number; yes: number; no: number; abstain: number };
+  delegations: { count: number; dreps: number; lovelace: string };
+  notes: { count: number; dreps: number };
+}
 export interface ActivityPage {
+  figures?: ActivityFigures;
   epochs?: ActivityEpoch[];
   /** Unknown when the chain provider is unavailable; never inferred from event dates. */
   chainEpoch?: number | null;

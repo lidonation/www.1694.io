@@ -1,3 +1,5 @@
+import type { ActivityFigures } from './activity.types';
+export type { ActivityFigures } from './activity.types';
 import { z } from 'zod';
 import { createHash } from 'node:crypto';
 import { GOVERNANCE_ACTION_TYPES } from '../common/drep-votes.types';
@@ -116,8 +118,50 @@ export const activityItemSchema = z.object({
   day: z.string().optional(),
   drepCount: z.number().int().nonnegative().optional(),
 });
+/** Whole-epoch figures, never a count of the loaded or filtered feed. */
+export const activityFiguresSchema = z
+  .object({
+    epoch: z.number().int().nonnegative(),
+    sourceUpdatedAt: z.string().datetime().nullable(),
+    votes: z
+      .object({
+        total: z.number().int().nonnegative(),
+        yes: z.number().int().nonnegative(),
+        no: z.number().int().nonnegative(),
+        abstain: z.number().int().nonnegative(),
+      })
+      .refine(
+        (votes) => votes.total === votes.yes + votes.no + votes.abstain,
+        'Vote choices must sum to total',
+      ),
+    delegations: z
+      .object({
+        count: z.number().int().nonnegative(),
+        dreps: z.number().int().nonnegative(),
+        lovelace: z.string().regex(/^(0|[1-9]\d*)$/),
+      })
+      .refine(
+        (value) => value.dreps <= value.count,
+        'DReps cannot exceed delegations',
+      ),
+    notes: z
+      .object({
+        count: z.number().int().nonnegative(),
+        dreps: z.number().int().nonnegative(),
+      })
+      .refine(
+        (value) => value.dreps <= value.count,
+        'DReps cannot exceed notes',
+      ),
+  })
+  .transform((figures): ActivityFigures => ({
+    ...figures,
+    sourceUpdatedAt: figures.sourceUpdatedAt ?? null,
+  }));
+
 /** Response contract; the PostgreSQL E2E suite parses every page it reads. */
 export const activityPageSchema = z.object({
+  figures: activityFiguresSchema.optional(),
   epochs: z
     .array(
       z.object({

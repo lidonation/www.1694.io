@@ -60,7 +60,8 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
         sql !== VOTE_FRESHNESS_SQL &&
         !(
           typeof sql === 'string' &&
-          sql.startsWith('/* activity epoch summaries */')
+          (sql.startsWith('/* activity epoch summaries */') ||
+            sql.startsWith('/* activity figures */'))
         ),
     ) as [string, unknown[]][];
   const makeService = () =>

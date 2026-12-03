@@ -255,3 +255,10 @@ stays disabled under #410. See the [verification record](implementation/355-note
 - Backend-only; the tab remains #491. No migration or new runtime setting.
 - [Contract](specs/485-governance-action-analytics.md) and
   [verification/rollout](implementation/485-governance-action-analytics.md).
+
+## Pulse epoch figures (#554)
+
+Implemented for release 2.0 review: unfiltered current-epoch figures and the same
+block on filtered head responses, with bounded epoch reads, exact lovelace,
+source freshness and shared cache expiry. See the [API contract](specs/pulse-epoch-figures.md).
+Cards remain #555; no deployment performed.
