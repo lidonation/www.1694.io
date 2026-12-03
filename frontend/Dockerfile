@@ -26,6 +26,7 @@ COPY ./frontend .
 # Shared, dependency-free feed and timeline contracts; preserve their
 # repository-relative paths (src/tests/build/sharedBackendContract.test.ts).
 COPY backend/src/activity/activity.types.ts /backend/src/activity/activity.types.ts
+COPY backend/src/common/drep-votes.types.ts /backend/src/common/drep-votes.types.ts
 COPY backend/src/common/drep-timeline.contract.ts /backend/src/common/drep-timeline.contract.ts
 COPY backend/src/attachment/upload-contract.ts /backend/src/attachment/upload-contract.ts
 # Proposal contract tests also participate in the production TypeScript check.

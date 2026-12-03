@@ -1,0 +1,87 @@
+import type { ActivityItem, ActivityPage } from '../../../types/activity';
+export const PULSE_FIXTURE_LENGTH = 600;
+export const pulseFixtureCursor = (index: number) =>
+  Buffer.from(
+    JSON.stringify({
+      v: 1,
+      scope: 'grouped:all',
+      position: {
+        time: String(2_000_000 - index),
+        kind: 'note',
+        id: String(index),
+      },
+    }),
+  ).toString('base64url');
+export function pulseFixtureIndex(cursor: string | null) {
+  try {
+    return Number(
+      JSON.parse(Buffer.from(cursor ?? '', 'base64url').toString()).position.id,
+    );
+  } catch {
+    return 0;
+  }
+}
+export function pulseFixtureItem(index: number): ActivityItem {
+  return {
+    id: String(index),
+    kind: 'note',
+    time: String(2_000_000 - index),
+    cursor: pulseFixtureCursor(index),
+    timestamp: new Date(
+      Date.UTC(2026, 11, 3, 12) - index * 3600000,
+    ).toISOString(),
+    epoch: 594 - Math.floor(index / 60),
+    drep: {
+      id: 'drep1alice',
+      name:
+        index % 5
+          ? 'Ada Lovelace'
+          : 'A DRep with a deliberately long name which wraps without hiding the entry or its time',
+    },
+    title: `Governance note ${index}`,
+    preview:
+      'A public update about governance, accountability and the Cardano community. This excerpt is deliberately long enough to show realistic wrapping at mobile and wide sizes.',
+  };
+}
+export function pulseFixturePage(
+  start = 0,
+  direction = 'older',
+  cursor = false,
+  live = 0,
+): ActivityPage {
+  const from =
+    direction === 'newer'
+      ? Math.max(-live, start - 24)
+      : cursor
+        ? start + 1
+        : start;
+  const to =
+    direction === 'newer' ? start : Math.min(PULSE_FIXTURE_LENGTH, from + 24);
+  const items = Array.from({ length: Math.max(0, to - from) }, (_, i) =>
+    pulseFixtureItem(from + i),
+  );
+  const epochs = [...new Set(items.map((item) => item.epoch!))].map(
+    (epoch) => ({
+      epoch,
+      start: new Date(
+        Date.UTC(2026, 10, 30) - (594 - epoch) * 432000000,
+      ).toISOString(),
+      end: new Date(
+        Date.UTC(2026, 11, 5) - (594 - epoch) * 432000000,
+      ).toISOString(),
+      count: 60 + (epoch === 594 ? live : 0),
+    }),
+  );
+  return {
+    items,
+    nextCursor:
+      to < PULSE_FIXTURE_LENGTH ? (items.at(-1)?.cursor ?? null) : null,
+    prevCursor: from > -live ? (items[0]?.cursor ?? null) : null,
+    headCursor: `head:${live}`,
+    count: items.length,
+    updatedGroups: [],
+    epochs,
+    chainEpoch: 594,
+    relocated: false,
+  };
+}

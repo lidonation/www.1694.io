@@ -20,6 +20,8 @@ changes.
 
 - Add server-authoritative DRep poll eligibility, response review and recoverable publication dialogs (#386).
 
+- Build the Governance Pulse reader with server-restored cursor positions, shared endless paging, sticky epoch feeds, held arrivals, pause/retry/skip controls and measured content release (#451). Partial-epoch absolute ARIA positions await an API ordinal.
+
 - Serve unfiltered Pulse current-epoch figures, with latest DRep vote choices, individual delegations and exact lovelace, published notes, source freshness and head-response reuse (#554).
 
 - Extend the site-wide activity API with Pulse filters, scoped cursors, whole-epoch counts/dates, attributed delegation groups and bounded group members; reuse DRep search and add action-title suggestions (#548).
