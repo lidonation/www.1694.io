@@ -5,7 +5,6 @@ import { ActionVotesPage } from '@/components/governance/ActionVotesPage';
 import { loadActionVotesPage } from '@/lib/actionVotesPage';
 import { readActionDetail } from '@/lib/governanceActionDetailPage';
 import { getTranslations } from 'next-intl/server';
-import english from '../../../../../../messages/governance-action-votes.en.json';
 import type { Locale } from '@/constants/locales';
 import { GovernanceActionFrame } from '@/components/governance/GovernanceActionFrame';
 import { GovernanceActionError } from '@/components/governance/GovernanceActionError';
@@ -94,7 +93,7 @@ export default async function Page({ params, searchParams }: Props) {
         labels={labels}
       />
       <p className="type-body text-text-secondary mb-space-6">
-        {english.action}
+        {t('actionTitle')}
         {' · '}
         <Link
           className="text-action-primary underline underline-offset-4"

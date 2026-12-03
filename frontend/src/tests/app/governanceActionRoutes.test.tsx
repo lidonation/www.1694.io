@@ -349,3 +349,29 @@ test('votes metadata indexes only the default public ordering, including crawlab
     );
   }
 });
+
+test('votes page labels its action link with the catalogued, localized term', async () => {
+  vi.mocked(getGovernanceAction).mockResolvedValue({
+    kind: 'ok',
+    data: record,
+  });
+  vi.mocked(getGovernanceActionDetail).mockResolvedValue({
+    kind: 'unavailable',
+  });
+  const props = {
+    params: Promise.resolve({ locale: 'de' as const, id }),
+    searchParams: Promise.resolve({}),
+  };
+  const messages = await getLocaleMessages('de');
+  render(
+    <NextIntlClientProvider locale="de" messages={messages}>
+      {await votes.default(props)}
+    </NextIntlClientProvider>,
+  );
+  const link = screen
+    .getAllByRole('link', { name: record.title })
+    .find((element) => element.closest('p'));
+  expect(link?.closest('p')).toHaveTextContent(
+    `${messages.governanceActionRoutes.actionTitle} · ${record.title}`,
+  );
+});

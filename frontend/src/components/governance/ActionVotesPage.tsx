@@ -107,7 +107,7 @@ export function ActionVotesPage({
         : 0,
   });
   if (observed.vote) countLabel = t('matches', { count });
-  if (observed.q) countLabel = t('queryCount', { count, query: observed.q });
+  if (observed.q) countLabel = list('queryCount', { count, query: observed.q });
   const renderResults = () => {
     if (busy) return <ActionListLoading label={t('loading')} />;
     if (failed)
@@ -147,7 +147,7 @@ export function ActionVotesPage({
               filtered
                 ? [
                     {
-                      children: t('clear'),
+                      children: list('clear'),
                       variant: 'secondary',
                       onClick: clear,
                     },
@@ -212,7 +212,7 @@ export function ActionVotesPage({
             change({ vote: actionVotes.find((value) => value === vote) })
           }
           options={[
-            { value: 'any', label: t('any') },
+            { value: 'any', label: list('any') },
             ...actionVotes.map((vote) => ({
               value: vote,
               label: shared(`vote.${vote}`),
@@ -221,12 +221,12 @@ export function ActionVotesPage({
         />
         {(draft || state.vote) && (
           <Button variant="text" onClick={clear}>
-            {t('clear')}
+            {list('clear')}
           </Button>
         )}
         <div className="w-full lg:ms-auto lg:w-auto">
           <SelectButton
-            label={t('sortBy')}
+            label={list('sortBy')}
             showLabel
             value={state.sort}
             options={actionVoteSorts.map((sort) => ({
