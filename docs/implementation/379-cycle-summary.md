@@ -190,3 +190,14 @@ proposal-list selectors and metadata-request assertions. The correction retains
 only additional summary-placeholder and captured-response assertions in those
 two files. Full frontend verification is repeated after the rebase. No merge,
 deployment, remote CI trigger or pipeline watch is part of this delivery.
+
+Post-rebase verification: build, application/Cypress types, lint (0 errors,
+81 existing warnings), formatting and both browser scenarios passed. The shared
+computer's full run hit nine five-second timeouts and one timed owner-link read.
+An unchanged isolated checkout with one worker passed 354 files / 3,302 tests;
+22 catalog checks could not run because the transferred checkout initially lacked
+`origin/release/2.0.0`. After restoring that reference to the verified release
+commit, the complete catalog file passed all 52 tests. Across the full run and
+catalog-file rerun, all 355 files / 3,324 unique tests are covered and pass.
+No test source, assertion, timeout, retry or tolerance was relaxed to obtain this
+result. The isolated gallery axe check passed unchanged. Remote CI is not checked.
