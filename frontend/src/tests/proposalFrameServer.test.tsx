@@ -132,3 +132,30 @@ test('failed seed is unavailable, not fabricated empty data; repeated values fol
     'group=new',
   );
 });
+
+test('SSR retains cycle mandate through the validated seed; absence leaves no card or slot', async () => {
+  const { mandate } = await import('./fixtures/mandate');
+  const { default: Content } =
+    await import('@/app/[locale]/cardano-governance-proposals/content');
+  setup();
+  for (const value of [mandate, null]) {
+    navigation.address = 'group=intersect&cycle=2025-cardano-budget';
+    const seed = await getProposalFrame(navigation.address);
+    seed.detail = { ...seed.detail!, mandateAction: value };
+    const html = renderToString(
+      <QueryClientProvider client={new QueryClient()}>
+        <NextIntlClientProvider locale="en" timeZone="UTC" messages={messages}>
+          <Content seed={seed} />
+        </NextIntlClientProvider>
+      </QueryClientProvider>,
+    );
+    if (value) {
+      expect(html).toContain('The on-chain mandate title');
+      expect(html).toMatch(/<h2[^>]*>Mandate action<\/h2>/);
+      expect(html).not.toContain('data-tally-bar');
+    } else {
+      expect(html).not.toContain('Mandate action');
+      expect(html).not.toContain('data-slot="mandate-action"');
+    }
+  }
+});

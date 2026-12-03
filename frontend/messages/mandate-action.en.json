@@ -1,0 +1,22 @@
+{
+  "heading": "Mandate action",
+  "infoMeaning": "An info action is not enacted. The vote is a signal.",
+  "enacted": "Enacted in epoch {epoch}",
+  "withdrawn": "{amount} withdrawn",
+  "notEnacted": "No enactment recorded.",
+  "withdrawalUnknown": "Withdrawal amount unavailable",
+  "poolsDoNotVote": "Stake pools do not vote on treasury withdrawals.",
+  "nonVoting": "Stake which did not vote counts as No. Votes cast: {yes, number} Yes \u00b7 {no, number} No \u00b7 {abstain, number} Abstain.",
+  "votesUnavailable": "Stake which did not vote counts as No. Votes cast unavailable.",
+  "submitted": "Submitted",
+  "ended": "Ended",
+  "votingEnds": "Voting ends",
+  "dateUnavailable": "Date unavailable",
+  "epochUnavailable": "Epoch unavailable",
+  "epoch": "Epoch {epoch}",
+  "unindexed": "This mandate action has not been imported. Its title, tally and dates are unavailable.",
+  "invalid": "The mandate action record could not be read. Its figures are unavailable.",
+  "tallyUnavailable": "Tally unavailable",
+  "openOn": "Open on {destination} \u2197",
+  "withdrawal": "Amount withdrawn"
+}

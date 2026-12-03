@@ -26,3 +26,24 @@ The remote GitNexus index resolves obsolete proposal paths and not current gover
 Use the #372 envelope (`imported` action / `not imported` ID+reason / null), validating action identity and canonical tally fields. Export the existing cycle-summary tally schema rather than maintaining a second tally contract. Unknown partial facts remain unavailable, never zero.
 
 Slices: contract; tests first; opt-in shared presentation and wrapper; route integration; verification and inline adversarial review.
+
+## Verification
+
+- Initial component test failed because MandateActionCard did not exist; shared-card implementation then passed 93 focused checks.
+- Full frontend suite: 358 files, 3,358 tests pass. Format, lint (0 errors; 81 pre-existing warnings), both TypeScript projects and production build pass.
+- Browser: nine checks pass at 375/768/1280/1536 px, light/dark, seven fixture states in both forms; per-card axe including rendered contrast, geometry/reflow, Treasury pool exclusion and source-record route. Fixture pages deliberately show repeated independent forms, so axe is scoped per card to avoid treating repeated CTA fixture landmarks as one production page. No axe rule disabled. The harness injects the unbundled axe script into the application window (Cypress-bundled axe runs in another realm).
+- Screenshots are evidence of rendering, not by-eye design sign-off. Penpot text/structure and implemented token geometry compared; full pixel parity, native screen-reader and live Preview data acceptance remain #390.
+- List uses the independent group/cycle metadata query and server seed, never filter-dependent list state. Numeric pages place the mandate below their existing decision widgets; source-only pages have no decision widget until #383 lands, so this ticket supplies their mandate aside without importing that MR.
+- No backend or queue code changes; their independent test/infrastructure suites were not run.
+- No remote CI observation, triggering, manual jobs, merge or deployment.
+
+## Reproduction
+
+```sh
+cd frontend
+pnpm install --frozen-lockfile
+pnpm format && pnpm lint && pnpm typecheck
+pnpm test --maxWorkers=6
+NEXT_PUBLIC_NETWORK_ID=1 NEXT_PUBLIC_BASE_URL_API=/api/ pnpm build
+NEXT_PUBLIC_NETWORK_ID=1 NEXT_PUBLIC_BASE_URL_API=/api/ DEV_BROWSER_WIDTH=1600 DEV_BROWSER_PATH=/en/dev/mandate-action DEV_BROWSER_WARM_PATHS=/en/cardano-governance-proposals/1 DEV_BROWSER_SPEC=cypress/dev/mandateAction.cy.ts pnpm test:feedback-browser
+```

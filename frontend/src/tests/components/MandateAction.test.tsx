@@ -1,0 +1,192 @@
+import fs from 'node:fs';
+import { screen, within } from '@testing-library/react';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { MandateActionCard } from '@/components/budget/MandateActionCard';
+import { mandate } from '../fixtures/mandate';
+import { expectNoAxeViolations, renderUi } from './ui/helpers';
+import { externalConfig } from '@/lib/external/config';
+import { resetPreferences, setPreference } from '@/lib/preferences/store';
+
+vi.mock('@/navigation', () => ({
+  Link: ({ children, ...props }: React.ComponentProps<'a'>) => (
+    <a {...props}>{children}</a>
+  ),
+}));
+const originalGate = externalConfig.internalPageAvailable;
+beforeEach(() => {
+  resetPreferences();
+  externalConfig.internalPageAvailable = true;
+});
+afterEach(() => {
+  externalConfig.internalPageAvailable = originalGate;
+  resetPreferences();
+});
+
+for (const compact of [true, false]) {
+  test(`absent mandate leaves no DOM, compact=${compact}`, () => {
+    const { container } = renderUi(
+      <MandateActionCard mandate={null} compact={compact} />,
+    );
+    expect(container).toBeEmptyDOMElement();
+  });
+  for (const theme of ['light', 'dark'])
+    test(`shared card outline and axe ${theme}, compact=${compact}`, async () => {
+      const { container } = renderUi(
+        <div data-theme={theme}>
+          <MandateActionCard mandate={mandate} compact={compact} />
+        </div>,
+      );
+      expect(
+        container.querySelector('.governance-reference'),
+      ).toBeInTheDocument();
+      expect(
+        screen.getAllByRole('heading').map((n) => [n.tagName, n.textContent]),
+      ).toEqual([['H2', 'Mandate action']]);
+      expect(screen.getByText('The on-chain mandate title').tagName).toBe('P');
+      expect(screen.queryByText(/This DRep did not vote/)).toBeNull();
+      expect(screen.getByText('Info action')).toBeInTheDocument();
+      expect(screen.getByText('Expired')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /Copy/ })).toBeInTheDocument();
+      expect(
+        screen.getByText(
+          'An info action is not enacted. The vote is a signal.',
+        ),
+      ).toBeInTheDocument();
+      if (compact)
+        expect(container.querySelector('[data-tally-bar]')).toBeNull();
+      else {
+        expect(container.querySelectorAll('[data-tally-bar]')).toHaveLength(3);
+        expect(
+          screen.getByText(/Stake which did not vote counts as No/),
+        ).toHaveTextContent('123 Yes');
+        expect(
+          screen.getByText(/Stake which did not vote counts as No/),
+        ).toHaveTextContent('45 No');
+        expect(
+          screen.getByText(/Stake which did not vote counts as No/),
+        ).toHaveTextContent('6 Abstain');
+        expect(screen.getByText('Submitted')).toBeInTheDocument();
+        expect(screen.getByText('Ended')).toBeInTheDocument();
+      }
+      await expectNoAxeViolations(container);
+    });
+  test.each(['1694', 'govtool', 'adastat'] as const)(
+    `real builder preference %s, compact=${compact}`,
+    (view) => {
+      setPreference('governanceActionView', view);
+      renderUi(<MandateActionCard mandate={mandate} compact={compact} />);
+      const links = screen.getAllByRole('link');
+      expect(links).toHaveLength(view === '1694' ? 1 : 2);
+      expect(links[0]).toHaveTextContent('View the action');
+      expect(links[0].getAttribute('href')).toContain(
+        '/cardano-governance-actions/',
+      );
+      if (view !== '1694')
+        expect(links[1]).toHaveTextContent(
+          view === 'govtool' ? 'Open on GovTool' : 'Open on AdaStat',
+        );
+    },
+  );
+}
+
+test('treasury has no stake pool bar even if upstream mistakenly sends one', () => {
+  const { container } = renderUi(
+    <MandateActionCard
+      mandate={{
+        ...mandate,
+        action: {
+          ...mandate.action,
+          governanceType: 'treasury_withdrawals',
+          status: 'enacted',
+          enactedEpoch: 577,
+          withdrawalTotalLovelace: '12000000000000',
+        },
+      }}
+    />,
+  );
+  expect(
+    screen.getByText('Stake pools do not vote on treasury withdrawals.'),
+  ).toBeInTheDocument();
+  expect(container.querySelectorAll('[data-tally-bar]')).toHaveLength(2);
+  expect(container.querySelectorAll('[data-tally-threshold]')).toHaveLength(2);
+  expect(screen.getByText(/Enacted in epoch 577/)).toHaveTextContent(
+    /12,000,000/,
+  );
+});
+
+test('gate off preserves builder external stand-ins, with no dead internal link', () => {
+  externalConfig.internalPageAvailable = false;
+  renderUi(<MandateActionCard mandate={mandate} compact />);
+  const links = screen.getAllByRole('link');
+  expect(links.every((n) => !n.getAttribute('href')?.startsWith('/'))).toBe(
+    true,
+  );
+  expect(links).toHaveLength(2);
+});
+
+test('only open voting has branded GovTool CTA, preceding reference links', () => {
+  renderUi(
+    <MandateActionCard
+      mandate={{ ...mandate, action: { ...mandate.action, status: 'voting' } }}
+      compact
+    />,
+  );
+  const cta = screen.getByRole('complementary', {
+    name: 'Voting happens on GovTool',
+  });
+  expect(
+    within(cta).getByRole('link', { name: /Vote on GovTool/ }),
+  ).toHaveAttribute('target', '_blank');
+  expect(screen.getAllByRole('link')[0]).toHaveTextContent('Vote on GovTool');
+});
+
+test('configured but unindexed retains ID, warning and shared outgoing links, never fabricated votes', () => {
+  const { container } = renderUi(
+    <MandateActionCard
+      mandate={{
+        availability: 'not imported',
+        id: mandate.action.id,
+        reason: 'Not indexed',
+      }}
+    />,
+  );
+  expect(
+    screen.getByRole('heading', { name: 'Mandate action' }),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByText(/mandate action has not been imported/i),
+  ).toBeInTheDocument();
+  expect(container.querySelector('[data-tally-bar]')).toBeNull();
+  expect(
+    screen.getByRole('link', { name: /View the action/ }),
+  ).toBeInTheDocument();
+});
+
+test('partial title, tally and dates remain explicit, never zero or blank headings', () => {
+  renderUi(
+    <MandateActionCard
+      mandate={{
+        ...mandate,
+        action: {
+          ...mandate.action,
+          title: null,
+          tallies: [],
+          lifecycle: undefined,
+        },
+      }}
+    />,
+  );
+  expect(screen.getByText('Title unavailable')).toBeInTheDocument();
+  expect(screen.getAllByText(/Date unavailable/)).toHaveLength(2);
+  expect(screen.queryByText(/0 Yes/)).toBeNull();
+  expect(screen.getByText(/Votes cast unavailable/)).toBeInTheDocument();
+});
+
+test('mandate implementation adds no hand-built explorer URLs', () => {
+  const source =
+    fs.readFileSync('src/components/budget/MandateActionCard.tsx', 'utf8') +
+    fs.readFileSync('src/lib/mandateAction.ts', 'utf8');
+  expect(source).not.toMatch(
+    /https?:\/\/[^\s'"`]*(?:gov\.tools|adastat|cardanoscan|cexplorer)/,
+  );
+});

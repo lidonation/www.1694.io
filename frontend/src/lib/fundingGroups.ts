@@ -69,6 +69,7 @@ export const fundingGroupSchema = z.object({
     .optional(),
 });
 export const fundingCycleSchema = z.object({
+  mandateAction: z.unknown().optional(),
   group: fundingGroupSchema.omit({ cycles: true, defaultCycle: true }),
   cycle: z.object({
     slug: text,

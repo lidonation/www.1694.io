@@ -15,11 +15,13 @@ export function ReferenceLinks({
   single = false,
   currentActionId,
   context,
+  externalLabel,
 }: {
   reference: GovernanceReference;
   single?: boolean;
   currentActionId?: string;
   context?: string;
+  externalLabel?: (destination: string) => string;
 }) {
   const t = useTranslations('governanceReference');
   const ui = useTranslations('ui');
@@ -41,8 +43,9 @@ export function ReferenceLinks({
   return links.map((handoff, index) => {
     let label = ui('viewInternalAction');
     if (handoff.external)
-      label =
-        index === firstExternal
+      label = externalLabel
+        ? externalLabel(handoff.destination)
+        : index === firstExternal
           ? ui('viewExternalAction', { destination: handoff.destination })
           : handoff.destination;
     // The subject extends only the accessible name; the visible text stays short.

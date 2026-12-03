@@ -78,3 +78,28 @@ test('status recovery keeps the configured canonical origin and addressed record
     'https://preview.example/de/cardano-governance-proposals/20',
   );
 });
+
+test('numeric proposal shows its own cycle mandate, not a query-selected cycle', async () => {
+  const { mandate } = await import('../fixtures/mandate');
+  useGetActionProposalQuery.mockReturnValue({
+    actionProposal: {
+      data: { attributes: {} },
+      record: { mandateAction: mandate },
+    },
+    isActionProposalLoading: false,
+    isActionProposalError: false,
+  });
+  useGetActionProposalPollQuery.mockReturnValue({
+    poll: undefined,
+    isPollLoading: false,
+    isPollError: false,
+  });
+  renderUi(<ProposalDetailPage />);
+  expect(
+    screen.getByRole('heading', { name: 'Mandate action' }),
+  ).toBeInTheDocument();
+  expect(screen.getByText('The on-chain mandate title')).toBeInTheDocument();
+  expect(screen.getByRole('complementary')).toContainElement(
+    screen.getByText('The on-chain mandate title'),
+  );
+});
