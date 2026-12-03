@@ -225,6 +225,7 @@ export class ProposalRecordService {
         ? null
         : historicalPollSummary(group.slug, cycle.slug, row.action?.id),
       reportedFigures: row.reportedFigures ?? null,
+      overallReportedFigures: group.reportedFigures,
       roundReportedFigures: [
         ...group.reportedFigures,
         ...cycle.reportedFigures,

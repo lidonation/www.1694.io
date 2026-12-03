@@ -75,6 +75,26 @@ function setup() {
   return { row, group, cycle, detail, db, groups, actions, mandate, service };
 }
 describe('proposal page record (#372)', () => {
+  it('keeps overall group figures separate from cycle figures for proposal comparisons', async () => {
+    const { service, row, group, cycle } = setup();
+    const base = {
+      metric: 'distributed_ada',
+      value: 11100000,
+      sourceName: 'Group website',
+      url: 'https://example.test/total',
+      readAt: '2026-11-19',
+      mark: 'reported',
+      note: 'Across both rounds',
+    };
+    group.reportedFigures = [base] as typeof group.reportedFigures;
+    cycle.reportedFigures = [
+      { ...base, value: 5541335, note: 'Round 1' },
+    ] as typeof cycle.reportedFigures;
+    const result = await service.findOne(row.id);
+    expect(result?.overallReportedFigures).toEqual([base]);
+    expect(result?.roundReportedFigures).toHaveLength(2);
+  });
+
   it('derives scope and all ordered step states from the record, preserving facts and canonical action', async () => {
     const { service, row, cycle } = setup();
     const result = await service.findOne(row.id);
