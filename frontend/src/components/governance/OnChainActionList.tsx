@@ -273,7 +273,7 @@ export function OnChainActionList({
       <header className="gap-space-3 flex max-w-[80ch] flex-col items-start">
         <p className="type-body text-text-secondary">{t('lead')}</p>
         <Link
-          href="/learn/cip-1694#governance-actions"
+          href={`${headerDestinations.cip1694}#governance-actions`}
           className={cx(
             'type-body text-action-primary rounded-small underline underline-offset-4',
             focusRing,
@@ -298,7 +298,9 @@ export function OnChainActionList({
               ? t('epochUnavailable')
               : t('epoch', { epoch: data.epoch })}
             {' · '}
-            {t('updated')} <DateValue value={data.updatedAt} hideEpoch />
+            {t.rich('updated', {
+              date: () => <DateValue value={data.updatedAt} hideEpoch />,
+            })}
           </span>
           {data.stale && <Badge kind="warning">{t('stale')}</Badge>}
         </div>
@@ -417,7 +419,7 @@ export function OnChainActionList({
           <Pagination
             page={data.currentPage}
             pageCount={data.totalPages}
-            pageSize={10}
+            pageSize={data.itemsPerPage}
             getHref={pageHref}
             compactOnMobile
           />

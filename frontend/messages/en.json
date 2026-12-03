@@ -2172,7 +2172,7 @@
     "sourcePreview": "Source: Cardano preview",
     "epoch": "Epoch {epoch, number, ::group-off}",
     "epochUnavailable": "Epoch unavailable",
-    "updated": "updated",
+    "updated": "updated <date></date>",
     "stale": "Data may be stale",
     "loading": "Loading governance actions…",
     "empty": "No governance actions yet",

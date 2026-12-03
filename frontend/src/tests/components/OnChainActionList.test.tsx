@@ -243,3 +243,24 @@ test('voting uses its deadline while terminal statuses use the selected status f
     unmount();
   }
 });
+
+test('the pager reports the API page size and freshness reads as one translatable sentence', () => {
+  const { container } = renderUi(
+    <OnChainActionList
+      state={parseActionListParams({}).state}
+      result={{
+        kind: 'ok',
+        data: { ...data, itemsPerPage: 20, totalPages: 2 },
+      }}
+    />,
+  );
+  expect(
+    screen.getByRole('navigation', { name: 'Pagination' }),
+  ).toHaveTextContent('20 per page');
+  expect(container.querySelector('[data-action-source]')).toHaveTextContent(
+    /Epoch 670 · updated .*2026/,
+  );
+  expect(
+    screen.getByRole('link', { name: 'What is a governance action?' }),
+  ).toHaveAttribute('href', '/en/learn/cip-1694#governance-actions');
+});
