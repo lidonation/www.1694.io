@@ -284,3 +284,28 @@ test.each(['light', 'dark'])(
     delete document.documentElement.dataset.theme;
   },
 );
+
+test('closed readers without a response get a read-only explanation, not a claim that they responded', () => {
+  renderUi(
+    <PollResponse
+      {...props({
+        closed: true,
+        eligibility: {
+          ...eligibility,
+          canRespond: false,
+          response: null,
+          reason: 'signed_out',
+        },
+      })}
+    />,
+  );
+  expect(
+    screen.getByText(
+      'This poll is closed. You can read the proposal and see the result.',
+    ),
+  ).toBeVisible();
+  expect(screen.queryByText(/this response is final/)).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole('button', { name: 'Sign in' }),
+  ).not.toBeInTheDocument();
+});

@@ -214,7 +214,7 @@ export function PollResponse({
     card = (
       <>
         <p>
-          {isClosed ? t('closedResponse') : (e?.reasonText ?? t('unavailable'))}
+          {isClosed ? t('closedReadOnly') : (e?.reasonText ?? t('unavailable'))}
         </p>
         {e?.reason === 'signed_out' && !isClosed ? (
           <Button onClick={onSignIn}>{t('signIn')}</Button>
