@@ -197,7 +197,10 @@ test('record and votes frames derive titles and body-default canonicals from the
     kind: 'ok',
     data: {
       ...parsed,
-      anchor: { abstract: `Long\n\n  abstract ${'word '.repeat(600)}` },
+      anchor: {
+        ...parsed.anchor,
+        abstract: `Long\n\n  abstract ${'word '.repeat(600)}`,
+      },
     },
   });
   const long = (await action.generateMetadata({ params })).description;
@@ -205,7 +208,7 @@ test('record and votes frames derive titles and body-default canonicals from the
   expect(long).toMatch(/^Long abstract word .*…$/);
   vi.mocked(getGovernanceActionDetail).mockResolvedValueOnce({
     kind: 'ok',
-    data: { ...parsed, anchor: { abstract: null } },
+    data: { ...parsed, anchor: { ...parsed.anchor, abstract: null } },
   });
   expect(await action.generateMetadata({ params })).not.toHaveProperty(
     'description',

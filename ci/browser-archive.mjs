@@ -61,6 +61,25 @@ export async function startArchiveFixture(origin) {
       "utf8",
     ),
   );
+  const proposalDetailFixture = JSON.parse(
+    await readFile(
+      new URL("../frontend/cypress/fixtures/proposal-detail.json", import.meta.url),
+      "utf8",
+    ),
+  );
+  // Every shard serves the #420 record cases, so cards.cy.ts passes in CI as well as alone.
+  const actionCards = JSON.parse(
+    await readFile(
+      new URL(
+        "../frontend/cypress/fixtures/governance-action-cards.json",
+        import.meta.url,
+      ),
+      "utf8",
+    ),
+  );
+  const cardRecords = new Map(
+    actionCards.cases.map(({ record }) => [record.id, record]),
+  );
   const actionFixture = JSON.parse(
     await readFile(
       new URL(
@@ -110,6 +129,11 @@ export async function startArchiveFixture(origin) {
       }
       return;
     }
+    if (request.method === "GET" && path.pathname === "/actions-proposals/20") {
+      response.writeHead(200, { "Content-Type": "application/json" });
+      response.end(JSON.stringify(proposalDetailFixture));
+      return;
+    }
     if (request.method === "GET" && path.pathname === "/governance-actions") {
       const page = Number(path.searchParams.get("page") || 1);
       const query = (path.searchParams.get("q") || "").toLowerCase();
@@ -152,6 +176,12 @@ export async function startArchiveFixture(origin) {
     }
     if (request.method === "GET" && path.pathname.startsWith("/governance-actions/")) {
       const id = path.pathname.slice("/governance-actions/".length);
+      const cardRecord = cardRecords.get(id);
+      if (cardRecord) {
+        response.writeHead(200, { "Content-Type": "application/json" });
+        response.end(JSON.stringify(cardRecord));
+        return;
+      }
       let status = 404;
       if (id === actionFixture.record.id) status = 200;
       else if (id === actionFixture.unavailableId) status = 503;

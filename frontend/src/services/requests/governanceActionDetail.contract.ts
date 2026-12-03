@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { actionCards } from './governanceActionCards.contract';
 import { actionStatuses } from '@/lib/governanceActionParams';
 import { governanceActionFrameRecord } from './governanceActions.contract';
 import { governanceTally, votingBody } from '../governanceTally.schema';
@@ -39,7 +40,7 @@ export const governanceActionDetailRecord = governanceActionFrameRecord.extend({
       }),
     ),
   }),
-  anchor: z.object({ abstract: z.string().nullable() }),
+  ...actionCards.shape,
 });
 export type GovernanceActionDetailRecord = z.infer<
   typeof governanceActionDetailRecord

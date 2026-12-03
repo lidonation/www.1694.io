@@ -17,6 +17,8 @@ import {
 import { ActionId } from './ActionId';
 import { GovToolCta } from './GovToolCta';
 import { GovernanceTallyRows } from './GovernanceTallyRows';
+import { ActionTreasury, ActionOrigin } from './GovernanceActionFunding';
+import { ActionIdentity, ActionAbstract } from './GovernanceActionIdentity';
 import { GovernanceActionSteps } from './GovernanceActionSteps';
 import { actionStatusBadges, actionTypeKeys } from './actionPresentation';
 
@@ -79,8 +81,14 @@ export function GovernanceActionDetail({
     >
       <GovernanceActionFrame
         kind="action"
-        title={record.title || reference('titleUnavailable')}
-        actionTitle={record.title}
+        title={
+          record.anchor.state === 'unreachable'
+            ? reference('titleUnavailable')
+            : record.title || reference('titleUnavailable')
+        }
+        actionTitle={
+          record.anchor.state === 'unreachable' ? null : record.title
+        }
         labels={labels}
         beforeTitle={badges}
       />
@@ -145,9 +153,22 @@ export function GovernanceActionDetail({
           <GovernanceActionSteps record={record} />
           <ActionVotes record={record} />
           {whoVoted}
+          {record.type === 'treasury-withdrawal' && (
+            <ActionTreasury
+              treasury={record.treasury}
+              status={record.status}
+              groupName={
+                record.origin.proposals[0]?.group.name ??
+                record.origin.mandates[0]?.group.name ??
+                ''
+              }
+            />
+          )}
+          <ActionOrigin origin={record.origin} />
+          <ActionAbstract record={record} />
         </div>
         <div className="gap-space-6 flex min-w-0 flex-col" data-action-side>
-          {identity}
+          {identity ?? <ActionIdentity record={record} />}
           {source}
         </div>
       </div>
