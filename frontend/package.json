@@ -43,6 +43,7 @@
     "test:wide-notes-browser": "DEV_BROWSER_WIDTH=2560 NEXT_PUBLIC_NETWORK_ID=0 NEXT_PUBLIC_NETWORK_MODE=preview NEXT_PUBLIC_BASE_URL_API=/api DEV_BROWSER_PATH=/en/dev/wide-notes DEV_BROWSER_SPEC=cypress/dev/notesWide.cy.ts node scripts/test-feedback-browser.mjs",
     "test:proposal-routes": "node scripts/test-proposal-routes.mjs",
     "test:governance-action-routes": "node scripts/test-governance-action-routes.mjs",
+    "test:cycle-summary-browser": "DEV_BROWSER_PATH=/en/dev/cycle-summary DEV_BROWSER_SPEC=cypress/dev/cycleSummary.cy.ts node scripts/test-feedback-browser.mjs",
     "test:proposal-toolbar": "node scripts/test-proposal-toolbar.mjs"
   },
   "dependencies": {

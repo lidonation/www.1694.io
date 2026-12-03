@@ -11,18 +11,20 @@ import { useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { useFrameTranslations } from '@/components/proposals/useFrameTranslations';
+import {
+  CycleSummaryCards,
+  CycleSummaryRegion,
+} from '@/components/budget/CycleSummary';
 import { ProposalGroupCard } from '@/components/proposals/ProposalGroupCard';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import {
   changeProposalScope,
   correctedProposalAddress,
   dropsPollSort,
+  resolveProposalScope,
 } from '@/lib/proposalScope';
-import type {
-  FundingGroup,
-  FundingCycle,
-  ProposalFrameSeed,
-} from '@/lib/fundingGroups';
+import type { FundingGroup, ProposalFrameSeed } from '@/lib/fundingGroups';
+import { fundingCycleQuery } from '@/hooks/useFundingCycle';
 import { useGetActionsProposalsQuery } from '@/hooks/useGetActionsProposalsQuery';
 import { ProposalDownloadButton } from '@/components/molecules/ProposalDownloadButton';
 import { CycleProposalCard } from '@/components/molecules/CycleProposalCard';
@@ -95,18 +97,20 @@ function ProposalsPage({ seed }: { seed?: ProposalFrameSeed } = {}) {
   // mounted on the URL scope, not on the temporarily absent list result.
   const scopeGroup = result ? result.group : query.group;
   const scopeCycle = result ? result.cycle : query.cycle;
+  const { group: summaryGroup, cycle: summaryCycle } = resolveProposalScope(
+    menu.data,
+    query,
+  );
+  // The server seed is read for the list API's scope; only reuse it under the
+  // same key, so another cycle's metadata is never cached as this one's.
+  const seededDetail =
+    seeded?.result?.group === summaryGroup?.slug &&
+    seeded?.result?.cycle === summaryCycle?.slug
+      ? seeded?.detail
+      : undefined;
   const cycleDetail = useQuery({
-    queryKey: ['funding-cycle', scopeGroup, scopeCycle],
-    staleTime: 60_000,
-    refetchOnWindowFocus: false,
-    enabled: Boolean(scopeGroup && scopeCycle),
-    queryFn: async () =>
-      (
-        await axiosInstance.get<{ cycle: FundingCycle }>(
-          `/funding-groups/${encodeURIComponent(scopeGroup)}/cycles/${encodeURIComponent(scopeCycle)}`,
-        )
-      ).data,
-    initialData: seeded?.detail,
+    ...fundingCycleQuery(summaryGroup?.slug, summaryCycle?.slug),
+    initialData: seededDetail,
   });
   const freshness = useQuery({
     queryKey: ['cycle-freshness', scopeGroup, scopeCycle],
@@ -157,6 +161,31 @@ function ProposalsPage({ seed }: { seed?: ProposalFrameSeed } = {}) {
       ),
     );
   };
+  const renderSummary = () => {
+    if (!menu.data)
+      return (
+        <CycleSummaryCards
+          groupName=""
+          loading={!menu.isError}
+          error={menu.isError}
+        />
+      );
+    if (!summaryGroup || !summaryCycle) return null;
+    let fallbackKind: 'lump-sum' | 'open-per-proposal' | 'closed-per-proposal' =
+      'closed-per-proposal';
+    if (summaryGroup.fundingModel === 'lump-sum') fallbackKind = 'lump-sum';
+    else if (['open', 'not-started'].includes(summaryCycle.state))
+      fallbackKind = 'open-per-proposal';
+    return (
+      <CycleSummaryRegion
+        group={summaryGroup.slug}
+        cycle={summaryCycle.slug}
+        groupName={summaryGroup.name}
+        cycleLabel={summaryCycle.label}
+        fallbackKind={fallbackKind}
+      />
+    );
+  };
   const page = result?.current_page ?? 1;
   const unavailable =
     Boolean(error) || Boolean(seeded && !seeded.result && !result);
@@ -189,7 +218,9 @@ function ProposalsPage({ seed }: { seed?: ProposalFrameSeed } = {}) {
         />
       )}
       <div data-slot="mandate-action" className="empty:hidden" />
-      <div data-slot="cycle-summary" className="empty:hidden" />
+      <div data-slot="cycle-summary" className="empty:hidden">
+        {renderSummary()}
+      </div>
       <div data-slot="cycle-figures" className="empty:hidden" />
       {freshness.data?.final && !cycleDetail.data?.cycle && (
         <p className="type-body-small">This cycle’s record is final.</p>
