@@ -141,9 +141,13 @@ export function GovernanceReferenceCard({
           !mandate && 'reference-full-layout',
           'flex min-w-0 flex-col gap-4',
         )}
-        style={{
-          gridTemplateRows: `repeat(${3 + Number(Boolean(drep)) + Number(Boolean(rationale)) + Number(Boolean(actions))}, auto)`,
-        }}
+        style={
+          mandate
+            ? undefined
+            : {
+                gridTemplateRows: `repeat(${3 + Number(Boolean(drep)) + Number(Boolean(rationale)) + Number(Boolean(actions))}, auto)`,
+              }
+        }
       >
         <div className="reference-top flex min-w-0 flex-wrap items-center justify-between gap-2">
           <ReferenceLabels reference={reference} showVote={!mandate} />

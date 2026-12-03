@@ -159,3 +159,21 @@ test('mandate facts are retained only through their bounded shared contract', as
     availability: 'unreadable',
   });
 });
+
+test('the cycle boundary applies the same bounded mandate contract', async () => {
+  const { fundingCycleSchema } = await import('@/lib/fundingGroups');
+  const { mandate } = await import('../fixtures/mandate');
+  const { default: catalogue } =
+    await import('../../../../backend/src/funding-groups/data/catalogue.json');
+  const base = { group: catalogue.groups[0], cycle: catalogue.cycles[0] };
+  const read = (value: unknown) =>
+    fundingCycleSchema.safeParse({ ...base, mandateAction: value }).data
+      ?.mandateAction;
+  expect(read({ ...mandate, privateToken: 'must-not-survive' })).toEqual(
+    mandate,
+  );
+  expect(read(null)).toBeNull();
+  expect(read({ availability: 'imported', action: {} })).toEqual({
+    availability: 'unreadable',
+  });
+});

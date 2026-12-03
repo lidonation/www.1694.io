@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { createTranslator, useLocale, useMessages } from 'next-intl';
 import english from '../../../messages/mandate-action.en.json';
 import { GovernanceReferenceCard } from '@/components/governance/GovernanceReferenceCard';
@@ -10,14 +10,15 @@ import { DateValue, useAdaFormatter } from '@/components/formatting/Values';
 import { referenceStatus, referenceType } from '@/lib/governanceReference';
 import type { GovernanceReference } from '@/lib/governanceReference.types';
 import { canonicalActionId } from '@/lib/external/urls';
-import { mandateActionSchema } from '@/lib/mandateAction';
+import type { MandateActionField } from '@/lib/mandateAction';
 import { instant, lovelaceAdaValue } from '@/lib/valueFormatters';
 
 export function MandateActionCard({
   mandate,
   compact = false,
 }: {
-  mandate: unknown;
+  /** Already validated at the API boundary (`mandateActionField`). */
+  mandate: MandateActionField | undefined;
   compact?: boolean;
 }) {
   const locale = useLocale();
@@ -35,17 +36,15 @@ export function MandateActionCard({
   );
   const ada = useAdaFormatter();
   if (mandate === null || mandate === undefined) return null;
-  const result = mandateActionSchema.safeParse(mandate);
-  if (!result.success)
+  if (mandate.availability === 'unreadable')
     return (
       <section className="border-border-subtle bg-surface-raised rounded-large flex flex-col gap-3 border p-4">
         <h2 className="type-title-sm">{t('heading')}</h2>
         <p>{t('invalid')}</p>
       </section>
     );
-  const data = result.data;
-  const action = data.availability === 'imported' ? data.action : null;
-  const missingId = data.availability === 'not imported' ? data.id : '';
+  const action = mandate.availability === 'imported' ? mandate.action : null;
+  const missingId = mandate.availability === 'not imported' ? mandate.id : '';
   const link = action
     ? { id: action.id, txHash: action.txHash, index: action.certIndex }
     : { id: missingId };
@@ -87,36 +86,32 @@ export function MandateActionCard({
     : null;
   const amount = action?.withdrawalTotalLovelace;
   const adaAmount = lovelaceAdaValue(amount);
+  const enacted = action?.enactedEpoch ?? null;
   let meaning = t('notEnacted');
   if (type === 'info_action') meaning = t('infoMeaning');
-  else if (action?.enactedEpoch !== null && action?.enactedEpoch !== undefined)
-    meaning = t('enacted', { epoch: action.enactedEpoch });
-  if (
-    treasury &&
-    action?.enactedEpoch !== null &&
-    action?.enactedEpoch !== undefined
-  )
-    meaning += ` · ${adaAmount === null ? t('withdrawalUnknown') : t('withdrawn', { amount: ada(adaAmount, 'signing') })}`;
+  else if (enacted !== null && treasury)
+    meaning =
+      adaAmount === null
+        ? t('enactedWithdrawalUnknown', { epoch: enacted })
+        : t('enactedWithdrawn', {
+            epoch: enacted,
+            amount: ada(adaAmount, 'signing'),
+          });
+  else if (enacted !== null) meaning = t('enacted', { epoch: enacted });
   const lifecycle = (key: 'submission' | 'end') => {
     let label: 'submitted' | 'ended' | 'votingEnds' = 'submitted';
     if (key === 'end')
       label = status === 'voting_open' ? 'votingEnds' : 'ended';
     const point = action?.lifecycle?.[key];
+    let value: ReactNode = t('undatedNoEpoch');
+    if (instant(point?.date))
+      value = <DateValue value={point?.date} epoch={point?.epoch} />;
+    else if (point?.epoch !== null && point?.epoch !== undefined)
+      value = t('undated', { epoch: point.epoch });
     return (
       <div className="flex min-w-0 flex-col gap-1">
         <dt className="type-caption-strong">{t(label)}</dt>
-        <dd className="type-caption text-text-secondary">
-          {instant(point?.date) ? (
-            <DateValue value={point?.date} epoch={point?.epoch} />
-          ) : (
-            <>
-              {t('dateUnavailable')} ·{' '}
-              {point?.epoch === null || point?.epoch === undefined
-                ? t('epochUnavailable')
-                : t('epoch', { epoch: point.epoch })}
-            </>
-          )}
-        </dd>
+        <dd className="type-caption text-text-secondary">{value}</dd>
       </div>
     );
   };
@@ -173,20 +168,18 @@ export function MandateActionCard({
                   <dl className="flex min-w-0 flex-col gap-3">
                     {lifecycle('submission')}
                     {lifecycle('end')}
-                    {treasury &&
-                      (action.enactedEpoch === null ||
-                        action.enactedEpoch === undefined) && (
-                        <div>
-                          <dt className="type-caption-strong">
-                            {t('withdrawal')}
-                          </dt>
-                          <dd>
-                            {adaAmount === null
-                              ? t('withdrawalUnknown')
-                              : ada(adaAmount, 'signing')}
-                          </dd>
-                        </div>
-                      )}
+                    {treasury && enacted === null && (
+                      <div>
+                        <dt className="type-caption-strong">
+                          {t('withdrawal')}
+                        </dt>
+                        <dd>
+                          {adaAmount === null
+                            ? t('withdrawalUnknown')
+                            : ada(adaAmount, 'signing')}
+                        </dd>
+                      </div>
+                    )}
                   </dl>
                 )}
               </>

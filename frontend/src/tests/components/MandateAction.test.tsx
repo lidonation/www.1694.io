@@ -81,10 +81,13 @@ for (const compact of [true, false]) {
       expect(links[0].getAttribute('href')).toContain(
         '/cardano-governance-actions/',
       );
-      if (view !== '1694')
+      if (view !== '1694') {
         expect(links[1]).toHaveTextContent(
           view === 'govtool' ? 'Open on GovTool' : 'Open on AdaStat',
         );
+        // The external mark is the link's own icon; the copy adds no second arrow.
+        expect(links[1].textContent).not.toContain('\u2197');
+      }
     },
   );
 }
@@ -112,6 +115,35 @@ test('treasury has no stake pool bar even if upstream mistakenly sends one', () 
   expect(screen.getByText(/Enacted in epoch 577/)).toHaveTextContent(
     /12,000,000/,
   );
+});
+
+test('unenacted treasury shows the requested amount, never a withdrawal that did not happen', () => {
+  renderUi(
+    <MandateActionCard
+      mandate={{
+        ...mandate,
+        action: {
+          ...mandate.action,
+          governanceType: 'treasury_withdrawals',
+          status: 'expired',
+          enactedEpoch: null,
+          withdrawalTotalLovelace: '12000000000000',
+        },
+      }}
+    />,
+  );
+  expect(screen.getByText('Amount requested')).toBeInTheDocument();
+  expect(screen.queryByText(/withdrawn/i)).toBeNull();
+});
+
+test('a boundary-marked unreadable mandate shows the isolated warning', () => {
+  renderUi(<MandateActionCard mandate={{ availability: 'unreadable' }} />);
+  expect(
+    screen.getByRole('heading', { name: 'Mandate action' }),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByText(/mandate action record could not be read/),
+  ).toBeInTheDocument();
 });
 
 test('gate off preserves builder external stand-ins, with no dead internal link', () => {

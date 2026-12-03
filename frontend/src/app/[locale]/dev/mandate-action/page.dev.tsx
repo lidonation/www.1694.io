@@ -4,6 +4,7 @@ import { MandateActionCard } from '@/components/budget/MandateActionCard';
 import { mandate } from '@/tests/fixtures/mandate';
 import { Button } from '@/components/ui/Button';
 import { setPreference } from '@/lib/preferences/store';
+import type { MandateActionField } from '@/lib/mandateAction';
 
 const treasury = {
   ...mandate,
@@ -15,7 +16,7 @@ const treasury = {
     withdrawalTotalLovelace: '12000000000000',
   },
 };
-const cases = {
+const cases: Record<string, MandateActionField> = {
   info: mandate,
   treasury,
   voting: { ...mandate, action: { ...mandate.action, status: 'voting' } },
@@ -41,6 +42,7 @@ const cases = {
         'A long source title with an unbroken identifier ' + 'a'.repeat(160),
     },
   },
+  unreadable: { availability: 'unreadable' },
   absent: null,
 };
 export default function MandatePage() {

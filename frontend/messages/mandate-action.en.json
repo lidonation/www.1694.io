@@ -2,7 +2,6 @@
   "heading": "Mandate action",
   "infoMeaning": "An info action is not enacted. The vote is a signal.",
   "enacted": "Enacted in epoch {epoch}",
-  "withdrawn": "{amount} withdrawn",
   "notEnacted": "No enactment recorded.",
   "withdrawalUnknown": "Withdrawal amount unavailable",
   "poolsDoNotVote": "Stake pools do not vote on treasury withdrawals.",
@@ -11,12 +10,13 @@
   "submitted": "Submitted",
   "ended": "Ended",
   "votingEnds": "Voting ends",
-  "dateUnavailable": "Date unavailable",
-  "epochUnavailable": "Epoch unavailable",
-  "epoch": "Epoch {epoch}",
   "unindexed": "This mandate action has not been imported. Its title, tally and dates are unavailable.",
   "invalid": "The mandate action record could not be read. Its figures are unavailable.",
   "tallyUnavailable": "Tally unavailable",
-  "openOn": "Open on {destination} \u2197",
-  "withdrawal": "Amount withdrawn"
+  "openOn": "Open on {destination}",
+  "withdrawal": "Amount requested",
+  "enactedWithdrawn": "Enacted in epoch {epoch} \u00b7 {amount} withdrawn",
+  "enactedWithdrawalUnknown": "Enacted in epoch {epoch} \u00b7 Withdrawal amount unavailable",
+  "undated": "Date unavailable \u00b7 Epoch {epoch}",
+  "undatedNoEpoch": "Date unavailable \u00b7 Epoch unavailable"
 }

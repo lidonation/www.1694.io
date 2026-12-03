@@ -33,3 +33,4 @@ export const mandateActionField = z.unknown().transform((value) => {
   const parsed = mandateActionSchema.safeParse(value);
   return parsed.success ? parsed.data : { availability: 'unreadable' as const };
 });
+export type MandateActionField = z.output<typeof mandateActionField>;
