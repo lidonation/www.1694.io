@@ -1,3 +1,10 @@
+import {
+  BudgetCommentUploads,
+  verifyBudgetComment,
+} from '../attachment/budget-comment-uploads';
+import { GuardedUploadsService } from '../attachment/guarded-uploads.service';
+import type { VerifiedBudgetComment } from '../attachment/budget-upload.contract';
+import { UPLOAD_DEFAULT_API_ORIGIN } from '../attachment/upload-contract';
 import { pollDrepName, pollResponseMetadata } from './poll-response-metadata';
 import { BUDGET_POLL_REGISTRY } from './budget-registry.contract';
 import type {
@@ -39,6 +46,7 @@ import type {
 } from './budget-interaction.schemas';
 import {
   budgetUpstreamFailure,
+  BudgetUpstreamRefusal,
   readBudgetPage,
   readBudgetRecord,
 } from './budget-upstream';
@@ -88,6 +96,7 @@ function finalTally(
 @Injectable()
 export class BudgetInteractionService {
   private readonly base: string;
+  private readonly apiOrigin: string;
   private readonly network: string | null;
   constructor(
     private readonly db: DataSource,
@@ -105,16 +114,23 @@ export class BudgetInteractionService {
     @Optional()
     @Inject(BUDGET_POLL_REGISTRY)
     private readonly registry?: BudgetPollRegistry,
+    @Optional() private readonly commentUploads?: BudgetCommentUploads,
+    @Optional() private readonly uploads?: GuardedUploadsService,
   ) {
     this.base = config.get<string>('PDF_BASE_URL') ?? '';
+    this.apiOrigin =
+      config.get<string>('PUBLIC_API_ORIGIN') ?? UPLOAD_DEFAULT_API_ORIGIN;
     this.network = config.get<string>('CARDANO_NETWORK') ?? null;
   }
-  private url(path: string) {
+  private configuredBase() {
     if (!this.base)
       throw new ServiceUnavailableException(
         'The proposal service is not configured.',
       );
-    return `${this.base}${path}`;
+    return this.base;
+  }
+  private url(path: string) {
+    return `${this.configuredBase()}${path}`;
   }
   private async get(path: string, params: Record<string, unknown>) {
     try {
@@ -268,27 +284,144 @@ export class BudgetInteractionService {
     session: Signature,
   ) {
     await this.principal(session);
-    return this.withPoll(proposalId, async (poll, _manager, beginMutation) => {
+    return this.withPoll(proposalId, async (poll, manager, beginMutation) => {
       const p = await this.principal(session);
       await this.open(proposalId);
       this.assertLocalPoll(poll, proposalId);
-      await beginMutation();
-      return this.send(
-        'post',
-        '/comments',
-        {
-          data: {
-            bd_proposal_id: proposalId,
-            comment_text: input.data.comment_text,
-            ...(input.data.comment_parent_id
-              ? { comment_parent_id: input.data.comment_parent_id }
-              : {}),
-            ...(p.ownedDrepId ? { drep_id: p.ownedDrepId } : {}),
+      if (input.data.comment_parent_id) {
+        const parent = readBudgetRecord(
+          await this.get(`/comments/${input.data.comment_parent_id}`, {}),
+        );
+        if (
+          parent.id !== input.data.comment_parent_id ||
+          identifier(parent.attributes.bd_proposal_id) !== proposalId
+        )
+          throw new BadRequestException(
+            'The parent comment does not belong to this proposal.',
+          );
+      }
+      const expected = {
+        source: this.configuredBase(),
+        proposalId,
+        parentId: input.data.comment_parent_id ?? null,
+        content: input.data.comment_text,
+      };
+      const previous = await this.commentUploads?.claim(
+        expected,
+        session.stakeKey,
+      );
+      if (previous) {
+        const response = await this.get(`/comments/${previous}`, {});
+        const verified = verifyBudgetComment(response, expected);
+        if (verified.externalId !== previous)
+          throw new BadGatewayException(
+            'The proposal service returned a different comment.',
+          );
+        return this.publishedReceipt(
+          manager,
+          response,
+          verified,
+          session.stakeKey,
+        );
+      }
+      try {
+        await beginMutation();
+      } catch (error) {
+        await this.commentUploads?.refused(expected, session.stakeKey);
+        throw error;
+      }
+      let response: unknown;
+      try {
+        response = await this.send(
+          'post',
+          '/comments',
+          {
+            data: {
+              bd_proposal_id: proposalId,
+              comment_text: input.data.comment_text,
+              ...(input.data.comment_parent_id
+                ? { comment_parent_id: input.data.comment_parent_id }
+                : {}),
+              ...(p.ownedDrepId ? { drep_id: p.ownedDrepId } : {}),
+            },
           },
-        },
-        p.govTool.accessToken,
+          p.govTool.accessToken,
+        );
+      } catch (error) {
+        if (error instanceof BudgetUpstreamRefusal)
+          await this.commentUploads?.refused(expected, session.stakeKey);
+        throw error;
+      }
+      const verified = verifyBudgetComment(response, expected);
+      if (!this.commentUploads) return response;
+      return this.publishedReceipt(
+        manager,
+        response,
+        verified,
+        session.stakeKey,
       );
     });
+  }
+
+  /** Records the verified receipt, ties its uploads and returns the decorated comment. */
+  private async publishedReceipt(
+    manager: EntityManager,
+    response: unknown,
+    verified: VerifiedBudgetComment,
+    stakeKey: string,
+  ) {
+    const uploads = this.commentUploads;
+    if (!uploads)
+      throw new ServiceUnavailableException(
+        'Budget image uploads are unavailable.',
+      );
+    const publication = await uploads.remember(
+      verified,
+      stakeKey,
+      this.apiOrigin,
+    );
+    await uploads.bind(manager, publication);
+    const [data] = await uploads.decorate(
+      verified.source,
+      verified.proposalId,
+      [readBudgetRecord(response)],
+      manager,
+    );
+    return { ...(response as object), data };
+  }
+
+  async uploadCommentImage(
+    proposalId: string,
+    file: Express.Multer.File,
+    session: Signature,
+  ) {
+    await this.principal(session);
+    return this.withPoll(proposalId, async (poll) => {
+      await this.principal(session);
+      await this.open(proposalId);
+      this.assertLocalPoll(poll, proposalId);
+      if (!this.uploads)
+        throw new ServiceUnavailableException(
+          'Budget image uploads are unavailable.',
+        );
+      return this.uploads.upload(file, session.stakeKey, {
+        kind: 'budget-comment',
+        budget: { source: this.base, proposalId },
+      });
+    });
+  }
+
+  async commentReceipts(proposalId: string, response: unknown) {
+    const page = readBudgetPage(response);
+    return {
+      ...(response as object),
+      data: this.commentUploads
+        ? await this.commentUploads.decorate(this.base, proposalId, page.data)
+        : page.data.map((row) => ({
+            ...row,
+            attributes: { ...row.attributes, tiedUploadIds: [], uploads: [] },
+          })),
+    };
   }
   private withPoll<T>(
     proposalId: string,

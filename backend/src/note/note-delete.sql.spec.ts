@@ -1,3 +1,4 @@
+import { BudgetCommentUploads1796320000000 } from '../migrations/1796320000000-BudgetCommentUploads';
 import { Readable } from 'node:stream';
 import { bindResponseUploads } from '../attachment/upload-bindings';
 import { GuardedUploads1796151000000 } from '../migrations/1796151000000-GuardedUploads';
@@ -115,6 +116,7 @@ describe.skipIf(!testDatabaseUrl)(
       const runner = db.createQueryRunner();
       await runner.connect();
       await new GuardedUploads1796151000000().up(runner);
+      await new BudgetCommentUploads1796320000000().up(runner);
       await new NoteDeletionIntegrity1796160000000().up(runner);
       await new InteractionRateLimits1796156000000().up(runner);
       await runner.release();

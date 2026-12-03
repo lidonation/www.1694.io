@@ -1,6 +1,9 @@
+import { BudgetCommentUploads } from './budget-comment-uploads';
+import type { BudgetUploadTarget } from './budget-upload.contract';
 import { migrateLegacyUploads } from './migrate-legacy-uploads';
 import {
   HttpException,
+  Optional,
   Injectable,
   Logger,
   ServiceUnavailableException,
@@ -43,6 +46,8 @@ interface StoredUpload {
   commentId: number | null;
   intendedNoteId: number | null;
   intendedDrepId: number | null;
+  budgetPublicationId: string | null;
+  kind: string;
   boundAt: Date | null;
   legacy: boolean;
   url: Buffer | null;
@@ -67,17 +72,26 @@ export class GuardedUploadsService {
     @InjectDataSource() private readonly db: DataSource,
     private readonly store: PrivateUploadStore,
     private readonly access: UploadAccess,
+    @Optional() private readonly budgetUploads?: BudgetCommentUploads,
   ) {}
   async upload(
     file: Express.Multer.File,
     stakeKey: string,
-    input: AddAttachmentInput & { kind?: 'response'; noteId?: number },
+    input: AddAttachmentInput & {
+      kind?: 'response' | 'budget-comment';
+      noteId?: number;
+      budget?: BudgetUploadTarget;
+    },
   ): Promise<UploadReceipt> {
     if (!stakeKey) throw new UnauthorizedException();
     const kind = input.kind ?? 'note';
+    if (kind === 'budget-comment') {
+      if (!this.budgetUploads) throw storageUnavailable();
+      this.budgetUploads.assertReleased();
+    }
     const reader =
       kind === 'response' ? await this.access.reader(stakeKey) : undefined;
-    const mediaType = await validateUpload(file, kind === 'response');
+    const mediaType = await validateUpload(file, kind !== 'note');
     const publicId = randomUUID();
     const key = `uploads/${publicId}`;
     let putAttempted = false;
@@ -93,7 +107,10 @@ export class GuardedUploadsService {
         );
         let intendedDrepId: number | null = null;
         let intendedNoteId: number | null = null;
-        if (kind === 'response') {
+        if (kind === 'budget-comment') {
+          if (!input.budget?.source || !input.budget?.proposalId)
+            throw missingUpload();
+        } else if (kind === 'response') {
           const note = await uploadNoteTarget(manager, input.noteId);
           requireUploadNoteRead(note, reader, true);
           intendedNoteId = note.id;
@@ -141,8 +158,8 @@ export class GuardedUploadsService {
         await this.store.put(key, file.buffer, mediaType);
         const [row] = await manager.query<StoredUpload[]>(
           `INSERT INTO attachment(name,"originalName","publicId","objectKey","mediaType","sizeBytes",uploader,kind,
-      "intendedNoteId","intendedDrepId",legacy,parententity,parentid,"attachmentType",url)
-      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,false,'drep',NULL,$11,NULL) RETURNING *`,
+      "intendedNoteId","intendedDrepId",legacy,parententity,parentid,"attachmentType",url,"budgetSource","intendedProposalId")
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,false,'drep',NULL,$11,NULL,$12,$13) RETURNING *`,
           [
             publicId,
             file.originalname,
@@ -155,6 +172,8 @@ export class GuardedUploadsService {
             intendedNoteId,
             intendedDrepId,
             mediaType.split('/')[1].replace('jpeg', 'jpg'),
+            input.budget?.source ?? null,
+            input.budget?.proposalId ?? null,
           ],
         );
         await manager.query('INSERT INTO upload_event(stake_key) VALUES ($1)', [
@@ -222,7 +241,14 @@ export class GuardedUploadsService {
           );
           if (!response) throw missingUpload();
         }
-      } else if (file.legacy || !stakeKey || file.uploader !== stakeKey)
+      } else if (
+        !(
+          file.kind === 'budget-comment' &&
+          file.boundAt &&
+          file.budgetPublicationId
+        ) &&
+        (file.legacy || !stakeKey || file.uploader !== stakeKey)
+      )
         throw missingUpload();
       const [stillThere] = await manager.query<StoredUpload[]>(
         `SELECT * FROM attachment WHERE id=$1 AND "deletedAt" IS NULL FOR SHARE`,
@@ -232,7 +258,8 @@ export class GuardedUploadsService {
         !stillThere ||
         String(stillThere.boundAt) !== String(file.boundAt) ||
         stillThere.noteId !== file.noteId ||
-        stillThere.commentId !== file.commentId
+        stillThere.commentId !== file.commentId ||
+        stillThere.budgetPublicationId !== file.budgetPublicationId
       )
         throw missingUpload();
       let stream: Readable;

@@ -1,3 +1,4 @@
+import { AttachmentModule } from '../attachment/attachment.module';
 import { ProposalRecordService } from './proposal-record.service';
 import { ProposalsModule } from '../proposals/proposals.module';
 import { CycleProposalsService } from './cycle-proposals.service';
@@ -11,7 +12,12 @@ import { ActionsProposalsService } from './actions-proposals.service';
 import { ActionsProposalsController } from './actions-proposals.controller';
 
 @Module({
-  imports: [FundingGroupsModule, ProposalsModule, BudgetSnapshotsModule],
+  imports: [
+    AttachmentModule,
+    FundingGroupsModule,
+    ProposalsModule,
+    BudgetSnapshotsModule,
+  ],
   controllers: [ActionsProposalsController],
   providers: [
     ActionsProposalsService,

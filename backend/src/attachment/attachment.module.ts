@@ -1,3 +1,4 @@
+import { BudgetCommentUploads } from './budget-comment-uploads';
 import { GuardedUploadsService } from './guarded-uploads.service';
 import { PrivateUploadStore } from './private-upload.store';
 import { UploadAccess } from './upload-access';
@@ -9,12 +10,13 @@ import { IpfsService } from 'src/ipfs/ipfs.service';
 
 @Module({
   imports: [BlockfrostModule],
-  exports: [GuardedUploadsService, UploadAccess],
+  exports: [GuardedUploadsService, UploadAccess, BudgetCommentUploads],
   controllers: [AttachmentController],
   providers: [
     AttachmentService,
     IpfsService,
     GuardedUploadsService,
+    BudgetCommentUploads,
     PrivateUploadStore,
     UploadAccess,
   ],
