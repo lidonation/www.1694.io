@@ -40,25 +40,7 @@ spec:
           image: "{{ .Values.backend.image.repository }}:{{ .Values.image.tag }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           env:
-            - name: DATABASE_USERNAME
-              valueFrom:
-                secretKeyRef:
-                  name: www-1694-cnpg-cluster-app
-                  key: username
-            - name: DATABASE_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: www-1694-cnpg-cluster-app
-                  key: password
-            - name: DATABASE_NAME
-              valueFrom:
-                secretKeyRef:
-                  name: www-1694-cnpg-cluster-app
-                  key: dbname
-            - name: DATABASE_HOST
-              value: www-1694-cnpg-pooler
-            - name: DATABASE_PORT
-              value: "5432"
+            {{- include "www-1694.databaseEnv" . | nindent 12 }}
           envFrom:
             - secretRef:
                 name: "{{ $.Chart.Name }}-global-secrets"
@@ -82,6 +64,9 @@ spec:
                 fi
                 if [ "$status" != "$previous" ]; then
                   echo "Backend migration status: $status; waiting."
+                  if [ "$status" = unavailable ]; then
+                    printf '%s\n' "$migrations" | tail -n 20
+                  fi
                   previous=$status
                 fi
                 sleep 5
@@ -105,25 +90,7 @@ spec:
               value: "0.0.0.0"
             - name: NODE_ENV
               value: "production"
-            - name: DATABASE_USERNAME
-              valueFrom:
-                secretKeyRef:
-                  name: www-1694-cnpg-cluster-app
-                  key: username
-            - name: DATABASE_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: www-1694-cnpg-cluster-app
-                  key: password
-            - name: DATABASE_NAME
-              valueFrom:
-                secretKeyRef:
-                  name: www-1694-cnpg-cluster-app
-                  key: dbname
-            - name: DATABASE_HOST
-              value: www-1694-cnpg-pooler
-            - name: DATABASE_PORT
-              value: "5432"
+            {{- include "www-1694.databaseEnv" . | nindent 12 }}
             - name: DATABASE_URL
               value: "postgresql://$(DATABASE_USERNAME):$(DATABASE_PASSWORD)@www-1694-cnpg-pooler:5432/$(DATABASE_NAME)"
             - name: REDIS_HOST

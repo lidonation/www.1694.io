@@ -4,6 +4,7 @@
   },
   "shell": {
     "home": "ホーム",
+    "beta": "ベータ版",
     "navigation": "メインナビゲーション",
     "dreps": "DRep",
     "proposals": "提案",

@@ -190,11 +190,11 @@ const Header = () => {
         <Link
           href="/"
           className="header-logo inline-flex items-center gap-1"
-          aria-label="1694.io Beta"
+          aria-label={`1694.io ${t('beta')}`}
         >
           <Logo size={24} />
           <span className="type-caption border-border-control text-text-secondary rounded-small border px-1.5 py-0.5">
-            Beta
+            {t('beta')}
           </span>
         </Link>
         <div className="header-navigation">

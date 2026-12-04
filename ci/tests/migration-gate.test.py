@@ -11,18 +11,21 @@ import yaml
 ROOT = Path(__file__).resolve().parents[2]
 
 
+def render_deployments():
+    """Render the production chart and return its Deployments by name."""
+    cmd = ['helm', 'template', 'www-1694', './chart',
+           '-f', 'chart/values.yaml', '-f', 'chart/values.prod.yaml',
+           '-f', 'chart/values.contabo.yaml', '--set', 'namespace=voltaire']
+    for key in ('clusterApiUrl', 'clusterApiUser', 'clusterApiPassword', 'gatewayUrl'):
+        cmd += ['--set-string', f'ipfs.{key}=dummy']
+    rendered = subprocess.check_output(cmd, cwd=ROOT, text=True)
+    return {d['metadata']['name']: d for d in yaml.safe_load_all(rendered)
+            if d and d.get('kind') == 'Deployment'}
+
+
 class MigrationGate(unittest.TestCase):
     def test_failed_migration_fails_init_container(self):
-        rendered = subprocess.check_output([
-            'helm', 'template', 'www-1694', './chart',
-            '-f', 'chart/values.yaml', '-f', 'chart/values.prod.yaml',
-            '-f', 'chart/values.contabo.yaml', '--set', 'namespace=voltaire',
-            *sum((['--set-string', f'ipfs.{key}=dummy'] for key in
-                  ('clusterApiUrl', 'clusterApiUser', 'clusterApiPassword', 'gatewayUrl')), []),
-        ], cwd=ROOT, text=True)
-        deployment, = [d for d in yaml.safe_load_all(rendered)
-                       if d and d.get('kind') == 'Deployment'
-                       and d['metadata']['name'] == 'www-1694-backend']
+        deployment = render_deployments()['www-1694-backend']
         init, = [c for c in deployment['spec']['template']['spec']['initContainers']
                  if c['name'] == 'wait-db-migrate']
         with tempfile.TemporaryDirectory() as directory:
@@ -41,16 +44,9 @@ class MigrationGate(unittest.TestCase):
                 self.assertEqual('Migrations complete.' in result.stdout, exit_code == 0)
 
     def test_queue_waits_for_complete_backend_migrations(self):
-        rendered = subprocess.check_output([
-            'helm', 'template', 'www-1694', './chart',
-            '-f', 'chart/values.yaml', '-f', 'chart/values.prod.yaml',
-            '-f', 'chart/values.contabo.yaml', '--set', 'namespace=voltaire',
-            *sum((['--set-string', f'ipfs.{key}=dummy'] for key in
-                  ('clusterApiUrl', 'clusterApiUser', 'clusterApiPassword', 'gatewayUrl')), []),
-        ], cwd=ROOT, text=True)
-        docs = [d for d in yaml.safe_load_all(rendered) if d and d.get('kind') == 'Deployment']
-        queue, = [d for d in docs if d['metadata']['name'] == 'www-1694-queue-backend']
-        backend, = [d for d in docs if d['metadata']['name'] == 'www-1694-backend']
+        deployments = render_deployments()
+        queue = deployments['www-1694-queue-backend']
+        backend = deployments['www-1694-backend']
         init, = [c for c in queue['spec']['template']['spec']['initContainers']
                  if c['name'] == 'wait-backend-migrations']
         self.assertEqual(init['image'], backend['spec']['template']['spec']['containers'][0]['image'])
@@ -58,7 +54,7 @@ class MigrationGate(unittest.TestCase):
             bindir = Path(directory)
             (bindir / 'node').write_text('''#!/bin/sh
 case "$SCENARIO" in
-  error) exit 1 ;;
+  error) echo 'connect ECONNREFUSED db:5432' >&2; exit 1 ;;
   empty) exit 0 ;;
   pending) echo '[ ] pending'; exit 0 ;;
   transition)
@@ -79,6 +75,9 @@ esac
                 result = subprocess.run(init['command'], env=env, text=True,
                                         capture_output=True, timeout=5)
                 self.assertEqual(result.returncode, expected, scenario + result.stdout + result.stderr)
+                if scenario == 'error':
+                    self.assertIn('ECONNREFUSED', result.stdout,
+                                  'an unavailable status must show why the CLI failed')
 
 
 if __name__ == '__main__':

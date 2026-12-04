@@ -4,6 +4,7 @@
   },
   "shell": {
     "home": "首页",
+    "beta": "测试版",
     "navigation": "主导航",
     "dreps": "DRep",
     "proposals": "提案",
