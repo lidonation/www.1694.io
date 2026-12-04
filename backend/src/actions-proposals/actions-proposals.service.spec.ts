@@ -116,7 +116,7 @@ describe('ActionsProposalsService upstream mapping (issues 226, 227)', () => {
 // #370 uses curated membership/snapshots, never a cross-cycle upstream search.
 import { proposalListSchema } from './proposal-list.contract';
 import { CycleProposalsService } from './cycle-proposals.service';
-import catalogue from '../funding-groups/data/catalogue.json';
+import catalogue from '../funding-groups/data/catalogue-v2.json';
 import lists from '../funding-groups/data/proposal-lists-2026-11-19.json';
 import { listActionsProposalsQuerySchema } from './actions-proposals.schemas';
 
@@ -146,6 +146,26 @@ function cycleFixture() {
   };
 }
 describe('#370 group/cycle lists', () => {
+  test('a no-process directory entry cannot be used as a proposal cycle or borrow its related project', async () => {
+    const pragma = catalogue.groups.find((g) => g.slug === 'pragma');
+    const registry = {
+      findAll: vi.fn(() =>
+        Promise.resolve([{ ...pragma, cycles: [], defaultCycle: null }]),
+      ),
+      findCycle: vi.fn(),
+    };
+    const service = new CycleProposalsService(registry as never);
+    await expect(
+      service.findAll({
+        group: 'pragma',
+        cycle: 'amaru-treasury-withdrawal-2025',
+      }),
+    ).rejects.toMatchObject({
+      status: 400,
+      response: { code: 'no_funding_process', group: 'pragma' },
+    });
+    expect(registry.findCycle).not.toHaveBeenCalled();
+  });
   test('defaults to Intersect/newest registry cycle, twelve rows, named scope and unfiltered totals', async () => {
     const { service, registry } = cycleFixture();
     const result = await service.findAll({});

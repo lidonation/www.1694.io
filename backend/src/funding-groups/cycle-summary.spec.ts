@@ -18,7 +18,7 @@ import {
   type CycleSummary,
 } from './cycle-summary.contract';
 import { MANDATE_TALLY_READER } from './cycle-summary.service';
-import catalogue from './data/catalogue.json';
+import catalogue from './data/catalogue-v2.json';
 import deferred from './data/deferred-cycles.json';
 import { FundingGroupsModule } from './funding-groups.module';
 import { cycleSchema, groupSchema } from './funding-groups.schema';
