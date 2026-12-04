@@ -53,7 +53,7 @@ for (const width of [320, 375, 768, 1023, 1024, 1280, 1536]) {
         expect(date.textContent).to.contain('\u00a0');
       });
       const wallet = theme.querySelector<HTMLAnchorElement>(
-        'a[href$="/cardano-funded-entities"]',
+        'a[href$="/cardano-treasury-funded-entities"]',
       )!;
       expect(wallet.textContent).to.equal("Link the organisation's wallet");
       expect(wallet.getBoundingClientRect().height).to.be.at.least(44);

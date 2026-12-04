@@ -1,6 +1,11 @@
 import { locales } from '@/constants/locales';
 import { profileLookupId } from '@/lib/profileRoute';
 import { profileTabPath, profileTabsFor } from '@/lib/profileTabs';
+import {
+  entityDirectoryPath,
+  entityPath,
+  isEntitySlug,
+} from '@/lib/entityRoutes';
 import { directoryPageSize } from '@/lib/directory';
 
 export const sitemapPageLimit = 2;
@@ -38,10 +43,13 @@ export async function buildSitemap({
   origin,
   directory,
   profile,
+  entityPages,
 }: {
   origin: string;
   directory: (page: number) => Promise<DirectoryPage | null>;
   profile: (id: string) => Promise<ProfileResult>;
+  // Supply only when the page tickets publish real, indexable content.
+  entityPages?: { directory: boolean; profileSlugs: readonly string[] };
 }): Promise<string[]> {
   const urls = new Set<string>();
   for (const locale of locales.variants) {
@@ -49,6 +57,10 @@ export async function buildSitemap({
     urls.add(`${origin}/${locale}/dreps`);
   }
   urls.add(`${origin}/en/learn/cip-1694`);
+  if (entityPages?.directory) urls.add(`${origin}/en${entityDirectoryPath}`);
+  // One malformed inventory slug must not take the whole sitemap down.
+  for (const slug of entityPages?.profileSlugs ?? [])
+    if (isEntitySlug(slug)) urls.add(`${origin}/en${entityPath(slug)}`);
   const ids = new Set<string>();
   let pageCount = 1;
   let totalItems: number | undefined;

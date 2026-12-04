@@ -77,7 +77,7 @@ test('Explore has the decided order, destinations and distinct proposal labels',
     ['Off-chain proposals', '/cardano-governance-proposals'],
     ['On-chain actions', '/cardano-governance-actions'],
     ['MBOs & Groups', '/cardano-mbos-groups'],
-    ['Cardano Entities', '/cardano-funded-entities'],
+    ['Cardano Entities', '/cardano-treasury-funded-entities'],
   ])
     expect(explore.getByRole('link', { name })).toHaveAttribute(
       'href',
@@ -149,4 +149,11 @@ test('GovTool links to the configured network host', () => {
 test('footer navigation has no automated accessibility violations', async () => {
   const { container } = view();
   await expectNoAxeViolations(container);
+});
+
+test('Cardano Entities uses the treasury-funded address', () => {
+  view();
+  expect(
+    screen.getByRole('link', { name: 'Cardano Entities' }),
+  ).toHaveAttribute('href', '/en/cardano-treasury-funded-entities');
 });

@@ -158,3 +158,56 @@ describe('public sitemap inventory', () => {
     expect(xml).toContain('a=1&amp;b=2');
   });
 });
+
+test('entities stay out of the sitemap until their actual pages ship', async () => {
+  const urls = await buildSitemap({
+    origin: 'https://www.1694.io',
+    directory: async () => ({
+      data: [],
+      currentPage: 1,
+      totalItems: 0,
+      totalPages: 0,
+    }),
+    profile: async () => ({ status: 'not-found' }),
+  });
+  expect(urls.some((url) => url.includes('funded-entities'))).toBe(false);
+});
+test('published entity directory and profiles can be included, never private tabs or the legacy route', async () => {
+  const urls = await buildSitemap({
+    origin: 'https://www.1694.io',
+    directory: async () => ({
+      data: [],
+      currentPage: 1,
+      totalItems: 0,
+      totalPages: 0,
+    }),
+    profile: async () => ({ status: 'not-found' }),
+    entityPages: {
+      directory: true,
+      profileSlugs: ['kijani-labs', 'kijani-labs'],
+    },
+  });
+  expect(urls.filter((url) => url.includes('funded-entities'))).toEqual([
+    'https://www.1694.io/en/cardano-treasury-funded-entities',
+    'https://www.1694.io/en/cardano-treasury-funded-entities/kijani-labs',
+  ]);
+});
+test('a malformed entity slug is skipped instead of failing the sitemap', async () => {
+  const urls = await buildSitemap({
+    origin: 'https://www.1694.io',
+    directory: async () => ({
+      data: [],
+      currentPage: 1,
+      totalItems: 0,
+      totalPages: 0,
+    }),
+    profile: async () => ({ status: 'not-found' }),
+    entityPages: {
+      directory: false,
+      profileSlugs: ['../escape', 'Kijani', 'kijani-labs'],
+    },
+  });
+  expect(urls.filter((url) => url.includes('funded-entities'))).toEqual([
+    'https://www.1694.io/en/cardano-treasury-funded-entities/kijani-labs',
+  ]);
+});

@@ -20,7 +20,7 @@ const destinations = [
   '/learn/cip-1694',
   '/learn/cardano-governance-constitution',
   '/cardano-mbos-groups',
-  '/cardano-funded-entities',
+  '/cardano-treasury-funded-entities',
 ];
 
 describe('mobile menu #258', () => {

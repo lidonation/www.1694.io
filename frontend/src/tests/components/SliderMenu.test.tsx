@@ -163,7 +163,7 @@ test('modal has a Home icon named once, canonical ordered localized links and se
     '/de/learn/cip-1694',
     '/de/learn/cardano-governance-constitution',
     '/de/cardano-mbos-groups',
-    '/de/cardano-funded-entities',
+    '/de/cardano-treasury-funded-entities',
   ]);
   const home = within(nav).getByRole('link', { name: 'Home' });
   expect(home).toHaveAttribute('aria-current', 'page');

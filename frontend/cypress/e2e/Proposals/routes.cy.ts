@@ -4,10 +4,7 @@ import english from '../../../messages/en.json';
 const locales = ['en', 'de', 'ja', 'sw', 'zh', 'vi'];
 const query =
   '?search=Amaru%20%26%20friends&page=2&categories=a,b&committees=c&sort=budget&order=asc&categories=again';
-const placeholders = [
-  ['cardano-mbos-groups', 'mbos'],
-  ['cardano-funded-entities', 'entities'],
-] as const;
+const placeholders = [['cardano-mbos-groups', 'mbos']] as const;
 
 describe('proposal route migration (#374)', () => {
   it('serves one-hop permanent GET/HEAD redirects and direct canonical destinations in every locale and bare', () => {
