@@ -4,6 +4,8 @@
 | --- | --- |
 | Ticket | [#273](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/273) |
 | Status | **Designed; API handoff updated by #548, 3 December 2026.** The ten points of section 2 are decided. 127 boards are in their own Penpot file, `1694.io — 30 Pulse (optimized)`, and the prototype board in `1694.io 2.0` is replaced (section 11). The translations are drafts and no person has reviewed the boards yet |
+| #551 amendment | Pulse relinked at revision 59; canonical library revision 37. Design-only MR !851 remains Draft for the documented verification gates. See [the migration contract](551-pulse-library-contract.md) |
+| #551 code baseline | `release/2.0.0` at `58797401`; design-only authoring/checks. Historical application verification below is not re-run or replaced |
 | Route | `/cardano-governance-pulse` |
 | Code baseline | `release/2.0.0` at `41865105641c894b261be7d6e8c893e851919bc2` |
 | Builds on | [spec 03, section 5.4](03-design-system-and-shell.md#54-recent-activity-in-the-timeline-presentation-29-november-2026), [spec 07, sections 19 and 23](07-activity-and-governance.md#19-amendment-29-november-2026-the-timelines-entries-on-the-home-page-and-on-pulse), [the site-wide activity API](../site-wide-activity.md) |
@@ -221,13 +223,17 @@ The boards were first written to page `30 Pulse` of `1694.io 2.0` at revision 33
 
 **How the boards are made.** Each board is drawn from the prototype in the state named: a script reads the laid-out page in Chromium and writes native Penpot rectangles, paths and text, grouped and named by region (Page header, Filters, Bar, Epoch 594 / Heading, Entry / Vote / …). The Header and Footer are instances of the library components, copied from the Home board of the same width, theme and language, with the selected mark moved under Pulse. Boards marked "viewport" are one screen of a scrolled page, as the sticky boards of #454 are; a still board cannot show scrolling.
 
-**From the library.** 10,683 of 10,683 text runs carry a library colour and 9,836 a library text style; 5,556 of 6,296 filled shapes carry a library colour; 146 Header and Footer instances. The cards of the epoch figures are drawn shapes like the entries (exception 1).
+**From the library after #551, 4 December 2026.** The 10,683 text runs retain their library colours and 9,836 their library text styles. There are 1,293 component instances: 146 existing Header/Footer instances and 1,147 newly linked activity parts. The exact native component IDs, counts and source revision 59 are recorded in [the component manifest](assets/pulse-library-components.json) and [the #551 contract](551-pulse-library-contract.md).
 
 **Exceptions, and one proposal for the library.**
 
-1. The entries, chips, badges and buttons are drawn shapes with library styles, **not instances of library components**. The Timeline's entries are drawn the same way on page 16. **Proposed addition to `11 Library`:** the epoch heading with its count, the three entries with the DRep line and the time, and the group of small delegations, as components, so that Home, the Timeline and Pulse share one source. Not done here; it changes three pages.
-2. The note card's tint is a mix of the accent and the sunken surface (`#EEE5E4` light, `#1B151B` dark), as on the Timeline, and is not a library colour.
+1. **Updated by #551.** Epoch headings, vote/note/delegation entries, delegation bundles, live bars, waiting controls, end lines, epoch figure cards and labelled bars are native instances of the optimized shared library. Home and Timeline are relinked too. Filter chips and unrelated loose primitives are not claimed as new library components by this ticket. Native compatibility variants preserve the original typography and layouts; sibling-variant style propagation is a documented limitation.
+2. **Updated by #551.** The note tint is now the Penpot library colour `surface.note`, `#EEE5E4` light and `#1B151B` dark. Matching note fills are linked without changing their colour. This remains a proposed application-token addition; #551 changes no application token file.
 3. Text with no library style: the ada sign (Noto Sans, as on Home), the 12 px epoch dates below 768 px (line height 20 where the library's caption has 16), and CJK runs where the prototype keeps the Latin line height and the library's Japanese and Chinese body styles have 1.7.
+
+### 11.1 Shared library implementation (#551)
+
+On 4 December 2026, Pulse revision 59 contains 1,147 linked activity parts on all 127 boards. The optimized shared library is canonical at revision 37; main-file `11 Library` is no longer the source for these new parts. Existing board IDs, painted shapes, text, explicit styling and interactions are preserved. [The migration contract](551-pulse-library-contract.md) records the full three-page counts, native validation, render evidence and remaining gates. No new design approval or application acceptance is implied.
 
 ## 12. Evidence, and what is not checked
 

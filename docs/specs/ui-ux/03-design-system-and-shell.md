@@ -4,6 +4,8 @@
 | --- | --- |
 | Ticket | [#237](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/237) |
 | Status | **Ready for documentation review; design approval pending.** Built-browser verification is recorded in section 11.3; VoiceOver and NVDA checks remain open. The original checks at Penpot revision 234 are historical. The #367 pass ended at revision 1736; section 11.2 records its remaining design checks and gaps. Foundation colours, header, icon set and favicon were approved or directed by Darlington on 15 and 16 November 2026. **Action: Darlington:** review components, shell, home, the two Learn pages, the system pages and the shared library |
+| #551 amendment | Shared activity parts implemented in the optimized library at revision 37; current Home/Timeline relinked in the main file at revision 3345. Design-only MR !851; full-file verification gates remain open. See [the #551 contract](551-pulse-library-contract.md) |
+| #551 code baseline | `release/2.0.0` at `58797401`; design-only authoring/checks. Historical application verification below is not re-run or replaced |
 | Code baseline | Built-browser verification on 27 November 2026 in [#271](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/271), from `release/2.0.0` at `f6f176e8`; section 11.3. This does not replace historical design evidence or design approval. |
 | Review baseline | Documentation review: 22 November 2026. Design-pass evidence checked against the revision-1736 read-back; existing application-code baselines below remain historical and were not revalidated by this docs-only pass. Design approval and the open checks remain pending. |
 | Depends on | [`01-redesign-brief.md`](01-redesign-brief.md) (decisions D1–D8), [`02-brand-and-logo.md`](02-brand-and-logo.md) (identity, typeface) |
@@ -819,3 +821,9 @@ Community review happens in Weblate (<https://translate.2lovelaces.com/projects/
 On 1 December 2026 Weblate held no approved string in any of the five languages, and the home panel strings had no screenshot attached. The drafts reach Weblate when this change merges into `release/2.0.0`; the `weblate_screenshots` job attaches screenshots after a release build.
 
 Drafts that most need a reviewer's eye: Swahili "Mapigo" for Pulse and "Takwimu" for Analytics; German "Puls" for Pulse; Vietnamese "Nhịp đập" for Pulse; the German home panels use the formal "Sie", as the About DReps page does.
+
+## Shared activity library, 4 December 2026 (#551)
+
+Darlington approved exclusive editing and the current main-file Home/Timeline sources on 4 December 2026. Their named activity parts are now instances of the optimized shared library, not the older optimized Home/Timeline copies. For these new parts, main-file `11 Library` is no longer canonical. Native variants preserve the existing DRep/time options and presentation differences; existing own-Timeline vote times are retained.
+
+[The implementation contract](551-pulse-library-contract.md) records the exact source revisions, component counts, guards, native checks and remaining validation/propagation limits. [The component manifest](assets/pulse-library-components.json) lists each main and its actual use counts. No application behaviour, title typography, content or painted geometry was redesigned.

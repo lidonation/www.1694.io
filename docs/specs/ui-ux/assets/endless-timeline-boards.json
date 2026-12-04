@@ -47,7 +47,7 @@
       "width": 1280,
       "theme": "light",
       "sourceBoard": "96e0772b-2702-5efe-8e78-b406a6d8dc14",
-      "nativeObjects": 418
+      "nativeObjects": 437
     },
     {
       "id": "c503f66b-f117-52e3-ac25-3593c36365cb",
@@ -56,7 +56,7 @@
       "width": 768,
       "theme": "light",
       "sourceBoard": "b08fbb7a-b35d-538d-ae13-d1a3986343fa",
-      "nativeObjects": 405
+      "nativeObjects": 424
     },
     {
       "id": "a1282038-cea1-5494-9389-f274035930ca",
@@ -65,7 +65,7 @@
       "width": 375,
       "theme": "light",
       "sourceBoard": "9ec5c321-e940-5ded-92b4-662293a71a13",
-      "nativeObjects": 382
+      "nativeObjects": 401
     },
     {
       "id": "51520270-bb6e-58ae-abf1-82fd1d097acd",
@@ -74,7 +74,7 @@
       "width": 1280,
       "theme": "light",
       "sourceBoard": "96e0772b-2702-5efe-8e78-b406a6d8dc14",
-      "nativeObjects": 418
+      "nativeObjects": 437
     },
     {
       "id": "c77142e9-3abf-5e87-b9d4-412c614f0e00",
@@ -83,7 +83,7 @@
       "width": 768,
       "theme": "light",
       "sourceBoard": "b08fbb7a-b35d-538d-ae13-d1a3986343fa",
-      "nativeObjects": 405
+      "nativeObjects": 424
     },
     {
       "id": "0fab700f-6e46-50ad-8435-49f5870976a8",
@@ -92,7 +92,7 @@
       "width": 375,
       "theme": "light",
       "sourceBoard": "9ec5c321-e940-5ded-92b4-662293a71a13",
-      "nativeObjects": 382
+      "nativeObjects": 401
     },
     {
       "id": "4d214490-6161-52f9-bf96-f5d130a35eeb",
@@ -101,7 +101,7 @@
       "width": 1280,
       "theme": "light",
       "sourceBoard": "96e0772b-2702-5efe-8e78-b406a6d8dc14",
-      "nativeObjects": 262
+      "nativeObjects": 272
     },
     {
       "id": "abb853ee-59ea-56e8-8c7a-76c49501bc27",
@@ -110,7 +110,7 @@
       "width": 768,
       "theme": "light",
       "sourceBoard": "b08fbb7a-b35d-538d-ae13-d1a3986343fa",
-      "nativeObjects": 250
+      "nativeObjects": 260
     },
     {
       "id": "b1aa5a1b-02b2-5ebe-95fa-bb9874868e1b",
@@ -119,7 +119,7 @@
       "width": 375,
       "theme": "light",
       "sourceBoard": "9ec5c321-e940-5ded-92b4-662293a71a13",
-      "nativeObjects": 240
+      "nativeObjects": 250
     },
     {
       "id": "4dd882c4-a3fb-52ca-b174-6957018ae559",
@@ -128,7 +128,7 @@
       "width": 1280,
       "theme": "light",
       "sourceBoard": "96e0772b-2702-5efe-8e78-b406a6d8dc14",
-      "nativeObjects": 262
+      "nativeObjects": 272
     },
     {
       "id": "a1223ace-6089-59fd-bb32-470ef0b82f40",
@@ -137,7 +137,7 @@
       "width": 768,
       "theme": "light",
       "sourceBoard": "b08fbb7a-b35d-538d-ae13-d1a3986343fa",
-      "nativeObjects": 250
+      "nativeObjects": 260
     },
     {
       "id": "6dbd28d4-c780-54a6-97ef-83b54cccc653",
@@ -146,7 +146,7 @@
       "width": 375,
       "theme": "light",
       "sourceBoard": "9ec5c321-e940-5ded-92b4-662293a71a13",
-      "nativeObjects": 240
+      "nativeObjects": 250
     },
     {
       "id": "8e8ad5bd-3dea-56bc-b55b-666c24c2ed55",
@@ -155,7 +155,7 @@
       "width": 1280,
       "theme": "light",
       "sourceBoard": "96e0772b-2702-5efe-8e78-b406a6d8dc14",
-      "nativeObjects": 262
+      "nativeObjects": 271
     },
     {
       "id": "a7767246-9432-5661-afb5-dbc174554e6c",
@@ -164,7 +164,7 @@
       "width": 768,
       "theme": "light",
       "sourceBoard": "b08fbb7a-b35d-538d-ae13-d1a3986343fa",
-      "nativeObjects": 250
+      "nativeObjects": 259
     },
     {
       "id": "feb96ee6-e340-573b-8c1c-a5fe50014656",
@@ -173,7 +173,7 @@
       "width": 375,
       "theme": "light",
       "sourceBoard": "9ec5c321-e940-5ded-92b4-662293a71a13",
-      "nativeObjects": 240
+      "nativeObjects": 249
     },
     {
       "id": "7a596435-3fe8-5cf6-b3b4-1d6a65c6a257",
@@ -182,7 +182,7 @@
       "width": 1280,
       "theme": "light",
       "sourceBoard": "96e0772b-2702-5efe-8e78-b406a6d8dc14",
-      "nativeObjects": 262
+      "nativeObjects": 271
     },
     {
       "id": "61f7f69e-ee63-52a2-a00c-5decc0dfe6ea",
@@ -191,7 +191,7 @@
       "width": 768,
       "theme": "light",
       "sourceBoard": "b08fbb7a-b35d-538d-ae13-d1a3986343fa",
-      "nativeObjects": 250
+      "nativeObjects": 259
     },
     {
       "id": "63d11789-80d4-5d31-9960-dbbc65f38a1e",
@@ -200,7 +200,7 @@
       "width": 375,
       "theme": "light",
       "sourceBoard": "9ec5c321-e940-5ded-92b4-662293a71a13",
-      "nativeObjects": 240
+      "nativeObjects": 249
     },
     {
       "id": "4f54e957-6675-5ba1-994e-dd09b14ae2d0",
@@ -209,7 +209,7 @@
       "width": 1280,
       "theme": "light",
       "sourceBoard": "96e0772b-2702-5efe-8e78-b406a6d8dc14",
-      "nativeObjects": 174
+      "nativeObjects": 186
     },
     {
       "id": "bca1b120-ce17-5440-aae0-d424f375b93b",
@@ -218,7 +218,7 @@
       "width": 768,
       "theme": "light",
       "sourceBoard": "b08fbb7a-b35d-538d-ae13-d1a3986343fa",
-      "nativeObjects": 112
+      "nativeObjects": 119
     },
     {
       "id": "2b2ec664-0407-5e81-a27f-dae92eb90f4c",
@@ -227,7 +227,7 @@
       "width": 375,
       "theme": "light",
       "sourceBoard": "9ec5c321-e940-5ded-92b4-662293a71a13",
-      "nativeObjects": 85
+      "nativeObjects": 91
     },
     {
       "id": "13a0c339-cd28-506a-a40e-dad5a47cc553",
@@ -236,7 +236,7 @@
       "width": 1280,
       "theme": "light",
       "sourceBoard": "96e0772b-2702-5efe-8e78-b406a6d8dc14",
-      "nativeObjects": 262
+      "nativeObjects": 272
     },
     {
       "id": "a009f0b6-319a-5db2-8f57-7e5e8d141b7d",
@@ -245,7 +245,7 @@
       "width": 768,
       "theme": "light",
       "sourceBoard": "b08fbb7a-b35d-538d-ae13-d1a3986343fa",
-      "nativeObjects": 250
+      "nativeObjects": 260
     },
     {
       "id": "70975419-1cff-5d7c-a83d-837f57e502b1",
@@ -254,7 +254,7 @@
       "width": 375,
       "theme": "light",
       "sourceBoard": "9ec5c321-e940-5ded-92b4-662293a71a13",
-      "nativeObjects": 240
+      "nativeObjects": 250
     },
     {
       "id": "77b428f3-c365-5955-ab8c-d85825e89a6a",
@@ -263,7 +263,7 @@
       "width": 1280,
       "theme": "dark",
       "sourceBoard": "adf30e99-e31c-5e03-ac36-b7b07e27da07",
-      "nativeObjects": 418
+      "nativeObjects": 436
     },
     {
       "id": "23e473d9-0f69-5821-9503-ad6666eb606d",
@@ -272,7 +272,7 @@
       "width": 1280,
       "theme": "light",
       "sourceBoard": "96e0772b-2702-5efe-8e78-b406a6d8dc14",
-      "nativeObjects": 10
+      "nativeObjects": 11
     }
   ],
   "sourceRevision": 2494,
@@ -288,5 +288,10 @@
       "name": "00 Read me",
       "pageId": "422029a0-6f6d-4a26-b4e0-e98516e356db"
     }
-  ]
+  ],
+  "libraryMigration": {
+    "ticket": 551,
+    "revision": 3345,
+    "note": "Counts include new native component frames; existing text and geometry are preserved."
+  }
 }
