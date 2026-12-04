@@ -12,6 +12,35 @@ import {
   type PollSigningProgress,
 } from '@/lib/pollResponse';
 import { usePollResponseTranslations } from './usePollResponseTranslations';
+const operationCopy = {
+  new: {
+    review: 'review',
+    publish: 'publishButton',
+    success: 'published',
+    refused: 'not-published',
+    refusedNotice: 'refusedNotice',
+    declinedNotice: 'declinedNotice',
+    closedNotice: 'closedNotice',
+  },
+  change: {
+    review: 'changeReview',
+    publish: 'changePublish',
+    success: 'changePublished',
+    refused: 'changeRefused',
+    refusedNotice: 'changeRefusedNotice',
+    declinedNotice: 'changeDeclinedNotice',
+    closedNotice: 'changeClosedNotice',
+  },
+  withdraw: {
+    review: 'withdraw',
+    publish: 'withdrawConfirm',
+    success: 'withdrawn',
+    refused: 'withdrawRefused',
+    refusedNotice: 'withdrawRefusedNotice',
+    declinedNotice: 'withdrawDeclinedNotice',
+    closedNotice: 'withdrawClosedNotice',
+  },
+} as const;
 export interface PollResponseProps {
   proposal: string;
   cycle: string;
@@ -96,30 +125,25 @@ export function PollResponse({
     hasOwn &&
     !!onWithdraw &&
     ['already_responded', null].includes(e.reason);
-  const canAct =
-    operation === 'change'
-      ? canChange
-      : operation === 'withdraw'
-        ? canWithdraw
-        : canRespond;
+  const canAct = { new: canRespond, change: canChange, withdraw: canWithdraw }[
+    operation
+  ];
+  const copy = operationCopy[operation];
+  const reviewState = operation === 'withdraw' ? 'withdraw' : 'review';
   const pending = state === 'publishing' || state === 'withdrawing';
   const mutation = operation !== 'new';
-  const label = (value: boolean | null | undefined) =>
-    value === undefined || value === null
-      ? t('unknown')
-      : t(value ? 'yesShort' : 'noShort');
+  const label = (value: boolean | null | undefined) => {
+    if (value === undefined || value === null) return t('unknown');
+    return t(value ? 'yesShort' : 'noShort');
+  };
   const date = (value: string | null | undefined) => {
     const parsed = value ? new Date(value) : null;
     return parsed && Number.isFinite(parsed.getTime())
       ? new Intl.DateTimeFormat(locale, { dateStyle: 'long' }).format(parsed)
       : t('dateUnknown');
   };
-  const responseLabel =
-    operation === 'withdraw'
-      ? label(own)
-      : choice
-        ? label(choice === 'yes')
-        : t('unknown');
+  let responseLabel = choice ? label(choice === 'yes') : t('unknown');
+  if (operation === 'withdraw') responseLabel = label(own);
   let displayState = state;
   if (
     state &&
@@ -210,9 +234,7 @@ export function PollResponse({
         if (!controller.signal.aborted) setStep(next);
       }, controller.signal);
       if (!controller.signal.aborted)
-        setState(
-          operation === 'withdraw' ? 'withdraw' : choice ? 'review' : null,
-        );
+        setState(choice || operation === 'withdraw' ? reviewState : null);
     } catch (error) {
       if (!controller.signal.aborted)
         setState(
@@ -281,6 +303,9 @@ export function PollResponse({
       </div>
     </dl>
   );
+  let standingNotice = t('openCounts');
+  if (canChange && canWithdraw) standingNotice = t('openControls');
+  if (isClosed) standingNotice = t('closedResponse');
   let card;
   if (loading) card = <p role="status">{t('loading')}</p>;
   else if ((changing && canChange) || canRespond)
@@ -358,15 +383,7 @@ export function PollResponse({
               })
             : t('publishedAt', { date: date(e?.response?.createdAt) })}
         </p>
-        <p>
-          {t(
-            isClosed
-              ? 'closedResponse'
-              : canChange && canWithdraw
-                ? 'openControls'
-                : 'openCounts',
-          )}
-        </p>
+        <p>{standingNotice}</p>
         {!isClosed && !canChange ? <p>{t('changeUnavailable')}</p> : null}
         {!isClosed && !canWithdraw ? <p>{t('withdrawUnavailable')}</p> : null}
         {canChange ? (
@@ -429,16 +446,14 @@ export function PollResponse({
         ) : null}
       </>
     );
-  const title =
-    displayState === 'review' && operation === 'change'
-      ? t('changeReview')
-      : displayState === 'published' && operation === 'change'
-        ? t('changePublished')
-        : displayState === 'not-published' && mutation
-          ? t(operation === 'withdraw' ? 'withdrawRefused' : 'changeRefused')
-          : displayState
-            ? t(displayState)
-            : t('review');
+  let title = displayState ? t(displayState) : t('review');
+  if (displayState === 'review') title = t(copy.review);
+  if (displayState === 'published') title = t(copy.success);
+  if (displayState === 'not-published') title = t(copy.refused);
+  let cardTitle: 'title' | 'yourResponse' | 'changeTitle' = hasOwn
+    ? 'yourResponse'
+    : 'title';
+  if (changing && canChange) cardTitle = 'changeTitle';
   return (
     <section
       className="bg-surface-raised border-border-subtle rounded-large p-space-5 space-y-space-4 min-w-0 border"
@@ -450,13 +465,7 @@ export function PollResponse({
         id="poll-response-title"
         className="type-title-sm"
       >
-        {t(
-          changing && canChange
-            ? 'changeTitle'
-            : hasOwn
-              ? 'yourResponse'
-              : 'title',
-        )}
+        {t(cardTitle)}
       </h2>
       {withdrawn ? <p role="status">{t('withdrawnCard')}</p> : null}
       <div className="type-body-small space-y-space-4 min-w-0 wrap-anywhere">
@@ -523,17 +532,7 @@ export function PollResponse({
             ) : null}
             {(displayState === 'not-published' && !uncertain) ||
             displayState === 'declined' ? (
-              <Button
-                onClick={() =>
-                  setState(
-                    canAct
-                      ? operation === 'withdraw'
-                        ? 'withdraw'
-                        : 'review'
-                      : 'ended',
-                  )
-                }
-              >
+              <Button onClick={() => setState(canAct ? reviewState : 'ended')}>
                 {t('tryAgain')}
               </Button>
             ) : null}
@@ -620,26 +619,10 @@ export function PollResponse({
             <p role="alert">
               {uncertain
                 ? t(mutation ? 'mutationUncertain' : 'uncertainNotice')
-                : t(
-                    operation === 'change'
-                      ? 'changeRefusedNotice'
-                      : operation === 'withdraw'
-                        ? 'withdrawRefusedNotice'
-                        : 'refusedNotice',
-                  )}
+                : t(copy.refusedNotice)}
             </p>
           ) : null}
-          {displayState === 'declined' ? (
-            <p>
-              {t(
-                operation === 'change'
-                  ? 'changeDeclinedNotice'
-                  : operation === 'withdraw'
-                    ? 'withdrawDeclinedNotice'
-                    : 'declinedNotice',
-              )}
-            </p>
-          ) : null}
+          {displayState === 'declined' ? <p>{t(copy.declinedNotice)}</p> : null}
           {displayState === 'ended' ? <p>{t('endedNotice')}</p> : null}
           {mutation &&
           !uncertain &&
@@ -652,14 +635,7 @@ export function PollResponse({
           ) : null}
           {displayState === 'closed' ? (
             <p>
-              {mutation
-                ? t(
-                    operation === 'withdraw'
-                      ? 'withdrawClosedNotice'
-                      : 'changeClosedNotice',
-                    { response: label(reviewedChoice ?? own) },
-                  )
-                : t('closedNotice')}
+              {t(copy.closedNotice, { response: label(reviewedChoice ?? own) })}
             </p>
           ) : null}
         </div>

@@ -93,11 +93,11 @@ function CurrentProposalResponse({
     if (next.reason === 'govtool_sign_in_needed')
       throw new PollResponseError('ended');
     if (
-      !(operation === 'new'
-        ? next.canRespond
-        : operation === 'change'
-          ? next.canChange
-          : next.canWithdraw) ||
+      !{
+        new: next.canRespond,
+        change: next.canChange,
+        withdraw: next.canWithdraw,
+      }[operation] ||
       !(operation === 'new'
         ? next.reason === null
         : [null, 'already_responded'].includes(next.reason)) ||
