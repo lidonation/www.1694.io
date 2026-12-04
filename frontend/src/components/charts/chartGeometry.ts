@@ -42,7 +42,8 @@ export function chartRows(model: ChartModel) {
     throw new RangeError('Invalid chart period');
   if (
     !model.series.length ||
-    model.series.length > 5 ||
+    (model.series.length > 5 &&
+      !(model.layout === 'rows' && model.kind === 'bars')) ||
     new Set(model.series.map((s) => s.key)).size !== model.series.length
   )
     throw new RangeError('Charts require one to five distinct series');
@@ -85,7 +86,10 @@ export function chartGeometry(
   const rows = chartRows(model);
   const top = 14,
     bottom = 218,
-    left = Math.min(96, width * 0.28),
+    left =
+      model.layout === 'rows' && width >= 700
+        ? Math.min(260, width * 0.25)
+        : Math.min(96, width * 0.28),
     right = width - 18;
   const span = Math.max(1, model.period.to - model.period.from);
   // Bars sit in one slot per epoch, so every bar-chart position (bar centre,
@@ -138,9 +142,9 @@ export function chartGeometry(
       if (stacked) numbers.push(total);
     }
   }
-  const average = numbers.length
-    ? numbers.reduce((a, b) => a + b, 0) / numbers.length
-    : 0;
+  const average =
+    model.referenceValue ??
+    (numbers.length ? numbers.reduce((a, b) => a + b, 0) / numbers.length : 0);
   const zero =
     stacked ||
     model.startAtZero ||
