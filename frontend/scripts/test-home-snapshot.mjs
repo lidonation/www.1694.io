@@ -5,6 +5,7 @@ import { once } from 'node:events';
 import {
   cpSync,
   mkdtempSync,
+  readdirSync,
   rmSync,
   readFileSync,
   writeFileSync,
@@ -17,6 +18,9 @@ import { homeActivityFixture } from '../src/tests/fixtures/homeActivity.ts';
 const require = createRequire(import.meta.url);
 const { JSDOM } = require('jsdom');
 const temp = mkdtempSync(join(tmpdir(), 'home-snapshot-'));
+const useRuntimeEnv = process.env.HOME_SNAPSHOT_RUNTIME_ENV === '1';
+const apiUrl = 'http://127.0.0.1:19460/api';
+const apiPlaceholder = '__NEXT_PUBLIC_BASE_URL_API__';
 const children = [];
 const requests = [];
 let mode = 'fresh';
@@ -75,24 +79,46 @@ async function ready(url) {
   }
   throw new Error(`Not ready: ${url}`);
 }
+// Runtime mode proves startup configuration only if the build kept the token.
+function hasApiPlaceholder(dir) {
+  return readdirSync(dir, { recursive: true, withFileTypes: true }).some(
+    (entry) =>
+      entry.isFile() &&
+      readFileSync(join(entry.parentPath, entry.name), 'utf8').includes(
+        apiPlaceholder,
+      ),
+  );
+}
 function start(root, port) {
-  cpSync(join(root, 'public'), join(root, '.next/standalone/public'), {
+  const standalone = join(temp, String(port));
+  cpSync(join(root, '.next/standalone'), standalone, {
+    recursive: true,
+    verbatimSymlinks: true,
+  });
+  cpSync(join(root, 'public'), join(standalone, 'public'), { recursive: true });
+  cpSync(join(root, '.next/static'), join(standalone, '.next/static'), {
     recursive: true,
   });
-  cpSync(
-    join(root, '.next/static'),
-    join(root, '.next/standalone/.next/static'),
-    { recursive: true },
-  );
+  if (useRuntimeEnv)
+    assert.ok(
+      hasApiPlaceholder(join(standalone, '.next/server')),
+      `${root} was not built with NEXT_PUBLIC_BASE_URL_API=${apiPlaceholder}`,
+    );
+  const server = join(standalone, 'server.js');
+  // The image runs the entrypoint through its /bin/sh shebang, not bash.
   const child = spawn(
-    process.execPath,
-    [join(root, '.next/standalone/server.js')],
+    useRuntimeEnv ? 'sh' : process.execPath,
+    useRuntimeEnv
+      ? [join(root, 'scripts/entrypoint.sh'), process.execPath, server]
+      : [server],
     {
+      cwd: standalone,
       env: {
         ...process.env,
+        APP_ROOT: join(standalone, '.next'),
         HOSTNAME: '127.0.0.1',
         PORT: String(port),
-        NEXT_PUBLIC_BASE_URL_API: 'http://127.0.0.1:19460/api',
+        NEXT_PUBLIC_BASE_URL_API: apiUrl,
       },
       stdio: ['ignore', 'ignore', 'inherit'],
     },
@@ -212,7 +238,11 @@ try {
       assert.match(doc.body.textContent, /We could not load recent activity/);
       assert.doesNotMatch(text, /Loading governance outlook|₳\s*0\.00/);
     } else {
-      assert.match(text, /812 \/ 1,204/);
+      assert.match(
+        text,
+        /812 \/ 1,204/,
+        `Expected figures in the ${fixture} response before hydration`,
+      );
       assert.ok(outlook.querySelector('time[datetime]'));
       assert.equal(doc.querySelectorAll('[data-entry-id]').length, 7);
       assert.ok(doc.querySelector('a[href="/en/dreps/drep1alice"]'));
@@ -227,6 +257,7 @@ try {
         );
       }
     }
+    assert.match(response.headers.get('cache-control') ?? '', /\bno-store\b/);
     records.push({ fixture, rawHTML: 'passed' });
     dom.window.close();
   }
@@ -295,6 +326,7 @@ try {
   const result = {
     conditions:
       'Production builds with warm servers; headless Chrome; fresh browser HTTP cache per navigation; localhost API with 150ms delay per public request; 3 alternating navigations per build; no CPU/network throttling; not field CWV.',
+    apiConfiguration: useRuntimeEnv ? 'container-entrypoint' : 'build-time',
     records,
     hydration: 'passed',
     credentialIsolation: 'passed',

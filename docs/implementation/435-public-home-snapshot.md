@@ -50,6 +50,23 @@ seeded 418.1ms (275.6–443.6). Median TTFB: baseline 51.0ms, seeded 44.0ms; Nex
 streams shell bytes before the figures, so TTFB alone is not the useful-content
 metric. These are local lab observations, not field CWV or production guarantees.
 
+## Runtime-configured release images
+
+The Preview image is built with a placeholder for its public API URL. Before
+this follow-up, the Home route was prerendered with that invalid URL and saved
+both unavailable panels, even though client fetches succeeded after startup.
+Home now waits for a request before starting the two public reads. The API
+paths, allowlists, timeouts and hydration keys are unchanged.
+
+The production Home fixture supports the release entrypoint path documented
+in the frontend README. With a placeholder build and a healthy API supplied
+only at startup, the prior build failed the fresh raw-HTML check; the fixed
+build passed fresh, partial, stale and outage HTML, no-store response policy,
+credential isolation, and browser refresh without a duplicate metrics fetch.
+After Preview deploys the follow-up, read `/en` without executing JavaScript
+and confirm both public snapshots appear when their APIs are healthy. Client
+recovery or a local fixture pass alone does not satisfy that deployed check.
+
 ## Baseline limitations and rollout
 
 - Backend/queue formatting, lint, types and builds pass (existing lint warnings).

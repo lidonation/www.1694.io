@@ -58,7 +58,9 @@
     "test:action-locales-browser": "node scripts/test-action-locales-browser.mjs",
     "test:pulse-delegations-browser": "PULSE_BROWSER_SPEC=cypress/dev/pulseDelegations.cy.ts node scripts/test-pulse-browser.mjs",
     "test:pulse-locales-browser": "PULSE_BROWSER_SPEC=cypress/e2e/Locales/pulse.cy.ts node scripts/test-pulse-browser.mjs",
-    "test:proposal-locales-browser": "node scripts/test-proposal-locales-browser.mjs"
+    "test:proposal-locales-browser": "node scripts/test-proposal-locales-browser.mjs",
+    "test:pulse-acceptance": "PULSE_BROWSER_SPEC=cypress/e2e/Pulse/acceptance.cy.ts node scripts/test-pulse-browser.mjs",
+    "test:pulse-live": "cypress run --config-file cypress.live.config.ts"
   },
   "dependencies": {
     "@emotion/cache": "11.14.0",

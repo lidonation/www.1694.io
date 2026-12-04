@@ -1,6 +1,9 @@
 # Project Roadmap
 
 - **Budget proposals verification (#390, incomplete acceptance)**: Proposals and ProposalDetail browser specs repaired for the production browser job, axe on every Phase 10 component, and a read-only deployed-build check. Preview `3210f3f5`, signed out: 13 of 15 checks pass; the on-chain proposal page (#563) and returned to treasury (#567) fail. Poll, comments, withdrawn responses, GovTool, screen readers, zoom and mainnet not tested; Preview's proposal service is down (#565). See [verification record](implementation/390-budget-proposals-verification.md).
+- **Delegation Analytics (#493)**: Five cards and four key figures, one validated history read, three-part staked ada, paired change charts/tables, response-ordered size bands and the shared delegator chart implemented for review. Local fixture checks only; native Penpot parity, translations and live-chain/native screen-reader acceptance remain explicit limits. No deployment. See [consumer contract](implementation/493-delegation-analytics.md).
+
+- **Entity public-record storage (#496)**: Constrained identities, immutable canonical/redirect slug namespace, sourced details, action/proposal/group/DRep pairs and append-only Records implemented for review; four canonical identities and 84 researched action ties loaded transactionally. Claim/link writers will maintain the status projections in their own tickets. No public API or deployment. See [storage contract](implementation/496-entities.md).
 
 - **Dingo API coverage (#559, incomplete experiment)**: Isolated provider inventory, synthetic contract fixtures and exact same-point stake comparison CLI prepared. Live Dingo API parity, epoch-boundary balances, known-action lifecycle/metadata and authoritative historical semantics remain unverified. Existing providers unchanged; no deployment or real submission. See [coverage contract](specs/559-dingo-api-coverage.md).
 
@@ -306,3 +309,7 @@ Pulse five-language drafts and local locale checks implemented for review on `re
 ### Analytics Penpot library (#488)
 
 Native assets and relinking are implemented in [Draft MR !855](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/merge_requests/855): 26 shared variants plus mirror, 125 headers, 15,733 series references, six pixel-identical native comparisons. 665 of those references are translucent band/area fills bound to opaque data styles, which Penpot's colour sync would make solid; they must be unbound in Penpot before merge. Full-file native validation remains blocked; no application code or deployment. See [the authoring contract](specs/ui-ux/488-analytics-library-contract.md).
+
+### Pulse build acceptance (#553)
+
+Verification in progress, not accepted. [The acceptance ledger](implementation/553-pulse-acceptance.md) separates 11 passing fixture journeys from read-only live results: Preview epoch identity and no-script shared positions fail; paused polling also continues in a foreground browser. Mainnet Pulse returns 404. Safari, real assistive technology, db-sync, epoch-boundary/arrival timing, exact-board comparison and physical-phone performance remain open. No deployment or behavior change.

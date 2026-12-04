@@ -35,12 +35,14 @@ describe('Analytics frame', () => {
       'Analytics',
     );
     cy.assertHeadingHierarchy();
-    for (const tab of ['dreps', 'governance-actions', 'voting-bodies']) {
+    for (const tab of [
+      'dreps',
+      'governance-actions',
+      'voting-bodies',
+      'delegation',
+    ]) {
       cy.request(`${analytics}/${tab}`).its('status').should('eq', 200);
     }
-    cy.request({ url: `${analytics}/delegation`, failOnStatusCode: false })
-      .its('status')
-      .should('eq', 404);
   });
 
   it('serves the frame and its breadcrumb in all six locales', () => {

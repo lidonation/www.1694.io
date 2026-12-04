@@ -603,20 +603,28 @@ when that independent source is unavailable. This is not deployed-host validatio
 ### Public home snapshot (#435)
 
 Home loads the existing public metrics and seven-item activity page concurrently
-on the server. Both requests use `no-store`, a five-second timeout, an allowlisted
+at request time. It skips build-time prerendering because the release image
+receives the API URL at container startup. Both requests use `no-store`, a
+five-second timeout, an allowlisted
 response and no forwarded visitor credentials. The existing query keys hydrate
 inside one boundary. Metrics stay query-fresh for the backend's 60-second cache
 window; Check again/Try again still refresh explicitly. A failed refresh retains
 the last successful figures with error/stale treatment, not invented zeroes.
 Server failures render existing unavailable panels while client recovery runs.
 
-Production fixture verification (build with this API URL, or use the same ports
-when adapting the fixture):
+Production fixture verification using the container entrypoint (on macOS,
+put GNU `sed` on `PATH` so it accepts the same `-i` syntax as the image):
 
 ```sh
-NEXT_PUBLIC_BASE_URL_API=http://127.0.0.1:19460/api NEXT_PUBLIC_NETWORK_ID=0 pnpm build
-CHROME_BIN=/path/to/chrome pnpm test:home-snapshot-browser
+NEXT_PUBLIC_BASE_URL_API=__NEXT_PUBLIC_BASE_URL_API__ NEXT_PUBLIC_NETWORK_ID=0 pnpm build
+HOME_SNAPSHOT_RUNTIME_ENV=1 CHROME_BIN=/path/to/chrome pnpm test:home-snapshot-browser
 ```
+
+The harness refuses a build without the placeholder, runs the entrypoint under
+`sh` on a temporary copy of the standalone build and injects the fixture URL at
+startup. For a build-time API URL instead, build with
+`NEXT_PUBLIC_BASE_URL_API=http://127.0.0.1:19460/api` and omit
+`HOME_SNAPSHOT_RUNTIME_ENV`.
 
 The fixture checks anonymous script-stripped HTML, fresh/partial/stale/down
 states, public-only hydration data, credential isolation and real-browser refresh.
@@ -877,3 +885,7 @@ Passing tests and draft translations are not approval or a deployment.
 ### Pulse small-delegation bundles (#550)
 
 `CHROME_BIN=/path/to/chrome pnpm test:pulse-delegations-browser` runs native keyboard and 375/1280 px fixture journeys. `pnpm test:pulse-browser` includes the feed, filters and bundles. Member pages load on opening and retain the canonical DRep filter. An open list is frozen across live summary updates and refreshes on reopening. See [the implementation contract](../docs/implementation/550-pulse-small-delegations.md) for verification and remaining acceptance.
+
+### Pulse build acceptance (#553)
+
+`pnpm test:pulse-acceptance` runs the fixture acceptance journeys (whole-page axe states, twenty-page return, Pause and outage recovery) against the disposable Pulse API; CI also runs that spec. `PULSE_BASE_URL=… PULSE_API_URL=… PULSE_NETWORK=preview|mainnet pnpm test:pulse-live` is a separate, opt-in, read-only check of a deployed build and never runs in CI. See [the acceptance ledger](../docs/implementation/553-pulse-acceptance.md).
