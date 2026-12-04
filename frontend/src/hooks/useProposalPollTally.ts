@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import axiosInstance from '@/services/axiosInstance';
 import { isAxiosError } from 'axios';
 import { z } from 'zod';
+import { QUERY_KEYS } from '@/constants/queryKeys';
 const amount = z
   .string()
   .regex(/^\d+(\.\d+)?$/)
@@ -52,7 +53,7 @@ export const isNoPollError = (error: unknown) =>
   isAxiosError(error) && error.response?.status === 404;
 export const useProposalPollTally = (proposalId: string | undefined) =>
   useQuery({
-    queryKey: ['proposalPollTally', proposalId],
+    queryKey: [QUERY_KEYS.proposalPollTally, proposalId],
     queryFn: async ({ signal }) => {
       const result = proposalPollTallySchema.parse(
         (
