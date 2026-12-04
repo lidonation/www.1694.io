@@ -65,7 +65,8 @@ export function ConnectedProposalCard({
     };
     if (knownDrep && !result.isFetching) {
       poll.ownResponse = null;
-      if (own) poll.ownResponse = own.vote_result ? 'yes' : 'no';
+      if (own && !own.withdrawn)
+        poll.ownResponse = own.vote_result ? 'yes' : 'no';
     }
   } else if (enabled && proposal.poll) {
     const unavailable = result.isError;

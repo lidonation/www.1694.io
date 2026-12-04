@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { useLocale } from 'next-intl';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { RadioGroup } from '@/components/ui/RadioGroup';
@@ -19,6 +20,8 @@ export interface PollResponseProps {
   closed?: boolean;
   resultHref: string;
   onPublish: (choice: boolean) => Promise<void>;
+  onChange?: (choice: boolean) => Promise<void>;
+  onWithdraw?: () => Promise<void>;
   onGovtoolSignIn: (
     progress: (step: PollSigningProgress) => void,
     signal: AbortSignal,
@@ -34,15 +37,26 @@ export function PollResponse({
   closed = false,
   resultHref,
   onPublish,
+  onChange,
+  onWithdraw,
   onGovtoolSignIn,
   onSignIn,
   onRetry,
 }: PollResponseProps) {
   const t = usePollResponseTranslations();
-  const [choice, setChoice] = useState<string>('');
+  const locale = useLocale();
+  const [choice, setChoice] = useState('');
   const [state, setState] = useState<PollDialogState | null>(null);
+  const [operation, setOperation] = useState<'new' | 'change' | 'withdraw'>(
+    'new',
+  );
+  const [changing, setChanging] = useState(false);
   const [step, setStep] = useState<PollSigningProgress>('stake');
   const [published, setPublished] = useState<boolean | null>(null);
+  const [reviewedChoice, setReviewedChoice] = useState<boolean | null>(null);
+  const [earlier, setEarlier] = useState<boolean | null>(null);
+  const [changedAt, setChangedAt] = useState<string | null>(null);
+  const [withdrawn, setWithdrawn] = useState(false);
   const [closedObserved, setClosedObserved] = useState(false);
   const [uncertain, setUncertain] = useState(false);
   const [updated, setUpdated] = useState(false);
@@ -50,27 +64,75 @@ export function PollResponse({
   const attempt = useRef<AbortController | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const trigger = useRef<HTMLElement | null>(null);
+  const responseRevision = e?.response
+    ? `${e.response.id}:${e.response.vote_result}:${!!e.response.withdrawn}`
+    : '';
+  const [observedResponse, setObservedResponse] = useState(responseRevision);
+  if (observedResponse !== responseRevision) {
+    setObservedResponse(responseRevision);
+    setPublished(null);
+    setWithdrawn(false);
+    setEarlier(null);
+    setChangedAt(null);
+  }
   const isClosed = closed || closedObserved || e?.reason === 'poll_closed';
-  const network = e?.network ?? null;
+  const verified = !!e?.drepId && !!e.pollId && !!e.network && !isClosed;
+  const own =
+    withdrawn || e?.response?.withdrawn
+      ? null
+      : (published ?? e?.response?.vote_result);
+  const hasOwn = own !== null && own !== undefined;
   const canRespond =
-    !!e?.canRespond &&
-    e.reason === null &&
-    !!e.drepId &&
-    !!e.pollId &&
-    !!network &&
-    !isClosed;
-  const own = e?.response?.vote_result ?? published;
+    !!e?.canRespond && e.reason === null && verified && !hasOwn;
+  const canChange =
+    !!e?.canChange &&
+    verified &&
+    hasOwn &&
+    !!onChange &&
+    ['already_responded', null].includes(e.reason);
+  const canWithdraw =
+    !!e?.canWithdraw &&
+    verified &&
+    hasOwn &&
+    !!onWithdraw &&
+    ['already_responded', null].includes(e.reason);
+  const canAct =
+    operation === 'change'
+      ? canChange
+      : operation === 'withdraw'
+        ? canWithdraw
+        : canRespond;
+  const pending = state === 'publishing' || state === 'withdrawing';
+  const mutation = operation !== 'new';
+  const label = (value: boolean | null | undefined) =>
+    value === undefined || value === null
+      ? t('unknown')
+      : t(value ? 'yesShort' : 'noShort');
+  const date = (value: string | null | undefined) => {
+    const parsed = value ? new Date(value) : null;
+    return parsed && Number.isFinite(parsed.getTime())
+      ? new Intl.DateTimeFormat(locale, { dateStyle: 'long' }).format(parsed)
+      : t('dateUnknown');
+  };
+  const responseLabel =
+    operation === 'withdraw'
+      ? label(own)
+      : choice
+        ? label(choice === 'yes')
+        : t('unknown');
   let displayState = state;
-  if (state && isClosed && !['published', 'publishing'].includes(state))
+  if (
+    state &&
+    isClosed &&
+    !['published', 'withdrawn', 'publishing', 'withdrawing'].includes(state)
+  )
     displayState = 'closed';
-  else if (state === 'review' && !canRespond)
+  else if ((state === 'review' || state === 'withdraw') && !canAct)
     displayState = e?.reason === 'govtool_sign_in_needed' ? 'ended' : null;
-  let responseLabel = t('unknown');
-  if (choice === 'yes') responseLabel = t('yesShort');
-  else if (choice === 'no') responseLabel = t('noShort');
   useEffect(() => () => attempt.current?.abort(), []);
+
   const close = () => {
-    if (inFlight.current && state === 'publishing') return;
+    if (inFlight.current && pending) return;
     if (state === 'waiting') {
       attempt.current?.abort();
       inFlight.current = false;
@@ -86,22 +148,47 @@ export function PollResponse({
     setUpdated(false);
     setState(next);
   };
-  const publish = async () => {
-    if (inFlight.current || !canRespond || !choice || state !== 'review')
+  const send = async () => {
+    if (
+      inFlight.current ||
+      !canAct ||
+      (state !== 'review' && state !== 'withdraw') ||
+      (operation !== 'withdraw' &&
+        (!choice ||
+          (operation === 'change' && choice === (own ? 'yes' : 'no'))))
+    )
       return;
     inFlight.current = true;
-    setState('publishing');
+    setState(operation === 'withdraw' ? 'withdrawing' : 'publishing');
     try {
-      await onPublish(choice === 'yes');
-      setPublished(choice === 'yes');
-      setState('published');
+      if (operation === 'withdraw') {
+        await onWithdraw!();
+        setPublished(null);
+        setEarlier(null);
+        setReviewedChoice(null);
+        setChangedAt(null);
+        setChoice('');
+        setChanging(false);
+        setWithdrawn(true);
+        setState('withdrawn');
+      } else {
+        if (operation === 'change') {
+          await onChange!(choice === 'yes');
+          setEarlier(own ?? null);
+          setChangedAt(new Date().toISOString());
+        } else await onPublish(choice === 'yes');
+        setPublished(choice === 'yes');
+        setWithdrawn(false);
+        setChanging(false);
+        setState('published');
+      }
     } catch (error) {
       const outcome =
         error instanceof PollResponseError ? error.outcome : 'uncertain';
       if (outcome === 'closed') setClosedObserved(true);
       if (outcome === 'changed') {
         setUpdated(true);
-        setState('review');
+        setState(operation === 'withdraw' ? 'withdraw' : 'review');
       } else {
         setUncertain(outcome === 'uncertain');
         setState(outcome === 'uncertain' ? 'not-published' : outcome);
@@ -122,7 +209,10 @@ export function PollResponse({
       await onGovtoolSignIn((next) => {
         if (!controller.signal.aborted) setStep(next);
       }, controller.signal);
-      if (!controller.signal.aborted) setState(choice ? 'review' : null);
+      if (!controller.signal.aborted)
+        setState(
+          operation === 'withdraw' ? 'withdraw' : choice ? 'review' : null,
+        );
     } catch (error) {
       if (!controller.signal.aborted)
         setState(
@@ -134,6 +224,22 @@ export function PollResponse({
       if (attempt.current === controller) inFlight.current = false;
     }
   };
+  const identity = () => (
+    <dl>
+      <dt className="type-label">{t('respondingAs')}</dt>
+      <dd className="font-mono wrap-anywhere">
+        {e?.drepName || t('unknown')} · {e?.drepId ?? t('unknown')}
+      </dd>
+      <dt className="type-label">{t('power')}</dt>
+      <dd>
+        {e?.votingPowerAda ? (
+          <AdaAmount value={e.votingPowerAda} context="signing" />
+        ) : (
+          t('unknown')
+        )}
+      </dd>
+    </dl>
+  );
   const summary = () => (
     <dl className="space-y-space-3 min-w-0 wrap-anywhere">
       {[
@@ -146,9 +252,20 @@ export function PollResponse({
         ],
         [t('destination'), e?.publishedTo ?? t('unknown')],
         [t('network'), e?.network ?? t('unknown')],
-      ].map(([label, value]) => (
-        <div key={label} className="gap-space-1 flex flex-col">
-          <dt className="type-label text-text-secondary">{label}</dt>
+        ...(operation === 'change'
+          ? [
+              [
+                t('replaces'),
+                t('replacesValue', {
+                  response: label(displayState === 'published' ? earlier : own),
+                  date: date(e?.response?.createdAt),
+                }),
+              ],
+            ]
+          : []),
+      ].map(([name, value]) => (
+        <div key={name} className="gap-space-1 flex flex-col">
+          <dt className="type-label text-text-secondary">{name}</dt>
           <dd className="type-body-small">{value}</dd>
         </div>
       ))}
@@ -166,48 +283,122 @@ export function PollResponse({
   );
   let card;
   if (loading) card = <p role="status">{t('loading')}</p>;
-  else if (own !== null && own !== undefined)
+  else if ((changing && canChange) || canRespond)
     card = (
       <>
-        <p className="type-title-sm">{own ? t('yesShort') : t('noShort')}</p>
-        <p>{t(isClosed ? 'closedResponse' : 'openResponse')}</p>
-        <Button href={resultHref} variant="text">
-          {t(isClosed ? 'finalResult' : 'result')}
-        </Button>
-      </>
-    );
-  else if (canRespond)
-    card = (
-      <>
+        {changing ? (
+          <p>{t('currentChoice', { response: label(own) })}</p>
+        ) : null}
         <RadioGroup
           label={t('question')}
           name="poll-response"
           value={choice}
           onValueChange={setChoice}
           options={[
-            { value: 'yes', label: t('yes') },
-            { value: 'no', label: t('no') },
+            {
+              value: 'yes',
+              label:
+                t('yes') +
+                (changing && own === true ? ` · ${t('currentResponse')}` : ''),
+            },
+            {
+              value: 'no',
+              label:
+                t('no') +
+                (changing && own === false ? ` · ${t('currentResponse')}` : ''),
+            },
           ]}
         />
         <p>
-          {t('public', { destination: e.publishedTo, network: network ?? '' })}
+          {t('public', {
+            destination: e!.publishedTo,
+            network: e!.network ?? '',
+          })}
         </p>
-        <dl>
-          <dt className="type-label">{t('respondingAs')}</dt>
-          <dd className="font-mono wrap-anywhere">
-            {e.drepName || t('unknown')} · {e.drepId}
-          </dd>
-          <dt className="type-label">{t('power')}</dt>
-          <dd>
-            {e.votingPowerAda ? (
-              <AdaAmount value={e.votingPowerAda} context="signing" />
-            ) : (
-              t('unknown')
-            )}
-          </dd>
-        </dl>
-        <Button disabled={!choice} onClick={(event) => open('review', event)}>
-          {t('reviewButton')}
+        {identity()}
+        <Button
+          disabled={!choice || (changing && choice === (own ? 'yes' : 'no'))}
+          onClick={(event) => {
+            setOperation(changing ? 'change' : 'new');
+            open('review', event);
+          }}
+        >
+          {t(changing ? 'changeReviewButton' : 'reviewButton')}
+        </Button>
+        {changing ? (
+          <Button
+            variant="text"
+            onClick={() => {
+              setChanging(false);
+              setChoice('');
+            }}
+          >
+            {t('cancel')}
+          </Button>
+        ) : null}
+      </>
+    );
+  else if (hasOwn)
+    card = (
+      <>
+        <p className="type-title-sm">
+          {t('responded', { response: label(own) })}
+        </p>
+        <p>
+          {t('respondedAs', {
+            name: e?.drepName || t('unknown'),
+            id: e?.drepId ?? t('unknown'),
+          })}
+        </p>
+        <p>
+          {earlier !== null
+            ? t('changedOn', {
+                date: date(e?.response?.updatedAt ?? changedAt),
+                earlier: label(earlier),
+              })
+            : t('publishedAt', { date: date(e?.response?.createdAt) })}
+        </p>
+        <p>
+          {t(
+            isClosed
+              ? 'closedResponse'
+              : canChange && canWithdraw
+                ? 'openControls'
+                : 'openCounts',
+          )}
+        </p>
+        {!isClosed && !canChange ? <p>{t('changeUnavailable')}</p> : null}
+        {!isClosed && !canWithdraw ? <p>{t('withdrawUnavailable')}</p> : null}
+        {canChange ? (
+          <Button
+            variant="secondary"
+            onClick={() => {
+              setOperation('change');
+              setReviewedChoice(own ?? null);
+              setChanging(true);
+              setChoice(own ? 'yes' : 'no');
+            }}
+          >
+            {t('changeButton')}
+          </Button>
+        ) : null}
+        {canWithdraw ? (
+          <Button
+            variant="text"
+            onClick={(event) => {
+              setOperation('withdraw');
+              setReviewedChoice(own ?? null);
+              open('withdraw', event);
+            }}
+          >
+            {t('withdrawButton')}
+          </Button>
+        ) : null}
+        {e?.reason === 'govtool_sign_in_needed' && !isClosed ? (
+          <Button onClick={signIn}>{t('govtoolSignIn')}</Button>
+        ) : null}
+        <Button href={resultHref} variant="text">
+          {t(isClosed ? 'finalResult' : 'result')}
         </Button>
       </>
     );
@@ -238,6 +429,16 @@ export function PollResponse({
         ) : null}
       </>
     );
+  const title =
+    displayState === 'review' && operation === 'change'
+      ? t('changeReview')
+      : displayState === 'published' && operation === 'change'
+        ? t('changePublished')
+        : displayState === 'not-published' && mutation
+          ? t(operation === 'withdraw' ? 'withdrawRefused' : 'changeRefused')
+          : displayState
+            ? t(displayState)
+            : t('review');
   return (
     <section
       className="bg-surface-raised border-border-subtle rounded-large p-space-5 space-y-space-4 min-w-0 border"
@@ -249,21 +450,28 @@ export function PollResponse({
         id="poll-response-title"
         className="type-title-sm"
       >
-        {t(own !== null && own !== undefined ? 'yourResponse' : 'title')}
+        {t(
+          changing && canChange
+            ? 'changeTitle'
+            : hasOwn
+              ? 'yourResponse'
+              : 'title',
+        )}
       </h2>
+      {withdrawn ? <p role="status">{t('withdrawnCard')}</p> : null}
       <div className="type-body-small space-y-space-4 min-w-0 wrap-anywhere">
         {card}
       </div>
       <Modal
         open={!!displayState}
-        title={displayState ? t(displayState) : t('review')}
+        title={title}
         size="wallet"
         focusTitle
         finalFocus={() =>
           trigger.current?.isConnected ? trigger.current : heading.current
         }
-        dismissible={displayState !== 'publishing'}
-        hideCloseButton={displayState === 'publishing'}
+        dismissible={!pending}
+        hideCloseButton={pending}
         onOpenChange={(next) => {
           if (!next) close();
         }}
@@ -271,11 +479,33 @@ export function PollResponse({
           <>
             {displayState === 'review' ? (
               <>
-                <Button disabled={!canRespond || !choice} onClick={publish}>
-                  {t('publishButton')}
+                <Button
+                  data-agent-confirm={t(
+                    operation === 'change' ? 'changePublish' : 'publishButton',
+                  )}
+                  disabled={!canAct || !choice}
+                  onClick={send}
+                >
+                  {t(
+                    operation === 'change' ? 'changePublish' : 'publishButton',
+                  )}
                 </Button>
                 <Button variant="text" onClick={close}>
                   {t('back')}
+                </Button>
+              </>
+            ) : null}
+            {displayState === 'withdraw' ? (
+              <>
+                <Button
+                  data-agent-confirm={t('withdrawConfirm')}
+                  onClick={send}
+                  disabled={!canWithdraw}
+                >
+                  {t('withdrawConfirm')}
+                </Button>
+                <Button variant="text" onClick={close}>
+                  {t('keepResponse')}
                 </Button>
               </>
             ) : null}
@@ -293,7 +523,17 @@ export function PollResponse({
             ) : null}
             {(displayState === 'not-published' && !uncertain) ||
             displayState === 'declined' ? (
-              <Button onClick={() => setState(canRespond ? 'review' : 'ended')}>
+              <Button
+                onClick={() =>
+                  setState(
+                    canAct
+                      ? operation === 'withdraw'
+                        ? 'withdraw'
+                        : 'review'
+                      : 'ended',
+                  )
+                }
+              >
                 {t('tryAgain')}
               </Button>
             ) : null}
@@ -301,7 +541,13 @@ export function PollResponse({
               <Button onClick={signIn}>{t('govtoolSignIn')}</Button>
             ) : null}
             {displayState &&
-            !['review', 'waiting', 'publishing'].includes(displayState) ? (
+            ![
+              'review',
+              'withdraw',
+              'waiting',
+              'publishing',
+              'withdrawing',
+            ].includes(displayState) ? (
               <Button onClick={close} variant="text">
                 {t('close')}
               </Button>
@@ -310,15 +556,31 @@ export function PollResponse({
         }
       >
         <div className="space-y-space-4 pb-space-2 wrap-anywhere">
-          {displayState === 'review' ||
-          displayState === 'publishing' ||
-          displayState === 'published'
+          {[
+            'review',
+            'publishing',
+            'published',
+            'withdraw',
+            'withdrawing',
+          ].includes(displayState ?? '')
             ? summary()
             : null}
-          {updated && displayState === 'review' ? (
+          {updated &&
+          (displayState === 'review' || displayState === 'withdraw') ? (
             <p role="status">{t('reviewUpdated')}</p>
           ) : null}
-          {displayState === 'review' ? <p>{t('notice')}</p> : null}
+          {displayState === 'review' ? (
+            <>
+              {operation === 'change' ? <p>{t('changeNotice')}</p> : null}
+              <p>{t('notice')}</p>
+            </>
+          ) : null}
+          {displayState === 'withdraw' ? (
+            <>
+              <p>{t('withdrawNotice')}</p>
+              <p>{t('signedMessage')}</p>
+            </>
+          ) : null}
           {displayState === 'waiting' ? (
             <>
               <p>{t('waitingNotice')}</p>
@@ -332,24 +594,74 @@ export function PollResponse({
               </ol>
             </>
           ) : null}
-          {displayState === 'publishing' ? (
-            <p role="status">{t('publishingNotice')}</p>
+          {pending ? (
+            <p role="status">
+              {t(
+                displayState === 'withdrawing'
+                  ? 'withdrawingNotice'
+                  : 'publishingNotice',
+              )}
+            </p>
           ) : null}
           {displayState === 'published' ? (
             <p>
-              {t('publishedNotice', {
-                destination: e?.publishedTo ?? t('unknown'),
-              })}
+              {operation === 'change'
+                ? t('changePublishedNotice', {
+                    response: responseLabel,
+                    earlier: label(earlier),
+                  })
+                : t('publishedNotice', {
+                    destination: e?.publishedTo ?? t('unknown'),
+                  })}
             </p>
           ) : null}
+          {displayState === 'withdrawn' ? <p>{t('withdrawnNotice')}</p> : null}
           {displayState === 'not-published' ? (
             <p role="alert">
-              {t(uncertain ? 'uncertainNotice' : 'refusedNotice')}
+              {uncertain
+                ? t(mutation ? 'mutationUncertain' : 'uncertainNotice')
+                : t(
+                    operation === 'change'
+                      ? 'changeRefusedNotice'
+                      : operation === 'withdraw'
+                        ? 'withdrawRefusedNotice'
+                        : 'refusedNotice',
+                  )}
             </p>
           ) : null}
-          {displayState === 'declined' ? <p>{t('declinedNotice')}</p> : null}
+          {displayState === 'declined' ? (
+            <p>
+              {t(
+                operation === 'change'
+                  ? 'changeDeclinedNotice'
+                  : operation === 'withdraw'
+                    ? 'withdrawDeclinedNotice'
+                    : 'declinedNotice',
+              )}
+            </p>
+          ) : null}
           {displayState === 'ended' ? <p>{t('endedNotice')}</p> : null}
-          {displayState === 'closed' ? <p>{t('closedNotice')}</p> : null}
+          {mutation &&
+          !uncertain &&
+          ['declined', 'not-published', 'ended'].includes(
+            displayState ?? '',
+          ) ? (
+            <p>
+              {t('earlierStands', { response: label(reviewedChoice ?? own) })}
+            </p>
+          ) : null}
+          {displayState === 'closed' ? (
+            <p>
+              {mutation
+                ? t(
+                    operation === 'withdraw'
+                      ? 'withdrawClosedNotice'
+                      : 'changeClosedNotice',
+                    { response: label(reviewedChoice ?? own) },
+                  )
+                : t('closedNotice')}
+            </p>
+          ) : null}
         </div>
       </Modal>
     </section>

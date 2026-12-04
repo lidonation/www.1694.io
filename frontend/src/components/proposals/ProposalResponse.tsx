@@ -9,6 +9,10 @@ import {
   pollEligibilityKey,
   usePollEligibility,
 } from '@/hooks/usePollEligibility';
+import {
+  changePollResponse,
+  withdrawPollResponse,
+} from '@/services/requests/changePollResponse';
 import { postProposalVote } from '@/services/requests/postProposalVote';
 import { supportsPoll } from '@/lib/proposalScope';
 import {
@@ -69,7 +73,10 @@ function CurrentProposalResponse({
     client.setQueryData(key, next);
     return next;
   };
-  const publish = async (choice: boolean) => {
+  const mutate = async (
+    operation: 'new' | 'change' | 'withdraw',
+    choice?: boolean,
+  ) => {
     current();
     const reviewed = query.data;
     let next: PollEligibility;
@@ -86,18 +93,33 @@ function CurrentProposalResponse({
     if (next.reason === 'govtool_sign_in_needed')
       throw new PollResponseError('ended');
     if (
-      !next.canRespond ||
+      !(operation === 'new'
+        ? next.canRespond
+        : operation === 'change'
+          ? next.canChange
+          : next.canWithdraw) ||
+      !(operation === 'new'
+        ? next.reason === null
+        : [null, 'already_responded'].includes(next.reason)) ||
       !next.drepId ||
       !next.pollId ||
       !reviewed ||
-      !samePollReview(reviewed, next)
+      !samePollReview(reviewed, next) ||
+      (operation !== 'new' &&
+        (!next.response ||
+          next.response.withdrawn ||
+          next.response.id !== reviewed.response?.id ||
+          next.response.vote_result !== reviewed.response?.vote_result))
     )
       throw new PollResponseError('changed');
     try {
-      await postProposalVote(id, {
-        bd_poll_id: next.pollId,
-        vote_result: choice,
-      });
+      if (operation === 'withdraw') await withdrawPollResponse(id);
+      else if (operation === 'change') await changePollResponse(id, choice!);
+      else
+        await postProposalVote(id, {
+          bd_poll_id: next.pollId,
+          vote_result: choice!,
+        });
       current();
     } catch (error) {
       current();
@@ -107,7 +129,17 @@ function CurrentProposalResponse({
       } catch {
         /* An unknown write result must not become a retryable refusal. */
       }
-      if (latest?.response?.vote_result === choice) return;
+      if (
+        latest &&
+        samePollReview(next, latest) &&
+        (operation === 'withdraw'
+          ? latest.reason === null &&
+            latest.canRespond &&
+            (!latest.response || latest.response.withdrawn)
+          : latest.response?.vote_result === choice &&
+            !latest.response.withdrawn)
+      )
+        return;
       if (latest?.reason === 'poll_closed')
         throw new PollResponseError('closed');
       if (isAxiosError(error)) {
@@ -122,6 +154,16 @@ function CurrentProposalResponse({
       throw new PollResponseError('uncertain');
     } finally {
       if (generation === sessionGeneration()) {
+        if (operation === 'withdraw') {
+          await client.cancelQueries({ queryKey: ['getUserProposalVoteKey'] });
+          client.removeQueries({ queryKey: ['getUserProposalVoteKey'] });
+          client.removeQueries({
+            queryKey: ['proposalPollEligibility', id],
+            type: 'inactive',
+          });
+          await client.resetQueries({ queryKey: ['proposalPollTally', id] });
+          await client.resetQueries({ queryKey: ['getActionProposalPollKey'] });
+        }
         await Promise.all(
           [
             'proposalPollTally',
@@ -145,7 +187,9 @@ function CurrentProposalResponse({
       resultHref="#decision"
       onRetry={() => query.refetch()}
       onSignIn={() => requestSignIn()}
-      onPublish={publish}
+      onPublish={(choice) => mutate('new', choice)}
+      onChange={(choice) => mutate('change', choice)}
+      onWithdraw={() => mutate('withdraw')}
       onGovtoolSignIn={async (progress, signal) => {
         if (!query.data) throw new PollResponseError('ended');
         current();
