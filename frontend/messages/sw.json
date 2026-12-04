@@ -933,6 +933,20 @@
     "imageSize": "Picha isizidi MB {max}",
     "invalidValue": "Kagua thamani hii"
   },
+  "profileVotingPowerHistory": {
+    "title": "Nguvu ya kupiga kura kwa kila enzi",
+    "definition": "Nguvu ya kupiga kura iliyorekodiwa kwa DRep huyu katika kila enzi iliyokamilika ya Preview, si kiasi kilichokabidhiwa sasa.",
+    "unit": "Nguvu ya kupiga kura kwa ada",
+    "source": "Picha za hali ya leja ya Preview",
+    "power": "Nguvu ya kupiga kura",
+    "showTable": "Onyesha jedwali la nguvu ya kupiga kura",
+    "showChart": "Onyesha chati ya nguvu ya kupiga kura",
+    "tableActive": "Nguvu ya kupiga kura inaonyeshwa kwenye jedwali.",
+    "chartActive": "Nguvu ya kupiga kura inaonyeshwa kwenye chati.",
+    "latest": "Rekodi ya karibuni zaidi: {amount} katika enzi {epoch}.",
+    "noSnapshots": "Hakuna picha za hali ya nguvu ya kupiga kura kwa kipindi hiki.",
+    "coverage": "Enzi 30 za mwisho zilizokamilika za Preview. Pengo linamaanisha hakuna rekodi ya enzi hiyo, si kwamba nguvu ya kupiga kura ilikuwa sifuri."
+  },
   "profilePublic": {
     "objectives": "Malengo",
     "motivations": "Misukumo",

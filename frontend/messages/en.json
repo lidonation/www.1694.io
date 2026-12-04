@@ -1409,6 +1409,20 @@
     "treasuryExplanationTitle": "What these amounts mean",
     "delegationExplanation": "Opens a confirmation. Nothing is signed until you approve in your wallet."
   },
+  "profileVotingPowerHistory": {
+    "title": "Voting power by epoch",
+    "definition": "The voting power recorded for this DRep in each completed Preview epoch, not the amount delegated right now.",
+    "unit": "Voting power in ada",
+    "source": "Preview ledger snapshots",
+    "power": "Voting power",
+    "showTable": "Show voting power table",
+    "showChart": "Show voting power chart",
+    "tableActive": "Voting power shown as a table.",
+    "chartActive": "Voting power shown as a chart.",
+    "latest": "Latest available observation: {amount} in epoch {epoch}.",
+    "noSnapshots": "No voting-power snapshots are available for this range.",
+    "coverage": "Last 30 completed Preview epochs. A gap means there is no recorded snapshot for that epoch; it does not mean zero voting power."
+  },
   "delegators": {
     "title": "Delegators",
     "address": "Stake address",

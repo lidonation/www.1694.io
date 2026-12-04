@@ -933,6 +933,20 @@
     "imageSize": "画像は最大 {max} MB です",
     "invalidValue": "この値を確認してください"
   },
+  "profileVotingPowerHistory": {
+    "title": "エポック別の投票力",
+    "definition": "完了した Preview の各エポックで記録されたこの DRep の投票力です。現在委任されている額ではありません。",
+    "unit": "ada 単位の投票力",
+    "source": "Preview 台帳のスナップショット",
+    "power": "投票力",
+    "showTable": "投票力を表で表示",
+    "showChart": "投票力をグラフで表示",
+    "tableActive": "投票力を表で表示しています。",
+    "chartActive": "投票力をグラフで表示しています。",
+    "latest": "最新の記録：エポック {epoch} で {amount}。",
+    "noSnapshots": "この期間の投票力のスナップショットはありません。",
+    "coverage": "完了した直近30回の Preview エポックです。空欄はそのエポックに記録がないことを示し、投票力がゼロであることを示すものではありません。"
+  },
   "profilePublic": {
     "objectives": "目標",
     "motivations": "動機",

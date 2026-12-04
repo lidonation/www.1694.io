@@ -6,6 +6,6 @@ import { BlockfrostService } from './blockfrost.service';
 @Module({
   imports: [HttpModule],
   providers: [BlockfrostService, RequestBudget],
-  exports: [BlockfrostService],
+  exports: [BlockfrostService, RequestBudget],
 })
 export class BlockfrostModule {}

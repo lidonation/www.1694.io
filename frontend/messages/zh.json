@@ -933,6 +933,20 @@
     "imageSize": "图片不得超过 {max} MB",
     "invalidValue": "请检查此值"
   },
+  "profileVotingPowerHistory": {
+    "title": "各纪元的投票权",
+    "definition": "此 DRep 在每个已结束的 Preview 纪元中记录的投票权，不代表当前委托金额。",
+    "unit": "投票权（ada）",
+    "source": "Preview 账本快照",
+    "power": "投票权",
+    "showTable": "显示投票权表格",
+    "showChart": "显示投票权图表",
+    "tableActive": "正在以表格显示投票权。",
+    "chartActive": "正在以图表显示投票权。",
+    "latest": "最新可用记录：第 {epoch} 纪元的投票权为 {amount}。",
+    "noSnapshots": "此范围内没有投票权快照。",
+    "coverage": "最近 30 个已结束的 Preview 纪元。空白意味着该纪元没有快照记录，并不表示投票权为零。"
+  },
   "profilePublic": {
     "objectives": "目标",
     "motivations": "动机",
