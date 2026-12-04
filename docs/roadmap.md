@@ -278,3 +278,7 @@ Cards remain #555; no deployment performed.
   reads, immutable closed-cycle comments, shared Markdown spec reconciliation,
   and #475/#390 release evidence. No purpose enabled or deployment performed.
   See [integration notes](implementation/388-proposal-comments.md).
+
+### Pulse small-delegation bundles (#550)
+
+Implemented for review on `release/2.0.0`: the shared Timeline bundle has a site-wide summary, lazy paged members, DRep-scoped retry, and live summary replacement without moving an open list. See [the implementation and verification notes](implementation/550-pulse-small-delegations.md). Native-language, screen-reader and Safari acceptance remain in #552/#553; no release is implied.

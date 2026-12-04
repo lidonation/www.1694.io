@@ -873,3 +873,7 @@ counted tab and mobile Voting body control in place on Preview, at both widths.
 Check the financial provenance words too. Record each reviewer's real name and
 actual review date on #425; all five language sign-offs are still pending.
 Passing tests and draft translations are not approval or a deployment.
+
+### Pulse small-delegation bundles (#550)
+
+`CHROME_BIN=/path/to/chrome pnpm test:pulse-delegations-browser` runs native keyboard and 375/1280 px fixture journeys. `pnpm test:pulse-browser` includes the feed, filters and bundles. Member pages load on opening and retain the canonical DRep filter. An open list is frozen across live summary updates and refreshes on reopening. See [the implementation contract](../docs/implementation/550-pulse-small-delegations.md) for verification and remaining acceptance.

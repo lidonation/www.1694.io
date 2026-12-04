@@ -18,6 +18,8 @@ changes.
 
 ### Added
 
+- Expand Pulse small-delegation days through the shared Timeline bundle, with DRep totals, paged members and stable live summary updates (#550).
+
 - Add Pulse activity filters with shared Timeline Show chips, action-type and DRep/action matching, shareable URLs, accessible reset behavior and mobile disclosure (#549).
 
 - Add server-authoritative DRep poll eligibility, response review and recoverable publication dialogs (#386).
