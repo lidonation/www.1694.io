@@ -7,8 +7,12 @@ import { RadioGroup } from '@/components/ui/RadioGroup';
 import { AdaAmount } from '@/components/formatting/Values';
 import {
   PollResponseError,
+  activeResponse,
+  allowsResponseMutation,
+  responsePublishedAt,
   type PollEligibility,
   type PollDialogState,
+  type PollOperation,
   type PollSigningProgress,
 } from '@/lib/pollResponse';
 import { usePollResponseTranslations } from './usePollResponseTranslations';
@@ -76,9 +80,7 @@ export function PollResponse({
   const locale = useLocale();
   const [choice, setChoice] = useState('');
   const [state, setState] = useState<PollDialogState | null>(null);
-  const [operation, setOperation] = useState<'new' | 'change' | 'withdraw'>(
-    'new',
-  );
+  const [operation, setOperation] = useState<PollOperation>('new');
   const [changing, setChanging] = useState(false);
   const [step, setStep] = useState<PollSigningProgress>('stake');
   const [published, setPublished] = useState<boolean | null>(null);
@@ -100,9 +102,7 @@ export function PollResponse({
   if (observedResponse !== responseRevision) {
     setObservedResponse(responseRevision);
     const acknowledgesPublication =
-      published !== null &&
-      e?.response?.vote_result === published &&
-      !e.response.withdrawn;
+      published !== null && activeResponse(e)?.vote_result === published;
     setPublished(null);
     setWithdrawn(false);
     if (!acknowledgesPublication) {
@@ -117,20 +117,15 @@ export function PollResponse({
       ? null
       : (published ?? e?.response?.vote_result);
   const hasOwn = own !== null && own !== undefined;
+  const ownChoice = own ? 'yes' : 'no';
+  const unchangedChoice = changing && choice === ownChoice;
+  const mutable = allowsResponseMutation(e?.reason ?? null);
   const canRespond =
     !!e?.canRespond && e.reason === null && verified && !hasOwn;
   const canChange =
-    !!e?.canChange &&
-    verified &&
-    hasOwn &&
-    !!onChange &&
-    ['already_responded', null].includes(e.reason);
+    !!e?.canChange && verified && hasOwn && !!onChange && mutable;
   const canWithdraw =
-    !!e?.canWithdraw &&
-    verified &&
-    hasOwn &&
-    !!onWithdraw &&
-    ['already_responded', null].includes(e.reason);
+    !!e?.canWithdraw && verified && hasOwn && !!onWithdraw && mutable;
   const canAct = { new: canRespond, change: canChange, withdraw: canWithdraw }[
     operation
   ];
@@ -167,7 +162,11 @@ export function PollResponse({
       attempt.current?.abort();
       inFlight.current = false;
       setState('declined');
-    } else setState(null);
+    } else {
+      setState(null);
+      // A dismissed dialog must not be resumed by a later, unrelated sign-in.
+      if (!changing) setOperation('new');
+    }
   };
   const open = (
     next: PollDialogState,
@@ -183,9 +182,7 @@ export function PollResponse({
       inFlight.current ||
       !canAct ||
       (state !== 'review' && state !== 'withdraw') ||
-      (operation !== 'withdraw' &&
-        (!choice ||
-          (operation === 'change' && choice === (own ? 'yes' : 'no'))))
+      (operation !== 'withdraw' && (!choice || unchangedChoice))
     )
       return;
     inFlight.current = true;
@@ -286,7 +283,7 @@ export function PollResponse({
                 t('replaces'),
                 t('replacesValue', {
                   response: label(displayState === 'published' ? earlier : own),
-                  date: date(e?.response?.createdAt),
+                  date: date(responsePublishedAt(e?.response ?? null)),
                 }),
               ],
             ]
@@ -348,7 +345,7 @@ export function PollResponse({
         </p>
         {identity()}
         <Button
-          disabled={!choice || (changing && choice === (own ? 'yes' : 'no'))}
+          disabled={!choice || unchangedChoice}
           onClick={(event) => {
             setOperation(changing ? 'change' : 'new');
             open('review', event);
@@ -387,7 +384,9 @@ export function PollResponse({
                 date: date(e?.response?.updatedAt ?? changedAt),
                 earlier: label(earlier),
               })
-            : t('publishedAt', { date: date(e?.response?.createdAt) })}
+            : t('publishedAt', {
+                date: date(responsePublishedAt(e?.response ?? null)),
+              })}
         </p>
         <p>{standingNotice}</p>
         {!isClosed && !canChange ? <p>{t('changeUnavailable')}</p> : null}
@@ -399,7 +398,7 @@ export function PollResponse({
               setOperation('change');
               setReviewedChoice(own ?? null);
               setChanging(true);
-              setChoice(own ? 'yes' : 'no');
+              setChoice(ownChoice);
             }}
           >
             {t('changeButton')}

@@ -38,7 +38,8 @@ tally/list preserves only the rows actually returned by the service; it already
 labels withdrawn rows and does not compute shares in the browser.
 
 Optional source `createdAt`/`updatedAt` strings are displayed in the reader's
-locale. The current eligibility producer does not supply these timestamps or
+locale. A change rewrites the response in place, so the standing choice and the
+"Replaces" row are dated by `updatedAt`, falling back to `createdAt`. The current eligibility producer does not supply these timestamps or
 previous-response history. Missing dates explicitly say "Date not published".
 A confirmed change records only the current screen's acknowledgement time and
 earlier choice; neither survives a reload. No publication date or historical row

@@ -349,3 +349,53 @@ test('a late server acknowledgement preserves the successful replacement receipt
     'It replaced your earlier response, Yes.',
   );
 });
+test('a kept response never reopens the withdrawal confirmation after a later GovTool sign-in', async () => {
+  const expired: PollEligibility = {
+    ...eligibility,
+    canChange: false,
+    canWithdraw: false,
+    reason: 'govtool_sign_in_needed',
+    response: null,
+  };
+  let view!: ReturnType<typeof renderUi>;
+  const show = (next: PollEligibility) =>
+    view.rerender(
+      <NextIntlClientProvider locale="en" messages={messages}>
+        <PollResponse {...p} eligibility={next} />
+      </NextIntlClientProvider>,
+    );
+  const p = props({
+    onGovtoolSignIn: vi.fn(async () => show(eligibility)),
+  });
+  view = renderUi(<PollResponse {...p} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Withdraw my response' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Keep my response' }));
+  await waitFor(() =>
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
+  );
+  show(expired);
+  fireEvent.click(screen.getByRole('button', { name: 'Sign in to GovTool' }));
+  await waitFor(() => expect(p.onGovtoolSignIn).toHaveBeenCalled());
+  await act(async () => {});
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(p.onWithdraw).not.toHaveBeenCalled();
+});
+test('the replaced and standing response dates come from the latest server write', () => {
+  const p = props({
+    eligibility: {
+      ...eligibility,
+      response: {
+        id: '10',
+        vote_result: true,
+        createdAt: '2026-01-05T12:00:00Z',
+        updatedAt: '2026-03-09T12:00:00Z',
+      },
+    },
+  });
+  renderUi(<PollResponse {...p} />);
+  expect(screen.getByText('Published: March 9, 2026')).toBeVisible();
+  change();
+  expect(screen.getByRole('dialog')).toHaveTextContent(
+    'Yes, published March 9, 2026',
+  );
+});
