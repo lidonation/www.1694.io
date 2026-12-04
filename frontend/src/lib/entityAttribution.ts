@@ -1,5 +1,9 @@
 import { z } from 'zod';
 
+const logoPath = z
+  .string()
+  .regex(/^\/images\/funding-groups\/[a-z0-9-]+\.(?:png|svg|webp)$/);
+
 /** A public attribution, not proof of wallet control or authorship. */
 export const entityAttributionSchema = z.object({
   slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
@@ -7,16 +11,9 @@ export const entityAttributionSchema = z.object({
   status: z.enum(['unclaimed', 'claimed', 'claimed_wallet_linked']),
   logo: z
     .object({
-      light: z
-        .string()
-        .regex(/^\/images\/funding-groups\/[a-z0-9-]+\.(?:png|svg|webp)$/),
-      dark: z
-        .string()
-        .regex(/^\/images\/funding-groups\/[a-z0-9-]+\.(?:png|svg|webp)$/),
-      icon: z
-        .string()
-        .regex(/^\/images\/funding-groups\/[a-z0-9-]+\.(?:png|svg|webp)$/)
-        .nullable(),
+      light: logoPath,
+      dark: logoPath,
+      icon: logoPath.nullable(),
       permission: z.string().trim().min(1),
     })
     .nullable(),
