@@ -38,11 +38,9 @@ describe('Analytics frame', () => {
     for (const tab of ['dreps', 'governance-actions', 'voting-bodies']) {
       cy.request(`${analytics}/${tab}`).its('status').should('eq', 200);
     }
-    for (const tab of ['delegation']) {
-      cy.request({ url: `${analytics}/${tab}`, failOnStatusCode: false })
-        .its('status')
-        .should('eq', 404);
-    }
+    cy.request({ url: `${analytics}/delegation`, failOnStatusCode: false })
+      .its('status')
+      .should('eq', 404);
   });
 
   it('serves the frame and its breadcrumb in all six locales', () => {

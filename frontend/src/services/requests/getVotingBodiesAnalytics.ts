@@ -1,4 +1,5 @@
 import axiosInstance from '../axiosInstance';
+import { assertRequestedPeriod } from './analyticsPeriod';
 import { votingBodiesAnalyticsResponse } from '@/components/analytics/votingBodiesAnalytics.types';
 import type { AnalyticsPeriod } from '@/components/analytics/analytics.types';
 
@@ -11,13 +12,6 @@ export async function getVotingBodiesAnalytics(
     signal,
   });
   const response = votingBodiesAnalyticsResponse.parse(data);
-  if (
-    period &&
-    (response.period.from !== period.from ||
-      response.period.to !== Math.min(period.to, response.chainEpoch))
-  )
-    throw new Error(
-      'Voting bodies analytics period does not match the request',
-    );
+  assertRequestedPeriod(period, response, 'Voting bodies');
   return response;
 }

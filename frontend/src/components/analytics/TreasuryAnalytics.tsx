@@ -7,7 +7,7 @@ import { analyticsCalendar } from '@/lib/analyticsEpochs';
 import { useTreasuryAnalytics } from '@/hooks/useTreasuryAnalytics';
 import { useTreasuryContent } from './TreasuryCards';
 import { AnalyticsFrame } from './AnalyticsFrame';
-import type { AnalyticsData } from './analytics.types';
+import { shippedAnalyticsTabs, type AnalyticsData } from './analytics.types';
 import type { AnalyticsPart } from './treasury.types';
 
 export function TreasuryAnalytics() {
@@ -63,7 +63,7 @@ export function TreasuryAnalytics() {
   }
   return (
     <AnalyticsFrame
-      tabs={['treasury', 'dreps', 'governance-actions', 'voting-bodies']}
+      tabs={shippedAnalyticsTabs}
       calendar={analyticsCalendar[CONFIGURED_NETWORK]}
       content={content}
       data={data}

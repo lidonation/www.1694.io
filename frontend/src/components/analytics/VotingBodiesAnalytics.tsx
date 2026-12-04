@@ -7,7 +7,7 @@ import { readAnalyticsAddress } from '@/lib/analyticsAddress';
 import { CONFIGURED_NETWORK } from '@/constants/urls';
 import { AnalyticsFrame } from './AnalyticsFrame';
 import { useVotingBodiesContent } from './VotingBodiesContent';
-import type { AnalyticsData } from './analytics.types';
+import { shippedAnalyticsTabs, type AnalyticsData } from './analytics.types';
 import type { VotingBodiesAnalyticsResponse } from './votingBodiesAnalytics.types';
 
 export function VotingBodiesAnalytics() {
@@ -74,7 +74,7 @@ export function VotingBodiesAnalyticsView({
   }
   return (
     <AnalyticsFrame
-      tabs={['treasury', 'dreps', 'governance-actions', 'voting-bodies']}
+      tabs={shippedAnalyticsTabs}
       calendar={analyticsCalendar[CONFIGURED_NETWORK]}
       data={data}
       refreshing={refreshing}
