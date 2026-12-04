@@ -4,15 +4,19 @@ import { expect, test, vi } from 'vitest';
 import axiosInstance from '@/services/axiosInstance';
 import { getAuthSession } from '@/services/requests/authSession';
 
+const srcRoot = path.resolve(import.meta.dirname, '../..');
+
 test('removes the unused legacy session request without banning session lookup', () => {
   const obsoleteHelper = ['get', 'Session'].join('');
   expect(
-    existsSync(
-      path.join(process.cwd(), 'src/services/requests', `${obsoleteHelper}.ts`),
-    ),
+    existsSync(path.join(srcRoot, 'services/requests', `${obsoleteHelper}.ts`)),
   ).toBe(false);
-  const references = globSync('src/**/*.{js,jsx,ts,tsx}').filter((file) =>
-    new RegExp(`\\b${obsoleteHelper}\\b`).test(readFileSync(file, 'utf8')),
+  const sources = globSync('**/*.{js,jsx,ts,tsx}', { cwd: srcRoot });
+  expect(sources).toContain('services/requests/authSession.ts');
+  const references = sources.filter((file) =>
+    new RegExp(`\\b${obsoleteHelper}\\b`).test(
+      readFileSync(path.join(srcRoot, file), 'utf8'),
+    ),
   );
   expect(references).toEqual([]);
 });
