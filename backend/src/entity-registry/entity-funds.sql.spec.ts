@@ -126,6 +126,15 @@ describe.skipIf(!databaseUrl)('entity funds PostgreSQL', () => {
                   sources: [source],
                 },
               }),
+              row('p-voted', {
+                action: {
+                  id: info,
+                  type: 'info',
+                  status: 'ratified',
+                  drepYesShare: null,
+                  source,
+                },
+              }),
               row('p-carried', {
                 action: {
                   id: enacted,
@@ -327,6 +336,16 @@ describe.skipIf(!databaseUrl)('entity funds PostgreSQL', () => {
     }
   });
 
+  it('a proposal carried by a tied non-treasury action keeps its own figures', async () => {
+    await entity('ent_voted');
+    await tieAction('ent_voted', info);
+    await tieProposal('ent_voted', await groupOf('ent_voted'), 'p-voted');
+    expect((await read(['ent_voted'])).get('ent_voted')).toMatchObject({
+      awarded: { kind: 'amount', amount: '100000000' },
+      distributed: { kind: 'amount', amount: '40000000' },
+    });
+  });
+
   it('a supplied figure is the entity’s own, the latest wins, and it never overrides a published total', async () => {
     await entity('ent_own');
     await tieProposal('ent_own', await groupOf('ent_own'), 'p-chain');
@@ -346,7 +365,14 @@ describe.skipIf(!databaseUrl)('entity funds PostgreSQL', () => {
         source: { kind: 'entity', recordedOn: '2026-11-20' },
       },
     });
-    expect(JSON.stringify(funds)).not.toContain('"entity","readAt"');
+    expect(funds).toMatchObject({
+      returned: { source: { kind: 'entity', recordedOn: '2026-11-20' } },
+    });
+    expect(
+      funds?.kind === 'figures' && funds.returned.kind === 'amount'
+        ? Object.keys(funds.returned.source)
+        : [],
+    ).toEqual(['kind', 'recordedOn']);
   });
 
   it('entity_figures refuses bad rows and is append-only', async () => {

@@ -75,6 +75,7 @@ export async function readEntityFunds(
           WHERE r->>'id'=p.proposal_id OR COALESCE(r->'detail'->'legacyIds','[]'::jsonb) ? p.proposal_id)
         ORDER BY c.position) AS lists
       FROM entity_proposals p WHERE p.entity_id=ANY($1::text[]) AND p.network=$2
+        AND NOT EXISTS(SELECT 1 FROM entity_groups g WHERE g.entity_id=p.entity_id)
       ORDER BY p.entity_id,p.proposal_source,p.proposal_id`,
       [ids, network],
     ),
@@ -95,27 +96,43 @@ export async function readEntityFunds(
   const grouped = new Set(
     entities.filter((e) => e.groups.length).map((e) => e.id),
   );
-  const actionParts = new Map<string, FundsPart | null>();
-  for (const ref of new Set(
-    actionTies
-      .filter((t) => !grouped.has(t.entity_id))
-      .map((t) => t.action_ref),
-  ))
-    actionParts.set(ref, await readActionPart(db, ref, chainEpoch));
+  const refs = [
+    ...new Set(
+      actionTies
+        .filter((t) => !grouped.has(t.entity_id))
+        .map((t) => t.action_ref),
+    ),
+  ];
+  const actionParts = new Map(
+    await Promise.all(
+      refs.map(
+        async (ref) =>
+          [ref, await readActionPart(db, ref, chainEpoch)] as const,
+      ),
+    ),
+  );
+  const actionTiesOf = groupBy(actionTies);
+  const proposalTiesOf = groupBy(proposalTies);
+  const suppliedOf = groupBy(supplied);
 
   for (const entity of entities) {
     if (grouped.has(entity.id)) {
       result.set(entity.id, entityFunds([], [], entity.groups));
       continue;
     }
-    const ties = actionTies.filter((t) => t.entity_id === entity.id);
-    const refs = new Set(ties.map((t) => t.action_ref));
+    const ties = actionTiesOf.get(entity.id) ?? [];
+    // Only an action that moves treasury money (or is not indexed yet) stands in for its proposals.
+    const counted = new Set(
+      ties
+        .filter((t) => actionParts.get(t.action_ref) !== null)
+        .map((t) => t.action_ref),
+    );
     const parts: FundsPart[] = ties.flatMap((t): FundsPart[] => {
       const part = actionParts.get(t.action_ref);
       if (!part) return [];
       return [t.shared ? sharedPart : part];
     });
-    for (const tie of proposalTies.filter((t) => t.entity_id === entity.id)) {
+    for (const tie of proposalTiesOf.get(entity.id) ?? []) {
       const rows = tie.lists.flatMap((list) => {
         const parsed = proposalListSchema.safeParse(list);
         if (!parsed.success)
@@ -134,7 +151,7 @@ export async function readEntityFunds(
         );
       const row = rows[0];
       // A proposal carried by a tied action is counted once, at the action's figure.
-      if (row?.action && refs.has(row.action.id)) continue;
+      if (row?.action && counted.has(row.action.id)) continue;
       if (tie.shared) parts.push(sharedPart);
       else parts.push(row ? proposalPart(row) : unknownPart);
     }
@@ -142,17 +159,25 @@ export async function readEntityFunds(
       entity.id,
       entityFunds(
         parts,
-        supplied
-          .filter((s) => s.entity_id === entity.id)
-          .map((s) => ({
-            figure: s.figure,
-            amountLovelace: s.amount,
-            recordedOn: s.recorded_on,
-          })),
+        (suppliedOf.get(entity.id) ?? []).map((s) => ({
+          figure: s.figure,
+          amountLovelace: s.amount,
+          recordedOn: s.recorded_on,
+        })),
       ),
     );
   }
   return result;
+}
+
+function groupBy<T extends { entity_id: string }>(rows: T[]) {
+  const byEntity = new Map<string, T[]>();
+  for (const row of rows) {
+    const list = byEntity.get(row.entity_id);
+    if (list) list.push(row);
+    else byEntity.set(row.entity_id, [row]);
+  }
+  return byEntity;
 }
 
 /** Null for an action that moves no treasury money; unknown when it is not indexed yet. */

@@ -22,6 +22,8 @@ changes.
 
 - Add the public entities list API with fixed 24-row paging, name search, combined kind/profile filters, card facts, historical read provenance and the shared entity Awarded figures (#497).
 
+- Extend funding directory records with per-entry identity provenance, independent recipient/administrator evidence, sourced relationships and aliases; add PRAGMA with no funding process, and keep Amaru roles unresolved (#525).
+
 - Verify budget proposals on Preview and keep the checks (#390). The proposals list and proposal page browser specs now run on the production browser job: the list frame is served to the one spec that needs it, comments are tested on the built page, and the detail specs stub the signed-out reads. axe now runs on every Phase 10 component. `pnpm --dir frontend test:proposals-preview` checks a deployed build read-only. Tested on Preview (`3210f3f5`), signed out, with no wallet: routes, redirects, groups, headings, layout from 320 to 1536 px, contrast in both themes and requests. Not tested: the poll, comments, the withdrawn-response rule and GovTool, because Preview's proposal service answers 503 (#565) and no test wallets were available; VoiceOver, NVDA, 200% zoom and mainnet. Defects found are #563 to #568. This is not release acceptance. See [verification record](docs/implementation/390-budget-proposals-verification.md).
 
 - Return an entity's Awarded, Distributed and Returned totals as an amount with its source and date, a chain-verified zero, not published or not attributable, built from its tied proposals and treasury actions; stablecoin contracts give milestones completed, and a figure the entity supplies keeps the entity as its source (#499).

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { awardAttributionSchema } from '../funding-groups/directory-identity.contract';
 import { proposalDetailInputSchema } from './proposal-detail.contract';
 
 const text = z.string().min(1);
@@ -19,6 +20,7 @@ export const proposalFigureSchema = z.union([
 ]);
 export const proposalListRowSchema = z.object({
   id: text,
+  attribution: awardAttributionSchema.optional(),
   detail: proposalDetailInputSchema.optional(),
   kind: z.enum(['proposal', 'award', 'programme']),
   title: text,

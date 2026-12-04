@@ -38,7 +38,10 @@ import {
   resolveProposalScope,
   supportsPoll,
 } from '@/lib/proposalScope';
-import type { FundingGroup, ProposalFrameSeed } from '@/lib/fundingGroups';
+import {
+  proposalFundingGroupsSchema,
+  type ProposalFrameSeed,
+} from '@/lib/fundingGroups';
 import { fundingCycleQuery } from '@/hooks/useFundingCycle';
 import { useGetActionsProposalsQuery } from '@/hooks/useGetActionsProposalsQuery';
 import { ProposalDownloadButton } from '@/components/molecules/ProposalDownloadButton';
@@ -113,7 +116,9 @@ function ProposalsPage({
   const menu = useQuery({
     queryKey: ['funding-groups'],
     queryFn: async () =>
-      (await axiosInstance.get<FundingGroup[]>('/funding-groups')).data,
+      proposalFundingGroupsSchema.parse(
+        (await axiosInstance.get<unknown>('/funding-groups')).data,
+      ),
     initialData: seed?.groups,
     staleTime: 60_000,
   });
