@@ -18,6 +18,8 @@ changes.
 
 ### Added
 
+- Add Pulse activity filters with shared Timeline Show chips, action-type and DRep/action matching, shareable URLs, accessible reset behavior and mobile disclosure (#549).
+
 - Add server-authoritative DRep poll eligibility, response review and recoverable publication dialogs (#386).
 
 - Build the Governance Pulse reader with server-restored cursor positions, shared endless paging, sticky epoch feeds, held arrivals, pause/retry/skip controls and measured content release (#451). Partial-epoch absolute ARIA positions await an API ordinal.

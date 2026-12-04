@@ -21,8 +21,8 @@ export function FilterChip({ label, onRemove, ...props }: FilterChipProps) {
         outlinedControl,
       )}
     >
-      {label}
-      <span className="text-text-secondary flex">
+      <span className="min-w-0 truncate">{label}</span>
+      <span className="text-text-secondary flex shrink-0">
         <Icon name="x" size={16} />
       </span>
     </UiButton>
@@ -33,20 +33,25 @@ export function ToggleFilterChip({
   label,
   pressed,
   onPressedChange,
+  ...props
 }: {
   label: string;
   pressed: boolean;
   onPressedChange: (pressed: boolean) => void;
+  'aria-disabled'?: boolean;
+  'aria-describedby'?: string;
+  'data-filter-focus'?: string;
 }) {
   return (
     <Toggle
+      {...props}
       pressed={pressed}
       onPressedChange={(value, details) => {
         details.cancel();
         onPressedChange(value);
       }}
       className={cx(
-        'type-body-small rounded-pill data-pressed:border-action-primary data-pressed:text-action-primary relative inline-flex h-9 items-center gap-2 border px-3 after:absolute after:inset-x-0 after:-inset-y-1 data-pressed:border-2',
+        'type-body-small rounded-pill data-pressed:border-action-primary data-pressed:text-action-primary relative inline-flex h-9 items-center gap-2 border px-3 after:absolute after:inset-x-0 after:-inset-y-1 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-pressed:border-2',
         outlinedControl,
       )}
     >

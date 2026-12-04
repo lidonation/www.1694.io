@@ -28,6 +28,8 @@ const api = createServer(async (req, res) => {
       let body = '';
       for await (const chunk of req) body += chunk;
       const state = JSON.parse(body || '{}');
+      if (state.browserError)
+        console.error('BROWSER ERROR', JSON.stringify(state.browserError));
       live = state.live ?? live;
       fail = state.fail ?? '';
       if (state.reset) {
@@ -43,6 +45,69 @@ const api = createServer(async (req, res) => {
     cookie: req.headers.cookie,
     authorization: req.headers.authorization,
   });
+  const query =
+    url.searchParams.get('s') ?? url.searchParams.get('query') ?? '';
+  if (url.pathname.endsWith('/dreps'))
+    return res.end(
+      JSON.stringify({
+        data: /alice|ada|drep1alice/i.test(query)
+          ? [
+              {
+                view: 'drep1alice',
+                given_name:
+                  'Ada Lovelace with a deliberately long representative name',
+              },
+            ]
+          : [],
+      }),
+    );
+  if (url.pathname.endsWith('/proposals'))
+    return res.end(
+      JSON.stringify(
+        [
+          { id: 'action1', title: 'Improve the constitution' },
+          { id: 'emptyaction', title: 'Action without activity' },
+        ].filter(
+          (x) =>
+            x.id === query ||
+            x.title.toLowerCase().includes(query.toLowerCase()),
+        ),
+      ),
+    );
+  const scoped = (page) => {
+    if (url.searchParams.get('action') === 'emptyaction')
+      return {
+        ...page,
+        items: [],
+        epochs: [],
+        nextCursor: null,
+        prevCursor: null,
+        count: 0,
+      };
+    if (url.searchParams.has('type') || url.searchParams.has('action'))
+      return {
+        ...page,
+        items: page.items.map((x) => ({
+          ...x,
+          kind: 'vote',
+          vote: 'yes',
+          action: {
+            id: 'action1',
+            title: 'Improve the constitution',
+            type: 'info_action',
+          },
+        })),
+      };
+    if (url.searchParams.get('category') === 'va')
+      return {
+        ...page,
+        items: [],
+        nextCursor: null,
+        prevCursor: null,
+        count: 0,
+      };
+    return page;
+  };
   if (url.pathname.endsWith('/misc/activity/head')) {
     if (fail === 'head') {
       res.statusCode = 503;
@@ -55,15 +120,17 @@ const api = createServer(async (req, res) => {
       pulseFixtureItem(-live + i),
     );
     return res.end(
-      JSON.stringify({
-        ...pulseFixturePage(0, 'older', false, live),
-        items,
-        count: items.length,
-        updatedGroups: [],
-        headCursor: `head:${live}`,
-        nextCursor: null,
-        prevCursor: null,
-      }),
+      JSON.stringify(
+        scoped({
+          ...pulseFixturePage(0, 'older', false, live),
+          items,
+          count: items.length,
+          updatedGroups: [],
+          headCursor: `head:${live}`,
+          nextCursor: null,
+          prevCursor: null,
+        }),
+      ),
     );
   }
   if (url.pathname.endsWith('/misc/activity')) {
@@ -77,11 +144,13 @@ const api = createServer(async (req, res) => {
     const at = url.searchParams.get('at');
     return res.end(
       JSON.stringify(
-        pulseFixturePage(
-          cursor || at ? pulseFixtureIndex(cursor || at) : -live,
-          direction,
-          !!cursor,
-          live,
+        scoped(
+          pulseFixturePage(
+            cursor || at ? pulseFixtureIndex(cursor || at) : -live,
+            direction,
+            !!cursor,
+            live,
+          ),
         ),
       ),
     );
@@ -163,7 +232,9 @@ try {
     configFile: 'cypress.dev.config.ts',
     config: {
       baseUrl: base,
-      specPattern: ['cypress/dev/pulse.cy.ts'],
+      specPattern: process.env.PULSE_BROWSER_SPEC
+        ? [process.env.PULSE_BROWSER_SPEC]
+        : ['cypress/dev/pulse.cy.ts', 'cypress/dev/pulseFilters.cy.ts'],
       screenshotsFolder: 'cypress/screenshots/pulse',
     },
     expose: {

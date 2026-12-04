@@ -2267,7 +2267,31 @@
     "smallDelegations": "{count, plural, one {# small delegation} other {# small delegations}}",
     "underFloor": "Under ₳ 500 each",
     "gap": "{count, plural, one {No activity in epoch {first}.} other {No activity in epochs {first} to {last}.}}",
-    "gapFiltered": "{count, plural, one {No matching activity in epoch {first}.} other {No matching activity in epochs {first} to {last}.}}"
+    "gapFiltered": "{count, plural, one {No matching activity in epoch {first}.} other {No matching activity in epochs {first} to {last}.}}",
+    "filterLabel": "Pulse filters",
+    "actionType": "Type of governance action",
+    "allTypes": "All types",
+    "oneIdentity": "One DRep or one governance action",
+    "searchHelp": "Search by name, DRep ID or action ID. Choose a match to apply it.",
+    "noSelectionMatches": "No matches. The filters have not changed.",
+    "searchError": "Could not load matches. Try typing your search again.",
+    "votesOnly": "Delegations and notes do not belong to a governance action, so only votes are shown.",
+    "lastKind": "Keep at least one kind of activity on.",
+    "filtersChanged": "Filters changed. Showing the newest matching events.",
+    "moreFilters": "More filters",
+    "filtersOn": "{count} on",
+    "drepLabel": "DRep",
+    "actionLabel": "Governance action",
+    "noMatchesBody": "Try another selection or clear all filters to see every kind of activity.",
+    "actionTypes": {
+      "hard_fork_initiation": "Hard fork initiation",
+      "new_committee": "New committee",
+      "new_constitution": "New constitution",
+      "info_action": "Information action",
+      "no_confidence": "No confidence",
+      "parameter_change": "Parameter change",
+      "treasury_withdrawals": "Treasury withdrawals"
+    }
   },
   "governanceActionDetail": {
     "copyLink": "Copy link",

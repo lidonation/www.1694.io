@@ -1,6 +1,8 @@
 import { getTranslations } from 'next-intl/server';
 import { PulseFeed } from '@/components/pulse/PulseFeed';
 import { pulseFilters } from '@/lib/pulse';
+import type { PulseSelection } from '@/components/pulse/filter.types';
+import { resolvePulseFilters } from '@/services/requests/pulseSelections';
 import { getPulseOpening } from '@/services/requests/getPulse';
 export async function generateMetadata({
   params,
@@ -26,7 +28,23 @@ export default async function Page({
       (entry): entry is [string, string] => typeof entry[1] === 'string',
     ),
   );
-  const filters = pulseFilters(params);
+  let filters = pulseFilters(params, false);
+  let selections: PulseSelection[] = (['drep', 'action'] as const).flatMap(
+    (kind) =>
+      filters[kind]
+        ? [{ kind, id: filters[kind]!, label: filters[kind]! }]
+        : [],
+  );
+  try {
+    const resolved = await resolvePulseFilters(filters);
+    filters = resolved.filters;
+    selections = resolved.selections;
+  } catch {
+    // An unavailable lookup is not evidence that an ID is unknown.
+    if (filters.type || filters.action) filters.category = 'va';
+  }
   const opening = await getPulseOpening(filters, params.get('at') ?? undefined);
-  return <PulseFeed opening={opening} filters={filters} />;
+  return (
+    <PulseFeed opening={opening} filters={filters} selections={selections} />
+  );
 }

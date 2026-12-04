@@ -52,3 +52,20 @@
     }
   }
 }
+.pulse-selection button {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (width < 48rem) {
+  .pulse-selection {
+    max-width: 24ch;
+  }
+}
+
+@media (width < 48rem) {
+  .pulse-filter-panel[data-mobile-open='false'] {
+    display: none;
+  }
+}

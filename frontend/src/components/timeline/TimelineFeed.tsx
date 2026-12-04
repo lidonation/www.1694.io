@@ -27,13 +27,13 @@ import {
 import { timelineIsStale, timelineMissingDetails } from '@/lib/timelineStates';
 import { DateValue } from '@/components/formatting/Values';
 import { NetworkLabel } from '@/components/ui/NetworkLabel';
-import { ToggleFilterChip } from '@/components/ui/FilterChip';
+import { TimelineShowFilters } from './TimelineShowFilters';
+import { pulseCategoryUrl } from '@/lib/pulseFilterAddress';
 import { Link } from '@/components/ui/Link';
 import { cx, focusRing, outlinedControl } from '@/components/ui/classes';
 import { isVotingOptionView } from '@/lib/drepDisplay';
 import { AutomatedVotingOptionDelegationId } from '@/models/enums';
 import {
-  TIMELINE_CATEGORIES,
   allTimelineCategories,
   epochHeadingId,
   groupEmptyEpochs,
@@ -351,14 +351,12 @@ function TimelineFeedSession({
   }, [ready, category, selected, page?.matchingEventCount, t, filterNotice]);
 
   const filter = (chip: (typeof selected)[number]) => {
-    const url = new URL(window.location.href);
-    const current = timelineCategories(url.searchParams.get('category'));
+    const currentUrl = new URL(window.location.href);
+    const current = timelineCategories(currentUrl.searchParams.get('category'));
     const next = toggleTimelineCategory(current, chip);
     const nextCategory = allTimelineCategories(next) ? null : next.join(',');
     anchor.current = null;
-    if (nextCategory === null) url.searchParams.delete('category');
-    else url.searchParams.set('category', nextCategory);
-    url.searchParams.delete('cursor');
+    const url = pulseCategoryUrl(currentUrl, next, 'cursor');
     const reset = current.length === 1 && current.includes(chip);
     setFilterNotice({ category: nextCategory, reset });
     // Next copies its router state for external URL edits and updates search params.
@@ -587,19 +585,7 @@ function TimelineFeedSession({
         <p className="type-caption text-text-secondary">{source}</p>
       </div>
       {!automatic ? (
-        <fieldset className="mb-4 flex flex-wrap items-center gap-2">
-          <legend className="type-label float-start me-3 py-2">
-            {t('show')}
-          </legend>
-          {TIMELINE_CATEGORIES.map((chip) => (
-            <ToggleFilterChip
-              key={chip}
-              label={t(categoryLabels[chip])}
-              pressed={selected.includes(chip)}
-              onPressedChange={() => filter(chip)}
-            />
-          ))}
-        </fieldset>
+        <TimelineShowFilters selected={selected} onToggle={filter} />
       ) : null}
       <p
         role="status"
