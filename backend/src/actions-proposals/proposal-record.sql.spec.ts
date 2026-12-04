@@ -180,6 +180,10 @@ describe.skipIf(!url)(
     it('#500 returns only its explicit, source-qualified proposal tie, including through an alias', async () => {
       const row = details[0];
       const source = proposalEntitySource(row.group, row.cycle);
+      await db.query(
+        `UPDATE funding_cycles SET record=jsonb_set(record,'{proposalList,rows,0,detail,legacyIds}','["legacy-document"]'::jsonb) WHERE group_slug=$1 AND slug=$2`,
+        [row.group, row.cycle],
+      );
       const tie = async (
         entity: string,
         network: string,
