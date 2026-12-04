@@ -55,7 +55,10 @@ interface CycleLink {
   proposal_list: unknown;
 }
 
-export async function readActionFunding(db: DataSource, actionRef: string) {
+export async function readActionFunding(
+  db: Pick<DataSource, 'query'>,
+  actionRef: string,
+) {
   const links = await db.query<CycleLink[]>(
     `SELECT g.slug AS group_slug,c.slug AS cycle_slug,
     g.record->>'name' AS name,g.record->>'fundingModel' AS funding_model,g.record->'logo' AS logo,

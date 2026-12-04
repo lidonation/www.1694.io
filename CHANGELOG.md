@@ -21,6 +21,9 @@ changes.
 
 ### Added
 
+- Keep entity profile funds on the same database snapshot and include identity/index provenance in freshness (#498).
+
+- Add public entity profile, governance/proposal pagination and privacy-safe Record reads with per-detail provenance and the source-dated funds contract from #499 (#498).
 - Add Analytics drafts for German, Swahili, Vietnamese, Japanese and Simplified Chinese across all five tabs; consolidate chart copy, preserve ICU parameters and record pending community review (#483).
 
 - Add the public entities list API with fixed 24-row paging, name search, combined kind/profile filters, card facts, historical read provenance and the shared entity Awarded figures (#497).

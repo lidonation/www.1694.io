@@ -1,0 +1,556 @@
+import 'reflect-metadata';
+import { afterAll, beforeAll, expect, it } from 'vitest';
+import { Module, type INestApplication } from '@nestjs/common';
+@Module({})
+class TestDatabaseModule {}
+import { Test } from '@nestjs/testing';
+import { ConfigService } from '@nestjs/config';
+import { getDataSourceToken } from '@nestjs/typeorm';
+import { DataSource } from 'typeorm';
+import { randomUUID } from 'node:crypto';
+import type { Server } from 'node:http';
+import request from 'supertest';
+import { GovernanceModule } from '../src/governance/governance.module';
+import { GovernanceService } from '../src/governance/governance.service';
+@Module({
+  providers: [
+    {
+      provide: GovernanceService,
+      useValue: { getChainEpoch: () => Promise.resolve(701) },
+    },
+  ],
+  exports: [GovernanceService],
+})
+class TestGovernanceModule {}
+import { EntityProfileService } from '../src/entity-registry/entity-profile.service';
+import { EntitySuppliedFigures1796410000000 } from '../src/migrations/1796410000000-EntitySuppliedFigures';
+import { EntityFundsService } from '../src/entity-registry/entity-funds.service';
+import { EntityProfileModule } from '../src/entity-registry/entity-profile.module';
+import { FundingGroups1796175000000 } from '../src/migrations/1796175000000-FundingGroups';
+import { EntityRegistry1796400000000 } from '../src/migrations/1796400000000-EntityRegistry';
+import { EntityProfileProvenance1796412000000 } from '../src/migrations/1796412000000-EntityProfileProvenance';
+import type {
+  EntityProfile,
+  EntityPage,
+  PublicEntityRecord,
+} from '../src/entity-registry/entity-profile.contract';
+
+const url = process.env.ENTITIES_TEST_DATABASE_URL;
+let db: DataSource, admin: DataSource, app: INestApplication;
+const schema = `profile_${randomUUID().replaceAll('-', '')}`;
+const get = (path: string) =>
+  request(app.getHttpServer() as Server).get(`/entities/${path}`);
+const migration = new EntityProfileProvenance1796412000000();
+beforeAll(async () => {
+  if (!url)
+    throw new Error(
+      'ENTITIES_TEST_DATABASE_URL must point to a disposable local database',
+    );
+  admin = await new DataSource({ type: 'postgres', url }).initialize();
+  await admin.query(`CREATE SCHEMA "${schema}"`);
+  db = await new DataSource({
+    type: 'postgres',
+    url,
+    extra: { options: `-c search_path=${schema}` },
+  }).initialize();
+  const r = db.createQueryRunner();
+  await r.connect();
+  await r.startTransaction();
+  try {
+    await new FundingGroups1796175000000().up(r);
+    await new EntityRegistry1796400000000().up(r);
+    await new EntitySuppliedFigures1796410000000().up(r);
+    await migration.up(r);
+    await r.commitTransaction();
+  } catch (e) {
+    await r.rollbackTransaction();
+    throw e;
+  } finally {
+    await r.release();
+  }
+  await db.query(`CREATE TABLE proposals(id text PRIMARY KEY,tx_hash text,cert_index integer,governance_type text,expiration_epoch integer,enacted_epoch integer,ratified_epoch integer,expired_epoch integer,dropped_epoch integer,deposit_lovelace bigint,return_stake_address text,block_time timestamptz,submission_epoch integer,withdrawal_total_lovelace bigint,facts_version integer);
+    CREATE TABLE proposal_metadata(proposal_id text,json_metadata jsonb,error jsonb,anchor_check text,url text,hash text);
+    CREATE TABLE proposal_withdrawals(proposal_id text,stake_address text,amount_lovelace bigint,is_script boolean);
+    CREATE TABLE governance_epochs(epoch_no integer,start_time timestamptz,end_time timestamptz);
+    CREATE TABLE cardano_sync_completion(scope text PRIMARY KEY,epoch integer,finished_at timestamptz);
+    INSERT INTO cardano_sync_completion VALUES('proposals-sync:all',700,now());
+    INSERT INTO entities(id,slug,kind) VALUES('ent_solo','solo','organisation'),('ent_empty','empty','person');
+    INSERT INTO entity_slugs VALUES('solo','ent_solo'),('empty','ent_empty'),('old-solo','ent_solo');
+    INSERT INTO entity_details VALUES('ent_solo','name','"Solo"','public_record','2026-12-01','public source'),('ent_solo','description','"Published description"','entity','2026-12-02','private evidence must not leak'),('ent_solo','website','"https://solo.example"','entity','2026-12-02','public link'),('ent_empty','name','"Empty"','public_record','2026-12-01','public source');
+    INSERT INTO entity_dreps VALUES('ent_solo','mainnet','drep1public');
+    INSERT INTO entity_records(entity_id,change,author,recorded_at) VALUES
+      ('ent_solo','Built from the public record','Public record','2026-12-01'),
+      ('ent_solo','Description changed','The entity','2026-12-02'),
+      ('ent_solo','Claim approved','Lido Nation','2026-12-02'),
+      ('ent_solo','Declined claim: Secret Person, secret@example.org','Lido Nation','2026-12-03'),
+      ('ent_solo','Open dispute: Secret Person','The entity','2026-12-04');`);
+  await db.query(`INSERT INTO entity_governance_actions(entity_id,network,action_ref,basis,recorded_on,evidence)
+    SELECT 'ent_solo','mainnet',lpad(i::text,64,'a')||'#0','public_record','2026-12-02','evidence' FROM generate_series(1,5)i;
+    INSERT INTO entity_governance_actions VALUES('ent_solo','preview',repeat('b',64)||'#0','lido_nation','2026-12-02','preview only');
+    INSERT INTO proposals(id,tx_hash,cert_index,governance_type,expiration_epoch,enacted_epoch,ratified_epoch,expired_epoch,dropped_epoch) SELECT lpad(i::text,64,'a')||'#0',lpad(i::text,64,'a'),0,'info_action',999,NULL,NULL,NULL,NULL FROM generate_series(1,5)i;
+    INSERT INTO proposal_metadata(proposal_id,json_metadata,error,anchor_check) SELECT id,'{"body":{"title":"An action"}}',NULL,'match' FROM proposals;`);
+  const group = await db.query<Array<{ record: { name: string } }>>(
+    `SELECT record FROM funding_groups WHERE slug='intersect'`,
+  );
+  expect(group).toHaveLength(1);
+  await db.query(
+    `INSERT INTO funding_cycles(group_slug,slug,position,start_date,end_date,record) VALUES('intersect','test-cycle',99,'2026-01-01','2026-12-31',$1::jsonb)`,
+    [
+      JSON.stringify({
+        label: 'Our own cycle label',
+        steps: [
+          { key: 'entered', label: 'Entered', position: 1 },
+          { key: 'members-agreed', label: 'Members agreed', position: 2 },
+        ],
+        proposalList: {
+          readAt: '2026-12-02',
+          submittedNotImported: {
+            availability: 'not imported',
+            reason: 'fixture',
+          },
+          rows: Array.from({ length: 5 }, (_, i) => ({
+            id: `offchain-${i}`,
+            title: `Proposal ${i}`,
+            kind: 'proposal',
+            vendor: null,
+            requested: { availability: 'not published', reason: 'No request' },
+            awarded: {
+              availability: 'measured',
+              value: 1,
+              unit: 'ADA',
+              source: {
+                name: 'On chain',
+                url: 'https://example.org/read',
+                readAt: '2026-12-02',
+              },
+              mark: 'verified',
+              note: 'fixture',
+            },
+            paid: { availability: 'not published', reason: 'No distribution' },
+            statusEvidence: { mark: 'verified', note: 'fixture' },
+            action: null,
+            recipientAddress: null,
+            distributionTransaction: null,
+            filters: {},
+            poll: null,
+            updatedAt: null,
+            reachedSteps: ['entered', 'members-agreed'],
+          })),
+        },
+      }),
+    ],
+  );
+  await db.query(
+    `INSERT INTO entity_proposals SELECT 'ent_solo','mainnet','intersect','offchain-'||i,'public_record','2026-12-02','evidence' FROM generate_series(0,4)i`,
+  );
+  const m = await Test.createTestingModule({
+    imports: [
+      {
+        global: true,
+        module: TestDatabaseModule,
+        providers: [{ provide: getDataSourceToken(), useValue: db }],
+        exports: [getDataSourceToken()],
+      },
+      EntityProfileModule,
+    ],
+  })
+    .overrideModule(GovernanceModule)
+    .useModule(TestGovernanceModule)
+    .overrideProvider(getDataSourceToken())
+    .useValue(db)
+    .overrideProvider(ConfigService)
+    .useValue(
+      new ConfigService({
+        CARDANO_NETWORK: 'mainnet',
+      }),
+    )
+    .compile();
+  app = m.createNestApplication();
+  await app.init();
+}, 60000);
+afterAll(async () => {
+  await app?.close();
+  await db?.destroy();
+  if (admin?.isInitialized) {
+    await admin.query(`DROP SCHEMA "${schema}" CASCADE`);
+    await admin.destroy();
+  }
+});
+
+it('R1 R2 R3 R5 R6 R7 serves sourced identity, three previews, own labels and DRep links', async () => {
+  const res = await get('solo').expect(200);
+  const body = res.body as EntityProfile;
+  expect(body.identity).toMatchObject({
+    name: {
+      value: 'Solo',
+      source: 'public_record',
+      recordedOn: expect.any(String),
+    },
+    kind: {
+      value: 'organisation',
+      source: 'public_record',
+      recordedOn: expect.any(String),
+    },
+    status: {
+      value: 'unclaimed',
+      source: 'public_record',
+      recordedOn: expect.any(String),
+    },
+    description: {
+      value: 'Published description',
+      source: 'entity',
+      recordedOn: '2026-12-02',
+    },
+  });
+  expect(body.identity.links).toEqual([
+    {
+      kind: 'website',
+      value: 'https://solo.example',
+      source: 'entity',
+      recordedOn: '2026-12-02',
+    },
+  ]);
+  expect(body.governanceActions.totalItems).toBe(5);
+  expect(body.governanceActions.data).toHaveLength(3);
+  expect(body.governanceActions.data[0]).toMatchObject({
+    id: expect.any(String),
+    title: 'An action',
+    type: 'info',
+    status: 'voting',
+    basis: 'public_record',
+    recordedOn: '2026-12-02',
+  });
+  expect(body.proposals?.totalItems).toBe(5);
+  expect(body.proposals?.data).toHaveLength(3);
+  expect(body.proposals?.data[0]).toMatchObject({
+    group: { slug: 'intersect' },
+    cycle: { label: 'Our own cycle label' },
+    status: { key: 'members-agreed', label: 'Members agreed' },
+  });
+  expect(body.linkedWallets).toEqual([]);
+  expect(body.alsoOn1694.dreps).toEqual([
+    { id: 'drep1public', network: 'mainnet' },
+  ]);
+  expect(body.readAt).toBe('2026-12-01T00:00:00.000Z');
+  expect(body.stale).toBe(false);
+  expect(JSON.stringify(body)).not.toMatch(
+    /evidence|claim_count|Secret Person|secret@example/,
+  );
+});
+it('R6 group-entities omit proposals and funds, including on the paged proposal route', async () => {
+  const res = await get('intersect').expect(200);
+  expect(res.body).not.toHaveProperty('proposals');
+  expect(res.body).not.toHaveProperty('funds');
+  expect((res.body as EntityProfile).alsoOn1694.groups[0]).toMatchObject({
+    slug: 'intersect',
+  });
+  await get('intersect/proposals').expect(404);
+});
+it('R2 R3 pages without overlap, counts empty pages, rejects invalid paging', async () => {
+  for (const path of ['governance-actions', 'proposals']) {
+    const first = await get(`solo/${path}?pageSize=3`).expect(200);
+    const second = await get(`solo/${path}?pageSize=3&page=2`).expect(200);
+    expect((second.body as EntityPage<{ id: string }>).data).toHaveLength(2);
+    const ids = (first.body as EntityPage<{ id: string }>).data.map(
+      (r) => r.id,
+    );
+    expect(
+      (second.body as EntityPage<{ id: string }>).data.every(
+        (r) => !ids.includes(r.id),
+      ),
+    ).toBe(true);
+    const last = await get(`solo/${path}?page=99`).expect(200);
+    expect(last.body).toMatchObject({ totalItems: 5, data: [] });
+    for (const query of [
+      'page=0',
+      'pageSize=101',
+      'page=1.2',
+      'page=999999999999999999',
+    ])
+      await get(`solo/${path}?${query}`).expect(400);
+  }
+});
+it('R8 R10 publishes only safe public entries, newest first with an id tie-breaker, regardless of authentication', async () => {
+  const a = await get('solo/record?pageSize=2').expect(200);
+  const b = await get('solo/record?pageSize=2')
+    .set('Authorization', 'Bearer arbitrary-session')
+    .expect(200);
+  expect(b.body).toEqual(a.body);
+  expect(a.headers['cache-control']).toBe('no-store');
+  const body = a.body as EntityPage<PublicEntityRecord>;
+  expect(body.totalItems).toBe(3);
+  expect(body.data.map((r) => r.change)).toEqual([
+    'Claim approved',
+    'Description changed',
+  ]);
+  expect(JSON.stringify(body)).not.toMatch(
+    /Secret|declin|dispute|claimant|email/i,
+  );
+  const next = await get('solo/record?pageSize=2&page=2').expect(200);
+  expect((next.body as EntityPage<PublicEntityRecord>).data[0].change).toBe(
+    'Built from the public record',
+  );
+});
+it('R9 unknown slugs remain 404 after a successful read; retired slugs point to canonical on every route', async () => {
+  await get('solo').expect(200);
+  for (const suffix of ['', '/record', '/governance-actions', '/proposals']) {
+    await get(`missing${suffix}`).expect(404);
+    const res = await get(`old-solo${suffix}`).expect(200);
+    expect(res.body).toEqual({ slug: 'solo', redirected: true });
+  }
+});
+it('R2 empty actions are an observed empty list, not another entity', async () => {
+  const r = await get('empty').expect(200);
+  expect((r.body as EntityProfile).governanceActions).toMatchObject({
+    data: [],
+    totalItems: 0,
+  });
+});
+it('R7 old source data is stale, and a fresh request timestamp cannot make it fresh', async () => {
+  await db.query(
+    `UPDATE entity_details SET recorded_on='2020-01-01' WHERE entity_id='ent_empty'`,
+  );
+  const r = await get('empty').expect(200);
+  expect((r.body as EntityProfile).stale).toBe(true);
+});
+it('R1 status dates track changes but not unrelated writes; migration reverses cleanly', async () => {
+  const before = await get('solo').expect(200);
+  await db.query(
+    `UPDATE entities SET approved_claim_count=1 WHERE id='ent_solo'`,
+  );
+  const claimed = await get('solo').expect(200);
+  expect((claimed.body as EntityProfile).identity.status.value).toBe('claimed');
+  expect((claimed.body as EntityProfile).identity.status.recordedOn).not.toBe(
+    (before.body as EntityProfile).identity.status.recordedOn,
+  );
+  await db.query(
+    `UPDATE entities SET approved_claim_count=2 WHERE id='ent_solo'`,
+  );
+  const sameStatus = await get('solo').expect(200);
+  expect((sameStatus.body as EntityProfile).identity.status.recordedOn).toBe(
+    (claimed.body as EntityProfile).identity.status.recordedOn,
+  );
+  await db.query(
+    `UPDATE entities SET active_wallet_link_count=1 WHERE id='ent_solo'`,
+  );
+  const linked = await get('solo').expect(200);
+  expect((linked.body as EntityProfile).identity.status.value).toBe(
+    'claimed_wallet_linked',
+  );
+  expect((linked.body as EntityProfile).identity.status.recordedOn).not.toBe(
+    (claimed.body as EntityProfile).identity.status.recordedOn,
+  );
+  const runner = db.createQueryRunner();
+  await runner.connect();
+  try {
+    await migration.down(runner);
+    await migration.up(runner);
+  } finally {
+    await runner.release();
+  }
+  await get('solo').expect(200);
+});
+
+it('R1 R10 strips non-public properties from a published logo', async () => {
+  await db.query(
+    `UPDATE entity_details SET value=value||'{"claimant":{"name":"Private claimant","email":"private@example.org"}}'::jsonb WHERE entity_id='ent_intersect' AND field='logo'`,
+  );
+  const r = await get('intersect').expect(200);
+  const body = r.body as EntityProfile;
+  expect(body.identity.logo?.value.permission).toBeTruthy();
+  expect(body.identity.kind.recordedOn).toBe('2026-12-02T00:00:00.000Z');
+  expect(JSON.stringify(body)).not.toMatch(
+    /Private claimant|private@example|claimant/,
+  );
+});
+it('R2 R6 isolates network-specific ties and does not invent an unindexed action title or status', async () => {
+  const svc = new EntityProfileService(
+    db,
+    new ConfigService({ CARDANO_NETWORK: 'preview' }),
+    { getChainEpoch: () => Promise.resolve(701) } as GovernanceService,
+    new EntityFundsService(db, {
+      getChainEpoch: () => Promise.resolve(701),
+    } as GovernanceService),
+  );
+  const p = (await svc.read('solo')) as EntityProfile;
+  expect(p.governanceActions.totalItems).toBe(1);
+  expect(p.governanceActions.data[0]).toMatchObject({
+    title: null,
+    status: null,
+    type: null,
+    basis: 'lido_nation',
+  });
+  expect(p.alsoOn1694.dreps).toEqual([]);
+  expect(p.proposals?.data).toEqual([]);
+});
+it('R2 R7 unavailable chain freshness is stale, and invalid network configuration fails closed', async () => {
+  const noTip = new EntityProfileService(
+    db,
+    new ConfigService({ CARDANO_NETWORK: 'mainnet' }),
+    {
+      getChainEpoch: () => Promise.resolve(null),
+    } as unknown as GovernanceService,
+    new EntityFundsService(db, {
+      getChainEpoch: () => Promise.resolve(null),
+    } as unknown as GovernanceService),
+  );
+  expect(((await noTip.read('solo')) as EntityProfile).stale).toBe(true);
+  const unknown = new EntityProfileService(
+    db,
+    new ConfigService({ CARDANO_NETWORK: 'wrong' }),
+    {} as GovernanceService,
+    new EntityFundsService(db, {
+      getChainEpoch: () => Promise.resolve(701),
+    } as GovernanceService),
+  );
+  await expect(unknown.read('solo')).rejects.toThrow(
+    'network cannot be established',
+  );
+});
+it('R3 refuses missing or ambiguous proposal membership instead of guessing', async () => {
+  await db.query(
+    `INSERT INTO entity_proposals VALUES('ent_solo','mainnet','intersect','missing-proposal','public_record','2026-12-04','test')`,
+  );
+  await get('solo/proposals').expect(503);
+  await db.query(
+    `DELETE FROM entity_proposals WHERE proposal_id='missing-proposal'`,
+  );
+});
+
+it('R4 embeds the real funds service totals and preserves unpublished amounts', async () => {
+  const r = await get('solo').expect(200);
+  const funds = (r.body as EntityProfile).funds;
+  expect(funds).toEqual({
+    kind: 'figures',
+    awarded: {
+      kind: 'amount',
+      amount: '5000000',
+      source: { kind: 'on chain', readAt: '2026-12-02' },
+    },
+    distributed: { kind: 'not published' },
+    returned: { kind: 'not published' },
+  });
+  expect(funds?.returned).not.toHaveProperty('amount');
+  const empty = await get('empty').expect(200);
+  expect((empty.body as EntityProfile).funds).toEqual({
+    kind: 'figures',
+    awarded: { kind: 'not published' },
+    distributed: { kind: 'not published' },
+    returned: { kind: 'not published' },
+  });
+});
+
+it('R3 R4 resolves the same legacy proposal aliases as the funds and proposal record services', async () => {
+  const [{ record }] = await db.query<
+    Array<{
+      record: { proposalList: { rows: Array<Record<string, unknown>> } };
+    }>
+  >(
+    `SELECT record FROM funding_cycles WHERE group_slug='intersect' AND slug='test-cycle'`,
+  );
+  const row = record.proposalList.rows[0];
+  row.id = 'canonical-offchain';
+  row.detail = {
+    legacyIds: ['offchain-0'],
+    completed: false,
+    administrator: null,
+    contracts: [],
+    noMatchedContract: { availability: 'not imported', reason: 'fixture' },
+    returned: { availability: 'not published', reason: 'fixture' },
+    sources: [
+      {
+        name: 'Report',
+        url: 'https://example.org/report',
+        readAt: '2026-12-02',
+      },
+    ],
+  };
+  await db.query(
+    `UPDATE funding_cycles SET record=$1 WHERE group_slug='intersect' AND slug='test-cycle'`,
+    [record],
+  );
+  const r = await get('solo').expect(200);
+  const body = r.body as EntityProfile;
+  expect(body.proposals?.data[0].id).toBe('canonical-offchain');
+  expect(body.funds?.awarded.kind).toBe('amount');
+});
+
+it('R4 reads funds on the profile connection even with a one-connection pool', async () => {
+  const single = await new DataSource({
+    type: 'postgres',
+    url,
+    extra: {
+      options: `-c search_path=${schema}`,
+      max: 1,
+      connectionTimeoutMillis: 250,
+    },
+  }).initialize();
+  const governance = {
+    getChainEpoch: () => Promise.resolve(701),
+  } as GovernanceService;
+  try {
+    const service = new EntityProfileService(
+      single,
+      new ConfigService({ CARDANO_NETWORK: 'mainnet' }),
+      governance,
+      new EntityFundsService(single, governance),
+    );
+    const body = (await service.read('solo')) as EntityProfile;
+    expect(body.funds?.awarded.kind).toBe('amount');
+  } finally {
+    await single.destroy();
+  }
+});
+
+it('R7 includes kind and status provenance in the oldest source date and staleness', async () => {
+  const [before] = await db.query<
+    Array<{
+      kind_recorded_on: Date;
+      status_recorded_on: Date;
+    }>
+  >('SELECT kind_recorded_on,status_recorded_on FROM entities WHERE id=$1', [
+    'ent_solo',
+  ]);
+  try {
+    for (const field of ['kind_recorded_on', 'status_recorded_on']) {
+      await db.query(
+        `UPDATE entities SET ${field}='2020-01-01' WHERE id='ent_solo'`,
+      );
+      const response = await get('solo').expect(200);
+      expect((response.body as EntityProfile).readAt).toBe(
+        '2020-01-01T00:00:00.000Z',
+      );
+      expect((response.body as EntityProfile).stale).toBe(true);
+      await db.query(
+        'UPDATE entities SET kind_recorded_on=$1,status_recorded_on=$2 WHERE id=$3',
+        [before.kind_recorded_on, before.status_recorded_on, 'ent_solo'],
+      );
+    }
+  } finally {
+    await db.query(
+      'UPDATE entities SET kind_recorded_on=$1,status_recorded_on=$2 WHERE id=$3',
+      [before.kind_recorded_on, before.status_recorded_on, 'ent_solo'],
+    );
+  }
+});
+
+it('R7 dates indexed action fields by the source read, not only the editorial tie', async () => {
+  const [before] = await db.query<Array<{ finished_at: Date }>>(
+    `SELECT finished_at FROM cardano_sync_completion WHERE scope='proposals-sync:all'`,
+  );
+  try {
+    await db.query(
+      `UPDATE cardano_sync_completion SET finished_at='2020-01-02' WHERE scope='proposals-sync:all'`,
+    );
+    const response = await get('solo').expect(200);
+    expect((response.body as EntityProfile).readAt).toBe(
+      '2020-01-02T00:00:00.000Z',
+    );
+    expect((response.body as EntityProfile).stale).toBe(true);
+  } finally {
+    await db.query(
+      `UPDATE cardano_sync_completion SET finished_at=$1 WHERE scope='proposals-sync:all'`,
+      [before.finished_at],
+    );
+  }
+});
