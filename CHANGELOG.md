@@ -20,6 +20,8 @@ changes.
 
 ### Added
 
+- Add Analytics drafts for German, Swahili, Vietnamese, Japanese and Simplified Chinese across all five tabs; consolidate chart copy, preserve ICU parameters and record pending community review (#483).
+
 - Add the public entities list API with fixed 24-row paging, name search, combined kind/profile filters, card facts, historical read provenance and the shared entity Awarded figures (#497).
 
 - Name an explicitly tied entity in governance action and proposal record APIs, with status, logo permission and dated provenance; wallet links never choose the attribution (#500).

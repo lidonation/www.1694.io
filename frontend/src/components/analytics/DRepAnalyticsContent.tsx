@@ -1,12 +1,6 @@
 'use client';
 
-import {
-  createTranslator,
-  useFormatter,
-  useLocale,
-  useMessages,
-  useTranslations,
-} from 'next-intl';
+import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { ChartCard } from '@/components/charts/ChartCard';
 import type { ChartCardProps, ChartRow } from '@/components/charts/chart.types';
 import { shortAda, formatCount } from '@/components/metrics/GovernanceFigures';
@@ -17,18 +11,9 @@ import { analyticsCalendar, epochBoundary } from '@/lib/analyticsEpochs';
 import { CONFIGURED_NETWORK } from '@/constants/urls';
 import type { AnalyticsContent, AnalyticsPeriod } from './analytics.types';
 import type { DRepAnalyticsResponse, DRepSeries } from './drepAnalytics.types';
-import english from '../../../messages/analytics-dreps.en.json';
 
 export function useDRepTranslations() {
-  const locale = useLocale();
-  const messages = useMessages();
-  return createTranslator({
-    locale,
-    messages: {
-      ...english,
-      ...(messages.analyticsDreps as Partial<typeof english> | undefined),
-    },
-  });
+  return useTranslations('analytics.dreps');
 }
 export function lovelaceToAda(value: string) {
   const amount = BigInt(value);

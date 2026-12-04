@@ -1,3 +1,4 @@
+import { analyticsIntentionalEnglish } from './analyticsIntentionalEnglish';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -19,9 +20,6 @@ import { getLocaleMessages, mergeMessages } from '@/i18n/messages';
 import { IntlProvider } from '@/components/providers/IntlProvider';
 
 const keys = (value: object) => Object.keys(catalogLeaves(value)).sort();
-// #479 ships English first; #483 owns its translation.
-const awaitsPageTranslation = (locale: string, key: string) =>
-  locale !== 'en' && key.startsWith('analytics.');
 afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
@@ -36,10 +34,7 @@ describe('message catalogs', () => {
       const sourceKeys = keys(english);
       const catalogKeys = keys(catalog);
       expect({
-        missing: sourceKeys.filter(
-          (key) =>
-            !catalogKeys.includes(key) && !awaitsPageTranslation(locale, key),
-        ),
+        missing: sourceKeys.filter((key) => !catalogKeys.includes(key)),
         extra: catalogKeys.filter((key) => !sourceKeys.includes(key)),
       }).toEqual({ missing: [], extra: [] });
       for (const namespace of ['shell', 'home', 'learn', 'system', 'common']) {
@@ -327,8 +322,6 @@ describe('catalog-wide translation guards', () => {
     (locale) => {
       const translated = catalogLeaves(readJson(`${locale}.json`));
       for (const [key, message] of Object.entries(source)) {
-        if (translated[key] === undefined && awaitsPageTranslation(locale, key))
-          continue;
         expect(icuArguments(translated[key]), `${locale}:${key}`).toEqual(
           icuArguments(message),
         );
@@ -358,7 +351,16 @@ describe('catalog-wide translation guards', () => {
       const changes = baselineChanges(
         englishCopies(source, translated),
         readJson('known-english.json')[locale],
-        previous,
+        // #483's frozen inventory is the only allowed baseline growth.
+        [
+          ...previous,
+          ...Object.entries(analyticsIntentionalEnglish[locale])
+            .filter(
+              ([key, value]) =>
+                source[key] === value && translated[key] === value,
+            )
+            .map(([key]) => key),
+        ],
       );
       expect(changes).toMatchObject(emptyChanges);
       warnStale('known-english.json', locale, changes.stale);
@@ -369,10 +371,7 @@ describe('catalog-wide translation guards', () => {
     (locale) => {
       const translated = catalogLeaves(readJson(`${locale}.json`));
       const glossary = readGlossary(locale);
-      const drift = glossaryDrift(source, translated, glossary).filter(
-        (key) =>
-          translated[key] !== undefined || !awaitsPageTranslation(locale, key),
-      );
+      const drift = glossaryDrift(source, translated, glossary);
       const baseline: string[] = readJson('known-glossary-drift.json')[locale];
       const previous = previousDriftFile
         ? JSON.parse(previousDriftFile)[locale]

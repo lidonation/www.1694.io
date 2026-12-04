@@ -1,7 +1,5 @@
 'use client';
-import { useFormatter, useLocale, useNow } from 'next-intl';
-import { useFeatureTranslations } from '@/hooks/useFeatureTranslations';
-import english from '../../../messages/analytics-delegation.en.json';
+import { useFormatter, useLocale, useNow, useTranslations } from 'next-intl';
 import { useAdaFormatter } from '@/components/formatting/Values';
 import { ChartCard } from '@/components/charts/ChartCard';
 import { ChartDataTable } from '@/components/charts/ChartDataTable';
@@ -52,7 +50,7 @@ export function useDelegationContent(
   response: Response | undefined,
   onRetry: () => void,
 ): AnalyticsContent {
-  const t = useFeatureTranslations('analyticsDelegation', english);
+  const t = useTranslations('analytics.delegation');
   const format = useFormatter();
   const locale = useLocale();
   const formatAda = useAdaFormatter();

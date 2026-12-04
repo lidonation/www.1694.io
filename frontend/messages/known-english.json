@@ -1,5 +1,8 @@
 {
   "de": [
+    "analytics.tabs.delegation",
+    "analytics.tabs.treasury",
+    "analytics.treasury.d2",
     "cipReader.commit",
     "cipReader.status",
     "directory.count",
@@ -33,6 +36,15 @@
     "walletSignIn.preview"
   ],
   "sw": [
+    "analytics.actions.definitions.epoch",
+    "analytics.bodies.definitions.epoch",
+    "analytics.chart.epoch",
+    "analytics.chart.readingEpochOnly",
+    "analytics.delegation.definitions.epoch",
+    "analytics.delegation.epoch",
+    "analytics.dreps.epoch",
+    "analytics.treasury.d1",
+    "analytics.treasury.epoch",
     "cipReader.commit",
     "feedback.mainnet",
     "feedback.preview",
@@ -51,6 +63,15 @@
     "walletSignIn.preview"
   ],
   "vi": [
+    "analytics.actions.definitions.epoch",
+    "analytics.bodies.definitions.epoch",
+    "analytics.chart.epoch",
+    "analytics.chart.readingEpochOnly",
+    "analytics.delegation.definitions.epoch",
+    "analytics.delegation.epoch",
+    "analytics.dreps.epoch",
+    "analytics.treasury.d1",
+    "analytics.treasury.epoch",
     "feedback.mainnet",
     "feedback.preview",
     "homeOpening.epochLabel",
