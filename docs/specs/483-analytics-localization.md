@@ -30,9 +30,7 @@ Read #483 and its notes, #272/#489 design handoffs, #481/#482/#491–493,
 #389/#425 and their existing localization contracts; AGENTS.md, CLAUDE.md,
 README/CONTRIBUTING, frontend README, docs/localization.md, docs/translating.md,
 release stack decisions, Analytics spec and frontend message/CI patterns.
-The `.claude/docs` paths mentioned in CLAUDE.md are absent in this checkout.
-No external reviewer contact, invitation, approval, deployment or CI upload
-is authorized here. Reviewers use the existing Weblate flow from #389/#425;
+Reviewers use the existing Weblate flow from #389/#425;
 its generated correction MR supplies #483's MR evidence. Screenshot upload
 infrastructure is unchanged; this change supplies local browser evidence,
 not a live Weblate upload or approval.
@@ -67,4 +65,4 @@ claimed. Screen-reader and live-network acceptance remain #484.
 
 #462 confirms that Darlington supplies reviewers through his community
 connections. Its six reviewer rows were still pending when read on
-4 December 2026. Do not recruit or contact outside reviewers in this run.
+4 December 2026.
