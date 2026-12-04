@@ -92,7 +92,11 @@ timeout or production configuration is changed.
 
 Red-first reader/consumer behavior failures were observed. Focused record
 PostgreSQL and registered HTTP checks, all-package type/lint/build checks and
-full unit suites were run. Final counts and commands are in the MR Verification.
+full unit suites were run. Final checks: backend 1,606 tests and 124 registered-route cases; frontend
+3,978 tests (also rechecked as two final shards of 2,068 and 1,910); queue
+421 tests, plus real PostgreSQL quota/BullMQ checks. All package type checks,
+lint and production builds pass; baseline lint warnings remain. Commands and
+environment details are in the MR Verification.
 Two optional ClickHouse integration cases remain environment-gated; no
 ClickHouse service or columnar query changed in this MR.
 
@@ -107,3 +111,10 @@ with the ordinary release promotion. Verify same-network configuration and a
 known single tie, a null case and a multi-tie case. Rollback reverts application
 code; existing registry rows are unchanged. `weblate_screenshots` is unrelated.
 Remote CI is not checked, triggered manually or watched. No merge/deployment.
+
+Final inline adversarial review covered all 18 changed files under OCR 1.13.13
+rules. One environment-dependent unit fixture was corrected: an undefined
+ConfigService key could fall back to the runner environment; an explicit empty
+network now makes the no-network fixture deterministic. The red failure under
+CARDANO_NETWORK=mainnet and subsequent passing checks are retained as evidence
+in the delivery report. No remaining code findings.

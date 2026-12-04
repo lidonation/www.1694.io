@@ -81,7 +81,7 @@ test('the record API carries all narrative fields without changing the original 
     { query: vi.fn(async () => [action]) } as unknown as DataSource,
     { getChainEpoch: async () => 100 } as unknown as GovernanceService,
     {} as BlockfrostService,
-    new ConfigService({ CARDANO_NETWORK: undefined }),
+    new ConfigService({ CARDANO_NETWORK: '' }),
   );
   expect((await service.read(`${hash}#0`)).anchor).toEqual({
     url: action.anchor_url,

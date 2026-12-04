@@ -72,7 +72,7 @@ function setup() {
     groups as never,
     actions as never,
     mandate as never,
-    new ConfigService({ CARDANO_NETWORK: undefined }),
+    new ConfigService({ CARDANO_NETWORK: '' }),
   );
   return { row, group, cycle, detail, db, groups, actions, mandate, service };
 }
