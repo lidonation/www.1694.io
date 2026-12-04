@@ -106,6 +106,36 @@ test('renders safe Markdown tables with formatting and scrollable semantics', ()
   );
 });
 
+test('keeps duration and cost columns together only in matching budget tables', () => {
+  const { rerender } = render(
+    <UserMarkdown
+      source={
+        '| Milestone | Deliverable | Duration | Cost |\n| --- | --- | --- | --- |\n| Work | Details | Q1 2027 12 weeks | ₳514,445 |'
+      }
+    />,
+  );
+  expect(screen.getByRole('table')).toHaveClass(
+    '[&_td:nth-last-child(-n+2)]:whitespace-nowrap',
+    '[&_th:nth-last-child(-n+2)]:whitespace-nowrap',
+  );
+  rerender(
+    <NextIntlClientProvider
+      locale="en"
+      timeZone="UTC"
+      messages={{ ui: { markdownTable: 'Table' } }}
+    >
+      <UserMarkdown
+        source={
+          '| Duration | Description |\n| --- | --- |\n| 12 weeks | Long text |'
+        }
+      />
+    </NextIntlClientProvider>,
+  );
+  expect(screen.getByRole('table')).not.toHaveClass(
+    '[&_td:nth-last-child(-n+2)]:whitespace-nowrap',
+  );
+});
+
 test('leaves image syntax literal without a guarded per-text upload contract', () => {
   const chunks = [
     '![remote](https://images.example.test/chart.png)',

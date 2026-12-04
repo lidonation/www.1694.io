@@ -717,3 +717,58 @@ test("every shard serves the #385 mechanism and result-state fixture routes", as
     await fixture.close();
   }
 });
+
+test("normal browser-CI API supports Pulse locale fixtures, reset, filters, members and figure errors", async () => {
+  const server = await startArchiveFixture("http://127.0.0.1:0");
+  const read = async (path) => {
+    const response = await fetch(server.origin + path);
+    return { status: response.status, body: await response.json() };
+  };
+  const control = (state) =>
+    fetch(server.origin + "/__pulse", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(state),
+    });
+  try {
+    await control({ reset: true });
+    let page = await read("/misc/activity");
+    assert.equal(page.status, 200);
+    assert.equal(page.body.items[0].kind, "note");
+    page = await read("/misc/activity?type=info_action");
+    assert.equal(page.body.items[0].kind, "vote");
+    assert.equal(page.body.items[0].action.title, "Improve the constitution");
+    await control({ groupCount: 14, figuresError: true });
+    page = await read("/misc/activity");
+    assert.equal(page.body.items[0].count, 14);
+    const members = await read("/misc/activity/groups/2026-07-07");
+    assert.equal(members.body.items.length, 10);
+    assert.equal(members.body.nextCursor, "10");
+    assert.equal((await read("/misc/activity/figures")).status, 503);
+    await control({ reset: true });
+    assert.equal((await read("/misc/activity/figures")).status, 200);
+    assert.equal((await read("/misc/activity")).body.items[0].kind, "note");
+    assert.equal((await read("/cip1694/history?page=1")).status, 200);
+  } finally {
+    await server.close();
+  }
+});
+
+test("shared Pulse control rejects malformed and oversized bodies without stopping the fixture", async () => {
+  const server = await startArchiveFixture("http://127.0.0.1:0");
+  const post = (body) =>
+    fetch(server.origin + "/__pulse", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body,
+    });
+  try {
+    assert.equal((await post("{not json")).status, 400);
+    assert.equal((await post("[]")).status, 400);
+    assert.equal((await post(JSON.stringify({ pad: "x".repeat(5000) }))).status, 413);
+    assert.equal((await post(JSON.stringify({ reset: true }))).status, 200);
+    assert.equal((await fetch(server.origin + "/misc/activity")).status, 200);
+  } finally {
+    await server.close();
+  }
+});

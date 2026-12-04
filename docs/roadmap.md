@@ -1,5 +1,7 @@
 # Project Roadmap
 
+- **Dingo API coverage (#559, incomplete experiment)**: Isolated provider inventory, synthetic contract fixtures and exact same-point stake comparison CLI prepared. Live Dingo API parity, epoch-boundary balances, known-action lifecycle/metadata and authoritative historical semantics remain unverified. Existing providers unchanged; no deployment or real submission. See [coverage contract](specs/559-dingo-api-coverage.md).
+
 - **Preview governance reads (#558, incomplete experiment)**: Opt-in indexed shadow queries, atomic PostgreSQL summaries and immutable ClickHouse generations; fixture equality and rollback/reapplication checked. Synthetic warm-cache measurements only, with a 10× ClickHouse memory-budget failure. Live #556 acceptance, representative independent data, approved targets and full workload/resource comparison remain blocked. No production recommendation or deployment. See [experiment contract](specs/558-governance-projection.md).
 
 - **Pulse filters (#549)**: Shared Timeline Show controls, URL-restored action type and DRep/action matching, votes-only restrictions, removable chips, reset/focus/announcements and responsive disclosure implemented for review. English only; localization #552 and native acceptance #553 remain separate. No deployment. See [filter contract](implementation/549-pulse-filters.md).
@@ -286,6 +288,10 @@ Cards remain #555; no deployment performed.
 ### Pulse small-delegation bundles (#550)
 
 Implemented for review on `release/2.0.0`: the shared Timeline bundle has a site-wide summary, lazy paged members, DRep-scoped retry, and live summary replacement without moving an open list. See [the implementation and verification notes](implementation/550-pulse-small-delegations.md). Native-language, screen-reader and Safari acceptance remain in #552/#553; no release is implied.
+
+### Pulse localization (#552)
+
+Pulse five-language drafts and local locale checks implemented for review on `release/2.0.0`. See [the localization record](specs/552-pulse-localization.md). Native-speaker approval and Japanese/German screen-reader acceptance are pending.
 
 ### Voting bodies Analytics UI (#492)
 

@@ -18,6 +18,8 @@ changes.
 
 ### Added
 
+- Add Pulse drafts in German, Japanese, Swahili, Simplified Chinese and Vietnamese, with ICU counts, contextual note-author links, Latin/CJK typography checks and a pending community-review record (#552).
+
 - Show unfiltered current-epoch Pulse figures above Reading Pulse, with sticky desktop cards, compact mobile totals, head updates, Pause/Resume and independent loading/error states (#555).
 
 - Expand Pulse small-delegation days through the shared Timeline bundle, with DRep totals, paged members and stable live summary updates (#550).
