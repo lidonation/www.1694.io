@@ -5,15 +5,13 @@ import ja from '../../../messages/ja.json';
 import sw from '../../../messages/sw.json';
 import zh from '../../../messages/zh.json';
 import vi from '../../../messages/vi.json';
+import {
+  preparePulseFixture,
+  pulseFixtureControl,
+} from '../../support/pulseFixture';
 
 const catalogs = { en, de, ja, sw, zh, vi };
-const control = (state: object) =>
-  cy.request(
-    'POST',
-    (Cypress.expose('pulseFixtureUrl') as string | undefined) ??
-      `${Cypress.expose('backendUrl')}/__pulse`,
-    state,
-  );
+const control = pulseFixtureControl;
 const geometry = (width: number) => {
   cy.document().then((doc) => {
     expect(doc.documentElement.scrollWidth).to.be.at.most(width + 1);
@@ -52,22 +50,7 @@ for (const [locale, messages] of Object.entries(catalogs).filter(
   const t = createTranslator({ locale, messages });
   describe(`${locale} Pulse localization (#552)`, () => {
     beforeEach(() => {
-      if (!Cypress.expose('pulseFixtureUrl')) {
-        const api = new URL(Cypress.expose('backendUrl') as string);
-        expect(api.protocol).to.eq('http:');
-        expect(['localhost', '127.0.0.1']).to.include(api.hostname);
-        // Only the loopback fixture API may bypass the shared unstubbed-call guard.
-        cy.intercept(
-          {
-            method: 'GET',
-            hostname: api.hostname,
-            port: Number(api.port),
-            pathname: /^\/misc\/activity(?:\/.*)?$/,
-          },
-          (request) => request.continue(),
-        );
-      }
-      control({ reset: true });
+      preparePulseFixture();
       cy.on('window:before:load', (win) =>
         win.localStorage.setItem(
           '1694.preferences',
