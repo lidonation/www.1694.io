@@ -3,7 +3,10 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { getPublicHomeActivity } from '@/services/requests/getPublicHomeActivity';
 import { homeActivityQueryKey } from '../../types/activity';
 import { QueryClient, dehydrate } from '@tanstack/react-query';
+import { connection } from 'next/server';
 import { homeMetricsFixture as metrics } from './fixtures/homeMetrics';
+
+vi.mock('next/server', { spy: true });
 const fetcher = vi.fn();
 afterEach(() => vi.unstubAllGlobals());
 vi.mock('@/constants/urls', () => ({
@@ -34,6 +37,7 @@ const page = {
 beforeEach(() => {
   vi.stubGlobal('fetch', fetcher);
   fetcher.mockReset();
+  vi.mocked(connection).mockReset().mockResolvedValue(undefined);
 });
 test('public seed requests exactly seven with the delegation floor, no session, no redirects or shared HTML cache', async () => {
   fetcher.mockResolvedValue({ ok: true, json: async () => page });
@@ -142,18 +146,24 @@ test('server outages are readable errors, not loading skeletons or successful em
   expect(html).not.toMatch(/₳\s*0\.00/);
 });
 
-test('metrics and activity start concurrently rather than making navigation await serial deadlines', async () => {
+test('Home waits for a request before starting both public reads concurrently', async () => {
   const { default: Page } = await import('@/app/[locale]/page');
-  const pending = Promise.withResolvers<{
-    ok: boolean;
-    json: () => Promise<unknown>;
-  }>();
+  const request = Promise.withResolvers<void>();
+  const pending = Promise.withResolvers<{ ok: boolean }>();
+  vi.mocked(connection).mockReturnValue(request.promise);
   fetcher.mockReturnValue(pending.promise);
   const result = Page();
-  expect(fetcher).toHaveBeenCalledTimes(2);
-  expect(
-    fetcher.mock.calls.map(([url]) => new URL(url).pathname).sort(),
-  ).toEqual(['/base/misc/activity', '/base/misc/metrics']);
-  pending.resolve({ ok: false, json: async () => ({}) });
-  await result;
+  try {
+    expect(connection).toHaveBeenCalledOnce();
+    expect(fetcher).not.toHaveBeenCalled();
+    request.resolve();
+    await vi.waitFor(() => expect(fetcher).toHaveBeenCalledTimes(2));
+    expect(
+      fetcher.mock.calls.map(([url]) => new URL(url).pathname).sort(),
+    ).toEqual(['/base/misc/activity', '/base/misc/metrics']);
+  } finally {
+    request.resolve();
+    pending.resolve({ ok: false });
+    await result;
+  }
 });

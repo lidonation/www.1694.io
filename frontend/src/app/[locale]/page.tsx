@@ -8,6 +8,7 @@ import { metricsQueryKey } from '../../../types/metrics';
 import { getPublicHomeActivity } from '@/services/requests/getPublicHomeActivity';
 import { homeActivityQueryKey } from '../../../types/activity';
 import type { Metadata } from 'next';
+import { connection } from 'next/server';
 import { LegacyCipRedirect } from '@/components/1694.io/LegacyCipRedirect';
 import { HomeOpening } from '@/components/home/HomeOpening';
 import { HomePanels } from '@/components/home/HomePanels';
@@ -23,6 +24,8 @@ export async function generateMetadata({
 }
 
 export default async function Page() {
+  // Release images receive the public API URL at startup, after the build.
+  await connection();
   const client = new QueryClient();
   const [metrics, page] = await Promise.all([
     getPublicHomeMetrics(),
