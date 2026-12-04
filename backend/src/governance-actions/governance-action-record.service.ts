@@ -1,3 +1,5 @@
+import { ConfigService } from '@nestjs/config';
+import { readActionEntity } from '../entity-registry/entity-attribution.reader';
 import {
   BadRequestException,
   Injectable,
@@ -28,6 +30,7 @@ export class GovernanceActionRecordService {
     @InjectDataSource('default') private readonly db: DataSource,
     private readonly governance: GovernanceService,
     private readonly chain: BlockfrostService,
+    private readonly config: ConfigService,
   ) {}
 
   async read(input: string): Promise<GovernanceActionRecord> {
@@ -49,11 +52,16 @@ export class GovernanceActionRecordService {
     ]);
     if (!action) throw new NotFoundException('Governance action not found');
 
-    const [tallies, funding] = await Promise.all([
+    const [tallies, funding, entity] = await Promise.all([
       loadGovernanceTallies(this.db, this.chain, [action.id], {
         includeCommitteeNonVoters: true,
       }),
       readActionFunding(this.db, ref),
+      readActionEntity(
+        this.db,
+        this.config.get<string>('CARDANO_NETWORK'),
+        ref,
+      ),
     ]);
     const tally = tallies.get(action.id);
     if (!tally)
@@ -104,7 +112,7 @@ export class GovernanceActionRecordService {
         depositLovelace: action.deposit_lovelace,
         depositState: depositState(action),
         depositReturnAddress: action.return_stake_address,
-        entity: null,
+        entity,
       },
       ...actionFreshness(action, chainEpoch),
     };

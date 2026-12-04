@@ -1,3 +1,6 @@
+import { ConfigService } from '@nestjs/config';
+import { readProposalEntity } from '../entity-registry/entity-attribution.reader';
+import { proposalEntitySource } from '../entity-registry/entity-attribution.contract';
 import { Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
@@ -83,6 +86,7 @@ export class ProposalRecordService {
     private readonly groups: FundingGroupsService,
     private readonly actions: ProposalsService,
     private readonly mandates: CycleMandateService,
+    private readonly config: ConfigService,
   ) {}
 
   async findOne(id: string) {
@@ -146,7 +150,7 @@ export class ProposalRecordService {
       detail?.contracts ?? [],
       detail?.adaParts,
     );
-    const [action, mandateAction] = await Promise.all([
+    const [action, mandateAction, entity] = await Promise.all([
       row.action
         ? readIndexedAction(
             this.actions,
@@ -155,6 +159,12 @@ export class ProposalRecordService {
           )
         : Promise.resolve<null>(null),
       this.mandates.read(cycle),
+      readProposalEntity(
+        this.db,
+        this.config.get<string>('CARDANO_NETWORK'),
+        proposalEntitySource(group.slug, cycle.slug),
+        row.id,
+      ),
     ]);
     const sources = [...group.sources, ...cycle.sources].map((s) => ({
       name: s.label,
@@ -193,6 +203,7 @@ export class ProposalRecordService {
       };
     return {
       id: row.id,
+      entity,
       kind: row.kind,
       title: row.title,
       group: {

@@ -1,3 +1,6 @@
+import { EntityRegistry1796400000000 } from '../migrations/1796400000000-EntityRegistry';
+import { proposalEntitySource } from '../entity-registry/entity-attribution.contract';
+import { ConfigService } from '@nestjs/config';
 import 'reflect-metadata';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { randomUUID } from 'node:crypto';
@@ -65,6 +68,7 @@ describe.skipIf(!url)(
         await new CycleProposalLists1796202000000().up(r);
         await new ProposalDetails1796210400000().up(r);
         await new ProposalDetails1796210400000().up(r);
+        await new EntityRegistry1796400000000().up(r);
         await r.commitTransaction();
       } catch (error) {
         await r.rollbackTransaction();
@@ -78,6 +82,7 @@ describe.skipIf(!url)(
         groups,
         actions as never,
         new CycleMandateService(actions as never),
+        new ConfigService({ CARDANO_NETWORK: 'mainnet' }),
       );
       const service = new ActionsProposalsService(
         { get: () => 'http://source' } as never,
@@ -125,6 +130,7 @@ describe.skipIf(!url)(
       expect(response.headers['cache-control']).toBe('public, max-age=60');
       expect(response.body.record).toMatchObject({
         id,
+        entity: null,
         group: { slug: 'intersect' },
         cycle: { slug: '2025-cardano-budget' },
         distribution: {
@@ -170,6 +176,47 @@ describe.skipIf(!url)(
         .expect(200);
       expect(answer.body.data.body).toBe('**source** <b>not rendered</b>');
       expect(answer.body.record.offchainText.format).toBe('source');
+    });
+    it('#500 returns only its explicit, source-qualified proposal tie, including through an alias', async () => {
+      const row = details[0];
+      const source = proposalEntitySource(row.group, row.cycle);
+      const tie = async (
+        entity: string,
+        network: string,
+        proposalSource: string,
+      ) => {
+        await db.query(
+          `INSERT INTO entity_proposals(entity_id,network,proposal_source,proposal_id,basis,recorded_on,evidence)
+          VALUES($1,$2,$3,$4,'lido_nation','2026-12-04','Reviewed fixture')`,
+          [entity, network, proposalSource, row.id],
+        );
+      };
+      try {
+        await tie('ent_intersect', 'preview', source);
+        await tie('ent_intersect', 'mainnet', 'different-source');
+        expect((await records.findOne(row.id))?.entity).toBeNull();
+        await tie('ent_amaru', 'mainnet', source);
+        const expected = {
+          slug: 'amaru',
+          name: 'Amaru',
+          status: 'unclaimed',
+          logo: expect.objectContaining({ permission: expect.any(String) }),
+          tie: { basis: 'lido_nation', recordedOn: '2026-12-04' },
+        };
+        expect((await records.findOne('legacy-document'))?.entity).toEqual(
+          expected,
+        );
+        const response = await request(app.getHttpServer())
+          .get(`/actions-proposals/records/${encodeURIComponent(row.id)}`)
+          .expect(200);
+        expect(response.body.record.entity).toEqual(expected);
+        await tie('ent_intersect', 'mainnet', source);
+        expect((await records.findOne(row.id))?.entity).toBeNull();
+      } finally {
+        await db.query('DELETE FROM entity_proposals WHERE proposal_id=$1', [
+          row.id,
+        ]);
+      }
     });
     it('migration replays without duplication and rollback preserves pre-existing list IDs and rows', async () => {
       const before = await db.query(
