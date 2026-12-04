@@ -22,7 +22,15 @@ export const pollEligibilitySchema = z.object({
   drepId: z.string().nullable(),
   drepName: z.string().nullable(),
   votingPowerAda: amount,
-  response: z.object({ id: z.string(), vote_result: z.boolean() }).nullable(),
+  response: z
+    .object({
+      id: z.string(),
+      vote_result: z.boolean(),
+      withdrawn: z.boolean().optional(),
+      createdAt: z.string().nullable().optional(),
+      updatedAt: z.string().nullable().optional(),
+    })
+    .nullable(),
   network: z.enum(['mainnet', 'preview', 'preprod']).nullable(),
   publishedTo: z.literal('GovTool'),
   pollId: z
@@ -35,8 +43,23 @@ export const pollEligibilitySchema = z.object({
     .optional(),
 });
 export type PollEligibility = z.infer<typeof pollEligibilitySchema>;
+export type PollOperation = 'new' | 'change' | 'withdraw';
+/** The owned response that counts now; a source-returned withdrawn record does not. */
+export const activeResponse = (eligibility: PollEligibility | undefined) =>
+  eligibility?.response && !eligibility.response.withdrawn
+    ? eligibility.response
+    : null;
+/** Change and withdrawal act on a standing response, so only these reasons allow them. */
+export const allowsResponseMutation = (reason: PollEligibility['reason']) =>
+  reason === null || reason === 'already_responded';
+/** A change rewrites the response in place, so its latest write dates the standing choice. */
+export const responsePublishedAt = (response: PollEligibility['response']) =>
+  response?.updatedAt ?? response?.createdAt;
 export type PollSigningProgress = 'stake' | 'drep';
 export type PollDialogState =
+  | 'withdraw'
+  | 'withdrawing'
+  | 'withdrawn'
   | 'review'
   | 'waiting'
   | 'publishing'

@@ -45,6 +45,10 @@ for (const theme of ['light', 'dark']) {
   describe(`Poll response · ${theme}`, () => {
     beforeEach(() => {
       currentTheme = theme;
+      cy.intercept('GET', '**/actions-proposals/20/comments', {
+        data: [],
+        meta: { pagination: { total: 0 } },
+      });
       cy.intercept('GET', '**/actions-proposals/freshness?*', { stale: false });
       cy.intercept('GET', '**/metrics/catalyst-proposals/*', {
         proposals: 4,
@@ -112,6 +116,100 @@ for (const theme of ['light', 'dark']) {
         'Server says this is a holder. You can still comment.',
       ).should('be.visible');
       cy.contains('button', 'Review response').should('not.exist');
+    });
+
+    it('changes, withdraws with cancellation, then responds afresh; rereads the server tally', () => {
+      let response: { id: string; vote_result: boolean } | null = {
+        id: '10',
+        vote_result: true,
+      };
+      let tallyReads = 0;
+      cy.intercept('GET', '**/actions-proposals/20/poll/tally', (req) => {
+        tallyReads++;
+        req.reply({ statusCode: 404, body: {} });
+      }).as('tally');
+      cy.intercept('PUT', '**/actions-proposals/20/poll/votes', (req) => {
+        expect(req.body).to.deep.equal({ data: { vote_result: false } });
+        response = { id: '10', vote_result: false };
+        req.reply({ data: { id: '10' } });
+      }).as('change');
+      cy.intercept('DELETE', '**/actions-proposals/20/poll/votes', (req) => {
+        expect(req.body || '').to.equal('');
+        response = null;
+        req.reply({ data: { id: '10' } });
+      }).as('withdraw');
+      cy.intercept('POST', '**/actions-proposals/20/poll/votes', (req) => {
+        expect(req.body).to.deep.equal({
+          data: { bd_poll_id: '2', vote_result: true },
+        });
+        response = { id: '11', vote_result: true };
+        req.reply({ data: { id: '11' } });
+      }).as('republish');
+      visit(() => ({
+        ...eligible,
+        canRespond: !response,
+        canChange: !!response,
+        canWithdraw: !!response,
+        reason: response ? 'already_responded' : null,
+        response,
+      }));
+      cy.contains('button', 'Change my response').click();
+      cy.contains('button', 'Review change').should('be.disabled');
+      cy.contains('label', 'No: do not include it').click();
+      cy.contains('button', 'Review change').click();
+      cy.get('[role=dialog]').should('contain', 'Replaces');
+      cy.contains('button', 'Publish change').click();
+      cy.wait('@change');
+      cy.get('[role=dialog]').should(
+        'contain',
+        'You now respond No. It replaced your earlier response, Yes.',
+      );
+      cy.contains('button', 'Close').click();
+      cy.contains('You responded No').should('be.visible');
+      cy.contains('button', 'Withdraw my response').click();
+      cy.contains('button', 'Keep my response').click();
+      cy.contains('button', 'Withdraw my response')
+        .should('be.focused')
+        .click();
+      cy.contains('button', 'Withdraw response').click();
+      cy.wait('@withdraw');
+      cy.get('[role=dialog]').should(
+        'contain',
+        'You have no response on this poll.',
+      );
+      cy.contains('button', 'Close').click();
+      cy.contains('You responded No').should('not.exist');
+      review();
+      cy.contains('button', 'Publish response').click();
+      cy.wait('@republish');
+      cy.get('[role=dialog] h2').should('have.text', 'Response published');
+      cy.then(() => expect(tallyReads).to.be.greaterThan(2));
+    });
+    it('withdraw confirmation reflows, keeps identity visible and restores focus on Escape at 375px', () => {
+      cy.viewport(375, 812);
+      visit({
+        ...eligible,
+        canRespond: false,
+        canChange: true,
+        canWithdraw: true,
+        reason: 'already_responded',
+        response: { id: '10', vote_result: true },
+      });
+      cy.contains('button', 'Withdraw my response').click();
+      cy.injectAxe();
+      cy.checkA11y('[role=dialog]');
+      cy.get('[role=dialog]')
+        .should('contain', 'signed message, not a transaction')
+        .and('contain', 'Server DRep');
+      cy.get('[role=dialog]').then((dialog) =>
+        expect(dialog[0].scrollWidth).to.be.at.most(dialog[0].clientWidth),
+      );
+      cy.screenshot(`poll-response-${theme}-375-withdraw`, {
+        capture: 'viewport',
+      });
+      cy.get('[role=dialog]').trigger('keydown', { key: 'Escape' });
+      cy.get('[role=dialog]').should('not.exist');
+      cy.contains('button', 'Withdraw my response').should('be.focused');
     });
     it('reflows without sideways scrolling at 375px', () => {
       cy.viewport(375, 812);

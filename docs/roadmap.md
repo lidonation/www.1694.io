@@ -1,6 +1,7 @@
 # Project Roadmap
 
 - **Pulse filters (#549)**: Shared Timeline Show controls, URL-restored action type and DRep/action matching, votes-only restrictions, removable chips, reset/focus/announcements and responsive disclosure implemented for review. English only; localization #552 and native acceptance #553 remain separate. No deployment. See [filter contract](implementation/549-pulse-filters.md).
+- **DRep poll response changes and withdrawal (#387)**: API-gated change/review and withdrawal/confirmation, truthful failure and closed states, cache cleanup and fresh-response flow implemented for draft review. Deployed GovTool capabilities, source timestamps/history and native design acceptance remain gates. No deployment. See [implementation contract](implementation/387-poll-response-changes.md).
 - **Governance action full-text follow-up**: Complete CIP-108 abstract, motivation and rationale through the existing metadata trust guard; safe Markdown and action-specific public IPFS gateway links. Local fixture acceptance only; no deployment. See [follow-up contract](specs/governance-action-full-text-ipfs.md).
 
 - **DRep poll response review (#386)**: Server-authoritative eligibility and response metadata, review-before-publication, recoverable signing/publishing states, read-only closed responses and server-backed list participation implemented for review. Change/Withdraw remains #387, translations #389 and live wallet/service acceptance #390. No deployment. See [implementation contract](implementation/386-poll-response.md).
