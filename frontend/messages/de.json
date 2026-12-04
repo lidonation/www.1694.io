@@ -933,6 +933,20 @@
     "imageSize": "Das Bild darf höchstens {max} MB groß sein",
     "invalidValue": "Überprüfe diesen Wert"
   },
+  "profileVotingPowerHistory": {
+    "title": "Stimmgewicht nach Epoche",
+    "definition": "Das dokumentierte Stimmgewicht dieses DRep in jeder abgeschlossenen Preview-Epoche, nicht der aktuell delegierte Betrag.",
+    "unit": "Stimmgewicht in ada",
+    "source": "Ledger-Snapshots von Preview",
+    "power": "Stimmgewicht",
+    "showTable": "Tabelle zum Stimmgewicht anzeigen",
+    "showChart": "Diagramm zum Stimmgewicht anzeigen",
+    "tableActive": "Stimmgewicht wird als Tabelle angezeigt.",
+    "chartActive": "Stimmgewicht wird als Diagramm angezeigt.",
+    "latest": "Letzter verfügbarer Wert: {amount} in Epoche {epoch}.",
+    "noSnapshots": "Für diesen Zeitraum sind keine Snapshots des Stimmgewichts verfügbar.",
+    "coverage": "Letzte 30 abgeschlossene Preview-Epochen. Eine Lücke bedeutet, dass für diese Epoche kein Snapshot vorliegt, nicht dass das Stimmgewicht null war."
+  },
   "profilePublic": {
     "objectives": "Ziele",
     "motivations": "Motivation",

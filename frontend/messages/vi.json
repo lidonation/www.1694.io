@@ -933,6 +933,20 @@
     "imageSize": "Ảnh không được vượt quá {max} MB",
     "invalidValue": "Kiểm tra giá trị này"
   },
+  "profileVotingPowerHistory": {
+    "title": "Quyền biểu quyết theo kỷ nguyên",
+    "definition": "Quyền biểu quyết được ghi lại cho DRep này trong từng kỷ nguyên Preview đã hoàn tất, không phải lượng stake đang được ủy quyền.",
+    "unit": "Quyền biểu quyết tính bằng ada",
+    "source": "Ảnh chụp sổ cái Preview",
+    "power": "Quyền biểu quyết",
+    "showTable": "Hiển thị bảng quyền biểu quyết",
+    "showChart": "Hiển thị biểu đồ quyền biểu quyết",
+    "tableActive": "Đang hiển thị quyền biểu quyết dưới dạng bảng.",
+    "chartActive": "Đang hiển thị quyền biểu quyết dưới dạng biểu đồ.",
+    "latest": "Mốc có dữ liệu gần nhất: {amount} ở kỷ nguyên {epoch}.",
+    "noSnapshots": "Không có ảnh chụp quyền biểu quyết trong khoảng này.",
+    "coverage": "30 kỷ nguyên Preview đã hoàn tất gần nhất. Khoảng trống nghĩa là không có ảnh chụp trong kỷ nguyên đó, không phải quyền biểu quyết bằng không."
+  },
   "profilePublic": {
     "objectives": "Mục tiêu",
     "motivations": "Động lực",

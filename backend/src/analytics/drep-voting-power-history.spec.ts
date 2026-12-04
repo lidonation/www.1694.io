@@ -1,0 +1,159 @@
+import { HttpService } from '@nestjs/axios';
+import { ConfigService } from '@nestjs/config';
+import { Test } from '@nestjs/testing';
+import { INestApplication } from '@nestjs/common';
+import { bech32 } from 'bech32';
+import { of, Subject, throwError } from 'rxjs';
+import request from 'supertest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { RequestBudget } from '../blockfrost/request-budget';
+import { DRepVotingPowerHistoryController } from './drep-voting-power-history.controller';
+import { DRepVotingPowerHistoryService } from './drep-voting-power-history.service';
+
+const typed = (header: number) =>
+  bech32.encode(
+    'drep',
+    bech32.toWords(
+      Buffer.concat([Buffer.from([header]), Buffer.alloc(28, 0xab)]),
+    ),
+  );
+const legacy = bech32.encode('drep', bech32.toWords(Buffer.alloc(28, 0xab)));
+const point = { epoch: 1200, voting_power_lovelace: '12345678901234567' };
+const source = { source: 'dbsync', unit: 'lovelace', epochs: [point] };
+const route = (id: string, search = 'from=1199&to=1201') =>
+  `/analytics/dreps/${id}/voting-power?${search}`;
+
+let app: INestApplication<Parameters<typeof request>[0]> | undefined;
+async function setup(enabled = true, gateway = true) {
+  const get = vi.fn().mockReturnValue(of({ data: source }));
+  const budget = {
+    scope: vi.fn().mockReturnValue('shared'),
+    acquire: vi.fn().mockResolvedValue(undefined),
+    failure: vi.fn().mockResolvedValue(new Error('budget deferred')),
+  };
+  const module = await Test.createTestingModule({
+    controllers: [DRepVotingPowerHistoryController],
+    providers: [
+      DRepVotingPowerHistoryService,
+      { provide: HttpService, useValue: { get } },
+      { provide: RequestBudget, useValue: budget },
+      {
+        provide: ConfigService,
+        useValue: new ConfigService({
+          DREP_VOTING_POWER_HISTORY_ENABLED: enabled ? 'true' : 'false',
+          ...(gateway
+            ? {
+                CARDANO_API_URL: 'http://preview.example.test/api/v0',
+                CARDANO_API_PROJECT_ID: 'test-project-id',
+              }
+            : {
+                BLOCKFROST_NETWORK_URL: 'https://legacy.example.test/api/v0',
+                BLOCKFROST_NETWORK_PROJECT_ID: 'legacy-key',
+              }),
+        }),
+      },
+    ],
+  }).compile();
+  app =
+    module.createNestApplication<
+      INestApplication<Parameters<typeof request>[0]>
+    >();
+  await app.init();
+  return { get, budget, api: request(app.getHttpServer()) };
+}
+
+afterEach(async () => {
+  await app?.close();
+  app = undefined;
+});
+
+describe('DRep gateway history API', () => {
+  it('uses one metered, non-redirecting gateway request and preserves exact lovelace and gaps', async () => {
+    const { get, budget, api } = await setup();
+    await api
+      .get(route(legacy))
+      .expect('Cache-Control', 'no-store')
+      .expect(200, { ...source, from: 1199, to: 1201 });
+    expect(get).toHaveBeenCalledTimes(1);
+    expect(get).toHaveBeenCalledWith(
+      `http://preview.example.test/api/v0/governance/voting-power/drep/${typed(0x22)}`,
+      expect.objectContaining({
+        params: { from: 1199, to: 1201 },
+        maxRedirects: 0,
+        timeout: 2500,
+        headers: { project_id: 'test-project-id' },
+      }),
+    );
+    expect(budget.acquire).toHaveBeenCalledWith('shared', false);
+    await api.get(route(typed(0x23))).expect(200);
+    expect(get.mock.lastCall?.[0]).toContain(typed(0x23));
+  });
+
+  it('does not call any provider when disabled or configured only for legacy access', async () => {
+    const { get, api } = await setup(false);
+    await api.get(route(legacy)).expect(404);
+    expect(get).not.toHaveBeenCalled();
+    await app?.close();
+    const legacyOnly = await setup(true, false);
+    await legacyOnly.api.get(route(legacy)).expect(503);
+    expect(legacyOnly.get).not.toHaveBeenCalled();
+  });
+
+  it('rejects invalid DReps, automatic options, duplicate parameters and oversized periods', async () => {
+    const { get, api } = await setup();
+    for (const invalid of [
+      route('drep_always_abstain'),
+      route(typed(0x12)),
+      route(legacy, 'from=1&to=31'),
+      route(legacy, 'from=1&from=2&to=30'),
+    ]) {
+      await api.get(invalid).expect(400);
+    }
+    expect(get).not.toHaveBeenCalled();
+  });
+
+  it('rejects excess concurrent history reads without dispatching them to the gateway', async () => {
+    const { get, api } = await setup();
+    const upstream = new Subject<{ data: typeof source }>();
+    get.mockReturnValue(upstream);
+    const first = api
+      .get(route(legacy))
+      .expect(200)
+      .then(() => undefined);
+    const second = api
+      .get(route(typed(0x23)))
+      .expect(200)
+      .then(() => undefined);
+    try {
+      await vi.waitFor(() => expect(get).toHaveBeenCalledTimes(2));
+      await api.get(route(legacy)).expect(503);
+      expect(get).toHaveBeenCalledTimes(2);
+    } finally {
+      upstream.next({ data: source });
+      upstream.complete();
+      await Promise.all([first, second]);
+    }
+  });
+
+  it('preserves an empty result but rejects suspicious snapshots and unavailable history without blocking other gateway reads', async () => {
+    const { get, budget, api } = await setup();
+    get.mockReturnValueOnce(of({ data: { ...source, epochs: [] } }));
+    await api
+      .get(route(legacy))
+      .expect(200, { ...source, from: 1199, to: 1201, epochs: [] });
+    for (const epochs of [
+      [point, point],
+      [{ ...point, epoch: 1202 }],
+      [{ ...point, voting_power_lovelace: 1000 }],
+      [{ ...point, voting_power_lovelace: 'not-an-amount' }],
+    ]) {
+      get.mockReturnValueOnce(of({ data: { ...source, epochs } }));
+      await api.get(route(legacy)).expect(503);
+    }
+    const before = get.mock.calls.length;
+    get.mockReturnValueOnce(throwError(() => ({ response: { status: 503 } })));
+    await api.get(route(legacy)).expect(503);
+    expect(get).toHaveBeenCalledTimes(before + 1);
+    expect(budget.failure).not.toHaveBeenCalled();
+  });
+});
