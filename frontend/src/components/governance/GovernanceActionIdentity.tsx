@@ -7,7 +7,8 @@ import { Button } from '@/components/ui/Button';
 import { Link } from '@/components/ui/Link';
 import { Alert } from '@/components/ui/Alert';
 import { ExplorerLink } from '@/components/ui/ExternalLink';
-import { rationaleFileUrl } from '@/lib/governanceReference';
+import { actionAnchorLink } from '@/lib/governanceActionAnchor';
+import UserMarkdown from '@/components/atoms/UserMarkdown';
 import { adaValue, lovelaceAdaValue } from '@/lib/valueFormatters';
 import type { GovernanceActionDetailRecord } from '@/services/requests/governanceActionDetail.contract';
 import {
@@ -126,7 +127,7 @@ export function ActionAbstract({
   const t = useActionCardTranslations();
 
   const { anchor } = record;
-  const url = anchor.url ? rationaleFileUrl(anchor.url) : null;
+  const link = actionAnchorLink(anchor.url);
   const unreachable = anchor.state === 'unreachable';
   return (
     <ActionCard title={t(unreachable ? 'unloaded' : 'asks')}>
@@ -137,9 +138,9 @@ export function ActionAbstract({
           </p>
           <div className="gap-space-3 flex flex-wrap items-center">
             <RetryAnchor />
-            {url && (
-              <Link href={url} external>
-                {t('openAnchor')}
+            {link && (
+              <Link href={link.href} external>
+                {t(link.ipfs ? 'fullText' : 'openAnchor')}
               </Link>
             )}
           </div>
@@ -158,22 +159,32 @@ export function ActionAbstract({
           )}
           <h3 className="type-title-sm">{t('abstract')}</h3>
           {anchor.abstract ? (
-            <p
-              className="type-body max-w-prose wrap-anywhere whitespace-pre-wrap"
-              lang="und"
-              translate="no"
-            >
-              {anchor.abstract}
-            </p>
+            <div className="type-body max-w-prose" lang="und" translate="no">
+              <UserMarkdown source={anchor.abstract} />
+            </div>
           ) : (
             <p className="type-body-small text-text-secondary">
               {t('noAbstract')}
             </p>
           )}
+          {(['motivation', 'rationale'] as const).map((field) =>
+            anchor[field] ? (
+              <div key={field} className="gap-space-3 flex min-w-0 flex-col">
+                <h3 className="type-title-sm">{t(field)}</h3>
+                <div
+                  className="type-body max-w-prose"
+                  lang="und"
+                  translate="no"
+                >
+                  <UserMarkdown source={anchor[field]} />
+                </div>
+              </div>
+            ) : null,
+          )}
           <p className="type-caption text-text-secondary">{t('asPublished')}</p>
-          {url && (
-            <Link href={url} external>
-              {t('fullText')}
+          {link && (
+            <Link href={link.href} external>
+              {t(link.ipfs ? 'fullText' : 'openAnchor')}
             </Link>
           )}
         </>

@@ -5,6 +5,8 @@ import type {
 } from './governance-action-record.types';
 import {
   ABSTRACT_SQL,
+  MOTIVATION_SQL,
+  RATIONALE_SQL,
   STATUS_SQL,
   SYNC_COMPLETION_JOIN,
   TITLE_SQL,
@@ -19,6 +21,8 @@ export interface IndexedAction {
   status: GovernanceActionRecord['status'];
   title: string | null;
   abstract: string | null;
+  motivation: string | null;
+  rationale: string | null;
   anchor_url: string | null;
   anchor_hash: string | null;
   anchor_state: AnchorCheck | null;
@@ -41,6 +45,7 @@ export interface IndexedAction {
 
 export const ACTION_RECORD_SQL = `SELECT p.id,p.tx_hash,p.cert_index,
   ${TYPE_SQL} AS type, ${STATUS_SQL} AS status, ${TITLE_SQL} AS title, ${ABSTRACT_SQL} AS abstract,
+  ${MOTIVATION_SQL} AS motivation, ${RATIONALE_SQL} AS rationale,
   m.url AS anchor_url,m.hash AS anchor_hash,m.anchor_check AS anchor_state,
   p.deposit_lovelace::text,p.return_stake_address,p.block_time,p.submission_epoch,p.expiration_epoch,
   p.ratified_epoch,p.enacted_epoch,p.expired_epoch,p.dropped_epoch,p.withdrawal_total_lovelace::text,p.facts_version,

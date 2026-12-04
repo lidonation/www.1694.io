@@ -4,7 +4,14 @@ import fixture from '../../../cypress/fixtures/governance-action-cards.json';
 const base = {
   treasury: null,
   origin: { kind: 'none', proposals: [], mandates: [] },
-  anchor: { url: null, hash: null, state: null, abstract: null },
+  anchor: {
+    url: null,
+    hash: null,
+    state: null,
+    abstract: null,
+    motivation: null,
+    rationale: null,
+  },
   identity: {
     txHash: 'a'.repeat(64),
     certIndex: 0,
@@ -48,4 +55,11 @@ test('a group logo without an icon, as Intersect is catalogued, is a valid recor
       origin: { kind: 'linked', proposals: [], mandates: [mandate] },
     }).success,
   ).toBe(true);
+});
+
+test('older API payloads default unpublished narrative to null', () => {
+  const oldAnchor = { url: null, hash: null, state: null, abstract: null };
+  expect(actionCards.parse({ ...base, anchor: oldAnchor }).anchor).toEqual(
+    base.anchor,
+  );
 });
