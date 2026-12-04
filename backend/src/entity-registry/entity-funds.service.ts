@@ -38,7 +38,7 @@ const unknownPart: FundsPart = {
 
 /** Reads Awarded, Distributed and Returned for each entity; unknown ids are absent. */
 export async function readEntityFunds(
-  db: DataSource,
+  db: Pick<DataSource, 'query'>,
   entityIds: string[],
   network: EntityNetwork,
   chainEpoch: number | null,
@@ -46,28 +46,33 @@ export async function readEntityFunds(
   const ids = [...new Set(entityIds)];
   const result = new Map<string, EntityFunds>();
   if (!ids.length) return result;
-  const [entities, actionTies, proposalTies, supplied] = await Promise.all([
-    db.query<Array<{ id: string; groups: string[] }>>(
-      `SELECT e.id,ARRAY(SELECT g.group_slug FROM entity_groups g WHERE g.entity_id=e.id ORDER BY g.group_slug) AS groups
+  const reads = [
+    () =>
+      db.query<Array<{ id: string; groups: string[] }>>(
+        `SELECT e.id,ARRAY(SELECT g.group_slug FROM entity_groups g WHERE g.entity_id=e.id ORDER BY g.group_slug) AS groups
       FROM entities e WHERE e.id=ANY($1::text[])`,
-      [ids],
-    ),
-    db.query<Array<{ entity_id: string; action_ref: string; shared: boolean }>>(
-      `SELECT t.entity_id,t.action_ref,EXISTS(SELECT 1 FROM entity_governance_actions o
+        [ids],
+      ),
+    () =>
+      db.query<
+        Array<{ entity_id: string; action_ref: string; shared: boolean }>
+      >(
+        `SELECT t.entity_id,t.action_ref,EXISTS(SELECT 1 FROM entity_governance_actions o
         WHERE o.network=t.network AND o.action_ref=t.action_ref AND o.entity_id<>t.entity_id) AS shared
       FROM entity_governance_actions t
       WHERE t.entity_id=ANY($1::text[]) AND t.network=$2 ORDER BY t.entity_id,t.action_ref`,
-      [ids, network],
-    ),
-    db.query<
-      Array<{
-        entity_id: string;
-        proposal_id: string;
-        shared: boolean;
-        lists: unknown[];
-      }>
-    >(
-      `SELECT p.entity_id,p.proposal_id,EXISTS(SELECT 1 FROM entity_proposals o WHERE o.network=p.network
+        [ids, network],
+      ),
+    () =>
+      db.query<
+        Array<{
+          entity_id: string;
+          proposal_id: string;
+          shared: boolean;
+          lists: unknown[];
+        }>
+      >(
+        `SELECT p.entity_id,p.proposal_id,EXISTS(SELECT 1 FROM entity_proposals o WHERE o.network=p.network
         AND o.proposal_source=p.proposal_source AND o.proposal_id=p.proposal_id AND o.entity_id<>p.entity_id) AS shared,
       ARRAY(SELECT c.record->'proposalList' FROM funding_cycles c
         WHERE c.group_slug=p.proposal_source AND EXISTS(
@@ -77,22 +82,34 @@ export async function readEntityFunds(
       FROM entity_proposals p WHERE p.entity_id=ANY($1::text[]) AND p.network=$2
         AND NOT EXISTS(SELECT 1 FROM entity_groups g WHERE g.entity_id=p.entity_id)
       ORDER BY p.entity_id,p.proposal_source,p.proposal_id`,
-      [ids, network],
-    ),
-    db.query<
-      Array<{
-        entity_id: string;
-        figure: SuppliedFigure['figure'];
-        amount: string;
-        recorded_on: string;
-      }>
-    >(
-      `SELECT DISTINCT ON (entity_id,figure) entity_id,figure,amount_lovelace::text AS amount,recorded_on::text
+        [ids, network],
+      ),
+    () =>
+      db.query<
+        Array<{
+          entity_id: string;
+          figure: SuppliedFigure['figure'];
+          amount: string;
+          recorded_on: string;
+        }>
+      >(
+        `SELECT DISTINCT ON (entity_id,figure) entity_id,figure,amount_lovelace::text AS amount,recorded_on::text
       FROM entity_figures WHERE entity_id=ANY($1::text[])
       ORDER BY entity_id,figure,recorded_on DESC,id DESC`,
-      [ids],
-    ),
-  ]);
+        [ids],
+      ),
+  ] as const;
+  // One transaction connection cannot execute concurrent pg client queries.
+  const [entities, actionTies, proposalTies, supplied] =
+    db instanceof DataSource
+      ? await Promise.all([reads[0](), reads[1](), reads[2](), reads[3]()])
+      : [
+          await reads[0](),
+          await reads[1](),
+          await reads[2](),
+          await reads[3](),
+        ];
+
   const grouped = new Set(
     entities.filter((e) => e.groups.length).map((e) => e.id),
   );
@@ -103,14 +120,19 @@ export async function readEntityFunds(
         .map((t) => t.action_ref),
     ),
   ];
-  const actionParts = new Map(
-    await Promise.all(
+  const actionParts = new Map<string, FundsPart | null>();
+  if (db instanceof DataSource) {
+    const parts = await Promise.all(
       refs.map(
         async (ref) =>
           [ref, await readActionPart(db, ref, chainEpoch)] as const,
       ),
-    ),
-  );
+    );
+    for (const [ref, part] of parts) actionParts.set(ref, part);
+  } else {
+    for (const ref of refs)
+      actionParts.set(ref, await readActionPart(db, ref, chainEpoch));
+  }
   const actionTiesOf = groupBy(actionTies);
   const proposalTiesOf = groupBy(proposalTies);
   const suppliedOf = groupBy(supplied);
@@ -182,7 +204,7 @@ function groupBy<T extends { entity_id: string }>(rows: T[]) {
 
 /** Null for an action that moves no treasury money; unknown when it is not indexed yet. */
 async function readActionPart(
-  db: DataSource,
+  db: Pick<DataSource, 'query'>,
   ref: string,
   chainEpoch: number | null,
 ): Promise<FundsPart | null> {
@@ -213,12 +235,13 @@ export class EntityFundsService {
   async read(
     entityIds: string[],
     network = entityNetwork(),
+    snapshot?: { db: Pick<DataSource, 'query'>; chainEpoch: number | null },
   ): Promise<Map<string, EntityFunds>> {
     return readEntityFunds(
-      this.db,
+      snapshot?.db ?? this.db,
       entityIds,
       network,
-      await this.governance.getChainEpoch(),
+      snapshot ? snapshot.chainEpoch : await this.governance.getChainEpoch(),
     );
   }
 }

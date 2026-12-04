@@ -156,3 +156,6 @@ export const recordEntrySchema = z.strictObject({
   author: z.enum(['The entity', 'Lido Nation', 'Public record']),
 });
 export type EntityRecordEntry = z.infer<typeof recordEntrySchema>;
+
+/** Published logos use the catalogue contract but never expose extra database properties. */
+export const publicEntityLogoSchema = entityLogoSchema.strip();
