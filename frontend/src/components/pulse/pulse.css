@@ -9,9 +9,25 @@
 .pulse-page [data-epoch-header] h3 {
   scroll-margin-top: calc(var(--pulse-bar-height) + 5.5rem);
 }
-.pulse-side {
-  position: sticky;
-  top: calc(var(--pulse-bar-height) + 1rem);
+.pulse-figure-card {
+  min-block-size: 4.625rem;
+  overflow-wrap: anywhere;
+}
+.pulse-figures-caption {
+  min-block-size: 1rem;
+}
+@media (min-width: 1024px) {
+  .pulse-side {
+    position: sticky;
+    /* useStickyAside holds it below the live bar and lets a tall aside scroll to its end. */
+    top: var(--sticky-aside-top, calc(var(--pulse-bar-height) + 1.5rem));
+  }
+  .pulse-figure-card:nth-child(-n + 2) {
+    min-block-size: 9.125rem;
+  }
+  .pulse-figure-card:nth-child(3) {
+    min-block-size: 6.875rem;
+  }
 }
 .pulse-edge {
   min-height: 3.25rem;

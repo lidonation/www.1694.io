@@ -18,6 +18,8 @@ changes.
 
 ### Added
 
+- Show unfiltered current-epoch Pulse figures above Reading Pulse, with sticky desktop cards, compact mobile totals, head updates, Pause/Resume and independent loading/error states (#555).
+
 - Add Pulse activity filters with shared Timeline Show chips, action-type and DRep/action matching, shareable URLs, accessible reset behavior and mobile disclosure (#549).
 - Build the Governance actions Analytics tab with seven shared-axis type rows, historical outcomes, timing medians, voting counts and exact deposit history (#491).
 

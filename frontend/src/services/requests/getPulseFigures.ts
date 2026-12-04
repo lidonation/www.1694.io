@@ -1,0 +1,45 @@
+import type { ActivityFigures } from '../../../types/activity';
+import { urls } from '@/constants/urls';
+
+export function isPulseFigures(value: unknown): value is ActivityFigures {
+  if (!value || typeof value !== 'object') return false;
+  const f = value as ActivityFigures;
+  const counts = [
+    f.epoch,
+    f.votes?.total,
+    f.votes?.yes,
+    f.votes?.no,
+    f.votes?.abstain,
+    f.delegations?.count,
+    f.delegations?.dreps,
+    f.notes?.count,
+    f.notes?.dreps,
+  ];
+  return (
+    counts.every((n) => Number.isSafeInteger(n) && n >= 0) &&
+    f.votes.yes + f.votes.no + f.votes.abstain === f.votes.total &&
+    typeof f.delegations.lovelace === 'string' &&
+    /^\d+$/.test(f.delegations.lovelace) &&
+    (f.sourceUpdatedAt === null ||
+      (typeof f.sourceUpdatedAt === 'string' &&
+        Number.isFinite(Date.parse(f.sourceUpdatedAt))))
+  );
+}
+export async function getPulseFigures(
+  signal: AbortSignal,
+): Promise<ActivityFigures> {
+  const response = await fetch(
+    `${urls.baseServerUrl.replace(/\/$/, '')}/misc/activity/figures`,
+    {
+      cache: 'no-store',
+      credentials: 'omit',
+      redirect: 'error',
+      signal,
+      headers: { Accept: 'application/json' },
+    },
+  );
+  if (!response.ok) throw new Error('Figures unavailable');
+  const figures: unknown = await response.json();
+  if (!isPulseFigures(figures)) throw new Error('Invalid figures');
+  return figures;
+}

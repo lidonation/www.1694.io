@@ -166,4 +166,91 @@ describe('Governance Pulse', () => {
         cy.screenshot(`pulse-${width}-${theme}`, { capture: 'viewport' });
       }
   });
+  it('keeps the figures below the bar after 1400px, fits Reading at 900px and gives figures priority in short windows', () => {
+    open();
+    cy.contains('[data-pulse-figures] h2', 'Epoch 594 so far').should('exist');
+    cy.scrollTo(0, 1400);
+    cy.get('.pulse-side').then((el) => {
+      const aside = el[0].getBoundingClientRect();
+      const bar = el[0].ownerDocument
+        .querySelector('.pulse-bar')!
+        .getBoundingClientRect();
+      expect(aside.top).to.be.greaterThan(bar.bottom);
+      expect(aside.bottom).to.be.at.most(900);
+    });
+    cy.viewport(1280, 650);
+    cy.get('[data-pulse-figures]').then((el) => {
+      expect(el[0].getBoundingClientRect().top).to.be.greaterThan(0);
+      expect(el[0].getBoundingClientRect().bottom).to.be.at.most(650);
+    });
+    cy.screenshot('pulse-figures-short', { capture: 'viewport' });
+  });
+  it('keeps loading and loaded cards the same height, and recovers a figures failure independently of the feed', () => {
+    control({ figuresDelay: 2500 });
+    open();
+    cy.get('[data-pulse-figures] .type-title-md')
+      .first()
+      .should('have.text', '—');
+    cy.get('.pulse-figure-card').then((cards) => {
+      const heights = [...cards].map((c) => c.getBoundingClientRect().height);
+      cy.contains('[data-pulse-figures] h2', 'Epoch 594 so far').should(
+        'exist',
+      );
+      cy.get('.pulse-figure-card').then((loaded) => {
+        [...loaded].forEach((c, i) =>
+          expect(c.getBoundingClientRect().height).to.eq(heights[i]),
+        );
+      });
+    });
+    control({ figuresDelay: 0, figuresError: true });
+    open();
+    cy.contains('Could not load the figures.').should('be.visible');
+    cy.get('[data-entry-id="note:0"]').should('exist');
+    cy.get('.pulse-figure-card').then((cards) => {
+      const heights = [...cards].map((c) => c.getBoundingClientRect().height);
+      control({ figuresError: false });
+      cy.contains('button', 'Refresh').click();
+      cy.contains('[data-pulse-figures] h2', 'Epoch 594 so far').should(
+        'exist',
+      );
+      cy.get('.pulse-figure-card').then((loaded) =>
+        [...loaded].forEach((c, i) =>
+          expect(c.getBoundingClientRect().height).to.eq(heights[i]),
+        ),
+      );
+    });
+  });
+  it('reflows three cards without horizontal clipping at 375px with German stress labels and at 768px', () => {
+    for (const width of [375, 768]) {
+      cy.viewport(width, 900);
+      open();
+      cy.contains('[data-pulse-figures] h2', 'Epoch 594 so far').should(
+        'exist',
+      );
+      cy.get('.pulse-figure-card h3').then((labels) => {
+        ['Abstimmungen', 'Delegationen', 'Notizen'].forEach((text, i) => {
+          labels[i].textContent = text;
+        });
+      });
+      cy.get('.pulse-figure-card').then((cards) => {
+        const tops = [...cards].map((c) => c.getBoundingClientRect().top);
+        expect(Math.max(...tops) - Math.min(...tops)).to.be.lessThan(1);
+        [...cards].forEach((c) => {
+          const label = c.querySelector('h3')!;
+          expect(label.scrollWidth).to.be.at.most(label.clientWidth);
+          expect(label.getBoundingClientRect().height).to.be.at.most(
+            Number.parseFloat(getComputedStyle(label).lineHeight) + 1,
+          );
+          expect(c.scrollWidth).to.be.at.most(c.clientWidth);
+        });
+      });
+      cy.document().then((doc) =>
+        expect(doc.documentElement.scrollWidth).to.be.at.most(width),
+      );
+      cy.get('.pulse-side').should('have.css', 'position', 'static');
+      cy.screenshot(`pulse-figures-${width}-german-stress`, {
+        capture: 'viewport',
+      });
+    }
+  });
 });
