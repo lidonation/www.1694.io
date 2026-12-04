@@ -195,6 +195,17 @@ describe('entityFunds: stablecoin contracts', () => {
     });
   });
 
+  it('beside an ADA part that cannot be split, keeps that part’s reason', () => {
+    expect(
+      figures(
+        entityFunds([
+          part({ distributed: milestones(3, 8) }),
+          part({ distributed: shared }),
+        ]),
+      ).distributed,
+    ).toEqual({ kind: 'not attributable', reason: 'return-shared-by-group' });
+  });
+
   it('never adds stablecoin milestones to ADA', () => {
     expect(
       figures(entityFunds([part({ distributed: milestones(3, 8) }), part({})]))

@@ -16,6 +16,7 @@ import {
   actionPart,
   entityFunds,
   proposalPart,
+  sharedPart,
   type FundsPart,
   type SuppliedFigure,
 } from './entity-funds';
@@ -51,15 +52,24 @@ export async function readEntityFunds(
       FROM entities e WHERE e.id=ANY($1::text[])`,
       [ids],
     ),
-    db.query<Array<{ entity_id: string; action_ref: string }>>(
-      `SELECT entity_id,action_ref FROM entity_governance_actions
-      WHERE entity_id=ANY($1::text[]) AND network=$2 ORDER BY entity_id,action_ref`,
+    db.query<Array<{ entity_id: string; action_ref: string; shared: boolean }>>(
+      `SELECT t.entity_id,t.action_ref,EXISTS(SELECT 1 FROM entity_governance_actions o
+        WHERE o.network=t.network AND o.action_ref=t.action_ref AND o.entity_id<>t.entity_id) AS shared
+      FROM entity_governance_actions t
+      WHERE t.entity_id=ANY($1::text[]) AND t.network=$2 ORDER BY t.entity_id,t.action_ref`,
       [ids, network],
     ),
     db.query<
-      Array<{ entity_id: string; proposal_id: string; lists: unknown[] }>
+      Array<{
+        entity_id: string;
+        proposal_id: string;
+        shared: boolean;
+        lists: unknown[];
+      }>
     >(
-      `SELECT p.entity_id,p.proposal_id,ARRAY(SELECT c.record->'proposalList' FROM funding_cycles c
+      `SELECT p.entity_id,p.proposal_id,EXISTS(SELECT 1 FROM entity_proposals o WHERE o.network=p.network
+        AND o.proposal_source=p.proposal_source AND o.proposal_id=p.proposal_id AND o.entity_id<>p.entity_id) AS shared,
+      ARRAY(SELECT c.record->'proposalList' FROM funding_cycles c
         WHERE c.group_slug=p.proposal_source AND EXISTS(
           SELECT 1 FROM jsonb_array_elements(COALESCE(c.record->'proposalList'->'rows','[]'::jsonb)) r
           WHERE r->>'id'=p.proposal_id OR COALESCE(r->'detail'->'legacyIds','[]'::jsonb) ? p.proposal_id)
@@ -98,12 +108,13 @@ export async function readEntityFunds(
       result.set(entity.id, entityFunds([], [], entity.groups));
       continue;
     }
-    const refs = new Set(
-      actionTies
-        .filter((t) => t.entity_id === entity.id)
-        .map((t) => t.action_ref),
-    );
-    const parts = [...refs].flatMap((ref) => actionParts.get(ref) ?? []);
+    const ties = actionTies.filter((t) => t.entity_id === entity.id);
+    const refs = new Set(ties.map((t) => t.action_ref));
+    const parts: FundsPart[] = ties.flatMap((t): FundsPart[] => {
+      const part = actionParts.get(t.action_ref);
+      if (!part) return [];
+      return [t.shared ? sharedPart : part];
+    });
     for (const tie of proposalTies.filter((t) => t.entity_id === entity.id)) {
       const rows = tie.lists.flatMap((list) => {
         const parsed = proposalListSchema.safeParse(list);
@@ -124,7 +135,8 @@ export async function readEntityFunds(
       const row = rows[0];
       // A proposal carried by a tied action is counted once, at the action's figure.
       if (row?.action && refs.has(row.action.id)) continue;
-      parts.push(row ? proposalPart(row) : unknownPart);
+      if (tie.shared) parts.push(sharedPart);
+      else parts.push(row ? proposalPart(row) : unknownPart);
     }
     result.set(
       entity.id,
@@ -155,7 +167,9 @@ async function readActionPart(
     hash,
     Number(index),
   ]);
-  if (!action?.updated_at) return unknownPart;
+  if (!action) return unknownPart;
+  if (action.type !== 'treasury-withdrawal') return null;
+  if (!action.updated_at) return unknownPart;
   const { proposals } = await readActionFunding(db, ref);
   const treasury = actionTreasury(action, proposals);
   return (

@@ -24,6 +24,7 @@ const ada = (value: number, availability = 'measured') => ({
 });
 const enacted = `${'a'.repeat(64)}#0`;
 const info = `${'b'.repeat(64)}#0`;
+const sharedAction = `${'d'.repeat(64)}#0`;
 const unindexed = `${'c'.repeat(64)}#0`;
 const row = (id: string, over: Record<string, unknown> = {}) => ({
   id,
@@ -68,9 +69,9 @@ describe.skipIf(!databaseUrl)('entity funds PostgreSQL', () => {
   };
   const tieProposal = (
     id: string,
+    group: string,
     proposalId: string,
     network = 'mainnet',
-    group = 'test-group',
   ) =>
     db.query(
       `INSERT INTO entity_proposals(entity_id,network,proposal_source,proposal_id,basis,recorded_on,evidence)
@@ -89,41 +90,14 @@ describe.skipIf(!databaseUrl)('entity funds PostgreSQL', () => {
       [id, figure, amount, on],
     );
 
-  beforeAll(async () => {
-    admin = await new DataSource({
-      type: 'postgres',
-      url: databaseUrl,
-    }).initialize();
-    await admin.query(`CREATE SCHEMA "${schema}"`);
-    db = await new DataSource({
-      type: 'postgres',
-      url: databaseUrl,
-      extra: { options: `-c search_path=${schema}` },
-    }).initialize();
-    const r = db.createQueryRunner();
-    await r.connect();
-    await r.startTransaction();
-    await new FundingGroups1796175000000().up(r);
-    await new EntityRegistry1796400000000().up(r);
-    await migration.up(r);
-    await r.commitTransaction();
-    await r.release();
-    await db.query(`
-      CREATE TABLE proposal_metadata (proposal_id text,url text,hash text,json_metadata jsonb,error jsonb,anchor_check text);
-      CREATE TABLE proposals (id text,tx_hash text,cert_index integer,governance_type text,deposit_lovelace bigint,
-        return_stake_address text,block_time timestamptz,submission_epoch integer,expiration_epoch integer,ratified_epoch integer,
-        enacted_epoch integer,expired_epoch integer,dropped_epoch integer,withdrawal_total_lovelace bigint,facts_version integer);
-      CREATE TABLE proposal_withdrawals (proposal_id text,stake_address text,amount_lovelace bigint,is_script boolean);
-      CREATE TABLE governance_epochs (epoch_no integer,start_time timestamptz,end_time timestamptz);
-      CREATE TABLE cardano_sync_completion (scope text,finished_at timestamptz,epoch integer);
-      INSERT INTO cardano_sync_completion VALUES('proposals-sync:all','2026-12-03T10:00:00Z',600);
-      INSERT INTO proposals(id,tx_hash,cert_index,governance_type,submission_epoch,enacted_epoch,withdrawal_total_lovelace,facts_version)
-        VALUES('1','${'a'.repeat(64)}',0,'treasury_withdrawals',500,510,5000000000,1),
-              ('2','${'b'.repeat(64)}',0,'info_action',500,NULL,NULL,1);
-      INSERT INTO funding_groups(slug,position,record) VALUES('test-group',99,'{}');`);
+  const group = async (group: string) => {
+    await db.query(
+      `INSERT INTO funding_groups(slug,position,record) VALUES($1,$2,'{}')`,
+      [group, 100 + groups.size],
+    );
     await db.query(
       `INSERT INTO funding_cycles(group_slug,slug,position,start_date,end_date,record)
-      VALUES('test-group','c1',0,'2026-01-01','2026-12-31',$1::jsonb)`,
+      VALUES($2,'c1',0,'2026-01-01','2026-12-31',$1::jsonb)`,
       [
         {
           proposalList: {
@@ -164,8 +138,51 @@ describe.skipIf(!databaseUrl)('entity funds PostgreSQL', () => {
             ],
           },
         },
+        group,
       ],
     );
+    return group;
+  };
+  const groups = new Map<string, Promise<string>>();
+  const groupOf = (key: string) => {
+    const slug = `g-${key.replace(/^ent_/, '').replaceAll('_', '-')}`;
+    if (!groups.has(slug)) groups.set(slug, group(slug));
+    return groups.get(slug);
+  };
+
+  beforeAll(async () => {
+    admin = await new DataSource({
+      type: 'postgres',
+      url: databaseUrl,
+    }).initialize();
+    await admin.query(`CREATE SCHEMA "${schema}"`);
+    db = await new DataSource({
+      type: 'postgres',
+      url: databaseUrl,
+      extra: { options: `-c search_path=${schema}` },
+    }).initialize();
+    const r = db.createQueryRunner();
+    await r.connect();
+    await r.startTransaction();
+    await new FundingGroups1796175000000().up(r);
+    await new EntityRegistry1796400000000().up(r);
+    await migration.up(r);
+    await r.commitTransaction();
+    await r.release();
+    await db.query(`
+      CREATE TABLE proposal_metadata (proposal_id text,url text,hash text,json_metadata jsonb,error jsonb,anchor_check text);
+      CREATE TABLE proposals (id text,tx_hash text,cert_index integer,governance_type text,deposit_lovelace bigint,
+        return_stake_address text,block_time timestamptz,submission_epoch integer,expiration_epoch integer,ratified_epoch integer,
+        enacted_epoch integer,expired_epoch integer,dropped_epoch integer,withdrawal_total_lovelace bigint,facts_version integer);
+      CREATE TABLE proposal_withdrawals (proposal_id text,stake_address text,amount_lovelace bigint,is_script boolean);
+      CREATE TABLE governance_epochs (epoch_no integer,start_time timestamptz,end_time timestamptz);
+      CREATE TABLE cardano_sync_completion (scope text,finished_at timestamptz,epoch integer);
+      INSERT INTO cardano_sync_completion VALUES('proposals-sync:all','2026-12-03T10:00:00Z',600);
+      INSERT INTO proposals(id,tx_hash,cert_index,governance_type,submission_epoch,enacted_epoch,withdrawal_total_lovelace,facts_version)
+        VALUES('1','${'a'.repeat(64)}',0,'treasury_withdrawals',500,510,5000000000,1),
+              ('2','${'b'.repeat(64)}',0,'info_action',500,NULL,NULL,1),
+              ('3','${'d'.repeat(64)}',0,'treasury_withdrawals',500,510,7000000,1);
+      `);
   });
   afterAll(async () => {
     await db?.destroy();
@@ -184,10 +201,15 @@ describe.skipIf(!databaseUrl)('entity funds PostgreSQL', () => {
 
   it('totals the tied proposals, found by id or legacy id, ignoring another network', async () => {
     await entity('ent_mix');
-    await tieProposal('ent_mix', 'p-chain');
-    await tieProposal('ent_mix', 'p-report');
-    await tieProposal('ent_mix', 'p-old');
-    await tieProposal('ent_mix', 'p-unpublished', 'preview');
+    await tieProposal('ent_mix', await groupOf('ent_mix'), 'p-chain');
+    await tieProposal('ent_mix', await groupOf('ent_mix'), 'p-report');
+    await tieProposal('ent_mix', await groupOf('ent_mix'), 'p-old');
+    await tieProposal(
+      'ent_mix',
+      await groupOf('ent_mix'),
+      'p-unpublished',
+      'preview',
+    );
     expect((await read(['ent_mix', 'ent_unknown'])).get('ent_mix')).toEqual({
       kind: 'figures',
       awarded: {
@@ -210,11 +232,15 @@ describe.skipIf(!databaseUrl)('entity funds PostgreSQL', () => {
 
   it('one unpublished or unmatched proposal hides the total', async () => {
     await entity('ent_gap');
-    await tieProposal('ent_gap', 'p-chain');
-    await tieProposal('ent_gap', 'p-unpublished');
+    await tieProposal('ent_gap', await groupOf('ent_gap'), 'p-chain');
+    await tieProposal('ent_gap', await groupOf('ent_gap'), 'p-unpublished');
     await entity('ent_lost');
-    await tieProposal('ent_lost', 'p-chain');
-    await tieProposal('ent_lost', 'no-such-proposal');
+    await tieProposal('ent_lost', await groupOf('ent_lost'), 'p-chain');
+    await tieProposal(
+      'ent_lost',
+      await groupOf('ent_lost'),
+      'no-such-proposal',
+    );
     const funds = await read(['ent_gap', 'ent_lost']);
     expect(funds.get('ent_gap')).toMatchObject({
       awarded: { kind: 'not published' },
@@ -228,7 +254,7 @@ describe.skipIf(!databaseUrl)('entity funds PostgreSQL', () => {
 
   it('a verified zero return reads as the chain’s zero', async () => {
     await entity('ent_zero');
-    await tieProposal('ent_zero', 'p-new');
+    await tieProposal('ent_zero', await groupOf('ent_zero'), 'p-new');
     expect((await read(['ent_zero'])).get('ent_zero')).toMatchObject({
       returned: {
         kind: 'zero',
@@ -242,7 +268,7 @@ describe.skipIf(!databaseUrl)('entity funds PostgreSQL', () => {
     await entity('ent_action');
     await tieAction('ent_action', enacted);
     await tieAction('ent_action', info);
-    await tieProposal('ent_action', 'p-carried');
+    await tieProposal('ent_action', await groupOf('ent_action'), 'p-carried');
     expect((await read(['ent_action'])).get('ent_action')).toEqual({
       kind: 'figures',
       awarded: {
@@ -260,9 +286,50 @@ describe.skipIf(!databaseUrl)('entity funds PostgreSQL', () => {
     });
   });
 
+  it('an action or proposal tied to two entities cannot be split between them', async () => {
+    await entity('ent_first');
+    await entity('ent_second');
+    for (const id of ['ent_first', 'ent_second']) {
+      await tieAction(id, sharedAction);
+      await tieProposal(id, await groupOf('shared'), 'p-report');
+    }
+    await entity('ent_solo');
+    await tieProposal('ent_solo', await groupOf('ent_solo'), 'p-report');
+    const shared = {
+      kind: 'not attributable',
+      reason: 'shared-between-entities',
+    };
+    const funds = await read(['ent_first', 'ent_solo']);
+    expect(funds.get('ent_first')).toEqual({
+      kind: 'figures',
+      awarded: shared,
+      distributed: shared,
+      returned: shared,
+    });
+    expect(funds.get('ent_solo')).toMatchObject({
+      awarded: { kind: 'amount', amount: '50000000' },
+    });
+  });
+
+  it('a non-treasury action never hides a total, even before the first chain sync', async () => {
+    await entity('ent_info');
+    await tieAction('ent_info', info);
+    await tieProposal('ent_info', await groupOf('ent_info'), 'p-chain');
+    await db.query(`DELETE FROM cardano_sync_completion`);
+    try {
+      expect((await read(['ent_info'])).get('ent_info')).toMatchObject({
+        awarded: { kind: 'amount', amount: '100000000' },
+      });
+    } finally {
+      await db.query(
+        `INSERT INTO cardano_sync_completion VALUES('proposals-sync:all','2026-12-03T10:00:00Z',600)`,
+      );
+    }
+  });
+
   it('a supplied figure is the entity’s own, the latest wins, and it never overrides a published total', async () => {
     await entity('ent_own');
-    await tieProposal('ent_own', 'p-chain');
+    await tieProposal('ent_own', await groupOf('ent_own'), 'p-chain');
     await supply('ent_own', 'returned', '1000000', '2026-11-01');
     await supply('ent_own', 'returned', '2000000', '2026-11-20');
     await supply('ent_own', 'awarded', '9', '2026-11-20');

@@ -154,6 +154,17 @@ export function actionPart(
   };
 }
 
+const sharedFigure: PartFigure = {
+  availability: 'not attributable',
+  reason: 'shared-between-entities',
+};
+/** An action or proposal tied to more than one entity cannot be split between them. */
+export const sharedPart: FundsPart = {
+  awarded: sharedFigure,
+  distributed: sharedFigure,
+  returned: sharedFigure,
+};
+
 const oldest = (dates: string[]) => [...dates].sort()[0];
 
 function total(parts: PartFigure[]): EntityFigure {
@@ -197,6 +208,8 @@ function distributedTotal(
   if (!contracts.length) return total(parts as PartFigure[]);
   if (parts.some((p) => p.availability === 'not published'))
     return { kind: 'not published' };
+  const split = parts.find((p) => p.availability === 'not attributable');
+  if (split) return { kind: 'not attributable', reason: split.reason };
   if (contracts.length !== parts.length)
     return { kind: 'not attributable', reason: 'mixed-currencies' };
   return {

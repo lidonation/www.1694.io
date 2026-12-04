@@ -18,6 +18,7 @@ export const NOT_ATTRIBUTABLE_REASONS = [
   'return-shared-by-cycle',
   'return-shared-by-group',
   'mixed-currencies',
+  'shared-between-entities',
 ] as const;
 export type NotAttributableReason = (typeof NOT_ATTRIBUTABLE_REASONS)[number];
 
