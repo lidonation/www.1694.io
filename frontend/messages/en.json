@@ -2291,7 +2291,21 @@
       "no_confidence": "No confidence",
       "parameter_change": "Parameter change",
       "treasury_withdrawals": "Treasury withdrawals"
-    }
+    },
+    "figuresHeading": "Epoch {epoch} so far",
+    "figuresUnknownHeading": "Epoch figures",
+    "figuresScope": "All activity. Filters do not change these figures.",
+    "figuresError": "Could not load the figures.",
+    "figuresAsOf": "As of",
+    "figuresVotes": "Votes",
+    "figuresDelegations": "Delegations",
+    "figuresNotes": "Notes",
+    "figuresYes": "Yes",
+    "figuresNo": "No",
+    "figuresAbstained": "Abstained",
+    "figuresToDreps": "to {count, plural, one {# DRep} other {# DReps}}",
+    "figuresByDreps": "by {count, plural, one {# DRep} other {# DReps}}",
+    "figuresNewlyDelegated": "Newly delegated"
   },
   "governanceActionDetail": {
     "copyLink": "Copy link",
@@ -2381,7 +2395,9 @@
     "abstract": "Abstract",
     "asPublished": "Shown as published, in the language it was written in.",
     "unverified": "The anchor has not been verified. This is external metadata, not a verified statement by 1694.io.",
-    "fullText": "Read the full text",
+    "fullText": "Read on ipfs",
+    "motivation": "Motivation",
+    "rationale": "Rationale",
     "unloaded": "The text could not be loaded",
     "unloadedExplanation": "The anchor file could not be reached. The on-chain status, votes and identity remain available.",
     "retry": "Try again",

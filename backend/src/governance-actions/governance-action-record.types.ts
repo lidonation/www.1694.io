@@ -126,6 +126,8 @@ export interface GovernanceActionRecord extends GovernanceActionFreshness {
     hash: string | null;
     state: AnchorCheck | null;
     abstract: string | null;
+    motivation: string | null;
+    rationale: string | null;
   };
   identity: {
     txHash: string;

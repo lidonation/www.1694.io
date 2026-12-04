@@ -95,6 +95,8 @@ export class GovernanceActionRecordService {
         hash: action.anchor_hash,
         state: action.anchor_state,
         abstract: action.abstract,
+        motivation: action.motivation,
+        rationale: action.rationale,
       },
       identity: {
         txHash: action.tx_hash,

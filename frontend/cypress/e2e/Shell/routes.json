@@ -1,6 +1,7 @@
 [
   "[...rest]/page.tsx",
   "analytics/dreps/page.tsx",
+  "analytics/governance-actions/page.tsx",
   "analytics/page.tsx",
   "cardano-funded-entities/page.tsx",
   "cardano-governance-actions/[id]/page.tsx",

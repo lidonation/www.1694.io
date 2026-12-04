@@ -8,7 +8,22 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { PulseFeed } from '@/components/pulse/PulseFeed';
 import type { ActivityItem, ActivityPage } from '../../../types/activity';
 import { renderUi, expectNoAxeViolations } from './ui/helpers';
-const s = vi.hoisted(() => ({ get: vi.fn(), params: new URLSearchParams() }));
+const s = vi.hoisted(() => ({
+  get: vi.fn(),
+  figures: vi.fn(),
+  params: new URLSearchParams(),
+}));
+vi.mock('@/services/requests/getPulseFigures', async (original) => ({
+  ...(await original<typeof import('@/services/requests/getPulseFigures')>()),
+  getPulseFigures: s.figures,
+}));
+const epochFigures = {
+  epoch: 594,
+  sourceUpdatedAt: '2026-12-01T10:00:00Z',
+  votes: { total: 12, yes: 8, no: 2, abstain: 2 },
+  delegations: { count: 20, dreps: 7, lovelace: '4000003047640000' },
+  notes: { count: 4, dreps: 4 },
+};
 vi.mock('@/services/requests/getPulse', () => ({ getPulse: s.get }));
 vi.mock('next/navigation', () => ({
   useSearchParams: () => s.params,
@@ -64,8 +79,15 @@ const show = (p: ActivityPage, at?: string) =>
     </QueryClientProvider>,
   );
 beforeEach(() => {
+  vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) =>
+    window.setTimeout(() => callback(performance.now()), 0),
+  );
+  vi.spyOn(window, 'cancelAnimationFrame').mockImplementation((id) =>
+    window.clearTimeout(id),
+  );
   vi.clearAllMocks();
   s.get.mockReset();
+  s.figures.mockReset().mockResolvedValue(epochFigures);
   s.params = new URLSearchParams();
   history.replaceState(null, '', '/en/cardano-governance-pulse');
 });
@@ -341,4 +363,63 @@ test('server HTML never claims the reader is already hydrated', () => {
     </NextIntlClientProvider>,
   );
   expect(html).not.toContain('data-pulse-hydrated="true"');
+});
+
+test('figures update for held arrivals without moving or announcing the list, freeze while paused, and catch up on resume', async () => {
+  vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+  const { container } = show(page([row('1')], { prevCursor: 'up' }));
+  await screen.findByRole('region', { name: 'Epoch 594 so far' });
+  const original = container.querySelector('[data-entry-id="note:1"]');
+  s.get.mockResolvedValue(
+    page([row('2', 595)], { figures: { ...epochFigures, epoch: 595 } }),
+  );
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(15000);
+  });
+  expect(
+    screen.getByRole('region', { name: 'Epoch 595 so far' }),
+  ).toBeVisible();
+  expect(screen.queryByText('Note 2')).toBeNull();
+  expect(container.querySelector('[data-entry-id="note:1"]')).toBe(original);
+  expect(screen.getAllByRole('status')[0]).not.toHaveTextContent('595');
+  fireEvent.click(screen.getByRole('button', { name: 'Pause updates' }));
+  s.get.mockResolvedValue(
+    page([], { figures: { ...epochFigures, epoch: 596 } }),
+  );
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(15000);
+  });
+  expect(
+    screen.getByRole('region', { name: 'Epoch 595 so far' }),
+  ).toBeVisible();
+  await act(async () => {
+    fireEvent.click(screen.getByRole('button', { name: 'Resume updates' }));
+  });
+  expect(
+    screen.getByRole('region', { name: 'Epoch 596 so far' }),
+  ).toBeVisible();
+  expect(s.figures).toHaveBeenCalledTimes(1);
+});
+test('filter session changes preserve figures and make no extra figures request', async () => {
+  show(page([row('1')]));
+  await screen.findByRole('region', { name: 'Epoch 594 so far' });
+  s.get.mockResolvedValue(page([]));
+  await act(async () => {
+    fireEvent.click(screen.getByRole('button', { name: 'Notes' }));
+  });
+  expect(
+    screen.getByRole('region', { name: 'Epoch 594 so far' }),
+  ).toBeVisible();
+  expect(s.figures).toHaveBeenCalledTimes(1);
+});
+
+test('labels an old figures source As of even when the feed and polling are healthy', async () => {
+  show(page([row('1')]));
+  await screen.findByRole('region', { name: 'Epoch 594 so far' });
+  expect(
+    within(screen.getByRole('region', { name: 'Epoch 594 so far' })).getByText(
+      'As of',
+    ),
+  ).toBeVisible();
+  expect(screen.getByText('Live')).toBeVisible();
 });

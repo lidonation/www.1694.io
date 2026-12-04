@@ -18,7 +18,10 @@ changes.
 
 ### Added
 
+- Show unfiltered current-epoch Pulse figures above Reading Pulse, with sticky desktop cards, compact mobile totals, head updates, Pause/Resume and independent loading/error states (#555).
+
 - Add Pulse activity filters with shared Timeline Show chips, action-type and DRep/action matching, shareable URLs, accessible reset behavior and mobile disclosure (#549).
+- Build the Governance actions Analytics tab with seven shared-axis type rows, historical outcomes, timing medians, voting counts and exact deposit history (#491).
 
 - Add server-authoritative DRep poll eligibility, response review and recoverable publication dialogs (#386).
 - Serve Delegation analytics with an address-based staked-ada split stored once per settled epoch, distinct delegation changes, shared delegator history and five reconciled epoch size bands (#487).

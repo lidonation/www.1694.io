@@ -111,3 +111,11 @@ The production claim transaction is mirrored with the API and equality-tested.
 Its PostgreSQL tests use `TIMELINE_TEST_DATABASE_URL`,
 `METRICS_TEST_DATABASE_URL`, or CI's `QUOTA_TEST_DB_URL`, always disposable.
 See the [site-event recovery runbook](../docs/implementation/446-site-event-recovery.md).
+
+## Adder shadow experiment (Preview only)
+
+`src/adder-shadow` and `scripts/adder-shadow.ts` evaluate Adder event delivery, replay and
+rollback recovery in isolated schemas. They are not registered in the application and never
+touch its tables. Use the durable webhook inbox, not Adder's PostgreSQL or ClickHouse output,
+and always restart Adder at `adder-shadow intersect`. Findings, live Preview evidence and the
+runbook are in [docs/specs/557-adder-delivery-recovery.md](../docs/specs/557-adder-delivery-recovery.md).

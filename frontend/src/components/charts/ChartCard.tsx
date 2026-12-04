@@ -16,6 +16,7 @@ import { SeriesMark, seriesColors } from './SeriesMark';
 import { useChartTranslations } from './useChartTranslations';
 import { ChartReading } from './chartReading';
 import { ChartPlot } from './ChartPlot';
+import { ChartRowBars } from './ChartRowBars';
 
 export function ChartCard(props: ChartCardProps) {
   const { title, series, unit, period, view = 'chart' } = props;
@@ -84,7 +85,10 @@ export function ChartCard(props: ChartCardProps) {
         }),
         figures: selectedRows
           .map((row) => {
-            const figures = series
+            const values = series
+              .filter(
+                (s) => props.layout !== 'rows' || Number(row.values[s.key]) > 0,
+              )
               .map((s) =>
                 t('readingValue', {
                   series: s.label,
@@ -92,6 +96,8 @@ export function ChartCard(props: ChartCardProps) {
                 }),
               )
               .join(' · ');
+            // Rows omit zero counts, so an epoch with none still needs a reading.
+            const figures = values || t('readingNone');
             return row.label || props.kind === 'marks'
               ? t('readingItem', { item: row.label ?? row.id, figures })
               : figures;
@@ -193,6 +199,7 @@ export function ChartCard(props: ChartCardProps) {
           {t('empty')}
         </p>
       );
+    if (view === 'table' && props.tableContent) return props.tableContent;
     if (view === 'table' || !geometry)
       return (
         <>
@@ -211,6 +218,7 @@ export function ChartCard(props: ChartCardProps) {
           )}
         </>
       );
+    if (props.chartContent) return props.chartContent;
     return (
       <>
         <p
@@ -235,20 +243,33 @@ export function ChartCard(props: ChartCardProps) {
           }}
           onPointerDown={(event) => choose(event.clientX)}
         >
-          <ChartPlot
-            model={model}
-            geometry={geometry}
-            width={width}
-            locale={locale}
-            selectedEpoch={selectedEpoch}
-            onRecordFrom={Math.max(
-              props.recordStartKnown === false
-                ? period.from
-                : props.onRecordFrom,
-              ...(props.coverage?.map(({ epoch }) => epoch) ?? []),
-            )}
-            averageLabel={t('average', { value: format(geometry.average) })}
-          />
+          {props.layout === 'rows' ? (
+            <ChartRowBars
+              model={model}
+              geometry={geometry}
+              width={width}
+              locale={locale}
+              selectedEpoch={selectedEpoch}
+            />
+          ) : (
+            <ChartPlot
+              model={model}
+              geometry={geometry}
+              width={width}
+              locale={locale}
+              selectedEpoch={selectedEpoch}
+              onRecordFrom={Math.max(
+                props.recordStartKnown === false
+                  ? period.from
+                  : props.onRecordFrom,
+                ...(props.coverage?.map(({ epoch }) => epoch) ?? []),
+              )}
+              averageLabel={
+                props.referenceLabel ??
+                t('average', { value: format(geometry.average) })
+              }
+            />
+          )}
         </ChartReading>
         <p id={`${id}-keys`} className="sr-only">
           {t('keys')}
@@ -323,6 +344,7 @@ export function ChartCard(props: ChartCardProps) {
       {props.plotLabel ? (
         <h4 className="type-label mt-3">{props.plotLabel}</h4>
       ) : null}
+      {props.beforeChart}
       <div ref={plot} className="min-h-[320px] min-w-0">
         {renderBody()}
       </div>
@@ -332,6 +354,8 @@ export function ChartCard(props: ChartCardProps) {
       {status === 'loading' && <Skeleton className="mt-3 h-12 w-full" />}
       {status === 'ready' &&
         hasData &&
+        props.layout !== 'rows' &&
+        view === 'chart' &&
         (series.length > 1 || props.rollingAverage) && (
           <ul
             data-legend
@@ -394,7 +418,12 @@ export function ChartCard(props: ChartCardProps) {
       )}
       {props.stale && (
         <p className="type-caption text-status-warning mt-2">
-          {t('stale', { epoch: rows.at(-1)?.epoch ?? props.updatedEpoch })}
+          {t('stale', {
+            epoch:
+              props.dataThroughEpoch ??
+              rows.at(-1)?.epoch ??
+              props.updatedEpoch,
+          })}
         </p>
       )}
       {!props.embedded && (
