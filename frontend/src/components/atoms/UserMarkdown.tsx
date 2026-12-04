@@ -80,18 +80,38 @@ function UserMarkdown({
           key === 'src' ? resolveImage(url) : httpsDestination(url)
         }
         components={{
-          table: ({ children }) => (
-            <div
-              role="region"
-              aria-label={t('markdownTable')}
-              tabIndex={0}
-              className="my-4 max-w-full overflow-x-auto focus-visible:outline-2"
-            >
-              <table className="w-full border-collapse text-start [&_td]:border [&_td]:p-2 [&_th]:border [&_th]:p-2 [&_th]:text-start">
-                {children}
-              </table>
-            </div>
-          ),
+          table: ({ children, node }) => {
+            const header = node?.children.find(
+              (child): child is Element =>
+                child.type === 'element' && child.tagName === 'thead',
+            );
+            const row = header?.children.find(
+              (child): child is Element =>
+                child.type === 'element' && child.tagName === 'tr',
+            );
+            const headings = row?.children
+              .filter(
+                (child): child is Element =>
+                  child.type === 'element' && child.tagName === 'th',
+              )
+              .map((child) => linkText(child).trim().toLowerCase());
+            const budgetTable =
+              headings?.slice(-2).join('|') === 'duration|cost';
+            return (
+              <div
+                role="region"
+                aria-label={t('markdownTable')}
+                tabIndex={0}
+                className="my-4 max-w-full overflow-x-auto focus-visible:outline-2"
+              >
+                <table
+                  className={`w-full border-collapse text-start [&_td]:border [&_td]:p-2 [&_th]:border [&_th]:p-2 [&_th]:text-start ${budgetTable ? '[&_td:nth-last-child(-n+2)]:whitespace-nowrap [&_th:nth-last-child(-n+2)]:whitespace-nowrap' : ''}`}
+                >
+                  {children}
+                </table>
+              </div>
+            );
+          },
           // Private uploads are served by the API, never the public Next image optimizer.
           img: ({ src, alt }) => (
             // eslint-disable-next-line @next/next/no-img-element -- Reader-authorized API stream.
