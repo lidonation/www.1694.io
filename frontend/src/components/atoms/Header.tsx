@@ -187,8 +187,15 @@ const Header = () => {
   return (
     <header className="border-border-subtle bg-surface-raised text-text-primary border-b">
       <div className="shell-container header-bar">
-        <Link href="/" className="header-logo" aria-label="1694.io">
+        <Link
+          href="/"
+          className="header-logo inline-flex items-center gap-1"
+          aria-label="1694.io Beta"
+        >
           <Logo size={24} />
+          <span className="type-caption border-border-control text-text-secondary rounded-small border px-1.5 py-0.5">
+            Beta
+          </span>
         </Link>
         <div className="header-navigation">
           <NavigationMenu aria-label={t('navigation')} openOnHover={false}>

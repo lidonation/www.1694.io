@@ -117,9 +117,10 @@ describe('shared header', () => {
     expect(first).toHaveAccessibleName('Home');
     expect(first).toHaveAttribute('href', '/en');
     expect(first).toHaveAttribute('aria-current', 'page');
-    expect(
-      screen.getByRole('img', { name: '1694.io' }).closest('a'),
-    ).toHaveAttribute('href', '/en');
+    const logo = screen.getByRole('img', { name: '1694.io' }).closest('a');
+    expect(logo).toHaveAttribute('href', '/en');
+    expect(logo).toHaveAccessibleName('1694.io Beta');
+    expect(within(logo!).getByText('Beta')).toBeVisible();
     expect(within(nav).getByRole('link', { name: 'DReps' })).toHaveAttribute(
       'href',
       '/en/dreps/list',
