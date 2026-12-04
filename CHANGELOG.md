@@ -11,6 +11,7 @@ changes.
 ## [UNRELEASED]
 
 ### Added
+- Standalone, stopped-by-default Dingo/Adder Preview experiment with pinned images, isolated storage/network budgets and offline safety contracts (#556). Live event and capacity verification remains gated.
 - Budget Proposals identifies its 2025 archive, shows the newest record date, and warns when the upstream dataset is stale (issue #226).
 - Preview, production and governance indexer deploys give the backend and queue pods the four
   IPFS cluster settings (`IPFS_CLUSTER_API_URL`, `IPFS_CLUSTER_API_USER`,

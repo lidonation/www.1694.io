@@ -1,0 +1,6 @@
+apiVersion: v2
+name: dingo-adder-preview-556
+description: Standalone, stopped-by-default Preview experiment; never an app dependency
+type: application
+version: 0.1.0
+appVersion: "dingo-0.94.2_adder-0.47.0"
