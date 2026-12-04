@@ -1,10 +1,12 @@
 import { z } from 'zod';
 
 const text = z.string().trim().min(1).max(20000);
-const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+export const entitySlugSchema = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 const entityId = z.string().regex(/^ent_[a-z0-9]+(?:[_-][a-z0-9]+)*$/);
 const date = z.iso.date();
-const network = z.enum(['mainnet', 'preview', 'preprod']);
+export const entityNetworkSchema = z.enum(['mainnet', 'preview', 'preprod']);
+const network = entityNetworkSchema;
+const slug = entitySlugSchema;
 const httpUrl = z
   .string()
   .url()
@@ -12,7 +14,7 @@ const httpUrl = z
 const logoPath = z
   .string()
   .regex(/^\/images\/funding-groups\/[a-z0-9-]+\.(?:png|svg|webp)$/);
-const logo = z.strictObject({
+export const entityLogoSchema = z.strictObject({
   light: logoPath,
   dark: logoPath,
   icon: logoPath.nullable(),
@@ -33,7 +35,7 @@ const detail = z
       'github',
       'cardano_forum',
     ]),
-    value: z.union([text, logo]),
+    value: z.union([text, entityLogoSchema]),
     source: z.enum(['public_record', 'entity']),
     recordedOn: date,
     evidence: text,
@@ -50,9 +52,14 @@ const detail = z
     )
       ctx.addIssue({ code: 'custom', message: 'Links require HTTP(S)' });
   });
+export const entityTieBasisSchema = z.enum([
+  'action_metadata',
+  'public_record',
+  'lido_nation',
+]);
 const tie = {
   network,
-  basis: z.enum(['action_metadata', 'public_record', 'lido_nation']),
+  basis: entityTieBasisSchema,
   recordedOn: date,
   evidence: text,
 };

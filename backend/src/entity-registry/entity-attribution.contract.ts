@@ -1,27 +1,21 @@
 import { z } from 'zod';
+import {
+  entityLogoSchema,
+  entitySlugSchema,
+  entityTieBasisSchema,
+} from './entity-registry.schema';
+
+const { light, dark, icon, permission } = entityLogoSchema.shape;
 
 /** A public attribution, not proof of wallet control or authorship. */
 export const entityAttributionSchema = z.object({
-  slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+  slug: entitySlugSchema,
   name: z.string().trim().min(1),
   status: z.enum(['unclaimed', 'claimed', 'claimed_wallet_linked']),
-  logo: z
-    .object({
-      light: z
-        .string()
-        .regex(/^\/images\/funding-groups\/[a-z0-9-]+\.(?:png|svg|webp)$/),
-      dark: z
-        .string()
-        .regex(/^\/images\/funding-groups\/[a-z0-9-]+\.(?:png|svg|webp)$/),
-      icon: z
-        .string()
-        .regex(/^\/images\/funding-groups\/[a-z0-9-]+\.(?:png|svg|webp)$/)
-        .nullable(),
-      permission: z.string().trim().min(1),
-    })
-    .nullable(),
+  // Only the public display fields; sources and treatment notes stay internal.
+  logo: z.object({ light, dark, icon, permission }).nullable(),
   tie: z.object({
-    basis: z.enum(['action_metadata', 'public_record', 'lido_nation']),
+    basis: entityTieBasisSchema,
     recordedOn: z.iso.date(),
   }),
 });

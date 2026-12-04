@@ -4,6 +4,7 @@ import {
   entityAttributionSchema,
   type EntityAttribution,
 } from './entity-attribution.contract';
+import { entityNetworkSchema } from './entity-registry.schema';
 
 const projection = `jsonb_build_object(
   'slug',e.slug,'name',n.value,'status',e.status,'logo',l.value,
@@ -13,7 +14,7 @@ const details = `JOIN entities e ON e.id=t.entity_id
   LEFT JOIN entity_details n ON n.entity_id=e.id AND n.field='name'
   LEFT JOIN entity_details l ON l.entity_id=e.id AND l.field='logo'`;
 const knownNetwork = (network: string | undefined) =>
-  ['mainnet', 'preview', 'preprod'].includes(network);
+  entityNetworkSchema.safeParse(network).success;
 
 function summary(rows: { entity: unknown }[]): EntityAttribution | null {
   // Registry ties are nonexclusive; no singular attribution is established in that case.
