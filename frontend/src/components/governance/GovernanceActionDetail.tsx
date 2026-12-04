@@ -4,8 +4,6 @@ import { useState, useSyncExternalStore, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import english from '../../../messages/governance-action-detail.en.json';
-import { useFeatureTranslations } from '@/hooks/useFeatureTranslations';
 import { useExternalLinks } from '@/hooks/useExternalLinks';
 import { useExternalLinkName } from '@/components/ui/ExternalLink';
 import { handleCopyText } from '@/lib/utils';
@@ -45,9 +43,8 @@ export function GovernanceActionDetail({
   whoVoted?: ReactNode;
   network?: 'mainnet' | 'preview';
 }) {
-  const t = useFeatureTranslations('governanceActionDetail', english);
+  const t = useTranslations('governanceActionDetail');
   const reference = useTranslations('governanceReference');
-  const list = useTranslations('governanceActionList');
   const locale = useLocale();
   const { governance } = useExternalLinks();
   const headLinks = governance(record.id, { currentActionId: record.id });
@@ -72,7 +69,7 @@ export function GovernanceActionDetail({
       )}
       <Badge {...actionStatusBadges[record.status]}>
         {record.status === 'voting'
-          ? list('inVoting')
+          ? reference('status.votingOpen')
           : reference(`status.${record.status}`)}
       </Badge>
       {record.isMandate && <Badge kind="neutral">{t('mandate')}</Badge>}
@@ -190,7 +187,7 @@ export function GovernanceActionDetail({
 }
 
 function ActionVotes({ record }: { record: GovernanceActionDetailRecord }) {
-  const t = useFeatureTranslations('governanceActionDetail', english);
+  const t = useTranslations('governanceActionDetail');
   const locale = useLocale();
   const { votes } = record;
   const bodies = votes.votingBodies.filter(

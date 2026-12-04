@@ -52,7 +52,8 @@
     "test:proposal-detail-browser": "node scripts/test-proposal-detail-browser.mjs",
     "test:action-votes-browser": "node scripts/test-action-votes-browser.mjs",
     "test:poll-response-browser": "node scripts/test-poll-response-browser.mjs",
-    "test:pulse-browser": "node scripts/test-pulse-browser.mjs"
+    "test:pulse-browser": "node scripts/test-pulse-browser.mjs",
+    "test:action-locales-browser": "node scripts/test-action-locales-browser.mjs"
   },
   "dependencies": {
     "@emotion/cache": "11.14.0",

@@ -1,8 +1,6 @@
 'use client';
 
-import { useLocale } from 'next-intl';
-import english from '../../../messages/governance-action-detail.en.json';
-import { useFeatureTranslations } from '@/hooks/useFeatureTranslations';
+import { useLocale, useTranslations } from 'next-intl';
 import { cx } from '@/components/ui/classes';
 import { longDateValue } from '@/lib/valueFormatters';
 import type { GovernanceActionDetailRecord } from '@/services/requests/governanceActionDetail.contract';
@@ -34,7 +32,7 @@ export function GovernanceActionSteps({
 }: {
   record: GovernanceActionDetailRecord;
 }) {
-  const t = useFeatureTranslations('governanceActionDetail', english);
+  const t = useTranslations('governanceActionDetail');
   const locale = useLocale();
   const { lifecycle: life, status } = record;
   const steps: Step[] = [

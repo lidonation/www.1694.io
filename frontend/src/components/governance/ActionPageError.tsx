@@ -1,12 +1,10 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 
 import { StatePanel } from '@/components/ui/StatePanel';
 import { headerDestinations } from '@/components/layout/header.types';
-import { locales } from '@/constants/locales';
-import { useActionPageStatesCopy } from './useActionPageStatesCopy';
 
 const subscribe = () => () => {};
 const clientReady = () => true;
@@ -21,22 +19,13 @@ export function ActionPageError({
   id?: string;
   onRetry?: () => void;
 }) {
-  const { t, lang } = useActionPageStatesCopy();
-  const routes = useTranslations('governanceActionRoutes');
-  const locale = useLocale();
+  const t = useTranslations('governanceActionStates');
   const missing = status === 404;
   const interactive = useSyncExternalStore(subscribe, clientReady, serverReady);
-  // Translated catalogs already carry the heading and list link; keep those
-  // and mark only the English-only sentence and retry until #425.
-  const catalogued = lang === 'en' && locale !== locales.defaultLocale;
-  const title = catalogued
-    ? routes(missing ? 'notFound' : 'unavailable')
-    : t(missing ? 'notFound' : 'unavailable');
-  const backToList = catalogued ? routes('backToList') : t('backToList');
-  const english = catalogued ? 'en' : undefined;
+  const title = t(missing ? 'notFound' : 'unavailable');
+  const backToList = t('backToList');
   return (
     <div
-      lang={catalogued ? undefined : lang}
       className="pt-space-8 pb-space-9"
       data-action-page-error={status}
       data-action-interactive={interactive}
@@ -52,14 +41,12 @@ export function ActionPageError({
                 {
                   disabled: !interactive,
                   onClick: onRetry ?? (() => window.location.reload()),
-                  children: <span lang={english}>{t('retry')}</span>,
+                  children: <span>{t('retry')}</span>,
                 },
               ]
         }
       >
-        <p lang={english}>
-          {t(missing ? 'notFoundDescription' : 'unavailableDescription')}
-        </p>
+        <p>{t(missing ? 'notFoundDescription' : 'unavailableDescription')}</p>
         {missing && id !== undefined && (
           <p className="type-mono mt-space-4 wrap-anywhere" translate="no">
             {id}

@@ -6,7 +6,6 @@ import { useTranslations } from 'next-intl';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { DateValue } from '@/components/formatting/Values';
-import { useActionPageStatesCopy } from './useActionPageStatesCopy';
 import type { ActionPageFreshness as Freshness } from './actionPageStates.types';
 
 export function ActionPageFreshness({
@@ -16,7 +15,7 @@ export function ActionPageFreshness({
   freshness: Freshness;
   network: 'mainnet' | 'preview';
 }) {
-  const { t, lang } = useActionPageStatesCopy();
+  const t = useTranslations('governanceActionStates');
   const list = useTranslations('governanceActionList');
   const { refresh } = useRouter();
   const [pending, startRefresh] = useTransition();
@@ -44,11 +43,10 @@ export function ActionPageFreshness({
       </div>
       {freshness.stale === true && (
         <>
-          <p lang={lang} className="type-body-small text-text-secondary">
+          <p className="type-body-small text-text-secondary">
             {t('staleDescription')}
           </p>
           <Button
-            lang={lang}
             variant="secondary"
             disabled={pending}
             aria-busy={pending || undefined}

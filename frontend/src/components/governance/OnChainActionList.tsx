@@ -128,7 +128,9 @@ export function OnChainActionList({
   const typeLabel = (type: Action['type']) =>
     reference(`type.${actionTypeKeys[type]}`);
   const statusLabel = (status: Action['status']) =>
-    status === 'voting' ? t('inVoting') : reference(`status.${status}`);
+    status === 'voting'
+      ? reference('status.votingOpen')
+      : reference(`status.${status}`);
   const title = (row: Action, card = false) => (
     <Link
       href={`${governanceActionPath}/${encodeURIComponent(row.id)}`}

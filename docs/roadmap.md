@@ -1,6 +1,7 @@
 # Project Roadmap
 
 - **DRep poll response review (#386)**: Server-authoritative eligibility and response metadata, review-before-publication, recoverable signing/publishing states, read-only closed responses and server-backed list participation implemented for review. Change/Withdraw remains #387, translations #389 and live wallet/service acceptance #390. No deployment. See [implementation contract](implementation/386-poll-response.md).
+- **Governance action localization (#425)**: Six-locale list/action/votes catalogs, shared financial source labels, canonical vote choices and English Weblate screenshot contexts at 375/1280 px. Draft translations only; native-speaker review in Weblate and names/dates on #425 remain pending (#462). No deployment. See [localization contract](specs/425-governance-action-localization.md).
 
 - **Governance Pulse feed (#451)**: Server-restored cursor paging in both directions, sticky epoch feeds, held arrivals, pause/retry/skip and bounded entry bodies implemented for review. Partial-epoch absolute ARIA positions remain blocked on API ordinals. Filters #549, group expansion #550, localization #552, native acceptance #553 and figure cards #555 remain separate. No deployment. See [reader contract](implementation/451-governance-pulse.md).
 

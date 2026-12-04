@@ -4,12 +4,12 @@ import {
   LoadingPlaceholder,
   Skeleton,
 } from '@/components/ui/LoadingPlaceholder';
-import { useActionPageStatesCopy } from './useActionPageStatesCopy';
+import { useTranslations } from 'next-intl';
 
 export function ActionPageLoading() {
-  const { t, lang } = useActionPageStatesCopy();
+  const t = useTranslations('governanceActionStates');
   return (
-    <div lang={lang} className="pt-space-6 pb-space-9" data-action-page-loading>
+    <div className="pt-space-6 pb-space-9" data-action-page-loading>
       <LoadingPlaceholder label={t('loading')}>
         <Skeleton className="h-12 w-3/4" />
         <div className="gap-space-6 grid lg:grid-cols-[minmax(0,1fr)_360px] 2xl:grid-cols-[minmax(0,1fr)_400px]">

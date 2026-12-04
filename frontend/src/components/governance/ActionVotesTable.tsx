@@ -5,8 +5,6 @@ import { Link } from '@/navigation';
 import { Table, type TableColumn } from '@/components/ui/Table';
 import { DateValue } from '@/components/formatting/Values';
 import { cx, focusRing } from '@/components/ui/classes';
-import { useFeatureTranslations } from '@/hooks/useFeatureTranslations';
-import english from '../../../messages/governance-action-votes.en.json';
 import type { GovernanceActionVote } from '@/services/requests/governanceActions.contract';
 import type { VoterBody } from '@/lib/actionVoters';
 import { profileTabPath } from '@/lib/profileTabs';
@@ -35,8 +33,9 @@ export function ActionVotesTable({
   body: VoterBody;
   rows: GovernanceActionVote[];
 }) {
-  const t = useFeatureTranslations('governanceActionVotes', english);
+  const t = useTranslations('governanceActionVotes');
   const shared = useTranslations('governanceActionVoters');
+  const choices = useTranslations('votesTab');
 
   const base = useVoterColumns(body, t('script'));
   const columns: TableColumn<GovernanceActionVote>[] = base.map((column) => {
@@ -60,10 +59,10 @@ export function ActionVotesTable({
             <span className="type-caption text-text-secondary">
               {row.replacedVote.epoch === null
                 ? t('changedUnknown', {
-                    vote: shared(`vote.${row.replacedVote.vote}`),
+                    vote: choices(row.replacedVote.vote),
                   })
                 : t('changed', {
-                    vote: shared(`vote.${row.replacedVote.vote}`),
+                    vote: choices(row.replacedVote.vote),
                     epoch: row.replacedVote.epoch,
                   })}
             </span>

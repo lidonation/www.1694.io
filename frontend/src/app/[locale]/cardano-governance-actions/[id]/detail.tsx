@@ -24,8 +24,12 @@ export async function generateMetadata({ params }: Props) {
     locale,
     namespace: 'governanceActionRoutes',
   });
+  const states = await getTranslations({
+    locale,
+    namespace: 'governanceActionStates',
+  });
   const action = await readActionDetail(id);
-  let title = t(action.kind === 'not-found' ? 'notFound' : 'unavailable');
+  let title = states(action.kind === 'not-found' ? 'notFound' : 'unavailable');
   if (action.kind === 'ok') {
     title = action.data.title || t('actionTitle');
     if (action.data.anchor.state === 'unreachable') {
