@@ -25,6 +25,7 @@ import { JwtModule } from '@nestjs/jwt';
 import { validateEnv } from './common/validation/env.schema';
 import { HistoryModule } from './cip-history/history.module';
 import { AnalyticsModule } from './analytics/analytics.module';
+import { EntitiesModule } from './entity-registry/entities.module';
 import { FundingGroupsModule } from './funding-groups/funding-groups.module';
 
 @Module({
@@ -51,6 +52,7 @@ import { FundingGroupsModule } from './funding-groups/funding-groups.module';
     }),
     AnalyticsModule,
     FundingGroupsModule,
+    EntitiesModule,
     HistoryModule,
     DbModule,
     RepositoryModule,

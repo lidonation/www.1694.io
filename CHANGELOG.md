@@ -20,6 +20,8 @@ changes.
 
 ### Added
 
+- Add the public entities list API with fixed 24-row paging, name search, combined kind/profile filters, card facts, historical read provenance and the shared entity Awarded figures (#497).
+
 - Name an explicitly tied entity in governance action and proposal record APIs, with status, logo permission and dated provenance; wallet links never choose the attribution (#500).
 
 - Extend funding directory records with per-entry identity provenance, independent recipient/administrator evidence, sourced relationships and aliases; add PRAGMA with no funding process, and keep Amaru roles unresolved (#525).
