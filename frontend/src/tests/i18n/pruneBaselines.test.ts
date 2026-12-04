@@ -139,7 +139,7 @@ test.each([
   expect(snapshot(directory)).toEqual(before);
 });
 
-test('an explicitly inventoried unchanged protocol label survives pruning', () => {
+test('an inventoried unchanged protocol label survives pruning; an invariant pattern does not', () => {
   const { directory, writeJson } = fixture();
   writeJson('en.json', {
     analytics: { chart: { epoch: 'Epoch', reading: '{value}' } },
@@ -160,5 +160,5 @@ test('an explicitly inventoried unchanged protocol label survives pruning', () =
   pruneBaselines(directory);
   expect(
     JSON.parse(readFileSync(join(directory, 'known-english.json'), 'utf8')).sw,
-  ).toEqual(['analytics.chart.epoch', 'analytics.chart.reading']);
+  ).toEqual(['analytics.chart.epoch']);
 });

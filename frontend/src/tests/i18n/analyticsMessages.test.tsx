@@ -8,7 +8,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { expect, test } from 'vitest';
 import { createTranslator } from 'next-intl';
-import { catalogLeaves, icuArguments } from './catalogGuards';
+import { catalogLeaves, icuArguments, invariantMessage } from './catalogGuards';
 
 function argumentUses(message: string) {
   const uses: string[] = [];
@@ -84,13 +84,16 @@ test('Analytics has no English-only shadow catalogs', () => {
 });
 
 test.each(['de', 'sw', 'vi', 'ja', 'zh'])(
-  '%s only retains inventoried Analytics cognates, protocol names and value-only patterns',
+  '%s only retains inventoried Analytics cognates and protocol labels',
   (locale) => {
     const source = catalogLeaves(catalog('en').analytics);
     const translated = catalogLeaves(catalog(locale).analytics);
     const same = Object.fromEntries(
       Object.entries(source)
-        .filter(([key, value]) => value === translated[key])
+        .filter(
+          ([key, value]) =>
+            value === translated[key] && !invariantMessage(value),
+        )
         .map(([key, value]) => [`analytics.${key}`, value]),
     );
     expect(same).toEqual(analyticsIntentionalEnglish[locale]);
@@ -102,18 +105,9 @@ test.each(['de', 'sw', 'vi', 'ja', 'zh'])(
     )[locale];
     for (const key of Object.keys(same)) expect(baseline).toContain(key);
     for (const value of Object.values(same)) {
-      expect([
-        'DReps',
-        'DRep',
-        'Treasury',
-        'Delegation',
-        'Epoch',
-        'Epoch {epoch}.',
-        '{series}: {value}',
-        '{item} · {figures}',
-        '{epoch}. {figures}',
-        '{value} · {share}',
-      ]).toContain(value);
+      expect(['Treasury', 'Delegation', 'Epoch', 'Epoch {epoch}.']).toContain(
+        value,
+      );
     }
   },
 );

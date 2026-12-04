@@ -349,16 +349,9 @@ describe('catalog-wide translation guards', () => {
             catalogLeaves(JSON.parse(baseFile(`${locale}.json`)!)),
           );
       const changes = baselineChanges(
-        [
-          ...new Set([
-            ...englishCopies(source, translated),
-            ...readJson('known-english.json')[locale].filter(
-              (key: string) =>
-                source[key] !== undefined && source[key] === translated[key],
-            ),
-          ]),
-        ],
+        englishCopies(source, translated),
         readJson('known-english.json')[locale],
+        // #483's frozen inventory is the only allowed baseline growth.
         [
           ...previous,
           ...Object.entries(analyticsIntentionalEnglish[locale])

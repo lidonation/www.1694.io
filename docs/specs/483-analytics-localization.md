@@ -48,13 +48,14 @@ implementation MR Draft while this acceptance criterion is outstanding.
 
 ## Intentional identical messages
 
-`known-english.json` lists established German Treasury/Delegation cognates,
-Swahili/Vietnamese Epoch labels, DRep abbreviations and value-only patterns.
-A frozen source-value inventory in the Analytics tests permits only these
-messages, not arbitrary new English prose. The existing catalog debt guard
-still rejects other added baseline entries; changed source text cannot inherit
-an exception. Baseline pruning retains an explicitly listed identical value
-(including invariant patterns) and removes it once it is translated or deleted.
+`known-english.json` lists established German Treasury/Delegation cognates
+and Swahili/Vietnamese Epoch labels. A frozen source-value inventory in the
+Analytics tests permits only these messages, not arbitrary new English prose.
+Value-only patterns and the shared invariant names (`DRep`, `DReps`) are
+already exempt through `invariantMessage`, so they are not listed. The existing
+catalog debt guard still rejects other added baseline entries; changed source
+text cannot inherit an exception. Baseline pruning retains a listed identical
+value and removes it once it is translated or deleted.
 
 ## Browser reproduction
 

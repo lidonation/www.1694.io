@@ -4,6 +4,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { locales } from '../src/constants/locales.ts';
 import {
   catalogLeaves,
+  englishCopies,
   glossaryDrift,
   parseGlossary,
 } from '../src/tests/i18n/catalogGuards.ts';
@@ -22,9 +23,7 @@ export function pruneBaselines(
       return [
         locale,
         {
-          english: Object.keys(source).filter(
-            (key) => source[key] === translated[key],
-          ),
+          english: englishCopies(source, translated),
           glossary: glossaryDrift(source, translated, glossary),
         },
       ];

@@ -786,6 +786,7 @@ Reviewers use the existing Weblate workflow; its correction MR is the review
 evidence. A maintainer records a name, date and correction/review MR only after
 that speaker has actually reviewed the running screens. Retain the independent `passed` and
 `epochs` placeholders in the Net Change Limit sentence when changing word order.
-Protocol names, established cognates and value-only patterns identical to English
-are individually inventoried in `known-english.json`; they are not blanket
-permission to leave new interface prose untranslated.
+Established cognates and protocol labels identical to English are individually
+inventoried in `known-english.json`; they are not blanket permission to leave
+new interface prose untranslated. Value-only patterns and the shared invariant
+names (`DRep`, `DReps`) need no entry, as everywhere else in the catalogs.
