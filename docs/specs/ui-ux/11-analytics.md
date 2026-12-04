@@ -456,6 +456,8 @@ The 1280 px layout is not stretched. **The extra width is a side column** of 320
 
 ## 12. Library
 
+**Implementation record, 4 December 2026:** [#488's library additions](488-analytics-library-contract.md) now exist as 26 native variants in the optimized shared library and main-file page 11 mirror, with ten series colour styles in each file. All 125 currently detached desktop/wide page-27 headers and 15,733 series fill/stroke references were relinked without changed paint; the 665 translucent band/area fills among them must be unbound again, because colour sync would make them solid. Six before/after native board renders are pixel-identical. Full-file native validation remains blocked; [Draft MR !855](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/merge_requests/855) records the existing findings and evidence. The following table is the original design proposal and its rationale, not a claim that the additions are still missing.
+
 Built from the shared library on Penpot page `11 Library`: Header, Footer, Breadcrumbs, Badge, Select button, Button, Link, Alert, Field, Menu, State panel, and the text and colour styles. No colour or text style is new.
 
 Proposed additions to the library, drawn on this page as plain shapes and **not added to page 11 by this ticket**:
