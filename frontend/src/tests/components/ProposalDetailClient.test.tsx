@@ -1,3 +1,8 @@
+vi.mock('@/components/proposals/ProposalComments', () => ({
+  default: () => (
+    <section data-testid="comments-slot">Comments integration</section>
+  ),
+}));
 vi.mock('@/components/proposals/ProposalResponse', () => ({
   ProposalResponse: () => null,
 }));
@@ -42,4 +47,5 @@ test('failed retry retains an identifiable last-good proposal and invalid Cataly
     screen.getByText('No Catalyst record has been imported for this proposer.'),
   ).toBeInTheDocument();
   expect(document.body.textContent).not.toContain('NaN');
+  expect(screen.getByTestId('comments-slot')).toBeInTheDocument();
 });

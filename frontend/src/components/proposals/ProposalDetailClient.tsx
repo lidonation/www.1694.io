@@ -10,6 +10,7 @@ import axiosInstance from '@/services/axiosInstance';
 import { ProposalPage } from './ProposalPage';
 import { ProposalDecision } from './ProposalDecision';
 import { ProposalResponse } from './ProposalResponse';
+import ProposalComments from './ProposalComments';
 
 export function ProposalDetailClient({
   id,
@@ -71,6 +72,9 @@ export function ProposalDetailClient({
       canonicalUrl={canonicalUrl}
       catalyst={metrics.success ? metrics.data : undefined}
       slots={{
+        comments: detail ? (
+          <ProposalComments key={id} id={id} detail={detail} />
+        ) : undefined,
         response,
         ownResponse: response,
         decision: detail ? (

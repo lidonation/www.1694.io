@@ -1,7 +1,7 @@
 import axiosInstance from '../axiosInstance';
 
 export const postProposalComment = async (
-  id: number,
+  id: string | number,
   commentData: { comment_text: string; comment_parent_id?: string | number },
 ) => {
   const response = await axiosInstance.post(

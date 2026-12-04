@@ -267,3 +267,12 @@ Implemented for release 2.0 review: unfiltered current-epoch figures and the sam
 block on filtered head responses, with bounded epoch reads, exact lovelace,
 source freshness and shared cache expiry. See the [API contract](specs/pulse-epoch-figures.md).
 Cards remain #555; no deployment performed.
+
+### Proposal comments (#388)
+
+- Inline list/composer, one-level replies, server-derived publishing disclosure,
+  GovTool re-entry, shared image control and per-text safe preview implemented
+  on #475's reviewed upload branch. Draft delivery pending complete comment
+  reads, immutable closed-cycle comments, shared Markdown spec reconciliation,
+  and #475/#390 release evidence. No purpose enabled or deployment performed.
+  See [integration notes](implementation/388-proposal-comments.md).
