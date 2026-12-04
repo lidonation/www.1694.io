@@ -70,6 +70,25 @@ export const fundingGroupSchema = z.object({
     )
     .optional(),
 });
+// Budget proposals use processes, not every identity in the shared directory.
+const noProcessGroupSchema = fundingGroupSchema.extend({
+  fundingModel: z.literal('not-applicable'),
+  fundingModelReason: text,
+  logo: fundingGroupSchema.shape.logo.nullable(),
+  mechanism: z.null(),
+  cycles: z.array(z.never()).max(0),
+  defaultCycle: z.null(),
+  filters: z.array(z.never()).max(0),
+  reportedFigures: z.array(z.never()).max(0),
+});
+export const proposalFundingGroupsSchema = z
+  .array(z.union([fundingGroupSchema, noProcessGroupSchema]))
+  .transform((groups) =>
+    groups.filter(
+      (g): g is z.infer<typeof fundingGroupSchema> =>
+        g.fundingModel !== 'not-applicable',
+    ),
+  );
 export const fundingCycleSchema = z.object({
   mandateAction: mandateActionField.optional(),
   group: fundingGroupSchema.omit({ cycles: true, defaultCycle: true }),

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { directoryIdentityShape } from './directory-identity.contract';
 import { proposalListSchema } from '../actions-proposals/proposal-list.contract';
 
 const text = z.string().trim().min(1);
@@ -50,7 +51,7 @@ const mechanism = z.object({
   passed: text,
   recordedAt: z.array(link),
 });
-export const groupSchema = z.object({
+const historicalGroupSchema = z.object({
   slug,
   name: text,
   position: z.int().nonnegative(),
@@ -83,6 +84,12 @@ export const groupSchema = z.object({
   sources: z.array(source).min(1),
   evidence: z.array(evidence).min(1),
   reportedFigures: z.array(figure),
+});
+export const groupSchema = historicalGroupSchema.extend({
+  ...directoryIdentityShape,
+  fundingModel: z.enum(['per-proposal', 'lump-sum', 'not-applicable']),
+  mechanism: mechanism.nullable(),
+  logo: historicalGroupSchema.shape.logo.nullable(),
 });
 export const cycleSchema = z
   .object({
@@ -131,102 +138,165 @@ export const cycleSchema = z
     message: 'endDate must not precede startDate',
     path: ['endDate'],
   });
-export const catalogueSchema = z
-  .object({ groups: z.array(groupSchema), cycles: z.array(cycleSchema) })
-  .superRefine((data, ctx) => {
-    const unique = (values: string[], label: string) => {
-      if (new Set(values).size !== values.length)
-        ctx.addIssue({ code: 'custom', message: `Duplicate ${label}` });
-    };
+function validateReferences(
+  data: {
+    groups: Pick<
+      z.infer<typeof historicalGroupSchema>,
+      'slug' | 'position' | 'sources' | 'evidence'
+    >[];
+    cycles: z.infer<typeof cycleSchema>[];
+  },
+  ctx: z.RefinementCtx,
+) {
+  const unique = (values: string[], label: string) => {
+    if (new Set(values).size !== values.length)
+      ctx.addIssue({ code: 'custom', message: `Duplicate ${label}` });
+  };
+  unique(
+    data.groups.map((g) => g.slug),
+    'group slug',
+  );
+  unique(
+    data.groups.map((g) => String(g.position)),
+    'group position',
+  );
+  unique(
+    data.cycles.map((c) => `${c.groupSlug}/${c.slug}`),
+    'cycle slug',
+  );
+  unique(
+    data.cycles.map((c) => `${c.groupSlug}/${c.position}`),
+    'cycle position',
+  );
+  for (const c of data.cycles) {
+    if (!data.groups.some((g) => g.slug === c.groupSlug))
+      ctx.addIssue({
+        code: 'custom',
+        message: `Unknown group ${c.groupSlug}`,
+      });
     unique(
-      data.groups.map((g) => g.slug),
-      'group slug',
+      c.steps.map((s) => String(s.position)),
+      'step position',
     );
     unique(
-      data.groups.map((g) => String(g.position)),
-      'group position',
+      c.steps.map((s) => s.key),
+      'step key',
     );
     unique(
-      data.cycles.map((c) => `${c.groupSlug}/${c.slug}`),
-      'cycle slug',
+      c.actions.map((a) => a.id),
+      'action id',
     );
+    if (c.mandateActionId && !c.actions.some((a) => a.id === c.mandateActionId))
+      ctx.addIssue({
+        code: 'custom',
+        message: `Missing mandate action for ${c.slug}`,
+      });
+  }
+  for (const c of data.cycles) {
+    if (!c.proposalList) continue;
     unique(
-      data.cycles.map((c) => `${c.groupSlug}/${c.position}`),
-      'cycle position',
+      c.proposalList.rows.map((r) => r.id),
+      'proposal row id',
     );
-    for (const c of data.cycles) {
-      if (!data.groups.some((g) => g.slug === c.groupSlug))
+    for (const row of c.proposalList.rows) {
+      for (const key of row.reachedSteps)
+        if (!c.steps.some((step) => step.key === key))
+          ctx.addIssue({
+            code: 'custom',
+            message: `Unknown step ${key} for ${c.slug}`,
+          });
+      if (row.action && !c.actions.some((a) => a.id === row.action.id))
         ctx.addIssue({
           code: 'custom',
-          message: `Unknown group ${c.groupSlug}`,
+          message: `Unknown action ${row.action.id} for ${c.slug}`,
         });
-      unique(
-        c.steps.map((s) => String(s.position)),
-        'step position',
-      );
-      unique(
-        c.steps.map((s) => s.key),
-        'step key',
-      );
-      unique(
-        c.actions.map((a) => a.id),
-        'action id',
-      );
       if (
-        c.mandateActionId &&
-        !c.actions.some((a) => a.id === c.mandateActionId)
+        row.kind === 'award' &&
+        (row.action || !row.recipientAddress || !row.distributionTransaction)
       )
         ctx.addIssue({
           code: 'custom',
-          message: `Missing mandate action for ${c.slug}`,
+          message: `Award ${row.id} requires a recipient and distribution transaction, not its own action`,
         });
     }
-    for (const c of data.cycles) {
-      if (!c.proposalList) continue;
-      unique(
-        c.proposalList.rows.map((r) => r.id),
-        'proposal row id',
-      );
-      for (const row of c.proposalList.rows) {
-        for (const key of row.reachedSteps)
-          if (!c.steps.some((step) => step.key === key))
-            ctx.addIssue({
-              code: 'custom',
-              message: `Unknown step ${key} for ${c.slug}`,
-            });
-        if (row.action && !c.actions.some((a) => a.id === row.action.id))
+  }
+  for (const c of data.cycles)
+    for (const action of c.actions) {
+      if (!c.sources.some((source) => source.key === action.source))
+        ctx.addIssue({
+          code: 'custom',
+          message: `Unknown action source ${action.source}`,
+        });
+    }
+  for (const record of [...data.groups, ...data.cycles]) {
+    const keys = new Set(record.sources.map((s) => s.key));
+    for (const e of record.evidence)
+      for (const key of e.sources)
+        if (!keys.has(key))
           ctx.addIssue({
             code: 'custom',
-            message: `Unknown action ${row.action.id} for ${c.slug}`,
+            message: `Unknown evidence source ${key}`,
           });
+  }
+}
+export const historicalCatalogueSchema = z
+  .object({
+    groups: z.array(historicalGroupSchema),
+    cycles: z.array(cycleSchema),
+  })
+  .superRefine(validateReferences);
+export const catalogueSchema = z
+  .object({ groups: z.array(groupSchema), cycles: z.array(cycleSchema) })
+  .superRefine((data, ctx) => {
+    validateReferences(data, ctx);
+    for (const g of data.groups) {
+      if (g.fundingModel === 'not-applicable') {
         if (
-          row.kind === 'award' &&
-          (row.action || !row.recipientAddress || !row.distributionTransaction)
+          !g.fundingModelReason ||
+          g.mechanism !== null ||
+          g.reportedFigures.length ||
+          g.filters.length ||
+          data.cycles.some((c) => c.groupSlug === g.slug)
         )
           ctx.addIssue({
             code: 'custom',
-            message: `Award ${row.id} requires a recipient and distribution transaction, not its own action`,
+            message: `No-process group ${g.slug} requires a reason and cannot have cycles, figures, filters or a mechanism`,
           });
-      }
-    }
-    for (const c of data.cycles)
-      for (const action of c.actions) {
-        if (!c.sources.some((source) => source.key === action.source))
+      } else if (g.fundingModelReason !== null || g.mechanism === null)
+        ctx.addIssue({
+          code: 'custom',
+          message: `Process group ${g.slug} requires a mechanism and no not-applicable reason`,
+        });
+      for (const relationship of g.relationships)
+        if (
+          relationship.groupSlug === g.slug ||
+          !data.groups.some((target) => target.slug === relationship.groupSlug)
+        )
           ctx.addIssue({
             code: 'custom',
-            message: `Unknown action source ${action.source}`,
+            message: `Unknown or self relationship ${g.slug}/${relationship.groupSlug}`,
           });
-      }
-    for (const record of [...data.groups, ...data.cycles]) {
-      const keys = new Set(record.sources.map((s) => s.key));
-      for (const e of record.evidence)
-        for (const key of e.sources)
-          if (!keys.has(key))
-            ctx.addIssue({
-              code: 'custom',
-              message: `Unknown evidence source ${key}`,
-            });
     }
+    if (
+      /DEMO-/i.test(JSON.stringify(data)) ||
+      data.groups.some((g) =>
+        /tx[\s-]*pipe/i.test(
+          JSON.stringify([g.slug, g.name, g.aliases, g.reportedFigures]),
+        ),
+      ) ||
+      data.cycles.some((c) =>
+        /tx[\s-]*pipe/i.test(
+          JSON.stringify([
+            c.reportedFigures,
+            c.proposalList?.rows.filter((row) => row.kind !== 'proposal'),
+          ]),
+        ),
+      )
+    )
+      ctx.addIssue({
+        code: 'custom',
+        message: 'Design samples (DEMO- or TxPipe) cannot be published',
+      });
   });
 export type FundingGroup = z.infer<typeof groupSchema>;
 export type FundingCycle = z.infer<typeof cycleSchema>;

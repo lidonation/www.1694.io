@@ -115,6 +115,7 @@ vi.mock('next/navigation', async (importOriginal) => ({
 }));
 const agent = createAgent();
 import catalogue from '../../../backend/src/funding-groups/data/catalogue.json';
+import currentCatalogue from '../../../backend/src/funding-groups/data/catalogue-v2.json';
 const groups = [
   {
     ...catalogue.groups[0],
@@ -141,7 +142,14 @@ test('page names its controls, preserves a complete submitted search, and canoni
   get.mockImplementation(async (url) => ({
     data:
       url === '/funding-groups'
-        ? groups
+        ? [
+            ...groups,
+            {
+              ...currentCatalogue.groups.find((g) => g.slug === 'pragma')!,
+              cycles: [],
+              defaultCycle: null,
+            },
+          ]
         : String(url).startsWith('/funding-groups/')
           ? { group: catalogue.groups[0], cycle: catalogue.cycles[0] }
           : url === '/actions-proposals/freshness'
