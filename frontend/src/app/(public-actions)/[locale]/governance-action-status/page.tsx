@@ -8,7 +8,7 @@ type Props = {
 export async function generateMetadata({ params, searchParams }: Props) {
   const t = await getTranslations({
     locale: (await params).locale,
-    namespace: 'governanceActionRoutes',
+    namespace: 'governanceActionStates',
   });
   return {
     title: t(

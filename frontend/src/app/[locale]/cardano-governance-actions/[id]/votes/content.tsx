@@ -34,10 +34,14 @@ export async function generateMetadata({ params, searchParams }: Props) {
     locale,
     namespace: 'governanceActionRoutes',
   });
+  const states = await getTranslations({
+    locale,
+    namespace: 'governanceActionStates',
+  });
   const action = await readActionFrame(id);
   const body = action.kind === 'ok' ? defaultActionBody(action.data) : 'dreps';
   const { state } = parseActionVotesParams(await searchParams, body);
-  let title = t(action.kind === 'not-found' ? 'notFound' : 'unavailable');
+  let title = states(action.kind === 'not-found' ? 'notFound' : 'unavailable');
   if (action.kind === 'ok')
     title = `${t('votesTitle')} · ${action.data.title || t('actionTitle')}`;
   const metadata = actionFrameMetadata(

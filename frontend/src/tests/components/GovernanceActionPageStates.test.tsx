@@ -136,7 +136,7 @@ for (const theme of ['light', 'dark'])
       await expectNoAxeViolations(container);
     });
 
-test('translated locales keep their catalogued heading and list link; only the English-only sentence is marked English', () => {
+test('translated locales use catalogued headings, descriptions and recovery without English fallback', () => {
   for (const status of [404, 503] as const) {
     const { unmount } = render(
       <NextIntlClientProvider locale="de" messages={german}>
@@ -145,21 +145,21 @@ test('translated locales keep their catalogued heading and list link; only the E
     );
     const heading = screen.getByRole('heading', { level: 1 });
     expect(heading).toHaveTextContent(
-      german.governanceActionRoutes[
+      german.governanceActionStates[
         status === 404 ? 'notFound' : 'unavailable'
       ],
     );
     expect(heading.closest('[lang="en"]')).toBeNull();
     const sentence = screen.getByText(
-      status === 404
-        ? 'No governance action was found for this ID on this network.'
-        : 'The governance action data is temporarily unavailable.',
+      german.governanceActionStates[
+        status === 404 ? 'notFoundDescription' : 'unavailableDescription'
+      ],
     );
-    expect(sentence).toHaveAttribute('lang', 'en');
+    expect(sentence.closest('[lang="en"]')).toBeNull();
     if (status === 404)
       expect(
         screen.getByRole('link', {
-          name: german.governanceActionRoutes.backToList,
+          name: german.governanceActionStates.backToList,
         }),
       ).toBeVisible();
     unmount();

@@ -21,7 +21,8 @@ import type {
   Returns,
 } from '@/services/cycleSummary.types';
 import { useSummaryTranslations } from './useSummaryTranslations';
-import type english from '../../../messages/cycle-summary.en.json';
+import type english from '../../../messages/en.json';
+type SummaryMessages = typeof english.cycleSummary;
 
 type Context = {
   groupName: string;
@@ -31,7 +32,7 @@ type Context = {
   /** The step-label read failed: the step card says so, the others stand. */
   stepsFailed?: boolean;
 };
-type Part = { key: keyof typeof english; value: string | number };
+type Part = { key: keyof SummaryMessages; value: string | number };
 type Card = {
   key: string;
   label: string;
@@ -638,7 +639,7 @@ export function CycleSummaryCards({
     ];
   }
   if (!cards.length) {
-    let labels: (keyof typeof english)[] = [
+    let labels: (keyof SummaryMessages)[] = [
       'submissions',
       'step',
       'poll',

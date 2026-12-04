@@ -15,6 +15,15 @@ export const notesNamespaces = [
   'noteDelete',
   'noteResponses',
 ];
+export const governanceNamespaces = [
+  'governanceActionRoutes',
+  'governanceActionList',
+  'governanceActionDetail',
+  'governanceActionCards',
+  'governanceActionStates',
+  'governanceActionVoters',
+  'governanceActionVotes',
+];
 export function validateManifest(manifest, catalog) {
   if (
     manifest.version !== 1 ||
@@ -77,6 +86,16 @@ export function validateManifest(manifest, catalog) {
         ![...keys].some((key) => key.startsWith(prefix))
       )
         throw new Error(`Missing Notes surface at ${width}px: ${namespace}`);
+    }
+    for (const namespace of governanceNamespaces) {
+      const prefix = `${namespace}.`;
+      if (
+        knownKeys.some((key) => key.startsWith(prefix)) &&
+        ![...keys].some((key) => key.startsWith(prefix))
+      )
+        throw new Error(
+          `Missing governance surface at ${width}px: ${namespace}`,
+        );
     }
     if (![...keys].some((key) => key.startsWith('timeline.')))
       throw new Error(`No Timeline strings captured at ${width}px`);

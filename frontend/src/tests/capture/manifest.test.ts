@@ -117,3 +117,50 @@ test('a catalog with Notes cannot upload a manifest that omits an entire Notes s
     ),
   ).toThrow('Notes');
 });
+
+test('a catalog with governance actions requires every action namespace at both review widths', () => {
+  const namespaces = [
+    'governanceActionRoutes',
+    'governanceActionList',
+    'governanceActionDetail',
+    'governanceActionCards',
+    'governanceActionStates',
+    'governanceActionVoters',
+    'governanceActionVotes',
+  ];
+  const extended = {
+    ...catalog,
+    ...Object.fromEntries(
+      namespaces.map((name) => [name, { title: 'UI text' }]),
+    ),
+  };
+  expect(() => validateManifest({ version: 1, screenshots }, extended)).toThrow(
+    'governance',
+  );
+  const complete = screenshots.map((image) => ({
+    ...image,
+    keys: [...image.keys, ...namespaces.map((name) => `${name}.title`)],
+  }));
+  expect(
+    validateManifest({ version: 1, screenshots: complete }, extended),
+  ).toBeTruthy();
+  for (const namespace of namespaces)
+    expect(() =>
+      validateManifest(
+        {
+          version: 1,
+          screenshots: complete.map((image) =>
+            image.width === 375
+              ? {
+                  ...image,
+                  keys: image.keys.filter(
+                    (key) => key !== `${namespace}.title`,
+                  ),
+                }
+              : image,
+          ),
+        },
+        extended,
+      ),
+    ).toThrow('governance');
+});

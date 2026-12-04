@@ -20,11 +20,12 @@ export const voteBadgeStyles: Record<
 
 /** A voter's vote on one action as a word with a mark; null did not vote. */
 export function VoteBadge({ vote }: { vote: CastVote | null }) {
-  const t = useTranslations('governanceActionVoters.vote');
+  const t = useTranslations('votesTab');
+  const reference = useTranslations('governanceReference.vote');
   const key: VoteKey = vote ?? 'didNotVote';
   return (
     <Badge {...voteBadgeStyles[key]} outlined={vote === null}>
-      {t(key)}
+      {key === 'didNotVote' ? reference('notVoted') : t(key)}
     </Badge>
   );
 }

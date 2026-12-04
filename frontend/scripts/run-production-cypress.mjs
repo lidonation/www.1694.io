@@ -1,3 +1,4 @@
+import { captureOptions } from './weblate/browser-options.mjs';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { cpSync } from 'node:fs';
@@ -20,6 +21,7 @@ export async function runProductionCypress({
   env = {},
   readyPath = '/en/cardano-governance-actions',
   verify,
+  captureSuite,
 }) {
   const base = `http://127.0.0.1:${port}`;
   let server;
@@ -61,7 +63,7 @@ export async function runProductionCypress({
     }
     if (!ready) throw new Error('Production server did not become ready');
     if (verify) await verify(base);
-    const result = await require('cypress').run({
+    const options = {
       browser: process.env.CYPRESS_BROWSER ?? 'electron',
       config: {
         baseUrl: base,
@@ -70,7 +72,12 @@ export async function runProductionCypress({
         specPattern: specs,
       },
       expose: { backendUrl },
-    });
+    };
+    const result = await require('cypress').run(
+      captureSuite
+        ? captureOptions(captureSuite, options, backendUrl)
+        : options,
+    );
     if (result.status === 'failed' || result.totalFailed || !result.totalTests)
       throw new Error(`${label} production checks failed`);
     console.log(

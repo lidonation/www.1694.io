@@ -702,8 +702,8 @@ locale shell but not its streaming loading boundary. Keep the main content out
 of the decorative `Background` Suspense boundary: without JavaScript, a streamed
 hidden subtree is not readable. The votes route keeps its existing frame.
 `getGovernanceActionDetail` validates the record separately from the minimal
-frame contract used by votes and route preflight. English-only detail strings
-live in `messages/governance-action-detail.en.json` until #425. Identity and source
+frame contract used by votes and route preflight. Detail strings live in the
+`governanceActionDetail` namespace of every `messages/<locale>.json` (#425). Identity and source
 card slots belong to #420; their DOM order follows the main cards at all widths.
 
 Run `pnpm test:governance-action-routes` against a production build to cover
@@ -741,7 +741,7 @@ normalizes the address without a refetch or a second history entry; the warning
 remains until the next server navigation. Valid filters and pagination survive.
 State content and metadata are server rendered, including in the resolved HTML
 stream before React hydrates. Do not treat an indexer's read time as a source's
-publication date. English copy is here; other languages belong to #425.
+publication date. Copy lives in all six locale catalogs (#425).
 
 ### Who voted card (#422)
 
@@ -756,8 +756,7 @@ boundary, so a slow votes read never holds back the rest of the page. The vote b
 page. `pnpm test:governance-action-routes` (after `pnpm build` with
 `NEXT_PUBLIC_BASE_URL_API=http://127.0.0.1:19460`) runs
 `whoVoted.cy.ts` against the loopback fixture at 375 and 1280 px in both
-themes, with axe including contrast. English copy is here; other languages
-belong to #425.
+themes, with axe including contrast. Copy lives in all six locale catalogs (#425).
 
 ### DReps analytics verification
 
@@ -831,8 +830,11 @@ HTTP(S) or IPFS addresses without user credentials, open in a new tab and use
 The default body's power-sorted public pages are indexable with record-specific
 titles and self canonicals. Search, vote, other-body and alternate-sort pages
 remain `noindex,follow`; no translated body alternatives are advertised. New
-English messages live in `messages/governance-action-votes.en.json` and use the
-established feature-message fallback; community translation remains #425.
+Messages for the list, action, cards, states and votes live in all six
+`messages/<locale>.json` catalogs (#425), including shared financial source
+labels. They are drafts for native-speaker review in Weblate, not approved
+translations. The components use namespaced next-intl translations so screenshot
+capture associates real rendered keys.
 
 Run `pnpm test:action-votes-browser` after a production build configured with
 `NEXT_PUBLIC_BASE_URL_API=http://127.0.0.1:19460`. The local fixture and app use
@@ -841,3 +843,33 @@ this page and the existing Who voted card; the fixture applies votes search,
 filtering, sorting and pagination to stable public data. No remote service or
 wallet is needed. Penpot visual parity and live source review are separate
 acceptance checks, not implied by passing these fixtures.
+
+### Governance action localization and Weblate review (#425)
+
+All three governance-action routes use draft catalogs in en/de/ja/sw/zh/vi.
+The shared financial widgets use `budgetFigures` and `cycleSummary` from those
+same catalogs. The canonical bare vote choices remain `votesTab.*`; the missing
+vote badge uses `governanceReference.vote.notVoted`, never the abstention word.
+Original action titles/abstracts and group/cycle/proposal names are not translated.
+Do not add alternate-language claims for an intentionally original-language body.
+
+- `pnpm test:action-locales-browser` builds against composed, loopback-only list
+  and detail fixture APIs and checks all six locales at 375 and 1280 px. It uses
+  ports 19460/19462, 19470/19471 and 19480/19481; occupied ports fail, not reuse.
+- `WEBLATE_CAPTURE=1 pnpm test:action-locales-browser` captures 19 English
+  screen/states at both widths into `weblate-captures/manifest.json`, recording
+  only rendered catalog keys. The full `capture:weblate` orchestrator includes
+  this runner after the existing profile/directory/timeline/votes/notes suites.
+- `ACTION_LOCALES_REUSE_BUILD=1` is for a repeated local run against the same
+  loopback API configuration. It rejects a production/capture-mode mismatch.
+- After capture, rebuild normally and run `pnpm test:capture-production`.
+  The existing protected **manual** `weblate_screenshots` CI job does the capture,
+  clean production rebuild/isolation check and idempotent upload. No Weblate
+  token is passed to the build, browser or dependency install subprocesses.
+
+Native review remains human work in Weblate. Darlington supplies reviewers via
+#462. Review every source/freshness label, H1, metadata/error heading, status date,
+counted tab and mobile Voting body control in place on Preview, at both widths.
+Check the financial provenance words too. Record each reviewer's real name and
+actual review date on #425; all five language sign-offs are still pending.
+Passing tests and draft translations are not approval or a deployment.

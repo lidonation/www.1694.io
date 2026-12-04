@@ -1,11 +1,11 @@
 'use client';
+
+import { useTranslations } from 'next-intl';
 import { useId, useState, type ReactNode } from 'react';
-import { useFeatureTranslations } from '@/hooks/useFeatureTranslations';
-import english from '../../../messages/governance-action-cards.en.json';
 import { IconButton } from '@/components/ui/IconButton';
 import { handleCopyText } from '@/lib/utils';
 export const useActionCardTranslations = () =>
-  useFeatureTranslations('governanceActionCards', english);
+  useTranslations('governanceActionCards');
 export function ActionCard({
   title,
   children,

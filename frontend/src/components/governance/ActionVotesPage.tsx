@@ -11,9 +11,7 @@ import { Pagination } from '@/components/ui/Pagination';
 import { Badge } from '@/components/ui/Badge';
 import { StatePanel } from '@/components/ui/StatePanel';
 import { DateValue } from '@/components/formatting/Values';
-import { useFeatureTranslations } from '@/hooks/useFeatureTranslations';
 import { useActionVotesUrl } from '@/hooks/useActionVotesUrl';
-import english from '../../../messages/governance-action-votes.en.json';
 import type { ActionVotesPageProps } from '@/lib/actionVotesPage.types';
 import {
   ACTION_VOTES_PAGE_SIZE,
@@ -37,8 +35,9 @@ export function ActionVotesPage({
   freshness,
   network = 'mainnet',
 }: ActionVotesPageProps) {
-  const t = useFeatureTranslations('governanceActionVotes', english);
+  const t = useTranslations('governanceActionVotes');
   const shared = useTranslations('governanceActionVoters');
+  const choices = useTranslations('votesTab');
   const list = useTranslations('governanceActionList');
   const { refresh } = useRouter();
   const [refreshing, startRefresh] = useTransition();
@@ -217,7 +216,7 @@ export function ActionVotesPage({
             { value: 'any', label: list('any') },
             ...actionVotes.map((vote) => ({
               value: vote,
-              label: shared(`vote.${vote}`),
+              label: choices(vote),
             })),
           ]}
         />

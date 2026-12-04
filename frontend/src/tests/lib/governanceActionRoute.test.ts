@@ -154,7 +154,7 @@ test('an outage fallback offers a real document retry at the same encoded addres
 test('a translated locale fallback keeps its catalogued heading and list link', async () => {
   vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('no renderer')));
   const german = (await import('../../../messages/de.json')).default
-    .governanceActionRoutes;
+    .governanceActionStates;
   const response = await proxy(
     new NextRequest('http://app.test/de/cardano-governance-actions/nope'),
   );
@@ -163,7 +163,50 @@ test('a translated locale fallback keeps its catalogued heading and list link', 
   expect(html).toContain('<html lang="de">');
   expect(html).toContain(`<h1>${german.notFound}</h1>`);
   expect(html).toContain(german.backToList);
-  expect(html).toContain(
-    '<p lang="en">No governance action was found for this ID on this network.</p>',
-  );
+  const states = (await import('../../../messages/de.json')).default
+    .governanceActionStates;
+  expect(html).toContain(`<p>${states.notFoundDescription}</p>`);
+  expect(html).not.toContain('lang="en"');
 });
+
+test.each(['en', 'de', 'sw', 'vi', 'ja', 'zh'])(
+  '%s minimal 404 and 503 responses localize the description and recovery text without a renderer',
+  async (locale) => {
+    vi.stubEnv('NEXT_PUBLIC_BASE_URL_API', 'http://api.test');
+    const messages = (await import(`../../../messages/${locale}.json`)).default;
+    for (const status of [404, 503]) {
+      vi.stubGlobal(
+        'fetch',
+        vi
+          .fn()
+          .mockImplementation((url) =>
+            String(url).startsWith('http://api.test')
+              ? Promise.resolve(new Response('{}', { status }))
+              : Promise.reject(new Error('renderer unavailable')),
+          ),
+      );
+      const response = await proxy(
+        new NextRequest(
+          `http://app.test/${locale}/cardano-governance-actions/${id}`,
+        ),
+      );
+      expect(response.status).toBe(status);
+      const html = await response.text();
+      const document = new DOMParser().parseFromString(html, 'text/html');
+      expect(document.documentElement.lang).toBe(locale);
+      expect(document.querySelector('main > p')?.textContent).toBe(
+        messages.governanceActionStates[
+          status === 404 ? 'notFoundDescription' : 'unavailableDescription'
+        ],
+      );
+      expect(document.querySelector('a')?.textContent).toBe(
+        messages.governanceActionStates[
+          status === 503 ? 'retry' : 'backToList'
+        ],
+      );
+      expect(document.querySelector('[lang="en"]')).toBe(
+        locale === 'en' ? document.documentElement : null,
+      );
+    }
+  },
+);

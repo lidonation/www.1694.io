@@ -1,7 +1,7 @@
 import { headerDestinations } from '@/components/layout/header.types';
 import { isLocale, locales, type Locale } from '@/constants/locales';
 import { getLocaleMessages } from '@/i18n/messages';
-import english from '../../messages/governance-action-states.en.json';
+import type english from '../../messages/en.json';
 import { getGovernanceAction } from '@/services/requests/governanceActions';
 import { canonicalGovernanceActionId } from './governanceActionId';
 import { escapeHtml, renderLoopbackStatus } from './loopbackStatus';
@@ -34,28 +34,20 @@ async function failure(
     );
     if (rendered) return rendered;
   }
-  const t = english;
-  // Translated catalogs already carry the heading and list link (#425 adds
-  // the rest); the English-only sentence and retry are marked as English.
-  const routes =
-    locale === locales.defaultLocale
-      ? null
-      : ((await getLocaleMessages(locale)).governanceActionRoutes as Record<
-          string,
-          string
-        >);
+  const messages = await getLocaleMessages(locale);
+  const t =
+    messages.governanceActionStates as typeof english.governanceActionStates;
   const key = status === 404 ? 'notFound' : 'unavailable';
-  const title = routes?.[key] ?? t[key];
-  const backToList = routes?.backToList ?? t.backToList;
-  const en = routes ? ' lang="en"' : '';
+  const title = t[key];
+  const backToList = t.backToList;
   const description =
     t[status === 404 ? 'notFoundDescription' : 'unavailableDescription'];
   const recovery =
     status === 404
       ? `<p translate="no">${escapeHtml(id)}</p><a href="/${locale}${governanceActionPath}">${escapeHtml(backToList)}</a>`
-      : `<a${en} href="${escapeHtml(url.pathname + url.search)}">${escapeHtml(t.retry)}</a>`;
+      : `<a href="${escapeHtml(url.pathname + url.search)}">${escapeHtml(t.retry)}</a>`;
   return new Response(
-    `<!doctype html><html lang="${routes ? locale : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, follow"><title>${escapeHtml(title)} | 1694.io</title></head><body><main><h1>${escapeHtml(title)}</h1><p${en}>${escapeHtml(description)}</p>${recovery}</main></body></html>`,
+    `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, follow"><title>${escapeHtml(title)} | 1694.io</title></head><body><main><h1>${escapeHtml(title)}</h1><p>${escapeHtml(description)}</p>${recovery}</main></body></html>`,
     { status, headers },
   );
 }

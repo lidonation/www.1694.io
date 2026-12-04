@@ -317,7 +317,7 @@ test('error surface metadata uses the error as the localized title and stays noi
     locale: 'de',
     messages: (await getLocaleMessages('de')) as typeof en,
   });
-  expect(metadata.title).toBe(t('governanceActionRoutes.unavailable'));
+  expect(metadata.title).toBe(t('governanceActionStates.unavailable'));
   expect(metadata.robots).toEqual({ index: false, follow: true });
 });
 

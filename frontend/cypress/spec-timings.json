@@ -65,5 +65,8 @@
   "GovernanceActions/list.cy.ts": 12,
   "GovernanceActions/states.cy.ts": 12,
   "Proposals/groupAndCycle.cy.ts": 12,
-  "Proposals/toolbar.cy.ts": 12
+  "Proposals/toolbar.cy.ts": 12,
+  "Locales/governanceActions.cy.ts": 147,
+  "Proposals/pollResponse.cy.ts": 12,
+  "Proposals/states.cy.ts": 12
 }
