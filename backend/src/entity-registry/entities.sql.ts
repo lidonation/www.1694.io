@@ -14,12 +14,7 @@ export const entitiesSql = `WITH names AS MATERIALIZED (
     'id',p.id,'slug',p.slug,'name',p.name,'kind',p.kind,'status',p.status,
     'rawLogo',(SELECT d.value FROM entity_details d WHERE d.entity_id=p.id AND d.field='logo'),
     'governanceActionsCount',(SELECT count(*) FROM entity_governance_actions a WHERE a.entity_id=p.id),
-    'offChainProposalsCount',(SELECT count(*) FROM entity_proposals o WHERE o.entity_id=p.id),
-    'awarded',CASE WHEN EXISTS(SELECT 1 FROM entity_groups g WHERE g.entity_id=p.id)
-      THEN jsonb_build_object('availability','group page','groups',(
-        SELECT jsonb_agg(jsonb_build_object('slug',g.group_slug,'name',f.record->>'name') ORDER BY g.group_slug COLLATE "C")
-        FROM entity_groups g JOIN funding_groups f ON f.slug=g.group_slug WHERE g.entity_id=p.id))
-      ELSE jsonb_build_object('availability','not published','reason','entity_awarded_not_published') END
+    'offChainProposalsCount',(SELECT count(*) FROM entity_proposals o WHERE o.entity_id=p.id)
   ) AS record FROM paged p
 ), observations AS (
   SELECT recorded_on FROM entity_details WHERE source='public_record'

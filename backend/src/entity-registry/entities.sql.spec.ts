@@ -21,6 +21,8 @@ import {
   createValidationTestApp,
   expectValidationError,
 } from '../../test/helpers/validation-test-app';
+import type { EntityFunds, EntityFigure } from './entity-funds.contract';
+import { EntityFundsService } from './entity-funds.service';
 import { EntitiesController } from './entities.controller';
 import { EntitiesService } from './entities.service';
 import { entitiesQuerySchema } from './entities.schemas';
@@ -38,6 +40,32 @@ describe.skipIf(!url)('entity directory (PostgreSQL and public HTTP)', () => {
   const query = vi.fn(
     <T>(sql: string, params?: unknown[]) =>
       runner.query(sql, params) as Promise<T>,
+  );
+  const readFunds = vi.fn(
+    async (ids: string[]): Promise<Map<string, EntityFunds>> => {
+      const groups = (await runner.query(
+        'SELECT entity_id,group_slug FROM entity_groups WHERE entity_id=ANY($1::text[]) ORDER BY group_slug',
+        [ids],
+      )) as Array<{ entity_id: string; group_slug: string }>;
+      return new Map(
+        ids.map((id) => {
+          const slugs = groups
+            .filter((g) => g.entity_id === id)
+            .map((g) => g.group_slug);
+          return [
+            id,
+            slugs.length
+              ? { kind: 'on group page', groups: slugs }
+              : {
+                  kind: 'figures',
+                  awarded: { kind: 'not published' },
+                  distributed: { kind: 'not published' },
+                  returned: { kind: 'not published' },
+                },
+          ];
+        }),
+      );
+    },
   );
   const list = (input: Record<string, unknown> = {}) =>
     service.list(entitiesQuerySchema.parse(input));
@@ -71,6 +99,7 @@ describe.skipIf(!url)('entity directory (PostgreSQL and public HTTP)', () => {
     service = new EntitiesService(
       { query } as unknown as DataSource,
       { getChainEpoch: epoch } as unknown as GovernanceService,
+      { read: readFunds } as unknown as EntityFundsService,
     );
     app = await createValidationTestApp(EntitiesController, [
       { provide: EntitiesService, useValue: service },
@@ -79,6 +108,7 @@ describe.skipIf(!url)('entity directory (PostgreSQL and public HTTP)', () => {
   beforeEach(async () => {
     epoch.mockResolvedValue(100);
     query.mockClear();
+    readFunds.mockClear();
     await runner.startTransaction();
   });
   afterEach(async () => {
@@ -121,12 +151,11 @@ describe.skipIf(!url)('entity directory (PostgreSQL and public HTTP)', () => {
       logo: null,
       governanceActionsCount: 0,
       offChainProposalsCount: 0,
-      awarded: {
-        availability: 'not published',
-        reason: 'entity_awarded_not_published',
-      },
+      awarded: { kind: 'not published' },
     });
     expect(query).toHaveBeenCalledTimes(1);
+    expect(readFunds).toHaveBeenCalledTimes(1);
+    expect(readFunds.mock.calls[0][0]).toHaveLength(5);
   });
   it('combines literal names-only search, kind and claimed filters with AND', async () => {
     await add('ent_test', 'Ada Person');
@@ -242,8 +271,8 @@ describe.skipIf(!url)('entity directory (PostgreSQL and public HTTP)', () => {
   it('links every group page instead of duplicating its Awarded total', async () => {
     const row = (await list({ q: 'Intersect' })).data[0];
     expect(row.awarded).toMatchObject({
-      availability: 'group page',
-      groups: [{ slug: 'intersect', name: 'Intersect' }],
+      kind: 'on group page',
+      groups: ['intersect'],
     });
     expect(row.awarded).not.toHaveProperty('value');
     expect(row.awarded).not.toHaveProperty('amountLovelace');
@@ -252,7 +281,7 @@ describe.skipIf(!url)('entity directory (PostgreSQL and public HTTP)', () => {
     );
     const awarded = (await list({ q: 'Intersect' })).data[0].awarded;
     expect(awarded).toMatchObject({
-      groups: [{ slug: 'amaru' }, { slug: 'intersect' }],
+      groups: ['amaru', 'intersect'],
     });
   });
   it('keeps the public observation date on filtered/empty pages, never freshening with an edit or import', async () => {
@@ -273,6 +302,41 @@ describe.skipIf(!url)('entity directory (PostgreSQL and public HTTP)', () => {
     });
     epoch.mockResolvedValue(null);
     expect(await list()).toMatchObject({ chainEpoch: null, stale: null });
+  });
+  it.each<EntityFigure>([
+    {
+      kind: 'amount',
+      amount: '9007199254740993',
+      source: { kind: 'entity', recordedOn: '2026-11-19' },
+    },
+    {
+      kind: 'zero',
+      amount: '0',
+      source: { kind: 'on chain', readAt: '2026-11-19' },
+    },
+    { kind: 'not published' },
+    { kind: 'not attributable', reason: 'shared-between-entities' },
+  ])('embeds the shared Awarded figure unchanged: $kind', async (awarded) => {
+    await add('ent_test', 'Ada Person');
+    readFunds.mockResolvedValueOnce(
+      new Map([
+        [
+          'ent_test',
+          {
+            kind: 'figures',
+            awarded,
+            distributed: { kind: 'not published' },
+            returned: { kind: 'not published' },
+          },
+        ],
+      ]),
+    );
+    expect((await list({ q: 'Ada' })).data[0].awarded).toEqual(awarded);
+    expect(readFunds).toHaveBeenCalledExactlyOnceWith(['ent_test']);
+  });
+  it('does not silently replace a failed funds read with an unpublished figure', async () => {
+    readFunds.mockResolvedValueOnce(new Map());
+    await http().get('/entities').expect(503);
   });
   it.each([
     ['kind', 'unknown'],

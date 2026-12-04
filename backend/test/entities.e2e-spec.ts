@@ -44,6 +44,6 @@ it('mounts the public entity directory in the real application with seeded regis
     offChainProposalsCount: 0,
     status: 'unclaimed',
     logoAllowed: true,
-    awarded: { availability: 'group page', groups: [{ slug: 'amaru' }] },
+    awarded: { kind: 'on group page', groups: ['amaru'] },
   });
 });

@@ -1,9 +1,11 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import { escapeLikePattern } from 'src/common/like-pattern';
 import { GovernanceService } from 'src/governance/governance.service';
 import { actionFreshness } from 'src/governance-actions/governance-action-freshness';
+import type { EntityFunds } from './entity-funds.contract';
+import { EntityFundsService } from './entity-funds.service';
 import initial from './data/public-record-2026-11-19.json';
 import { entityCatalogueSchema } from './entity-registry.schema';
 import { ENTITIES_PAGE_SIZE, type EntitiesQuery } from './entities.schemas';
@@ -18,7 +20,7 @@ const permissionedIdentities = new Set(
     .filter((e) => e.details.some((d) => d.field === 'logo'))
     .map((e) => e.id),
 );
-type StoredRow = Omit<EntityListRow, 'logo' | 'logoAllowed'> & {
+type StoredRow = Omit<EntityListRow, 'logo' | 'logoAllowed' | 'awarded'> & {
   id: string;
   rawLogo: unknown;
 };
@@ -28,6 +30,7 @@ export class EntitiesService {
   constructor(
     @InjectDataSource('default') private readonly db: DataSource,
     private readonly governance: GovernanceService,
+    private readonly funds: EntityFundsService,
   ) {}
 
   async list(query: EntitiesQuery): Promise<EntitiesPage> {
@@ -45,9 +48,17 @@ export class EntitiesService {
       query.profile ?? null,
       (query.page - 1) * ENTITIES_PAGE_SIZE,
     ]);
+    const figures = page.data.length
+      ? await this.funds.read(page.data.map((row) => row.id))
+      : new Map<string, EntityFunds>();
     const totalItems = Number(page.total_items);
     return {
       data: page.data.map(({ id, rawLogo, ...row }) => {
+        const funds = figures.get(id);
+        if (!funds)
+          throw new ServiceUnavailableException(
+            'Entity figures are unavailable.',
+          );
         const parsed = logoSchema.safeParse(rawLogo);
         const logo =
           permissionedIdentities.has(id) && parsed.success
@@ -57,7 +68,12 @@ export class EntitiesService {
                 icon: parsed.data.icon,
               }
             : null;
-        return { ...row, logoAllowed: logo !== null, logo };
+        return {
+          ...row,
+          logoAllowed: logo !== null,
+          logo,
+          awarded: funds.kind === 'figures' ? funds.awarded : funds,
+        };
       }),
       totalEntities: Number(page.total_entities),
       totalItems,

@@ -1,9 +1,8 @@
-import type { ProposalFigure } from 'src/actions-proposals/proposal-list.contract';
+import type { EntityFigure, EntityFunds } from './entity-funds.contract';
 import type { GovernanceActionFreshness } from 'src/governance-actions/governance-action-record.types';
 import type { EntityCatalogue } from './entity-registry.schema';
 
 export type EntityStatus = 'unclaimed' | 'claimed' | 'claimed_wallet_linked';
-export type EntityGroup = { slug: string; name: string };
 export interface EntityListRow {
   slug: string;
   name: string;
@@ -13,8 +12,7 @@ export interface EntityListRow {
   logo: { light: string; dark: string; icon: string | null } | null;
   governanceActionsCount: number;
   offChainProposalsCount: number;
-  awarded:
-    ProposalFigure | { availability: 'group page'; groups: EntityGroup[] };
+  awarded: EntityFigure | Extract<EntityFunds, { kind: 'on group page' }>;
 }
 export interface EntitiesPage extends GovernanceActionFreshness {
   data: EntityListRow[];
