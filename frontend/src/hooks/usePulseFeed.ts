@@ -143,10 +143,23 @@ export function usePulseFeed(
             page.epochs,
           );
           if (!liveRef.current || current.current.prevCursor) {
+            const changed = new Map(
+              page.updatedGroups.map((item) => [pulseItemKey(item), item]),
+            );
+            preserveRef.current();
             const queued = countUnseen(current.current.items, pending.current);
             setState((s) => ({
               ...s,
               failures: 0,
+              items: s.items.map(
+                (item) => changed.get(pulseItemKey(item)) ?? item,
+              ),
+              page: s.page
+                ? {
+                    ...s.page,
+                    epochs: mergePulseEpochs(s.page.epochs, page.epochs),
+                  }
+                : s.page,
               updatedAt: Date.now(),
               waiting: queued + Math.max(0, page.count - page.items.length),
             }));

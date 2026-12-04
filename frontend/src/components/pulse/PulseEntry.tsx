@@ -1,12 +1,11 @@
 'use client';
 import { useLayoutEffect, useRef, useState } from 'react';
-import { useTranslations } from 'next-intl';
-import { TimelineEntry } from '@/components/timeline/TimelineEntry';
+import { useLocale, useTranslations } from 'next-intl';
+import { pulseGroupDay } from '@/lib/pulseGroupDay';
 import {
-  AdaAmount,
-  DateValue,
-  TimeOfDay,
-} from '@/components/formatting/Values';
+  TimelineDelegationBundle,
+  TimelineEntry,
+} from '@/components/timeline/TimelineEntry';
 import { homeTimelineEntry, homeVoteReference } from '@/lib/homeActivity';
 import type { ActivityItem } from '../../../types/activity';
 export function PulseEntry({
@@ -16,8 +15,10 @@ export function PulseEntry({
   position,
   count,
   fresh,
+  drepFilter,
 }: {
   item: ActivityItem;
+  drepFilter?: string;
   active: boolean;
   index: number;
   position?: number;
@@ -25,6 +26,7 @@ export function PulseEntry({
   fresh: boolean;
 }) {
   const t = useTranslations('pulse');
+  const locale = useLocale();
   const ref = useRef<HTMLDivElement>(null);
   const [height, setHeight] = useState(0);
   const [focused, setFocused] = useState(false);
@@ -38,10 +40,15 @@ export function PulseEntry({
     observer.observe(element);
     return () => observer.disconnect();
   }, [show]);
-  const titleId = `pulse-group-${item.day}`;
+  const day = item.day ?? item.timestamp.slice(0, 10);
+  const titleId = `pulse-group-${day}`;
   const renderEntry = () => {
     if (!show) return <div aria-hidden="true" data-released-entry="" />;
-    if (item.kind === 'delegation_group')
+    if (item.kind === 'delegation_group') {
+      const calendarDay = pulseGroupDay(day, locale);
+      const dayLabel = calendarDay
+        ? t('utcDay', { day: calendarDay })
+        : undefined;
       return (
         <article
           data-entry-id={`delegation_group:${item.id}`}
@@ -51,22 +58,25 @@ export function PulseEntry({
           aria-setsize={count}
           className="grid min-w-0 gap-3 py-4 md:grid-cols-[7.5rem_minmax(0,1fr)]"
         >
-          <div className="type-caption text-text-secondary">
-            <DateValue value={item.timestamp} epoch={item.epoch} />
-            <br />
-            <TimeOfDay value={item.timestamp} />
-          </div>
-          <div className="type-body-small bg-surface-sunken border-border-control rounded-large border-s-2 p-4">
-            <h4 id={titleId} className="type-label">
-              {t('smallDelegations', { count: item.count ?? 0 })}
-            </h4>
-            <p>{t('underFloor')}</p>
-            <p className="type-title-sm mt-2">
-              + <AdaAmount value={item.amountAda ?? null} />
+          <div className="type-caption text-text-secondary">{dayLabel}</div>
+          <div className="type-body-small bg-surface-sunken border-border-control rounded-large min-w-0 border-s-2 p-4">
+            <p className="type-caption text-text-secondary mb-2">
+              {t('delegationsOrigin')}
             </p>
+            <TimelineDelegationBundle
+              entry={{ ...homeTimelineEntry(item), count: item.count }}
+              siteWide={{
+                day,
+                dayLabel,
+                drepCount: item.drepCount,
+                drep: drepFilter,
+                titleId,
+              }}
+            />
           </div>
         </article>
       );
+    }
     return (
       <TimelineEntry
         entry={homeTimelineEntry(item)}

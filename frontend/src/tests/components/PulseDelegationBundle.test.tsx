@@ -1,0 +1,242 @@
+import {
+  act,
+  render,
+  fireEvent,
+  screen,
+  waitFor,
+} from '@testing-library/react';
+import { afterEach, expect, test, vi } from 'vitest';
+import { NextIntlClientProvider } from 'next-intl';
+import messages from '../../../messages/en.json';
+import { expectNoAxeViolations } from './ui/helpers';
+import { PulseEntry } from '@/components/pulse/PulseEntry';
+import type { ActivityItem } from '../../../types/activity';
+vi.mock('@/navigation', () => ({
+  Link: ({ children, ...props }: React.ComponentProps<'a'>) => (
+    <a {...props}>{children}</a>
+  ),
+}));
+const group: ActivityItem = {
+  kind: 'delegation_group',
+  id: '2026-07-07',
+  day: '2026-07-07',
+  timestamp: '2026-07-07T01:00:00Z',
+  epoch: 640,
+  time: '1',
+  cursor: 'g',
+  drep: null,
+  count: 14,
+  drepCount: 9,
+  amountAda: '4200.25',
+};
+const member = (id: string, drep = 'alice'): ActivityItem => ({
+  ...group,
+  kind: 'delegation',
+  id,
+  cursor: id,
+  count: undefined,
+  stakeAddress: `stake_${id}`,
+  amountAda: '123.5',
+  drep: { id: drep, name: drep === 'alice' ? 'Alice' : null },
+});
+const ui = (item = group, drep?: string) => (
+  <NextIntlClientProvider locale="en" messages={messages}>
+    <PulseEntry
+      item={item}
+      active
+      index={0}
+      count={1}
+      fresh={false}
+      drepFilter={drep}
+    />
+  </NextIntlClientProvider>
+);
+afterEach(() => vi.unstubAllGlobals());
+test('Pulse summary has UTC origin, exact shared floor, signed total and plural DRep count without fetching', async () => {
+  const fetch = vi.fn();
+  vi.stubGlobal('fetch', fetch);
+  const view = render(ui());
+  expect(screen.getByText('Delegations · on chain')).toBeVisible();
+  expect(screen.getByText('7 July, UTC day')).toBeVisible();
+  expect(
+    screen.getByRole('heading', { name: '14 small delegations' }),
+  ).toBeVisible();
+  expect(screen.getByText('Under ₳ 500 each')).toBeVisible();
+  expect(screen.getByText('to 9 DReps')).toBeVisible();
+  expect(screen.getByRole('img', { name: /₳\s4,200.25/ })).toBeVisible();
+  expect(fetch).not.toHaveBeenCalled();
+  await expectNoAxeViolations(view.container);
+  view.rerender(ui({ ...group, day: undefined, count: 1, drepCount: 1 }));
+  expect(
+    screen.getByRole('heading', { name: '1 small delegation' }),
+  ).toBeVisible();
+  expect(screen.getByText('to 1 DRep')).toBeVisible();
+});
+test('lazy pages retain DRep scope, retry in place, freeze open members across summary updates and refresh on reopen', async () => {
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce({ ok: false })
+    .mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ items: [member('1')], nextCursor: 'older' }),
+    })
+    .mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        items: [{ ...member('2'), drep: { id: 'alice', name: null } }],
+        nextCursor: null,
+      }),
+    })
+    .mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ items: [member('new')], nextCursor: null }),
+    });
+  vi.stubGlobal('fetch', fetch);
+  const view = render(ui(group, 'alice'));
+  const trigger = screen.getByRole('button', {
+    name: 'Show all 14 small delegations for 7 July, UTC day',
+  });
+  trigger.focus();
+  fireEvent.click(trigger);
+  fireEvent.click(await screen.findByRole('button', { name: 'Try again' }));
+  expect(await screen.findByRole('link', { name: /Alice/ })).toHaveAttribute(
+    'href',
+    '/dreps/alice',
+  );
+  const query = new URL(fetch.mock.calls[0][0], 'https://test').searchParams;
+  expect(query.get('drep')).toBe('alice');
+  expect(query.get('limit')).toBe('10');
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Show more delegations' }),
+  );
+  expect(await screen.findByText('No name provided')).toBeVisible();
+  expect(screen.getByText('alice')).toBeVisible();
+  expect(
+    new URL(fetch.mock.calls[2][0], 'https://test').searchParams.get('cursor'),
+  ).toBe('older');
+  trigger.focus();
+  view.rerender(ui({ ...group, count: 15, amountAda: '4300' }, 'alice'));
+  expect(
+    screen.getByRole('heading', { name: '15 small delegations' }),
+  ).toBeVisible();
+  expect(trigger).toHaveFocus();
+  expect(fetch).toHaveBeenCalledTimes(3);
+  expect(screen.getByText('stake_1')).toBeVisible();
+  fireEvent.click(trigger);
+  fireEvent.click(trigger);
+  expect(await screen.findByText('stake_new')).toBeVisible();
+  expect(screen.queryByText('stake_1')).toBeNull();
+});
+test('closing a pending list cancels the request and ignores its late result', async () => {
+  let finish!: (v: unknown) => void;
+  const fetch = vi.fn(
+    (_url: string, _options: RequestInit) =>
+      new Promise((r) => {
+        finish = r;
+      }),
+  );
+  vi.stubGlobal('fetch', fetch);
+  render(ui());
+  const trigger = screen.getByRole('button', { name: /Show all 14 small/ });
+  fireEvent.click(trigger);
+  await waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));
+  const signal = fetch.mock.calls[0][1].signal;
+  fireEvent.click(trigger);
+  await waitFor(() => expect(signal.aborted).toBe(true));
+  await act(async () =>
+    finish({
+      ok: true,
+      json: async () => ({ items: [member('late')], nextCursor: null }),
+    }),
+  );
+  expect(screen.queryByText('stake_late')).toBeNull();
+});
+test('a malformed group day renders without crashing and without a day in the trigger name', () => {
+  vi.stubGlobal('fetch', vi.fn());
+  render(ui({ ...group, day: 'not-a-day' }));
+  expect(
+    screen.getByRole('heading', { name: '14 small delegations' }),
+  ).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Show all 14' })).toBeVisible();
+  expect(screen.queryByText(/UTC day/)).toBeNull();
+});
+test('keyboard focus stays on Show more while loading and returns to the trigger after the last page', async () => {
+  let finish!: (v: unknown) => void;
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ items: [member('1')], nextCursor: 'older' }),
+    })
+    .mockImplementationOnce(
+      () =>
+        new Promise((r) => {
+          finish = r;
+        }),
+    );
+  vi.stubGlobal('fetch', fetch);
+  render(ui());
+  const trigger = screen.getByRole('button', { name: /Show all 14 small/ });
+  fireEvent.click(trigger);
+  const more = await screen.findByRole('button', {
+    name: 'Show more delegations',
+  });
+  more.focus();
+  fireEvent.click(more);
+  await waitFor(() => expect(more).toHaveAttribute('aria-disabled', 'true'));
+  expect(more).toHaveFocus();
+  expect(screen.getByRole('status')).toHaveTextContent('Loading delegations…');
+  await act(async () =>
+    finish({
+      ok: true,
+      json: async () => ({ items: [member('2')], nextCursor: null }),
+    }),
+  );
+  expect(await screen.findByText('stake_2')).toBeVisible();
+  expect(
+    screen.queryByRole('button', { name: 'Show more delegations' }),
+  ).toBeNull();
+  expect(trigger).toHaveFocus();
+});
+test('a failed later page moves focus from Show more to Try again and announces the failure', async () => {
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ items: [member('1')], nextCursor: 'older' }),
+    })
+    .mockResolvedValueOnce({ ok: false });
+  vi.stubGlobal('fetch', fetch);
+  render(ui());
+  fireEvent.click(screen.getByRole('button', { name: /Show all 14 small/ }));
+  const more = await screen.findByRole('button', {
+    name: 'Show more delegations',
+  });
+  more.focus();
+  fireEvent.click(more);
+  const retry = await screen.findByRole('button', { name: 'Try again' });
+  expect(retry).toHaveFocus();
+  expect(screen.getByRole('status')).toHaveTextContent(
+    'Could not load delegations.',
+  );
+  expect(screen.getByText('stake_1')).toBeVisible();
+});
+test('reopening never shows the previous session members while the fresh read is pending', async () => {
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ items: [member('1')], nextCursor: null }),
+    })
+    .mockImplementationOnce(() => new Promise(() => {}));
+  vi.stubGlobal('fetch', fetch);
+  render(ui());
+  const trigger = screen.getByRole('button', { name: /Show all 14 small/ });
+  fireEvent.click(trigger);
+  expect(await screen.findByText('stake_1')).toBeVisible();
+  fireEvent.click(trigger);
+  fireEvent.click(trigger);
+  expect(screen.queryByText('stake_1')).toBeNull();
+  await waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
+  expect(screen.queryByText('stake_1')).toBeNull();
+});

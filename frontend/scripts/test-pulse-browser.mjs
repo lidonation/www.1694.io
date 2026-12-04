@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { verifyPulseKeyboard } from './pulse-keyboard.mjs';
 import { createServer } from 'node:http';
 import { createServer as tcpServer } from 'node:net';
 import { spawn } from 'node:child_process';
@@ -17,6 +18,7 @@ process.env.DEV_BROWSER_WIDTH ??= '1800';
 const requests = [];
 let live = 0;
 let fail = '';
+let groupCount = 0;
 let figuresError = false;
 let figuresDelay = 0;
 let epoch = 594;
@@ -36,6 +38,7 @@ const api = createServer(async (req, res) => {
         console.error('BROWSER ERROR', JSON.stringify(state.browserError));
       live = state.live ?? live;
       fail = state.fail ?? '';
+      groupCount = state.groupCount ?? groupCount;
       figuresError = state.figuresError ?? figuresError;
       figuresDelay = state.figuresDelay ?? figuresDelay;
       epoch = state.epoch ?? epoch;
@@ -44,6 +47,7 @@ const api = createServer(async (req, res) => {
         figuresError = false;
         figuresDelay = 0;
         epoch = 594;
+        groupCount = 0;
         requests.length = 0;
       }
     }
@@ -118,6 +122,42 @@ const api = createServer(async (req, res) => {
       };
     return page;
   };
+  const group = {
+    ...pulseFixtureItem(0),
+    kind: 'delegation_group',
+    id: '2026-07-07',
+    day: '2026-07-07',
+    count: url.searchParams.has('drep') ? 5 : groupCount,
+    drepCount: url.searchParams.has('drep') ? 1 : 9,
+    amountAda: '4200.25',
+    drep: null,
+  };
+  if (url.pathname.endsWith('/misc/activity/groups/2026-07-07')) {
+    if (fail === 'group') {
+      fail = '';
+      res.statusCode = 503;
+      return res.end('{}');
+    }
+    const offset = Number(url.searchParams.get('cursor') ?? 0);
+    const total = url.searchParams.has('drep') ? 5 : groupCount;
+    const to = Math.min(offset + 10, total);
+    return res.end(
+      JSON.stringify({
+        items: Array.from({ length: to - offset }, (_, i) => ({
+          ...pulseFixtureItem(i),
+          kind: 'delegation',
+          id: String(offset + i),
+          stakeAddress: `stake_test_${offset + i}`,
+          amountAda: '123.5',
+          drep: {
+            id: url.searchParams.get('drep') ?? (i % 2 ? 'bob' : 'alice'),
+            name: i % 2 ? null : 'Alice',
+          },
+        })),
+        nextCursor: to < total ? String(to) : null,
+      }),
+    );
+  }
   if (url.pathname.endsWith('/misc/activity/figures')) {
     if (figuresDelay) await delay(figuresDelay);
     if (figuresError) {
@@ -144,7 +184,7 @@ const api = createServer(async (req, res) => {
           figures: pulseFixtureFigures(epoch, live),
           items,
           count: items.length,
-          updatedGroups: [],
+          updatedGroups: groupCount ? [group] : [],
           headCursor: `head:${live}`,
           nextCursor: null,
           prevCursor: null,
@@ -153,6 +193,17 @@ const api = createServer(async (req, res) => {
     );
   }
   if (url.pathname.endsWith('/misc/activity')) {
+    if (groupCount)
+      return res.end(
+        JSON.stringify({
+          ...pulseFixturePage(),
+          items: [group],
+          nextCursor: null,
+          prevCursor: null,
+          count: 1,
+        }),
+      );
+
     const direction = url.searchParams.get('loadDirection') ?? 'older';
     if (fail === direction) {
       fail = '';
@@ -246,6 +297,14 @@ try {
       .filter((r) => r.path.endsWith('/misc/activity'))
       .every((r) => !r.cookie && !r.authorization),
   );
+  if (
+    !process.env.PULSE_BROWSER_SPEC ||
+    process.env.PULSE_BROWSER_SPEC.includes('pulseDelegations')
+  ) {
+    groupCount = 14;
+    await verifyPulseKeyboard(base);
+    groupCount = 0;
+  }
   const result = await require('cypress').run({
     browser: process.env.CYPRESS_BROWSER ?? 'electron',
     configFile: 'cypress.dev.config.ts',
@@ -253,7 +312,11 @@ try {
       baseUrl: base,
       specPattern: process.env.PULSE_BROWSER_SPEC
         ? [process.env.PULSE_BROWSER_SPEC]
-        : ['cypress/dev/pulse.cy.ts', 'cypress/dev/pulseFilters.cy.ts'],
+        : [
+            'cypress/dev/pulse.cy.ts',
+            'cypress/dev/pulseFilters.cy.ts',
+            'cypress/dev/pulseDelegations.cy.ts',
+          ],
       screenshotsFolder: 'cypress/screenshots/pulse',
     },
     expose: {

@@ -118,7 +118,7 @@ test('a failed end retains entries and a manual retry recovers', async () => {
   expect(result.current.olderError).toBe(false);
   expect(result.current.items).toHaveLength(2);
 });
-test('held and paused arrivals count once; changed group is applied only on resume at latest', async () => {
+test('held arrivals count once; changed group updates immediately and is retained on resume', async () => {
   const group = row('day', '1', { kind: 'delegation_group', count: 2 });
   get.mockResolvedValue(
     page([row('new', '3')], {
@@ -140,7 +140,7 @@ test('held and paused arrivals count once; changed group is applied only on resu
     await result.current.request('head');
   });
   expect(result.current.waiting).toBe(1);
-  expect(result.current.items.at(-1)?.count).toBe(2);
+  expect(result.current.items.at(-1)?.count).toBe(4);
   rerender({ live: true });
   await waitFor(() => expect(result.current.items).toHaveLength(3));
   expect(result.current.items.at(-1)?.count).toBe(4);
@@ -252,4 +252,32 @@ test('resuming a bounded backlog retains the not-yet-received count', async () =
   rerender({ live: true });
   await waitFor(() => expect(result.current.items).toHaveLength(2));
   expect(result.current.waiting).toBe(2);
+});
+
+test('a changed loaded group refreshes in place while held, without adding a waiting event', async () => {
+  const group = row('day', '5', {
+    kind: 'delegation_group',
+    count: 14,
+    amountAda: '200',
+    drepCount: 9,
+  });
+  get.mockResolvedValue(
+    page([], {
+      count: 0,
+      updatedGroups: [{ ...group, count: 15, amountAda: '210' }],
+    }),
+  );
+  const { result } = renderHook(() =>
+    usePulseFeed(filters, { page: page([group]) }, false, preserve),
+  );
+  await act(async () => {
+    await result.current.request('head');
+  });
+  expect(result.current.items).toHaveLength(1);
+  expect(result.current.items[0]).toMatchObject({
+    count: 15,
+    amountAda: '210',
+  });
+  expect(result.current.waiting).toBe(0);
+  expect(preserve).toHaveBeenCalled();
 });

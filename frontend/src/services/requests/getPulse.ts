@@ -1,5 +1,5 @@
 import type { ActivityPage } from '../../../types/activity';
-import { urls } from '@/constants/urls';
+import { fetchActivity } from './activityRequest';
 import {
   PULSE_PAGE_SIZE,
   type PulseDirection,
@@ -27,18 +27,12 @@ export async function getPulse(
   if (options.at) params.set('at', options.at);
   if (options.cursor) params.set('cursor', options.cursor);
   if (options.direction) params.set('loadDirection', options.direction);
-  const response = await fetch(
-    `${urls.baseServerUrl.replace(/\/$/, '')}/misc/activity${options.head ? '/head' : ''}?${params}`,
-    {
-      cache: 'no-store',
-      credentials: 'omit',
-      redirect: 'error',
-      signal: options.signal ?? AbortSignal.timeout(10_000),
-      headers: { Accept: 'application/json' },
-    },
-  );
-  if (!response.ok) throw new Error('Activity unavailable');
-  const page = (await response.json()) as ActivityPage;
+  const page = (await fetchActivity(
+    options.head ? '/head' : '',
+    params,
+    options.signal ?? AbortSignal.timeout(10_000),
+    'Activity unavailable',
+  )) as ActivityPage;
   if (
     !Array.isArray(page.items) ||
     !Array.isArray(page.updatedGroups) ||

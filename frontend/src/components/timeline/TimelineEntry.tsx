@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  useEffect,
   useId,
   useRef,
   useState,
@@ -8,6 +9,15 @@ import {
   type HTMLAttributes,
 } from 'react';
 import { useTranslations } from 'next-intl';
+import {
+  Collapsible,
+  CollapsiblePanel,
+  CollapsibleTrigger,
+} from '@ui-sdk/react/collapsible';
+import { usePulseGroup } from '@/hooks/usePulseGroup';
+import { homeTimelineEntry } from '@/lib/homeActivity';
+import { HOME_DELEGATION_MIN_ADA } from '../../../types/activity';
+import type { SiteWideDelegationSummary } from './delegationBundle.types';
 import { Button as UiButton } from '@ui-sdk/react/button';
 import type { DelegationTarget } from '../../../../backend/src/common/drep-timeline.contract';
 import type { TimelineApiEntry } from '../../../types/drep-timeline';
@@ -181,14 +191,28 @@ function DelegationBody({
 
 export function TimelineDelegationBundle({
   entry,
+  siteWide,
 }: {
   entry: TimelineApiEntry;
+  siteWide?: SiteWideDelegationSummary;
 }) {
   const t = useTranslations('timeline');
+  const pulse = useTranslations('pulse');
   const [visible, setVisible] = useState(0);
-  const listId = useId();
+  const group = usePulseGroup(siteWide?.day, siteWide?.drep, visible > 0);
   const trigger = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLUListElement>(null);
+  const more = useRef<HTMLButtonElement>(null);
+  const retry = useRef<HTMLButtonElement>(null);
+  const moreHadFocus = useRef(false);
+  // A finished page removes "Show more" (last page) or swaps it for Try again;
+  // keep keyboard focus in the bundle instead of dropping it to the page.
+  useEffect(() => {
+    if (!moreHadFocus.current || group.loading) return;
+    moreHadFocus.current = false;
+    if (more.current) return;
+    (group.error ? retry.current : trigger.current)?.focus();
+  }, [group.loading, group.error, group.nextCursor]);
   const members = orderedBundleMembers(entry.items ?? []);
   const count = entry.count ?? members.length;
   const collapse = () => {
@@ -215,60 +239,135 @@ export function TimelineDelegationBundle({
         · {t('net')} <SignedAdaAmount lovelace={entry.netLovelace} />
       </>
     );
-  return (
-    <div className="type-body-small flex min-w-0 flex-col gap-2">
-      <h4 className="type-label">{t('bundle', { count })}</h4>
-      <p>
-        {t('bundleSummary', {
-          joined: entry.joinedCount ?? 0,
-          left: entry.leftCount ?? 0,
-        })}
-        {entry.stakeChangeCount
-          ? ` · ${t('changedStake', { count: entry.stakeChangeCount })}`
-          : null}
-        {net}
-      </p>
+  let moreControl: ReactNode = null;
+  if (siteWide && group.nextCursor && !group.error) {
+    moreControl = (
       <UiButton
+        ref={more}
+        disabled={group.loading}
+        focusableWhenDisabled
+        onClick={() => {
+          moreHadFocus.current = document.activeElement === more.current;
+          group.load();
+        }}
+        className={cx('min-h-11 underline', focusRing)}
+      >
+        {pulse('moreDelegations')}
+      </UiButton>
+    );
+  } else if (!siteWide && visible < members.length) {
+    moreControl = (
+      <UiButton
+        className={cx('min-h-11 underline', focusRing)}
+        onClick={() => {
+          if (visible + BUNDLE_PAGE_SIZE >= members.length)
+            trigger.current?.focus();
+          setVisible((value) => value + BUNDLE_PAGE_SIZE);
+        }}
+      >
+        {t('showMore', {
+          count: Math.min(BUNDLE_PAGE_SIZE, members.length - visible),
+        })}
+      </UiButton>
+    );
+  }
+  return (
+    <Collapsible
+      open={visible > 0}
+      onOpenChange={(open) =>
+        open ? setVisible(BUNDLE_PAGE_SIZE) : collapse()
+      }
+      className="type-body-small flex min-w-0 flex-col gap-2"
+    >
+      <h4 id={siteWide?.titleId} className="type-label">
+        {siteWide
+          ? pulse('smallDelegations', { count })
+          : t('bundle', { count })}
+      </h4>
+      {siteWide ? (
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <p>{pulse('underFloor', { amount: HOME_DELEGATION_MIN_ADA })}</p>
+          <p>
+            <SignedAdaAmount lovelace={entry.total_stake} />
+          </p>
+          {siteWide.drepCount !== undefined ? (
+            <p>{pulse('toDreps', { count: siteWide.drepCount })}</p>
+          ) : null}
+        </div>
+      ) : (
+        <p>
+          {t('bundleSummary', {
+            joined: entry.joinedCount ?? 0,
+            left: entry.leftCount ?? 0,
+          })}
+          {entry.stakeChangeCount
+            ? ` · ${t('changedStake', { count: entry.stakeChangeCount })}`
+            : null}
+          {net}
+        </p>
+      )}
+      <CollapsibleTrigger
         ref={trigger}
-        aria-expanded={visible > 0}
-        aria-controls={listId}
-        onClick={() => (visible ? collapse() : setVisible(BUNDLE_PAGE_SIZE))}
+        aria-label={
+          siteWide?.dayLabel
+            ? pulse('showGroup', { count, day: siteWide.dayLabel })
+            : undefined
+        }
         className={cx('min-h-11 self-start underline', focusRing)}
       >
         {t('showAll', { count })}
-      </UiButton>
-      <ul
-        ref={list}
-        id={listId}
-        hidden={!visible}
+      </CollapsibleTrigger>
+      <CollapsiblePanel
+        keepMounted
+        render={<ul ref={list} />}
         className="border-border-subtle divide-border-subtle flex flex-col divide-y border-s ps-4"
       >
-        {members.slice(0, visible).map((member) => (
-          <li key={member.id} className="py-3">
-            <p className="type-caption text-text-secondary">
-              <span aria-hidden="true">{memberArrow(member)}</span>
-              {t(memberLabel(member))}
-            </p>
-            <DelegationBody entry={member} compact />
-          </li>
-        ))}
-      </ul>
+        {siteWide
+          ? group.items.map((member) => (
+              <li
+                key={member.id}
+                className="flex min-w-0 flex-col gap-2 py-3 wrap-anywhere"
+              >
+                <Link href={profileTabPath(member.drep.id)}>
+                  {member.drep.name || pulse('noDrepName')}
+                </Link>
+                {!member.drep.name ? (
+                  <p className="type-caption font-mono">{member.drep.id}</p>
+                ) : null}
+                <DelegationBody entry={homeTimelineEntry(member)} compact />
+              </li>
+            ))
+          : members.slice(0, visible).map((member) => (
+              <li key={member.id} className="py-3">
+                <p className="type-caption text-text-secondary">
+                  <span aria-hidden="true">{memberArrow(member)}</span>
+                  {t(memberLabel(member))}
+                </p>
+                <DelegationBody entry={member} compact />
+              </li>
+            ))}
+      </CollapsiblePanel>
+      {siteWide ? (
+        // Stays mounted so screen readers announce each loading or failed read.
+        <p role="status" className="empty:sr-only">
+          {visible > 0 && group.loading ? pulse('loadingDelegations') : null}
+          {visible > 0 && group.error ? pulse('failedDelegations') : null}
+        </p>
+      ) : null}
+      {siteWide && visible > 0 && group.error ? (
+        <div>
+          <UiButton
+            ref={retry}
+            onClick={group.load}
+            className={cx('min-h-11 underline', focusRing)}
+          >
+            {pulse('retry')}
+          </UiButton>
+        </div>
+      ) : null}
       {visible > 0 && (
         <div className="flex flex-wrap gap-3">
-          {visible < members.length ? (
-            <UiButton
-              className={cx('min-h-11 underline', focusRing)}
-              onClick={() => {
-                if (visible + BUNDLE_PAGE_SIZE >= members.length)
-                  trigger.current?.focus();
-                setVisible((value) => value + BUNDLE_PAGE_SIZE);
-              }}
-            >
-              {t('showMore', {
-                count: Math.min(BUNDLE_PAGE_SIZE, members.length - visible),
-              })}
-            </UiButton>
-          ) : null}
+          {moreControl}
           <UiButton
             className={cx('min-h-11 underline', focusRing)}
             onClick={() => {
@@ -280,7 +379,7 @@ export function TimelineDelegationBundle({
           </UiButton>
         </div>
       )}
-    </div>
+    </Collapsible>
   );
 }
 

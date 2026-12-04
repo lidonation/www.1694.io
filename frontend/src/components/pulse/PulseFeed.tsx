@@ -703,6 +703,7 @@ function PulseSession({
                       <PulseEntry
                         key={pulseItemKey(item)}
                         item={item}
+                        drepFilter={filters.drep}
                         index={firstIndex + j}
                         position={i === 0 && s.prevCursor ? undefined : j + 1}
                         count={meta?.count ?? items.length}
