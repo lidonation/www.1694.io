@@ -6,19 +6,19 @@
   "id": "5640230f-9eb0-5cde-bfcb-46aa5c5653c8",
   "name": "30 Pulse"
  },
- "revision": 55,
+ "revision": 59,
  "readBack": {
-  "objects": 18518,
+  "objects": 18715,
   "types": {
-   "frame": 273,
+   "frame": 1421,
    "rect": 5751,
    "path": 1101,
    "text": 9907,
-   "group": 1486
+   "group": 535
   },
-  "componentInstances": 146,
-  "shapeFills": 6296,
-  "shapeFillsWithLibraryColour": 5556,
+  "componentInstances": 1293,
+  "shapeFills": 6297,
+  "shapeFillsWithLibraryColour": 5635,
   "textRuns": 10683,
   "textRunsWithLibraryTypography": 9836,
   "textRunsWithLibraryColour": 10683
@@ -1438,5 +1438,13 @@
   "fileName": "1694.io 2.0",
   "revision": 3340,
   "pageRemovedAtRevision": 3341
+ },
+ "libraryMigration": {
+  "ticket": 551,
+  "libraryFile": "ab3a8046-4d50-817c-8009-01b72e8ab66c",
+  "libraryPage": "1306a06d-2e9b-505f-8d49-49f6f8b2b581",
+  "libraryRevision": 37,
+  "componentManifest": "pulse-library-components.json",
+  "note": "Native component linking only; board IDs, geometry, content and paint retained. Native WASM before/after comparison is recorded in the handoff."
  }
 }

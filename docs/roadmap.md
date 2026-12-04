@@ -289,6 +289,10 @@ Cards remain #555; no deployment performed.
 
 Implemented for review on `release/2.0.0`: the shared Timeline bundle has a site-wide summary, lazy paged members, DRep-scoped retry, and live summary replacement without moving an open list. See [the implementation and verification notes](implementation/550-pulse-small-delegations.md). Native-language, screen-reader and Safari acceptance remain in #552/#553; no release is implied.
 
+### Shared Pulse design library (#551)
+
+Implemented in Penpot for review: 635 native compatibility-variant mains, two `surface.note` colours and 2,718 linked parts across Pulse, Home and Timeline. [Draft MR !851](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/merge_requests/851) records remaining full-file validation and exact cross-variant propagation gates. No application code or deployment. See [the design contract](specs/ui-ux/551-pulse-library-contract.md).
+
 ### Pulse localization (#552)
 
 Pulse five-language drafts and local locale checks implemented for review on `release/2.0.0`. See [the localization record](specs/552-pulse-localization.md). Native-speaker approval and Japanese/German screen-reader acceptance are pending.
