@@ -1,4 +1,4 @@
-import type { ActivityPage } from '../../../types/activity';
+import type { ActivityFigures, ActivityPage } from '../../../types/activity';
 export type PulseDirection = 'older' | 'newer';
 export interface PulseFilters {
   category?: string;
@@ -14,3 +14,9 @@ export interface PulseOpening {
 export const PULSE_PAGE_SIZE = 24;
 export const PULSE_MOUNTED_LIMIT = 240;
 export const PULSE_POLL_MS = 15_000;
+
+export interface PulseFiguresState {
+  figures?: ActivityFigures;
+  error: boolean;
+  updatedAt?: number;
+}

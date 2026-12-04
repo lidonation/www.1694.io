@@ -85,3 +85,11 @@ export function pulseFixturePage(
     relocated: false,
   };
 }
+
+export const pulseFixtureFigures = (epoch = 594, live = 0) => ({
+  epoch,
+  sourceUpdatedAt: '2026-12-03T12:00:00Z',
+  votes: { total: 12 + live, yes: 8 + live, no: 2, abstain: 2 },
+  delegations: { count: 20, dreps: 7, lovelace: '4000003047640000' },
+  notes: { count: 4, dreps: 4 },
+});
