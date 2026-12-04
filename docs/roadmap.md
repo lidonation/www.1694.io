@@ -2,6 +2,8 @@
 
 - **Entity directory API (#497)**: Public 24-row pages, names-only search, kind/profile filters, stable ordering, sourced read dates, permissioned logos and card counts verified locally. Uses #499's shared Awarded figures unchanged, including group-page references. Historical record age remains unknown without an observed epoch. No deployment. See [API contract](implementation/497-entities-list-api.md).
 
+- **Record entity attribution (#500)**: Explicit, dated and network/source-qualified entity summaries on governance and proposal records, permission-bearing logos and nullable ambiguity handling. Client contracts retain the data; entity-line UI remains #506. No deployment. See [consumer contract](implementation/500-record-entity.md).
+
 - **Budget proposals verification (#390, incomplete acceptance)**: Proposals and ProposalDetail browser specs repaired for the production browser job, axe on every Phase 10 component, and a read-only deployed-build check. Preview `3210f3f5`, signed out: 13 of 15 checks pass; the on-chain proposal page (#563) and returned to treasury (#567) fail. Poll, comments, withdrawn responses, GovTool, screen readers, zoom and mainnet not tested; Preview's proposal service is down (#565). See [verification record](implementation/390-budget-proposals-verification.md).
 - **Delegation Analytics (#493)**: Five cards and four key figures, one validated history read, three-part staked ada, paired change charts/tables, response-ordered size bands and the shared delegator chart implemented for review. Local fixture checks only; native Penpot parity, translations and live-chain/native screen-reader acceptance remain explicit limits. No deployment. See [consumer contract](implementation/493-delegation-analytics.md).
 

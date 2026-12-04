@@ -1,3 +1,4 @@
+import { entityAttributionSchema } from '@/lib/entityAttribution';
 import { z } from 'zod';
 
 const amount = z.number().finite().nonnegative();
@@ -172,7 +173,7 @@ export const actionCards = z.object({
     depositLovelace: lovelace.nullable(),
     depositState: z.enum(['held', 'released', 'unknown']),
     depositReturnAddress: z.string().nullable(),
-    entity: z.null(),
+    entity: entityAttributionSchema.nullable(),
   }),
 });
 export type ActionFigure = z.infer<typeof actionFigure>;

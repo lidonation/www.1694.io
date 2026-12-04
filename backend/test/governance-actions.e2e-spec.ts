@@ -560,3 +560,53 @@ it.each(['match', 'mismatch', 'unreachable'] as const)(
     expect(JSON.stringify(record)).not.toContain('not for the client');
   },
 );
+
+it('#500 names the explicitly tied entity, never the wallet-link projection of a different entity', async () => {
+  const actionId = await seedAction();
+  const tx = Buffer.from(bech32.fromWords(bech32.decode(actionId, 128).words))
+    .subarray(0, 32)
+    .toString('hex');
+  const ref = `${tx}#0`;
+  expect((await getRecord(actionId)).identity.entity).toBeNull();
+  try {
+    await db.query(
+      `INSERT INTO entity_governance_actions(entity_id,network,action_ref,basis,recorded_on,evidence)
+      VALUES('ent_amaru','preview',$1,'public_record','2026-11-19','Fixture')`,
+      [ref],
+    );
+    expect((await getRecord(actionId)).identity.entity).toBeNull();
+    await db.query(
+      `INSERT INTO entity_governance_actions(entity_id,network,action_ref,basis,recorded_on,evidence)
+      VALUES('ent_intersect','mainnet',$1,'action_metadata','2026-12-04','Fixture')`,
+      [ref],
+    );
+    const expected = {
+      slug: 'intersect',
+      name: 'Intersect',
+      status: 'unclaimed',
+      logo: expect.objectContaining({ permission: expect.any(String) }),
+      tie: { basis: 'action_metadata', recordedOn: '2026-12-04' },
+    };
+    expect((await getRecord(actionId)).identity.entity).toEqual(expected);
+    // #496's only wallet-link fact is this projection; #516 owns proof/link persistence.
+    await db.query(
+      "UPDATE entities SET approved_claim_count=1,active_wallet_link_count=1 WHERE id='ent_amaru'",
+    );
+    expect((await getRecord(ref)).identity.entity).toEqual(expected);
+    expect((await getRecord(tx)).identity.entity).toEqual(expected);
+    await db.query(
+      `INSERT INTO entity_governance_actions(entity_id,network,action_ref,basis,recorded_on,evidence)
+      VALUES('ent_amaru','mainnet',$1,'public_record','2026-11-19','Fixture')`,
+      [ref],
+    );
+    expect((await getRecord(actionId)).identity.entity).toBeNull();
+  } finally {
+    await db.query(
+      'DELETE FROM entity_governance_actions WHERE action_ref=$1',
+      [ref],
+    );
+    await db.query(
+      "UPDATE entities SET approved_claim_count=0,active_wallet_link_count=0 WHERE id='ent_amaru'",
+    );
+  }
+});

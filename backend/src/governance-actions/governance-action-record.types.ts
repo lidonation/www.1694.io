@@ -1,3 +1,4 @@
+import type { EntityAttribution } from '../entity-registry/entity-attribution.contract';
 import type { ProposalDetailInput } from 'src/actions-proposals/proposal-detail.contract';
 import type {
   ProposalFigure,
@@ -136,6 +137,6 @@ export interface GovernanceActionRecord extends GovernanceActionFreshness {
     /** A lifecycle-derived expectation, not proof of a credit to the return address. */
     depositState: 'held' | 'released' | 'unknown';
     depositReturnAddress: string | null;
-    entity: null;
+    entity: EntityAttribution | null;
   };
 }

@@ -1,0 +1,57 @@
+import { ServiceUnavailableException } from '@nestjs/common';
+import type { DataSource } from 'typeorm';
+import {
+  entityAttributionSchema,
+  type EntityAttribution,
+} from './entity-attribution.contract';
+import { entityNetworkSchema } from './entity-registry.schema';
+
+const projection = `jsonb_build_object(
+  'slug',e.slug,'name',n.value,'status',e.status,'logo',l.value,
+  'tie',jsonb_build_object('basis',t.basis,'recordedOn',t.recorded_on::text)
+) AS entity`;
+const details = `JOIN entities e ON e.id=t.entity_id
+  LEFT JOIN entity_details n ON n.entity_id=e.id AND n.field='name'
+  LEFT JOIN entity_details l ON l.entity_id=e.id AND l.field='logo'`;
+const knownNetwork = (network: string | undefined) =>
+  entityNetworkSchema.safeParse(network).success;
+
+function summary(rows: { entity: unknown }[]): EntityAttribution | null {
+  // Registry ties are nonexclusive; no singular attribution is established in that case.
+  if (rows.length !== 1) return null;
+  const parsed = entityAttributionSchema.safeParse(rows[0].entity);
+  if (!parsed.success)
+    throw new ServiceUnavailableException('The entity attribution is invalid.');
+  return parsed.data;
+}
+
+export async function readActionEntity(
+  db: Pick<DataSource, 'query'>,
+  network: string | undefined,
+  actionRef: string,
+): Promise<EntityAttribution | null> {
+  if (!knownNetwork(network)) return null;
+  return summary(
+    await db.query<{ entity: unknown }[]>(
+      `SELECT ${projection} FROM entity_governance_actions t ${details}
+     WHERE t.network=$1 AND t.action_ref=$2 LIMIT 2`,
+      [network, actionRef],
+    ),
+  );
+}
+
+export async function readProposalEntity(
+  db: Pick<DataSource, 'query'>,
+  network: string | undefined,
+  source: string,
+  id: string,
+): Promise<EntityAttribution | null> {
+  if (!knownNetwork(network)) return null;
+  return summary(
+    await db.query<{ entity: unknown }[]>(
+      `SELECT ${projection} FROM entity_proposals t ${details}
+     WHERE t.network=$1 AND t.proposal_source=$2 AND t.proposal_id=$3 LIMIT 2`,
+      [network, source, id],
+    ),
+  );
+}
