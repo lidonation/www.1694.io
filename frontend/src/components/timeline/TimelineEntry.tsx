@@ -464,7 +464,11 @@ export function TimelineEntry({
               <span className="reference-left inline-flex min-h-11 flex-wrap items-center gap-3">
                 <Link
                   href={`${profileTabPath(drepId, 'notes')}/${encodeURIComponent(timelineNoteId(typeof entry.noteId === 'string' ? entry.noteId : entry.id))}`}
-                  aria-label={t('readNoteName', { title })}
+                  aria-label={
+                    drep?.name?.trim()
+                      ? t('readNoteByName', { title, author: drepName })
+                      : t('readNoteName', { title })
+                  }
                 >
                   {t('readNote')}
                 </Link>

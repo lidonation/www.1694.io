@@ -47,6 +47,24 @@ describe('Timeline entries', () => {
     expect(container.querySelector('script')).toBeNull();
     await expectNoAxeViolations(container);
   });
+  test('a site-wide note link names the author as well as the original title', () => {
+    show(
+      { id: 'note-42', type: 'note', title: 'My note', ...at },
+      { drep: { id: 'drep-test', name: 'Ada Lovelace' } },
+    );
+    expect(
+      screen.getByRole('link', { name: 'Read note: My note by Ada Lovelace' }),
+    ).toHaveAttribute('href', '/dreps/drep-test/notes/42');
+  });
+  test('a note link by an unnamed DRep keeps the title-only label', () => {
+    show(
+      { id: 'note-42', type: 'note', title: 'My note', ...at },
+      { drep: { id: 'drep-test', name: '  ' } },
+    );
+    expect(
+      screen.getByRole('link', { name: 'Read note: My note' }),
+    ).toHaveAttribute('href', '/dreps/drep-test/notes/42');
+  });
   test.each(['everyone', 'myself'])(
     'audience %s is explicit only when restricted',
     (visibility) => {

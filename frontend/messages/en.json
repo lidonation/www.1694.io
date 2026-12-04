@@ -1534,7 +1534,8 @@
     "checkAgain": "Check again",
     "detailsTitle": "Details missing",
     "detailsHelp": "Some action titles or action records are unavailable. Event history coverage has not been verified.",
-    "refreshHelp": "The displayed entries have been kept. The update could not be loaded."
+    "refreshHelp": "The displayed entries have been kept. The update could not be loaded.",
+    "readNoteByName": "Read note: {title} by {author}"
   },
   "votesTab": {
     "title": "Votes",
@@ -2296,7 +2297,7 @@
     "utcDay": "{day}, UTC day",
     "delegationsOrigin": "Delegations · on chain",
     "toDreps": "to {count, plural, one {# DRep} other {# DReps}}",
-    "showGroup": "Show all {count, number} small delegations for {day}",
+    "showGroup": "Show {count, plural, one {the # small delegation} other {all # small delegations}} for {day}",
     "loadingDelegations": "Loading delegations…",
     "failedDelegations": "Could not load delegations.",
     "moreDelegations": "Show more delegations",

@@ -1,3 +1,4 @@
+import { createPulseBrowserFixture } from "../frontend/scripts/pulse-browser-fixture.mjs";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { once } from "node:events";
@@ -98,8 +99,17 @@ export async function startArchiveFixture(origin) {
   );
   const profileStatuses = new Map();
   let publicSeo = false;
+  const pulse = createPulseBrowserFixture();
   const server = createServer(async (request, response) => {
     const path = new URL(request.url, url);
+    if (
+      path.pathname === "/__pulse" ||
+      path.pathname === "/misc/activity" ||
+      path.pathname.startsWith("/misc/activity/")
+    ) {
+      await pulse.handle(request, response);
+      return;
+    }
     const decision = request.method === "GET" && decisionFixtureResponse(path.pathname);
     if (decision) {
       response.writeHead(decision.status, { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" });

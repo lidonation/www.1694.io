@@ -286,3 +286,7 @@ Cards remain #555; no deployment performed.
 ### Pulse small-delegation bundles (#550)
 
 Implemented for review on `release/2.0.0`: the shared Timeline bundle has a site-wide summary, lazy paged members, DRep-scoped retry, and live summary replacement without moving an open list. See [the implementation and verification notes](implementation/550-pulse-small-delegations.md). Native-language, screen-reader and Safari acceptance remain in #552/#553; no release is implied.
+
+### Pulse localization (#552)
+
+Pulse five-language drafts and local locale checks implemented for review on `release/2.0.0`. See [the localization record](specs/552-pulse-localization.md). Native-speaker approval and Japanese/German screen-reader acceptance are pending.

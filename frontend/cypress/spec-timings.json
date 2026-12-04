@@ -68,5 +68,7 @@
   "Proposals/toolbar.cy.ts": 12,
   "Locales/governanceActions.cy.ts": 147,
   "Proposals/pollResponse.cy.ts": 12,
-  "Proposals/states.cy.ts": 12
+  "Proposals/states.cy.ts": 12,
+  "Locales/pulse.cy.ts": 140,
+  "Proposals/comments.cy.ts": 12
 }

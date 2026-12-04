@@ -55,7 +55,8 @@
     "test:pulse-browser": "node scripts/test-pulse-browser.mjs",
     "test:comments-browser": "NEXT_PUBLIC_BASE_URL_API=/api DEV_BROWSER_PATH=/en/dev/proposal-comments DEV_BROWSER_SPEC=cypress/e2e/Proposals/comments.cy.ts node scripts/test-feedback-browser.mjs",
     "test:action-locales-browser": "node scripts/test-action-locales-browser.mjs",
-    "test:pulse-delegations-browser": "PULSE_BROWSER_SPEC=cypress/dev/pulseDelegations.cy.ts node scripts/test-pulse-browser.mjs"
+    "test:pulse-delegations-browser": "PULSE_BROWSER_SPEC=cypress/dev/pulseDelegations.cy.ts node scripts/test-pulse-browser.mjs",
+    "test:pulse-locales-browser": "PULSE_BROWSER_SPEC=cypress/e2e/Locales/pulse.cy.ts node scripts/test-pulse-browser.mjs"
   },
   "dependencies": {
     "@emotion/cache": "11.14.0",
