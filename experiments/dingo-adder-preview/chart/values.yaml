@@ -1,0 +1,7 @@
+# Explicit operator inputs, independent of application chart values.
+running: false
+# A CSI StorageClass verified to support ReadWriteOncePod is mandatory.
+storageClass: ""
+# Approved public IPv4 Preview relays, without CIDR suffix, on TCP 3001.
+# Resolve/verify preview-node.play.dev.cardano.org independently before supplying.
+relayAddresses: []

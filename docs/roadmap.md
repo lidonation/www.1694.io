@@ -5,6 +5,7 @@ This document tracks the iterative loops of Spec-Driven Development for the 1694
 ## Current Milestones
 
 ### In Progress
+- **Dingo + Adder Preview experiment (#556)**: Isolated deployment contract and offline regressions implemented. Live provisioning, capacity, event/restart/history observations and teardown remain unverified. See `docs/specs/556-dingo-adder-preview.md` and `experiments/dingo-adder-preview/README.md`.
 - **Timeline notes maintenance**: Local API and browser query checks implemented for `dev`; maintainer review and rollout verification remain. See `docs/specs/07-timeline-notes.md`.
 - **Upload naming maintenance**: Generated-name upload contract and local PostgreSQL round-trip coverage implemented for `dev`; maintainer review and rollout checks remain. See `docs/specs/upload-names.md`.
 - **Proposal relay maintenance**: Backend contract and regression coverage implemented for `dev`; maintainer review, deployment and unchanged-frontend smoke checks remain. See `docs/specs/06-proposal-relay.md`.
