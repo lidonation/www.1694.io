@@ -21,6 +21,7 @@ changes.
 - Add Pulse activity filters with shared Timeline Show chips, action-type and DRep/action matching, shareable URLs, accessible reset behavior and mobile disclosure (#549).
 
 - Add server-authoritative DRep poll eligibility, response review and recoverable publication dialogs (#386).
+- Serve Delegation analytics with an address-based staked-ada split stored once per settled epoch, distinct delegation changes, shared delegator history and five reconciled epoch size bands (#487).
 
 - Build the Governance Pulse reader with server-restored cursor positions, shared endless paging, sticky epoch feeds, held arrivals, pause/retry/skip controls and measured content release (#451). Partial-epoch absolute ARIA positions await an API ordinal.
 

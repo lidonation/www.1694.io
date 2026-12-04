@@ -10,7 +10,7 @@ export interface DRepEpochSnapshot {
   expectedTotalLovelace: string;
   members: Array<{ voter: string; amountLovelace: string; active: boolean }>;
 }
-const OPTIONS = ['drep_always_abstain', 'drep_always_no_confidence'];
+export const OPTIONS = ['drep_always_abstain', 'drep_always_no_confidence'];
 function amount(value: unknown): value is string {
   return (
     typeof value === 'string' &&

@@ -29,6 +29,7 @@ import { AnalyticsController } from './analytics.controller';
 import { VotingBodiesAnalyticsService } from './voting-bodies-analytics.service';
 import { AnalyticsService } from './analytics.service';
 import { DRepAnalyticsService } from './drep-analytics.service';
+import { DelegationAnalyticsService } from './delegation-analytics.service';
 
 const url = process.env.QUOTA_TEST_DB_URL;
 describe.skipIf(!url)('Treasury analytics PostgreSQL and HTTP', () => {
@@ -70,6 +71,7 @@ describe.skipIf(!url)('Treasury analytics PostgreSQL and HTTP', () => {
     const module = await Test.createTestingModule({
       controllers: [AnalyticsController],
       providers: [
+        { provide: DelegationAnalyticsService, useValue: {} },
         { provide: GovernanceActionAnalyticsService, useValue: {} },
         { provide: VotingBodiesAnalyticsService, useValue: {} },
         AnalyticsService,

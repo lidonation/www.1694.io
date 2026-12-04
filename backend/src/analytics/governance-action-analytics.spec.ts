@@ -24,6 +24,7 @@ import { AnalyticsService } from './analytics.service';
 import { DRepAnalyticsService } from './drep-analytics.service';
 import { GovernanceActionAnalyticsService } from './governance-action-analytics.service';
 import { VotingBodiesAnalyticsService } from './voting-bodies-analytics.service';
+import { DelegationAnalyticsService } from './delegation-analytics.service';
 import type { GovernanceActionAnalytics } from './governance-action-analytics.types';
 
 const url = process.env.QUOTA_TEST_DB_URL;
@@ -55,6 +56,7 @@ describe.skipIf(!url)('governance action analytics SQL and HTTP', () => {
     const module = await Test.createTestingModule({
       controllers: [AnalyticsController],
       providers: [
+        { provide: DelegationAnalyticsService, useValue: {} },
         GovernanceActionAnalyticsService,
         { provide: AnalyticsService, useValue: {} },
         { provide: DRepAnalyticsService, useValue: {} },

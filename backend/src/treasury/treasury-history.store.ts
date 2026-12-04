@@ -9,7 +9,7 @@ import { readTreasuryEpoch } from './treasury-source';
 
 const BATCH_SIZE = 8;
 // Keep the opening block that closes an epoch at least k blocks deep.
-const CONFIRMATIONS = { mainnet: 2160, preview: 432 } as const;
+export const CONFIRMATIONS = { mainnet: 2160, preview: 432 } as const;
 
 const HORIZON_SQL = `SELECT max(p.epoch_no) - 1 AS source_epoch,
     min(p.epoch_no) FILTER (WHERE p.epoch_no > $1::int + 1) - 1 AS next_epoch
