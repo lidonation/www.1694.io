@@ -19,10 +19,9 @@ import { getLocaleMessages, mergeMessages } from '@/i18n/messages';
 import { IntlProvider } from '@/components/providers/IntlProvider';
 
 const keys = (value: object) => Object.keys(catalogLeaves(value)).sort();
-// #479/#451 ship English first; #483/#552 own translation.
+// #479 ships English first; #483 owns its translation.
 const awaitsPageTranslation = (locale: string, key: string) =>
-  locale !== 'en' &&
-  ['analytics.', 'pulse.'].some((namespace) => key.startsWith(namespace));
+  locale !== 'en' && key.startsWith('analytics.');
 afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllEnvs();

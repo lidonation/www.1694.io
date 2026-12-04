@@ -85,3 +85,25 @@
     display: none;
   }
 }
+
+.pulse-page:lang(ja) {
+  --font-family-sans:
+    var(--font-source-sans), var(--font-noto-sans-jp), var(--font-noto-sans),
+    sans-serif;
+  --font-family-serif:
+    var(--font-source-serif), var(--font-noto-serif-jp), serif;
+}
+.pulse-page:lang(zh) {
+  --font-family-sans:
+    var(--font-source-sans), var(--font-noto-sans-sc), var(--font-noto-sans),
+    sans-serif;
+  --font-family-serif:
+    var(--font-source-serif), var(--font-noto-serif-sc), serif;
+}
+/* from-font resolves against this Latin-first primary font, so restate it.
+   body:lang(ja|zh) already supplies the 1.7 line-height everywhere. */
+.pulse-page:lang(ja),
+.pulse-page:lang(zh) {
+  font-family: var(--font-family-sans);
+  font-size-adjust: from-font;
+}

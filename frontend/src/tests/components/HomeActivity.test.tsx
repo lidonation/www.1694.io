@@ -148,7 +148,7 @@ test('DRep names are independently linked with a full accessible name, no-name a
     screen.getByRole('link', { name: /Rationale and tally: Fund the node/ }),
   ).toBeVisible();
   expect(
-    screen.getByRole('link', { name: 'Read note: My note' }),
+    screen.getByRole('link', { name: 'Read note: My note by Ada Lovelace' }),
   ).toBeVisible();
   expect(
     screen.getByRole('link', {
