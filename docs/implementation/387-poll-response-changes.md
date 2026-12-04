@@ -52,6 +52,10 @@ Durable cases are in `PollResponseChanges.test.tsx`, `PollResponse.test.tsx`,
 both theme attributes. jsdom excludes contrast because it has no layout;
 production-browser axe includes it. Run the pinned Node/pnpm toolchain, frontend
 format/lint/typecheck/full tests/build, then `pnpm test:poll-response-browser`.
+For the dedicated fixture run, build and run with
+`NEXT_PUBLIC_BASE_URL_API=http://127.0.0.1:19683`,
+`NEXT_PUBLIC_NETWORK_MODE=preview` and `NEXT_PUBLIC_NETWORK_ID=0`;
+the dedicated runner starts that local stub API itself.
 The browser sequence changes Yes to No, cancels and confirms withdrawal, then
 responds afresh on the real detail route using local stubbed API responses.
 

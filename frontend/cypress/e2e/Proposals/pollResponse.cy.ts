@@ -45,6 +45,10 @@ for (const theme of ['light', 'dark']) {
   describe(`Poll response · ${theme}`, () => {
     beforeEach(() => {
       currentTheme = theme;
+      cy.intercept('GET', '**/actions-proposals/20/comments', {
+        data: [],
+        meta: { pagination: { total: 0 } },
+      });
       cy.intercept('GET', '**/actions-proposals/freshness?*', { stale: false });
       cy.intercept('GET', '**/metrics/catalyst-proposals/*', {
         proposals: 4,
