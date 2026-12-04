@@ -1,3 +1,6 @@
+import { renderToString } from 'react-dom/server';
+import { NextIntlClientProvider } from 'next-intl';
+import messages from '../../../messages/en.json';
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { createAgent } from '@ui-sdk/react/agent';
@@ -180,7 +183,9 @@ test('first new-epoch arrival moves Current epoch and announces it once without 
       { name: 'Epoch 595' },
     ),
   ).toBeVisible();
-  expect(screen.getByRole('status')).toHaveTextContent('Epoch 595 has begun.');
+  expect(screen.getAllByRole('status')[0]).toHaveTextContent(
+    'Epoch 595 has begun.',
+  );
   await act(async () => {
     await vi.advanceTimersByTimeAsync(15000);
   });
@@ -264,6 +269,76 @@ test('an unseeded first read is not announced or highlighted as new arrivals', a
     await screen.findByRole('heading', { name: 'Note 2' }),
   ).toBeInTheDocument();
   await act(async () => {});
-  expect(screen.getByRole('status')).toHaveTextContent('');
+  expect(screen.getAllByRole('status')[0]).toHaveTextContent('');
   expect(document.querySelector('[data-fresh]')).toBeNull();
+});
+
+test('Show changes replace URL state, discard the anchor, reset to latest and announce once', async () => {
+  vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) =>
+    window.setTimeout(() => callback(performance.now()), 0),
+  );
+  history.replaceState(
+    { __NA: true },
+    '',
+    '/en/cardano-governance-pulse?at=old',
+  );
+  const replace = vi.spyOn(window.history, 'replaceState');
+  s.get.mockResolvedValue(page([row('2')]));
+  show(page([row('1')]));
+  fireEvent.click(screen.getByRole('button', { name: 'Notes' }));
+  expect(replace).toHaveBeenCalledWith(null, '', expect.any(URL));
+  expect(new URL(location.href).searchParams.has('at')).toBe(false);
+  expect(new URL(location.href).searchParams.get('category')).toBe('va,d');
+  expect(screen.getAllByRole('status')[0]).toHaveTextContent(
+    'Filters changed. Showing the newest matching events.',
+  );
+  expect(await screen.findByRole('heading', { name: 'Note 2' })).toBeVisible();
+  expect(s.get).toHaveBeenCalledWith(
+    expect.objectContaining({
+      filters: { category: 'd,va' },
+      at: undefined,
+      cursor: undefined,
+    }),
+  );
+  expect(screen.queryByRole('heading', { name: 'Note 1' })).toBeNull();
+});
+test('filtered empty Clear all removes every filter and anchor, focuses Votes, and never restores the old seed', async () => {
+  vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) =>
+    window.setTimeout(() => callback(performance.now()), 0),
+  );
+  s.params = new URLSearchParams('category=va');
+  history.replaceState(
+    null,
+    '',
+    '/en/cardano-governance-pulse?category=va&at=old',
+  );
+  s.get.mockResolvedValue(page([row('2')]));
+  renderUi(
+    <main>
+      <PulseFeed filters={{ category: 'va' }} opening={{ page: page([]) }} />
+    </main>,
+  );
+  expect(
+    screen.getByRole('heading', { name: 'No activity matches these filters' }),
+  ).toBeVisible();
+  fireEvent.click(
+    screen.getAllByRole('button', { name: 'Clear all filters' }).at(-1)!,
+  );
+  expect(location.search).toBe('');
+  expect(screen.getByRole('button', { name: 'Votes' })).toHaveFocus();
+  expect(await screen.findByRole('heading', { name: 'Note 2' })).toBeVisible();
+  expect(s.get).toHaveBeenCalledWith(
+    expect.objectContaining({ filters: {}, at: undefined }),
+  );
+});
+
+test('server HTML never claims the reader is already hydrated', () => {
+  const html = renderToString(
+    <NextIntlClientProvider locale="en" messages={messages}>
+      <QueryClientProvider client={new QueryClient()}>
+        <PulseFeed opening={{ page: page([row('1')]) }} />
+      </QueryClientProvider>
+    </NextIntlClientProvider>,
+  );
+  expect(html).not.toContain('data-pulse-hydrated="true"');
 });

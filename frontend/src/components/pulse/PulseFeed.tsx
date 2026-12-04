@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type ReactNode,
 } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -27,6 +28,7 @@ import { DateValue, TimeOfDay } from '@/components/formatting/Values';
 import { TimelineEpochGroup } from '@/components/timeline/TimelineEpochGroup';
 import { CONFIGURED_NETWORK } from '@/constants/urls';
 import { cx, focusRing, outlinedControl } from '@/components/ui/classes';
+import { useIsClient } from '@/hooks/useIsClient';
 import { useEndlessPaging } from '@/hooks/useEndlessPaging';
 import { usePulseFeed } from '@/hooks/usePulseFeed';
 import { homeTimelineEntry } from '@/lib/homeActivity';
@@ -38,6 +40,9 @@ import {
   type PulseOpening,
 } from './types';
 import { PulseEntry } from './PulseEntry';
+import { PulseFiltersControls } from './PulseFiltersControls';
+import type { PulseSelection } from './filter.types';
+import { resolvePulseFilters } from '@/services/requests/pulseSelections';
 import './pulse.css';
 const control = cx(
   'type-label min-h-11 cursor-pointer rounded-pill px-3',
@@ -86,30 +91,139 @@ function Reading({ disclosure = false }: { disclosure?: boolean }) {
 export function PulseFeed({
   opening = {},
   filters: initialFilters = {},
+  selections: initialSelections = [],
 }: {
   opening?: PulseOpening;
   filters?: PulseFilters;
+  selections?: PulseSelection[];
 }) {
   const params = useSearchParams();
-  const key = JSON.stringify(pulseFilters(params));
-  const filters = useMemo(() => JSON.parse(key) as PulseFilters, [key]);
+  const rawKey = JSON.stringify(pulseFilters(params, false));
+  const t = useTranslations('pulse');
+  const [resolved, setResolved] = useState({
+    filters: initialFilters,
+    selections: initialSelections,
+  });
+  const [expanded, setExpanded] = useState(false);
+  const [notice, setNotice] = useState({ text: '', sequence: 0 });
+  const announce = useCallback(
+    (text: string) =>
+      setNotice((current) => ({ text, sequence: current.sequence + 1 })),
+    [],
+  );
+  const [seedAvailable, setSeedAvailable] = useState(true);
+  const [revision, setRevision] = useState(0);
+  const key = `${JSON.stringify(resolved.filters)}:${revision}`;
+  const focus = useRef<string | undefined>(undefined);
+  const changed = useRef(false);
+  const localKey = useRef(rawKey);
+  useEffect(() => {
+    if (rawKey === localKey.current) return;
+    const controller = new AbortController();
+    const input = JSON.parse(rawKey) as PulseFilters;
+    resolvePulseFilters(input, controller.signal)
+      .then((result) => {
+        if (!controller.signal.aborted) {
+          localKey.current = rawKey;
+          setResolved((current) => {
+            if (
+              JSON.stringify(current.filters) === JSON.stringify(result.filters)
+            )
+              return current;
+            return result;
+          });
+          setSeedAvailable(false);
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) announce(t('searchError'));
+      });
+    return () => controller.abort();
+  }, [rawKey, announce, t]);
+  useLayoutEffect(() => {
+    if (!changed.current) return;
+    changed.current = false;
+    document
+      .querySelector<HTMLElement>('.pulse-page')
+      ?.scrollIntoView({ block: 'start', behavior: 'instant' });
+    const selector =
+      !focus.current || focus.current === 'first'
+        ? '[data-pulse-filters] button[aria-pressed]'
+        : `[data-filter-focus="${focus.current}"]`;
+    document
+      .querySelector<HTMLElement>(selector)
+      ?.focus({ preventScroll: true });
+  }, [key]);
+  const change = useCallback(
+    (next: PulseFilters, selections: PulseSelection[], focusFirst = false) => {
+      const active = document.activeElement as HTMLElement | null;
+      focus.current = focusFirst
+        ? 'first'
+        : active?.closest<HTMLElement>('[data-filter-focus]')?.dataset
+            .filterFocus;
+      changed.current = true;
+      setSeedAvailable(false);
+      const url = new URL(window.location.href);
+      for (const name of ['category', 'type', 'drep', 'action', 'at'])
+        url.searchParams.delete(name);
+      for (const [name, value] of Object.entries(next))
+        if (value) url.searchParams.set(name, value);
+      const normalized = pulseFilters(url.searchParams);
+      localKey.current = JSON.stringify(pulseFilters(url.searchParams, false));
+      setRevision((value) => value + 1);
+      window.history.replaceState(null, '', url);
+      setResolved({ filters: normalized, selections });
+      announce(t('filtersChanged'));
+    },
+    [announce, t],
+  );
+  const clear = useCallback(() => change({}, [], true), [change]);
   return (
-    <PulseSession
-      key={key}
-      filters={filters}
-      opening={key === JSON.stringify(initialFilters) ? opening : {}}
-    />
+    <>
+      <p
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        className="sr-only"
+      >
+        <span key={notice.sequence}>{notice.text}</span>
+      </p>
+      <PulseSession
+        key={key}
+        filters={resolved.filters}
+        opening={seedAvailable ? opening : {}}
+        clearFilters={clear}
+        announce={announce}
+        controls={
+          <PulseFiltersControls
+            filters={resolved.filters}
+            selections={resolved.selections}
+            expanded={expanded}
+            onExpandedChange={setExpanded}
+            onChange={change}
+            announce={announce}
+          />
+        }
+      />
+    </>
   );
 }
 function PulseSession({
   opening,
   filters,
+  controls,
+  clearFilters,
+  announce,
 }: {
   opening: PulseOpening;
   filters: PulseFilters;
+  controls: ReactNode;
+  clearFilters: () => void;
+  announce: (text: string) => void;
 }) {
   const t = useTranslations('pulse');
   const shell = useTranslations('shell');
+  const hydrated = useIsClient();
   const root = useRef<HTMLDivElement>(null);
   const feed = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
@@ -122,6 +236,9 @@ function PulseSession({
   const [jump, setJump] = useState<{ cursor: string }>();
   const [barHeight, setBarHeight] = useState(56);
   const [announcement, setAnnouncement] = useState('');
+  useEffect(() => {
+    if (announcement) announce(announcement);
+  }, [announcement, announce]);
   const [now, setNow] = useState(opening.updatedAt ?? 0);
   const anchor = useRef<{ element: Element; top: number } | null>(null);
   const preserve = useCallback(() => {
@@ -132,6 +249,9 @@ function PulseSession({
       anchor.current = { element, top: element.getBoundingClientRect().top };
   }, [barHeight]);
   const s = usePulseFeed(filters, opening, atTop && !paused, preserve);
+  useEffect(() => {
+    if (s.waiting) announce(t('newEvents', { count: s.waiting }));
+  }, [s.waiting, announce, t]);
 
   const opened = useRef(false);
   const lastEpoch = useRef(s.page?.chainEpoch);
@@ -371,7 +491,7 @@ function PulseSession({
       ref={root}
       className="pulse-page pt-space-6 pb-space-9"
       style={{ '--pulse-bar-height': `${barHeight}px` } as CSSProperties}
-      data-pulse-hydrated="true"
+      data-pulse-hydrated={hydrated ? 'true' : undefined}
       onFocusCapture={(e) => {
         const target = e.target as HTMLElement;
         if (
@@ -400,6 +520,7 @@ function PulseSession({
           ) : null}
         </p>
       </header>
+      {controls}
       <div
         ref={bar}
         className="pulse-bar border-border-subtle bg-surface-page sticky top-0 z-30 flex flex-wrap items-center gap-2 border-y py-2"
@@ -437,14 +558,6 @@ function PulseSession({
           <h2 ref={title} tabIndex={-1} className="sr-only">
             {t('activity')}
           </h2>
-          <div
-            role="status"
-            aria-live="polite"
-            aria-atomic="true"
-            className="sr-only"
-          >
-            {s.waiting ? t('newEvents', { count: s.waiting }) : announcement}
-          </div>
           {stale ? (
             <p className="type-body-small text-status-warning mb-3">
               {t('stale')}{' '}
@@ -483,11 +596,13 @@ function PulseSession({
               <h3 className="type-title-sm">
                 {t(filtered ? 'noMatches' : 'empty')}
               </h3>
-              <p className="type-body-small my-3">{t('emptyBody')}</p>
+              <p className="type-body-small my-3">
+                {t(filtered ? 'noMatchesBody' : 'emptyBody')}
+              </p>
               {filtered ? (
-                <Link href="/cardano-governance-pulse">
+                <Button className={control} onClick={clearFilters}>
                   {t('clearFilters')}
-                </Link>
+                </Button>
               ) : null}
             </div>
           ) : null}

@@ -4,6 +4,7 @@ import { GOVERNANCE_ACTION_TYPES } from '../../../backend/src/common/drep-votes.
 
 export function pulseFilters(
   params: Pick<URLSearchParams, 'get'>,
+  enforceVotes = true,
 ): PulseFilters {
   const filters: PulseFilters = {};
   const categories = params.get('category')?.split(',');
@@ -19,7 +20,7 @@ export function pulseFilters(
     const value = params.get(key);
     if (value && /^[a-zA-Z0-9_#]{1,128}$/.test(value)) filters[key] = value;
   }
-  if (filters.type || filters.action) filters.category = 'va';
+  if (enforceVotes && (filters.type || filters.action)) filters.category = 'va';
   return filters;
 }
 export function pulsePosition(
