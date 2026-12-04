@@ -1,14 +1,14 @@
 'use client';
 
 import {
+  useEffect,
   useId,
   useRef,
   useState,
   type ReactNode,
   type HTMLAttributes,
 } from 'react';
-import { useLocale, useTranslations } from 'next-intl';
-import { pulseGroupDay } from '@/lib/pulseGroupDay';
+import { useTranslations } from 'next-intl';
 import {
   Collapsible,
   CollapsiblePanel,
@@ -198,14 +198,21 @@ export function TimelineDelegationBundle({
 }) {
   const t = useTranslations('timeline');
   const pulse = useTranslations('pulse');
-  const locale = useLocale();
   const [visible, setVisible] = useState(0);
   const group = usePulseGroup(siteWide?.day, siteWide?.drep, visible > 0);
-  const day = siteWide ? pulseGroupDay(siteWide.day, locale) : '';
-  const dayLabel = pulse('utcDay', { day });
-  const listId = useId();
   const trigger = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLUListElement>(null);
+  const more = useRef<HTMLButtonElement>(null);
+  const retry = useRef<HTMLButtonElement>(null);
+  const moreHadFocus = useRef(false);
+  // A finished page removes "Show more" (last page) or swaps it for Try again;
+  // keep keyboard focus in the bundle instead of dropping it to the page.
+  useEffect(() => {
+    if (!moreHadFocus.current || group.loading) return;
+    moreHadFocus.current = false;
+    if (more.current) return;
+    (group.error ? retry.current : trigger.current)?.focus();
+  }, [group.loading, group.error, group.nextCursor]);
   const members = orderedBundleMembers(entry.items ?? []);
   const count = entry.count ?? members.length;
   const collapse = () => {
@@ -236,8 +243,13 @@ export function TimelineDelegationBundle({
   if (siteWide && group.nextCursor && !group.error) {
     moreControl = (
       <UiButton
+        ref={more}
         disabled={group.loading}
-        onClick={group.load}
+        focusableWhenDisabled
+        onClick={() => {
+          moreHadFocus.current = document.activeElement === more.current;
+          group.load();
+        }}
         className={cx('min-h-11 underline', focusRing)}
       >
         {pulse('moreDelegations')}
@@ -296,10 +308,10 @@ export function TimelineDelegationBundle({
       )}
       <CollapsibleTrigger
         ref={trigger}
-        aria-expanded={visible > 0}
-        aria-controls={listId}
         aria-label={
-          siteWide ? pulse('showGroup', { count, day: dayLabel }) : undefined
+          siteWide?.dayLabel
+            ? pulse('showGroup', { count, day: siteWide.dayLabel })
+            : undefined
         }
         className={cx('min-h-11 self-start underline', focusRing)}
       >
@@ -308,8 +320,6 @@ export function TimelineDelegationBundle({
       <CollapsiblePanel
         keepMounted
         render={<ul ref={list} />}
-        id={listId}
-        hidden={!visible}
         className="border-border-subtle divide-border-subtle flex flex-col divide-y border-s ps-4"
       >
         {siteWide
@@ -318,11 +328,11 @@ export function TimelineDelegationBundle({
                 key={member.id}
                 className="flex min-w-0 flex-col gap-2 py-3 wrap-anywhere"
               >
-                <Link href={profileTabPath(member.drep!.id)}>
-                  {member.drep!.name || pulse('noDrepName')}
+                <Link href={profileTabPath(member.drep.id)}>
+                  {member.drep.name || pulse('noDrepName')}
                 </Link>
-                {!member.drep!.name ? (
-                  <p className="type-caption font-mono">{member.drep!.id}</p>
+                {!member.drep.name ? (
+                  <p className="type-caption font-mono">{member.drep.id}</p>
                 ) : null}
                 <DelegationBody entry={homeTimelineEntry(member)} compact />
               </li>
@@ -337,13 +347,17 @@ export function TimelineDelegationBundle({
               </li>
             ))}
       </CollapsiblePanel>
-      {siteWide && visible > 0 && group.loading ? (
-        <p role="status">{pulse('loadingDelegations')}</p>
+      {siteWide ? (
+        // Stays mounted so screen readers announce each loading or failed read.
+        <p role="status" className="empty:sr-only">
+          {visible > 0 && group.loading ? pulse('loadingDelegations') : null}
+          {visible > 0 && group.error ? pulse('failedDelegations') : null}
+        </p>
       ) : null}
       {siteWide && visible > 0 && group.error ? (
         <div>
-          <p>{pulse('failedDelegations')}</p>
           <UiButton
+            ref={retry}
             onClick={group.load}
             className={cx('min-h-11 underline', focusRing)}
           >

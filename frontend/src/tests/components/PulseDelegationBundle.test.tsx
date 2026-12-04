@@ -151,3 +151,92 @@ test('closing a pending list cancels the request and ignores its late result', a
   );
   expect(screen.queryByText('stake_late')).toBeNull();
 });
+test('a malformed group day renders without crashing and without a day in the trigger name', () => {
+  vi.stubGlobal('fetch', vi.fn());
+  render(ui({ ...group, day: 'not-a-day' }));
+  expect(
+    screen.getByRole('heading', { name: '14 small delegations' }),
+  ).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Show all 14' })).toBeVisible();
+  expect(screen.queryByText(/UTC day/)).toBeNull();
+});
+test('keyboard focus stays on Show more while loading and returns to the trigger after the last page', async () => {
+  let finish!: (v: unknown) => void;
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ items: [member('1')], nextCursor: 'older' }),
+    })
+    .mockImplementationOnce(
+      () =>
+        new Promise((r) => {
+          finish = r;
+        }),
+    );
+  vi.stubGlobal('fetch', fetch);
+  render(ui());
+  const trigger = screen.getByRole('button', { name: /Show all 14 small/ });
+  fireEvent.click(trigger);
+  const more = await screen.findByRole('button', {
+    name: 'Show more delegations',
+  });
+  more.focus();
+  fireEvent.click(more);
+  await waitFor(() => expect(more).toHaveAttribute('aria-disabled', 'true'));
+  expect(more).toHaveFocus();
+  expect(screen.getByRole('status')).toHaveTextContent('Loading delegations…');
+  await act(async () =>
+    finish({
+      ok: true,
+      json: async () => ({ items: [member('2')], nextCursor: null }),
+    }),
+  );
+  expect(await screen.findByText('stake_2')).toBeVisible();
+  expect(
+    screen.queryByRole('button', { name: 'Show more delegations' }),
+  ).toBeNull();
+  expect(trigger).toHaveFocus();
+});
+test('a failed later page moves focus from Show more to Try again and announces the failure', async () => {
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ items: [member('1')], nextCursor: 'older' }),
+    })
+    .mockResolvedValueOnce({ ok: false });
+  vi.stubGlobal('fetch', fetch);
+  render(ui());
+  fireEvent.click(screen.getByRole('button', { name: /Show all 14 small/ }));
+  const more = await screen.findByRole('button', {
+    name: 'Show more delegations',
+  });
+  more.focus();
+  fireEvent.click(more);
+  const retry = await screen.findByRole('button', { name: 'Try again' });
+  expect(retry).toHaveFocus();
+  expect(screen.getByRole('status')).toHaveTextContent(
+    'Could not load delegations.',
+  );
+  expect(screen.getByText('stake_1')).toBeVisible();
+});
+test('reopening never shows the previous session members while the fresh read is pending', async () => {
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ items: [member('1')], nextCursor: null }),
+    })
+    .mockImplementationOnce(() => new Promise(() => {}));
+  vi.stubGlobal('fetch', fetch);
+  render(ui());
+  const trigger = screen.getByRole('button', { name: /Show all 14 small/ });
+  fireEvent.click(trigger);
+  expect(await screen.findByText('stake_1')).toBeVisible();
+  fireEvent.click(trigger);
+  fireEvent.click(trigger);
+  expect(screen.queryByText('stake_1')).toBeNull();
+  await waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
+  expect(screen.queryByText('stake_1')).toBeNull();
+});

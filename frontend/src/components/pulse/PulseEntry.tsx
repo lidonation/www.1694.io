@@ -44,7 +44,11 @@ export function PulseEntry({
   const titleId = `pulse-group-${day}`;
   const renderEntry = () => {
     if (!show) return <div aria-hidden="true" data-released-entry="" />;
-    if (item.kind === 'delegation_group')
+    if (item.kind === 'delegation_group') {
+      const calendarDay = pulseGroupDay(day, locale);
+      const dayLabel = calendarDay
+        ? t('utcDay', { day: calendarDay })
+        : undefined;
       return (
         <article
           data-entry-id={`delegation_group:${item.id}`}
@@ -54,11 +58,7 @@ export function PulseEntry({
           aria-setsize={count}
           className="grid min-w-0 gap-3 py-4 md:grid-cols-[7.5rem_minmax(0,1fr)]"
         >
-          <div className="type-caption text-text-secondary">
-            {t('utcDay', {
-              day: pulseGroupDay(day, locale),
-            })}
-          </div>
+          <div className="type-caption text-text-secondary">{dayLabel}</div>
           <div className="type-body-small bg-surface-sunken border-border-control rounded-large min-w-0 border-s-2 p-4">
             <p className="type-caption text-text-secondary mb-2">
               {t('delegationsOrigin')}
@@ -67,6 +67,7 @@ export function PulseEntry({
               entry={{ ...homeTimelineEntry(item), count: item.count }}
               siteWide={{
                 day,
+                dayLabel,
                 drepCount: item.drepCount,
                 drep: drepFilter,
                 titleId,
@@ -75,6 +76,7 @@ export function PulseEntry({
           </div>
         </article>
       );
+    }
     return (
       <TimelineEntry
         entry={homeTimelineEntry(item)}

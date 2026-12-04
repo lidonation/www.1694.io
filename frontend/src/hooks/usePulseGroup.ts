@@ -1,19 +1,34 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import type { ActivityItem } from '../../types/activity';
-import { getPulseGroup } from '@/services/requests/getPulseGroup';
+import {
+  getPulseGroup,
+  type PulseGroupMember,
+} from '@/services/requests/getPulseGroup';
 
+interface PulseGroupState {
+  items: PulseGroupMember[];
+  nextCursor: string | null;
+  loading: boolean;
+  error: boolean;
+}
+const IDLE: PulseGroupState = {
+  items: [],
+  nextCursor: null,
+  loading: false,
+  error: false,
+};
+
+/**
+ * Members of one small-delegation day, read on demand while `open`. Each open
+ * session pages from the newest member with one request in flight; closing,
+ * unmounting or a scope change cancels it and clears the session.
+ */
 export function usePulseGroup(
   day: string | undefined,
   drep: string | undefined,
   open: boolean,
 ) {
-  const [state, setState] = useState({
-    items: [] as ActivityItem[],
-    nextCursor: null as string | null,
-    loading: false,
-    error: false,
-  });
+  const [state, setState] = useState(IDLE);
   const load = useRef<() => void>(() => {});
   useEffect(() => {
     if (!day || !open) return;
@@ -21,7 +36,7 @@ export function usePulseGroup(
     let busy = false;
     let cursor: string | null = null;
     let controller: AbortController | undefined;
-    let loaded: ActivityItem[] = [];
+    let loaded: PulseGroupMember[] = [];
     const request = async () => {
       if (!active || busy) return;
       busy = true;
@@ -59,15 +74,14 @@ export function usePulseGroup(
     load.current = () => {
       void request();
     };
-    queueMicrotask(() => {
-      if (!active) return;
-      setState({ items: [], nextCursor: null, loading: true, error: false });
-      void request();
-    });
+    // Deferred so the effect body itself never sets state.
+    queueMicrotask(() => void request());
     return () => {
       active = false;
       controller?.abort();
       load.current = () => {};
+      // A reopened list must never show the previous session's members.
+      setState(IDLE);
     };
   }, [day, drep, open]);
   return { ...state, load: () => load.current() };
