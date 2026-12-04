@@ -1,6 +1,6 @@
 import { createTranslator } from 'next-intl';
 import { expect, test } from 'vitest';
-import english from '../../../messages/proposal-toolbar.en.json';
+import { proposalToolbar as english } from '../../../messages/en.json';
 import { withEnglishFallback } from '@/hooks/useFeatureTranslations';
 
 test('a partial nested catalog keeps the English fallback for missing keys', () => {

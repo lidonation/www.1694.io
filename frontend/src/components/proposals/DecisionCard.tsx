@@ -1,4 +1,5 @@
 'use client';
+import { useFundingGroupCopy } from '@/hooks/useFundingGroupCopy';
 import { useId } from 'react';
 import { useFormatter } from 'next-intl';
 import {
@@ -37,7 +38,11 @@ export type HistoricalPollSummary = {
   sourceName: string;
   sourceUrl: string;
 };
-type DecisionGroup = { name: string; mechanism?: DecisionMechanism };
+type DecisionGroup = {
+  name: string;
+  slug?: string;
+  mechanism?: DecisionMechanism;
+};
 const cell = 'p-space-2 text-start align-top wrap-anywhere';
 
 export function DecisionCard({
@@ -52,6 +57,7 @@ export function DecisionCard({
   showResponses?: boolean;
 }) {
   const t = useDecisionTranslations();
+  const copy = useFundingGroupCopy();
   const format = useFormatter();
   const id = useId();
   const mechanism = group.mechanism;
@@ -59,7 +65,8 @@ export function DecisionCard({
   return (
     <section aria-labelledby={id} className="space-y-space-4 min-w-0">
       <h2 id={id} className="type-title-sm wrap-anywhere">
-        {mechanism?.title ?? t(isPoll ? 'pollTitle' : 'fallbackTitle')}
+        {copy(group.slug, 'decisionTitle', mechanism?.title) ??
+          t(isPoll ? 'pollTitle' : 'fallbackTitle')}
       </h2>
       {isPoll ? (
         <PollResultContent
@@ -69,11 +76,13 @@ export function DecisionCard({
       ) : (
         <>
           <p className="type-body-small wrap-anywhere">
-            {mechanism?.how ??
+            {copy(group.slug, 'decisionHow', mechanism?.how) ??
               t('fallback', { group: group.name || t('unnamedGroup') })}
           </p>
           {mechanism?.passed && (
-            <p className="type-body-small wrap-anywhere">{mechanism.passed}</p>
+            <p className="type-body-small wrap-anywhere">
+              {copy(group.slug, 'decisionPassed', mechanism.passed)}
+            </p>
           )}
           {mechanism?.kind === 'dao-member-vote' && (
             <>

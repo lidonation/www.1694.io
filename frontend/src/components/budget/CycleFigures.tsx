@@ -1,6 +1,7 @@
 'use client';
 import { useId, useState, type ReactNode } from 'react';
 import { useLocale } from 'next-intl';
+import { unbrokenLongDate } from '@/lib/valueFormatters';
 import { BUILDER_DAO_GROUP, type FundingGroup } from '@/lib/fundingGroups';
 import {
   Collapsible,
@@ -53,6 +54,7 @@ const cardClass =
   'bg-surface-raised border-border-subtle rounded-medium p-space-5 gap-space-4 flex min-w-0 flex-col border';
 
 function Sources({ rows }: { rows: Row[] }) {
+  const locale = useLocale();
   const t = useCycleFiguresTranslations();
   // One line per distinct source stamp, naming the rows it covers.
   const sources = new Map<string, { source: Source; labels: string[] }>();
@@ -73,11 +75,13 @@ function Sources({ rows }: { rows: Row[] }) {
           },
         ]) => (
           <p key={key}>
-            {t('source', {
-              state: t(state),
-              source: `${labels.join(', ')} · ${source.name}`,
-              date: source.readAt,
-            })}
+            <time dateTime={source.readAt}>
+              {t('source', {
+                state: t(state),
+                source: `${labels.join(', ')} · ${source.name}`,
+                date: unbrokenLongDate(source.readAt, locale),
+              })}
+            </time>
           </p>
         ),
       )}

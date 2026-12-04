@@ -24,6 +24,21 @@ export const governanceNamespaces = [
   'governanceActionVoters',
   'governanceActionVotes',
 ];
+export const proposalNamespaces = [
+  'proposalFrame',
+  'proposalToolbar',
+  'proposalCards',
+  'cycleFigures',
+  'mandateAction',
+  'proposalDetail',
+  'proposalOnchain',
+  'proposalDecision',
+  'pollResponse',
+  'proposalComments',
+  'proposalGroups',
+  'budgetFigures',
+  'cycleSummary',
+];
 export function validateManifest(manifest, catalog) {
   if (
     manifest.version !== 1 ||
@@ -96,6 +111,14 @@ export function validateManifest(manifest, catalog) {
         throw new Error(
           `Missing governance surface at ${width}px: ${namespace}`,
         );
+    }
+    for (const namespace of proposalNamespaces) {
+      const prefix = `${namespace}.`;
+      if (
+        knownKeys.some((key) => key.startsWith(prefix)) &&
+        ![...keys].some((key) => key.startsWith(prefix))
+      )
+        throw new Error(`Missing proposal surface at ${width}px: ${namespace}`);
     }
     if (![...keys].some((key) => key.startsWith('timeline.')))
       throw new Error(`No Timeline strings captured at ${width}px`);

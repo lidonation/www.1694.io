@@ -6,6 +6,7 @@ import {
   instant,
   lovelaceAdaValue,
   isCalendarDate,
+  unbrokenLongDate,
 } from '@/lib/valueFormatters';
 
 const date = '2026-07-08T14:02:00Z';
@@ -95,3 +96,25 @@ test('calendar dates keep day precision in relative and absolute formatting', ()
   expect(dateValue('2026-11-18', 'en', 'relative', now)).toBe('yesterday');
   expect(dateValue('2026-11-19', 'en', 'date', now)).toBe('November 19, 2026');
 });
+
+test.each(['en', 'de', 'ja', 'sw', 'zh', 'vi'])(
+  '%s source read dates stay on one line and keep unparseable stamps',
+  (locale) => {
+    const formatted = unbrokenLongDate('2026-12-04', locale);
+    // Only no-break spaces remain, so the date never wraps mid-way.
+    expect(formatted).not.toMatch(/[^\S\u00a0]/);
+    expect(formatted).toBe(
+      new Intl.DateTimeFormat(locale, {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+        timeZone: 'UTC',
+      })
+        .format(new Date('2026-12-04'))
+        .replace(/\s/g, '\u00a0'),
+    );
+    expect(unbrokenLongDate('read at source', locale)).toBe(
+      'read\u00a0at\u00a0source',
+    );
+  },
+);

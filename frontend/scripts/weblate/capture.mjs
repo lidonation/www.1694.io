@@ -21,6 +21,7 @@ for (const suite of [
   'votes',
   'note-composer',
   'action-locales',
+  'proposal-locales',
 ]) {
   child = spawn(process.execPath, [`scripts/test-${suite}-browser.mjs`], {
     env,

@@ -4,6 +4,17 @@ import ProposalDetailPage from '@/app/[locale]/cardano-governance-proposals/[id]
 import { generateMetadata } from '@/app/[locale]/cardano-governance-proposals/[id]/layout';
 import { loadProposalDetail } from '@/services/requests/getProposalDetail';
 
+vi.mock('next-intl/server', async () => ({
+  getTranslations: async ({ locale, namespace }) => {
+    const { createTranslator } = await import('next-intl');
+    const { getLocaleMessages } = await import('@/i18n/messages');
+    return createTranslator({
+      locale,
+      namespace,
+      messages: await getLocaleMessages(locale),
+    });
+  },
+}));
 vi.mock('@/services/requests/getProposalDetail', () => ({
   loadProposalDetail: vi.fn(),
 }));
@@ -78,3 +89,16 @@ test('status recovery keeps the configured canonical origin and addressed record
     'https://preview.example/de/cardano-governance-proposals/20',
   );
 });
+
+test.each(['en', 'de', 'ja', 'sw', 'zh', 'vi'])(
+  '%s metadata uses selected proposal copy, not English fallback',
+  async (locale) => {
+    const { getLocaleMessages } = await import('@/i18n/messages');
+    loadProposalDetail.mockResolvedValue({ status: 'not-found' });
+    const messages = await getLocaleMessages(locale);
+    const metadata = await generateMetadata({
+      params: Promise.resolve({ locale, id: '404' }),
+    });
+    expect(metadata.title).toBe(messages.proposalDetail.proposal);
+  },
+);

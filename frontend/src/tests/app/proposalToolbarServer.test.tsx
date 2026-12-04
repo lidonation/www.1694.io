@@ -1,4 +1,4 @@
-import proposalToolbar from '../../../messages/proposal-toolbar.en.json';
+import { proposalToolbar } from '../../../messages/en.json';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { NextIntlClientProvider } from 'next-intl';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';

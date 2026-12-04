@@ -128,3 +128,19 @@ them, already drafted for every language and waiting for review.
 
 Ask in the string's **Comments** tab, or contact the 1694.io team at
 <hello@1694.io>.
+
+## Proposal interface copy
+
+Proposal pages use the six shared `frontend/messages/<locale>.json` catalogs.
+`proposalGroups` holds fixed interface descriptions and decision explanations;
+`useFundingGroupCopy` uses these only while the group slug and English source
+still match. Updated or unknown source records stay as written. Group names,
+cycle labels, step names, proposal titles and comments are not translated.
+
+Run `pnpm test:proposal-locales-browser` in `frontend` for six-language detail,
+group-frame and poll-review reflow checks. `WEBLATE_CAPTURE=1` runs the proposal
+screenshot suite instead, at 375 and 1280 px. Both use a capture-only production
+fixture; do not reuse that build for production. The shared `pnpm capture:weblate`
+workflow adds these contexts to the existing manifest and validates visible key
+associations before upload. This does not mark drafts reviewed or approve any
+language. Native review and the protected screenshot upload remain human steps.

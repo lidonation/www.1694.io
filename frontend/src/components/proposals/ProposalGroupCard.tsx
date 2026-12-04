@@ -1,4 +1,7 @@
 'use client';
+import { useFundingGroupCopy } from '@/hooks/useFundingGroupCopy';
+import { useLocale } from 'next-intl';
+import { unbrokenLongDate } from '@/lib/valueFormatters';
 import { useFrameTranslations } from '@/components/proposals/useFrameTranslations';
 import {
   logoPlate,
@@ -38,8 +41,10 @@ export function ProposalGroupCard({
   onChange: (key: string, value: string) => void;
 }) {
   const t = useFrameTranslations();
+  const copy = useFundingGroupCopy();
+  const locale = useLocale();
   const participation = group.participation && {
-    label: group.participation.label,
+    label: copy(group.slug, 'participation', group.participation.label),
     handoff: recordHandoff(group.participation.url, group.name),
   };
   const related = group.relatedOrganisation;
@@ -95,17 +100,23 @@ export function ProposalGroupCard({
         >
           {group.name}
         </h2>
-        <Badge kind="neutral">{group.kindLabel}</Badge>
+        <Badge kind="neutral">
+          {copy(group.slug, 'kindLabel', group.kindLabel)}
+        </Badge>
       </div>
       <div className="gap-space-4 tablet:grid-cols-[minmax(0,1fr)_auto] grid items-center">
         <div className="gap-space-3 flex min-w-0 flex-col">
-          <p className="type-body text-text-secondary">{group.description}</p>
+          <p className="type-body text-text-secondary">
+            {copy(group.slug, 'description', group.description)}
+          </p>
           {related && relatedLink && (
             <p>
               <ExternalLink
                 handoff={relatedLink}
                 label={t('related', {
-                  relation: related.relation,
+                  relation:
+                    copy(group.slug, 'relatedOrganisation', related.relation) ??
+                    related.relation,
                   name: related.name,
                 })}
               />
@@ -193,7 +204,9 @@ export function ProposalGroupCard({
                   <li key={source.key} className="wrap-anywhere">
                     <ExternalLink handoff={handoff} label={source.label} />
                     <p className="type-caption text-text-secondary">
-                      {t('readAt', { date: source.readAt })}
+                      {t('readAt', {
+                        date: unbrokenLongDate(source.readAt, locale),
+                      })}
                     </p>
                   </li>
                 ) : null;
@@ -208,7 +221,7 @@ export function ProposalGroupCard({
         </Popover>
         {readAt && (
           <span className="text-text-secondary">
-            {t('readAt', { date: readAt })}
+            {t('readAt', { date: unbrokenLongDate(readAt, locale) })}
           </span>
         )}
       </div>
