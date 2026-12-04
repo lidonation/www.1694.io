@@ -16,6 +16,7 @@ export type AnalyticsFigure = {
 };
 
 export type AnalyticsChart = {
+  fullWidth?: boolean;
   id: string;
   title: string;
   unit: string;

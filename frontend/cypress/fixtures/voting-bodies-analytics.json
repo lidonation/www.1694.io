@@ -1,0 +1,625 @@
+{
+  "period": {
+    "from": 599,
+    "to": 671
+  },
+  "chainEpoch": 671,
+  "closedActions": 10,
+  "votesByType": {
+    "status": "complete",
+    "onRecordFromEpoch": 508,
+    "latestEpoch": 671,
+    "updatedAt": "2026-12-04T08:54:01Z",
+    "source": "Proposal votes / canonical tally / closing-epoch stake",
+    "points": [
+      {
+        "type": "info_action",
+        "body": "drep",
+        "closedActions": 2,
+        "eligibleActions": 2,
+        "votedActions": 2,
+        "sharesRecorded": 2,
+        "turnoutRecorded": 2,
+        "yes": 53.8,
+        "no": 23.3,
+        "abstain": 22.9,
+        "turnout": 51.9
+      },
+      {
+        "type": "info_action",
+        "body": "spo",
+        "closedActions": 2,
+        "eligibleActions": 2,
+        "votedActions": 2,
+        "sharesRecorded": 2,
+        "turnoutRecorded": 2,
+        "yes": 53.8,
+        "no": 23.3,
+        "abstain": 22.9,
+        "turnout": 51.9
+      },
+      {
+        "type": "info_action",
+        "body": "committee",
+        "closedActions": 2,
+        "eligibleActions": 2,
+        "votedActions": 2,
+        "sharesRecorded": 2,
+        "turnoutRecorded": 2,
+        "yes": 53.8,
+        "no": 23.3,
+        "abstain": 22.9,
+        "turnout": 51.9
+      },
+      {
+        "type": "treasury_withdrawals",
+        "body": "drep",
+        "closedActions": 1,
+        "eligibleActions": 1,
+        "votedActions": 1,
+        "sharesRecorded": 1,
+        "turnoutRecorded": 1,
+        "yes": 53.8,
+        "no": 23.3,
+        "abstain": 22.9,
+        "turnout": 51.9
+      },
+      {
+        "type": "treasury_withdrawals",
+        "body": "committee",
+        "closedActions": 1,
+        "eligibleActions": 1,
+        "votedActions": 1,
+        "sharesRecorded": 1,
+        "turnoutRecorded": 1,
+        "yes": 53.8,
+        "no": 23.3,
+        "abstain": 22.9,
+        "turnout": 51.9
+      },
+      {
+        "type": "parameter_change",
+        "body": "drep",
+        "closedActions": 6,
+        "eligibleActions": 6,
+        "votedActions": 6,
+        "sharesRecorded": 6,
+        "turnoutRecorded": 6,
+        "yes": 53.8,
+        "no": 23.3,
+        "abstain": 22.9,
+        "turnout": 51.9
+      },
+      {
+        "type": "parameter_change",
+        "body": "spo",
+        "closedActions": 6,
+        "eligibleActions": 2,
+        "votedActions": 2,
+        "sharesRecorded": 2,
+        "turnoutRecorded": 2,
+        "yes": 53.8,
+        "no": 23.3,
+        "abstain": 22.9,
+        "turnout": 51.9
+      },
+      {
+        "type": "parameter_change",
+        "body": "committee",
+        "closedActions": 6,
+        "eligibleActions": 6,
+        "votedActions": 6,
+        "sharesRecorded": 6,
+        "turnoutRecorded": 6,
+        "yes": 53.8,
+        "no": 23.3,
+        "abstain": 22.9,
+        "turnout": 51.9
+      },
+      {
+        "type": "new_committee",
+        "body": "drep",
+        "closedActions": 1,
+        "eligibleActions": 1,
+        "votedActions": 1,
+        "sharesRecorded": 1,
+        "turnoutRecorded": 1,
+        "yes": 53.8,
+        "no": 23.3,
+        "abstain": 22.9,
+        "turnout": 51.9
+      },
+      {
+        "type": "new_committee",
+        "body": "spo",
+        "closedActions": 1,
+        "eligibleActions": 1,
+        "votedActions": 1,
+        "sharesRecorded": 1,
+        "turnoutRecorded": 1,
+        "yes": 53.8,
+        "no": 23.3,
+        "abstain": 22.9,
+        "turnout": 51.9
+      },
+      {
+        "type": "new_constitution",
+        "body": "drep",
+        "closedActions": 0,
+        "eligibleActions": 0,
+        "votedActions": 0,
+        "sharesRecorded": 0,
+        "turnoutRecorded": 0,
+        "yes": null,
+        "no": null,
+        "abstain": null,
+        "turnout": null
+      },
+      {
+        "type": "new_constitution",
+        "body": "committee",
+        "closedActions": 0,
+        "eligibleActions": 0,
+        "votedActions": 0,
+        "sharesRecorded": 0,
+        "turnoutRecorded": 0,
+        "yes": null,
+        "no": null,
+        "abstain": null,
+        "turnout": null
+      },
+      {
+        "type": "hard_fork_initiation",
+        "body": "drep",
+        "closedActions": 0,
+        "eligibleActions": 0,
+        "votedActions": 0,
+        "sharesRecorded": 0,
+        "turnoutRecorded": 0,
+        "yes": null,
+        "no": null,
+        "abstain": null,
+        "turnout": null
+      },
+      {
+        "type": "hard_fork_initiation",
+        "body": "spo",
+        "closedActions": 0,
+        "eligibleActions": 0,
+        "votedActions": 0,
+        "sharesRecorded": 0,
+        "turnoutRecorded": 0,
+        "yes": null,
+        "no": null,
+        "abstain": null,
+        "turnout": null
+      },
+      {
+        "type": "hard_fork_initiation",
+        "body": "committee",
+        "closedActions": 0,
+        "eligibleActions": 0,
+        "votedActions": 0,
+        "sharesRecorded": 0,
+        "turnoutRecorded": 0,
+        "yes": null,
+        "no": null,
+        "abstain": null,
+        "turnout": null
+      },
+      {
+        "type": "no_confidence",
+        "body": "drep",
+        "closedActions": 0,
+        "eligibleActions": 0,
+        "votedActions": 0,
+        "sharesRecorded": 0,
+        "turnoutRecorded": 0,
+        "yes": null,
+        "no": null,
+        "abstain": null,
+        "turnout": null
+      },
+      {
+        "type": "no_confidence",
+        "body": "spo",
+        "closedActions": 0,
+        "eligibleActions": 0,
+        "votedActions": 0,
+        "sharesRecorded": 0,
+        "turnoutRecorded": 0,
+        "yes": null,
+        "no": null,
+        "abstain": null,
+        "turnout": null
+      }
+    ]
+  },
+  "turnout": {
+    "status": "complete",
+    "onRecordFromEpoch": 508,
+    "latestEpoch": 671,
+    "updatedAt": "2026-12-04T08:54:01Z",
+    "source": "Proposal votes / closing-epoch stake and committee seats",
+    "points": [
+      {
+        "actionId": "info_action-0",
+        "closedEpoch": 665,
+        "type": "info_action",
+        "body": "drep",
+        "yes": 53.8,
+        "no": 23.3,
+        "abstain": 22.9,
+        "turnout": 50,
+        "threshold": 0.67,
+        "denominator": "epoch_snapshot",
+        "reasons": []
+      },
+      {
+        "actionId": "info_action-1",
+        "closedEpoch": 666,
+        "type": "info_action",
+        "body": "drep",
+        "yes": 53.8,
+        "no": 23.3,
+        "abstain": 22.9,
+        "turnout": 51,
+        "threshold": 0.67,
+        "denominator": "epoch_snapshot",
+        "reasons": []
+      },
+      {
+        "actionId": "info_action-0",
+        "closedEpoch": 665,
+        "type": "info_action",
+        "body": "spo",
+        "yes": 53.8,
+        "no": 23.3,
+        "abstain": 22.9,
+        "turnout": 50,
+        "threshold": 0.67,
+        "denominator": "epoch_snapshot",
+        "reasons": []
+      },
+      {
+        "actionId": "info_action-1",
+        "closedEpoch": 666,
+        "type": "info_action",
+        "body": "spo",
+        "yes": 53.8,
+        "no": 23.3,
+        "abstain": 22.9,
+        "turnout": 51,
+        "threshold": 0.67,
+        "denominator": "epoch_snapshot",
+        "reasons": []
+      },
+      {
+        "actionId": "info_action-0",
+        "closedEpoch": 665,
+        "type": "info_action",
+        "body": "committee",
+        "yes": 53.8,
+        "no": 23.3,
+        "abstain": 22.9,
+        "turnout": 50,
+        "threshold": 0.67,
+        "denominator": "seats",
+        "reasons": []
+      },
+      {
+        "actionId": "info_action-1",
+        "closedEpoch": 666,
+        "type": "info_action",
+        "body": "committee",
+        "yes": 53.8,
+        "no": 23.3,
+        "abstain": 22.9,
+        "turnout": 51,
+        "threshold": 0.67,
+        "denominator": "seats",
+        "reasons": []
+      },
+      {
+        "actionId": "treasury_withdrawals-0",
+        "closedEpoch": 665,
+        "type": "treasury_withdrawals",
+        "body": "drep",
+        "yes": 53.8,
+        "no": 23.3,
+        "abstain": 22.9,
+        "turnout": 50,
+        "threshold": 0.67,
+        "denominator": "epoch_snapshot",
+        "reasons": []
+      },
+      {
+        "actionId": "treasury_withdrawals-0",
+        "closedEpoch": 665,
+        "type": "treasury_withdrawals",
+        "body": "committee",
+        "yes": 53.8,
+        "no": 23.3,
+        "abstain": 22.9,
+        "turnout": 50,
+        "threshold": 0.67,
+        "denominator": "seats",
+        "reasons": []
+      },
+      {
+        "actionId": "parameter_change-0",
+        "closedEpoch": 665,
+        "type": "parameter_change",
+        "body": "drep",
+        "yes": 53.8,
+        "no": 23.3,
+        "abstain": 22.9,
+        "turnout": 50,
+        "threshold": 0.67,
+        "denominator": "epoch_snapshot",
+        "reasons": []
+      },
+      {
+        "actionId": "parameter_change-1",
+        "closedEpoch": 666,
+        "type": "parameter_change",
+        "body": "drep",
+        "yes": 53.8,
+        "no": 23.3,
+        "abstain": 22.9,
+        "turnout": 51,
+        "threshold": 0.67,
+        "denominator": "epoch_snapshot",
+        "reasons": []
+      },
+      {
+        "actionId": "parameter_change-2",
+        "closedEpoch": 667,
+        "type": "parameter_change",
+        "body": "drep",
+        "yes": 53.8,
+        "no": 23.3,
+        "abstain": 22.9,
+        "turnout": 52,
+        "threshold": 0.67,
+        "denominator": "epoch_snapshot",
+        "reasons": []
+      },
+      {
+        "actionId": "parameter_change-3",
+        "closedEpoch": 668,
+        "type": "parameter_change",
+        "body": "drep",
+        "yes": 53.8,
+        "no": 23.3,
+        "abstain": 22.9,
+        "turnout": 53,
+        "threshold": 0.67,
+        "denominator": "epoch_snapshot",
+        "reasons": []
+      },
+      {
+        "actionId": "parameter_change-4",
+        "closedEpoch": 669,
+        "type": "parameter_change",
+        "body": "drep",
+        "yes": 53.8,
+        "no": 23.3,
+        "abstain": 22.9,
+        "turnout": 54,
+        "threshold": 0.67,
+        "denominator": "epoch_snapshot",
+        "reasons": []
+      },
+      {
+        "actionId": "parameter_change-5",
+        "closedEpoch": 670,
+        "type": "parameter_change",
+        "body": "drep",
+        "yes": 53.8,
+        "no": 23.3,
+        "abstain": 22.9,
+        "turnout": 55,
+        "threshold": 0.67,
+        "denominator": "epoch_snapshot",
+        "reasons": []
+      },
+      {
+        "actionId": "parameter_change-0",
+        "closedEpoch": 665,
+        "type": "parameter_change",
+        "body": "spo",
+        "yes": 53.8,
+        "no": 23.3,
+        "abstain": 22.9,
+        "turnout": 50,
+        "threshold": 0.67,
+        "denominator": "epoch_snapshot",
+        "reasons": []
+      },
+      {
+        "actionId": "parameter_change-1",
+        "closedEpoch": 666,
+        "type": "parameter_change",
+        "body": "spo",
+        "yes": 53.8,
+        "no": 23.3,
+        "abstain": 22.9,
+        "turnout": 51,
+        "threshold": 0.67,
+        "denominator": "epoch_snapshot",
+        "reasons": []
+      },
+      {
+        "actionId": "parameter_change-0",
+        "closedEpoch": 665,
+        "type": "parameter_change",
+        "body": "committee",
+        "yes": 53.8,
+        "no": 23.3,
+        "abstain": 22.9,
+        "turnout": 50,
+        "threshold": 0.67,
+        "denominator": "seats",
+        "reasons": []
+      },
+      {
+        "actionId": "parameter_change-1",
+        "closedEpoch": 666,
+        "type": "parameter_change",
+        "body": "committee",
+        "yes": 53.8,
+        "no": 23.3,
+        "abstain": 22.9,
+        "turnout": 51,
+        "threshold": 0.67,
+        "denominator": "seats",
+        "reasons": []
+      },
+      {
+        "actionId": "parameter_change-2",
+        "closedEpoch": 667,
+        "type": "parameter_change",
+        "body": "committee",
+        "yes": 53.8,
+        "no": 23.3,
+        "abstain": 22.9,
+        "turnout": 52,
+        "threshold": 0.67,
+        "denominator": "seats",
+        "reasons": []
+      },
+      {
+        "actionId": "parameter_change-3",
+        "closedEpoch": 668,
+        "type": "parameter_change",
+        "body": "committee",
+        "yes": 53.8,
+        "no": 23.3,
+        "abstain": 22.9,
+        "turnout": 53,
+        "threshold": 0.67,
+        "denominator": "seats",
+        "reasons": []
+      },
+      {
+        "actionId": "parameter_change-4",
+        "closedEpoch": 669,
+        "type": "parameter_change",
+        "body": "committee",
+        "yes": 53.8,
+        "no": 23.3,
+        "abstain": 22.9,
+        "turnout": 54,
+        "threshold": 0.67,
+        "denominator": "seats",
+        "reasons": []
+      },
+      {
+        "actionId": "parameter_change-5",
+        "closedEpoch": 670,
+        "type": "parameter_change",
+        "body": "committee",
+        "yes": 53.8,
+        "no": 23.3,
+        "abstain": 22.9,
+        "turnout": 55,
+        "threshold": 0.67,
+        "denominator": "seats",
+        "reasons": []
+      },
+      {
+        "actionId": "new_committee-0",
+        "closedEpoch": 665,
+        "type": "new_committee",
+        "body": "drep",
+        "yes": 53.8,
+        "no": 23.3,
+        "abstain": 22.9,
+        "turnout": 50,
+        "threshold": 0.67,
+        "denominator": "epoch_snapshot",
+        "reasons": []
+      },
+      {
+        "actionId": "new_committee-0",
+        "closedEpoch": 665,
+        "type": "new_committee",
+        "body": "spo",
+        "yes": 53.8,
+        "no": 23.3,
+        "abstain": 22.9,
+        "turnout": 50,
+        "threshold": 0.67,
+        "denominator": "epoch_snapshot",
+        "reasons": []
+      }
+    ]
+  },
+  "committee": {
+    "status": "complete",
+    "onRecordFromEpoch": 508,
+    "latestEpoch": 671,
+    "updatedAt": "2026-12-04T08:54:01Z",
+    "source": "Committee epoch snapshots / exact-epoch protocol parameters",
+    "points": [
+      {
+        "epoch": 599,
+        "seated": 2,
+        "minimumSize": 2,
+        "threshold": 0.6666666666666666,
+        "members": [
+          {
+            "coldCredential": "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789",
+            "termEnd": 680,
+            "name": "Example committee member"
+          },
+          {
+            "coldCredential": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+            "termEnd": 675
+          }
+        ],
+        "reasons": []
+      },
+      {
+        "epoch": 670,
+        "seated": 2,
+        "minimumSize": 2,
+        "threshold": 0.6666666666666666,
+        "members": [
+          {
+            "coldCredential": "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789",
+            "termEnd": 680,
+            "name": "Example committee member"
+          },
+          {
+            "coldCredential": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+            "termEnd": 675
+          }
+        ],
+        "reasons": []
+      },
+      {
+        "epoch": 671,
+        "seated": 2,
+        "minimumSize": 2,
+        "threshold": 0.6666666666666666,
+        "members": [
+          {
+            "coldCredential": "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789",
+            "termEnd": 680,
+            "name": "Example committee member"
+          },
+          {
+            "coldCredential": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+            "termEnd": 675
+          }
+        ],
+        "reasons": []
+      }
+    ]
+  },
+  "coverage": {
+    "poolSnapshotsFromEpoch": 508
+  }
+}
