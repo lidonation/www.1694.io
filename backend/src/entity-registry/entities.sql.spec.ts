@@ -157,6 +157,23 @@ describe.skipIf(!url)('entity directory (PostgreSQL and public HTTP)', () => {
     expect(readFunds).toHaveBeenCalledTimes(1);
     expect(readFunds.mock.calls[0][0]).toHaveLength(5);
   });
+  it('counts only listable named entities in the unfiltered total', async () => {
+    await runner.query(`INSERT INTO entities(id,slug,kind) VALUES('ent_unnamed','unnamed','person');
+      INSERT INTO entity_slugs(slug,entity_id) VALUES('unnamed','ent_unnamed')`);
+    expect(await list()).toMatchObject({ totalEntities: 4, totalItems: 4 });
+  });
+  it('reads the chain epoch while the directory snapshot query runs', async () => {
+    let release!: (epoch: number) => void;
+    epoch.mockReturnValueOnce(
+      new Promise<number>((resolve) => {
+        release = resolve;
+      }),
+    );
+    const pending = list();
+    await vi.waitFor(() => expect(query).toHaveBeenCalledTimes(1));
+    release(100);
+    expect(await pending).toMatchObject({ chainEpoch: 100 });
+  });
   it('combines literal names-only search, kind and claimed filters with AND', async () => {
     await add('ent_test', 'Ada Person');
     await runner.query(

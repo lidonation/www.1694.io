@@ -1,4 +1,4 @@
-/** One snapshot for global provenance, both counts and the requested page. */
+/** One snapshot for global provenance, both counts and the requested page; only named entities are listable. */
 export const entitiesSql = `WITH names AS MATERIALIZED (
   SELECT e.id,e.slug,e.kind,e.status,d.value#>>'{}' AS name
   FROM entities e JOIN entity_details d ON d.entity_id=e.id AND d.field='name'
@@ -8,7 +8,7 @@ export const entitiesSql = `WITH names AS MATERIALIZED (
     AND ($3::text IS NULL OR CASE WHEN $3='claimed' THEN status<>'unclaimed' ELSE status='unclaimed' END)
 ), paged AS (
   SELECT *,ROW_NUMBER() OVER (ORDER BY lower(name) COLLATE "C",id COLLATE "C") AS position
-  FROM filtered ORDER BY lower(name) COLLATE "C",id COLLATE "C" LIMIT 24 OFFSET $4
+  FROM filtered ORDER BY lower(name) COLLATE "C",id COLLATE "C" LIMIT $5 OFFSET $4
 ), rows AS (
   SELECT p.position,jsonb_build_object(
     'id',p.id,'slug',p.slug,'name',p.name,'kind',p.kind,'status',p.status,
@@ -22,6 +22,6 @@ export const entitiesSql = `WITH names AS MATERIALIZED (
   UNION ALL SELECT recorded_on FROM entity_proposals WHERE basis='public_record'
 )
 SELECT COALESCE((SELECT jsonb_agg(record ORDER BY position) FROM rows),'[]'::jsonb) AS data,
-  (SELECT count(*) FROM entities) AS total_entities,
+  (SELECT count(*) FROM names) AS total_entities,
   (SELECT count(*) FROM filtered) AS total_items,
   (SELECT min(recorded_on)::text FROM observations) AS read_at`;

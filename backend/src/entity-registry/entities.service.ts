@@ -34,19 +34,22 @@ export class EntitiesService {
   ) {}
 
   async list(query: EntitiesQuery): Promise<EntitiesPage> {
-    const chainEpoch = await this.governance.getChainEpoch();
-    const [page] = await this.db.query<
-      Array<{
-        data: StoredRow[];
-        total_entities: string;
-        total_items: string;
-        read_at: string | null;
-      }>
-    >(entitiesSql, [
-      query.q ? `%${escapeLikePattern(query.q)}%` : '',
-      query.kind ?? null,
-      query.profile ?? null,
-      (query.page - 1) * ENTITIES_PAGE_SIZE,
+    const [chainEpoch, [page]] = await Promise.all([
+      this.governance.getChainEpoch(),
+      this.db.query<
+        Array<{
+          data: StoredRow[];
+          total_entities: string;
+          total_items: string;
+          read_at: string | null;
+        }>
+      >(entitiesSql, [
+        query.q ? `%${escapeLikePattern(query.q)}%` : '',
+        query.kind ?? null,
+        query.profile ?? null,
+        (query.page - 1) * ENTITIES_PAGE_SIZE,
+        ENTITIES_PAGE_SIZE,
+      ]),
     ]);
     const figures = page.data.length
       ? await this.funds.read(page.data.map((row) => row.id))
