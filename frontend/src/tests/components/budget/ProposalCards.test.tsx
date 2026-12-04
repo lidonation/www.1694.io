@@ -10,7 +10,7 @@ import type {
   CardPoll,
 } from '@/services/requests/getActionsProposals';
 import { renderUi, expectNoAxeViolations } from '../ui/helpers';
-import cardMessages from '../../../../messages/proposal-cards.en.json';
+import { proposalCards as cardMessages } from '../../../../messages/en.json';
 import { updatePreferences, resetPreferences } from '@/lib/preferences/store';
 
 vi.mock('next/navigation', async (original) => ({

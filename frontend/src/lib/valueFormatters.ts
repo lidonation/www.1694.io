@@ -54,6 +54,11 @@ export function longDateValue(
     : null;
 }
 
+/** Long UTC date joined with no-break spaces so it never wraps; keeps an unparseable stamp as given. */
+export function unbrokenLongDate(value: string, locale: string): string {
+  return (longDateValue(value, locale) ?? value).replace(/\s/g, '\u00a0');
+}
+
 export function dateValue(
   value: InstantValue,
   locale: string,

@@ -1,11 +1,18 @@
 import { publicOrigin } from '@/lib/publicMetadata';
 import { proposalPath } from '@/lib/proposalDetail';
 import { ProposalDetailClient } from '@/components/proposals/ProposalDetailClient';
-import english from '../../../../messages/proposal-detail.en.json';
-export const metadata = {
-  title: english.proposal,
-  robots: { index: false, follow: true },
-};
+import { getTranslations } from 'next-intl/server';
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const t = await getTranslations({
+    locale: (await params).locale,
+    namespace: 'proposalDetail',
+  });
+  return { title: t('proposal'), robots: { index: false, follow: true } };
+}
 export default async function ProposalStatus({
   searchParams,
   params,

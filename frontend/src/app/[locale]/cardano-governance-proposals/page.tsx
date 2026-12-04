@@ -1,3 +1,4 @@
+import { getTranslations } from 'next-intl/server';
 import type { Locale } from '@/constants/locales';
 import { proposalListMetadata } from '@/lib/proposalMetadata';
 import ProposalsPage from './content';
@@ -12,12 +13,15 @@ export async function generateMetadata({
   params: Promise<{ locale: Locale }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const locale = (await params).locale;
+  const t = await getTranslations({ locale, namespace: 'proposalFrame' });
   const query = proposalQuery(await searchParams);
   const seed = await getProposalFrame(query);
   const metadata = proposalListMetadata(
-    (await params).locale,
+    locale,
     Object.fromEntries(new URLSearchParams(query)),
     seed.result,
+    t('title'),
   );
   return seed.result
     ? metadata

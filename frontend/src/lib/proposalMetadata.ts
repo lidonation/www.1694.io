@@ -3,7 +3,8 @@ import {
   proposalTitle,
   type ProposalDetailResult,
 } from './proposalDetail';
-import english from '../../messages/proposal-detail.en.json';
+import englishCatalog from '../../messages/en.json';
+const { proposalDetail: english, proposalFrame } = englishCatalog;
 import type { CycleProposalList } from './cycleProposalList';
 import { correctedProposalAddress, proposalQuery } from './proposalScope';
 import type { Metadata } from 'next';
@@ -33,6 +34,7 @@ export function proposalListMetadata(
   locale: Locale,
   params: Query,
   result?: CycleProposalList,
+  title = proposalFrame.title,
 ): Metadata {
   if (result)
     params = Object.fromEntries(
@@ -52,7 +54,7 @@ export function proposalListMetadata(
     canonical.set(key, value);
   }
   return {
-    title: ['Budget proposals', result?.groupName, result?.cycleLabel]
+    title: [title, result?.groupName, result?.cycleLabel]
       .filter(Boolean)
       .join(' · '),
     ...publicRouteMetadata(locale, listPath, {
@@ -75,13 +77,12 @@ export function proposalDetailMetadata(
   locale: Locale,
   id: string,
   result?: ProposalDetailResult,
+  fallbackTitle = english.proposal,
 ): Metadata {
   const numeric = /^\d+$/.test(id);
   return {
     title:
-      result?.status === 'found'
-        ? proposalTitle(result.value)
-        : english.proposal,
+      result?.status === 'found' ? proposalTitle(result.value) : fallbackTitle,
     ...(result?.status === 'found'
       ? {
           description: [

@@ -164,3 +164,17 @@ test('a catalog with governance actions requires every action namespace at both 
       ),
     ).toThrow('governance');
 });
+
+test('proposal catalogs require visible proposal surfaces at both widths', () => {
+  const extended = { ...catalog, proposalComments: { title: 'Comments' } };
+  expect(() => validateManifest({ version: 1, screenshots }, extended)).toThrow(
+    'proposal',
+  );
+  const complete = screenshots.map((image) => ({
+    ...image,
+    keys: [...image.keys, 'proposalComments.title'],
+  }));
+  expect(
+    validateManifest({ version: 1, screenshots: complete }, extended),
+  ).toBeTruthy();
+});

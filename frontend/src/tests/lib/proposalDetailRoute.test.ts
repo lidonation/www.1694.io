@@ -43,3 +43,22 @@ test('HEAD returns no body; prefetch and unrelated paths never read an upstream'
   ).toBeNull();
   expect(getProposalDetail).not.toHaveBeenCalled();
 });
+
+test.each(['en', 'de', 'ja', 'sw', 'zh', 'vi'] as const)(
+  '%s fallback failure keeps localized labels and retryable HTTP status',
+  async (locale) => {
+    const { getLocaleMessages } = await import('@/i18n/messages');
+    const messages = await getLocaleMessages(locale);
+    const labels = messages.proposalDetail as Record<string, string>;
+    vi.mocked(getProposalDetail).mockResolvedValue({ status: 'failed' });
+    const response = await proposalDetailRouteResponse(
+      new URL(`https://app.test/${locale}/cardano-governance-proposals/20`),
+    );
+    expect(response?.status).toBe(503);
+    expect(response?.headers.get('retry-after')).toBe('30');
+    const html = await response!.text();
+    expect(html).toContain(`<html lang="${locale}">`);
+    expect(html).toContain(labels.failed);
+    expect(html).toContain(labels.back);
+  },
+);

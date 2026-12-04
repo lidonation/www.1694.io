@@ -40,6 +40,7 @@ export function icuArguments(message: string): string[] {
 
 const invariantValues = new Set([
   'DRep',
+  'DAO',
   'DReps',
   'GovTool',
   'AdaStat',
@@ -49,6 +50,9 @@ const invariantValues = new Set([
   'UTC',
   'ada',
   '1694.io',
+  'Mainnet',
+  'Preview',
+  'Preprod',
   '{type} · {size} MB',
   '{count} / 255',
 ]);

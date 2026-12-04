@@ -1,8 +1,7 @@
 'use client';
 
-import { useMemo, type ReactNode } from 'react';
-import { createTranslator, useLocale, useMessages } from 'next-intl';
-import english from '../../../messages/mandate-action.en.json';
+import { type ReactNode } from 'react';
+import { useTranslations } from 'next-intl';
 import { GovernanceReferenceCard } from '@/components/governance/GovernanceReferenceCard';
 import { GovernanceTallyRows } from '@/components/governance/GovernanceTallyRows';
 import { GovToolCta } from '@/components/governance/GovToolCta';
@@ -21,19 +20,7 @@ export function MandateActionCard({
   mandate: MandateActionField | undefined;
   compact?: boolean;
 }) {
-  const locale = useLocale();
-  const messages = useMessages();
-  const t = useMemo(
-    () =>
-      createTranslator({
-        locale,
-        messages: {
-          ...english,
-          ...(messages.mandateAction as Partial<typeof english> | undefined),
-        },
-      }),
-    [locale, messages],
-  );
+  const t = useTranslations('mandateAction');
   const ada = useAdaFormatter();
   if (mandate === null || mandate === undefined) return null;
   if (mandate.availability === 'unreadable')

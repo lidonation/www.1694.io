@@ -1,4 +1,4 @@
-import proposalToolbar from '../../../messages/proposal-toolbar.en.json';
+import { proposalToolbar } from '../../../messages/en.json';
 import {
   act,
   fireEvent,
