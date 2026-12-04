@@ -24,9 +24,18 @@ function choose(label: string, value: string) {
   cy.contains('[role="combobox"]', `${label}:`).click();
   cy.contains('[role="option"]', value).click();
 }
+const frameFixture = (enabled: boolean) =>
+  cy.request(
+    'POST',
+    `${Cypress.expose('backendUrl') as string}/__proposal-frame-fixture`,
+    { enabled },
+  );
 describe('#376 group card and URL frame', () => {
-  // The fixture API serves this spec; let it answer instead of the support
+  // Server rendering reads the frame before the browser can intercept it, so
+  // the fixture API serves this spec; let it answer instead of the support
   // file's unstubbed-request guard.
+  before(() => frameFixture(true));
+  after(() => frameFixture(false));
   beforeEach(() => {
     cy.intercept(
       'GET',

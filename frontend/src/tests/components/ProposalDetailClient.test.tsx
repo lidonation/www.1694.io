@@ -9,7 +9,7 @@ vi.mock('@/components/proposals/ProposalResponse', () => ({
 import { expect, test, vi } from 'vitest';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { renderUi } from './ui/helpers';
+import { expectNoAxeViolations, renderUi } from './ui/helpers';
 import { ProposalDetailClient } from '@/components/proposals/ProposalDetailClient';
 import { detailFromEnvelope } from '@/lib/proposalDetail';
 import { envelope } from '@/dev/fixtures/proposalDetail';
@@ -29,7 +29,7 @@ vi.mock('@/services/axiosInstance', () => ({
 test('failed retry retains an identifiable last-good proposal and invalid Catalyst data never renders NaN', async () => {
   vi.mocked(getProposalDetail).mockResolvedValue({ status: 'failed' });
   const value = { ...detailFromEnvelope(envelope)!, sourceFailed: true };
-  renderUi(
+  const { container } = renderUi(
     <QueryClientProvider
       client={
         new QueryClient({ defaultOptions: { queries: { retry: false } } })
@@ -48,4 +48,5 @@ test('failed retry retains an identifiable last-good proposal and invalid Cataly
   ).toBeInTheDocument();
   expect(document.body.textContent).not.toContain('NaN');
   expect(screen.getByTestId('comments-slot')).toBeInTheDocument();
+  await expectNoAxeViolations(container);
 });

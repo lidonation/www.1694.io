@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import axios from '@/services/axiosInstance';
 import { ProposalAwardRounds } from '@/components/budget/ProposalAwardRounds';
 import { lump } from '../../fixtures/cycleSummary';
-import { renderUi } from '../ui/helpers';
+import { expectNoAxeViolations, renderUi } from '../ui/helpers';
 vi.mock('@/services/axiosInstance', () => ({ default: { get: vi.fn() } }));
 beforeEach(() => {
   vi.mocked(axios.get).mockImplementation(async (path) => ({
@@ -39,7 +39,7 @@ function view() {
   );
 }
 test('canonical round summaries retain per-source figures, differences and a complete-only chain sum', async () => {
-  view();
+  const { container } = view();
   expect(await screen.findAllByText('The two differ by ₳ 1.00.')).toHaveLength(
     2,
   );
@@ -49,6 +49,7 @@ test('canonical round summaries retain per-source figures, differences and a com
     within(both).getByText(/11.1 M ADA across 34 proposals/),
   ).toBeInTheDocument();
   expect(both).toHaveTextContent('Sum of the two chain round totals');
+  await expectNoAxeViolations(container);
 });
 test('an unavailable round never becomes a zero or a partial both-round total', async () => {
   vi.mocked(axios.get).mockImplementation(async (path) => {

@@ -1,7 +1,9 @@
 import 'cypress-axe';
+import { stubSignedOutProposalReads } from '../../support/proposalStubs';
 
 describe('Off-chain proposal frame (#383)', () => {
   beforeEach(() => {
+    stubSignedOutProposalReads();
     cy.intercept('GET', '**/actions-proposals/20/poll/tally', {
       statusCode: 404,
       body: {},

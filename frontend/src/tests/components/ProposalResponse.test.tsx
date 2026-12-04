@@ -5,7 +5,7 @@ import {
   QueryClientProvider,
   QueryObserver,
 } from '@tanstack/react-query';
-import { renderUi } from './ui/helpers';
+import { expectNoAxeViolations, renderUi } from './ui/helpers';
 import { ProposalResponse } from '@/components/proposals/ProposalResponse';
 import { detailFromEnvelope } from '@/lib/proposalDetail';
 import { envelope } from '@/dev/fixtures/proposalDetail';
@@ -89,6 +89,14 @@ test('wallet DRep claims never override the server holder answer or leak into th
   await screen.findByText('Server says holder');
   expect(screen.queryByRole('radio')).not.toBeInTheDocument();
   expect(screen.queryByText(/wallet-lie|999999/)).not.toBeInTheDocument();
+});
+test('the response card and its review dialog pass axe', async () => {
+  mount();
+  await screen.findByRole('button', { name: 'Review response' });
+  await expectNoAxeViolations(document.body);
+  await review();
+  await screen.findByRole('dialog');
+  await expectNoAxeViolations(document.body);
 });
 test('only Publish writes, with the server poll and the choice, then invalidates public and private queries', async () => {
   const client = mount();

@@ -677,6 +677,55 @@ test("governance action fixture distinguishes known records, missing IDs and ser
   }
 });
 
+test("serves the proposals list frame only while a spec enables it, and a retryable proposal failure", async () => {
+  const fixture = await startArchiveFixture("http://127.0.0.1:0");
+  const toggle = (enabled) =>
+    fetch(`${fixture.origin}/__proposal-frame-fixture`, {
+      method: "POST",
+      body: JSON.stringify({ enabled }),
+    });
+  try {
+    assert.equal((await fetch(`${fixture.origin}/funding-groups`)).status, 404);
+    assert.equal((await toggle("yes")).status, 400);
+    assert.equal((await toggle(true)).status, 204);
+    const groups = await (await fetch(`${fixture.origin}/funding-groups`)).json();
+    assert.deepEqual(
+      groups.map((group) => group.slug),
+      ["intersect", "amaru", "cardano-builder-dao", "alphagrowth"],
+    );
+    const list = await (
+      await fetch(
+        `${fixture.origin}/actions-proposals?group=pragma&cycle=nope&unknown-filter=x`,
+      )
+    ).json();
+    assert.equal(list.group, "intersect");
+    assert.deepEqual(list.corrections, { group: "pragma", cycle: "nope" });
+    assert.deepEqual(list.droppedFilters, ["unknown-filter"]);
+    assert.equal(
+      (await fetch(`${fixture.origin}/funding-groups/intersect/cycles/nope`)).status,
+      404,
+    );
+    // A malformed escape is a missing record, not a crash of the shard's fixture.
+    assert.equal(
+      (await fetch(`${fixture.origin}/funding-groups/%E0/cycles/%E0`)).status,
+      404,
+    );
+    assert.equal(
+      (await fetch(`${fixture.origin}/funding-groups/intersect/cycles/${list.cycle}/summary`)).status,
+      404,
+    );
+    assert.equal((await toggle(false)).status, 204);
+    assert.equal((await fetch(`${fixture.origin}/actions-proposals`)).status, 404);
+    assert.equal((await fetch(`${fixture.origin}/actions-proposals/503`)).status, 503);
+    assert.equal(
+      (await fetch(`${fixture.origin}/actions-proposals/records/503`)).status,
+      503,
+    );
+  } finally {
+    await fixture.close();
+  }
+});
+
 test("every shard serves the #385 mechanism and result-state fixture routes", async () => {
   const fixture = await startArchiveFixture("http://127.0.0.1:0");
   try {
