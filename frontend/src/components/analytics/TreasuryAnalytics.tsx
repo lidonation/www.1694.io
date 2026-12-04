@@ -63,7 +63,7 @@ export function TreasuryAnalytics() {
   }
   return (
     <AnalyticsFrame
-      tabs={['treasury', 'dreps', 'governance-actions']}
+      tabs={['treasury', 'dreps', 'governance-actions', 'voting-bodies']}
       calendar={analyticsCalendar[CONFIGURED_NETWORK]}
       content={content}
       data={data}

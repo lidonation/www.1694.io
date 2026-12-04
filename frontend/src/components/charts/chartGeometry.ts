@@ -85,7 +85,7 @@ export function chartGeometry(
 ) {
   const rows = chartRows(model);
   const top = 14,
-    bottom = 218,
+    bottom = (model.plotHeight ?? 256) - 38,
     left =
       model.layout === 'rows' && width >= 700
         ? Math.min(260, width * 0.25)

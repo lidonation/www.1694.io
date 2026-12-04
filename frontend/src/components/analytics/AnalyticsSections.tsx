@@ -90,14 +90,14 @@ export function AnalyticsSections(props: Props) {
                     aria-label={chart.title}
                     className={cx(
                       'min-w-0 scroll-mt-24',
-                      index === 0 && 'shell:col-span-2',
+                      (chart.fullWidth ?? index === 0) && 'shell:col-span-2',
                       focusRing,
                     )}
                   >
                     <ChartRegion
                       {...props}
                       chart={chart}
-                      fullWidth={index === 0}
+                      fullWidth={chart.fullWidth ?? index === 0}
                     />
                   </section>
                 ))}

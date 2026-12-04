@@ -45,7 +45,7 @@ export function ChartPlot({
       data-kind={model.kind}
       data-min={g.min}
       data-max={g.max}
-      viewBox={`0 0 ${width} 256`}
+      viewBox={`0 0 ${width} ${model.plotHeight ?? 256}`}
       className="block w-full overflow-visible"
       aria-hidden="true"
     >

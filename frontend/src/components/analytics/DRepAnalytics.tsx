@@ -84,7 +84,7 @@ export function DRepAnalyticsView({
   return (
     <>
       <AnalyticsFrame
-        tabs={['treasury', 'dreps', 'governance-actions']}
+        tabs={['treasury', 'dreps', 'governance-actions', 'voting-bodies']}
         calendar={analyticsCalendar[CONFIGURED_NETWORK]}
         data={data}
         refreshing={refreshing}
