@@ -22,7 +22,15 @@ export const pollEligibilitySchema = z.object({
   drepId: z.string().nullable(),
   drepName: z.string().nullable(),
   votingPowerAda: amount,
-  response: z.object({ id: z.string(), vote_result: z.boolean() }).nullable(),
+  response: z
+    .object({
+      id: z.string(),
+      vote_result: z.boolean(),
+      withdrawn: z.boolean().optional(),
+      createdAt: z.string().nullable().optional(),
+      updatedAt: z.string().nullable().optional(),
+    })
+    .nullable(),
   network: z.enum(['mainnet', 'preview', 'preprod']).nullable(),
   publishedTo: z.literal('GovTool'),
   pollId: z
@@ -37,6 +45,9 @@ export const pollEligibilitySchema = z.object({
 export type PollEligibility = z.infer<typeof pollEligibilitySchema>;
 export type PollSigningProgress = 'stake' | 'drep';
 export type PollDialogState =
+  | 'withdraw'
+  | 'withdrawing'
+  | 'withdrawn'
   | 'review'
   | 'waiting'
   | 'publishing'
