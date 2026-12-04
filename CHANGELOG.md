@@ -21,6 +21,7 @@ changes.
 
 ### Added
 
+- Show an opt-in Preview DRep profile chart and table of voting power over the last 30 completed epochs, read through the authenticated Cardano gateway. Answers are cached per API instance and gateway reads are capped hourly (`DREP_VOTING_POWER_HISTORY_HOURLY_LIMIT`) so anonymous profile views cannot exhaust the shared Cardano request budget.
 - Keep entity profile funds on the same database snapshot and include identity/index provenance in freshness (#498).
 
 - Add public entity profile, governance/proposal pagination and privacy-safe Record reads with per-detail provenance and the source-dated funds contract from #499 (#498).
