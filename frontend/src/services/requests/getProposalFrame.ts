@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { getPublicJson } from './getPublicJson';
 import {
   fundingGroupSchema,
+  proposalFundingGroupsSchema,
   fundingCycleSchema,
   type ProposalFrameSeed,
 } from '@/lib/fundingGroups';
@@ -16,7 +17,7 @@ export const getProposalFrame = cache(
     const [groups, result] = await Promise.all([
       getPublicJson<z.infer<typeof fundingGroupSchema>[]>(
         'funding-groups',
-        z.array(fundingGroupSchema),
+        proposalFundingGroupsSchema,
       ),
       getPublicJson<CycleProposalList>(
         'actions-proposals',

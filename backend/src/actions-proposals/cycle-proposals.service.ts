@@ -40,6 +40,12 @@ export class CycleProposalsService {
       throw new ServiceUnavailableException(
         'Default funding group is not configured.',
       );
+    if (group.fundingModel === 'not-applicable')
+      throw new BadRequestException({
+        code: 'no_funding_process',
+        group: group.slug,
+        message: 'This directory entry has no funding process.',
+      });
     const corrections: { group?: string; cycle?: string } = {};
     if (group.slug !== requestedGroup) corrections.group = requestedGroup;
     const requestedCycle =

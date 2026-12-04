@@ -1,0 +1,27 @@
+/** One snapshot for global provenance, both counts and the requested page; only named entities are listable. */
+export const entitiesSql = `WITH names AS MATERIALIZED (
+  SELECT e.id,e.slug,e.kind,e.status,d.value#>>'{}' AS name
+  FROM entities e JOIN entity_details d ON d.entity_id=e.id AND d.field='name'
+), filtered AS MATERIALIZED (
+  SELECT * FROM names WHERE ($1::text='' OR name ILIKE $1)
+    AND ($2::text IS NULL OR kind=$2)
+    AND ($3::text IS NULL OR CASE WHEN $3='claimed' THEN status<>'unclaimed' ELSE status='unclaimed' END)
+), paged AS (
+  SELECT *,ROW_NUMBER() OVER (ORDER BY lower(name) COLLATE "C",id COLLATE "C") AS position
+  FROM filtered ORDER BY lower(name) COLLATE "C",id COLLATE "C" LIMIT $5 OFFSET $4
+), rows AS (
+  SELECT p.position,jsonb_build_object(
+    'id',p.id,'slug',p.slug,'name',p.name,'kind',p.kind,'status',p.status,
+    'rawLogo',(SELECT d.value FROM entity_details d WHERE d.entity_id=p.id AND d.field='logo'),
+    'governanceActionsCount',(SELECT count(*) FROM entity_governance_actions a WHERE a.entity_id=p.id),
+    'offChainProposalsCount',(SELECT count(*) FROM entity_proposals o WHERE o.entity_id=p.id)
+  ) AS record FROM paged p
+), observations AS (
+  SELECT recorded_on FROM entity_details WHERE source='public_record'
+  UNION ALL SELECT recorded_on FROM entity_governance_actions WHERE basis='public_record'
+  UNION ALL SELECT recorded_on FROM entity_proposals WHERE basis='public_record'
+)
+SELECT COALESCE((SELECT jsonb_agg(record ORDER BY position) FROM rows),'[]'::jsonb) AS data,
+  (SELECT count(*) FROM names) AS total_entities,
+  (SELECT count(*) FROM filtered) AS total_items,
+  (SELECT min(recorded_on)::text FROM observations) AS read_at`;

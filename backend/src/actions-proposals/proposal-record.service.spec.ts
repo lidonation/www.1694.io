@@ -1,3 +1,4 @@
+import { ConfigService } from '@nestjs/config';
 import { NotFoundException } from '@nestjs/common';
 import { describe, expect, it, vi } from 'vitest';
 import catalogue from '../funding-groups/data/catalogue.json';
@@ -71,6 +72,7 @@ function setup() {
     groups as never,
     actions as never,
     mandate as never,
+    new ConfigService({ CARDANO_NETWORK: '' }),
   );
   return { row, group, cycle, detail, db, groups, actions, mandate, service };
 }
