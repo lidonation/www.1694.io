@@ -3,6 +3,7 @@ export const bareRoutePatterns = [
   '/analytics',
   '/analytics/dreps',
   '/analytics/governance-actions',
+  '/analytics/voting-bodies',
   '/cardano-governance-actions',
   '/cardano-governance-actions/[id]',
   '/cardano-governance-actions/[id]/votes',

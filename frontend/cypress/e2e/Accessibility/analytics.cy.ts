@@ -16,7 +16,7 @@ function openWithMetrics(path = analytics) {
 }
 
 describe('Analytics frame', () => {
-  it('ships Treasury only, with a localized breadcrumb, exact title and noindex', () => {
+  it('ships built analytics routes, with a localized breadcrumb, exact title and noindex', () => {
     cy.request(analytics).then(({ status, body }) => {
       expect(status).to.equal(200);
       expect(body).to.include('<meta name="robots" content="noindex, follow"');
@@ -35,16 +35,12 @@ describe('Analytics frame', () => {
       'Analytics',
     );
     cy.assertHeadingHierarchy();
-    for (const tab of [
-      'dreps',
-      'governance-actions',
-      'voting-bodies',
-      'delegation',
-    ]) {
-      cy.request({ url: `${analytics}/${tab}`, failOnStatusCode: false })
-        .its('status')
-        .should('eq', 404);
+    for (const tab of ['dreps', 'governance-actions', 'voting-bodies']) {
+      cy.request(`${analytics}/${tab}`).its('status').should('eq', 200);
     }
+    cy.request({ url: `${analytics}/delegation`, failOnStatusCode: false })
+      .its('status')
+      .should('eq', 404);
   });
 
   it('serves the frame and its breadcrumb in all six locales', () => {

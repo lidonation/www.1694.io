@@ -292,3 +292,7 @@ Implemented for review on `release/2.0.0`: the shared Timeline bundle has a site
 ### Pulse localization (#552)
 
 Pulse five-language drafts and local locale checks implemented for review on `release/2.0.0`. See [the localization record](specs/552-pulse-localization.md). Native-speaker approval and Japanese/German screen-reader acceptance are pending.
+
+### Voting bodies Analytics UI (#492)
+
+- Four cards, all action types, action-level turnout and committee seats/terms consume #486 through the shared Analytics frame. English strings use the feature fallback; translation review and live-chain/native screen-reader checks remain #483/#484. No deployment.

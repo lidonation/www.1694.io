@@ -133,3 +133,22 @@ test('an epoch with no counts in any row still reads as an epoch with none recor
     /Epoch 599 · ended .*\. None recorded$/,
   );
 });
+
+test('short embedded marks keep the same epoch and percentage axes without changing default geometry', () => {
+  const compact = {
+    ...model,
+    kind: 'marks' as const,
+    layout: undefined,
+    series: model.series.slice(0, 1),
+    plotHeight: 160 as const,
+    domain: [0, 100] as const,
+  };
+  const normal = chartGeometry({ ...compact, plotHeight: undefined }, 1000);
+  const short = chartGeometry(compact, 1000);
+  expect(normal.bottom).toBe(218);
+  expect(short.bottom).toBe(122);
+  expect(short.x(599)).toBe(normal.x(599));
+  expect(short.x(600)).toBe(normal.x(600));
+  expect(short.min).toBe(0);
+  expect(short.max).toBe(100);
+});

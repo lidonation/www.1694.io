@@ -7,7 +7,7 @@ import { readAnalyticsAddress } from '@/lib/analyticsAddress';
 import { CONFIGURED_NETWORK } from '@/constants/urls';
 import { AnalyticsFrame } from './AnalyticsFrame';
 import { useGovernanceActionsContent } from './GovernanceActionsContent';
-import type { AnalyticsData } from './analytics.types';
+import { shippedAnalyticsTabs, type AnalyticsData } from './analytics.types';
 import type { GovernanceActionsAnalyticsResponse } from './governanceActionsAnalytics.types';
 
 export function GovernanceActionsAnalytics() {
@@ -77,7 +77,7 @@ export function GovernanceActionsAnalyticsView({
   }
   return (
     <AnalyticsFrame
-      tabs={['treasury', 'dreps', 'governance-actions']}
+      tabs={shippedAnalyticsTabs}
       calendar={analyticsCalendar[CONFIGURED_NETWORK]}
       data={data}
       refreshing={refreshing}

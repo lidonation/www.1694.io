@@ -6,7 +6,11 @@ import { useAnalyticsHistory } from '@/hooks/useAnalyticsHistory';
 import { analyticsCalendar } from '@/lib/analyticsEpochs';
 import { readAnalyticsAddress } from '@/lib/analyticsAddress';
 import { CONFIGURED_NETWORK } from '@/constants/urls';
-import type { AnalyticsData, AnalyticsPeriod } from './analytics.types';
+import {
+  shippedAnalyticsTabs,
+  type AnalyticsData,
+  type AnalyticsPeriod,
+} from './analytics.types';
 import type { DRepAnalyticsResponse } from './drepAnalytics.types';
 import {
   useDRepAnalyticsContent,
@@ -84,7 +88,7 @@ export function DRepAnalyticsView({
   return (
     <>
       <AnalyticsFrame
-        tabs={['treasury', 'dreps', 'governance-actions']}
+        tabs={shippedAnalyticsTabs}
         calendar={analyticsCalendar[CONFIGURED_NETWORK]}
         data={data}
         refreshing={refreshing}

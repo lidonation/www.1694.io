@@ -4,6 +4,13 @@ import type { MetricsFreshness } from '../../../types/commonTypes';
 
 export type AnalyticsTab =
   'treasury' | 'dreps' | 'governance-actions' | 'voting-bodies' | 'delegation';
+/** Tabs with a shipped page, in navigation order. */
+export const shippedAnalyticsTabs = [
+  'treasury',
+  'dreps',
+  'governance-actions',
+  'voting-bodies',
+] as const satisfies readonly AnalyticsTab[];
 export type AnalyticsPeriod = { from: number; to: number };
 // The same values a chart card takes, so a tab passes the view straight through.
 export type AnalyticsView = NonNullable<ChartCardProps['view']>;
@@ -16,6 +23,7 @@ export type AnalyticsFigure = {
 };
 
 export type AnalyticsChart = {
+  fullWidth?: boolean;
   id: string;
   title: string;
   unit: string;

@@ -223,7 +223,10 @@ export function ChartCard(props: ChartCardProps) {
       <>
         <p
           data-testid="chart-reading"
-          className="type-caption border-border-subtle min-h-16 border-b py-2 wrap-anywhere"
+          className={cx(
+            'type-caption border-border-subtle border-b py-2 wrap-anywhere',
+            !props.plotHeight && 'min-h-16',
+          )}
         >
           {[reading, averageReading].filter(Boolean).join(' ')}
         </p>
@@ -345,7 +348,10 @@ export function ChartCard(props: ChartCardProps) {
         <h4 className="type-label mt-3">{props.plotLabel}</h4>
       ) : null}
       {props.beforeChart}
-      <div ref={plot} className="min-h-[320px] min-w-0">
+      <div
+        ref={plot}
+        className={cx('min-w-0', !props.plotHeight && 'min-h-[320px]')}
+      >
         {renderBody()}
       </div>
       {status === 'loading' && series.length > 1 && (

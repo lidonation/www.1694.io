@@ -13,6 +13,7 @@ export type ChartRow = {
 };
 export type ChartModel = {
   kind: ChartKind;
+  plotHeight?: 160;
   layout?: 'rows';
   referenceValue?: number;
   unit: ChartUnit;
