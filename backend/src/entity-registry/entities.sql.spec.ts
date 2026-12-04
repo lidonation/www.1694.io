@@ -1,0 +1,293 @@
+import 'reflect-metadata';
+import type { INestApplication } from '@nestjs/common';
+import type { Server } from 'node:http';
+import { randomUUID } from 'node:crypto';
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
+import { DataSource, type QueryRunner } from 'typeorm';
+import request from 'supertest';
+import { GovernanceService } from 'src/governance/governance.service';
+import { FundingGroups1796175000000 } from '../migrations/1796175000000-FundingGroups';
+import { EntityRegistry1796400000000 } from '../migrations/1796400000000-EntityRegistry';
+import {
+  createValidationTestApp,
+  expectValidationError,
+} from '../../test/helpers/validation-test-app';
+import { EntitiesController } from './entities.controller';
+import { EntitiesService } from './entities.service';
+import { entitiesQuerySchema } from './entities.schemas';
+import type { EntitiesPage } from './entities.types';
+
+const url =
+  process.env.ENTITIES_TEST_DATABASE_URL ?? process.env.QUOTA_TEST_DB_URL;
+describe.skipIf(!url)('entity directory (PostgreSQL and public HTTP)', () => {
+  const schema = `entity_list_${randomUUID().replaceAll('-', '')}`;
+  let db: DataSource,
+    runner: QueryRunner,
+    app: INestApplication,
+    service: EntitiesService;
+  const epoch = vi.fn(() => Promise.resolve<number | null>(100));
+  const query = vi.fn(
+    <T>(sql: string, params?: unknown[]) =>
+      runner.query(sql, params) as Promise<T>,
+  );
+  const list = (input: Record<string, unknown> = {}) =>
+    service.list(entitiesQuerySchema.parse(input));
+  const http = () => request(app.getHttpServer() as Server);
+  const add = async (id: string, name: string) => {
+    await runner.query(
+      `INSERT INTO entities(id,slug,kind) VALUES($1,$2,'person');`,
+      [id, id.replaceAll('_', '-')],
+    );
+    await runner.query(
+      `INSERT INTO entity_slugs(slug,entity_id) VALUES($1,$2)`,
+      [id.replaceAll('_', '-'), id],
+    );
+    await runner.query(
+      `INSERT INTO entity_details VALUES($1,'name',to_jsonb($2::text),'public_record','2026-11-19','Fixture record'),
+      ($1,'description','"Description needle"','public_record','2026-11-19','Fixture record')`,
+      [id, name],
+    );
+  };
+  beforeAll(async () => {
+    db = await new DataSource({ type: 'postgres', url }).initialize();
+    runner = db.createQueryRunner();
+    await runner.connect();
+    await runner.query(
+      `CREATE SCHEMA "${schema}"; SET search_path TO "${schema}"`,
+    );
+    await new FundingGroups1796175000000().up(runner);
+    await runner.startTransaction();
+    await new EntityRegistry1796400000000().up(runner);
+    await runner.commitTransaction();
+    service = new EntitiesService(
+      { query } as unknown as DataSource,
+      { getChainEpoch: epoch } as unknown as GovernanceService,
+    );
+    app = await createValidationTestApp(EntitiesController, [
+      { provide: EntitiesService, useValue: service },
+    ]);
+  });
+  beforeEach(async () => {
+    epoch.mockResolvedValue(100);
+    query.mockClear();
+    await runner.startTransaction();
+  });
+  afterEach(async () => {
+    if (runner?.isTransactionActive) await runner.rollbackTransaction();
+  });
+  afterAll(async () => {
+    await app?.close();
+    if (runner) {
+      await runner.query(`DROP SCHEMA "${schema}" CASCADE`);
+      await runner.release();
+    }
+    if (db?.isInitialized) await db.destroy();
+  });
+  it('serves five card records publicly in A–Z order with fixed page size and counts', async () => {
+    await add('ent_test', 'Ada Person');
+    const response = await http()
+      .get('/entities?pageSize=1&sort=money')
+      .expect(200);
+    const page = response.body as EntitiesPage;
+    expect(page).toMatchObject({
+      totalEntities: 5,
+      totalItems: 5,
+      currentPage: 1,
+      itemsPerPage: 24,
+      totalPages: 1,
+    });
+    expect(page.data.map((r) => r.name)).toEqual([
+      'Ada Person',
+      'AlphaGrowth',
+      'Amaru',
+      'Cardano Builder DAO',
+      'Intersect',
+    ]);
+    expect(page.data[0]).toEqual({
+      slug: 'ent-test',
+      name: 'Ada Person',
+      kind: 'person',
+      status: 'unclaimed',
+      logoAllowed: false,
+      logo: null,
+      governanceActionsCount: 0,
+      offChainProposalsCount: 0,
+      awarded: {
+        availability: 'not published',
+        reason: 'entity_awarded_not_published',
+      },
+    });
+    expect(query).toHaveBeenCalledTimes(1);
+  });
+  it('combines literal names-only search, kind and claimed filters with AND', async () => {
+    await add('ent_test', 'Ada Person');
+    await runner.query(
+      `UPDATE entities SET approved_claim_count=1 WHERE id='ent_test'`,
+    );
+    expect(
+      await list({ q: '  ADA  ', kind: 'person', profile: 'claimed' }),
+    ).toMatchObject({ totalEntities: 5, totalItems: 1 });
+    expect((await list({ q: 'needle' })).data).toEqual([]);
+    expect((await list({ q: 'Ada', profile: 'unclaimed' })).totalItems).toBe(0);
+    expect((await list({ q: 'Ada', kind: 'company' })).totalItems).toBe(0);
+    expect((await list({ kind: 'person' })).totalItems).toBe(1);
+    expect((await list({ profile: 'unclaimed' })).totalItems).toBe(4);
+  });
+  it('treats SQL wildcard characters, escapes and injection-like text literally', async () => {
+    await add('ent_test', 'A%_\\ name');
+    expect((await list({ q: '%_\\' })).totalItems).toBe(1);
+    expect((await list({ q: "' OR TRUE --" })).totalItems).toBe(0);
+    expect((await list({ q: '  ' })).totalItems).toBe(5);
+  });
+  it('pages 512 equal names with immutable tie-breaks and retains counts past the end', async () => {
+    await runner.query(
+      `UPDATE entity_details SET value='"Equal name"' WHERE field='name'`,
+    );
+    for (let i = 0; i < 508; i++)
+      await add(`ent_fixture_${String(i).padStart(3, '0')}`, 'Equal name');
+    const first = await list(),
+      second = await list({ page: 2 }),
+      last = await list({ page: 22 });
+    expect(first).toMatchObject({
+      totalEntities: 512,
+      totalItems: 512,
+      totalPages: 22,
+      itemsPerPage: 24,
+    });
+    expect(first.data).toHaveLength(24);
+    expect(second.data).toHaveLength(24);
+    expect(last.data).toHaveLength(8);
+    expect(
+      new Set([...first.data, ...second.data].map((r) => r.slug)).size,
+    ).toBe(48);
+    expect((await list()).data.map((r) => r.slug)).toEqual(
+      first.data.map((r) => r.slug),
+    );
+    expect(await list({ page: 23 })).toMatchObject({
+      totalEntities: 512,
+      totalItems: 512,
+      totalPages: 22,
+      data: [],
+    });
+    expect(await list({ q: 'absent', page: 2 })).toMatchObject({
+      totalEntities: 512,
+      totalItems: 0,
+      totalPages: 0,
+      data: [],
+    });
+    expect(await list({ page: 375299968947542 })).toMatchObject({
+      data: [],
+      totalItems: 512,
+    });
+  });
+  it('uses the three status projections, retaining a Last confirmed live link regardless of age', async () => {
+    await runner.query(`UPDATE entities SET approved_claim_count=1 WHERE id IN ('ent_amaru','ent_intersect');
+      UPDATE entities SET active_wallet_link_count=1 WHERE id='ent_intersect';
+      INSERT INTO entity_records(entity_id,recorded_at,change,author) VALUES('ent_intersect','2024-01-01','Last confirmed','Public record')`);
+    const page = await list();
+    expect(page.data.find((r) => r.slug === 'intersect')?.status).toBe(
+      'claimed_wallet_linked',
+    );
+    expect(page.data.find((r) => r.slug === 'amaru')?.status).toBe('claimed');
+    expect(page.data.find((r) => r.slug === 'alphagrowth')?.status).toBe(
+      'unclaimed',
+    );
+    expect((await list({ profile: 'claimed' })).totalItems).toBe(2);
+    expect(JSON.stringify(page)).not.toContain('verified');
+    expect(JSON.stringify(page)).not.toContain('approved_claim_count');
+  });
+  it('counts each network-qualified tie once without multiplying actions and proposals', async () => {
+    await add('ent_test', 'Ada Person');
+    const action = `${'a'.repeat(64)}#0`;
+    await runner.query(
+      `INSERT INTO entity_governance_actions VALUES
+      ('ent_test','mainnet',$1,'public_record','2026-11-19','Fixture'),
+      ('ent_test','preview',$1,'public_record','2026-11-19','Fixture');
+      `,
+      [action],
+    );
+    await runner.query(`INSERT INTO entity_proposals VALUES
+      ('ent_test','mainnet','source','1','public_record','2026-11-19','Fixture'),
+      ('ent_test','mainnet','source','2','public_record','2026-11-19','Fixture'),
+      ('ent_test','preview','source','1','public_record','2026-11-19','Fixture')`);
+    expect((await list({ q: 'Ada' })).data[0]).toMatchObject({
+      governanceActionsCount: 2,
+      offChainProposalsCount: 3,
+    });
+  });
+  it('returns permissioned logo paths only, suppressing missing permission and unpermitted identities', async () => {
+    const first = await list();
+    expect(first.data.every((r) => r.logoAllowed && r.logo?.light)).toBe(true);
+    await add('ent_test', 'Ada Person');
+    await runner.query(`INSERT INTO entity_details SELECT 'ent_test',field,value,source,recorded_on,evidence
+      FROM entity_details WHERE entity_id='ent_intersect' AND field='logo';
+      UPDATE entity_details SET value=value || '{"permission":""}'::jsonb WHERE entity_id='ent_intersect' AND field='logo'`);
+    const page = await list();
+    for (const slug of ['ent-test', 'intersect'])
+      expect(page.data.find((r) => r.slug === slug)).toMatchObject({
+        logoAllowed: false,
+        logo: null,
+      });
+    expect(page.data.find((r) => r.slug === 'amaru')?.logoAllowed).toBe(true);
+  });
+  it('links every group page instead of duplicating its Awarded total', async () => {
+    const row = (await list({ q: 'Intersect' })).data[0];
+    expect(row.awarded).toMatchObject({
+      availability: 'group page',
+      groups: [{ slug: 'intersect', name: 'Intersect' }],
+    });
+    expect(row.awarded).not.toHaveProperty('value');
+    expect(row.awarded).not.toHaveProperty('amountLovelace');
+    await runner.query(
+      `INSERT INTO entity_groups VALUES('ent_intersect','amaru')`,
+    );
+    const awarded = (await list({ q: 'Intersect' })).data[0].awarded;
+    expect(awarded).toMatchObject({
+      groups: [{ slug: 'amaru' }, { slug: 'intersect' }],
+    });
+  });
+  it('keeps the public observation date on filtered/empty pages, never freshening with an edit or import', async () => {
+    const first = await list();
+    expect(first).toMatchObject({
+      readAt: '2026-11-19',
+      updatedAt: '2026-11-19T00:00:00.000Z',
+      epoch: null,
+      chainEpoch: 100,
+      stale: null,
+    });
+    await runner.query(`UPDATE entity_details SET recorded_on='2026-12-04',source='entity' WHERE field='name';
+      UPDATE entity_imports SET imported_at=now()`);
+    expect(await list({ q: 'absent' })).toMatchObject({
+      readAt: first.readAt,
+      updatedAt: first.updatedAt,
+      stale: null,
+    });
+    epoch.mockResolvedValue(null);
+    expect(await list()).toMatchObject({ chainEpoch: null, stale: null });
+  });
+  it.each([
+    ['kind', 'unknown'],
+    ['profile', 'verified'],
+    ['page', '0'],
+  ])('names invalid %s in a public 400 response', async (field, value) => {
+    const response = await http()
+      .get('/entities')
+      .query({ [field]: value })
+      .expect(400);
+    expectValidationError(
+      response.body as Record<string, unknown>,
+      'query',
+      field,
+    );
+    expect(query).not.toHaveBeenCalled();
+  });
+});

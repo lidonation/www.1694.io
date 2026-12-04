@@ -58,3 +58,19 @@ or the scope is explicitly narrowed. Do not mark the issue In Review prematurely
 Recorded at delivery. Tests use disposable PostgreSQL and random schemas only.
 Shared release jobs app-preview and production remain human-triggered and untouched;
 weblate_screenshots is optional/manual/allow-failure, irrelevant to this API-only MR.
+
+## Slice verification and graph review
+
+Schema 13/13 and PostgreSQL/HTTP 12/12 pass. Full backend unit/SQL tests, lint,
+typecheck, Nest build and production build pass with disposable fixture URLs.
+The first full run without database URLs failed four mandatory setup guards;
+all URLs were then supplied and the complete suite rerun, not skipped or weakened.
+New code has zero lint warnings; existing package warning baseline is unchanged.
+
+GitNexus 1.6.12 indexed this isolated checkout (FTS unavailable; call graph usable).
+The staged six-file change contains only new directory code and AppModule wiring.
+Its aggregate critical/410-flow warning originates at the new SQL test's `query`
+spy reaching the shared TypeORM query graph, not an edit to shared SQL execution.
+Direct EntitiesService impact is low (two direct/four upstream references, no
+reported flows); AppModule's direct bootstrap impact is low. Actual diff and
+caller inspection confirm no existing database method or chain reader was changed.
