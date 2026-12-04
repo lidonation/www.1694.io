@@ -63,3 +63,35 @@ test('older API payloads default unpublished narrative to null', () => {
     base.anchor,
   );
 });
+
+test('#500 retains a permission-bearing entity and dated tie, while refusing incomplete attribution', () => {
+  const entity = {
+    slug: 'example',
+    name: 'Example',
+    status: 'claimed',
+    logo: {
+      light: '/images/funding-groups/intersect-0.png',
+      dark: '/images/funding-groups/intersect-1.png',
+      icon: null,
+      permission: 'Official logo use permitted beside the name.',
+    },
+    tie: { basis: 'public_record', recordedOn: '2026-11-19' },
+  };
+  const payload = { ...base, identity: { ...base.identity, entity } };
+  expect(actionCards.parse(payload).identity.entity).toEqual(entity);
+  expect(
+    actionCards.safeParse({
+      ...payload,
+      identity: {
+        ...payload.identity,
+        entity: { ...entity, logo: { ...entity.logo, permission: '' } },
+      },
+    }).success,
+  ).toBe(false);
+  expect(
+    actionCards.safeParse({
+      ...payload,
+      identity: { ...payload.identity, entity: { ...entity, tie: undefined } },
+    }).success,
+  ).toBe(false);
+});

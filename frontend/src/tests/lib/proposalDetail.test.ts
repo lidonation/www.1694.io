@@ -177,3 +177,32 @@ test('the cycle boundary applies the same bounded mandate contract', async () =>
     availability: 'unreadable',
   });
 });
+
+test('#500 preserves explicit proposal attribution and does not infer it from an action', async () => {
+  const { envelope } = await import('@/dev/fixtures/proposalDetail');
+  const entity = {
+    slug: 'example',
+    name: 'Example',
+    status: 'unclaimed',
+    logo: null,
+    tie: { basis: 'lido_nation', recordedOn: '2026-12-04' },
+  };
+  const input = { ...envelope, record: { ...envelope.record, entity } };
+  expect(detailFromEnvelope(input)?.record?.entity).toEqual(entity);
+  expect(
+    detailFromEnvelope({ ...input, record: { ...input.record, entity: null } })
+      ?.record?.entity,
+  ).toBeNull();
+  expect(
+    detailFromEnvelope({
+      ...input,
+      record: {
+        ...input.record,
+        entity: {
+          ...entity,
+          tie: { basis: 'wallet_link', recordedOn: '2026-12-04' },
+        },
+      },
+    }),
+  ).toBeNull();
+});

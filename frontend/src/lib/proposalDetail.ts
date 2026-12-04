@@ -1,3 +1,4 @@
+import { entityAttributionSchema } from './entityAttribution';
 import { z } from 'zod';
 import {
   decisionMechanismSchema,
@@ -62,6 +63,7 @@ const figure = z.union([
   }),
 ]);
 const recordSchema = z.object({
+  entity: entityAttributionSchema.nullable().default(null),
   onchain: proposalOnchainSchema.optional(),
   id: z.string(),
   title: z.string().min(1),
