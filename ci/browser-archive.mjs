@@ -3,6 +3,7 @@ import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { once } from "node:events";
 import { decisionFixtureResponse } from "../frontend/scripts/decision-fixture.mjs";
+import { proposalFrameFixtureResponse } from "../frontend/scripts/proposal-frame-fixture.mjs";
 
 // Mirrors PAGE_SIZE in backend/src/cip-history/history.controller.ts.
 export const ARCHIVE_PAGE_SIZE = 20;
@@ -99,6 +100,8 @@ export async function startArchiveFixture(origin) {
   );
   const profileStatuses = new Map();
   let publicSeo = false;
+  // Off by default: the other proposal specs stub the list in the browser.
+  let proposalFrame = false;
   const pulse = createPulseBrowserFixture();
   const server = createServer(async (request, response) => {
     const path = new URL(request.url, url);
@@ -116,9 +119,16 @@ export async function startArchiveFixture(origin) {
       response.end(JSON.stringify(decision.body));
       return;
     }
+    const frame =
+      proposalFrame && request.method === "GET" && proposalFrameFixtureResponse(path);
+    if (frame) {
+      response.writeHead(frame.status, { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" });
+      response.end(JSON.stringify(frame.body));
+      return;
+    }
     if (
       request.method === "POST" &&
-      ["/__profile-fixture", "/__public-seo-fixture"].includes(path.pathname)
+      ["/__profile-fixture", "/__public-seo-fixture", "/__proposal-frame-fixture"].includes(path.pathname)
     ) {
       let raw = "";
       for await (const chunk of request) {
@@ -134,6 +144,10 @@ export async function startArchiveFixture(origin) {
           if (typeof input.enabled !== "boolean")
             throw new Error("Invalid fixture");
           publicSeo = input.enabled;
+        } else if (path.pathname === "/__proposal-frame-fixture") {
+          if (typeof input.enabled !== "boolean")
+            throw new Error("Invalid fixture");
+          proposalFrame = input.enabled;
         } else {
           const { id, status } = input;
           if (typeof id !== "string" || ![200, 404, 503].includes(status))
@@ -144,6 +158,15 @@ export async function startArchiveFixture(origin) {
       } catch {
         response.writeHead(400).end();
       }
+      return;
+    }
+    // An upstream failure, distinct from a missing record, for the retry check.
+    if (
+      request.method === "GET" &&
+      ["/actions-proposals/503", "/actions-proposals/records/503"].includes(path.pathname)
+    ) {
+      response.writeHead(503, { "Content-Type": "application/json" });
+      response.end(JSON.stringify({ error: "fixture unavailable" }));
       return;
     }
     if (request.method === "GET" && path.pathname === "/actions-proposals/20") {

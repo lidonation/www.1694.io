@@ -1,7 +1,7 @@
 import type { ProposalPollTally } from '@/hooks/useProposalPollTally';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { screen } from '@testing-library/react';
-import { renderUi } from './ui/helpers';
+import { expectNoAxeViolations, renderUi } from './ui/helpers';
 import { ProposalDecision } from '@/components/proposals/ProposalDecision';
 import { detailFromEnvelope } from '@/lib/proposalDetail';
 import { envelope } from '@/dev/fixtures/proposalDetail';
@@ -34,14 +34,15 @@ test.each([
   'dao-member-vote',
   'operating-group',
   'none-published',
-])('address cannot force poll or response reads for %s', (kind) => {
+])('address cannot force poll or response reads for %s', async (kind) => {
   const detail = detailFromEnvelope(envelope)!;
   detail.record!.group.mechanism = { kind, title: 'Decision' };
-  renderUi(<ProposalDecision id="20" detail={detail} />);
+  const { container } = renderUi(<ProposalDecision id="20" detail={detail} />);
   expect(hook).toHaveBeenCalledWith(undefined);
   expect(screen.queryByText('Responses by DRep')).not.toBeInTheDocument();
+  await expectNoAxeViolations(container);
 });
-test('reads tally directly, not mutable poll-presence data that could hide a stored final', () => {
+test('reads tally directly, not mutable poll-presence data that could hide a stored final', async () => {
   const detail = detailFromEnvelope(envelope)!;
   result.data = {
     proposalId: '20',
@@ -55,9 +56,10 @@ test('reads tally directly, not mutable poll-presence data that could hide a sto
     responders: [],
   };
   detail.record!.cycle.state = 'closed';
-  renderUi(<ProposalDecision id="20" detail={detail} />);
+  const { container } = renderUi(<ProposalDecision id="20" detail={detail} />);
   expect(hook).toHaveBeenCalledWith('20');
   expect(screen.getByText('Closed · final result')).toBeInTheDocument();
+  await expectNoAxeViolations(container);
 });
 test('open cycle never calls a result final', () => {
   const detail = detailFromEnvelope(envelope)!;

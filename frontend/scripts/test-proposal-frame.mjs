@@ -1,75 +1,18 @@
 import { createServer } from 'node:http';
-import { readFileSync, cpSync } from 'node:fs';
+import { cpSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { setTimeout as delay } from 'node:timers/promises';
 import { createRequire } from 'node:module';
+import { proposalFrameFixtureResponse } from './proposal-frame-fixture.mjs';
 const require = createRequire(import.meta.url);
-const catalogue = JSON.parse(
-  readFileSync('../backend/src/funding-groups/data/catalogue.json', 'utf8'),
-);
-const fixture = JSON.parse(
-  readFileSync('cypress/fixtures/cycle-proposal-list.json', 'utf8'),
-);
-const groups = catalogue.groups.map((g) => ({
-  ...g,
-  cycles: catalogue.cycles
-    .filter((c) => c.groupSlug === g.slug)
-    .map((c) => ({ ...c, hasRecords: true })),
-  defaultCycle:
-    catalogue.cycles.filter((c) => c.groupSlug === g.slug).at(-1)?.slug ?? null,
-}));
 const api = createServer((req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Content-Type', 'application/json');
   const url = new URL(req.url, 'http://127.0.0.1:19450');
-  let body = {};
-  if (url.pathname === '/funding-groups') body = groups;
-  else if (url.pathname.includes('/cycles/')) {
-    const [, , group, , cycle] = url.pathname.split('/');
-    body = {
-      group: groups.find((g) => g.slug === group),
-      cycle: catalogue.cycles.find(
-        (c) => c.groupSlug === group && c.slug === cycle,
-      ),
-    };
-  } else if (url.pathname === '/actions-proposals') {
-    const p = url.searchParams;
-    const group = groups.find((g) => g.slug === p.get('group')) ?? groups[0];
-    const cycle =
-      group.cycles.find((c) => c.slug === p.get('cycle')) ??
-      group.cycles.find((c) => c.slug === group.defaultCycle);
-    const corrections = {};
-    if (p.has('group') && !groups.some((g) => g.slug === p.get('group')))
-      corrections.group = p.get('group');
-    if (p.has('cycle') && !group.cycles.some((c) => c.slug === p.get('cycle')))
-      corrections.cycle = p.get('cycle');
-    body = {
-      ...fixture,
-      group: group.slug,
-      groupName: group.name,
-      cycle: cycle?.slug ?? null,
-      cycleLabel: cycle?.label ?? null,
-      data: cycle ? fixture.data : [],
-      recordState: cycle ? 'imported' : 'no-cycle',
-      current_page: Number(p.get('page') ?? 1),
-      corrections,
-      droppedFilters: [...p.keys()].filter(
-        (k) =>
-          ![
-            'group',
-            'cycle',
-            'search',
-            'sort',
-            'order',
-            'onchain',
-            'page',
-            ...group.filters.map((f) => f.key),
-          ].includes(k),
-      ),
-    };
-  } else if (url.pathname === '/actions-proposals/freshness')
-    body = { final: true, stale: false, readAt: '2026-11-19' };
+  const frame = proposalFrameFixtureResponse(url);
+  let body = frame?.body ?? {};
+  if (frame) res.statusCode = frame.status;
   else if (url.pathname === '/auth/session') {
     res.statusCode = 401;
   } else if (url.pathname === '/epochs/latest/parameters')

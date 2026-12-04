@@ -7,7 +7,7 @@ import type {
   CycleProposal,
   ProposalCardContext,
 } from '@/services/requests/getActionsProposals';
-import { renderUi } from '../ui/helpers';
+import { expectNoAxeViolations, renderUi } from '../ui/helpers';
 
 let authenticated = true;
 const hash = 'a'.repeat(56);
@@ -112,12 +112,13 @@ beforeEach(() => {
     ],
   };
 });
-test('loads the authoritative tally only for the matching mechanism and an imported poll', () => {
+test('loads the authoritative tally only for the matching mechanism and an imported poll', async () => {
   const first = renderUi(
     <ConnectedProposalCard proposal={proposal} context={context} />,
   );
   expect(useTally).toHaveBeenLastCalledWith('123');
   expect(screen.getByText('Yes 77%')).toBeVisible();
+  await expectNoAxeViolations(first.container);
   first.unmount();
   renderUi(
     <ConnectedProposalCard

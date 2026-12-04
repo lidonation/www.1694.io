@@ -1,7 +1,9 @@
 import 'cypress-axe';
+import { stubSignedOutProposalReads } from '../../support/proposalStubs';
 
 describe('Group decisions and immutable API results (#385)', () => {
   beforeEach(() => {
+    stubSignedOutProposalReads();
     cy.intercept(
       'GET',
       /\/actions-proposals\/20[1-9]\/poll\/tally$/,

@@ -134,9 +134,11 @@ describe('#370 cycle list API integration', () => {
       { statusCode: 503, body: {} },
     );
     cy.visit('/en/cardano-governance-proposals');
-    cy.contains('Proposal source unavailable', { timeout: 20000 }).should(
-      'be.visible',
-    );
+    cy.get('[role=alert]', { timeout: 20000 })
+      .should('contain', 'Proposals could not be loaded')
+      .and('contain', 'The proposal source is unavailable.');
     cy.get('[data-slot=proposal-cards] article').should('not.exist');
+    cy.contains('No proposals match').should('not.exist');
+    cy.contains('No records yet').should('not.exist');
   });
 });
