@@ -214,12 +214,23 @@ describe.skipIf(!url)(
           .get(`/actions-proposals/records/${encodeURIComponent(row.id)}`)
           .expect(200);
         expect(response.body.record.entity).toEqual(expected);
+        // The named entity's own claim projection updates its status, never the tie.
+        await db.query(
+          "UPDATE entities SET approved_claim_count=1 WHERE id='ent_amaru'",
+        );
+        expect((await records.findOne(row.id))?.entity).toEqual({
+          ...expected,
+          status: 'claimed',
+        });
         await tie('ent_intersect', 'mainnet', source);
         expect((await records.findOne(row.id))?.entity).toBeNull();
       } finally {
         await db.query('DELETE FROM entity_proposals WHERE proposal_id=$1', [
           row.id,
         ]);
+        await db.query(
+          "UPDATE entities SET approved_claim_count=0 WHERE id='ent_amaru'",
+        );
       }
     });
     it('migration replays without duplication and rollback preserves pre-existing list IDs and rows', async () => {

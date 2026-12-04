@@ -1,3 +1,4 @@
+import { ServiceUnavailableException } from '@nestjs/common';
 import { describe, expect, it, vi } from 'vitest';
 import {
   readActionEntity,
@@ -57,6 +58,38 @@ describe('record attribution (#500)', () => {
     };
     await expect(
       readActionEntity(db, 'preview', 'a'.repeat(64) + '#0'),
-    ).rejects.toThrow();
+    ).rejects.toBeInstanceOf(ServiceUnavailableException);
+  });
+  it('queries the proposal tie by network, source and ID, and returns only public logo fields', async () => {
+    const logo = {
+      light: '/images/funding-groups/amaru-0.svg',
+      dark: '/images/funding-groups/amaru-1.svg',
+      icon: null,
+      permission: 'Approved beside the name.',
+    };
+    const db = {
+      query: vi.fn().mockResolvedValue([
+        {
+          entity: {
+            ...entity,
+            logo: {
+              ...logo,
+              sources: ['https://example.org/logo.svg'],
+              fetchedAt: '2026-12-02',
+              lightTreatment: 'Internal note',
+              darkTreatment: 'Internal note',
+            },
+          },
+        },
+      ]),
+    };
+    expect(
+      await readProposalEntity(db, 'preprod', 'group/x/cycle/y', 'p-1'),
+    ).toEqual({ ...entity, logo });
+    expect(db.query).toHaveBeenCalledWith(expect.stringContaining('LIMIT 2'), [
+      'preprod',
+      'group/x/cycle/y',
+      'p-1',
+    ]);
   });
 });
