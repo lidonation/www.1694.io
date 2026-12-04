@@ -1,3 +1,5 @@
+import { NextIntlClientProvider } from 'next-intl';
+import messages from '../../../messages/en.json';
 import {
   act,
   fireEvent,
@@ -325,3 +327,25 @@ for (const theme of ['light', 'dark']) {
     await expectNoAxeViolations(screen.getByRole('dialog'));
   });
 }
+
+test('a late server acknowledgement preserves the successful replacement receipt', async () => {
+  const p = props();
+  const view = renderUi(<PollResponse {...p} />);
+  change();
+  fireEvent.click(screen.getByRole('button', { name: 'Publish change' }));
+  await screen.findByRole('heading', { name: 'Response changed' });
+  view.rerender(
+    <NextIntlClientProvider locale="en" messages={messages}>
+      <PollResponse
+        {...p}
+        eligibility={{
+          ...eligibility,
+          response: { id: '10', vote_result: false },
+        }}
+      />
+    </NextIntlClientProvider>,
+  );
+  expect(screen.getByRole('dialog')).toHaveTextContent(
+    'It replaced your earlier response, Yes.',
+  );
+});

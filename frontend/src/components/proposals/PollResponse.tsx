@@ -99,10 +99,16 @@ export function PollResponse({
   const [observedResponse, setObservedResponse] = useState(responseRevision);
   if (observedResponse !== responseRevision) {
     setObservedResponse(responseRevision);
+    const acknowledgesPublication =
+      published !== null &&
+      e?.response?.vote_result === published &&
+      !e.response.withdrawn;
     setPublished(null);
     setWithdrawn(false);
-    setEarlier(null);
-    setChangedAt(null);
+    if (!acknowledgesPublication) {
+      setEarlier(null);
+      setChangedAt(null);
+    }
   }
   const isClosed = closed || closedObserved || e?.reason === 'poll_closed';
   const verified = !!e?.drepId && !!e.pollId && !!e.network && !isClosed;
@@ -489,15 +495,11 @@ export function PollResponse({
             {displayState === 'review' ? (
               <>
                 <Button
-                  data-agent-confirm={t(
-                    operation === 'change' ? 'changePublish' : 'publishButton',
-                  )}
+                  data-agent-confirm={t(copy.publish)}
                   disabled={!canAct || !choice}
                   onClick={send}
                 >
-                  {t(
-                    operation === 'change' ? 'changePublish' : 'publishButton',
-                  )}
+                  {t(copy.publish)}
                 </Button>
                 <Button variant="text" onClick={close}>
                   {t('back')}
