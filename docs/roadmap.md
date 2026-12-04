@@ -300,3 +300,7 @@ Pulse five-language drafts and local locale checks implemented for review on `re
 ### Voting bodies Analytics UI (#492)
 
 - Four cards, all action types, action-level turnout and committee seats/terms consume #486 through the shared Analytics frame. English strings use the feature fallback; translation review and live-chain/native screen-reader checks remain #483/#484. No deployment.
+
+### Analytics Penpot library (#488)
+
+Native assets and relinking are implemented in [Draft MR !855](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/merge_requests/855): 26 shared variants plus mirror, 125 headers, 15,733 series references, six pixel-identical native comparisons. 665 of those references are translucent band/area fills bound to opaque data styles, which Penpot's colour sync would make solid; they must be unbound in Penpot before merge. Full-file native validation remains blocked; no application code or deployment. See [the authoring contract](specs/ui-ux/488-analytics-library-contract.md).
