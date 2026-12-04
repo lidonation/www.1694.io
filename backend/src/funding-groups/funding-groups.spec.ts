@@ -1,19 +1,20 @@
 import 'reflect-metadata';
 import { describe, it, expect } from 'vitest';
 import { catalogueSchema, cycleSchema } from './funding-groups.schema';
-import catalogue from './data/catalogue.json';
+import catalogue from './data/catalogue-v2.json';
 import deferred from './data/deferred-cycles.json';
 import { FundingGroupsService } from './funding-groups.service';
 import { validateCatalogue } from './funding-groups.seed';
 
 describe('reviewed funding catalogue', () => {
-  it('validates four agreed identities and keeps the previous research names out', () => {
+  it('validates five agreed identities and keeps the previous research names out', () => {
     const parsed = catalogueSchema.parse(catalogue);
     expect(parsed.groups.map((g) => g.slug)).toEqual([
       'intersect',
       'amaru',
       'cardano-builder-dao',
       'alphagrowth',
+      'pragma',
     ]);
     const amaru = parsed.groups[1];
     expect(amaru).toMatchObject({

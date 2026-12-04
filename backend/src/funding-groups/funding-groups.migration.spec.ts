@@ -3,6 +3,8 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import catalogue from './data/catalogue.json';
+import current from './data/catalogue-v2.json';
+import { historicalCatalogueSchema } from './funding-groups.schema';
 import {
   validateCatalogue,
   writeFundingCatalogue,
@@ -20,9 +22,47 @@ describe('initial funding migration inputs', () => {
   });
 
   it('stores the catalogue exactly as validated, so the raw migration load matches a seed import', () => {
-    expect(validateCatalogue(catalogue)).toEqual(catalogue);
+    expect(historicalCatalogueSchema.parse(catalogue)).toEqual(catalogue);
   });
 
+  it('keeps the forward migration catalogue frozen', () => {
+    const bytes = readFileSync(resolve(__dirname, 'data/catalogue-v2.json'));
+    expect(createHash('sha256').update(bytes).digest('hex')).toBe(
+      '19dcc3ee98efa952946467a49e350ea2d07ffde2a6ff10adf0e159096e5aff31',
+    );
+  });
+  it('current catalogue round-trips exactly, with independent PRAGMA and unverified Amaru roles', () => {
+    const parsed = validateCatalogue(current);
+    expect(parsed).toEqual(current);
+    const pragma = parsed.groups.find((g) => g.slug === 'pragma');
+    expect(pragma).toMatchObject({
+      fundingModel: 'not-applicable',
+      reportedFigures: [],
+      mechanism: null,
+      fundingRoles: {
+        recipient: { status: 'none' },
+        administrator: { status: 'none' },
+      },
+    });
+    expect(parsed.cycles.some((c) => c.groupSlug === 'pragma')).toBe(false);
+    expect(
+      parsed.groups.find((g) => g.slug === 'amaru')?.fundingRoles,
+    ).toMatchObject({
+      recipient: { status: 'unresolved' },
+      administrator: { status: 'unresolved' },
+    });
+    expect(pragma?.sources.map((source) => source.key)).toEqual([
+      'pragma_site',
+      'spec15',
+    ]);
+    expect(
+      pragma?.evidence.every((e) => !e.sources.includes('amaru_treasury')),
+    ).toBe(true);
+    expect(pragma?.relationships[0]).toMatchObject({
+      type: 'related-project',
+      groupSlug: 'amaru',
+    });
+  });
   it('migration does not depend on the evolving seed helper or runtime schema', () => {
     const source = readFileSync(
       resolve(__dirname, '../migrations/1796175000000-FundingGroups.ts'),
@@ -37,7 +77,7 @@ describe('writeFundingCatalogue', () => {
     const query = vi
       .fn<(sql: string, params?: unknown[]) => Promise<unknown[]>>()
       .mockResolvedValue([]);
-    const data = validateCatalogue(catalogue);
+    const data = validateCatalogue(current);
     await writeFundingCatalogue(
       { query } as unknown as Parameters<typeof writeFundingCatalogue>[0],
       data,

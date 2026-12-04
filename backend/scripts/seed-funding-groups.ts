@@ -13,7 +13,7 @@ async function main() {
   const check = args.includes('--check');
   const file =
     args.find((a) => a !== '--check') ??
-    resolve(__dirname, '../src/funding-groups/data/catalogue.json');
+    resolve(__dirname, '../src/funding-groups/data/catalogue-v2.json');
   const data = validateCatalogue(JSON.parse(readFileSync(file, 'utf8')));
   if (check) {
     console.log(
