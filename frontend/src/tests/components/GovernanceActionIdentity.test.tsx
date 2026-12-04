@@ -102,10 +102,9 @@ for (const state of ['match', 'mismatch', 'unreachable'] as const)
         expect(screen.getByRole('button', { name: 'Try again' })).toBeVisible();
         expect(screen.queryByText(r.anchor.abstract)).toBeNull();
       } else {
-        expect(screen.getByText(r.anchor.abstract)).toHaveAttribute(
-          'translate',
-          'no',
-        );
+        expect(
+          screen.getByText(r.anchor.abstract).closest('[translate="no"]'),
+        ).toHaveAttribute('translate', 'no');
         expect(container.querySelector('script')).toBeNull();
       }
       if (state === 'mismatch')
@@ -145,18 +144,16 @@ test('unsafe anchor schemes are visible as identity but never executable links',
   r.anchor.url = 'javascript:alert(1)';
   show(r);
   expect(screen.getByText(r.anchor.url)).toBeVisible();
-  expect(screen.queryByRole('link', { name: /Read the full text/ })).toBeNull();
+  expect(screen.queryByRole('link', { name: /Read on ipfs/ })).toBeNull();
 });
 
-test('IPFS anchors use the configured gateway and retain their original copied address', () => {
+test('IPFS anchors use our public gateway and retain their original copied address', () => {
   const r = record();
   r.anchor.url = 'ipfs://bafy-public/anchor.json';
   show(r);
-  expect(
-    screen.getByRole('link', { name: /Read the full text/ }),
-  ).toHaveAttribute(
+  expect(screen.getByRole('link', { name: /Read on ipfs/ })).toHaveAttribute(
     'href',
-    'https://gateway.example/ipfs/bafy-public/anchor.json',
+    'https://ipfs.2lovelaces.com/cid/bafy-public/anchor.json',
   );
   expect(screen.getByText(r.anchor.url)).toBeVisible();
 });

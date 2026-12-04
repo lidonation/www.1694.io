@@ -101,7 +101,9 @@
           "abstract": "日本語の公開概要 — Public abstract retained exactly as published.",
           "url": "ipfs://bafy-public/anchor.json",
           "hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-          "state": "match"
+          "state": "match",
+          "motivation": "Published motivation.\n\nLast motivation paragraph.",
+          "rationale": "**Important Notes:**\n\nPublished rationale.\n\nLast rationale paragraph."
         },
         "lifecycle": {
           "submission": {
@@ -376,7 +378,9 @@
           "abstract": "日本語の公開概要 — Public abstract retained exactly as published.",
           "url": "ipfs://bafy-public/anchor.json",
           "hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-          "state": "mismatch"
+          "state": "mismatch",
+          "motivation": "Published motivation.\n\nLast motivation paragraph.",
+          "rationale": "**Important Notes:**\n\nPublished rationale.\n\nLast rationale paragraph."
         },
         "lifecycle": {
           "submission": {
@@ -601,7 +605,9 @@
           "abstract": "日本語の公開概要 — Public abstract retained exactly as published.",
           "url": "ipfs://bafy-public/anchor.json",
           "hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-          "state": "unreachable"
+          "state": "unreachable",
+          "motivation": "Published motivation.\n\nLast motivation paragraph.",
+          "rationale": "**Important Notes:**\n\nPublished rationale.\n\nLast rationale paragraph."
         },
         "lifecycle": {
           "submission": {
@@ -811,7 +817,9 @@
           "abstract": "日本語の公開概要 — Public abstract retained exactly as published.",
           "url": "ipfs://bafy-public/anchor.json",
           "hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-          "state": "match"
+          "state": "match",
+          "motivation": "Published motivation.\n\nLast motivation paragraph.",
+          "rationale": "**Important Notes:**\n\nPublished rationale.\n\nLast rationale paragraph."
         },
         "lifecycle": {
           "submission": {
@@ -1064,7 +1072,9 @@
           "abstract": "日本語の公開概要 — Public abstract retained exactly as published.",
           "url": "ipfs://bafy-public/anchor.json",
           "hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-          "state": "match"
+          "state": "match",
+          "motivation": "Published motivation.\n\nLast motivation paragraph.",
+          "rationale": "**Important Notes:**\n\nPublished rationale.\n\nLast rationale paragraph."
         },
         "lifecycle": {
           "submission": {
@@ -1274,7 +1284,9 @@
           "abstract": "日本語の公開概要 — Public abstract retained exactly as published.",
           "url": "ipfs://bafy-public/anchor.json",
           "hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-          "state": "match"
+          "state": "match",
+          "motivation": "Published motivation.\n\nLast motivation paragraph.",
+          "rationale": "**Important Notes:**\n\nPublished rationale.\n\nLast rationale paragraph."
         },
         "lifecycle": {
           "submission": {

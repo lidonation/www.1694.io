@@ -28,19 +28,25 @@ describe('governance action record cards (#420)', () => {
           if (c.name === 'unreachable') {
             cy.get('main h1').should('have.text', 'Title unavailable');
             cy.contains('button', 'Try again').should('be.visible');
-            cy.contains('a', 'Open the anchor file').should(
+            cy.contains('a', 'Read on ipfs').should(
               'have.attr',
               'href',
-              'https://ipfs.io/ipfs/bafy-public/anchor.json',
+              'https://ipfs.2lovelaces.com/cid/bafy-public/anchor.json',
             );
             cy.contains('h2', 'Status').should('be.visible');
             cy.contains('h2', 'Votes').should('be.visible');
           } else {
-            cy.contains(c.record.anchor.abstract).should(
-              'have.attr',
-              'translate',
-              'no',
-            );
+            cy.contains(c.record.anchor.abstract)
+              .closest('[translate="no"]')
+              .should('have.attr', 'translate', 'no');
+            cy.contains('h3', 'Motivation').should('be.visible');
+            cy.contains('h3', 'Rationale').should('be.visible');
+            cy.contains('Last motivation paragraph.').should('be.visible');
+            cy.contains('Last rationale paragraph.').should('be.visible');
+            cy.contains('strong', 'Important Notes:').should('be.visible');
+            cy.get(
+              '[data-user-content] script, [data-user-content] iframe',
+            ).should('not.exist');
             if (c.name === 'mismatch')
               cy.get('[role="alert"]').should(
                 'contain',
