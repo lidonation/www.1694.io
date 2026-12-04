@@ -877,3 +877,7 @@ Passing tests and draft translations are not approval or a deployment.
 ### Pulse small-delegation bundles (#550)
 
 `CHROME_BIN=/path/to/chrome pnpm test:pulse-delegations-browser` runs native keyboard and 375/1280 px fixture journeys. `pnpm test:pulse-browser` includes the feed, filters and bundles. Member pages load on opening and retain the canonical DRep filter. An open list is frozen across live summary updates and refreshes on reopening. See [the implementation contract](../docs/implementation/550-pulse-small-delegations.md) for verification and remaining acceptance.
+
+### Pulse build acceptance (#553)
+
+`pnpm test:pulse-acceptance` runs the fixture acceptance journeys (whole-page axe states, twenty-page return, Pause and outage recovery) against the disposable Pulse API; CI also runs that spec. `PULSE_BASE_URL=… PULSE_API_URL=… PULSE_NETWORK=preview|mainnet pnpm test:pulse-live` is a separate, opt-in, read-only check of a deployed build and never runs in CI. See [the acceptance ledger](../docs/implementation/553-pulse-acceptance.md).

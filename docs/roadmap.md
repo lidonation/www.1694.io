@@ -306,3 +306,7 @@ Pulse five-language drafts and local locale checks implemented for review on `re
 ### Analytics Penpot library (#488)
 
 Native assets and relinking are implemented in [Draft MR !855](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/merge_requests/855): 26 shared variants plus mirror, 125 headers, 15,733 series references, six pixel-identical native comparisons. 665 of those references are translucent band/area fills bound to opaque data styles, which Penpot's colour sync would make solid; they must be unbound in Penpot before merge. Full-file native validation remains blocked; no application code or deployment. See [the authoring contract](specs/ui-ux/488-analytics-library-contract.md).
+
+### Pulse build acceptance (#553)
+
+Verification in progress, not accepted. [The acceptance ledger](implementation/553-pulse-acceptance.md) separates 11 passing fixture journeys from read-only live results: Preview epoch identity and no-script shared positions fail; paused polling also continues in a foreground browser. Mainnet Pulse returns 404. Safari, real assistive technology, db-sync, epoch-boundary/arrival timing, exact-board comparison and physical-phone performance remain open. No deployment or behavior change.

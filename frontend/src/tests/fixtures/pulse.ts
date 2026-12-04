@@ -1,5 +1,8 @@
 import type { ActivityItem, ActivityPage } from '../../../types/activity';
 export const PULSE_FIXTURE_LENGTH = 600;
+/** Current epoch of the fixture; each earlier epoch holds a fixed entry count. */
+export const PULSE_FIXTURE_EPOCH = 594;
+export const PULSE_FIXTURE_EPOCH_SIZE = 60;
 export const pulseFixtureCursor = (index: number) =>
   Buffer.from(
     JSON.stringify({
@@ -30,7 +33,7 @@ export function pulseFixtureItem(index: number): ActivityItem {
     timestamp: new Date(
       Date.UTC(2026, 11, 3, 12) - index * 3600000,
     ).toISOString(),
-    epoch: 594 - Math.floor(index / 60),
+    epoch: PULSE_FIXTURE_EPOCH - Math.floor(index / PULSE_FIXTURE_EPOCH_SIZE),
     drep: {
       id: 'drep1alice',
       name:
@@ -64,12 +67,13 @@ export function pulseFixturePage(
     (epoch) => ({
       epoch,
       start: new Date(
-        Date.UTC(2026, 10, 30) - (594 - epoch) * 432000000,
+        Date.UTC(2026, 10, 30) - (PULSE_FIXTURE_EPOCH - epoch) * 432000000,
       ).toISOString(),
       end: new Date(
-        Date.UTC(2026, 11, 5) - (594 - epoch) * 432000000,
+        Date.UTC(2026, 11, 5) - (PULSE_FIXTURE_EPOCH - epoch) * 432000000,
       ).toISOString(),
-      count: 60 + (epoch === 594 ? live : 0),
+      count:
+        PULSE_FIXTURE_EPOCH_SIZE + (epoch === PULSE_FIXTURE_EPOCH ? live : 0),
     }),
   );
   return {
@@ -81,12 +85,12 @@ export function pulseFixturePage(
     count: items.length,
     updatedGroups: [],
     epochs,
-    chainEpoch: 594,
+    chainEpoch: PULSE_FIXTURE_EPOCH,
     relocated: false,
   };
 }
 
-export const pulseFixtureFigures = (epoch = 594, live = 0) => ({
+export const pulseFixtureFigures = (epoch = PULSE_FIXTURE_EPOCH, live = 0) => ({
   epoch,
   sourceUpdatedAt: '2026-12-03T12:00:00Z',
   votes: { total: 12 + live, yes: 8 + live, no: 2, abstain: 2 },
