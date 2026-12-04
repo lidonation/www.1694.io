@@ -5,12 +5,14 @@ import { AnalyticsController } from './analytics.controller';
 import { AnalyticsService } from './analytics.service';
 import { VotingBodiesAnalyticsService } from './voting-bodies-analytics.service';
 import { DRepAnalyticsService } from './drep-analytics.service';
+import { DelegationAnalyticsService } from './delegation-analytics.service';
 
 @Module({
   imports: [BlockfrostModule],
   controllers: [AnalyticsController],
   providers: [
     AnalyticsService,
+    DelegationAnalyticsService,
     DRepAnalyticsService,
     GovernanceActionAnalyticsService,
     VotingBodiesAnalyticsService,

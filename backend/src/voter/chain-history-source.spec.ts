@@ -5,6 +5,7 @@ import {
   ChainHistorySource,
   HISTORY_PAGE_SQL,
   HISTORY_TIP_SQL,
+  MAX_SOURCE_BUDGET_MS,
 } from './chain-history-source';
 const target = 'a'.repeat(56);
 const row = (index: number) => ({
@@ -127,5 +128,25 @@ describe('db-sync certificate source', () => {
       query.mock.calls.filter(([sql]) => sql === HISTORY_PAGE_SQL),
     ).toHaveLength(21);
     expect(runner.commitTransaction).not.toHaveBeenCalled();
+  });
+  it('lets a background reader take a larger, capped budget and keeps 5s for requests', async () => {
+    const { source, query, runner } = fixture();
+    const timeouts = () =>
+      query.mock.calls
+        .map(([sql]) => sql)
+        .filter((sql) => sql.startsWith('SET LOCAL statement_timeout'))
+        .map((sql) => Number(sql.split('= ')[1]));
+    await source.readSnapshot(async (read) => read('SELECT 1'));
+    expect(Math.max(...timeouts())).toBeLessThanOrEqual(5000);
+    query.mockClear();
+    await source.readSnapshot(async (read) => read('SELECT 1'), 30_000);
+    expect(Math.max(...timeouts())).toBeGreaterThan(5000);
+    expect(Math.max(...timeouts())).toBeLessThanOrEqual(30_000);
+    runner.connect.mockClear();
+    for (const budget of [0, 1.5, MAX_SOURCE_BUDGET_MS + 1])
+      await expect(
+        source.readSnapshot(async () => null, budget),
+      ).rejects.toThrow('Invalid history source budget');
+    expect(runner.connect).not.toHaveBeenCalled();
   });
 });

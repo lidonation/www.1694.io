@@ -7,6 +7,7 @@ import {
   type AnalyticsPeriodQuery,
 } from './analytics.schemas';
 import { AnalyticsService } from './analytics.service';
+import { DelegationAnalyticsService } from './delegation-analytics.service';
 import { DRepAnalyticsService } from './drep-analytics.service';
 import { GovernanceActionAnalyticsService } from './governance-action-analytics.service';
 import { VotingBodiesAnalyticsService } from './voting-bodies-analytics.service';
@@ -22,7 +23,18 @@ export class AnalyticsController {
     @Inject(AnalyticsService) private readonly analytics: AnalyticsService,
     @Inject(VotingBodiesAnalyticsService)
     private readonly votingBodiesAnalytics: VotingBodiesAnalyticsService,
+    @Inject(DelegationAnalyticsService)
+    private readonly delegationAnalytics: DelegationAnalyticsService,
   ) {}
+
+  @Get('delegation')
+  @Header('Cache-Control', 'public, max-age=60')
+  delegation(
+    @Query(new ZodValidationPipe(analyticsPeriodQuerySchema))
+    query: AnalyticsPeriodQuery,
+  ) {
+    return this.delegationAnalytics.getDelegation(query.from, query.to);
+  }
 
   @Get('dreps')
   dreps(

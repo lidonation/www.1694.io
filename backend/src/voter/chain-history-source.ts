@@ -8,6 +8,8 @@ import type { ChainHistory, ChainCertificate } from './chain-history.types';
 export const HISTORY_PAGE_SIZE = 500;
 export const HISTORY_MAX_CERTIFICATES = 10_000;
 const SOURCE_BUDGET_MS = 5000;
+/** Upper bound for background readers that pass a larger per-snapshot budget. */
+export const MAX_SOURCE_BUDGET_MS = 60_000;
 const uint = z.string().regex(/^\d+$/);
 const hash = z.string().regex(/^[a-f0-9]{64}$/);
 const tipSchema = z.object({
@@ -121,9 +123,21 @@ export class ChainHistorySource implements OnModuleDestroy {
     }
     return this.db;
   }
+  /**
+   * Request paths keep the default 5s budget. Background jobs may pass a larger
+   * budget, capped at MAX_SOURCE_BUDGET_MS, because they hold one of the two
+   * pooled connections for that long.
+   */
   async readSnapshot<T>(
     read: (query: SnapshotQuery, tip: z.infer<typeof tipSchema>) => Promise<T>,
+    budgetMs = SOURCE_BUDGET_MS,
   ): Promise<T> {
+    if (
+      !Number.isSafeInteger(budgetMs) ||
+      budgetMs <= 0 ||
+      budgetMs > MAX_SOURCE_BUDGET_MS
+    )
+      throw new Error('Invalid history source budget');
     const network = this.network();
     if (!network) throw new Error('History source is not configured');
     const runner = (await this.connection()).createQueryRunner();
@@ -131,7 +145,7 @@ export class ChainHistorySource implements OnModuleDestroy {
       await runner.connect();
       await runner.startTransaction('REPEATABLE READ');
       await runner.query('SET TRANSACTION READ ONLY');
-      const deadline = Date.now() + SOURCE_BUDGET_MS;
+      const deadline = Date.now() + budgetMs;
       const query: SnapshotQuery = async <Row>(
         sql: string,
         params: unknown[] = [],
@@ -139,7 +153,7 @@ export class ChainHistorySource implements OnModuleDestroy {
         const remaining = deadline - Date.now();
         if (remaining <= 0) throw new Error('History source timeout');
         await runner.query(
-          `SET LOCAL statement_timeout = ${Math.min(remaining, SOURCE_BUDGET_MS)}`,
+          `SET LOCAL statement_timeout = ${Math.min(remaining, budgetMs)}`,
         );
         return runner.query(sql, params) as Promise<Row[]>;
       };

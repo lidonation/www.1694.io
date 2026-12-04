@@ -14,6 +14,7 @@ describe('recurring scheduler compatibility', () => {
       Queues.TIMELINE_WATCHER,
       Queues.BUDGET_SNAPSHOTS,
       Queues.TREASURY_HISTORY,
+      Queues.DELEGATION_STAKE_HISTORY,
     ];
     const mocks = queues.map(() => ({
       add: vi.fn(),
@@ -63,6 +64,12 @@ describe('recurring scheduler compatibility', () => {
       'treasury-history-recurring',
       '*/15 * * * *',
       'treasury-history-job',
+      {},
+    ]);
+    expected.push([
+      'delegation-stake-history-recurring',
+      '7,22,37,52 * * * *',
+      'delegation-stake-history-job',
       {},
     ]);
     mocks.forEach((queue, index) => {

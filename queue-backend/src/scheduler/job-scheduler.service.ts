@@ -23,6 +23,8 @@ export class JobSchedulerService implements OnModuleInit {
     private timelineWatcherQueue: Queue,
     @InjectQueue(Queues.TREASURY_HISTORY)
     private treasuryHistoryQueue: Queue,
+    @InjectQueue(Queues.DELEGATION_STAKE_HISTORY)
+    private delegationStakeHistoryQueue: Queue,
   ) {}
 
   async onModuleInit() {
@@ -39,6 +41,7 @@ export class JobSchedulerService implements OnModuleInit {
         [Queues.DREP_VOTES_SYNC]: this.drepVotesSyncQueue,
         [Queues.TIMELINE_WATCHER]: this.timelineWatcherQueue,
         [Queues.TREASURY_HISTORY]: this.treasuryHistoryQueue,
+        [Queues.DELEGATION_STAKE_HISTORY]: this.delegationStakeHistoryQueue,
       };
       for (const job of schedules) {
         const queue = queues[job.queue];

@@ -19,6 +19,7 @@ import { GovernanceActionAnalyticsService } from './governance-action-analytics.
 import { AnalyticsController } from './analytics.controller';
 import { VotingBodiesAnalyticsService } from './voting-bodies-analytics.service';
 import { AnalyticsService } from './analytics.service';
+import { DelegationAnalyticsService } from './delegation-analytics.service';
 
 const url =
   process.env.METRICS_TEST_DATABASE_URL ?? process.env.QUOTA_TEST_DB_URL;
@@ -92,6 +93,7 @@ describe.skipIf(!url)('DRep analytics with PostgreSQL', () => {
       {} as GovernanceActionAnalyticsService,
       {} as AnalyticsService,
       {} as VotingBodiesAnalyticsService,
+      {} as DelegationAnalyticsService,
     );
     directory = new MiscellaneousService(
       local,
@@ -109,6 +111,7 @@ describe.skipIf(!url)('DRep analytics with PostgreSQL', () => {
     const module = await Test.createTestingModule({
       controllers: [AnalyticsController, MiscellaneousController],
       providers: [
+        { provide: DelegationAnalyticsService, useValue: {} },
         { provide: GovernanceActionAnalyticsService, useValue: {} },
         { provide: VotingBodiesAnalyticsService, useValue: {} },
         { provide: DRepAnalyticsService, useValue: analytics },

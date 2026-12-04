@@ -11,13 +11,15 @@ describe.skipIf(!url)('DRep analytics epoch writer (PostgreSQL)', () => {
     const runner = db.createQueryRunner();
     try {
       await runner.query(`CREATE TEMP TABLE dreps (active boolean, retired boolean);
-        CREATE TEMP TABLE drep_delegators (stake_address text);
+        CREATE TEMP TABLE drep_delegators (stake_address text,drep_id text,amount_lovelace bigint);
         CREATE TEMP TABLE drep_analytics_epoch (
           epoch_no integer PRIMARY KEY, registered_dreps integer, active_dreps integer,
           counts_observed_at timestamptz, delegating_addresses integer,
           delegators_observed_at timestamptz);
         INSERT INTO dreps VALUES (true, false), (true, true), (false, false);
-        INSERT INTO drep_delegators VALUES ('a'), ('a'), ('b');`);
+        CREATE TEMP TABLE delegation_size_bands (id text,ordinal int,lower_lovelace bigint,upper_lovelace bigint);
+        CREATE TEMP TABLE delegation_size_epochs (epoch_no int PRIMARY KEY,observed_at timestamptz,bands jsonb);
+        INSERT INTO drep_delegators(stake_address) VALUES ('a'), ('a'), ('b');`);
       await runner.query(RECORD_DREP_EPOCH_SQL, [100, false]);
       expect(
         await runner.query(
@@ -26,7 +28,9 @@ describe.skipIf(!url)('DRep analytics epoch writer (PostgreSQL)', () => {
       ).toEqual([{ delegating_addresses: null }]);
       await runner.query('INSERT INTO dreps VALUES (true, false)');
       await runner.query(RECORD_DREP_EPOCH_SQL, [100, true]);
-      await runner.query("INSERT INTO drep_delegators VALUES ('c')");
+      await runner.query(
+        "INSERT INTO drep_delegators(stake_address) VALUES ('c')",
+      );
       await runner.query(RECORD_DREP_EPOCH_SQL, [100, true]);
       expect(
         await runner.query(`SELECT epoch_no, registered_dreps, active_dreps, delegating_addresses

@@ -7,6 +7,7 @@ import { Queues } from '../queue.types';
   imports: [
     BullModule.registerQueue({ name: Queues.BUDGET_SNAPSHOTS }),
     BullModule.registerQueue({ name: Queues.TREASURY_HISTORY }),
+    BullModule.registerQueue({ name: Queues.DELEGATION_STAKE_HISTORY }),
     BullModule.registerQueue({
       name: Queues.STAKE_SYNC,
     }),

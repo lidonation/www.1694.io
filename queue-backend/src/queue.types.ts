@@ -10,6 +10,7 @@ export enum Queues {
   PROPOSALS_SYNC = 'proposals-sync',
   TIMELINE_WATCHER = 'timeline-watcher',
   TREASURY_HISTORY = 'treasury-history',
+  DELEGATION_STAKE_HISTORY = 'delegation-stake-history',
 }
 
 export enum JobTypes {
