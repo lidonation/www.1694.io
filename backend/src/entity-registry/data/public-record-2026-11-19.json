@@ -1,0 +1,802 @@
+{
+  "version": "entities-2026-11-19-v1",
+  "entities": [
+    {
+      "id": "ent_intersect",
+      "slug": "intersect",
+      "kind": "member_based_organisation",
+      "details": [
+        {
+          "field": "name",
+          "value": "Intersect",
+          "source": "public_record",
+          "recordedOn": "2026-12-02",
+          "evidence": "docs/specs/ui-ux/17-entities.md sections 15.2 and 20; funding-groups/data/research-2026-11-19.json groups[0]"
+        },
+        {
+          "field": "description",
+          "value": "Member-based organisation facilitating the Cardano budget process. 1694.io shows the record and does not run the process.",
+          "source": "public_record",
+          "recordedOn": "2026-12-02",
+          "evidence": "funding-groups/data/catalogue.json groups[0].description"
+        },
+        {
+          "field": "website",
+          "value": "https://intersectmbo.org/",
+          "source": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "docs/specs/ui-ux/17-entities.md sections 15.2 and 20; funding-groups/data/research-2026-11-19.json groups[0].website"
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/intersect-0.png",
+            "dark": "/images/funding-groups/intersect-1.png",
+            "icon": null,
+            "sources": [
+              "https://intersectmbo.org/wp-content/uploads/2026/01/Logo.png",
+              "https://intersectmbo.org/wp-content/uploads/2026/01/Logo-1.png"
+            ],
+            "fetchedAt": "2026-12-02",
+            "permission": "Darlington approved official unaltered logo beside the group name; spec09 decisions 7, 24, 26 and 40. No broader trademark licence asserted.",
+            "lightTreatment": "Official light version on light tile",
+            "darkTreatment": "Official dark version on dark tile"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-02",
+          "evidence": "funding-groups/data/catalogue.json groups[0].logo; spec09 decisions 7,24,26,40"
+        }
+      ],
+      "actions": [
+        {
+          "network": "mainnet",
+          "actionRef": "03f671791fd97011f30e4d6b76c9a91f4f6bcfb60ee37e5399b9545bb3f2757a#0",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[2].proposals[1].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "0f75dd11be0b7a6cb4b305a175b17cf4b60cd307c052fccabf9f572950e70583#0",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[2].proposals[21].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "17e43ffe4b2e0df1787d54f21ac66643c74abb131a326272fceecbdbbdd0d3fc#0",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[2].proposals[19].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "2c7f900b7ff68f317a7b0e42231d4aed36227660baf2ee9a4be7e880eb977313#0",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[0].proposals[38].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "35b44189eb4795d5775122da52a3a115753f83fd662dd1ff205ea633fc99b34e#0",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[2].proposals[22].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "3cf29192a0ee1a77985054072edcdb566ac14707730637c4635d8fb6813cb4c9#0",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[0].proposals[37].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "3f0ff0d848cab1036621f92732fef5ea1cb6466305889777ee95496933dfd1e4#0",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[2].proposals[12].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "3f4b022c9913d52f9f39a8c82a1b9ebe5143fb745f3531f9366c7268bf9b9ce4#0",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[2].proposals[18].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "418df5986f50547ec4a709f1a5bce6b850753ad6614c873386b7c953fee84a9f#0",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[2].proposals[25].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "4f6e5df9a6e14bd49e406e2bbb0d108b3be2be64b9569b930053a0c1eebe0d47#0",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[2].proposals[20].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "5439b6141625436ccf600f910bb0b3301b6288933a2cdf7939758848ae8b9997#0",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[2].proposals[24].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "5ad10ad39f49a0f93ac91e70482f114fdbcbc05b20ac774dbe23a82efbcb820a#0",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[2].proposals[15].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "73e171a4c0730b4b59ecae271ab89f12a9d56360b02920e1f95107dbdc1d6762#0",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[2].proposals[3].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "73e171a4c0730b4b59ecae271ab89f12a9d56360b02920e1f95107dbdc1d6762#1",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[2].proposals[4].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "73e171a4c0730b4b59ecae271ab89f12a9d56360b02920e1f95107dbdc1d6762#2",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[2].proposals[5].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "73e171a4c0730b4b59ecae271ab89f12a9d56360b02920e1f95107dbdc1d6762#3",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[2].proposals[6].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "73e171a4c0730b4b59ecae271ab89f12a9d56360b02920e1f95107dbdc1d6762#4",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[2].proposals[7].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "73e171a4c0730b4b59ecae271ab89f12a9d56360b02920e1f95107dbdc1d6762#5",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[2].proposals[8].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "73e171a4c0730b4b59ecae271ab89f12a9d56360b02920e1f95107dbdc1d6762#6",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[2].proposals[9].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "73e171a4c0730b4b59ecae271ab89f12a9d56360b02920e1f95107dbdc1d6762#7",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[2].proposals[10].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "73e171a4c0730b4b59ecae271ab89f12a9d56360b02920e1f95107dbdc1d6762#8",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[2].proposals[11].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#0",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[0].proposals[0].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#1",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[0].proposals[1].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#10",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[0].proposals[10].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#11",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[0].proposals[11].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#12",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[0].proposals[12].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#13",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[0].proposals[13].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#14",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[0].proposals[14].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#15",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[0].proposals[15].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#16",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[0].proposals[16].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#17",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[0].proposals[17].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#18",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[0].proposals[18].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#19",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[0].proposals[19].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#2",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[0].proposals[2].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#20",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[0].proposals[20].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#21",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[0].proposals[21].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#22",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[0].proposals[22].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#23",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[0].proposals[23].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#24",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[0].proposals[24].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#25",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[0].proposals[25].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#26",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[0].proposals[26].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#27",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[0].proposals[27].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#28",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[0].proposals[28].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#29",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[0].proposals[29].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#3",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[0].proposals[3].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#30",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[0].proposals[30].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#31",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[0].proposals[31].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#32",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[0].proposals[32].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#33",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[0].proposals[33].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#34",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[0].proposals[34].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#35",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[0].proposals[35].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#36",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[0].proposals[36].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#4",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[0].proposals[4].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#5",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[0].proposals[5].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#6",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[0].proposals[6].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#7",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[0].proposals[7].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#8",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[0].proposals[8].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#9",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[0].proposals[9].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "aaa6d9ccb72639c77db46b73bec2eaff9e5fcdfa04909cf1a0f7855a4d31485a#0",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[2].proposals[17].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "af15a6627176f13be28100d7aa96a40f103f63c98e553869e38ab135ff4292cd#0",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[2].proposals[14].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#0",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[1].proposals[0].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#1",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[1].proposals[1].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#10",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[1].proposals[10].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#2",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[1].proposals[2].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#3",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[1].proposals[3].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#4",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[1].proposals[4].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#5",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[1].proposals[5].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#6",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[1].proposals[6].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#7",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[1].proposals[7].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#8",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[1].proposals[8].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#9",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[1].proposals[9].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "b4b48b8b822bb0039d312795821339b3719dfc0f682d51064dae716a7610e102#0",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[2].proposals[13].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "c05eed09c8706453c97c88d403c4ff43b7786a552fe8711aa07d3e6529ffd8ba#0",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[2].proposals[16].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "d2db60c5307cb517c735e2d0138d2b6f10fc5b221d610fa187719bdc82af9a03#0",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[2].proposals[0].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "d8de068952df50c862fa1bce9b8180d3387976cbae0fb2c3d9ef84f0faaf64d6#0",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[2].proposals[23].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "e14de8d9dc4f4ddf3fe9250a8a926e20f10e99b86bd0610b77d7a054981591ee#0",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[0].budget_info_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "e9693ed6b6465b2b46daaf641486a12b4b2946081634b5967b9d98897b0598fa#0",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[1].framework_info_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "f8393f1ff814d3d52336a97712361fed933d9ef9e8d0909e1d31536a549fd22f#0",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[0].cycles[2].proposals[2].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        }
+      ],
+      "proposals": [],
+      "groups": ["intersect"],
+      "dreps": []
+    },
+    {
+      "id": "ent_amaru",
+      "slug": "amaru",
+      "kind": "open_source_project",
+      "details": [
+        {
+          "field": "name",
+          "value": "Amaru",
+          "source": "public_record",
+          "recordedOn": "2026-12-02",
+          "evidence": "docs/specs/ui-ux/17-entities.md sections 15.2 and 20; funding-groups/data/research-2026-11-19.json groups[1]"
+        },
+        {
+          "field": "description",
+          "value": "Amaru is an open-source Cardano node written in Rust. The Amaru maintainer committee submits its treasury actions and administers the funds: each year’s budget goes on chain as its own treasury withdrawal. 1694.io shows the record and does not run the process.",
+          "source": "public_record",
+          "recordedOn": "2026-12-02",
+          "evidence": "funding-groups/data/catalogue.json groups[1].description"
+        },
+        {
+          "field": "website",
+          "value": "https://amaru.global/treasury/",
+          "source": "public_record",
+          "recordedOn": "2026-12-02",
+          "evidence": "funding-groups/data/catalogue.json groups[1].mechanism.recordedAt[0]; spec09 Amaru identity decision"
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/amaru-0.svg",
+            "dark": "/images/funding-groups/amaru-1.svg",
+            "icon": "/images/funding-groups/amaru-2.svg",
+            "sources": [
+              "https://amaru.global/_astro/logo-light.C5lipD4m.svg",
+              "https://amaru.global/_astro/logo-dark.De0RyNtz.svg",
+              "https://amaru.global/layout/logo-icon.svg"
+            ],
+            "fetchedAt": "2026-12-02",
+            "permission": "Darlington approved official unaltered logo beside the group name; spec09 decisions 7, 24, 26 and 40. No broader trademark licence asserted.",
+            "lightTreatment": "Official light version on light tile",
+            "darkTreatment": "Official dark version on dark tile"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-02",
+          "evidence": "funding-groups/data/catalogue.json groups[1].logo; spec09 decisions 7,24,26,40"
+        }
+      ],
+      "actions": [
+        {
+          "network": "mainnet",
+          "actionRef": "2f2fc2539dde550d3c83bea67c11b03861407976bbe8d07c5b0e124aa8a12baa#0",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[1].cycles[1].proposals[0].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "60ed6ab43c840ff888a8af30a1ed27b41e9f4a91a89822b2b63d1bfc52aeec45#0",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[1].cycles[0].proposals[0].governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "bd488931f792651fefa9c6fda185a2c6cec83245b51d994e33090ce36e29cc26#0",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[1].cycles[0].budget_info_action; source: https://api.koios.rest/api/v1/proposal_list"
+        }
+      ],
+      "proposals": [],
+      "groups": ["amaru"],
+      "dreps": []
+    },
+    {
+      "id": "ent_cardano_builder_dao",
+      "slug": "cardano-builder-dao",
+      "kind": "dao",
+      "details": [
+        {
+          "field": "name",
+          "value": "Cardano Builder DAO",
+          "source": "public_record",
+          "recordedOn": "2026-12-02",
+          "evidence": "docs/specs/ui-ux/17-entities.md sections 15.2 and 20; funding-groups/data/research-2026-11-19.json groups[2]"
+        },
+        {
+          "field": "description",
+          "value": "A member DAO that funds member projects through semi-annual funding polls. 1694.io shows the record and does not run the process.",
+          "source": "public_record",
+          "recordedOn": "2026-12-02",
+          "evidence": "funding-groups/data/catalogue.json groups[2].description"
+        },
+        {
+          "field": "website",
+          "value": "https://buildingoncardano.io/",
+          "source": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "docs/specs/ui-ux/17-entities.md sections 15.2 and 20; funding-groups/data/research-2026-11-19.json groups[2].website"
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/cardano-builder-dao-0.webp",
+            "dark": "/images/funding-groups/cardano-builder-dao-0.webp",
+            "icon": "/images/funding-groups/cardano-builder-dao-2.webp",
+            "sources": [
+              "https://buildingoncardano.io/images/cbdaoLogo.webp",
+              "https://buildingoncardano.io/images/cbdaoLogo.webp",
+              "https://buildingoncardano.io/images/cbdaoIcon.webp"
+            ],
+            "fetchedAt": "2026-12-02",
+            "permission": "Darlington approved official unaltered logo beside the group name; spec09 decisions 7, 24, 26 and 40. No broader trademark licence asserted.",
+            "lightTreatment": "Official white file on fixed dark neutral plate",
+            "darkTreatment": "Official white file on fixed dark neutral plate"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-02",
+          "evidence": "funding-groups/data/catalogue.json groups[2].logo; spec09 decisions 7,24,26,40"
+        }
+      ],
+      "actions": [
+        {
+          "network": "mainnet",
+          "actionRef": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#26",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[2].lump_sum.governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "4b7abfa70d98858750c50cd651d54c2955303b5410b34f40eb259f2fffc7c939#0",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[2].cycles[2].lump_sum_request; source: https://api.koios.rest/api/v1/proposal_list"
+        }
+      ],
+      "proposals": [],
+      "groups": ["cardano-builder-dao"],
+      "dreps": []
+    },
+    {
+      "id": "ent_alphagrowth",
+      "slug": "alphagrowth",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "AlphaGrowth",
+          "source": "public_record",
+          "recordedOn": "2026-12-02",
+          "evidence": "docs/specs/ui-ux/17-entities.md sections 15.2 and 20; funding-groups/data/research-2026-11-19.json groups[3]"
+        },
+        {
+          "field": "description",
+          "value": "A company running Cardano PRIME, with recommendations reviewed by a five-member Operating Group. 1694.io shows the record and does not run the process.",
+          "source": "public_record",
+          "recordedOn": "2026-12-02",
+          "evidence": "funding-groups/data/catalogue.json groups[3].description"
+        },
+        {
+          "field": "website",
+          "value": "https://alphagrowth.io/cardano-prime/",
+          "source": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "docs/specs/ui-ux/17-entities.md sections 15.2 and 20; funding-groups/data/research-2026-11-19.json groups[3].website"
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/alphagrowth-0.svg",
+            "dark": "/images/funding-groups/alphagrowth-0.svg",
+            "icon": null,
+            "sources": [
+              "https://alphagrowth.io/branding/header-logo-9b1f283b891757f2d8096e01bed5fd37.svg"
+            ],
+            "fetchedAt": "2026-12-02",
+            "permission": "Darlington approved official unaltered logo beside the group name; spec09 decisions 7, 24, 26 and 40. No broader trademark licence asserted.",
+            "lightTreatment": "Official white file on fixed dark neutral plate",
+            "darkTreatment": "Official white file on fixed dark neutral plate"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-02",
+          "evidence": "funding-groups/data/catalogue.json groups[3].logo; spec09 decisions 7,24,26,40"
+        }
+      ],
+      "actions": [
+        {
+          "network": "mainnet",
+          "actionRef": "529dccaadaa000746c22f1682574cb3f436eeba4d19710b90791a54226dc96d7#0",
+          "basis": "public_record",
+          "recordedOn": "2026-11-19",
+          "evidence": "funding-groups/data/research-2026-11-19.json groups[3].lump_sum.governance_action; source: https://api.koios.rest/api/v1/proposal_list"
+        }
+      ],
+      "proposals": [],
+      "groups": ["alphagrowth"],
+      "dreps": []
+    }
+  ]
+}
