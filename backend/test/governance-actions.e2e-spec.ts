@@ -537,6 +537,8 @@ it.each(['match', 'mismatch', 'unreachable'] as const)(
           body: {
             title: 'Anchor title',
             abstract: { '@value': 'Published abstract' },
+            motivation: 'Complete published motivation',
+            rationale: { '@value': 'Complete published rationale' },
           },
         },
         state === 'match' ? null : { message: 'not for the client' },
@@ -551,6 +553,8 @@ it.each(['match', 'mismatch', 'unreachable'] as const)(
         hash: 'recorded-hash',
         state,
         abstract: state === 'match' ? 'Published abstract' : null,
+        motivation: state === 'match' ? 'Complete published motivation' : null,
+        rationale: state === 'match' ? 'Complete published rationale' : null,
       },
     });
     expect(JSON.stringify(record)).not.toContain('not for the client');

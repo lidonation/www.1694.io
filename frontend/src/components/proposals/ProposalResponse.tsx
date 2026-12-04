@@ -9,6 +9,10 @@ import {
   pollEligibilityKey,
   usePollEligibility,
 } from '@/hooks/usePollEligibility';
+import {
+  changePollResponse,
+  withdrawPollResponse,
+} from '@/services/requests/changePollResponse';
 import { postProposalVote } from '@/services/requests/postProposalVote';
 import { supportsPoll } from '@/lib/proposalScope';
 import {
@@ -16,7 +20,14 @@ import {
   proposalTitle,
   type ProposalDetail,
 } from '@/lib/proposalDetail';
-import { PollResponseError, type PollEligibility } from '@/lib/pollResponse';
+import { QUERY_KEYS } from '@/constants/queryKeys';
+import {
+  PollResponseError,
+  activeResponse,
+  allowsResponseMutation,
+  type PollEligibility,
+  type PollOperation,
+} from '@/lib/pollResponse';
 import { PollResponse } from './PollResponse';
 export function ProposalResponse({
   id,
@@ -46,6 +57,56 @@ export function samePollReview(a: PollEligibility, b: PollEligibility) {
       a[key as keyof PollEligibility] === b[key as keyof PollEligibility],
   );
 }
+type PollMutation =
+  | { operation: Exclude<PollOperation, 'withdraw'>; choice: boolean }
+  | { operation: 'withdraw' };
+const capability = {
+  new: 'canRespond',
+  change: 'canChange',
+  withdraw: 'canWithdraw',
+} as const;
+/**
+ * The write goes ahead only when the fresh server read still grants this
+ * operation, matches what the reader reviewed and, for change or withdrawal,
+ * still holds the same standing response.
+ */
+function mayWrite(
+  mutation: PollMutation,
+  reviewed: PollEligibility | undefined,
+  next: PollEligibility,
+) {
+  if (
+    !next[capability[mutation.operation]] ||
+    !next.drepId ||
+    !reviewed ||
+    !samePollReview(reviewed, next)
+  )
+    return false;
+  if (mutation.operation === 'new') return next.reason === null;
+  const own = activeResponse(next);
+  return (
+    allowsResponseMutation(next.reason) &&
+    !!own &&
+    own.id === reviewed.response?.id &&
+    own.vote_result === reviewed.response?.vote_result
+  );
+}
+/**
+ * After an unknown write result, only a matching usable read proves the write
+ * landed: an empty expired-sign-in read is not evidence of deletion.
+ */
+function landed(
+  mutation: PollMutation,
+  next: PollEligibility,
+  latest: PollEligibility | undefined,
+) {
+  if (!latest || !samePollReview(next, latest)) return false;
+  if (mutation.operation === 'withdraw')
+    return (
+      latest.reason === null && latest.canRespond && !activeResponse(latest)
+    );
+  return activeResponse(latest)?.vote_result === mutation.choice;
+}
 function CurrentProposalResponse({
   id,
   detail,
@@ -69,7 +130,7 @@ function CurrentProposalResponse({
     client.setQueryData(key, next);
     return next;
   };
-  const publish = async (choice: boolean) => {
+  const mutate = async (mutation: PollMutation) => {
     current();
     const reviewed = query.data;
     let next: PollEligibility;
@@ -85,19 +146,17 @@ function CurrentProposalResponse({
     }
     if (next.reason === 'govtool_sign_in_needed')
       throw new PollResponseError('ended');
-    if (
-      !next.canRespond ||
-      !next.drepId ||
-      !next.pollId ||
-      !reviewed ||
-      !samePollReview(reviewed, next)
-    )
+    if (!next.pollId || !mayWrite(mutation, reviewed, next))
       throw new PollResponseError('changed');
     try {
-      await postProposalVote(id, {
-        bd_poll_id: next.pollId,
-        vote_result: choice,
-      });
+      if (mutation.operation === 'withdraw') await withdrawPollResponse(id);
+      else if (mutation.operation === 'change')
+        await changePollResponse(id, mutation.choice);
+      else
+        await postProposalVote(id, {
+          bd_poll_id: next.pollId,
+          vote_result: mutation.choice,
+        });
       current();
     } catch (error) {
       current();
@@ -107,7 +166,7 @@ function CurrentProposalResponse({
       } catch {
         /* An unknown write result must not become a retryable refusal. */
       }
-      if (latest?.response?.vote_result === choice) return;
+      if (landed(mutation, next, latest)) return;
       if (latest?.reason === 'poll_closed')
         throw new PollResponseError('closed');
       if (isAxiosError(error)) {
@@ -122,14 +181,36 @@ function CurrentProposalResponse({
       throw new PollResponseError('uncertain');
     } finally {
       if (generation === sessionGeneration()) {
-        await Promise.all(
-          [
-            'proposalPollTally',
-            'getActionProposalPollKey',
-            'getUserProposalVoteKey',
-            'getActionsProposalsKey',
-          ].map((name) => client.invalidateQueries({ queryKey: [name] })),
-        );
+        if (mutation.operation === 'withdraw') {
+          // The deleted response must not survive in any cache: drop private
+          // copies and clear public poll data before its single reread.
+          const userVote = [QUERY_KEYS.getUserProposalVoteKey];
+          await client.cancelQueries({ queryKey: userVote });
+          client.removeQueries({ queryKey: userVote });
+          client.removeQueries({
+            queryKey: [QUERY_KEYS.proposalPollEligibility, id],
+            type: 'inactive',
+          });
+          await Promise.all([
+            client.resetQueries({
+              queryKey: [QUERY_KEYS.proposalPollTally, id],
+            }),
+            client.resetQueries({
+              queryKey: [QUERY_KEYS.getActionProposalPollKey],
+            }),
+            client.invalidateQueries({
+              queryKey: [QUERY_KEYS.getActionsProposalsKey],
+            }),
+          ]);
+        } else
+          await Promise.all(
+            [
+              QUERY_KEYS.proposalPollTally,
+              QUERY_KEYS.getActionProposalPollKey,
+              QUERY_KEYS.getUserProposalVoteKey,
+              QUERY_KEYS.getActionsProposalsKey,
+            ].map((name) => client.invalidateQueries({ queryKey: [name] })),
+          );
         await client.invalidateQueries({ queryKey: key });
       }
     }
@@ -145,7 +226,9 @@ function CurrentProposalResponse({
       resultHref="#decision"
       onRetry={() => query.refetch()}
       onSignIn={() => requestSignIn()}
-      onPublish={publish}
+      onPublish={(choice) => mutate({ operation: 'new', choice })}
+      onChange={(choice) => mutate({ operation: 'change', choice })}
+      onWithdraw={() => mutate({ operation: 'withdraw' })}
       onGovtoolSignIn={async (progress, signal) => {
         if (!query.data) throw new PollResponseError('ended');
         current();

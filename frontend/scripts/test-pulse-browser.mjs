@@ -8,6 +8,7 @@ import { createRequire } from 'node:module';
 import { setTimeout as delay } from 'node:timers/promises';
 import {
   pulseFixtureCursor,
+  pulseFixtureFigures,
   pulseFixtureIndex,
   pulseFixtureItem,
   pulseFixturePage,
@@ -18,6 +19,9 @@ const requests = [];
 let live = 0;
 let fail = '';
 let groupCount = 0;
+let figuresError = false;
+let figuresDelay = 0;
+let epoch = 594;
 const api = createServer(async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', req.headers.origin || '*');
   res.setHeader('Access-Control-Allow-Headers', '*');
@@ -35,8 +39,14 @@ const api = createServer(async (req, res) => {
       live = state.live ?? live;
       fail = state.fail ?? '';
       groupCount = state.groupCount ?? groupCount;
+      figuresError = state.figuresError ?? figuresError;
+      figuresDelay = state.figuresDelay ?? figuresDelay;
+      epoch = state.epoch ?? epoch;
       if (state.reset) {
         live = 0;
+        figuresError = false;
+        figuresDelay = 0;
+        epoch = 594;
         groupCount = 0;
         requests.length = 0;
       }
@@ -148,6 +158,14 @@ const api = createServer(async (req, res) => {
       }),
     );
   }
+  if (url.pathname.endsWith('/misc/activity/figures')) {
+    if (figuresDelay) await delay(figuresDelay);
+    if (figuresError) {
+      res.statusCode = 503;
+      return res.end('{}');
+    }
+    return res.end(JSON.stringify(pulseFixtureFigures(epoch, live)));
+  }
   if (url.pathname.endsWith('/misc/activity/head')) {
     if (fail === 'head') {
       res.statusCode = 503;
@@ -163,6 +181,7 @@ const api = createServer(async (req, res) => {
       JSON.stringify(
         scoped({
           ...pulseFixturePage(0, 'older', false, live),
+          figures: pulseFixtureFigures(epoch, live),
           items,
           count: items.length,
           updatedGroups: groupCount ? [group] : [],

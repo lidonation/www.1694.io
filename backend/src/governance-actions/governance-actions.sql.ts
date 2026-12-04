@@ -16,13 +16,15 @@ const ordering: Record<GovernanceActionsQuery['sort'], string> = {
 const READABLE_ANCHOR =
   "m.error IS NULL AND (m.anchor_check IS NULL OR m.anchor_check = 'match')";
 const anchorText = (
-  field: 'title' | 'abstract',
+  field: 'title' | 'abstract' | 'motivation' | 'rationale',
 ) => `CASE WHEN ${READABLE_ANCHOR} THEN
   CASE WHEN jsonb_typeof(m.json_metadata->'body'->'${field}') = 'string' THEN m.json_metadata->'body'->>'${field}'
        WHEN jsonb_typeof(m.json_metadata->'body'->'${field}'->'@value') = 'string' THEN m.json_metadata->'body'->'${field}'->>'@value'
   END END`;
 export const TITLE_SQL = anchorText('title');
 export const ABSTRACT_SQL = anchorText('abstract');
+export const MOTIVATION_SQL = anchorText('motivation');
+export const RATIONALE_SQL = anchorText('rationale');
 /** Static SQL fragments only; historical reads mask lifecycle events after the epoch. */
 export function governanceActionStatusSql(
   at: string,

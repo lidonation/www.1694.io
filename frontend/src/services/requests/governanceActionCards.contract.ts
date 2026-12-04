@@ -163,6 +163,8 @@ export const actionCards = z.object({
     hash: z.string().nullable(),
     state: z.enum(['match', 'mismatch', 'unreachable']).nullable(),
     abstract: z.string().nullable(),
+    motivation: z.string().nullable().default(null),
+    rationale: z.string().nullable().default(null),
   }),
   identity: z.object({
     txHash: z.string().regex(/^[a-fA-F0-9]{64}$/),

@@ -33,14 +33,14 @@ vi.mock('@/hooks/usePollEligibility', () => ({
     let reader;
     if (id && authenticated && drep) {
       const own = data?.responders.find(
-        (row) =>
-          !row.withdrawn &&
-          profileLookupId(row.drepId) === profileLookupId(drep),
+        (row) => profileLookupId(row.drepId) === profileLookupId(drep),
       );
       reader = {
         drepId: drep,
         canRespond: true,
-        response: own ? { vote_result: own.vote } : null,
+        response: own
+          ? { vote_result: own.vote, withdrawn: own.withdrawn }
+          : null,
       };
     }
     return { isFetching: fetching, isError: error, data: reader };

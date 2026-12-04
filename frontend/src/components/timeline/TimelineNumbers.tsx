@@ -2,39 +2,10 @@
 import { useTranslations } from 'next-intl';
 import { SignedAdaAmount } from './SignedAdaAmount';
 import type { TimelineSummary } from '../../../../backend/src/common/drep-timeline.contract';
-import { cx } from '@/components/ui/classes';
+import { FigureBar } from '@/components/figures/FigureBar';
 
 const FIGURE_EPOCHS = 6;
 
-function FigureBar({
-  label,
-  value,
-  total,
-  tone,
-}: {
-  label: string;
-  value: number;
-  total: number;
-  tone?: string;
-}) {
-  return (
-    <div className="type-caption grid grid-cols-[5rem_minmax(0,1fr)_auto] items-center gap-2">
-      <span>{label}</span>
-      <span
-        aria-hidden="true"
-        className="bg-surface-sunken h-2 overflow-hidden rounded-full"
-      >
-        <span
-          className={cx('block h-full', tone ?? 'bg-action-primary')}
-          style={{
-            width: `${total > 0 ? Math.min(100, (100 * value) / total) : 0}%`,
-          }}
-        />
-      </span>
-      <span>{value}</span>
-    </div>
-  );
-}
 export function TimelineNumbers({
   summary,
   automatic = false,

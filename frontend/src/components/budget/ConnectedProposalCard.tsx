@@ -10,6 +10,7 @@ import type {
 } from '@/services/requests/getActionsProposals';
 import { usePollEligibility } from '@/hooks/usePollEligibility';
 import { pollProviderId } from '@/lib/cycleProposalList';
+import { activeResponse } from '@/lib/pollResponse';
 
 export function ConnectedProposalCard({
   proposal,
@@ -47,7 +48,7 @@ export function ConnectedProposalCard({
       : undefined;
   const knownDrep =
     !!reader?.drepId && (reader.canRespond || !!reader.response);
-  const own = reader?.response;
+  const own = activeResponse(reader);
   let poll: CardPoll | undefined;
   if (snapshotPending && context.cycleState === 'closed' && proposal.poll) {
     poll = {

@@ -39,6 +39,9 @@ import {
   type PulseFilters,
   type PulseOpening,
 } from './types';
+import { PulseFigures } from './PulseFigures';
+import { usePulseFigures } from '@/hooks/usePulseFigures';
+import { useStickyAside } from '@/hooks/useStickyAside';
 import { PulseEntry } from './PulseEntry';
 import { PulseFiltersControls } from './PulseFiltersControls';
 import type { PulseSelection } from './filter.types';
@@ -98,6 +101,8 @@ export function PulseFeed({
   selections?: PulseSelection[];
 }) {
   const params = useSearchParams();
+  const [paused, setPaused] = useState(false);
+  const figures = usePulseFigures(paused);
   const rawKey = JSON.stringify(pulseFilters(params, false));
   const t = useTranslations('pulse');
   const [resolved, setResolved] = useState({
@@ -190,6 +195,9 @@ export function PulseFeed({
       </p>
       <PulseSession
         key={key}
+        figures={figures}
+        paused={paused}
+        setPaused={setPaused}
         filters={resolved.filters}
         opening={seedAvailable ? opening : {}}
         clearFilters={clear}
@@ -211,12 +219,18 @@ export function PulseFeed({
 function PulseSession({
   opening,
   filters,
+  figures,
+  paused,
+  setPaused,
   controls,
   clearFilters,
   announce,
 }: {
   opening: PulseOpening;
   filters: PulseFilters;
+  figures: ReturnType<typeof usePulseFigures>;
+  paused: boolean;
+  setPaused: React.Dispatch<React.SetStateAction<boolean>>;
   controls: ReactNode;
   clearFilters: () => void;
   announce: (text: string) => void;
@@ -230,11 +244,11 @@ function PulseSession({
   const older = useRef<HTMLDivElement>(null);
   const newer = useRef<HTMLDivElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
-  const [paused, setPaused] = useState(false);
   const [atTop, setAtTop] = useState(!opening.at);
   const [visibleIndex, setVisibleIndex] = useState(0);
   const [jump, setJump] = useState<{ cursor: string }>();
   const [barHeight, setBarHeight] = useState(56);
+  const side = useStickyAside(true, barHeight);
   const [announcement, setAnnouncement] = useState('');
   useEffect(() => {
     if (announcement) announce(announcement);
@@ -248,7 +262,23 @@ function PulseSession({
     if (element)
       anchor.current = { element, top: element.getBoundingClientRect().top };
   }, [barHeight]);
-  const s = usePulseFeed(filters, opening, atTop && !paused, preserve);
+  const s = usePulseFeed(
+    filters,
+    opening,
+    atTop && !paused,
+    preserve,
+    figures.receive,
+  );
+  const { request } = s;
+  const { figures: currentFigures, refresh: refreshFigures } = figures;
+  const wasPaused = useRef(paused);
+  useEffect(() => {
+    if (wasPaused.current && !paused) {
+      void request('head');
+      if (!currentFigures) void refreshFigures();
+    }
+    wasPaused.current = paused;
+  }, [paused, request, currentFigures, refreshFigures]);
   useEffect(() => {
     if (s.waiting) announce(t('newEvents', { count: s.waiting }));
   }, [s.waiting, announce, t]);
@@ -380,7 +410,6 @@ function PulseSession({
     update();
     return () => observer.disconnect();
   }, [s.items, s.prevCursor, barHeight]);
-  const request = s.request;
   const load = useCallback(
     (direction: 'older' | 'newer') => {
       if (!paused) void request(direction);
@@ -535,10 +564,14 @@ function PulseSession({
         <Button className={control} onClick={() => setPaused((p) => !p)}>
           {t(paused ? 'resume' : 'pause')}
         </Button>
-        {s.failures >= 3 || s.error ? (
+        {s.failures >= 3 || s.error || figures.error ? (
           <Button
             className={control}
-            onClick={() => (s.error ? retryOpening() : s.request('head', true))}
+            onClick={() => {
+              void figures.refresh();
+              if (s.error) retryOpening();
+              else void s.request('head', true);
+            }}
           >
             {t('refresh')}
           </Button>
@@ -550,11 +583,31 @@ function PulseSession({
           {t('skip')}
         </Button>
       </div>
-      <div className="border-border-subtle rounded-large my-4 border p-4 lg:hidden">
-        <Reading disclosure />
-      </div>
       <div className="mt-space-4 grid min-w-0 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_18.75rem]">
-        <div className="min-w-0">
+        <aside
+          ref={side}
+          className="pulse-side min-w-0 lg:col-start-2 lg:row-start-1"
+        >
+          <PulseFigures
+            {...figures}
+            stale={
+              !!figures.figures &&
+              (stale ||
+                (!!figures.updatedAt && now - figures.updatedAt > 60_000) ||
+                (!!figures.figures?.sourceUpdatedAt &&
+                  now - Date.parse(figures.figures.sourceUpdatedAt) > 60_000))
+            }
+          />
+          <div className="border-border-subtle bg-surface-raised rounded-large mt-4 border p-4">
+            <div className="lg:hidden">
+              <Reading disclosure />
+            </div>
+            <div className="hidden lg:block">
+              <Reading />
+            </div>
+          </div>
+        </aside>
+        <div className="min-w-0 lg:col-start-1 lg:row-start-1">
           <h2 ref={title} tabIndex={-1} className="sr-only">
             {t('activity')}
           </h2>
@@ -678,9 +731,6 @@ function PulseSession({
           {edge('older')}
           <div ref={older} className="h-px" />
         </div>
-        <aside className="pulse-side border-border-subtle bg-surface-raised rounded-large hidden border p-4 lg:block">
-          <Reading />
-        </aside>
       </div>
     </div>
   );

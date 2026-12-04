@@ -15,6 +15,8 @@ export const QUERY_KEYS = {
   getActionProposalPollKey: 'getActionProposalPollKey',
   getDRepRegStatusKey: 'getDRepRegStatusKey',
   getUserProposalVoteKey: 'getUserProposalVoteKey',
+  proposalPollTally: 'proposalPollTally',
+  proposalPollEligibility: 'proposalPollEligibility',
   getVoterClaimedProfilesKey: 'getVoterClaimedProfilesKey',
   getDRepParticipationKey: 'getDRepParticipationKey',
   getDRepGovActionsVotesKey: 'getDRepGovActionsVotesKey',

@@ -1,6 +1,17 @@
 'use client';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import type { ActivityItem, ActivityPage } from '../../types/activity';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
+import type {
+  ActivityFigures,
+  ActivityItem,
+  ActivityPage,
+} from '../../types/activity';
+import { isPulseFigures } from '@/services/requests/getPulseFigures';
 import { getPulse } from '@/services/requests/getPulse';
 import { mergePulseEpochs, mergePulseItems, pulseItemKey } from '@/lib/pulse';
 import {
@@ -18,6 +29,7 @@ export function usePulseFeed(
   opening: PulseOpening,
   live: boolean,
   preserve: () => void,
+  onFigures?: (figures: ActivityFigures) => void,
 ) {
   const [state, setState] = useState({
     page: opening.page,
@@ -34,6 +46,10 @@ export function usePulseFeed(
     failures: 0,
     waiting: 0,
   });
+  const figuresRef = useRef(onFigures);
+  useLayoutEffect(() => {
+    figuresRef.current = onFigures;
+  }, [onFigures]);
   const current = useRef(state);
   const liveRef = useRef(live);
   const preserveRef = useRef(preserve);
@@ -111,6 +127,7 @@ export function usePulseFeed(
         )
           return;
         if (kind === 'head') {
+          if (isPulseFigures(page.figures)) figuresRef.current?.(page.figures);
           head.current = page.headCursor;
           const loaded = new Set(
             [...current.current.items, ...pending.current].map(pulseItemKey),

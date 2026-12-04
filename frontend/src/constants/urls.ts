@@ -8,5 +8,6 @@ export const urls = {
   baseServerUrl: process.env.NEXT_PUBLIC_BASE_URL_API || '',
   govToolApiUrl: process.env.NEXT_PUBLIC_BASE_URL_GOVTOOL_API || '',
   ipfsGateway: process.env.NEXT_PUBLIC_IPFS_GATEWAY || '',
+  publicIpfsGateway: 'https://ipfs.2lovelaces.com/cid/',
   pdfApiUrl: process.env.NEXT_PUBLIC_PDF_BASE_URL || '',
 };

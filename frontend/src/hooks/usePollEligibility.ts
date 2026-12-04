@@ -3,11 +3,12 @@ import { useQuery } from '@tanstack/react-query';
 import { sessionGeneration } from '@/auth/sessionState';
 import axiosInstance from '@/services/axiosInstance';
 import { pollEligibilitySchema } from '@/lib/pollResponse';
+import { QUERY_KEYS } from '@/constants/queryKeys';
 const LIST_STALE_MS = 60_000;
 export const pollEligibilityKey = (
   id: string | undefined,
   generation: number | null,
-) => ['proposalPollEligibility', id, generation] as const;
+) => [QUERY_KEYS.proposalPollEligibility, id, generation] as const;
 export const getPollEligibility = async (id: string, signal?: AbortSignal) =>
   pollEligibilitySchema.parse(
     (
