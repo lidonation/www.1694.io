@@ -130,3 +130,15 @@ test('Net Change Limit order follows the locale, not positional epoch substituti
     expect(sentence.indexOf('22')).toBeLessThan(sentence.indexOf('11'));
   }
 });
+
+test('Chinese size-band labels keep the 500 ada upper edge exclusive', () => {
+  const messages = catalog('zh').analytics.delegation;
+  for (const label of [
+    messages.small,
+    messages.under500,
+    messages.bandsLong.under500,
+  ]) {
+    expect(label).toMatch(/低于|小于|不足/);
+    expect(label).not.toContain('以下');
+  }
+});

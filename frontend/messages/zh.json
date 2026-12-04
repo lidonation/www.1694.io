@@ -3385,7 +3385,7 @@
       "history": "按委托规模划分的委托人",
       "withDelegation": "已有治理委托的质押 ada",
       "changed": "期内更换了 DRep",
-      "small": "₳ 500 以下的委托",
+      "small": "低于 ₳ 500 的委托",
       "stakedAmounts": "已质押 ada {total} 中的 {delegated}",
       "delta": "期内变化 {value}",
       "moved": "{value} 随之转移",
