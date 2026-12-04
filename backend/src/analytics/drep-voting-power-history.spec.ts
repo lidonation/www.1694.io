@@ -24,7 +24,11 @@ const route = (id: string, search = 'from=1199&to=1201') =>
   `/analytics/dreps/${id}/voting-power?${search}`;
 
 let app: INestApplication<Parameters<typeof request>[0]> | undefined;
-async function setup(enabled = true, gateway = true) {
+async function setup(
+  enabled = true,
+  gateway = true,
+  extra: Record<string, string> = {},
+) {
   const get = vi.fn().mockReturnValue(of({ data: source }));
   const budget = {
     scope: vi.fn().mockReturnValue('shared'),
@@ -41,6 +45,7 @@ async function setup(enabled = true, gateway = true) {
         provide: ConfigService,
         useValue: new ConfigService({
           DREP_VOTING_POWER_HISTORY_ENABLED: enabled ? 'true' : 'false',
+          ...extra,
           ...(gateway
             ? {
                 CARDANO_API_URL: 'http://preview.example.test/api/v0',
@@ -139,8 +144,8 @@ describe('DRep gateway history API', () => {
     const { get, budget, api } = await setup();
     get.mockReturnValueOnce(of({ data: { ...source, epochs: [] } }));
     await api
-      .get(route(legacy))
-      .expect(200, { ...source, from: 1199, to: 1201, epochs: [] });
+      .get(route(legacy, 'from=1198&to=1201'))
+      .expect(200, { ...source, from: 1198, to: 1201, epochs: [] });
     for (const epochs of [
       [point, point],
       [{ ...point, epoch: 1202 }],
@@ -155,5 +160,33 @@ describe('DRep gateway history API', () => {
     await api.get(route(legacy)).expect(503);
     expect(get).toHaveBeenCalledTimes(before + 1);
     expect(budget.failure).not.toHaveBeenCalled();
+  });
+
+  it('serves a repeated read from cache without spending the shared budget again', async () => {
+    const { get, budget, api } = await setup();
+    await api.get(route(legacy)).expect(200);
+    await api
+      .get(route(typed(0x22)))
+      .expect(200, { ...source, from: 1199, to: 1201 });
+    expect(get).toHaveBeenCalledTimes(1);
+    expect(budget.acquire).toHaveBeenCalledTimes(1);
+  });
+
+  it('stops spending the shared budget once the hourly history limit is reached', async () => {
+    const { get, budget, api } = await setup(true, true, {
+      DREP_VOTING_POWER_HISTORY_HOURLY_LIMIT: '2',
+    });
+    await api.get(route(legacy, 'from=1199&to=1201')).expect(200);
+    get.mockReturnValueOnce(throwError(() => ({ response: { status: 503 } })));
+    await api.get(route(legacy, 'from=1198&to=1201')).expect(503);
+    await api.get(route(legacy, 'from=1197&to=1201')).expect(503);
+    expect(get).toHaveBeenCalledTimes(2);
+    expect(budget.acquire).toHaveBeenCalledTimes(2);
+  });
+
+  it('refuses to start with an invalid hourly history limit', async () => {
+    await expect(
+      setup(true, true, { DREP_VOTING_POWER_HISTORY_HOURLY_LIMIT: 'lots' }),
+    ).rejects.toThrow('DREP_VOTING_POWER_HISTORY_HOURLY_LIMIT');
   });
 });
