@@ -1,5 +1,5 @@
 'use client';
-import { useFormatter, useLocale, useNow, useTranslations } from 'next-intl';
+import { useFormatter, useNow, useTranslations } from 'next-intl';
 import { useFeatureTranslations } from '@/hooks/useFeatureTranslations';
 import english from '../../../messages/analytics-bodies.en.json';
 import { ChartCard } from '@/components/charts/ChartCard';
@@ -30,6 +30,28 @@ const definitions = [
   'term',
 ] as const;
 const calendar = analyticsCalendar[CONFIGURED_NETWORK];
+// Only a missing pool snapshot for the closing epoch takes the pool side down;
+// a single action without pool turnout stays a missing value in its own row.
+const poolSnapshotUnavailable = 'complete_pool_snapshot_unavailable';
+const sources = {
+  votes: 'votesByType',
+  turnout: 'turnout',
+  seats: 'committee',
+  terms: 'committee',
+} as const;
+const definitionKey = {
+  votes: 'shares',
+  turnout: 'turnout',
+  seats: 'minimum',
+  terms: 'term',
+} as const;
+const seatBarGeometry = (seated: number, minimum: number) => {
+  const scale = 300 / Math.max(seated, minimum, 1);
+  return {
+    seatedWidth: seated * scale,
+    minimumX: Math.min(299, Math.max(1, minimum * scale)),
+  };
+};
 const average = (values: (number | null)[]) =>
   values.length && values.every((v) => v !== null)
     ? values.reduce<number>((n, v) => n + (v ?? 0), 0) / values.length
@@ -42,7 +64,6 @@ export function useVotingBodiesContent(
   const t = useFeatureTranslations('analyticsBodies', english);
   const reference = useTranslations('governanceReference');
   const format = useFormatter();
-  const locale = useLocale();
   const now = useNow({ updateInterval: 60_000 }).getTime();
   const count = (value: number | null | undefined) =>
     value === null || value === undefined ? '—' : format.number(value);
@@ -65,9 +86,7 @@ export function useVotingBodiesContent(
   const poolDown =
     response?.coverage.poolSnapshotsFromEpoch === null ||
     response?.turnout.points.some(
-      (p) =>
-        p.body === 'spo' &&
-        p.reasons.some((r) => r.includes('pool') && r.includes('unavailable')),
+      (p) => p.body === 'spo' && p.reasons.includes(poolSnapshotUnavailable),
     );
   const periodPoints =
     response?.turnout.status === 'unavailable'
@@ -78,8 +97,8 @@ export function useVotingBodiesContent(
             p.closedEpoch <=
               Math.min(response.period.to, response.turnout.latestEpoch ?? -1),
         ) ?? []);
-  const bodyAverage = (body: VotingBody) =>
-    average(periodPoints.filter((p) => p.body === body).map((p) => p.turnout));
+  const bodyAverage = (points: typeof periodPoints, body: VotingBody) =>
+    average(points.filter((p) => p.body === body).map((p) => p.turnout));
   const shares = (p: BodyTypeAverage | undefined) =>
     t('shares', {
       yes: percent(p?.yes),
@@ -99,9 +118,11 @@ export function useVotingBodiesContent(
       { label: t('closed'), value: count(response?.closedActions) },
       ...bodies.map((body) => ({
         label: t('bodyTurnout', { body: t(body) }),
-        value: percent(body === 'spo' && poolDown ? null : bodyAverage(body)),
+        value: percent(
+          body === 'spo' && poolDown ? null : bodyAverage(periodPoints, body),
+        ),
         detail: t('averageOver', {
-          count: count(periodPoints.filter((p) => p.body === body).length),
+          count: periodPoints.filter((p) => p.body === body).length,
         }),
       })),
     ],
@@ -110,18 +131,7 @@ export function useVotingBodiesContent(
       description: t(`definitions.${key}Body`),
     })),
     charts: ids.map((id, index) => {
-      const s = {
-        votes: response?.votesByType,
-        turnout: response?.turnout,
-        seats: response?.committee,
-        terms: response?.committee,
-      }[id];
-      const definitionKey = {
-        votes: 'shares',
-        turnout: 'turnout',
-        seats: 'minimum',
-        terms: 'term',
-      } as const;
+      const s = response?.[sources[id]];
       return {
         id: `bodies-${id}`,
         title: t(id),
@@ -305,7 +315,7 @@ export function useVotingBodiesContent(
                     <div>
                       <h4 className="type-label">{title(type)}</h4>
                       <p className="type-caption text-text-secondary mt-2">
-                        {t('typeClosed', { count: count(closed(type)) })}
+                        {t('typeClosed', { count: closed(type) })}
                       </p>
                     </div>
                     {!closed(type) ? (
@@ -345,7 +355,10 @@ export function useVotingBodiesContent(
                 chartContent={grid}
                 tableContent={table}
                 sentence={() =>
-                  t('votesSentence', { count: count(response?.closedActions) })
+                  response?.closedActions === null ||
+                  response?.closedActions === undefined
+                    ? t('missing')
+                    : t('votesSentence', { count: response.closedActions })
                 }
                 stale={stale}
                 beforeChart={
@@ -385,27 +398,9 @@ export function useVotingBodiesContent(
                 )}
                 sentence={() =>
                   t('turnoutSentence', {
-                    drep: percent(
-                      average(
-                        points
-                          .filter((p) => p.body === 'drep')
-                          .map((p) => p.turnout),
-                      ),
-                    ),
-                    spo: percent(
-                      average(
-                        points
-                          .filter((p) => p.body === 'spo')
-                          .map((p) => p.turnout),
-                      ),
-                    ),
-                    committee: percent(
-                      average(
-                        points
-                          .filter((p) => p.body === 'committee')
-                          .map((p) => p.turnout),
-                      ),
-                    ),
+                    drep: percent(bodyAverage(points, 'drep')),
+                    spo: percent(bodyAverage(points, 'spo')),
+                    committee: percent(bodyAverage(points, 'committee')),
                   })
                 }
                 beforeChart={
@@ -419,7 +414,7 @@ export function useVotingBodiesContent(
                   <div className="grid gap-3">
                     {bodies.map((body) => {
                       const selected = points.filter((p) => p.body === body);
-                      const mean = average(selected.map((p) => p.turnout));
+                      const mean = bodyAverage(points, body);
                       return (
                         <ChartCard
                           {...common}
@@ -511,6 +506,11 @@ export function useVotingBodiesContent(
               </ChartCard>
             );
           }
+          // The seat bar is 300 units wide; the 2-unit minimum marker stays inside it.
+          const seatBar =
+            current && current.seated !== null && current.minimumSize !== null
+              ? seatBarGeometry(current.seated, current.minimumSize)
+              : null;
           const seatRows = committee.map((p) =>
             row(p.epoch, { seated: p.seated, minimum: p.minimumSize }),
           );
@@ -539,11 +539,12 @@ export function useVotingBodiesContent(
                   current ? (
                     <div className="my-3 space-y-3">
                       <p className="type-title-sm">
-                        {t('seated', { count: count(current.seated) })} ·{' '}
-                        {t('minimum', { count: count(current.minimumSize) })}
+                        {current.seated === null
+                          ? t('seatedUnknown')
+                          : t('seated', { count: current.seated })}{' '}
+                        · {t('minimum', { count: count(current.minimumSize) })}
                       </p>
-                      {current.seated !== null &&
-                      current.minimumSize !== null ? (
+                      {seatBar ? (
                         <svg
                           viewBox="0 0 300 24"
                           className="h-6 w-full"
@@ -553,31 +554,12 @@ export function useVotingBodiesContent(
                             x="0"
                             y="8"
                             height="8"
-                            width={
-                              (300 * current.seated) /
-                              Math.max(current.seated, current.minimumSize, 1)
-                            }
+                            width={seatBar.seatedWidth}
                             fill="var(--data-1)"
                           />
                           <line
-                            x1={
-                              (300 * current.minimumSize) /
-                                Math.max(
-                                  current.seated,
-                                  current.minimumSize,
-                                  1,
-                                ) -
-                              1
-                            }
-                            x2={
-                              (300 * current.minimumSize) /
-                                Math.max(
-                                  current.seated,
-                                  current.minimumSize,
-                                  1,
-                                ) -
-                              1
-                            }
+                            x1={seatBar.minimumX}
+                            x2={seatBar.minimumX}
                             y1="0"
                             y2="24"
                             stroke="var(--text-primary)"
@@ -600,6 +582,7 @@ export function useVotingBodiesContent(
                 a.termEnd - b.termEnd ||
                 a.coldCredential.localeCompare(b.coldCredential),
             );
+          const emptyList = members ? t('emptyMembers') : t('missing');
           const list = members?.length ? (
             <ul className="divide-border-subtle divide-y">
               {members.map((m) => (
@@ -620,16 +603,14 @@ export function useVotingBodiesContent(
                         calendar,
                       ).toISOString()}
                     >
-                      {new Intl.DateTimeFormat(locale, {
+                      {format.dateTime(epochBoundary(m.termEnd, calendar), {
                         dateStyle: 'long',
                         timeZone: 'UTC',
-                      }).format(epochBoundary(m.termEnd, calendar))}
+                      })}
                     </time>
                     <p>
                       {t('epochsLeft', {
-                        count: count(
-                          Math.max(0, m.termEnd - (current?.epoch ?? end)),
-                        ),
+                        count: Math.max(0, m.termEnd - (current?.epoch ?? end)),
                       })}
                     </p>
                   </div>
@@ -637,9 +618,7 @@ export function useVotingBodiesContent(
               ))}
             </ul>
           ) : (
-            <p className="type-body-small">
-              {members ? t('emptyMembers') : t('missing')}
-            </p>
+            <p className="type-body-small">{emptyList}</p>
           );
           return (
             <ChartCard
@@ -656,10 +635,9 @@ export function useVotingBodiesContent(
               sentence={() =>
                 members?.length
                   ? t('termsSentence', {
-                      count: count(
-                        members.filter((m) => m.termEnd === members[0].termEnd)
-                          .length,
-                      ),
+                      count: members.filter(
+                        (m) => m.termEnd === members[0].termEnd,
+                      ).length,
                       epoch: count(members[0].termEnd),
                     })
                   : t('emptyMembers')

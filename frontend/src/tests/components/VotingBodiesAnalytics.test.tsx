@@ -112,6 +112,31 @@ test('pool source down fails only the first two cards and the pool figure, retry
   const figures = screen.getByRole('region', { name: 'Key figures' });
   expect(within(figures).getByText('—')).toBeInTheDocument();
 });
+test('one pool action without turnout keeps both vote cards and the DRep figure', () => {
+  const r = response();
+  const spo = r.turnout.points.find((p) => p.body === 'spo')!;
+  spo.turnout = null;
+  spo.reasons = ['pool_turnout_unavailable', 'vote_power_unavailable'];
+  r.turnout.status = 'partial';
+  page(r);
+  expect(
+    screen.queryByText('This chart could not be loaded'),
+  ).not.toBeInTheDocument();
+  const figures = screen.getByRole('region', { name: 'Key figures' });
+  expect(within(figures).getAllByText('—')).toHaveLength(1);
+});
+test('singular counts read as singular', () => {
+  const r = response();
+  for (const p of r.committee.points) {
+    p.seated = 1;
+    p.members = [{ coldCredential: 'cc_cold1single', termEnd: p.epoch + 1 }];
+  }
+  const { container } = page(r);
+  const seats = container.querySelector<HTMLElement>('#bodies-seats')!;
+  expect(within(seats).getByText(/^1 member ·/)).toBeInTheDocument();
+  const terms = container.querySelector<HTMLElement>('#bodies-terms')!;
+  expect(within(terms).getByText('1 epoch left')).toBeInTheDocument();
+});
 test('tables list individual actions, term order and exact copy credential', async () => {
   vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
     width: 1000,
