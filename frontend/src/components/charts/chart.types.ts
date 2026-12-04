@@ -13,6 +13,8 @@ export type ChartRow = {
 };
 export type ChartModel = {
   kind: ChartKind;
+  layout?: 'rows';
+  referenceValue?: number;
   unit: ChartUnit;
   series: readonly ChartSeries[];
   rows: readonly ChartRow[];
@@ -33,12 +35,17 @@ export type ChartCardProps = ChartModel & {
   plotLabel?: string;
   sourceCaption?: string;
   children?: ReactNode;
+  beforeChart?: ReactNode;
+  chartContent?: ReactNode;
+  tableContent?: ReactNode;
+  referenceLabel?: string;
   definition: string;
   definitionsHref: string;
   unitDescription: string;
   source: string;
   onRecordFrom: number;
   updatedEpoch: number | null;
+  dataThroughEpoch?: number;
   curated?: boolean;
   recordStartKnown?: boolean;
   tableColumns?: readonly TableColumn<ChartRow>[];
