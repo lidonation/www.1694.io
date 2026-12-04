@@ -20,7 +20,6 @@
   "abstain": "Abstain",
   "turnoutValue": "Turnout {value}",
   "poolCount": "Turnout {value} · voted on {voted} of {closed}",
-  "notEligible": "{body} {verb} not vote on this type.",
   "securityNone": "Stake pools vote only when a security parameter is touched; none was.",
   "noClosed": "No action of this type closed in the period.",
   "missing": "Some figures could not be read. Missing evidence is not zero.",
@@ -67,5 +66,8 @@
   "votesSentence": "{count} governance actions closed in the period. Yes, No and Abstain are shares of votes cast; votes not cast affect turnout, not No.",
   "turnoutSentence": "On average, {drep} of active DRep voting power, {spo} of stake pool voting power and {committee} of seated committee members voted on actions they could vote on.",
   "seatsSentence": "The committee had {seated} seated members in epoch {epoch}, against a minimum of {minimum}.",
-  "termsSentence": "The next terms to end are those of {count} members, in epoch {epoch}."
+  "termsSentence": "The next terms to end are those of {count} members, in epoch {epoch}.",
+  "drepNotEligible": "DReps do not vote on this type.",
+  "spoNotEligible": "Stake pools do not vote on this type.",
+  "committeeNotEligible": "The Constitutional Committee does not vote on this type."
 }

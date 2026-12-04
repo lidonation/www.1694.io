@@ -1,13 +1,9 @@
 import { z } from 'zod';
-export const votingActionTypes = [
-  'treasury_withdrawals',
-  'parameter_change',
-  'hard_fork_initiation',
-  'new_committee',
-  'new_constitution',
-  'no_confidence',
-  'info_action',
-] as const;
+import { actionTypes } from '@/lib/governanceActionParams';
+import { actionTypeKeys } from '@/components/governance/actionPresentation';
+export const votingActionTypes = actionTypes.map(
+  (type) => actionTypeKeys[type],
+);
 
 const whole = z.number().int().nonnegative();
 const share = z.number().min(0).max(100).nullable();

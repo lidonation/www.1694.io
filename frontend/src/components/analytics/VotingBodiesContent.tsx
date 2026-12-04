@@ -45,15 +45,21 @@ export function useVotingBodiesContent(
   const locale = useLocale();
   const now = useNow({ updateInterval: 60_000 }).getTime();
   const count = (value: number | null | undefined) =>
-    value == null ? '—' : format.number(value);
+    value === null || value === undefined ? '—' : format.number(value);
   const percent = (value: number | null | undefined) =>
-    value == null
+    value === null || value === undefined
       ? '—'
       : format.number(value / 100, {
           style: 'percent',
           minimumFractionDigits: 1,
           maximumFractionDigits: 1,
         });
+  const thresholdSentence = (threshold: number | null) => {
+    if (threshold === null) return t('missing');
+    const value =
+      threshold === 2 / 3 ? t('twoOfThree') : percent(threshold * 100);
+    return t('threshold', { value });
+  };
   const title = (type: (typeof votingActionTypes)[number]) =>
     reference(`type.${type}`);
   const poolDown =
@@ -104,12 +110,18 @@ export function useVotingBodiesContent(
       description: t(`definitions.${key}Body`),
     })),
     charts: ids.map((id, index) => {
-      const s =
-        id === 'votes'
-          ? response?.votesByType
-          : id === 'turnout'
-            ? response?.turnout
-            : response?.committee;
+      const s = {
+        votes: response?.votesByType,
+        turnout: response?.turnout,
+        seats: response?.committee,
+        terms: response?.committee,
+      }[id];
+      const definitionKey = {
+        votes: 'shares',
+        turnout: 'turnout',
+        seats: 'minimum',
+        terms: 'term',
+      } as const;
       return {
         id: `bodies-${id}`,
         title: t(id),
@@ -149,29 +161,27 @@ export function useVotingBodiesContent(
             values,
             label,
           });
+          let status: ChartCardProps['status'] = 'ready';
+          if (!response) status = 'loading';
+          else if (s?.status === 'unavailable' || (index < 2 && poolDown))
+            status = 'error';
           const common: Omit<
             ChartCardProps,
             'kind' | 'unit' | 'series' | 'rows' | 'sentence'
           > = {
             title: t(id),
-            definition: t(
-              `definitions.${id === 'votes' ? 'shares' : id === 'seats' ? 'minimum' : id === 'terms' ? 'term' : 'turnout'}Body`,
-            ),
+            definition: t(`definitions.${definitionKey[id]}Body`),
             definitionsHref: '#analytics-definitions',
             unitDescription: t(`${id === 'votes' ? 'shares' : id}Unit`),
             source: s?.source ?? '',
             onRecordFrom: s?.onRecordFromEpoch ?? calendar.governanceFrom,
-            recordStartKnown: s?.onRecordFromEpoch != null,
+            recordStartKnown: typeof s?.onRecordFromEpoch === 'number',
             updatedEpoch: s?.latestEpoch ?? null,
             dataThroughEpoch: end,
             period,
             view,
             onRetry,
-            status: !response
-              ? 'loading'
-              : s?.status === 'unavailable' || (index < 2 && poolDown)
-                ? 'error'
-                : 'ready',
+            status,
           };
           if (id === 'votes') {
             const averages = response?.votesByType.points ?? [];
@@ -185,16 +195,11 @@ export function useVotingBodiesContent(
             const absent = (
               body: VotingBody,
               type: (typeof votingActionTypes)[number],
-            ) =>
-              body === 'spo' && type === 'parameter_change'
-                ? t('securityNone')
-                : t('notEligible', {
-                    body:
-                      body === 'committee'
-                        ? 'The Constitutional Committee'
-                        : t(`${body}Heading`),
-                    verb: body === 'committee' ? 'does' : 'do',
-                  });
+            ) => {
+              if (body === 'spo' && type === 'parameter_change')
+                return t('securityNone');
+              return t(`${body}NotEligible`);
+            };
             const cell = (
               body: VotingBody,
               type: (typeof votingActionTypes)[number],
@@ -264,12 +269,11 @@ export function useVotingBodiesContent(
                   {
                     key: 'votes',
                     header: t('definitions.shares'),
-                    cell: (p) =>
-                      !p.body
-                        ? t('noClosed')
-                        : p.p?.eligibleActions
-                          ? shares(p.p)
-                          : absent(p.body, p.type),
+                    cell: (p) => {
+                      if (!p.body) return t('noClosed');
+                      if (p.p?.eligibleActions) return shares(p.p);
+                      return absent(p.body, p.type);
+                    },
                   },
                   {
                     key: 'turnout',
@@ -582,14 +586,7 @@ export function useVotingBodiesContent(
                         </svg>
                       ) : null}
                       <p className="type-body-small">
-                        {current.threshold === null
-                          ? t('missing')
-                          : t('threshold', {
-                              value:
-                                current.threshold === 2 / 3
-                                  ? t('twoOfThree')
-                                  : percent(current.threshold * 100),
-                            })}
+                        {thresholdSentence(current.threshold)}
                       </p>
                     </div>
                   ) : undefined
