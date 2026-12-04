@@ -14,7 +14,8 @@ additional guides; checked-in specs and the explicit ticket supply the contract.
   AND filters, fixed24. Invalid known values yield field-addressed Zod400s;
   unknown keys strip, including pageSize/sort, per backend validation convention.
 - R2: Case-folded C-collation name order then immutable id. Both totalEntities
-  (before filtering) and totalItems (after), currentPage, itemsPerPage, totalPages.
+  (named, listable entities before filtering) and totalItems (after), currentPage,
+  itemsPerPage, totalPages.
   Empty/past-end requests retain counts and return an empty data array.
 - R3: Slug/name/kind, exactly the three registry status values, permission-gated
   logo paths and independent governance/off-chain tie counts. No private manager,
@@ -40,8 +41,9 @@ network filter or ownership inference. Logos require a valid permission-bearing
 value and one of the four permissioned #496 identities.
 
 One SQL snapshot supplies identity/card counts, paging, global provenance and both
-totals. One call to EntityFundsService.read supplies the requested page's figures;
-empty pages make no funds call. Its existing reader deduplicates action references
+totals; the chain epoch is read concurrently with it. One call to
+EntityFundsService.read supplies the requested page's figures; empty pages make no
+funds call. Its existing reader deduplicates action references
 and reads figures on its configured network. Per-action financial reads remain
 inside that shared reader, not a second directory implementation. Missing/error
 funds reads fail rather than falsely becoming Not published.
