@@ -1,6 +1,10 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import {
+  QueryClient,
+  QueryClientProvider,
+  QueryObserver,
+} from '@tanstack/react-query';
 import { renderUi } from './ui/helpers';
 import { ProposalResponse } from '@/components/proposals/ProposalResponse';
 import { detailFromEnvelope } from '@/lib/proposalDetail';
@@ -264,4 +268,34 @@ test('a rejected withdrawal followed by an unavailable empty private read is not
   expect(
     screen.queryByRole('heading', { name: 'Response withdrawn' }),
   ).not.toBeInTheDocument();
+});
+
+test('withdrawal rereads the public tally and poll once each, not twice', async () => {
+  answer = { ...responded };
+  del.mockImplementation(async () => {
+    answer = { ...eligible };
+    return { data: {} };
+  });
+  const client = mount();
+  const tally = vi.fn(async () => ({ proposalId: '20' }));
+  const poll = vi.fn(async () => ({ id: '2' }));
+  const observers = [
+    new QueryObserver(client, {
+      queryKey: ['proposalPollTally', '20'],
+      queryFn: tally,
+    }).subscribe(() => {}),
+    new QueryObserver(client, {
+      queryKey: ['getActionProposalPollKey', '20'],
+      queryFn: poll,
+    }).subscribe(() => {}),
+  ];
+  await waitFor(() => expect(tally).toHaveBeenCalledTimes(1));
+  await waitFor(() => expect(poll).toHaveBeenCalledTimes(1));
+  await screen.findByRole('button', { name: 'Withdraw my response' });
+  fireEvent.click(screen.getByRole('button', { name: 'Withdraw my response' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Withdraw response' }));
+  await screen.findByRole('heading', { name: 'Response withdrawn' });
+  expect(tally).toHaveBeenCalledTimes(2);
+  expect(poll).toHaveBeenCalledTimes(2);
+  observers.forEach((unsubscribe) => unsubscribe());
 });
