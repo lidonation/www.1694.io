@@ -261,7 +261,7 @@ describe('budget proposals on a deployed build (#390)', () => {
         'cardano-governance-proposals',
         'cardano-governance-actions',
         'cardano-mbos-groups',
-        'cardano-funded-entities',
+        'cardano-treasury-funded-entities',
       ])
         cy.request({ url: `/${locale}/${path}`, failOnStatusCode: false }).then(
           (response) => {
@@ -269,14 +269,16 @@ describe('budget proposals on a deployed build (#390)', () => {
               path: `/${locale}/${path}`,
               status: response.status,
             });
-            expect(response.status, `/${locale}/${path}`).to.equal(200);
+            expect(response.status, `/${locale}/${path}`).to.equal(
+              path === 'cardano-treasury-funded-entities' ? 404 : 200,
+            );
           },
         );
     cy.then(() => observe('navigationTargets', landed));
   });
 
   it('C21: placeholders carry one h1, nothing below it, and noindex', () => {
-    for (const path of ['cardano-mbos-groups', 'cardano-funded-entities']) {
+    for (const path of ['cardano-mbos-groups']) {
       cy.visit(`/en/${path}`);
       cy.get('main h1').should('have.length', 1);
       cy.get('main h2, main h3, main h4, main h5, main h6').should('not.exist');

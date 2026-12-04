@@ -1,3 +1,4 @@
+import { entityDirectoryPath } from '@/lib/entityRoutes';
 import { headerDestinations as routes } from './header.types';
 
 // Enable only after #338's permission-safe feed and #410's journey checks land.
@@ -13,7 +14,7 @@ export const footerExploreLinks = [
   { key: 'cip1694', href: routes.cip1694 },
   { key: 'notes', href: '/dreps/notes' },
   { key: 'mbos', href: '/cardano-mbos-groups' },
-  { key: 'entities', href: '/cardano-funded-entities' },
+  { key: 'entities', href: entityDirectoryPath },
 ] as const;
 
 export const footerExternalUrls = {

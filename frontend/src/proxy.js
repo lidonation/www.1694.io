@@ -1,3 +1,5 @@
+import { entityDirectoryPath, legacyEntityPath } from '@/lib/entityRoutes';
+import { entityRouteResponse } from '@/lib/entityRouteResponse';
 import createMiddleware from 'next-intl/middleware';
 import { NextResponse } from 'next/server';
 import { isLocale, locales } from '@/constants/locales';
@@ -102,8 +104,25 @@ function qualifyAlternates(response, request, parts) {
   return response;
 }
 
+const legacyEntities = new RegExp(
+  `^/(?:(${locales.variants.join('|')})/)?${legacyEntityPath.slice(1)}(?=/|$)`,
+);
+
 export default async function proxy(request) {
   const { pathname, search } = request.nextUrl;
+  if (legacyEntities.test(pathname)) {
+    const destination = new URL(request.url);
+    destination.pathname = pathname.replace(
+      legacyEntityPath,
+      entityDirectoryPath,
+    );
+    return NextResponse.redirect(destination, 308);
+  }
+  const entityResponse = await entityRouteResponse(new URL(request.url), {
+    document: isDocumentRequest(request),
+    head: request.method === 'HEAD',
+  });
+  if (entityResponse) return entityResponse;
   const actionResponse = await governanceActionRouteResponse(
     new URL(request.url),
     {

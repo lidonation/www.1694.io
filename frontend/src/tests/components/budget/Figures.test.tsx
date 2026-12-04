@@ -222,7 +222,7 @@ describe('figure stub', () => {
       if (state === 'not-published') {
         expect(
           screen.getByRole('link', { name: "Link the organisation's wallet" }),
-        ).toHaveAttribute('href', '/en/cardano-funded-entities');
+        ).toHaveAttribute('href', '/en/cardano-treasury-funded-entities');
         expect(
           screen.getByText('The organisation has not published this figure.'),
         ).toBeVisible();

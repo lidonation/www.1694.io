@@ -191,7 +191,7 @@ describe('shared header', () => {
         );
       for (const a of screen.getAllByRole('link'))
         expect(a.getAttribute('href')).not.toMatch(
-          /^\/en\/(proposals|dreps\/notes|cardano-mbos-groups|cardano-funded-entities)(\/|$)/,
+          /^\/en\/(proposals|dreps\/notes|cardano-mbos-groups|cardano-treasury-funded-entities)(\/|$)/,
         );
       await key('Escape');
       expect(trigger).toHaveAttribute('aria-expanded', 'false');

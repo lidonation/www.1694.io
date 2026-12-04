@@ -327,3 +327,43 @@ test('only the ready English unfiltered list sheds the placeholder noindex heade
     expect(response.headers.get('x-robots-tag')).toBe('noindex, follow');
   }
 });
+
+test.each(['', '/en', '/de', '/ja', '/sw', '/vi', '/zh'])(
+  'entities legacy migration preserves path and query for %s GET and HEAD',
+  async (prefix) => {
+    for (const suffix of [
+      '',
+      '/kijani-labs',
+      '/kijani-labs/record',
+      '/kijani-labs/edit',
+      '/kijani-labs/wallets',
+      '/kijani-labs/claim',
+      '/kijani-labs/dispute',
+      '/unknown/deep/path',
+      '/logo.svg',
+    ]) {
+      for (const method of ['GET', 'HEAD']) {
+        const query = '?q=Kijani%20%26%20日本&kind=dao&page=3&q=again';
+        const request = new NextRequest(
+          `https://1694.io${prefix}/cardano-funded-entities${suffix}${query}`,
+          { method },
+        );
+        const response = await proxy(request);
+        expect(response.status).toBe(308);
+        const target = new URL(response.headers.get('location')!);
+        expect(target.pathname).toBe(
+          `${prefix}/cardano-treasury-funded-entities${suffix}`,
+        );
+        expect(target.search).toBe(request.nextUrl.search);
+      }
+    }
+  },
+);
+test.each([
+  '/en/cardano-funded-entities-extra',
+  '/cardano-funded-entities-extra',
+  '/fr/cardano-funded-entities',
+])('does not redirect a lookalike or unsupported locale: %s', async (path) => {
+  const response = await proxy(new NextRequest(`https://1694.io${path}`));
+  expect(response.status).not.toBe(308);
+});

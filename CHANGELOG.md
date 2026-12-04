@@ -10,6 +10,10 @@ changes.
 
 ## [UNRELEASED] — 2.0.0
 
+### Added
+
+- Entity route infrastructure (#501): treasury-funded addresses, permanent legacy redirects, footer/mobile destinations, URL-state normalization, page-frame contracts and publication-gated sitemap support. Unbuilt entity pages return the site not-found response.
+
 ### Fixed
 
 - Remove the unused legacy POST session request while preserving cookie-session lookup (#404).

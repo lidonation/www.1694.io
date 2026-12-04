@@ -889,3 +889,50 @@ Passing tests and draft translations are not approval or a deployment.
 ### Pulse build acceptance (#553)
 
 `pnpm test:pulse-acceptance` runs the fixture acceptance journeys (whole-page axe states, twenty-page return, Pause and outage recovery) against the disposable Pulse API; CI also runs that spec. `PULSE_BASE_URL=… PULSE_API_URL=… PULSE_NETWORK=preview|mainnet pnpm test:pulse-live` is a separate, opt-in, read-only check of a deployed build and never runs in CI. See [the acceptance ledger](../docs/implementation/553-pulse-acceptance.md).
+
+### Entity route infrastructure (#501)
+
+The canonical family is `/cardano-treasury-funded-entities`: directory, `[slug]`,
+`[slug]/record`, `[slug]/edit`, `[slug]/wallets`, `[slug]/claim` and
+`[slug]/dispute`. The old `/cardano-funded-entities` family redirects with 308
+before locale or static-file handling, preserving the path and query for GET
+and HEAD. The label remains Cardano Entities, in the footer and mobile menu
+only.
+
+These pages currently call the site's `notFound()` rather than rendering an
+empty frame or a ComingLater screen. The directory/profile/record/owner/claim
+and dispute tickets replace those handlers with their real pages. The
+`entityRouteResponse` proxy guard must be narrowed or removed as each page
+ships: it preserves a real 404 despite the parent streaming/loading boundary,
+using the existing fixed-loopback status renderer and shared site not-found
+component. HEAD skips rendering; client navigation uses the page notFound().
+A failed loopback render retains a minimal localized noindex 404. They consume
+`entityPageFrame` for the English browser title and breadcrumb contract and
+`entityPath` for stable slug links. Private pages retain explicit noindex
+metadata. `ComingLaterPage` keeps `entities` until the real directory ships;
+there is no entity placeholder route.
+
+`entityDirectory.ts` owns `q`, `kind`, `profile` and `page`. Search is trimmed,
+limited to the backend's 512 characters, and keeps case for display; backend
+matching is case-insensitive. Parsing returns every dropped key (including
+unknown keys and repeated values); the first repeated value wins.
+`entityDirectoryLocation` returns a replace-only correction. Apply that
+correction and show its dropped-key notice when the directory UI ships.
+`entityDirectoryNavigation` replaces search edits and pushes filter/pagination
+changes; discovery changes reset to page one. The writer omits page one and
+empty defaults. No storage is read or written.
+
+`buildSitemap` accepts an optional `entityPages` inventory containing a
+published-directory flag and published profile slugs. The production inventory
+intentionally does **not** supply it while the pages are 404. The directory and
+profile page tickets must wire their actual public inventory into
+`sitemapInventory.ts` when they ship; do not list nonexistent pages or feed it
+owner, claim, dispute or record-tab paths. English-only is conservative until
+localized page content is verified, following the site's metadata policy.
+
+Verification: `pnpm test:entity-routes` uses the standalone production build,
+checks redirects for GET/HEAD in every locale and bare, checks all seven
+localized 404/noindex responses, and opens the shared not-found page in a real
+browser. Build first with `NEXT_PUBLIC_NETWORK_ID=0
+NEXT_PUBLIC_BASE_URL_API=http://127.0.0.1:19460 pnpm build`. Unit tests cover URL
+state, page frames, sitemap gating, navigation links and route-file parity.
