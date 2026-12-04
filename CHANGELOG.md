@@ -12,6 +12,7 @@ changes.
 
 ### Fixed
 
+- Remove the unused legacy POST session request while preserving cookie-session lookup (#404).
 - Render Home figures and Recent activity with the runtime API configuration instead of saving a build-time unavailable page (#435).
 - Show budget cycle summary figures when the API provides source read dates without timestamps.
 - Preserve browser Back/Forward for deliberate proposal Group and Cycle selections while keeping URL normalization and discovery edits as replacements (#376).
