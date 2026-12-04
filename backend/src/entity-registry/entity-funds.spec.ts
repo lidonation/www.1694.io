@@ -1,0 +1,443 @@
+import { describe, expect, it } from 'vitest';
+import type { ProposalListRow } from 'src/actions-proposals/proposal-list.contract';
+import type { ActionTreasury } from 'src/governance-actions/governance-action-record.types';
+import {
+  ENTITY_FIGURES,
+  type EntityFigure,
+  type EntityFunds,
+} from './entity-funds.contract';
+import {
+  actionPart,
+  adaToLovelace,
+  entityFunds,
+  proposalPart,
+  type FundsPart,
+  type PartFigure,
+} from './entity-funds';
+
+const report = {
+  name: 'Group report',
+  url: 'https://example.org/r',
+  readAt: '2026-11-20',
+};
+const chain = (
+  ada: number,
+  readAt = '2026-12-01',
+  verified = true,
+): PartFigure => ({
+  availability: 'measured',
+  lovelace: adaToLovelace(ada),
+  readAt,
+  source: null,
+  verified,
+});
+const reported = (ada: number): PartFigure => ({
+  availability: 'reported',
+  lovelace: adaToLovelace(ada),
+  readAt: report.readAt,
+  source: report,
+  verified: false,
+});
+const notPublished: PartFigure = { availability: 'not published' };
+const shared: PartFigure = {
+  availability: 'not attributable',
+  reason: 'return-shared-by-group',
+};
+const part = (f: Partial<FundsPart>): FundsPart => ({
+  awarded: chain(1),
+  distributed: chain(1),
+  returned: chain(1),
+  ...f,
+});
+const withFigure = (
+  name: (typeof ENTITY_FIGURES)[number],
+  input: PartFigure,
+): FundsPart => ({ ...part({}), [name]: input });
+const figures = (funds: EntityFunds) => {
+  if (funds.kind !== 'figures') throw new Error('expected figures');
+  return funds;
+};
+
+describe('entityFunds: one entity per kind, for each figure', () => {
+  const cases: Array<[string, PartFigure, EntityFigure]> = [
+    [
+      'amount on chain',
+      chain(12.5),
+      {
+        kind: 'amount',
+        amount: '12500000',
+        source: { kind: 'on chain', readAt: '2026-12-01' },
+      },
+    ],
+    [
+      "amount from the group's own report",
+      reported(3),
+      {
+        kind: 'amount',
+        amount: '3000000',
+        source: { kind: 'reported', reports: [report], readAt: '2026-11-20' },
+      },
+    ],
+    [
+      'a zero the chain shows',
+      chain(0),
+      {
+        kind: 'zero',
+        amount: '0',
+        source: { kind: 'on chain', readAt: '2026-12-01' },
+      },
+    ],
+    ['not published', notPublished, { kind: 'not published' }],
+    [
+      'not attributable',
+      shared,
+      { kind: 'not attributable', reason: 'return-shared-by-group' },
+    ],
+  ];
+  for (const name of ENTITY_FIGURES)
+    it.each(cases)(`${name}: %s`, (_label, input, expected) => {
+      expect(figures(entityFunds([withFigure(name, input)]))[name]).toEqual(
+        expected,
+      );
+    });
+
+  it('an entity with nothing tied publishes nothing, never 0', () => {
+    expect(entityFunds([])).toEqual({
+      kind: 'figures',
+      awarded: { kind: 'not published' },
+      distributed: { kind: 'not published' },
+      returned: { kind: 'not published' },
+    });
+  });
+});
+
+describe('entityFunds: totals of a mix', () => {
+  it('adds chain and reported parts, names every report and the oldest date', () => {
+    const funds = figures(
+      entityFunds([
+        part({ awarded: chain(100, '2026-12-02') }),
+        part({ awarded: reported(50.000001) }),
+        part({ awarded: reported(1) }),
+      ]),
+    );
+    expect(funds.awarded).toEqual({
+      kind: 'amount',
+      amount: '151000001',
+      source: { kind: 'reported', reports: [report], readAt: '2026-11-20' },
+    });
+  });
+
+  it('one proposal whose figure is not published makes the total not published, not the sum of the others', () => {
+    const funds = figures(
+      entityFunds([
+        part({ distributed: chain(10) }),
+        part({ distributed: notPublished }),
+        part({ distributed: reported(5) }),
+      ]),
+    );
+    expect(funds.distributed).toEqual({ kind: 'not published' });
+    expect(funds.awarded.kind).toBe('amount');
+  });
+
+  it('an amount that cannot be split makes the total not attributable', () => {
+    expect(
+      figures(entityFunds([part({}), part({ returned: shared })])).returned,
+    ).toEqual({ kind: 'not attributable', reason: 'return-shared-by-group' });
+  });
+
+  it('a zero the chain has not verified is not a true zero', () => {
+    expect(
+      figures(entityFunds([part({ returned: chain(0, '2026-12-01', false) })]))
+        .returned,
+    ).toEqual({ kind: 'not published' });
+  });
+
+  it("a zero in the group's report stays the report's amount, never the chain's zero", () => {
+    expect(
+      figures(entityFunds([part({ returned: reported(0) })])).returned,
+    ).toMatchObject({
+      kind: 'amount',
+      amount: '0',
+      source: { kind: 'reported' },
+    });
+  });
+});
+
+describe('entityFunds: stablecoin contracts', () => {
+  const contract = {
+    id: 'c1',
+    currency: 'USDM',
+    source: report,
+    link: 'matched' as const,
+    note: 'contract',
+    milestones: [],
+  };
+  const milestones = (completed: number, total: number) => ({
+    availability: 'milestones' as const,
+    completed,
+    total,
+    contracts: [contract],
+  });
+
+  it('reports milestones completed in place of Distributed, with the contracts in the detail', () => {
+    expect(
+      figures(
+        entityFunds([
+          part({ distributed: milestones(3, 8) }),
+          part({ distributed: milestones(1, 2) }),
+        ]),
+      ).distributed,
+    ).toEqual({
+      kind: 'milestones',
+      completed: 4,
+      total: 10,
+      contracts: [contract, contract],
+    });
+  });
+
+  it('never adds stablecoin milestones to ADA', () => {
+    expect(
+      figures(entityFunds([part({ distributed: milestones(3, 8) }), part({})]))
+        .distributed,
+    ).toEqual({ kind: 'not attributable', reason: 'mixed-currencies' });
+  });
+});
+
+describe('entityFunds: a figure the entity supplies', () => {
+  const own = {
+    figure: 'distributed' as const,
+    amountLovelace: '7000000',
+    recordedOn: '2026-11-20',
+  };
+
+  it('is returned with the entity as its source, never "On chain"', () => {
+    for (const parts of [[], [part({ distributed: notPublished })]]) {
+      const distributed = figures(entityFunds(parts, [own])).distributed;
+      expect(distributed).toEqual({
+        kind: 'amount',
+        amount: '7000000',
+        source: { kind: 'entity', recordedOn: '2026-11-20' },
+      });
+    }
+  });
+
+  it('a supplied 0 is the entity’s amount, not a chain zero', () => {
+    expect(
+      figures(entityFunds([], [{ ...own, amountLovelace: '0' }])).distributed,
+    ).toEqual({
+      kind: 'amount',
+      amount: '0',
+      source: { kind: 'entity', recordedOn: '2026-11-20' },
+    });
+  });
+
+  it('does not replace a published total, so one figure never has two values', () => {
+    expect(
+      figures(entityFunds([part({ distributed: chain(2) })], [own]))
+        .distributed,
+    ).toMatchObject({ amount: '2000000', source: { kind: 'on chain' } });
+  });
+});
+
+it('an organisation that is also a group points to its group page and carries no figure', () => {
+  expect(entityFunds([part({})], [], ['intersect'])).toEqual({
+    kind: 'on group page',
+    groups: ['intersect'],
+  });
+});
+
+describe('contract: a missing figure has no amount field at all', () => {
+  it.each([
+    ['not published', notPublished],
+    ['not attributable', shared],
+  ])('%s', (_label, input) => {
+    for (const name of ENTITY_FIGURES) {
+      const value = figures(entityFunds([withFigure(name, input)]))[name];
+      expect(
+        Object.keys(JSON.parse(JSON.stringify(value)) as object),
+      ).not.toContain('amount');
+      expect(JSON.stringify(value)).not.toMatch(/"0"|:0\b/);
+    }
+  });
+});
+
+describe('totals hold for generated mixes', () => {
+  // Seeded so a failure reproduces.
+  let seed = 499;
+  const next = () => (seed = (seed * 1103515245 + 12345) % 2 ** 31) / 2 ** 31;
+  it('a total is the exact sum, and any missing part hides it', () => {
+    for (let run = 0; run < 300; run++) {
+      const parts: PartFigure[] = Array.from(
+        { length: 1 + Math.floor(next() * 6) },
+        () => {
+          const roll = next();
+          if (roll < 0.1) return notPublished;
+          if (roll < 0.2) return shared;
+          const ada = Math.floor(next() * 1e9) / 1e6;
+          return roll < 0.6 ? chain(ada) : reported(ada);
+        },
+      );
+      const awarded = figures(
+        entityFunds(parts.map((awarded) => part({ awarded }))),
+      ).awarded;
+      if (parts.includes(notPublished))
+        expect(awarded).toEqual({ kind: 'not published' });
+      else if (parts.includes(shared))
+        expect(awarded.kind).toBe('not attributable');
+      else {
+        const sum = parts.reduce(
+          (s, p) => s + (p as { lovelace: bigint }).lovelace,
+          0n,
+        );
+        expect('amount' in awarded && awarded.amount).toBe(sum.toString());
+        if (awarded.kind === 'zero')
+          expect(parts.every((p) => p.availability === 'measured')).toBe(true);
+      }
+    }
+  });
+});
+
+it('converts published ADA to lovelace exactly', () => {
+  expect(adaToLovelace(0.1)).toBe(100000n);
+  expect(adaToLovelace(123456789.123456)).toBe(123456789123456n);
+  expect(adaToLovelace(0)).toBe(0n);
+});
+
+describe('parts from the existing per-proposal and per-action figures', () => {
+  const source = {
+    name: 'Intersect',
+    url: 'https://example.org/p',
+    readAt: '2026-11-18',
+  };
+  const measured = (value: number) => ({
+    availability: 'measured' as const,
+    value,
+    unit: 'ADA' as const,
+    source,
+    mark: 'verified' as const,
+    note: 'n',
+  });
+  const row = (detail?: ProposalListRow['detail']): ProposalListRow => ({
+    id: 'p1',
+    kind: 'proposal',
+    title: 'P',
+    vendor: null,
+    requested: measured(1),
+    awarded: measured(10),
+    paid: measured(4),
+    reachedSteps: ['submitted'],
+    statusEvidence: { mark: 'm', note: 'n' },
+    action: null,
+    recipientAddress: null,
+    distributionTransaction: null,
+    filters: {},
+    poll: null,
+    updatedAt: null,
+    detail,
+  });
+  const detail = (
+    over: Partial<NonNullable<ProposalListRow['detail']>>,
+  ): NonNullable<ProposalListRow['detail']> => ({
+    legacyIds: [],
+    completed: false,
+    administrator: null,
+    contracts: [],
+    noMatchedContract: { availability: 'not imported', reason: 'r' },
+    returned: { availability: 'not imported', reason: 'r' },
+    sources: [source],
+    ...over,
+  });
+
+  it('a proposal row keeps its source date; a missing return scan is not published', () => {
+    expect(proposalPart(row())).toEqual({
+      awarded: {
+        availability: 'measured',
+        lovelace: 10000000n,
+        readAt: '2026-11-18',
+        source: null,
+        verified: true,
+      },
+      distributed: {
+        availability: 'measured',
+        lovelace: 4000000n,
+        readAt: '2026-11-18',
+        source: null,
+        verified: true,
+      },
+      returned: { availability: 'not published' },
+    });
+  });
+
+  it('a stablecoin contract gives milestones, and a return shared by the cycle is not attributable', () => {
+    const contract = {
+      id: 'c',
+      currency: 'USDM',
+      source,
+      link: 'matched' as const,
+      note: 'n',
+      milestones: [
+        { id: 'm1', amount: '10', state: 'paid' as const },
+        { id: 'm2', amount: '10', state: 'scheduled' as const },
+      ],
+    };
+    const p = proposalPart(
+      row(
+        detail({
+          contracts: [contract],
+          returned: {
+            availability: 'not attributable',
+            reason: 'shared',
+            scope: 'cycle',
+            figure: { ...measured(2), scanned: 's' },
+          },
+        }),
+      ),
+    );
+    expect(p.distributed).toEqual({
+      availability: 'milestones',
+      completed: 1,
+      total: 2,
+      contracts: [contract],
+    });
+    expect(p.returned).toEqual({
+      availability: 'not attributable',
+      reason: 'return-shared-by-cycle',
+    });
+  });
+
+  const treasury = (over: Partial<ActionTreasury>): ActionTreasury => ({
+    withdrawals: [],
+    withdrawalsAvailability: 'measured',
+    awarded: { availability: 'measured', amountLovelace: '0' },
+    distributed: null,
+    returned: null,
+    distribution: null,
+    ...over,
+  });
+
+  it('an action not yet enacted shows chain zeros dated by the read', () => {
+    const p = actionPart(treasury({}), '2026-12-03');
+    for (const name of ENTITY_FIGURES)
+      expect(p[name]).toEqual({
+        availability: 'measured',
+        lovelace: 0n,
+        readAt: '2026-12-03',
+        source: null,
+        verified: true,
+      });
+  });
+
+  it('an enacted action gives its withdrawal total on chain and keeps unpublished figures unpublished', () => {
+    const p = actionPart(
+      treasury({
+        awarded: { availability: 'measured', amountLovelace: '5000000000' },
+        distributed: { availability: 'not published', reason: 'r' },
+        returned: { availability: 'not published', reason: 'r' },
+      }),
+      '2026-12-03',
+    );
+    expect(p.awarded).toMatchObject({ lovelace: 5000000000n, source: null });
+    expect(p.distributed).toEqual({ availability: 'not published' });
+    expect(p.returned).toEqual({ availability: 'not published' });
+  });
+});

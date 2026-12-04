@@ -1,0 +1,319 @@
+import 'reflect-metadata';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { DataSource } from 'typeorm';
+import { randomUUID } from 'node:crypto';
+import { FundingGroups1796175000000 } from '../migrations/1796175000000-FundingGroups';
+import { EntityRegistry1796400000000 } from '../migrations/1796400000000-EntityRegistry';
+import { EntitySuppliedFigures1796410000000 } from '../migrations/1796410000000-EntitySuppliedFigures';
+import { readEntityFunds } from './entity-funds.service';
+
+const databaseUrl =
+  process.env.ENTITIES_TEST_DATABASE_URL ?? process.env.QUOTA_TEST_DB_URL;
+const source = {
+  name: 'Group report',
+  url: 'https://example.org/report',
+  readAt: '2026-11-18',
+};
+const ada = (value: number, availability = 'measured') => ({
+  availability,
+  value,
+  unit: 'ADA',
+  source,
+  mark: availability === 'measured' ? 'verified' : 'reported',
+  note: 'fixture',
+});
+const enacted = `${'a'.repeat(64)}#0`;
+const info = `${'b'.repeat(64)}#0`;
+const unindexed = `${'c'.repeat(64)}#0`;
+const row = (id: string, over: Record<string, unknown> = {}) => ({
+  id,
+  kind: 'proposal',
+  title: id,
+  vendor: null,
+  requested: ada(1),
+  awarded: ada(100),
+  paid: ada(40),
+  reachedSteps: ['submitted'],
+  statusEvidence: { mark: 'm', note: 'n' },
+  action: null,
+  recipientAddress: null,
+  distributionTransaction: null,
+  filters: {},
+  poll: null,
+  updatedAt: null,
+  ...over,
+});
+
+describe.skipIf(!databaseUrl)('entity funds PostgreSQL', () => {
+  let db: DataSource, admin: DataSource;
+  const schema = `entity_funds_${randomUUID().replaceAll('-', '')}`;
+  const migration = new EntitySuppliedFigures1796410000000();
+  const read = (ids: string[], network: 'mainnet' | 'preview' = 'mainnet') =>
+    readEntityFunds(db, ids, network, 600);
+  const entity = async (id: string) => {
+    const r = db.createQueryRunner();
+    await r.connect();
+    await r.startTransaction();
+    const slug = id.slice(4).replaceAll('_', '-');
+    await r.query(
+      `INSERT INTO entities(id,slug,kind) VALUES($1,$2,'company')`,
+      [id, slug],
+    );
+    await r.query(`INSERT INTO entity_slugs(slug,entity_id) VALUES($1,$2)`, [
+      slug,
+      id,
+    ]);
+    await r.commitTransaction();
+    await r.release();
+  };
+  const tieProposal = (
+    id: string,
+    proposalId: string,
+    network = 'mainnet',
+    group = 'test-group',
+  ) =>
+    db.query(
+      `INSERT INTO entity_proposals(entity_id,network,proposal_source,proposal_id,basis,recorded_on,evidence)
+      VALUES($1,$2,$3,$4,'public_record','2026-11-19','fixture')`,
+      [id, network, group, proposalId],
+    );
+  const tieAction = (id: string, ref: string) =>
+    db.query(
+      `INSERT INTO entity_governance_actions(entity_id,network,action_ref,basis,recorded_on,evidence)
+      VALUES($1,'mainnet',$2,'public_record','2026-11-19','fixture')`,
+      [id, ref],
+    );
+  const supply = (id: string, figure: string, amount: string, on: string) =>
+    db.query(
+      `INSERT INTO entity_figures(entity_id,figure,amount_lovelace,recorded_on,evidence) VALUES($1,$2,$3,$4,'fixture')`,
+      [id, figure, amount, on],
+    );
+
+  beforeAll(async () => {
+    admin = await new DataSource({
+      type: 'postgres',
+      url: databaseUrl,
+    }).initialize();
+    await admin.query(`CREATE SCHEMA "${schema}"`);
+    db = await new DataSource({
+      type: 'postgres',
+      url: databaseUrl,
+      extra: { options: `-c search_path=${schema}` },
+    }).initialize();
+    const r = db.createQueryRunner();
+    await r.connect();
+    await r.startTransaction();
+    await new FundingGroups1796175000000().up(r);
+    await new EntityRegistry1796400000000().up(r);
+    await migration.up(r);
+    await r.commitTransaction();
+    await r.release();
+    await db.query(`
+      CREATE TABLE proposal_metadata (proposal_id text,url text,hash text,json_metadata jsonb,error jsonb,anchor_check text);
+      CREATE TABLE proposals (id text,tx_hash text,cert_index integer,governance_type text,deposit_lovelace bigint,
+        return_stake_address text,block_time timestamptz,submission_epoch integer,expiration_epoch integer,ratified_epoch integer,
+        enacted_epoch integer,expired_epoch integer,dropped_epoch integer,withdrawal_total_lovelace bigint,facts_version integer);
+      CREATE TABLE proposal_withdrawals (proposal_id text,stake_address text,amount_lovelace bigint,is_script boolean);
+      CREATE TABLE governance_epochs (epoch_no integer,start_time timestamptz,end_time timestamptz);
+      CREATE TABLE cardano_sync_completion (scope text,finished_at timestamptz,epoch integer);
+      INSERT INTO cardano_sync_completion VALUES('proposals-sync:all','2026-12-03T10:00:00Z',600);
+      INSERT INTO proposals(id,tx_hash,cert_index,governance_type,submission_epoch,enacted_epoch,withdrawal_total_lovelace,facts_version)
+        VALUES('1','${'a'.repeat(64)}',0,'treasury_withdrawals',500,510,5000000000,1),
+              ('2','${'b'.repeat(64)}',0,'info_action',500,NULL,NULL,1);
+      INSERT INTO funding_groups(slug,position,record) VALUES('test-group',99,'{}');`);
+    await db.query(
+      `INSERT INTO funding_cycles(group_slug,slug,position,start_date,end_date,record)
+      VALUES('test-group','c1',0,'2026-01-01','2026-12-31',$1::jsonb)`,
+      [
+        {
+          proposalList: {
+            readAt: '2026-11-18',
+            submittedNotImported: { availability: 'not imported', reason: 'r' },
+            rows: [
+              row('p-chain'),
+              row('p-report', {
+                awarded: ada(50, 'reported'),
+                paid: ada(5, 'reported'),
+              }),
+              row('p-unpublished', {
+                awarded: { availability: 'not published', reason: 'r' },
+              }),
+              row('p-new', {
+                detail: {
+                  legacyIds: ['p-old'],
+                  completed: false,
+                  administrator: null,
+                  contracts: [],
+                  noMatchedContract: {
+                    availability: 'not imported',
+                    reason: 'r',
+                  },
+                  returned: { ...ada(0), scanned: 'all' },
+                  sources: [source],
+                },
+              }),
+              row('p-carried', {
+                action: {
+                  id: enacted,
+                  type: 'treasury',
+                  status: 'enacted',
+                  drepYesShare: null,
+                  source,
+                },
+              }),
+            ],
+          },
+        },
+      ],
+    );
+  });
+  afterAll(async () => {
+    await db?.destroy();
+    if (admin?.isInitialized) {
+      await admin.query(`DROP SCHEMA "${schema}" CASCADE`);
+      await admin.destroy();
+    }
+  });
+
+  it('an organisation that is also a group returns its group page, not figures', async () => {
+    expect((await read(['ent_intersect'])).get('ent_intersect')).toEqual({
+      kind: 'on group page',
+      groups: ['intersect'],
+    });
+  });
+
+  it('totals the tied proposals, found by id or legacy id, ignoring another network', async () => {
+    await entity('ent_mix');
+    await tieProposal('ent_mix', 'p-chain');
+    await tieProposal('ent_mix', 'p-report');
+    await tieProposal('ent_mix', 'p-old');
+    await tieProposal('ent_mix', 'p-unpublished', 'preview');
+    expect((await read(['ent_mix', 'ent_unknown'])).get('ent_mix')).toEqual({
+      kind: 'figures',
+      awarded: {
+        kind: 'amount',
+        amount: '250000000',
+        source: { kind: 'reported', reports: [source], readAt: '2026-11-18' },
+      },
+      distributed: {
+        kind: 'amount',
+        amount: '85000000',
+        source: { kind: 'reported', reports: [source], readAt: '2026-11-18' },
+      },
+      returned: { kind: 'not published' },
+    });
+  });
+
+  it('an unknown entity id is absent', async () => {
+    expect((await read(['ent_unknown'])).has('ent_unknown')).toBe(false);
+  });
+
+  it('one unpublished or unmatched proposal hides the total', async () => {
+    await entity('ent_gap');
+    await tieProposal('ent_gap', 'p-chain');
+    await tieProposal('ent_gap', 'p-unpublished');
+    await entity('ent_lost');
+    await tieProposal('ent_lost', 'p-chain');
+    await tieProposal('ent_lost', 'no-such-proposal');
+    const funds = await read(['ent_gap', 'ent_lost']);
+    expect(funds.get('ent_gap')).toMatchObject({
+      awarded: { kind: 'not published' },
+      distributed: { kind: 'amount', amount: '80000000' },
+    });
+    expect(funds.get('ent_lost')).toMatchObject({
+      awarded: { kind: 'not published' },
+      distributed: { kind: 'not published' },
+    });
+  });
+
+  it('a verified zero return reads as the chain’s zero', async () => {
+    await entity('ent_zero');
+    await tieProposal('ent_zero', 'p-new');
+    expect((await read(['ent_zero'])).get('ent_zero')).toMatchObject({
+      returned: {
+        kind: 'zero',
+        amount: '0',
+        source: { kind: 'on chain', readAt: '2026-11-18' },
+      },
+    });
+  });
+
+  it('reads a tied treasury action on chain, skips a non-treasury action and counts a carried proposal once', async () => {
+    await entity('ent_action');
+    await tieAction('ent_action', enacted);
+    await tieAction('ent_action', info);
+    await tieProposal('ent_action', 'p-carried');
+    expect((await read(['ent_action'])).get('ent_action')).toEqual({
+      kind: 'figures',
+      awarded: {
+        kind: 'amount',
+        amount: '5000000000',
+        source: { kind: 'on chain', readAt: '2026-12-03' },
+      },
+      distributed: { kind: 'not published' },
+      returned: { kind: 'not published' },
+    });
+    await entity('ent_pending');
+    await tieAction('ent_pending', unindexed);
+    expect((await read(['ent_pending'])).get('ent_pending')).toMatchObject({
+      awarded: { kind: 'not published' },
+    });
+  });
+
+  it('a supplied figure is the entity’s own, the latest wins, and it never overrides a published total', async () => {
+    await entity('ent_own');
+    await tieProposal('ent_own', 'p-chain');
+    await supply('ent_own', 'returned', '1000000', '2026-11-01');
+    await supply('ent_own', 'returned', '2000000', '2026-11-20');
+    await supply('ent_own', 'awarded', '9', '2026-11-20');
+    const funds = (await read(['ent_own'])).get('ent_own');
+    expect(funds).toMatchObject({
+      awarded: {
+        kind: 'amount',
+        amount: '100000000',
+        source: { kind: 'on chain' },
+      },
+      returned: {
+        kind: 'amount',
+        amount: '2000000',
+        source: { kind: 'entity', recordedOn: '2026-11-20' },
+      },
+    });
+    expect(JSON.stringify(funds)).not.toContain('"entity","readAt"');
+  });
+
+  it('entity_figures refuses bad rows and is append-only', async () => {
+    await entity('ent_rows');
+    await expect(
+      supply('ent_rows', 'returned', '-1', '2026-11-20'),
+    ).rejects.toThrow();
+    await expect(
+      supply('ent_rows', 'requested', '1', '2026-11-20'),
+    ).rejects.toThrow();
+    await expect(
+      supply('ent_rows', 'returned', '1', 'infinity'),
+    ).rejects.toThrow();
+    await expect(
+      supply('ent_nobody', 'returned', '1', '2026-11-20'),
+    ).rejects.toThrow();
+    await supply('ent_rows', 'returned', '1', '2026-11-20');
+    await expect(
+      db.query(`UPDATE entity_figures SET amount_lovelace=2`),
+    ).rejects.toThrow(/append-only/);
+    await expect(db.query(`DELETE FROM entity_figures`)).rejects.toThrow(
+      /append-only/,
+    );
+  });
+
+  it('the migration reverses cleanly', async () => {
+    const r = db.createQueryRunner();
+    await r.connect();
+    await r.startTransaction();
+    await migration.down(r);
+    expect(await r.query(`SELECT to_regclass('entity_figures') AS t`)).toEqual([
+      { t: null },
+    ]);
+    await r.rollbackTransaction();
+    await r.release();
+  });
+});
