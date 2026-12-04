@@ -162,6 +162,7 @@
   },
   "ui": {
     "opensInNewTab": "新しいタブで開きます",
+    "markdownTable": "表",
     "removeFilter": "フィルターを解除: {filter}",
     "breadcrumb": "パンくずリスト",
     "pagination": "ページ送り",

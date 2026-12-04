@@ -25,6 +25,12 @@ const schema = {
     'h5',
     'h6',
     'img',
+    'table',
+    'thead',
+    'tbody',
+    'tr',
+    'th',
+    'td',
   ],
   attributes: { a: ['href'], img: ['src', 'alt'] },
   protocols: { href: ['https'], src: ['https'] },
@@ -74,6 +80,18 @@ function UserMarkdown({
           key === 'src' ? resolveImage(url) : httpsDestination(url)
         }
         components={{
+          table: ({ children }) => (
+            <div
+              role="region"
+              aria-label={t('markdownTable')}
+              tabIndex={0}
+              className="my-4 max-w-full overflow-x-auto focus-visible:outline-2"
+            >
+              <table className="w-full border-collapse text-start [&_td]:border [&_td]:p-2 [&_th]:border [&_th]:p-2 [&_th]:text-start">
+                {children}
+              </table>
+            </div>
+          ),
           // Private uploads are served by the API, never the public Next image optimizer.
           img: ({ src, alt }) => (
             // eslint-disable-next-line @next/next/no-img-element -- Reader-authorized API stream.

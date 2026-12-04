@@ -136,6 +136,17 @@ function restrictMarkdown(
       }
       case 'list':
         return { ...node, children: node.children.map(listItem) };
+      case 'table':
+        return {
+          ...node,
+          children: node.children.map((row) => ({
+            ...row,
+            children: row.children.map((cell) => ({
+              ...cell,
+              children: cell.children.map(inline),
+            })),
+          })),
+        };
       default:
         return { type: 'paragraph', children: [literal(node)] };
     }
@@ -176,6 +187,15 @@ export function userMarkdownPlainText(
     if (node.type === 'list') {
       return node.children
         .map((item) => item.children.map(blockText).join(' '))
+        .join(' ');
+    }
+    if (node.type === 'table') {
+      return node.children
+        .map((row) =>
+          row.children
+            .map((cell) => cell.children.map(inlineText).join(''))
+            .join(' '),
+        )
         .join(' ');
     }
     return '';

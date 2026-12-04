@@ -162,6 +162,7 @@
   },
   "ui": {
     "opensInNewTab": "öffnet in einem neuen Tab",
+    "markdownTable": "Tabelle",
     "removeFilter": "Filter entfernen: {filter}",
     "breadcrumb": "Brotkrümelnavigation",
     "pagination": "Seitennavigation",

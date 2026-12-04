@@ -159,7 +159,7 @@ export function ActionAbstract({
           )}
           <h3 className="type-title-sm">{t('abstract')}</h3>
           {anchor.abstract ? (
-            <div className="type-body max-w-prose" lang="und" translate="no">
+            <div className="type-body w-full min-w-0" lang="und" translate="no">
               <UserMarkdown source={anchor.abstract} />
             </div>
           ) : (
@@ -172,7 +172,7 @@ export function ActionAbstract({
               <div key={field} className="gap-space-3 flex min-w-0 flex-col">
                 <h3 className="type-title-sm">{t(field)}</h3>
                 <div
-                  className="type-body max-w-prose"
+                  className="type-body w-full min-w-0"
                   lang="und"
                   translate="no"
                 >

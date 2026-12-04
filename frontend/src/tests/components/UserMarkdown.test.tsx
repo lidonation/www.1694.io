@@ -14,7 +14,9 @@ function render(tree: ReactElement) {
     <NextIntlClientProvider
       locale="en"
       timeZone="UTC"
-      messages={{ ui: { opensInNewTab: 'opens in a new tab' } }}
+      messages={{
+        ui: { opensInNewTab: 'opens in a new tab', markdownTable: 'Table' },
+      }}
     >
       {tree}
     </NextIntlClientProvider>,
@@ -67,7 +69,6 @@ test('shows unsupported syntax literally without turning HTML into DOM', () => {
     '> **quoted text**',
     '`<b>inline code</b>`',
     '```html\n<p>code block</p>\n```',
-    '| A | B |\n| - | - |\n| 1 | 2 |',
     '---',
     '~~struck text~~',
   ];
@@ -80,6 +81,29 @@ test('shows unsupported syntax literally without turning HTML into DOM', () => {
         ['P', 'BR'].includes(node.tagName) && node.attributes.length === 0,
     ),
   ).toBe(true);
+});
+
+test('renders safe Markdown tables with formatting and scrollable semantics', () => {
+  const source =
+    '| Proposal | Budget |\n| :--- | ---: |\n| [Reference](https://example.test) | **₳2,317,500** |\n| [unsafe](javascript:alert(1)) | <script>bad</script> |';
+  const { container } = render(<UserMarkdown source={source} />);
+  const table = screen.getByRole('table');
+  expect(screen.getByRole('region', { name: 'Table' })).toHaveAttribute(
+    'tabindex',
+    '0',
+  );
+  expect(
+    within(table).getByRole('columnheader', { name: 'Proposal' }),
+  ).toBeInTheDocument();
+  expect(
+    within(table).getByRole('link', { name: /Reference/ }),
+  ).toHaveAttribute('href', 'https://example.test/');
+  expect(within(table).getByText('₳2,317,500').tagName).toBe('STRONG');
+  expect(container.querySelector('script')).toBeNull();
+  expect(within(table).getAllByRole('link')).toHaveLength(1);
+  expect(userMarkdownPlainText(source)).toContain(
+    'Proposal Budget Reference ₳2,317,500',
+  );
 });
 
 test('leaves image syntax literal without a guarded per-text upload contract', () => {

@@ -162,6 +162,7 @@
   },
   "ui": {
     "opensInNewTab": "在新标签页中打开",
+    "markdownTable": "表格",
     "removeFilter": "移除筛选条件：{filter}",
     "breadcrumb": "面包屑导航",
     "pagination": "分页",

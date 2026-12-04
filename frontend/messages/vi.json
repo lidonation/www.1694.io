@@ -162,6 +162,7 @@
   },
   "ui": {
     "opensInNewTab": "mở trong thẻ mới",
+    "markdownTable": "Bảng",
     "removeFilter": "Bỏ bộ lọc: {filter}",
     "breadcrumb": "Đường dẫn điều hướng",
     "pagination": "Phân trang",

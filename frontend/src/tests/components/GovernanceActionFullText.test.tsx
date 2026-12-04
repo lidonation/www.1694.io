@@ -49,6 +49,20 @@ test('all published sections render completely and safely, with the IPFS reading
     ).getAllByRole('heading', { level: 3 }),
   ).toHaveLength(3);
 });
+test('published tables render within the full-width rationale', () => {
+  const r = record();
+  r.anchor.rationale =
+    '| Proposal ID | Total Budget |\n| :--- | ---: |\n| [Action](https://example.test/action) | **₳3,810,423** |';
+  renderUi(<ActionAbstract record={r} />);
+  const table = screen.getByRole('table');
+  expect(
+    within(table).getByRole('columnheader', { name: 'Proposal ID' }),
+  ).toBeVisible();
+  expect(within(table).getByRole('link', { name: /Action/ })).toBeVisible();
+  expect(table.closest('[translate="no"]')).toHaveClass('w-full');
+  expect(table.closest('[translate="no"]')).not.toHaveClass('max-w-prose');
+});
+
 test('old API records remain valid without inventing unpublished sections', () => {
   const r = record();
   renderUi(<ActionAbstract record={r} />);

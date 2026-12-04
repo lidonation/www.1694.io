@@ -162,6 +162,7 @@
   },
   "ui": {
     "opensInNewTab": "hufunguka kwenye kichupo kipya",
+    "markdownTable": "Jedwali",
     "removeFilter": "Ondoa kichujio: {filter}",
     "breadcrumb": "Njia ya ukurasa",
     "pagination": "Kurasa",
