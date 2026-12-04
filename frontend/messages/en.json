@@ -4,6 +4,7 @@
   },
   "shell": {
     "home": "Home",
+    "beta": "Beta",
     "navigation": "Main navigation",
     "dreps": "DReps",
     "proposals": "Proposals",

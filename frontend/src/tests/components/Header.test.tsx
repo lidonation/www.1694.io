@@ -72,9 +72,9 @@ vi.mock('@/components/organisms/SliderMenu', () => ({
 
 const agent = createAgent();
 
-function view() {
+function view(locale = 'en', localeMessages: typeof messages = messages) {
   return render(
-    <NextIntlClientProvider locale="en" messages={messages}>
+    <NextIntlClientProvider locale={locale} messages={localeMessages}>
       <AccountMenuProvider>
         <Header />
       </AccountMenuProvider>
@@ -110,6 +110,12 @@ beforeEach(() => {
   localStorage.clear();
 });
 describe('shared header', () => {
+  test('names the beta badge from the locale messages', () => {
+    view('ja', { ...messages, shell: { ...messages.shell, beta: 'ベータ' } });
+    const logo = screen.getByRole('img', { name: '1694.io' }).closest('a');
+    expect(logo).toHaveAccessibleName('1694.io ベータ');
+    expect(within(logo!).getByText('ベータ')).toBeVisible();
+  });
   test('links the wordmark and first navigation icon to localized home', () => {
     view();
     const nav = screen.getByRole('navigation');
