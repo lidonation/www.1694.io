@@ -1,5 +1,6 @@
 [
   "[...rest]/page.tsx",
+  "analytics/delegation/page.tsx",
   "analytics/dreps/page.tsx",
   "analytics/governance-actions/page.tsx",
   "analytics/page.tsx",
