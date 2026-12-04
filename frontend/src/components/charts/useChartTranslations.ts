@@ -1,7 +1,5 @@
 'use client';
-import english from '../../../messages/analytics-charts.en.json';
-import { useFeatureTranslations } from '@/hooks/useFeatureTranslations';
-
+import { useTranslations } from 'next-intl';
 export function useChartTranslations() {
-  return useFeatureTranslations('analyticsCharts', english);
+  return useTranslations('analytics.chart');
 }

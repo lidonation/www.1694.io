@@ -1,7 +1,5 @@
 'use client';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
-import { useFeatureTranslations } from '@/hooks/useFeatureTranslations';
-import english from '../../../messages/analytics-actions.en.json';
 import { useChartTranslations } from '@/components/charts/useChartTranslations';
 import { ChartCard } from '@/components/charts/ChartCard';
 import { ChartDataTable } from '@/components/charts/ChartDataTable';
@@ -55,7 +53,7 @@ export function useGovernanceActionsContent(
   response: Response | undefined,
   onRetry: () => void,
 ): AnalyticsContent {
-  const t = useFeatureTranslations('analyticsActions', english);
+  const t = useTranslations('analytics.actions');
   const reference = useTranslations('governanceReference');
   const chartCopy = useChartTranslations();
   const format = useFormatter();

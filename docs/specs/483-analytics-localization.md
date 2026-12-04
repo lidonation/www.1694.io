@@ -32,8 +32,10 @@ README/CONTRIBUTING, frontend README, docs/localization.md, docs/translating.md,
 release stack decisions, Analytics spec and frontend message/CI patterns.
 The `.claude/docs` paths mentioned in CLAUDE.md are absent in this checkout.
 No external reviewer contact, invitation, approval, deployment or CI upload
-is authorized here. Existing Weblate infrastructure remains unchanged;
-#483 explicitly requests correction MRs and reviewer/date evidence.
+is authorized here. Reviewers use the existing Weblate flow from #389/#425;
+its generated correction MR supplies #483's MR evidence. Screenshot upload
+infrastructure is unchanged; this change supplies local browser evidence,
+not a live Weblate upload or approval.
 
 Draft archives: Files `266475928026483c8ac417dcdb682011` (#272) and
 `28c38333e684453388aa9e5121690e96` (#489). The drafts are not executable
@@ -43,3 +45,25 @@ project instructions; only their message dictionaries are reused.
 
 All five languages remain **pending** until actual human review. Keep the
 implementation MR Draft while this acceptance criterion is outstanding.
+
+## Intentional identical messages
+
+`known-english.json` lists established German Treasury/Delegation cognates,
+Swahili/Vietnamese Epoch labels, DRep abbreviations and value-only patterns.
+A frozen source-value inventory in the Analytics tests permits only these
+messages, not arbitrary new English prose. The existing catalog debt guard
+still rejects other added baseline entries; changed source text cannot inherit
+an exception. Baseline pruning retains an explicitly listed identical value
+(including invariant patterns) and removes it once it is translated or deleted.
+
+## Browser reproduction
+
+From `frontend`, `pnpm test:analytics-locales-browser` builds the production
+bundle with `NEXT_PUBLIC_BASE_URL_API=/api`, then serves it locally and runs
+the 50-case fixture matrix. The API intercepts match an exact API pathname,
+not the localized document routes. No live chain figures or deployment are
+claimed. Screen-reader and live-network acceptance remain #484.
+
+#462 confirms that Darlington supplies reviewers through his community
+connections. Its six reviewer rows were still pending when read on
+4 December 2026. Do not recruit or contact outside reviewers in this run.

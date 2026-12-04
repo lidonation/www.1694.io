@@ -1,7 +1,5 @@
 'use client';
 import { useFormatter, useNow, useTranslations } from 'next-intl';
-import { useFeatureTranslations } from '@/hooks/useFeatureTranslations';
-import english from '../../../messages/analytics-bodies.en.json';
 import { ChartCard } from '@/components/charts/ChartCard';
 import { ChartDataTable } from '@/components/charts/ChartDataTable';
 import { SeriesMark, seriesColors } from '@/components/charts/SeriesMark';
@@ -61,7 +59,7 @@ export function useVotingBodiesContent(
   response: Response | undefined,
   onRetry: () => void,
 ): AnalyticsContent {
-  const t = useFeatureTranslations('analyticsBodies', english);
+  const t = useTranslations('analytics.bodies');
   const reference = useTranslations('governanceReference');
   const format = useFormatter();
   const now = useNow({ updateInterval: 60_000 }).getTime();

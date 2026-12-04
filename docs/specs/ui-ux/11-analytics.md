@@ -5,8 +5,8 @@ Design specification for [#272](https://gitlab.2lovelaces.io/voltaire/www.1694.i
 | | |
 | --- | --- |
 | Ticket | [#272](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/272) (the frame, Treasury, DReps); [#489](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/489) (Governance actions, Voting bodies, Delegation); [#490](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/490) (naming the donor of a donation, section 5.2) |
-| Status | Drawn; the choices of section 15 were approved by Darlington on 2 December 2026. All five tabs are drawn. The Governance actions, Voting bodies and Delegation tabs were drawn on 2 December 2026 in [#489](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/489) (section 7) and **approved by Darlington the same day** (section 15, items 12 to 16). Translations are unreviewed drafts.  Naming the donor of a donation was drawn on 3 December 2026 in [#490](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/490) on the ten decisions of section 5.2.1; its defaults and the stake-key question were decided by Darlington the same day (section 15, items 17 to 23) and its build tickets are filed (section 13.2). No accessibility conformance and no implementation is claimed |
-| Code baseline | `release/2.0.0` at `46ce5d92`, read 2 December 2026 |
+| Status | Drawn; the choices of section 15 were approved by Darlington on 2 December 2026. All five tabs are drawn. The Governance actions, Voting bodies and Delegation tabs were drawn on 2 December 2026 in [#489](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/489) (section 7) and **approved by Darlington the same day** (section 15, items 12 to 16). Translations are unreviewed drafts; the #483 human review register is in section 17 (added 4 December 2026).  Naming the donor of a donation was drawn on 3 December 2026 in [#490](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/490) on the ten decisions of section 5.2.1; its defaults and the stake-key question were decided by Darlington the same day (section 15, items 17 to 23) and its build tickets are filed (section 13.2). No accessibility conformance and no implementation is claimed |
+| Code baseline | Design baseline: `release/2.0.0` at `46ce5d92`, read 2 December 2026; localization review-register baseline: `348de8fe`, read 4 December 2026 |
 | Governing references | [Brief](01-redesign-brief.md), [shell, tokens and home](03-design-system-and-shell.md) (sections 2.4, 5 and 6.3), [directory figures](05-drep-discovery.md) (section 3.1), [tabs as routes](07-activity-and-governance.md) (section 3), [governance actions](14-governance-actions.md), [groups](15-mbos-and-groups.md) |
 | Design source | Penpot file `1694.io 2.0`, page **`27 Analytics`** ([open](https://penpot.2lovelaces.io/#/workspace?team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=567e025f-9099-812e-8008-f346ae1e37b3&page-id=fcecc0ac-8353-511a-a022-864ac5fe99ab&board-id=07d5a791-a537-5f7d-ae68-b38ef48233ee)), written at revisions 3090 to 3129: 130 boards, 51,272 objects. Prototype page `12`, revision 3130. The file was at revision 3089 before this ticket. [#489](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/489) added 150 boards (59,087 objects) to the same page at revisions 3132 to 3176 and three boards to page `12` at revision 3177; the page now holds 280 boards. On Darlington's approval, 62 boards of #272 were redrawn in place at revisions 3178 to 3239 and the prototype's DReps board at 3240 (section 14.6) |
 | Chain figures on the boards | Read from Koios on 2 December 2026, epoch 671: treasury, reserves, fees and deposits per epoch (`totals`), registered DReps and their voting power per epoch (`drep_epoch_summary`), treasury withdrawal actions (`proposal_list`), and since revision 3178 the voting power on the two automatic options (`drep_voting_power_history`), so the DReps tab's Voting power card is real. Every other series on the boards is sample data and carries a "Sample data" badge on the board; the badge is not part of the page. For [#489](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/489), read from Koios the same day: every governance action with its type and the epochs it was submitted, ratified, enacted, expired or dropped (`proposal_list`, 166 actions), the votes on each (`proposal_voting_summary`), staked ada per epoch (`epoch_info.active_stake`), the voting power on the two automatic options per epoch (`drep_voting_power_history`) and the committee's term ends and threshold (`committee_info`). Sample on those boards: committee members' names and the seat history, delegation events, delegators and the size bands |
@@ -766,3 +766,26 @@ Open:
 5. **The turnout denominators** (section 14.5, Data): Q's reading of the Koios fields, to be settled by the tally function of UI Build 8.2.
 6. ~~Findings 9 and 12 of section 8~~ Done on 2 December 2026 (section 14.6).
 7. **The open findings 6 to 11 of section 14.5.**
+
+## 17. Analytics language review record (#483)
+
+The frame and all five tabs use the six shared catalogs under `analytics`.
+The #272 and #489 design dictionaries were reused and adapted to the implemented
+whole-message ICU contracts. Automated catalog and browser checks are technical
+verification, not approval of these language drafts.
+
+| Language | Human reviewer | Review date | Correction MR / evidence | Status |
+| --- | --- | --- | --- | --- |
+| German | Not assigned | — | — | Pending human review |
+| Swahili | Not assigned | — | — | Pending human review |
+| Vietnamese | Not assigned | — | — | Pending human review |
+| Japanese | Not assigned | — | — | Pending human review |
+| Simplified Chinese | Not assigned | — | — | Pending human review |
+
+Reviewers use the existing Weblate workflow; its correction MR is the review
+evidence. A maintainer records a name, date and correction/review MR only after
+that speaker has actually reviewed the running screens. Retain the independent `passed` and
+`epochs` placeholders in the Net Change Limit sentence when changing word order.
+Protocol names, established cognates and value-only patterns identical to English
+are individually inventoried in `known-english.json`; they are not blanket
+permission to leave new interface prose untranslated.

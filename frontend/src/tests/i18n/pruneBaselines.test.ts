@@ -138,3 +138,27 @@ test.each([
   expect(() => pruneBaselines(directory)).toThrow(/expected/);
   expect(snapshot(directory)).toEqual(before);
 });
+
+test('an explicitly inventoried unchanged protocol label survives pruning', () => {
+  const { directory, writeJson } = fixture();
+  writeJson('en.json', {
+    analytics: { chart: { epoch: 'Epoch', reading: '{value}' } },
+  });
+  for (const locale of translatedLocales)
+    writeJson(`${locale}.json`, {
+      analytics: { chart: { epoch: 'Epoch', reading: '{value}' } },
+    });
+  writeJson(
+    'known-english.json',
+    Object.fromEntries(
+      translatedLocales.map((locale) => [
+        locale,
+        ['analytics.chart.epoch', 'analytics.chart.reading'],
+      ]),
+    ),
+  );
+  pruneBaselines(directory);
+  expect(
+    JSON.parse(readFileSync(join(directory, 'known-english.json'), 'utf8')).sw,
+  ).toEqual(['analytics.chart.epoch', 'analytics.chart.reading']);
+});
