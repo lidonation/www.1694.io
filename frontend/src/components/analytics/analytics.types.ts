@@ -10,6 +10,7 @@ export const shippedAnalyticsTabs = [
   'dreps',
   'governance-actions',
   'voting-bodies',
+  'delegation',
 ] as const satisfies readonly AnalyticsTab[];
 export type AnalyticsPeriod = { from: number; to: number };
 // The same values a chart card takes, so a tab passes the view straight through.

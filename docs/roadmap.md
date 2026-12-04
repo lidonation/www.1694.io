@@ -1,6 +1,7 @@
 # Project Roadmap
 
 - **Budget proposals verification (#390, incomplete acceptance)**: Proposals and ProposalDetail browser specs repaired for the production browser job, axe on every Phase 10 component, and a read-only deployed-build check. Preview `3210f3f5`, signed out: 13 of 15 checks pass; the on-chain proposal page (#563) and returned to treasury (#567) fail. Poll, comments, withdrawn responses, GovTool, screen readers, zoom and mainnet not tested; Preview's proposal service is down (#565). See [verification record](implementation/390-budget-proposals-verification.md).
+- **Delegation Analytics (#493)**: Five cards and four key figures, one validated history read, three-part staked ada, paired change charts/tables, response-ordered size bands and the shared delegator chart implemented for review. Local fixture checks only; native Penpot parity, translations and live-chain/native screen-reader acceptance remain explicit limits. No deployment. See [consumer contract](implementation/493-delegation-analytics.md).
 
 - **Entity public-record storage (#496)**: Constrained identities, immutable canonical/redirect slug namespace, sourced details, action/proposal/group/DRep pairs and append-only Records implemented for review; four canonical identities and 84 researched action ties loaded transactionally. Claim/link writers will maintain the status projections in their own tickets. No public API or deployment. See [storage contract](implementation/496-entities.md).
 
