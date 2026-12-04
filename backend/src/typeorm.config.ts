@@ -18,8 +18,4 @@ const datasource = new DataSource({
   },
   logging: true,
 });
-datasource.initialize().catch((error) => {
-  console.error('Failed to initialize the TypeORM datasource', error);
-  process.exitCode = 1;
-});
 export default datasource;
