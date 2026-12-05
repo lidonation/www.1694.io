@@ -4026,5 +4026,41 @@
     "confirm": "确认邮箱",
     "signInResend": "登录以申请新链接",
     "directory": "返回 Cardano 实体目录"
+  },
+  "entityWalletSigning": {
+    "title": "关联钱包",
+    "badge": "签名 · 无费用",
+    "mainnet": "Cardano 主网",
+    "preview": "Cardano Preview",
+    "publicHeading": "读者将看到的内容",
+    "messageHeading": "钱包将显示的消息",
+    "expiry": "此消息在发出后 10 分钟过期。",
+    "copyMessage": "复制消息",
+    "copyCommand": "复制命令",
+    "copied": "已复制。",
+    "copyFailed": "无法复制。请选择文本并手动复制。",
+    "sign": "签署消息",
+    "useOffline": "我的钱包无法用质押密钥签名",
+    "newMessage": "获取新消息",
+    "cancel": "取消",
+    "done": "完成",
+    "expected": "预期质押地址：{address}",
+    "download": "下载待签消息",
+    "signOffline": "用 cardano-signer 和质押密钥离线签名。保存 JSON 输出，切勿上传你的私钥。",
+    "upload": "上传签名 JSON",
+    "invalidFile": "这不是有效的 JSON 签名文件。未建立任何关联。",
+    "status": {
+      "loading": "正在获取待签消息…",
+      "review": "",
+      "waiting": "正在等待钱包响应…",
+      "saving": "正在验证签名…",
+      "linked": "钱包已关联。",
+      "cancelled": "已在钱包中取消。未建立任何关联。",
+      "wrongAddress": "签名与此地址和消息不匹配。未建立任何关联。",
+      "expired": "消息已过期。未建立任何关联。",
+      "offline": "使用质押密钥离线签名。无需交易。",
+      "unavailable": "无法获取待签消息。未建立任何关联。",
+      "unconfirmed": "无法确认结果。请先查看已关联的钱包，再重试。"
+    }
   }
 }

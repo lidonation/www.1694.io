@@ -4026,5 +4026,41 @@
     "confirm": "E-Mail-Adresse bestätigen",
     "signInResend": "Anmelden, um einen neuen Link anzufordern",
     "directory": "Zurück zu Cardano Entities"
+  },
+  "entityWalletSigning": {
+    "title": "Wallet verknüpfen",
+    "badge": "Signatur · keine Gebühr",
+    "mainnet": "Cardano-Mainnet",
+    "preview": "Cardano Preview",
+    "publicHeading": "Was Leser sehen",
+    "messageHeading": "Die Nachricht, die dein Wallet anzeigt",
+    "expiry": "Diese Nachricht läuft 10 Minuten nach der Ausstellung ab.",
+    "copyMessage": "Nachricht kopieren",
+    "copyCommand": "Befehl kopieren",
+    "copied": "Kopiert.",
+    "copyFailed": "Kopieren fehlgeschlagen. Markiere den Text, um ihn manuell zu kopieren.",
+    "sign": "Nachricht signieren",
+    "useOffline": "Mein Wallet kann nicht mit dem Stake-Schlüssel signieren",
+    "newMessage": "Neue Nachricht abrufen",
+    "cancel": "Abbrechen",
+    "done": "Fertig",
+    "expected": "Erwartete Stake-Adresse: {address}",
+    "download": "Nachricht herunterladen",
+    "signOffline": "Signiere die Nachricht offline mit dem Stake-Schlüssel und cardano-signer. Speichere die JSON-Ausgabe. Lade niemals deinen geheimen Schlüssel hoch.",
+    "upload": "Signatur-JSON hochladen",
+    "invalidFile": "Dies ist keine gültige Signatur-JSON-Datei. Es wurde nichts verknüpft.",
+    "status": {
+      "loading": "Signaturnachricht wird abgerufen …",
+      "review": "",
+      "waiting": "Warten auf dein Wallet …",
+      "saving": "Signatur wird geprüft …",
+      "linked": "Wallet verknüpft.",
+      "cancelled": "Im Wallet abgebrochen. Es wurde nichts verknüpft.",
+      "wrongAddress": "Die Signatur passt nicht zu dieser Adresse und Nachricht. Es wurde nichts verknüpft.",
+      "expired": "Die Nachricht ist abgelaufen. Es wurde nichts verknüpft.",
+      "offline": "Signiere offline mit dem Stake-Schlüssel. Es ist keine Transaktion erforderlich.",
+      "unavailable": "Die Signaturnachricht konnte nicht abgerufen werden. Es wurde nichts verknüpft.",
+      "unconfirmed": "Das Ergebnis konnte nicht bestätigt werden. Prüfe vor einem neuen Versuch die verknüpften Wallets."
+    }
   }
 }

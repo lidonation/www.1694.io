@@ -4026,5 +4026,41 @@
     "confirm": "Xác nhận email",
     "signInResend": "Đăng nhập để yêu cầu liên kết mới",
     "directory": "Quay lại danh sách các tổ chức Cardano"
+  },
+  "entityWalletSigning": {
+    "title": "Liên kết ví",
+    "badge": "Chữ ký · không mất phí",
+    "mainnet": "Mạng chính Cardano",
+    "preview": "Cardano Preview",
+    "publicHeading": "Người đọc sẽ thấy gì",
+    "messageHeading": "Thông điệp ví của bạn sẽ hiển thị",
+    "expiry": "Thông điệp này hết hạn sau 10 phút kể từ khi được tạo.",
+    "copyMessage": "Sao chép thông điệp",
+    "copyCommand": "Sao chép lệnh",
+    "copied": "Đã sao chép.",
+    "copyFailed": "Không thể sao chép. Hãy chọn văn bản để sao chép thủ công.",
+    "sign": "Ký thông điệp",
+    "useOffline": "Ví của tôi không thể ký bằng khóa stake",
+    "newMessage": "Lấy thông điệp mới",
+    "cancel": "Hủy",
+    "done": "Xong",
+    "expected": "Địa chỉ stake dự kiến: {address}",
+    "download": "Tải xuống thông điệp cần ký",
+    "signOffline": "Dùng cardano-signer để ký thông điệp ngoại tuyến bằng khóa stake. Lưu kết quả JSON; không tải khóa bí mật lên.",
+    "upload": "Tải lên tệp chữ ký JSON",
+    "invalidFile": "Đây không phải là tệp chữ ký JSON hợp lệ. Không có liên kết nào được tạo.",
+    "status": {
+      "loading": "Đang lấy thông điệp để ký…",
+      "review": "",
+      "waiting": "Đang chờ ví của bạn…",
+      "saving": "Đang kiểm tra chữ ký…",
+      "linked": "Đã liên kết ví.",
+      "cancelled": "Đã hủy trong ví. Không có liên kết nào được tạo.",
+      "wrongAddress": "Chữ ký không khớp với địa chỉ và thông điệp này. Không có liên kết nào được tạo.",
+      "expired": "Thông điệp đã hết hạn. Không có liên kết nào được tạo.",
+      "offline": "Ký ngoại tuyến bằng khóa stake. Không cần giao dịch.",
+      "unavailable": "Không lấy được thông điệp để ký. Không có liên kết nào được tạo.",
+      "unconfirmed": "Không thể xác nhận kết quả. Hãy kiểm tra các ví đã liên kết trước khi thử lại."
+    }
   }
 }

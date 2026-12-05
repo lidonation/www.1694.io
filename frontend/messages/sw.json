@@ -4026,5 +4026,41 @@
     "confirm": "Thibitisha barua pepe",
     "signInResend": "Ingia ili kuomba kiungo kipya",
     "directory": "Rudi kwenye Mashirika ya Cardano"
+  },
+  "entityWalletSigning": {
+    "title": "Unganisha pochi",
+    "badge": "Sahihi · bila ada",
+    "mainnet": "Mtandao mkuu wa Cardano",
+    "preview": "Cardano Preview",
+    "publicHeading": "Wasomaji wataona nini",
+    "messageHeading": "Ujumbe ambao pochi yako itaonyesha",
+    "expiry": "Ujumbe huu unaisha muda dakika 10 baada ya kutolewa.",
+    "copyMessage": "Nakili ujumbe",
+    "copyCommand": "Nakili amri",
+    "copied": "Imenakiliwa.",
+    "copyFailed": "Haikuweza kunakiliwa. Chagua maandishi ili kuyanakili mwenyewe.",
+    "sign": "Saini ujumbe",
+    "useOffline": "Pochi yangu haiwezi kusaini kwa ufunguo wa stake",
+    "newMessage": "Pata ujumbe mpya",
+    "cancel": "Ghairi",
+    "done": "Nimemaliza",
+    "expected": "Anwani ya stake inayotarajiwa: {address}",
+    "download": "Pakua ujumbe wa kusaini",
+    "signOffline": "Saini ujumbe nje ya mtandao kwa kutumia ufunguo wa stake na cardano-signer. Hifadhi matokeo ya JSON; usipakie ufunguo wako wa siri.",
+    "upload": "Pakia faili ya sahihi ya JSON",
+    "invalidFile": "Faili hii si sahihi halali ya JSON. Hakuna kilichounganishwa.",
+    "status": {
+      "loading": "Tunapata ujumbe wa kusaini…",
+      "review": "",
+      "waiting": "Tunasubiri pochi yako…",
+      "saving": "Tunakagua sahihi…",
+      "linked": "Pochi imeunganishwa.",
+      "cancelled": "Imeghairiwa kwenye pochi. Hakuna kilichounganishwa.",
+      "wrongAddress": "Sahihi hailingani na anwani hii na ujumbe huu. Hakuna kilichounganishwa.",
+      "expired": "Muda wa ujumbe umeisha. Hakuna kilichounganishwa.",
+      "offline": "Saini nje ya mtandao kwa ufunguo wa stake. Hakuna muamala unaohitajika.",
+      "unavailable": "Haikuwezekana kupata ujumbe wa kusaini. Hakuna kilichounganishwa.",
+      "unconfirmed": "Matokeo hayakuweza kuthibitishwa. Kagua pochi zilizounganishwa kabla ya kujaribu tena."
+    }
   }
 }

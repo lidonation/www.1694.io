@@ -4026,5 +4026,41 @@
     "confirm": "メールアドレスを確認",
     "signInResend": "サインインして新しいリンクをリクエスト",
     "directory": "Cardano Entitiesに戻る"
+  },
+  "entityWalletSigning": {
+    "title": "ウォレットをリンク",
+    "badge": "署名 · 手数料なし",
+    "mainnet": "Cardano メインネット",
+    "preview": "Cardano Preview",
+    "publicHeading": "読者に表示される内容",
+    "messageHeading": "ウォレットに表示されるメッセージ",
+    "expiry": "このメッセージは発行から10分で期限切れになります。",
+    "copyMessage": "メッセージをコピー",
+    "copyCommand": "コマンドをコピー",
+    "copied": "コピーしました。",
+    "copyFailed": "コピーできませんでした。テキストを選択して手動でコピーしてください。",
+    "sign": "メッセージに署名",
+    "useOffline": "ウォレットでステークキーを使って署名できない",
+    "newMessage": "新しいメッセージを取得",
+    "cancel": "キャンセル",
+    "done": "完了",
+    "expected": "想定されたステークアドレス：{address}",
+    "download": "チャレンジをダウンロード",
+    "signOffline": "cardano-signer でステークキーを使ってオフライン署名し、JSON 出力を保存してください。秘密鍵は絶対にアップロードしないでください。",
+    "upload": "署名の JSON をアップロード",
+    "invalidFile": "有効な署名 JSON ファイルではありません。リンクは作成されませんでした。",
+    "status": {
+      "loading": "署名メッセージを取得しています…",
+      "review": "",
+      "waiting": "ウォレットの応答を待っています…",
+      "saving": "署名を確認しています…",
+      "linked": "ウォレットをリンクしました。",
+      "cancelled": "ウォレットでキャンセルされました。リンクは作成されませんでした。",
+      "wrongAddress": "署名がアドレスとメッセージに一致しません。リンクは作成されませんでした。",
+      "expired": "メッセージが期限切れです。リンクは作成されませんでした。",
+      "offline": "ステークキーでオフライン署名してください。トランザクションは不要です。",
+      "unavailable": "署名メッセージを取得できませんでした。リンクは作成されませんでした。",
+      "unconfirmed": "結果を確認できませんでした。やり直す前にリンク済みウォレットを確認してください。"
+    }
   }
 }

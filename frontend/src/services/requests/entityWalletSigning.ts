@@ -10,7 +10,7 @@ const hex = z
 const actionRef = z.string().regex(/^[a-f0-9]{64}#(?:0|[1-9][0-9]{0,2})$/);
 const challengeSchema = z.object({
   challengeId: z.uuid(),
-  networkId: z.union([z.literal(0), z.literal(1)]),
+  networkId: z.number().int().min(0).max(1),
   stakeAddress: z
     .string()
     .max(128)

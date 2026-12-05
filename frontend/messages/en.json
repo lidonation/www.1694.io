@@ -4057,5 +4057,41 @@
     "explanation": "A name is shown only when its holder has proved they control a wallet that paid the donation, and chose to add it. They can remove it at any time. The address is always shown.",
     "dateUnknown": "Date unknown",
     "epoch": "Epoch {epoch}"
+  },
+  "entityWalletSigning": {
+    "title": "Link a wallet",
+    "badge": "Signature · no fee",
+    "mainnet": "Cardano mainnet",
+    "preview": "Cardano Preview",
+    "publicHeading": "What readers will see",
+    "messageHeading": "The message your wallet will show",
+    "expiry": "This message expires 10 minutes after it is issued.",
+    "copyMessage": "Copy message",
+    "copyCommand": "Copy command",
+    "copied": "Copied.",
+    "copyFailed": "Could not copy. Select the text to copy it manually.",
+    "sign": "Sign message",
+    "useOffline": "My wallet cannot sign with the stake key",
+    "newMessage": "Get a new message",
+    "cancel": "Cancel",
+    "done": "Done",
+    "expected": "Expected stake address: {address}",
+    "download": "Download the challenge",
+    "signOffline": "Sign the challenge offline with the stake key using cardano-signer. Save the JSON output; never upload your secret key.",
+    "upload": "Upload the signature JSON",
+    "invalidFile": "This is not a valid signature JSON file. Nothing was linked.",
+    "status": {
+      "loading": "Getting a message to sign…",
+      "review": "",
+      "waiting": "Waiting for your wallet…",
+      "saving": "Checking the signature…",
+      "linked": "Wallet linked.",
+      "cancelled": "Cancelled in the wallet. Nothing was linked.",
+      "wrongAddress": "The signature did not match this address and message. Nothing was linked.",
+      "expired": "The message expired. Nothing was linked.",
+      "offline": "Sign with the stake key offline. No transaction is needed.",
+      "unavailable": "Could not get a signing message. Nothing was linked.",
+      "unconfirmed": "Could not confirm the result. Check Linked wallets before trying again."
+    }
   }
 }
