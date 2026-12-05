@@ -936,3 +936,53 @@ localized 404/noindex responses, and opens the shared not-found page in a real
 browser. Build first with `NEXT_PUBLIC_NETWORK_ID=0
 NEXT_PUBLIC_BASE_URL_API=http://127.0.0.1:19460 pnpm build`. Unit tests cover URL
 state, page frames, sitemap gating, navigation links and route-file parity.
+
+### Entity attribution on records (#506)
+
+The governance action's **Where it came from** card starts with
+`AttributedEntityLine`, labelled Entity, when `record.identity.entity` is not
+null. The proposal detail uses its own `record.entity` immediately after the
+title, labelled Submitted by. Neither derives an entity from a wallet link, a
+vendor name, a funding group, or the proposal's linked action. A null entity
+renders no wrapper, placeholder or spacing. The old identity-card claim
+placeholder is removed.
+
+`AttributedEntityLine` adapts the #500 API's status and tie basis to the #502
+shared part. It selects only the permitted logo's light/dark asset, falling
+back to the existing initials tile, and leaves entity names untranslated.
+Existing Entity parts supply the translated labels, status, basis and complete
+link names in all six locales; this change adds no strings.
+
+Card-level singular attribution is an explicit input, not a guess:
+
+- `CycleProposalCard.entity` supplies the entity its figures belong to.
+- `CycleSummaryCards.figureEntities` maps the existing metric identifiers
+  (for example `distributed_ada`) to singular entities; another metric is
+  never attributed merely because one metric has an entity.
+- These inputs select `FigureStub`'s `destination="profile"` variant. Missing
+  attribution retains the generic directory call to action. Profile-page
+  claim/wallet calls to action and badge-only cards are unchanged.
+
+**Integration limits:** the current proposal-list and cycle-summary API
+responses do not supply these singular card attributions, and their production
+callers therefore do not pass these inputs yet. The component behavior is
+implemented and tested, but live card routing remains pending an authoritative
+card-attribution contract. Do not copy the funding group's identity into every
+metric or fetch each detail record just to guess an aggregate attribution.
+The profile route is still a real 404 pending #504, so an action → entity →
+action browser round-trip cannot pass until that profile is implemented.
+
+Local checks:
+
+```sh
+pnpm test --maxWorkers=6
+pnpm typecheck
+pnpm lint
+pnpm format
+pnpm build
+DEV_BROWSER_PATH=/en/dev/entity-attribution DEV_BROWSER_SPEC=cypress/dev/entityAttribution.cy.ts node scripts/test-feedback-browser.mjs
+```
+
+The dev-only fixture exercises both records with and without a long entity
+name. Cypress checks 375/1280 px in both themes, named profile links, focus,
+reflow, and axe. The fixture is excluded from production by `page.dev.tsx`.

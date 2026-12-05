@@ -106,10 +106,6 @@ export function ActionIdentity({
           identity.depositLovelace,
         )}
         {row('returnAddress', identity.depositReturnAddress)}
-        <div className="gap-space-2 flex min-w-0 flex-col">
-          <dt className="type-caption-strong">{t('entity')}</dt>
-          <dd className="type-body-small m-0">{t('unclaimed')}</dd>
-        </div>
       </dl>
       <ExplorerLink
         kind="transaction"

@@ -13,7 +13,11 @@ import { BUILDER_DAO_GROUP } from '@/lib/fundingGroups';
 import { BudgetBar } from './BudgetBar';
 import { FigureBySource } from './FigureBySource';
 import { FigureStub } from './FigureStub';
-import type { BudgetFigureValue, FigureSource } from './figures.types';
+import type {
+  BudgetFigureValue,
+  FigureSource,
+  StubEntity,
+} from './figures.types';
 import type {
   Comparison,
   CycleFigure,
@@ -26,6 +30,7 @@ type SummaryMessages = typeof english.cycleSummary;
 
 type Context = {
   groupName: string;
+  figureEntities?: Readonly<Record<string, StubEntity>>;
   fallbackKind?: CycleSummary['kind'];
   cycleLabel?: string;
   steps?: readonly { key: string; label: string }[];
@@ -80,11 +85,13 @@ function SummaryFigure({
   amount = false,
   groupName,
   groupReports = false,
+  entity,
 }: {
   figure: CycleFigure<string | number>;
   metric: string;
   comparison?: Comparison;
   groupReports?: boolean;
+  entity?: StubEntity;
   amount?: boolean;
   groupName: string;
 }) {
@@ -108,6 +115,8 @@ function SummaryFigure({
       <>
         <FigureStub
           metric={metric}
+          entity={entity}
+          destination="profile"
           state={
             figure.state === 'not published' ? 'not-published' : 'not-imported'
           }
@@ -200,6 +209,7 @@ export function CycleSummaryCards({
   loading = false,
   error = false,
   groupName,
+  figureEntities,
   cycleLabel,
   fallbackKind,
   steps = [],
@@ -224,6 +234,7 @@ export function CycleSummaryCards({
       figure={value}
       metric={label}
       groupName={groupName}
+      entity={metric ? figureEntities?.[metric] : undefined}
       groupReports={data?.bySource.some(
         (row) => row.reportState !== 'group does not report',
       )}

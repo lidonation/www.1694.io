@@ -383,3 +383,40 @@ test('a failed step-label read fails only the step card, not the three valid fig
     .closest('article')!;
   expect(submissions).toHaveTextContent('25');
 });
+
+test('a singular summary metric opens its entity profile without attributing another metric', () => {
+  const data = structuredClone(lump);
+  data.cards.distribution.distributed = unpublished;
+  data.cards.returnedToTreasury = unpublished;
+  data.bySource = [];
+  render(
+    wrap(
+      <CycleSummaryCards
+        data={data}
+        {...context}
+        figureEntities={{
+          distributed_ada: {
+            slug: 'kijani-labs',
+            name: 'Kijani Labs',
+            status: 'unclaimed',
+          },
+        }}
+      />,
+    ),
+  );
+  const card = screen
+    .getByRole('heading', { name: 'Distributed in Round 1' })
+    .closest('article')!;
+  expect(
+    within(card).getByRole('link', { name: 'View profile of Kijani Labs' }),
+  ).toHaveAttribute('href', '/en/cardano-treasury-funded-entities/kijani-labs');
+  const other = screen
+    .getByRole('heading', { name: 'Returned to treasury' })
+    .closest('article')!;
+  expect(
+    within(other).queryByRole('link', { name: 'View profile of Kijani Labs' }),
+  ).toBeNull();
+  expect(
+    within(other).getByRole('link', { name: "Link the organisation's wallet" }),
+  ).toBeVisible();
+});

@@ -1,4 +1,5 @@
 'use client';
+import { AttributedEntityLine } from '@/components/entities/AttributedEntityLine';
 import { useState, type ReactNode } from 'react';
 import { useFormatter, useLocale } from 'next-intl';
 import { Badge } from '@/components/ui/Badge';
@@ -284,6 +285,12 @@ export function ProposalPage({
                   ))
                 : title}
             </h1>
+            {record?.entity && (
+              <AttributedEntityLine
+                label="submitted-by"
+                attribution={record.entity}
+              />
+            )}
             {onchain ? (
               <div className="type-body-small text-text-secondary space-y-space-2">
                 <p>{vendorLine}</p>

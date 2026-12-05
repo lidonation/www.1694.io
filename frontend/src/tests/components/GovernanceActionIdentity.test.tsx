@@ -71,7 +71,9 @@ test('Identity renders and copies every complete value, with lifecycle deposit c
       ),
     );
   }
-  expect(card.getByText('No entity has claimed this action.')).toBeVisible();
+  expect(
+    card.queryByText('No entity has claimed this action.'),
+  ).not.toBeInTheDocument();
   expect(card.getByText(/not proof of a credit/)).toBeVisible();
 });
 for (const state of ['match', 'mismatch', 'unreachable'] as const)
