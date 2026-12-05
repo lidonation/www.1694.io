@@ -125,10 +125,6 @@ export function EntityOwnershipBand({ slug }: { slug: string }) {
       {!hidden && (
         <OwnershipBand
           state={bandState}
-          address={address}
-          drepId=""
-          onSignIn={() => {}}
-          onRetry={() => void access.retry()}
           presentation={{ title, body, actions }}
         />
       )}
