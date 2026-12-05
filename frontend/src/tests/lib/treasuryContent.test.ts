@@ -15,7 +15,7 @@ test('four figures use exact selected endpoints and complete totals', () => {
     change: '10000000000000000',
     withdrawn: '4000000',
     count: 2,
-    donated: '1000000',
+    donated: '4000000',
   });
   data.pots.data!.pop();
   expect(treasuryFigures(data).balance).toBeNull();
@@ -37,7 +37,7 @@ test('income series reconcile exactly, including values beyond Number precision'
   expect(rows[0].values).toEqual({
     fromReserves: '3.000000',
     fromFees: '2.000000',
-    donations: '1.000000',
+    donations: '4.000000',
   });
   const pots = treasuryRows(data.pots.data!, data.network, ['balance']);
   expect(pots[0].values.balance).toBe('10000000000.000001');
@@ -73,4 +73,20 @@ test('malformed lovelace strings read as unavailable instead of throwing', () =>
   expect(
     limitProgress({ ...data.netChangeLimit.data!, withdrawn: '1e6' }).withdrawn,
   ).toBeNull();
+});
+
+test('donation evidence fixtures reconcile to the epoch bars and income', () => {
+  const data = treasuryFixture();
+  for (const point of data.donations.data!.series) {
+    expect(
+      lovelaceTotal(
+        data.donations
+          .data!.rows.filter((row) => row.epoch === point.epoch)
+          .map((row) => row.amount),
+      ),
+    ).toBe(point.amount);
+    expect(
+      data.income.data!.find((row) => row.epoch === point.epoch)?.donations,
+    ).toBe(point.amount);
+  }
 });

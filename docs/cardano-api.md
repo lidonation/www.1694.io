@@ -195,6 +195,21 @@ are unchanged. Verify the paired gateway in Preview before enabling; keep the
 flag off on unaudited networks. For rollback, disable the backend flag before
 rolling the gateway back. No database reset or force-sync is needed.
 
+## Native gateway governance reads
+
+Direction: read governance data from the gateway at request time, not from
+copies synced into the application database. `BlockfrostService.readGatewayGovernance(route, query)`
+in the backend reads the gateway's `/api/v2/governance/*` routes (served only
+from db-sync; catalogue in infrastructure's
+`wiki/reference/gateway-dbsync-governance-catalogue.md`) on the same gateway
+origin and key. It is used only in gateway mode, accepts only a
+`source: "dbsync"` envelope, and reports a `503` or any other failure as
+`GatewayGovernanceUnavailable`, never a provider deferral, so one unavailable
+route cannot pause other Cardano reads. Callers cache what cannot change (closed
+epochs) and degrade to "unavailable", never to a guess. First consumer: the
+committee inputs of every tally (`COMMITTEE_GATEWAY`, see
+[committee epoch state](specs/committee-epoch-state.md#direct-gateway-reads-5-december-2026)).
+
 ## Per-address vote delegation history (#455)
 
 This is an explicit, narrow exception to spec 03's removal of direct db-sync.

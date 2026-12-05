@@ -1,3 +1,5 @@
+import { EntityClaimClient } from '@/components/entities/EntityClaimClient';
+import { entityClaimsEnabled } from '@/lib/entityClaimFeature';
 import type { Metadata } from 'next';
 import { EntityDisputeClient } from '@/components/entities/EntityDisputeClient';
 import { disputeSubject } from '@/lib/entityDispute';
@@ -20,6 +22,18 @@ export default async function EntityRouteStatus({
   }>;
 }) {
   const query = await searchParams;
+  if (
+    entityClaimsEnabled &&
+    query.entity &&
+    isEntitySlug(query.entity) &&
+    query.tab === 'claim'
+  )
+    return (
+      <EntityClaimClient
+        slug={query.entity}
+        seed={{ status: query.status === '503' ? 'failed' : 'not-found' }}
+      />
+    );
   if (query.entity && isEntitySlug(query.entity) && query.tab === 'dispute')
     return (
       <EntityDisputeClient

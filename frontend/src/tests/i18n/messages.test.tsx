@@ -1,3 +1,4 @@
+import { pendingDonorTranslations } from './pendingDonorTranslations';
 import { analyticsIntentionalEnglish } from './analyticsIntentionalEnglish';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -34,7 +35,11 @@ describe('message catalogs', () => {
       const sourceKeys = keys(english);
       const catalogKeys = keys(catalog);
       expect({
-        missing: sourceKeys.filter((key) => !catalogKeys.includes(key)),
+        missing: sourceKeys.filter(
+          (key) =>
+            !catalogKeys.includes(key) &&
+            !(pendingDonorTranslations as readonly string[]).includes(key),
+        ),
         extra: catalogKeys.filter((key) => !sourceKeys.includes(key)),
       }).toEqual({ missing: [], extra: [] });
       for (const namespace of ['shell', 'home', 'learn', 'system', 'common']) {
@@ -319,8 +324,8 @@ describe('catalog-wide translation guards', () => {
   });
   test.each(locales.variants)(
     '%s preserves all ICU argument and tag identities',
-    (locale) => {
-      const translated = catalogLeaves(readJson(`${locale}.json`));
+    async (locale) => {
+      const translated = catalogLeaves(await getLocaleMessages(locale));
       for (const [key, message] of Object.entries(source)) {
         expect(icuArguments(translated[key]), `${locale}:${key}`).toEqual(
           icuArguments(message),
@@ -437,3 +442,18 @@ test.each(locales.variants)(
     );
   },
 );
+
+test('only the exact #541 donor strings are deferred to #545, with working English fallback', async () => {
+  expect(
+    Object.keys(catalogLeaves(english))
+      .filter((key) => key.startsWith('donorLine.'))
+      .sort(),
+  ).toEqual([...pendingDonorTranslations]);
+  for (const locale of translatedLocales) {
+    const messages = await getLocaleMessages(locale);
+    expect(messages.donorLine).toEqual({
+      ...english.donorLine,
+      ...(readJson(`${locale}.json`).donorLine ?? {}),
+    });
+  }
+});
