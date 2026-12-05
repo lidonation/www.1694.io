@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import {
   LoadingPlaceholder,
   Skeleton,
@@ -14,8 +14,8 @@ import {
   entityRecordChanges,
   entityRecordPageSize,
   type EntityRecordEntry,
-  type EntityRecordPage,
 } from '@/lib/entityRecord';
+import { instant } from '@/lib/valueFormatters';
 import { getEntityRecord } from '@/services/requests/getEntityRecord';
 import { useEntityDate } from './useEntityDate';
 
@@ -29,10 +29,16 @@ export function EntityRecordContent({ slug }: { slug: string }) {
   const t = useTranslations('entityRecord');
   const date = useEntityDate();
   const [page, setPage] = useState(1);
-  const client = useQueryClient();
+  // The last page count read, kept outside the query cache so a failed page
+  // still offers navigation after earlier pages have been evicted.
+  const [knownPages, setKnownPages] = useState(1);
   const query = useQuery({
     queryKey: ['entity-record', slug, page],
-    queryFn: () => getEntityRecord(slug, page),
+    queryFn: async () => {
+      const result = await getEntityRecord(slug, page);
+      setKnownPages(result.totalPages);
+      return result;
+    },
     retry: false,
     refetchOnWindowFocus: false,
     staleTime: 60_000,
@@ -43,7 +49,9 @@ export function EntityRecordContent({ slug }: { slug: string }) {
       header: t('when'),
       width: '24%',
       cell: (row) => (
-        <time dateTime={row.recordedAt}>{date(row.recordedAt)}</time>
+        <time dateTime={instant(row.recordedAt)?.toISOString()}>
+          {date(row.recordedAt)}
+        </time>
       ),
     },
     {
@@ -72,13 +80,7 @@ export function EntityRecordContent({ slug }: { slug: string }) {
     },
   ];
   const record = query.data;
-  const pageCount = Math.max(
-    1,
-    record?.totalPages ??
-      client.getQueryData<EntityRecordPage>(['entity-record', slug, 1])
-        ?.totalPages ??
-      1,
-  );
+  const pageCount = Math.max(1, record?.totalPages ?? knownPages);
   const onlyFirstEntry =
     record &&
     (record.totalItems === 0 ||

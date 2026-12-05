@@ -40,11 +40,16 @@ const page = {
   itemsPerPage: 24,
 };
 const respond = (body: unknown) => new Response(JSON.stringify(body));
-function view(ui = <EntityRecordContent slug="kijani-labs" />) {
+function view(
+  ui = <EntityRecordContent slug="kijani-labs" />,
+  gcTime?: number,
+) {
   return render(
     <QueryClientProvider
       client={
-        new QueryClient({ defaultOptions: { queries: { retry: false } } })
+        new QueryClient({
+          defaultOptions: { queries: { retry: false, gcTime } },
+        })
       }
     >
       <NextIntlClientProvider
@@ -82,7 +87,7 @@ test('full record: public head/tabs, lead, semantic table and labelled mobile en
   ).toEqual(['When', 'What changed', 'By']);
   expect(within(table).getByText('3 December 2026')).toHaveAttribute(
     'dateTime',
-    entry.recordedAt,
+    '2026-12-03T12:00:00.000Z',
   );
   expect(within(table).getByText(/Kwa sababu/)).toHaveAttribute(
     'translate',
@@ -174,4 +179,44 @@ test('pagination reads the requested page, never labels old rows as the new page
       25,
     ),
   );
+});
+test('a database timestamp with microseconds becomes a valid datetime attribute', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () =>
+      respond({
+        ...page,
+        data: [{ ...entry, recordedAt: '2026-12-03T12:00:00.123456+00:00' }],
+        totalItems: 1,
+      }),
+    ),
+  );
+  view();
+  expect(
+    await screen.findAllByText('3 December 2026').then(([time]) => time),
+  ).toHaveAttribute('dateTime', '2026-12-03T12:00:00.123Z');
+});
+test('a failed later page keeps page navigation after earlier pages leave the cache', async () => {
+  const first = {
+    ...page,
+    data: Array.from({ length: 24 }, (_, i) => ({ ...entry, id: String(i) })),
+    totalItems: 49,
+    totalPages: 3,
+  };
+  const fetcher = vi.fn(async (_input: RequestInfo | URL) => respond(first));
+  vi.stubGlobal('fetch', fetcher);
+  view(undefined, 0);
+  await screen.findByRole('table');
+  fetcher.mockImplementation(async () => respond({ ...first, currentPage: 2 }));
+  fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+  await waitFor(() =>
+    expect(String(fetcher.mock.calls.at(-1)?.[0])).toContain('page=2&'),
+  );
+  await screen.findByRole('table');
+  // Let the unobserved first page be garbage-collected.
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  fetcher.mockImplementation(async () => new Response('{}', { status: 503 }));
+  fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+  await screen.findByRole('button', { name: 'Try again' });
+  expect(screen.getByRole('button', { name: 'Previous' })).toBeEnabled();
 });
