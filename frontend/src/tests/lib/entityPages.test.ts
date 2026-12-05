@@ -173,9 +173,14 @@ test('dispute page supplies the profile and a validated subject without reading 
   );
 });
 
-test.each(['other', 'wrong_wallet', 'unknown', ['other', 'wrong_wallet']])(
-  'dispute status page restores only a validated subject: %s',
-  async (subject) => {
+test.each([
+  { subject: 'other' },
+  { subject: 'wrong_wallet' },
+  { subject: 'unknown' },
+  { subject: ['other', 'wrong_wallet'] },
+])(
+  'dispute status page restores only a validated subject: $subject',
+  async ({ subject }) => {
     const { default: statusPage } =
       await import('../../app/[locale]/entity-route-status/page');
     const rendered = await statusPage({
