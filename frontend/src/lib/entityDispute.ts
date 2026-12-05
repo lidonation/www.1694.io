@@ -1,5 +1,11 @@
 import { z } from 'zod';
 
+export const disputeLimits = {
+  text: 10_000,
+  email: 254,
+  bodyBytes: 32_768,
+} as const;
+
 export const disputeSubjects = [
   'wrong_managers',
   'wrong_detail',
@@ -14,7 +20,7 @@ export const entityDisputeSchema = z
     text: z
       .string()
       .min(1)
-      .max(10_000)
+      .max(disputeLimits.text)
       .refine(
         (value) =>
           value.trim().length > 0 &&
@@ -26,10 +32,13 @@ export const entityDisputeSchema = z
             );
           }),
       ),
-    email: z.email().max(254),
+    email: z.email().max(disputeLimits.email),
   })
   .superRefine((value, context) => {
-    if (new TextEncoder().encode(JSON.stringify(value)).length > 32_768)
+    if (
+      new TextEncoder().encode(JSON.stringify(value)).length >
+      disputeLimits.bodyBytes
+    )
       context.addIssue({
         code: 'custom',
         path: ['text'],
