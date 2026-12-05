@@ -34,6 +34,7 @@ import { EntityReviewAudit1796421000000 } from '../src/migrations/1796421000000-
 import { EntityClaims1796422000000 } from '../src/migrations/1796422000000-EntityClaims';
 import { EntityProfileProvenance1796412000000 } from '../src/migrations/1796412000000-EntityProfileProvenance';
 import { EntityDetails1796423000000 } from '../src/migrations/1796423000000-EntityDetails';
+import { EntityWalletLinks1796424000000 } from '../src/migrations/1796424000000-EntityWalletLinks';
 import catalogue from '../src/entity-registry/data/public-record-2026-11-19.json';
 
 const url =
@@ -115,6 +116,7 @@ describe.skipIf(!url)('entity edit details HTTP and PostgreSQL', () => {
       await new EntityReviewAudit1796421000000().up(m as never);
       await new EntityClaims1796422000000().up(m as never);
       await new EntityDetails1796423000000().up(m as never);
+      await new EntityWalletLinks1796424000000().up(m as never);
       await m.query(`INSERT INTO entities(id,slug,kind,approved_claim_count) VALUES('ent_detail_test','detail-test','company',2);
         INSERT INTO entity_slugs VALUES('detail-test','ent_detail_test');
         INSERT INTO entity_details VALUES('ent_detail_test','name','"Original"','public_record',CURRENT_DATE,'Public record');
@@ -243,7 +245,14 @@ describe.skipIf(!url)('entity edit details HTTP and PostgreSQL', () => {
       .get('/entity-review/details')
       .set('Cookie', cookie(0))
       .expect(200);
-    expect((queue.body as { data: unknown[] }).data.length).toBe(2);
+    const waiting = (queue.body as { data: Record<string, unknown>[] }).data;
+    expect(waiting.length).toBe(2);
+    // The reviewer sees which profile each change is for, by its public name and address.
+    for (const change of waiting)
+      expect(change).toMatchObject({
+        entityName: 'Original',
+        entitySlug: 'detail-test',
+      });
     await http()
       .get('/entity-review/details')
       .set('Cookie', cookie(1))
