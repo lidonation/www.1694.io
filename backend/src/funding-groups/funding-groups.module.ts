@@ -17,12 +17,19 @@ import {
 } from './cycle-summary.service';
 import { FundingGroupsController } from './funding-groups.controller';
 import { FundingGroupsService } from './funding-groups.service';
+import { GroupDetailController } from './group-detail.controller';
+import { GroupDetailService } from './group-detail.service';
 
 @Module({
   imports: [BlockfrostModule, ProposalsModule, BudgetSnapshotsModule],
-  controllers: [FundingGroupsController, CycleSummaryController],
+  controllers: [
+    FundingGroupsController,
+    CycleSummaryController,
+    GroupDetailController,
+  ],
   providers: [
     FundingGroupsService,
+    GroupDetailService,
     CycleMandateService,
     CycleSummaryService,
     { provide: VENDOR_CONTRACT_READER, useClass: SnapshotVendorContracts },
