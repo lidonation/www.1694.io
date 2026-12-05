@@ -380,3 +380,30 @@ test('an award with no imported distribution date says so without inventing a da
   expect(screen.getByText('Distribution date not imported.')).toBeVisible();
   expect(screen.queryByText('Not on chain')).toBeNull();
 });
+
+test('singular proposal figure links go to its profile, not a claim or wallet page', () => {
+  const missing = {
+    availability: 'not published' as const,
+    reason: 'No report',
+  };
+  renderUi(
+    <CycleProposalCard
+      proposal={{ ...row, requested: missing, awarded: missing, paid: missing }}
+      context={context}
+      entity={{ slug: 'kijani-labs', name: 'Kijani Labs', status: 'claimed' }}
+    />,
+  );
+  expect(
+    screen.getAllByRole('link', { name: 'View profile of Kijani Labs' }),
+  ).toHaveLength(3);
+  for (const link of screen.getAllByRole('link', {
+    name: 'View profile of Kijani Labs',
+  }))
+    expect(link).toHaveAttribute(
+      'href',
+      '/en/cardano-treasury-funded-entities/kijani-labs',
+    );
+  expect(
+    screen.queryByRole('link', { name: 'Link a wallet for transparency' }),
+  ).toBeNull();
+});

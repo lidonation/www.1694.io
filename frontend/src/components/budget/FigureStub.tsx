@@ -3,6 +3,7 @@
 import { Badge } from '@/components/ui/Badge';
 import { Link } from '@/components/ui/Link';
 import { mobileDestinations } from '@/components/layout/mobile-menu.types';
+import { useEntityTranslations } from '@/components/entities/useEntityTranslations';
 import { entityPath } from '@/lib/entityRoutes';
 import { useFigureTranslations } from './useFigureTranslations';
 import type { FigureStubProps, StubEntity } from './figures.types';
@@ -24,9 +25,17 @@ function useStubAction(entity?: StubEntity) {
 
 export function FigureStub(props: FigureStubProps) {
   const { metric, sourceName } = props;
+  const et = useEntityTranslations();
   const t = useFigureTranslations();
   const entity = props.state === 'not-attributable' ? undefined : props.entity;
-  const action = useStubAction(entity);
+  const defaultAction = useStubAction(entity);
+  const profile =
+    props.state !== 'not-attributable' &&
+    props.destination === 'profile' &&
+    entity;
+  const action = profile
+    ? { href: entityPath(entity.slug), text: et('card.viewProfile') }
+    : defaultAction;
   const named = (value: string) =>
     sourceName ? t('figureName', { source: sourceName, value }) : value;
   if (props.state === 'not-attributable')
@@ -70,7 +79,15 @@ export function FigureStub(props: FigureStubProps) {
       )}
       {unpublished && !props.badgeOnly && (
         <span className="inline-flex items-center [&>a]:min-h-11">
-          <Link href={action.href} arrow={Boolean(entity)}>
+          <Link
+            href={action.href}
+            arrow={Boolean(entity)}
+            aria-label={
+              profile
+                ? et('card.viewProfileName', { name: entity.name })
+                : undefined
+            }
+          >
             {action.text}
           </Link>
         </span>

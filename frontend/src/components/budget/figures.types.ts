@@ -46,6 +46,7 @@ export type FigureStubProps = {
       state: MissingFigure['kind'];
       /** The entity the figure belongs to: its name and call to action replace the generic ones. */
       entity?: StubEntity;
+      destination?: 'profile';
       /** A card has no room for the sentence or the call to action. */
       badgeOnly?: boolean;
     }

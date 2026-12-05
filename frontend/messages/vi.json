@@ -2304,8 +2304,6 @@
     "depositUnknown": "Không có trạng thái tiền đặt cọc",
     "depositCaveat": "Trạng thái tiền đặt cọc theo vòng đời của hành động; đây không phải bằng chứng đã ghi có vào địa chỉ hoàn tiền.",
     "returnAddress": "Địa chỉ hoàn tiền đặt cọc",
-    "entity": "Tổ chức đứng sau",
-    "unclaimed": "Chưa có tổ chức nào nhận hành động này.",
     "transaction": "Xem giao dịch",
     "unmatched": "Không thuộc hợp đồng nào"
   },
