@@ -12,6 +12,8 @@ changes.
 
 ### Added
 
+- Add the MBOs & Groups directory API with name/alias search, independent kind and funding-role filters, entry counts, sourced model-specific funding cards, explicit historical/current scopes and PRAGMA’s no-process state (#526).
+
 - Private entity claims API (#508): session-bound claim codes, expiring email confirmation, confirmed-only reviewer queue, atomic approval/decline audits and multiple-manager ownership. Email remains disabled pending wording, sender and confirmation-page release gates.
 
 - Entity reviewer foundation (#507): deployment-owned per-network allow-lists, hidden cookie-session review routes, action/proposal ties and atomic public Records with private append-only decision audits.
