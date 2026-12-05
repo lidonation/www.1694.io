@@ -55,6 +55,12 @@ const figureSource = z.discriminatedUnion('kind', [
   }),
   z.object({ kind: z.literal('entity'), recordedOn: day }),
 ]);
+export const entityLinkKinds = [
+  'website',
+  'x',
+  'github',
+  'cardano_forum',
+] as const;
 export const notAttributableReasons = [
   'return-shared-by-cycle',
   'return-shared-by-group',
@@ -62,7 +68,11 @@ export const notAttributableReasons = [
   'shared-between-entities',
 ] as const;
 const figure = z.discriminatedUnion('kind', [
-  z.object({ kind: z.literal('amount'), amount: lovelace, source: figureSource }),
+  z.object({
+    kind: z.literal('amount'),
+    amount: lovelace,
+    source: figureSource,
+  }),
   z.object({
     kind: z.literal('zero'),
     amount: z.literal('0'),
@@ -99,7 +109,11 @@ export const entityProfileSchema = z.object({
     logo: sourced(
       z.object({ light: logoPath, dark: logoPath, permission: z.string() }),
     ).nullable(),
-    links: z.array(sourced(z.string()).extend({ kind: z.string() })),
+    links: z.array(
+      sourced(z.string().regex(/^https?:\/\/[^\s]+$/)).extend({
+        kind: z.enum(entityLinkKinds),
+      }),
+    ),
   }),
   governanceActions: page(entityActionSchema),
   linkedWallets: z.array(linkedWallet),
@@ -138,9 +152,7 @@ const movedSchema = z.object({
 });
 
 /** Read one API answer: a profile, a retired alias, or nothing usable. */
-export function entityProfileFromBody(
-  body: unknown,
-): EntityProfileResult {
+export function entityProfileFromBody(body: unknown): EntityProfileResult {
   const moved = movedSchema.safeParse(body);
   if (moved.success) return { status: 'moved', slug: moved.data.slug };
   const profile = entityProfileSchema.safeParse(body);

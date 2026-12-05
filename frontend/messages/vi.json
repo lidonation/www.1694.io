@@ -3578,5 +3578,107 @@
       "viewAddress": "Xem địa chỉ",
       "viewAddressName": "Xem địa chỉ {address} trên {destination}. Rời 1694.io, mở trong thẻ mới"
     }
+  },
+  "entityProfile": {
+    "home": "Trang chủ",
+    "directory": "Tổ chức Cardano",
+    "statusLine": {
+      "unclaimed": "Được dựng từ hồ sơ công khai. Chưa ai từ {name} nhận hồ sơ này.",
+      "claimed": "Được nhận vào {date}. Một người tại Lido Nation đã kiểm tra yêu cầu.",
+      "walletLinked": "Được nhận vào {date}. {count, plural, other {Đã liên kết # ví.}}"
+    },
+    "tabs": {
+      "label": "Các phần của tổ chức",
+      "profile": "Hồ sơ",
+      "record": "Nhật ký"
+    },
+    "stale": {
+      "title": "Hồ sơ này có thể đã cũ",
+      "body": "Lần cuối chúng tôi đọc hồ sơ là {date}. Số lượng và số liệu có thể đã thay đổi kể từ đó."
+    },
+    "loading": "Đang tải hồ sơ tổ chức…",
+    "failed": {
+      "title": "Chúng tôi không tải được hồ sơ này",
+      "body": "Kết nối của bạn tới 1694.io không có vấn đề: hồ sơ của chúng tôi không phản hồi. Hãy thử lại sau giây lát.",
+      "retry": "Thử lại"
+    },
+    "notFound": {
+      "title": "Chúng tôi không tìm thấy tổ chức đó",
+      "body": "Địa chỉ có thể bị gõ sai, hoặc tổ chức đã được gộp vào một tổ chức khác. Không có gì bị thay đổi.",
+      "link": "Tất cả tổ chức Cardano"
+    },
+    "identity": {
+      "title": "Danh tính",
+      "about": "Giới thiệu",
+      "noDescription": "Chưa có mô tả. Tổ chức có thể thêm sau khi nhận hồ sơ của mình.",
+      "links": {
+        "website": "Trang web",
+        "x": "X",
+        "github": "GitHub",
+        "cardano_forum": "Cardano Forum"
+      },
+      "linkName": "{label}: {address}. Rời 1694.io, mở trong thẻ mới",
+      "fromRecord": "Từ hồ sơ công khai · đọc ngày {date}",
+      "fromEntity": "Từ tổ chức · {date}",
+      "logoShown": "Logo được hiển thị khi có sự cho phép.",
+      "noLogo": "Không có logo: chúng tôi chỉ hiển thị logo khi được cho phép."
+    },
+    "actions": {
+      "title": "Hành động quản trị ({count})",
+      "basis": {
+        "action_metadata": "Gắn với tổ chức này qua siêu dữ liệu của chính hành động · {date}",
+        "public_record": "Gắn với tổ chức này qua hồ sơ công khai · {date}",
+        "lido_nation": "Được một người tại Lido Nation gắn với tổ chức này · {date}"
+      },
+      "titleUnavailable": "Chưa có tiêu đề",
+      "view": "Xem hành động",
+      "viewName": "Xem hành động: {title}",
+      "all": "Tất cả {count} hành động quản trị",
+      "noneTitle": "Chưa có hành động quản trị nào trên chuỗi",
+      "noneBody": "{name} chỉ gắn với các đề xuất ngoài chuỗi. Hành động sẽ hiện ở đây khi có một hành động được gửi và gắn với tổ chức.",
+      "noneBodyAlone": "Hành động sẽ hiện ở đây khi có một hành động được gửi và gắn với {name}."
+    },
+    "lists": {
+      "loading": "Đang tải toàn bộ danh sách…",
+      "failed": "Chúng tôi không tải được toàn bộ danh sách. Ba mục đầu tiên vẫn được hiển thị."
+    },
+    "proposals": {
+      "title": "Đề xuất ngoài chuỗi ({count})",
+      "all": "Tất cả {count} đề xuất",
+      "none": "Không có đề xuất ngoài chuỗi nào gắn với tổ chức này."
+    },
+    "group": {
+      "title": "Đề xuất ngoài chuỗi · Quỹ",
+      "lead": "{name} cũng điều hành một quy trình cấp vốn",
+      "body": "Các chu kỳ, đề xuất và bốn số liệu (nhận, cấp, giải ngân, hoàn trả) nằm trên trang nhóm, và chỉ ở đó."
+    },
+    "funds": {
+      "title": "Quỹ",
+      "awarded": "Đã cấp",
+      "distributed": "Đã giải ngân",
+      "returned": "Đã hoàn trả kho bạc",
+      "milestones": "Cột mốc đã hoàn thành",
+      "milestonesValue": "{completed} trên {total}",
+      "stablecoin": "Thanh toán bằng stablecoin: số tiền nằm trong chi tiết của từng cột mốc.",
+      "reasons": {
+        "return-shared-by-cycle": "Khoản hoàn trả được thực hiện cho nhiều đề xuất cùng lúc nên không thể chia cho từng đề xuất.",
+        "return-shared-by-group": "Khoản hoàn trả được thực hiện cho cả nhóm nên không thể chia cho các đề xuất của nhóm.",
+        "mixed-currencies": "Các khoản tiền ở nhiều loại tiền tệ nên không thể cộng lại.",
+        "shared-between-entities": "Khoản tiền được chia sẻ với các tổ chức khác nên không thể tách ra."
+      }
+    },
+    "wallets": {
+      "title": "Ví đã liên kết",
+      "none": "Chưa liên kết ví nào.",
+      "noneHint": "Tổ chức có thể liên kết ví sau khi yêu cầu được chấp thuận."
+    },
+    "also": {
+      "title": "Cũng có trên 1694.io"
+    },
+    "dispute": {
+      "title": "Trang này có gì sai không?",
+      "link": "Gửi khiếu nại",
+      "body": "Một người tại Lido Nation xử lý mọi khiếu nại."
+    }
   }
 }

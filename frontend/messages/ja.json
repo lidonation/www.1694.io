@@ -3578,5 +3578,107 @@
       "viewAddress": "アドレスを見る",
       "viewAddressName": "アドレスを見る：{address}（{destination}）。1694.io を離れ、新しいタブで開きます"
     }
+  },
+  "entityProfile": {
+    "home": "ホーム",
+    "directory": "Cardano エンティティ",
+    "statusLine": {
+      "unclaimed": "公開記録から作成されています。{name} の誰もこのプロフィールを申請していません。",
+      "claimed": "{date} に申請されました。Lido Nation の担当者が申請を確認しました。",
+      "walletLinked": "{date} に申請されました。{count, plural, other {# 個のウォレットが連携済みです。}}"
+    },
+    "tabs": {
+      "label": "エンティティのセクション",
+      "profile": "プロフィール",
+      "record": "記録"
+    },
+    "stale": {
+      "title": "このプロフィールは最新でない可能性があります",
+      "body": "記録を最後に読み込んだのは {date} です。件数と数値はその後変わっている可能性があります。"
+    },
+    "loading": "エンティティのプロフィールを読み込み中…",
+    "failed": {
+      "title": "このプロフィールを読み込めませんでした",
+      "body": "1694.io への接続に問題はありません。こちらの記録が応答しませんでした。しばらくしてからもう一度お試しください。",
+      "retry": "もう一度試す"
+    },
+    "notFound": {
+      "title": "そのエンティティは見つかりませんでした",
+      "body": "アドレスの入力ミスか、エンティティが別のエンティティに統合された可能性があります。何も変更されていません。",
+      "link": "すべての Cardano エンティティ"
+    },
+    "identity": {
+      "title": "概要",
+      "about": "紹介",
+      "noDescription": "説明はありません。エンティティはプロフィールを申請した後に追加できます。",
+      "links": {
+        "website": "ウェブサイト",
+        "x": "X",
+        "github": "GitHub",
+        "cardano_forum": "Cardano Forum"
+      },
+      "linkName": "{label}: {address}。1694.io を離れ、新しいタブで開きます",
+      "fromRecord": "公開記録より · {date} に読み込み",
+      "fromEntity": "エンティティより · {date}",
+      "logoShown": "ロゴは許可を得て表示しています。",
+      "noLogo": "ロゴなし：ロゴは許可がある場合にのみ表示します。"
+    },
+    "actions": {
+      "title": "ガバナンスアクション（{count}）",
+      "basis": {
+        "action_metadata": "アクション自身のメタデータによりこのエンティティに関連付け · {date}",
+        "public_record": "公開記録によりこのエンティティに関連付け · {date}",
+        "lido_nation": "Lido Nation の担当者によりこのエンティティに関連付け · {date}"
+      },
+      "titleUnavailable": "タイトルはまだありません",
+      "view": "アクションを見る",
+      "viewName": "アクションを見る：{title}",
+      "all": "ガバナンスアクション全 {count} 件",
+      "noneTitle": "オンチェーンのガバナンスアクションはまだありません",
+      "noneBody": "{name} はオフチェーン提案にのみ関連付けられています。アクションが提出され関連付けられると、ここに表示されます。",
+      "noneBodyAlone": "アクションが提出され {name} に関連付けられると、ここに表示されます。"
+    },
+    "lists": {
+      "loading": "一覧全体を読み込み中…",
+      "failed": "一覧全体を読み込めませんでした。最初の 3 件は引き続き表示されています。"
+    },
+    "proposals": {
+      "title": "オフチェーン提案（{count}）",
+      "all": "提案全 {count} 件",
+      "none": "このエンティティに関連付けられたオフチェーン提案はありません。"
+    },
+    "group": {
+      "title": "オフチェーン提案 · 資金",
+      "lead": "{name} は資金提供プロセスも運営しています",
+      "body": "そのサイクル、提案、4 つの数値（受領、採択、分配、返還）はグループページにあり、そこにのみ掲載されます。"
+    },
+    "funds": {
+      "title": "資金",
+      "awarded": "採択額",
+      "distributed": "分配額",
+      "returned": "トレジャリーへの返還額",
+      "milestones": "完了したマイルストーン",
+      "milestonesValue": "{total} 件中 {completed} 件",
+      "stablecoin": "ステーブルコインで支払われています。金額は各マイルストーンの詳細にあります。",
+      "reasons": {
+        "return-shared-by-cycle": "返還は複数の提案についてまとめて行われたため、提案ごとに分けられません。",
+        "return-shared-by-group": "返還はグループ全体として行われたため、その提案ごとに分けられません。",
+        "mixed-currencies": "金額が複数の通貨にまたがるため、合算できません。",
+        "shared-between-entities": "金額は他のエンティティと共有されているため、分けられません。"
+      }
+    },
+    "wallets": {
+      "title": "連携ウォレット",
+      "none": "連携しているウォレットはありません。",
+      "noneHint": "エンティティは申請が承認された後にウォレットを連携できます。"
+    },
+    "also": {
+      "title": "1694.io のその他のページ"
+    },
+    "dispute": {
+      "title": "このページに誤りがありますか？",
+      "link": "異議を申し立てる",
+      "body": "すべての異議は Lido Nation の担当者が対応します。"
+    }
   }
 }

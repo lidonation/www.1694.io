@@ -3578,5 +3578,107 @@
       "viewAddress": "Tazama anwani",
       "viewAddressName": "Tazama anwani {address} kwenye {destination}. Inaondoka 1694.io, inafunguka kwenye kichupo kipya"
     }
+  },
+  "entityProfile": {
+    "home": "Nyumbani",
+    "directory": "Taasisi za Cardano",
+    "statusLine": {
+      "unclaimed": "Imejengwa kutoka kwenye rekodi ya umma. Hakuna mtu kutoka {name} aliyedai wasifu huu.",
+      "claimed": "Imedaiwa tarehe {date}. Mtu wa Lido Nation alikagua dai hilo.",
+      "walletLinked": "Imedaiwa tarehe {date}. {count, plural, one {Pochi # imeunganishwa.} other {Pochi # zimeunganishwa.}}"
+    },
+    "tabs": {
+      "label": "Sehemu za taasisi",
+      "profile": "Wasifu",
+      "record": "Kumbukumbu"
+    },
+    "stale": {
+      "title": "Wasifu huu huenda umepitwa na wakati",
+      "body": "Tulisoma rekodi mara ya mwisho tarehe {date}. Idadi na takwimu huenda zimebadilika tangu hapo."
+    },
+    "loading": "Inapakia wasifu wa taasisi…",
+    "failed": {
+      "title": "Hatukuweza kupakia wasifu huu",
+      "body": "Muunganisho wako na 1694.io hauna tatizo: rekodi yetu haikujibu. Jaribu tena baada ya muda mfupi.",
+      "retry": "Jaribu tena"
+    },
+    "notFound": {
+      "title": "Hatukuweza kupata taasisi hiyo",
+      "body": "Huenda anwani imeandikwa vibaya, au taasisi imeunganishwa na nyingine. Hakuna kilichobadilishwa.",
+      "link": "Taasisi zote za Cardano"
+    },
+    "identity": {
+      "title": "Utambulisho",
+      "about": "Kuhusu",
+      "noDescription": "Hakuna maelezo. Taasisi inaweza kuongeza baada ya kudai wasifu wake.",
+      "links": {
+        "website": "Tovuti",
+        "x": "X",
+        "github": "GitHub",
+        "cardano_forum": "Cardano Forum"
+      },
+      "linkName": "{label}: {address}. Inatoka 1694.io, inafunguka kwenye kichupo kipya",
+      "fromRecord": "Kutoka kwenye rekodi ya umma · ilisomwa {date}",
+      "fromEntity": "Kutoka kwa taasisi · {date}",
+      "logoShown": "Nembo imeonyeshwa kwa ruhusa.",
+      "noLogo": "Hakuna nembo: tunaonyesha nembo kwa ruhusa tu."
+    },
+    "actions": {
+      "title": "Hatua za utawala ({count})",
+      "basis": {
+        "action_metadata": "Imeunganishwa na taasisi hii kwa metadata ya hatua yenyewe · {date}",
+        "public_record": "Imeunganishwa na taasisi hii kwa rekodi ya umma · {date}",
+        "lido_nation": "Imeunganishwa na taasisi hii na mtu wa Lido Nation · {date}"
+      },
+      "titleUnavailable": "Kichwa bado hakipatikani",
+      "view": "Tazama hatua",
+      "viewName": "Tazama hatua: {title}",
+      "all": "Hatua zote {count} za utawala",
+      "noneTitle": "Bado hakuna hatua ya utawala kwenye mnyororo",
+      "noneBody": "{name} imeunganishwa na mapendekezo yaliyo nje ya mnyororo pekee. Hatua zitaonekana hapa moja ikiwasilishwa na kuunganishwa nayo.",
+      "noneBodyAlone": "Hatua zitaonekana hapa moja ikiwasilishwa na kuunganishwa na {name}."
+    },
+    "lists": {
+      "loading": "Inapakia orodha kamili…",
+      "failed": "Hatukuweza kupakia orodha kamili. Tatu za kwanza bado zinaonyeshwa."
+    },
+    "proposals": {
+      "title": "Mapendekezo nje ya mnyororo ({count})",
+      "all": "Mapendekezo yote {count}",
+      "none": "Hakuna pendekezo nje ya mnyororo lililounganishwa na taasisi hii."
+    },
+    "group": {
+      "title": "Mapendekezo nje ya mnyororo · Fedha",
+      "lead": "{name} pia inaendesha mchakato wa ufadhili",
+      "body": "Mizunguko yake, mapendekezo na takwimu nne (zilizopokelewa, zilizotolewa, zilizosambazwa, zilizorejeshwa) ziko kwenye ukurasa wa kikundi chake, na hapo pekee."
+    },
+    "funds": {
+      "title": "Fedha",
+      "awarded": "Zilizotolewa",
+      "distributed": "Zilizosambazwa",
+      "returned": "Zilizorejeshwa hazinani",
+      "milestones": "Hatua zilizokamilika",
+      "milestonesValue": "{completed} kati ya {total}",
+      "stablecoin": "Imelipwa kwa stablecoin: kiasi kiko kwenye maelezo ya kila hatua.",
+      "reasons": {
+        "return-shared-by-cycle": "Urejeshaji ulifanywa kwa mapendekezo kadhaa kwa pamoja, kwa hivyo hauwezi kugawanywa kati yao.",
+        "return-shared-by-group": "Urejeshaji ulifanywa kwa kikundi kizima, kwa hivyo hauwezi kugawanywa kati ya mapendekezo yake.",
+        "mixed-currencies": "Kiasi kiko katika sarafu zaidi ya moja, kwa hivyo hakiwezi kujumlishwa.",
+        "shared-between-entities": "Kiasi kinashirikiwa na taasisi nyingine, kwa hivyo hakiwezi kugawanywa kati yao."
+      }
+    },
+    "wallets": {
+      "title": "Pochi zilizounganishwa",
+      "none": "Hakuna pochi iliyounganishwa.",
+      "noneHint": "Taasisi inaweza kuunganisha pochi baada ya dai lake kuidhinishwa."
+    },
+    "also": {
+      "title": "Pia kwenye 1694.io"
+    },
+    "dispute": {
+      "title": "Kuna kosa kwenye ukurasa huu?",
+      "link": "Wasilisha malalamiko",
+      "body": "Mtu wa Lido Nation hushughulikia kila malalamiko."
+    }
   }
 }

@@ -46,7 +46,10 @@ describe('entity profile contract', () => {
         ...profile,
         identity: {
           ...profile.identity,
-          status: { ...profile.identity.status, value: 'claimed_wallet_linked' },
+          status: {
+            ...profile.identity.status,
+            value: 'claimed_wallet_linked',
+          },
         },
       }),
     ).toBe('wallet-linked');
@@ -61,7 +64,10 @@ describe('entity profile contract', () => {
     };
     const withLogo = entityProfileFromBody({
       ...kijani,
-      identity: { ...kijani.identity, logo: { ...kijani.identity.name, value: logo } },
+      identity: {
+        ...kijani.identity,
+        logo: { ...kijani.identity.name, value: logo },
+      },
     });
     expect(withLogo.status === 'found' && entityLogoUrl(withLogo.value)).toBe(
       logo.light,
@@ -102,7 +108,9 @@ describe('getEntityProfile', () => {
     const rows = kijani.proposals.data;
     fetchMock
       .mockResolvedValueOnce(answer(200, { data: rows, totalPages: 2 }))
-      .mockResolvedValueOnce(answer(200, { data: rows.slice(0, 2), totalPages: 2 }));
+      .mockResolvedValueOnce(
+        answer(200, { data: rows.slice(0, 2), totalPages: 2 }),
+      );
     expect(await getEntityList('kijani-labs', 'proposals')).toHaveLength(5);
     expect(fetchMock.mock.calls[1][0]).toMatch(
       /entities\/kijani-labs\/proposals\?page=2&pageSize=100$/,
