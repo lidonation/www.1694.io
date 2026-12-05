@@ -5,6 +5,7 @@ import { resetProfileMetricsCache } from './profile-metrics';
 import {
   loadGovernanceTallies,
   TALLY_ACTIONS_SQL,
+  TALLY_VOTES_SQL,
 } from './governance-tally-source';
 import type { DataSource } from 'typeorm';
 import type { BlockfrostService } from 'src/blockfrost/blockfrost.service';
@@ -489,5 +490,96 @@ describe('complete stored committee state', () => {
       ])
     ).get('a');
     expect(result?.tallies.map((t) => t.threshold)).toEqual([60, 51]);
+  });
+});
+
+describe('committee state read directly from the gateway', () => {
+  afterEach(() => vi.unstubAllEnvs());
+  const key = (prefix: string, header: number, fill: number) =>
+    bech32.encode(
+      prefix,
+      bech32.toWords(Buffer.from([header, ...Array<number>(28).fill(fill)])),
+      128,
+    );
+  const envelope = (data: unknown) => ({
+    source: 'dbsync',
+    epoch: 30,
+    block_height: 1,
+    slot: 1,
+    updated_at: '2026-12-05T00:00:00Z',
+    data,
+  });
+  // Member A rotated its hot key from 7 (epoch 10) to 8 (epoch 12); B is seated throughout.
+  const committeeAt = (epoch: number) => ({
+    epoch,
+    no_confidence: false,
+    quorum: { numerator: '2', denominator: '3' },
+    proposal_id: null,
+    members: [
+      {
+        cold_id: key('cc_cold', 0x12, 1),
+        cold_has_script: false,
+        status: 'authorized',
+        expiration_epoch: 99,
+        hot_id: key('cc_hot', 0x02, epoch === 10 ? 7 : 8),
+        hot_has_script: false,
+      },
+      {
+        cold_id: key('cc_cold', 0x12, 2),
+        cold_has_script: false,
+        status: 'authorized',
+        expiration_epoch: 99,
+        hot_id: key('cc_hot', 0x02, 9),
+        hot_has_script: false,
+      },
+    ],
+  });
+  it('tallies the committee from gateway state without reading the synced tables', async () => {
+    vi.stubEnv('COMMITTEE_SNAPSHOT_NETWORK', 'preview');
+    vi.stubEnv('COMMITTEE_GATEWAY', 'true');
+    const f = setup();
+    // The stored vote keeps the provider's CIP-5 spelling of the old hot key.
+    const oldVote = bech32.encode(
+      'cc_hot',
+      bech32.toWords(Buffer.from(Array<number>(28).fill(7))),
+      128,
+    );
+    f.query.mockImplementation((sql) =>
+      Promise.resolve(
+        sql === TALLY_ACTIONS_SQL
+          ? [action('a', 12)]
+          : [
+              {
+                proposal_id: 'a',
+                voter: oldVote,
+                voter_role: 'constitutional_committee',
+                vote: 'yes',
+                voting_power_lovelace: null,
+                vote_epoch: 10,
+              },
+            ],
+      ),
+    );
+    const read = vi.fn(async (route: string, q?: { epoch: number }) =>
+      route === 'tip'
+        ? envelope({ network: 'preview' })
+        : envelope(committeeAt(q.epoch)),
+    );
+    const chain = Object.assign(f.chain, {
+      gatewayConfigured: true,
+      readGatewayGovernance: read,
+    });
+    const result = (await loadGovernanceTallies(f.db, chain, ['a'])).get('a');
+    expect(f.query.mock.calls.map(([sql]) => sql)).toEqual([
+      TALLY_ACTIONS_SQL,
+      TALLY_VOTES_SQL,
+    ]);
+    expect(result?.tallies.find((t) => t.body === 'committee')).toMatchObject({
+      yes: 1,
+      membersSeated: 2,
+      yesPercentage: 50,
+      threshold: (2 / 3) * 100,
+      availability: [],
+    });
   });
 });

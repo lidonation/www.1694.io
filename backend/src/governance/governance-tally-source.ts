@@ -4,6 +4,10 @@ import {
   unavailableCommittee,
   COMMITTEE_EPOCHS_SQL,
 } from './committee-epoch';
+import {
+  committeeGatewayEnabled,
+  loadGatewayCommittees,
+} from './committee-gateway';
 import { loadStakeEpochs, poolVoterId } from './stake-epoch-source';
 import type { DataSource } from 'typeorm';
 import type { BlockfrostService } from 'src/blockfrost/blockfrost.service';
@@ -192,9 +196,11 @@ export async function loadGovernanceTallies(
   ];
   type VoteRow = TallyVote & { proposal_id: string };
   const network = committeeReadNetwork();
+  // COMMITTEE_GATEWAY reads committee state from the gateway, not the synced tables.
+  const viaGateway = network !== undefined && committeeGatewayEnabled(chain);
   let rows: VoteRow[];
   let snapshots: Array<{ epochNo: number }> = [];
-  if (network) {
+  if (network && !viaGateway) {
     const [batch] = await db.query<
       Array<{ votes: VoteRow[]; committee_epochs: Array<{ epochNo: number }> }>
     >(TALLY_INPUTS_SQL, [ids, distinct, network]);
@@ -209,6 +215,14 @@ export async function loadGovernanceTallies(
     stored.set(snapshot.epochNo, snapshot);
   }
   for (const epoch of duplicateEpochs) stored.delete(epoch);
+  if (viaGateway)
+    for (const [epoch, snapshot] of await loadGatewayCommittees(
+      chain,
+      network,
+      distinct,
+      rows.filter((r) => r.voter_role === 'constitutional_committee'),
+    ))
+      stored.set(epoch, snapshot);
   const distributions = await loadStakeEpochs(db, distinct);
   // Bound concurrency even on a large legacy timeline request.
   for (let i = 0; i < distinct.length; i += 6) {

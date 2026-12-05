@@ -2,6 +2,11 @@ import { HttpService } from '@nestjs/axios';
 import { HttpException, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { lastValueFrom } from 'rxjs';
+import {
+  gatewayEnvelope,
+  GatewayGovernanceUnavailable,
+  type GatewayGovernanceEnvelope,
+} from './gateway-governance';
 import { RequestBudget, ProviderDeferred } from './request-budget';
 import { BlockfrostUTXO } from 'src/miscellaneous/misc.types';
 
@@ -22,6 +27,7 @@ interface RequestOptions {
 export class BlockfrostService {
   private readonly logger = new Logger(BlockfrostService.name);
   private readonly primaryConfig: BlockfrostConfig;
+  private readonly gatewayMode: boolean;
   private readonly fallbackConfig?: BlockfrostConfig;
 
   constructor(
@@ -60,6 +66,7 @@ export class BlockfrostService {
       }
     }
 
+    this.gatewayMode = Boolean(gatewayUrl);
     this.primaryConfig = gatewayUrl
       ? { url: gatewayUrl.replace(/\/+$/, ''), projectId: gatewayProjectId }
       : {
@@ -181,6 +188,53 @@ export class BlockfrostService {
       }
     };
     return dispatch();
+  }
+
+  /** True only when reads go through the internal gateway, never a legacy provider. */
+  get gatewayConfigured(): boolean {
+    return this.gatewayMode;
+  }
+
+  /**
+   * One native `/api/v2/governance` read, answered only from the gateway's
+   * db-sync. A 503 means the route is off, stale or busy; it is reported as
+   * GatewayGovernanceUnavailable and never recorded as a provider deferral,
+   * which would pause every other Cardano read.
+   */
+  async readGatewayGovernance<T>(
+    route: string,
+    query: Record<string, string | number> = {},
+  ): Promise<GatewayGovernanceEnvelope<T>> {
+    if (!this.gatewayMode || !/^[a-z0-9-]+(?:\/[A-Za-z0-9_-]+)*$/.test(route))
+      throw new GatewayGovernanceUnavailable(route, null);
+    const endpoint = `/api/v2/governance/${route}`;
+    const url = new URL(endpoint, this.primaryConfig.url);
+    for (const [key, value] of Object.entries(query))
+      url.searchParams.set(key, String(value));
+    await this.budget.acquire(
+      this.scope(this.primaryConfig, { method: 'GET', endpoint }),
+      false,
+    );
+    let data: unknown;
+    try {
+      const response = await lastValueFrom(
+        this.httpService.get<unknown>(url.href, {
+          headers: { project_id: this.primaryConfig.projectId },
+          timeout: 3000,
+          maxRedirects: 0,
+          maxContentLength: 8 * 1024 * 1024,
+        }),
+      );
+      data = response.data;
+    } catch (error: unknown) {
+      const status = (error as { response?: { status?: unknown } } | null)
+        ?.response?.status;
+      throw new GatewayGovernanceUnavailable(
+        route,
+        typeof status === 'number' ? status : null,
+      );
+    }
+    return gatewayEnvelope<T>(route, data);
   }
 
   get gatewayDrepVotesEnabled(): boolean {
