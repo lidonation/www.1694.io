@@ -4,6 +4,11 @@ import type {
   TreasuryDonorWallet,
 } from './analytics.schemas';
 
+const profilePath: Record<TreasuryDonorName['kind'], string> = {
+  drep: '/dreps/',
+  entity: '/cardano-treasury-funded-entities/',
+};
+
 export interface DonorNameRow {
   stakeAddress: string;
   text: string;
@@ -59,7 +64,7 @@ export function treasuryDonorWallets(
         ? {
             text: row.text,
             kind: row.kind,
-            href: `${row.kind === 'drep' ? '/dreps/' : '/cardano-treasury-funded-entities/'}${encodeURIComponent(row.target)}`,
+            href: `${profilePath[row.kind]}${encodeURIComponent(row.target)}`,
             method: row.method,
             provedAt: new Date(row.provedAt).toISOString(),
             lastConfirmed: new Date(row.provedAt) < cutoff,
