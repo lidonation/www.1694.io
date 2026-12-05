@@ -3580,7 +3580,7 @@
     }
   },
   "entityProfile": {
-    "home": "Start",
+    "home": "Startseite",
     "directory": "Cardano-Organisationen",
     "statusLine": {
       "unclaimed": "Aus dem öffentlichen Bestand erstellt. Niemand von {name} hat dieses Profil beansprucht.",
@@ -3612,7 +3612,7 @@
       "about": "Über",
       "noDescription": "Keine Beschreibung. Eine Organisation kann eine hinzufügen, nachdem sie ihr Profil beansprucht hat.",
       "links": {
-        "website": "Website",
+        "website": "Webseite",
         "x": "X",
         "github": "GitHub",
         "cardano_forum": "Cardano Forum"

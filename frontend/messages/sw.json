@@ -3580,8 +3580,8 @@
     }
   },
   "entityProfile": {
-    "home": "Nyumbani",
-    "directory": "Taasisi za Cardano",
+    "home": "Mwanzo",
+    "directory": "Mashirika ya Cardano",
     "statusLine": {
       "unclaimed": "Imejengwa kutoka kwenye rekodi ya umma. Hakuna mtu kutoka {name} aliyedai wasifu huu.",
       "claimed": "Imedaiwa tarehe {date}. Mtu wa Lido Nation alikagua dai hilo.",
@@ -3605,7 +3605,7 @@
     "notFound": {
       "title": "Hatukuweza kupata taasisi hiyo",
       "body": "Huenda anwani imeandikwa vibaya, au taasisi imeunganishwa na nyingine. Hakuna kilichobadilishwa.",
-      "link": "Taasisi zote za Cardano"
+      "link": "Mashirika yote ya Cardano"
     },
     "identity": {
       "title": "Utambulisho",

@@ -3581,7 +3581,7 @@
   },
   "entityProfile": {
     "home": "Trang chủ",
-    "directory": "Tổ chức Cardano",
+    "directory": "Các tổ chức Cardano",
     "statusLine": {
       "unclaimed": "Được dựng từ hồ sơ công khai. Chưa ai từ {name} nhận hồ sơ này.",
       "claimed": "Được nhận vào {date}. Một người tại Lido Nation đã kiểm tra yêu cầu.",
@@ -3605,7 +3605,7 @@
     "notFound": {
       "title": "Chúng tôi không tìm thấy tổ chức đó",
       "body": "Địa chỉ có thể bị gõ sai, hoặc tổ chức đã được gộp vào một tổ chức khác. Không có gì bị thay đổi.",
-      "link": "Tất cả tổ chức Cardano"
+      "link": "Tất cả các tổ chức Cardano"
     },
     "identity": {
       "title": "Danh tính",
