@@ -2,6 +2,7 @@ import { expect, test, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import en from '../../../../messages/en.json';
+import { headerDestinations } from '@/components/layout/header.types';
 import { EntityDirectory } from '@/components/entities/EntityDirectory';
 import type { EntitiesPage } from '@/lib/entitiesResponse';
 import { expectNoAxeViolations } from '../ui/helpers';
@@ -113,7 +114,7 @@ test('empty catalogue links to governance actions', () => {
   ).toBeVisible();
   expect(
     screen.getByRole('link', { name: 'Browse governance actions' }),
-  ).toHaveAttribute('href', '/en/cardano-governance-actions');
+  ).toHaveAttribute('href', `/en${headerDestinations.onChain}`);
 });
 test('nothing matches quotes the query and clearing resets search and both filters', () => {
   render(

@@ -117,6 +117,15 @@ describe('Entities directory (#503)', () => {
     cy.reload();
     cy.location('search').should('equal', '?profile=unclaimed');
   });
+  it('out-of-range pages correct to the last page, including an empty catalogue', () => {
+    visit(`${root}?page=999`);
+    cy.location('search').should('equal', '?page=22');
+    cy.get('[data-entity-card]').should('have.length', 8);
+    fixture(0);
+    visit(`${root}?page=999`);
+    cy.location('search').should('equal', '');
+    cy.contains('No entities yet').should('be.visible');
+  });
   it('unknown and repeated parameters are corrected with a visible notice', () => {
     visit(`${root}?kind=company&kind=person&junk=yes&page=0`);
     cy.location('search').should('equal', '?kind=company');
@@ -144,13 +153,23 @@ describe('Entities directory (#503)', () => {
     fixture();
     cy.contains('button', 'Try again').click();
     cy.get('[data-entity-card]').should('have.length', 24);
-    cy.intercept('GET', '**/entities?*', (req) => {
-      req.on('response', (res) => {
-        res.setDelay(600);
-      });
+    let releaseResponse!: () => void;
+    const responseGate = new Cypress.Promise<void>((resolve) => {
+      releaseResponse = resolve;
     });
+    // Both the client read and its parallel RSC seed can complete this state.
+    cy.intercept('GET', '**/entities?*', (req) => {
+      req.continue(() => responseGate);
+    }).as('loadingEntities');
+    cy.intercept(
+      { method: 'GET', pathname: root, query: { kind: 'company' } },
+      (req) => req.continue(() => responseGate),
+    );
     choose('Entity kind', 'Company');
-    cy.contains('Loading entities…').should('be.visible');
+    cy.contains('Loading entities…')
+      .should('be.visible')
+      .then(() => releaseResponse());
+    cy.wait('@loadingEntities');
     cy.get('[data-entity-card]').should('have.length', 24);
   });
   it('keyboard controls and live count are accessible', () => {

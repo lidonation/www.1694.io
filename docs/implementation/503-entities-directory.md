@@ -68,3 +68,23 @@ No migration, secret or environment change. The release's shared manual
 be operated by a human; no job was triggered. `weblate_capture_upload` is an
 optional existing release job, not a feature deployment dependency. Smoke the
 footer destination, search, both filters, pagination and return after promotion.
+
+## Review follow-up
+
+The public read now rejects a page whose row count disagrees with its total and
+requested offset. Missing, extra and short intermediate pages cannot render a
+misleading blank or incomplete result grid. Partial final pages and empty
+out-of-range pages remain valid so the URL can correct to the last page.
+Retained request tests reproduce both malformed and valid boundaries, and the
+browser spec checks last-page correction for both populated and empty catalogues.
+The empty-state action reuses `headerDestinations.onChain` rather than maintaining
+another copy of that route.
+
+The CI runner's retained active-spec timing check initially failed because both
+Entities specs were absent from `cypress/spec-timings.json`. Their entries now use locally measured production runtimes (38s/8s), not CI
+measurements; no spec was excluded, quarantined or disabled to satisfy the gate.
+
+A repeated production browser run exposed a race in the busy-state test's 600ms
+response delay: the loading view could disappear before Cypress observed it.
+Both the client read and its parallel RSC seed are now held until the unchanged
+loading assertion succeeds, then released and awaited. No retry or timeout threshold was increased.

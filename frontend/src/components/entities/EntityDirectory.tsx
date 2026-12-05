@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useFormatter, useTranslations, useLocale } from 'next-intl';
+import { headerDestinations } from '@/components/layout/header.types';
 import { DirectoryFrame } from '@/components/directory/DirectoryFrame';
 import { SearchField } from '@/components/ui/SearchField';
 import { SelectButton } from '@/components/ui/SelectButton';
@@ -252,7 +253,7 @@ export function EntityDirectory({
                 actions={[
                   {
                     children: t('browseActions'),
-                    href: '/cardano-governance-actions',
+                    href: headerDestinations.onChain,
                   },
                 ]}
               >

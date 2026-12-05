@@ -27,7 +27,15 @@ export async function getEntitiesPage(
   if (
     data.currentPage !== state.page ||
     data.totalPages !== Math.ceil(data.totalItems / entityDirectoryPageSize) ||
-    data.totalItems > data.totalEntities
+    data.totalItems > data.totalEntities ||
+    data.data.length !==
+      Math.min(
+        entityDirectoryPageSize,
+        Math.max(
+          0,
+          data.totalItems - (state.page - 1) * entityDirectoryPageSize,
+        ),
+      )
   )
     throw new Error('Invalid entity pagination');
   return data;
