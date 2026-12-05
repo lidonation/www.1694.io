@@ -1,4 +1,5 @@
 'use client';
+import { entityClaimsEnabled } from '@/lib/entityClaimFeature';
 
 import { createContext, useContext, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
@@ -87,9 +88,11 @@ export function EntityOwnershipBand({ slug }: { slug: string }) {
   else if (state === 'visitor' || state === 'declined')
     actions = (
       <>
-        <Button href={entityPath(slug, 'claim')}>
-          {t(state === 'declined' ? 'newClaim' : 'claim')}
-        </Button>
+        {entityClaimsEnabled && (
+          <Button href={entityPath(slug, 'claim')}>
+            {t(state === 'declined' ? 'newClaim' : 'claim')}
+          </Button>
+        )}
         {state === 'declined' && (
           <Button
             variant="secondary"
@@ -101,7 +104,7 @@ export function EntityOwnershipBand({ slug }: { slug: string }) {
       </>
     );
   else if (state === 'submitted' || state === 'in_review')
-    actions = (
+    actions = entityClaimsEnabled && (
       <Button variant="secondary" href={entityPath(slug, 'claim')}>
         {t('viewClaim')}
       </Button>

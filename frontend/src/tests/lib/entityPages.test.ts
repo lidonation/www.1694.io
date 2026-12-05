@@ -14,6 +14,15 @@ const lookup = vi.hoisted(() => vi.fn());
 vi.mock('@/services/requests/getEntityProfile', () => ({
   loadEntityProfile: lookup,
 }));
+const claims = vi.hoisted(() => ({ enabled: false }));
+vi.mock('@/lib/entityClaimFeature', () => ({
+  get entityClaimsEnabled() {
+    return claims.enabled;
+  },
+}));
+vi.mock('@/components/entities/EntityClaimClient', () => ({
+  EntityClaimClient: () => null,
+}));
 vi.mock('@/components/entities/EntityDisputeClient', () => ({
   EntityDisputeClient: () => null,
 }));
@@ -29,31 +38,45 @@ const pages = import.meta.glob(
 const profilePage = Object.keys(pages).find((path) =>
   path.endsWith('[slug]/page.tsx'),
 )!;
-beforeEach(() => lookup.mockReset());
+beforeEach(() => {
+  lookup.mockReset();
+  claims.enabled = false;
+});
 
-test('the claim page still to build is a real not-found page, not an empty frame', async () => {
+test('the claim page is a 404 until enabled, then renders its read, moves a retired alias and is never indexed', async () => {
   expect(Object.keys(pages)).toHaveLength(7);
-  for (const [path, load] of Object.entries(pages)) {
-    if (
-      path === profilePage ||
-      path.endsWith('/record/page.tsx') ||
-      path.endsWith('/dispute/page.tsx') ||
-      path.endsWith('/edit/page.tsx') ||
-      path.endsWith('/wallets/page.tsx') ||
-      !path.includes('[slug]')
-    )
-      continue;
-    const page = (await load()) as {
-      default: () => never;
-      metadata?: { robots: { index: boolean; follow: boolean } };
-    };
-    expect(() => page.default(), path).toThrow('NEXT_HTTP_ERROR_FALLBACK;404');
-    if (/\/(edit|wallets|claim|dispute)\//.test(path))
-      expect(page.metadata?.robots, path).toEqual({
-        index: false,
-        follow: true,
-      });
+  const load = Object.entries(pages).find(([path]) =>
+    path.endsWith('/claim/page.tsx'),
+  )![1];
+  const page = (await load()) as {
+    default: (props: {
+      params: Promise<object>;
+    }) => Promise<{ key: string; props: { seed: unknown } }>;
+    generateMetadata: (props: {
+      params: Promise<object>;
+    }) => Promise<{ robots: unknown }>;
+  };
+  const params = Promise.resolve({ locale: 'en', slug: 'kijani-labs' });
+  lookup.mockResolvedValue({ status: 'found', value: fixture });
+  await expect(page.default({ params })).rejects.toThrow(
+    'NEXT_HTTP_ERROR_FALLBACK;404',
+  );
+  expect(lookup).not.toHaveBeenCalled();
+  claims.enabled = true;
+  const rendered = await page.default({ params });
+  expect(rendered.key).toBe('kijani-labs');
+  expect(rendered.props.seed).toEqual({ status: 'found', value: fixture });
+  for (const status of ['found', 'failed', 'not-found'] as const) {
+    lookup.mockResolvedValue({ status, value: fixture });
+    expect((await page.generateMetadata({ params })).robots).toEqual({
+      index: false,
+      follow: true,
+    });
   }
+  lookup.mockResolvedValue({ status: 'moved', slug: 'kijani' });
+  await expect(page.default({ params })).rejects.toThrow(
+    'NEXT_REDIRECT;/en/cardano-treasury-funded-entities/kijani/claim',
+  );
 });
 
 test('the profile page renders its read, moves a retired alias, and indexes only a found profile', async () => {
