@@ -23,8 +23,29 @@ import { LinkedWallet } from './LinkedWallet';
 import { useEntityTranslations } from './useEntityTranslations';
 
 const MAX_FILE_BYTES = 65536;
-const expired = (challenge: WalletLinkChallenge) =>
-  Date.parse(challenge.expiresAt) <= Date.now();
+type IssuedChallenge = WalletLinkChallenge & {
+  /** Local clock deadline: the server's window, started when it arrived. */
+  deadline: number;
+  minutes: number;
+};
+// The device clock may disagree with the server's, so only the window's length
+// is taken from the server's timestamps, never its absolute expiry.
+function issued(challenge: WalletLinkChallenge): IssuedChallenge {
+  const windowMs =
+    Date.parse(challenge.expiresAt) - Date.parse(challenge.issuedAt);
+  return {
+    ...challenge,
+    deadline: Date.now() + windowMs,
+    minutes: Math.max(1, Math.round(windowMs / 60_000)),
+  };
+}
+const expired = (challenge: IssuedChallenge) =>
+  challenge.deadline <= Date.now();
+const refusalStates: Record<WalletProofRefusal['code'], SignedMessageState> = {
+  another_address_signed: 'wrongAddress',
+  challenge_expired: 'expired',
+  challenge_used: 'unconfirmed',
+};
 const walletRefused = (error: unknown) =>
   typeof error === 'object' &&
   error !== null &&
@@ -47,7 +68,7 @@ export function EntityWalletSigning({
   const t = useTranslations('entityWalletSigning');
   const parts = useEntityTranslations();
   const [state, setState] = useState<SignedMessageState>('loading');
-  const [challenge, setChallenge] = useState<WalletLinkChallenge>();
+  const [challenge, setChallenge] = useState<IssuedChallenge>();
   const [receipt, setReceipt] = useState<WalletLinkReceipt>();
   const [notice, setNotice] = useState('');
   const [generation, setGeneration] = useState(0);
@@ -69,8 +90,9 @@ export function EntityWalletSigning({
     ).then(
       (result) => {
         if (controller.signal.aborted) return;
-        setChallenge(result);
-        setState(expired(result) ? 'expired' : 'review');
+        // The service rejects a challenge whose window is not positive.
+        setChallenge(issued(result));
+        setState('review');
         reportActivity.current();
       },
       () => {
@@ -138,11 +160,7 @@ export function EntityWalletSigning({
         if (controller.signal.aborted) return;
         setState(
           error instanceof WalletProofRefusal
-            ? error.code === 'another_address_signed'
-              ? 'wrongAddress'
-              : error.code === 'challenge_expired'
-                ? 'expired'
-                : 'unconfirmed'
+            ? refusalStates[error.code]
             : 'unconfirmed',
         );
       } finally {
@@ -216,7 +234,11 @@ export function EntityWalletSigning({
       }
       challenge={
         challenge && showingMessage
-          ? { ...challenge, heading: t('messageHeading'), expiry: t('expiry') }
+          ? {
+              ...challenge,
+              heading: t('messageHeading'),
+              expiry: t('expiry', { minutes: challenge.minutes }),
+            }
           : undefined
       }
       copyMessage={
@@ -311,7 +333,7 @@ export function EntityWalletSigning({
           </li>
         </ol>
       )}
-      {offline && <p>{t('expiry')}</p>}
+      {offline && <p>{t('expiry', { minutes: offline.minutes })}</p>}
       <p aria-live="polite" className={notice ? undefined : 'sr-only'}>
         {notice}
       </p>

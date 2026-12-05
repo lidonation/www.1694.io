@@ -4215,7 +4215,7 @@
     "preview": "Cardano 预览网",
     "publicHeading": "读者将看到的内容",
     "messageHeading": "钱包将显示的消息",
-    "expiry": "此挑战只能使用一次，并在 10 分钟后过期。",
+    "expiry": "此挑战只能使用一次，并在 {minutes} 分钟后过期。",
     "copyMessage": "复制消息",
     "copyCommand": "复制命令",
     "copied": "已复制。",

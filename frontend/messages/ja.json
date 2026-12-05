@@ -4215,7 +4215,7 @@
     "preview": "Cardano プレビューネット",
     "publicHeading": "読者に表示される内容",
     "messageHeading": "ウォレットに表示されるメッセージ",
-    "expiry": "このチャレンジは一度だけ使用でき、10 分で期限切れになります。",
+    "expiry": "このチャレンジは一度だけ使用でき、{minutes} 分で期限切れになります。",
     "copyMessage": "メッセージをコピー",
     "copyCommand": "コマンドをコピー",
     "copied": "コピーしました。",

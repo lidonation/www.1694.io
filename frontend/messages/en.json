@@ -4246,7 +4246,7 @@
     "preview": "Cardano Preview",
     "publicHeading": "What readers will see",
     "messageHeading": "The message your wallet will show",
-    "expiry": "This challenge can be used once and expires in 10 minutes.",
+    "expiry": "This challenge can be used once and expires in {minutes, plural, one {# minute} other {# minutes}}.",
     "copyMessage": "Copy message",
     "copyCommand": "Copy command",
     "copied": "Copied.",

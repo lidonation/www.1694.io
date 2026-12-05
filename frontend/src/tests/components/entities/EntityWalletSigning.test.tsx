@@ -34,7 +34,7 @@ const reply = (value: unknown, status = 200) =>
   new Response(JSON.stringify(value), { status });
 function view(
   locale: 'en' | 'de' | 'ja' = 'en',
-  result?: { code: string },
+  result?: { code: string } | number,
   overrides = {},
 ) {
   const challenge = {
@@ -50,17 +50,19 @@ function view(
   const fetcher = vi.fn(async (url: string, init: RequestInit) =>
     String(url).endsWith('/challenge')
       ? reply(challenge)
-      : result
-        ? reply(result, 401)
-        : reply({
-            id: '5d4058f2-4c54-4021-84d1-a002a347c963',
-            stakeAddress: target.stakeAddress,
-            action: { ref: target.action },
-            method: JSON.parse(String(init.body)).method,
-            state: 'linked',
-            provedAt: new Date().toISOString(),
-            sharedWithActions: 1,
-          }),
+      : typeof result === 'number'
+        ? reply({}, result)
+        : result
+          ? reply(result, 401)
+          : reply({
+              id: '5d4058f2-4c54-4021-84d1-a002a347c963',
+              stakeAddress: target.stakeAddress,
+              action: { ref: target.action },
+              method: JSON.parse(String(init.body)).method,
+              state: 'linked',
+              provedAt: new Date().toISOString(),
+              sharedWithActions: 1,
+            }),
   );
   vi.stubGlobal('fetch', fetcher);
   const close = vi.fn();
@@ -81,10 +83,12 @@ function view(
   return { ...view, fetcher, close, challenge };
 }
 afterEach(() => {
-  vi.unstubAllGlobals();
-  vi.clearAllMocks();
+  // Assert before clearing: clearAllMocks wipes the call history.
   expect(wallet.signTx).not.toHaveBeenCalled();
   expect(wallet.submitTx).not.toHaveBeenCalled();
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+  vi.clearAllMocks();
 });
 
 test.each(['en', 'de', 'ja'] as const)(
@@ -193,3 +197,66 @@ test('rejects a message whose display text differs from the payload before promp
   expect(screen.queryByRole('button', { name: 'Sign message' })).toBeNull();
   expect(fetcher).toHaveBeenCalledTimes(1);
 });
+test('a device clock running ahead of the server still gets the full signing window', async () => {
+  const serverNow = Date.now();
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(serverNow + 15 * 60_000);
+  view('en', undefined, {
+    issuedAt: new Date(serverNow).toISOString(),
+    expiresAt: new Date(serverNow + 600_000).toISOString(),
+  });
+  expect(
+    await screen.findByRole('button', { name: 'Sign message' }),
+  ).toBeVisible();
+  expect(screen.getByText(/expires in 10 minutes/)).toBeVisible();
+  vi.setSystemTime(serverNow + 26 * 60_000);
+  wallet.signData.mockResolvedValueOnce(signature);
+  fireEvent.click(screen.getByRole('button', { name: 'Sign message' }));
+  await screen.findByText('The message expired. Nothing was linked.');
+  expect(wallet.signData).not.toHaveBeenCalled();
+});
+test('the expiry copy follows the server window, not a fixed ten minutes', async () => {
+  const now = Date.now();
+  view('en', undefined, {
+    issuedAt: new Date(now).toISOString(),
+    expiresAt: new Date(now + 5 * 60_000).toISOString(),
+  });
+  expect(await screen.findByText(/expires in 5 minutes/)).toBeVisible();
+});
+test('an unreadable offline signature file says so and posts nothing', async () => {
+  const { fetcher } = view();
+  fireEvent.click(
+    await screen.findByRole('button', {
+      name: 'My wallet cannot sign with the stake key',
+    }),
+  );
+  fireEvent.change(screen.getByLabelText('Upload the signature JSON'), {
+    target: { files: [{ size: 10, text: async () => 'not json' }] },
+  });
+  await screen.findByText(
+    'This is not a valid signature JSON file. Nothing was linked.',
+  );
+  expect(fetcher).toHaveBeenCalledTimes(1);
+  expect(
+    screen.getByRole('button', { name: 'Download the challenge' }),
+  ).toBeVisible();
+});
+test.each([
+  ['an already used challenge', { code: 'challenge_used' }],
+  ['a server failure', 500],
+] as const)(
+  '%s leaves the result unconfirmed rather than claiming a link',
+  async (_label, result) => {
+    wallet.signData.mockResolvedValueOnce(signature);
+    const { close } = view('en', result);
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Sign message' }),
+    );
+    await screen.findByText(
+      'Could not confirm the result. Check Linked wallets before trying again.',
+    );
+    expect(screen.queryByRole('article')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+    expect(close).toHaveBeenCalledWith(false);
+  },
+);

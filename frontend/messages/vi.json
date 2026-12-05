@@ -4215,7 +4215,7 @@
     "preview": "Mạng thử nghiệm Cardano Preview",
     "publicHeading": "Người đọc sẽ thấy gì",
     "messageHeading": "Thông điệp ví của bạn sẽ hiển thị",
-    "expiry": "Thông điệp này chỉ dùng một lần và hết hạn sau 10 phút.",
+    "expiry": "Thông điệp này chỉ dùng một lần và hết hạn sau {minutes} phút.",
     "copyMessage": "Sao chép thông điệp",
     "copyCommand": "Sao chép lệnh",
     "copied": "Đã sao chép.",

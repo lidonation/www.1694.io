@@ -4215,7 +4215,7 @@
     "preview": "Cardano-Vorschaunetz",
     "publicHeading": "Was Leser sehen",
     "messageHeading": "Die Nachricht, die dein Wallet anzeigt",
-    "expiry": "Diese Nachricht ist einmalig verwendbar und läuft nach 10 Minuten ab.",
+    "expiry": "Diese Nachricht ist einmalig verwendbar und läuft nach {minutes, plural, one {# Minute} other {# Minuten}} ab.",
     "copyMessage": "Nachricht kopieren",
     "copyCommand": "Befehl kopieren",
     "copied": "Kopiert.",
