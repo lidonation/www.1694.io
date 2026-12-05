@@ -1,3 +1,5 @@
+import 'cypress-axe';
+import { wcagAaScan } from '../../support/axe';
 import { headingViolations } from '../../support/headingHierarchy';
 
 const profile = '/en/cardano-treasury-funded-entities/kijani-labs';
@@ -22,13 +24,15 @@ describe('entity profile (#504)', () => {
       cy.get('main h1')
         .should('have.length', 1)
         .and('have.text', 'Kijani Labs');
-      cy.get('[data-entity-section]').then(($sections) => {
-        expect(
-          [...$sections].map((s) => s.getAttribute('data-entity-section')),
-        ).to.deep.equal(order);
-        for (const section of $sections)
-          expect(section.querySelector('h2'), section.id).not.to.equal(null);
-      });
+      cy.get('[data-entity-section]')
+        .should('have.length', order.length)
+        .then(($sections) => {
+          expect(
+            [...$sections].map((s) => s.getAttribute('data-entity-section')),
+          ).to.deep.equal(order);
+          for (const section of $sections)
+            expect(section.querySelector('h2'), section.id).not.to.equal(null);
+        });
       cy.document().then((doc) => {
         expect(headingViolations(doc.querySelector('main')!)).to.deep.equal([]);
         expect(doc.documentElement.scrollWidth).to.be.at.most(width);
@@ -58,7 +62,7 @@ describe('entity profile (#504)', () => {
         );
       }
       cy.injectAxe();
-      cy.checkA11y('main');
+      cy.checkA11y('main', wcagAaScan);
     });
   }
 
