@@ -1,0 +1,112 @@
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
+import { DataSource } from 'typeorm';
+import type { Reviewer, ReviewTie } from './entity-review.contract';
+import { EntityReviewWriter } from './entity-review.writer';
+import type { EntityPageQuery } from '../entity-registry/entity-profile.contract';
+
+function target(tie: ReviewTie, entityId: string, reviewer: Reviewer) {
+  return tie.kind === 'action'
+    ? {
+        table: 'entity_governance_actions',
+        columns: 'action_ref',
+        where: 'action_ref=$3',
+        values: [entityId, reviewer.network, tie.actionRef],
+      }
+    : {
+        table: 'entity_proposals',
+        columns: 'proposal_source,proposal_id',
+        where: 'proposal_source=$3 AND proposal_id=$4',
+        values: [
+          entityId,
+          reviewer.network,
+          tie.proposalSource,
+          tie.proposalId,
+        ],
+      };
+}
+
+@Injectable()
+export class EntityReviewService {
+  constructor(
+    @InjectDataSource() private readonly db: DataSource,
+    private readonly writer: EntityReviewWriter,
+  ) {}
+
+  async list(entityId: string, reviewer: Reviewer, page: EntityPageQuery) {
+    return this.db.transaction('REPEATABLE READ', async (m) => {
+      if (
+        !(
+          await m.query<Array<{ id: string }>>(
+            'SELECT id FROM entities WHERE id=$1',
+            [entityId],
+          )
+        ).length
+      )
+        throw new NotFoundException();
+      const data = await m.query<Array<{ value: unknown }>>(
+        `SELECT value FROM (
+        SELECT 'action:' || action_ref AS key, jsonb_build_object('kind','action','actionRef',action_ref,'basis',basis,'recordedOn',recorded_on::text) AS value
+          FROM entity_governance_actions WHERE entity_id=$1 AND network=$2
+        UNION ALL
+        SELECT 'proposal:' || proposal_source || ':' || proposal_id AS key, jsonb_build_object('kind','proposal','proposalSource',proposal_source,'proposalId',proposal_id,'basis',basis,'recordedOn',recorded_on::text) AS value
+          FROM entity_proposals WHERE entity_id=$1 AND network=$2
+        ) ties ORDER BY key,value::text LIMIT $3 OFFSET $4`,
+        [
+          entityId,
+          reviewer.network,
+          page.pageSize,
+          (page.page - 1) * page.pageSize,
+        ],
+      );
+      return {
+        data: data.map((row) => row.value),
+        page: page.page,
+        pageSize: page.pageSize,
+      };
+    });
+  }
+
+  add(entityId: string, tie: ReviewTie, reviewer: Reviewer) {
+    const t = target(tie, entityId, reviewer);
+    const placeholders = t.values.map((_, i) => `$${i + 1}`).join(',');
+    return this.writer.decide(
+      entityId,
+      reviewer,
+      tie.kind === 'action' ? 'action_tied' : 'proposal_tied',
+      tie.basis,
+      tie,
+      async (m) => {
+        const rows: unknown[] = await m.query(
+          `INSERT INTO ${t.table}(entity_id,network,${t.columns},basis,recorded_on,evidence)
+          VALUES(${placeholders},'lido_nation',CURRENT_DATE,$${t.values.length + 1}) ON CONFLICT DO NOTHING RETURNING entity_id`,
+          [...t.values, tie.basis],
+        );
+        if (!rows.length)
+          throw new ConflictException('This tie already exists');
+      },
+    );
+  }
+
+  remove(entityId: string, tie: ReviewTie, reviewer: Reviewer) {
+    const t = target(tie, entityId, reviewer);
+    return this.writer.decide(
+      entityId,
+      reviewer,
+      tie.kind === 'action' ? 'action_untied' : 'proposal_untied',
+      tie.basis,
+      tie,
+      async (m) => {
+        const rows: unknown[] = await m.query(
+          `WITH removed AS (DELETE FROM ${t.table} WHERE entity_id=$1 AND network=$2 AND ${t.where} RETURNING entity_id) SELECT entity_id FROM removed`,
+          t.values,
+        );
+        if (!rows.length) throw new NotFoundException();
+      },
+    );
+  }
+}

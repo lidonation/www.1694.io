@@ -12,6 +12,8 @@ changes.
 
 ### Added
 
+- Entity reviewer foundation (#507): deployment-owned per-network allow-lists, hidden cookie-session review routes, action/proposal ties and atomic public Records with private append-only decision audits.
+
 - Donor-name storage (#538): wallet-scoped source pointers, proof provenance, atomic replacement/removal and claim-ending cleanup. No public naming API or UI is enabled.
 
 - Entity route infrastructure (#501): treasury-funded addresses, permanent legacy redirects, footer/mobile destinations, URL-state normalization, page-frame contracts and publication-gated sitemap support. Unbuilt entity pages return the site not-found response.
