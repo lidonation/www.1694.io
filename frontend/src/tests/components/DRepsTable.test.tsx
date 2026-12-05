@@ -206,7 +206,7 @@ test('rows expose locale-prefixed profile links and the same response count', ()
     within(screen.getByRole('table')).getByText('YUTA').closest('a'),
   ).toHaveAttribute(
     'href',
-    '/en/dreps/drep1y2200we9c904un36tzaearntzzl63snffuul9qsk0te4utqfkke0w',
+    '/en/dreps/drep1y2200we9c904un36tzaearntzzl63snffuul9qsk0te4utqfkke0w/timeline',
   );
   expect(screen.getByText('3 DReps')).toBeInTheDocument();
 });
@@ -418,7 +418,7 @@ test('a broken metadata picture falls back to initials, including non-Latin scri
     expect(within(entry).getByText('山太')).toBeInTheDocument();
     expect(
       within(entry).getByRole('link', { name: '山田 太郎' }),
-    ).toHaveAttribute('href', `/en/dreps/${drep.view}`);
+    ).toHaveAttribute('href', `/en/dreps/${drep.view}/timeline`);
   } finally {
     drep.given_name = 'YUTA';
     Reflect.deleteProperty(drep, 'metadata');
@@ -511,7 +511,7 @@ test('off-page note has the resolved name and stable profile link, falls back to
     screen.getByRole('link', { name: 'Open their profile' }),
   ).toHaveAttribute(
     'href',
-    `/en/dreps/${delegationState.delegation!.drep_view}`,
+    `/en/dreps/${delegationState.delegation!.drep_view}/timeline`,
   );
   expect(screen.queryByText('Your DRep')).not.toBeInTheDocument();
   delegationState.name = null;

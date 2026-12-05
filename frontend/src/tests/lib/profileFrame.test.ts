@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { profileDisplayName } from '@/lib/drepDisplay';
 import {
+  drepLinkPath,
   profileTabFromPath,
   profileTabPath,
   profileTabsFor,
@@ -45,6 +46,15 @@ test('tab addresses belong to the profile being read and the address names the t
   );
   expect(profileTabFromPath(`/en/dreps/${id}/profile`)).toBe('profile');
   expect(profileTabFromPath(null)).toBe('profile');
+});
+
+test('a link to a DRep opens its Timeline tab, for options too', () => {
+  expect(drepLinkPath(id)).toBe(`/dreps/${id}/timeline`);
+  expect(profileTabFromPath(`/en${drepLinkPath(id)}`)).toBe('timeline');
+  expect(drepLinkPath('drep_always_abstain')).toBe(
+    '/dreps/drep_always_abstain/timeline',
+  );
+  expect(drepLinkPath('a/b')).toBe('/dreps/a%2Fb/timeline');
 });
 
 test('the profile name is the published name, the option label, or the shortened ID', () => {

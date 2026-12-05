@@ -139,7 +139,7 @@ describe('Timeline entries', () => {
     expect(screen.getByText('Came from')).toBeVisible();
     expect(screen.getByRole('link', { name: 'Grace Hopper' })).toHaveAttribute(
       'href',
-      '/dreps/drep-grace',
+      '/dreps/drep-grace/timeline',
     );
   });
   test('stake changes use the canonical signed delta and stake-after, not the current balance', () => {
@@ -167,7 +167,7 @@ describe('Timeline entries', () => {
     );
     expect(
       screen.getByRole('link', { name: 'View Ada (drep-ada)' }),
-    ).toHaveAttribute('href', '/dreps/drep-ada');
+    ).toHaveAttribute('href', '/dreps/drep-ada/timeline');
     expect(next.container.querySelectorAll('time')).toHaveLength(2);
   });
   test('bundle opens ten rows in exact descending magnitude, paginates and restores focus on collapse', () => {

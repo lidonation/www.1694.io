@@ -23,7 +23,7 @@ import { Skeleton } from '@/components/ui/LoadingPlaceholder';
 import { NetworkLabel } from '@/components/ui/NetworkLabel';
 import { focusRing } from '@/components/ui/classes';
 import { shortenDRepId } from '@/lib/drepListIdentity';
-import { profileTabPath } from '@/lib/profileTabs';
+import { drepLinkPath } from '@/lib/profileTabs';
 import { sourceLanguage } from '@/lib/sourceLanguage';
 import { timelineVoteReference } from '@/lib/governanceReference';
 import { votesFreshness } from '@/lib/votesFreshness';
@@ -443,7 +443,7 @@ export function ImpactComposition({
                         key={item.id}
                         className="flex min-w-0 flex-col items-start gap-1"
                       >
-                        <Link href={profileTabPath(item.id)}>
+                        <Link href={drepLinkPath(item.id)}>
                           <span
                             translate="no"
                             lang={sourceLanguage(item.name ?? '')}

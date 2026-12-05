@@ -14,6 +14,7 @@ import {
 } from '@/services/requests/getNoteDetail';
 import UserMarkdown from '@/components/atoms/UserMarkdown';
 import { drepInitials, shortenDRepId } from '@/lib/drepListIdentity';
+import { drepLinkPath } from '@/lib/profileTabs';
 import type { NoteAuthorProfile } from '@/lib/noteAuthor';
 
 export function NoteAuthorRow({ author }: { author: NoteAuthorProfile }) {
@@ -44,7 +45,7 @@ export function NoteAuthorRow({ author }: { author: NoteAuthorProfile }) {
         </p>
       </div>
       <Link
-        href={`/dreps/${encodeURIComponent(author.id)}`}
+        href={drepLinkPath(author.id)}
         className={cx(
           'type-action text-action-primary inline-flex min-h-11 items-center underline',
           focusRing,
