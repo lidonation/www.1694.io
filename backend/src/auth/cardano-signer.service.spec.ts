@@ -7,6 +7,7 @@ import {
   Credential,
   PrivateKey,
   RewardAddress,
+  ScriptHash,
 } from '@emurgo/cardano-serialization-lib-nodejs';
 import signerFixture from '../../test/fixtures/cardano-signer-1.35.0.json';
 import { CardanoSignerService } from './cardano-signer.service';
@@ -71,6 +72,25 @@ const redis = {
       const entry = values.get(key);
       return entry && entry.expires > now ? entry.value : null;
     };
+    if (name === 'boundChallengeRate') {
+      const [rateKey] = args;
+      const count = Number(live(rateKey) ?? 0);
+      if (count >= 5) return Promise.resolve(0);
+      values.set(rateKey, { value: String(count + 1), expires: now + 60000 });
+      return Promise.resolve(1);
+    }
+    if (name === 'boundChallengeIssue') {
+      const [id, json, ttl] = args;
+      values.set(id, { value: json, expires: now + +ttl * 1000 });
+      return Promise.resolve(1);
+    }
+    if (name === 'boundChallengeConsume') {
+      const [id, expected, used] = args;
+      if (live(id) !== expected) return Promise.resolve(0);
+      values.delete(id);
+      values.set(used, { value: '1', expires: now + 600000 });
+      return Promise.resolve(1);
+    }
     if (name === 'authChallengeIssue') {
       const [issuedKey, prefix, newId, json, window, ttl] = args;
       const current = live(issuedKey);
@@ -280,5 +300,117 @@ describe('CardanoSigner challenge protocol', () => {
     await expect(
       s.createChallenge({ stakeAddress: address }),
     ).rejects.toMatchObject({ response: { code: 'service_unavailable' } });
+  });
+});
+
+describe('shared bound stake proofs', () => {
+  const binding = { purpose: 'donor_name' as const, sessionId: 'session-one' };
+  const issue = (s: CardanoSignerService, stakeAddress = address) =>
+    s.createBoundChallenge({
+      ...binding,
+      stakeAddress,
+      context: { donations: ['a'], name: 'Ada' },
+      message: (c) =>
+        `Naming proof\n${c.stakeAddress}\n${c.nonce}\n${c.issuedAt}\n${c.expiresAt}`,
+    });
+  it('stores exact bytes, fresh 128-bit nonce, ten minutes and purpose/session/context', async () => {
+    const s = service(),
+      c = await issue(s);
+    expect(c.nonce).toMatch(/^[a-f0-9]{32}$/);
+    expect(Date.parse(c.expiresAt) - Date.parse(c.issuedAt)).toBe(600000);
+    expect(c.purpose).toBe('donor_name');
+    expect(await s.getBoundChallenge(c.challengeId, binding)).toEqual(c);
+    expect(
+      await s.verifyAndConsume(
+        {
+          stakeKey: address,
+          challengeId: c.challengeId,
+          ...(await signed(c.dataHex)),
+        },
+        binding,
+      ),
+    ).toBe(address);
+    await expect(
+      s.getBoundChallenge(c.challengeId, binding),
+    ).rejects.toMatchObject({ response: { code: 'challenge_used' } });
+  });
+  it('cannot cross sign-in, purpose or session; failed checks do not burn the proof', async () => {
+    const s = service(),
+      c = await issue(s);
+    const input = {
+      stakeKey: address,
+      challengeId: c.challengeId,
+      ...(await signed(c.dataHex)),
+    };
+    await expect(s.verifyAndConsume(input)).rejects.toMatchObject({
+      response: { code: 'challenge_expired' },
+    });
+    await expect(
+      s.verifyAndConsume(input, { ...binding, purpose: 'entity_wallet_link' }),
+    ).rejects.toMatchObject({ response: { code: 'challenge_expired' } });
+    await expect(
+      s.verifyAndConsume(input, { ...binding, sessionId: 'another-session' }),
+    ).rejects.toMatchObject({ response: { code: 'wrong_session' } });
+    const login = await s.createChallenge({ stakeAddress: address });
+    await expect(
+      s.verifyAndConsume(
+        {
+          ...input,
+          challengeId: login.challengeId,
+          ...(await signed(login.dataHex)),
+        },
+        binding,
+      ),
+    ).rejects.toMatchObject({ response: { code: 'challenge_expired' } });
+    await expect(s.verifyAndConsume(input, binding)).resolves.toBe(address);
+  });
+  it('rejects altered bytes, wrong signer, script addresses, expired challenges and races', async () => {
+    const s = service(),
+      c = await issue(s);
+    for (const proof of [
+      await signed(c.dataHex + '00'),
+      await signed(c.dataHex, otherKey),
+    ])
+      await expect(
+        s.verifyAndConsume(
+          { stakeKey: address, challengeId: c.challengeId, ...proof },
+          binding,
+        ),
+      ).rejects.toMatchObject({ response: { code: 'another_address_signed' } });
+    const script = RewardAddress.new(
+      0,
+      Credential.from_scripthash(ScriptHash.from_bytes(Buffer.alloc(28, 1))),
+    )
+      .to_address()
+      .to_bech32();
+    await expect(issue(s, script)).rejects.toMatchObject({
+      response: { code: 'script_address' },
+    });
+    const input = {
+      stakeKey: address,
+      challengeId: c.challengeId,
+      ...(await signed(c.dataHex)),
+    };
+    const results = await Promise.allSettled([
+      s.verifyAndConsume(input, binding),
+      s.verifyAndConsume(input, binding),
+    ]);
+    expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
+    const expired = await issue(s);
+    now += 600001;
+    await expect(
+      s.getBoundChallenge(expired.challengeId, binding),
+    ).rejects.toMatchObject({ response: { code: 'challenge_expired' } });
+  });
+  it('caps issued challenges at five per session per minute, without affecting sign-in', async () => {
+    const s = service();
+    for (let i = 0; i < 5; i++) await issue(s);
+    await expect(issue(s)).rejects.toMatchObject({
+      status: 429,
+      response: { code: 'rate_limited' },
+    });
+    await expect(
+      s.createChallenge({ stakeAddress: address }),
+    ).resolves.toHaveProperty('dataHex');
   });
 });

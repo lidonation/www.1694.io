@@ -1,4 +1,4 @@
-import type { DataSource } from 'typeorm';
+import type { DataSource, EntityManager } from 'typeorm';
 import type {
   DonationWallet,
   LiveDonorName,
@@ -11,7 +11,7 @@ const liveProjection = `id::text AS id,network,reference,stake_address AS "stake
 
 /** Internal only: the naming API must authenticate, authorize the source and verify/consume the challenge first. */
 export async function replaceDonorName(
-  db: DataSource,
+  db: DataSource | EntityManager,
   input: ProvedDonorName,
 ): Promise<LiveDonorName> {
   return db.transaction(async (tx) => {
