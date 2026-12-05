@@ -44,7 +44,10 @@ describe('entity routing infrastructure (#501)', () => {
   }
   for (const locale of entityLocales) {
     it(`${locale}: every unbuilt page returns a noindex 404 rather than a placeholder`, () => {
-      for (const suffix of [...entitySuffixes, '/unknown/deep/path']) {
+      for (const suffix of [
+        ...entitySuffixes.filter(Boolean),
+        '/unknown/deep/path',
+      ]) {
         for (const method of ['GET', 'HEAD']) {
           cy.request({
             method,

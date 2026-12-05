@@ -936,3 +936,26 @@ localized 404/noindex responses, and opens the shared not-found page in a real
 browser. Build first with `NEXT_PUBLIC_NETWORK_ID=0
 NEXT_PUBLIC_BASE_URL_API=http://127.0.0.1:19460 pnpm build`. Unit tests cover URL
 state, page frames, sitemap gating, navigation links and route-file parity.
+
+### Entities directory (#503)
+
+The published directory uses the existing `DirectoryFrame`, `SearchField`,
+`SelectButton`, `StatePanel`, `Alert` and `Pagination`, and the entity card parts.
+`getEntitiesPage` validates the public `/entities` response before rendering it.
+The address is the only discovery-state store: search replaces history; filters
+and pages push; every discovery edit starts on page one. Dropped parameters get
+an on-page notice and a replace-only correction. Permissioned catalogue logos
+use the selected theme. Unknown, zero and non-attributable awards stay distinct.
+
+Run `pnpm test:entities-directory-browser` after `pnpm build` with
+`NEXT_PUBLIC_BASE_URL_API=http://127.0.0.1:19560`. Set `CHROME_BIN` and
+`CYPRESS_BROWSER` to a local Chromium executable when needed. The runner owns and
+stops a loopback API and production server, checks native keyboard opening and
+Escape focus, and runs both Entities specs. Its 512/5-entry data and state
+switches are in `scripts/entities-browser-fixture.mjs`; CI's archive fixture
+uses the same handler. Screenshots are disposable Cypress outputs, not source.
+
+The English directory is in the public sitemap; filtered addresses and draft
+translations remain noindex. Profile routes remain guarded until their own
+page tickets ship. The five non-English catalogs contain unreviewed drafts;
+community/Weblate approval remains [#523](https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/work_items/523).
