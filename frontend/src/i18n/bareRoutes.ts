@@ -10,6 +10,7 @@ export const bareRoutePatterns = [
   '/cardano-governance-actions/[id]/votes',
   '/governance-action-status',
   '/entity-route-status',
+  '/entity-claims/confirm',
   '/mbo-route-status',
   '/cardano-mbos-groups',
   '/cardano-mbos-groups/[slug]',

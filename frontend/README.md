@@ -1067,3 +1067,24 @@ inventory locally for instant filtering. Cards reuse the process identity and
 cycle summary figure components. New directory chrome has draft translations in all six catalogs; full
 translation and community review belong to #536. Curated source prose
 is explicitly marked English. No design-only recipient is production seed data.
+
+### Private entity claims (#512)
+
+Claim starts stay disabled unless the frontend is built with
+`NEXT_PUBLIC_ENTITY_CLAIMS_ENABLED=true`. Do not enable until #510 and #512
+are verified on Preview; this flag does not enable backend email sending.
+Existing claim links are hidden while the page is disabled.
+The confirmation destination for the approved backend mail configuration is
+`https://<site>/<locale>/entity-claims/confirm` (token and claim ID in its fragment,
+never a query string). Confirmation remains reachable when new claims are off.
+The browser removes the fragment immediately and waits for an explicit confirm.
+Only the nonsensitive claim ID is retained in history state across sign-in; a
+reload cannot replay a secret. The authenticated own-claim endpoint determines
+already-confirmed and resend access. An unowned expired link reveals no claim.
+
+Local fixtures (no email sent):
+`NEXT_PUBLIC_BASE_URL_API=http://127.0.0.1:19650 NEXT_PUBLIC_NETWORK_ID=0 NEXT_PUBLIC_NETWORK_MODE=preview DEV_BROWSER_PATH=/en/dev/entity-claim DEV_BROWSER_SPEC=cypress/dev/entityClaim.cy.ts pnpm exec node scripts/test-feedback-browser.mjs`.
+The fixture covers 375/1280px in both themes, axe, review focus, failed send and
+reload recovery, plus sign-in prompting/session restoration retaining the entity.
+It does not replace a real-wallet Preview acceptance check. Translations are drafts
+pending #523 native review. See [the implementation contract](../docs/implementation/512-entity-claim-flow.md).
