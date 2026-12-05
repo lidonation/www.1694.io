@@ -1,4 +1,8 @@
 import {
+  treasuryDonorWallets,
+  type DonorNameRow,
+} from './treasury-donor-wallets';
+import {
   Inject,
   Injectable,
   Logger,
@@ -44,6 +48,7 @@ type EpochRow = {
   incomplete_reason: string | null;
 };
 type MovementRow = {
+  donor_names: DonorNameRow[];
   epoch: number;
   kind: 'donation' | 'proposal_deposit' | 'pool_deposit' | 'pot_transfer';
   reference: string;
@@ -384,7 +389,10 @@ export class AnalyticsService {
                   m.kind === 'proposal_deposit' || m.kind === 'pool_deposit'
                     ? m.kind
                     : null,
-                donorName: null,
+                wallets:
+                  m.kind === 'donation'
+                    ? treasuryDonorWallets(m.paying_addresses, m.donor_names)
+                    : [],
               })),
           }
         : null,

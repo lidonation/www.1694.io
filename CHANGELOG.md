@@ -12,6 +12,9 @@ changes.
 
 ### Added
 
+- Treasury donor lines (#540): wallet grouping, live current profile/entity names and links, proof dates and script/no-stake explanations in the public analytics response; retain flat paying addresses for one compatibility release.
+
+
 - Entity wallet-link API (#516): the governance actions offered to a manager with each return address's kind, single route and reward account; the exact English stake-address challenge for an approved claimant's session; the full CIP-8 check through the shared bound store, kept apart from sign-in; offline signing on the same path; the seven link states and Last confirmed after 12 months; public links with the shared-address count; withdrawal and staff revocation with the reason in the Record. The script route remains #520.
 - Entity detail edits (#514): manager-only immediate description/social publication, reviewer-controlled identity changes, immutable Records and private consented PNG logos.
 
