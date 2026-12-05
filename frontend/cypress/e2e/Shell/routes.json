@@ -38,6 +38,7 @@
   "dreps/workflow/profile/update/step2/page.tsx",
   "dreps/workflow/profile/update/step3/page.tsx",
   "dreps/workflow/profile/update/step4/page.tsx",
+  "entity-review/changes/page.tsx",
   "entity-route-status/page.tsx",
   "governance-action-status/page.tsx",
   "learn/cardano-governance-constitution/page.tsx",
