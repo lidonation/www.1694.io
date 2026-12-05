@@ -127,6 +127,22 @@ describe('raising an entity dispute (#513)', () => {
     cy.injectAxe();
     cy.checkA11y('main', wcagAaScan);
   });
+  it('503 recovery retains a preselected subject through the status page', () => {
+    // The server fixture fails; only the browser retry recovers.
+    cy.intercept('GET', '**/entities/broken', {
+      fixture: 'entity-profile.json',
+    }).as('recover');
+    cy.visit(
+      '/en/cardano-treasury-funded-entities/broken/dispute?subject=wrong_wallet',
+      { failOnStatusCode: false },
+    );
+    cy.contains('button:visible', 'Try again').click();
+    cy.wait('@recover');
+    cy.get('main h1:visible').should('have.text', 'Raise a dispute');
+    cy.contains('label:visible', 'A linked wallet should not be here')
+      .find('[role="radio"]')
+      .should('have.attr', 'aria-checked', 'true');
+  });
   it('radio choices work with keyboard, and unknown/failed routes retain real HTTP statuses', () => {
     cy.visit(`${profile}/dispute`);
     // A checked option confirms hydration before browser-native navigation.

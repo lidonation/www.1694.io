@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { EntityDisputeClient } from '@/components/entities/EntityDisputeClient';
 import { EntityProfileClient } from '@/components/entities/EntityProfileClient';
+import { disputeSubject } from '@/lib/entityDispute';
 import { isEntitySlug } from '@/lib/entityRoutes';
 import { SiteNotFound } from '../not-found';
 
@@ -15,12 +16,14 @@ export default async function EntityRouteStatus({
     entity?: string;
     status?: string;
     tab?: string;
+    subject?: string | string[];
   }>;
 }) {
   const query = await searchParams;
   if (query.entity && isEntitySlug(query.entity) && query.tab === 'dispute')
     return (
       <EntityDisputeClient
+        initialSubject={disputeSubject(query.subject)}
         key={query.entity}
         slug={query.entity}
         seed={{ status: query.status === '503' ? 'failed' : 'not-found' }}

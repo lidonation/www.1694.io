@@ -1,3 +1,4 @@
+import { disputeSubject } from './entityDispute';
 import { entityDirectoryPath, entityPath, isEntitySlug } from './entityRoutes';
 import { isLocale, locales, type Locale } from '@/constants/locales';
 import { getLocaleMessages } from '@/i18n/messages';
@@ -60,6 +61,12 @@ export async function entityRouteResponse(
       status: String(status),
       ...(tab !== 'profile' ? { tab } : {}),
     });
+    if (tab === 'dispute') {
+      const subjects = url.searchParams.getAll('subject');
+      const subject =
+        subjects.length === 1 ? disputeSubject(subjects[0]) : undefined;
+      if (subject) params.subject = subject;
+    }
     if (status === 503) Object.assign(headers, { 'Retry-After': '30' });
   }
   if (head) return new Response(null, { status, headers });

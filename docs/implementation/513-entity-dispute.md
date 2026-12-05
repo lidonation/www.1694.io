@@ -8,7 +8,8 @@ anonymous-compatible [#509 API](../specs/509-entity-disputes-api.md).
 `/cardano-treasury-funded-entities/<slug>/dispute` is always noindex. The profile's
 last section already links here. Retired slugs preserve the form and locale;
 unknown entities return 404 and unavailable reads return 503. A failed read can
-retry into the form. Changing entity routes resets the form's identity and state.
+retry into the form while preserving a single validated preselected subject.
+The status-page loopback forwards no other query values. Changing entity routes resets the form's identity and state.
 
 Five `RadioGroup` choices map to `wrong_managers`, `wrong_detail`, `wrong_wallet`,
 `wrong_attribution`, and `other`. Text is nonblank, plain text, at most 10,000

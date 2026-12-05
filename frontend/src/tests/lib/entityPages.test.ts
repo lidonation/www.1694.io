@@ -21,6 +21,8 @@ vi.mock('@/components/entities/EntityProfileClient', () => ({
   EntityProfileClient: () => null,
 }));
 
+vi.mock('../../app/[locale]/not-found', () => ({ SiteNotFound: () => null }));
+
 const pages = import.meta.glob(
   '../../app/\[locale\]/cardano-treasury-funded-entities/**/page.tsx',
 );
@@ -170,3 +172,25 @@ test('dispute page supplies the profile and a validated subject without reading 
     'NEXT_REDIRECT;/de/cardano-treasury-funded-entities/kijani/dispute?subject=other',
   );
 });
+
+test.each(['other', 'wrong_wallet', 'unknown', ['other', 'wrong_wallet']])(
+  'dispute status page restores only a validated subject: %s',
+  async (subject) => {
+    const { default: statusPage } =
+      await import('../../app/[locale]/entity-route-status/page');
+    const rendered = await statusPage({
+      searchParams: Promise.resolve({
+        entity: 'kijani-labs',
+        status: '503',
+        tab: 'dispute',
+        subject,
+      }),
+    });
+    expect(rendered.props.initialSubject).toBe(
+      typeof subject === 'string' && subject !== 'unknown'
+        ? subject
+        : undefined,
+    );
+    expect(rendered.props.seed).toEqual({ status: 'failed' });
+  },
+);

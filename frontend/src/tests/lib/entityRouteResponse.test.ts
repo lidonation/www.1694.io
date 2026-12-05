@@ -213,3 +213,24 @@ test('dispute route is public for a found entity, preserves subject on aliases a
     expect(response?.headers.get('x-robots-tag')).toContain('noindex');
   }
 });
+
+test.each(['other', 'wrong_wallet', 'unknown', 'other&subject=wrong_detail'])(
+  '503 recovery forwards only one validated dispute subject: %s',
+  async (subject) => {
+    vi.stubEnv('PORT', '19461');
+    const fetcher = vi.fn(async () => new Response('<main>state</main>'));
+    vi.stubGlobal('fetch', fetcher);
+    const response = await entityRouteResponse(
+      new URL(
+        `https://site.test/en/cardano-treasury-funded-entities/broken/dispute?subject=${subject}&private=secret`,
+      ),
+      { lookup: async () => ({ status: 'failed' }) },
+    );
+    expect(response?.status).toBe(503);
+    const target = (fetcher.mock.calls[0] as unknown as [URL])[0];
+    expect(target.searchParams.get('subject')).toBe(
+      subject === 'other' || subject === 'wrong_wallet' ? subject : null,
+    );
+    expect(target.search).not.toContain('secret');
+  },
+);
