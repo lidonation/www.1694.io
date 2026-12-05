@@ -4,9 +4,9 @@ import { z } from 'zod';
 const claimSchema = z.object({
   id: z.uuid(),
   state: z.enum(['submitted', 'in_review', 'approved', 'declined']),
-  submittedAt: z.iso.datetime(),
-  reviewStartedAt: z.iso.datetime().nullable(),
-  decidedAt: z.iso.datetime().nullable(),
+  submittedAt: z.iso.datetime({ offset: true }),
+  reviewStartedAt: z.iso.datetime({ offset: true }).nullable(),
+  decidedAt: z.iso.datetime({ offset: true }).nullable(),
   email: z.email(),
   reason: z.string().nullable(),
 });
@@ -45,7 +45,6 @@ export type EntityOwnershipState =
   | 'hidden'
   | 'checking'
   | 'not-manager'
-  | 'manager'
   | 'unavailable'
   | 'submitted'
   | 'in_review'

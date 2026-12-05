@@ -9,7 +9,7 @@ export const entityStatusPath = '/entity-route-status';
 
 // The profile is answered from its lookup: found renders, a retired alias
 // moves, unknown is a real 404 and a failed read a 503. The pages still to be
-// built (owner tabs, claim, dispute) keep the 404 guard.
+// built (claim, dispute) keep the 404 guard.
 // Like proposalDetailRoute, this keeps the status outside streaming layouts.
 export async function entityRouteResponse(
   url: URL,
@@ -37,8 +37,13 @@ export async function entityRouteResponse(
     'Cache-Control': 'private, no-store',
     'X-Robots-Tag': 'noindex, follow',
   };
-  const record = parts.length === 3 && parts[2] === 'record';
-  const profile = (parts.length === 2 || record) && isEntitySlug(parts[1]);
+  const tab =
+    parts.length === 3 && ['record', 'edit', 'wallets'].includes(parts[2])
+      ? (parts[2] as 'record' | 'edit' | 'wallets')
+      : 'profile';
+  const profile =
+    (parts.length === 2 || (parts.length === 3 && tab !== 'profile')) &&
+    isEntitySlug(parts[1]);
   if (profile && !localized) return null;
   let status = 404;
   const params: Record<string, string> = { path: url.pathname };
@@ -47,14 +52,14 @@ export async function entityRouteResponse(
     if (result.status === 'found') return null;
     if (result.status === 'moved') {
       const destination = new URL(url);
-      destination.pathname = `/${locale}${entityPath(result.slug, record ? 'record' : 'profile')}`;
+      destination.pathname = `/${locale}${entityPath(result.slug, tab)}`;
       return Response.redirect(destination, 308);
     }
     status = result.status === 'failed' ? 503 : 404;
     Object.assign(params, {
       entity: parts[1],
       status: String(status),
-      ...(record ? { tab: 'record' } : {}),
+      ...(tab !== 'profile' ? { tab } : {}),
     });
     if (status === 503) Object.assign(headers, { 'Retry-After': '30' });
   }

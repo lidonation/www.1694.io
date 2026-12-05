@@ -11,7 +11,7 @@ import {
 import type { Locale } from '@/constants/locales';
 
 export type EntityTabParams = Promise<{ locale: string; slug: string }>;
-type EntityTab = 'profile' | 'record';
+type EntityTab = 'profile' | 'record' | 'edit' | 'wallets';
 
 /** Metadata for a public entity tab: noindex unless the profile is found. */
 export async function entityTabMetadata(

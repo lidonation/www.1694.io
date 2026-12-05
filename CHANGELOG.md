@@ -12,6 +12,8 @@ changes.
 
 ### Added
 
+- Entity profile ownership band (#511): private server-checked management and claimant states, owner-only navigation, safe owner-route fallbacks, and session/account rechecks.
+
 - Add the MBOs & Groups directory API with name/alias search, independent kind and funding-role filters, entry counts, sourced model-specific funding cards, explicit historical/current scopes and PRAGMA’s no-process state (#526).
 
 - Add the sourced group detail API, date-gated cycle selection, independent funding states and canonical recipient history (#527).

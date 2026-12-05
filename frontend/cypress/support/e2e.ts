@@ -29,6 +29,10 @@ beforeEach(() => {
   });
   cy.intercept('GET', `${backend}/auth/session`, { statusCode: 401, body: {} });
   cy.intercept('POST', `${backend}/auth/logout`, { success: true });
+  cy.intercept('GET', `${backend}/entities/*/me`, {
+    state: 'not_signed_in',
+    claimPending: false,
+  });
   cy.intercept('GET', `${backend}/dreps?*`, {
     fixture: 'drepresexample.json',
   });

@@ -3821,5 +3821,52 @@
     "cycle": "周期",
     "defaultCycle": "默认周期",
     "unknownCycle": "无法识别该周期。请选择其他周期。"
+  },
+  "entityOwnership": {
+    "visitor": {
+      "title": "这是你吗？",
+      "body": "如果你代表此组织，可以申请管理此资料。每项申请都由Lido Nation的工作人员审核后才会生效。"
+    },
+    "pending": {
+      "title": "此资料的管理申请正在审核中。",
+      "body": "Lido Nation的工作人员批准申请之前，不会显示申请人填写的任何信息。"
+    },
+    "checking": {
+      "title": "正在检查你是否管理此资料…",
+      "body": "服务器完成检查之前，不会显示管理控件。"
+    },
+    "not-manager": {
+      "title": "你不是此资料的管理者",
+      "body": "你已以{address}登录。另一个账户的申请已获批准。你仍然可以阅读此资料。"
+    },
+    "unavailable": {
+      "title": "无法检查谁管理此资料",
+      "warning": "在能够检查之前，编辑功能保持关闭",
+      "body": "阅读不受影响。请重试以检查你是否管理此资料。"
+    },
+    "submitted": {
+      "title": "你的申请已发送",
+      "body": "于{date}发送。Lido Nation的工作人员尚未开始审核。你填写的信息不会公开。"
+    },
+    "in_review": {
+      "title": "你的申请正在审核中",
+      "body": "Lido Nation的工作人员于{date}开始审核。他们可能会通过{email}联系你。申请获批之前，你填写的信息不会公开。"
+    },
+    "approved": {
+      "title": "你的申请已获批准",
+      "body": "于{date}批准。你现在管理此资料：请添加你的信息，然后按需关联钱包。关联的钱包从不决定谁能编辑：获批的申请才决定编辑权限。"
+    },
+    "declined": {
+      "title": "你的申请已被拒绝",
+      "body": "于{date}拒绝。给出的理由："
+    },
+    "claim": "申请管理此资料",
+    "newClaim": "开始新申请",
+    "anotherLook": "请求重新审核",
+    "viewClaim": "查看你的申请",
+    "retry": "重试",
+    "edit": "编辑信息",
+    "wallets": "已关联的钱包",
+    "linkWallet": "关联钱包"
   }
 }

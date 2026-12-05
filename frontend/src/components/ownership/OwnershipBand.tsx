@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { PATHS } from '@/constants/paths';
 import { Alert } from '@/components/ui/Alert';
@@ -20,6 +21,12 @@ interface OwnershipBandProps {
   onEdit?: () => void;
   editHref?: string;
   notesAvailable?: boolean;
+  presentation?: {
+    title: ReactNode;
+    body: ReactNode;
+    actions?: ReactNode;
+    badge?: string;
+  };
 }
 
 export function OwnershipBand({
@@ -31,6 +38,7 @@ export function OwnershipBand({
   onEdit,
   editHref = PATHS.editDrepProfile,
   notesAvailable = true,
+  presentation,
 }: OwnershipBandProps) {
   const t = useTranslations('ownership');
   const owner = state === 'owner-unclaimed' || state === 'owner-claimed';
@@ -39,58 +47,77 @@ export function OwnershipBand({
       data-ownership-state={state}
       className="border-border-subtle bg-surface-raised text-text-primary rounded-large flex min-w-0 flex-col gap-4 border p-6 wrap-anywhere"
     >
-      {owner && (
-        <div>
-          <Badge kind="success">{t('yourId')}</Badge>
-        </div>
-      )}
-      {state === 'checking' && (
-        <LoadingPlaceholder label={t('checking')}>
-          <Skeleton className="h-6 w-2/3" />
-          <Skeleton className="h-6 w-1/3" />
-        </LoadingPlaceholder>
-      )}
-      {state === 'unavailable' && (
+      {presentation ? (
         <>
-          <Alert kind="warning" title={t('unavailableTitle')}>
-            {t('unavailableBody')}
-          </Alert>
-          <div>
-            <Button variant="secondary" onClick={onRetry}>
-              {t('retry')}
-            </Button>
+          {presentation.badge && (
+            <div>
+              <Badge kind="success">{presentation.badge}</Badge>
+            </div>
+          )}
+          <h2 className="type-title-sm">{presentation.title}</h2>
+          <div className="type-body-small text-text-secondary">
+            {presentation.body}
           </div>
+          {presentation.actions && (
+            <div className="flex flex-wrap gap-3">{presentation.actions}</div>
+          )}
         </>
-      )}
-      {state !== 'checking' && state !== 'unavailable' && (
+      ) : (
         <>
-          <h2 className="type-title-sm">{t(`${state}.title`)}</h2>
-          <p className="type-body-small text-text-secondary">
-            {t(`${state}.body`, { address })}
-          </p>
-          {state === 'visitor' && (
+          {owner && (
             <div>
-              <Button onClick={onSignIn}>{t('signIn')}</Button>
+              <Badge kind="success">{t('yourId')}</Badge>
             </div>
           )}
-          {state === 'owner-unclaimed' && (
-            <div>
-              <Button href={PATHS.claimDrepProfile(drepId)}>
-                {t('claim')}
-              </Button>
-            </div>
+          {state === 'checking' && (
+            <LoadingPlaceholder label={t('checking')}>
+              <Skeleton className="h-6 w-2/3" />
+              <Skeleton className="h-6 w-1/3" />
+            </LoadingPlaceholder>
           )}
-          {state === 'owner-claimed' && (
-            <div className="flex flex-wrap gap-3">
-              <Button href={editHref} onClick={onEdit}>
-                {t('edit')}
-              </Button>
-              {notesAvailable && (
-                <Button variant="secondary" href={PATHS.newNote}>
-                  {t('write')}
+          {state === 'unavailable' && (
+            <>
+              <Alert kind="warning" title={t('unavailableTitle')}>
+                {t('unavailableBody')}
+              </Alert>
+              <div>
+                <Button variant="secondary" onClick={onRetry}>
+                  {t('retry')}
                 </Button>
+              </div>
+            </>
+          )}
+          {state !== 'checking' && state !== 'unavailable' && (
+            <>
+              <h2 className="type-title-sm">{t(`${state}.title`)}</h2>
+              <p className="type-body-small text-text-secondary">
+                {t(`${state}.body`, { address })}
+              </p>
+              {state === 'visitor' && (
+                <div>
+                  <Button onClick={onSignIn}>{t('signIn')}</Button>
+                </div>
               )}
-            </div>
+              {state === 'owner-unclaimed' && (
+                <div>
+                  <Button href={PATHS.claimDrepProfile(drepId)}>
+                    {t('claim')}
+                  </Button>
+                </div>
+              )}
+              {state === 'owner-claimed' && (
+                <div className="flex flex-wrap gap-3">
+                  <Button href={editHref} onClick={onEdit}>
+                    {t('edit')}
+                  </Button>
+                  {notesAvailable && (
+                    <Button variant="secondary" href={PATHS.newNote}>
+                      {t('write')}
+                    </Button>
+                  )}
+                </div>
+              )}
+            </>
           )}
         </>
       )}

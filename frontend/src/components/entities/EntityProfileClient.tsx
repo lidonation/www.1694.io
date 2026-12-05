@@ -8,6 +8,8 @@ import { entityPath } from '@/lib/entityRoutes';
 import type { EntityProfileResult } from '@/lib/entityProfile';
 import { getEntityProfile } from '@/services/requests/getEntityProfile';
 import { EntityProfile } from './EntityProfile';
+import { entityStatus } from '@/lib/entityProfile';
+import { EntityOwnershipProvider } from './EntityOwnership';
 import { EntityRecord } from './EntityRecord';
 
 /** The profile page: the server's read first, then Try again reads it once more. */
@@ -17,7 +19,7 @@ export function EntityProfileClient({
   tab = 'profile',
 }: {
   slug: string;
-  tab?: 'profile' | 'record';
+  tab?: 'profile' | 'record' | 'edit' | 'wallets';
   seed: Exclude<EntityProfileResult, { status: 'moved' }>;
 }) {
   const client = useQueryClient();
@@ -44,17 +46,29 @@ export function EntityProfileClient({
     if (result.status === 'moved')
       router.replace(`/${locale}${entityPath(result.slug, tab)}`);
   }, [result, router, locale, tab]);
-  if (tab === 'record' && result.status === 'found')
-    return <EntityRecord profile={result.value} />;
-  return (
-    <EntityProfile
-      slug={slug}
-      result={result.status === 'moved' ? { status: 'failed' } : result}
-      loading={
-        result.status === 'moved' ||
-        (query.isFetching && result.status !== 'found')
-      }
-      onRetry={() => query.refetch()}
-    />
+  const content =
+    tab === 'record' && result.status === 'found' ? (
+      <EntityRecord profile={result.value} />
+    ) : (
+      <EntityProfile
+        slug={slug}
+        result={result.status === 'moved' ? { status: 'failed' } : result}
+        loading={
+          result.status === 'moved' ||
+          (query.isFetching && result.status !== 'found')
+        }
+        onRetry={() => query.refetch()}
+      />
+    );
+  return result.status === 'found' ? (
+    <EntityOwnershipProvider
+      key={result.value.slug}
+      slug={result.value.slug}
+      claimed={entityStatus(result.value) !== 'unclaimed'}
+    >
+      {content}
+    </EntityOwnershipProvider>
+  ) : (
+    content
   );
 }

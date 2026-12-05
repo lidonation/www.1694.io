@@ -21,7 +21,13 @@ export default async function EntityRouteStatus({
     return (
       <EntityProfileClient
         slug={query.entity}
-        tab={query.tab === 'record' ? 'record' : 'profile'}
+        tab={
+          query.tab === 'edit' ||
+          query.tab === 'wallets' ||
+          query.tab === 'record'
+            ? query.tab
+            : 'profile'
+        }
         seed={{ status: query.status === '503' ? 'failed' : 'not-found' }}
       />
     );

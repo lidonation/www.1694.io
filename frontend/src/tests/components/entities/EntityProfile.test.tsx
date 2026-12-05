@@ -10,6 +10,10 @@ import fixture from '../../../../cypress/fixtures/entity-profile.json';
 import en from '../../../../messages/en.json';
 import { expectNoAxeViolations } from '../ui/helpers';
 
+vi.mock('@/services/requests/getEntityMe', () => ({
+  getEntityMe: async () => ({ state: 'not_signed_in', claimPending: false }),
+}));
+
 vi.mock('@/hooks/usePreferences', () => ({
   usePreferences: () => ({
     preferences: {
