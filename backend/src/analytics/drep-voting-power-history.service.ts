@@ -18,11 +18,18 @@ import { snapshotDrepAlias } from '../governance/delegator-stake.sql';
 const MAX_EPOCHS = 30;
 const MAX_EPOCH = 2_147_483_647;
 const MAX_ACTIVE_READS = 2;
+// Anonymous profile views spend the daily Cardano budget shared with live
+// reads, so each instance caches answers and caps its own gateway reads.
+const CACHE_TTL_MS = 10 * 60_000;
+const MAX_CACHE_ENTRIES = 500;
+const HOUR_MS = 60 * 60_000;
+const DEFAULT_HOURLY_LIMIT = 120;
+const MAX_HOURLY_LIMIT = 10_000;
 const epoch = nonNegativeIntLike.pipe(z.number().max(MAX_EPOCH));
 export const votingPowerPeriodSchema = z
   .strictObject({ from: epoch, to: epoch })
   .refine(({ from, to }) => from <= to && to - from < MAX_EPOCHS, {
-    message: 'Request between 1 and 30 epochs',
+    message: `Request between 1 and ${MAX_EPOCHS} epochs`,
   });
 export type VotingPowerPeriod = z.output<typeof votingPowerPeriodSchema>;
 
@@ -111,12 +118,49 @@ function unavailable(): ServiceUnavailableException {
 @Injectable()
 export class DRepVotingPowerHistoryService {
   private activeReads = 0;
+  private readonly hourlyLimit: number;
+  private hour = { start: 0, reads: 0 };
+  private readonly cache = new Map<
+    string,
+    { expires: number; history: unknown }
+  >();
 
   constructor(
     private readonly config: ConfigService,
     private readonly http: HttpService,
     private readonly budget: RequestBudget,
-  ) {}
+  ) {
+    const raw = String(
+      config.get('DREP_VOTING_POWER_HISTORY_HOURLY_LIMIT') ??
+        DEFAULT_HOURLY_LIMIT,
+    ).trim();
+    if (!/^\d+$/.test(raw) || Number(raw) > MAX_HOURLY_LIMIT)
+      throw new Error('Invalid DREP_VOTING_POWER_HISTORY_HOURLY_LIMIT');
+    this.hourlyLimit = Number(raw);
+  }
+
+  private cached(key: string, now: number): unknown {
+    const entry = this.cache.get(key);
+    if (!entry) return undefined;
+    if (entry.expires > now) return entry.history;
+    this.cache.delete(key);
+    return undefined;
+  }
+
+  private remember(key: string, history: unknown, now: number) {
+    if (this.cache.size >= MAX_CACHE_ENTRIES) {
+      const [oldest] = this.cache.keys();
+      if (oldest) this.cache.delete(oldest);
+    }
+    this.cache.set(key, { expires: now + CACHE_TTL_MS, history });
+  }
+
+  private takeHourlyRead(now: number): boolean {
+    if (now - this.hour.start >= HOUR_MS) this.hour = { start: now, reads: 0 };
+    if (this.hour.reads >= this.hourlyLimit) return false;
+    this.hour.reads++;
+    return true;
+  }
 
   async get(id: string, period: VotingPowerPeriod) {
     if (
@@ -145,7 +189,10 @@ export class DRepVotingPowerHistoryService {
     path: string,
     period: VotingPowerPeriod,
     schema: z.ZodType<T>,
-  ) {
+  ): Promise<T & VotingPowerPeriod> {
+    const key = `${path}:${period.from}:${period.to}`;
+    const hit = this.cached(key, Date.now());
+    if (hit) return hit as T & VotingPowerPeriod;
     const url = URL.parse(
       this.config.get<string>('CARDANO_API_URL')?.trim() ?? '',
     );
@@ -159,7 +206,8 @@ export class DRepVotingPowerHistoryService {
       url.search ||
       url.hash ||
       !projectId ||
-      this.activeReads >= MAX_ACTIVE_READS
+      this.activeReads >= MAX_ACTIVE_READS ||
+      !this.takeHourlyRead(Date.now())
     )
       throw unavailable();
 
@@ -191,7 +239,9 @@ export class DRepVotingPowerHistoryService {
         )
       )
         throw unavailable();
-      return { ...parsed.data, ...period };
+      const history = { ...parsed.data, ...period };
+      this.remember(key, history, Date.now());
+      return history;
     } catch (error) {
       const status = isAxiosError(error) ? error.response?.status : undefined;
       if (
