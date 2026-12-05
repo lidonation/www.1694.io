@@ -1,0 +1,521 @@
+import {
+  HttpException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { InjectDataSource } from '@nestjs/typeorm';
+import { randomUUID } from 'node:crypto';
+import { DataSource, type EntityManager } from 'typeorm';
+import { CardanoSignerService } from '../auth/cardano-signer.service';
+import type {
+  BoundChallenge,
+  ProofBinding,
+} from '../auth/bound-challenge.contract';
+import { EntityRecordsRepository } from '../entity-registry/entity-records.repository';
+import type { Reviewer } from '../entity-review/entity-review.contract';
+import { canonicalActionId } from '../proposals/proposal-votes.service';
+import {
+  routeFor,
+  walletLinkChanges,
+  type LinkMethod,
+  type ManagedWalletLink,
+  type ProofFailure,
+  type ReturnAddressKind,
+  type WalletLinkActionOption,
+  type WalletLinkChallenge,
+  type WalletLinkChallengeInput,
+  type WalletLinkContext,
+  type WalletLinkEndInput,
+  type WalletLinkProofInput,
+  type WalletLinkSession,
+} from './entity-wallet-links.contract';
+import { MANAGED_LINKS_SQL, TIED_ACTIONS_SQL } from './entity-wallet-links.sql';
+import { WalletLinkChain } from './wallet-link-chain';
+
+type Db = Pick<EntityManager, 'query'>;
+type Entity = { id: string; name: string };
+type Tied = {
+  ref: string;
+  stakeAddress: string;
+  title: string | null;
+  sharedWithActions: number;
+};
+type LinkRow = {
+  id: string;
+  ref: string;
+  stakeAddress: string;
+  title: string | null;
+  sharedWithActions: number;
+  method: LinkMethod | null;
+  provedAt: Date | null;
+  old: boolean | null;
+};
+type ManagedRow = LinkRow & {
+  kind: ReturnAddressKind;
+  state: string;
+  issuedAt: Date | null;
+  expiresAt: Date | null;
+  failure: ProofFailure | null;
+  endedAt: Date | null;
+  reason: string | null;
+};
+
+const PROOF_FAILURES = new Set<string>([
+  'another_address_signed',
+  'challenge_expired',
+  'challenge_used',
+]);
+const fail = (code: string, status = 400): never => {
+  throw new HttpException({ code, message: code }, status);
+};
+export const iso = (d: Date | null) => (d ? new Date(d).toISOString() : null);
+/** The wallet shows times to the second, as spec 17 section 8.3 prints them. */
+const second = (value: string) => value.replace(/\.\d{3}Z$/, 'Z');
+export const action = (row: { ref: string; title: string | null }) => ({
+  ref: row.ref,
+  id: canonicalActionId(row.ref),
+  title: row.title,
+});
+
+/** Exact English text of spec 17 section 8.3; signed and compared byte for byte. */
+export function walletLinkMessage(
+  context: WalletLinkContext & { entityName: string },
+  challenge: Pick<
+    BoundChallenge,
+    'stakeAddress' | 'nonce' | 'issuedAt' | 'expiresAt'
+  >,
+): string {
+  if (
+    [context.entityName, context.entityId].some(
+      (value) =>
+        !value ||
+        value.length > 1000 ||
+        /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u.test(value),
+    )
+  )
+    return fail('invalid_name');
+  return [
+    '1694.io: control of a stake address',
+    `Site: ${context.network === 'mainnet' ? 'https://www.1694.io' : 'https://preview.1694.io'}`,
+    `Network: Cardano ${context.network}`,
+    `Entity: ${context.entityName} (${context.entityId})`,
+    `Governance action: ${canonicalActionId(context.action)}`,
+    `Stake address: ${challenge.stakeAddress}`,
+    `Nonce: ${challenge.nonce}`,
+    `Issued: ${second(challenge.issuedAt)}`,
+    `Expires: ${second(challenge.expiresAt)}`,
+    'Sign this only on 1694.io.',
+  ].join('\n');
+}
+
+@Injectable()
+export class EntityWalletLinksService {
+  private readonly logger = new Logger(EntityWalletLinksService.name);
+  constructor(
+    @InjectDataSource() private readonly db: DataSource,
+    private readonly config: ConfigService,
+    private readonly signer: CardanoSignerService,
+    private readonly chain: WalletLinkChain,
+  ) {}
+
+  private network(): WalletLinkContext['network'] {
+    const network = this.config.get<string>('CARDANO_NETWORK');
+    if (network !== 'mainnet' && network !== 'preview')
+      return fail('service_unavailable', 503);
+    return network;
+  }
+  private networkId() {
+    return this.network() === 'mainnet' ? 1 : 0;
+  }
+  private binding(session: WalletLinkSession): ProofBinding {
+    if (!session.stakeKey || !session.sessionId)
+      return fail('wrong_session', 401);
+    return { purpose: 'entity_wallet_link', sessionId: session.sessionId };
+  }
+
+  /** Only an approved claimant of this entity; anyone else gets the same 404 as an unknown slug. */
+  private async managed(
+    m: Db,
+    slug: string,
+    stakeKey: string,
+    lock = false,
+  ): Promise<Entity> {
+    const [entity] = await m.query<Entity[]>(
+      `SELECT e.id,COALESCE((SELECT value#>>'{}' FROM entity_details WHERE entity_id=e.id AND field='name'),e.slug) AS name
+      FROM entity_slugs s JOIN entities e ON e.id=s.entity_id WHERE s.slug=$1`,
+      [slug],
+    );
+    if (!entity) throw new NotFoundException();
+    // Match claim review's entity-before-claim lock order to avoid deadlocks.
+    if (lock)
+      await m.query('SELECT id FROM entities WHERE id=$1 FOR UPDATE', [
+        entity.id,
+      ]);
+    const claims = await m.query<unknown[]>(
+      `SELECT id FROM entity_claims WHERE entity_id=$1 AND stake_key=$2 AND state='approved'${lock ? ' FOR SHARE' : ''}`,
+      [entity.id, stakeKey],
+    );
+    if (!claims.length) throw new NotFoundException();
+    return entity;
+  }
+
+  private tied(m: Db, entityId: string, ref: string | null = null) {
+    return m.query<Tied[]>(TIED_ACTIONS_SQL, [entityId, this.network(), ref]);
+  }
+
+  async actions(
+    session: WalletLinkSession,
+    slug: string,
+  ): Promise<WalletLinkActionOption[]> {
+    this.binding(session);
+    const entity = await this.managed(this.db, slug, session.stakeKey);
+    const rows = await this.tied(this.db, entity.id);
+    const networkId = this.networkId();
+    const options: WalletLinkActionOption[] = [];
+    for (const row of rows) {
+      const kind = await this.chain.kind(row.stakeAddress, networkId);
+      // A return address of another network or an unreadable one cannot be linked.
+      if (!kind) continue;
+      options.push({
+        action: action(row),
+        stakeAddress: row.stakeAddress,
+        kind,
+        route: routeFor(kind),
+        rewardAccount: await this.chain.rewardAccount(row.stakeAddress),
+        sharedWithActions: row.sharedWithActions,
+      });
+    }
+    return options;
+  }
+
+  private async keyAction(entityId: string, ref: string, m: Db = this.db) {
+    const [row] = await this.tied(m, entityId, ref);
+    if (!row) throw new NotFoundException();
+    const kind = await this.chain.kind(row.stakeAddress, this.networkId());
+    if (!kind) return fail('invalid_address');
+    // Requirement 7: only a key address is ever offered a signed message, and only it is offered here.
+    if (kind !== 'key') return fail('method_not_offered');
+    return row;
+  }
+
+  async challenge(
+    session: WalletLinkSession,
+    slug: string,
+    input: WalletLinkChallengeInput,
+  ): Promise<WalletLinkChallenge> {
+    const binding = this.binding(session);
+    const network = this.network();
+    // Resolve the address before issuance; eligibility is checked again inside the charged issue.
+    const [target] = await this.db.query<
+      { entityId: string; stakeAddress: string }[]
+    >(
+      `SELECT s.entity_id AS "entityId",p.return_stake_address AS "stakeAddress" FROM entity_slugs s
+      JOIN entity_governance_actions x ON x.entity_id=s.entity_id AND x.network=$2 AND x.action_ref=$3
+      JOIN proposals p ON p.tx_hash=split_part(x.action_ref,'#',1) AND p.cert_index=split_part(x.action_ref,'#',2)::integer
+      WHERE s.slug=$1 AND p.return_stake_address IS NOT NULL`,
+      [slug, network, input.action],
+    );
+    if (!target) throw new NotFoundException();
+    const issued = await this.signer.createBoundChallenge<WalletLinkContext>({
+      ...binding,
+      stakeAddress: target.stakeAddress,
+      context: { network, entityId: target.entityId, action: input.action },
+      message: async (c) => {
+        const entity = await this.managed(this.db, slug, session.stakeKey);
+        const row = await this.keyAction(entity.id, input.action);
+        if (
+          entity.id !== c.context.entityId ||
+          row.stakeAddress !== c.stakeAddress
+        )
+          throw new NotFoundException();
+        if (c.networkId !== this.networkId()) return fail('wrong_network');
+        return walletLinkMessage({ ...c.context, entityName: entity.name }, c);
+      },
+    });
+    await this.db.query(
+      `INSERT INTO entity_wallet_link_attempts(id,entity_id,network,action_ref,stake_address,issued_to,issued_at,expires_at)
+      VALUES($1,$2,$3,$4,$5,$6,$7,$8)`,
+      [
+        issued.challengeId,
+        target.entityId,
+        network,
+        input.action,
+        issued.stakeAddress,
+        session.stakeKey,
+        issued.issuedAt,
+        issued.expiresAt,
+      ],
+    );
+    // The session binding and stored context are never sent back to clients.
+    return {
+      challengeId: issued.challengeId,
+      stakeAddress: issued.stakeAddress,
+      networkId: issued.networkId,
+      message: Buffer.from(issued.dataHex, 'hex').toString('utf8'),
+      dataHex: issued.dataHex,
+      issuedAt: issued.issuedAt,
+      expiresAt: issued.expiresAt,
+    };
+  }
+
+  async prove(
+    session: WalletLinkSession,
+    slug: string,
+    input: WalletLinkProofInput,
+  ): Promise<ManagedWalletLink> {
+    const binding = this.binding(session);
+    // Anyone but an approved claimant gets the same 404 before the proof is read.
+    await this.managed(this.db, slug, session.stakeKey);
+    const challenge = await this.signer.getBoundChallenge<WalletLinkContext>(
+      input.challengeId,
+      binding,
+    );
+    const context = challenge.context;
+    if (context.network !== this.network()) return fail('wrong_network');
+    if (context.action !== input.action) return fail('wrong_action');
+    let id: string;
+    try {
+      id = await this.db.transaction(async (m) => {
+        const entity = await this.managed(m, slug, session.stakeKey, true);
+        if (entity.id !== context.entityId) return fail('wrong_entity');
+        const row = await this.keyAction(entity.id, context.action, m);
+        if (row.stakeAddress !== challenge.stakeAddress)
+          return fail('another_address_signed', 401);
+        const attempt = await m.query<unknown[]>(
+          `SELECT id FROM entity_wallet_link_attempts WHERE id=$1 AND entity_id=$2 AND state<>'proved' FOR UPDATE`,
+          [input.challengeId, entity.id],
+        );
+        if (!attempt.length) return fail('challenge_used', 401);
+        await this.signer.verifyAndConsume(
+          {
+            challengeId: input.challengeId,
+            signature: input.signature,
+            signatureKey: input.signatureKey,
+            stakeKey: challenge.stakeAddress,
+          },
+          binding,
+        );
+        await m.query(
+          `UPDATE entity_wallet_link_attempts SET state='proved',failure=NULL,decided_at=clock_timestamp() WHERE id=$1`,
+          [input.challengeId],
+        );
+        const [live] = await m.query<{ id: string }[]>(
+          `SELECT id::text FROM entity_wallet_links WHERE entity_id=$1 AND network=$2 AND action_ref=$3 AND state='linked' FOR UPDATE`,
+          [entity.id, context.network, context.action],
+        );
+        let linkId = live?.id;
+        if (linkId) {
+          await m.query(
+            `UPDATE entity_wallet_links SET stake_address=$2,method=$3,proved_at=clock_timestamp(),attempt_id=$4 WHERE id=$1`,
+            [linkId, challenge.stakeAddress, input.method, input.challengeId],
+          );
+        } else {
+          linkId = randomUUID();
+          await m.query(
+            `INSERT INTO entity_wallet_links(id,entity_id,network,action_ref,stake_address,address_kind,state,method,proved_at,attempt_id)
+            VALUES($1,$2,$3,$4,$5,'key','linked',$6,clock_timestamp(),$7)`,
+            [
+              linkId,
+              entity.id,
+              context.network,
+              context.action,
+              challenge.stakeAddress,
+              input.method,
+              input.challengeId,
+            ],
+          );
+          await m.query(
+            'UPDATE entities SET active_wallet_link_count=active_wallet_link_count+1 WHERE id=$1',
+            [entity.id],
+          );
+        }
+        await new EntityRecordsRepository(m).append({
+          entityId: entity.id,
+          change: walletLinkChanges[input.method],
+          author: 'The entity',
+        });
+        return linkId;
+      });
+    } catch (error) {
+      await this.recordFailure(input.challengeId, context.entityId, error);
+      throw error;
+    }
+    this.logger.log(
+      JSON.stringify({
+        action: 'entity_wallet_link_proved',
+        session: session.sessionId,
+        challengeId: input.challengeId,
+        entityId: context.entityId,
+        governanceAction: context.action,
+        method: input.method,
+      }),
+    );
+    return this.managedRow(session, slug, id);
+  }
+
+  /** A refused proof shows as Proof failed with its reason; other errors leave the attempt pending. */
+  private async recordFailure(
+    attemptId: string,
+    entityId: string,
+    error: unknown,
+  ) {
+    const code =
+      error instanceof HttpException
+        ? (error.getResponse() as { code?: string }).code
+        : undefined;
+    if (!code || !PROOF_FAILURES.has(code)) return;
+    await this.db
+      .query(
+        `UPDATE entity_wallet_link_attempts SET state='failed',failure=$3,decided_at=clock_timestamp()
+        WHERE id=$1 AND entity_id=$2 AND state<>'proved'`,
+        [attemptId, entityId, code],
+      )
+      .catch(() => undefined);
+  }
+
+  async list(
+    session: WalletLinkSession,
+    slug: string,
+  ): Promise<ManagedWalletLink[]> {
+    this.binding(session);
+    const entity = await this.managed(this.db, slug, session.stakeKey);
+    const rows = await this.db.query<ManagedRow[]>(MANAGED_LINKS_SQL, [
+      entity.id,
+      this.network(),
+    ]);
+    return rows.map((row) => ({
+      id: row.id,
+      stakeAddress: row.stakeAddress,
+      action: action(row),
+      kind: row.kind,
+      state:
+        row.state === 'linked'
+          ? row.old
+            ? 'last_confirmed'
+            : 'linked'
+          : row.state === 'pending'
+            ? 'proof_pending'
+            : row.state === 'failed'
+              ? 'proof_failed'
+              : (row.state as ManagedWalletLink['state']),
+      method: row.method,
+      provedAt: iso(row.provedAt),
+      issuedAt: iso(row.issuedAt),
+      expiresAt: iso(row.expiresAt),
+      failure: row.failure,
+      endedAt: iso(row.endedAt),
+      reason: row.reason,
+      sharedWithActions: row.sharedWithActions,
+    }));
+  }
+
+  private async managedRow(
+    session: WalletLinkSession,
+    slug: string,
+    id: string,
+  ) {
+    const row = (await this.list(session, slug)).find((r) => r.id === id);
+    if (!row) throw new NotFoundException();
+    return row;
+  }
+
+  /** Ends a link in force: it leaves the public list in the same transaction as its Record entry. */
+  private async end(
+    m: EntityManager,
+    entityId: string,
+    linkId: string,
+    by: 'The entity' | 'Lido Nation',
+    reason: string,
+  ) {
+    const [link] = await m.query<{ state: string; network: string }[]>(
+      `SELECT state,network FROM entity_wallet_links WHERE id=$1 AND entity_id=$2 AND state='linked' FOR UPDATE`,
+      [linkId, entityId],
+    );
+    if (!link) throw new NotFoundException();
+    await m.query(
+      `UPDATE entity_wallet_links SET state=$2,ended_at=clock_timestamp(),ended_by=$3,reason=$4 WHERE id=$1`,
+      [linkId, by === 'The entity' ? 'withdrawn' : 'revoked', by, reason],
+    );
+    await m.query(
+      'UPDATE entities SET active_wallet_link_count=active_wallet_link_count-1 WHERE id=$1',
+      [entityId],
+    );
+    return new EntityRecordsRepository(m).append({
+      entityId,
+      change:
+        by === 'The entity'
+          ? walletLinkChanges.withdrawn
+          : walletLinkChanges.revoked,
+      author: by,
+      reason,
+    });
+  }
+
+  async withdraw(
+    session: WalletLinkSession,
+    slug: string,
+    linkId: string,
+    input: WalletLinkEndInput,
+  ): Promise<ManagedWalletLink> {
+    this.binding(session);
+    const network = this.network();
+    await this.db.transaction(async (m) => {
+      const entity = await this.managed(m, slug, session.stakeKey, true);
+      const [own] = await m.query<unknown[]>(
+        'SELECT 1 FROM entity_wallet_links WHERE id=$1 AND network=$2',
+        [linkId, network],
+      );
+      if (!own) throw new NotFoundException();
+      await this.end(m, entity.id, linkId, 'The entity', input.reason);
+    });
+    this.logger.log(
+      JSON.stringify({
+        action: 'entity_wallet_link_withdrawn',
+        session: session.sessionId,
+        linkId,
+      }),
+    );
+    return this.managedRow(session, slug, linkId);
+  }
+
+  async revoke(
+    reviewer: Reviewer,
+    entityId: string,
+    linkId: string,
+    input: WalletLinkEndInput,
+  ) {
+    return this.db.transaction(async (m) => {
+      const entity = await m.query<unknown[]>(
+        'SELECT id FROM entities WHERE id=$1 FOR UPDATE',
+        [entityId],
+      );
+      const [own] = await m.query<unknown[]>(
+        'SELECT 1 FROM entity_wallet_links WHERE id=$1 AND network=$2',
+        [linkId, reviewer.network],
+      );
+      if (!entity.length || !own) throw new NotFoundException();
+      const record = await this.end(
+        m,
+        entityId,
+        linkId,
+        'Lido Nation',
+        input.reason,
+      );
+      await m.query(
+        `INSERT INTO entity_review_audit(entity_id,network,reviewer_stake_address,decision,reason,details,record_id)
+        VALUES($1,$2,$3,'wallet_link_revoked',$4,$5::jsonb,$6)`,
+        [
+          entityId,
+          reviewer.network,
+          reviewer.stakeKey,
+          input.reason,
+          JSON.stringify({ linkId }),
+          record.id,
+        ],
+      );
+      return { id: linkId, state: 'revoked' as const, recordId: record.id };
+    });
+  }
+}

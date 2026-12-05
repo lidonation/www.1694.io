@@ -75,8 +75,8 @@ export interface WalletLinkSession {
 export interface WalletLinkContext {
   network: 'mainnet' | 'preview';
   entityId: string;
+  /** `<transaction hash>#<index>` */
   action: string;
-  attemptId: string;
 }
 
 export interface RewardAccount {
