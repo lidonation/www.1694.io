@@ -56,6 +56,10 @@ separate, unperformed checks. This is not a WCAG conformance claim.
 The responsive classes are one column below 768, two from 768, three from 1024,
 and four from 1536. Tests use six Vitest workers with no configuration weakening.
 The shared search width regression found during review has a retained test.
+A rebased full-suite run also exposed a pre-existing Pulse focus-test race:
+`findByRole` could resolve before its passive focus effect. That assertion now
+uses the existing `waitFor` with the same focus expectation and default timeout;
+no product code, skip, retry setting or test threshold changed.
 
 ## Human release steps
 
