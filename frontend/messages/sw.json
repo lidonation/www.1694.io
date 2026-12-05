@@ -3826,6 +3826,53 @@
     "defaultCycle": "Mzunguko chaguomsingi",
     "unknownCycle": "Hatukuweza kutambua mzunguko huo. Chagua mzunguko mwingine."
   },
+  "entityOwnership": {
+    "visitor": {
+      "title": "Je, huyu ni wewe?",
+      "body": "Ikiwa unawakilisha shirika hili, unaweza kuomba kusimamia wasifu huu. Mtu wa Lido Nation hukagua kila ombi kabla halijaanza kutumika."
+    },
+    "pending": {
+      "title": "Ombi la kusimamia wasifu huu linakaguliwa.",
+      "body": "Taarifa zilizoingizwa na mwombaji hazionyeshwi hadi mtu wa Lido Nation aidhinishe ombi."
+    },
+    "checking": {
+      "title": "Inakagua kama unasimamia wasifu huu…",
+      "body": "Vidhibiti vya msimamizi havionyeshwi hadi seva ikamilishe ukaguzi."
+    },
+    "not-manager": {
+      "title": "Husimamii wasifu huu",
+      "body": "Umeingia kama {address}. Ombi la akaunti nyingine limeidhinishwa. Bado unaweza kusoma wasifu huu."
+    },
+    "unavailable": {
+      "title": "Haikuweza kukagua anayesimamia wasifu huu",
+      "warning": "Uhariri umezimwa hadi ukaguzi uwezekane",
+      "body": "Kusoma hakuathiriki. Jaribu tena kukagua kama unasimamia wasifu huu."
+    },
+    "submitted": {
+      "title": "Ombi lako limetumwa",
+      "body": "Lilitumwa tarehe {date}. Mtu wa Lido Nation bado hajaanza kulikagua. Taarifa ulizoingiza si za umma."
+    },
+    "in_review": {
+      "title": "Ombi lako linakaguliwa",
+      "body": "Mtu wa Lido Nation alianza tarehe {date}. Anaweza kukuandikia kupitia {email}. Taarifa ulizoingiza hazitakuwa za umma hadi ombi liidhinishwe."
+    },
+    "approved": {
+      "title": "Ombi lako limeidhinishwa",
+      "body": "Limeidhinishwa tarehe {date}. Sasa unasimamia wasifu huu: ongeza taarifa zako, kisha unganisha pochi ukitaka. Pochi iliyounganishwa haiamui nani anaweza kuhariri: ombi lako lililoidhinishwa ndilo huamua."
+    },
+    "declined": {
+      "title": "Ombi lako limekataliwa",
+      "body": "Limekataliwa tarehe {date}. Sababu iliyotolewa:"
+    },
+    "claim": "Omba kusimamia wasifu huu",
+    "newClaim": "Anza ombi jipya",
+    "anotherLook": "Omba ukaguzi mwingine",
+    "viewClaim": "Angalia ombi lako",
+    "retry": "Jaribu tena",
+    "edit": "Hariri taarifa",
+    "wallets": "Pochi zilizounganishwa",
+    "linkWallet": "Unganisha pochi"
+  },
   "mboDirectory": {
     "lead": "Chunguza timu zinazopokea ufadhili na vikundi vinavyousimamia.",
     "results": "Matokeo",

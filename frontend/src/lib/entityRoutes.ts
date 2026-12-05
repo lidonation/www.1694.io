@@ -11,6 +11,18 @@ export const entityRoutePages = [
   'dispute',
 ] as const;
 export type EntityRoutePage = (typeof entityRoutePages)[number];
+/** Pages rendered by the profile client: the public tabs and the owner tabs. */
+export const entityProfileTabs = [
+  'profile',
+  'record',
+  'edit',
+  'wallets',
+] as const satisfies readonly EntityRoutePage[];
+export type EntityProfileTab = (typeof entityProfileTabs)[number];
+
+export function isEntityProfileTab(page?: string): page is EntityProfileTab {
+  return (entityProfileTabs as readonly string[]).includes(page ?? '');
+}
 
 const pageLabels: Record<EntityRoutePage, string> = {
   profile: 'Profile',
@@ -35,6 +47,10 @@ const entityFormPages: ReadonlySet<EntityRoutePage> = new Set([
   'dispute',
 ]);
 
+export function isIndexableEntityPage(page: EntityRoutePage) {
+  return !privateEntityPages.has(page);
+}
+
 export function isEntitySlug(slug: string) {
   return entitySlug.test(slug);
 }
@@ -56,7 +72,7 @@ export function entityPageFrame(
     : 'Cardano Entities · 1694.io';
   const metadata: Metadata = {
     title: { absolute: title },
-    robots: { index: !privateEntityPages.has(page), follow: true },
+    robots: { index: isIndexableEntityPage(page), follow: true },
   };
   const breadcrumbs: Breadcrumb[] = [{ label: 'Home', href: '/' }];
   if (!entity) {
