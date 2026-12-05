@@ -11,13 +11,14 @@ it('requires a bounded basis and a valid target, never a caller-selected reviewe
   for (const input of [
     { ...tie, basis: '  ' },
     { ...tie, basis: 'x'.repeat(20001) },
-    { ...tie, reviewer: 'someone' },
-    { ...tie, network: 'mainnet' },
     { ...tie, actionRef: `${'a'.repeat(64)}#2147483648` },
     { ...tie, actionRef: `${'a'.repeat(64)}#01` },
     { kind: 'proposal', proposalId: 'p', basis: 'Reason' },
   ])
     expect(reviewTieSchema.safeParse(input).success).toBe(false);
+  expect(
+    reviewTieSchema.parse({ ...tie, reviewer: 'someone', network: 'mainnet' }),
+  ).toEqual(tie);
   expect(
     reviewTieSchema.parse({
       kind: 'proposal',
@@ -25,5 +26,5 @@ it('requires a bounded basis and a valid target, never a caller-selected reviewe
       proposalId: 'p',
       basis: '  Verified record  ',
     }).basis,
-  ).toBe('Verified record');
+  ).toBe('  Verified record  ');
 });

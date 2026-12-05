@@ -1,26 +1,42 @@
 import { z } from 'zod';
 import { entityNetworkSchema } from '../entity-registry/entity-registry.schema';
 
-export const reviewEntityParamsSchema = z.strictObject({
+export const reviewEntityParamsSchema = z.object({
   entityId: z
     .string()
     .regex(/^ent_[a-z0-9]+(?:[_-][a-z0-9]+)*$/)
     .max(200),
 });
 export const reviewTieSchema = z.discriminatedUnion('kind', [
-  z.strictObject({
+  z.object({
     kind: z.literal('action'),
     actionRef: z
       .string()
       .regex(/^[a-f0-9]{64}#(?:0|[1-9][0-9]{0,9})$/)
       .refine((v) => Number(v.split('#')[1]) <= 2147483647),
-    basis: z.string().trim().min(1).max(20000),
+    basis: z
+      .string()
+      .min(1)
+      .max(20000)
+      .refine((v) => v.trim().length > 0),
   }),
-  z.strictObject({
+  z.object({
     kind: z.literal('proposal'),
-    proposalSource: z.string().trim().min(1).max(500),
-    proposalId: z.string().trim().min(1).max(500),
-    basis: z.string().trim().min(1).max(20000),
+    proposalSource: z
+      .string()
+      .min(1)
+      .max(500)
+      .refine((v) => v.trim().length > 0),
+    proposalId: z
+      .string()
+      .min(1)
+      .max(500)
+      .refine((v) => v.trim().length > 0),
+    basis: z
+      .string()
+      .min(1)
+      .max(20000)
+      .refine((v) => v.trim().length > 0),
   }),
 ]);
 export type ReviewTie = z.infer<typeof reviewTieSchema>;
