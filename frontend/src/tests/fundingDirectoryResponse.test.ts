@@ -26,6 +26,16 @@ describe('counted funding directory compatibility #526', () => {
       expect(parsed[0].cycles).toHaveLength(2);
     },
   );
+  test('keeps the proposals menu in catalogue order for the alphabetical directory', () => {
+    const alphabetical = entries.toSorted((a, b) =>
+      a.name.localeCompare(b.name),
+    );
+    expect(
+      proposalFundingGroupsSchema
+        .parse({ total: 5, count: 5, entries: alphabetical })
+        .map((group) => group.slug),
+    ).toEqual(['intersect', 'amaru', 'cardano-builder-dao', 'alphagrowth']);
+  });
   test.each([
     {},
     { total: 5, count: 5 },
