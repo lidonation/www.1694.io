@@ -71,12 +71,15 @@ export function EntityDetailQueue() {
   useEffect(() => {
     if (notice) noticeBox.current?.focus();
   }, [notice]);
+  const answer = query.data;
+  const lastPage = answer?.status === 'found' ? answer.queue.totalPages : 0;
+  // Decisions can empty the last page: step back to one that has changes.
+  if (lastPage && page > lastPage) setPage(lastPage);
   const noticeText = ({ result, entity, field }: Notice) => {
     if (result === 'decided') return t('approved', { entity, field });
     if (result === 'declined') return t('declined', { entity });
     return t(result === 'gone' ? 'gone' : 'decisionFailed');
   };
-  const answer = query.data;
   if (answer?.status === 'not-found')
     return <SiteNotFound pathname={pathname} />;
   return (

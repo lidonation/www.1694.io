@@ -107,7 +107,8 @@ function EditDetails({ profile }: { profile: EntityProfile }) {
         <Skeleton className="h-64" />
       </LoadingPlaceholder>
     );
-  if (query.isError || !query.data)
+  // A failed re-read after saving keeps the form and its result on screen.
+  if (!query.data)
     return (
       <StatePanel
         title={t('loadFailedTitle')}
@@ -162,6 +163,7 @@ function DetailsForm({
   onSaved: () => Promise<unknown>;
 }) {
   const t = useTranslations('entityEdit');
+  const tab = useTranslations('entityOwnership');
   const date = useEntityDate();
   const locale = useLocale();
   const states = detailStates(details);
@@ -389,7 +391,7 @@ function DetailsForm({
     <form
       noValidate
       onSubmit={submit}
-      aria-label={t('save')}
+      aria-label={tab('edit')}
       data-entity-edit
       className="gap-space-6 flex max-w-[40rem] min-w-0 flex-col"
     >

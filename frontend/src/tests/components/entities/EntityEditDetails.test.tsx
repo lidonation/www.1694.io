@@ -122,7 +122,7 @@ const view = () =>
       </QueryClientProvider>
     </AppRouterContext.Provider>,
   );
-const form = () => screen.findByRole('form', { name: 'Save changes' });
+const form = () => screen.findByRole('form', { name: 'Edit details' });
 const save = () =>
   fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
 const type = (label: string, value: string) =>
@@ -340,5 +340,25 @@ test('a read that fails offers Try again', async () => {
   view();
   expect(
     await screen.findByRole('heading', { name: 'Could not load your details' }),
+  ).toBeInTheDocument();
+});
+
+test('a failed re-read after saving keeps the form and says the changes were saved', async () => {
+  view();
+  await form();
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (_url: string, init?: RequestInit) =>
+      init?.method === 'PATCH' ? json(200, {}) : json(503, {}),
+    ),
+  );
+  type('Description', 'Saved words.');
+  save();
+  expect(await screen.findByText('Changes saved')).toBeInTheDocument();
+  await waitFor(() =>
+    expect(screen.queryByText('Could not load your details')).toBeNull(),
+  );
+  expect(
+    screen.getByRole('form', { name: 'Edit details' }),
   ).toBeInTheDocument();
 });

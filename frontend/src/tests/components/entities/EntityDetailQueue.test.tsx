@@ -248,3 +248,39 @@ test('the reviewer address is never indexed or followed', async () => {
   const page = await import('../../../app/[locale]/entity-review/changes/page');
   expect(page.metadata.robots).toEqual({ index: false, follow: false });
 });
+
+test('deciding the last change on a page steps back to a page that has changes', async () => {
+  const pages: string[] = [];
+  let total = 2;
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string, init?: RequestInit) => {
+      if (init?.method === 'POST') {
+        total = 1;
+        return json(200, {});
+      }
+      const page = new URL(url, 'http://x').searchParams.get('page')!;
+      pages.push(page);
+      const data = Number(page) <= total ? [page === '1' ? name : logo] : [];
+      return json(200, {
+        data,
+        totalItems: total,
+        currentPage: Number(page),
+        itemsPerPage: 1,
+        totalPages: total,
+      });
+    }),
+  );
+  view();
+  await card(/Name for Kijani Labs/);
+  fireEvent.click(screen.getByRole('button', { name: '2' }));
+  fireEvent.click(
+    within(await card(/Logo for Kijani Labs/)).getByRole('button', {
+      name: 'Approve',
+    }),
+  );
+  expect(
+    await screen.findByRole('heading', { name: /Name for Kijani Labs/ }),
+  ).toBeInTheDocument();
+  expect(pages.at(-1)).toBe('1');
+});
