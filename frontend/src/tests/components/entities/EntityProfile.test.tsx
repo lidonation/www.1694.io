@@ -5,7 +5,11 @@ import type { ReactNode } from 'react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { EntityProfile } from '@/components/entities/EntityProfile';
 import { EntityProfileClient } from '@/components/entities/EntityProfileClient';
-import type { EntityProfile as Profile } from '@/lib/entityProfile';
+import {
+  entityProfileFromBody,
+  type EntityProfile as Profile,
+} from '@/lib/entityProfile';
+import { urls } from '@/constants/urls';
 import fixture from '../../../../cypress/fixtures/entity-profile.json';
 import en from '../../../../messages/en.json';
 import { expectNoAxeViolations } from '../ui/helpers';
@@ -126,6 +130,37 @@ describe('entity profile', () => {
     ]);
     expect(screen.queryByText('Is this you?')).toBeNull();
     await expectNoAxeViolations(container);
+  });
+
+  test('an approved uploaded logo reaches the profile image on the API host', () => {
+    const previous = urls.baseServerUrl;
+    urls.baseServerUrl = 'https://api.test/v1';
+    try {
+      const path = '/entity-logos/89a9e3b2-e031-4d18-bcb8-c530008f6ae4';
+      const result = entityProfileFromBody({
+        ...kijani,
+        identity: {
+          ...kijani.identity,
+          logo: {
+            value: { light: path, dark: path, permission: 'Consented logo' },
+            source: 'entity',
+            recordedOn: '2026-12-05',
+          },
+        },
+      });
+      expect(result.status).toBe('found');
+      if (result.status !== 'found')
+        throw new Error('Expected published profile');
+      const { container } = profile(result.value);
+      expect(
+        screen.getByRole('heading', { level: 1, name: 'Kijani Labs' }),
+      ).toBeVisible();
+      expect(
+        container.querySelector('[data-entity-tile="logo"]'),
+      ).toHaveAttribute('src', `https://api.test/v1${path}`);
+    } finally {
+      urls.baseServerUrl = previous;
+    }
   });
 
   test('every identity detail says where it came from, links leave 1694.io', () => {
