@@ -9,6 +9,17 @@ import type { Reviewer, ReviewTie } from './entity-review.contract';
 import { EntityReviewWriter } from './entity-review.writer';
 import type { EntityPageQuery } from '../entity-registry/entity-profile.contract';
 
+/** Audit details name the target only; the free-text basis is stored once, as the reason. */
+function auditTarget(tie: ReviewTie) {
+  return tie.kind === 'action'
+    ? { kind: tie.kind, actionRef: tie.actionRef }
+    : {
+        kind: tie.kind,
+        proposalSource: tie.proposalSource,
+        proposalId: tie.proposalId,
+      };
+}
+
 function target(tie: ReviewTie, entityId: string, reviewer: Reviewer) {
   return tie.kind === 'action'
     ? {
@@ -79,7 +90,7 @@ export class EntityReviewService {
       reviewer,
       tie.kind === 'action' ? 'action_tied' : 'proposal_tied',
       tie.basis,
-      tie,
+      auditTarget(tie),
       async (m) => {
         const rows: unknown[] = await m.query(
           `INSERT INTO ${t.table}(entity_id,network,${t.columns},basis,recorded_on,evidence)
@@ -99,7 +110,7 @@ export class EntityReviewService {
       reviewer,
       tie.kind === 'action' ? 'action_untied' : 'proposal_untied',
       tie.basis,
-      tie,
+      auditTarget(tie),
       async (m) => {
         const rows: unknown[] = await m.query(
           `WITH removed AS (DELETE FROM ${t.table} WHERE entity_id=$1 AND network=$2 AND ${t.where} RETURNING entity_id) SELECT entity_id FROM removed`,
