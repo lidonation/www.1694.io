@@ -2371,7 +2371,9 @@
     "notAttributable": "无法归属",
     "unattributableName": "{metric}：无法归属。{reason}",
     "chainShowsNone": "链上没有记录。",
-    "noneName": "{value}。链上没有记录。"
+    "noneName": "{value}。链上没有记录。",
+    "entitySourceLabel": "来自 {source} 的数字 · <date></date>",
+    "entitySourceName": "来自 {source} 的数字，{date}"
   },
   "cycleSummary": {
     "region": "周期摘要",
@@ -3575,6 +3577,108 @@
       "copied": "已复制质押地址",
       "viewAddress": "查看地址",
       "viewAddressName": "在 {destination} 上查看地址 {address}。将离开 1694.io，在新标签页中打开"
+    }
+  },
+  "entityProfile": {
+    "home": "首页",
+    "directory": "Cardano 实体",
+    "statusLine": {
+      "unclaimed": "根据公开记录建立。{name} 尚无人认领此资料。",
+      "claimed": "于 {date} 认领。Lido Nation 的工作人员已核查该认领。",
+      "walletLinked": "于 {date} 认领。{count, plural, other {已关联 # 个钱包。}}"
+    },
+    "tabs": {
+      "label": "实体栏目",
+      "profile": "资料",
+      "record": "记录"
+    },
+    "stale": {
+      "title": "此资料可能已过时",
+      "body": "我们最后一次读取记录是在 {date}。此后数量和数字可能已变化。"
+    },
+    "loading": "正在加载实体资料…",
+    "failed": {
+      "title": "无法加载此资料",
+      "body": "您与 1694.io 的连接没有问题：是我们的记录没有响应。请稍后再试。",
+      "retry": "重试"
+    },
+    "notFound": {
+      "title": "找不到该实体",
+      "body": "地址可能有误，或该实体已并入另一个实体。没有任何更改。",
+      "link": "所有 Cardano 实体"
+    },
+    "identity": {
+      "title": "身份",
+      "about": "简介",
+      "noDescription": "暂无描述。实体认领资料后可以添加。",
+      "links": {
+        "website": "网站",
+        "x": "X",
+        "github": "GitHub",
+        "cardano_forum": "Cardano Forum"
+      },
+      "linkName": "{label}：{address}。将离开 1694.io，在新标签页中打开",
+      "fromRecord": "来自公开记录 · 读取于 {date}",
+      "fromEntity": "来自该实体 · {date}",
+      "logoShown": "经许可显示徽标。",
+      "noLogo": "无徽标：我们仅在获得许可时显示徽标。"
+    },
+    "actions": {
+      "title": "治理行动（{count}）",
+      "basis": {
+        "action_metadata": "通过该行动自身的元数据与此实体关联 · {date}",
+        "public_record": "通过公开记录与此实体关联 · {date}",
+        "lido_nation": "由 Lido Nation 的工作人员与此实体关联 · {date}"
+      },
+      "titleUnavailable": "标题暂不可用",
+      "view": "查看该行动",
+      "viewName": "查看该行动：{title}",
+      "all": "全部 {count} 项治理行动",
+      "noneTitle": "链上尚无治理行动",
+      "noneBody": "{name} 仅与链下提案关联。一旦有行动提交并与其关联，就会显示在这里。",
+      "noneBodyAlone": "一旦有行动提交并与 {name} 关联，就会显示在这里。"
+    },
+    "lists": {
+      "loading": "正在加载完整列表…",
+      "failed": "无法加载完整列表。前三项仍会显示。"
+    },
+    "proposals": {
+      "title": "链下提案（{count}）",
+      "all": "全部 {count} 项提案",
+      "none": "没有与此实体关联的链下提案。"
+    },
+    "group": {
+      "title": "链下提案 · 资金",
+      "lead": "{name} 也在运营资助流程",
+      "body": "其周期、提案和四项数字（收到、授予、发放、退回）都在其群组页面上，且仅在那里。"
+    },
+    "funds": {
+      "title": "资金",
+      "awarded": "已授予",
+      "distributed": "已发放",
+      "returned": "退回国库",
+      "milestones": "已完成的里程碑",
+      "milestonesValue": "{total} 个中的 {completed} 个",
+      "stablecoin": "以稳定币支付：金额见各里程碑的详情。",
+      "reasons": {
+        "return-shared-by-cycle": "该退款是同时为多个提案进行的，因此无法在它们之间拆分。",
+        "return-shared-by-group": "该退款是为整个群组进行的，因此无法在其提案之间拆分。",
+        "mixed-currencies": "金额涉及多种货币，因此无法相加。",
+        "shared-between-entities": "该金额与其他实体共享，因此无法拆分。"
+      }
+    },
+    "wallets": {
+      "title": "已关联钱包",
+      "none": "未关联钱包。",
+      "noneHint": "实体的认领获批后即可关联钱包。"
+    },
+    "also": {
+      "title": "1694.io 上的其他页面"
+    },
+    "dispute": {
+      "title": "此页面有误？",
+      "link": "提出异议",
+      "body": "每项异议都由 Lido Nation 的工作人员处理。"
     }
   }
 }

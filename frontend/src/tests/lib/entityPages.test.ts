@@ -1,17 +1,35 @@
-import { expect, test, vi } from 'vitest';
+import { beforeEach, expect, test, vi } from 'vitest';
+import fixture from '../../../cypress/fixtures/entity-profile.json';
 
-vi.mock('next/navigation', () => ({
+const navigation = vi.hoisted(() => ({
   notFound: () => {
     throw new Error('NEXT_HTTP_ERROR_FALLBACK;404');
   },
+  permanentRedirect: vi.fn((to: string) => {
+    throw new Error(`NEXT_REDIRECT;${to}`);
+  }),
+}));
+vi.mock('next/navigation', () => navigation);
+const lookup = vi.hoisted(() => vi.fn());
+vi.mock('@/services/requests/getEntityProfile', () => ({
+  loadEntityProfile: lookup,
+}));
+vi.mock('@/components/entities/EntityProfileClient', () => ({
+  EntityProfileClient: () => null,
 }));
 
 const pages = import.meta.glob(
   '../../app/\[locale\]/cardano-treasury-funded-entities/**/page.tsx',
 );
-test('all seven unbuilt pages are real not-found pages, not empty frames', async () => {
+const profilePage = Object.keys(pages).find((path) =>
+  path.endsWith('[slug]/page.tsx'),
+)!;
+beforeEach(() => lookup.mockReset());
+
+test('the six pages still to build are real not-found pages, not empty frames', async () => {
   expect(Object.keys(pages)).toHaveLength(7);
   for (const [path, load] of Object.entries(pages)) {
+    if (path === profilePage) continue;
     const page = (await load()) as {
       default: () => never;
       metadata?: { robots: { index: boolean; follow: boolean } };
@@ -22,5 +40,39 @@ test('all seven unbuilt pages are real not-found pages, not empty frames', async
         index: false,
         follow: true,
       });
+  }
+});
+
+test('the profile page renders its read, moves a retired alias, and indexes only a found profile', async () => {
+  const page = (await pages[profilePage]()) as {
+    default: (props: { params: Promise<object> }) => Promise<unknown>;
+    generateMetadata: (props: { params: Promise<object> }) => Promise<{
+      title: unknown;
+      robots: unknown;
+    }>;
+  };
+  const params = Promise.resolve({ locale: 'de', slug: 'kijani-labs' });
+  lookup.mockResolvedValue({ status: 'found', value: fixture });
+  expect(await page.default({ params })).toBeTruthy();
+  expect(await page.generateMetadata({ params })).toEqual({
+    title: { absolute: 'Kijani Labs · Cardano Entities · 1694.io' },
+    description: undefined,
+    alternates: {
+      canonical:
+        'https://www.1694.io/de/cardano-treasury-funded-entities/kijani-labs',
+    },
+    robots: { index: true, follow: true },
+  });
+  lookup.mockResolvedValue({ status: 'moved', slug: 'kijani' });
+  await expect(page.default({ params })).rejects.toThrow(
+    'NEXT_REDIRECT;/de/cardano-treasury-funded-entities/kijani',
+  );
+  for (const status of ['not-found', 'failed'] as const) {
+    lookup.mockResolvedValue({ status });
+    expect(await page.default({ params })).toBeTruthy();
+    expect((await page.generateMetadata({ params })).robots).toEqual({
+      index: false,
+      follow: true,
+    });
   }
 });

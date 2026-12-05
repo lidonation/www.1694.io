@@ -125,6 +125,33 @@ describe('initials tile', () => {
       'https://example.org/new.png',
     );
   });
+  test('a dark logo is drawn for the dark theme beside the light one', () => {
+    const { container } = view(
+      <EntityTile
+        name="Intersect"
+        logoUrl="/images/funding-groups/intersect.svg"
+        darkLogoUrl="/images/funding-groups/intersect-dark.svg"
+      />,
+    );
+    const light = container.querySelector('[data-logo-theme="light"]')!;
+    const dark = container.querySelector('[data-logo-theme="dark"]')!;
+    expect(light).toHaveAttribute(
+      'src',
+      '/images/funding-groups/intersect.svg',
+    );
+    expect(light.className).toContain('[[data-theme=dark]_&]:hidden');
+    expect(dark).toHaveAttribute(
+      'src',
+      '/images/funding-groups/intersect-dark.svg',
+    );
+    expect(dark.className).toMatch(/(^| )hidden /);
+    expect(dark.className).toContain('[[data-theme=dark]_&]:inline-flex');
+    fireEvent.error(dark);
+    expect(container.querySelector('img')).toBeNull();
+    expect(
+      container.querySelector('[data-entity-tile="initials"]'),
+    ).toHaveTextContent('IN');
+  });
   test('a logo replaces the tile only when one may be shown, and both stay decorative', () => {
     const { container, rerender } = view(<EntityTile name="Intersect" />);
     expect(container.querySelector('[data-entity-tile]')).toHaveAttribute(

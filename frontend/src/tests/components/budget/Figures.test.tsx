@@ -65,6 +65,40 @@ describe('source figures', () => {
       '19\u00a0November\u00a02026',
     );
   });
+  test('a primary figure can name its reporter or the entity, with its source shown', () => {
+    view(
+      <>
+        <FigureBySource
+          metric="Awarded"
+          groupName=""
+          groupReports={false}
+          showSource
+          chain={chain}
+          chainLabel="Intersect"
+        />
+        <FigureBySource
+          metric="Distributed"
+          groupName=""
+          groupReports={false}
+          showSource
+          chain={{ ...chain, from: 'entity' }}
+          chainLabel="Kijani Labs"
+        />
+      </>,
+    );
+    const [reported, own] = screen.getAllByRole('figure');
+    expect(reported).toHaveAccessibleName(
+      'Intersect, read 19 November 2026: 5,541,336 ada',
+    );
+    expect(within(reported).getByText(/Intersect · read/)).not.toHaveClass(
+      'sr-only',
+    );
+    expect(own).toHaveAccessibleName(
+      'Figure from Kijani Labs, 19 November 2026: 5,541,336 ada',
+    );
+    expect(within(own).getByText(/Figure from Kijani Labs ·/)).toBeVisible();
+    expect(screen.queryByText(/On chain/)).toBeNull();
+  });
   test('chain only has no visible source rows and preserves a real zero', () => {
     view(
       <FigureBySource

@@ -899,8 +899,9 @@ before locale or static-file handling, preserving the path and query for GET
 and HEAD. The label remains Cardano Entities, in the footer and mobile menu
 only.
 
-These pages currently call the site's `notFound()` rather than rendering an
-empty frame or a ComingLater screen. The directory/profile/record/owner/claim
+The profile (`[slug]`) is built (#504, below). The other pages currently call
+the site's `notFound()` rather than rendering an empty frame or a ComingLater
+screen. The directory/profile/record/owner/claim
 and dispute tickets replace those handlers with their real pages. The
 `entityRouteResponse` proxy guard must be narrowed or removed as each page
 ships: it preserves a real 404 despite the parent streaming/loading boundary,
@@ -930,9 +931,37 @@ profile page tickets must wire their actual public inventory into
 owner, claim, dispute or record-tab paths. English-only is conservative until
 localized page content is verified, following the site's metadata policy.
 
+### Entity profile (#504)
+
+`[slug]/page.tsx` reads `GET /entities/:slug` through `getEntityProfile`
+(`lib/entityProfile.ts` parses the contract strictly: found, moved alias, not
+found, failed) and renders `EntityProfileClient`, whose Try again reads it once
+more. For a localized document request `entityRouteResponse` looks the profile
+up first: found renders, a retired alias is a 308 to the canonical slug, unknown
+is a noindex 404 and a failed read a 503 (`Retry-After: 30`), both rendered
+through `/entity-route-status` with the profile's own state. HEAD skips the
+render; client navigation is not looked up. The other pages keep the 404 guard.
+
+Sections follow spec 17 section 6.1 in document order; from 1024 px Identity,
+Linked wallets, Also on 1694.io and the dispute link form the right column (a
+two-row grid, so the document order never changes). Lists show the API's three,
+then "All n" reads every page of `/entities/:slug/governance-actions` or
+`/proposals` in place (there is no entity filter on the list pages yet). Funds
+use `FigureBySource` with `chainLabel` for a reporter or the entity ("Figure
+from …") and the stub of #502. A group-entity (no `proposals`/`funds` keys)
+shows one block in their place and **no group link** until the group pages
+exist (UI/UX 15). The band and claim (#511) and the Record tab (#505) are not
+part of this page yet.
+
+`sitemapInventory.ts` lists every profile slug the directory API returns
+(`getEntitySlugs`, stopping at a failed page); the directory itself stays out
+until it ships.
+
 Verification: `pnpm test:entity-routes` uses the standalone production build,
-checks redirects for GET/HEAD in every locale and bare, checks all seven
-localized 404/noindex responses, and opens the shared not-found page in a real
-browser. Build first with `NEXT_PUBLIC_NETWORK_ID=0
+checks redirects for GET/HEAD in every locale and bare, checks the six
+unbuilt pages' localized 404/noindex responses and the profile's 200/308/404/503
+against `scripts/entity-profile-fixture.mjs`, opens the shared not-found page,
+and walks the profile (order and axe at 375 and 1280 px, profile to a
+governance action and back) in a real browser. Build first with `NEXT_PUBLIC_NETWORK_ID=0
 NEXT_PUBLIC_BASE_URL_API=http://127.0.0.1:19460 pnpm build`. Unit tests cover URL
 state, page frames, sitemap gating, navigation links and route-file parity.
