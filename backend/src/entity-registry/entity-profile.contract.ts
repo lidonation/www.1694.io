@@ -32,6 +32,17 @@ export type EntityPage<T> = {
   itemsPerPage: number;
   totalPages: number;
 };
+export const entityPage = <T>(
+  data: T[],
+  total: number,
+  q: EntityPageQuery,
+): EntityPage<T> => ({
+  data,
+  totalItems: total,
+  currentPage: q.page,
+  itemsPerPage: q.pageSize,
+  totalPages: Math.ceil(total / q.pageSize),
+});
 export type EntityAction = {
   id: string;
   type: GovernanceActionType | null;

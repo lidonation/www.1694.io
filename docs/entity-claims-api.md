@@ -1,0 +1,116 @@
+# Entity claims API (#508)
+
+Claims belong to the authenticated cookie session's stake address, not to an
+address, a wallet proof or a proposed manager supplied in a request. Signing in
+does not show that an account represents an organisation. More than one account
+can hold an approved claim on the same entity.
+
+## Routes
+
+Every response, including private-route errors, is `Cache-Control: no-store`.
+Writes use the existing exact-Origin session protection.
+
+| Method | Route                              | Access and result                                                                                                                                                                           |
+| ------ | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| POST   | `/entities/:slug/claims/code`      | Session. Stable code for this account/entity, expires after 24 hours.                                                                                                                       |
+| POST   | `/entities/:slug/claims`           | Session. Submit the code and the private form below.                                                                                                                                        |
+| GET    | `/entity-claims/:id`               | Claimant only. Other accounts receive 404.                                                                                                                                                  |
+| POST   | `/entity-claims/:id/resend`        | Claimant only, unconfirmed submitted claims only. Invalidates the previous link on successful delivery.                                                                                     |
+| POST   | `/entity-claims/:id/confirm`       | Bearer email link. `{token}`; no wallet/session required. Single use and claim-bound, expires after 24 hours.                                                                               |
+| GET    | `/entities/:slug/me`               | Optional session. See the response below.                                                                                                                                                   |
+| GET    | `/entity-review/claims`            | Existing reviewer allow-list. Confirmed open claims only, bounded `page`/`pageSize`, returned as the entity page shape (`data`, `totalItems`, `currentPage`, `itemsPerPage`, `totalPages`). |
+| GET    | `/entity-review/claims/:id`        | Reviewer. Confirmed claims only, including completed claims.                                                                                                                                |
+| POST   | `/entity-review/claims/:id/decide` | Reviewer. `{decision: "start_review"}`, `{decision: "approve"}` or `{decision: "decline", reason}`.                                                                                         |
+
+The private form is `code`, `name`, `role`, `email`, `publishedCodeUrl`, optional
+`note`, and `authorised: true`. Unknown properties are discarded. Text is bounded,
+links must use HTTPS without credentials, and email must exactly match the
+published website's hostname (ignoring a leading `www.`). Subdomains are not
+silently treated as the same domain. Without a website, a nonblank note is
+required and a reviewer must decide how the organisation can be checked. The
+server never fetches a claimant's evidence URL or treats the code as approval.
+
+`/me` returns `{state, claimPending, claim?}`. State is `not_signed_in`,
+`no_claim`, `claim`, `manager`, or `managed_by_another`. An own `claim` includes
+its four-state status (`submitted`, `in_review`, `approved`, `declined`), private
+form, submission/confirmation/review/decision dates and decline reason. An
+approved claim takes precedence over any older declined attempt. Other people's
+claims never appear. The `claimPending` flag means at least one confirmed open
+claim; unconfirmed email does not tell visitors that a person is checking it.
+
+Only an approved claim grants management. Approval increments the entity's
+manager count, changes its generated status, and adds a public `Claim approved`
+Record signed `Lido Nation`, never a person's name. Start-review and decline
+records are excluded by the existing public Record allow-list. Each transition
+and its private reviewer audit commit atomically. Duplicate/final decisions
+return 409; a decline requires the reviewer's nonblank reason. No review ETA is
+stored or returned.
+
+## Limits and failure behaviour
+
+Database advisory locks serialize account counters across replicas. Code issuance
+and submissions each allow five attempts per account per 60 seconds. Initial
+mail and resend share one email attempt per account per 60 seconds, including
+SMTP failures. Confirmations compare the claim id, hash of a random 256-bit
+token, expiry and unconfirmed state in one update. No token is returned in a
+claim response or stored in plaintext.
+
+Submission and resend hold the write transaction until the bounded SMTP attempt
+finishes. A submission takes a per-account, per-entity advisory lock and sends
+the email before it consumes the code or inserts the claim, so the entity row is
+never locked during SMTP and other accounts, reviewers and donation naming are
+not blocked. On failure, nothing is written and the code stays valid; a failed
+resend preserves the old token. The independently committed email counter does
+not roll back. SMTP may accept a message and then lose the connection before
+acknowledging it; in that case its link may be unavailable and the claimant must
+retry. The service never claims that an unacknowledged message was sent.
+
+## Delivery gate and handoff
+
+No mail is enabled by this change. A human must approve the exact v1 text in
+`backend/src/entity-claims/claim-mail.service.ts`, resolve the sender discrepancy
+with #495, and provide these nonsecret backend runtime settings:
+
+- `CLAIM_MAIL_ENABLED=true`
+- `CLAIM_MAIL_TEXT_APPROVED=v1`
+- `CLAIM_MAIL_CONFIRM_URL`: an HTTPS frontend page URL, no query or fragment
+
+The existing SMTP Secret supplies `CLAIM_MAIL_FROM_ADDRESS`, `CLAIM_MAIL_SMTP_HOST`,
+`CLAIM_MAIL_SMTP_PORT`, `CLAIM_MAIL_SMTP_USER`, `CLAIM_MAIL_SMTP_PASSWORD`.
+Preview and Preprod accept only Mailtrap's sandbox host. Mainnet can use Mailtrap's
+sandbox or live SMTP host. STARTTLS and certificate validation are mandatory.
+No recipients, tokens or SMTP error details are logged.
+
+The ticket requires `hello@1694.io`; merged #495 config instead supplies
+`1694@postmaster.2lovelaces.io`. The service honors the configured From address,
+falling back to `hello@1694.io` only when unset. There is deliberately no Reply-To
+until a monitored mailbox is verified. No sender, DNS, Secret or deployment is
+changed here, and no real mail was sent during development.
+
+The confirmation page is frontend work (#512). It must read `claimId` and `token`
+from the email link's fragment, remove the fragment from browser history, and
+POST the token to the API with the site's Origin. Do not copy tokens into query
+strings, analytics, logs or referrers. A GET request never confirms a claim, so
+mail preview scanners cannot consume the link. Do not enable delivery before
+this page exists. Reviewer UI belongs to #510; profile band to #511; wallet proof
+and wallet linking are outside this API.
+
+## Local verification
+
+Use Node 26.13.1 and pnpm 12.21.0. The isolated claim HTTP test creates and drops
+its own random PostgreSQL schema. It refuses to run without an explicitly
+provided test database URL. `test_cardano_quota` supplies its disposable CI
+PostgreSQL URL and runs the same test automatically.
+
+```sh
+pnpm --dir backend exec vitest run src/entity-claims
+pnpm --dir backend exec vitest run --config test/vitest-e2e.config.mts test/entity-claims.e2e-spec.ts
+pnpm --dir backend typecheck
+pnpm --dir backend lint
+pnpm --dir backend build
+```
+
+For the HTTP command, set `ENTITIES_TEST_DATABASE_URL` (or `QUOTA_TEST_DB_URL`) to
+a disposable local PostgreSQL database. Never point it at a deployment database.
+The append-only `EntityClaims1796422000000` migration creates only claim tables
+and indexes; its `down()` removes those tables without changing entity records.
