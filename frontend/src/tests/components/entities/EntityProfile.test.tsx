@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { EntityProfile } from '@/components/entities/EntityProfile';
+import { EntityProfileClient } from '@/components/entities/EntityProfileClient';
 import type { EntityProfile as Profile } from '@/lib/entityProfile';
 import fixture from '../../../../cypress/fixtures/entity-profile.json';
 import en from '../../../../messages/en.json';
@@ -20,9 +21,11 @@ vi.mock('@/hooks/usePreferences', () => ({
   }),
 }));
 
+const replace = vi.hoisted(() => vi.fn());
 vi.mock('next/navigation', async (original) => ({
   ...(await original<typeof import('next/navigation')>()),
   usePathname: () => '/en/cardano-treasury-funded-entities/kijani-labs',
+  useRouter: () => ({ replace }),
 }));
 
 const kijani = fixture as Profile;
@@ -200,7 +203,7 @@ describe('entity profile', () => {
       { ...kijani.proposals!.data[1], id: '10', title: 'Fifth proposal' },
     ];
     const fetchMock = vi.fn(
-      async () =>
+      async (_url: string) =>
         new Response(JSON.stringify({ data: rows, totalPages: 1 }), {
           status: 200,
         }),
@@ -536,5 +539,35 @@ describe('entity profile page states', () => {
       screen.getByRole('link', { name: 'All Cardano Entities' }),
     ).toHaveAttribute('href', '/en/cardano-treasury-funded-entities');
     expect(screen.queryByText('nobody')).toBeNull();
+  });
+});
+
+describe('entity profile client', () => {
+  test('Try again reads the profile once more; a moved alias replaces the address', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify(kijani), { status: 200 }),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ slug: 'kijani', redirected: true }), {
+          status: 200,
+        }),
+      );
+    vi.stubGlobal('fetch', fetchMock);
+    view(
+      <EntityProfileClient slug="kijani-labs" seed={{ status: 'failed' }} />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Kijani Labs' }),
+    ).toBeVisible();
+    view(<EntityProfileClient slug="old-kijani" seed={{ status: 'failed' }} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    await vi.waitFor(() =>
+      expect(replace).toHaveBeenCalledWith(
+        '/en/cardano-treasury-funded-entities/kijani',
+      ),
+    );
   });
 });

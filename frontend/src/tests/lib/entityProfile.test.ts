@@ -10,6 +10,7 @@ import {
 import {
   getEntityList,
   getEntityProfile,
+  getEntitySlugs,
 } from '@/services/requests/getEntityProfile';
 
 const fetchMock = vi.fn();
@@ -119,5 +120,23 @@ describe('getEntityProfile', () => {
     await expect(
       getEntityList('kijani-labs', 'governance-actions'),
     ).rejects.toThrow();
+  });
+
+  test('lists published slugs page by page and stops at a failed page', async () => {
+    vi.stubGlobal('fetch', fetchMock);
+    fetchMock
+      .mockResolvedValueOnce(
+        answer(200, {
+          data: [{ slug: 'kijani-labs' }, { slug: 'Bad' }],
+          totalPages: 3,
+        }),
+      )
+      .mockResolvedValueOnce(
+        answer(200, { data: [{ slug: 'intersect' }], totalPages: 3 }),
+      )
+      .mockResolvedValueOnce(answer(503));
+    expect(await getEntitySlugs()).toEqual(['kijani-labs', 'intersect']);
+    expect(fetchMock.mock.calls[1][0]).toMatch(/\/entities\?page=2$/);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 });

@@ -70,3 +70,30 @@ export async function getEntityList<L extends EntityList>(
   }
   return rows;
 }
+
+// The directory API's fixed page size is 24; this bounds a sitemap read.
+const slugPageLimit = 200;
+
+/**
+ * Every published profile slug, from the public directory API. A failed page
+ * stops the read: the sitemap lists only profiles it has seen.
+ */
+export async function getEntitySlugs(): Promise<string[]> {
+  const schema = z.object({
+    data: z.array(z.object({ slug: z.string() })),
+    totalPages: z.number().int().nonnegative(),
+  });
+  const slugs: string[] = [];
+  for (let page = 1; page <= slugPageLimit; page++) {
+    try {
+      const response = await read(`entities?page=${page}`);
+      if (!response.ok) break;
+      const body = schema.parse(await response.json());
+      slugs.push(...body.data.map((row) => row.slug).filter(isEntitySlug));
+      if (page >= body.totalPages) break;
+    } catch {
+      break;
+    }
+  }
+  return slugs;
+}

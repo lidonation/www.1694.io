@@ -512,12 +512,13 @@ export function EntityProfile({
   const crumbs: { label: string; href?: string }[] = [
     { label: t('home'), href: '/' },
   ];
-  if (result.status === 'not-found' && !loading)
+  const asked = profile?.identity.name.value ?? slug;
+  if ((result.status === 'not-found' && !loading) || !asked)
     crumbs.push({ label: t('directory') });
   else
     crumbs.push(
       { label: t('directory'), href: entityDirectoryPath },
-      { label: profile?.identity.name.value ?? slug },
+      { label: asked },
     );
   let state: string = result.status;
   if (loading) state = 'loading';
