@@ -4037,7 +4037,7 @@
     "retry": "重试",
     "empty": "没有等待审核的内容。",
     "count": "{count, plural, other {# 项更改等待审核}}",
-    "change": "{entity} 的{field}",
+    "change": "<profile>{entity}</profile> 的{field}",
     "unnamed": "未命名的实体",
     "submitted": "于 {date} 提交",
     "now": "当前显示",

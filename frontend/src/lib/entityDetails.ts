@@ -87,6 +87,7 @@ export const detailQueueSchema = z.object({
   data: z.array(queuedDetailChangeSchema),
   totalItems: z.number().int().nonnegative(),
   currentPage: z.number().int().positive(),
+  itemsPerPage: z.number().int().positive(),
   totalPages: z.number().int().nonnegative(),
 });
 export type DetailQueue = z.infer<typeof detailQueueSchema>;

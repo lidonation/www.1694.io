@@ -4037,7 +4037,7 @@
     "retry": "もう一度試す",
     "empty": "確認待ちのものはありません。",
     "count": "{count, plural, other {確認待ちの変更 # 件}}",
-    "change": "{entity} の{field}",
+    "change": "<profile>{entity}</profile> の{field}",
     "unnamed": "名前のないエンティティ",
     "submitted": "{date} に申請",
     "now": "現在の表示",
