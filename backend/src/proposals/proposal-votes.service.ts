@@ -14,6 +14,11 @@ import {
   COMMITTEE_EPOCHS_SQL,
 } from 'src/governance/committee-epoch';
 import { validateCommitteeSnapshot } from 'src/common/committee-epoch.types';
+import {
+  committeeGatewayEnabled,
+  COMMITTEE_VOTE_EPOCHS_SQL,
+  loadGatewayCommittees,
+} from 'src/governance/committee-gateway';
 import type { ProposalVotesQuery } from './proposal-votes.schemas';
 import { proposalVotesSql } from './proposal-votes.sql';
 
@@ -84,10 +89,25 @@ export class ProposalVotesService {
     let committeeState: 'available' | 'unavailable' = 'unavailable';
     let members: Array<{ voter: string; aliases: string[] }> = [];
     if (network && epoch !== null) {
-      const snapshots = await this.db.query<Array<{ snapshot: unknown }>>(
-        COMMITTEE_EPOCHS_SQL,
-        [[id], [epoch], network],
-      );
+      // COMMITTEE_GATEWAY: the same committee the tally reads, never the synced tables.
+      const snapshots = committeeGatewayEnabled(this.chain)
+        ? [
+            ...(
+              await loadGatewayCommittees(
+                this.chain,
+                network,
+                [epoch],
+                await this.db.query<Array<{ vote_epoch: number | null }>>(
+                  COMMITTEE_VOTE_EPOCHS_SQL,
+                  [id],
+                ),
+              )
+            ).values(),
+          ].map((snapshot) => ({ snapshot }))
+        : await this.db.query<Array<{ snapshot: unknown }>>(
+            COMMITTEE_EPOCHS_SQL,
+            [[id], [epoch], network],
+          );
       try {
         if (snapshots.length !== 1) throw new Error();
         const snapshot = validateCommitteeSnapshot(

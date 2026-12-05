@@ -9,6 +9,7 @@ import {
   loadGatewayCommittees,
 } from './committee-gateway';
 import { loadStakeEpochs, poolVoterId } from './stake-epoch-source';
+import { inBatches } from 'src/common/in-batches';
 import type { DataSource } from 'typeorm';
 import type { BlockfrostService } from 'src/blockfrost/blockfrost.service';
 import type {
@@ -225,13 +226,9 @@ export async function loadGovernanceTallies(
       stored.set(epoch, snapshot);
   const distributions = await loadStakeEpochs(db, distinct);
   // Bound concurrency even on a large legacy timeline request.
-  for (let i = 0; i < distinct.length; i += 6) {
-    await Promise.all(
-      distinct.slice(i, i + 6).map(async (e) => {
-        params.set(e, await epochParameters(chain, e));
-      }),
-    );
-  }
+  await inBatches(distinct, 6, async (e) => {
+    params.set(e, await epochParameters(chain, e));
+  });
   const { votesByAction, invalidPoolVoters } = tallyVotesByAction(rows);
   return new Map(
     actions.map((action) => {

@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Logger } from '@nestjs/common';
 import type { BlockfrostService } from 'src/blockfrost/blockfrost.service';
 import { bech32 } from 'bech32';
@@ -8,6 +8,7 @@ import {
   hotCredentialAliases,
   COMMITTEE_GATEWAY_SOURCE,
   committeeGatewayEnabled,
+  FAILED_READ_MS,
   loadGatewayCommittees,
   type GatewayCommittee,
 } from './committee-gateway';
@@ -185,6 +186,12 @@ describe('committee history from the gateway', () => {
 });
 
 describe('direct committee reads', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+  });
+  const quiet = () =>
+    vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
   const envelope = (data: unknown, epoch = 30) => ({
     source: 'dbsync' as const,
     epoch,
@@ -200,9 +207,9 @@ describe('direct committee reads', () => {
   });
   function chainWith(read: (route: string, q?: { epoch?: number }) => unknown) {
     return {
-      gatewayConfigured: true,
-      readGatewayGovernance: vi.fn(
-        async (route: string, q?: { epoch?: number }) => read(route, q),
+      gatewayCommitteeEnabled: true,
+      readGatewayGovernance: vi.fn((route: string, q?: { epoch?: number }) =>
+        Promise.resolve().then(() => read(route, q)),
       ),
     } as unknown as BlockfrostService & {
       readGatewayGovernance: ReturnType<typeof vi.fn>;
@@ -258,28 +265,69 @@ describe('direct committee reads', () => {
     expect(chain.readGatewayGovernance).toHaveBeenCalledTimes(1);
   });
 
-  it('leaves out an epoch the gateway cannot answer and retries it next time', async () => {
-    vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
+  it('leaves out an epoch the gateway cannot answer and retries it after a short wait', async () => {
+    quiet();
+    vi.useFakeTimers({ toFake: ['Date'] });
     const fail = new Set([12]);
     const chain = live('preview', fail);
     const first = await loadGatewayCommittees(chain, 'preview', [11, 12], []);
     expect([...first.keys()]).toEqual([11]);
     fail.clear();
+    // Within the window the failure is remembered: one timeout per window, not per request.
+    const cached = await loadGatewayCommittees(chain, 'preview', [11, 12], []);
+    expect([...cached.keys()]).toEqual([11]);
+    expect(chain.readGatewayGovernance).toHaveBeenCalledTimes(3);
+    vi.advanceTimersByTime(FAILED_READ_MS + 1);
     const second = await loadGatewayCommittees(chain, 'preview', [11, 12], []);
     expect([...second.keys()].sort()).toEqual([11, 12]);
   });
 
-  it('is off unless COMMITTEE_GATEWAY is true and the gateway is configured', () => {
-    const chain = live();
-    vi.stubEnv('COMMITTEE_GATEWAY', 'true');
-    expect(committeeGatewayEnabled(chain)).toBe(true);
+  it('leaves an evaluation epoch out when a vote epoch it needs aliases from is unanswered', async () => {
+    const warn = quiet();
+    const out = await loadGatewayCommittees(
+      live('preview', new Set([10])),
+      'preview',
+      [12],
+      [{ vote_epoch: 10 }],
+    );
+    // Without epoch 10 a vote cast with its since-rotated key would silently stop resolving.
+    expect(out.has(12)).toBe(false);
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('vote epoch 10 is unanswered'),
+    );
+  });
+
+  it('logs an unreachable tip and retries it only after a short wait', async () => {
+    const warn = quiet();
+    vi.useFakeTimers({ toFake: ['Date'] });
+    let down = true;
+    const chain = chainWith((route, q) => {
+      if (route === 'tip') {
+        if (down) throw new Error('timeout');
+        return envelope({ network: 'preview' });
+      }
+      return envelope(at(q.epoch, q.epoch), 30);
+    });
+    expect(await loadGatewayCommittees(chain, 'preview', [12], [])).toEqual(
+      new Map(),
+    );
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('Gateway tip unavailable'),
+    );
+    down = false;
+    await loadGatewayCommittees(chain, 'preview', [12], []);
+    expect(chain.readGatewayGovernance).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(FAILED_READ_MS + 1);
+    const out = await loadGatewayCommittees(chain, 'preview', [12], []);
+    expect([...out.keys()]).toEqual([12]);
+  });
+
+  it('is off unless the gateway service enables committee reads', () => {
+    expect(committeeGatewayEnabled(live())).toBe(true);
     expect(
       committeeGatewayEnabled({
-        gatewayConfigured: false,
+        gatewayCommitteeEnabled: false,
       } as BlockfrostService),
     ).toBe(false);
-    vi.stubEnv('COMMITTEE_GATEWAY', '');
-    expect(committeeGatewayEnabled(chain)).toBe(false);
-    vi.unstubAllEnvs();
   });
 });

@@ -394,12 +394,25 @@ describe('native gateway governance reads', () => {
     },
   );
 
+  it('enables direct committee reads only with COMMITTEE_GATEWAY on a configured gateway', () => {
+    expect(setup().service.gatewayCommitteeEnabled).toBe(false);
+    expect(
+      setup({ COMMITTEE_GATEWAY: 'true' }).service.gatewayCommitteeEnabled,
+    ).toBe(true);
+    expect(
+      setup({
+        COMMITTEE_GATEWAY: 'true',
+        CARDANO_API_URL: '',
+        CARDANO_API_PROJECT_ID: '',
+      }).service.gatewayCommitteeEnabled,
+    ).toBe(false);
+  });
+
   it('never sends a native read to a legacy provider', async () => {
     const { service, http } = setup({
       CARDANO_API_URL: '',
       CARDANO_API_PROJECT_ID: '',
     });
-    expect(service.gatewayConfigured).toBe(false);
     await expect(service.readGatewayGovernance('tip')).rejects.toBeInstanceOf(
       GatewayGovernanceUnavailable,
     );

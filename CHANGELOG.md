@@ -16,6 +16,7 @@ changes.
 - Donations table donor lines (#541): wallet-scoped names with proof context, stale confirmations, signed-in wallet badges, accessible copy and explicit unnameable deposits; responsive transaction/Paid from/whole-ada rows. Dialog entry links remain hidden until #542; translations follow in #545.
 
 - Tallies read the Constitutional Committee directly from the gateway (#440): opt-in `COMMITTEE_GATEWAY` replaces the synced committee tables with the gateway's db-sync committee route per evaluation epoch, resolving rotated hot keys in every spelling, cached for closed epochs and unavailable rather than guessed when the gateway cannot answer.
+- `COMMITTEE_GATEWAY` also moves an action's committee vote list and the voting-bodies committee series to the gateway, so no page mixes committee sources; an unanswered vote epoch leaves the committee unavailable instead of dropping rotated-key votes, and failed gateway reads are logged and retried after 15 seconds instead of on every request (#440).
 - Entity dispute form (#513): anonymous private submission, five subjects, accessible validation, retained failure state, rate-limit retry timing and reference receipt. No profile mark is added; the declined-claim ownership entry selects the reconsideration subject.
 
 - Build the MBOs & Groups directory with independent labelled filters, settled result announcements, two-column sourced group cards, historical-cycle qualifiers and PRAGMA’s not-applicable state (#529).
