@@ -4,6 +4,8 @@ import type { DataSource } from 'typeorm';
 import type { BlockfrostService } from 'src/blockfrost/blockfrost.service';
 import { ProposalVotesService } from './proposal-votes.service';
 import { proposalVotesQuerySchema } from './proposal-votes.schemas';
+import { bech32 } from 'bech32';
+import { COMMITTEE_VOTE_EPOCHS_SQL } from 'src/governance/committee-gateway';
 const id = 'ab'.repeat(32) + '#0';
 const action = {
   id,
@@ -116,6 +118,73 @@ describe('action vote availability', () => {
     expect(
       (await s.list(id, proposalVotesQuerySchema.parse({}))).items[0].isScript,
     ).toBe(true);
+  });
+
+  it('reads the committee from the gateway, not the synced tables, when COMMITTEE_GATEWAY is on', async () => {
+    vi.stubEnv('COMMITTEE_SNAPSHOT_NETWORK', 'preview');
+    const key = (prefix: string, header: number, fill: number) =>
+      bech32.encode(
+        prefix,
+        bech32.toWords(Buffer.from([header, ...Array<number>(28).fill(fill)])),
+        128,
+      );
+    const envelope = (data: unknown) => ({
+      source: 'dbsync',
+      epoch: 30,
+      block_height: 1,
+      slot: 1,
+      updated_at: '2026-12-05T00:00:00Z',
+      data,
+    });
+    const cold = key('cc_cold', 0x12, 1);
+    const hotAt = (epoch: number) => key('cc_hot', 0x02, epoch);
+    const read = vi.fn((route: string, q?: { epoch: number }) =>
+      Promise.resolve(
+        route === 'tip'
+          ? envelope({ network: 'preview' })
+          : envelope({
+              epoch: q?.epoch,
+              no_confidence: false,
+              quorum: { numerator: '2', denominator: '3' },
+              proposal_id: null,
+              members: [
+                {
+                  cold_id: cold,
+                  cold_has_script: false,
+                  status: 'authorized',
+                  expiration_epoch: 99,
+                  hot_id: hotAt(q?.epoch ?? 0),
+                  hot_has_script: false,
+                },
+              ],
+            }),
+      ),
+    );
+    const sql = vi
+      .fn()
+      .mockResolvedValueOnce([action])
+      .mockResolvedValueOnce([{ vote_epoch: 4 }])
+      .mockResolvedValueOnce([{ total: 0, items: [], counts: {} }]);
+    const s = new ProposalVotesService(
+      { query: sql } as unknown as DataSource,
+      {
+        gatewayCommitteeEnabled: true,
+        readGatewayGovernance: read,
+      } as unknown as BlockfrostService,
+    );
+    expect((await s.list(id, query)).committeeState).toBe('available');
+    expect(sql.mock.calls[1]).toEqual([COMMITTEE_VOTE_EPOCHS_SQL, [id]]);
+    const [member] = JSON.parse(
+      (sql.mock.calls[2] as unknown[][])[1][1] as string,
+    ) as Array<{
+      voter: string;
+      aliases: string[];
+    }>;
+    expect(member.voter).toBe(cold);
+    // The vote cast in epoch 4 with the since-rotated key still resolves.
+    expect(member.aliases).toEqual(
+      expect.arrayContaining([hotAt(4), hotAt(5)]),
+    );
   });
 
   it('rejects incomplete membership and does not infer a historical term', async () => {
