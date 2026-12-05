@@ -1,6 +1,13 @@
 import 'cypress-axe';
 
 describe('Entity attribution on action and proposal pages (#506)', () => {
+  before(() => {
+    // Compile the missing-profile route before HMR connects to the test page.
+    cy.request({
+      url: '/en/cardano-treasury-funded-entities/kijani-labs',
+      failOnStatusCode: false,
+    });
+  });
   for (const width of [375, 1280])
     for (const theme of ['light', 'dark'])
       it(`names the same entity accessibly at ${width}px in ${theme}`, () => {
