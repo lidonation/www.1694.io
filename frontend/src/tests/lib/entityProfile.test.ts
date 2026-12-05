@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import kijani from '../../../cypress/fixtures/entity-profile.json';
+import { urls } from '@/constants/urls';
 import {
   entityLogo,
   entityProfileFromBody,
@@ -55,6 +56,55 @@ describe('entity profile contract', () => {
         },
       }),
     ).toEqual({ status: 'failed' });
+  });
+
+  test.each(['https://api.test/v1/', '/api', ''])(
+    'reads approved uploaded logos and resolves them against API base %s',
+    (base) => {
+      const previous = urls.baseServerUrl;
+      urls.baseServerUrl = base;
+      try {
+        const path = '/entity-logos/89a9e3b2-e031-4d18-bcb8-c530008f6ae4';
+        const result = entityProfileFromBody({
+          ...kijani,
+          identity: {
+            ...kijani.identity,
+            logo: {
+              ...kijani.identity.name,
+              source: 'entity',
+              value: { light: path, dark: path, permission: 'Consented logo' },
+            },
+          },
+        });
+        expect(result.status).toBe('found');
+        expect(result.status === 'found' && entityLogo(result.value)).toEqual({
+          light: `${base.replace(/\/$/, '')}${path}`,
+          dark: `${base.replace(/\/$/, '')}${path}`,
+        });
+      } finally {
+        urls.baseServerUrl = previous;
+      }
+    },
+  );
+
+  test.each([
+    '/entity-logos/not-a-uuid',
+    '/entity-logos/89a9e3b2-e031-4d18-bcb8-c530008f6ae4/extra',
+    '//evil.example/logo.png',
+    '/entity-logos/../private',
+  ])('refuses an unsafe uploaded logo path %s', (path) => {
+    expect(
+      entityProfileFromBody({
+        ...kijani,
+        identity: {
+          ...kijani.identity,
+          logo: {
+            ...kijani.identity.name,
+            value: { light: path, dark: path, permission: 'Logo' },
+          },
+        },
+      }).status,
+    ).toBe('failed');
   });
 
   test('derives the status, the group-entity case and a permitted logo', () => {
