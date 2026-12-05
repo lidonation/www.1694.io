@@ -9,10 +9,8 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common';
-import type { Request } from 'express';
-import { createHash } from 'node:crypto';
 import { JwtAuthGuard } from '../auth/guards/jwt.guard';
-import { sessionCookieExtractor } from '../auth/session-cookie';
+import { boundSession, type SignedInRequest } from '../auth/session-cookie';
 import { ZodValidationPipe } from '../common/validation';
 import {
   donationReferenceSchema,
@@ -20,17 +18,8 @@ import {
   donorProofSchema,
   type DonorChallengeInput,
   type DonorProofInput,
-  type DonorSession,
 } from './donor-names.contract';
 import { DonorNamesService } from './donor-names.service';
-
-type SessionRequest = Request & { user: { stakeKey: string } };
-const actor = (req: SessionRequest): DonorSession => ({
-  stakeKey: req.user.stakeKey,
-  sessionId: createHash('sha256')
-    .update(sessionCookieExtractor(req) ?? '')
-    .digest('hex'),
-});
 
 @Controller('donor-names')
 @UseGuards(JwtAuthGuard)
@@ -38,39 +27,39 @@ export class DonorNamesController {
   constructor(private readonly donors: DonorNamesService) {}
 
   @Get('mine')
-  mine(@Req() req: SessionRequest) {
-    return this.donors.mine(actor(req));
+  mine(@Req() req: SignedInRequest) {
+    return this.donors.mine(boundSession(req));
   }
 
   @Get('names')
-  names(@Req() req: SessionRequest) {
-    return this.donors.names(actor(req));
+  names(@Req() req: SignedInRequest) {
+    return this.donors.names(boundSession(req));
   }
 
   @Post('challenge')
   challenge(
-    @Req() req: SessionRequest,
+    @Req() req: SignedInRequest,
     @Body(new ZodValidationPipe(donorChallengeSchema))
     input: DonorChallengeInput,
   ) {
-    return this.donors.challenge(actor(req), input);
+    return this.donors.challenge(boundSession(req), input);
   }
 
   @Post()
   name(
-    @Req() req: SessionRequest,
+    @Req() req: SignedInRequest,
     @Body(new ZodValidationPipe(donorProofSchema)) input: DonorProofInput,
   ) {
-    return this.donors.name(actor(req), input);
+    return this.donors.name(boundSession(req), input);
   }
 
   @Delete(':reference')
   @HttpCode(204)
   remove(
-    @Req() req: SessionRequest,
+    @Req() req: SignedInRequest,
     @Param('reference', new ZodValidationPipe(donationReferenceSchema))
     reference: string,
   ) {
-    return this.donors.remove(actor(req), reference);
+    return this.donors.remove(boundSession(req), reference);
   }
 }

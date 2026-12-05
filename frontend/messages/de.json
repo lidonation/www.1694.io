@@ -3787,7 +3787,11 @@
       "actionTied": "Governance-Aktion zugeordnet",
       "actionUntied": "Zuordnung der Governance-Aktion entfernt",
       "proposalTied": "Vorschlag zugeordnet",
-      "proposalUntied": "Zuordnung des Vorschlags entfernt"
+      "proposalUntied": "Zuordnung des Vorschlags entfernt",
+      "walletLinked": "Wallet per signierter Nachricht verknüpft",
+      "walletLinkedOffline": "Wallet per signierter Nachricht verknüpft, offline signiert",
+      "walletWithdrawn": "Wallet-Verknüpfung zurückgezogen",
+      "walletRevoked": "Wallet-Verknüpfung widerrufen"
     }
   },
   "mboRoutes": {

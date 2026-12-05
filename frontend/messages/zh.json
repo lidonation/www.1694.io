@@ -3787,7 +3787,11 @@
       "actionTied": "已关联治理行动",
       "actionUntied": "已移除治理行动关联",
       "proposalTied": "已关联提案",
-      "proposalUntied": "已移除提案关联"
+      "proposalUntied": "已移除提案关联",
+      "walletLinked": "已通过签名消息关联钱包",
+      "walletLinkedOffline": "已通过签名消息关联钱包（离线签名）",
+      "walletWithdrawn": "已撤回钱包关联",
+      "walletRevoked": "已撤销钱包关联"
     }
   },
   "mboRoutes": {

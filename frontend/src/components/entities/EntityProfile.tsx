@@ -384,7 +384,7 @@ function Wallets({ profile }: { profile: Profile }) {
       {profile.linkedWallets.length ? (
         <ul className="gap-space-4 flex min-w-0 flex-col">
           {profile.linkedWallets.map((wallet) => (
-            <li key={wallet.stakeAddress}>
+            <li key={wallet.action.href}>
               <LinkedWallet {...wallet} />
             </li>
           ))}
