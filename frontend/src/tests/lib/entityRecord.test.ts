@@ -41,6 +41,31 @@ test('allowlists public fields, restricts By to three labels, preserves a publis
         .data[0].author,
     ).toBe(author);
 });
+test('reads every wallet-link change, with the reason a link ending carries (#516)', () => {
+  const data = [
+    'Wallet linked by signed message',
+    'Wallet linked by signed message, signed offline',
+    'Wallet link withdrawn',
+    'Wallet link revoked',
+  ].map((change, i) => ({
+    ...entry,
+    id: String(i + 1),
+    change,
+    author: i === 3 ? 'Lido Nation' : 'The entity',
+    ...(i > 1 ? { reason: 'We moved the deposit address' } : {}),
+  }));
+  const parsed = entityRecordSchema.parse({
+    ...page,
+    data,
+    totalItems: 4,
+  });
+  expect(parsed.data.map((row) => [row.change, row.reason])).toEqual([
+    ['Wallet linked by signed message', undefined],
+    ['Wallet linked by signed message, signed offline', undefined],
+    ['Wallet link withdrawn', 'We moved the deposit address'],
+    ['Wallet link revoked', 'We moved the deposit address'],
+  ]);
+});
 test('malformed dates, changes and inconsistent paging fail closed, not empty', () => {
   for (const data of [
     [{ ...entry, recordedAt: 'not a date' }],

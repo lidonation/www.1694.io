@@ -3787,7 +3787,11 @@
       "actionTied": "Đã liên kết hành động quản trị",
       "actionUntied": "Đã gỡ liên kết hành động quản trị",
       "proposalTied": "Đã liên kết đề xuất",
-      "proposalUntied": "Đã gỡ liên kết đề xuất"
+      "proposalUntied": "Đã gỡ liên kết đề xuất",
+      "walletLinked": "Đã liên kết ví bằng tin nhắn đã ký",
+      "walletLinkedOffline": "Đã liên kết ví bằng tin nhắn đã ký, ký ngoại tuyến",
+      "walletWithdrawn": "Đã rút liên kết ví",
+      "walletRevoked": "Đã thu hồi liên kết ví"
     }
   },
   "mboRoutes": {

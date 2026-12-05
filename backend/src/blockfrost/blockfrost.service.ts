@@ -268,6 +268,16 @@ export class BlockfrostService {
     });
   }
 
+  /** Script type (`timelock`, `plutusV1`…) for a script hash seen on chain. */
+  async getScript(scriptHash: string): Promise<{ type: string }> {
+    if (!/^[0-9a-f]{56}$/.test(scriptHash))
+      throw new HttpException('Invalid script hash', 400);
+    return this.executeWithFallback({
+      method: 'GET',
+      endpoint: `/scripts/${scriptHash}`,
+    });
+  }
+
   async getAddressesRelatedToStakeAddress(stakeAddress: string) {
     return this.executeWithFallback({
       method: 'GET',

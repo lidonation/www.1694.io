@@ -1,4 +1,8 @@
 import { reviewChanges } from '../entity-review/entity-review.contract';
+import {
+  walletLinkChanges,
+  type PublicLinkedWallet,
+} from '../entity-wallet-links/entity-wallet-links.contract';
 import { z } from 'zod';
 import type { EntityFunds } from './entity-funds.contract';
 import { pageNumber, pageSize } from '../common/validation';
@@ -71,12 +75,15 @@ export const publicEntityChanges = [
   'GitHub changed',
   'Cardano Forum changed',
   'Reviewed change approved',
+  ...Object.values(walletLinkChanges),
 ] as const;
 export type PublicEntityRecord = {
   id: string;
   recordedAt: string;
   change: (typeof publicEntityChanges)[number];
   author: 'The entity' | 'Lido Nation' | 'Public record';
+  /** Only a withdrawn or revoked wallet link carries one, as its author wrote it. */
+  reason?: string;
 };
 export type EntityProfile = {
   id: string;
@@ -90,7 +97,7 @@ export type EntityProfile = {
     links: Array<SourcedDetail<string> & { kind: string }>;
   };
   governanceActions: EntityPage<EntityAction>;
-  linkedWallets: [];
+  linkedWallets: PublicLinkedWallet[];
   alsoOn1694: {
     groups: Array<{ slug: string; name: string }>;
     dreps: Array<{ id: string; network: string }>;
