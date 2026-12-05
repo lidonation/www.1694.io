@@ -24,8 +24,21 @@ export async function currentChainEpoch(
   onError?: (error: unknown) => void,
 ): Promise<number | null> {
   try {
-    const latest: unknown = await chain.getLatestEpoch();
-    const epoch = (latest as { epoch?: unknown })?.epoch;
+    let epoch: unknown;
+    if (
+      process.env.GOVERNANCE_TIP_GATEWAY === 'true' &&
+      process.env.CARDANO_NETWORK === 'preview'
+    ) {
+      const tip = await chain.readGatewayGovernance<{ network?: unknown }>(
+        'tip',
+      );
+      if (tip.data.network !== 'preview')
+        throw new Error('Governance tip did not come from Preview');
+      epoch = tip.epoch;
+    } else {
+      const latest: unknown = await chain.getLatestEpoch();
+      epoch = (latest as { epoch?: unknown })?.epoch;
+    }
     return typeof epoch === 'number' &&
       Number.isSafeInteger(epoch) &&
       epoch >= 0
