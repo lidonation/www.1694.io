@@ -56,9 +56,9 @@ Refusal codes: `another_address_signed`, `challenge_expired`, `challenge_used`,
 `service_unavailable`. The first three mark the attempt Proof failed with that code; an
 unanswered challenge past its expiry reads Proof failed, `challenge_expired`.
 
-The verification transaction locks the entity, then holds the approved claim, the
-attempt and any live link, then consumes the nonce: the same entity-before-claim order
-as claim review. A database failure after consumption burns the nonce; issue a new one.
+The verification transaction locks the entity, then holds the approved claim and the
+attempt, consumes the nonce, and only then locks any live link: the same
+entity-before-claim order as claim review. A database failure after consumption burns the nonce; issue a new one.
 
 ## Chain read
 
@@ -75,7 +75,8 @@ six at a time. A failed script read refuses the list (503) rather than guessing 
 Migration `1796424000000-EntityWalletLinks` adds `entity_wallet_link_attempts`,
 `entity_wallet_links` (one link in force per entity, network and action) and a nullable
 public `reason` on `entity_records`. `1796424100000-ProposalReturnAddressIndex` indexes
-`proposals.return_stake_address` for the shared-address count. `entities.active_wallet_link_count`
+`proposals.return_stake_address` for the shared-address count, built concurrently
+outside a transaction so `proposals` is never write-locked. `entities.active_wallet_link_count`
 changes in the same transaction as each link made, withdrawn or revoked.
 
 Record templates: `Wallet linked by signed message`, `Wallet linked by signed message,
