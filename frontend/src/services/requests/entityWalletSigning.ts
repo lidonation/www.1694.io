@@ -35,11 +35,14 @@ export type ProofMethod = WalletLinkReceipt['method'];
 export type ProofSignature = { signature: string; key: string };
 export type WalletSigningTarget = { action: string; stakeAddress: string };
 
+const refusalCode = z.enum([
+  'another_address_signed',
+  'challenge_expired',
+  'challenge_used',
+]);
+
 export class WalletProofRefusal extends Error {
-  constructor(
-    readonly code:
-      'another_address_signed' | 'challenge_expired' | 'challenge_used',
-  ) {
+  constructor(readonly code: z.infer<typeof refusalCode>) {
     super(code);
   }
 }
@@ -68,13 +71,7 @@ async function post(
   );
   if (!response.ok) {
     const parsed = z
-      .object({
-        code: z.enum([
-          'another_address_signed',
-          'challenge_expired',
-          'challenge_used',
-        ]),
-      })
+      .object({ code: refusalCode })
       .safeParse(await response.json().catch(() => null));
     if (parsed.success) throw new WalletProofRefusal(parsed.data.code);
     throw new Error(`Wallet proof: ${response.status}`);

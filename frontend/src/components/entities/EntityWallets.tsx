@@ -56,6 +56,13 @@ const toSigningTarget = ({
   id: action.id,
 });
 
+const signAgainLabels: Partial<
+  Record<ManagedWalletLink['state'], 'proveAgain' | 'continue'>
+> = {
+  last_confirmed: 'proveAgain',
+  proof_pending: 'continue',
+};
+
 const marks = {
   linked: 'tick',
   last_confirmed: 'dash',
@@ -101,12 +108,7 @@ function WalletRow({
     withdrawn: null,
     revoked: null,
   } as const;
-  const actionLabel =
-    row.state === 'last_confirmed'
-      ? 'proveAgain'
-      : row.state === 'proof_pending'
-        ? 'continue'
-        : 'startAgain';
+  const actionLabel = signAgainLabels[row.state] ?? 'startAgain';
   const unavailable = unavailableActions[row.state];
   const statusAction =
     unavailable &&
