@@ -29,7 +29,7 @@ const walletRefused = (error: unknown) =>
   typeof error === 'object' &&
   error !== null &&
   'code' in error &&
-  error.code === 3;
+  (error.code === 3 || error.code === -3);
 
 export function EntityWalletSigning({
   slug,
@@ -181,6 +181,7 @@ export function EntityWalletSigning({
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   const reviewing = state === 'review';
+  const showingMessage = reviewing || state === 'waiting';
   const offline = state === 'offline' && challenge;
   const command = offline ? signerCommand(offline) : '';
   return (
@@ -192,14 +193,21 @@ export function EntityWalletSigning({
       finalFocus={finalFocus}
       busy={state === 'saving'}
       preview={
-        challenge && (reviewing || offline)
+        challenge && (showingMessage || offline)
           ? {
               badge: t('badge'),
               network: t(challenge.networkId === 1 ? 'mainnet' : 'preview'),
               heading: t('publicHeading'),
+              intro: showingMessage ? t('intro') : undefined,
               statement: (
                 <>
-                  <p>{parts('wallet.statement')}</p>
+                  <p className="type-body-strong">
+                    {parts('wallet.statement')}
+                  </p>
+                  <p translate="no" lang="und">
+                    {target.title}
+                  </p>
+                  <p>{parts('wallet.method.signedMessage')}</p>
                   <p>{parts('wallet.disclaimer')}</p>
                 </>
               ),
@@ -207,12 +215,12 @@ export function EntityWalletSigning({
           : undefined
       }
       challenge={
-        challenge && reviewing
+        challenge && showingMessage
           ? { ...challenge, heading: t('messageHeading'), expiry: t('expiry') }
           : undefined
       }
       copyMessage={
-        challenge && reviewing ? (
+        challenge && showingMessage ? (
           <Button
             variant="secondary"
             onClick={() => void copy(challenge.message)}
@@ -254,6 +262,7 @@ export function EntityWalletSigning({
         )
       }
     >
+      {state === 'linked' && <p>{t('published')}</p>}
       {state === 'wrongAddress' && (
         <p>{t('expected', { address: stakeAddress })}</p>
       )}
@@ -302,6 +311,7 @@ export function EntityWalletSigning({
           </li>
         </ol>
       )}
+      {offline && <p>{t('expiry')}</p>}
       <p aria-live="polite" className={notice ? undefined : 'sr-only'}>
         {notice}
       </p>

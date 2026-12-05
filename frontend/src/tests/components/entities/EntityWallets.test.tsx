@@ -63,11 +63,12 @@ test('seven states, public row reuse, state-specific available withdrawal contro
     'no',
   );
   expect(screen.getByText(/Another address signed/)).toBeVisible();
-  expect(screen.getByText(/Continue.*not available yet/)).toBeVisible();
-  expect(screen.queryByRole('button', { name: 'Continue' })).toBeNull();
+  expect(screen.getByRole('button', { name: 'Continue' })).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Start again' })).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Prove again' })).toBeVisible();
   await expectNoAxeViolations(container);
 });
-test('chooser shows address kinds and only their method; unavailable signing has no button; private request last', async () => {
+test('chooser shows address kinds and only their method; signed-message is offered for key addresses only; private request last', async () => {
   const options = [
     'key',
     'native_script',
@@ -126,6 +127,9 @@ test('chooser shows address kinds and only their method; unavailable signing has
     'href',
     expect.stringContaining('/dispute?subject=wrong_attribution'),
   );
+  expect(
+    within(dialog).getAllByRole('button', { name: 'Continue' }),
+  ).toHaveLength(1);
   expect(within(dialog).getByRole('heading', { level: 2 })).toHaveFocus();
   await user.keyboard('{Escape}');
   await waitFor(() => expect(trigger).toHaveFocus());

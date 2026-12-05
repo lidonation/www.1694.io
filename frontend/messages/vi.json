@@ -4028,13 +4028,15 @@
     "directory": "Quay lại danh sách các tổ chức Cardano"
   },
   "entityWalletSigning": {
+    "intro": "Đọc thông điệp trong ví trước khi ký. Việc ký miễn phí, không gửi giao dịch và không thể chuyển ada.",
+    "published": "Liên kết hiện có trên hồ sơ. Bạn có thể gỡ liên kết trong mục Ví đã liên kết.",
     "title": "Liên kết ví",
     "badge": "Chữ ký · không mất phí",
     "mainnet": "Mạng chính Cardano",
     "preview": "Cardano Preview",
     "publicHeading": "Người đọc sẽ thấy gì",
     "messageHeading": "Thông điệp ví của bạn sẽ hiển thị",
-    "expiry": "Thông điệp này hết hạn sau 10 phút kể từ khi được tạo.",
+    "expiry": "Thông điệp này chỉ dùng một lần và hết hạn sau 10 phút.",
     "copyMessage": "Sao chép thông điệp",
     "copyCommand": "Sao chép lệnh",
     "copied": "Đã sao chép.",
@@ -4064,6 +4066,10 @@
     }
   },
   "entityWallets": {
+    "continue": "Tiếp tục",
+    "proveAgain": "Chứng minh lại",
+    "startAgain": "Bắt đầu lại",
+    "nothingLinked": "Không có liên kết nào được tạo.",
     "title": "Ví đã liên kết",
     "lead": "Liên kết không cấp quyền hay xác lập sự quy thuộc. Nó không cho biết ai đã viết hoặc gửi hành động.",
     "link": "Liên kết ví",

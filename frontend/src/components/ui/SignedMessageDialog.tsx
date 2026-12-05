@@ -30,6 +30,7 @@ export function SignedMessageDialog({
     badge: string;
     network: string;
     heading: string;
+    intro?: string;
     statement: ReactNode;
   };
   challenge?: MessageChallenge & { heading: string; expiry: string };
@@ -77,6 +78,7 @@ export function SignedMessageDialog({
               </Badge>
               <span>{preview.network}</span>
             </div>
+            {preview.intro && <p>{preview.intro}</p>}
             <section className="rounded-medium border-border-subtle gap-space-2 p-space-4 flex flex-col border">
               <h3 className="type-body-strong">{preview.heading}</h3>
               {preview.statement}

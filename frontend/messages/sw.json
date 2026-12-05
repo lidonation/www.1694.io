@@ -4028,13 +4028,15 @@
     "directory": "Rudi kwenye Mashirika ya Cardano"
   },
   "entityWalletSigning": {
+    "intro": "Soma ujumbe kwenye pochi kabla ya kusaini. Kusaini ni bure, hakutumi muamala na hakuwezi kuhamisha ada.",
+    "published": "Kiungo sasa kinaonekana kwenye wasifu wako. Unaweza kukiondoa katika Pochi zilizounganishwa.",
     "title": "Unganisha pochi",
     "badge": "Sahihi · bila ada",
     "mainnet": "Mtandao mkuu wa Cardano",
     "preview": "Cardano Preview",
     "publicHeading": "Wasomaji wataona nini",
     "messageHeading": "Ujumbe ambao pochi yako itaonyesha",
-    "expiry": "Ujumbe huu unaisha muda dakika 10 baada ya kutolewa.",
+    "expiry": "Ujumbe huu unaweza kutumika mara moja tu na unaisha muda baada ya dakika 10.",
     "copyMessage": "Nakili ujumbe",
     "copyCommand": "Nakili amri",
     "copied": "Imenakiliwa.",
@@ -4064,6 +4066,10 @@
     }
   },
   "entityWallets": {
+    "continue": "Endelea",
+    "proveAgain": "Thibitisha tena",
+    "startAgain": "Anza tena",
+    "nothingLinked": "Hakuna kilichounganishwa.",
     "title": "Pochi zilizounganishwa",
     "lead": "Kiungo hakitoi ruhusa wala kuhusisha kitendo na mtu. Hakionyeshi aliyeandika au kuwasilisha hatua.",
     "link": "Unganisha pochi",

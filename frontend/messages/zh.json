@@ -4028,13 +4028,15 @@
     "directory": "返回 Cardano 实体目录"
   },
   "entityWalletSigning": {
+    "intro": "签名前请在钱包中阅读消息。签名免费，不会发送交易，也不会转移 ADA。",
+    "published": "关联已显示在你的资料中。你可以从“已关联钱包”撤销它。",
     "title": "关联钱包",
     "badge": "签名 · 无费用",
     "mainnet": "Cardano 主网",
     "preview": "Cardano Preview",
     "publicHeading": "读者将看到的内容",
     "messageHeading": "钱包将显示的消息",
-    "expiry": "此消息在发出后 10 分钟过期。",
+    "expiry": "此挑战只能使用一次，并在 10 分钟后过期。",
     "copyMessage": "复制消息",
     "copyCommand": "复制命令",
     "copied": "已复制。",
@@ -4064,6 +4066,10 @@
     }
   },
   "entityWallets": {
+    "continue": "继续",
+    "proveAgain": "重新证明",
+    "startAgain": "重新开始",
+    "nothingLinked": "未建立任何关联。",
     "title": "已关联钱包",
     "lead": "关联不会授予权限，也不表示归属。它不能说明是谁撰写或提交了行动。",
     "link": "关联钱包",

@@ -4028,13 +4028,15 @@
     "directory": "Cardano Entitiesに戻る"
   },
   "entityWalletSigning": {
+    "intro": "署名の前にウォレットでメッセージを確認してください。署名は無料で、トランザクションを送信せず、ADA は移動しません。",
+    "published": "リンクはプロフィールに表示されています。リンク済みウォレットから取り消せます。",
     "title": "ウォレットをリンク",
     "badge": "署名 · 手数料なし",
     "mainnet": "Cardano メインネット",
     "preview": "Cardano Preview",
     "publicHeading": "読者に表示される内容",
     "messageHeading": "ウォレットに表示されるメッセージ",
-    "expiry": "このメッセージは発行から10分で期限切れになります。",
+    "expiry": "このチャレンジは一度だけ使用でき、10 分で期限切れになります。",
     "copyMessage": "メッセージをコピー",
     "copyCommand": "コマンドをコピー",
     "copied": "コピーしました。",
@@ -4064,6 +4066,10 @@
     }
   },
   "entityWallets": {
+    "continue": "続ける",
+    "proveAgain": "再確認する",
+    "startAgain": "やり直す",
+    "nothingLinked": "リンクは作成されませんでした。",
     "title": "リンク済みウォレット",
     "lead": "リンクによって権限が付与されたり、帰属が示されたりすることはありません。誰がアクションを書いたか、提出したかを示すものではありません。",
     "link": "ウォレットをリンク",

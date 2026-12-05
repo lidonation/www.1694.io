@@ -4059,13 +4059,15 @@
     "epoch": "Epoch {epoch}"
   },
   "entityWalletSigning": {
+    "intro": "Read the message in your wallet before signing. Signing is free, sends no transaction and cannot move ada.",
+    "published": "The link is on your profile now. You can withdraw it from Linked wallets.",
     "title": "Link a wallet",
     "badge": "Signature · no fee",
     "mainnet": "Cardano mainnet",
     "preview": "Cardano Preview",
     "publicHeading": "What readers will see",
     "messageHeading": "The message your wallet will show",
-    "expiry": "This message expires 10 minutes after it is issued.",
+    "expiry": "This challenge can be used once and expires in 10 minutes.",
     "copyMessage": "Copy message",
     "copyCommand": "Copy command",
     "copied": "Copied.",
@@ -4095,6 +4097,10 @@
     }
   },
   "entityWallets": {
+    "continue": "Continue",
+    "proveAgain": "Prove again",
+    "startAgain": "Start again",
+    "nothingLinked": "Nothing was linked.",
     "title": "Linked wallets",
     "lead": "A link gives no permission and attributes nothing. It does not show who wrote or submitted an action.",
     "link": "Link a wallet",

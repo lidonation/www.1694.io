@@ -4028,13 +4028,15 @@
     "directory": "Zurück zu Cardano Entities"
   },
   "entityWalletSigning": {
+    "intro": "Lies vor dem Signieren die Nachricht im Wallet. Die Signatur ist kostenlos, sendet keine Transaktion und kann keine Ada übertragen.",
+    "published": "Der Link ist jetzt auf deinem Profil. Du kannst ihn unter „Verknüpfte Wallets“ zurückziehen.",
     "title": "Wallet verknüpfen",
     "badge": "Signatur · keine Gebühr",
     "mainnet": "Cardano-Mainnet",
     "preview": "Cardano Preview",
     "publicHeading": "Was Leser sehen",
     "messageHeading": "Die Nachricht, die dein Wallet anzeigt",
-    "expiry": "Diese Nachricht läuft 10 Minuten nach der Ausstellung ab.",
+    "expiry": "Diese Nachricht ist einmalig verwendbar und läuft nach 10 Minuten ab.",
     "copyMessage": "Nachricht kopieren",
     "copyCommand": "Befehl kopieren",
     "copied": "Kopiert.",
@@ -4064,6 +4066,10 @@
     }
   },
   "entityWallets": {
+    "continue": "Weiter",
+    "proveAgain": "Erneut nachweisen",
+    "startAgain": "Neu starten",
+    "nothingLinked": "Es wurde nichts verknüpft.",
     "title": "Verknüpfte Wallets",
     "lead": "Eine Verknüpfung erteilt keine Berechtigung und ordnet nichts zu. Sie zeigt nicht, wer einen Antrag verfasst oder eingereicht hat.",
     "link": "Wallet verknüpfen",
