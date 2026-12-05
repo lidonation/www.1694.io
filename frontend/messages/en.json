@@ -3974,6 +3974,8 @@
     "depositNotReturned": "Deposit not returned",
     "proposalDeposit": "Governance action deposit",
     "poolDeposit": "Stake pool deposit",
+    "governanceActionReference": "Governance action: <id>{reference}</id>",
+    "stakePoolReference": "Stake pool: <id>{reference}</id>",
     "depositExplanation": "Nobody chose to make this donation, so it cannot carry a name.",
     "isYours": "Is this yours?",
     "isOneYours": "Is one of these yours?",

@@ -116,6 +116,26 @@ describe('Treasury analytics', () => {
       });
     }
   }
+  for (const width of [375, 1280]) {
+    it(`moves focus to the first newly shown donation at ${width}px`, () => {
+      const data = structuredClone(response);
+      const rows = data.donations.data.rows;
+      const firstRevealed = 'e'.repeat(64);
+      rows.push(
+        ...['f'.repeat(64), '1'.repeat(64), firstRevealed].map((hash) => ({
+          ...rows[1],
+          reference: hash,
+          transaction: hash,
+        })),
+      );
+      cy.viewport(width, 1000);
+      cy.intercept('GET', '**/analytics/treasury?*', data);
+      cy.visit('/en/analytics?from=670&to=671&view=table');
+      cy.contains('#treasury-donations button', 'Show all 7 donations').focus();
+      pressNativeEnter();
+      cy.focused().should('have.attr', 'href').and('include', firstRevealed);
+    });
+  }
   it('a restored matching session is marked without rendering unwired naming actions', () => {
     const data = structuredClone(response);
     data.donations.data.rows[1].wallets[1].stakeAddress = fixtureStake;

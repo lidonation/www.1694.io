@@ -16,12 +16,6 @@ function openWithMetrics(path = analytics) {
   period().should('not.be.disabled');
 }
 
-beforeEach(() => {
-  cy.intercept('GET', '**/analytics/treasury*', {
-    fixture: 'treasury-analytics.json',
-  });
-});
-
 describe('Analytics frame', () => {
   it('ships built analytics routes, with a localized breadcrumb, exact title and noindex', () => {
     cy.request(analytics).then(({ status, body }) => {
@@ -165,6 +159,12 @@ describe('Analytics frame', () => {
 });
 
 describe('Donations table accessibility', () => {
+  beforeEach(() => {
+    cy.intercept('GET', '**/analytics/treasury*', {
+      fixture: 'treasury-analytics.json',
+    });
+  });
+
   it('names every address copy button and exposes the donor evidence in Tables view', () => {
     openWithMetrics(`${analytics}?from=670&to=671&view=table`);
     cy.get('#treasury-donations [data-donor-line]:visible').should(

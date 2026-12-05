@@ -12,6 +12,7 @@ export const pendingDonorTranslations = [
   'donorLine.entityProfile',
   'donorLine.epoch',
   'donorLine.explanation',
+  'donorLine.governanceActionReference',
   'donorLine.isOneYours',
   'donorLine.isYours',
   'donorLine.lastConfirmed',
@@ -27,4 +28,5 @@ export const pendingDonorTranslations = [
   'donorLine.signedInWallet',
   'donorLine.signedMessage',
   'donorLine.signedMessageOffline',
+  'donorLine.stakePoolReference',
 ] as const;

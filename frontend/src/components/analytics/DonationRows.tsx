@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button as UiButton } from '@ui-sdk/react/button';
 import { Table } from '@/components/ui/Table';
@@ -20,6 +20,17 @@ export function DonationRows({ rows, onName, onClaim }: DonationRowsProps) {
   const donor = useTranslations('donorLine');
   const locale = useLocale();
   const [all, setAll] = useState(false);
+  const table = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!all) return;
+    // The shared Table renders both layouts; the hidden link cannot take focus.
+    for (const link of table.current?.querySelectorAll<HTMLAnchorElement>(
+      '[data-first-revealed] a',
+    ) ?? []) {
+      link.focus();
+      if (link === document.activeElement) break;
+    }
+  }, [all]);
   const wholeAda = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
   const amount = (row: TreasuryDonation) => {
     const ada = lovelaceAdaValue(row.amount);
@@ -70,10 +81,16 @@ export function DonationRows({ rows, onName, onClaim }: DonationRowsProps) {
       </div>
     );
   };
+  const transaction = (row: TreasuryDonation) => (
+    <DonationTransaction
+      row={row}
+      firstRevealed={all && row.reference === rows[PREVIEW_ROWS]?.reference}
+    />
+  );
   if (!rows.length)
     return <p className="type-body-small mt-4">{t('noDonations')}</p>;
   return (
-    <div className="mt-4 grid min-w-0 gap-3">
+    <div ref={table} className="mt-4 grid min-w-0 gap-3">
       <Table
         caption={t('donations')}
         density="compact"
@@ -82,7 +99,7 @@ export function DonationRows({ rows, onName, onClaim }: DonationRowsProps) {
         renderCard={(row) => (
           <div className="grid min-w-0 gap-3">
             <div className="flex min-w-0 items-start justify-between gap-3">
-              <DonationTransaction row={row} />
+              {transaction(row)}
               <span className="type-body-small shrink-0 text-end tabular-nums">
                 {amount(row)}
               </span>
@@ -101,7 +118,7 @@ export function DonationRows({ rows, onName, onClaim }: DonationRowsProps) {
             header: t('transaction'),
             width: '30%',
             className: 'align-top',
-            cell: (row) => <DonationTransaction row={row} />,
+            cell: transaction,
           },
           {
             key: 'paidFrom',
@@ -130,12 +147,25 @@ export function DonationRows({ rows, onName, onClaim }: DonationRowsProps) {
   );
 }
 
-function DonationTransaction({ row }: { row: TreasuryDonation }) {
+function DonationTransaction({
+  row,
+  firstRevealed,
+}: {
+  row: TreasuryDonation;
+  firstRevealed: boolean;
+}) {
   const t = useTranslations('donorLine');
   const locale = useLocale();
   const shortened = `${row.transaction.slice(0, 12)}…${row.transaction.slice(-8)}`;
+  const depositLabel = {
+    proposal_deposit: 'governanceActionReference',
+    pool_deposit: 'stakePoolReference',
+  } as const;
   return (
-    <div className="grid min-w-0 gap-1">
+    <div
+      data-first-revealed={firstRevealed || undefined}
+      className="grid min-w-0 gap-1"
+    >
       <ExplorerLink kind="transaction" id={row.transaction} label={shortened}>
         <span className="type-mono-small wrap-anywhere" translate="no">
           {shortened}
@@ -149,6 +179,14 @@ function DonationTransaction({ row }: { row: TreasuryDonation }) {
       <p className="type-caption text-text-secondary">
         {t('epoch', { epoch: row.epoch })}
       </p>
+      {row.kind === 'deposit_not_returned' && row.depositKind ? (
+        <p className="type-caption text-text-secondary wrap-anywhere">
+          {t.rich(depositLabel[row.depositKind], {
+            id: (chunks) => <bdi translate="no">{chunks}</bdi>,
+            reference: row.reference,
+          })}
+        </p>
+      ) : null}
     </div>
   );
 }

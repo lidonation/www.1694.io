@@ -1,12 +1,11 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import en from '../../../messages/en.json';
 import { DonationRows } from '@/components/analytics/DonationRows';
 import { treasuryFixture } from '../fixtures/treasury';
 import type { DonationRowsProps } from '@/components/analytics/donor.types';
 import { expectNoAxeViolations } from './ui/helpers';
-import { vi } from 'vitest';
 function table(props: Partial<DonationRowsProps> = {}) {
   return render(
     <NextIntlClientProvider locale="en" messages={en} timeZone="UTC">
@@ -109,9 +108,34 @@ test('preview preserves the show-all control and deposit rows ignore stale payin
   }));
   table({ rows });
   expect(within(screen.getByRole('table')).getAllByRole('row')).toHaveLength(7);
-  fireEvent.click(screen.getByRole('button', { name: /Show.*8/ }));
-  expect(within(screen.getByRole('table')).getAllByRole('row')).toHaveLength(9);
+  const showAll = screen.getByRole('button', { name: /Show.*8/ });
+  showAll.focus();
+  fireEvent.click(showAll);
+  const renderedRows = within(screen.getByRole('table')).getAllByRole('row');
+  expect(renderedRows).toHaveLength(9);
+  expect(within(renderedRows[7]).getByRole('link')).toHaveFocus();
   expect(
     screen.queryByRole('button', { name: /Copy address/ }),
   ).not.toBeInTheDocument();
+});
+
+test('unreturned deposits identify their action or pool in the transaction column', () => {
+  const first = treasuryFixture().donations.data!.rows[0];
+  const action = `${first.transaction}#2`;
+  const pool = 'pool1example';
+  table({
+    rows: [
+      { ...first, reference: action, depositKind: 'proposal_deposit' },
+      { ...first, reference: pool, depositKind: 'pool_deposit' },
+    ],
+  });
+  const [, actionRow, poolRow] = within(screen.getByRole('table')).getAllByRole(
+    'row',
+  );
+  expect(within(actionRow).getAllByRole('cell')[0]).toHaveTextContent(
+    `Governance action: ${action}`,
+  );
+  expect(within(poolRow).getAllByRole('cell')[0]).toHaveTextContent(
+    `Stake pool: ${pool}`,
+  );
 });
