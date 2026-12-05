@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import { connection } from 'next/server';
 import { getTranslations } from 'next-intl/server';
 import { DRepAnalytics } from '@/components/analytics/DRepAnalytics';
+import { NetworkDRepVotingPowerHistory } from '@/components/analytics/NetworkDRepVotingPowerHistory';
+import { CONFIGURED_NETWORK } from '@/constants/urls';
 import { siteName } from '@/lib/brandMetadata';
 
 export async function generateMetadata({
@@ -23,5 +25,13 @@ export default async function Page() {
   // The frame reads the period and view from the query string, so render per
   // request instead of prerendering a page without them.
   await connection();
-  return <DRepAnalytics />;
+  return (
+    <>
+      <DRepAnalytics />
+      {CONFIGURED_NETWORK === 'preview' &&
+      process.env.DREP_NETWORK_VOTING_POWER_HISTORY_ENABLED === 'true' ? (
+        <NetworkDRepVotingPowerHistory />
+      ) : null}
+    </>
+  );
 }
