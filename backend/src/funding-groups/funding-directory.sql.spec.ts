@@ -12,7 +12,7 @@ import {
   vi,
 } from 'vitest';
 import { Test } from '@nestjs/testing';
-import type { INestApplication } from '@nestjs/common';
+import { Logger, type INestApplication } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import request from 'supertest';
 import { FundingGroups1796175000000 } from '../migrations/1796175000000-FundingGroups';
@@ -223,6 +223,7 @@ describe.skipIf(!process.env.FUNDING_TEST_DATABASE_URL)(
       'kind=mbo&kind=dao',
       'role=both&role=recipient',
       'q=a&q=b',
+      'q=' + 'a'.repeat(201),
     ])('returns a 400 naming the invalid field: %s', async (query) => {
       const response = await request(app.getHttpServer() as Server)
         .get('/funding-groups?' + query)
@@ -399,6 +400,9 @@ describe.skipIf(!process.env.FUNDING_TEST_DATABASE_URL)(
       expect(response.headers['cache-control']).toBe('no-store');
     });
     it('preserves identity when summary reads fail and never caches the failure', async () => {
+      const warn = vi
+        .spyOn(Logger.prototype, 'warn')
+        .mockImplementation(() => undefined);
       vi.spyOn(summaries, 'read').mockRejectedValueOnce(
         new Error('private upstream details'),
       );
@@ -414,6 +418,9 @@ describe.skipIf(!process.env.FUNDING_TEST_DATABASE_URL)(
       });
       expect(JSON.stringify(body)).not.toContain('private upstream');
       expect(response.headers['cache-control']).toBe('no-store');
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(warn.mock.calls[0][0]).toContain('intersect');
+      expect(warn.mock.calls[0][0]).toContain('private upstream details');
     });
   },
 );

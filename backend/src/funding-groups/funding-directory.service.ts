@@ -33,7 +33,7 @@ export class FundingDirectoryService {
   async read(query: FundingDirectoryQuery): Promise<FundingDirectoryResponse> {
     // One catalogue read supplies counts and menu defaults as well as identity.
     const rows = await this.groups.findAll();
-    const term = query.q?.trim().toLowerCase() ?? '';
+    const term = query.q?.toLowerCase() ?? '';
     const filtered = rows
       .filter((record) => {
         const roles = record.fundingRoles;
@@ -56,39 +56,32 @@ export class FundingDirectoryService {
           a.slug.localeCompare(b.slug, 'en'),
       );
     const today = new Date().toISOString().slice(0, 10);
-    const entries: FundingDirectoryResponse['entries'] = [];
-    // Bound provider concurrency; only matching administrators read figures.
-    for (const group of filtered) {
-      const cycles = group.cycles;
-      entries.push({
+    const failures: string[] = [];
+    // The catalogue is a handful of groups; read their summaries together so
+    // the proposals menu does not wait on one provider round trip per group.
+    const entries = await Promise.all(
+      filtered.map(async (group) => ({
         ...group,
-        cycles,
-        defaultCycle:
-          cycles.findLast((cycle) => cycle.hasRecords)?.slug ?? null,
         fundingRole: {
           label: roleLabel(group.fundingRoles),
           facts: group.fundingRoles,
         },
-        fundingSummary: await this.fundingSummary(group, cycles, today),
-      });
-    }
-    if (
-      entries.some(
-        ({ fundingSummary }) =>
-          fundingSummary.state === 'unavailable' && fundingSummary.retryable,
-      )
-    )
+        fundingSummary: await this.fundingSummary(group, today, failures),
+      })),
+    );
+    if (failures.length)
       this.logger.warn(
-        'One or more directory cycle summaries could not be read.',
+        `Directory cycle summaries could not be read: ${failures.join('; ')}`,
       );
     return { total: rows.length, count: entries.length, entries };
   }
 
   private async fundingSummary(
-    group: FundingGroup,
-    cycles: DirectoryCycle[],
+    group: FundingGroup & { cycles: DirectoryCycle[] },
     today: string,
+    failures: string[],
   ): Promise<DirectoryFundingSummary> {
+    const { cycles } = group;
     if (group.fundingModel === 'not-applicable')
       return {
         state: 'not-applicable',
@@ -135,7 +128,10 @@ export class FundingDirectoryService {
           ? await this.figures(group.slug, historical, 'Historical')
           : null,
       );
-    } catch {
+    } catch (error) {
+      failures.push(
+        `${group.slug} (${error instanceof Error ? error.message : 'unknown error'})`,
+      );
       return {
         ...unavailable('Cycle figures could not be read.'),
         retryable: true,

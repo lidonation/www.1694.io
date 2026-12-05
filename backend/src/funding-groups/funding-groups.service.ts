@@ -3,6 +3,7 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import { BudgetSnapshotStore } from '../actions-proposals/budget-snapshot.store';
 import type { FundingGroup, FundingCycle } from './funding-groups.schema';
+import type { DirectoryCycle } from './funding-directory.contract';
 
 type GroupRow = {
   slug: string;
@@ -32,15 +33,7 @@ export class FundingGroupsService {
   async findAll() {
     // One statement gives menu identities, cycles and defaults one consistent view.
     const rows: (GroupRow & {
-      cycles: {
-        slug: string;
-        label: string;
-        state: FundingCycle['state'];
-        position: number;
-        hasRecords: boolean;
-        startDate: string;
-        endDate: string;
-      }[];
+      cycles: DirectoryCycle[];
     })[] = await this.db.query(`
       SELECT g.*, COALESCE((SELECT jsonb_agg(jsonb_build_object(
         'slug',c.slug,'label',c.record->>'label','state',c.record->>'state','position',c.position,

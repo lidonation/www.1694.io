@@ -8,7 +8,8 @@ figure-read failures use `no-store` while keeping the identity visible.
 ## Query
 
 - `q`: trimmed, case-insensitive literal substring of a published name or curated
-  alias, never a description, source address or page text. Empty means all names.
+  alias, never a description, source address or page text, at most 200
+  characters. Empty means all names.
 - `kind`: `mbo`, `dao`, `group` (the stored kinds are MBO, DAO, Group).
 - `role`: `recipient`, `administrator`, `both`. A filter requires confirmed facts;
   `both` requires both independently. A process, kind or grant amount proves neither.
@@ -45,7 +46,8 @@ unverified. A recipient-only entry does not get a fabricated administration tota
 
 The proposals client's shared schema accepts both the counted envelope and the
 legacy array for rollout compatibility, validating each entry and removing
-no-process entries from that menu. Deploy the updated frontend parser no later
+no-process entries from that menu. The menu keeps catalogue `position` order
+rather than the directory's alphabetical order. Deploy the updated frontend parser no later
 than the API, since older clients expect an array. This ticket builds no new UI.
 
 ## Local verification

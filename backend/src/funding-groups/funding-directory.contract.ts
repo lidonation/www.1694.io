@@ -3,11 +3,12 @@ import type { CycleSummary } from './cycle-summary.contract';
 import type { FundingGroup, FundingCycle } from './funding-groups.schema';
 
 export const fundingDirectoryQuerySchema = z.object({
-  q: z.string().trim().optional(),
+  q: z.string().trim().max(200).optional(),
   kind: z.enum(['mbo', 'dao', 'group']).optional(),
   role: z.enum(['recipient', 'administrator', 'both']).optional(),
 });
 export type FundingDirectoryQuery = z.infer<typeof fundingDirectoryQuerySchema>;
+/** A cycle as the catalogue read lists it: menu facts plus confirmed dates. */
 export type DirectoryCycle = {
   slug: string;
   label: string;
