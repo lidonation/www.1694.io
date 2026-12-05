@@ -18,6 +18,7 @@ import { Link } from '@/components/ui/Link';
 import { cx, focusRing } from '@/components/ui/classes';
 import { statusClasses } from '@/components/ui/statusClasses';
 import { useAuth } from '@/context/authContext';
+import { useMyDonations } from '@/hooks/useMyDonations';
 import { useWallet } from '@/context/globalContext';
 import { longDateValue } from '@/lib/valueFormatters';
 import { showDonorName } from '@/lib/donorNameCache';
@@ -29,9 +30,9 @@ import {
   donorRefusalCode,
   donorSessionEnded,
   getDonorNameChoices,
-  getMyDonations,
   proveDonorName,
   requestDonorChallenge,
+  reproofMatches,
   type DonorChallenge,
   type DonorNameChoice,
   type MyDonation,
@@ -71,7 +72,11 @@ type Step =
   | { kind: 'signIn' };
 
 export interface NameDonationDialogProps {
-  row: TreasuryDonation;
+  row: Pick<
+    TreasuryDonation,
+    'reference' | 'transaction' | 'amount' | 'occurredAt' | 'wallets'
+  >;
+  reproof?: { name: DonorNameChoice; challenge: DonorChallenge };
   onClose: () => void;
   finalFocus?: () => HTMLElement | null;
   /** My donations (#543); "View my donations" shows only once it exists. */
@@ -97,6 +102,7 @@ export function NameDonationDialog({
   onClose,
   finalFocus,
   myDonationsHref,
+  reproof,
 }: NameDonationDialogProps) {
   const t = useTranslations('donorNaming');
   const s = useTranslations('signedMessage');
@@ -108,19 +114,18 @@ export function NameDonationDialog({
   const { disconnectWallet } = useWallet();
   const stake = accountInfo?.stakeKeyBech32 ?? '';
   const signedIn = isAuthenticated && Boolean(stake);
+  const { query: mine, generation } = useMyDonations();
   const names = useQuery({
-    queryKey: [...donorNamesQueryKey, 'names', stake],
+    queryKey: [...donorNamesQueryKey, 'names', stake, generation],
     queryFn: ({ signal }) => getDonorNameChoices(signal),
-    enabled: signedIn,
+    enabled: signedIn && !reproof,
     staleTime: 0,
   });
-  const mine = useQuery({
-    queryKey: [...donorNamesQueryKey, 'mine', stake],
-    queryFn: ({ signal }) => getMyDonations(signal),
-    enabled: signedIn,
-    staleTime: 0,
-  });
-  const [step, setStep] = useState<Step>({ kind: 'choose' });
+  const [step, setStep] = useState<Step>(
+    reproof
+      ? { kind: 'sign', challenge: reproof.challenge }
+      : { kind: 'choose' },
+  );
   const [chosen, setChosen] = useState<string | null>(null);
   // The name in the issued challenge: what is signed, saved and shown afterwards.
   const [signing, setSigning] = useState<DonorNameChoice | null>(null);
@@ -139,7 +144,9 @@ export function NameDonationDialog({
   const choices = names.data ?? [];
   const choiceKey = (choice: DonorNameChoice) => choice.id;
   const name =
-    choices.find((choice) => choiceKey(choice) === chosen) ?? choices[0];
+    reproof?.name ??
+    choices.find((choice) => choiceKey(choice) === chosen) ??
+    choices[0];
   const signed = signing ?? name;
   const ownWallet = row.wallets.find(
     (wallet) => wallet.stakeAddress && wallet.stakeAddress === stake,
@@ -231,8 +238,13 @@ export function NameDonationDialog({
         donations: selected,
       });
       if (stale(id)) return;
+      if (reproof && !reproofMatches(challenge, row.reference, name)) {
+        void mine.refetch();
+        setStep({ kind: 'outcome', outcome: 'challengeFailed' });
+        return;
+      }
       setStep(
-        challenge.replacements.length
+        challenge.replacements.length && !reproof
           ? { kind: 'already', challenge }
           : { kind: 'sign', challenge },
       );
@@ -377,20 +389,22 @@ export function NameDonationDialog({
               {shortAddress(stake, 14)}
             </p>
           </DialogSection>
-          <DialogSection label={t('paidFrom')}>
-            <ul className="grid gap-1">
-              {row.wallets.map((wallet) => (
-                <li
-                  key={wallet.stakeAddress ?? wallet.address}
-                  className="type-mono-small wrap-anywhere"
-                  title={wallet.address}
-                  translate="no"
-                >
-                  {shortAddress(wallet.address)}
-                </li>
-              ))}
-            </ul>
-          </DialogSection>
+          {row.wallets.length > 0 && (
+            <DialogSection label={t('paidFrom')}>
+              <ul className="grid gap-1">
+                {row.wallets.map((wallet) => (
+                  <li
+                    key={wallet.stakeAddress ?? wallet.address}
+                    className="type-mono-small wrap-anywhere"
+                    title={wallet.address}
+                    translate="no"
+                  >
+                    {shortAddress(wallet.address)}
+                  </li>
+                ))}
+              </ul>
+            </DialogSection>
+          )}
         </div>
       );
       actions = (

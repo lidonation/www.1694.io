@@ -3,6 +3,10 @@ import { beforeEach, expect, test, vi } from 'vitest';
 import { WalletInfoCard } from '@/components/molecules/WalletInfoCard';
 import { renderUi } from './ui/helpers';
 
+vi.mock('@/hooks/useMyDonations', () => ({
+  useMyDonations: () => ({ query: {} }),
+}));
+
 const state = vi.hoisted(() => ({
   connected: true,
   file: false,

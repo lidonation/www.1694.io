@@ -11,6 +11,7 @@ export const headerDestinations = {
 } as const;
 
 export const accountDestinations = {
+  myDonations: '/my-donations',
   profile: (id: string) => `/dreps/${encodeURIComponent(id)}`,
   voter: (id: string) => `/voters/${encodeURIComponent(id)}`,
   claim: (id?: string | null) =>
