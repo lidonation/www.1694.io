@@ -19,6 +19,12 @@ export class DRepVotingPowerHistoryController {
     return this.history.getNetwork(period);
   }
 
+  @Get('treasury-turnout')
+  @Header('Cache-Control', 'no-store')
+  treasuryTurnout(@Query() action: unknown) {
+    return this.history.getTreasuryTurnout(action);
+  }
+
   @Get(':credential/voting-power')
   @Header('Cache-Control', 'no-store')
   votingPower(
