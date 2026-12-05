@@ -1,0 +1,67 @@
+import { z } from 'zod';
+import { entityKinds, entityDirectoryPageSize } from './entityDirectory';
+
+const date = z.iso.datetime({ offset: true });
+const count = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
+const source = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('on chain'), readAt: date }),
+  z.object({
+    kind: z.literal('reported'),
+    readAt: date,
+    reports: z.array(z.unknown()),
+  }),
+  z.object({ kind: z.literal('entity'), recordedOn: date }),
+]);
+const reason = z.enum([
+  'return-shared-by-cycle',
+  'return-shared-by-group',
+  'mixed-currencies',
+  'shared-between-entities',
+]);
+const awarded = z.discriminatedUnion('kind', [
+  z.object({
+    kind: z.literal('amount'),
+    amount: z.string().regex(/^[0-9]+$/),
+    source,
+  }),
+  z.object({
+    kind: z.literal('zero'),
+    amount: z.literal('0'),
+    source: z.object({ kind: z.literal('on chain'), readAt: date }),
+  }),
+  z.object({ kind: z.literal('not published') }),
+  z.object({ kind: z.literal('not attributable'), reason }),
+  z.object({ kind: z.literal('on group page'), groups: z.array(z.string()) }),
+]);
+const image = z.url({ protocol: /^https?$/ });
+export const entitiesResponse = z.object({
+  data: z
+    .array(
+      z.object({
+        slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+        name: z.string().min(1),
+        kind: z.enum(entityKinds),
+        status: z.enum(['unclaimed', 'claimed', 'claimed_wallet_linked']),
+        logoAllowed: z.boolean(),
+        logo: z
+          .object({ light: image, dark: image, icon: image.nullable() })
+          .nullable(),
+        governanceActionsCount: count,
+        offChainProposalsCount: count,
+        awarded,
+      }),
+    )
+    .max(entityDirectoryPageSize),
+  totalEntities: count,
+  totalItems: count,
+  currentPage: count.min(1),
+  itemsPerPage: z.literal(entityDirectoryPageSize),
+  totalPages: count,
+  readAt: date.nullable(),
+  updatedAt: date.nullable(),
+  epoch: count.nullable(),
+  chainEpoch: count.nullable(),
+  stale: z.boolean().nullable(),
+});
+export type EntitiesPage = z.infer<typeof entitiesResponse>;
+export type EntityListRow = EntitiesPage['data'][number];
