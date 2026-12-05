@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { trustedProxies } from '../../entity-disputes/dispute-client';
 
 /** Empty values (`FOO=` in a .env file) count as unset. */
 const unsetIfEmpty = <T extends z.ZodType>(schema: T) =>
@@ -17,6 +18,16 @@ const port = unsetIfEmpty(
 );
 const url = unsetIfEmpty(z.url());
 const text = unsetIfEmpty(z.string().min(1));
+const proxyList = unsetIfEmpty(
+  z.string().refine((value) => {
+    try {
+      trustedProxies(value);
+      return true;
+    } catch {
+      return false;
+    }
+  }, 'Expected comma-separated deployment-owned IPs or CIDRs (no /0)'),
+);
 
 /**
  * Environment read by the backend. Every key stays optional (each has a
@@ -52,6 +63,7 @@ export const envSchema = z.looseObject({
   REDIS_PORT: port,
   REDIS_PASSWORD: z.string().optional(),
   JWT_SECRET: text,
+  ENTITY_DISPUTE_TRUSTED_PROXIES: proxyList,
   AUTH_NETWORK_ID: unsetIfEmpty(z.enum(['0', '1'])),
   AUTH_LOGIN_DOMAIN: unsetIfEmpty(z.string().min(1).max(200)),
   PDF_BASE_URL: url,
