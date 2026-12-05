@@ -86,7 +86,8 @@ describe('entity routing infrastructure (#501)', () => {
           (suffix) =>
             suffix !== '' &&
             suffix !== '/kijani-labs' &&
-            suffix !== '/kijani-labs/record',
+            suffix !== '/kijani-labs/record' &&
+            suffix !== '/kijani-labs/dispute',
         ),
         '/unknown/deep/path',
       ]) {

@@ -37,3 +37,19 @@ test('has no axe violations', async () => {
   );
   await expectNoAxeViolations(container);
 });
+
+test('an optional error is associated with its group and does not change ordinary groups', () => {
+  renderUi(
+    <RadioGroup
+      label="Subject"
+      required
+      options={options}
+      value=""
+      error="Choose one subject."
+    />,
+  );
+  const group = screen.getByRole('radiogroup', { name: 'Subject' });
+  expect(group).toHaveAttribute('aria-invalid', 'true');
+  expect(group).toHaveAttribute('aria-required', 'true');
+  expect(group).toHaveAccessibleDescription('Choose one subject.');
+});

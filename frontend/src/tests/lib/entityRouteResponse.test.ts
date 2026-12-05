@@ -185,3 +185,31 @@ test('record is public, uses the profile lookup and keeps its tab on alias redir
     )?.status,
   ).toBe(404);
 });
+
+test('dispute route is public for a found entity, preserves subject on aliases and guards absent/failed entities', async () => {
+  const url = new URL(
+    'https://site.test/de/cardano-treasury-funded-entities/old/dispute?subject=other',
+  );
+  const found = async () => ({ status: 'found' as const, value: {} as never });
+  expect(await entityRouteResponse(url, { lookup: found })).toBeNull();
+  expect(
+    await entityRouteResponse(url, { head: true, lookup: found }),
+  ).toBeNull();
+  const moved = await entityRouteResponse(url, {
+    lookup: async () => ({ status: 'moved', slug: 'kijani-labs' }),
+  });
+  expect(moved?.headers.get('location')).toBe(
+    'https://site.test/de/cardano-treasury-funded-entities/kijani-labs/dispute?subject=other',
+  );
+  for (const [status, code] of [
+    ['not-found', 404],
+    ['failed', 503],
+  ] as const) {
+    const response = await entityRouteResponse(url, {
+      head: true,
+      lookup: async () => ({ status }),
+    });
+    expect(response?.status).toBe(code);
+    expect(response?.headers.get('x-robots-tag')).toContain('noindex');
+  }
+});

@@ -3821,5 +3821,43 @@
     "cycle": "Cycle",
     "defaultCycle": "Default cycle",
     "unknownCycle": "We could not recognise that cycle. Choose another cycle."
+  },
+  "entityDispute": {
+    "title": "Raise a dispute",
+    "intro": "Something wrong on this profile? Tell us what is wrong and how we can check it. You do not need to sign in.",
+    "subject": "What is it about?",
+    "text": "What is wrong and how can it be checked?",
+    "textHint": "Include sources or links that help us check it. Up to 10,000 characters; plain text only.",
+    "email": "Your email address",
+    "emailHint": "Only the reviewer at Lido Nation reads what you send. Your email address is not made public.",
+    "required": "All fields are required.",
+    "send": "Send dispute",
+    "sending": "Sending…",
+    "cancel": "Cancel",
+    "nextTitle": "What happens next",
+    "nextBody": "A person at Lido Nation handles every dispute. No review time is promised.",
+    "unchanged": "The profile does not change until a person at Lido Nation decides. Your dispute is not shown on the profile.",
+    "errorsTitle": "Check your dispute",
+    "errorsBody": "Please correct the fields marked below.",
+    "subjectError": "Choose what your dispute is about.",
+    "textError": "Enter what is wrong and how it can be checked, using up to 10,000 characters of plain text.",
+    "emailError": "Enter a valid email address, such as you@example.org.",
+    "failedTitle": "Could not send your dispute",
+    "failedBody": "We could not confirm that your dispute was received. Everything you entered is still here. Try again when you are ready.",
+    "rateTitle": "Too many disputes",
+    "rateBody": "Try again in {seconds} seconds. Everything you entered is still here.",
+    "rateUnknown": "Try again later. Everything you entered is still here.",
+    "sentTitle": "Your dispute was sent",
+    "sentBody": "A person at Lido Nation will handle your dispute. What you sent is private; keep this reference if you need to ask about it.",
+    "reference": "Your reference:",
+    "back": "Back to the profile",
+    "subjects": {
+      "wrong_managers": "The profile is managed by the wrong people",
+      "wrong_detail": "A detail is wrong",
+      "wrong_wallet": "A linked wallet should not be here",
+      "wrong_attribution": "An action or proposal is tied to the wrong entity",
+      "other": "Something else"
+    },
+    "rateReady": "You can try again now. Everything you entered is still here."
   }
 }

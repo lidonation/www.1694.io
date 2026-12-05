@@ -3821,5 +3821,43 @@
     "cycle": "周期",
     "defaultCycle": "默认周期",
     "unknownCycle": "无法识别该周期。请选择其他周期。"
+  },
+  "entityDispute": {
+    "title": "提出异议",
+    "intro": "此资料有错误吗？请说明错误以及核实方法。无需登录。",
+    "subject": "异议涉及什么？",
+    "text": "哪里有误，如何核实？",
+    "textHint": "请提供有助于核实的来源或链接。最多10,000个字符；仅限纯文本。",
+    "email": "您的电子邮箱",
+    "emailHint": "只有Lido Nation审核人员会阅读您提交的内容。您的邮箱不会公开。",
+    "required": "所有字段均为必填。",
+    "send": "提交异议",
+    "sending": "正在提交…",
+    "cancel": "取消",
+    "nextTitle": "接下来会怎样？",
+    "nextBody": "每项异议都由Lido Nation人员处理。不承诺审核时间。",
+    "unchanged": "在Lido Nation人员作出决定之前，资料不会改变。异议不会显示在资料上。",
+    "errorsTitle": "请检查异议",
+    "errorsBody": "请更正下方标记的字段。",
+    "subjectError": "请选择异议涉及的事项。",
+    "textError": "请用不超过10,000个字符的纯文本说明错误及核实方法。",
+    "emailError": "请输入有效的邮箱地址，例如you@example.org。",
+    "failedTitle": "无法提交异议",
+    "failedBody": "无法确认您的异议是否已收到。输入的内容仍然保留。您准备好后可以重试。",
+    "rateTitle": "异议提交过于频繁",
+    "rateBody": "请在{seconds}秒后重试。输入的内容仍然保留。",
+    "rateUnknown": "请稍后重试。输入的内容仍然保留。",
+    "sentTitle": "异议已提交",
+    "sentBody": "Lido Nation人员会处理您的异议。提交内容不公开；如需询问，请保留此编号。",
+    "reference": "您的参考编号：",
+    "back": "返回资料",
+    "subjects": {
+      "wrong_managers": "资料由错误的人员管理",
+      "wrong_detail": "某项信息有误",
+      "wrong_wallet": "不应关联此钱包",
+      "wrong_attribution": "行动或提案关联了错误的实体",
+      "other": "其他事项"
+    },
+    "rateReady": "现在可以重试。输入的内容仍然保留。"
   }
 }
