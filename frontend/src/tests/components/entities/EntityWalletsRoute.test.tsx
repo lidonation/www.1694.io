@@ -1,5 +1,15 @@
-import { render, screen, waitFor } from '@testing-library/react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
+import {
+  onlineManager,
+  QueryClient,
+  QueryClientProvider,
+} from '@tanstack/react-query';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, expect, test, vi } from 'vitest';
 import { EntityProfileClient } from '@/components/entities/EntityProfileClient';
@@ -156,4 +166,34 @@ test('switching managers cancels the old private read and rejects its late respo
     expect(screen.queryByRole('button', { name: 'Withdraw link' })).toBeNull(),
   );
   expect(screen.queryByText(rows[0].action.title)).toBeNull();
+});
+
+test('reconnecting preserves a manager withdrawal reason', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url) => {
+      if (String(url).endsWith('/me')) {
+        await new Promise((resolve) => setTimeout(resolve, 30));
+        return response(manager);
+      }
+      return response([rows[0]]);
+    }),
+  );
+  view();
+  fireEvent.click(await screen.findByRole('button', { name: 'Withdraw link' }));
+  fireEvent.input(screen.getByRole('textbox', { name: 'Reason' }), {
+    target: { value: 'Our public reason' },
+  });
+  await act(async () => {
+    onlineManager.setOnline(false);
+  });
+  await act(async () => {
+    onlineManager.setOnline(true);
+  });
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  });
+  expect(screen.getByRole('textbox', { name: 'Reason' })).toHaveValue(
+    'Our public reason',
+  );
 });

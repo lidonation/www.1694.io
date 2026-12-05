@@ -43,6 +43,7 @@ export function useEntityOwnership(
     // A focus refetch would flip a settled answer to `checking` and unmount
     // every EntityOwnerAccess child (see useGetOwnership).
     refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   });
   let state: EntityOwnershipState;
   const answer = query.data;

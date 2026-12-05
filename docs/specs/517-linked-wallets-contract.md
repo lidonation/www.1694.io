@@ -85,3 +85,11 @@ PostgreSQL and Redis: cookie/session deny paths, valid real CIP-8, atomic
 withdrawal/public exclusion and permanent Record reason. No real wallet,
 network transaction, remote infrastructure or deployment was used. Full service
 suites keep their pre-existing opt-in skips; no tests were weakened.
+
+## Review regressions
+
+Ownership checks do not automatically refetch on reconnect, so a connection
+recovery cannot unmount the withdrawal dialog and discard its public reason.
+After a successful withdrawal, cancel the matching private-list read before
+applying the receipt: an older response must not restore the linked state.
+The component and route suites cover both cases with delayed responses.
