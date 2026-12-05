@@ -28,9 +28,17 @@ import { useSummaryTranslations } from './useSummaryTranslations';
 import type english from '../../../messages/en.json';
 type SummaryMessages = typeof english.cycleSummary;
 
+/** The summary metrics the API compares by source; the keys a figure entity can attribute. */
+export type SummaryMetric =
+  | 'returned_ada'
+  | 'distributed_ada'
+  | 'awarded_ada'
+  | 'lump_sum_ada'
+  | 'awards_count';
+
 type Context = {
   groupName: string;
-  figureEntities?: Readonly<Record<string, StubEntity>>;
+  figureEntities?: Readonly<Partial<Record<SummaryMetric, StubEntity>>>;
   fallbackKind?: CycleSummary['kind'];
   cycleLabel?: string;
   steps?: readonly { key: string; label: string }[];
@@ -222,12 +230,12 @@ export function CycleSummaryCards({
   const count = (value: number) => new Intl.NumberFormat(locale).format(value);
   const ada = (value: string) =>
     adaValue(lovelaceAdaValue(value), locale, 'full', 'signing');
-  const compare = (metric: string) =>
+  const compare = (metric: SummaryMetric) =>
     data?.bySource.find((row) => row.metric === metric);
   const figure = (
     value: CycleFigure<string | number>,
     label: string,
-    metric?: string,
+    metric?: SummaryMetric,
     amount = false,
   ) => (
     <SummaryFigure
