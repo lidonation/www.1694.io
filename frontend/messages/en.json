@@ -3951,5 +3951,34 @@
       "other": "Something else"
     },
     "rateReady": "You can try again now. Everything you entered is still here."
+  },
+  "donorLine": {
+    "paidFrom": "Paid from",
+    "copyAddress": "Copy address {address}",
+    "copied": "Copied",
+    "copyFailed": "Copy failed",
+    "moreAddresses": "+ {count, plural, one {# more address of this wallet} other {# more addresses of this wallet}}",
+    "controlsWallet": "Controls a wallet that paid this donation",
+    "entityProfile": "Entity profile",
+    "drepProfile": "DRep profile",
+    "signedMessage": "Signed message",
+    "signedMessageOffline": "Signed message (offline)",
+    "proved": "Proved {date}",
+    "lastConfirmed": "Last confirmed {date}",
+    "noName": "No name",
+    "signedInWallet": "Paid from the wallet you are signed in with",
+    "addName": "Add your name",
+    "manageName": "Manage your name",
+    "scriptExplanation": "Held by a script, which cannot sign a message. It cannot carry a name yet.",
+    "noStakeExplanation": "This address has no stake key. It cannot carry a name yet.",
+    "depositNotReturned": "Deposit not returned",
+    "proposalDeposit": "Governance action deposit",
+    "poolDeposit": "Stake pool deposit",
+    "depositExplanation": "Nobody chose to make this donation, so it cannot carry a name.",
+    "isYours": "Is this yours?",
+    "isOneYours": "Is one of these yours?",
+    "explanation": "A name is shown only when its holder has proved they control a wallet that paid the donation, and chose to add it. They can remove it at any time. The address is always shown.",
+    "dateUnknown": "Date unknown",
+    "epoch": "Epoch {epoch}"
   }
 }

@@ -1,3 +1,4 @@
+import 'cypress-axe';
 import outlook from '../../fixtures/governance-outlook.json';
 
 const analytics = '/en/analytics';
@@ -14,6 +15,12 @@ function openWithMetrics(path = analytics) {
   cy.visit(path);
   period().should('not.be.disabled');
 }
+
+beforeEach(() => {
+  cy.intercept('GET', '**/analytics/treasury*', {
+    fixture: 'treasury-analytics.json',
+  });
+});
 
 describe('Analytics frame', () => {
   it('ships built analytics routes, with a localized breadcrumb, exact title and noindex', () => {
@@ -154,5 +161,22 @@ describe('Analytics frame', () => {
     cy.go('back');
     cy.location('search').should('eq', '');
     period().should('contain.text', 'Epochs 599 to 671');
+  });
+});
+
+describe('Donations table accessibility', () => {
+  it('names every address copy button and exposes the donor evidence in Tables view', () => {
+    openWithMetrics(`${analytics}?from=670&to=671&view=table`);
+    cy.get('#treasury-donations [data-donor-line]:visible').should(
+      'have.length',
+      6,
+    );
+    cy.get(
+      '#treasury-donations button[aria-label^="Copy address"]:visible',
+    ).each(($button) => {
+      expect($button.attr('aria-label')).to.match(/^Copy address addr_test/);
+    });
+    cy.injectAxe();
+    cy.checkA11y('#treasury-donations');
   });
 });
