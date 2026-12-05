@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { entitiesResponse } from '@/lib/entitiesResponse';
 
-const source = { kind: 'on chain', readAt: '2026-12-02T00:00:00Z' };
+const source = { kind: 'on chain', readAt: '2026-12-02' };
 const row = {
   slug: 'sample-entity',
   name: 'Sample entity',
@@ -21,7 +21,7 @@ const page = {
   itemsPerPage: 24,
   totalPages: 22,
   readAt: source.readAt,
-  updatedAt: source.readAt,
+  updatedAt: '2026-12-02T00:00:00Z',
   epoch: null,
   chainEpoch: 500,
   stale: null,
@@ -64,4 +64,29 @@ test('refuses malformed public rows and unsafe pagination', () => {
   expect(entitiesResponse.safeParse({ ...page, totalItems: -1 }).success).toBe(
     false,
   );
+});
+
+test('matches the backend calendar dates and permissioned local logo paths', () => {
+  const logo = {
+    light: '/images/funding-groups/intersect.svg',
+    dark: '/images/funding-groups/intersect-dark.svg',
+    icon: null,
+  };
+  expect(
+    entitiesResponse.parse({
+      ...page,
+      data: [
+        {
+          ...row,
+          logoAllowed: true,
+          logo,
+          awarded: {
+            kind: 'amount',
+            amount: '1',
+            source: { kind: 'entity', recordedOn: '2026-12-02' },
+          },
+        },
+      ],
+    }).data[0].logo,
+  ).toEqual(logo);
 });

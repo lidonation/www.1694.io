@@ -1,7 +1,8 @@
 import { z } from 'zod';
 import { entityKinds, entityDirectoryPageSize } from './entityDirectory';
 
-const date = z.iso.datetime({ offset: true });
+const instant = z.iso.datetime({ offset: true });
+const date = z.union([z.iso.date(), instant]);
 const count = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
 const source = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('on chain'), readAt: date }),
@@ -33,7 +34,9 @@ const awarded = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('not attributable'), reason }),
   z.object({ kind: z.literal('on group page'), groups: z.array(z.string()) }),
 ]);
-const image = z.url({ protocol: /^https?$/ });
+const image = z
+  .string()
+  .regex(/^\/images\/funding-groups\/[a-z0-9-]+\.(?:png|svg|webp)$/);
 export const entitiesResponse = z.object({
   data: z
     .array(
@@ -58,7 +61,7 @@ export const entitiesResponse = z.object({
   itemsPerPage: z.literal(entityDirectoryPageSize),
   totalPages: count,
   readAt: date.nullable(),
-  updatedAt: date.nullable(),
+  updatedAt: instant.nullable(),
   epoch: count.nullable(),
   chainEpoch: count.nullable(),
   stale: z.boolean().nullable(),
