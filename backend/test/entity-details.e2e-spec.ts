@@ -33,6 +33,7 @@ import { EntityRegistry1796400000000 } from '../src/migrations/1796400000000-Ent
 import { EntityReviewAudit1796421000000 } from '../src/migrations/1796421000000-EntityReviewAudit';
 import { EntityClaims1796422000000 } from '../src/migrations/1796422000000-EntityClaims';
 import { EntityProfileProvenance1796412000000 } from '../src/migrations/1796412000000-EntityProfileProvenance';
+import { EntityWalletLinks1796424000000 } from '../src/migrations/1796424000000-EntityWalletLinks';
 import { EntityDetails1796423000000 } from '../src/migrations/1796423000000-EntityDetails';
 import catalogue from '../src/entity-registry/data/public-record-2026-11-19.json';
 
@@ -115,6 +116,7 @@ describe.skipIf(!url)('entity edit details HTTP and PostgreSQL', () => {
       await new EntityReviewAudit1796421000000().up(m as never);
       await new EntityClaims1796422000000().up(m as never);
       await new EntityDetails1796423000000().up(m as never);
+      await new EntityWalletLinks1796424000000().up(m as never);
       await m.query(`INSERT INTO entities(id,slug,kind,approved_claim_count) VALUES('ent_detail_test','detail-test','company',2);
         INSERT INTO entity_slugs VALUES('detail-test','ent_detail_test');
         INSERT INTO entity_details VALUES('ent_detail_test','name','"Original"','public_record',CURRENT_DATE,'Public record');
@@ -207,7 +209,7 @@ describe.skipIf(!url)('entity edit details HTTP and PostgreSQL', () => {
     expect(publicProfile.identity.description).toMatchObject({
       value: '  As written\nnever translated  ',
       source: 'entity',
-      recordedOn: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+      recordedOn: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/) as string,
     });
     expect(JSON.stringify(publicProfile)).not.toContain('Pending Name');
     const own = await ownBody();
@@ -218,7 +220,7 @@ describe.skipIf(!url)('entity edit details HTTP and PostgreSQL', () => {
           oldValue: 'Original',
           newValue: 'Pending Name',
           state: 'pending',
-          submittedAt: expect.any(String),
+          submittedAt: expect.any(String) as string,
         }),
       ]),
     );
