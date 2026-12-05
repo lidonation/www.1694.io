@@ -49,7 +49,9 @@ test('a failed shell render keeps a localized noindex 404 fallback', async () =>
     }),
   );
   const response = await entityRouteResponse(
-    new URL('https://site.test/en/cardano-treasury-funded-entities/missing/record'),
+    new URL(
+      'https://site.test/en/cardano-treasury-funded-entities/missing/record',
+    ),
   );
   expect(response?.status).toBe(404);
   const html = await response?.text();

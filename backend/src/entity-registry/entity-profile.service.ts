@@ -8,6 +8,7 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource, type EntityManager } from 'typeorm';
 import { z } from 'zod';
 import { EntityFundsService } from './entity-funds.service';
+import { entityNetwork } from './entity-network';
 import { publicEntityLogoSchema } from './entity-registry.schema';
 import { actionFreshness } from '../governance-actions/governance-action-freshness';
 import { GovernanceService } from '../governance/governance.service';
@@ -81,12 +82,7 @@ export class EntityProfileService {
   ) {}
 
   private network() {
-    const network = this.config.get<string>('CARDANO_NETWORK');
-    if (network === 'mainnet' || network === 'preview' || network === 'preprod')
-      return network;
-    throw new ServiceUnavailableException(
-      'The entity chain network cannot be established.',
-    );
+    return entityNetwork(this.config);
   }
 
   private async resolve(m: EntityManager, slug: string): Promise<Identity> {

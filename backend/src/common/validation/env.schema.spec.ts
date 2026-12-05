@@ -21,6 +21,16 @@ describe('validateEnv', () => {
     ).not.toThrow();
   });
 
+  it('validates the dispute trusted-proxy list at boot, not at first use', () => {
+    expect(() =>
+      validateEnv({ ENTITY_DISPUTE_TRUSTED_PROXIES: '10.0.0.0/8,::1' }),
+    ).not.toThrow();
+    for (const bad of ['10.0.0.0/99', '0.0.0.0/0', 'ingress.internal'])
+      expect(() =>
+        validateEnv({ ENTITY_DISPUTE_TRUSTED_PROXIES: bad }),
+      ).toThrow(/ENTITY_DISPUTE_TRUSTED_PROXIES/);
+  });
+
   it('accepts an empty environment (every key has a fallback)', () => {
     expect(() => validateEnv({})).not.toThrow();
   });
