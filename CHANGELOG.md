@@ -12,6 +12,7 @@ changes.
 
 ### Added
 
+- Entity Edit details tab (#515): the manager's form in two groups (checked before it shows; shows at once), waiting-since and public-value notes, words for what a save published and what waits, an announced 280-character count that refuses the 281st, a logo that needs its rights statement, unsaved-changes protection, and the reviewer's address-only changes-waiting queue (old beside new, approve or refuse with a reason).
 - Entity dispute form (#513): anonymous private submission, five subjects, accessible validation, retained failure state, rate-limit retry timing and reference receipt. No profile mark is added; the declined-claim ownership entry selects the reconsideration subject.
 
 - Build the MBOs & Groups directory with independent labelled filters, settled result announcements, two-column sourced group cards, historical-cycle qualifiers and PRAGMA’s not-applicable state (#529).
