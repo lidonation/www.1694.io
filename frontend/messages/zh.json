@@ -2304,8 +2304,6 @@
     "depositUnknown": "押金状态不可用",
     "depositCaveat": "押金状态依据行动的生命周期得出，并不证明已记入退还地址。",
     "returnAddress": "押金退还地址",
-    "entity": "背后的组织",
-    "unclaimed": "没有组织认领此行动。",
     "transaction": "查看交易",
     "unmatched": "无对应合约"
   },

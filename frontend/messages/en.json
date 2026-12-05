@@ -2827,8 +2827,6 @@
     "depositUnknown": "Deposit state unavailable",
     "depositCaveat": "The deposit state follows the action lifecycle; it is not proof of a credit to the return address.",
     "returnAddress": "Deposit return address",
-    "entity": "Entity behind it",
-    "unclaimed": "No entity has claimed this action.",
     "transaction": "View transaction",
     "unmatched": "Not in a matched contract"
   },

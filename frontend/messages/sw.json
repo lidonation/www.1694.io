@@ -2304,8 +2304,6 @@
     "depositUnknown": "Hali ya amana haipatikani",
     "depositCaveat": "Hali ya amana inafuata mzunguko wa maisha wa hatua; si ushahidi wa kuwekwa kwenye anwani ya kurejesha.",
     "returnAddress": "Anwani ya kurejesha amana",
-    "entity": "Shirika lililo nyuma yake",
-    "unclaimed": "Hakuna shirika lililodai hatua hii.",
     "transaction": "Tazama muamala",
     "unmatched": "Haimo kwenye mkataba unaolingana"
   },

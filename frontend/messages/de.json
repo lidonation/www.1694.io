@@ -2304,8 +2304,6 @@
     "depositUnknown": "Status der Kaution nicht verfügbar",
     "depositCaveat": "Der Status der Kaution folgt dem Lebenszyklus der Aktion; er ist kein Nachweis für eine Gutschrift an die Rückzahlungsadresse.",
     "returnAddress": "Rückzahlungsadresse der Kaution",
-    "entity": "Organisation dahinter",
-    "unclaimed": "Keine Organisation hat diese Aktion für sich beansprucht.",
     "transaction": "Transaktion ansehen",
     "unmatched": "Keinem Vertrag zugeordnet"
   },
