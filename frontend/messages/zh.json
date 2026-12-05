@@ -2371,7 +2371,9 @@
     "notAttributable": "无法归属",
     "unattributableName": "{metric}：无法归属。{reason}",
     "chainShowsNone": "链上没有记录。",
-    "noneName": "{value}。链上没有记录。"
+    "noneName": "{value}。链上没有记录。",
+    "entitySourceLabel": "来自 {source} 的数字 · <date></date>",
+    "entitySourceName": "来自 {source} 的数字，{date}"
   },
   "cycleSummary": {
     "region": "周期摘要",

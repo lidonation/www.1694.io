@@ -2371,7 +2371,9 @@
     "notAttributable": "Nicht zuordenbar",
     "unattributableName": "{metric}: nicht zuordenbar. {reason}",
     "chainShowsNone": "Die Chain zeigt keinen Betrag.",
-    "noneName": "{value}. Die Chain zeigt keinen Betrag."
+    "noneName": "{value}. Die Chain zeigt keinen Betrag.",
+    "entitySourceLabel": "Zahl von {source} · <date></date>",
+    "entitySourceName": "Zahl von {source}, {date}"
   },
   "cycleSummary": {
     "region": "Zyklusübersicht",

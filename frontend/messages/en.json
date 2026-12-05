@@ -2894,7 +2894,9 @@
     "notAttributable": "Not attributable",
     "unattributableName": "{metric}: not attributable. {reason}",
     "chainShowsNone": "The chain shows none.",
-    "noneName": "{value}. The chain shows none."
+    "noneName": "{value}. The chain shows none.",
+    "entitySourceLabel": "Figure from {source} · <date></date>",
+    "entitySourceName": "Figure from {source}, {date}"
   },
   "cycleSummary": {
     "region": "Cycle summary",

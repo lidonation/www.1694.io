@@ -2371,7 +2371,9 @@
     "notAttributable": "Haiwezi kuhusishwa",
     "unattributableName": "{metric}: haiwezi kuhusishwa. {reason}",
     "chainShowsNone": "Mnyororo hauonyeshi chochote.",
-    "noneName": "{value}. Mnyororo hauonyeshi chochote."
+    "noneName": "{value}. Mnyororo hauonyeshi chochote.",
+    "entitySourceLabel": "Takwimu kutoka {source} · <date></date>",
+    "entitySourceName": "Takwimu kutoka {source}, {date}"
   },
   "cycleSummary": {
     "region": "Muhtasari wa mzunguko",

@@ -2371,7 +2371,9 @@
     "notAttributable": "特定できません",
     "unattributableName": "{metric}: 特定できません。{reason}",
     "chainShowsNone": "チェーン上には記録がありません。",
-    "noneName": "{value}。チェーン上には記録がありません。"
+    "noneName": "{value}。チェーン上には記録がありません。",
+    "entitySourceLabel": "{source} による数値 · <date></date>",
+    "entitySourceName": "{source} による数値、{date}"
   },
   "cycleSummary": {
     "region": "サイクルの概要",

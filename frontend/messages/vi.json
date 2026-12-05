@@ -2371,7 +2371,9 @@
     "notAttributable": "Không thể quy về",
     "unattributableName": "{metric}: không thể quy về. {reason}",
     "chainShowsNone": "Chuỗi không ghi nhận khoản nào.",
-    "noneName": "{value}. Chuỗi không ghi nhận khoản nào."
+    "noneName": "{value}. Chuỗi không ghi nhận khoản nào.",
+    "entitySourceLabel": "Số liệu từ {source} · <date></date>",
+    "entitySourceName": "Số liệu từ {source}, {date}"
   },
   "cycleSummary": {
     "region": "Tóm tắt chu kỳ",
