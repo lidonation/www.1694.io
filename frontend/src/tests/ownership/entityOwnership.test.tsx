@@ -6,7 +6,11 @@ import {
   waitFor,
   within,
 } from '@testing-library/react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import {
+  focusManager,
+  QueryClient,
+  QueryClientProvider,
+} from '@tanstack/react-query';
 import { NextIntlClientProvider } from 'next-intl';
 import { useState, type ReactNode } from 'react';
 import { afterEach, expect, test, vi } from 'vitest';
@@ -331,4 +335,28 @@ test('anonymous pending band is neutral and claimed visitors have no band in the
   );
   expect(container.querySelector('[data-ownership-state]')).toBeNull();
   expect(tabs()).toHaveLength(2);
+});
+
+test('window focus keeps a settled manager answer instead of tearing down owner children', async () => {
+  reply(manager);
+  profile();
+  await screen.findByRole('form', { name: 'Owner form' });
+  const fetcher = vi.mocked(fetch);
+  const calls = fetcher.mock.calls.length;
+  await act(async () => {
+    focusManager.setFocused(false);
+    focusManager.setFocused(true);
+  });
+  expect(screen.getByRole('form', { name: 'Owner form' })).toBeVisible();
+  expect(fetcher).toHaveBeenCalledTimes(calls);
+  focusManager.setFocused(undefined);
+});
+test('signed-out visitors on a claimed profile skip the private read and never flash a band', () => {
+  auth.isAuthenticated = false;
+  reply({ state: 'not_signed_in', claimPending: false });
+  const { result } = renderHook(() => useEntityOwnership('kijani-labs', true), {
+    wrapper: Wrapper,
+  });
+  expect(result.current.state).toBe('hidden');
+  expect(fetch).not.toHaveBeenCalled();
 });

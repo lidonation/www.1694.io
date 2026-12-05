@@ -22,6 +22,8 @@ export function useEntityOwnership(
   const identity = isAuthenticated
     ? accountInfo?.stakeKeyBech32 || address
     : 'visitor';
+  const anonymousClaimed =
+    claimed && !isAuthenticated && !isAuthenticating && !sessionChange;
   const query = useQuery({
     queryKey: ['entity-me', slug, isAuthenticated, identity, generation],
     queryFn: async ({ signal }) => {
@@ -30,12 +32,17 @@ export function useEntityOwnership(
         endSession(generation);
       return answer;
     },
-    enabled: !isAuthenticating && !sessionChange && !!slug,
+    // A signed-out visitor on a claimed profile sees no band whatever the
+    // answer, so the private read is skipped.
+    enabled: !isAuthenticating && !sessionChange && !!slug && !anonymousClaimed,
     gcTime: 0,
     staleTime: 0,
     retry: false,
     refetchOnMount: 'always',
-    refetchOnWindowFocus: true,
+    // Identity and session changes re-key the query and Try again re-checks.
+    // A focus refetch would flip a settled answer to `checking` and unmount
+    // every EntityOwnerAccess child (see useGetOwnership).
+    refetchOnWindowFocus: false,
   });
   let state: EntityOwnershipState;
   const answer = query.data;
@@ -43,7 +50,13 @@ export function useEntityOwnership(
   let visitorState: EntityOwnershipState = 'visitor';
   if (claimed) visitorState = 'hidden';
   else if (answer?.claimPending) visitorState = 'pending';
-  if (isAuthenticating || sessionChange || query.isPending || query.isFetching)
+  if (anonymousClaimed) state = 'hidden';
+  else if (
+    isAuthenticating ||
+    sessionChange ||
+    query.isPending ||
+    query.isFetching
+  )
     state = 'checking';
   else if (query.isError || !answer) state = 'unavailable';
   else if (!isAuthenticated || answer.state === 'not_signed_in') {
