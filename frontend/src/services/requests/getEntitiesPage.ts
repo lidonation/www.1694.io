@@ -2,6 +2,7 @@ import { urls } from '@/constants/urls';
 import { entitiesResponse } from '@/lib/entitiesResponse';
 import {
   entityDirectoryQuery,
+  entityDirectoryPageSize,
   type EntityDirectoryState,
 } from '@/lib/entityDirectory';
 
@@ -25,7 +26,7 @@ export async function getEntitiesPage(
   const data = entitiesResponse.parse(await response.json());
   if (
     data.currentPage !== state.page ||
-    data.totalPages !== Math.ceil(data.totalItems / 24) ||
+    data.totalPages !== Math.ceil(data.totalItems / entityDirectoryPageSize) ||
     data.totalItems > data.totalEntities
   )
     throw new Error('Invalid entity pagination');

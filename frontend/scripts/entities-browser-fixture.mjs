@@ -8,6 +8,14 @@ const kinds = [
   'person',
 ];
 const source = { kind: 'on chain', readAt: '2026-12-02' };
+const statuses = ['unclaimed', 'claimed', 'claimed_wallet_linked'];
+const figures = [
+  { kind: 'not published' },
+  { kind: 'zero', amount: '0', source },
+  { kind: 'amount', amount: '1840000000000', source },
+  { kind: 'on group page', groups: ['intersect'] },
+  { kind: 'not attributable', reason: 'shared-between-entities' },
+];
 export function createEntitiesBrowserFixture() {
   let count = 512;
   let stale = false;
@@ -51,29 +59,12 @@ export function createEntitiesBrowserFixture() {
       slug: `sample-entity-${String(i + 1).padStart(3, '0')}`,
       name: `Sample entity ${String(i + 1).padStart(3, '0')}`,
       kind: kinds[i % kinds.length],
-      status:
-        i % 3 === 0
-          ? 'unclaimed'
-          : i % 3 === 1
-            ? 'claimed'
-            : 'claimed_wallet_linked',
+      status: statuses[i % statuses.length],
       logoAllowed: false,
       logo: null,
       governanceActionsCount: i % 13,
       offChainProposalsCount: i % 7,
-      awarded:
-        i % 5 === 0
-          ? { kind: 'not published' }
-          : i % 5 === 1
-            ? { kind: 'zero', amount: '0', source }
-            : i % 5 === 2
-              ? { kind: 'amount', amount: '1840000000000', source }
-              : i % 5 === 3
-                ? { kind: 'on group page', groups: ['intersect'] }
-                : {
-                    kind: 'not attributable',
-                    reason: 'shared-between-entities',
-                  },
+      awarded: figures[i % figures.length],
     }));
     const q = (url.searchParams.get('q') ?? '').toLowerCase();
     const kind = url.searchParams.get('kind');

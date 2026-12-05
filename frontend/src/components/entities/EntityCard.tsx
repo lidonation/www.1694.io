@@ -20,17 +20,19 @@ function CardFigure({ figure }: { figure: EntityCardFigure }) {
   return (
     <div className="gap-space-1 flex min-w-0 flex-col items-start">
       <p className="type-caption text-text-secondary">{t('card.awarded')}</p>
-      {figure.kind === 'awarded' ? (
+      {figure.kind === 'awarded' && (
         <p className="type-title-md">
           {ada(lovelaceAdaValue(figure.lovelace), 'list')}
         </p>
-      ) : figure.kind === 'not-attributable' ? (
+      )}
+      {figure.kind === 'not-attributable' && (
         <FigureStub
           metric={t('card.awarded')}
           state="not-attributable"
           reason={figure.reason}
         />
-      ) : (
+      )}
+      {figure.kind === 'not-published' && (
         <FigureStub
           metric={t('card.awarded')}
           state="not-published"

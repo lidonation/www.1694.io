@@ -18,13 +18,11 @@ type Props = {
 };
 async function directoryState(search: Props['searchParams']) {
   const params = new URLSearchParams();
-  for (const [key, values] of Object.entries(await search))
-    for (const value of Array.isArray(values)
-      ? values
-      : values === undefined
-        ? []
-        : [values])
+  for (const [key, values] of Object.entries(await search)) {
+    if (values === undefined) continue;
+    for (const value of Array.isArray(values) ? values : [values])
       params.append(key, value);
+  }
   return entityDirectoryLocation(params.toString());
 }
 export async function generateMetadata({ params, searchParams }: Props) {

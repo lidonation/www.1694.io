@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/LoadingPlaceholder';
 import {
   entityKinds,
+  entityDirectoryPageSize,
   entitySearchMaxLength,
   entityDirectoryQuery,
   type EntityDirectoryState,
@@ -99,6 +100,7 @@ export function EntityDirectory({
   const format = useFormatter();
   const locale = useLocale();
   const { resolvedTheme } = useTheme();
+  const logoTheme = resolvedTheme === 'dark' ? 'dark' : 'light';
   const active = Boolean(state.q || state.kind || state.profile);
   const reset = () =>
     onChange({ q: '', kind: undefined, profile: undefined, page: 1 });
@@ -193,7 +195,7 @@ export function EntityDirectory({
             {t('corrected', { keys: dropped.join(', ') })}
           </Alert>
         )}
-        {unavailable ? (
+        {unavailable && (
           <div role="alert">
             <StatePanel
               headingLevel={2}
@@ -203,10 +205,11 @@ export function EntityDirectory({
               {t('errorBody')}
             </StatePanel>
           </div>
-        ) : loading ? (
+        )}
+        {!unavailable && loading && (
           <LoadingPlaceholder label={t('loading')}>
             <div className={grid}>
-              {Array.from({ length: 24 }, (_, i) => (
+              {Array.from({ length: entityDirectoryPageSize }, (_, i) => (
                 <div
                   key={i}
                   className="gap-space-4 p-space-5 border-border-subtle rounded-medium flex flex-col border"
@@ -219,95 +222,92 @@ export function EntityDirectory({
               ))}
             </div>
           </LoadingPlaceholder>
-        ) : (
-          data && (
-            <>
-              <div className="gap-space-2 flex min-w-0 flex-col">
-                <p className="type-body-small text-text-secondary">
-                  {t('provenance', { date: read })}
-                </p>
-                <p className="type-body-small text-text-secondary">
-                  {t('disclaimer')}
-                </p>
-                {active && (
-                  <div>
-                    <Button variant="text" onClick={reset}>
-                      {t('reset')}
-                    </Button>
-                  </div>
-                )}
-              </div>
-              {(data.stale || failed) && (
-                <Alert kind="warning" title={t('staleTitle')}>
-                  {t('staleBody', { date: read })}
-                </Alert>
-              )}
-              {data.totalEntities === 0 ? (
-                <StatePanel
-                  headingLevel={2}
-                  title={t('emptyTitle')}
-                  actions={[
-                    {
-                      children: t('browseActions'),
-                      href: '/cardano-governance-actions',
-                    },
-                  ]}
-                >
-                  {t('emptyBody')}
-                </StatePanel>
-              ) : data.totalItems === 0 ? (
-                <StatePanel
-                  headingLevel={2}
-                  title={t('noMatchTitle')}
-                  actions={[{ children: t('clear'), onClick: reset }]}
-                >
-                  {state.q
-                    ? t('noMatchQuery', { query: state.q })
-                    : t('noMatchFilters')}
-                </StatePanel>
-              ) : (
-                <div className={grid} data-entity-grid>
-                  {data.data.map((row) => (
-                    <EntityCard
-                      key={row.slug}
-                      entity={{
-                        slug: row.slug,
-                        name: row.name,
-                        kind: row.kind,
-                        status:
-                          row.status === 'claimed_wallet_linked'
-                            ? 'wallet-linked'
-                            : row.status,
-                        logoUrl:
-                          row.logoAllowed && row.logo
-                            ? resolvedTheme === 'dark'
-                              ? row.logo.dark
-                              : row.logo.light
-                            : null,
-                      }}
-                      governanceActions={row.governanceActionsCount}
-                      proposals={row.offChainProposalsCount}
-                      figure={figureFor(row, (reason) =>
-                        t(`reasons.${reason}`),
-                      )}
-                    />
-                  ))}
+        )}
+        {!unavailable && !loading && data && (
+          <>
+            <div className="gap-space-2 flex min-w-0 flex-col">
+              <p className="type-body-small text-text-secondary">
+                {t('provenance', { date: read })}
+              </p>
+              <p className="type-body-small text-text-secondary">
+                {t('disclaimer')}
+              </p>
+              {active && (
+                <div>
+                  <Button variant="text" onClick={reset}>
+                    {t('reset')}
+                  </Button>
                 </div>
               )}
-              {data.totalPages > 1 && (
-                <Pagination
-                  page={state.page}
-                  pageCount={data.totalPages}
-                  pageSize={24}
-                  compactOnMobile
-                  onPageChange={(page) => onChange({ page })}
-                  getHref={(page) =>
-                    `/${locale}${entityDirectoryPath}?${entityDirectoryQuery({ ...state, page })}`
-                  }
-                />
-              )}
-            </>
-          )
+            </div>
+            {(data.stale || failed) && (
+              <Alert kind="warning" title={t('staleTitle')}>
+                {t('staleBody', { date: read })}
+              </Alert>
+            )}
+            {data.totalEntities === 0 && (
+              <StatePanel
+                headingLevel={2}
+                title={t('emptyTitle')}
+                actions={[
+                  {
+                    children: t('browseActions'),
+                    href: '/cardano-governance-actions',
+                  },
+                ]}
+              >
+                {t('emptyBody')}
+              </StatePanel>
+            )}
+            {data.totalEntities > 0 && data.totalItems === 0 && (
+              <StatePanel
+                headingLevel={2}
+                title={t('noMatchTitle')}
+                actions={[{ children: t('clear'), onClick: reset }]}
+              >
+                {state.q
+                  ? t('noMatchQuery', { query: state.q })
+                  : t('noMatchFilters')}
+              </StatePanel>
+            )}
+            {data.totalItems > 0 && (
+              <div className={grid} data-entity-grid>
+                {data.data.map((row) => (
+                  <EntityCard
+                    key={row.slug}
+                    entity={{
+                      slug: row.slug,
+                      name: row.name,
+                      kind: row.kind,
+                      status:
+                        row.status === 'claimed_wallet_linked'
+                          ? 'wallet-linked'
+                          : row.status,
+                      logoUrl:
+                        row.logoAllowed && row.logo
+                          ? row.logo[logoTheme]
+                          : null,
+                    }}
+                    governanceActions={row.governanceActionsCount}
+                    proposals={row.offChainProposalsCount}
+                    figure={figureFor(row, (reason) => t(`reasons.${reason}`))}
+                  />
+                ))}
+              </div>
+            )}
+            {data.totalPages > 1 && (
+              <Pagination
+                page={state.page}
+                pageCount={data.totalPages}
+                pageSize={entityDirectoryPageSize}
+                compactOnMobile
+                onPageChange={(page) => onChange({ page })}
+                getHref={(page) =>
+                  `/${locale}${entityDirectoryPath}?${entityDirectoryQuery({ ...state, page })}`
+                }
+              />
+            )}
+          </>
         )}
       </div>
     </DirectoryFrame>
