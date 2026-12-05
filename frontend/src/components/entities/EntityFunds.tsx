@@ -4,7 +4,10 @@ import { useId } from 'react';
 import { useTranslations } from 'next-intl';
 import { FigureBySource } from '@/components/budget/FigureBySource';
 import { FigureStub } from '@/components/budget/FigureStub';
-import type { StubEntity } from '@/components/budget/figures.types';
+import type {
+  FigureBySourceProps,
+  StubEntity,
+} from '@/components/budget/figures.types';
 import type { EntityFunds, EntityFundsFigure } from '@/lib/entityProfile';
 
 type Metric = 'awarded' | 'distributed' | 'returned';
@@ -31,24 +34,18 @@ function Figure({
     );
   const value = { kind: 'ada', lovelace: figure.amount } as const;
   const source = figure.source;
-  let chain;
-  if (source.kind === 'on chain')
-    chain = { id: 'chain', readAt: source.readAt, value };
-  else if (source.kind === 'reported')
-    chain = {
-      id: 'reported',
-      label: source.reports.map((report) => report.name).join(', '),
-      readAt: source.readAt,
-      value,
-    };
-  else
-    chain = {
-      id: 'entity',
-      label: entity.name,
-      from: 'entity' as const,
-      readAt: source.recordedOn,
-      value,
-    };
+  let chain: FigureBySourceProps['chain'] = {
+    id: 'chain',
+    readAt: source.kind === 'entity' ? source.recordedOn : source.readAt,
+    value,
+  };
+  let chainLabel: string | undefined;
+  if (source.kind === 'reported')
+    chainLabel = source.reports.map((report) => report.name).join(', ');
+  if (source.kind === 'entity') {
+    chain = { ...chain, from: 'entity' };
+    chainLabel = entity.name;
+  }
   return (
     <FigureBySource
       metric={metric}
@@ -57,6 +54,7 @@ function Figure({
       showSource
       explainZero={figure.kind === 'zero'}
       chain={chain}
+      chainLabel={chainLabel}
     />
   );
 }

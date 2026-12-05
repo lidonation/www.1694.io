@@ -23,8 +23,9 @@ export type FigureSource = {
 export type FigureBySourceProps = {
   metric: string;
   groupName: string;
-  /** The primary figure; its label defaults to "On chain". */
-  chain?: Omit<FigureSource, 'label'> & { label?: string };
+  chain?: Omit<FigureSource, 'label'>;
+  /** Name the primary figure's source in place of "On chain": a reporter, or the entity. */
+  chainLabel?: string;
   groupReports: boolean;
   reports?: readonly FigureSource[];
   arrangement?: 'below' | 'beside';

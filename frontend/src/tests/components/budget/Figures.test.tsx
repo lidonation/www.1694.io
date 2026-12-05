@@ -73,14 +73,16 @@ describe('source figures', () => {
           groupName=""
           groupReports={false}
           showSource
-          chain={{ ...chain, label: 'Intersect' }}
+          chain={chain}
+          chainLabel="Intersect"
         />
         <FigureBySource
           metric="Distributed"
           groupName=""
           groupReports={false}
           showSource
-          chain={{ ...chain, label: 'Kijani Labs', from: 'entity' }}
+          chain={{ ...chain, from: 'entity' }}
+          chainLabel="Kijani Labs"
         />
       </>,
     );

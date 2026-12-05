@@ -158,11 +158,12 @@ export function FigureBySource({
   showAgreement = false,
   explainZero = false,
   showSource,
+  chainLabel,
 }: FigureBySourceProps) {
   const t = useFigureTranslations();
   const locale = useLocale();
   const sources: FigureSource[] = [
-    ...(chain ? [{ ...chain, label: chain.label ?? t('onChain') }] : []),
+    ...(chain ? [{ ...chain, label: chainLabel ?? t('onChain') }] : []),
     ...(groupReports ? reports : []),
   ];
   const difference =
