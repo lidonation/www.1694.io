@@ -183,6 +183,11 @@ describe('entity ownership band (#511)', () => {
               : { statusCode: 200, body: answer },
           ),
         ).as('me');
+        // The manager's Edit details form reads its details (#515).
+        cy.intercept('GET', '**/entities/kijani-labs/details', {
+          published: [],
+          changes: [],
+        });
         cy.visit(`/en${entityRoot}/kijani-labs/edit`, {
           onBeforeLoad(win) {
             setThemePreference(win, theme);

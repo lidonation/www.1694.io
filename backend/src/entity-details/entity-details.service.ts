@@ -19,10 +19,12 @@ import {
   type DecideEntityDetail,
   type DetailChange,
   type DetailField,
+  type QueuedDetailChange,
   type EditEntityDetails,
 } from './entity-details.contract';
 
 const columns = `id::text,entity_id AS "entityId",field,old_value AS "oldValue",new_value AS "newValue",submitted_at AS "submittedAt",state,decided_at AS "decidedAt",reason`;
+const queued = `c.id::text,c.entity_id AS "entityId",c.field,c.old_value AS "oldValue",c.new_value AS "newValue",c.submitted_at AS "submittedAt",c.state,c.decided_at AS "decidedAt",c.reason`;
 @Injectable()
 export class EntityDetailsService {
   constructor(@InjectDataSource() private readonly db: DataSource) {}
@@ -146,8 +148,12 @@ export class EntityDetailsService {
 
   async queue(page: EntityPageQuery) {
     return this.db.transaction('REPEATABLE READ', async (m) => {
-      const rows = await m.query<DetailChange[]>(
-        `SELECT ${columns} FROM entity_detail_changes WHERE state='pending' ORDER BY submitted_at,id LIMIT $1 OFFSET $2`,
+      // The reviewer sees each profile by its current public name and canonical address.
+      const rows = await m.query<QueuedDetailChange[]>(
+        `SELECT ${queued}, e.slug AS "entitySlug", n.value #>> '{}' AS "entityName"
+        FROM entity_detail_changes c JOIN entities e ON e.id=c.entity_id
+        LEFT JOIN entity_details n ON n.entity_id=c.entity_id AND n.field='name'
+        WHERE c.state='pending' ORDER BY c.submitted_at,c.id LIMIT $1 OFFSET $2`,
         [page.pageSize, (page.page - 1) * page.pageSize],
       );
       const [{ total }] = await m.query<{ total: number }[]>(

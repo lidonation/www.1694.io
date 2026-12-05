@@ -8,7 +8,8 @@ import { entityPath, type EntityProfileTab } from '@/lib/entityRoutes';
 import { entityStatus, type EntityProfileResult } from '@/lib/entityProfile';
 import { getEntityProfile } from '@/services/requests/getEntityProfile';
 import { EntityProfile } from './EntityProfile';
-import { EntityOwnershipProvider } from './EntityOwnership';
+import { EntityEditDetails } from './EntityEditDetails';
+import { EntityOwnerAccess, EntityOwnershipProvider } from './EntityOwnership';
 import { EntityRecord } from './EntityRecord';
 import { EntityWallets } from './EntityWallets';
 
@@ -46,7 +47,7 @@ export function EntityProfileClient({
     if (result.status === 'moved')
       router.replace(`/${locale}${entityPath(result.slug, tab)}`);
   }, [result, router, locale, tab]);
-  let content = (
+  const profileView = (
     <EntityProfile
       slug={slug}
       result={result.status === 'moved' ? { status: 'failed' } : result}
@@ -57,11 +58,18 @@ export function EntityProfileClient({
       onRetry={() => query.refetch()}
     />
   );
-  if (result.status === 'found') {
-    if (tab === 'wallets') content = <EntityWallets profile={result.value} />;
-    else if (tab === 'record')
-      content = <EntityRecord profile={result.value} />;
-  }
+  let content = profileView;
+  if (result.status === 'found' && tab === 'wallets')
+    content = <EntityWallets profile={result.value} />;
+  if (result.status === 'found' && tab === 'record')
+    content = <EntityRecord profile={result.value} />;
+  // Only the manager gets the form; anyone else keeps the public profile here.
+  if (result.status === 'found' && tab === 'edit')
+    content = (
+      <EntityOwnerAccess fallback={profileView}>
+        <EntityEditDetails profile={result.value} />
+      </EntityOwnerAccess>
+    );
   return result.status === 'found' ? (
     <EntityOwnershipProvider
       key={result.value.slug}
