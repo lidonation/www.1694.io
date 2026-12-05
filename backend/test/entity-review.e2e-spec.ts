@@ -165,9 +165,23 @@ describe.skipIf(!databaseUrl)(
           if (session) call.set('Cookie', session);
           if (method !== 'get')
             call.send({ nonsense: 'not validated before authorization' });
-          await call.expect(404).expect('Cache-Control', 'no-store');
+          const denied = await call
+            .expect(404)
+            .expect('Cache-Control', 'no-store');
+          // Same body Nest sends for a route that does not exist.
+          expect(denied.body).toEqual({
+            message: `Cannot ${method.toUpperCase()} ${base}`,
+            error: 'Not Found',
+            statusCode: 404,
+          });
         }
       }
+      const unrouted = await http().get(`${base}/absent`).expect(404);
+      expect(unrouted.body).toEqual({
+        message: `Cannot GET ${base}/absent`,
+        error: 'Not Found',
+        statusCode: 404,
+      });
     });
     it('checks the live list, canonical spelling and network on each request without changing the JWT', async () => {
       const session = cookie(reviewer);
@@ -240,6 +254,7 @@ describe.skipIf(!databaseUrl)(
           reviewer_stake_address: string;
           reason: string;
           network: string;
+          details: unknown;
         }>
       >('SELECT * FROM entity_review_audit ORDER BY id');
       expect(audit).toHaveLength(4);
@@ -248,6 +263,21 @@ describe.skipIf(!databaseUrl)(
         reason: tie.basis,
         network: 'preview',
       });
+      // The reason is kept once, in its own column; details carry only the target.
+      expect(audit.map((row) => row.details)).toEqual([
+        { kind: 'action', actionRef: tie.actionRef },
+        { kind: 'action', actionRef: tie.actionRef },
+        {
+          kind: 'proposal',
+          proposalSource: proposal.proposalSource,
+          proposalId: proposal.proposalId,
+        },
+        {
+          kind: 'proposal',
+          proposalSource: proposal.proposalSource,
+          proposalId: proposal.proposalId,
+        },
+      ]);
       expect(audit[1].reason).toBe('Superseded evidence');
       const [record] = await db.query<
         Array<{ data: Array<{ author: string }> }>

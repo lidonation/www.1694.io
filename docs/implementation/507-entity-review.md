@@ -32,7 +32,8 @@ boundary between those two networks.
 
 The guard runs Passport's existing cookie/JWT strategy, then the live allow-list
 check. Missing, forged, expired, revoked or unlisted sessions all receive the
-same 404 before route input is validated. An approved entity claim adds no
+same 404 before route input is validated, with the body Nest's router sends for
+a path that has no route (`Cannot <METHOD> <path>`). An approved entity claim adds no
 reviewer permission. Review replies, including guard-denied replies, are
 `Cache-Control: no-store`. The application's existing CORS/Origin middleware still
 runs first: unsafe requests without an allowed Origin retain its 403, not a
@@ -79,7 +80,8 @@ successful decisions for an already-created/removed tie. No decision is recorded
 for a failed state change.
 
 Audit rows contain the canonical reviewer stake address, network, entity,
-decision, reason, target details, public Record id and timestamp. They are
+decision, reason, target details, public Record id and timestamp. The free-text
+basis is stored once, as `reason`; `details` names only the target. They are
 append-only, using the existing database trigger function. No public controller
 returns an audit row, evidence or reviewer identity. Public Record changes are
 fixed labels, added to the existing public allow-list; reviewer text is never
