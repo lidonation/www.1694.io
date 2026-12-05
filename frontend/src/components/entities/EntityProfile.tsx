@@ -23,10 +23,10 @@ import { governanceActionPath } from '@/lib/governanceActionRoute';
 import { proposalPath } from '@/lib/proposalDetail';
 import { entityDirectoryPath, entityPath } from '@/lib/entityRoutes';
 import {
-  entityLogoUrl,
+  entityLogo,
   entityProfilePreview,
   entityStatus,
-  isGroupEntity,
+  hasOwnFigures,
   type EntityProfile as Profile,
   type EntityProfileAction,
   type EntityProfileProposal,
@@ -436,6 +436,7 @@ function Head({ profile }: { profile: Profile }) {
   const status = entityStatus(profile);
   const name = profile.identity.name.value;
   const since = date(profile.identity.status.recordedOn);
+  const logo = entityLogo(profile);
   let line = t('statusLine.unclaimed', { name });
   const wallets = profile.linkedWallets.length;
   // Linked wallets are not published yet (#516): never say "0 wallets linked".
@@ -448,7 +449,7 @@ function Head({ profile }: { profile: Profile }) {
     });
   return (
     <header className="gap-space-4 flex min-w-0 items-start">
-      <EntityTile name={name} logoUrl={entityLogoUrl(profile)} />
+      <EntityTile name={name} logoUrl={logo?.light} darkLogoUrl={logo?.dark} />
       <div className="gap-space-2 flex min-w-0 flex-1 flex-col">
         <h1 className="type-title-xl wrap-anywhere" translate="no" lang="und">
           {name}
@@ -469,7 +470,6 @@ function Loaded({ profile }: { profile: Profile }) {
   const t = useProfileTranslations();
   const locale = useLocale();
   const date = useEntityDate();
-  const group = isGroupEntity(profile);
   const name = profile.identity.name.value;
   const stub = { slug: profile.slug, name, status: entityStatus(profile) };
   const base = `/${locale}${entityPath(profile.slug)}`;
@@ -495,15 +495,15 @@ function Loaded({ profile }: { profile: Profile }) {
         </div>
         <div className="gap-space-6 shell:col-start-1 shell:row-span-2 shell:row-start-1 shell:flex shell:flex-col contents min-w-0">
           <Actions profile={profile} />
-          {group || !profile.proposals || !profile.funds ? (
-            <GroupBlock name={name} />
-          ) : (
+          {hasOwnFigures(profile) ? (
             <>
               <Proposals profile={profile} page={profile.proposals} />
               <Section name="funds" title={t('funds.title')}>
                 <EntityFundsFigures funds={profile.funds} entity={stub} />
               </Section>
             </>
+          ) : (
+            <GroupBlock name={name} />
           )}
         </div>
         <div className="gap-space-6 shell:col-start-2 shell:row-start-2 shell:flex shell:flex-col contents min-w-0 self-start">

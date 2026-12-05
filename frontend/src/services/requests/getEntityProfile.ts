@@ -31,7 +31,11 @@ export async function getEntityProfile(
     const response = await read(`entities/${slug}`);
     if (response.status === 404) return { status: 'not-found' };
     if (!response.ok) return { status: 'failed' };
-    return entityProfileFromBody(await response.json());
+    const result = entityProfileFromBody(await response.json());
+    // An alias that names itself would redirect forever.
+    return result.status === 'moved' && result.slug === slug
+      ? { status: 'failed' }
+      : result;
   } catch {
     return { status: 'failed' };
   }

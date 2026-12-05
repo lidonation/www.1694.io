@@ -100,41 +100,46 @@ const linkedWallet = z.object({
   otherActions: z.number().int().nonnegative(),
 });
 
-export const entityProfileSchema = z.object({
-  id: z.string(),
-  slug: z.string().refine(isEntitySlug),
-  identity: z.object({
-    name: sourced(z.string().min(1)),
-    kind: sourced(z.enum(entityKinds)),
-    status: sourced(z.enum(['unclaimed', 'claimed', 'claimed_wallet_linked'])),
-    description: sourced(z.string()).nullable(),
-    logo: sourced(
-      z.object({ light: logoPath, dark: logoPath, permission: z.string() }),
-    ).nullable(),
-    links: z.array(
-      sourced(z.string().regex(/^https?:\/\/[^\s]+$/)).extend({
-        kind: z.enum(entityLinkKinds),
-      }),
-    ),
-  }),
-  governanceActions: page(entityActionSchema),
-  linkedWallets: z.array(linkedWallet),
-  alsoOn1694: z.object({
-    groups: z.array(z.object({ slug: z.string(), name: z.string() })),
-    dreps: z.array(z.object({ id: z.string(), network: z.string() })),
-  }),
-  readAt: day,
-  stale: z.boolean(),
-  proposals: page(entityProposalSchema).optional(),
-  funds: z
-    .object({
-      kind: z.literal('figures'),
-      awarded: figure,
-      distributed: z.union([figure, milestones]),
-      returned: figure,
-    })
-    .optional(),
-});
+export const entityProfileSchema = z
+  .object({
+    id: z.string(),
+    slug: z.string().refine(isEntitySlug),
+    identity: z.object({
+      name: sourced(z.string().min(1)),
+      kind: sourced(z.enum(entityKinds)),
+      status: sourced(
+        z.enum(['unclaimed', 'claimed', 'claimed_wallet_linked']),
+      ),
+      description: sourced(z.string()).nullable(),
+      logo: sourced(
+        z.object({ light: logoPath, dark: logoPath, permission: z.string() }),
+      ).nullable(),
+      links: z.array(
+        sourced(z.string().regex(/^https?:\/\/[^\s]+$/)).extend({
+          kind: z.enum(entityLinkKinds),
+        }),
+      ),
+    }),
+    governanceActions: page(entityActionSchema),
+    linkedWallets: z.array(linkedWallet),
+    alsoOn1694: z.object({
+      groups: z.array(z.object({ slug: z.string(), name: z.string() })),
+      dreps: z.array(z.object({ id: z.string(), network: z.string() })),
+    }),
+    readAt: day,
+    stale: z.boolean(),
+    proposals: page(entityProposalSchema).optional(),
+    funds: z
+      .object({
+        kind: z.literal('figures'),
+        awarded: figure,
+        distributed: z.union([figure, milestones]),
+        returned: figure,
+      })
+      .optional(),
+  })
+  // A group-entity has neither (#498); one without the other is outside the contract.
+  .refine((profile) => !profile.proposals === !profile.funds);
 
 export type EntityProfile = z.infer<typeof entityProfileSchema>;
 export type EntityProfileAction = z.infer<typeof entityActionSchema>;
@@ -168,14 +173,18 @@ export function entityStatus(profile: EntityProfile): EntityStatus {
   return status === 'claimed_wallet_linked' ? 'wallet-linked' : status;
 }
 
-/** A group-entity has no proposals and no figures of its own (#498). */
-export function isGroupEntity(profile: EntityProfile) {
-  return !profile.proposals || !profile.funds;
+/** Proposals and figures of its own; a group-entity has neither (#498). */
+export function hasOwnFigures(
+  profile: EntityProfile,
+): profile is EntityProfile &
+  Required<Pick<EntityProfile, 'proposals' | 'funds'>> {
+  return Boolean(profile.proposals && profile.funds);
 }
 
-/** A logo is published only with its permission (spec 17 section 6.1). */
-export function entityLogoUrl(profile: EntityProfile) {
-  return profile.identity.logo?.value.light ?? null;
+/** A logo is published only with its permission (spec 17 section 6.1), in both themes. */
+export function entityLogo(profile: EntityProfile) {
+  const logo = profile.identity.logo?.value;
+  return logo ? { light: logo.light, dark: logo.dark } : null;
 }
 
 export const entityProfilePreview = 3;

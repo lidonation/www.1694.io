@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import kijani from '../../../cypress/fixtures/entity-profile.json';
 import {
-  entityLogoUrl,
+  entityLogo,
   entityProfileFromBody,
   entityStatus,
-  isGroupEntity,
+  hasOwnFigures,
   type EntityProfile,
 } from '@/lib/entityProfile';
 import {
@@ -12,6 +12,11 @@ import {
   getEntityProfile,
   getEntitySlugs,
 } from '@/services/requests/getEntityProfile';
+
+vi.mock('@/constants/urls', async (original) => ({
+  ...(await original<typeof import('@/constants/urls')>()),
+  urls: { baseServerUrl: 'https://api.test' },
+}));
 
 const fetchMock = vi.fn();
 afterEach(() => {
@@ -67,10 +72,16 @@ describe('entity profile contract', () => {
         },
       }),
     ).toBe('wallet-linked');
-    expect(isGroupEntity(profile)).toBe(false);
-    const { proposals: _p, funds: _f, ...group } = profile;
-    expect(isGroupEntity(group)).toBe(true);
-    expect(entityLogoUrl(profile)).toBeNull();
+    expect(hasOwnFigures(profile)).toBe(true);
+    const { proposals, funds, ...group } = profile;
+    expect(hasOwnFigures(group)).toBe(false);
+    // One without the other is outside the contract, not a group-entity.
+    expect(entityProfileFromBody({ ...group, proposals }).status).toBe(
+      'failed',
+    );
+    expect(entityProfileFromBody({ ...group, funds }).status).toBe('failed');
+    expect(entityProfileFromBody(group).status).toBe('found');
+    expect(entityLogo(profile)).toBeNull();
     const logo = {
       light: '/images/funding-groups/intersect.svg',
       dark: '/images/funding-groups/intersect-dark.svg',
@@ -83,9 +94,10 @@ describe('entity profile contract', () => {
         logo: { ...kijani.identity.name, value: logo },
       },
     });
-    expect(withLogo.status === 'found' && entityLogoUrl(withLogo.value)).toBe(
-      logo.light,
-    );
+    expect(withLogo.status === 'found' && entityLogo(withLogo.value)).toEqual({
+      light: logo.light,
+      dark: logo.dark,
+    });
     expect(
       entityProfileFromBody({
         ...kijani,
@@ -115,6 +127,18 @@ describe('getEntityProfile', () => {
     expect(await getEntityProfile('kijani-labs')).toEqual({ status: 'failed' });
     expect(await getEntityProfile('Bad Slug')).toEqual({ status: 'not-found' });
     expect(fetchMock).toHaveBeenCalledTimes(4);
+    // An alias naming itself would redirect forever: it is a failed read.
+    fetchMock.mockResolvedValueOnce(
+      answer(200, { slug: 'kijani-labs', redirected: true }),
+    );
+    expect(await getEntityProfile('kijani-labs')).toEqual({ status: 'failed' });
+    fetchMock.mockResolvedValueOnce(
+      answer(200, { slug: 'kijani-labs', redirected: true }),
+    );
+    expect(await getEntityProfile('old-kijani')).toEqual({
+      status: 'moved',
+      slug: 'kijani-labs',
+    });
   });
 
   test('reads every page of a list, and fails on a bad page', async () => {
