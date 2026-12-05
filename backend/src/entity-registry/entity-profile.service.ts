@@ -8,6 +8,7 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource, type EntityManager } from 'typeorm';
 import { z } from 'zod';
 import { EntityFundsService } from './entity-funds.service';
+import { readPublicLinks } from '../entity-wallet-links/entity-wallet-links.public';
 import { entityNetwork } from './entity-network';
 import { publicEntityLogoSchema } from './entity-registry.schema';
 import { actionFreshness } from '../governance-actions/governance-action-freshness';
@@ -278,7 +279,7 @@ export class EntityProfileService {
         governanceActions,
         ...(proposals ? { proposals } : {}),
         ...(funds?.kind === 'figures' ? { funds } : {}),
-        linkedWallets: [],
+        linkedWallets: await readPublicLinks(m, e.id, this.network()),
         alsoOn1694: { groups, dreps },
         readAt: new Date(
           Math.min(...dates.map((d) => new Date(d).getTime())),

@@ -1052,3 +1052,18 @@ Run `pnpm test:entity-dispute-browser` after building with
 loopback listeners and covers phone/desktop, both themes, anonymous sending,
 unchanged profile content, errors, keyboard/focus and axe. See
 [the consumer contract](../docs/implementation/513-entity-dispute.md).
+
+### MBOs & Groups directory
+
+After `pnpm build`, run `CYPRESS_BROWSER=chrome pnpm test:mbo-directory` for the
+production Groups journey, clear/reset focus, 375/767/768/1536 column checks and
+long German wrapping in both themes. The runner owns loopback ports 19478/19479
+and uses a test-only catalogue, never a production database. The separate
+`pnpm test:mbo-routes` runner retains the route-foundation checks.
+
+The directory consumes the counted public API response (legacy arrays remain
+accepted during rollout), keeps filters in the URL and retains the unfiltered
+inventory locally for instant filtering. Cards reuse the process identity and
+cycle summary figure components. New directory chrome has draft translations in all six catalogs; full
+translation and community review belong to #536. Curated source prose
+is explicitly marked English. No design-only recipient is production seed data.

@@ -1,3 +1,4 @@
+import { createMboDirectoryFixture } from "../frontend/scripts/mbo-directory-fixture.mjs";
 import { createEntitiesBrowserFixture } from "../frontend/scripts/entities-browser-fixture.mjs";
 import { createPulseBrowserFixture } from "../frontend/scripts/pulse-browser-fixture.mjs";
 import { createServer } from "node:http";
@@ -105,8 +106,10 @@ export async function startArchiveFixture(origin) {
   let proposalFrame = false;
   const pulse = createPulseBrowserFixture();
   const entities = createEntitiesBrowserFixture();
+  const mboDirectory = createMboDirectoryFixture();
   const server = createServer(async (request, response) => {
     const path = new URL(request.url, url);
+    if (await mboDirectory(request, response, path)) return;
     if (await entities(request, response, path)) return;
     if (
       path.pathname === "/__pulse" ||

@@ -37,8 +37,9 @@ export const ENTITY_PROPOSALS_SQL = `WITH tied AS MATERIALIZED (
   COALESCE((SELECT jsonb_agg(jsonb_build_object('matches',matches) ORDER BY recorded_on DESC,proposal_source,proposal_id) FROM resolved),'[]'::jsonb) AS data`;
 
 export const ENTITY_RECORD_SQL = `WITH visible AS MATERIALIZED (
-  SELECT id,recorded_at,change,author FROM entity_records
+  SELECT id,recorded_at,change,author,reason FROM entity_records
   WHERE entity_id=$1 AND change=ANY($2::text[])
 ) SELECT (SELECT count(*)::text FROM visible) AS total,
-  COALESCE((SELECT jsonb_agg(jsonb_build_object('id',id::text,'recordedAt',recorded_at,'change',change,'author',author) ORDER BY recorded_at DESC,id DESC)
+  COALESCE((SELECT jsonb_agg(jsonb_build_object('id',id::text,'recordedAt',recorded_at,'change',change,'author',author)
+    || CASE WHEN reason IS NULL THEN '{}'::jsonb ELSE jsonb_build_object('reason',reason) END ORDER BY recorded_at DESC,id DESC)
     FROM (SELECT * FROM visible ORDER BY recorded_at DESC,id DESC LIMIT $3 OFFSET $4) page),'[]'::jsonb) AS data`;

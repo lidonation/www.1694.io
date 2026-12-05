@@ -3787,7 +3787,11 @@
       "actionTied": "Đã liên kết hành động quản trị",
       "actionUntied": "Đã gỡ liên kết hành động quản trị",
       "proposalTied": "Đã liên kết đề xuất",
-      "proposalUntied": "Đã gỡ liên kết đề xuất"
+      "proposalUntied": "Đã gỡ liên kết đề xuất",
+      "walletLinked": "Đã liên kết ví bằng tin nhắn đã ký",
+      "walletLinkedOffline": "Đã liên kết ví bằng tin nhắn đã ký, ký ngoại tuyến",
+      "walletWithdrawn": "Đã rút liên kết ví",
+      "walletRevoked": "Đã thu hồi liên kết ví"
     }
   },
   "mboRoutes": {
@@ -3821,6 +3825,47 @@
     "cycle": "Chu kỳ",
     "defaultCycle": "Chu kỳ mặc định",
     "unknownCycle": "Không nhận ra chu kỳ này. Hãy chọn chu kỳ khác."
+  },
+  "mboDirectory": {
+    "lead": "Khám phá các nhóm nhận tài trợ và các tổ chức quản lý tài trợ.",
+    "results": "Kết quả",
+    "searchFilter": "Tên: “{query}”",
+    "activeFilters": "Bộ lọc đang dùng: {filters}",
+    "noFilters": "Mọi loại · Mọi vai trò",
+    "fundingRole": "Vai trò tài trợ: {role}",
+    "recipient": "Bên nhận",
+    "administrator": "Bên quản lý",
+    "both": "Bên nhận và bên quản lý",
+    "none": "Không có vai trò tài trợ",
+    "unverified": "Vai trò chưa được xác minh",
+    "projectOf": "Dự án của: {name}",
+    "relatedProject": "Dự án liên quan: {name}",
+    "sources": "Nguồn của {name}",
+    "identity": "Danh tính",
+    "relationship": "Mối quan hệ",
+    "evidenceUnavailable": "Không có thông tin chi tiết về nguồn.",
+    "ownFunding": "Tài trợ cho dự án riêng",
+    "bothSummary": "Tài trợ cho dự án riêng và nguồn vốn được quản lý là các chỉ số riêng biệt. Mở hồ sơ nhóm để xem nguồn của từng chỉ số.",
+    "ownUnavailable": "Chưa tải hồ sơ tài trợ đã xác minh cho dự án riêng.",
+    "notApplicable": "Không áp dụng",
+    "perProposal": "Theo từng đề xuất",
+    "lumpSum": "Trọn gói",
+    "currentUnavailable": "Chu kỳ hiện tại không khả dụng",
+    "current": "Hiện tại",
+    "historical": "Lịch sử",
+    "awarded": "Đã cấp",
+    "paid": "Đã trả cho nhà cung cấp",
+    "received": "Khoản trọn gói đã nhận",
+    "distributed": "Đã phân phối cho bên nhận",
+    "submissions": "Hồ sơ nộp",
+    "requested": "Đã yêu cầu",
+    "fundingFigures": "Số liệu tài trợ",
+    "states": {
+      "not-started": "Chưa bắt đầu",
+      "open": "Đang mở",
+      "closed": "Đã đóng",
+      "ongoing": "Đang diễn ra"
+    }
   },
   "entityDispute": {
     "title": "Gửi phản đối",

@@ -86,7 +86,7 @@ function reportedValue(
     : { kind: 'quote', text: String(value) };
 }
 
-function SummaryFigure({
+export function SummaryFigure({
   figure,
   metric,
   comparison,
@@ -94,9 +94,11 @@ function SummaryFigure({
   groupName,
   groupReports = false,
   entity,
+  showSource,
 }: {
   figure: CycleFigure<string | number>;
   metric: string;
+  showSource?: boolean;
   comparison?: Comparison;
   groupReports?: boolean;
   entity?: StubEntity;
@@ -160,6 +162,8 @@ function SummaryFigure({
       }
       reports={measured ? reports : [primary, ...reports]}
       showAgreement
+      showSource={showSource}
+      chainLabel={showSource ? primary.label : undefined}
     />
   );
 }

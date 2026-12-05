@@ -1,17 +1,24 @@
 import { z } from 'zod';
+import { urls } from '@/constants/urls';
 import { actionStatuses, actionTypes } from '@/lib/governanceActionParams';
 import { entityKinds } from '@/lib/entityDirectory';
 import { isEntitySlug } from '@/lib/entityRoutes';
 import { instant } from '@/lib/valueFormatters';
-import type { EntityStatus } from '@/components/entities/entity.types';
+import type {
+  EntityStatus,
+  LinkedWalletProps,
+} from '@/components/entities/entity.types';
+import { governanceActionPath } from '@/lib/governanceActionRoute';
 
 // The contract of GET /entities/:slug (#498) and its paged lists. Anything
 // outside it fails the read rather than rendering a guessed detail.
 const day = z.string().refine((value) => instant(value) !== null);
-// The catalogue serves permitted logos from its own image folder (#496).
+// Curated assets stay on the frontend; approved uploads are served by the API.
 const logoPath = z
   .string()
-  .regex(/^\/images\/funding-groups\/[a-z0-9-]+\.(?:png|svg|webp)$/);
+  .regex(
+    /^\/(?:images\/funding-groups\/[a-z0-9-]+\.(?:png|svg|webp)|entity-logos\/[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})$/,
+  );
 const lovelace = z.string().regex(/^\d+$/);
 const sourced = <T extends z.ZodType>(value: T) =>
   z.object({
@@ -92,13 +99,28 @@ const milestones = z.object({
   total: z.number().int().positive(),
 });
 
-const linkedWallet = z.object({
-  stakeAddress: z.string().min(1),
-  action: z.object({ title: z.string(), href: z.string() }),
-  method: z.enum(['signed-message', 'transaction']),
-  provedAt: day,
-  otherActions: z.number().int().nonnegative(),
-});
+// A link in force from the wallet-link API (#516), shaped for the LinkedWallet row.
+const linkedWallet = z
+  .object({
+    stakeAddress: z.string().min(1),
+    action: z.object({
+      id: z.string().regex(/^gov_action1[a-z0-9]+$/),
+      title: z.string().nullable(),
+    }),
+    method: z.enum(['signed_message', 'signed_message_offline']),
+    provedAt: day,
+    sharedWithActions: z.number().int().nonnegative(),
+  })
+  .transform((wallet): LinkedWalletProps => ({
+    stakeAddress: wallet.stakeAddress,
+    action: {
+      title: wallet.action.title ?? wallet.action.id,
+      href: `${governanceActionPath}/${encodeURIComponent(wallet.action.id)}`,
+    },
+    method: 'signed-message',
+    provedAt: wallet.provedAt,
+    otherActions: wallet.sharedWithActions,
+  }));
 
 export const entityProfileSchema = z
   .object({
@@ -184,7 +206,12 @@ export function hasOwnFigures(
 /** A logo is published only with its permission (spec 17 section 6.1), in both themes. */
 export function entityLogo(profile: EntityProfile) {
   const logo = profile.identity.logo?.value;
-  return logo ? { light: logo.light, dark: logo.dark } : null;
+  if (!logo) return null;
+  const resolve = (path: string) =>
+    path.startsWith('/entity-logos/')
+      ? `${urls.baseServerUrl.replace(/\/$/, '')}${path}`
+      : path;
+  return { light: resolve(logo.light), dark: resolve(logo.dark) };
 }
 
 export const entityProfilePreview = 3;

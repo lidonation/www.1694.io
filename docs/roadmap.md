@@ -2,6 +2,10 @@
 
 - **Entity dispute form (#513, pending declined-claim integration)**: Anonymous form and reference receipt, validation/recovery, rate-limit retry timing and unchanged public profile. The preselected-subject address is available; #511's actual entry remains pending. No claim attachment is assumed or submitted. No deployment. See [consumer contract](implementation/513-entity-dispute.md).
 
+- **MBOs & Groups directory (#529)**: Counted API consumer, independent labelled URL-backed filters, settled announcements, shared sourced group cards and one/two-column layout implemented for review. PRAGMA has no financial figure; current and historical cycles remain distinct. Recovery expansion (#530), detail pages, translation/community review (#536) and complete native acceptance (#537) remain separate. No deployment. See [directory contract](plans/529-groups-directory.md).
+
+- **Treasury donor-line API (#540)**: Server-grouped wallets, current live names, proof dates and eligibility explanations implemented for review; reader-independent public response. The table and CSV keep `payingAddresses` for one release; donor-line UI remains #541. No deployment. See [response contract](implementation/540-treasury-donor-wallets.md).
+
 - **Donor naming API (#539)**: Cookie-authenticated choices and My donations, exact English challenges, shared purpose/session-bound CIP-8 checks, atomic multi-donation naming/replacement and holder-only removal implemented for review. The common challenge extension needed by #516 is built here. Public donor lines and UI remain #540–#545; no deployment. See [API contract](implementation/539-donor-naming-api.md).
 
 - **Entity reviewer foundation (#507)**: Deployment-owned reviewer lists, canonical cookie-session guard, action/proposal tie routes and atomic public Record/private audit writes implemented for review. Preview/preprod remain denied until test reviewers are configured. Queue-specific decisions remain with their producer tickets. No deployment. See [review contract](implementation/507-entity-review.md).

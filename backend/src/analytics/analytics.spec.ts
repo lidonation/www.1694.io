@@ -1,4 +1,6 @@
 import 'reflect-metadata';
+import { bech32 } from 'bech32';
+import { treasuryDonationSchema } from './analytics.schemas';
 import { randomUUID } from 'node:crypto';
 import {
   afterAll,
@@ -31,6 +33,13 @@ import { AnalyticsService } from './analytics.service';
 import { DRepAnalyticsService } from './drep-analytics.service';
 import { DelegationAnalyticsService } from './delegation-analytics.service';
 
+const stakeAddress = (script = false, byte = 1) =>
+  bech32.encode(
+    'stake',
+    bech32.toWords(
+      Buffer.from([script ? 0xf1 : 0xe1, ...Array<number>(28).fill(byte)]),
+    ),
+  );
 const url = process.env.QUOTA_TEST_DB_URL;
 describe.skipIf(!url)('Treasury analytics PostgreSQL and HTTP', () => {
   const schema = `analytics_${randomUUID().replaceAll('-', '')}`;
@@ -52,7 +61,14 @@ describe.skipIf(!url)('Treasury analytics PostgreSQL and HTTP', () => {
     await runner.connect();
     await runner.query(`CREATE SCHEMA ${schema}; SET search_path TO ${schema}`);
     await new AddTreasuryHistory1796218000000().up(runner);
-    await runner.query(`CREATE TABLE cardano_sync_completion (scope text PRIMARY KEY,epoch int,finished_at timestamptz);
+    await runner.query(`CREATE TABLE drep (id int PRIMARY KEY,"deletedAt" timestamptz);
+      CREATE TABLE signature (id serial PRIMARY KEY,"drepId" int,"stakeKey" text,drep_bech32 text,"voterId" text);
+      CREATE TABLE dreps (drep_id text PRIMARY KEY,metadata jsonb);
+      CREATE TABLE entities (id text PRIMARY KEY,slug text,approved_claim_count int);
+      CREATE TABLE entity_details (entity_id text,field text,value jsonb);
+      CREATE TABLE donation_donor_names (network text,epoch int,reference text,stake_address text,
+        drep_profile_id int,entity_id text,method text,proved_at timestamptz,removed_at timestamptz);
+      CREATE TABLE cardano_sync_completion (scope text PRIMARY KEY,epoch int,finished_at timestamptz);
       CREATE TABLE proposals (
       id text PRIMARY KEY, tx_hash text, cert_index int, governance_type text,
       submission_epoch int, enacted_epoch int, ratified_epoch int, dropped_epoch int,
@@ -90,7 +106,7 @@ describe.skipIf(!url)('Treasury analytics PostgreSQL and HTTP', () => {
     chain.getLatestEpoch.mockClear();
     chain.getLatestEpoch.mockResolvedValue({ epoch: 615 });
     config.set('CARDANO_NETWORK', 'mainnet');
-    await runner.query(`TRUNCATE treasury_epochs, treasury_movements, treasury_history_sync,
+    await runner.query(`TRUNCATE donation_donor_names,drep,signature,dreps,entities,entity_details,treasury_epochs, treasury_movements, treasury_history_sync,
       proposals, proposal_withdrawals, funding_groups, funding_cycle_actions,cardano_sync_completion CASCADE;
       INSERT INTO cardano_sync_completion VALUES ('proposals-sync:all',615,'2026-12-02T10:06:00Z');
       INSERT INTO treasury_epochs (network,epoch,treasury,reserves,fees,deposits_stake,deposits_drep,deposits_proposal,
@@ -163,6 +179,146 @@ describe.skipIf(!url)('Treasury analytics PostgreSQL and HTTP', () => {
   const get = (query = '?from=612&to=614') =>
     request(app.getHttpServer() as Server).get('/analytics/treasury' + query);
 
+  it('540 R1/R4/R6 groups wallets in input order and explains script/unstaked/deposit cases', async () => {
+    const key = stakeAddress(),
+      script = stakeAddress(true);
+    const addresses = [
+      { address: 'first', stake_address: key },
+      { address: 'script', stake_address: script },
+      { address: 'second', stake_address: key },
+      { address: 'enterprise-a', stake_address: null },
+      { address: 'enterprise-b', stake_address: null },
+    ];
+    await runner.query(
+      `UPDATE treasury_movements SET paying_addresses=$1 WHERE reference='tx'`,
+      [JSON.stringify(addresses)],
+    );
+    const r = (await get().expect(200)).body as TreasuryAnalytics;
+    expect(r.donations.data.rows[0]).not.toHaveProperty('donorName');
+    expect(r.donations.data.rows[0].payingAddresses).toEqual(addresses);
+    expect(r.donations.data.rows[0].wallets).toEqual([
+      {
+        address: 'first',
+        additionalAddressCount: 1,
+        stakeAddress: key,
+        name: null,
+        cannotCarryName: null,
+      },
+      {
+        address: 'script',
+        additionalAddressCount: 0,
+        stakeAddress: script,
+        name: null,
+        cannotCarryName: 'script',
+      },
+      {
+        address: 'enterprise-a',
+        additionalAddressCount: 0,
+        stakeAddress: null,
+        name: null,
+        cannotCarryName: 'no_stake_key',
+      },
+      {
+        address: 'enterprise-b',
+        additionalAddressCount: 0,
+        stakeAddress: null,
+        name: null,
+        cannotCarryName: 'no_stake_key',
+      },
+    ]);
+    expect(r.donations.data.rows[1].wallets).toEqual([]);
+    for (const row of r.donations.data.rows)
+      expect(treasuryDonationSchema.safeParse(row).success).toBe(true);
+  });
+
+  it('540 R2/R3/R5 serves only live current names and links, independently of the reader', async () => {
+    const key = stakeAddress(),
+      other = stakeAddress(false, 2);
+    await runner.query(
+      `UPDATE treasury_movements SET paying_addresses=$1 WHERE reference='tx'`,
+      [
+        JSON.stringify([
+          { address: 'first', stake_address: key },
+          { address: 'other', stake_address: other },
+        ]),
+      ],
+    );
+    await runner.query('INSERT INTO drep VALUES(1,NULL)');
+    await runner.query(
+      `INSERT INTO signature ("drepId","stakeKey",drep_bech32,"voterId") VALUES(1,$1,'drep1current','voter');`,
+      [key],
+    );
+    await runner.query(`INSERT INTO dreps VALUES('drep1current','{"json_metadata":{"body":{"givenName":"Current DRep"}}}');
+      INSERT INTO entities VALUES('ent_one','current-entity',1);
+      INSERT INTO entity_details VALUES('ent_one','name','"Current entity"');`);
+    const now = new Date('2026-12-05T12:00:00Z');
+    // Freeze Date as well as Date.now without faking the database/network timers.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(now);
+    try {
+      await runner.query(
+        `INSERT INTO donation_donor_names VALUES
+        ('mainnet',613,'tx',$1,1,NULL,'signed_message','2025-12-05T12:00:00Z',NULL),
+        ('mainnet',613,'tx',$2,NULL,'ent_one','signed_message_offline','2025-12-04T12:00:00Z',NULL),
+        ('preview',613,'tx',$1,NULL,'ent_one','signed_message','2025-01-01',NULL),
+        ('mainnet',612,'tx',$1,NULL,'ent_one','signed_message','2025-01-01',NULL),
+        ('mainnet',613,'tx',$1,NULL,'ent_one','signed_message','2025-01-01',now());`,
+        [key, other],
+      );
+      const publicResponse = await get().expect(200);
+      const r = publicResponse.body as TreasuryAnalytics;
+      expect(publicResponse.headers['cache-control']).toBe(
+        'public, max-age=60',
+      );
+      expect(r.donations.data.rows[0].wallets.map((w) => w.name)).toEqual([
+        {
+          text: 'Current DRep',
+          kind: 'drep',
+          href: '/dreps/drep1current',
+          method: 'signed_message',
+          provedAt: '2025-12-05T12:00:00.000Z',
+          lastConfirmed: false,
+        },
+        {
+          text: 'Current entity',
+          kind: 'entity',
+          href: '/cardano-treasury-funded-entities/current-entity',
+          method: 'signed_message_offline',
+          provedAt: '2025-12-04T12:00:00.000Z',
+          lastConfirmed: true,
+        },
+      ]);
+      expect(
+        (
+          await get()
+            .set('Cookie', 'session=reader')
+            .set('Authorization', 'Bearer reader')
+            .expect(200)
+        ).body,
+      ).toEqual(r);
+      await runner.query(`UPDATE dreps SET metadata='{"json_metadata":{"body":{"givenName":{"@value":"Renamed DRep"}}}}';
+        UPDATE entity_details SET value='"Renamed entity"'; UPDATE entities SET slug='renamed-entity';`);
+      const updated = (await get().expect(200)).body as TreasuryAnalytics;
+      expect(updated.donations.data.rows[0].wallets[0].name.text).toBe(
+        'Renamed DRep',
+      );
+      expect(updated.donations.data.rows[0].wallets[1].name).toMatchObject({
+        text: 'Renamed entity',
+        href: '/cardano-treasury-funded-entities/renamed-entity',
+      });
+      await runner.query(
+        `UPDATE donation_donor_names SET removed_at=now() WHERE network='mainnet'`,
+      );
+      const removed = (await get().expect(200)).body as TreasuryAnalytics;
+      expect(removed.donations.data.rows[0].wallets.map((w) => w.name)).toEqual(
+        [null, null],
+      );
+    } finally {
+      vi.useRealTimers();
+      vi.restoreAllMocks();
+    }
+  });
+
   it('R1/R2/R3/R4/R5/R6 serves exact amounts, evidence, coverage and reconciled group/limit totals', async () => {
     const r = (await get().expect(200)).body as TreasuryAnalytics;
     expect(r.pots.status).toBe('complete');
@@ -179,13 +335,11 @@ describe.skipIf(!url)('Treasury analytics PostgreSQL and HTTP', () => {
       transaction: 'd'.repeat(64),
       amount: '7',
       kind: 'donation',
-      donorName: null,
     });
     expect(r.donations.data.rows[0].payingAddresses).toHaveLength(2);
     expect(r.donations.data.rows[1]).toMatchObject({
       kind: 'deposit_not_returned',
       depositKind: 'proposal_deposit',
-      donorName: null,
     });
     expect(r.out.data[1]).toMatchObject({
       paid: '100',

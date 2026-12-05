@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import kijani from '../../../cypress/fixtures/entity-profile.json';
+import { urls } from '@/constants/urls';
 import {
   entityLogo,
   entityProfileFromBody,
@@ -57,6 +58,55 @@ describe('entity profile contract', () => {
     ).toEqual({ status: 'failed' });
   });
 
+  test.each(['https://api.test/v1/', '/api', ''])(
+    'reads approved uploaded logos and resolves them against API base %s',
+    (base) => {
+      const previous = urls.baseServerUrl;
+      urls.baseServerUrl = base;
+      try {
+        const path = '/entity-logos/89a9e3b2-e031-4d18-bcb8-c530008f6ae4';
+        const result = entityProfileFromBody({
+          ...kijani,
+          identity: {
+            ...kijani.identity,
+            logo: {
+              ...kijani.identity.name,
+              source: 'entity',
+              value: { light: path, dark: path, permission: 'Consented logo' },
+            },
+          },
+        });
+        expect(result.status).toBe('found');
+        expect(result.status === 'found' && entityLogo(result.value)).toEqual({
+          light: `${base.replace(/\/$/, '')}${path}`,
+          dark: `${base.replace(/\/$/, '')}${path}`,
+        });
+      } finally {
+        urls.baseServerUrl = previous;
+      }
+    },
+  );
+
+  test.each([
+    '/entity-logos/not-a-uuid',
+    '/entity-logos/89a9e3b2-e031-4d18-bcb8-c530008f6ae4/extra',
+    '//evil.example/logo.png',
+    '/entity-logos/../private',
+  ])('refuses an unsafe uploaded logo path %s', (path) => {
+    expect(
+      entityProfileFromBody({
+        ...kijani,
+        identity: {
+          ...kijani.identity,
+          logo: {
+            ...kijani.identity.name,
+            value: { light: path, dark: path, permission: 'Logo' },
+          },
+        },
+      }).status,
+    ).toBe('failed');
+  });
+
   test('derives the status, the group-entity case and a permitted logo', () => {
     const profile = kijani as EntityProfile;
     expect(entityStatus(profile)).toBe('unclaimed');
@@ -110,6 +160,43 @@ describe('entity profile contract', () => {
         },
       }).status,
     ).toBe('failed');
+  });
+});
+
+describe('linked wallets from the wallet-link API (#516)', () => {
+  const id = `gov_action1${'q'.repeat(59)}`;
+  const wallet = {
+    id: '6f4f8a0e-3b0a-4d6e-9f7a-1c2b3d4e5f60',
+    stakeAddress: 'stake1uxmsp56yqhm2eqg0fk3e6ud3cfxr57nj98ysfqqyqlycnzcc5xe6',
+    action: { ref: `${'a'.repeat(64)}#0`, id, title: null },
+    method: 'signed_message_offline',
+    state: 'last_confirmed',
+    provedAt: '2025-11-20T10:00:00.000Z',
+    sharedWithActions: 66,
+  };
+  test('maps a link in force onto the public row, naming an untitled action by its id', () => {
+    const found = entityProfileFromBody({ ...kijani, linkedWallets: [wallet] });
+    expect(found.status).toBe('found');
+    if (found.status !== 'found') return;
+    expect(found.value.linkedWallets).toEqual([
+      {
+        stakeAddress: wallet.stakeAddress,
+        action: { title: id, href: `/cardano-governance-actions/${id}` },
+        method: 'signed-message',
+        provedAt: wallet.provedAt,
+        otherActions: 66,
+      },
+    ]);
+  });
+  test('a link it cannot read fails the profile instead of guessing', () => {
+    for (const bad of [
+      { ...wallet, method: 'transaction' },
+      { ...wallet, sharedWithActions: -1 },
+      { ...wallet, action: { ...wallet.action, id: 'javascript:alert(1)' } },
+    ])
+      expect(
+        entityProfileFromBody({ ...kijani, linkedWallets: [bad] }).status,
+      ).toBe('failed');
   });
 });
 

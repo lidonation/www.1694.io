@@ -3787,7 +3787,11 @@
       "actionTied": "Governance-Aktion zugeordnet",
       "actionUntied": "Zuordnung der Governance-Aktion entfernt",
       "proposalTied": "Vorschlag zugeordnet",
-      "proposalUntied": "Zuordnung des Vorschlags entfernt"
+      "proposalUntied": "Zuordnung des Vorschlags entfernt",
+      "walletLinked": "Wallet per signierter Nachricht verknüpft",
+      "walletLinkedOffline": "Wallet per signierter Nachricht verknüpft, offline signiert",
+      "walletWithdrawn": "Wallet-Verknüpfung zurückgezogen",
+      "walletRevoked": "Wallet-Verknüpfung widerrufen"
     }
   },
   "mboRoutes": {
@@ -3821,6 +3825,47 @@
     "cycle": "Zyklus",
     "defaultCycle": "Standardzyklus",
     "unknownCycle": "Dieser Zyklus wurde nicht erkannt. Wählen Sie einen anderen Zyklus."
+  },
+  "mboDirectory": {
+    "lead": "Entdecke Teams, die Fördermittel erhalten, und Gruppen, die sie verwalten.",
+    "results": "Ergebnisse",
+    "searchFilter": "Name: „{query}“",
+    "activeFilters": "Aktive Filter: {filters}",
+    "noFilters": "Alle Arten · Alle Rollen",
+    "fundingRole": "Förderrolle: {role}",
+    "recipient": "Empfänger",
+    "administrator": "Verwalter",
+    "both": "Empfänger und Verwalter",
+    "none": "Keine Förderrolle",
+    "unverified": "Rolle nicht verifiziert",
+    "projectOf": "Ein Projekt von: {name}",
+    "relatedProject": "Verwandtes Projekt: {name}",
+    "sources": "Quellen für {name}",
+    "identity": "Identität",
+    "relationship": "Beziehung",
+    "evidenceUnavailable": "Quelldetails nicht verfügbar.",
+    "ownFunding": "Förderung eigener Projekte",
+    "bothSummary": "Eigene Projektförderung und verwaltete Mittel sind getrennte Größen. Öffne den Gruppeneintrag für die jeweiligen Quellen.",
+    "ownUnavailable": "Keine verifizierten Förderdatensätze für eigene Projekte geladen.",
+    "notApplicable": "Nicht zutreffend",
+    "perProposal": "Pro Antrag",
+    "lumpSum": "Pauschalbetrag",
+    "currentUnavailable": "Aktueller Zyklus nicht verfügbar",
+    "current": "Aktuell",
+    "historical": "Historisch",
+    "awarded": "Bewilligt",
+    "paid": "An Auftragnehmer gezahlt",
+    "received": "Pauschalbetrag erhalten",
+    "distributed": "An Empfänger ausgezahlt",
+    "submissions": "Einreichungen",
+    "requested": "Beantragt",
+    "fundingFigures": "Förderzahlen",
+    "states": {
+      "not-started": "Nicht begonnen",
+      "open": "Offen",
+      "closed": "Geschlossen",
+      "ongoing": "Laufend"
+    }
   },
   "entityDispute": {
     "title": "Einen Einwand melden",
