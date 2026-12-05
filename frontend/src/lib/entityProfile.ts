@@ -1,0 +1,167 @@
+import { z } from 'zod';
+import { actionStatuses, actionTypes } from '@/lib/governanceActionParams';
+import { entityKinds } from '@/lib/entityDirectory';
+import { isEntitySlug } from '@/lib/entityRoutes';
+import { instant } from '@/lib/valueFormatters';
+import type { EntityStatus } from '@/components/entities/entity.types';
+
+// The contract of GET /entities/:slug (#498) and its paged lists. Anything
+// outside it fails the read rather than rendering a guessed detail.
+const day = z.string().refine((value) => instant(value) !== null);
+// The catalogue serves permitted logos from its own image folder (#496).
+const logoPath = z
+  .string()
+  .regex(/^\/images\/funding-groups\/[a-z0-9-]+\.(?:png|svg|webp)$/);
+const lovelace = z.string().regex(/^\d+$/);
+const sourced = <T extends z.ZodType>(value: T) =>
+  z.object({
+    value,
+    source: z.enum(['public_record', 'entity']),
+    recordedOn: day,
+  });
+const page = <T extends z.ZodType>(row: T) =>
+  z.object({
+    data: z.array(row),
+    totalItems: z.number().int().nonnegative(),
+    currentPage: z.number().int().positive(),
+    itemsPerPage: z.number().int().positive(),
+    totalPages: z.number().int().nonnegative(),
+  });
+
+export const entityActionSchema = z.object({
+  id: z.string().min(1),
+  type: z.enum(actionTypes).nullable(),
+  status: z.enum(actionStatuses).nullable(),
+  title: z.string().nullable(),
+  basis: z.enum(['action_metadata', 'public_record', 'lido_nation']),
+  recordedOn: day,
+});
+export const entityProposalSchema = z.object({
+  id: z.string().min(1),
+  title: z.string(),
+  group: z.object({ slug: z.string(), name: z.string() }),
+  cycle: z.object({ slug: z.string(), label: z.string() }),
+  status: z.object({ key: z.string(), label: z.string() }),
+});
+
+const figureSource = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('on chain'), readAt: day }),
+  z.object({
+    kind: z.literal('reported'),
+    reports: z.array(
+      z.object({ name: z.string(), url: z.string(), readAt: day }),
+    ),
+    readAt: day,
+  }),
+  z.object({ kind: z.literal('entity'), recordedOn: day }),
+]);
+export const notAttributableReasons = [
+  'return-shared-by-cycle',
+  'return-shared-by-group',
+  'mixed-currencies',
+  'shared-between-entities',
+] as const;
+const figure = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('amount'), amount: lovelace, source: figureSource }),
+  z.object({
+    kind: z.literal('zero'),
+    amount: z.literal('0'),
+    source: z.object({ kind: z.literal('on chain'), readAt: day }),
+  }),
+  z.object({ kind: z.literal('not published') }),
+  z.object({
+    kind: z.literal('not attributable'),
+    reason: z.enum(notAttributableReasons),
+  }),
+]);
+const milestones = z.object({
+  kind: z.literal('milestones'),
+  completed: z.number().int().nonnegative(),
+  total: z.number().int().positive(),
+});
+
+const linkedWallet = z.object({
+  stakeAddress: z.string().min(1),
+  action: z.object({ title: z.string(), href: z.string() }),
+  method: z.enum(['signed-message', 'transaction']),
+  provedAt: day,
+  otherActions: z.number().int().nonnegative(),
+});
+
+export const entityProfileSchema = z.object({
+  id: z.string(),
+  slug: z.string().refine(isEntitySlug),
+  identity: z.object({
+    name: sourced(z.string().min(1)),
+    kind: sourced(z.enum(entityKinds)),
+    status: sourced(z.enum(['unclaimed', 'claimed', 'claimed_wallet_linked'])),
+    description: sourced(z.string()).nullable(),
+    logo: sourced(
+      z.object({ light: logoPath, dark: logoPath, permission: z.string() }),
+    ).nullable(),
+    links: z.array(sourced(z.string()).extend({ kind: z.string() })),
+  }),
+  governanceActions: page(entityActionSchema),
+  linkedWallets: z.array(linkedWallet),
+  alsoOn1694: z.object({
+    groups: z.array(z.object({ slug: z.string(), name: z.string() })),
+    dreps: z.array(z.object({ id: z.string(), network: z.string() })),
+  }),
+  readAt: day,
+  stale: z.boolean(),
+  proposals: page(entityProposalSchema).optional(),
+  funds: z
+    .object({
+      kind: z.literal('figures'),
+      awarded: figure,
+      distributed: z.union([figure, milestones]),
+      returned: figure,
+    })
+    .optional(),
+});
+
+export type EntityProfile = z.infer<typeof entityProfileSchema>;
+export type EntityProfileAction = z.infer<typeof entityActionSchema>;
+export type EntityProfileProposal = z.infer<typeof entityProposalSchema>;
+export type EntityFunds = NonNullable<EntityProfile['funds']>;
+export type EntityFundsFigure = EntityFunds['awarded'];
+
+export type EntityProfileResult =
+  | { status: 'found'; value: EntityProfile }
+  | { status: 'moved'; slug: string }
+  | { status: 'not-found' }
+  | { status: 'failed' };
+
+const movedSchema = z.object({
+  slug: z.string().refine(isEntitySlug),
+  redirected: z.literal(true),
+});
+
+/** Read one API answer: a profile, a retired alias, or nothing usable. */
+export function entityProfileFromBody(
+  body: unknown,
+): EntityProfileResult {
+  const moved = movedSchema.safeParse(body);
+  if (moved.success) return { status: 'moved', slug: moved.data.slug };
+  const profile = entityProfileSchema.safeParse(body);
+  return profile.success
+    ? { status: 'found', value: profile.data }
+    : { status: 'failed' };
+}
+
+export function entityStatus(profile: EntityProfile): EntityStatus {
+  const status = profile.identity.status.value;
+  return status === 'claimed_wallet_linked' ? 'wallet-linked' : status;
+}
+
+/** A group-entity has no proposals and no figures of its own (#498). */
+export function isGroupEntity(profile: EntityProfile) {
+  return !profile.proposals || !profile.funds;
+}
+
+/** A logo is published only with its permission (spec 17 section 6.1). */
+export function entityLogoUrl(profile: EntityProfile) {
+  return profile.identity.logo?.value.light ?? null;
+}
+
+export const entityProfilePreview = 3;

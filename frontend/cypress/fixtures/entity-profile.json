@@ -1,0 +1,148 @@
+{
+  "id": "7",
+  "slug": "kijani-labs",
+  "identity": {
+    "name": {
+      "value": "Kijani Labs",
+      "source": "public_record",
+      "recordedOn": "2026-12-02"
+    },
+    "kind": {
+      "value": "company",
+      "source": "public_record",
+      "recordedOn": "2026-12-02"
+    },
+    "status": {
+      "value": "unclaimed",
+      "source": "public_record",
+      "recordedOn": "2026-11-14"
+    },
+    "description": null,
+    "logo": null,
+    "links": [
+      {
+        "value": "https://kijanilabs.example",
+        "source": "public_record",
+        "recordedOn": "2026-12-02",
+        "kind": "website"
+      }
+    ]
+  },
+  "governanceActions": {
+    "data": [
+      {
+        "id": "gov_action18tmjq4hy5spyrl2klh2jdumflzaqsdnsrvvgm7nfrvhqh3ptdxqqe6mdy",
+        "type": "treasury-withdrawal",
+        "status": "enacted",
+        "title": "Withdraw ₳ 1,240,000 for open-source stake pool tooling, 2026",
+        "basis": "action_metadata",
+        "recordedOn": "2026-03-03"
+      },
+      {
+        "id": "gov_action1cpza3kz5qvhz5ex8x2q5ajf04n5s2rk2sp7k3kfqx4v4w6r3rlzq9j2xy",
+        "type": "treasury-withdrawal",
+        "status": "voting",
+        "title": "Open-source audit of the ledger and consensus libraries",
+        "basis": "action_metadata",
+        "recordedOn": "2026-11-18"
+      },
+      {
+        "id": "gov_action14humlu8q3d8u8j3yhs7qfh0r6mp9kx8fwekjqxk3p5h8v2t9snzahqqq",
+        "type": "info",
+        "status": "expired",
+        "title": "Work plan for 2027: request for comment",
+        "basis": "lido_nation",
+        "recordedOn": "2026-09-09"
+      }
+    ],
+    "totalItems": 3,
+    "currentPage": 1,
+    "itemsPerPage": 3,
+    "totalPages": 1
+  },
+  "linkedWallets": [],
+  "alsoOn1694": {
+    "groups": [],
+    "dreps": []
+  },
+  "readAt": "2026-12-02",
+  "stale": false,
+  "proposals": {
+    "data": [
+      {
+        "id": "1200",
+        "title": "Open-source stake pool tooling, 2026",
+        "group": {
+          "slug": "intersect",
+          "name": "Intersect"
+        },
+        "cycle": {
+          "slug": "budget-2026",
+          "label": "Cardano Budget 2026"
+        },
+        "status": {
+          "key": "milestones",
+          "label": "Milestone payments in progress"
+        }
+      },
+      {
+        "id": "881",
+        "title": "Operator training in East Africa",
+        "group": {
+          "slug": "cardano-builder-dao",
+          "name": "Cardano Builder DAO"
+        },
+        "cycle": {
+          "slug": "round-2",
+          "label": "Round 2"
+        },
+        "status": {
+          "key": "funded",
+          "label": "Funded"
+        }
+      },
+      {
+        "id": "1201",
+        "title": "Swahili documentation for node operators",
+        "group": {
+          "slug": "intersect",
+          "name": "Intersect"
+        },
+        "cycle": {
+          "slug": "budget-2026",
+          "label": "Cardano Budget 2026"
+        },
+        "status": {
+          "key": "not-funded",
+          "label": "Not funded"
+        }
+      }
+    ],
+    "totalItems": 5,
+    "currentPage": 1,
+    "itemsPerPage": 3,
+    "totalPages": 2
+  },
+  "funds": {
+    "kind": "figures",
+    "awarded": {
+      "kind": "amount",
+      "amount": "1840000000000",
+      "source": {
+        "kind": "on chain",
+        "readAt": "2026-12-02"
+      }
+    },
+    "distributed": {
+      "kind": "zero",
+      "amount": "0",
+      "source": {
+        "kind": "on chain",
+        "readAt": "2026-12-02"
+      }
+    },
+    "returned": {
+      "kind": "not published"
+    }
+  }
+}
