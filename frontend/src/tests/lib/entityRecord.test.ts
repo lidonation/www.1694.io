@@ -54,6 +54,12 @@ test('malformed dates, changes and inconsistent paging fail closed, not empty', 
     false,
   );
 });
+test('a page that disappeared is a failed read, not an empty state without navigation', () => {
+  expect(
+    entityRecordSchema.safeParse({ ...page, data: [], currentPage: 2 }).success,
+  ).toBe(false);
+});
+
 test('anonymous bounded page read and failures; no credentials or aliases are followed', async () => {
   const fetcher = vi.fn(async () => new Response(JSON.stringify(page)));
   vi.stubGlobal('fetch', fetcher);

@@ -8,13 +8,16 @@ import { entityPath } from '@/lib/entityRoutes';
 import type { EntityProfileResult } from '@/lib/entityProfile';
 import { getEntityProfile } from '@/services/requests/getEntityProfile';
 import { EntityProfile } from './EntityProfile';
+import { EntityRecord } from './EntityRecord';
 
 /** The profile page: the server's read first, then Try again reads it once more. */
 export function EntityProfileClient({
   slug,
   seed,
+  tab = 'profile',
 }: {
   slug: string;
+  tab?: 'profile' | 'record';
   seed: Exclude<EntityProfileResult, { status: 'moved' }>;
 }) {
   const client = useQueryClient();
@@ -39,8 +42,10 @@ export function EntityProfileClient({
   const result = query.data;
   useEffect(() => {
     if (result.status === 'moved')
-      router.replace(`/${locale}${entityPath(result.slug)}`);
-  }, [result, router, locale]);
+      router.replace(`/${locale}${entityPath(result.slug, tab)}`);
+  }, [result, router, locale, tab]);
+  if (tab === 'record' && result.status === 'found')
+    return <EntityRecord profile={result.value} />;
   return (
     <EntityProfile
       slug={slug}

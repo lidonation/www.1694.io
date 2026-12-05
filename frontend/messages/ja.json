@@ -3722,5 +3722,45 @@
       "link": "異議を申し立てる",
       "body": "すべての異議は Lido Nation の担当者が対応します。"
     }
+  },
+  "entityRecord": {
+    "title": "プロフィールの記録",
+    "lead": "このプロフィールの変更内容、日時、変更者を表示します。記録は削除されません。",
+    "when": "日時",
+    "what": "変更内容",
+    "by": "変更者",
+    "authors": {
+      "entity": "エンティティ",
+      "lido": "Lido Nation",
+      "record": "公開記録"
+    },
+    "loading": "記録を読み込み中",
+    "failed": {
+      "title": "記録を読み込めませんでした",
+      "retry": "再試行",
+      "body": "記録を取得できませんでした。もう一度お試しください。"
+    },
+    "empty": {
+      "title": "記録",
+      "body": "{date}に公開記録からこのプロフィールが作成されて以来、変更はありません。",
+      "noEntries": "まだ記録は公開されていません。"
+    },
+    "pagination": "記録のページ",
+    "changes": {
+      "built": "公開記録から作成",
+      "claimed": "申請を承認",
+      "name": "名前を変更",
+      "description": "説明を変更",
+      "logo": "ロゴを変更",
+      "website": "ウェブサイトを変更",
+      "x": "Xを変更",
+      "github": "GitHubを変更",
+      "forum": "Cardano Forumを変更",
+      "reviewed": "審査済みの変更を承認",
+      "actionTied": "ガバナンスアクションを関連付け",
+      "actionUntied": "ガバナンスアクションの関連付けを解除",
+      "proposalTied": "提案を関連付け",
+      "proposalUntied": "提案の関連付けを解除"
+    }
   }
 }

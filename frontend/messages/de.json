@@ -3722,5 +3722,45 @@
       "link": "Einspruch einlegen",
       "body": "Eine Person bei Lido Nation bearbeitet jeden Einspruch."
     }
+  },
+  "entityRecord": {
+    "title": "Profilverlauf",
+    "lead": "Was sich an diesem Profil geändert hat, wann und durch wen. Einträge werden nie entfernt.",
+    "when": "Wann",
+    "what": "Was sich geändert hat",
+    "by": "Durch",
+    "authors": {
+      "entity": "Die Entität",
+      "lido": "Lido Nation",
+      "record": "Öffentliche Aufzeichnungen"
+    },
+    "loading": "Verlauf wird geladen",
+    "failed": {
+      "title": "Verlauf konnte nicht geladen werden",
+      "retry": "Erneut versuchen",
+      "body": "Der Verlauf konnte nicht gelesen werden. Versuchen Sie es erneut."
+    },
+    "empty": {
+      "title": "Protokoll",
+      "body": "Seit dieses Profil am {date} aus den öffentlichen Aufzeichnungen erstellt wurde, hat sich nichts geändert.",
+      "noEntries": "Es wurden noch keine Einträge veröffentlicht."
+    },
+    "pagination": "Verlaufsseiten",
+    "changes": {
+      "built": "Aus öffentlichen Aufzeichnungen erstellt",
+      "claimed": "Anspruch genehmigt",
+      "name": "Name geändert",
+      "description": "Beschreibung geändert",
+      "logo": "Logo geändert",
+      "website": "Website geändert",
+      "x": "X geändert",
+      "github": "GitHub geändert",
+      "forum": "Cardano Forum geändert",
+      "reviewed": "Geprüfte Änderung genehmigt",
+      "actionTied": "Governance-Aktion zugeordnet",
+      "actionUntied": "Zuordnung der Governance-Aktion entfernt",
+      "proposalTied": "Vorschlag zugeordnet",
+      "proposalUntied": "Zuordnung des Vorschlags entfernt"
+    }
   }
 }

@@ -11,6 +11,7 @@ try {
     specs: [
       'cypress/e2e/Entities/routes.cy.ts',
       'cypress/e2e/Entities/profile.cy.ts',
+      'cypress/e2e/Entities/record.cy.ts',
     ],
   });
 } finally {

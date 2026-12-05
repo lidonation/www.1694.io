@@ -3722,5 +3722,45 @@
       "link": "Raise a dispute",
       "body": "A person at Lido Nation handles every dispute."
     }
+  },
+  "entityRecord": {
+    "title": "Profile record",
+    "lead": "What changed on this profile, when, and who changed it. Entries are never removed.",
+    "when": "When",
+    "what": "What changed",
+    "by": "By",
+    "authors": {
+      "entity": "The entity",
+      "lido": "Lido Nation",
+      "record": "Public record"
+    },
+    "loading": "Loading record",
+    "failed": {
+      "title": "Could not load the record",
+      "retry": "Try again",
+      "body": "The record could not be read. Try again."
+    },
+    "empty": {
+      "title": "Record",
+      "body": "Nothing has changed since this profile was built from the public record on {date}.",
+      "noEntries": "No entries have been published yet."
+    },
+    "pagination": "Record pages",
+    "changes": {
+      "built": "Built from the public record",
+      "claimed": "Claim approved",
+      "name": "Name changed",
+      "description": "Description changed",
+      "logo": "Logo changed",
+      "website": "Website changed",
+      "x": "X changed",
+      "github": "GitHub changed",
+      "forum": "Cardano Forum changed",
+      "reviewed": "Reviewed change approved",
+      "actionTied": "Governance action tied",
+      "actionUntied": "Governance action tie removed",
+      "proposalTied": "Proposal tied",
+      "proposalUntied": "Proposal tie removed"
+    }
   }
 }

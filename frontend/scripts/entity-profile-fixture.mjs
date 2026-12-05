@@ -22,6 +22,7 @@ export async function startEntityProfileFixture({
   const archive = await startArchiveFixture(`http://127.0.0.1:${archivePort}`);
   const profile = read('entity-profile.json');
   const action = read('governance-action-route.json').record;
+  const record = read('entity-record.json');
   profile.governanceActions.data[0] = {
     ...profile.governanceActions.data[0],
     id: action.id,
@@ -35,6 +36,8 @@ export async function startEntityProfileFixture({
       .end(JSON.stringify(body));
   const server = createServer(async (request, response) => {
     const url = new URL(request.url, `http://127.0.0.1:${port}`);
+    if (url.pathname === `/entities/${profile.slug}/record`)
+      return json(response, 200, record);
     const entity = /^\/entities\/([^/]+)$/.exec(url.pathname);
     if (url.pathname === '/entities' && !directoryPassthrough)
       return json(response, 200, {

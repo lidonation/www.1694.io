@@ -47,6 +47,7 @@ export const entityRecordSchema = z
     itemsPerPage: z.literal(entityRecordPageSize),
     totalPages: z.number().int().nonnegative(),
   })
+  .refine((page) => page.currentPage <= Math.max(1, page.totalPages))
   .refine(
     (page) =>
       page.totalPages === Math.ceil(page.totalItems / page.itemsPerPage),

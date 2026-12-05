@@ -581,3 +581,6 @@ export function EntityProfile({
     </article>
   );
 }
+
+// Shared by the public Profile and Record tabs.
+export { Head as EntityProfileHead };

@@ -3722,5 +3722,45 @@
       "link": "Gửi khiếu nại",
       "body": "Một người tại Lido Nation xử lý mọi khiếu nại."
     }
+  },
+  "entityRecord": {
+    "title": "Lịch sử hồ sơ",
+    "lead": "Những gì đã thay đổi trên hồ sơ này, khi nào và do ai. Các mục không bao giờ bị xóa.",
+    "when": "Thời gian",
+    "what": "Thay đổi",
+    "by": "Bởi",
+    "authors": {
+      "entity": "Thực thể",
+      "lido": "Lido Nation",
+      "record": "Hồ sơ công khai"
+    },
+    "loading": "Đang tải lịch sử",
+    "failed": {
+      "title": "Không thể tải lịch sử",
+      "retry": "Thử lại",
+      "body": "Không thể đọc lịch sử. Vui lòng thử lại."
+    },
+    "empty": {
+      "title": "Nhật ký",
+      "body": "Không có gì thay đổi kể từ khi hồ sơ này được tạo từ hồ sơ công khai vào {date}.",
+      "noEntries": "Chưa có mục nào được công bố."
+    },
+    "pagination": "Các trang lịch sử",
+    "changes": {
+      "built": "Được tạo từ hồ sơ công khai",
+      "claimed": "Yêu cầu đã được chấp thuận",
+      "name": "Tên đã thay đổi",
+      "description": "Mô tả đã thay đổi",
+      "logo": "Logo đã thay đổi",
+      "website": "Trang web đã thay đổi",
+      "x": "X đã thay đổi",
+      "github": "GitHub đã thay đổi",
+      "forum": "Cardano Forum đã thay đổi",
+      "reviewed": "Thay đổi đã xét duyệt được chấp thuận",
+      "actionTied": "Đã liên kết hành động quản trị",
+      "actionUntied": "Đã gỡ liên kết hành động quản trị",
+      "proposalTied": "Đã liên kết đề xuất",
+      "proposalUntied": "Đã gỡ liên kết đề xuất"
+    }
   }
 }

@@ -49,6 +49,7 @@ const invariantValues = new Set([
   'GitHub',
   'X',
   'Cardano Forum',
+  'Lido Nation',
   'CIP-1694',
   'UTC',
   'ada',

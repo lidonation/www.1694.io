@@ -3722,5 +3722,45 @@
       "link": "提出异议",
       "body": "每项异议都由 Lido Nation 的工作人员处理。"
     }
+  },
+  "entityRecord": {
+    "title": "资料记录",
+    "lead": "此资料更改了什么、何时更改以及由谁更改。记录永不删除。",
+    "when": "时间",
+    "what": "更改内容",
+    "by": "更改者",
+    "authors": {
+      "entity": "实体",
+      "lido": "Lido Nation",
+      "record": "公开记录"
+    },
+    "loading": "正在加载记录",
+    "failed": {
+      "title": "无法加载记录",
+      "retry": "重试",
+      "body": "无法读取记录。请重试。"
+    },
+    "empty": {
+      "title": "记录",
+      "body": "自{date}从公开记录创建此资料以来，尚无更改。",
+      "noEntries": "尚未发布任何记录。"
+    },
+    "pagination": "记录分页",
+    "changes": {
+      "built": "从公开记录创建",
+      "claimed": "认领已批准",
+      "name": "名称已更改",
+      "description": "描述已更改",
+      "logo": "标志已更改",
+      "website": "网站已更改",
+      "x": "X已更改",
+      "github": "GitHub已更改",
+      "forum": "Cardano Forum已更改",
+      "reviewed": "已批准审核的更改",
+      "actionTied": "已关联治理行动",
+      "actionUntied": "已移除治理行动关联",
+      "proposalTied": "已关联提案",
+      "proposalUntied": "已移除提案关联"
+    }
   }
 }
