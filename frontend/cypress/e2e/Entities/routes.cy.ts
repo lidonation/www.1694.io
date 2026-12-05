@@ -225,12 +225,11 @@ describe('entity ownership band (#511)', () => {
             };
           });
           cy.reload();
-          const heading =
-            state === 'submitted'
-              ? 'Your claim was sent'
-              : state === 'in_review'
-                ? 'Your claim is being checked'
-                : 'Your claim was declined';
+          const heading = {
+            submitted: 'Your claim was sent',
+            in_review: 'Your claim is being checked',
+            declined: 'Your claim was declined',
+          }[state as 'submitted' | 'in_review' | 'declined'];
           cy.contains('h2', heading).should('be.visible');
           cy.get('nav[aria-label="Entity sections"] a').should(
             'have.length',

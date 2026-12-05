@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/Button';
 import { Alert } from '@/components/ui/Alert';
 import { Skeleton } from '@/components/ui/LoadingPlaceholder';
 import { useEntityOwnership } from '@/hooks/useEntityOwnership';
+import type { ProfileOwnershipState } from '@/hooks/profileOwnership.types';
 import type { EntityOwnership } from '@/hooks/entityOwnership.types';
 import { entityPath } from '@/lib/entityRoutes';
 import { useEntityDate } from './useEntityDate';
@@ -42,18 +43,13 @@ export function EntityOwnershipBand({ slug }: { slug: string }) {
   const { state, claim, address } = access;
   const hidden = state === 'hidden';
   const title = hidden ? '' : t(`${state}.title`);
+  let claimDate = claim?.decidedAt;
+  if (claim?.state === 'submitted') claimDate = claim.submittedAt;
+  else if (claim?.state === 'in_review') claimDate = claim.reviewStartedAt;
   const params = {
     address,
     email: claim?.email ?? '',
-    date: claim
-      ? date(
-          claim.state === 'submitted'
-            ? claim.submittedAt
-            : claim.state === 'in_review'
-              ? claim.reviewStartedAt!
-              : claim.decidedAt!,
-        )
-      : '',
+    date: claimDate ? date(claimDate) : '',
   };
   let body: ReactNode = hidden ? null : <p>{t(`${state}.body`, params)}</p>;
   if (state === 'checking')
@@ -113,6 +109,9 @@ export function EntityOwnershipBand({ slug }: { slug: string }) {
         {t('retry')}
       </Button>
     );
+  let bandState: ProfileOwnershipState = 'visitor';
+  if (access.isManager) bandState = 'owner-claimed';
+  else if (state === 'checking' || state === 'unavailable') bandState = state;
   return (
     <>
       <p
@@ -125,15 +124,7 @@ export function EntityOwnershipBand({ slug }: { slug: string }) {
       </p>
       {!hidden && (
         <OwnershipBand
-          state={
-            access.isManager
-              ? 'owner-claimed'
-              : state === 'checking'
-                ? 'checking'
-                : state === 'unavailable'
-                  ? 'unavailable'
-                  : 'visitor'
-          }
+          state={bandState}
           address={address}
           drepId=""
           onSignIn={() => {}}

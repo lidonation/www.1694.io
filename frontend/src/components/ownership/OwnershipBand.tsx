@@ -25,7 +25,6 @@ interface OwnershipBandProps {
     title: ReactNode;
     body: ReactNode;
     actions?: ReactNode;
-    badge?: string;
   };
 }
 
@@ -49,11 +48,6 @@ export function OwnershipBand({
     >
       {presentation ? (
         <>
-          {presentation.badge && (
-            <div>
-              <Badge kind="success">{presentation.badge}</Badge>
-            </div>
-          )}
           <h2 className="type-title-sm">{presentation.title}</h2>
           <div className="type-body-small text-text-secondary">
             {presentation.body}

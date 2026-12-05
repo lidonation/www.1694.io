@@ -40,11 +40,14 @@ export function useEntityOwnership(
   let state: EntityOwnershipState;
   const answer = query.data;
   let claim: EntityOwnership['claim'];
+  let visitorState: EntityOwnershipState = 'visitor';
+  if (claimed) visitorState = 'hidden';
+  else if (answer?.claimPending) visitorState = 'pending';
   if (isAuthenticating || sessionChange || query.isPending || query.isFetching)
     state = 'checking';
   else if (query.isError || !answer) state = 'unavailable';
   else if (!isAuthenticated || answer.state === 'not_signed_in') {
-    state = claimed ? 'hidden' : answer.claimPending ? 'pending' : 'visitor';
+    state = visitorState;
   } else if (answer.state === 'manager') {
     state = 'approved';
     claim = answer.claim;
@@ -52,7 +55,7 @@ export function useEntityOwnership(
     state = answer.claim.state;
     claim = answer.claim;
   } else if (answer.state === 'managed_by_another') state = 'not-manager';
-  else state = claimed ? 'hidden' : answer.claimPending ? 'pending' : 'visitor';
+  else state = visitorState;
   return {
     state,
     isManager: state === 'approved',
