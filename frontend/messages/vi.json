@@ -3951,5 +3951,65 @@
       "other": "Vấn đề khác"
     },
     "rateReady": "Bạn có thể thử lại ngay. Mọi nội dung bạn nhập vẫn còn đây."
+  },
+  "entityWallets": {
+    "title": "Ví đã liên kết",
+    "lead": "Liên kết không cấp quyền hay xác lập sự quy thuộc. Nó không cho biết ai đã viết hoặc gửi hành động.",
+    "link": "Liên kết ví",
+    "loading": "Đang tải ví đã liên kết",
+    "failed": "Không thể tải ví đã liên kết",
+    "failedBody": "Không có thay đổi nào. Hãy thử tải lại các liên kết.",
+    "retry": "Thử lại",
+    "empty": "Chưa có ví nào được liên kết",
+    "optional": "Liên kết ví là tùy chọn.",
+    "lastConfirmed": "Xác nhận lần cuối {date}",
+    "states": {
+      "linked": "Đã liên kết",
+      "proof_pending": "Đang chờ bằng chứng",
+      "proof_failed": "Bằng chứng không hợp lệ",
+      "waiting_for_person": "Đang chờ người phụ trách tại Lido Nation",
+      "withdrawn": "Đã rút lại",
+      "revoked": "Đã bị Lido Nation thu hồi"
+    },
+    "offline": "Thông điệp được ký ngoại tuyến",
+    "pendingDates": "Đã cấp {issued} · Hết hạn {expires}",
+    "failures": {
+      "another_address_signed": "Một địa chỉ khác đã ký. Không có liên kết nào được tạo.",
+      "challenge_expired": "Thử thách đã hết hạn. Không có liên kết nào được tạo.",
+      "challenge_used": "Thử thách này đã được sử dụng."
+    },
+    "personReason": "Người phụ trách phải đọc tập lệnh trước khi công bố liên kết.",
+    "ended": "Đã xóa khỏi danh sách công khai; Nhật ký giữ lại thời điểm và lý do.",
+    "proveUnavailable": "Chứng minh lại — phương thức này chưa khả dụng.",
+    "continueUnavailable": "Tiếp tục — phương thức này chưa khả dụng.",
+    "restartUnavailable": "Bắt đầu lại — phương thức này chưa khả dụng.",
+    "choose": "Chọn hành động quản trị",
+    "chooseLead": "Chỉ liệt kê các hành động đã được gắn với thực thể này. Mỗi địa chỉ có một phương thức.",
+    "loadingActions": "Đang tải hành động quản trị",
+    "actionsFailed": "Không thể tải hành động quản trị",
+    "noActions": "Không có hành động quản trị nào có thể liên kết.",
+    "methods": {
+      "key": "Địa chỉ khóa · Thông điệp được ký · không mất phí",
+      "native_script": "Địa chỉ tập lệnh gốc · Giao dịch trên chuỗi · phí mạng",
+      "plutus_script": "Địa chỉ tập lệnh Plutus · Người phụ trách xem xét",
+      "unknown_script": "Địa chỉ tập lệnh · Người phụ trách xem xét"
+    },
+    "unavailable": "Phương thức này chưa khả dụng.",
+    "personUnavailable": "Việc xem xét địa chỉ tập lệnh chưa khả dụng.",
+    "unlisted": "Một hành động không có trong danh sách",
+    "unlistedBody": "Gửi yêu cầu qua biểu mẫu xem xét riêng tư. Người phụ trách tại Lido Nation sẽ kiểm tra trước khi công bố.",
+    "withdraw": "Rút lại liên kết",
+    "withdrawTitle": "Rút lại một liên kết",
+    "withdrawBody": "Người đọc sẽ không còn thấy liên kết này trên hồ sơ công khai. Việc này không thay đổi người quản lý hồ sơ hoặc thực thể gắn với hành động.",
+    "recordKeeps": "Nhật ký giữ lại ngày và lý do bạn cung cấp. Lý do được công khai và giữ nguyên văn.",
+    "reason": "Lý do",
+    "reasonHelp": "Bắt buộc. Tối đa 1.000 ký tự. Không đưa thông tin riêng tư vào.",
+    "confirm": "Xác nhận rút lại",
+    "cancel": "Hủy",
+    "unchanged": "Không có gì thay đổi",
+    "withdrawing": "Đang rút lại liên kết",
+    "withdrawn": "Đã rút lại liên kết. Nhật ký giữ lại ngày và lý do của bạn.",
+    "withdrawFailed": "Không thể xác nhận việc rút lại",
+    "withdrawFailedBody": "Không thể xác nhận kết quả. Lý do của bạn vẫn được giữ ở đây. Hãy thử lại hoặc tải lại danh sách."
   }
 }

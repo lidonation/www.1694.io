@@ -24,6 +24,8 @@ export function isLastConfirmed(proved: Date, now: Date) {
 }
 
 export function LinkedWallet({
+  header,
+  children,
   stakeAddress,
   action,
   method,
@@ -72,6 +74,7 @@ export function LinkedWallet({
       data-linked-wallet={stale ? 'last-confirmed' : 'proved'}
       className="border-border-subtle bg-surface-raised rounded-medium gap-space-3 p-space-5 flex min-w-0 flex-col items-start border wrap-anywhere"
     >
+      {header}
       {stale && (
         <Badge kind="neutral" outlined mark="dash">
           {when}
@@ -111,6 +114,7 @@ export function LinkedWallet({
           {t('wallet.viewAddress')}
         </Link>
       </span>
+      {children}
     </article>
   );
 }

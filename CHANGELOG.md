@@ -12,6 +12,8 @@ changes.
 
 ### Added
 
+- Manager-only Linked wallets tab (#517): seven states, method-safe action chooser, private attribution-review handoff, and withdrawal with a required public Record reason. Shared wallet rows, session-isolated private reads and six-locale draft copy; signing flows remain #518/#521.
+
 - Entity dispute form (#513): anonymous private submission, five subjects, accessible validation, retained failure state, rate-limit retry timing and reference receipt. No profile mark is added; the declined-claim ownership entry selects the reconsideration subject.
 
 - Build the MBOs & Groups directory with independent labelled filters, settled result announcements, two-column sourced group cards, historical-cycle qualifiers and PRAGMA’s not-applicable state (#529).

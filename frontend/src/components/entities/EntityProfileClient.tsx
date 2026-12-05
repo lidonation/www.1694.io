@@ -10,6 +10,7 @@ import { getEntityProfile } from '@/services/requests/getEntityProfile';
 import { EntityProfile } from './EntityProfile';
 import { EntityOwnershipProvider } from './EntityOwnership';
 import { EntityRecord } from './EntityRecord';
+import { EntityWallets } from './EntityWallets';
 
 /** The profile page: the server's read first, then Try again reads it once more. */
 export function EntityProfileClient({
@@ -46,7 +47,9 @@ export function EntityProfileClient({
       router.replace(`/${locale}${entityPath(result.slug, tab)}`);
   }, [result, router, locale, tab]);
   const content =
-    tab === 'record' && result.status === 'found' ? (
+    tab === 'wallets' && result.status === 'found' ? (
+      <EntityWallets profile={result.value} />
+    ) : tab === 'record' && result.status === 'found' ? (
       <EntityRecord profile={result.value} />
     ) : (
       <EntityProfile

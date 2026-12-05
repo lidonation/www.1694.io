@@ -3951,5 +3951,65 @@
       "other": "Something else"
     },
     "rateReady": "You can try again now. Everything you entered is still here."
+  },
+  "entityWallets": {
+    "title": "Linked wallets",
+    "lead": "A link gives no permission and attributes nothing. It does not show who wrote or submitted an action.",
+    "link": "Link a wallet",
+    "loading": "Loading linked wallets",
+    "failed": "Could not load linked wallets",
+    "failedBody": "No changes were made. Try again to read your links.",
+    "retry": "Try again",
+    "empty": "No wallets linked yet",
+    "optional": "Linking a wallet is optional.",
+    "lastConfirmed": "Last confirmed {date}",
+    "states": {
+      "linked": "Linked",
+      "proof_pending": "Proof pending",
+      "proof_failed": "Proof failed",
+      "waiting_for_person": "Waiting for a person at Lido Nation",
+      "withdrawn": "Withdrawn",
+      "revoked": "Revoked by Lido Nation"
+    },
+    "offline": "Signed message, signed offline",
+    "pendingDates": "Issued {issued} · Expires {expires}",
+    "failures": {
+      "another_address_signed": "Another address signed. No link was made.",
+      "challenge_expired": "The challenge expired. No link was made.",
+      "challenge_used": "This challenge has already been used."
+    },
+    "personReason": "A person must read the script before any link can be published.",
+    "ended": "It left the public list; the Record keeps when and why.",
+    "proveUnavailable": "Prove again — this method is not available yet.",
+    "continueUnavailable": "Continue — this method is not available yet.",
+    "restartUnavailable": "Start again — this method is not available yet.",
+    "choose": "Choose the governance action",
+    "chooseLead": "Only actions already tied to this entity are listed. Each address has one method.",
+    "loadingActions": "Loading governance actions",
+    "actionsFailed": "Could not load governance actions",
+    "noActions": "No governance actions are available to link.",
+    "methods": {
+      "key": "Key address · Signed message · no fee",
+      "native_script": "Native script address · On-chain transaction · network fee",
+      "plutus_script": "Plutus script address · Review by a person",
+      "unknown_script": "Script address · Review by a person"
+    },
+    "unavailable": "This method is not available yet.",
+    "personUnavailable": "Review for script addresses is not available yet.",
+    "unlisted": "An action that is not listed",
+    "unlistedBody": "Ask through the private review form. A person at Lido Nation checks it before anything is published.",
+    "withdraw": "Withdraw link",
+    "withdrawTitle": "Withdraw a link",
+    "withdrawBody": "Readers will stop seeing this link on the public profile. This does not change who manages the profile or which entity the action is tied to.",
+    "recordKeeps": "The Record keeps the date and the reason you give. The reason is public and stays as written.",
+    "reason": "Reason",
+    "reasonHelp": "Required. Up to 1,000 characters. Do not include private information.",
+    "confirm": "Confirm withdrawal",
+    "cancel": "Cancel",
+    "unchanged": "Nothing was changed",
+    "withdrawing": "Withdrawing link",
+    "withdrawn": "Link withdrawn. The Record keeps the date and your reason.",
+    "withdrawFailed": "Could not confirm the withdrawal",
+    "withdrawFailedBody": "We could not confirm what happened. Your reason is kept here. Try again or reload the list before continuing."
   }
 }
