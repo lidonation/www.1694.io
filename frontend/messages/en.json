@@ -1409,6 +1409,23 @@
     "treasuryExplanationTitle": "What these amounts mean",
     "delegationExplanation": "Opens a confirmation. Nothing is signed until you approve in your wallet."
   },
+  "networkDRepVotingPowerHistory": {
+    "title": "Network DRep voting power by epoch",
+    "credentialedPower": "Credentialed DRep voting power",
+    "credentialCount": "DReps in snapshot",
+    "alwaysAbstain": "Always Abstain",
+    "alwaysNoConfidence": "Always No Confidence",
+    "showTable": "Show network voting power table",
+    "showChart": "Show network voting power chart",
+    "tableActive": "Table view is active",
+    "chartActive": "Chart view is active",
+    "definition": "Voting power recorded for DRep credentials and the two automatic delegation options at each epoch.",
+    "unit": "Voting power in ada (₳)",
+    "source": "Preview ledger snapshots via db-sync",
+    "latest": "Epoch {epoch}: {count, number} credentialed DReps with {amount} in combined voting power.",
+    "noSnapshots": "No recorded snapshots in this period.",
+    "coverage": "Last 30 completed Preview epochs, independent of the filters above. A dash means no observation. This is not a registration count, live stake, or eligible voting power for a proposal."
+  },
   "profileVotingPowerHistory": {
     "title": "Voting power by epoch",
     "definition": "The voting power recorded for this DRep in each completed Preview epoch, not the amount delegated right now.",

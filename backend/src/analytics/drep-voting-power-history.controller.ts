@@ -10,6 +10,15 @@ import {
 export class DRepVotingPowerHistoryController {
   constructor(private readonly history: DRepVotingPowerHistoryService) {}
 
+  @Get('voting-power-history')
+  @Header('Cache-Control', 'no-store')
+  networkVotingPower(
+    @Query(new ZodValidationPipe(votingPowerPeriodSchema))
+    period: VotingPowerPeriod,
+  ) {
+    return this.history.getNetwork(period);
+  }
+
   @Get(':credential/voting-power')
   @Header('Cache-Control', 'no-store')
   votingPower(

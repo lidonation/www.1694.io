@@ -933,6 +933,23 @@
     "imageSize": "画像は最大 {max} MB です",
     "invalidValue": "この値を確認してください"
   },
+  "networkDRepVotingPowerHistory": {
+    "title": "ネットワーク全体のDRep投票力（エポック別）",
+    "credentialedPower": "資格情報を持つDRepの投票力",
+    "credentialCount": "スナップショット内のDRep数",
+    "alwaysAbstain": "常に棄権",
+    "alwaysNoConfidence": "常に不信任",
+    "showTable": "ネットワークの投票力の表を表示",
+    "showChart": "ネットワークの投票力のグラフを表示",
+    "tableActive": "表を表示中",
+    "chartActive": "グラフを表示中",
+    "definition": "各エポックに記録されたDRep資格情報と2つの自動委任オプションの投票力。",
+    "unit": "投票力（₳）",
+    "source": "db-syncによるPreview台帳のスナップショット",
+    "latest": "エポック{epoch}：資格情報を持つDRepは{count, number}件、合計投票力は{amount}です。",
+    "noSnapshots": "この期間に記録されたスナップショットはありません。",
+    "coverage": "上の絞り込みとは別に、完了した直近30件のPreviewエポックを表示します。ダッシュは記録がないことを示します。登録数、現在のステーク、特定の提案への投票資格がある投票力ではありません。"
+  },
   "profileVotingPowerHistory": {
     "title": "エポック別の投票力",
     "definition": "完了した Preview の各エポックで記録されたこの DRep の投票力です。現在委任されている額ではありません。",

@@ -24,7 +24,7 @@ const route = (id: string, search = 'from=1199&to=1201') =>
   `/analytics/dreps/${id}/voting-power?${search}`;
 
 let app: INestApplication<Parameters<typeof request>[0]> | undefined;
-async function setup(enabled = true, gateway = true) {
+async function setup(enabled = true, gateway = true, network = false) {
   const get = vi.fn().mockReturnValue(of({ data: source }));
   const budget = {
     scope: vi.fn().mockReturnValue('shared'),
@@ -41,6 +41,7 @@ async function setup(enabled = true, gateway = true) {
         provide: ConfigService,
         useValue: new ConfigService({
           DREP_VOTING_POWER_HISTORY_ENABLED: enabled ? 'true' : 'false',
+          DREP_NETWORK_VOTING_POWER_HISTORY_ENABLED: network ? 'true' : 'false',
           ...(gateway
             ? {
                 CARDANO_API_URL: 'http://preview.example.test/api/v0',
@@ -65,6 +66,59 @@ async function setup(enabled = true, gateway = true) {
 afterEach(async () => {
   await app?.close();
   app = undefined;
+});
+
+const networkRoute = '/analytics/dreps/voting-power-history?from=1199&to=1201';
+const networkPoint = {
+  epoch: 1200,
+  credentialed_drep_count: 2,
+  credentialed_voting_power_lovelace: '12345678901234567',
+  always_abstain_lovelace: '0',
+  always_no_confidence_lovelace: null,
+};
+const networkSource = { ...source, epochs: [networkPoint] };
+
+describe('Network DRep gateway history API', () => {
+  it('uses one authenticated aggregate request and preserves gaps, zero, null and exact amounts', async () => {
+    const { api, get } = await setup(false, true, true);
+    get.mockReturnValueOnce(of({ data: networkSource }));
+    await api
+      .get(networkRoute)
+      .expect('Cache-Control', 'no-store')
+      .expect(200, { ...networkSource, from: 1199, to: 1201 });
+    expect(get).toHaveBeenCalledExactlyOnceWith(
+      'http://preview.example.test/api/v0/governance/voting-power/drep-summary',
+      expect.objectContaining({
+        params: { from: 1199, to: 1201 },
+        headers: { project_id: 'test-project-id' },
+        maxRedirects: 0,
+      }),
+    );
+    await api.get(route(legacy)).expect(404);
+  });
+
+  it('is independently off and rejects invalid ranges and malformed data', async () => {
+    const disabled = await setup();
+    await disabled.api.get(networkRoute).expect(404);
+    expect(disabled.get).not.toHaveBeenCalled();
+    await app?.close();
+    const { get, api, budget } = await setup(true, true, true);
+    await api
+      .get('/analytics/dreps/voting-power-history?from=1&to=31')
+      .expect(400);
+    expect(get).not.toHaveBeenCalled();
+    for (const epochs of [
+      [networkPoint, networkPoint],
+      [{ ...networkPoint, epoch: 1202 }],
+      [{ ...networkPoint, credentialed_drep_count: -1 }],
+      [{ ...networkPoint, always_abstain_lovelace: '45000000000000000' }],
+      [{ ...networkPoint, always_no_confidence_lovelace: 0 }],
+    ]) {
+      get.mockReturnValueOnce(of({ data: { ...networkSource, epochs } }));
+      await api.get(networkRoute).expect(503);
+    }
+    expect(budget.failure).not.toHaveBeenCalled();
+  });
 });
 
 describe('DRep gateway history API', () => {

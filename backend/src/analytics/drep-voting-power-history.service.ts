@@ -26,23 +26,61 @@ export const votingPowerPeriodSchema = z
   });
 export type VotingPowerPeriod = z.output<typeof votingPowerPeriodSchema>;
 
+const amount = z
+  .string()
+  .refine(
+    (value) =>
+      /^(?:0|[1-9][0-9]{0,16})$/.test(value) &&
+      BigInt(value) <= MAX_ADA_SUPPLY_LOVELACE,
+  );
+const snapshotEpoch = z.number().int().min(0).max(MAX_EPOCH);
+
 const historyResponseSchema = z.object({
   source: z.literal('dbsync'),
   unit: z.literal('lovelace'),
   epochs: z
     .array(
       z.object({
-        epoch: z.number().int().min(0).max(MAX_EPOCH),
-        voting_power_lovelace: z
-          .string()
-          .refine(
-            (amount) =>
-              /^(?:0|[1-9][0-9]{0,16})$/.test(amount) &&
-              BigInt(amount) <= MAX_ADA_SUPPLY_LOVELACE,
-          ),
+        epoch: snapshotEpoch,
+        voting_power_lovelace: amount,
       }),
     )
     .max(MAX_EPOCHS),
+});
+
+const networkPointSchema = z
+  .object({
+    epoch: snapshotEpoch,
+    credentialed_drep_count: z.number().int().nonnegative(),
+    credentialed_voting_power_lovelace: amount,
+    always_abstain_lovelace: amount.nullable(),
+    always_no_confidence_lovelace: amount.nullable(),
+  })
+  .refine((point) => {
+    const amounts = [
+      point.credentialed_voting_power_lovelace,
+      point.always_abstain_lovelace,
+      point.always_no_confidence_lovelace,
+    ];
+    // Zod can run object refinements after a failed field refinement.
+    if (
+      amounts.some(
+        (value) => value !== null && !amount.safeParse(value).success,
+      )
+    )
+      return false;
+    const total = amounts.reduce(
+      (sum, value) => sum + BigInt(value ?? '0'),
+      0n,
+    );
+    return (
+      (point.credentialed_drep_count > 0 ||
+        point.credentialed_voting_power_lovelace === '0') &&
+      total <= MAX_ADA_SUPPLY_LOVELACE
+    );
+  });
+const networkResponseSchema = historyResponseSchema.extend({
+  epochs: z.array(networkPointSchema).max(MAX_EPOCHS),
 });
 
 function typedCredential(id: string): string {
@@ -86,7 +124,28 @@ export class DRepVotingPowerHistoryService {
     ) {
       throw new NotFoundException();
     }
-    const credential = typedCredential(id);
+    return this.read(
+      `drep/${typedCredential(id)}`,
+      period,
+      historyResponseSchema,
+    );
+  }
+
+  async getNetwork(period: VotingPowerPeriod) {
+    if (
+      this.config.get<string>('DREP_NETWORK_VOTING_POWER_HISTORY_ENABLED') !==
+      'true'
+    ) {
+      throw new NotFoundException();
+    }
+    return this.read('drep-summary', period, networkResponseSchema);
+  }
+
+  private async read<T extends { epochs: { epoch: number }[] }>(
+    path: string,
+    period: VotingPowerPeriod,
+    schema: z.ZodType<T>,
+  ) {
     const url = URL.parse(
       this.config.get<string>('CARDANO_API_URL')?.trim() ?? '',
     );
@@ -111,7 +170,7 @@ export class DRepVotingPowerHistoryService {
       await this.budget.acquire(scope, false);
       const { data } = await firstValueFrom(
         this.http.get<unknown>(
-          `${url.origin}/api/v0/governance/voting-power/drep/${credential}`,
+          `${url.origin}/api/v0/governance/voting-power/${path}`,
           {
             params: period,
             headers: { project_id: projectId },
@@ -121,7 +180,7 @@ export class DRepVotingPowerHistoryService {
           },
         ),
       );
-      const parsed = historyResponseSchema.safeParse(data);
+      const parsed = schema.safeParse(data);
       if (
         !parsed.success ||
         parsed.data.epochs.some(
