@@ -183,6 +183,53 @@ export class BlockfrostService {
     return dispatch();
   }
 
+  get gatewayDrepVotesEnabled(): boolean {
+    return this.configService.get<string>('DREP_VOTES_GATEWAY') === 'true';
+  }
+
+  async getGatewayDrepVotingData(
+    route: 'drep-voting-record' | 'drep-vote-anchor',
+    query: string,
+    voterId?: string,
+  ): Promise<unknown> {
+    if (!this.configService.get<string>('CARDANO_API_URL')?.trim()) {
+      throw new HttpException('Cardano gateway is not configured', 503);
+    }
+    if (
+      voterId !== undefined &&
+      !/^drep(?:_script)?1[a-z0-9]{1,80}$/.test(voterId)
+    ) {
+      throw new HttpException('Invalid DRep credential', 400);
+    }
+    const endpoint = `/api/v2/governance/${route}${voterId === undefined ? '' : `/${voterId}`}`;
+    const url = new URL(endpoint, this.primaryConfig.url);
+    url.search = query;
+    const scope = this.scope(this.primaryConfig, { method: 'GET', endpoint });
+    await this.budget.acquire(scope, false);
+    try {
+      const response = await lastValueFrom(
+        this.httpService.get<unknown>(url.href, {
+          headers: { project_id: this.primaryConfig.projectId },
+          timeout: 3000,
+          maxRedirects: 0,
+          maxContentLength: 2 * 1024 * 1024,
+        }),
+      );
+      return response.data;
+    } catch (error: unknown) {
+      // This dedicated reader returns 503 when busy or unattested; recording that
+      // as a provider deferral would block every other Cardano read for a minute.
+      const status = (error as { response?: { status?: unknown } } | null)
+        ?.response?.status;
+      if (status === 400)
+        throw new HttpException('Cardano request rejected', 400);
+      this.logger.warn(
+        `Gateway ${route} unavailable status=${typeof status === 'number' ? status : 'none'}`,
+      );
+      throw new HttpException('Gateway voting data is unavailable', 503);
+    }
+  }
+
   async getLatestBlock() {
     return this.executeWithFallback({
       method: 'GET',

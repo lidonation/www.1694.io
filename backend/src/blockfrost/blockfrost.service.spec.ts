@@ -80,6 +80,67 @@ describe('Cardano gateway routing', () => {
     },
   );
 
+  it('does not use a legacy route when the gateway vote record fails', async () => {
+    const { service, http, budget } = setup({ DREP_VOTES_GATEWAY: 'true' });
+    expect(service.gatewayDrepVotesEnabled).toBe(true);
+    http.get.mockReturnValue(throwError(() => ({ response: { status: 503 } })));
+    await expect(
+      service.getGatewayDrepVotingData(
+        'drep-voting-record',
+        'limit=5&offset=0',
+        'drep1test',
+      ),
+    ).rejects.toMatchObject({ status: 503 });
+    expect(http.get).toHaveBeenCalledExactlyOnceWith(
+      `${new URL(gateway).origin}/api/v2/governance/drep-voting-record/drep1test?limit=5&offset=0`,
+      expect.objectContaining({
+        headers: { project_id: 'gateway-key' },
+        maxRedirects: 0,
+      }),
+    );
+    expect(budget.acquire).toHaveBeenCalledExactlyOnceWith('shared', false);
+  });
+
+  it.each([
+    ['a busy reader', { response: { status: 503 } }],
+    ['a timeout', { code: 'ECONNABORTED' }],
+    ['an authentication failure', { response: { status: 403 } }],
+  ])(
+    'does not defer other Cardano reads after %s on the vote record',
+    async (_case, failure) => {
+      const { service, http, budget } = setup({ DREP_VOTES_GATEWAY: 'true' });
+      http.get.mockReturnValue(throwError(() => failure));
+      await expect(
+        service.getGatewayDrepVotingData('drep-vote-anchor', 'url=x&hash=y'),
+      ).rejects.toMatchObject({ status: 503 });
+      expect(budget.failure).not.toHaveBeenCalled();
+    },
+  );
+
+  it('keeps a rejected vote-record request a client error', async () => {
+    const { service, http, budget } = setup({ DREP_VOTES_GATEWAY: 'true' });
+    http.get.mockReturnValue(throwError(() => ({ response: { status: 400 } })));
+    await expect(
+      service.getGatewayDrepVotingData(
+        'drep-voting-record',
+        'limit=5&offset=0',
+        'drep1test',
+      ),
+    ).rejects.toMatchObject({ status: 400 });
+    expect(budget.failure).not.toHaveBeenCalled();
+  });
+
+  it('refuses vote-record reads if only legacy credentials are configured', async () => {
+    const { service, http } = setup({
+      CARDANO_API_URL: '',
+      CARDANO_API_PROJECT_ID: '',
+    });
+    await expect(
+      service.getGatewayDrepVotingData('drep-vote-anchor', ''),
+    ).rejects.toMatchObject({ status: 503 });
+    expect(http.get).not.toHaveBeenCalled();
+  });
+
   it('keeps CBOR submission binary and authenticated', async () => {
     const { service, http } = setup();
     http.post.mockReturnValue(of({ data: 'txhash' }));
