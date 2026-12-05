@@ -1,4 +1,5 @@
 import { fixtureStake, stubAccountReads } from '../support/accountFixtures';
+import { nativeEnter } from '../support/nativeKeyboard';
 import response from '../fixtures/treasury-analytics.json';
 import metrics from '../fixtures/governance-outlook.json';
 import type { AxeResults } from 'axe-core';
@@ -81,7 +82,7 @@ describe('Treasury analytics', () => {
           .first()
           .as('copy')
           .focus();
-        pressNativeEnter();
+        nativeEnter();
         cy.get('@copyAddress').should(
           'have.been.calledWith',
           response.donations.data.rows[1].wallets[0].address,
@@ -136,7 +137,7 @@ describe('Treasury analytics', () => {
       cy.intercept('GET', '**/analytics/treasury?*', data);
       cy.visit('/en/analytics?from=670&to=671&view=table');
       cy.contains('#treasury-donations button', 'Show all 7 donations').focus();
-      pressNativeEnter();
+      nativeEnter();
       cy.focused().should('have.attr', 'href').and('include', firstRevealed);
     });
   }
@@ -223,7 +224,7 @@ describe('Treasury analytics', () => {
       cy.contains(`${donors} button:visible`, 'Add your name')
         .as('entry')
         .focus();
-      pressNativeEnter();
+      nativeEnter();
       cy.contains('[role="dialog"] h2', 'Add your name to a donation');
       cy.get('[role="dialog"]').should('contain', 'Kijani Labs');
       cy.get('[role="dialog"] [role="checkbox"]').should(
@@ -322,22 +323,4 @@ function checkAxe(selector = '[data-analytics]') {
       ).to.deep.equal([]);
     });
   });
-}
-
-function pressNativeEnter() {
-  // Cypress.press omits Enter's text event, so native buttons do not activate.
-  for (const type of ['keyDown', 'keyUp']) {
-    cy.then(() =>
-      Cypress.automation('remote:debugger:protocol', {
-        command: 'Input.dispatchKeyEvent',
-        params: {
-          type,
-          key: 'Enter',
-          code: 'Enter',
-          windowsVirtualKeyCode: 13,
-          ...(type === 'keyDown' ? { text: '\r', unmodifiedText: '\r' } : {}),
-        },
-      }),
-    );
-  }
 }
