@@ -8,7 +8,8 @@ import { entityPath, type EntityProfileTab } from '@/lib/entityRoutes';
 import { entityStatus, type EntityProfileResult } from '@/lib/entityProfile';
 import { getEntityProfile } from '@/services/requests/getEntityProfile';
 import { EntityProfile } from './EntityProfile';
-import { EntityOwnershipProvider } from './EntityOwnership';
+import { EntityEditDetails } from './EntityEditDetails';
+import { EntityOwnerAccess, EntityOwnershipProvider } from './EntityOwnership';
 import { EntityRecord } from './EntityRecord';
 
 /** The profile page: the server's read first, then Try again reads it once more. */
@@ -45,19 +46,26 @@ export function EntityProfileClient({
     if (result.status === 'moved')
       router.replace(`/${locale}${entityPath(result.slug, tab)}`);
   }, [result, router, locale, tab]);
-  const content =
-    tab === 'record' && result.status === 'found' ? (
-      <EntityRecord profile={result.value} />
-    ) : (
-      <EntityProfile
-        slug={slug}
-        result={result.status === 'moved' ? { status: 'failed' } : result}
-        loading={
-          result.status === 'moved' ||
-          (query.isFetching && result.status !== 'found')
-        }
-        onRetry={() => query.refetch()}
-      />
+  const profileView = (
+    <EntityProfile
+      slug={slug}
+      result={result.status === 'moved' ? { status: 'failed' } : result}
+      loading={
+        result.status === 'moved' ||
+        (query.isFetching && result.status !== 'found')
+      }
+      onRetry={() => query.refetch()}
+    />
+  );
+  let content = profileView;
+  if (result.status === 'found' && tab === 'record')
+    content = <EntityRecord profile={result.value} />;
+  // Only the manager gets the form; anyone else keeps the public profile here.
+  if (result.status === 'found' && tab === 'edit')
+    content = (
+      <EntityOwnerAccess fallback={profileView}>
+        <EntityEditDetails profile={result.value} />
+      </EntityOwnerAccess>
     );
   return result.status === 'found' ? (
     <EntityOwnershipProvider
