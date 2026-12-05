@@ -10,6 +10,7 @@ import { getEntityProfile } from '@/services/requests/getEntityProfile';
 import { EntityProfile } from './EntityProfile';
 import { EntityOwnershipProvider } from './EntityOwnership';
 import { EntityRecord } from './EntityRecord';
+import { EntityWallets } from './EntityWallets';
 
 /** The profile page: the server's read first, then Try again reads it once more. */
 export function EntityProfileClient({
@@ -45,20 +46,22 @@ export function EntityProfileClient({
     if (result.status === 'moved')
       router.replace(`/${locale}${entityPath(result.slug, tab)}`);
   }, [result, router, locale, tab]);
-  const content =
-    tab === 'record' && result.status === 'found' ? (
-      <EntityRecord profile={result.value} />
-    ) : (
-      <EntityProfile
-        slug={slug}
-        result={result.status === 'moved' ? { status: 'failed' } : result}
-        loading={
-          result.status === 'moved' ||
-          (query.isFetching && result.status !== 'found')
-        }
-        onRetry={() => query.refetch()}
-      />
-    );
+  let content = (
+    <EntityProfile
+      slug={slug}
+      result={result.status === 'moved' ? { status: 'failed' } : result}
+      loading={
+        result.status === 'moved' ||
+        (query.isFetching && result.status !== 'found')
+      }
+      onRetry={() => query.refetch()}
+    />
+  );
+  if (result.status === 'found') {
+    if (tab === 'wallets') content = <EntityWallets profile={result.value} />;
+    else if (tab === 'record')
+      content = <EntityRecord profile={result.value} />;
+  }
   return result.status === 'found' ? (
     <EntityOwnershipProvider
       key={result.value.slug}

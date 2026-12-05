@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { entityKinds } from '@/lib/entityDirectory';
 
 export type EntityKind = (typeof entityKinds)[number];
@@ -46,6 +47,8 @@ export type EntityLinkBlockProps =
 export type WalletLinkMethod = 'signed-message' | 'transaction';
 
 export type LinkedWalletProps = {
+  header?: ReactNode;
+  children?: ReactNode;
   stakeAddress: string;
   action: { title: string; href: string };
   method: WalletLinkMethod;
