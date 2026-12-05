@@ -12,6 +12,8 @@ changes.
 
 ### Added
 
+- Private entity claims API (#508): session-bound claim codes, expiring email confirmation, confirmed-only reviewer queue, atomic approval/decline audits and multiple-manager ownership. Email remains disabled pending wording, sender and confirmation-page release gates.
+
 - Entity reviewer foundation (#507): deployment-owned per-network allow-lists, hidden cookie-session review routes, action/proposal ties and atomic public Records with private append-only decision audits.
 
 - Donor-name storage (#538): wallet-scoped source pointers, proof provenance, atomic replacement/removal and claim-ending cleanup. No public naming API or UI is enabled.

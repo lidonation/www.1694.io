@@ -1,0 +1,375 @@
+import {
+  BadRequestException,
+  ConflictException,
+  HttpException,
+  Injectable,
+  NotFoundException,
+  UnauthorizedException,
+} from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
+import { createHash, randomBytes, randomInt, randomUUID } from 'node:crypto';
+import { DataSource, type EntityManager } from 'typeorm';
+import { EntityRecordsRepository } from '../entity-registry/entity-records.repository';
+import type { Reviewer } from '../entity-review/entity-review.contract';
+import type { EntityPageQuery } from '../entity-registry/entity-profile.contract';
+import type {
+  DecideEntityClaim,
+  EntityMe,
+  OwnEntityClaim,
+  SubmitEntityClaim,
+} from './entity-claims.contract';
+import { ClaimMailService } from './claim-mail.service';
+
+const columns = `id::text, entity_id AS "entityId", code, name, role, email,
+  published_code_url AS "publishedCodeUrl", note, authorised, state,
+  submitted_at AS "submittedAt", email_confirmed_at AS "emailConfirmedAt",
+  review_started_at AS "reviewStartedAt", decided_at AS "decidedAt", reason`;
+const digest = (token: string) =>
+  createHash('sha256').update(token).digest('hex');
+type Entity = { id: string; name: string; website: string | null };
+
+@Injectable()
+export class EntityClaimsService {
+  constructor(
+    @InjectDataSource() private readonly db: DataSource,
+    private readonly mail: ClaimMailService,
+  ) {}
+
+  private actor(stakeKey: string) {
+    if (!stakeKey) throw new UnauthorizedException();
+  }
+
+  private async entity(
+    m: Pick<EntityManager, 'query'>,
+    slug: string,
+    lock = false,
+  ): Promise<Entity> {
+    const [entity] = await m.query<Entity[]>(
+      `SELECT e.id,
+      COALESCE((SELECT value#>>'{}' FROM entity_details WHERE entity_id=e.id AND field='name'),e.slug) AS name,
+      (SELECT value#>>'{}' FROM entity_details WHERE entity_id=e.id AND field='website') AS website
+      FROM entities e JOIN entity_slugs s ON s.entity_id=e.id WHERE s.slug=$1 ${lock ? 'FOR UPDATE OF e' : ''}`,
+      [slug],
+    );
+    if (!entity) throw new NotFoundException();
+    return entity;
+  }
+
+  /** A committed counter survives a rejected request or SMTP failure. */
+  private async rate(stakeKey: string, kind: 'code' | 'submit' | 'email') {
+    this.actor(stakeKey);
+    await this.db.transaction(async (m) => {
+      await m.query('SELECT pg_advisory_xact_lock(hashtext($1),hashtext($2))', [
+        stakeKey,
+        `entity-claim-${kind}`,
+      ]);
+      await m.query(
+        `DELETE FROM entity_claim_rate_event WHERE created_at<=clock_timestamp()-interval '60 seconds'`,
+      );
+      const [{ count }] = await m.query<{ count: number }[]>(
+        `SELECT count(*)::int AS count FROM entity_claim_rate_event WHERE stake_key=$1 AND kind=$2`,
+        [stakeKey, kind],
+      );
+      if (count >= (kind === 'email' ? 1 : 5))
+        throw new HttpException(
+          'You are doing that too quickly. Wait a minute and try again.',
+          429,
+        );
+      await m.query(
+        'INSERT INTO entity_claim_rate_event(stake_key,kind) VALUES($1,$2)',
+        [stakeKey, kind],
+      );
+    });
+  }
+
+  private async mayStart(m: EntityManager, entityId: string, stakeKey: string) {
+    const rows = await m.query<unknown[]>(
+      `SELECT id FROM entity_claims WHERE entity_id=$1 AND stake_key=$2 AND state IN ('submitted','in_review','approved')`,
+      [entityId, stakeKey],
+    );
+    if (rows.length)
+      throw new ConflictException(
+        'You already have an open or approved claim on this profile.',
+      );
+  }
+
+  async issueCode(slug: string, stakeKey: string) {
+    await this.rate(stakeKey, 'code');
+    return this.db.transaction(async (m) => {
+      const entity = await this.entity(m, slug, true);
+      await this.mayStart(m, entity.id, stakeKey);
+      await m.query(
+        'DELETE FROM entity_claim_codes WHERE expires_at<=clock_timestamp()',
+      );
+      const [existing] = await m.query<{ code: string; expiresAt: Date }[]>(
+        'SELECT code,expires_at AS "expiresAt" FROM entity_claim_codes WHERE entity_id=$1 AND stake_key=$2',
+        [entity.id, stakeKey],
+      );
+      if (existing) return existing;
+      const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      const part = () =>
+        Array.from(
+          { length: 4 },
+          () => alphabet[randomInt(alphabet.length)],
+        ).join('');
+      const code = `1694-claim-${part()}-${part()}`;
+      const [issued] = await m.query<{ code: string; expiresAt: Date }[]>(
+        `INSERT INTO entity_claim_codes(entity_id,stake_key,code,expires_at) VALUES($1,$2,$3,clock_timestamp()+interval '24 hours') RETURNING code,expires_at AS "expiresAt"`,
+        [entity.id, stakeKey, code],
+      );
+      return issued;
+    });
+  }
+
+  private checkEmail(entity: Entity, input: SubmitEntityClaim) {
+    let domain: string | null = null;
+    if (entity.website) {
+      try {
+        domain = new URL(entity.website).hostname
+          .toLowerCase()
+          .replace(/^www\./, '');
+      } catch {
+        throw new BadRequestException(
+          'The organisation website needs review before a claim can be submitted.',
+        );
+      }
+    }
+    if (
+      (domain && input.email.split('@')[1].toLowerCase() !== domain) ||
+      (!domain && !input.note.trim())
+    )
+      throw new BadRequestException({
+        statusCode: 400,
+        message: domain
+          ? 'Use an email address at the organisation’s own domain.'
+          : 'Explain in the note how a claim can be checked without an organisation domain.',
+        issues: [
+          {
+            location: 'body',
+            path: domain ? 'email' : 'note',
+            code: 'custom',
+            message: domain
+              ? `Use an address at ${domain}.`
+              : 'A note is required for an entity without a domain.',
+          },
+        ],
+      });
+  }
+
+  async submit(slug: string, stakeKey: string, input: SubmitEntityClaim) {
+    await this.rate(stakeKey, 'submit');
+    return this.db.transaction(async (m) => {
+      const entity = await this.entity(m, slug, true);
+      await this.mayStart(m, entity.id, stakeKey);
+      this.checkEmail(entity, input);
+      const [codes] = await m.query<[unknown[], number]>(
+        `DELETE FROM entity_claim_codes WHERE entity_id=$1 AND stake_key=$2 AND code=$3 AND expires_at>clock_timestamp() RETURNING code`,
+        [entity.id, stakeKey, input.code],
+      );
+      if (!codes.length)
+        throw new BadRequestException(
+          'Issue a fresh claim code for this account and profile.',
+        );
+      await this.rate(stakeKey, 'email');
+      const id = randomUUID(),
+        token = randomBytes(32).toString('hex');
+      await m.query(
+        `INSERT INTO entity_claims(id,entity_id,stake_key,code,name,role,email,published_code_url,note,authorised,token_hash,token_expires_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,true,$10,clock_timestamp()+interval '24 hours')`,
+        [
+          id,
+          entity.id,
+          stakeKey,
+          input.code,
+          input.name,
+          input.role,
+          input.email,
+          input.publishedCodeUrl,
+          input.note,
+          digest(token),
+        ],
+      );
+      await this.mail.send(input.email, entity.name, id, token);
+      return this.own(m, id, stakeKey);
+    });
+  }
+
+  private async own(
+    m: Pick<EntityManager, 'query'>,
+    id: string,
+    stakeKey: string,
+  ): Promise<OwnEntityClaim> {
+    this.actor(stakeKey);
+    const [claim] = await m.query<OwnEntityClaim[]>(
+      `SELECT ${columns} FROM entity_claims WHERE id=$1 AND stake_key=$2`,
+      [id, stakeKey],
+    );
+    if (!claim) throw new NotFoundException();
+    return claim;
+  }
+
+  async read(id: string, stakeKey: string) {
+    return this.own(this.db, id, stakeKey);
+  }
+
+  async resend(id: string, stakeKey: string) {
+    await this.rate(stakeKey, 'email');
+    return this.db.transaction(async (m) => {
+      const [claim] = await m.query<{ email: string; entity_id: string }[]>(
+        `SELECT email,entity_id FROM entity_claims WHERE id=$1 AND stake_key=$2 AND state='submitted' AND email_confirmed_at IS NULL FOR UPDATE`,
+        [id, stakeKey],
+      );
+      if (!claim) throw new NotFoundException();
+      const [{ name }] = await m.query<{ name: string }[]>(
+        `SELECT COALESCE((SELECT value#>>'{}' FROM entity_details WHERE entity_id=e.id AND field='name'),slug) AS name FROM entities e WHERE id=$1`,
+        [claim.entity_id],
+      );
+      const token = randomBytes(32).toString('hex');
+      await m.query(
+        `UPDATE entity_claims SET token_hash=$2,token_expires_at=clock_timestamp()+interval '24 hours' WHERE id=$1`,
+        [id, digest(token)],
+      );
+      await this.mail.send(claim.email, name, id, token);
+      return { sent: true };
+    });
+  }
+
+  async confirm(id: string, token: string) {
+    const [rows] = await this.db.query<[unknown[], number]>(
+      `UPDATE entity_claims SET email_confirmed_at=clock_timestamp(),token_hash=NULL,token_expires_at=NULL WHERE id=$1 AND token_hash=$2 AND token_expires_at>clock_timestamp() AND state='submitted' AND email_confirmed_at IS NULL RETURNING id`,
+      [id, digest(token)],
+    );
+    if (!rows.length)
+      throw new BadRequestException(
+        'The confirmation link has expired or is unavailable.',
+      );
+    return { confirmed: true };
+  }
+
+  async me(slug: string, stakeKey?: string): Promise<EntityMe> {
+    const entity = await this.entity(this.db, slug);
+    const [row] = await this.db.query<
+      {
+        own: OwnEntityClaim | null;
+        claimed: boolean;
+        pending: boolean;
+      }[]
+    >(
+      `SELECT
+      (SELECT row_to_json(own_claim) FROM (SELECT ${columns} FROM entity_claims
+        WHERE entity_id=$1 AND stake_key=$2
+        ORDER BY (state='approved') DESC,submitted_at DESC,id DESC LIMIT 1) own_claim) AS own,
+      EXISTS(SELECT 1 FROM entity_claims WHERE entity_id=$1 AND state='approved') AS claimed,
+      EXISTS(SELECT 1 FROM entity_claims WHERE entity_id=$1 AND state IN ('submitted','in_review') AND email_confirmed_at IS NOT NULL) AS pending`,
+      [entity.id, stakeKey ?? null],
+    );
+    if (!stakeKey) return { state: 'not_signed_in', claimPending: row.pending };
+    if (row.own)
+      return {
+        state: row.own.state === 'approved' ? 'manager' : 'claim',
+        claimPending: row.pending,
+        claim: row.own,
+      };
+    return {
+      state: row.claimed ? 'managed_by_another' : 'no_claim',
+      claimPending: row.pending,
+    };
+  }
+
+  async queue(page: EntityPageQuery) {
+    const rows = await this.db.query<
+      Array<OwnEntityClaim & { stakeKey: string }>
+    >(
+      `SELECT ${columns},stake_key AS "stakeKey" FROM entity_claims WHERE email_confirmed_at IS NOT NULL AND state IN ('submitted','in_review') ORDER BY submitted_at,id LIMIT $1 OFFSET $2`,
+      [page.pageSize, (page.page - 1) * page.pageSize],
+    );
+    return { data: rows, currentPage: page.page, itemsPerPage: page.pageSize };
+  }
+
+  async reviewRead(id: string) {
+    const [claim] = await this.db.query<
+      Array<OwnEntityClaim & { stakeKey: string }>
+    >(
+      `SELECT ${columns},stake_key AS "stakeKey" FROM entity_claims WHERE id=$1 AND email_confirmed_at IS NOT NULL`,
+      [id],
+    );
+    if (!claim) throw new NotFoundException();
+    return claim;
+  }
+
+  async decide(id: string, reviewer: Reviewer, input: DecideEntityClaim) {
+    const claim = await this.reviewRead(id);
+    return this.db.transaction(async (m) => {
+      // All approvals lock the entity before the claim so concurrent managers increment safely.
+      await m.query('SELECT id FROM entities WHERE id=$1 FOR UPDATE', [
+        claim.entityId,
+      ]);
+      const [current] = await m.query<OwnEntityClaim[]>(
+        `SELECT ${columns} FROM entity_claims WHERE id=$1 AND email_confirmed_at IS NOT NULL FOR UPDATE`,
+        [id],
+      );
+      if (!current) throw new NotFoundException();
+      if (
+        current.state === 'approved' ||
+        current.state === 'declined' ||
+        (input.decision === 'start_review' && current.state !== 'submitted')
+      )
+        throw new ConflictException(
+          'This claim has already moved to another state.',
+        );
+      const state =
+        input.decision === 'start_review'
+          ? 'in_review'
+          : input.decision === 'approve'
+            ? 'approved'
+            : 'declined';
+      const reason =
+        input.decision === 'decline'
+          ? input.reason
+          : input.decision === 'approve'
+            ? 'Claim approved'
+            : 'Claim review started';
+      await m.query(
+        `UPDATE entity_claims SET state=$2,review_started_at=COALESCE(review_started_at,clock_timestamp()),decided_at=CASE WHEN $2='in_review' THEN NULL ELSE clock_timestamp() END,reason=$3 WHERE id=$1`,
+        [id, state, input.decision === 'decline' ? reason : null],
+      );
+      if (state === 'approved')
+        await m.query(
+          'UPDATE entities SET approved_claim_count=approved_claim_count+1 WHERE id=$1',
+          [claim.entityId],
+        );
+      // Non-approval entries are private to the audit: public Record filtering excludes these change names.
+      const record = await new EntityRecordsRepository(m).append({
+        entityId: claim.entityId,
+        author: 'Lido Nation',
+        change:
+          state === 'approved'
+            ? 'Claim approved'
+            : state === 'declined'
+              ? 'Claim declined'
+              : 'Claim review started',
+      });
+      await m.query(
+        `INSERT INTO entity_review_audit(entity_id,network,reviewer_stake_address,decision,reason,details,record_id) VALUES($1,$2,$3,$4,$5,$6::jsonb,$7)`,
+        [
+          claim.entityId,
+          reviewer.network,
+          reviewer.stakeKey,
+          `claim_${input.decision}`,
+          reason,
+          JSON.stringify({ claimId: id }),
+          record.id,
+        ],
+      );
+      return this.own(
+        m,
+        id,
+        (
+          await m.query<{ stake_key: string }[]>(
+            'SELECT stake_key FROM entity_claims WHERE id=$1',
+            [id],
+          )
+        )[0].stake_key,
+      );
+    });
+  }
+}

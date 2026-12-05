@@ -1,3 +1,4 @@
+import { EntityClaimsModule } from './entity-claims/entity-claims.module';
 import { EntityReviewModule } from './entity-review/entity-review.module';
 import { EntityProfileModule } from './entity-registry/entity-profile.module';
 import { Module } from '@nestjs/common';
@@ -56,6 +57,7 @@ import { FundingGroupsModule } from './funding-groups/funding-groups.module';
     FundingGroupsModule,
     EntityProfileModule,
     EntityReviewModule,
+    EntityClaimsModule,
     EntitiesModule,
     HistoryModule,
     DbModule,
