@@ -1,9 +1,10 @@
+import { entityDirectoryPath } from '@/lib/entityRoutes';
 import { headerDestinations } from './header.types';
 
 export const mobileDestinations = {
   ...headerDestinations,
   mbos: '/cardano-mbos-groups',
-  entities: '/cardano-funded-entities',
+  entities: entityDirectoryPath,
 } as const;
 
 export type MobileDestination = keyof typeof mobileDestinations;

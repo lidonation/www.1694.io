@@ -933,6 +933,23 @@
     "imageSize": "Picha isizidi MB {max}",
     "invalidValue": "Kagua thamani hii"
   },
+  "networkDRepVotingPowerHistory": {
+    "title": "Nguvu ya kura ya DRep kwenye mtandao kwa kila epochi",
+    "credentialedPower": "Nguvu ya kura ya DRep walio na kitambulisho",
+    "credentialCount": "Idadi ya DRep kwenye rekodi",
+    "alwaysAbstain": "Kujizuia daima",
+    "alwaysNoConfidence": "Kutokuwa na imani daima",
+    "showTable": "Onyesha jedwali la nguvu ya kura kwenye mtandao",
+    "showChart": "Onyesha chati ya nguvu ya kura kwenye mtandao",
+    "tableActive": "Mwonekano wa jedwali unatumika",
+    "chartActive": "Mwonekano wa chati unatumika",
+    "definition": "Nguvu ya kura iliyorekodiwa kwa vitambulisho vya DRep na chaguo mbili za kukasimu kiotomatiki katika kila epochi.",
+    "unit": "Nguvu ya kura kwa ada (₳)",
+    "source": "Rekodi za daftari la Preview kupitia db-sync",
+    "latest": "Epochi {epoch}: DRep {count, number} walio na vitambulisho wana jumla ya nguvu ya kura ya {amount}.",
+    "noSnapshots": "Hakuna rekodi katika kipindi hiki.",
+    "coverage": "Epochi 30 zilizokamilika karibuni kwenye Preview, bila kutegemea vichujio vilivyo juu. Kistari kinamaanisha hakuna rekodi. Hii si idadi ya waliosajiliwa, hisa ya sasa, wala nguvu inayostahili kupigia kura pendekezo."
+  },
   "profileVotingPowerHistory": {
     "title": "Nguvu ya kupiga kura kwa kila enzi",
     "definition": "Nguvu ya kupiga kura iliyorekodiwa kwa DRep huyu katika kila enzi iliyokamilika ya Preview, si kiasi kilichokabidhiwa sasa.",
@@ -2347,7 +2364,14 @@
     "unimportedName": "{metric}: bado haijaingizwa",
     "unpublishedExplanation": "Shirika halijachapisha takwimu hii.",
     "unimportedExplanation": "Takwimu hii ipo kwenye zana ya kikundi lakini bado haijaingizwa.",
-    "linkWallet": "Unganisha pochi ya shirika"
+    "linkWallet": "Unganisha pochi ya shirika",
+    "claimToPublish": "Je, wewe ni {name}? Dai wasifu huu ili kuichapisha",
+    "linkForTransparency": "Unganisha pochi kwa uwazi",
+    "unpublishedBy": "{name} haijachapisha takwimu hii.",
+    "notAttributable": "Haiwezi kuhusishwa",
+    "unattributableName": "{metric}: haiwezi kuhusishwa. {reason}",
+    "chainShowsNone": "Mnyororo hauonyeshi chochote.",
+    "noneName": "{value}. Mnyororo hauonyeshi chochote."
   },
   "cycleSummary": {
     "region": "Muhtasari wa mzunguko",
@@ -3487,6 +3511,70 @@
       "sourceWithoutStart": "Chanzo: {source} · Imesasishwa katika epoch {updated}",
       "readingEpochOnly": "Epoch {epoch}.",
       "readingNone": "Hakuna kilichorekodiwa"
+    }
+  },
+  "entityParts": {
+    "status": {
+      "unclaimed": "Haijadaiwa",
+      "claimed": "Imedaiwa",
+      "walletLinked": "Imedaiwa · pochi imeunganishwa"
+    },
+    "kinds": {
+      "organisation": "Shirika",
+      "company": "Kampuni",
+      "open_source_project": "Mradi wa chanzo huria",
+      "dao": "DAO",
+      "member_based_organisation": "Shirika la wanachama",
+      "community_group": "Kikundi cha jamii",
+      "person": "Mtu binafsi"
+    },
+    "card": {
+      "governanceActions": "Hatua za utawala",
+      "proposals": "Mapendekezo nje ya mnyororo",
+      "awarded": "Kilichotolewa",
+      "groupFigures": "Takwimu ziko kwenye ukurasa wa kikundi chake",
+      "viewProfile": "Tazama wasifu",
+      "viewProfileName": "Tazama wasifu wa {name}"
+    },
+    "line": {
+      "entity": "Shirika",
+      "submittedBy": "Imewasilishwa na",
+      "linkName": "{label}: {name}, {status}",
+      "basis": {
+        "metadata": "Imehusishwa na hatua hii kupitia metadata yake yenyewe",
+        "publicRecord": "Imehusishwa na hatua hii kupitia rekodi ya umma",
+        "person": "Imehusishwa na hatua hii na mtu wa Lido Nation"
+      }
+    },
+    "linkBlock": {
+      "group": {
+        "title": "Ukurasa wa kikundi",
+        "text": "{name} pia inaendesha mchakato wa ufadhili. Mizunguko, mapendekezo na takwimu zake ziko kwenye ukurasa wa kikundi.",
+        "link": "Nenda kwenye ukurasa wa kikundi",
+        "linkName": "Nenda kwenye ukurasa wa kikundi wa {name}"
+      },
+      "drep": {
+        "title": "Wasifu wa DRep",
+        "text": "{name} pia ni DRep. Kura na ukabidhi wake viko kwenye wasifu wa DRep.",
+        "link": "Nenda kwenye wasifu wa DRep",
+        "linkName": "Nenda kwenye wasifu wa DRep wa {name}"
+      }
+    },
+    "wallet": {
+      "statement": "Inadhibiti anwani ambayo amana ya hatua hii inarudishwa",
+      "method": {
+        "signedMessage": "Ujumbe uliotiwa saini",
+        "transaction": "Muamala kwenye mnyororo"
+      },
+      "proved": "Imethibitishwa {date}",
+      "lastConfirmed": "Ilithibitishwa mara ya mwisho {date}",
+      "shared": "{count, plural, one {Anwani hii pia ni anwani ya kurudishiwa ya hatua # nyingine ya utawala.} other {Anwani hii pia ni anwani ya kurudishiwa ya hatua # nyingine za utawala.}}",
+      "disclaimer": "Hii haionyeshi nani aliandika au aliwasilisha hatua hii.",
+      "rowName": "Anwani ya stake {address}. {statement}: {action}. {method} · {date}.",
+      "copyAddress": "Nakili anwani ya stake {address}",
+      "copied": "Anwani ya stake imenakiliwa",
+      "viewAddress": "Tazama anwani",
+      "viewAddressName": "Tazama anwani {address} kwenye {destination}. Inaondoka 1694.io, inafunguka kwenye kichupo kipya"
     }
   }
 }

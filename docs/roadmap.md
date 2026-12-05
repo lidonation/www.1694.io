@@ -1,5 +1,7 @@
 # Project Roadmap
 
+- **Donor-name storage (#538)**: Wallet-scoped name pointers and proof history, atomic replace/remove helpers and same-transaction claim-ending triggers implemented for review. Public naming and donor-line APIs remain #539/#540. No deployment. See [storage contract](implementation/538-donation-donor-names.md).
+
 - **Entity directory API (#497)**: Public 24-row pages, names-only search, kind/profile filters, stable ordering, sourced read dates, permissioned logos and card counts verified locally. Uses #499's shared Awarded figures unchanged, including group-page references. Historical record age remains unknown without an observed epoch. No deployment. See [API contract](implementation/497-entities-list-api.md).
 
 - **Record entity attribution (#500)**: Explicit, dated and network/source-qualified entity summaries on governance and proposal records, permission-bearing logos and nullable ambiguity handling. Client contracts retain the data; entity-line UI remains #506. No deployment. See [consumer contract](implementation/500-record-entity.md).

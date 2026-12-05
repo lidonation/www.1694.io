@@ -4,7 +4,6 @@ import { expect, test, vi } from 'vitest';
 import { locales, type Locale } from '@/constants/locales';
 import { expectNoAxeViolations } from '../components/ui/helpers';
 import * as mbos from '@/app/[locale]/cardano-mbos-groups/page';
-import * as entities from '@/app/[locale]/cardano-funded-entities/page';
 import en from '../../../messages/en.json';
 import de from '../../../messages/de.json';
 import ja from '../../../messages/ja.json';
@@ -30,7 +29,6 @@ vi.mock('next/navigation', async (original) => ({
 
 const pages = [
   { key: 'mbos', page: mbos, subject: 'MBOs and groups' },
-  { key: 'entities', page: entities, subject: 'Cardano entities' },
 ] as const;
 
 for (const locale of locales.variants) {

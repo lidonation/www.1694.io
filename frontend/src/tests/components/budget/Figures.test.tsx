@@ -222,7 +222,7 @@ describe('figure stub', () => {
       if (state === 'not-published') {
         expect(
           screen.getByRole('link', { name: "Link the organisation's wallet" }),
-        ).toHaveAttribute('href', '/en/cardano-funded-entities');
+        ).toHaveAttribute('href', '/en/cardano-treasury-funded-entities');
         expect(
           screen.getByText('The organisation has not published this figure.'),
         ).toBeVisible();
@@ -249,4 +249,77 @@ describe('figure stub', () => {
       await expectNoAxeViolations(container);
     },
   );
+});
+
+describe('a true zero, the stub and not attributable', () => {
+  const zero = {
+    ...chain,
+    readAt: '2026-12-02',
+    value: { kind: 'ada', lovelace: '0' },
+  } as const;
+  test('an explained on-chain zero says the chain shows none and shows its source', () => {
+    view(
+      <FigureBySource
+        metric="Returned to the treasury"
+        groupName=""
+        chain={zero}
+        groupReports={false}
+        explainZero
+      />,
+    );
+    const figure = screen.getByRole('figure');
+    expect(figure).toHaveAccessibleName(
+      'On chain, read 2 December 2026: 0 ada. The chain shows none.',
+    );
+    expect(within(figure).getByText('The chain shows none.')).toBeVisible();
+    expect(within(figure).getByText(/On chain · read/)).not.toHaveClass(
+      'sr-only',
+    );
+  });
+  test('a non-zero chain figure is not explained as none', () => {
+    view(
+      <FigureBySource
+        {...props}
+        groupReports={false}
+        reports={[]}
+        explainZero
+      />,
+    );
+    expect(screen.queryByText('The chain shows none.')).not.toBeInTheDocument();
+  });
+  test('the three can be told apart by words and by mark, with colour removed', () => {
+    const parts = [
+      <FigureBySource
+        key="zero"
+        metric="Returned"
+        groupName=""
+        chain={zero}
+        groupReports={false}
+        explainZero
+      />,
+      <FigureStub key="stub" metric="Returned" state="not-published" />,
+      <FigureStub
+        key="na"
+        metric="Returned"
+        state="not-attributable"
+        reason="It cannot be split."
+      />,
+    ];
+    const seen = parts.map((part) => {
+      const { container, unmount } = view(part);
+      const result = {
+        text: container.textContent,
+        marks: [...container.querySelectorAll('[data-mark]')].map((node) =>
+          node.getAttribute('data-mark'),
+        ),
+      };
+      unmount();
+      return result;
+    });
+    expect(seen.map((part) => part.marks)).toEqual([[], ['ring'], ['dash']]);
+    expect(new Set(seen.map((part) => part.text)).size).toBe(3);
+    expect(seen[0].text).toMatch(/₳\s0/);
+    expect(seen[1].text).not.toMatch(/₳|0/);
+    expect(seen[2].text).not.toMatch(/₳|0/);
+  });
 });

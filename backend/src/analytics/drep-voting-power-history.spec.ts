@@ -27,6 +27,7 @@ let app: INestApplication<Parameters<typeof request>[0]> | undefined;
 async function setup(
   enabled = true,
   gateway = true,
+  network = false,
   extra: Record<string, string> = {},
 ) {
   const get = vi.fn().mockReturnValue(of({ data: source }));
@@ -45,6 +46,7 @@ async function setup(
         provide: ConfigService,
         useValue: new ConfigService({
           DREP_VOTING_POWER_HISTORY_ENABLED: enabled ? 'true' : 'false',
+          DREP_NETWORK_VOTING_POWER_HISTORY_ENABLED: network ? 'true' : 'false',
           ...extra,
           ...(gateway
             ? {
@@ -70,6 +72,64 @@ async function setup(
 afterEach(async () => {
   await app?.close();
   app = undefined;
+});
+
+const networkRoute = '/analytics/dreps/voting-power-history?from=1199&to=1201';
+const networkPoint = {
+  epoch: 1200,
+  credentialed_drep_count: 2,
+  credentialed_voting_power_lovelace: '12345678901234567',
+  always_abstain_lovelace: '0',
+  always_no_confidence_lovelace: null,
+};
+const networkSource = { ...source, epochs: [networkPoint] };
+
+describe('Network DRep gateway history API', () => {
+  it('uses one authenticated aggregate request and preserves gaps, zero, null and exact amounts', async () => {
+    const { api, get } = await setup(false, true, true);
+    get.mockReturnValueOnce(of({ data: networkSource }));
+    await api
+      .get(networkRoute)
+      .expect('Cache-Control', 'no-store')
+      .expect(200, { ...networkSource, from: 1199, to: 1201 });
+    expect(get).toHaveBeenCalledExactlyOnceWith(
+      'http://preview.example.test/api/v0/governance/voting-power/drep-summary',
+      expect.objectContaining({
+        params: { from: 1199, to: 1201 },
+        headers: { project_id: 'test-project-id' },
+        maxRedirects: 0,
+      }),
+    );
+    // The network summary shares the per-instance cache.
+    await api
+      .get(networkRoute)
+      .expect(200, { ...networkSource, from: 1199, to: 1201 });
+    expect(get).toHaveBeenCalledTimes(1);
+    await api.get(route(legacy)).expect(404);
+  });
+
+  it('is independently off and rejects invalid ranges and malformed data', async () => {
+    const disabled = await setup();
+    await disabled.api.get(networkRoute).expect(404);
+    expect(disabled.get).not.toHaveBeenCalled();
+    await app?.close();
+    const { get, api, budget } = await setup(true, true, true);
+    await api
+      .get('/analytics/dreps/voting-power-history?from=1&to=31')
+      .expect(400);
+    expect(get).not.toHaveBeenCalled();
+    for (const epochs of [
+      [networkPoint, networkPoint],
+      [{ ...networkPoint, epoch: 1202 }],
+      [{ ...networkPoint, credentialed_drep_count: -1 }],
+      [{ ...networkPoint, always_abstain_lovelace: '45000000000000000' }],
+      [{ ...networkPoint, always_no_confidence_lovelace: 0 }],
+    ]) {
+      get.mockReturnValueOnce(of({ data: { ...networkSource, epochs } }));
+      await api.get(networkRoute).expect(503);
+    }
+    expect(budget.failure).not.toHaveBeenCalled();
+  });
 });
 
 describe('DRep gateway history API', () => {
@@ -173,7 +233,7 @@ describe('DRep gateway history API', () => {
   });
 
   it('stops spending the shared budget once the hourly history limit is reached', async () => {
-    const { get, budget, api } = await setup(true, true, {
+    const { get, budget, api } = await setup(true, true, false, {
       DREP_VOTING_POWER_HISTORY_HOURLY_LIMIT: '2',
     });
     await api.get(route(legacy, 'from=1199&to=1201')).expect(200);
@@ -186,7 +246,9 @@ describe('DRep gateway history API', () => {
 
   it('refuses to start with an invalid hourly history limit', async () => {
     await expect(
-      setup(true, true, { DREP_VOTING_POWER_HISTORY_HOURLY_LIMIT: 'lots' }),
+      setup(true, true, false, {
+        DREP_VOTING_POWER_HISTORY_HOURLY_LIMIT: 'lots',
+      }),
     ).rejects.toThrow('DREP_VOTING_POWER_HISTORY_HOURLY_LIMIT');
   });
 });

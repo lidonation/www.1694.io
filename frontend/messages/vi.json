@@ -933,6 +933,23 @@
     "imageSize": "Ảnh không được vượt quá {max} MB",
     "invalidValue": "Kiểm tra giá trị này"
   },
+  "networkDRepVotingPowerHistory": {
+    "title": "Quyền biểu quyết DRep toàn mạng theo epoch",
+    "credentialedPower": "Quyền biểu quyết của DRep có thông tin xác thực",
+    "credentialCount": "Số DRep trong bản ghi",
+    "alwaysAbstain": "Luôn bỏ phiếu trắng",
+    "alwaysNoConfidence": "Luôn bất tín nhiệm",
+    "showTable": "Hiện bảng quyền biểu quyết toàn mạng",
+    "showChart": "Hiện biểu đồ quyền biểu quyết toàn mạng",
+    "tableActive": "Đang hiển thị bảng",
+    "chartActive": "Đang hiển thị biểu đồ",
+    "definition": "Quyền biểu quyết được ghi nhận cho thông tin xác thực của DRep và hai tùy chọn ủy quyền tự động ở từng epoch.",
+    "unit": "Quyền biểu quyết tính bằng ada (₳)",
+    "source": "Bản ghi sổ cái Preview qua db-sync",
+    "latest": "Epoch {epoch}: {count, number} DRep có thông tin xác thực với tổng quyền biểu quyết là {amount}.",
+    "noSnapshots": "Không có bản ghi nào trong khoảng thời gian này.",
+    "coverage": "30 epoch đã hoàn tất gần nhất trên Preview, không phụ thuộc vào các bộ lọc phía trên. Dấu gạch ngang biểu thị không có bản ghi. Đây không phải số lượng đăng ký, lượng stake hiện tại hay quyền biểu quyết đủ điều kiện cho một đề xuất."
+  },
   "profileVotingPowerHistory": {
     "title": "Quyền biểu quyết theo kỷ nguyên",
     "definition": "Quyền biểu quyết được ghi lại cho DRep này trong từng kỷ nguyên Preview đã hoàn tất, không phải lượng stake đang được ủy quyền.",
@@ -2347,7 +2364,14 @@
     "unimportedName": "{metric}: chưa nhập",
     "unpublishedExplanation": "Tổ chức chưa công bố số liệu này.",
     "unimportedExplanation": "Số liệu này có trong công cụ của nhóm nhưng chưa được nhập.",
-    "linkWallet": "Liên kết ví của tổ chức"
+    "linkWallet": "Liên kết ví của tổ chức",
+    "claimToPublish": "Bạn là {name}? Hãy nhận hồ sơ này để công bố số liệu",
+    "linkForTransparency": "Liên kết ví để minh bạch",
+    "unpublishedBy": "{name} chưa công bố số liệu này.",
+    "notAttributable": "Không thể quy về",
+    "unattributableName": "{metric}: không thể quy về. {reason}",
+    "chainShowsNone": "Chuỗi không ghi nhận khoản nào.",
+    "noneName": "{value}. Chuỗi không ghi nhận khoản nào."
   },
   "cycleSummary": {
     "region": "Tóm tắt chu kỳ",
@@ -3487,6 +3511,70 @@
       "sourceWithoutStart": "Nguồn: {source} · Cập nhật tại epoch {updated}",
       "readingEpochOnly": "Epoch {epoch}.",
       "readingNone": "Chưa ghi nhận mục nào"
+    }
+  },
+  "entityParts": {
+    "status": {
+      "unclaimed": "Chưa được nhận",
+      "claimed": "Đã được nhận",
+      "walletLinked": "Đã được nhận · đã liên kết ví"
+    },
+    "kinds": {
+      "organisation": "Tổ chức",
+      "company": "Công ty",
+      "open_source_project": "Dự án mã nguồn mở",
+      "dao": "DAO",
+      "member_based_organisation": "Tổ chức thành viên",
+      "community_group": "Nhóm cộng đồng",
+      "person": "Cá nhân"
+    },
+    "card": {
+      "governanceActions": "Hành động quản trị",
+      "proposals": "Đề xuất ngoài chuỗi",
+      "awarded": "Được trao",
+      "groupFigures": "Số liệu nằm trên trang nhóm của tổ chức này",
+      "viewProfile": "Xem hồ sơ",
+      "viewProfileName": "Xem hồ sơ của {name}"
+    },
+    "line": {
+      "entity": "Tổ chức",
+      "submittedBy": "Được gửi bởi",
+      "linkName": "{label}: {name}, {status}",
+      "basis": {
+        "metadata": "Gắn với hành động này qua siêu dữ liệu của chính nó",
+        "publicRecord": "Gắn với hành động này qua hồ sơ công khai",
+        "person": "Gắn với hành động này bởi một người tại Lido Nation"
+      }
+    },
+    "linkBlock": {
+      "group": {
+        "title": "Trang nhóm",
+        "text": "{name} cũng điều hành một quy trình tài trợ. Các chu kỳ, đề xuất và số liệu nằm trên trang nhóm.",
+        "link": "Đến trang nhóm",
+        "linkName": "Đến trang nhóm của {name}"
+      },
+      "drep": {
+        "title": "Hồ sơ DRep",
+        "text": "{name} cũng là một DRep. Phiếu bầu và ủy quyền nằm trên hồ sơ DRep.",
+        "link": "Đến hồ sơ DRep",
+        "linkName": "Đến hồ sơ DRep của {name}"
+      }
+    },
+    "wallet": {
+      "statement": "Kiểm soát địa chỉ nhận lại khoản đặt cọc của hành động này",
+      "method": {
+        "signedMessage": "Tin nhắn đã ký",
+        "transaction": "Giao dịch trên chuỗi"
+      },
+      "proved": "Đã chứng minh ngày {date}",
+      "lastConfirmed": "Xác nhận lần cuối ngày {date}",
+      "shared": "{count, plural, other {Địa chỉ này cũng là địa chỉ hoàn trả của # hành động quản trị khác.}}",
+      "disclaimer": "Điều này không cho biết ai đã viết hoặc gửi hành động.",
+      "rowName": "Địa chỉ stake {address}. {statement}: {action}. {method} · {date}.",
+      "copyAddress": "Sao chép địa chỉ stake {address}",
+      "copied": "Đã sao chép địa chỉ stake",
+      "viewAddress": "Xem địa chỉ",
+      "viewAddressName": "Xem địa chỉ {address} trên {destination}. Rời 1694.io, mở trong thẻ mới"
     }
   }
 }

@@ -5,8 +5,7 @@ import { useTranslations } from 'next-intl';
 import { StatePanel } from '@/components/ui/StatePanel';
 import { headerDestinations as routes } from '@/components/layout/header.types';
 
-export default function NotFound() {
-  const pathname = usePathname();
+export function SiteNotFound({ pathname }: { pathname: string }) {
   const t = useTranslations('system');
   return (
     <div className="py-space-9" data-system-page="not-found">
@@ -29,4 +28,8 @@ export default function NotFound() {
       </div>
     </div>
   );
+}
+
+export default function NotFound() {
+  return <SiteNotFound pathname={usePathname()} />;
 }

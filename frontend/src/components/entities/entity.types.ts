@@ -1,0 +1,53 @@
+import type { entityKinds } from '@/lib/entityDirectory';
+
+export type EntityKind = (typeof entityKinds)[number];
+
+/** Spec 17 section 6.2: a link only "Last confirmed" still counts as linked. */
+export type EntityStatus = 'unclaimed' | 'claimed' | 'wallet-linked';
+
+export type EntityReference = {
+  slug: string;
+  name: string;
+  status: EntityStatus;
+  /** Present only where 1694.io has permission to show the logo. */
+  logoUrl?: string | null;
+};
+
+/** The card's one headline figure (spec 17 section 5). */
+export type EntityCardFigure =
+  | { kind: 'awarded'; lovelace: string }
+  | { kind: 'not-published' }
+  | { kind: 'group' };
+
+export type EntityCardProps = {
+  entity: EntityReference & { kind: EntityKind };
+  governanceActions: number;
+  proposals: number;
+  figure?: EntityCardFigure;
+  headingLevel?: 2 | 3;
+};
+
+/** Spec 17 section 9: how the tie between an action and an entity was made. */
+export type EntityTieBasis = 'metadata' | 'public-record' | 'person';
+
+export type EntityLineProps = {
+  label: 'entity' | 'submitted-by';
+  entity: EntityReference;
+  basis?: EntityTieBasis;
+};
+
+export type EntityLinkBlockProps =
+  | { to: 'group'; name: string; groupSlug: string }
+  | { to: 'drep'; name: string; drepId: string };
+
+export type WalletLinkMethod = 'signed-message' | 'transaction';
+
+export type LinkedWalletProps = {
+  stakeAddress: string;
+  action: { title: string; href: string };
+  method: WalletLinkMethod;
+  /** ISO instant or calendar date of the last proof. */
+  provedAt: string;
+  /** How many other governance actions return their deposit to this address. */
+  otherActions: number;
+};
