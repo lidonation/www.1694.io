@@ -161,6 +161,40 @@ is replaced only in the throwaway test chart with dummy release-owned Secrets;
 real ownership checks and filtering are retained. A live rollout is still required
 for issue completion; offline fixtures do not establish deployed pod state.
 
+## DRep Votes page: live gateway record
+
+Set `DREP_VOTES_GATEWAY=true` in the backend environment only after the matching
+internal Koios gateway has enabled its db-sync DRep voting-record endpoints.
+No frontend configuration or migration is needed. See the infrastructure
+[Koios gateway runbook](https://gitlab.2lovelaces.io/2lovelaces/infrastructure/-/blob/main/wiki/runbooks/koios-gateway.md#drep-voting-record-for-1694io)
+for the db-sync completeness attestation and least-privilege reader grants.
+
+The list and action locator keep the existing API shape. A single canonical
+snapshot provides the indexed block time and epoch, page rows and unfiltered
+closed-action totals. The gateway builds registration periods from DRep
+registration and retirement certificates, then finds proposals that overlap
+those periods. Actions that closed while registered with no recorded vote
+count as missed votes; open actions never contribute to closed totals. Where no
+registration is known, actual votes remain visible without inferred missed
+votes or closed totals. Filters and action location run before pagination.
+
+The gateway enriches action metadata from native Koios where the record's
+on-chain ID and anchor hash match verified metadata. A rationale link is still
+checked against its canonical vote anchor before the existing app fetcher
+validates the content hash. Once Conway db-sync retains off-chain data, the
+follow-up can prefer hash-matched, valid `off_chain_vote_data` from that same
+network, retaining Koios for gaps without changing the client contract.
+
+Enabled mode never falls back to Blockfrost, the local vote snapshot or its
+sync marker. A failed live read returns an error, not a successful empty page.
+The displayed epoch is the gateway's indexed point, not independent proof of
+node-tip equality. Weighted governance tallies are not yet supplied by this
+route; they remain unavailable rather than mixing canonical votes with local
+or Blockfrost-backed tally data. Other pages' tally readers and shared workers
+are unchanged. Verify the paired gateway in Preview before enabling; keep the
+flag off on unaudited networks. For rollback, disable the backend flag before
+rolling the gateway back. No database reset or force-sync is needed.
+
 ## Per-address vote delegation history (#455)
 
 This is an explicit, narrow exception to spec 03's removal of direct db-sync.
