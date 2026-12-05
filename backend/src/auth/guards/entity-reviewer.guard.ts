@@ -22,14 +22,20 @@ export class EntityReviewerGuard extends AuthGuard('jwt') {
     _info: unknown,
     context: ExecutionContext,
   ): TUser {
-    context
-      .switchToHttp()
-      .getResponse<Response>()
-      .setHeader('Cache-Control', 'no-store');
-    if (error || !user) throw new NotFoundException();
-    const stakeKey = (user as { stakeKey?: unknown }).stakeKey;
-    context.switchToHttp().getRequest<EntityReviewRequest>().entityReviewer =
-      this.policy.authorize(stakeKey);
+    const http = context.switchToHttp();
+    const request = http.getRequest<EntityReviewRequest>();
+    http.getResponse<Response>().setHeader('Cache-Control', 'no-store');
+    try {
+      if (error || !user) throw new NotFoundException();
+      request.entityReviewer = this.policy.authorize(
+        (user as { stakeKey?: unknown }).stakeKey,
+      );
+    } catch {
+      // Same body Nest's router sends for a path with no route.
+      throw new NotFoundException(
+        `Cannot ${request.method} ${request.originalUrl}`,
+      );
+    }
     return user;
   }
 }
