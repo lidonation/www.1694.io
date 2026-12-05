@@ -58,6 +58,11 @@ ipfs:
 cardanoApi:
   network: preview
 
+analytics:
+  # Shared app release setting (Preview and production). The network's
+  # internal gateway still has to serve a verified turnout source.
+  treasuryDRepTurnoutEnabled: true
+
 redis:
   enabled: true
   storage:

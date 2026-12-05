@@ -5,6 +5,12 @@
     "preserveExistingAppEnv": {
       "type": "boolean"
     },
+    "analytics": {
+      "type": "object",
+      "properties": {
+        "treasuryDRepTurnoutEnabled": { "type": "boolean" }
+      }
+    },
     "claimMail": {
       "type": "object",
       "additionalProperties": false,

@@ -60,6 +60,7 @@ spec:
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           env:
             {{- include "www-1694.cardanoApiEnv" . | nindent 12 }}
+            {{- include "www-1694.treasuryDRepTurnoutEnv" . | nindent 12 }}
             {{- include "www-1694.databaseEnv" . | nindent 12 }}
             - name: DATABASE_URL
               value: "postgresql://$(DATABASE_USERNAME):$(DATABASE_PASSWORD)@www-1694-cnpg-pooler:5432/$(DATABASE_NAME)"

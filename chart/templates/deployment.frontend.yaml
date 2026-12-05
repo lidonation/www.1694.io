@@ -29,6 +29,8 @@ spec:
         - name: app
           image: "{{ .Values.frontend.image.repository }}:{{ .Values.image.tag }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            {{- include "www-1694.treasuryDRepTurnoutEnv" . | nindent 12 }}
           envFrom:
             - secretRef:
                 name: "{{ $.Chart.Name }}-global-secrets"

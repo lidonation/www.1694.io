@@ -3,6 +3,7 @@ import { connection } from 'next/server';
 import { getTranslations } from 'next-intl/server';
 import { DRepAnalytics } from '@/components/analytics/DRepAnalytics';
 import { NetworkDRepVotingPowerHistory } from '@/components/analytics/NetworkDRepVotingPowerHistory';
+import { TreasuryDRepTurnout } from '@/components/analytics/TreasuryDRepTurnout';
 import { CONFIGURED_NETWORK } from '@/constants/urls';
 import { siteName } from '@/lib/brandMetadata';
 
@@ -31,6 +32,9 @@ export default async function Page() {
       {CONFIGURED_NETWORK === 'preview' &&
       process.env.DREP_NETWORK_VOTING_POWER_HISTORY_ENABLED === 'true' ? (
         <NetworkDRepVotingPowerHistory />
+      ) : null}
+      {process.env.TREASURY_DREP_TURNOUT_ENABLED === 'true' ? (
+        <TreasuryDRepTurnout />
       ) : null}
     </>
   );

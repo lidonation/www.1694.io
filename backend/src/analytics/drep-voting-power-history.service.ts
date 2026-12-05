@@ -14,6 +14,10 @@ import { RequestBudget } from '../blockfrost/request-budget';
 import { MAX_ADA_SUPPLY_LOVELACE } from '../common/ada-supply';
 import { nonNegativeIntLike } from '../common/validation/primitives';
 import { snapshotDrepAlias } from '../governance/delegator-stake.sql';
+import {
+  canonicalActionId,
+  resolveActionId,
+} from '../proposals/proposal-votes.service';
 
 const MAX_EPOCHS = 30;
 const MAX_EPOCH = 2_147_483_647;
@@ -89,6 +93,58 @@ const networkPointSchema = z
 const networkResponseSchema = historyResponseSchema.extend({
   epochs: z.array(networkPointSchema).max(MAX_EPOCHS),
 });
+
+const turnoutQuery = z.strictObject({
+  action: z.string().trim().min(1).max(128),
+});
+const turnoutResponse = z
+  .object({
+    source: z.literal('dbsync'),
+    unit: z.literal('lovelace'),
+    observation_epoch: snapshotEpoch,
+    eligible_credentialed_lovelace: amount,
+    participating_lovelace: amount,
+    yes_lovelace: amount,
+    no_lovelace: amount,
+    explicit_abstain_lovelace: amount,
+    non_voting_lovelace: amount,
+    always_abstain_lovelace: amount.nullable(),
+    always_no_confidence_lovelace: amount.nullable(),
+  })
+  .superRefine((point, ctx) => {
+    const fields = [
+      point.eligible_credentialed_lovelace,
+      point.participating_lovelace,
+      point.yes_lovelace,
+      point.no_lovelace,
+      point.explicit_abstain_lovelace,
+      point.non_voting_lovelace,
+      point.always_abstain_lovelace ?? '0',
+      point.always_no_confidence_lovelace ?? '0',
+    ];
+    if (fields.some((field) => !amount.safeParse(field).success)) return;
+    const [
+      eligible,
+      cast,
+      yes,
+      no,
+      abstain,
+      none,
+      automaticAbstain,
+      noConfidence,
+    ] = fields.map(BigInt);
+    if (
+      eligible === 0n ||
+      cast !== yes + no + abstain ||
+      eligible !== cast + none ||
+      eligible + automaticAbstain + noConfidence > MAX_ADA_SUPPLY_LOVELACE
+    ) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'Inconsistent Treasury turnout amounts',
+      });
+    }
+  });
 
 function typedCredential(id: string): string {
   try {
@@ -185,14 +241,64 @@ export class DRepVotingPowerHistoryService {
     return this.read('drep-summary', period, networkResponseSchema);
   }
 
-  private async read<T extends { epochs: { epoch: number }[] }>(
+  async getTreasuryTurnout(input: unknown) {
+    const network = this.config.get<string>('CARDANO_NETWORK');
+    if (
+      (network !== 'preview' && network !== 'mainnet') ||
+      this.config.get<string>('TREASURY_DREP_TURNOUT_ENABLED') !== 'true'
+    )
+      throw new NotFoundException();
+    const parsed = turnoutQuery.safeParse(input);
+    if (!parsed.success)
+      throw new BadRequestException('Use one governance action ID');
+    const reference = resolveActionId(parsed.data.action);
+    const [hash, index] = reference.split('#');
+    return this.readGateway(
+      `proposals/${hash}/${index}/drep-turnout`,
+      undefined,
+      (data) => {
+        const response = turnoutResponse.safeParse(data);
+        return response.success
+          ? { ...response.data, actionId: canonicalActionId(reference) }
+          : undefined;
+      },
+      () =>
+        new ServiceUnavailableException(
+          'Treasury withdrawal turnout is unavailable',
+        ),
+    );
+  }
+
+  private read<T extends { epochs: { epoch: number }[] }>(
     path: string,
     period: VotingPowerPeriod,
     schema: z.ZodType<T>,
   ): Promise<T & VotingPowerPeriod> {
-    const key = `${path}:${period.from}:${period.to}`;
+    return this.readGateway(`voting-power/${path}`, period, (data) => {
+      const parsed = schema.safeParse(data);
+      if (
+        !parsed.success ||
+        parsed.data.epochs.some(
+          ({ epoch }, i, points) =>
+            epoch < period.from ||
+            epoch > period.to ||
+            (i > 0 && epoch <= points[i - 1].epoch),
+        )
+      )
+        return undefined;
+      return { ...parsed.data, ...period };
+    });
+  }
+
+  private async readGateway<T>(
+    path: string,
+    period: VotingPowerPeriod | undefined,
+    decode: (data: unknown) => T | undefined,
+    unavailableError = unavailable,
+  ): Promise<T> {
+    const key = period ? `${path}:${period.from}:${period.to}` : path;
     const hit = this.cached(key, Date.now());
-    if (hit) return hit as T & VotingPowerPeriod;
+    if (hit) return hit as T;
     const url = URL.parse(
       this.config.get<string>('CARDANO_API_URL')?.trim() ?? '',
     );
@@ -209,7 +315,7 @@ export class DRepVotingPowerHistoryService {
       this.activeReads >= MAX_ACTIVE_READS ||
       !this.takeHourlyRead(Date.now())
     )
-      throw unavailable();
+      throw unavailableError();
 
     let scope: string | undefined;
     this.activeReads++;
@@ -217,31 +323,18 @@ export class DRepVotingPowerHistoryService {
       scope = this.budget.scope('primary', projectId);
       await this.budget.acquire(scope, false);
       const { data } = await firstValueFrom(
-        this.http.get<unknown>(
-          `${url.origin}/api/v0/governance/voting-power/${path}`,
-          {
-            params: period,
-            headers: { project_id: projectId },
-            timeout: 2500,
-            maxRedirects: 0,
-            maxContentLength: 65536,
-          },
-        ),
+        this.http.get<unknown>(`${url.origin}/api/v0/governance/${path}`, {
+          params: period,
+          headers: { project_id: projectId },
+          timeout: 2500,
+          maxRedirects: 0,
+          maxContentLength: 65536,
+        }),
       );
-      const parsed = schema.safeParse(data);
-      if (
-        !parsed.success ||
-        parsed.data.epochs.some(
-          ({ epoch }, i, points) =>
-            epoch < period.from ||
-            epoch > period.to ||
-            (i > 0 && epoch <= points[i - 1].epoch),
-        )
-      )
-        throw unavailable();
-      const history = { ...parsed.data, ...period };
-      this.remember(key, history, Date.now());
-      return history;
+      const result = decode(data);
+      if (result === undefined) throw unavailableError();
+      this.remember(key, result, Date.now());
+      return result;
     } catch (error) {
       const status = isAxiosError(error) ? error.response?.status : undefined;
       if (
@@ -250,8 +343,8 @@ export class DRepVotingPowerHistoryService {
       ) {
         await this.budget.failure(scope, error);
       }
-      // An unavailable history range (503) must not freeze shared live reads.
-      throw unavailable();
+      // An unavailable analytics read (503) must not freeze shared live reads.
+      throw unavailableError();
     } finally {
       this.activeReads--;
     }
