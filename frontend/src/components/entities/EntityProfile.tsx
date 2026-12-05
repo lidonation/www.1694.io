@@ -466,12 +466,11 @@ function Head({ profile }: { profile: Profile }) {
   );
 }
 
-function Loaded({ profile }: { profile: Profile }) {
+/** The head, stale notice and Profile/Record tabs shared by both public tabs. */
+export function EntityProfileHeader({ profile }: { profile: Profile }) {
   const t = useProfileTranslations();
   const locale = useLocale();
   const date = useEntityDate();
-  const name = profile.identity.name.value;
-  const stub = { slug: profile.slug, name, status: entityStatus(profile) };
   const base = `/${locale}${entityPath(profile.slug)}`;
   return (
     <>
@@ -488,6 +487,17 @@ function Loaded({ profile }: { profile: Profile }) {
           { label: t('tabs.record'), href: `${base}/record` },
         ]}
       />
+    </>
+  );
+}
+
+function Loaded({ profile }: { profile: Profile }) {
+  const t = useProfileTranslations();
+  const name = profile.identity.name.value;
+  const stub = { slug: profile.slug, name, status: entityStatus(profile) };
+  return (
+    <>
+      <EntityProfileHeader profile={profile} />
       {/* From 1024 px: Identity, then the rest of the side column, beside the main column. */}
       <div className="gap-space-6 shell:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] shell:grid-rows-[auto_1fr] grid min-w-0 grid-cols-1">
         <div className="shell:col-start-2 shell:row-start-1 min-w-0">

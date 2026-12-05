@@ -83,7 +83,10 @@ describe('entity routing infrastructure (#501)', () => {
     it(`${locale}: every unbuilt page returns a noindex 404 rather than a placeholder`, () => {
       for (const suffix of [
         ...entitySuffixes.filter(
-          (suffix) => suffix !== '' && suffix !== '/kijani-labs',
+          (suffix) =>
+            suffix !== '' &&
+            suffix !== '/kijani-labs' &&
+            suffix !== '/kijani-labs/record',
         ),
         '/unknown/deep/path',
       ]) {

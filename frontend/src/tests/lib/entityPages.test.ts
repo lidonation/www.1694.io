@@ -26,10 +26,15 @@ const profilePage = Object.keys(pages).find((path) =>
 )!;
 beforeEach(() => lookup.mockReset());
 
-test('the five child pages still to build are real not-found pages, not empty frames', async () => {
+test('the four child pages still to build are real not-found pages, not empty frames', async () => {
   expect(Object.keys(pages)).toHaveLength(7);
   for (const [path, load] of Object.entries(pages)) {
-    if (path === profilePage || !path.includes('[slug]')) continue;
+    if (
+      path === profilePage ||
+      path.endsWith('/record/page.tsx') ||
+      !path.includes('[slug]')
+    )
+      continue;
     const page = (await load()) as {
       default: () => never;
       metadata?: { robots: { index: boolean; follow: boolean } };
@@ -70,6 +75,37 @@ test('the profile page renders its read, moves a retired alias, and indexes only
   for (const status of ['not-found', 'failed'] as const) {
     lookup.mockResolvedValue({ status });
     expect(await page.default({ params })).toBeTruthy();
+    expect((await page.generateMetadata({ params })).robots).toEqual({
+      index: false,
+      follow: true,
+    });
+  }
+});
+
+test('record page keeps its canonical tab and alias redirect', async () => {
+  const load = Object.entries(pages).find(([path]) =>
+    path.endsWith('/record/page.tsx'),
+  )![1];
+  const page = (await load()) as {
+    default: (props: {
+      params: Promise<object>;
+    }) => Promise<{ props: { tab: string } }>;
+    generateMetadata: (props: {
+      params: Promise<object>;
+    }) => Promise<{ alternates?: { canonical: string }; robots: unknown }>;
+  };
+  const params = Promise.resolve({ locale: 'ja', slug: 'kijani-labs' });
+  lookup.mockResolvedValue({ status: 'found', value: fixture });
+  expect((await page.default({ params })).props.tab).toBe('record');
+  expect((await page.generateMetadata({ params })).alternates?.canonical).toBe(
+    'https://www.1694.io/ja/cardano-treasury-funded-entities/kijani-labs/record',
+  );
+  lookup.mockResolvedValue({ status: 'moved', slug: 'kijani' });
+  await expect(page.default({ params })).rejects.toThrow(
+    'NEXT_REDIRECT;/ja/cardano-treasury-funded-entities/kijani/record',
+  );
+  for (const status of ['failed', 'not-found']) {
+    lookup.mockResolvedValue({ status });
     expect((await page.generateMetadata({ params })).robots).toEqual({
       index: false,
       follow: true,

@@ -35,7 +35,7 @@ test('HEAD and client navigation never render loopback', async () => {
   const fetcher = vi.fn();
   vi.stubGlobal('fetch', fetcher);
   const url = new URL(
-    'https://site.test/en/cardano-treasury-funded-entities/example/record',
+    'https://site.test/en/cardano-treasury-funded-entities/example/edit',
   );
   expect((await entityRouteResponse(url, { head: true }))?.status).toBe(404);
   expect(await entityRouteResponse(url, { document: false })).toBeNull();
@@ -50,7 +50,7 @@ test('a failed shell render keeps a localized noindex 404 fallback', async () =>
   );
   const response = await entityRouteResponse(
     new URL(
-      'https://site.test/en/cardano-treasury-funded-entities/missing/record',
+      'https://site.test/en/cardano-treasury-funded-entities/missing/edit',
     ),
   );
   expect(response?.status).toBe(404);
@@ -159,4 +159,29 @@ test('published directory passes through for GET and HEAD', async () => {
   );
   expect(await entityRouteResponse(url)).toBeNull();
   expect(await entityRouteResponse(url, { head: true })).toBeNull();
+});
+
+test('record is public, uses the profile lookup and keeps its tab on alias redirects', async () => {
+  const url = new URL(
+    'https://site.test/de/cardano-treasury-funded-entities/old/record?page=2',
+  );
+  const found = async () => ({ status: 'found' as const, value: {} as never });
+  expect(await entityRouteResponse(url, { lookup: found })).toBeNull();
+  expect(
+    await entityRouteResponse(url, { head: true, lookup: found }),
+  ).toBeNull();
+  const moved = await entityRouteResponse(url, {
+    lookup: async () => ({ status: 'moved', slug: 'kijani-labs' }),
+  });
+  expect(moved?.headers.get('location')).toBe(
+    'https://site.test/de/cardano-treasury-funded-entities/kijani-labs/record?page=2',
+  );
+  expect(
+    (
+      await entityRouteResponse(url, {
+        head: true,
+        lookup: async () => ({ status: 'not-found' }),
+      })
+    )?.status,
+  ).toBe(404);
 });

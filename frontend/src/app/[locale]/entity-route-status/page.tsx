@@ -9,13 +9,19 @@ export const metadata: Metadata = { robots: { index: false, follow: true } };
 export default async function EntityRouteStatus({
   searchParams,
 }: {
-  searchParams: Promise<{ path?: string; entity?: string; status?: string }>;
+  searchParams: Promise<{
+    path?: string;
+    entity?: string;
+    status?: string;
+    tab?: string;
+  }>;
 }) {
   const query = await searchParams;
   if (query.entity && isEntitySlug(query.entity))
     return (
       <EntityProfileClient
         slug={query.entity}
+        tab={query.tab === 'record' ? 'record' : 'profile'}
         seed={{ status: query.status === '503' ? 'failed' : 'not-found' }}
       />
     );

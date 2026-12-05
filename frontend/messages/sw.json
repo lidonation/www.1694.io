@@ -3722,5 +3722,45 @@
       "link": "Wasilisha malalamiko",
       "body": "Mtu wa Lido Nation hushughulikia kila malalamiko."
     }
+  },
+  "entityRecord": {
+    "title": "Rekodi ya wasifu",
+    "lead": "Kilichobadilika kwenye wasifu huu, lini na nani alikibadilisha. Maingizo hayaondolewi kamwe.",
+    "when": "Lini",
+    "what": "Kilichobadilika",
+    "by": "Na",
+    "authors": {
+      "entity": "Huluki",
+      "lido": "Lido Nation",
+      "record": "Rekodi ya umma"
+    },
+    "loading": "Inapakia rekodi",
+    "failed": {
+      "title": "Haikuweza kupakia rekodi",
+      "retry": "Jaribu tena",
+      "body": "Rekodi haikuweza kusomwa. Jaribu tena."
+    },
+    "empty": {
+      "title": "Kumbukumbu",
+      "body": "Hakuna kilichobadilika tangu wasifu huu ulipojengwa kutoka rekodi ya umma tarehe {date}.",
+      "noEntries": "Bado hakuna maingizo yaliyochapishwa."
+    },
+    "pagination": "Kurasa za rekodi",
+    "changes": {
+      "built": "Imejengwa kutoka rekodi ya umma",
+      "claimed": "Dai limeidhinishwa",
+      "name": "Jina limebadilishwa",
+      "description": "Maelezo yamebadilishwa",
+      "logo": "Nembo imebadilishwa",
+      "website": "Tovuti imebadilishwa",
+      "x": "X imebadilishwa",
+      "github": "GitHub imebadilishwa",
+      "forum": "Cardano Forum imebadilishwa",
+      "reviewed": "Badiliko lililokaguliwa limeidhinishwa",
+      "actionTied": "Hatua ya utawala imehusishwa",
+      "actionUntied": "Uhusiano wa hatua ya utawala umeondolewa",
+      "proposalTied": "Pendekezo limehusishwa",
+      "proposalUntied": "Uhusiano wa pendekezo umeondolewa"
+    }
   }
 }
