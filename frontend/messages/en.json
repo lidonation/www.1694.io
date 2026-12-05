@@ -4263,7 +4263,6 @@
     "invalidFile": "This is not a valid signature JSON file. Nothing was linked.",
     "status": {
       "loading": "Getting a message to sign…",
-      "review": "",
       "waiting": "Waiting for your wallet…",
       "saving": "Checking the signature…",
       "linked": "Wallet linked.",

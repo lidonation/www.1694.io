@@ -4212,7 +4212,7 @@
     "title": "Wallet verknüpfen",
     "badge": "Signatur · keine Gebühr",
     "mainnet": "Cardano-Mainnet",
-    "preview": "Cardano Preview",
+    "preview": "Cardano-Vorschaunetz",
     "publicHeading": "Was Leser sehen",
     "messageHeading": "Die Nachricht, die dein Wallet anzeigt",
     "expiry": "Diese Nachricht ist einmalig verwendbar und läuft nach 10 Minuten ab.",
@@ -4232,7 +4232,6 @@
     "invalidFile": "Dies ist keine gültige Signatur-JSON-Datei. Es wurde nichts verknüpft.",
     "status": {
       "loading": "Signaturnachricht wird abgerufen …",
-      "review": "",
       "waiting": "Warten auf dein Wallet …",
       "saving": "Signatur wird geprüft …",
       "linked": "Wallet verknüpft.",

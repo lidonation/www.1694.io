@@ -4212,7 +4212,7 @@
     "title": "关联钱包",
     "badge": "签名 · 无费用",
     "mainnet": "Cardano 主网",
-    "preview": "Cardano Preview",
+    "preview": "Cardano 预览网",
     "publicHeading": "读者将看到的内容",
     "messageHeading": "钱包将显示的消息",
     "expiry": "此挑战只能使用一次，并在 10 分钟后过期。",
@@ -4232,7 +4232,6 @@
     "invalidFile": "这不是有效的 JSON 签名文件。未建立任何关联。",
     "status": {
       "loading": "正在获取待签消息…",
-      "review": "",
       "waiting": "正在等待钱包响应…",
       "saving": "正在验证签名…",
       "linked": "钱包已关联。",

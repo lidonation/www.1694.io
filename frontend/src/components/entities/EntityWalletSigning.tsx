@@ -188,7 +188,7 @@ export function EntityWalletSigning({
     <SignedMessageDialog
       state={state}
       title={t('title')}
-      status={t(`status.${state}`)}
+      status={state === 'review' ? '' : t(`status.${state}`)}
       onClose={close}
       finalFocus={finalFocus}
       busy={state === 'saving'}

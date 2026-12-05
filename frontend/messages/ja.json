@@ -4212,7 +4212,7 @@
     "title": "ウォレットをリンク",
     "badge": "署名 · 手数料なし",
     "mainnet": "Cardano メインネット",
-    "preview": "Cardano Preview",
+    "preview": "Cardano プレビューネット",
     "publicHeading": "読者に表示される内容",
     "messageHeading": "ウォレットに表示されるメッセージ",
     "expiry": "このチャレンジは一度だけ使用でき、10 分で期限切れになります。",
@@ -4232,7 +4232,6 @@
     "invalidFile": "有効な署名 JSON ファイルではありません。リンクは作成されませんでした。",
     "status": {
       "loading": "署名メッセージを取得しています…",
-      "review": "",
       "waiting": "ウォレットの応答を待っています…",
       "saving": "署名を確認しています…",
       "linked": "ウォレットをリンクしました。",

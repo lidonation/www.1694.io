@@ -4212,7 +4212,7 @@
     "title": "Liên kết ví",
     "badge": "Chữ ký · không mất phí",
     "mainnet": "Mạng chính Cardano",
-    "preview": "Cardano Preview",
+    "preview": "Mạng thử nghiệm Cardano Preview",
     "publicHeading": "Người đọc sẽ thấy gì",
     "messageHeading": "Thông điệp ví của bạn sẽ hiển thị",
     "expiry": "Thông điệp này chỉ dùng một lần và hết hạn sau 10 phút.",
@@ -4232,7 +4232,6 @@
     "invalidFile": "Đây không phải là tệp chữ ký JSON hợp lệ. Không có liên kết nào được tạo.",
     "status": {
       "loading": "Đang lấy thông điệp để ký…",
-      "review": "",
       "waiting": "Đang chờ ví của bạn…",
       "saving": "Đang kiểm tra chữ ký…",
       "linked": "Đã liên kết ví.",
